@@ -1,4 +1,4 @@
-# LandScreen.java - 3,351 lines · 160 methods · 34 constants · interface
+# LandScreen.java - 3,517 lines · 171 methods · 34 constants · interface
 
 `ham/citybuildersim/ui/LandScreen.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -62,9 +62,9 @@
 > pages, NEEDS YOU's GROUND row, HOW THE CITY IS's GROUND USED and the
 > inbox's landlock notice.
 
-**Uses:** [Palette](Palette.md) (423), [Kept](Kept.md) (348), [LandParcel](LandParcel.md) (56), [Pieces](Pieces.md) (49), [PanelPieces](PanelPieces.md) (46), [LandManager](LandManager.md) (37), [LandmassView](LandmassView.md) (31), [Game](Game.md) (25), [CityLand](CityLand.md) (21), [Resource](Resource.md) (18), [LandMap](LandMap.md) (18), [LandMarket](LandMarket.md) (17), [Icons](Icons.md) (17), [MapView](MapView.md) (16), [SectorScreen](SectorScreen.md) (14), [Money](Money.md) (12), [HistoryScreen](HistoryScreen.md) (11), [World](World.md) (7), [OreView](OreView.md) (7), [UserInterface](UserInterface.md) (6), [CityNeeds](CityNeeds.md) (6), [TileRaster](TileRaster.md) (6), [Sector](Sector.md) (5), [OilView](OilView.md) (5), [DebtQuote](DebtQuote.md) (5), [SummaryScreen](SummaryScreen.md) (4), [ForeignAccounts](ForeignAccounts.md) (3), [BuildAdvice](BuildAdvice.md) (3), [ServicesScreen](ServicesScreen.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2)... and 14 more
+**Uses:** [Palette](Palette.md) (432), [Kept](Kept.md) (354), [Pieces](Pieces.md) (63), [LandParcel](LandParcel.md) (56), [GapFunding](GapFunding.md) (46), [PanelPieces](PanelPieces.md) (46), [LandManager](LandManager.md) (37), [LandmassView](LandmassView.md) (31), [CityLand](CityLand.md) (21), [Game](Game.md) (20), [Icons](Icons.md) (20), [Resource](Resource.md) (18), [LandMap](LandMap.md) (18), [LandMarket](LandMarket.md) (17), [MapView](MapView.md) (16), [SectorScreen](SectorScreen.md) (14), [Money](Money.md) (12), [HistoryScreen](HistoryScreen.md) (11), [World](World.md) (7), [OreView](OreView.md) (7), [UserInterface](UserInterface.md) (6), [CityNeeds](CityNeeds.md) (6), [TileRaster](TileRaster.md) (6), [Sector](Sector.md) (5), [OilView](OilView.md) (5), [DebtQuote](DebtQuote.md) (5), [SummaryScreen](SummaryScreen.md) (4), [ForeignAccounts](ForeignAccounts.md) (3), [BuildScreen](BuildScreen.md) (3), [BuildAdvice](BuildAdvice.md) (3)... and 16 more
 
-**Used by (6):** [KeptBench](KeptBench.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [UserInterface](UserInterface.md)
+**Used by (7):** [FundingBench](FundingBench.md), [KeptBench](KeptBench.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
@@ -72,63 +72,63 @@
 |---:|---|
 | 88 | THE LAND OFFICE (0.7.26) |
 | 132 | · what the page remembers between draws (0.7.26) |
-| 285 | THE WORDS. Everything the office says, worked out without a node - |
-| 322 | · the head |
-| 361 | · the ground |
-| 517 | · buy the best N |
-| 589 | · THE CITY AND ITS SIDES (0.7.61) |
-| 899 | · what the ground is worth |
-| 1066 | · details |
-| 1081 | THE DRAWING |
-| 1170 | · THE GROUND |
-| 1301 | · THE LANDMASSES (ET5, 2026-10-25) |
-| 1366 | · BUY THE BEST N (0.7.13; "the next N" until 0.7.61) |
-| 1439 | · THE OFFICE IN THE PANEL (UX9, D1, 2026-12-01) |
-| 1742 | · THE OFFICE IN THE PANEL, UNDER THE OFFERS (UX9, D2, 2026-12-01) |
-| 1996 | · THE HERO ROW (0.7.61) |
-| 2327 | · WHAT THE GROUND IS WORTH |
-| 2549 | · details |
-| 2580 | WHEN THE CITY IS SHORT (0.7.13), the land office's own page since 0.7.26 |
-| 2979 | THE CARD ON THE MAP (0.7.137, batch M6; docs/studies/spec-earth.md 3) |
+| 302 | THE WORDS. Everything the office says, worked out without a node - |
+| 339 | · the head |
+| 378 | · the ground |
+| 534 | · buy the best N |
+| 606 | · THE CITY AND ITS SIDES (0.7.61) |
+| 916 | · what the ground is worth |
+| 1083 | · details |
+| 1098 | THE DRAWING |
+| 1187 | · THE GROUND |
+| 1318 | · THE LANDMASSES (ET5, 2026-10-25) |
+| 1383 | · BUY THE BEST N (0.7.13; "the next N" until 0.7.61) |
+| 1458 | · THE OFFICE IN THE PANEL (UX9, D1, 2026-12-01) |
+| 1761 | · THE OFFICE IN THE PANEL, UNDER THE OFFERS (UX9, D2, 2026-12-01) |
+| 2015 | · THE HERO ROW (0.7.61) |
+| 2346 | · WHAT THE GROUND IS WORTH |
+| 2568 | · details |
+| 2599 | WHEN THE CITY IS SHORT (0.7.13), the land office's own page since 0.7.26 |
+| 3145 | THE CARD ON THE MAP (0.7.137, batch M6; docs/studies/spec-earth.md 3) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 325 | `LandScreen.WHO_PAYS` | `"Investors build only on ground the city owns, and pay the city for each " + ...` | The page's (i): who pays for the ground, and who does not. |
-| 334 | `LandScreen.PAY_TIPS` | `{ "Pay by converting cash", "Pay from the vault" }` | The toggle's tooltips: its 0.7.6 names, which the chips shortened. |
-| 558 | `LandScreen.BEST_HEAD` | `"THE BEST OFFERS · cheapest dry ground first, from every side"` | The section's head over THE GROUND: the best N, from every side. |
-| 649 | `LandScreen.NO_DRY` | `"no dry ground"` | What a row says for the price a dry km² of an offer with no dry ground in it (UX9: in words, never a dash). |
-| 732 | `LandScreen.MOSTLY_SEA` | `"MOSTLY SEA"` | The tag of an offer that is mostly sea and has nothing better to be tagged for: the panel's one line for them (UX9). |
-| 735 | `LandScreen.EMPTY_PLACE` | `"no room on this edge yet: it lists when the city grows here"` | A place waiting for room, as its row says it (spec-grid 2.5): one muted line where its offer would stand. |
-| 738 | `LandScreen.ROW_DEPOSITS` | `2` | Deposits a row shows by name before "+N": 2... |
-| 741 | `LandScreen.ROW_DEPOSIT_CHARS` | `17` | ...while their words run to no more than this many characters together, else one: 17 - "8 · 136 Mt" and "1 · 179 kt" and "+1" measured 152.8 px in the column's 158 at 9 px Plex Mono with 20, and the row's type is 10 p... |
-| 817 | `LandScreen.READING` | `new long [ 0 ]` | A row's sites by type while the map's worker reads them (MWT2): the one array typeWords() answers READING_TYPES for. |
-| 820 | `LandScreen.READING_TYPES` | `"types: reading the ground…"` | What a typed deposit's tooltip says in place of its types until they are read: no count it has not read. |
-| 885 | `LandScreen.FUND_IT` | `"Fund it ›"` | The row's action when the money is short: the Buy pill outlined, the funding page behind it (UX9: one pill form for both). |
-| 894 | `LandScreen.WHOLE_FIELDS` | `" in the ground: every field of it centred in this offer, whole, paid for in ...` | What a row's tooltip says after each resource's sites and tonnes (0.7.64, batch L): an offer holds every field centred on its ground whole, all its sites and tonnes, wherever its sites lie (CityLand) - Jerus: "whole i... |
-| 997 | `LandScreen.ON_TOP_INFO` | `"The ground is charged on top of the build, so a cheap building on" + " expen...` | The second card's (i), the 0.7.6 note word for word, and what the bars are. |
-| 1043 | `LandScreen.ORE_INFO` | `"A mine stands on one deposit, a large one on twenty of one field, and each d...` | The Ore card's (i). |
-| 1063 | `LandScreen.WAITING_INFO` | `"As of last month — the sectors decide once a month, so ground bought" + " no...` | The Waiting card's (i), the 0.7.6 note word for word. |
-| 1076 | `LandScreen.DETAILS_INFO` | `"What the world asks for a square metre of ground, as each month recorded" + ...` | The chart's (i). |
-| 1452 | `LandScreen.PANEL_BAR` | `96` | The width of a panel row's ground bar, px. |
-| 1740 | `LandScreen.PICK_ON_MAP` | `"Pick on the map"` | The map door's words. |
-| 1750 | `LandScreen.STEP_BIG` | `10` | The best N's step beyond one, as MagnitudeSteps gives a count of ten or more: its leading unit. |
-| 1753 | `LandScreen.STEP_SIDE` | `28` | A stepper button's side, px: the least a hand can hit (a stepper of both forms). |
-| 1756 | `LandScreen.NUMBER_FITS` | `22` | The width a best-offer segment of the ground bar needs to carry its number, px: two digits at label size and the 4 px the bar keeps either side. |
-| 1759 | `LandScreen.WIDE_BAR` | `PAGE_WIDE - 100` | The width the wide page's ground bar is drawn at, about: the page's less its room and the panel's padding, for deciding whether the numbers fit. |
-| 1816 | `LandScreen.NONE_LISTED` | `"No ground is listed today"` | What the best offers say with none listed on any side. |
-| 2014 | `LandScreen.MAP_W` | `MapView.SMALL_W, HERO_H = MapView.SMALL_H` | The map's width and the hero row's height (spec-land 2.8). |
-| 2017 | `LandScreen.HERO_GAP` | `16` | The gap between the map and THE CITY... |
-| 2020 | `LandScreen.CITY_PANEL` | `657` | ...and THE CITY's width: what the content area's 1,273 px leave at 1,389 x 868 (spec-land 2.8's 657). |
-| 2023 | `LandScreen.ROW_H` | `32` | A row's height: 32 px (28 in spec-land 2.8 until a short row had a second line under its price, UX9), six of them, their heads and THE CITY's inside HERO_H. |
-| 2030 | `LandScreen.ROW_COLUMNS` | `{ 24, 74, 56, 158, 90, 80, 76, 58 }` | The rows' columns, in pixels: the place (#), size, ground and water, deposits, price, a dry km2, tag, button - with the gaps, CITY_PANEL. |
-| 2033 | `LandScreen.ROW_GAP` | `4` | The gap between a row's columns. |
-| 2036 | `LandScreen.ROW_HEADS` | `{ "#", "size", "ground", "deposits", "price", "a dry km²", "", "" }` | The rows' column names. |
-| 2368 | `LandScreen.WORTH_CARD` | `"-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED + ";" + "...` | A worth card's style, its edge's colour last. |
-| 2634 | `LandScreen.ABROAD_INFO` | `"Issued abroad; the dollars are in reserve, and the " + "vault pays for the l...` | The dollar offers' (i), the 0.7.13 note word for word. |
-| 2999 | `LandScreen.MAP_CARD_W` | `320` | The map's card, its width: 320 px, the pay toggle's wrap (payToggle()), so the toggle lies on one line in it. |
-| 3002 | `LandScreen.MAP_CARD_PAD` | `12` | The map's card's padding, a side: the hover card's 9 px, and 3 more for the buttons' edges. |
+| 342 | `LandScreen.WHO_PAYS` | `"Investors build only on ground the city owns, and pay the city for each " + ...` | The page's (i): who pays for the ground, and who does not. |
+| 351 | `LandScreen.PAY_TIPS` | `{ "Pay by converting cash", "Pay from the vault" }` | The toggle's tooltips: its 0.7.6 names, which the chips shortened. |
+| 575 | `LandScreen.BEST_HEAD` | `"THE BEST OFFERS · cheapest dry ground first, from every side"` | The section's head over THE GROUND: the best N, from every side. |
+| 666 | `LandScreen.NO_DRY` | `"no dry ground"` | What a row says for the price a dry km² of an offer with no dry ground in it (UX9: in words, never a dash). |
+| 749 | `LandScreen.MOSTLY_SEA` | `"MOSTLY SEA"` | The tag of an offer that is mostly sea and has nothing better to be tagged for: the panel's one line for them (UX9). |
+| 752 | `LandScreen.EMPTY_PLACE` | `"no room on this edge yet: it lists when the city grows here"` | A place waiting for room, as its row says it (spec-grid 2.5): one muted line where its offer would stand. |
+| 755 | `LandScreen.ROW_DEPOSITS` | `2` | Deposits a row shows by name before "+N": 2... |
+| 758 | `LandScreen.ROW_DEPOSIT_CHARS` | `17` | ...while their words run to no more than this many characters together, else one: 17 - "8 · 136 Mt" and "1 · 179 kt" and "+1" measured 152.8 px in the column's 158 at 9 px Plex Mono with 20, and the row's type is 10 p... |
+| 834 | `LandScreen.READING` | `new long [ 0 ]` | A row's sites by type while the map's worker reads them (MWT2): the one array typeWords() answers READING_TYPES for. |
+| 837 | `LandScreen.READING_TYPES` | `"types: reading the ground…"` | What a typed deposit's tooltip says in place of its types until they are read: no count it has not read. |
+| 902 | `LandScreen.FUND_IT` | `"Fund it ›"` | The row's action when the money is short: the Buy pill outlined, the funding page behind it (UX9: one pill form for both). |
+| 911 | `LandScreen.WHOLE_FIELDS` | `" in the ground: every field of it centred in this offer, whole, paid for in ...` | What a row's tooltip says after each resource's sites and tonnes (0.7.64, batch L): an offer holds every field centred on its ground whole, all its sites and tonnes, wherever its sites lie (CityLand) - Jerus: "whole i... |
+| 1014 | `LandScreen.ON_TOP_INFO` | `"The ground is charged on top of the build, so a cheap building on" + " expen...` | The second card's (i), the 0.7.6 note word for word, and what the bars are. |
+| 1060 | `LandScreen.ORE_INFO` | `"A mine stands on one deposit, a large one on twenty of one field, and each d...` | The Ore card's (i). |
+| 1080 | `LandScreen.WAITING_INFO` | `"As of last month — the sectors decide once a month, so ground bought" + " no...` | The Waiting card's (i), the 0.7.6 note word for word. |
+| 1093 | `LandScreen.DETAILS_INFO` | `"What the world asks for a square metre of ground, as each month recorded" + ...` | The chart's (i). |
+| 1471 | `LandScreen.PANEL_BAR` | `96` | The width of a panel row's ground bar, px. |
+| 1759 | `LandScreen.PICK_ON_MAP` | `"Pick on the map"` | The map door's words. |
+| 1769 | `LandScreen.STEP_BIG` | `10` | The best N's step beyond one, as MagnitudeSteps gives a count of ten or more: its leading unit. |
+| 1772 | `LandScreen.STEP_SIDE` | `28` | A stepper button's side, px: the least a hand can hit (a stepper of both forms). |
+| 1775 | `LandScreen.NUMBER_FITS` | `22` | The width a best-offer segment of the ground bar needs to carry its number, px: two digits at label size and the 4 px the bar keeps either side. |
+| 1778 | `LandScreen.WIDE_BAR` | `PAGE_WIDE - 100` | The width the wide page's ground bar is drawn at, about: the page's less its room and the panel's padding, for deciding whether the numbers fit. |
+| 1835 | `LandScreen.NONE_LISTED` | `"No ground is listed today"` | What the best offers say with none listed on any side. |
+| 2033 | `LandScreen.MAP_W` | `MapView.SMALL_W, HERO_H = MapView.SMALL_H` | The map's width and the hero row's height (spec-land 2.8). |
+| 2036 | `LandScreen.HERO_GAP` | `16` | The gap between the map and THE CITY... |
+| 2039 | `LandScreen.CITY_PANEL` | `657` | ...and THE CITY's width: what the content area's 1,273 px leave at 1,389 x 868 (spec-land 2.8's 657). |
+| 2042 | `LandScreen.ROW_H` | `32` | A row's height: 32 px (28 in spec-land 2.8 until a short row had a second line under its price, UX9), six of them, their heads and THE CITY's inside HERO_H. |
+| 2049 | `LandScreen.ROW_COLUMNS` | `{ 24, 74, 56, 158, 90, 80, 76, 58 }` | The rows' columns, in pixels: the place (#), size, ground and water, deposits, price, a dry km2, tag, button - with the gaps, CITY_PANEL. |
+| 2052 | `LandScreen.ROW_GAP` | `4` | The gap between a row's columns. |
+| 2055 | `LandScreen.ROW_HEADS` | `{ "#", "size", "ground", "deposits", "price", "a dry km²", "", "" }` | The rows' column names. |
+| 2387 | `LandScreen.WORTH_CARD` | `"-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED + ";" + "...` | A worth card's style, its edge's colour last. |
+| 2653 | `LandScreen.ABROAD_INFO` | `"Issued abroad; the dollars are in reserve, and the " + "vault pays for the l...` | The dollar offers' (i), the 0.7.13 note word for word. |
+| 3165 | `LandScreen.MAP_CARD_W` | `320` | The map's card, its width: 320 px, the pay toggle's wrap (payToggle()), so the toggle lies on one line in it. |
+| 3168 | `LandScreen.MAP_CARD_PAD` | `12` | The map's card's padding, a side: the hover card's 9 px, and 3 more for the buttons' edges. |
 
 ## Fields (state)
 
@@ -148,281 +148,295 @@
 | 166 | `private MapView map` | The map, the small view's and Expand's (MapView); made the first time the office is drawn, as the toolkit is up by then. |
 | 169 | `int side` | The side whose six places the rows show (0 north, 1 east, 2 south, 3 west), -1 until the office's best decides it; and the offer picked on it, its place (0 to 5), or -1. |
 | 176 | `final Kept.Pool pool` | The land office's kept nodes (Kept; study UP4, KP2): the office, the funding page and the page for when the city fell short are one screen's three pages, so one pool serves them, and going from one to another is an ar... |
+| 195 | `int landBillMonths` | The term the funding page's bill card is quoted at, in months (UX16): the card's dropdown moves it; today's BUILD_NOTE_MONTHS until it does. |
+| 198 | `int landBondYears` | The term the funding page's bond card is quoted at, in years (UX16): the card's dropdown moves it; today's BUILD_BOND_YEARS until it does. |
+| 201 | `GapFunding.Way landTermOpen` | Which paper card's term dropdown is unfolded on the funding page (UX16): the bill's or the bond's, null for neither. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 81 | 3271 | **type** `final class LandScreen` | The land office: whether the city has room to grow, and which ground to buy - since 0.7.61 round the city's map (batch J4; the project's spec-land.md 2.8): a head with how the city pays; the HERO ROW, the map (MapView... |
+| 81 | 3437 | **type** `final class LandScreen` | The land office: whether the city has room to grow, and which ground to buy - since 0.7.61 round the city's map (batch J4; the project's spec-land.md 2.8): a head with how the city pays; the HERO ROW, the map (MapView... |
 | 86 | 1 | `LandScreen(UserInterface ui)` |  |
 
 ### THE LAND OFFICE (0.7.26) (lines 88-131)
 
-### what the page remembers between draws (0.7.26) (lines 132-284)
+### what the page remembers between draws (0.7.26) (lines 132-301)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 179 | 14 | `void forget()` | A new city or a load: nothing on its shelf is new to the player, nothing has just been bought, and nothing of the last city's page is kept. |
-| 195 | 3 | `void leaveCity()` | Another city opened (UserInterface.leaveTheLastCity()): the best-N control's count is an order's. |
-| 199 | 21 | `void showLandMenu()` |  |
-| 229 | 8 | `void drawOffice(Next next)` | The office itself, put in the window through setPage(): what keepMenu runs as a kept draw from the pool, and what KeptBench runs kept and built new for KeptCheck. |
-| 239 | 20 | `private void drawWideOffice(Next next)` | The wide office: the head, the hero row with the map in it, the best N, the ground, what it is worth and the details. |
-| 266 | 13 | `void noteShelf()` | NEW, worked out: when the shelf's ids differ from the last draw's, the plots above the last draw's highest id arrived since - the refill after a purchase (LandManager.buyParcel() refills the window at once). |
-| 281 | 3 | `boolean isNew(LandParcel p)` | Whether this plot came onto the shelf since the player last saw it, this month. |
+| 204 | 5 | `void startFunding()` | A funding page started afresh (UX16): today's two terms and no dropdown unfolded - what a new press opens it at, and a new city. |
+| 211 | 4 | `void leaveCity()` | Another city opened (UserInterface.leaveTheLastCity()): the best-N control's count is an order's, and the funding page starts afresh. |
+| 216 | 21 | `void showLandMenu()` |  |
+| 246 | 8 | `void drawOffice(Next next)` | The office itself, put in the window through setPage(): what keepMenu runs as a kept draw from the pool, and what KeptBench runs kept and built new for KeptCheck. |
+| 256 | 20 | `private void drawWideOffice(Next next)` | The wide office: the head, the hero row with the map in it, the best N, the ground, what it is worth and the details. |
+| 283 | 13 | `void noteShelf()` | NEW, worked out: when the shelf's ids differ from the last draw's, the plots above the last draw's highest id arrived since - the refill after a purchase (LandManager.buyParcel() refills the window at once). |
+| 298 | 3 | `boolean isNew(LandParcel p)` | Whether this plot came onto the shelf since the player last saw it, this month. |
 
-### THE WORDS. Everything the office says, worked out without a node - (lines 285-321)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 292 | 1 | `String here()` | The city's sign. |
-| 295 | 1 | `String local(double thousandsPerSqFt)` | A ground price, kept a square foot, a square metre in the city's money: "$501" (a square foot's $46.52; since 0.7.68, Money.groundPrice()). |
-| 298 | 1 | `static String dollars(double thousandsPerSqFt)` | ...in the world's: "US$264.15". |
-| 301 | 3 | `String signedLocal(double thousandsPerSqFt)` | A ground price a square metre with its direction: "+$314", "−$33.37". |
-| 306 | 4 | `double houseSqFt()` | The House's plot, in square feet: what "room for N houses" divides by; 0 if the catalogue has none. |
-| 312 | 6 | `String room(double sqFt)` | "room for 1,209 houses", or "" when there is no House to count in. |
-| 320 | 1 | `static String plots(int n)` | Some plots, as the office's notes say them: "The plot", "5 plots". |
-
-### the head (lines 322-360)
+### THE WORDS. Everything the office says, worked out without a node - (lines 302-338)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 329 | 3 | `String[] payNames()` | The pay toggle's two chips: "Convert D$" and "From the vault". |
-| 342 | 18 | `String[] payCaption()` | The line under the toggle, and the whole sentence behind its (i) - the "how" sentence (0.7.6; its vault half 0.7.13's), word for word: converting, "D$0.7072 per US$ · vault US$6.8M untouched"; from the vault, "vault h... |
+| 309 | 1 | `String here()` | The city's sign. |
+| 312 | 1 | `String local(double thousandsPerSqFt)` | A ground price, kept a square foot, a square metre in the city's money: "$501" (a square foot's $46.52; since 0.7.68, Money.groundPrice()). |
+| 315 | 1 | `static String dollars(double thousandsPerSqFt)` | ...in the world's: "US$264.15". |
+| 318 | 3 | `String signedLocal(double thousandsPerSqFt)` | A ground price a square metre with its direction: "+$314", "−$33.37". |
+| 323 | 4 | `double houseSqFt()` | The House's plot, in square feet: what "room for N houses" divides by; 0 if the catalogue has none. |
+| 329 | 6 | `String room(double sqFt)` | "room for 1,209 houses", or "" when there is no House to count in. |
+| 337 | 1 | `static String plots(int n)` | Some plots, as the office's notes say them: "The plot", "5 plots". |
 
-### the ground (lines 361-516)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 364 | 1 | **type** `record Cell(String label, String value, String note, String tone)` | One cell of THE GROUND's strip: its label, its figure, its line, and the figure's colour. |
-| 373 | 23 | `Cell[] strip()` | The four cells. |
-| 398 | 9 | `List<LandParcel> nextShelf(Next next)` | The offers "the best N" buys, in the shelf's order. |
-| 416 | 11 | `String[] groundFigures(Next next)` | The big figures beside the strip: the ground free and what it holds, then what the best N would leave free - "0.0301 km² free", "room for 40 houses", "→ 3.49 km² free after the best 5", "room for 4,704 houses" (square... |
-| 433 | 13 | `List<String> reliefLines()` | What the city's relief asks of its ground (ET2), one line for each kind it owns, empty for a city whose ground is all flat: the steep ground only a works may stand on and how much of it works stand on, then the foothi... |
-| 452 | 3 | `List<String> officeLines()` | What the office charges for each class of ground (ET3, spec-earth2-terrain 5.3), one line for each class the city owns or the shelf offers, empty while neither has any foothill or steep ground: LandClassView's words, ... |
-| 457 | 8 | `double groundScale(Next next)` | The bar's scale: the ground free and the best N together. |
-| 472 | 3 | `List<Segment> groundSegments(Next next, java.util.function.IntFunction<Runnable> go)` | The bar's segments: the ground free, solid pink; then the best N, each a ghost in the light pink, numbered in the shelf's order, with a sand stripe where it holds ore, its side and place, size and price on hover, and ... |
-| 477 | 23 | `List<Segment> groundSegments(Next next, java.util.function.IntFunction<Runnable> go, boolean numbered)` | ...numbered only when `numbered`: a bar whose best-offer segments are too narrow for their numbers (bestNumbered()) carries none. |
-| 502 | 5 | `List<Tick> groundTicks()` | The bar's one tick: NEEDS YOU's line, the free ground under which the GROUND row is listed. |
-| 509 | 1 | `private static String usdPaid(double thousands, int n)` | What this many plots are asked for in US$ (Money.paid()): one's is a price, several's a total. |
-| 512 | 4 | `String priceInToggle(LandParcel p)` | A plot's price in the money the toggle pays in: "D$149.7M" converting, "US$211.7M" from the vault. |
-
-### buy the best N (lines 517-588)
+### the head (lines 339-377)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 528 | 2 | **type** `record Next(int n, int listed, List<Integer> ids, String total, String totalTone, String other, Pieces.Pres...` | What "Buy the best N" buys and says: how many, out of how many listed, their ids, the total in the toggle's money (neutral, red only when no way pays without debt - canAffordLandParcels()), the other money small, the ... |
-| 531 | 25 | `Next next()` |  |
-| 566 | 15 | `String offerInfo()` | The section's (i): the twenty-four offers, six a side, place by place; how the office ranks them (BEST VALUE, the best N); and the blocks every offer is made of, as LandMarket lists them (0.7.67: whole blocks of the c... |
-| 583 | 5 | `static String blockSide(int level)` | A block's side in words (0.7.69): metres under a kilometre - "120 m", "960 m" - and kilometres from it - "1.92 km", "245.76 km" - exact, as a block is 2^level plots of World.PLOT_M. |
+| 346 | 3 | `String[] payNames()` | The pay toggle's two chips: "Convert D$" and "From the vault". |
+| 359 | 18 | `String[] payCaption()` | The line under the toggle, and the whole sentence behind its (i) - the "how" sentence (0.7.6; its vault half 0.7.13's), word for word: converting, "D$0.7072 per US$ · vault US$6.8M untouched"; from the vault, "vault h... |
 
-### THE CITY AND ITS SIDES (0.7.61) (lines 589-898)
+### the ground (lines 378-533)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 602 | 5 | `static String km2Figure(double km2)` | A size in km2 as THE CITY writes it: a decimal from 1 km2 up, grouped - "107.8", "1,760,034.2" - three figures under it, "0.312". |
-| 609 | 3 | `String cityLine()` | THE CITY's size, the land's five areas but forest: "107.8 km² · 89.6 dry · 0 fresh · 18.2 sea" (spec-land 2.8) - and since 0.7.109 (Z2), with a zone standing, the zones' sizes: "· 3.2 zoned" (ZoningView's ZONED). |
-| 614 | 3 | `String cityKm2()` | The city's size as the panel's first figure writes it: "107.8 km²". |
-| 619 | 7 | `String cityParts()` | ...and the rest of cityLine(), what the size is made of, the note under that figure: "89.6 dry · 0 fresh · 18.2 sea", and "· 3.2 zoned" with a zone standing. |
-| 628 | 8 | `String worldLine()` | The world's line: "of the world's 1.12 Pt of iron, the city owns 0.0000452%" - its share of the world's tonnes, to three figures. |
-| 638 | 1 | `String inToggle(double usdThousands)` | Thousands of US dollars in the money the toggle pays in: as listed from the vault, at today's rate converting. |
-| 641 | 1 | `String priceInToggle(double usdThousands)` | ...a price of one: of a plot, of a km². |
-| 643 | 4 | `private String inToggle(double usdThousands, java.util.function.DoubleFunction<String> abroad, java.util.function.DoubleFunctio...` |  |
-| 652 | 3 | `String perDryKm2(LandParcel p)` | An offer's price a dry km2, in the toggle's money: "D$5.6M"; NO_DRY with no dry ground. |
-| 657 | 7 | `static LandParcel cheapestDry(List<LandParcel> offers)` | The cheapest dry ground of these offers, by the price of a dry km², or null when none has any dry ground. |
-| 666 | 6 | `LandParcel cheapestDry()` | The cheapest dry ground on the market, every side, or null when none has any. |
-| 674 | 4 | `LandParcel officeBest()` | The office's best offer, the shelf's first (BEST VALUE), or null with nothing listed. |
-| 680 | 6 | `void chooseSide()` | The side shown before the player picks one: the office's best's, or the north. |
-| 693 | 1 | **type** `record SideChip(int side, String name, String label, int listed, String best, boolean bestValue, String tip)` | One side's chip: the side, its name and the chip's words - the name, and since 0.7.69 " · N" when it lists fewer than six (spec-grid 2.5, "North · 4") - how many it lists, its cheapest dry ground a km2 in the toggle's... |
-| 695 | 18 | `List<SideChip> sideChips()` |  |
-| 715 | 1 | **type** `record DepositWords(String colour, String words, String tip)` | A deposit on a row: its resource's colour, its sites and amount - "3 · 38.4 Mt" - and the tooltip's line. |
-| 727 | 3 | **type** `record Row(LandParcel parcel, String place, String km2, String sizeTip, double dry, double fresh, double se...` | One place as its row: its offer, its number (LandParcel.number(): 1 to 24 across the city, LM1), its size in km2 and the size's tooltip - its blocks and its ground (0.7.69, spec-grid 2.5) - its dry, fresh and sea shar... |
-| 748 | 16 | `List<Row> sideRows(int side)` | A side's six places, 1 to 6: its offers, and a place waiting for room as its one muted line. |
-| 766 | 6 | `Row emptyRow(int side, int at)` | A place waiting for room: its number, EMPTY_PLACE, and a tooltip naming it. |
-| 779 | 10 | `static String sizeWords(LandParcel p)` | An offer's size, its blocks and its ground (0.7.69, spec-grid 2.5): "1 × 2 blocks of 120 m · 0.0288 km² · 0.0273 dry, 0.0015 fresh" - its blocks across and out, each part in its whole's unit (LandManager.partFigure())... |
-| 791 | 3 | `static List<DepositWords> depositWords(java.util.function.ToIntFunction<Resource> sites, java.util.function.ToDoubleFunction<Re...` | Each resource in fields that ground holds - its colour, its sites and amount, the tooltip's line - in Resource's order: a row's (one offer's), and since 0.7.137 the map's card's (several summed, LandMap.card()). |
-| 802 | 13 | `static List<DepositWords> depositWords(java.util.function.ToIntFunction<Resource> sites, java.util.function.ToDoubleFunction<Re...` | ...with a typed resource's sites by type on its tooltip's line (0.7.142, batch I13; spec-materials 5's I13 row, "the land office's hover - field types"): "Iron ore: 3 sites, 38.4 Mt - 2 hematite, 1 magnetite", off Cit... |
-| 823 | 9 | `static String typeWords(Resource r, long[] byType)` | A typed resource's sites by type, each with any: "2 hematite, 1 magnetite", "4 limestone"; "" with none. |
-| 838 | 45 | `private Row row(LandParcel p, LandParcel office, LandParcel richest, java.util.Map<Resource, long[]> fieldTypes)` | One offer's row. |
-| 897 | 1 | **type** `record TagWords(String text, String colour)` | A tag's words and colour. |
+| 381 | 1 | **type** `record Cell(String label, String value, String note, String tone)` | One cell of THE GROUND's strip: its label, its figure, its line, and the figure's colour. |
+| 390 | 23 | `Cell[] strip()` | The four cells. |
+| 415 | 9 | `List<LandParcel> nextShelf(Next next)` | The offers "the best N" buys, in the shelf's order. |
+| 433 | 11 | `String[] groundFigures(Next next)` | The big figures beside the strip: the ground free and what it holds, then what the best N would leave free - "0.0301 km² free", "room for 40 houses", "→ 3.49 km² free after the best 5", "room for 4,704 houses" (square... |
+| 450 | 13 | `List<String> reliefLines()` | What the city's relief asks of its ground (ET2), one line for each kind it owns, empty for a city whose ground is all flat: the steep ground only a works may stand on and how much of it works stand on, then the foothi... |
+| 469 | 3 | `List<String> officeLines()` | What the office charges for each class of ground (ET3, spec-earth2-terrain 5.3), one line for each class the city owns or the shelf offers, empty while neither has any foothill or steep ground: LandClassView's words, ... |
+| 474 | 8 | `double groundScale(Next next)` | The bar's scale: the ground free and the best N together. |
+| 489 | 3 | `List<Segment> groundSegments(Next next, java.util.function.IntFunction<Runnable> go)` | The bar's segments: the ground free, solid pink; then the best N, each a ghost in the light pink, numbered in the shelf's order, with a sand stripe where it holds ore, its side and place, size and price on hover, and ... |
+| 494 | 23 | `List<Segment> groundSegments(Next next, java.util.function.IntFunction<Runnable> go, boolean numbered)` | ...numbered only when `numbered`: a bar whose best-offer segments are too narrow for their numbers (bestNumbered()) carries none. |
+| 519 | 5 | `List<Tick> groundTicks()` | The bar's one tick: NEEDS YOU's line, the free ground under which the GROUND row is listed. |
+| 526 | 1 | `private static String usdPaid(double thousands, int n)` | What this many plots are asked for in US$ (Money.paid()): one's is a price, several's a total. |
+| 529 | 4 | `String priceInToggle(LandParcel p)` | A plot's price in the money the toggle pays in: "D$149.7M" converting, "US$211.7M" from the vault. |
 
-### what the ground is worth (lines 899-1065)
+### buy the best N (lines 534-605)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 902 | 1 | **type** `record BarWords(String name, String figure, String colour, double share)` | One of a card's bars: its name, its figure, its colour and its share of the card's scale. |
-| 912 | 2 | **type** `record Margin(BarWords world, BarWords investors, String chip, String chipTone, String lastMonth, String in...` | The Margin card: the world's price today and what investors pay, on one scale; the margin; what investors paid for ground last month (NationalAccounts.getLandSales() - LandManager's own month's flow is cleared at the ... |
-| 924 | 7 | `String partsWords()` | THE WORLD'S PRICE, IN ITS PARTS (0.7.55): the founding's dollars, what US prices have done since, and the premium for the city's crowding - "US$7.53 × 1.14 US prices × 104 crowding: 5,684 people a km² of the city's la... |
-| 933 | 3 | `static String times(double multiple)` | A multiple as the land office writes it: "×1.65", "×36.0", "×104", "×30.7k". |
-| 937 | 32 | `Margin margin()` |  |
-| 971 | 1 | **type** `record OnTop(String name, double ground, double build, String words, String share)` | One stacked bar on the second card: the building, its ground and its build, and the ground's share. |
-| 978 | 17 | `List<OnTop> onTop()` | On top of the build: a House's plot and a food plant's (the Bakery's) at what investors pay today, each against the building's own cash cost - "House: ground D$372k · build D$266k · 58%". |
-| 1003 | 1 | **type** `record Ore(String deposits, String tonnes, String mines, boolean undug, String popped, String oil)` | The Ore card: iron's deposits, tonnes, those under mines (since 0.7.124 the sites the mines take, a large mine's twenty: Game.minesCommitted()), whether ore lies undug, and the oil (0.7.61); the other ores are otherOr... |
-| 1005 | 14 | `Ore ore()` |  |
-| 1025 | 1 | **type** `record OreLine(String name, String deposits, String tonnes, String mines, boolean undug, String undugWords,...` | One of the Ore card's other ores (I13-L): coal, stone, copper or uranium, where the city owns a site of it - its name, its deposits and tonnes, the sites its mines take, whether it lies undug and the words for that, a... |
-| 1028 | 13 | `List<OreLine> otherOres()` | The other ores the city's ground holds, each as the card words it; none while the city owns only iron (OreView.ores() past its first row). |
-| 1053 | 8 | `List<String> waitingNames()` | The sectors waiting on ground, by name: Game.getLandBlockedSectors(), as the sector pages and the inbox read it. |
+| 545 | 2 | **type** `record Next(int n, int listed, List<Integer> ids, String total, String totalTone, String other, Pieces.Pres...` | What "Buy the best N" buys and says: how many, out of how many listed, their ids, the total in the toggle's money (neutral, red only when no way pays without debt - canAffordLandParcels()), the other money small, the ... |
+| 548 | 25 | `Next next()` |  |
+| 583 | 15 | `String offerInfo()` | The section's (i): the twenty-four offers, six a side, place by place; how the office ranks them (BEST VALUE, the best N); and the blocks every offer is made of, as LandMarket lists them (0.7.67: whole blocks of the c... |
+| 600 | 5 | `static String blockSide(int level)` | A block's side in words (0.7.69): metres under a kilometre - "120 m", "960 m" - and kilometres from it - "1.92 km", "245.76 km" - exact, as a block is 2^level plots of World.PLOT_M. |
 
-### details (lines 1066-1080)
+### THE CITY AND ITS SIDES (0.7.61) (lines 606-915)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1069 | 5 | `String spentLine()` | The line under the chart: what the city has paid the world for ground, and how much of it the vault paid. |
+| 619 | 5 | `static String km2Figure(double km2)` | A size in km2 as THE CITY writes it: a decimal from 1 km2 up, grouped - "107.8", "1,760,034.2" - three figures under it, "0.312". |
+| 626 | 3 | `String cityLine()` | THE CITY's size, the land's five areas but forest: "107.8 km² · 89.6 dry · 0 fresh · 18.2 sea" (spec-land 2.8) - and since 0.7.109 (Z2), with a zone standing, the zones' sizes: "· 3.2 zoned" (ZoningView's ZONED). |
+| 631 | 3 | `String cityKm2()` | The city's size as the panel's first figure writes it: "107.8 km²". |
+| 636 | 7 | `String cityParts()` | ...and the rest of cityLine(), what the size is made of, the note under that figure: "89.6 dry · 0 fresh · 18.2 sea", and "· 3.2 zoned" with a zone standing. |
+| 645 | 8 | `String worldLine()` | The world's line: "of the world's 1.12 Pt of iron, the city owns 0.0000452%" - its share of the world's tonnes, to three figures. |
+| 655 | 1 | `String inToggle(double usdThousands)` | Thousands of US dollars in the money the toggle pays in: as listed from the vault, at today's rate converting. |
+| 658 | 1 | `String priceInToggle(double usdThousands)` | ...a price of one: of a plot, of a km². |
+| 660 | 4 | `private String inToggle(double usdThousands, java.util.function.DoubleFunction<String> abroad, java.util.function.DoubleFunctio...` |  |
+| 669 | 3 | `String perDryKm2(LandParcel p)` | An offer's price a dry km2, in the toggle's money: "D$5.6M"; NO_DRY with no dry ground. |
+| 674 | 7 | `static LandParcel cheapestDry(List<LandParcel> offers)` | The cheapest dry ground of these offers, by the price of a dry km², or null when none has any dry ground. |
+| 683 | 6 | `LandParcel cheapestDry()` | The cheapest dry ground on the market, every side, or null when none has any. |
+| 691 | 4 | `LandParcel officeBest()` | The office's best offer, the shelf's first (BEST VALUE), or null with nothing listed. |
+| 697 | 6 | `void chooseSide()` | The side shown before the player picks one: the office's best's, or the north. |
+| 710 | 1 | **type** `record SideChip(int side, String name, String label, int listed, String best, boolean bestValue, String tip)` | One side's chip: the side, its name and the chip's words - the name, and since 0.7.69 " · N" when it lists fewer than six (spec-grid 2.5, "North · 4") - how many it lists, its cheapest dry ground a km2 in the toggle's... |
+| 712 | 18 | `List<SideChip> sideChips()` |  |
+| 732 | 1 | **type** `record DepositWords(String colour, String words, String tip)` | A deposit on a row: its resource's colour, its sites and amount - "3 · 38.4 Mt" - and the tooltip's line. |
+| 744 | 3 | **type** `record Row(LandParcel parcel, String place, String km2, String sizeTip, double dry, double fresh, double se...` | One place as its row: its offer, its number (LandParcel.number(): 1 to 24 across the city, LM1), its size in km2 and the size's tooltip - its blocks and its ground (0.7.69, spec-grid 2.5) - its dry, fresh and sea shar... |
+| 765 | 16 | `List<Row> sideRows(int side)` | A side's six places, 1 to 6: its offers, and a place waiting for room as its one muted line. |
+| 783 | 6 | `Row emptyRow(int side, int at)` | A place waiting for room: its number, EMPTY_PLACE, and a tooltip naming it. |
+| 796 | 10 | `static String sizeWords(LandParcel p)` | An offer's size, its blocks and its ground (0.7.69, spec-grid 2.5): "1 × 2 blocks of 120 m · 0.0288 km² · 0.0273 dry, 0.0015 fresh" - its blocks across and out, each part in its whole's unit (LandManager.partFigure())... |
+| 808 | 3 | `static List<DepositWords> depositWords(java.util.function.ToIntFunction<Resource> sites, java.util.function.ToDoubleFunction<Re...` | Each resource in fields that ground holds - its colour, its sites and amount, the tooltip's line - in Resource's order: a row's (one offer's), and since 0.7.137 the map's card's (several summed, LandMap.card()). |
+| 819 | 13 | `static List<DepositWords> depositWords(java.util.function.ToIntFunction<Resource> sites, java.util.function.ToDoubleFunction<Re...` | ...with a typed resource's sites by type on its tooltip's line (0.7.142, batch I13; spec-materials 5's I13 row, "the land office's hover - field types"): "Iron ore: 3 sites, 38.4 Mt - 2 hematite, 1 magnetite", off Cit... |
+| 840 | 9 | `static String typeWords(Resource r, long[] byType)` | A typed resource's sites by type, each with any: "2 hematite, 1 magnetite", "4 limestone"; "" with none. |
+| 855 | 45 | `private Row row(LandParcel p, LandParcel office, LandParcel richest, java.util.Map<Resource, long[]> fieldTypes)` | One offer's row. |
+| 914 | 1 | **type** `record TagWords(String text, String colour)` | A tag's words and colour. |
 
-### THE DRAWING (lines 1081-1169)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1089 | 14 | `private Label doorTitle(String text)` | UserInterface.pageTitle()'s title - the building area's swatch before it (the land office is on the building tab), strong, padded - with the hand a way back has, written once. |
-| 1111 | 29 | `HBox head(String sub)` | The head: "Land office" with the building area's swatch and the page's (i), and at the right the pay toggle with its line, and "‹ Build". |
-| 1142 | 14 | `javafx.scene.layout.FlowPane payChips()` | The pay toggle's two chips, applied at once and saved with the city: the wide head's and the panel's. |
-| 1158 | 11 | `VBox payToggle()` | The pay toggle, applied at once and saved with the city, and the line under it with its (i). |
-
-### THE GROUND (lines 1170-1300)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1177 | 103 | `VBox groundPanel(Next next)` | THE GROUND: the strip and the big figures, then the bar and its scale - one panel, the shape of Construction's builders' gauge. |
-| 1282 | 3 | `static HBox ghostSwatch(String colour, String name)` | A key's swatch for a ghost: tinted and outlined as the ghost is drawn. |
-| 1287 | 13 | `static HBox ghostSwatch(String colour, String name, int size)` | ...with its words in a size of the caller's. |
-
-### THE LANDMASSES (ET5, 2026-10-25) (lines 1301-1365)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1304 | 8 | `static String toneColour(LandmassView.Tone tone)` | A table cell's tone as a colour. |
-| 1319 | 15 | `VBox landmassesTable()` | The city's ground by landmass, a row each in SectorScreen.oilTable()'s shape: its dry ground, its free ground (the linked landmasses share one figure, an island no port links says its own and "only a port"), the termi... |
-| 1336 | 17 | `private void landmassRow(javafx.scene.layout.GridPane t, LandmassView.Line l, int row)` | One landmass's two grid rows, a rule and its cells, from grid row `row` of the table. |
-| 1355 | 10 | `private void scrollTo(javafx.scene.Node target)` | The page brought to a card: the menu's scroller set so it sits near the top. |
-
-### BUY THE BEST N (0.7.13; "the next N" until 0.7.61) (lines 1366-1438)
+### what the ground is worth (lines 916-1082)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1378 | 22 | `HBox nextPlots(Next next)` |  |
-| 1402 | 12 | `HBox receiptLine(String receipt)` | This month's receipt, under ON OFFER: a pink tick and the receipt, wrapped rather than cut. |
-| 1423 | 9 | `void buyOrFund(List<Integer> ids)` | Buys these plots the way the toggle pays, or - the city short - opens the funding page for them. |
-| 1434 | 4 | `void rememberBeforeBuying()` | What a purchase is measured against when the page is drawn after it. |
+| 919 | 1 | **type** `record BarWords(String name, String figure, String colour, double share)` | One of a card's bars: its name, its figure, its colour and its share of the card's scale. |
+| 929 | 2 | **type** `record Margin(BarWords world, BarWords investors, String chip, String chipTone, String lastMonth, String in...` | The Margin card: the world's price today and what investors pay, on one scale; the margin; what investors paid for ground last month (NationalAccounts.getLandSales() - LandManager's own month's flow is cleared at the ... |
+| 941 | 7 | `String partsWords()` | THE WORLD'S PRICE, IN ITS PARTS (0.7.55): the founding's dollars, what US prices have done since, and the premium for the city's crowding - "US$7.53 × 1.14 US prices × 104 crowding: 5,684 people a km² of the city's la... |
+| 950 | 3 | `static String times(double multiple)` | A multiple as the land office writes it: "×1.65", "×36.0", "×104", "×30.7k". |
+| 954 | 32 | `Margin margin()` |  |
+| 988 | 1 | **type** `record OnTop(String name, double ground, double build, String words, String share)` | One stacked bar on the second card: the building, its ground and its build, and the ground's share. |
+| 995 | 17 | `List<OnTop> onTop()` | On top of the build: a House's plot and a food plant's (the Bakery's) at what investors pay today, each against the building's own cash cost - "House: ground D$372k · build D$266k · 58%". |
+| 1020 | 1 | **type** `record Ore(String deposits, String tonnes, String mines, boolean undug, String popped, String oil)` | The Ore card: iron's deposits, tonnes, those under mines (since 0.7.124 the sites the mines take, a large mine's twenty: Game.minesCommitted()), whether ore lies undug, and the oil (0.7.61); the other ores are otherOr... |
+| 1022 | 14 | `Ore ore()` |  |
+| 1042 | 1 | **type** `record OreLine(String name, String deposits, String tonnes, String mines, boolean undug, String undugWords,...` | One of the Ore card's other ores (I13-L): coal, stone, copper or uranium, where the city owns a site of it - its name, its deposits and tonnes, the sites its mines take, whether it lies undug and the words for that, a... |
+| 1045 | 13 | `List<OreLine> otherOres()` | The other ores the city's ground holds, each as the card words it; none while the city owns only iron (OreView.ores() past its first row). |
+| 1070 | 8 | `List<String> waitingNames()` | The sectors waiting on ground, by name: Game.getLandBlockedSectors(), as the sector pages and the inbox read it. |
 
-### THE OFFICE IN THE PANEL (UX9, D1, 2026-12-01) (lines 1439-1741)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1455 | 26 | `private void drawPanelOffice(Next next)` | The panel form: PanelPieces' head (the figures, the alarm) over a body that scrolls. |
-| 1483 | 4 | `boolean pricesTurned()` | The month moved the rate: a row's price in local money pops, as a card's did (0.7.26). |
-| 1493 | 17 | `List<PanelPieces.Figure> panelFigures()` | The panel's figures, each the page's own today: the city's size and what it is made of (cityLine(); the world's iron share on hover, worldLine()), the ground free with its verdict (strip()), the offers on the market w... |
-| 1512 | 3 | `private String waitingTone()` | What waiting on ground is coloured (UX17): the ground's own verdict, amber at least - the Land alert's, which says who waits, and the sidebar's circle's. |
-| 1517 | 6 | `String alarmWords()` | The alarm, one sentence, or null: who waits for room (waitingNames()), or that no ground is free (CityNeeds.ground()'s verdict); the panel's first row after the figures. |
-| 1525 | 6 | `private VBox panelPay()` | The pay toggle as chips, and its line - what it costs and what is held - on a row of its own under them. |
-| 1533 | 9 | `private javafx.scene.layout.GridPane panelSides()` | The four sides as tabs: its name and, when it lists fewer than six, its count; under it its cheapest dry ground a km², or in words that it has none. |
-| 1543 | 25 | `private VBox sideTab(SideChip c)` |  |
-| 1573 | 20 | `VBox panelOffers(List<Row> rows, boolean turned)` | The chosen side's offers: a row each, but those that are mostly sea (nothing else to say of them, and not the one picked) come together as one muted line with the cheapest of them - their figures on its tooltip - and ... |
-| 1595 | 13 | `static String shareWords(Row r)` | An offer's ground in words, its parts that it has, adding to 100%: "88% dry · 12% sea". |
-| 1610 | 21 | `static int[] wholePercents(double...shares)` | Whole percents of these shares that add to 100 (the largest remainder takes what rounding leaves); all 0 when the shares are. |
-| 1633 | 65 | `HBox panelRow(Row r, boolean turned)` | One offer as a row of the panel: hover lights it on the map, a click picks it; its price and its one pill at the right. |
-| 1700 | 15 | `HBox seaLine(List<Row> sea)` | The offers that are mostly sea, together: how many and the cheapest's price, each one's figures on the tooltip. |
-| 1717 | 16 | `HBox waitingLine(List<Row> waiting)` | The places waiting for room, together, in one muted line. |
-| 1735 | 3 | `HBox mapDoor()` | The door to the map's buying tools - what Expand opens: the picks, the card, Buy beside the ground. |
-
-### THE OFFICE IN THE PANEL, UNDER THE OFFERS (UX9, D2, 2026-12-01) (lines 1742-1995)
+### details (lines 1083-1097)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1762 | 23 | `private Button stepButton(String words, boolean on, String tip, int to)` | One button of the best-N stepper: bordered, STEP_SIDE high, its words in the head's colour while it may be pressed; a press sets the count to `to` and draws again. |
-| 1790 | 15 | `HBox bestStepper(Next next)` | The best-N stepper of both forms: "−" and "+" as bordered buttons, the count between them in the figure font, and from ten on a step of ten each side (a count's leading unit, MagnitudeSteps). |
-| 1807 | 7 | `private Pieces.ActionButton bestBuy(Next next)` | "Buy the best N" (or "... |
-| 1819 | 29 | `VBox panelBest(Next next)` | THE BEST OFFERS in the panel: its heading, the stepper beside the total in the toggle's money and the other money, the gap in words when short, and the button across the width. |
-| 1853 | 5 | `boolean bestNumbered(Next next, double scale, double width)` | Whether every one of the best N's segments is wide enough for its number on a bar `width` px across: all are numbered or none is, and the key says "the best N" either way, so a bar is never half numbered and a number ... |
-| 1860 | 5 | `private Label groundLine(String words, String tone)` | One of the ground card's muted lines (the relief, the office's classes, an island's warning), a gap above it. |
-| 1871 | 54 | `VBox panelGround(Next next)` | THE GROUND in the panel, one card: the ground free and what it holds, what the best N would leave, the relief's lines and the islands' warnings, then the bar at the card's width - the free ground solid, the best N as ... |
-| 1927 | 3 | `String bestKey(Next next)` | The ground bar's key for the best N: the offer, or "the best 5, cheapest dry ground first" (both forms'). |
-| 1932 | 6 | `List<PanelPieces.Figure> panelStrip()` | The strip's figures the figures row does not hold - who waits for ground, what the world asks, what investors pay - each with its note. |
-| 1940 | 4 | `boolean oreEmpty()` | Whether the city owns no ore and no oil: its card would say only "none". |
-| 1949 | 10 | `VBox panelWorth()` | WHAT THE GROUND IS WORTH in the panel: the Margin and On-top cards as the wide page's, one under the other, and the Ore and Waiting cards as well - or, with no ore or oil owned and no sector waiting, one line each in ... |
-| 1961 | 16 | `VBox panelLandmasses()` | The city's ground by landmass in the panel: a card each - its name and dry ground, then its free ground, its ports and whether it is linked - or null for a city on one. |
-| 1979 | 16 | `VBox panelDetails()` | The details' fold in the panel: "details ▸", and open the world's price of ground over the city's life as a chart at the card's width, with what the city has paid. |
+| 1086 | 5 | `String spentLine()` | The line under the chart: what the city has paid the world for ground, and how much of it the vault paid. |
 
-### THE HERO ROW (0.7.61) (lines 1996-2326)
+### THE DRAWING (lines 1098-1186)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2038 | 13 | `HBox hero()` |  |
-| 2057 | 3 | `void ensureMap()` | The map, made the first time it is asked for. |
-| 2062 | 4 | `MapView mapView()` | The map, made if it is not yet: the frame's ground (UX2; Frame) and the office's hero are the one MapView. |
-| 2068 | 3 | `void officeLeft()` | The office is off the screen (UserInterface.clearMenu()): no offer stays lit for a row the pointer was on as its page was torn down, whose exit nobody hears. |
-| 2073 | 3 | `void expandMapOn(MiniMapFrame.Box box)` | The map over the window on a box of plots (0.7.134: the minimap's click, UserInterface.openMapOn()), once the office is drawn. |
-| 2078 | 3 | `void replayMapChanged()` | A replay's quick step swapped the city's map (TR1, ReplayMode): the office's map, small or over the window, draws it. |
-| 2083 | 5 | `void picked(int side, int place)` | The map picked a side, and an offer's place on it (-1 for none): its rows, the offer's lit. |
-| 2090 | 17 | `VBox cityPanel()` | THE CITY, its sides, and the chosen side's offers. |
-| 2109 | 37 | `javafx.scene.layout.FlowPane sideChipsNode()` | The four sides as Pieces' chips, each its cheapest dry ground a km2 after its name - and its count when it lists fewer than six - and BEST VALUE on the best's side. |
-| 2148 | 17 | `VBox rowsNode(List<Row> rows, boolean turned)` | The rows: the column names, then the side's six places, 1 to 6; `turned`, their local prices pop. |
-| 2167 | 6 | `private static Region column(Region cell, int c)` | A cell held to its column's width. |
-| 2175 | 59 | `HBox rowNode(Row r, boolean turned)` | One offer's row: hover lights it on the map, a click picks it, its button buys it or opens the funding page; a place waiting for room, its muted line. |
-| 2236 | 20 | `HBox groundBar(Row r, double width)` | An offer's ground as a bar of its dry, fresh and sea shares at their colours, `width` px across (a row's, in either form). |
-| 2258 | 23 | `HBox depositsNode(Row r)` | A row's deposits: each its colour's dot and its sites and tonnes at 10 px, and "+N" for the rest. |
-| 2283 | 7 | `static Label tag10(String text, String colour)` | A tag at 10 px: Pieces.tag() is 9.5 (UX9: no type under 10 on the office's pages). |
-| 2296 | 16 | `Button buyPill(Row r, boolean roomy)` | The row's one action, a pill in the building pink (UX9): "Buy" filled; where the money is short the same pill outlined, "Fund it ›", its reason - "short D$5.2M" - on the row; its press buys the offer or opens the fund... |
-| 2314 | 12 | `HBox emptyRowNode(Row r)` | A place waiting for room (spec-grid 2.5): its number, then EMPTY_PLACE across the rest of the row, muted. |
+| 1106 | 14 | `private Label doorTitle(String text)` | UserInterface.pageTitle()'s title - the building area's swatch before it (the land office is on the building tab), strong, padded - with the hand a way back has, written once. |
+| 1128 | 29 | `HBox head(String sub)` | The head: "Land office" with the building area's swatch and the page's (i), and at the right the pay toggle with its line, and "‹ Build". |
+| 1159 | 14 | `javafx.scene.layout.FlowPane payChips()` | The pay toggle's two chips, applied at once and saved with the city: the wide head's and the panel's. |
+| 1175 | 11 | `VBox payToggle()` | The pay toggle, applied at once and saved with the city, and the line under it with its (i). |
 
-### WHAT THE GROUND IS WORTH (lines 2327-2548)
+### THE GROUND (lines 1187-1317)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2330 | 11 | `javafx.scene.layout.GridPane worthCards()` | The four cards, a quarter of the page each. |
-| 2343 | 3 | `VBox worthCard(String svg, String colour, String name, String info, javafx.scene.Node...body)` | A worth card's frame: its icon square, its name and its (i), then what it says. |
-| 2348 | 18 | `VBox worthCardIn(java.util.function.Function<VBox, String> style, String svg, String colour, String name, String info, javafx.s...` | ...in the style `style` gives once the card is made (KP2b: the ore card's, a door's look, chosen from its hover): written once, not written plain and then again. |
-| 2372 | 14 | `VBox namedBar(BarWords w)` | One labelled bar on a worth card: its name and figure on a line, the bar under them. |
-| 2387 | 22 | `VBox marginCard()` |  |
-| 2410 | 27 | `VBox onTopCard()` |  |
-| 2438 | 44 | `VBox oreCard()` |  |
-| 2484 | 26 | `VBox oreBlock(OreLine l)` | One of the other ores on the Ore card (I13-L): its figures in two lines, a warning where nothing is digging it, and a click to the industry that digs it. |
-| 2511 | 37 | `VBox waitingCard()` |  |
+| 1194 | 103 | `VBox groundPanel(Next next)` | THE GROUND: the strip and the big figures, then the bar and its scale - one panel, the shape of Construction's builders' gauge. |
+| 1299 | 3 | `static HBox ghostSwatch(String colour, String name)` | A key's swatch for a ghost: tinted and outlined as the ghost is drawn. |
+| 1304 | 13 | `static HBox ghostSwatch(String colour, String name, int size)` | ...with its words in a size of the caller's. |
 
-### details (lines 2549-2579)
+### THE LANDMASSES (ET5, 2026-10-25) (lines 1318-1382)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2552 | 6 | `private Label detailsToggle()` | The fold's words, "details ▸" or "details ▾": a click opens and closes what is under it, in either form. |
-| 2560 | 19 | `VBox details()` | "details ▸": the world's price of ground over the city's life, and what the city has paid for it. |
+| 1321 | 8 | `static String toneColour(LandmassView.Tone tone)` | A table cell's tone as a colour. |
+| 1336 | 15 | `VBox landmassesTable()` | The city's ground by landmass, a row each in SectorScreen.oilTable()'s shape: its dry ground, its free ground (the linked landmasses share one figure, an island no port links says its own and "only a port"), the termi... |
+| 1353 | 17 | `private void landmassRow(javafx.scene.layout.GridPane t, LandmassView.Line l, int row)` | One landmass's two grid rows, a rule and its cells, from grid row `row` of the table. |
+| 1372 | 10 | `private void scrollTo(javafx.scene.Node target)` | The page brought to a card: the menu's scroller set so it sits near the top. |
 
-### WHEN THE CITY IS SHORT (0.7.13), the land office's own page since 0.7.26 (lines 2580-2978)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2609 | 1 | **type** `record Funding(String priceLine, String heldWords, String gapMoney, double held, double gap)` | What the funding page's card says: the price, what is held, the gap in money, and the bar's two parts. |
-| 2611 | 21 | `Funding funding(List<Integer> ids)` |  |
-| 2639 | 2 | **type** `record Offer(String name, String info, DebtQuote quote, String rate, String tone, String ending, Pieces.Pre...` | One loan on the funding page, worded - what Pieces.offerCard() draws: its name, its (i), its quote, the rate's words and colour, its ending, its button (a Pieces.Press since 0.7.34: the purchase, and the paper under i... |
-| 2643 | 5 | `String buyWords(List<Integer> ids)` | What the funding page's buttons buy (0.7.34): "Buy · D$1.0B" for a plot, "Buy 5 plots · D$9.8B" for several, in the money the toggle pays in. |
-| 2659 | 61 | `List<Offer> offers(List<Integer> ids)` | The loans the funding page offers for these plots, in the build page's order - the bond, then the note: converting, in local money for the cash gap; from the vault, in dollars on the world's curve for the vault's gap,... |
-| 2721 | 9 | `void showLandFunding(List<Integer> ids)` |  |
-| 2736 | 7 | `void drawFunding(List<Integer> ids)` | The funding page itself, put in the window through setPage(): what keepMenu runs as a kept draw from the pool, and what KeptBench runs kept and built new for KeptCheck. |
-| 2748 | 24 | `private void drawPanelFunding(List<Integer> ids)` | The funding page in the panel (UX9, D2): no title head - the path line has its crumbs and Back - the summary at the panel's width, the ways to pay stacked as cards (a loan's card as the wide page's, every line of it) ... |
-| 2774 | 4 | `private VBox loanCard(Offer o)` | One loan of the funding page as its card: the offer's words and figures, its button, and the red line where the auction sold too little. |
-| 2780 | 7 | `private VBox shutCard()` | The red card for a vault paying while nobody abroad will lend the dollars: why, and that only what the city holds can pay. |
-| 2789 | 10 | `private VBox notEvenCashCard()` | The card that says the cash does not cover the rest either, where the vault is short and no window abroad is open. |
-| 2801 | 43 | `private void drawWideFunding(List<Integer> ids)` | The funding page wide: the head, the summary, the loans side by side and Cancel. |
-| 2846 | 25 | `VBox fundingSummary(Funding f)` | The funding page's summary: what the plots cost, what the city holds and by how much it falls short, the held and the gap as one bar across the width. |
-| 2876 | 23 | `VBox topUpCard(List<Integer> ids)` | The third way, from the vault: what the vault holds, the rest converted from cash - no debt. |
-| 2901 | 3 | `Pieces.Press topUpPress(List<Integer> ids)` | The third way's button (0.7.34): the purchase, and what it takes - the 0.7.13 button's words, under it. |
-| 2913 | 14 | `private void buyOnTheLoan(List<Integer> ids, String paper)` | The money is in: the plots are bought, each as its own button would buy it, and whatever the purchase answers is shown - the build screen's rule that a refusal nobody reads is a silent one (BuildScreen.goAhead()). |
-| 2929 | 3 | `void showFellShort(String paper, int bought, int asked)` | The page for when the city fell short, kept as the funding page is: what buyOnTheLoan() opens, and the walk's pictures and checks. |
-| 2938 | 7 | `void drawFellShort(String paper, int bought, int asked)` | The page for when the city fell short, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs kept and built new. |
-| 2947 | 10 | `private void drawWideFellShort(String paper, int bought, int asked)` | The fell-short page wide: the head, the red card and the way back. |
-| 2959 | 9 | `private void drawPanelFellShort(String paper, int bought, int asked)` | The fell-short page in the panel: no title head (the path line has the crumbs and Back), the card and the way back. |
-| 2970 | 8 | `private VBox fellShortCard(String paper, int bought, int asked)` | What the city fell short with, as the red card says it: the paper issued, how many plots were bought of those asked, and that nothing more was spent. |
-
-### THE CARD ON THE MAP (0.7.137, batch M6; docs/studies/spec-earth.md 3) (lines 2979-3351)
+### BUY THE BEST N (0.7.13; "the next N" until 0.7.61) (lines 1383-1457)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3021 | 4 | **type** `record MapCard(List<Integer> ids, LandParcel first, String title, TagWords tag, List<LandParcel> chips, Str...` | What the map's card says for some picks, worked out without a node: the picks still listed and the first of them, the title (the place, or "3 offers") and one offer's tag, the chips of several, the size, the ground's ... |
-| 3030 | 60 | `MapCard mapCard(List<Integer> picks, java.util.Map<Resource, long[]> fieldTypes)` | The card for these picks, or null with none of them listed: with the worker's complete field-type counts, which it must have (MWT2: MapView shows mapReadingNode() until they come); the rest reads the current city's re... |
-| 3092 | 7 | `static String sizeWords(LandMap.Card c)` | Several offers' size as one: "0.0864 km² · 0.0819 dry, 0.0045 fresh" - sizeWords()' ground, its parts in the whole's unit. |
-| 3101 | 5 | `void mapCardPress(MapCard m, MapView map)` | What the card's main button - and Enter - does: buy them, or short issue the bond and buy them, or with no loan on offer open the funding page. |
-| 3108 | 141 | `VBox mapCardNode(MapCard m, MapView map)` | The card as a node, its buttons the map's (MapView): the drawing of mapCard(). |
-| 3251 | 32 | `VBox mapReceiptNode(String title, List<int[]> places, MapView map)` | A purchase made from the map, its receipt by the ground (spec-earth 3.1, board 6): what was bought - its title and its places, side and place - drawn as the office's receipt, the city's size now and each place listing... |
-| 3285 | 7 | `VBox mapPricingNode(String title, MapView map)` | The picked-ground card while a worker measures it: the ordinary frame and close button, no purchase yet (WN5c). |
-| 3294 | 4 | `VBox mapReadingNode(MapView map)` | The offer's card while its fields are being read; no offer figures or action are shown half-read (MWT2). |
-| 3300 | 21 | `private VBox mapCardFrame(String title, MapView map)` | The card's frame: its width and padding, a title line with a close at its right. |
-| 3323 | 5 | `String mapHeadMoney()` | The money the map's head shows, as the pane covers the window's header (spec-earth 6.1): the cash, and paying from the vault its dollars first. |
-| 3330 | 21 | `javafx.scene.layout.FlowPane mapPayChips(MapView map)` | The pay toggle on the map, its head's and its card's: the office's chips, applied at once - the office drawn again under the map, which stays - and the map told; the caller sets where they wrap. |
+| 1395 | 22 | `HBox nextPlots(Next next)` |  |
+| 1419 | 12 | `HBox receiptLine(String receipt)` | This month's receipt, under ON OFFER: a pink tick and the receipt, wrapped rather than cut. |
+| 1440 | 11 | `void buyOrFund(List<Integer> ids)` | Buys these plots the way the toggle pays, or - the city short - opens the funding page for them. |
+| 1453 | 4 | `void rememberBeforeBuying()` | What a purchase is measured against when the page is drawn after it. |
+
+### THE OFFICE IN THE PANEL (UX9, D1, 2026-12-01) (lines 1458-1760)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1474 | 26 | `private void drawPanelOffice(Next next)` | The panel form: PanelPieces' head (the figures, the alarm) over a body that scrolls. |
+| 1502 | 4 | `boolean pricesTurned()` | The month moved the rate: a row's price in local money pops, as a card's did (0.7.26). |
+| 1512 | 17 | `List<PanelPieces.Figure> panelFigures()` | The panel's figures, each the page's own today: the city's size and what it is made of (cityLine(); the world's iron share on hover, worldLine()), the ground free with its verdict (strip()), the offers on the market w... |
+| 1531 | 3 | `private String waitingTone()` | What waiting on ground is coloured (UX17): the ground's own verdict, amber at least - the Land alert's, which says who waits, and the sidebar's circle's. |
+| 1536 | 6 | `String alarmWords()` | The alarm, one sentence, or null: who waits for room (waitingNames()), or that no ground is free (CityNeeds.ground()'s verdict); the panel's first row after the figures. |
+| 1544 | 6 | `private VBox panelPay()` | The pay toggle as chips, and its line - what it costs and what is held - on a row of its own under them. |
+| 1552 | 9 | `private javafx.scene.layout.GridPane panelSides()` | The four sides as tabs: its name and, when it lists fewer than six, its count; under it its cheapest dry ground a km², or in words that it has none. |
+| 1562 | 25 | `private VBox sideTab(SideChip c)` |  |
+| 1592 | 20 | `VBox panelOffers(List<Row> rows, boolean turned)` | The chosen side's offers: a row each, but those that are mostly sea (nothing else to say of them, and not the one picked) come together as one muted line with the cheapest of them - their figures on its tooltip - and ... |
+| 1614 | 13 | `static String shareWords(Row r)` | An offer's ground in words, its parts that it has, adding to 100%: "88% dry · 12% sea". |
+| 1629 | 21 | `static int[] wholePercents(double...shares)` | Whole percents of these shares that add to 100 (the largest remainder takes what rounding leaves); all 0 when the shares are. |
+| 1652 | 65 | `HBox panelRow(Row r, boolean turned)` | One offer as a row of the panel: hover lights it on the map, a click picks it; its price and its one pill at the right. |
+| 1719 | 15 | `HBox seaLine(List<Row> sea)` | The offers that are mostly sea, together: how many and the cheapest's price, each one's figures on the tooltip. |
+| 1736 | 16 | `HBox waitingLine(List<Row> waiting)` | The places waiting for room, together, in one muted line. |
+| 1754 | 3 | `HBox mapDoor()` | The door to the map's buying tools - what Expand opens: the picks, the card, Buy beside the ground. |
+
+### THE OFFICE IN THE PANEL, UNDER THE OFFERS (UX9, D2, 2026-12-01) (lines 1761-2014)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1781 | 23 | `private Button stepButton(String words, boolean on, String tip, int to)` | One button of the best-N stepper: bordered, STEP_SIDE high, its words in the head's colour while it may be pressed; a press sets the count to `to` and draws again. |
+| 1809 | 15 | `HBox bestStepper(Next next)` | The best-N stepper of both forms: "−" and "+" as bordered buttons, the count between them in the figure font, and from ten on a step of ten each side (a count's leading unit, MagnitudeSteps). |
+| 1826 | 7 | `private Pieces.ActionButton bestBuy(Next next)` | "Buy the best N" (or "... |
+| 1838 | 29 | `VBox panelBest(Next next)` | THE BEST OFFERS in the panel: its heading, the stepper beside the total in the toggle's money and the other money, the gap in words when short, and the button across the width. |
+| 1872 | 5 | `boolean bestNumbered(Next next, double scale, double width)` | Whether every one of the best N's segments is wide enough for its number on a bar `width` px across: all are numbered or none is, and the key says "the best N" either way, so a bar is never half numbered and a number ... |
+| 1879 | 5 | `private Label groundLine(String words, String tone)` | One of the ground card's muted lines (the relief, the office's classes, an island's warning), a gap above it. |
+| 1890 | 54 | `VBox panelGround(Next next)` | THE GROUND in the panel, one card: the ground free and what it holds, what the best N would leave, the relief's lines and the islands' warnings, then the bar at the card's width - the free ground solid, the best N as ... |
+| 1946 | 3 | `String bestKey(Next next)` | The ground bar's key for the best N: the offer, or "the best 5, cheapest dry ground first" (both forms'). |
+| 1951 | 6 | `List<PanelPieces.Figure> panelStrip()` | The strip's figures the figures row does not hold - who waits for ground, what the world asks, what investors pay - each with its note. |
+| 1959 | 4 | `boolean oreEmpty()` | Whether the city owns no ore and no oil: its card would say only "none". |
+| 1968 | 10 | `VBox panelWorth()` | WHAT THE GROUND IS WORTH in the panel: the Margin and On-top cards as the wide page's, one under the other, and the Ore and Waiting cards as well - or, with no ore or oil owned and no sector waiting, one line each in ... |
+| 1980 | 16 | `VBox panelLandmasses()` | The city's ground by landmass in the panel: a card each - its name and dry ground, then its free ground, its ports and whether it is linked - or null for a city on one. |
+| 1998 | 16 | `VBox panelDetails()` | The details' fold in the panel: "details ▸", and open the world's price of ground over the city's life as a chart at the card's width, with what the city has paid. |
+
+### THE HERO ROW (0.7.61) (lines 2015-2345)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2057 | 13 | `HBox hero()` |  |
+| 2076 | 3 | `void ensureMap()` | The map, made the first time it is asked for. |
+| 2081 | 4 | `MapView mapView()` | The map, made if it is not yet: the frame's ground (UX2; Frame) and the office's hero are the one MapView. |
+| 2087 | 3 | `void officeLeft()` | The office is off the screen (UserInterface.clearMenu()): no offer stays lit for a row the pointer was on as its page was torn down, whose exit nobody hears. |
+| 2092 | 3 | `void expandMapOn(MiniMapFrame.Box box)` | The map over the window on a box of plots (0.7.134: the minimap's click, UserInterface.openMapOn()), once the office is drawn. |
+| 2097 | 3 | `void replayMapChanged()` | A replay's quick step swapped the city's map (TR1, ReplayMode): the office's map, small or over the window, draws it. |
+| 2102 | 5 | `void picked(int side, int place)` | The map picked a side, and an offer's place on it (-1 for none): its rows, the offer's lit. |
+| 2109 | 17 | `VBox cityPanel()` | THE CITY, its sides, and the chosen side's offers. |
+| 2128 | 37 | `javafx.scene.layout.FlowPane sideChipsNode()` | The four sides as Pieces' chips, each its cheapest dry ground a km2 after its name - and its count when it lists fewer than six - and BEST VALUE on the best's side. |
+| 2167 | 17 | `VBox rowsNode(List<Row> rows, boolean turned)` | The rows: the column names, then the side's six places, 1 to 6; `turned`, their local prices pop. |
+| 2186 | 6 | `private static Region column(Region cell, int c)` | A cell held to its column's width. |
+| 2194 | 59 | `HBox rowNode(Row r, boolean turned)` | One offer's row: hover lights it on the map, a click picks it, its button buys it or opens the funding page; a place waiting for room, its muted line. |
+| 2255 | 20 | `HBox groundBar(Row r, double width)` | An offer's ground as a bar of its dry, fresh and sea shares at their colours, `width` px across (a row's, in either form). |
+| 2277 | 23 | `HBox depositsNode(Row r)` | A row's deposits: each its colour's dot and its sites and tonnes at 10 px, and "+N" for the rest. |
+| 2302 | 7 | `static Label tag10(String text, String colour)` | A tag at 10 px: Pieces.tag() is 9.5 (UX9: no type under 10 on the office's pages). |
+| 2315 | 16 | `Button buyPill(Row r, boolean roomy)` | The row's one action, a pill in the building pink (UX9): "Buy" filled; where the money is short the same pill outlined, "Fund it ›", its reason - "short D$5.2M" - on the row; its press buys the offer or opens the fund... |
+| 2333 | 12 | `HBox emptyRowNode(Row r)` | A place waiting for room (spec-grid 2.5): its number, then EMPTY_PLACE across the rest of the row, muted. |
+
+### WHAT THE GROUND IS WORTH (lines 2346-2567)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2349 | 11 | `javafx.scene.layout.GridPane worthCards()` | The four cards, a quarter of the page each. |
+| 2362 | 3 | `VBox worthCard(String svg, String colour, String name, String info, javafx.scene.Node...body)` | A worth card's frame: its icon square, its name and its (i), then what it says. |
+| 2367 | 18 | `VBox worthCardIn(java.util.function.Function<VBox, String> style, String svg, String colour, String name, String info, javafx.s...` | ...in the style `style` gives once the card is made (KP2b: the ore card's, a door's look, chosen from its hover): written once, not written plain and then again. |
+| 2391 | 14 | `VBox namedBar(BarWords w)` | One labelled bar on a worth card: its name and figure on a line, the bar under them. |
+| 2406 | 22 | `VBox marginCard()` |  |
+| 2429 | 27 | `VBox onTopCard()` |  |
+| 2457 | 44 | `VBox oreCard()` |  |
+| 2503 | 26 | `VBox oreBlock(OreLine l)` | One of the other ores on the Ore card (I13-L): its figures in two lines, a warning where nothing is digging it, and a click to the industry that digs it. |
+| 2530 | 37 | `VBox waitingCard()` |  |
+
+### details (lines 2568-2598)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2571 | 6 | `private Label detailsToggle()` | The fold's words, "details ▸" or "details ▾": a click opens and closes what is under it, in either form. |
+| 2579 | 19 | `VBox details()` | "details ▸": the world's price of ground over the city's life, and what the city has paid for it. |
+
+### WHEN THE CITY IS SHORT (0.7.13), the land office's own page since 0.7.26 (lines 2599-3144)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2628 | 1 | **type** `record Funding(String priceLine, String heldWords, String gapMoney, double held, double gap)` | What the funding page's card says: the price, what is held, the gap in money, and the bar's two parts. |
+| 2630 | 21 | `Funding funding(List<Integer> ids)` |  |
+| 2661 | 2 | **type** `record Offer(String name, String info, DebtQuote quote, String rate, String tone, String ending, Pieces.Pre...` | One loan on the funding page, worded - what Pieces.offerCard() draws: its name, its (i), its quote, the rate's words and colour, its ending, its button (a Pieces.Press since 0.7.34: the purchase, and the paper under i... |
+| 2665 | 5 | `String buyWords(List<Integer> ids)` | What the funding page's buttons buy (0.7.34): "Buy · D$1.0B" for a plot, "Buy 5 plots · D$9.8B" for several, in the money the toggle pays in. |
+| 2685 | 3 | `List<Offer> offers(List<Integer> ids)` | The loans the funding page offers for these plots, in the build page's order - the bond, then the bill (the cash path's note, UX16): converting, in local money for the cash gap, each at the term its card's dropdown na... |
+| 2690 | 3 | `List<Offer> cardOffers(List<Integer> ids)` | The loans the map's card offers (UX16): the same two at today's terms, whatever the funding page's dropdowns were last set to, and without the month's cost, which the card says in its own line. |
+| 2695 | 68 | `private List<Offer> offers(List<Integer> ids, int billMonths, int bondYears, boolean monthly)` | The loans for these plots at a bill of `billMonths` and a bond of `bondYears` (the cash path; the dollar loans have one term each), with the month's cost on each rate line when `monthly`. |
+| 2764 | 12 | `void showLandFunding(List<Integer> ids)` |  |
+| 2782 | 7 | `void drawFunding(List<Integer> ids)` | The funding page itself, put in the window through setPage(): what keepMenu runs as a kept draw from the pool, and what KeptBench runs kept and built new for KeptCheck. |
+| 2794 | 29 | `private void drawPanelFunding(List<Integer> ids)` | The funding page in the panel (UX9, D2): no title head - the path line has its crumbs and Back - the summary at the panel's width, the ways to pay stacked as cards (a loan's card as the wide page's, every line of it) ... |
+| 2825 | 4 | `private VBox loanCard(Offer o, List<Integer> ids)` | One loan of the funding page as its card: the offer's words and figures, its button, and the red line where the auction sold too little; a cash paper's card carries its term's dropdown under its name (UX16). |
+| 2831 | 3 | `private static Object cardKey(Offer o)` | What a card is kept by (UX16): a cash paper by its way, so a term picked keeps the card's nodes; a dollar loan by its name, as it was. |
+| 2841 | 20 | `private javafx.scene.Node termPicker(Offer o, List<Integer> ids)` | The term dropdown on a cash paper's card (UX16; Build's termPicker() on the land office's page): the card's terms (GapFunding.terms()) in the bill's months or the bond's years, the one quoted lit. |
+| 2863 | 3 | `GapFunding.Quote overdraft(List<Integer> ids)` | The overdraft the funding page offers as a card of its own (UX16): what these plots add to it past the cash, the room left under the central bank's ceiling, its rate and a month's cost, from the model. |
+| 2868 | 13 | `private VBox overdraftCard(List<Integer> ids, GapFunding.Quote q)` | The funding page's overdraft card (UX16), as Build's: the figures of the quote, and its button - the plots bought on the overdraft, or why they cannot be. |
+| 2888 | 23 | `private javafx.scene.Node fundingMore(List<Integer> ids, boolean narrow)` | Under the funding page's cards, what is not paper (UX16): "Only what the cash covers", the first plots in turn the cash pays for with nothing borrowed (Game.landCovered(), bought as the office's own Buy buys them), he... |
+| 2913 | 7 | `private VBox shutCard()` | The red card for a vault paying while nobody abroad will lend the dollars: why, and that only what the city holds can pay. |
+| 2922 | 10 | `private VBox notEvenCashCard()` | The card that says the cash does not cover the rest either, where the vault is short and no window abroad is open. |
+| 2934 | 49 | `private void drawWideFunding(List<Integer> ids)` | The funding page wide: the head, the summary, the loans side by side and Cancel. |
+| 2985 | 25 | `VBox fundingSummary(Funding f)` | The funding page's summary: what the plots cost, what the city holds and by how much it falls short, the held and the gap as one bar across the width. |
+| 3015 | 23 | `VBox topUpCard(List<Integer> ids)` | The third way, from the vault: what the vault holds, the rest converted from cash - no debt. |
+| 3040 | 3 | `Pieces.Press topUpPress(List<Integer> ids)` | The third way's button (0.7.34): the purchase, and what it takes - the 0.7.13 button's words, under it. |
+| 3052 | 3 | `private void buyOnTheLoan(List<Integer> ids, String paper)` | The money is in: the plots are bought, each as its own button would buy it, and whatever the purchase answers is shown - the build screen's rule that a refusal nobody reads is a silent one (BuildScreen.goAhead()). |
+| 3057 | 4 | `private int buyTheLand(List<Integer> ids)` | The buying of buyOnTheLoan(), with nothing drawn (UX16): what the purchase is measured against is remembered, the plots are bought as each button buys them, and how many were bought is returned. |
+| 3063 | 12 | `private void drawAfterBuying(List<Integer> ids, String paper, int bought)` | The drawing of buyOnTheLoan() (UX16): the office when every plot was bought, the red card for what was not. |
+| 3081 | 4 | `private void buyOnTheOverdraft(List<Integer> ids)` | The plots bought on the overdraft (UX16): only the buying goes inside the allowance (Game.onTheOverdraft(), the cash let under by the central bank's room for these plots alone), and the page it then draws - the office... |
+| 3087 | 3 | `void showFellShort(String paper, int bought, int asked)` | The page for when the city fell short, kept as the funding page is: what buyOnTheLoan() opens, and the walk's pictures and checks. |
+| 3096 | 7 | `void drawFellShort(String paper, int bought, int asked)` | The page for when the city fell short, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs kept and built new. |
+| 3105 | 10 | `private void drawWideFellShort(String paper, int bought, int asked)` | The fell-short page wide: the head, the red card and the way back. |
+| 3117 | 9 | `private void drawPanelFellShort(String paper, int bought, int asked)` | The fell-short page in the panel: no title head (the path line has the crumbs and Back), the card and the way back. |
+| 3128 | 16 | `private VBox fellShortCard(String paper, int bought, int asked)` | What the city fell short with, as the red card says it: the paper issued, how many plots were bought of those asked, and that nothing more was spent. |
+
+### THE CARD ON THE MAP (0.7.137, batch M6; docs/studies/spec-earth.md 3) (lines 3145-3517)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3187 | 4 | **type** `record MapCard(List<Integer> ids, LandParcel first, String title, TagWords tag, List<LandParcel> chips, Str...` | What the map's card says for some picks, worked out without a node: the picks still listed and the first of them, the title (the place, or "3 offers") and one offer's tag, the chips of several, the size, the ground's ... |
+| 3196 | 60 | `MapCard mapCard(List<Integer> picks, java.util.Map<Resource, long[]> fieldTypes)` | The card for these picks, or null with none of them listed: with the worker's complete field-type counts, which it must have (MWT2: MapView shows mapReadingNode() until they come); the rest reads the current city's re... |
+| 3258 | 7 | `static String sizeWords(LandMap.Card c)` | Several offers' size as one: "0.0864 km² · 0.0819 dry, 0.0045 fresh" - sizeWords()' ground, its parts in the whole's unit. |
+| 3267 | 5 | `void mapCardPress(MapCard m, MapView map)` | What the card's main button - and Enter - does: buy them, or short issue the bond and buy them, or with no loan on offer open the funding page. |
+| 3274 | 141 | `VBox mapCardNode(MapCard m, MapView map)` | The card as a node, its buttons the map's (MapView): the drawing of mapCard(). |
+| 3417 | 32 | `VBox mapReceiptNode(String title, List<int[]> places, MapView map)` | A purchase made from the map, its receipt by the ground (spec-earth 3.1, board 6): what was bought - its title and its places, side and place - drawn as the office's receipt, the city's size now and each place listing... |
+| 3451 | 7 | `VBox mapPricingNode(String title, MapView map)` | The picked-ground card while a worker measures it: the ordinary frame and close button, no purchase yet (WN5c). |
+| 3460 | 4 | `VBox mapReadingNode(MapView map)` | The offer's card while its fields are being read; no offer figures or action are shown half-read (MWT2). |
+| 3466 | 21 | `private VBox mapCardFrame(String title, MapView map)` | The card's frame: its width and padding, a title line with a close at its right. |
+| 3489 | 5 | `String mapHeadMoney()` | The money the map's head shows, as the pane covers the window's header (spec-earth 6.1): the cash, and paying from the vault its dollars first. |
+| 3496 | 21 | `javafx.scene.layout.FlowPane mapPayChips(MapView map)` | The pay toggle on the map, its head's and its card's: the office's chips, applied at once - the office drawn again under the map, which stays - and the map told; the caller sets where they wrap. |
 
