@@ -1490,7 +1490,7 @@ public class BusinessDebtManager {
         // and so does what the shortfall desk lends (round 2).
         refusedAtDefaultPoint.clear();
         largeRefused.clear();
-        largeProjectRefused.clear();
+        largestProjectExcess.clear();
         refusedProjectForLimit.clear();
         notRenewedAtDefaultPoint.clear();
         shortfallLent.clear();
@@ -1944,13 +1944,13 @@ public class BusinessDebtManager {
     private final Map<String, Double> refusedAtDefaultPoint = new LinkedHashMap<>();
     /** What the large-exposure limit refused each industry this month at the shortfall desk (LE1)... */
     private final Map<String, Double> largeRefused = new LinkedHashMap<>();
-    /** ...and at the project door: the largest excess of the month's orders, each asked several times counted once (REV-LE1). */
-    private final Map<String, Double> largeProjectRefused = new LinkedHashMap<>();
+    /** ...and at the project door: per industry per month, the largest excess over the room of its refused orders, not one figure per order. An order asked again (its halves, canBorrow(), its plan) counts once; two refused orders of one industry count as the larger (REV-LE1). */
+    private final Map<String, Double> largestProjectExcess = new LinkedHashMap<>();
     /** The industries the limit refused a building's loan this month (Game.projectRefusal()). */
     private final java.util.Set<String> refusedProjectForLimit = new java.util.HashSet<>();
-    /** What the limit refused the industry this month, at the shortfall desk and the project door. */
+    /** What the limit refused the industry this month: the shortfall desk's refusals summed, and the project door's largest excess. */
     public double getLargeExposureRefused(String sector) {
-        return largeRefused.getOrDefault(sector, 0.0) + largeProjectRefused.getOrDefault(sector, 0.0);
+        return largeRefused.getOrDefault(sector, 0.0) + largestProjectExcess.getOrDefault(sector, 0.0);
     }
     /** True when the large-exposure limit refused this industry a building's loan this month. */
     public boolean wasProjectRefusedForLimit(String sector) { return refusedProjectForLimit.contains(sector); }
@@ -2142,10 +2142,10 @@ public class BusinessDebtManager {
         }
         // ...and the large-exposure limit (LE1): a loan past what the industry's firms with room can take together
         // (book() splits it so), halved at the order (Game.consider()). Counted once: the order's halves, canBorrow()
-        // and its plan ask again, so the month keeps the largest excess an order of this industry was refused (REV-LE1).
+        // and its plan ask again, so the month keeps the industry's largest excess, not one per order (REV-LE1).
         double room = largeRoom(sector);
         if (amount > room) {
-            largeProjectRefused.merge(sector, amount - room, Math::max);
+            largestProjectExcess.merge(sector, amount - room, Math::max);
             refusedProjectForLimit.add(sector);
             return false;
         }

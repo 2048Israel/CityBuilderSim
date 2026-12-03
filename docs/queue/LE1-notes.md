@@ -369,10 +369,13 @@ six reds. Mutant B held M2 and M4 and gave seven reds:
      four largest linked rank by rank (one pair). M6 (no food links): red.
 5. **P3, a refused project was counted at every ask.** `canFundProject` is asked again by the
    order's halves, by `canBorrow()` and by the plan, and each added to `largeRefused`.
-   - ★ The project door's refusals are kept apart (`largeProjectRefused`), and the month keeps the
-     largest excess an order of the industry was refused (`Math::max`), so one order counts once. Two
-     orders of one industry in a month count as the larger, an undercount the shortfall desk's own
-     sum does not share. `getLargeExposureRefused()` is the two together.
+   - ★ The project door's refusals are kept apart (`largestProjectExcess`). For each industry and
+     month the figure is the largest excess over the room of its refused orders (`Math::max`), not
+     one figure per order. An order asked again counts once. Two refused orders of one industry in a
+     month count as the larger, an undercount the shortfall desk's own sum does not share.
+     `getLargeExposureRefused()` is the desk's sum plus the door's largest. Only LargeExposureCheck
+     reads it, and it moves no trace. (REV-LE1's second look, P3: the name and the words now say
+     what it counts.)
    - Section 6: refused for the limit, the 286.77 project counts its excess over the room, 286.20.
      Asked three times more, it still counts 286.20. M5 (summed, as before): red.
    - Section 8's 18.10 is the same under M5 and here. All of that town's refusals were at the

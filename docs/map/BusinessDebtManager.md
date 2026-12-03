@@ -163,7 +163,7 @@
 | 1822 | `private final Map<String, Double> shortfallLent` | WHAT THE SHORTFALL DESK LENT EACH SECTOR THIS MONTH, loans and bonds at face (0.7.12 round 2): the new borrowing that rolled what fell due, which a dividend is paid after (Game.payDividends(): net income less the prin... |
 | 1944 | `private final Map<String, Double> refusedAtDefaultPoint` | What the default point refused this month, per sector: what the shortfall desk would otherwise have lent, the mortgages that fell due whole rather than renew, and the projects the investment desk turned down. |
 | 1946 | `private final Map<String, Double> largeRefused` | What the large-exposure limit refused each industry this month at the shortfall desk (LE1)... |
-| 1948 | `private final Map<String, Double> largeProjectRefused` | ...and at the project door: the largest excess of the month's orders, each asked several times counted once (REV-LE1). |
+| 1948 | `private final Map<String, Double> largestProjectExcess` | ...and at the project door: per industry per month, the largest excess over the room of its refused orders, not one figure per order. |
 | 1950 | `private final java.util.Set<String> refusedProjectForLimit` | The industries the limit refused a building's loan this month (Game.projectRefusal()). |
 | 1957 | `private final Map<String, Double> notRenewedAtDefaultPoint` |  |
 | 1958 | `private final java.util.Set<String> refusedProjectAtDefaultPoint` |  |
@@ -373,7 +373,7 @@
 | 1922 | 8 | `public boolean pastDefaultPoint(String sector, double cash, double amount, double handed)` | ...or past it once lent `amount`, `handed` of it paid into the till: before the loan or after it, on the same reading. |
 | 1932 | 4 | `private double[] defaultPointReading(String sector, double cash)` | {owed, owned} as the default point reads them: the quarter's averages, or with no reading the sheet as it stands, its till at `cash` (round 3). |
 | 1938 | 4 | `public double defaultPointLeverage(String sector)` | The leverage the default point reads a sector at now: its quarter's, or as it stands with no reading - for the investor's words and the screens. |
-| 1952 | 3 | `public double getLargeExposureRefused(String sector)` | What the limit refused the industry this month, at the shortfall desk and the project door. |
+| 1952 | 3 | `public double getLargeExposureRefused(String sector)` | What the limit refused the industry this month: the shortfall desk's refusals summed, and the project door's largest excess. |
 | 1956 | 1 | `public boolean wasProjectRefusedForLimit(String sector)` | True when the large-exposure limit refused this industry a building's loan this month. |
 | 1961 | 1 | `public double getRefusedAtDefaultPoint(String sector)` | What the shortfall desk would have lent this sector this month and did not, because it is past the default point (0.7.12, round 2). |
 | 1964 | 5 | `public double getRefusedAtDefaultPoint()` | ...every sector's. |
