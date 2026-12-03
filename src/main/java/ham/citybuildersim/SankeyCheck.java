@@ -72,7 +72,12 @@ public class SankeyCheck {
             if (runs(1)) arithmetic();
             if (runs(2)) toScale();
             if (runs(3)) cities();
-            if (runs(4) || runs(5)) SankeyPaneSections.run();
+            if (runs(4) || runs(5)) {
+                // The pane needs the toolkit (TimingCheck reads this file for the call: SankeyCheck is in AllChecks.DISPLAY).
+                String down = KeptCheck.startJavaFx();
+                if (down != null) out.println("sections 4 and 5 skipped: the JavaFX toolkit cannot start here (" + down + "); the pane needs it to be laid out");
+                else SankeyPaneSections.run();
+            }
         } catch (Throwable t) {
             t.printStackTrace(out);
             fails++;

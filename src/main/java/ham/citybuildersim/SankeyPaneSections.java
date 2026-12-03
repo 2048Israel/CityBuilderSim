@@ -35,12 +35,8 @@ final class SankeyPaneSections {
     /** A px, for a box in view. */
     static final double PX = .5;
 
+    /** Sections 4 and 5, the toolkit started (SankeyCheck.main starts it). */
     static void run() throws Exception {
-        String down = KeptCheck.startJavaFx();
-        if (down != null) {
-            out.println("sections 4 and 5 skipped: the JavaFX toolkit cannot start here (" + down + "); the pane needs it to be laid out");
-            return;
-        }
         Game g = town();
         KeptBench bench = fx(() -> new KeptBench(g));
         List<String> busiest = busiest(g);

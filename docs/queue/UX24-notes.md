@@ -46,7 +46,7 @@ method (`sankey()`) that only the Operations card and SankeyCheck call; the play
   view), so SankeyCheck foots every width at fit, 200% and 400%.
 - ★ **The camera is the screen's, one per place** (`riverCamera`, `flowCamera`), passed to `SankeyPane.of`, so a page built new
   draws at the same camera and the clock's redraw never moves it. It goes back to fit on a new subject (another business), on the
-  river's chip, and on Fit; coming back to the same business keeps its zoom.
+  river's chip, on Fit and on a new city; coming back to the same business keeps its zoom.
 - ★ **At fit the wheel scrolls the page**: a zoom-out at fit is not consumed, so the page under a Sankey still scrolls; a zoom-in
   zooms. A single click on a node with a door opens it; a double-click focuses.
 - ★ **Tones are Palette's field names** (`"MONEY"`, `"BUSINESS_DARK"`), resolved by reflection in the pane, so the pure model names
@@ -99,6 +99,12 @@ not touch (Policy, Household money, Rankings, the Sectors list, Trade's Overview
 verdict. The pages it touches, measured back to back with KeptTimingCheck's own `pageCost` on the young town, main's classes and
 this branch's alternating (a scratch driver): Retail's Operations' kept month 45.4 and 35.5 ms on main, 41.7 and 41.7 here;
 Restaurants' 23.6 and 17.7 on main, 23.2 and 23.7 here - inside main's own spread. The nightly's hard run on the box judges it.
+
+**The first dry run** (`/home/jerus/cbs/runs/cbs-gate-UX24-0jkL8bZL`, on 0.9.260 with UX14 merged, suite 2,920 s) stopped on
+two reds, both this batch's, mended: NewGameCheck 19 ("every figure, flag and word of the last city's is put back": the cameras'
+`x`, `y` and `zoom` - `TradeScreen.leaveCity()` and `SectorScreen.leaveCity()` now fit them, so a new city's Sankeys open
+whole) and TimingCheck ("AllChecks.DISPLAY ... is every harness that starts the toolkit", read from each harness's own file:
+SankeyCheck's main now starts it, not its helper).
 
 **Pictures** (`ui.PagePictures`, `-Dpictures.river=true`, on main's classes and this branch's), in `docs/queue/UX24/`: Trade's
 month (098 in the panel, 201 wide) and the first business's Operations (052, 162: Construction on the young town,

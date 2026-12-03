@@ -1,4 +1,4 @@
-# SankeyPaneSections.java - 306 lines · 12 methods · 3 constants · model
+# SankeyPaneSections.java - 302 lines · 12 methods · 3 constants · model
 
 `ham/citybuildersim/SankeyPaneSections.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -8,7 +8,7 @@
 > in a class of their own and SankeyCheck runs them last. They borrow KeptCheck's picture months (picturesKept, againstNewHeld)
 > rather than copy them, so the pane is held to what the refinery's and the industries' pictures are held to.
 
-**Uses:** [KeptBench](KeptBench.md) (17), [SankeyPane](SankeyPane.md) (16), [Sankey](Sankey.md) (14), [SankeyCheck](SankeyCheck.md) (10), [KeptCheck](KeptCheck.md) (9), [SectorFlow](SectorFlow.md) (6), [Game](Game.md) (5), [Sector](Sector.md) (2), [LongPlaytest](LongPlaytest.md) (1), [GameFiles](GameFiles.md) (1)
+**Uses:** [KeptBench](KeptBench.md) (17), [SankeyPane](SankeyPane.md) (16), [Sankey](Sankey.md) (14), [SankeyCheck](SankeyCheck.md) (10), [KeptCheck](KeptCheck.md) (8), [SectorFlow](SectorFlow.md) (6), [Game](Game.md) (5), [Sector](Sector.md) (2), [LongPlaytest](LongPlaytest.md) (1), [GameFiles](GameFiles.md) (1)
 
 **Used by (1):** [SankeyCheck](SankeyCheck.md)
 
@@ -16,8 +16,8 @@
 
 | line | section |
 |---:|---|
-| 87 | 4. THE PANE IS KEPT |
-| 125 | 5. THE CAMERA |
+| 83 | 4. THE PANE IS KEPT |
+| 121 | 5. THE CAMERA |
 
 ## Constants
 
@@ -31,27 +31,27 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 283 | **type** `final class SankeyPaneSections` | SankeyCheck's sections 4 and 5: ui.SankeyPane on the page, kept across the clock's redraw, and its camera. |
+| 24 | 279 | **type** `final class SankeyPaneSections` | SankeyCheck's sections 4 and 5: ui.SankeyPane on the page, kept across the clock's redraw, and its camera. |
 | 26 | 2 | `private SankeyPaneSections()` |  |
-| 38 | 21 | `static void run() throws Exception` |  |
-| 61 | 9 | `static Game town() throws Exception` | The playtest's young town, founded on scratch of its own (section 3's became the city of millions). |
-| 72 | 8 | `static List<String> busiest(Game g)` | The sectors whose Operations draws the most links this month, the most first. |
-| 82 | 4 | `static Pane pane(KeptBench bench)` | The first Sankey on the page, or null. |
+| 39 | 16 | `static void run() throws Exception` | Sections 4 and 5, the toolkit started (SankeyCheck.main starts it). |
+| 57 | 9 | `static Game town() throws Exception` | The playtest's young town, founded on scratch of its own (section 3's became the city of millions). |
+| 68 | 8 | `static List<String> busiest(Game g)` | The sectors whose Operations draws the most links this month, the most first. |
+| 78 | 4 | `static Pane pane(KeptBench bench)` | The first Sankey on the page, or null. |
 
-### 4. THE PANE IS KEPT (lines 87-124)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 91 | 33 | `static void kept(Game g, KeptBench bench, KeptBench.Page river, KeptBench.Page operations) throws Exception` |  |
-
-### 5. THE CAMERA (lines 125-306)
+### 4. THE PANE IS KEPT (lines 83-120)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 129 | 101 | `static void camera(Game g, KeptBench bench, KeptBench.Page river, KeptBench.Page operations, String key, String other, String o...` |  |
-| 232 | 9 | `static String fitFault(Pane p)` | Null where the pane stands at fit with every box inside its view, else what is not. |
-| 243 | 8 | `static String inView(SankeyPane s, String key)` | Null where this node's box, as painted, stands inside the view at the camera, else where it stands. |
-| 253 | 13 | `static String ownFault(Sankey.Layout L)` | Null where hairline() counts and sums exactly the bands under MIN_PX at the layout's scale, each drawn MIN_PX thick. |
-| 268 | 11 | `static String hairlineRise(Sankey s, double w, double h)` | Null where the hairline count does not rise along HAIRLINE_ZOOMS, else where it does. |
-| 281 | 25 | `static void hairlineFixture() throws Exception` | A Sankey with a band too thin to see at fit: the zoom opens it, and the pane's count is its layout's. |
+| 87 | 33 | `static void kept(Game g, KeptBench bench, KeptBench.Page river, KeptBench.Page operations) throws Exception` |  |
+
+### 5. THE CAMERA (lines 121-302)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 125 | 101 | `static void camera(Game g, KeptBench bench, KeptBench.Page river, KeptBench.Page operations, String key, String other, String o...` |  |
+| 228 | 9 | `static String fitFault(Pane p)` | Null where the pane stands at fit with every box inside its view, else what is not. |
+| 239 | 8 | `static String inView(SankeyPane s, String key)` | Null where this node's box, as painted, stands inside the view at the camera, else where it stands. |
+| 249 | 13 | `static String ownFault(Sankey.Layout L)` | Null where hairline() counts and sums exactly the bands under MIN_PX at the layout's scale, each drawn MIN_PX thick. |
+| 264 | 11 | `static String hairlineRise(Sankey s, double w, double h)` | Null where the hairline count does not rise along HAIRLINE_ZOOMS, else where it does. |
+| 277 | 25 | `static void hairlineFixture() throws Exception` | A Sankey with a band too thin to see at fit: the zoom opens it, and the pane's count is its layout's. |
 

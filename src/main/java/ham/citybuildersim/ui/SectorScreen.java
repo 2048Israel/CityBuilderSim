@@ -61,11 +61,12 @@ final class SectorScreen {
         if (openSector != null) openSector = ui.game.getSectors().byKey(openSector.key());
     }
 
-    /** Another city opened (UserInterface.leaveTheLastCity()): no Fit was refused in it, and no month of it has been drawn. */
+    /** Another city opened (UserInterface.leaveTheLastCity()): no Fit was refused in it, no month of it has been drawn, and the Operations Sankey at fit (UX24). */
     void leaveCity() {
         fitRefusedKey = fitRefused = null;
         fitRefusedMonth = -1;
         drawnAt.clear();
+        flowCamera.fit();
     }
 
     /* =====================================================================

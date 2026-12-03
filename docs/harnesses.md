@@ -38690,36 +38690,36 @@ _(no printed sections or labelled assertions found)_
 >      foot without it, on either side, and nothing within the unit's tolerance; MIN_PX leaves the sums alone.
 > ...
 
-- **L97 1. the arithmetic, on fixtures**
-  - L100 a node's ins and outs foot: 10 + 5 in, 12 + 3 out, and foot() is empty
-  - L102 ...its figure is the larger of the two
-  - L106 two cents apart, a node does not foot, and foot() lists it
-  - L110 half a cent apart, it foots (the unit's tolerance, a cent)
-  - L115 in units the tolerance is a unit: 0.6 apart foots, 1.5 apart does not
-  - L120 a zero draws nothing: no band, its node not drawn, nothing refused
-  - L125 a negative is never drawn: no band of it
-  - L126 ...and refused() lists it, with its figure and why
-  - L130 a figure that is not one, an end that is no node and a band that runs back are refused, each listed
-  - L139 m
-  - L141 a node whose outs pass its ins does not foot without its closing band
-  - L142 ...close() puts the difference in on the left as a CLOSING band, and it foots
-  - L147 m
-  - L149 ...and where its ins pass its outs, out on the right
-  - L153 m
-  - L154 ...and within a cent it adds nothing
-  - L161 a band under MIN_PX is drawn at MIN_PX (
-  - L163 ...and the sums are untouched: the band still carries 1, the node's ins 1,000,001, it foots
-  - L165 ...hairline() counts it and its figure
-- **L226 2. the layout is to scale**
-  - L239 ...a node is as tall as the larger of its ins and outs at the scale (THE MONTH, 900.5 in, 900.5 out)
-  - L241 ...a band skipping a column runs from its node's right edge over the middle to the far node's left (a to c)
-  - L244 ...two bands under MIN_PX are the layout's hairlines, two, and their figures
-  - L247 ...labels outside the first and last columns, and over the middle one with a halo
-  - L259 nine bands a side, eight of them hairlines, at tallFor()'s height (
-- **L272 3. every width sums to the figures it splits, on both cities and on a month with a deficit**
-  - L301 the young town, every month
-  - L303 the young town ran months with a deficit and months with a surplus, each its side's closing band (
-  - L319 the city of millions
+- **L102 1. the arithmetic, on fixtures**
+  - L105 a node's ins and outs foot: 10 + 5 in, 12 + 3 out, and foot() is empty
+  - L107 ...its figure is the larger of the two
+  - L111 two cents apart, a node does not foot, and foot() lists it
+  - L115 half a cent apart, it foots (the unit's tolerance, a cent)
+  - L120 in units the tolerance is a unit: 0.6 apart foots, 1.5 apart does not
+  - L125 a zero draws nothing: no band, its node not drawn, nothing refused
+  - L130 a negative is never drawn: no band of it
+  - L131 ...and refused() lists it, with its figure and why
+  - L135 a figure that is not one, an end that is no node and a band that runs back are refused, each listed
+  - L144 m
+  - L146 a node whose outs pass its ins does not foot without its closing band
+  - L147 ...close() puts the difference in on the left as a CLOSING band, and it foots
+  - L152 m
+  - L154 ...and where its ins pass its outs, out on the right
+  - L158 m
+  - L159 ...and within a cent it adds nothing
+  - L166 a band under MIN_PX is drawn at MIN_PX (
+  - L168 ...and the sums are untouched: the band still carries 1, the node's ins 1,000,001, it foots
+  - L170 ...hairline() counts it and its figure
+- **L231 2. the layout is to scale**
+  - L244 ...a node is as tall as the larger of its ins and outs at the scale (THE MONTH, 900.5 in, 900.5 out)
+  - L246 ...a band skipping a column runs from its node's right edge over the middle to the far node's left (a to c)
+  - L249 ...two bands under MIN_PX are the layout's hairlines, two, and their figures
+  - L252 ...labels outside the first and last columns, and over the middle one with a halo
+  - L264 nine bands a side, eight of them hairlines, at tallFor()'s height (
+- **L277 3. every width sums to the figures it splits, on both cities and on a month with a deficit**
+  - L306 the young town, every month
+  - L308 the young town ran months with a deficit and months with a surplus, each its side's closing band (
+  - L324 the city of millions
 
 ## SaveFileCheck.java - 988 labelled assertions
 

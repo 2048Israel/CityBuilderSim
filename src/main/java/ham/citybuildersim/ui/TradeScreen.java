@@ -98,7 +98,7 @@ final class TradeScreen {
         pool.forget();
     }
 
-    /** Another city opened (UserInterface.leaveTheLastCity()): nothing is asked at the exchange, no nation is open - a number names another there - no month drawn, and the charts back on their range. */
+    /** Another city opened (UserInterface.leaveTheLastCity()): nothing is asked at the exchange, no nation is open - a number names another there - no month drawn, the charts back on their range, and the river at fit (UX24). */
     void leaveCity() {
         tradeBuying = true;
         tradeExchange = 0;
@@ -108,6 +108,7 @@ final class TradeScreen {
         rateWindow.reset();
         partners.leaveCity();
         vault.leaveCity();
+        riverCamera.fit();
     }
 
     /* =====================================================================
