@@ -20,3 +20,26 @@ Order: the model, the save, then the screens (contract 4).
 3. Benches and guards: FinancesPanelCheck, MoneyPagesCheck, KeptCheck; pictures by ui.PagePictures.
 
 ## Calls (★ a design choice)
+
+- ★ **What it earns, timed.** The fund pays, at step 62 (settleTreasury), the dividends and coupons it took the month
+  before: `startMonth` (step 18) captures them as `earnedDue` before zeroing the month's figures, so the transfer is a
+  month behind its income, as Norway's rule is a year behind its worth. `cashForTheRule()` keeps the month's own income
+  back, so a sale the rule makes never spends what is owed. The default rule's path is the old code verbatim, each
+  branch behind `paysWhatItEarns()`.
+- ★ **The floor's step** is `Game.buyToTheFloor()`, straight after `settleTheEdge()` (step 57), through
+  `buyForeignCurrency`, the exchange's own path: the peg's or the band's dollars are paid first, and the order buys
+  with what is left. Off by default (new city and old save), so the step returns at once.
+- ★ **One dock beside the panel** (`ui/PageDock`, new; Frame holds it beside UX15's borrow dock, the same place):
+  a page in the panel calls `ui.frame.dock.show(page, cards)`, each card a Kept scope of its page; `hide()` when it
+  has none; Frame shows it only while the screen that docked it is on show in the panel, never with Borrow's. Wide, a
+  page draws its cards in its own column. `PanelPieces.dockCard` is the card's shape (set.css's `.dock`). Shared
+  pieces added beside: `PageDock`, `PanelPieces.dockCard`, `Frame.dock`, one child on the stage in UserInterface.
+- ★ **Icons.ofGood** gives the mockups' eighteen goods their own icon and every other good its chain's (STONE for the
+  quarries', INGOT for the metals, LOGS for the wood, HEAP for coal, DROP for the oils, CABLE, FLASK, GOLD_BARS);
+  FOOD now only for the foods with no icon of their own and the meals.
+- ★ **The hub keeps its five figures** at the head (the brief: every figure of 061 and 171 stays, and YOUR RATE has
+  no other home on the hub); mockups 9 and 10 draw none. The band's headline is the mockup's "the coupon takes X% of
+  the month's take", its colour and tag the Debt service page's twelve-month level. Buy back's door shows the cash it
+  pays from (the brief), not the close's loss (mockup 10). The fund block's "73% of it one company" has no getter and
+  is not drawn. "4 pieces · coupon a month" and "rated AAA" (061's old tiles): the pieces are the owes blocks, the
+  coupon on the band, the rating under YOUR RATE.
