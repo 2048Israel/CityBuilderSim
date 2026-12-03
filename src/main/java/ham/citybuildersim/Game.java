@@ -577,6 +577,9 @@ public class Game {
         households = new HouseholdAccounts();
         bank.reset();
         economyManager.getBusinessDebtManager().setRules(bank.rules());
+        // ...and its borrowers (LE1): the ledger reads each industry's exposure across the bank's instruments, and the lenders ask it first.
+        bank.largeExposures().setExposure(this::bankExposureOf);
+        economyManager.getBusinessDebtManager().setLargeExposures(bank.largeExposures());
         // The D$'s market swing is a path of the city's own: one world seed, one path
         // (XR1; the nations study's D9). A load puts the save's seed back over this.
         foreign.setMarketSeed(marketSeedFor(founding.getWorldSeed()));
@@ -5398,6 +5401,17 @@ public class Game {
         }
         bank.setBondBook(cost, weighted, face);
         bank.setConcentration(bankExposures());
+    }
+
+    /**
+     * What the bank is owed by an industry's firms across its instruments (LE1;
+     * the concentration below reads the same two parts): its uninsured loans -
+     * term, interim and any uninsured mortgage - and the industry's bonds it
+     * holds, at cost. An insured mortgage is the treasury's guarantee, an
+     * exposure to the sovereign (Basel LEX30.14), and not the industry's.
+     */
+    double bankExposureOf(String sector) {
+        return Math.max(0, economyManager.getBusinessDebtManager().getUninsuredPrincipal(sector)) + bondMarket.bankCost(sector);
     }
 
     /** Every sector's exposure as the bank's concentration reads it. */
@@ -18790,6 +18804,7 @@ public class Game {
         dataSave.setBankCash(bank.getCash());
         dataSave.setBankFunding(bank.fundingToSave());
         dataSave.setBankRules(bank.rules().toSave());
+        dataSave.setLargeExposures(bank.largeExposures().toSave());
         // ...and its desk's inventory as it carries it, at the last step's mark (FL1): the quote can have moved since.
         dataSave.setBankSecurities(bank.getSecurities());
         // ...and its deposit book as the month last set it (FW2): the load re-reads the city's after the month.
@@ -22805,6 +22820,7 @@ public class Game {
             bank.setProfitLastMonth(loaded.getBankProfitLastMonth());
             bank.setDepositRate(loaded.getBankDepositRate());
             bank.rules().restore(loaded.getBankRules());
+            bank.largeExposures().restore(loaded.getLargeExposures());
             bank.restoreFunding(loaded.getBankFunding());
             bank.restoreSolvency(loaded.getBankSolvency());
             bank.restoreLastMonth(loaded.getBankLastMonth());

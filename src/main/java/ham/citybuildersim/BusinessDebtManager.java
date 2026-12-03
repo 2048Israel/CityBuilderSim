@@ -219,6 +219,17 @@ public class BusinessDebtManager {
     private BankRules rules = new BankRules();
     public void setRules(BankRules rules) { this.rules = java.util.Objects.requireNonNull(rules); }
     public BankRules rules() { return rules; }
+    /** The bank's borrowers and its large-exposure limit (LE1): asked before a loan is written, told when it is. None in a bare ledger: no limit. */
+    private LargeExposures largeExposures;
+    public void setLargeExposures(LargeExposures ledger) { largeExposures = ledger; }
+    /** What the large-exposure limit lets the bank lend of this amount to this industry now (LargeExposures.grant()); all of it with no ledger. */
+    private double largeGrant(String sector, double amount) {
+        return largeExposures == null ? amount : largeExposures.grant(sector, amount);
+    }
+    /** A loan about to enter the book, told to the ledger while the book is still what it was. */
+    private void bookLarge(String sector, double amount) {
+        if (largeExposures != null) largeExposures.book(sector, amount);
+    }
 
     /**
      * What the backstop leaves a restructured sector owing, as a multiple of
@@ -1470,6 +1481,7 @@ public class BusinessDebtManager {
         // The month's refusals at the default point start here, with the settle,
         // and so does what the shortfall desk lends (round 2).
         refusedAtDefaultPoint.clear();
+        largeRefused.clear();
         notRenewedAtDefaultPoint.clear();
         shortfallLent.clear();
         // ...and why it left a sector short (round 4, CAN'T PAY MEANS DEFAULT).
@@ -1713,7 +1725,7 @@ public class BusinessDebtManager {
         if (bondDesk != null) {
             double want = Math.max(0, (-cash + buffer) / (1 - Bank.LOAN_FEE));
             double bondRoom = bondCeilingRoom(sector, rules.get(BankRules.Dial.BUSINESS_LTA));
-            double loanRoom = Math.min(want, room);
+            double loanRoom = largeGrant(sector, Math.min(want, room));
             double loanRate = priceSector(sector, Math.max(loanRoom, 0), 0);
             Plan plan = bondDesk.plan(sector, want, loanRate, loanRoom, bondRoom, 0, month);
             if (plan != null) {
@@ -1748,6 +1760,13 @@ public class BusinessDebtManager {
         }
 
         amount = Math.min(amount, room);
+        // ...and no more than the large-exposure limit lets its firms take (LE1), before the till spends it.
+        double granted = largeGrant(sector, amount);
+        if (granted < amount) {
+            largeRefused.merge(sector, amount - granted, Double::sum);
+            shortReason.put(sector, ShortReason.LARGE_EXPOSURE);
+            amount = granted;
+        }
         countOpenLine(sector, Math.max(0, amount) + bondRaised, Math.min(asked, oldRoom));
 
         if (amount <= 0) {
@@ -1913,6 +1932,9 @@ public class BusinessDebtManager {
 
     /* What the default point refused this month, per sector: what the shortfall desk would otherwise have lent, the mortgages that fell due whole rather than renew, and the projects the investment desk turned down. The month's, read in the month (the playtest, the investor's words), not saved. */
     private final Map<String, Double> refusedAtDefaultPoint = new LinkedHashMap<>();
+    /** What the large-exposure limit refused each industry this month, at the shortfall desk and the project door (LE1). */
+    private final Map<String, Double> largeRefused = new LinkedHashMap<>();
+    public double getLargeExposureRefused(String sector) { return largeRefused.getOrDefault(sector, 0.0); }
     private final Map<String, Double> notRenewedAtDefaultPoint = new LinkedHashMap<>();
     private final java.util.Set<String> refusedProjectAtDefaultPoint = new java.util.HashSet<>();
 
@@ -1954,7 +1976,7 @@ public class BusinessDebtManager {
         if (!(amount > 0) || !lendingOpen || isBorrowingBlocked(sector) || keepGoingOnly) return 0;
         if (pastDefaultPoint(sector, getCash(sector))) return 0;   // round 2
         double line = (Math.max(0, getAssets(sector)) + amount) * INSOLVENCY_TRIGGER - getPrincipal(sector);
-        return Math.max(0, Math.min(amount, Math.min(line, Math.min(capitalRoom(sector), projectRoom()))));
+        return largeGrant(sector, Math.max(0, Math.min(amount, Math.min(line, Math.min(capitalRoom(sector), projectRoom())))));
     }
 
     /** ...and the bond's own ceiling: the same default point after the deal, and the ban. */
@@ -2097,6 +2119,11 @@ public class BusinessDebtManager {
         if (keepGoingOnly || amount > Math.min(capitalRoom(sector), projectRoom())) {
             refusedForCapital.add(sector);
             refusedProjectForCapital.add(sector);
+            return false;
+        }
+        // ...and the large-exposure limit (LE1): a project its firms cannot take whole is resized at the order (Game.consider()).
+        if (largeExposures != null && amount > largeExposures.wholeRoom(sector)) {
+            largeRefused.merge(sector, amount - largeGrant(sector, amount), Double::sum);
             return false;
         }
         return true;
@@ -2937,6 +2964,7 @@ public class BusinessDebtManager {
                 pricingLeverage(quarterPrincipal(sector) + faceValue, totalAssets), rate, project));
         BusinessLoan loan = new BusinessLoan(
                 sector, faceValue, LOAN_TERM_MONTHS, month, rate);
+        bookLarge(sector, faceValue);
         loans.add(loan);
         lentThisMonth += faceValue;
         lentBySector.merge(sector, faceValue, Double::sum);
@@ -3289,7 +3317,7 @@ public class BusinessDebtManager {
        ===================================================================== */
 
     /** Why the shortfall desk left a sector short (round 4). The bank's capital rule is not a reason since round 5 (CREDIT LINES STAY OPEN). */
-    public enum ShortReason { PAST_DEFAULT_POINT, BANNED, BANK_SHUT, CEILING, AFTER_SETTLE }
+    public enum ShortReason { PAST_DEFAULT_POINT, BANNED, BANK_SHUT, CEILING, AFTER_SETTLE, LARGE_EXPOSURE }
 
     /* Why the shortfall desk left each sector short this month, and what the month asked each to pay - both from the credit settle, read at the month's defaults; the month's, not saved. */
     private final Map<String, ShortReason> shortReason = new LinkedHashMap<>();
@@ -3399,6 +3427,8 @@ public class BusinessDebtManager {
     public static final String INTERIM_PAST_LINE = "past the default point after the write-down";
     /** ...or the bank that would lend it has failed or is frozen in resolution. */
     public static final String INTERIM_BANK_SHUT = "the bank is shut";
+    /** The interim loan would take a firm or group past the bank's large-exposure limit (LE1): nobody here lends it, and the backstop has the sector. */
+    public static final String INTERIM_LARGE_EXPOSURE = "past the bank's large-exposure limit";
 
     /* The month's interim financing, per sector: lent (at face), handed to the till (the overdraft it closed), refused and why, fallen due, and written off in a backstop. Read in the month; not saved - the loans themselves are. */
     private final Map<String, Double> interimLentThisMonth = new LinkedHashMap<>();
@@ -3466,6 +3496,7 @@ public class BusinessDebtManager {
      */
     String interimRefusal(String sector, double cash, double loan, double handed, double writtenDown) {
         if (!lendingOpen) return INTERIM_BANK_SHUT;
+        if (largeGrant(sector, loan) < loan * (1 - 1e-9)) return INTERIM_LARGE_EXPOSURE;
         if (!tillReported.contains(sector)) return null;
         double[] read = defaultPointReading(sector, cash);
         double owed = Math.max(0, read[0] - Math.max(0, writtenDown)), assets = read[1];
@@ -3490,6 +3521,7 @@ public class BusinessDebtManager {
         writtenThisMonth.add(new Written(sector, faceValue,
                 pricingLeverage(quarterPrincipal(sector) + faceValue, quarterAssets(sector)), rate, false));
         InterimLoan loan = new InterimLoan(sector, faceValue, LOAN_TERM_MONTHS, monthNow, rate);
+        bookLarge(sector, faceValue);
         loans.add(loan);
         lentThisMonth += faceValue;
         lentBySector.merge(sector, faceValue, Double::sum);

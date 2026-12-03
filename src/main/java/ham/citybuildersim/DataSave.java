@@ -1790,6 +1790,10 @@ public class DataSave implements Cloneable {
     private double[] bankRules;
     public void setBankRules(double[] state) { bankRules = state; }
     public double[] getBankRules() { return bankRules; }
+    /** The bank's borrowers' shares of each industry's book (LE1, LargeExposures): moved only by the limit, so a save without them reads the size shares. */
+    private java.util.Map<String, double[]> largeExposures;
+    public void setLargeExposures(java.util.Map<String, double[]> state) { largeExposures = state; }
+    public java.util.Map<String, double[]> getLargeExposures() { return largeExposures; }
     public void setBankFunding(double[] state) { bankFunding = state; }
     public double[] getBankFunding() { return bankFunding; }
 

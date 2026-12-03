@@ -841,7 +841,9 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
             this.othersFace = who.othersFace;
             this.bankYield = who.bankBuys ? bankYield(issuer, CorporateBond.TERM_MONTHS, size, deal, extraAssets)
                     : Double.POSITIVE_INFINITY;
-            this.bankRoom = who.bankRoom;
+            // ...no more of this issue than the large-exposure limit lets the issuer's firms owe the bank (LE1).
+            this.bankRoom = bank == null || !bank.largeExposures().applies(issuer) ? who.bankRoom
+                    : Math.min(who.bankRoom, bank.largeExposures().grant(issuer, this.offered));
         }
 
         /** The households: the city's paper's share of the issue offered at this expected return, out of savings past the cushion. */
@@ -1033,6 +1035,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
         }
         double bkTake = bk * scale;
         if (bkTake > 0 && bank != null) {
+            bank.largeExposures().book(plan.sector(), bkTake);   // LE1: before the book moves
             bank.buyBond(bkTake, bkTake * Bank.RISK_BUSINESS * Bank.maturityWeight(CorporateBond.TERM_MONTHS));
             b.bank += bkTake;
             b.bankCost += bkTake;
@@ -1388,6 +1391,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
                 if (!(perDollar > 0)) continue;
                 double p = b.priceAt(bankYield(b.issuer, n, 0, 0, 0), month);
                 double q = Math.min(b.face - b.bank, Math.min(spare / perDollar, bankClaimRoom() / p));
+                if (bank.largeExposures().applies(b.issuer)) q = Math.min(q, bank.largeExposures().grant(b.issuer, q * p) / p);   // LE1
                 if (!(q > dust) || !(p > 0)) continue;
                 submit(b, BANK, OrderBook.Side.BUY, p, q, month);
                 spare -= q * perDollar;
@@ -1899,6 +1903,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
                         readings == null ? 0 : modelPrice(b, readings.month()), ledgerMonth());
                 if (FUND_HAND.equals(buyer)) fund.handFilled(true, b.id, true, q, cash);
             } else if (BANK.equals(buyer)) {
+                bank.largeExposures().book(b.issuer, cash);   // LE1: before the book moves
                 b.bank += q;
                 b.bankCost += cash;
                 int left = b.remainingMonths(readings == null ? b.issueMonth : readings.month());
