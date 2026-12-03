@@ -1,6 +1,6 @@
 # Recording.java - 402 lines · 23 methods · 12 constants · model
 
-`ham/citybuildersim/Recording.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Recording.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > One recorded city on disk (TR1, 2026-10-31): the folder {@code recordings/<id>/} that "Record this city" keeps, and the one
 > place that knows its files. A month is one file ({@code month-0000123.bin}: a head, the map's sidecar as the game made it,
@@ -21,7 +21,7 @@
 
 **Uses:** [GameFiles](GameFiles.md) (11), [SaveWriter](SaveWriter.md) (4), [HistorySave](HistorySave.md) (3), [DataSave](DataSave.md) (2)
 
-**Used by (11):** [FollowBench](FollowBench.md), [Game](Game.md), [InputLog](InputLog.md), [InputTimeline](InputTimeline.md), [MapHooksCheck](MapHooksCheck.md), [ReplayCheck](ReplayCheck.md), [ReplayCity](ReplayCity.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md), [SaveFileCheck](SaveFileCheck.md), [UiProbe](UiProbe.md)
+**Used by (13):** [FollowBench](FollowBench.md), [Game](Game.md), [InputLog](InputLog.md), [InputTimeline](InputTimeline.md), [MapHooksCheck](MapHooksCheck.md), [MapWaitBench](MapWaitBench.md), [MapWaitCheck](MapWaitCheck.md), [ReplayCheck](ReplayCheck.md), [ReplayCity](ReplayCity.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md), [SaveFileCheck](SaveFileCheck.md), [UiProbe](UiProbe.md)
 
 ## Sections
 
