@@ -4,6 +4,22 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
+## Authorized dry run, December3 evening
+
+At17:02 the orchestrator gives the box go and requires the dry run before
+ready, retaining the explicit scheduling exception for the non-ALL pick.
+UX16 main0.9.269 `9af2fa2ff` is merged at `648cdc3a1`. The four HCT1
+housing/denomination sources remain unchanged; Java has no merge conflict.
+Five conflicts are generated indexes only, kept at branch versions for the
+publisher's authoritative regeneration in the box run. The actual pick stays
+**54/297**, with the same mechanical review line as above. Main's published
+UX16 finding says its trace does not move, so the completed model ensemble
+against0.9.267 stands; no second80 is run. Native committed memory is84.98%
+on this return, and no local JVM starts. The private dry launcher refuses a
+local Java, javac or Maven fallback and gives the box call a7200-second
+timeout. Its owner, exact two commits, retained directory and final verdict
+will be recorded after it ends. The provisional marker remains in place.
+
 ## Completed ensemble, December3 afternoon
 
 **PASS:** the authorized eighty runs finish on the box, source
