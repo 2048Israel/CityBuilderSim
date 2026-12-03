@@ -276,7 +276,7 @@ final class AlertsScreen {
             lines.add(new TimeChart.Line("step" + i, i < crossed ? "past" : "worse at", i < crossed ? Palette.TEXT_2 : Palette.BAD_SOFT,
                     0, flat, v -> v, reads, "").asDashed());
         }
-        TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(new ChartModel(), Set.of(), false));
+        TimeChart chart = TimeChart.kept("alerts:" + r.kind(), ui.historyScreen, null, null, false);
         chart.setData(axis, lines, new TimeChart.Axis((v, step, top) -> unit == Alerts.Unit.MONEY ? HistoryScreen.axisTick("money", v * 1000, step * 1000, top * 1000) : Alerts.words(unit, v), false), null, false, false, null,
                 List.of(), List.of(), List.of(), "no months read yet");
         chart.setSize(WIDE - 28, 110);
