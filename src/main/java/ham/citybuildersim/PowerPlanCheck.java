@@ -46,7 +46,7 @@ import java.util.Set;
  *      the month lacks power when its peak month's peak block goes unserved, which
  *      the city's own dispatch shows at three firm levels, not below the plan's peak hour (BuildAdvice.lacksNow(), 8b); and the auto-builder's holds read the same "short now", through a real pass, in both directions (AutoBuilder.crewLimit() and pendingDelay(), 8b (b)).
  *   9. A WORKS UNDER CONSTRUCTION IS IN THE FORECAST (PF1, 2026-11-25): a works on site counts at its rated draw (NewUnit) from the month its queue
- *      opens it (WorksValue.pendingPowerLoad()), and the required capacity is commissioned by then, even if later units finish after it; the same town without it orders nothing. A utility
+ *      opens it (WorksValue.pendingPowerLoad()); required capacity and the whole order's delivery deadline are checked separately. The same town without it orders nothing. A utility
  *      plans a large load from its signed request on its ramp schedule (ERCOT's 2025 Long-Term Load Forecast adds a large load with a signed agreement
  *      and a financial commitment on its ramp schedule, as a 2023 Texas law requires); here a works on site is that request. REV-PW3g (item 6) read
  *      LongPlaytest's m116-m150 power served at 0.57-0.61 as a forecast blind to such a works; PF1's trace found it already carried, and this pins it.
@@ -1311,6 +1311,9 @@ public final class PowerPlanCheck {
     /** The share of the mill's own seasonal draw the twin's seasonal peak leaves spare at the mill's opening, so the mill town is short by the rest. */
     static final double MILL_SPARE = .5;
 
+    /** SW6 regression ceiling: this held fixture's sixth Diesel opens at 73 today; improvement is welcome, worsening is not. */
+    static final int MILL_BATCH_LAST_LIMIT = 73;
+
     /**
      * 9, PF1 (2026-11-25): a works on site is in the plan's forecast from the month it is due to open, at its rated draw, and the plant it needs
      * is ordered to be on line by then; the same town without it orders nothing. A utility plans a large load from its signed request on its
@@ -1418,13 +1421,16 @@ public final class PowerPlanCheck {
                         && firstClock.requiredMonth() > 0 && firstClock.requiredMonth() <= firstM
                         && firstClock.requiredMonth() <= firstClock.millMonth());
         check("9 native placed queue: every quoted prefix matches its commissioning; later units, the shared-pool mill delay and any reserve deficit remain visible: " + firstClock,
-                firstClock != null && firstClock.quotesMatch() && firstClock.lastMonth() > firstClock.millMonth()
-                        && firstClock.withoutMonth() > 0 && firstClock.millMonth() > firstClock.withoutMonth()
+                firstClock != null && firstClock.quotesMatch() && firstClock.withoutMonth() > 0
                         && firstClock.shortMonths() == 0 && firstClock.firmAtMill() >= firstClock.seasonalAtMill()
                         && firstClock.sourceUnchanged());
-        check("9 current advance's smaller-batch control exposes its late required capacity and reserve deficit: " + fewerClock,
-                fewerClock != null && fewerClock.requiredMonth() > fewerClock.millMonth() && fewerClock.millMonth() > 0
-                        && fewerClock.shortMonths() > 0 && fewerClock.firmAtMill() < fewerClock.seasonalAtMill()
+        check("9 native last-unit regression bound: " + firstClock + "; ceiling " + MILL_BATCH_LAST_LIMIT,
+                firstClock != null && firstClock.lastMonth() >= 0 && firstClock.lastMonth() <= MILL_BATCH_LAST_LIMIT);
+        check(String.format("9 whole-order delivery obligation: %s is quoted %.1f months against the prior mill %.1f; all ordered capacity must meet that deadline",
+                        named(first), firstLead, firstM), firstLead < firstM + 1);
+        check("9 smaller-batch control records its native chronology, quotes and service deficit without requiring lateness: " + fewerClock,
+                fewerClock != null && fewerClock.requiredMonth() > 0 && fewerClock.lastMonth() > 0
+                        && fewerClock.millMonth() > 0 && fewerClock.withoutMonth() > 0 && fewerClock.quotesMatch()
                         && fewerClock.sourceUnchanged());
         check(String.format("the same town without the mill orders nothing at any of the %d steps", steps), steps > 0 && twinNothing);
     }
@@ -1433,7 +1439,7 @@ public final class PowerPlanCheck {
                                       int shortMonths, boolean quotesMatch, double firmAtMill, double seasonalAtMill,
                                       boolean sourceUnchanged) { }
 
-    /** Fixed output and load, actual native queues: a capacity deadline belongs to the needed prefix, not the entire order. */
+    /** Fixed output/load and native queues: track the service prefix and the whole order's separate delivery obligation. */
     private static MillCommissioning millCommissioning(Game g, BuildAdvice.Suggestion s, BuildingsTemplate mill, double due, int count) {
         BuildingManager source = g.getBuildingManager(), placed = PowerWiresCheck.queueCopy(g), without = PowerWiresCheck.queueCopy(g);
         BuildingsTemplate t = s.template();

@@ -2442,6 +2442,111 @@ orchestrator. The first failed client log is archived as
 `target/sw3/first-all-dry-client.log`; a fresh dry run must use a new
 client-log label and the new box run, without overwriting that proof.
 
+## UX18 integration and REV-SW3-2's bounded-obligation mend
+
+The orchestrator's 09:40 instruction holds the re-dry for a stranger's
+look and orders UX18 0.9.264 merged meanwhile. Main `4b63145c6` merges
+as `83d0c9689`, parents `d7570944d` and Main. Production merges without
+conflict; five generated conflicts retain our copies for regeneration.
+The first fast exits 0 (compile 79 seconds, Maps, Stale zero firm/227
+soft). A fresh static helper in its own short detached worktree checks
+the actual merge and ends with no edits or JVMs.
+
+UX18 retires PlaceGhost/PlaceBench and their transient pointer/terrain
+machinery. The old ghost's coordinates never entered Game.buildStack:
+it called the existing one-unit placeRun, while CityMap still packs a
+completed count. Typed count, BuildCard verdict/quote, funding/admission,
+payment and the standard buildStack queue path remain. Native core,
+growth inputs, resources, month order, DataSave/HistorySave/load and
+CityMap sidecar machinery are unchanged; format/floor stays 68. This is
+the actual call boundary, rather than an inference from the UI label.
+
+ConsoleBench removes obsolete ghost assertions but retains the real
+card/quick-build cash-to-cent and identical queue checks. KeptBench's
+fixture reset loses only placing.stop; its order, pins and filter reset
+remain. MapBench adds card/button/buy-card readers and bareGround(fromX),
+leaving old bareGround() at 40; MapWaitBench removes ghostProbe and
+MapWaitCheck its optional mwt2.probe. NewGameCheck's shown-call register
+loses MapView.pressClicks, exercised by MapHooks section 10. Optional
+PagePictures kind-picking changes no walk when unset. The source account
+therefore selects MapHooksCheck and MapWaitCheck, rather than a fresh
+Kept/core-17 or ensemble. UX18's upstream eight 2,400-month trace claim
+is on older snapshots `56ac9503d`/`8d19921f8`; it is not a measurement
+of this merge, the accepted 80 or MTI1's newer F1 observations.
+
+REV-SW3-2's HOLD, relayed in message
+`20261203-094417-978-orchestrator-6445`, accepts the prefix law and 9c,
+but correctly rejects my pass conditions requiring a late tail, a
+late/deficient four-unit control, and a positive shared-pool delay.
+Those conditions made the inherited artefact necessary and allowed it
+to get worse. That was wrong. They are removed; the timings/deficits
+remain printed observations, with quote and source-state checks. An
+improved advance need not preserve any lateness or delay.
+
+★ Restore the exact original `firstLead < firstM + 1` as a separate
+whole-order delivery assertion, and keep its current failure visible.
+Per the reviewer's explicit instruction (superseding the earlier
+no-exemption direction for this restored guard only), the global
+known-reds row is `PowerPlanCheck | 9 whole-order delivery obligation:`
+under queued SW6. It cites the unchanged PW2 native prefixes
+5/11/19/29/43/73, with whole 73 missing the prior mill 40. The narrow
+line does not cover prefix honesty, readiness or the new bound. SW6's
+brief carries the obligation and the requirement to remove this row
+when it is met; no conservation or save law is changed.
+
+The passing seasonal-service prefix does not discharge that full-order
+commitment. [PJM Manual 18, section 9.1.3](https://www.pjm.com/-/media/DotCom/documents/manuals/m18.ashx)
+(revision 63, effective September 24, 2026) assesses a deficiency when
+a capacity resource cannot cover its committed unforced capacity.
+This supports retaining the delivery obligation alongside per-unit
+availability. The review also cites Tariff Attachment DD section 8;
+the model's restored assertion is its existing whole-order commitment,
+not a new market-price or penalty implementation.
+
+★ Add `MILL_BATCH_LAST_LIMIT = 73` as a regression ceiling for this held
+fixture's measured sixth unit, not a desired lead time or a model
+parameter. Earlier completion passes. The independent native bound
+cannot be satisfied by merely making a worse quote honest; the 240-month
+replay remains only a termination safeguard. Section 9c is unchanged.
+The true-model PowerPlan baseline is known-red-only: exactly the restored
+whole-order obligation, all prefix/readiness/bound checks passing. A
+paired physical-cap/quote-tail mutation tests the bound with an honest
+longer quote; no model mutation is committed.
+
+The physical mutation is on the actual advance path, not a quote reader:
+advanceConstruction uses siteShares/homeCapOf, waterFill and the stack's
+advanceConstruction grant. In homeCapOf, the last pending Diesel after
+five completed units temporarily gets one fifth of its normal cap. The
+corresponding one-remaining-unit siteFloor tail is scaled identically,
+leaving the first five, the fresh one-unit lead and 9c untouched.
+
+Measured mutant: the sixth unit and its honest quote are 193 months,
+the required fourth still 29, the mill 42/without 40, and
+`quotesMatch=true`. The four-unit control remains 62/41 with its observed
+21 service-short states; 9c remains first 1/last 24/mill 23, with its
+zero-work ready-unit check passing. The bound is the SOLE NEW red; the
+whole-order delivery assertion is separately known. The canonical call
+exits 4 with those two failed assertions and zero firm/227 soft Stale.
+Thus the new ceiling detects an actually worsened advance even when
+its quote agrees. All three old artefact predicates remain true on
+these observed numbers; their removal does not hide a physical worsening.
+
+Both temporary model edits are restored byte-exact to the pre-mutation
+SHA256 `2970bc977433e1510dcf9b3e41364934f3cb6296bebf3b37d2386ab3ff896273`.
+The true baseline is exit 3, known SW6 delivery obligation only, with
+all other PowerPlan assertions passing. The restored call also exits 3,
+the same single known obligation: local compile 96 seconds, box compile
+11 seconds, 34-second round trip, then Maps/Stale zero firm/227 soft.
+Its source model matches the pre-mutation bytes. The selected UX18
+checks remain pending: before the next check the orchestrator requires
+OBK1 0.9.265, newly shipped as `91c727ba0`, merged first. Evidence is under the distinct labels
+`target/sw3/delivery-bound-baseline`, `delivery-advance-mutant` and
+`delivery-bound-restored`, with raw harness/suite/Stale/registry copies
+in each completed call's `-completed/` directory, the exact paired
+model patch and pre-mutation hash retained. All actual starts keep the
+fresh strict below-80 guard; the mutant's initial 81.73% waits before
+admission. Helpers SW3-ux18 and SW3-advance end without any native runs.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
