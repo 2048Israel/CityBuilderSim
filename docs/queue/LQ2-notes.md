@@ -2270,6 +2270,45 @@ launcher PID 1764/session 53150, with laptop fallback disabled. All other
 owned models have ended. No model or assertion has changed; the shipping
 branch remains provisional.
 
+### Concrete Reload input candidate and main reproducer preparation
+
+The raw trace's first retained bank-stock mismatch is `cityWeighted`:
+live **4336.33070051441**, reloaded **4336.333943517031**. Other raw
+bank stock primitives match at load. The mismatch survives before the
+automatic builder. Game's final load refresh (24171, calculation at
+5353–5359) re-derives it; Bank.restoreHeldBooks (562) restores cityBook
+but not cityWeighted. Game's lendingGrowthLimit read (15737, Bank 5524)
+feeds household credit ceilings before settlement. A producer candidate
+is Bank.addToCityBook (3178), which scales the old weighted book
+proportionally; native household paper purchases can occur after the
+month's last full refresh. This is a concrete unsaved/re-derived input,
+but its causal role in the five failures is not yet established.
+
+Prepare a scratch-only one-field intervention: after each successful
+checkpoint load copy only raw cityWeighted from the live twin, leaving
+all assertions and other state intact. It is default off, enabled by
+`cbs.reload.restoreCityWeighted`, and logs the old/new values. Root
+reviews this 17-line delta. This is a causal probe, not a production
+repair or a proposed save-check exemption.
+
+Also prepare a native reproducer on untouched main 56ac9503d in private
+worktree `cl-LQ2-cityweight-main`: BankCheck's own new section, two city
+papers of different maturities and holder mixes, a genuine household
+spread sale, then weighted-book parity across save/load. No private
+weight tamper is permitted in that fixture. The main fixture must cause
+its preconditions and fail its law before any main-path mend is mailed
+or implemented.
+
+UX24's dry run preempts the 300-second Money page probe; it supplies no
+terminal verdict. Stop its **captured POSIX process group 189412** only
+after checking the root's exact script and group membership; this ends
+the complete owned Git Bash group (unlike the earlier Windows bootstrap
+stop). The controller closes as a signal stop, not a harness result.
+Queue the shorter Reload intervention first (owned native PID 20920,
+session 41529), remote only. Ask for a short no-heavy window after UX24
+to finish these targeted probes. No gate, reservation or another
+builder's process is stopped or displaced by LQ2.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
