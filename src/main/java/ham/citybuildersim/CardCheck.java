@@ -327,11 +327,171 @@ public final class CardCheck {
         int cutMonth = g.getHistorySave().getDebtSurveys().get(0).month();
         check("replay history excludes later surveys", g.getHistorySave().cutAt(cutMonth).getDebtSurveys().stream().allMatch(s -> s.month() <= cutMonth));
     }
+    /**
+     * HO4: the city's CreditRules reach the card. The cap and the minimum are stamped on a cell (Household.cardRateCap, cardMinimum) as
+     * HouseholdBalance stamps them from the bank's rules; here each is caused on a cell alone, and then through a played city's bank.
+     * The minimum's crossover is 12 x (minimum - CARD_MIN_PRINCIPAL) a year: at the dial's floor that is 0, under the cheapest rate a holder
+     * pays (CARD_SPREAD), so only the interest-plus-principal branch is reachable there; at its top it is over the default cap, so the
+     * percentage branch is the only one reachable under that cap and the crossover is caused with the cap raised.
+     */
+    static void levers() {
+        System.out.println("--- HO4: the city's cap and minimum (CreditRules) set the card's rate, its minimum and who falls behind ---");
+        CreditRules.Dial capDial = CreditRules.Dial.CARD_RATE_CAP, minDial = CreditRules.Dial.CARD_MINIMUM;
+
+        /* ---- a. the cap: a rate over it is the cap, and a rate under it is the rate ---- */
+        check("fixture: the moved caps are under the default cap, and the top of the dial is over it",
+                capDial.min + capDial.step * 10 < Bank.CARD_RATE_CAP && capDial.max > Bank.CARD_RATE_CAP);
+        for (int k : new int[]{0, 3, 10}) {
+            double v = capDial.min + capDial.step * k;
+            WorkingHousehold lowered = cell(4, 0, 2, .1);
+            lowered.cardRateCap = v;
+            lowered.settle(4, 1, 0, 1, .2, 2);
+            close("a cap moved down to " + v + " is what a card charges whose price is far over it", lowered.rate, v, 0);
+        }
+        WorkingHousehold raised = cell(4, 0, 2, .1);
+        raised.cardRateCap = capDial.max;
+        raised.settle(4, 1, 0, 1, .2, 2);
+        close("a cap raised to the dial's top is what a card charges whose price is over it, a rate the default cap would have cut", raised.rate, capDial.max, 0);
+        WorkingHousehold atDefault = cell(4, 0, 2, .5), atTop = cell(4, 0, 2, .5);
+        atDefault.settle(4, 1, 0, 1, .2, .04);
+        atTop.cardRateCap = capDial.max;
+        atTop.settle(4, 1, 0, 1, .2, .04);
+        check("fixture: a card at a base of .04 is charged a rate inside the dial and under the default cap",
+                atDefault.rate >= capDial.min && atDefault.rate < Bank.CARD_RATE_CAP);
+        close("a cap at the dial's top charges a card priced under the default cap what the default cap charged: a cap never raises a rate",
+                atTop.rate, atDefault.rate, 0);
+        double uncapped = atDefault.rate;
+        for (double side : new double[]{-1, 1}) {
+            WorkingHousehold edge = cell(4, 0, 2, .5);
+            edge.cardRateCap = uncapped + side * 1e-9;
+            edge.settle(4, 1, 0, 1, .2, .04);
+            close(side < 0 ? "a cap just under the rate binds: the card charges the cap" : "a cap just over the rate does not bind: the card charges the rate",
+                    edge.rate, side < 0 ? uncapped + side * 1e-9 : uncapped, 0);
+        }
+
+        /* ---- b. the minimum: its two branches cross where the percentage equals the interest and principal ---- */
+        double risk = HouseholdBalance.RISK_SLOPE * 2 / .5 / 100;
+        check("fixture: the top minimum's crossover rate is over the default cap, so the cap is raised to cause both of its sides",
+                12 * (minDial.max - Bank.CARD_MIN_PRINCIPAL) > Bank.CARD_RATE_CAP);
+        for (double m : new double[]{minDial.max, minDial.initial - minDial.step}) {
+            for (double side : new double[]{-1, 1}) {
+                WorkingHousehold edge = cell(100, 0, 2, .5);
+                edge.cardMinimum = m;
+                edge.cardRateCap = capDial.max;
+                double base = 12 * (m - Bank.CARD_MIN_PRINCIPAL) - Bank.CARD_SPREAD - risk + side * 1e-6;
+                edge.settle(100, 1, 0, 1, .2, base);
+                close("at a minimum of " + m + " the minimum follows its " + (side < 0 ? "percentage" : "interest plus principal") + " branch",
+                        edge.minimumDue, side < 0 ? m * 2 : edge.interest + Bank.CARD_MIN_PRINCIPAL * 2, 1e-12);
+            }
+        }
+        WorkingHousehold underDefaultCap = cell(100, 0, 2, .5);
+        underDefaultCap.cardMinimum = minDial.max;
+        underDefaultCap.settle(100, 1, 0, 1, .2, 12 * (minDial.max - Bank.CARD_MIN_PRINCIPAL) - Bank.CARD_SPREAD - risk + 1e-6);
+        close("the top minimum under the default cap is on its percentage branch even at a rate that would cross over, the cap holding the rate under it",
+                underDefaultCap.minimumDue, minDial.max * 2, 1e-12);
+        check("fixture: at the dial's floor the crossover rate is under the cheapest rate a holder pays",
+                12 * (minDial.min - Bank.CARD_MIN_PRINCIPAL) < Bank.CARD_SPREAD);
+        for (double base : new double[]{0, .04, 1}) {
+            WorkingHousehold floor = cell(100, 0, 2, .5);
+            floor.cardMinimum = minDial.min;
+            floor.cardRateCap = capDial.max;
+            floor.settle(100, 1, 0, 1, .2, base);
+            close("at the minimum's floor the minimum is the interest plus principal at a base of " + base,
+                    floor.minimumDue, floor.interest + Bank.CARD_MIN_PRINCIPAL * 2, 1e-12);
+        }
+
+        /* ---- c. a higher minimum puts more of the revolvers behind (the study's C1) ---- */
+        // Income 3 and rent 2.7 leave .1 spare after the food: the arrears line is .1 over the minimum's share of the balance, near the
+        // mean balance of a holder (4), where the share moves who is behind. (A household with nothing spare, as `poor` above, has a line of 0
+        // at any minimum and is behind whatever the minimum is.)
+        double[] minimums = {minDial.min, minDial.initial, minDial.max};
+        double[] late = new double[3], shares = new double[3], lateHolders = new double[3];
+        for (int i = 0; i < minimums.length; i++) {
+            WorkingHousehold revolver = cell(3, 0, 2, .5);
+            revolver.cardMinimum = minimums[i];
+            double owed = revolver.debt;
+            revolver.settle(3, 2.7, 0, .2, .2, .04);
+            shares[i] = Bank.minimumShare(revolver.rate, minimums[i]);
+            close("the share the arrears line divides by is the month's minimum over the balance, at a minimum of " + minimums[i],
+                    revolver.minimumDue / owed, shares[i], 1e-12);
+            late[i] = revolver.lateDebt;
+            lateHolders[i] = revolver.lateShare;
+        }
+        check("fixture: the share the line divides by rises with the minimum, and the two upper minimums are on the percentage branch",
+                shares[0] < shares[1] && shares[1] < shares[2] && shares[1] == minimums[1] && shares[2] == minimums[2]);
+        WorkingHousehold stretched = cell(3, 0, 2, .5);
+        stretched.cardMinimum = minDial.max;
+        stretched.settle(3, 3, 0, .2, .2, .04);
+        check("fixture: the revolvers' line is positive, so at the top minimum they are behind by less than a household with nothing spare is",
+                late[0] > 0 && lateHolders[0] > 0 && late[2] < stretched.lateDebt && lateHolders[2] < stretched.lateShare);
+        check("a higher minimum puts more of the revolvers' balance behind: " + late[0] + " < " + late[1] + " < " + late[2],
+                late[0] < late[1] && late[1] < late[2]);
+        check("...and more of the revolvers: " + lateHolders[0] + " < " + lateHolders[1] + " < " + lateHolders[2],
+                lateHolders[0] < lateHolders[1] && lateHolders[1] < lateHolders[2]);
+
+        /* ---- d. the wiring: a played city's bank sets what its cells charge and ask ---- */
+        PrintStream real = System.out, quiet = new PrintStream(OutputStream.nullOutputStream());
+        Game g = LongPlaytest.probeCity(GameFiles.scratch("cardcheck-levers"), null);
+        Bank bank = g.getBank();
+        CreditRules rules = bank.credit();
+        HouseholdBalance balance = g.getHouseholdBalance();
+        check("fixture: the played city is on the rules the card was built on", java.util.Arrays.equals(rules.toSave(), new CreditRules().toSave()));
+        System.setOut(quiet);
+        try { for (int month = 0; month < 3; month++) g.simulateMonths(1); } finally { System.setOut(real); }
+        double low = capDial.min;
+        long housed = balance.cells().stream().filter(c -> c.households > 0).count();
+        long over = balance.cells().stream().filter(c -> c.households > 0 && c.rate() > low).count();
+        check("fixture: the city has households whose cards charge over the cap it is about to be moved to (" + over + " of " + housed + " cells)",
+                housed > 0 && over > 0);
+        check("before the move every cell carries the default cap and minimum",
+                balance.cells().stream().filter(c -> c.households > 0)
+                        .allMatch(c -> c.cardRateCap == Bank.CARD_RATE_CAP && c.cardMinimum == Bank.CARD_MINIMUM));
+        double policy = g.getDebtManager().getPolicyRate();
+        double uncappedBank = bank.householdRate(policy) + Bank.CARD_SPREAD;
+        check("fixture: the bank's own card rate is over the cap it is about to be moved to", uncappedBank > low);
+        close("before the move the bank's card rate is its price under the default cap", bank.cardRate(policy),
+                Math.min(Bank.CARD_RATE_CAP, uncappedBank), 0);
+        int logged = g.getDecisions().size();
+        rules.set(capDial, low);
+        rules.set(minDial, minDial.max);
+        String capWords = capDial.label + " to " + CreditRules.reading(capDial, low);
+        String minimumWords = minDial.label + " to " + CreditRules.reading(minDial, minDial.max);
+        check("the two moves are written to the decision log as the bank's",
+                g.getDecisions().size() == logged + 2
+                        && g.getDecisions().entries().stream().anyMatch(e -> e.kind().equals(DecisionLog.BANK) && e.label().equals(capWords))
+                        && g.getDecisions().entries().stream().anyMatch(e -> e.kind().equals(DecisionLog.BANK) && e.label().equals(minimumWords)));
+        rules.set(capDial, low);
+        check("setting a rule to the value it holds writes nothing", g.getDecisions().size() == logged + 2);
+        double worst = 0, worstHouseholds = 0;
+        System.setOut(quiet);
+        try {
+            g.simulateMonths(1);
+            MoneyAudit.Result audit = g.getLastMoneyAudit();
+            worst = Math.abs(audit.residual) / MoneyAudit.tolerance(audit.moved());
+            MoneyAudit.Households households = g.getLastHouseholdsAudit();
+            worstHouseholds = Math.abs(households.residual)
+                    / MoneyAudit.tolerance(Math.abs(households.toHouseholds) + Math.abs(households.fromHouseholds));
+        } finally { System.setOut(real); }
+        check("the month after the move, every housed cell carries the moved cap and the moved minimum",
+                balance.cells().stream().filter(c -> c.households > 0).allMatch(c -> c.cardRateCap == low && c.cardMinimum == minDial.max));
+        check("...and no cell's card charges over the moved cap",
+                balance.cells().stream().filter(c -> c.households > 0).allMatch(c -> c.rate() <= low));
+        check("...and the cap binds: some cells charge exactly the moved cap",
+                balance.cells().stream().filter(c -> c.households > 0 && c.rate() == low).count() > 0);
+        double policyNow = g.getDebtManager().getPolicyRate();
+        check("the bank's card rate is the moved cap where its price is over it, and the default rules' is not",
+                bank.householdRate(policyNow) + Bank.CARD_SPREAD > low && bank.cardRate(policyNow) == low
+                        && bank.cardRate(policyNow, new CreditRules()) > low);
+        check("the month after the move conserves the money pools (tolerance ratio " + worst + ")", worst <= 1);
+        check("...and household cash (tolerance ratio " + worstHouseholds + ")", worstHouseholds <= 1);
+    }
+
     public static void main(String[] args) {
         spread(); month(); chargeOff(); save(); neighbours(); census(); reviewFlows(); brokerRounding(); closedLender();
         check("REV-HC1 P4: native format-60 save/history are refused with bytes and running city intact", SaveFileCheck.nativeCard60Refusal());
         check("HC1 format62: native format61 refusal keeps bytes and the running loaded city intact", SaveFileCheck.nativeCard61Refusal(false));
         city();
+        levers();
         System.out.println("CardCheck: " + fails + " failures");
         System.exit(fails == 0 ? 0 : 1);
     }

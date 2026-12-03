@@ -274,6 +274,8 @@ final class PolicyScreen {
                                 p.getChildren().add(BankRulesPane.build(ui.game, this::showPolicyMenu));
                                 // CBK2: the central bank's rules for its holdings, beside the banking rules.
                                 p.getChildren().add(Kept.scope("holdings rules", () -> HoldingsRulesPane.build(ui.game, this::showPolicyMenu)));
+                                // HO4: the rules for lending to households, the card's and the home loan's.
+                                p.getChildren().add(Kept.scope("credit rules", () -> CreditRulesPane.build(ui.game, this::showPolicyMenu)));
                             }
                             else                                      ratePage(p);
                         }
