@@ -1761,7 +1761,7 @@ public class NewGameCheck {
         shown("put back, to what the check sets it to", "MapView.bigOpen", "Near.have");
         shown("the pointer, the press and the keys held", "MapView.boxX", "MapView.boxY", "MapView.boxing", "MapView.camNanos", "MapView.hitTol", "MapView.hitX", "MapView.hitY",
                 "MapView.hoverShift", "MapView.keyA", "MapView.keyD", "MapView.keyNanos", "MapView.keyS", "MapView.keyW", "MapView.lastX", "MapView.lastY", "MapView.moved",
-                "MapView.nationX", "MapView.nationY", "MapView.pressButton", "MapView.pressClicks", "MapView.pressX", "MapView.pressY", "MapView.pressed", "MapView.quoteUsed");
+                "MapView.nationX", "MapView.nationY", "MapView.pressButton", "MapView.pressX", "MapView.pressY", "MapView.pressed", "MapView.quoteUsed");
         shown("a stamp beside the city's own map, shore or book it is of, compared with it", "MapView.craneVersion", "MapView.marksYear", "MapView.tintsAt", "MapView.tintsKey",
                 "MapView.yardBerthsMonth", "MapView.yardBerthsVersion", "Near.key", "Search.key", "Search.scale", "Search.x0", "Search.x1", "Search.y0", "Search.y1", "MapLit.rowsAt");
         shown("read, counted or drawn again at a frame or a redraw", "NeedsBar.lit", "MapLit.districtsTinted", "MapLit.tilesTinted", "MapView.chartWholeDisc", "MapView.chipsFor",

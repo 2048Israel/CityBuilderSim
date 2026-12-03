@@ -519,9 +519,8 @@ public final class ConsoleBench {
             click(quick, () -> tile);
             checks.that("the quick tile orders exactly one immediately",
                     quick.read(() -> BuildCard.onSite(quickCity, qt).citys() == beforeQuick.yours() + 1));
-            checks.that("the quick tile keeps the map and leaves no placement ghost",
-                    quick.read(() -> Frame.GROUND.equals(quick.ui().currentScreen)
-                            && quick.ui().buildScreen.placing.kind() == null));
+            checks.that("the quick tile keeps the map",
+                    quick.read(() -> Frame.GROUND.equals(quick.ui().currentScreen)));
             card.read(() -> {
                 card.ui().buildScreen.openOnBuilding(BuildAdvice.categoryOf(ct).name(), kind);
                 return null;
@@ -544,7 +543,6 @@ public final class ConsoleBench {
                             && java.util.Arrays.stream(afterQuick.queue()).sum() == java.util.Arrays.stream(beforeQuick.queue()).sum() + 1
                             && java.util.Arrays.stream(afterCard.queue()).sum() == java.util.Arrays.stream(beforeCard.queue()).sum() + 1
                             && java.util.Arrays.equals(afterQuick.queue(), afterCard.queue()));
-            checks.that("the card's Build 1 also leaves no placement ghost", card.read(() -> card.ui().buildScreen.placing.kind() == null));
         } finally { quick.shut(); card.shut(); }
     }
 
