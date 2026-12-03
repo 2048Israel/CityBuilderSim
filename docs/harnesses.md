@@ -1,8 +1,8 @@
 # The harnesses
 
-Generated 2026-12-02 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-03 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**293 harness files, 35,943 labelled assertions.** AllChecks runs 293 of them.
+**293 harness files, 36,067 labelled assertions.** AllChecks runs 293 of them.
 
 ## Which harnesses read which class
 
@@ -36,7 +36,6 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BorrowScreen](map/BorrowScreen.md) | **none** |
 | [BorrowTicket](map/BorrowTicket.md) | **none** |
 | [Borrowing](map/Borrowing.md) | BorrowCheck, BorrowScreenCheck, KeptCheck |
-| [BottomConsole](map/BottomConsole.md) | **none** |
 | [Branding](map/Branding.md) | BrandingCheck |
 | [BridgeGround](map/BridgeGround.md) | **none** |
 | [BridgeSurvey](map/BridgeSurvey.md) | BridgeCheck, IslandLinkCheck, ReadPathCheck |
@@ -94,7 +93,6 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [ClockPace](map/ClockPace.md) | ClockCheck, KeptCheck, NewGameCheck |
 | [CoalMining](map/CoalMining.md) | BuildCardCheck, BuildingDataCheck, CoalMiningCheck, GroundInputCheck, IndustryViewCheck, LandCheck, PowerDrawCheck |
 | [CodeMap](map/CodeMap.md) | **none** |
-| [ConsoleBench](map/ConsoleBench.md) | UiSteadyCheck |
 | [Construction](map/Construction.md) | BankCheck, BuildersFirstCheck, ConstructionControlCheck, ConstructionTrapCheck, FitoutCheck, FittingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, FoundingYardCheck, GapOrderCheck, HousingCheck, InvestCheck, LabourCheck, LongPlaytest, MapHooksCheck, NewGameCheck, PegAnchorCheck, ReloadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SlopeCheck, TownGridCheck, WantedPostsCheck |
 | [ConstructionControl](map/ConstructionControl.md) | AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildersFirstCheck, BuildingStackCheck, ChartCheck, ConstructionControlCheck, ConstructionTrapCheck, DeathCareFirstCheck, EssentialWorksCheck, FarmlandReserveCheck, FitoutCheck, ForeignChoiceCheck, ForeignCrewsCheck, HeldQuotesCheck, HousingMarketCheck, LandmassCheck, LongPlaytest, NewUnitCheck, PowerWiresCheck, RoadCheck, SaveFileCheck, SaveSlotCheck, TownGridCheck, WaterFirstCheck, WorksFinanceCheck |
 | [ConstructionScreen](map/ConstructionScreen.md) | **none** |
@@ -246,8 +244,9 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [LandGrid](map/LandGrid.md) | EarthTerrainCheck, GridCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, MapCheck |
 | [LandManager](map/LandManager.md) | AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ER1Check, EarthFoundingCheck, EarthTerrainCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundInputCheck, GroundSkipCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, HouseholdMemoryCheck, HousingDoorCheck, HydroCheck, IndustryViewCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MapHooksCheck, MaterialsCheck, NeedsBarCheck, OilCheck, OilViewCheck, OrderSearchCheck, PanelPagesCheck, PolicyPreviewCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, QuarryingCheck, RankingsCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
 | [LandMap](map/LandMap.md) | EarthTerrainCheck, FB13Check, GatewayCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SlopeCheck, ZoningViewCheck |
-| [LandMarket](map/LandMarket.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, ER1Check, FarmlandReserveCheck, ForestryCheck, FundCheck, GroundSkipCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MiningCheck, OilCheck, PanelPagesCheck, PowerPlanCheck, QuarryingCheck, ReadPathCheck, ReloadCheck, RoadCheck, SaveFileCheck |
-| [LandParcel](map/LandParcel.md) | AutoBuildCheck, BondPremiumCheck, BuildAdviceCheck, BuildCardCheck, CreditCrunchCheck, ER1Check, EarthFoundingCheck, ForestryCheck, GroundSkipCheck, HousingDoorCheck, IslandNetCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, MiningCheck, MoneyWordsCheck, OilCheck, OrderDoorCheck, PanelPagesCheck, PortCheck, PowerPlanCheck, ReadPathCheck, ReloadCheck, ReplayCheck, SaveFileCheck, ScaleCheck, TreasuryCheck, WaterCheck, WaterFirstCheck, WellCheck, WorksFinanceCheck |
+| [LandMarket](map/LandMarket.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, ER1Check, FarmlandReserveCheck, ForestryCheck, FundCheck, GroundSkipCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, MiningCheck, OilCheck, PanelPagesCheck, PowerPlanCheck, QuarryingCheck, ReadPathCheck, ReloadCheck, RoadCheck, SaveFileCheck |
+| [LandParcel](map/LandParcel.md) | AutoBuildCheck, BondPremiumCheck, BuildAdviceCheck, BuildCardCheck, CreditCrunchCheck, ER1Check, EarthFoundingCheck, ForestryCheck, GroundSkipCheck, HousingDoorCheck, IslandNetCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, MoneyWordsCheck, OilCheck, OrderDoorCheck, PanelPagesCheck, PortCheck, PowerPlanCheck, ReadPathCheck, ReloadCheck, ReplayCheck, SaveFileCheck, ScaleCheck, TreasuryCheck, WaterCheck, WaterFirstCheck, WellCheck, WorksFinanceCheck |
+| [LandReads](map/LandReads.md) | MapWaitCheck |
 | [LandScreen](map/LandScreen.md) | **none** |
 | [LandSellers](map/LandSellers.md) | LandNationsCheck, PartnersCheck |
 | [LandSellersView](map/LandSellersView.md) | LandNationsCheck |
@@ -267,6 +266,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [MapCards](map/MapCards.md) | **none** |
 | [MapFrame](map/MapFrame.md) | EarthTerrainCheck, GlobeCheck, JunctionCheck, LandNationsCheck, MapCheck, MapHooksCheck, MapWaitCheck, PartnerCallsCheck, PortCheck, RailDrawCheck, ReplayCheck, TruckRouteCheck |
 | [MapLit](map/MapLit.md) | **none** |
+| [MapRead](map/MapRead.md) | **none** |
 | [MapSiteHistory](map/MapSiteHistory.md) | MapCheck |
 | [MapTiles](map/MapTiles.md) | EarthTerrainCheck, GlobeCheck, JunctionCheck, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, RailDrawCheck, ReplayCheck |
 | [MapView](map/MapView.md) | **none** |
@@ -292,7 +292,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [NeedsBar](map/NeedsBar.md) | **none** |
 | [NeedsBench](map/NeedsBench.md) | NeedsBarCheck |
 | [NewUnit](map/NewUnit.md) | GapOrderCheck, HeldQuotesCheck, InvestCheck, MapHooksCheck, NewUnitCheck, PowerPlanCheck, StaffingDrawCheck, WaterStaffCheck, YoungBankCheck |
-| [Notice](map/Notice.md) | AlertsCheck, AuctionCheck, AutoBuildCheck, BankCheck, CausesOfDeathCheck, ConstructionControlCheck, DiscoveryCheck, FB13Check, GoldStandardCheck, InboxCheck, KeptCheck, LandmassCheck, LongPlaytest, MoneyPagesCheck, PlaytestFixCheck, PrizeCheck, SaveSlotCheck, WaterStaffCheck |
+| [Notice](map/Notice.md) | AlertsCheck, AuctionCheck, AutoBuildCheck, BankCheck, CausesOfDeathCheck, ConstructionControlCheck, DiscoveryCheck, FB13Check, GoldStandardCheck, InboxCheck, KeptCheck, LandmassCheck, LongPlaytest, PlaytestFixCheck, PrizeCheck, SaveSlotCheck, WaterStaffCheck |
 | [Observation](map/Observation.md) | AutoBuildCheck, BuildAdviceCheck, ConstructionControlCheck, FittingCheck, HealthCheck, HousingCheck, ObservationCheck, PriceLevelCheck, PrizeCheck, ScaleCheck |
 | [Offending](map/Offending.md) | **none** |
 | [Oil](map/Oil.md) | BuildingDataCheck, EarthFoundingCheck, LongPlaytest, MapCheck, OilCheck, OilViewCheck, ReadPathCheck, RefineryViewCheck, SaveFileCheck, SectorStatementCheck, WellCheck |
@@ -345,13 +345,12 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [RecipeChange](map/RecipeChange.md) | ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck |
 | [RecipeChanges](map/RecipeChanges.md) | FittingCheck, HistoricalLicenceCheck, ModernEngineeringCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck |
 | [Recipes](map/Recipes.md) | DiscoveryCheck, FieldOperatorsCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, LicenceFeesCheck, MaterialsCheck, ModernEngineeringCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, Village1900Check, WaterPowerCheck |
-| [Recording](map/Recording.md) | MapHooksCheck, ReplayCheck, SaveFileCheck |
+| [Recording](map/Recording.md) | MapHooksCheck, MapWaitCheck, ReplayCheck, SaveFileCheck |
 | [Reenactor](map/Reenactor.md) | **none** |
 | [RefineryFlow](map/RefineryFlow.md) | BuildCardCheck, BuildingDataCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, LicenceFeesCheck, OilCheck, OilViewCheck, PostwarRecipeCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, SaveFileCheck |
 | [RefineryView](map/RefineryView.md) | HistoricalRecipeCheck, IndustryViewCheck, KeptCheck, OilViewCheck, RefineryCheck, RefineryViewCheck |
 | [Refining](map/Refining.md) | BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, LicenceFeesCheck, LongPlaytest, OilCheck, OilViewCheck, PortCheck, PowerDrawCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck |
 | [ReliefRenders](map/ReliefRenders.md) | **none** |
-| [RendererBench](map/RendererBench.md) | MoneyPagesCheck, UiSteadyCheck |
 | [ReplayCamera](map/ReplayCamera.md) | **none** |
 | [ReplayCity](map/ReplayCity.md) | ReplayCheck |
 | [ReplayGraphLayer](map/ReplayGraphLayer.md) | **none** |
@@ -15348,7 +15347,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L632 the money audit's worst month is within 0.01% of what moved
   - L633 ...and nothing moved a pool after it
 
-## FrameCheck.java - 130 labelled assertions
+## FrameCheck.java - 117 labelled assertions
 
 > The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc,
 > the number keys and the zoom do what UX2 says (ui/Frame).
@@ -15364,150 +15363,136 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   1. THE CITY OPENS ON ITS MAP. No page over it, the map's canvas on the ground and filling it, the zoom in the
 > ...
 
-- **L191 UX14. the console's choices are preferences, never a city's saved state**
-  - L194 A is the default: quick build left, money and debt right
-  - L196 the debt starts with its ratio to GDP, amount, rating, next maturity and today's rate
-  - L202 C's gauges start with inflation, out of work, the budget and the policy rate
-  - L207 the chosen wings and their independent figure lists save on scratch
-  - L209 a restart keeps each wing and each figure choice
-  - L213 swapping the right wing leaves the left wing and its choices alone
-  - L219 a replay's choice changes neither the player's lists nor their settings file
-  - L227 unknown or null wings and figures fall back to A without losing other settings
-  - L232 a partly valid figure list retains its order, drops unknown choices and holds each once
-  - L235 a settings file without console choices reads A
-  - L247 both wings can choose
-  - L251 the city saves with
-  - L261 with
-- **L295 1. the city opens on its map**
-  - L297 the city opens on the ground: no page over its map (
-  - L299 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
-  - L302 the map's canvas is on the ground and fills it (
-  - L305 the zoom stands in the gutter and the map's key is folded
-  - L306 on the map Esc is the menu's, not the frame's
-- **L308 2. the strip**
-  - L310 the strip is one band of
-  - L316 six figures in the strip, in order:
-  - L321 
-  - L329 then building, the rating, the inbox and Menu, Menu last
-  - L332 the rail is its
-  - L334 nothing stands at the window's right edge (the construction tab until UX2)
-  - L338 the building chip opens the construction panel, and folds it again
-  - L340 the strip's Menu opens the game menu (
-- **L343 3. a rail button opens its page wide, at today's width**
-  - L349 People opens in the wide sheet (
-  - L351 the sheet runs from the rail's edge to the gutter, under the strip:
-  - L354 the map under it is dimmed, the path line on top (
-  - L356 the map stays on the ground under the page
-  - L359 a month keeps the page in the sheet where it was (
-  - L362 the same rail button again puts the page away (
-- **L366 4. the map keeps its place and zoom**
-  - L370 fixture: the zoom moved the view
-  - L373 a page opened and closed leaves the map's view as it was
-  - L376 ...and so does the path line's close
-  - L378 ...and a month
-- **L381 5. the path line**
-  - L384 Finances > The position > Debt service is three crumbs
-  - L386 ...each drawn on the path line, with Back and close
-  - L389 the middle crumb lands on its level
-  - L391 Back steps up a level
-  - L393 ...and at the top closes onto the map (
-  - L422 fixture: a level's page scrolls at this window (
-  - L428 from
-- **L433 6. esc**
-  - L438 fixture: Government, its narrow form taken away, is open wide
-  - L440 Esc on a wide page with no narrow form folds it onto the map (
-  - L446 fixture: Expand lays the land office's map head on the ground, no page over it
-  - L448 with the office narrow, Esc from the map's tools returns to the office in the panel, the map on the ground (
-  - L452 fixture: with the office's narrow form taken away, Expand lays the map head on the ground
-  - L454 Esc takes the map head back to the office, whose hero has the canvas (
-  - L458 ...and the next page puts the canvas back on the ground
-  - L461 on the map Esc opens the game menu (
-- **L464 7. the keys**
-  - L476 1 to 9 and 0 press the first ten rail buttons:
-  - L480 the same number again closes its page (
-  - L486 Space runs and pauses the clock
-- **L488 8. the panel, on a page with a narrow form**
-  - L492 Services, which has a narrow form since UX9, opens in the panel (
-  - L493 the panel is
-  - L496 the map beside it is not dimmed, and the path line offers Wide
-  - L499 Wide lays it wide, with Back to the panel (
-  - L502 Esc folds it back to the panel
-  - L504 fixture: a level down, Health > Books
-  - L506 Esc in the panel steps up a level
-  - L508 ...and at the top closes onto the map (
-- **L510 9. the zoom and the map's key**
-  - L512 the zoom stands at the gutter's foot, inside the window (
-  - L520 zoom in moves the view, zoom out brings it back
-  - L524 the key's door opens the map's key, and folds it
-  - L528 the zoom goes on the game menu and comes back on the map
-  - L532 ...and goes in cinematic mode, and comes back after
-  - L548 fixture: the window is the laptop's (
-  - L549 the strip's parts fit the window: their least widths come to
-  - L559 every figure keeps its label and its figure (
-  - L564 a month leaves Menu where it was (
-- **L568 11. an unchanged redraw holds the frame still**
-  - L581 
-- **L586 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
-  - L589 fixture: the map on the ground with nothing to draw stops its pump
-  - L593 a month on the map draws the map again, its pump stopped before (
-  - L597 fixture: W held on the map pans it
-  - L607 fixture: 1 with W held opens its page wide over the map (
-  - L608 ...and W let go under it leaves the map still: no key held, the view where it was
-  - L618 fixture: People left
-  - L623 People's crumb and Household money in one turn leave Household money where it opens (
-  - L634 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
-- **L637 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame ...**
-  - L649 fixture: People left
-  - L651 a month that grows the page keeps its place to the pixel (
-  - L653 ...and a month that shrinks it keeps its place too (
-  - L659 fixture: a month makes the page's window
-  - L661 a month that makes the page's window shorter keeps its place to the pixel (
-  - L663 ...and a month that gives it back keeps it too (
-  - L669 fixture: a month makes the page's window
-  - L671 a month whose layout lands a frame late keeps the place to the pixel (
-  - L673 ...and so does the month that gives the window back as late (
-  - L680 fixture: the page's thumb is pressed (
-  - L682 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
-  - L700 fixture: at
-  - L702 a toast that comes keeps the page's place to the pixel (the furthest of them
-  - L703 ...and a toast that leaves keeps it too (the furthest of them
-  - L714 fixture:
-  - L716 ...and a toast's hold never puts back a place that is the player's (value
-  - L725 fixture: the thumb is pressed, the window loses its focus before the release, and Space plays
-  - L727 a press whose release is lost does not stop the month keeping the place (
-  - L734 a scroll the player makes between months is theirs:
-  - L740 a page at its foot stays at its foot as a month grows it (
-  - L747 ...and when the month grows it a frame after its draw (
-  - L754 ...and a page at its top stays at its top (
-  - L765 fixture: People in the panel (
-  - L767 a toast beside the panel leaves its page as it was: its place, its length and its window (
-- **L791 14. the alert row: its marks under the strip, kept, hovered, opened, put away and folded**
-  - L795 fixture: a city with no ground free has a red mark for it (
-  - L801 the marks are
-  - L806 the red marks are before the amber ones (
-  - L810 an unchanged redraw leaves every mark and all it holds as they were
-  - L824 a month that changes no alert changes no mark: the same nodes, their look and their place (
-  - L825 ...and a mark that stays keeps its node through months that change others (
-  - L830 the pointer on a mark brings its card out: its title, its line and the two clicks (
-  - L833 ...inside the window under the row (
-  - L836 ...a redraw leaves it out with the same words
-  - L838 ...and it goes with the pointer
-  - L843 the right click puts the mark away at once (
-  - L846 ...with a short toast that says so and takes it back (
-  - L849 ...Undo puts the mark back and takes the toast away
-  - L855 the left click opens it in the panel beside the rail,
-  - L857 ...at Alerts > its title (
-  - L858 ...with what is happening, its two years, what to do and how to put it away
-  - L861 ...the row stands beside the panel (
-  - L863 ...its own button puts it away too
-  - L865 Esc steps up to the list (
-  - L867 ...where the one put away is listed with when it is back (
-  - L870 ...and Esc twice, the dismissed and then the list, puts the panel away (
-  - L878 fixture: more alerts than the row shows (
-  - L879 eight marks and one for the rest (
-  - L882 the +N mark opens the whole list in the panel (
-  - L892 a wide page has the row in its path line,
-  - L895 the game menu has no row
+- **L207 1. the city opens on its map**
+  - L209 the city opens on the ground: no page over its map (
+  - L211 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
+  - L214 the map's canvas is on the ground and fills it (
+  - L217 the zoom stands in the gutter and the map's key is folded
+  - L218 on the map Esc is the menu's, not the frame's
+- **L220 2. the strip**
+  - L222 the strip is one band of
+  - L228 six figures in the strip, in order:
+  - L233 
+  - L241 then building, the rating, the inbox and Menu, Menu last
+  - L244 the rail is its
+  - L246 nothing stands at the window's right edge (the construction tab until UX2)
+  - L250 the building chip opens the construction panel, and folds it again
+  - L252 the strip's Menu opens the game menu (
+- **L255 3. a rail button opens its page wide, at today's width**
+  - L261 People opens in the wide sheet (
+  - L263 the sheet runs from the rail's edge to the gutter, under the strip:
+  - L266 the map under it is dimmed, the path line on top (
+  - L268 the map stays on the ground under the page
+  - L271 a month keeps the page in the sheet where it was (
+  - L274 the same rail button again puts the page away (
+- **L278 4. the map keeps its place and zoom**
+  - L282 fixture: the zoom moved the view
+  - L285 a page opened and closed leaves the map's view as it was
+  - L288 ...and so does the path line's close
+  - L290 ...and a month
+- **L293 5. the path line**
+  - L296 Finances > The position > Debt service is three crumbs
+  - L298 ...each drawn on the path line, with Back and close
+  - L301 the middle crumb lands on its level
+  - L303 Back steps up a level
+  - L305 ...and at the top closes onto the map (
+  - L334 fixture: a level's page scrolls at this window (
+  - L340 from
+- **L345 6. esc**
+  - L350 fixture: Government, its narrow form taken away, is open wide
+  - L352 Esc on a wide page with no narrow form folds it onto the map (
+  - L358 fixture: Expand lays the land office's map head on the ground, no page over it
+  - L360 with the office narrow, Esc from the map's tools returns to the office in the panel, the map on the ground (
+  - L364 fixture: with the office's narrow form taken away, Expand lays the map head on the ground
+  - L366 Esc takes the map head back to the office, whose hero has the canvas (
+  - L370 ...and the next page puts the canvas back on the ground
+  - L373 on the map Esc opens the game menu (
+- **L376 7. the keys**
+  - L388 1 to 9 and 0 press the first ten rail buttons:
+  - L392 the same number again closes its page (
+  - L398 Space runs and pauses the clock
+- **L400 8. the panel, on a page with a narrow form**
+  - L404 Services, which has a narrow form since UX9, opens in the panel (
+  - L405 the panel is
+  - L408 the map beside it is not dimmed, and the path line offers Wide
+  - L411 Wide lays it wide, with Back to the panel (
+  - L414 Esc folds it back to the panel
+  - L416 fixture: a level down, Health > Books
+  - L418 Esc in the panel steps up a level
+  - L420 ...and at the top closes onto the map (
+- **L422 9. the zoom and the map's key**
+  - L424 the zoom stands at the gutter's foot, inside the window (
+  - L432 zoom in moves the view, zoom out brings it back
+  - L436 the key's door opens the map's key, and folds it
+  - L440 the zoom goes on the game menu and comes back on the map
+  - L444 ...and goes in cinematic mode, and comes back after
+  - L460 fixture: the window is the laptop's (
+  - L461 the strip's parts fit the window: their least widths come to
+  - L471 every figure keeps its label and its figure (
+  - L476 a month leaves Menu where it was (
+- **L480 11. an unchanged redraw holds the frame still**
+  - L493 
+- **L498 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
+  - L501 fixture: the map on the ground with nothing to draw stops its pump
+  - L505 a month on the map draws the map again, its pump stopped before (
+  - L509 fixture: W held on the map pans it
+  - L519 fixture: 1 with W held opens its page wide over the map (
+  - L520 ...and W let go under it leaves the map still: no key held, the view where it was
+  - L530 fixture: People left
+  - L535 People's crumb and Household money in one turn leave Household money where it opens (
+  - L546 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
+- **L549 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame ...**
+  - L561 fixture: People left
+  - L563 a month that grows the page keeps its place to the pixel (
+  - L565 ...and a month that shrinks it keeps its place too (
+  - L571 fixture: a month makes the page's window
+  - L573 a month that makes the page's window shorter keeps its place to the pixel (
+  - L575 ...and a month that gives it back keeps it too (
+  - L581 fixture: a month makes the page's window
+  - L583 a month whose layout lands a frame late keeps the place to the pixel (
+  - L585 ...and so does the month that gives the window back as late (
+  - L592 fixture: the page's thumb is pressed (
+  - L594 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
+  - L612 fixture: at
+  - L614 a toast that comes keeps the page's place to the pixel (the furthest of them
+  - L615 ...and a toast that leaves keeps it too (the furthest of them
+  - L626 fixture:
+  - L628 ...and a toast's hold never puts back a place that is the player's (value
+  - L637 fixture: the thumb is pressed, the window loses its focus before the release, and Space plays
+  - L639 a press whose release is lost does not stop the month keeping the place (
+  - L646 a scroll the player makes between months is theirs:
+  - L652 a page at its foot stays at its foot as a month grows it (
+  - L659 ...and when the month grows it a frame after its draw (
+  - L666 ...and a page at its top stays at its top (
+  - L677 fixture: People in the panel (
+  - L679 a toast beside the panel leaves its page as it was: its place, its length and its window (
+- **L703 14. the alert row: its marks under the strip, kept, hovered, opened, put away and folded**
+  - L707 fixture: a city with no ground free has a red mark for it (
+  - L713 the marks are
+  - L718 the red marks are before the amber ones (
+  - L722 an unchanged redraw leaves every mark and all it holds as they were
+  - L736 a month that changes no alert changes no mark: the same nodes, their look and their place (
+  - L737 ...and a mark that stays keeps its node through months that change others (
+  - L742 the pointer on a mark brings its card out: its title, its line and the two clicks (
+  - L745 ...inside the window under the row (
+  - L748 ...a redraw leaves it out with the same words
+  - L750 ...and it goes with the pointer
+  - L755 the right click puts the mark away at once (
+  - L758 ...with a short toast that says so and takes it back (
+  - L761 ...Undo puts the mark back and takes the toast away
+  - L767 the left click opens it in the panel beside the rail,
+  - L769 ...at Alerts > its title (
+  - L770 ...with what is happening, its two years, what to do and how to put it away
+  - L773 ...the row stands beside the panel (
+  - L775 ...its own button puts it away too
+  - L777 Esc steps up to the list (
+  - L779 ...where the one put away is listed with when it is back (
+  - L782 ...and Esc twice, the dismissed and then the list, puts the panel away (
+  - L790 fixture: more alerts than the row shows (
+  - L791 eight marks and one for the rest (
+  - L794 the +N mark opens the whole list in the panel (
+  - L804 a wide page has the row in its path line,
+  - L807 the game menu has no row
 
 ## FreightViewCheck.java - 88 labelled assertions
 
@@ -28600,11 +28585,11 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2270 ...each gesture's view comes in its turn
   - L2272 ...and the sitting ends in the view its last gesture left
 
-## MapWaitCheck.java - 132 labelled assertions
+## MapWaitCheck.java - 274 labelled assertions
 
-> Proves that the map never waits for the Earth's picture (MWT1): a tile of the Earth's data that is in memory is handed over, and another
+> Proves that the map and pointer never wait for the Earth's file (MWT1, MWT2): a tile of the Earth's data in memory is handed over, and another
 > is read, while a third is in its read; the planet's picture is made when the view is about to need it, on a share of the cores; nothing
-> the screen or the month can want is held at the least priority; and the window's own thread reads nothing of the planet to draw its map.
+> the screen or the month can want is held at the least priority; and the window's own thread reads nothing of the planet to draw or answer input.
 > 
 > WHY THIS EXISTS. Jerus, 2026-11-30: the map froze for a minute at a time on a city of 700,000. The screen's thread was in
 > EarthData.blob()'s one lock - 110 s of 616 - behind nineteen threads of least priority reading the whole planet for a picture nobody had
@@ -28616,145 +28601,291 @@ _(this harness does not label its checks through a helper - it prints its findin
 > WHAT THIS HAS TO PROVE:
 > ...
 
-  - L73 the check runs to its end (
-  - L81 fixture: the Earth's data is beside the classes
-- **L274 1. a tile that is kept, and another that is not, are handed over while a third is in its read**
-  - L279 fixture: the data has four tiles of sea to read
-  - L289 fixture: a thread is in the read of tile b
-  - L291 a kept tile is handed over while that read runs, the bytes that were kept
-  - L293 another tile is read while that read runs, the file's bytes
-  - L295 the data's identity (the globe asks it every frame) is answered while that read runs
-  - L297 ...and its file's name
-  - L300 ...and what it has inflated and keeps: the one tile more, b not yet among them
-  - L304 two threads that want tile b itself wait for its reader and read nothing
-  - L306 the read let go, all three have the one array, the file's bytes
-  - L308 tile b was read once and inflated once
-  - L322 fixture: a thread is building another world of the same data, in a read
-  - L324 a built world's ground is read meanwhile, the same ground
-  - L326 the builder comes to its end
-- **L334 2. every read's bytes are the file's, the bound and the counts as they were**
-  - L340 fixture: there are
-  - L363 ...each tile inflated once:
-  - L383 ...and over a bound of three tiles, the file's bytes, the bound never passed (every blob is smaller than it)
-  - L409 one thread's 2,000 reads inflate and keep, read for read, what the LRU rule gives (
-  - L431 ...its identity the same as in memory
-  - L439 a closed file reads no more, and says so
-- **L454 3. a read that fails or is interrupted gives its tile up**
-  - L464 fixture: a thread is in the read
-  - L471 a read that ends in
-  - L472 ...and the two threads that waited for it have the tile, read once more between them
-  - L483 a tile that will not read throws to each thread that asks, and leaves none waiting
-  - L486 ...and is read when it will
-  - L492 fixture: a thread is in a read
-  - L499 a thread interrupted as it waits for a tile, and the thread interrupted as it reads it, have it, and their interrupts after
-  - L512 a thread that is interrupted reads its tile off the file, and is interrupted still
-  - L514 ...and the file is read after it by any other: an interrupt does not shut the Earth
-  - L530 500 reads of a thread interrupted all the while are the file's bytes
-  - L531 ...off the one handle there was (
-  - L534 fixture: a thread is in a read of the file, held
-  - L536 another's read of the file goes by it, on a handle of its own
-  - L539 the one held, interrupted where it was, has its tile and its interrupt, and its handle is there for the next
-  - L544 fixture: both handles are in reads, held
-  - L547 a file changed under the game is refused where it would be opened again, not read half of each
-  - L550 ...and the handles that were open of it read on
-- **L606 4. nothing of the Earth's is held at the least priority**
-  - L615 a thread of least priority that reads tiles nobody else wants reads them at its own (
-  - L617 ...and is of least priority after
-  - L623 what it reads under a lock of the Earth's it reads at normal priority
-  - L631 fixture: a thread of least priority is in a tile's read, held
-  - L633 another of least priority that waits for it leaves it where it is
-  - L635 one of normal priority that waits for it lifts it to its own
-  - L637 ...until the tile is read, and no longer
-  - L649 the Earth's memories are kept in at normal priority, whoever asks (
-  - L651 ...and looked up at the asker's own, for it takes no lock (
-  - L652 ...and keep the last four asked for
-  - L655 ...an asking being an asking
-  - L658 fixture: a thread is part-way through keeping a thing, held
-  - L660 ...and a look-up in the same place comes back
-  - L662 ...and then it has kept it
-  - L665 a thread over normal priority keeps its own
-  - L681 a thread of least priority waits for each of the Earth's locks, and holds it, at normal priority:
-  - L696 its two memories of landmasses are kept in at normal priority (
-  - L705 fixture: a thread of least priority is building a world, held in a read under the world's lock
-  - L706 ...at normal priority
-  - L708 ...and of least priority after
-- **L734 5. the planet's picture: a share of the cores, no thread left, the month's ground read past it**
-  - L768 a making on six threads, told to use two, goes on with two at most (
-  - L794 fixture: a picture begun on
-  - L798 the city opened then, all but
-  - L802 ...and the picture is the one made in bands of ten degrees, texel for texel
-  - L819 a making whose band fails throws and leaves no thread of its own
-  - L821 before any city's map the picture has every core
-  - L824 with a city's map open it has a share of them:
-  - L844 fixture: the picture's threads are in their reads
-  - L845 ...and who asked for it waits for none of it
-  - L848 no more than a share of the cores are at it, and one that waits for them (
-  - L850 ...each in its read at the least priority, for none is waited for, and the one that waits for them too: beside the clock and the screen as it was
-  - L854 the month's ground, its tiles let go by the LRU, is read while the picture's reads are held
-  - L856 ...and the globe's frame asks for the picture and has none yet
-  - L858 let go, the picture is made and its askers told of each, at normal priority
-  - L859 no thread of it is left
-  - L862 the picture made on five threads is the one made on one, texel for texel
-- **L891 6. the deposits from the worker: the same list, late, once, and never in another city**
-  - L900 fixture: the view holds deposits (
-  - L905 a search whose cells are not in hand answers at once with none, and asks for them once however often it is drawn
-  - L907 they come back and the view has what a search on the spot has, deposit for deposit
-  - L908 the land's key moving - a month, a purchase - asks the world for nothing, and finds them again
-  - L912 a view that leaves the box draws what was found last while it asks
-  - L913 ...and one that leaves it again before that is read asks again
-  - L915 the read it no longer wants changes nothing when it comes: what was in hand is, for the view it was found for
-  - L917 ...and the one it does is what it draws
-  - L927 a move's load asks for each view's cells once, the second's over the first's
-  - L928 ...and both come
-  - L931 ...and the move draws every view's deposits, one between the two with them, and asks for nothing
-  - L933 the move over, the cells last read alone are held
-  - L942 another city opened over a read in flight draws none of the first city's, then or when it comes
-  - L944 ...and its own when they come
-  - L945 back in the first city, found again and not the other's
-  - L946 a second city on the same world asks the world for nothing - its cells are the world's
-  - L948 a replay's step, which forgets the search, keeps the world's cells in hand
-  - L956 ...and a step while they are being read asks no more, and has them when they come
-  - L967 a city holding ground under the old world asks for that world's fields too, and sees what it saw (
-  - L978 a read that fails is not asked for every frame, and is asked again when the land's key moves
-  - L988 the middle views' dots come late and are the same, at most
-  - L990 ...found again for another key without the world, and none of them another city's
-- **L1024 7. the window: no picture until the zoom asks, no read on the screen's thread, and what comes late is drawn**
-  - L1041 fixture: the city opens with its map on the ground, on Earth
-  - L1042 the map settles
-  - L1043 opening a city on Earth asks for no picture and starts no thread for one
-  - L1044 ...and the city's map being open, a picture would be made on a share of the cores
-  - L1045 ...and the map is drawn with no read of the planet on the screen's thread (
-  - L1046 the map's worker is of normal priority
-  - L1052 fixture: zoomed in to where the pointer's words are read off the painted tile
-  - L1053 the pointer over a tile whose ground is not in hand waits for none of it
-  - L1066 fixture: a tile's ground is in its read, held
-  - L1070 the map swapped for another of the same world meanwhile, the ground is the new one's
-  - L1078 a tile's ground whose read throws an Error is given up
-  - L1082 ...to be asked for again when the view's version moves
-  - L1083 deposits whose read throws an Error come back all the same
-  - L1102 fixture: the map's worker is in a read of the planet, held
-  - L1103 zoomed out
-  - L1104 ...no icon drawn yet
-  - L1105 ...and the screen's thread has read nothing (
-  - L1110 let go, the icons come and are drawn with nothing touched:
-  - L1111 fixture: the map left alone draws no more
-  - L1116 deposits that come back from the worker are drawn for that alone
-  - L1121 ...and so is a tile's ground
-  - L1125 a month later they are there still
-  - L1126 no picture has been asked for at
-  - L1137 the picture is asked for as the zoom comes near the globe and before it: at
-  - L1139 fixture: its threads are in their reads, held
-  - L1142 a map that opens as near the globe as that asks for none
-  - L1145 ...until it is zoomed out
-  - L1154 on the globe before its picture is made the screen draws on (
-  - L1156 ...and a month runs with the picture's reads held
-  - L1157 ...its threads a share of the cores
-  - L1166 let go, the picture is made and the globe drawn from it with nothing touched
-  - L1167 ...and no thread of it is left
-  - L1174 fixture: the picture is being made again, its reads held, and the map draws no more
-  - L1175 a move's load waits for it at a view of the planet
-  - L1180 a picture that is made is drawn for that alone
-  - L1181 ...and the load waits no more
+  - L79 the check runs to its end (
+  - L87 fixture: the Earth's data is beside the classes
+- **L286 1. a tile that is kept, and another that is not, are handed over while a third is in its read**
+  - L291 fixture: the data has four tiles of sea to read
+  - L301 fixture: a thread is in the read of tile b
+  - L303 a kept tile is handed over while that read runs, the bytes that were kept
+  - L305 another tile is read while that read runs, the file's bytes
+  - L307 the data's identity (the globe asks it every frame) is answered while that read runs
+  - L309 ...and its file's name
+  - L312 ...and what it has inflated and keeps: the one tile more, b not yet among them
+  - L316 two threads that want tile b itself wait for its reader and read nothing
+  - L318 the read let go, all three have the one array, the file's bytes
+  - L320 tile b was read once and inflated once
+  - L334 fixture: a thread is building another world of the same data, in a read
+  - L336 a built world's ground is read meanwhile, the same ground
+  - L338 the builder comes to its end
+- **L346 2. every read's bytes are the file's, the bound and the counts as they were**
+  - L352 fixture: there are
+  - L375 ...each tile inflated once:
+  - L395 ...and over a bound of three tiles, the file's bytes, the bound never passed (every blob is smaller than it)
+  - L421 one thread's 2,000 reads inflate and keep, read for read, what the LRU rule gives (
+  - L443 ...its identity the same as in memory
+  - L451 a closed file reads no more, and says so
+- **L466 3. a read that fails or is interrupted gives its tile up**
+  - L476 fixture: a thread is in the read
+  - L483 a read that ends in
+  - L484 ...and the two threads that waited for it have the tile, read once more between them
+  - L495 a tile that will not read throws to each thread that asks, and leaves none waiting
+  - L498 ...and is read when it will
+  - L504 fixture: a thread is in a read
+  - L511 a thread interrupted as it waits for a tile, and the thread interrupted as it reads it, have it, and their interrupts after
+  - L524 a thread that is interrupted reads its tile off the file, and is interrupted still
+  - L526 ...and the file is read after it by any other: an interrupt does not shut the Earth
+  - L542 500 reads of a thread interrupted all the while are the file's bytes
+  - L543 ...off the one handle there was (
+  - L546 fixture: a thread is in a read of the file, held
+  - L548 another's read of the file goes by it, on a handle of its own
+  - L551 the one held, interrupted where it was, has its tile and its interrupt, and its handle is there for the next
+  - L556 fixture: both handles are in reads, held
+  - L559 a file changed under the game is refused where it would be opened again, not read half of each
+  - L562 ...and the handles that were open of it read on
+- **L618 4. nothing of the Earth's is held at the least priority**
+  - L627 a thread of least priority that reads tiles nobody else wants reads them at its own (
+  - L629 ...and is of least priority after
+  - L635 what it reads under a lock of the Earth's it reads at normal priority
+  - L643 fixture: a thread of least priority is in a tile's read, held
+  - L645 another of least priority that waits for it leaves it where it is
+  - L647 one of normal priority that waits for it lifts it to its own
+  - L649 ...until the tile is read, and no longer
+  - L661 the Earth's memories are kept in at normal priority, whoever asks (
+  - L663 ...and looked up at the asker's own, for it takes no lock (
+  - L664 ...and keep the last four asked for
+  - L667 ...an asking being an asking
+  - L670 fixture: a thread is part-way through keeping a thing, held
+  - L672 ...and a look-up in the same place comes back
+  - L674 ...and then it has kept it
+  - L677 a thread over normal priority keeps its own
+  - L693 a thread of least priority waits for each of the Earth's locks, and holds it, at normal priority:
+  - L708 its two memories of landmasses are kept in at normal priority (
+  - L717 fixture: a thread of least priority is building a world, held in a read under the world's lock
+  - L718 ...at normal priority
+  - L720 ...and of least priority after
+- **L746 5. the planet's picture: a share of the cores, no thread left, the month's ground read past it**
+  - L780 a making on six threads, told to use two, goes on with two at most (
+  - L806 fixture: a picture begun on
+  - L810 the city opened then, all but
+  - L814 ...and the picture is the one made in bands of ten degrees, texel for texel
+  - L831 a making whose band fails throws and leaves no thread of its own
+  - L833 before any city's map the picture has every core
+  - L836 with a city's map open it has a share of them:
+  - L856 fixture: the picture's threads are in their reads
+  - L857 ...and who asked for it waits for none of it
+  - L860 no more than a share of the cores are at it, and one that waits for them (
+  - L862 ...each in its read at the least priority, for none is waited for, and the one that waits for them too: beside the clock and the screen as it was
+  - L866 the month's ground, its tiles let go by the LRU, is read while the picture's reads are held
+  - L868 ...and the globe's frame asks for the picture and has none yet
+  - L870 let go, the picture is made and its askers told of each, at normal priority
+  - L871 no thread of it is left
+  - L874 the picture made on five threads is the one made on one, texel for texel
+- **L903 6. the deposits from the worker: the same list, late, once, and never in another city**
+  - L912 fixture: the view holds deposits (
+  - L917 a search whose cells are not in hand answers at once with none, and asks for them once however often it is drawn
+  - L919 they come back and the view has what a search on the spot has, deposit for deposit
+  - L920 the land's key moving - a month, a purchase - asks the world for nothing, and finds them again
+  - L924 a view that leaves the box draws what was found last while it asks
+  - L925 ...and one that leaves it again before that is read asks again
+  - L927 the read it no longer wants changes nothing when it comes: what was in hand is, for the view it was found for
+  - L929 ...and the one it does is what it draws
+  - L939 a move's load asks for each view's cells once, the second's over the first's
+  - L940 ...and both come
+  - L943 ...and the move draws every view's deposits, one between the two with them, and asks for nothing
+  - L945 the move over, the cells last read alone are held
+  - L954 another city opened over a read in flight draws none of the first city's, then or when it comes
+  - L956 ...and its own when they come
+  - L957 back in the first city, found again and not the other's
+  - L958 a second city on the same world asks the world for nothing - its cells are the world's
+  - L960 a replay's step, which forgets the search, keeps the world's cells in hand
+  - L968 ...and a step while they are being read asks no more, and has them when they come
+  - L979 a city holding ground under the old world asks for that world's fields too, and sees what it saw (
+  - L990 a read that fails is not asked for every frame, and is asked again when the land's key moves
+  - L1000 the middle views' dots come late and are the same, at most
+  - L1002 ...found again for another key without the world, and none of them another city's
+- **L1036 7. the window: no picture until the zoom asks, no read on the screen's thread, and what comes late is drawn**
+  - L1053 fixture: the city opens with its map on the ground, on Earth
+  - L1054 the map settles
+  - L1055 opening a city on Earth asks for no picture and starts no thread for one
+  - L1056 ...and the city's map being open, a picture would be made on a share of the cores
+  - L1057 ...and the map is drawn with no read of the planet on the screen's thread (
+  - L1058 the map's worker is of normal priority
+  - L1064 fixture: zoomed in to where the pointer's words are read off the painted tile
+  - L1065 the pointer over a tile whose ground is not in hand waits for none of it
+  - L1078 fixture: a tile's ground is in its read, held
+  - L1082 the map swapped for another of the same world meanwhile, the ground is the new one's
+  - L1090 a tile's ground whose read throws an Error is given up
+  - L1094 ...to be asked for again when the view's version moves
+  - L1095 deposits whose read throws an Error come back all the same
+  - L1114 fixture: the map's worker is in a read of the planet, held
+  - L1115 zoomed out
+  - L1116 ...no icon drawn yet
+  - L1117 ...and the screen's thread has read nothing (
+  - L1122 let go, the icons come and are drawn with nothing touched:
+  - L1123 fixture: the map left alone draws no more
+  - L1128 deposits that come back from the worker are drawn for that alone
+  - L1133 ...and so is a tile's ground
+  - L1137 a month later they are there still
+  - L1138 no picture has been asked for at
+  - L1149 the picture is asked for as the zoom comes near the globe and before it: at
+  - L1151 fixture: its threads are in their reads, held
+  - L1154 a map that opens as near the globe as that asks for none
+  - L1157 ...until it is zoomed out
+  - L1166 on the globe before its picture is made the screen draws on (
+  - L1168 ...and a month runs with the picture's reads held
+  - L1169 ...its threads a share of the cores
+  - L1178 let go, the picture is made and the globe drawn from it with nothing touched
+  - L1179 ...and no thread of it is left
+  - L1186 fixture: the picture is being made again, its reads held, and the map draws no more
+  - L1187 a move's load waits for it at a view of the planet
+  - L1192 a picture that is made is drawn for that alone
+  - L1193 ...and the load waits no more
+  - L1203 probe starts JavaFX:
+  - L1223 fixture: island square
+  - L1226 fixture: owns an unlinked island
+  - L1243 build ghost reads no Earth on FX
+- **L1271 8. complete pointer, offer and hatch answers match the old reads, on a private world**
+  - L1283 a completed pointer answer is the original card at
+  - L1286 ...the field objects and sites agree
+  - L1287 ...the plot's terrain agrees
+  - L1294 a completed globe answer is the original ground and place words
+  - L1302 the completed offer rings are the original sites in their original order
+  - L1304 the completed offer card's
+  - L1308 fixture: owns ground on the island
+  - L1312 the completed hatch runs are the original owned unlinked ground
+  - L1313 the completed hatch chips are the original chips
+  - L1328 fixture: the pointer's private world is held in a file read
+  - L1330 the month's world monitor is free while the pointer's read is held
+  - L1332 the private pointer read completes after release
+  - L1341 fixture: a pointer's geology is held in its file read
+  - L1342 a geology constructor holding no shared lock reads at its caller's least priority
+  - L1344 another data's geology finishes while the pointer's geology is held
+  - L1346 the held geology finishes after release
+  - L1347 the geology lookup and publication restore the caller's least priority
+- **L1378 9. pointer events, globe place words, complete offer cards and the island hatch never read on FX**
+  - L1387 fixture: the first hover is free ground of an actual offered parcel
+  - L1392 fixture: pointer window settles
+  - L1393 fixture: the land office is expanded and its cursor can pick
+  - L1398 hover ground, relief, fields and place words return while the file is held
+  - L1399 no card is composed from a half-read point
+  - L1403 the newer hover also returns with the old read held
+  - L1406 the hover event completes after release
+  - L1407 the newer hover event completes after release
+  - L1409 the newer point is shown when it comes back, with no pointer movement
+  - L1411 the whole hover path read nothing on FX
+  - L1416 a retained point redraw reads no terrain, relief, fields or place words on FX
+  - L1423 a new month requests a new complete point even at the same plot
+  - L1427 fixture: another pointer read is held
+  - L1432 leaving before completion never restores the card
+  - L1434 fixture: a real free field for the card's lazy type callback
+  - L1440 fixture: the real field's block is a legal free frontier pick
+  - L1442 fixture: at least two offer cards
+  - L1446 the complete offer card returns while its fields are held
+  - L1447 offer rings wait for the whole answer
+  - L1448 the actual field block is selected through the normal draft path
+  - L1452 fixture: the picked field block finishes its normal asynchronous pricing
+  - L1455 fixture: the picked field is a measured draft on the card
+  - L1457 fixture: the displayed card really has positive field sites
+  - L1460 only the newer offer's rings are installed and drawn with no input
+  - L1461 the offer card, its rows and best/richest reads read nothing on FX
+  - L1466 a retained offer card redraw reads no field sites or types on FX
+  - L1473 fixture: an unlinked island for the map's hatch
+  - L1483 fixture: owned dry ground on the unlinked island
+  - L1489 an island's hover words return while its landmass read is held
+  - L1493 the completed island hover names its actual landmass
+  - L1494 the island hover read nothing on FX
+  - L1499 a retained island hover reads no landmass grid on FX
+  - L1507 fixture: the loader's tiles, pictures and deposits are complete before the cold hatch
+  - L1511 the island hatch returns while its ground is held
+  - L1512 a loaded move waits for a pending island hatch
+  - L1516 the complete island hatch is drawn for its arrival alone
+  - L1518 the island hatch read nothing on FX
+  - L1519 the loader waits no more once the complete hatch comes back
+  - L1524 globe place words return while their file is held
+  - L1528 globe place words appear for their arrival alone
+  - L1529 the globe's pointer read nothing on FX
+- **L1537 10. a loaded island replay keeps each epoch through quick steps, a home-only month and a return**
+  - L1545 fixture: two different island rectangles
+  - L1552 fixture: the recorded home-only month owns no unlinked island
+  - L1569 fixture: the island's owned geometry changed between the two recorded epochs
+  - L1571 fixture: all four recorded months have maps
+  - L1576 a loaded replay preloads the first island epoch
+  - L1580 the first loaded epoch draws its actual island geometry
+  - L1581 a home-only month between island visits reads no island
+  - L1582 a new land epoch requests its own island geometry
+  - L1585 the new land epoch draws the changed geometry
+  - L1586 a real quick step of the loaded replay uses the preloaded geometry
+  - L1587 returning to the first preloaded epoch asks no worker
+  - L1589 returning draws that epoch's original geometry
+  - L1590 another home-only visit leaves the other preloaded epoch in hand
+  - L1608 fixture: a real free field near the fixture city
+  - L1614 fixture: the pointer really lies over a field's site
+  - L1615 the completed nonempty point keeps the field and site
+  - L1616 the nonempty field's pointer words agree with the original card
+  - L1619 fixture: the office can quote a copied free parcel
+  - L1622 fixture: the real measured parcel contains the field's centre
+  - L1629 fixture: a real measured parcel has field rings
+  - L1630 the completed nonempty offer keeps every ring
+  - L1635 the nonempty parcel's
+  - L1637 fixture: the parcel has positive site counts by type
+  - L1648 fixture: the separate listed-card city has a real free field
+  - L1652 fixture: the separate listed-card window settles and opens the land office
+  - L1677 fixture: the normal market lists a positive-id offer containing the real field
+  - L1683 fixture: the single listed offer really has positive sites by type and field rings
+  - L1696 fixture: the listed card needs funding and has no automatic loan
+  - L1700 a single positive listed card returns while its field read is held
+  - L1701 the positive listed card waits for its entire field answer
+  - L1707 real Enter returns while the selected listed card's fields are held
+  - L1708 Enter on a half-read card leaves purchases, cash, receipt and card untouched
+  - L1711 the listed-card input finishes after the read is released
+  - L1713 the complete current positive listed offer is shown without further input
+  - L1715 the listed offer's rows and type words read nothing on FX
+  - L1720 a cold retained positive listed card redraw reads no row sites or field types on FX
+  - L1726 real Enter on a cold retained current card reads no field sites or types on FX
+  - L1728 ready Enter completes and routes the actual selected offer to funding
+  - L1729 the unaffordable Enter route makes no land purchase or cash change
+- **L1822 11. the land office's rows: a real click in each form of the office and a real purchase read nothing of the Earth's file on FX**
+  - L1824 fixture: JavaFX starts for the office's rows
+  - L1830 fixture: the office-rows city has a real free field
+  - L1835 fixture: the office-rows window settles
+  - L1837 fixture: the normal market lists a positive-id offer containing the real field
+  - L1841 fixture: the city pays its land in cash, and has the cash to buy
+  - L1842 fixture: the office is drawn in the panel beside the plain ground map
+  - L1845 fixture: an offer whose side holds a typed deposit is on the panel's map
+  - L1847 fixture: the office's map takes its land tools, as Expand does, and can pick
+  - L1850 fixture: an offer whose side holds a typed deposit is on the expanded map
+  - L1869 fixture: the
+  - L1871 fixture: the
+  - L1872 fixture: the
+  - L1879 the
+  - L1880 the
+  - L1881 the
+  - L1884 the
+  - L1885 the
+  - L1887 the
+  - L1890 the
+  - L1891 the
+  - L1892 the
+  - L1893 the
+  - L1929 fixture: the office is drawn in the panel again for the purchase
+  - L1937 fixture: an affordable offer beside a typed deposit's offer is on the office's side
+  - L1943 fixture: the row shows a Buy, not Fund it, for the offer: one pill, whose tooltip names it
+  - L1952 the row's real Buy returns while the office's rows are held in the worker
+  - L1954 the purchase completed: the cash fell by its price and the blocks purchased rose
+  - L1957 the office drawn after the purchase read nothing of the Earth's file on the screen's thread, past the purchase's own recount of its ground
+  - L1961 fixture: the purchase's own office still has typed deposits on its side (
+  - L1962 the office after the purchase: each typed deposit of the side's rows says
+  - L1963 the office after the purchase: no row keeps a complete count from before it
+  - L1966 the purchase's input finishes after the read is let go
+  - L1970 the office after the purchase draws itself again with the worker's complete answer and no further event
+  - L1971 the office after the purchase: each row's type words are exactly the old count's, as LandScreen.typeWords() formats them
+  - L1972 the office after the purchase: no row says
+  - L1973 the office's answered draw after the purchase read nothing on the screen's thread either
+  - L1985 fixture: the generated world's city is no Earth's, and lists offers
+  - L1988 fixture: the generated world's window settles, its office drawn in the panel
+  - L1991 fixture: a listed offer is on the generated world's map
+  - L1997 a generated world's real click answers the office's rows at once: its read is never pending and no tooltip says
+  - L1999 a generated world's real click draws every row of the clicked side, each tooltip with its listing
 
 ## MarketCheck.java - 117 labelled assertions
 
@@ -29832,7 +29963,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L260 reading Money never mutates its saved rule or inherited rate
   - L261 every played month conserves money to MoneyAudit's tolerance, across both gold and floating months
 
-## MoneyPagesCheck.java - 136 labelled assertions
+## MoneyPagesCheck.java - 133 labelled assertions
 
 > The Bank, the central bank and Trade hold in the panel: every page fits, every dial says the value the model holds and no other,
 > and what is in danger is coloured by the model's own lines (ui/BankPanel, ui/CentralDials, ui/Danger, ui/TradePanel).
@@ -29848,163 +29979,160 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      income of nothing one line, and neither Holdings nor History is a chip until it has something; a door to it still lands on it.
 > ...
 
-  - L108 Prism reports no renderer faults
-  - L140 closed money-page fixture windows release after their callers return
-  - L141 the fresh final window owned real toast lifetimes at disposal
-- **L186 1. what has nothing on it is one line**
-  - L188 fixture: the town is
-  - L192 Holdings is no chip with nothing held
-  - L193 History is no chip before there is a history
-  - L195 a door to Holdings lands on it all the same
-  - L197 Holdings with nothing held says so in one line, with the dial's door
-  - L199 ...and no line of it is $0
-  - L205 fixture: it has earned and paid nothing
-  - L206 an income of nothing is one line and no statement
-  - L209 ...and one with a month to it is the statement
-  - L210 ...and the dials are there all the same
-  - L243 fixture: there is a nation nothing was traded with, and one that was
-  - L246 the river in the panel with all eight of its bands, six of them a hair tall: no words over others
-  - L248 what the fit is worth: words held to a letter's width are seen as cut
-- **L250 2. ...and after a month**
-  - L272 fixture: the bank is under its minimum and the central bank owes more than it holds
-- **L321 3. the policy rate: staged, then applied**
-  - L322 fixture: the rate is the city's own
-  - L324 the policy rate
-  - L328 the policy rate: a step up is staged and moves nothing of the model's
-  - L330 ...its reading is the staged value, and the line under it the city's
-  - L334 ...Leave it as it is drops it
-  - L335 ...and nothing else that is staged
-  - L337 ...Apply sets it, by the player's hand
-  - L339 ...and nothing else that is staged goes
-  - L342 ...a drag says the step it will stage, and stages it
-  - L347 ...a rate off the step (the rule's) is read as the model holds it
-  - L348 the policy rate
-- **L350 3. who holds it**
-  - L354 \"
-- **L359 3. the target, the term paper and the advances: at once**
-  - L360 the target
-  - L362 its share of the term paper
-  - L364 how far it advances the treasury
-- **L367 3. how strictly**
-  - L368 no slider on it: a choice of five
-  - L373 \"
-- **L376 3. its holdings' rules**
-  - L389 fixture: the law allows direct purchases
-  - L396 the law forbidding direct purchases shuts the auction share, and says why
-- **L399 3. the commercial bank's rules**
-- **L406 3. the currency: staged, then applied**
-  - L408 no slider on it: a choice of five
-  - L409 the currency
-  - L411 another way pressed is staged and moves nothing of the model's
-  - L413 ...the one staged
-  - L415 ...Leave it as it is drops it, and not the rate that is staged
-  - L422 ...a money staged for a peg it is not entering goes with another way picked
-  - L423 ...the one in force pressed again leaves nothing staged
-  - L426 fixture: gold has a price
-  - L432 gold with no price this month is shut, and says so
-  - L435 ...a press on it stages nothing
-  - L440 a peg applied is in force, and lit
-  - L441 ...
-- **L443 3. a rate tied to another's**
-  - L444 fixture: the peg ties the rate
-  - L445 a tied rate has no slider and no step: it says whose rate it is tied to
-- **L454 3. in a band the figure is what the rule in force wants**
-  - L461 fixture: what each aim wants reads differently
-  - L462 in a band, aiming at
-  - L464 ...and the slider's mark of the rule is there, where the dial stops it
-  - L471 ...and has its slider again off it
-  - L480 fixture: the regime is
-  - L489 ...no slider, and no button that sets a rate
-  - L491 fixture: the one case gold does not tie
-  - L492 ...says the rule sets its rate, and that a hand would tie it
-  - L501 ...it is tied, with no figure of a rule's or of a dial's
-  - L502 ...the spread is said to be
-  - L532 ...and it stands at and reads what the model holds
-  - L541 ...
-  - L553 ...a step up is the model's, one step, and what it reads
-  - L558 ...and two down
-  - L562 ...a drag says the step it will set, and sets that
-  - L567 ...a value off the step is read as the model holds it
-- **L582 4. the doors land on the page, and on the dial they name**
-  - L589 a door to \"
-  - L598 a door to \"
-  - L604 the
-  - L609 the rate's figure opens its dial
-- **L635 5. what is in danger is coloured by the model's own lines**
-  - L651 fixture: the central bank owes more than it holds
-  - L652 an equity under nothing
-  - L653 ...and on every other page
-  - L656 fixture: ...and less
-  - L657 the central bank's equity is red under nothing and white over it
-  - L659 its month is red for a loss and never green
-  - L663 the smoothed inflation off its target turns amber past Expectations.TOLERANCE
-  - L664 ...and red past MISS_SCALE more
-  - L667 fixture: a year of prices is known
-  - L677 ...is
-  - L685 ...and no danger before a year of prices
-  - L709 fixture: the advances are at their ceiling, and were under it
-  - L710 the treasury's advances are red at their ceiling
-  - L713 a rule past the dial's least is past it, on it is not
-  - L714 ...and past its most
-  - L718 fixture: the town has a bank
-  - L726 ...and one of them is red
-  - L727 ...and neither is
-  - L729 ...a profit of it is
-  - L730 ...its profit this month
-  - L743 money from abroad is red once the vault holds less against it than PANIC_BACKING
-  - L746 money from abroad with no vault against it is red
-  - L750 ...and while it is leaving
-- **L774 6. the bank under its minimum: said once, where it is measured**
-  - L778 fixture: the bank is under its minimum
-  - L785 Capital & owners says it beside its gauge
-- **L786 6. the bank failed: its rescue is whole where a door lands, and one line everywhere else**
-  - L788 fixture: the bank has failed
-  - L797 ...and the line is the door to the page with the card
-  - L800 the funding's legend has the capital under nothing, in red, in the panel
-- **L819 7. a page in the panel is kept, and equal to one built new**
-  - L840 every page of the two tabs is here (
-  - L858 ...and it is equal to the page built new
-  - L883 fixture: a nation nothing was traded with
-  - L896 a nation's page,
-- **L912 9. the families' homes are on the pages of the bank**
-  - L915 fixture: the families owe the bank something
-  - L921 fixture: half their book is insured mortgages and a fifth is not
-  - L923 Lending says what is owed on credit lines
-  - L924 ...on homes
-  - L925 ...and what of it is insured
-  - L926 ...and the card is not of credit lines alone
-  - L932 with no home loan it is of credit lines alone, and has no line of them
-  - L947 the panel's statement names the families' line as its key does
-  - L955 the wide sheet's line of the families opens on
-  - L989 fixture: the month is counted, with something sold and bought
-  - L999 ...pressed, it opens
-  - L1006 the chip \"
-  - L1015 ...and \"
-  - L1021 \"All the partners\" opens the table
-  - L1025 fixture: the vault would last less than
-  - L1035 fixture: the exchange is on selling
-  - L1036 \"Buy reserves\" lands on the exchange, on buying
-  - L1044 the
-- **L1049 8. every \"Open wide\" opens the table it names**
-  - L1066 ...it opens the page wide
-  - L1072 the lines there are to open:
-- **L1076 8. the map's door**
-  - L1079 the map's card of a nation: \"Its trade with us\" opens the nation's page
-- **L1081 8. a nation's figures**
-  - L1104 \"
-  - L1107 a nation the file has no figures for has none
-  - L1109 ...and one with no growth and a price has the price alone
-- **L1111 8. whose the vault is, and what is owed in a money it has none of**
-  - L1119 fixture: the vault holds something and money is parked against it
-  - L1120 the parked money has its line
-  - L1123 ...and none when there is none
-  - L1124 ...and the lines that stay are the nodes they were
-  - L1129 fixture: the city owes francs (
-  - L1131 the vault's card in the panel says what is owed in a money it has none of
-  - L1133 fixture: the vault is empty
-  - L1135 ...and has the door to the wide table with the vault empty
-  - L1137 fixture: the city owes dollars too (it said \"
-  - L1140 ...and the dollars owed are said once, with no bracket of themselves
+- **L172 1. what has nothing on it is one line**
+  - L174 fixture: the town is
+  - L178 Holdings is no chip with nothing held
+  - L179 History is no chip before there is a history
+  - L181 a door to Holdings lands on it all the same
+  - L183 Holdings with nothing held says so in one line, with the dial's door
+  - L185 ...and no line of it is $0
+  - L191 fixture: it has earned and paid nothing
+  - L192 an income of nothing is one line and no statement
+  - L195 ...and one with a month to it is the statement
+  - L196 ...and the dials are there all the same
+  - L229 fixture: there is a nation nothing was traded with, and one that was
+  - L232 the river in the panel with all eight of its bands, six of them a hair tall: no words over others
+  - L234 what the fit is worth: words held to a letter's width are seen as cut
+- **L236 2. ...and after a month**
+  - L258 fixture: the bank is under its minimum and the central bank owes more than it holds
+- **L307 3. the policy rate: staged, then applied**
+  - L308 fixture: the rate is the city's own
+  - L310 the policy rate
+  - L314 the policy rate: a step up is staged and moves nothing of the model's
+  - L316 ...its reading is the staged value, and the line under it the city's
+  - L320 ...Leave it as it is drops it
+  - L321 ...and nothing else that is staged
+  - L323 ...Apply sets it, by the player's hand
+  - L325 ...and nothing else that is staged goes
+  - L328 ...a drag says the step it will stage, and stages it
+  - L333 ...a rate off the step (the rule's) is read as the model holds it
+  - L334 the policy rate
+- **L336 3. who holds it**
+  - L340 \"
+- **L345 3. the target, the term paper and the advances: at once**
+  - L346 the target
+  - L348 its share of the term paper
+  - L350 how far it advances the treasury
+- **L353 3. how strictly**
+  - L354 no slider on it: a choice of five
+  - L359 \"
+- **L362 3. its holdings' rules**
+  - L375 fixture: the law allows direct purchases
+  - L382 the law forbidding direct purchases shuts the auction share, and says why
+- **L385 3. the commercial bank's rules**
+- **L392 3. the currency: staged, then applied**
+  - L394 no slider on it: a choice of five
+  - L395 the currency
+  - L397 another way pressed is staged and moves nothing of the model's
+  - L399 ...the one staged
+  - L401 ...Leave it as it is drops it, and not the rate that is staged
+  - L408 ...a money staged for a peg it is not entering goes with another way picked
+  - L409 ...the one in force pressed again leaves nothing staged
+  - L412 fixture: gold has a price
+  - L418 gold with no price this month is shut, and says so
+  - L421 ...a press on it stages nothing
+  - L426 a peg applied is in force, and lit
+  - L427 ...
+- **L429 3. a rate tied to another's**
+  - L430 fixture: the peg ties the rate
+  - L431 a tied rate has no slider and no step: it says whose rate it is tied to
+- **L440 3. in a band the figure is what the rule in force wants**
+  - L447 fixture: what each aim wants reads differently
+  - L448 in a band, aiming at
+  - L450 ...and the slider's mark of the rule is there, where the dial stops it
+  - L457 ...and has its slider again off it
+  - L466 fixture: the regime is
+  - L475 ...no slider, and no button that sets a rate
+  - L477 fixture: the one case gold does not tie
+  - L478 ...says the rule sets its rate, and that a hand would tie it
+  - L487 ...it is tied, with no figure of a rule's or of a dial's
+  - L488 ...the spread is said to be
+  - L518 ...and it stands at and reads what the model holds
+  - L527 ...
+  - L539 ...a step up is the model's, one step, and what it reads
+  - L544 ...and two down
+  - L548 ...a drag says the step it will set, and sets that
+  - L553 ...a value off the step is read as the model holds it
+- **L568 4. the doors land on the page, and on the dial they name**
+  - L575 a door to \"
+  - L584 a door to \"
+  - L590 the
+  - L595 the rate's figure opens its dial
+- **L621 5. what is in danger is coloured by the model's own lines**
+  - L637 fixture: the central bank owes more than it holds
+  - L638 an equity under nothing
+  - L639 ...and on every other page
+  - L642 fixture: ...and less
+  - L643 the central bank's equity is red under nothing and white over it
+  - L645 its month is red for a loss and never green
+  - L649 the smoothed inflation off its target turns amber past Expectations.TOLERANCE
+  - L650 ...and red past MISS_SCALE more
+  - L653 fixture: a year of prices is known
+  - L663 ...is
+  - L671 ...and no danger before a year of prices
+  - L695 fixture: the advances are at their ceiling, and were under it
+  - L696 the treasury's advances are red at their ceiling
+  - L699 a rule past the dial's least is past it, on it is not
+  - L700 ...and past its most
+  - L704 fixture: the town has a bank
+  - L712 ...and one of them is red
+  - L713 ...and neither is
+  - L715 ...a profit of it is
+  - L716 ...its profit this month
+  - L729 money from abroad is red once the vault holds less against it than PANIC_BACKING
+  - L732 money from abroad with no vault against it is red
+  - L736 ...and while it is leaving
+- **L760 6. the bank under its minimum: said once, where it is measured**
+  - L764 fixture: the bank is under its minimum
+  - L771 Capital & owners says it beside its gauge
+- **L772 6. the bank failed: its rescue is whole where a door lands, and one line everywhere else**
+  - L774 fixture: the bank has failed
+  - L783 ...and the line is the door to the page with the card
+  - L786 the funding's legend has the capital under nothing, in red, in the panel
+- **L805 7. a page in the panel is kept, and equal to one built new**
+  - L826 every page of the two tabs is here (
+  - L844 ...and it is equal to the page built new
+  - L869 fixture: a nation nothing was traded with
+  - L882 a nation's page,
+- **L898 9. the families' homes are on the pages of the bank**
+  - L901 fixture: the families owe the bank something
+  - L907 fixture: half their book is insured mortgages and a fifth is not
+  - L909 Lending says what is owed on credit lines
+  - L910 ...on homes
+  - L911 ...and what of it is insured
+  - L912 ...and the card is not of credit lines alone
+  - L918 with no home loan it is of credit lines alone, and has no line of them
+  - L933 the panel's statement names the families' line as its key does
+  - L941 the wide sheet's line of the families opens on
+  - L975 fixture: the month is counted, with something sold and bought
+  - L985 ...pressed, it opens
+  - L992 the chip \"
+  - L1001 ...and \"
+  - L1007 \"All the partners\" opens the table
+  - L1011 fixture: the vault would last less than
+  - L1021 fixture: the exchange is on selling
+  - L1022 \"Buy reserves\" lands on the exchange, on buying
+  - L1030 the
+- **L1035 8. every \"Open wide\" opens the table it names**
+  - L1052 ...it opens the page wide
+  - L1058 the lines there are to open:
+- **L1062 8. the map's door**
+  - L1065 the map's card of a nation: \"Its trade with us\" opens the nation's page
+- **L1067 8. a nation's figures**
+  - L1090 \"
+  - L1093 a nation the file has no figures for has none
+  - L1095 ...and one with no growth and a price has the price alone
+- **L1097 8. whose the vault is, and what is owed in a money it has none of**
+  - L1105 fixture: the vault holds something and money is parked against it
+  - L1106 the parked money has its line
+  - L1109 ...and none when there is none
+  - L1110 ...and the lines that stay are the nodes they were
+  - L1115 fixture: the city owes francs (
+  - L1117 the vault's card in the panel says what is owed in a money it has none of
+  - L1119 fixture: the vault is empty
+  - L1121 ...and has the door to the wide table with the vault empty
+  - L1123 fixture: the city owes dollars too (it said \"
+  - L1126 ...and the dollars owed are said once, with no bracket of themselves
 
 ## MoneySignCheck.java - 70 labelled assertions
 
@@ -42205,7 +42333,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1973 a save from before them restores with none
   - L1987 no save class (the *Save files, SectorState) mentions a TruckSchedule
 
-## UiSteadyCheck.java - 7 labelled assertions
+## UiSteadyCheck.java - 5 labelled assertions
 
 > The window holds still: a redraw with nothing changed changes nothing on screen, and a month keeps the player's place.
 > 
@@ -42221,16 +42349,14 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   0. THE MEASURE SEES A FAULT. On a scene of its own, a still redraw shows nothing, and each fault caused once - a
 > ...
 
-  - L85 Prism reports no renderer faults
-- **L91 0. the measure sees a fault: a still redraw shows nothing, each fault caused is seen**
-  - L93 a still redraw: no node made, lost or moved, no scroller moved, nothing grew
-  - L94 a label put in another's place: as many nodes made as lost, and some
-  - L95 a box made taller moves the nodes under it
-  - L96 the scroller moved is seen
-  - L97 the page grew is seen
-  - L117 closed console fixture windows release after their callers return
-- **L193 1. an unchanged redraw moves nothing: every node to half a pixel, every scroller**
-- **L199 4. a month keeps the place: the page's scroller a third down, a month played and redrawn**
+- **L85 0. the measure sees a fault: a still redraw shows nothing, each fault caused is seen**
+  - L87 a still redraw: no node made, lost or moved, no scroller moved, nothing grew
+  - L88 a label put in another's place: as many nodes made as lost, and some
+  - L89 a box made taller moves the nodes under it
+  - L90 the scroller moved is seen
+  - L91 the page grew is seen
+- **L179 1. an unchanged redraw moves nothing: every node to half a pixel, every scroller**
+- **L185 4. a month keeps the place: the page's scroller a third down, a month played and redrawn**
 
 ## UndemandedFeedCheck.java - 33 labelled assertions
 

@@ -18,6 +18,9 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.257 — MWT2, the pointer never waits for the Earth's file — 2026-12-02, ready, see docs/queue/MWT2-notes.md
+On Earth, the pointer's ground, fields and place words, an offer card's fields and rings, and the island hatch are read by the map's worker. Complete answers appear when ready; a late answer cannot replace a newer hover or another city's card. The offer card says “Reading the ground…” while its fields come, and Enter acts only on the current complete answer. A single listed offer uses those same field counts, and so do the land office's rows on every redraw, a click's and a purchase's: a typed deposit's tooltip says “types: reading the ground…” until they come. Moving the pointer retains one waiting read per reader, with the latest input taking its place. Private Earth worlds and geology read outside the shared cache monitor keep those reads from holding the month's world. Loaded replay moves retain their island geometry. MapWaitCheck covers the event paths, cold cached redraws, complete values and replay handoffs. No model figure or save format changes.
+
 ### 0.9.256 — CRL2, the data credits left open — 2026-12-02, ready, see docs/queue/CRL2-notes.md
 The Credits page now names the historical tables and modern calibration sources, their terms, reference
 periods and transformations, with the ECB and Bank of Canada free-at-source notices in the public README
