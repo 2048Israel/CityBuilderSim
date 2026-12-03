@@ -4,6 +4,8 @@ import ham.citybuildersim.*;
 import ham.citybuildersim.GamePrefs.ConsoleFigure;
 import ham.citybuildersim.GamePrefs.ConsoleWing;
 import java.util.*;
+import javafx.geometry.Bounds;
+import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -14,6 +16,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Arc;
 import javafx.scene.shape.ArcType;
 import javafx.scene.shape.SVGPath;
+import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
 import static ham.citybuildersim.ui.Pieces.*;
 import static ham.citybuildersim.ui.FinancesScreen.words;
@@ -31,26 +34,47 @@ final class BottomConsole {
     static final double CROWN = 110, END = 82, SHARE = .60, KNOB = 36;
     /** Folded, the shell is a small half-disc this wide and tall, holding the knob and the two wings' icons (UX14's mock-02). */
     static final double FOLD_WIDTH = 168, FOLD_TALL = 44;
+    /** ...its two icons' row this far under the cap's top, and the icons this size, PAD under its shoulders (UX27). */
+    static final double FOLD_DROP = 10, FOLD_ICON = 16;
     /** The wings stand this far in from the shell's ends, clear of its round shoulders (UX14's mock-01). */
     static final double INSET = 56;
     /** ...and this far either side of the seam under the knob. */
     static final double SEAM = 30;
-    /** The wings' top in the shell, under its shoulders' edge; what they leave clear above the window's foot (0.9.260's doors stood on it). */
-    static final double WING_TOP = 24, FOOT = 10;
-    /** ...so the wings' height: a 14 px head, then the tiles and their names or the figures and the doors. */
-    static final double WING_TALL = CROWN - WING_TOP - FOOT;
+    /**
+     * No word or door stands nearer than this to the shell's outline, its foot or a card's edge (Jerus, 2026-12-03: "some words are
+     * right on the edge, and sometimes outside, which is unprofessional"); pastInset() finds any that does.
+     */
+    static final double PAD = 8;
+    /** The wings' top in the shell: the shoulders' edge is at about 21 px where a head starts, HEAD_EASE in, and PAD under it. */
+    static final double WING_TOP = 30;
+    /**
+     * ...so the wings' height above PAD of foot: a 12 px head, then the tiles and their names, or the figures and the doors, in
+     * 70-71 px with 1-2 to spare, for at 125% and 150% a screen rounds each line up to its pixels (a 22 px line is 22.4 at 125%).
+     */
+    static final double WING_TALL = CROWN - WING_TOP - PAD;
+    /** A wing's head stands this far in from the wing's outer end, where the shoulder curves down to PAD over its words. */
+    static final double HEAD_EASE = 30;
     /** Space beside the panel and zoom, and between the shell and a card. */
     static final double SIDE = 16, ABOVE = 12;
     /** Cards take their content's height, up to this much, leaving the map around a short list. */
     static final double CARD_HEIGHT = 474;
     /** A quick-build tile's square, and the width the tile takes with its name: one size for every tile (UX27). */
-    static final double TILE = 36, TILE_WIDTH = 70;
-    /** A tile's name: two lines of 9.5 px, cut with an ellipsis past them. */
-    static final double NAME_TALL = 22;
+    static final double TILE = 32, TILE_WIDTH = 70;
+    /** A tile's name: two lines of 9.5 px, whole (twoLines drops a generic last word before it would cut one). */
+    static final double NAME_TALL = 23;
     /** Every console button is this tall, and its icon this size: one size, one shape, one icon style (UX27). */
     static final double BUTTON_TALL = 20, BUTTON_ICON = 13;
     /** A wing's caption line, where the wing's chooser stands at CHOOSER square. */
-    static final double CAPTION_TALL = 14, CHOOSER = 16;
+    static final double CAPTION_TALL = 12, CHOOSER = 16;
+    /**
+     * A figure's block, and its lines' baselines in it: the caption, the figure, its note (UX27). Each line stands whole at its own
+     * height, so a descender is never cut, as "city credit" lost its y in a 9 px box of its own.
+     */
+    static final double FIGURE_TALL = 34;
+    static final double[] FIGURE_LINES = {7, 21, 31.5};
+    /** ...and a gauge's: the caption, the gauge's foot, the figure, its note. */
+    static final double GAUGE_TALL = 56;
+    static final double[] GAUGE_LINES = {7, 31, 43.5, 54};
     /** A plain figure takes this much wing width before another is shown. */
     static final double FIGURE_WIDTH = 72;
     /** A gauge takes this much wing width before another is shown. */
@@ -68,15 +92,28 @@ final class BottomConsole {
     /** A button's look: plain, or the money's filled one that the wing's first door (Borrow) wears. */
     enum Look { PLAIN, MONEY }
     static final String LOOK = "console.look";
+    /** A button bare at rest (a fold icon): its icon, not its pointer's ground, is what must keep PAD clear. */
+    static final String BARE = "console.bare";
+    /** The border's opacity: the accent's line along the shell and around a card, a quiet one. */
+    static final double LINE = .42;
+
+    /** A colour at an opacity, as CSS reads it. */
+    static String css(String colour, double opacity) {
+        Color c = Color.web(colour);
+        return String.format(Locale.ROOT, "rgba(%d,%d,%d,%.2f)", (int) Math.round(c.getRed() * 255), (int) Math.round(c.getGreen() * 255),
+                (int) Math.round(c.getBlue() * 255), opacity);
+    }
     private final UserInterface ui;
     private final Frame frame;
     final Pane box = new Pane() { @Override protected void layoutChildren() { lay(); } };
     final Pane shell = new Pane();
     private final SVGPath outline = new SVGPath();
+    /** The border along the crowned edge, a faint band inside it, and the shell's own shape that keeps the band inside (UX27). */
+    private final SVGPath edge = new SVGPath(), rim = new SVGPath(), rimClip = new SVGPath();
     private final Region seam = new Region();
     final HBox wings = new HBox(SEAM * 2);
     /** Folded, the two wings' icons either side of the knob; a click on either unfolds the console, as the knob's does. */
-    final HBox foldIcons = new HBox(KNOB + 28);
+    final HBox foldIcons = new HBox(KNOB + 20);
     final StackPane knob = new StackPane();
     final VBox card = new VBox(8), body = new VBox(8);
     final ScrollPane scroll = new ScrollPane(body);
@@ -100,13 +137,23 @@ final class BottomConsole {
         box.setMinSize(0, 0);
         shell.setManaged(false);
         outline.setFill(Color.web(Palette.PANEL, .965));
-        outline.setStroke(Color.web(Palette.CONTROL_EDGE));
         outline.setEffect(new DropShadow(14, 0, -4, Color.rgb(0, 0, 0, .5)));
         outline.setMouseTransparent(true);
+        // The border (Jerus, 2026-12-03: "a little border would suit it nicely, something minimalist"): one pixel of the accent along
+        // the crowned edge, not the foot, and a faint light band just inside it, clipped to the shell so nothing falls on the map.
+        edge.setFill(null);
+        edge.setStroke(Color.web(Palette.ACCENT, LINE));
+        edge.setStrokeWidth(1);
+        edge.setMouseTransparent(true);
+        rim.setFill(null);
+        rim.setStroke(Color.web("#ffffff", .05));
+        rim.setStrokeWidth(4);
+        rim.setClip(rimClip);
+        rim.setMouseTransparent(true);
         seam.setManaged(false);
         seam.setMouseTransparent(true);
         seam.setStyle("-fx-background-color: " + Palette.EDGE + ";");
-        shell.getChildren().addAll(outline, seam, wings, foldIcons);
+        shell.getChildren().addAll(outline, rim, edge, seam, wings, foldIcons);
         shell.setPickOnBounds(false);
         wings.setManaged(false);
         wings.setAlignment(Pos.TOP_CENTER);
@@ -125,7 +172,7 @@ final class BottomConsole {
         knobIcon();
         card.setManaged(false);
         card.setStyle("-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: "
-                + Palette.CONTROL_EDGE + "; -fx-padding: 12 14 12 14;");
+                + css(Palette.ACCENT, LINE) + "; -fx-padding: 12 14 12 14;");
         card.setEffect(new DropShadow(30, 0, 10, Color.rgb(0, 0, 0, .6)));
         card.setMinSize(0, 0);
         scroll.setFitToWidth(true);
@@ -162,14 +209,20 @@ final class BottomConsole {
         double x = left + SIDE + (free - width) / 2, y = box.getHeight() - tall;
         shell.resizeRelocate(x, y, width, tall);
         String path = folded ? foldedPath(width) : crownPath(width);
-        if (!path.equals(outline.getContent())) outline.setContent(path);
+        if (!path.equals(outline.getContent())) {
+            outline.setContent(path);
+            rimClip.setContent(path);
+            String open = path.substring(0, path.length() - 2);   // the same edge without " Z": its foot is the window's, unlined
+            edge.setContent(open);
+            rim.setContent(open);
+        }
         // The knob rides the crown unfolded, half above it; folded, it sits in the half-disc between the wings' icons.
         knob.resizeRelocate(x + (width - KNOB) / 2, folded ? y + (FOLD_TALL - KNOB) / 2 : y - KNOB / 2 + 2, KNOB, KNOB);
         wings.setVisible(!folded);
         seam.setVisible(!folded);
         foldIcons.setVisible(folded);
         seam.resizeRelocate(Math.round(width / 2), 34, 1, CROWN - 34 - 12);
-        foldIcons.resizeRelocate(0, (FOLD_TALL - 28) / 2, width, 28);
+        foldIcons.resizeRelocate(0, FOLD_DROP, width, 28);   // a little under the middle: the cap's shoulders fall to PAD over the icons
         available = Math.max(0, (width - INSET * 2 - SEAM * 2) / 2);
         wings.resizeRelocate(INSET, WING_TOP, Math.max(0, width - INSET * 2), WING_TALL);
         if (Math.abs(lastWidth - width) > .5) { lastWidth = width; draw(); }
@@ -278,27 +331,42 @@ final class BottomConsole {
         column.setMinWidth(0);
         column.setPrefWidth(available);
         column.setMaxWidth(available);
+        // On the left the wing's outer end is under the shoulder: a head and the rows under it stand HEAD_EASE in, the same line.
+        // (Quick build eases only its first caption: its tiles' squares already stand in from their cells.)
+        boolean eased = left && kind != ConsoleWing.QUICK_BUILD;
+        column.setPadding(eased ? new javafx.geometry.Insets(0, 0, 0, HEAD_EASE) : javafx.geometry.Insets.EMPTY);
+        double room = available - (eased ? HEAD_EASE : 0);
         if (kind == ConsoleWing.QUICK_BUILD) {
             column.getChildren().add(Kept.scope("build", () -> quick(true, left)));
             return column;
         }
-        HBox head = Kept.row(8, caption(title(kind), Palette.TEXT_LABEL));
+        // The chooser stands at the wing's inner end, beside the knob, where the crown is high; the outer end keeps off the shoulder.
+        Label name = caption(title(kind), Palette.TEXT_LABEL);
+        HBox head = Kept.row(8);
         head.setAlignment(Pos.CENTER_LEFT);
         head.setMinHeight(CAPTION_TALL);
         head.setMaxHeight(CAPTION_TALL);
         Region push = Kept.region(); HBox.setHgrow(push, Priority.ALWAYS);
-        head.getChildren().add(push);
-        if (kind == ConsoleWing.DEBT) head.getChildren().add(Kept.scope("book", () -> link(bookWords(ui.game), "Open the city's paper over the map", () -> open("debt"))));
-        head.getChildren().add(Kept.scope("choose", () -> chooser(left)));
+        Node book = kind == ConsoleWing.DEBT ? Kept.scope("book", () -> link(bookWords(ui.game), "Open the city's paper over the map", () -> open("debt"))) : null;
+        Node choose = Kept.scope("choose", () -> chooser(left));
+        if (left) {
+            head.getChildren().addAll(name, push);
+            if (book != null) head.getChildren().add(book);
+            head.getChildren().add(choose);
+        } else {
+            head.getChildren().addAll(choose, name, push);
+            if (book != null) head.getChildren().add(book);
+            head.setPadding(new javafx.geometry.Insets(0, HEAD_EASE, 0, 0));
+        }
         column.getChildren().add(head);
         if (kind == ConsoleWing.LENSES) column.getChildren().add(Kept.scope("lenses", () -> lensButtons(false)));
-        else column.getChildren().add(Kept.scope(kind, () -> figures(left, kind == ConsoleWing.GAUGES)));
+        else column.getChildren().add(Kept.scope(kind, () -> figures(left, kind == ConsoleWing.GAUGES, room)));
         if (kind == ConsoleWing.DEBT) {
             HBox actions = Kept.row(6, Kept.scope("borrow", () -> button(Icons.BANKNOTE, "Borrow", null, Look.MONEY, "Borrow over the map",
                     () -> { open(null); ui.openBorrowTicket(); })));
-            if (available >= BUYBACK_MIN_WIDTH) actions.getChildren().add(Kept.scope("buyback", () -> button(Icons.BACK, "Buy back", null, Look.PLAIN,
+            if (room >= BUYBACK_MIN_WIDTH) actions.getChildren().add(Kept.scope("buyback", () -> button(Icons.BACK, "Buy back", null, Look.PLAIN,
                     "Buy back a piece", () -> open("buyback"))));
-            if (available >= ROLLOVER_MIN_WIDTH) actions.getChildren().add(Kept.scope("rollover", () -> button(Icons.EXCHANGE, "Rollover",
+            if (room >= ROLLOVER_MIN_WIDTH) actions.getChildren().add(Kept.scope("rollover", () -> button(Icons.EXCHANGE, "Rollover",
                     ": " + rollsWords(ui.game) + " ›", Look.PLAIN, "Choose how what falls due rolls", () -> open("rollover"))));
             column.getChildren().add(actions);
             Kept.give(column.onMouseClickedProperty(), e -> { open("debt"); e.consume(); });
@@ -328,12 +396,13 @@ final class BottomConsole {
     /** Folded, one wing's icon: a click unfolds the console. */
     private StackPane foldIcon(boolean left) {
         ConsoleWing kind = ui.prefs.getConsoleWing(left);
-        StackPane mark = Kept.stack(icon(wingIcon(kind), wingColour(kind), 17));
+        StackPane mark = Kept.stack(icon(wingIcon(kind), wingColour(kind), FOLD_ICON));
         Pieces.prefSize(mark, 28, 28);
         mark.setMinSize(28, 28);
         mark.setMaxSize(28, 28);
         mark.setAccessibleText("Unfold console: " + title(kind).toLowerCase(Locale.ROOT));
         mark.getProperties().put(LOOK, Look.PLAIN);
+        mark.getProperties().put(BARE, true);
         dressIcon(mark, false);
         if (Kept.isNew(mark)) {
             mark.hoverProperty().addListener((o, was, is) -> dressIcon(mark, false));
@@ -416,14 +485,17 @@ final class BottomConsole {
             (p.last() ? lastTiles : adviceTiles).add(Kept.scope(t.getName(), () -> tile(tile, p, () -> ui.buildScreen.placeRun(Map.of(t, 1L),
                     new BuildScreen.RunFrom(BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class), false), ui::redraw))));
         }
+        // The chooser stands at the wing's inner end: over More on the left, before the first group on the right.
+        Node lead = inWing && !left ? Kept.scope("choose", () -> chooser(false)) : null;
+        double from = inWing && left ? HEAD_EASE : (TILE_WIDTH - TILE) / 2;   // the left wing's outer end is under the shoulder
         if (!adviceTiles.isEmpty()) {
             String all = adviceTiles.size() == 3 ? "all three" : adviceTiles.size() == 2 ? "both" : "it";
-            row.getChildren().add(Kept.scope("advice", () -> group("THE ADVICE", "· " + all + " ≈ " + Money.money(adviceInvoice), Palette.BUILDING_LIGHT, adviceTiles)));
-        } else row.getChildren().add(Kept.scope("advice", () -> group("THE ADVICE", "· nothing to suggest", Palette.BUILDING_LIGHT, List.of())));
+            row.getChildren().add(Kept.scope("advice", () -> group(lead, from, "THE ADVICE", "· " + all + " ≈ " + Money.money(adviceInvoice), Palette.BUILDING_LIGHT, adviceTiles)));
+        } else row.getChildren().add(Kept.scope("advice", () -> group(lead, from, "THE ADVICE", "· nothing to suggest", Palette.BUILDING_LIGHT, List.of())));
         if (!lastTiles.isEmpty()) {
             row.getChildren().add(Kept.scope("divider", BottomConsole::divider));
             String sub = "· " + lastWords;
-            row.getChildren().add(Kept.scope("last", () -> group("YOUR LAST", sub, Palette.TEXT_LABEL, lastTiles)));
+            row.getChildren().add(Kept.scope("last", () -> group(null, (TILE_WIDTH - TILE) / 2, "YOUR LAST", sub, Palette.TEXT_LABEL, lastTiles)));
         }
         Region push = Kept.region(); HBox.setHgrow(push, Priority.ALWAYS);
         row.getChildren().add(push);
@@ -434,20 +506,24 @@ final class BottomConsole {
             head.setAlignment(Pos.CENTER_RIGHT);
             head.setMinHeight(CAPTION_TALL);
             head.setMaxHeight(CAPTION_TALL);
-            if (inWing) head.getChildren().add(Kept.scope("choose", () -> chooser(left)));
+            if (inWing && left) head.getChildren().add(Kept.scope("choose", () -> chooser(true)));
             more.getChildren().addAll(head, Kept.scope("tile", () -> moreTile(() -> ui.buildScreen.openCategory("Overview"))));
             return more;
         }));
         return row;
     }
 
-    /** A group of tiles under its caption: "THE ADVICE · all three ≈ $3.4T". */
-    private static VBox group(String name, String sub, String tone, List<Node> members) {
+    /**
+     * A group of tiles under its caption: "THE ADVICE · all three ≈ $3.4T", the caption from in from the group's start (over its
+     * first square's edge, or HEAD_EASE under the left wing's shoulder), and on the right wing the chooser before it (lead, or null).
+     */
+    private static VBox group(Node lead, double from, String name, String sub, String tone, List<Node> members) {
         HBox head = Kept.row(4, caption(name, tone), words(sub, 9.5, Palette.TEXT_MUTED));
+        if (lead != null) { head.getChildren().addFirst(lead); HBox.setMargin(lead, new javafx.geometry.Insets(0, 4, 0, 0)); }
         head.setAlignment(Pos.CENTER_LEFT);
         head.setMinHeight(CAPTION_TALL);
         head.setMaxHeight(CAPTION_TALL);
-        Pieces.hMargin(head, new javafx.geometry.Insets(0, 0, 0, 4));
+        Pieces.vMargin(head, new javafx.geometry.Insets(0, 0, 0, from));
         HBox row = Kept.row(0);
         row.getChildren().setAll(members);
         VBox g = Kept.column(2, head, row);
@@ -539,18 +615,50 @@ final class BottomConsole {
     }
 
     /**
-     * A tile's name on two lines at most, broken between words and cut with an ellipsis, measured at the pointer's semibold so it
-     * keeps its lines under the pointer: a wrapped label with the tight line spacing let a third line show half cut.
+     * A tile's name on two lines at most, broken between words, measured at the pointer's semibold so it keeps its lines under the
+     * pointer. A name too long for them is shortened on purpose, its last generic word dropped ("Small Childcare Centre" is "Small
+     * Childcare"), and cut with an ellipsis only if none is left to drop; the tile's tip says the whole name. WHY: a wrapped label with
+     * the tight line spacing let a third line show half cut, and an ellipsis read as a name the edge had cut (Jerus, 2026-12-03).
      */
     static String twoLines(String name, double room) {
         javafx.scene.text.Font f = Palette.Fonts.sansStrongFont(9.5);
-        String[] words = name.split(" ");
-        String first = words[0];
+        List<String> words = new ArrayList<>(List.of(name.trim().split("\\s+")));
+        while (true) {
+            String[] lines = lines(words, room, f);
+            if (lines != null) return lines[1].isEmpty() ? lines[0] : lines[0] + "\n" + lines[1];
+            int drop = -1;
+            for (int i = words.size() - 1; i > 0 && drop < 0; i--) if (GENERIC.contains(words.get(i))) drop = i;
+            if (drop < 0) break;
+            words.remove(drop);
+        }
+        String first = words.getFirst();
         int i = 1;
-        while (i < words.length && TimeChart.textWidth(first + " " + words[i], f) <= room) first += " " + words[i++];
+        while (i < words.size() && TimeChart.textWidth(first + " " + words.get(i), f) <= room) first += " " + words.get(i++);
         String head = TimeChart.fit(first, room, f);
-        if (i == words.length) return head;
-        return head + "\n" + TimeChart.fit(String.join(" ", Arrays.copyOfRange(words, i, words.length)), room, f);
+        return i == words.size() ? head : head + "\n" + TimeChart.fit(String.join(" ", words.subList(i, words.size())), room, f);
+    }
+
+    /** The words in at most two lines within room, or null when they need more or a word is wider than room. */
+    private static String[] lines(List<String> words, double room, javafx.scene.text.Font f) {
+        String[] out = {"", ""};
+        int line = 0;
+        for (String w : words) {
+            if (TimeChart.textWidth(w, f) > room) return null;
+            String with = out[line].isEmpty() ? w : out[line] + " " + w;
+            if (TimeChart.textWidth(with, f) <= room) out[line] = with;
+            else if (line == 0) { line = 1; out[1] = w; }
+            else return null;
+        }
+        return out;
+    }
+
+    /** The words a building's name can lose and still be read as the same kind: what it is, not what sort of building it is. */
+    static final Set<String> GENERIC = Set.of("Centre", "Center", "Station", "Plant", "Service", "Services", "Office", "Facility",
+            "Network", "Terminal", "Building", "Complex", "Depot", "Works", "Hall", "Site", "Yard");
+
+    /** Whether twoLines keeps the whole name, or drops a generic word: never cut with an ellipsis. */
+    static boolean nameWhole(String name, double room) {
+        return !twoLines(name, room).contains("…");
     }
 
     /** A tile's look at rest, under the pointer (ringed, its name lit) and pressed (its tint deeper). */
@@ -566,22 +674,24 @@ final class BottomConsole {
         tile.setStyle("-fx-cursor: hand;");
     }
 
-    private HBox figures(boolean left, boolean gauges) {
+    private HBox figures(boolean left, boolean gauges, double room) {
         HBox row = Kept.row(0);
-                int limit = Math.max(1, (int) (available / (gauges ? GAUGE_WIDTH : FIGURE_WIDTH)));
+        int limit = Math.max(1, (int) (room / (gauges ? GAUGE_WIDTH : FIGURE_WIDTH)));
         List<ConsoleFigure> chosen = ui.prefs.getConsoleFigures(left).stream().limit(limit).toList();
         for (int i = 0; i < chosen.size(); i++) {
             ConsoleFigure key = chosen.get(i);
             boolean first = i == 0;
             row.getChildren().add(Kept.scope(key, () -> {
                 Reading r = reading(ui.game, key, ui.financesScreen.soonest());
-                VBox f = Kept.column(0, tall(caption(r.label(), Palette.MONEY), 10));
+                List<Node> lines = new ArrayList<>(List.of(caption(r.label(), Palette.MONEY)));
                 if (gauges) {
-                    Gauge gauge = Kept.of(Gauge.class, Gauge::new); gauge.set(r.raw(), r.low(), r.high()); f.getChildren().add(gauge);
+                    Gauge gauge = Kept.of(Gauge.class, Gauge::new); gauge.set(r.raw(), r.low(), r.high()); lines.add(gauge);
                 }
-                if (key == ConsoleFigure.RATING) f.getChildren().add(Kept.scope("chip", () -> ratingChip(r.value())));
-                else f.getChildren().add(tall(figure(r.value(), 15, Palette.TEXT_HEAD), 17));
-                f.getChildren().add(tall(words(r.note(), 9.5, Palette.TEXT_LABEL), 11));
+                lines.add(key == ConsoleFigure.RATING ? Kept.scope("chip", () -> ratingChip(r.value())) : figure(r.value(), 15, Palette.TEXT_HEAD));
+                lines.add(words(r.note(), 9.5, Palette.TEXT_LABEL));
+                Lines block = Kept.of(Lines.class, Lines::new);
+                block.set(gauges ? GAUGE_TALL : FIGURE_TALL, gauges ? GAUGE_LINES : FIGURE_LINES, lines);
+                VBox f = Kept.column(0, block);
                 f.setMinWidth(Region.USE_PREF_SIZE);
                 f.setMaxWidth(Double.MAX_VALUE);
                 HBox.setHgrow(f, Priority.ALWAYS);
@@ -596,23 +706,14 @@ final class BottomConsole {
         return row;
     }
 
-    /** A line held to its height: the figures' three lines in the wing's eighty pixels. */
-    private static Label tall(Label l, double h) {
-        l.setMinHeight(h);
-        l.setPrefHeight(h);
-        l.setMaxHeight(h);
-        return l;
-    }
-
     /** The rating as the strip's chip says it, in its colour. */
     private static Label ratingChip(String rating) {
         Label chip = Kept.label(rating);
         chip.setMinWidth(Region.USE_PREF_SIZE);
         chip.setStyle(Palette.Fonts.monoSemiBold() + " -fx-font-size: 12px; -fx-text-fill: " + Palette.ON_FILL + "; -fx-background-color: "
                 + UserInterface.ratingColour(rating) + "; -fx-background-radius: 4; -fx-padding: 0 6 0 6;");
-        chip.setMinHeight(16);
-        chip.setMaxHeight(16);
-        VBox.setMargin(chip, new javafx.geometry.Insets(1, 0, 0, 0));   // 17 px, the figure's line
+        chip.setMinHeight(15);
+        chip.setMaxHeight(15);
         return chip;
     }
 
@@ -874,13 +975,120 @@ final class BottomConsole {
         return b;
     }
 
+    /* ----- UX27: nothing on or past an edge ----- */
+
+    /**
+     * Every word and door on show that stands nearer than PAD to the shell's outline or its foot, or to the open card's edge, each
+     * as its words and its box in the scene: empty when the console is clean (Jerus, 2026-12-03: "some words are right on the edge,
+     * and sometimes outside, which is unprofessional"). A word is its Text; a door, a tile, a chooser its box; a bare fold icon its
+     * icon. A box is held PAD clear all round: points PAD out from its corners, on their quarter circles, and from its sides' middles
+     * must fall inside the shell. In a card, the edge is the card's, and a word its own scroll has moved out of view is not counted.
+     * ConsoleBench asserts it on the young town; PagePictures prints it under every console picture of any city.
+     */
+    List<String> pastInset() {
+        List<String> past = new ArrayList<>();
+        for (Node n : marks(shell)) {
+            Bounds b = n.localToScene(n.getLayoutBounds());
+            if (!clearOfShell(b, PAD - .5)) past.add(described(n, b));
+        }
+        if (card.isVisible()) {
+            Bounds c = card.localToScene(card.getLayoutBounds()), view = scroll.localToScene(scroll.getLayoutBounds());
+            double in = PAD - .5;
+            for (Node n : marks(card)) {
+                Bounds b = n.localToScene(n.getLayoutBounds());
+                boolean scrolled = within(n, scroll);
+                if (scrolled && (b.getMaxY() <= view.getMinY() || b.getMinY() >= view.getMaxY())) continue;
+                boolean across = b.getMinX() >= c.getMinX() + in && b.getMaxX() <= c.getMaxX() - in;
+                boolean down = scrolled || (b.getMinY() >= c.getMinY() + in && b.getMaxY() <= c.getMaxY() - in);
+                if (!across || !down) past.add(described(n, b));
+            }
+        }
+        return past;
+    }
+
+    /** The words and doors on show under root, the knob's own glyph aside: what pastInset() holds clear. */
+    private static List<Node> marks(Node root) {
+        List<Node> out = new ArrayList<>();
+        walk(root, out);
+        return out;
+    }
+
+    private static void walk(Node n, List<Node> out) {
+        if (!n.isVisible()) return;
+        if (n instanceof Text t && t.getText() != null && !t.getText().isBlank()) out.add(n);
+        boolean bare = n.getProperties().containsKey(BARE);
+        if (n.getProperties().containsKey(LOOK) && !bare) out.add(n);
+        if (n instanceof javafx.scene.Parent p) for (Node c : p.getChildrenUnmodifiable()) {
+            if (bare && c instanceof javafx.scene.Parent) out.add(c);   // a bare icon's own glyph
+            walk(c, out);
+        }
+    }
+
+    private boolean clearOfShell(Bounds b, double d) {
+        double[][] corners = {{b.getMinX(), b.getMinY(), -1, -1}, {b.getMaxX(), b.getMinY(), 1, -1},
+                {b.getMinX(), b.getMaxY(), -1, 1}, {b.getMaxX(), b.getMaxY(), 1, 1}};
+        for (double[] k : corners) for (int step = 0; step <= 4; step++) {
+            double a = Math.PI / 8 * step;
+            if (!inShell(k[0] + k[2] * d * Math.cos(a), k[1] + k[3] * d * Math.sin(a))) return false;
+        }
+        return inShell(b.getCenterX(), b.getMinY() - d) && inShell(b.getCenterX(), b.getMaxY() + d);
+    }
+
+    private boolean inShell(double x, double y) {
+        Point2D p = outline.sceneToLocal(x, y);
+        return p != null && outline.contains(p);
+    }
+
+    private static boolean within(Node n, Node ancestor) {
+        for (Node at = n.getParent(); at != null; at = at.getParent()) if (at == ancestor) return true;
+        return false;
+    }
+
+    private static String described(Node n, Bounds b) {
+        String what = n instanceof Text t ? "\"" + t.getText().replace('\n', ' ') + "\""
+                : n.getAccessibleText() != null ? n.getAccessibleText() : n.getClass().getSimpleName();
+        return what + String.format(Locale.ROOT, " at %.0f,%.0f %.0f x %.0f", b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight());
+    }
+
+    /**
+     * Lines set on their baselines, each at its own height, the block held to its height (UX27): a figure's caption, figure and note,
+     * and a gauge between them. A line in a box shorter than its words is clipped, and one tall enough for its words overflows the wing.
+     */
+    static final class Lines extends Region {
+        private double[] baselines = {0};
+
+        void set(double tall, double[] at, List<Node> lines) {
+            baselines = at;
+            if (!getChildren().equals(lines)) getChildren().setAll(lines);
+            setMinHeight(tall); setPrefHeight(tall); setMaxHeight(tall);
+            requestLayout();
+        }
+
+        @Override protected double computePrefWidth(double height) {
+            double w = 0;
+            for (Node c : getManagedChildren()) w = Math.max(w, c.prefWidth(-1));
+            return snappedLeftInset() + w + snappedRightInset();
+        }
+
+        @Override protected double computeMinWidth(double height) { return computePrefWidth(height); }
+
+        @Override protected void layoutChildren() {
+            List<Node> kids = getManagedChildren();
+            for (int i = 0; i < kids.size(); i++) {
+                Node c = kids.get(i);
+                double w = c.prefWidth(-1), h = c.prefHeight(w);
+                c.resizeRelocate(snappedLeftInset(), snappedTopInset() + baselines[Math.min(i, baselines.length - 1)] - c.getBaselineOffset(), w, h);
+            }
+        }
+    }
+
     /** A semicircle picture: its two arcs are made once, its readings set by the kept draw. */
     static final class Gauge extends Region {
-        private final Arc track = new Arc(32, 22, 28, 18, 0, 180), value = new Arc(32, 22, 28, 18, 180, 0);
+        private final Arc track = new Arc(32, 19, 28, 15, 0, 180), value = new Arc(32, 19, 28, 15, 180, 0);
         Gauge() {
             for (Arc arc : List.of(track, value)) { arc.setType(ArcType.OPEN); arc.setFill(null); arc.setStrokeWidth(4); }
             track.setStroke(Color.web(Palette.EDGE)); value.setStroke(Color.web(Palette.MONEY));
-            getChildren().addAll(track, value); setMinSize(64, 25); setPrefSize(64, 25); setMaxSize(64, 25);
+            getChildren().addAll(track, value); setMinSize(64, 22); setPrefSize(64, 22); setMaxSize(64, 22);
         }
         void set(double raw, double low, double high) { value.setLength(Double.isFinite(raw) && high > low ? -180 * Math.max(0, Math.min(1, (raw - low) / (high - low))) : 0); }
     }

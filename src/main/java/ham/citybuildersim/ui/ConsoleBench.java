@@ -62,6 +62,7 @@ public final class ConsoleBench {
             beforePicture(bench);
             section(checks, "console layout", () -> layout(bench, checks));
             section(checks, "console doors", () -> doors(bench, checks));
+            section(checks, "console inset", () -> inset(bench, checks));
             section(checks, "console figures", () -> figures(game, bench, checks));
             section(checks, "console actions", () -> actions(game, bench, checks));
         } finally {
@@ -259,10 +260,10 @@ public final class ConsoleBench {
                         return boxes.size() >= 2 && boxes.stream().allMatch(b -> Math.abs(b[2] - BottomConsole.TILE) < .5
                                 && Math.abs(b[3] - BottomConsole.TILE) < .5 && Math.abs(b[1] - boxes.getFirst()[1]) < .5);
                     }));
-            checks.that(width + ": nothing in either wing stands within " + (int) BottomConsole.FOOT + " px of the window's foot or outside the shell",
+            checks.that(width + ": nothing in either wing stands within " + (int) BottomConsole.PAD + " px of the window's foot or outside the shell",
                     bench.read(() -> {
                         BottomConsole c = console(bench);
-                        double foot = c.box.getScene().getHeight() - BottomConsole.FOOT;
+                        double foot = c.box.getScene().getHeight() - BottomConsole.PAD;
                         double[] shell = FrameBench.box(c.shell);
                         return nodes(c.wings).stream().filter(PagePictures::shown).map(FrameBench::box)
                                 .allMatch(b -> b[1] + b[3] <= foot + .5 && within(b, shell));
@@ -286,6 +287,70 @@ public final class ConsoleBench {
             checks.that("folded, the " + (icon == 0 ? "build" : "money") + " icon unfolds the console with the map in place",
                     same(view, bench.view()) && bench.read(() -> !console(bench).folded && console(bench).wings.isVisible()));
         }
+    }
+
+    /**
+     * No word or door within PAD of an edge (Jerus, 2026-12-03: "some words are right on the edge, and sometimes outside, which is
+     * unprofessional"): at 1920 and the laptop's 1536, the wings as they open, folded, each card, and the other wings on both sides;
+     * the check is shown red by a label pushed past the inset, and every building's name fits a tile whole or shortened on purpose.
+     */
+    private static void inset(FrameBench bench, Checks checks) throws Exception {
+        checks.out.println("--- 6c. nothing in the console within " + (int) BottomConsole.PAD + " px of an edge ---");
+        for (int width : List.of(1920, 1536)) {
+            bench.size(width, width == 1920 ? 1080 : 864);
+            bench.open("ground", null, null);
+            settle(bench);
+            clean(bench, checks, width + ", the wings as they open");
+            if (width == 1920) {
+                checks.that("a door's words pushed " + (int) BottomConsole.PAD + " px down onto the foot are found past the inset, and found clean again",
+                        bench.read(() -> pushed(console(bench), "Borrow", BottomConsole.PAD)));
+                checks.that("a caption pushed " + (int) BottomConsole.PAD + " px up into the crown's edge is found past the inset, and found clean again",
+                        bench.read(() -> pushed(console(bench), "THE ADVICE", -BottomConsole.PAD)));
+            }
+            click(bench, () -> console(bench).knob);
+            clean(bench, checks, width + ", folded");
+            click(bench, () -> console(bench).knob);
+            for (String card : List.of("debt", "rollover", "buyback", "settings-left", "settings-right", "lenses")) {
+                bench.read(() -> { console(bench).open(card); return null; });
+                settle(bench);
+                clean(bench, checks, width + ", the " + card + " card");
+                bench.read(() -> { console(bench).open(null); return null; });
+            }
+            for (ConsoleWing[] pair : List.of(new ConsoleWing[] {ConsoleWing.GAUGES, ConsoleWing.LENSES},
+                    new ConsoleWing[] {ConsoleWing.DEBT, ConsoleWing.QUICK_BUILD}, new ConsoleWing[] {ConsoleWing.LENSES, ConsoleWing.GAUGES})) {
+                bench.read(() -> { bench.ui().prefs.setConsoleWing(true, pair[0]); bench.ui().prefs.setConsoleWing(false, pair[1]); return null; });
+                bench.redraw();
+                settle(bench);
+                clean(bench, checks, width + ", " + BottomConsole.title(pair[0]).toLowerCase(Locale.ROOT) + " left and "
+                        + BottomConsole.title(pair[1]).toLowerCase(Locale.ROOT) + " right");
+            }
+            bench.read(() -> { bench.ui().prefs.setConsoleWing(true, ConsoleWing.QUICK_BUILD); bench.ui().prefs.setConsoleWing(false, ConsoleWing.DEBT); return null; });
+            bench.redraw();
+            settle(bench);
+        }
+        bench.size(1920, 1080);
+        bench.open("ground", null, null);
+        settle(bench);
+        List<String> cut = bench.read(() -> bench.ui().game.getBuildingManager().getTemplates().stream().map(BuildingsTemplate::getName)
+                .filter(n -> !BottomConsole.nameWhole(n, BottomConsole.TILE_WIDTH - 6)).toList());
+        checks.that("every building's name fits a tile's two lines whole or shortened on purpose, none cut with an ellipsis" + (cut.isEmpty() ? "" : ": " + cut), cut.isEmpty());
+    }
+
+    private static void clean(FrameBench bench, Checks checks, String what) throws Exception {
+        List<String> past = bench.read(() -> console(bench).pastInset());
+        checks.that(what + ": no word or door within " + (int) BottomConsole.PAD + " px of an edge"
+                + (past.isEmpty() ? "" : " (" + past.size() + ": " + String.join("; ", past.subList(0, Math.min(4, past.size()))) + ")"), past.isEmpty());
+    }
+
+    /** The check finds the label with these words once it is moved by dy, and nothing once it is back. */
+    private static boolean pushed(BottomConsole c, String words, double dy) {
+        Labeled label = nodes(c.wings).stream().filter(n -> n instanceof Labeled l && words.equals(l.getText()) && PagePictures.shown(n))
+                .map(Labeled.class::cast).findFirst().orElse(null);
+        if (label == null || !c.pastInset().isEmpty()) return false;
+        label.setTranslateY(dy);
+        boolean found = c.pastInset().stream().anyMatch(p -> p.startsWith("\"" + words));
+        label.setTranslateY(0);
+        return found && c.pastInset().isEmpty();
     }
 
     /** The quick-build tiles' squares, as the left wing shows them: each carries its building's look. */

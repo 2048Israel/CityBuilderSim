@@ -200,12 +200,15 @@ public final class PagePictures {
         out.add(new Page("map-card", () -> MapBench.pictureCard(ui, g)));
         out.add(new Page("map-lit", () -> MapBench.pictureLit(ui, g)));
         out.add(new Page("map-panel", () -> MapBench.picturePanel(ui, g)));
-        // UX27: the bottom console unfolded, folded and each wing's card, on the ground; before the opening policies, whose popup would stand over it.
+        // UX27: the bottom console unfolded, folded and each wing's card, on the ground, then the other wings, gauges beside lenses and
+        // money beside quick build; before the opening policies, whose popup would stand over it.
         out.add(new Page("console", () -> console(ui, null)));
         out.add(new Page("console-folded", () -> { console(ui, null); ui.frame.console.fold(); }));
         for (String card : List.of("debt", "rollover", "buyback", "settings-left", "settings-right", "lenses")) {
             out.add(new Page("console-" + card, () -> console(ui, card)));
         }
+        out.add(new Page("console-gauges", () -> console(ui, null, GamePrefs.ConsoleWing.GAUGES, GamePrefs.ConsoleWing.LENSES)));
+        out.add(new Page("console-swapped", () -> console(ui, null, GamePrefs.ConsoleWing.DEBT, GamePrefs.ConsoleWing.QUICK_BUILD)));
         // The opening policies (FO2), a founding's popup: last, so that no other page's number moves with them.
         for (String p : OpeningPolicies.PAGES) {
             out.add(new Page("opening-" + slug(p), () -> { ui.replayCinematic(false); ui.openingPolicies.show(); ui.openingPolicies.open(p); }));
@@ -228,7 +231,12 @@ public final class PagePictures {
     }
 
     /** The ground with the bottom console unfolded and, unless null, one of its cards open (UX27): as the player's clicks leave it. */
-    private static void console(UserInterface ui, String card) {
+    private static void console(UserInterface ui, String card) { console(ui, card, GamePrefs.ConsoleWing.QUICK_BUILD, GamePrefs.ConsoleWing.DEBT); }
+
+    /** ...with these wings, set in the run's scratch preferences (a page after it finds the first two again). */
+    private static void console(UserInterface ui, String card, GamePrefs.ConsoleWing left, GamePrefs.ConsoleWing right) {
+        ui.prefs.setConsoleWing(true, left);
+        ui.prefs.setConsoleWing(false, right);
         BottomConsole c = ui.frame.console;
         ui.replayCinematic(false);
         c.open(null);
@@ -428,6 +436,12 @@ public final class PagePictures {
             sc.getRoot().applyCss();
             sc.getRoot().layout();
             png(sc.snapshot(null), new File(dir, name + ".png"));
+            // UX27: under every console picture, what stands nearer than PAD to an edge (BottomConsole.pastInset), for any city's run.
+            if (bare.startsWith("console")) {
+                List<String> past = ui.frame.console.pastInset();
+                System.out.println("inset " + name + ": " + (past.isEmpty() ? "nothing within " + (int) BottomConsole.PAD + " px of an edge"
+                        : past.size() + " within " + (int) BottomConsole.PAD + " px: " + String.join("; ", past.subList(0, Math.min(6, past.size())))));
+            }
             ScrollPane page = pageScroller(sc.getRoot());
             if (page != null && page.getContent().getLayoutBounds().getHeight() > page.getHeight() + 40) {
                 png(page.getContent().snapshot(null, null), new File(dir, name + "-whole.png"));

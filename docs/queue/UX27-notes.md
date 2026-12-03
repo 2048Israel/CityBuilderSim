@@ -22,15 +22,34 @@ and `mock-02-console-folded.png` (folded), no new mockups.
   - **The quick-build wing has two labelled groups** with a hairline between:
     THE ADVICE · all three ≈ $X (Build Overview's own figure,
     `g.buildRunInvoice(BuildAdvice.run(shown))`) and YOUR LAST · ordered / on
-    site / built most, then "More ›". Tiles are 36 px framed squares in the
+    site / built most, then "More ›". Tiles are 32 px framed squares in the
     building's colour with its look, a count badge at the corner, the
-    advice's marks (★, ▲) at the other, and the name under it on two lines.
+    advice's marks (★, ▲) at the other, and the name under it on two lines,
+    whole: `twoLines` drops a generic last word ("Small Childcare Centre"
+    is "Small Childcare") before it would cut one with an ellipsis.
     A tile still orders one through `ui.buildScreen.placeRun(Map.of(t, 1L),
     ...)`, as UX14's did.
   - **The money wing is a row of figures**: each cell a 9 px caption in the
     money blue, the figure at 15 px semibold, its sub-line at 9.5 px, cells
     split by hairlines and spread across the whole wing; RATED is the rating
-    in the top strip's colours (`UserInterface.ratingColour`).
+    in the top strip's colours (`UserInterface.ratingColour`). The three
+    lines stand on fixed baselines in a 34 px block (`Lines`,
+    `FIGURE_LINES`; a gauge's four in 56, `GAUGE_LINES`), each at its own
+    height: a line pinned to a box of 9 or 10 px had its descenders cut.
+  - **Nothing stands within 8 px of an edge** (`PAD`; Jerus, 16:10: "some
+    words are right on the edge, and sometimes outside, which is
+    unprofessional"): the wings run from `WING_TOP` (30) to `PAD` over the
+    foot; a wing's head stands `HEAD_EASE` (30) in from its outer end, where
+    the shoulder curves down over it (on the left the whole wing, so its
+    rows keep the head's line); the wing's chooser stands at its inner end
+    beside the knob, where the crown is high; folded, the icons stand `PAD`
+    under the cap's shoulders. `pastInset()` finds any word or door nearer
+    than `PAD` to the outline, the foot or an open card's edge.
+  - **A thin line along the crowned edge** (Jerus, 16:10: "a little border
+    would suit it nicely, something minimalist"): 1 px of the accent at
+    `LINE` (.42) opacity along the crown and the shoulders, not the foot,
+    with a 4 px inner highlight of white at .05 under it, clipped to the
+    shell; no glow. The cards take the same accent line as their border.
   - **The knob is a 36 px round button** with a chevron (down to fold, up to
     unfold); folded, the cap is 168 × 44 with the build icon left of the knob
     and the money icon right of it, as mock-02 draws them, either icon
@@ -41,23 +60,28 @@ and `mock-02-console-folded.png` (folded), no new mockups.
 - **`ui/BuildPanel`**: `consoleTile()` (the console's compact tile, its only
   caller `BottomConsole`) moves into `BottomConsole.tile()`.
 - **`ui/ConsoleBench`** (UiSteadyCheck's console part): presses the chooser
-  and the close by their accessible names; a new section, 6b, below.
-- **`ui/PagePictures`**: pages `console`, `console-folded` and one per card
+  and the close by their accessible names; two new sections, 6b and 6c,
+  below.
+- **`ui/PagePictures`**: pages `console`, `console-folded`, one per card
   (`console-debt`, `-rollover`, `-buyback`, `-settings-left`,
-  `-settings-right`, `-lenses`), before the opening policies, whose popup
-  would stand over the console; the opening policies' pages move down eight
-  numbers.
+  `-settings-right`, `-lenses`), then `console-gauges` (gauges beside
+  lenses) and `console-swapped` (money left, quick build right), before the
+  opening policies, whose popup would stand over the console; the opening
+  policies' pages move down ten numbers. Under each console picture it
+  prints `pastInset()`'s line ("inset 213-console: nothing within 8 px of an
+  edge"), so any city's run checks its own console.
 
 ## ★ Calls, each with its reason
 
 - ★ **The shell stays as shipped** (crown 110, shoulders 82, the same path's
   curve): Jerus confirmed that shape at UX14 and ConsoleBench asserts it, so
-  the polish is inside it. The cost is height: under the shoulders' edge
-  (y 24 at the wings' outer ends) and above a 10 px foot (`FOOT`, asserted;
-  the orchestrator's look at the first pictures found the doors 4 px off the
-  window's edge) the wings have 76 px, so every line has a fixed height: the
-  head 14; a tile 36 and its two-line name 22; a figure's caption 10, figure
-  17, sub-line 11; a door 20.
+  the polish is inside it. The cost is height: between `WING_TOP` (30, `PAD`
+  under the shoulders' edge where a head starts) and `PAD` over the foot
+  the wings have 72 px: the head 12, a tile 32 and its two-line name 23, a
+  figure's block 34, a door 20, with 2 between. They sum to 70-71, for a
+  screen at 125% or 150% rounds every box up to its pixels (a 22 px line is
+  22.4 at 125%): the first sizes, at 72 exactly, stood the doors 6.4 px off
+  the foot on this laptop.
 - ★ **Two button looks, not one per door.** The money fill for the one door
   that adds money (Borrow), plain for the rest: mock-01 draws Borrow filled
   and the other two outlined, and Finances uses the same two weights.
@@ -78,9 +102,21 @@ and `mock-02-console-folded.png` (folded), no new mockups.
 - ★ **RATED is a chip** in the top strip's rating colours rather than a bare
   figure: it is the one word-figure in the row, and the strip already teaches
   its colour.
-- ★ **The "⋯" menus become a sliders icon button** at the wing head's right,
-  framed like the others (mock-01's faint dots read as decoration, which
-  desk chat named); a reader names it "Choose this wing and its figures".
+- ★ **The "⋯" menus become a sliders icon button** at the wing's inner end,
+  beside the knob, framed like the others (mock-01's faint dots read as
+  decoration, which desk chat named; at the head's right end, as first
+  drawn, the right wing's stood under the shoulder, within 8 px of the
+  edge); a reader names it "Choose this wing and its figures".
+- ★ **A long tile name loses a generic last word, not its middle.** Two
+  lines of 64 px at 9.5 px hold most names; past them `twoLines` drops the
+  last of Centre, Station, Plant, Service... ("Small Childcare Centre" is
+  "Small Childcare", "Community Health Centre" stays whole), and only a
+  name with no such word left takes an ellipsis. ConsoleBench asserts every
+  template's name is whole; the tile's tip and reader name keep the full
+  name.
+- ★ **The border is the accent, faint, on the crown only**: the shell's foot
+  is the window's, so a line there would draw a rule along the screen's
+  edge; the cards, which float, take the line all round.
 - ★ **The card titles are sentence case at 15 px** ("The city's paper",
   "Rolling what falls due"), the top strip's and Finances' headings, where
   UX14's were small capitals; the wings' group captions stay capitals, as
@@ -88,3 +124,48 @@ and `mock-02-console-folded.png` (folded), no new mockups.
 - ★ **The young town's pictures come from `PagePictures playtest 115`**
   (drawn at month 119), not slot 1: slot 1's save is format 67, which the
   floor (68) refuses. The big city is `playtest 2400`.
+
+## ConsoleBench (UiSteadyCheck's console part)
+
+- The chooser and a card's close are pressed by the names a reader hears
+  (`BottomConsole.CHOOSE`, `BottomConsole.CLOSE`), no longer by the glyphs
+  "⋯" and "×"; RATED's choice is its plain label (the tick is an icon now);
+  the quick-build card's title is "Quick build".
+- **New section 6b**, "the console's doors": at 1920 and 1536, Borrow, Buy
+  back and Rollover stand `BUTTON_TALL` (20) on one line; the quick-build
+  tiles are `TILE` (32) squares on one line; nothing in either wing stands
+  within `PAD` (8) px of the window's foot or outside the shell. At 1920,
+  Borrow, Buy back, a tile, the chooser and the knob each look different
+  under the pointer and pressed and rest again (`KeptBench.hover`, and
+  `Node.setPressed` by reflection, beside it in ConsoleBench). Folded, the
+  build icon and then the money icon each unfold the console with the map's
+  place and zoom unchanged.
+- **New section 6c**, "nothing in the console within 8 px of an edge": at
+  1920 and 1536, `pastInset()` is empty for the wings as they open, folded,
+  with each card open (the book, rollover, buy back, either chooser,
+  lenses), and with the wings gauges | lenses, money | quick build and
+  lenses | gauges. Shown red by mutation at 1920: Borrow pushed `PAD` down
+  and THE ADVICE `PAD` up are each found, and the console is clean again
+  after. Every template's name is whole on a tile (`nameWhole`). The big
+  city is not built in the harness (2,400 months); its pictures print the
+  same check (below).
+- Shared pieces: nothing in `ui/Pieces`, `ui/Kept` or `KeptCheck` changed.
+  `BottomConsole.button`, `iconButton`, `link` and `twoLines` are the
+  console's own; `TimeChart.textWidth` and `TimeChart.fit` are read as they
+  stand (unchanged by UX23-C, 0.9.268).
+
+## For the manual
+
+(Not this batch's to publish; for the next edition.)
+
+- The console's money wing: five figures, each with a line under it; the
+  rating in the top strip's colours. Its doors: **Borrow** opens the
+  borrowing form over the map, **Buy back** the first piece's buy-back (or
+  the city's paper when there is none), **Rollover** the card that chooses
+  how what falls due rolls; its words say the mode in force.
+- Quick build: **The advice** (the advice's first picks, with the total of
+  all of them as Build's Overview counts it) and **Your last** (your orders
+  this session; before any, the city's own orders on site, then the kinds it
+  has built most). A click on a tile orders one; the map chooses its site.
+- The sliders button at a wing's corner chooses the wing and its figures.
+  Folded, the console is a small cap: the knob or either icon unfolds it.
