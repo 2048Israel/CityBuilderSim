@@ -6239,66 +6239,66 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L970 ...with its seven causes' dead, totals, year and TB sick as they were, and all its dead the fourth risk's excess
   - L971 ...and today's causes nobody dead, the base not yet named
   - L973 ...then the next month names the base on the constant shares
-- **L996 the default city's deaths by band against Statistics Canada's life tables, 1921, 1951, 1981**
-  - L1038 fixture: the default city played through December 1981
-  - L1039 in every month of the run the named and the rest are the base by band, to the person (
-  - L1046 fixture:
-- **L1067 a real city's month books the causes**
-  - L1087 fixture: the first month brought people to the city
-  - L1096 the city played all
-  - L1097 every month the cohorts' cause dead are the causes' booked excess
-  - L1098 ...and the month's dead add up: of age, illness, killed, aged out and the causes
-  - L1099 ...and, once there were people, somebody died of the causes in every month
-  - L1101 over the
-  - L1102 ...and the book's total for it is the months' sum
-  - L1106 adults die at more than AgeBand's
-- **L1124 the 1918 influenza in a real city**
-  - L1163 the city played on to December 1918, game month
-  - L1164 every month ran (nothing stopped the skip)
-  - L1165 the influenza booked nobody before October 1918
-  - L1166 ...Health had none of its sick before October 1918
-  - L1167 ...and the inbox had no influenza notice before it
-  - L1168 it booked somebody in October 1918
-  - L1169 ...in November
-  - L1170 ...and in December
-  - L1171 Health's influenza sick in October 1918 are the model's for that month
-  - L1173 ...which is a quarter of the people times its first wave's share, not nothing
-  - L1174 ...and they are in the sick rate: its parts, capped, make it
-  - L1176 Health's influenza sick in December 1918 are the model's
-  - L1178 the inbox holds a live influenza notice in October 1918
-  - L1179 ...and in November 1918, titled for it
-  - L1180 ...which names the dead and the sick
-  - L1189 fixture: the influenza has dead on the books in December 1918
-  - L1197 a reloaded city keeps every cause's last month, year and total
-  - L1198 ...the cohorts' dead of the causes
-  - L1199 ...and Health's influenza sick
-- **L1271 complete bulk stock: early reloads played on (SR1)**
-  - L1280 fixture: month
-  - L1284 fixture: the bulk-stocked city and its reload reached month
-  - L1286 month
-  - L1289 month
-  - L1294 fixture: both bulk-stocked twins played the month after
-  - L1297 month
-  - L1325 fixture:
-  - L1326 fixture: it had influenza sick in December 1918, on Health's rate
-  - L1327 fixture: the reload is at the same month, and has the same people
-  - L1329 the December reload keeps
-  - L1348 every month ran on both cities, and they are in the same game month
-  - L1350 fixture:
-- **L1364 the influenza sick counted once: September 1918 twins (R0h)**
-  - L1369 fixture: both twins loaded the same September 1918 city with causes on
-  - L1400 fixture: both twins played every month, only one had influenza sick, and its causes booked influenza dead
-  - L1402 the epidemic remains in the visible adult sick share every month
-  - L1403 fixture: opening cohorts times each ring rate book its dead without a competing-risk cap
-  - L1405 January-April 1919 month
-- **L1431 the fixtures' hold kept across a load**
-  - L1437 fixture: the held twin loaded the city of September 1918
-  - L1438 a held twin keeps the influenza's hold in Health after the load
-  - L1439 ...and the causes' hold
-  - L1452 fixture: the held twin played every month from October 1918 to March 1920
-  - L1454 fixture: those months were influenza months in the model, and the unheld city had its sick in October 1918
-  - L1456 the held twin has no influenza sick in any month from October 1918 to March 1920
-  - L1457 ...and its causes booked no influenza dead in any of them
+- **L1000 the default city's deaths by band against Statistics Canada's life tables, 1921, 1951, 1981**
+  - L1042 fixture: the default city played through December 1981
+  - L1043 in every month of the run the named and the rest are the base by band, to the person (
+  - L1050 fixture:
+- **L1071 a real city's month books the causes**
+  - L1091 fixture: the first month brought people to the city
+  - L1100 the city played all
+  - L1101 every month the cohorts' cause dead are the causes' booked excess
+  - L1102 ...and the month's dead add up: of age, illness, killed, aged out and the causes
+  - L1103 ...and, once there were people, somebody died of the causes in every month
+  - L1105 over the
+  - L1106 ...and the book's total for it is the months' sum
+  - L1110 adults die at more than AgeBand's
+- **L1128 the 1918 influenza in a real city**
+  - L1167 the city played on to December 1918, game month
+  - L1168 every month ran (nothing stopped the skip)
+  - L1169 the influenza booked nobody before October 1918
+  - L1170 ...Health had none of its sick before October 1918
+  - L1171 ...and the inbox had no influenza notice before it
+  - L1172 it booked somebody in October 1918
+  - L1173 ...in November
+  - L1174 ...and in December
+  - L1175 Health's influenza sick in October 1918 are the model's for that month
+  - L1177 ...which is a quarter of the people times its first wave's share, not nothing
+  - L1178 ...and they are in the sick rate: its parts, capped, make it
+  - L1180 Health's influenza sick in December 1918 are the model's
+  - L1182 the inbox holds a live influenza notice in October 1918
+  - L1183 ...and in November 1918, titled for it
+  - L1184 ...which names the dead and the sick
+  - L1193 fixture: the influenza has dead on the books in December 1918
+  - L1201 a reloaded city keeps every cause's last month, year and total
+  - L1202 ...the cohorts' dead of the causes
+  - L1203 ...and Health's influenza sick
+- **L1275 complete bulk stock: early reloads played on (SR1)**
+  - L1284 fixture: month
+  - L1288 fixture: the bulk-stocked city and its reload reached month
+  - L1290 month
+  - L1293 month
+  - L1298 fixture: both bulk-stocked twins played the month after
+  - L1301 month
+  - L1329 fixture:
+  - L1330 fixture: it had influenza sick in December 1918, on Health's rate
+  - L1331 fixture: the reload is at the same month, and has the same people
+  - L1333 the December reload keeps
+  - L1352 every month ran on both cities, and they are in the same game month
+  - L1354 fixture:
+- **L1368 the influenza sick counted once: September 1918 twins (R0h)**
+  - L1373 fixture: both twins loaded the same September 1918 city with causes on
+  - L1404 fixture: both twins played every month, only one had influenza sick, and its causes booked influenza dead
+  - L1406 the epidemic remains in the visible adult sick share every month
+  - L1407 fixture: opening cohorts times each ring rate book its dead without a competing-risk cap
+  - L1409 January-April 1919 month
+- **L1435 the fixtures' hold kept across a load**
+  - L1441 fixture: the held twin loaded the city of September 1918
+  - L1442 a held twin keeps the influenza's hold in Health after the load
+  - L1443 ...and the causes' hold
+  - L1456 fixture: the held twin played every month from October 1918 to March 1920
+  - L1458 fixture: those months were influenza months in the model, and the unheld city had its sick in October 1918
+  - L1460 the held twin has no influenza sick in any month from October 1918 to March 1920
+  - L1461 ...and its causes booked no influenza dead in any of them
 
 ## CementConcreteCheck.java - 24 labelled assertions
 

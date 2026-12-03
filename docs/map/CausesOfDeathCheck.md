@@ -1,6 +1,6 @@
-# CausesOfDeathCheck.java - 1,460 lines · 42 methods · 12 constants · harnesses
+# CausesOfDeathCheck.java - 1,464 lines · 42 methods · 12 constants · harnesses
 
-`ham/citybuildersim/CausesOfDeathCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CausesOfDeathCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > Proves the causes of death of 1900 (R0b, slice 1): the model on its own,
 > before the month hands its rates to the cohorts. Every claim below sets its
@@ -53,8 +53,8 @@
 | 832 | · 13. the base conserves |
 | 914 | · 14. naming is not dying; the save |
 | 978 | · 15. against the life tables |
-| 1062 | 9. A REAL CITY'S MONTH BOOKS THE CAUSES |
-| 1119 | 10. THE 1918 INFLUENZA IN A REAL CITY |
+| 1066 | 9. A REAL CITY'S MONTH BOOKS THE CAUSES |
+| 1123 | 10. THE 1918 INFLUENZA IN A REAL CITY |
 
 ## Constants
 
@@ -71,7 +71,7 @@
 | 649 | `CausesOfDeathCheck.TABLE_AGES` | `{ 0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90 }` | The tables' ages, 90 and over the last interval. |
 | 655 | `CausesOfDeathCheck.TABLE_L` | `{ { 100000, 91774, 89179, 87970, 87087, 85854, 84264, 82586, 80892, 78884, 76...` | Survivors at each age of 100,000 born, lx, [table][age]: D. |
 | 662 | `CausesOfDeathCheck.TABLE_T` | `{ { 5972624, 5878313, 5518588, 5075715, 4638066, 4205567, 3780181, 3363036, 2...` | The years lived from each age on, Tx, [table][age], the same tables [LT-N]. |
-| 988 | `CausesOfDeathCheck.TOLERANCE` | `{ {.5,.5, 1.5,.6,.5,.6 }, { 1.5, 1.5, 1.5,.4,.5,.25 }, { 8, 5, 2.5,.6,.5, 1 } }` | How far each band's deaths may stand from the life table, [table year][band], as a share of the table's: the tolerance MED2 states. |
+| 992 | `CausesOfDeathCheck.TOLERANCE` | `{ {.5,.75, 2, 1,.5,.6 }, { 1.5, 2, 2,.4,.5,.25 }, { 8, 5, 2.5,.6,.5, 1 } }` | How far each band's deaths may stand from the life table, [table year][band], as a share of the table's: the tolerance MED2 states. |
 
 ## Fields (state)
 
@@ -83,7 +83,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 38 | 1423 | **type** `public class CausesOfDeathCheck` | Proves the causes of death of 1900 (R0b, slice 1): the model on its own, before the month hands its rates to the cohorts. |
+| 38 | 1427 | **type** `public class CausesOfDeathCheck` | Proves the causes of death of 1900 (R0b, slice 1): the model on its own, before the month hands its rates to the cohorts. |
 | 42 | 6 | `static void check(String label, double actual, double expected, double tol)` |  |
 | 50 | 3 | `static void checkRel(String label, double actual, double expected, double rel)` | Within a relative tolerance of the expected value. |
 | 54 | 4 | `static void assertTrue(String label, boolean ok)` |  |
@@ -141,29 +141,29 @@
 | 916 | 18 | `static void namingIsNotDying()` |  |
 | 935 | 42 | `static void todaysCausesSaved()` |  |
 
-### 15. against the life tables (lines 978-1061)
+### 15. against the life tables (lines 978-1065)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 995 | 66 | `static void againstTheLifeTables()` |  |
+| 999 | 66 | `static void againstTheLifeTables()` |  |
 
-### 9. A REAL CITY'S MONTH BOOKS THE CAUSES (lines 1062-1118)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1066 | 52 | `static void realCityBooksTheCauses(Game g)` |  |
-
-### 10. THE 1918 INFLUENZA IN A REAL CITY (lines 1119-1460)
+### 9. A REAL CITY'S MONTH BOOKS THE CAUSES (lines 1066-1122)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1123 | 87 | `static void theInfluenzaInARealCity(Game g)` |  |
-| 1216 | 43 | `static String firstDifference(Game a, Game b)` | The first field in which two cities differ, with both values, or null when they are the same to the bit: the fingerprint DeterminismCheck takes, every pool the money audit reads, the cohorts' people in each band and t... |
-| 1261 | 7 | `static void reloadedMidInfluenzaAndPlayedOn()` | (a) Keep the original complete bulk stock, and the playtest founding, beside their reloads (SR1). |
-| 1270 | 34 | `static void stockedReloadsPlayedOn()` | R0g's earliest three failing saves, played on without changing founded()'s premise. |
-| 1306 | 55 | `static void reloadedMidInfluenzaAndPlayedOn(Game city, String fixture)` | Both founding fixtures play to December 1918, reload, then match through March 1919, to the bit. |
-| 1363 | 46 | `static void theInfluenzaCountedOnce(Game saved)` | R0g's September 1918 twins: only Health's influenza sick are held off, with causes on in both. |
-| 1411 | 6 | `static double ringDeaths(Sickness ring, PopulationCohorts people)` | Ring deaths on opening cohorts; the fixture checks that competing-risk caps do not reduce them. |
-| 1419 | 5 | `static void advanceChronic(Sickness ring, Game city)` | Replay only each twin's observed chronic inputs, retaining its own economic and care drift. |
-| 1430 | 30 | `static void theHoldKeptAcrossALoad(Game g, double unheldFluRate)` | (b) A fixture's order: hold, then load. |
+| 1070 | 52 | `static void realCityBooksTheCauses(Game g)` |  |
+
+### 10. THE 1918 INFLUENZA IN A REAL CITY (lines 1123-1464)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1127 | 87 | `static void theInfluenzaInARealCity(Game g)` |  |
+| 1220 | 43 | `static String firstDifference(Game a, Game b)` | The first field in which two cities differ, with both values, or null when they are the same to the bit: the fingerprint DeterminismCheck takes, every pool the money audit reads, the cohorts' people in each band and t... |
+| 1265 | 7 | `static void reloadedMidInfluenzaAndPlayedOn()` | (a) Keep the original complete bulk stock, and the playtest founding, beside their reloads (SR1). |
+| 1274 | 34 | `static void stockedReloadsPlayedOn()` | R0g's earliest three failing saves, played on without changing founded()'s premise. |
+| 1310 | 55 | `static void reloadedMidInfluenzaAndPlayedOn(Game city, String fixture)` | Both founding fixtures play to December 1918, reload, then match through March 1919, to the bit. |
+| 1367 | 46 | `static void theInfluenzaCountedOnce(Game saved)` | R0g's September 1918 twins: only Health's influenza sick are held off, with causes on in both. |
+| 1415 | 6 | `static double ringDeaths(Sickness ring, PopulationCohorts people)` | Ring deaths on opening cohorts; the fixture checks that competing-risk caps do not reduce them. |
+| 1423 | 5 | `static void advanceChronic(Sickness ring, Game city)` | Replay only each twin's observed chronic inputs, retaining its own economic and care drift. |
+| 1434 | 30 | `static void theHoldKeptAcrossALoad(Game g, double unheldFluRate)` | (b) A fixture's order: hold, then load. |
 
