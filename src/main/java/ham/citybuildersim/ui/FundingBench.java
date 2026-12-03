@@ -1,0 +1,285 @@
+package ham.citybuildersim.ui;
+
+import ham.citybuildersim.Auction;
+import ham.citybuildersim.Borrowing;
+import ham.citybuildersim.BuildAdvice;
+import ham.citybuildersim.BuildingType;
+import ham.citybuildersim.BuildingsTemplate;
+import ham.citybuildersim.DebtQuote;
+import ham.citybuildersim.GapFunding;
+import ham.citybuildersim.Game;
+import javafx.event.Event;
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Labeled;
+import javafx.scene.input.MouseEvent;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.function.Predicate;
+
+/**
+ * The two funding pages in the game's own window, for FundingPageCheck (UX16): Build's page, which every short run opens, and the land
+ * office's, which every short purchase does - read as the player reads them (the words on show) and pressed as the player presses them (the
+ * cards' buttons, the term dropdowns' chips, the door to the borrow screen).
+ *
+ * <p>WHY. GapFundingCheck proves the model behind the pages; nothing proved that the cards are drawn from it, or that a button books what
+ * its card shows. This is FrameBench's window with the pages' own handles: what each screen computes for a card (BuildScreen.runOffers(),
+ * LandScreen.offers() and cardOffers()), where it opens (placeRun(), buyOrFund()), the terms it holds, and the words of the sheet.
+ */
+public final class FundingBench {
+
+    /** The buttons a funding page carries, in the order they stand on it: the bond's card, the bill's, the overdraft's, and "only what the cash covers". */
+    public enum Press { BOND, BILL, OVERDRAFT, CASH }
+
+    /** One paper card as its screen computes it: its way and term, its name, quote, rate line, ending and the button's words. */
+    public record Card(GapFunding.Way way, int term, String name, DebtQuote quote, String rate, String ending, String button) { }
+
+    /** One action button as it stands on the page: its words, the line under them, and whether it is held (no press does anything). */
+    public record Look(String main, String sub, boolean held) { }
+
+    /** The window the pages stand in. */
+    public final FrameBench frame;
+    private final UserInterface ui;
+
+    public FundingBench(Game g) throws Exception {
+        frame = new FrameBench(g);
+        ui = frame.ui;
+    }
+
+    private static <T> T fx(Callable<T> c) throws Exception { return FollowBench.fx(c); }
+
+    /** Three pulses and their layout: enough for a page to be drawn again, the window's own arrival left out (FrameBench.act()). */
+    private void settle() throws Exception {
+        for (int i = 0; i < 3; i++) {
+            Thread.sleep(40);
+            fx(() -> {
+                Scene sc = ui.frame.ground.getScene();
+                sc.getRoot().applyCss();
+                sc.getRoot().layout();
+                return null;
+            });
+        }
+    }
+
+    private void act(Runnable r) throws Exception {
+        fx(() -> { r.run(); return null; });
+        settle();
+    }
+
+    /* ----- the city, changed by the model's own hand ----- */
+
+    /** The city changed on the FX thread, and the page on show drawn again as a month's redraw draws it. */
+    public void change(Runnable r) throws Exception { act(() -> { r.run(); ui.redraw(); }); }
+
+    /** ...and what the work returns. */
+    public <T> T on(Callable<T> work) throws Exception {
+        Object[] got = {null};
+        act(() -> {
+            try { got[0] = work.call(); } catch (RuntimeException e) { throw e; } catch (Exception e) { throw new IllegalStateException(e); }
+            ui.redraw();
+        });
+        @SuppressWarnings("unchecked") T t = (T) got[0];
+        return t;
+    }
+
+    /** The page on show drawn again, as the clock does after a month. */
+    public void redraw() throws Exception { act(() -> ui.redraw()); }
+
+    /** The screen on show (UserInterface.currentScreen). */
+    public String screen() throws Exception { return frame.screen(); }
+
+    /* ----- Build's page ----- */
+
+    /** Where a run of this building is placed from, as its card's Build places it (`cards`) or as the order bar and the console do (not). */
+    private static BuildScreen.RunFrom from(BuildingsTemplate t, boolean cards) {
+        BuildAdvice.Category c = BuildAdvice.categoryOf(t);
+        return new BuildScreen.RunFrom(c == null ? BuildAdvice.OVERVIEW : c.name(), c == null ? EnumSet.noneOf(BuildingType.class) : c.types(), cards);
+    }
+
+    /** A run placed as a press places it (BuildScreen.placeRun()): short, the funding page opens at today's terms and nothing is placed; true when every order was. */
+    public boolean place(Map<BuildingsTemplate, Long> run, BuildingsTemplate first, boolean cards) throws Exception {
+        boolean[] placed = {false};
+        act(() -> placed[0] = ui.buildScreen.placeRun(run, from(first, cards)));
+        return placed[0];
+    }
+
+    /** The count typed on a building's card (BuildScreen.orderQty), as the player's stepper leaves it. */
+    public void order(String name, long n) throws Exception { act(() -> ui.buildScreen.orderQty.put(name, n)); }
+
+    /** ...what it is now: 0 for none. */
+    public long ordered(String name) throws Exception { return fx(() -> ui.buildScreen.orderQty.getOrDefault(name, 0L)); }
+
+    /** The two paper cards the page offers for the run, as the screen computes them now (BuildScreen.runOffers()): the bond's first, then the bill's. */
+    public List<Card> buildCards(Map<BuildingsTemplate, Long> run, BuildingsTemplate first) throws Exception {
+        return fx(() -> {
+            List<Card> out = new ArrayList<>();
+            for (BuildScreen.RunOffer o : ui.buildScreen.runOffers(run, from(first, true))) {
+                out.add(new Card(o.way(), o.term(), o.name(), o.quote(), o.rate(), o.ending(), o.action().main()));
+            }
+            return out;
+        });
+    }
+
+    /** The overdraft card's quote, as the screen computes it (BuildScreen.runOverdraft()). */
+    public GapFunding.Quote buildOverdraft(Map<BuildingsTemplate, Long> run) throws Exception { return fx(() -> ui.buildScreen.runOverdraft(run)); }
+
+    /** What "only what the cash covers" says for the run cut to `covered` (BuildScreen.coveredWords()). */
+    public String coveredWords(Map<BuildingsTemplate, Long> run, Map<BuildingsTemplate, Long> covered) throws Exception {
+        return fx(() -> ui.buildScreen.coveredWords(run, covered));
+    }
+
+    /** The cap the page's previews are quoted at (BuildScreen.fundingCap()). */
+    public Auction.Cap buildCap() throws Exception { return fx(() -> ui.buildScreen.fundingCap()); }
+
+    /** The terms the page holds: the bill's months and the bond's years. */
+    public int[] buildTerms() throws Exception { return fx(() -> new int[] {ui.buildScreen.fundBillMonths, ui.buildScreen.fundBondYears}); }
+
+    /** Which paper card's dropdown is unfolded on Build's page; null for neither. */
+    public GapFunding.Way buildOpen() throws Exception { return fx(() -> ui.buildScreen.fundTermOpen); }
+
+    /* ----- the land office's page ----- */
+
+    /** The plots bought as the map's card's Buy buys them (LandScreen.buyOrFund()), from the land office: short, the funding page opens at today's terms and nothing is bought. */
+    public void openLand(List<Integer> ids) throws Exception {
+        act(() -> {
+            ui.landScreen.showLandMenu();
+            ui.landScreen.buyOrFund(ids);
+        });
+    }
+
+    /** The loans the funding page offers for the plots, as the screen computes them now (LandScreen.offers()): the bond's first, then the bill's. */
+    public List<Card> landCards(List<Integer> ids) throws Exception { return fx(() -> cards(ui.landScreen.offers(ids))); }
+
+    /** The loans the map's card offers (LandScreen.cardOffers()): the same two, at today's terms whatever the page's dropdowns say. */
+    public List<Card> mapCards(List<Integer> ids) throws Exception { return fx(() -> cards(ui.landScreen.cardOffers(ids))); }
+
+    private static List<Card> cards(List<LandScreen.Offer> offers) {
+        List<Card> out = new ArrayList<>();
+        for (LandScreen.Offer o : offers) out.add(new Card(o.way(), o.term(), o.name(), o.quote(), o.rate(), o.ending(), o.action().main()));
+        return out;
+    }
+
+    /** The overdraft card's quote for the plots, as the screen computes it (LandScreen.overdraft()). */
+    public GapFunding.Quote landOverdraft(List<Integer> ids) throws Exception { return fx(() -> ui.landScreen.overdraft(ids)); }
+
+    /** The terms the land page holds: the bill's months and the bond's years. */
+    public int[] landTerms() throws Exception { return fx(() -> new int[] {ui.landScreen.landBillMonths, ui.landScreen.landBondYears}); }
+
+    /** Which paper card's dropdown is unfolded on the land page; null for neither. */
+    public GapFunding.Way landOpen() throws Exception { return fx(() -> ui.landScreen.landTermOpen); }
+
+    /* ----- what is on show ----- */
+
+    /** The words on the sheet, in order. */
+    public List<String> says() throws Exception {
+        return fx(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(ui.frame.sheet, k -> {
+                if (k instanceof Labeled l && l.getText() != null && !l.getText().isEmpty() && PagePictures.shown(k)) out.add(l.getText());
+            });
+            return out;
+        });
+    }
+
+    private List<Pieces.ActionButton> actionButtons() {
+        List<Pieces.ActionButton> out = new ArrayList<>();
+        FrameBench.walk(ui.frame.sheet, k -> { if (k instanceof Pieces.ActionButton a && PagePictures.shown(k)) out.add(a); });
+        return out;
+    }
+
+    /** Every action button on the page, in the order they stand. */
+    public List<Look> buttons() throws Exception {
+        return fx(() -> {
+            List<Look> out = new ArrayList<>();
+            for (Pieces.ActionButton a : actionButtons()) out.add(new Look(a.press().main(), a.press().sub(), a.press().look() == Pieces.Look.HELD));
+            return out;
+        });
+    }
+
+    /* ----- the hand ----- */
+
+    /** A button pressed as a click presses it: the press and the release through the scene's filters, then the click. A held button does nothing. */
+    public void press(Press which) throws Exception {
+        act(() -> {
+            List<Pieces.ActionButton> all = actionButtons();
+            if (all.size() <= which.ordinal()) throw new IllegalStateException("no " + which + " button among " + all.size());
+            Node b = all.get(which.ordinal());
+            for (javafx.event.EventType<MouseEvent> type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) {
+                Event.fireEvent(b, FrameBench.mouse(b, type, type == MouseEvent.MOUSE_PRESSED));
+            }
+        });
+    }
+
+    /** What carries these words pressed as the mouse presses it: the node on the sheet that says them and has a hand, or stands on one. */
+    public void door(String says) throws Exception {
+        act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(ui.frame.sheet, k -> {
+                if (at[0] != null || !(k instanceof Labeled l) || !says.equals(l.getText()) || !PagePictures.shown(k)) return;
+                Node n = k;
+                while (n != null && n != ui.frame.sheet && n.getOnMouseClicked() == null) n = n.getParent();
+                if (n != null && n != ui.frame.sheet) at[0] = n;
+            });
+            if (at[0] == null) throw new IllegalArgumentException("nothing to press says " + says);
+            FrameBench.click(at[0]);
+        });
+    }
+
+    private Button chip(Predicate<String> says) {
+        Button[] at = {null};
+        FrameBench.walk(ui.frame.sheet, k -> {
+            if (at[0] == null && k instanceof Button b && b.getText() != null && PagePictures.shown(k) && says.test(b.getText())) at[0] = b;
+        });
+        return at[0];
+    }
+
+    /** The dropdown on this card's chip: its caption, "6 months" or "20 years". */
+    public static String termWords(GapFunding.Way way, int term) { return term + (way == GapFunding.Way.BILL ? " months" : " years"); }
+
+    /** The card's term dropdown unfolded, as a press on its chip unfolds it (a press on it folds it again). */
+    public void unfold(GapFunding.Way way) throws Exception {
+        String unit = termWords(way, 0).substring(1);
+        act(() -> {
+            Button b = chip(t -> (t.endsWith(" ▾") || t.endsWith(" ▴")) && t.contains(unit));
+            if (b == null) throw new IllegalStateException("no dropdown for " + way);
+            b.fire();
+        });
+    }
+
+    /** A term picked in the card's dropdown, through the chips the player presses: unfold it, then press the term. */
+    public void pick(GapFunding.Way way, int term) throws Exception {
+        unfold(way);
+        String name = termWords(way, term);
+        act(() -> {
+            Button b = chip(t -> t.equals(name));
+            if (b == null) throw new IllegalStateException("no term " + name + " on the unfolded dropdown");
+            b.fire();
+        });
+    }
+
+    /* ----- Finances' Borrow page ----- */
+
+    /** The page Finances shows: its area and page, "Borrow / At home". */
+    public String financesPage() throws Exception { return fx(() -> ui.financesScreen.financeArea + " / " + ui.financesScreen.financePage); }
+
+    /** The ask the borrow screen holds (BorrowScreen.ask()). */
+    public Borrowing.Ask borrowAsk() throws Exception { return fx(() -> ui.financesScreen.borrowScreen.ask()); }
+
+    /** The quote the borrow screen showed at its last draw; null for none. */
+    public DebtQuote borrowShown() throws Exception {
+        return fx(() -> ui.financesScreen.borrowScreen.shown == null ? null : ui.financesScreen.borrowScreen.shown.quote());
+    }
+
+    /** The window's money as the pages write it. */
+    public static String money(double thousands) { return Money.money(thousands); }
+
+    public static String pct2(double rate) { return Money.pct2(rate); }
+
+    /** Closes the window: its nodes leave the scene (FrameBench.shut()). */
+    public void shut() throws Exception { frame.shut(); }
+}
