@@ -65,7 +65,10 @@ lacks AP8, AP11 and RES3: that comparison is HS2's own table. The scaling is sho
   and their `.bak`s, the autosave's history and map, the slot's `.bak`) but the slot's JSON and the autosave's JSON,
   which read key by key differ in `savedAt` alone; and a month-by-month trace of the people, the treasury's cash and
   the cells' bonds (raw bits) is the same.
-- **The auto-built city from its founding, both trees**: PENDING (long.sh).
+- **The auto-built city from its founding, both trees** (`OBK1Played`: LongPlaytest's founding as `probeFounded()` sets it
+  up, automatic building on, played to m1200 and saved): 69,235 people and the same cash on both; the slot's history and
+  map the same byte for byte, its JSON different in `savedAt` alone, read key by key. (The autosaves are of different
+  months, 1153 and 1177, as the clock times them, so they are not compared.)
 - **LongPlaytest's 2,400 months with `-Dplaytest.trace`, both trees**: PENDING (long.sh).
 - **`BondFacesCheck`** (new, 2.5 s, registered in `AllChecks` after `BondCheck`): 1. 400,000 seeded operations of every
   kind a caller makes, on the arrays and on a TreeMap, with faces that tie, vanish, go negative, sit at a double's
