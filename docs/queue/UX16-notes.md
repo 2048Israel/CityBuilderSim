@@ -50,9 +50,12 @@ gap, each quoted by the screen's own code ("TWO WAYS TO BORROW IT",
     opens Finances' Borrow page with UX15's ask for the gap at the dropdown's
     bond term (`GapFunding.moreAsk()`, the screen's own "cover the gap",
     `Borrowing.raising()`).
-- **The overdraft pays one order.** `Game.onTheOverdraft()` sets
-  `proceedsUnder` to `overdraftUnder()` around that order, the same door as
-  OA1's auto-builder, and restores it after, even if the order throws. The
+- **The overdraft pays one order.** `Game.onTheOverdraft(invoice, order)`
+  sets `proceedsUnder` around that order, the same door as OA1's
+  auto-builder, and restores it after, even if the order throws. It lets the
+  cash go only as far under as the card's invoice takes it, so the overdraft
+  grows by the card's figure and no more, and never past `overdraftUnder()`.
+  An order dearer than its card is refused (the review's P3-2). The
   cash goes under, and `settleTreasury()` turns that into an advance at the
   next month's top, as every overdraft is turned. The card is held, and its
   press places nothing, when the order would pass the room, the ceiling is
@@ -113,7 +116,7 @@ The default trace did not move, so **no ensemble is owed**.
 
 ## Checks
 
-- **`GapFundingCheck`** (new, 159 assertions, about 2 minutes): the model on
+- **`GapFundingCheck`** (new, 164 assertions, about 2 minutes): the model on
   BorrowCheck's trading town, in seven sections.
   1. The default is today's: twin towns, one paying the old page's way and one
      GapFunding's. The cash, the paper and the debt are the same to the bit
@@ -157,6 +160,8 @@ The default trace did not move, so **no ensemble is owed**.
 | U5 | the map card at the page's bond term | FundingPageCheck | the map's card stays at today's terms |
 | U6 | Build's "more" at `BUILD_BOND_YEARS` | FundingPageCheck | the ask is `moreAsk()` for the page's gap |
 | U7 | the land office's overdraft press without `onTheOverdraft()` | FundingPageCheck | the cash is under by what the card said |
+| G11 | `overdraftUnder()` without `\|\| hasArrears()` (P3-1) | GapFundingCheck | with arrears owed, the overdraft has no room, whatever the headroom (3) |
+| G12 | `onTheOverdraft()` lets the order under by all of `overdraftUnder()` again (P3-2) | GapFundingCheck | an order dearer than the invoice it is let under for is refused (3) |
 
   G10 was green at first because no fixture had advances outstanding, so
   `headroom() == ceiling()`. The fixture "gap-overdraft-owing" added that
@@ -200,7 +205,7 @@ city at month 123, $774k in the treasury.
 
 - `Game`:
   - `overdraftUnder()`, `overdraftRoom()`, `overdraftDrawn(invoice)` and
-    `onTheOverdraft(order)`, under the banner "AN ORDER PAID ON THE OVERDRAFT";
+    `onTheOverdraft(invoice, order)`, under the banner "AN ORDER PAID ON THE OVERDRAFT";
   - `buildRunCovered(run)` and `landCovered(ids)`.
 - `CentralBank.advanceRate(policy)` and `interestOn(advance, policy)`, the
   advances' own arithmetic. `advancesInterestDue()` now calls them, and the
@@ -218,6 +223,57 @@ Money moves: a new way to issue for the gap, and an order paid on the
 overdraft. A stranger's review is owed at "mends at". The pick's review line
 is "money: CentralBank.java, ui/FundingBench.java; threading:
 ui/UserInterface.java (UI-wide)".
+
+REV-UX16 (Claude, a stranger) said SHIP on e38d720b6: no P1, no P2, three
+P3s. What it held:
+
+- the overdraft door restores in a `finally` and cannot pass the ceiling;
+- nothing is counted twice, and the auto-builder is untouched;
+- each card's issue re-quotes through the call that made its quote;
+- `interestOn` is the same to the bit, a negative rate still floored;
+- the covered cuts never spend past the cash;
+- everything runs on FX, nothing is saved, and no existing harness is edited;
+- G1 staying green is acceptable.
+
+The orchestrator asked for the first two P3s, and the third if simple. All
+three are mended:
+
+1. **P3-1, the arrears branch was unpinned.** No fixture owed arrears while
+   there was headroom, so dropping `|| hasArrears()` from `overdraftUnder()`
+   stayed green. The new fixture "gap-overdraft-arrears" (GapFundingCheck §4)
+   uses CentralBankCheck's §9 way: the treasury broke past the ceiling, a
+   construction subsidy left unpaid, then the ceiling raised to its most. So
+   arrears are owed while the headroom holds the order and the ceiling no
+   longer binds. Then the room is nothing, the quote does not cover, and the
+   order is refused with nothing moved. G11 shows it red.
+2. **P3-2, the overdraft let the whole run go under by the full headroom.**
+   It was not capped at the card's figure, so an under-counted invoice would
+   have taken the cash further under than "Adds to the overdraft" says, though
+   never past the ceiling. `onTheOverdraft()` now takes the card's invoice:
+   `proceedsUnder` is `min(overdraftUnder(), max(0, invoice - cash) +
+   SHORTFALL_DUST * invoice)`. The dust is Game's existing share for rounding,
+   needed because the run is charged piece by piece. Build's press passes
+   `runWords(run).invoice()`, the figure its card quotes; the land office's
+   passes `landPriceLocal(ids)`. The new assertion in §4 lets an order under
+   for an invoice that adds half its real gap: it is refused, and nothing
+   moves. G12 shows it red.
+3. **P3-3, "More ways to borrow" drew a page for nothing.** `take()`'s
+   `redraw()` drew Finances' last page before `open()` drew Borrow. Now
+   `BorrowScreen.askFor()` sets the ask through `adopt()`, which draws nothing,
+   and `open()` draws Borrow once. `take()` is `adopt()` plus `redraw()`, as
+   before.
+
+Two per-redraw costs are left for KeptTimingCheck to judge on the box in
+this batch's ALL dry run, as the review asked:
+
+- `Game.buildRunCovered()`'s halving search of `buildRunInvoice()`, which
+  Build's page runs once per draw for the cash-only row;
+- the land page's second quote set: the map card's at today's terms beside
+  the page's at its own.
+
+The trace above stands after the mends. `onTheOverdraft()` has no caller
+outside `ui/` and the harnesses, so the playtest and the auto-builder never
+reach it.
 
 ## For the manual
 
