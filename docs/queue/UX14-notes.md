@@ -8,6 +8,10 @@ Main's KPZ1/KBQ1/FPA1 fixes merged cleanly in source through 15b1091e4 (origin/m
 
 The reviewer also noted, without requiring a change, that ground redraws call CityNeeds.measure and BuildAdvice.suggest again. No isolated cost measurement of that quick-build advice path was made; the dated whole-harness and timing measurements below are not attributed to that method.
 
+The first review-mend baseline compiled and found exactly the new rendered-cash sensitivity premise red: a settled quarter paid 4.466198746519125 from 2363.4175055519895 model units, but both public `Money.money` strings were `$2.36M`. Paused header equality, scratch-city isolation, the original walk's month 19/cash/debt and Prism checks passed. No mutation ran; the driver restored all eight source files before the next edit. Evidence is `target/UX14-review2-proof-baseline*` (wrapper 4, driver 1), not a passing run.
+
+★ Cause a visible Treasury change with a real settled half on both surfaces. The unsettled-quarter refusal stays unchanged; the actual half control and model quote are used, the fixture now explicitly requires a positive face below the full outstanding face, and all cash/face parity and cent audits remain. No cash is injected, no pricing is copied and the visible-change assertion is retained. This strengthens the new regression premise rather than accepting a rounded display that cannot expose stale cash.
+
 ## Review evidence — December 2
 
 The final merge is MWT2, main fda9674de (0.9.257, save floor 68). UX14 adds no saved model field, monthly model change or ensemble obligation. Its crowned shell, independent preferences, direct Build 1, debt/getter surfaces, ticket/forms and lenses are complete. The clock and Treasury remain above; the right wing has no Cash. All five default debt figures fit at 1536 pixels. The manual is unchanged; its notes are below.

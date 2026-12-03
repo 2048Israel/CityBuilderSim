@@ -637,15 +637,16 @@ public final class ConsoleBench {
                 checks.that("Enter on the buyback's price limit retains 99 and stays over the map", "ground".equals(bench.mode())
                         && bench.read(() -> "99".equals(bench.ui().financesScreen.closeMaxText) && console(bench).showingCard()));
                 press(bench, root, "no limit");
-                checks.that("the buyback's no-limit chip clears that price before the quarter is quoted", "ground".equals(bench.mode())
+                checks.that("the buyback's no-limit chip clears that price before the half is quoted", "ground".equals(bench.mode())
                         && bench.read(() -> bench.ui().financesScreen.closeMaxText.isBlank()));
             }
-            press(bench, root, "a quarter");
-            Buyback.Result buyback = city.quoteBuyback(paper, city.buybackOfferable(paper) / 4, Double.NaN);
+            press(bench, root, "a half");
+            Buyback.Result buyback = city.quoteBuyback(paper, city.buybackOfferable(paper) / 2, Double.NaN);
             checks.out.println("    " + where + " settled quote: asked " + buyback.asked() + ", offered " + buyback.offeredFace()
                     + ", taken " + buyback.takenFace() + ", paid " + buyback.paid() + ", treasury " + city.getCash()
-                    + ", refusal " + bench.read(() -> bench.ui().financesScreen.closeWhyNot(buyback, paper, city.buybackOfferable(paper), city.buybackOfferable(paper) / 4, Double.NaN)));
-            checks.that(where + ": the buyback fixture takes paper and can afford it", buyback.takenFace() > 0 && buyback.paid() <= city.getCash());
+                    + ", refusal " + bench.read(() -> bench.ui().financesScreen.closeWhyNot(buyback, paper, city.buybackOfferable(paper), city.buybackOfferable(paper) / 2, Double.NaN)));
+            checks.that(where + ": the buyback fixture takes a positive partial face and can afford it",
+                    buyback.takenFace() > 0 && buyback.takenFace() < paper.getOustandingPrincipal() && buyback.paid() <= city.getCash());
             double before = city.getCash(), faceBefore = paper.getOustandingPrincipal();
             int monthBefore = city.getMonth();
             String treasuryBefore = Money.money(before);
