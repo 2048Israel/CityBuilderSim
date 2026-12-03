@@ -348,6 +348,22 @@ final class TimeChart extends VBox {
     }
 
     /**
+     * A keyed chart as a page's draw keeps it (UX23-C): in a scope of its own key, so a chart made for
+     * one key is never handed to another's place when the charts on a page change; made once there and
+     * found again at every draw (KP5's way). Every screen but City History makes its charts here.
+     */
+    static TimeChart kept(String key, Source source, ChartModel window, Set<String> hidden, boolean main) {
+        return Kept.scope("chart " + key, () -> Kept.of(TimeChart.class, () -> new TimeChart(key, source, window, hidden, main)));
+    }
+
+    /** A chart's key from its screen and its lines' keys: for a screen whose one way of drawing a chart draws several. */
+    static String keyOf(String screen, List<Line> lines) {
+        StringBuilder b = new StringBuilder(screen).append(':');
+        for (int i = 0; i < lines.size(); i++) b.append(i == 0 ? "" : ",").append(lines.get(i).key());
+        return b.toString();
+    }
+
+    /**
      * A chart kept for the session by its key (UX23-C): its window, its hidden lines and what the player
      * made of it are the key's ChartModel.Setup, so a page built new, a screen come back to, or the chart
      * opened full size is the chart the player left; `source` gives it "+ a series" and the full-size view.

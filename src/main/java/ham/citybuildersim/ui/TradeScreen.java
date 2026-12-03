@@ -1307,8 +1307,7 @@ final class TradeScreen {
         // Kept (KP6), as City History's and the Bank's are: made once in its scope, told its data and its size at every draw. The big
         // chart is on the tab's own window and legend (rateWindow, rateHidden); the small one on a window of its own, made with it
         // (`window` null), since a small TimeChart does not pan.
-        TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(window == null ? new ChartModel() : window,
-                main ? rateHidden : Set.of(), main));
+        TimeChart chart = TimeChart.kept(main ? "trade:rate" : "trade:rate:small", ui.historyScreen, window, main ? rateHidden : null, main);
         List<YearBook.Episode> crises = new ArrayList<>();
         if (main) for (YearBook.Episode e : ChartModel.episodes(h)) if ("currency".equals(e.kind())) crises.add(e);
         chart.setData(h.getMonth(), lines, HistoryScreen.axisFor("rate"), null, false, false, null, List.of(),
@@ -2242,7 +2241,7 @@ final class TradeScreen {
             return c;
         }
         // Kept (KP6): made once in its scope (a small chart does not pan, so its window is its own), told its data and size at every draw.
-        TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(new ChartModel(), Set.of(), false));
+        TimeChart chart = TimeChart.kept("trade:tenYears", ui.historyScreen, null, null, false);
         chart.setData(h.getMonth(), List.of(
                         new TimeChart.Line("exportsAbroad", "sold abroad", Palette.BUSINESS, 0, h.aligned("exportsAbroad"),
                                 v -> HistoryScreen.plotScale("money", v), this::d, ""),

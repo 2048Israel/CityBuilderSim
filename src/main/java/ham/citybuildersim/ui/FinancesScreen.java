@@ -2251,7 +2251,7 @@ final class FinancesScreen {
         HistoryScreen.Trace debt = ui.historyScreen.traceFor("debt");
         HistoryScreen.Trace rate = ui.historyScreen.traceFor("interestRate");
         // Kept (KP5), as the Bank's charts are: made once in its scope, told its data and its size at every draw.
-        TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(new ChartModel(), java.util.Set.of(), false));
+        TimeChart chart = TimeChart.kept("finances:owed", ui.historyScreen, null, null, false);
         chart.setData(h.getMonth(), List.of(
                         new TimeChart.Line("debt", debt.label(), Palette.MONEY, 0, ui.historyScreen.historyValues(h, "debt"),
                                 v -> HistoryScreen.plotScale(debt.unit(), v), v -> ui.historyScreen.fmtUnit(debt.unit(), v), ""),
@@ -6152,7 +6152,8 @@ final class FinancesScreen {
                     v -> HistoryScreen.plotScale(unit, v), v -> ui.historyScreen.fmtUnit(unit, v), ""));
         }
         // Kept (KP5), as the Bank's charts are: made once in its scope, told its data and its size at every draw.
-        TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(new ChartModel(), java.util.Set.of(), false));
+        TimeChart chart = TimeChart.kept("finances:" + title, ui.historyScreen, null, null, false);
+        chart.titled(title);
         chart.setData(h.getMonth(), lines, HistoryScreen.axisFor(unit), null, false, false, null,
                 List.of(), List.of(), List.of(), "no months recorded yet");
         chart.setSize(width, height);

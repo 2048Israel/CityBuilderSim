@@ -282,7 +282,8 @@ final class VaultTable {
     private TimeChart chart(String title, String unit, List<TimeChart.Line> lines, ChartModel window, Set<String> hidden, TimeChart.Axis axis,
                             double width) {
         HistorySave h = game().getHistorySave();
-        TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(window, hidden, true));
+        TimeChart chart = TimeChart.kept("vault:" + title, ui.historyScreen, window, hidden, true);
+        chart.titled(title);
         chart.setData(h.getMonth(), lines, axis, null, false, false, null, List.of(), List.of(), List.of(), "no months recorded yet");
         chart.setSize(width, CHART_HEIGHT);
         if (Kept.isNew(chart)) chart.withoutFullScreen();
