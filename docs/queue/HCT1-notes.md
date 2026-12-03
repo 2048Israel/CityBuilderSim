@@ -4,6 +4,25 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
+## Authorized ensemble, December3 afternoon
+
+At15:07 the orchestrator gives the HCT1 box go: merge UX23-C main0.9.268,
+then run the80 against **`docs/ensemble/0.9.267.md`**. Main `638be585e`
+is merged as `f9d244fa8`; Java sources merge cleanly and the four HCT1
+housing/denomination sources are unchanged. The model includes SW3/SW4;
+UX23-C is interface-only. The three generated-index conflicts are kept
+temporarily at branch versions; authoritative regeneration and the remaining
+targeted runtime checks stay pending native admission. No267/268 local
+owning result is claimed from the completed266 checks below.
+
+Native committed memory reads91.20%, so no local JVM starts. The authorized
+ensemble compiles on the box from the pushed final model; its private launcher
+sets the267 baseline, exact16seeds/five policies and output root, clears
+check-only data overrides and refuses all local Java/javac/Maven fallback.
+Both local output paths are resolved inside this worktree before the runner's
+copy/replace steps. LabelHCT1 has no prior snapshot. The launch follows this
+pushed checkpoint; PID, log and eventual verdict will be recorded here.
+
 ## Latest checkpoint, December3 midday
 
 **Update13:29:** SW3/SW4 main0.9.267 (`c29243943` plus records
