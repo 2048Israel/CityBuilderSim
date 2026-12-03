@@ -1,4 +1,4 @@
-# MapHooksCheck.java - 2,282 lines · 61 methods · 25 constants · harnesses
+# MapHooksCheck.java - 2,287 lines · 61 methods · 25 constants · harnesses
 
 `ham/citybuildersim/MapHooksCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,9 @@
 >      on with that kind; Esc, another category, another page and another city stop it, and from the bare ground it goes on there.
 > ... (14 more lines in the source)
 
-**Uses:** [CityMap](CityMap.md) (156), [World](World.md) (108), [MapBench](MapBench.md) (100), [MapBuildings](MapBuildings.md) (53), [BuildingsTemplate](BuildingsTemplate.md) (34), [Game](Game.md) (24), [InputLog](InputLog.md) (24), [BuildingVisual](BuildingVisual.md) (20), [BuildCard](BuildCard.md) (17), [PlaceBench](PlaceBench.md) (16), [Founding](Founding.md) (15), [MapCheck](MapCheck.md) (14), [FollowBench](FollowBench.md) (13), [CityNeeds](CityNeeds.md) (11), [TilePainter](TilePainter.md) (8), [GameFiles](GameFiles.md) (6), [GamePrefs](GamePrefs.md) (6), [Recording](Recording.md) (6), [Sectors](Sectors.md) (5), [FrameBench](FrameBench.md) (4), [NewGameCheck](NewGameCheck.md) (4), [JobType](JobType.md) (4), [BuildingCatalog](BuildingCatalog.md) (4), [MapFrame](MapFrame.md) (4), [CityLand](CityLand.md) (4), [EarthSite](EarthSite.md) (4), [LongPlaytest](LongPlaytest.md) (3), [BuildingManager](BuildingManager.md) (3), [BuildAdvice](BuildAdvice.md) (3), [LandMap](LandMap.md) (2)... and 15 more
+**Uses:** [CityMap](CityMap.md) (157), [World](World.md) (108), [MapBench](MapBench.md) (100), [MapBuildings](MapBuildings.md) (53), [BuildingsTemplate](BuildingsTemplate.md) (34), [Game](Game.md) (24), [InputLog](InputLog.md) (24), [BuildingVisual](BuildingVisual.md) (20), [BuildCard](BuildCard.md) (17), [PlaceBench](PlaceBench.md) (16), [Founding](Founding.md) (15), [MapCheck](MapCheck.md) (14), [FollowBench](FollowBench.md) (13), [CityNeeds](CityNeeds.md) (11), [TilePainter](TilePainter.md) (8), [GameFiles](GameFiles.md) (6), [GamePrefs](GamePrefs.md) (6), [Recording](Recording.md) (6), [Sectors](Sectors.md) (5), [FrameBench](FrameBench.md) (4), [NewGameCheck](NewGameCheck.md) (4), [JobType](JobType.md) (4), [BuildingCatalog](BuildingCatalog.md) (4), [MapFrame](MapFrame.md) (4), [CityLand](CityLand.md) (4), [EarthSite](EarthSite.md) (4), [LongPlaytest](LongPlaytest.md) (3), [BuildingManager](BuildingManager.md) (3), [BuildAdvice](BuildAdvice.md) (3), [LandMap](LandMap.md) (2)... and 15 more
+
+**Used by (1):** [MapCheck](MapCheck.md)
 
 ## Sections
 
@@ -82,8 +84,8 @@
 | 1685 | · 12: a sitting recorded and followed |
 | 1872 | · 13: the globe |
 | 1966 | · 15: a tile in view is counted whole (EDL1) |
-| 2075 | · 16: what stands on the sea (EDL1) |
-| 2182 | · 17: the globe's view is held too (EDL1) |
+| 2080 | · 16: what stands on the sea (EDL1) |
+| 2187 | · 17: the globe's view is held too (EDL1) |
 
 ## Constants
 
@@ -126,7 +128,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 98 | 2185 | **type** `public class MapHooksCheck` | The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT S... |
+| 98 | 2190 | **type** `public class MapHooksCheck` | The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT S... |
 | 103 | 1 | `static void check(String label, boolean ok)` |  |
 | 105 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 177 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -238,25 +240,25 @@
 | 1902 | 48 | `static void placedOnEarth(Game g, MapBench m) throws Exception` | 14's on Earth: steep ground is no place for a building, and on the globe, where no ghost is drawn, no click orders. |
 | 1952 | 13 | `static long[] steep(CityLand land)` | A plot of steep dry ground, with another beside it, near a city's centre; null for none. |
 
-### 15: a tile in view is counted whole (EDL1) (lines 1966-2074)
+### 15: a tile in view is counted whole (EDL1) (lines 1966-2079)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1969 | 16 | `static boolean planned(CityMap m, double[] v)` | Whether the plans of a view's districts and of those about it are drawn, drawing them: a map keeps CityMap.PLANS_KEPT of them, fewer than section 15's coast has. |
 | 1987 | 15 | `static CityMap worked(BuildingVisual.Type[] types) throws Exception` | A coast with every site of its ground worked and nothing else. |
-| 2003 | 71 | `static void pastTheEdge() throws Exception` |  |
+| 2003 | 76 | `static void pastTheEdge() throws Exception` |  |
 
-### 16: what stands on the sea (EDL1) (lines 2075-2181)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2078 | 1 | `static long plotOf(long x, long y)` | A plot as a jacket's wells are kept. |
-| 2080 | 101 | `static void atSea() throws Exception` |  |
-
-### 17: the globe's view is held too (EDL1) (lines 2182-2282)
+### 16: what stands on the sea (EDL1) (lines 2080-2186)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2184 | 92 | `static void heldOnTheGlobe() throws Exception` |  |
-| 2277 | 5 | `static List<Double> listed(double[] v)` |  |
+| 2083 | 1 | `static long plotOf(long x, long y)` | A plot as a jacket's wells are kept. |
+| 2085 | 101 | `static void atSea() throws Exception` |  |
+
+### 17: the globe's view is held too (EDL1) (lines 2187-2287)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2189 | 92 | `static void heldOnTheGlobe() throws Exception` |  |
+| 2282 | 5 | `static List<Double> listed(double[] v)` |  |
 

@@ -1,8 +1,8 @@
-# gate of Merge batch/MWT2: the pointer never waits for the Earth's file (MWT1's review, finding 3): what a pointer or a click still reads on the screen's thread - the hover's ground, fields (`LandMap.terrainAt`, `fieldsAt`, behind `World.build`) and place words (`earthWords`), the offer cards' fields, the island hatch (`LandMap.unlinked`) - read by a worker and shown when there, as the map's drawing is; `MapWaitCheck` extended over it, 0.9.257
+# gate of Merge batch/MSB1: one mine's site stands twice on one box: a 6 x 6 iron site at plots 366135 and 372664 of `MapCheck.coastal`'s world with every type worked (side 14), both in `siteList()` of district (4, -5), so its count, its tint and its outline are drawn twice (found by UX17's `MapHooksCheck` 15, the model's, not mended), 0.9.259
 # date: 2026-12-03
 # earth-2.bin: named
 # nightly: 2026-12-02 04:07 0.9.250 222cb4ea1 4,000 months: RED, exit 1 in 682 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 1 SLOWER, 2 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-02-222cb4ea1-9Dx1dpfL; SaveSlotCheck | the median due month, 33.6 ms, holds the clock at most CLOCK_MS (25 ms) | previous 27.6, tonight 33.6, budget 25 ms | MKR2 0.9.242 189bfde04ee2fce5b1d78068fba0d3826d1308a6
-# suite: 282 harnesses run in 2483s: 272 passed, 10 failed
+# suite: 284 harnesses run in 2529s: 274 passed, 10 failed
 HousingDoorCheck | exit 1
 HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
 HousingDoorCheck | HousingDoorCheck: 1 FAILED
@@ -54,12 +54,9 @@ LongPlaytest | FAIL industry stands farther out than the homes         1 time(s)
 GroundSkipCheck | exit 1
 GroundSkipCheck | ...and places nothing: the landlords are still held for land FAIL
 GroundSkipCheck | 1 FAILED
-KeptCheck | exit 4
-KeptCheck | Profit page: the redraw and the next equal a page built new              FAIL
-KeptCheck | the waterfall on the last twelve months: the redraw and the next equal a page built new FAIL
-KeptCheck | the waterfall on this month again: the redraw and the next equal a page built new FAIL
+KeptCheck | exit 1
 KeptCheck | fixture: the books hold one piece of every kind of paper PAPER names, sold through the model (0 of 6) FAIL
-KeptCheck | 4 FAILED
+KeptCheck | 1 FAILED
 CopperRefiningCheck | exit 1
 CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  21 Rod Mills, 7.5 minutes
 CopperRefiningCheck | 1 FAILED

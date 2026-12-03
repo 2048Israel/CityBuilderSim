@@ -1290,6 +1290,7 @@ public final class CityMap {
         if (!Arrays.deepEquals(states, lastStates)) {
             siteLists.clear();
             siteListVersion.clear();
+            siteListConsulted.clear();
             siteGen++;
             lastStates = states;
             changes++;
@@ -10384,6 +10385,8 @@ public final class CityMap {
         @Override protected boolean removeEldestEntry(Map.Entry<Long, List<DrawnSite>> e) { return size() > SITE_LISTS_KEPT; }
     };
     private final Map<Long, Long> siteListVersion = new HashMap<>();
+    /** Beside siteListVersion (MSB1): for a kept list that asked other districts' runs to tell which of two sites on one box to keep, those districts' keys and the versions they had - the list is stale when one moved. */
+    private final Map<Long, Map<Long, Long>> siteListConsulted = new HashMap<>();
 
     /** How many times the site lists were all let go because the holdings' states moved (reconcile(), forgetPainted()): a list is kept against its district's version and this, so is a stamp worked out from them (ownKey(), batch UP5). */
     private long siteGen;
@@ -10395,7 +10398,11 @@ public final class CityMap {
      * resources, the mine on it: in each holding, the first of its sites here
      * (in field order) carry the mines the district holds from that holding -
      * since 0.8.0 each slot's own, in the walk's order, each works on as many
-     * sites as it takes (District.siteRuns).
+     * sites as it takes (District.siteRuns). A box is listed once on the whole
+     * map (MSB1, 2026-12-02): where two fields' sites round to one box, the
+     * district of the one siteListWithRuns() keeps lists it, so a list that
+     * asked a neighbour's runs to tell which to keep is kept against that
+     * district's version too (siteListConsulted).
      */
     List<DrawnSite> siteList(int dx, int dy) {
         long k = key(dx, dy);
@@ -10403,19 +10410,159 @@ public final class CityMap {
         long version = d == null ? -1 : d.version;
         List<DrawnSite> got = siteLists.get(k);
         Long seen = siteListVersion.get(k);
-        if (got != null && seen != null && seen == version) return got;
+        if (got != null && seen != null && seen == version && consultedStand(k)) return got;
         if (d != null && !sitedPlaced) placeSited(totals());
-        List<DrawnSite> out = siteListWithRuns(dx, dy, d == null ? null : d.siteRuns);
+        Map<Long, Long> consulted = new HashMap<>();
+        List<DrawnSite> out = siteListWithRuns(dx, dy, f -> f.siteRuns, consulted);
         siteLists.put(k, out);
         siteListVersion.put(k, version);
+        if (consulted.isEmpty()) siteListConsulted.remove(k); else siteListConsulted.put(k, consulted);
         siteListVersion.keySet().retainAll(siteLists.keySet());
+        siteListConsulted.keySet().retainAll(siteLists.keySet());
         return out;
     }
 
-    /** A site's geometry and claim from explicit runs, bypassing the current-state cache for the month's before-mask. */
-    private List<DrawnSite> siteListWithRuns(int dx, int dy, int[][] siteRuns) {
-        long x0 = (baseDX + dx) * DISTRICT, y0 = (baseDY + dy) * DISTRICT;
+    /**
+     * Whether the districts a kept site list asked (siteListConsulted) are as they were: each still at the version the list saw, a district
+     * that is not on the map at -1. True for a list that asked none. WHY (MSB1, 2026-12-02): the list tells which of two sites on one box to keep by
+     * the works each carries, and a site centred in a neighbour carries the works that neighbour's runs give it.
+     */
+    private boolean consultedStand(long k) {
+        Map<Long, Long> asked = siteListConsulted.get(k);
+        if (asked == null) return true;
+        for (Map.Entry<Long, Long> e : asked.entrySet()) {
+            District d = districtAt(e.getKey());
+            if ((d == null ? -1 : d.version) != e.getValue()) return false;
+        }
+        return true;
+    }
+
+    /**
+     * One site the walk made (MSB1): the site as drawn, the district its centre lies in (dx, dy), the field site behind it - its field's cell and
+     * index, its place k in the field - and its holding h (-1 for none). A site centred in another district (an edge) has no works here (mine -1).
+     */
+    private record Walked(DrawnSite site, int dx, int dy, int cell, int index, int k, int h) { }
+
+    /** A box of plots, inclusive, as a key (MSB1). */
+    private record SiteBox(long x0, long y0, long x1, long y1) { }
+
+    /** The sites standing on one box, as the merge in siteListWithRuns() sees them (MSB1): the district's own, by their place in its walk, and those centred in another district. */
+    private static final class SiteGroup {
+        final List<Integer> own = new ArrayList<>();
+        final List<Walked> edge = new ArrayList<>();
+    }
+
+    /** The order that picks the one site kept of those on a box (MSB1): a works first, then a holding, then the field site's own ids - an order of its own, never the walk's. */
+    private static final Comparator<Walked> SITE_KEPT = Comparator.comparing((Walked w) -> w.site().mine() < 0)
+            .thenComparing((Walked w) -> w.h() < 0).thenComparingInt((Walked w) -> w.site().kind())
+            .thenComparingInt(Walked::cell).thenComparingInt(Walked::index).thenComparingInt(Walked::k);
+
+    /** A box's first plot as one number: the key a site is told by in the painter (tileInput()) and, here, a hash's first look at a repeat. */
+    private static long corner(long x0, long y0) { return (x0 << 32) | (y0 & 0xffffffffL); }
+
+    /**
+     * A district's sites before the merge (MSB1) - every site of the fields near it whose centre lies in it, with the district's own runs, as
+     * siteList() listed them before MSB1: the harness's "before".
+     */
+    List<DrawnSite> sitesWalked(int dx, int dy) {
+        District d = district(dx, dy);
+        if (d != null && !sitedPlaced) placeSited(totals());
         List<DrawnSite> out = new ArrayList<>();
+        for (Walked w : walkSites(dx, dy, d == null ? null : d.siteRuns, null)) out.add(w.site());
+        return out;
+    }
+
+    /**
+     * A district's sites from explicit runs (`runsOf` gives a district's, null for none), each box once on the whole map, bypassing the current-state
+     * cache for the month's before-mask: the district's own walk (walkSites()) with, for each box that more than one site stands on, the one site
+     * kept (SITE_KEPT) - in the place of the first of the district's own members of the box if it is the district's, none of the district's if it
+     * is another's (that district lists the box). The district's runs are popped by every site of its walk, so every works covers the sites it
+     * did. A district asked about a neighbour's site walks that neighbour (once a call) for the site's works, and notes it in `consulted`
+     * (key and version; null to leave it). Without a repeat - the usual - the list is the walk's, in its order.
+     *
+     * WHY (MSB1, 2026-12-02): two fields' sites drawn on each other's ground, rounded to one box, were listed twice, so the map counted, tinted
+     * and outlined one box twice. The kept one carries a works if either site has one, so the plans' site mask (siteMask(): mined wins) and the
+     * reserves' guard (digestOfBlockers(), reserveBlocked(): mined boxes) read the same plots as before.
+     */
+    private List<DrawnSite> siteListWithRuns(int dx, int dy, Function<District, int[][]> runsOf, Map<Long, Long> consulted) {
+        District own = district(dx, dy);
+        List<Walked> edges = new ArrayList<>();
+        List<Walked> walked = walkSites(dx, dy, own == null ? null : runsOf.apply(own), edges);
+        List<DrawnSite> out = new ArrayList<>(walked.size());
+        // A repeat is looked for by the corner alone, the whole box compared only on a hit.
+        HashSet<Long> corners = new HashSet<>(walked.size() * 2), hits = new HashSet<>();
+        for (Walked w : walked) if (!corners.add(corner(w.site().x0(), w.site().y0()))) hits.add(corner(w.site().x0(), w.site().y0()));
+        for (Walked e : edges) if (corners.contains(corner(e.site().x0(), e.site().y0()))) hits.add(corner(e.site().x0(), e.site().y0()));
+        if (hits.isEmpty()) {
+            for (Walked w : walked) out.add(w.site());
+            return out;
+        }
+        Map<SiteBox, SiteGroup> groups = new LinkedHashMap<>();
+        for (int i = 0; i < walked.size(); i++) {
+            DrawnSite s = walked.get(i).site();
+            if (hits.contains(corner(s.x0(), s.y0()))) groups.computeIfAbsent(new SiteBox(s.x0(), s.y0(), s.x1(), s.y1()), b -> new SiteGroup()).own.add(i);
+        }
+        for (Walked e : edges) {
+            DrawnSite s = e.site();
+            if (!hits.contains(corner(s.x0(), s.y0()))) continue;
+            SiteGroup g = groups.get(new SiteBox(s.x0(), s.y0(), s.x1(), s.y1()));
+            if (g != null) g.edge.add(e);
+        }
+        boolean[] gone = new boolean[walked.size()];
+        int[] take = new int[walked.size()];
+        for (int i = 0; i < take.length; i++) take[i] = i;
+        Map<Long, List<Walked>> walkedBy = new HashMap<>();
+        for (SiteGroup g : groups.values()) {
+            if (g.own.size() + g.edge.size() < 2) continue;
+            Walked best = null;
+            int bestAt = -1;
+            for (int i : g.own) {
+                Walked c = walked.get(i);
+                if (best == null || SITE_KEPT.compare(c, best) < 0) { best = c; bestAt = i; }
+            }
+            for (Walked e : g.edge) {
+                DrawnSite s = e.site();
+                int works = worksOfEdge(e, runsOf, consulted, walkedBy);
+                Walked c = new Walked(new DrawnSite(s.x0(), s.y0(), s.x1(), s.y1(), s.kind(), s.state(), works), e.dx(), e.dy(), e.cell(), e.index(), e.k(), e.h());
+                if (best == null || SITE_KEPT.compare(c, best) < 0) { best = c; bestAt = -1; }
+            }
+            for (int i : g.own) gone[i] = true;
+            if (bestAt >= 0) {
+                int first = g.own.get(0);
+                gone[first] = false;
+                take[first] = bestAt;
+            }
+        }
+        for (int i = 0; i < walked.size(); i++) if (!gone[i]) out.add(walked.get(take[i]).site());
+        return out;
+    }
+
+    /**
+     * The works on a site centred in another district (MSB1): what that district's runs (`runsOf`) give the same field site when that
+     * district is walked - once a call, kept in `walkedBy` - or -1 where the district is not on the map; the district's key and version are
+     * noted in `consulted` (when it is not null).
+     */
+    private int worksOfEdge(Walked e, Function<District, int[][]> runsOf, Map<Long, Long> consulted, Map<Long, List<Walked>> walkedBy) {
+        long k = key(e.dx(), e.dy());
+        District d = districtAt(k);
+        if (consulted != null) consulted.put(k, d == null ? -1L : d.version);
+        if (d == null) return -1;
+        List<Walked> theirs = walkedBy.computeIfAbsent(k, x -> walkSites(e.dx(), e.dy(), runsOf.apply(d), null));
+        for (Walked t : theirs) {
+            if (t.site().kind() == e.site().kind() && t.cell() == e.cell() && t.index() == e.index() && t.k() == e.k()) return t.site().mine();
+        }
+        return -1;
+    }
+
+    /**
+     * The walk of a district's sites (MSB1: siteListWithRuns() before its merge): every resource's fields near it, each field's sites whose
+     * centres lie in it, in the field's order, each with its holding's state and, from `siteRuns`, its works - each slot's runs popped site by
+     * site (0.8.0). With `edges` asked for (not null) it also takes, into it, the sites of the fields whose centres lie in another district and whose
+     * boxes overlap this one's plots, with no works (the fields looked for one plot wider, as a box rounds half a plot out of its field's reach).
+     */
+    private List<Walked> walkSites(int dx, int dy, int[][] siteRuns, List<Walked> edges) {
+        long x0 = (baseDX + dx) * DISTRICT, y0 = (baseDY + dy) * DISTRICT;
+        List<Walked> out = new ArrayList<>();
         Map<Resource, int[]> states = new HashMap<>();
         // Each slot's works here, by holding, in the walk's order (0.8.0): {type, sites} pairs popped site by site.
         Map<Long, java.util.ArrayDeque<int[]>> runs = new HashMap<>();
@@ -10428,17 +10575,20 @@ public final class CityMap {
                 }
             }
         }
+        int pad = edges == null ? 0 : 1;
         for (Resource r : Resource.values()) {
             if (!r.inFields()) continue;
             double w = Deposit.siteWidth(r);
-            for (Deposit f : fieldsNear(r, x0, y0, x0 + DISTRICT - 1, y0 + DISTRICT - 1)) {
-                boolean legacy = f.cell() < 0;
+            for (Deposit f : fieldsNear(r, x0 - pad, y0 - pad, x0 + DISTRICT - 1 + pad, y0 + DISTRICT - 1 + pad)) {
                 int slot = slotOf(r, f.type());
                 for (int s = 0; s < f.sites(); s++) {
                     double[] at = f.siteAt(s);
                     double cx = f.x() + at[0], cy = f.y() + at[1];
-                    if (Math.floorDiv((long) Math.floor(cx), DISTRICT) != baseDX + dx
-                            || Math.floorDiv((long) Math.floor(cy), DISTRICT) != baseDY + dy) continue;
+                    long cdx = Math.floorDiv((long) Math.floor(cx), DISTRICT), cdy = Math.floorDiv((long) Math.floor(cy), DISTRICT);
+                    boolean here = cdx == baseDX + dx && cdy == baseDY + dy;
+                    long sx0 = Math.round(cx - w / 2), sy0 = Math.round(cy - w / 2);
+                    long sx1 = Math.max(sx0, Math.round(cx + w / 2) - 1), sy1 = Math.max(sy0, Math.round(cy + w / 2) - 1);
+                    if (!here && (edges == null || sx1 < x0 || sx0 > x0 + DISTRICT - 1 || sy1 < y0 || sy0 > y0 + DISTRICT - 1)) continue;
                     int h = land.siteHolding(f, s);
                     int state = TilePainter.UNOWNED;
                     if (h >= 0) {
@@ -10446,31 +10596,48 @@ public final class CityMap {
                         state = h < st.length ? st[h] : TilePainter.UNWORKED;
                     }
                     int mine = -1;
-                    java.util.ArrayDeque<int[]> q = h >= 0 && slot >= 0 ? runs.get(((long) slot << 32) | h) : null;
+                    java.util.ArrayDeque<int[]> q = here && h >= 0 && slot >= 0 ? runs.get(((long) slot << 32) | h) : null;
                     if (q != null && !q.isEmpty()) {
                         int[] head = q.peek();
                         mine = head[0];
                         if (--head[1] <= 0) q.poll();
                     }
-                    long sx0 = Math.round(cx - w / 2), sy0 = Math.round(cy - w / 2);
-                    long sx1 = Math.round(cx + w / 2) - 1, sy1 = Math.round(cy + w / 2) - 1;
-                    out.add(new DrawnSite(sx0, sy0, Math.max(sx0, sx1), Math.max(sy0, sy1), r.ordinal(), state, mine));
+                    Walked made = new Walked(new DrawnSite(sx0, sy0, sx1, sy1, r.ordinal(), state, mine), (int) (cdx - baseDX), (int) (cdy - baseDY), f.cell(), f.index(), s, h);
+                    if (here) out.add(made); else edges.add(made);
                 }
             }
         }
         return out;
     }
 
+    /**
+     * Whether a district's kept site list asked (siteListConsulted) a district whose runs `overrides` replace (MSB1): such a list is worked out
+     * again from the overrides, as its pick of the one site on a box may differ - else the box could be listed by both districts or by neither.
+     */
+    private boolean askedOverridden(District source, Map<District, int[][]> overrides) {
+        if (overrides.isEmpty()) return false;
+        siteList(source.dx, source.dy);
+        Map<Long, Long> asked = siteListConsulted.get(key(source.dx, source.dy));
+        if (asked == null) return false;
+        for (Long ck : asked.keySet()) {
+            District c = districtAt(ck);
+            if (c != null && overrides.containsKey(c)) return true;
+        }
+        return false;
+    }
+
     /** A district's own site classes, including boxes centred in its neighbours and any claims captured before the month. */
     private byte[] siteMask(District d, Map<District, int[][]> overrides) {
         byte[] out = new byte[DISTRICT * DISTRICT];
         long x0 = (baseDX + d.dx) * DISTRICT, y0 = (baseDY + d.dy) * DISTRICT;
+        // A district's runs as the mask has them (MSB1): the captured ones where it has them, else the current ones, for the box's other sites' works too.
+        Function<District, int[][]> runsOf = f -> overrides.containsKey(f) ? overrides.get(f) : f.siteRuns;
         for (int dy = -1; dy <= 1; dy++) {
             for (int dx = -1; dx <= 1; dx++) {
                 District source = district(d.dx + dx, d.dy + dy);
                 if (source == null || overrides.containsKey(source) && overrides.get(source) == null) continue;
-                List<DrawnSite> sites = overrides.containsKey(source)
-                        ? siteListWithRuns(source.dx, source.dy, overrides.get(source)) : siteList(source.dx, source.dy);
+                List<DrawnSite> sites = overrides.containsKey(source) || askedOverridden(source, overrides)
+                        ? siteListWithRuns(source.dx, source.dy, runsOf, null) : siteList(source.dx, source.dy);
                 for (DrawnSite s : sites) {
                     long sx0 = Math.max(s.x0(), x0), sy0 = Math.max(s.y0(), y0);
                     long sx1 = Math.min(s.x1(), x0 + DISTRICT - 1), sy1 = Math.min(s.y1(), y0 + DISTRICT - 1);
@@ -10496,6 +10663,7 @@ public final class CityMap {
         bandsStale();
         siteLists.clear();
         siteListVersion.clear();
+        siteListConsulted.clear();
         siteGen++;
         pictures.clear();
     }
