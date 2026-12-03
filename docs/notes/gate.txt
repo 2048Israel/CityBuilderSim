@@ -1,8 +1,8 @@
-# gate of Merge batch/KPZ1: the Profit page's redraw differs from a page built new only by an axis's translateX, -0.0 against 0.0, after a zero-range walk (HCT1's KeptCheck "Profit: the redraw and the next equal a page built new", 12-02; six printed pairs, eleven signature differences, no pixel checked): cause it (a retained nonzero axis walked to a zero range against the fresh walk, every property bit, bounds and pixels, with a nonzero control), then mend the walk so a redraw equals a fresh page, the assertion kept hard, 0.9.258
+# gate of Merge batch/MSB1: one mine's site stands twice on one box: a 6 x 6 iron site at plots 366135 and 372664 of `MapCheck.coastal`'s world with every type worked (side 14), both in `siteList()` of district (4, -5), so its count, its tint and its outline are drawn twice (found by UX17's `MapHooksCheck` 15, the model's, not mended), 0.9.259
 # date: 2026-12-03
 # earth-2.bin: named
 # nightly: 2026-12-02 04:07 0.9.250 222cb4ea1 4,000 months: RED, exit 1 in 682 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 1 SLOWER, 2 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-02-222cb4ea1-9Dx1dpfL; SaveSlotCheck | the median due month, 33.6 ms, holds the clock at most CLOCK_MS (25 ms) | previous 27.6, tonight 33.6, budget 25 ms | MKR2 0.9.242 189bfde04ee2fce5b1d78068fba0d3826d1308a6
-# suite: 280 harnesses run in 2857s: 269 passed, 11 failed
+# suite: 284 harnesses run in 2529s: 274 passed, 10 failed
 HousingDoorCheck | exit 1
 HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
 HousingDoorCheck | HousingDoorCheck: 1 FAILED
@@ -49,14 +49,14 @@ RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
-KeptCheck | exit 1
-KeptCheck | fixture: the books hold one piece of every kind of paper PAPER names, sold through the model (0 of 6) FAIL
-KeptCheck | 1 FAILED
 LongPlaytest | exit 1
 LongPlaytest | FAIL industry stands farther out than the homes         1 time(s), months 2400-2400
 GroundSkipCheck | exit 1
 GroundSkipCheck | ...and places nothing: the landlords are still held for land FAIL
 GroundSkipCheck | 1 FAILED
+KeptCheck | exit 1
+KeptCheck | fixture: the books hold one piece of every kind of paper PAPER names, sold through the model (0 of 6) FAIL
+KeptCheck | 1 FAILED
 CopperRefiningCheck | exit 1
 CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  21 Rod Mills, 7.5 minutes
 CopperRefiningCheck | 1 FAILED

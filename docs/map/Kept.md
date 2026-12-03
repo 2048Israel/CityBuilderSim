@@ -1,6 +1,6 @@
 # Kept.java - 1,235 lines · 109 methods · 14 constants · interface
 
-`ham/citybuildersim/ui/Kept.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Kept.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > A page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): the nodes a
 > screen's code made at its last draw, handed back to the same code, in the order it asks for

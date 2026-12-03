@@ -1,6 +1,6 @@
-# EducationCheck.java - 2,016 lines · 21 methods · 30 constants · harnesses
+# EducationCheck.java - 2,107 lines · 23 methods · 31 constants · harnesses
 
-`ham/citybuildersim/EducationCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/EducationCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > Verifies the schools: who gets taught, who is allowed to practise, and what
 > it costs. Not part of the game.
@@ -60,7 +60,7 @@
 > and the month or the course stepped by hand, where they were cities played hundreds of months. HT1-H causes the qualification queue on
 > two hand-fed markets with the same posts and college holders, moving only the surplus workers from below college to above it.
 
-**Uses:** [EducationType](EducationType.md) (132), [TaxPolicy](TaxPolicy.md) (83), [WageBand](WageBand.md) (51), [Education](Education.md) (48), [JobType](JobType.md) (44), [Game](Game.md) (43), [LabourCheck](LabourCheck.md) (16), [PriceLevel](PriceLevel.md) (15), [Migration](Migration.md) (14), [SchoolingLadderCheck](SchoolingLadderCheck.md) (13), [AdultStage](AdultStage.md) (12), [PopulationManager](PopulationManager.md) (11), [GameFiles](GameFiles.md) (9), [PopulationCohorts](PopulationCohorts.md) (9), [FamilyModel](FamilyModel.md) (7), [AgeBand](AgeBand.md) (7), [PayTier](PayTier.md) (7), [HouseholdBalance](HouseholdBalance.md) (7), [MoneyAudit](MoneyAudit.md) (6), [LabourMarket](LabourMarket.md) (6), [SchoolingLadder](SchoolingLadder.md) (6), [FamilyStructure](FamilyStructure.md) (4), [Household](Household.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [TempDirs](TempDirs.md) (2), [EconomyManager](EconomyManager.md) (2), [StudentHousehold](StudentHousehold.md) (2), [PrisonerHousehold](PrisonerHousehold.md) (2), [FoundingSchools](FoundingSchools.md) (1), [Sectors](Sectors.md) (1)... and 3 more
+**Uses:** [EducationType](EducationType.md) (133), [TaxPolicy](TaxPolicy.md) (84), [WageBand](WageBand.md) (55), [Education](Education.md) (48), [Game](Game.md) (45), [JobType](JobType.md) (44), [MoneyAudit](MoneyAudit.md) (19), [LabourCheck](LabourCheck.md) (16), [PriceLevel](PriceLevel.md) (15), [Migration](Migration.md) (14), [SchoolingLadderCheck](SchoolingLadderCheck.md) (13), [AdultStage](AdultStage.md) (12), [PayTier](PayTier.md) (11), [PopulationManager](PopulationManager.md) (11), [GameFiles](GameFiles.md) (9), [PopulationCohorts](PopulationCohorts.md) (9), [FamilyModel](FamilyModel.md) (8), [AgeBand](AgeBand.md) (7), [HouseholdBalance](HouseholdBalance.md) (7), [LabourMarket](LabourMarket.md) (6), [SchoolingLadder](SchoolingLadder.md) (6), [FamilyStructure](FamilyStructure.md) (4), [TreasuryLine](TreasuryLine.md) (3), [Household](Household.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [TempDirs](TempDirs.md) (2), [EconomyManager](EconomyManager.md) (2), [StudentHousehold](StudentHousehold.md) (2), [PrisonerHousehold](PrisonerHousehold.md) (2), [FoundingSchools](FoundingSchools.md) (1)... and 6 more
 
 **Used by (6):** [DebtExchangeCheck](DebtExchangeCheck.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [HistoryCheck](HistoryCheck.md), [OutsideCheck](OutsideCheck.md), [SchoolAttendanceCheck](SchoolAttendanceCheck.md), [Village1900Check](Village1900Check.md)
 
@@ -68,25 +68,25 @@
 
 | line | section |
 |---:|---|
-| 383 | · 1. THE PROFESSION IS GATED |
-| 423 | · 2. AND WITH ONE, IT CAN |
-| 470 | · 3. NO SCHOOL TEACHES NOBODY |
-| 507 | · 4. AND DOES NOT EMPTY THE BAND IT DRAWS FROM |
-| 537 | · 5. A DEGREE IS A MOVE, NOT AN APPEARANCE |
-| 570 | · 6. LICENCES CANNOT OUTNUMBER GRADUATES |
-| 603 | · 6b. THE MONTH'S GRADUATES ARE THE GAINS (A6, 0.7.46) |
-| 626 | · 7. THE PIPELINE IS ITS NARROWEST STAGE |
-| 719 | · 8. THE SUBSIDY IS A REAL DIAL |
-| 771 | · 9. IT SURVIVES A SAVE |
-| 838 | · 9b. THE WAIT IS REAL |
-| 887 | · 10. AND THE TREASURY PAYS FOR IT |
-| 940 | · 11. THE UNSKILLED BAND IS A REPORT CARD |
-| 1052 | · 12. THE QUEUE FOR A JOB INCLUDES THE OVERQUALIFIED |
-| 1067 | · 13. THE GRANT IS A MENU |
-| 1273 | · 14. THE LOAN'S RATE |
-| 1434 | · 15. THE PRICE OF A PLACE |
-| 1596 | · 16. ALL THREE SURVIVE A SAVE |
-| 1666 | · 17. A PRICE PER SCHOOL (0.7.6) |
+| 472 | · 1. THE PROFESSION IS GATED |
+| 512 | · 2. AND WITH ONE, IT CAN |
+| 559 | · 3. NO SCHOOL TEACHES NOBODY |
+| 596 | · 4. AND DOES NOT EMPTY THE BAND IT DRAWS FROM |
+| 626 | · 5. A DEGREE IS A MOVE, NOT AN APPEARANCE |
+| 659 | · 6. LICENCES CANNOT OUTNUMBER GRADUATES |
+| 692 | · 6b. THE MONTH'S GRADUATES ARE THE GAINS (A6, 0.7.46) |
+| 715 | · 7. THE PIPELINE IS ITS NARROWEST STAGE |
+| 808 | · 8. THE SUBSIDY IS A REAL DIAL |
+| 860 | · 9. IT SURVIVES A SAVE |
+| 927 | · 9b. THE WAIT IS REAL |
+| 976 | · 10. AND THE TREASURY PAYS FOR IT |
+| 1029 | · 11. THE UNSKILLED BAND IS A REPORT CARD |
+| 1141 | · 12. THE QUEUE FOR A JOB INCLUDES THE OVERQUALIFIED |
+| 1156 | · 13. THE GRANT IS A MENU |
+| 1364 | · 14. THE LOAN'S RATE |
+| 1525 | · 15. THE PRICE OF A PLACE |
+| 1687 | · 16. ALL THREE SURVIVE A SAVE |
+| 1757 | · 17. A PRICE PER SCHOOL (0.7.6) |
 
 ## Constants
 
@@ -117,11 +117,12 @@
 | 281 | `EducationCheck.PRICE_TOWN_DIPLOMAS` | `1_500` | The diploma-holders of the hand-fed poor town (FS16): three times its 500 diploma posts, so the diploma wage is a surplus's and sits near the table the fees were struck against. |
 | 306 | `EducationCheck.FIRST_INTAKE_MONTHS` | `36` | The months TG1's town is played for its college's first intake: its first student is counted within two years of the college's opening. |
 | 309 | `EducationCheck.FIRST_INTAKE_SHARE` | `TaxPolicy.MAX_TUITION_GRANT_SHARE` | TG1's grant on tuition: the ceiling, twice what the student body is charged, so the first intake's few cents paid to nobody stand clear of a cent. |
-| 1788 | `EducationCheck.QUEUE_WORKFORCE` | `4_000` | The workforce of the qualification-queue markets (HT1-H), held fixed while surplus unskilled workers become university graduates. |
-| 1791 | `EducationCheck.QUEUE_COLLEGE_HEADS` | `500` | The college holders in both qualification-queue markets (HT1-H), fewer than the college posts so their own-band reading is open. |
-| 1794 | `EducationCheck.QUEUE_COLLEGE_POSTS` | `1_000` | The ungated college posts in both qualification-queue markets (HT1-H), well below the queue once surplus graduates compete for them. |
-| 1797 | `EducationCheck.QUEUE_UNIVERSITY_POSTS` | `100` | The ungated university posts in both qualification-queue markets (HT1-H), few enough to leave most of the surplus graduates competing below. |
-| 1800 | `EducationCheck.QUEUE_UNIVERSITY_HEADS` | `2_000` | The university graduates in the surplus qualification market (HT1-H), leaving enough below their level to separate the two readings by over .15. |
+| 427 | `EducationCheck.BACK_PAY` | `100` | 13d's grant owed in arrears: a whole number of dollars, clear of a cent and of the town's cash. |
+| 1879 | `EducationCheck.QUEUE_WORKFORCE` | `4_000` | The workforce of the qualification-queue markets (HT1-H), held fixed while surplus unskilled workers become university graduates. |
+| 1882 | `EducationCheck.QUEUE_COLLEGE_HEADS` | `500` | The college holders in both qualification-queue markets (HT1-H), fewer than the college posts so their own-band reading is open. |
+| 1885 | `EducationCheck.QUEUE_COLLEGE_POSTS` | `1_000` | The ungated college posts in both qualification-queue markets (HT1-H), well below the queue once surplus graduates compete for them. |
+| 1888 | `EducationCheck.QUEUE_UNIVERSITY_POSTS` | `100` | The ungated university posts in both qualification-queue markets (HT1-H), few enough to leave most of the surplus graduates competing below. |
+| 1891 | `EducationCheck.QUEUE_UNIVERSITY_HEADS` | `2_000` | The university graduates in the surplus qualification market (HT1-H), leaving enough below their level to separate the two readings by over .15. |
 
 ## Fields (state)
 
@@ -133,7 +134,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 67 | 1950 | **type** `public class EducationCheck` | Verifies the schools: who gets taught, who is allowed to practise, and what it costs. |
+| 67 | 2041 | **type** `public class EducationCheck` | Verifies the schools: who gets taught, who is allowed to practise, and what it costs. |
 | 75 | 4 | `static void quietly(Runnable work)` |  |
 | 80 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 85 | 6 | `static BuildingsTemplate t(Game g, String name)` |  |
@@ -148,11 +149,13 @@
 | 284 | 7 | `static double[] priceTownHeads()` | The skilled heads of the hand-fed poor town (FS16): PRICE_TOWN_DIPLOMAS diploma-holders and a few above them. |
 | 293 | 11 | `static long[] priceTownPosts()` | The posts of the hand-fed poor town (FS16): 500 for the diploma-holders, and a few labouring and graduate ones. |
 | 320 | 53 | `static void tuitionGrantWithNobody()` | 13b. |
-| 374 | 1412 | `public static void main(String[] args) throws Exception` |  |
-| 1803 | 43 | `static void qualificationQueue()` | HT1-H: a queue caused by qualified surplus workers, with the less-qualified surplus beside it as a control. |
-| 1848 | 88 | `static void afterCostReturns()` | WG3: fee and stage changes must reach actual intake through the original curve. |
-| 1938 | 40 | `static void afterCostBinding() throws Exception` | WG3's actual Game binding, through construction, a month and a load, using scratch saves only. |
-| 1979 | 21 | `static void assertStudyBinding(Game game, String path)` |  |
-| 2002 | 6 | `static double journalLine(Game g, String label)` | Last month's journal line by its label, or NaN for none. |
-| 2009 | 7 | `static void cleanUp(Path root)` |  |
+| 384 | 41 | `static void wagesToAnEmptyRow()` | 13c. |
+| 436 | 26 | `static void backPayWithNobody()` | 13d. |
+| 463 | 1414 | `public static void main(String[] args) throws Exception` |  |
+| 1894 | 43 | `static void qualificationQueue()` | HT1-H: a queue caused by qualified surplus workers, with the less-qualified surplus beside it as a control. |
+| 1939 | 88 | `static void afterCostReturns()` | WG3: fee and stage changes must reach actual intake through the original curve. |
+| 2029 | 40 | `static void afterCostBinding() throws Exception` | WG3's actual Game binding, through construction, a month and a load, using scratch saves only. |
+| 2070 | 21 | `static void assertStudyBinding(Game game, String path)` |  |
+| 2093 | 6 | `static double journalLine(Game g, String label)` | Last month's journal line by its label, or NaN for none. |
+| 2100 | 7 | `static void cleanUp(Path root)` |  |
 
