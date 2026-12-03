@@ -45,7 +45,7 @@ public final class TradeRiver {
     /** The river's bands, built from the month's accounts and its goods (for the notes that name them). */
     public static Sankey of(ForeignAccounts fx, Sectors.TradeByGood goods) {
         Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).style(Sankey.Style.PANEL.withHeads(HEADS));
-        b.node(MONTH, "The month", 1, "PINNED", Sankey.Icon.CITY, null, false, "Every dollar that crossed the city's edge this month");
+        b.node(MONTH, "The month", 1, "TEXT_LABEL", Sankey.Icon.CITY, null, false, "Every dollar that crossed the city's edge this month");
 
         b.node(SOLD, SOLD, 0, "BUSINESS", Sankey.Icon.GLOBE, GOODS_DOOR, false, mostly(goods, true));
         b.flow(SOLD, MONTH, fx.getExports());

@@ -313,6 +313,19 @@ public final class SankeyPane extends Pane {
     public double viewWidth() { return width; }
     public double viewHeight() { return height; }
 
+    /** What the pane holds now, for the bench (KeptBench.partsOf): the bands, the boxes and the labels, then the heads. */
+    List<Node> parts() {
+        List<Node> out = new ArrayList<>(canvas.getChildren());
+        out.addAll(heads.getChildren());
+        return out;
+    }
+
+    /** A node's box as painted, for the bench's double-click (KeptBench.sankeyClick), or null. */
+    Rectangle boxNode(String key) {
+        for (Node n : canvas.getChildren()) if (n instanceof Rectangle r && key.equals(r.getUserData())) return r;
+        return null;
+    }
+
     /* ================================================================
        THE CAMERA'S MOVES
        ================================================================ */
