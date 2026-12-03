@@ -5,7 +5,7 @@ the judge. Fixed 2.5 / 13 / 149 / 39 / 447, every conservation/save law and
 M1/F1 hard stops remain unchanged. The orchestrator cleared the P1 record
 mend at 5920ef344 as the review's SHIP (2026-12-02, cbs-bus 085511-224).
 The authorized 80 against WM2's assigned 0.9.255 baseline is complete:
-80/80, native exit 0, M1/F1 all 10 PASS, zero audits/findings. The ALL
+80/80, native exit 0, M1/F1 all 10 PASS, zero audits/findings. The
 first ALL dry run completed with NEW reds and exit 1. ReloadCheck's five
 save/continuation identity failures block readiness; investigation and
 scratch rollback checks are in progress. The provisional marker stays.
@@ -80,6 +80,13 @@ That dry completed 291 gate-selected checks (272 pass/19 fail), with
 checks explain the registry count 293. The failed remote run is
 /home/jerus/cbs/runs/cbs-gate-LQ2-7a37HKao, not claimed green for reuse.
 The orchestrator directs attribution/mends and a new dry-run request.
+The isolated Reload controls pass with Luxury Retail rolled back and
+retain the same five failures with RB2 or OP2 rolled back. This identifies
+the exposing change, not yet the unsaved/re-derived input or its owner.
+All old mortgage principal bits match; the first mismatches are in new
+originations. No identity law is waived. The main-plus-Luxury Monetary
+control remains pending behind the box's heavy job; no partial or fallback
+result is called a verdict.
 
 ## changelog
 

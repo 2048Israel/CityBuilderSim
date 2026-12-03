@@ -2070,6 +2070,58 @@ findings also need attribution and valid owners. No shipped sweep id or
 unrelated queued owner will be borrowed. Keep the provisional marker;
 only when every line is mended or named ask for a new dry run.
 
+### Isolated Reload controls, 2026-12-03
+
+The three requested box controls finish, each running ReloadCheck alone:
+
+| Scratch treatment | Remote source commit | Native exit | Reading |
+|---|---|---:|---|
+| LQ2 production rolled back | fda59567dc5e1181e47e977e01f7083ff437381b | 0 | all assertions pass |
+| RB2 production rolled back | 200c482f345fd8803aecda93e686eb325c8c80ec | 4 | the same five continuation/identity assertions fail |
+| OP2 production rolled back | a20863a34b90861d500d3ffc21134ae51f91898a | 4 | the same five assertions fail |
+
+The LQ2 rollback restores LuxuryRetail, BuildingManager, SectorScreen and
+buildings.json from main 621594042. RB2's control makes the common value
+helper return gross value, restoring all its callers together. OP2 restores
+the three dormant-flag files. No control changes a harness law, comparison
+or threshold. These are private scratch branches, not changes to batch/LQ2.
+The Luxury Retail change exposes the failing state; this alone does not
+identify the defective field or establish whether its owner is LQ2 or a
+latent main path. No save check is waived.
+
+An OS-only observer captures ten stable OP2-rollback save bundles outside
+the temporary check directory before its ordinary cleanup. The kept box
+artifact is `/home/jerus/cbs/artifacts/LQ2-reload-trace/opoff-FPT18B`;
+the observer finishes naturally, and no observer remains. It calls no
+Game.save, changes no game state and writes no user save. At m1203 every
+old mortgage principal is bit-identical. All 279 differing principal
+arrays contain new contracts (uninsured 1149 and insured 1197); the full
+contract definitions themselves match. Inventory has 39 live entries
+versus 38 reloaded: the extra live entry is recipe 161, dwelling F,
+OUTBOUND ownership, quantity 6.046690277762632e-22. It arises after
+advancing; initial m1202 inventory contains no exact-zero row to prune.
+
+The first phase-localized numerical difference found so far precedes home
+origination: the bank's chosen deposit rate at fundToCover differs before
+household settlement. Tracing its unsaved or re-derived input continues.
+The packed-loan codec is lossless; neither a small float difference nor
+passing other save harnesses licenses relaxing identity. Initial whole-save
+equality before the first advance has not been established by ReloadCheck.
+
+The requested main-plus-Luxury-only MonetaryCheck is still pending behind
+SW3's ensemble. Direct check-box attempts that return 9 are infrastructure
+fallback refusals, not harness verdicts; the wrapper retries without a
+laptop JVM. Its terminal result will be recorded separately.
+
+For the forthcoming reality decision, official BLS releases report
+year-over-year CPI-U at 3.7% in October 2008 and 1.1% in November 2008,
+an adjacent-window difference of 2.6 percentage points ([October release](https://www.bls.gov/news.release/archives/cpi_11192008.htm),
+[November release](https://www.bls.gov/news.release/archives/cpi_12162008.htm)).
+This disproves a universal two-point limit for raw year-over-year CPI.
+MonetaryCheck instead compares pooled responses to differently timed
+shocks; those readings alone do not settle its law or authorize widening
+its bound. No assertion or model formula has changed.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
