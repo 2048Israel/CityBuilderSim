@@ -21842,70 +21842,70 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L553 the paid-offer census still accounts for its positive ghost input
   - L567 native paid order succeeds:
   - L568 native order enters the work queue:
-- **L642 a paid catalogue town commits sponsored sharing, native save and the next month (HCT1)**
-  - L653 native bootstrap advances a full production month
-  - L661 native month four has twelve actually completed houses and twenty-eight real sites
-  - L662 native city caused current recorded five-person sharing
-  - L667 new native shared target starts empty:
-  - L668 recorded native groups are the exact target contracts:
-  - L669 new shared target has its own exact sponsored funding and zero bill:
-  - L673 native acceptance is caused in new shared target cells, beyond aggregate sponsorship (groups
-  - L675 whole native scratch slot-ten save succeeds
-  - L676 native catalogue-aware load accepts the actual city
-  - L681 live and loaded cities each settle native month five
-  - L685 both settled months bill the same owner cell
-  - L686 both settled months record the same owner bills
-  - L687 both settled months pay the same owner bills
-  - L688 both settled months leave the same unpaid owner bills
-  - L689 settled live owner bills close
-  - L690 settled loaded owner bills close
-  - L691 native production continuation completes:
-- **L709 suitable placements before preferences; studios cannot take children**
-  - L713 all compatible households placed
-  - L713 child family receives family door
-  - L715 compact surplus does not erase family shortage
-  - L715 children never assigned a studio
-- **L717 full recurring budgets and premium vacancy**
-  - L722 ordinary home reserved for affordable household
-  - L723 wealthy family chooses space, finish and garden
-  - L724 unoccupied premium homes generate no bill
-  - L725 unaffordable vacancy has a reason
-  - L727 all recurring obligations count before a preference
-- **L729 retired accessibility and retained incumbents**
-  - L732 known accessibility wins for retired household
-  - L734 valid affordable incumbent remains
-  - L734 soft preference does not force a move
-  - L737 unaffordable incumbent can move
-- **L739 rationed fractional demand and genuinely equivalent ties**
-  - L742 equivalent demand split pro rata
-  - L742 larger equivalent demand gets its share
-  - L743 equivalent offers split pro rata
-  - L745 reversing input order changes no lease
-  - L747 budgets give no priority on a genuinely free offer
-  - L748 otherwise equivalent free guests split pro rata
-  - L750 partial placement is conserved
-  - L750 remaining demand counted once
-  - L752 count scaling creates no additional assignment rows
-  - L753 scaled equivalent allocation is still pro rata
-  - L757 decimal pro-rata quantities never exceed four physical homes
-  - L759 decimal allocations and residual demand conserve the source
-  - L765 incomparable ties rotate across months without enum entitlement
-- **L767 emergency crowding is explicit, suitable placements happen first**
-  - L768 smaller family home is emergency crowding
-  - L768 crowding still occupies one real door
-  - L769 emergency never bypasses adults-only rule
-  - L772 fixture adult softly prefers the family space
-  - L774 residual emergency reassignment preserves one normal placement
-  - L775 residual emergency reassignment places the large family
-  - L776 soft adult preference cannot strand a compatible family
-  - L777 adult moves to the compact normal door
-  - L778 large family uses the undersized family door explicitly
-  - L780 emergency reassignment is independent of input order
-  - L783 emergency does not evict a valid incumbent
-  - L784 incumbent's family door stays occupied by that incumbent
-  - L785 blocked family is counted when an incumbent cannot move
-  - L790 an incumbent's one-ULP remainder creates no extra normal mover
-  - L791 rounding residual eligibility never invents an incumbent or a door
+- **L649 a paid catalogue town commits sponsored sharing, native save and three more months (HCT1)**
+  - L659 native bootstrap advances a full production month
+  - L663 native first clearing has five actually completed paid houses and seven real House sites
+  - L664 native city caused current recorded five-person sharing
+  - L669 new native shared target starts empty:
+  - L670 recorded native groups are the exact target contracts:
+  - L671 new shared target has its own exact sponsored funding and zero bill:
+  - L675 native acceptance is caused in new shared target cells, beyond aggregate sponsorship (groups
+  - L677 whole native scratch slot-ten save succeeds
+  - L678 native catalogue-aware load accepts the actual city
+  - L684 live and loaded cities each settle native month
+  - L688 both settled cities bill the same owner cell
+  - L689 both settled cities record the same owner bills
+  - L690 both settled cities pay the same owner bills
+  - L691 both settled cities leave the same unpaid owner bills
+  - L692 settled live owner bills close
+  - L693 settled loaded owner bills close
+  - L695 native production continuation completes:
+- **L713 suitable placements before preferences; studios cannot take children**
+  - L717 all compatible households placed
+  - L717 child family receives family door
+  - L719 compact surplus does not erase family shortage
+  - L719 children never assigned a studio
+- **L721 full recurring budgets and premium vacancy**
+  - L726 ordinary home reserved for affordable household
+  - L727 wealthy family chooses space, finish and garden
+  - L728 unoccupied premium homes generate no bill
+  - L729 unaffordable vacancy has a reason
+  - L731 all recurring obligations count before a preference
+- **L733 retired accessibility and retained incumbents**
+  - L736 known accessibility wins for retired household
+  - L738 valid affordable incumbent remains
+  - L738 soft preference does not force a move
+  - L741 unaffordable incumbent can move
+- **L743 rationed fractional demand and genuinely equivalent ties**
+  - L746 equivalent demand split pro rata
+  - L746 larger equivalent demand gets its share
+  - L747 equivalent offers split pro rata
+  - L749 reversing input order changes no lease
+  - L751 budgets give no priority on a genuinely free offer
+  - L752 otherwise equivalent free guests split pro rata
+  - L754 partial placement is conserved
+  - L754 remaining demand counted once
+  - L756 count scaling creates no additional assignment rows
+  - L757 scaled equivalent allocation is still pro rata
+  - L761 decimal pro-rata quantities never exceed four physical homes
+  - L763 decimal allocations and residual demand conserve the source
+  - L769 incomparable ties rotate across months without enum entitlement
+- **L771 emergency crowding is explicit, suitable placements happen first**
+  - L772 smaller family home is emergency crowding
+  - L772 crowding still occupies one real door
+  - L773 emergency never bypasses adults-only rule
+  - L776 fixture adult softly prefers the family space
+  - L778 residual emergency reassignment preserves one normal placement
+  - L779 residual emergency reassignment places the large family
+  - L780 soft adult preference cannot strand a compatible family
+  - L781 adult moves to the compact normal door
+  - L782 large family uses the undersized family door explicitly
+  - L784 emergency reassignment is independent of input order
+  - L787 emergency does not evict a valid incumbent
+  - L788 incumbent's family door stays occupied by that incumbent
+  - L789 blocked family is counted when an incumbent cannot move
+  - L794 an incumbent's one-ULP remainder creates no extra normal mover
+  - L795 rounding residual eligibility never invents an incumbent or a door
 
 ## HousingDoorCheck.java - 20 labelled assertions
 

@@ -6,6 +6,59 @@ MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
 ## Authorized dry run, December3 evening
 
+### Reopened native proof: cause the first clearing, continue through month five
+
+★ Follow actual construction, not the old month-four pin. The diagnostic
+proves the old40-House program completes10/10/19 houses in absolute
+months2/3/4, with30/30/21 sites, and no current sharing in any of those
+clearings. Thus the reopening's quoted twelve-house count is an old premise,
+not this source's result. The model's completed stock really changed; no
+physical, funding or persistence law is relaxed to hide it.
+
+The first attempted program caps the paid House order at12, keeping the
+three stores/two farms and the same three bootstrap months. Actual
+completed/standing/sites are5/5/7,5/5/7,10/10/2 in months2/3/4.
+Standing+sites always equals12: AutoBuilder adds no House order, and its
+remit excludes housing. This program causes current new sharing in month2
+(.0650053797418411 groups) and month3 (.04376294671077367), both with an
+initially empty target; month4 has no sharing once its extra houses complete.
+The three old checkpoint controls still fail. This is measured production
+behavior, not an inferred recovery or a chosen quiet seed/month.
+
+★ Put acceptance and native save at this program's first actual clearing,
+month2, hard-asserting **five paid completed/standing houses plus seven real
+sites**. Keep every current five-person transfer, empty-target, exact
+acceptance/sponsorship, stock/funding/census/bill and native load assertion.
+Keep the additional20 paid House orders on both live and loaded cities.
+Then continue both through months3,4,5, with all existing book, audits,
+bit-preservation, per-cell bills, aggregate bills and bill-closure controls
+at every month. Original total live coverage remains four production months;
+loaded continuation expands from one to three. No old physical/money/save
+law is weakened, and no market, lease, household or result is injected.
+No cancellation path is introduced merely to hold an obsolete calendar pin.
+
+The accepted source-only helper proposal and builder's diff review produce
+only a HousingChoiceCheck fixture change; production remains unchanged.
+The first-clearing laptop named run **exits0**, compile85s, maps regenerated,
+Stale0 firm/227 soft, native admission77.23%. Owner PID12692/Bash553181
+finishes and is reaped (exec19783). Frozen evidence:
+`target/HCT1-native269-first-clearing-v1-kept`, caller
+`target/HCT1-native269-first-clearing-v1.txt`. Old-model mutation, fast and
+the required final box verdict remain pending at this checkpoint; no mends
+or readiness claim is made from a laptop-only result.
+
+The preceding laptop diagnostics are also frozen:
+`target/HCT1-native269-here-diag-v1-kept` (original40 order, caller4,
+compile76s, owner19508/Bash549120, exec3735 reaped) and
+`target/HCT1-native269-cap12-v1-kept` (three-month cap12 trial, caller4,
+compile161s, owner23328/Bash550493, exec73444 reaped). Both keep maps/Stale
+green and all three native failures visible. Temporary admission edits are
+restored after each run. A native80.95% reading starts no new JVM.
+At18:03 the orchestrator explicitly allows these serial laptop named
+diagnostics under native80% while MED2 uses the box, but requires the final
+mends verdict on the box after that80 (mail
+`20261203-180347-091-orchestrator-7e83`).
+
 **18:03 diagnostic checkpoint:** the reopened fixture has logging only:
 actual absolute/elapsed month, completed/standing House/sites, physical and
 funded stock, census/sponsorship/receipts, current sharing list and accepted

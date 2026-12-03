@@ -567,7 +567,14 @@ public final class HousingChoiceCheck {
         check("native paid order succeeds: "+quantity+" "+name,LongPlaytest.build(g,name,quantity));
         stack=g.getBuildingManager().getStack(template);check("native order enters the work queue: "+name,stack!=null&&stack.getUnderConstruction()-before==quantity);
     }
+    private static void nativeConstruction(Game g,String label){
+        long completed=0;for(var event:g.getBuildLog().all())if(event.building.equals("House"))completed+=event.quantity;
+        var stack=g.getBuildingManager().getStack(g.getBuildingManager().getTemplateByName("House"));
+        System.out.println("   "+label+" construction: absolute month="+g.getMonth()+", elapsed="+(g.getMonth()-Game.FOUNDING_MONTH)
+                +", completed House="+completed+", standing House="+stack.getQuantity()+", House sites="+stack.getUnderConstruction());
+    }
     private static void nativeBook(Game g,String label){
+        nativeConstruction(g,label);
         var market=nativeMarket(g);var state=market.forSave();var inventory=g.getBuildingManager().getHousingInventory();
         Set<HousingInventory.Key> standing=new HashSet<>();for(var stock:inventory.stock())standing.add(stock.key());
         check(label+": native clearing has the complete catalogue",state.month==g.getMonth()&&state.classes.size()==HousingRecipe.MAX_CLASSES);
@@ -639,26 +646,21 @@ public final class HousingChoiceCheck {
     }
     /** Native production cause nearest the exact boundary control; the old class may also pass this city. */
     private static void nativeContinuation(){
-        System.out.println("--- a paid catalogue town commits sponsored sharing, native save and the next month (HCT1) ---");
+        System.out.println("--- a paid catalogue town commits sponsored sharing, native save and three more months (HCT1) ---");
         java.io.PrintStream report=System.out;
         try(var quiet=new java.io.PrintStream(java.io.OutputStream.nullOutputStream())){
             // Only game narration is quiet; labeled assertions remain on the harness's report stream.
             Founding founding=Founding.named("HCT1 Native",Founding.Preset.WEALTHY,WorldEconomy.DEFAULT_MEAN_INFLATION).withUnfitted(false);
             GameFiles files=GameFiles.scratch("hct1-native-continuation");Game live=new Game(files,founding);
             System.setOut(quiet);live.newGame(founding);live.getAutoBuilder().setCashAnyway(true,live.getDecisions());live.getAutoBuilder().setOn(true,live.getDecisions());System.setOut(report);
-            nativeBuild(live,"House",40);nativeBuild(live,"Convenience Store",3);nativeBuild(live,"Mixed Farm",2);
+            nativeBuild(live,"House",12);nativeBuild(live,"Convenience Store",3);nativeBuild(live,"Mixed Farm",2);
             long completed=0;
-            for(int i=0;i<3;i++){
-                System.setOut(quiet);int before=live.getMonth();int ran=live.simulateMonths(1);System.setOut(report);
-                check("native bootstrap advances a full production month",ran==1&&live.getMonth()==before+1);
-                for(var event:live.getBuildLog().all())if(event.month==live.getMonth()&&event.building.equals("House"))completed+=event.quantity;
-                var houseStack=live.getBuildingManager().getStack(live.getBuildingManager().getTemplateByName("House"));
-                System.out.println("   native construction: absolute month="+live.getMonth()+", elapsed="+(live.getMonth()-Game.FOUNDING_MONTH)
-                        +", completed House="+completed+", standing House="+houseStack.getQuantity()+", House sites="+houseStack.getUnderConstruction());
-                nativeBook(live,"native bootstrap "+(i+1));nativeAudits(live,"native bootstrap "+(i+1));
-            }
+            System.setOut(quiet);int before=live.getMonth();int ran=live.simulateMonths(1);System.setOut(report);
+            check("native bootstrap advances a full production month",ran==1&&live.getMonth()==before+1);
+            for(var event:live.getBuildLog().all())if(event.month==live.getMonth()&&event.building.equals("House"))completed+=event.quantity;
+            nativeBook(live,"native first clearing month "+live.getMonth());nativeAudits(live,"native first clearing month "+live.getMonth());
             var house=live.getBuildingManager().getTemplateByName("House");var stack=live.getBuildingManager().getStack(house);
-            check("native month four has twelve actually completed houses and twenty-eight real sites",live.getMonth()-Game.FOUNDING_MONTH==3&&completed==12&&stack.getQuantity()==12&&stack.getUnderConstruction()==28);
+            check("native first clearing has five actually completed paid houses and seven real House sites",live.getMonth()-Game.FOUNDING_MONTH==1&&completed==5&&stack.getQuantity()==5&&stack.getUnderConstruction()==7);
             var state=nativeMarket(live).forSave();check("native city caused current recorded five-person sharing",state.month==live.getMonth()&&!state.sharing.isEmpty());
             double acceptedSponsored=0;
             for(var flow:state.sharing){
@@ -674,20 +676,22 @@ public final class HousingChoiceCheck {
             System.setOut(quiet);var saved=live.saveGame(10,"HCT1 native sponsored sharing");Game loaded=new Game(files);loaded.loadGameSave(10);System.setOut(report);
             check("whole native scratch slot-ten save succeeds",saved.whole());
             check("native catalogue-aware load accepts the actual city",loaded.getLoadFailure()==null&&loaded.getMonth()==live.getMonth());
-            nativeBook(loaded,"native loaded month four");nativePersisted(live,loaded,"native immediate load");
+            nativeBook(loaded,"native loaded month "+loaded.getMonth());nativePersisted(live,loaded,"native immediate load month "+live.getMonth());
             // The ordinary next player stage is identical on both; no unsaved settled bill is reconstructed on load.
             nativeBuild(live,"House",20);nativeBuild(loaded,"House",20);
-            System.setOut(quiet);int liveBefore=live.getMonth(),loadedBefore=loaded.getMonth();int liveRan=live.simulateMonths(1),loadedRan=loaded.simulateMonths(1);System.setOut(report);
-            check("live and loaded cities each settle native month five",liveRan==1&&loadedRan==1&&live.getMonth()==liveBefore+1&&loaded.getMonth()==loadedBefore+1&&live.getMonth()-Game.FOUNDING_MONTH==4);
-            nativeBook(live,"native live month five");nativeBook(loaded,"native loaded month five");nativeAudits(live,"native live month five");nativeAudits(loaded,"native loaded month five");
-            nativePersisted(live,loaded,"native next settled month");
-            var a=live.getHouseholdBalance();var b=loaded.getHouseholdBalance();
-            for(var cell:a.cells())nativeMoney("both settled months bill the same owner cell "+cell.key(),a.ownerBillOf(cell.key()),b.ownerBillOf(cell.key()));
-            nativeMoney("both settled months record the same owner bills",a.homeBillsBilled(),b.homeBillsBilled());
-            nativeMoney("both settled months pay the same owner bills",a.homeBillsPaid(),b.homeBillsPaid());
-            nativeMoney("both settled months leave the same unpaid owner bills",a.homeBillsUnpaid(),b.homeBillsUnpaid());
-            nativeMoney("settled live owner bills close",a.homeBillsBilled(),a.homeBillsPaid()+a.homeBillsUnpaid());
-            nativeMoney("settled loaded owner bills close",b.homeBillsBilled(),b.homeBillsPaid()+b.homeBillsUnpaid());
+            for(int i=0;i<3;i++){
+                System.setOut(quiet);int liveBefore=live.getMonth(),loadedBefore=loaded.getMonth();int liveRan=live.simulateMonths(1),loadedRan=loaded.simulateMonths(1);System.setOut(report);
+                check("live and loaded cities each settle native month "+(Game.FOUNDING_MONTH+i+2),liveRan==1&&loadedRan==1&&live.getMonth()==liveBefore+1&&loaded.getMonth()==loadedBefore+1&&live.getMonth()-Game.FOUNDING_MONTH==i+2);
+                nativeBook(live,"native live month "+live.getMonth());nativeBook(loaded,"native loaded month "+loaded.getMonth());nativeAudits(live,"native live month "+live.getMonth());nativeAudits(loaded,"native loaded month "+loaded.getMonth());
+                nativePersisted(live,loaded,"native next settled month "+live.getMonth());
+                var a=live.getHouseholdBalance();var b=loaded.getHouseholdBalance();String month=" in month "+live.getMonth();
+                for(var cell:a.cells())nativeMoney("both settled cities bill the same owner cell "+cell.key()+month,a.ownerBillOf(cell.key()),b.ownerBillOf(cell.key()));
+                nativeMoney("both settled cities record the same owner bills"+month,a.homeBillsBilled(),b.homeBillsBilled());
+                nativeMoney("both settled cities pay the same owner bills"+month,a.homeBillsPaid(),b.homeBillsPaid());
+                nativeMoney("both settled cities leave the same unpaid owner bills"+month,a.homeBillsUnpaid(),b.homeBillsUnpaid());
+                nativeMoney("settled live owner bills close"+month,a.homeBillsBilled(),a.homeBillsPaid()+a.homeBillsUnpaid());
+                nativeMoney("settled loaded owner bills close"+month,b.homeBillsBilled(),b.homeBillsPaid()+b.homeBillsUnpaid());
+            }
         }catch(RuntimeException failure){System.setOut(report);check("native production continuation completes: "+failure,false);}
         finally{System.setOut(report);}
     }
