@@ -191,9 +191,26 @@ final class LandScreen {
         shownWorldUsd = Double.NaN;
     }
 
-    /** Another city opened (UserInterface.leaveTheLastCity()): the best-N control's count is an order's. */
+    /** The term the funding page's bill card is quoted at, in months (UX16): the card's dropdown moves it; today's BUILD_NOTE_MONTHS until it does. */
+    int landBillMonths = GapFunding.defaultTerm(GapFunding.Way.BILL);
+
+    /** The term the funding page's bond card is quoted at, in years (UX16): the card's dropdown moves it; today's BUILD_BOND_YEARS until it does. */
+    int landBondYears = GapFunding.defaultTerm(GapFunding.Way.BOND);
+
+    /** Which paper card's term dropdown is unfolded on the funding page (UX16): the bill's or the bond's, null for neither. */
+    GapFunding.Way landTermOpen;
+
+    /** A funding page started afresh (UX16): today's two terms and no dropdown unfolded - what a new press opens it at, and a new city. */
+    void startFunding() {
+        landBillMonths = GapFunding.defaultTerm(GapFunding.Way.BILL);
+        landBondYears = GapFunding.defaultTerm(GapFunding.Way.BOND);
+        landTermOpen = null;
+    }
+
+    /** Another city opened (UserInterface.leaveTheLastCity()): the best-N control's count is an order's, and the funding page starts afresh. */
     void leaveCity() {
         nextCount = 5;
+        startFunding();
     }
 
     void showLandMenu() {
@@ -1422,6 +1439,8 @@ final class LandScreen {
      */
     void buyOrFund(List<Integer> ids) {
         if (ui.game.landNeedsFunding(ids)) {
+            // A new press (UX16): the funding page opens at today's two terms, even from the funding page itself (the map's card beside it).
+            startFunding();
             showLandFunding(ids);
             return;
         }
@@ -2635,9 +2654,12 @@ final class LandScreen {
             + "vault pays for the land. On the world's curve at each term: a dollar owed is "
             + "owed in dollars, whatever the currency does.";
 
-    /** One loan on the funding page, worded - what Pieces.offerCard() draws: its name, its (i), its quote, the rate's words and colour, its ending, its button (a Pieces.Press since 0.7.34: the purchase, and the paper under it) and what the button does, and how its figures are written. */
+    /**
+     * One loan on the funding page, worded - what Pieces.offerCard() draws: its name, its (i), its quote, the rate's words and colour, its ending, its button (a Pieces.Press since 0.7.34: the purchase, and the paper under it) and what the button does, and how its figures are written.
+     * `way` and `term` (UX16) are the cash path's paper and the term its card is quoted at, so the page keeps the card by its way and its dropdown names the term; null and 0 for a dollar loan, which has no dropdown.
+     */
     record Offer(String name, String info, DebtQuote quote, String rate, String tone, String ending, Pieces.Press action,
-                 Runnable issue, java.util.function.DoubleFunction<String> written) { }
+                 Runnable issue, java.util.function.DoubleFunction<String> written, GapFunding.Way way, int term) { }
 
     /** What the funding page's buttons buy (0.7.34): "Buy · D$1.0B" for a plot, "Buy 5 plots · D$9.8B" for several, in the money the toggle pays in. */
     String buyWords(List<Integer> ids) {
@@ -2648,46 +2670,67 @@ final class LandScreen {
 
     /**
      * The loans the funding page offers for these plots, in the build page's
-     * order - the bond, then the note: converting, in local money for the
-     * cash gap; from the vault, in dollars on the world's curve for the
+     * order - the bond, then the bill (the cash path's note, UX16): converting,
+     * in local money for the cash gap, each at the term its card's dropdown
+     * names (landBondYears, landBillMonths: today's 20 years and 6 months until
+     * the player picks another), quoted at the default cap as the page has
+     * always quoted and booked, through GapFunding, each rate line carrying the
+     * month's cost; from the vault, in dollars on the world's curve for the
      * vault's gap, or none while the window abroad is shut. Every figure is
      * the quote's; a button books exactly it, then buys the plots. Nothing is
-     * booked until one is pressed. Since 0.7.137 (batch M6) the quotes are
-     * LandMap.card()'s, the map's card's own, so the card and this page
-     * issue the same paper; with nothing to fund it offers none.
+     * booked until one is pressed. Since 0.7.137 (batch M6) the quotes at
+     * today's terms are LandMap.card()'s, the map's card's own, so the card and
+     * this page issue the same paper; with nothing to fund it offers none.
      */
     List<Offer> offers(List<Integer> ids) {
+        return offers(ids, landBillMonths, landBondYears, true);
+    }
+
+    /** The loans the map's card offers (UX16): the same two at today's terms, whatever the funding page's dropdowns were last set to, and without the month's cost, which the card says in its own line. */
+    List<Offer> cardOffers(List<Integer> ids) {
+        return offers(ids, GapFunding.defaultTerm(GapFunding.Way.BILL), GapFunding.defaultTerm(GapFunding.Way.BOND), false);
+    }
+
+    /** The loans for these plots at a bill of `billMonths` and a bond of `bondYears` (the cash path; the dollar loans have one term each), with the month's cost on each rate line when `monthly`. */
+    private List<Offer> offers(List<Integer> ids, int billMonths, int bondYears, boolean monthly) {
         Game game = ui.game;
         List<Offer> out = new ArrayList<>();
         String buy = buyWords(ids);
         LandMap.Card card = LandMap.card(game, ids);
         if (!card.funding()) return out;
         if (!game.isLandPaidFromVault()) {
-            double gap = card.gap();
-            DebtQuote bond = card.bond();
-            DebtQuote note = card.note();
-            out.add(new Offer(Game.BUILD_BOND_YEARS + "-year bond", null, bond,
-                    pct2(bond.marketRate()) + " yield  ·  " + pct2(bond.couponRate()) + " coupon",
+            // The land page has always quoted and booked at the default cap, and its bond and bill at today's terms are LandMap.card()'s own.
+            Auction.Cap cap = Auction.Cap.DEFAULT;
+            GapFunding.Quote bondQ = GapFunding.paper(game, GapFunding.Way.BOND, card.gap(), bondYears, cap);
+            GapFunding.Quote noteQ = GapFunding.paper(game, GapFunding.Way.BILL, card.gap(), billMonths, cap);
+            DebtQuote bond = bondQ.paper();
+            DebtQuote note = noteQ.paper();
+            String bondName = GapFunding.name(GapFunding.Way.BOND, bondYears);
+            String noteName = GapFunding.name(GapFunding.Way.BILL, billMonths);
+            out.add(new Offer(bondName, null, bond,
+                    pct2(bond.marketRate()) + " yield  ·  " + pct2(bond.couponRate()) + " coupon"
+                            + (monthly ? "  ·  " + money(bondQ.monthly()) + " a month" : ""),
                     rateColour(bond, game.getDebtManager()),
                     String.format("Paid over %d years: the coupon every month, then the whole %s at the end.",
                             bond.duration(), money(bond.faceValue())),
-                    new Pieces.Press(Pieces.Look.GO, buy, "issues the " + Game.BUILD_BOND_YEARS + "-year bond, then buys"),
+                    new Pieces.Press(Pieces.Look.GO, buy, "issues the " + bondName + ", then buys"),
                     () -> {
-                        game.handleLongBondForCash(gap, Game.BUILD_BOND_YEARS, game.issueLot("Term"));
-                        buyOnTheLoan(ids, "bond");
-                    }, Money::money));
-            out.add(new Offer(Game.BUILD_NOTE_MONTHS + "-month note", null, note,
-                    pct2(note.marketRate()) + " a year, taken as a discount",
+                        GapFunding.issue(game, bondQ, cap);
+                        buyOnTheLoan(ids, bondName);
+                    }, Money::money, GapFunding.Way.BOND, bondYears));
+            out.add(new Offer(noteName, null, note,
+                    pct2(note.marketRate()) + " a year, taken as a discount"
+                            + (monthly ? "  ·  " + money(noteQ.monthly()) + " a month, paid when it falls due" : ""),
                     rateColour(note, game.getDebtManager()),
                     String.format(game.getRollover().getMode() == Rollover.Mode.MANUAL
                                     ? "Falls due in %d months: the whole %s at once, out of the treasury."
                                     : "Falls due in %d months: the whole %s at once, refinanced then by the treasury's rollover.",
                             note.duration(), money(note.faceValue())),
-                    new Pieces.Press(Pieces.Look.GO, buy, "issues the " + Game.BUILD_NOTE_MONTHS + "-month note, then buys"),
+                    new Pieces.Press(Pieces.Look.GO, buy, "issues the " + noteName + ", then buys"),
                     () -> {
-                        game.handleTBillLogic(gap, Game.BUILD_NOTE_MONTHS, game.issueLot("Note"));
-                        buyOnTheLoan(ids, "note");
-                    }, Money::money));
+                        GapFunding.issue(game, noteQ, cap);
+                        buyOnTheLoan(ids, noteName);
+                    }, Money::money, GapFunding.Way.BILL, billMonths));
         } else if (game.foreignWindowOpen()) {
             double gapUsd = card.gap();
             DebtQuote bond = card.bond();
@@ -2702,7 +2745,7 @@ final class LandScreen {
                         game.handleForeignForCash("Term", gapUsd, Game.BUILD_BOND_YEARS,
                                 ham.citybuildersim.BondMarket.issueLot(game, "Term", "USD"), true);
                         buyOnTheLoan(ids, "dollar bond");
-                    }, Money::usd));
+                    }, Money::usd, null, 0));
             out.add(new Offer(Game.BUILD_NOTE_MONTHS + "-month dollar note", ABROAD_INFO, note,
                     pct2(note.marketRate()) + " a year, taken as a discount",
                     rateColour(note, game.getDebtManager()),
@@ -2713,7 +2756,7 @@ final class LandScreen {
                         game.handleForeignForCash("Note", gapUsd, Game.BUILD_NOTE_MONTHS,
                                 ham.citybuildersim.BondMarket.issueLot(game, "Note", "USD"), true);
                         buyOnTheLoan(ids, "dollar note");
-                    }, Money::usd));
+                    }, Money::usd, null, 0));
         }
         return out;
     }
@@ -2724,6 +2767,9 @@ final class LandScreen {
             showLandMenu();
             return;
         }
+        // Coming from another screen is a new press (the office's Buy, the map's card, the Build tab's land shortcut): the page starts at today's
+        // two terms (UX16). Drawn again from itself - a month landing, a term picked - it is the page as it stands, and keeps them.
+        if (!"showLandFunding".equals(ui.currentScreen)) startFunding();
         // Kept (KP2): drawn over last time's nodes on a redraw (a month landing), as the office is.
         ui.keepMenu("showLandFunding", () -> showLandFunding(ids), pool, () -> drawFunding(ids));
     }
@@ -2752,17 +2798,22 @@ final class LandScreen {
         VBox column = PanelPieces.column();
         column.getChildren().add(Kept.scope("summary", () -> fundingSummary(f)));
         column.getChildren().add(Kept.scope("ways head", () -> PanelPieces.heading(
-                vaultPays ? "WAYS TO PAY" : "TWO WAYS TO BORROW IT", null, "each books exactly the quote on its card, then buys")));
+                vaultPays ? "WAYS TO PAY" : "WAYS TO PAY IT", null, "each books exactly the quote on its card, then buys")));
         column.getChildren().add(Kept.scope("offers", () -> {
             List<javafx.scene.Node> cards = new ArrayList<>();
-            for (Offer o : offers(ids)) cards.add(Kept.scope(o.name(), () -> loanCard(o)));
+            // The papers keyed by their way, not their name, so a term picked keeps the card's nodes (and its dropdown's) as they were (UX16).
+            for (Offer o : offers(ids)) cards.add(Kept.scope(cardKey(o), () -> loanCard(o, ids)));
             if (vaultPays) {
                 if (!game.foreignWindowOpen()) cards.add(Kept.scope("shut", this::shutCard));
                 if (game.landTopUpCovers(ids)) cards.add(Kept.scope("top up", () -> topUpCard(ids)));
                 else if (!game.foreignWindowOpen()) cards.add(Kept.scope("not even cash", this::notEvenCashCard));
+            } else {
+                GapFunding.Quote overdraft = overdraft(ids);
+                cards.add(Kept.scope(GapFunding.Way.OVERDRAFT, () -> overdraftCard(ids, overdraft)));
             }
             return PanelPieces.cards(true, 3, cards);
         }));
+        if (!vaultPays) column.getChildren().add(Kept.scope("more", () -> fundingMore(ids, true)));
         Button cancel = Kept.of(Button.class, Button::new);
         cancel.setText("Cancel");
         Kept.give(cancel.onActionProperty(), e -> showLandMenu());
@@ -2770,10 +2821,92 @@ final class LandScreen {
         ui.setPage(PanelPieces.page(PanelPieces.body(ui, column)));
     }
 
-    /** One loan of the funding page as its card: the offer's words and figures, its button, and the red line where the auction sold too little. */
-    private VBox loanCard(Offer o) {
+    /** One loan of the funding page as its card: the offer's words and figures, its button, and the red line where the auction sold too little; a cash paper's card carries its term's dropdown under its name (UX16). */
+    private VBox loanCard(Offer o, List<Integer> ids) {
         return coverCash(offerCard(o.name(), o.info(), o.quote(), o.rate(), o.tone(), o.ending(), o.action(), Icons.LAND, Palette.BUILDING,
-                o.issue(), o.written()), o.quote());
+                o.issue(), o.written(), o.way() == null ? null : termPicker(o, ids)), o.quote());
+    }
+
+    /** What a card is kept by (UX16): a cash paper by its way, so a term picked keeps the card's nodes; a dollar loan by its name, as it was. */
+    private static Object cardKey(Offer o) {
+        return o.way() == null ? o.name() : o.way();
+    }
+
+    /**
+     * The term dropdown on a cash paper's card (UX16; Build's termPicker() on the land office's page): the card's terms (GapFunding.terms()) in the
+     * bill's months or the bond's years, the one quoted lit. A press on it unfolds or folds its row, a press on a term quotes the card at it; both
+     * draw the funding page again as it stands (showLandFunding(): the page it is drawn from keeps its terms), and which is unfolded and which terms
+     * are picked are the screen's (landTermOpen, landBillMonths, landBondYears).
+     */
+    private javafx.scene.Node termPicker(Offer o, List<Integer> ids) {
+        GapFunding.Way way = o.way();
+        int[] terms = GapFunding.terms(way);
+        String[] names = new String[terms.length];
+        int picked = 0;
+        for (int i = 0; i < terms.length; i++) {
+            names[i] = terms[i] + (way == GapFunding.Way.BILL ? " months" : " years");
+            if (terms[i] == o.term()) picked = i;
+        }
+        boolean open = landTermOpen == way;
+        return termDropdown(names, picked, open, () -> {
+            landTermOpen = open ? null : way;
+            showLandFunding(ids);
+        }, i -> {
+            if (way == GapFunding.Way.BILL) landBillMonths = terms[i];
+            else landBondYears = terms[i];
+            landTermOpen = null;
+            showLandFunding(ids);
+        });
+    }
+
+    /** The overdraft the funding page offers as a card of its own (UX16): what these plots add to it past the cash, the room left under the central bank's ceiling, its rate and a month's cost, from the model. */
+    GapFunding.Quote overdraft(List<Integer> ids) {
+        return GapFunding.overdraft(ui.game, ui.game.landPriceLocal(ids));
+    }
+
+    /** The funding page's overdraft card (UX16), as Build's: the figures of the quote, and its button - the plots bought on the overdraft, or why they cannot be. */
+    private VBox overdraftCard(List<Integer> ids, GapFunding.Quote q) {
+        boolean covers = q.covers();
+        Pieces.Press press = covers ? new Pieces.Press(Pieces.Look.GO, buyWords(ids), "buys on the overdraft")
+                : q.room() > 0 ? new Pieces.Press(Pieces.Look.HELD, "Short of room by " + money(q.gap() - q.room()),
+                        "the central bank's ceiling leaves " + money(q.room()))
+                : new Pieces.Press(Pieces.Look.HELD, "The central bank advances no more", "its ceiling is reached");
+        Pieces.ActionButton go = actionButton(Icons.LAND, Palette.BUILDING, ACTION_TALL, press, covers ? () -> buyOnTheOverdraft(ids) : null);
+        List<String[]> lines = List.of(
+                new String[] {"Adds to the overdraft", money(q.gap()), Palette.TEXT_BODY},
+                new String[] {"Room left under the central bank's ceiling", money(q.room()), covers ? Palette.TEXT_BODY : Palette.BAD});
+        return figuresCard("The overdraft", BuildScreen.OVERDRAFT_INFO, pct2(q.rate()) + " a year, the policy rate  ·  " + money(q.monthly()) + " a month",
+                Palette.TEXT_BODY, lines, "No term and nothing issued: it stays on the treasury's overdraft until the treasury's cash repays it.", go);
+    }
+
+    /**
+     * Under the funding page's cards, what is not paper (UX16): "Only what the cash covers", the first plots in turn the cash pays for with
+     * nothing borrowed (Game.landCovered(), bought as the office's own Buy buys them), held with its reason when the cash covers none; and the
+     * borrow screen with the gap filled in, "More ways to borrow ›", a bond at the card's term sized to raise it. Side by side on the wide
+     * page, one under the other in the panel (`narrow`).
+     */
+    private javafx.scene.Node fundingMore(List<Integer> ids, boolean narrow) {
+        Game game = ui.game;
+        List<Integer> covered = game.landCovered(ids);
+        Pieces.Press press = covered.isEmpty()
+                ? new Pieces.Press(Pieces.Look.HELD, "Only what the cash covers", "the cash covers none of them")
+                : new Pieces.Press(Pieces.Look.CHOOSE, "Buy " + covered.size() + " of " + ids.size() + " plots · "
+                        + paid(game.landPriceLocal(covered), covered.size()) + ", nothing borrowed", "only what the cash covers");
+        Pieces.ActionButton cashOnly = actionButton(Icons.LAND, Palette.BUILDING, ACTION_TALL, press,
+                covered.isEmpty() ? null : () -> buyOrFund(covered));
+        HBox.setHgrow(cashOnly, Priority.ALWAYS);
+        cashOnly.setMaxWidth(Double.MAX_VALUE);
+        HBox door = doorPill("More ways to borrow", Icons.FINANCES, Palette.MONEY,
+                () -> ui.openBorrowFor(GapFunding.moreAsk(game, game.landCashGap(ids), landBondYears, Auction.Cap.DEFAULT)));
+        if (narrow) {
+            VBox stack = Kept.column(Palette.GAP_LOOSE, cashOnly, door);
+            stack.setMaxWidth(Double.MAX_VALUE);
+            return stack;
+        }
+        HBox more = Kept.row(Palette.GAP_LOOSE, cashOnly, door);
+        more.setAlignment(Pos.CENTER_LEFT);
+        more.setMaxWidth(Double.MAX_VALUE);
+        return more;
     }
 
     /** The red card for a vault paying while nobody abroad will lend the dollars: why, and that only what the city holds can pay. */
@@ -2808,16 +2941,21 @@ final class LandScreen {
         Funding f = funding(ids);
         VBox summary = Kept.scope("summary", () -> fundingSummary(f));
         page.getChildren().addAll(summary, Kept.scope("ways head", () -> sectionHead(
-                vaultPays ? "WAYS TO PAY" : "TWO WAYS TO BORROW IT",
+                vaultPays ? "WAYS TO PAY" : "WAYS TO PAY IT",
                 hint("each books exactly the quote on its card, then buys"))));
 
-        // The offers: a scope a loan, by its name ("10-year bond"), and one each for the cards beside them.
+        // The offers: a scope a loan - a cash paper by its way, so a term picked keeps the card's nodes (UX16); a dollar loan by its name - and one each for the cards beside them.
         javafx.scene.layout.GridPane offers = Kept.scope("offers", () -> {
             javafx.scene.layout.GridPane grid = equalColumns(3, TILE_GAP);
             List<Offer> loans = offers(ids);
             for (int i = 0; i < loans.size(); i++) {
                 Offer o = loans.get(i);
-                grid.add(Kept.scope(o.name(), () -> loanCard(o)), i, 0);
+                grid.add(Kept.scope(cardKey(o), () -> loanCard(o, ids)), i, 0);
+            }
+            if (!vaultPays) {
+                // The third card on the cash path (UX16): the overdraft, as far as the central bank advances.
+                GapFunding.Quote overdraft = overdraft(ids);
+                grid.add(Kept.scope(GapFunding.Way.OVERDRAFT, () -> overdraftCard(ids, overdraft)), loans.size(), 0);
             }
             if (vaultPays) {
                 if (!game.foreignWindowOpen()) {
@@ -2834,6 +2972,7 @@ final class LandScreen {
             return grid;
         });
         page.getChildren().add(offers);
+        if (!vaultPays) page.getChildren().add(Kept.scope("more", () -> fundingMore(ids, false)));
 
         Button cancel = Kept.of(Button.class, Button::new);
         cancel.setText("Cancel");
@@ -2911,8 +3050,17 @@ final class LandScreen {
      * which should not happen - one red card says so, in the office's frame.
      */
     private void buyOnTheLoan(List<Integer> ids, String paper) {
+        drawAfterBuying(ids, paper, buyTheLand(ids));
+    }
+
+    /** The buying of buyOnTheLoan(), with nothing drawn (UX16): what the purchase is measured against is remembered, the plots are bought as each button buys them, and how many were bought is returned. */
+    private int buyTheLand(List<Integer> ids) {
         rememberBeforeBuying();
-        int bought = ui.game.buyLandParcels(ids);
+        return ui.game.buyLandParcels(ids);
+    }
+
+    /** The drawing of buyOnTheLoan() (UX16): the office when every plot was bought, the red card for what was not. */
+    private void drawAfterBuying(List<Integer> ids, String paper, int bought) {
         if (bought >= ids.size()) {
             showLandMenu();
             return;
@@ -2925,6 +3073,16 @@ final class LandScreen {
         showFellShort(paper, bought, asked);
     }
 
+    /**
+     * The plots bought on the overdraft (UX16): only the buying goes inside the allowance (Game.onTheOverdraft(), the cash let under by the
+     * central bank's room for these plots alone), and the page it then draws - the office, or the red card - outside it. Nothing is issued, so
+     * the overdraft is drawn at the month's turn, as every overdraft is.
+     */
+    private void buyOnTheOverdraft(List<Integer> ids) {
+        int bought = ui.game.onTheOverdraft(() -> buyTheLand(ids));
+        drawAfterBuying(ids, GapFunding.name(GapFunding.Way.OVERDRAFT, 0), bought);
+    }
+
     /** The page for when the city fell short, kept as the funding page is: what buyOnTheLoan() opens, and the walk's pictures and checks. */
     void showFellShort(String paper, int bought, int asked) {
         ui.keepMenu("showLandFellShort", () -> showFellShort(paper, bought, asked), pool, () -> drawFellShort(paper, bought, asked));
@@ -2932,8 +3090,8 @@ final class LandScreen {
 
     /**
      * The page for when the city fell short, put in the window through setPage(): what keepMenu runs as a
-     * kept draw, and what KeptBench runs kept and built new. `paper` is the loan taken ("bond", "note") or
-     * null for the vault's dollars with the rest converted; `bought` of `asked` plots were bought.
+     * kept draw, and what KeptBench runs kept and built new. `paper` is the loan taken ("20-year bond", "6-month bill",
+     * "dollar bond"), "the overdraft" (UX16) or null for the vault's dollars with the rest converted; `bought` of `asked` plots were bought.
      */
     void drawFellShort(String paper, int bought, int asked) {
         // UX9: the panel's form beside the map, and today's page, each in a scope of its own.
@@ -2968,6 +3126,14 @@ final class LandScreen {
 
     /** What the city fell short with, as the red card says it: the paper issued, how many plots were bought of those asked, and that nothing more was spent. */
     private VBox fellShortCard(String paper, int bought, int asked) {
+        // The overdraft is a word of its own, "the overdraft" (UX16): it brings no cash in, so what is said of it is not a loan's.
+        if (GapFunding.name(GapFunding.Way.OVERDRAFT, 0).equals(paper)) {
+            return alert(bought == 0 ? "The overdraft would not carry it" : "The overdraft would not carry it all",
+                    String.format("The plots were bought on the overdraft, and the central bank's room did not hold all of them. "
+                                    + "%d of %d plot%s bought: the rest still cost more than the city could pay. "
+                                    + "Nothing beyond the plots bought was spent.",
+                            bought, asked, asked == 1 ? "" : "s"));
+        }
         return alert(paper == null ? "The land is not bought" : "The money is in, the land is not",
                 String.format("%s%d of %d plot%s bought: the rest still cost more than the city "
                                 + "held. Nothing beyond %s was spent.",
@@ -3083,7 +3249,7 @@ final class LandScreen {
                 other, one ? (NO_DRY.equals(row.perKm2()) ? "—" : row.perKm2()) : c.dryKm2() > 0 ? priceInToggle(c.usd() / c.dryKm2()) : "—",
                 cash, c.funding() ? Palette.BAD : Palette.TEXT_BODY, c.funding(),
                 new Pieces.Press(Pieces.Look.GO, "Buy " + title + " · " + price, "Enter"),
-                c.funding() ? offers(c.ids()) : List.<Offer>of(),
+                c.funding() ? cardOffers(c.ids()) : List.<Offer>of(),
                 c.funding() && vault && !g.foreignWindowOpen() ? g.foreignWindowReason() : null,
                 blocks, chipped ? draftIds : List.<Integer>of(), ground);
     }

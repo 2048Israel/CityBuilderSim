@@ -122,6 +122,8 @@ public final class PagePictures {
         out.add(new Page("land", () -> ui.pressRail("land")));
         // The funding page for the best five (the office itself where the city can pay them) and the page for when the city fell short (UX9).
         out.add(new Page("land-funding", () -> { ui.pressRail("land"); ui.landScreen.showLandFunding(g.nextLandParcels(5)); }));
+        // (UX16) ...and the same page for plots the town is short for, the bond's dropdown unfolded on the bond at 10 years and the bill moved to 12 months.
+        out.add(new Page("land-funding-term", () -> landFunding(ui, g, 12, 10, GapFunding.Way.BOND)));
         out.add(new Page("land-short", () -> { ui.pressRail("land"); ui.landScreen.showFellShort("bond", 2, 5); }));
         out.add(new Page("people", () -> ui.pressRail("population")));
         out.add(new Page("people-household", () -> { ui.pressRail("population"); ui.peopleScreen.showHouseholdMenu(); }));
@@ -233,6 +235,24 @@ public final class PagePictures {
         ham.citybuildersim.Debt longest = null;
         for (ham.citybuildersim.Debt d : g.getDebtManager().getDebt()) if (longest == null || d.getMaturityMonth() > longest.getMaturityMonth()) longest = d;
         return longest;
+    }
+
+    /**
+     * The land office's funding page for the best plots the city's cash does not cover (UX16), quoted at the terms asked and with the dropdown of
+     * `open` unfolded (null for none). The cash is not set from here: from five plots the count grows one at a time until the page would open
+     * (the cash is short of them), so the page is the one a short purchase opens. The page is opened once, from the office, which starts it at
+     * today's terms, and drawn again as it stands with the terms set.
+     */
+    private static void landFunding(UserInterface ui, Game g, int billMonths, int bondYears, GapFunding.Way open) {
+        ui.pressRail("land");
+        List<Integer> ids = g.nextLandParcels(5);
+        for (int n = 6; !g.landNeedsFunding(ids) && ids.size() == n - 1 && n <= 60; n++) ids = g.nextLandParcels(n);
+        System.out.println("land funding: " + ids.size() + " plots, short by " + g.landCashGap(ids) + " (cash " + g.getCash() + ")");
+        ui.landScreen.showLandFunding(ids);
+        ui.landScreen.landBillMonths = billMonths;
+        ui.landScreen.landBondYears = bondYears;
+        ui.landScreen.landTermOpen = open;
+        ui.landScreen.showLandFunding(ids);
     }
 
     /**
