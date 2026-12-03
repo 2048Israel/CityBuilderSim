@@ -226,6 +226,17 @@ REV-PFR1 gave SHIP on the cap (03:14) with three P3s, no further look needed, al
 - Runs (laptop, batch-check, 03:20-03:50): HaulageCheck 143 OK, RailCheck, QuayRailCheck, IslandRailCheck, HomeRailCheck,
   LandlordPortCheck, Forms1900Check, PlantFreightCheck 47 green.
 
+## Merging MTI1 (0.9.263): the trade record's bridge
+
+MTI1 brought `TradeFoot`, the partners' trade record bridged to the accounts: partners - afterTheStrike +
+lastMonthsLate + services = accounts, the services being what the city buys abroad with no good behind it. The
+accounts' imports now hold the plants' outside haulage (P2: `setUtilityImports()`), and no partner counts it, so the
+bridge would have come up short by it in any month the plants' fuel passed the trucks. `TradeFoot.of()` adds
+`getFuelFreightAbroad()` to the services bought, beside the plants' upkeep (its javadoc too). PlantFreightCheck section 7
+asserts the bridge holds in the outside-haulage month (`PartnersCheck.bridgeFails`), the haulage among the services.
+RED BY MUTATION (TradeFoot without the term, run and restored): 1 of 48 red, month 10 bought side not bridging by
+0.5888k, the month's outside haulage (0.588809234k). Only generated docs conflicted in the merge.
+
 ## Where it stands
 
 Mends at 2df53ef05 mailed 2026-12-03 01:33; REV-PFR1 found no defect to hold the gate (01:45) and asked items 2-5,

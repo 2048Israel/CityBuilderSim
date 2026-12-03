@@ -1,4 +1,4 @@
-# PlantFreightCheck.java - 483 lines · 19 methods · 5 constants · harnesses
+# PlantFreightCheck.java - 489 lines · 19 methods · 5 constants · harnesses
 
 `ham/citybuildersim/PlantFreightCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -27,13 +27,13 @@
 >      their legs and the mine its cut share, the money conserving. Dealt like a works, the plants took the shortfall and moved free.
 >   7. THE PLANTS' FUEL PAST THE TRUCKS IS HIRED OUTSIDE (REV-PFR1 P2): a fleet of half the plants' standing demand carries its capacity, all of it
 >      the plants', and no sector's; the rest of their legs is billed at the same tonne's price as outside haulage, paid abroad: its own TRADE line
->      in the money audit, which closes.
+>      in the money audit, which closes, and a service in the trade record's bridge to the accounts (TradeFoot).
 > 
 > Every expected figure is the model's own constant or getter; the fixture is PowerPriceCheck's coal town (the plants burn the coal of
 > the city's own mine, and no works buys coal), and it CAUSES its condition: the harness asserts the plants bought coal at home before
 > a section reads a figure.
 
-**Uses:** [PowerPriceCheck](PowerPriceCheck.md) (33), [Good](Good.md) (25), [Haulage](Haulage.md) (22), [Trade](Trade.md) (14), [Game](Game.md) (9), [MoneyAudit](MoneyAudit.md) (9), [Freight](Freight.md) (8), [Sector](Sector.md) (8), [UtilitiesHandler](UtilitiesHandler.md) (3), [PortDivision](PortDivision.md) (3), [Sectors](Sectors.md) (2), [Traffic](Traffic.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [Shipper](Shipper.md) (1)
+**Uses:** [PowerPriceCheck](PowerPriceCheck.md) (33), [Good](Good.md) (25), [Haulage](Haulage.md) (22), [Trade](Trade.md) (14), [Game](Game.md) (9), [MoneyAudit](MoneyAudit.md) (9), [Freight](Freight.md) (8), [Sector](Sector.md) (8), [UtilitiesHandler](UtilitiesHandler.md) (3), [PortDivision](PortDivision.md) (3), [Sectors](Sectors.md) (2), [TradeFoot](TradeFoot.md) (2), [Traffic](Traffic.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [Shipper](Shipper.md) (1), [PartnersCheck](PartnersCheck.md) (1)
 
 ## Sections
 
@@ -77,7 +77,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 43 | 441 | **type** `public class PlantFreightCheck` | The power plants' fuel pays its freight, through the game's own month (PFR1, 2026-12-02): the coal and oil the utility burns were drawn from the market with no buyer's row (Game.buyPowerFuel()), so no haul was paid, c... |
+| 43 | 447 | **type** `public class PlantFreightCheck` | The power plants' fuel pays its freight, through the game's own month (PFR1, 2026-12-02): the coal and oil the utility burns were drawn from the market with no buyer's row (Game.buyPowerFuel()), so no haul was paid, c... |
 | 53 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 59 | 1 | `static void check(String label, boolean ok)` |  |
 | 62 | 3 | `static boolean near(double a, double b, double tol)` | Whether two figures agree to tol of the larger. |
@@ -138,9 +138,9 @@
 | 356 | 6 | `static double legsOf(Game g, Shipper s)` | A sector's city-leg tonnes of the rows it holds now, at the shares in force: what the next haul bills it. |
 | 363 | 75 | `static void firstAndWhole()` |  |
 
-### 7 (lines 439-483)
+### 7 (lines 439-489)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 444 | 39 | `static void pastTheTrucks()` |  |
+| 444 | 45 | `static void pastTheTrucks()` |  |
 
