@@ -162,6 +162,19 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
 - The evicted who leave the city take their children with them.
 - The newcomers' children are placed with their adults: the orphan section holds next to none.
 
+## REV-HF1's NOT YET on 6e43f089f (12-03 06:40), mended in this order
+1. P1 Game.java:17548 clearTypedHousing's currentIncome with HouseholdBalance.java:774-781: the housing bid prices every
+   grown-up of a working cell at a full net wage, the out of work at the table too; line 781 takes `scheduled` whenever
+   finite. Mend: netWages*earningWeight*(1 - families.outOfWorkAtTable(shape)) + grownUps*atTable*(tier's table EI /
+   accounts.getOutOfWorkAtTable(tier)). Check: a Game fixture with a layoff, a working cell's housing income = its
+   earners' net wages + its table benefit, red on 6e43f089f. Fix the notes' "their figures move a little, not their totals".
+2. P2 ORB1's release unbounded: a law, red by `wanted` doubled (FamilyModel ~841): every adult let go is placed with a
+   child that month (the alone shapes fall by letGo, the child shapes' adults rise by takingIn, none left to build()).
+3. P3 HousingMarket.java:929/933/946: `workers` counts every housed out-of-work adult; count the employed, or say so.
+4. P3 HouseholdMemoryCheck ~218: a memory-path fixture short of young adults that causes the young's offer.
+- Reality: Wiemers (2014, Demography 51(6), SIPP, doi 10.1007/s13524-014-0347-0).
+- Then mail "HF1 mends at <commit>"; the reviewer's SHIP on the delta is the go for the 80.
+
 ## Where HF1 stands (2026-12-02 16:17, the laptop taken until 21:30)
 - Code final at 2b2f4915c; origin/main 0.9.256 (CRL2) merged at c215033b2, generated docs regenerated; `--fast` green on it.
 - The named nine (DeathRecord, HouseholdMemory, Ashbourne, Population, Outside, Education, SaveFile, HouseholdStage,
