@@ -1828,6 +1828,18 @@ This guard must not replace the active short-check memory shims. It is
 preparation only: no ensemble, dry run or `--pick` suite starts. The helper
 and owned fast job finish; the provisional marker remains pending box go.
 
+The first post-merge pick reports 777 changed files rather than 43. A
+delegated diff audit finds exactly **734 date-only map pages**: the box's
+CodeMap stamp is 2026-12-03 UTC, the laptop's 2026-12-02. All 15 own source
+blobs match the pre-merge branch. ★ Restore only maps whose bytes become
+identical to main after normalizing that one CodeMap date line; retain all
+14 substantive map differences and aggregate generated documents. The
+metadata-only cleanup restores 734 pages and returns the meaningful diff
+to 43 files. It changes no source, fixture, result or line-number mapping;
+no JVM or harness repeat is warranted. The metadata pick still requires
+ALL, 293 harnesses, with money review for TreasuryFund. Its guard-based
+box-only launch protocol is retained in `target/LQ2-ensemble-next.md`.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
