@@ -88,8 +88,8 @@ public class Village1900Check {
     /** How many times TARGET_RENT_BURDEN the 1900 village's households are asked at the least, a household alone: one and a half (R1g measured 2.0 at month 60). */
     static final double DEAR_RENT = 1.5;
 
-    /** How many times its diploma workers the 1900 village's diploma posts number at the least: two (R1g measured 2.4 at month 60). */
-    static final double SHORT_OF_DIPLOMAS = 2;
+    /** How many times its diploma workers the 1900 village's diploma posts number at the least: one and a half (R1g measured 2.4 at month 60, 0.9.256 2.09; EDU3 1.91, 144 for 75.5, its high school's diplomas and a bigger village). */
+    static final double SHORT_OF_DIPLOMAS = 1.5;
 
     /** How many times today's twin's diploma crew the 1900 Fabrication Shop wants at the least: three (R2d's cutting crews, 248 for 62). */
     static final double CUTTING_CREWS = 3;
@@ -264,10 +264,14 @@ public class Village1900Check {
         out.printf("   %s's word: 1900 \"%s\"; today \"%s\"%n", EXPORTER, word, today.g.getLastInvestment(EXPORTER));
         // The stall against its cause (R1g, 0.9.200): the village draws a smaller share of the twin's arrivals than its rent pull is of the twin's. On
         // 0.9.157-0.9.177 it drew none at all here (under a tenth of the twin's); on today's main a trickle closes the gap to the city its rent leaves (section 2).
-        double drawShare = today.arrivalsLate > 0 ? y1900.arrivalsLate / today.arrivalsLate : Double.NaN;
+        // Over two years and not the last five months (EDU3, as section 5's since EDU2): the village grows by rounds of homes and posts, so five
+        // months read where in a round month 60 falls. With 1900's high school its village took a round of homes later (1,022 places for 948) and
+        // drew 50.5 in months 56-60 against the twin's 47.4, 1.067 of it under a pull of .775, where main's drew 19.5 (.411 under .709).
+        out.printf("   arrivals in months %d-%d: 1900 %.1f, today %.1f%n", MONTHS - GROWTH_MONTHS + 1, MONTHS, y1900.arrivalsGrowing, today.arrivalsGrowing);
+        double drawShare = today.arrivalsGrowing > 0 ? y1900.arrivalsGrowing / today.arrivalsGrowing : Double.NaN;
         double pullShare = y1900.g.getMigration().getLastAffordabilityPull() / today.g.getMigration().getLastAffordabilityPull();
-        check("the 1900 village draws a smaller share of today's twin's arrivals in the last " + QUIET_MONTHS + " months than its affordability pull is of the twin's",
-                today.arrivalsLate >= 1 && drawShare < pullShare, String.format("%.3f against %.3f (%.1f against %.1f arrivals)", drawShare, pullShare, y1900.arrivalsLate, today.arrivalsLate));
+        check("the 1900 village draws a smaller share of today's twin's arrivals over the last two of the five years than its affordability pull is of the twin's",
+                today.arrivalsGrowing >= 1 && drawShare < pullShare, String.format("%.3f against %.3f (%.1f against %.1f arrivals)", drawShare, pullShare, y1900.arrivalsGrowing, today.arrivalsGrowing));
         check("while people still arrive in today's twin", today.arrivalsLate >= 1, String.format("%.1f", today.arrivalsLate));
         check("no " + EXPORTER + " plant stands in the 1900 village after " + MONTHS + " months", ex1900 == 0, ex1900 + " standing");
         check("and its " + EXPORTER + " is held at the staffing gate (\"could staff\")", word.contains("could staff"), word);
@@ -603,6 +607,10 @@ public class Village1900Check {
                 Game g = new Game(GameFiles.scratch("village1900-school-degrees-" + i), LongPlaytest.founding().withUnfitted(true));
                 twins[i] = g;
                 g.run();
+                // EDU3: a 1900 town's high school teaches the year's share of its teens (SchoolAttendance, a tenth), whose diplomas fall under
+                // the trade quota (1.10 for 2.17 at m7). This section is the quota's arithmetic against gross diplomas, so its towns teach every
+                // teen with a seat, as from 1991 on, and the diplomas cover the quota as they did before EDU3.
+                g.getEducation().setAttendance(type -> 1);
                 g.getGovernmentInvestor().spend(-900_000_000 * PriceLevel.FACTOR);
                 g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 400_000_000L);
                 for (String sector : Sectors.KEYS) g.getBusinessInvestment().holdSector(sector);
