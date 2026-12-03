@@ -360,9 +360,27 @@ The manual is not this batch's. For whoever writes its health page next:
   adults' line.
 - The pick is ALL (`Game.java`): a dry run is owed. A review is needed
   (`DataSave.java`).
-- The ensemble: owed after the review's SHIP (REV-MED2, 32bd9eb35), against
-  `docs/ensemble/0.9.267.md`, the newest since SW3 (merged here at 0.9.267;
-  the orchestrator's mail). Its result goes here.
+- The ensemble (label MED2, on the gate box, the classes of 7ffe8acdf at
+  0.9.269, 80 of 80, 227.5 min) against `docs/ensemble/0.9.267.md`: batch
+  verdict PASS, hard criteria 10/10. M1 is 0 months in every policy and F1
+  0/16 in every policy. Its baseline is `docs/ensemble/MED2.md`.
+  - **People, by the README's "Reading a lag":** the AUTO2 medians against
+    the base's runs (SW3-final-130614d1d-20261203, read on the box) are .91,
+    .86, .86, .77 and .79 of the base at months 480, 600, 720, 960 and 1,200
+    (13,995 to 15,467; 26,088 to 30,417; 51,193 to 59,729; 143,434 to
+    187,260; 415,030 to 522,405). All are within 1.5x, so they say nothing
+    and need no control.
+  - T1 is m669 [607 to 828] against m642 [508 to 747], 16/16 both. T2 is
+    93% of the base's final people in AUTO2, 87% in ZERO_SLACK, 86% in
+    ZERO_HOT, 84% in SHOCK and 80% in HIGH; all pass at 75%.
+  - **One info verdict changed:** HIGH R2 PASS to FAIL. Unemployment over the
+    twin is a median +0.25 points against the base's +0.52, where the
+    threshold is +0.50. It is info only and stops nothing.
+  - Bank failures (info) run higher in every policy: 55 against 36 in
+    AUTO2, 46 against 31 in ZERO_SLACK, 26 against 19 in ZERO_HOT, and 37
+    against 28 in both SHOCK and HIGH.
+  - The 80 has no deaths-by-band measure, so the life tables' error (section
+    2) is still LTC1's.
 
 ## 8. What is left
 
