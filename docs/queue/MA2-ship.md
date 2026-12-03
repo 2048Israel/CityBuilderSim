@@ -1,0 +1,22 @@
+<!-- readiness: provisional -->
+## changelog
+### {next} — MA2, a manufactured good's world band held to its chain — 2026-12-02, ready, see docs/queue/MA2-notes.md
+Fabricated steel, machinery, cars, vans, rolling stock and trucks now sell where the city stands at their chain's price: their inputs' bands at the
+city's own site and berth by their shares, plus their own part on the manufactures level (MA1's star 4, `WorldMarket.HELD`). The prototype's hold
+slipped because it held at Halifax with no berth: a city's first sea terminal raises a one-sided good's export floor about 35% while its two-sided
+inputs barely move, so on main fabricated steel stood up to 2.2 times its chain at a berth, and the study's tip months were each city's berth. The
+hold is the city's view, made in `refill`: the nations' January, their mill and buyer prices and every other good's band are main's to the bit,
+and main's berth law stands. The BLS indexes agree: fabricated structural metal rose 70% in 2020-22 to steel mill products' 140%. `WorldMarketCheck`
+section 16, red under three mutations of the change. Nothing saved.
+## queued
+| MTR1 | MonetaryCheck's disinflation without fabricated steel's boom (after MA2, beside RTS1): at MA2's prices the declared towns' expected inflation moves a median 0.12 points from 3% to 40% (main's least 0.87, twelve of sixteen within 0.1 of zero) and the pooled headline disinflation at the shelf's floor is 0.894 points against the one point (main 2.17); main's rode on a rent-led boom at the low rate that fabricated steel's floor at up to twice its chain fed (window inflation 12.46% unheld, 7.60% with fabricated steel alone held; the route into a 1900 village not traced). Find the channel a 37-point hike moves a town's expectations by (Volcker's 1979-82), mend it or restate law 6 on size, the one point held as it stands (Jerus's) | [MA2's notes](docs/queue/MA2-notes.md) |
+## known-reds
+MonetaryCheck | the original common headline basket at observed grocery floors retains at least the effect bound | RTS1 | 2026-12-02 | MA2's held fabricated steel ends the original town's rent-led boom at the low rate: rents 9.4% at 3% and 10.3% at 40% (main 15.8% and 13.4%), the headline at the grocery floors -0.86 against main's +1.81 (HCT1 read this line at +0.57 on its path); green on main's laptop control
+MonetaryCheck | that higher-rate supply shortage raises the same class's rents later | RTS1 | 2026-12-02 | The ask-rent twin of main's known paid-rent line: main's margin +0.005% (0.0363019 against 0.0363195), MA2's 0.03870 at 3% against 0.03727 at 10%, starts 92 against 62; green on main's laptop control
+MonetaryCheck | the highest rate lowers pooled headline inflation across the fixed declared towns by at least the effect bound | MTR1 | 2026-12-02 | At MA2's prices the pooled disinflation at the shelf's floor is 0.894 points against the one point (main 2.17): the boom fabricated steel's floor fed at the low rate is gone (MA2-notes, call 5)
+MonetaryCheck | (a) in every declared town the expected inflation the shelf's floor and the fees are struck at falls from the lowest rate to the highest | MTR1 | 2026-12-02 | The declared towns' expected inflation moves a median 0.12 points from 3% to 40%, twelve of sixteen within 0.1 of zero; towns 18 and 31 rise by 0.07 and 0.05 (MA2-notes, call 5)
+MonetaryCheck | (b) ...and in at least 14 of the 16 declared towns | MTR1 | 2026-12-02 | The same signs as (a), at sizes under 0.1 point in twelve towns (MA2-notes, call 5)
+MonetaryCheck | (c) contrary town 18 names its cause | MTR1 | 2026-12-02 | At the shelf's floor the town's effect is -0.086 points, a sign at noise size with no grocery shortage to name (MA2-notes, call 5)
+MonetaryCheck | (c) contrary town 21 names its cause | MTR1 | 2026-12-02 | At the shelf's floor the town's effect is -0.071 points, a sign at noise size with no grocery shortage to name (MA2-notes, call 5)
+MonetaryCheck | (c) contrary town 31 names its cause | MTR1 | 2026-12-02 | At the shelf's floor the town's effect is -0.067 points, a sign at noise size with no grocery shortage to name (MA2-notes, call 5)
+SaveFileCheck | FRW1 fixture: the native typed match really carries subtraction dust | HF1 | 2026-12-02 | The dust month is the probe village's play: on MA2's path total less studio is family to the bit at m21 (972.3582426204823), dust at m22-24; HCT1 and HF1 met it on theirs, and HF1 plays on a month at a time (FRW1_MONTHS) until one carries

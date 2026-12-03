@@ -1842,8 +1842,13 @@ public class SaveFileCheck {
         // FS17: the shelf at half of the want and the cell left without means (above), struck by the two months: nothing waits for a hungry month.
         assertTrue("fixture: somebody really was hungry",
                 full.getHealth().getHungerRate() > 0);
-        assertTrue("fixture: the tiers really were shopping",
-                full.getHouseholds().getRowShopping(0) > 0);
+        // MA2: row 0 alone was the premise, and the squeeze strips its tier (the biggest retired cell's former one, UNSKILLED): main's 0.0086 a
+        // residual, 0 at the held world prices. The tiers the town keeps shop in every arm (rows 1-9 and 11), and the law below reads every row.
+        int shopping = 0;
+        for (int r = 0; r < full.getHouseholds().getRowCount(); r++) if (full.getHouseholds().getRowShopping(r) > 0) shopping++;
+        int tiersShopping = shopping;
+        assertTrue("fixture: the tiers really were shopping (at least three rows: " + tiersShopping + ")",
+                tiersShopping >= 3);
 
         /*
          * THE CITY'S REPAIR BILL, added 2026-09-09 when every building in the
@@ -2909,7 +2914,7 @@ public class SaveFileCheck {
          *     (HouseholdBalance.setGraduates()). Unsaved, the first census back
          *     carried none, and the families repaid that much less.
          *
-         * So the fixture causes both - no power plant and twelve foundries, so
+         * So the fixture causes both - no power plant and twenty-four foundries, so
          * the grid's ratio moves as the town fills, and a community college
          * whose first students have finished - and either alone parts the twin
          * (measured with the other copied across). Held to the bit: a twin's
@@ -2926,7 +2931,9 @@ public class SaveFileCheck {
         for (String[] order : new String[][] {
                 {"House", "600"}, {"Convenience Store", "8"}, {"Bakery", "3"}, {"Construction Depot", "3"},
                 {"Water Treatment Plant", "1"}, {"Community College", "1"},
-                {LongPlaytest.nameOf(college, HeavyIndustry.ARC_FURNACE), "12"} }) {
+                // MA2: twenty-four, not twelve: at the held world prices the town grows to 3.1-3.4 thousand, not main's 4.8-6.9, and twelve
+                // furnaces never outran its grid in 125 months; twenty-four do from m27 in both arms.
+                {LongPlaytest.nameOf(college, HeavyIndustry.ARC_FURNACE), "24"} }) {
             college.buildStack(template(college, order[0]), Integer.parseInt(order[1]), true);
         }
         // ...its furnaces held for their draw (0.7.120): at steel's world price Iron & Steel would shed them, and the town its shortage.

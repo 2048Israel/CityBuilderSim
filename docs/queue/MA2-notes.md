@@ -137,7 +137,52 @@ the trim (the twins only at the berth site, Halifax every 5th year); the
 whole `WorldMarketCheck` 200 s, with section 12 at 30-37 s on a laptop
 shared with a dozen builders (main on the gate box: 18.9 s in all).
 
-CHECKS
+The pick (`sh tools/pick.sh origin/main HEAD`): 14 harnesses, the review
+line "not needed". On the laptop, against main's tree on the same laptop as
+the control (a detached worktree, `--here`), three came back red:
+
+- **SaveFileCheck, three fixture premises (mended).** Each rested on main's
+  play. "the tiers really were shopping" read row 0 alone, which the squeeze
+  strips by construction (the biggest retired cell's former tier, UNSKILLED):
+  main passed on a residual 0.0086, MA2 reads 0. Restated: at least three
+  rows shop (rows 1-9 and 11 do in both arms), and the law at the load reads
+  every row to the bit as before. "the college town is short of power":
+  at the held prices the town grows to 3.1-3.4 thousand, not main's 4.8-6.9,
+  and twelve furnaces never outran its grid in 125 months; twenty-four do from
+  m27 in both arms. "FRW1 fixture: ... subtraction dust": the dust month is the
+  village's play (on MA2's path total less studio is family to the bit at
+  m21, 972.3582426204823; dust at m22-24). HCT1 and HF1 met it on their paths,
+  and HF1 plays on a month at a time until one carries, so this one is a
+  known-reds row naming HF1, not a third edit of the same lines.
+- **MonetaryCheck, eight lines (known reds, ★ call 5).** A helper's probe
+  through the harness's own `heldRun` reproduced both logs to the bit and
+  held the goods one by one: the window's inflation is 12.46% unheld, 7.62%
+  with the six held and 7.60% with fabricated steel alone (machinery alone
+  and cars alone are main's to the bit). The town differs by m25 (165 people
+  against 154, 11 compact houses against 7); no Fabrication Shop stands in
+  either arm, and the route from fabricated steel's floor to a 1900 village
+  is not traced. With the rent-led boom at the low rate gone, the rate has
+  less to cut: the declared towns' expected inflation moves a median 0.12
+  points from 3% to 40% (main's least 0.87), twelve of the sixteen within
+  0.1 of zero, so the per-town signs (a), (b) and (c) are coin flips; the
+  pooled headline disinflation at the shelf's floor is 0.894 against the
+  one point (main 2.17); in the original town rents grow 9.4% at 3% and 10.3%
+  at 40% (main 15.8% and 13.4%), the headline at the grocery floors -0.86
+  against main's +1.81, and the ask-rent line's margin (main's +0.005%) turns.
+
+★ 5. **MonetaryCheck's eight pass by name, under RTS1 and a new MTR1.**
+Reality agrees with the direction (cheaper inputs, more building, rents that
+grow less, so a hike has less boom to cut; Dias and Duarte find rents rise
+after tightening). It does not agree with the size: a 37-point hike moves
+expectations by far more than 0.12 points (Volcker's 1979-82). That weakness
+is main's, carried on main by a boom that fabricated steel's floor at up to
+twice its chain fed: main's latent fault, which MA2's own code (in
+`WorldMarket` alone) uncovers and does not touch. The one point is Jerus's
+(the harness's header, law 6), so it is not moved. The original town's two
+lines are RTS1's (its row names the basket line, found by HCT1 at +0.57pp,
+and the rents' sign); the pooled line and the declared towns' signs go to
+MTR1, queued by this ship file. Recommended: the orchestrator may overrule
+and hold MA2 behind MTR1 instead.
 
 ## What a player sees
 
