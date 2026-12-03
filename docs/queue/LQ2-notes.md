@@ -2232,6 +2232,44 @@ with no laptop JVM. The Money node and existing-raster map probes are
 also reviewed and ready. All diagnostic code remains in private scratch
 worktrees; the shipping model and harness laws are unchanged.
 
+### Runtime probes resume; process-ownership correction, 02:24
+
+Main 0.9.260/UX14 ships at 56ac9503d; its mail is read. Integrate it at
+the next whole merge step, with the diagnostic scratch sources retained
+against their recorded main 621594042. The gate releases the box.
+
+The raw Reload probe completes in 78 seconds (compile 15), native **4**,
+reproducing exactly the original five identity assertions. Its kept local
+logs are `target/LQ2-diagnostics/reload-raw-v2/`; the fresh helper is
+tracing its raw initial-load and pre-funding differences. No field-level
+cause is claimed yet. The scratch initial-load log now preserves every
+mismatch, rather than allowing the general 30-line cap to hide one; all
+pre-funding bank differences are also preserved. This is observation
+only, off the shipping branch.
+
+Correct the earlier process-stop record: Windows `taskkill /T` on the
+captured bootstrap PID did **not** stop the Git Bash timeout/case children.
+The original Money control continued waiting and entered the freed box.
+Status exposed it; full command path, creation time and native PID identify
+the owned timeout 3756 and case 40304. They finish naturally, with native
+4, before further termination; no other builder's process is ended.
+No owned old control process remains. For any later cancellation inspect
+the POSIX parent tree using the Bash PID captured at launch; a Windows
+bootstrap's exit alone is insufficient proof that its descendants stopped.
+
+That Money run reports the annual timing assertion plus the existing rent
+red. Its original pre-loop source manifest predates the default-off
+endpoint logging edit, made while I believed the waiter had stopped.
+The model scope remains Luxury only and the diagnostic flag was absent,
+but retain this as a provisional reading, not the definitive new control
+receipt. The already planned endpoint-enabled run will supply an exact
+fresh manifest, actual timing verdict and attribution inputs together.
+
+MoneyPagesCheck's reviewed identity diagnostic is now on the box, owned
+launcher PID 1764/session 53150, with laptop fallback disabled. All other
+owned models have ended. No model or assertion has changed; the shipping
+branch remains provisional.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
