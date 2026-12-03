@@ -35,10 +35,14 @@ final class FinancesPanel {
 
     /** The page on show: its figures and its tabs, which stay, and the page under them in its scroller. */
     void draw(String[] pages, String current, List<CityNeeds.Need> all, Consumer<VBox> drawn) {
+        List<List<FinanceFigures.Fig>> figures = new ArrayList<>(1);
         VBox column = Kept.scope("page", () -> {
             VBox c = PanelPieces.column();
             drawn.accept(c);
             // The bands stand first and are asked last, as the wide sheet's are: a page's quote reprices the market, and "pinned" is read off that price.
+            // FPA1: the head's figures are asked before them too, as the wide sheet asks its own: the empty book's page asks no quote, its head's
+            // does, and bands asked before it read the month's last price, one draw late ("pinned", "overdrawn").
+            figures.add(fin.figures(all));
             c.getChildren().addAll(0, fin.alertBands());
             c.getChildren().add(Kept.scope("foot", this::foot));
             return c;
@@ -46,7 +50,7 @@ final class FinancesPanel {
         ScrollPane body = PanelPieces.body(fin.ui, column);
         fin.body = body;
         VBox head = Kept.scope("head", () -> PanelPieces.head(
-                Kept.scope("figures", () -> PanelPieces.figures(cells(fin.figures(all)))),
+                Kept.scope("figures", () -> PanelPieces.figures(cells(figures.get(0)))),
                 pages.length > 1 ? Kept.scope("tabs", () -> PanelPieces.tabs(pages, current, name -> fin.open(fin.financeArea, name, null))) : null));
         fin.ui.setPage(Kept.scope("panel", () -> PanelPieces.page(head, body)));
     }
