@@ -1,4 +1,4 @@
-# TimeChart.java - 2,709 lines · 166 methods · 26 constants · interface
+# TimeChart.java - 2,718 lines · 167 methods · 26 constants · interface
 
 `ham/citybuildersim/ui/TimeChart.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -43,14 +43,14 @@
 | 323 | · interaction |
 | 474 | WHAT IT DRAWS, HANDED OVER ON EVERY REBUILD |
 | 719 | THE CHART FOR EVERY CHART (UX23-C) |
-| 1217 | THE LEGEND AND THE RANGES |
-| 1335 | THE GEOMETRY |
-| 1395 | THE SCALES, FIT TO WHAT IS SHOWN |
-| 1587 | DRAWING |
-| 2191 | · the overview |
-| 2290 | WHAT IS UNDER THE POINTER, AND THE CARD |
-| 2539 | LISTENING: THE DRAG, THE WHEEL, THE CLICK, THE OVERVIEW |
-| 2682 | · small helpers |
+| 1226 | THE LEGEND AND THE RANGES |
+| 1344 | THE GEOMETRY |
+| 1404 | THE SCALES, FIT TO WHAT IS SHOWN |
+| 1596 | DRAWING |
+| 2200 | · the overview |
+| 2299 | WHAT IS UNDER THE POINTER, AND THE CARD |
+| 2548 | LISTENING: THE DRAG, THE WHEEL, THE CLICK, THE OVERVIEW |
+| 2691 | · small helpers |
 
 ## Constants
 
@@ -77,11 +77,11 @@
 | 121 | `TimeChart.SMALL_PANE_GAP` | `6` | The gap between two panes on a small chart, which titles none. |
 | 124 | `TimeChart.FIRST_PANE_WEIGHT` | `2` | The first pane's height against each other pane's: it carries both axes and, on City History, the layers. |
 | 662 | `TimeChart.FRAMED` | `30` | What a main chart's frame takes of its width beside the plot: its padding and its border, both sides. |
-| 1454 | `TimeChart.INDEXED` | `"100 at the start"` | The unit every indexed line shares. |
-| 1767 | `TimeChart.MARK_REACH` | `5` | How near a mark the pointer must be, in pixels, for the card to say it (0.7.45). |
-| 2001 | `TimeChart.TICK_CHARS` | `9` | The most characters a gridline's words have beside the plot: AXIS_W less its gap, at the axis's face. |
-| 2489 | `TimeChart.CARD_DECISIONS` | `10` | At most this many decisions are listed on a flag's card; the rest are counted. |
-| 2685 | `TimeChart.MEASURE` | `new javafx.scene.text.Text()` | One Text node, reused to measure a string's width in a font (textWidth()). |
+| 1463 | `TimeChart.INDEXED` | `"100 at the start"` | The unit every indexed line shares. |
+| 1776 | `TimeChart.MARK_REACH` | `5` | How near a mark the pointer must be, in pixels, for the card to say it (0.7.45). |
+| 2010 | `TimeChart.TICK_CHARS` | `9` | The most characters a gridline's words have beside the plot: AXIS_W less its gap, at the axis's face. |
+| 2498 | `TimeChart.CARD_DECISIONS` | `10` | At most this many decisions are listed on a flag's card; the rest are counted. |
+| 2694 | `TimeChart.MEASURE` | `new javafx.scene.text.Text()` | One Text node, reused to measure a string's width in a font (textWidth()). |
 
 ## Fields (state)
 
@@ -155,14 +155,14 @@
 | 767 | `private TimeChart twin, owner` | The small chart's twin while it is open full size, and the pane it is laid in; the twin's small chart. |
 | 768 | `private VBox twinPane` |  |
 | 770 | `private String title` | What the small chart's page calls it, for its twin's toolbar. |
-| 1614 | `private boolean faultLogged` | Whether this chart has written a fault to the log: once a chart, so a fault on every frame is one entry (0.7.50). |
-| 1660 | `int paints` | How many frames this chart has painted (KeptCheck counts them: a chart on a kept page is told its data at every draw). |
+| 1623 | `private boolean faultLogged` | Whether this chart has written a fault to the log: once a chart, so a fault on every frame is one entry (0.7.50). |
+| 1669 | `int paints` | How many frames this chart has painted (KeptCheck counts them: a chart on a kept page is told its data at every draw). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 2648 | **type** `final class TimeChart extends VBox` | A chart of months (0.7.23): lines over a window the player drags, wheels and ranges through, years on its axis, recessions named on their bands, the episodes on a lane under it, the player's decisions as flags, a cros... |
+| 62 | 2657 | **type** `final class TimeChart extends VBox` | A chart of months (0.7.23): lines over a window the player drags, wheels and ranges through, years on its axis, recessions named on their bands, the episodes on a lane under it, the player's decisions as flags, a cros... |
 
 ### the dials (lines 64-125)
 
@@ -242,7 +242,7 @@
 | 694 | 1 | `HBox lead()` | The slot at the left of the toolbar: the title and the date, in full screen. |
 | 697 | 21 | `void setFull(boolean full)` | Full screen or not: the button's words and icon. |
 
-### THE CHART FOR EVERY CHART (UX23-C) (lines 719-1216)
+### THE CHART FOR EVERY CHART (UX23-C) (lines 719-1225)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -251,161 +251,162 @@
 | 779 | 1 | `ChartModel window()` | The window it shows (ChartBench). |
 | 782 | 1 | `List<Line> lines()` | The lines it draws now - the screen's, then the picker's (ChartBench). |
 | 785 | 1 | `boolean pickerShown()` | Whether the picker is drawn open (ChartBench). |
-| 788 | 7 | `List<String> pickerRows()` | The series the open picker shows a row for, in its order (ChartBench). |
-| 797 | 10 | `List<javafx.scene.Node> pickerNodes()` | The open picker's nodes - its box, its topics, its groups and every row - for KeptCheck to see they stay the same. |
-| 809 | 6 | `javafx.scene.Node pickerRow(String key)` | The open picker's row for a series, or null where it shows none (ChartBench presses it). |
-| 817 | 1 | `void from(Source source)` | Where the picker finds its series: what the screen hands, for a chart made before it had one. |
-| 820 | 1 | `void titled(String title)` | What the small chart is called on its page: its twin's title. |
-| 823 | 1 | `void onRefit(Runnable r)` | What re-fits the chart when what stands beside its plot changes - the picker opened, say (a full screen's fit). |
-| 829 | 6 | `void picks(java.util.function.Supplier<java.util.Collection<String>> picked, java.util.function.Consumer<String> toggle, java.u...` | What the picker reads and toggles, when the screen's own lines ARE the picks (City History's): the picks, one toggled, and a topic's keys filling them. |
-| 837 | 1 | `java.util.Collection<String> picks()` | The keys the picker shows as on this chart. |
-| 840 | 8 | `void toggleLine(String key)` | A series put on the chart or taken off, as its row in the picker or its chip's cross would. |
-| 850 | 9 | `void fillWith(List<String> keys)` | A topic's lines on the chart in place of what the picker had put there, as its chip would. |
-| 861 | 5 | `void openPicker(boolean open)` | The picker opened or closed, as "+ a series" and its cross would. |
-| 868 | 4 | `void index(boolean on)` | The index switched, as its chip would. |
-| 874 | 4 | `void place(String key, ChartModel.Place p)` | A line put on the left axis, the right or a pane of its own, or handed back to the rule (AUTO), as its chip would. |
-| 883 | 9 | `private void relay()` | The lines laid again and drawn - the chips too, where where they are drawn changed - and the small chart of a twin, which shares the setup. |
-| 897 | 4 | `void refresh()` | The chart drawn again from what it was last handed, the picker's lines as they are now. |
-| 903 | 14 | `private void reload()` | setData() again with what it was last handed. |
-| 918 | 1 | `private void refit()` |  |
-| 921 | 8 | `private void chipsAgain()` | The legend, the ranges and the picker drawn again from the chart's own pool. |
-| 931 | 23 | `private HBox windowRow()` | The window's row: from and to, typed; how long that is; and the index switch. |
-| 956 | 11 | `private void commitWindow()` | The boxes' months as the player left them: the window set to them, or - a month that is not one - the boxes put back. |
-| 969 | 19 | `private void paintWindowRow()` | The boxes, the span's words and the index switch as the window and the setup stand (not while the player types). |
-| 990 | 34 | `private VBox picker()` | The picker's frame, made once: its head, its box and what it found; the topics and the groups are drawn into it. |
-| 1026 | 7 | `static List<Pick> find(List<Pick> catalogue, String typed)` | The series whose names hold what is typed (any case), in the catalogue's order; all of them for nothing typed. |
-| 1035 | 55 | `private void buildPicker()` | The picker's topics and groups, drawn in the chart's pool (KP1's way): a group a scope, a series a scope. |
-| 1092 | 11 | `private Label groupHead(String group, int size, int on, boolean open, boolean finding)` | A group's head: its name, how many of its series are on the chart; a click opens or closes it (open while something is typed). |
-| 1105 | 22 | `private FlowPane groupRows(List<Pick> picks, java.util.Collection<String> on)` | A group's series, a chip each: on the chart, ticked and edged in its line's colour; a click puts it on or takes it off. |
-| 1128 | 6 | `private static String pickStyle(boolean on, String edge)` |  |
-| 1136 | 19 | `private void openButton()` | A small chart's button to itself full size: drawn when it has a source to give the full-size chart its picker. |
-| 1157 | 1 | `boolean isOpenFull()` | Whether this small chart is open full size (for a harness). |
-| 1160 | 1 | `TimeChart twin()` | The small chart's twin while it is open full size (for a harness), or null. |
-| 1168 | 30 | `void openFull()` | The small chart full size: a main twin over the same window, hidden lines and setup, handed what this chart was handed and every month after while it is open, laid over the window as City History's full screen is (its... |
-| 1200 | 5 | `private void fitTwin()` | The twin fitted to the window it is laid over. |
-| 1207 | 9 | `void closeFull(boolean redraw)` | The twin taken off the window; the small chart draws what was set there, and the page is drawn again when asked. |
+| 792 | 3 | `boolean typing()` | Whether the player is typing in one of the chart's boxes - From, To or the picker's search - so a page's redraw leaves the focus where it is (City History's hands it to the page otherwise, which would end the typing a... |
+| 797 | 7 | `List<String> pickerRows()` | The series the open picker shows a row for, in its order (ChartBench). |
+| 806 | 10 | `List<javafx.scene.Node> pickerNodes()` | The open picker's nodes - its box, its topics, its groups and every row - for KeptCheck to see they stay the same. |
+| 818 | 6 | `javafx.scene.Node pickerRow(String key)` | The open picker's row for a series, or null where it shows none (ChartBench presses it). |
+| 826 | 1 | `void from(Source source)` | Where the picker finds its series: what the screen hands, for a chart made before it had one. |
+| 829 | 1 | `void titled(String title)` | What the small chart is called on its page: its twin's title. |
+| 832 | 1 | `void onRefit(Runnable r)` | What re-fits the chart when what stands beside its plot changes - the picker opened, say (a full screen's fit). |
+| 838 | 6 | `void picks(java.util.function.Supplier<java.util.Collection<String>> picked, java.util.function.Consumer<String> toggle, java.u...` | What the picker reads and toggles, when the screen's own lines ARE the picks (City History's): the picks, one toggled, and a topic's keys filling them. |
+| 846 | 1 | `java.util.Collection<String> picks()` | The keys the picker shows as on this chart. |
+| 849 | 8 | `void toggleLine(String key)` | A series put on the chart or taken off, as its row in the picker or its chip's cross would. |
+| 859 | 9 | `void fillWith(List<String> keys)` | A topic's lines on the chart in place of what the picker had put there, as its chip would. |
+| 870 | 5 | `void openPicker(boolean open)` | The picker opened or closed, as "+ a series" and its cross would. |
+| 877 | 4 | `void index(boolean on)` | The index switched, as its chip would. |
+| 883 | 4 | `void place(String key, ChartModel.Place p)` | A line put on the left axis, the right or a pane of its own, or handed back to the rule (AUTO), as its chip would. |
+| 892 | 9 | `private void relay()` | The lines laid again and drawn - the chips too, where where they are drawn changed - and the small chart of a twin, which shares the setup. |
+| 906 | 4 | `void refresh()` | The chart drawn again from what it was last handed, the picker's lines as they are now. |
+| 912 | 14 | `private void reload()` | setData() again with what it was last handed. |
+| 927 | 1 | `private void refit()` |  |
+| 930 | 8 | `private void chipsAgain()` | The legend, the ranges and the picker drawn again from the chart's own pool. |
+| 940 | 23 | `private HBox windowRow()` | The window's row: from and to, typed; how long that is; and the index switch. |
+| 965 | 11 | `private void commitWindow()` | The boxes' months as the player left them: the window set to them, or - a month that is not one - the boxes put back. |
+| 978 | 19 | `private void paintWindowRow()` | The boxes, the span's words and the index switch as the window and the setup stand (not while the player types). |
+| 999 | 34 | `private VBox picker()` | The picker's frame, made once: its head, its box and what it found; the topics and the groups are drawn into it. |
+| 1035 | 7 | `static List<Pick> find(List<Pick> catalogue, String typed)` | The series whose names hold what is typed (any case), in the catalogue's order; all of them for nothing typed. |
+| 1044 | 55 | `private void buildPicker()` | The picker's topics and groups, drawn in the chart's pool (KP1's way): a group a scope, a series a scope. |
+| 1101 | 11 | `private Label groupHead(String group, int size, int on, boolean open, boolean finding)` | A group's head: its name, how many of its series are on the chart; a click opens or closes it (open while something is typed). |
+| 1114 | 22 | `private FlowPane groupRows(List<Pick> picks, java.util.Collection<String> on)` | A group's series, a chip each: on the chart, ticked and edged in its line's colour; a click puts it on or takes it off. |
+| 1137 | 6 | `private static String pickStyle(boolean on, String edge)` |  |
+| 1145 | 19 | `private void openButton()` | A small chart's button to itself full size: drawn when it has a source to give the full-size chart its picker. |
+| 1166 | 1 | `boolean isOpenFull()` | Whether this small chart is open full size (for a harness). |
+| 1169 | 1 | `TimeChart twin()` | The small chart's twin while it is open full size (for a harness), or null. |
+| 1177 | 30 | `void openFull()` | The small chart full size: a main twin over the same window, hidden lines and setup, handed what this chart was handed and every month after while it is open, laid over the window as City History's full screen is (its... |
+| 1209 | 5 | `private void fitTwin()` | The twin fitted to the window it is laid over. |
+| 1216 | 9 | `void closeFull(boolean redraw)` | The twin taken off the window; the small chart draws what was set there, and the page is drawn again when asked. |
 
-### THE LEGEND AND THE RANGES (lines 1217-1334)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1225 | 85 | `private void buildLegend()` | The legend, a chip a line (KP1: kept). |
-| 1311 | 12 | `private void buildRanges()` |  |
-| 1325 | 9 | `private void paintRanges()` | The range button lit is the one the window still shows exactly; a pan or a wheel lights none. |
-
-### THE GEOMETRY (lines 1335-1394)
+### THE LEGEND AND THE RANGES (lines 1226-1343)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1339 | 1 | `private int laneRows()` |  |
-| 1342 | 9 | `private boolean anyOnRight()` | Whether the first pane draws a right axis: a shown line laid there (before the first lay, one handed for it). |
-| 1352 | 1 | `private double plotBottom()` |  |
-| 1353 | 1 | `private double episodesTop()` |  |
-| 1354 | 1 | `private double flagsTop()` |  |
-| 1355 | 1 | `private double canvasHeight()` |  |
-| 1362 | 1 | `private boolean flagLane()` | Whether the decision lane is drawn: always on the big chart, and on a small one handed a decision to show (0.7.38: the Bank's rates and Finances' debt and rate were handed theirs and drew none). |
-| 1365 | 1 | `private double flagRow()` | The lane's height: the big chart's, or a small chart's. |
-| 1367 | 4 | `private void layoutCanvases()` |  |
-| 1373 | 15 | `private void geometry()` | The canvases' sizes and the legend's wrap length for the width and the plot's height, without the draw (fitTo() measures between the two). |
-| 1389 | 1 | `private double plotW()` |  |
-| 1391 | 1 | `private double xOf(double month)` |  |
-| 1393 | 1 | `private double monthAt(double x)` |  |
+| 1234 | 85 | `private void buildLegend()` | The legend, a chip a line (KP1: kept). |
+| 1320 | 12 | `private void buildRanges()` |  |
+| 1334 | 9 | `private void paintRanges()` | The range button lit is the one the window still shows exactly; a pan or a wheel lights none. |
 
-### THE SCALES, FIT TO WHAT IS SHOWN (lines 1395-1586)
+### THE GEOMETRY (lines 1344-1403)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1399 | 1 | `private boolean shown(Line l)` |  |
-| 1405 | 8 | `private double plotted(int k, int i)` | Line k's value at index i in its axis's units, or NaN: its index while the index is on and it has one (ChartModel.indexed()), else through toPlot; then the log, on a log scale. |
-| 1415 | 1 | `private boolean stackDrawn()` | Whether the stack is drawn: handed one, and the index off (an index of layers stacked from zero means nothing). |
-| 1418 | 4 | `private ChartModel.Lay layOf(int k)` | Line k's lay, or - before the first, or for a line laid since - its pane's first, on the side it was handed. |
-| 1424 | 5 | `private void indexFrame()` | Each line rebased to 100 at the window's start, while the index is on. |
-| 1431 | 13 | `private double move(int k)` | How far line k moves inside the window - its high less its low, in its axis's units - or NaN for nothing recorded there. |
-| 1449 | 3 | `private String unitOf(int k)` | What a line is measured in, for the rule: "100 at the start" for a line the index rebases, the unit a picked or City History line carries, else the screen's axis it was handed (its side). |
-| 1462 | 35 | `private boolean layFrame()` | The own-pane rule run on the shown lines as the window stands (UX23-C, ChartModel.lay()): true when where they are drawn changed. |
-| 1499 | 1 | `ChartModel.Lay[] lays()` | The lays as last drawn (ChartCheck); null before the first. |
-| 1502 | 1 | `int paneCount()` | How many panes the last frame drew (ChartCheck). |
-| 1509 | 15 | `private PaneAt[] paneFrame()` | The panes for the plot's height: each line's pane from its lay, the first FIRST_PANE_WEIGHT times the height of each other, a gap between two for the lower one's title - the plot as tall as it was, divided, so the pag... |
-| 1526 | 32 | `private ChartModel.Scale[] scales(int pane, double h)` | A pane's two scales for the window: {left, right}; null for a side with nothing on it. |
-| 1564 | 17 | `private Axis axisAt(int pane, int side)` | The words a pane's side is read in: the axis its lines share - a picked line's own, or the one the screen handed for the side a screen's line came on - or null, for bare figures, where its lines' units differ (the pla... |
-| 1583 | 3 | `private double[] stackReach()` | What the stack's first three layers reach in the window, summed from zero (ChartModel.stackReach()). |
+| 1348 | 1 | `private int laneRows()` |  |
+| 1351 | 9 | `private boolean anyOnRight()` | Whether the first pane draws a right axis: a shown line laid there (before the first lay, one handed for it). |
+| 1361 | 1 | `private double plotBottom()` |  |
+| 1362 | 1 | `private double episodesTop()` |  |
+| 1363 | 1 | `private double flagsTop()` |  |
+| 1364 | 1 | `private double canvasHeight()` |  |
+| 1371 | 1 | `private boolean flagLane()` | Whether the decision lane is drawn: always on the big chart, and on a small one handed a decision to show (0.7.38: the Bank's rates and Finances' debt and rate were handed theirs and drew none). |
+| 1374 | 1 | `private double flagRow()` | The lane's height: the big chart's, or a small chart's. |
+| 1376 | 4 | `private void layoutCanvases()` |  |
+| 1382 | 15 | `private void geometry()` | The canvases' sizes and the legend's wrap length for the width and the plot's height, without the draw (fitTo() measures between the two). |
+| 1398 | 1 | `private double plotW()` |  |
+| 1400 | 1 | `private double xOf(double month)` |  |
+| 1402 | 1 | `private double monthAt(double x)` |  |
 
-### DRAWING (lines 1587-2190)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1605 | 7 | `void draw()` | Draws the chart, its overview and its card, and lights the range button the window still matches. |
-| 1617 | 5 | `private void fault(String what, RuntimeException e)` | A fault in this chart, written to the log with its stack trace the first time only. |
-| 1628 | 15 | `private void skipFrame(RuntimeException e)` | A frame that failed, skipped: the state a drawing step saved put back (each saves one at a time, and a restore with nothing saved does nothing), the canvases cleared, the card hidden, and the fault logged. |
-| 1649 | 9 | `private<T extends javafx.event.Event> javafx.event.EventHandler<T> guarded(javafx.event.EventHandler<T> h)` | A handler that cannot throw into JavaFX's event dispatch (0.7.50): what it throws is the chart's fault, logged once, and the event is dropped. |
-| 1663 | 74 | `private void paint()` | One frame: draw()'s, which catches what it throws. |
-| 1738 | 27 | `private void drawBands(GraphicsContext g, double bottom)` |  |
-| 1770 | 17 | `private void drawMarks(GraphicsContext g, double bottom)` | The marks in view: a dashed hairline in the muted ink through the plot, and its word at the plot's top (0.7.45). |
-| 1789 | 8 | `private ChartModel.Mark markAt(double x)` | The mark within MARK_REACH of the pointer, or null. |
-| 1798 | 19 | `private void drawStack(GraphicsContext g, ChartModel.Scale s, PaneAt pane)` |  |
-| 1818 | 12 | `private void fillRun(GraphicsContext g, List<double[]> run)` |  |
-| 1831 | 5 | `private void clipToPlot(GraphicsContext g)` |  |
-| 1838 | 5 | `private void clipTo(GraphicsContext g, PaneAt p)` | ...or to one pane: a line drawn in its pane never strays into the next one's. |
-| 1845 | 4 | `private PaneAt paneOf(int k)` | The pane a line is drawn in, or null for a line not drawn. |
-| 1851 | 4 | `private ChartModel.Scale scaleOf(int k)` | The scale a line reads against in its pane, or null for a line not drawn. |
-| 1857 | 46 | `private boolean drawLines(GraphicsContext g)` | The lines, each month a point, or each bucket of months one where they outnumber the pixels; each in its pane. |
-| 1905 | 31 | `private void drawAxes(GraphicsContext g)` | Each pane's axes: in the words its lines share (axisAt()), or bare figures where they share none. |
-| 1938 | 9 | `private void drawPaneTitles(GraphicsContext g)` | Each pane under the first titled in its gap: its lines, and why it is a pane of its own (paneTitle()). |
-| 1953 | 22 | `String paneTitle(int pane)` | A pane's title (UX23-C): the lines in it, and why they are not in the first pane - moved under a third as far as another of their unit (the two moves said in the unit), put there by the player, or both the first pane'... |
-| 1977 | 13 | `private String moveWords(int k)` | How far line k moved in the window, in its own unit (its index's points while indexed). |
-| 1992 | 7 | `static List<String> ticks(Tick says, List<Double> ticks, double step)` | An axis's gridlines as it says them, each in the unit its largest takes (UX8). |
-| 2010 | 19 | `static List<String> logTicks(Tick says, List<Double> powers)` | ...a log axis's, given the powers of ten its gridlines are: all in one unit too, the largest's ("$0.001T · $0.01T · $0.1T · $1T"), or where a city's whole rise is on the axis and the smallest would not fit beside the ... |
-| 2030 | 20 | `private void drawTime(GraphicsContext g, List<ChartModel.Tick> ticks, double bottom)` |  |
-| 2057 | 3 | `public static String episodeColour(String kind)` | An episode's colour: a crisis or a depression is bad news, the rest are a watch - verdicts, which is what these are. |
-| 2061 | 33 | `private void drawEpisodes(GraphicsContext g)` |  |
-| 2103 | 9 | `static String flagColour(String kind)` | A flag's colour: the area its decision is about - money blue, people teal, building pink - and since 0.7.109 (batch Z2) zoning's in the ground's sand (Palette.ORE, the land office's colour for what the ground holds), ... |
-| 2113 | 3 | `private List<ChartModel.Cluster> clusters()` |  |
-| 2117 | 47 | `private void drawFlags(GraphicsContext g)` |  |
-| 2166 | 24 | `private void drawCrosshair(GraphicsContext g, double bottom)` | The month under the pointer through every pane, and a dot where each line crosses it, in its own pane. |
-
-### the overview (lines 2191-2289)
+### THE SCALES, FIT TO WHAT IS SHOWN (lines 1404-1595)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2193 | 3 | `private double stripX(double month)` |  |
-| 2197 | 3 | `private double stripMonth(double x)` |  |
-| 2201 | 88 | `private void drawStrip()` |  |
+| 1408 | 1 | `private boolean shown(Line l)` |  |
+| 1414 | 8 | `private double plotted(int k, int i)` | Line k's value at index i in its axis's units, or NaN: its index while the index is on and it has one (ChartModel.indexed()), else through toPlot; then the log, on a log scale. |
+| 1424 | 1 | `private boolean stackDrawn()` | Whether the stack is drawn: handed one, and the index off (an index of layers stacked from zero means nothing). |
+| 1427 | 4 | `private ChartModel.Lay layOf(int k)` | Line k's lay, or - before the first, or for a line laid since - its pane's first, on the side it was handed. |
+| 1433 | 5 | `private void indexFrame()` | Each line rebased to 100 at the window's start, while the index is on. |
+| 1440 | 13 | `private double move(int k)` | How far line k moves inside the window - its high less its low, in its axis's units - or NaN for nothing recorded there. |
+| 1458 | 3 | `private String unitOf(int k)` | What a line is measured in, for the rule: "100 at the start" for a line the index rebases, the unit a picked or City History line carries, else the screen's axis it was handed (its side). |
+| 1471 | 35 | `private boolean layFrame()` | The own-pane rule run on the shown lines as the window stands (UX23-C, ChartModel.lay()): true when where they are drawn changed. |
+| 1508 | 1 | `ChartModel.Lay[] lays()` | The lays as last drawn (ChartCheck); null before the first. |
+| 1511 | 1 | `int paneCount()` | How many panes the last frame drew (ChartCheck). |
+| 1518 | 15 | `private PaneAt[] paneFrame()` | The panes for the plot's height: each line's pane from its lay, the first FIRST_PANE_WEIGHT times the height of each other, a gap between two for the lower one's title - the plot as tall as it was, divided, so the pag... |
+| 1535 | 32 | `private ChartModel.Scale[] scales(int pane, double h)` | A pane's two scales for the window: {left, right}; null for a side with nothing on it. |
+| 1573 | 17 | `private Axis axisAt(int pane, int side)` | The words a pane's side is read in: the axis its lines share - a picked line's own, or the one the screen handed for the side a screen's line came on - or null, for bare figures, where its lines' units differ (the pla... |
+| 1592 | 3 | `private double[] stackReach()` | What the stack's first three layers reach in the window, summed from zero (ChartModel.stackReach()). |
 
-### WHAT IS UNDER THE POINTER, AND THE CARD (lines 2290-2538)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2294 | 3 | `private boolean inPlot(double x, double y)` |  |
-| 2299 | 1 | `private Object hovered()` | The band, the episode or the flag under the pointer, or null. |
-| 2301 | 33 | `private Object itemAt(double x, double y)` |  |
-| 2336 | 34 | `private void fillCard()` | Fills the card for what is pinned, or else what is under the pointer; hides it when there is nothing. |
-| 2371 | 7 | `private static Label caption(String text, String colour)` |  |
-| 2379 | 7 | `private static Label head(String text)` |  |
-| 2387 | 19 | `private static HBox row(String colour, String name, String value)` |  |
-| 2408 | 1 | `void setYearly(int years)` | The folded years at the front of the months this chart is handed (0.7.55; HistorySave.yearlyPoints()). |
-| 2415 | 13 | `List<String[]> readings(int i)` | What the card reads at month index i (UX23-C): each shown line in its own unit, as the line reads itself - never another line's axis, nor a pane's - and, while the index is on, its index beside it. |
-| 2429 | 29 | `private void crosshairCard(YearBook.Band in)` |  |
-| 2459 | 17 | `private void bandCard(YearBook.Band b)` |  |
-| 2477 | 10 | `private void episodeCard(YearBook.Episode e)` |  |
-| 2492 | 6 | `static String flagCounts(int decisions, int discoveries)` | A flag's head counts, the two kinds apart (pure): "2 decisions", "1 discovery", "2 decisions · 1 discovery"; none of either reads "0 decisions". |
-| 2499 | 37 | `private void flagCard(ChartModel.Cluster c)` |  |
-| 2537 | 1 | `private static String months(int n)` |  |
-
-### LISTENING: THE DRAG, THE WHEEL, THE CLICK, THE OVERVIEW (lines 2539-2681)
+### DRAWING (lines 1596-2199)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2543 | 56 | `private void listen()` |  |
-| 2600 | 13 | `private void wheel(ScrollEvent e)` |  |
-| 2614 | 51 | `private void listenToStrip()` |  |
-| 2667 | 8 | `private void moved(boolean settled)` | The window moved: this chart, the charts that follow it, and - once it rests - the page. |
-| 2677 | 4 | `void unpin()` | Drops a pinned card: going into full screen and coming out of it, Esc's way out included (HistoryScreen.setChartFull()). |
+| 1614 | 7 | `void draw()` | Draws the chart, its overview and its card, and lights the range button the window still matches. |
+| 1626 | 5 | `private void fault(String what, RuntimeException e)` | A fault in this chart, written to the log with its stack trace the first time only. |
+| 1637 | 15 | `private void skipFrame(RuntimeException e)` | A frame that failed, skipped: the state a drawing step saved put back (each saves one at a time, and a restore with nothing saved does nothing), the canvases cleared, the card hidden, and the fault logged. |
+| 1658 | 9 | `private<T extends javafx.event.Event> javafx.event.EventHandler<T> guarded(javafx.event.EventHandler<T> h)` | A handler that cannot throw into JavaFX's event dispatch (0.7.50): what it throws is the chart's fault, logged once, and the event is dropped. |
+| 1672 | 74 | `private void paint()` | One frame: draw()'s, which catches what it throws. |
+| 1747 | 27 | `private void drawBands(GraphicsContext g, double bottom)` |  |
+| 1779 | 17 | `private void drawMarks(GraphicsContext g, double bottom)` | The marks in view: a dashed hairline in the muted ink through the plot, and its word at the plot's top (0.7.45). |
+| 1798 | 8 | `private ChartModel.Mark markAt(double x)` | The mark within MARK_REACH of the pointer, or null. |
+| 1807 | 19 | `private void drawStack(GraphicsContext g, ChartModel.Scale s, PaneAt pane)` |  |
+| 1827 | 12 | `private void fillRun(GraphicsContext g, List<double[]> run)` |  |
+| 1840 | 5 | `private void clipToPlot(GraphicsContext g)` |  |
+| 1847 | 5 | `private void clipTo(GraphicsContext g, PaneAt p)` | ...or to one pane: a line drawn in its pane never strays into the next one's. |
+| 1854 | 4 | `private PaneAt paneOf(int k)` | The pane a line is drawn in, or null for a line not drawn. |
+| 1860 | 4 | `private ChartModel.Scale scaleOf(int k)` | The scale a line reads against in its pane, or null for a line not drawn. |
+| 1866 | 46 | `private boolean drawLines(GraphicsContext g)` | The lines, each month a point, or each bucket of months one where they outnumber the pixels; each in its pane. |
+| 1914 | 31 | `private void drawAxes(GraphicsContext g)` | Each pane's axes: in the words its lines share (axisAt()), or bare figures where they share none. |
+| 1947 | 9 | `private void drawPaneTitles(GraphicsContext g)` | Each pane under the first titled in its gap: its lines, and why it is a pane of its own (paneTitle()). |
+| 1962 | 22 | `String paneTitle(int pane)` | A pane's title (UX23-C): the lines in it, and why they are not in the first pane - moved under a third as far as another of their unit (the two moves said in the unit), put there by the player, or both the first pane'... |
+| 1986 | 13 | `private String moveWords(int k)` | How far line k moved in the window, in its own unit (its index's points while indexed). |
+| 2001 | 7 | `static List<String> ticks(Tick says, List<Double> ticks, double step)` | An axis's gridlines as it says them, each in the unit its largest takes (UX8). |
+| 2019 | 19 | `static List<String> logTicks(Tick says, List<Double> powers)` | ...a log axis's, given the powers of ten its gridlines are: all in one unit too, the largest's ("$0.001T · $0.01T · $0.1T · $1T"), or where a city's whole rise is on the axis and the smallest would not fit beside the ... |
+| 2039 | 20 | `private void drawTime(GraphicsContext g, List<ChartModel.Tick> ticks, double bottom)` |  |
+| 2066 | 3 | `public static String episodeColour(String kind)` | An episode's colour: a crisis or a depression is bad news, the rest are a watch - verdicts, which is what these are. |
+| 2070 | 33 | `private void drawEpisodes(GraphicsContext g)` |  |
+| 2112 | 9 | `static String flagColour(String kind)` | A flag's colour: the area its decision is about - money blue, people teal, building pink - and since 0.7.109 (batch Z2) zoning's in the ground's sand (Palette.ORE, the land office's colour for what the ground holds), ... |
+| 2122 | 3 | `private List<ChartModel.Cluster> clusters()` |  |
+| 2126 | 47 | `private void drawFlags(GraphicsContext g)` |  |
+| 2175 | 24 | `private void drawCrosshair(GraphicsContext g, double bottom)` | The month under the pointer through every pane, and a dot where each line crosses it, in its own pane. |
 
-### small helpers (lines 2682-2709)
+### the overview (lines 2200-2298)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2687 | 5 | `static double textWidth(String s, Font f)` |  |
-| 2694 | 9 | `static String fit(String text, double room, Font f)` | The text, cut with an ellipsis to fit `room` pixels; empty when not even a few letters fit. |
-| 2704 | 5 | `private static String trim(double v)` |  |
+| 2202 | 3 | `private double stripX(double month)` |  |
+| 2206 | 3 | `private double stripMonth(double x)` |  |
+| 2210 | 88 | `private void drawStrip()` |  |
+
+### WHAT IS UNDER THE POINTER, AND THE CARD (lines 2299-2547)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2303 | 3 | `private boolean inPlot(double x, double y)` |  |
+| 2308 | 1 | `private Object hovered()` | The band, the episode or the flag under the pointer, or null. |
+| 2310 | 33 | `private Object itemAt(double x, double y)` |  |
+| 2345 | 34 | `private void fillCard()` | Fills the card for what is pinned, or else what is under the pointer; hides it when there is nothing. |
+| 2380 | 7 | `private static Label caption(String text, String colour)` |  |
+| 2388 | 7 | `private static Label head(String text)` |  |
+| 2396 | 19 | `private static HBox row(String colour, String name, String value)` |  |
+| 2417 | 1 | `void setYearly(int years)` | The folded years at the front of the months this chart is handed (0.7.55; HistorySave.yearlyPoints()). |
+| 2424 | 13 | `List<String[]> readings(int i)` | What the card reads at month index i (UX23-C): each shown line in its own unit, as the line reads itself - never another line's axis, nor a pane's - and, while the index is on, its index beside it. |
+| 2438 | 29 | `private void crosshairCard(YearBook.Band in)` |  |
+| 2468 | 17 | `private void bandCard(YearBook.Band b)` |  |
+| 2486 | 10 | `private void episodeCard(YearBook.Episode e)` |  |
+| 2501 | 6 | `static String flagCounts(int decisions, int discoveries)` | A flag's head counts, the two kinds apart (pure): "2 decisions", "1 discovery", "2 decisions · 1 discovery"; none of either reads "0 decisions". |
+| 2508 | 37 | `private void flagCard(ChartModel.Cluster c)` |  |
+| 2546 | 1 | `private static String months(int n)` |  |
+
+### LISTENING: THE DRAG, THE WHEEL, THE CLICK, THE OVERVIEW (lines 2548-2690)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2552 | 56 | `private void listen()` |  |
+| 2609 | 13 | `private void wheel(ScrollEvent e)` |  |
+| 2623 | 51 | `private void listenToStrip()` |  |
+| 2676 | 8 | `private void moved(boolean settled)` | The window moved: this chart, the charts that follow it, and - once it rests - the page. |
+| 2686 | 4 | `void unpin()` | Drops a pinned card: going into full screen and coming out of it, Esc's way out included (HistoryScreen.setChartFull()). |
+
+### small helpers (lines 2691-2718)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2696 | 5 | `static double textWidth(String s, Font f)` |  |
+| 2703 | 9 | `static String fit(String text, double room, Font f)` | The text, cut with an ellipsis to fit `room` pixels; empty when not even a few letters fit. |
+| 2713 | 5 | `private static String trim(double v)` |  |
 
