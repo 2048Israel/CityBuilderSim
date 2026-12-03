@@ -28,7 +28,7 @@ public final class CreditRules {
         CARD_MINIMUM("Card minimum payment", Bank.CARD_MINIMUM, .01, .05, .005,
                 "The least a card holder pays each month as a share of the balance, or the month's interest and 1% if that is more. Issuers' usual 3%; Quebec asks 5%."),
         STRESS_ADD("Mortgage stress test", HomeLoan.STRESS_ADD, 0, .05, .0025,
-                "Points over the contract rate at which a home buyer must still pass GDS and TDS. Canada's: 2 points, insured loans from October 2016, all from January 2018."),
+                "Points over the contract rate at which a home buyer must still pass GDS and TDS. Canada tested insured buyers at the posted five-year rate from October 2016, and uninsured ones at the greater of it and the contract rate plus 2 points from January 2018 (a 5.25% floor since June 2021); the city's test is the contract rate plus these points, with no floor."),
         GDS("Housing costs / gross income (GDS)", HomeLoan.GDS, .25, .50, .01,
                 "The most of a buyer's gross income the stressed payment, property tax, heat and half a condominium fee may take."),
         TDS("All debt / gross income (TDS)", HomeLoan.TDS, .30, .60, .01,

@@ -5618,7 +5618,8 @@ public class SaveFileCheck {
     /**
      * HO4: the city's lending rules (CreditRules) cross the real writer and loader on a scratch folder, on the current save format (no bump):
      * every dial moved, saved to the autosave slot and loaded into another city; a save without the key, or with its array one dial short,
-     * reads the defaults for what it lacks (the last dial its initial, the others as saved); a new city never inherits the last one's rules.
+     * reads the defaults for what it lacks (the last dial its initial, the others as saved), each loaded into a city whose rules are moved; a
+     * new city founded over moved rules starts at the defaults.
      * No save slot of the player's is written: the folder is TempDirs'.
      */
     static boolean creditRulesSave() throws Exception {
@@ -5661,33 +5662,55 @@ public class SaveFileCheck {
         // A file without the rules cannot be cut one dial short: the assertion fails here, it does not throw and end the harness.
         if (!written) { g.awaitSaves(); loaded.awaitSaves(); return false; }
 
+        // Every case below starts from a city whose rules are moved (the round trip's `loaded`, its rules set to `saved` again before each),
+        // so a default that comes back was brought back: a fresh city's rules are the defaults already, and would pass a load that skipped them.
+        // A new city and a load both start from a fresh bank (Game.forgetTheCity() copies a blank Game's), whose rules Bank.reset() resets
+        // again, and restore() resets what it does not read: so each case is shown red only with the rules shared across cities as well as
+        // the reset it guards skipped (HO4-notes).
+
         // One dial short: the dial a save from before the last one lacks reads its initial, the others what they were saved as.
         com.google.gson.JsonObject shortOne = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
         shortOne.getAsJsonArray("creditRules").remove(dials.length - 1);
         Files.writeString(files.saveFile(GameFiles.AUTOSAVE_SLOT), shortOne.toString());
-        Game partial = new Game(files);
-        quietly(() -> partial.loadGameSave(GameFiles.AUTOSAVE_SLOT));
-        double[] partialRules = partial.getBank().credit().toSave();
-        boolean cut = partialRules.length == dials.length;
+        boolean moved = movedTo(loaded, saved);
+        quietly(() -> loaded.loadGameSave(GameFiles.AUTOSAVE_SLOT));
+        double[] partialRules = loaded.getBank().credit().toSave();
+        boolean cut = moved && partialRules.length == dials.length;
         for (CreditRules.Dial dial : dials)
             cut &= partialRules[dial.ordinal()] == (dial.ordinal() < dials.length - 1 ? saved[dial.ordinal()] : dial.initial);
-        if (!cut) System.out.println("      HO4 save: one dial short read " + java.util.Arrays.toString(partialRules));
+        if (!cut) System.out.println("      HO4 save: one dial short, loaded over moved rules, read " + java.util.Arrays.toString(partialRules));
+        assertTrue("HO4 a save one lending rule short, loaded into a city with every rule moved, reads that rule's default and the rest as saved", cut);
         ok &= cut;
 
-        // A save from before the rules has no key at all.
+        // A save from before the rules has no key at all: every rule reads its default, in the bank and in the households.
         com.google.gson.JsonObject without = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
         without.remove("creditRules");
         Files.writeString(files.saveFile(GameFiles.AUTOSAVE_SLOT), without.toString());
-        Game legacy = new Game(files);
-        quietly(() -> legacy.loadGameSave(GameFiles.AUTOSAVE_SLOT));
-        boolean absent = java.util.Arrays.equals(defaults, legacy.getBank().credit().toSave());
-        if (!absent) System.out.println("      HO4 save: no key read " + java.util.Arrays.toString(legacy.getBank().credit().toSave()));
+        moved = movedTo(loaded, saved);
+        quietly(() -> loaded.loadGameSave(GameFiles.AUTOSAVE_SLOT));
+        boolean absent = moved && java.util.Arrays.equals(defaults, loaded.getBank().credit().toSave())
+                && java.util.Arrays.equals(defaults, loaded.getHouseholdBalance().creditRules().toSave());
+        if (!absent) System.out.println("      HO4 save: no key, loaded over moved rules, read " + java.util.Arrays.toString(loaded.getBank().credit().toSave()));
+        assertTrue("HO4 a save from before the lending rules, loaded into a city with every rule moved, reads every rule's default", absent);
         ok &= absent;
 
-        // A new city resets its settings: an absent array never inherits the last city's rules.
-        loaded.getBank().credit().restore(null);
-        ok &= java.util.Arrays.equals(defaults, loaded.getBank().credit().toSave());
-        g.awaitSaves(); loaded.awaitSaves(); partial.awaitSaves(); legacy.awaitSaves();
+        // A new city founded after the rules were moved starts at the defaults (Bank.reset()), and its households read them.
+        moved = movedTo(loaded, saved);
+        quietly(loaded::newGame);
+        boolean fresh = moved && java.util.Arrays.equals(defaults, loaded.getBank().credit().toSave())
+                && java.util.Arrays.equals(defaults, loaded.getHouseholdBalance().creditRules().toSave());
+        if (!fresh) System.out.println("      HO4 save: a new city founded over moved rules read " + java.util.Arrays.toString(loaded.getBank().credit().toSave()));
+        assertTrue("HO4 a new city founded after every lending rule was moved starts with every rule at its default", fresh);
+        ok &= fresh;
+        g.awaitSaves(); loaded.awaitSaves();
+        return ok;
+    }
+
+    /** Sets every lending rule of a city to the values given, and says whether it now reads them (the fixture's precondition). */
+    static boolean movedTo(Game city, double[] values) {
+        for (CreditRules.Dial dial : CreditRules.Dial.values()) city.getBank().credit().set(dial, values[dial.ordinal()]);
+        boolean ok = java.util.Arrays.equals(values, city.getBank().credit().toSave());
+        if (!ok) System.out.println("      HO4 save: fixture: the rules did not take the moved values: " + java.util.Arrays.toString(city.getBank().credit().toSave()));
         return ok;
     }
 
