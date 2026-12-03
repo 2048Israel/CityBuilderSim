@@ -21,7 +21,7 @@
 
 **Uses:** [BuildingsTemplate](BuildingsTemplate.md) (12), [Game](Game.md) (10), [BuildAdvice](BuildAdvice.md) (4), [BuildCard](BuildCard.md) (3), [Sector](Sector.md) (3), [BuildingManager](BuildingManager.md) (3), [BuildingsStacks](BuildingsStacks.md) (2), [JobType](JobType.md) (2), [Substations](Substations.md) (2), [Sectors](Sectors.md) (2), [BuildingVisual](BuildingVisual.md) (1), [CityNeeds](CityNeeds.md) (1)
 
-**Used by (8):** [BottomConsole](BottomConsole.md), [BuildCardCheck](BuildCardCheck.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [MapLit](MapLit.md), [MapView](MapView.md), [PlaceGhost](PlaceGhost.md)
+**Used by (7):** [BottomConsole](BottomConsole.md), [BuildCardCheck](BuildCardCheck.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [MapLit](MapLit.md), [MapView](MapView.md)
 
 ## Sections
 
@@ -80,7 +80,7 @@
 | 176 | 1 | `public List<Kind> present()` _(in MapBuildings.Lit)_ | The kinds with any standing or on site: the legend's rows. |
 | 180 | 12 | `public static Lit of(Game game, String key, String title, Predicate<BuildingsTemplate> takes)` | A set of the kinds a test takes, of those the map draws; null where it takes none. |
 | 194 | 4 | `public static Lit works(Game game, Sector sector)` | A sector's works: the kinds it owns, and the city's it works (Freight's sea terminals). |
-| 200 | 3 | `public static Lit kind(Game game, BuildingsTemplate t)` | One kind, the city's or the market's: what Build's selected kind lights (UX7's placing ghost stands beside it). |
+| 200 | 3 | `public static Lit kind(Game game, BuildingsTemplate t)` | One kind, the city's or the market's: what Build's selected kind lights (UX5). |
 | 205 | 6 | `public static Lit serving(Game game, String key, String title, List<BuildAdvice.Measure> measures)` | The kinds that serve any of some measures: a system's page, or a need's. |
 | 220 | 12 | `public static Lit need(Game game, CityNeeds.Need need)` | What a need lights: the kinds that would answer it - the city's own for a measure of the city's job, the builders', the homes' and the grocers' works for theirs - or null for one no building answers (the treasury's, t... |
 

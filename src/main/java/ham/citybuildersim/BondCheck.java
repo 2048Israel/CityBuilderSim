@@ -234,6 +234,7 @@ public class BondCheck {
         if (paperIssued) saveAndLoad(g, root);
         if (paperIssued) maturity(g);
         knownOrderInPlay(g, inPlay);
+        cellsAsTheTreeHeldThem(g);
 
         assertTrue("every month this harness played closed the audit (" + closedMonths + ")", brokenMonths == 0);
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
@@ -2115,6 +2116,35 @@ public class BondCheck {
         });
         back[0].getBondMarket().probeBooks(probe);
         return back[0];
+    }
+
+    /**
+     * 9d (OBK1): the played city's cells hold their bonds in two arrays
+     * (BondFaces), not the TreeMap they were in; each cell's walk, its faces and
+     * its recounted total are what a TreeMap of the same holdings gives, to the
+     * bit. BondFacesCheck holds the arrays to the TreeMap op by op; the months
+     * against main's are compared outside (docs/queue/OBK1-notes.md).
+     */
+    static void cellsAsTheTreeHeldThem(Game g) {
+        out.println("\n--- 9d. each cell's bonds walked, read and summed as a TreeMap of them gives, to the bit (OBK1) ---");
+        int cells = 0, widest = 0, differed = 0;
+        java.util.Set<Integer> ids = new java.util.TreeSet<>();
+        for (Household c : g.getHouseholdBalance().cells()) ids.addAll(c.bondFace.keySet());
+        for (Household c : g.getHouseholdBalance().cells()) {
+            if (c.bondFace.isEmpty()) continue;
+            cells++;
+            widest = Math.max(widest, c.bondFace.size());
+            java.util.TreeMap<Integer, Double> tree = new java.util.TreeMap<>(c.bondFace);
+            if (!BondFacesCheck.sameWalk(c.bondFace, tree)
+                    || Double.doubleToRawLongBits(c.bondFace.total()) != Double.doubleToRawLongBits(BondFacesCheck.treeTotal(tree))) differed++;
+            for (int id : ids) {
+                Double v = tree.get(id);
+                if (Double.doubleToRawLongBits(c.bondFace(id)) != Double.doubleToRawLongBits(v == null ? 0 : v)) { differed++; break; }
+            }
+        }
+        assertTrue("fixture: the played city's " + cells + " cells hold bonds, the widest " + widest + " of the " + ids.size() + " held",
+                cells > 1 && widest >= 3);
+        assertTrue("...and each cell's walk, every bond's face and its total are the TreeMap's, to the bit (" + differed + " differed)", differed == 0);
     }
 
     static void knownOrderInPlay(Game g, OrderBook.Probe inPlay) {
