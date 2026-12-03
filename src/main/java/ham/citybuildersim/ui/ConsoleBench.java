@@ -259,10 +259,10 @@ public final class ConsoleBench {
                         return boxes.size() >= 2 && boxes.stream().allMatch(b -> Math.abs(b[2] - BottomConsole.TILE) < .5
                                 && Math.abs(b[3] - BottomConsole.TILE) < .5 && Math.abs(b[1] - boxes.getFirst()[1]) < .5);
                     }));
-            checks.that(width + ": nothing in either wing stands within 4 px of the window's foot or outside the shell",
+            checks.that(width + ": nothing in either wing stands within " + (int) BottomConsole.FOOT + " px of the window's foot or outside the shell",
                     bench.read(() -> {
                         BottomConsole c = console(bench);
-                        double foot = c.box.getScene().getHeight() - 4;
+                        double foot = c.box.getScene().getHeight() - BottomConsole.FOOT;
                         double[] shell = FrameBench.box(c.shell);
                         return nodes(c.wings).stream().filter(PagePictures::shown).map(FrameBench::box)
                                 .allMatch(b -> b[1] + b[3] <= foot + .5 && within(b, shell));

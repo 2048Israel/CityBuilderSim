@@ -52,10 +52,12 @@ and `mock-02-console-folded.png` (folded), no new mockups.
 
 - ★ **The shell stays as shipped** (crown 110, shoulders 82, the same path's
   curve): Jerus confirmed that shape at UX14 and ConsoleBench asserts it, so
-  the polish is inside it. The cost is height: the wings' ends leave about
-  80 px, so every line has a fixed height (caption 11, figure 18, sub-line 12;
-  button 20; tile 36 with a 24 px name), which is what keeps the doors clear
-  of the window's foot that cut them at 0.9.260.
+  the polish is inside it. The cost is height: under the shoulders' edge
+  (y 24 at the wings' outer ends) and above a 10 px foot (`FOOT`, asserted;
+  the orchestrator's look at the first pictures found the doors 4 px off the
+  window's edge) the wings have 76 px, so every line has a fixed height: the
+  head 14; a tile 36 and its two-line name 22; a figure's caption 10, figure
+  17, sub-line 11; a door 20.
 - ★ **Two button looks, not one per door.** The money fill for the one door
   that adds money (Borrow), plain for the rest: mock-01 draws Borrow filled
   and the other two outlined, and Finances uses the same two weights.

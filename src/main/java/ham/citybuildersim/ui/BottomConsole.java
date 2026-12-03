@@ -35,16 +35,18 @@ final class BottomConsole {
     static final double INSET = 56;
     /** ...and this far either side of the seam under the knob. */
     static final double SEAM = 30;
-    /** The wings' top in the shell, under its shoulders' edge, and their height, which leaves the window's edge 6 px clear. */
-    static final double WING_TOP = 24, WING_TALL = 80;
+    /** The wings' top in the shell, under its shoulders' edge; what they leave clear above the window's foot (0.9.260's doors stood on it). */
+    static final double WING_TOP = 24, FOOT = 10;
+    /** ...so the wings' height: a 14 px head, then the tiles and their names or the figures and the doors. */
+    static final double WING_TALL = CROWN - WING_TOP - FOOT;
     /** Space beside the panel and zoom, and between the shell and a card. */
     static final double SIDE = 16, ABOVE = 12;
     /** Cards take their content's height, up to this much, leaving the map around a short list. */
     static final double CARD_HEIGHT = 474;
     /** A quick-build tile's square, and the width the tile takes with its name: one size for every tile (UX27). */
     static final double TILE = 36, TILE_WIDTH = 70;
-    /** A tile's name: two lines of 9.5 px, whole. */
-    static final double NAME_TALL = 24;
+    /** A tile's name: two lines of 9.5 px, cut with an ellipsis past them. */
+    static final double NAME_TALL = 22;
     /** Every console button is this tall, and its icon this size: one size, one shape, one icon style (UX27). */
     static final double BUTTON_TALL = 20, BUTTON_ICON = 13;
     /** A wing's caption line, where the wing's chooser stands at CHOOSER square. */
@@ -298,7 +300,6 @@ final class BottomConsole {
                     "Buy back a piece", () -> open("buyback"))));
             if (available >= ROLLOVER_MIN_WIDTH) actions.getChildren().add(Kept.scope("rollover", () -> button(Icons.EXCHANGE, "Rollover",
                     ": " + rollsWords(ui.game) + " ›", Look.PLAIN, "Choose how what falls due rolls", () -> open("rollover"))));
-            Pieces.vMargin(actions, new javafx.geometry.Insets(3, 0, 0, 0));
             column.getChildren().add(actions);
             Kept.give(column.onMouseClickedProperty(), e -> { open("debt"); e.consume(); });
         }
@@ -498,7 +499,7 @@ final class BottomConsole {
         name.setMaxWidth(TILE_WIDTH - 4);
         name.setMinHeight(NAME_TALL);
         name.setMaxHeight(NAME_TALL);
-        VBox tile = Kept.column(3, square, name);
+        VBox tile = Kept.column(2, square, name);
         tile.setAlignment(Pos.TOP_CENTER);
         tile.setMinWidth(TILE_WIDTH); tile.setPrefWidth(TILE_WIDTH); tile.setMaxWidth(TILE_WIDTH);
         tile.setAccessibleText(t.name());
@@ -523,7 +524,7 @@ final class BottomConsole {
         name.setAlignment(Pos.TOP_CENTER);
         name.setMinHeight(NAME_TALL);
         name.setMaxHeight(NAME_TALL);
-        VBox tile = Kept.column(3, square, name);
+        VBox tile = Kept.column(2, square, name);
         tile.setAlignment(Pos.TOP_CENTER);
         tile.setMinWidth(TILE_WIDTH - 16); tile.setPrefWidth(TILE_WIDTH - 16); tile.setMaxWidth(TILE_WIDTH - 16);
         tile.setAccessibleText("More: open Build");
@@ -537,7 +538,6 @@ final class BottomConsole {
         return tile;
     }
 
-    /** A tile's look at rest, under the pointer (ringed, its name lit) and pressed (its tint deeper). */
     /**
      * A tile's name on two lines at most, broken between words and cut with an ellipsis, measured at the pointer's semibold so it
      * keeps its lines under the pointer: a wrapped label with the tight line spacing let a third line show half cut.
@@ -553,6 +553,7 @@ final class BottomConsole {
         return head + "\n" + TimeChart.fit(String.join(" ", Arrays.copyOfRange(words, i, words.length)), room, f);
     }
 
+    /** A tile's look at rest, under the pointer (ringed, its name lit) and pressed (its tint deeper). */
     static void dressTile(VBox tile, StackPane square, Label name) {
         boolean over = tile.isHover(), down = tile.isPressed();
         String colour = (String) square.getProperties().get(LOOK);
@@ -574,13 +575,13 @@ final class BottomConsole {
             boolean first = i == 0;
             row.getChildren().add(Kept.scope(key, () -> {
                 Reading r = reading(ui.game, key, ui.financesScreen.soonest());
-                VBox f = Kept.column(0, tall(caption(r.label(), Palette.MONEY), 11));
+                VBox f = Kept.column(0, tall(caption(r.label(), Palette.MONEY), 10));
                 if (gauges) {
                     Gauge gauge = Kept.of(Gauge.class, Gauge::new); gauge.set(r.raw(), r.low(), r.high()); f.getChildren().add(gauge);
                 }
                 if (key == ConsoleFigure.RATING) f.getChildren().add(Kept.scope("chip", () -> ratingChip(r.value())));
-                else f.getChildren().add(tall(figure(r.value(), 15, Palette.TEXT_HEAD), 18));
-                f.getChildren().add(tall(words(r.note(), 9.5, Palette.TEXT_LABEL), 12));
+                else f.getChildren().add(tall(figure(r.value(), 15, Palette.TEXT_HEAD), 17));
+                f.getChildren().add(tall(words(r.note(), 9.5, Palette.TEXT_LABEL), 11));
                 f.setMinWidth(Region.USE_PREF_SIZE);
                 f.setMaxWidth(Double.MAX_VALUE);
                 HBox.setHgrow(f, Priority.ALWAYS);
@@ -611,7 +612,7 @@ final class BottomConsole {
                 + UserInterface.ratingColour(rating) + "; -fx-background-radius: 4; -fx-padding: 0 6 0 6;");
         chip.setMinHeight(16);
         chip.setMaxHeight(16);
-        VBox.setMargin(chip, new javafx.geometry.Insets(1, 0, 1, 0));
+        VBox.setMargin(chip, new javafx.geometry.Insets(1, 0, 0, 0));   // 17 px, the figure's line
         return chip;
     }
 

@@ -22,7 +22,7 @@ Every picture is `ui.PagePictures` at 1920 × 1080, its console pages:
 |---|---|---|
 | `before-town/` | the default playtest at month 119 (`PagePictures playtest 115 1`) | main at 0.9.266, UX14's console as shipped |
 | `after-town/` | the same | this branch |
-| `before-city/` | the default playtest at month 2,404 (`PagePictures playtest 2400 1`) | main at 0.9.266 |
+| `before-city/` | the default playtest at month 2,406 (`PagePictures playtest 2400 1`) | main at 0.9.266 |
 | `after-city/` | the same | this branch |
 
 The young town is the playtest's, not slot 1: slot 1's save is format 67,
