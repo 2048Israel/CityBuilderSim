@@ -55,6 +55,18 @@ Slice A (People, Household money):
   four), so the page has one left over per tier. Not mended here, since the month reads it: `Game.burialShare()`
   counts a household able to afford a burial by `getRowSaving`, so a commuting household reads richer than its
   statement. For a later batch (a figure change, with its ensemble).
+- ★ The study's CHECK list, traced (each a right figure under a wrong label, none a mischarge):
+  - Education's seat price: $21,070 is High school's full price a seat a month, which the basic ladder printed
+    for every step (`tuitionLine(HIGH)`); the Books' $11,705 is the elementary's. Each step now says its own
+    seat, the households' 40% and the city's 60% (`Education.feeFor`, the subsidy on Policy › Promises).
+  - "Posts for them": Services read `CityNeeds.hires` (openings: vacancies plus holders leaving during the
+    course), Policy's ladder `SchoolingLadder.posts` (standing posts, licensed left out), People › Work
+    `staffablePostsByBand` (licensed added, capped at the holders). Three things under one word.
+  - Education's "bill" printed `-getNetCost()` (tuition less cost), so a surplus stood under a cost; the bill
+    is `getGrossCost()` (teachers and buildings), tuition in is `getFees()`.
+  - Power's sale to the water works counts nowhere in the treasury (city buildings are not billed; the
+    transfer is added to power and taken off water) but stood on both books' sides; it is now one internal
+    transfer line in each, netting to $0 in "both together".
 - Home fuel is 0 in every played city today (R0c is not saved), so the big city's statement gap was parking.
 
 ## Retired and moved assertions
