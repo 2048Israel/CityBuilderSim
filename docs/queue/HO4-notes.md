@@ -73,8 +73,9 @@ from main at 0.9.259 (MSB1), main merged again at 0.9.260 (UX14).
   model's (`Bank.cardRate`, `HomeLoan.tier`) and each rule moves them by its step.
 - **`SaveFileCheck`**: the lending rules cross the real writer and loader on a scratch
   folder, every dial moved, the file on the current format; the loaded city's households
-  read the restored rules; one dial short reads that dial's default; no key reads all
-  defaults; a new city never inherits the last one's.
+  read the restored rules; each of these loaded into, or founded over, a city
+  whose rules are moved: one dial short reads that dial's default, no key reads all the
+  defaults, a new city starts at them (three labels of their own since the review).
 - **Shown red by mutation** (each restored and recompiled, `git status` clean after):
   M1 the cap back to the constant in `Household` (CardCheck, 8 FAILs); M2 the minimum
   back to the constant (10); M3 `stampCredit` emptied (3); M4 the stress add-on (44, 7);
@@ -111,8 +112,9 @@ from main at 0.9.259 (MSB1), main merged again at 0.9.260 (UX14).
    25-50%; TDS 30-60%; the minimum down 5-20% in the tiers' 5-point steps (insured under
    20%); the amortization 15-40 years (Canada allowed 40 from 2006 to 2008).
 4. **A loan already made keeps its amortization**; a renewal keeps its months left.
-5. **The rules are copied once a month** for the home market, so a month reads one set
-   whatever the player moves mid-month.
+5. **The rules are copied once a month** for the home market (`HomeMarket.month()` strikes
+   one copy at its start; its intake, its MonthContext, every closing, contract and short
+   sale read it), so a month reads one set whatever the player moves mid-month.
 6. **L9 opens nothing, its default two points from the founding** (C2), so the month at
    the defaults stays byte-identical. A city before 2016 with no stress test would be an
    L8-style market rule and would move the trace: not this batch's, and not queued.
@@ -159,6 +161,48 @@ test (2016), a Policy lever open from the founding.
 - The mutation runs (a slice) found M11 crashing the check rather than failing it: the
   round trip now returns false when the file lacks the rules. I added the assertion that
   a loaded city's households read the restored rules (M12 is red on it).
+
+## The stranger's review (REV-HO4) and its mends
+
+SHIP on e651e35d1, no P1. It confirmed byte-identity at the defaults (every dial starts at
+its constant, in the old order of operations), each cell stamped right before it is read
+with interest and the minimum struck once, nobody closing under the minimum down payment,
+no dial range giving a zero divisor or a NaN, `restore()` writing into the bank's own final
+object the households hold (no bump), ResearchCheck restated and not widened, and the pane
+reading `PolicyPreview` through `Kept`. Its three mends, none moving the month at the
+defaults:
+
+1. **The stress test's line on Policy** (`CreditRules.Dial.STRESS_ADD`) said "2 points,
+   insured loans from October 2016". Now it says what L9 says: insured buyers tested at
+   the posted five-year rate from October 2016, uninsured ones at the greater of it and the
+   contract rate plus 2 points from January 2018 (a 5.25% floor since June 2021); the
+   city's test is the contract rate plus the add-on, with no floor.
+2. **The short sale read the live rules** (`HomeMarket.soldShort`, the amortization of what
+   a spare home's sale leaves owed). `HomeMarket.month()` now strikes one copy of the
+   rules at its start (`monthRules`), its MonthContext takes that copy, and `settle`,
+   `sellLot` and `soldShort` carry the rules they are given: a MonthContext's where one
+   is, the month's copy at the intake and at a destruction (the bank's own before the
+   first month; `restore()` clears it). Call 5 holds by the copy now, not by the
+   threads' timing.
+3. **SaveFileCheck's no-key and new-city labels were not caused**: both ran on a city
+   whose rules were the defaults already. Now the one-short, no-key and new-city cases
+   each start from the round trip's city with every rule moved again (`movedTo`, its
+   precondition asserted), each under a label of its own, households included. The
+   defaults are guarded twice: a new city and a load start from a fresh bank
+   (`Game.forgetTheCity()` copies a blank Game's), whose rules `Bank.reset()` resets
+   again, and `restore()` resets what it does not read. So the first mutations (skip
+   `Bank.reset()`'s rules; skip `restore()` on no key; `restore()` without its reset)
+   left all three green. Shown red with the rules shared across cities (`Bank.credit`
+   made static) as well: plus `Bank.reset()` skipping them, the new city FAILs; plus a
+   load skipping `restore()` on no key, the no-key case FAILs too; plus `restore()`
+   keeping what it does not read, the one-short case FAILs too. Restored and recompiled,
+   `git status` clean of them after.
+
+**Queued at its word, UC1: a binding card cap rations credit** (brief `docs/queue/UC1.md`).
+With the cap under the bank's own price for a borrower (the dial goes to 6%),
+`Bank.cardAccess` and `Household.cardAccess` still lend to everyone. Real lenders stop
+lending to the riskier borrowers they cannot price: Rigbi (2013, *REStat*), Benmelech and
+Moskowitz (2010, *Journal of Finance*), Cuesta and Sepulveda (Chile's 2013 cap).
 
 ## Left for Jerus
 

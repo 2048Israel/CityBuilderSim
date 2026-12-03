@@ -13,3 +13,4 @@ the byte; each rule moves its mechanic by its constant (`CardCheck`, `HomeMarket
 is LP1's (LP1-R).
 ## queued
 | LP1-R | LP1's retention lever, a line LP1 adds (spec C6: the share of a sold package the bank keeps, set on Policy, 0 to 100%, 5% by default; insured packages need none): one `CreditRules` dial appended after AMORTIZATION and its card on `CreditRulesPane`, built with LP1's packages, not a batch of its own (HO4, 2026-12-03) | [spec-credit-housing §5 C6, §7](docs/studies/spec-credit-housing.md#7-proposed-batches) |
+| UC1 | A binding card cap rations credit (after HO4; found by REV-HO4, 2026-12-03): under a cap below the bank's own price for a borrower, `Bank.cardAccess` and `Household.cardAccess` still lend to everyone; real lenders stop lending to the riskier borrowers they cannot price (Rigbi 2013, Benmelech and Moskowitz 2010, Cuesta and Sepulveda): access falls where the price is over the cap, by tier or by months owed | [UC1](docs/queue/UC1.md) |
