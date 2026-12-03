@@ -171,8 +171,9 @@ Why no town reaches the edge:
   town 2, ahead of the people (564). So a new block's rent roll is read on
   what the Houses leave.
 - **Posts follow demand.** Posts are staffed to what the town buys, so
-  building workplaces does not make jobs outrun homes. Town 2 built 12
-  posts' buildings for every House and its posts never passed 286.
+  building workplaces does not make jobs outrun homes. Town 2's village had
+  three depots and four yards beside 24 Houses; its posts never passed 286
+  while its beds rose to 1,176.
 - **The register and the lender pull apart.** Where a block did let (town
   1, m45-66, NOI up to 0.30 at a 2% test rate), the landlords were
   profitable and rising, so their register read GOOD. Section 1's "raises
