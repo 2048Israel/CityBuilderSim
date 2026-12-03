@@ -323,6 +323,9 @@ public class Village1900Check {
         // open the market's bakery first (.805 against .789 at the line), and the rule never fires in the home's village: with the high school off
         // it fires and the village draws 444.2 over the two years, with it on 250.9, where the stalled village drew 273.4. So the two years read
         // where the rule fell, and the five years the home's draw (605 people at month 60 against 538; on main 0.9.267, 900 against 524).
+        // FOR THE NEXT BUILDER (REV-EDU3): until the rule counts plants being built (FRB1, queued), a batch that moves a 1900 village's diploma-
+        // holders by about one can flip which village the treasury's Bakeries go to, and with it the two years; the five years carry the margin
+        // on the early months, so read a red here against that rule's months first.
         check("and it draws more arrivals over the five years than the stalled village",
                 home.arrivalsAll > stalled.arrivalsAll, String.format("%.1f against %.1f (today's twin %.1f; the last two years %.1f against %.1f)",
                         home.arrivalsAll, stalled.arrivalsAll, today.arrivalsAll, home.arrivalsGrowing, stalled.arrivalsGrowing));

@@ -108,7 +108,20 @@ helper traced Village1900Check's two played reds. REV-EDU3 (a stranger) gave SHI
   the check is restated, not the model mended. The two years now read whether the fixture's food rule fell in the window,
   so the draw is read over the five years (`Seen.arrivalsAll`): 646.5 against the stalled village's 558.2. The two years
   stay printed beside it. The home's other signs hold: rent .212 against .490, pull 1.000, 605 people against 538. The
-  header's item 5 is restated to match.
+  header's item 5 is restated to match. REV-EDU3 gave SHIP on it (b3d362bea), with three asks, done:
+  - **With the home off it reds** (`-Dr1g.home=off`, b3d362bea; a helper): "at month 60: rent asked as a share of
+    take-home 0.490 (stalled 0.490, today 0.246; paid 0.921), pull 0.613, 538 people (stalled 538), ... in the last 24
+    273.4 (stalled 273.4), in the five years 558.2 (stalled 558.2)", and "and it draws more arrivals over the five years
+    than the stalled village FAIL 558.2 against 558.2 (today's twin 1250.5; the last two years 273.4 against 273.4)",
+    beside "the city knows the home is dated" and the rent line (0.490 against 0.490). The five years test the home.
+  - **The food rule fired in the stalled village**: four Bakeries, two at m31 and two at m32, opened m33, m34, m36 and
+    m38; the market's own Industrial Bakery never ordered there in the 60 months. In the home's village it never fired:
+    the market's ordered at m28 and opened at m30, and a second ordered at m58. Arrivals m28-m45: stalled 207.4 (none
+    m26-m32, then 10-21 a month), the home's 151.3. So the five-year pass is a margin won against the confound, not with
+    it. The rule asks only whether any food plant is open: a Bakery makes 332,000 and an Industrial Bakery 304,000 against
+    store coverage of 960, so the condition is false from the month one opens.
+  - The fixture's fault is queued as **FRB1** (ship file): the rule counts plants being built. Section 5's comment tells the
+    next builder that until then a move of about one diploma-holder can flip which village gets the treasury's Bakeries.
 
 ## LongPlaytest's own-line count (the brief: "find another cause")
 
