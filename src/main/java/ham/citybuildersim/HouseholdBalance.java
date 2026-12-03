@@ -783,7 +783,7 @@ public class HouseholdBalance {
             double budget=Math.max(0,recurringIncome-Math.max(actualFixed,projected)-c.baskets()*Math.max(0,foodPrice)
                     +c.savings()/HousingMarket.SAVINGS_MONTHS);
             budget=housingBid(budget,committedRent,plannedFactor);
-            // The existing student facility funds housing shortfalls too, while open.
+            // The student facility available from founding funds housing shortfalls too.
             // It is settled as treasury lending in the normal household strike.
             if(c instanceof StudentHousehold)budget+=Math.max(0,cells[i].planningRoom());
             // ...and the households that rent are the cell's less its owners (HO1: the projected owners times the projected households).
@@ -2084,7 +2084,7 @@ public class HouseholdBalance {
             stocks.add(new Stock() {
                 public double get(Household c) { return c.bondFace(bond); }
                 public int bondId() { return bond; }
-                public void set(Household c, double v) { if (v > 0) c.bondFace.put(bond, v); else c.bondFace.remove(bond); }
+                public void set(Household c, double v) { c.putBondFace(bond, v); }
             });
         }
         for (int k = 0; k < Equity.COMPANIES.length; k++) {
