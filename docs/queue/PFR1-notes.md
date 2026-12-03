@@ -242,7 +242,7 @@ RED BY MUTATION (TradeFoot without the term, run and restored): 1 of 48 red, mon
 Mends at 2df53ef05 mailed 2026-12-03 01:33; REV-PFR1 found no defect to hold the gate (01:45) and asked items 2-5,
 mended at 0477fe583; SHIP on it with P3 and P2, both taken, mailed at b673f82ff (03:09); SHIP on the cap
 (03:14) with three P3s, done here. Next: mail "PFR1 80?" and wait for the go (the box is crowded: probably late
-morning); then merge origin/main, the 80 on the box against docs/ensemble/0.9.255.md, docs/ensemble/PFR1.md and the
+morning); then merge origin/main, the 80 on the box against docs/ensemble/0.9.266.md (LQ2's, the newest since 0.9.266; it was 0.9.255.md), docs/ensemble/PFR1.md and the
 "Named run" from it; then "PFR1 dry run?" (pick ALL); then drop the marker and mail ready.
 
 ## For the manual
