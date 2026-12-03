@@ -2,7 +2,7 @@
 
 UX23's first slice (docs/queue/UX23.md, section 7), built on batch/UX23-C from origin/main 621594042 (0.9.259),
 merged with main at 0.9.260 (UX14), 0.9.261 (UX24), 0.9.262 (HO4; its credit pane draws no TimeChart) and 0.9.264
-(MTI1, UX18; UX18's one line in KeptBench, `s.placing.stop()` gone, is beside none of this batch's; no page here has a Build).
+(MTI1, UX18; UX18's one line in KeptBench, `s.placing.stop()` gone, is beside none of this batch's; no page here has a Build), and 0.9.265 (OBK1, the model alone, byte-identical).
 Interface only: no model file a month runs moves; no save format change; no ensemble.
 
 ## The design (decided 12-02, before the code)
@@ -154,7 +154,8 @@ drivers on the unmutated classes are green (ChartCheck 10-14: 0 FAIL; HistoryChe
   (7280b3d6c): 30 passed in 12,096 s, and LongPlaytest red on main's known line alone ("industry stands farther
   out than the homes", m2400, 48.36 km against 43.36: `docs/notes/gate.txt` 56, `known-reds.txt` 78).
 - **After the merge with 0.9.264** (MTI1, UX18): `--fast` green (Stale 0 firm); KeptCheck, UiSteadyCheck,
-  FrameCheck, ChartCheck and HistoryCheck again, the harnesses that read both UX18's files and this batch's.
+  FrameCheck, ChartCheck and HistoryCheck again, the harnesses that read both UX18's files and this batch's: "suite OK - 5 harnesses". On the merge with
+  0.9.265 (OBK1, no file near this batch's) `--fast` green.
 - **Before that**: ChartCheck, HistoryCheck and ChartFitCheck on the box; the UI group (KeptCheck, UiSteadyCheck,
   ChartCheck, ChartFitCheck, HistoryCheck, KeptTimingCheck, FrameCheck, ToastCheck) green on the merge with UX14.
   KeptTimingCheck raises no budget.
