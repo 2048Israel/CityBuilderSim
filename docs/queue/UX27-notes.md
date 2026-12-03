@@ -5,7 +5,7 @@ clean buttons, and this moment it feels off"; at 13:00, of the mockup: "yes
 match the mockup but with liberty to improve it or match how the game actually
 operates". Brief: `docs/queue/UX27.md` (restated at 4d87cbb45). Builder: UX27
 (Claude Opus 5.5, desktop), cut from main at 0.9.266 (HT1-H2); main merged at
-0.9.267 (SW3 with SW4). The target is UX14's `mock-01-console.png` (unfolded)
+0.9.267 (SW3 with SW4), 0.9.268 (UX23-C) and 0.9.269 (UX16). The target is UX14's `mock-01-console.png` (unfolded)
 and `mock-02-console-folded.png` (folded), no new mockups.
 
 ## What changed
@@ -153,6 +153,23 @@ and `mock-02-console-folded.png` (folded), no new mockups.
   `BottomConsole.button`, `iconButton`, `link` and `twoLines` are the
   console's own; `TimeChart.textWidth` and `TimeChart.fit` are read as they
   stand (unchanged by UX23-C, 0.9.268).
+
+## The trace
+
+The traced playtest (`LongPlaytest` with `-Dplaytest.trace`) on main at
+638be585e (0.9.268) and on this branch (its console work, before merging
+0.9.269) wrote eight byte-identical files (t-month, -borrow, -house, -pop,
+-bank, -bonds, -build, -labour: equal md5s), LongPlaytest green on both.
+The diff is `ui/` only (`git diff origin/main -- src/main/java
+':!src/main/java/ham/citybuildersim/ui'` is empty after the merge too), so
+the playtest does not move and no 80 is owed.
+
+## Pictures
+
+`docs/studies/ux27/` (its README): before and after, the young town
+(playtest month 119) and the big city (month 2,406), at 1920 × 1080 and,
+after, at 1536 × 864. PagePictures printed "nothing within 8 px of an edge"
+under all ten console pages of both cities at both sizes.
 
 ## For the manual
 
