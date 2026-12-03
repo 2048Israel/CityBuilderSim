@@ -516,9 +516,11 @@ public class CentralBankCheck {
         double poolMoved = owing.getCash() + owedAt.getAdvancesToBank() - poolBefore;
         out.printf("   the month after: charged %.4f at %.2f%%, the window lent %.4f, %.4f deferred, M0 %.4f%n", owing.getFundingCost(),
                 windowRate * 100, owedAt.getAdvancedToBank(), owedAt.getWindowDeferred(), owedAt.m0());
-        close("the month after, the bank is charged the window's rate on the advance still owed (80 at 10% is 0.6833)",
-                owing.getFundingCost(), 80 * windowRate / 12, 1e-12);
-        close("...all of it on the advance owed past its tranche", owing.getWindowOwedCost(), owing.getFundingCost(), 0);
+        // BWP1: the 80 is past due, so OC10 4.2's increment falls on it once, over its base rate (80 at 5% a year is 0.3333 a month).
+        close("the month after, the bank is charged the window's rate on the advance still owed (80 at 10% is 0.6833) and the past-due increment on it",
+                owing.getFundingCost(), 80 * windowRate / 12 + 80 * CentralBank.WINDOW_ARREARS_PENALTY / 12, 1e-12);
+        close("...all of it on the advance owed past its tranche, its base and its increment",
+                owing.getWindowOwedCost() + owing.getWindowPastDueCost(), owing.getFundingCost(), 1e-15);
         close("...and the central bank books the same interest", owedAt.getWindowInterest(), owing.getFundingCost(), 0);
         close("...and sufficient collateral actually collects the complete invoice", owedAt.getWindowInterestCollected(), owedAt.getWindowInterest(), 0);
         close("...out of reserves it lends at the window where it has none, so M0 does not go below nothing", owedAt.m0(), 0, MoneyAudit.CENT);
@@ -545,7 +547,8 @@ public class CentralBankCheck {
             lending.payWindowInterest(heldAt.chargeWindow(lending.getWindowFundingCost()));
             heldAt.settleWindow(lending.windowFunding());
             String at = " (the tranche at " + (int) grown + ")";
-            close("the window's charge is on the 80 it holds, each dollar once" + at, lending.getFundingCost(), 80 * windowRate / 12, 1e-12);
+            close("the window's charge is on the 80 it holds, each dollar once, and the increment on the part past the tranche" + at,
+                    lending.getFundingCost(), 80 * windowRate / 12 + (80 - grown) * CentralBank.WINDOW_ARREARS_PENALTY / 12, 1e-12);
             close("...the part past the tranche what the tranche has not grown back into" + at, lending.getWindowOwedCost(),
                     (80 - grown) * windowRate / 12, 1e-12);
             close("...and the central bank books the same interest" + at, heldAt.getWindowInterest(), lending.getFundingCost(), 0);
@@ -641,7 +644,7 @@ public class CentralBankCheck {
         assertTrue("fixture: the treasury sold the bank a bond", bond != null);
         play(city);
         assertTrue("the bank bought it at the window", cb.getAdvancedToBank() > 0);
-        double foreignCarried = bank.getForeignWholesale();
+        double foreignCarried = bank.getForeignWholesale(), carriedRate = bank.getForeignFundingRate();   // BFW1: the rate it is locked at
         assertTrue("the issue's settled foreign liability is finite and nonnegative", Double.isFinite(foreignCarried) && foreignCarried >= 0);
         out.printf("   after the issue: actual window %.12g, foreign %.12g; this settled foreign stock is priced next month%n",
                 cb.getAdvancesToBank(), foreignCarried);
@@ -663,8 +666,8 @@ public class CentralBankCheck {
         double gap = Math.max(300_000, 2 * 12 * cb.getLossCarried() / DebtManager.MAX_POLICY_RATE);
         city.setCashForTest(-gap);
         play(city);
-        close("the following existing month prices the foreign principal it actually carried at that month's quote",
-                bank.getForeignFundingCost(), foreignCarried * bank.getForeignFundingRate() / 12, 1e-9);
+        close("the following existing month prices the foreign principal it actually carried at the rate it was locked at",
+                bank.getForeignFundingCost(), foreignCarried * carriedRate / 12, 1e-9);
         close("the shortfall is advanced whole, net of the remittance that arrived first",
                 cb.getAdvancedToTreasury(), gap - cb.getRemitted(), 1e-6);
         close("...and owed", cb.getAdvancesToTreasury(), cb.getAdvancedToTreasury(), 1e-6);
