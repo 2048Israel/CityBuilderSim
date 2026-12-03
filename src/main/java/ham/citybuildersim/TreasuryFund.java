@@ -631,6 +631,11 @@ public final class TreasuryFund {
         return dueAt(withdrawalSteps, value, idle);
     }
 
+    /** The value left for a new withdrawal after reserving last month's positive toRaise (RB2): callers read gross value before that cash leaves. */
+    public double valueAfterToRaise(double value) {
+        return value - Math.max(0, toRaise);
+    }
+
     /** True while the dial is over Norway's rule: what its cash cannot cover is sold from the market book to pay, and the rule buys nothing (a fund drawn past its expected return is being spent). Never under What it earns, which pays from its income, kept back. */
     public boolean sellsToPay()            { return !paysWhatItEarns() && withdrawalSteps > DEFAULT_WITHDRAWAL_STEPS; }
 
@@ -661,6 +666,8 @@ public final class TreasuryFund {
      * never runs, so the arithmetic is 0.7.47's to the bit.
      */
     double payTransfer(double value, double idle, int year) {
+        // Reserve the carried withdrawal before paying it and clearing toRaise; the preview uses the same base (RB2).
+        value = valueAfterToRaise(value);
         if (year != transferYear) {
             transferYear = year;
             transfersThisYear = 0;

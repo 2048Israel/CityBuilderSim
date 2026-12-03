@@ -102,10 +102,14 @@ public final class PagePictures {
         out.add(new Page("city-inbox", () -> { ui.frame.showGround(); ui.inboxOpen = true; ui.redraw(); }));
         out.add(new Page("map", () -> { ui.inboxOpen = false; ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); }));
 
+        // -Dpictures.pick=NAME (UX18): the category of that kind opened with its tile picked, its card at the foot (BuildScreen.openOnBuilding()); unset, no tile is picked.
+        String pick = System.getProperty("pictures.pick", "");
         for (String c : KeptBench.buildPages()) {
             out.add(new Page("build-" + slug(c), () -> {
                 ui.pressRail("build");
-                if (!c.equals("Overview")) ui.buildScreen.openCategory(c);
+                ham.citybuildersim.BuildingsTemplate t = pick.isEmpty() ? null : g.getBuildingManager().getTemplateByName(pick);
+                if (t != null && ham.citybuildersim.BuildAdvice.categoryOf(t).name().equals(c)) ui.buildScreen.openOnBuilding(c, pick);
+                else if (!c.equals("Overview")) ui.buildScreen.openCategory(c);
             }));
         }
         for (String t : new String[] {"Sites", "Timeline", "Demolish"}) {

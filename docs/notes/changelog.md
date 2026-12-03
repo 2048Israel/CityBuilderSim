@@ -18,6 +18,62 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### HT1-H2 — the remaining harness premises caused natively — 2026-12-02, ready, see docs/queue/HT1-H2-notes.md
+HoldersCheck's whole book now reads the law the model keeps. A town's desk is never quiet: households
+short of money or leaving sell it paper every month, as they did while the Fed and the Bank of
+Canada bought in 2020. So the check reads the law with the desk in it, every holder counted. The
+central bank takes all of the bank's paper at the month's top, before any household's, at its
+market value. The households lose exactly the step's rest, their desk sales and their estates'
+custody. A households-first mutant of the operation turns it red. KeptCheck's panel sells its paper
+once the regulator eases the capital minimum through the bank rules pane, where main's bank had no
+room left on the box; green there and twice on the laptop. OrderDoorCheck's landlord at the lender's edge was not caused: no lender finances a
+block in seed 12 or in two towns where posts outran homes, so it waits under HT1-H3.
+
+### 0.9.266 — LQ2 with RB2 and OP2, luxury retail's margin, the fund's withdrawal and the student-loan flag — 2026-12-03, ready, see docs/queue/LQ2-notes.md
+
+Luxury Retail's ceiling is 2.5 times landed cost, settling near the Census's
+specialty stores. The Boutique serves 13 pieces a month and the Department
+Store 149, with three months' stock each and coverage raised alongside the
+smaller margin to preserve the planned payroll share; the ceiling displays
+its decimal. The fund reserves last month's carried withdrawal before
+striking the new due, through one calculation in settlement and preview.
+Student loans keep their founding availability as the dead opening flag
+retires. Saves now retain the bank's city-paper capital weight, preserving
+its lending headroom across a reload. Notes retain the study readings,
+first-decade wages and profit, save continuation and mutation proofs.
+
+### 0.9.265 — OBK1, the bond market's cost in household cells — 2026-12-02, ready, see docs/queue/OBK1-notes.md
+The households' bonds cost a played month less, and nothing in it moves. Measured again on a played city at month
+1,200, the three costs HS2 named (the order book's insertion, the settle's recount at every fill, the empty cells'
+fold) had been mended already by AP8, AP11 and RES3, and none grew with the square of the cells. What the cells cost
+now was each cell's bonds kept in a tree map: its lookups were 5% of the month and its recounts 2%. They are two
+arrays in bond order now (BondFaces), so every walk and every sum is the one it was: the lookups fell to 1.8% of the
+month, the recounts to 0.1%, the books' move of people from 12.3% to 7.2%. The saved city stepped on main and on OBK1
+saves the same bytes, and the playtest's eight trace files are main's. BondFacesCheck holds the arrays to a tree map
+operation by operation, and BondCheck checks the played city's cells against one.
+
+### 0.9.264 — UX18, placing on the map goes — 2026-12-03, ready, see docs/queue/UX18-notes.md
+Placing on the map is gone (Jerus, 12-02: "get rid of it and remove the option to place it on the map"). The
+Build card's "Place on the map", the footprint that followed the pointer, its tag and its reading of the ground
+retire with PlaceGhost, PlaceBench and MapView's ghost; the card's one button orders where the map itself puts
+it and says just the order, "Build n · $X" (or on credit, or why it is held), with no "on the best plot" under
+it. The card, the console's quick-build tiles and the order bar all order through one path. Buying land from
+the map stays as it was: the land tools, a click on an offer, its card. MapHooksCheck's section 14 now proves
+the card has one order, the bare ground orders nothing and an offer's click opens its card. No model change:
+the default playtest's trace is byte-identical before and after.
+
+### 0.9.263 — MTI1, two figures that do not foot (with TPF1 and CCB1) — 2026-12-02, ready, see docs/queue/MTI1-notes.md
+Each is two true measures of different things, now named apart. The investors'
+12 units of building materials a month against Construction's 57 imported is
+the builders' order book, read before the sites draw. The trend and the month's
+take count the imports, as apparent consumption does, and a first plant refused
+on the book now says so (`BusinessInvestment.forecastTerms`). The partners' month
+against the accounts' is a month's timing plus the services no nation is named
+for (BPM6 10.27), and `TradeFoot` bridges them to the cent. A works' trades
+against its statement are the month just played against the books struck before
+it, plus Retail's resale at the pump, and `SalesFoot` bridges them. The model
+does not move.
+
 ### 0.9.262 — HO4, the credit levers on Policy — 2026-12-03, ready, see docs/queue/HO4-notes.md
 The rules the city's bank lends to households by are the player's: `CreditRules` (new, the bank's, saved in `DataSave`, no format
 bump, an old save at the defaults) holds the card's rate cap and minimum payment, the stress test's add-on, GDS and TDS, the

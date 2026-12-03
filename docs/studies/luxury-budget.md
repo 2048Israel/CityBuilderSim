@@ -460,6 +460,8 @@ builder. A model change, no save field.
   posts staffed are at prototype 2's (the median year 5-8% and 4-6%), and
   the spend and net worth over GDP within main's seed-to-seed spread.
 
+LQ2 (12-01): done restated to section 4's real figures; prototype 2's band was .139's tree
+
 **The gate:** `buildings.json` is read by most harnesses, so expect the
 pick to be ALL and a dry run. Prototype 2's seed 1 and Rotterdam had spells of
 "households with no home" (HN1's class; main's own runs had none). If LQ2's

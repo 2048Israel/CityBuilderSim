@@ -48,17 +48,16 @@ public class StudentHousehold extends Household {
     @Override public String key()   { return "STUDENT"; }
 
     /**
-     * The student loan: whatever is still short, from the treasury, at no interest while they study. NONE where the treasury makes none
-     * (Household.studentLoansOpen; every city makes them from the founding since OP1, and from R0 to OP1 none did before student aid opened
-     * in 1939): what is refused is not funded, and the student went without.
+     * The student loan: whatever is still short, from the treasury, at no interest while they study. Every city makes these loans from
+     * founding (OP1); OP2 retires the dormant opening flag left by that change.
      */
     @Override
     protected double fundShortfall(double still, double disposablePer) {
-        if (!(still > 0) || !studentLoansOpen) return 0;
+        if (!(still > 0)) return 0;
         studentBorrowed += still;
         studentDebt += still;
         return still;
     }
 
-    @Override protected double planningRoom() { return studentLoansOpen ? UNLIMITED/moneyUnit.getAsDouble() : 0; }
+    @Override protected double planningRoom() { return UNLIMITED/moneyUnit.getAsDouble(); }
 }

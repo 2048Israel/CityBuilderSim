@@ -3854,8 +3854,6 @@ public class UserInterface extends Application {
         // A new city or a load opens Build on its Overview (0.7.24), every ring on its worst.
         buildScreen.buildCategory = BuildScreen.BUILD_HOME;
         buildScreen.measurePicked.clear();
-        // (UX7) Nor is a kind of the last city's being placed - but in a replay's other month of the same one, whose own kind it is then (PlaceGhost.kind(); NGR1, below).
-        if (!replayMonth) buildScreen.placing.stop();
         // ...and the land office forgets what it last showed: nothing on a new shelf is NEW (0.7.26).
         boolean keepsMap = replayKeepsMap();
         if (!keepsMap) landScreen.forget();     // (TR1) a replay's load keeps the map that is over the window, and its view

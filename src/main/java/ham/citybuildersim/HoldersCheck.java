@@ -42,8 +42,10 @@ import java.util.Set;
  *      all of it abroad (until 0.7.1 it left the treasury for nowhere).
  *   9. The holdings dial at the whole of the paper (0.7.15, Jerus: "central
  *      bank bond holding can ve 100% if one wants"): the central bank buys
- *      the bank's term paper first, and only once the bank has none left
- *      the households', at the curve's market value, their face onto its
+ *      the bank's term paper first, and once a month's step passes the
+ *      bank's holding it takes all of it at the month's top, at its market
+ *      value, and the rest of the step from the households (HT1-H2: who go
+ *      on selling the desk paper meanwhile, counted), at the curve's market value, their face onto its
  *      book and the price made for them - the audit closing and M0 moving by
  *      exactly the money made - until it holds all of it; a save and load
  *      in the middle keeps the dial, the holdings and the pace, and both
@@ -128,8 +130,8 @@ import java.util.Set;
  *   6. the households by their savings and a deposit rate of nothing, the central bank by its dial, the bank as the residual buyer;
  *   7. written from 6's city, whose holders are caused; 8. a dollar piece the section sells itself;
  *   9. the households' purse and the tills (emptied, so no business bids) are set by hand, the dial named, the central bank's
- *      rule asserted month by month against the bank's holding before it; the households' savings are lifted again after the settle so
- *      none sells the desk a sliver, and the one condition no setter pins - nobody leaving (a town with a tier in decline) - is played
+ *      rule asserted month by month against the bank's holding before it; the desk's real sales after each step are
+ *      counted, not hidden (HT1-H2: no setter can stop them), and the one condition no setter pins - nobody leaving (a town with a tier in decline) - is played
  *      to, bounded, and FAILS as a fixture if the bound passes.
  * And sections 10 to 15 (FS14):
  *   10. the tills of the sectors that bid are set by hand (EconomyManager.setSectorCash) to the whole of the allotment, which no share of it
@@ -677,6 +679,26 @@ public class HoldersCheck {
         return found;
     }
 
+    /**
+     * One piece's book, holder by holder (HT1-H2): the bank, the households (what they hold to hand), the estates' custody, the
+     * central bank, the businesses and the world. A month's face moves between them and nowhere else while nothing falls due.
+     */
+    record Book(double bank, double households, double custody, double centralBank, double firms, double world) {
+        static Book of(Debt d) {
+            return new Book(d.bankPrincipal(), d.householdPrincipal(), d.custodyReservedFace(), d.centralBankPrincipal(),
+                    d.firmPrincipal(), d.worldPrincipal());
+        }
+
+        /**
+         * What the bank's desk bought from the households in the month from this book to {@code after}, the step's {@code fromBank}
+         * and {@code fromHouseholds} taken at its top: the bank's face past what the step left it, less what the world and the
+         * businesses sold it.
+         */
+        double householdsToTheDesk(Book after, double fromBank) {
+            return after.bank - (bank - fromBank) - (world - after.world) - (firms - after.firms);
+        }
+    }
+
     static void theWholeBook() throws Exception {
         out.println("\n--- 9. the dial at the whole of the paper buys the households' once the bank's is gone ---");
         GameFiles files = GameFiles.scratch("holderscheck-whole");
@@ -788,50 +810,102 @@ public class HoldersCheck {
         assertTrue("fixture: ...the households the larger part, the bank under half the issue, so the bank's paper clears in two steps",
                 bond.householdPrincipal() > bond.bankPrincipal() && bond.bankPrincipal() < face / 2
                         && bond.bankPrincipal() < 2 * cb.stepFor(ledger.termPrincipal()));
-        // ...and nobody short of money in the months watched, which is what sends a sliver of the households' paper to the bank's desk.
-        setSpare(hb);
+        // HT1-H2: the purse is no longer set again here. Its second setting was to keep anyone from running short in the months
+        // watched, which only hid the desk's real sales and never stopped them; the households keep what the settle left them.
         out.printf("   at m%d the households hold $%,.2fk of $%,.2fk, the bank $%,.2fk%n",
                 city.getMonth(), bond.householdPrincipal(), face, bond.bankPrincipal());
 
-        boolean bankFirst = true, deskQuiet = true;
+        /*
+         * THE DESK IS NEVER QUIET, AND THE LAW IS READ WITH IT (HT1-H2, 2026-12-02). Until HT1-H2 this section's fixture asked
+         * that in the months watched no household left and none sold the bank's desk any paper, and read "the bank's paper is
+         * gone" as a bank holding none at a month's end. No town of households can give it. A cell whose spending runs past
+         * what its income leaves covers the gap from its savings, less a lognormal shortfall it sells the desk from its paper
+         * (Household.java, the shopping gap's draw, CellSpread), and that shortfall is zero only when the gap is under about
+         * 1e-24 of the savings. Orphans, the jobless past their insurance and the owners' families have no disposable income,
+         * so they run a gap every month; estates pass paper to orphans by headcount; leavers sell on the way out. On HO1's
+         * main the desk bought 0.194, 0.208 and 0.147 in m63-65 and departures took 0.082 to 0.096 a month, so the bank
+         * held a sliver at every month's end and was cleared only when the central bank held it all: no household step, no
+         * middle to save in. Reality is the same: households and dealers go on trading while a central bank buys (the Fed's
+         * purchases of March-June 2020, the Bank of Canada's GBPP of 2020-21). So the law is read at the month's top, where
+         * the operation stands (Game.openMarketOperation(), before the households' month): the month the step passes the
+         * bank's holding, the central bank takes all of it, at its market value, before any household's, and what the bank
+         * holds after is only what the desk bought from the households after the step. The households' step is exact with
+         * the desk's purchases counted, and the sales themselves are asserted, with their figures.
+         */
+        boolean bankFirst = true, deskSold = true, tookAll = false, paidAll = false, keptOnlyTheDesk = false;
+        double paidTheBank = 0, owedTheBank = 0;
         int months = 0;
-        while (bond.bankPrincipal() > 1e-9 * face && months < 8) {
-            double bankBefore = bond.bankPrincipal(), step = cb.stepFor(ledger.termPrincipal());
+        while (!tookAll && months < 8) {
+            double term = ledger.termPrincipal();
+            Book before = Book.of(bond);
+            double bankBefore = before.bank(), step = cb.stepFor(term);
+            double move = Math.min(step, cb.getTargetShare() * term - cb.getPaperHeld());
+            // The month the step passes the bank's holding: the operation will take all of it, at the market value its top strikes.
+            boolean passes = move >= bankBefore;
+            if (passes) {
+                city.strikeTheCurve();   // the expectations the top will strike first (CD1)
+                owedTheBank = ledger.marketValue(bond) * bankBefore / bond.getOustandingPrincipal();
+            }
             play(city);
             months++;
             out.printf("   m%d: households sold the desk %.12g of paper; departures took %.12g; bank face %.12g, household face %.12g%n",
                     city.getMonth(), bank.getPaperBoughtFromHouseholds(), hb.getTakenAway(), bond.bankPrincipal(), bond.householdPrincipal());
-            deskQuiet &= bank.getPaperBoughtFromHouseholds() == 0 && hb.getTakenAway() == 0;
+            deskSold &= bank.getPaperBoughtFromHouseholds() > 0;
             // The dial's rule, month by month: the bank's paper is sold first, and the households' bought only once it has none left.
             bankFirst &= bankBefore >= step ? cb.getBoughtFromHouseholds() == 0 : cb.getBoughtFromHouseholds() > 0;
+            if (passes) {
+                tookAll = true;
+                paidTheBank = cb.getBoughtFromBank();
+                paidAll = Math.abs(paidTheBank - owedTheBank) <= 1e-6;
+                // What the households lost past the step's part of them and what their estates put in custody is what the desk bought
+                // from them after the step, read from the bank's side: all the bank holds but what the world and the businesses sold it.
+                Book after = Book.of(bond);
+                double toTheDesk = before.householdsToTheDesk(after, bankBefore);
+                out.printf("   m%d: the step %.12g took the bank's %.12g; then the desk bought %.12g of face from the households, %.12g from the world"
+                                + " and %.12g from the businesses; %.12g went into the estates' custody%n", city.getMonth(), move, bankBefore, toTheDesk,
+                        before.world() - after.world(), before.firms() - after.firms(), after.custody() - before.custody());
+                keptOnlyTheDesk = toTheDesk > 0 && Math.abs(before.households() - after.households() - (after.custody() - before.custody())
+                        - toTheDesk - (move - bankBefore)) <= 1e-9 * face;
+            }
         }
-        out.printf("   the bank's paper gone in %d month(s); the central bank holds %.1f%% of the term paper%n",
-                months, ledger.centralBankShareOfTerm() * 100);
-        assertTrue("fixture: in those months no household left and none sold the bank's desk any paper", deskQuiet);
+        out.printf("   the step passed the bank's holding in %d month(s), paying it %.12g for paper worth %.12g; the central bank holds %.1f%% of the term paper%n",
+                months, paidTheBank, owedTheBank, ledger.centralBankShareOfTerm() * 100);
+        assertTrue("fixture: in those months households sold the bank's desk paper, short of money or leaving, as they do while a central bank buys",
+                deskSold);
         assertTrue("while the bank has term paper to sell, it is all the central bank buys", bankFirst);
-        assertTrue("...until it has none: the dial past the bank's holding took all of it",
-                bond.bankPrincipal() <= 1e-9 * face && ledger.centralBankShareOfTerm() < 1);
+        assertTrue("...until the step passes the bank's holding: it took all of it at the month's top, paid at its market value, short of the whole",
+                tookAll && paidAll && ledger.centralBankShareOfTerm() < 1);
+        assertTrue("...and the households lost to it only the step's rest, what they sold the desk after it and their estates' custody", keptOnlyTheDesk);
 
-        // A month the step comes from the households alone, struck at the market value the
+        // A month the step comes from the households, past the sliver the desk bought last month, struck at the market value the
         // operation will see at the top of the month.
         double term = ledger.termPrincipal();
         double heldBefore = cb.getPaperHeld();
         double move = Math.min(cb.stepFor(term), cb.getTargetShare() * term - heldBefore);
-        double fromBank = Math.min(move, bond.bankPrincipal());
+        double bankBefore = bond.bankPrincipal();
+        double fromBank = Math.min(move, bankBefore);
         double fromHouseholds = Math.min(move - fromBank, bond.householdPrincipal());
         city.strikeTheCurve();   // the expectations the top will strike first (CD1)
         double expectedPrice = ledger.marketValue(bond) * fromHouseholds / bond.getOustandingPrincipal();
-        double hhBefore = bond.householdPrincipal(), cellsBefore = hb.totalPaper();
+        Book before = Book.of(bond);
+        double hhBefore = before.households(), cellsBefore = hb.totalPaper();
         double m0Before = cb.m0();
         MoneyAudit.Result r = play(city);
-        assertTrue("fixture: the desk bought none of the households' paper that month",
-                bank.getPaperBoughtFromHouseholds() == 0);
+        // What the desk bought from the households after the step, from the bank's side, and what their estates put in custody.
+        Book after = Book.of(bond);
+        double toTheDesk = before.householdsToTheDesk(after, fromBank), intoCustody = after.custody() - before.custody();
+        out.printf("   m%d: the step %.12g, %.12g of it the bank's; households sold the desk %.12g of paper (%.12g of face), the world %.12g"
+                        + " and the businesses %.12g of face; %.12g went into the estates' custody; departures took %.12g%n",
+                city.getMonth(), move, fromBank, bank.getPaperBoughtFromHouseholds(), toTheDesk, before.world() - after.world(),
+                before.firms() - after.firms(), intoCustody, hb.getTakenAway());
+        assertTrue("fixture: that month too the households sold the desk paper, after the step",
+                bank.getPaperBoughtFromHouseholds() > 0 && toTheDesk > 0);
         assertTrue("fixture: ...and the step came from the households", fromHouseholds > 0);
         assertTrue("fixture: ...the households' holding covering the step, so nothing was asked of the businesses or the world",
                 Math.abs(move - fromBank - fromHouseholds) <= 1e-9 * face);
-        close("the central bank took the rest of its step off the households' face",
-                hhBefore - bond.householdPrincipal(), fromHouseholds, 1e-6);
-        close("...the cells' paper by the same, pro rata", cellsBefore - hb.totalPaper(), fromHouseholds, 1e-6);
+        close("the central bank took the rest of its step off the households' face, the desk and their estates' custody the rest",
+                hhBefore - bond.householdPrincipal() - intoCustody - toTheDesk, fromHouseholds, 1e-6);
+        close("...the cells' paper by the same, pro rata", cellsBefore - hb.totalPaper() - intoCustody - toTheDesk, fromHouseholds, 1e-6);
         close("...onto its own book, at face", cb.getPaperHeld() - heldBefore, fromBank + fromHouseholds, 1e-6);
         close("it paid them the curve's market value", cb.getBoughtFromHouseholds(), expectedPrice, 1e-6);
         close("...its gain against face in the month's profit", cb.getPaperGains(),
