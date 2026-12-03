@@ -143,7 +143,7 @@ ParkingCheck's and the merge of 0.9.263; the review line "not needed". On the
 laptop, against main's tree on the same laptop as the control (a detached
 worktree, `--here`), six came back red:
 
-- **SaveFileCheck, three fixture premises (mended).** Each rested on main's
+- **SaveFileCheck, four fixture premises (mended).** Each rested on main's
   play. "the tiers really were shopping" read row 0 alone, which the squeeze
   strips by construction (the biggest retired cell's former tier, UNSKILLED):
   main passed on a residual 0.0086, MA2 reads 0. Restated: at least three
@@ -156,7 +156,15 @@ worktree, `--here`), six came back red:
   m21, 972.3582426204823; dust at m22-24). HCT1 and HF1 met it on their paths,
   and HF1 plays on a month at a time until one carries, so this one is a
   known-reds row naming HF1, not a third edit of the same lines.
-- **MonetaryCheck, eight lines (known reds, ★ call 5).** A helper's probe
+  "LE1 fixture: the bank holds three maturities of the city's paper, and the desk
+  bought onto that book in the month saved" (LE1's, in with 0.9.266): the desk
+  buys what the households sell of the city's paper, and on MA2's path they
+  sold it 0.55 at m49 (main 6.6), so the proportional and paper-by-paper
+  weights never part by the fixture's 1e-3 in 240 months (4.4e-4 at most,
+  m194; `target/ma2le1`). Restated: three bonds of 1,200, not 400
+  (`CITY_WEIGHT_BORROW`): caused at m50 on main (7.4 bought, 0.150 apart) and
+  m102 on MA2 (34.4, 0.198), and the section passes on both trees.
+- **MonetaryCheck, ten lines (known reds, ★ call 5).** A helper's probe
   through the harness's own `heldRun` reproduced both logs to the bit and
   held the goods one by one: the window's inflation is 12.46% unheld, 7.62%
   with the six held and 7.60% with fabricated steel alone (machinery alone
@@ -171,6 +179,12 @@ worktree, `--here`), six came back red:
   one point (main 2.17); in the original town rents grow 9.4% at 3% and 10.3%
   at 40% (main 15.8% and 13.4%), the headline at the grocery floors -0.86
   against main's +1.81, and the ask-rent line's margin (main's +0.005%) turns.
+  On 0.9.266 HT1-H2 restated the original town's headline: "the original
+  highest rate lowers observed headline inflation over the original window,
+  or its own grocery shortage carries the rise" and "the original smaller
+  headline response is carried by measured physical shortages ..." read the
+  same town at -0.80 points (grocery floors -0.82) with no shortage month:
+  two more lines of the basket line's cause, under RTS1 with it.
 - **ParkingCheck, section 13's fixture (mended).** "the households' cars pass
   the pool's lettable bays" read the fourth month (m23): 317 cars funded
   against 128 bays on main, 122 on MA2. The bay's ask is the same in both
@@ -214,7 +228,7 @@ worktree, `--here`), six came back red:
   file, snaps a summed transfer within DUST of its holding to the holding
   (or prunes at a ulp-scale tolerance).
 
-★ 5. **MonetaryCheck's eight pass by name, under RTS1 and a new MTR1.**
+★ 5. **MonetaryCheck's ten pass by name, under RTS1 and a new MTR1.**
 Reality agrees with the direction (cheaper inputs, more building, rents that
 grow less, so a hike has less boom to cut; Dias and Duarte find rents rise
 after tightening). It does not agree with the size: a 37-point hike moves
@@ -222,7 +236,7 @@ expectations by far more than 0.12 points (Volcker's 1979-82). That weakness
 is main's, carried on main by a boom that fabricated steel's floor at up to
 twice its chain fed: main's latent fault, which MA2's own code (in
 `WorldMarket` alone) uncovers and does not touch. The one point is Jerus's
-(the harness's header, law 6), so it is not moved. The original town's two
+(the harness's header, law 6), so it is not moved. The original town's four
 lines are RTS1's (its row names the basket line, found by HCT1 at +0.57pp,
 and the rents' sign); the pooled line and the declared towns' signs go to
 MTR1, queued by this ship file. Recommended: the orchestrator may overrule

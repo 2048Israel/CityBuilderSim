@@ -5648,8 +5648,12 @@ public class SaveFileCheck {
 
     /** The seed of the city the weight is caused in (WholesaleFundingCheck's), on the Random path. */
     static final int CITY_WEIGHT_SEED = 22;
-    /** ...the par of each of its three Term bonds, in thousands... */
-    static final double CITY_WEIGHT_BORROW = 400;
+    /**
+     * ...the par of each of its three Term bonds, in thousands... MA2: 1,200, not 400: the households sell the desk what they hold of the city's
+     * paper, and at the held world prices they sold it 0.55 at m49 (main 6.6), the two weights never parting by the fixture's 1e-3 in 240 months
+     * (4.4e-4 at most); three times the paper is caused at m50 on main (7.4 bought, 0.150 apart) and m102 on MA2 (34.4 bought, 0.198 apart).
+     */
+    static final double CITY_WEIGHT_BORROW = 1200;
     /** ...their terms in years, and the month each is sold in: pieces of three maturities in the bank's book. */
     static final int[] CITY_WEIGHT_YEARS = {30, 10, 5}, CITY_WEIGHT_MONTHS = {12, 20, 28};
     /** ...and the last month the city plays looking for a month the desk bought onto that book. */
