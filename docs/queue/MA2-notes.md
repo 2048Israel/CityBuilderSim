@@ -91,6 +91,17 @@ peak in December 2021 (+140.1%). The made good followed its input, damped by
 its own part (a log-rise ratio of 0.61), and it never stood a third over what
 its steel cost, as main's fabricated steel at a berth does.
 
+Where the design departs from reality (REV-MA2's P2): a real port raises a
+heavy exporter's netback, since its goods reach the buyers on the sea legs for
+less, and a city that builds one earns that. MA2's held band erases the berth
+gain, by the brief's design (each held good's band at the city's site is its
+chain's): in 2026 on the default path fabricated steel reads 1.064 of its
+literal at the stand-in without a berth and 1.073 with one, the chain's own
+in both, where main's berth took it from 1.340 to 1.777. The inputs' bands
+still carry their own berth gain into the chain (steel's floor rises with the
+sea legs), so a berth moves a held good only as far as it moves what the good
+is made of.
+
 ## The checks
 
 `WorldMarketCheck` section 16 (the full file only), every January 1900-2100
