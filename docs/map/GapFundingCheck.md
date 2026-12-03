@@ -1,4 +1,4 @@
-# GapFundingCheck.java - 409 lines · 20 methods · 2 constants · harnesses
+# GapFundingCheck.java - 432 lines · 20 methods · 2 constants · harnesses
 
 `ham/citybuildersim/GapFundingCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -28,7 +28,7 @@
 >   6. "More…": the borrow screen's ask is the least whose sale raises the gap, the screen's own "cover the gap".
 >   7. The months after close in the money audit, to its tolerance, with everything above on the books.
 
-**Uses:** [GapFunding](GapFunding.md) (63), [Game](Game.md) (33), [BuildingsTemplate](BuildingsTemplate.md) (20), [Borrowing](Borrowing.md) (10), [CentralBank](CentralBank.md) (8), [Auction](Auction.md) (7), [BorrowCheck](BorrowCheck.md) (6), [DebtQuote](DebtQuote.md) (5), [TreasuryCheck](TreasuryCheck.md) (2), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [DebtManager](DebtManager.md) (1)
+**Uses:** [GapFunding](GapFunding.md) (64), [Game](Game.md) (34), [BuildingsTemplate](BuildingsTemplate.md) (22), [Borrowing](Borrowing.md) (10), [CentralBank](CentralBank.md) (10), [Auction](Auction.md) (7), [BorrowCheck](BorrowCheck.md) (6), [DebtQuote](DebtQuote.md) (5), [TreasuryCheck](TreasuryCheck.md) (2), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [DebtManager](DebtManager.md) (1), [TreasuryLine](TreasuryLine.md) (1), [PriceLevel](PriceLevel.md) (1)
 
 **Used by (1):** [FundingPageCheck](FundingPageCheck.md)
 
@@ -40,8 +40,8 @@
 | 186 | · 2. every term quotes the model's own |
 | 229 | · 3. each choice issues exactly what it quoted |
 | 257 | · 4. the overdraft |
-| 333 | · 5. only what the cash covers |
-| 396 | · 6. more… |
+| 356 | · 5. only what the cash covers |
+| 419 | · 6. more… |
 
 ## Constants
 
@@ -63,7 +63,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 36 | 374 | **type** `public final class GapFundingCheck` | The model behind the page a short order opens (GapFunding): how the gap past the cash is paid, and for how long. |
+| 36 | 397 | **type** `public final class GapFundingCheck` | The model behind the page a short order opens (GapFunding): how the gap past the cash is paid, and for how long. |
 | 49 | 5 | `static void check(String label, boolean ok)` |  |
 | 55 | 6 | `static void cent(String label, double actual, double expected)` |  |
 | 62 | 6 | `static void bit(String label, double actual, double expected)` |  |
@@ -98,21 +98,21 @@
 |---:|---:|---|---|
 | 231 | 25 | `static void eachIssues()` |  |
 
-### 4. the overdraft (lines 257-332)
+### 4. the overdraft (lines 257-355)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 259 | 73 | `static void overdraft()` |  |
+| 259 | 96 | `static void overdraft()` |  |
 
-### 5. only what the cash covers (lines 333-395)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 335 | 60 | `static void cashCovers()` |  |
-
-### 6. more… (lines 396-409)
+### 5. only what the cash covers (lines 356-418)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 398 | 11 | `static void more()` |  |
+| 358 | 60 | `static void cashCovers()` |  |
+
+### 6. more… (lines 419-432)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 421 | 11 | `static void more()` |  |
 
