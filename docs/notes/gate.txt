@@ -1,8 +1,8 @@
-# gate of Merge batch/UX24: beside UX14 and UX18 (no file in common; started 12-02 for the trailer, Jerus: "ux24 before ux16"), ahead of UX22: one Sankey drawer for every flow (UX19C; Jerus, 12-02 10:3x: "diagrams like sankeydiagrams"): `Sankey` (pure: nodes, flows, abroad hatched, closings outlined, no negative flow, `foot()` within a cent or a unit) and `ui/SankeyPane` through Kept; `SankeyCheck` (every width sums to the figures it splits, on both cities); Trade's river and the sector's Operations card moved onto it, 0.9.261
+# gate of Merge batch/HO4: the credit levers on Policy (after HO1): the card's rate cap and minimum, the stress test's add-on, GDS and TDS, the minimum down payment, the amortization, and LP1's retention; for R6-G-P (2026-11-20): L9 the mortgage stress test enters `research.json` here, 0.9.262
 # date: 2026-12-03
 # earth-2.bin: named
 # nightly: 2026-12-03 03:48 0.9.260 56ac9503d 4,000 months: RED, exit 1 in 666 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-03-56ac9503d-3SMYLcza
-# suite: 281 harnesses run in 2904s: 270 passed, 11 failed
+# suite: 288 harnesses run in 2791s: 277 passed, 11 failed
 HousingDoorCheck | exit 1
 HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
 HousingDoorCheck | HousingDoorCheck: 1 FAILED

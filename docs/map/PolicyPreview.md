@@ -1,4 +1,4 @@
-# PolicyPreview.java - 673 lines · 55 methods · 0 constants · model
+# PolicyPreview.java - 717 lines · 56 methods · 2 constants · model
 
 `ham/citybuildersim/PolicyPreview.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -54,9 +54,9 @@
 > fills; that arrives in the month's own books, and every card on the tab
 > says so behind its (i). Pure: it reads the city and changes nothing.
 
-**Uses:** [Game](Game.md) (41), [TaxPolicy](TaxPolicy.md) (17), [TreasuryFund](TreasuryFund.md) (10), [WageBand](WageBand.md) (8), [EconomyManager](EconomyManager.md) (8), [Ports](Ports.md) (6), [Sectors](Sectors.md) (6), [Zoning](Zoning.md) (5), [DebtManager](DebtManager.md) (5), [Freight](Freight.md) (4), [JobType](JobType.md) (4), [Sector](Sector.md) (3), [Healthcare](Healthcare.md) (3), [LandManager](LandManager.md) (3), [HouseholdBalance](HouseholdBalance.md) (2), [Retail](Retail.md) (2), [PortDivision](PortDivision.md) (2), [LabourMarket](LabourMarket.md) (2), [BuildingType](BuildingType.md) (2), [ResearchCatalog](ResearchCatalog.md) (2), [Unemployment](Unemployment.md) (1), [Research](Research.md) (1), [EducationType](EducationType.md) (1), [HouseholdAccounts](HouseholdAccounts.md) (1), [Resource](Resource.md) (1), [PriceIndex](PriceIndex.md) (1)
+**Uses:** [Game](Game.md) (42), [TaxPolicy](TaxPolicy.md) (17), [TreasuryFund](TreasuryFund.md) (10), [HomeLoan](HomeLoan.md) (10), [WageBand](WageBand.md) (8), [EconomyManager](EconomyManager.md) (8), [Ports](Ports.md) (6), [Sectors](Sectors.md) (6), [Zoning](Zoning.md) (5), [DebtManager](DebtManager.md) (5), [Freight](Freight.md) (4), [JobType](JobType.md) (4), [Sector](Sector.md) (3), [Healthcare](Healthcare.md) (3), [LandManager](LandManager.md) (3), [HouseholdBalance](HouseholdBalance.md) (2), [Retail](Retail.md) (2), [PortDivision](PortDivision.md) (2), [LabourMarket](LabourMarket.md) (2), [BuildingType](BuildingType.md) (2), [ResearchCatalog](ResearchCatalog.md) (2), [Bank](Bank.md) (2), [Unemployment](Unemployment.md) (1), [Research](Research.md) (1), [EducationType](EducationType.md) (1), [HouseholdAccounts](HouseholdAccounts.md) (1), [Resource](Resource.md) (1), [PriceIndex](PriceIndex.md) (1), [CreditRules](CreditRules.md) (1)
 
-**Used by (22):** [BankStanceCheck](BankStanceCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralDials](CentralDials.md), [DiscoveryCheck](DiscoveryCheck.md), [FloorView](FloorView.md), [FundCheck](FundCheck.md), [FundScreen](FundScreen.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentView](GovernmentView.md), [GovernmentViewCheck](GovernmentViewCheck.md), [GroceryCheck](GroceryCheck.md), [HomeMarketCheck](HomeMarketCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [ZoningScreen](ZoningScreen.md), [ZoningView](ZoningView.md), [ZoningViewCheck](ZoningViewCheck.md)
+**Used by (23):** [BankStanceCheck](BankStanceCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralDials](CentralDials.md), [CreditRulesPane](CreditRulesPane.md), [DiscoveryCheck](DiscoveryCheck.md), [FloorView](FloorView.md), [FundCheck](FundCheck.md), [FundScreen](FundScreen.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentView](GovernmentView.md), [GovernmentViewCheck](GovernmentViewCheck.md), [GroceryCheck](GroceryCheck.md), [HomeMarketCheck](HomeMarketCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [ZoningScreen](ZoningScreen.md), [ZoningView](ZoningView.md), [ZoningViewCheck](ZoningViewCheck.md)
 
 ## Sections
 
@@ -71,12 +71,20 @@
 | 536 | THE FUND'S WITHDRAWAL (0.7.48, C2) |
 | 581 | ZONING (0.7.107, batch Z1; the project's spec-zoning.md 4) |
 | 651 | THE RULE'S STRICTNESS (0.7.52) |
+| 674 | THE LENDING RULES (HO4) |
+
+## Constants
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 700 | `PolicyPreview.UNIT_BUYER` | `new HomeLoan.Buyer(1, 1, 0, 0, 1, 0, 0)` | A buyer with a gross and a take-home of 1 a month and nothing else to pay, and a home of price 1 that costs nothing to keep: the kernel's terms per unit. |
+| 701 | `PolicyPreview.UNIT_HOME` | `new HomeLoan.Offer(1, new HomeLoan.Carry(0, 0, 0, 0, 0))` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 60 | 614 | **type** `public final class PolicyPreview` | What a staged set of the Policy tab's dials would do, by the model's own arithmetic (0.7.36): the tax take under another policy, line by line, and THE BUDGET before and after it - advice, not a model change. |
+| 60 | 658 | **type** `public final class PolicyPreview` | What a staged set of the Policy tab's dials would do, by the model's own arithmetic (0.7.36): the tax take under another policy, line by line, and THE BUDGET before and after it - advice, not a model change. |
 | 62 | 1 | `private PolicyPreview()` |  |
 
 ### THE TAX TAKE UNDER A POLICY (M2) (lines 64-118)
@@ -185,4 +193,11 @@
 |---:|---:|---|---|
 | 663 | 1 | **type** `public record RuleAt(DebtManager.Strictness step, String aims, double onTarget, double advised)` | What the rule would do at one step of the strictness dial, at the city's target: the step; what it aims at, in words (DebtManager.aimWords(): "aims under 2.0%, at 1.0%", "acts only past 4.0% (or under 2.0%)"); the rat... |
 | 666 | 7 | `public static RuleAt ruleAt(Game g, DebtManager.Strictness step)` | ...struck by DebtManager.ruleRate() and advisedPolicyRate() at that step; at the step in force, the rule's own to the bit. |
+
+### THE LENDING RULES (HO4) (lines 674-717)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 696 | 2 | **type** `public record Credit(double cardRate, double minimumShare, double down, boolean insured, double premium, do...` | cardRate: the card's rate a year for a holder who owes nothing (its own months owed add RISK_SLOPE, under the same cap); minimumShare: the share of a balance due each month at that rate; down: the smallest down paymen... |
+| 704 | 13 | `public static Credit creditAt(Game g, CreditRules r)` | ...under these rules, at the policy rate in force. |
 
