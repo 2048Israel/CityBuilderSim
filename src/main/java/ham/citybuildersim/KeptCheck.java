@@ -4834,11 +4834,11 @@ public class KeptCheck {
      * weighted book, over Bank.RISK_CITY) reads nothing, the other bidders take less than the smallest issue, and the model
      * rightly refuses the sale (isTinySale()). WHY: HT1-H's fixture found its six papers in the month count. CRL2 added two
      * months to the shared city and all six were refused at month 6298 on the gate box (5.61e15 sold of a 1.32e16 minimum,
-     * the bank's room at face 0). On the laptop, whose city reaches other months, they were refused at 6126, 6228 and 6286 on
-     * main. So the regulator eases the capital minimum to its floor, through the bank rules pane's own setter
-     * (BankRules.set(), applied at once), and the bank bids again. A regulator does this to give banks room for the
-     * treasury's paper; the Fed took Treasuries out of the leverage ratio in April 2020 for the same reason. It stays eased
-     * for the rest of the section, which nothing follows.
+     * the bank's room at face 0). The laptop's city reaches other months: KPZ1 saw them refused there at 6126, 6228 and
+     * 6286 on 0.9.255, and on 0.9.257 they sold at 6127. So the regulator eases the capital minimum to its floor, through
+     * the bank rules pane's own setter (BankRules.set(), applied at once), and the bank bids again. A regulator does this to
+     * give banks room for the treasury's paper; the Fed took Treasuries out of the leverage ratio in April 2020 for the same
+     * reason. It stays eased for the rest of the section, which nothing follows.
      *
      * @param sales how many sales follow at sellPaper()'s ask, which the bank's room must cover on its own
      */
