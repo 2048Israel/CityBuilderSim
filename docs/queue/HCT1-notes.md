@@ -47,8 +47,18 @@ stranger look.
 At20:21 REV-HCT1 gives **SHIP at b4fca9818**: the cent-bound P1 is closed
 and nothing else is found. The orchestrator holds the box start until after
 MWT2's gate, KPZ1's dry run, and LQ2/SW3's80s, about22:00. Wait for that
-explicit box go. Merge origin/main when MWT2 ships0.9.257, then push the
-merged final model before the ensemble. The80 has **not started**.
+explicit box go. MWT2 ships0.9.257 at `fda9674de` and is merged at21:10
+as `fa56b31fb`, then pushed before any ensemble. Format/floor remain68;
+the Java merge is clean, and HousingChoice, HousingMarket, HousingChoiceCheck
+and DenominationCheck are unchanged by it. The80 has **not started**.
+
+Only four generated index files conflict. Resolve the date from main and
+combine independently generated header/reference-count changes against
+their merge base, retaining every nonconflicting entry. The exact metadata
+receipt is `target/HCT1-MWT2-merge-metadata.json`; no source or check law is
+edited and no JVM starts while held. The normal next regeneration can refresh
+these indexes from the merged source. CLAUDE's incoming change is only its
+interface-file count. No new housing finding or code change is involved.
 
 The runner README, including `Reading a lag`, is read. `BASELINE` will be
 explicitly `docs/ensemble/0.9.255.md`; labelHCT1 has no local snapshot yet.
