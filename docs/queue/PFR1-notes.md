@@ -237,6 +237,13 @@ asserts the bridge holds in the outside-haulage month (`PartnersCheck.bridgeFail
 RED BY MUTATION (TradeFoot without the term, run and restored): 1 of 48 red, month 10 bought side not bridging by
 0.5888k, the month's outside haulage (0.588809234k). Only generated docs conflicted in the merge.
 
+## Merging SW3 (0.9.267): the first works warranted at their opening
+
+SW3 moved the power planner's order (`PowerPlan`, `BuildAdvice`, `WorksValue`); PFR1 prices the plants' fuel delivered
+in it. Only Game.java was touched on both sides, in hunks far apart, and only generated docs conflicted. On 50a9d1676,
+on the laptop: PowerPriceCheck 95, PlantFreightCheck 48, PowerWiresCheck (393 months' audits to the cent) and
+EssentialWorksCheck all green; PowerPlanCheck's one red is main's, gate.txt's exact line (the whole-order Diesel 73).
+
 ## Where it stands
 
 Mends at 2df53ef05 mailed 2026-12-03 01:33; REV-PFR1 found no defect to hold the gate (01:45) and asked items 2-5,
