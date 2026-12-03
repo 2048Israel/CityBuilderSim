@@ -296,3 +296,16 @@ no file this batch changes is on its path. Main's laptop control
 MTI1 passed it. It is a laptop render under load (a dozen builders),
 like WG1-R's 0 0 3 0 0, so it gets no known-reds row: one would hide the
 gate's own reading.
+
+## The dry run
+
+`sh tools/gate.sh HT1-H2 --dry-run --no-tag` on 93df0a878 (0.9.266 merged),
+on the gate box, run `/home/jerus/cbs/runs/cbs-gate-HT1-H2-Rf2oI01S`: the
+pick of 30 in 1,056 s, gate exit 0, known reds only, each main's:
+
+- MapCheck's streets as one network (MSNC1);
+- KeptCheck's Policy Taxes › Profit policyRow (HT1-H3, moved there by LQ2);
+- MoneyPagesCheck's central bank Money redraw (KNC1).
+
+HoldersCheck and every vetoed KeptCheck key passed, and BF1-K's Partners'
+chart line read green, as it does on the box.
