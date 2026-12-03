@@ -18,6 +18,15 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.259 — MSB1, one mine's site stands once on its box — 2026-12-02, ready, see docs/queue/MSB1-notes.md
+Where two fields lie on each other, two of their sites can round to one box of plots, and the map
+listed that box once per site, so it counted, tinted and outlined it twice: a 6 x 6 iron box at
+366135, 372664 on the coast UX17 found it on, and 386 pairs on the Earth at Tom Price. The map's
+list (`CityMap.siteListWithRuns`) now holds each box once on the whole map, even where its sites lie
+in two districts. The site kept carries a works if either does, and every site still takes its place
+in its holding's works. So no works, count, plan or reserve moves, and a save loads to one box.
+`MapCheck` 27 proves it on both worlds, red with the old list. The trace does not move.
+
 ### 0.9.258 — KPZ1, three seams of Kept: the Profit axis, the book panel's node, the Finances panel's empty book (with KBQ1 and FPA1) — 2026-12-02, ready, see docs/queue/KPZ1-notes.md
 Three places where a page kept between redraws parted from a page built new. The Bank's Profit waterfall stood a walk's zero line at
 -0.0 when the walk never went below zero, which a kept axis took and a new one did not; it stands at +0.0. The Finances panel asked its

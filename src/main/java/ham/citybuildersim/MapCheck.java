@@ -585,6 +585,7 @@ public class MapCheck {
         oldWorksSentOn();
         depositsZoomedOut(city);
         fullCopy(sq);
+        sitesOnceABox(sq.types);
         System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         if (fxStarted) IconCanvas.stop();
         System.exit(fails == 0 ? 0 : 1);
@@ -6065,6 +6066,225 @@ public class MapCheck {
         check("the 10B copy fills within " + FULL_MONTHS_MAX + " months of +0.01%: a month puts buildings where no district has room for them", full);
         check("...and every one of the " + FULL_TIMED + " months timed after it places past every district's room", overflows == FULL_TIMED);
         check("...and after every one the districts sum to the counts exactly, every log sums to its district's counts and the room the walks read is each district's own", exact);
+    }
+
+    /** The Earth spot of section 27: Tom Price's latitude (EarthDepositsCheck's), an iron range where fields lie on each other. */
+    static final double SITES_EARTH_LAT = -22.70;
+
+    /** ...and its longitude. */
+    static final double SITES_EARTH_LON = 117.80;
+
+    /** The first plot's x of the coast's iron box that two hematite fields drew on each other's ground, which the map listed twice before MSB1 (6 x 6 plots). */
+    static final long MSB1_X0 = 366135;
+
+    /** ...its y. */
+    static final long MSB1_Y0 = 372664;
+
+    /** The district (east) the coast's box was listed twice in, before MSB1. */
+    static final int MSB1_DX = 4;
+
+    /** ...and (south) its other coordinate. */
+    static final int MSB1_DY = -5;
+
+    /** A site's box and what the harness reads of it: the district it was listed in (dx, dy), its kind, state and works (mine, -1 for none). */
+    private record OneSite(long x0, long y0, long x1, long y1, int dx, int dy, int kind, int state, int mine) {
+        OneSite(CityMap.DrawnSite s, int dx, int dy) { this(s.x0(), s.y0(), s.x1(), s.y1(), dx, dy, s.kind(), s.state(), s.mine()); }
+        /** The box alone, as a key: a box of plots, inclusive. */
+        List<Long> box() { return List.of(x0, y0, x1, y1); }
+    }
+
+    /**
+     * 27. Every site stands once on its box (MSB1, 2026-12-02). Two fields' sites drawn on each other's ground round to one box of plots, and
+     * the map listed that box twice - once per site - so it counted, tinted and outlined one box twice. The section runs on a coast with every site
+     * of its ground worked (MapHooksCheck.worked(): the box of MSB1_X0, MSB1_Y0 is on it) and on an Earth world at Tom Price, where the
+     * fields lie on each other the most, over the map's districts and the ring of districts about them (and the ring about that, where the
+     * other sites of a box that touches the first ring are listed), asking CityMap.sitesWalked() (each district's sites as they were walked, before
+     * the merge) and CityMap.siteList() (after it), and proves:
+     * (a) the fixture has the premise - sites of two fields on one box before the merge: on the coast the box of MSB1_X0, MSB1_Y0 twice in district
+     * (MSB1_DX, MSB1_DY)'s walked list, on the Earth boxes whose sites' centres lie in two districts and boxes whose sites carry different works,
+     * or one a works and one none;
+     * (b) no box stands twice in one district's list, and (c) none in two districts' lists;
+     * (d) every walked box is listed, once: the set of boxes the lists hold is the walked set, and the listed count is the walked count less each
+     * box's repeats;
+     * (e) nothing is lost: the boxes with a works that were walked are the boxes with a works that are listed, and a box is owned when any of
+     * its sites is;
+     * (f) the works are as they were: for each sited type the walked sites carrying it are those the districts' runs lay of it (District.siteRuns),
+     * and asking the lists moves no total of the map's;
+     * (g) a list asked again is the same list (the cache).
+     * Without the Earth file the Earth half is not run (a -Dcbs.earth that names a file that is not there fails).
+     */
+    static void sitesOnceABox(BuildingVisual.Type[] types) throws Exception {
+        out.println("\n--- 27. every site stands once on its box: the coast's, and the Earth's at Tom Price ---");
+        sitesOneBox("the coast", MapHooksCheck.worked(types), true);
+        Path file = EarthData.locate();
+        if (file == null || !Files.isRegularFile(file)) {
+            String named = System.getProperty(EarthData.PROPERTY);
+            if (named != null && !named.isBlank()) check("-D" + EarthData.PROPERTY + " names " + file + ", the file the Earth half is run on, and it is there", false);
+            else out.println("      earth-2.bin not named (-D" + EarthData.PROPERTY + "=<path>) nor at " + EarthData.DATA_FILE + ": the Earth half of section 27 was not run");
+            return;
+        }
+        sitesOneBox("the Earth at Tom Price", earthWorked(types), false);
+    }
+
+    /** An Earth world's map with every site worked: MapHooksCheck.worked()'s body on coastalDrawn()'s layout (side MapHooksCheck.EDGE_SIDE), the world the Earth at SITES_EARTH_LAT, SITES_EARTH_LON. */
+    static CityMap earthWorked(BuildingVisual.Type[] types) throws Exception {
+        World.Key key = World.Key.earth(Founding.DEFAULT_WORLD_SEED, SITES_EARTH_LAT, SITES_EARTH_LON, EarthData.EARTH_2);
+        World w = World.of(key);
+        long sx = w.foundingX(), sy = w.foundingY();
+        long[] counts = new long[types.length];
+        int side = MapHooksCheck.EDGE_SIDE, h = side / 2;
+        long dx = Math.floorDiv(sx, CityMap.DISTRICT), dy = Math.floorDiv(sy, CityMap.DISTRICT);
+        double[] centre = new double[CityLand.CENTRE_FIELDS];
+        centre[CityLand.CENTRE_FIELDS - 5] = -1;
+        centre[CityLand.CENTRE_FIELDS - 4] = -1;
+        centre[CityLand.CENTRE_FIELDS - 2] = sx;
+        centre[CityLand.CENTRE_FIELDS - 1] = sy;
+        double[][] rects = { { (dx - h) * CityMap.DISTRICT, (dy - h) * CityMap.DISTRICT, (dx - h + side) * CityMap.DISTRICT, (dy - h + side) * CityMap.DISTRICT } };
+        CityLand land = CityLand.restore(key, centre, rects, null, null, null);
+        int was = CityMap.harbourReachDefault;
+        CityMap.harbourReachDefault = CityShore.HARBOUR_REACH;
+        CityMap m;
+        try {
+            m = CityMap.canonical(land, r -> land.amountsInOrder(r), types, counts);
+        } finally {
+            CityMap.harbourReachDefault = was;
+        }
+        Map<String, Long> left = new HashMap<>();
+        for (BuildingVisual.Type t : types) {
+            if (t == null || t.site() == null) continue;
+            String field = t.site() + " " + t.field();
+            long free = left.computeIfAbsent(field, k -> MapCheck.mineSites(m, t.id()));
+            counts[t.id()] = free / Math.max(1, t.sites());
+            left.put(field, free - counts[t.id()] * Math.max(1, t.sites()));
+        }
+        m.reconcile(counts);
+        return m;
+    }
+
+    /** The districts (dx, dy) of `from` and the eight about each, once each, in order of first seen. */
+    private static List<int[]> districtsAbout(List<int[]> from) {
+        Map<Long, int[]> seen = new java.util.LinkedHashMap<>();
+        for (int[] f : from) seen.put(CityMap.key(f[0], f[1]), f);
+        for (int[] f : from) for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) seen.putIfAbsent(CityMap.key(f[0] + a, f[1] + b), new int[] { f[0] + a, f[1] + b });
+        return new ArrayList<>(seen.values());
+    }
+
+    /** Section 27 on one map: `where` it is, and whether it is the coast (the box of MSB1_X0, MSB1_Y0) or the Earth (boxes across districts, boxes of different works). */
+    private static void sitesOneBox(String where, CityMap m, boolean coast) {
+        List<int[]> onMap = new ArrayList<>();
+        for (CityMap.District d : m.districts()) onMap.add(new int[] { d.dx, d.dy });
+        List<int[]> ring = districtsAbout(onMap), closure = districtsAbout(ring);
+        LinkedHashSet<Long> inRing = new LinkedHashSet<>(), onKeys = new LinkedHashSet<>();
+        for (int[] c : ring) inRing.add(CityMap.key(c[0], c[1]));
+        for (int[] c : onMap) onKeys.add(CityMap.key(c[0], c[1]));
+        long[] totalsBefore = m.totals().clone();
+        // Before: each district's walk. The boxes the section speaks of are those a walked site of the map's or its ring's districts stands on.
+        Map<Long, List<OneSite>> walked = new HashMap<>(), listed = new HashMap<>();
+        Map<List<Long>, List<OneSite>> byBox = new java.util.LinkedHashMap<>();
+        LinkedHashSet<List<Long>> boxes = new LinkedHashSet<>();
+        for (int[] c : closure) {
+            long k = CityMap.key(c[0], c[1]);
+            List<OneSite> w = new ArrayList<>();
+            for (CityMap.DrawnSite s : m.sitesWalked(c[0], c[1])) {
+                OneSite o = new OneSite(s, c[0], c[1]);
+                w.add(o);
+                byBox.computeIfAbsent(o.box(), x -> new ArrayList<>()).add(o);
+                if (inRing.contains(k)) boxes.add(o.box());
+            }
+            walked.put(k, w);
+        }
+        // After: each district's list, asked twice.
+        int again = 0, listedCount = 0, twiceInOne = 0;
+        Map<List<Long>, LinkedHashSet<Long>> listedBy = new HashMap<>();
+        Map<List<Long>, OneSite> listedAs = new HashMap<>();
+        for (int[] c : closure) {
+            long k = CityMap.key(c[0], c[1]);
+            List<CityMap.DrawnSite> first = m.siteList(c[0], c[1]);
+            List<CityMap.DrawnSite> second = m.siteList(c[0], c[1]);
+            if (first != second && !first.equals(second)) again++;
+            List<OneSite> l = new ArrayList<>();
+            LinkedHashSet<List<Long>> here = new LinkedHashSet<>();
+            for (CityMap.DrawnSite s : first) {
+                OneSite o = new OneSite(s, c[0], c[1]);
+                l.add(o);
+                if (!here.add(o.box())) twiceInOne++;
+                listedBy.computeIfAbsent(o.box(), x -> new LinkedHashSet<>()).add(k);
+                listedAs.put(o.box(), o);
+                if (boxes.contains(o.box())) listedCount++;
+            }
+            listed.put(k, l);
+        }
+        // The figures of the boxes the section speaks of.
+        int walkedCount = 0, repeats = 0, shared = 0, straddling = 0, differing = 0, inTwo = 0, lostWorks = 0, lostOwner = 0;
+        LinkedHashSet<List<Long>> worksWalked = new LinkedHashSet<>(), worksListed = new LinkedHashSet<>(), listedSet = new LinkedHashSet<>();
+        for (List<Long> b : boxes) {
+            List<OneSite> at = byBox.get(b);
+            walkedCount += at.size();
+            repeats += at.size() - 1;
+            if (at.size() > 1) shared++;
+            LinkedHashSet<Long> homes = new LinkedHashSet<>();
+            LinkedHashSet<Integer> works = new LinkedHashSet<>();
+            boolean owned = false, mined = false;
+            for (OneSite o : at) {
+                homes.add(CityMap.key(o.dx(), o.dy()));
+                works.add(o.mine());
+                owned |= o.state() != TilePainter.UNOWNED;
+                mined |= o.mine() >= 0;
+            }
+            if (homes.size() > 1) straddling++;
+            if (works.size() > 1) differing++;
+            if (mined) worksWalked.add(b);
+            OneSite as = listedAs.get(b);
+            if (as != null) listedSet.add(b);
+            if (as != null && as.mine() >= 0) worksListed.add(b);
+            if (as != null && as.mine() < 0 && mined) lostWorks++;
+            if (as != null && (as.state() != TilePainter.UNOWNED) != owned) lostOwner++;
+            LinkedHashSet<Long> in = listedBy.get(b);
+            if (in != null && in.size() > 1) inTwo++;
+        }
+        out.printf("      %s: %d districts asked (%d on the map); %d walked boxes, %d merged (two or more sites), %d straddling two districts, %d of differing works, %d listed boxes%n",
+                where, closure.size(), onMap.size(), boxes.size(), shared, straddling, differing, listedSet.size());
+        // (a) the premise.
+        check(where + "'s walk puts the sites of two fields on one box: " + shared + " boxes carry two or more sites before the merge", shared > 0);
+        if (coast) {
+            int iron = Resource.IRON.ordinal();
+            int twice = 0;
+            for (OneSite o : walked.get(CityMap.key(MSB1_DX, MSB1_DY))) if (o.x0() == MSB1_X0 && o.y0() == MSB1_Y0 && o.kind() == iron) twice++;
+            check("...the coast's iron box at " + MSB1_X0 + ", " + MSB1_Y0 + " stands twice in the walk of district " + MSB1_DX + ", " + MSB1_DY + " (" + twice + ")", twice == 2);
+        } else {
+            check("...some stand across two districts: " + straddling + " boxes whose sites' centres lie in two", straddling > 0);
+            check("...and some carry different works, or one a works and one none: " + differing + " boxes", differing > 0);
+        }
+        // (b) and (c): once in a list, once on the map.
+        check("no box stands twice in one district's list in " + where + ": " + twiceInOne + " repeats in " + closure.size() + " lists", twiceInOne == 0);
+        check("...and none in two districts' lists: " + inTwo + " of " + boxes.size() + " boxes", inTwo == 0);
+        // (d) every walked box is listed, once.
+        check("every walked box of " + where + " is listed: " + listedSet.size() + " of " + boxes.size() + " boxes", listedSet.equals(boxes));
+        check("...and the listed count " + listedCount + " is the walked count " + walkedCount + " less the " + repeats + " repeats", listedCount == walkedCount - repeats);
+        // (e) nothing lost.
+        check("the boxes with a works are the same walked and listed in " + where + ": " + worksWalked.size() + " walked, " + worksListed.size() + " listed, " + lostWorks + " boxes that lost one",
+                worksWalked.equals(worksListed) && lostWorks == 0);
+        check("...and a box is owned when any of its sites is: " + lostOwner + " boxes that are not", lostOwner == 0);
+        // (f) the works as they were.
+        long[] byWalk = new long[m.types().length], byRuns = new long[m.types().length];
+        for (int[] c : onMap) {
+            long k = CityMap.key(c[0], c[1]);
+            for (OneSite o : walked.get(k)) if (o.mine() >= 0) byWalk[o.mine()]++;
+            for (int[] rs : m.district(c[0], c[1]).siteRuns) {
+                if (rs == null) continue;
+                for (int a = 0; a + 2 < rs.length; a += 3) byRuns[rs[a + 1]] += rs[a + 2];
+            }
+        }
+        long sitedTypes = 0, laid = 0;
+        for (BuildingVisual.Type t : m.types()) {
+            if (t == null || t.site() == null) continue;
+            sitedTypes++;
+            laid += byRuns[t.id()];
+        }
+        check("the walked sites carry each sited type as the districts' runs lay it in " + where + ": " + laid + " sites of " + sitedTypes + " types", Arrays.equals(byWalk, byRuns) && laid > 0);
+        check("...and asking the lists moves no total of the map's", Arrays.equals(totalsBefore, m.totals()));
+        // (g) the cache.
+        check("a list asked again is the list, in all " + closure.size() + " districts: " + again + " that were not", again == 0);
     }
 
     /* =====================================================================
