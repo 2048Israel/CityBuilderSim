@@ -1799,6 +1799,61 @@ actual boundaries as needed and push source first; capture all literal
 months 1-24 and the same run's ZERO_HOT seeds 9/15. Commit baseline/notes
 before asking for the separate ALL dry-run go. Keep the marker until
 those steps complete. This checkpoint is not a ready or mends verdict.
+### MSB1 static result and deferred MapHooks coverage
+
+SW3-prep turn 11 reports and ends on December 3 at 00:10. Its exact-ref
+review finds CityMap.walkSites still consumes physical sites/siteRuns
+before siteListWithRuns merges the derived DrawnSite output. The full
+inclusive SiteBox extent is the dedup key; corner hashes only shortlist
+candidates. Distinct boxes remain, the no-repeat walk order is kept,
+and the winner preference preserves a worked site and the occupied
+plot union. Neighbour-run versions and captured historical overrides
+are included in the cache/mask path.
+
+This is not literally screen-only execution: Game can reconcile or
+write map sidecars headlessly and LongPlaytest reads map/reload totals.
+Glyphs, counts, images or sidecar bytes can change. No dependency is
+found from siteList/DrawnSite into native queues, money, capacity,
+AutoBuilder, BuildAdvice, WorksValue, ConstructionControl, Wires or
+water decision inputs. The optional initial/water collectors also
+have no CityMap call. Both MapCheck.coastal overloads are byte-identical;
+changed MapCheck sections add new helpers rather than altering the
+fixtures borrowed by the selected Power/Water/NewUnit/MapWait/Save/Read
+checks. No new native saved field, sidecar-codec format, data/bin,
+resource, runner, tool or thread change is found. Retain the prior
+native/passive argument by these boundaries, with no newly measured
+trace/picture/sidecar-byte equality claim.
+
+The recommended additional MapHooksCheck call compiles successfully
+in 13 seconds at a fresh 75.3627% parent counter. Canonical routing
+then reports LQ2's reserved box/dry run and a gate/dry run on the
+laptop, and waits for either. Its test JVM never starts. ★ Defer
+this additional derived-map coverage to the required ALL dry run,
+which includes MapHooksCheck, honoring the UI line's box priority.
+The unchanged native inputs and borrowed fixtures do not warrant a
+full MapCheck/core-17 or repeated passive pair. This scheduling choice
+is not a green MapHooks verdict or a weakened assertion.
+
+The waiting call is interrupted through its own captured timeout:
+native PID 23104, verified command/creation time 00:12:32.068451,
+MSYS PID/group 112010. TERM goes only to that verified timeout and
+its own group cleanup. The controller (native 46252/MSYS 111946)
+ends; afterward neither captured native PID nor its group remains.
+Recorded exit is 143. No other builder's process is selected or ended.
+The wait/compile/head/source/PID logs and cancellation census remain
+`target/sw3/msb1-integration*` and `target/sw3/msb1-maphooks-*`.
+Any generic older suite/Stale/timing files copied by the interruption
+wrapper are explicitly renamed `preexisting-not-this-run-*` and
+labelled in PROVENANCE.txt; none is used as this attempt's result.
+
+The earlier fast check remains the completed current-source result.
+No source, fixture, assertion, tolerance, conservation/save law or
+known-red exemption changes in this follow-up. All parent jobs and
+the helper are ended; no helper task remains queued. MapHooks coverage
+remains explicitly owed in the ALL dry run. Keep the provisional
+marker and wait for the orchestrator's 80 go behind the UI work; the
+last specified baseline remains `docs/ensemble/0.9.255.md`. No 80,
+ensemble, dry run or gate has started.
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
