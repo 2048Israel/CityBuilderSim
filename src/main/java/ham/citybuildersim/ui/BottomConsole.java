@@ -389,16 +389,20 @@ final class BottomConsole {
             }
             // The young town has few sites: what is left of the wing shows the kinds the city has built most.
             if (picked.size() < limit) {
-                if (picked.size() == advised) lastWords = "built most";
+                int sites = picked.size();
+                // One walk over the stacks (BuildingManager.countByName's sum, by name), then the templates' order breaks ties.
+                Map<String, Long> standing = new HashMap<>();
+                for (BuildingsStacks stack : g.getBuildingManager().getStacksView()) standing.merge(stack.getBuilding().getName(), stack.getQuantity(), Long::sum);
                 Map<BuildingsTemplate, Long> built = new LinkedHashMap<>();
                 for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) if (!t.isOwnedBySector()) {
-                    long n = g.getBuildingManager().countByName(t.getName());
+                    long n = standing.getOrDefault(t.getName(), 0L);
                     if (n > 0) built.put(t, n);
                 }
                 built.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).forEach(e -> {
                     if (picked.size() < limit && !picked.containsKey(e.getKey().getName()))
                         picked.put(e.getKey().getName(), new Pick(e.getKey(), 0, "The city's own: " + e.getValue() + " standing", true));
                 });
+                if (picked.size() > sites) lastWords = sites == advised ? "built most" : "on site, built most";
             }
         }
         List<Node> adviceTiles = new ArrayList<>(), lastTiles = new ArrayList<>();
@@ -488,8 +492,7 @@ final class BottomConsole {
             StackPane.setMargin(n, new javafx.geometry.Insets(0, 0, -5, -5));
             return n;
         }));
-        Label name = Kept.label(t.name());
-        name.setWrapText(true);
+        Label name = Kept.label(twoLines(t.name(), TILE_WIDTH - 6));
         name.setTextAlignment(TextAlignment.CENTER);
         name.setAlignment(Pos.TOP_CENTER);
         name.setMaxWidth(TILE_WIDTH - 4);
@@ -535,6 +538,21 @@ final class BottomConsole {
     }
 
     /** A tile's look at rest, under the pointer (ringed, its name lit) and pressed (its tint deeper). */
+    /**
+     * A tile's name on two lines at most, broken between words and cut with an ellipsis, measured at the pointer's semibold so it
+     * keeps its lines under the pointer: a wrapped label with the tight line spacing let a third line show half cut.
+     */
+    static String twoLines(String name, double room) {
+        javafx.scene.text.Font f = Palette.Fonts.sansStrongFont(9.5);
+        String[] words = name.split(" ");
+        String first = words[0];
+        int i = 1;
+        while (i < words.length && TimeChart.textWidth(first + " " + words[i], f) <= room) first += " " + words[i++];
+        String head = TimeChart.fit(first, room, f);
+        if (i == words.length) return head;
+        return head + "\n" + TimeChart.fit(String.join(" ", Arrays.copyOfRange(words, i, words.length)), room, f);
+    }
+
     static void dressTile(VBox tile, StackPane square, Label name) {
         boolean over = tile.isHover(), down = tile.isPressed();
         String colour = (String) square.getProperties().get(LOOK);
