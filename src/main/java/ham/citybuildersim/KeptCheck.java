@@ -4828,6 +4828,39 @@ public class KeptCheck {
     }
 
     /**
+     * HT1-H2: the room the panel's paper is sold into, caused. The panel is the last section and sells PAPER twice, at its
+     * entry and again before its line choices some 150 months on, into a city five centuries old. On the gate box its bank
+     * stood there at its capital minimum: the auction's bank room (Game.auctionBidders(): equity over the capital minimum
+     * less the weighted book, over Bank.RISK_CITY) read nothing, the other bidders took less than the smallest issue, and
+     * the model rightly refused the sale (isTinySale()). WHY: HT1-H's fixture found its six papers in the month count. CRL2 added two
+     * months to the shared city and all six were refused at month 6298 on the gate box (5.61e15 sold of a 1.32e16 minimum,
+     * the bank's room at face 0). The laptop's city reaches other months: KPZ1 saw them refused there at 6126, 6228 and
+     * 6286 on 0.9.255, and on 0.9.257 they sold at 6127. So the regulator eases the capital minimum to its floor, through
+     * the bank rules pane's own setter (BankRules.set(), applied at once), and the bank bids again. A regulator does this to
+     * give banks room for the treasury's paper; the Fed took Treasuries out of the leverage ratio in April 2020 for the same
+     * reason. It stays eased for the rest of the section, which nothing follows.
+     *
+     * @param sales how many sales follow at sellPaper()'s ask, which the bank's room must cover on its own
+     */
+    static void roomForThePanelsPaper(Game g, String at, int sales) throws Exception {
+        fx(() -> {
+            Bank bank = g.getBank();
+            BankRules rules = bank.rules();
+            BankRules.Dial dial = BankRules.Dial.CAPITAL_MINIMUM;
+            double was = rules.get(dial), before = g.auctionBidders().bankRoomFace();
+            rules.set(dial, dial.min);
+            double after = g.auctionBidders().bankRoomFace();
+            double need = sales * Math.max(g.minimumIssueSize() * 3, g.getCash() / 40);
+            System.out.println("  " + at + ", month " + g.getMonth() + ": the bank's room for the city's paper " + before
+                    + " at a capital minimum of " + was + ", " + after + " at " + rules.get(dial) + "; equity " + bank.equity()
+                    + ", weighted book " + bank.getWeightedBook() + "; " + sales + " sales at sellPaper()'s ask need " + need);
+            check("fixture: the capital minimum eased to its floor through the bank rules pane's setter, the bank's room covers the "
+                    + sales + " sales " + at, rules.get(dial) == dial.min && after >= need);
+            return null;
+        });
+    }
+
+    /**
      * Sections 58 to 63 in the panel (UX11): the hub, every area's pages, the book on a year, a line and Close it now, the issues and a bond's
      * book, and the fund's pages with a security, drawn in their panel form month after month, reshaped, and drawn wide and back: each redraw
      * equal to a page built new.
@@ -4842,6 +4875,7 @@ public class KeptCheck {
         });
         try {
             System.out.println("  panel entry: native PAPER and longest noncallable Term/Linked seeds at month " + g.getMonth());
+            roomForThePanelsPaper(g, "at the panel's entry", PAPER.length + 2);
             sellPaper(g, bench);
             int termYears = java.util.Arrays.stream(LongTermBond.MATURITIES).max().orElseThrow();
             int linkedYears = java.util.Arrays.stream(InflationLinkedBond.MATURITIES).max().orElseThrow();
@@ -4901,6 +4935,7 @@ public class KeptCheck {
 
             // The book: a year of the ladder with lines, one with none and all from a year on; a line's page and Close it now.
             System.out.println("  panel line setup: native PAPER seeds at month " + g.getMonth());
+            roomForThePanelsPaper(g, "before the line choices", PAPER.length);
             sellPaper(g, bench);
             List<Debt> lasting = new ArrayList<>(fx(bench::financesPieces));
             lasting.sort(java.util.Comparator.comparingInt(Debt::getMaturityMonth).reversed());
