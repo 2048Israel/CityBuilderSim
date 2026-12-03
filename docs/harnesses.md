@@ -102,6 +102,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CorporateBond](map/CorporateBond.md) | BankFailureCheck, BondCheck, CapitalFlowCheck, CapitalGainsCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, KeptCheck, KeptTimingCheck, LongPlaytest, ReadPathCheck, SaveFileCheck |
 | [CpiCoverageFinding](map/CpiCoverageFinding.md) | MonetaryCheck |
 | [CpiReferenceFinding](map/CpiReferenceFinding.md) | **none** |
+| [CreditRules](map/CreditRules.md) | **none** |
+| [CreditRulesPane](map/CreditRulesPane.md) | **none** |
 | [Credits](map/Credits.md) | CreditsCheck, PackagingCheck |
 | [Crime](map/Crime.md) | BuildAdviceCheck, CrimeCheck, EssentialWorksCheck, LongPlaytest, PanelPagesCheck, ScaleCheck |
 | [Currency](map/Currency.md) | CurrencyCheck, DenominationCheck, FittingCheck, FormatsCheck, HistoryCheck, KeptCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, YearBookCheck |

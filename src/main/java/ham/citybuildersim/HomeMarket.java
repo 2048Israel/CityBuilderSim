@@ -290,8 +290,11 @@ public final class HomeMarket {
         private final double[] rates = {Double.NaN, Double.NaN};
         private Bank.HomeRoom room;
         private double move = Double.NaN;
+        /** The city's lending rules as the month found them (HO4, CreditRules): one copy, so a search, its closings and their contracts are struck by the same rules. */
+        final CreditRules rules;
         MonthContext(Game game, Map<Key, Info> infos) {
             this.game = game; this.infos = infos;
+            rules = game.getBank().credit().copy();
             resync();
         }
         /** Reads every class's titles from the inventory again, in one pass over its holdings. */
@@ -1000,7 +1003,7 @@ public final class HomeMarket {
         double gross = l.price * q;
         double down = reBuys ? 0 : HomeLoan.DOWN_TIERS[tier];
         boolean insured = !reBuys && HomeLoan.insured(down);
-        double base = gross * (1 - down), premium = reBuys ? 0 : HomeLoan.premiumRate(down, HomeLoan.AMORTIZATION_MONTHS) * base;
+        double base = gross * (1 - down), premium = reBuys ? 0 : HomeLoan.premiumRate(down, m.rules.amortizationMonths()) * base;
         double loan = base + premium, tax = reBuys ? 0 : HomeLoan.CLOSING_TAX * gross;
         double cash = reBuys ? 0 : down * gross + tax;
         double collateral = l.cohort == null ? collateral(game, infos) : 0, released = l.cohort == null ? released(game, info, q, collateral) : 0;
@@ -1019,7 +1022,7 @@ public final class HomeMarket {
         if (!reBuys) {
             HomePosition pos = new HomePosition();
             pos.homes = q; pos.basis = gross;
-            pos.lend(contract(game, insured, rate), loan);
+            pos.lend(contract(game, insured, rate, m.rules.amortizationMonths()), loan);
             try {
                 balance.addHomes(buyerCell, new HomeKey(l.key.recipe(), l.key.dwelling(), insured), pos, cash);
             } catch (IllegalArgumentException refused) {
@@ -1068,9 +1071,9 @@ public final class HomeMarket {
     }
 
     /** The contract of the loans a month's closings make at the posted rate (HomeContracts): the month's, one to a kind. */
-    private static HomeContracts.Contract contract(Game game, boolean insured, double rate) {
+    private static HomeContracts.Contract contract(Game game, boolean insured, double rate, int amortization) {
         HomeContracts contracts = game.getHouseholdBalance().homeContracts();
-        return contracts.get(insured, contracts.open(game.getMonth(), insured, rate, HomeLoan.AMORTIZATION_MONTHS));
+        return contracts.get(insured, contracts.open(game.getMonth(), insured, rate, amortization));
     }
 
     /** What cohorts' sales pay out and book, summed over a closing's sales (or a month's), and posted once: post(). */
@@ -1155,7 +1158,7 @@ public final class HomeMarket {
             left.owedFee = Math.max(0, c.owedFee * f - paid.fees()); left.owedCost = Math.max(0, c.owedCost * f - paid.costs());
             left.behind = left.owed() > 0 ? q : 0;
             double principal = c.balance * f - paid.principal();
-            if (principal > 0) left.lend(contract(game, c.insured, rate(game, c.insured)), principal);
+            if (principal > 0) left.lend(contract(game, c.insured, rate(game, c.insured), game.getBank().credit().amortizationMonths()), principal);
             p.owedStill += left.owed();
             for (Map.Entry<String, Double> o : owners.entrySet()) balance.oweOnLost(o.getKey(), new HomeKey(c.recipe, c.dwelling, c.insured, true), left.scaled(o.getValue()));
         }
@@ -1653,7 +1656,7 @@ public final class HomeMarket {
         for (int oi = 0; oi < offs.length; oi++) {
             Offering o = offs[oi];
             o.door = doors.computeIfAbsent(o.key, k -> new Door(infos.get(k), chargeOf(k, live), doors.size()));
-            o.terms = new HomeLoan.Terms(o.price, rate);
+            o.terms = new HomeLoan.Terms(o.price, rate, m.rules);
             supply[oi] = o.supply;
             if (o.ownable) ownable.put(o.key, oi);
         }
@@ -1841,7 +1844,7 @@ public final class HomeMarket {
         }
         double needInsured = 0, needUninsured = 0;
         for (int k = 0; k < n; k++) if (q[k] > 0) {
-            double need = loanOf(listings.get(asks.get(k).listing()), asks.get(k).tier(), q[k]);
+            double need = loanOf(listings.get(asks.get(k).listing()), asks.get(k).tier(), q[k], m.rules.amortizationMonths());
             if (HomeLoan.insured(HomeLoan.DOWN_TIERS[asks.get(k).tier()])) needInsured += need; else needUninsured += need;
         }
         if (needInsured + needUninsured > 0) {
@@ -1874,17 +1877,17 @@ public final class HomeMarket {
         return q;
     }
 
-    private static double loanOf(Listing l, int tier, double q) {
+    private static double loanOf(Listing l, int tier, double q, int amortization) {
         double down = HomeLoan.DOWN_TIERS[tier], base = l.price * q * (1 - down);
-        return base * (1 + HomeLoan.premiumRate(down, HomeLoan.AMORTIZATION_MONTHS));
+        return base * (1 + HomeLoan.premiumRate(down, amortization));
     }
 
     /** What a household closing moves: the price, the down payment's share, the financed loan and its premium, the closing tax and the cash the buyers put down. */
     private record Terms(double gross, double down, boolean insured, double loan, double premium, double tax, double cash) { }
 
-    private static Terms terms(double price, int tier, double q) {
+    private static Terms terms(double price, int tier, double q, int amortization) {
         double gross = price * q, down = HomeLoan.DOWN_TIERS[tier];
-        double base = gross * (1 - down), premium = HomeLoan.premiumRate(down, HomeLoan.AMORTIZATION_MONTHS) * base, tax = HomeLoan.CLOSING_TAX * gross;
+        double base = gross * (1 - down), premium = HomeLoan.premiumRate(down, amortization) * base, tax = HomeLoan.CLOSING_TAX * gross;
         return new Terms(gross, down, HomeLoan.insured(down), base + premium, premium, tax, down * gross + tax);
     }
 
@@ -2000,7 +2003,7 @@ public final class HomeMarket {
             if (l.cohort != null) available = Math.min(available, homes[li]);
             if (qk > available * (1 + DUST) + DUST || qk > left[li] * (1 + DUST) + DUST) continue;
             qk = Math.min(qk, available);
-            Terms t = terms(l.price, p.tier(), qk);
+            Terms t = terms(l.price, p.tier(), qk, m.rules.amortizationMonths());
             CellLeft cl = p.cell().equals(cellNow) ? leftNow : cells.get(p.cell());
             if (cl == null) {
                 Household cell = balance.cellByKey(p.cell());
@@ -2041,7 +2044,7 @@ public final class HomeMarket {
         for (Bought g : groups) {
             HomePosition pos = new HomePosition();
             pos.homes = g.homes; pos.basis = g.gross;
-            if (g.loan > 0) pos.lend(contract(game, g.insured, m.rate(g.insured)), g.loan);
+            if (g.loan > 0) pos.lend(contract(game, g.insured, m.rate(g.insured), m.rules.amortizationMonths()), g.loan);
             try {
                 balance.addHomes(g.cell, new HomeKey(g.key.recipe(), g.key.dwelling(), g.insured), pos, g.cash);
             } catch (IllegalArgumentException refused) {
