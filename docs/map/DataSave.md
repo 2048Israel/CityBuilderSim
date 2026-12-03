@@ -1,4 +1,4 @@
-# DataSave.java - 3,249 lines · 536 methods · 1 constants · model
+# DataSave.java - 3,252 lines · 536 methods · 1 constants · model
 
 `ham/citybuildersim/DataSave.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -309,36 +309,36 @@
 | 2821 | `private double[] sicknessAcute` | Acute influenza shares by saved age band, beside the mortality ring (R0h); null means none. |
 | 2831 | `private double[] crime` | Crime and the prisons (2026-09-11): six monthly cohorts of prisoners, the month as it was struck - the rate next month's migration reads, the killings next month's pyramid reads - and the running totals. |
 | 2844 | `private double[] health` | The month's sickness: the outbreak still decaying, and the rate the sectors were throttled by. |
-| 2855 | `private double[] causesOfDeath` | The causes of death of 1900 (R0b; CausesOfDeath.getState()): last month's dead of each of the seven, the dead of each since the city began, the last twelve months' dead of each, one slot to a month, and the people sic... |
-| 2868 | `private double[] healthcare` | The health service: plots used, the unburied backlog, and the month's bill. |
-| 2871 | `private double[] healthcareAccess` | SZ1: the month's offered care and shares who could pay it; null when the save did not carry access. |
-| 2887 | `private double[] labour` | The minimum wage, then the eleven wages the city is actually paying. |
-| 2890 | `private double[] populationWageTotals` | The held full-staffing population wage bill by job type, in local money. |
-| 2904 | `private double[] wantedPosts` | The posts per wage band the staffing gate refused this month that the labour market prices as if they were offered (LD1; WantedPosts). |
-| 2916 | `private double[] skilledWorkforce` | How many skilled workers the city has, by band. |
-| 2933 | `private double[] licences` | Who is licensed to practise what, and the schools' running total. |
-| 2934 | `private double[] education` |  |
-| 2969 | `private String[] shapeNames` | The household shapes this save was written with. |
-| 3009 | `private java.util.Map<String, Integer> sectorLossMonths` | The private sector's memory, and the player's own turn. |
-| 3010 | `private java.util.Map<String, Integer> sectorOperatingLossMonths` |  |
-| 3011 | `private java.util.List<Long> populationTrend` |  |
-| 3012 | `private double cityCapitalSpending` |  |
-| 3013 | `private double monthlyMaterialImports` |  |
-| 3020 | `private double monthlyMaterialImportBill` | The same imports in money, at the price each was charged at - the builders' materials expense and the accounts' import line. |
-| 3021 | `private long materialsConsumed` |  |
-| 3036 | `private java.util.List<Double> buildersWork` | The work each recent month ordered of the builders, their own depots left out, and what everyone else's sites owed when the last advance ended (OG1; BusinessInvestment, THE WORK THE CITY SENDS THE BUILDERS): what the ... |
-| 3037 | `private Double buildersOwedAfterAdvance` |  |
-| 3051 | `private Double usedCarPrice` | What a used car went for in the month (PW2; Motoring.getUsedCarPrice()): the households' cars are marked at it in their assets (HouseholdBalance.assets(), Game's car mark), and a loaded city read none until its next m... |
-| 3072 | `private double cityMaintenancePaid` | What the treasury paid the builders to keep the city's own buildings up. |
-| 3089 | `private java.util.Map<String, String> lastInvestment` | THE INVESTORS' LAST WORD ON EACH SECTOR (0.7.102, Jerus's A22): what the month's investment pass decided for it and why - "Built 2 ...", "Holding: ...", a refusal - as Game.getLastInvestment() reads it, the Sectors sc... |
-| 3106 | `private java.util.Map<String, Double> subsidyPaid` | What each protected sector was paid last month. |
-| 3117 | `private double[] householdStatement` | The residents' month: twelve scalars and eleven per-tier arrays. |
+| 2858 | `private double[] causesOfDeath` | The causes of death of 1900 (R0b; CausesOfDeath.getState()): last month's dead of each of the seven, the dead of each since the city began, the last twelve months' dead of each, one slot to a month, and the people sic... |
+| 2871 | `private double[] healthcare` | The health service: plots used, the unburied backlog, and the month's bill. |
+| 2874 | `private double[] healthcareAccess` | SZ1: the month's offered care and shares who could pay it; null when the save did not carry access. |
+| 2890 | `private double[] labour` | The minimum wage, then the eleven wages the city is actually paying. |
+| 2893 | `private double[] populationWageTotals` | The held full-staffing population wage bill by job type, in local money. |
+| 2907 | `private double[] wantedPosts` | The posts per wage band the staffing gate refused this month that the labour market prices as if they were offered (LD1; WantedPosts). |
+| 2919 | `private double[] skilledWorkforce` | How many skilled workers the city has, by band. |
+| 2936 | `private double[] licences` | Who is licensed to practise what, and the schools' running total. |
+| 2937 | `private double[] education` |  |
+| 2972 | `private String[] shapeNames` | The household shapes this save was written with. |
+| 3012 | `private java.util.Map<String, Integer> sectorLossMonths` | The private sector's memory, and the player's own turn. |
+| 3013 | `private java.util.Map<String, Integer> sectorOperatingLossMonths` |  |
+| 3014 | `private java.util.List<Long> populationTrend` |  |
+| 3015 | `private double cityCapitalSpending` |  |
+| 3016 | `private double monthlyMaterialImports` |  |
+| 3023 | `private double monthlyMaterialImportBill` | The same imports in money, at the price each was charged at - the builders' materials expense and the accounts' import line. |
+| 3024 | `private long materialsConsumed` |  |
+| 3039 | `private java.util.List<Double> buildersWork` | The work each recent month ordered of the builders, their own depots left out, and what everyone else's sites owed when the last advance ended (OG1; BusinessInvestment, THE WORK THE CITY SENDS THE BUILDERS): what the ... |
+| 3040 | `private Double buildersOwedAfterAdvance` |  |
+| 3054 | `private Double usedCarPrice` | What a used car went for in the month (PW2; Motoring.getUsedCarPrice()): the households' cars are marked at it in their assets (HouseholdBalance.assets(), Game's car mark), and a loaded city read none until its next m... |
+| 3075 | `private double cityMaintenancePaid` | What the treasury paid the builders to keep the city's own buildings up. |
+| 3092 | `private java.util.Map<String, String> lastInvestment` | THE INVESTORS' LAST WORD ON EACH SECTOR (0.7.102, Jerus's A22): what the month's investment pass decided for it and why - "Built 2 ...", "Holding: ...", a refusal - as Game.getLastInvestment() reads it, the Sectors sc... |
+| 3109 | `private java.util.Map<String, Double> subsidyPaid` | What each protected sector was paid last month. |
+| 3120 | `private double[] householdStatement` | The residents' month: twelve scalars and eleven per-tier arrays. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 12 | 3238 | **type** `public class DataSave implements Cloneable` |  |
+| 12 | 3241 | **type** `public class DataSave implements Cloneable` |  |
 | 110 | 1 | `public void setHousingMarket(HousingMarket.State state)` |  |
 | 111 | 1 | `public HousingMarket.State getHousingMarket()` |  |
 | 114 | 1 | `public void setParking(Parking.State state)` |  |
@@ -594,7 +594,7 @@
 | 1709 | 1 | `public int getIronDeposits()` | An older save's pool of iron sites, 0 when it carries none: kept only as an obsolete save key. |
 | 1711 | 1 | `public double getIronReserveTonnes()` | ...and its tonnes. |
 
-### policy (lines 1714-3249)
+### policy (lines 1714-3252)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -796,111 +796,111 @@
 | 2749 | 1 | `public double getConstructionShedPoints()` |  |
 | 2751 | 3 | `public void setDemolitions(java.util.List<DemolitionLog.Entry> entries)` |  |
 | 2754 | 1 | `public java.util.List<DemolitionLog.Entry> getDemolitions()` |  |
-| 2937 | 1 | `public void setLicences(double[] a)` | UP1: a copy, not the live head counts - PopulationManager hands out its own arrays. |
-| 2938 | 1 | `public double[] getLicences()` |  |
-| 2939 | 1 | `public void setEducation(double[] a)` |  |
-| 2940 | 1 | `public double[] getEducation()` |  |
-| 2942 | 1 | `public void setLabour(double[] a)` |  |
-| 2943 | 1 | `public double[] getLabour()` |  |
-| 2944 | 1 | `public void setPopulationWageTotals(double[] a)` |  |
-| 2945 | 1 | `public double[] getPopulationWageTotals()` |  |
-| 2946 | 1 | `public void setWantedPosts(double[] a)` |  |
-| 2947 | 1 | `public double[] getWantedPosts()` |  |
-| 2949 | 1 | `public void setSkilledWorkforce(double[] a)` | UP1: a copy, not the live head counts. |
-| 2950 | 1 | `public double[] getSkilledWorkforce()` |  |
-| 2952 | 1 | `public void setCohorts(double[] a)` |  |
-| 2953 | 1 | `public double[] getCohorts()` |  |
-| 2956 | 1 | `public void setBandNames(String[] names)` |  |
-| 2958 | 1 | `public String[] getBandNames()` | Null on a save from before the names travelled: read it as LEGACY_BANDS. |
-| 2972 | 1 | `public void setShapeNames(String[] names)` |  |
-| 2973 | 1 | `public String[] getShapeNames()` |  |
-| 2974 | 1 | `public void setFamilies(double[] a)` |  |
-| 2975 | 1 | `public double[] getFamilies()` |  |
-| 2976 | 1 | `public void setMigration(double[] a)` |  |
-| 2977 | 1 | `public double[] getMigration()` |  |
-| 2978 | 1 | `public void setUnemployment(double[] a)` |  |
-| 2979 | 1 | `public double[] getUnemployment()` |  |
-| 2980 | 1 | `public void setSickness(double[] a)` |  |
-| 2981 | 1 | `public double[] getSickness()` |  |
-| 2982 | 1 | `public void setSicknessAcute(double[] a)` |  |
-| 2983 | 1 | `public double[] getSicknessAcute()` |  |
-| 2984 | 1 | `public void setCrime(double[] a)` |  |
-| 2985 | 1 | `public double[] getCrime()` |  |
-| 2986 | 1 | `public void setHealth(double[] a)` |  |
-| 2987 | 1 | `public double[] getHealth()` |  |
-| 2988 | 1 | `public void setCausesOfDeath(double[] a)` |  |
-| 2989 | 1 | `public double[] getCausesOfDeath()` |  |
-| 2990 | 1 | `public void setHealthcare(double[] a)` |  |
-| 2991 | 1 | `public double[] getHealthcare()` |  |
-| 2992 | 1 | `public void setHealthcareAccess(double[] a)` |  |
-| 2993 | 1 | `public double[] getHealthcareAccess()` |  |
-| 3023 | 1 | `public void setSectorLossMonths(java.util.Map<String, Integer> m)` |  |
-| 3024 | 1 | `public java.util.Map<String, Integer> getSectorLossMonths()` |  |
-| 3025 | 1 | `public void setSectorOperatingLossMonths(java.util.Map<String, Integer> m)` |  |
-| 3026 | 1 | `public java.util.Map<String, Integer> getSectorOperatingLossMonths()` |  |
-| 3027 | 1 | `public void setPopulationTrend(java.util.List<Long> l)` |  |
-| 3028 | 1 | `public java.util.List<Long> getPopulationTrend()` |  |
-| 3039 | 1 | `public void setBuildersWork(java.util.List<Double> l)` |  |
-| 3040 | 1 | `public java.util.List<Double> getBuildersWork()` |  |
-| 3041 | 1 | `public void setBuildersOwedAfterAdvance(Double v)` |  |
-| 3042 | 1 | `public Double getBuildersOwedAfterAdvance()` |  |
-| 3053 | 1 | `public void setUsedCarPrice(Double v)` |  |
-| 3054 | 1 | `public Double getUsedCarPrice()` |  |
-| 3055 | 1 | `public void setCityCapitalSpending(double v)` |  |
-| 3056 | 1 | `public double getCityCapitalSpending()` |  |
-| 3074 | 1 | `public void setCityMaintenancePaid(double v)` |  |
-| 3075 | 1 | `public double getCityMaintenancePaid()` |  |
-| 3091 | 1 | `public void setLastInvestment(java.util.Map<String, String> m)` |  |
-| 3092 | 1 | `public java.util.Map<String, String> getLastInvestment()` |  |
-| 3093 | 1 | `public void setMonthlyMaterialImports(double v)` |  |
-| 3094 | 1 | `public double getMonthlyMaterialImports()` |  |
-| 3095 | 1 | `public void setMonthlyMaterialImportBill(double v)` |  |
-| 3096 | 1 | `public double getMonthlyMaterialImportBill()` |  |
-| 3097 | 1 | `public void setMaterialsConsumed(long v)` |  |
-| 3098 | 1 | `public long getMaterialsConsumed()` |  |
-| 3107 | 1 | `public void setSubsidyPaid(java.util.Map<String, Double> v)` |  |
-| 3108 | 1 | `public java.util.Map<String, Double> getSubsidyPaid()` |  |
-| 3118 | 1 | `public void setHouseholdStatement(double[] v)` |  |
-| 3119 | 1 | `public double[] getHouseholdStatement()` |  |
-| 3121 | 4 | `public void setBuilds(java.util.List<BuildLog.Entry> entries)` |  |
-| 3125 | 1 | `public java.util.List<BuildLog.Entry> getBuilds()` |  |
-| 3127 | 3 | `public void setWriteOffTotals(java.util.Map<String, Double> totals)` |  |
-| 3130 | 1 | `public java.util.Map<String, Double> getWriteOffTotals()` |  |
-| 3132 | 3 | `public void setRestructureCounts(java.util.Map<String, Integer> counts)` |  |
-| 3135 | 1 | `public java.util.Map<String, Integer> getRestructureCounts()` |  |
-| 3137 | 3 | `public void setBlockedMonths(java.util.Map<String, Integer> months)` |  |
-| 3140 | 1 | `public java.util.Map<String, Integer> getBlockedMonths()` |  |
-| 3142 | 3 | `public void setCreditStatements(java.util.Map<String, double[]> statements)` |  |
-| 3145 | 1 | `public java.util.Map<String, double[]> getCreditStatements()` |  |
-| 3147 | 1 | `public void setMortgageRepaid(java.util.Map<String, Double> repaid)` |  |
-| 3148 | 1 | `public java.util.Map<String, Double> getMortgageRepaid()` |  |
-| 3150 | 1 | `public void setInsuranceClaims(java.util.Map<String, Double> claims)` |  |
-| 3151 | 1 | `public java.util.Map<String, Double> getInsuranceClaims()` |  |
-| 3153 | 1 | `public void setInsurancePremiums(double premiums)` |  |
-| 3154 | 1 | `public double getInsurancePremiums()` |  |
-| 3156 | 1 | `public void setNationalAccounts(double[] state)` |  |
-| 3157 | 1 | `public double[] getNationalAccounts()` |  |
-| 3159 | 1 | `public void setGdpRolling(List<Double> months)` |  |
-| 3160 | 1 | `public List<Double> getGdpRolling()` |  |
-| 3170 | 3 | `public int getUnderConstructionLength()` | Null-safe, because new saves no longer write the legacy arrays at all. |
-| 3173 | 3 | `public int getUnderConstruction(int index)` |  |
-| 3176 | 3 | `public double getCash()` |  |
-| 3180 | 3 | `public int getMonth()` |  |
-| 3184 | 3 | `public long getBuildingQuantity(int index)` |  |
-| 3188 | 3 | `public int getBuildingsLength()` |  |
-| 3192 | 3 | `public JsonArray getDebt()` |  |
-| 3197 | 3 | `public void setBusinessDebt(List<BusinessDebt> loans)` | All instrument fields, including BF1 retirementClaim, go out and back through the loan JSON. |
-| 3201 | 3 | `public JsonArray getBusinessDebt()` |  |
-| 3205 | 3 | `public int getProgressLength()` |  |
-| 3209 | 3 | `public double getProgress(int index)` |  |
-| 3213 | 3 | `public long getConstructionMaterials()` |  |
-| 3217 | 3 | `public long getPopulation()` |  |
-| 3220 | 3 | `public boolean getReports()` |  |
-| 3223 | 3 | `public java.util.List<Notice> getNotices()` |  |
-| 3227 | 3 | `public java.util.List<Alerts.Standing> getAlerts()` | The alert row's standings, or null in a save from before it (UX3). |
-| 3231 | 3 | `public int getAlertsTaken()` | The month the standings were last taken, 0 before the first (UX3). |
-| 3235 | 3 | `public java.util.List<Inbox.AlertStory> getAlertStories()` | The alerts' stories, or null in a save from before the alert row (UX3). |
-| 3238 | 3 | `public boolean getGraphs()` |  |
-| 3242 | 3 | `public String getRecordingId()` | The recording's id, or null in a city never recorded and in a save from before TR1. |
-| 3246 | 3 | `public boolean isRecording()` | Whether the city was recording when it was saved; false in a save from before TR1. |
+| 2940 | 1 | `public void setLicences(double[] a)` | UP1: a copy, not the live head counts - PopulationManager hands out its own arrays. |
+| 2941 | 1 | `public double[] getLicences()` |  |
+| 2942 | 1 | `public void setEducation(double[] a)` |  |
+| 2943 | 1 | `public double[] getEducation()` |  |
+| 2945 | 1 | `public void setLabour(double[] a)` |  |
+| 2946 | 1 | `public double[] getLabour()` |  |
+| 2947 | 1 | `public void setPopulationWageTotals(double[] a)` |  |
+| 2948 | 1 | `public double[] getPopulationWageTotals()` |  |
+| 2949 | 1 | `public void setWantedPosts(double[] a)` |  |
+| 2950 | 1 | `public double[] getWantedPosts()` |  |
+| 2952 | 1 | `public void setSkilledWorkforce(double[] a)` | UP1: a copy, not the live head counts. |
+| 2953 | 1 | `public double[] getSkilledWorkforce()` |  |
+| 2955 | 1 | `public void setCohorts(double[] a)` |  |
+| 2956 | 1 | `public double[] getCohorts()` |  |
+| 2959 | 1 | `public void setBandNames(String[] names)` |  |
+| 2961 | 1 | `public String[] getBandNames()` | Null on a save from before the names travelled: read it as LEGACY_BANDS. |
+| 2975 | 1 | `public void setShapeNames(String[] names)` |  |
+| 2976 | 1 | `public String[] getShapeNames()` |  |
+| 2977 | 1 | `public void setFamilies(double[] a)` |  |
+| 2978 | 1 | `public double[] getFamilies()` |  |
+| 2979 | 1 | `public void setMigration(double[] a)` |  |
+| 2980 | 1 | `public double[] getMigration()` |  |
+| 2981 | 1 | `public void setUnemployment(double[] a)` |  |
+| 2982 | 1 | `public double[] getUnemployment()` |  |
+| 2983 | 1 | `public void setSickness(double[] a)` |  |
+| 2984 | 1 | `public double[] getSickness()` |  |
+| 2985 | 1 | `public void setSicknessAcute(double[] a)` |  |
+| 2986 | 1 | `public double[] getSicknessAcute()` |  |
+| 2987 | 1 | `public void setCrime(double[] a)` |  |
+| 2988 | 1 | `public double[] getCrime()` |  |
+| 2989 | 1 | `public void setHealth(double[] a)` |  |
+| 2990 | 1 | `public double[] getHealth()` |  |
+| 2991 | 1 | `public void setCausesOfDeath(double[] a)` |  |
+| 2992 | 1 | `public double[] getCausesOfDeath()` |  |
+| 2993 | 1 | `public void setHealthcare(double[] a)` |  |
+| 2994 | 1 | `public double[] getHealthcare()` |  |
+| 2995 | 1 | `public void setHealthcareAccess(double[] a)` |  |
+| 2996 | 1 | `public double[] getHealthcareAccess()` |  |
+| 3026 | 1 | `public void setSectorLossMonths(java.util.Map<String, Integer> m)` |  |
+| 3027 | 1 | `public java.util.Map<String, Integer> getSectorLossMonths()` |  |
+| 3028 | 1 | `public void setSectorOperatingLossMonths(java.util.Map<String, Integer> m)` |  |
+| 3029 | 1 | `public java.util.Map<String, Integer> getSectorOperatingLossMonths()` |  |
+| 3030 | 1 | `public void setPopulationTrend(java.util.List<Long> l)` |  |
+| 3031 | 1 | `public java.util.List<Long> getPopulationTrend()` |  |
+| 3042 | 1 | `public void setBuildersWork(java.util.List<Double> l)` |  |
+| 3043 | 1 | `public java.util.List<Double> getBuildersWork()` |  |
+| 3044 | 1 | `public void setBuildersOwedAfterAdvance(Double v)` |  |
+| 3045 | 1 | `public Double getBuildersOwedAfterAdvance()` |  |
+| 3056 | 1 | `public void setUsedCarPrice(Double v)` |  |
+| 3057 | 1 | `public Double getUsedCarPrice()` |  |
+| 3058 | 1 | `public void setCityCapitalSpending(double v)` |  |
+| 3059 | 1 | `public double getCityCapitalSpending()` |  |
+| 3077 | 1 | `public void setCityMaintenancePaid(double v)` |  |
+| 3078 | 1 | `public double getCityMaintenancePaid()` |  |
+| 3094 | 1 | `public void setLastInvestment(java.util.Map<String, String> m)` |  |
+| 3095 | 1 | `public java.util.Map<String, String> getLastInvestment()` |  |
+| 3096 | 1 | `public void setMonthlyMaterialImports(double v)` |  |
+| 3097 | 1 | `public double getMonthlyMaterialImports()` |  |
+| 3098 | 1 | `public void setMonthlyMaterialImportBill(double v)` |  |
+| 3099 | 1 | `public double getMonthlyMaterialImportBill()` |  |
+| 3100 | 1 | `public void setMaterialsConsumed(long v)` |  |
+| 3101 | 1 | `public long getMaterialsConsumed()` |  |
+| 3110 | 1 | `public void setSubsidyPaid(java.util.Map<String, Double> v)` |  |
+| 3111 | 1 | `public java.util.Map<String, Double> getSubsidyPaid()` |  |
+| 3121 | 1 | `public void setHouseholdStatement(double[] v)` |  |
+| 3122 | 1 | `public double[] getHouseholdStatement()` |  |
+| 3124 | 4 | `public void setBuilds(java.util.List<BuildLog.Entry> entries)` |  |
+| 3128 | 1 | `public java.util.List<BuildLog.Entry> getBuilds()` |  |
+| 3130 | 3 | `public void setWriteOffTotals(java.util.Map<String, Double> totals)` |  |
+| 3133 | 1 | `public java.util.Map<String, Double> getWriteOffTotals()` |  |
+| 3135 | 3 | `public void setRestructureCounts(java.util.Map<String, Integer> counts)` |  |
+| 3138 | 1 | `public java.util.Map<String, Integer> getRestructureCounts()` |  |
+| 3140 | 3 | `public void setBlockedMonths(java.util.Map<String, Integer> months)` |  |
+| 3143 | 1 | `public java.util.Map<String, Integer> getBlockedMonths()` |  |
+| 3145 | 3 | `public void setCreditStatements(java.util.Map<String, double[]> statements)` |  |
+| 3148 | 1 | `public java.util.Map<String, double[]> getCreditStatements()` |  |
+| 3150 | 1 | `public void setMortgageRepaid(java.util.Map<String, Double> repaid)` |  |
+| 3151 | 1 | `public java.util.Map<String, Double> getMortgageRepaid()` |  |
+| 3153 | 1 | `public void setInsuranceClaims(java.util.Map<String, Double> claims)` |  |
+| 3154 | 1 | `public java.util.Map<String, Double> getInsuranceClaims()` |  |
+| 3156 | 1 | `public void setInsurancePremiums(double premiums)` |  |
+| 3157 | 1 | `public double getInsurancePremiums()` |  |
+| 3159 | 1 | `public void setNationalAccounts(double[] state)` |  |
+| 3160 | 1 | `public double[] getNationalAccounts()` |  |
+| 3162 | 1 | `public void setGdpRolling(List<Double> months)` |  |
+| 3163 | 1 | `public List<Double> getGdpRolling()` |  |
+| 3173 | 3 | `public int getUnderConstructionLength()` | Null-safe, because new saves no longer write the legacy arrays at all. |
+| 3176 | 3 | `public int getUnderConstruction(int index)` |  |
+| 3179 | 3 | `public double getCash()` |  |
+| 3183 | 3 | `public int getMonth()` |  |
+| 3187 | 3 | `public long getBuildingQuantity(int index)` |  |
+| 3191 | 3 | `public int getBuildingsLength()` |  |
+| 3195 | 3 | `public JsonArray getDebt()` |  |
+| 3200 | 3 | `public void setBusinessDebt(List<BusinessDebt> loans)` | All instrument fields, including BF1 retirementClaim, go out and back through the loan JSON. |
+| 3204 | 3 | `public JsonArray getBusinessDebt()` |  |
+| 3208 | 3 | `public int getProgressLength()` |  |
+| 3212 | 3 | `public double getProgress(int index)` |  |
+| 3216 | 3 | `public long getConstructionMaterials()` |  |
+| 3220 | 3 | `public long getPopulation()` |  |
+| 3223 | 3 | `public boolean getReports()` |  |
+| 3226 | 3 | `public java.util.List<Notice> getNotices()` |  |
+| 3230 | 3 | `public java.util.List<Alerts.Standing> getAlerts()` | The alert row's standings, or null in a save from before it (UX3). |
+| 3234 | 3 | `public int getAlertsTaken()` | The month the standings were last taken, 0 before the first (UX3). |
+| 3238 | 3 | `public java.util.List<Inbox.AlertStory> getAlertStories()` | The alerts' stories, or null in a save from before the alert row (UX3). |
+| 3241 | 3 | `public boolean getGraphs()` |  |
+| 3245 | 3 | `public String getRecordingId()` | The recording's id, or null in a city never recorded and in a save from before TR1. |
+| 3249 | 3 | `public boolean isRecording()` | Whether the city was recording when it was saved; false in a save from before TR1. |
 

@@ -312,8 +312,9 @@ The manual is not this batch's. For whoever writes its health page next:
   rerun moves only the 1981 elders, from +39.2% to +38.7%.
 - The pick is ALL (`Game.java`): a dry run is owed. A review is needed
   (`DataSave.java`).
-- The ensemble: owed after the review's SHIP, against
-  `docs/ensemble/0.9.255.md` (the orchestrator's mail). Its result goes here.
+- The ensemble: owed after the review's SHIP (REV-MED2, 32bd9eb35), against
+  `docs/ensemble/0.9.266.md`, the newest since LQ2 (merged here at 0.9.266;
+  the orchestrator's mail). Its result goes here.
 
 ## 8. What is left
 
