@@ -1,4 +1,4 @@
-# ExpectationsCheck.java - 563 lines · 21 methods · 1 constants · harnesses
+# ExpectationsCheck.java - 633 lines · 23 methods · 1 constants · harnesses
 
 `ham/citybuildersim/ExpectationsCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -50,113 +50,129 @@
 >      month, the month's step in its eighth slot (0.7.45), which a save of
 >      seven slots reads as nothing; a save from before 0.7.42 is seeded -
 >      credibility KSEED, the year's inflation smoothed, the level 1, its
->      constants at founding, its step nothing.
+>      constants at founding, its step nothing; a save of nine slots, from
+>      before MA2, reads no stance.
+>  10. The stance (MA2): before the basket is based there is none; every
+>      month it moves a STANCE_MONTHS-th of the way to the real-rate gap
+>      (the rate less last month's expected inflation, less neutral less
+>      the target), and expected inflation stands STANCE_RESPONSE of it
+>      under the anchor; held ten points over neutral it settles at the
+>      gap over (1 - STANCE_RESPONSE), a rate under neutral puts expected
+>      inflation over the target and one at neutral takes nothing.
 
-**Uses:** [Expectations](Expectations.md) (45), [Game](Game.md) (17), [PriceIndex](PriceIndex.md) (14), [LabourMarket](LabourMarket.md) (7), [ForeignAccounts](ForeignAccounts.md) (5), [Retail](Retail.md) (4), [DebtManager](DebtManager.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (4), [Bank](Bank.md) (4), [CareType](CareType.md) (3), [EducationType](EducationType.md) (3), [Healthcare](Healthcare.md) (2), [GameFiles](GameFiles.md) (2), [TaxPolicy](TaxPolicy.md) (2), [CurrencyCheck](CurrencyCheck.md) (2), [TempDirs](TempDirs.md) (1), [MonetaryCheck](MonetaryCheck.md) (1), [Education](Education.md) (1), [PayTier](PayTier.md) (1), [Equity](Equity.md) (1), [BuildingManager](BuildingManager.md) (1)
+**Uses:** [Expectations](Expectations.md) (59), [PriceIndex](PriceIndex.md) (18), [Game](Game.md) (17), [LabourMarket](LabourMarket.md) (7), [DebtManager](DebtManager.md) (6), [ForeignAccounts](ForeignAccounts.md) (5), [Retail](Retail.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (4), [Bank](Bank.md) (4), [CareType](CareType.md) (3), [EducationType](EducationType.md) (3), [Healthcare](Healthcare.md) (2), [GameFiles](GameFiles.md) (2), [TaxPolicy](TaxPolicy.md) (2), [CurrencyCheck](CurrencyCheck.md) (2), [TempDirs](TempDirs.md) (1), [MonetaryCheck](MonetaryCheck.md) (1), [Education](Education.md) (1), [PayTier](PayTier.md) (1), [Equity](Equity.md) (1), [BuildingManager](BuildingManager.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 106 | · fixtures |
-| 140 | 1. before the basket is based |
-| 175 | 2. on target |
-| 212 | 3. a miss |
-| 270 | 4. the floor |
-| 299 | 5. the level |
-| 328 | 6. wages |
-| 360 | 7. the constants |
-| 457 | 8. the currency |
-| 505 | 9. a save |
+| 115 | · fixtures |
+| 149 | 1. before the basket is based |
+| 184 | 2. on target |
+| 221 | 3. a miss |
+| 279 | 4. the floor |
+| 308 | 5. the level |
+| 337 | 6. wages |
+| 369 | 7. the constants |
+| 466 | 8. the currency |
+| 514 | 9. a save |
+| 577 | 10. the stance (MA2) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 109 | `ExpectationsCheck.TARGET` | `.03` | The target the bare fixtures aim at: not the default, so nothing reads the default by accident. |
+| 118 | `ExpectationsCheck.TARGET` | `.03` | The target the bare fixtures aim at: not the default, so nothing reads the default by accident. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 63 | `static int fails` |  |
-| 64 | `static PrintStream out` |  |
-| 65 | `static PrintStream quiet` |  |
+| 71 | `static int fails` |  |
+| 72 | `static PrintStream out` |  |
+| 73 | `static PrintStream quiet` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 61 | 503 | **type** `public class ExpectationsCheck` | Proves the anchor (Expectations, 0.7.42): credibility won on target and lost to a miss nobody leans against, expected inflation and its floor, the expected price level, the wages' half-and-half indexing, the money con... |
-| 67 | 4 | `static void check(String label, boolean ok)` |  |
-| 72 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
-| 82 | 4 | `static void quietly(Runnable r)` |  |
-| 87 | 18 | `public static void main(String[] args) throws Exception` |  |
+| 69 | 565 | **type** `public class ExpectationsCheck` | Proves the anchor (Expectations, 0.7.42): credibility won on target and lost to a miss nobody leans against, expected inflation and its floor, the expected price level, the wages' half-and-half indexing, the money con... |
+| 75 | 4 | `static void check(String label, boolean ok)` |  |
+| 80 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
+| 90 | 4 | `static void quietly(Runnable r)` |  |
+| 95 | 19 | `public static void main(String[] args) throws Exception` |  |
 
-### fixtures (lines 106-139)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 112 | 3 | `static void price(PriceIndex index, double level, int month)` | A month's basket at this price level, both halves spent alike. |
-| 117 | 5 | `static int based(PriceIndex index)` | A basket based on a steady price: SETTLING_MONTHS of shopping at 1. |
-| 124 | 5 | `static void press(Game g)` | One press of a city, as the playtest steps it: a broke city steps rather than skips. |
-| 131 | 8 | `static Game city(Path root, String label, int toMonth)` | The playtest's founding (MonetaryCheck's), played on to this month. |
-
-### 1. before the basket is based (lines 140-174)
+### fixtures (lines 115-148)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 141 | 33 | `static void beforeTheBase(Path root)` |  |
+| 121 | 3 | `static void price(PriceIndex index, double level, int month)` | A month's basket at this price level, both halves spent alike. |
+| 126 | 5 | `static int based(PriceIndex index)` | A basket based on a steady price: SETTLING_MONTHS of shopping at 1. |
+| 133 | 5 | `static void press(Game g)` | One press of a city, as the playtest steps it: a broke city steps rather than skips. |
+| 140 | 8 | `static Game city(Path root, String label, int toMonth)` | The playtest's founding (MonetaryCheck's), played on to this month. |
 
-### 2. on target (lines 175-211)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 176 | 35 | `static void onTarget()` |  |
-
-### 3. a miss (lines 212-269)
+### 1. before the basket is based (lines 149-183)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 215 | 29 | `static double[] miss(double annual, java.util.function.DoubleBinaryOperator policy, double wantLean)` | Plays a basket rising at `annual` past a based start, with the rate set by `policy` (neutral, the rule's advice): returns {worst deviation from the recurrence, months of a part-share miss, months of a full miss, month... |
-| 245 | 24 | `static void aMiss()` |  |
+| 150 | 33 | `static void beforeTheBase(Path root)` |  |
 
-### 4. the floor (lines 270-298)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 271 | 27 | `static void theFloor()` |  |
-
-### 5. the level (lines 299-327)
+### 2. on target (lines 184-220)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 300 | 27 | `static void theLevel()` |  |
+| 185 | 35 | `static void onTarget()` |  |
 
-### 6. wages (lines 328-359)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 329 | 30 | `static void wages()` |  |
-
-### 7. the constants (lines 360-456)
+### 3. a miss (lines 221-278)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 363 | 8 | `static Game fresh(Path root)` | A city at founding, before any month has struck anything: its catalogue and its ground are the founding figures. |
-| 373 | 15 | `static double[] constantsOf(Game g, String template)` | The Pe-struck constants a city holds, in order, for twins to be compared by. |
-| 390 | 7 | `static double worstRelative(double[] scaled, double by, double[] against)` | The largest relative gap between each of `scaled` times `by` and its `against` - a House has no upkeep, so a zero against a zero is no gap. |
-| 398 | 58 | `static void constants(Path root)` |  |
+| 224 | 29 | `static double[] miss(double annual, java.util.function.DoubleBinaryOperator policy, double wantLean)` | Plays a basket rising at `annual` past a based start, with the rate set by `policy` (neutral, the rule's advice): returns {worst deviation from the recurrence, months of a part-share miss, months of a full miss, month... |
+| 254 | 24 | `static void aMiss()` |  |
 
-### 8. the currency (lines 457-504)
+### 4. the floor (lines 279-307)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 458 | 46 | `static void theCurrency(Path root)` |  |
+| 280 | 27 | `static void theFloor()` |  |
 
-### 9. a save (lines 505-563)
+### 5. the level (lines 308-336)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 506 | 57 | `static void aSave(Path root) throws Exception` |  |
+| 309 | 27 | `static void theLevel()` |  |
+
+### 6. wages (lines 337-368)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 338 | 30 | `static void wages()` |  |
+
+### 7. the constants (lines 369-465)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 372 | 8 | `static Game fresh(Path root)` | A city at founding, before any month has struck anything: its catalogue and its ground are the founding figures. |
+| 382 | 15 | `static double[] constantsOf(Game g, String template)` | The Pe-struck constants a city holds, in order, for twins to be compared by. |
+| 399 | 7 | `static double worstRelative(double[] scaled, double by, double[] against)` | The largest relative gap between each of `scaled` times `by` and its `against` - a House has no upkeep, so a zero against a zero is no gap. |
+| 407 | 58 | `static void constants(Path root)` |  |
+
+### 8. the currency (lines 466-513)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 467 | 46 | `static void theCurrency(Path root)` |  |
+
+### 9. a save (lines 514-576)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 515 | 61 | `static void aSave(Path root) throws Exception` |  |
+
+### 10. the stance (MA2) (lines 577-633)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 580 | 21 | `static Expectations held(double over, int months, double[] worst)` | Plays a basket rising at the target past a based start, the rate `over` points over neutral and the advice at neutral, for `months`; each month's stance and expected inflation checked against their recurrences into wo... |
+| 602 | 31 | `static void theStance()` |  |
 
