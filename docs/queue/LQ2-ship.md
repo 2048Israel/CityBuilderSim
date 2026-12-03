@@ -97,6 +97,14 @@ UX24; explicit window go is still required. LE1 owns concurrent Bank
 work, so any Bank mend waits for the orchestrator's assignment. No
 production fix or save-identity exemption is claimed.
 
+LE1's isolated held-weight save repair 9ac10823f is imported as 6d9d873,
+at the orchestrator's word, without its exposure/connected-group changes.
+Nullable cityWeighted preserves old-record reconstruction and exact new
+held snapshots; format/floor remain 68. Native Reload/Save checks and
+the original one-field causal intervention are still pending. The local
+fast attempt stopped at the memory guard before any JVM or compilation;
+no green result or Reload exemption is claimed.
+
 ## changelog
 
 ### {next} — LQ2 with RB2 and OP2, luxury retail's margin, the fund's withdrawal and the student-loan flag — 2026-12-02, ready, see docs/queue/LQ2-notes.md

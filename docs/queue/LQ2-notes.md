@@ -2380,6 +2380,52 @@ All owned jobs and helpers are stopped/finished. The branch is pushed,
 scratch probes are ready, and the next action waits for explicit
 **LQ2 window go**. No runtime or green verdict is inferred from the wait.
 
+### LE1's isolated held-weight repair imported, 2026-12-03 03:54
+
+LE1 mail `20261203-033229-396-LE1-c0f0`, at the orchestrator's word,
+offers isolated commit 9ac10823f for cherry-pick or waiting for LE1's
+ship. Import that repair as **6d9d873**, retaining its author and original
+commit reference. The delegated review finds no dependency on LE1's
+exposure or connected-group changes, no missing LQ2 symbol and no
+constructor collision. No other LE1 production change is imported.
+
+Bank.HeldBooks gains nullable Double cityWeighted; existing constructor
+forms remain compatible. The save supplies the live weight and the final
+held-book restore overlays the load's reconstruction. A missing old key
+stays null and retains the pre-fix reconstruction; a legitimate saved
+zero remains distinguishable from absence. No additional Game/DataSave
+transport change or format/floor bump is needed. Cash, principal,
+deposits and equity are not moved by this repair. Continuous simulation
+arithmetic is unchanged; resumed capital decisions should now read the
+same held snapshot as the live city. This is static scope analysis,
+not an executed trace verdict.
+
+The imported SaveFileCheck section causes desk purchases onto three
+maturities, asserts a material live/re-derived discrepancy, exact new
+save parity and a missing-key legacy fallback. LE1 reports it red on
+main at seed 22/m49: live 214.247130, loaded 214.109945. Its premises
+and green result on LQ2 remain unverified. Its legacy continuation
+assertion tests an above-target fixture; it compares the saved live
+ratio with the target after the following step, without separately
+checking both opening growth limits. Do not present that as proof of
+legacy convergence at a binding capital threshold. No existing save or
+conservation assertion is removed or relaxed.
+
+The original carrier/control worktrees are deliberately unchanged, so
+they still test whether cityWeighted explains all five original Reload
+failures. The prepared 15-minute runner retains the five ordered probes,
+then attempts native ReloadCheck and SaveFileCheck on the repaired
+shipping tree only if its remaining budget is sufficient. Deferred
+checks are explicitly reported; the window cannot be extended by LQ2.
+
+An attempted local `--fast` preflight uses the existing below-80% JVM
+guards. Maven never starts: each sampled committed-memory reading stays
+above the guard, and no new JVM PID is logged. Stop only the verified
+owned POSIX group 226541; launcher session 6257 closes as an intentional
+resource stop, not a compiler verdict. Full fast validation is still
+owed. The gate box is running the nightly; explicit LQ2 window go has
+not arrived. No owned job or helper remains running.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
