@@ -121,13 +121,8 @@ final class MapCards {
         draw();
     }
 
-    /** Esc on the plain ground: what is being placed stops, else the card closes, else a set lit by hand goes out; false with none. */
+    /** Esc on the plain ground: the card closes, else a set lit by hand goes out; false with none. */
     private boolean escape() {
-        // (UX7) A kind being placed first: its page's card says so too.
-        if (ui.buildScreen.placing.stop()) {
-            ui.redraw();
-            return true;
-        }
         if (open != null) {
             close();
             return true;
@@ -275,10 +270,7 @@ final class MapCards {
         // The card is kept under the wide sheet, where the map comes back with it; the office's tools and the menu put it away.
         if (map == null || map.landTools() || !map.grounded()) open = null;
         left = panel ? Frame.PANEL_WIDTH : 0;
-        // (UX7) What is being placed goes on over the ground and beside Build's pages alone, with its kind lit.
-        ui.buildScreen.placing.place(mode);
-        MapBuildings.Lit placing = plain ? ui.buildScreen.placing.set() : null;
-        lit = !plain ? null : placing != null ? placing : held != null ? held.get() : panel ? pageSet() : null;
+        lit = !plain ? null : held != null ? held.get() : panel ? pageSet() : null;
         if (map != null) map.light(lit);
         draw();
     }

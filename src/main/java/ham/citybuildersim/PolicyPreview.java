@@ -548,8 +548,9 @@ public final class PolicyPreview {
 
     /**
      * ...struck as TreasuryFund.payTransfer() strikes it: the due at the
-     * rate's whole steps on Game.fundValue() and the idle cash
-     * (Game.fundIdleCash(), RB1) - TreasuryFund.dueAt(), which is
+     * rate's whole steps on the value after last month's toRaise
+     * (TreasuryFund.valueAfterToRaise(value)) and the idle cash
+     * (Game.fundIdleCash(), RB1, RB2) - TreasuryFund.dueAt(), which is
      * Game.fundTransferDue() at the dial in force, to the bit; its cash
      * after what last month's sale still owes (getToRaise()), which the top
      * of the month pays first - the idle cash is read on the cash after it
@@ -561,7 +562,7 @@ public final class PolicyPreview {
      */
     public static Withdrawal fundWithdrawalAt(Game g, double rate) {
         TreasuryFund f = g.getFund();
-        double value = g.fundValue();
+        double value = f.valueAfterToRaise(g.fundValue());
         int steps = TreasuryFund.stepsFor(rate);
         double idle = g.fundIdleCash();
         double due = TreasuryFund.dueAt(steps, value, idle);
@@ -669,5 +670,49 @@ public final class PolicyPreview {
         double target = m.getInflationTarget();
         return new RuleAt(step, DebtManager.aimWords(target, step), m.ruleRateAt(target, step),   // on the city's neutral (ASH2-N)
                 px.hasRate() ? m.advisedPolicyRate(px.ruleInflation(), step) : Double.NaN);
+    }
+
+    /* =====================================================================
+       THE LENDING RULES (HO4)
+
+       What a set of the city's lending rules (CreditRules) would make of a
+       card and of a first home at today's policy rate, by the model's own
+       arithmetic: the bank's card rate under the cap (Bank.cardRate()), the
+       share of a balance the minimum asks at it (Bank.minimumShare(), the
+       arrears line's divisor), and the underwriting of a home bought with
+       the smallest down payment the rules allow (HomeLoan.tier(), the
+       kernel's terms). At the rules in force these are the month's own.
+       ===================================================================== */
+
+    /**
+     * cardRate: the card's rate a year for a holder who owes nothing (its own months owed add RISK_SLOPE, under the same cap);
+     * minimumShare: the share of a balance due each month at that rate; down: the smallest down payment a buyer may make
+     * (a DOWN_TIERS step, CreditRules.firstTier()); insured: whether a loan with it is insured; premium: the insurance premium
+     * as a share of the base loan (CMHC's schedule, and its surcharge past SURCHARGE_PAST_MONTHS); cashAtClosing: the down
+     * payment and the closing tax as a share of the price; mortgageRate: the bank's posted rate on such a loan; stressRate:
+     * the rate GDS and TDS test it at; loanToIncome: the largest such loan the two tests pass, in years of gross income, the
+     * home's tax, heat and fees and every other debt aside; tdsRoom: the share of gross income the buyer's other debt
+     * payments may take before they cut that loan (TDS less GDS, never under 0).
+     */
+    public record Credit(double cardRate, double minimumShare, double down, boolean insured, double premium,
+                         double cashAtClosing, double mortgageRate, double stressRate, double loanToIncome, double tdsRoom) { }
+
+    /** A buyer with a gross and a take-home of 1 a month and nothing else to pay, and a home of price 1 that costs nothing to keep: the kernel's terms per unit. */
+    private static final HomeLoan.Buyer UNIT_BUYER = new HomeLoan.Buyer(1, 1, 0, 0, 1, 0, 0);
+    private static final HomeLoan.Offer UNIT_HOME = new HomeLoan.Offer(1, new HomeLoan.Carry(0, 0, 0, 0, 0));
+
+    /** ...under these rules, at the policy rate in force. The kernel's GDS and TDS multiples are linear in the price, so the largest loan is the unit loan over the larger of them. */
+    public static Credit creditAt(Game g, CreditRules r) {
+        double policy = g.getDebtManager().getPolicyRate();
+        Bank bank = g.getBank();
+        double card = bank.cardRate(policy, r);
+        double down = HomeLoan.DOWN_TIERS[r.firstTier()];
+        boolean insured = HomeLoan.insured(down);
+        double rate = bank.homeMortgageRate(policy, insured);
+        HomeLoan.Tier t = HomeLoan.tier(UNIT_BUYER, UNIT_HOME, rate, down, r);
+        double income = Math.max(t.gdsIncome(), t.tdsIncome());
+        return new Credit(card, Bank.minimumShare(card, r.cardMinimum()), down, insured,
+                HomeLoan.premiumRate(down, r.amortizationMonths()), t.savings(), rate, rate + r.stressAdd(),
+                income > 0 ? t.loan() / income / 12 : 0, Math.max(0, r.tds() - r.gds()));
     }
 }

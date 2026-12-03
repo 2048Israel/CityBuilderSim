@@ -61,11 +61,12 @@ final class SectorScreen {
         if (openSector != null) openSector = ui.game.getSectors().byKey(openSector.key());
     }
 
-    /** Another city opened (UserInterface.leaveTheLastCity()): no Fit was refused in it, and no month of it has been drawn. */
+    /** Another city opened (UserInterface.leaveTheLastCity()): no Fit was refused in it, no month of it has been drawn, and the Operations Sankey at fit (UX24). */
     void leaveCity() {
         fitRefusedKey = fitRefused = null;
         fitRefusedMonth = -1;
         drawnAt.clear();
+        flowCamera.fit();
     }
 
     /* =====================================================================
@@ -5304,22 +5305,10 @@ final class SectorScreen {
         return out;
     }
 
-    /** A ribbon: a path of two curves, filled in its colours (hatched where imported). */
+    /** A ribbon: the one painter's (UX24, SankeyPane.ribbon), filled in its colours (hatched where imported), out of the pointer's way. */
     private static Node ribbon(RefineryView.Ribbon r) {
-        double xm = (r.x1() + r.x2()) / 2;
-        javafx.scene.shape.Path path = Kept.of(javafx.scene.shape.Path.class, javafx.scene.shape.Path::new);
-        path.getElements().setAll(
-                new javafx.scene.shape.MoveTo(r.x1(), r.a0()),
-                new javafx.scene.shape.CubicCurveTo(xm, r.a0(), xm, r.b0(), r.x2(), r.b0()),
-                new javafx.scene.shape.LineTo(r.x2(), r.b1()),
-                new javafx.scene.shape.CubicCurveTo(xm, r.b1(), xm, r.a1(), r.x1(), r.a1()),
-                new javafx.scene.shape.ClosePath());
-        path.setStroke(null);
-        path.setFill(r.hatched() ? hatch(r.from(), r.opacity())
-                : r.from().equals(r.to()) ? javafx.scene.paint.Color.web(r.from(), r.opacity())
-                : new javafx.scene.paint.LinearGradient(r.x1(), 0, r.x2(), 0, false, javafx.scene.paint.CycleMethod.NO_CYCLE,
-                        new javafx.scene.paint.Stop(0, javafx.scene.paint.Color.web(r.from(), r.opacity())),
-                        new javafx.scene.paint.Stop(1, javafx.scene.paint.Color.web(r.to(), r.opacity()))));
+        javafx.scene.shape.Path path = SankeyPane.ribbon(r.x1(), r.a0(), r.a1(), r.x2(), r.b0(), r.b1(), r.from(), r.to(), r.opacity(),
+                r.hatched(), false);
         Kept.give(path.mouseTransparentProperty(), true);
         return path;
     }
@@ -7285,7 +7274,7 @@ final class SectorScreen {
                         Formats.times(l.getMargin()), Formats.times(l.getTargetMargin()), wayWords(LuxuryRetail.MARGIN_SPEED)),
                 served(l.getServed(), l.getCoverage(), l.getWanted()),
                 "What a piece costs over what it lands at. The counters aim higher the more is wanted against what they "
-                + String.format("can serve, between %.2f× and %.0f×", LuxuryRetail.MARGIN_FLOOR, LuxuryRetail.MARGIN_CEILING)
+                + String.format("can serve, between %.2f× and %.1f×", LuxuryRetail.MARGIN_FLOOR, LuxuryRetail.MARGIN_CEILING)
                 + ", and the price moves a sixth of the way there a month.");
     }
 
@@ -7325,7 +7314,20 @@ final class SectorScreen {
         return column;
     }
 
-    /** The flow: what goes in, a chevron, the plant, a chevron, what comes out. */
+    /**
+     * Where a business's flow is looked at from (UX24): the view's, never the model's - kept while the game runs, never saved,
+     * so the clock's redraw keeps the zoom and the place; another business goes back to fit.
+     */
+    final SankeyPane.Camera flowCamera = new SankeyPane.Camera();
+
+    /** The least the flow's Sankey stands, px; taller where its rows' labels need it. */
+    static final double FLOW_TALL = 200;
+
+    /**
+     * The flow (UX24: on the one drawer): SectorFlow.sankey's money, in, the plant, out, drawn by ui.SankeyPane at the panel's
+     * width or Wide's, each node's units under the pointer; under it the rows as the card has always printed them - what goes
+     * in, the plant with its ring and its six throttles, what comes out - so no figure is lost.
+     */
     VBox flowCard(Sector sector, SectorFlow.Flow flow, boolean animate) {
         // Kept (KP4): the three columns are a scope each, so one that grows a row shifts nothing in the others.
         VBox ins = Kept.scope("in", () -> inputsColumn(sector, flow));
@@ -7340,30 +7342,23 @@ final class SectorScreen {
         HBox.setHgrow(outs, narrow ? null : Priority.ALWAYS);
         Node uncounted = flow.counted() ? null : Kept.scope("uncounted",
                 () -> caption("units not counted yet: a month has to run after a load", Palette.TEXT_MUTED));
+        // The money as a Sankey over the rows; a business with no money in or out this month draws none.
+        Sankey s = SectorFlow.sankey(flow);
+        Node drawing = s.empty() ? null : Kept.scope("sankey", () -> SankeyPane.of(s, narrow ? SankeyPane.PANEL : SankeyPane.WIDE,
+                FLOW_TALL, null, flowCamera.on(sector.key())));
         // ...in the panel one under the other (UX10), what goes in over the plant over what comes out: beside each other they are 900 px wide.
-        if (narrow) {
-            VBox c = card(head("WHAT GOES IN, WHAT COMES OUT", FLOW_INFO, null), Kept.scope("down", () -> Kept.column(Palette.GAP_LOOSE, ins, plant, outs)));
-            if (uncounted != null) c.getChildren().add(1, uncounted);
-            return c;
-        }
-        HBox row = Kept.row(0, ins, chevron(), plant, chevron(), outs);
-        row.setAlignment(Pos.TOP_LEFT);
-        return card(head("WHAT GOES IN, WHAT THE PLANT MAKES OF IT, WHAT COMES OUT", FLOW_INFO, uncounted), row);
-    }
-
-    /** A chevron between the flow's columns. */
-    static Label chevron() {
-        // Kept (KP4): a scope of its own, so the two chevrons are the only labels that carry a margin and a fixed width.
-        return Kept.scope("chevron", () -> {
-            Label c = Kept.label("›");
-            c.setStyle(Palette.words(28, Palette.TEXT_SPENT));
-            c.setMinWidth(22);
-            c.setPrefWidth(22);
-            c.setAlignment(Pos.CENTER);
-            c.setMaxHeight(Double.MAX_VALUE);
-            hMargin(c, new javafx.geometry.Insets(80, 0, 0, 0));
-            return c;
-        });
+        Node rows = narrow ? Kept.scope("down", () -> Kept.column(Palette.GAP_LOOSE, ins, plant, outs))
+                : Kept.scope("across", () -> {
+                    HBox row = Kept.row(Palette.GAP_LOOSE, ins, plant, outs);
+                    row.setAlignment(Pos.TOP_LEFT);
+                    return row;
+                });
+        VBox c = card(head(narrow ? "WHAT GOES IN, WHAT COMES OUT" : "WHAT GOES IN, WHAT THE PLANT MAKES OF IT, WHAT COMES OUT", FLOW_INFO,
+                narrow ? null : uncounted));
+        if (narrow && uncounted != null) c.getChildren().add(uncounted);
+        if (drawing != null) c.getChildren().add(drawing);
+        c.getChildren().add(rows);
+        return c;
     }
 
     /** The goods a column folds into one row past this many (the shops' and the kitchens' thirteen foods). */

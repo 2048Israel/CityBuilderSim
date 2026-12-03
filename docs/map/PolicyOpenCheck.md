@@ -1,4 +1,4 @@
-# PolicyOpenCheck.java - 426 lines · 15 methods · 7 constants · harnesses
+# PolicyOpenCheck.java - 437 lines · 15 methods · 7 constants · harnesses
 
 `ham/citybuildersim/PolicyOpenCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -33,8 +33,9 @@
 >      record only), and a 1900 city's first year raises no "lever:" notice.
 >   7. THE GATE CANNOT COME BACK BY ITS OLD NAMES: TaxPolicy, PolicyDates, Game, DebtManager, CentralBank and DataSave declare none of the
 >      gate's members (the month the policy heard, the openings, the shut words, the early-opening bound, the saved openings).
+>   8. STUDENT LOANS keep their funding and planning room without Household's dormant opening flag (OP2).
 
-**Uses:** [TaxPolicy](TaxPolicy.md) (17), [Game](Game.md) (14), [ForeignAccounts](ForeignAccounts.md) (9), [DebtManager](DebtManager.md) (9), [PolicyDates](PolicyDates.md) (8), [DiscoveryCheck](DiscoveryCheck.md) (7), [WageBand](WageBand.md) (6), [CentralBank](CentralBank.md) (6), [CityCalendar](CityCalendar.md) (4), [Founding](Founding.md) (4), [Sectors](Sectors.md) (3), [ResearchCatalog](ResearchCatalog.md) (3), [DecisionLog](DecisionLog.md) (2), [DataSave](DataSave.md) (2), [Research](Research.md) (2), [GameFiles](GameFiles.md) (1), [Zoning](Zoning.md) (1), [HouseholdBalance](HouseholdBalance.md) (1), [MaterialsCheck](MaterialsCheck.md) (1)
+**Uses:** [TaxPolicy](TaxPolicy.md) (17), [Game](Game.md) (14), [ForeignAccounts](ForeignAccounts.md) (9), [DebtManager](DebtManager.md) (9), [PolicyDates](PolicyDates.md) (8), [DiscoveryCheck](DiscoveryCheck.md) (7), [WageBand](WageBand.md) (6), [CentralBank](CentralBank.md) (6), [CityCalendar](CityCalendar.md) (4), [Founding](Founding.md) (4), [Sectors](Sectors.md) (3), [ResearchCatalog](ResearchCatalog.md) (3), [DecisionLog](DecisionLog.md) (2), [DataSave](DataSave.md) (2), [StudentHousehold](StudentHousehold.md) (2), [Research](Research.md) (2), [GameFiles](GameFiles.md) (1), [Zoning](Zoning.md) (1), [HouseholdBalance](HouseholdBalance.md) (1), [Household](Household.md) (1), [MaterialsCheck](MaterialsCheck.md) (1)
 
 **Used by (1):** [DiscoveryCheck](DiscoveryCheck.md)
 
@@ -42,57 +43,57 @@
 
 | line | section |
 |---:|---|
-| 113 | · the dials |
-| 213 | · 1. the record |
-| 241 | · 2. the founding |
-| 267 | · 3. every setter takes in month 1 |
-| 296 | · 4. money is the player's from the founding |
-| 330 | · 5. a law find opens nothing |
-| 346 | · 6. nothing tells a date |
-| 366 | · 7. the gate cannot come back by its old names |
+| 114 | · the dials |
+| 214 | · 1. the record |
+| 242 | · 2. the founding |
+| 268 | · 3. every setter takes in month 1 |
+| 297 | · 4. money is the player's from the founding |
+| 331 | · 5. a law find opens nothing |
+| 347 | · 6. nothing tells a date |
+| 367 | · 7. the gate cannot come back by its old names |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 58 | `PolicyOpenCheck.OUT` | `System.out` |  |
-| 59 | `PolicyOpenCheck.QUIET` | `new PrintStream(OutputStream.nullOutputStream())` |  |
-| 80 | `PolicyOpenCheck.TABLE` | `List.of(new Row(Lever.POLICY_RATE, 1914, 8, true, ""), new Row(Lever.PROFIT_T...` | research-1900.md 7.1 and 7.2, in history's order: the specification the record is held to (PolicyDatesCheck's, kept). |
-| 95 | `PolicyOpenCheck.OPEN` | `List.of(Lever.PROPERTY_TAX, Lever.FARMLAND_RELIEF, Lever.FOOD_ASSISTANCE, Lev...` | The levers the study leaves open from the first day (7.1: "open"). |
-| 99 | `PolicyOpenCheck.INCOME_TAXES` | `EnumSet.of(Lever.PROFIT_TAX, Lever.WAGE_TAX, Lever.SALES_TAX)` | The three income taxes, typed here as the specification of PolicyDates.opensAtFoundingRate() (call 16): the levers that fund the city. |
-| 102 | `PolicyOpenCheck.PROMISES` | `EnumSet.of(Lever.PENSION_REPLACEMENT, Lever.PENSION_CONTRIBUTION, Lever.EI, L...` | The promises: each costs the city, and opens at zero. |
-| 106 | `PolicyOpenCheck.OPENS_NOTHING` | `"; the find opens nothing(every lever is open from the founding)"` | What research.json's law row of a lever says since OP1, at the end of its touches. |
+| 59 | `PolicyOpenCheck.OUT` | `System.out` |  |
+| 60 | `PolicyOpenCheck.QUIET` | `new PrintStream(OutputStream.nullOutputStream())` |  |
+| 81 | `PolicyOpenCheck.TABLE` | `List.of(new Row(Lever.POLICY_RATE, 1914, 8, true, ""), new Row(Lever.PROFIT_T...` | research-1900.md 7.1 and 7.2, in history's order: the specification the record is held to (PolicyDatesCheck's, kept). |
+| 96 | `PolicyOpenCheck.OPEN` | `List.of(Lever.PROPERTY_TAX, Lever.FARMLAND_RELIEF, Lever.FOOD_ASSISTANCE, Lev...` | The levers the study leaves open from the first day (7.1: "open"). |
+| 100 | `PolicyOpenCheck.INCOME_TAXES` | `EnumSet.of(Lever.PROFIT_TAX, Lever.WAGE_TAX, Lever.SALES_TAX)` | The three income taxes, typed here as the specification of PolicyDates.opensAtFoundingRate() (call 16): the levers that fund the city. |
+| 103 | `PolicyOpenCheck.PROMISES` | `EnumSet.of(Lever.PENSION_REPLACEMENT, Lever.PENSION_CONTRIBUTION, Lever.EI, L...` | The promises: each costs the city, and opens at zero. |
+| 107 | `PolicyOpenCheck.OPENS_NOTHING` | `"; the find opens nothing(every lever is open from the founding)"` | What research.json's law row of a lever says since OP1, at the end of its touches. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 57 | `private static int fails` |  |
+| 58 | `private static int fails` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 55 | 372 | **type** `public class PolicyOpenCheck` | Every Policy lever is open from the city's first month, in every city, and nothing opens one later (OP1, 2026-11-19). |
-| 61 | 4 | `static void check(String label, boolean ok)` |  |
-| 66 | 3 | `static void check(String label, boolean ok, String detail)` |  |
-| 71 | 4 | `static void quietly(Runnable r)` | Runs a city's work with its printing silenced. |
-| 77 | 1 | **type** `record Row(Lever lever, int year, int month, boolean monthKnown, String entry)` | One row of research-1900.md 7.1: the year and month Canada first had the lever (monthKnown false: the study gives the year only). |
-| 109 | 3 | `static int monthOf(int year, int monthOfYear)` | The game month of a real calendar month, worked out here and not by PolicyDates. |
+| 56 | 382 | **type** `public class PolicyOpenCheck` | Every Policy lever is open from the city's first month, in every city, and nothing opens one later (OP1, 2026-11-19). |
+| 62 | 4 | `static void check(String label, boolean ok)` |  |
+| 67 | 3 | `static void check(String label, boolean ok, String detail)` |  |
+| 72 | 4 | `static void quietly(Runnable r)` | Runs a city's work with its printing silenced. |
+| 78 | 1 | **type** `record Row(Lever lever, int year, int month, boolean monthKnown, String entry)` | One row of research-1900.md 7.1: the year and month Canada first had the lever (monthKnown false: the study gives the year only). |
+| 110 | 3 | `static int monthOf(int year, int monthOfYear)` | The game month of a real calendar month, worked out here and not by PolicyDates. |
 
-### the dials (lines 113-426)
+### the dials (lines 114-437)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 116 | 16 | `static void setEveryDial(TaxPolicy p)` | Every dial of the policy's dated levers set to a non-zero setting through the setters, none of them its opening rate. |
-| 134 | 13 | `static double setting(Lever lever)` | What setEveryDial() set, lever by lever, as dialOf() reads it. |
-| 149 | 14 | `static double dialOf(TaxPolicy p, Lever lever)` | What one of the policy's dated levers owns, as one number: its dials and offsets summed (the grant and the loan rate for student aid). |
-| 165 | 8 | `static double baseRateOf(TaxPolicy p, Lever tax)` | An income tax's base rate alone, which is what opens at the founding rate. |
-| 175 | 8 | `static double[] dials(TaxPolicy p)` | Every dial of the policy, the property tax's too, as one array: what a find must leave as it was. |
-| 185 | 5 | `static int zoningLines(Game g)` | How many lines the city's decision log holds under the zoning kind. |
-| 192 | 3 | `static long leverNotices(Game g)` | How many of a city's notices are a lever's opening (the R0 notice's key). |
-| 197 | 5 | `static Game city(String label, boolean the1900Way)` | A city founded on Founding.defaults(), the 1900 way if asked, on scratch files. |
-| 204 | 6 | `static Set<String> declared(Class<?> c)` | The names a class declares, methods and fields. |
-| 211 | 175 | `public static void main(String[] args) throws Exception` |  |
-| 391 | 35 | `static void lawFind() throws Exception` | Section 5's city: DiscoveryCheck's 1900 village with a University and a Law School, saved in its second month and carried by its file to the month before the wage tax's law (PL3) is open to the law faculty, then a pil... |
+| 117 | 16 | `static void setEveryDial(TaxPolicy p)` | Every dial of the policy's dated levers set to a non-zero setting through the setters, none of them its opening rate. |
+| 135 | 13 | `static double setting(Lever lever)` | What setEveryDial() set, lever by lever, as dialOf() reads it. |
+| 150 | 14 | `static double dialOf(TaxPolicy p, Lever lever)` | What one of the policy's dated levers owns, as one number: its dials and offsets summed (the grant and the loan rate for student aid). |
+| 166 | 8 | `static double baseRateOf(TaxPolicy p, Lever tax)` | An income tax's base rate alone, which is what opens at the founding rate. |
+| 176 | 8 | `static double[] dials(TaxPolicy p)` | Every dial of the policy, the property tax's too, as one array: what a find must leave as it was. |
+| 186 | 5 | `static int zoningLines(Game g)` | How many lines the city's decision log holds under the zoning kind. |
+| 193 | 3 | `static long leverNotices(Game g)` | How many of a city's notices are a lever's opening (the R0 notice's key). |
+| 198 | 5 | `static Game city(String label, boolean the1900Way)` | A city founded on Founding.defaults(), the 1900 way if asked, on scratch files. |
+| 205 | 6 | `static Set<String> declared(Class<?> c)` | The names a class declares, methods and fields. |
+| 212 | 185 | `public static void main(String[] args) throws Exception` |  |
+| 402 | 35 | `static void lawFind() throws Exception` | Section 5's city: DiscoveryCheck's 1900 village with a University and a Law School, saved in its second month and carried by its file to the month before the wage tax's law (PL3) is open to the law faculty, then a pil... |
 

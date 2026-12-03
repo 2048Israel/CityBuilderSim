@@ -177,6 +177,7 @@ adds its line here, not in `CLAUDE.md`.
         IssueCapCheck.java         ASH4-A: one issue of the city's paper takes at most a quarter of the households' spare (Auction.MAX_SPARE_IN_ONE_ISSUE) - each cell's payment through the production sale and settle, the rest to the other bidders and the short sale as before, a small issue to the bit as on main, the bidders read bare after every writer, and the cap counted in a played city
         HeldQuotesCheck.java       AP10: the auctions, bidders and orders one reading of the advice holds (WorksValue, THE QUOTES HELD FOR ONE READING) are the bare ones to the bit and go at its end; a households' cap that cannot bind reads no table (Auction.Dearest)
         MoneyPagesCheck.java       UX12: the Bank, the central bank and Trade in the panel - every page fits at two windows, after a month, in a city of millions, with its banks in danger, on a peg and in a band; each dial is one control that says the value the model holds, its ends, its step and what the law refuses; the doors land; danger coloured at the model's own lines; one alert once; nothing held or earned one line (ui.MoneyBench); Trade's figures and doors, and the bank's home book
+        SankeyCheck.java           UX24: the one Sankey drawer - the arithmetic on fixtures, the layout to scale, every width summed to the figures it splits on the young town month by month and on the city of millions (Trade's river and every sector's Operations), and with SankeyPaneSections.java the pane kept across the clock and its camera (fit, 200%, 400%, the hairlines, a double-click)
         YieldCurve.java            the city's curve (0.8.15, batch CD1; docs/studies/spec-city-debt.md 3): a
                                    discount factor for every month to fifty years, the forward the dial the
                                    market expects plus the credit spreads, compounded, with the term
@@ -344,6 +345,16 @@ adds its line here, not in `CLAUDE.md`.
                                    furnace, kiln, mill); the takers; one scale, in tonnes (the forest's m3) -
                                    and the strip of cells under it; pure, ui/SectorScreen's OPERATIONS paints
                                    it with the refinery's painter, IndustryViewCheck 12 holds it
+        Sankey.java                one flow as nodes and links (UX24): the links put by the builder (a zero
+                                   draws nothing, a negative is refused and listed, close() adds the one
+                                   CLOSING band a node needs to foot), what does not foot (foot()), and the
+                                   layout to scale - columns, a node as tall as the larger of its ins and
+                                   outs, the bands stacked in order, MIN_PX hairlines counted, the labels
+                                   set apart; pure, ui/SankeyPane draws it, SankeyCheck holds it
+        TradeRiver.java            Trade's month as a Sankey (UX24, was TradeScreen.bopRiver): sold abroad,
+                                   income and capital in on the left, bought abroad, income and capital out
+                                   on the right, THE MONTH between and the deficit or surplus its closing
+                                   band; pure, every figure ForeignAccounts' own
         FreightView.java, TradeBand.java
                                    the freight screens' figures (0.8.11, batch FR4; spec-freight 6): the
                                    Freight sector's divisions as its page's strip (All, Haulage, Rail,
@@ -710,6 +721,20 @@ adds its line here, not in `CLAUDE.md`.
                                    the finished years' tables for the history, an immutable snapshot
                                    published through a volatile for the screens (it is TradeLanes.Feed),
                                    and the save's State
+        TradeFoot.java             the partners' month against the balance of payments' month (batch TPF1,
+                                   built in MTI1, 2026-12-02): per side, PartnerTrade's month, what was
+                                   traded after the statements' strike, what the accounts took late of last
+                                   month, the services no nation is named for and the city's own goods in
+                                   both, against ForeignAccounts' month, the bridge to the cent. Read
+                                   between months; held by PartnersCheck 9 and LongPlaytest's TPF1 and
+                                   MTI1 section on the young town and the big city
+        SalesFoot.java             a sector's goods in the trade record against its books (batch CCB1, built
+                                   in MTI1, 2026-12-02): per side, the month's fills, Retail's resale the
+                                   markets never record (the pump, the homes' fuel), what was booked since
+                                   the strike and what the statement on show took late of last month's,
+                                   against the statement's goods, the bridge to the cent. Held by
+                                   SectorStatementCheck's CCB1 section and LongPlaytest's TPF1, MTI1 and
+                                   CCB1 section
         TradeLanes.java            the city's trade as routes on the map, without the toolkit (batch WN3,
                                    slice C; docs/studies/spec-nations.md 8, board 1): the partners over
                                    MIN_LANE as a tree of great-circle lanes from the city, a partner joining
@@ -1019,8 +1044,8 @@ adds its line here, not in `CLAUDE.md`.
                                    the Build tab's (UX7, 2026-12-01): BuildTiles.java (a category's page without drawing it - families,
                                    groups, a tile a building with the city's count told from the market's, marks, filters, sorts;
                                    BuildCardCheck 16), BuildPanel.java (the page in the panel: the categories, the tiles, the one card
-                                   at the foot), BuildCatalogue.java (the page opened wide: every kind in one sortable table) and
-                                   PlaceGhost.java (the kind being placed over the map: "fits" or why not, a click orders one), and
+                                   at the foot) and BuildCatalogue.java (the page opened wide: every kind in one sortable table); UX7's
+                                   placing on the map went in UX18 (2026-12-03): Build orders where the map puts it; and
                                    FoundingScreen.java (New city's page, 0.7.10, one panel since 0.7.21, two
                                    columns on the real Earth since 0.7.121 - its globe and the founding card,
                                    EarthSite's, the globe the map's own since 0.7.135 (GlobeFrame,
@@ -1030,7 +1055,11 @@ adds its line here, not in `CLAUDE.md`.
                                    main menu for OpeningPoliciesCheck), and ConstructionScreen.java (the Build
                                    tab's construction page, 0.7.22), and TimeChart.java (City History's
                                    charts, 0.7.23: pan, zoom, ranges, an overview, named crises, the
-                                   decision flags, full screen), and FundScreen.java (the city's fund as a
+                                   decision flags, full screen), and SankeyPane.java (UX24: the one Sankey
+                                   drawer, through Kept, with its camera - fit, zoom, pan, an overview, a
+                                   double-click to focus - and the one ribbon painter the refinery and the
+                                   industries paint with too; Trade's river and every Operations card), and
+                                   FundScreen.java (the city's fund as a
                                    brokerage, 0.7.39: Finances dispatches its area to it), and MapView.java
                                    (the city map on a canvas, 0.7.61: small in the land office, over the
                                    window on Expand; its arithmetic is the model's MapFrame, LandMap and

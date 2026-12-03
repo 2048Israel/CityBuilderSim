@@ -208,6 +208,7 @@ public class PolicyPreviewCheck {
         theWithdrawal(g);
         zoning(g);
         portDues();
+        lendingRules(g);
 
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -1402,5 +1403,138 @@ public class PolicyPreviewCheck {
         wild.setPortDues(-1);
         assertTrue("the copy's dial clamps as the city's: past the top is the top, below none is none, and the city's own dial stays where it was",
                 top && wild.getPortDues() == 0 && live.getPortDues() == TaxPolicy.DEFAULT_PORT_DUES);
+    }
+
+    /** The preview of the city's own rules with one of them moved on a copy: the city's rules are never the ones moved. */
+    static PolicyPreview.Credit credited(Game g, CreditRules.Dial dial, double value) {
+        CreditRules copy = g.getBank().credit().copy();
+        copy.set(dial, value);
+        return PolicyPreview.creditAt(g, copy);
+    }
+
+    /** A home that costs nothing to keep, so that the kernel's GDS and TDS multiples are the stressed payment alone over the rule's share of gross. */
+    private static final HomeLoan.Carry NOTHING_TO_KEEP = new HomeLoan.Carry(0, 0, 0, 0, 0);
+
+    /**
+     * HO4: what the Policy tab's Bank rules page shows for the card and a first home is the model's own arithmetic at the rules in force, and each
+     * rule moves it as the model's does. Every rule is moved on a copy (CreditRules.copy()), so the city's own are checked to be untouched.
+     * The loan the preview calls loanToIncome is the kernel's edge (HomeLoan.tier()): a home priced at it is just passed by the binding test.
+     */
+    static void lendingRules(Game g) {
+        out.println("\n--- 11. the lending rules (HO4): the preview's card and first home are the model's, and each rule moves them ---");
+        CreditRules.Dial capDial = CreditRules.Dial.CARD_RATE_CAP, minimumDial = CreditRules.Dial.CARD_MINIMUM, stressDial = CreditRules.Dial.STRESS_ADD,
+                gdsDial = CreditRules.Dial.GDS, tdsDial = CreditRules.Dial.TDS, downDial = CreditRules.Dial.MIN_DOWN, amortizationDial = CreditRules.Dial.AMORTIZATION;
+        Bank bank = g.getBank();
+        CreditRules city = bank.credit();
+        double policy = g.getDebtManager().getPolicyRate();
+        double[] rulesBefore = city.toSave();
+        int loggedBefore = g.getDecisions().size();
+        double uncapped = bank.householdRate(policy) + Bank.CARD_SPREAD;
+        assertTrue("fixture: the city is on the rules the card and the home loan were built on, and its card's price is under both caps",
+                Arrays.equals(rulesBefore, new CreditRules().toSave()) && uncapped < Bank.CARD_RATE_CAP && uncapped > capDial.min);
+
+        /* ---- a. at the rules in force the preview is the model ---- */
+        PolicyPreview.Credit at = PolicyPreview.creditAt(g, city);
+        assertTrue("at the rules in force the card's rate is the bank's, and the share its minimum asks is the arrears line's divisor at the default minimum",
+                at.cardRate() == bank.cardRate(policy) && at.cardRate() == uncapped
+                        && at.minimumShare() == Bank.minimumShare(at.cardRate(), Bank.CARD_MINIMUM));
+        assertTrue("...the first home is bought with the smallest down payment, insured, at CMHC's premium over the default amortization, and the closing tax on top",
+                at.down() == HomeLoan.MIN_DOWN && at.insured() && HomeLoan.insured(HomeLoan.MIN_DOWN)
+                        && at.premium() == HomeLoan.premiumRate(HomeLoan.MIN_DOWN, HomeLoan.AMORTIZATION_MONTHS)
+                        && at.cashAtClosing() == HomeLoan.MIN_DOWN + HomeLoan.CLOSING_TAX);
+        assertTrue("...at the bank's insured posted rate, tested at the stress add-on over it, with the TDS room the two shares leave",
+                at.mortgageRate() == bank.homeMortgageRate(policy, true)
+                        && Math.abs(at.stressRate() - at.mortgageRate() - HomeLoan.STRESS_ADD) <= 1e-12
+                        && at.tdsRoom() == HomeLoan.TDS - HomeLoan.GDS && at.tdsRoom() > 0 && at.loanToIncome() > 0);
+
+        /* ---- b. each rule moves it, on a copy ---- */
+        PolicyPreview.Credit capped = credited(g, capDial, capDial.min), roomy = credited(g, capDial, capDial.max);
+        assertTrue("a cap under the card's price is the card's rate, and the share its minimum asks follows that rate; the home is unmoved",
+                capped.cardRate() == capDial.min && capped.minimumShare() == Bank.minimumShare(capDial.min, Bank.CARD_MINIMUM)
+                        && capped.loanToIncome() == at.loanToIncome() && capped.mortgageRate() == at.mortgageRate());
+        assertTrue("a cap at the dial's top leaves the card's price as it is: the cap never raises a rate",
+                roomy.cardRate() == uncapped && roomy.cardRate() == at.cardRate() && roomy.minimumShare() == at.minimumShare());
+        PolicyPreview.Credit steep = credited(g, minimumDial, minimumDial.max), slack = credited(g, minimumDial, minimumDial.min);
+        assertTrue("the minimum at the dial's top asks the larger of it and the month's interest plus CARD_MIN_PRINCIPAL, which is the top itself under the cap; the rate is unmoved",
+                steep.minimumShare() == Math.max(minimumDial.max, at.cardRate() / 12 + Bank.CARD_MIN_PRINCIPAL)
+                        && steep.minimumShare() == minimumDial.max && steep.minimumShare() > at.minimumShare() && steep.cardRate() == at.cardRate());
+        assertTrue("...and at the dial's floor it asks the interest plus CARD_MIN_PRINCIPAL, the other branch, under what the default minimum asks",
+                slack.minimumShare() == Math.max(minimumDial.min, at.cardRate() / 12 + Bank.CARD_MIN_PRINCIPAL)
+                        && slack.minimumShare() == at.cardRate() / 12 + Bank.CARD_MIN_PRINCIPAL && slack.minimumShare() <= at.minimumShare());
+
+        double step = stressDial.step;
+        PolicyPreview.Credit harder = credited(g, stressDial, stressDial.initial + step), none = credited(g, stressDial, stressDial.min);
+        assertTrue("the stress add-on up one step moves the stress rate up by exactly that step and the loan the tests pass strictly down; the contract rate is unmoved",
+                Math.abs(harder.stressRate() - (at.stressRate() + step)) <= 1e-12 && harder.mortgageRate() == at.mortgageRate()
+                        && harder.loanToIncome() < at.loanToIncome());
+        assertTrue("...with no add-on the stress rate is the contract rate and the loan the tests pass is strictly larger",
+                stressDial.min == 0 && none.stressRate() == none.mortgageRate() && none.loanToIncome() > at.loanToIncome());
+
+        PolicyPreview.Credit looserGds = credited(g, gdsDial, gdsDial.initial + 2 * gdsDial.step);
+        double gdsRatio = (gdsDial.initial + 2 * gdsDial.step) / gdsDial.initial;
+        assertTrue("fixture: the GDS moved up is still under the TDS, so the GDS is the binding test in both",
+                gdsDial.initial + 2 * gdsDial.step < tdsDial.initial);
+        assertTrue("GDS up (TDS above it) moves the loan the tests pass up in the ratio of the two shares, the stressed payment being the same",
+                looserGds.loanToIncome() > at.loanToIncome()
+                        && Math.abs(looserGds.loanToIncome() / at.loanToIncome() - gdsRatio) <= 1e-12 * gdsRatio
+                        && looserGds.stressRate() == at.stressRate() && looserGds.tdsRoom() == Math.max(0, HomeLoan.TDS - (gdsDial.initial + 2 * gdsDial.step)));
+        PolicyPreview.Credit gdsOverTds = credited(g, gdsDial, gdsDial.max);
+        assertTrue("fixture: the GDS dial reaches over the TDS, where the TDS binds instead",
+                gdsDial.max > tdsDial.initial);
+        assertTrue("GDS over the TDS no longer moves the loan: the TDS binds, at its ratio to the default GDS, and no TDS room is left",
+                Math.abs(gdsOverTds.loanToIncome() / at.loanToIncome() - HomeLoan.TDS / HomeLoan.GDS) <= 1e-12 * HomeLoan.TDS / HomeLoan.GDS
+                        && gdsOverTds.tdsRoom() == 0);
+        PolicyPreview.Credit tdsUnder = credited(g, tdsDial, tdsDial.min);
+        assertTrue("fixture: the TDS dial reaches under the default GDS",
+                tdsDial.min < gdsDial.initial);
+        assertTrue("TDS set under the GDS: the loan now follows the TDS, at its ratio to the default GDS, strictly under the loan with the TDS above, and no TDS room is left",
+                tdsUnder.loanToIncome() < at.loanToIncome()
+                        && Math.abs(tdsUnder.loanToIncome() / at.loanToIncome() - tdsDial.min / HomeLoan.GDS) <= 1e-12 * tdsDial.min / HomeLoan.GDS
+                        && tdsUnder.tdsRoom() == 0);
+
+        assertTrue("fixture: the minimum down payment dial's top is the line under which a loan is insured, and the amortization dial holds SURCHARGE_PAST_MONTHS",
+                downDial.max == HomeLoan.INSURED_BELOW && HomeLoan.SURCHARGE_PAST_MONTHS >= amortizationDial.min
+                        && HomeLoan.SURCHARGE_PAST_MONTHS <= amortizationDial.max && HomeLoan.AMORTIZATION_MONTHS > HomeLoan.SURCHARGE_PAST_MONTHS);
+        PolicyPreview.Credit twenty = credited(g, downDial, downDial.max);
+        assertTrue("a minimum down payment of 20% is bought at 20% down, uninsured, with no premium, at the bank's uninsured rate (which is not the insured one), the closing tax on top",
+                twenty.down() == downDial.max && !twenty.insured() && twenty.premium() == 0
+                        && twenty.mortgageRate() == bank.homeMortgageRate(policy, false) && bank.homeMortgageRate(policy, false) != bank.homeMortgageRate(policy, true)
+                        && twenty.cashAtClosing() == downDial.max + HomeLoan.CLOSING_TAX);
+        PolicyPreview.Credit tenth = credited(g, downDial, HomeLoan.DOWN_TIERS[1]);
+        assertTrue("a minimum between the two is bought at the first step over it, still insured, at that step's lower premium",
+                tenth.down() == HomeLoan.DOWN_TIERS[1] && tenth.insured()
+                        && tenth.premium() == HomeLoan.premiumRate(HomeLoan.DOWN_TIERS[1], HomeLoan.AMORTIZATION_MONTHS)
+                        && tenth.premium() < at.premium() && tenth.mortgageRate() == at.mortgageRate());
+        PolicyPreview.Credit shorter = credited(g, amortizationDial, HomeLoan.SURCHARGE_PAST_MONTHS);
+        assertTrue("an amortization of SURCHARGE_PAST_MONTHS has no surcharge on the premium: the model's, and the default's less AMORTIZATION_SURCHARGE",
+                shorter.premium() == HomeLoan.premiumRate(HomeLoan.MIN_DOWN, HomeLoan.SURCHARGE_PAST_MONTHS)
+                        && Math.abs(shorter.premium() - (at.premium() - HomeLoan.AMORTIZATION_SURCHARGE)) <= 1e-12);
+        assertTrue("...and the loan the tests pass is strictly smaller over the shorter amortization",
+                shorter.loanToIncome() < at.loanToIncome());
+        assertTrue("the preview moved no rule of the city's, and wrote nothing to the decision log: it still reads what it read",
+                Arrays.equals(city.toSave(), rulesBefore) && g.getDecisions().size() == loggedBefore
+                        && PolicyPreview.creditAt(g, city).equals(at));
+
+        /* ---- c. the loan the preview calls loanToIncome is the kernel's edge, from both sides ---- */
+        double gross = 7.3, savings = 5;
+        for (CreditRules r : new CreditRules[]{city, city.copy()}) {
+            if (r != city) r.set(tdsDial, tdsDial.min);
+            String binding = r == city ? "GDS" : "TDS";
+            PolicyPreview.Credit shown = PolicyPreview.creditAt(g, r);
+            double down = HomeLoan.DOWN_TIERS[r.firstTier()];
+            HomeLoan.Tier unit = HomeLoan.tier(new HomeLoan.Buyer(1, 1, 0, 0, savings, HomeLoan.INCOME_SIGMA, HomeLoan.INCOME_SIGMA),
+                    new HomeLoan.Offer(1, NOTHING_TO_KEEP), shown.mortgageRate(), down, r);
+            HomeLoan.Buyer buyer = new HomeLoan.Buyer(gross, gross, 0, 0, savings, HomeLoan.INCOME_SIGMA, HomeLoan.INCOME_SIGMA);
+            double price = shown.loanToIncome() * 12 * gross / unit.loan();
+            HomeLoan.Tier on = HomeLoan.tier(buyer, new HomeLoan.Offer(price, NOTHING_TO_KEEP), shown.mortgageRate(), down, r);
+            HomeLoan.Tier over = HomeLoan.tier(buyer, new HomeLoan.Offer(price * (1 + 1e-6), NOTHING_TO_KEEP), shown.mortgageRate(), down, r);
+            HomeLoan.Tier under = HomeLoan.tier(buyer, new HomeLoan.Offer(price * (1 - 1e-6), NOTHING_TO_KEEP), shown.mortgageRate(), down, r);
+            double need = Math.max(on.gdsIncome(), on.tdsIncome());
+            assertTrue("with the " + binding + " binding, a home whose loan is the preview's loan to income of a gross a year is just passed by the buyer on that gross (need " + need + ")",
+                    Math.abs(need - 1) <= 1e-9 && Math.abs(on.loan() - shown.loanToIncome() * 12 * gross) <= 1e-9 * on.loan()
+                            && (r == city ? on.gdsIncome() > on.tdsIncome() : on.tdsIncome() > on.gdsIncome()));
+            assertTrue("...a home a millionth dearer is not passed, and a millionth cheaper is passed with room to spare",
+                    Math.max(over.gdsIncome(), over.tdsIncome()) > 1 && Math.max(under.gdsIncome(), under.tdsIncome()) < 1);
+        }
     }
 }
