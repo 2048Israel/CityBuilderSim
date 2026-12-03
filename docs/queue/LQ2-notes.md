@@ -2660,6 +2660,52 @@ main and will be refreshed by the next check. The new owning Monetary
 section still requires a fresh native post-merge run and a red mutation
 before it counts as proved. No shipping model or timing constant changes.
 
+### Fresh post-HO4 native Monetary proof
+
+On **2b3680473/main 0.9.262**, the full named laptop MonetaryCheck
+finishes at **10:44:01 UTC**, December 3. Compilation takes 79 seconds;
+the wrapper exits **3, known-red-only**, and new-reds.txt is empty. The
+harness's own exit is 1 for the unchanged RTS1 line, "that higher-rate
+supply shortage raises the same class's actual paid rent per door later";
+used-reds.txt identifies RTS1, dated 2026-12-01. That assertion is retained.
+
+**All nine new annual-section assertions pass.** The complete fixed
+sample, original dates and history, own native CPI reconstruction,
+fixed links/quantities/fees, retained endpoint paid prices/floors and
+monthly posted-to-paid chain all pass. So do the positive physical
+fixture, both unchanged 2pp bounds and directional excess carriage.
+The original raw whole-window reading remains **.666066pp < .75pp**;
+the original annual maximum remains **2.435228047192pp**. Adjusted
+maxima are **.710832414pp** all-floor and **.635777117pp** verified-only.
+
+The strict carry condition also requires **every intervening posting to
+remain above that month's own reprice floor**. A premium that expires
+cannot qualify a later one. Its offline receipt,
+target/LQ2-laptop-monetary-floor/strict-premium-check.json, changes none
+of the earlier 82 qualifying endpoints. The shipping section uses six
+January/December endpoints per arm, omitting diagnostic m48: **82 removed,
+43 unsupported positive and 643 at/below-floor prices retained**, out of
+768. There are **126 exact witnessed paid transitions**. Each arm keeps
+its own quantities; 48 of 192 pairs also match across arms and the other
+144 inherited native baskets remain different. This is not an imposed
+common basket or a claim of cross-arm CPI bit identity.
+
+Logs are kept in target/LQ2-annual-native/. Maps regenerate, with **zero
+firm/225 soft** Stale findings. This call tests the full new owning
+section against the actual merged source. The private negative-evidence
+control follows: it corrupts only GrocerySale.read's handover observation
+to NaN, keeping every production operation and native inflation formula.
+That is an **observation mutation**, explicitly not a production economic
+mechanic mutation. It must demonstrate that missing physical evidence
+cannot waive the observed excess. Its result is still pending here.
+
+The publisher-placement preview uses the current ship rows and the
+publisher's first Queued-table end: **HT1-H3, KNC1 and MSNC1 land on
+lines 131-133, before `### UI` on line 135** of the scratch preview.
+QUEUE.md is not edited. The known-reds validator exits 0. Preview and
+validator receipts are target/LQ2-queue-preview.md and
+target/LQ2-known-reds-current.txt.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
