@@ -2,8 +2,8 @@
 
 Briefs: EDU3 is `docs/queue/EDU2-notes.md`, Calls ("a stage that teaches a share of its age lets 1900 have its high school, so
 that one in ten gets the diploma"); TG1 is QUEUE.md's row (found by RES3 and REV-RES3; `docs/queue/RES3-notes.md`, grep TG1).
-Branch `batch/EDU3`, cut from 2323f9252 (0.9.256). One builder, no slices; an explorer read the own lines' causes and a
-helper traced Village1900Check's two played reds.
+Branch `batch/EDU3`, cut from 2323f9252 (0.9.256), merged with 0.9.258. One builder, no slices; an explorer read the own lines' causes and a
+helper traced Village1900Check's two played reds. REV-EDU3 (a stranger) gave SHIP on 9e214653a with three asks, all done here (below).
 
 ## What was found
 
@@ -38,20 +38,41 @@ helper traced Village1900Check's two played reds.
   `getUnseated`, `getNotAttending`, and `basicNeed(type, pyramid)`, the age times the share. `FOUNDING_HIGH_1900` .102
   (630 thousand of 6,152 thousand aged 14-17 in 1899-1900): 1900's town founds with its high school, 7.78 places for a town of
   1,200 (76.2 teens).
+- `FOUNDING_ELEMENTARY_1900` and `FOUNDING_MIDDLE_1900`, .719 to .719 / `SchoolAttendance.COMMON_TODAY` x today's (.758;
+  REV-EDU3's P3). The series is the public schools', today's 94.9%, while the model's today seats every child
+  (`FOUNDING_ELEMENTARY` 1): EDU2's .719 opened 1900's common school at .949 of those who would go, under the summary's .95
+  warning (`SummaryScreen` L1194), where today's opens at one. Now each basic stage's founding seats are its year's share of
+  today's, so a 1900 town's schools open as today's twin's do (SchoolAttendanceCheck 1 and 3: coverage of those who would go
+  [1, 1, 1, 1] both, 1e-9), as `SchoolAttendance`'s L19 says. About 5% more common-school places at a 1900 founding.
+- `HouseholdAccounts.strayWages()` (TG2, REV-EDU3's P2): wages, and their tax, struck on a tier whose row the census left with
+  no household go to the rows that hold households, by their people (the tuition's pattern, L787-789), before the
+  contributions follow the wages. The payers pay what they paid; the money stays in the households; a no-op unless a tier's
+  row is empty and paid, so a city that never empties a tier is main's to the bit. Overtime enters the tiers' wages
+  (`PopulationManager` L213), so it is covered too.
+- `Game.payStudentGrants()` (TG2): the back pay of the grant's arrears waits for a student the census counts, as the bill does
+  since TG1; the arrears stay owed meanwhile.
+- `Village1900Check`'s header (item 4, "over the last two of the five years") and the `QUIET_MONTHS` and `GROWTH_MONTHS`
+  javadocs restated for section 4's two-year window (REV-EDU3's P3): the last five months are where a round of homes and
+  posts falls, no longer a stop (50.5 arrivals in months 56-60 against the twin's 47.4).
 - `Game.buildWorld()`: `education.setAttendance(type -> foundedUnfitted() ? SchoolAttendance.at(type, getMonth()) : 1)`, set
   where `setStudyFinance` is, so it holds through a load as that does (SchoolAttendanceCheck 6).
-- `BuildAdvice.schoolNeed()`'s basic branch reads `Education.basicNeed()`, one copy of the law (L961; SW3's hunk is at L1432).
+- `BuildAdvice.schoolNeed()`'s basic branch reads `Education.basicNeed()`, one copy of the law (L956-969). No clash with SW3:
+  its hunk is in `lacksNow` (L1425-1475) and reads no school figure; a trial `git merge-tree` against `origin/batch/SW3`
+  conflicts only in the generated docs.
 - `docs/tree.md`: SchoolAttendance and its check. `docs/studies/licences.md`: NCES's two tables, a US government work (yes).
 
 ## Checks
 
 | harness | result | what it proves |
 |---|---|---|
-| SchoolAttendanceCheck (new, in AllChecks) | 21 OK, about 17 s | 1. the knots against the dials (1e-12) and, to fall 1969, the thousands they divide (within .1); the lerp; before the first knot and from the last; adults read one. 2. today's city unchanged: attendance exactly one, and coverage and pupils equal the old law to the bit. 3. 1900's town: its founding high places, the share taught .1068-.1104 over the first 11 months (attendance x basic coverage, 1e-12), 0.727 diplomas in 36 months, and a village of 908 seats teaching the same share (at most 0.4% of its seats used). 4. taught + unseated + not sent = the age's heads, every month and stage, three cities (worst 3.55e-15). 5. the advice's need is the age times the share. 6. a save and load plays the next month to the bit |
+| SchoolAttendanceCheck (new, in AllChecks) | green, about 17 s | 1. the knots against the dials (1e-12): each basic stage's 1900 founding seats are its year's share of today's, and to fall 1969, the thousands they divide (within .1); the lerp; before the first knot and from the last; adults read one. 2. today's city unchanged: attendance exactly one, and coverage and pupils equal the old law to the bit. 3. 1900's town: its founding high places, the share taught .1068-.1104 over the first 11 months (attendance x basic coverage, 1e-12), 0.727 diplomas in 36 months, and a village of 908 seats teaching the same share (at most 0.4% of its seats used); its schools open as today's twin's do (the first month's coverage of those who would go, three stages and the least, within 1e-9). 4. taught + unseated + not sent = the age's heads, every month and stage, three cities (worst 3.55e-15). 5. the advice's need is the age times the share. 6. a save and load plays the next month to the bit |
 | EducationCheck 13b (TG1) | green; red on main (3 FAIL, figures above) | a city with no founding schools, a TUITION_SHARE grant at `MAX_TUITION_GRANT_SHARE` and one college: the first-intake month pays nothing, the grant is paid once students are counted, no month has UnsettledIncome over a cent, paid equals received, the audit closes; and the rule itself, `grantBill(TUITION_SHARE, ..., 0 students, ...) == 0` |
+| EducationCheck 13c (TG2, wages) | green; red on main by mutation (`strayWages()` returning at once): 2 FAIL | the schools' town with three Universities, no university head and none let in, so the census builds no professional household; university students seeded to finish fill posts after the next census. Month 9 opens with 0 professional households counted and the tier owed $20.97 on the live fill: the row is handed nothing (main: $20.97), the tiers' $731.39 owed are paid to the rows with households to the cent, no income unsettled (main: $16.23), the audit and the households' books close |
+| EducationCheck 13d (TG2, back pay) | green; red on main by mutation (the guard off): 3 FAIL | 13b's town with no college: $100 of the grant owed as arrears through `Game.treasuryPays()`, no student counted. The month pays nothing (main: $100 paid and received), the arrears stay owed to the cent (main: 0), no income unsettled (main: $100), the audit closes |
 | FoundingSchoolsCheck | green, restated | 1900's founding has the high school: section 1 (HIGH >= 1 both ways), section 4 (pupils at all three stages, diplomas both ways), the apprentices due "less those its high school gave the diploma" |
 | Village1900Check | green, restated (three parts, below) | |
-| LongPlaytest | green on the laptop (about 35 min) | section 13's own-line count, restated; the 1900 city's UnsettledIncome fires once (below). UnsettledRent fires in 8 months of its 2,400 (142.26, at most 84.37 at m1375, 0.00225 of its 0.1 ppm), main's line on another course: 15 months on MWT2's tree, 27 on HCT1's |
+| LongPlaytest | green on the laptop (about 35 min), before and after TG2 | section 13's own-line count, restated. Before TG2 the 1900 city's UnsettledIncome fired once (m414, below); after it, 0 of 2,404, and the industrial city's 0 of 240. UnsettledRent fires in 9 months of the 1900 city's 2,404 after TG2 (1.99, at most 0.88 at m1858; 8 months, 142.26, before), main's line on another course: 15 months on MWT2's tree, 27 on HCT1's |
+| after TG2 and the seats: FoundingSchoolsCheck, Village1900Check, Forms1900Check, ArrivalMixCheck, NewGameCheck (1900 foundings); HouseholdCheck, HousingMarketCheck, OwnerCheck, SaveFileCheck (the harnesses that read the households' rows or UnsettledIncome); EducationCheck, SchoolAttendanceCheck | green on the laptop, with LongPlaytest | |
 | `--fast`; AshbourneMendsCheck, BuildCardCheck, HistoryCheck, PanelPagesCheck, ReadPathCheck (the harnesses that read schoolNeed, basicCoverage, the 1900 dial, grantBill or the diplomas) | green on the laptop | the pick is ALL (AllChecks changed): the dry run on the box is the whole verdict |
 
 **Village1900Check, by check reality** (a helper ran main and two variants, each part of EDU3 alone):
@@ -81,20 +102,23 @@ MTI1's and HCT1's trees, 12-02: 0 of 2,404), **fire it once on EDU3's course: m4
 against `OWN_BOUND_UNSETTLED_INCOME`'s 1e-7. That is the other cause, and it is in play.
 
 **The cause (a helper's two runs stopped at m414):** wages paid on the live fill to a tier's row the last census left empty.
-The PROFESSIONAL tier's only posts are six at UNIV_SCIENCE. It kept one professional to m404 and lost him at m405, as the
+The PROFESSIONAL tier's only posts are six at UNIV_SCIENCE. It kept one professional to m404 and lost that one at m405, as the
 university and college heads thinned (EDU3's course: a tenth of 1900's teens at the high school, so fewer to college). At
 m413's census all six posts were vacant, so no professional household was built. m413's graduates (step 101,
 `applyBandFlow`) came after that census. They re-cleared the pooled labour market (`fillByBand`), and one of the 3.92
 university heads took a post. At m414 `PopulationManager.getStaffedWagePerTier` (L280, the bill times the live fill, 1 of
 6) paid 0.4106 gross, 0.3490 take-home, to row 3, whose 22 cells held nobody. `HouseholdBalance.splitIncome` (L1887) gave
 no cell a share, and L1717 booked the row as UnsettledIncome. It is TG1's kind of lag, a payment on the live count to a row
-built on last month's. It is main's code, in the family builder (HF1's to keep off) and HouseholdBalance's split (HL2's,
-queued: "income, rent, fees and shopping split over the cells that settle"), so it is not this batch's to mend. EDU3's course
-is what takes the tier through nought.
+built on last month's. The mechanism is main's; the trigger is EDU3's course, which takes the tier through nought.
 
-**The rule kept:** three times 8.13e-8 is past the bound that stood, so the bound stays at 1e-7, and its javadoc records the
-measure. A second such month in a run would red the line. The box plays a few months differently from the laptop (KeptCheck's
-1740 against 1729), so the dry run is the verdict. If it reds there, the known-reds row names TG2.
+**Mended here (TG2, REV-EDU3's P2):** wages paid to nobody are a defect, not reality, and one such month stood at 81% of the
+bound. The wage door is shut where the rows are struck, `HouseholdAccounts.updateByTier()`: a tier's wages and tax on a row
+the census left empty go to the rows that hold households, by their people (`strayWages()`). Not at the payers (the bill is
+debited per payer and job type, about eight files) and not by the census following the fill (the family builder, HF1's).
+The money conserves by construction: the payers pay what they did, and the households get every cent (13c: $731.39 owed and
+paid). LongPlaytest on the laptop after it: the 1900 city's **UnsettledIncome fired in 0 of 2,404 months** (3.9e-17 a
+month), the industrial city's 0 of 240; all ten harnesses run green (below). `OWN_BOUND_UNSETTLED_INCOME` stays at 1e-7,
+its javadoc saying so.
 
 Before the run, an explorer read every path that pays a households' row for one that can pay a row with nobody in it:
 - guarded by construction: employment insurance (`Unemployment.java` 145-149, 452-460), pensions (`EconomyManager.java`
@@ -104,9 +128,9 @@ Before the run, an explorer read every path that pays a households' row for one 
   back pay is credited to the students' row with no student counted;
 - unguarded: construction overtime split by the depot's job mix (`Game` L11279-11291); LongPlaytest sets no overtime.
 
-No run here reaches these two. Not mended (my call): the back pay is Game's arrears path, shared by every discretionary line, and
-whether a debt to students waits for a student or is written off is a design call; overtime is construction's. Queued as
-**TG2** (ship file). The count's assertion is restated: bills went unfunded; income went unsettled in none of the 240 months,
+Both are shut by TG2 too. The back pay waits, owed, for a student the census counts (`Game.payStudentGrants()`, 13d): a debt
+to students is kept, not written off. Overtime is added to the wages per job type (`PopulationManager.getStaffedWagePerType()`
+L260-263), so `strayWages()` covers it. TG2's queued row is retired. The count's assertion is restated: bills went unfunded; income went unsettled in none of the 240 months,
 the first intake's under the grant included (a fixture line: the college's students and the month's grant above nought at the
 end). `OWN_BOUND_UNSETTLED_INCOME` was already held to `OWN_BOUND_UNFIRED` (RES3).
 
@@ -122,7 +146,10 @@ end). `OWN_BOUND_UNSETTLED_INCOME` was already held to `OWN_BOUND_UNFIRED` (RES3
    schools are main's to the bit (SchoolAttendanceCheck 2). A 1900 city played to 1991 reaches one by the series.
 5. **The ladder's minimum struck on those attending**: high's pupils are `min(places, attending x basic)`, so a teen not sent
    to the common school is not at the high school either.
-6. **TG2 queued, not mended** (above).
+6. **TG2 mended here, at the households' rows** (above): `strayWages()` hands the rows with households what a tier's empty
+   row was paid, by people, rather than holding it back from the payers or rebuilding the census on the fill (HF1's ground).
+7. **The common school's 1900 seats are the year's share of today's** (.719 / .949, REV-EDU3's P3), not the series' 71.9%
+   itself: the public-only series' 94.9% stands for the model's every child, as the high school's 95.8% does.
 
 ## For the manual
 
@@ -132,10 +159,12 @@ Not this batch's to publish (the edition is a milestone's or Jerus's). What chan
   high school and 2020 at the common school. A 1900 town starts with a small high school (about eight places for 1,200
   people), and its diplomas count off the apprentices the trades take on.
 - The build advice sizes a school for those who would go, not for every child of the age.
-- A grant on a share of tuition pays nothing in a month with no student counted (a college's first month).
+- A grant on a share of tuition pays nothing in a month with no student counted (a college's first month), and a grant owed
+  from a short month waits for a student.
 
 ## For the ensemble
 
 Moves 1900-founded runs only: their high school's diplomas and the attendance under the seats (the advice builds fewer basic
-places for them). A city founded today's way is main's to the bit by construction. TG1 moves money only in the month after a
-college's first intake under a TUITION_SHARE grant. Baseline: `docs/ensemble/0.9.255.md` (the orchestrator's).
+places for them; their common school founds with about 5% more places). A city founded today's way is main's to the bit by
+construction. TG1 moves money only in the month after a college's first intake under a TUITION_SHARE grant; TG2 only in a
+month a tier's row is empty and paid, or the grant is owed with no student. Baseline: `docs/ensemble/0.9.255.md` (the orchestrator's).

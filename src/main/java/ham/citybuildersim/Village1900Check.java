@@ -28,7 +28,7 @@ import java.io.PrintStream;
  *      Fabrication Shop, whose 1900 recipe asks several times today's diploma crew) meets it at the gate month in the diploma band:
  *      today's twin's diploma workers cover the plant's diploma posts and the 1900 village's do not, and the village cannot pass the
  *      staffing gate, Sector.MIN_STAFFABLE_TO_ORDER
- *   4. THE DRAW: the 1900 village draws a smaller share of today's twin's arrivals at the end of the five years than its
+ *   4. THE DRAW: the 1900 village draws a smaller share of today's twin's arrivals over the last two of the five years than its
  *      affordability pull is of the twin's, so the rent holds it (section 2), and no exporter stands there, its manufacturing held
  *      at the staffing gate; and the 1900 village's
  *      treasury holds its cash and owes nothing, more cash a head than today's growing twin holds, so the dated money (no central
@@ -79,10 +79,10 @@ public class Village1900Check {
     /** The month the exporters' first plant is weighed: the end of the playtest's first skip, its first look after the founding's months by hand. */
     static final int GATE_MONTH = 30;
 
-    /** The last months the arrivals are summed over: the sixth year's first months, when the 1900 village has all but stopped drawing anybody. */
+    /** The last months the arrivals are printed over, five, besides the two years the draw is read over (GROWTH_MONTHS): where a round of homes and posts falls, no longer a stop (EDU3: the 1900 village drew 50.5 in months 56-60 against its twin's 47.4, R1d nobody from month 55). */
     static final int QUIET_MONTHS = 5;
 
-    /** The last months the 1900 home's village is read growing over: two years, longer than one round of homes and posts (it stands at its target for five or six months between two). */
+    /** The last months the draw (section 4, since EDU3) and the 1900 home's village growing (section 5) are read over: two years, longer than one round of homes and posts (it stands at its target for five or six months between two). */
     static final int GROWTH_MONTHS = 24;
 
     /** How many times TARGET_RENT_BURDEN the 1900 village's households are asked at the least, a household alone: one and a half (R1g measured 2.0 at month 60). */

@@ -21431,7 +21431,9 @@ public class Game {
         String key = arrearsKey(TreasuryLine.STUDENT_GRANTS, null);
         double owed = arrears.getOrDefault(key, 0.0);
         double backPay = 0;
-        if (owed > 0) {
+        // TG2 (EDU3, 2026-12-02): the back pay waits for a student the census counts, as the bill does since TG1 (TaxPolicy.grantBill()):
+        // paid to the students' row with nobody in it, HouseholdBalance booked it as UnsettledIncome. The arrears stay owed meanwhile.
+        if (owed > 0 && families.getSeekers(FamilyModel.Seeker.STUDENT) > 0) {
             backPay = treasuryPays(TreasuryLine.STUDENT_GRANTS, Math.min(owed, Math.max(0, cash)));
             if (owed - backPay <= 1e-9) arrears.remove(key);
             else arrears.put(key, owed - backPay);

@@ -1385,7 +1385,7 @@ public class LongPlaytest {
     static final double OWN_BOUND_UNFIRED = 1e-7;
     /** Unfunded: a mean monthly share of 6.18e-3 of what moved in the gate's run of the 1900 city (2,400 months on 0.9.239's code on the gate box, 5.24e-3 on the laptop, 4.49e-3 on 0.9.235's; 4.07e-3 in the nightly's 4,000 on 0.9.235's); three times the larger rounded up is 2e-2, so the bound that stood is kept. */
     static final double OWN_BOUND_UNFUNDED = 9e-3;
-    /** UnsettledIncome: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: a mean monthly share of 3.6e-17 of what moved in the gate's run of the 1900 city (2,400 months; 3.4e-17 in the nightly's 4,000). On EDU3's code the laptop's 2,400 fired once, 8.13e-8 (m414, 0.35: a tier's wages paid on the live fill to a row the last census left empty, TG2); three times is past the bound that stood, so it is kept. */
+    /** UnsettledIncome: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: a mean monthly share of 3.6e-17 of what moved in the gate's run of the 1900 city (2,400 months; 3.4e-17 in the nightly's 4,000). On EDU3's course before TG2 the laptop's 2,400 fired once, 8.13e-8 (m414, 0.35: a tier's wages paid on the live fill to a row the last census left empty); since TG2 those wages go to the rows the census counts (HouseholdAccounts.strayWages()) and it fired in none, 3.9e-17. */
     static final double OWN_BOUND_UNSETTLED_INCOME = OWN_BOUND_UNFIRED;
     /** UnsettledRent: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: nought of what moved in the gate's run of the 1900 city (2,400 months) and in the nightly's 4,000. */
     static final double OWN_BOUND_UNSETTLED_RENT = OWN_BOUND_UNFIRED;
@@ -10479,9 +10479,10 @@ public class LongPlaytest {
             assertTrue("the books closed WITH their own lines, not for want of them: bills went unfunded in this run",
                     industrialRun.fired.getOrDefault("+ households Unfunded", 0) > 0);
             // TG1 (2026-12-02): income went unsettled here in one month on 0.9.256, m137, the college's first intake paid its tuition grant with no
-            // student yet counted (the row's 0.48). Its other doors (EDU3's notes; the row TG2 holds them): a tier's wages paid on the live fill to
-            // a row the last census left empty, which the 1900 city above meets once on EDU3's course (m414, PROFESSIONAL, 0.35, under its
-            // bound); the grant's back pay of arrears in Game.payStudentGrants(); construction overtime by the depot's job mix. This city meets none.
+            // student yet counted (the row's 0.48). Its other doors, shut by TG2 (EDU3, 2026-12-02): a tier's wages paid on the live fill to a row
+            // the last census left empty, which the 1900 city above met once on EDU3's course before it (m414, PROFESSIONAL, 0.35), go to the rows
+            // the census counts (HouseholdAccounts.strayWages(), EducationCheck 13c; construction overtime enters the tiers' wages, so it too);
+            // the grant's back pay of arrears waits for a student (Game.payStudentGrants(), 13d). This city meets none.
             System.out.printf("   the college's students at the end %.1f, the month's tuition grant %,.2f%n", industrialStudents, industrialGrant);
             assertTrue("fixture: the city's college took students under the tuition grant, and the grant was paid them",
                     industrialStudents > 0 && industrialGrant > 0);

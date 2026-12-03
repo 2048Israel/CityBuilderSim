@@ -55,6 +55,9 @@ public class SchoolAttendanceCheck {
     /** How far a gross ratio worked from the table's rounded thousands may miss its printed tenth: a tenth of a point (1929-30's 4,741 of 9,341 is 50.76, printed 50.7). */
     static final double ROUNDING = .1;
 
+    /** How far the 1900 town's first-month coverage of a basic stage may sit from today's twin's: a part in a billion, the founding seating each stage at the year's share of today's seats. */
+    static final double OPENS_AS_TODAY = 1e-9;
+
     /** How far a conserved count may miss, in heads: a millionth of a person. */
     static final double TO_THE_PERSON = 1e-6;
 
@@ -84,7 +87,7 @@ public class SchoolAttendanceCheck {
         theSeries();
         Played y1900 = play("1900", true, false), today = play("today", false, false), seated = play("1900-seated", true, true);
         todayUnchanged(today);
-        theHighSchool(y1900, seated);
+        theHighSchool(y1900, seated, today);
         conserved(y1900, today, seated);
         theAdvice(y1900, today);
         theLoad(y1900);
@@ -98,9 +101,14 @@ public class SchoolAttendanceCheck {
         out.println("\n--- 1. the series are the tables': the year's ratio over today's, by month ---");
         check("today's high-school ratio is the figure the founding's high places are (fall 2021's 95.8%)",
                 SchoolAttendance.HIGH_TODAY == Education.FOUNDING_HIGH && Education.FOUNDING_HIGH == .958);
-        check("1900's knots are the founding dials' years: the common school's 71.9% (FOUNDING_ELEMENTARY_1900) and the high school's 10.2% (FOUNDING_HIGH_1900)",
-                SchoolAttendance.COMMON.get(0).year() == 1900 && Math.abs(SchoolAttendance.COMMON.get(0).percent() / 100 - Education.FOUNDING_ELEMENTARY_1900) <= 1e-12
-                        && SchoolAttendance.HIGH.get(0).year() == 1900 && Math.abs(SchoolAttendance.HIGH.get(0).percent() / 100 - Education.FOUNDING_HIGH_1900) <= 1e-12);
+        check("1900's knots are the founding dials' year, and the founding seats each basic stage at the year's share of today's seats (FOUNDING_ELEMENTARY_1900, FOUNDING_MIDDLE_1900, FOUNDING_HIGH_1900)",
+                SchoolAttendance.COMMON.get(0).year() == 1900 && SchoolAttendance.HIGH.get(0).year() == 1900
+                        && Math.abs(SchoolAttendance.at(EducationType.ELEMENTARY, 1) * Education.FOUNDING_ELEMENTARY - Education.FOUNDING_ELEMENTARY_1900) <= 1e-12
+                        && Math.abs(SchoolAttendance.at(EducationType.MIDDLE, 1) * Education.FOUNDING_MIDDLE - Education.FOUNDING_MIDDLE_1900) <= 1e-12
+                        && Math.abs(SchoolAttendance.at(EducationType.HIGH, 1) * Education.FOUNDING_HIGH - Education.FOUNDING_HIGH_1900) <= 1e-12,
+                String.format("%.6f, %.6f, %.6f", Education.FOUNDING_ELEMENTARY_1900, Education.FOUNDING_MIDDLE_1900, Education.FOUNDING_HIGH_1900));
+        check("...the common school's the public schools' 71.9%, the high school's 10.2%, as the tables print them",
+                Math.abs(SchoolAttendance.COMMON.get(0).percent() - 71.9) <= 1e-12 && Math.abs(SchoolAttendance.HIGH.get(0).percent() / 100 - Education.FOUNDING_HIGH_1900) <= 1e-12);
         boolean divides = true;
         int gross = 0;
         StringBuilder worst = new StringBuilder();
@@ -159,6 +167,8 @@ public class SchoolAttendanceCheck {
         int months, taughtMonths, firstYearMonths;
         double lowestShare = Double.POSITIVE_INFINITY, highestShare = 0, worstShareMiss = 0, diplomas, worstConserved = 0, worstSplit = 0;
         double highPlaces, worstPupilsOverSeats = 0;
+        /** The first month's coverage of those who would go: elementary, middle, high and the least of them (Education.basicCoverage()). */
+        double[] firstCoverage;
         boolean attendanceRead = true, lawBefore = true, noneUnder = true, attendanceOne = true;
         String firstMiss = "";
     }
@@ -191,6 +201,8 @@ public class SchoolAttendanceCheck {
         Education ed = g.getEducation();
         int month = g.getMonth();
         p.months++;
+        if (p.months == 1) p.firstCoverage = new double[] {ed.getCoverage(EducationType.ELEMENTARY), ed.getCoverage(EducationType.MIDDLE),
+                ed.getCoverage(EducationType.HIGH), ed.basicCoverage()};
         boolean builtOnly = schoolsStanding(g) == 0;
         double[] places = g.getBuildingManager().getBuiltEducationPlaces();
         double basicBefore = 1;
@@ -254,7 +266,7 @@ public class SchoolAttendanceCheck {
 
     /* ------------------------------------------------ 3 ------------------------------------------------ */
 
-    static void theHighSchool(Played y1900, Played seated) {
+    static void theHighSchool(Played y1900, Played seated, Played today) {
         out.println("\n--- 3. 1900's town has its high school, and one in ten of its teens takes the diploma ---");
         BuildingManager bm = y1900.g.getBuildingManager();
         double townTeens = Healthcare.FOUNDING_CITY * PopulationCohorts.equilibriumShare(AgeBand.TEEN);
@@ -266,6 +278,13 @@ public class SchoolAttendanceCheck {
                 y1900.g.foundedUnfitted() && bm.getFoundingSchools() == FoundingSchools.Y1900 && schoolsStanding(y1900.g) == 0);
         check("the founding's high places are FOUNDING_HIGH_1900's share of a town's teens, and some",
                 Math.abs(bm.foundingPlaces(EducationType.HIGH) - townTeens * Education.FOUNDING_HIGH_1900) <= 1e-9 && bm.foundingPlaces(EducationType.HIGH) >= 1);
+        // REV-EDU3: EDU2's 71.9% itself seated .949 of the children the year sends, and the summary calls a city short under .95.
+        out.printf("   the first month's coverage of those who would go (elementary, middle, high, the least): 1900 %s, today's twin %s%n",
+                java.util.Arrays.toString(y1900.firstCoverage), java.util.Arrays.toString(today.firstCoverage));
+        boolean opensAsToday = true;
+        for (int i = 0; i < 4; i++) opensAsToday &= Math.abs(y1900.firstCoverage[i] - today.firstCoverage[i]) <= OPENS_AS_TODAY;
+        check("its schools open as today's twin's do: each basic stage's first-month coverage of those who would go is today's twin's (every child at the common school, 95.8% at the high school)",
+                opensAsToday, java.util.Arrays.toString(y1900.firstCoverage) + " against " + java.util.Arrays.toString(today.firstCoverage));
         check("every month the village reads the year's attendance, and those who would go are the age times it", y1900.attendanceRead);
         check("its high school teaches the year's share of its teens at the ladder's coverage, every month it teaches",
                 y1900.taughtMonths > 0 && y1900.worstShareMiss <= 1e-12, String.format("%d months, worst miss %.2e", y1900.taughtMonths, y1900.worstShareMiss));

@@ -337,11 +337,17 @@ public class Education {
     /** Of today's people, the share studying full time for a first degree at a four-year institution: 2.37%, 7,856,529 of 331.9 million (NCES Digest 2022, table 303.60, fall 2021; of 13,977,255 enrolled, 2,909,295 study part time and 3,211,431 are postgraduates). */
     public static final double FOUNDING_UNIVERSITY = .0237;
 
-    /** Of 1900's elementary children, the share at school: 71.9% of those aged 5-17 were enrolled in 1899-1900 (NCES Digest 2007, table 32), at 248,279 common schools (table 83). */
-    public static final double FOUNDING_ELEMENTARY_1900 = .719;
+    /**
+     * Of 1900's elementary children, the share at school, seated as today's town seats all of them (FOUNDING_ELEMENTARY): 71.9% of those
+     * aged 5-17 were enrolled in the public schools in 1899-1900 (NCES Digest 2007, table 32, and 2022's 201.10), at 248,279 common schools
+     * (table 83), over 2019-20's 94.9% (SchoolAttendance.COMMON_TODAY): .758. The series counts the public schools alone, so its ratio to
+     * today's is the share at school, as SchoolAttendance reads it (EDU3, REV-EDU3: EDU2's 71.9% itself opened the common school at
+     * .949 of those who would go, under the summary's .95, where today's opens at one).
+     */
+    public static final double FOUNDING_ELEMENTARY_1900 = .719 / SchoolAttendance.COMMON_TODAY * FOUNDING_ELEMENTARY;
 
-    /** Of 1900's children of the middle grades, the share at school: the same 71.9%, the common school's upper grades teaching them (a junior high of its own came in 1909). */
-    public static final double FOUNDING_MIDDLE_1900 = .719;
+    /** Of 1900's children of the middle grades, the share at school: the same, the common school's upper grades teaching them (a junior high of its own came in 1909). */
+    public static final double FOUNDING_MIDDLE_1900 = .719 / SchoolAttendance.COMMON_TODAY * FOUNDING_MIDDLE;
 
     /** Of 1900's teens, the share at high school: 10.2%, 630 thousand of the 6,152 thousand aged 14-17 in 1899-1900 (NCES Digest 2022, table 201.20), taught since a stage teaches the year's share of its age (EDU3, SchoolAttendance). */
     public static final double FOUNDING_HIGH_1900 = .102;
