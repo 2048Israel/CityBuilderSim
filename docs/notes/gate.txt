@@ -1,8 +1,8 @@
-# gate of Merge batch/SW3: hW1's first-works threshold read at the works' opening: a first Water Treatment Plant (60,000 units) is ordered at 18,000 units of demand while the founding wells give 8,000, so a town is at 44% served before it may order and the builders' months come after (0.9.229 ZERO_HOT seeds 9 and 15: 89 and 74 months short, no line, `warranted` false). Recommended: read the demand grown to the works' quoted opening, the threshold (30%) as it is; no change to FIRST_WORK_SHARE without Jerus, 0.9.267
+# gate of Merge batch/UX23-C: beside UX14 and UX24 (no file in common), ahead of HO4: UX23's first slice, the time chart once for every chart (Jerus, 12-02: an exact window, any series through a picker with a search, nothing flattened, an index; the own-pane rule a `ChartModel` dial), built once in `ChartModel` and `ui.TimeChart` so every screen's chart gets it, History's presets filling the picker; split out 12-02 to run now for the trailer, 0.9.268
 # date: 2026-12-03
 # earth-2.bin: named
 # nightly: 2026-12-03 03:48 0.9.260 56ac9503d 4,000 months: RED, exit 1 in 666 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-03-56ac9503d-3SMYLcza
-# suite: 284 harnesses run in 3026s: 267 passed, 17 failed
+# suite: 282 harnesses run in 2690s: 266 passed, 16 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -49,9 +49,6 @@ RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
-KeptCheck | exit 1
-KeptCheck | Policy's Taxes › Profit page: a policyRow was found on the page of this city, to put the pointer on FAIL
-KeptCheck | 1 FAILED
 OilCheck | exit 1
 OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  8,372 L past them: "the city could staff 33% of a Filling Station now and 79% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED

@@ -1,4 +1,4 @@
-# CentralBankScreen.java - 978 lines · 64 methods · 7 constants · interface
+# CentralBankScreen.java - 979 lines · 64 methods · 7 constants · interface
 
 `ham/citybuildersim/ui/CentralBankScreen.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -25,7 +25,7 @@
 > nothing on it is one line now and a chip only once it has something, the dials are one page, and what is in danger is coloured by
 > the model's own lines ({@link Danger}).
 
-**Uses:** [Palette](Palette.md) (112), [Kept](Kept.md) (56), [CentralBankStatements](CentralBankStatements.md) (47), [CentralBank](CentralBank.md) (36), [PanelPieces](PanelPieces.md) (31), [Icons](Icons.md) (24), [DebtManager](DebtManager.md) (18), [Danger](Danger.md) (17), [CentralDials](CentralDials.md) (16), [SectorStatements](SectorStatements.md) (10), [StatementView](StatementView.md) (9), [SectorScreen](SectorScreen.md) (7), [Expectations](Expectations.md) (6), [FinancesScreen](FinancesScreen.md) (6), [Formats](Formats.md) (6), [BankScreen](BankScreen.md) (5), [PolicyScreen](PolicyScreen.md) (5), [TimeChart](TimeChart.md) (5), [PriceIndex](PriceIndex.md) (3), [CityCalendar](CityCalendar.md) (3), [UserInterface](UserInterface.md) (2), [HistorySave](HistorySave.md) (2), [HistoryScreen](HistoryScreen.md) (2), [ChartModel](ChartModel.md) (1)
+**Uses:** [Palette](Palette.md) (112), [Kept](Kept.md) (55), [CentralBankStatements](CentralBankStatements.md) (47), [CentralBank](CentralBank.md) (36), [PanelPieces](PanelPieces.md) (31), [Icons](Icons.md) (24), [DebtManager](DebtManager.md) (18), [Danger](Danger.md) (17), [CentralDials](CentralDials.md) (16), [SectorStatements](SectorStatements.md) (10), [StatementView](StatementView.md) (9), [SectorScreen](SectorScreen.md) (7), [Expectations](Expectations.md) (6), [FinancesScreen](FinancesScreen.md) (6), [Formats](Formats.md) (6), [BankScreen](BankScreen.md) (5), [PolicyScreen](PolicyScreen.md) (5), [TimeChart](TimeChart.md) (4), [PriceIndex](PriceIndex.md) (3), [CityCalendar](CityCalendar.md) (3), [UserInterface](UserInterface.md) (2), [HistorySave](HistorySave.md) (2), [HistoryScreen](HistoryScreen.md) (2)
 
 **Used by (10):** [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [CentralDials](CentralDials.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [GovernmentScreen](GovernmentScreen.md), [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [PagePictures](PagePictures.md), [UserInterface](UserInterface.md)
 
@@ -68,7 +68,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 53 | 926 | **type** `final class CentralBankScreen` | The central bank's pages in the Bank tab: six figures at the top of each - its money, its equity, its month, the rate, inflation and trust - and under them the Overview; the dials ({@link CentralDials}); Inflation &am... |
+| 53 | 927 | **type** `final class CentralBankScreen` | The central bank's pages in the Bank tab: six figures at the top of each - its money, its equity, its month, the rate, inflation and trust - and under them the Overview; the dials ({@link CentralDials}); Inflation &am... |
 | 64 | 5 | `CentralBankScreen(UserInterface ui, BankScreen bank)` |  |
 
 ### THE FRAME (CBK1, 2026-11-26; its six pages and its figures UX12) (lines 70-248)
@@ -167,10 +167,10 @@
 | 900 | 11 | `private VBox goldCard(CentralBank cb)` | GOLD: what the mint paid out, what the gold it paid retired, and what is still to retire. |
 | 913 | 10 | `private VBox madeSinceFoundingCard(CentralBank cb)` | SINCE FOUNDING: the money it made and destroyed, what it printed for the treasury, what it remitted, and M0 now. |
 
-### HISTORY (CBK1, 2026-11-26) (lines 924-978)
+### HISTORY (CBK1, 2026-11-26) (lines 924-979)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 939 | 16 | `private void historyPage(VBox p, boolean narrow)` | The History page: the charts - or a line saying the history is too young. |
-| 957 | 21 | `private void chart(List<VBox> out, String key, String title, HistorySave h, String[] keys, String[] names, String[] colours, St...` | One chart, the last ten years or the whole history while it is younger, in the width there is; none of a series of money that has never left nothing. |
+| 957 | 22 | `private void chart(List<VBox> out, String key, String title, HistorySave h, String[] keys, String[] names, String[] colours, St...` | One chart, the last ten years or the whole history while it is younger, in the width there is; none of a series of money that has never left nothing. |
 
