@@ -3,15 +3,22 @@
 Builder: Claude (Opus), headless, batch/CBAC1 cut from origin/main 2323f9252 (0.9.256). Briefs: `docs/queue/BPM1-notes.md` (call 4,
 section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
-## Where it stands (17:00 12-03, mends)
+## Where it stands (17:50 12-03, the 80 next)
 
-Merged with 0.9.266 (LQ2 with RB2 and OP2; HT1-H2; conflicts only in AllChecks' registry line and HoldersCheck's locals,
-both sides kept). The pick is ALL: the suite ran as named sets on the gate box (a whole-suite check was displaced by every
-dry run) and BankCheck's trio on the laptop. On the merged tree every harness is green or red only on main's registered
-lines, CentralBankCheck included (green twice); `--fast` exit 0. Two more checks were restated to ASH2-N, both a rule
-read after the month had moved the neutral (CentralBankCheck 21, CurrencyCheck; section 4). No known-reds row: no red
-this batch causes. Next: the stranger's review, the 80 on the go (AUTO2's A1, inflation outside the floor spells and the
-floor share against 0.9.255), then "dry run?". QUEUE.md: ship.sh retires CBAC1's row; ASH2-N's row is the orchestrator's.
+REV-CBAC1 (Claude, a stranger, on `38abddab3`): SHIP, two P2s and two P3s, none blocking. Mended in `d4f0697f3`, strings and one
+ratio row, no redraw (UX22 redraws the page): P2-1, the three labels on the central bank's page that still said "against face"
+(the gains ratio, the mark's ratio, the month's bought-and-sold card) now say against what it carries, its amortised cost; P3-1,
+the ladder's last column is "gain on its cost", so a row reads as market less carried, not market less face (a carried column is
+UX22's to draw); P3-2, the income ratios gain "Its premium amortised, of what it earned", the one line of "Earned" without a row.
+P2-2 is the 80's: each AUTO2 seed's neutral estimate, a column through `-Densemble.extra` (the ensemble keeps no saves), its
+median and its months at either bound (2% and 6% nominal), beside A1 and the floor share. Merged with 0.9.269 (UX16; SW3 with
+SW4; UX23-C; conflicts only in the generated docs, main's taken and regenerated, and AllChecks' registry line, both sides kept).
+On the merged tree the harnesses on the files both sides changed (CentralBank, Game, the central bank's page, PolicyScreen: CentralBankCostCheck,
+GapFundingCheck, FundingPageCheck, MoneyPagesCheck, FloatLinkCheck, NewGameCheck, CurrencyRegimeCheck, SaveFileCheck,
+HoldersCheck, NeutralRateCheck, BondPremiumCheck; box) are green but MoneyPagesCheck, red only on main's registered line
+(the central bank's Money, 160 of 258); the gate runs the rest.
+Next: the 80 on the go against `docs/ensemble/0.9.267.md`, then "dry run?". QUEUE.md: ship.sh retires CBAC1's row; ASH2-N's row
+is the orchestrator's.
 
 ## 1. The cause, on main (0.9.256, 2323f9252)
 
