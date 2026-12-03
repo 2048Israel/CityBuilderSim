@@ -2530,6 +2530,62 @@ from closing stocks or changing a fixture to get green. Neither timing
 bound nor any shipping model code is changed on this evidence alone.
 Logs/parser are target/LQ2-laptop-monetary/, including phase-analysis.json.
 
+### Native grocery trigger and retirement decision, 2026-12-03
+
+The scratch seed-17, 20% pair keeps the native heldRun fixture, founding,
+policy dates and every model operation. Both diagnostic runs reproduce
+all fourteen CPI endpoints **bit for bit** against the full sample. The
+intentional diagnostic-only exit 42 is not a full harness verdict. Logs
+are target/LQ2-laptop-grocery/ and
+target/LQ2-laptop-grocery-retirement/. No shipping model is changed.
+
+At late-run m72 the retained completed sale records demand **665.334874**,
+supply **616.739756**, exactly equal to building handover. The shelf is
+not inventory-bound; closing inventory is 1540 baskets. The clearing
+price .014970269 exceeds the closing floor .008256434. The posted next
+price .008833700 becomes m73's charged price exactly. The on-time m72
+sale can hand over 769.658881 against demand 681.350571. Late groceries
+then cost .01223264 at m84 against .00850602 on time.
+
+The extended probe observes the retirement chooser **before mutation**.
+Late m72 selects one ordinary store retirement after six loss months,
+not a distress sale. Capacity **885.765638** and one-store units
+**177.153128** both use current operating rate **.369069016**. The
+remaining **708.612510** exceeds the demand-derived keep requirement
+**698.601618**. Thus neither a nominal-capacity/current-unit mismatch
+nor stale retained handover explains this decision. The actual callback
+confirms distress=false and running income -.475855654.
+
+Later in the same month's native sequence, staffing fill falls from 1
+to .945762712 and road service from .380549683 to .350194553. Together
+with the other measured factors these reduce operating rate to
+**.321218623**; coverage 1920 then hands over only **616.739756**. Power,
+water and freight are all 1, and health barely moves. The on-time path's
+road/staff deterioration happened at m71, so it has no corresponding
+spare-capacity retirement at m72. The construction/infrastructure/staff
+refresh lies after private retirement and before the sale. The completed
+building responsible for the network/staff change is not identified by
+these observations; do not call that change exogenous or unforeseeable.
+
+★ Do not patch a consistent retirement calculation to suppress an
+observed physical supply effect. First measure the annual paired
+estimate on the **same native CPI quantities with grocery floors** for
+all sixteen paths, four rates and both dates. Keep the original 2.435228pp
+reading, all seeds, .75pp whole-window and 2pp annual constants. A floor
+decomposition alone cannot excuse the observed excess: any restated
+annual law must also assert the actual shortage, clearing pressure and
+posted-to-paid price chain carrying its adverse grocery contribution.
+The full-sample floor measurement remains to be made at this checkpoint.
+
+Reality check: [Comin, Johnson and Jones, FEDS 2023-075](https://www.federalreserve.gov/econres/feds/supply-chain-constraints-and-inflation.htm)
+find that binding capacity constraints raise price pressure and that
+prices together with quantities distinguish demand growth from capacity
+loss. [Datta et al., FEDS Notes, 2022-06-24](https://www.federalreserve.gov/econres/notes/feds-notes/bottlenecks-shortages-and-soaring-prices-in-the-us-economy-20220624.html)
+describe price responses near capacity and slower supply adjustment.
+These support the measured physical mechanism, **not a numerical waiver
+of this harness's empirical two-point bound**. The proposed decomposition
+must still be measured and proved; no check has yet been restated.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
