@@ -1224,13 +1224,28 @@ public class HouseholdBalance {
      * savings by the shortfall itself would be the arithmetic the page is not allowed to keep.
      */
     public double monthsOfCover(FamilyModel families, HouseholdAccounts accounts, FamilyStructure shape, PayTier tier) {
+        return cover(stagesOf(shape, tier), accounts.statementFor(families, shape, tier).left());
+    }
+
+    /**
+     * Months of cover for one adult stage's cell of a shape at a tier (cell(shape, tier, stage)), the matrix's band
+     * row: that stage's savings over the same statement's shortfall (the stage changes how many there are and what
+     * they have put by, not the month's money). NaN where the stage forms no such shape or nobody lives in it.
+     */
+    public double monthsOfCover(FamilyModel families, HouseholdAccounts accounts, FamilyStructure shape, PayTier tier, AdultStage stage) {
+        Household c = cell(shape, tier, stage);
+        if (c == null) return Double.NaN;
+        return cover(java.util.List.of(c), accounts.statementFor(families, shape, tier, stage).left());
+    }
+
+    /** Months of cover of these cells at this left over: their savings a household over the shortfall; NaN with no household, infinite where never short. */
+    private static double cover(java.util.List<Household> cells, double left) {
         double homes = 0, putBy = 0;
-        for (Household c : stagesOf(shape, tier)) {
+        for (Household c : cells) {
             homes += c.households();
             putBy += c.households() * c.savings();
         }
         if (!(homes > 0)) return Double.NaN;
-        double left = accounts.statementFor(families, shape, tier).left();
         if (left >= 0) return Double.POSITIVE_INFINITY;
         return Math.max(0, putBy / homes) / -left;
     }

@@ -1940,6 +1940,16 @@ public class HouseholdCheck {
         assertTrue("fixture: a basket paid and a home not, the single adult is short", left < 0);
         close("a short cell's cover is its savings a household over the shortfall",
                 bal.monthsOfCover(town, covered, FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED), 3 / -left, 1e-9);
+        Household young = bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED, AdultStage.YOUNG);
+        assertTrue("fixture: the single adult has a young adults' cell of its own", young != null && young != c);
+        young.households = 50; young.savings = 1;
+        close("a band's cell is its own stage's savings over the same shortfall (the young adults' row)",
+                bal.monthsOfCover(town, covered, FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED, AdultStage.YOUNG), 1 / -left, 1e-9);
+        close("...the established's row its own",
+                bal.monthsOfCover(town, covered, FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED, AdultStage.ESTABLISHED), 3 / -left, 1e-9);
+        close("...and the shape's cell the two stages together, a household's share",
+                bal.monthsOfCover(town, covered, FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED), (100 * 3 + 50 * 1) / 150.0 / -left, 1e-9);
+        young.households = 0;
         c.savings = 0;
         close("...nothing put by is no month", bal.monthsOfCover(town, covered, FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED), 0, 0);
         HouseholdAccounts rich = flatshareBooks(town, FLATSHARE_RENT + FLATSHARE_BASKET + 1);
