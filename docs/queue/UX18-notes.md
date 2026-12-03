@@ -1,0 +1,201 @@
+# UX18 — placing on the map goes
+
+Jerus, 12-02, of UX7's map button and the footprint that followed the
+pointer: "get rid of it and remove the option to place it on the map".
+Brief: `docs/queue/UX18.md`. Builder: UX18 (Claude Opus 5.5, headless),
+cut from main 56ac9503d (UX14, 0.9.260).
+
+## What changed
+
+- **The card has one way to order.** `BuildScreen`'s `PLACE`, `BEST_PLOT`,
+  `placePress()`, `repick()` and the `placing` field go. The order row is the
+  count and the Build button; Build says just the order, "Build n · $X" (or the
+  verdict's own credit or held words, `orderPress()`), with no "on the best
+  plot" under it, since nothing is left to tell it from. Its tip: "Where the map
+  itself would put it...". `Order` lost its `place` member.
+- **`ui/PlaceGhost` and `ui/PlaceBench` are deleted** (705 lines).
+- **MapView:** `Ghost`, `ghost(Ghost)`, `ghosting()`, `takeKeys()`,
+  `overMap()`, `under()`/`readUnder()`/`standsOn()`, the `Under` record,
+  `BEING_DRAWN`, `pressClicks`, the ghost's draw line, its branches in
+  `click()`, `hover()` and the exit handler all go. A release on the ground is
+  `click()` again, as before UX7.
+- **MapCards:** `escape()` loses its ghost part; `place()` no longer hands the
+  mode to the ghost.
+- **`placing.stop()`** goes from `UserInterface` (the month's redraw),
+  `KeptBench`, and `BuildScreen`'s `leaveCity()`, `leaves()`, `showOverview()`
+  and the card's ×. `BuildPanel.pick()` no longer re-picks the ghost.
+- **One path.** The card's Build, the console's quick-build tiles
+  (`BottomConsole`, the 3-argument `placeRun`) and the order bar all order
+  through `BuildScreen.placeRun()`; the map orders nothing.
+- **Buying land from the map stays whole:** MapView's BUYING FROM THE MAP,
+  MapCards' offers card and its hint are untouched.
+- `ui.PagePictures` gains `-Dpictures.pick=NAME`: that kind's category page
+  with its tile picked and its card at the foot (the pictures below).
+- `docs/tree.md`'s line, `CLAUDE.md`'s count of interface files (99), the
+  maps regenerated.
+
+## ★ Findings and calls
+
+- **ReplayMode's "Follow ghost" (~1152) is not the placing ghost.** It is the
+  replay's cursor (`GhostLayer`, TR2), which shows where the recorded player's
+  pointer went; the line there only says Follow does its own placing of that
+  cursor. Nothing of UX7's reached it, so it stays: the brief named it on the
+  word, and the cause there is another one. ★ Recommended: leave it, as done.
+- **Build keeps the verdict's words.** The brief's "Build n · $X" is the
+  ready case; short of cash it reads "Build 1 on credit · $X" and, held, says
+  why, as `orderPress()` always has. Only the sub-line "on the best plot" went.
+- **Section 14 has a new subject** rather than none: with the ghost gone,
+  what is left to prove at the map is that the card has one order, that the
+  bare ground orders nothing, and that a click on an offer still opens its
+  card (the brief's own assertion). It keeps the number 14.
+
+## What stays that has the words in it
+
+`grep -rn -i -E "ghost|placing|PlaceGhost|PlaceBench" src/main/java`, after:
+
+- **The replay's ghost cursor (TR2):** `ui/GhostLayer`, `FollowBench`,
+  `FollowRules`, `Reenactor`, `InputRecorder`, `Palette.GHOST`,
+  `UserInterface`'s TR2 comments, ReplayMode ~1152 "Follow's own placing".
+- **Charts' "ghost" segments** (a dimmed series): `Pieces`, `BankScreen`,
+  `FundScreen`, `FinancesScreen` `ghost()`.
+- **LandScreen's `ghostSwatch`**, the parcel legend's swatch.
+- **"placing" as placing an order:** `BuildScreen` (`placeRun()`'s comments
+  and the order bar's).
+- **docs:** older notes and the changelog keep UX7's history as written.
+
+## Retired assertions, and why their subject is gone
+
+**MapHooksCheck section 14, "placing on the map" (UX7), 75 labels.** Every one
+was about a kind being placed with the pointer: the ghost, its footprint, its
+tag, what it reads under the pointer, the click that ordered, and what stops
+it. With no place mode, there is nothing to be placed, drawn, read or stopped.
+By group (labels as printed, numbers from the old run's order):
+
+- *The button and starting it* (1, 3, 4, 5, 22, 29, 30, 33): "the card has
+  "Place on the map"", "IT IS BEING PLACED...", "every Elementary School is lit
+  and no other kind", its fixtures. The button is gone.
+- *What it says under the pointer* (2, 6–13, 26): "ON BARE GROUND OF THE
+  CITY'S IT FITS", "...and the pointer over the map is the crosshair", "on a
+  building it says what stands there", "...by its name", "past the city's
+  ground it says so", "on water of the city's it says so", "where buildings
+  are not drawn one by one it asks for closer in", "a road's tag says that the
+  map picks where it stands", and fixtures. The tag and its fit test are gone.
+- *The click that ordered* (14–19, 27, 39–42): "A CLICK WHERE IT FITS ORDERS
+  ONE", "...the city's, told apart on its tile", "a click on a building orders
+  none", "an order the city cannot place says so everywhere, in the Build
+  button's words", "short of the cash it fits on credit", "A DOUBLE CLICK ORDERS
+  ONE", "...and a click orders one, the player left on the ground", "AN ORDER
+  FROM THE BARE GROUND LEAVES THE TICKET OUT", "...and the page Build was left
+  on", "...and the set lit by hand, there again when it stops". The map orders
+  nothing now; the new section 14 asserts that.
+- *What stops it or carries it* (20, 21, 23–25, 28, 31, 32, 34–38, 61–64):
+  "another kind's tile goes on with that kind", "another category's page stops
+  it", "ESC STOPS IT", "...and Esc again is the frame's", "started from the bare
+  ground it goes on over it", "another page stops it", "the map has the keys,
+  not the field", "ESC FROM THE FIELD STOPS IT AS ITS TAG SAYS", "another city
+  opened stops it", "while it is placed its own kind is lit, over a set lit by
+  hand", "THE REPLAY'S NEXT MONTH GOES ON WITH IT", "the replay left stops it",
+  and their fixtures. There is no mode to stop or carry.
+- *Its drawing* (43–51): "with the pointer off the map no ghost is on it", "ITS
+  FOOTPRINT IS DRAWN AT THE POINTER", "...with its tag", "...on a building in
+  the colour of what does not", "THE POINTER LEAVING THE MAP TAKES IT AWAY",
+  "...and so does Esc", "its tag is by its pointer and under nothing", "its tag
+  stands inside the map". No footprint is drawn.
+- *Its reading of the plots* (52–60): "WITH NOTHING MOVED THE PLOTS ARE READ
+  ONCE", "the pointer on other plots reads those", "A BUILDING TAKEN DOWN UNDER
+  THE POINTER IS NO LONGER THERE", "ITS TILE DRAWN OTHERWISE IS READ AGAIN", and
+  fixtures. `MapView.under()` is gone with the tag it fed.
+- *On Earth (65–75; "14. ...on Earth", the old `placedOnEarth`, run from
+  section 13's `onTheGlobe`):* "ON STEEP GROUND OF THE CITY'S IT SAYS SO, and
+  does not fit", "where it fits the ground is what the model builds on", "OVER
+  GROUND THAT IS NOT IN HAND IT DOES NOT FIT, says that the map is being drawn,
+  and reads none of it", "...and fits when it is", "a road fits wherever the
+  pointer is on the plane", "ON THE GLOBE NO GHOST IS DRAWN AND NOTHING FITS",
+  "...and a click orders none", "...and it is still being placed", "...and goes
+  on on the plane", and fixtures: the ghost's fit on Earth's ground. Its dials `PLACE_NEAR`, `PLACE_FAR`,
+  `WATER_OUT`, `STEEP_OUT`, `TAG_SHARE` went with it.
+
+**ConsoleBench (UiSteadyCheck):** "the quick tile keeps the map and leaves no
+placement ghost" now reads "the quick tile keeps the map" (the frame check is
+the same); "the card's Build 1 also leaves no placement ghost" is gone. No
+ghost can be left.
+
+**MapWaitCheck's pointer probe** (only with `-Dmwt2.probe=true`): "build ghost
+reads no Earth on FX" and `MapWaitBench.ghostProbe()`. The ghost's reading of
+the ground is gone; the probe's other parts stay.
+
+No other assertion was loosened.
+
+## The new section 14
+
+`--- 14. nothing is placed on the map: the card's one Build, the bare ground
+orders nothing, and a click on an offer opens its card ---`
+
+- THE CARD HAS ONE WAY TO ORDER: its Build says the order in the page's own
+  words (`orderPress()`), with no sub-line, and it is the page's only press
+  with those words; ...and no button on the page places on the map.
+- A CLICK ON THE BARE GROUND BESIDE THE PAGE ORDERS NOTHING and opens no card,
+  the page still up (on-site count and cash unchanged).
+- A CLICK ON AN OFFER OPENS ITS CARD, for that offer alone; ...with its Buy, or,
+  short of cash, the ways to pay it (fixture: a dry-ground offer, the land
+  tools on, the plot on the canvas).
+
+New `MapBench` reads for it: `pickOnBuild`, `pagePresses`, `orderWords`,
+`landTools`/`leaveLandTools`, `screenOf`, `buyShown`/`buyFor`/`buyPresses`;
+`MapView` gains two package reads, `buyCard()` and `buyCardOffers()`. Dial:
+`BUY_SCALE`.
+
+## The pictures
+
+`ui.PagePictures playtest 120 0 OUT build- -Dpictures.pick="Elementary
+School"`, Monocle headless, main's classes then the branch's, month 123; the
+card cropped from the Education page:
+
+- before: `docs/queue/UX18/card-before.png` — "Place on the map / one click,
+  where it fits", the count, "Build 1 on credit · $919,880 / on the best plot"
+- after: `docs/queue/UX18/card-after.png` — the count and "Build 1 on credit ·
+  $919,880", nothing else
+
+## No model change: the trace
+
+The default playtest (`LongPlaytest`, 2,400 months) was run twice with
+`-Dplaytest.trace`: main's classes (56ac9503d) and the branch's (8d19921f8),
+one after the other on the laptop (`target/ux18/trace.sh`). Every one of the
+eight files is byte-identical (`cmp`):
+
+| file | lines | bytes | sha256 (first 16), both |
+|---|---:|---:|---|
+| t-bank.csv | 2,405 | 901,370 | b0e96ef7ee01c15b |
+| t-bonds.csv | 2,405 | 5,354,207 | 06015de382a880a9 |
+| t-borrow.csv | 34 | 2,841 | 931fb832f68e0e8d |
+| t-build.csv | 2,405 | 696,215 | 41a5472b08abe81f |
+| t-house.csv | 2,405 | 974,623 | f84c3e74abd187dc |
+| t-labour.csv | 2,405 | 797,648 | d22454ca18f0d638 |
+| t-month.csv | 2,405 | 946,023 | f7dd148a3d013dd6 |
+| t-pop.csv | 2,405 | 459,297 | 074a7243fa50fdfd |
+
+Both runs end the same way: exit 1 on the one finding main already has,
+"industry stands farther out than the homes 1 time(s), months 2400-2400"
+(`docs/notes/gate.txt`, CL7's row in `known-reds.txt`). No model change.
+
+
+## Checks
+
+CHECKS
+
+## Review
+
+`sh tools/pick.sh`: "review needed - threading: ui/UserInterface.java
+(UI-wide)", and MapView's input handlers lose a branch.
+
+## Ensemble
+
+None owed: the default trace did not move (above).
+
+## For the manual
+
+The Build card has one order button: "Build n · $X" (or "on credit", or why it
+is held), built where the city's own plan puts it. "Place on the map" and its
+footprint at the pointer are gone; a click on the map's ground orders nothing.
+Buying land from the map is as it was: the land tools, a click on an offer, its
+card.
