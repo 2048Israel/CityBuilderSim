@@ -40,7 +40,7 @@ import static ham.citybuildersim.ui.Pieces.*;
  * sectors, but make sure to really include alot of stuff into the central bank area". The central bank was a card on
  * Finances > Money and another on Government, each a figure or two read once; it had no page of its own, no last month, no
  * year ago and no statement that added up. The statements here are CentralBankStatements' tables drawn through
- * StatementView as the sectors' and the commercial bank's are (BankScreen.profitStatementView()), beside ratios whose parts
+ * StatementView as the sectors' and the commercial bank's are (BankScreen.statementBlock(), its books' Statement since UX22), beside ratios whose parts
  * are the bank's own getters; the screen sums and works out nothing a statement already holds. The other pages
  * read the same getters as cards (the holdings' ladder is CentralBankStatements.ladder()), and work out no more than a
  * share of one getter over another.
@@ -368,7 +368,7 @@ final class CentralBankScreen {
 
        The income statement, the balance sheet and the money made and
        destroyed, each a CentralBankStatements table drawn as the commercial
-       bank's are (BankScreen.profitStatementView()): the card of the
+       bank's are (BankScreen.statementBlock(), UX22): the card of the
        statement with its toolbar, the ratios beside it, and a caption where
        a column is not yet known. Each bottom line is the bank's own figure;
        CentralBankStatementCheck holds the sums. A statement with nothing on

@@ -553,8 +553,7 @@ public final class KeptTimingCheck {
         List<KeptBench.Page> bankPages = new ArrayList<>();
         bankPages.add(bankOverview);
         for (String p : KeptBench.bankPages()) bankPages.add(fx(() -> bench.bank("the Bank's " + p + " page", "pages", p, false)));
-        bankPages.add(fx(() -> bench.bank("the Bank's Profit page as a statement", "pages", "Profit", true)));
-        bankPages.add(fx(() -> bench.bank("the Bank's Balance sheet as a statement", "pages", "Balance sheet", true)));
+        bankPages.add(fx(() -> bench.bank("the Bank's Its books page as a statement", "pages", "Its books", true)));
         // UX22: the bond market and the central bank's Money page moved here from Finances, their cost counted with the Bank's.
         bankPages.add(fx(() -> bench.central("the Bank's bond market", null)));
         bankPages.add(fx(() -> bench.central("the central bank's Money page", "Money")));

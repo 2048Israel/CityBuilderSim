@@ -28,7 +28,7 @@
 > <p>Pure: built from figures handed in; reads nothing and changes nothing. Records compare by value,
 > so a pane told the same Sankey twice paints nothing.
 
-**Used by (10):** [BankSheetFlow](BankSheetFlow.md), [MoneyBench](MoneyBench.md), [SankeyCheck](SankeyCheck.md), [SankeyPane](SankeyPane.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorFlow](SectorFlow.md), [SectorScreen](SectorScreen.md), [TradeFlow](TradeFlow.md), [TradeRiver](TradeRiver.md), [TradeScreen](TradeScreen.md)
+**Used by (12):** [BankScreen](BankScreen.md), [BankSheetFlow](BankSheetFlow.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [SankeyCheck](SankeyCheck.md), [SankeyPane](SankeyPane.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorFlow](SectorFlow.md), [SectorScreen](SectorScreen.md), [TradeFlow](TradeFlow.md), [TradeRiver](TradeRiver.md), [TradeScreen](TradeScreen.md)
 
 ## Sections
 

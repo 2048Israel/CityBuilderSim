@@ -12,7 +12,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /**
- * The Bank tab in the panel (UX12): the switch of its three places (UX22), the commercial bank's Overview and the six pages behind it, the
+ * The Bank tab in the panel (UX12): the switch of its three places (UX22), the commercial bank's Overview and the pages behind it, the
  * central bank's and the bond market's, each in the panel's 560 px. What stays at the top is the switch, the page's figures in one strip of cells, its chips and, on a
  * page with two views or three books, its tabs; under them is BankScreen's own page ({@link BankScreen#sections}), drawn narrow.
  *
@@ -39,12 +39,6 @@ final class BankPanel {
         bank.ui.setPage(Kept.scope("panel", () -> PanelPieces.page(head, body)));
     }
 
-    /** The chips as the panel's one row says them, in CHIPS' order: "Capital & owners" is its first word. */
-    private static final String[] SAYS = BankScreen.CHIPS.clone();
-    static {
-        for (int i = 0; i < SAYS.length; i++) if ("Capital & owners".equals(SAYS[i])) SAYS[i] = "Capital";
-    }
-
     /** What stays: the switch of the three places, then the figures, the chips, the tabs. */
     private VBox head() {
         Node places = Kept.scope("places", bank::placeSwitch);
@@ -61,10 +55,10 @@ final class BankPanel {
                 : bank.lendingOpen() ? Kept.scope("lending-figures", () -> PanelPieces.figures(bank.lendingFigures()))
                 : Kept.scope("figures", () -> PanelPieces.figures(figures()));
         return PanelPieces.head(places, figures,
-                Kept.scope("strip", () -> Pieces.chipStripSaying(BankScreen.CHIPS, SAYS, null,
+                Kept.scope("strip", () -> Pieces.chipStripSaying(BankScreen.CHIPS, BankScreen.CHIPS, null,
                         bank.bankArea == null ? BankScreen.OVERVIEW : bank.bankPage, Palette.SIZE_LABEL, bank::pick)),
-                bank.switched() ? Kept.scope("views", () -> PanelPieces.tabs(new String[] {StatementView.SUMMARY, StatementView.STATEMENT},
-                        bank.ui.sectorScreen.statementView ? StatementView.STATEMENT : StatementView.SUMMARY,
+                bank.switched() ? Kept.scope("views", () -> PanelPieces.tabs(new String[] {StatementView.PICTURE, StatementView.STATEMENT},
+                        bank.ui.sectorScreen.statementView ? StatementView.STATEMENT : StatementView.PICTURE,
                         name -> bank.pickView(StatementView.STATEMENT.equals(name)))) : null);
     }
 

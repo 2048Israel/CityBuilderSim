@@ -177,24 +177,51 @@ final class BankScreen {
     String bankArea = null;                 // null is the Overview; BANK_PAGES, the pages behind it
     static final String BANK_PAGES = "The bank's pages";
     /** The page behind the Overview that is lit until the player picks another; the rail's bank icon resets to it. */
-    static final String BANK_HOME  = "Profit";
+    static final String BANK_HOME  = "Its books";
     String bankPage = BANK_HOME;
 
-    /** The page of its capital and its owners, where the gauge of its minimum is. */
+    /** Its books (UX22): Profit, Balance sheet and Capital & owners as one page, Picture | Statement, each a part a jump chip lands on. */
+    static final String BOOKS = "Its books";
+
+    /** The old page of its capital and its owners, where the gauge of its minimum is: a part of Its books now, and still a name a door opens. */
     static final String CAPITAL = "Capital & owners";
 
-    /** The six pages behind the Overview, in the chip strip's order: the balance sheet beside the income statement since 0.7.13. */
+    /** The four pages behind the Overview, in the chip strip's order: Profit, Balance sheet and Capital & owners are the parts of the first since UX22. */
     static final String[] BANK_PAGE_NAMES =
-            {"Profit", "Balance sheet", "Lending", "Funding", CAPITAL, "History"};
+            {BOOKS, "Lending", "Funding", "History"};
 
-    /** The strip (0.7.33): the Overview first - it was the landing, with a button back to it at the foot of every page - then the six. */
+    /** The strip (0.7.33): the Overview first - it was the landing, with a button back to it at the foot of every page - then the pages. */
     static final String OVERVIEW = "Overview";
-    /** ...the strip's seven chips: the Overview, then BANK_PAGE_NAMES in their order. */
+    /** ...the strip's five chips: the Overview, then BANK_PAGE_NAMES in their order. */
     static final String[] CHIPS =
-            {OVERVIEW, "Profit", "Balance sheet", "Lending", "Funding", CAPITAL, "History"};
+            {OVERVIEW, BOOKS, "Lending", "Funding", "History"};
     /** ...and each chip's icon. */
     static final String[] CHIP_ICONS =
-            {Icons.OVERVIEW, Icons.COIN, Icons.FINANCES, Icons.SECTOR, Icons.BANK, Icons.STAFF, Icons.REPORTS};
+            {Icons.OVERVIEW, Icons.COIN, Icons.SECTOR, Icons.BANK, Icons.REPORTS};
+
+    /** The scroll targets of Its books' three parts (the old pages' names land on them): its profit, its sheet, its capital and owners. */
+    static final String PROFIT_PART = "#profit", SHEET_PART = "#sheet", CAPITAL_PART = "#capital";
+    /** The jump chips' parts, in the page's order, and the words each says in the Picture and in the Statement (mockups 11 and 16). */
+    static final String[] PARTS = {PROFIT_PART, SHEET_PART, CAPITAL_PART};
+    static final String[] PICTURE_JUMPS = {"Profit", "The sheet", CAPITAL};
+    static final String[] STATEMENT_JUMPS = {"Profit or loss", "Financial position", CAPITAL};
+    static final String[] JUMP_ICONS = {Icons.COIN, Icons.FINANCES, Icons.PIE};
+
+    /** The page an old name is on: Profit, Balance sheet and Capital & owners are Its books; any other name is itself. */
+    static String pageOf(String name) {
+        return "Profit".equals(name) || "Balance sheet".equals(name) || CAPITAL.equals(name) ? BOOKS : name;
+    }
+
+    /** The part of Its books an old page name lands on, or null for a name that is not one of the three. */
+    static String partOf(String name) {
+        return "Profit".equals(name) ? PROFIT_PART : "Balance sheet".equals(name) ? SHEET_PART : CAPITAL.equals(name) ? CAPITAL_PART : null;
+    }
+
+    /** The part of Its books last landed on (UX22): the jump chip that is lit, kept through a redraw. */
+    String booksPart = PROFIT_PART;
+
+    /** Where the sheet's Sankey is looked at from (UX22): the camera the clock's redraw never moves. */
+    final SankeyPane.Camera sheetCamera = new SankeyPane.Camera();
 
     /** What the player has opened - a statement's line, a borrower's sectors, a "details" fold - by key, so a redraw on the clock leaves it open (Statement.opens()). */
     final Set<String> openLines = new HashSet<>();
@@ -300,6 +327,8 @@ final class BankScreen {
      * in the draw, so the bench's draw has it too.
      */
     void drawPage() {
+        // An old name (Profit, Balance sheet, Capital & owners: a bench's or a save's) is Its books, which its parts are on (UX22).
+        bankPage = pageOf(bankPage);
         boolean known = false;
         for (String p : BANK_PAGE_NAMES) known |= p.equals(bankPage);
         if (!known) bankPage = BANK_HOME;
@@ -313,7 +342,8 @@ final class BankScreen {
         // The panel and the wide page share no node, nor do two pages, nor the two views of one: each is a scope of its own (KP5, UX12), so
         // another page opens at its top, and a month's redraw of the same one keeps every node and the scroll.
         String key = BONDS.equals(side) ? "bonds" : CENTRAL.equals(side) ? "central/" + central.page
-                : (bankArea == null ? OVERVIEW : bankPage) + (switched() && ui.sectorScreen.statementView ? "/statement" : "/summary");
+                : (bankArea == null ? OVERVIEW : bankPage) + (switched() ? (ui.sectorScreen.statementView ? "/statement" : "/picture")
+                        : "/summary");
         if (ui.narrowNow()) {
             Kept.scope("panel/" + key, () -> panel.draw(fresh));
             return;
@@ -339,7 +369,7 @@ final class BankScreen {
             } else {
                 frame.getChildren().add(Kept.scope("strip", () -> StatementView.stripWithSwitch(
                         chipStrip(CHIPS, CHIP_ICONS, bankArea == null ? OVERVIEW : bankPage, Palette.SIZE_LABEL, this::pick),
-                        switched() ? ui.sectorScreen.statementView : null, this::pickView)));
+                        StatementView.PICTURE, switched() ? ui.sectorScreen.statementView : null, this::pickView)));
                 // Lending's own four figures stand where the others' status strip does (UX22, mockup 8), a scope of their own: the two draw different nodes.
                 if (lendingOpen()) frame.getChildren().add(Kept.scope("lending-figures", this::lendingStrip));
                 else if (bankArea != null) frame.getChildren().add(Kept.scope("status", () -> statusStrip(fresh)));
@@ -349,7 +379,7 @@ final class BankScreen {
     }
 
     /** Whether the page open has the Summary | Statement switch the sector pages share (0.7.74, D9): Profit and Balance sheet. */
-    boolean switched() { return COMMERCIAL.equals(side) && bankArea != null && ("Profit".equals(bankPage) || "Balance sheet".equals(bankPage)); }
+    boolean switched() { return COMMERCIAL.equals(side) && bankArea != null && BOOKS.equals(bankPage); }
 
     /** The page open, in the panel's column or the wide page's: what must be acted on first, then its own. */
     void sections(VBox p, boolean fresh) {
@@ -367,24 +397,210 @@ final class BankScreen {
         if (bankArea == null) {
             overviewPage(p, fresh);
         } else {
-            boolean formal = switched() && ui.sectorScreen.statementView;
             switch (bankPage) {
-                case "Balance sheet"    -> { if (formal) sheetStatementView(p); else sheetPage(p); }
                 case "Lending"          -> lendingPage(p);
                 case "Funding"          -> fundingPage(p);
-                case CAPITAL -> capitalPage(p);
                 case "History"          -> historyPage(p);
-                default                 -> { if (formal) profitStatementView(p); else profitPage(p); }
+                default                 -> booksPage(p);
             }
         }
     }
 
-    /** The switch picked (0.7.74): this page in the other view, at its top - one choice with the sector pages' (D1). */
+    /** The switch picked (0.7.74; Picture | Statement on Its books since UX22): this page in the other view, at its top - one choice with the sector pages' (D1). */
     void pickView(boolean statement) {
         ui.sectorScreen.statementView = statement;
         ui.innerScrollAt.remove("showBankMenu:body");
         toTop();
         showBankMenu();
+    }
+
+    /* =====================================================================
+       ITS BOOKS (UX22; mockups 11, 16 and 18 of study UX19C)
+
+       Profit, Balance sheet and Capital & owners were three pages of a
+       strip, each with its own picture, its own statements behind "details"
+       and, on two of them, a Summary | Statement switch. They are one page
+       now, Picture | Statement, and each old page is a part of it that a jump
+       chip lands on - and a door that still names the old page (the
+       Overview's, an alert's, the city's fund's) lands on its part. The
+       Picture is the waterfall read down, the sheet as one flow (the model's
+       BankSheetFlow, drawn by SankeyPane), both capital ratios on their
+       bands, and what it does with its profit; its owners, its record and the
+       sheet a year ago are docked beside the panel (PageDock), and cards of the
+       wide page's own column. The Statement is bankIncome and bankSheet as
+       accounting statements (StatementView), against last month or a year
+       ago, the lines at nothing behind a fold of their own.
+       ===================================================================== */
+
+    /** The key of the cards Its books' Picture docks beside the panel: the sheet a year ago, its owners and its record. */
+    static final String BOOKS_DOCK = "bank-books";
+
+    /** The least the sheet's Sankey and the year ago's stand tall (px); each grows where its labels need it (Sankey.tallFor). */
+    static final double SHEET_TALL = 360, YEAR_AGO_TALL = 220;
+
+    /** The sheet's (i): what the flow draws and what each kind of band does. */
+    static final String SHEET_INFO = "Where its money comes from, on the left; the bank at its total assets; the loans at their gross; and what it "
+            + "holds, on the right. Every band is a line of the statement of financial position. A kind of loan opens Lending. The allowance for loans "
+            + "expected to go bad is the closing band, outlined and hatched: the gap between what it lent and what the loans are counted at. The "
+            + "deposits it holds for others are beside the sheet, not on it, so they are no band.";
+
+    /** Its books, in the view the switch names: the jump chips over the Picture or the Statement. */
+    void booksPage(VBox page) {
+        Bank bank = ui.game.getBank();
+        page.getChildren().add(Kept.scope("jump", this::jumpRow));
+        if (ui.sectorScreen.statementView) booksStatement(page, bank);
+        else booksPicture(page, bank);
+    }
+
+    /**
+     * The chips that jump to each part - Profit, The sheet, Capital & owners (Profit or loss and Financial position over the Statement) - the one
+     * last landed on lit.
+     */
+    VBox jumpRow() {
+        boolean statement = ui.sectorScreen.statementView;
+        String[] words = statement ? STATEMENT_JUMPS : PICTURE_JUMPS;
+        int lit = java.util.Arrays.asList(PARTS).indexOf(booksPart);
+        VBox row = Kept.column(Palette.GAP_TIGHT, chipStrip(words, JUMP_ICONS, words[Math.max(0, lit)], Palette.SIZE_LABEL,
+                name -> jump(PARTS[java.util.Arrays.asList(words).indexOf(name)])));
+        return row;
+    }
+
+    /** A jump chip picked: the page scrolled to that part of itself, the chip lit. */
+    void jump(String part) {
+        booksPart = part;
+        scrollTarget = PROFIT_PART.equals(part) ? null : part;
+        if (scrollTarget == null) {
+            ui.innerScrollAt.remove("showBankMenu:body");
+            toTop();
+        }
+        showBankMenu();
+    }
+
+    /** The Picture: the three parts, each a column of its own cards; in the panel the sheet's year ago, its owners and its record are docked. */
+    void booksPicture(VBox page, Bank bank) {
+        // Kept (KP5): each part is a scope of its own, and each of its cards inside it.
+        VBox profit = Kept.scope("profit", () -> profitPart(bank));
+        VBox sheet = Kept.scope("sheet", () -> sheetPart(bank));
+        VBox capital = Kept.scope("capital", () -> capitalPart(bank));
+        targets.put(PROFIT_PART, profit);
+        targets.put(SHEET_PART, sheet);
+        targets.put(CAPITAL_PART, capital);
+        page.getChildren().addAll(profit, sheet, capital);
+        if (ui.narrowNow()) {
+            targets.put(RESCUES, capital);
+            if (ui.frame != null) {
+                ui.frame.dock.show(BOOKS_DOCK, List.of(() -> yearAgoCard(bank, true), () -> ownersDock(bank), () -> recordDock(bank)));
+            }
+        }
+    }
+
+    /** The Statement: the income statement, the statement of financial position and the capital's lines, each a part the jump chips land on. */
+    void booksStatement(VBox page, Bank bank) {
+        VBox income = Kept.scope("income statement", () -> statementBlock(bank, true));
+        VBox sheet = Kept.scope("financial position", () -> statementBlock(bank, false));
+        VBox capital = Kept.scope("capital lines", () -> capitalLinesPart(bank));
+        targets.put(PROFIT_PART, income);
+        targets.put(SHEET_PART, sheet);
+        targets.put(CAPITAL_PART, capital);
+        targets.put(RESCUES, capital);
+        page.getChildren().addAll(income, sheet, capital);
+    }
+
+    /** Capital & owners over the Statement: its lines as the page printed them, behind "details" on the wide page, and the wide page's door in the panel. */
+    private VBox capitalLinesPart(Bank bank) {
+        VBox part = Kept.column(Palette.GAP, cardHead(Icons.PIE, Palette.MONEY, CAPITAL.toUpperCase(), null, null));
+        if (ui.narrowNow()) {
+            part.getChildren().add(Kept.scope("details", () -> openWide(
+                    "its capital, against everything it has lent, what it does with its profit, how its equity moved, its rescues "
+                            + "and the city's preferred, line by line", "capital:lines")));
+        } else {
+            part.getChildren().add(fold("capital:lines", "its capital, against everything it has lent, what it does with its profit, "
+                    + "how its equity moved, its rescues and the city's preferred, line by line", () -> capitalLines(bank)));
+        }
+        return part;
+    }
+
+    /** THE SHEET AS ONE FLOW (mockup 18): where its money comes from and where it is, one band a line of bankSheet; a kind of loan opens Lending. */
+    VBox sheetCard(Bank bank) {
+        SectorStatements.Table t = SectorStatements.bankSheet(bank);
+        Sankey flow = shortened(BankSheetFlow.of(t));
+        boolean narrow = ui.narrowNow();
+        String as = "as " + CityCalendar.format(ui.game.getMonth()) + " closed";
+        VBox c = card(cardHead(Icons.FINANCES, Palette.MONEY, "WHERE ITS MONEY COMES FROM, AND WHERE IT IS", SHEET_INFO, narrow ? null : quiet(as)));
+        if (narrow) c.getChildren().add(PanelPieces.note(as, Palette.TEXT_MUTED));
+        if (flow.empty()) {
+            c.getChildren().add(Kept.scope("empty", () -> line("Nothing is on its sheet yet.")));
+            return c;
+        }
+        c.getChildren().add(Kept.scope("sankey", () -> SankeyPane.of(flow, narrow ? SankeyPane.PANEL : SankeyPane.WIDE, SHEET_TALL,
+                this::sheetDoor, sheetCamera.on("the bank's sheet"))));
+        return c;
+    }
+
+    /**
+     * The shorter names the flow gives the lines whose names run past the two lines a node's label holds (SankeyPane's label box is 28 px
+     * tall, and a third line is cut short): "Net funding outside settled wholesale" is "Net funding" beside its band. Only the label changes,
+     * never a key, a band or a figure; the full name is the first line of the band's tip.
+     */
+    private static final java.util.Map<String, String> SHEET_SHORT = java.util.Map.of(
+            SectorStatements.sheetId(Bank.Sheet.DEPOSIT_FUNDING), "Net funding",
+            SectorStatements.sheetId(Bank.Sheet.WINDOW), "Window borrowing",
+            SectorStatements.sheetId(Bank.Sheet.WINDOW_INTEREST_DUE), "Window interest due",
+            SectorStatements.sheetId(Bank.Sheet.MORTGAGES), "Landlords' mortgages",
+            SectorStatements.sheetId(Bank.Sheet.DESK), "The desk's shares",
+            SectorStatements.sheetId(Bank.Sheet.BONDS), "Businesses' bonds",
+            SectorStatements.sheetId(Bank.Sheet.DESK_SHORT), "Shares sold short",
+            SectorStatements.sheetId(Bank.Sheet.UNEARNED_DISCOUNT), "Unearned discount");
+
+    /** A flow with its long names shortened (SHEET_SHORT), the full name moved to the tip. */
+    static Sankey shortened(Sankey flow) {
+        List<Sankey.Node> nodes = new ArrayList<>();
+        for (Sankey.Node n : flow.nodes()) {
+            String shorter = SHEET_SHORT.get(n.key());
+            nodes.add(shorter == null ? n : new Sankey.Node(n.key(), shorter, n.column(), n.tone(), n.icon(), n.door(), n.closing(),
+                    n.note() == null ? n.label() : n.label() + ": " + n.note()));
+        }
+        return new Sankey(flow.unit(), nodes, flow.links(), flow.refused(), flow.style());
+    }
+
+    /** A node of the sheet's flow tapped: a kind of loan opens Lending. */
+    private void sheetDoor(String door) {
+        if (BankSheetFlow.LENDING_DOOR.equals(door)) openPage("Lending");
+    }
+
+    /**
+     * THE SHEET A YEAR AGO (mockup 18), on its own scale, off the statement's other column - docked beside the panel, a card of the wide page's own row;
+     * where the year ago is not on file yet it says so.
+     */
+    VBox yearAgoCard(Bank bank, boolean docked) {
+        SectorStatements.Table t = SectorStatements.bankSheet(bank);
+        Sankey then = shortened(BankSheetFlow.yearAgo(t));
+        List<Node> body = new ArrayList<>();
+        if (then.empty()) {
+            body.add(Kept.scope("unknown", () -> PanelPieces.note("A year ago is kept from the first month played in this build, so it reads "
+                    + "— until the city has lived a year of them.", Palette.TEXT_MUTED)));
+        } else {
+            body.add(Kept.scope("as", () -> PanelPieces.note("as " + CityCalendar.format(ui.game.getMonth() - Bank.YEAR_MONTHS)
+                    + " closed · to its own scale", Palette.TEXT_MUTED)));
+            // The flow itself is the wide page's: SankeyPane needs about 460 px to keep its labels apart, and the dock is 392.
+            if (!docked) body.add(Kept.scope("sankey", () -> SankeyPane.of(then, SankeyPane.PANEL, YEAR_AGO_TALL, null)));
+            body.add(Kept.scope("then", () -> yearAgoRows(t)));
+        }
+        return PanelPieces.dockCard(Icons.CALENDAR, Palette.MONEY, "A YEAR AGO", null, docked, body.toArray(new Node[0]));
+    }
+
+    /** The year ago's four lines, each with what it is now under it. */
+    private VBox yearAgoRows(SectorStatements.Table t) {
+        VBox rows = Kept.column(6);
+        String[][] want = {{"The bank", SectorStatements.BS_ASSETS}, {"Funded from abroad", SectorStatements.sheetId(Bank.Sheet.FOREIGN_DEPOSITS)},
+                {"Funded at home", SectorStatements.sheetId(Bank.Sheet.DEPOSIT_FUNDING)},
+                {"Lent to the businesses", SectorStatements.sheetId(Bank.Sheet.BUSINESS_LOANS)}};
+        for (String[] w : want) {
+            SectorStatements.Row r = t.row(w[1]);
+            if (r == null) continue;
+            rows.getChildren().add(Kept.scope("row:" + w[1], () -> Kept.column(0, cardLine(w[0], m(r.then()), null), muted("now " + m(r.now())))));
+        }
+        return rows;
     }
 
     /* ---------------------- its statements, formal (0.7.74) ----------------------
@@ -400,49 +616,69 @@ final class BankScreen {
        SectorStatements builds both from the bank's own lines, and
        SectorStatementCheck holds every total to them. */
 
-    /** The bank's income statement, formal, its ratios beside it. */
-    void profitStatementView(VBox page) {
-        Bank bank = ui.game.getBank();
-        ham.citybuildersim.SectorStatements.Table t = ham.citybuildersim.SectorStatements.bankIncome(bank);
+    /**
+     * One of the bank's two statements as the Statement view draws it (UX22, mockup 16): its title block, the toolbar (the change and the share, Wide),
+     * the table and, under it, "lines at nothing" and, in the panel's width, nothing else; its ratios beside it and, on the wide page, the lines as
+     * the page printed them, behind "details". Each statement always draws the one comparison the model keeps for it, labelled as the model has it:
+     * the income statement's is last month, the sheet's a year ago (the bank files no income a year back, nor a sheet for last month).
+     */
+    private VBox statementBlock(Bank bank, boolean income) {
+        SectorStatements.Table t = income ? SectorStatements.bankIncome(bank) : SectorStatements.bankSheet(bank);
         SectorScreen sectors = ui.sectorScreen;
-        Formats.Unit unit = ham.citybuildersim.SectorStatements.unit(t);
-        // In the panel (UX12, as the central bank's) this month and the last alone, and no toolbar: the change and the share are the wide statement's.
+        Formats.Unit unit = SectorStatements.unit(t);
         boolean narrow = StatementView.narrow();
-        StatementView.Columns c = narrow ? new StatementView.Columns(true, false, false, "of income") : sectors.columns("of income");
-        VBox table = StatementView.table(t, "bank:income", "this month", "last month", c,
-                bank.thisMonth(Bank.Line.REVENUE), bank.lastMonth(Bank.Line.REVENUE), openLines, null,
-                id -> ham.citybuildersim.SectorStatements.B_PROVISIONS.equals(id) ? PROVISIONS_INFO
-                        : ham.citybuildersim.SectorStatements.B_TAX.equals(id) ? String.format("Tax is paid a month in "
+        String shareWord = income ? "of income" : "of assets";
+        StatementView.Columns c = sectors.columns(shareWord);
+        StatementView.Columns toolbar = c;
+        String key = income ? "bank:income" : "bank:sheet", nilKey = income ? NIL_INCOME : NIL_SHEET;
+        boolean showNil = openLines.contains(nilKey);
+        VBox table = StatementView.table(t, key, "this month", income ? LAST_MONTH : A_YEAR_AGO, c,
+                income ? bank.thisMonth(Bank.Line.REVENUE) : bank.sheet(Bank.Sheet.ASSETS),
+                income ? bank.lastMonth(Bank.Line.REVENUE) : bank.yearAgo(Bank.Sheet.ASSETS), openLines, null,
+                id -> income ? (SectorStatements.B_PROVISIONS.equals(id) ? PROVISIONS_INFO
+                        : SectorStatements.B_TAX.equals(id) ? String.format("Tax is paid a month in "
                         + "arrears, on last month's %s of profit: the city's take is struck before the bank knows what "
-                        + "it made.", m(bank.getProfitLastMonth())) : null, ui::redraw);
-        VBox card = StatementView.card(StatementView.titleBlock("The bank", t.title(), "For the month of "
-                        + CityCalendar.format(ui.game.getMonth()), unit),
-                narrow ? null : StatementView.toolbar(c, () -> { sectors.showChange = !sectors.showChange; ui.redraw(); },
+                        + "it made.", m(bank.getProfitLastMonth())) : null)
+                        : id.startsWith("bs.") && id.length() > 3 && sheetLineOf(id) != null ? sheetSaid(bank, sheetLineOf(id)) : null,
+                ui::redraw, showNil);
+        VBox card = StatementView.card(StatementView.titleBlock("The bank", t.title(), income ? "For the month of "
+                        + CityCalendar.format(ui.game.getMonth()) : "As " + CityCalendar.format(ui.game.getMonth()) + " closed", unit),
+                narrow ? null : StatementView.toolbar(toolbar, () -> { sectors.showChange = !sectors.showChange; ui.redraw(); },
                         () -> { sectors.showShare = !sectors.showShare; ui.redraw(); }, null, null), table);
-        page.getChildren().add(StatementView.beside(card, bankRatios(bank, false)));
-    }
-
-    /** The bank's balance sheet, formal, against a year ago, its ratios beside it. */
-    void sheetStatementView(VBox page) {
-        Bank bank = ui.game.getBank();
-        ham.citybuildersim.SectorStatements.Table t = ham.citybuildersim.SectorStatements.bankSheet(bank);
-        SectorScreen sectors = ui.sectorScreen;
-        Formats.Unit unit = ham.citybuildersim.SectorStatements.unit(t);
-        boolean narrow = StatementView.narrow();
-        StatementView.Columns c = narrow ? new StatementView.Columns(true, false, false, "of assets") : sectors.columns("of assets");
-        VBox table = StatementView.table(t, "bank:sheet", "this month", "a year ago", c,
-                bank.sheet(Bank.Sheet.ASSETS), bank.yearAgo(Bank.Sheet.ASSETS), openLines, null,
-                id -> id.startsWith("bs.") && id.length() > 3 && sheetLineOf(id) != null ? sheetSaid(bank, sheetLineOf(id))
-                        : null, ui::redraw);
-        VBox card = StatementView.card(StatementView.titleBlock("The bank", t.title(), "As "
-                        + CityCalendar.format(ui.game.getMonth()) + " closed", unit),
-                narrow ? null : StatementView.toolbar(c, () -> { sectors.showChange = !sectors.showChange; ui.redraw(); },
-                        () -> { sectors.showShare = !sectors.showShare; ui.redraw(); }, null, null), table);
-        page.getChildren().add(StatementView.beside(card, bankRatios(bank, true)));
-        if (!bank.knowsYearAgo()) {
-            page.getChildren().add(Kept.scope("year caption", () -> SectorScreen.caption("A year ago is kept from the first month "
+        int nil = StatementView.nilCount(t, c);
+        if (nil > 0) card.getChildren().add(Kept.scope("nil", () -> nilButton(nilKey, nil, showNil)));
+        VBox block = Kept.column(Palette.GAP, StatementView.beside(card, bankRatios(bank, !income)));
+        if (!income && !bank.knowsYearAgo()) {
+            block.getChildren().add(Kept.scope("year caption", () -> SectorScreen.caption("A year ago is kept from the first month "
                     + "played in this build, so it reads — until the city has lived a year of them.", Palette.TEXT_MUTED)));
         }
+        if (!narrow) {
+            // The lines as the page printed them, each opening into what it is made of and the last twelve months: still here, behind "details".
+            block.getChildren().add(income
+                    ? fold("profit:statement", "the income statement, this month and last, every line opening; the last twelve months; the ratios",
+                            () -> profitStatement(bank))
+                    : fold("sheet:statement", "the balance sheet, line by line, this month and a year ago", () -> sheetStatement(bank)));
+        }
+        return block;
+    }
+
+    /** The heads of the comparison column of the two statements: the model keeps last month's income and a year of sheets. */
+    static final String LAST_MONTH = "last month", A_YEAR_AGO = "a year ago";
+
+    /** The keys of the two statements' "lines at nothing", in the screen's open set: closed until the player opens them, kept through a redraw. */
+    static final String NIL_INCOME = "books:nil:income", NIL_SHEET = "books:nil:sheet";
+
+    /** A statement's "lines at nothing" (mockup 16's chip): how many it leaves off, and the way to show them dimmed in their places. */
+    private Button nilButton(String key, int count, boolean open) {
+        Button b = Kept.of(Button.class, Button::new);
+        b.setText("lines at nothing " + count + (open ? "  ▾" : "  ▸"));
+        b.setStyle(Palette.words(Palette.SIZE_LABEL, open ? Palette.TEXT_HEAD : Palette.TEXT_LABEL) + " -fx-background-color: transparent;"
+                + " -fx-padding: 2 0 2 0; -fx-cursor: hand;");
+        Kept.give(b.onActionProperty(), e -> {
+            if (!openLines.remove(key)) openLines.add(key);
+            showBankMenu();
+        });
+        return b;
     }
 
     /** The sheet line a statement row is, by its id ("bs.RESERVES"), or null for a subtotal. */
@@ -522,10 +758,15 @@ final class BankScreen {
     void open(String page, String target) {
         side = COMMERCIAL;
         bankArea = BANK_PAGES;
-        bankPage = page;
-        scrollTarget = target;
+        // The old names of Its books' three parts land on their part (UX22).
+        String part = target == null ? partOf(page) : target;
+        bankPage = pageOf(page);
+        if (part != null && java.util.Arrays.asList(PARTS).contains(part)) booksPart = part;
+        // The profit is the page's first part: its top is the page's, under the jump chips.
+        if (PROFIT_PART.equals(part)) part = null;
+        scrollTarget = part;
         ui.innerScrollAt.remove("showBankMenu:body");
-        if (target == null) toTop();
+        if (part == null) toTop();
         showBankMenu();
     }
 
@@ -626,16 +867,13 @@ final class BankScreen {
 
     /** Each page's (i), in BANK_PAGE_NAMES' order: what it holds (the landing's row blurbs until 0.7.33). */
     static final String[] PAGE_INFO = {
-        "Its income statement, and what it did with the profit: a walk from the interest it earned to what it kept, "
-                + "this month or over the last twelve. The statement itself is under \"details\".",
-        "What it owns, what it owes and what is its owners', against a year ago: two bars on one scale, every line "
-                + "of the sheet in the key under them. The statement itself is under \"details\".",
+        "Its books, as a picture or as statements: what it earned and what it kept, its sheet as one flow of where its money comes from and "
+                + "where it is, its capital on both measures, what it does with its profit, and who owns it. Chips jump to each part; the "
+                + "Statement view is its income statement and its sheet, line by line.",
         "Who owes it, how sound each borrower is, what it has set aside, and how the next loan is priced. The old "
                 + "tables are under \"details\".",
         "What the city has banked with it and what funds its book, what it pays savers and the central bank, what "
                 + "it can carry, and its branches.",
-        "Its capital against what it must hold and what it aims for, on both measures; what it does with its profit; "
-                + "how its equity moved; who owns it; its rescues and the city's preferred.",
         "Its rates, its capital, its returns, its losses, how full it is and its fees, over the city's life.",
     };
 
@@ -968,7 +1206,7 @@ final class BankScreen {
             ASKS = "The bank asks the city for capital", SPLIT = "Its two parts do not add up to its equity", RESIDUAL = "Its lines do not add up";
 
     /** Whether the page open draws the action cards whole: the Overview, where a notice and an alert land, and Capital & owners, which measures them. */
-    boolean actsWhole() { return bankArea == null || CAPITAL.equals(bankPage); }
+    boolean actsWhole() { return bankArea == null || BOOKS.equals(bankPage); }
 
     /** One of the action cards: whole where the page open draws them, a line with its door everywhere else (UX12). */
     private void act(List<Node> out, String key, String svg, String tone, String title, Runnable go, Supplier<VBox> card) {
@@ -1940,30 +2178,24 @@ final class BankScreen {
        0.7.9 (the old page said it "cannot be split further", and it could).
        ===================================================================== */
 
-    void profitPage(VBox page) {
-        Bank bank = ui.game.getBank();
+    /**
+     * Its profit, the first part of Its books' Picture (UX22, mockup 11): the waterfall read down, the four cards under it and the line to the
+     * trading desk. The income statement itself is the Statement view's, and a click on a step opens it.
+     */
+    VBox profitPart(Bank bank) {
         boolean narrow = ui.narrowNow();
+        VBox part = Kept.column(Palette.GAP);
         // Kept (KP5): each card is a scope of its own.
-        page.getChildren().add(Kept.scope("waterfall", () -> waterfallCard(bank)));
+        part.getChildren().add(Kept.scope("waterfall", () -> waterfallCard(bank)));
         Region four = narrow
                 ? pairs(Kept.scope("margin", () -> marginCard(bank)), Kept.scope("costs", () -> costsCard(bank)),
                         Kept.scope("roe", () -> roeCard(bank)), Kept.scope("year", () -> yearCard(bank)))
                 : row(Kept.scope("margin", () -> marginCard(bank)), Kept.scope("costs", () -> costsCard(bank)),
                         Kept.scope("roe", () -> roeCard(bank)), Kept.scope("year", () -> yearCard(bank)));
-        page.getChildren().add(four);
+        part.getChildren().add(four);
         // The desk is docked on the Overview since UX22 (mockup 7): here a line with its month and the way there.
-        if (deskShows(bank)) page.getChildren().add(Kept.scope("desk", () -> deskDoor(bank)));
-        if (narrow) {
-            // UX12: the income statement line by line is the wide page's; the panel's own is the Statement view.
-            page.getChildren().add(Kept.scope("details", () -> openWide(
-                    "the income statement, every line opening, and the last twelve months", "profit:statement")));
-            return;
-        }
-        VBox statement = fold("profit:statement",
-                "the income statement, this month and last, every line opening; the last twelve months; the ratios",
-                () -> profitStatement(bank));
-        targets.put(DETAILS, statement);
-        page.getChildren().add(statement);
+        if (deskShows(bank)) part.getChildren().add(Kept.scope("desk", () -> deskDoor(bank)));
+        return part;
     }
 
     /* ------------------------------ the waterfall ------------------------------ */
@@ -2074,14 +2306,12 @@ final class BankScreen {
         steps.add(Step.total(name, amount, amount < 0 ? Palette.BAD : Palette.TEXT_SPENT).go(n -> openStatement()));
     }
 
-    /** The statement under "details", opened and scrolled to. */
+    /** The income statement, in the Statement view of Its books (UX22), scrolled to. */
     void openStatement() {
-        if (ui.narrowNow()) {
-            pickView(true);
-            return;
-        }
-        openLines.add("profit:statement");
-        scrollTarget = DETAILS;
+        ui.sectorScreen.statementView = true;
+        booksPart = PROFIT_PART;
+        ui.innerScrollAt.remove("showBankMenu:body");
+        toTop();
         showBankMenu();
     }
 
@@ -2107,8 +2337,8 @@ final class BankScreen {
                         + "Dividends and Buybacks open Capital & owners. " + PROVISIONS_INFO
                 : "Each column a line of its income statement, " + period
                         + ": a step up is money in, a step down money out, and a column from the axis a total - the "
-                        + "model's own figure. Hover a column for what it is made of; a click opens the statement under "
-                        + "\"details\" at the foot of the page - Dividends and Buybacks open Capital & owners. "
+                        + "model's own figure. Hover a column for what it is made of; a click opens the Statement view "
+                        + "- Dividends and Buybacks open Capital & owners. "
                         + PROVISIONS_INFO,
                 narrow ? null : toggle);
         VBox c = card(head);
@@ -2642,26 +2872,22 @@ final class BankScreen {
        "details", verbatim.
        ===================================================================== */
 
-    void sheetPage(VBox page) {
-        Bank bank = ui.game.getBank();
-        // Kept (KP5): each card is a scope of its own.
+    /**
+     * Its sheet, the second part of Its books' Picture (UX22, mockups 11 and 18): the sheet as one flow, the deposits it holds beside it and its
+     * equity in parts; the year ago is docked beside the panel, and a card of the wide page's own row.
+     */
+    VBox sheetPart(Bank bank) {
         boolean narrow = ui.narrowNow();
-        page.getChildren().add(Kept.scope("hero", () -> sheetHero(bank)));
+        VBox part = Kept.column(Palette.GAP);
+        // Kept (KP5): each card is a scope of its own.
+        part.getChildren().add(Kept.scope("flow", () -> sheetCard(bank)));
         Region two = narrow
                 ? PanelPieces.cards(true, 1, List.of(Kept.scope("beside", () -> besideTheSheet(bank)),
                         Kept.scope("equity parts", () -> equityParts(bank))))
                 : row(Kept.scope("beside", () -> besideTheSheet(bank)), Kept.scope("equity parts", () -> equityParts(bank)));
-        page.getChildren().add(two);
-        if (narrow) {
-            // UX12: the sheet line by line is the wide page's; the panel's own is the Statement view.
-            page.getChildren().add(Kept.scope("details", () -> openWide(
-                    "the balance sheet, line by line, this month and a year ago", "sheet:statement")));
-            return;
-        }
-        VBox statement = fold("sheet:statement", "the balance sheet, line by line, this month and a year ago",
-                () -> sheetStatement(bank));
-        targets.put(DETAILS, statement);
-        page.getChildren().add(statement);
+        part.getChildren().add(two);
+        if (!narrow) part.getChildren().add(Kept.scope("year ago", () -> yearAgoCard(bank, false)));
+        return part;
     }
 
     /** One line of the sheet as the bars and the key draw it: the line, its name, its colour, whether it is outlined. */
@@ -4916,56 +5142,64 @@ final class BankScreen {
        city's preferred. The old lines are under "details".
        ===================================================================== */
 
-    void capitalPage(VBox page) {
-        Bank bank = ui.game.getBank();
-        // Kept (KP5): each card is a scope of its own.
+    /**
+     * Its capital and its owners, the third part of Its books' Picture (UX22, mockup 11): both ratios on their bands, what it does with its
+     * profit and how its equity moved, then - on the wide page, in its own column - its owners, its rescues and the city's preferred; in the
+     * panel its owners and its record are docked beside it (booksPicture), and the preferred stays here.
+     */
+    VBox capitalPart(Bank bank) {
         boolean narrow = ui.narrowNow();
+        VBox part = Kept.column(Palette.GAP);
+        // Kept (KP5): each card is a scope of its own.
         // UX12: the cards one under another in the panel, side by side on the wide page.
         VBox risk = Kept.scope("risk-weighted", () -> gaugeCard(bank, false)), lever = Kept.scope("leverage", () -> gaugeCard(bank, true));
-        page.getChildren().add(narrow ? PanelPieces.cards(true, 1, List.of(risk, lever)) : row(risk, lever));
+        part.getChildren().add(narrow ? PanelPieces.cards(true, 1, List.of(risk, lever)) : row(risk, lever));
         VBox payout = Kept.scope("payout", () -> payoutCard(bank)), moved = Kept.scope("equity moved", () -> equityMovedCard(bank));
-        page.getChildren().add(narrow ? PanelPieces.cards(true, 1, List.of(payout, moved)) : row(payout, moved));
-        VBox owners = Kept.scope("owners", () -> narrow ? ownersPanel(bank)
-                : ui.sectorScreen.ownersCard(Equity.BANK, bank.equity(), bank.getNetIncome(), true));
-        HBox stake = Kept.scope("stake", () -> {
-            HBox st = Kept.row(Palette.GAP, chip("the city's stake " + share1(ui.game.cityStakeInBank()), Palette.MONEY),
-                    muted("its fund's shares, in the rescue book"), infoButton(STAKE_INFO, true));
-            st.setAlignment(Pos.CENTER_LEFT);
-            return st;
-        });
+        part.getChildren().add(narrow ? PanelPieces.cards(true, 1, List.of(payout, moved)) : row(payout, moved));
+        if (narrow) {
+            VBox price = Kept.scope("share price", this::sharePriceCard);
+            if (price != null) part.getChildren().add(price);
+            if (preferredHasHistory(bank)) part.getChildren().add(Kept.scope("preferred", () -> preferredCard(bank)));
+            return part;
+        }
+        VBox owners = Kept.scope("owners", () -> ui.sectorScreen.ownersCard(Equity.BANK, bank.equity(), bank.getNetIncome(), true));
+        HBox stake = Kept.scope("stake", this::stakeRow);
         if (owners != null) {
             owners.setMaxWidth(Double.MAX_VALUE);
             owners.setPrefWidth(Region.USE_COMPUTED_SIZE);
             owners.getChildren().add(stake);
-            page.getChildren().add(owners);
+            part.getChildren().add(owners);
         } else {
-            page.getChildren().add(Kept.scope("no owners", () ->
+            part.getChildren().add(Kept.scope("no owners", () ->
                     card(cardHead(Icons.STAFF, Palette.MONEY, "ITS OWNERS", null, null), line("No shares in issue yet."), stake)));
         }
         VBox rescues = Kept.scope("rescues", () -> rescuesCard(bank));
         targets.put(RESCUES, rescues);
-        page.getChildren().add(preferredHasHistory(bank)
-                ? Kept.scope("rescues and preferred", () -> narrow
-                        ? PanelPieces.cards(true, 1, List.of(rescues, Kept.scope("preferred", () -> preferredCard(bank))))
-                        : row(rescues, Kept.scope("preferred", () -> preferredCard(bank))))
+        part.getChildren().add(preferredHasHistory(bank)
+                ? Kept.scope("rescues and preferred", () -> row(rescues, Kept.scope("preferred", () -> preferredCard(bank))))
                 : rescues);
-        if (narrow) {
-            page.getChildren().add(Kept.scope("details", () -> openWide(
-                    "its capital, against everything it has lent, what it does with its profit, how its equity moved, its rescues "
-                            + "and the city's preferred, line by line", "capital:lines")));
-            return;
-        }
-        VBox lines = fold("capital:lines", "its capital, against everything it has lent, what it does with its profit, "
-                + "how its equity moved, its rescues and the city's preferred, line by line", () -> capitalLines(bank));
-        targets.put(DETAILS, lines);
-        page.getChildren().add(lines);
+        return part;
     }
 
-    /** ITS OWNERS in the panel (UX12): who holds the shares, the market as figures in two rows, the price chart at the card's width; the order book is the wide page's. */
-    private VBox ownersPanel(Bank bank) {
+    /** The city's stake in the bank as a line: a chip, what it is and its (i) (Capital 2002). */
+    private HBox stakeRow() {
+        HBox st = Kept.row(Palette.GAP, chip("the city's stake " + share1(ui.game.cityStakeInBank()), Palette.MONEY),
+                muted("its fund's shares, in the rescue book"), infoButton(STAKE_INFO, true));
+        st.setAlignment(Pos.CENTER_LEFT);
+        return st;
+    }
+
+    /**
+     * ITS OWNERS docked beside the panel (UX22, mockup 11; a card of Capital & owners in the panel until then): who holds the shares, the market as
+     * figures in two rows, the price chart at the card's width, and the city's stake; the order book is the wide page's.
+     */
+    VBox ownersDock(Bank bank) {
         int company = Equity.BANK;
         Equity register = ui.game.getEquity();
-        if (register.getShares(company) <= 0) return null;
+        if (register.getShares(company) <= 0) {
+            return PanelPieces.dockCard(Icons.PIE, Palette.MONEY, "ITS OWNERS", null, true,
+                    line("No shares in issue yet."), Kept.scope("stake", this::stakeRow));
+        }
         Exchange market = ui.game.getExchange();
         double abroad = register.foreignShare(company), home = Math.max(0, 1 - abroad - register.deskShare(company));
         SegmentBar held = segmentBar(List.of(
@@ -5013,20 +5247,42 @@ final class BankScreen {
                 + " · last " + (market.hasTraded(company) ? unitPrice(shareBook.lastPrice()) + ", traded "
                 + CityCalendar.format(shareBook.lastTradeMonth()) : "none, it has not traded yet");
 
-        VBox c = card(cardHead(Icons.STAFF, Palette.MONEY, "ITS OWNERS", ui.sectorScreen.ownersPolicy(company), null),
-                held, key, Kept.scope("figures", () -> PanelPieces.figures(figures)), PanelPieces.note(book, Palette.TEXT_MUTED));
+        // Two across: the dock is 392 px, and four figures of the panel's row do not fit in it.
+        List<Node> body = new ArrayList<>(List.of(held, key, Kept.scope("figures", () -> {
+            VBox rows = Kept.column(8);
+            for (int i = 0; i < figures.size(); i += 2) {
+                List<PanelPieces.Figure> two = figures.subList(i, Math.min(i + 2, figures.size()));
+                rows.getChildren().add(Kept.scope("two:" + i, () -> PanelPieces.figures(two)));
+            }
+            return rows;
+        }), PanelPieces.note(book, Palette.TEXT_MUTED)));
         if (!market.isOpen()) {
-            c.getChildren().add(Kept.scope("desk closed", () -> PanelPieces.note("The bank's desk is not posting: it has no capital to trade with. "
+            body.add(Kept.scope("desk closed", () -> PanelPieces.note("The bank's desk is not posting: it has no capital to trade with. "
                     + "Everybody else still can, and a seller with no buyer waits.", Palette.TEXT_MUTED)));
         }
         double split = market.getSplit(company);
         if (split > 1) {
-            c.getChildren().add(Kept.scope("split", () -> PanelPieces.note(String.format("Split %,.0f for one this month: every holder's count by %,.0f, "
+            body.add(Kept.scope("split", () -> PanelPieces.note(String.format("Split %,.0f for one this month: every holder's count by %,.0f, "
                     + "the price by the inverse.", split, split), Palette.TEXT_MUTED)));
         } else if (split > 0) {
-            c.getChildren().add(Kept.scope("consolidated", () -> PanelPieces.note(String.format("Consolidated one for %,.0f this month: every "
+            body.add(Kept.scope("consolidated", () -> PanelPieces.note(String.format("Consolidated one for %,.0f this month: every "
                     + "holder's count by the inverse, the price by %,.0f.", 1 / split, 1 / split), Palette.TEXT_MUTED)));
         }
+        body.add(Kept.scope("stake", this::stakeRow));
+        return PanelPieces.dockCard(Icons.PIE, Palette.MONEY, "ITS OWNERS", Kept.scope("info", () -> infoButton(ui.sectorScreen.ownersPolicy(company), true)),
+                true, body.toArray(new Node[0]));
+    }
+
+    /**
+     * WHAT A SHARE HAS BEEN WORTH, on the panel's page under the capital (UX22): the quote against what the register reckons, and the way to the order
+     * book. The owners' dock is 392 px and a chart is the panel's card wide, so these two stand on the page and not in the dock; null with no shares or no price yet.
+     */
+    VBox sharePriceCard() {
+        int company = Equity.BANK;
+        Equity register = ui.game.getEquity();
+        if (register.getShares(company) <= 0) return null;
+        Exchange market = ui.game.getExchange();
+        VBox c = card(cardHead(Icons.PIE, Palette.MONEY, "ITS SHARE", null, null));
         HistorySave h = ui.game.getHistorySave();
         String name = Equity.COMPANIES[company];
         double[] quoted = h.aligned(HistorySave.priceKey(name)), worth = h.aligned(HistorySave.valueKey(name));
@@ -5223,32 +5479,51 @@ final class BankScreen {
             + "city pays. It reopens the same month.";
 
     VBox rescuesCard(Bank bank) {
+        VBox c = headed(ui.narrowNow(), Icons.ALERT, Palette.MONEY, "RESCUES", RESCUES_INFO, Kept.scope("decision", this::bankDecisionChip));
+        c.getChildren().addAll(rescueLines(bank, ui.narrowNow()));
+        return c;
+    }
+
+    /**
+     * ITS RECORD docked beside the panel (UX22, mockup 11; the rescues' card of Capital & owners in the panel until then): what it has been
+     * rescued for, with the month's decision, and the resolutions, as the wide page's rescues card says them.
+     */
+    VBox recordDock(Bank bank) {
+        List<Node> body = new ArrayList<>();
+        Label decision = Kept.scope("decision", this::bankDecisionChip);
+        if (decision != null) body.add(decision);
+        body.addAll(rescueLines(bank, true));
+        return PanelPieces.dockCard(Icons.LIFEBUOY, Palette.MONEY, "ITS RECORD", Kept.scope("info", () -> infoButton(RESCUES_INFO, true)), true,
+                body.toArray(new Node[0]));
+    }
+
+    /** The rescues' lines, for the card and the dock: times it has failed, what the city paid, what its creditors absorbed and the last five resolutions. */
+    private List<Node> rescueLines(Bank bank, boolean narrow) {
         java.util.List<TreasuryFund.Resolution> all = ui.game.getFund().getResolutions();
-        // Kept (KP5): the chip, the creditors' line and the resolutions, a number that changes, each in a scope of its own.
-        boolean narrow = ui.narrowNow();
-        VBox c = headed(narrow, Icons.ALERT, Palette.MONEY, "RESCUES", RESCUES_INFO, Kept.scope("decision", this::bankDecisionChip));
+        // Kept (KP5): the creditors' line and the resolutions, a number that changes, each in a scope of its own.
+        List<Node> out = new ArrayList<>();
         if (narrow && bank.getFailures() == 0 && bank.getBailoutsLifetime() < NOTHING) {
             // UX12: a bank that has never failed has one line, not two rows of nothing.
-            c.getChildren().add(Kept.scope("never", () -> line("It has not failed: the city has paid nothing to rescue it.")));
+            out.add(Kept.scope("never", () -> line("It has not failed: the city has paid nothing to rescue it.")));
         } else {
-            c.getChildren().add(cardLine("Times it has failed", String.valueOf(bank.getFailures()), bank.getFailures() > 0 ? Palette.BAD : null));
-            c.getChildren().add(cardLine("What the city has paid to rescue it", mFull(bank.getBailoutsLifetime()), null));
+            out.add(cardLine("Times it has failed", String.valueOf(bank.getFailures()), bank.getFailures() > 0 ? Palette.BAD : null));
+            out.add(cardLine("What the city has paid to rescue it", mFull(bank.getBailoutsLifetime()), null));
         }
         if (bank.getResolutionLoss() > 0) {
-            c.getChildren().add(Kept.scope("creditors", () ->
+            out.add(Kept.scope("creditors", () ->
                     cardLine("What its creditors absorbed, before 0.7.14", mFull(bank.getResolutionLoss()), Palette.BAD)));
         }
         Kept.scope("resolutions", () -> {
             for (int i = all.size() - 1; i >= 0 && i >= all.size() - 5; i--) {
                 TreasuryFund.Resolution r = all.get(i);
-                c.getChildren().add(cardLine(CityCalendar.format(r.month()),
+                out.add(cardLine(CityCalendar.format(r.month()),
                         String.format("%s paid (%s from cash, %s advanced) · owners lost %s",
                                 m(r.paid()), m(r.fromCash()), m(r.advanced()), m(r.ownersLost())), Palette.TEXT_MUTED));
             }
         });
-        if (all.size() > 5) c.getChildren().add(Kept.scope("earlier", () ->
+        if (all.size() > 5) out.add(Kept.scope("earlier", () ->
                 muted((all.size() - 5) + " earlier resolution(s) are in the treasury journal.")));
-        return c;
+        return out;
     }
 
     /** The bank's first decision this month, in the order they were made - a rescue, the preferred offer - as a chip (the spec's section 5), or null. */

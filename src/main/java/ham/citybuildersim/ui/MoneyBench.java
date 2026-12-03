@@ -17,6 +17,7 @@ import javafx.scene.control.Slider;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.shape.Shape;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
@@ -55,12 +56,11 @@ public final class MoneyBench {
         frame = new FrameBench(g);
     }
 
-    /** Every page of the two tabs: the Bank's bond market, the commercial bank's (its two with a Statement, both ways), the central bank's, Trade's, and the first partner's. */
+    /** Every page of the two tabs: the Bank's bond market, the commercial bank's (Its books both ways, Picture and Statement), the central bank's, Trade's, and the first partner's. */
     public List<String> pages() {
         List<String> out = new ArrayList<>(List.of("bonds", "bank/" + BankScreen.OVERVIEW));
         for (String p : BankScreen.BANK_PAGE_NAMES) out.add("bank/" + p);
-        out.add("bank/Profit/statement");
-        out.add("bank/Balance sheet/statement");
+        out.add("bank/" + BankScreen.BOOKS + "/statement");
         for (String p : CentralBankScreen.PAGES) out.add("central/" + p);
         for (String p : TradeScreen.PAGES) out.add("trade/" + p);
         out.add("trade/nation");
@@ -463,6 +463,191 @@ public final class MoneyBench {
             if (done[0] || !(n instanceof Button k) || !(n.getParent() instanceof FlowPane) || !words.equals(k.getText())) return;
             done[0] = true;
             k.fire();
+        }));
+        return done[0];
+    }
+
+    /* ----- the commercial bank's Its books, Picture | Statement (UX22) ----- */
+
+    /** The page an old name of the commercial bank's is on (Profit, Balance sheet and Capital & owners are Its books), and the part of it a door by that name lands on. */
+    public static String pageOf(String name) { return BankScreen.pageOf(name); }
+    public static String partOf(String name) { return BankScreen.partOf(name); }
+
+    /** Its books' three parts as the jump chips land on them, and the page's own name. */
+    public static final String BOOKS = BankScreen.BOOKS, PROFIT_PART = BankScreen.PROFIT_PART, SHEET_PART = BankScreen.SHEET_PART, CAPITAL_PART = BankScreen.CAPITAL_PART;
+
+    /** The dock Its books' Picture docks its cards under. */
+    public static final String BOOKS_DOCK = BankScreen.BOOKS_DOCK;
+
+    /** The words of the jump chips over the Picture and over the Statement, and the heads of the two statements' comparison column. */
+    public static final List<String> PICTURE_JUMPS = List.of(BankScreen.PICTURE_JUMPS), STATEMENT_JUMPS = List.of(BankScreen.STATEMENT_JUMPS);
+    public static final String LAST_MONTH = BankScreen.LAST_MONTH, A_YEAR_AGO = BankScreen.A_YEAR_AGO;
+
+    /** The keys of the two statements' "lines at nothing". */
+    public static final String NIL_INCOME = BankScreen.NIL_INCOME, NIL_SHEET = BankScreen.NIL_SHEET;
+
+    /** How faint a line at nothing is drawn when it is shown: the model's own constant for it, StatementView's. */
+    public static final double AT_NOTHING = StatementView.AT_NOTHING;
+
+    /** The names of the Overview's doors, in its order. */
+    public List<String> doors() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            for (BankScreen.PageCard p : frame.ui.bankScreen.pageCards()) out.add(p.name());
+            return out;
+        });
+    }
+
+    /** Whether the top of one of Its books' parts stands in the window of the page's scroller: where a jump chip or a door lands. */
+    public boolean partInView(String part) throws Exception { return dialInView(part); }
+
+    /** The view the switch is on: whether it is the Statement. */
+    public boolean statementView() throws Exception { return FollowBench.fx(() -> frame.ui.sectorScreen.statementView); }
+
+    /** Which part the jump chips have lit. */
+    public String partLit() throws Exception { return FollowBench.fx(() -> frame.ui.bankScreen.booksPart); }
+
+    /** The switch's segment pressed, as a click on it would (BankScreen.pickView). */
+    public void pickView(boolean statement) throws Exception { act(() -> frame.ui.bankScreen.pickView(statement)); }
+
+    /** Whether a statement's "lines at nothing" is open (its key in the screen's open set). */
+    public boolean nilOpen(String key) throws Exception { return FollowBench.fx(() -> frame.ui.bankScreen.openLines.contains(key)); }
+
+    /** The id of every statement row on the page, in the order drawn. */
+    public List<String> rowIds() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            every(frame.ui.frame.sheet, n -> { if (n.getProperties().get(StatementView.ROW_ID) instanceof String id) out.add(id); });
+            return out;
+        });
+    }
+
+    /** The words of the first row on the page that has this id, in the order they are laid: its note, its label, then its figures; its opacity first, as "0.45" or "1". */
+    public List<String> rowWords(String id) throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            Node[] row = {null};
+            every(frame.ui.frame.sheet, n -> { if (row[0] == null && id.equals(n.getProperties().get(StatementView.ROW_ID))) row[0] = n; });
+            if (row[0] == null) return out;
+            out.add(String.valueOf(row[0].getOpacity()));
+            every(row[0], n -> { if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText()); });
+            return out;
+        });
+    }
+
+    /** The nth button of the page whose words start so (a "lines at nothing" fold), pressed; false with none. */
+    public boolean pressButton(String starts, int nth) throws Exception {
+        boolean[] done = {false};
+        act(() -> {
+            int[] seen = {0};
+            every(frame.ui.frame.sheet, n -> {
+                if (done[0] || !(n instanceof Button k) || k.getText() == null || !k.getText().startsWith(starts)) return;
+                if (seen[0]++ != nth) return;
+                done[0] = true;
+                k.fire();
+            });
+        });
+        return done[0];
+    }
+
+    /** Every Sankey the page draws, or the dock draws, as it was handed to its pane. */
+    public List<ham.citybuildersim.Sankey> sankeys(boolean docked) throws Exception {
+        return FollowBench.fx(() -> {
+            List<ham.citybuildersim.Sankey> out = new ArrayList<>();
+            every(docked ? frame.ui.frame.dock.box : frame.ui.frame.sheet, n -> { if (n instanceof SankeyPane p) out.add(p.sankey()); });
+            return out;
+        });
+    }
+
+    /** What the first Sankey on the page, or in the dock, has painted: its bands, boxes and labels (the pane's own parts). */
+    public int sankeyParts(boolean docked) throws Exception {
+        return FollowBench.fx(() -> {
+            int[] n = {0};
+            boolean[] got = {false};
+            every(docked ? frame.ui.frame.dock.box : frame.ui.frame.sheet, x -> { if (!got[0] && x instanceof SankeyPane p) { got[0] = true; n[0] = KeptBench.partsOf(p).size(); } });
+            return n[0];
+        });
+    }
+
+    /** A capital ratio's gauge as the page measures it: {the ratio, its minimum, its target, the top of its band}, and the colour of its figure; the leverage ratio's or the risk-weighted. */
+    public double[] gaugeLines(boolean leverage) throws Exception {
+        return FollowBench.fx(() -> {
+            BankScreen.Gauge g = frame.ui.bankScreen.measureGauge(leverage);
+            return new double[] {g.value(), g.min(), g.target(), g.top()};
+        });
+    }
+    public String gaugeTone(boolean leverage) throws Exception { return FollowBench.fx(() -> frame.ui.bankScreen.measureGauge(leverage).tone()); }
+    public String gaugeFigure(boolean leverage) throws Exception { return FollowBench.fx(() -> frame.ui.bankScreen.measureGauge(leverage).figure()); }
+
+    /** What is wrong with the cards docked beside the panel: words cut short, words over words, and ink past the dock's side. */
+    public List<String> dockFaults() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            VBox box = frame.ui.frame.dock.box;
+            box.applyCss();
+            box.layout();
+            Bounds side = box.localToScene(box.getLayoutBounds());
+            List<Text> texts = new ArrayList<>();
+            every(box, n -> {
+                if (n instanceof Text t && t.getText() != null && !t.getText().isBlank()) texts.add(t);
+                boolean ink = n instanceof Text || n instanceof Shape s && (s.getFill() != null || s.getStroke() != null) || n instanceof javafx.scene.canvas.Canvas;
+                if (!ink || clipped(n) || side.getWidth() <= 0) return;
+                Bounds b = n.localToScene(n.getLayoutBounds());
+                if (b.getWidth() > 0 && (b.getMaxX() > side.getMaxX() + EDGE || b.getMinX() < side.getMinX() - EDGE)) out.add("past the dock: " + name(n));
+            });
+            every(box, n -> {
+                if (!(n instanceof Label l) || l.getText() == null || l.getText().isBlank()) return;
+                for (Node c : l.getChildrenUnmodifiable()) {
+                    if (c instanceof Text t && !flat(t.getText()).equals(flat(l.getText()))) out.add("cut short: \"" + t.getText() + "\" of \"" + l.getText() + "\"");
+                }
+            });
+            over(texts, out);
+            return out;
+        });
+    }
+
+    /** A gauge's key line as the page says it: the minimum, the target and the top of its band. */
+    public String gaugeKey(boolean leverage) throws Exception { return FollowBench.fx(() -> frame.ui.bankScreen.measureGauge(leverage).key()); }
+
+    /** A fold of the Bank opened by its key, as a click on it would, the page drawn again. */
+    public void openFold(String key) throws Exception {
+        act(() -> {
+            frame.ui.bankScreen.openLines.add(key);
+            frame.ui.bankScreen.showBankMenu();
+        });
+    }
+
+    /**
+     * The id of every row of the bank's income statement (`income`) or of its statement of financial position that the statement keeps:
+     * StatementView.nil() reads each against the comparison column the statement always has. `all` lists every row of the table instead.
+     */
+    public List<String> statementRows(boolean income, boolean all) throws Exception {
+        return FollowBench.fx(() -> {
+            ham.citybuildersim.Bank bank = g.getBank();
+            ham.citybuildersim.SectorStatements.Table t = income ? ham.citybuildersim.SectorStatements.bankIncome(bank)
+                    : ham.citybuildersim.SectorStatements.bankSheet(bank);
+            StatementView.Columns c = new StatementView.Columns(true, false, false, null);
+            ham.citybuildersim.Formats.Unit unit = ham.citybuildersim.SectorStatements.unit(t);
+            List<String> out = new ArrayList<>();
+            for (ham.citybuildersim.SectorStatements.Row r : t.rows()) {
+                if (all || r.shown() && !StatementView.nil(r, t, c, unit)) out.add(r.id());
+            }
+            return out;
+        });
+    }
+
+    /** A figure as the statement writes it, in the one unit the table's largest needs: what a drawn row says. */
+    public static String figure(ham.citybuildersim.SectorStatements.Table t, double thousands) {
+        return StatementView.figure(thousands, ham.citybuildersim.SectorStatements.unit(t));
+    }
+
+    /** A node of the first Sankey on the page tapped, as a click on it would; false with no Sankey there. */
+    public boolean tapSankey(String key) throws Exception {
+        boolean[] done = {false};
+        act(() -> every(frame.ui.frame.sheet, n -> {
+            if (done[0] || !(n instanceof SankeyPane p)) return;
+            done[0] = true;
+            KeptBench.sankeyClick(p, key, 1);
         }));
         return done[0];
     }

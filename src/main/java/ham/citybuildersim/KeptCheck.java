@@ -4225,9 +4225,17 @@ public class KeptCheck {
        it - then the pictures on them, the count-up the clock allows, the boxes a player types in, the hover, and what it costs.
        ===================================================================== */
 
-    /** The Bank tab's pages that have two views, a Summary and a Statement. */
+    /** The Bank tab's pages that have two views, a Picture and a Statement: Its books (UX22; Profit and Balance sheet had a Summary and a Statement each). */
     private static boolean twoViews(String page) {
-        return page.equals("Profit") || page.equals("Balance sheet");
+        return page.equals("Its books");
+    }
+
+    /**
+     * The old pages that are parts of Its books (UX22) have their folds in its Statement view (wide): a check that opens one opens the page in
+     * that view. The name is the part's, and the page is Its books whichever it is.
+     */
+    private static boolean onStatement(String page) {
+        return page.equals("Profit") || page.equals("Balance sheet") || page.equals("Capital & owners");
     }
 
     /** The hand that opens a Bank page, in a view (the Overview when `page` is null). */
@@ -4255,14 +4263,14 @@ public class KeptCheck {
             bench.speed(0);
             return null;
         });
-        final String profit = "Profit", sheet = "Balance sheet";
+        // (UX22) Profit and Balance sheet are the one page Its books: its Picture, and its Statement, which holds both statements.
+        final String profit = "Its books";
         KeptBench.Page overview = fx(bench::bank);
-        KeptBench.Page profitSummary = fx(() -> bench.bank("the Bank's Profit page", "pages", profit, false));
-        KeptBench.Page profitStatement = fx(() -> bench.bank("the Bank's Profit page as a statement", "pages", profit, true));
-        KeptBench.Page sheetStatement = fx(() -> bench.bank("the Bank's Balance sheet as a statement", "pages", sheet, true));
+        KeptBench.Page profitSummary = fx(() -> bench.bank("the Bank's Its books page", "pages", profit, false));
+        KeptBench.Page profitStatement = fx(() -> bench.bank("the Bank's Its books page as a statement", "pages", profit, true));
         pageKeptCaused(g, bench, overview, 55);
         pageKeptCaused(g, bench, profitSummary, 55);
-        for (KeptBench.Page p : List.of(overview, profitSummary, profitStatement, sheetStatement)) {
+        for (KeptBench.Page p : List.of(overview, profitSummary, profitStatement)) {
             arrive(bench, p);
             pageShows(g, bench, p, 56);
         }
@@ -4282,7 +4290,7 @@ public class KeptCheck {
         List<Choice> folds = new ArrayList<>();
         for (String[] row : BANK_FOLDS) {
             String page = row[0], fold = row[1];
-            folds.add(choice(page + " page", bankOn(page, false)));
+            folds.add(choice(page + " page", bankOn(page, onStatement(page))));
             // (The Lending page's fold of the businesses' bonds it holds is empty in a bank that holds none: it adds nothing there, and is opened all the same.)
             folds.add(new Choice(page + ": the fold " + fold + " opened", b -> { b.bankLine(fold, true); return null; }, !fold.equals("lending:bonds")));
             if (row.length > 2) {
@@ -4302,16 +4310,14 @@ public class KeptCheck {
 
         // The waterfall's year, on and off; the statement view's two columns, off and on.
         List<Choice> views = new ArrayList<>();
-        views.add(choice("Profit page", bankOn(profit, false)));
+        views.add(choice("Its books page", bankOn(profit, false)));
         views.add(choice("the waterfall on the last twelve months", b -> { b.bankYear(true); return null; }));
         views.add(choice("the waterfall on this month again", b -> { b.bankYear(false); return null; }));
-        views.add(choice("the Profit statement", bankOn(profit, true)));
+        views.add(choice("the Its books statement", bankOn(profit, true)));
         views.add(choice("the change column off", b -> { b.sectorsColumns(false, true); return null; }));
         views.add(choice("...the common-size column off too", b -> { b.sectorsColumns(false, false); return null; }));
         views.add(choice("...both on again", b -> { b.sectorsColumns(true, true); return null; }));
-        views.add(choice("the Balance sheet statement", bankOn(sheet, true)));
-        views.add(choice("...its change column off", b -> { b.sectorsColumns(false, true); return null; }));
-        views.add(choice("...both on again", b -> { b.sectorsColumns(true, true); return null; }));
+        // (The Balance sheet statement's two column toggles are the Its books statement's: the sheet is its second statement, on the same toolbar state.)
         pageReshapedCaused(g, bench, tab, 57, views);
         // Foreign money in the bank (the Funding page's alert and its part of the bar): its hot money is rebuilt each month from the capital flows
         // (Bank.setForeignDeposits), so it is put there by hand, the page drawn kept and built new, and the month after, without. Printed, not asserted: in a
@@ -4366,9 +4372,9 @@ public class KeptCheck {
     static void bankPicks(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 57: a chip picked lands at the top of its page ---");
         KeptBench.Page overview = fx(bench::bank);
-        KeptBench.Page profit = fx(() -> bench.bank("the Bank's Profit page", "pages", "Profit", false));
+        KeptBench.Page profit = fx(() -> bench.bank("the Bank's Its books page", "pages", "Its books", false));
         for (KeptBench.Page page : List.of(overview, profit)) {
-            final String chip = page == overview ? "Overview" : "Profit";
+            final String chip = page == overview ? "Overview" : "Its books";
             Object[] r = fx(() -> {
                 bench.home(page);
                 if (page == profit) bench.bankLine("profit:statement", true);
@@ -4419,7 +4425,7 @@ public class KeptCheck {
             bench.bankPick("Overview");
             bench.passes();
             double overviewAt = bench.pageScroller().getVvalue();
-            bench.bankPick("Profit");
+            bench.bankPick("Its books");
             bench.passes();
             bench.pageScroller().setVvalue(.6);
             bench.bankPickView(true);
@@ -4621,7 +4627,7 @@ public class KeptCheck {
             fx(() -> {
                 for (KeptBench b : List.of(on, off)) {
                     // UX12: the page that measures the bank's capital, since the central bank's pages carry no card of the commercial bank's.
-                    KeptBench.Page page = b.bank("held offer capital", "page", "Capital & owners", false);
+                    KeptBench.Page page = b.bank("held offer capital", "page", "Its books", false);
                     b.home(page); b.clock(false, null); b.speed(0); b.showBank(); b.settle();
                 }
                 return null;
@@ -6381,7 +6387,7 @@ public class KeptCheck {
         double ask = fx(() -> Math.max(g.minimumIssueSize() * 4, g.getCash() / 6));
         List<Spot> spots = new ArrayList<>();
         spots.add(new Spot("the Bank Overview", fx(bench::bank), b -> null));
-        for (String page : List.of("Profit", "Balance sheet", "Lending", "Funding", "Capital & owners", "History")) {
+        for (String page : List.of("Its books", "Lending", "Funding", "History")) {
             spots.add(new Spot("the Bank's " + page + " page", fx(() -> bench.bank("the Bank's " + page + " page", "pages", page, false)), b -> null));
         }
         spots.add(new Spot("the Finances hub", fx(bench::finances), b -> null));
@@ -7178,7 +7184,7 @@ public class KeptCheck {
         int countingRungs = 0;
         for (double speed : ladder) if (speed <= top) countingRungs++;
         System.out.printf("  the ladder has %d rungs, %d of them at or under COUNT_UP_TOP (%.0fx)%n", ladder.length, countingRungs, top);
-        String[][] views = {{"bank", null, "the Bank Overview's PROFIT pop and capital gauge"}, {"bank", "Profit", "the Profit page's status strip"},
+        String[][] views = {{"bank", null, "the Bank Overview's PROFIT pop and capital gauge"}, {"bank", "Its books", "the Its books page's status strip"},
                 {"fund", null, "the fund's worth and a payment"}};
         for (String[] view : views) {
             boolean bankView = view[0].equals("bank");
@@ -8379,7 +8385,7 @@ public class KeptCheck {
                 books.add(choice(p + ", wide", b -> { b.narrow(false); return null; }));
                 books.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
             }
-            books.add(choice("Profit page", bankOn("Profit", false)));
+            books.add(choice("Its books page", bankOn("Its books", false)));
             books.add(choice("the waterfall on the last twelve months", b -> { b.bankYear(true); return null; }));
             books.add(choice("the waterfall on this month again", b -> { b.bankYear(false); return null; }));
             books.add(choice("the Overview again", bankOn(null, false)));
@@ -11038,7 +11044,7 @@ public class KeptCheck {
         for (String page : KeptBench.bankPages()) {
             nothingSet(bench, fx(() -> bench.bank("the page", "pages", page, false)), "the Bank's " + page + " page");
         }
-        for (String page : new String[]{"Profit", "Balance sheet"}) {
+        for (String page : new String[]{"Its books"}) {
             nothingSet(bench, fx(() -> bench.bank("the page", "pages", page, true)), "the Bank's " + page + " page as a statement");
         }
         letGo(bench, KeptBench::forgetBank);

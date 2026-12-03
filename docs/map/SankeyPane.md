@@ -26,7 +26,7 @@
 
 **Uses:** [Sankey](Sankey.md) (42), [Kept](Kept.md) (28), [Palette](Palette.md) (28), [Formats](Formats.md) (2), [SectorScreen](SectorScreen.md) (2), [PanelPieces](PanelPieces.md) (1), [Money](Money.md) (1)
 
-**Used by (6):** [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [SankeyCheck](SankeyCheck.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorScreen](SectorScreen.md), [TradeScreen](TradeScreen.md)
+**Used by (7):** [BankScreen](BankScreen.md), [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [SankeyCheck](SankeyCheck.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorScreen](SectorScreen.md), [TradeScreen](TradeScreen.md)
 
 ## Sections
 

@@ -25,7 +25,7 @@
 
 **Uses:** [Sankey](Sankey.md) (27), [SectorStatements](SectorStatements.md) (23), [Bank](Bank.md) (22), [Formats](Formats.md) (4)
 
-**Used by (1):** [SankeyCheck](SankeyCheck.md)
+**Used by (3):** [BankScreen](BankScreen.md), [MoneyPagesCheck](MoneyPagesCheck.md), [SankeyCheck](SankeyCheck.md)
 
 ## Enum constants
 
