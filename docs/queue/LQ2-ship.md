@@ -130,9 +130,11 @@ or --pick run is substituted for the required authorized re-dry.
 
 Main 0.9.263/MTI1 with TPF1/CCB1, plus records d9a529ccd, is now merged
 at 5056179fb; the orchestrator reports no model move. The native receipts
-above remain labelled main 0.9.262. At 86.02% committed memory no JVM is
-started; generated-index merge resolutions await the next regeneration.
-The fresh ALL still awaits the orchestrator's explicit box go.
+above remain labelled main 0.9.262. A guarded main-0.9.263 --fast then
+passes 0 at 12:02:05 UTC, regenerating the five affected indexes with
+zero firm/225 soft Stale findings; JVM starts wait below 80% after the
+initial 86.02% memory reading. The fresh ALL still awaits the
+orchestrator's explicit box go.
 
 MonetaryCheck's fresh native run on model 2b3680473/main 0.9.262 is
 known-only exit 3 for the existing RTS1 paid-rent line. All nine new

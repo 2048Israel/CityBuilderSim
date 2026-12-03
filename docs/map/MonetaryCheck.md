@@ -1,4 +1,4 @@
-# MonetaryCheck.java - 1,913 lines · 50 methods · 15 constants · harnesses
+# MonetaryCheck.java - 1,921 lines · 50 methods · 15 constants · harnesses
 
 `ham/citybuildersim/MonetaryCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -87,10 +87,10 @@
 | 1010 | `MonetaryCheck.ANNUAL_TIMING_LIMIT` | `.02` | Frozen before validation: twice the 0.961207-point pooled annual response, rounded up to a quarter point. |
 | 1013 | `MonetaryCheck.TRANSMISSION_FLOOR` | `.01` | Minimum annual effect: a point on pooled headline CPI (with the groceries at the shelf's floor since ASH3) and on the original common basket at grocery floors; a flat channel fails. |
 | 1016 | `MonetaryCheck.NON_SHELTER_AGREEING` | `14` | Of the sixteen declared towns, the fewest whose common-basket non-shelter effect is positive with the groceries at the shelf's floor (Call B, 2026-11-25; at the floor since ASH3); each whose observed effect is not nam... |
-| 1879 | `MonetaryCheck.WORLD_LEVEL_SET` | `1.5` | The world's price level section 5's fixture sets (WorldEconomy.shockLevel()): half again the founding's 1.0, far past the one point its premise asks. |
-| 1882 | `MonetaryCheck.PINNED_RATE` | `1.0` | The rate section 5's fixture pins the currency at (ForeignAccounts.pinRate()): one D$ to the US$, a long way from either bound. |
-| 1885 | `MonetaryCheck.FIXTURE_SHELF_RISE` | `.01` | What the fixture's shelf rises a month, a fraction: a point, so the index it strikes is not 1.000 and its year of readings reads a rate. |
-| 1888 | `MonetaryCheck.FIXTURE_RENT_RISE` | `.005` | ...and what its rent rises a month: half of that, so the two components part. |
+| 1887 | `MonetaryCheck.WORLD_LEVEL_SET` | `1.5` | The world's price level section 5's fixture sets (WorldEconomy.shockLevel()): half again the founding's 1.0, far past the one point its premise asks. |
+| 1890 | `MonetaryCheck.PINNED_RATE` | `1.0` | The rate section 5's fixture pins the currency at (ForeignAccounts.pinRate()): one D$ to the US$, a long way from either bound. |
+| 1893 | `MonetaryCheck.FIXTURE_SHELF_RISE` | `.01` | What the fixture's shelf rises a month, a fraction: a point, so the index it strikes is not 1.000 and its year of readings reads a rate. |
+| 1896 | `MonetaryCheck.FIXTURE_RENT_RISE` | `.005` | ...and what its rent rises a month: half of that, so the two components part. |
 
 ## Fields (state)
 
@@ -116,7 +116,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 61 | 1853 | **type** `public class MonetaryCheck` | Money: what a basket costs, what the world charges, and what the rate does. |
+| 61 | 1861 | **type** `public class MonetaryCheck` | Money: what a basket costs, what the world charges, and what the rate does. |
 | 66 | 1 | **type** `private record HousingStart(int month, long doors)` |  |
 | 67 | 1 | **type** `private record PaidSupply(double rentPerDoor, int stockMonths, int tradeMonths)` |  |
 | 69 | 42 | **type** `private static final class HousingTown extends Game` | Harness-only observation at acceptance; no model flow or saved order state is reconstructed. |
@@ -180,16 +180,16 @@
 | 1305 | 211 | `static void inflationFallsWithTheRate(Path root)` |  |
 | 1517 | 133 | `private static PolicyComparison policyComparison(Path root, long seed)` |  |
 
-### ANNUAL TIMING: MEASURED SUPPLY AND PRICES (LQ2) (lines 1651-1913)
+### ANNUAL TIMING: MEASURED SUPPLY AND PRICES (LQ2) (lines 1651-1921)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1654 | 7 | `private static double annualCost(BasketPrices basket, double[] quantities, double groceries)` | Prices the same native quantities, changing only the grocery price; fee prices and quantities remain their observed own-arm values. |
-| 1663 | 22 | `private static PremiumRemoval verifiedPremium(AnnualTiming timing, BasketPrices endpoint, double floor, GrocerySale paid)` | A preceding actual handover shortage must have posted an above-floor price, paid through every intervening native sale. |
-| 1686 | 33 | `private static AnnualMeasure annualMeasure(AnnualTiming timing, double originalAnnual)` |  |
-| 1720 | 7 | `private static String annualPremiumEvidence(long seed, String side, PremiumRemoval removal)` |  |
-| 1741 | 77 | `private static void annualTimingLaw(java.util.List<PolicyComparison> comparisons)` | WHY (LQ2): a timing change can move a loss-making shop's ordinary retirement across a later road/staff bottleneck. |
-| 1826 | 51 | `private static void originalHeadlineLaw(double[] inflation, PriceWindow[] prices, double[] quantities)` | ★ CBK3: investment contraction can reduce supply as well as demand (BoE 2024 transmission account, ECB Lane 2023). |
-| 1896 | 10 | `static PriceIndex basedBasket(int shoppingMonths)` | FS10: a price index put through the model's own door, PriceIndex.takeMonth(): a shelf and a rent, each month with spending on both in it (the households' 40 on food and 60 on rent, the weights the basket is struck on)... |
-| 1907 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
+| 1667 | 22 | `private static PremiumRemoval verifiedPremium(AnnualTiming timing, BasketPrices endpoint, double floor, GrocerySale paid)` | A preceding actual handover shortage must have posted an above-floor price, paid through every intervening native sale. |
+| 1690 | 33 | `private static AnnualMeasure annualMeasure(AnnualTiming timing, double originalAnnual)` |  |
+| 1724 | 7 | `private static String annualPremiumEvidence(long seed, String side, PremiumRemoval removal)` |  |
+| 1747 | 79 | `private static void annualTimingLaw(java.util.List<PolicyComparison> comparisons)` | WHY (LQ2): a timing change can move a loss-making shop's ordinary retirement across a later road/staff bottleneck. |
+| 1834 | 51 | `private static void originalHeadlineLaw(double[] inflation, PriceWindow[] prices, double[] quantities)` | ★ CBK3: investment contraction can reduce supply as well as demand (BoE 2024 transmission account, ECB Lane 2023). |
+| 1904 | 10 | `static PriceIndex basedBasket(int shoppingMonths)` | FS10: a price index put through the model's own door, PriceIndex.takeMonth(): a shelf and a rent, each month with spending on both in it (the households' 40 on food and 60 on rent, the weights the basket is struck on)... |
+| 1915 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
 

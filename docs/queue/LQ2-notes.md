@@ -2838,6 +2838,20 @@ run. The next permitted preflight must regenerate the indexes, followed
 by the already-required fresh ALL on the reserved box. The orchestrator
 has not yet sent **LQ2 re-dry go**; no box run is started.
 
+### Main 0.9.263 guarded preflight complete
+
+The queued local **--fast passes 0** on ca962dea0/main 0.9.263,
+finishing **12:02:05 UTC (08:02:05 local)**, December 3. Its JVM guard
+waits for memory headroom; recorded starts are below 80%, including
+78.748499% for Maven. No JVM starts at the earlier 86.02% reading.
+Maps regenerate and Stale reports **zero firm/225 soft** findings.
+The five generated files replace the temporary merge resolutions and
+include the reviewed annual section's comment offsets. No model or
+harness statement changes. Logs: target/LQ2-main263-fast/.
+
+The box go remains pending; no box run is started and all owned JVM
+runs have ended. The fresh ALL is still required on the reserved box.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
