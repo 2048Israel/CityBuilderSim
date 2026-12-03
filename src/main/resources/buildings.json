@@ -2985,7 +2985,7 @@
    "name": "Boutique",
    "category": "LUXURY",
    "sector": "Luxury Retail",
-   "coverage": 7,
+   "coverage": 13,
    "cashCost": 1180,
    "constructionPoints": 190,
    "constructionMaterials": 26,
@@ -2999,19 +2999,19 @@
    "land": 6000,
    "roadLoad": 8,
    "makes": {
-    "LUXURY_TRADE": 7
+    "LUXURY_TRADE": 13
    },
    "uses": {
-    "LUXURIES": 7
+    "LUXURIES": 13
    },
-   "stock": 21
+   "stock": 39
   },
   {
    "id": 70,
    "name": "Department Store",
    "category": "LUXURY",
    "sector": "Luxury Retail",
-   "coverage": 80,
+   "coverage": 149,
    "cashCost": 21600,
    "constructionPoints": 2900,
    "constructionMaterials": 560,
@@ -3026,12 +3026,12 @@
    "land": 90000,
    "roadLoad": 70,
    "makes": {
-    "LUXURY_TRADE": 80
+    "LUXURY_TRADE": 149
    },
    "uses": {
-    "LUXURIES": 80
+    "LUXURIES": 149
    },
-   "stock": 240
+   "stock": 447
   },
   {
    "id": 71,
