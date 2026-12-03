@@ -1343,7 +1343,17 @@ public class ParkingCheck {
         for (int i = 0; i < 4; i++) play(g, ALL_CARS);
         int id = form("C08").id();
         Parking.Pool p = par.pool(id);
-        check("fixture: the households' cars pass the pool's lettable bays (demand " + p.demand() + " against " + p.lettable() + ")", p.demand() > p.lettable());
+        // MA2: the fourth month was the premise, and the funded cars swing with the rents' clearing (main's own 49 at m21, 317 at m23, 122 at
+        // m24, 320 from m33); at the held world prices (the car 3% dearer, the median budget 9% lower) m22 already falls to 122. Played on until
+        // the cars pass the bays by a car: main stops at m23 as before, MA2 at m32 (129.1 against 128).
+        int played = 4;
+        while (!(p.demand() >= p.lettable() + 1) && played < MOST_MONTHS) {
+            play(g, ALL_CARS);
+            played++;
+            p = par.pool(id);
+        }
+        check("fixture: the households' cars pass the pool's lettable bays by a car or more in " + played + " months (demand " + p.demand()
+                + " against " + p.lettable() + ")", p.demand() >= p.lettable() + 1);
         // The parking month struck again on a copy of the pools, so the city's own books (Real Estate's booking, the households' bills) are untouched.
         Parking again = new Parking();
         again.restore(par.forSave());
