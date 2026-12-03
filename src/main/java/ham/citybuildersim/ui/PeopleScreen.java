@@ -639,7 +639,7 @@ final class PeopleScreen {
         }
         // A door that names a page carries that page's icon (Jerus, 12-02: a pictogram wherever a page is named).
         return switch (a.door()) {
-            case "schools" -> Pieces.doorPill("Schools", Icons.EDUCATION, Palette.ACCENT, () -> ui.servicesScreen.open("Education", ServicesScreen.OVERVIEW));
+            case "schools" -> Pieces.doorPill("Schools", Icons.SCHOOLHOUSE, Palette.ACCENT, () -> ui.servicesScreen.open("Education", ServicesScreen.SCHOOLS));
             case "death" -> Pieces.doorPill("Death care", Icons.DEATH, Palette.ACCENT, () -> ui.servicesScreen.open("Health", "Death care"));
             case "health" -> Pieces.doorPill("Services › Health", Icons.HEALTH, Palette.ACCENT, () -> ui.servicesScreen.open("Health", ServicesScreen.OVERVIEW));
             default -> Pieces.doorPill("Household money", Icons.COIN, Palette.ACCENT, this::showHouseholdMenu);

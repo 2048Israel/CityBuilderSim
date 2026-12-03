@@ -92,8 +92,7 @@ final class ServicesScreen {
                     new String[] {OVERVIEW, "General care", "Childcare", "Senior care",
                                   "Death care"}),
             new ServiceArea("Education",
-                    new String[] {OVERVIEW, "Basic ladder", "College", "University",
-                                  "Professions", BOOKS}),
+                    new String[] {OVERVIEW, SCHOOLS, AFTER_SCHOOL}),
             new ServiceArea("Utilities",
                     new String[] {OVERVIEW, BOOKS}),
             new ServiceArea("Safety",
@@ -152,6 +151,7 @@ final class ServicesScreen {
 
     void showServicesStatsMenu() {
         ServiceArea area = currentArea();
+        servicePage = homeOf(serviceArea, servicePage);
 
         // A page name left over from another area would render nothing at all,
         // so the second strip always falls back to its own first entry.
@@ -220,8 +220,8 @@ final class ServicesScreen {
 
         VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::head),
                 Kept.scope("systems", () -> areaStrip(all, events)), pages);
-        // Health's overview and care pages open on their own head (UX20); its books sheet keeps the four figures over it.
-        if (!"Health".equals(serviceArea) || BOOKS.equals(servicePage)) frame.getChildren().add(2, Kept.scope("figures", () -> areaVitals(all)));
+        // Health's and Education's pages open on their own head (UX20); their books sheets keep the four figures over them.
+        if (!("Health".equals(serviceArea) || "Education".equals(serviceArea)) || BOOKS.equals(servicePage)) frame.getChildren().add(2, Kept.scope("figures", () -> areaVitals(all)));
         frame.setMaxWidth(PAGE_WIDE);
         frame.setFillWidth(true);
         Pieces.pad(frame, Pieces.FRAME_ROOM);
@@ -270,7 +270,7 @@ final class ServicesScreen {
     /** One system on one of its pages, at the top of it (0.7.28): every door into Services - the left panel's OFF SICK, Build's "why ›", a card, a part of a bar. */
     void open(String area, String page) {
         serviceArea = area;
-        servicePage = page;
+        servicePage = homeOf(area, page);
         ui.innerScrollAt.remove("showServicesStatsMenu:body");
         atTop = true;
         showServicesStatsMenu();
@@ -289,9 +289,7 @@ final class ServicesScreen {
             case DEATH: case PLOTS:
                 return new String[] {"Health", "Death care"};
             case SCHOOL:
-                return new String[] {"Education", m.school().isBasic() ? "Basic ladder"
-                        : m.school() == EducationType.COLLEGE ? "College"
-                        : m.school() == EducationType.UNIVERSITY ? "University" : "Professions"};
+                return new String[] {"Education", m.school().isBasic() ? SCHOOLS : AFTER_SCHOOL};
             case POLICE:
                 return new String[] {"Safety", "Police"};
             case CELLS:
@@ -1725,9 +1723,9 @@ final class ServicesScreen {
         else showServicesStatsMenu();
     }
 
-    /** A page the tabs do not list but a door opens: Health's books sheet (UX20). */
+    /** A page the tabs do not list but a door opens: Health's and Education's books sheets (UX20). */
     static boolean hiddenPage(String area, String page) {
-        return "Health".equals(area) && BOOKS.equals(page);
+        return ("Health".equals(area) || "Education".equals(area)) && BOOKS.equals(page);
     }
 
     /* ------------------------------ the pieces ------------------------------ */
@@ -2297,15 +2295,13 @@ final class ServicesScreen {
             HEALTH_BOOKS_NOT_RUN = "Nothing was spent on care this month, and no fee came back.";
 
     /* =====================================================================
-       EDUCATION IN THE PANEL (UX9, 2026-12-01)
+       EDUCATION: THE FACTS THE PAGES ASK (UX9, 2026-12-01)
 
-       The six pages of Education as the panel beside the map draws them:
-       the four figures in one row, then the page - every figure of the wide
-       page, the schools as rows with the one served ring (a school not built
-       a compact row, of the height of a ring row in its section), the seat
-       price in the page's first card, and what is too long for the panel as
-       its line and "Open wide". A city with no school standing says so in its
-       first figure and in one line, where the pages would draw charts of zeros.
+       What a stage, a course or a school is worth saying of: whether no school
+       stands, whether a stage is short, whether a school is built, who would
+       come to it, the one served ring. The pages are drawn from them in
+       EDUCATION IN BOTH FORMS (UX20), below. A city with no school standing
+       says so in one line, where the pages would draw charts of zeros.
        ===================================================================== */
 
     /** What the first figure's note says of a city with no school of any kind (the Alerts' SCHOOLS and COLLEGES marks are on the tab). */
@@ -2356,16 +2352,13 @@ final class ServicesScreen {
     /** Whether anybody would come to a school of this kind built today (CityNeeds.wouldCome()). */
     boolean wouldAnyoneCome(EducationType t) { return CityNeeds.wouldCome(ui.game, t) >= WOULD_COME_LEAST; }
 
-    /** "156 posts": the posts a school's graduates would take (CityNeeds.hires()). */
+    /**
+     * "156 openings for graduates": what a school's graduates would fill (CityNeeds.hires(): the vacancies plus the holders leaving during the
+     * course). Never "posts": that is the ladder's and People > Work's word, a different figure (UX20).
+     */
     String postsWords(EducationType t) {
-        double posts = CityNeeds.hires(ui.game, t, 1);
-        return people(posts) + (Math.round(posts) == 1 ? " post" : " posts");
-    }
-
-    /** What a school not built says in its row: how many would come and the posts, or that nobody would. */
-    String notBuiltWords(EducationType t) {
-        return wouldAnyoneCome(t) ? "not built · " + people(CityNeeds.wouldCome(ui.game, t)) + " would come, " + postsWords(t)
-                : "not built · nobody would come";
+        double openings = CityNeeds.hires(ui.game, t, 1);
+        return people(openings) + (Math.round(openings) == 1 ? " opening for graduates" : " openings for graduates");
     }
 
     /** What the two gauges are, said once where a page has several courses (the Professions), and at the foot of a course not built. */
@@ -2384,12 +2377,39 @@ final class ServicesScreen {
         return new ServedRing(CityNeeds.servedPct(v.share()), v.arc(), BuildScreen.servedTone(v));
     }
 
-    /** The Education page a school's click opens. */
-    private static String pageOf(EducationType t) {
-        return t.isBasic() ? "Basic ladder" : t == EducationType.COLLEGE ? "College" : t == EducationType.UNIVERSITY ? "University" : "Professions";
+    /* =====================================================================
+       EDUCATION IN BOTH FORMS (UX20, B2; mockup 6)
+
+       Three pages for the panel and for Wide, one drawing: Overview (the head is the basic ladder, the alarms
+       with their mends, the ladder in short, what would come to the schools above it, and the bill as the last
+       line), Schools (the basic ladder as steps, a ring each, the narrowest in its verdict, each step's own
+       seat price and who pays it) and After school (the qualification ladder that was Policy > Wages > The
+       ladder, with College, University and the professions on it, each not built with its Build). The panel
+       draws them at PanelPieces.CARD_WIDE and Wide with its bars filling the page. Every node goes through
+       Kept, every figure through a public getter.
+
+       Education has no Books tab: the bill is the overview's last line, and "The books, wide" opens today's
+       sheet (educationBooksPage, kept as it was but for its labels, which now follow the sign) in Wide, by that
+       door only (openEducationBooks()).
+       ===================================================================== */
+
+    /** Education's pages after the overview (UX20): the basic ladder as steps, and the qualification ladder with the schools above it. */
+    static final String SCHOOLS = "Schools", AFTER_SCHOOL = "After school";
+
+    /** Which stage of an adult's working life the qualification ladder is struck for: kept across a month, as the page's switch left it (it was Policy's). */
+    private AdultStage schoolingStage = AdultStage.YOUNG;
+
+    /** Where a page of Education that is gone now has gone (UX20): any door that still says one of the old names opens its new home. */
+    static String homeOf(String area, String page) {
+        if (!"Education".equals(area) || page == null) return page;
+        return switch (page) {
+            case "Basic ladder" -> SCHOOLS;
+            case "College", "University", "Professions" -> AFTER_SCHOOL;
+            default -> page;
+        };
     }
 
-    /** One of Education's pages in the panel (UX9): its events, the four figures, the page. */
+    /** One of Education's pages in either form (UX20): its events, its head and alarms, its groups. */
     void educationPanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
         if (educationNotRunYet()) {
             page.getChildren().add(Kept.scope("not run", () -> eventLine("Nothing measured yet: advance a month and this fills in.",
@@ -2397,141 +2417,598 @@ final class ServicesScreen {
                     Palette.WARN)));
         }
         switch (servicePage) {
-            case "Basic ladder" -> { figuresRow(page, all); basicLadderPanel(page, all); }
-            case "College"      -> { figuresRow(page, all); coursePanel(page, EducationType.COLLEGE, all); }
-            case "University"   -> { figuresRow(page, all); coursePanel(page, EducationType.UNIVERSITY, all); }
-            case "Professions"  -> { figuresRow(page, all); professionsPanel(page, all); }
-            case BOOKS          -> { figuresRow(page, all); educationBooksPage(page); }
-            default             -> educationOverviewPanel(page, all, events);
+            case SCHOOLS      -> schoolsPanel(page, all, events);
+            case AFTER_SCHOOL -> afterSchoolPanel(page, all, events);
+            case BOOKS        -> { if (narrow()) figuresRow(page, all); educationBooksPage(page); }
+            default           -> educationOverviewPanel(page, all, events);
         }
     }
 
-    private void educationOverviewPanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
-        eventLines(page, "Education", events);
-        figuresRow(page, all);
-        page.getChildren().add(Kept.scope("ladder head", () -> PanelPieces.heading("THE BASIC LADDER", LADDER_INFO,
-                "every child, elementary to high school: the ladder is as wide as its narrowest stage")));
-        if (noBasicStands()) {
-            page.getChildren().add(Kept.scope("ladder none", this::noLadderRow));
-        } else {
-            for (EducationType t : STAGES) page.getChildren().add(Kept.scope(t, () -> schoolRow(t, all)));
-            page.getChildren().add(Kept.scope("diplomas", this::diplomaRow));
+    /**
+     * The door to the Education books sheet (UX20): Education has no Books tab, so the sheet is reached from the bill's line and opens
+     * wide, with every line it has. In Wide already, the sheet is drawn in place.
+     */
+    void openEducationBooks() {
+        serviceArea = "Education";
+        servicePage = BOOKS;
+        atTop = true;
+        ui.innerScrollAt.remove("showServicesStatsMenu:body");
+        if (narrow() && ui.frame != null) ui.frame.widen(true);
+        else showServicesStatsMenu();
+    }
+
+    /** The stage the ladder is held up by (the narrowest), or null while every stage is served. */
+    private EducationType heldStage() { return basicShort() ? ui.game.getEducation().basicBottleneck() : null; }
+
+    /** The places of one stage that are staffed: what the month teaches in. */
+    private double staffedSeats(EducationType stage) {
+        return ui.game.getBuildingManager().getStaffedEducationPlaces(ui.game.getPopulationManager().getJobFillRate())[stage.ordinal()];
+    }
+
+    /** Who a stage has to teach (BuildAdvice's demand for it). */
+    private double toTeach(EducationType stage) {
+        return BuildAdvice.supplyDemand(ui.game, BuildAdvice.Measure.school(stage), java.util.Map.of())[1];
+    }
+
+    /** "1 seat", "3 seats". */
+    private static String seatsWords(double seats) { return people(seats) + (Math.round(seats) == 1 ? " seat" : " seats"); }
+
+    /** A signed sum of money: "+$360k" where it comes in, its own minus where it goes out. */
+    private static String plus(double dollars) { return (dollars > 0 ? "+" : "") + tightMoney(dollars); }
+
+    /** What the head says under its figure: where the ladder is held up and what that means for the children. */
+    private String ladderSentence() {
+        Education schools = ui.game.getEducation();
+        if (noBasicStands()) return noLadderWords();
+        EducationType held = heldStage();
+        if (held == null) return "Every stage has a seat for every child. The ladder is as wide as its narrowest stage.";
+        return firstUp(held.getLabel()) + (staffedSeats(held) <= 0 ? " has no seat for any of its " + people(toTeach(held)) + "."
+                : " teaches " + people(schools.getEnrolled(held)) + " of its " + people(toTeach(held)) + ".")
+                + " The ladder is as wide as its narrowest stage" + (schools.basicCoverage() <= 0 ? ": no child leaves with a diploma." : ".");
+    }
+
+    /** The overview's head (mockup 6): the basic ladder served, and why, with the diplomas, the adults in class, the licences and the tuition in. */
+    private VBox educationHead(List<CityNeeds.Need> all) {
+        Education schools = ui.game.getEducation();
+        double basic = schools.basicCoverage();
+        String tone = noSchoolStands() ? Palette.BAD : BuildScreen.servedTone(CityNeeds.verdict(CityNeeds.Kind.BASIC_SCHOOLS, CareType.NONE, basic));
+        double diplomas = schools.getNewDiplomas();
+        boolean struck = Double.isFinite(diplomas);
+        List<Companion> beside = new ArrayList<>();
+        beside.add(new Companion("Diplomas", struck ? flowText(diplomas) : "—",
+                struck && basicShort() && diplomas < WOULD_COME_LEAST ? Palette.BAD : Palette.TEXT_HEAD, struck ? "this month" : "not recorded yet"));
+        beside.add(new Companion("Adults in class", people(sum(schools.getStudying())), "out of the workforce"));
+        beside.add(new Companion("New licences", struck ? flowText(sum(schools.getLicences())) : "—", struck ? "this month" : "not recorded yet"));
+        beside.add(new Companion("Tuition in", plus(toDollars(schools.getFees())), Palette.MONEY, "a month"));
+        return healthHead(Icons.SCHOOLHOUSE, "The basic ladder", CityNeeds.servedPct(basic), tone, CityNeeds.SERVED, ladderSentence(), beside);
+    }
+
+    /* ------------------------------ the alarms ------------------------------ */
+
+    /** The overview's alarms (mockup 6): the stage that holds the ladder up, with its Build, then the diploma-holders with no college or university to take them. */
+    private List<Node> educationAlarms(List<CityNeeds.Need> all, boolean withAfter) {
+        List<Node> out = new ArrayList<>();
+        EducationType held = heldStage();
+        if (held != null) {
+            ServedRing r = servedRing(held, all);
+            if (Palette.BAD.equals(r.tone()) || Palette.WARN.equals(r.tone())) out.add(Kept.scope("short", () -> ladderAlarm(held, r)));
         }
-        page.getChildren().add(Kept.scope("adult head", () -> PanelPieces.heading("ADULT STUDY", null,
-                "the diploma-holders go on to college or to university")));
+        if (withAfter && !waitingCourses().isEmpty()) out.add(Kept.scope("after", this::afterSchoolAlarm));
+        return out;
+    }
+
+    /** The narrowest stage as an alarm: its staffed seats against who it has to teach, what the other stages teach, and its Build. */
+    private HBox ladderAlarm(EducationType stage, ServedRing r) {
+        Education schools = ui.game.getEducation();
+        StringBuilder why = new StringBuilder();
+        for (EducationType t : STAGES) {
+            if (t == stage) continue;
+            if (why.length() > 0) why.append(", ");
+            why.append(t.getLabel().toLowerCase()).append(" teaches ").append(people(schools.getEnrolled(t))).append(" of its ").append(people(toTeach(t)));
+        }
+        return PanelPieces.alarm(Icons.ofSchool(stage), r.tone(), seatsWords(staffedSeats(stage)),
+                "in " + stage.getLabel().toLowerCase() + ", for " + people(toTeach(stage)) + (stage == EducationType.HIGH ? " teenagers" : " children"),
+                why.toString(), buildFor(BuildAdvice.Measure.school(stage)));
+    }
+
+    /** The courses above the ladder that stand unbuilt while somebody would come to them, the most wanted first: college and university. */
+    private List<EducationType> waitingCourses() {
+        List<EducationType> out = new ArrayList<>();
         for (EducationType t : new EducationType[] {EducationType.COLLEGE, EducationType.UNIVERSITY}) {
-            page.getChildren().add(Kept.scope(t + (unbuilt(t) ? " not built" : ""), () -> unbuilt(t) ? unbuiltRow(t) : schoolRow(t, all)));
+            if (unbuilt(t) && wouldAnyoneCome(t)) out.add(t);
         }
-        page.getChildren().add(Kept.scope("professions head", () -> PanelPieces.heading("THE LICENSED PROFESSIONS", PROFESSIONS_INFO,
-                "from university: each licenses a job no other school can")));
-        for (EducationType t : EducationType.values()) {
-            if (t.isProfessional()) page.getChildren().add(Kept.scope(t + (unbuilt(t) ? " not built" : ""), () -> unbuilt(t) ? unbuiltRow(t) : schoolRow(t, all)));
+        out.sort((a, b) -> Double.compare(CityNeeds.wouldCome(ui.game, b), CityNeeds.wouldCome(ui.game, a)));
+        return out;
+    }
+
+    /** The diploma-holders with no college or university to go on to, and how many would go, at today's wages and tuition. */
+    private HBox afterSchoolAlarm() {
+        double holders = ui.game.getEducation().eligibleFor(EducationType.COLLEGE, ui.game.getPopulationManager());
+        boolean noCollege = unbuilt(EducationType.COLLEGE), noUniversity = unbuilt(EducationType.UNIVERSITY);
+        StringBuilder why = new StringBuilder();
+        for (EducationType t : waitingCourses()) {
+            boolean first = why.length() == 0;
+            why.append(first ? "" : " and ").append(people(CityNeeds.wouldCome(ui.game, t)))
+                    .append(first ? " would go on to a " : " to a ").append(t.getLabel().toLowerCase());
         }
-        page.getChildren().add(Kept.scope("in class", () -> PanelPieces.note(people(sum(ui.game.getEducation().getStudying()))
-                + " adults are in class, out of the workforce until they finish.", Palette.TEXT_MUTED)));
+        return PanelPieces.alarm(Icons.CAP_CROSS, Palette.WARN, people(holders),
+                (Math.round(holders) == 1 ? "diploma-holder" : "diploma-holders") + " and no "
+                        + (noCollege && noUniversity ? "college or university" : noCollege ? "college" : "university"),
+                why + ", at today's wages and tuition",
+                pageDoor("After school", Icons.CAP_CROSS, "Education", AFTER_SCHOOL));
     }
 
-    /** A school built, as a row: the served ring, its name with "Build for it", what it holds, and what holds it. */
-    private VBox schoolRow(EducationType t, List<CityNeeds.Need> all) {
-        SchoolNode n = schoolNode(t, all);
-        ServedRing r = servedRing(t, all);
-        // A school above the ladder has a door while anybody would come; a stage of the ladder always has one.
-        Node door = t.isBasic() || wouldAnyoneCome(t) ? Kept.scope("door", () -> buildFor(BuildAdvice.Measure.school(t))) : null;
-        String line = t.isBasic() ? n.line1() + " " + n.line2() : n.line1() + " · " + n.line2();
-        String research = ResearchScreen.postsWords(ResearchView.schoolPosts(ui.game, t));
-        return PanelPieces.level(PanelPieces.ringRow(PanelPieces.ring(r.arc(), r.tone(), r.figure()), Icons.EDUCATION, Palette.PEOPLE,
-                t.getLabel(), null, door, () -> open("Education", n.page()), t.getLabel() + ": click for its page.",
-                PanelPieces.note(line, Palette.TEXT_LABEL),
-                n.gate() == null ? null : Kept.scope("gate", () -> PanelPieces.note(n.gate(), n.gateTone())),
-                research == null ? null : Kept.scope("research", () -> PanelPieces.note("Research posts · " + research, Palette.TEXT_MUTED))));
+    /* ------------------------------ the ladder ------------------------------ */
+
+    /** A step's colours: its own verdict while it is the narrowest (red where it is red), the raised card otherwise. */
+    private static String stepStyle(boolean narrowest, String tone) {
+        boolean red = Palette.BAD.equals(tone);
+        return "-fx-padding: 8 6 8 6; " + (narrowest
+                ? Palette.block(red ? Palette.ALERT_GROUND : tint(tone, .12), red ? Palette.ALERT_EDGE : tint(tone, .55))
+                : Palette.block(Palette.RAISED, Palette.EDGE));
     }
 
-    /** A school not built, as a compact row: "not built · N would come, M posts" with its door, or "nobody would come", quiet, with none. */
-    private VBox unbuiltRow(EducationType t) {
-        boolean comes = wouldAnyoneCome(t);
-        String research = ResearchScreen.postsWords(ResearchView.schoolPosts(ui.game, t));
-        return PanelPieces.level(PanelPieces.ringRow(null, Icons.EDUCATION, Palette.PEOPLE, t.getLabel(), null,
-                comes ? Kept.scope("door", () -> buildFor(BuildAdvice.Measure.school(t))) : null, () -> open("Education", pageOf(t)),
-                t.getLabel() + ": click for its page.", PanelPieces.note(notBuiltWords(t), comes ? Palette.TEXT_LABEL : Palette.TEXT_MUTED),
-                research == null ? null : Kept.scope("research", () -> PanelPieces.note("Research posts · " + research, Palette.TEXT_MUTED))));
+    /**
+     * One step of the basic ladder (mockup 6): its ring, its icon and name, who it teaches and out of how many, and under them its own
+     * seat's price a month and who pays it: the household's share and the city's, the subsidy dial (Education.feeFor() of THIS step,
+     * outOfPocket() and getTuitionSubsidy(): the high school's price was every step's until UX20).
+     */
+    private VBox ladderStep(EducationType stage, List<CityNeeds.Need> all, boolean door) {
+        Education schools = ui.game.getEducation();
+        ServedRing r = servedRing(stage, all);
+        boolean narrowest = stage == heldStage();
+        Label name = Kept.label(stage.getLabel());
+        name.setStyle(Palette.strong(Palette.SIZE_BODY, narrowest ? r.tone() : Palette.TEXT_HEAD));
+        name.setWrapText(true);
+        name.setMinWidth(0);
+        name.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+        HBox title = Kept.row(5, Pieces.icon(Icons.ofSchool(stage), narrowest ? r.tone() : Palette.PEOPLE, 13), name);
+        title.setAlignment(Pos.CENTER);
+        double seats = staffedSeats(stage);
+        VBox box = Kept.column(3, Pieces.ring(r.arc(), r.tone(), 44, 4, r.figure(), 11), title,
+                centred(PanelPieces.note(seats <= 0 ? "no seats" : "taught " + people(schools.getEnrolled(stage)), narrowest ? r.tone() : Palette.TEXT_LABEL)),
+                centred(PanelPieces.note("of " + people(toTeach(stage)), Palette.TEXT_MUTED)),
+                Kept.scope("price", () -> {
+                    VBox price = Kept.column(1,
+                            figureCentred(cash(schools.feeFor(stage)), Palette.SIZE_BODY, Palette.TEXT_HEAD),
+                            centred(PanelPieces.note("a seat, a month", Palette.TEXT_MUTED)),
+                            centred(PanelPieces.note("the household pays " + cash(schools.outOfPocket(stage)), Palette.TEXT_MUTED)),
+                            centred(PanelPieces.note("the city pays " + pct(schools.getTuitionSubsidy()), Palette.TEXT_MUTED)));
+                    price.setAlignment(Pos.TOP_CENTER);
+                    return price;
+                }));
+        box.setAlignment(Pos.TOP_CENTER);
+        box.setMinWidth(0);
+        box.setPrefWidth(100);
+        box.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(box, Priority.ALWAYS);
+        box.setStyle(stepStyle(narrowest, r.tone()) + (door ? " -fx-cursor: hand;" : ""));
+        if (door) Kept.give(box.onMouseClickedProperty(), e -> open("Education", SCHOOLS));
+        Kept.tip(box, stage.getLabel() + (door ? ": click for the stage by stage page." : ""), 260);
+        return box;
     }
 
-    /** The ladder with no seat in it: one row, and the door to the first stage. */
-    private VBox noLadderRow() {
-        return PanelPieces.level(PanelPieces.ringRow(null, Icons.EDUCATION, Palette.PEOPLE, "Elementary, middle and high school", null,
-                buildFor(BuildAdvice.Measure.school(EducationType.ELEMENTARY)), () -> open("Education", "Basic ladder"),
-                "The basic ladder: click for its page.", PanelPieces.note(noLadderWords(), Palette.BAD)));
+    /** A label's words centred under a ring. */
+    private static Label centred(Label l) {
+        l.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
+        l.setAlignment(Pos.CENTER);
+        l.setMinWidth(0);
+        l.setMaxWidth(Double.MAX_VALUE);
+        return l;
     }
 
-    /** The ladder's end as a row: the diplomas the school leavers took this month. */
-    private VBox diplomaRow() {
+    /** A figure that is never cut, centred over what it stands on. */
+    private static Label figureCentred(String text, double size, String tone) {
+        Label l = figure(text, size, tone);
+        l.setMaxWidth(Region.USE_PREF_SIZE);
+        return l;
+    }
+
+    /** The ladder's end as a step (mockup 6): the diplomas the school leavers took this month, or "not recorded yet" after a load. */
+    private VBox diplomaStep() {
         double d = ui.game.getEducation().getNewDiplomas();
-        return PanelPieces.level(PanelPieces.ringRow(null, Icons.ARRIVE, Palette.PEOPLE, "Diplomas", DIPLOMA_INFO, null,
-                () -> open("Education", "Basic ladder"), "The basic ladder: click for its page.",
-                PanelPieces.note(Double.isFinite(d) ? flowText(d) + " diplomas this month, from the school leavers"
-                        : "diplomas this month: not recorded yet, advance a month", Palette.TEXT_LABEL)));
+        Label name = Kept.label("Diplomas");
+        name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        HBox title = Kept.row(5, Pieces.icon(Icons.ARRIVE, Palette.PEOPLE, 13), name);
+        title.setAlignment(Pos.CENTER);
+        HBox said = Kept.row(4, centred(PanelPieces.note(Double.isFinite(d) ? "this month" : "not recorded yet", Palette.TEXT_MUTED)),
+                Kept.scope("info", () -> Pieces.infoButton(DIPLOMA_INFO, false)));
+        said.setAlignment(Pos.CENTER);
+        VBox box = Kept.column(4, figureCentred(Double.isFinite(d) ? flowText(d) : "—", 18, Palette.TEXT_HEAD), title, said,
+                centred(PanelPieces.note("from the leavers", Palette.TEXT_MUTED)));
+        box.setAlignment(Pos.TOP_CENTER);
+        box.setMinWidth(0);
+        box.setPrefWidth(104);
+        box.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(box, Priority.ALWAYS);
+        box.setStyle("-fx-padding: 8 6 8 6;");
+        return box;
     }
 
-    /** The ladder's page: its three stages, each a ring with its bar, in the one card that opens with the seat's price. */
-    private void basicLadderPanel(VBox page, List<CityNeeds.Need> all) {
+    /** The chevron between two steps (Icons.RIGHT), centred on the height of the steps. */
+    private static VBox between() {
+        VBox arrow = Kept.column(0, Pieces.icon(Icons.RIGHT, Palette.TEXT_MUTED, 14));
+        arrow.setAlignment(Pos.CENTER);
+        arrow.setMinWidth(Region.USE_PREF_SIZE);
+        return arrow;
+    }
+
+    /** The seat share, said once with its door: the subsidy is one dial for every course, and its one home is Policy > Promises. */
+    private HBox subsidyLine(String words) {
         Education schools = ui.game.getEducation();
-        String held = heldUpBy();
-        page.getChildren().add(Kept.scope("ladder head", () -> PanelPieces.heading("THE BASIC LADDER · " + CityNeeds.servedPct(schools.basicCoverage())
-                + " " + CityNeeds.SERVED, LADDER_INFO, held)));
+        Label said = words(words.replace("%s", pct(schools.getTuitionSubsidy())), Palette.SIZE_BODY, Palette.TEXT_LABEL);
+        HBox.setHgrow(said, Priority.ALWAYS);
+        said.setMinWidth(0);
+        HBox line = Kept.row(10, Pieces.icon(Icons.SLIDERS, Palette.MONEY_OUT, 14), said, Kept.scope("info", () -> Pieces.infoButton(SUBSIDY_INFO, false)),
+                Pieces.doorPill("Policy › Promises", Icons.POLICY, Palette.ACCENT, () -> {
+                    ui.policyScreen.policyArea = "Promises";
+                    ui.policyScreen.policyPage = "Schools";
+                    ui.policyScreen.dropProposal();
+                    ui.policyScreen.showPolicyMenu();
+                }));
+        line.setAlignment(Pos.CENTER_LEFT);
+        return line;
+    }
+
+    /** What the subsidy is, as the seat's price line said it: one dial, and what its ends do. */
+    static final String SUBSIDY_INFO = "The subsidy is one dial for every course in the city, on the Policy screen, beside the price of a place, "
+            + "the grant and the loan's rate. At nothing, only the top pay tiers attend; at everything, education becomes one of the largest "
+            + "lines on the budget.";
+
+    /** The ladder as a group (mockup 6): the three stages and the diplomas as steps with a chevron between, the seat share under them; a ladder with no seat is one line. */
+    private VBox ladderGroup(List<CityNeeds.Need> all, boolean onSchools) {
+        List<Node> body = new ArrayList<>();
         if (noBasicStands()) {
-            page.getChildren().add(Kept.scope("ladder none", () -> card(PanelPieces.sentence(noLadderWords(), Palette.TEXT_HEAD),
-                    Kept.scope("price", () -> tuitionLine(EducationType.HIGH)),
-                    buildFor(BuildAdvice.Measure.school(EducationType.ELEMENTARY)))));
-            return;
+            body.add(Kept.scope("none", () -> PanelPieces.sentence(noLadderWords(), Palette.BAD)));
+        } else {
+            body.add(Kept.scope("steps", () -> {
+                HBox strip = Kept.row(2);
+                strip.setAlignment(Pos.TOP_CENTER);
+                for (EducationType stage : STAGES) {
+                    strip.getChildren().add(Kept.scope(stage, () -> ladderStep(stage, all, !onSchools)));
+                    strip.getChildren().add(Kept.scope("then " + stage, ServicesScreen::between));
+                }
+                strip.getChildren().add(Kept.scope("diplomas", this::diplomaStep));
+                return strip;
+            }));
         }
-        page.getChildren().add(Kept.scope("ladder", () -> {
-            VBox stages = card(Kept.scope("price", () -> tuitionLine(EducationType.HIGH)));
-            stages.setSpacing(12);
-            for (EducationType stage : STAGES) stages.getChildren().add(Kept.scope(stage, () -> stageBlock(stage, all)));
-            return stages;
-        }));
-        double d = schools.getNewDiplomas();
-        page.getChildren().add(Kept.scope("diplomas", () -> infoLine(Double.isFinite(d) ? flowText(d) + " diplomas this month, from the school leavers"
-                : "Diplomas this month: not recorded yet — advance a month.", DIPLOMA_INFO, false,
-                Palette.SIZE_BODY, Palette.TEXT_HEAD, PanelPieces.WIDE)));
-        page.getChildren().add(Kept.scope("gained", () -> Kept.column(4,
-                PanelPieces.line("Diploma-holders gained since the founding", people(schools.getEverGraduated()[WageBand.DIPLOMA.ordinal()]), null, false),
-                PanelPieces.sentence("A running total of the months the diploma band grew, net of those who finished college or university - "
-                        + "the months it shrank are not taken off, and the months it grew count only the growth. Not a count of diplomas "
-                        + "handed out.", Palette.TEXT_MUTED))));
+        body.add(Kept.scope("subsidy", () -> subsidyLine("A seat is billed at its own step's price: the city pays %s of it, and the household the rest.")));
+        return healthGroup(Icons.SCHOOLHOUSE, "The ladder", "every child, elementary to high school", LADDER_INFO, body.toArray(new Node[0]));
     }
 
-    /** One stage of the ladder inside the page's card: its ring, its name with "Build for it", its bar at the width beside the ring, its seats. */
-    private HBox stageBlock(EducationType stage, List<CityNeeds.Need> all) {
+    /** The stages one by one (the Schools page): the ring, the stage's name with its Build, its seats against who it has to teach, and what is in class. */
+    private VBox stagesGroup(List<CityNeeds.Need> all) {
+        List<Node> rows = new ArrayList<>();
+        for (EducationType stage : STAGES) rows.add(Kept.scope(stage, () -> stageDetail(stage, all)));
+        return healthGroup(Icons.BACKPACK, "Seats, stage by stage", heldUpBy(), null, rows.toArray(new Node[0]));
+    }
+
+    /** One stage's seats: its ring, its name with "Build for it", its bar at the width beside the ring, its figures. */
+    private HBox stageDetail(EducationType stage, List<CityNeeds.Need> all) {
         Education schools = ui.game.getEducation();
-        BuildingManager bm = ui.game.getBuildingManager();
-        double staffed = bm.getStaffedEducationPlaces(ui.game.getPopulationManager().getJobFillRate())[stage.ordinal()];
-        double built = bm.getBuiltEducationPlaces()[stage.ordinal()];
-        double[] sd = BuildAdvice.supplyDemand(ui.game, BuildAdvice.Measure.school(stage), java.util.Map.of());
+        double staffed = staffedSeats(stage);
+        double built = ui.game.getBuildingManager().getBuiltEducationPlaces()[stage.ordinal()];
+        double need = toTeach(stage);
         ServedRing r = servedRing(stage, all);
         Label name = Kept.label(stage.getLabel());
         name.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
         name.setMinWidth(0);
         Region push = Kept.region();
         HBox.setHgrow(push, Priority.ALWAYS);
-        HBox head = Kept.row(7, name, push, buildFor(BuildAdvice.Measure.school(stage)));
+        HBox head = Kept.row(7, Pieces.icon(Icons.ofSchool(stage), Palette.PEOPLE, 14), name, push, buildFor(BuildAdvice.Measure.school(stage)));
         head.setAlignment(Pos.CENTER_LEFT);
-        SegmentBar bar = supplyBar(sd[1], built, staffed, Palette.PEOPLE, "to teach",
-                List.of(new Tick(schools.getEnrolled(stage), Palette.PEOPLE_LIGHT, 2, null, "in class")), null, PanelPieces.BESIDE_RING, 8);
+        SegmentBar bar = supplyBar(need, built, staffed, Palette.PEOPLE, "to teach",
+                List.of(new Tick(schools.getEnrolled(stage), Palette.PEOPLE_LIGHT, 2, null, "in class")), null, narrow() ? PanelPieces.BESIDE_RING : 0, 8);
         return PanelPieces.beside(PanelPieces.ring(r.arc(), r.tone(), r.figure()), head, bar,
                 PanelPieces.note(people(built) + " seats · " + people(staffed) + " staffed · " + people(schools.getEnrolled(stage)) + " in class · "
-                        + people(sd[1]) + " to teach" + (stage == schools.basicBottleneck() && basicShort() ? " · the narrowest stage" : ""),
-                        Palette.TEXT_LABEL));
+                        + people(need) + " to teach" + (stage == heldStage() ? " · the narrowest stage" : ""), Palette.TEXT_LABEL));
     }
 
-    /** College's or University's page: its head, one card (the seat's price, then what the course is), and the statement's line. */
-    private void coursePanel(VBox page, EducationType course, List<CityNeeds.Need> all) {
-        page.getChildren().add(Kept.scope("head", () -> PanelPieces.heading(course.getLabel().toUpperCase() + " · " + courseHead(course), GATES_INFO,
-                unbuilt(course) ? null : gate(course).words())));
-        page.getChildren().add(Kept.scope("course", () -> card(Kept.scope("price", () -> tuitionLine(course)),
-                Kept.scope("body", () -> courseBody(course)))));
-        page.getChildren().add(Kept.scope("statement", () -> PanelPieces.openWide(ui, "The course as a statement: its seats, its gates, "
-                + "who enrols, the wage return.", null)));
+    /* ------------------------------ the schools above the ladder ------------------------------ */
+
+    /** The courses above the ladder, built or not, as a count: (built, all). */
+    private int[] coursesBuilt() {
+        int built = 0, all = 0;
+        for (EducationType t : EducationType.values()) {
+            if (!t.isAdult()) continue;
+            all++;
+            if (!unbuilt(t)) built++;
+        }
+        return new int[] {built, all};
+    }
+
+    /** "4 years", "1 year": a course's length (EducationType.months()). */
+    private static String yearsWords(EducationType t) {
+        double years = t.months() / 12.0;
+        return String.format("%.0f", years) + (Math.round(years) == 1 ? " year" : " years");
+    }
+
+    /** The overview's group of the schools above the ladder not built (mockup 6): ranked by who would come, each with its Build; the rest in one line. */
+    private VBox wouldComeGroup(List<CityNeeds.Need> all) {
+        List<EducationType> unbuilt = new ArrayList<>();
+        for (EducationType t : EducationType.values()) if (t.isAdult() && unbuilt(t)) unbuilt.add(t);
+        unbuilt.sort((a, b) -> Double.compare(CityNeeds.wouldCome(ui.game, b), CityNeeds.wouldCome(ui.game, a)));
+        int[] built = coursesBuilt();
+        List<Node> body = new ArrayList<>();
+        double most = unbuilt.isEmpty() ? 1 : Math.max(1, CityNeeds.wouldCome(ui.game, unbuilt.get(0)));
+        StringBuilder rest = new StringBuilder();
+        int rows = 0;
+        for (EducationType t : unbuilt) {
+            if (wouldAnyoneCome(t) && rows < WOULD_COME_ROWS) {
+                rows++;
+                body.add(Kept.scope(t, () -> wouldComeRow(t, most)));
+            } else {
+                rest.append(rest.length() == 0 ? "" : ", ").append(t.getLabel()).append(' ').append(wouldAnyoneCome(t) ? people(CityNeeds.wouldCome(ui.game, t)) : "nobody");
+            }
+        }
+        String words = unbuilt.isEmpty() ? "Every school above the ladder is built: what each pays back is on After school."
+                : rest.length() == 0 ? "What each school pays back, once the course is paid for." : rest + ": what each pays back.";
+        body.add(Kept.scope("rest", () -> {
+            Label said = words(words, Palette.SIZE_BODY, Palette.TEXT_LABEL);
+            HBox.setHgrow(said, Priority.ALWAYS);
+            said.setMinWidth(0);
+            HBox line = Kept.row(10, Pieces.icon(Icons.BRIEFCASE, Palette.TEXT_LABEL, 14), said, pageDoor("After school", Icons.CAP_CROSS, "Education", AFTER_SCHOOL));
+            line.setAlignment(Pos.CENTER_LEFT);
+            return line;
+        }));
+        return healthGroup(Icons.CAP_CROSS, "After school: what would come, if built", built[0] == 0 ? "none built" : built[0] + " of " + built[1] + " built",
+                PROFESSIONS_INFO, body.toArray(new Node[0]));
+    }
+
+    /** The most rows the overview's group draws: the rest are one line. */
+    private static final int WOULD_COME_ROWS = 4;
+
+    /** One school not built as a row (mockup 6): its icon, name and length, a bar of who would come against the most wanted, the figure, and its Build. */
+    private HBox wouldComeRow(EducationType t, double most) {
+        double come = CityNeeds.wouldCome(ui.game, t);
+        boolean comes = wouldAnyoneCome(t);
+        Label name = Kept.label(t.getLabel());
+        name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
+        name.setWrapText(true);
+        name.setMinHeight(Region.USE_PREF_SIZE);
+        name.setMinWidth(0);
+        VBox who = Kept.column(1, name, PanelPieces.note(yearsWords(t), Palette.TEXT_MUTED));
+        who.setMinWidth(narrow() ? 112 : 170);
+        who.setPrefWidth(narrow() ? 112 : 170);
+        who.setMaxWidth(narrow() ? 112 : 170);
+        SegmentBar track = segmentBar(List.of(Segment.of(come, Palette.PEOPLE)), most, List.of(), 0, 8);
+        HBox.setHgrow(track, Priority.ALWAYS);
+        VBox num = Kept.column(0, figure(comes ? people(come) : "nobody", Palette.SIZE_SECTION, comes ? Palette.TEXT_HEAD : Palette.TEXT_MUTED),
+                PanelPieces.note("would come", Palette.TEXT_MUTED));
+        num.setAlignment(Pos.CENTER_RIGHT);
+        num.setMinWidth(narrow() ? 64 : 90);
+        HBox row = Kept.row(10, Pieces.icon(Icons.ofSchool(t), Palette.PEOPLE, 14), who, track, num);
+        if (comes) row.getChildren().add(Kept.scope("door", () -> buildFor(BuildAdvice.Measure.school(t))));
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /* ------------------------------ the money ------------------------------ */
+
+    /** The net as a phrase worded by its sign (UX20: the tile and the books printed -getNetCost() under a cost label, so a surplus stood under "cost"). */
+    private static String netPhrase(double net) {
+        double dollars = toDollars(net);
+        return dollars >= 1 ? "net cost " + tightMoney(dollars) + " a month" : dollars <= -1 ? "net surplus " + tightMoney(-dollars) + " a month" : "net nothing a month";
+    }
+
+    /**
+     * THE MONEY (mockup 6), the overview's last line: the bill (the teachers' wages and the buildings, Education.getGrossCost()), the
+     * tuition in (the households', getFees()) and the net, worded surplus or cost by its sign; where the schools cost nothing (the founding
+     * schools alone) it says that, and the tuition billed and what the city forgave. The door is "The books, wide".
+     */
+    private VBox educationBillGroup() {
+        Education schools = ui.game.getEducation();
+        double net = schools.getNetCost();
+        String words;
+        if (educationBooksEmpty()) {
+            words = noSchoolStands() ? EDUCATION_BOOKS_NOTHING : onlyFoundingSchools() ? EDUCATION_BOOKS_FOUNDING : EDUCATION_BOOKS_NOT_RUN;
+        } else if (schools.getGrossCost() <= 0) {
+            words = "The founding schools cost nothing. Tuition billed " + tightMoney(toDollars(schools.billedAt(schools::getTuitionScaleOf)))
+                    + ": households paid " + tightMoney(toDollars(schools.getFees())) + ", the city forgave " + tightMoney(toDollars(schools.getSubsidy())) + ".";
+        } else {
+            words = "The bill " + tightMoney(toDollars(schools.getGrossCost())) + ": teachers " + tightMoney(toDollars(schools.getPayroll()))
+                    + ", buildings " + tightMoney(toDollars(schools.getUpkeep())) + ". Tuition in " + tightMoney(toDollars(schools.getFees()))
+                    + " (the city forgave " + tightMoney(toDollars(schools.getSubsidy())) + " of the tuition billed): " + netPhrase(net) + ".";
+        }
+        Label said = words(words, Palette.SIZE_BODY, Palette.TEXT_BODY);
+        HBox.setHgrow(said, Priority.ALWAYS);
+        said.setMinWidth(0);
+        HBox line = Kept.row(10, Pieces.icon(Icons.COIN, net > 0 ? Palette.MONEY_OUT : Palette.MONEY, 14), said,
+                Pieces.doorPill("The books, wide", Icons.EXPAND, Palette.ACCENT, this::openEducationBooks));
+        line.setAlignment(Pos.CENTER_LEFT);
+        return Kept.column(6, PanelPieces.groupHead(Icons.BANKNOTE, net > 0 ? Palette.MONEY_OUT : Palette.MONEY, "The money",
+                educationBooksEmpty() ? null : plus(toDollars(-net)) + " a month", null), card(line));
+    }
+
+    /* ------------------------------ the pages ------------------------------ */
+
+    /** Education's overview (mockup 6): its events, the head, the alarms with their mends, the ladder in short, what would come above it, and the bill. */
+    private void educationOverviewPanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
+        eventLines(page, "Education", events);
+        page.getChildren().add(Kept.scope("head", () -> educationHead(all)));
+        page.getChildren().add(Kept.scope("alarms", () -> alarmColumn(educationAlarms(all, true), "Every stage has a seat, and no diploma-holder waits for a college.")));
+        page.getChildren().add(Kept.scope("ladder", () -> ladderGroup(all, false)));
+        page.getChildren().add(Kept.scope("after", () -> wouldComeGroup(all)));
+        page.getChildren().add(Kept.scope("bill", this::educationBillGroup));
+    }
+
+    /** The Schools page: the basic ladder as steps, each stage's seats, and the ladder as a table behind its fold. */
+    private void schoolsPanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
+        Education schools = ui.game.getEducation();
+        eventLines(page, "Education", events);
+        page.getChildren().add(Kept.scope("alarms", () -> alarmColumn(educationAlarms(all, false), "Every stage has a seat for every child.")));
+        page.getChildren().add(Kept.scope("ladder", () -> ladderGroup(all, true)));
+        if (noBasicStands()) return;
+        page.getChildren().add(Kept.scope("stages", () -> stagesGroup(all)));
+        page.getChildren().add(details("education:ladder", "the ladder as a table, and the diplomas since the founding",
+                () -> new Node[] {ladderTable(), column(
+                        statementTotal("The ladder serves", CityNeeds.servedPct(schools.basicCoverage()), null),
+                        statementLine("Diploma-holders gained since the founding",
+                                people(schools.getEverGraduated()[WageBand.DIPLOMA.ordinal()])),
+                        statementNote("A running total of the months the diploma band grew, net of those who "
+                                + "finished college or university - the months it shrank are not taken off, and the "
+                                + "months it grew count only the growth. Not a count of diplomas handed out."))}));
+    }
+
+    /** What the qualification ladder is and how it is struck, as Policy's page said it (moved with the page). */
+    static final String QUALIFICATION_INFO =
+            "Pay after cost is a whole path: every fee along it after subsidy, and nothing earned while it studies, valued at the dearer of the loan rate, "
+            + "the policy rate and a three percent annual floor (an estimate of a family's price of waiting). The wages forgone are what the step below earns meanwhile, "
+            + "so they are already in the gap between two bars, not taken off again. A licence follows the university years; each row's details show its own course's bill. "
+            + "A diploma's fees precede adult work; high-school enrollment keeps its coverage and affordability rule. Wages and fees stay at today's level, not a forecast.\n\n"
+            + "Both adult stages may study; the shorter working life changes what a course is worth. Enrollment applies the same return curve to each stage's "
+            + "after-cost gain, then weights those decisions by the city's current adult-stage shares. Qualification pools are split pro rata, as in the households "
+            + "model; no adult stage means no applicants. Holder counts are the band's labour supply, or the recorded holders of a professional licence. "
+            + "The bars compare the selected stage's expected work left, not everybody's actual age. Steps can invert. A far-above verdict means the gain reaches "
+            + "full willingness on the model's curve; seats or affordability can still stop people.";
+
+    /**
+     * The posts a step of the ladder has, the figure People > Work shows (UX20: three getters gave three figures under the word "posts"):
+     * a band's staffable posts (PopulationManager.staffablePostsByBand(): the licensed posts added, capped at the holders) in the band's
+     * row, and a licence's own posts (getJobs()) in its row, as that page's profession table has them.
+     */
+    private double postsOf(SchoolingLadder.Row row) {
+        PopulationManager pm = ui.game.getPopulationManager();
+        return row.qualification().isProfessional() ? pm.getJobs()[row.job().ordinal()] : pm.staffablePostsByBand()[WageBand.of(row.job()).ordinal()];
+    }
+
+    /** The tone a verdict of the ladder is said in: no posts red, a step under or far above the one below amber, the rest the quiet grey. */
+    private static String verdictTone(SchoolingLadder.Verdict v) {
+        return switch (v) {
+            case NO_POSTS -> Palette.BAD;
+            case UNDER, FAR -> Palette.WARN;
+            case BASE, ABOVE -> Palette.TEXT_LABEL;
+        };
+    }
+
+    /** The After school page: the head, the qualification ladder, and each course's funnel behind a fold. */
+    private void afterSchoolPanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
+        eventLines(page, "Education", events);
+        SchoolingLadder.View view = ui.game.getEducation().schoolingLadder(ui.game.getLabourMarket(), schoolingStage);
+        page.getChildren().add(Kept.scope("head", () -> afterSchoolHead(view)));
+        page.getChildren().add(Kept.scope("ladder", () -> qualificationGroup(view, all)));
+        page.getChildren().add(details("education:courses", "each course: why that many and not more", this::courseFold));
+    }
+
+    /** After school's head (mockup 6): how many of the schools above the ladder are built, what the page says, the diploma-holders and the seat subsidy. */
+    private VBox afterSchoolHead(SchoolingLadder.View view) {
+        Education schools = ui.game.getEducation();
+        int[] built = coursesBuilt();
+        List<Companion> beside = new ArrayList<>();
+        beside.add(new Companion("Diploma-holders", people(schools.eligibleFor(EducationType.COLLEGE, ui.game.getPopulationManager())), "who could go on"));
+        beside.add(new Companion("Seat subsidy", pct(schools.getTuitionSubsidy()), "the city's share"));
+        return healthHead(Icons.CAP_CROSS, "After school", built[0] == 0 ? "none" : String.valueOf(built[0]), Palette.TEXT_HEAD, "built",
+                "Each step up the ladder: what it pays a month, and what is left once the course, its fees and the wages forgone are paid for, over "
+                        + String.format("%,d", view.workingMonths()) + " working months left.", beside);
+    }
+
+    /** The qualification ladder (moved from Policy > Wages > The ladder, UX20): each step's pay after its course's cost, its posts and holders, a Young adults / Established switch. */
+    private VBox qualificationGroup(SchoolingLadder.View view, List<CityNeeds.Need> all) {
+        String[] stages = java.util.Arrays.stream(AdultStage.values()).map(AdultStage::getLabel).toArray(String[]::new);
+        Node switcher = Kept.scope("switch", () -> chipStrip(stages, schoolingStage.getLabel(), Palette.SIZE_LABEL, picked -> {
+            for (AdultStage stage : AdultStage.values()) if (stage.getLabel().equals(picked)) schoolingStage = stage;
+            showServicesStatsMenu();
+        }));
+        HBox right = Kept.row(6, Kept.scope("info", () -> Pieces.infoButton(QUALIFICATION_INFO, false)), switcher);
+        right.setAlignment(Pos.CENTER_RIGHT);
+        double most = 1e-6;
+        for (SchoolingLadder.Row row : view.rows()) most = Math.max(most, row.paid());
+        final double scale = most;
+        VBox c = card();
+        c.getChildren().add(PanelPieces.groupHead(Icons.CAP_CROSS, Palette.PEOPLE, "The ladder of qualifications", null, right));
+        for (SchoolingLadder.Row row : view.rows()) c.getChildren().add(Kept.scope(row.qualification(), () -> rung(row, view, scale, all)));
+        javafx.scene.layout.FlowPane key = Kept.flow(Palette.GAP_LOOSE, 4);
+        key.getChildren().add(Kept.scope("key pay", () -> keySwatch(Palette.MONEY, "what it pays a month, after the course's cost")));
+        key.getChildren().add(Kept.scope("key cost", () -> keySwatch(Palette.MONEY_OUT, "what the course costs of it")));
+        c.getChildren().add(key);
+        c.getChildren().add(Kept.scope("rate", () -> PanelPieces.note("money at " + Formats.INSTANCE.pct(view.annualRate()) + " a year · "
+                + people(view.workingMonths()) + " working months left", Palette.TEXT_MUTED)));
+        c.getChildren().add(Kept.scope("subsidy", () -> subsidyLine("The city pays %s of every seat, one share for every course.")));
+        return c;
+    }
+
+    /**
+     * One step of the qualification ladder: its icon and name, a bar of what it pays a month (what is left after the course's cost in the
+     * money blue, what the course costs of it in the spending orange), what is left; under them its months, fees and wages forgone, its
+     * posts and holders and its verdict; at the right who would come and its Build while it is not built, "built" while it is.
+     */
+    private VBox rung(SchoolingLadder.Row row, SchoolingLadder.View view, double scale, List<CityNeeds.Need> all) {
+        EducationType t = row.qualification();
+        PopulationManager pm = ui.game.getPopulationManager();
+        double left = Math.max(0, row.afterCost());
+        double cost = Math.max(0, row.paid() - left);
+        SegmentBar bar = segmentBar(List.of(
+                new Segment(left, Palette.MONEY, false, null, null, "what it pays a month after the course's cost: " + moneyFull(row.afterCost()), null),
+                new Segment(cost, Palette.MONEY_OUT, false, null, null, "what the course costs of it: " + moneyFull(cost), null)), scale, List.of(), 0, 10);
+        HBox.setHgrow(bar, Priority.ALWAYS);
+        Label name = Kept.label(row.label());
+        name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
+        name.setWrapText(true);
+        name.setMinHeight(Region.USE_PREF_SIZE);
+        name.setMinWidth(narrow() ? 110 : 150);
+        name.setPrefWidth(narrow() ? 110 : 150);
+        name.setMaxWidth(narrow() ? 110 : 150);
+        Label after = figure(moneyFull(row.afterCost()), Palette.SIZE_BODY, row.afterCost() < 0 ? Palette.WARN : Palette.TEXT_HEAD);
+        after.setMinWidth(58);
+        after.setAlignment(Pos.CENTER_RIGHT);
+        HBox top = Kept.row(8, Pieces.icon(Icons.ofSchool(t), Palette.PEOPLE, 15), name, bar, after);
+        top.setAlignment(Pos.CENTER_LEFT);
+
+        double posts = postsOf(row), holders = SchoolingLadder.holders(row, pm);
+        // The verdict is the model's own, struck on the ladder's own standing posts (SchoolingLadder.posts(): licensed jobs are no prospect of a degree).
+        SchoolingLadder.Verdict verdict = view.verdict(t, SchoolingLadder.posts(row, pm));
+        String course = row.months() == 0 ? "no course" : row.months() + " months · fees " + money(row.fees()) + " · wages forgone " + money(row.forgone());
+        String line = "pays " + money(row.paid()) + " · " + course + " · " + people(posts) + (Math.round(posts) == 1 ? " post" : " posts") + " · "
+                + people(holders) + (Math.round(holders) == 1 ? " holder" : " holders")
+                + (t.isAdult() && unbuilt(t) && wouldAnyoneCome(t) ? " · " + postsWords(t) : "");
+        VBox left_ = Kept.column(3, top, PanelPieces.note(line, Palette.TEXT_LABEL),
+                Kept.scope("verdict", () -> PanelPieces.note(verdict.words(), verdictTone(verdict))));
+        left_.setMinWidth(0);
+        HBox.setHgrow(left_, Priority.ALWAYS);
+
+        VBox right = Kept.column(3);
+        right.setAlignment(Pos.CENTER_RIGHT);
+        right.setMinWidth(narrow() ? 96 : 130);
+        right.setPrefWidth(narrow() ? 96 : 130);
+        if (t == EducationType.HIGH) {
+            right.getChildren().add(Kept.scope("door", () -> pageDoor("Schools", Icons.SCHOOLHOUSE, "Education", SCHOOLS)));
+        } else if (t.isAdult() && unbuilt(t)) {
+            if (wouldAnyoneCome(t)) {
+                right.getChildren().add(Kept.scope("come", () -> PanelPieces.note(people(CityNeeds.wouldCome(ui.game, t)) + " would come", Palette.TEXT_LABEL)));
+                right.getChildren().add(Kept.scope("door", () -> buildFor(BuildAdvice.Measure.school(t))));
+            } else {
+                right.getChildren().add(Kept.scope("nobody", () -> PanelPieces.note("not built · nobody would come", Palette.TEXT_MUTED)));
+            }
+        } else if (t.isAdult()) {
+            right.getChildren().add(Kept.scope("built", () -> PanelPieces.note("built", Palette.TEXT_MUTED)));
+            right.getChildren().add(Kept.scope("gate", () -> PanelPieces.note(gate(t).words(), schoolNode(t, all).gateTone())));
+        }
+        HBox both = Kept.row(10, left_, right);
+        both.setAlignment(Pos.CENTER_LEFT);
+        VBox rung = Kept.column(0, both);
+        rung.setStyle("-fx-padding: 6 0 6 0; -fx-border-color: " + Palette.EDGE + "; -fx-border-width: 0 0 1 0;");
+        return rung;
+    }
+
+    /** Each course's funnel, its two gauges and everybody part way through (the old College, University and Professions pages), behind one fold. */
+    private Node[] courseFold() {
+        List<Node> out = new ArrayList<>();
+        for (EducationType t : EducationType.values()) {
+            if (!t.isAdult()) continue;
+            out.add(Kept.scope(t, () -> {
+                Label title = Kept.label(t.getLabel().toUpperCase() + " · " + courseHead(t));
+                title.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_HEAD));
+                title.setWrapText(true);
+                title.setMinWidth(0);
+                HBox head = Kept.row(6, Pieces.icon(Icons.ofSchool(t), Palette.PEOPLE, 14), title, Kept.scope("info", () -> Pieces.infoButton(GATES_INFO, false)));
+                head.setAlignment(Pos.CENTER_LEFT);
+                VBox box = Kept.column(6, head, Kept.scope("course", () -> narrow() ? courseBody(t) : courseView(t, false)));
+                if (!narrow()) box.getChildren().add(Kept.scope("statement", () -> courseStatement(t)));
+                return box;
+            }));
+        }
+        return out.toArray(new Node[0]);
     }
 
     /**
@@ -2559,7 +3036,7 @@ final class ServicesScreen {
             if (comes) {
                 none.getChildren().add(Kept.scope("would come", () -> Kept.row(Palette.GAP,
                         figure(people(CityNeeds.wouldCome(ui.game, course)), 18, Palette.TEXT_HEAD),
-                        PanelPieces.note("would come, at today's wages and tuition · " + postsWords(course) + " for them", Palette.TEXT_LABEL))));
+                        PanelPieces.note("would come, at today's wages and tuition · " + postsWords(course), Palette.TEXT_LABEL))));
             }
             none.getChildren().add(Kept.scope("gauges", () -> gaugeBars(course, ui.game.getLabourMarket(), PanelPieces.CARD_WIDE, false)));
             none.getChildren().add(Kept.scope("both", () -> PanelPieces.sentence(GAUGES_WORDS, Palette.TEXT_MUTED)));
@@ -2581,60 +3058,6 @@ final class ServicesScreen {
                 cohortBars(queue, PanelPieces.CARD_WIDE, 70, Palette.PEOPLE, -1, null, null, "finish next month", "just enrolled", Pieces::flowText,
                         k -> k == 0 ? "finishes next month" : "finishes in " + (k + 1) + " months"));
     }
-
-    /** The Professions page: the four schools as rows, and under them what they share, once. */
-    private void professionsPanel(VBox page, List<CityNeeds.Need> all) {
-        page.getChildren().add(Kept.scope("head", () -> PanelPieces.heading("THE LICENSED PROFESSIONS", PROFESSIONS_INFO,
-                "which licence is the city short of, and why")));
-        for (EducationType course : EducationType.values()) {
-            if (course.isProfessional()) page.getChildren().add(Kept.scope(course, () -> professionRow(course, all)));
-        }
-        page.getChildren().add(Kept.scope("footnote", this::professionsFootnote));
-        page.getChildren().add(Kept.scope("statements", () -> PanelPieces.openWide(ui, "The four courses as statements.", null)));
-    }
-
-    /** One professional school: not built, its words and its two gauges side by side; built, its card as the course page's. */
-    private VBox professionRow(EducationType course, List<CityNeeds.Need> all) {
-        boolean none = unbuilt(course);
-        boolean comes = wouldAnyoneCome(course);
-        Label name = Kept.label(course.getLabel());
-        name.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
-        name.setMinWidth(0);
-        Region push = Kept.region();
-        HBox.setHgrow(push, Priority.ALWAYS);
-        HBox head = Kept.row(7, name, push);
-        if (none && comes) head.getChildren().add(Kept.scope("door", () -> buildFor(BuildAdvice.Measure.school(course))));
-        head.setAlignment(Pos.CENTER_LEFT);
-        Node said = none ? PanelPieces.note(notBuiltWords(course), comes ? Palette.TEXT_LABEL : Palette.TEXT_MUTED)
-                : PanelPieces.note(gate(course).words(), schoolNode(course, all).gateTone());
-        return card(head, said, PanelPieces.note(courseHead(course), Palette.TEXT_MUTED),
-                none ? Kept.scope("gauges", () -> gaugeBars(course, ui.game.getLabourMarket(), PanelPieces.CARD_WIDE, true))
-                     : Kept.scope("body", () -> courseBody(course)));
-    }
-
-    /** What the four professional schools have in common, once, in both forms: what the gauges are, and the price of a seat. */
-    VBox professionsFootnote() {
-        Education schools = ui.game.getEducation();
-        double lo = Double.MAX_VALUE, hi = 0, ownLo = Double.MAX_VALUE, ownHi = 0;
-        for (EducationType t : EducationType.values()) {
-            if (!t.isProfessional()) continue;
-            lo = Math.min(lo, schools.feeFor(t));
-            hi = Math.max(hi, schools.feeFor(t));
-            ownLo = Math.min(ownLo, schools.outOfPocket(t));
-            ownHi = Math.max(ownHi, schools.outOfPocket(t));
-        }
-        // Where the four are one price (the founding's), one price; where a dial moved one, from the lowest to the highest.
-        HBox price = hi - lo < PRICE_ALIKE ? tuitionLine(EducationType.MEDICAL)
-                : priceLine("a seat " + cash(lo) + " to " + cash(hi) + " a month · the city pays " + pct(schools.getTuitionSubsidy())
-                        + " · the household " + cash(ownLo) + " to " + cash(ownHi),
-                        "The subsidy is one dial for every course in the city, on the Policy screen, beside the price of a place.",
-                        "Set the subsidy", "Schools");
-        return Kept.column(6, narrow() ? PanelPieces.sentence(GAUGES_WORDS, Palette.TEXT_MUTED) : words(GAUGES_WORDS, Palette.SIZE_CAPTION, Palette.TEXT_MUTED),
-                price);
-    }
-
-    /** Two prices this near are one (a rounding), in the model's thousands. */
-    private static final double PRICE_ALIKE = 1e-9;
 
     /** The widths a course's two gauges are drawn at in the wide page's card and in the professions' cards. */
     static final double GAUGE_WIDE = 260, GAUGE_COMPACT = 200;
@@ -2686,11 +3109,10 @@ final class ServicesScreen {
        possible answers - no seats free, nobody eligible, or nobody willing -
        and every course page names which of the three is the binding one.
 
-       THE PIPELINE (0.7.28): the Overview draws the schools as the road a
-       child takes through them - the basic ladder to a diploma, the diploma
-       to college or university, university to the four professions - a
-       node a school, each with its ring, who is in it, who finishes next
-       month and the gate that holds it.
+       THE PIPELINE (0.7.28), redrawn in UX20: the Overview's steps and the
+       schools above the ladder are drawn by EDUCATION IN BOTH FORMS; what is
+       here is each school's facts, the gate that holds it and a course's
+       funnel.
        ===================================================================== */
 
     List<Kpi> educationKpis(List<CityNeeds.Need> all) {
@@ -2703,10 +3125,10 @@ final class ServicesScreen {
         out.add(new Kpi("BASIC LADDER", CityNeeds.servedPct(basic),
                 noSchoolStands() ? NO_SCHOOL : held == null ? ladder.words() : ladder.opens() + held,
                 noSchoolStands() ? Palette.BAD : BuildScreen.servedTone(ladder),
-                "Education's Overview: the pipeline", () -> open("Education", OVERVIEW),
+                "Education's Overview", () -> open("Education", OVERVIEW),
                 "schoolCoverage", ServicesScreen::points));
         out.add(new Kpi("IN CLASS", people(sum(schools.getStudying())), "adults out of the workforce",
-                Palette.TEXT_HEAD, "Education's Overview: the pipeline", () -> open("Education", OVERVIEW),
+                Palette.TEXT_HEAD, "Education's Overview", () -> open("Education", OVERVIEW),
                 "students", Money::people));
         /*
          * NEW LICENCES, not TAUGHT EVER (0.7.28): the running total added
@@ -2721,12 +3143,12 @@ final class ServicesScreen {
         out.add(new Kpi("NEW LICENCES", struck ? flowText(licences) : "—",
                 !struck ? "not recorded yet: advance a month"
                         : licences > 0 ? "from the professional schools this month" : "none this month",
-                Palette.TEXT_HEAD, "Education's Overview: the pipeline", () -> open("Education", OVERVIEW),
+                Palette.TEXT_HEAD, "Education's Overview", () -> open("Education", OVERVIEW),
                 "licences", Pieces::flowText));
-        out.add(new Kpi("THE BILL", tightMoney(toDollars(-schools.getNetCost())) + "/mo",
+        out.add(new Kpi(schools.getNetCost() > 0 ? "NET COST" : "NET SURPLUS", tightMoney(toDollars(-schools.getNetCost())) + "/mo",
                 schools.getGrossCost() > 0 ? String.format("%.0f%% back in tuition", schools.getCostRecovery() * 100)
                         : schools.getFees() > 0 ? "in tuition: they cost nothing" : "nothing spent",
-                Palette.TEXT_HEAD, "Education's books", () -> open("Education", BOOKS),
+                Palette.TEXT_HEAD, "Education's books, wide", this::openEducationBooks,
                 "schoolBill", Money::money));
         return out;
     }
@@ -2751,24 +3173,9 @@ final class ServicesScreen {
         return sum(places) > foundingSeats() && ui.game.getEducation().getGrossCost() <= 0;
     }
 
+    /** Education's pages on the wide page (UX20): the panel's drawing, in the wide column (educationPanel). */
     void educationPage(VBox page, List<CityNeeds.Need> all, List<Event> events) {
-
-        if (educationNotRunYet()) {
-            page.getChildren().add(Kept.scope("not run", () -> eventLine("Nothing measured yet: advance a month and this fills in.",
-                    "This city was loaded and no month has run since. The schools carry "
-                    + "their students and their running totals through a save; coverage, "
-                    + "enrolment and the bill are worked out fresh each month, so they read "
-                    + "as nothing until you advance one. Press the arrow and this fills in.", Palette.WARN)));
-        }
-
-        switch (servicePage) {
-            case "Basic ladder" -> basicLadderPage(page, all);
-            case "College"      -> coursePage(page, EducationType.COLLEGE, all);
-            case "University"   -> coursePage(page, EducationType.UNIVERSITY, all);
-            case "Professions"  -> professionsPage(page, all);
-            case BOOKS          -> educationBooksPage(page);
-            default             -> educationOverview(page, all, events);
-        }
+        educationPanel(page, all, events);
     }
 
     /* ------------------------------- the pipeline ------------------------------- */
@@ -2790,8 +3197,7 @@ final class ServicesScreen {
         double[] fill = ui.game.getPopulationManager().getJobFillRate();
         double seats = bm.getStaffedEducationPlaces(fill)[t.ordinal()];
         double built = bm.getBuiltEducationPlaces()[t.ordinal()];
-        String page = t.isBasic() ? "Basic ladder" : t == EducationType.COLLEGE ? "College"
-                : t == EducationType.UNIVERSITY ? "University" : "Professions";
+        String page = t.isBasic() ? SCHOOLS : AFTER_SCHOOL;
         if (t.isBasic()) {
             // Served (0.7.41), in the one verdict - the stage's as Build's ring and the sidebar's circle show it (UX4).
             CityNeeds.Served v = BuildAdvice.shown(ui.game, BuildAdvice.Measure.school(t), all);
@@ -2839,56 +3245,13 @@ final class ServicesScreen {
         double inFlight = schools.getEnrolled(t);
         if (seats <= 0 && inFlight <= 0) {
             return built > 0 ? new Gate("staff", "built: no teachers")
-                    : new Gate("built", "not built: " + people(CityNeeds.wouldCome(ui.game, t)) + " would come, "
-                            + people(CityNeeds.hires(ui.game, t, 1))
-                            + (Math.round(CityNeeds.hires(ui.game, t, 1)) == 1 ? " post" : " posts") + " for them");
+                    : new Gate("built", "not built: " + people(CityNeeds.wouldCome(ui.game, t)) + " would come, " + postsWords(t));
         }
         double free = Math.max(0, seats - inFlight);
         double wanted = schools.eligibleFor(t, pm) * schools.willingShare(t, market) * Education.ENROLMENT_RATE;
         if (free <= wanted) return new Gate("seats", "held by seats");
         if (schools.studyAffordability(t, market) <= 0) return new Gate("afford", "nobody can afford it");
         return new Gate("students", "held by students: " + pct(schools.studyReturn(t, market)) + " return");
-    }
-
-    void educationOverview(VBox page, List<CityNeeds.Need> all, List<Event> events) {
-        eventLines(page, "Education", events);
-        Education schools = ui.game.getEducation();
-
-        // Kept (KP2): each lane's school nodes a scope keyed by the school, the chevrons between them by theirs.
-        page.getChildren().add(Kept.scope("ladder head", () -> sectionHead("THE BASIC LADDER", LADDER_INFO,
-                hint("every child, elementary to high school: the ladder is as wide as its narrowest stage"))));
-        page.getChildren().add(Kept.scope("ladder", () -> {
-            List<Node> basic = new ArrayList<>();
-            EducationType[] stages = {EducationType.ELEMENTARY, EducationType.MIDDLE, EducationType.HIGH};
-            for (EducationType t : stages) {
-                basic.add(Kept.scope(t, () -> node(schoolNode(t, all))));
-                basic.add(Kept.scope("chevron " + t, ServicesScreen::chevron));
-            }
-            basic.add(Kept.scope("diplomas", this::diplomaNode));
-            return lane(basic);
-        }));
-
-        page.getChildren().add(Kept.scope("adult head", () -> sectionHead("ADULT STUDY", null,
-                hint("the diploma-holders go on to college or to university"))));
-        page.getChildren().add(Kept.scope("adult", () -> {
-            List<Node> adult = new ArrayList<>();
-            adult.add(Kept.scope(EducationType.COLLEGE, () -> node(schoolNode(EducationType.COLLEGE, all))));
-            adult.add(Kept.scope("chevron", ServicesScreen::chevron));
-            adult.add(Kept.scope(EducationType.UNIVERSITY, () -> node(schoolNode(EducationType.UNIVERSITY, all))));
-            return lane(adult);
-        }));
-
-        page.getChildren().add(Kept.scope("professions head", () -> sectionHead("THE LICENSED PROFESSIONS", PROFESSIONS_INFO,
-                hint("from university: each licenses a job no other school can"))));
-        page.getChildren().add(Kept.scope("professions", () -> {
-            List<Node> pro = new ArrayList<>();
-            for (EducationType t : EducationType.values()) {
-                if (t.isProfessional()) pro.add(Kept.scope(t, () -> node(schoolNode(t, all))));
-            }
-            return lane(pro);
-        }));
-        page.getChildren().add(Kept.scope("in class", () -> words(people(sum(schools.getStudying())) + " adults are in class, out of the workforce until they finish.",
-                Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
     }
 
     /**
@@ -2901,68 +3264,6 @@ final class ServicesScreen {
         flow.getChildren().addAll(nodes);
         flow.setAlignment(Pos.CENTER_LEFT);
         return flow;
-    }
-
-    static Label chevron() {
-        Label c = Kept.label("›");
-        c.setStyle(Palette.words(18, Palette.TEXT_MUTED));
-        c.setMinWidth(Region.USE_PREF_SIZE);
-        return c;
-    }
-
-    /** One node of the pipeline: icon, name and ring; two lines; the gate as a chip. A click opens its page. */
-    VBox node(SchoolNode n) {
-        Label name = Kept.label(n.type().getLabel());
-        name.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
-        name.setWrapText(true);
-        name.setMinWidth(0);
-        HBox.setHgrow(name, Priority.ALWAYS);
-        HBox head = Kept.row(8, iconSquare(Icons.EDUCATION, Palette.PEOPLE, 24, 13), name,
-                ring(n.arc(), n.ringTone(), 46, 5, n.ring(), 10));   // UX9: 46 wide, so "100%" stands clear of the stroke
-        head.setAlignment(Pos.CENTER_LEFT);
-        VBox c = card(() -> open("Education", n.page()), n.type().getLabel() + ": click for its page.", head, words(n.line1(), Palette.SIZE_LABEL, Palette.TEXT_LABEL),
-                words(n.line2(), Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-        c.setSpacing(4);
-        // R3b: a school that hosts research says the posts the city's grants have there and the room it has (ResearchView.schoolPosts(): the kind's share
-        // of each field it hosts, struck by field and not by school); a kind that hosts none, or of which none stands, says nothing.
-        String research = ResearchScreen.postsWords(ResearchView.schoolPosts(ui.game, n.type()));
-        if (research != null) {
-            c.getChildren().add(Kept.scope("research", () -> words("Research posts · " + research, Palette.SIZE_BODY, Palette.TEXT_MUTED)));
-        }
-        if (n.gate() != null) {
-            // Since 0.7.51 a school not built says the posts for its graduates too, past the node's
-            // 228 with a five-figure intake ("not built: 24,395 would come, 133 posts for them"): it wraps.
-            c.getChildren().add(Kept.scope("gate", () -> {
-                Label gate = chip(n.gate(), n.gateTone());
-                gate.setWrapText(true);
-                gate.setMinWidth(0);
-                return gate;
-            }));
-        }
-        c.setMinWidth(228);
-        c.setPrefWidth(228);
-        c.setMaxWidth(228);
-        c.setMinHeight(112);
-        return c;
-    }
-
-    /** The ladder's end: the diplomas the school leavers took this month (Education.getNewDiplomas(), gross), or "not recorded yet" after a load. */
-    VBox diplomaNode() {
-        double d = ui.game.getEducation().getNewDiplomas();
-        Label name = Kept.label("Diplomas");
-        name.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
-        HBox head = Kept.row(8, iconSquare(Icons.ARRIVE, Palette.PEOPLE, 24, 13), name);
-        head.setAlignment(Pos.CENTER_LEFT);
-        VBox c = card(() -> open("Education", "Basic ladder"), "The basic ladder: click for its page.", head, Kept.scope(Double.isFinite(d) ? "figure" : "words", () -> Double.isFinite(d)
-                        ? figure(flowText(d), 18, Palette.TEXT_HEAD)
-                        : words("not recorded yet", Palette.SIZE_LABEL, Palette.TEXT_MUTED)),
-                infoLine("diplomas this month", DIPLOMA_INFO, false, Palette.SIZE_CAPTION, Palette.TEXT_MUTED, 200));
-        c.setSpacing(4);
-        c.setMinWidth(170);
-        c.setPrefWidth(170);
-        c.setMaxWidth(170);
-        c.setMinHeight(112);
-        return c;
     }
 
     /** The diplomas' (i): the teens' note, and what the figure is (and is not). */
@@ -2991,75 +3292,6 @@ final class ServicesScreen {
 
     /* ------------------------------- the basic ladder ------------------------------- */
 
-    /**
-     * The three stages a child passes through, and the one holding up the rest.
-     *
-     * COVERAGE IS THE MINIMUM of the three, not the average - the average would
-     * let a city paper over a missing high school with spare primary places,
-     * which is the one thing a pipeline cannot do. So the bottleneck is both the
-     * honest answer and the actionable one, because it names a building.
-     */
-    void basicLadderPage(VBox page, List<CityNeeds.Need> all) {
-        Education schools = ui.game.getEducation();
-        BuildingManager bm = ui.game.getBuildingManager();
-        double[] staffing = ui.game.getPopulationManager().getJobFillRate();
-        double[] staffed = bm.getStaffedEducationPlaces(staffing);
-        double[] built = bm.getBuiltEducationPlaces();
-
-        String held = heldUpBy();   // UX9: said only while a stage is short
-        page.getChildren().add(Kept.scope("ladder head", () -> sectionHead("THE BASIC LADDER · " + CityNeeds.servedPct(schools.basicCoverage()) + " "
-                + CityNeeds.SERVED, LADDER_INFO, held == null ? null : Kept.scope("held up", () -> hint(held)))));
-        if (noBasicStands()) {
-            // UX9: no stage has a seat, so one line says it, instead of three empty tracks.
-            page.getChildren().add(Kept.scope("ladder none", () -> card(sentence(noLadderWords(), Palette.TEXT_LABEL),
-                    Kept.scope("price", () -> tuitionLine(EducationType.HIGH)), buildFor(BuildAdvice.Measure.school(EducationType.ELEMENTARY)))));
-            return;
-        }
-        page.getChildren().add(Kept.scope("ladder", () -> {
-            VBox rows = Kept.column(12);
-            for (EducationType stage : new EducationType[]{EducationType.ELEMENTARY, EducationType.MIDDLE, EducationType.HIGH}) {
-                rows.getChildren().add(Kept.scope(stage, () -> {
-                    double[] sd = BuildAdvice.supplyDemand(ui.game, BuildAdvice.Measure.school(stage), java.util.Map.of());
-                    double cover = schools.getCoverage(stage);
-                    // Served (0.7.41), in the one verdict on the stage's own coverage.
-                    CityNeeds.Served v = CityNeeds.verdict(CityNeeds.Kind.BASIC_SCHOOLS, CareType.NONE, cover);
-                    Label name = words(stage.getLabel(), Palette.SIZE_BODY, Palette.TEXT_HEAD);
-                    name.setMinWidth(150);
-                    name.setPrefWidth(150);
-                    Label figure = figure(CityNeeds.servedPct(cover), Palette.SIZE_SECTION, BuildScreen.servedTone(v));
-                    figure.setMinWidth(54);
-                    SegmentBar bar = supplyBar(sd[1], built[stage.ordinal()], staffed[stage.ordinal()], Palette.PEOPLE,
-                            "to teach", List.of(new Tick(schools.getEnrolled(stage), Palette.PEOPLE_LIGHT, 2, null, "in class")),
-                            null, 0, 10);
-                    HBox.setHgrow(bar, Priority.ALWAYS);
-                    HBox top = Kept.row(Palette.GAP_LOOSE, name, figure, bar);
-                    top.setAlignment(Pos.CENTER_LEFT);
-                    Label line = words(people(built[stage.ordinal()]) + " seats · " + people(staffed[stage.ordinal()]) + " staffed · "
-                            + people(schools.getEnrolled(stage)) + " in class · " + people(sd[1]) + " to teach"
-                            + (stage == schools.basicBottleneck() && basicShort() ? " · the narrowest stage" : ""),
-                            Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
-                    VBox.setMargin(line, new javafx.geometry.Insets(0, 0, 0, 150 + 54 + 2 * Palette.GAP_LOOSE));
-                    return Kept.column(2, top, line);
-                }));
-            }
-            return card(rows);
-        }));
-
-        double d = schools.getNewDiplomas();
-        page.getChildren().add(Kept.scope("diplomas", () -> infoLine(Double.isFinite(d) ? flowText(d) + " diplomas this month, from the school leavers"
-                : "Diplomas this month: not recorded yet — advance a month.", DIPLOMA_INFO, false,
-                Palette.SIZE_BODY, Palette.TEXT_HEAD, 700)));
-        page.getChildren().add(Kept.scope("tuition", () -> tuitionLine(EducationType.HIGH)));
-        page.getChildren().add(details("education:ladder", "the ladder as a table, and the diplomas since the founding",
-                () -> new Node[] {ladderTable(), column(
-                        statementTotal("The ladder serves", CityNeeds.servedPct(schools.basicCoverage()), null),
-                        statementLine("Diploma-holders gained since the founding",
-                                people(schools.getEverGraduated()[WageBand.DIPLOMA.ordinal()])),
-                        statementNote("A running total of the months the diploma band grew, net of those who "
-                                + "finished college or university - the months it shrank are not taken off, and the "
-                                + "months it grew count only the growth. Not a count of diplomas handed out."))}));
-    }
-
     /** The old ladder table: stage, to teach, seats, staffed, in class, served ("covered" until 0.7.41). */
     javafx.scene.layout.GridPane ladderTable() {
         Education schools = ui.game.getEducation();
@@ -3087,24 +3319,6 @@ final class ServicesScreen {
     }
 
     /* ------------------------------- a course ------------------------------- */
-
-    /**
-     * One adult course: why that many and not more. WRITTEN ONCE FOR SIX
-     * COURSES. College, university and the four professional schools differ
-     * in their length, their entry requirement and what they produce, and in
-     * nothing else - so one method makes that structure the visible fact it
-     * is. The page leads with the gates as a funnel, the binding one
-     * outlined; beside it the two things that make somebody willing, as
-     * gauges; under it everybody part way through, a bar a month.
-     */
-    void coursePage(VBox page, EducationType course, List<CityNeeds.Need> all) {
-        // UX9: a course not built has its number in the card below; the chip at the head said it a second time.
-        page.getChildren().add(Kept.scope("head", () -> sectionHead(course.getLabel().toUpperCase() + " · " + courseHead(course), GATES_INFO,
-                unbuilt(course) ? null : Kept.scope("gate", () -> chip(gate(course).words(), schoolNode(course, all).gateTone())))));
-        page.getChildren().add(Kept.scope("course", () -> courseView(course, false)));
-        page.getChildren().add(Kept.scope("tuition", () -> tuitionLine(course)));
-        page.getChildren().add(details("education:" + course.name(), "the course as a statement", () -> new Node[] {courseStatement(course)}));
-    }
 
     /** A course's heading line: its length and who it takes. */
     static String courseHead(EducationType course) {
@@ -3157,7 +3371,7 @@ final class ServicesScreen {
                     if (comes) {
                         none.getChildren().add(Kept.scope("would come", () -> Kept.row(Palette.GAP,
                                 figure(people(CityNeeds.wouldCome(ui.game, course)), 18, Palette.TEXT_HEAD),
-                                words("would come, at today's wages and tuition · " + postsWords(course) + " for them", Palette.SIZE_LABEL, Palette.TEXT_LABEL))));
+                                words("would come, at today's wages and tuition · " + postsWords(course), Palette.SIZE_LABEL, Palette.TEXT_LABEL))));
                     }
                     none.getChildren().add(gauges);
                     none.getChildren().add(Kept.scope("both", () -> words(GAUGES_WORDS, Palette.SIZE_CAPTION, Palette.TEXT_MUTED)));
@@ -3281,30 +3495,6 @@ final class ServicesScreen {
                   + "of the return is full participation; past that the answer is already yes.";
     }
 
-    /** The four schools that gate a job rather than raise a level, two by two. */
-    void professionsPage(VBox page, List<CityNeeds.Need> all) {
-        page.getChildren().add(Kept.scope("head", () -> sectionHead("THE LICENSED PROFESSIONS", PROFESSIONS_INFO,
-                hint("which licence is the city short of, and why"))));
-        javafx.scene.layout.GridPane grid = equalColumns(2, TILE_GAP);
-        int i = 0;
-        for (EducationType course : EducationType.values()) {
-            if (!course.isProfessional()) continue;
-            grid.add(Kept.scope(course, () -> {
-                SchoolNode n = schoolNode(course, all);
-                // UX9: the seat price and what the gauges are stand once, in the footnote under the four.
-                return card(cardHead(Icons.EDUCATION, course.getLabel(), null, chip(n.gate(), n.gateTone())),
-                        words(courseHead(course), Palette.SIZE_CAPTION, Palette.TEXT_MUTED),
-                        courseView(course, true));
-            }), i % 2, i / 2);
-            i++;
-        }
-        page.getChildren().add(grid);
-        page.getChildren().add(Kept.scope("footnote", this::professionsFootnote));
-        page.getChildren().add(details("education:professions", "the four courses as statements",
-                () -> new Node[] {courseStatement(EducationType.MEDICAL), courseStatement(EducationType.LAW),
-                        courseStatement(EducationType.BUSINESS), courseStatement(EducationType.ENGINEERING)}));
-    }
-
     /** The old course block's lines - the pipeline, the gates, the two things that move it - as they were. */
     VBox courseStatement(EducationType course) {
         Education schools = ui.game.getEducation();
@@ -3333,26 +3523,6 @@ final class ServicesScreen {
                 statementTotal("Enrolling this month", people(intake), null),
                 statementLine("The wage return", pct(schools.studyReturn(course, market))),
                 statementLine("Who can afford it", pct(schools.studyAffordability(course, market))));
-    }
-
-    /**
-     * The price of a seat, and the dial that decides who pays it, in one line
-     * (0.7.28: "What a seat costs" and its three lines). READ-ONLY HERE, per
-     * Jerus - the subsidy is a policy and policies are set on the policy
-     * screen. What it is doing belongs wherever its effect is visible, and
-     * that is here.
-     */
-    HBox tuitionLine(EducationType course) {
-        Education schools = ui.game.getEducation();
-        double full = schools.feeFor(course);
-        double subsidy = schools.getTuitionSubsidy();
-        return priceLine("a seat " + cash(full) + " a month · the city pays " + pct(subsidy) + " · the household "
-                        + cash(schools.outOfPocket(course)),
-                "The subsidy is one dial for every course in the city, on the Policy "
-                + "screen, beside the price of a place, the grant and the loan's rate. At "
-                + "nothing, only the top pay tiers attend; at everything, education becomes "
-                + "one of the largest lines on the budget.",
-                "Set the subsidy", "Schools");
     }
 
     /* =====================================================================
@@ -4479,10 +4649,10 @@ final class ServicesScreen {
         page.getChildren().add(Kept.scope("cost", () -> moneyBars("they cost",
                 List.of(new Slice("teachers", schools.getPayroll(), Palette.MONEY),
                         new Slice("buildings", schools.getUpkeep(), Palette.MONEY_LIGHT)),
-                "tuition billed",
-                List.of(new Slice("households paid", schools.getFees(), Palette.PEOPLE),
-                        new Slice("the city forgave", schools.getSubsidy(), Palette.RAMP_REST)),
-                bottomLine(tightMoney(toDollars(-schools.getNetCost())), "net cost to the city a month",
+                // Only the households' part comes back: what the city forgave is tuition it did not charge (the line under the bar says it).
+                "tuition back",
+                List.of(new Slice("households paid", schools.getFees(), Palette.PEOPLE)),
+                bottomLine(tightMoney(toDollars(-schools.getNetCost())), schools.getNetCost() > 0 ? "net cost to the city a month" : "net surplus to the city a month",
                         schools.getGrossCost() > 0 ? pct(schools.getCostRecovery()) + " comes back in tuition" : "the founding schools cost it nothing",
                         Palette.TEXT_HEAD))));
         page.getChildren().add(Kept.scope("forgave", () -> infoLine("What the city forgave is tuition it did not charge, not a cost: "
@@ -4563,7 +4733,7 @@ final class ServicesScreen {
         column.getChildren().add(bookRow("Buildings", -schools.getUpkeep(), null));
         column.getChildren().add(sTotal("Gross cost", tightMoney(toDollars(-schools.getGrossCost())), null));
         column.getChildren().add(bookRow("Tuition collected", schools.getFees(), null));
-        column.getChildren().add(sTotal("Net cost to the city", tightMoney(toDollars(-schools.getNetCost())), null));
+        column.getChildren().add(sTotal(schools.getNetCost() > 0 ? "Net cost to the city" : "Net surplus to the city", tightMoney(toDollars(-schools.getNetCost())), null));
         column.getChildren().add(sNote(String.format("Tuition covers %.0f%% of it.", schools.getCostRecovery() * 100)));
 
         /* --------------------------- where the money goes --------------------------- */

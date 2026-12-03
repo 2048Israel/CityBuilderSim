@@ -516,6 +516,26 @@ public final class Icons {
         };
     }
 
+    /**
+     * The icon of a school or a qualification (UX20, mockup 6): the apple for the elementary, the backpack for the middle school,
+     * the schoolhouse for the high school's diploma, the spanner for no diploma (the unskilled tier's), the books for the college and
+     * the university, the stethoscope for medicine, the scales for law, the briefcase for business and the atom for the institute of
+     * technology. A switch with no default: a kind added to EducationType fails to compile here until it has its own.
+     */
+    public static String ofSchool(ham.citybuildersim.EducationType type) {
+        return switch (type) {
+            case NONE -> WRENCH;
+            case ELEMENTARY -> APPLE;
+            case MIDDLE -> BACKPACK;
+            case HIGH -> SCHOOLHOUSE;
+            case COLLEGE, UNIVERSITY -> BOOKS;
+            case MEDICAL -> STETHOSCOPE;
+            case LAW -> SCALES;
+            case BUSINESS -> BRIEFCASE;
+            case ENGINEERING -> ATOM;
+        };
+    }
+
     /** The icon of a Build category, by its name (BuildAdvice's). */
     public static String ofCategory(String name) {
         switch (name) {
