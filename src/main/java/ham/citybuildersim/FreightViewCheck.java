@@ -58,7 +58,8 @@ import java.util.OptionalDouble;
  *      against their room, the handling quote with the due as its floor and
  *      the rule's target, the dues and the handling by kind summing to the
  *      division's, the calls the schedule counts.
- *   6. THE SHIPPERS. Each sector's three lines are its statement's, the list
+ *   6. THE SHIPPERS. Each sector's three lines are its statement's (the power
+ *      plants' fuel's the utility's freight paid, PFR1), the list
  *      runs largest first, and the divisions' bills together are the
  *      shippers' to the cent.
  *   7. THE WORKS' STRIP ("How its tonnes move", board 3). Each sector's
@@ -487,11 +488,16 @@ public class FreightViewCheck {
         boolean lines = !v.shippers().isEmpty(), ordered = true, positive = true;
         double total = 0;
         Shipper previous = null;
+        boolean sawPlants = false;
         for (Shipper s : v.shippers()) {
             Sector sector = null;
             for (Sector x : g.getSectors().all()) if (x.key().equals(s.sector())) sector = x;
-            Map<String, Double> in = sector == null ? Map.of() : sector.otherInputParts();
-            lines &= sector != null && sector != fr && same(s.haulage(), in.getOrDefault(Haulage.BILLED_AS, 0.0))
+            // ...the power plants' fuel (PFR1) is a shipper too, its lines the utility's freight paid by line (UtilitiesHandler.getFuelFreightBy()).
+            boolean plants = FreightView.PLANTS.equals(s.sector());
+            sawPlants |= plants;
+            Map<String, Double> in = plants ? g.getServicesManager().getUtilitiesHandler().getFuelFreightBy()
+                    : sector == null ? Map.of() : sector.otherInputParts();
+            lines &= (plants || sector != null && sector != fr) && same(s.haulage(), in.getOrDefault(Haulage.BILLED_AS, 0.0))
                     && same(s.rail(), in.getOrDefault(FreightView.RAIL_BILLED_AS, 0.0)) && same(s.handling(), in.getOrDefault(PortDivision.BILLED_AS, 0.0))
                     && same(s.total(), s.haulage() + s.rail() + s.handling());
             positive &= s.total() > 0;
@@ -499,7 +505,8 @@ public class FreightViewCheck {
             previous = s;
             total += s.total();
         }
-        report("each shipper's Haulage, Rail freight and Port handling lines are its statement's", lines, v.shippers().size() + " shippers");
+        report("each shipper's Haulage, Rail freight and Port handling lines are its statement's (the power plants' the utility's)", lines, v.shippers().size() + " shippers");
+        assertTrue("...and the power plants' fuel is listed among them (PFR1): this city's plants burned hauled fuel, and the haul billed it", sawPlants);
         assertTrue("the list runs largest bill first and leaves out a sector billed nothing", ordered && positive);
         report("the divisions' bills together are the shippers' bills, to the cent",
                 toTheCent(total, v.billed()) && toTheCent(v.billed(), fr.haulage().getBill() + fr.getHaulageBilled() + fr.portDivision().getHandlingBilled()),
