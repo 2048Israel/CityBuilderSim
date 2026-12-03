@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX18-jruaKYiJ -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — UX18, placing on the map goes — 2026-12-03, ready, see docs/queue/UX18-notes.md

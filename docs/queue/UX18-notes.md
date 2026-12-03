@@ -256,3 +256,15 @@ is held), built where the city's own plan puts it. "Place on the map" and its
 footprint at the pointer are gone; a click on the map's ground orders nothing.
 Buying land from the map is as it was: the land tools, a click on an offer, its
 card.
+
+## The dry run
+
+On the orchestrator's "UX18 dry go", after merging main 0.9.263 (MTI1, with
+the TPF1/CCB1 records commit d9a529ccd): 0328cea8a, `--fast` exit 0, Stale 0
+firm. The first dry run (cbs-gate-UX18-1qy2uNsh) was cancelled by the
+laptop's network dropping (ssh reset, exit 130 "signal"), with no verdict. The
+second, `/home/jerus/cbs/runs/cbs-gate-UX18-jruaKYiJ`: the suite in 2,689 s,
+exit 3, known reds only (DenominationCheck GroundSkipCheck HoldersCheck
+HousingDoorCheck KeptCheck LongPlaytest MonetaryCheck OrderDoorCheck PlanCheck
+RailDrawCheck RoadCheck), unnamed.txt empty; "dry run: the tree is as it
+was", gate exit 0. No NEW red.
