@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-LQ2-MhVm9ycv -->
 <!-- readiness: provisional -->
 Publisher: this bundle consumes LQ2, RB2 and OP2; retire all three queue rows.
 Acceptance restated by the orchestrator on 2026-12-02, cbs-bus
@@ -11,9 +12,10 @@ first ALL dry run completed with NEW reds and exit 1. ReloadCheck's five
 save/continuation identity failures are now repaired and pass natively;
 the cityWeighted-only carrier proves their whole cause. Annual Monetary
 timing now retains its observed miss and tests both unchanged 2pp bounds
-with measured grocery scarcity accounting, proved below. All local mends
-checks are green or known-only; a fresh ALL dry still needs the box go.
-The provisional marker stays.
+with measured grocery scarcity accounting, proved below. The fresh ALL
+dry now passes: gate exit 0, suite exit 3, known reds only. The box run
+named on the first line is retained for reuse; the marker is dropped in
+the final separate readiness commit.
 
 The completed common-window three-case median is VA/GDP 2.721931% and
 jobs/staffed 3.475393%, within 25% of BEA other retail's 3.29% and BLS's
@@ -133,8 +135,8 @@ at 5056179fb; the orchestrator reports no model move. The native receipts
 above remain labelled main 0.9.262. A guarded main-0.9.263 --fast then
 passes 0 at 12:02:05 UTC, regenerating the five affected indexes with
 zero firm/225 soft Stale findings; JVM starts wait below 80% after the
-initial 86.02% memory reading. The fresh ALL still awaits the
-orchestrator's explicit box go.
+initial 86.02% memory reading. The subsequent authorized ALL covers
+the latest main 0.9.265 merge.
 
 MonetaryCheck's fresh native run on model 2b3680473/main 0.9.262 is
 known-only exit 3 for the existing RTS1 paid-rent line. All nine new
@@ -159,6 +161,17 @@ the other six pass. With zero verified premia removed, the estimate is
 again 2.435228047pp and fails 2pp. This proves an unsupported shortage
 cannot waive the excess. It is an observation mutation, not a production
 economic-mechanic mutation. All receipts and scope limits are in the notes.
+
+The authorized fresh ALL uses **9cdb061d5/main 91c727ba0 (0.9.265)**.
+Gate exit **0**, suite exit **3**: selector ALL 295, actually **293 run,
+275 passed/18 known failed**, with **zero NEW and zero unnamed lines**.
+Compile 11s; Maps regenerates; Stale zero firm/227 soft. ReloadCheck,
+SaveFileCheck, FundCheck, LuxuryRetailCheck, PolicyOpenCheck, LongPlaytest
+and BondFacesCheck pass. Monetary retains only RTS1; all nine annual
+assertions remain green. The launcher receipt is complete and its
+before/after heads agree. The box path on line one is the reusable run;
+the local copy is C:/Users/Jerus/AppData/Local/Temp/cbs-gate-LQ2-MhVm9ycv.
+After the dry, only these notes/publication records change.
 
 ## changelog
 

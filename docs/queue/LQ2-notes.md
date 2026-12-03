@@ -2852,6 +2852,70 @@ harness statement changes. Logs: target/LQ2-main263-fast/.
 The box go remains pending; no box run is started and all owned JVM
 runs have ended. The fresh ALL is still required on the reserved box.
 
+### Authorized fresh ALL re-dry on main 0.9.265
+
+The orchestrator's go is receipt
+`20261203-102942-579-orchestrator-8f31`, which also confirms the carried
+LE1 repair 6d9d873 stands. Main 0.9.265/UX18+OBK1 is merged before
+the run; source files, including Household and HouseholdBalance, merge
+without conflict. Generated-index conflicts use incoming main for the
+fresh gate regeneration. No source changes follow the dry run.
+
+The exact launcher pair is **source
+9cdb061d5faa71a4ac7ef5ce2f51110e9043b1f2 / main
+91c727ba081da89f76f4dd752fa626d03d6b0b69**. The retained box directory
+is **/home/jerus/cbs/runs/cbs-gate-LQ2-MhVm9ycv**, with client log
+target/LQ2-redry.txt. The launcher explicitly uses the box's earth-2.bin
+and world-1.bin. The box is reserved for LQ2 before launch and its
+reservation is released after completion; the release receipt confirms
+it is gone. All owned run processes end naturally.
+
+**Gate exit 0; suite exit 3, known reds only.** Compilation passes in
+11 seconds. The publisher records the check suite finishing in 3061
+seconds, then reports gate exit 0 at **15:23:08 UTC**; the client and
+release finish at **15:23:15 UTC**, December 3. The fresh run, rather
+than the failed earlier 7a37HKao run, is the one offered for reuse.
+
+The incoming-source audit confirms OP2 flag removal survives, with no
+incoming diff to Bank/save carry or the annual-law/floor/witness files.
+OBK1 changes household bond storage to id-sorted arrays, preserving
+sum order and recount call sites. Its and UX18's reported byte-equality
+controls cover eight CSV files from a default founding, not eighty paths;
+that scope is retained. The present ALL is the fresh combined check.
+
+### Final reusable receipt and readiness
+
+The completed launcher is **cbs-gate-v1**, with checks.complete,
+checks.sha256, exact source/main receipts and exit 0. Its head.before
+and head.after match; the dry-run tree is restored. The actual local
+copy is **C:/Users/Jerus/AppData/Local/Temp/cbs-gate-LQ2-MhVm9ycv**;
+the client's /tmp path maps there. Only the **box path** is placed in
+the ship file's first-line gate-run comment for normal reuse/revalidation.
+No command is run inside the kept directory and no kept file is modified.
+
+The selector reports **ALL 295**; the runner actually executes **293**:
+**275 pass, 18 known failures**, in 3039 seconds (3061 seconds for the
+whole check phase). **new-reds.txt and unnamed.txt are both zero bytes**.
+Compilation takes 11 seconds, Maps regenerates, and Stale reports
+**zero firm/227 soft** findings. This is a fresh combined result, not
+the earlier main-0.9.262 local proof relabelled.
+
+ReloadCheck, SaveFileCheck, FundCheck, LuxuryRetailCheck and PolicyOpenCheck
+pass; the latter reports zero failures. MonetaryCheck has only the known
+RTS1 actual-paid-rent line. Its annual proof remains green, retaining
+the observed 2.435228047pp reading, .710832414pp all-floor and .635777117pp
+verified maxima, 82 removed/43 unsupported/643 at-or-below-floor endpoint
+prices and 126 witnessed paid transitions. LongPlaytest and BondFacesCheck
+also pass. No M1/F1 owner row is used as a waiver; the accepted ensemble's
+hard stops remain unchanged.
+
+After this green dry, **only LQ2-notes.md and LQ2-ship.md change**. The
+run/proof record is committed first with the provisional marker retained;
+the marker is then removed in its own last commit, pushed and verified
+absent on origin. The orchestrator has authorized immediate gating with
+this retained run. All owned jobs and helpers have ended, and the box
+reservation release is confirmed.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
