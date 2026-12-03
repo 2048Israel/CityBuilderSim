@@ -93,18 +93,19 @@ public class LuxuryRetail extends Sector {
     public static final double MARGIN_FLOOR = 1.25;
 
     /**
-     * ...and what a shop charges as the buyers at its price outnumber its
-     * counters without limit: the position's limit of one.
+     * The upper price multiple, settling near 1.89 times landed cost at the
+     * planner's TARGET_HEADROOM, against Census ARTS 2022 specialty stores'
+     * 1.92 (48% gross margin; LQ2, docs/studies/luxury-budget.md section 4).
      *
-     * FOUR TIMES THE LANDED COST is roughly where real luxury retail sits, and
-     * the gap between this and the floor is the whole of the player's signal:
+     * Buyers at its price approach this bound as they outnumber counters
+     * without limit. The gap between this and the floor is the player's signal:
      * a city short of shops watches its margin climb toward here and its
      * luxury sector turn profitable, which is what makes the investor build.
      * Since 0.7.19 it is approached only by buyers who would pay the margin
      * it charges, so a city has to be genuinely short of counters - not of
      * counters at a floor price nobody is charged - to see it.
      */
-    public static final double MARGIN_CEILING = 4.0;
+    public static final double MARGIN_CEILING = 2.5;
 
     /**
      * The share of the way, in logs, a shop's charged margin moves toward the
@@ -125,13 +126,14 @@ public class LuxuryRetail extends Sector {
        monthly wages of margin a month where BEA's take 2.4. On main after
        CU2 it was 0.5-1.7% and 54-185 wages (docs/queue/LX1-notes.md).
 
-       A piece lands at about two and a half mean monthly wages, so at the
-       margin the planner builds to a post earns its wage and BEA's margin
-       over it on about one piece a month: the Boutique covers 7 with 8 posts
-       and the Department Store 80 with its 91 (buildings.json ids 69 and 70).
-       The buildings, their floor and their cost are held, which are a shop's
-       a worker already (750 square feet and $148k a post, beside the
-       Convenience Store's 1,000 and $88k). The piece's price is not touched:
+       LQ2 lowers the settled price multiple to the specialty stores': the
+       margin a piece is 0.537 of LX1's, so coverage rises by 1.86 to keep
+       payroll at BEA's 41.7% share. The Boutique covers 13 with 8 posts and
+       the Department Store 149 with its 91 (buildings.json ids 69 and 70),
+       about 1.6 pieces a post a month instead of LX1's 0.88.
+       The buildings, floor and cost stay as before: 750 square feet and
+       $148k a post, beside the Convenience Store's 1,000 and $88k. The
+       piece's price is not touched:
        the trade accounts and the household basket read it.
 
        What it costs the city is posts: the households' luxury budget is
@@ -291,7 +293,7 @@ public class LuxuryRetail extends Sector {
      * and the planner are asking about.
      */
 
-    /** Bisection steps for the margin's fixed point: 2.75 / 2^60 is far below a cent's grain on any landed cost. */
+    /** Bisection steps for the margin's fixed point: the floor-to-ceiling span / 2^60 is far below a cent's grain on any landed cost. */
     private static final int MARGIN_STEPS = 60;
 
     /**

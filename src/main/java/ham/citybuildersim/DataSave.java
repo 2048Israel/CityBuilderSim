@@ -1790,6 +1790,10 @@ public class DataSave implements Cloneable {
     private double[] bankRules;
     public void setBankRules(double[] state) { bankRules = state; }
     public double[] getBankRules() { return bankRules; }
+    /** The lending rules for households (HO4, CreditRules.toSave()), by the dials' order; absent in a save from before them. */
+    private double[] creditRules;
+    public void setCreditRules(double[] state) { creditRules = state; }
+    public double[] getCreditRules() { return creditRules; }
     public void setBankFunding(double[] state) { bankFunding = state; }
     public double[] getBankFunding() { return bankFunding; }
 

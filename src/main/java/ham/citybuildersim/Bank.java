@@ -74,6 +74,9 @@ public class Bank {
 
     private final BankRules rules = new BankRules();
     public BankRules rules() { return rules; }
+    /** The city's rules for lending to households (HO4): the card's cap and minimum, the home loan's stress test, GDS, TDS, down payment and amortization. Saved beside the rules. */
+    private final CreditRules credit = new CreditRules();
+    public CreditRules credit() { return credit; }
     public double windowSpread() { return rules.get(BankRules.Dial.WINDOW_SPREAD); }
     public double mortgageLoanToCost() { return rules.get(BankRules.Dial.MORTGAGE_LTC); }
     public double businessLoanToAssets() { return rules.get(BankRules.Dial.BUSINESS_LTA); }
@@ -532,11 +535,15 @@ public class Bank {
     }
 
     /** The held local-money book amounts read by the next startMonth's sheet and opening equity.
-     * The deposit components already have their own save; their held sum also needs carrying. */
+     * The deposit components already have their own save; their held sum also needs carrying.
+     * Since LE1, the city book's weight as well (cityWeighted, null in an older save's record):
+     * the desk's trades since the month's last refresh reweigh it in proportion
+     * (addToCityBook(), sellPaperBack()), and the load's refresh re-derives it paper by paper
+     * at each piece's months left, which is not the same figure. */
     public record HeldBooks(double deposits, double sectorBook, double cityBook, double householdBook,
                             double mortgageBook, double interimBook, double bondBook,
                             double[] loansBySector, double[] interimBySector,
-                            double homeMortgageBook, double insuredHomeMortgageBook) {
+                            double homeMortgageBook, double insuredHomeMortgageBook, Double cityWeighted) {
         public HeldBooks {
             loansBySector = loansBySector == null ? null : loansBySector.clone();
             interimBySector = interimBySector == null ? null : interimBySector.clone();
@@ -548,6 +555,14 @@ public class Bank {
             this(deposits, sectorBook, cityBook, householdBook, mortgageBook, interimBook, bondBook,
                     loansBySector, interimBySector, 0, 0);
         }
+        /** ...and before LE1's weighted city book, which the load's refresh then re-derives. */
+        public HeldBooks(double deposits, double sectorBook, double cityBook, double householdBook,
+                         double mortgageBook, double interimBook, double bondBook,
+                         double[] loansBySector, double[] interimBySector,
+                         double homeMortgageBook, double insuredHomeMortgageBook) {
+            this(deposits, sectorBook, cityBook, householdBook, mortgageBook, interimBook, bondBook,
+                    loansBySector, interimBySector, homeMortgageBook, insuredHomeMortgageBook, null);
+        }
         @Override public double[] loansBySector() { return loansBySector == null ? null : loansBySector.clone(); }
         @Override public double[] interimBySector() { return interimBySector == null ? null : interimBySector.clone(); }
     }
@@ -555,7 +570,7 @@ public class Bank {
     public HeldBooks heldBooksForSave() {
         return new HeldBooks(deposits, sectorBook, cityBook, householdBook, mortgageBook,
                 interimBook, bondBook, loansBySector, interimBySector,
-                homeMortgageBook, insuredHomeMortgageBook);
+                homeMortgageBook, insuredHomeMortgageBook, cityWeighted);
     }
 
     /** Put the held books over the load's final refresh and deposit reconstruction, without settling anything. */
@@ -575,6 +590,13 @@ public class Bank {
         bondBook = saved.bondBook();
         System.arraycopy(loans, 0, loansBySector, 0, loansBySector.length);
         System.arraycopy(interim, 0, interimBySector, 0, interimBySector.length);
+        // LE1: the city book at the weight the month left it, over the refresh's paper-by-paper one, so the capital rule
+        // the next month reads at its top (Game.startOfMonthUpdate(), before its first refreshBank()) is the running
+        // city's. A save from before LE1 keeps the re-derived weight, as every load did: the book's own weight at each
+        // piece's months left, the one that refresh strikes anyway. The bond book needs no such carry:
+        // strikeBankBonds() runs after the market's step, the last thing in the month to move it.
+        Double weight = saved.cityWeighted();
+        if (weight != null && Double.isFinite(weight)) cityWeighted = Math.max(0, weight);
     }
 
     /** What the sector at this index of Sectors.KEYS owes it outside its insured mortgages and its interim financing. */
@@ -1317,9 +1339,22 @@ public class Bank {
     /** Estimated lender acceptance above the bottom tier. */
     public static final double CARD_OTHER_ACCESS = .95;
 
-    /** The card's base price; Household adds its holders' own risk and enforces the cap. */
+    /** The card's base price; Household adds its holders' own risk and enforces the cap (the city's, CreditRules.cardRateCap()). */
     public double cardRate(double policyAnnual) {
-        return Math.min(CARD_RATE_CAP, householdRate(policyAnnual) + CARD_SPREAD);
+        return cardRate(policyAnnual, credit);
+    }
+
+    /** ...under a set of rules: what a preview of a moved cap reads (PolicyPreview.creditAt()). */
+    public double cardRate(double policyAnnual, CreditRules r) {
+        return Math.min(r.cardRateCap(), householdRate(policyAnnual) + CARD_SPREAD);
+    }
+
+    /**
+     * The share of a card balance due in a month at an annual rate: the minimum's share, or the month's interest and
+     * CARD_MIN_PRINCIPAL if that is more (Household's arrears line divides what is spare by it). HO4: the minimum is the city's.
+     */
+    public static double minimumShare(double annualRate, double minimum) {
+        return Math.max(minimum, annualRate / 12 + CARD_MIN_PRINCIPAL);
     }
 
     /** No card without positive income; a charge-off excludes its share, not its neighbours. */
@@ -6300,6 +6335,7 @@ public class Bank {
     public void reset() {
         settledWindow = governmentCollateral = windowInterestDue = null;
         rules.reset();
+        credit.reset();
         restoreFunding(null);
         foreignFundingRate = DebtManager.WORLD_BASE_RATE;
         cash = 0;

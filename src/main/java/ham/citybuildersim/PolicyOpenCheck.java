@@ -51,6 +51,7 @@ import java.util.stream.Stream;
  *      record only), and a 1900 city's first year raises no "lever:" notice.
  *   7. THE GATE CANNOT COME BACK BY ITS OLD NAMES: TaxPolicy, PolicyDates, Game, DebtManager, CentralBank and DataSave declare none of the
  *      gate's members (the month the policy heard, the openings, the shut words, the early-opening bound, the saved openings).
+ *   8. STUDENT LOANS keep their funding and planning room without Household's dormant opening flag (OP2).
  */
 public class PolicyOpenCheck {
 
@@ -379,6 +380,16 @@ public class PolicyOpenCheck {
         if (declared(DataSave.class).contains("leverOpenings")) back.add("DataSave.leverOpenings");
         if (declared(HouseholdBalance.class).contains("studentLoansOpen")) back.add("HouseholdBalance.studentLoansOpen");
         check("no class declares a member of the gate", back.isEmpty(), String.join(", ", back));
+
+        OUT.println("\n--- 8. student loans have no dormant opening flag (OP2) ---");
+        check("Household declares no student-loan opening flag", !declared(Household.class).contains("studentLoansOpen"));
+        StudentHousehold student = new StudentHousehold();
+        check("a student's planning room is funded from founding", student.planningRoom() > 0);
+        double principal = student.studentDebt();
+        check("the treasury funds a positive student shortfall", student.fundShortfall(3, 0) == 3
+                && student.studentDebt() == principal + 3);
+        check("a nonpositive shortfall draws no student principal", student.fundShortfall(0, 0) == 0
+                && student.fundShortfall(-3, 0) == 0 && student.studentDebt() == principal + 3);
 
         OUT.println("\nPolicyOpenCheck: " + fails + " failures");
         System.exit(fails == 0 ? 0 : 1);
