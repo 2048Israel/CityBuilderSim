@@ -1,4 +1,4 @@
-# ParkingCheck.java - 2,046 lines · 82 methods · 17 constants · harnesses
+# ParkingCheck.java - 2,056 lines · 82 methods · 17 constants · harnesses
 
 `ham/citybuildersim/ParkingCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -83,9 +83,9 @@
 | 1042 | `ParkingCheck.REPORT` | `java.nio.file.Path.of("target", "RES4-parking-report.md")` | Where the measurements are written. |
 | 1044 | `ParkingCheck.QUIET` | `new PrintStream(new OutputStream() { @ Override public void write(int b) { } ...` | A stream the game's own monthly reports are written to, so the log keeps the harness's lines. |
 | 1049 | `ParkingCheck.FIGURES` | `new ArrayList<>()` | Every figure the measurements print, to be asserted finite. |
-| 1677 | `ParkingCheck.BANK_CAPITAL` | `400_000` | The capital the village's bank is given in trustDeposits(): enough, placed at the policy rate, that its margin pays the deposit rate it chooses. |
-| 1746 | `ParkingCheck.POOL_EXTENSIVE` | `java.util.Set.of("structures", "supply", "included", "privateBays", "privateU...` | The pool figures that grow with the city (bays, bills, cash, cars): ScaleCheck.scale() multiplies them by K. |
-| 1750 | `ParkingCheck.POOL_INTENSIVE` | `java.util.Set.of("recipe", "ask", "anchor", "commonShare", "billedShare")` | ...and the ones that are a price, a share or a name, which it leaves. |
+| 1687 | `ParkingCheck.BANK_CAPITAL` | `400_000` | The capital the village's bank is given in trustDeposits(): enough, placed at the policy rate, that its margin pays the deposit rate it chooses. |
+| 1756 | `ParkingCheck.POOL_EXTENSIVE` | `java.util.Set.of("structures", "supply", "included", "privateBays", "privateU...` | The pool figures that grow with the city (bays, bills, cash, cars): ScaleCheck.scale() multiplies them by K. |
+| 1760 | `ParkingCheck.POOL_INTENSIVE` | `java.util.Set.of("recipe", "ask", "anchor", "commonShare", "billedShare")` | ...and the ones that are a price, a share or a name, which it leaves. |
 
 ## Fields (state)
 
@@ -98,7 +98,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 79 | 1968 | **type** `public class ParkingCheck` | The aggregate parking model: pools, rights, leases and their bills (RES4, slice 1: the model's own sections, each on a synthetic fixture built from the recipes; no Game). |
+| 79 | 1978 | **type** `public class ParkingCheck` | The aggregate parking model: pools, rights, leases and their bills (RES4, slice 1: the model's own sections, each on a synthetic fixture built from the recipes; no Game). |
 | 85 | 5 | `static void check(String label, boolean ok)` |  |
 | 91 | 6 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 98 | 1 | `static boolean near(double a, double b)` |  |
@@ -159,27 +159,27 @@
 | 1164 | 53 | `static void played()` | ---------------------------------------------------------------- 10 |
 | 1220 | 57 | `static void commonPool()` | ---------------------------------------------------------------- 11 |
 | 1280 | 54 | `static void construction()` | ---------------------------------------------------------------- 12 |
-| 1337 | 33 | `static void shortage()` | ---------------------------------------------------------------- 13 |
-| 1373 | 35 | `static void titles()` | ---------------------------------------------------------------- 14 |
-| 1411 | 49 | `static void allocated()` | ---------------------------------------------------------------- 15 |
-| 1463 | 63 | `static void reload() throws Exception` | ---------------------------------------------------------------- 16 |
-| 1531 | 5 | `static ToDoubleFunction<Household> outsideCensusOf(HouseholdBalance hb) throws Exception` | The census of the cells the family matrix does not hold, as Game wired it: HouseholdBalance keeps it private, so a fixture that holds a cell at none for a month reads it back. |
-| 1546 | 46 | `static void emptyCell() throws Exception` | REV-RES4 1: a cell holding a lease whose households fall to exactly none before the settlement. |
-| 1594 | 7 | `static Household emptyCellTarget(HouseholdBalance hb, Parking par, int recipe)` | The cell outside the family matrix with the largest bay bill, of those leasing in a recipe's pool (any pool at -1), or null. |
-| 1603 | 5 | `static int leasedRecipe(Parking par, String key)` | The recipe of the pool a cell's last lease stands in, or -1. |
-| 1616 | 31 | `static void trustInterest()` | REV-RES4 4: the bank's interest on the common accounts' deposits is credited to each pool in proportion to its cash (a pool with none earns none), recorded per pool as the month's commonInterest, and a month that pays... |
-| 1651 | 5 | `static double sectorsInCredit(Game g)` | What the sectors are in credit for (an overdraft is a loan, not a negative deposit): Game.getSectorDeposits() less the trust. |
-| 1658 | 6 | `static void relative(String label, double actual, double expected)` | A figure against the model's to a part in a billion of the figure, with no absolute floor: the interest a trust account earns is a few cents. |
-| 1666 | 9 | `static void refreshBank(Game g)` | The press's refresh of the bank's book (Game.refreshBank(), private), as the end of the month leaves the stocks: what a load re-reads. |
-| 1687 | 55 | `static void trustDeposits()` | REV-RES4 4: a condominium's reserve is a bank deposit, so the parking pools' common accounts are in the sector deposits (and so M2) and in the bank's own base, though not Real Estate's cash to spend. |
-| 1753 | 3 | `static boolean times(double actual, double was, long k)` | A quantity K times another, to a part in a billion. |
-| 1764 | 71 | `static void scaled() throws Exception` | ScaleCheck.scale() on a city with parking: its copy K times over (the study's method) loads, the bays, bills, cash and cars of the pools, the leases and the cars counted by reason are K times, the asks, shares and the... |
-| 1838 | 1 | `static String money(double v)` | ---------------------------------------------------------------- 17 |
-| 1840 | 1 | `static double dollars(double v)` | A model money figure (thousands at the founding price level) in present-day dollars. |
-| 1847 | 52 | `static Game grow(String label, double cars, int[] marks, StringBuilder md, String title)` | The city of the measurements: today's village with the auto-builder ON and its investment free (unlike the other fixtures), run for the months, a snapshot at each of the marks. |
-| 1901 | 20 | `static double[] priced(Game g, double x)` | Bays let and the bills at the pool's ask, the needs' slack divided by x, on a copy of the city's pools with no incumbents. |
-| 1922 | 31 | `static void measurements() throws Exception` |  |
-| 1954 | 22 | `static String recipeTable(Game g)` |  |
-| 1977 | 41 | `static String sensitivity(Game g)` |  |
-| 2019 | 27 | `static String occupancy(Game g)` |  |
+| 1337 | 43 | `static void shortage()` | ---------------------------------------------------------------- 13 |
+| 1383 | 35 | `static void titles()` | ---------------------------------------------------------------- 14 |
+| 1421 | 49 | `static void allocated()` | ---------------------------------------------------------------- 15 |
+| 1473 | 63 | `static void reload() throws Exception` | ---------------------------------------------------------------- 16 |
+| 1541 | 5 | `static ToDoubleFunction<Household> outsideCensusOf(HouseholdBalance hb) throws Exception` | The census of the cells the family matrix does not hold, as Game wired it: HouseholdBalance keeps it private, so a fixture that holds a cell at none for a month reads it back. |
+| 1556 | 46 | `static void emptyCell() throws Exception` | REV-RES4 1: a cell holding a lease whose households fall to exactly none before the settlement. |
+| 1604 | 7 | `static Household emptyCellTarget(HouseholdBalance hb, Parking par, int recipe)` | The cell outside the family matrix with the largest bay bill, of those leasing in a recipe's pool (any pool at -1), or null. |
+| 1613 | 5 | `static int leasedRecipe(Parking par, String key)` | The recipe of the pool a cell's last lease stands in, or -1. |
+| 1626 | 31 | `static void trustInterest()` | REV-RES4 4: the bank's interest on the common accounts' deposits is credited to each pool in proportion to its cash (a pool with none earns none), recorded per pool as the month's commonInterest, and a month that pays... |
+| 1661 | 5 | `static double sectorsInCredit(Game g)` | What the sectors are in credit for (an overdraft is a loan, not a negative deposit): Game.getSectorDeposits() less the trust. |
+| 1668 | 6 | `static void relative(String label, double actual, double expected)` | A figure against the model's to a part in a billion of the figure, with no absolute floor: the interest a trust account earns is a few cents. |
+| 1676 | 9 | `static void refreshBank(Game g)` | The press's refresh of the bank's book (Game.refreshBank(), private), as the end of the month leaves the stocks: what a load re-reads. |
+| 1697 | 55 | `static void trustDeposits()` | REV-RES4 4: a condominium's reserve is a bank deposit, so the parking pools' common accounts are in the sector deposits (and so M2) and in the bank's own base, though not Real Estate's cash to spend. |
+| 1763 | 3 | `static boolean times(double actual, double was, long k)` | A quantity K times another, to a part in a billion. |
+| 1774 | 71 | `static void scaled() throws Exception` | ScaleCheck.scale() on a city with parking: its copy K times over (the study's method) loads, the bays, bills, cash and cars of the pools, the leases and the cars counted by reason are K times, the asks, shares and the... |
+| 1848 | 1 | `static String money(double v)` | ---------------------------------------------------------------- 17 |
+| 1850 | 1 | `static double dollars(double v)` | A model money figure (thousands at the founding price level) in present-day dollars. |
+| 1857 | 52 | `static Game grow(String label, double cars, int[] marks, StringBuilder md, String title)` | The city of the measurements: today's village with the auto-builder ON and its investment free (unlike the other fixtures), run for the months, a snapshot at each of the marks. |
+| 1911 | 20 | `static double[] priced(Game g, double x)` | Bays let and the bills at the pool's ask, the needs' slack divided by x, on a copy of the city's pools with no incumbents. |
+| 1932 | 31 | `static void measurements() throws Exception` |  |
+| 1964 | 22 | `static String recipeTable(Game g)` |  |
+| 1987 | 41 | `static String sensitivity(Game g)` |  |
+| 2029 | 27 | `static String occupancy(Game g)` |  |
 
