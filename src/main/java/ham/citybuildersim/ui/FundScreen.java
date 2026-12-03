@@ -1290,7 +1290,7 @@ final class FundScreen {
                         v -> HistoryScreen.plotScale("money", v), v -> d(g, v), ""));
         // Kept (KP5), as the Bank's charts are: made once in its scope (its window and its hidden lines are the screen's), told its
         // data and its size at every draw.
-        TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(worthWindow, worthHidden, true));
+        TimeChart chart = TimeChart.kept("fund:worth", ui.historyScreen, worthWindow, worthHidden, true);
         chart.setData(h.getMonth(), lines, HistoryScreen.axisFor("money"), null, false, false, null, List.of(), List.of(),
                 h.getMonth().isEmpty() ? List.of()
                         : ChartModel.onAxis(ChartModel.flagsOf(g.getDecisions(), DecisionLog.FUND, DecisionLog.BANK), h.getMonth().get(0)),
@@ -1824,7 +1824,7 @@ final class FundScreen {
                 v -> HistoryScreen.plotScale("share", v), v -> price(g, false, v), ""));
         // Kept (KP5), as the Bank's charts are: made once in its scope (its window and its hidden lines are the screen's), told its
         // data and its size at every draw.
-        TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(priceWindow, priceHidden, true));
+        TimeChart chart = TimeChart.kept("fund:price:" + c, ui.historyScreen, priceWindow, priceHidden, true);
         chart.setData(h.getMonth(), lines, HistoryScreen.axisFor("share"), null, false, false, null, List.of(), List.of(),
                 FundView.flagsFor(g, Equity.COMPANIES[c]), "no months recorded yet");
         if (fin.narrow()) {

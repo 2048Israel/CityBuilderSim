@@ -189,6 +189,7 @@ public class ConstructionControlCheck {
         conserved();
         saveAndLoad(root);
         oneWaitAndTheOrder(root);
+        siteClockFloor();
 
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -867,7 +868,266 @@ public class ConstructionControlCheck {
                 && lines.get(1).contains(String.format("%,.0f units", second.unitsSold())));
     }
 
+    /** Every catalogue kind with a build time keeps it in a restart and after another order (SW4). */
+    static void siteClockFloor() throws Exception {
+        reviewClocks(TempDirs.create("sw3-review-clocks"));
+        out.println("\n--- 11. every kind's site clock and the restarted shell's floor (SW4) ---");
+        BuildingManager catalogue = new BuildingManager();
+        catalogue.initializeTemplates();
+        int kinds = 0;
+        for (BuildingsTemplate t : catalogue.getTemplates()) {
+            if (t.buildMonths() <= 0) continue;
+            BuildingManager bm = new BuildingManager();
+            bm.initializeTemplates();
+            BuildingsTemplate kind = bm.getTemplate(t.getId());
+            double points = kind.getConstructionPoints(), output = points * 100;
+            if (!(points > 0)) continue;
+            kinds++;
+            String at = " (" + kind.getName() + ")", key = ConstructionControl.keyOf(kind);
+            double owed = points / 2, floor = kind.buildMonths() / 2.0;
+            close("a half-built shell keeps half its build time by the rule" + at,
+                    bm.siteMonthsWith(kind, 1, owed, output), floor, 1e-12);
+            close("...and in the restart quote" + at, bm.restartWait(kind, 1, owed, output), floor, 1e-12);
+            bm.getControl().setOrder(List.of(key));
+            close("...and with the player's order" + at, bm.restartWait(kind, 1, owed, output), floor, 1e-12);
+            bm.getControl().clearOrder();
+            double prospectiveFirst = bm.cityOrderUnitMonths(kind, 2, 1, output, 2 * points, 2 * points);
+            double prospectiveLast = bm.cityOrderUnitMonths(kind, 2, 2, output, 2 * points, 2 * points);
+            bm.addStack(kind, 1, false);
+            double after = bm.siteUnitMonthsAfter(kind, 1, output, kind, 1, points);
+            bm.addStack(kind, 1, false);
+            close("a second order's first-unit quote is its wait once placed" + at,
+                    after, bm.siteUnitMonths(kind, 1, output), 1e-12);
+            close("...and its whole site's quote is the site's clock" + at,
+                    bm.siteUnitMonths(kind, 2, output), bm.siteMonths(key, output), 1e-12);
+            double quoted = bm.siteMonths(key, output);
+            double firstQuoted = bm.siteUnitMonths(kind, 1, output);
+            int months = 0, firstOpened = 0;
+            while (bm.getStack(kind).getUnderConstruction() > 0 && months <= Math.ceil(quoted)) {
+                bm.advanceConstruction((int) Math.min(Integer.MAX_VALUE, output));
+                months++;
+                if (firstOpened == 0 && bm.getStack(kind).getUnderConstruction() < 2) firstOpened = months;
+            }
+            out.printf("  %s: first quoted %.12f / opened %d, whole site %.12f / opened %d%n", kind.getName(), firstQuoted, firstOpened, quoted, months);
+            assertTrue("...and its first unit actually opens in the quoted month" + at, firstOpened == (int) Math.ceil(firstQuoted - 1e-9));
+            assertTrue("a before-site batch's FIRST unit actually opens in its prospective quoted month" + at,
+                    firstOpened == (int) Math.ceil(prospectiveFirst - 1e-9));
+            assertTrue("a before-site batch's LAST unit actually opens in its prospective quoted month" + at,
+                    bm.getStack(kind).getUnderConstruction() == 0 && months == (int) Math.ceil(prospectiveLast - 1e-9));
+            assertTrue("...and the isolated site actually opens in the quoted month" + at,
+                    bm.getStack(kind).getUnderConstruction() == 0 && months == (int) Math.ceil(quoted));
+        }
+        assertTrue("fixture: the catalogue has kinds with a build time", kinds > 0);
+        prospectiveQueueReader(false);
+        prospectiveQueueReader(true);
+        preparedProspectiveQueueReader();
+    }
+
+    /** Preparation already owed belongs to every prefix of an appended batch (REV-SW3B 11). */
+    static void preparedProspectiveQueueReader() {
+        BuildingManager bm = new BuildingManager();
+        bm.initializeTemplates();
+        BuildingsTemplate wind = bm.getTemplateByName("Wind Farm");
+        double points = wind.getConstructionPoints();
+        int output = 70;
+        bm.addStack(wind, 1, false);
+        bm.getStack(wind).bookContract("City", 1, points, 0, 0);
+        bm.addPreparation(wind, points);
+        BuildingsStacks stack = bm.getStack(wind);
+        assertTrue("prepared prefix fixture: one Wind owes exactly its own points in preparation, with no competing work or binding cap",
+                points > 0 && stack.getUnderConstruction() == 1 && stack.getConstructionProgress() == -points
+                && stack.owedPoints() == 2 * points && bm.pointsOwedOnSite() == stack.owedPoints()
+                && output > 0 && output < BuildingManager.siteCap(stack, 0)
+                && output < BuildingManager.siteCap(stack, points)
+                && output < BuildingManager.monthCap(wind, points)
+                && !bm.getControl().isPrioritySet() && bm.firstGroup().isEmpty() && bm.waterFirst().isEmpty());
+        double first = bm.cityOrderUnitMonths(wind, 1, 1, output, points, points);
+        double last = bm.cityOrderUnitMonths(wind, 1, 2, output, points, points);
+        // Actually place precisely that complete order; its existing-unit reader is independent of the prospective reader.
+        bm.addStack(wind, 1, false);
+        stack.bookContract("City", 1, points, 0, 0);
+        assertTrue("prepared prefix fixture: placement keeps the signed preparation and adds exactly one full Wind",
+                stack.getUnderConstruction() == 2 && stack.getConstructionProgress() == -points && stack.owedPoints() == 3 * points);
+        double placedFirst = bm.siteUnitMonths(wind, 1, output), placedLast = bm.siteUnitMonths(wind, 2, output);
+        int months = 0, firstOpened = 0;
+        while (stack.getUnderConstruction() > 0 && months <= Math.ceil(placedLast) + 1) {
+            bm.advanceConstruction(output);
+            months++;
+            if (firstOpened == 0 && stack.getUnderConstruction() < 2) firstOpened = months;
+        }
+        out.printf("  prepared Wind: points %.0f, output %d; FIRST prospective %.12f / placed %.12f / native %d; LAST %.12f / %.12f / %d%n",
+                points, output, first, placedFirst, firstOpened, last, placedLast, months);
+        close("prepared FIRST prefix includes all existing preparation in the independent placed clock", first, placedFirst, 1e-12);
+        close("prepared LAST prefix includes all existing preparation in the independent placed clock", last, placedLast, 1e-12);
+        assertTrue("prepared FIRST independent placed clock is observed in native construction", firstOpened == (int) Math.ceil(placedFirst - 1e-9));
+        assertTrue("prepared LAST independent placed clock is observed in native construction",
+                stack.getUnderConstruction() == 0 && months == (int) Math.ceil(placedLast - 1e-9));
+        assertTrue("prepared FIRST prospective prefix opens in its quoted month", firstOpened == (int) Math.ceil(first - 1e-9));
+        assertTrue("prepared LAST prospective prefix opens in its quoted month", months == (int) Math.ceil(last - 1e-9));
+    }
+
+    /** The hand keeps School's whole wait ahead of every prefix, before a site and before adding to an existing one. */
+    static void prospectiveQueueReader(boolean oldSite) {
+        BuildingManager bm = new BuildingManager();
+        bm.initializeTemplates();
+        BuildingsTemplate school = bm.getTemplateByName("Middle School"), wind = bm.getTemplateByName("Wind Farm");
+        double schoolPoints = school.getConstructionPoints(), windPoints = wind.getConstructionPoints();
+        double leastCap = Math.min(schoolPoints / school.buildMonths(), windPoints / wind.buildMonths());
+        int output = Math.max(1, (int) Math.floor(leastCap / 4));
+        bm.addStack(school, 1, false);
+        bm.getStack(school).bookContract("City", 1, schoolPoints, 0, 0);
+        if (oldSite) { bm.addStack(wind, 2, false); bm.getStack(wind).bookContract("City", 1, 2 * windPoints, 0, 0); }
+        bm.getControl().setOrder(List.of(ConstructionControl.keyOf(school), ConstructionControl.keyOf(wind)));
+        long old = oldSite ? 2 : 0, total = old + 2;
+        String at = oldSite ? " (HAND two old Wind + two new)" : " (HAND two new Wind)";
+        double first = bm.cityOrderUnitMonths(wind, 2, 1, output, 2 * windPoints, 2 * windPoints);
+        double firstNew = bm.cityOrderUnitMonths(wind, 2, old + 1, output, 2 * windPoints, 2 * windPoints);
+        double last = bm.cityOrderUnitMonths(wind, 2, total, output, 2 * windPoints, 2 * windPoints);
+        double legacy = oldSite ? bm.siteUnitMonthsAfter(wind, 1, output, wind, 2, 2 * windPoints) : Double.NaN;
+        double legacyBaseline = oldSite ? bm.siteUnitMonths(wind, 1, output) : Double.NaN;
+        assertTrue("fixture: HAND School ahead, full extra batch and crew-dominated last-unit caps" + at,
+                output > 0 && output < leastCap && schoolPoints > 0 && windPoints > 0
+                && (bm.getStack(wind) == null ? 0 : bm.getStack(wind).getUnderConstruction()) == old);
+        bm.addStack(wind, 2, false);
+        bm.getStack(wind).bookContract("City", 1, 2 * windPoints, 0, 0);
+        double nativeLast = bm.siteUnitMonths(wind, total, output);
+        int months = 0, schoolOpened = 0;
+        int[] opened = new int[(int) total + 1];
+        while (bm.getStack(wind).getUnderConstruction() > 0 && months <= Math.ceil(nativeLast) + 1) {
+            bm.advanceConstruction(output);
+            months++;
+            if (schoolOpened == 0 && bm.getStack(school).getUnderConstruction() == 0) schoolOpened = months;
+            for (int unit = 1; unit <= total; unit++)
+                if (opened[unit] == 0 && bm.getStack(wind).getUnderConstruction() <= total - unit) opened[unit] = months;
+        }
+        out.printf("  %s: school opened %d; prospective first %.12f / actual %d, first new %.12f / actual %d, last %.12f / actual %d%n",
+                at, schoolOpened, first, opened[1], firstNew, opened[(int) old + 1], last, opened[(int) total]);
+        assertTrue("fixture: School really opens before the first Wind" + at, schoolOpened > 0 && opened[1] > schoolOpened);
+        assertTrue("the prospective first prefix keeps all queue-ahead work and opens in its quoted month" + at,
+                opened[1] == (int) Math.ceil(first - 1e-9));
+        assertTrue("the first NEW unit keeps the preceding site and School's full queue-ahead wait" + at,
+                opened[(int) old + 1] == (int) Math.ceil(firstNew - 1e-9));
+        assertTrue("the prospective final prefix actually opens in its quoted month" + at,
+                bm.getStack(wind).getUnderConstruction() == 0 && opened[(int) total] == (int) Math.ceil(last - 1e-9));
+        if (oldSite) {
+            assertTrue("the legacy existing-prefix reader also keeps School's full queue-ahead wait" + at,
+                    opened[1] == (int) Math.ceil(legacy - 1e-9));
+            assertTrue("the independent legacy baseline keeps the same full queue-ahead wait" + at,
+                    opened[1] == (int) Math.ceil(legacyBaseline - 1e-9));
+        }
+    }
+
     static String fmt(double thousands) {
         return String.format("$%,.0f", thousands * 1000);
     }
+
+    /** A scratch city for clock readings, with no monthly simulation or competing orders. */
+    static Game reviewClockTown(Path root, String name) {
+        Game g = new Game(new GameFiles(root.resolve(name), root.resolve(name + "-no-legacy")));
+        quietly(() -> { g.run(); g.setCashForTest(1e12); });
+        g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 1_000_000_000L);
+        g.getAutoBuilder().setOn(false, null);
+        g.getBuildingManager().setWater(null);
+        g.getBuildingManager().addStack(template(g, "Construction Depot"), 1L << 20, true);
+        return g;
+    }
+
+    /** Advance the real construction model, without changing the month's output or the physical fixture. */
+    static int reviewOpen(BuildingManager bm, BuildingsTemplate t, int output) {
+        int months = 0;
+        PrintStream real = System.out;
+        // WaterFirstCheck also calls this helper without running this owner's main.
+        try (PrintStream muted = new PrintStream(OutputStream.nullOutputStream())) {
+            System.setOut(muted);
+            while (bm.getStack(t).getUnderConstruction() > 0 && months < 1000) {
+                bm.advanceConstruction(output);
+                months++;
+            }
+        } finally {
+            System.setOut(real);
+        }
+        boolean opened = bm.getStack(t).getUnderConstruction() == 0;
+        real.println("fixture: physical construction opened within the bounded observation" + (opened ? " OK" : " FAIL"));
+        if (!opened) throw new AssertionError("fixture: physical construction did not open within the bounded observation");
+        return months;
+    }
+
+    /** REV-SW3: the visible pace, a real equipment shell, and the three separately queued physical findings. */
+    static void reviewClocks(Path root) {
+        out.println("--- REV-SW3 physical clock regressions 2,3,5,7,8 ---");
+        for (int twin = 0; twin < 2; twin++) {
+            Game g = reviewClockTown(root, "pace-twin" + twin);
+            BuildingManager bm = g.getBuildingManager();
+            BuildingsTemplate coal = template(g, "Coal Power Plant");
+            bm.addStack(coal, 2, false);
+            int output = g.getBuildingOutputAtEveryPost();
+            String key = ConstructionControl.keyOf(coal);
+            double site = bm.siteMonths(key, output), visible = g.sitePaceMonths(key, bm.plan(output));
+            assertTrue("fixture: two Coal plants are bound by their cap at the game's full-post output", output > 100 * coal.getConstructionPoints());
+            int actual = reviewOpen(bm, coal, output);
+            out.printf("REV-SW3 2 twin%d: output %d site %.12f visible %.12f actual %d%n", twin, output, site, visible, actual);
+            close("REV-SW3 2: the visible site pace reads the same whole-site clock", visible, site, 1e-10);
+            assertTrue("REV-SW3 2: the visible site pace names its actual opening", actual == (int) Math.ceil(visible - 1e-9));
+        }
+        {
+            Game g = reviewClockTown(root, "equipment-shell");
+            BuildingManager bm = g.getBuildingManager();
+            BuildingsTemplate coal = template(g, "Coal Power Plant");
+            Fitout bare = Fitout.without(coal, coal.getEquipment().stream().map(Equipment::getId).toList());
+            ConstructionControl.Shell shell = bm.getControl().addShell(coal, 1, 0, 0, g.getMonth(),
+                    List.of(new BuildingsStacks.Lot(1, bare)));
+            Game.BuildQuote quoted = g.quoteRestart(shell); // Game.shellPoints(), with the stopped lot's real fitout.
+            boolean[] resumed = new boolean[1];
+            quietly(() -> resumed[0] = g.restartShell(coal.getId()));
+            double placed = bm.siteMonths(ConstructionControl.keyOf(coal), g.getBuildingOutputAtEveryPost());
+            assertTrue("fixture: both Coal equipment items are off, no work was done, and restart retained their real points",
+                    coal.getEquipment().size() == 2 && bare.without().size() == 2 && shell.progress == 0 && resumed[0]
+                    && bm.getStack(coal).pointsOnSite() == bare.points() && bare.points() < coal.getConstructionPoints());
+            int actual = reviewOpen(bm, coal, g.getBuildingOutputAtEveryPost());
+            out.printf("REV-SW3 3: template %.0f shell %.0f progress %.0f quote %.12f resumed %.12f actual %d%n",
+                    (double) coal.getConstructionPoints(), bare.points(), shell.progress, quoted.months, placed, actual);
+            close("REV-SW3 3: an untouched equipment shell has its resumed site's full build time", quoted.months, placed, 1e-10);
+            assertTrue("REV-SW3 3: the shell's pre-resume quote names its physical opening", actual == (int) Math.ceil(quoted.months - 1e-9));
+        }
+        {
+            BuildingManager bm = new BuildingManager(); bm.initializeTemplates();
+            BuildingsTemplate coal = bm.getTemplateByName("Coal Power Plant");
+            bm.addStack(coal, 2, false);
+            int output = (int) Math.ceil(4.0 * coal.getConstructionPoints() / (3 * coal.buildMonths()));
+            double quote = bm.siteMonths(ConstructionControl.keyOf(coal), output);
+            int actual = reviewOpen(bm, coal, output);
+            out.printf("REV-SW3 5 SW5: output %d quote %.12f actual %d buildMonths %d%n", output, quote, actual, coal.buildMonths());
+            assertTrue("fixture: crews bind before the first Coal opens and the cap binds after it", output > coal.getConstructionPoints() / (double) coal.buildMonths()
+                    && output < 2.0 * coal.getConstructionPoints() / coal.buildMonths());
+            // SW5 owns combining the crews' changing rate with the site's cap. Keep the measured gap explicit until then.
+            assertTrue("SW5 queued characterization: two Coal quote 1.5 leads but open in 1.75 leads",
+                    quote == 1.5 * coal.buildMonths() && actual == (int) Math.ceil(1.75 * coal.buildMonths()));
+        }
+        for (int count : new int[] { 2, 5 }) {
+            BuildingManager bm = new BuildingManager(); bm.initializeTemplates();
+            BuildingsTemplate wind = bm.getTemplateByName("Wind Farm");
+            bm.addStack(wind, count, false);
+            double quote = bm.siteMonths(ConstructionControl.keyOf(wind), 100 * wind.getConstructionPoints());
+            int actual = reviewOpen(bm, wind, 100 * wind.getConstructionPoints());
+            out.printf("REV-SW3 7 SW6: %d Wind quote %.12f actual %d plant lead %d%n", count, quote, actual, wind.buildMonths());
+            // SW6 owns the advance's cap on the remaining site, which stretches separate parallel farms past one lead.
+            assertTrue("SW6 queued characterization: the inherited remaining-site cap outlasts one plant's lead",
+                    actual == (int) Math.ceil(quote - 1e-9) && actual > wind.buildMonths());
+        }
+        {
+            Game g = reviewClockTown(root, "city-coal-abroad");
+            BuildingManager bm = g.getBuildingManager();
+            BuildingsTemplate coal = template(g, "Coal Power Plant");
+            quietly(() -> g.buildStack(coal, 2, false));
+            BuildingManager.AbroadTerms offer = bm.abroadTermsOf(coal, "City", g.getBuildingOutputAtEveryPost());
+            assertTrue("fixture: only the city owns this Coal site's entire foreign offer", offer != null && offer.share() == 1 && bm.getStack(coal).getUnderConstruction() == 2);
+            if (offer != null) {
+                out.printf("REV-SW3 8 SW7: city share %.3f home %.12f abroad %.12f saved %.12f%n", offer.share(), offer.monthsHome(), offer.monthsAbroad(), offer.monthsHome() - offer.monthsAbroad());
+                // SW7 owns projecting the same physical cap in the home and foreign offer; neither advance nor payment is changed here.
+                assertTrue("SW7 queued characterization: the city is offered 1 lead abroad against 1.5 at home",
+                        offer.monthsHome() == 1.5 * coal.buildMonths() && offer.monthsAbroad() == coal.buildMonths());
+            }
+        }
+    }
+
 }

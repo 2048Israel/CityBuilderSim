@@ -46,7 +46,7 @@ import java.util.Set;
  *      the month lacks power when its peak month's peak block goes unserved, which
  *      the city's own dispatch shows at three firm levels, not below the plan's peak hour (BuildAdvice.lacksNow(), 8b); and the auto-builder's holds read the same "short now", through a real pass, in both directions (AutoBuilder.crewLimit() and pendingDelay(), 8b (b)).
  *   9. A WORKS UNDER CONSTRUCTION IS IN THE FORECAST (PF1, 2026-11-25): a works on site counts at its rated draw (NewUnit) from the month its queue
- *      opens it (WorksValue.pendingPowerLoad()), and the plan orders the plant to be on line by then; the same town without it orders nothing. A utility
+ *      opens it (WorksValue.pendingPowerLoad()); required capacity and the whole order's delivery deadline are checked separately. The same town without it orders nothing. A utility
  *      plans a large load from its signed request on its ramp schedule (ERCOT's 2025 Long-Term Load Forecast adds a large load with a signed agreement
  *      and a financial commitment on its ramp schedule, as a 2023 Texas law requires); here a works on site is that request. REV-PW3g (item 6) read
  *      LongPlaytest's m116-m150 power served at 0.57-0.61 as a forecast blind to such a works; PF1's trace found it already carried, and this pins it.
@@ -1311,6 +1311,9 @@ public final class PowerPlanCheck {
     /** The share of the mill's own seasonal draw the twin's seasonal peak leaves spare at the mill's opening, so the mill town is short by the rest. */
     static final double MILL_SPARE = .5;
 
+    /** SW6 regression ceiling: this held fixture's sixth Diesel opens at 73 today; improvement is welcome, worsening is not. */
+    static final int MILL_BATCH_LAST_LIMIT = 73;
+
     /**
      * 9, PF1 (2026-11-25): a works on site is in the plan's forecast from the month it is due to open, at its rated draw, and the plant it needs
      * is ordered to be on line by then; the same town without it orders nothing. A utility plans a large load from its signed request on its
@@ -1329,7 +1332,7 @@ public final class PowerPlanCheck {
      * put on the stack's progress. At each step both towns are asked for the power suggestion.
      */
     static void millUnderConstruction(Path root) {
-        out.println("--- 9. a works under construction: its rated draw is in the forecast from the month it is due to open, and the power it needs is ordered to be on line then; the same town without it orders nothing ---");
+        out.println("--- 9. a works under construction: its rated draw is in the forecast from its opening, and the capacity it needs is on line then; the same town without it orders nothing ---");
         Game g = town(root, "pf1-mill", DIESEL), twin = town(root, "pf1-twin", DIESEL);
         for (Game q : new Game[] {g, twin}) {
             BuildingsTemplate depot = plant(q, BuildersFirstCheck.DEPOT);
@@ -1373,6 +1376,7 @@ public final class PowerPlanCheck {
 
         // The steps: the mill's quote to open falls a month at a time, nothing else changed; both towns are asked at each.
         BuildAdvice.Suggestion first = null;
+        MillCommissioning firstClock = null, fewerClock = null;
         double firstM = Double.NaN, firstLead = Double.NaN;
         boolean closed = false, reads = true, twinNothing = true;
         int steps = 0, firstStep = -1;
@@ -1394,6 +1398,9 @@ public final class PowerPlanCheck {
                     firstStep = steps;
                     firstLead = g.quoteBuild(s.template(), s.count()).months;
                     closed = !BuildAdvice.seasonalShort(g, POWER, Map.of(s.template(), s.count()), m);
+                    firstClock = millCommissioning(g, s, mill, m, Math.toIntExact(s.count()));
+                    if (firstClock.required() > 0 && firstClock.required() < s.count())
+                        fewerClock = millCommissioning(g, s, mill, m, Math.toIntExact(firstClock.required()));
                 }
             }
             steps++;
@@ -1404,11 +1411,84 @@ public final class PowerPlanCheck {
                         steps, before0, rated * PowerDispatch.PLAN_PEAK_HOUR, after0),
                 steps > 0 && reads);
         boolean diesels = first != null && first.template() == diesel;
-        check(String.format("the mill town's first order is %s, at step %d with the mill %.0f months from its opening, inside the %.1f months the order is planned over; it is on line in %.1f months, "
-                        + "%.1f to spare before the mill opens, and with it counted the seasonal peak at the mill's opening is covered (%b)",
-                        named(first), firstStep, firstM, first == null ? Double.NaN : first.ahead().months(), firstLead, firstM - firstLead, closed),
-                diesels && firstM <= first.ahead().months() + 1e-9 && firstLead < firstM + 1 && closed);
+        check(String.format("the mill town's first order is %s, at step %d with its prior opening %.0f inside the %.1f-month plan; required prefix %d opens at %d, "
+                        + "the native mill at %d (without the order %d), and the whole batch is quoted %.1f; reserve closes (%b)",
+                        named(first), firstStep, firstM, first == null ? Double.NaN : first.ahead().months(),
+                        firstClock == null ? 0 : firstClock.required(), firstClock == null ? -1 : firstClock.requiredMonth(),
+                        firstClock == null ? -1 : firstClock.millMonth(), firstClock == null ? -1 : firstClock.withoutMonth(), firstLead, closed),
+                diesels && firstM <= first.ahead().months() + 1e-9 && closed && firstClock != null
+                        && firstClock.required() > 0 && firstClock.required() < first.count()
+                        && firstClock.requiredMonth() > 0 && firstClock.requiredMonth() <= firstM
+                        && firstClock.requiredMonth() <= firstClock.millMonth());
+        check("9 native placed queue: every quoted prefix matches its commissioning; later units, the shared-pool mill delay and any reserve deficit remain visible: " + firstClock,
+                firstClock != null && firstClock.quotesMatch() && firstClock.withoutMonth() > 0
+                        && firstClock.shortMonths() == 0 && firstClock.firmAtMill() >= firstClock.seasonalAtMill()
+                        && firstClock.sourceUnchanged());
+        check("9 native last-unit regression bound: " + firstClock + "; ceiling " + MILL_BATCH_LAST_LIMIT,
+                firstClock != null && firstClock.lastMonth() >= 0 && firstClock.lastMonth() <= MILL_BATCH_LAST_LIMIT);
+        check(String.format("9 whole-order delivery obligation: %s is quoted %.1f months against the prior mill %.1f; all ordered capacity must meet that deadline",
+                        named(first), firstLead, firstM), firstLead < firstM + 1);
+        check("9 smaller-batch control records its native chronology, quotes and service deficit without requiring lateness: " + fewerClock,
+                fewerClock != null && fewerClock.requiredMonth() > 0 && fewerClock.lastMonth() > 0
+                        && fewerClock.millMonth() > 0 && fewerClock.withoutMonth() > 0 && fewerClock.quotesMatch()
+                        && fewerClock.sourceUnchanged());
         check(String.format("the same town without the mill orders nothing at any of the %d steps", steps), steps > 0 && twinNothing);
+    }
+
+    private record MillCommissioning(long required, int requiredMonth, int lastMonth, int millMonth, int withoutMonth,
+                                      int shortMonths, boolean quotesMatch, double firmAtMill, double seasonalAtMill,
+                                      boolean sourceUnchanged) { }
+
+    /** Fixed output/load and native queues: track the service prefix and the whole order's separate delivery obligation. */
+    private static MillCommissioning millCommissioning(Game g, BuildAdvice.Suggestion s, BuildingsTemplate mill, double due, int count) {
+        BuildingManager source = g.getBuildingManager(), placed = PowerWiresCheck.queueCopy(g), without = PowerWiresCheck.queueCopy(g);
+        BuildingsTemplate t = s.template();
+        int output = g.getBuildingOutputAtEveryPost();
+        long required = 0;
+        while (required <= count && BuildAdvice.seasonalShort(g, POWER, Map.of(t, required), due)) required++;
+        double cash = g.getCash(), progress = source.getStack(mill).getConstructionProgress();
+        Game.BuildQuote quote = g.quoteBuildOn(t, count, Landmasses.RULE);
+        placed.addStack(t, count, false, quote.fitout());
+        placed.addPreparation(t, quote.prepPoints + quote.worksPoints + quote.bridgePoints + quote.deepWaterPoints);
+        // Own the actual quantity through every native completion; this copied queue pays nothing in the source town.
+        placed.getStack(t).bookContract("City", count, quote.total, 0, 0);
+        long basePlant = source.getQuantity(t.getId()), baseMill = source.getQuantity(mill.getId());
+        int[] dates = new int[count];
+        java.util.Arrays.fill(dates, -1);
+        double[] quotes = new double[count];
+        for (int k = 0; k < count; k++) quotes[k] = placed.siteUnitMonths(t, k + 1, output);
+        int millMonth = -1, withoutMonth = -1, shortMonths = 0;
+        double firmAtMill = Double.NaN, seasonalAtMill = Double.NaN;
+        // Twenty years bounds this held fixture's replay; an unfinished date fails below rather than hanging a check.
+        for (int month = 0; month <= 240; month++) {
+            if (month > 0) quietly(() -> { placed.advanceConstruction(output); without.advanceConstruction(output); });
+            long opened = placed.getQuantity(t.getId()) - basePlant;
+            for (int k = 0; k < Math.min(opened, count); k++) if (dates[k] < 0) dates[k] = month;
+            if (withoutMonth < 0 && without.getQuantity(mill.getId()) > baseMill) withoutMonth = month;
+            Map<BuildingsTemplate, Long> additions = commissionedAdditions(g, placed);
+            double[] sd = BuildAdvice.supplyDemand(g, POWER, additions, BuildAdvice.NOW);
+            if (BuildAdvice.seasonalShort(g, POWER, additions, 0)) shortMonths++;
+            if (millMonth < 0 && placed.getQuantity(mill.getId()) > baseMill) {
+                millMonth = month; firmAtMill = sd[0]; seasonalAtMill = sd[1] * SEASONAL;
+            }
+            if (opened == count && millMonth >= 0 && withoutMonth >= 0) break;
+        }
+        boolean match = true;
+        for (int k = 0; k < count; k++) match &= Double.isFinite(quotes[k]) && dates[k] >= 0
+                && Math.ceil(quotes[k] - 1e-9) == dates[k];
+        out.println("9 native prefix quotes " + java.util.Arrays.toString(quotes) + "; commissioning " + java.util.Arrays.toString(dates));
+        int requiredMonth = required > 0 && required <= count ? dates[(int) required - 1] : -1;
+        return new MillCommissioning(required, requiredMonth, dates[count - 1], millMonth, withoutMonth, shortMonths,
+                match, firmAtMill, seasonalAtMill, g.getCash() == cash && source.getStack(mill).getConstructionProgress() == progress);
+    }
+
+    private static Map<BuildingsTemplate, Long> commissionedAdditions(Game g, BuildingManager copy) {
+        Map<BuildingsTemplate, Long> additions = new java.util.LinkedHashMap<>();
+        for (BuildingsStacks stack : copy.getStacksView()) {
+            long delta = stack.getQuantity() - g.getBuildingManager().getQuantity(stack.getBuilding().getId());
+            if (delta > 0) additions.put(stack.getBuilding(), delta);
+        }
+        return additions;
     }
 
     /** PW9: a town of three thousand, short at the seasonal peak, four years before diesel is known. */
@@ -1572,7 +1652,7 @@ public final class PowerPlanCheck {
     static void pendingDates(Path root) {
         out.println("--- 9c. whole monthly generation/load states and the next native seasonal reserve peak ---");
         Game g = town(root, "pending-dates", "Small Steam Station", DIESEL);
-        // August 1900 gives the three native pending-unit quotes a positive first date before the next July peak.
+        // August keeps the last pending unit just after the next July peak. Earlier units may already be work-complete.
         int toAugust = (8 - CityCalendar.monthOfYear(g.getMonth()) + 12) % 12;
         quietly(() -> g.simulateMonths(toAugust));
         long population = g.getPopulationManager().getPopulation();
@@ -1608,9 +1688,10 @@ public final class PowerPlanCheck {
         double baseDraw = g.getServicesManager().getUtilitiesHandler().getConsumption();
         check(String.format("9c fixture: orderable early calendar %d; native first %.3f < lead %.3f <= peak %d < last %.3f; positive sub-month gap",
                         CityCalendar.yearOf(g.getMonth()), first, lead, peak, actualLast),
-                CityCalendar.yearOf(g.getMonth()) <= 1914 && small.knownAt(g.getMonth()) && first > 0 && first < lead
+                CityCalendar.yearOf(g.getMonth()) <= 1914 && small.knownAt(g.getMonth()) && first >= 0 && first < lead
                         && lead <= peak && peak < actualLast && Math.ceil(submonth) == Math.ceil(actualLast)
-                        && BuildAdvice.supplyDemand(g, POWER, beforeLast, instant)[1] > have);
+                        && actualLast > submonth && BuildAdvice.supplyDemand(g, POWER, beforeLast, instant)[1] > have);
+        readyPendingUnits(g, diesel);
         for (String promise : new String[] {"absent", "expired", "live"}) {
             AutoBuilder.State state = g.getAutoBuilder().toState();
             state.pendingUntil.clear();
@@ -1689,6 +1770,52 @@ public final class PowerPlanCheck {
         if (s != null) quietly(() -> g.getAutoBuilder().placeForTest(g, POWER, s, s.count()));
         check("9c A: sub-month non-need spends nothing and adds no units", g.getCash() == cash
                 && BuildAdvice.units(BuildAdvice.onSite(g, POWER)) == units);
+    }
+
+    /** Zero waiting time belongs to work already done: the unchanged advance must commission it without any new crews. */
+    private static void readyPendingUnits(Game g, BuildingsTemplate t) {
+        BuildingManager source = g.getBuildingManager(), copy = PowerWiresCheck.queueCopy(g);
+        BuildingsStacks before = source.getStack(t);
+        long pending = before.getUnderConstruction(), ready = 0, standing = before.getQuantity();
+        double progress = before.getConstructionProgress(), cash = g.getCash();
+        while (ready < pending && before.pointsOfFirst(ready + 1) <= progress) ready++;
+        boolean dates = true;
+        for (long k = 1; k <= ready; k++) dates &= source.siteUnitMonths(t, k, g.getBuildingOutputAtEveryPost()) == 0;
+        if (ready < pending) dates &= source.siteUnitMonths(t, ready + 1, g.getBuildingOutputAtEveryPost()) > 0;
+        quietly(() -> copy.advanceConstruction(0));
+        BuildingsStacks after = copy.getStack(t);
+        check(String.format("9c ready old units: progress %.3f covers %d of %d prefixes; quoted zero waits commission %d on a ZERO-work advance, leaving %.3f points",
+                        progress, ready, pending, after.getQuantity() - standing, after.getConstructionProgress()),
+                ready > 0 && ready < pending && dates && after.getQuantity() - standing == ready
+                        && after.getUnderConstruction() == pending - ready
+                        && close(after.getConstructionProgress(), progress - before.pointsOfFirst(ready), 1e-9)
+                        && before.getQuantity() == standing && before.getUnderConstruction() == pending
+                        && before.getConstructionProgress() == progress && g.getCash() == cash);
+        // Also retain the ordinary monthly phase: ready is not already standing, and a zero-work settle is not a played month.
+        BuildingManager monthly = PowerWiresCheck.queueCopy(g);
+        BuildingsTemplate mill = source.getTemplate(HeavyIndustry.LARGE_MINI_MILL);
+        long baseMill = source.getQuantity(mill.getId());
+        int firstMonth = -1, lastMonth = -1, millMonth = -1, shortMonths = 0;
+        double firmAtMill = Double.NaN, seasonalAtMill = Double.NaN;
+        double lastQuote = source.siteUnitMonths(t, pending, g.getBuildingOutputAtEveryPost());
+        for (int month = 0; month <= 100; month++) {
+            if (month > 0) quietly(() -> monthly.advanceConstruction(g.getBuildingOutputAtEveryPost()));
+            long opened = monthly.getQuantity(t.getId()) - standing;
+            if (firstMonth < 0 && opened > 0) firstMonth = month;
+            if (lastMonth < 0 && opened == pending) lastMonth = month;
+            Map<BuildingsTemplate, Long> additions = commissionedAdditions(g, monthly);
+            double[] sd = BuildAdvice.supplyDemand(g, POWER, additions, BuildAdvice.NOW);
+            if (BuildAdvice.seasonalShort(g, POWER, additions, 0)) shortMonths++;
+            if (millMonth < 0 && monthly.getQuantity(mill.getId()) > baseMill) {
+                millMonth = month; firmAtMill = sd[0]; seasonalAtMill = sd[1] * SEASONAL;
+            }
+        }
+        check(String.format("9c ordinary native advance: first %d, last %d, mill %d; fixed-load reserve short in %d of 101 states, firm %.3f against seasonal %.3f at the mill",
+                        firstMonth, lastMonth, millMonth, shortMonths, firmAtMill, seasonalAtMill),
+                firstMonth == 1 && lastMonth == Math.ceil(lastQuote - 1e-9) && millMonth > 0 && millMonth < lastMonth
+                        && shortMonths == 0 && firmAtMill >= seasonalAtMill && g.getCash() == cash
+                        && before.getQuantity() == standing && before.getUnderConstruction() == pending
+                        && before.getConstructionProgress() == progress);
     }
 
     public static void main(String[] args) throws Exception {
