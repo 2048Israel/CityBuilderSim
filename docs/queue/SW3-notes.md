@@ -2345,6 +2345,103 @@ integration and appropriate validation of that incoming change are
 required before requesting the re-dry. No marker or gate-run shortcut
 is taken.
 
+## MTI1 integration before the re-dry request
+
+Main `d9a529ccd` is MTI1 0.9.263, source `cd4952360` plus the
+TPF1/CCB1 record cleanup. Merge `959675b0e` has parents `724a0e9c7`
+and that Main. Production merges automatically, including LongPlaytest;
+only five generated conflicts retain the branch copies for regeneration.
+Protected queue/changelog/gate/VERSION differences against Main are
+empty after the merge: those incoming records are inherited.
+
+The delegated one-pass source account checks actual merged sources.
+BusinessInvestment IS on native planMaker's path, but `forecastTerms`
+preserves the exact ordered expression
+`min(min(trend, max(demand, localFilled + imported)), visibleDemandOver)`.
+Only the refusal words gain the book explanation. GrowthFactor,
+population history, housing bounds, warrant gates, leadTime/quote inputs
+and maker first-share arithmetic are unchanged. Materials' existing
+`visibleDemandOver` body is unchanged; its new words getter is String-only.
+This is a bounded no-numerical-change account, not a claim that all of
+BusinessInvestment is UI-only.
+
+ForeignAccounts, PartnerTrade and SectorFlow changes are documentation;
+Sector adds a default null words getter. The new immutable TradeFoot
+and SalesFoot results read existing snapshots and ledgers, with callers
+in the new harnesses/playtest collectors rather than auto-order or payment
+paths. There is no new native saved field, state hook, format/default or
+thread/listener. Forecast is local, and foot results/TradeWindow are
+ephemeral; PartnerTrade's saved shape is unchanged. Format/floor stays 68.
+
+LongPlaytest adds 124 lines, including unconditional `partnersMonth`
+observations after conservation, young towns up to 240 months and the
+last 400 months, reset windows at play setup, and new trade-foot findings
+at the end. These new default F1 observations CAN change finding counts
+despite the unchanged numerical play. The initial/monthObserved callbacks
+keep their phases and order, and SW3's initial/water flags and collector
+code are not changed or wrapped by this observer. Actual merged
+LongPlaytest is byte-identical to incoming Main. A whole-file BI or
+LongPlaytest identity from the older 31-blob account must not be reused
+for this merge; the unaffected core Game/SimulationEngine/AutoBuilder/
+BuildAdvice/BuildingManager/WorksValue/DataSave/HistorySave blobs remain
+unchanged from before it.
+
+MTI1's notes section 6 report eight-CSV identity `b76501363` versus
+`dced614b5`, and its published gate `MTI1-Po1AhFR7` exits 0. That supports
+the static numerical account, but is not an SW3 merged-80 measurement.
+The accepted 80 remains `130614d1d`/Main 259; its old F1 result is not
+represented as a fresh observation under MTI1's new finding collectors.
+No extra ensemble or dry run is started without the orchestrator's go.
+
+★ Run the affected owners InvestCheck, PartnersCheck and
+SectorStatementCheck, one per canonical call, plus PowerPlanCheck for
+the actual merged commissioning restatement. Their new scenarios own
+the investor read, TradeFoot/month observer and sales/audit bridge;
+existing borrowed fixture/helper inputs are unchanged. No additional
+construction/WaterFirst/PowerWires or old core-17 repeat is justified by
+the changed methods. The optional old temporary telemetry harness is
+not restored: callback phases/read-only boundaries are accounted for
+directly, with the F1 coverage limit above retained.
+
+Merged fast exits 0 (compile 83 seconds, regenerated maps, Stale zero
+firm/225 soft). Merged PowerPlanCheck exits 0, one of one, local because
+UX18 has the box (location line 71% committed, compile 12 seconds),
+and Maps/Stale again zero firm/225 soft. Every actual start remains
+fresh below 80%. BuildingManager and PowerPlanCheck are unchanged by
+the merge, so the two quote-line mutation proofs above still guard the
+same model/harness lines; the new merged true-model pass is recorded
+separately under `target/sw3/mti1-merge-powerplan-completed/`.
+The three affected-owner checks each exit 0, one of one: InvestCheck
+(compile 9 seconds, local location 74% committed), PartnersCheck
+(compile 10 seconds, local 73%; its cached four-second box runtime is
+below the runner's trip threshold), and SectorStatementCheck (compile
+11 seconds, local 70%). All complete Maps/Stale at zero firm/225 soft.
+Their `target/sw3/mti1-invest`, `mti1-partners` and
+`mti1-sector-statement` labels retain source snapshots, admissions,
+captured PIDs, exit files and output; the corresponding `-completed/`
+directories retain raw harness/suite/Stale before the next call.
+All parent calls and helper turn 22 have ended, with no native or
+helper job left running. No second 80 or ALL run has started.
+
+Regeneration replaces the five retained generated conflicts with the
+actual merged source's output; a strict date-only comparison restores
+one other map and keeps all meaningful output. The pre-filter diff and
+path list are `target/sw3/mti1-generated-before-date-filter.patch` and
+`mti1-final-date-paths.txt`. No generator, conservation/save assertion,
+numeric tolerance, native model line or known-red exemption is changed
+by the restatement/integration step. All results remain provisional
+until the fresh ALL re-dry; the orchestrator's explicit go is required.
+
+Prepared publication checks on `d9a529ccd` pass: ALL 294 (48 files,
+BuildingManager 142 readers), review not needed for money/save/threading,
+known-reds validator exit 0, and SW5-SW7 at preview lines 128-130 before
+UI at 132. Hand-edited whitespace and all changed files' LF checks pass.
+The source tree has no remaining model mutation; the provisional ship
+record is pushed last, then the repeat ALL question goes to the
+orchestrator. The first failed client log is archived as
+`target/sw3/first-all-dry-client.log`; a fresh dry run must use a new
+client-log label and the new box run, without overwriting that proof.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
