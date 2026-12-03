@@ -97,6 +97,9 @@ CentralBankCheck 21 (how strict): its very loose tally read the rule's aim befor
 after it, and the month now revises the neutral, so the two parted by that revision: 95 of 325 months under the target to the bit
 (laptop, 0.9.260). The law is the same rule at one reading and one neutral, so `LooseMonths.take()` takes Standard's rate read
 before the month beside the aim; under the target very loose's answered miss is Standard's by construction (`answeredMiss()`).
+CurrencyCheck (the restored-rule fixture, a year of 45%): "the autopilot sets the rule's rate" read the rule after the month, by
+when the month had moved the neutral 0.43/120: the rule 0.03 + 1.5 x 0.43 = 67.50% set, 67.75% read after (box, 0.9.266). Restated
+as the same law read when the autopilot read it, before the month; its second line, `ruledDial()` before the month, was green.
 
 ## 5. ASH2-N: the rule's own neutral (★)
 
