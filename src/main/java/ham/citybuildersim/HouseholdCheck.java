@@ -1902,6 +1902,12 @@ public class HouseholdCheck {
                 + books.getRowHealthcare(un) + books.getRowTuition(un) + books.getRowAccountFees(un) + books.getRowInterest(un)
                 + books.getRowHomeFuel(un) + books.getRowParking(un), 1e-5);
         close("...the bays' part is the row's bill", books.getRowParking(un), FEE_PARKING, 1e-9);
+        double four = books.getRowFuel(un) + books.getRowFares(un) + books.getRowHomeFuel(un) + books.getRowParking(un);
+        assertTrue("fixture: the row pays fuel, fares, home fuel and bays, the four getRowSpending() leaves out", books.getRowFuel(un) > 0
+                && books.getRowFares(un) > 0 && books.getRowHomeFuel(un) > 0 && books.getRowParking(un) > 0);
+        close("the row's left over is its saving less those four (getRowLeftOver(), the matrix's \"every household\" row)",
+                books.getRowLeftOver(un), books.getRowSaving(un) - four, 1e-9);
+        close("...and the tier's flow ends in it", HouseholdFlow.left(tier), books.getRowLeftOver(un), 1e-5);
 
         // A household short in the month: the closing band comes in from "short", and is the statement's left below nothing.
         FamilyModel poor = flatshareTown();

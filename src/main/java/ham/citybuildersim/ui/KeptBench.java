@@ -1133,7 +1133,7 @@ public final class KeptBench {
     }
 
     /** People's folds, in the page's order. */
-    public static final List<String> PEOPLE_FOLDS = List.of("matrix", "outside", "ladder", "professions", "posts");
+    public static final List<String> PEOPLE_FOLDS = List.of("today-who", "today-month", "today-why", "today-homes", "today-work", "today-outside", "today-vitals");
 
     /** One of People's folds opened or closed, as a click on its toggle would. */
     public void peopleFold(String name, boolean open) {
@@ -5813,7 +5813,7 @@ public final class KeptBench {
        and the real show method
        ===================================================================== */
 
-    /** Household money as it opens: no cell open, the view "One household", the city's month's statement folded. */
+    /** Household money as it opens: no cell open, the matrix on Left over, the open books on The flow, the city's month's statement folded. */
     public Page householdMoney() {
         return householdMoney("Household money");
     }
@@ -5824,21 +5824,24 @@ public final class KeptBench {
         return new Page(name, "showHouseholdMenu", () -> s.moneyPool, pool -> timed(pool, s::drawHousehold), () -> {
             s.forget();
             s.openCell = "";
-            s.householdPerFamily = true;
             s.revealOpened = false;
             s.detailsOpen.remove("statement");
+            // UX20: the matrix on Left over, the open books on The flow, their camera at fit: the page as it opens.
+            s.coverView = false;
+            s.statementView = false;
+            s.booksCamera.fit();
             householdColumnWidth(0);
         });
     }
 
-    /** The page's two views, in the strip's order. */
+    /** The matrix's two views, in the switch's order: Left over, Months of cover (UX20: they were One household and All of them before the matrix). */
     public static List<String> householdViews() {
-        return List.of("One household", "All of them");
+        return List.of(PeopleScreen.LEFT_VIEW, PeopleScreen.COVER_VIEW);
     }
 
-    /** The view picked, as the strip's chip would put it (the next draw shows it). */
+    /** The view picked, as the switch's chip would put it (the next draw shows it). */
     public void householdView(String view) {
-        ui.peopleScreen.householdPerFamily = "One household".equals(view);
+        ui.peopleScreen.coverView = PeopleScreen.COVER_VIEW.equals(view);
     }
 
     /**
@@ -5921,6 +5924,186 @@ public final class KeptBench {
     public ScrollPane householdScroller() {
         ensureWindow();
         return ui.menuScroller;
+    }
+
+    /* =====================================================================
+       UX20 (H-A2): PEOPLE'S HEAD, ALARMS AND GROUPS; HOUSEHOLD MONEY'S MATRIX, ITS SWITCH, AND THE BOOKS OF A HOUSEHOLD OR A TIER
+
+       What the redone pages hand back across a month, read as nodes: the head card, each alarm row and the six groups; the matrix's
+       cells, one object each; the switch of the matrix (Left over, Months of cover) and of the books (The flow, The statement), each chip
+       a button the strip lights by its accent edge; and the open books' card, its SankeyPane and its camera. The hands set the screen's
+       fields as a click on the chip or the cell would (the next draw shows them), the readers look at what the page drew.
+       ===================================================================== */
+
+    /** People's six groups, each by the title its head carries (PanelPieces.groupHead upper-cases it): the month's is the year's too while the year view is on. */
+    public static final List<String> PEOPLE_GROUPS = List.of("WHO LIVES HERE", "THIS MONTH", "WHY THEY COME", "HOMES AND HOUSEHOLDS", "WORK",
+            "OUTSIDE THE FAMILIES");
+
+    /**
+     * People's kept parts as the page draws them now, by name and in the page's order: "head" (the head card), "alarm:KIND" for each alarm row
+     * the page draws (or "alarm:well" for its one line when nothing is wrong), then each group by its title. A part the page does not hold is
+     * absent from the map, so a part that went missing is a part the harness did not find.
+     */
+    public java.util.Map<String, Node> peopleParts() {
+        java.util.Map<String, Node> out = new java.util.LinkedHashMap<>();
+        Label figure = livingHere();
+        Node head = null;
+        for (Node n = figure; n != null && head == null; n = n.getParent()) if (n.getProperties().containsValue(figure)) head = n;
+        if (head == null) return out;
+        out.put("head", head);
+        List<PeopleScreen.Alarm> alarms = ui.peopleScreen.alarms();
+        List<Node> siblings = head.getParent() instanceof Pane p ? p.getChildren() : List.of();
+        int at = siblings.indexOf(head);
+        int rows = Math.max(1, Math.min(3, alarms.size()));
+        for (int i = 0; i < rows && at + 1 + i < siblings.size(); i++) {
+            out.put("alarm:" + (alarms.isEmpty() ? "well" : alarms.get(i).kind()), siblings.get(at + 1 + i));
+        }
+        for (String title : PEOPLE_GROUPS) {
+            List<String> heads = "THIS MONTH".equals(title) ? List.of(title, "THE LAST TWELVE MONTHS") : List.of(title);
+            Node[] card = {null};
+            each(column, n -> {
+                if (card[0] == null && n instanceof Labeled l && l.getText() != null && heads.contains(l.getText())
+                        && l.getParent() instanceof HBox row && row.getParent() instanceof VBox group) card[0] = group;
+            });
+            if (card[0] != null) out.put(title, card[0]);
+        }
+        return out;
+    }
+
+    /** One child of the matrix's grid: where it sits (and how many columns it spans: a band's head spans the row), the node, and the words on it and under it. */
+    public record GridCell(int row, int column, int span, Node node, String words) { }
+
+    /** The matrix grid ("every household" is its foot row's name), or null when the page has none drawn. */
+    private javafx.scene.layout.GridPane matrixGrid() {
+        javafx.scene.layout.GridPane[] found = {null};
+        each(column, n -> {
+            if (!(n instanceof javafx.scene.layout.GridPane grid)) return;
+            each(grid, k -> {
+                if (k instanceof Labeled l && "every household".equals(l.getText())) found[0] = grid;
+            });
+        });
+        return found[0];
+    }
+
+    /** Every child of the matrix's grid in the grid's order (row, then column): heads, row names, cells and the foot; empty when the page has no matrix. */
+    public List<GridCell> householdMatrix() {
+        javafx.scene.layout.GridPane grid = matrixGrid();
+        List<GridCell> out = new ArrayList<>();
+        if (grid == null) return out;
+        for (Node n : grid.getChildren()) {
+            Integer r = javafx.scene.layout.GridPane.getRowIndex(n), c = javafx.scene.layout.GridPane.getColumnIndex(n),
+                    span = javafx.scene.layout.GridPane.getColumnSpan(n);
+            StringBuilder words = new StringBuilder();
+            each(n, k -> {
+                if (k instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) words.append(words.length() == 0 ? "" : " ").append(l.getText());
+            });
+            out.add(new GridCell(r == null ? 0 : r, c == null ? 0 : c, span == null ? 1 : span, n, words.toString()));
+        }
+        out.sort(java.util.Comparator.comparingInt(GridCell::row).thenComparingInt(GridCell::column));
+        return out;
+    }
+
+    /**
+     * The matrix's children by what they are rather than where they sit: "band / row name / column", the band being the head that spans the row above
+     * them (rows come and go with the households, so a row's place moves while its cells stay what they were). The grid's top row is "head / column".
+     */
+    public static java.util.Map<String, GridCell> householdMatrixByName(List<GridCell> cells) {
+        java.util.Map<Integer, String> names = new java.util.HashMap<>();
+        java.util.Map<Integer, String> bands = new java.util.HashMap<>();
+        String band = "";
+        int bandOf = -1;
+        for (GridCell c : cells) {
+            if (c.column() == 0) {
+                if (c.span() > 1) band = c.words();
+                names.put(c.row(), c.words());
+                bands.put(c.row(), band);
+                bandOf = c.row();
+            }
+        }
+        java.util.Map<String, GridCell> out = new java.util.LinkedHashMap<>();
+        for (GridCell c : cells) {
+            String key = c.row() == 0 ? "head / " + c.column() : bands.getOrDefault(c.row(), "") + " / " + names.getOrDefault(c.row(), "") + " / " + c.column();
+            out.putIfAbsent(key, c);
+        }
+        return out;
+    }
+
+    /** The chips of a two-way strip by their words, in the order asked; a chip the page does not show is null in its place. */
+    public List<javafx.scene.control.Button> chips(String... names) {
+        List<javafx.scene.control.Button> out = new ArrayList<>();
+        for (String name : names) out.add(find(column, javafx.scene.control.Button.class, b -> name.equals(b.getText())));
+        return out;
+    }
+
+    /** The matrix's switch: Left over, Months of cover. */
+    public List<javafx.scene.control.Button> householdSwitch() {
+        return chips(PeopleScreen.LEFT_VIEW, PeopleScreen.COVER_VIEW);
+    }
+
+    /** The words of the matrix's two views and of the books' two halves, as the page's chips say them. */
+    public static String leftViewName() { return PeopleScreen.LEFT_VIEW; }
+
+    public static String coverViewName() { return PeopleScreen.COVER_VIEW; }
+
+    public static String flowHalf() { return PeopleScreen.FLOW_HALF; }
+
+    public static String statementHalf() { return PeopleScreen.STATEMENT_HALF; }
+
+    /** The books' switch: The flow, The statement. */
+    public List<javafx.scene.control.Button> booksSwitch() {
+        return chips(PeopleScreen.FLOW_HALF, PeopleScreen.STATEMENT_HALF);
+    }
+
+    /** The words of the chip a strip lights (its chosen chip has the accent edge), or null when none is lit or a chip is missing. */
+    public static String lit(List<javafx.scene.control.Button> chips) {
+        String found = null;
+        for (javafx.scene.control.Button b : chips) {
+            if (b == null) return null;
+            if (b.getStyle() != null && b.getStyle().contains("-fx-border-color: " + Palette.ACCENT)) {
+                if (found != null) return null;
+                found = b.getText();
+            }
+        }
+        return found;
+    }
+
+    /** Whether the matrix shows months of cover, as the screen holds it. */
+    public boolean householdCoverView() {
+        return ui.peopleScreen.coverView;
+    }
+
+    /** Whether the open books show the statement half, as the screen holds it. */
+    public boolean householdStatementHalf() {
+        return ui.peopleScreen.statementView;
+    }
+
+    /** The books' half picked, as a click on its chip would put it (the next draw shows it): "The flow" or "The statement". */
+    public void householdBooksHalf(String half) {
+        ui.peopleScreen.statementView = PeopleScreen.STATEMENT_HALF.equals(half);
+    }
+
+    /** The keys a tier's books open under, one per tier with households ("tier:" and its row), as a click on a tier's head would open them. */
+    public List<String> householdTiers() {
+        List<String> out = new ArrayList<>();
+        ham.citybuildersim.HouseholdAccounts hh = ui.game.getHouseholds();
+        for (int t = 0; t < ham.citybuildersim.HouseholdAccounts.RETIRED; t++) {
+            if (hh.getRowHouseholds(t) >= .5) out.add(PeopleScreen.TIER_KEY + t);
+        }
+        return out;
+    }
+
+    /** The open books' card: the column that holds the switch of the two halves, or null when no household's or tier's books are open on the page. */
+    public VBox householdBooks() {
+        javafx.scene.control.Button flow = find(column, javafx.scene.control.Button.class, b -> PeopleScreen.FLOW_HALF.equals(b.getText()));
+        for (Node n = flow; n != null; n = n.getParent()) if (n.getParent() instanceof VBox v) return v;
+        return null;
+    }
+
+    /** A node and every node under it (the harness's own count of what a draw handed back). */
+    public static List<Node> nodesUnder(Node root) {
+        List<Node> out = new ArrayList<>();
+        if (root != null) each(root, out::add);
+        return out;
     }
 
     /* =====================================================================

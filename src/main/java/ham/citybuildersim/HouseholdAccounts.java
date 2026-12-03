@@ -1399,6 +1399,16 @@ public class HouseholdAccounts {
         return getRowDisposable(row) + rowFoodAssistance[row] - getRowSpending(row);
     }
 
+    /**
+     * What a tier row has left after every charge a household's statement makes (statementFor()'s fees, UX20):
+     * getRowSaving() less the fuel to work, the fares, the homes' fuel and the parking bays, which getRowSpending()
+     * was written before. Household money's "every household" row and the tier's flow (HouseholdFlow.ofTier) read
+     * it; the month does not (Game.burialShare() reads getRowSaving()). Reads; changes nothing.
+     */
+    public double getRowLeftOver(int row) {
+        return getRowSaving(row) - rowFuel[row] - rowFares[row] - rowHomeFuel[row] - getRowParking(row);
+    }
+
     /** Saving as a share of take-home. Zero income has no rate, only a deficit. */
     public double getRowSavingRate(int row) {
         double disposable = getRowDisposable(row);

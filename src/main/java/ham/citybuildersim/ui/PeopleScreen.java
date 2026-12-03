@@ -5333,15 +5333,15 @@ final class PeopleScreen {
     }
 
     /**
-     * The foot of a tier's column, "every household of that tier": one household of it, the model's rows (HouseholdAccounts.getRowSaving
-     * over getRowHouseholds, against what its wages were), ringed under where the tier is going short. The cover view has no cell for
+     * The foot of a tier's column, "every household of that tier": one household of it, the model's rows (HouseholdAccounts.getRowLeftOver
+     * over getRowHouseholds, the tier's flow's left over, against what its wages were), ringed under where the tier is going short. The cover view has no cell for
      * "every household" (its stages and its shapes are not one cell), so it says nothing there.
      */
     private Label footCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, int tierIndex) {
         double homes = hh.getRowHouseholds(tierIndex);
         // A tier nobody earns in (its column is there for the retired) has no household to foot: blank, as its head says "no earners", never "$0".
         if (coverView || homes < .5 || hh.wagePerEarner(families, PayTier.values()[tierIndex]) <= 0) return matrixCell(null, 0, null, null, false, "");
-        double left = toDollars(hh.getRowSaving(tierIndex)) / homes;
+        double left = toDollars(hh.getRowLeftOver(tierIndex)) / homes;
         return matrixCell(tightMoney(left), leftOverShade(left, toDollars(hh.getRowWages(tierIndex)) / homes), null,
                 hh.getRowLabel(tierIndex) + ": every household of the tier",
                 false, bal.isGoingShort(tierIndex) ? " -fx-border-color: " + Palette.ALERT_EDGE + "; -fx-border-width: 0 0 2 0;" : "");

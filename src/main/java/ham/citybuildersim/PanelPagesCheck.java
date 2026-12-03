@@ -1899,7 +1899,7 @@ public class PanelPagesCheck {
                     + (cover ? "" : "'s sign"), ok, wrong + " " + got.size() + " rows for " + expected.size());
         }
 
-        // The "every household" row foots each column as the model's tier row says (getRowSaving over getRowHouseholds), blank under a tier nobody earns in and in the cover view.
+        // The "every household" row foots each column as the model's tier row says (getRowLeftOver over getRowHouseholds, the tier's flow's left over), blank under a tier nobody earns in and in the cover view.
         StringBuilder footWrong = new StringBuilder();
         int noEarners = 0;
         for (int c = 0; foot != null && c < tiers.size(); c++) {
@@ -1907,7 +1907,7 @@ public class PanelPagesCheck {
             double homes = hh.getRowHouseholds(t);
             boolean earns = hh.wagePerEarner(families, PayTier.values()[t]) > 0;
             if (!earns) noEarners++;
-            String want = cover || homes < .5 || !earns ? "" : Money.tightMoney(Money.toDollars(hh.getRowSaving(t)) / homes);
+            String want = cover || homes < .5 || !earns ? "" : Money.tightMoney(Money.toDollars(hh.getRowLeftOver(t)) / homes);
             if (!want.equals(foot.cells().get(c))) footWrong.append(hh.getRowLabel(t)).append(" \"").append(foot.cells().get(c)).append("\" not \"").append(want).append("\"; ");
         }
         check(form + ": the \"every household\" row, with its icon, " + (cover ? "says nothing in the cover view" : "foots each column as the model's tier row says (HouseholdAccounts.getRowSaving over getRowHouseholds)")
