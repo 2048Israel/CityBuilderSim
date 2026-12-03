@@ -95,12 +95,17 @@ public class MoneyPagesCheck {
             out.println("MoneyPagesCheck: skipped, JavaFX cannot start here (" + cannot + ")");
             System.exit(0);
         }
+        ham.citybuildersim.ui.RendererBench renderer = ham.citybuildersim.ui.RendererBench.watch();
         try {
             run();
         } catch (Throwable t) {
             t.printStackTrace(out);
             fails++;
+        } finally {
+            renderer.close();
         }
+        renderer.report(out);
+        check("Prism reports no renderer faults", renderer.faults() == 0);
         out.println(fails == 0 ? "MoneyPagesCheck: all OK" : "MoneyPagesCheck: " + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }
@@ -124,9 +129,18 @@ public class MoneyPagesCheck {
         if (runs(8)) {
             trade();
             found(MONTHS);
+            b.frame.raiseToast(new Notice("renderer-close-witness", "A live toast at window disposal",
+                    List.of("The actual toast lifetime must release with its fresh window."), g.getMonth()));
         }
+        int expectedPages = b.pages().size();
         b.frame.shut();
-        if (runs(7)) kept();
+        // This static fixture is finished: keeping it here pins its closed UI throughout the kept-page pixel comparisons.
+        b = null;
+        boolean windowsReleased = ham.citybuildersim.ui.RendererBench.closedFixtures(out);
+        check("closed money-page fixture windows release after their callers return", windowsReleased);
+        if (runs(8)) check("the fresh final window owned real toast lifetimes at disposal",
+                ham.citybuildersim.ui.RendererBench.lastClosedToastLives() > 0);
+        if (runs(7)) kept(expectedPages);
     }
 
     /** The playtest's young town, this many months on, in a window of its own. */
@@ -801,7 +815,7 @@ public class MoneyPagesCheck {
 
     /* ===== 7. kept ===== */
 
-    static void kept() throws Exception {
+    static void kept(int expectedPages) throws Exception {
         out.println("--- 7. a page in the panel is kept, and equal to one built new ---");
         KeptBench bench = FollowBench.fx(() -> new KeptBench(g));
         FollowBench.fx(() -> {
@@ -823,7 +837,7 @@ public class MoneyPagesCheck {
             if (!partners.isEmpty()) all.add(bench.tradeNation("a partner's page", partners.get(0)));
             return all;
         });
-        check("every page of the two tabs is here (" + pages.size() + ")", pages.size() >= b.pages().size());
+        check("every page of the two tabs is here (" + pages.size() + ")", pages.size() >= expectedPages);
         for (KeptBench.Page p : pages) {
             KeptCheck.arrive(bench, p);
             Object[] r = FollowBench.fx(() -> {

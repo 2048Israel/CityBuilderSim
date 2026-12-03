@@ -775,7 +775,7 @@ public class UserInterface extends Application {
         // below go over all of it, as they went over the page.
         this.frame = new Frame(this, menuScroller);
         this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.alerts.row, frame.needs.box,
-                frame.borrowDock, frame.ticket.box);
+                frame.borrowDock, frame.console.box, frame.ticket.box);
 
         /*
          * THE PANEL, over the stage (0.7.24): the construction panel at the
@@ -3848,6 +3848,7 @@ public class UserInterface extends Application {
         cityOpen = true;
         pace.restart();     // the speed's window is the old city's (UP2)
         toasted.clear();
+        stopToastLives();
         if (toastStack != null) toastStack.getChildren().clear();
         buildScreen.forgetReceipts();
         // A new city or a load opens Build on its Overview (0.7.24), every ring on its worst.
@@ -6475,6 +6476,17 @@ public class UserInterface extends Application {
 
     /** The notices already toasted, as key@raised. */
     private final java.util.Set<String> toasted = new java.util.HashSet<>();
+    /** Every toast's running or hover-held lifetime, including one already removed by the stack's cap or filter. */
+    private final java.util.Set<javafx.animation.Animation> toastLifetimes =
+            java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+
+    int toastLifeCount() { return toastLifetimes.size(); }
+
+    /** The owning window or city is gone: no toast can finish against its old stack. */
+    private void stopToastLives() {
+        for (javafx.animation.Animation life : new ArrayList<>(toastLifetimes)) life.stop();
+        toastLifetimes.clear();
+    }
 
     /** New urgent letters become toasts (an alert's notices are its mark's, UX3); read or settled ones leave the stack. */
     private void refreshToasts() {
@@ -6502,6 +6514,7 @@ public class UserInterface extends Application {
         javafx.animation.Animation life = toastLives(toast, TOAST_SECONDS);
         Kept.give(toast.onMouseClickedProperty(), e -> {
             life.stop();
+            toastLifetimes.remove(life);
             toastStack.getChildren().remove(toast);
             game.getInbox().markRead(notice, game.getMonth());
             inboxExpanded = notice.getKey();
@@ -6518,10 +6531,16 @@ public class UserInterface extends Application {
         fade.setToValue(0);
         javafx.animation.SequentialTransition life = new javafx.animation.SequentialTransition(
                 new javafx.animation.PauseTransition(Duration.seconds(seconds)), fade);
-        life.setOnFinished(e -> toastStack.getChildren().remove(toast));
+        life.setOnFinished(e -> {
+            toastLifetimes.remove(life);
+            toastStack.getChildren().remove(toast);
+        });
         toast.getProperties().put(TOAST_LIFE, life);
         Kept.give(toast.onMouseEnteredProperty(), e -> { life.stop(); Kept.give(toast.opacityProperty(), 1); });
-        Kept.give(toast.onMouseExitedProperty(), e -> life.playFromStart());
+        Kept.give(toast.onMouseExitedProperty(), e -> {
+            if (toastLifetimes.contains(life)) life.playFromStart();
+        });
+        toastLifetimes.add(life);
         life.play();
         return life;
     }
@@ -6563,6 +6582,16 @@ public class UserInterface extends Application {
         scene.addPostLayoutPulseListener(() -> pace.redrawEnded());    // not pace::redrawEnded: that binds the pace of this call, and the field is not final (UP7b)
         clock = new javafx.animation.AnimationTimer() {
             @Override public void handle(long now) {
+                // A disposed window no longer owns this scene; a harness may close it while the toolkit serves another window.
+                if (stage == null || stage.getScene() != scene) {
+                    stopToastLives(); // Disposal ends the window's toast animations.
+                    if (receiptPulse != null) {
+                        receiptPulse.stop(); // Disposal ends the window's receipt animation.
+                        receiptPulse = null;
+                    }
+                    stop();
+                    return;
+                }
                 if (lastFrame == 0) { lastFrame = now; return; }
                 double dt = (now - lastFrame) / 1e9;
                 lastFrame = now;
