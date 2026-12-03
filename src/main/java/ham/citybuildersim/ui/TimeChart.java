@@ -294,9 +294,11 @@ final class TimeChart extends VBox {
 
     /** Not private: KeptBench fires the pointer's moves on it (KeptCheck's crosshair). */
     final Canvas plot = new Canvas();
-    private final Canvas strip = new Canvas();
+    /** Not private: ChartBench drags a span on it. */
+    final Canvas strip = new Canvas();
     private final Pane over = new Pane();
-    private final VBox card = new VBox(2);
+    /** Not private: ChartBench reads the cursor's card. */
+    final VBox card = new VBox(2);
     /** Not private: KeptBench puts the kept chips back after a page is built new. */
     final FlowPane legend = new FlowPane(6, 6);
     final HBox ranges = new HBox(2);
@@ -726,7 +728,8 @@ final class TimeChart extends VBox {
        ===================================================================== */
 
     /** The window's two boxes, typed to the month. */
-    private final javafx.scene.control.TextField fromBox = new javafx.scene.control.TextField(),
+    /** Not private: ChartBench types into them. */
+    final javafx.scene.control.TextField fromBox = new javafx.scene.control.TextField(),
             toBox = new javafx.scene.control.TextField();
     /** What the boxes last showed, so leaving one untouched does not take the window off its range. */
     private String fromShown = "", toShown = "";
@@ -758,6 +761,44 @@ final class TimeChart extends VBox {
 
     /** The setup this chart draws from (UX23-C). */
     ChartModel.Setup setup() { return setup; }
+
+    /** The window it shows (ChartBench). */
+    ChartModel window() { return window; }
+
+    /** The lines it draws now - the screen's, then the picker's (ChartBench). */
+    List<Line> lines() { return lines; }
+
+    /** Whether the picker is drawn open (ChartBench). */
+    boolean pickerShown() { return pickerBox.isVisible(); }
+
+    /** The series the open picker shows a row for, in its order (ChartBench). */
+    List<String> pickerRows() {
+        List<String> out = new ArrayList<>();
+        for (javafx.scene.Node g : groups.getChildren()) {
+            if (g instanceof FlowPane f) for (javafx.scene.Node r : f.getChildren()) if (r.getUserData() instanceof String k) out.add(k);
+        }
+        return out;
+    }
+
+    /** The open picker's nodes - its box, its topics, its groups and every row - for KeptCheck to see they stay the same. */
+    List<javafx.scene.Node> pickerNodes() {
+        List<javafx.scene.Node> out = new ArrayList<>(pickerBox.getChildren());
+        out.add(filterBox);
+        out.addAll(topics.getChildren());
+        for (javafx.scene.Node g : groups.getChildren()) {
+            out.add(g);
+            if (g instanceof FlowPane f) out.addAll(f.getChildren());
+        }
+        return out;
+    }
+
+    /** The open picker's row for a series, or null where it shows none (ChartBench presses it). */
+    javafx.scene.Node pickerRow(String key) {
+        for (javafx.scene.Node g : groups.getChildren()) {
+            if (g instanceof FlowPane f) for (javafx.scene.Node r : f.getChildren()) if (key.equals(r.getUserData())) return r;
+        }
+        return null;
+    }
 
     /** Where the picker finds its series: what the screen hands, for a chart made before it had one. */
     void from(Source source) { this.source = source; }
@@ -1052,12 +1093,14 @@ final class TimeChart extends VBox {
         FlowPane row = Kept.flow(5, 5);
         row.setStyle("-fx-padding: 2 0 6 14;");
         row.setPrefWrapLength(Math.max(200, width - 60));
+        List<javafx.scene.Node> chips = new ArrayList<>();
         for (Pick p : picks) {
-            row.getChildren().add(Kept.scope("pick:" + p.key(), () -> {
+            chips.add(Kept.scope("pick:" + p.key(), () -> {
                 boolean here = on.contains(p.key());
                 String colour = null;
                 for (Line l : lines) if (l.key().equals(p.key())) colour = l.colour();
                 Label c = Kept.label((here ? "✓ " : "+ ") + p.label());
+                c.setUserData(p.key());     // the series it puts on: ChartBench reads it
                 c.setStyle(pickStyle(here, colour != null ? colour : here ? Palette.ACCENT : Palette.EDGE));
                 HistoryScreen.tip(c, (here ? "On the chart: press to take it off." : "Puts it on the chart.") + " " + p.group().toLowerCase(java.util.Locale.ROOT)
                         + " · " + p.unit());
@@ -1065,6 +1108,7 @@ final class TimeChart extends VBox {
                 return c;
             }));
         }
+        Kept.set(row.getChildren(), chips);
         return row;
     }
 
@@ -1181,7 +1225,8 @@ final class TimeChart extends VBox {
                 bar.setStyle("-fx-background-color: " + (on ? l.colour() : Palette.TEXT_SPENT) + "; -fx-background-radius: 2;");
                 Label name = Kept.label(l.label() + (l.unitWords() == null || l.unitWords().isEmpty() ? "" : "  " + l.unitWords()));
                 name.setStyle(Palette.words(Palette.SIZE_LABEL, on ? Palette.TEXT : Palette.TEXT_SPENT));
-                HBox chip = Kept.row(6, bar, name);
+                List<javafx.scene.Node> kids = new ArrayList<>(List.of(bar, name));
+                HBox chip = Kept.row(6);
                 chip.setAlignment(Pos.CENTER_LEFT);
                 // UX23-C: where it is drawn, the player's to change - left, right or its own pane - and an added line's cross.
                 if (placing && on) {
@@ -1190,6 +1235,7 @@ final class TimeChart extends VBox {
                     String[] words = {"left", "right", "own"};
                     ChartModel.Place[] as = {ChartModel.Place.LEFT, ChartModel.Place.RIGHT, ChartModel.Place.OWN};
                     HBox place = Kept.row(1);
+                    List<javafx.scene.Node> ws = new ArrayList<>();
                     for (int s = 0; s < 3; s++) {
                         int side = s;
                         Label w = Kept.label(words[s]);
@@ -1204,9 +1250,10 @@ final class TimeChart extends VBox {
                             e.consume();
                             place(l.key(), here && chosen == as[side] ? ChartModel.Place.AUTO : as[side]);
                         }));
-                        place.getChildren().add(w);
+                        ws.add(w);
                     }
-                    chip.getChildren().add(place);
+                    Kept.set(place.getChildren(), ws);
+                    kids.add(place);
                 }
                 if (removable.contains(l.key())) {
                     Label cross = Kept.label("×");
@@ -1216,8 +1263,9 @@ final class TimeChart extends VBox {
                         e.consume();
                         toggleLine(l.key());
                     }));
-                    chip.getChildren().add(cross);
+                    kids.add(cross);
                 }
+                Kept.set(chip.getChildren(), kids);
                 chip.setStyle("-fx-padding: 3 9 3 8; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-width: 1;"
                         + " -fx-border-color: " + (on ? l.colour() : Palette.EDGE) + "; -fx-cursor: hand;");
                 HistoryScreen.tip(chip, (on ? "Hides" : "Shows") + " this line; the axes fit what is shown.");
@@ -1902,7 +1950,9 @@ final class TimeChart extends VBox {
                 why = "as you put it";
             } else if (y.under() >= 0 && y.under() < lines.size()) {
                 why = "moved " + moveWords(k) + " to " + lines.get(y.under()).label() + "'s " + moveWords(y.under())
-                        + ", under a third as far: its own pane, so it is not drawn flat";
+                        + (k < moves.length && y.under() < moves.length && moves[k] > moves[y.under()]
+                           ? ", over three times as far: a pane each, so the other is not drawn flat"
+                           : ", under a third as far: its own pane, so it is not drawn flat");
             } else if (pane > 0) {
                 why = "both axes above read other units";
             }

@@ -56,7 +56,8 @@ import java.util.concurrent.TimeUnit;
  *   1-4. People: retention, signatures, pictures and reshaping.
  *   6-9. Chrome: header and rail retention, signatures, pictures and changing screens.
  *  11-12. The header and the three panels kept and equal to freshly built panels.
- *  14-19. City History: kept pages, signatures, pictures, charts, controls and changing views.
+ *  14-19. City History: kept pages, signatures, pictures, charts, controls and changing views; 14b (UX23-C) the big
+ *         chart's picker, open and searched, kept across a month.
  *  21-23. Infrastructure: kept pages, equality and reshaping.
  *  25-27. Services: kept pages, equality and reshaping.
  *  29-31. Land: kept pages, equality and reshaping.
@@ -826,6 +827,47 @@ public class KeptCheck {
                 chipsKept == MONTHS);
         check("no label's graphic is taken off the scene and put back by a kept redraw (" + watched + " watched, " + graphicMoves + " moves)",
                 watched >= 3 && graphicMoves == 0);
+
+        // UX23-C: the big chart's picker, opened and searched, is part of the chart's kept head; a month leaves it open,
+        // its search as typed and every node it holds the one it was. Closed again after, so 15 and 16 compare the page as before.
+        System.out.println("\n--- 14b: the big chart's picker, open and searched, is kept across a month (UX23-C) ---");
+        final String typed = "price";
+        fx(() -> {
+            bench.historyPicker(true, typed);
+            for (int i = 0; i < 2; i++) { bench.drawHistoryKept(); bench.passes(); }
+            return null;
+        });
+        List<javafx.scene.Node> picker = fx(bench::historyPickerNodes);
+        List<String> pickerRows = fx(bench::historyPickerRows);
+        int pickerMonths = 3, pickerKept = 0, pickerOpen = 0, pickerQuiet = 0;
+        for (int m = 1; m <= pickerMonths; m++) {
+            Object[] r = fx(() -> {
+                month(g);
+                bench.drawHistoryKept();
+                bench.passes();
+                bench.drawHistoryKept();
+                bench.passes();
+                int made = bench.historyCounts()[0] + Math.max(0, bench.historyChartMade());
+                boolean same = bench.historyPickerNodes().equals(picker) && bench.historyPickerRows().equals(pickerRows);
+                for (javafx.scene.Node n : picker) same &= n.getScene() != null;
+                return new Object[]{same, bench.historyPickerShown() && typed.equals(bench.historyPickerTyped()), made};
+            });
+            if ((boolean) r[0]) pickerKept++;
+            if ((boolean) r[1]) pickerOpen++;
+            if ((int) r[2] == 0) pickerQuiet++;
+        }
+        System.out.printf("  the open picker holds %d nodes and %d rows for \"%s\"%n", picker.size(), pickerRows.size(), typed);
+        check("the open picker finds some series for \"" + typed + "\" (" + pickerRows.size() + " rows)", !pickerRows.isEmpty());
+        check("the picker stays open with its search as typed across every month (" + pickerOpen + " of " + pickerMonths + ")",
+                pickerOpen == pickerMonths);
+        check("the open picker's box, topics, groups and rows are the same nodes, on the scene, after every month (" + pickerKept + " of "
+                + pickerMonths + ")", pickerKept == pickerMonths);
+        check("an unchanged redraw with the picker open creates no node, on the page or in the chart (" + pickerQuiet + " of " + pickerMonths + ")", pickerQuiet == pickerMonths);
+        fx(() -> {
+            bench.historyPicker(false, "");
+            for (int i = 0; i < 2; i++) { bench.drawHistoryKept(); bench.passes(); }
+            return null;
+        });
 
         System.out.println("\n--- 15 and 16: the kept page, month after month, against a page built new, and its pixels ---");
         List<Integer> shotAt = List.of(1, MONTHS / 2, MONTHS);

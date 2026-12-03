@@ -892,9 +892,10 @@ public final class ChartModel {
      * Lines the player put LEFT or RIGHT are on that axis of the first pane, and one put OWN in a pane of
      * its own. The rest are grouped by unit, largest mover first: a line joins the first group of its unit
      * (the axis put there by hand included) it shares with - shares() - and else starts a group. The groups
-     * then take, in the order of their first line, the first pane's left axis while it is free, its right
-     * while it is free for a unit the left does not read, and else a pane each. If nothing is left on the
-     * first pane, the panes move up one.
+     * then take - unit by unit in the order each unit first comes, and within a unit the largest mover's
+     * first, so the line that keeps the axis is never the one that would be drawn flat - the first pane's
+     * left axis while it is free, its right while it is free for a unit the left does not read, and else
+     * a pane each. If nothing is left on the first pane, the panes move up one.
      */
     public static Lay[] lay(String[] units, double[] moves, Place[] places) {
         int n = units.length;
@@ -935,8 +936,19 @@ public final class ChartModel {
         // The groups take the first pane's axes, then panes of their own, in the order of their first line.
         // A group of a unit already on an axis is in a pane of its own because the two do not share:
         // `under` names the largest mover of the first group of its unit placed before it.
+        // Unit by unit, in the order each unit first comes; within a unit the largest mover's group first, so
+        // the one that keeps the axis is the one that would not be drawn flat, whichever was handed first.
+        java.util.Map<String, Integer> unitFirst = new java.util.HashMap<>();
+        for (Group g : groups) unitFirst.merge(String.valueOf(g.unit), firstOf(g), Math::min);
         List<Group> ordered = new ArrayList<>(groups);
-        ordered.sort((a, b) -> Integer.compare(firstOf(a), firstOf(b)));
+        ordered.sort((a, b) -> {
+            int c = Integer.compare(unitFirst.get(String.valueOf(a.unit)), unitFirst.get(String.valueOf(b.unit)));
+            if (c != 0) return c;
+            boolean na = Double.isNaN(a.anchor), nb = Double.isNaN(b.anchor);
+            if (na != nb) return na ? 1 : -1;
+            if (!na && (c = Double.compare(b.anchor, a.anchor)) != 0) return c;
+            return Integer.compare(firstOf(a), firstOf(b));
+        });
         List<Group> placed = new ArrayList<>();
         if (left != null) placed.add(left);
         if (right != null) placed.add(right);

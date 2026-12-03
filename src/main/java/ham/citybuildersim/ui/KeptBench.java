@@ -604,6 +604,8 @@ public final class KeptBench {
     /** What a page built new took from the charts the kept page holds: their pools, their chips, and where they sat. */
     private Kept.Pool[] keptChipPools;
     private List<List<Node>> keptLegend = new ArrayList<>(), keptRanges = new ArrayList<>();
+    /** ...and the picker's topics and groups (UX23-C), drawn in the same pool as the chips. */
+    private List<List<Node>> keptTopics = new ArrayList<>(), keptGroups = new ArrayList<>();
     private javafx.scene.Parent[] chartParents;
     private int[] chartAt;
 
@@ -676,6 +678,8 @@ public final class KeptBench {
         keptChipPools = new Kept.Pool[charts.length];
         keptLegend = new ArrayList<>();
         keptRanges = new ArrayList<>();
+        keptTopics = new ArrayList<>();
+        keptGroups = new ArrayList<>();
         chartParents = new javafx.scene.Parent[charts.length];
         chartAt = new int[charts.length];
         for (int i = 0; i < charts.length; i++) {
@@ -683,6 +687,8 @@ public final class KeptBench {
             if (c == null) {
                 keptLegend.add(List.of());
                 keptRanges.add(List.of());
+                keptTopics.add(List.of());
+                keptGroups.add(List.of());
                 continue;
             }
             chartParents[i] = c.getParent();
@@ -690,6 +696,8 @@ public final class KeptBench {
             keptChipPools[i] = c.chipPool;
             keptLegend.add(new ArrayList<>(c.legend.getChildren()));
             keptRanges.add(new ArrayList<>(c.ranges.getChildren()));
+            keptTopics.add(new ArrayList<>(c.topics.getChildren()));
+            keptGroups.add(new ArrayList<>(c.groups.getChildren()));
             c.chipPool = new Kept.Pool();
         }
         screen.pool = new Kept.Pool();
@@ -712,6 +720,8 @@ public final class KeptBench {
             c.chipPool = keptChipPools[i];
             Kept.set(c.legend.getChildren(), keptLegend.get(i));
             Kept.set(c.ranges.getChildren(), keptRanges.get(i));
+            Kept.set(c.topics.getChildren(), keptTopics.get(i));
+            Kept.set(c.groups.getChildren(), keptGroups.get(i));
             if (chartParents[i] instanceof Pane box && c.getParent() != box) {
                 box.getChildren().add(Math.max(0, Math.min(chartAt[i], box.getChildren().size())), c);
             }
@@ -722,6 +732,8 @@ public final class KeptBench {
         keptChipPools = null;
         keptLegend.clear();
         keptRanges.clear();
+        keptTopics.clear();
+        keptGroups.clear();
         chartParents = null;
         chartAt = null;
         release(scene);
@@ -907,6 +919,44 @@ public final class KeptBench {
         Node chip = big.legend.getChildren().get(i);
         fireMouse(chip, javafx.scene.input.MouseEvent.MOUSE_CLICKED, 5, 5, javafx.scene.input.MouseButton.PRIMARY, 1);
         return true;
+    }
+
+    /** The big chart's picker opened or closed, as "+ a series" would, and its search box typed into (UX23-C). */
+    public void historyPicker(boolean open, String typed) {
+        TimeChart big = ui.historyScreen.charts()[0];
+        if (big == null) return;
+        big.openPicker(open);
+        if (typed != null) big.filterBox.setText(typed);
+    }
+
+    /** Whether the big chart's picker is drawn open (UX23-C). */
+    public boolean historyPickerShown() {
+        TimeChart big = ui.historyScreen.charts()[0];
+        return big != null && big.pickerShown();
+    }
+
+    /** What the big chart's picker's search box says (UX23-C). */
+    public String historyPickerTyped() {
+        TimeChart big = ui.historyScreen.charts()[0];
+        return big == null ? "" : big.filterBox.getText();
+    }
+
+    /** The open picker's nodes: its box, topics, groups and rows (UX23-C). */
+    public List<Node> historyPickerNodes() {
+        TimeChart big = ui.historyScreen.charts()[0];
+        return big == null ? List.of() : big.pickerNodes();
+    }
+
+    /** How many nodes the big chart's own pool (its legend and picker) made at its last draw (UX23-C). */
+    public int historyChartMade() {
+        TimeChart big = ui.historyScreen.charts()[0];
+        return big == null ? -1 : big.chipPool.lastMade();
+    }
+
+    /** The series the open picker shows a row for (UX23-C). */
+    public List<String> historyPickerRows() {
+        TimeChart big = ui.historyScreen.charts()[0];
+        return big == null ? List.of() : big.pickerRows();
     }
 
     /** The big chart's legend chips, as they are now. */
@@ -1437,7 +1487,7 @@ public final class KeptBench {
                 + keptHistory.size() + keptPage.size() + keptBoxes.size() + keptTab.size()
                 + (keptPools == null ? 0 : keptPools.length) + (keptPanelPools == null ? 0 : keptPanelPools.length)
                 + (keptTabPool == null ? 0 : 1) + (keptHistoryPool == null ? 0 : 1)
-                + (keptChipPools == null ? 0 : keptChipPools.length) + keptLegend.size() + keptRanges.size()
+                + (keptChipPools == null ? 0 : keptChipPools.length) + keptLegend.size() + keptRanges.size() + keptTopics.size() + keptGroups.size()
                 + (chartParents == null ? 0 : chartParents.length) + (keptReferenceOwner == null ? 0 : 1)
                 + (keptScreenBody == null ? 0 : 1) + (keptScreenTargets == null ? 0 : 1 + keptScreenTargets.size());
     }
