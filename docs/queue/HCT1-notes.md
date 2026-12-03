@@ -86,6 +86,17 @@ UX24/UX23-C started23:34. That supersedes the earlier rough22:00 window:
 wait for an explicit new HCT1 box go, regardless of the clock. The80 still
 has not started and still compares with `docs/ensemble/0.9.255.md`.
 
+UX14 main0.9.260 (`56ac9503d`, bottom console) is merged at02:22 as
+`31f11a138`, then pushed. Java sources merge cleanly and the four HCT1
+housing/denomination sources remain unchanged; format/floor remain68.
+Generated totals and four class-reference lists conflict. Reconcile their
+independent additions/deletions against the merge base and synchronize
+README's Game/GameFiles/LongPlaytest/MoneyAudit reader counts; keep every
+source and assertion unchanged. Receipt is
+`target/HCT1-UX14-merge-metadata.json`. CLAUDE's change is its interface-file
+count. No JVM starts. The80 remains unstarted, held for the explicit box go
+against0.9.255 while the UI line has priority.
+
 The runner README, including `Reading a lag`, is read. `BASELINE` will be
 explicitly `docs/ensemble/0.9.255.md`; labelHCT1 has no local snapshot yet.
 The private launcher clears check-only JDK/data overrides so the runner
