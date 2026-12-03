@@ -984,15 +984,13 @@ public class CausesOfDeathCheck {
      * every figure). The default city's care sets most of it: its childcare swing and its sick for the young, its
      * senior care for the elders, and in 1981 a city whose care is thin in one run and not in the next (babies +232% to
      * +645%). MED2 moves the adults', seniors' and elders' base by its history factor; the young bands' it names, at 1.
-     * Restated on main's 0.9.267 (merged from 0.9.258): the default city's own deaths moved, its young and its adults
-     * dying more of illness and of 1900's causes in 1921, with MED2's base as it was (the adults' 5.80 per 1,000 at
-     * T 1.932, their illness and 1900's causes alone 107% of the table): 1921 children +48%, teens +143% and adults
-     * +68%, 1951 children +132% and teens +132% (MED2 notes, section 2), each with room again.
+     * On main's 0.9.267 the 1921 adults stand at +68%, past their 60%, by the default city's path and not MED2's
+     * base: a known red under LTC1 (MED2's ship file, and its notes, section 2).
      */
     static final double[][] TOLERANCE = {
         //           babies children teens adults seniors elders
-        /* 1921 */ {.5,    .75,     2,    1,     .5,     .6},
-        /* 1951 */ {1.5,   2,       2,    .4,    .5,     .25},
+        /* 1921 */ {.5,    .5,      1.5,  .6,    .5,     .6},
+        /* 1951 */ {1.5,   1.5,     1.5,  .4,    .5,     .25},
         /* 1981 */ {8,     5,       2.5,  .6,    .5,     1}
     };
 
