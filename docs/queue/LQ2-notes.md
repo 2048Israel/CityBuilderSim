@@ -2122,6 +2122,58 @@ MonetaryCheck instead compares pooled responses to differently timed
 shocks; those readings alone do not settle its law or authorize widening
 its bound. No assertion or model formula has changed.
 
+### Other fixture misses and targeted probes, 01:34 checkpoint
+
+The Luxury-only Monetary control reaches the box at attempt 56 and
+compiles successfully, then UX14's gate preempts it. This attempt is
+incomplete: no annual-phase verdict is inferred from it. The remote-only
+wrapper continues waiting and refuses laptop fallback. UX14 has priority.
+
+The delegated source/log review distinguishes four more misses from
+established production defects:
+
+- ForeignDebtCheck.main (689–705): history since founding is 81.18, which
+  misses the fixture's `> 2 * 50.52` separation. The live twin and loaded
+  twin both book 50.52, so their actual reload equality passes.
+- IssueCapCheck section 6 (817–889): 402 sales clear above par, but zero
+  cause household bids whose face cost exceeds the cap share. The cap,
+  settlement, stop-price, price and monotonicity laws pass. Auction's
+  householdsAt (351–354) also limits appetite by the positive yield/deposit
+  spread; an over-par sale alone does not force the tested binding case.
+- Village1900Check.rent (187–193): the independently played schoolless
+  city has housing burden .511 against .45, while today's city has .423
+  despite 34 students. HousingMarket.asked (145–153) weights the actual
+  cells' suitable asks and disposable income; these twins do not hold
+  pay, housing stock or population fixed. No production violation is
+  established by these comparisons.
+- KeptCheck.kp6Hover (9246–9277) gives the Profit page no setup before
+  requiring a clickable policyRow. PolicyScreen.paidNothing/payers
+  (2215–2256) folds sector payments below .0005, and the bank has no
+  zero-payer toggle. KeptBench.hoverTarget (3180) requires a clickable
+  HBox. The absent-row reading is established; exact payer amounts were
+  not logged, so the folded-zero-payer explanation remains an inference.
+
+No current queued sweep explicitly owns these four harnesses. The
+by-harness table's FS13 and FS4/FS5 are historical shipped owners; current
+FS3/FS8/FS11/FS12 exclude them, and HT1-H2's transferred Kept premise is
+PAPER. The brief forbids inventing new rows for a moved-played-city
+fixture miss. Ask the orchestrator to assign current owners, with no
+line passed by an unrelated or shipped name. This is a naming block,
+not permission to weaken a law.
+
+Three scratch-only diagnostic diffs are prepared and reviewed; none has
+run yet. The bank trace reads raw fields immediately after load and at
+monthly phases, including exactly before fundToCover. The Money page
+trace records actual old/new node identities, lost/added counts, tree
+paths, Kept scopes and text. The map trace reads the existing network
+raster, its flood parents, covering boxes and cached road journals.
+★ Do not paint the map every month for the trace: CityMap.plan writes
+wall journals, so that observer could change the failing fixture. The
+prepared trace adds no painting, planning or save. All three leave the
+assertions, calculations and fixture sequence intact and remain off the
+shipping branch. KNC1 validates unused for the Money page's new queued
+fix, but no row is written before its actual remade node is identified.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
