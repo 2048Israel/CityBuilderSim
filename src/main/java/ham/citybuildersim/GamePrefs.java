@@ -2,6 +2,8 @@ package ham.citybuildersim;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * How the player likes the window, kept between runs.
@@ -194,6 +196,79 @@ public final class GamePrefs {
 
     public boolean isTradeRoutesOnMap()            { return tradeRoutesOnMap; }
     public void setTradeRoutesOnMap(boolean value) { this.tradeRoutesOnMap = value; }
+
+    /* ===================================================================
+       THE BOTTOM CONSOLE (UX14)
+       =================================================================== */
+
+    /** The console's two wings, each chosen independently of the city on show. */
+    public enum ConsoleWing { QUICK_BUILD, DEBT, GAUGES, LENSES }
+
+    /** The figures a player can keep on either wing. Cash already stands in the strip. */
+    public enum ConsoleFigure { DEBT_TO_GDP, OWED, RATING, NEXT_DUE, YOUR_RATE, INFLATION, UNEMPLOYMENT, BUDGET, POLICY_RATE }
+
+    private String consoleLeft = ConsoleWing.QUICK_BUILD.name();
+    private String consoleRight = ConsoleWing.DEBT.name();
+    private List<String> consoleLeftFigures;
+    private List<String> consoleRightFigures;
+
+    /** A wing's initial figures: the debt's five, C's four gauges, and none for building or lenses. */
+    public static List<ConsoleFigure> defaultConsoleFigures(ConsoleWing wing) {
+        if (wing == ConsoleWing.DEBT) return List.of(ConsoleFigure.DEBT_TO_GDP, ConsoleFigure.OWED, ConsoleFigure.RATING,
+                ConsoleFigure.NEXT_DUE, ConsoleFigure.YOUR_RATE);
+        if (wing == ConsoleWing.GAUGES) return List.of(ConsoleFigure.INFLATION, ConsoleFigure.UNEMPLOYMENT,
+                ConsoleFigure.BUDGET, ConsoleFigure.POLICY_RATE);
+        return List.of();
+    }
+
+    /** Missing or unrecognised choices read as A: quick build left, money and debt right. */
+    public ConsoleWing getConsoleWing(boolean left) {
+        String raw = left ? consoleLeft : consoleRight;
+        try { return ConsoleWing.valueOf(raw); }
+        catch (IllegalArgumentException | NullPointerException e) { return left ? ConsoleWing.QUICK_BUILD : ConsoleWing.DEBT; }
+    }
+
+    /** A whole wing swapped starts with its own figures; the other wing is untouched. */
+    public void setConsoleWing(boolean left, ConsoleWing wing) {
+        ConsoleWing next = wing == null ? (left ? ConsoleWing.QUICK_BUILD : ConsoleWing.DEBT) : wing;
+        boolean changed = getConsoleWing(left) != next;
+        if (left) consoleLeft = next.name(); else consoleRight = next.name();
+        if (changed) setConsoleFigures(left, defaultConsoleFigures(next));
+    }
+
+    /** A validated, immutable selection; unknown or repeated names in an older settings file are harmless. */
+    public List<ConsoleFigure> getConsoleFigures(boolean left) {
+        List<String> raw = left ? consoleLeftFigures : consoleRightFigures;
+        List<ConsoleFigure> found = new ArrayList<>();
+        if (raw != null) for (String name : raw) {
+            try {
+                ConsoleFigure figure = ConsoleFigure.valueOf(name);
+                if (!found.contains(figure)) found.add(figure);
+            } catch (IllegalArgumentException | NullPointerException e) { /* A removed choice falls back below. */ }
+        }
+        return found.isEmpty() ? defaultConsoleFigures(getConsoleWing(left)) : List.copyOf(found);
+    }
+
+    /** The selection is copied, so a caller cannot change a preference by keeping its list. */
+    public void setConsoleFigures(boolean left, List<ConsoleFigure> figures) {
+        List<ConsoleFigure> clean = new ArrayList<>();
+        if (figures != null) for (ConsoleFigure figure : figures) if (figure != null && !clean.contains(figure)) clean.add(figure);
+        if (clean.isEmpty()) clean.addAll(defaultConsoleFigures(getConsoleWing(left)));
+        if (left) consoleLeftFigures = names(clean); else consoleRightFigures = names(clean);
+    }
+
+    private static List<String> names(List<ConsoleFigure> figures) {
+        return new ArrayList<>(figures.stream().map(Enum::name).toList());
+    }
+
+    public ConsoleWing getConsoleLeft() { return getConsoleWing(true); }
+    public ConsoleWing getConsoleRight() { return getConsoleWing(false); }
+    public void setConsoleLeft(ConsoleWing wing) { setConsoleWing(true, wing); }
+    public void setConsoleRight(ConsoleWing wing) { setConsoleWing(false, wing); }
+    public List<ConsoleFigure> getConsoleLeftFigures() { return getConsoleFigures(true); }
+    public List<ConsoleFigure> getConsoleRightFigures() { return getConsoleFigures(false); }
+    public void setConsoleLeftFigures(List<ConsoleFigure> figures) { setConsoleFigures(true, figures); }
+    public void setConsoleRightFigures(List<ConsoleFigure> figures) { setConsoleFigures(false, figures); }
 
     /* ===================================================================
        THE FILE

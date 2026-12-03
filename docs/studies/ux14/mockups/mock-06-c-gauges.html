@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX14 mockup 6: C, four gauges in the right wing</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/console.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/console.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, needsList: NEEDS_CITY, alertsLeft: 92,
+  alerts: [['FOOD', 'bad', 1], ['EDUCATION', 'bad', 1], ['HEALTH', 'bad', 2], ['LAND', 'warn', 1]] });
+document.querySelector('.strip .chip').innerHTML = `${icon('CRANE', 15, '#9fb0c3')} 4 building`;
+
+const X = 399;
+document.body.insertAdjacentHTML('beforeend', consoleAt(X, quickBuild(), economyWing()) + lensBtn() + `
+
+${num(X + CW - 40, 1046, 1)}
+${note(1410, 560, '<b>1 · Four semicircle gauges.</b> Inflation against its target (the tick is the 2% the central bank aims at, the arc how far from it); out of work; the budget’s balance (the tick is balanced, the arc the share of what it took in that it kept); the policy rate (the tick is what the rule sets on target). A click opens each one’s page.')}
+${note(1410, 720, '<b>2 · What it gives up.</b> Inflation, out of work and the rate are three of the strip’s six figures, so the console shows them twice. The cash, the debt, Borrow, Buy back and the rollover go back behind Finances’ hub, the trip the brief asks to skip (“quick access to borrow screen not finance”).')}
+${note(92, 760, '<b>UX14 mockup 6 · C, alternative.</b> The playtest’s city at month 2,406: inflation −3.0% against 2%, 12.0% out of work, a surplus of $788.3B, the policy rate 2.36%. Quick build as in ★.', 'pick')}
+`);
+</script></body></html>
