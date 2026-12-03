@@ -2633,6 +2633,21 @@ blockquote lines with a space in regenerated harnesses.md are canonical
 generator output and are retained. All owned helpers and checks end
 before the mends handoff.
 
+## Review SHIP and SW6 handoff
+
+REV-SW3-2 gives SHIP on `dbf8dde87`, relayed in
+`20261203-111435-226-orchestrator-1619`: the known-red row matches only
+the restored assertion, the 73-month ceiling is a regression bound
+caused red by the 193-month physical mutant, no pass condition still
+requires the artefact, and the model is unchanged. Its remaining note
+belongs to SW6: `required() < first.count()` also gates the smaller-batch
+control, so resizing the order to four requires restating both places.
+That sentence is added beside the earlier review handoff in SW6.md.
+This is documentation only; no harness, JVM, ensemble or dry run starts.
+The provisional marker remains, the failed JA04NFzy run is not reused,
+and a fresh ALL re-dry waits for the explicit "SW3 re-dry go" after
+LQ2 and HT1-H2.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using

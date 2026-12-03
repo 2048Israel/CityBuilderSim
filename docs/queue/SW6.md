@@ -33,3 +33,6 @@ the prefix/ready-unit laws, let earlier completion pass, and remove
 the deadline row when the full-order obligation is met. A late tail,
 the four-unit control's deficit, and shared-pool delay are observations,
 never conditions that an improved advance must preserve.
+The `required() < first.count()` premise also decides whether the
+smaller-batch control runs; if SW6 resizes the order to four, SW6 must
+restate both that assertion and the control gate.
