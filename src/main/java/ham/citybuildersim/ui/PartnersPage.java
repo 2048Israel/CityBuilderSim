@@ -852,10 +852,18 @@ final class PartnersPage {
             + "and the output a head, each with its rank among all of them, its growth and prices this year, and its money. A ring or a half-moon "
             + "beside a figure means the game estimated or projected it; none means a published figure. They are the very rows the map card shows.";
 
+    /**
+     * The line that says the partners' month is not Trade's sold and bought abroad (TPF1): those are the balance of payments' month,
+     * the month before this one, with the services no nation is named for (ForeignAccounts.getExports(), TradeFoot).
+     */
+    static final String OURS_NOT_THE_ACCOUNTS = "This month's are the goods just traded; Trade's sold and bought abroad are the "
+            + "month before, as the books were struck, with the services no nation is named for, so the two do not match.";
+
     /** Written when drawn, so the city's money is named with the sign the city chose (FM1). */
     static String oursInfo() {
         return "What the city sold this nation and bought from it, in " + Money.ours() + " and in tonnes, this month and so far this year, "
-                + "and by good. Sold goes to the right of the bars and bought to the left, as on the Overview. The finished years are the history's.";
+                + "and by good. Sold goes to the right of the bars and bought to the left, as on the Overview. The finished years are the history's. "
+                + OURS_NOT_THE_ACCOUNTS;
     }
 
     /** Written when drawn, so the city's money is named with the sign the city chose (FM1). */
