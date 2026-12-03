@@ -68,8 +68,25 @@ public final class BuildScreen {
     /** The cap the funding page's previews were last set to by its chips; null until the player moves them, and then the builder's cap is the one used. */
     Auction.Cap fundCap;
 
+    /** The term the funding page's bill card is quoted at, in months: the card's dropdown moves it (UX16); today's BUILD_NOTE_MONTHS until it does. */
+    int fundBillMonths = GapFunding.defaultTerm(GapFunding.Way.BILL);
+
+    /** The term the funding page's bond card is quoted at, in years: the card's dropdown moves it (UX16); today's BUILD_BOND_YEARS until it does. */
+    int fundBondYears = GapFunding.defaultTerm(GapFunding.Way.BOND);
+
+    /** Which paper card's term dropdown is unfolded on the funding page (UX16): the bill's or the bond's, null for neither. */
+    GapFunding.Way fundTermOpen;
+
     /** Draws the funding page again as it stands, for its chips; set as the page is drawn. */
     private Runnable fundingAgain;
+
+    /** A funding page started afresh (UX16): the builder's cap, today's two terms and no dropdown unfolded - what a new press opens it at, and a new city. */
+    void startFunding() {
+        fundCap = null;
+        fundBillMonths = GapFunding.defaultTerm(GapFunding.Way.BILL);
+        fundBondYears = GapFunding.defaultTerm(GapFunding.Way.BOND);
+        fundTermOpen = null;
+    }
 
     /**
      * The Build tab's kept nodes (Kept; study UP4, KP3): the Overview, the category pages and the stopped and funding
@@ -105,7 +122,7 @@ public final class BuildScreen {
         chosenReprice = null;
         chosenCount = null;
         chosenName = null;
-        fundCap = null;
+        startFunding();
         fundChips.leaveCity();
         autoChips.leaveCity();
     }
@@ -6173,8 +6190,8 @@ public final class BuildScreen {
         Game g = ui.game;
         int ahead = g.buildRunAhead(run);
         if (ahead > 0 && g.buildFundingGap(firstOf(run, ahead)) > 0) {
-            // A new press starts the page at the builder's cap; the chips on the page move it from there.
-            fundCap = null;
+            // A new press starts the page at the builder's cap and today's two terms; the chips and the dropdowns on the page move them from there.
+            startFunding();
             showBuildFunding(run, from);
             return false;
         }
@@ -6203,7 +6220,17 @@ public final class BuildScreen {
     }
 
     private boolean goAhead(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, String paper, Runnable then) {
-        Placed p = placeInTurn(run, from);
+        return goAhead(run, from, paper, then, () -> placeInTurn(run, from));
+    }
+
+    /**
+     * ...with the placing a parameter (UX16): the run's orders are placed by `placing` and nothing else of goAhead() is inside it, so a way to
+     * pay that lets the cash go under for the placing alone (the overdraft, Game.onTheOverdraft()) wraps only that; the page it draws after,
+     * the refusals' and the fell-short card, are drawn outside it.
+     */
+    private boolean goAhead(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, String paper, Runnable then,
+                            java.util.function.Supplier<Placed> placing) {
+        Placed p = placing.get();
         if (p.stop() == Game.BuildResult.SUCCESS) {
             then.run();
             return true;
@@ -6296,16 +6323,19 @@ public final class BuildScreen {
 
     /** One loan the funding page offers, worded - what Pieces.offerCard() draws, as the land office's Offer is: its name, quote, rate's words and colour, ending, button; what booking it does to the model (a probe runs it); and what the button does - books it, then places the run. */
     record RunOffer(String name, DebtQuote quote, String rate, String tone, String ending, Pieces.Press action,
-                    Runnable book, Runnable issue) { }
+                    Runnable book, Runnable issue, GapFunding.Way way, int term) { }
 
     /**
      * The two offers, the old page's on the run's gap: the bond first -
      * what the page recommends, since a building outlives either loan and
      * the matching principle pays for a long-lived asset with long-lived
      * debt - then the bill, for a gap the next months' revenue will cover.
-     * Each is the auction's preview at fundingCap(), and each button books
-     * exactly its quote (the call quotes it again, at the same cap,
-     * identically), then places the whole run.
+     * Each is the auction's preview at fundingCap() and at the term its
+     * card's dropdown names (fundBondYears, fundBillMonths: today's 20
+     * years and 6 months until the player picks another, UX16), quoted and
+     * booked through GapFunding, and each button books exactly its quote
+     * (the call quotes it again, at the same cap, identically), then
+     * places the whole run.
      */
     List<RunOffer> runOffers(java.util.Map<BuildingsTemplate, Long> run, RunFrom from) {
         Game g = ui.game;
@@ -6313,15 +6343,16 @@ public final class BuildScreen {
         double gap = w.gap();
         // Each offer is the auction's preview at the cap the page is set to (CD2, D30): automatic building's, until the chips on this page move it.
         Auction.Cap cap = fundingCap();
-        DebtQuote bond = g.quoteLongBondForCash(gap, Game.BUILD_BOND_YEARS, g.issueLot("Term"), cap);
-        DebtQuote note = g.quoteTBill(gap, Game.BUILD_NOTE_MONTHS, g.issueLot("Note"), cap);
-        String bondName = Game.BUILD_BOND_YEARS + "-year bond", noteName = Game.BUILD_NOTE_MONTHS + "-month bill";
+        GapFunding.Quote bondQ = GapFunding.paper(g, GapFunding.Way.BOND, gap, fundBondYears, cap);
+        GapFunding.Quote noteQ = GapFunding.paper(g, GapFunding.Way.BILL, gap, fundBillMonths, cap);
+        DebtQuote bond = bondQ.paper(), note = noteQ.paper();
+        String bondName = GapFunding.name(GapFunding.Way.BOND, fundBondYears), noteName = GapFunding.name(GapFunding.Way.BILL, fundBillMonths);
         // Each quotes its paper again, identically, at the same cap, and books it.
-        Runnable bookBond = () -> ui.game.handleLongBondForCash(gap, Game.BUILD_BOND_YEARS, g.issueLot("Term"), cap);
-        Runnable bookNote = () -> ui.game.handleTBillLogic(gap, Game.BUILD_NOTE_MONTHS, g.issueLot("Note"), cap);
+        Runnable bookBond = () -> GapFunding.issue(g, bondQ, cap);
+        Runnable bookNote = () -> GapFunding.issue(g, noteQ, cap);
         List<RunOffer> out = new ArrayList<>();
         out.add(new RunOffer(bondName, bond,
-                pct2(bond.marketRate()) + " yield  ·  " + pct2(bond.couponRate()) + " coupon",
+                pct2(bond.marketRate()) + " yield  ·  " + pct2(bond.couponRate()) + " coupon  ·  " + money(bondQ.monthly()) + " a month",
                 rateColour(bond, g.getDebtManager()),
                 String.format("Paid over %d years: the coupon every month, then the whole %s at the end.",
                         bond.duration(), money(bond.faceValue())),
@@ -6329,9 +6360,9 @@ public final class BuildScreen {
                 bookBond, () -> {
                     bookBond.run();
                     goAhead(run, from, bondName);
-                }));
+                }, GapFunding.Way.BOND, fundBondYears));
         out.add(new RunOffer(noteName, note,
-                pct2(note.marketRate()) + " a year, taken as a discount",
+                pct2(note.marketRate()) + " a year, taken as a discount  ·  " + money(noteQ.monthly()) + " a month, paid when it falls due",
                 rateColour(note, g.getDebtManager()),
                 String.format(g.getRollover().getMode() == Rollover.Mode.MANUAL
                                 ? "Falls due in %d months: the whole %s at once, out of the treasury."
@@ -6341,9 +6372,105 @@ public final class BuildScreen {
                 bookNote, () -> {
                     bookNote.run();
                     goAhead(run, from, noteName);
-                }));
+                }, GapFunding.Way.BILL, fundBillMonths));
         return out;
     }
+
+    /** The overdraft the funding page offers as its third card (UX16): what the run adds to it, the room left under the central bank's ceiling, its rate and a month's cost, from the model. */
+    GapFunding.Quote runOverdraft(java.util.Map<BuildingsTemplate, Long> run) {
+        return GapFunding.overdraft(ui.game, runWords(run).invoice());
+    }
+
+    /**
+     * The run placed on the overdraft (UX16): only the placing goes inside the allowance (Game.onTheOverdraft()), and the page it then
+     * draws - the run's pages, the refusals and the fell-short card - outside it. Nothing is issued, so the overdraft is drawn at the
+     * month's turn, as every overdraft is.
+     */
+    boolean placeOnOverdraft(java.util.Map<BuildingsTemplate, Long> run, RunFrom from) {
+        return goAhead(run, from, GapFunding.name(GapFunding.Way.OVERDRAFT, 0), () -> handleAllBuildingMenus(from.title(), from.categories()),
+                () -> ui.game.onTheOverdraft(() -> placeInTurn(run, from)));
+    }
+
+    /** What "Only what the cash covers" says (UX16): "Build 3 of 5 · $X, nothing borrowed" for one order, "Build 2 orders · $X, nothing borrowed" for several; null when the cash covers none of the run. */
+    String coveredWords(java.util.Map<BuildingsTemplate, Long> run, java.util.Map<BuildingsTemplate, Long> covered) {
+        if (covered.isEmpty()) return null;
+        String what;
+        if (covered.size() == 1) {
+            java.util.Map.Entry<BuildingsTemplate, Long> e = covered.entrySet().iterator().next();
+            long asked = run.getOrDefault(e.getKey(), e.getValue());
+            what = e.getValue() < asked ? formatter.format(e.getValue()) + " of " + formatter.format(asked) : formatter.format(e.getValue());
+        } else {
+            what = covered.size() + " orders";
+        }
+        return "Build " + what + " · " + money(ui.game.buildRunInvoice(covered)) + ", nothing borrowed";
+    }
+
+    /**
+     * The run cut to what the cash covers, placed with nothing borrowed (UX16): what the cash does not cover stays where it was ordered
+     * from - the other orders on their cards, and what is left of a cut order put back on its card.
+     */
+    boolean placeCovered(java.util.Map<BuildingsTemplate, Long> run, java.util.Map<BuildingsTemplate, Long> covered, RunFrom from) {
+        return goAhead(covered, from, null, () -> {
+            if (from.cards()) {
+                for (java.util.Map.Entry<BuildingsTemplate, Long> e : covered.entrySet()) {
+                    long left = run.getOrDefault(e.getKey(), e.getValue()) - e.getValue();
+                    if (left > 0) orderQty.put(e.getKey().getName(), left);
+                }
+            }
+            handleAllBuildingMenus(from.title(), from.categories());
+        });
+    }
+
+    /** The funding page drawn again as it stands, for the term dropdowns as for the cap chips (nothing while no page has been drawn). */
+    private void fundAgain() {
+        if (fundingAgain != null) fundingAgain.run();
+    }
+
+    /**
+     * The term dropdown on a paper card (UX16): the card's terms (GapFunding.terms()) in the bill's months or the bond's years, the one
+     * quoted lit. A press on it unfolds or folds its row, a press on a term quotes the card at it; both draw the page again through
+     * fundingAgain, and which is unfolded and which terms are picked are the screen's (fundTermOpen, fundBillMonths, fundBondYears).
+     */
+    private javafx.scene.Node termPicker(RunOffer o) {
+        GapFunding.Way way = o.way();
+        int[] terms = GapFunding.terms(way);
+        String[] names = new String[terms.length];
+        int picked = 0;
+        for (int i = 0; i < terms.length; i++) {
+            names[i] = terms[i] + (way == GapFunding.Way.BILL ? " months" : " years");
+            if (terms[i] == o.term()) picked = i;
+        }
+        boolean open = fundTermOpen == way;
+        return termDropdown(names, picked, open, () -> {
+            fundTermOpen = open ? null : way;
+            fundAgain();
+        }, i -> {
+            if (way == GapFunding.Way.BILL) fundBillMonths = terms[i];
+            else fundBondYears = terms[i];
+            fundTermOpen = null;
+            fundAgain();
+        });
+    }
+
+    /** The funding page's overdraft card (UX16): what the run adds to it, the room left under the central bank's ceiling, its rate and a month's cost, and its button - the run on the overdraft, or why it cannot go. */
+    private VBox overdraftCard(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, RunWords w, GapFunding.Quote q) {
+        boolean covers = q.covers();
+        Pieces.Press press = covers ? new Pieces.Press(Pieces.Look.GO, w.button(), "builds on the overdraft")
+                : q.room() > 0 ? new Pieces.Press(Pieces.Look.HELD, "Short of room by " + money(q.gap() - q.room()),
+                        "the central bank's ceiling leaves " + money(q.room()))
+                : new Pieces.Press(Pieces.Look.HELD, "The central bank advances no more", "its ceiling is reached");
+        Pieces.ActionButton go = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, press,
+                covers ? () -> placeOnOverdraft(run, from) : null);
+        List<String[]> lines = List.of(
+                new String[] {"Adds to the overdraft", money(q.gap()), Palette.TEXT_BODY},
+                new String[] {"Room left under the central bank's ceiling", money(q.room()), covers ? Palette.TEXT_BODY : Palette.BAD});
+        return figuresCard("The overdraft", OVERDRAFT_INFO, pct2(q.rate()) + " a year, the policy rate  ·  " + money(q.monthly()) + " a month",
+                Palette.TEXT_BODY, lines, "No term and nothing issued: it stays on the treasury's overdraft until the treasury's cash repays it.", go);
+    }
+
+    /** The overdraft card's (i) on the funding page (UX16). */
+    static final String OVERDRAFT_INFO = "The central bank's advance: the order is paid past the cash, and the treasury's overdraft is "
+            + "advanced at the month's turn at the policy rate, until its cash repays it.";
 
     /** The cap block's (i) on the funding page (CD2, D30). */
     static final String FUND_CAP_INFO = "The previews above are the auction for the cash this run is short of, at the "
@@ -6433,7 +6560,7 @@ public final class BuildScreen {
         double fair = autoFair();
         for (RunOffer o : loans) {
             Auction.Result r = o.quote().auction();
-            if (o.name().startsWith(Game.BUILD_BOND_YEARS + "-year") && r != null && !r.isEmpty()) fair = r.ask().fair();
+            if (o.way() == GapFunding.Way.BOND && r != null && !r.isEmpty()) fair = r.ask().fair();
         }
         final double fairNow = fair;
         box.getChildren().addAll(Kept.scope("cap", () -> fundChips.controls("THE HIGHEST YIELD YOU WILL TAKE", FUND_CAP_INFO, fairNow, false)));
@@ -6532,20 +6659,41 @@ public final class BuildScreen {
                 box.setMaxWidth(Double.MAX_VALUE);
                 return box;
             });
-            page.getChildren().addAll(summary, Kept.scope("ways head", () -> sectionHead("TWO WAYS TO BORROW IT",
-                    hint("each books exactly the quote on its card, then builds"))));
+            page.getChildren().addAll(summary, Kept.scope("ways head", () -> sectionHead("WAYS TO PAY IT",
+                    hint("each is exactly what its card says, then builds"))));
 
             List<RunOffer> loans = runOffers(run, from);
+            GapFunding.Quote overdraft = GapFunding.overdraft(ui.game, w.invoice());
+            // The two papers keyed by their way, not their name, so a term picked keeps the card's nodes (and its dropdown's) as they were.
             javafx.scene.layout.GridPane offers = Kept.scope("offers", () -> {
                 javafx.scene.layout.GridPane grid = equalColumns(3, TILE_GAP);
                 for (int i = 0; i < loans.size(); i++) {
                     RunOffer o = loans.get(i);
-                    grid.add(Kept.scope(o.name(), () -> coverCash(offerCard(o.name(), null, o.quote(), o.rate(), o.tone(), o.ending(),
-                            o.action(), Icons.BUILD, Palette.BUILDING, o.issue(), Money::money), o.quote())), i, 0);
+                    grid.add(Kept.scope(o.way(), () -> coverCash(offerCard(o.name(), null, o.quote(), o.rate(), o.tone(), o.ending(),
+                            o.action(), Icons.BUILD, Palette.BUILDING, o.issue(), Money::money, termPicker(o)), o.quote())), i, 0);
                 }
+                grid.add(Kept.scope(GapFunding.Way.OVERDRAFT, () -> overdraftCard(run, from, w, overdraft)), loans.size(), 0);
                 return grid;
             });
             page.getChildren().add(offers);
+
+            // Under the cards, what is not paper: the run cut to what the cash covers, and the borrow screen with the gap filled in (UX16).
+            page.getChildren().add(Kept.scope("more", () -> {
+                java.util.LinkedHashMap<BuildingsTemplate, Long> covered = ui.game.buildRunCovered(w.funded());
+                String words = coveredWords(w.funded(), covered);
+                Pieces.Press press = words == null
+                        ? new Pieces.Press(Pieces.Look.HELD, "Only what the cash covers", "the cash covers none of it")
+                        : new Pieces.Press(Pieces.Look.CHOOSE, words, "only what the cash covers");
+                Pieces.ActionButton cashOnly = actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, press,
+                        words == null ? null : () -> placeCovered(w.funded(), covered, from));
+                HBox.setHgrow(cashOnly, Priority.ALWAYS);
+                cashOnly.setMaxWidth(Double.MAX_VALUE);
+                HBox more = Kept.row(Palette.GAP_LOOSE, cashOnly, doorPill("More ways to borrow", Icons.FINANCES, Palette.MONEY,
+                        () -> ui.openBorrowFor(GapFunding.moreAsk(ui.game, w.gap(), fundBondYears, fundingCap()))));
+                more.setAlignment(Pos.CENTER_LEFT);
+                more.setMaxWidth(Double.MAX_VALUE);
+                return more;
+            }));
 
             // A preview that does not cover the gap says so and offers its answers (CD2, D30); the chips stay once moved, so the player can move them back.
             javafx.scene.Node answers = Kept.scope("answers", () -> shortAnswers(loans));
@@ -6567,15 +6715,20 @@ public final class BuildScreen {
     String[] fellShortWords(java.util.Map<BuildingsTemplate, Long> built, java.util.Map<BuildingsTemplate, Long> left,
                             RunFrom from, String paper) {
         double still = ui.game.buildFundingGap(left);
-        StringBuilder s = new StringBuilder("The " + paper + " was issued and its cash is in the treasury. ");
+        // The overdraft is a word of its own, "the overdraft" (UX16): it brings no cash in, so what it says of it is not a loan's.
+        boolean overdraft = paper.equals(GapFunding.name(GapFunding.Way.OVERDRAFT, 0));
+        StringBuilder s = new StringBuilder(overdraft
+                ? "The run was placed on the overdraft, and the central bank's room did not hold all of it. "
+                : "The " + paper + " was issued and its cash is in the treasury. ");
         if (!built.isEmpty()) s.append("Built: ").append(runNames(built)).append(". ");
         s.append("Not built: ").append(runNames(left)).append(still > 0
                 ? (left.size() == 1 ? " - it still costs " : " - they still cost ") + money(still) + " more than the city holds. "
                 : " - the cash covers " + (left.size() == 1 ? "it" : "them") + " now. ");
-        s.append("Nothing beyond the ").append(paper).append(built.isEmpty() ? "" : " and what was built").append(" was spent")
+        s.append("Nothing beyond ").append(overdraft ? "" : "the ").append(paper).append(built.isEmpty() ? "" : " and what was built").append(" was spent")
                 .append(from.cards() ? "; what was not built is still on its card." : ".");
         return new String[] {
-                built.isEmpty() ? "The money is in, the building is not" : "The money is in, the run is not all built",
+                overdraft ? (built.isEmpty() ? "The overdraft would not carry it" : "The overdraft would not carry it all")
+                : built.isEmpty() ? "The money is in, the building is not" : "The money is in, the run is not all built",
                 s.toString() };
     }
 

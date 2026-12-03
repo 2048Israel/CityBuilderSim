@@ -142,6 +142,9 @@ final class BorrowScreen {
         return ask.abroad() ? Currency.marked(FinancesScreen.markOf(ask.money()), own) : own;
     }
 
+    /** A whole ask taken from outside the screen (UX16: Build's funding page's "More ways to borrow"): its kind, term, amount, cap and the rest become the screen's, as take() takes them. */
+    void askFor(Borrowing.Ask a) { take(a); }
+
     /** The ask moved to `to`'s: what was typed and said is dropped, and the surface on show is drawn on it. */
     private void take(Borrowing.Ask to) {
         fin.borrowType = to.kind();
