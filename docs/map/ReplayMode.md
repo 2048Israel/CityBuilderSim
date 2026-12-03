@@ -1,6 +1,6 @@
 # ReplayMode.java - 1,696 lines · 89 methods · 12 constants · interface
 
-`ham/citybuildersim/ui/ReplayMode.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/ReplayMode.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > Replay mode (TR1, 2026-10-31): a recorded city (Recording) shown on a throwaway copy of it (ReplayCity) in the game's own
 > window, with a time bar across the bottom to move through the months - play either way, step, drag, at 1 to 16 months a
@@ -34,7 +34,7 @@
 
 **Uses:** [Palette](Palette.md) (53), [InputTimeline](InputTimeline.md) (22), [FollowPlayer](FollowPlayer.md) (11), [Recording](Recording.md) (10), [UserInterface](UserInterface.md) (8), [ReplayCamera](ReplayCamera.md) (8), [CameraPath](CameraPath.md) (8), [InputLog](InputLog.md) (8), [ReplayCity](ReplayCity.md) (6), [Game](Game.md) (4), [GameVersion](GameVersion.md) (3), [CityCalendar](CityCalendar.md) (3), [ReplayGraphLayer](ReplayGraphLayer.md) (2), [GhostLayer](GhostLayer.md) (2), [MapView](MapView.md) (2), [Frame](Frame.md) (2), [Branding](Branding.md) (1), [CityMap](CityMap.md) (1)
 
-**Used by (5):** [FollowBench](FollowBench.md), [ReplayCamera](ReplayCamera.md), [ReplayGraphLayer](ReplayGraphLayer.md), [ReplayMoveProbe](ReplayMoveProbe.md), [UserInterface](UserInterface.md)
+**Used by (6):** [FollowBench](FollowBench.md), [MapWaitBench](MapWaitBench.md), [ReplayCamera](ReplayCamera.md), [ReplayGraphLayer](ReplayGraphLayer.md), [ReplayMoveProbe](ReplayMoveProbe.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

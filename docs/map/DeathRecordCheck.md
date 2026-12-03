@@ -1,6 +1,6 @@
 # DeathRecordCheck.java - 904 lines · 23 methods · 7 constants · harnesses
 
-`ham/citybuildersim/DeathRecordCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DeathRecordCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > The running totals of the dead, by age and for the orphans and the unhoused.
 > 

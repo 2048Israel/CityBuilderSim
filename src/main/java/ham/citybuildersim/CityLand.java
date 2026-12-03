@@ -806,7 +806,12 @@ public final class CityLand {
      */
     public void fieldsOnByType(long x0, long y0, long x1, long y1, Resource r, long[] sites, double[] amounts) {
         if (r == null || !r.inFields()) return;
-        World world = World.of(key);
+        fieldsOnByType(World.of(key), x0, y0, x1, y1, r, sites, amounts);
+    }
+
+    /** The same count on a reader's private world: no first-build monitor shared with the month (MWT2). */
+    void fieldsOnByType(World world, long x0, long y0, long x1, long y1, Resource r, long[] sites, double[] amounts) {
+        if (r == null || !r.inFields()) return;
         java.util.List<Deposit.FieldType> types = r.typesOf();
         for (int cell : cellsUnder(x0, y0, x1 - 1, y1 - 1)) {
             for (Deposit d : fields(world, cell, r)) {
