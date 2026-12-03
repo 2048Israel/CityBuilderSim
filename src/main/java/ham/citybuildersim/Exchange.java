@@ -959,12 +959,13 @@ public class Exchange {
         double equity = Math.max(0, dealer.equity());
         double book = bookAtFair(register);
         // A book at its cap to the last digit is over it by none (DK1): held less cap, resolved as the room is.
-        double bookOver = Math.max(0, resolvedRoom(book, BOOK_LIMIT * equity));
+        double madeOf = bankMadeOf();
+        double bookOver = Math.max(0, resolvedRoom(book, BOOK_LIMIT * equity, BOOK_LIMIT * madeOf));
         for (int c = 0; c < n; c++) {
             double held = Math.max(0, register.getDealerShares(c));
             if (c == Equity.BANK || !(held > 0) || atFloor(c)) continue;
             double atFair = held * fair[c];
-            double overPosition = Math.max(0, resolvedRoom(atFair, POSITION_LIMIT * equity)) / fair[c];
+            double overPosition = Math.max(0, resolvedRoom(atFair, POSITION_LIMIT * equity, POSITION_LIMIT * madeOf)) / fair[c];
             double overBook = book > 0 ? held * bookOver / book : 0;
             out[c] = Math.min(held, Math.max(overPosition, overBook));
         }
@@ -1043,8 +1044,9 @@ public class Exchange {
         double f = fair[c];
         double inventory = markToMarket(register);
         double carry = resolvedSpare(inventory) > 0 ? dealer.deskCapitalCanCarry(inventory, price, Math.min(price, f)) : 0;
-        double position = f > 0 ? resolvedRoom(POSITION_LIMIT * equity, Math.max(0, register.getDealerShares(c)) * f) / f : 0;
-        double book = f > 0 ? resolvedRoom(BOOK_LIMIT * equity, bookAtFair(register)) / f : 0;
+        double madeOf = bankMadeOf();
+        double position = f > 0 ? resolvedRoom(POSITION_LIMIT * equity, Math.max(0, register.getDealerShares(c)) * f, POSITION_LIMIT * madeOf) / f : 0;
+        double book = f > 0 ? resolvedRoom(BOOK_LIMIT * equity, bookAtFair(register), BOOK_LIMIT * madeOf) / f : 0;
         double notMine = Math.max(0, register.getShares(c) - Math.max(0, register.getDealerShares(c)));
         return new double[] { carry, position, book, notMine, price > 0 ? dealer.stableDeskRoom() / price : 0 };
     }
@@ -1052,18 +1054,37 @@ public class Exchange {
     /**
      * Cap less holding, in money: a residue below the sums' resolution buys
      * nothing (RS1, DK1). Read the other way, holding less cap, the same
-     * residue is no excess to sell (deskExcess(), DK1).
+     * residue is no excess to sell (deskExcess(), DK1). The resolution is the
+     * tolerance at the size of the figures the two sums are made of: the
+     * larger sum, or `madeOf`, the size of what the cap is made of.
      */
-    private static double resolvedRoom(double cap, double held) {
+    private static double resolvedRoom(double cap, double held, double madeOf) {
         double room = cap - held;
-        return room > 0 && room <= MoneyAudit.tolerance(0, Math.max(Math.abs(cap), Math.abs(held))) ? 0 : room;
+        double size = Math.max(Math.abs(madeOf), Math.max(Math.abs(cap), Math.abs(held)));
+        return room > 0 && room <= MoneyAudit.tolerance(0, size) ? 0 : room;
+    }
+
+    /**
+     * The size of the figures the bank's equity is made of: the larger of
+     * its assets and its equity (DK1). Equity is totalAssets() less
+     * totalLiabilities(), so it carries their rounding, at their size, and a
+     * cap on equity carries it at the cap's share of them. WHY: RS1 resolved
+     * a full desk's room at the cap's own size; on HN1's path the rooms left
+     * when DenominationCheck's desk was full ran to 126-158 of a double's
+     * steps at the cap, past the 64 (MoneyAudit.ULP_STEPS) allowed there, and
+     * its twins took different dust lots from month 176, so the decade
+     * parted - and further apart with RS1's resolution than without it.
+     */
+    private double bankMadeOf() {
+        return Math.max(Math.abs(dealer.totalAssets()), Math.abs(dealer.equity()));
     }
 
     /**
      * The bank's spare capital over its targets with the desk's inventory at
      * this mark (Bank.spareCapital()), none when it is a residue below the
      * resolution of the two sums it is the difference of: its equity and
-     * what its targets ask, at the larger (DK1; RS1's own-share buyback first).
+     * what its targets ask, at the size of the figures they are made of, the
+     * balance sheet (bankMadeOf()) (DK1; RS1's own-share buyback first).
      * WHY: the capital carry (Bank.deskCapitalCanCarry()) divides the spare
      * by a per-share charge, at a bid on the mark only the leverage target's
      * part of it, so at a desk whose capital a fill spent to the last digit
@@ -1075,7 +1096,7 @@ public class Exchange {
      */
     private double resolvedSpare(double inventory) {
         double spare = dealer.spareCapital(inventory);
-        double size = Math.max(Math.abs(dealer.equity()), Math.abs(dealer.targetEquity()));
+        double size = Math.max(bankMadeOf(), Math.abs(dealer.targetEquity()));
         return spare > 0 && spare <= MoneyAudit.tolerance(0, size) ? 0 : spare;
     }
 

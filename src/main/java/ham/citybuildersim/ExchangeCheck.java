@@ -701,6 +701,66 @@ public class ExchangeCheck {
             r.moveDesk(a, more);
             assertTrue("DK1-2 control: a real holding over the caps is excess to sell", x.deskExcess(r)[a] > more / 2);
         }
+
+        /*
+         * The bank's equity is its assets less its liabilities, so it carries
+         * their rounding: a full desk's room is resolved at the size of the
+         * balance sheet the cap is made of, not at the cap's own (HN1's path:
+         * residues of 126-158 steps at the cap). Equity of a million and of a
+         * hundred million - under and over the tolerance's cent - lent five
+         * times over, so the balance sheet is ten times the cap: its
+         * resolution 256 steps of the cap or more, the room left 150.
+         */
+        out.println("\n--- DK1-3. a leveraged bank's full desk: a residue past the cap's own steps, inside its balance sheet's, buys nothing ---");
+        for (double capital : new double[] { 1e6, 1e8 }) {
+            int a = Equity.indexOf(Sectors.RETAIL), b = Equity.indexOf(Sectors.INDUSTRY);
+            int target = Equity.indexOf(Sectors.MATERIALS);
+            Equity r = equity();
+            double[] book = new double[N];
+            for (int c : new int[] { a, b, target }) {
+                r.offer(c, 1e12, 0, null, W);
+                book[c] = 1e12;
+            }
+            Bank bank = bankWith(capital);
+            bank.lend(5 * capital);
+            bank.refresh(1, 10 * capital, 0, 5 * capital, 0, 0);
+            Exchange x = exchange();
+            step(x, r, null, null, new Firms(), book, W, 0, 1);
+            double cap = Exchange.BOOK_LIMIT * bank.equity();
+            double residue = 150 * Math.ulp(cap);
+            double held = (cap - residue) / 2 / x.fair(a);
+            for (int c : new int[] { a, b }) {
+                r.moveForeign(c, -held);
+                r.moveDesk(c, held);
+            }
+            bank.deskPays(2 * held * x.fair(a));
+            bank.markSecurities(2 * held * x.fair(a));
+            x.attach(r, null, bank, null, 1);
+            cap = Exchange.BOOK_LIMIT * bank.equity();
+            double atFair = 0;
+            for (int c = 0; c < N; c++) if (c != Equity.BANK) atFair += Math.max(0, r.getDealerShares(c)) * x.fair(c);
+            double room = cap - atFair;
+            double madeOf = Exchange.BOOK_LIMIT * Math.max(bank.totalAssets(), bank.equity());
+            out.printf(java.util.Locale.ROOT, "   DK1 balance sheet %.0e: room %.6g, %.0f steps at the cap; the cap's resolution %.6g, its balance sheet's %.6g%n",
+                    capital, room, room / Math.ulp(cap), MoneyAudit.tolerance(0, Math.max(cap, atFair)), MoneyAudit.tolerance(0, madeOf));
+            assertTrue("DK1-3 fixture: the balance sheet is four times the cap and more", madeOf >= 4 * cap);
+            assertTrue("DK1-3 fixture: the room is past the resolution at the cap's own size",
+                    room > MoneyAudit.tolerance(0, Math.max(cap, atFair)));
+            assertTrue("DK1-3 fixture: ...inside the resolution at its balance sheet's",
+                    room <= MoneyAudit.tolerance(0, madeOf));
+            assertTrue("DK1-3 fixture: ...and more than a dust lot of the company it would buy", room / x.fair(target) > OrderBook.DUST);
+            double ft = x.fair(target);
+            assertTrue("DK1-3 fixture: ...the book's cap the limit that binds: stable cash and capital would carry more",
+                    bank.stableDeskRoom() > room && bank.deskCapitalCanCarry(x.markToMarket(r), ft, ft) * ft > room);
+            double cheap = x.fair(target) * .000259 / 14.14;
+            x.tradeForCheck(target, Exchange.WORLD, OrderBook.Side.SELL, cheap, 100);
+            x.tradeForCheck(target, Exchange.DESK, OrderBook.Side.BUY, x.fair(target), 100);
+            assertTrue("DK1-3: the residue of a leveraged bank's equity buys nothing and sets no last price", !x.hasTraded(target));
+            bank.injectCapital(cap * 1e-5);
+            x.tradeForCheck(target, Exchange.DESK, OrderBook.Side.BUY, x.fair(target), 100);
+            assertTrue("DK1-3 control: room truly left buys the cheap lot", x.hasTraded(target));
+            close("DK1-3 control: ...at the price the seller asked", x.lastTrade(target), cheap, 1e-12);
+        }
     }
 
     /** A zero-value mature company stays untradeable when the real-price anchor raises its presentation floor. */
