@@ -1,8 +1,8 @@
-# gate of Merge batch/UX23-C: beside UX14 and UX24 (no file in common), ahead of HO4: UX23's first slice, the time chart once for every chart (Jerus, 12-02: an exact window, any series through a picker with a search, nothing flattened, an index; the own-pane rule a `ChartModel` dial), built once in `ChartModel` and `ui.TimeChart` so every screen's chart gets it, History's presets filling the picker; split out 12-02 to run now for the trailer, 0.9.268
+# gate of Merge batch/UX16: after UX15 and UX7: buying on credit (Jerus, 11-27: "should also be updated and show a few more options", "a quick (change duration) dropdown"): at each on-credit button, the overdraft, a bill, a bond, only what the cash covers, or more... into UX15's screen, with a duration dropdown; the default stays today's overdraft to the cent, 0.9.269
 # date: 2026-12-03
 # earth-2.bin: named
 # nightly: 2026-12-03 03:48 0.9.260 56ac9503d 4,000 months: RED, exit 1 in 666 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-03-56ac9503d-3SMYLcza
-# suite: 282 harnesses run in 2690s: 266 passed, 16 failed
+# suite: 283 harnesses run in 2645s: 267 passed, 16 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
