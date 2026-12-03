@@ -1,4 +1,4 @@
-# PowerPlanCheck.java - 1,722 lines · 53 methods · 13 constants · harnesses
+# PowerPlanCheck.java - 1,843 lines · 56 methods · 13 constants · harnesses
 
 `ham/citybuildersim/PowerPlanCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -40,7 +40,7 @@
 >      the month lacks power when its peak month's peak block goes unserved, which
 >      the city's own dispatch shows at three firm levels, not below the plan's peak hour (BuildAdvice.lacksNow(), 8b); and the auto-builder's holds read the same "short now", through a real pass, in both directions (AutoBuilder.crewLimit() and pendingDelay(), 8b (b)).
 >   9. A WORKS UNDER CONSTRUCTION IS IN THE FORECAST (PF1, 2026-11-25): a works on site counts at its rated draw (NewUnit) from the month its queue
->      opens it (WorksValue.pendingPowerLoad()), and the plan orders the plant to be on line by then; the same town without it orders nothing. A utility
+>      opens it (WorksValue.pendingPowerLoad()), and the required capacity is commissioned by then, even if later units finish after it; the same town without it orders nothing. A utility
 >      plans a large load from its signed request on its ramp schedule (ERCOT's 2025 Long-Term Load Forecast adds a large load with a signed agreement
 >      and a financial commitment on its ramp schedule, as a 2023 Texas law requires); here a works on site is that request. REV-PW3g (item 6) read
 >      LongPlaytest's m116-m150 power served at 0.57-0.61 as a forecast blind to such a works; PF1's trace found it already carried, and this pins it.
@@ -53,7 +53,7 @@
 >  10. HOW OFTEN EACH FIRES: each suggestion counts once, on its own counter (BuildAdvice.RESERVE_ORDERS, SPREAD_ORDERS);
 >      the default run's counts are LongPlaytest's line, "the power planner (PW3)".
 
-**Uses:** [BuildAdvice](BuildAdvice.md) (388), [PowerDispatch](PowerDispatch.md) (123), [Game](Game.md) (59), [BuildingsTemplate](BuildingsTemplate.md) (49), [AutoBuilder](AutoBuilder.md) (34), [WorksValue](WorksValue.md) (21), [UtilitiesHandler](UtilitiesHandler.md) (17), [BuildingType](BuildingType.md) (14), [WorksFinanceCheck](WorksFinanceCheck.md) (10), [BuildingManager](BuildingManager.md) (9), [CityCalendar](CityCalendar.md) (7), [JobType](JobType.md) (7), [LandManager](LandManager.md) (6), [Substations](Substations.md) (6), [EssentialWorksCheck](EssentialWorksCheck.md) (6), [SubstationCheck](SubstationCheck.md) (5), [BuildingsStacks](BuildingsStacks.md) (4), [LandParcel](LandParcel.md) (4), [BuildersFirstCheck](BuildersFirstCheck.md) (3), [LandMarket](LandMarket.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [Good](Good.md) (3), [NewUnit](NewUnit.md) (3), [World](World.md) (2), [Landmasses](Landmasses.md) (2), [InfrastructureManager](InfrastructureManager.md) (2), [Traffic](Traffic.md) (2), [HeavyIndustry](HeavyIndustry.md) (2), [ResearchCatalog](ResearchCatalog.md) (2), [WageBand](WageBand.md) (2)... and 3 more
+**Uses:** [BuildAdvice](BuildAdvice.md) (396), [PowerDispatch](PowerDispatch.md) (123), [Game](Game.md) (63), [BuildingsTemplate](BuildingsTemplate.md) (57), [AutoBuilder](AutoBuilder.md) (34), [WorksValue](WorksValue.md) (21), [UtilitiesHandler](UtilitiesHandler.md) (17), [BuildingType](BuildingType.md) (14), [BuildingManager](BuildingManager.md) (13), [WorksFinanceCheck](WorksFinanceCheck.md) (10), [BuildingsStacks](BuildingsStacks.md) (7), [CityCalendar](CityCalendar.md) (7), [JobType](JobType.md) (7), [LandManager](LandManager.md) (6), [Substations](Substations.md) (6), [EssentialWorksCheck](EssentialWorksCheck.md) (6), [SubstationCheck](SubstationCheck.md) (5), [LandParcel](LandParcel.md) (4), [PowerWiresCheck](PowerWiresCheck.md) (4), [BuildersFirstCheck](BuildersFirstCheck.md) (3), [LandMarket](LandMarket.md) (3), [Landmasses](Landmasses.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [Good](Good.md) (3), [HeavyIndustry](HeavyIndustry.md) (3), [NewUnit](NewUnit.md) (3), [World](World.md) (2), [InfrastructureManager](InfrastructureManager.md) (2), [Traffic](Traffic.md) (2), [ResearchCatalog](ResearchCatalog.md) (2)... and 4 more
 
 **Used by (2):** [EssentialWorksCheck](EssentialWorksCheck.md), [FarmlandReserveCheck](FarmlandReserveCheck.md)
 
@@ -102,7 +102,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 1661 | **type** `public final class PowerPlanCheck` | The power planner (PW3): wind and solar by place and season, the reserve test and the spread, checked on caused cities. |
+| 62 | 1782 | **type** `public final class PowerPlanCheck` | The power planner (PW3): wind and solar by place and season, the reserve test and the spread, checked on caused cities. |
 | 66 | 4 | `static void check(String label, boolean ok)` |  |
 | 71 | 3 | `static boolean close(double a, double b, double tol)` |  |
 | 85 | 7 | `static Game town(Path root, String name, String...menu)` | WorksFinanceCheck.town()'s founded 1900 town (its one coal plant, people at three-quarters of its homes, a flat history, the builder's debt limit 0 and cash anyway) knowing only `menu` of the power plants, with the ca... |
@@ -206,15 +206,19 @@
 | 1245 | 19 | `static Game careTown(Path root, String name, double level, BuildAdvice.Measure care)` | 8b (b), the other way round: reserveTown()'s founded town with General care lacking now, its Community Health Centres going up and their first completion saved (pendingUntil, as rememberPending() quotes it), and no pl... |
 | 1270 | 35 | `static void holdsPower(Path root)` | 8b (b), the guard: the order of a measure the month lacks is never held (AutoBuilder.crewLimit()). |
 
-### 9. a works under construction (lines 1306-1722)
+### 9. a works under construction (lines 1306-1843)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1331 | 82 | `static void millUnderConstruction(Path root)` | 9, PF1 (2026-11-25): a works on site is in the plan's forecast from the month it is due to open, at its rated draw, and the plant it needs is ordered to be on line by then; the same town without it orders nothing. |
-| 1415 | 45 | `static void earlyTown(Path root)` | PW9: a town of three thousand, short at the seasonal peak, four years before diesel is known. |
-| 1462 | 82 | `static void foundingGrid(Path root)` | PW9's played finding: the first 733 kW station fabricated a 1,545 kW loss from the jobless founding grid. |
-| 1546 | 16 | `static void dueIn(Game g, BuildingsTemplate t, double months)` | Set only a site's progress to cause its native last-unit quote to be `months`; no construction predictor in the fixture. |
-| 1564 | 6 | `static int nextPowerPeak(Game g, double lead)` | The next native highest-load calendar month on or after this whole-month opening. |
-| 1572 | 121 | `static void pendingDates(Path root)` | 9c corrects the old continuous premise: commissioning and load enter the same whole monthly dispatch. |
-| 1694 | 28 | `public static void main(String[] args) throws Exception` |  |
+| 1331 | 100 | `static void millUnderConstruction(Path root)` | 9, PF1 (2026-11-25): a works on site is in the plan's forecast from the month it is due to open, at its rated draw, and the plant it needs is ordered to be on line by then; the same town without it orders nothing. |
+| 1432 | 3 | **type** `private record MillCommissioning(long required, int requiredMonth, int lastMonth, int millMonth, int withou...` |  |
+| 1437 | 41 | `private static MillCommissioning millCommissioning(Game g, BuildAdvice.Suggestion s, BuildingsTemplate mill, double due, int co...` | Fixed output and load, actual native queues: a capacity deadline belongs to the needed prefix, not the entire order. |
+| 1479 | 8 | `private static Map<BuildingsTemplate, Long> commissionedAdditions(Game g, BuildingManager copy)` |  |
+| 1489 | 45 | `static void earlyTown(Path root)` | PW9: a town of three thousand, short at the seasonal peak, four years before diesel is known. |
+| 1536 | 82 | `static void foundingGrid(Path root)` | PW9's played finding: the first 733 kW station fabricated a 1,545 kW loss from the jobless founding grid. |
+| 1620 | 16 | `static void dueIn(Game g, BuildingsTemplate t, double months)` | Set only a site's progress to cause its native last-unit quote to be `months`; no construction predictor in the fixture. |
+| 1638 | 6 | `static int nextPowerPeak(Game g, double lead)` | The next native highest-load calendar month on or after this whole-month opening. |
+| 1646 | 122 | `static void pendingDates(Path root)` | 9c corrects the old continuous premise: commissioning and load enter the same whole monthly dispatch. |
+| 1770 | 44 | `private static void readyPendingUnits(Game g, BuildingsTemplate t)` | Zero waiting time belongs to work already done: the unchanged advance must commission it without any new crews. |
+| 1815 | 28 | `public static void main(String[] args) throws Exception` |  |
 

@@ -2277,8 +2277,73 @@ source hashes and `cleanup.json`. Corrected raw log SHA256 is
 `c590c7f9ce4a3e42f69fbf450f62bfccca8b61d7ed3e971ef801938e8d89da84`.
 Main's HO4 comparator is reused, with no Main rerun. The accepted 80's
 production is unchanged by this harness-only restatement; its measured
-snapshot and limits remain as recorded above. Parent fast/named validation
-and the quote-line mutation proof are pending; marker remains provisional.
+snapshot and limits remain as recorded above. Parent fast exits 0:
+compile 124 seconds, Maps regenerated, Stale zero firm/225 soft. Its
+admission waits until below 80%; Maps starts at 77.6257% and Stale at
+78.2226%. The initial true-model PowerPlanCheck also exits 0, one of
+one on the box (37-second round trip), with Maps/Stale zero firm/225
+soft. Every new prefix, readiness, monthly phase and reserve assertion
+passes. These calls are on candidate `869874041`; its only source delta
+from the native witness is PowerPlanCheck itself.
+
+Each new law is shown red by a quote-only model-line mutation in
+`BuildingManager.siteUnitMonths`, with the native advance unchanged:
+
+- Positive-wait return `priorityWait(wait, siteOutput) + 1`: five
+  assertions fail, including the new quoted-prefix/native check
+  (`quotesMatch=false`, native last 73) and ordinary-month boundary
+  (native last 23 against the retuned reported ceil 24). The three
+  other failures are the existing held-plant fixtures/path. This call
+  exits 4; no conservation/save assertion is changed or exempted.
+- Ready-prefix early return `owed > 0 ? 1 : 0`: exactly ONE assertion
+  fails, the new points/native zero-work guard. Native progress remains
+  6,717.6, two ready old units still open with zero work and leave 497.6.
+  ★ Keep the fully completed return zero in this mutation so section 9's
+  progress walk still terminates; the wrong quote is confined to the
+  ready prefix with more units still owed. This call exits 4.
+
+Both mutation calls run alone on the laptop because UX18 has the box,
+with the canonical runner's location lines reporting 70% and 72%
+committed; every JVM still passes the stricter fresh below-80 wrapper
+and normal admission. Each completes Maps/Stale at zero firm/225 soft.
+The first mutation is restored before the second, and the final restore
+matches the pre-mutation BuildingManager bytes, SHA256
+`2970bc977433e1510dcf9b3e41364934f3cb6296bebf3b37d2386ab3ff896273`.
+No mutation is committed or pushed. PIDs, fresh admissions, exact source
+patches, exits and output remain under the labels
+`target/sw3/powerplan-restated-fast`, `powerplan-restated-green`,
+`powerplan-clock-plus-one`, `powerplan-ready-delay`; each `-completed/`
+folder keeps its raw PowerPlan/suite/Stale before the next call.
+The restored true-model owning call `powerplan-restated-restored`
+exits 0: one of one, local because UX18 occupies the box, compile 80
+seconds, location line 79% committed, Maps regenerated and Stale zero
+firm/225 soft. The guard remains fresh below 80% for every start.
+All parent calls and helper turns 19-21 have ended, with no queued
+native job or uncommitted model mutation. The marker remains provisional
+until a new green ALL dry run, never reuse of the stopped first run.
+
+The final regeneration has ten meaningful generated files after the
+strict date-only filter restores one Landmasses map. No generator is
+edited. Compare the first dry run's kept `generated/docs` directly:
+BuildingManager, BuildingsStacks, Game, Sector and MonthOrder outputs
+are byte-identical. That accounts for the large inherited HO4 line
+shifts from retaining generated conflicts before that dry run. Remaining
+differences are the new PowerPlan helper/reader/line/assertion references
+and the trial gate's generated VERSION 0.9.263 versus the working
+source's 0.9.262; no own VERSION edit is made. Exact comparisons are in
+`target/sw3/powerplan-generated-vs-first-dry/`, with the pre-filter diff
+and date-only path kept separately. Canonical MonthOrder's intentional
+Markdown hard-break spaces are preserved; hand-edited source/notes
+whitespace and all changed files' LF endings are checked separately.
+
+Prepared validation on Main `49d6b1684` passes: ALL 294 (47 files,
+BuildingManager 142 readers), no money/save/threading review required,
+known-reds validator exit 0, and SW5-SW7 at preview lines 131-133 before
+UI at 135. The fresh fetch at 09:10 then finds Main `d9a529ccd`, MTI1
+0.9.263. The results above remain attached to their exact old base;
+integration and appropriate validation of that incoming change are
+required before requesting the re-dry. No marker or gate-run shortcut
+is taken.
 
 ## For the manual
 
