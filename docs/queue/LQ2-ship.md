@@ -55,6 +55,9 @@ SaveFileCheck verifies format-68 roundtrips and continuation, both money
 audits, RB2's carried/late fields and the authentic format-67 refusal.
 CreditsCheck also passes, including live source/licence notices and the
 removed reserve preset's guards.
+Main 0.9.257/MWT2 at fda9674de is integrated; its map worker changes have
+no LQ2 interaction, and `--fast` passes. The assigned 80 comparison remains
+WM2's docs/ensemble/0.9.255.md, pending explicit box go.
 
 ## changelog
 

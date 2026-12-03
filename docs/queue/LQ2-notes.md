@@ -1794,6 +1794,40 @@ main before the authorized 80, and compare it against the assigned WM2
 baseline. The conditional isolated arms, M1/F1 stops, separate ALL dry-run
 go and last-commit marker removal remain as recorded in the checkpoint.
 
+### Main 0.9.257 integration, MWT2
+
+Mail `20261202-210300-558-orchestrator-0dae` announces MWT2 at
+`fda9674de`, main 0.9.257, still save format 68. Merge it at this whole
+step. All source merges cleanly; regenerate the two conflicting generated
+documents. Incoming source is confined to the map's land/geology reads,
+worker/UI plumbing and its harnesses, plus the version. CLAUDE.md changes
+only the interface count from 97 to 98. No new LQ2 field or format bump
+is introduced. The assigned 80 comparator remains WM2's
+`docs/ensemble/0.9.255.md`; the ensemble still requires explicit box go.
+
+The delegated audit finds no LQ2 interaction: worker reads use copied land
+and private Earth worlds, and supplied-world overloads preserve arithmetic.
+The luxury values, RB2 withdrawal, monthly economics, save fields and
+SectorScreen's decimal ceiling remain untouched. The frozen .247 studies
+keep their historical provenance; no new paired run is implied.
+
+`--fast` passes, exit 0, compile 168 seconds, maps regenerated, Stale
+0 firm / 224 soft (`target/LQ2-main257-merge-fast.*`). Captured Bash
+37684 and launcher session 2219 close; admission committed memory is
+75.065%, with every JVM guarded below 80%. Stderr is empty. ★ No named
+harness repeat is warranted by this unrelated UI/worker merge; MWT2's
+shipped 49-harness pick already has its own known-only verdict. The
+hand-edited-record diff check and ship-file known-red validation pass.
+
+The read-only helper also prepares the 80 command for the later explicit
+go: 16 seeds (0–15) × AUTO2/ZERO_SLACK/ZERO_HOT/SHOCK/HIGH, assigned WM2
+baseline, stock box runner and Python scorer. Its stock script can fall
+back locally, so prepend a separate owned guard directory whose java,
+javac and mvn shims refuse laptop fallback before any local model JVM.
+This guard must not replace the active short-check memory shims. It is
+preparation only: no ensemble, dry run or `--pick` suite starts. The helper
+and owned fast job finish; the provisional marker remains pending box go.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's

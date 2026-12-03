@@ -250,4 +250,470 @@ public final class MapWaitBench {
 
     /** The window closed. */
     public void close() throws Exception { fx(() -> { stage.hide(); return null; }); }
+
+    public static List<long[]> offerTypes(ham.citybuildersim.CityLand land, List<ham.citybuildersim.LandParcel> parcels) {
+        List<long[]> types = new ArrayList<>();
+        // The office's old synchronous count (LandScreen.typesOn() until MWT2c2), kept here as the reference: CityLand.sitesOnByType() summed.
+        for (ham.citybuildersim.Resource r : ham.citybuildersim.Resource.values()) {
+            long[] sum = new long[r.typesOf().size()];
+            for (ham.citybuildersim.LandParcel p : parcels) {
+                long[] one = land.sitesOnByType(p, r);
+                for (int i = 0; i < sum.length; i++) sum[i] += one[i];
+            }
+            types.add(sum);
+        }
+        return types;
+    }
+
+    public String ghostProbe() throws Exception {
+        return fx(() -> {
+            MapFrame f = (MapFrame) get(map(), "big");
+            MapTiles t = (MapTiles) get(map(), "tiles");
+            long x = (long) Math.floor(f.plotX(f.width() / 2)), y = (long) Math.floor(f.plotY(f.height() / 2));
+            ((java.util.Map<?, ?>) get(t, "terrain")).clear();
+            return map().under(x, y, x + 2, y + 2, x, y);
+        });
+    }
+
+    /** The handoff itself, with the reading and returning queues driven independently. */
+    public static java.util.Map<String, Boolean> readLifecycle() throws Exception {
+        java.util.Map<String, Boolean> checks = new java.util.LinkedHashMap<>();
+        java.util.Deque<Runnable> work = new java.util.concurrent.ConcurrentLinkedDeque<>();
+        java.util.Deque<Runnable> back = new java.util.concurrent.ConcurrentLinkedDeque<>();
+        java.util.concurrent.atomic.AtomicInteger prepared = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger read = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicInteger ready = new java.util.concurrent.atomic.AtomicInteger();
+        MapRead<Integer> answer = new MapRead<>(work::add, back::add, ready::incrementAndGet);
+        java.util.concurrent.CountDownLatch in = new java.util.concurrent.CountDownLatch(1), go = new java.util.concurrent.CountDownLatch(1);
+        Object first = fx(() -> answer.get("city A / plot A", () -> {
+            if (!Platform.isFxApplicationThread()) throw new AssertionError("copy made off FX");
+            prepared.incrementAndGet();
+            return () -> {
+                if (Platform.isFxApplicationThread()) throw new AssertionError("read on FX");
+                read.incrementAndGet();
+                in.countDown();
+                try { go.await(ANSWERS_S, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                return 1;
+            };
+        }));
+        checks.put("a cold input returns no partial answer", first == null && fx(answer::pending));
+        Thread old = new Thread(work.removeFirst(), "held map input");
+        old.start();
+        try {
+            checks.put("fixture: an old input is in its worker's read", in.await(ANSWERS_S, TimeUnit.SECONDS));
+            fx(() -> answer.get("city A / plot B", () -> { prepared.incrementAndGet(); return () -> { read.incrementAndGet(); return 2; }; }));
+            go.countDown();
+            old.join(ANSWERS_S * 1000L);
+            runRead(work.removeFirst());
+            fx(() -> { back.removeLast().run(); return null; });
+            Integer current = fx(() -> answer.get("city A / plot B", () -> { throw new AssertionError("prepared again"); }));
+            fx(() -> { back.removeFirst().run(); return null; });
+            checks.put("a later answer cannot replace the newer pointer's answer", current != null && current == 2 && (Integer) get(answer, "answer") == 2 && ready.get() == 1);
+            checks.put("one request per current key, copied on FX and read on a worker", prepared.get() == 2 && read.get() == 2 && !fx(answer::pending));
+            fx(() -> answer.get("city B / plot B", () -> () -> 3));
+            checks.put("a new city drops the old answer before its own read", get(answer, "answer") == null && fx(answer::pending));
+            fx(() -> { answer.forget(); return null; });
+            runRead(work.removeFirst());
+            checks.put("an input forgotten before its read starts is skipped", back.isEmpty() && get(answer, "answer") == null && !fx(answer::pending));
+            checks.put("forgetting is not an interrupt of a reader", !old.isInterrupted());
+        } finally {
+            go.countDown();
+            old.join(ANSWERS_S * 1000L);
+        }
+        for (boolean error : new boolean[] {false, true}) {
+            fx(() -> answer.get(error ? "error" : "exception", () -> () -> { if (error) throw new StackOverflowError("a check's"); throw new IllegalStateException("a check's"); }));
+            runRead(work.removeFirst());
+            fx(() -> { back.removeFirst().run(); return null; });
+            fx(() -> answer.get(error ? "error" : "exception", () -> { throw new AssertionError("failed input retried every frame"); }));
+            checks.put("a read's " + (error ? "Error" : "exception") + " completes empty and is not retried each frame", !fx(answer::pending) && work.isEmpty() && get(answer, "answer") == null);
+        }
+        fx(() -> { answer.forget(); return null; });
+        fx(() -> answer.get("exception", () -> () -> 4));
+        runRead(work.removeFirst());
+        fx(() -> { back.removeFirst().run(); return null; });
+        checks.put("forgetting permits a failed input to be tried again", (Integer) get(answer, "answer") == 4 && !fx(answer::pending));
+        // A running job is forgotten too, as when the pointer leaves: its later publication must do nothing.
+        fx(() -> answer.get("left", () -> () -> 5));
+        runRead(work.removeFirst());
+        int before = ready.get();
+        fx(() -> { answer.forget(); back.removeFirst().run(); return null; });
+        checks.put("a late answer after the pointer leaves neither installs nor wakes it", get(answer, "answer") == null && ready.get() == before && !fx(answer::pending));
+        checks.putAll(pinLifecycle());
+        checks.putAll(queuePressure());
+        return checks;
+    }
+
+    /** Pointer motion while a disk read is held retains one queued job, whose input is the latest when it starts. */
+    private static java.util.Map<String, Boolean> queuePressure() throws Exception {
+        java.util.Map<String, Boolean> checks = new java.util.LinkedHashMap<>();
+        java.util.Deque<Runnable> work = new java.util.concurrent.ConcurrentLinkedDeque<>(), back = new java.util.concurrent.ConcurrentLinkedDeque<>();
+        java.util.concurrent.atomic.AtomicInteger copies = new java.util.concurrent.atomic.AtomicInteger(), reads = new java.util.concurrent.atomic.AtomicInteger(), ready = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.CountDownLatch in = new java.util.concurrent.CountDownLatch(1), go = new java.util.concurrent.CountDownLatch(1);
+        MapRead<Integer> answer = new MapRead<>(work::add, back::add, ready::incrementAndGet);
+        fx(() -> answer.get(-1, () -> () -> {
+            in.countDown();
+            try { go.await(ANSWERS_S, TimeUnit.SECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            return -1;
+        }));
+        Thread old = new Thread(work.removeFirst(), "held map queue pressure");
+        old.start();
+        int last = 256;
+        try {
+            checks.put("fixture: queue pressure starts with a worker held in its read", in.await(ANSWERS_S, TimeUnit.SECONDS));
+            int peak = fx(() -> {
+                int maximum = 0;
+                for (int key = 0; key <= last; key++) {
+                    int value = key;
+                    answer.get(key, () -> {
+                        if (!Platform.isFxApplicationThread()) throw new AssertionError("copy made off FX");
+                        copies.incrementAndGet();
+                        return () -> { reads.incrementAndGet(); return value; };
+                    });
+                    maximum = Math.max(maximum, work.size());
+                }
+                return maximum;
+            });
+            checks.put("many distinct pointer keys keep at most one queued worker job while an older read is held", peak == 1 && work.size() == 1 && copies.get() == last + 1 && reads.get() == 0);
+            go.countDown();
+            old.join(ANSWERS_S * 1000L);
+            while (!work.isEmpty()) runRead(work.removeFirst());
+            fx(() -> { while (!back.isEmpty()) back.removeFirst().run(); return null; });
+            Integer newest = fx(() -> answer.get(last, () -> { throw new AssertionError("latest key copied twice"); }));
+            checks.put("the queued job claims the latest input without reading intermediate pointer keys", newest != null && newest == last && reads.get() == 1 && ready.get() == 1 && !fx(answer::pending));
+        } finally {
+            go.countDown();
+            old.join(ANSWERS_S * 1000L);
+        }
+        return checks;
+    }
+
+    private static void runRead(Runnable job) throws Exception {
+        Thread worker = new Thread(job, "map input check");
+        worker.start();
+        worker.join(ANSWERS_S * 1000L);
+        if (worker.isAlive()) throw new AssertionError("map input check did not finish");
+    }
+
+    /** Cold MWT2 input memories, with the world's file not read by this setup. */
+    public void coldReads() throws Exception {
+        fx(() -> {
+            for (String name : List.of("pointerRead", "globeRead", "offerRead", "islandRead")) ((MapRead<?>) get(map(), name)).forget();
+            var reader = MapView.class.getDeclaredField("landReads");
+            reader.setAccessible(true);
+            reader.set(map(), new ham.citybuildersim.LandReads(g.getCityLand().key()));
+            var key = MapView.class.getDeclaredField("readsWorld");
+            key.setAccessible(true);
+            key.set(map(), g.getCityLand().key());
+            return null;
+        });
+    }
+
+    private javafx.scene.canvas.Canvas canvas() throws Exception { return (javafx.scene.canvas.Canvas) get(map(), "canvas"); }
+
+    private static javafx.scene.input.MouseEvent mouse(javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double y) {
+        return new javafx.scene.input.MouseEvent(type, x, y, x, y, javafx.scene.input.MouseButton.NONE, 0,
+                false, false, false, false, false, false, false, false, false, false, null);
+    }
+
+    public void hoverPlot(long x, long y) throws Exception {
+        fx(() -> {
+            MapFrame f = (MapFrame) call("frame", new Class<?>[] {});
+            canvas().getOnMouseMoved().handle(mouse(javafx.scene.input.MouseEvent.MOUSE_MOVED, f.screenX(x + 0.5), f.screenY(y + 0.5)));
+            call("tick", new Class<?>[] {});
+            return null;
+        });
+    }
+
+    public void exitPointer() throws Exception {
+        fx(() -> { canvas().getOnMouseExited().handle(mouse(javafx.scene.input.MouseEvent.MOUSE_EXITED, 0, 0)); return null; });
+    }
+
+    public boolean hoverVisible() throws Exception { return fx(() -> ((javafx.scene.Node) get(map(), "card")).isVisible()); }
+
+    public List<String> hoverLines() throws Exception {
+        return fx(() -> {
+            List<String> words = new ArrayList<>();
+            for (javafx.scene.Node node : ((javafx.scene.layout.VBox) get(map(), "card")).getChildren()) words.add(((javafx.scene.control.Label) node).getText());
+            return words;
+        });
+    }
+
+    public Object pointAnswer() throws Exception { return fx(() -> get(get(map(), "pointerRead"), "answer")); }
+    public Object offerAnswer() throws Exception { return fx(() -> get(get(map(), "offerRead"), "answer")); }
+
+    public void showOffer(int id) throws Exception {
+        fx(() -> {
+            ((ham.citybuildersim.LandMap.Picks) get(map(), "picks")).only(g, id);
+            call("showBuyCard", new Class<?>[] {});
+            return null;
+        });
+    }
+
+    public void closeOffer() throws Exception { fx(() -> { call("hideBuyCard", new Class<?>[] {}); return null; }); }
+    public record PurchaseState(double cash, int purchased, boolean receipt, Object bought, List<?> card, List<Integer> ids) { }
+    public PurchaseState purchaseState() throws Exception {
+        return fx(() -> new PurchaseState(g.getCash(), g.getLandManager().getBlocksPurchased(), (Boolean) get(map(), "receiptShown"), get(map(), "bought"),
+                List.copyOf(((javafx.scene.layout.VBox) get(map(), "buyBox")).getChildren()), ((ham.citybuildersim.LandMap.Picks) get(map(), "picks")).live(g)));
+    }
+    /** Enter through the same Scene filter as a real key, including its typing/card routing. */
+    public void enterOffer() throws Exception {
+        fx(() -> {
+            canvas().requestFocus();
+            javafx.event.Event.fireEvent(stage.getScene().getRoot(), new javafx.scene.input.KeyEvent(javafx.scene.input.KeyEvent.KEY_PRESSED, "", "", javafx.scene.input.KeyCode.ENTER, false, false, false, false));
+            return null;
+        });
+    }
+    public boolean fundingOnly(int id) throws Exception {
+        return fx(() -> { // No types: the fixture asks only the card's funding and loans, and reads no field here.
+            LandScreen.MapCard card = ui.landScreen.mapCard(List.of(id), java.util.Map.of()); return card != null && card.funding() && card.loans().isEmpty(); });
+    }
+    public boolean fundingFor(List<Integer> ids) throws Exception {
+        return fx(() -> "showLandFunding".equals(ui.currentScreen) && (Boolean) get(map(), "backFromFunding")
+                && get(map(), "bought") != null && ids.equals(get(get(map(), "bought"), "ids")));
+    }
+    public boolean offerVisible() throws Exception { return fx(() -> ((javafx.scene.Node) get(map(), "buyBox")).isVisible()); }
+    @SuppressWarnings("unchecked") public List<double[]> rings() throws Exception { return fx(() -> List.copyOf((List<double[]>) get(map(), "rings"))); }
+    public boolean readPending(String name) throws Exception { return fx(() -> ((MapRead<?>) get(map(), name)).pending()); }
+
+    public void hatch() throws Exception {
+        fx(() -> {
+            MapFrame f = (MapFrame) call("frame", new Class<?>[] {});
+            Game now = ui.game;
+            call("islandHatch", new Class<?>[] {javafx.scene.canvas.GraphicsContext.class, MapFrame.class, Game.class, ham.citybuildersim.CityLand.class},
+                    canvas().getGraphicsContext2D(), f, now, now.getCityLand());
+            return null;
+        });
+    }
+
+    @SuppressWarnings("unchecked") public List<long[]> hatchRuns() throws Exception { return fx(() -> List.copyOf((List<long[]>) get(map(), "islandRuns"))); }
+
+    public void hoverFarGlobe() throws Exception {
+        fx(() -> {
+            GlobeFrame globe = globe();
+            globe.set(0, 0, GlobeFrame.PICTURE_FROM_KM);
+            double x = globe.width() / 2, y = globe.height() / 2;
+            canvas().getOnMouseMoved().handle(mouse(javafx.scene.input.MouseEvent.MOUSE_MOVED, x, y));
+            call("hover", new Class<?>[] {double.class, double.class}, x, y);
+            return null;
+        });
+    }
+
+    private static java.util.Map<String, Boolean> pinLifecycle() throws Exception {
+        java.util.Map<String, Boolean> checks = new java.util.LinkedHashMap<>();
+        java.util.Deque<Runnable> work = new java.util.ArrayDeque<>(), back = new java.util.ArrayDeque<>();
+        MapRead<Integer> held = new MapRead<>(work::add, back::add, () -> {});
+        fx(() -> { held.pin(true); return null; });
+        for (int value : new int[] {1, 2}) {
+            fx(() -> held.get(value, () -> () -> value));
+            runRead(work.removeFirst());
+            fx(() -> { back.removeFirst().run(); return null; });
+        }
+        int one = fx(() -> held.get(1, () -> { throw new AssertionError("preloaded A read again"); }));
+        int two = fx(() -> held.get(2, () -> { throw new AssertionError("preloaded B read again"); }));
+        checks.put("a loaded move retains every complete key it preloaded", one == 1 && two == 2 && work.isEmpty());
+        fx(() -> { held.pin(false); return null; });
+        Integer current = fx(() -> held.get(2, () -> { throw new AssertionError("current answer forgotten"); }));
+        Object missed = fx(() -> held.get(1, () -> () -> 1));
+        checks.put("ending the move releases older keys and keeps only the current answer", current == 2 && missed == null && work.size() == 1);
+        runRead(work.removeFirst());
+        fx(() -> { back.removeFirst().run(); return null; });
+        fx(() -> { held.pin(true); held.forget(); return null; });
+        Object forgotten = fx(() -> held.get(1, () -> () -> 1));
+        checks.put("a real reset clears even the pinned answers of a previous city", forgotten == null && work.size() == 1);
+        runRead(work.removeFirst());
+        fx(() -> { back.removeFirst().run(); held.pin(false); return null; });
+        return checks;
+    }
+
+    private ReplayMode replayMode() throws Exception {
+        var method = UserInterface.class.getDeclaredMethod("replayMode");
+        method.setAccessible(true);
+        return (ReplayMode) method.invoke(ui);
+    }
+
+    public void startReplay(ham.citybuildersim.Recording recording) throws Exception {
+        fx(() -> {
+            ReplayMode mode = replayMode();
+            var enter = ReplayMode.class.getDeclaredMethod("enter", ham.citybuildersim.Recording.class);
+            enter.setAccessible(true);
+            enter.invoke(mode, recording);
+            if (!ui.replayOn()) throw new AssertionError("replay fixture did not open");
+            ui.replayOpenMap();
+            mode.moveCity().beginMove();
+            call("pin", new Class<?>[] {boolean.class}, true);
+            return null;
+        });
+    }
+
+    /** One real replay step followed by the loader's own island readiness check, in the same FX turn. */
+    public boolean replayHatchMonth(int month) throws Exception {
+        return fx(() -> {
+            replayMode().showMonth(month);
+            call("keepUp", new Class<?>[] {});
+            long before = MapView.WORKER.asked();
+            boolean loaded = (Boolean) call("islandsLoaded", new Class<?>[] {});
+            return loaded && MapView.WORKER.asked() == before;
+        });
+    }
+
+    public boolean replayQuick() throws Exception { return fx(() -> !replayMode().moveCity().wholeMonth()); }
+    public void endReplayPin() throws Exception { fx(() -> { call("pin", new Class<?>[] {boolean.class}, false); replayMode().moveCity().endMove(); return null; }); }
+
+    /** The real Expand action turns on the land office's cursor and picking path. */
+    public boolean landOffice() throws Exception {
+        return fx(() -> { ui.landScreen.showLandMenu(); map().expand(); return (Boolean) call("canPick", new Class<?>[] {}); });
+    }
+
+    public boolean blockPickable(long block) throws Exception { return fx(() -> ((ham.citybuildersim.LandMap.Picks) get(map(), "picks")).pickable(ui.game, block)); }
+    public boolean pickBlock(long block) throws Exception {
+        return fx(() -> {
+            boolean picked = ((ham.citybuildersim.LandMap.Picks) get(map(), "picks")).onlyBlock(ui.game, block);
+            call("showBuyCard", new Class<?>[] {});
+            return picked;
+        });
+    }
+    public boolean draftReady() throws Exception {
+        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(ANSWERS_S);
+        while (fx(() -> ((ham.citybuildersim.LandMap.Picks) get(map(), "picks")).pricing())) {
+            if (System.nanoTime() > until) return false;
+            Thread.sleep(20);
+        }
+        return true;
+    }
+    public List<Integer> offerIds() throws Exception { return fx(() -> ((ham.citybuildersim.LandMap.Picks) get(map(), "picks")).live(ui.game)); }
+    public void redrawOffer() throws Exception { fx(() -> { call("showBuyCard", new Class<?>[] {}); return null; }); }
+
+    /* ----- MWT2c2: the land office's rows through the real click and the real Buy ----- */
+
+    /** The office's rows' answer forgotten as coldReads() forgets the other inputs' (kept apart, so the earlier windows' fixtures stay as they were). */
+    public void coldRows() throws Exception { fx(() -> { ((MapRead<?>) get(map(), "rowRead")).forget(); return null; }); }
+
+    /** Whether the office's rows' read is still out. */
+    public boolean rowsPending() throws Exception { return readPending("rowRead"); }
+
+    private static javafx.scene.input.MouseEvent mouse(javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double y,
+                                                       javafx.scene.input.MouseButton button, int clicks, boolean down) {
+        return new javafx.scene.input.MouseEvent(type, x, y, x, y, button, clicks,
+                false, false, false, false, down && button == javafx.scene.input.MouseButton.PRIMARY, false, false, false, false, down, null);
+    }
+
+    /** Where the middle of a plot is in the canvas's own pixels, and the canvas's room to click in: {x, y, width less what the sidebar and the panel cover, height}. */
+    public double[] screenOf(long x, long y) throws Exception {
+        return fx(() -> {
+            MapFrame f = (MapFrame) call("frame", new Class<?>[] {});
+            return new double[] { f.screenX(x + 0.5), f.screenY(y + 0.5),
+                (Double) call("cardsWidth", new Class<?>[] {}) - (ui.narrowNow() ? Frame.PANEL_WIDTH : 0), canvas().getHeight() };
+        });
+    }
+
+    /** The place the office has picked on its side (-1 for none). */
+    public int officePlace() throws Exception { return fx(() -> ui.landScreen.place); }
+
+    /** A real primary press and release on the map canvas over a plot, fired at the canvas through the Scene, so the map's own mouse handlers take it as a click. */
+    public void clickPlot(long x, long y) throws Exception {
+        double[] at = fx(() -> {
+            MapFrame f = (MapFrame) call("frame", new Class<?>[] {});
+            javafx.geometry.Point2D scene = canvas().localToScene(f.screenX(x + 0.5), f.screenY(y + 0.5));
+            return new double[] { scene.getX(), scene.getY() };
+        });
+        fx(() -> {
+            javafx.event.Event.fireEvent(canvas(), mouse(javafx.scene.input.MouseEvent.MOUSE_PRESSED, at[0], at[1], javafx.scene.input.MouseButton.PRIMARY, 1, true));
+            return null;
+        });
+        fx(() -> {
+            javafx.event.Event.fireEvent(canvas(), mouse(javafx.scene.input.MouseEvent.MOUSE_RELEASED, at[0], at[1], javafx.scene.input.MouseButton.PRIMARY, 1, false));
+            return null;
+        });
+    }
+
+    /** The land office as the Land button opens it, beside the plain ground map, drawn twice (the first draw lays the sheet that the second draws in): whether it is the panel's. */
+    public boolean panelOffice() throws Exception {
+        return fx(() -> {
+            ui.frame.leaveMapTools();
+            ui.landScreen.showLandMenu();
+            ui.landScreen.showLandMenu();
+            return ui.narrowNow() && map().grounded() && !map().landTools() && "showLandMenu".equals(ui.currentScreen);
+        });
+    }
+
+    /** Whether the office is drawn in the panel now, and not in its wide form. */
+    public boolean narrow() throws Exception { return fx(() -> ui.narrowNow()); }
+
+    /** The side the office shows. */
+    public int officeSide() throws Exception { return fx(() -> ui.landScreen.side); }
+
+    /** The screen the window shows. */
+    public String screen() throws Exception { return fx(() -> ui.currentScreen); }
+
+    /** Every node under `n` once - a scroll pane's content is its child through the skin too - each handed to `each`. */
+    private static void walk(javafx.scene.Node n, java.util.function.Consumer<javafx.scene.Node> each) {
+        walk(n, each, java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>()));
+    }
+
+    private static void walk(javafx.scene.Node n, java.util.function.Consumer<javafx.scene.Node> each, java.util.Set<javafx.scene.Node> seen) {
+        if (!seen.add(n)) return;
+        each.accept(n);
+        if (n instanceof javafx.scene.control.ScrollPane s && s.getContent() != null) walk(s.getContent(), each, seen);
+        if (n instanceof javafx.scene.Parent p) for (javafx.scene.Node c : p.getChildrenUnmodifiable()) walk(c, each, seen);
+    }
+
+    /** Every tooltip's words anywhere in the window: what a player would read hovering each thing. */
+    public List<String> tooltips() throws Exception {
+        return fx(() -> {
+            List<String> words = new ArrayList<>();
+            walk(stage.getScene().getRoot(), n -> {
+                javafx.scene.control.Tooltip t = Kept.tipOf(n);
+                if (t != null && t.getText() != null) words.add(t.getText());
+            });
+            return words;
+        });
+    }
+
+    private List<javafx.scene.control.Button> buyPills(ham.citybuildersim.LandParcel p) {
+        List<javafx.scene.control.Button> pills = new ArrayList<>();
+        walk(stage.getScene().getRoot(), n -> {
+            javafx.scene.control.Tooltip t = Kept.tipOf(n);
+            if (n instanceof javafx.scene.control.Button b && t != null && ("Buy " + p.where()).equals(t.getText())) pills.add(b);
+        });
+        return pills;
+    }
+
+    /** How many Buy pills the window draws for an offer. */
+    public int buyPillCount(ham.citybuildersim.LandParcel p) throws Exception { return fx(() -> buyPills(p).size()); }
+
+    /** The row Buy pill of an offer pressed: the button the office draws for it, fired as its press does. False where the window has not exactly one. */
+    public boolean pressBuy(ham.citybuildersim.LandParcel p) throws Exception {
+        return fx(() -> {
+            List<javafx.scene.control.Button> pills = buyPills(p);
+            if (pills.size() != 1) return false;
+            pills.get(0).fire();
+            return true;
+        });
+    }
+
+    /** Whether an offer holds sites of a resource that has types: the deposits whose tooltip says them. */
+    public static boolean typed(ham.citybuildersim.LandParcel p, ham.citybuildersim.Resource r) { return r.inFields() && r.hasTypes() && p.getSites(r) > 0; }
+
+    /**
+     * What a typed deposit of an offer says on its row's tooltip (DepositWords.tip()) with its sites by type `counts`, or while they are
+     * still being read (null): "Iron ore: 56 sites, 38.4 Mt - 30 hematite, 26 magnetite" and the like.
+     */
+    public static String typedTip(ham.citybuildersim.LandParcel p, ham.citybuildersim.Resource r, long[] counts) {
+        return LandScreen.depositWords(q -> q == r ? p.getSites(q) : 0, p::getAmount, q -> counts == null ? LandScreen.READING : counts).get(0).tip();
+    }
+
+    /** Whether a tooltip is an offer's row's and says this deposit tip: the row's tip has each deposit's on a line of its own. */
+    public static boolean rowSays(String tooltip, String depositTip) { return tooltip.contains("\n" + depositTip + LandScreen.WHOLE_FIELDS); }
+
+    /** Whether a row's tooltip has the resource's line end in exactly these type words: "... - 30 hematite, 26 magnetite" and the field words after. */
+    public static boolean rowSaysTypes(String tooltip, ham.citybuildersim.Resource r, String words) {
+        for (String line : tooltip.split("\n")) if (line.startsWith(r.label() + ": ") && line.endsWith(" - " + words + LandScreen.WHOLE_FIELDS)) return true;
+        return false;
+    }
+
+    /** A typed resource's sites by type in words (LandScreen.typeWords()). */
+    public static String typeWords(ham.citybuildersim.Resource r, long[] byType) { return LandScreen.typeWords(r, byType); }
+
+    /** What a typed deposit's tooltip says in place of its types until they are read. */
+    public static String readingTypes() { return LandScreen.READING_TYPES; }
 }
