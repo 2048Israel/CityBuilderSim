@@ -123,6 +123,10 @@ lacks AP8, AP11 and RES3: that comparison is HS2's own table. The scaling is sho
   readers); review needed, money: `BondFaces.java` (the threading word is its fail-fast walk's
   `ConcurrentModificationException`: no thread is added, and the save still reads the cells on the month's thread,
   `Game.prepareSave`/`fillSave`, as with the TreeMap).
+- The dry run (`sh tools/gate.sh OBK1 --dry-run`, the gate box) on bd4985e71, main 4b63145c6 (0.9.264, UX18) merged:
+  gate exit 0; the suite 2,708 s, exit 3, known reds only (DenominationCheck, GroundSkipCheck, HoldersCheck,
+  HousingDoorCheck, KeptCheck, LongPlaytest, MonetaryCheck, OrderDoorCheck, PlanCheck, RailDrawCheck, RoadCheck), none
+  NEW; run `/home/jerus/cbs/runs/cbs-gate-OBK1-cHv8pcWB`.
 
 ## 5. The calls
 

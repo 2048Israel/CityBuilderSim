@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-OBK1-cHv8pcWB -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — OBK1, the bond market's cost in household cells — 2026-12-02, ready, see docs/queue/OBK1-notes.md
