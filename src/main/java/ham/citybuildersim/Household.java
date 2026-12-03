@@ -347,11 +347,11 @@ public abstract class Household {
      */
     double bonds;
 
-    /** ...bond by bond: the face per household of the cell, by the bond's id (CorporateBond.id()). Ordered by id, so every walk over it is the same walk. */
-    final java.util.TreeMap<Integer, Double> bondFace = new java.util.TreeMap<>();
+    /** ...bond by bond: the face per household of the cell, by the bond's id (CorporateBond.id()). Ordered by id, so every walk over it is the same walk: two arrays since OBK1 (BondFaces), a TreeMap before. */
+    final BondFaces bondFace = new BondFaces();
 
     /** The face per household this cell holds of one bond. */
-    public double bondFace(int id) { Double v = bondFace.get(id); return v == null ? 0 : v; }
+    public double bondFace(int id) { return bondFace.face(id); }
 
     /**
      * ...set, per household, and the total with it; nothing held is not kept.
@@ -367,14 +367,12 @@ public abstract class Household {
 
     /** ...without the total, for a caller that sets many and recounts once (HouseholdBalance's coupons, principal and write-downs): the same sum, not the square of the bonds held. */
     void putBondFace(int id, double perHousehold) {
-        if (perHousehold > 0) bondFace.put(id, perHousehold); else bondFace.remove(id);
+        if (perHousehold > 0) bondFace.putFace(id, perHousehold); else bondFace.removeFace(id);
     }
 
     /** The total, from the bonds themselves: after anything that moved many at once. */
     void recountBonds() {
-        double t = 0;
-        for (double v : bondFace.values()) t += v;
-        bonds = t;
+        bonds = bondFace.total();
     }
 
     /**
