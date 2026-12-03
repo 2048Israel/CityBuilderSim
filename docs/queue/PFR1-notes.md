@@ -111,7 +111,17 @@ Two rows: PFR1 (`docs/queue/PW1-R-notes.md` section 4, the lows' item 4) and PWF
   the strips' sums add the plants' moves and lines; the shippers' lines read the plants' row against the utility's
   freight paid, and the plants are listed. **CopperRefiningCheck**: the anode's cost by hand adds the run's power
   (`(1 - standing) x draw x electric share x industry price`).
-- Named run: (filled below)
+- Named run (laptop, 2026-12-03, on 0.9.258; `--fast` exit 0 after merging 0.9.259): 18 of 19 green (PlantFreight,
+  PowerFloor, Haulage, PowerPrice, FreightView, Refinery, Materials, CementConcrete, ModernEngineering, SaveFile,
+  ReadPath, Gdp, PowerPlants, PowerDispatch, PowerView, PowerPlan, CopperBuffer, UndemandedFeed). CopperRefiningCheck
+  1-10 green; 11 red only on `ROD_CHILD_MINUTES` (28): the laptop held at 85% committed for an hour, and the PC takes
+  1,647 s for that child unloaded (LP-G1-notes, GB6). This tree's own seed 1 to m2400 ran clean (exit 0, "All checks
+  passed"), so the box's dry run judges section 11.
+
+## Where it stands
+
+Mends at 2df53ef05 mailed 2026-12-03 01:33. Next: the stranger's review; on SHIP merge origin/main and run the 80 on
+the box against docs/ensemble/0.9.255.md; then "PFR1 dry run?" (pick ALL); then drop the marker and mail ready.
 
 ## For the manual
 
