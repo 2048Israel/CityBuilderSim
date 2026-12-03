@@ -19,7 +19,7 @@
 
 **Uses:** [DebtManager](DebtManager.md) (10), [Debt](Debt.md) (3), [InflationLinkedBond](InflationLinkedBond.md) (2), [LongTermBond](LongTermBond.md) (1), [MediumTermBond](MediumTermBond.md) (1), [FloatingRateNote](FloatingRateNote.md) (1)
 
-**Used by (8):** [DebtExchangeCheck](DebtExchangeCheck.md), [DeskCheck](DeskCheck.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md), [ReadPathCheck](ReadPathCheck.md)
+**Used by (10):** [BottomConsole](BottomConsole.md), [ConsoleBench](ConsoleBench.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DeskCheck](DeskCheck.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md), [ReadPathCheck](ReadPathCheck.md)
 
 ## Fields (state)
 
