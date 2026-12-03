@@ -20,7 +20,8 @@ package ham.citybuildersim;
  * the bank's CREDIBILITY
  * (kappa, between KMIN and KMAX), recent inflation SMOOTHED over ADAPT_MONTHS,
  * EXPECTED INFLATION - the target weighted by credibility plus the smoothed
- * rate weighted by the rest - and the EXPECTED PRICE LEVEL, which compounds at
+ * rate weighted by the rest, less the STANCE since MA2 (below) - and the
+ * EXPECTED PRICE LEVEL, which compounds at
  * expected inflation from 1.0 the month the basket is based. Game re-strikes
  * the money constants at that level every month (Game.restrikeMoneyConstants()),
  * the wages take half their indexing from it (LabourMarket.updateCostOfLiving()),
@@ -41,6 +42,27 @@ package ham.citybuildersim;
  * as far as it falls short. Measured in the prototype: a credibility floor
  * of .1, lost to supply shocks regardless of the rate, locked the founding
  * at 10% a year; at .25 and lean-aware it settles.
+ *
+ * THE STANCE: THE RATE'S OWN PULL ON WHAT PEOPLE EXPECT (MA2, 2026-12-03).
+ * Until MA2 the rate reached expected inflation only through the lean, which
+ * shields credibility and saturates at the rule's advice. MonetaryCheck's law
+ * 6 holds the rate at 3% and at 40% in sixteen towns: a pooled 0.875 of a
+ * point of disinflation (Jerus's floor is one), expected inflation 0.12 apart,
+ * and main's 2.17 had ridden on one plant that never stood, its wage bid let
+ * through at 3% by the hurdle (docs/queue/MA2-notes.md, the trace). Every
+ * shelf price, half the wage and the build costs are struck at expected
+ * inflation, so the slack a tight rate makes never reached them. Now the real
+ * policy rate's gap from its neutral - the rate less last month's expected
+ * inflation, less neutral less the target - built over STANCE_MONTHS, takes
+ * STANCE_RESPONSE of itself off expected inflation: price-setters pricing in
+ * the demand a tight rate takes away, and the demand a loose one adds. It is
+ * the IS-Phillips channel at four to ten times under its size (Ball 1997: a
+ * point of real-rate gap held lowers inflation about 0.4 a year, and more),
+ * because it acts on expectations only; Volcker's real rate stood 3 to 8
+ * points over neutral in 1980-82, the years the expectations fell. Held while
+ * prices do not answer, a gap g settles at g / (1 - STANCE_RESPONSE). A
+ * default game's rule runs its real rate a little over neutral on average, so
+ * it expects about a sixth of a point less than the anchor alone.
  *
  * THE MONTH STRIKES ITS CONSTANTS AT ITS TOP. The level is struck into the
  * money constants as the first thing a press does (Game.nextMonth(),
@@ -96,8 +118,15 @@ public class Expectations {
     /** The least inflation anybody expects, a fraction a year: the floor under the deflation attractor (minus one per cent). */
     public static final double EXPECTED_FLOOR = -.01;
 
+    /** The share of the stance, the real-rate gap held, taken off expected inflation (MA2): a twentieth of a point a point, the IS-Phillips channel's pull (Ball 1997, about 0.4 a year a point) at an expectations-only size. */
+    public static final double STANCE_RESPONSE = .05;
+
+    /** Months a real-rate gap takes to build into the stance, as an exponential average: a twelfth of the gap a month, as a rate's pull on demand reaches prices over about a year. */
+    public static final int STANCE_MONTHS = 12;
+
     /* =====================================================================
-       THE STATE - eight slots saved: four numbers and whether they are seeded, the level the month is struck at, and the month's lean and its move in credibility as records
+       THE STATE - ten slots saved: four numbers and whether they are seeded, the level the month is struck at, the month's lean and its move in credibility as records,
+       the auction's premium (CBK2) and the stance (MA2)
        ===================================================================== */
 
     private double credibility = KSEED;
@@ -112,6 +141,11 @@ public class Expectations {
     private double struck = 1.0;
     /** This month's move in credibility, the month's own less the last's (0.7.45): a record for NEEDS YOU and the Policy tab - nothing reads it back. 0 before the basket is based and the month the anchor is seeded. */
     private double step;
+    /** The real policy rate's gap from its neutral, built over STANCE_MONTHS (MA2): expected inflation stands STANCE_RESPONSE of it under the anchor. 0 before the basket is based. */
+    private double stance;
+
+    /** The stance, a fraction a year: the real policy rate's gap from its neutral as the months have built it (MA2). Over 0 the bank holds the city tight. */
+    public double getStance() { return stance; }
 
     /** How far the city believes the bank, KMIN to KMAX. */
     public double getCredibility() { return credibility; }
@@ -156,7 +190,7 @@ public class Expectations {
      * @param index   the price index, just struck
      * @param target  the inflation target, a fraction a year
      * @param policy  the policy rate this month
-     * @param neutral the neutral nominal rate (DebtManager.neutralRate()): the Standard rule's rate on target
+     * @param neutral the neutral nominal rate (DebtManager.neutralRate()): the Standard rule's rate on target; less the target, the neutral real rate the stance reads the policy rate's real rate against (MA2)
      * @param rule    what holding the target takes at this year's inflation, inside the dial: the Standard rule's
      *                advice (DebtManager.holdingRate()), whatever the bank's strictness (0.7.52) - the rule's own at Standard;
      *                while the smoothing rule holds the dial, that advice on the rule's path (ASH2-H, DebtManager.holdingPath()),
@@ -177,6 +211,7 @@ public class Expectations {
             expected = target;
             smoothed = target;
             lean = 0;
+            stance = 0;
             return;
         }
         double before = credibility + dent;
@@ -203,7 +238,10 @@ public class Expectations {
         credibility = Math.max(KMIN, Math.min(KMAX, credibility));
         // ...and the month's move, for the screens (0.7.45): none the month it was seeded.
         step = seedingNow ? 0 : credibility - before;
-        double anchored = credibility * target + (1 - credibility) * smoothed;
+        // THE STANCE (MA2): the real policy rate, last month's expected inflation its deflator, less the neutral real rate, built over STANCE_MONTHS;
+        // the anchor stands STANCE_RESPONSE of it lower, a tight rate's slack priced in before it comes.
+        stance += ((policy - expected) - (neutral - target) - stance) / STANCE_MONTHS;
+        double anchored = credibility * target + (1 - credibility) * smoothed - STANCE_RESPONSE * stance;
         // ...and what lending the treasury at auction adds, struck by financed() just before (CBK2): none without it.
         expected = Math.max(EXPECTED_FLOOR, premium > 0 ? anchored + premium : anchored);
         level *= Math.pow(1 + expected, 1.0 / 12);
@@ -298,6 +336,7 @@ public class Expectations {
         struck = 1.0;
         lean = 0;
         step = 0;
+        stance = 0;
         seeded = true;
     }
 
@@ -332,17 +371,18 @@ public class Expectations {
         lean = 0;
         step = 0;
         premium = 0;
+        stance = 0;
         seeded = false;
     }
 
     /* -------------------------------- carrying -------------------------------- */
 
-    /** The slots a save carries: credibility, smoothed, expected, level, seeded - then the lean, the level the month's constants are struck at, and (0.7.45) the month's move in credibility; and (CBK2) the month's premium for lending the treasury at auction. */
-    public static final int SAVE_SLOTS = 9;
+    /** The slots a save carries: credibility, smoothed, expected, level, seeded - then the lean, the level the month's constants are struck at, and (0.7.45) the month's move in credibility; (CBK2) the month's premium for lending the treasury at auction; and (MA2) the stance. */
+    public static final int SAVE_SLOTS = 10;
 
     /** The state as the save carries it: DataSave.expectations. ORDER IS THE FORMAT; new slots go on the end. */
     public double[] toSaveArray() {
-        return new double[] { credibility, smoothed, expected, level, seeded ? 1 : 0, lean, struck, step, premium };
+        return new double[] { credibility, smoothed, expected, level, seeded ? 1 : 0, lean, struck, step, premium, stance };
     }
 
     /**
@@ -363,6 +403,8 @@ public class Expectations {
         step = saved.length > 7 && Double.isFinite(saved[7]) ? saved[7] : 0;
         // ...and one from before CBK2 had lent the treasury nothing at auction: no premium.
         premium = saved.length > 8 && saved[8] > 0 ? saved[8] : 0;
+        // ...and one from before MA2 had no stance: it builds from the load, a twelfth of the gap a month.
+        stance = saved.length > 9 && Double.isFinite(saved[9]) ? saved[9] : 0;
         return true;
     }
 }

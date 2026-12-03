@@ -1013,8 +1013,8 @@ public class CentralBankPaceCheck {
                 unit.getFinancingPremium() > 0 && bits(unitBack.getFinancingPremium(), unit.getFinancingPremium())
                         && unit.toSaveArray().length == Expectations.SAVE_SLOTS);
         Expectations older = new Expectations();
-        older.restore(java.util.Arrays.copyOf(unit.toSaveArray(), Expectations.SAVE_SLOTS - 1));
-        check("...and an array from before CBK2, a slot short, reads no premium", older.getFinancingPremium() == 0);
+        older.restore(java.util.Arrays.copyOf(unit.toSaveArray(), BEFORE_CBK2_SLOTS));
+        check("...and an array from before CBK2, BEFORE_CBK2_SLOTS long, reads no premium", older.getFinancingPremium() == 0);
 
         /* ---- a save from before CBK2, as format 67 wrote it: no rules key, no premium, and the bank's array as CBK1's build
            laid it out - two lines fewer in each of its line blocks, led by the old count, and without CBK2's three slots ---- */
@@ -1032,7 +1032,7 @@ public class CentralBankPaceCheck {
         check("fixture: CBK2's two lines are the last of the enum, so a build before it wrote every line before them",
                 CentralBank.Line.values()[lines - 2] == CentralBank.Line.BOUGHT_AT_AUCTION && CentralBank.Line.values()[lines - 1] == CentralBank.Line.PAR_AT_AUCTION);
         json.remove("holdingsRules");
-        json.getAsJsonArray("expectations").remove(Expectations.SAVE_SLOTS - 1);
+        while (json.getAsJsonArray("expectations").size() > BEFORE_CBK2_SLOTS) json.getAsJsonArray("expectations").remove(BEFORE_CBK2_SLOTS);
         String misread = json.toString();
         com.google.gson.JsonObject wrongWidth = com.google.gson.JsonParser.parseString(misread).getAsJsonObject();
         beforeCbk2(json.getAsJsonArray("centralBank"), lines - CBK2_LINES);
@@ -1069,6 +1069,9 @@ public class CentralBankPaceCheck {
 
     /** The lines CBK2 added to CentralBank.Line, the enum's last: BOUGHT_AT_AUCTION and PAR_AT_AUCTION. */
     static final int CBK2_LINES = 2;
+
+    /** The slots of Expectations' saved array a build before CBK2 wrote: CBK2 added the premium as the ninth (MA2 the stance after it, so the array's last slot is no longer the premium). */
+    static final int BEFORE_CBK2_SLOTS = 8;
 
     /**
      * The bank's saved array as a build before CBK2 wrote it: CBK2's three trailing slots gone, and its two lines gone from
