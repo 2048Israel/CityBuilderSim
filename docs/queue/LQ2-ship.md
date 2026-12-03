@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-LQ2-MhVm9ycv -->
-<!-- readiness: provisional -->
 Publisher: this bundle consumes LQ2, RB2 and OP2; retire all three queue rows.
 Acceptance restated by the orchestrator on 2026-12-02, cbs-bus
 081331-805: the three-pair seed range was a screen, not a law; the 80 is
