@@ -204,6 +204,15 @@ With the cap under the bank's own price for a borrower (the dial goes to 6%),
 lending to the riskier borrowers they cannot price: Rigbi (2013, *REStat*), Benmelech and
 Moskowitz (2010, *Journal of Finance*), Cuesta and Sepulveda (Chile's 2013 cap).
 
+
+## The dry run
+
+`sh tools/gate.sh HO4 --dry-run` on the gate box at 47c97dcfd (main 0.9.261 merged), from
+05:00 to 09:47: the suite finished in 2,814 s with exit 3, known reds only
+(DenominationCheck, GroundSkipCheck, HoldersCheck, HousingDoorCheck, KeptCheck,
+LongPlaytest, MonetaryCheck, OrderDoorCheck: main's, by the record); gate exit 0. The
+run is `/home/jerus/cbs/runs/cbs-gate-HO4-d8U9hvwS`, on the ship file's first line.
+
 ## Left for Jerus
 
 Nothing blocks. The ranges in call 3 are his to widen or narrow.
