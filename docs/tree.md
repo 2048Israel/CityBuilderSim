@@ -1044,8 +1044,8 @@ adds its line here, not in `CLAUDE.md`.
                                    the Build tab's (UX7, 2026-12-01): BuildTiles.java (a category's page without drawing it - families,
                                    groups, a tile a building with the city's count told from the market's, marks, filters, sorts;
                                    BuildCardCheck 16), BuildPanel.java (the page in the panel: the categories, the tiles, the one card
-                                   at the foot), BuildCatalogue.java (the page opened wide: every kind in one sortable table) and
-                                   PlaceGhost.java (the kind being placed over the map: "fits" or why not, a click orders one), and
+                                   at the foot) and BuildCatalogue.java (the page opened wide: every kind in one sortable table); UX7's
+                                   placing on the map went in UX18 (2026-12-03): Build orders where the map puts it; and
                                    FoundingScreen.java (New city's page, 0.7.10, one panel since 0.7.21, two
                                    columns on the real Earth since 0.7.121 - its globe and the founding card,
                                    EarthSite's, the globe the map's own since 0.7.135 (GlobeFrame,
