@@ -4829,10 +4829,10 @@ public class KeptCheck {
 
     /**
      * HT1-H2: the room the panel's paper is sold into, caused. The panel is the last section and sells PAPER twice, at its
-     * entry and again before its line choices some 150 months on, into a city five centuries old whose bank stands at its
-     * capital minimum. There the auction's bank room (Game.auctionBidders(): equity over the capital minimum less the
-     * weighted book, over Bank.RISK_CITY) reads nothing, the other bidders take less than the smallest issue, and the model
-     * rightly refuses the sale (isTinySale()). WHY: HT1-H's fixture found its six papers in the month count. CRL2 added two
+     * entry and again before its line choices some 150 months on, into a city five centuries old. On the gate box its bank
+     * stood there at its capital minimum: the auction's bank room (Game.auctionBidders(): equity over the capital minimum
+     * less the weighted book, over Bank.RISK_CITY) read nothing, the other bidders took less than the smallest issue, and
+     * the model rightly refused the sale (isTinySale()). WHY: HT1-H's fixture found its six papers in the month count. CRL2 added two
      * months to the shared city and all six were refused at month 6298 on the gate box (5.61e15 sold of a 1.32e16 minimum,
      * the bank's room at face 0). The laptop's city reaches other months: KPZ1 saw them refused there at 6126, 6228 and
      * 6286 on 0.9.255, and on 0.9.257 they sold at 6127. So the regulator eases the capital minimum to its floor, through
