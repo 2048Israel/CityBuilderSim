@@ -5658,6 +5658,8 @@ public class SaveFileCheck {
         if (!current || !written) System.out.println("      HO4 save: the file's format is " + json.get("saveFormat") + " (current " + GameVersion.SAVE_FORMAT
                 + "), its creditRules " + json.get("creditRules"));
         ok &= current && written;
+        // A file without the rules cannot be cut one dial short: the assertion fails here, it does not throw and end the harness.
+        if (!written) { g.awaitSaves(); loaded.awaitSaves(); return false; }
 
         // One dial short: the dial a save from before the last one lacks reads its initial, the others what they were saved as.
         com.google.gson.JsonObject shortOne = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
