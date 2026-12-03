@@ -2003,6 +2003,73 @@ box uses its own real main and data. Commit/push before dispatch; afterward
 change only these notes and the ship file. The readiness marker remains
 provisional pending the actual ALL verdict.
 
+### First ALL dry stopped on NEW reds; investigation reopened
+
+The first dry run finishes at 2026-12-03T04:39:14Z: gate/native/controller
+exit **1**, suite exit **4**, reservation-release exit **0**. The full
+selected suite completes in 2,963 seconds: **291 checks, 272 passed,
+19 failed**. Registry/pick count 293 is not the run count: standard nightly
+selection omits unpicked GlobeCheck and IslandLinkCheck, so 291 is the
+complete gate-selected set. The ship suite stage is 2,987 seconds.
+
+Kept remote run: `/home/jerus/cbs/runs/cbs-gate-LQ2-7a37HKao`, branch
+`8544e904d2b95aa654e713a8a4cc05c11732ef15`, main
+`621594042168aa4951421c6d0fec7ef5da403978`. Main is unchanged before/after.
+The evidence copy is
+`C:\Users\Jerus\AppData\Local\Temp\cbs-gate-LQ2-7a37HKao`; this laptop
+copy is not a gate-run identity. Controller PID 45268/session 55525 close;
+no dry process remains. This **failed** run is not claimed green/reusable
+in the ship file.
+
+The judge reports **33 unnamed rows across nine NEW harnesses**:
+ForeignDebtCheck, MonetaryCheck, HealthCheck, ReloadCheck, MapCheck,
+KeptCheck, Village1900Check, IssueCapCheck and MoneyPagesCheck. Ten other
+failed harnesses are known-only. Raw labels and logs remain in that run;
+the automatic stop mail is `20261203-003916-153-LQ2-d970`.
+
+ReloadCheck's **five save/continuation identity failures are blocking**,
+not fixture exemptions. First reported at month 1202+1:
+`bankMonthLines[5]` (lentToHouseholds) is 43.3944519544499 versus
+43.39445171705886, 279 encoded home-position loan arrays differ, and
+housingInventory length differs. At +2 the differences amplify. Caused
+1209+2 also differs in history fundValue, 1.11260459330223e12 versus
+1.11260459330052e12. SaveFileCheck/Determinism/AutoBuild passing does not
+clear this law. Read-only tracing establishes that packed loan doubles
+are lossless; the initial whole-save identity is not asserted, so an
+initial PASS is unproven. Exact root cause remains under investigation.
+
+The real-block mail is `20261203-002011-447-LQ2-ee0d`. The orchestrator's
+reply `20261203-002206-253-orchestrator-89fc` states main's prior full
+suite was green on these new lines, and requires isolated scratch
+rollback checks before attribution: revert LQ2, RB2 and OP2 separately,
+run ReloadCheck alone on the box for each, then trace the first field to
+the unsaved/re-derived state read. A latent main-path cause must be
+reproduced by a main fixture and mailed before mending; HCT1 is not on
+main and cannot be named as the cause. No identity tolerance will change.
+
+Prepared private scratch branches/worktrees (no rollback on batch/LQ2):
+`check/LQ2-rd-lqoff` restores only the four Luxury Retail production/data
+files from main; `check/LQ2-rd-rboff` makes the shared value helper identity
+and restores all four gross-base callers; `check/LQ2-rd-opoff` restores the
+three dormant-flag production files. `check/LQ2-money-lqonly` starts on
+main with only those four Luxury Retail files for the requested Monetary
+attribution. The source manifest is `target/LQ2-controls-prepared.txt`.
+Checks use direct `tools/check-box.sh`, avoiding its batch wrapper's local
+compile/fallback. UX14's gate has priority when ready; no extra ALL run
+starts without a new go.
+
+Other instructions from that reply remain open: identify Money page's
+re-made node with a Kept diff, allocate a new queued id ahead of UX22 and
+name that main fault; isolate Monetary annual phase sensitivity with only
+Luxury Retail and check the real CPI law with a source before any bound
+restatement; trace MapCheck's disconnected plot/building to placer or data.
+No Luxury Retail footprint dimensions were changed (coverage/stock only),
+but the actual map cause still needs proof. Health's three moved-fixture
+lines may use existing FS11. New ForeignDebt/Kept/Village1900/IssueCap
+findings also need attribution and valid owners. No shipped sweep id or
+unrelated queued owner will be borrowed. Keep the provisional marker;
+only when every line is mended or named ask for a new dry run.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's

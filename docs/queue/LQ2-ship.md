@@ -6,8 +6,9 @@ M1/F1 hard stops remain unchanged. The orchestrator cleared the P1 record
 mend at 5920ef344 as the review's SHIP (2026-12-02, cbs-bus 085511-224).
 The authorized 80 against WM2's assigned 0.9.255 baseline is complete:
 80/80, native exit 0, M1/F1 all 10 PASS, zero audits/findings. The ALL
-dry run is authorized by the orchestrator's 23:37 go; its verdict remains
-outstanding.
+first ALL dry run completed with NEW reds and exit 1. ReloadCheck's five
+save/continuation identity failures block readiness; investigation and
+scratch rollback checks are in progress. The provisional marker stays.
 
 The completed common-window three-case median is VA/GDP 2.721931% and
 jobs/staffed 3.475393%, within 25% of BEA other retail's 3.29% and BLS's
@@ -74,6 +75,11 @@ Main 0.9.259/MSB1 at 621594042 is integrated. Its map geometry/cache
 changes have no LQ2 economic/save interaction. The authorized ALL dry run
 will perform compile/maps/Stale and all 293 harnesses on the reserved box;
 the laptop's guarded preflight was stopped before any JVM for high memory.
+That dry completed 291 gate-selected checks (272 pass/19 fail), with
+33 unnamed judge rows across nine harnesses; the two unpicked nightly
+checks explain the registry count 293. The failed remote run is
+/home/jerus/cbs/runs/cbs-gate-LQ2-7a37HKao, not claimed green for reuse.
+The orchestrator directs attribution/mends and a new dry-run request.
 
 ## changelog
 
