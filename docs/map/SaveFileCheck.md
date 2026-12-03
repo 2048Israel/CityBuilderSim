@@ -1,4 +1,4 @@
-# SaveFileCheck.java - 6,417 lines · 91 methods · 6 constants · harnesses
+# SaveFileCheck.java - 6,517 lines · 93 methods · 6 constants · harnesses
 
 `ham/citybuildersim/SaveFileCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -16,7 +16,7 @@
 > tested on the machine it is running on - which is precisely the machine where
 > a mistake in the other two branches would never show up.
 
-**Uses:** [Game](Game.md) (304), [GameFiles](GameFiles.md) (99), [Founding](Founding.md) (53), [ForeignAccounts](ForeignAccounts.md) (41), [GameVersion](GameVersion.md) (41), [CityLand](CityLand.md) (40), [Sectors](Sectors.md) (38), [HomeMarketCheck](HomeMarketCheck.md) (37), [DataSave](DataSave.md) (35), [Household](Household.md) (33), [Bank](Bank.md) (31), [OrderBook](OrderBook.md) (26), [LandParcel](LandParcel.md) (26), [HouseholdBalance](HouseholdBalance.md) (26), [Exchange](Exchange.md) (24), [BuildingsTemplate](BuildingsTemplate.md) (22), [Migration](Migration.md) (22), [ParkingCheck](ParkingCheck.md) (21), [Equity](Equity.md) (19), [Nations](Nations.md) (18), [MoneyAudit](MoneyAudit.md) (16), [TreasuryFund](TreasuryFund.md) (15), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (14), [LandManager](LandManager.md) (14), [PayTier](PayTier.md) (14), [World](World.md) (14), [Good](Good.md) (13), [BuildingManager](BuildingManager.md) (12), [PriceLevel](PriceLevel.md) (12), [OldMetal](OldMetal.md) (12)... and 112 more
+**Uses:** [Game](Game.md) (309), [GameFiles](GameFiles.md) (108), [Founding](Founding.md) (53), [GameVersion](GameVersion.md) (43), [ForeignAccounts](ForeignAccounts.md) (41), [CityLand](CityLand.md) (40), [Sectors](Sectors.md) (38), [HomeMarketCheck](HomeMarketCheck.md) (37), [DataSave](DataSave.md) (35), [Household](Household.md) (33), [Bank](Bank.md) (31), [OrderBook](OrderBook.md) (26), [LandParcel](LandParcel.md) (26), [HouseholdBalance](HouseholdBalance.md) (26), [Exchange](Exchange.md) (24), [BuildingsTemplate](BuildingsTemplate.md) (22), [Migration](Migration.md) (22), [ParkingCheck](ParkingCheck.md) (21), [Equity](Equity.md) (19), [Nations](Nations.md) (18), [MoneyAudit](MoneyAudit.md) (16), [TreasuryFund](TreasuryFund.md) (15), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (14), [LandManager](LandManager.md) (14), [PayTier](PayTier.md) (14), [World](World.md) (14), [Good](Good.md) (13), [BuildingManager](BuildingManager.md) (12), [PriceLevel](PriceLevel.md) (12), [OldMetal](OldMetal.md) (12)... and 113 more
 
 **Used by (17):** [BankStanceCheck](BankStanceCheck.md), [BridgeCheck](BridgeCheck.md), [CardCheck](CardCheck.md), [ChartCheck](ChartCheck.md), [ConstructionControlCheck](ConstructionControlCheck.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [LandmassCheck](LandmassCheck.md), [ModernEngineeringCheck](ModernEngineeringCheck.md), [NewGameCheck](NewGameCheck.md), [OilCheck](OilCheck.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [ReadPathCheck](ReadPathCheck.md), [SectorStatementCheck](SectorStatementCheck.md), [SubstationCheck](SubstationCheck.md), [WaterCheck](WaterCheck.md), [WellCheck](WellCheck.md)
 
@@ -24,165 +24,167 @@
 
 | line | section |
 |---:|---|
-| 195 | · 1. where it goes |
-| 243 | · 2. writing safely |
-| 276 | · 3. a write that cannot possibly work |
-| 303 | · 4. the old folder |
-| 336 | · 5. it never overwrites a newer save |
-| 371 | · 6. a real round trip |
-| 634 | · 7. construction survives a save |
-| 762 | · 7b. the warning survives a save |
-| 846 | · 8. a save with nothing else built |
-| 870 | · 8b. a stack emptied keeps its place (0.7.103) |
-| 900 | · 9. the headline income does not move |
-| 940 | · 10. the whole figure, to the cent |
-| 1119 | · 11. a city that is still MOVING |
-| 1230 | · 12. a city that OWES money |
-| 1338 | · 12b. ...AND ONE THAT OWES ABROAD (2026-09-21) |
-| 1442 | · 13. AND NOTHING READS ZERO ON A FRESHLY LOADED CITY |
-| 2654 | · 13b. a bond in the saved history (HD1, 2026-10-29) |
-| 2693 | · 14. a reloaded city PLAYS ON as the one it was saved from |
-| 3044 | · a recording's switch and id cross a save (TR1, 2026-10-31) |
-| 3082 | · the city's fund, its rescue setting and the bank's preferred (0.7.14) |
-| 3390 | · the oldest format this build loads (0.7.108) |
-| 4045 | HBS1 (2026-11-29): A SAVE RIGHT AFTER A HAND BUILD, OR THE FOUNDING |
-| 5162 | MKR2: the people the hunger was measured on cross a save (REV-MKR2) |
-| 5248 | ASH4: each cell's outgoings cross a save (REV-ASH4's fourth look) |
-| 6240 | · 4. A CITY IS THE SAME CITY AFTER YOU LOAD IT |
-| 6309 | · 5. WHAT A RELOAD MUST NOT FORGET |
+| 196 | · 1. where it goes |
+| 244 | · 2. writing safely |
+| 277 | · 3. a write that cannot possibly work |
+| 304 | · 4. the old folder |
+| 337 | · 5. it never overwrites a newer save |
+| 372 | · 6. a real round trip |
+| 635 | · 7. construction survives a save |
+| 763 | · 7b. the warning survives a save |
+| 847 | · 8. a save with nothing else built |
+| 871 | · 8b. a stack emptied keeps its place (0.7.103) |
+| 901 | · 9. the headline income does not move |
+| 941 | · 10. the whole figure, to the cent |
+| 1120 | · 11. a city that is still MOVING |
+| 1231 | · 12. a city that OWES money |
+| 1339 | · 12b. ...AND ONE THAT OWES ABROAD (2026-09-21) |
+| 1443 | · 13. AND NOTHING READS ZERO ON A FRESHLY LOADED CITY |
+| 2655 | · 13b. a bond in the saved history (HD1, 2026-10-29) |
+| 2694 | · 14. a reloaded city PLAYS ON as the one it was saved from |
+| 3045 | · a recording's switch and id cross a save (TR1, 2026-10-31) |
+| 3083 | · the city's fund, its rescue setting and the bank's preferred (0.7.14) |
+| 3391 | · the oldest format this build loads (0.7.108) |
+| 4046 | HBS1 (2026-11-29): A SAVE RIGHT AFTER A HAND BUILD, OR THE FOUNDING |
+| 5163 | MKR2: the people the hunger was measured on cross a save (REV-MKR2) |
+| 5249 | ASH4: each cell's outgoings cross a save (REV-ASH4's fourth look) |
+| 6340 | · 4. A CITY IS THE SAME CITY AFTER YOU LOAD IT |
+| 6409 | · 5. WHAT A RELOAD MUST NOT FORGET |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
 | 33 | `SaveFileCheck.OTHER_PATH` | `Nations.DEFAULT_PATH = = Nations.Path.RANDOM ? Nations.Path.HISTORICAL : Nati...` | The path a fixture founds on to be off the default, whichever Nations.DEFAULT_PATH is (WN3: the default became Random, Jerus 2026-10-29). |
-| 4060 | `SaveFileCheck.HAND_SLOT` | `10` |  |
-| 4211 | `SaveFileCheck.FRW1_MONTHS` | `12` | The months FRW1's city plays on at most for a month whose rent weights carry the subtraction's dust (HF1). |
-| 4339 | `SaveFileCheck.WholeState.NAMED` | `new java.util.LinkedHashMap<>()` | What may differ at a founding's load, each with its reason; a name ending in a star covers all that starts with it. |
-| 4370 | `SaveFileCheck.WholeState.RESEEDED` | `java.util.Set.of("bank.paidInPerBranch", "buildingManager.templates[].cashCos...` | The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. |
-| 5150 | `SaveFileCheck.REAL_OUT` | `System.out` | The console, as the harness found it: where quietly() puts the narration back. |
+| 4061 | `SaveFileCheck.HAND_SLOT` | `10` |  |
+| 4212 | `SaveFileCheck.FRW1_MONTHS` | `12` | The months FRW1's city plays on at most for a month whose rent weights carry the subtraction's dust (HF1). |
+| 4340 | `SaveFileCheck.WholeState.NAMED` | `new java.util.LinkedHashMap<>()` | What may differ at a founding's load, each with its reason; a name ending in a star covers all that starts with it. |
+| 4371 | `SaveFileCheck.WholeState.RESEEDED` | `java.util.Set.of("bank.paidInPerBranch", "buildingManager.templates[].cashCos...` | The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. |
+| 5151 | `SaveFileCheck.REAL_OUT` | `System.out` | The console, as the harness found it: where quietly() puts the narration back. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
 | 30 | `static int fails` |  |
-| 6171 | `static int fails` |  |
-| 6172 | `static PrintStream out` |  |
-| 6173 | `static PrintStream quiet` |  |
+| 6271 | `static int fails` |  |
+| 6272 | `static PrintStream out` |  |
+| 6273 | `static PrintStream quiet` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 28 | 6390 | **type** `public class SaveFileCheck` | Verifies where saves go and how they are written. |
+| 28 | 6490 | **type** `public class SaveFileCheck` | Verifies where saves go and how they are written. |
 | 35 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 40 | 10 | `static void assertEquals(String label, Object actual, Object expected)` |  |
 | 52 | 9 | `static void same(String label, double actual, double expected)` | Two readings of one month, which must not differ at all. |
 | 63 | 3 | `static String flat(Path p)` | Forward slashes, so the assertions read the same on any host. |
 | 68 | 10 | `static double controlledFundTransfer(Game g)` | The fund's native transfer phase, with the treasury side settled as Game settles it. |
 | 80 | 79 | `static Game controlledFundWithdrawal(GameFiles files)` | A known earned record and a real market lot cause the withdrawal sale, independent of the played city's holdings. |
-| 160 | 3384 | `public static void main(String[] args) throws Exception` |  |
-| 3546 | 3 | `static byte[] native60Bytes(String name) throws IOException` | Exact native .188 bytes, shared with HC1; no current JSON is converted. |
-| 3551 | 84 | `static void bankHoldCrossesASave() throws IOException` | BKH1: the full loader, including a warm game, carries the bank's capital plan and its next native closes. |
-| 3636 | 9 | `static void copyBankSave(Game from, Game to) throws IOException` |  |
-| 3646 | 3 | `static byte[] nativeCardBytes(int format, String name) throws IOException` |  |
-| 3650 | 6 | `private static byte[] nativeFixtureBytes(String directory, String name) throws IOException` |  |
-| 3658 | 1 | `static boolean nativeCard60Refusal()` | A native .188 record, with the actual 128-slot old cell layout and old history. |
-| 3660 | 5 | `static boolean nativeCard60Refusal(boolean readPaths)` |  |
-| 3667 | 5 | `static boolean nativeGrid61Refusal(boolean readPaths)` | Native RES2 saves carry housing inventory but no PW5 closing grid costs. |
-| 3674 | 5 | `static boolean nativeCard61Refusal(boolean readPaths)` | Keep HC1's independently captured RES2 pair and its refusal assertion. |
-| 3680 | 3 | `static byte[] nativeReservePolicyBoundaryBytes(String name) throws IOException` |  |
-| 3684 | 17 | `static boolean nativeHousingBoundaryRefusal(boolean readPaths)` |  |
-| 3703 | 15 | `static boolean nativeReservePolicy67Refusal(boolean readPaths)` | A native format-67 pair keeps the old CHOSEN ordinal and is refused before either load path applies it. |
-| 3719 | 25 | `private static boolean nativeHousingFixtureRefusal(int format, String version, String saveHash, String historyHash, boolean rea...` |  |
-| 3746 | 5 | `static boolean nativeGrid62Refusal(boolean readPaths)` | HC1's published native card layout still has no PW5 closing grid costs. |
-| 3752 | 22 | `private static boolean nativeOldFormatRefusal(boolean readPaths, int format, String version, String directory, String saveHash,...` |  |
-| 3776 | 39 | `private static boolean nativePairRefusal(int format, String version, byte[] save, byte[] history, boolean readPaths)` | The same byte, manager, city and history guards for each native previous-layout artifact. |
-| 3817 | 9 | `static void bits(String label, double actual, double expected)` | Two readings that must be the same double, to the bit. |
-| 3840 | 57 | `static void brakeThresholdCrossesASave(Path root) throws IOException` | THE BRAKE'S THRESHOLD THROUGH A SAVE (WG2-R). |
-| 3899 | 8 | `private static void sameBrake(String at, Game twin, Game city, int monthsSlot)` | The reading of the brake a twin must share with its original: whether it applies, the jobs' pull, the brake, the arrivals and the months recorded. |
-| 3909 | 34 | `static void acuteSicknessCrossesASave() throws IOException` | R0h: nonzero acute shares cross JSON and the actual load, and a missing old field clears them. |
-| 3944 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
-| 3952 | 59 | `static void allocatedLandCrossesASave() throws IOException` | AW2: the ordinary loader keeps the live ledger even when raw fixture stacks exceed its ground. |
-| 4013 | 31 | `static void landPlotsCrossASave()` | AW2: catalogue edits change the occupied ground, while the fixture's unallocated gap stays the same. |
+| 160 | 3385 | `public static void main(String[] args) throws Exception` |  |
+| 3547 | 3 | `static byte[] native60Bytes(String name) throws IOException` | Exact native .188 bytes, shared with HC1; no current JSON is converted. |
+| 3552 | 84 | `static void bankHoldCrossesASave() throws IOException` | BKH1: the full loader, including a warm game, carries the bank's capital plan and its next native closes. |
+| 3637 | 9 | `static void copyBankSave(Game from, Game to) throws IOException` |  |
+| 3647 | 3 | `static byte[] nativeCardBytes(int format, String name) throws IOException` |  |
+| 3651 | 6 | `private static byte[] nativeFixtureBytes(String directory, String name) throws IOException` |  |
+| 3659 | 1 | `static boolean nativeCard60Refusal()` | A native .188 record, with the actual 128-slot old cell layout and old history. |
+| 3661 | 5 | `static boolean nativeCard60Refusal(boolean readPaths)` |  |
+| 3668 | 5 | `static boolean nativeGrid61Refusal(boolean readPaths)` | Native RES2 saves carry housing inventory but no PW5 closing grid costs. |
+| 3675 | 5 | `static boolean nativeCard61Refusal(boolean readPaths)` | Keep HC1's independently captured RES2 pair and its refusal assertion. |
+| 3681 | 3 | `static byte[] nativeReservePolicyBoundaryBytes(String name) throws IOException` |  |
+| 3685 | 17 | `static boolean nativeHousingBoundaryRefusal(boolean readPaths)` |  |
+| 3704 | 15 | `static boolean nativeReservePolicy67Refusal(boolean readPaths)` | A native format-67 pair keeps the old CHOSEN ordinal and is refused before either load path applies it. |
+| 3720 | 25 | `private static boolean nativeHousingFixtureRefusal(int format, String version, String saveHash, String historyHash, boolean rea...` |  |
+| 3747 | 5 | `static boolean nativeGrid62Refusal(boolean readPaths)` | HC1's published native card layout still has no PW5 closing grid costs. |
+| 3753 | 22 | `private static boolean nativeOldFormatRefusal(boolean readPaths, int format, String version, String directory, String saveHash,...` |  |
+| 3777 | 39 | `private static boolean nativePairRefusal(int format, String version, byte[] save, byte[] history, boolean readPaths)` | The same byte, manager, city and history guards for each native previous-layout artifact. |
+| 3818 | 9 | `static void bits(String label, double actual, double expected)` | Two readings that must be the same double, to the bit. |
+| 3841 | 57 | `static void brakeThresholdCrossesASave(Path root) throws IOException` | THE BRAKE'S THRESHOLD THROUGH A SAVE (WG2-R). |
+| 3900 | 8 | `private static void sameBrake(String at, Game twin, Game city, int monthsSlot)` | The reading of the brake a twin must share with its original: whether it applies, the jobs' pull, the brake, the arrivals and the months recorded. |
+| 3910 | 34 | `static void acuteSicknessCrossesASave() throws IOException` | R0h: nonzero acute shares cross JSON and the actual load, and a missing old field clears them. |
+| 3945 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
+| 3953 | 59 | `static void allocatedLandCrossesASave() throws IOException` | AW2: the ordinary loader keeps the live ledger even when raw fixture stacks exceed its ground. |
+| 4014 | 31 | `static void landPlotsCrossASave()` | AW2: catalogue edits change the occupied ground, while the fixture's unallocated gap stays the same. |
 
-### HBS1 (2026-11-29): A SAVE RIGHT AFTER A HAND BUILD, OR THE FOUNDING (lines 4045-5161)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4062 | 69 | `static void handBuildsCrossASave(Path root) throws IOException` |  |
-| 4133 | 24 | `static void usedCity(Path root, String kind, Founding founding, Founding played, java.util.function.Consumer<Game> orders) thro...` | A city founded and ordered, loaded into a game whose own city has played a year: today's, its drivers burning fuel, or 1900's, its homes lamp oil. |
-| 4158 | 5 | `static Game handFounded(Path root, String name, Founding founding)` |  |
-| 4165 | 7 | `static void plot(Game g, int plots)` | The land office's first plots, bought by hand as the player buys them. |
-| 4174 | 21 | `static void anOldSaveBoughtNone(Path root) throws IOException` | A save from before LPM1 carries no key, and reads as none bought: what its load always read. |
-| 4204 | 5 | `static void handCars(Game g)` | The played town's drivers, handed their cars (HF1, 2026-12-02). |
-| 4214 | 5 | `static boolean carriesDust(Game g)` | True if the native typed match is active and its total less the studios' misses the families' by a bit (FRW1's fixture). |
-| 4220 | 5 | `static void groundForAPlant(Game g)` |  |
-| 4226 | 4 | `static void order(Game g, String name, long n, boolean standing)` |  |
-| 4231 | 4 | `static void reformed(Game g)` |  |
-| 4237 | 10 | `static void promises(Game g)` | The opening policies' five dials and two sectors, as their Start leaves them (PolicyScreen.applyOpening()): the model's pensions and EI, half of a voucher. |
-| 4248 | 4 | `static void takeBack(Game g, String name)` |  |
-| 4254 | 10 | `static void handCity(Path root, String kind, Founding founding, java.util.function.Consumer<Game> orders, int sites) throws IOE...` | One city: founded, its orders given and counted, saved, loaded and played on beside itself. |
-| 4266 | 3 | `static void handPlaysOn(String kind, Game live, Game twin) throws IOException` | Saves the live city, loads a copy of the save into the other game, and presses both twice. |
-| 4271 | 29 | `static void handPlaysOn(String kind, Game live, Game twin, boolean drawn) throws IOException` | ...a city a window has drawn (FO2) beside one none has: what the drawing left cached on it is not the city, so it is compared by its saves. |
-| 4306 | 14 | `static void handStandsAs(String kind, Game live, Game twin, boolean drawn) throws IOException` | The loaded city beside the live one BEFORE any press (REV-HBS1): the wages the household tables read, the month's fuel, every field of the two games in the founding month (where the load strikes nothing), and the two ... |
-| 4321 | 3 | `static String fuelOf(Game g)` |  |
-| 4325 | 3 | `static String handBytes(Game g) throws IOException` |  |
-| 4337 | 152 | **type** `static final class WholeState` | Every field of two games side by side (REV-HBS1): objects of the game's own classes field by field, collections and maps by their parts, the numbers to the bit, and an object held in two places is one object in both g... |
-| 4341 | 1 | `static void named(String reason, String...paths)` _(in SaveFileCheck.WholeState)_ |  |
-| 4343 | 25 | `static { ... }` _(in SaveFileCheck.WholeState)_ |  |
-| 4373 | 75 | `static java.util.List<String> off(Game live, Game twin, java.util.Set<String> named)` _(in SaveFileCheck.WholeState)_ |  |
-| 4449 | 13 | `private static java.util.List<Object> held(Object lambda)` _(in SaveFileCheck.WholeState)_ |  |
-| 4463 | 1 | `private static boolean ours(Object o)` _(in SaveFileCheck.WholeState)_ |  |
-| 4465 | 5 | `private static boolean isNamed(String path, java.util.Set<String> names)` _(in SaveFileCheck.WholeState)_ |  |
-| 4471 | 1 | `private static String cut(String s)` _(in SaveFileCheck.WholeState)_ |  |
-| 4473 | 1 | `private static String name(Object key)` _(in SaveFileCheck.WholeState)_ |  |
-| 4475 | 1 | `private static String names(java.util.Collection<?> keys)` _(in SaveFileCheck.WholeState)_ |  |
-| 4477 | 5 | `private static java.util.List<Object> keysInOrder(java.util.Map<?, ?> m)` _(in SaveFileCheck.WholeState)_ |  |
-| 4483 | 5 | `private static java.util.List<Object> inOrder(java.util.Map<?, ?> m)` _(in SaveFileCheck.WholeState)_ |  |
-| 4490 | 3 | `static String firstOff(java.util.List<String> off)` |  |
-| 4494 | 5 | `static com.google.gson.JsonElement handSave(Game g) throws IOException` |  |
-| 4501 | 13 | `static void leavesOff(String at, com.google.gson.JsonElement a, com.google.gson.JsonElement b, java.util.List<String> off)` | Every leaf of two saves that is not the same, but for when each was written. |
-| 4516 | 90 | `static void constructionContinuesAfterALoad(Path root)` | AW2: cause automatic land buying and private orders, then play live and ordinary-loaded twins together. |
-| 4607 | 4 | `private static long standingAndOnSite(Game game, BuildingsTemplate template)` |  |
-| 4622 | 41 | `static void everyIdCrossesASave(Path root)` | EVERY ID CROSSES A SAVE, THE HIGHEST PAST A GAP TOO (FR3, 2026-10-19). |
-| 4691 | 387 | `static void onEarth(Path root) throws IOException` | A CITY ON THE REAL EARTH (0.7.121, batch E4; spec-earth 6). |
-| 5090 | 46 | `static void refusedIntoARunningCity(GameFiles files, Game running, String olderBuild, com.google.gson.JsonObject newerSave) thr...` | A REFUSED LOAD LEAVES THE CITY IN PLAY ALONE (FW1, 0.8.37). |
-| 5138 | 10 | `static java.util.List<String> jsonDiff(com.google.gson.JsonObject a, com.google.gson.JsonObject b, java.util.Set<String> except)` | The keys two saves differ on, by name and value, but those left out. |
-| 5153 | 8 | `static boolean restoredWithoutSellers(LandMarket from)` | Whether a market's offers, restored with no sellers (a save from before WN5, or without its key), come back as many offers all the host's whole. |
-
-### MKR2: the people the hunger was measured on cross a save (REV-MKR2) (lines 5162-5247)
+### HBS1 (2026-11-29): A SAVE RIGHT AFTER A HAND BUILD, OR THE FOUNDING (lines 4046-5162)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5169 | 69 | `static void hungerMeasuredChecks() throws Exception` |  |
-| 5240 | 7 | `private static Game loadWithout(GameFiles files, int from, com.google.gson.JsonObject json) throws Exception` | A save's JSON written over slot 5 and loaded: the history is the slot's it came from. |
+| 4063 | 69 | `static void handBuildsCrossASave(Path root) throws IOException` |  |
+| 4134 | 24 | `static void usedCity(Path root, String kind, Founding founding, Founding played, java.util.function.Consumer<Game> orders) thro...` | A city founded and ordered, loaded into a game whose own city has played a year: today's, its drivers burning fuel, or 1900's, its homes lamp oil. |
+| 4159 | 5 | `static Game handFounded(Path root, String name, Founding founding)` |  |
+| 4166 | 7 | `static void plot(Game g, int plots)` | The land office's first plots, bought by hand as the player buys them. |
+| 4175 | 21 | `static void anOldSaveBoughtNone(Path root) throws IOException` | A save from before LPM1 carries no key, and reads as none bought: what its load always read. |
+| 4205 | 5 | `static void handCars(Game g)` | The played town's drivers, handed their cars (HF1, 2026-12-02). |
+| 4215 | 5 | `static boolean carriesDust(Game g)` | True if the native typed match is active and its total less the studios' misses the families' by a bit (FRW1's fixture). |
+| 4221 | 5 | `static void groundForAPlant(Game g)` |  |
+| 4227 | 4 | `static void order(Game g, String name, long n, boolean standing)` |  |
+| 4232 | 4 | `static void reformed(Game g)` |  |
+| 4238 | 10 | `static void promises(Game g)` | The opening policies' five dials and two sectors, as their Start leaves them (PolicyScreen.applyOpening()): the model's pensions and EI, half of a voucher. |
+| 4249 | 4 | `static void takeBack(Game g, String name)` |  |
+| 4255 | 10 | `static void handCity(Path root, String kind, Founding founding, java.util.function.Consumer<Game> orders, int sites) throws IOE...` | One city: founded, its orders given and counted, saved, loaded and played on beside itself. |
+| 4267 | 3 | `static void handPlaysOn(String kind, Game live, Game twin) throws IOException` | Saves the live city, loads a copy of the save into the other game, and presses both twice. |
+| 4272 | 29 | `static void handPlaysOn(String kind, Game live, Game twin, boolean drawn) throws IOException` | ...a city a window has drawn (FO2) beside one none has: what the drawing left cached on it is not the city, so it is compared by its saves. |
+| 4307 | 14 | `static void handStandsAs(String kind, Game live, Game twin, boolean drawn) throws IOException` | The loaded city beside the live one BEFORE any press (REV-HBS1): the wages the household tables read, the month's fuel, every field of the two games in the founding month (where the load strikes nothing), and the two ... |
+| 4322 | 3 | `static String fuelOf(Game g)` |  |
+| 4326 | 3 | `static String handBytes(Game g) throws IOException` |  |
+| 4338 | 152 | **type** `static final class WholeState` | Every field of two games side by side (REV-HBS1): objects of the game's own classes field by field, collections and maps by their parts, the numbers to the bit, and an object held in two places is one object in both g... |
+| 4342 | 1 | `static void named(String reason, String...paths)` _(in SaveFileCheck.WholeState)_ |  |
+| 4344 | 25 | `static { ... }` _(in SaveFileCheck.WholeState)_ |  |
+| 4374 | 75 | `static java.util.List<String> off(Game live, Game twin, java.util.Set<String> named)` _(in SaveFileCheck.WholeState)_ |  |
+| 4450 | 13 | `private static java.util.List<Object> held(Object lambda)` _(in SaveFileCheck.WholeState)_ |  |
+| 4464 | 1 | `private static boolean ours(Object o)` _(in SaveFileCheck.WholeState)_ |  |
+| 4466 | 5 | `private static boolean isNamed(String path, java.util.Set<String> names)` _(in SaveFileCheck.WholeState)_ |  |
+| 4472 | 1 | `private static String cut(String s)` _(in SaveFileCheck.WholeState)_ |  |
+| 4474 | 1 | `private static String name(Object key)` _(in SaveFileCheck.WholeState)_ |  |
+| 4476 | 1 | `private static String names(java.util.Collection<?> keys)` _(in SaveFileCheck.WholeState)_ |  |
+| 4478 | 5 | `private static java.util.List<Object> keysInOrder(java.util.Map<?, ?> m)` _(in SaveFileCheck.WholeState)_ |  |
+| 4484 | 5 | `private static java.util.List<Object> inOrder(java.util.Map<?, ?> m)` _(in SaveFileCheck.WholeState)_ |  |
+| 4491 | 3 | `static String firstOff(java.util.List<String> off)` |  |
+| 4495 | 5 | `static com.google.gson.JsonElement handSave(Game g) throws IOException` |  |
+| 4502 | 13 | `static void leavesOff(String at, com.google.gson.JsonElement a, com.google.gson.JsonElement b, java.util.List<String> off)` | Every leaf of two saves that is not the same, but for when each was written. |
+| 4517 | 90 | `static void constructionContinuesAfterALoad(Path root)` | AW2: cause automatic land buying and private orders, then play live and ordinary-loaded twins together. |
+| 4608 | 4 | `private static long standingAndOnSite(Game game, BuildingsTemplate template)` |  |
+| 4623 | 41 | `static void everyIdCrossesASave(Path root)` | EVERY ID CROSSES A SAVE, THE HIGHEST PAST A GAP TOO (FR3, 2026-10-19). |
+| 4692 | 387 | `static void onEarth(Path root) throws IOException` | A CITY ON THE REAL EARTH (0.7.121, batch E4; spec-earth 6). |
+| 5091 | 46 | `static void refusedIntoARunningCity(GameFiles files, Game running, String olderBuild, com.google.gson.JsonObject newerSave) thr...` | A REFUSED LOAD LEAVES THE CITY IN PLAY ALONE (FW1, 0.8.37). |
+| 5139 | 10 | `static java.util.List<String> jsonDiff(com.google.gson.JsonObject a, com.google.gson.JsonObject b, java.util.Set<String> except)` | The keys two saves differ on, by name and value, but those left out. |
+| 5154 | 8 | `static boolean restoredWithoutSellers(LandMarket from)` | Whether a market's offers, restored with no sellers (a save from before WN5, or without its key), come back as many offers all the host's whole. |
 
-### ASH4: each cell's outgoings cross a save (REV-ASH4's fourth look) (lines 5248-6417)
+### MKR2: the people the hunger was measured on cross a save (REV-MKR2) (lines 5163-5248)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5259 | 97 | `static void outgoingsChecks() throws Exception` |  |
-| 5363 | 60 | `static void parkingCrossesASave() throws Exception` | RES4 (REV-RES4): the parking the month's households were billed crosses a save, and a loaded city's statement carries the parking line (and the typed rents' wiring) before any press, as the live city's does. |
-| 5431 | 73 | `static void rentWeightsCrossASave() throws Exception` | FRW1: the independently accumulated rent weights need not subtract exactly. |
-| 5505 | 4 | `static boolean rentAuditCloses(Game game)` |  |
-| 5511 | 7 | `static void rentBits(String at, Game back, Game live)` | Each model's own aggregate, without deriving either segment from the other. |
-| 5525 | 118 | `static void homesCrossASave() throws Exception` | HO1 (4c2): the homes the households own, the market that sells them and its sellers cross a save, and a load trades nothing. |
-| 5645 | 10 | `static void sameJson(String label, Object live, Object loaded)` | Asserts two saved forms are the same to the bit and, if not, prints where they first differ (what the load did not carry). |
-| 5657 | 4 | `static void quietly(Runnable r)` | Runs a piece of the city with the game's narration off. |
-| 5662 | 6 | `static<T> T quietlyGet(java.util.function.Supplier<T> s)` |  |
-| 5682 | 10 | `static boolean refusedAtTheFloor(GameFiles files, int slot, Game loaded, byte[] before)` | Whether a load of `slot` from `files` into `loaded` was refused at the floor (0.7.120, batch I3): the save's format below GameVersion.OLDEST_LOADABLE_FORMAT, the game told in P7's words naming the build that saved it ... |
-| 5694 | 9 | `static java.util.Map<String, byte[]> folderBytes(Path dir) throws IOException` | Every file under a folder and its bytes, by its path within it - to say nothing in it moved. |
-| 5711 | 344 | `static void worldMarketCrossesASave(Path root) throws IOException` | THE WORLD MARKET CROSSES A SAVE (WN3, format 48; Game, THE WORLD MARKET). |
-| 6057 | 6 | `static String printedMonths(Game city, int months)` | The narration of some months of a city, as text. |
-| 6065 | 7 | `static void cleanUp(Path root)` | Temp directory only - nothing here ever points at a real save folder. |
-| 6074 | 46 | `static void landLoadFallbacks() throws Exception` | HA1: current-format land is repaired, or refused before a live city is rebuilt. |
-| 6169 | 248 | **type** `static final class LoadConservation` | Nothing is created and nothing is destroyed. |
-| 6178 | 6 | `static void check(String label, double actual, double expected, double tol)` _(in SaveFileCheck.LoadConservation)_ |  |
-| 6185 | 4 | `static void assertTrue(String label, boolean ok)` _(in SaveFileCheck.LoadConservation)_ |  |
-| 6191 | 43 | `static Game city(Path root, String name, int months) throws Exception` _(in SaveFileCheck.LoadConservation)_ | A city with something of everything in it, so every law has something to test. |
-| 6235 | 160 | `static void run(String[] args) throws Exception` _(in SaveFileCheck.LoadConservation)_ |  |
-| 6397 | 11 | `static double[] snapshot(Game g)` _(in SaveFileCheck.LoadConservation)_ | The figures a load must not move. |
-| 6409 | 7 | `static void cleanUp(Path root)` _(in SaveFileCheck.LoadConservation)_ |  |
+| 5170 | 69 | `static void hungerMeasuredChecks() throws Exception` |  |
+| 5241 | 7 | `private static Game loadWithout(GameFiles files, int from, com.google.gson.JsonObject json) throws Exception` | A save's JSON written over slot 5 and loaded: the history is the slot's it came from. |
+
+### ASH4: each cell's outgoings cross a save (REV-ASH4's fourth look) (lines 5249-6517)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5260 | 97 | `static void outgoingsChecks() throws Exception` |  |
+| 5364 | 60 | `static void parkingCrossesASave() throws Exception` | RES4 (REV-RES4): the parking the month's households were billed crosses a save, and a loaded city's statement carries the parking line (and the typed rents' wiring) before any press, as the live city's does. |
+| 5432 | 73 | `static void rentWeightsCrossASave() throws Exception` | FRW1: the independently accumulated rent weights need not subtract exactly. |
+| 5506 | 4 | `static boolean rentAuditCloses(Game game)` |  |
+| 5512 | 7 | `static void rentBits(String at, Game back, Game live)` | Each model's own aggregate, without deriving either segment from the other. |
+| 5526 | 118 | `static void homesCrossASave() throws Exception` | HO1 (4c2): the homes the households own, the market that sells them and its sellers cross a save, and a load trades nothing. |
+| 5646 | 10 | `static void sameJson(String label, Object live, Object loaded)` | Asserts two saved forms are the same to the bit and, if not, prints where they first differ (what the load did not carry). |
+| 5664 | 83 | `static boolean creditRulesSave() throws Exception` | HO4: the city's lending rules (CreditRules) cross the real writer and loader on a scratch folder, on the current save format (no bump): every dial moved, saved to the autosave slot and loaded into another city; a save... |
+| 5749 | 6 | `static boolean movedTo(Game city, double[] values)` | Sets every lending rule of a city to the values given, and says whether it now reads them (the fixture's precondition). |
+| 5757 | 4 | `static void quietly(Runnable r)` | Runs a piece of the city with the game's narration off. |
+| 5762 | 6 | `static<T> T quietlyGet(java.util.function.Supplier<T> s)` |  |
+| 5782 | 10 | `static boolean refusedAtTheFloor(GameFiles files, int slot, Game loaded, byte[] before)` | Whether a load of `slot` from `files` into `loaded` was refused at the floor (0.7.120, batch I3): the save's format below GameVersion.OLDEST_LOADABLE_FORMAT, the game told in P7's words naming the build that saved it ... |
+| 5794 | 9 | `static java.util.Map<String, byte[]> folderBytes(Path dir) throws IOException` | Every file under a folder and its bytes, by its path within it - to say nothing in it moved. |
+| 5811 | 344 | `static void worldMarketCrossesASave(Path root) throws IOException` | THE WORLD MARKET CROSSES A SAVE (WN3, format 48; Game, THE WORLD MARKET). |
+| 6157 | 6 | `static String printedMonths(Game city, int months)` | The narration of some months of a city, as text. |
+| 6165 | 7 | `static void cleanUp(Path root)` | Temp directory only - nothing here ever points at a real save folder. |
+| 6174 | 46 | `static void landLoadFallbacks() throws Exception` | HA1: current-format land is repaired, or refused before a live city is rebuilt. |
+| 6269 | 248 | **type** `static final class LoadConservation` | Nothing is created and nothing is destroyed. |
+| 6278 | 6 | `static void check(String label, double actual, double expected, double tol)` _(in SaveFileCheck.LoadConservation)_ |  |
+| 6285 | 4 | `static void assertTrue(String label, boolean ok)` _(in SaveFileCheck.LoadConservation)_ |  |
+| 6291 | 43 | `static Game city(Path root, String name, int months) throws Exception` _(in SaveFileCheck.LoadConservation)_ | A city with something of everything in it, so every law has something to test. |
+| 6335 | 160 | `static void run(String[] args) throws Exception` _(in SaveFileCheck.LoadConservation)_ |  |
+| 6497 | 11 | `static double[] snapshot(Game g)` _(in SaveFileCheck.LoadConservation)_ | The figures a load must not move. |
+| 6509 | 7 | `static void cleanUp(Path root)` _(in SaveFileCheck.LoadConservation)_ |  |
 

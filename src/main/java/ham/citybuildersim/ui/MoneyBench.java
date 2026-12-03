@@ -575,26 +575,35 @@ public final class MoneyBench {
     public static final List<String> RIVER_IN = List.of("Sold abroad", "Income from abroad, net", "Capital in", "The month's deficit"),
             RIVER_OUT = List.of("Bought abroad", "Paid abroad, net", "Capital out", "The month's surplus");
 
-    /** The bands of the river as it stands: {the in side's, the out side's}. */
+    /** The bands of the river as it stands: {the in side's, the out side's}, read off TradeRiver's Sankey (UX24). */
     public List<List<String>> riverBands() throws Exception {
         return FollowBench.fx(() -> {
-            TradeScreen.River r = frame.ui.tradeScreen.river();
-            return List.of(r.in().stream().map(TradeScreen.Flow::name).toList(), r.out().stream().map(TradeScreen.Flow::name).toList());
+            ham.citybuildersim.Sankey r = ham.citybuildersim.TradeRiver.of(frame.ui.game.getForeignAccounts(), frame.ui.game.getTradeByGood());
+            return List.of(ham.citybuildersim.TradeRiver.side(r, true), ham.citybuildersim.TradeRiver.side(r, false));
         });
     }
 
+    /** What is wrong with the river drawn in the panel with all eight of its bands, all but the first two a hair tall (UX24: on the drawer). */
     public List<String> riverFaults() throws Exception {
         return FollowBench.fx(() -> {
-            List<TradeScreen.Flow> in = new ArrayList<>(), out = new ArrayList<>();
-            for (String n : RIVER_IN) in.add(new TradeScreen.Flow(n, "", in.isEmpty() ? 123_456_000 : 23_456, Palette.MONEY));
-            for (String n : RIVER_OUT) out.add(new TradeScreen.Flow(n, "", out.isEmpty() ? 123_456_000 : 23_456, Palette.MONEY));
-            Parent river = frame.ui.tradeScreen.bopRiver(in, out, PanelPieces.CARD_WIDE, TradeScreen.RIVER_TALL, TradeScreen.RIVER_LABEL);
+            ham.citybuildersim.Sankey.Builder s = ham.citybuildersim.Sankey.builder(ham.citybuildersim.Sankey.Unit.MONEY)
+                    .style(ham.citybuildersim.Sankey.Style.PANEL.withHeads(ham.citybuildersim.TradeRiver.HEADS));
+            s.node(ham.citybuildersim.TradeRiver.MONTH, "The month", 1, "TEXT_LABEL", ham.citybuildersim.Sankey.Icon.CITY, null, false, null);
+            for (String n : RIVER_IN) {
+                s.node(n, n, 0, "MONEY", ham.citybuildersim.Sankey.Icon.COIN, null, n.equals(ham.citybuildersim.TradeRiver.DEFICIT), null);
+                s.flow(n, ham.citybuildersim.TradeRiver.MONTH, n.equals(RIVER_IN.get(0)) ? 123_456_000 : 23_456);
+            }
+            for (String n : RIVER_OUT) {
+                s.node(n, n, 2, "MONEY", ham.citybuildersim.Sankey.Icon.COIN, null, n.equals(ham.citybuildersim.TradeRiver.SURPLUS), null);
+                s.flow(ham.citybuildersim.TradeRiver.MONTH, n, n.equals(RIVER_OUT.get(0)) ? 123_456_000 : 23_456);
+            }
+            Parent river = SankeyPane.of(s.build(), SankeyPane.PANEL, SankeyPane.TALL, null);
             new javafx.scene.Scene(new javafx.scene.Group(river));
             river.applyCss();
             river.autosize();
             river.layout();
             List<Text> texts = new ArrayList<>();
-            every(river, n -> { if (n instanceof Text t && t.getText() != null && !t.getText().isBlank()) texts.add(t); });
+            every(river, n -> { if (n instanceof Text t && t.getText() != null && !t.getText().isBlank() && t.isVisible()) texts.add(t); });
             List<String> faults = new ArrayList<>();
             over(texts, faults);
             return faults;

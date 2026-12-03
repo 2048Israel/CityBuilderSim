@@ -781,6 +781,7 @@ public class HouseholdBalance {
             double recurringIncome=Double.isFinite(scheduled)?Math.max(0,scheduled):paidIncome;
             // HO1: the renters' fixed bills leave out the owners' (the settlement billed them with the fees): the budget is a renting household's.
             double actualFixed=Math.max(0,live.disposable()-live.afterFixed()-liveRent-ownerBill.getOrDefault(live.key(),0.0));
+            stampCredit(c);
             double cardService=Double.isFinite(cardFundingRate)?c.cardMinimumAt(cardFundingRate,recurringIncome):c.interest()+c.minimumPrincipal();
             // Recurring service fees keep the billed source's per-head rate through a census change.
             double sourceHeads=accounts.getRowPeople(c.row());
@@ -819,6 +820,7 @@ public class HouseholdBalance {
         projected.minMove=minMove;
         projected.graduating=graduating;
         projected.studentLoanRate=studentLoanRate;
+        projected.credit=credit;
         for(int i=0;i<cells.length;i++)projected.cells[i].dependants=cells[i].dependants;
         // The owners' homes (HO1) are not in the cell save array: what they come to, every kind that stands in one and every kind lost in another, so the
         // projected flows move the owners as the live ones will (AP11: a quote reads no kind, and bills no loan).
@@ -988,6 +990,24 @@ public class HouseholdBalance {
     /** Sets the annual rate the graduates are charged this month. See TaxPolicy.getStudentLoanRate(). */
     public void setStudentLoanRate(double annual) {
         studentLoanRate = Math.max(0, Math.min(TaxPolicy.MAX_STUDENT_LOAN_RATE, annual));
+    }
+
+    /**
+     * THE CITY'S LENDING RULES (HO4): the bank's CreditRules, read live, so a cap or a minimum the player moves reaches the next
+     * settlement. Game hands in the bank's once (setCreditRules()); a fixture that never does has its own, at the defaults.
+     */
+    private CreditRules credit = new CreditRules();
+
+    /** Reads the card's cap and minimum from these rules from now on. */
+    public void setCreditRules(CreditRules rules) { credit = rules == null ? new CreditRules() : rules; }
+
+    /** The rules the card is read by. */
+    public CreditRules creditRules() { return credit; }
+
+    /** Stamps the card's cap and minimum on a cell before it settles, restrikes or is quoted, as the student loan's rate is. */
+    private void stampCredit(Household c) {
+        c.cardRateCap = credit.cardRateCap();
+        c.cardMinimum = credit.cardMinimum();
     }
 
     /* ---------------------- the bank's account fee (0.7.7) ----------------------
@@ -1640,6 +1660,7 @@ public class HouseholdBalance {
             // ...and a boarder's board, the second part of its rent line, owed its hosts (RES3).
             double rentDue = rentBill(c,rentPerHousehold) + boarded.out(c);
             c.studentLoanRate = studentLoanRate;
+            stampCredit(c);
             // ...and the bank's account fee with the other fixed bills (0.7.7).
             double accountDue = accountFeeFor(c, c.households);
             // RES4: the bays its households lease, a fixed bill the next housing budget sees as it sees fuel.
@@ -5958,6 +5979,7 @@ public class HouseholdBalance {
             if (!(c.households > 0)) { c.clearWorking(); continue; }
             c.rentShare = Math.max(0, rentShares.applyAsDouble(c));
             c.studentLoanRate = studentLoanRate;
+            stampCredit(c);
             c.restrike(disposablePer[i] + boarded.in(c), rentBill(c,rentPerHousehold) + boarded.out(c),
                     feesPer[i] + accountFeeFor(c, c.households) + parkingBill(c),   // RES4: the same parking the month's settlement billed
                     foodPricePerHead, riskFreeAnnual);
