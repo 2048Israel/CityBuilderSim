@@ -19,7 +19,7 @@
 
 **Uses:** [Kept](Kept.md) (5), [Pieces](Pieces.md) (3), [UserInterface](UserInterface.md) (2), [AlertRow](AlertRow.md) (2), [BorrowScreen](BorrowScreen.md) (1), [Frame](Frame.md) (1)
 
-**Used by (4):** [FinancesBench](FinancesBench.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [FundScreen](FundScreen.md)
+**Used by (5):** [BankScreen](BankScreen.md), [FinancesBench](FinancesBench.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [FundScreen](FundScreen.md)
 
 ## Constants
 

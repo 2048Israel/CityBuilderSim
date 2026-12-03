@@ -67,6 +67,11 @@ import java.util.List;
  *      holds what FinancesPanelCheck asserted of Finances' Money and bond market pages before they moved: Money's figures on the central bank's Money page,
  *      the bond market's four figures, its tables adding up and equal to their headlines, the box that finds a bond, a bond's book.
  *
+ *  11. THE COMMERCIAL BANK'S OVERVIEW AND LENDING (UX22): the Overview's verdict, four figures and the ladder's rates are the model's, what to watch lines what the
+ *      model flags, its six doors open their pages, the trading desk is docked in the panel and a card of the wide page's column; Lending's four figures are the model's,
+ *      its rows every borrower worst first with the model's stage and the leverage bar's lines at its two constants, a row pressed docks its card, and the switch
+ *      "Its buildings lit" lights exactly the stage-2 sectors' buildings in amber and puts them out, with a borrower in stage 2 and with none.
+ *
  * {@code -Dmoney.only=3,5} runs the named sections alone.
  */
 public class MoneyPagesCheck {
@@ -134,6 +139,7 @@ public class MoneyPagesCheck {
         if (runs(6)) onceOnly();
         if (runs(9)) homes();
         if (runs(10)) switchPlaces();
+        if (runs(11)) overviewAndLending();
         if (runs(8)) {
             trade();
             found(MONTHS);
@@ -1230,6 +1236,232 @@ public class MoneyPagesCheck {
         return at.equals(b.bankAt());
     }
 
+    /* ===== 11. the commercial bank's Overview and Lending (UX22) ===== */
+
+    /**
+     * 11. THE COMMERCIAL BANK'S OVERVIEW AND LENDING (UX22, mockups 7 and 8 of study UX19C), in the panel and laid wide: the Overview's verdict, four figures
+     * and the ladder's rates are the model's; what to watch lines exactly what the model flags; its six doors open their pages; the trading desk is docked
+     * beside the panel and a card of the wide page's own column; Lending's four figures are the model's, its rows every borrower, worst first, each with its
+     * stage as the model has it and its leverage bar's lines at the model's two constants; a row pressed docks its card; and the switch "Its buildings lit"
+     * lights exactly the buildings of the borrowers in stage 2 in amber and takes them off, with one borrower in stage 2 and with none.
+     */
+    static void overviewAndLending() throws Exception {
+        out.println("--- 11: the commercial bank's Overview and Lending (UX22) ---");
+        Bank bank = g.getBank();
+        BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
+        double securities = bank.getSecurities();
+        if (!b.inPanel()) b.panel();
+        String staged = stagedSector();
+        check("fixture: a sector has works on the map to put in stage 2", staged != null);
+        if (staged == null) return;
+        change(() -> bank.restoreSecurities(Math.abs(securities) > 1 ? securities : 10_000));
+        check("fixture: the trading desk holds something, so the Overview has a desk to dock", Math.abs(bank.getSecurities()) > 1, String.valueOf(bank.getSecurities()));
+        change(() -> bank.provide(java.util.Map.of(staged, new double[] {1_000_000, 500_000}), bank.getHouseholdAllowance(), bank.getHouseholdWatchedDebt()));
+        check("fixture: " + staged + " is in stage 2, and no other borrower is", bank.getStage(staged) == 2 && stageTwo(bank).equals(java.util.Set.of(staged)), stageTwo(bank).toString());
+        overview(bank);
+        lendingRows(bank, credit, staged);
+        mapByStage(bank, staged);
+        change(() -> bank.restoreSecurities(securities));
+        month();
+    }
+
+    /** The sectors in stage 2, by the model's own count. */
+    static java.util.Set<String> stageTwo(Bank bank) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        for (String key : Sectors.KEYS) if (bank.getStage(key) == 2) out.add(key);
+        return out;
+    }
+
+    /** The first sector of the registry with works standing on the map: one the map by credit stage can light. */
+    static String stagedSector() {
+        for (String key : Sectors.KEYS) {
+            MapBuildings.Lit works = MapBuildings.works(g, g.getSectors().byKey(key));
+            if (works != null && works.standing() > 0) return key;
+        }
+        return null;
+    }
+
+    /** The Overview: the verdict on the gauge, four figures, what to watch, six doors, the ladder, the desk. */
+    static void overview(Bank bank) throws Exception {
+        List<String> doors = new ArrayList<>();
+        for (String p : b.pages()) if (p.startsWith("bank/") && p.indexOf('/', 5) < 0 && !p.equals("bank/Overview")) doors.add(p.substring(5));
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            b.open("bank/Overview");
+            if (wide) b.wide();
+            List<String> words = b.words();
+            check("the verdict is the model's own sentence" + form, words.contains(bank.status()), bank.status());
+            check("...with the stance's chip" + form, words.contains(MoneyBench.stanceWord(bank)), MoneyBench.stanceWord(bank));
+            check("...on the capital gauge, whose figure is the ratio that binds" + form, words.contains(MoneyBench.capital(bank)), MoneyBench.capital(bank));
+            check("the four figures: PROFIT is the month's" + form, MoneyBench.money(bank.getNetIncome()).equals(b.figure("PROFIT")), b.figure("PROFIT"));
+            check("...RETURN ON EQUITY is the year's" + form, MoneyBench.rate(bank.returnOnEquityOverYear()).equals(b.figure("RETURN ON EQUITY")), b.figure("RETURN ON EQUITY"));
+            check("...LENT OUT is the book" + form, MoneyBench.money(bank.getBook()).equals(b.figure("LENT OUT")), b.figure("LENT OUT"));
+            check("...DEPOSITS is what is banked with it" + form, MoneyBench.money(bank.getDeposits()).equals(b.figure("DEPOSITS")), b.figure("DEPOSITS"));
+            check("the scorecard's other four are no figures of the page, their lines are what to watch" + form, !words.contains("INTEREST MARGIN") && !words.contains("COSTS")
+                    && !words.contains("CREDIT LOSSES") && !words.contains("HOW FULL") && words.contains("WHAT TO WATCH"));
+
+            // What to watch lines a figure exactly when the model flags it, by the model's own lines.
+            double lost = bank.provisionRateOverYear(), nim = bank.netInterestMarginOverYear(), costs = bank.costShareOverYear();
+            boolean losses = lost > Bank.LOSS_WATCH * Bank.BASE_LOSS_RATE, margin = nim < 0, costly = Double.isNaN(costs) || costs > 1;
+            check("what to watch has Credit losses exactly when they are past " + Bank.LOSS_WATCH + " times the base rate" + form, words.contains("Credit losses") == losses, MoneyBench.rate(lost));
+            check("...Interest margin exactly when it is under nothing" + form, words.contains("Interest margin") == margin, MoneyBench.rate(nim));
+            check("...and Costs exactly when they are more than it earns" + form, words.contains("Costs") == costly, String.valueOf(costs));
+            check("...a flagged line is in its figure's colour" + form, !losses || b.tonesOf(MoneyBench.rate(lost)).contains(MoneyBench.WARN), b.tonesOf(MoneyBench.rate(lost)).toString());
+
+            for (String page : doors) {
+                b.open("bank/Overview");
+                if (wide) b.wide();
+                check("the door \"" + page + "\" opens its page" + form, b.pressDoor(page) && ("bank/" + page).equals(b.bankAt()), b.bankAt());
+            }
+            check("the six doors are the six pages behind it" + form, doors.size() == 6, doors.toString());
+            b.open("bank/Overview");
+            if (wide) b.wide();
+            words = b.words();
+            check("the Profit door says the month's profit" + form, words.contains(MoneyBench.money(bank.getNetIncome()) + " this month"));
+            check("...the Lending door what is lent" + form, words.contains(MoneyBench.money(bank.getBook()) + " lent"));
+            check("...and the Funding door what is deposited" + form, words.contains(MoneyBench.money(bank.getDeposits()) + " deposited"));
+
+            Bank.Ladder ladder = bank.ladder(g.getDebtManager().getPolicyRate());
+            check("the ladder's bars say the model's rates: the policy rate, a loan's money, prime and what savers get" + form, words.contains(MoneyBench.rate(ladder.policy()))
+                    && words.contains(MoneyBench.rate(ladder.transfer())) && words.contains(MoneyBench.rate(ladder.prime())) && words.contains(MoneyBench.rate(ladder.savers())),
+                    MoneyBench.rate(ladder.policy()) + " " + MoneyBench.rate(ladder.transfer()) + " " + MoneyBench.rate(ladder.prime()) + " " + MoneyBench.rate(ladder.savers()));
+
+            // The trading desk: docked in the panel, a card of the page's own column wide.
+            if (wide) {
+                check("the trading desk is a card of the wide page's own column, and docks nothing", b.docked() == null && words.contains("ITS TRADING DESK"), String.valueOf(b.docked()));
+            } else {
+                check("the trading desk is docked beside the panel, and is no card of the page", MoneyBench.OVERVIEW_DOCK.equals(b.docked()) && b.dockedWords().contains("ITS TRADING DESK")
+                        && !words.contains("ITS TRADING DESK"), String.valueOf(b.docked()));
+                check("...its figures are the model's: what it holds, this month, the re-mark", b.dockedWords().containsAll(List.of("HOLDS", "THIS MONTH", "RE-MARKED"))
+                        && b.dockedWords().contains(MoneyBench.money(bank.getSecurities())), b.dockedWords().toString());
+            }
+            b.open("bank/Profit");
+            if (wide) b.wide();
+            check("Profit has the desk as a door to the Overview, not as a card, and docks nothing" + form, b.words().contains("ITS TRADING DESK") && b.docked() == null
+                    && b.press("On the Overview") && "bank/Overview".equals(b.bankAt()), b.bankAt());
+            if (wide) b.panel();
+        }
+    }
+
+    /** Lending: four figures, a row a borrower worst first, the worst docked, a row pressed docks its card. */
+    static void lendingRows(Bank bank, BusinessDebtManager credit, String staged) throws Exception {
+        List<String> owing = new ArrayList<>();
+        for (String key : Sectors.KEYS) {
+            if (credit.getPrincipal(key) > 0 || credit.isBorrowingBlocked(key) || bank.getSectorAllowance(key) > 0 || bank.getWrittenOff(key) > 0) owing.add(key);
+        }
+        check("fixture: the borrower in stage 2 is one of the " + owing.size() + " the bank lists", owing.contains(staged), owing.toString());
+        String stance = bank.lendingStance();
+        String says = stance.contains(" - ") ? stance.substring(0, stance.indexOf(" - ")) : stance;
+        String lends = Character.toUpperCase(says.charAt(0)) + says.substring(1).toLowerCase();
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            b.open("bank/Lending");
+            b.unpick();
+            if (wide) b.wide();
+            check("Lending's four figures: ON THE BOOK is the book" + form, MoneyBench.money(bank.getBook()).equals(b.figure("ON THE BOOK")), b.figure("ON THE BOOK"));
+            check("...SET ASIDE is the allowance" + form, MoneyBench.money(bank.getAllowance()).equals(b.figure("SET ASIDE")), b.figure("SET ASIDE"));
+            check("...CREDIT LOSSES is the year's rate" + form, MoneyBench.rate(bank.provisionRateOverYear()).equals(b.figure("CREDIT LOSSES")), b.figure("CREDIT LOSSES"));
+            check("...IT LENDS is the stance's word" + form, lends.equals(b.figure("IT LENDS")), b.figure("IT LENDS"));
+
+            List<String> rows = b.borrowerRows();
+            int shown = wide ? owing.size() : Math.min(owing.size(), MoneyBench.BORROWERS_LISTED);
+            check("the rows are " + (wide ? "every borrower" : "the first " + shown + " of them, the rest folded") + form, rows.size() == shown && owing.containsAll(rows), rows + " of " + owing);
+            check("...the worst first: stage 2, then shut out, then the most leveraged" + form, worstFirst(rows, bank, credit), rows.toString());
+            check("...the borrower in stage 2 is the first row" + form, !rows.isEmpty() && staged.equals(rows.get(0)), rows.toString());
+            for (String key : rows) {
+                List<String> row = b.borrowerRow(key);
+                String chip = credit.isBorrowingBlocked(key) ? "shut" : bank.getStage(key) == 2 ? String.format("stage 2 · %.0f%%", bank.getStageTwoShare(key) * 100) : "stage " + bank.getStage(key);
+                check(key + "'s row has its stage as the model has it, \"" + chip + "\"" + form, row.contains(chip), row.toString());
+                check("...what it pays and over prime, and what it owes the bank" + form, row.contains(MoneyBench.rate(credit.getRate(key)))
+                        && row.contains(MoneyBench.pts(credit.getSpread(key)) + " on prime") && row.contains(MoneyBench.money(credit.getLoanPrincipal(key))), row.toString());
+                double[] bar = b.leverageBar(key);
+                double lev = credit.getLeverage(key);
+                boolean lines = bar != null && Math.abs(bar[0] / bar[1] - Bank.SECTOR_WATCH_LEVERAGE / BusinessDebtManager.INSOLVENCY_TRIGGER) < .03;
+                check("...its leverage bar's two lines stand at the watch line " + Bank.SECTOR_WATCH_LEVERAGE + " and the default point " + BusinessDebtManager.INSOLVENCY_TRIGGER + form, lines,
+                        bar == null ? "no bar" : bar[0] / bar[1] + "");
+                check("...and its fill ends at its leverage " + String.format("%.2f", lev) + form, bar != null && bar[2] * BusinessDebtManager.INSOLVENCY_TRIGGER / bar[1] <= lev + .05
+                        && (lev >= 1.25 * BusinessDebtManager.INSOLVENCY_TRIGGER - 1e-9 || Math.abs(bar[2] * BusinessDebtManager.INSOLVENCY_TRIGGER / bar[1] - lev) < .05), bar == null ? "no bar" : bar[2] + "");
+            }
+
+            // The worst's card: docked beside the panel, a card beside the rows wide; a row pressed docks its own.
+            String title = ", WHAT IT OWES THE BANK";
+            String worst = rows.get(0), other = rows.size() > 1 ? rows.get(1) : null;
+            if (wide) {
+                check("the worst borrower's card is in the page's own column, and docks nothing" + form, b.docked() == null && b.words().contains(worst.toUpperCase(java.util.Locale.ROOT) + title), b.docked() + " " + b.words().stream().filter(w -> w.contains("OWES THE BANK")).toList());
+            } else {
+                check("the worst borrower's card is docked beside the panel" + form, MoneyBench.LENDING_DOCK.equals(b.docked()) && b.dockedWords().contains(worst.toUpperCase(java.util.Locale.ROOT) + title), String.valueOf(b.docked()));
+                check("...its stage on a scale of three: sound, the share of its firms past the line, shut out" + form, b.dockedWords().containsAll(List.of("1 · sound", "3 · shut out",
+                        String.format("2 · %.0f%% of its firms", bank.getStageTwoShare(worst) * 100))), b.dockedWords().toString());
+                check("...what is set aside for it, and its door to its sector" + form, b.dockedWords().contains(MoneyBench.full(bank.getSectorAllowance(worst))) && b.dockedWords().contains("Its sector"),
+                        b.dockedWords().toString());
+            }
+            if (other != null) {
+                check("a row pressed docks its card instead" + form, b.pressBorrower(other) && (wide ? b.words() : b.dockedWords()).contains(other.toUpperCase(java.util.Locale.ROOT) + title)
+                        && !(wide ? b.words() : b.dockedWords()).contains(worst.toUpperCase(java.util.Locale.ROOT) + title), (wide ? b.words() : b.dockedWords()).toString());
+                change(() -> { });
+                check("...and it stays the one docked through a redraw" + form, (wide ? b.words() : b.dockedWords()).contains(other.toUpperCase(java.util.Locale.ROOT) + title));
+            }
+            if (wide) b.panel();
+        }
+    }
+
+    /** Whether rows are in the order stage 2 first, then shut out, then the more leveraged. */
+    static boolean worstFirst(List<String> rows, Bank bank, BusinessDebtManager credit) {
+        for (int i = 0; i + 1 < rows.size(); i++) {
+            String a = rows.get(i), c = rows.get(i + 1);
+            if (bank.getStage(a) != bank.getStage(c)) {
+                if (bank.getStage(a) < bank.getStage(c)) return false;
+                continue;
+            }
+            if (credit.isBorrowingBlocked(a) != credit.isBorrowingBlocked(c)) {
+                if (!credit.isBorrowingBlocked(a)) return false;
+                continue;
+            }
+            if (credit.getLeverage(a) < credit.getLeverage(c) - SAME) return false;
+        }
+        return true;
+    }
+
+    /** The map by credit stage: the switch lights the stage-2 sectors' buildings in amber and puts them out; with none in stage 2 it lights nothing. */
+    static void mapByStage(Bank bank, String staged) throws Exception {
+        b.open("bank/Lending");
+        check("the map is lit by nothing of Lending's until the switch is on", b.pageSet() == null && b.words().contains("Its buildings lit"));
+        check("pressing \"Its buildings lit\" asks the map for a set", b.press("Its buildings lit") && b.pageSet() != null);
+        MapBuildings.Lit set = b.pageSet();
+        java.util.Set<String> two = stageTwo(bank);
+        java.util.Set<Integer> want = new java.util.TreeSet<>(), sound = new java.util.TreeSet<>(), lit = new java.util.TreeSet<>();
+        for (String key : Sectors.KEYS) {
+            MapBuildings.Lit works = MapBuildings.works(g, g.getSectors().byKey(key));
+            if (works != null) for (MapBuildings.Kind k : works.kinds()) (two.contains(key) ? want : sound).add(k.template().getId());
+        }
+        if (set != null) for (MapBuildings.Kind k : set.kinds()) lit.add(k.template().getId());
+        check("...it lights exactly the buildings of the borrowers in stage 2 (" + two + "): all of theirs, none of the sound ones'", set != null && lit.equals(want) && sound.stream().noneMatch(set::has),
+                lit + " against " + want);
+        check("...in amber", set != null && MoneyBench.WARN.equals(set.tone()), set == null ? "none" : set.tone());
+        check("...its title is the map by credit stage", set != null && MoneyBench.CREDIT_TITLE.equals(set.title()), set == null ? "none" : set.title());
+        List<String> legend = b.legendWords();
+        check("the legend says which sectors are lit and that the sound ones are not, and draws no stage 3 (the model has none)", legend.contains(MoneyBench.CREDIT_TITLE)
+                && legend.contains("stage 2: the buildings of " + String.join(", ", two)) && legend.contains("stage 1: the rest, unlit") && legend.stream().noneMatch(w -> w.startsWith("stage 3")),
+                legend.toString());
+        b.open("bank/Profit");
+        check("another page of the bank lights nothing", b.pageSet() == null);
+        b.open("bank/Lending");
+        check("...and Lending lights it again, the switch kept", b.pageSet() != null);
+        check("pressing the switch again puts the set out", b.press("Its buildings lit") && b.pageSet() == null && b.legendWords().isEmpty(), b.legendWords().toString());
+
+        // With no borrower in stage 2 the switch has nothing to light, and says so.
+        change(() -> bank.provide(java.util.Map.of(staged, new double[] {100_000, 1_000_000}), bank.getHouseholdAllowance(), bank.getHouseholdWatchedDebt()));
+        check("fixture: no borrower is in stage 2", stageTwo(bank).isEmpty(), stageTwo(bank).toString());
+        b.open("bank/Lending");
+        check("with no borrower in stage 2 the switch lights nothing, and the page says so", b.press("Its buildings lit") && b.pageSet() == null && b.legendWords().isEmpty()
+                && b.words().contains("no borrower is in stage 2: nothing is lit"), b.words().toString());
+        b.press("Its buildings lit");
+        check("...and put out again it says what it would do", b.pageSet() == null && b.words().contains("lights the buildings of the borrowers in stage 2 on the map"));
+        b.wide();
+        check("wide the switch is not drawn: a page over the map lights nothing", !b.words().contains("Its buildings lit") && b.pageSet() == null);
+        b.panel();
+    }
+
     /* ===== 9. what the bank lent on the families' homes (HO1) ===== */
     static void homes() throws Exception {
         out.println("--- 9. the families' homes are on the pages of the bank ---");
@@ -1300,8 +1532,8 @@ public class MoneyPagesCheck {
         {MoneyBench.GOODS, "Each good's gap", "details ▾  each good's gap"}, {MoneyBench.PARTNERS, "Each nation's money", ""}, {MoneyBench.THE_RATE, "The rule the rate follows", "details ▾  the rule the rate follows"},
         {MoneyBench.RESERVES, "The move this month", "details ▾  the eight over the years"}, {MoneyBench.RESERVES, "The two claims", "details ▾  the two claims"},
         {"trade/nation", "# more goods, and each good's bars", "details ▾  # more goods"}, {"bank/Profit", "the income statement", "details ▾  the income statement"}, {"bank/Balance sheet", "the balance sheet", "details ▾  the balance sheet"},
-        {"bank/Lending", "the businesses one by one", "details ▾  the businesses' bonds it holds"}, {"bank/Lending", "# more businesses owe nothing, have no bonds and are in no trouble", ""},
-        {"bank/Lending", "# more business owes nothing, has no bonds and is in no trouble", ""}, {"bank/Funding", "what is banked", "details ▾  what is banked"},
+        {"bank/Lending", "the businesses one by one", "details ▾  the businesses' bonds it holds"},
+        {"bank/Funding", "what is banked", "details ▾  what is banked"},
         {"bank/Capital & owners", "its capital, against", "details ▾  its capital, against"}, {"bank/Capital & owners", "the order book", ""},
         {"bonds", "All ", ""}};
 

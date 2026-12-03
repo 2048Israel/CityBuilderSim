@@ -56,7 +56,11 @@ final class BankPanel {
             return PanelPieces.head(places, Kept.scope("central-figures", () -> PanelPieces.figures(CentralBankScreen.capitals(bank.central.figures()))),
                     Kept.scope("central-strip", bank.central::strip), bank.central.bookTabs());
         }
-        return PanelPieces.head(places, Kept.scope("figures", () -> PanelPieces.figures(figures())),
+        // The Overview's four figures are the page's own, under its verdict (UX22), and Lending has four of its own: each a scope keyed by what it draws.
+        Node figures = bank.bankArea == null ? null
+                : bank.lendingOpen() ? Kept.scope("lending-figures", () -> PanelPieces.figures(bank.lendingFigures()))
+                : Kept.scope("figures", () -> PanelPieces.figures(figures()));
+        return PanelPieces.head(places, figures,
                 Kept.scope("strip", () -> Pieces.chipStripSaying(BankScreen.CHIPS, SAYS, null,
                         bank.bankArea == null ? BankScreen.OVERVIEW : bank.bankPage, Palette.SIZE_LABEL, bank::pick)),
                 bank.switched() ? Kept.scope("views", () -> PanelPieces.tabs(new String[] {StatementView.SUMMARY, StatementView.STATEMENT},

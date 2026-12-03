@@ -533,6 +533,123 @@ public final class MoneyBench {
 
     public String bondTitle(int id) { return FinanceSheets.bondName(g.getBondMarket().bond(id)).toUpperCase(java.util.Locale.ROOT); }
 
+    /* ----- the commercial bank's Overview and Lending (UX22) ----- */
+
+    /** The verdict's chip and the gauge's figure, as the page says them. */
+    public static String stanceWord(ham.citybuildersim.Bank bank) { return BankScreen.stanceWord(bank); }
+    public static String capital(ham.citybuildersim.Bank bank) { return BankScreen.capitalFigure(bank); }
+
+    /** A spread over prime as a borrower's row says it: "+2.06 pts". */
+    public static String pts(double spread) { return BankScreen.pts(spread); }
+
+    /** The most borrowers the panel lists one by one, and how a leverage reads in a row. */
+    public static final int BORROWERS_LISTED = BankScreen.BORROWERS_LISTED;
+    public static final String OVERVIEW_DOCK = BankScreen.OVERVIEW_DOCK, LENDING_DOCK = BankScreen.LENDING_DOCK, CREDIT_TITLE = BankScreen.CREDIT_TITLE;
+
+    /** The sectors' names, in the order Lending's rows are drawn in: a row is a box with a click, its second child the name over what it says. */
+    public List<String> borrowerRows() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            every(frame.ui.frame.sheet, n -> { String key = rowKey(n); if (key != null) out.add(key); });
+            return out;
+        });
+    }
+
+    /** The key of the borrower a node is the row of, or null for any other node. */
+    private static String rowKey(Node n) {
+        return n instanceof javafx.scene.layout.HBox h && h.getOnMouseClicked() != null && h.getChildren().size() == 5
+                && h.getChildren().get(1) instanceof javafx.scene.layout.VBox who && !who.getChildren().isEmpty()
+                && who.getChildren().get(0) instanceof Labeled l ? l.getText() : null;
+    }
+
+    private Node rowOf(String key) {
+        Node[] at = {null};
+        every(frame.ui.frame.sheet, n -> { if (at[0] == null && key.equals(rowKey(n))) at[0] = n; });
+        return at[0];
+    }
+
+    /** Every word of one borrower's row, in order; empty with none. */
+    public List<String> borrowerRow(String key) throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            Node row = rowOf(key);
+            if (row != null) every(row, n -> { if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText()); });
+            return out;
+        });
+    }
+
+    /** The borrower picked on Lending forgotten: the worst is the one docked again. */
+    public void unpick() throws Exception { act(() -> frame.ui.bankScreen.borrowerPicked = null); }
+
+    /** A borrower's row pressed; false with none. */
+    public boolean pressBorrower(String key) throws Exception {
+        boolean[] done = {false};
+        act(() -> {
+            Node row = rowOf(key);
+            if (row == null) return;
+            Bounds box = row.getLayoutBounds();
+            javafx.event.Event.fireEvent(row, new MouseEvent(MouseEvent.MOUSE_CLICKED, box.getCenterX(), box.getCenterY(), 0, 0, MouseButton.PRIMARY, 1,
+                    false, false, false, false, false, false, false, true, false, true, null));
+            done[0] = true;
+        });
+        return done[0];
+    }
+
+    /**
+     * A borrower's leverage bar as it is laid: where its two lines stand and where its fill ends, each as a share of the bar's track
+     * ({the watch line, the default point, the fill}); null with no bar there.
+     */
+    public double[] leverageBar(String key) throws Exception {
+        return FollowBench.fx(() -> {
+            Node row = rowOf(key);
+            Pieces.SegmentBar[] bar = {null};
+            if (row != null) every(row, n -> { if (bar[0] == null && n instanceof Pieces.SegmentBar s) bar[0] = s; });
+            if (bar[0] == null || bar[0].getChildren().size() < 5) return null;
+            bar[0].applyCss();
+            bar[0].layout();
+            List<Node> kids = bar[0].getChildren();
+            double track = ((javafx.scene.layout.Region) kids.get(0)).getWidth();
+            javafx.scene.layout.Region watch = (javafx.scene.layout.Region) kids.get(kids.size() - 2), point = (javafx.scene.layout.Region) kids.get(kids.size() - 1),
+                    fill = (javafx.scene.layout.Region) kids.get(1);
+            return new double[] {(watch.getLayoutX() + watch.getWidth() / 2) / track, (point.getLayoutX() + point.getWidth() / 2) / track, fill.getWidth() / track};
+        });
+    }
+
+    /** A door of the Overview's six pressed, by its page's name: the card whose second row says it, and has the click; false with none. */
+    public boolean pressDoor(String page) throws Exception {
+        boolean[] done = {false};
+        act(() -> {
+            Node[] at = {null};
+            every(frame.ui.frame.sheet, n -> {
+                if (at[0] == null && n instanceof javafx.scene.layout.VBox v && v.getOnMouseClicked() != null && v.getChildren().size() > 1
+                        && v.getChildren().get(1) instanceof Labeled l && page.equals(l.getText())) at[0] = v;
+            });
+            if (at[0] == null) return;
+            Bounds box = at[0].getLayoutBounds();
+            javafx.event.Event.fireEvent(at[0], new MouseEvent(MouseEvent.MOUSE_CLICKED, box.getCenterX(), box.getCenterY(), 0, 0, MouseButton.PRIMARY, 1,
+                    false, false, false, false, false, false, false, true, false, true, null));
+            done[0] = true;
+        });
+        return done[0];
+    }
+
+    /** What the page on show asks the map to light (MapCards.pageSet()), or null with nothing. */
+    public ham.citybuildersim.MapBuildings.Lit pageSet() throws Exception { return FollowBench.fx(() -> frame.ui.frame.cards.pageSet()); }
+
+    /** What the map has lit now (MapCards.lit()), or null with nothing. */
+    public ham.citybuildersim.MapBuildings.Lit lit() throws Exception { return FollowBench.fx(() -> frame.ui.frame.cards.lit()); }
+
+    /** Every word of the map's legend, in order; empty while it is not shown. */
+    public List<String> legendWords() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            if (PagePictures.shown(frame.ui.frame.cards.legend)) {
+                every(frame.ui.frame.cards.legend, n -> { if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText()); });
+            }
+            return out;
+        });
+    }
+
     /** Every word of the page under the Bank's switch, in order: its figures, its chips and its cards, without the head and the switch's own three names. */
     public List<String> pageWords() throws Exception {
         return FollowBench.fx(() -> {
