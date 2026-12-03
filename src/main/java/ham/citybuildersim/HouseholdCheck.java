@@ -1508,6 +1508,8 @@ public class HouseholdCheck {
 
         whatItSpendsAnswersTheRealRate();
         theCommuteByRow();
+        theFeesByPart();
+        monthsOfCover();
 
         System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -1802,4 +1804,152 @@ public class HouseholdCheck {
         }
         assertTrue("the commute is paid out of the waterfall like the clinic's fee", waterfall && fuelSettled > 0);
     }
+
+    /* ===== THE FEES BY PART (UX20, docs/queue/UX20.md 7) =====
+       statementFor() charges seven parts inside its fees and the opened statement printed five, so its lines did not
+       foot (UX19A's CHECK: $142.4k of lines over a printed $139k left, the big city's unskilled single adult). The
+       fixture is a town that pays every part - care and school fees, the fares, the drivers' fuel, the interest, the
+       bank's fee, the homes' lamp oil and coal (R0c) and the parking bays (RES4) - so the two parts the page left out
+       are there to be missed. */
+
+    /** The fee fixture's bills for the unskilled row, in the game's thousands: each part's whole, split by the accounts' own rules. */
+    static final double FEE_CARE = 30, FEE_TUITION = 12, FEE_FARES = 25, FEE_FUEL = 40, FEE_INTEREST = 18, FEE_BANK = 6,
+            FEE_HOME_FUEL = 21, FEE_PARKING = 15;
+
+    /** The flatshare town's books with every fee part charged to its unskilled row. */
+    static HouseholdAccounts feeBooks(FamilyModel town) {
+        int un = PayTier.UNSKILLED.ordinal();
+        int rows = HouseholdAccounts.RETIRED + 1;
+        double earners = 0, households = 0, people = 0;
+        for (FamilyStructure s : FamilyStructure.values()) {
+            if (s.isRetired()) continue;
+            double n = town.get(s, PayTier.UNSKILLED);
+            earners += n * s.earners();
+            households += n;
+            people += n * s.size();
+        }
+        double gross = earners * FLATSHARE_TAKE_HOME / (1 - FLATSHARE_TAX);
+        double[] wages = new double[PayTier.values().length], tax = new double[PayTier.values().length];
+        wages[un] = gross;
+        tax[un] = gross * FLATSHARE_TAX;
+        double[] peopleRow = new double[rows], homesRow = new double[rows], interestRow = new double[rows], doorsRow = new double[rows];
+        peopleRow[un] = people;
+        homesRow[un] = households;
+        interestRow[un] = FEE_INTEREST;
+        doorsRow[un] = households;
+        double[] riders = new double[Household.ROWS], drivers = new double[Household.ROWS], bank = new double[Household.ROWS];
+        riders[un] = people;
+        drivers[un] = earners;
+        bank[un] = FEE_BANK;
+        HouseholdAccounts books = new HouseholdAccounts();
+        books.setTransitFares(FEE_FARES);
+        books.setCommute(FEE_FUEL, riders, drivers);
+        books.setHomeFuel(FEE_HOME_FUEL, 0);
+        books.setTypedParking(r -> r == un ? FEE_PARKING : 0);
+        books.refresh(gross, tax[un], FLATSHARE_RENT * households, FLATSHARE_BASKET * people, 0, 0, FEE_CARE,
+                FEE_TUITION, FEE_INTEREST, (long) people, (long) earners, (long) earners);
+        books.updateByTier(wages, tax, peopleRow, homesRow, null, interestRow, doorsRow);
+        books.setAccountFees(bank);
+        return books;
+    }
+
+    static void theFeesByPart() {
+        System.out.println("\n--- the fees by part: every part statementFor() charges, printed, and the statement foots (UX20) ---");
+        FamilyModel town = flatshareTown();
+        HouseholdAccounts books = feeBooks(town);
+        int un = PayTier.UNSKILLED.ordinal();
+        for (FamilyStructure shape : new FamilyStructure[] { FamilyStructure.SINGLE_ADULT, FamilyStructure.SHARED_ADULTS }) {
+            if (town.get(shape, PayTier.UNSKILLED) <= 0) continue;
+            HouseholdAccounts.Statement s = books.statementFor(town, shape, PayTier.UNSKILLED);
+            HouseholdAccounts.FeeParts f = books.feePartsFor(shape, PayTier.UNSKILLED);
+            String who = shape.getLabel().toLowerCase();
+            assertTrue("fixture (" + who + "): every one of the seven parts is charged",
+                    f.careAndSchool() > 0 && f.fares() > 0 && f.fuel() > 0 && f.interest() > 0 && f.bankFees() > 0
+                            && f.homeFuel() > 0 && f.parking() > 0);
+            close("the seven parts come to the fees statementFor() charges (" + who + ")", f.total(), s.fees(), 1e-5);
+            close("...so the statement's printed lines foot to its left over", s.income() - s.tax() - s.rent() - s.shopping()
+                    - f.careAndSchool() - f.fares() - f.fuel() - f.interest() - f.bankFees() - f.homeFuel() - f.parking(), s.left(), 1e-5);
+            double fivePrinted = f.careAndSchool() + f.fares() + f.fuel() + f.interest() + f.bankFees();
+            assertTrue("...where the five the page printed before UX20 left the homes' fuel and the bays out (" + who + ")",
+                    s.fees() - fivePrinted > f.homeFuel() + f.parking() - 1e-5 && f.homeFuel() + f.parking() > 1e-5);
+            close("each part is its rate: the homes' fuel one door's share of the row's", f.homeFuel(), books.rowHomeFuelPerDoor(un), 1e-9);
+            close("...the bays one household's share of the row's", f.parking(), FEE_PARKING / books.getRowHouseholds(un), 1e-9);
+            close("...the fares a head of the row's, times the household's heads", f.fares(), shape.size() * books.rowFaresPerHead(un), 1e-9);
+            close("...the fuel the same", f.fuel(), shape.size() * books.rowFuelPerHead(un), 1e-9);
+            close("...care and school the city's a head", f.careAndSchool(), shape.size() * books.careAndSchoolPerHead(), 1e-9);
+            close("...the interest the row's a household", f.interest(), books.interestPerHousehold(PayTier.UNSKILLED), 1e-9);
+            close("...and the bank's fee the row's a household", f.bankFees(), books.accountFeePerHousehold(PayTier.UNSKILLED), 1e-9);
+
+            Sankey flow = HouseholdFlow.of(books, town, shape, PayTier.UNSKILLED);
+            assertTrue("the household's flow foots at every node and refuses nothing (" + who + ")", flow.foot().isEmpty() && flow.refused().isEmpty());
+            close("...its closing band is the statement's left over", HouseholdFlow.left(flow), s.left(), 1e-5);
+            close("...its fees node splits into the seven parts", flow.out(HouseholdFlow.FEES), s.fees(), 1e-5);
+            close("...the homes' fuel a band of its own", flow.in(HouseholdFlow.HOME_FUEL), f.homeFuel(), 1e-9);
+            close("...and the bays", flow.in(HouseholdFlow.PARKING), f.parking(), 1e-9);
+        }
+        // Without the two bills the parts are the five, and the fees as they were (the old sum, to the cent).
+        HouseholdAccounts plain = flatshareBooks(town, FLATSHARE_TAKE_HOME);
+        HouseholdAccounts.FeeParts none = plain.feePartsFor(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED);
+        assertTrue("a town that pays no home fuel and leases no bay has neither part", none.homeFuel() == 0 && none.parking() == 0);
+        close("...and its parts still come to its fees", none.total(),
+                plain.statementFor(town, FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED).fees(), 1e-5);
+
+        // A tier's flow, every household of it, from the accounts' rows: foots, and its fees are the row's seven parts.
+        Sankey tier = HouseholdFlow.ofTier(books, un);
+        assertTrue("the tier's flow foots and refuses nothing", tier.foot().isEmpty() && tier.refused().isEmpty());
+        close("...its wages are the row's", tier.out(HouseholdFlow.WAGES), books.getRowWages(un), 1e-5);
+        close("...and its fees the row's parts together", tier.in(HouseholdFlow.FEES), books.getRowFuel(un) + books.getRowFares(un)
+                + books.getRowHealthcare(un) + books.getRowTuition(un) + books.getRowAccountFees(un) + books.getRowInterest(un)
+                + books.getRowHomeFuel(un) + books.getRowParking(un), 1e-5);
+        close("...the bays' part is the row's bill", books.getRowParking(un), FEE_PARKING, 1e-9);
+
+        // A household short in the month: the closing band comes in from "short", and is the statement's left below nothing.
+        FamilyModel poor = flatshareTown();
+        HouseholdAccounts tight = feeBooks(poor);
+        tight.updateByTier(new double[PayTier.values().length], new double[PayTier.values().length],
+                rowOf(un, poorPeople(poor)), rowOf(un, poorHomes(poor)), null, null, rowOf(un, poorHomes(poor)));
+        HouseholdAccounts.Statement shortS = tight.statementFor(poor, FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED);
+        assertTrue("fixture: a household with no wage ends the month short", shortS.left() < 0);
+        Sankey shortFlow = HouseholdFlow.of(tight, poor, FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED);
+        assertTrue("...its flow draws the shortfall as a closing band in, and no left over",
+                shortFlow.node(HouseholdFlow.SHORT) != null && shortFlow.node(HouseholdFlow.LEFT) == null);
+        close("...whose figure is the statement's left over", HouseholdFlow.left(shortFlow), shortS.left(), 1e-5);
+    }
+
+    static double[] rowOf(int row, double v) { double[] a = new double[HouseholdAccounts.RETIRED + 1]; a[row] = v; return a; }
+    static double poorPeople(FamilyModel t) { double p = 0; for (FamilyStructure s : FamilyStructure.values()) if (!s.isRetired()) p += t.get(s, PayTier.UNSKILLED) * s.size(); return p; }
+    static double poorHomes(FamilyModel t) { double h = 0; for (FamilyStructure s : FamilyStructure.values()) if (!s.isRetired()) h += t.get(s, PayTier.UNSKILLED); return h; }
+
+    static void close(String label, double actual, double expected, double within) {
+        boolean ok = Math.abs(actual - expected) <= within;
+        if (!ok) fails++;
+        System.out.printf("%-54s %13.6f  expected %13.6f  %s%n", label, actual, expected, ok ? "OK" : "FAIL");
+    }
+
+    /* ===== MONTHS OF COVER (UX20, docs/queue/UX20.md 7) =====
+       What a matrix cell's households have put by over the month's shortfall: HouseholdBalance.monthsOfCover() against
+       the division it replaces, from both sides of nothing left. */
+    static void monthsOfCover() {
+        System.out.println("\n--- months of cover: what a cell has put by, over what its month is short (UX20) ---");
+        FamilyModel town = flatshareTown();
+        HouseholdAccounts covered = flatshareBooks(town, FLATSHARE_TAKE_HOME);
+        HouseholdBalance bal = new HouseholdBalance();
+        Household c = bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED);
+        c.households = 100; c.savings = 3;
+        double left = covered.statementFor(town, FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED).left();
+        assertTrue("fixture: a basket paid and a home not, the single adult is short", left < 0);
+        close("a short cell's cover is its savings a household over the shortfall",
+                bal.monthsOfCover(town, covered, FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED), 3 / -left, 1e-9);
+        c.savings = 0;
+        close("...nothing put by is no month", bal.monthsOfCover(town, covered, FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED), 0, 0);
+        HouseholdAccounts rich = flatshareBooks(town, FLATSHARE_RENT + FLATSHARE_BASKET + 1);
+        assertTrue("fixture: a wage a dollar over a home and a basket leaves something",
+                rich.statementFor(town, FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED).left() > 0);
+        assertTrue("...and a cell never short is infinite cover, \"never short\"",
+                bal.monthsOfCover(town, rich, FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED) == Double.POSITIVE_INFINITY);
+        c.households = 0;
+        assertTrue("...and a cell nobody lives in has no figure",
+                Double.isNaN(bal.monthsOfCover(town, covered, FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED)));
+    }
+
 }

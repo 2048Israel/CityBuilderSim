@@ -1216,6 +1216,26 @@ public class HouseholdBalance {
     }
 
     /**
+     * Months of cover (UX20, docs/queue/UX20.md 7): what a matrix cell's households have put by, per household
+     * across stagesOf(), over the month's shortfall its statement shows (HouseholdAccounts.statementFor()'s left
+     * over, below nothing). Infinity for a cell that is never short (left over at or above nothing), NaN for a
+     * cell nobody lives in, 0 for one short with nothing put by. Reads; changes nothing. WHY: Household money's
+     * "months of cover" view of the matrix wants how long a short cell can carry on, and a screen that divided
+     * savings by the shortfall itself would be the arithmetic the page is not allowed to keep.
+     */
+    public double monthsOfCover(FamilyModel families, HouseholdAccounts accounts, FamilyStructure shape, PayTier tier) {
+        double homes = 0, putBy = 0;
+        for (Household c : stagesOf(shape, tier)) {
+            homes += c.households();
+            putBy += c.households() * c.savings();
+        }
+        if (!(homes > 0)) return Double.NaN;
+        double left = accounts.statementFor(families, shape, tier).left();
+        if (left >= 0) return Double.POSITIVE_INFINITY;
+        return Math.max(0, putBy / homes) / -left;
+    }
+
+    /**
      * A retired shape's cells, one for each tier its people retired from, in
      * tier order (HS1: there was one cell a shape, cell(shape), until the
      * retired kept their former tier). A row of the screens is their sum.

@@ -105,6 +105,18 @@ public final class GovernmentView {
         return within ? held : bandFor(years);
     }
 
+    /**
+     * The month's result without what is not a tax (UX20, docs/queue/UX20.md 7, mockup 9's "without the lines that are
+     * not tax"): what the taxes took in (BudgetLines.taxes()) less everything paid out (NationalAccounts.getTotalExpenses()),
+     * so neither the non-tax lines (the central bank's profit, the services' charges, the fund's transfer) nor the gains
+     * the balance carries and no cash paid. WHY: the overview said the surplus leans on the remittance in words worked
+     * out by the reader; the figure is the model's now. Equals getBalance() less BudgetLines.notTaxes() and the gains.
+     */
+    public double withoutNonTax() {
+        NationalAccounts na = game.getEconomyManager().getNationalAccounts();
+        return BudgetLines.taxes(na) - na.getTotalExpenses();
+    }
+
     public boolean buybackAvailable() { return advice().paper != null; }
     public Debt buybackDebt() { return advice().paper; }
     public double buybackMonthlySaving() { return advice().coupon; }

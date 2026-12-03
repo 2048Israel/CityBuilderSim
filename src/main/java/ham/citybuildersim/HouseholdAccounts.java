@@ -554,6 +554,8 @@ public class HouseholdAccounts {
     /** RES4: the row's total parking bill in a live city (the bays its households lease); a bare accounts fixture pays none. */
     private java.util.function.IntToDoubleFunction typedParking = r -> 0;
     public void setTypedParking(java.util.function.IntToDoubleFunction parking) { typedParking=parking; }
+    /** ...and what the row's households paid for their bays this month (UX20: a tier's flow), nothing where none is leased or it is not a number. */
+    public double getRowParking(int row) { double p = typedParking.applyAsDouble(row); return p > 0 ? p : 0; }
     private final double[] rowShopping  = new double[ROWS];
     private final double[] rowPeople    = new double[ROWS];
     private final double[] rowHouseholds = new double[ROWS];
@@ -1096,6 +1098,36 @@ public class HouseholdAccounts {
         Statement s = statementFor(families, shape, tier);
         double homes = families == null || !stage.forms(shape) ? 0 : families.get(shape, tier, stage);
         return new Statement(homes, s.people(), s.income(), s.tax(), s.rent(), s.fees(), s.shopping(), s.left());
+    }
+
+    /**
+     * What one household's fees are made of (UX20, docs/queue/UX20.md 7): the seven parts statementFor() adds
+     * into {@link Statement#fees()}, each from the same per-unit rate it charges. All in the game's thousands.
+     *
+     * <p>WHY. The opened statement printed five of them (care and school, the fares, the fuel to work, the interest,
+     * the bank's fee) and statementFor() charges seven: the homes' lamp oil and coal (R0c) and the bays the
+     * households lease (RES4) were in the fees and on no line, so the big city's unskilled single adult's lines left
+     * $142.4k over a printed $139k (UX19A's CHECK). The screen worked the five out itself; it reads the seven here.
+     */
+    public record FeeParts(double careAndSchool, double fares, double fuel, double interest, double bankFees,
+                           double homeFuel, double parking) {
+        /** The parts together: statementFor()'s fees, within the rounding of adding them in another order. */
+        public double total() { return careAndSchool + fares + fuel + interest + bankFees + homeFuel + parking; }
+    }
+
+    /**
+     * One household's fees by part, for a shape at a tier: statementFor()'s divisions, the same rates and the same
+     * conditions (the homes' fuel only when its row paid any, the bays only when they cost anything), nothing new
+     * allocated. Changes nothing: statementFor() is as it was, and this reads what it reads.
+     */
+    public FeeParts feePartsFor(FamilyStructure shape, PayTier tier) {
+        double people = shape.size();
+        int t = tier.ordinal();
+        double homes = rowHouseholds[t];
+        double homeFuel = rowHomeFuel[t] > 0 ? rowHomeFuelPerDoor(t) : 0;
+        double parking = rowHouseholds[t] > 0 ? typedParking.applyAsDouble(t) / rowHouseholds[t] : 0;
+        return new FeeParts(people * careAndSchoolPerHead(), people * rowFaresPerHead(t), people * rowFuelPerHead(t),
+                homes > 0 ? rowInterest[t] / homes : 0, homes > 0 ? rowAccountFees[t] / homes : 0, homeFuel, parking > 0 ? parking : 0);
     }
 
     public double getRowWages(int row)      { return rowWages[row]; }
