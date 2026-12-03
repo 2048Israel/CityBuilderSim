@@ -234,12 +234,13 @@ public final class BankRulesCheck {
         WindowFixture sound = deferredWindow();
         Bank solvent = sound.bank(); CentralBank lender = sound.window();
         double principal = lender.getAdvancesToBank();
-        solvent.rules().set(BankRules.Dial.WINDOW_LIMIT, (principal + 1) / solvent.windowCollateral());
+        // BWP1: its 80 is past due, so the bill carries OC10 4.2's increment on it and the spare collateral is 2.
+        solvent.rules().set(BankRules.Dial.WINDOW_LIMIT, (principal + 2) / solvent.windowCollateral());
         solvent.fundToCover(.10, lender.getWindowDeferred(), principal);
         double bill = solvent.getWindowFundingCost();
         double collected = lender.chargeWindow(bill); solvent.payWindowInterest(collected);
         check("a sound bank with adequate spare collateral can refinance its whole interest bill",
-                solvent.equity() > 0 && bill > 0 && bill < 1 && collected == bill
+                solvent.equity() > 0 && bill > 0 && bill < 2 && collected == bill
                         && lender.getWindowInterestDue() == 0 && lender.getAdvancesToBank() == principal + bill
                         && lender.getAdvancesToBank() <= solvent.windowCreditLimit() && lender.m0() == 0
                         && lender.getIssued() == lender.getRetired());
@@ -322,7 +323,7 @@ public final class BankRulesCheck {
         for (BankRules.Dial dial : BankRules.Dial.values())
             g.getBank().rules().set(dial, dial.min + (dial.max - dial.min) * .4);
         Bank b = g.getBank();
-        b.refresh(1, 1, 0, 20, 0, 0);
+        b.refresh(1, 1, 0, 40, 0, 0);   // BFW1: solvent, so the market lends it the foreign tranche the save must carry
         b.setCash(-30);
         b.setForeignFundingRate(.08);
         g.getCentralBank().settleWindow(b.windowFunding());
@@ -1377,7 +1378,7 @@ public final class BankRulesCheck {
         b.setGovernmentCollateral(null);
 
         out.println("--- 2. the equity desk has a stable cash budget ---");
-        b.setCash(-2_000);
+        b.setCash(-1_700);   // BFW1: solvent, so foreign lenders still fund its desk (an insolvent one's they refuse: WholesaleFundingCheck 3)
         double before = b.windowCollateral();
         b.markSecurities(600);
         check("equity adds no eligible collateral", b.windowCollateral() == before);

@@ -1,0 +1,240 @@
+# LE1 notes: the commercial bank's three (LE1 with BFW1 and BWP1)
+
+Built 2026-12-02 by LE1 (Claude, Opus), branch `batch/LE1` cut from main at fda9674de (0.9.257).
+Three rows, in order, each caused on main first:
+
+- **LE1**: the bank's borrowers and connected groups are named before a large-exposure limit is held
+  against Tier 1 (`LargeExposures`, `BankRules.Dial.LARGE_EXPOSURE`, off by default).
+- **BFW1**: foreign lenders price the bank's own credit (`Bank.wholesaleSpread()`), the term money
+  is a twelve-month ladder with a locked rate, and the market closes to an insolvent bank or one in
+  resolution.
+- **BWP1**: window principal past its due tranche bears OC10 4.2's 500bp increment, once
+  (`Bank.getWindowPastDueCost()`).
+
+Design calls are marked ★.
+
+## LE1: borrowers before the limit
+
+### Cause on main
+
+Main has no limit and no borrowers. Its books name an industry (`BusinessDebt.sector`), so neither a
+firm nor a group can be held to anything. Measured with the new ledger reading main's behaviour (the
+dial off, `LargeExposureCheck`):
+
+- **Repeated tickets:** 17 tickets of 50,000 to Automotive took its largest firm to 250,000 and its
+  book to 849,080, and nothing refused them (section 3's bare ledger, Tier 1 1,000,000).
+- **A linked pair:** with the dial off, Freeport-McMoRan's mine and refinery owed past 25% of Tier 1
+  together, while each was under it (section 4).
+- **A played city:** in a city played 120 months with the dial off, the largest borrower reached
+  0.0302 of Tier 1 (Luxury Retail's #1, month 115), against Basel's 0.25. The default city never comes
+  near the limit, so the dial being off by default loses no realism in an ordinary game.
+
+### The law (LEX)
+
+- **The limit:** 25% of Tier 1 (LEX20.1).
+- **A large exposure:** 10% of Tier 1 or more (LEX10.8); the ledger's `largest(n)` reads it for a
+  later screen.
+- **A connected group is one counterparty:** by control, more than 50% of voting rights (LEX10.9,
+  LEX10.12), or by economic interdependence (LEX10.16, LEX10.18).
+- **Sovereigns are exempt** (LEX30.31). An insured mortgage is substituted to its guarantor, the
+  sovereign, by credit risk mitigation (LEX30.14).
+- **Off-balance-sheet items** take credit conversion factors (LEX30.6). The model has no undrawn
+  commitments, so the rule has nothing to read.
+
+### Design
+
+- ★ **The premise:** each industry's debt is owed by its firms in proportion to their sizes, from the
+  Census 2017 concentration tables (EC1700SIZECONCEN, CR4 by NAICS). The four largest firms take the
+  CR4 split as Zipf's law sizes them (Axtell 2001, Science 293: 12/25, 6/25, 4/25 and 3/25 of the
+  CR4). The rest of the industry is one borrower, its largest no bigger than a fifth of the fourth.
+  - Agriculture has CR4 0 (USDA counts 1.9 million farms).
+  - Forestry is set so its largest owner is 2% of the industry.
+  - The table is `LargeExposures.INDUSTRIES`, with the source on each row.
+- ★ **Identity through renewal, refinancing and partial default:** each industry keeps every firm's
+  held fraction of its debt. The fractions drift only when the gate refuses one firm its part: a
+  booking is split by water-filling (Σ min(d_i·T, h_i)) and booked before the instrument enters the
+  book. A renewal or refinancing re-lends the same industry and keeps the fractions. A partial
+  default writes the industry down pro rata. No ticket or building count makes a new borrower.
+- ★ **Groups by control,** from 10-K evidence, `LargeExposures.LINKS`:
+  - Cleveland-Cliffs: Mining #1 and Heavy Industry #1.
+  - Freeport-McMoRan: Copper Mining #1 and Copper Refining #1.
+  - Weyerhaeuser: Forestry #1 and Wood Products #1.
+  - ExxonMobil: Oil #1 and Refining #3.
+
+  Two firms nothing links are not added.
+- ★ **Every instrument is one exposure:** the uninsured business principal plus the bank's corporate
+  bonds at cost (`Game.bankExposureOf`). The city's paper and insured mortgages are exempt.
+- ★ **Off by default** (`LARGE_EXPOSURE_DEFAULT = 0`, reads "Off"), as Bank's "NO LARGE-EXPOSURE
+  LIMIT, AND THAT IS DECIDED" records. The dial is appended to BankRules' saved order and appears on
+  the shared pane (BankRulesPane and CentralDials list every dial); no screen was redrawn.
+- ★ **The gate before every door,** so nobody spends what the limit refuses:
+  - The shortfall loan is resized, with the reason kept (`ShortReason.LARGE_EXPOSURE`).
+  - The project door refuses a project past the whole industry's room (`canFundProject`); the
+    builder's `consider()` halving finds a size that fits.
+  - An interim loan past the limit is refused (`INTERIM_LARGE_EXPOSURE`) and goes to the backstop.
+  - The bond desk's take, at issue and at a secondary bid, is cut to the room.
+  - The part a shortfall desk refuses may go to bonds, whose bank take is gated too.
+- **The dial off keeps the trace exact:** the BondMarket gates check `applies()`, and `book()`
+  returns early with no held entry.
+
+### The check
+
+`LargeExposureCheck`: 78 assertions, green. Sections:
+
+1. The premise.
+2. Off by default.
+3. Repeated tickets.
+4. Linked firms.
+5. Every instrument; the sovereign exempt.
+6. Every door's gate. The dial is set just under Freight's largest firm, at 0.000005 of a Tier 1 of
+   1,147.07.
+7. The save, including a save without the key, which reads the size shares.
+8. Audited months with the limit binding: it refused something in 4 of 12 months, 18.10 in all, with
+   money exact (`BankRulesCheck.moneyExact`).
+
+Not asserted: the secondary bond bid's gate (`BondMarket.postBank`). It is the same call as at issue,
+and the city's played bond book was too thin to reach it.
+
+## BFW1: the bank's own wholesale credit
+
+### Cause on main
+
+`target/probe/ham/citybuildersim/BfwProbe.java` ran on main's classes (312fe09f8, which equals main for
+funding).
+
+- **No spread:** a bare bank's foreign rate was the 7.00% quote at capital ratios of 0.1211, 0.0234 and
+  0.0039, against a target of 0.1050.
+- **New money to a failed bank:** a bank in resolution, 126 short, asked for 50 more. The stock went
+  from 1,100 to 1,150, all of it new money.
+- **Default cities:** 24 Random cities (button unpressed, 120 months each) had no resolution month
+  and no month under target. The foreign stock is rare; seeds 0 and 22 carry one. So in a default
+  game, what moves the trace is the ladder, not the spread or the closure.
+
+### The law
+
+- **Capital and funding cost:**
+  - Schmitz, Sigmund and Valderrama (IMF WP/17/116): about 105bp less funding cost per point of
+    regulatory capital ratio, stronger at low capital.
+  - Gambacorta and Shin: about 4bp on the average cost of all debt per point of equity to assets.
+- **Resolution:** FSB Key Attributes 4.3, the stay on early termination. SVB and Credit Suisse lost
+  market funding as their capital came into doubt.
+- **Term:** the Bank of England puts the average maturity of wholesale funding at 3-5 years.
+
+### Design
+
+- ★ **The spread:** `WHOLESALE_CAPITAL_SPREAD` (1.05) × min(target, max(0, capitalTarget −
+  capitalRatio)).
+  - There is none at or over target. The sovereign's local quote already carries the city's spread,
+    and a healthy bank's trace does not move.
+  - At no capital it is the whole target's worth: about 11 points at a 10.5% target, the region of
+    Credit Suisse's CDS in March 2023.
+  - It is measured on the risk-weighted ratio, the measure the IMF study uses, not the leverage
+    ratio.
+- ★ **Term, not monthly repricing.** A twelve-month ladder, the term the NSFR reading already assumes:
+  - A twelfth falls due each month, set at `startMonth`, and is rolled at the month's offer at the
+    first settle.
+  - New money is struck at the offer.
+  - A repayment takes the falling tranche first, then the rest pro rata, and leaves the locked
+    average where it was.
+  - The statements name it "Term wholesale borrowing abroad".
+- ★ **Closed while insolvent or in resolution** (`isInsolvent()`):
+  - The stock never rises, and the refused rise is `getWholesaleRefused()`.
+  - The stock may fall as the bank repays. The stay forbids new money, not repayment.
+  - The falling tranche is held over at its own rate.
+  - Interest is still charged. Nothing owed is erased.
+- ★ **The window takes what the market refuses,** against its collateral and no further. When closed,
+  `windowFunding()` asks for need − max(securities, the stock held). The collateral ceiling is the
+  existing one, so this is no unlimited replacement. Central banks do lend to a bank in resolution
+  against collateral: the Bank of England's resolution liquidity, and the Fed's lending to the 2023
+  bridge banks.
+  - Past the collateral the bank has no lender. That part stays in its net position (the sheet's
+    "Net funding outside settled wholesale" line) until the resolution's capital or the book's
+    run-off repays it.
+  - Money conserves to the cent, as the audit's bank pool carries it.
+  - In automatic resolution this lasts one settle, because the second settle, after
+    `resolveIfAutomatic`, finds a recapitalised bank.
+- ★ **The bank's own spending when the market will not supply the gap:**
+  - A closed bank already lends nothing: `capacity()`, `homeRoom()` and the doors read
+    `inResolution` or `isInsolvent()`.
+  - Its equity desk is held by capital (`deskCapitalCanCarry` needs spare capital).
+  - The desk's purchases of the city's paper continue: the bank is the city's dealer, and the paper
+    is window collateral at a 5% haircut, so the purchase carries its own funding.
+- ★ **The transfer price reads the marginal offer** (`wholesaleOffer()`), not the locked average,
+  because a dollar lent today costs what new term money costs today.
+- **Saved:** `bankFunding[7]` is the quote and `[8]` the month's refused figure. An older save's
+  saved rate was both the stock's and the quote, so it reads both (the old-saves rule; no format
+  bump).
+
+### The check
+
+`WholesaleFundingCheck`: 107 assertions, green. Sections:
+
+1. The spread.
+2. The ladder.
+3. Closure, insolvent and in resolution.
+4. Conservation for opening, refinancing, repayment and closure.
+5. BWP1.
+6. The save.
+7. 120 audited months of seed 22.
+
+Seed 22 carries a foreign stock in 14 of its 120 months, 194.59 at most. Its locked rate sat at most
+0.0041 from the quote, and nothing was refused. So the closure is proved on the bare banks.
+
+## BWP1: overdue window principal at the past-due rate
+
+### Cause on main
+
+`BankRulesCheck.deferredWindow(false)`, with need at half the holding: 80 held, 80 deferred, 40
+active, 40 owed past. The bill was 0.350000, exactly the base 80 × rate / 12. The increment was 0,
+where 500bp would be 0.166667.
+
+### The law
+
+OC10 4.2 charges 500bp over the applicable rate on any unpaid Advance Repayment Amount, and OC10 2.1
+defines that amount to include principal.
+
+### Design
+
+- ★ The increment is `owedPast × WINDOW_ARREARS_PENALTY / 12`, added once to `windowFundingCost`.
+  `held × rate / 12` already bears each principal dollar's base rate.
+- `getWindowOwedCost()` keeps its meaning, the base part on the overdue principal.
+- The central bank invoices the same figure through `chargeWindow`, so expense equals receivable.
+- Collection stays actual cash out of reserves (`repayFromBank`'s reserve cap is unchanged), and the
+  debt stays owed.
+- Only the opening deferral is priced: `fundToCover` runs before the month's settle, so no fee falls
+  on the month's new deferral.
+- Resolution charges none (the standstill).
+- Saved as the month lines' last element; an older vector reads 0.
+
+## Checks restated to the new law
+
+- **`BankRulesCheck`:**
+  - The desk's section starts insolvent; it is now solvent (cash −1,700), because an insolvent
+    bank's desk is refused abroad.
+  - The refinance fixture's 80 is past due, so its bill carries the increment; it gets 2 of spare
+    collateral instead of 1.
+  - The save fixture's bank is now solvent (book 40), so it has the foreign tranche to carry.
+  - The dial list gains `LARGE_EXPOSURE`, off.
+- **`CentralBankCheck.resolutionWindowLaw`:** the bank borrows abroad while sound, then fails. The
+  market holds that stock, and the bill is charged at the stock's locked rate.
+- **`BankCheck`:** the transfer price reads `wholesaleOffer()`.
+- **`GoldStandardCheck`:**
+  - The played foreign bill is checked at the opening locked rate.
+  - The pure-window bill adds the increment on the 50 past due.
+
+## For the manual
+
+- **The Bank's rules gain a large-exposure limit,** off by default. Set, it is the most one firm, or
+  the firms one company controls, may owe the bank, as a share of its capital (Basel's 25%).
+  - The bank reads each industry's debt as owed by its firms by their sizes in the Census.
+  - The city's own paper and insured mortgages never count.
+  - A loan or bond past the limit is cut, or refused if it cannot be cut.
+- **Foreign wholesale money is lent for a year,** a twelfth repriced each month, at the sovereign's
+  quote plus the bank's own spread. The spread is none while its capital is at its target and
+  widens as capital thins. A failed bank borrows nothing new abroad; what it owes stays owed.
+- **Window money not repaid when due** pays five points more until it is repaid.
+
+## Figures for the record
+
+- The 80 against `docs/ensemble/0.9.255.md`: (after the stranger's SHIP).
+- The dry run: (on the orchestrator's go).

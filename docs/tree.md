@@ -1334,6 +1334,13 @@ interim loan or the bank's bond bid, `book()` told as it enters the book, agains
 instrument and the sovereign's exemption, each door's refusal, the save and the
 audited months with the limit binding.
 
+`WholesaleFundingCheck.java` (BFW1 and BWP1) causes the bank's own wholesale
+spread widening as its capital thins, the twelve-month ladder's locked rate
+through opening, roll, new money and repayment, a market closed to an insolvent
+bank and one in resolution with the window asked for the rest, the gross pool
+conserved through each, the past-due increment on overdue window principal, the
+saves, and 120 audited months of a city carrying foreign wholesale.
+
 `BankRules.java` (CBK3) owns the saved banking settings used by the bank,
 business lender and mortgage order tests. `ui/BankRulesPane.java` draws that
 same model through Kept and Ladder on Policy and the central bank page.
