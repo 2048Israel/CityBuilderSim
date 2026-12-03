@@ -61,13 +61,15 @@ every month observed through `LongPlaytest.passiveObserver`
 **The fit.** Each probe prints the base factor the table leaves: the factor
 the elders' base would need, given that run's own care swing, sick and 1900
 causes. In 1921 a probe can change only the elders' knots. In 1951 and 1981 the
-knots before change that run's city too.
+knots before change that run's city too. The probes ran with a fourth knot at
+2000, Canada's own ratio (0.741), which the review's P2 took out (below). Only
+the shipped row is rerun without it. That moves only 1981, from +39.2% to +38.7%.
 
 | probe: k at 1921, 1951, 1981 | 1921 error (T; T the table leaves) | 1951 | 1981 |
 |---|---|---|---|
 | 0.741, 0.741, 0.741 (2000's everywhere) | +140.3% (1.732; 0.538) | +73.9% (1.994; 1.060) | +24.8% (1.569; 1.252) |
 | 0, 0, 0.243 | +32.3% (1.020; 0.663) | +8.4% (1.067; 0.969) | +28.3% (1.253; 0.969) |
-| **0, 0, 0 (shipped)** | **+32.3% (1.020; 0.663)** | **+8.2% (1.066; 0.969)** | **+39.2% (1.100; 0.769)** |
+| **0, 0, 0, none at 2000 (shipped)** | **+32.3% (1.020; 0.663)** | **+8.2% (1.066; 0.969)** | **+38.7% (1.097; 0.770)** |
 | 0, 0, 0.741 | +32.3% | +8.7% (1.069; 0.968) | +76.1% (1.566; 0.842) |
 | control: today's history off (the deaths before MED2) | +38.0% | +2.6% | -3.1% |
 
@@ -79,17 +81,22 @@ knots before change that run's city too.
   and 1900's pneumonia (68 per 1,000 of the 314).
 - **1951: k = 0, error +8.2%.** The table leaves 0.97 against the 1.07 the
   other four causes' history gives at k = 0. The control was +2.6%.
-- **1981: k = 0, error +39.2%.** With the earlier knots at their fit, the
+- **1981: k = 0, error +38.7%.** With the earlier knots at their fit, the
   table leaves 0.77 to 0.97 over the three probes, below the floor's 1.09
   every time. Only with every knot at 2000's did it leave 1.25. That city's
   elders died faster before 1981, so its senior care was less strained (its
   elders' care factor 1.01 against 1.29 to 1.53). The 1981 error moves with
   that care and not with k: +28%, +39% and +76% as k went 0.243, 0 and 0.741.
-- So all three fits are 0. The elders' heart disease and stroke stand at
-  today's level until mid-1981, then rise to Canada's 2000 ratio (1.70 for heart
-  disease) and fall to 1 in 2024. The rise from 1981 to 2000 is an artefact of
-  the fit meeting the data: the model's elders have no room above today's level
-  before 1981.
+- So all three fits are 0. **No knot at 2000** (the review's P2). With
+  Canada's own 2000 ratio as a fourth knot (0.741 = (1.70 - 1) / (1.945 - 1),
+  HD-3), the elders' heart disease rose from today's level in mid-1981 to 1.70
+  in 2000, and their T from 1.097 to 1.281. Canada's 85+ died less over those
+  years. Their heart disease did fall 1.70 times from 2000 to 2024, but what the
+  rest names (dementia among it) rose, and the rest has no history here. So k
+  holds at the fit, 0, to 2024. The elders' T is now 1.097 in 1981, 1.091 in
+  2000 and 1 from 2024. The harness asserts that the 2000 figure is no higher
+  than 1981's. Their heart disease in 2000 stands at today's level, not
+  HD-3's 1.70: §8.
 
 **Every band, the shipped knots against the control.** Errors against the
 table, the city's rate per 1,000 a year in brackets:
@@ -101,7 +108,7 @@ table, the city's rate per 1,000 a year in brackets:
 | teens | +77.9% (4.48) | +120.0% (5.54) | +95.3% (1.79) | +113.3% (1.96) | +95.9% (1.27) | +58.3% (1.03) | 2.52 / 0.92 / 0.65 |
 | adults | +34.4% (12.9) | +29.5% (12.4) | +14.2% (8.70) | -19.6% (6.13) | +13.0% (6.26) | -20.3% (4.41) | 9.57 / 7.62 / 5.54 |
 | seniors | +19.0% (97.0) | -9.2% (74.0) | +18.1% (87.5) | -34.5% (48.6) | +25.4% (66.3) | -32.3% (35.8) | 81.6 / 74.1 / 52.8 |
-| elders | +32.3% (314) | +38.0% (328) | +8.2% (241) | +2.6% (229) | +39.2% (229) | -3.1% (160) | 238 / 223 / 165 |
+| elders | +32.3% (314) | +38.0% (328) | +8.2% (241) | +2.6% (229) | +38.7% (229) | -3.1% (160) | 238 / 223 / 165 |
 
 - **What MED2 changes, and its source.** Babies and children are named only
   (their base factor is exactly 1, asserted). Every band is unchanged from
@@ -112,6 +119,15 @@ table, the city's rate per 1,000 a year in brackets:
   harness prints T by band and year (section 12). Adults and seniors in 1951
   and 1981 move from 20-35% under the tables to 13-25% over. Seniors in 1921
   move from -9% to +19%.
+- **What MED2 moves in the elders** (the review's P1). In 1921 they go from
+  +38.0% to +32.3%. That is still the care swing and 1900's pneumonia, there
+  before MED2. In 1951 they go from +2.6% to +8.2%. In 1981 they go from -3.1%
+  to +38.7%, a move of +42 points that MED2 makes, systematic over every probe
+  (+25% to +76%). It is not pneumonia's, whose 1900 excess is 0 by 1980. About
+  ten of the points are T's 1.097. The rest come through the city's elder care:
+  its elders' care factor runs 1.29 to 1.53 in 1981 over MED2's probes,
+  against 1.01 in the probe whose elders died faster before 1981. Queued, with
+  its figures, in LTC1.
 - **What it moves through the city.** The young bands' deaths also move,
   without T. They are the sick's and the childcare swing's, and these follow
   the city's care. In 1921 and 1951 the MED2 city's young die less than the
@@ -128,9 +144,11 @@ table, the city's rate per 1,000 a year in brackets:
   catch a history that blows up: the first probe's elders, +140% in 1921, fail
   them.
 - **Left standing, queued (LTC1):** the elders over the 1921 table before
-  MED2 (the care swing and 1900's pneumonia), and the young bands over every
-  table (the childcare swing and the sick), worst in 1981. Each is a fit of a
-  mechanism MED2 does not own.
+  MED2 (the care swing and 1900's pneumonia). MED2's move of the 1981 elders
+  (+42 points, through the city's elder care) and of the 1951 elders (+5.6).
+  The young bands over every table (the childcare swing and the sick), worst
+  in 1981. Each is a fit of the city's care, which MED2 does not own, and
+  then a refit of `ELDER_EXCESS`.
 
 **The base's factor T by band** (section 12's print, July of each year):
 
@@ -140,7 +158,7 @@ table, the city's rate per 1,000 a year in brackets:
 | teens | 1.177 | 1.232 | 1.127 | 1.096 | 1.057 | 1.002 | 1 |
 | adults | 1.550 | 1.932 | 2.316 | 1.815 | 1.429 | 1.009 | 1 |
 | seniors | 1.523 | 1.805 | 2.120 | 1.672 | 1.349 | 1.007 | 1 |
-| elders | 0.964 | 1.020 | 1.066 | 1.097 | 1.281 | 1.006 | 1 |
+| elders | 0.964 | 1.020 | 1.066 | 1.097 | 1.091 | 1.002 | 1 |
 
 The elders' 0.964 in 1900 is cancer's and diabetes's H below 1 (fewer lived to
 die of them). The adults' and seniors' peak in the 1950s is heart disease's and
@@ -178,9 +196,16 @@ stroke's: "the default city dies of heart disease in the 1950s as Canada did"
   is UX20's). Today's five rows come through `belonging()`, with what lowered
   each (`lowers()`). The "1900" column is `ratePer100k1900` (a today's cause is
   its 2024 rate times its 1901 history, by band, over the 1901 people).
-  Belonging is never empty now, so "The diseases of 1900 are gone" no longer
-  shows. TB belongs every year, so its sick note shows every year (0 people
-  once none are sick). That is true, but a note for UX20's redraw.
+  The notes under it follow the model (the review's P2): the TB sick show
+  while TB's 1900 excess can kill (`CausesOfDeath.killsAboveToday`) or a
+  person is sick of it, since today's TB, named in the base, has no sick here.
+  Once none of 1900's causes kills above today's level by its history, none did
+  in the last month booked (the unpiped water's typhoid and diarrhoea) and
+  none that today's base does not name has killed in a year
+  (`diseasesOf1900Down`), the table says "The diseases of 1900 are down to
+  today's level; of them, summer diarrhoea, tuberculosis and pneumonia still
+  kill.", the list from `of1900StillKilling`. The panel's line for an empty
+  era is gone: today's causes always belong.
 - **The record:** `tools/world/ATTRIBUTION.txt` (Statistics Canada's tables
   and life tables, the NCHS series), and `docs/studies/licences.md` (a MED2
   entry).
@@ -191,8 +216,14 @@ stroke's: "the default city dies of heart disease in the 1950s as Canada did"
     about 0.70, 0.55 and 0.46, with the young bands' cancer and the elders'
     pneumonia (3.4%). Every band names less than `MAX_SPLIT`. Which causes are
     named today, and that typhoid cannot kill in 2100 while pneumonia and heart
-    disease can.
-12. H on its knots, the elders' fitted fraction at each table year, H >= 0,
+    disease can. What the Services notes read: which causes kill above today's
+    level in 1950 and 2100 (today's five never, the influenza only in its
+    months), the three that still kill once down, down in 2100 and not in 1950
+    nor in a 2100 month typhoid killed, and the TB sick some in 1950 and none in
+    1990 while TB still kills.
+12. H on its knots, the elders' fitted fraction at each table year, the
+    elders' heart disease at today's level in 2000 and their T in 2000 no
+    higher than in 1981 (the review's P2), H >= 0,
     and H = 1 from January 2024 for every cause and band and in every month for
     babies and children. Today's five have no 1900 excess, and so no
     fourth-risk rate.
@@ -217,7 +248,8 @@ nobody dead of them, no cause belongs" is now "only the causes named today
 belong". Heart disease kills in 2100, as it does. The influenza fixture books
 more than any cause's year. `SaveFileCheck` and `ReadPathCheck` read the new
 getters. `LongPlaytest`'s run line reads "the named causes", and its audit
-asserts the conservation every month.
+asserts the conservation every month. `PanelPagesCheck` also reads the 1909
+town's wide page: the TB sick on show and no "down" note.
 
 ## 5. Calls taken
 
@@ -234,8 +266,11 @@ asserts the conservation every month.
    struck.
 6. **Tolerances from the measured spread** (§2), wide where the default
    city's care sets the error. LTC1 is queued for those errors.
-7. **"The diseases of 1900 are gone"** never shows, and the TB sick note
-   always shows. Left to UX20's redraw, as the brief has it.
+7. **The Services notes mended here**, not left to UX20 (the review's P2):
+   UX20's row does not carry them. They read the model's getters.
+8. **No knot at 2000** (the review's P2, §2): k holds at the 1981 fit, 0, to
+   2024, rather than rising to Canada's own 2000 ratio. The elders' total is
+   held where the tables put it; their heart disease in 2000 is not.
 
 ## 6. For the manual
 
@@ -255,7 +290,10 @@ The manual is not this batch's. For whoever writes its health page next:
   stroke's. Children's and babies' causes are names only: the care they get
   decides how many die.
 - From 2024 on the deaths of age are today's, whatever was found.
-- "The diseases of 1900 are gone" no longer shows: some causes always belong.
+- Under the table, the TB sick show while TB still kills above today's level
+  (until 1980). Once none of 1900's diseases does (with the water piped), the
+  table says they are down to today's level and names the three that still
+  kill: summer diarrhoea, tuberculosis and pneumonia.
 
 ## 7. Checks
 
@@ -267,6 +305,11 @@ The manual is not this batch's. For whoever writes its health page next:
   `MedicineCheck`. Its "TB dead over the other's is ahead()" read the whole
   TB, while the step brings only the excess forward: restated to the excess,
   rerun below.
+- The review's mends (P1, the 1981 and 1951 elders named in the record and
+  LTC1; P2, no knot at 2000 and the Services notes on the model's getters; P3,
+  the stale comment): `--fast` green, and `CausesOfDeathCheck`,
+  `PanelPagesCheck` and `MedicineCheck` green on the laptop (`--here`). The
+  rerun moves only the 1981 elders, from +39.2% to +38.7%.
 - The pick is ALL (`Game.java`): a dry run is owed. A review is needed
   (`DataSave.java`).
 - The ensemble: owed after the review's SHIP, against
@@ -274,12 +317,16 @@ The manual is not this batch's. For whoever writes its health page next:
 
 ## 8. What is left
 
-- **LTC1, queued:** the default city's deaths against the life tables where
-  MED2 is not the cause. The elders over the 1921 table (the care swing and
-  1900's pneumonia, +38% before MED2), and the young bands over every table
-  (the childcare swing and the sick: babies +377% in 1981 before MED2, +576%
-  after).
+- **LTC1, queued:** the default city's deaths against the life tables. The
+  elders over the 1921 table (the care swing and 1900's pneumonia, +38% before
+  MED2). MED2's move of the 1981 elders from -3.1% to +38.7% (+42 points:
+  about ten T's, the rest through the city's elder care at 1.29 to 1.53) and
+  of the 1951 elders from +2.6% to +8.2%. The young bands over every table (the
+  childcare swing and the sick: babies +377% in 1981 before MED2, +576% after).
+  Then the refit of `ELDER_EXCESS`.
 - **MED3** (queued, health.md §10.2) steps on today's causes: `CausesOfDeath`
   applies `ahead()` to today's five already (1 until MED3 gives them steps).
-- **UX20's redraw:** the TB sick note on show every year, and the "diseases are
-  gone" line that no longer shows (§3).
+- **The elders' rest has no history.** Their heart disease fell 1.70 times
+  from 2000 to 2024 (HD-3) while what the rest names (dementia among it) rose;
+  with no history on the rest, k holds at 0 to 2024 so the total stays near the
+  tables (§2). LTC1's refit of `ELDER_EXCESS` is where that goes.
