@@ -459,7 +459,7 @@ public class SectorFlowCheck {
             Sector s = g.getSectors().byKey(key);
             SectorFlow.Flow f = SectorFlow.of(g, s);
             List<SectorFlow.Out> rows = f.outputs().stream()
-                    .filter(o -> "Power sold to the grid".equals(o.name())).toList();
+                    .filter(o -> SectorFlow.POWER_SOLD.equals(o.name())).toList();
             String label = phase + ": " + s.label();
             out.printf("      %s m%d: surplus=%.0f kW powerSold=%.9f outputs=%.9f revenue=%.9f gap=%.9f%n",
                     label, g.getMonth(), s.getPowerSurplus(), s.statement().powerSold,

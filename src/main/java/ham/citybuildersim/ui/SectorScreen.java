@@ -7670,7 +7670,7 @@ final class SectorScreen {
     /** A good made, in words: "made 78,615 t of 203,400 · 32,018 here · 46,598 shipped"; a seller-priced one against the Build note's capacity. */
     static String outputWords(SectorFlow.Out o, BuildCard.Note note) {
         Formats f = Formats.INSTANCE;
-        if (o.work()) return "Power sold to the grid".equals(o.name()) ? o.name() : "billed: work, not a good";
+        if (o.work()) return SectorFlow.POWER_SOLD.equals(o.name()) ? SectorFlow.POWER_SOLD_WORDS : "billed: work, not a good";
         boolean seller = !o.good().traded();
         if (!Double.isFinite(o.made())) {
             if (o.good() == Good.HOUSING) return "rent on the homes let, a month";
