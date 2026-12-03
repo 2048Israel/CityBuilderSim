@@ -3,7 +3,8 @@
 Jerus, 12-02, of UX7's map button and the footprint that followed the
 pointer: "get rid of it and remove the option to place it on the map".
 Brief: `docs/queue/UX18.md`. Builder: UX18 (Claude Opus 5.5, headless),
-cut from main 56ac9503d (UX14, 0.9.260).
+cut from main 56ac9503d (UX14, 0.9.260); main merged at 0.9.261 (UX24) and
+0.9.262 (HO4).
 
 ## What changed
 
@@ -124,6 +125,10 @@ ghost can be left.
 reads no Earth on FX" and `MapWaitBench.ghostProbe()`. The ghost's reading of
 the ground is gone; the probe's other parts stay.
 
+**NewGameCheck.SHOWN** (read by MapHooksCheck 10): the entry
+"MapView.pressClicks", the field that told the ghost's double click from a
+single one; the field is gone, and the register names the fields that are.
+
 No other assertion was loosened.
 
 ## The new section 14
@@ -181,12 +186,53 @@ Both runs end the same way: exit 1 on the one finding main already has,
 
 ## Checks
 
-CHECKS
+All on the laptop (the box was in its night, then in HO4's and MTI1's dry
+runs), one harness at a time, `JDK_JAVA_OPTIONS` with earth-2 and world-1.
+
+**The pick and BridgeMapCheck, on 8d19921f8 (main 56ac9503d and the
+batch):** `./batch-check.sh` with the 21 of `tools/pick.sh` and
+BridgeMapCheck. 21 green; one new red, MapHooksCheck 10's "...and every one
+so named is there to be [MapView.pressClicks]": NewGameCheck's register of the
+shown window's fields still named the field the ghost's double click needed.
+The field is gone, so its name went (32a50a24b); nothing else in the register
+named a removed field. KeptCheck 6,871 OK, 0 FAIL; UiSteadyCheck 821 OK, 0
+FAIL (no new red); MapCheck 995 OK; BridgeMapCheck 63 OK; MapWaitCheck 326 OK;
+MapHooksCheck's new section 14 all OK. Timing soft on the laptop, as for a
+builder: MapCheck 12's SIDECAR_MS and month-change lines SOFT (load); no
+budget is raised: the batch adds no timing dial, and the waits that went
+with PlaceBench (PAINT_MS, FRAME_MS, LOOK_MS) were how long it waited for the
+map, never a budget. KeptTimingCheck skipped (soft: its sections are the
+clock's verdicts, judged by `--timing` on main nightly).
+
+**After merging main 0.9.261 (UX24, d480b1257; 32a50a24b's fix in):** the
+new pick is the old 21 plus 7 that read NewGameCheck (CreditCheck,
+EarthFoundingCheck, HistoricalLicenceCheck, LicenceFeesCheck,
+PublicLicenceCheck, ReadPathCheck, SaveFileCheck). Rerun: those 7,
+MapHooksCheck, NewGameCheck and KeptCheck (KeptBench was changed by both UX24
+and this batch): `suite OK - 11 harnesses`, exit 0. MapHooksCheck 213 OK, 0
+FAIL; KeptCheck 6,871 OK, 0 FAIL; NewGameCheck 318 OK; SaveFileCheck 2,093 OK.
+
+**After merging main 0.9.262 (HO4, 49d6b1684):** no source file in common
+(HO4 is Bank, the household's credit, Policy); `--fast` exit 0, Stale 0 firm
+findings, the maps regenerated, CLAUDE.md's count of interface files 101.
+
+**Mutation, on the 0.9.262 merge (7e4c2ab74), reverted after:** Build's
+press given back its old sub-line ("on the best plot", in `orderControls`),
+and `showBuyCard()` taken out of MapView's click on an offer. MapHooksCheck
+then has 3 FAILs, the three the mutations aim at and no others: "THE CARD HAS
+ONE WAY TO ORDER ... FAIL [Build 1 · $1.23M / on the best plot]", "A CLICK ON
+AN OFFER OPENS ITS CARD, for that offer alone (North 1) FAIL false [1]",
+"...with its Buy, or, short of cash, the ways to pay it FAIL []". The bare
+ground's assertion is a guard: on main, too, a click there without the ghost
+ordered nothing. The card's assertion is red on main by construction (the
+before picture: two buttons, and "on the best plot").
 
 ## Review
 
 `sh tools/pick.sh`: "review needed - threading: ui/UserInterface.java
-(UI-wide)", and MapView's input handlers lose a branch.
+(UI-wide)"; MapView's input handlers lose the ghost's branches in the
+release, click, hover and exit handlers. A stranger's review comes at "mends
+at"; its findings and the mends go here.
 
 ## Ensemble
 
