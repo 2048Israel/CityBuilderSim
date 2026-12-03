@@ -1,4 +1,4 @@
-# LongPlaytest.java - 10,689 lines · 223 methods · 156 constants · harnesses
+# LongPlaytest.java - 10,702 lines · 223 methods · 156 constants · harnesses
 
 `ham/citybuildersim/LongPlaytest.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -80,18 +80,18 @@
 | 9438 | THE DOOR FOR ui.UiProbe (UP1, 2026-10-23) |
 | 9805 | · 1. a city that prospers |
 | 9850 | · AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16). |
-| 9910 | · AND LAND PAID FOR OUT OF THE VAULT (0.7.6). |
-| 9939 | · 2. a city under stress |
-| 10002 | · AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK. |
-| 10051 | · 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES |
-| 10106 | · OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the |
-| 10182 | · OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9): |
-| 10245 | · THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5; |
-| 10360 | · 12. the services' upkeep is bought of Business Services |
-| 10454 | · 13. the households' books close |
-| 10478 | · 14. a cent that vanishes from a household is seen |
-| 10505 | · 15. a bond's face that no cell holds is named |
-| 10624 | · 16. what comes off the payslips is in transit a press |
+| 9915 | · AND LAND PAID FOR OUT OF THE VAULT (0.7.6). |
+| 9944 | · 2. a city under stress |
+| 10007 | · AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK. |
+| 10056 | · 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES |
+| 10111 | · OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the |
+| 10187 | · OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9): |
+| 10250 | · THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5; |
+| 10365 | · 12. the services' upkeep is bought of Business Services |
+| 10459 | · 13. the households' books close |
+| 10491 | · 14. a cent that vanishes from a household is seen |
+| 10518 | · 15. a bond's face that no cell holds is named |
+| 10637 | · 16. what comes off the payslips is in transit a press |
 
 ## Constants
 
@@ -541,7 +541,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 45 | 10645 | **type** `public class LongPlaytest` | A city played for 2,400 months at the gate and 4,000 once a night on main (tools/nightly.sh), the way a person plays. |
+| 45 | 10658 | **type** `public class LongPlaytest` | A city played for 2,400 months at the gate and 4,000 once a night on main (tools/nightly.sh), the way a person plays. |
 
 ### FINDINGS (lines 56-74)
 
@@ -885,7 +885,7 @@
 | 9372 | 7 | `static double depositBeta()` | The run's deposit rate regressed on the dial: the share of a move in the policy rate savers saw, over every month. |
 | 9380 | 57 | `static String era(Game g, String label)` |  |
 
-### THE DOOR FOR ui.UiProbe (UP1, 2026-10-23) (lines 9438-10689)
+### THE DOOR FOR ui.UiProbe (UP1, 2026-10-23) (lines 9438-10702)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -897,7 +897,7 @@
 | 9557 | 8 | `private static void probeRun(Game g, int months)` |  |
 | 9566 | 7 | `static String money(double v)` |  |
 | 9583 | 9 | `static void cleanUp(Path root)` | Deletes a scratch tree, as far as it can, and never throws. |
-| 9608 | 1081 | **type** `static final class MoneyFixtures` | Money is conserved: every dollar that leaves a pool arrives in another, or crosses the city's boundary in a way the audit can name. |
+| 9608 | 1094 | **type** `static final class MoneyFixtures` | Money is conserved: every dollar that leaves a pool arrives in another, or crosses the city's boundary in a way the audit can name. |
 | 9612 | 4 | `static void assertTrue(String label, boolean ok)` _(in LongPlaytest.MoneyFixtures)_ |  |
 | 9617 | 5 | `static void quietly(Runnable work)` _(in LongPlaytest.MoneyFixtures)_ |  |
 | 9623 | 6 | `static BuildingsTemplate t(Game g, String name)` _(in LongPlaytest.MoneyFixtures)_ |  |
@@ -912,5 +912,5 @@
 | 9734 | 27 | `static Game upkeepCity(GameFiles files, boolean office)` _(in LongPlaytest.MoneyFixtures)_ | HL1's fixture: a played city with care, schools, police, a bus network and three bank branches (the bank's charter is exempt from its operating cost) put up for the last month and held, and Contact Centres if `office`. |
 | 9768 | 26 | `static Game foundingCity(GameFiles files)` _(in LongPlaytest.MoneyFixtures)_ | HL1's bond fixture: section 1's founding city rebuilt (the build list the first play() of this file starts from) and played 120 months, the town whose sectors have issued bonds the households hold, and whose household... |
 | 9796 | 4 | `static double upkeepBills(Game c)` _(in LongPlaytest.MoneyFixtures)_ | The five upkeeps the treasury paid and the bank's operating cost, each off the getter the audit reads (Game.buyUpkeep()). |
-| 9801 | 887 | `static void run(String[] args)` _(in LongPlaytest.MoneyFixtures)_ |  |
+| 9801 | 900 | `static void run(String[] args)` _(in LongPlaytest.MoneyFixtures)_ |  |
 

@@ -52,7 +52,7 @@ helper traced Village1900Check's two played reds.
 | FoundingSchoolsCheck | green, restated | 1900's founding has the high school: section 1 (HIGH >= 1 both ways), section 4 (pupils at all three stages, diplomas both ways), the apprentices due "less those its high school gave the diploma" |
 | Village1900Check | green, restated (three parts, below) | |
 | LongPlaytest | green on the laptop (about 35 min) | section 13's own-line count, restated; the 1900 city's UnsettledIncome fires once (below). UnsettledRent fires in 8 months of its 2,400 (142.26, at most 84.37 at m1375, 0.00225 of its 0.1 ppm), main's line on another course: 15 months on MWT2's tree, 27 on HCT1's |
-| `--fast`, `--pick` | FAST-RESULT | |
+| `--fast`; AshbourneMendsCheck, BuildCardCheck, HistoryCheck, PanelPagesCheck, ReadPathCheck (the harnesses that read schoolNeed, basicCoverage, the 1900 dial, grantBill or the diplomas) | green on the laptop | the pick is ALL (AllChecks changed): the dry run on the box is the whole verdict |
 
 **Village1900Check, by check reality** (a helper ran main and two variants, each part of EDU3 alone):
 

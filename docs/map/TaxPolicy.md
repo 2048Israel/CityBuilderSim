@@ -1,4 +1,4 @@
-# TaxPolicy.java - 1,849 lines · 118 methods · 49 constants · model
+# TaxPolicy.java - 1,855 lines · 118 methods · 49 constants · model
 
 `ham/citybuildersim/TaxPolicy.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -71,18 +71,18 @@
 | 269 | EMPLOYMENT INSURANCE AND THE STUDENT GRANT, AS THREE MORE DIALS |
 | 319 | · FOOD ASSISTANCE (0.7.43) |
 | 386 | THE PRICE OF A PLACE - THE GRANT'S BASIS, THE LOAN'S RATE AND THE |
-| 745 | HEALTHCARE HAS A PRICE, AND A PREMIUM (2026-09-19) |
-| 910 | WHAT A RIDE COSTS (2026-09-16) |
-| 939 | A RIDE IS NOT A MONTH (2026-09-17) |
-| 994 | · THE FARE IS REAL (0.7.42, the anchor; star 9) |
-| 1074 | THE FUEL DUTY (0.7.103, batch P4; Jerus's A7, 2026-10-10) |
-| 1124 | PORT DUES (FR3, 2026-10-19; docs/queue/FR3.md 2, D9) |
-| 1197 | THE CITY RATES |
-| 1293 | OFFSETS |
-| 1343 | EFFECTIVE RATES - the only numbers anything is ever charged at |
-| 1398 | WAGES |
-| 1473 | A COPY TO PREVIEW ON (0.7.36) |
-| 1523 | SAVE AND RESTORE |
+| 751 | HEALTHCARE HAS A PRICE, AND A PREMIUM (2026-09-19) |
+| 916 | WHAT A RIDE COSTS (2026-09-16) |
+| 945 | A RIDE IS NOT A MONTH (2026-09-17) |
+| 1000 | · THE FARE IS REAL (0.7.42, the anchor; star 9) |
+| 1080 | THE FUEL DUTY (0.7.103, batch P4; Jerus's A7, 2026-10-10) |
+| 1130 | PORT DUES (FR3, 2026-10-19; docs/queue/FR3.md 2, D9) |
+| 1203 | THE CITY RATES |
+| 1299 | OFFSETS |
+| 1349 | EFFECTIVE RATES - the only numbers anything is ever charged at |
+| 1404 | WAGES |
+| 1479 | A COPY TO PREVIEW ON (0.7.36) |
+| 1529 | SAVE AND RESTORE |
 
 ## Enum constants
 
@@ -122,30 +122,30 @@
 | 532 | `TaxPolicy.DEFAULT_TUITION_SCALE` | `1.0` | Where the tuition scale starts: the founding table, unscaled. |
 | 535 | `TaxPolicy.MAX_TUITION_SCALE` | `5.0` | Five times the founding table: the trap the Education header describes returns around x3 against today's wages (university 3.60 against a diploma wage of 4.500 is past MAX_BURDEN unsubsidised), so x5 leaves room past ... |
 | 567 | `TaxPolicy.SCHOOL_KINDS` | `schoolKinds()` | The nine kinds a school can be, in EducationType order: everything bar NONE (0.7.6). |
-| 780 | `TaxPolicy.DEFAULT_HEALTH_FEE_SCALE` | `1.0` | Where the fee scale starts: the founding fees, unscaled. |
-| 783 | `TaxPolicy.MAX_HEALTH_FEE_SCALE` | `15.0` | Fifteen times the founding fees: past every played city's break-even (x7 to x13 at today's wages), so the business corner is reachable; a ceiling, not a default. |
-| 786 | `TaxPolicy.DEFAULT_HEALTH_PREMIUM` | `0` | Where the health premium starts: nobody pays one until the player says so. |
-| 789 | `TaxPolicy.MAX_HEALTH_PREMIUM` | `.10` | A health premium past a tenth of a wage is a second income tax, as the EI premium's ceiling says. |
-| 934 | `TaxPolicy.DEFAULT_TRANSIT_FARE` | `.0025 * PriceLevel.FACTOR` | What a single journey costs a rider, in thousands. |
-| 937 | `TaxPolicy.MAX_TRANSIT_FARE` | `.05 * PriceLevel.FACTOR` | The dial's cap, $50 a ride, twenty times the default, in founding money: past it no car owner rides while a journey's fuel costs under half of it, and the commuters with no car of their own still do (0.7.49, Infrastru... |
-| 978 | `TaxPolicy.JOURNEYS_A_MONTH` | `40` | Journeys one commuter makes in a month: out and back, twenty days. |
-| 1099 | `TaxPolicy.DEFAULT_FUEL_DUTY` | `0` | No duty: the city it was (Jerus's A7: default 0). |
-| 1102 | `TaxPolicy.MAX_FUEL_DUTY` | `.001 * PriceLevel.FACTOR` | The dial's top, a dollar a litre at founding prices, in thousands: past the dearest duty the research found, the Netherlands' EUR 0.789 a litre of petrol (2024; runs/research-pump.md 6 [30]) - a ceiling, not a default. |
-| 1141 | `TaxPolicy.DEFAULT_PORT_DUES` | `1.0` | The default due: the berths' cost recovered over their life at the city's rate (D9). |
-| 1144 | `TaxPolicy.MAX_PORT_DUES` | `2.0` | The dial's top: twice the default. |
-| 1147 | `TaxPolicy.DEFAULT_CAPITAL_GAINS_INCLUSION` | `.5` | The share of a net realised gain taxed at the holder's wage rate (HT1, accepted call 4). |
-| 1528 | `TaxPolicy.STATE_BEFORE_EI` | `4 + WageBand.values().length` | The slots a save from before the EI and grant dials carried: the four rates and the wage-band offsets. |
-| 1531 | `TaxPolicy.STATE_BEFORE_HEALTH` | `STATE_BEFORE_EI + 3 + 1 + 1` | ...and one from before the health dials of 2026-09-19: EI's three, the farmland relief and the fare on top. |
-| 1534 | `TaxPolicy.STATE_BEFORE_EDUCATION` | `STATE_BEFORE_HEALTH + 2` | ...and one from before the education dials of 2026-09-21: the two health dials on top. |
-| 1537 | `TaxPolicy.STATE_BEFORE_SPLIT` | `STATE_BEFORE_EDUCATION + 4` | ...and one from before the income rate split in three (0.7.4): the grant's basis and amount, the loan rate and the tuition scale on top. |
-| 1540 | `TaxPolicy.STATE_BEFORE_SCHOOLS` | `STATE_BEFORE_SPLIT + 3` | ...and one from before the tuition scale split by school (0.7.6): the profit, sales and wage bases on top, each its own slot since 0.7.4. |
-| 1543 | `TaxPolicy.STATE_BEFORE_REAL_GRANT` | `STATE_BEFORE_SCHOOLS + EducationType.values().length - 1` | ...and one from before the real FIXED grant (0.7.19): a tuition scale per school kind on top, the nine in EducationType order bar NONE, since 0.7.6. |
-| 1546 | `TaxPolicy.STATE_BEFORE_REAL_FARE` | `STATE_BEFORE_REAL_GRANT + 1` | ...and one from before the real fare (0.7.42): one slot on top saying the FIXED amount is real, in founding money (0.7.19) - see realiseFixedGrant(). |
-| 1549 | `TaxPolicy.STATE_BEFORE_FOOD_ASSISTANCE` | `STATE_BEFORE_REAL_FARE + 1` | ...and one from before food assistance (0.7.43): one slot on top saying the fare is real, in founding money (0.7.42) - see realiseFare(). |
-| 1552 | `TaxPolicy.STATE_BEFORE_FUEL_DUTY` | `STATE_BEFORE_FOOD_ASSISTANCE + 1` | ...and one from before the fuel duty (0.7.103): the food assistance dial on top (0.7.43). |
-| 1555 | `TaxPolicy.STATE_BEFORE_PORT_DUES` | `STATE_BEFORE_FUEL_DUTY + 1` | ...and one from before the port dues dial (FR3): the fuel duty on top (0.7.103). |
-| 1558 | `TaxPolicy.STATE_BEFORE_CAPITAL_GAINS` | `STATE_BEFORE_PORT_DUES + 1` | This build's array: the port dues dial on top (FR3). |
-| 1560 | `TaxPolicy.STATE_SLOTS` | `STATE_BEFORE_CAPITAL_GAINS + 1` | The inclusion dial appended by HT1. |
+| 786 | `TaxPolicy.DEFAULT_HEALTH_FEE_SCALE` | `1.0` | Where the fee scale starts: the founding fees, unscaled. |
+| 789 | `TaxPolicy.MAX_HEALTH_FEE_SCALE` | `15.0` | Fifteen times the founding fees: past every played city's break-even (x7 to x13 at today's wages), so the business corner is reachable; a ceiling, not a default. |
+| 792 | `TaxPolicy.DEFAULT_HEALTH_PREMIUM` | `0` | Where the health premium starts: nobody pays one until the player says so. |
+| 795 | `TaxPolicy.MAX_HEALTH_PREMIUM` | `.10` | A health premium past a tenth of a wage is a second income tax, as the EI premium's ceiling says. |
+| 940 | `TaxPolicy.DEFAULT_TRANSIT_FARE` | `.0025 * PriceLevel.FACTOR` | What a single journey costs a rider, in thousands. |
+| 943 | `TaxPolicy.MAX_TRANSIT_FARE` | `.05 * PriceLevel.FACTOR` | The dial's cap, $50 a ride, twenty times the default, in founding money: past it no car owner rides while a journey's fuel costs under half of it, and the commuters with no car of their own still do (0.7.49, Infrastru... |
+| 984 | `TaxPolicy.JOURNEYS_A_MONTH` | `40` | Journeys one commuter makes in a month: out and back, twenty days. |
+| 1105 | `TaxPolicy.DEFAULT_FUEL_DUTY` | `0` | No duty: the city it was (Jerus's A7: default 0). |
+| 1108 | `TaxPolicy.MAX_FUEL_DUTY` | `.001 * PriceLevel.FACTOR` | The dial's top, a dollar a litre at founding prices, in thousands: past the dearest duty the research found, the Netherlands' EUR 0.789 a litre of petrol (2024; runs/research-pump.md 6 [30]) - a ceiling, not a default. |
+| 1147 | `TaxPolicy.DEFAULT_PORT_DUES` | `1.0` | The default due: the berths' cost recovered over their life at the city's rate (D9). |
+| 1150 | `TaxPolicy.MAX_PORT_DUES` | `2.0` | The dial's top: twice the default. |
+| 1153 | `TaxPolicy.DEFAULT_CAPITAL_GAINS_INCLUSION` | `.5` | The share of a net realised gain taxed at the holder's wage rate (HT1, accepted call 4). |
+| 1534 | `TaxPolicy.STATE_BEFORE_EI` | `4 + WageBand.values().length` | The slots a save from before the EI and grant dials carried: the four rates and the wage-band offsets. |
+| 1537 | `TaxPolicy.STATE_BEFORE_HEALTH` | `STATE_BEFORE_EI + 3 + 1 + 1` | ...and one from before the health dials of 2026-09-19: EI's three, the farmland relief and the fare on top. |
+| 1540 | `TaxPolicy.STATE_BEFORE_EDUCATION` | `STATE_BEFORE_HEALTH + 2` | ...and one from before the education dials of 2026-09-21: the two health dials on top. |
+| 1543 | `TaxPolicy.STATE_BEFORE_SPLIT` | `STATE_BEFORE_EDUCATION + 4` | ...and one from before the income rate split in three (0.7.4): the grant's basis and amount, the loan rate and the tuition scale on top. |
+| 1546 | `TaxPolicy.STATE_BEFORE_SCHOOLS` | `STATE_BEFORE_SPLIT + 3` | ...and one from before the tuition scale split by school (0.7.6): the profit, sales and wage bases on top, each its own slot since 0.7.4. |
+| 1549 | `TaxPolicy.STATE_BEFORE_REAL_GRANT` | `STATE_BEFORE_SCHOOLS + EducationType.values().length - 1` | ...and one from before the real FIXED grant (0.7.19): a tuition scale per school kind on top, the nine in EducationType order bar NONE, since 0.7.6. |
+| 1552 | `TaxPolicy.STATE_BEFORE_REAL_FARE` | `STATE_BEFORE_REAL_GRANT + 1` | ...and one from before the real fare (0.7.42): one slot on top saying the FIXED amount is real, in founding money (0.7.19) - see realiseFixedGrant(). |
+| 1555 | `TaxPolicy.STATE_BEFORE_FOOD_ASSISTANCE` | `STATE_BEFORE_REAL_FARE + 1` | ...and one from before food assistance (0.7.43): one slot on top saying the fare is real, in founding money (0.7.42) - see realiseFare(). |
+| 1558 | `TaxPolicy.STATE_BEFORE_FUEL_DUTY` | `STATE_BEFORE_FOOD_ASSISTANCE + 1` | ...and one from before the fuel duty (0.7.103): the food assistance dial on top (0.7.43). |
+| 1561 | `TaxPolicy.STATE_BEFORE_PORT_DUES` | `STATE_BEFORE_FUEL_DUTY + 1` | ...and one from before the port dues dial (FR3): the fuel duty on top (0.7.103). |
+| 1564 | `TaxPolicy.STATE_BEFORE_CAPITAL_GAINS` | `STATE_BEFORE_PORT_DUES + 1` | This build's array: the port dues dial on top (FR3). |
+| 1566 | `TaxPolicy.STATE_SLOTS` | `STATE_BEFORE_CAPITAL_GAINS + 1` | The inclusion dial appended by HT1. |
 
 ## Fields (state)
 
@@ -167,29 +167,29 @@
 | 552 | `private boolean fixedGrantNominal` | True while a FIXED amount read from a save before 0.7.19 is still nominal, until realiseFixedGrant() reads it at the load month's level (the expected price level since 0.7.42; the price index before). |
 | 555 | `private double studentLoanRate` | Annual interest on the treasury's student loans. |
 | 563 | `private final double[] tuitionScales` | The multiplier on the founding tuition table, one per school kind by EducationType ordinal (0.7.6). |
-| 791 | `private double healthFeeScale` |  |
-| 792 | `private double healthPremiumRate` |  |
-| 854 | `private double pensionWageBase` | The wage a pension is a share of, carried in today's money - struck at the expected price level since 0.7.42 (seedConstants()). |
-| 861 | `private transient double wageAnchor` | The unskilled wage the city was founded on, the figure the pension's wage base and the default grant are struck from (R0d): PayTier's unskilled rung in every city but one founded the 1900 way, which is founded on 1901... |
-| 992 | `private double transitFare` |  |
-| 1017 | `private double expectedLevel` | The expected price level the fare is charged at; 1.0 until Game tells it. |
-| 1020 | `private boolean fareNominal` | True while a fare read from a save before 0.7.42 is still nominal, until realiseFare() reads it at the load month's level. |
-| 1044 | `private double moneyUnit` | The currency's unit (Denomination.getUnit(), B6, 0.7.47): the dial is founding money in today's unit and MAX_TRANSIT_FARE is founding money, so the dial stops at the cap over the unit (maxTransitFare()). |
-| 1104 | `private double fuelDuty` |  |
-| 1148 | `private double capitalGainsInclusion` |  |
-| 1164 | `private double portDues` |  |
-| 1182 | `private final double[] wageOffset` |  |
-| 1193 | `private final java.util.Map<String, Double> profitOffset` | THE SECTOR OFFSETS, KEYED BY THE SECTOR'S NAME (2026-09-11, the sector template). |
-| 1194 | `private final java.util.Map<String, Double> salesOffset` |  |
-| 1195 | `private final java.util.Map<String, Double> propertyOffset` |  |
-| 1758 | `public String sector` |  |
-| 1759 | `public double profit, sales, property` |  |
+| 797 | `private double healthFeeScale` |  |
+| 798 | `private double healthPremiumRate` |  |
+| 860 | `private double pensionWageBase` | The wage a pension is a share of, carried in today's money - struck at the expected price level since 0.7.42 (seedConstants()). |
+| 867 | `private transient double wageAnchor` | The unskilled wage the city was founded on, the figure the pension's wage base and the default grant are struck from (R0d): PayTier's unskilled rung in every city but one founded the 1900 way, which is founded on 1901... |
+| 998 | `private double transitFare` |  |
+| 1023 | `private double expectedLevel` | The expected price level the fare is charged at; 1.0 until Game tells it. |
+| 1026 | `private boolean fareNominal` | True while a fare read from a save before 0.7.42 is still nominal, until realiseFare() reads it at the load month's level. |
+| 1050 | `private double moneyUnit` | The currency's unit (Denomination.getUnit(), B6, 0.7.47): the dial is founding money in today's unit and MAX_TRANSIT_FARE is founding money, so the dial stops at the cap over the unit (maxTransitFare()). |
+| 1110 | `private double fuelDuty` |  |
+| 1154 | `private double capitalGainsInclusion` |  |
+| 1170 | `private double portDues` |  |
+| 1188 | `private final double[] wageOffset` |  |
+| 1199 | `private final java.util.Map<String, Double> profitOffset` | THE SECTOR OFFSETS, KEYED BY THE SECTOR'S NAME (2026-09-11, the sector template). |
+| 1200 | `private final java.util.Map<String, Double> salesOffset` |  |
+| 1201 | `private final java.util.Map<String, Double> propertyOffset` |  |
+| 1764 | `public String sector` |  |
+| 1765 | `public double profit, sales, property` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 58 | 1792 | **type** `public class TaxPolicy` | The city's tax rates - the revenue half of what the player actually decides. |
+| 58 | 1798 | **type** `public class TaxPolicy` | The city's tax rates - the revenue half of what the player actually decides. |
 
 ### THE DECISION LOG (0.7.23) (lines 60-83)
 
@@ -240,7 +240,7 @@
 | 369 | 7 | `public void setEiBenefitRate(double share)` |  |
 | 378 | 7 | `public void setStudentGrantShare(double share)` | The grant as a share of the unskilled wage - the founding basis until 0.7.19, at this share. |
 
-### THE PRICE OF A PLACE - THE GRANT'S BASIS, THE LOAN'S RATE AND THE (lines 386-744)
+### THE PRICE OF A PLACE - THE GRANT'S BASIS, THE LOAN'S RATE AND THE (lines 386-750)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -261,146 +261,146 @@
 | 667 | 7 | `public void setStudentLoanRate(double annual)` |  |
 | 681 | 9 | `public void setTuitionScale(double scale)` | Every school at once: all nine kinds set to this scale (0.7.6), which is what the one scale did. |
 | 692 | 9 | `public void setTuitionScaleOf(EducationType type, double scale)` | One school kind's own scale, held to MAX_TUITION_SCALE (0.7.6); NONE, or null, is ignored. |
-| 733 | 11 | `public static double grantBill(GrantBasis basis, double amount, double students, double unskilledWage, double priceIndex, doubl...` | The month's grant bill under any basis and amount - the one place the four rules are written, so the treasury's bill, the save's re-strike, the students' income and the Schools page's preview cannot disagree. |
+| 739 | 11 | `public static double grantBill(GrantBasis basis, double amount, double students, double unskilledWage, double priceIndex, doubl...` | The month's grant bill under any basis and amount - the one place the four rules are written, so the treasury's bill, the save's re-strike, the students' income and the Schools page's preview cannot disagree. |
 
-### HEALTHCARE HAS A PRICE, AND A PREMIUM (2026-09-19) (lines 745-909)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 795 | 1 | `public double getHealthFeeScale()` | The multiplier on the three care fees; 1 is the founding fee, 0 is free at the point of use. |
-| 798 | 1 | `public double getHealthPremiumRate()` | The share of every wage the health premium takes, employee side. |
-| 800 | 7 | `public void setHealthFeeScale(double scale)` |  |
-| 808 | 7 | `public void setHealthPremiumRate(double rate)` |  |
-| 834 | 3 | `public double pensionPerSenior()` | A pension, in TODAY's money. |
-| 846 | 3 | `public double pensionPerSeniorAt(double replacement)` | ...at another replacement rate, in today's money (0.7.36): what each senior would be paid if the dial read `replacement`, on the same wage base - the Policy tab's pension preview, which scaled today's bill by the rati... |
-| 851 | 1 | `public double foundingPensionWage()` | The founding unskilled wage the pension is a share of, in today's unit at founding prices: the wage base over the level it is struck at (0.7.45, for the Policy tab's (i)). |
-| 864 | 3 | `public void setLadder(WageLadder l)` | Takes the founding wage the pension and the default grant are struck from from a ladder (R0d); the grant a load restored is left where it was. |
-| 873 | 4 | `public void foundOn(WageLadder l)` | A city founded on a ladder (R0d): its anchor and the pension's wage base on it. |
-| 879 | 1 | `private double defaultFixedGrant()` | The default grant on this policy's founding wage: DEFAULT_FIXED_GRANT where that is PayTier's, the same share of the 1900 city's own. |
-| 881 | 28 | `public void redenominate(double scale)` |  |
-
-### WHAT A RIDE COSTS (2026-09-16) (lines 910-938)
-
-### A RIDE IS NOT A MONTH (2026-09-17) (lines 939-993)
+### HEALTHCARE HAS A PRICE, AND A PREMIUM (2026-09-19) (lines 751-915)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 987 | 1 | `public double monthlyFare()` | What a month of riding costs one commuter, in thousands. |
-| 990 | 1 | `public static double monthlyFareAt(double fare)` | ...at a fare the city has not set (0.7.38): the fare dial's preview, the same one multiplication. |
+| 801 | 1 | `public double getHealthFeeScale()` | The multiplier on the three care fees; 1 is the founding fee, 0 is free at the point of use. |
+| 804 | 1 | `public double getHealthPremiumRate()` | The share of every wage the health premium takes, employee side. |
+| 806 | 7 | `public void setHealthFeeScale(double scale)` |  |
+| 814 | 7 | `public void setHealthPremiumRate(double rate)` |  |
+| 840 | 3 | `public double pensionPerSenior()` | A pension, in TODAY's money. |
+| 852 | 3 | `public double pensionPerSeniorAt(double replacement)` | ...at another replacement rate, in today's money (0.7.36): what each senior would be paid if the dial read `replacement`, on the same wage base - the Policy tab's pension preview, which scaled today's bill by the rati... |
+| 857 | 1 | `public double foundingPensionWage()` | The founding unskilled wage the pension is a share of, in today's unit at founding prices: the wage base over the level it is struck at (0.7.45, for the Policy tab's (i)). |
+| 870 | 3 | `public void setLadder(WageLadder l)` | Takes the founding wage the pension and the default grant are struck from from a ladder (R0d); the grant a load restored is left where it was. |
+| 879 | 4 | `public void foundOn(WageLadder l)` | A city founded on a ladder (R0d): its anchor and the pension's wage base on it. |
+| 885 | 1 | `private double defaultFixedGrant()` | The default grant on this policy's founding wage: DEFAULT_FIXED_GRANT where that is PayTier's, the same share of the 1900 city's own. |
+| 887 | 28 | `public void redenominate(double scale)` |  |
 
-### THE FARE IS REAL (0.7.42, the anchor; star 9) (lines 994-1073)
+### WHAT A RIDE COSTS (2026-09-16) (lines 916-944)
 
-| line | len | member | says |
-|---:|---:|---|---|
-| 1023 | 1 | `public double getTransitFare()` | The fare dial: a ride's price in founding money, in today's unit. |
-| 1026 | 1 | `public double chargedFare()` | What a ride is charged today: the dial at the expected price level (THE FARE IS REAL). |
-| 1029 | 3 | `public void setExpectedLevel(double level)` | Told by Game with every re-strike of the money constants; anything not positive is ignored. |
-| 1034 | 1 | `public double getExpectedLevel()` | The level the fare is charged at. |
-| 1047 | 3 | `public void setMoneyUnit(double unit)` | Told by Game.restrikeMoneyConstants() and Game.reformCurrency(); anything not positive is ignored. |
-| 1052 | 1 | `public double maxTransitFare()` | The most the fare dial takes in today's unit: MAX_TRANSIT_FARE over the unit, where no car owner rides. |
-| 1054 | 7 | `public void setTransitFare(double fare)` |  |
-| 1068 | 5 | `public void realiseFare(double level)` | An older save's fare, read as the real fare that charges the same at the load month's expected level (0.7.42): the nominal fare over the level. |
-
-### THE FUEL DUTY (0.7.103, batch P4; Jerus's A7, 2026-10-10) (lines 1074-1123)
+### A RIDE IS NOT A MONTH (2026-09-17) (lines 945-999)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1107 | 1 | `public double getFuelDuty()` | The fuel duty dial: founding money a litre of petrol at the pump, in today's unit. |
-| 1110 | 1 | `public double chargedFuelDuty()` | What a litre is charged today: the dial at the expected price level (THE FUEL DUTY). |
-| 1113 | 1 | `public double maxFuelDuty()` | The most the duty dial takes in today's unit: MAX_FUEL_DUTY over the unit. |
-| 1115 | 8 | `public void setFuelDuty(double dutyALitre)` |  |
+| 993 | 1 | `public double monthlyFare()` | What a month of riding costs one commuter, in thousands. |
+| 996 | 1 | `public static double monthlyFareAt(double fare)` | ...at a fare the city has not set (0.7.38): the fare dial's preview, the same one multiplication. |
 
-### PORT DUES (FR3, 2026-10-19; docs/queue/FR3.md 2, D9) (lines 1124-1196)
+### THE FARE IS REAL (0.7.42, the anchor; star 9) (lines 1000-1079)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1150 | 1 | `public double getCapitalGainsInclusion()` |  |
-| 1152 | 5 | `public void setCapitalGainsInclusion(double share)` |  |
-| 1159 | 4 | `public double dividendTaxRate(double wageRate, String company)` | Integration credits the company profit tax already borne by a dividend (HT1, accepted call 2). |
-| 1167 | 1 | `public double getPortDues()` | The port dues dial: the multiple of the default due Freight pays the city a tonne across a berth, 0 to MAX_PORT_DUES (FR3). |
-| 1169 | 7 | `public void setPortDues(double multiple)` |  |
-| 1178 | 3 | `public void seedConstants(double unit)` | Re-seeds the money CONSTANTS at a given unit. |
+| 1029 | 1 | `public double getTransitFare()` | The fare dial: a ride's price in founding money, in today's unit. |
+| 1032 | 1 | `public double chargedFare()` | What a ride is charged today: the dial at the expected price level (THE FARE IS REAL). |
+| 1035 | 3 | `public void setExpectedLevel(double level)` | Told by Game with every re-strike of the money constants; anything not positive is ignored. |
+| 1040 | 1 | `public double getExpectedLevel()` | The level the fare is charged at. |
+| 1053 | 3 | `public void setMoneyUnit(double unit)` | Told by Game.restrikeMoneyConstants() and Game.reformCurrency(); anything not positive is ignored. |
+| 1058 | 1 | `public double maxTransitFare()` | The most the fare dial takes in today's unit: MAX_TRANSIT_FARE over the unit, where no car owner rides. |
+| 1060 | 7 | `public void setTransitFare(double fare)` |  |
+| 1074 | 5 | `public void realiseFare(double level)` | An older save's fare, read as the real fare that charges the same at the load month's expected level (0.7.42): the nominal fare over the level. |
 
-### THE CITY RATES (lines 1197-1292)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1215 | 3 | `public double getIncomeTaxRate()` | The three income taxes TOGETHER - what "the city rate" was until 0.7.4. |
-| 1220 | 4 | `public boolean incomeRatesSplit()` | Whether the three income bases have parted - profit, sales and wage no longer one number. |
-| 1226 | 1 | `public double getProfitTaxRate()` | What every sector's profit tax moves off (0.7.4). |
-| 1229 | 1 | `public double getSalesTaxRate()` | What every sector's sales tax moves off (0.7.4). |
-| 1232 | 1 | `public double getWageTaxRate()` | What every band's wage tax moves off (0.7.4). |
-| 1234 | 7 | `public void setProfitTaxRate(double rate)` |  |
-| 1242 | 7 | `public void setSalesTaxRate(double rate)` |  |
-| 1250 | 7 | `public void setWageTaxRate(double rate)` |  |
-| 1259 | 3 | `public double getPropertyTaxRate()` | The annual rate - what the player sets and what the screens show. |
-| 1264 | 3 | `public double getMonthlyPropertyTaxRate()` | The annual rate divided by twelve. |
-| 1275 | 8 | `public void setIncomeTaxRate(double rate)` | Every income tax at once: the profit, sales and wage bases all set to this rate (0.7.4), which is what the one city rate did. |
-| 1285 | 7 | `public void setPropertyTaxRate(double annualRate)` | Takes the ANNUAL rate. |
-
-### OFFSETS (lines 1293-1342)
+### THE FUEL DUTY (0.7.103, batch P4; Jerus's A7, 2026-10-10) (lines 1080-1129)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1297 | 1 | `public double getWageOffset(WageBand band)` |  |
-| 1298 | 1 | `public double getProfitOffset(String sector)` |  |
-| 1299 | 1 | `public double getSalesOffset(String sector)` |  |
-| 1300 | 1 | `public double getPropertyOffset(String sector)` |  |
-| 1302 | 1 | `public double getProfitOffset(Sector s)` |  |
-| 1303 | 1 | `public double getSalesOffset(Sector s)` |  |
-| 1304 | 1 | `public double getPropertyOffset(Sector s)` |  |
-| 1306 | 5 | `public void setWageOffset(WageBand band, double points)` |  |
-| 1312 | 6 | `public void setProfitOffset(String sector, double points)` |  |
-| 1319 | 6 | `public void setSalesOffset(String sector, double points)` |  |
-| 1327 | 6 | `public void setPropertyOffset(String sector, double points)` | In ANNUAL points, matching the rate it offsets; held at MAX_PROPERTY_TAX either way (clampPropertyOffset()), on a load too. |
-| 1335 | 3 | `private void offsetDecided(String tax, String who, double was, double now)` | An offset's line in the decision log, when it moved (0.7.23): "Profit tax, Retail, to -2 pts". |
-| 1339 | 1 | `public void setProfitOffset(Sector s, double points)` |  |
-| 1340 | 1 | `public void setSalesOffset(Sector s, double points)` |  |
-| 1341 | 1 | `public void setPropertyOffset(Sector s, double points)` |  |
+| 1113 | 1 | `public double getFuelDuty()` | The fuel duty dial: founding money a litre of petrol at the pump, in today's unit. |
+| 1116 | 1 | `public double chargedFuelDuty()` | What a litre is charged today: the dial at the expected price level (THE FUEL DUTY). |
+| 1119 | 1 | `public double maxFuelDuty()` | The most the duty dial takes in today's unit: MAX_FUEL_DUTY over the unit. |
+| 1121 | 8 | `public void setFuelDuty(double dutyALitre)` |  |
 
-### EFFECTIVE RATES - the only numbers anything is ever charged at (lines 1343-1397)
+### PORT DUES (FR3, 2026-10-19; docs/queue/FR3.md 2, D9) (lines 1130-1202)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1348 | 3 | `public double effectiveWageRate(WageBand band)` | What wages in this band are taxed at: the wage base and the band's offset. |
-| 1353 | 3 | `public double effectiveProfitRate(String sector)` | What this sector's profit is taxed at: the profit base and the sector's offset. |
-| 1358 | 3 | `public double effectiveSalesRate(String sector)` | What this sector charges on the value it adds: the sales base and its offset. |
-| 1363 | 3 | `public double effectivePropertyRate(String sector)` | ANNUAL property tax rate for this sector. |
-| 1368 | 3 | `public double effectiveMonthlyPropertyRate(String sector)` | ...and the monthly one, which is what is actually billed. |
-| 1372 | 1 | `public double effectiveProfitRate(Sector s)` |  |
-| 1373 | 1 | `public double effectiveSalesRate(Sector s)` |  |
-| 1374 | 1 | `public double effectivePropertyRate(Sector s)` |  |
-| 1375 | 1 | `public double effectiveMonthlyPropertyRate(Sector s)` |  |
-| 1383 | 6 | `public double propertyTaxOn(double assessedValue)` | What one month's property tax comes to on a given assessed value. |
-| 1391 | 6 | `public double propertyTaxOn(double assessedValue, String sector)` | One month's property tax at this sector's own rate. |
+| 1156 | 1 | `public double getCapitalGainsInclusion()` |  |
+| 1158 | 5 | `public void setCapitalGainsInclusion(double share)` |  |
+| 1165 | 4 | `public double dividendTaxRate(double wageRate, String company)` | Integration credits the company profit tax already borne by a dividend (HT1, accepted call 2). |
+| 1173 | 1 | `public double getPortDues()` | The port dues dial: the multiple of the default due Freight pays the city a tonne across a berth, 0 to MAX_PORT_DUES (FR3). |
+| 1175 | 7 | `public void setPortDues(double multiple)` |  |
+| 1184 | 3 | `public void seedConstants(double unit)` | Re-seeds the money CONSTANTS at a given unit. |
 
-### WAGES (lines 1398-1472)
+### THE CITY RATES (lines 1203-1298)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1410 | 4 | `public double payslipShare(WageBand band)` | What a payslip loses in this band (0.7.36): its wage tax at its own rate, the pension contribution and the EI and health premiums - the three promises are charged on the same payroll, flat across every band. |
-| 1426 | 5 | `public double wageTaxOn(double[] wagePerType, double[] fillRate)` | The month's wage tax, summed job type by job type at its band's rate. |
-| 1453 | 19 | `public double[] wageTaxPerTier(double[] wagePerType, double[] fillRate)` | The same wage tax, split across the six pay tiers. |
+| 1221 | 3 | `public double getIncomeTaxRate()` | The three income taxes TOGETHER - what "the city rate" was until 0.7.4. |
+| 1226 | 4 | `public boolean incomeRatesSplit()` | Whether the three income bases have parted - profit, sales and wage no longer one number. |
+| 1232 | 1 | `public double getProfitTaxRate()` | What every sector's profit tax moves off (0.7.4). |
+| 1235 | 1 | `public double getSalesTaxRate()` | What every sector's sales tax moves off (0.7.4). |
+| 1238 | 1 | `public double getWageTaxRate()` | What every band's wage tax moves off (0.7.4). |
+| 1240 | 7 | `public void setProfitTaxRate(double rate)` |  |
+| 1248 | 7 | `public void setSalesTaxRate(double rate)` |  |
+| 1256 | 7 | `public void setWageTaxRate(double rate)` |  |
+| 1265 | 3 | `public double getPropertyTaxRate()` | The annual rate - what the player sets and what the screens show. |
+| 1270 | 3 | `public double getMonthlyPropertyTaxRate()` | The annual rate divided by twelve. |
+| 1281 | 8 | `public void setIncomeTaxRate(double rate)` | Every income tax at once: the profit, sales and wage bases all set to this rate (0.7.4), which is what the one city rate did. |
+| 1291 | 7 | `public void setPropertyTaxRate(double annualRate)` | Takes the ANNUAL rate. |
 
-### A COPY TO PREVIEW ON (0.7.36) (lines 1473-1522)
+### OFFSETS (lines 1299-1348)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1488 | 34 | `public TaxPolicy copy()` | A detached copy of every dial (0.7.36): setters on it clamp as here and record nothing. |
+| 1303 | 1 | `public double getWageOffset(WageBand band)` |  |
+| 1304 | 1 | `public double getProfitOffset(String sector)` |  |
+| 1305 | 1 | `public double getSalesOffset(String sector)` |  |
+| 1306 | 1 | `public double getPropertyOffset(String sector)` |  |
+| 1308 | 1 | `public double getProfitOffset(Sector s)` |  |
+| 1309 | 1 | `public double getSalesOffset(Sector s)` |  |
+| 1310 | 1 | `public double getPropertyOffset(Sector s)` |  |
+| 1312 | 5 | `public void setWageOffset(WageBand band, double points)` |  |
+| 1318 | 6 | `public void setProfitOffset(String sector, double points)` |  |
+| 1325 | 6 | `public void setSalesOffset(String sector, double points)` |  |
+| 1333 | 6 | `public void setPropertyOffset(String sector, double points)` | In ANNUAL points, matching the rate it offsets; held at MAX_PROPERTY_TAX either way (clampPropertyOffset()), on a load too. |
+| 1341 | 3 | `private void offsetDecided(String tax, String who, double was, double now)` | An offset's line in the decision log, when it moved (0.7.23): "Profit tax, Retail, to -2 pts". |
+| 1345 | 1 | `public void setProfitOffset(Sector s, double points)` |  |
+| 1346 | 1 | `public void setSalesOffset(Sector s, double points)` |  |
+| 1347 | 1 | `public void setPropertyOffset(Sector s, double points)` |  |
 
-### SAVE AND RESTORE (lines 1523-1849)
+### EFFECTIVE RATES - the only numbers anything is ever charged at (lines 1349-1403)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1569 | 86 | `public double[] getPolicyState()` | The city rates and the wage-band offsets as one array, city rates first - bar the three income bases of 0.7.4, which ride the end like every field added since. |
-| 1664 | 6 | `public boolean restorePolicyState(double[] state)` | (STATE_BEFORE_EI) or longer than this build's (STATE_SLOTS); nothing is changed. |
-| 1671 | 68 | `private void readPolicyState(double[] state)` |  |
-| 1750 | 5 | `public void realiseFixedGrant(double priceIndex)` | An older save's FIXED grant, read as the real amount that pays the same at the load month's level (0.7.19): its nominal amount over the level, so the bill the month after the load is the bill the save was paying, and ... |
-| 1757 | 4 | **type** `public static final class SectorOffsets` | One sector's three offsets, as the save carries them. |
-| 1762 | 16 | `public java.util.List<SectorOffsets> getSectorOffsets()` |  |
-| 1780 | 12 | `public void restoreSectorOffsets(java.util.List<SectorOffsets> saved)` | A sector the build does not have keeps its row - harmless, and it comes back if the sector does. |
-| 1797 | 28 | `public void reset()` | Back to a policy's defaults, every dial at its default whatever the last city set. |
-| 1826 | 6 | `private double clamp(double rate, double max)` |  |
-| 1833 | 4 | `private double clampOffset(double points)` |  |
-| 1845 | 4 | `private double clampPropertyOffset(double points)` | A property offset is held at MAX_PROPERTY_TAX either way (B5, 0.7.47), not MAX_OFFSET: the rate is the base plus the offset held within 0 and MAX_PROPERTY_TAX, and the base itself is within them, so no offset past the... |
+| 1354 | 3 | `public double effectiveWageRate(WageBand band)` | What wages in this band are taxed at: the wage base and the band's offset. |
+| 1359 | 3 | `public double effectiveProfitRate(String sector)` | What this sector's profit is taxed at: the profit base and the sector's offset. |
+| 1364 | 3 | `public double effectiveSalesRate(String sector)` | What this sector charges on the value it adds: the sales base and its offset. |
+| 1369 | 3 | `public double effectivePropertyRate(String sector)` | ANNUAL property tax rate for this sector. |
+| 1374 | 3 | `public double effectiveMonthlyPropertyRate(String sector)` | ...and the monthly one, which is what is actually billed. |
+| 1378 | 1 | `public double effectiveProfitRate(Sector s)` |  |
+| 1379 | 1 | `public double effectiveSalesRate(Sector s)` |  |
+| 1380 | 1 | `public double effectivePropertyRate(Sector s)` |  |
+| 1381 | 1 | `public double effectiveMonthlyPropertyRate(Sector s)` |  |
+| 1389 | 6 | `public double propertyTaxOn(double assessedValue)` | What one month's property tax comes to on a given assessed value. |
+| 1397 | 6 | `public double propertyTaxOn(double assessedValue, String sector)` | One month's property tax at this sector's own rate. |
+
+### WAGES (lines 1404-1478)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1416 | 4 | `public double payslipShare(WageBand band)` | What a payslip loses in this band (0.7.36): its wage tax at its own rate, the pension contribution and the EI and health premiums - the three promises are charged on the same payroll, flat across every band. |
+| 1432 | 5 | `public double wageTaxOn(double[] wagePerType, double[] fillRate)` | The month's wage tax, summed job type by job type at its band's rate. |
+| 1459 | 19 | `public double[] wageTaxPerTier(double[] wagePerType, double[] fillRate)` | The same wage tax, split across the six pay tiers. |
+
+### A COPY TO PREVIEW ON (0.7.36) (lines 1479-1528)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1494 | 34 | `public TaxPolicy copy()` | A detached copy of every dial (0.7.36): setters on it clamp as here and record nothing. |
+
+### SAVE AND RESTORE (lines 1529-1855)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1575 | 86 | `public double[] getPolicyState()` | The city rates and the wage-band offsets as one array, city rates first - bar the three income bases of 0.7.4, which ride the end like every field added since. |
+| 1670 | 6 | `public boolean restorePolicyState(double[] state)` | (STATE_BEFORE_EI) or longer than this build's (STATE_SLOTS); nothing is changed. |
+| 1677 | 68 | `private void readPolicyState(double[] state)` |  |
+| 1756 | 5 | `public void realiseFixedGrant(double priceIndex)` | An older save's FIXED grant, read as the real amount that pays the same at the load month's level (0.7.19): its nominal amount over the level, so the bill the month after the load is the bill the save was paying, and ... |
+| 1763 | 4 | **type** `public static final class SectorOffsets` | One sector's three offsets, as the save carries them. |
+| 1768 | 16 | `public java.util.List<SectorOffsets> getSectorOffsets()` |  |
+| 1786 | 12 | `public void restoreSectorOffsets(java.util.List<SectorOffsets> saved)` | A sector the build does not have keeps its row - harmless, and it comes back if the sector does. |
+| 1803 | 28 | `public void reset()` | Back to a policy's defaults, every dial at its default whatever the last city set. |
+| 1832 | 6 | `private double clamp(double rate, double max)` |  |
+| 1839 | 4 | `private double clampOffset(double points)` |  |
+| 1851 | 4 | `private double clampPropertyOffset(double points)` | A property offset is held at MAX_PROPERTY_TAX either way (B5, 0.7.47), not MAX_OFFSET: the rate is the base plus the offset held within 0 and MAX_PROPERTY_TAX, and the base itself is within them, so no offset past the... |
 
