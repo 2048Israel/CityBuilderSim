@@ -575,7 +575,7 @@ public class LandlordPortCheck {
         linesAll += plantsLine;
         rest += plantsLine;
         report("...the tonnes billed are the shippers' and, drawn at the month's top, the builders' and the power plants' only, and those two lines are the remainder at the quote",
-                restTonnes >= -1e-6 && toTheCent(rest, restWant),
+                restTonnes >= -1e-6 && plantsLine > 0 && toTheCent(rest, restWant),
                 String.format("%,.1f t over the shippers' own; the builders and the plants paid D$%,.6fk (the plants D$%,.6fk) against %,.6fk", restTonnes, rest, plantsLine, restWant));
         double billedBy = 0, tonnesBy = 0, seaTally = 0;
         for (Ports.Cargo kind : Ports.Cargo.values()) {
@@ -583,10 +583,10 @@ public class LandlordPortCheck {
             tonnesBy += pd.getTonnes(kind);
             seaTally += g.getPorts().seaIn(kind) + g.getPorts().seaOut(kind);
         }
-        report("FREIGHT BILLS THE SHIPPERS' LINES SUMMED: getHandlingBilled(), its \"Port handling billed\" part and the kinds' bills, to the cent",
-                toTheCent(pd.getHandlingBilled(), linesAll) && toTheCent(pd.getHandlingBilled(), billedBy)
+        report("FREIGHT BILLS THE SHIPPERS' LINES SUMMED: getHandlingBilled(), its \"Port handling billed\" part and the kinds' bills, to the cent, the power plants' line among them",
+                plantsLine > 0 && toTheCent(pd.getHandlingBilled(), linesAll) && toTheCent(pd.getHandlingBilled(), billedBy)
                         && toTheCent(fr.otherRevenueParts().getOrDefault(PortDivision.REVENUE_NAME, 0.0), linesAll) && pd.getHandlingBilled() > 0,
-                String.format("D$%,.4fk billed; the lines add to %,.4fk; the kinds' bills to %,.4fk", pd.getHandlingBilled(), linesAll, billedBy));
+                String.format("D$%,.4fk billed; the lines add to %,.4fk; the kinds' bills to %,.4fk; the plants %,.4fk", pd.getHandlingBilled(), linesAll, billedBy, plantsLine));
         assertTrue("...on the tonnes the ports' own tally counted: the sea tonnes the division billed are the berths' tally of them",
                 Math.abs(tonnesBy - seaTally) <= 1e-9 * Math.max(1, seaTally) && tonnesBy > 0);
         boolean idleKinds = true;

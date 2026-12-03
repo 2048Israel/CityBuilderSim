@@ -1160,6 +1160,28 @@ public class HaulageCheck {
                 near(plantsDelta + outDelta, pp.plants * old, 1e-9) && near(pu.getFuelFreight() - fuelBefore, linesDelta, 1e-9) && linesDelta >= plantsDelta + outDelta - 1e-9,
                 String.format("Haulage %,.6fk + outside %,.6fk against %,.3f t x %.8f = %,.6fk; freight %,.6fk, its lines %,.6fk",
                         plantsDelta, outDelta, pp.plants, old, pp.plants * old, pu.getFuelFreight() - fuelBefore, linesDelta));
+
+        // NO TRUCKS, HALF THE HORSE FORM, AND THE PLANTS' LEGS (REV-PFR1's second look, a): below the whole horse form a city with no trucks carries
+        // nothing on its own, the teams included, so the plants' legs let the haul bill them outside and change nothing for any sector.
+        pf.setPantry(Good.TRUCKS, 0);
+        ph.setHorseShare(.5);
+        offTheBooks(ph);
+        old = ph.getQuote();
+        plantsBefore = plantsLine(pg, Haulage.BILLED_AS);
+        outBefore = plantsLine(pg, Haulage.OUTSIDE_AS);
+        sectorsBefore = sum(pg) - plantsBefore;
+        pp = predict(pg);
+        haul(pg);
+        plantsDelta = plantsLine(pg, Haulage.BILLED_AS) - plantsBefore;
+        outDelta = plantsLine(pg, Haulage.OUTSIDE_AS) - outBefore;
+        sectorsDelta = sum(pg) - plantsLine(pg, Haulage.BILLED_AS) - sectorsBefore;
+        report("no trucks below the whole horse form: no team is hired and no sector billed, the plants' legs there or not, and the plants' legs go wholly outside",
+                same(ph.getHorseShare(), .5) && same(ph.getCapacityInForce(), 0) && pp.plants > 0 && pp.sectorTonnes > 0
+                        && same(ph.getCarried(), 0) && same(ph.getBill(), 0) && same(sectorsDelta, 0) && same(plantsDelta, 0)
+                        && near(ph.getOutsideTonnes(), pp.plants, 1e-9) && near(outDelta, pp.plants * old, 1e-9),
+                String.format("carried %s t, bill %s, sectors %s, plants on Haulage %s; outside %,.3f t of %,.3f t, %,.6fk against %,.6fk",
+                        ph.getCarried(), ph.getBill(), sectorsDelta, plantsDelta, ph.getOutsideTonnes(), pp.plants, outDelta, pp.plants * old));
+        ph.setHorseShare(0);
     }
 
     /** The first fleet is given once, at the nameplate need, free; a city that is known to have run out is not given another. */

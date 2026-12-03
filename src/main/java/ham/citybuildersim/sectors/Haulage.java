@@ -533,11 +533,14 @@ public final class Haulage {
         capacityInForce = trucks() * tonnesATruck();
         for (double t : legs.values()) tonnes += t;
         // ...a city carried wholly by teams (the horse form at 1) needs no trucks to bill the month, and nor do the power plants' legs,
-        // which a fleet of none leaves wholly to outside carriers (REV-PFR1 P2).
-        final double h = horseShare;
+        // which a fleet of none leaves wholly to outside carriers (REV-PFR1 P2). Below the whole horse form a city with no trucks carries
+        // nothing on its own (the early return, as before PFR1), so with the plants' legs in it the teams are not hired either: h reads 0
+        // and the plants' legs go outside, every sector billed nothing whether or not the plants have legs (REV-PFR1's second look, a).
         boolean firmLegs = false;
         for (Map.Entry<? extends Shipper, Double> e : legs.entrySet()) firmLegs |= Trade.CITY.equals(e.getKey().key()) && e.getValue() > 0;
-        if (!(tonnes > 0) || !(capacityInForce > 0 || h >= 1 || firmLegs)) return;
+        boolean ownCarriers = capacityInForce > 0 || horseShare >= 1;
+        if (!(tonnes > 0) || !(ownCarriers || firmLegs)) return;
+        final double h = ownCarriers ? horseShare : 0;
 
         // Each sector's carried is its legs at its own share (FR8), the sum never more than the trucks could carry: the power plants' first
         // and whole (PFR1), as far as the trucks reach, and the sectors' fitted to the room they leave.
