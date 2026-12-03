@@ -36,3 +36,29 @@ No code changed yet. The trace so far (an Explore helper, then the source):
 6. Fixture: PowerPriceCheck's city (coal mine + coal plant) or HaulageCheck's (builds a Coal Power Plant ~176):
    reproduce on main first (the month, the tonnes, the fleet's load with and without).
 7. PWF1: power's variable part in flowCostPerUnit and Refining's run rule; smelter and refinery fixtures.
+
+## The design (decided 20:20, before the slices)
+
+- ★ `Shipper` (new, root package): key, unitsBoughtLocal/Imported/Exported, billForService. `Sector` implements it
+  (its methods already have those signatures). The freight bills (`Freight.haul`, `Haulage.legTonnes/billMonth/
+  strikeTrade`, `PortDivision.billMonth`) take a Shipper; a sector's figures are to the bit what they were.
+- ★ The utility's fuel row (`UtilitiesHandler`), keyed `Trade.CITY` (the key the market already writes as the draws'
+  buyer), filled by `buyPowerFuel()`, looped after the sectors in the haul (the sectors' order and sums unchanged).
+- ★ `buyPowerFuel()` moves ahead of `chargeFreight()`: last month's fuel is billed in the same haul as last month's
+  cargo, at the shares in force while it moved, and no row crosses a save. It now draws the mine's coal before the
+  railway's steam coal.
+- ★ The need: the plants' fuel burned in the month last struck (the book's fuel, the tonnes the haul bills) at
+  `inWeight`, under `Trade.CITY` in the deal; not at nameplate: a works is sized at nameplate because its run follows
+  the trucks dealt it (FR2's floor loop), while a plant's dispatch reads no truck, and a peaker's nameplate would buy
+  trucks for fuel it never burns. Plants on site are not in `needOnSite`.
+- ★ A short fleet bills the plants their carried part at the share dealt, as a works'; the dispatch does not read the
+  trucks (the plants are not curtailed by a short fleet: a later mechanic if wanted).
+- The freight paid: the utility's own line, off `getElectricityIncome()` beside the fuel, saved beside the fuel paid
+  (absent in an older save: 0, what that build paid; no format bump). The audit notes it, a pool paying a pool (the
+  treasury to Freight's till), as it does the coal bought of the mines; the harness holds it to the cent.
+- The planner: a freight source on the utility, a unit's `tonnesPerUnit x Haulage.legPrice().in(g)` (the works'
+  ProcessingSector ~383 weighing), added to the fuel price in `marginalOf()`: the delivered price.
+- PWF1: the run's power, per building, `(powerBought(1) - powerBought(0)) x electric share x powerPriceFor(t) -
+  (powerSold(1) - powerSold(0)) x worksTariff()` (the template's own methods: the bill's rule, a works making power
+  credited its surplus at the works' price as PW1-R's ownCosts), in `inputsLessCoProducts()` and over nameplate crude
+  in `Refining.runPrices().perTonne`. No cost is held today (grep: nothing caches flowCostPerUnit), so nothing to raise.
