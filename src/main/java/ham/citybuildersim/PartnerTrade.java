@@ -20,6 +20,10 @@ import java.util.function.DoubleSupplier;
  * the units and the nations add up to the month's trade, to the rounding. Trade with no partner - a good the world file does not model, or one with
  * no buyers or no sellers at the city's site - is kept apart (noPartnerExports(), noPartnerImports()) so the total still reconciles.
  *
+ * <p>NOT THE BALANCE OF PAYMENTS' MONTH (TPF1, 2026-12-02). ForeignAccounts' exports and imports are the month the sectors'
+ * statements were struck at this month's start, mostly the month before this one, and they hold the services no nation is named for;
+ * these are the month just traded, goods only. Both are true, and they do not foot: TradeFoot is the bridge, to the cent.
+ *
  * <p>THE BAND IS STRUCK FROM IT TOO. The month's units by good - every fill and every draw with the world on the other side (monthExportUnits(),
  * monthImportUnits()) - are what the next month's band is made of (Markets.setWorldBand()). GoodsMarket's own tally would not do: the clearing wipes
  * it of the draws made before it, and the city's fuel for its fleets and its builders' materials are all draws (a playtest city's petrol and diesel

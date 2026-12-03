@@ -1,4 +1,4 @@
-# PartnersPage.java - 1,486 lines · 76 methods · 16 constants · interface
+# PartnersPage.java - 1,494 lines · 76 methods · 17 constants · interface
 
 `ham/citybuildersim/ui/PartnersPage.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -30,7 +30,7 @@
 | 715 | · WHAT MOVES IT |
 | 756 | THE OVERVIEW'S STRIP |
 | 847 | A NATION'S PAGE |
-| 1206 | THE CHART - drawn as shapes in a Pane |
+| 1214 | THE CHART - drawn as shapes in a Pane |
 
 ## Constants
 
@@ -48,10 +48,11 @@
 | 760 | `PartnersPage.STRIP_INFO` | `"The five nations the city traded most with in the month last counted, sold a...` |  |
 | 787 | `PartnersPage.FIGURE_COLUMN` | `84` | The width of the sold and the bought columns of the panel's partner rows. |
 | 851 | `PartnersPage.FIGURES_INFO` | `"The nation's own measures for this year, from the world file the game was bu...` |  |
-| 867 | `PartnersPage.LAND_INFO` | `"Land is bought from the nation it lies in, at that nation's land price, in i...` |  |
-| 870 | `PartnersPage.BESIDE_INFO` | `"For comparison only: the city's GDP converted to real 2015 US$, the unit the...` |  |
-| 918 | `PartnersPage.NO_FIGURE` | `"-", NO_DOLLARS = "US$-", NO_GROWTH = "- real", NO_PRICES = "- prices"` | What NationsMap writes for a figure the world file does not have: alone, in US$, and as each half of the year's growth and prices. |
-| 1226 | `PartnersPage.CurveChart.HEIGHT` | `250, LEFT = 74, RIGHT = 18, TOP = 22, BOTTOM = 44` |  |
+| 859 | `PartnersPage.OURS_NOT_THE_ACCOUNTS` | `"This month's are the goods just traded; Trade's sold and bought abroad are t...` | The line that says the partners' month is not Trade's sold and bought abroad (TPF1): those are the balance of payments' month, the month before this one, with the services no nation is named for (ForeignAccounts.getEx... |
+| 875 | `PartnersPage.LAND_INFO` | `"Land is bought from the nation it lies in, at that nation's land price, in i...` |  |
+| 878 | `PartnersPage.BESIDE_INFO` | `"For comparison only: the city's GDP converted to real 2015 US$, the unit the...` |  |
+| 926 | `PartnersPage.NO_FIGURE` | `"-", NO_DOLLARS = "US$-", NO_GROWTH = "- real", NO_PRICES = "- prices"` | What NationsMap writes for a figure the world file does not have: alone, in US$, and as each half of the year's growth and prices. |
+| 1234 | `PartnersPage.CurveChart.HEIGHT` | `250, LEFT = 74, RIGHT = 18, TOP = 22, BOTTOM = 44` |  |
 
 ## Fields (state)
 
@@ -62,28 +63,28 @@
 | 76 | `int nation` | The nation shown: its number from 1, or 0 for the table. |
 | 84 | `PartnersView.Span span` | The span the table is of, and the good the board is of (null: the largest sold). |
 | 85 | `Good good` |  |
-| 1228 | `private double xLo, xHi, yHi` |  |
-| 1229 | `private double[] xs` |  |
-| 1230 | `private Dot dot` |  |
-| 1231 | `private List<Join> joins` |  |
-| 1232 | `private final List<Line> yGrid` |  |
-| 1233 | `private final List<Label> yLabels` |  |
-| 1234 | `private final List<Line> joinLines` |  |
-| 1235 | `private final List<Polygon> joinMarks` |  |
-| 1236 | `private final List<Double> yTicks` |  |
-| 1237 | `private final Polyline netLine` |  |
-| 1238 | `private final Line axis` |  |
-| 1239 | `private final Circle mark` |  |
-| 1240 | `private final Line drop` |  |
-| 1241 | `private final Label dotLabel` |  |
-| 1243 | `private String shape, laidOut` | What the parts were made for at the last set() (see shapeOf()), and what the layout read (see layoutKey()): null before the first. |
-| 1245 | `private boolean plain` | Whether the dot and the joins go unnamed over the plot (UX12: in the panel their words run into the line, and the key under the chart says them). |
+| 1236 | `private double xLo, xHi, yHi` |  |
+| 1237 | `private double[] xs` |  |
+| 1238 | `private Dot dot` |  |
+| 1239 | `private List<Join> joins` |  |
+| 1240 | `private final List<Line> yGrid` |  |
+| 1241 | `private final List<Label> yLabels` |  |
+| 1242 | `private final List<Line> joinLines` |  |
+| 1243 | `private final List<Polygon> joinMarks` |  |
+| 1244 | `private final List<Double> yTicks` |  |
+| 1245 | `private final Polyline netLine` |  |
+| 1246 | `private final Line axis` |  |
+| 1247 | `private final Circle mark` |  |
+| 1248 | `private final Line drop` |  |
+| 1249 | `private final Label dotLabel` |  |
+| 1251 | `private String shape, laidOut` | What the parts were made for at the last set() (see shapeOf()), and what the layout read (see layoutKey()): null before the first. |
+| 1253 | `private boolean plain` | Whether the dot and the joins go unnamed over the plot (UX12: in the panel their words run into the line, and the key under the chart says them). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 70 | 1417 | **type** `final class PartnersPage` | Trade &gt; Partners (WN6; docs/studies/spec-nations.md 8, board 2) and a nation's page behind it: who the city trades with, nation by nation; for a chosen good, where the next unit goes and what it nets there; the goo... |
+| 70 | 1425 | **type** `final class PartnersPage` | Trade &gt; Partners (WN6; docs/studies/spec-nations.md 8, board 2) and a nation's page behind it: who the city trades with, nation by nation; for a chosen good, where the next unit goes and what it nets there; the goo... |
 | 79 | 3 | `void leaveCity()` | Another city opened (TradeScreen.leaveCity()): the table. |
 | 93 | 4 | `PartnersPage(UserInterface ui, TradeScreen trade)` |  |
 | 98 | 1 | `private Game game()` |  |
@@ -164,48 +165,48 @@
 | 829 | 9 | `private static Label column(String words, boolean head)` |  |
 | 840 | 6 | `String reachWords(boolean sold)` | "to 38 nations" / "from 24 nations" for the five figures' notes, or null where the month's table has none. |
 
-### A NATION'S PAGE (lines 847-1205)
+### A NATION'S PAGE (lines 847-1213)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 856 | 4 | `static String oursInfo()` | Written when drawn, so the city's money is named with the sign the city chose (FM1). |
-| 862 | 4 | `static String moneyInfo()` | Written when drawn, so the city's money is named with the sign the city chose (FM1). |
-| 873 | 21 | `private void nationPage(VBox page, PartnersView.Page p)` |  |
-| 896 | 20 | `private void nationRows(VBox page, PartnersView.Page p)` | A nation's page in the panel (UX12): the way back, its figures, our trade with it, then its other cards one under another. |
-| 921 | 8 | `private Node figureStrip(PartnersView.Page p)` | The nation's figures in one strip (UX12): the map card's rows that are one figure each, the year's growth and prices two; its money is the money card's. |
-| 931 | 16 | `static List<PanelPieces.Figure> figuresOf(List<NationsMap.Row> rows)` | The strip's figures of the map card's rows: each that is a figure. |
-| 949 | 3 | `private static boolean traded(PartnersView.Page p)` | Whether anything has crossed between the city and the nation: this month, this year or in a finished one. |
-| 953 | 3 | `private static boolean yearsTraded(PartnersView.Page p)` |  |
-| 958 | 29 | `private Node oursRows(PartnersView.Page p)` | OUR TRADE WITH IT in the panel (UX12): the lines that are something, the goods as sold and bought, the finished years. |
-| 989 | 31 | `private GridPane goodsTable(List<PartnerTrade.Cell> cells)` | The goods as a table in the panel (UX12): the good, what we sold it, what we bought. |
-| 1022 | 31 | `private Node nationHead(PartnersView.Page p)` | The head: a way back, the nation's name, and its money. |
-| 1055 | 37 | `private VBox figuresCard(PartnersView.Page p)` | ITS FIGURES: label · value · rank, the map card's rows. |
-| 1094 | 28 | `private VBox oursCard(PartnersView.Page p)` | OUR TRADE WITH IT: the month, the year so far, by good, and the finished years. |
-| 1123 | 9 | `private Node goodBars(List<PartnerTrade.Cell> cells, double scale, boolean heads)` |  |
-| 1133 | 11 | `private Node yearBars(List<PartnersView.YearRow> years)` |  |
-| 1146 | 27 | `private VBox moneyCard(PartnersView.Page p)` | ITS MONEY: the rate, what one is worth in D$, the policy rate, the vault's holding and what the city owes in it. |
-| 1175 | 9 | `private VBox landCard(PartnersView.Page p)` | ITS LAND: its factor and mark, the published price a hectare, and what the city bought from it. |
-| 1186 | 9 | `private VBox besideCard(PartnersView.Page p)` | THE CITY BESIDE IT: the city's GDP in real 2015 US$ a year beside its output, and the share. |
-| 1197 | 8 | `static String sharePercent(double share)` | A small share of an output: "0.04%", "12%", "<0.001%". |
+| 863 | 5 | `static String oursInfo()` | Written when drawn, so the city's money is named with the sign the city chose (FM1). |
+| 870 | 4 | `static String moneyInfo()` | Written when drawn, so the city's money is named with the sign the city chose (FM1). |
+| 881 | 21 | `private void nationPage(VBox page, PartnersView.Page p)` |  |
+| 904 | 20 | `private void nationRows(VBox page, PartnersView.Page p)` | A nation's page in the panel (UX12): the way back, its figures, our trade with it, then its other cards one under another. |
+| 929 | 8 | `private Node figureStrip(PartnersView.Page p)` | The nation's figures in one strip (UX12): the map card's rows that are one figure each, the year's growth and prices two; its money is the money card's. |
+| 939 | 16 | `static List<PanelPieces.Figure> figuresOf(List<NationsMap.Row> rows)` | The strip's figures of the map card's rows: each that is a figure. |
+| 957 | 3 | `private static boolean traded(PartnersView.Page p)` | Whether anything has crossed between the city and the nation: this month, this year or in a finished one. |
+| 961 | 3 | `private static boolean yearsTraded(PartnersView.Page p)` |  |
+| 966 | 29 | `private Node oursRows(PartnersView.Page p)` | OUR TRADE WITH IT in the panel (UX12): the lines that are something, the goods as sold and bought, the finished years. |
+| 997 | 31 | `private GridPane goodsTable(List<PartnerTrade.Cell> cells)` | The goods as a table in the panel (UX12): the good, what we sold it, what we bought. |
+| 1030 | 31 | `private Node nationHead(PartnersView.Page p)` | The head: a way back, the nation's name, and its money. |
+| 1063 | 37 | `private VBox figuresCard(PartnersView.Page p)` | ITS FIGURES: label · value · rank, the map card's rows. |
+| 1102 | 28 | `private VBox oursCard(PartnersView.Page p)` | OUR TRADE WITH IT: the month, the year so far, by good, and the finished years. |
+| 1131 | 9 | `private Node goodBars(List<PartnerTrade.Cell> cells, double scale, boolean heads)` |  |
+| 1141 | 11 | `private Node yearBars(List<PartnersView.YearRow> years)` |  |
+| 1154 | 27 | `private VBox moneyCard(PartnersView.Page p)` | ITS MONEY: the rate, what one is worth in D$, the policy rate, the vault's holding and what the city owes in it. |
+| 1183 | 9 | `private VBox landCard(PartnersView.Page p)` | ITS LAND: its factor and mark, the published price a hectare, and what the city bought from it. |
+| 1194 | 9 | `private VBox besideCard(PartnersView.Page p)` | THE CITY BESIDE IT: the city's GDP in real 2015 US$ a year beside its output, and the share. |
+| 1205 | 8 | `static String sharePercent(double share)` | A small share of an output: "0.04%", "12%", "<0.001%". |
 
-### THE CHART - drawn as shapes in a Pane (lines 1206-1486)
+### THE CHART - drawn as shapes in a Pane (lines 1214-1494)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1219 | 267 | **type** `static final class CurveChart extends Pane` | What the next unit nets (up, D$ a unit) against how much the city sells (across, the share of the world's use a year, on a log scale): the month's line solid in the export violet, the world's dashed, a dot where the c... |
-| 1221 | 1 | **type** `record Dot(double share, double value, String words)` _(in PartnersPage.CurveChart)_ | The dot: where the city sold, its share of the world's use, what the next one nets there, its words. |
-| 1224 | 1 | **type** `record Join(double share, String name)` _(in PartnersPage.CurveChart)_ | A tick: where a buyer joins (a share of the world's use) and its name. |
-| 1248 | 25 | `CurveChart()` _(in PartnersPage.CurveChart)_ | The lines, the dot and the captions, made once in its life; the gridlines, ticks and joins come with set(). |
-| 1275 | 1 | `void plain(boolean plain)` _(in PartnersPage.CurveChart)_ | The dot and the joins are named in the key under the chart, not over the plot; told before set(). |
-| 1278 | 34 | `void set(double[] xs, double[] net, double[] world, Dot dot, List<Join> joins, DoubleFunction<String> money, DoubleFunction<Str...` _(in PartnersPage.CurveChart)_ | What the chart draws now: the line's points, the dot (null: none), the buyers that join, and how its two axes write their ticks. |
-| 1314 | 3 | `private String shapeOf()` _(in PartnersPage.CurveChart)_ | What the parts depend on: how many gridlines, ticks and joins there are, and whether there is a dot. |
-| 1319 | 9 | `private String layoutKey()` _(in PartnersPage.CurveChart)_ | Every figure and word the layout reads, in one string: laid out again only when it differs. |
-| 1330 | 45 | `private void build()` _(in PartnersPage.CurveChart)_ | The parts made afresh, in the order they are drawn. |
-| 1377 | 6 | `private void fill(DoubleFunction<String> money, DoubleFunction<String> share)` _(in PartnersPage.CurveChart)_ | What the labels say now: the axes' ticks, the first three joins' names and the dot's words. |
-| 1384 | 5 | `private static Label small()` _(in PartnersPage.CurveChart)_ |  |
-| 1391 | 5 | `static double niceStep(double v)` _(in PartnersPage.CurveChart)_ | A step of 1, 2, 2.5 or 5 times a power of ten that is at least v (nothing: 1). |
-| 1397 | 4 | `private double px(double share, double plotL, double plotW)` _(in PartnersPage.CurveChart)_ |  |
-| 1402 | 3 | `private double py(double v, double plotT, double plotH)` _(in PartnersPage.CurveChart)_ |  |
-| 1406 | 4 | `private static void place(Label l, double x, double y)` _(in PartnersPage.CurveChart)_ |  |
-| 1411 | 74 | `protected void layoutChildren()` _(in PartnersPage.CurveChart)_ |  |
+| 1227 | 267 | **type** `static final class CurveChart extends Pane` | What the next unit nets (up, D$ a unit) against how much the city sells (across, the share of the world's use a year, on a log scale): the month's line solid in the export violet, the world's dashed, a dot where the c... |
+| 1229 | 1 | **type** `record Dot(double share, double value, String words)` _(in PartnersPage.CurveChart)_ | The dot: where the city sold, its share of the world's use, what the next one nets there, its words. |
+| 1232 | 1 | **type** `record Join(double share, String name)` _(in PartnersPage.CurveChart)_ | A tick: where a buyer joins (a share of the world's use) and its name. |
+| 1256 | 25 | `CurveChart()` _(in PartnersPage.CurveChart)_ | The lines, the dot and the captions, made once in its life; the gridlines, ticks and joins come with set(). |
+| 1283 | 1 | `void plain(boolean plain)` _(in PartnersPage.CurveChart)_ | The dot and the joins are named in the key under the chart, not over the plot; told before set(). |
+| 1286 | 34 | `void set(double[] xs, double[] net, double[] world, Dot dot, List<Join> joins, DoubleFunction<String> money, DoubleFunction<Str...` _(in PartnersPage.CurveChart)_ | What the chart draws now: the line's points, the dot (null: none), the buyers that join, and how its two axes write their ticks. |
+| 1322 | 3 | `private String shapeOf()` _(in PartnersPage.CurveChart)_ | What the parts depend on: how many gridlines, ticks and joins there are, and whether there is a dot. |
+| 1327 | 9 | `private String layoutKey()` _(in PartnersPage.CurveChart)_ | Every figure and word the layout reads, in one string: laid out again only when it differs. |
+| 1338 | 45 | `private void build()` _(in PartnersPage.CurveChart)_ | The parts made afresh, in the order they are drawn. |
+| 1385 | 6 | `private void fill(DoubleFunction<String> money, DoubleFunction<String> share)` _(in PartnersPage.CurveChart)_ | What the labels say now: the axes' ticks, the first three joins' names and the dot's words. |
+| 1392 | 5 | `private static Label small()` _(in PartnersPage.CurveChart)_ |  |
+| 1399 | 5 | `static double niceStep(double v)` _(in PartnersPage.CurveChart)_ | A step of 1, 2, 2.5 or 5 times a power of ten that is at least v (nothing: 1). |
+| 1405 | 4 | `private double px(double share, double plotL, double plotW)` _(in PartnersPage.CurveChart)_ |  |
+| 1410 | 3 | `private double py(double v, double plotT, double plotH)` _(in PartnersPage.CurveChart)_ |  |
+| 1414 | 4 | `private static void place(Label l, double x, double y)` _(in PartnersPage.CurveChart)_ |  |
+| 1419 | 74 | `protected void layoutChildren()` _(in PartnersPage.CurveChart)_ |  |
 

@@ -1121,7 +1121,8 @@ public class BusinessInvestment {
          * A maker expands when demand is high AND has been high; either
          * alone is a burst or a memory of one.
          */
-        double demand = forecast(sector, market);
+        Forecast terms = forecastTerms(sector, market);
+        double demand = terms.value();
 
         BuildingsTemplate best = null;
         NewUnit bestUnit = null;
@@ -1157,8 +1158,10 @@ public class BusinessInvestment {
              * none, which is what the food industry has always done.
              */
             if (currentOutput <= 0 && demand < unit.makes(good) * sector.firstPlantUtilisation()) {
-                return Decision.no(key, String.format("%,.0f %s/mo is not enough for a first %s",
-                        demand, Formats.plural(good.unit()), t.getName()));
+                // ...in words that say what it counted, where the customers' book held it (MTI1): a book is not a month's purchases.
+                String book = terms.book() ? sector.visibleDemandWords(good.planningMonths()) : null;
+                return Decision.no(key, String.format("%,.0f %s/mo%s is not enough for a first %s",
+                        demand, Formats.plural(good.unit()), book == null ? "" : " (" + book + ")", t.getName()));
             }
 
             double lead = leadTime(t, 1, output);
@@ -1243,11 +1246,46 @@ public class BusinessInvestment {
      * the estimate used to price a plant's whole nameplate at home against
      * the raw trend while the planner had already halved it, and the
      * seventh sector built on the estimate.
+     *
+     * NOT A MONTH'S PURCHASES (MTI1, 2026-12-02). Every unit the city
+     * bought abroad is in the first two terms: the market's take is the
+     * larger of what was asked and what was filled, and a builder's draw
+     * from the world reaches the ask at the strike (GoodsMarket.closeMonth).
+     * The third is a different measure, a stock read as a rate: the
+     * customers' book spread over the months the plan looks at. The young
+     * town of UX19B's mockups planned on 57.262 units owed over 36 months
+     * plus 10.427 of repairs, 12 a month, and its builders drew the same
+     * 57 abroad later that month, all at once, on order (SectorFlow's In
+     * shows them as the month's imports). The two do not foot and are not
+     * meant to: forecastTerms() says which term held the figure.
      */
     public double forecast(Sector sector, GoodsMarket market) {
-        double read = Math.min(market.getDemandTrend(),
-                Math.max(market.getDemand(), market.getLocalFilled() + market.getImported()));
-        return Math.min(read, sector.visibleDemandOver(market.good().planningMonths(), economyManager));
+        return forecastTerms(sector, market).value();
+    }
+
+    /**
+     * The three readings forecast() takes the smallest of, and that figure: the take's trend over the
+     * months the good plans on (GoodsMarket.getDemandTrend(), every unit filled at home or abroad and
+     * every draw); this month's take (the larger of the ask and the fills); and what the sector's
+     * customers' books show over those months (Sector.visibleDemandOver(), MAX_VALUE where a sector
+     * reads no book). The arithmetic is forecast()'s own, in its order.
+     */
+    public Forecast forecastTerms(Sector sector, GoodsMarket market) {
+        double trend = market.getDemandTrend();
+        double month = Math.max(market.getDemand(), market.getLocalFilled() + market.getImported());
+        double visible = sector.visibleDemandOver(market.good().planningMonths(), economyManager);
+        return new Forecast(trend, month, visible, Math.min(Math.min(trend, month), visible));
+    }
+
+    /**
+     * What a maker's investors count, a month (MTI1): the three readings and the smallest, which is the
+     * forecast. book() is whether the customers' book held it, the reading a month's purchases are
+     * furthest from: a book drawn in one month reads as that month's imports and as a thirty-sixth of
+     * them here.
+     */
+    public record Forecast(double trend, double month, double visible, double value) {
+        /** Whether the customers' book is the reading that held the forecast: below both takes. */
+        public boolean book() { return visible < Math.min(trend, month); }
     }
 
     /**
