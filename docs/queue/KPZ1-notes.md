@@ -4,7 +4,8 @@ Requirements: the KPZ1, KBQ1 and FPA1 rows in `QUEUE.md`, `docs/queue/KBQ1.md`,
 `docs/queue/FPA1.md` (with its N1 and N2), HCT1's notes (origin/batch/HCT1,
 `docs/queue/HCT1-notes.md`, the Profit pair and section 58) and SFP1's notes.
 Cut from origin/main `4900d053f`; merged main `29b348201` (HT1-H, 0.9.254) and
-`77376cddf` (WM2, 0.9.255) and `2323f9252` (CRL2, 0.9.256).
+`77376cddf` (WM2, 0.9.255), `2323f9252` (CRL2, 0.9.256) and `fda9674de` (MWT2,
+0.9.257).
 Interface only: no model, save or month-order line changes, so no trace moves
 and no ensemble is owed.
 
@@ -148,12 +149,24 @@ paint (12,828 and 1,320 pixels).
   (0.0778 to 0.0742 px, the grid): the proofs move no played month, and the
   8 are this PC's city (HT1-H's PassThroughCheck notes: the box's and the
   laptop's played cities part), green in HT1-H's 0.9.254 box control (6801
-  OK, PAPER 6/6). FPA1's panel line OK in both. ★ The ship file names the
-  8 as main's (the orchestrator, 12-02), seven rows (the PAPER line is red
-  twice) under HT1-H2, the queued row that carries HT1-H's played-city
-  premises; the box's dry run of the pick is the verdict.
-- `./batch-check.sh --fast` on the merges of 0.9.255 and 0.9.256: exit 0, maps
-  regenerated, Stale 0 firm / 223 soft; SectorFlowCheck green.
+  OK, PAPER 6/6). FPA1's panel line OK in both. ★ The ship file names six of
+  them as main's (the orchestrator, 12-02) under HT1-H2, the queued row that
+  carries HT1-H's played-city premises; the seventh, the PAPER line (red
+  twice here), is main's own row under HT1-H2, filed by CRL2.
+- `./batch-check.sh --fast` on the merges of 0.9.255, 0.9.256 and 0.9.257:
+  exit 0, maps regenerated, Stale 0 firm; SectorFlowCheck green.
+- **The dry run on the box** (the go 12-02 21:03, merged 0.9.257 at
+  `51220bd34`; run `/home/jerus/cbs/runs/cbs-gate-KPZ1-qHDNFsix`): gate exit
+  0, the whole suite in 2,877 s, exit 3, known red only (DenominationCheck,
+  GroundSkipCheck, HoldersCheck, HousingDoorCheck, KeptCheck, LongPlaytest,
+  MonetaryCheck, OrderDoorCheck, PlanCheck, RailDrawCheck, RoadCheck), no
+  unnamed line. KeptCheck 1 FAIL of 6,860 in 425.8 s: the PAPER fixture's
+  second reading (0 of 6), main's row under HT1-H2 (CRL2's dry run had it
+  too, at m6298). The three Profit lines CRL2 filed under KPZ1 (the Profit
+  page and both waterfalls) and FPA1's panel line are OK on the played city,
+  as are 1,977 unchanged-draw lines and the 70 KPZ1, FPA1, KBQ1 and N2 proof
+  lines: the four rows are retired by the ship file (KPZ1's own vetoed, FPA1's
+  re-filed under KPZ1).
 
 ## For the manual
 
@@ -161,16 +174,3 @@ None: a kept page now equals a page built new where it did not (the Profit
 page's axis, the Finances panel's alert bands on an empty book), and the power
 row in a sector's output says what it is. No figure or rule a player reads
 changes.
-
-## Where it stands (12-02 16:17, the laptop going offline)
-
-Code final, pushed at `0991a266e` (merged 0.9.256), the ship file provisional
-(the marker on its first line), "KPZ1 mends" mailed and read. No review owed.
-Nothing running. Next, on the orchestrator's "KPZ1 dry go" (after 21:30):
-merge origin/main if it moved (`--fast`, commit the maps), then
-`sh tools/gate.sh KPZ1 --dry-run > target/KPZ1-dry.txt 2>&1` in the background
-(timeout 7200000) and `sh tools/wait.sh --line target/KPZ1-dry.txt 'gate +exit [0-9]|^exit [0-9]' --for 9`
-until it ends. Green, or red only on main's known lines (the 8 HT1-H2 rows
-included): put `<!-- gate-run: RUN_DIRECTORY -->` on the first line, drop the
-marker last in its own commit, push, check it is gone on origin, mail
-"KPZ1 ready at <commit>".
