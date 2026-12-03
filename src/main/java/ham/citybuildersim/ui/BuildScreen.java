@@ -53,7 +53,6 @@ public final class BuildScreen {
         this.ui = ui;
         this.panel = new BuildPanel(ui, this);
         this.catalogue = new BuildCatalogue(ui, this);
-        this.placing = new PlaceGhost(ui, this);
         this.autoChips = new CapChips(() -> ui.game.getAutoBuilder().getCap(),
                 cap -> ui.game.getAutoBuilder().setCap(cap, ui.game.getDecisions()), this::showOverview, ui::redrawSoon);
         this.fundChips = new CapChips(this::fundingCap, cap -> fundCap = cap,
@@ -103,7 +102,6 @@ public final class BuildScreen {
         orderQty.clear();
         paveQty = 0;
         panel.leaveCity();
-        placing.stop();
         chosenReprice = null;
         chosenCount = null;
         chosenName = null;
@@ -316,11 +314,10 @@ public final class BuildScreen {
         showCategory(c);
     }
 
-    /** Another category than the one on show: the tile picked on that one is put away, and what was being placed. */
+    /** Another category than the one on show: the tile picked on that one is put away. */
     private void leaves(BuildAdvice.Category next) {
         if (next.name().equals(buildCategory)) return;
         panel.picked = null;
-        placing.stop();
     }
 
     /**
@@ -2065,7 +2062,6 @@ public final class BuildScreen {
     void showOverview() {
         if (!BuildAdvice.OVERVIEW.equals(buildCategory)) {
             panel.picked = null;
-            placing.stop();
         }
         autoChips.noteFocus();
         onPage(BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class));
@@ -3850,16 +3846,14 @@ public final class BuildScreen {
                         what it adds, its staff, the warning where its owner
                         would lose on it, and how it is ordered
          BuildCatalogue what Wide opens: every kind of the category in a table
-         PlaceGhost     the kind being placed on the map
        What each is worked out from is BuildTiles', once a draw. What the
        city's category opens on, the rings' words and the order bar are as
        they were.
        ===================================================================== */
 
-    /** The page's head, its tiles and its foot's box; the catalogue Wide opens; the kind being placed on the map. */
+    /** The page's head, its tiles and its foot's box; the catalogue Wide opens. */
     final BuildPanel panel;
     final BuildCatalogue catalogue;
-    final PlaceGhost placing;
 
     /** How the foot's card reprices in place, and whose it is; null with no card. */
     private Runnable chosenReprice, chosenCount;
@@ -3976,11 +3970,6 @@ public final class BuildScreen {
         if (key != null && (key.equals(landOn) || key.equals(landRing))) landCard = node;
     }
 
-    /** A tile picked: while a kind is being placed, the ghost is of the one picked. */
-    void repick(BuildingsTemplate t) {
-        if (placing.on()) placing.start(t);
-    }
-
     /** At the head's right: automatic building while it is on, what is on site (the way to the construction page: Sites, Timeline, Demolish), the receipts. */
     HBox ways(String current) {
         HBox row = Kept.row(6);
@@ -4073,9 +4062,6 @@ public final class BuildScreen {
     /** What the foot's card says between its figures and its buttons before it scrolls. */
     static final double MORE_MOST = 190;
 
-    /** The map's button on the card. */
-    static final String PLACE = "Place on the map";
-
     /** A scroller as tall as what it holds, to a most. */
     private static final class Fitted extends javafx.scene.control.ScrollPane {
         private double most;
@@ -4089,7 +4075,7 @@ public final class BuildScreen {
     /**
      * The card of the tile picked: its head, its four figures, what the city used of what it makes, the warning where its owner would lose,
      * what comes with it - where it came from, where a port or a bridge stands, a gravel road's paving - what the (i) opens, and how it is
-     * ordered: on the map, or on the best plot (the map's own choice), one or as many as are typed.
+     * ordered where the map itself puts it, one or as many as are typed.
      */
     private VBox chosen(BuildAdvice.Category c, BuildTiles.Cluster k, BuildTiles.Tile tile, boolean narrow) {
         BuildCard.Figures f = tile.figures();
@@ -4259,7 +4245,6 @@ public final class BuildScreen {
             Kept.tip(x, "Put the card away", 300);
             Kept.give(x.onMouseClickedProperty(), e -> {
                 panel.picked = null;
-                placing.stop();
                 again();
             });
             return x;
@@ -4455,12 +4440,17 @@ public final class BuildScreen {
 
     /* ----- HOW IT IS ORDERED (UX7) ----- */
 
-    /** The card's order line: the map's button, how many, Build on the best plot (or why not, and what would mend it), the quote under it, and how they reprice in place. */
-    record Order(HBox row, Pieces.ActionButton place, Pieces.ActionButton build, javafx.scene.control.TextField count, Label quoted, Runnable reprice) { }
+    /** The card's order line: how many, Build (or why not, and what would mend it), the quote under it, and how they reprice in place. */
+    record Order(HBox row, Pieces.ActionButton build, javafx.scene.control.TextField count, Label quoted, Runnable reprice) { }
 
     /**
-     * How the card's building is ordered: PLACE ON THE MAP (PlaceGhost), or at once on the best plot - where the map itself would put it - one, or as
-     * many as are typed beside it. No stepper: the count was four buttons, a figure and a reset on every card.
+     * How the card's building is ordered: at once, where the map itself puts it (UX5's packing, when it opens), one, or as many as are typed
+     * beside it. No stepper: the count was four buttons, a figure and a reset on every card.
+     *
+     * ONE WAY TO ORDER (UX18, 2026-12-02). Jerus, of UX7's map button and the footprint that followed the pointer: "get rid of it and remove the option
+     * to place it on the map". The model never had a place for a building, so a click there ordered exactly what Build orders; with
+     * it gone there is nothing for "on the best plot" to be told from, and the button says just "Build n · $X". The card, the console's
+     * quick-build tiles (BottomConsole) and the order bar all order through placeRun().
      *
      * BUILD ASKS TO BE PRESSED (0.7.34). Jerus: "everywhere you have build, like the build button, it should be more intuitive aka like an actual
      * button that is basically asking to be pressed". The order is said on it - "Build 3 · $37.5M", on credit, or why it cannot go ahead
@@ -4479,25 +4469,19 @@ public final class BuildScreen {
         quoted.setWrapText(true);
         quoted.setMinHeight(Region.USE_PREF_SIZE);
         quoted.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-        Pieces.ActionButton place = Kept.scope("place", () -> actionButton(Icons.PIN, Palette.BUILDING, ACTION_TALL, placePress(template), null));
         Pieces.ActionButton build = Kept.scope("build", () -> actionButton(Icons.BUILD, Palette.BUILDING, ACTION_TALL, orderPress(null, 0), null));
-        for (Pieces.ActionButton b : new Pieces.ActionButton[] { place, build }) {
-            b.setMaxWidth(Double.MAX_VALUE);
-            b.setPrefWidth(10);
-            HBox.setHgrow(b, Priority.ALWAYS);
-        }
+        build.setMaxWidth(Double.MAX_VALUE);
+        build.setPrefWidth(10);
+        HBox.setHgrow(build, Priority.ALWAYS);
         javafx.scene.control.TextField count = Kept.scope("count", () -> countField(key));
-        HBox row = Kept.row(8, place, count, build);
+        HBox row = Kept.row(8, count, build);
         row.setAlignment(Pos.CENTER_LEFT);
         Runnable reprice = () -> {
             long typed = orderQty.getOrDefault(key, 0L), n = Math.max(1, typed);
             BuildCard.Verdict v = BuildCard.verdict(ui.game, template, n);
-            Pieces.Press press = orderPress(v, n, template);
-            boolean held = press.look() == Pieces.Look.HELD;
-            // Beside the map's button it is the quieter of the two, and says which plot it is; held, it is the row's and says why.
-            build.show(held ? press : new Pieces.Press(press.look() == Pieces.Look.GO ? Pieces.Look.CHOOSE : press.look(), press.main(), BEST_PLOT));
-            place.show(placePress(template));
-            List<javafx.scene.Node> kids = new ArrayList<>(held ? List.of(count, build) : List.of(place, count, build));
+            // The row's one button: the order it places, or, held, why not (orderPress()).
+            build.show(orderPress(v, n, template));
+            List<javafx.scene.Node> kids = new ArrayList<>(List.of(count, build));
             LandParcel best = v.kind() == BuildCard.VerdictKind.NO_LAND ? ui.game.bestOffer(Game.LandNeed.room()) : null;
             if (best != null) kids.add(bestLandButton(best, "Buy " + best.where(), LandMap.area(best.getKm2()) + " · " + usdPrice(best.getPriceUsd()), this::again));
             if (!row.getChildren().equals(kids)) row.getChildren().setAll(kids);
@@ -4523,24 +4507,9 @@ public final class BuildScreen {
             // A run of one, its count taken off the card once placed (0.7.40): refused or not yet funded, it stays on it.
             placeRun(runOf(template, n), new RunFrom(page, types, true));
         });
-        place.onPress(() -> {
-            if (placing.on(template)) placing.stop();
-            else placing.start(template);
-            again();
-        });
         // The shortcut, said on the button it stands in for.
         Kept.tip(build, "Where the map itself would put it. Enter builds every count typed on this page; Backspace clears them", 300);
-        Kept.tip(place, "The map comes forward with every " + template.getName() + " lit, and says under the pointer whether one fits there", 300);
-        return new Order(row, place, build, count, quoted, reprice);
-    }
-
-    /** Build's second line beside the map's button. */
-    static final String BEST_PLOT = "on the best plot";
-
-    /** The map's button: what a press starts, or that it is started. A pure read. */
-    Pieces.Press placePress(BuildingsTemplate t) {
-        return placing.on(t) ? new Pieces.Press(Pieces.Look.CREDIT, "Placing on the map", "a click where it fits · Esc stops")
-                : new Pieces.Press(Pieces.Look.GO, PLACE, "one a click, where it fits");
+        return new Order(row, build, count, quoted, reprice);
     }
 
     /** How many: empty is one. Typed as a number, in short too ("2k"); the arrows step it by its leading digit's unit (MagnitudeSteps). */
@@ -6198,7 +6167,7 @@ public final class BuildScreen {
         return placeRun(run, from, () -> handleAllBuildingMenus(from.title(), from.categories()));
     }
 
-    /** ...drawing what is given once it is placed, in the place of the page it was ordered from (PlaceGhost's order from the bare ground): a refusal and a gap in the money have their own pages either way. */
+    /** ...drawing what is given once it is placed, in the place of the page it was ordered from (the console's quick-build tiles' order from the bare ground, UX14): a refusal and a gap in the money have their own pages either way. */
     boolean placeRun(java.util.Map<BuildingsTemplate, Long> run, RunFrom from, Runnable then) {
         if (run.isEmpty()) return false;
         Game g = ui.game;
