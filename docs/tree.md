@@ -1163,6 +1163,11 @@ adds its line here, not in `CLAUDE.md`.
                                    method, maturity, the call (to the first call, whole when callable), the buyback and the
                                    central bank's sale, the four desks at cost, the bridge and audit to the cent, a save, the
                                    held pair, and CBK3's ZERO_HOT seed 4 replayed on the ensemble's founding
+        CentralBankCostCheck.java  the central bank's paper at amortised cost (CBAC1): a purchase over face books nothing, the
+                                   premium amortised by the interest method (struck apart, the yield level, not straight-line),
+                                   a two-year line carried to its face at maturity, a sale and a call against what it carried,
+                                   a discount accreted, every purchase path at cost, a save and an old save, the held pair, its
+                                   statements, and the audit and the remittance every month
         DebtMoneysCheck.java       the city's paper in any of the eight moneys (batch CD8): a euro bond and a yen bill each priced
                                    on its money's curve (its bank's policy rate, the country premium, the term premium), kept in
                                    its own money and read in D$ at the month's rate, its coupons paid, revalued, bought back,
