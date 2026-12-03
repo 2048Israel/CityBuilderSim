@@ -58,6 +58,19 @@ public final class Materials extends Sector {
      * month on a book that was in fact a seventeen-month spurt ending
      * that month; asked over the three years the trend looks back, it
      * sees sixty, and sixty does not pay for a plant.
+     *
+     * A RATE, NOT THE MONTH'S DRAW (MTI1, 2026-12-02). The book is read
+     * when the month's plan runs, before the sites draw (Game's start of
+     * the month), and a site draws what it owes on order, so the month a
+     * young town's book is drawn its builders import all of it while this
+     * counts a thirty-sixth of it: UX19B's town, 57.262 owed over 36
+     * months plus 10.427 of repairs, 12 a month against Construction's 57
+     * bought abroad. Both are true: this is what the plant could count on
+     * selling a month, that is what the builders bought this month. A real
+     * investor counts imports as market (apparent consumption: made, plus
+     * imported, less exported), and so do the trend and the month's take
+     * here; a 160-unit plant with 250 staff is not one a town of two
+     * thousand keeps busy, which is what the book says.
      */
     @Override
     public double visibleDemandOver(double months, ham.citybuildersim.EconomyManager economy) {
@@ -65,6 +78,12 @@ public final class Materials extends Sector {
         double owed = buildings.getMaterialsOwed();
         double repairs = economy.getMaintenanceMaterialsTotal();
         return owed / Math.max(1, months) + repairs;
+    }
+
+    /** The book in the investors' words (MTI1): the sites' owed material over the months asked, and the repairs. */
+    @Override
+    public String visibleDemandWords(double months) {
+        return String.format("the builders' book over %,.0f months, and the repairs", Math.max(1, months));
     }
 
     /**
