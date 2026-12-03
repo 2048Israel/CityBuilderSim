@@ -326,7 +326,8 @@ worktree, `--here`), six came back red:
   m194; `target/ma2le1`). Restated: three bonds of 1,200, not 400
   (`CITY_WEIGHT_BORROW`): caused at m50 on main (7.4 bought, 0.150 apart) and
   m102 on MA2 (34.4, 0.198), and the section passes on both trees.
-- **MonetaryCheck, ten lines (known reds, ★ call 5).** A helper's probe
+- **MonetaryCheck, ten lines (seven green by the stance, three RTS1's by name;
+  ★ call 5).** Before the mend, a helper's probe
   through the harness's own `heldRun` reproduced both logs to the bit and
   held the goods one by one: the window's inflation is 12.46% unheld, 7.62%
   with the six held and 7.60% with fabricated steel alone (machinery alone
@@ -347,6 +348,10 @@ worktree, `--here`), six came back red:
   headline response is carried by measured physical shortages ..." read the
   same town at -0.80 points (grocery floors -0.82) with no shortage month:
   two more lines of the basket line's cause, under RTS1 with it.
+  With the stance (the trace, ★ 6-9) the laptop run reads the pooled line at
+  2.409 at the floors, (a), (b) and every (c) green, and the original town at
+  +0.50 (+0.43 at the floors), so its observed-headline line is green too;
+  three lines stay under RTS1 (★ call 5), and main's known paid-rent line.
 - **ParkingCheck, section 13's fixture (mended).** "the households' cars pass
   the pool's lettable bays" read the fourth month (m23): 317 cars funded
   against 128 bays on main, 122 on MA2. The bay's ask is the same in both
@@ -397,20 +402,51 @@ worktree, `--here`), six came back red:
   Not WorldMarket's and not a figure a player sees; HMD1, queued by the ship
   file, snaps a summed transfer within DUST of its holding to the holding
   (or prunes at a ulp-scale tolerance).
+- **ExpectationsCheck, section 10 (new): the stance.** Before the basket is
+  based there is none. Every month it moves a STANCE_MONTHS-th of the way
+  to the real-rate gap, and expected inflation stands STANCE_RESPONSE of it
+  under the anchor, both to the bit. Held ten points over neutral it
+  settles at 0.10526 (the gap over 0.95), expected inflation at 2.474%
+  against a 3% target; two under puts it over; at neutral it takes nothing;
+  a year in it has built 0.069. Section 9: the tenth slot reloads, and a
+  save of nine reads no stance. With the term taken out of the anchor (a
+  scratch Expectations first on the classpath) four lines go red.
+- **CentralBankPaceCheck, the save from before CBK2 (restated).** It
+  dropped Expectations' last slot, which was the premium; the stance is
+  last now, so it trims the array to the eight slots a build before CBK2
+  wrote (`BEFORE_CBK2_SLOTS`): the same premise, the save CBK2 was read
+  against.
 
-★ 5. **MonetaryCheck's ten pass by name, under RTS1 and a new MTR1.**
-Reality agrees with the direction (cheaper inputs, more building, rents that
-grow less, so a hike has less boom to cut; Dias and Duarte find rents rise
-after tightening). It does not agree with the size: a 37-point hike moves
-expectations by far more than 0.12 points (Volcker's 1979-82). That weakness
-is main's, carried on main by a boom that fabricated steel's floor at up to
-twice its chain fed: main's latent fault, which MA2's own code (in
-`WorldMarket` alone) uncovers and does not touch. The one point is Jerus's
-(the harness's header, law 6), so it is not moved. The original town's four
-lines are RTS1's (its row names the basket line, found by HCT1 at +0.57pp,
-and the rents' sign); the pooled line and the declared towns' signs go to
-MTR1, queued by this ship file. Recommended: the orchestrator may overrule
-and hold MA2 behind MTR1 instead.
+★ 5. **MonetaryCheck: law 6 green by the mend, RTS1's three by name.**
+- **Before the mend.** Ten lines were red. The trace (above) confirms what
+  this call first said from a judgement: main's 2.17 rode on a phantom
+  plant's wage bid that fabricated steel's floor fed, at up to twice its
+  chain. The rate's own channel was near nothing. REV-MA2 held that a lever
+  a player would feel does not pass by name. The orchestrator folded MTR1 in
+  (12-03), and the stance (★ 6-9) is the mend.
+- **Law 6 now.** On MA2 the pooled disinflation is 2.409 points at the
+  shelf's floor (observed 0.786), against the one point that does not move.
+  - (a): 16 of 16 towns.
+  - (b): the median town's non-shelter effect is positive, in at least 14
+    of 16.
+  - (c): every contrary town is named by its shortage. Town 21 is the
+    thinnest, at +0.006 on one basket.
+  - The six MTR1 rows came out, and so did MTR1's queued row.
+- **The original town.** Its headline is now +0.50 points (+0.43 at the
+  grocery floors, a scarcity offset of −0.07, no shortage month).
+  - "Lowers observed headline inflation ... or its own grocery shortage
+    carries the rise" is green, and its row came out.
+  - Three lines keep RTS1's rows, as REV-MA2 found them sound (the
+    precedents HCT1 and EDU2): the basket line's bound, the shortage that
+    carries a smaller response, and the ask-rent twin of main's known
+    paid-rent line (0.03870 at 3% against 0.03726 at 10%, 92 starts against
+    60).
+- **What the review asked in reality's terms.** A 37-point hike now moves
+  each town's expected inflation by 1.9-2.8 points (it moved 0.12). The
+  shelf passes about 0.95 of each of those points. Rents still carry most
+  of the headline, because their growth indexes on expected inflation, and
+  because Dias and Duarte's sign shows only as a tenure shift the village
+  barely has.
 
 ## What a player sees
 
