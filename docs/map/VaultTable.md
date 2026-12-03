@@ -1,4 +1,4 @@
-# VaultTable.java - 305 lines · 16 methods · 5 constants · interface
+# VaultTable.java - 306 lines · 16 methods · 5 constants · interface
 
 `ham/citybuildersim/ui/VaultTable.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -11,7 +11,7 @@
 > balance in each of the eight (ForeignAccounts, THE VAULT IN EIGHT) and the page showed none of them in a place a player could read across. The card's
 > charts are History's series (the rates are HistorySave's fx&lt;code&gt;, the policy rates policy&lt;code&gt;), drawn in TimeChart as the currency page's are.
 
-**Uses:** [Palette](Palette.md) (48), [Kept](Kept.md) (15), [TimeChart](TimeChart.md) (14), [VaultView](VaultView.md) (13), [TradeScreen](TradeScreen.md) (9), [ForeignAccounts](ForeignAccounts.md) (7), [HistorySave](HistorySave.md) (6), [ChartModel](ChartModel.md) (4), [Money](Money.md) (3), [WorldMoneys](WorldMoneys.md) (3), [UserInterface](UserInterface.md) (2), [Icons](Icons.md) (2), [Pieces](Pieces.md) (2), [Game](Game.md) (1), [PanelPieces](PanelPieces.md) (1), [Formats](Formats.md) (1), [HistoryScreen](HistoryScreen.md) (1)
+**Uses:** [Palette](Palette.md) (48), [Kept](Kept.md) (14), [VaultView](VaultView.md) (13), [TimeChart](TimeChart.md) (13), [TradeScreen](TradeScreen.md) (9), [ForeignAccounts](ForeignAccounts.md) (7), [HistorySave](HistorySave.md) (6), [ChartModel](ChartModel.md) (4), [Money](Money.md) (3), [WorldMoneys](WorldMoneys.md) (3), [UserInterface](UserInterface.md) (2), [Icons](Icons.md) (2), [Pieces](Pieces.md) (2), [Game](Game.md) (1), [PanelPieces](PanelPieces.md) (1), [Formats](Formats.md) (1), [HistoryScreen](HistoryScreen.md) (1)
 
 **Used by (1):** [TradeScreen](TradeScreen.md)
 
@@ -38,7 +38,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 39 | 267 | **type** `final class VaultTable` | The vault in eight moneys and gold (WN6, GD2; docs/studies/spec-nations.md 8, board 3): the first card of Trade &gt; The reserves where the vault holds, or can hold, more than the dollar - a table of the eight and gol... |
+| 39 | 268 | **type** `final class VaultTable` | The vault in eight moneys and gold (WN6, GD2; docs/studies/spec-nations.md 8, board 3): the first card of Trade &gt; The reserves where the vault holds, or can hold, more than the dollar - a table of the eight and gol... |
 | 51 | 4 | `VaultTable(UserInterface ui, TradeScreen trade)` |  |
 | 57 | 4 | `void leaveCity()` | Another city opened (TradeScreen.leaveCity()): the two charts are back on their range. |
 | 62 | 1 | `private Game game()` |  |
@@ -52,7 +52,7 @@
 | 212 | 8 | `private String revaluation(VaultView v)` | The month's cross revaluation under the table, as TradeScreen.moved() words it: what the vault gained or lost because the eight moved against each other, and the money that moved it most; null in a month nothing moved... |
 | 222 | 48 | `private Node years()` | Under the fold: the seven against the US$, and the eight's policy rates. |
 | 276 | 4 | `private static List<TimeChart> chartsOf(VBox box)` | The charts the box's latest draw put in it. |
-| 282 | 13 | `private TimeChart chart(String title, String unit, List<TimeChart.Line> lines, ChartModel window, Set<String> hidden, TimeChart...` | A chart of the fold, `width` wide: kept (KP6) - made once in its scope, told the month's lines each draw. |
-| 296 | 4 | `private static boolean anyNumber(double[] series)` |  |
-| 301 | 4 | `private static double firstPositive(double[] series)` |  |
+| 282 | 14 | `private TimeChart chart(String title, String unit, List<TimeChart.Line> lines, ChartModel window, Set<String> hidden, TimeChart...` | A chart of the fold, `width` wide: kept (KP6) - made once in its scope, told the month's lines each draw. |
+| 297 | 4 | `private static boolean anyNumber(double[] series)` |  |
+| 302 | 4 | `private static double firstPositive(double[] series)` |  |
 

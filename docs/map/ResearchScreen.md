@@ -1,4 +1,4 @@
-# ResearchScreen.java - 1,198 lines · 73 methods · 28 constants · interface
+# ResearchScreen.java - 1,199 lines · 73 methods · 28 constants · interface
 
 `ham/citybuildersim/ui/ResearchScreen.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -22,7 +22,7 @@
 > opens the Overview. Funding's dials are Policy's Ladders (ladderOf()), their rows ResearchView.card()'s drawn at the value each Ladder shows, so a month
 > that lands under a held thumb leaves the thumb and its rows where the hand left them (KP6).
 
-**Uses:** [Palette](Palette.md) (96), [ResearchView](ResearchView.md) (82), [PolicyScreen](PolicyScreen.md) (73), [Kept](Kept.md) (71), [HistorySave](HistorySave.md) (12), [Icons](Icons.md) (11), [TimeChart](TimeChart.md) (9), [CityCalendar](CityCalendar.md) (7), [ResearchPreview](ResearchPreview.md) (6), [Game](Game.md) (4), [Pieces](Pieces.md) (4), [Research](Research.md) (3), [UserInterface](UserInterface.md) (2), [Ladder](Ladder.md) (2), [DecisionLog](DecisionLog.md) (2), [EquipmentFit](EquipmentFit.md) (2), [HistoryScreen](HistoryScreen.md) (2), [BankScreen](BankScreen.md) (2), [ResearchCatalog](ResearchCatalog.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [Sector](Sector.md) (1), [ChartModel](ChartModel.md) (1)
+**Uses:** [Palette](Palette.md) (96), [ResearchView](ResearchView.md) (82), [PolicyScreen](PolicyScreen.md) (73), [Kept](Kept.md) (70), [HistorySave](HistorySave.md) (12), [Icons](Icons.md) (11), [TimeChart](TimeChart.md) (8), [CityCalendar](CityCalendar.md) (7), [ResearchPreview](ResearchPreview.md) (6), [Game](Game.md) (4), [Pieces](Pieces.md) (4), [Research](Research.md) (3), [UserInterface](UserInterface.md) (2), [Ladder](Ladder.md) (2), [DecisionLog](DecisionLog.md) (2), [EquipmentFit](EquipmentFit.md) (2), [HistoryScreen](HistoryScreen.md) (2), [BankScreen](BankScreen.md) (2), [ResearchCatalog](ResearchCatalog.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [Sector](Sector.md) (1)
 
 **Used by (5):** [BuildScreen](BuildScreen.md), [KeptBench](KeptBench.md), [PagePictures](PagePictures.md), [PolicyScreen](PolicyScreen.md), [ServicesScreen](ServicesScreen.md)
 
@@ -98,7 +98,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 68 | 1131 | **type** `final class ResearchScreen` | Policy › Research (R5, slice B1; R3b, slice B): the sixth Policy area, drawn in Policy's own style - three pages: the Overview (who is at research and what is in their reach), Funding (a grant and a prize for each fie... |
+| 68 | 1132 | **type** `final class ResearchScreen` | Policy › Research (R5, slice B1; R3b, slice B): the sixth Policy area, drawn in Policy's own style - three pages: the Overview (who is at research and what is in their reach), Funding (a grant and a prize for each fie... |
 | 73 | 4 | `ResearchScreen(PolicyScreen policy, UserInterface ui)` |  |
 
 ### THE PAGES (lines 78-116)
@@ -217,7 +217,7 @@
 | 1054 | 22 | `protected void layoutChildren()` _(in ResearchScreen.Timeline)_ |  |
 | 1078 | 38 | `private void paint(Geometry g, double width)` _(in ResearchScreen.Timeline)_ | The canvas: a rule under each row, the year ticks and their names, and the found-here dots' lines, their figures and the ends of those that run past now. |
 
-### OVER TIME: four small charts, made once and handed the month's data (lines 1118-1198)
+### OVER TIME: four small charts, made once and handed the month's data (lines 1118-1199)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -225,5 +225,5 @@
 | 1135 | 4 | `static boolean recorded(HistorySave h)` | Whether the history holds any of the research series (a city founded the 1900 way before R5 has none, and a city founded the default way never). |
 | 1140 | 39 | `Node overTime(List<Discovery> timeline)` |  |
 | 1181 | 4 | `TimeChart.Line line(String key, String label, String colour, String unit, double[] values)` | One line of a chart, in a unit of History's (HistoryScreen.plotScale() and fmtUnit()). |
-| 1187 | 11 | `VBox chartCard(String title, String info, String unit, List<TimeChart.Line> lines, HistorySave h)` | A chart's card: its title and (i), the chart - made once in the card's scope, handed the month's data and its size at every draw - and its key. |
+| 1187 | 12 | `VBox chartCard(String title, String info, String unit, List<TimeChart.Line> lines, HistorySave h)` | A chart's card: its title and (i), the chart - made once in the card's scope, handed the month's data and its size at every draw - and its key. |
 
