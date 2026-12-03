@@ -263,5 +263,36 @@ OrderDoorCheck`, 0.9.258):
   green. OrderDoorCheck is the one known red, under HT1-H3.
 
 The laptop's bank was never short, so the laptop proves only that the
-fixture holds where there is room. The box, where the bank stood at its
-minimum, is the proof that counts: see below.
+fixture holds where there is room. The box, where main's bank stood at
+its minimum, is the proof that counts.
+
+On the box (`./batch-check.sh KeptCheck HoldersCheck SankeyCheck` on
+bc08269e5, 0.9.263 merged, Monocle, 491 s), all three passed, exit 0:
+
+- **At the entry, m6140:** the room was 9.120e19 at 0.08 and 3.291e20 at
+  0.04 (equity 4.378e18, weighted book 4.361e19). 6 of 6 sold, every
+  piece settled into paid holdings, and the Term and Linked stayed live.
+- **Before the line choices, m6298:** the room was 4.843e20 at 0.04
+  (equity 6.251e18, weighted book 5.943e19). 6 of 6 sold, and 12 lasting
+  lines opened.
+
+This city's bank had room at the entry even at 0.08. Main's gate of MTI1
+(cd4952360, the box, the whole suite) still has KeptCheck's "(0 of 6)"
+red: the months that bank stood at its minimum are main's, not this
+run's. The fixture asserts the room after the easing either way, so a
+bank short even at 0.04 turns it red, never vacuous.
+
+**Three greens of the seven KeptCheck keys:** the laptop's named run
+(0.9.258), the laptop's run of the merged tree (e3fc546dc, 0.9.260) and
+the box (bc08269e5, 0.9.263).
+
+**Not this batch's:** the laptop's run of e3fc546dc had one other red.
+BF1-K's "Partners' chart told other places for the buyers to join is the
+same picture as one built new, to the pixel" read 0 0 0 0 4 (4 pixels
+in the fifth telling). The probe (`KeptBench.partnersChartProbe`) draws
+fixed numbers and reads no city, it runs before the panel's fixture, and
+no file this batch changes is on its path. Main's laptop control
+(fda9674de) read 0, the box read 0 on this batch, and main's box gate of
+MTI1 passed it. It is a laptop render under load (a dozen builders),
+like WG1-R's 0 0 3 0 0, so it gets no known-reds row: one would hide the
+gate's own reading.
