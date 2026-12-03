@@ -1744,6 +1744,61 @@ seeds 9/15 remain required. All parent jobs and helper turn 10 have
 ended. Ship validator, pick and scratch publication pass: ALL 293,
 BuildingManager 141 readers, own known-red rows empty, SW5-SW7 before
 UI. The provisional marker remains.
+## MSB1 integration checkpoint: static review queued
+
+Main `621594042` (0.9.259, format/floor 68) is merged as
+`fa16574ab`. Production merges automatically; three generated conflicts
+are retained and regenerated. Own code remains the reviewed SHIP source
+at `62bcd6ecc` with subsequent Main inheritance. The actual new source
+files are CityMap, GameVersion, MapCheck and MapHooksCheck. No additional
+SW3 saved field or format bump is introduced.
+
+The fast call exits 0: compile 127 seconds, maps regenerated, Stale zero
+firm/224 soft. Its initial guard waits while committed memory is above
+80 rather than starting a JVM. Maven's actual Java start admits at
+79.0270%, Maps at 77.6518%, and Stale at 76.4250%; no JVM starts above
+the ceiling. Artifacts `target/sw3/msb1-merge-fast*` retain raw compile,
+Stale, source/head and captured own PIDs, with admission readings in
+`target/sw3/admission-memory.txt`. The fast call has ended; no named
+harness, standalone probe or model mutation is run for this integration.
+
+As in the prior merges, strict whole-diff comparison restores 747
+pages whose sole difference is the generation date, retaining the
+three substantive generated indexes. The complete diff and exact
+restored paths are `target/sw3/msb1-generated-before-date-filter.patch`
+and `target/sw3/msb1-final-date-paths.txt`. Ship validator, pick and
+scratch publication pass: ALL 293, BuildingManager 141 readers,
+SW5-SW7 before UI, own known-red rows empty. The provisional marker
+remains. No generator, fixture, assertion, tolerance, conservation or
+save law changes.
+
+The separate static task is queued to SW3-prep at 23:49:23 on December 2,
+after a fresh 82.0988% reading. It is explicitly forbidden to start any
+JVM; the stricter 80% JVM guard remains unchanged. Its brief is
+`target/sw3/msb1-static-brief.txt`. At this checkpoint there is no
+turn-11 start/output or report and no active parent run. The pending
+review must trace CityMap.siteListWithRuns/siteList callers, actual
+native/order/save/observer boundaries and changed MapCheck fixture
+borrowers before choosing any additional named check. No boundary or
+trace-equality verdict is claimed for this uncompleted review.
+
+Next step when the queued helper reports: read its short result,
+confirm it has ended, run only any necessary named owner/check at the
+actual shared boundary, retain all conservation/save laws, then record
+that outcome and push the completed integration. This checkpoint yields
+the parent turn only while that helper has not started and no own job
+is running, allowing the queued task to take a freed slot. If a start
+arrives before yielding, wait for its report instead.
+
+The orchestrator gives the UI line first use of the box (UX24 and
+UX23-C), superseding the earlier queue timing. SW3's 80 still requires
+an explicit go. No ensemble, 80, dry run or gate has started. The last
+specified published baseline remains `docs/ensemble/0.9.255.md` (WM2).
+On the eventual authorized 80, merge then-current Main, validate its
+actual boundaries as needed and push source first; capture all literal
+months 1-24 and the same run's ZERO_HOT seeds 9/15. Commit baseline/notes
+before asking for the separate ALL dry-run go. Keep the marker until
+those steps complete. This checkpoint is not a ready or mends verdict.
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
