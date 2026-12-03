@@ -2193,6 +2193,93 @@ Post-STOP the gate clone resets to Main, so its current source hashes
 are NOT the checked compile's provenance; frozen branch metadata,
 the log, exact `4232a1797` refs and kept source copies are used.
 
+## PowerPlan's commissioning laws after the stopped dry run
+
+The focused native witness is at exact `7b8fd7654` (the stopped dry
+run's `4232a1797` production plus notes). It retains both original
+PowerPlan failures and every original fixture input. The corrected
+single-name canonical call exits 4 with those two failures; it completes
+Maps/Stale and reports no diagnostic exception. The earlier attempt's
+integer/decimal print error is archived separately, corrected, and never
+used as model evidence. Only PowerPlanCheck is run, with individually
+guarded starts below 80%; its admission waiting is retained. All helper
+jobs and captured PIDs are ended before parent validation starts.
+
+The native oracle copies saved stacks/lots/controls with the existing
+`PowerWiresCheck.queueCopy`, appends the actual quote's fitout and
+preparation, and books the ACTUAL quantity's City contract on the copy.
+It calls unchanged `advanceConstruction` at held output and reads
+commissioned quantities. The source town's cash and progress stay put.
+These are fixed-load construction/capacity witnesses, not a played
+dispatch/payment ledger or another ensemble.
+
+For section 9 the six-Diesel order at step 8 has native prefix dates
+5, 11, 19, 29, 43, 73. Four cover the section's seasonal service test:
+firm 286,491.650253 against seasonal demand 286,292.034158. Its fourth
+unit is available at 29; the mill opens at 42 after placement, versus
+40 without the order. Fixed-load reserve is covered through states
+0-100. The last two units finishing later is not failure of the needed
+capacity to serve the mill. The original assertion instead required
+the WHOLE six-unit order to finish by the prior 40-month quote.
+
+The smaller-batch control is important: four ordered alone open at
+8, 18, 32, 62, with the mill at 41 and reserve deficient at 41-61.
+Five alone open at 6, 14, 24, 38, 68, mill 42, without that deficit.
+Thus neither unit count alone nor one plant's lead establishes the
+placed batch's feasibility. This is the unchanged advance's SW6
+shrinking-cohort harmonic artefact, NOT a corrected real-world build
+calendar. SW6 remains queued; these figures are explicitly conditional
+model witnesses, not a justification for the artefact or a claim that
+six is the only feasible or cheapest order.
+
+Section 9c's calibration to LAST 23.2 leaves three pending old Diesels
+with 9,330 points and 6,717.600000000022 already credited, no preparation
+owed. Prefix points are 3,110 / 6,220 / 9,330; the first two are therefore
+work-complete. Their quotes are 0 / 0 / 23.2. A ZERO-work advance of a
+copy opens exactly two old units and leaves 497.6 points toward the
+third. Ordinary monthly advancement opens the prefixes at 1 / 1 / 24
+and the mill at 23. Zero is waiting work, not already-standing output,
+an elapsed ordinary monthly tick, or calendar year zero. At the mill,
+firm 250,330.575719 covers seasonal 231,558.714443; no fixed-load
+reserve deficit appears in states 0-100. The positive continuous
+load-23.1 to last-unit-23.2 gap of 0.1 remains, in one monthly bucket.
+
+★ Restate the deadline as required commissioned capacity by the load's
+opening, and own work-complete pending prefixes by a zero-work advance;
+do not increase the old deadline or merely delete `first > 0`.
+[EIA's generator data](https://www.eia.gov/tools/faqs/faq.php?id=767&t=3)
+records capacity, operating status and initial operation for individual
+generators. That supports measuring which units are available when the
+load arrives, rather than treating an entire order as one indivisible
+plant. [GAO's Schedule Assessment Guide](https://www.gao.gov/assets/gao-16-89g.pdf),
+Best Practice 3 (printed pp. 51, 58-59), requires realistic resource
+assignments and explains that resource conflicts can move completion
+dates. It supports reading the mill after placement as well as before.
+Neither source endorses SW6's remaining-site cap; the specific readiness
+and date figures above are proved by the unchanged native advance.
+
+The parent restatement keeps the original forecast/read/twin/card tests
+and every 9c A/B/C/promise/no-money assertion, with no input, growth,
+calendar, depot, output, threshold or fixture-date change. New owning
+assertions follow every quoted prefix against native completion,
+require the needed prefix before both the prior mill date and its
+actual placed-queue opening, retain the late tail and common-pool delay,
+and assert the reserve interval plus the four-unit negative control.
+The old-ready assertion independently reads points, checks every ready
+quote, and commissions exactly those units with zero new work; a separate
+ordinary-month replay retains the phase distinction and reserve test.
+No production, conservation or save assertion, saved field or money
+path changes, and neither red is exempted or entered as known.
+
+The kept dossier is `target/sw3/pp7-evidence/`, copied to the parent:
+`decision.md`, `diagnostic.patch`, `native-summary.json`, `completed-native/`,
+source hashes and `cleanup.json`. Corrected raw log SHA256 is
+`c590c7f9ce4a3e42f69fbf450f62bfccca8b61d7ed3e971ef801938e8d89da84`.
+Main's HO4 comparator is reused, with no Main rerun. The accepted 80's
+production is unchanged by this harness-only restatement; its measured
+snapshot and limits remain as recorded above. Parent fast/named validation
+and the quote-line mutation proof are pending; marker remains provisional.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
