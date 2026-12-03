@@ -57,7 +57,7 @@ import static ham.citybuildersim.ui.Levers.*;
  * goods table followed later the same day (it had sat under the shell's THE
  * STATEMENT banner); since 0.7.37 it is PRICES THIS MONTH.
  */
-final class HistoryScreen {
+final class HistoryScreen implements TimeChart.Source {
 
     /** The window this screen draws into: its game, its root, its clearMenu(). */
     private final UserInterface ui;
@@ -179,6 +179,8 @@ final class HistoryScreen {
         pressed = null;
         pressedAt = Double.NaN;
         chartWindow.reset();
+        // Every chart's window back on its range too (UX23-C): a window typed for one city's years means nothing in another's.
+        ChartModel.windowsBackOnRange();
         if (bigChart != null) bigChart.unpin();
         for (TimeChart c : smallCharts) if (c != null) c.unpin();
     }
@@ -712,7 +714,9 @@ final class HistoryScreen {
        price level is the commonest question on this page - the first-visit
        trio is exactly that. Three or more still map, since three scales on one
        chart is a chart nobody can read, and the axis says so (since 0.7.23
-       each legend chip, "low to high").
+       each legend chip, "low to high"). Since UX23-C none map: a line that
+       would be drawn flat, or a third unit, gets a pane of its own, on a real
+       axis under the same years (ChartModel.lay()).
 
        NOTHING HERE DECIDES WHAT HAPPENED. The recession bands and the episode
        marks come off YearBook (recessions() - since 0.7.23 through
@@ -767,6 +771,9 @@ final class HistoryScreen {
         // the month rebuilds the page under them, and the new box takes the
         // focus back, or the next key they press is a shortcut.
         boolean typing = filterField != null && filterField.isFocused();
+        // ...or in a box of the big chart (UX23-C: its From, its To, its picker's search), which the redraw
+        // keeps and leaves the focus in.
+        boolean typingInChart = bigChart != null && bigChart.typing();
         // Whether the page is being redrawn where it stands - a month landing,
         // a click on it - rather than arrived at: only then do figures count on.
         boolean here = ui.isShowing("showHistoryMenu");
@@ -816,7 +823,7 @@ final class HistoryScreen {
         if (typing && filterField != null) {
             filterField.requestFocus();
             filterField.positionCaret(filterField.getText().length());
-        } else {
+        } else if (!typingInChart) {
             // ...and the focus is the page's (0.7.20), as the filter's Enter hands it
             // back, so a redraw never leaves it to be found by traversal.
             page.requestFocus();
@@ -1061,7 +1068,8 @@ final class HistoryScreen {
     /** The title's (i): the old lead, and how the big chart is read. */
     static final String LEAD_INFO = "Every month the city has lived, and what it did. The big chart draws the lines "
             + "you pick, with the recessions shaded on it and named; under it the named hard times run on their "
-            + "lane and your decisions stand as flags. Drag it, wheel it, or pick a range; the two small charts "
+            + "lane and your decisions stand as flags. Drag it, wheel it, pick a range, type its months, or drag a span "
+            + "on the strip under it; \"+ a series\" puts any figure on it, here or on any chart. The two small charts "
             + "above it and the cards under it follow its window.";
 
     /** What "Write the year book" writes (the old SEND THIS RUN TO SOMEBODY paragraph). */
@@ -1479,9 +1487,11 @@ final class HistoryScreen {
      * The units of the picked lines, each once, in the order they were picked.
      *
      * One is a real axis; two are two real axes, the first unit's on the left;
-     * three or more are each line's own low-to-high. Revenue against surplus
+     * a third gets a pane of its own (UX23-C; it was each line's own
+     * low-to-high), as does a line that moves under a third as far as another
+     * of its unit (ChartModel.OWN_PANE_SHARE). Revenue against surplus
      * is a comparison; revenue against the sick rate is not, and pretending
-     * otherwise is what the 0-100 scale is for.
+     * otherwise was what the 0-100 scale was for.
      */
     List<String> pickedUnits() {
         List<String> units = new ArrayList<>();
@@ -1915,9 +1925,7 @@ final class HistoryScreen {
         List<String> units = pickedUnits();
         if (units.isEmpty()) return "nothing is drawn.";
         if (bigInLayers()) return "real GDP is drawn in layers, stacked from zero, and a log scale has no zero.";
-        if (units.size() > 2) {
-            return "three or more units are each drawn low-to-high, and a log scale has nothing to measure there.";
-        }
+        // Three units or more refused it until UX23-C, when they were drawn low-to-high; each is on a real axis now.
         int[] shown = shownIndices(h);
         for (String key : historyPicked) {
             double[] all = historyValues(h, key);
@@ -1954,7 +1962,9 @@ final class HistoryScreen {
        two tables the page always used; one unit is one real axis, two units
        two, each with its own nice scale (ChartModel.niceScale(): a per cent
        starts at zero, which is what kept a new city's flat rate off its flat
-       price level), three or more each its own low-to-high. The bands are
+       price level), and since UX23-C a third unit, or a line that would be
+       drawn flat beside another of its unit, a pane of its own (it was each
+       line's own low-to-high). The bands are
        YearBook.recessionBands(), the lane YearBook.episodes(), the flags the
        city's DecisionLog - read, never recomputed here.
        ===================================================================== */
@@ -1969,7 +1979,19 @@ final class HistoryScreen {
     TimeChart bigChart(HistorySave h, List<YearBook.Band> bands, List<YearBook.Episode> episodes,
                        List<ChartModel.Flag> flags) {
         if (bigChart == null) {
-            bigChart = new TimeChart(chartWindow, hiddenLines, true);
+            // The chart every screen has (UX23-C), keyed and with this screen as its picker's source; its
+            // lines are the picks, so the picker and the presets fill historyPicked, as the page's own do.
+            bigChart = new TimeChart(BIG_CHART_KEY, this, chartWindow, hiddenLines, true);
+            bigChart.picks(() -> historyPicked, key -> {
+                if (!historyPicked.remove(key)) historyPicked.add(key);
+                showHistoryMenu();
+            }, keys -> {
+                historyPicked.clear();
+                historyPicked.addAll(keys);
+                hiddenLines.clear();
+                showHistoryMenu();
+            });
+            bigChart.onRefit(this::fitFull);
             // Only while City History is still the screen (after the docs pass): a rail
             // button or the menu inside the settle's 280 ms is not drawn over.
             bigChart.onSettled(() -> { if (ui.isShowing("showHistoryMenu")) showHistoryMenu(); });
@@ -1978,24 +2000,22 @@ final class HistoryScreen {
         List<String> keys = new ArrayList<>(historyPicked);
         hiddenLines.retainAll(keys);
         List<String> units = pickedUnits();
-        boolean squashed = units.size() > 2;
         boolean layered = bigInLayers();
         boolean log = historyLog && logRefusal(h) == null;
         String[] colours = pickedColours();
         Currency money = ui.game.getCurrency();
 
+        // Each line in its own unit, laid by the chart's own-pane rule (UX23-C): two of one unit share an
+        // axis unless one would be drawn flat, a third unit gets a pane - no line is drawn low-to-high now.
         List<TimeChart.Line> lines = new ArrayList<>();
         boolean recorded = false;
         for (int k = 0; k < keys.size(); k++) {
             Trace t = traceFor(keys.get(k));
             double[] all = historyValues(h, keys.get(k));
             for (double v : all) if (!Double.isNaN(v)) { recorded = true; break; }
-            int side = squashed ? 0 : Math.max(0, units.indexOf(t.unit()));
-            // The legend says what each line is measured in, and on two axes which one it reads against.
-            String unitWords = squashed ? "low to high"
-                    : (units.size() == 2 ? (side == 0 ? "left, " : "right, ") : "") + unitName(t.unit(), money);
-            lines.add(new TimeChart.Line(keys.get(k), t.label(), layered ? LAYERED_LINE : colours[k], side, all,
-                    v -> plotScale(t.unit(), v), v -> fmtUnit(t.unit(), v), unitWords));
+            lines.add(new TimeChart.Line(keys.get(k), t.label(), layered ? LAYERED_LINE : colours[k], 0, all,
+                    v -> plotScale(t.unit(), v), v -> fmtUnit(t.unit(), v), unitName(t.unit(), money))
+                    .ruled(t.unit(), axisFor(t.unit())));
         }
 
         String empty = "";
@@ -2007,10 +2027,10 @@ final class HistoryScreen {
             empty = yearly ? "from the end of the first year" : "nothing recorded yet";
         }
 
+        // The axes are each line's own now (Line.ruled()); the left one handed is the layers', read in real GDP's unit.
         bigChart.setData(h.getMonth(), lines,
-                units.isEmpty() || squashed ? null : axisFor(units.get(0)),
-                units.size() == 2 ? axisFor(units.get(1)) : null,
-                squashed, log, layered ? gdpStack(h, units.get(0)) : null,
+                units.isEmpty() ? null : axisFor(units.get(0)), null,
+                false, log, layered ? gdpStack(h, units.get(0)) : null,
                 bands, episodes, flags, drawsAnIndex(keys) ? ChartModel.basketLinks(h, ui.game.getPriceIndex()) : List.of(),
                 empty);
         // Past five hundred years the oldest entries are years (0.7.55): drawn
@@ -2038,6 +2058,84 @@ final class HistoryScreen {
     /** One value axis: its gridlines in the unit's own words (axisTick()), and from zero when a per cent. */
     static TimeChart.Axis axisFor(String unit) {
         return new TimeChart.Axis((v, step, top) -> axisTick(unit, v, step, top), "percent".equals(unit));
+    }
+
+    /* =====================================================================
+       EVERY CHART'S PICKER (UX23-C)
+
+       Every TimeChart in the game is handed this screen as its Source: the
+       picker on any chart reaches every series the history keeps (TRACES),
+       City History's topics fill it (PRESETS), and a series added there is
+       drawn from the history as this screen draws it - its values from
+       historyValues(), read by fmtUnit() and laid on its own unit's axis -
+       never recomputed by the screen it is put on.
+       ===================================================================== */
+
+    /** The big chart's key: its setup is kept for the session (ChartModel.setup()). */
+    static final String BIG_CHART_KEY = "history";
+
+    /** Every series the picker can put on a chart, in TRACES' order. */
+    static final List<TimeChart.Pick> CATALOGUE;
+    /** City History's topics, each a preset's lines. */
+    static final List<TimeChart.Topic> TOPICS;
+    static {
+        List<TimeChart.Pick> picks = new ArrayList<>(TRACES.length);
+        for (Trace t : TRACES) picks.add(new TimeChart.Pick(t.key(), t.label(), t.group(), t.unit()));
+        CATALOGUE = java.util.Collections.unmodifiableList(picks);
+        List<TimeChart.Topic> topics = new ArrayList<>(PRESETS.length);
+        for (Preset p : PRESETS) topics.add(new TimeChart.Topic(p.name(), p.blurb(), List.of(p.keys())));
+        TOPICS = java.util.Collections.unmodifiableList(topics);
+    }
+
+    @Override
+    public List<TimeChart.Pick> catalogue() { return CATALOGUE; }
+
+    @Override
+    public List<TimeChart.Topic> topics() { return TOPICS; }
+
+    /**
+     * A series as a line on another screen's chart, aligned to that chart's months by month number (a
+     * month the history does not hold is not recorded there), in its own unit's axis: a ruled line, laid
+     * by the chart's own-pane rule. Null for a key the history does not know, or no city.
+     */
+    @Override
+    public TimeChart.Line line(String key, String colour, List<Integer> months) {
+        Trace t = traceFor(key);
+        if (t == null || ui.game == null) return null;
+        HistorySave h = ui.game.getHistorySave();
+        return lineFrom(h, t, historyValues(h, key), colour, months, ui.game.getCurrency());
+    }
+
+    /** ...the line itself, from the history's values and its months (static, for ChartCheck). */
+    static TimeChart.Line lineFrom(HistorySave h, Trace t, double[] all, String colour, List<Integer> months, Currency money) {
+        List<Integer> at = h.getMonth();
+        java.util.Map<Integer, Integer> index = new java.util.HashMap<>(at.size() * 2);
+        for (int i = 0; i < at.size(); i++) index.put(at.get(i), i);
+        double[] values = new double[months.size()];
+        for (int i = 0; i < months.size(); i++) {
+            Integer j = index.get(months.get(i));
+            values[i] = j == null || j >= all.length ? Double.NaN : all[j];
+        }
+        return new TimeChart.Line(t.key(), t.label(), colour, 0, values,
+                v -> plotScale(t.unit(), v), v -> fmtUnit(t.unit(), v), unitName(t.unit(), money))
+                .ruled(t.unit(), axisFor(t.unit()));
+    }
+
+    @Override
+    public String area(String key) {
+        Trace t = traceFor(key);
+        return t == null ? null : areaOf(t);
+    }
+
+    @Override
+    public void openFull(Region pane, Label clock, java.util.function.Consumer<Boolean> leave) {
+        ui.showChartFullScreen(pane, clock, leave);
+    }
+
+    @Override
+    public void closeFull(boolean redraw) {
+        ui.closeChartFullScreen();
+        if (redraw) ui.redrawSoon();
     }
 
     /* =====================================================================
@@ -2634,9 +2732,10 @@ final class HistoryScreen {
     }
 
     /** PICK WHAT TO DRAW's (i): how the lines share axes. */
-    static final String AXES_INFO = "Lines measured in the same thing are drawn against each other on a real axis; "
-            + "two units get an axis each, left and right; mix three or more and the chart falls back to each "
-            + "line's own low-to-high, which compares shapes rather than sizes.";
+    static final String AXES_INFO = "Lines measured in the same thing are drawn against each other on a real axis, "
+            + "unless one moves under a third as far as another - then it gets a pane of its own under the same years, "
+            + "so it is never drawn flat. Two units get an axis each, left and right; a third gets a pane. On any chart, "
+            + "a line's chip puts it left, right or in its own pane, and Index draws every line as 100 at the window's start.";
 
     Trace traceFor(String key) {
         for (Trace t : TRACES) if (t.key().equals(key)) return t;
