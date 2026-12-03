@@ -483,6 +483,8 @@ public class Game {
         economyManager.setOutwardInvestment(outward);
         economyManager.setEquity(equity);
         householdBalance.setMarket(exchange, equity, bank);
+        // ...and the card's cap and minimum are the bank's lending rules (HO4, CreditRules), read live.
+        householdBalance.setCreditRules(bank.credit());
         // ...and the exchange settles against the same city from the start,
         // before its first step (0.7.12 round 2): a cell short of money sells
         // into the book at the first month's waterfall.
@@ -599,6 +601,7 @@ public class Game {
         debtManager.recordTo(decisions);
         centralBank.recordTo(decisions);
         bank.rules().recordTo(decisions);
+        bank.credit().recordTo(decisions);
         /*
          * THE WORLD IS CHOSEN AT FOUNDING (0.7.10), and set BEFORE the reset
          * rather than after it: reset() back-casts a year of the world's
@@ -18793,6 +18796,7 @@ public class Game {
         dataSave.setBankCash(bank.getCash());
         dataSave.setBankFunding(bank.fundingToSave());
         dataSave.setBankRules(bank.rules().toSave());
+        dataSave.setCreditRules(bank.credit().toSave());
         // ...and its desk's inventory as it carries it, at the last step's mark (FL1): the quote can have moved since.
         dataSave.setBankSecurities(bank.getSecurities());
         // ...and its deposit book as the month last set it (FW2): the load re-reads the city's after the month.
@@ -22808,6 +22812,8 @@ public class Game {
             bank.setProfitLastMonth(loaded.getBankProfitLastMonth());
             bank.setDepositRate(loaded.getBankDepositRate());
             bank.rules().restore(loaded.getBankRules());
+            // HO4: a save from before the lending rules has none, and reads every rule at its default (CreditRules.restore()).
+            bank.credit().restore(loaded.getCreditRules());
             bank.restoreFunding(loaded.getBankFunding());
             bank.restoreSolvency(loaded.getBankSolvency());
             bank.restoreLastMonth(loaded.getBankLastMonth());
