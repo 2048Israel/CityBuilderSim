@@ -139,7 +139,7 @@
 | 385 | 1 | `public double balance()` _(in Sectors.TradeByGood)_ | ...the one less the other: the trade balance. |
 | 406 | 3 | `public TradeByGood tradeByGood(double householdCars, double householdFuel)` | WHAT THE CITY SOLD AND BOUGHT ABROAD, GOOD BY GOOD (0.7.35), read off the statements every sector struck - each line of revenue and of cost split home and abroad as the trade was booked (Sector.Split) - so it foots to... |
 | 418 | 4 | `public TradeByGood tradeByGood(double householdCars, double householdFuel, double cityCrudeBought, double cityCrudeSold)` | ...and the city's own crude across the edge (0.7.85): its strategic reserve's fill bought from the world and - until 0.7.103, when a release the refiners do not take stays in the tanks (Jerus's A8) - its release shipp... |
-| 431 | 62 | `public TradeByGood tradeByGood(double householdCars, double householdFuel, double cityCrudeBought, double cityCrudeSold, Map<Go...` | ...and the power plants' (PW1, 2026-11-11): the fuel they bought from the world, good by good, UTILITY among its buyers, and their upkeep abroad, UTILITY's import with no good - the audit's "- utilities FuelImports" a... |
+| 431 | 62 | `public TradeByGood tradeByGood(double householdCars, double householdFuel, double cityCrudeBought, double cityCrudeSold, Map<Go...` | ...and the power plants' (PW1, 2026-11-11): the fuel they bought from the world, good by good, UTILITY among its buyers, and their upkeep abroad and their outside haulage (REV-PFR1 P2), UTILITY's imports with no good ... |
 | 494 | 5 | `public List<SectorState> toState()` |  |
 | 500 | 8 | `public void restore(List<SectorState> saved)` |  |
 | 509 | 3 | `public void reset()` |  |

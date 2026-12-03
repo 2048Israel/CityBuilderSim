@@ -5,11 +5,11 @@ The plants' coal and oil reached them through `Markets.draw()` with no buyer's r
 for them: in month 9 of a city burning its own mine's coal, 4,106 t moved free. They are now a shipper (`Shipper`,
 `UtilitiesHandler.FuelRow` keyed `"city"`; `buyPowerFuel()` runs just before `chargeFreight()`): Haulage's leg, the
 railway's and the quay's are billed and paid out of the electricity income, to the cent and noted in the audit;
-Haulage's fleet counts the fuel burned and, short, carries it first and whole; the merit order and the planner price it
-delivered (EIA: the transport was 41% of coal's delivered cost to power plants in 2022). The Freight page lists
-"Power plants" among the shippers.
+Haulage's fleet counts the fuel burned and, short, carries it first, hiring outside carriers (paid abroad) for what its
+trucks cannot; the merit order and the planner price it delivered (EIA: the transport was 41% of coal's delivered cost
+to power plants in 2022). The Freight page lists "Power plants" among the shippers.
 PWF1: `Sector.runPowerCost()` puts a run's power past the standing draw (a works making power credited its surplus)
 in `flowCostPerUnit()`, so the buffer gate, the export bound and the forecast see it, and in the refinery's cost of a
-barrel. New PlantFreightCheck and PowerFloorCheck; HaulageCheck, PowerPriceCheck, FreightViewCheck and
-CopperRefiningCheck restated to the plants' haul and the run's power. No save format bump.
+barrel. New PlantFreightCheck and PowerFloorCheck; HaulageCheck, PowerPriceCheck, FreightViewCheck, the three rail and
+port sums and CopperRefiningCheck restated to the plants' haul and the run's power. No save format bump.
 <!-- PWF1's Queued row goes out by the orchestrator's records push, as KBQ1's and FPA1's did for KPZ1. -->

@@ -12,7 +12,7 @@
 
 **Uses:** [Good](Good.md) (3)
 
-**Used by (9):** [Freight](Freight.md), [FreightView](FreightView.md), [FreightViewCheck](FreightViewCheck.md), [Haulage](Haulage.md), [PlantFreightCheck](PlantFreightCheck.md), [PortDivision](PortDivision.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [UtilitiesHandler](UtilitiesHandler.md)
+**Used by (10):** [Freight](Freight.md), [FreightView](FreightView.md), [FreightViewCheck](FreightViewCheck.md), [Haulage](Haulage.md), [HomeRailCheck](HomeRailCheck.md), [PlantFreightCheck](PlantFreightCheck.md), [PortDivision](PortDivision.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [UtilitiesHandler](UtilitiesHandler.md)
 
 ## Methods, in file order
 

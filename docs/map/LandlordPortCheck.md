@@ -1,4 +1,4 @@
-# LandlordPortCheck.java - 822 lines · 33 methods · 2 constants · harnesses
+# LandlordPortCheck.java - 827 lines · 33 methods · 2 constants · harnesses
 
 `ham/citybuildersim/LandlordPortCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -51,7 +51,7 @@
 > nothing in it; where the code and the brief disagree it says FAIL and the
 > line says where. Every fixture is a city of its own in GameFiles.scratch().
 
-**Uses:** [Ports](Ports.md) (52), [PortDivision](PortDivision.md) (42), [Game](Game.md) (26), [JobType](JobType.md) (17), [Freight](Freight.md) (15), [GameFiles](GameFiles.md) (14), [HaulageCheck](HaulageCheck.md) (14), [Good](Good.md) (14), [Sector](Sector.md) (11), [TaxPolicy](TaxPolicy.md) (10), [BuildingType](BuildingType.md) (9), [BuildingManager](BuildingManager.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (5), [Traffic](Traffic.md) (5), [Sectors](Sectors.md) (3), [Haulage](Haulage.md) (2), [Founding](Founding.md) (1), [PopulationManager](PopulationManager.md) (1), [LabourCheck](LabourCheck.md) (1), [PortCheck](PortCheck.md) (1)
+**Uses:** [Ports](Ports.md) (52), [PortDivision](PortDivision.md) (43), [Game](Game.md) (26), [JobType](JobType.md) (17), [Freight](Freight.md) (15), [GameFiles](GameFiles.md) (14), [HaulageCheck](HaulageCheck.md) (14), [Good](Good.md) (14), [Sector](Sector.md) (11), [TaxPolicy](TaxPolicy.md) (10), [BuildingType](BuildingType.md) (9), [BuildingManager](BuildingManager.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (5), [Traffic](Traffic.md) (5), [Sectors](Sectors.md) (3), [Haulage](Haulage.md) (2), [Founding](Founding.md) (1), [PopulationManager](PopulationManager.md) (1), [LabourCheck](LabourCheck.md) (1), [PortCheck](PortCheck.md) (1)
 
 **Used by (1):** [PolicyPreviewCheck](PolicyPreviewCheck.md)
 
@@ -62,7 +62,7 @@
 | 92 | THE FIXTURES |
 | 166 | 3. THE CREWS |
 | 344 | 4-9. THE PORT DIVISION: THE HANDLING, THE DUES, THE PRICE, THE MONEY, THE SAVE |
-| 797 | THE REST OF THE BRIEF, HELD ELSEWHERE |
+| 802 | THE REST OF THE BRIEF, HELD ELSEWHERE |
 
 ## Constants
 
@@ -85,7 +85,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 60 | 763 | **type** `public class LandlordPortCheck` | The landlord port, held to FR3's brief (docs/queue/FR3.md): the city builds and keeps the sea terminals and Freight's Ports division works them. |
+| 60 | 768 | **type** `public class LandlordPortCheck` | The landlord port, held to FR3's brief (docs/queue/FR3.md): the city builds and keeps the sea terminals and Freight's Ports division works them. |
 | 64 | 5 | `static void quietly(Runnable r)` |  |
 | 70 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 75 | 4 | `static void report(String label, boolean ok, String detail)` |  |
@@ -111,7 +111,7 @@
 | 178 | 135 | `static void crewsOf(boolean tanker)` | One General Cargo Terminal stood in a city that had none (and a Tanker Terminal besides, when `tanker`): what moves from the city's bill to Freight's payroll. |
 | 318 | 25 | `static void transitBill()` | A played city with its terminals: the transit bill has the berths' repairs and no crew, and the households are paid what the employers paid, the dockers in Freight's bill and nobody else's. |
 
-### 4-9. THE PORT DIVISION: THE HANDLING, THE DUES, THE PRICE, THE MONEY, THE SAVE (lines 344-796)
+### 4-9. THE PORT DIVISION: THE HANDLING, THE DUES, THE PRICE, THE MONEY, THE SAVE (lines 344-801)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -128,16 +128,16 @@
 | 487 | 4 | `static double billedAt(Game g, Plan p, Ports.Cargo kind)` | The price a kind was billed at in the month just run: the crew quote in force before it (or the rule's own crew target while none was struck), and the dues at the rate that month paid the city - the dues passed throug... |
 | 492 | 5 | `static double sumOf(double[] a)` |  |
 | 498 | 1 | `static double lineOf(Sector s, String what)` |  |
-| 500 | 99 | `static void handling()` |  |
-| 600 | 40 | `static void dues()` |  |
-| 641 | 43 | `static void duesDefault()` |  |
-| 685 | 51 | `static void price()` |  |
-| 737 | 17 | `static void money()` |  |
-| 755 | 41 | `static void save() throws Exception` |  |
+| 500 | 104 | `static void handling()` |  |
+| 605 | 40 | `static void dues()` |  |
+| 646 | 43 | `static void duesDefault()` |  |
+| 690 | 51 | `static void price()` |  |
+| 742 | 17 | `static void money()` |  |
+| 760 | 41 | `static void save() throws Exception` |  |
 
-### THE REST OF THE BRIEF, HELD ELSEWHERE (lines 797-822)
+### THE REST OF THE BRIEF, HELD ELSEWHERE (lines 802-827)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 806 | 16 | `public static void main(String[] args) throws Exception` | 1. |
+| 811 | 16 | `public static void main(String[] args) throws Exception` | 1. |
 

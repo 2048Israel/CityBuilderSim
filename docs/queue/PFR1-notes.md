@@ -71,9 +71,17 @@ Two rows: PFR1 (`docs/queue/PW1-R-notes.md` section 4, the lows' item 4) and PWF
    sectors into the room it leaves. The first draft dealt the plants like a works and billed their carried part; but the
    dispatch reads no truck, so the cut part was burned all the same and moved free, and where the plants were the largest
    standing demand they took the whole shortfall and the works kept a literal 1. Firm means served first, not served free.
-   Two corners, recorded: a month whose plants' fuel alone passes the fleet in force carries it all the same (Haulage's
-   carried then passes its capacity; the fleet buys to the need within months), and a city with no trucks bills nothing
-   at all (billMonth()'s early return, as for the sectors).
+   `billMonth()` takes the plants' row at a share of 1 whatever its key was dealt (REV-PFR1 P3: in the first haul after
+   the plants start burning hauled fuel, or after a save from before PFR1, "city" has no share and `shareOf()` read the
+   newest). The corner (REV-PFR1 P2, the orchestrator's call): a month whose plants' fuel alone passes the fleet in force
+   has the trucks carry their capacity of it and no sector's, and the rest is hired from outside the city, billed to the
+   plants as "Outside haulage" and paid abroad (`- utilities OutsideHaulage`, a TRADE line in the money audit, in the
+   utility's imports and the trade table's services), as a plant short of carriers hires them; Haulage's carried never
+   passes its capacity. A city with no trucks bills the plants' legs wholly outside and the sectors nothing.
+5a. ★ The outside carriers charge the month's quote, the city's own scarcity priced in, not a world freight rate: the
+   plants pay a tonne the same trucked or hired, the shortage shows in the quote, and no new dial is needed. The
+   outside part is not Freight's revenue and not in Haulage's bill or carried; it is in `getOutsideTonnes()` and
+   `getOutsideBill()` for a screen later (the UX19 study covers the Freight page).
 6. ★ The freight is its own line on the utility, not inside `getFuelBill()`: the fuel's lines on a page stay the
    fuel's, and the net income takes both.
 7. ★ No `SAVE_FORMAT` bump: an older save reads the freight paid and the plants' need as 0, which is what its build
@@ -120,6 +128,8 @@ Two rows: PFR1 (`docs/queue/PW1-R-notes.md` section 4, the lows' item 4) and PWF
   the strips' sums add the plants' moves and lines; the shippers' lines read the plants' row against the utility's
   freight paid, and the plants are listed. **CopperRefiningCheck**: the anode's cost by hand adds the run's power
   (`(1 - standing) x draw x electric share x industry price`).
+  **RailCheck**, **HomeRailCheck** and **LandlordPortCheck** (found at REV-PFR1's follow-ups, below): their sums over
+  the sectors' Rail freight and Port handling lines add the utility's row's.
 - Named run (laptop, 2026-12-03, on 0.9.258; `--fast` exit 0 after merging 0.9.259): 18 of 19 green (PlantFreight,
   PowerFloor, Haulage, PowerPrice, FreightView, Refinery, Materials, CementConcrete, ModernEngineering, SaveFile,
   ReadPath, Gdp, PowerPlants, PowerDispatch, PowerView, PowerPlan, CopperBuffer, UndemandedFeed). CopperRefiningCheck
@@ -155,10 +165,37 @@ were confirmed. Mended before the 80:
 - Runs (laptop, direct, 02:00-02:10): HaulageCheck 138 OK, PlantFreightCheck 42, FreightViewCheck 122, HealthCheck,
   VanCheck, Forms1900Check, PowerPriceCheck all green (the four that read the deal or the plants' freight); `--fast` 0.
 
+REV-PFR1 gave SHIP on 0477fe583 with two follow-ups before the 80, both taken (call 5):
+
+- **P3**: `billMonth()` read the plants' row at `shareOf(Trade.CITY)`, the newest share when "city" had no deal (the first
+  haul after the plants burn hauled fuel; the first after an older save). The firm row now takes 1, whatever it was dealt.
+- **P2, the cap** (the orchestrator's call): the plants alone past the fleet were carried whole, so Haulage's carried
+  passed its capacity and HaulageCheck's own law broke, unasserted, at its near-empty fleet. Now the trucks carry their
+  capacity of the plants' legs and no sector's, and the rest goes to outside carriers at the month's quote: the plants'
+  "Outside haulage" line, Haulage's `getOutsideTonnes()`/`getOutsideBill()`, and the utility's `getFuelFreightAbroad()`,
+  paid abroad (MoneyAudit `- utilities OutsideHaulage` in TRADE, the "chk" note now the freight paid at home; Game's
+  `setUtilityImports()` and `tradeByGood()`'s utility abroad). A city with no trucks bills the plants' legs wholly outside.
+  HaulageCheck's near-empty fleet (section 8): 31.155239 t carried of 31.155239 t capacity against the plants' 247.071 t;
+  the sectors (270,112 t of legs) billed 0; the plants 0.001310k on Haulage and 0.009081k outside (215.916 t), which is
+  247.071 t x 0.00004206; the utility's freight is its lines (4 lines). `predict()` and `compare()` hold the plants at
+  `plantsFit()` of their legs on Haulage and the rest outside. PlantFreightCheck section 7, a game month on a fleet of
+  half the plants' standing: 21,689.252 t of trucks against 40,523.811 t of legs; the trucks carry the fleet, the
+  sectors' 9,559.949 t are billed 0, the plants 0.678053108k on Haulage and 0.588809234k outside (18,834.559 t), Freight
+  books the Haulage alone, and the audit's outside line is the abroad part and the month closes (5 checks).
+  RED BY MUTATION (`firmFit = 1`, the cap removed, run and restored): 2 of 47 red, 40,523.811 t carried on 21,689.252 t
+  of trucks, the plants billed 1.26686234 on Haulage against 0.678053108, and nothing outside against 18,834.559 t.
+- **Three harnesses that sum the shippers' lines** were red since PFR1 made the plants a shipper (not run in the picks
+  before; the dry run's ALL would have shown them): RailCheck's billed against charged, HomeRailCheck's relieved tonnes
+  and its lines against the rail revenue, and LandlordPortCheck's remainder and summed lines now count the utility's row.
+- Runs (laptop, batch-check, 02:36-03:40): HaulageCheck 142 OK, PlantFreightCheck 47, PowerPriceCheck, FreightViewCheck,
+  Forms1900Check (the horse form and the new early return), ForeignCheck, RailCheck, HomeRailCheck, QuayRailCheck,
+  IslandRailCheck, PortCheck, LandlordPortCheck green.
+
 ## Where it stands
 
 Mends at 2df53ef05 mailed 2026-12-03 01:33; REV-PFR1 found no defect to hold the gate (01:45) and asked items 2-5,
-mended here. Next: mail "PFR1 mends at <commit>"; REV-PFR1 looks at item 2's delta, and its SHIP is the go for the 80
+mended at 0477fe583; REV-PFR1 gave SHIP on it with P3 and P2 to ride before the 80, both taken (the cap, a new money
+path). Next: mail "PFR1 mends at <commit>"; REV-PFR1 takes a short look at P2, and its SHIP is the go for the 80
 (merge origin/main first; the box against docs/ensemble/0.9.255.md; docs/ensemble/PFR1.md and the "Named run" from it);
 then "PFR1 dry run?" (pick ALL); then drop the marker and mail ready.
 
@@ -167,5 +204,7 @@ then "PFR1 dry run?" (pick ALL); then drop the marker and mail ready.
 - The power plants' coal and oil now pay their haul: Haulage's trucks carry the city leg, the railway its part, the
   quay its handling, and the utility pays it out of the electricity income beside the fuel. The Freight page lists
   "Power plants" among the shippers. The plants' fuel is priced delivered in the merit order and the planner.
+- A short fleet carries the plants' fuel first; what its trucks cannot carry of it is hired from outside carriers at the
+  city's freight quote, paid abroad, and the works wait for trucks.
 - A works ships a flow good abroad only while its price covers the inputs and the power its run takes past the
   standing share; the refinery runs a barrel only while its products cover the crude, the vans and that power.

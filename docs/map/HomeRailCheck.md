@@ -1,4 +1,4 @@
-# HomeRailCheck.java - 961 lines · 30 methods · 6 constants · harnesses
+# HomeRailCheck.java - 967 lines · 30 methods · 6 constants · harnesses
 
 `ham/citybuildersim/HomeRailCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -55,7 +55,7 @@
 > mechanic deals are the tonnes a city makes: each fixture says what it lays
 > and the section asserts the condition it needed actually came about.
 
-**Uses:** [Good](Good.md) (62), [Freight](Freight.md) (42), [Game](Game.md) (39), [Haulage](Haulage.md) (33), [LongPlaytest](LongPlaytest.md) (28), [HaulageCheck](HaulageCheck.md) (19), [Sector](Sector.md) (15), [GameFiles](GameFiles.md) (12), [Traffic](Traffic.md) (4), [BuildingManager](BuildingManager.md) (3), [SubstationCheck](SubstationCheck.md) (3), [RailDepotCheck](RailDepotCheck.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [TreasuryFund](TreasuryFund.md) (2), [InfrastructureManager](InfrastructureManager.md) (1), [LandManager](LandManager.md) (1), [Resource](Resource.md) (1), [SectorState](SectorState.md) (1), [Markets](Markets.md) (1), [Ports](Ports.md) (1), [Sectors](Sectors.md) (1), [Mining](Mining.md) (1), [TaxPolicy](TaxPolicy.md) (1)
+**Uses:** [Good](Good.md) (62), [Freight](Freight.md) (42), [Game](Game.md) (39), [Haulage](Haulage.md) (33), [LongPlaytest](LongPlaytest.md) (28), [HaulageCheck](HaulageCheck.md) (21), [Sector](Sector.md) (15), [GameFiles](GameFiles.md) (12), [Traffic](Traffic.md) (4), [BuildingManager](BuildingManager.md) (3), [SubstationCheck](SubstationCheck.md) (3), [RailDepotCheck](RailDepotCheck.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [Shipper](Shipper.md) (2), [TreasuryFund](TreasuryFund.md) (2), [InfrastructureManager](InfrastructureManager.md) (1), [LandManager](LandManager.md) (1), [Resource](Resource.md) (1), [SectorState](SectorState.md) (1), [Markets](Markets.md) (1), [Ports](Ports.md) (1), [Sectors](Sectors.md) (1), [Mining](Mining.md) (1), [TaxPolicy](TaxPolicy.md) (1)
 
 **Used by (2):** [FreightViewCheck](FreightViewCheck.md), [TradeBandCheck](TradeBandCheck.md)
 
@@ -65,16 +65,16 @@
 |---:|---|
 | 106 | THE FIXTURES |
 | 229 | · the next haul's bill, worked out before it runs |
-| 320 | THE RUN |
-| 363 | 1. NO RAILWAY, NO CHANGE |
-| 424 | 2. DEALT AFTER THE BOUNDARY |
-| 520 | 3. EACH LEG ONCE |
-| 583 | 4. THE PORT YARD |
-| 668 | 5. THE BILL |
-| 726 | 6. THE DIESEL |
-| 755 | 7. THE WEIGHING |
-| 810 | 8. THE SAVE |
-| 855 | 9. A REAL RUN |
+| 323 | THE RUN |
+| 366 | 1. NO RAILWAY, NO CHANGE |
+| 427 | 2. DEALT AFTER THE BOUNDARY |
+| 523 | 3. EACH LEG ONCE |
+| 589 | 4. THE PORT YARD |
+| 674 | 5. THE BILL |
+| 732 | 6. THE DIESEL |
+| 761 | 7. THE WEIGHING |
+| 816 | 8. THE SAVE |
+| 861 | 9. A REAL RUN |
 
 ## Constants
 
@@ -107,7 +107,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 67 | 895 | **type** `public class HomeRailCheck` | The railway's carriage of the city's own bulk, and the port yard, held to FR6's brief: a bulk tonne bought at home rides a siding at the city leg's rate on the room the boundary's tonnes leave, a tonne that crossed a ... |
+| 67 | 901 | **type** `public class HomeRailCheck` | The railway's carriage of the city's own bulk, and the port yard, held to FR6's brief: a bulk tonne bought at home rides a siding at the city leg's rate on the room the boundary's tonnes leave, a tonne that crossed a ... |
 | 71 | 1 | `static void quietly(Runnable r)` |  |
 | 73 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 78 | 4 | `static void report(String label, boolean ok, String detail)` |  |
@@ -131,7 +131,7 @@
 | 215 | 5 | `Bare(String...standing)` _(in HomeRailCheck.Bare)_ |  |
 | 222 | 5 | `double berthTonnes()` _(in HomeRailCheck.Bare)_ | The tonnes a month of berth standing, over every kind of cargo. |
 
-### the next haul's bill, worked out before it runs (lines 229-319)
+### the next haul's bill, worked out before it runs (lines 229-322)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -140,65 +140,65 @@
 | 240 | 1 | `double expected(Sector s)` _(in HomeRailCheck.Plan)_ |  |
 | 243 | 29 | `static Plan plan(Game game)` |  |
 | 274 | 7 | **type** `static final class Month` | One month run with its bill worked out first: the plan, then what the haul in the month billed and burned. |
-| 283 | 36 | `static Month runMonth(Game city, double setHome, double setQuay)` | NaN leaves the shares as they stand. |
+| 283 | 39 | `static Month runMonth(Game city, double setHome, double setQuay)` | NaN leaves the shares as they stand. |
 
-### THE RUN (lines 320-362)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 324 | 38 | `public static void main(String[] args)` |  |
-
-### 1. NO RAILWAY, NO CHANGE (lines 363-423)
+### THE RUN (lines 323-365)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 367 | 56 | `static void noRailway(Game plain, Game trackOnly)` |  |
+| 327 | 38 | `public static void main(String[] args)` |  |
 
-### 2. DEALT AFTER THE BOUNDARY (lines 424-519)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 428 | 91 | `static void dealt(Game tight, Game rail)` |  |
-
-### 3. EACH LEG ONCE (lines 520-582)
+### 1. NO RAILWAY, NO CHANGE (lines 366-426)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 524 | 58 | `static void eachLegOnce(Game rail, Game yard)` |  |
+| 370 | 56 | `static void noRailway(Game plain, Game trackOnly)` |  |
 
-### 4. THE PORT YARD (lines 583-667)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 587 | 80 | `static void portYard(Game rail, Game yard, Game spurBerth)` |  |
-
-### 5. THE BILL (lines 668-725)
+### 2. DEALT AFTER THE BOUNDARY (lines 427-522)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 672 | 53 | `static Month[] bill(Game rail, Game yard)` |  |
+| 431 | 91 | `static void dealt(Game tight, Game rail)` |  |
 
-### 6. THE DIESEL (lines 726-754)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 730 | 24 | `static void diesel(Game plain, Month[] months)` |  |
-
-### 7. THE WEIGHING (lines 755-809)
+### 3. EACH LEG ONCE (lines 523-588)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 759 | 50 | `static void weighing(Game rail, Game yard)` |  |
+| 527 | 61 | `static void eachLegOnce(Game rail, Game yard)` |  |
 
-### 8. THE SAVE (lines 810-854)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 814 | 40 | `static void save(Game yard, GameFiles files)` |  |
-
-### 9. A REAL RUN (lines 855-961)
+### 4. THE PORT YARD (lines 589-673)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 859 | 102 | `static void realRun()` |  |
+| 593 | 80 | `static void portYard(Game rail, Game yard, Game spurBerth)` |  |
+
+### 5. THE BILL (lines 674-731)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 678 | 53 | `static Month[] bill(Game rail, Game yard)` |  |
+
+### 6. THE DIESEL (lines 732-760)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 736 | 24 | `static void diesel(Game plain, Month[] months)` |  |
+
+### 7. THE WEIGHING (lines 761-815)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 765 | 50 | `static void weighing(Game rail, Game yard)` |  |
+
+### 8. THE SAVE (lines 816-860)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 820 | 40 | `static void save(Game yard, GameFiles files)` |  |
+
+### 9. A REAL RUN (lines 861-967)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 865 | 102 | `static void realRun()` |  |
 
