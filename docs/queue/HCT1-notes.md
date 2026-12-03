@@ -42,7 +42,21 @@ this new run is the verdict on the stricter private helper.
 The same20:05 instruction changes the required ensemble baseline to
 `docs/ensemble/0.9.255.md` (WM2), superseding0.9.247 in the older instructions
 and checkpoints below. The provisional marker remains for the one-line
-stranger look. The80 waits for SHIP and the orchestrator's explicit go.
+stranger look.
+
+At20:21 REV-HCT1 gives **SHIP at b4fca9818**: the cent-bound P1 is closed
+and nothing else is found. The orchestrator holds the box start until after
+MWT2's gate, KPZ1's dry run, and LQ2/SW3's80s, about22:00. Wait for that
+explicit box go. Merge origin/main when MWT2 ships0.9.257, then push the
+merged final model before the ensemble. The80 has **not started**.
+
+The runner README, including `Reading a lag`, is read. `BASELINE` will be
+explicitly `docs/ensemble/0.9.255.md`; labelHCT1 has no local snapshot yet.
+The private launcher clears check-only JDK/data overrides so the runner
+uses the box's named Earth/world data, and refuses any local JVM/build
+fallback. It is syntax-checked only, never executed before the box go.
+Only M1/F1 stop a ship; any people lag is read against the README's sampling
+rules before hunting a mechanism. No control or ensemble JVM starts now.
 
 ## Validation before the cent-bound mend (main 0.9.256)
 
