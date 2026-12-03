@@ -1,8 +1,8 @@
-# gate of Merge batch/UX18: after UX14 and MWT2, before UX16: placing on the map goes (Jerus, 12-02: "get rid of it and remove the option to place it on the map"): the card's Place on the map, PlaceGhost and the ghost's machinery retire; the Build button orders where the map puts it, "Build n · $X"; no model change, traces byte-identical, 0.9.264
+# gate of Merge batch/OBK1: the household cells' cost in the bond market and the books grows with the square of the cells, and HS2 took them from 99 to 141: `OrderBook.rest` inserts each cell's order by a linear scan, the settle recounts a cell's bonds at every fill (`Household.recountBonds`), and `HouseholdBalance.foldEmptyCells` spreads every bond of a cell that empties over its group (HS2 cached its reads, the same to the bit: 30.3 -> 23.1 ms at m600). On the probes' default city under Flight Recorder, `BondMarket.takeMonth` took 432 samples on main against 2,775 on HS2, `rest` 58 against 663, the settle's recount 83 against 792; the books 8.0 against 23.4 ms a month at m600 and 12.7 against 36.0 at m2400, the whole month 29.5 against 71.1 and 51.9 against 101.0 ms (HS2's city on that path 1.5 and 2.4 times the people, so measure on one saved city at both cell counts); mend to the bit, or say what moves, 0.9.265
 # date: 2026-12-03
 # earth-2.bin: named
 # nightly: 2026-12-03 03:48 0.9.260 56ac9503d 4,000 months: RED, exit 1 in 666 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-03-56ac9503d-3SMYLcza
-# suite: 281 harnesses run in 2668s: 270 passed, 11 failed
+# suite: 285 harnesses run in 2685s: 274 passed, 11 failed
 HousingDoorCheck | exit 1
 HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
 HousingDoorCheck | HousingDoorCheck: 1 FAILED

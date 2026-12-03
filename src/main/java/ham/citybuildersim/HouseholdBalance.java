@@ -2104,7 +2104,7 @@ public class HouseholdBalance {
             stocks.add(new Stock() {
                 public double get(Household c) { return c.bondFace(bond); }
                 public int bondId() { return bond; }
-                public void set(Household c, double v) { if (v > 0) c.bondFace.put(bond, v); else c.bondFace.remove(bond); }
+                public void set(Household c, double v) { c.putBondFace(bond, v); }
             });
         }
         for (int k = 0; k < Equity.COMPANIES.length; k++) {
