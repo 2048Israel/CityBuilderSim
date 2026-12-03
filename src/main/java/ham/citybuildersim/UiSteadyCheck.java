@@ -2,6 +2,7 @@ package ham.citybuildersim;
 
 import ham.citybuildersim.ui.FollowBench;
 import ham.citybuildersim.ui.SteadyBench;
+import ham.citybuildersim.ui.ConsoleBench;
 
 import java.io.OutputStream;
 import java.io.PrintStream;
@@ -71,12 +72,17 @@ public class UiSteadyCheck {
             out.println("UiSteadyCheck: skipped, JavaFX cannot start here (" + cannot + ")");
             System.exit(0);
         }
+        ham.citybuildersim.ui.RendererBench renderer = ham.citybuildersim.ui.RendererBench.watch();
         try {
             run();
         } catch (Throwable t) {
             t.printStackTrace(out);
             fails++;
+        } finally {
+            renderer.close();
         }
+        renderer.report(out);
+        check("Prism reports no renderer faults", renderer.faults() == 0);
         out.println(fails == 0 ? "UiSteadyCheck: all OK" : "UiSteadyCheck: " + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }
@@ -106,6 +112,22 @@ public class UiSteadyCheck {
         }
         List<String> pages = bench.pages();
         out.println("the window at " + bench.size() + ", the playtest's young town at month " + g.getMonth() + ", " + pages.size() + " pages");
+
+        int walkMonth = g.getMonth();
+        double walkCash = g.getCash(), walkDebt = g.getCityDebt();
+        try {
+            fails += ConsoleBench.run(g, out);
+        } finally {
+            check("the console leaves the page walk at its original month (" + walkMonth + ")", g.getMonth() == walkMonth);
+            check("the console leaves the page walk's cash unchanged", Double.compare(g.getCash(), walkCash) == 0);
+            check("the console leaves the page walk's debt unchanged", Double.compare(g.getCityDebt(), walkDebt) == 0);
+        }
+        check("closed console fixture windows release after their callers return",
+                ham.citybuildersim.ui.RendererBench.closedFixtures(out));
+        if (Boolean.getBoolean("cbs.consoleOnly")) {
+            bench.close();
+            return;
+        }
 
         int[] movedPages = {0}, madePages = {0}, grewPages = {0}, placePages = {0};
         StringBuilder s1 = new StringBuilder(), s2 = new StringBuilder(), s3 = new StringBuilder(), s4 = new StringBuilder(), s5 = new StringBuilder();

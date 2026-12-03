@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX14 mockup 1: the bottom console, unfolded (★)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/console.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/console.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, needsList: NEEDS_CITY, alertsLeft: 92,
+  alerts: [['FOOD', 'bad', 1], ['EDUCATION', 'bad', 1], ['HEALTH', 'bad', 2], ['LAND', 'warn', 1]] });
+document.querySelector('.strip .chip').innerHTML = `${icon('CRANE', 15, '#9fb0c3')} 4 building`;
+
+const X = 399;   // centred in the map's free width, 76..1874
+document.body.insertAdjacentHTML('beforeend', consoleAt(X, quickBuild('Police Station'), moneyWing()) + lensBtn() + pickTag(462, 884, PICKS[0]) + `
+
+${num(X - 14, 990, 1)}
+${note(92, 560, '<b>1 · The shell.</b> A low semi-round band over the map: 1,152 px (60% of the window), about 82 px tall at its ends and 110 at its crown, centred in the map’s free width. No clock: it stays in the strip.')}
+${num(X + 26, 1046, 2)}
+${note(92, 668, '<b>2 · Quick build (the left wing).</b> The advice’s three picks, as Build’s Overview gives them, with how many; then the city’s own last orders, still on site. UX7’s tiles. One click takes the kind to the map to place; hover tells what it does and costs. <i>More ›</i> opens the build screen in the panel (mockup 4).')}
+${num(X + CW / 2 - 11, 928, 3)}
+${note(1410, 480, '<b>3 · The knob.</b> The two wings meet here; a click folds the band down to it (mockup 2) and the map keeps its place and zoom. Nothing else in the centre: the clock stays at the top, and the cash and the rating are the right wing’s.')}
+${num(X + CW - 40, 1052, 4)}
+${note(1410, 596, '<b>4 · Money and debt (the right wing).</b> Finances’ own figures: the cash, what is owed and its years of revenue, the rating, the next maturity, the rate the city borrows at. <i>Borrow</i> opens the borrowing form over the map, <i>Buy back</i> the buyback card, the third the maturity’s rollover choice; none goes through Finances’ hub. A click on the wing opens the debt card (mockup 3).')}
+${num(1846, 905, 5)}
+${note(1410, 760, '<b>5 · The lenses.</b> One button above the zoom: power and wires, water, each need’s coverage, land and zoning, freight, the districts (the list: mockup 2). They tint the map by UX5’s hooks.')}
+${note(92, 820, '<b>UX14 mockup 1 · the bottom console, recommended (★).</b> The playtest’s city at month 2,406, 1 June 2100, every figure its own. Unfolded, no page open; the cursor is on the advice’s first pick.', 'pick')}
+`);
+</script></body></html>
