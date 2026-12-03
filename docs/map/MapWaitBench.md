@@ -1,6 +1,6 @@
 # MapWaitBench.java - 719 lines · 97 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/MapWaitBench.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/MapWaitBench.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The game's window on a city, its map the main view, for MapWaitCheck (MWT1): zoomed a notch at a time, asked whether the screen's thread
 > answers, and what the map has asked for and drawn.

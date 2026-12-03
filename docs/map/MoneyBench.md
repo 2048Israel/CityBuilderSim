@@ -1,6 +1,6 @@
 # MoneyBench.java - 731 lines · 86 methods · 7 constants · interface
 
-`ham/citybuildersim/ui/MoneyBench.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/MoneyBench.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The Bank, the central bank and Trade in the game's own window, for MoneyPagesCheck: each page opened by its screen's own door, in
 > the panel or wide, what does not fit on it, and each dial's slider, steps and chips worked as a hand works them.

@@ -1,6 +1,6 @@
 # GovernmentScreen.java - 3,083 lines · 139 methods · 46 constants · interface
 
-`ham/citybuildersim/ui/GovernmentScreen.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/GovernmentScreen.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The government tab: where the city's money came from and went, the road
 > from what it EARNED through the budget's SURPLUS to what the cash BANKED,

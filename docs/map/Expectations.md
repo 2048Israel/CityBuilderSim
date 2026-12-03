@@ -1,6 +1,6 @@
 # Expectations.java - 368 lines · 19 methods · 15 constants · model
 
-`ham/citybuildersim/Expectations.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Expectations.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > What the city expects prices to do, and how far it believes the central bank.
 > 

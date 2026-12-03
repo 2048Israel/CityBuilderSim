@@ -1,6 +1,6 @@
 # MoneyWordsCheck.java - 682 lines · 25 methods · 6 constants · harnesses
 
-`ham/citybuildersim/MoneyWordsCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MoneyWordsCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). Not part of the game.
 > 

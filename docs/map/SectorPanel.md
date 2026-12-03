@@ -1,6 +1,6 @@
 # SectorPanel.java - 423 lines · 27 methods · 3 constants · interface
 
-`ham/citybuildersim/ui/SectorPanel.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/SectorPanel.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
 > The Sectors tab drawn in the panel beside the map (UX10, mockup 2): the list a row a business, and a business's
 > five pages under its five figures.
