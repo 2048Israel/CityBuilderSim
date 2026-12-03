@@ -200,6 +200,12 @@ public final class PagePictures {
         out.add(new Page("map-card", () -> MapBench.pictureCard(ui, g)));
         out.add(new Page("map-lit", () -> MapBench.pictureLit(ui, g)));
         out.add(new Page("map-panel", () -> MapBench.picturePanel(ui, g)));
+        // UX27: the bottom console unfolded, folded and each wing's card, on the ground; before the opening policies, whose popup would stand over it.
+        out.add(new Page("console", () -> console(ui, null)));
+        out.add(new Page("console-folded", () -> { console(ui, null); ui.frame.console.fold(); }));
+        for (String card : List.of("debt", "rollover", "buyback", "settings-left", "settings-right", "lenses")) {
+            out.add(new Page("console-" + card, () -> console(ui, card)));
+        }
         // The opening policies (FO2), a founding's popup: last, so that no other page's number moves with them.
         for (String p : OpeningPolicies.PAGES) {
             out.add(new Page("opening-" + slug(p), () -> { ui.replayCinematic(false); ui.openingPolicies.show(); ui.openingPolicies.open(p); }));
@@ -219,6 +225,16 @@ public final class PagePictures {
             out.set(i, new Page(String.format("%03d-%s", i, p.name()), p.open()));
         }
         return out;
+    }
+
+    /** The ground with the bottom console unfolded and, unless null, one of its cards open (UX27): as the player's clicks leave it. */
+    private static void console(UserInterface ui, String card) {
+        BottomConsole c = ui.frame.console;
+        ui.replayCinematic(false);
+        c.open(null);
+        ui.frame.showGround();
+        if (c.folded) c.fold();
+        if (card != null) c.open(card);
     }
 
     /** The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. */
@@ -404,7 +420,7 @@ public final class PagePictures {
         // The city's pages by the name past its number ("000-city"): UX2's startsWith("city") on the whole name never held, so
         // the ground was drawn SETTLE_MS after the load, a tile or two of its map painted (the desk chat, 2026-11-29).
         String bare = name.substring(name.indexOf('-') + 1);
-        boolean map = bare.startsWith("city") || bare.contains("map") || bare.contains("land");
+        boolean map = bare.startsWith("city") || bare.startsWith("console") || bare.contains("map") || bare.contains("land");
         Thread.sleep(map ? MAP_SETTLE_MS : SETTLE_MS);
         if (map) settleMap();
         fx(() -> {
