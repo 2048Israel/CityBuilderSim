@@ -6127,80 +6127,80 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L854 ...with no fourth-risk dead, nothing is booked as excess, and the named and the rest are every base death
   - L858 held off, the base is named by nobody
   - L861 ...nor by the three-argument book(), which books the causes of 1900 alone
-- **L885 naming is not dying: the factor is exactly 1 where the study calls it a naming**
-  - L893 babies' and children's base factor is exactly 1 in every month 1900-2100, every reading: their causes are names
-  - L894 every band's is exactly 1 from January 2024 on: a default city from 2025 dies as before MED2, to the bit
-  - L898 pneumonia's and TB's levels of today are names, at H = 1: the elders' pneumonia share in 1950 is today's over the base's factor
-  - L900 fixture: the elders' base is above today's in 1950, heart disease's decade (new mortality, health.md 3.2)
-- **L904 the save holds the named dead**
-  - L911 a state with today's causes is taken
-  - L916 ...and gives back the named dead, the rest, the base and the excess, to the bit
-  - L917 fixture: the book holds named dead of heart disease and an excess of TB
-  - L927 fixture: the old layout is
-  - L928 a save from before MED2 (seven causes,
-  - L938 ...with its seven causes' dead, totals, year and TB sick as they were, and all its dead the fourth risk's excess
-  - L939 ...and today's causes nobody dead, the base not yet named
-  - L941 ...then the next month names the base on the constant shares
-- **L964 the default city's deaths by band against Statistics Canada's life tables, 1921, 1951, 1981**
-  - L1006 fixture: the default city played through December 1981
-  - L1007 in every month of the run the named and the rest are the base by band, to the person (
-  - L1014 fixture:
-- **L1035 a real city's month books the causes**
-  - L1055 fixture: the first month brought people to the city
-  - L1064 the city played all
-  - L1065 every month the cohorts' cause dead are the causes' booked excess
-  - L1066 ...and the month's dead add up: of age, illness, killed, aged out and the causes
-  - L1067 ...and, once there were people, somebody died of the causes in every month
-  - L1069 over the
-  - L1070 ...and the book's total for it is the months' sum
-  - L1074 adults die at more than AgeBand's
-- **L1092 the 1918 influenza in a real city**
-  - L1131 the city played on to December 1918, game month
-  - L1132 every month ran (nothing stopped the skip)
-  - L1133 the influenza booked nobody before October 1918
-  - L1134 ...Health had none of its sick before October 1918
-  - L1135 ...and the inbox had no influenza notice before it
-  - L1136 it booked somebody in October 1918
-  - L1137 ...in November
-  - L1138 ...and in December
-  - L1139 Health's influenza sick in October 1918 are the model's for that month
-  - L1141 ...which is a quarter of the people times its first wave's share, not nothing
-  - L1142 ...and they are in the sick rate: its parts, capped, make it
-  - L1144 Health's influenza sick in December 1918 are the model's
-  - L1146 the inbox holds a live influenza notice in October 1918
-  - L1147 ...and in November 1918, titled for it
-  - L1148 ...which names the dead and the sick
-  - L1157 fixture: the influenza has dead on the books in December 1918
-  - L1165 a reloaded city keeps every cause's last month, year and total
-  - L1166 ...the cohorts' dead of the causes
-  - L1167 ...and Health's influenza sick
-- **L1239 complete bulk stock: early reloads played on (SR1)**
-  - L1248 fixture: month
-  - L1252 fixture: the bulk-stocked city and its reload reached month
-  - L1254 month
-  - L1257 month
-  - L1262 fixture: both bulk-stocked twins played the month after
-  - L1265 month
-  - L1293 fixture:
-  - L1294 fixture: it had influenza sick in December 1918, on Health's rate
-  - L1295 fixture: the reload is at the same month, and has the same people
-  - L1297 the December reload keeps
-  - L1316 every month ran on both cities, and they are in the same game month
-  - L1318 fixture:
-- **L1332 the influenza sick counted once: September 1918 twins (R0h)**
-  - L1337 fixture: both twins loaded the same September 1918 city with causes on
-  - L1368 fixture: both twins played every month, only one had influenza sick, and its causes booked influenza dead
-  - L1370 the epidemic remains in the visible adult sick share every month
-  - L1371 fixture: opening cohorts times each ring rate book its dead without a competing-risk cap
-  - L1373 January-April 1919 month
-- **L1399 the fixtures' hold kept across a load**
-  - L1405 fixture: the held twin loaded the city of September 1918
-  - L1406 a held twin keeps the influenza's hold in Health after the load
-  - L1407 ...and the causes' hold
-  - L1420 fixture: the held twin played every month from October 1918 to March 1920
-  - L1422 fixture: those months were influenza months in the model, and the unheld city had its sick in October 1918
-  - L1424 the held twin has no influenza sick in any month from October 1918 to March 1920
-  - L1425 ...and its causes booked no influenza dead in any of them
+- **L886 naming is not dying: the factor is exactly 1 where the study calls it a naming**
+  - L894 babies' and children's base factor is exactly 1 in every month 1900-2100, every reading: their causes are names
+  - L895 every band's is exactly 1 from January 2024 on: a default city from 2025 dies as before MED2, to the bit
+  - L899 pneumonia's and TB's levels of today are names, at H = 1: the elders' pneumonia share in 1950 is today's over the base's factor
+  - L901 fixture: the elders' base is above today's in 1950, heart disease's decade (new mortality, health.md 3.2)
+- **L905 the save holds the named dead**
+  - L912 a state with today's causes is taken
+  - L917 ...and gives back the named dead, the rest, the base and the excess, to the bit
+  - L918 fixture: the book holds named dead of heart disease and an excess of TB
+  - L928 fixture: the old layout is
+  - L929 a save from before MED2 (seven causes,
+  - L939 ...with its seven causes' dead, totals, year and TB sick as they were, and all its dead the fourth risk's excess
+  - L940 ...and today's causes nobody dead, the base not yet named
+  - L942 ...then the next month names the base on the constant shares
+- **L965 the default city's deaths by band against Statistics Canada's life tables, 1921, 1951, 1981**
+  - L1007 fixture: the default city played through December 1981
+  - L1008 in every month of the run the named and the rest are the base by band, to the person (
+  - L1015 fixture:
+- **L1036 a real city's month books the causes**
+  - L1056 fixture: the first month brought people to the city
+  - L1065 the city played all
+  - L1066 every month the cohorts' cause dead are the causes' booked excess
+  - L1067 ...and the month's dead add up: of age, illness, killed, aged out and the causes
+  - L1068 ...and, once there were people, somebody died of the causes in every month
+  - L1070 over the
+  - L1071 ...and the book's total for it is the months' sum
+  - L1075 adults die at more than AgeBand's
+- **L1093 the 1918 influenza in a real city**
+  - L1132 the city played on to December 1918, game month
+  - L1133 every month ran (nothing stopped the skip)
+  - L1134 the influenza booked nobody before October 1918
+  - L1135 ...Health had none of its sick before October 1918
+  - L1136 ...and the inbox had no influenza notice before it
+  - L1137 it booked somebody in October 1918
+  - L1138 ...in November
+  - L1139 ...and in December
+  - L1140 Health's influenza sick in October 1918 are the model's for that month
+  - L1142 ...which is a quarter of the people times its first wave's share, not nothing
+  - L1143 ...and they are in the sick rate: its parts, capped, make it
+  - L1145 Health's influenza sick in December 1918 are the model's
+  - L1147 the inbox holds a live influenza notice in October 1918
+  - L1148 ...and in November 1918, titled for it
+  - L1149 ...which names the dead and the sick
+  - L1158 fixture: the influenza has dead on the books in December 1918
+  - L1166 a reloaded city keeps every cause's last month, year and total
+  - L1167 ...the cohorts' dead of the causes
+  - L1168 ...and Health's influenza sick
+- **L1240 complete bulk stock: early reloads played on (SR1)**
+  - L1249 fixture: month
+  - L1253 fixture: the bulk-stocked city and its reload reached month
+  - L1255 month
+  - L1258 month
+  - L1263 fixture: both bulk-stocked twins played the month after
+  - L1266 month
+  - L1294 fixture:
+  - L1295 fixture: it had influenza sick in December 1918, on Health's rate
+  - L1296 fixture: the reload is at the same month, and has the same people
+  - L1298 the December reload keeps
+  - L1317 every month ran on both cities, and they are in the same game month
+  - L1319 fixture:
+- **L1333 the influenza sick counted once: September 1918 twins (R0h)**
+  - L1338 fixture: both twins loaded the same September 1918 city with causes on
+  - L1369 fixture: both twins played every month, only one had influenza sick, and its causes booked influenza dead
+  - L1371 the epidemic remains in the visible adult sick share every month
+  - L1372 fixture: opening cohorts times each ring rate book its dead without a competing-risk cap
+  - L1374 January-April 1919 month
+- **L1400 the fixtures' hold kept across a load**
+  - L1406 fixture: the held twin loaded the city of September 1918
+  - L1407 a held twin keeps the influenza's hold in Health after the load
+  - L1408 ...and the causes' hold
+  - L1421 fixture: the held twin played every month from October 1918 to March 1920
+  - L1423 fixture: those months were influenza months in the model, and the unheld city had its sick in October 1918
+  - L1425 the held twin has no influenza sick in any month from October 1918 to March 1920
+  - L1426 ...and its causes booked no influenza dead in any of them
 
 ## CementConcreteCheck.java - 24 labelled assertions
 
@@ -26995,117 +26995,117 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L1928 AND NOTHING MOVED AFTER THE AUDIT STRUCK.**
-- **L3923 THE TWO THINGS THAT ARE NOT PURCHASES, done first and for free.**
-- **L3978 AND EVERYTHING THAT IS A PURCHASE.**
-- **L4362 AND THE BEST OF THEM WINS.**
-- **L7491 founding: a few months at a time, by hand**
-- **L7588 then the real rhythm**
-- **L7725 the report**
-- **L7748 ==**
-- **L7846 BUSINESS SERVICES - and the point of printing it is the MECHANISM,**
-- **L9163 what the advisor tried, and what happened**
-- **L9169 findings**
-- **L9189 HA1 money audit fixtures**
-- **L9806 1. a city that prospers**
-  - L9832 a founding city conserves money to within 0.01% of what moved
-- **L9851 AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16).**
-  - L9883 an industrial city conserves money to within 0.01% of what moved
-  - L9885 ...and it really did carry passengers, so the fare was really charged
-  - L9902 the bus town's audit closes with the bill paid and the fuel abroad, bought at the pump
-- **L9911 AND LAND PAID FOR OUT OF THE VAULT (0.7.6).**
-- **L9921 land bought out of the vault: nothing moves the audit cannot see**
-  - L9931 fixture: the vault paid for a parcel and the treasury's cash did not move
-  - L9935 a city that paid for land out of the vault conserves money
-  - L9937 ...and nothing moved a pool after any month's audit
-- **L9940 2. a city under stress**
-  - L9967 a stressed city conserves money to within 0.01% of what moved
-  - L9998 fixture: retail went under whole, and was restructured
-  - L10000 a restructure moves no cash the audit cannot see
-- **L10003 AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK.**
-- **L10021 a city paying over the world: the money that arrives is audited**
-  - L10042 fixture: the rate actually brought money in
-  - L10044 ...and the audit saw it cross the border
-  - L10047 a city conserves money with hot money flowing
-  - L10050 ...and nothing moved after the audit struck
-- **L10052 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES**
-- **L10066 a works making its own power and buying consumables abroad: still nothing leaks**
-  - L10096 fixture: the bakers sold the grid power and the utility paid them the same, each off its own book
-  - L10099 ...and bought consumables abroad, inside their imports
-  - L10101 a city whose works make power and buy consumables conserves money to within 0.01% of what moved
-  - L10103 ...and its audit names both: the power as a pair noted beside the utility's bills, the consumables in Industry's
-- **L10107 OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the**
-- **L10119 a Scrap Yard buying the city's old steel from the households and a sector: still nothing leaks**
-  - L10157 fixture: the yard bought old steel from the households and from a sector
-  - L10159 a city whose Scrap Yard buys its old steel conserves money to within 0.01% of what moved, every month
-  - L10161 ...what the yard bought is the households' part and the sectors' together, to the cent: the households' declared as it
-  - L10165 ...and its audit names them: \"- sectors OldMetalToHouseholds\" declared, and the three noted beside it
-  - L10176 fixture: the yard held the households' old steel in transit at a press's end, and the amount moved between two presses
-  - L10178 the households' books close in every one of the yard's months (worst residual
-  - L10180 ...and the carrier is what closes them: without the old steel in transit, the month it moved most does not close
-- **L10183 OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9):**
-- **L10194 a Scrap Copper Refinery buying the city's old copper from the households and a sector: still nothing leaks**
-  - L10225 fixture: the refinery bought old copper from the households and from a sector
-  - L10227 a city whose Scrap Copper Refinery buys its old copper conserves money to within 0.01% of what moved, every month
-  - L10229 ...what it bought is the households' part and the sectors' together, to the cent: the households' declared as it
-  - L10239 fixture: the refinery held the households' old copper in transit at a press's end, and the amount moved between two presses
-  - L10241 the households' books close in every one of the refinery's months (worst residual
-  - L10243 ...and the carrier is what closes them: without the old copper in transit, the month it moved most does not close
-- **L10246 THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5;**
-- **L10275 the city's paper on its books: the amortisation is no money, and the audit closes**
-  - L10301 fixture: a bill, an amortizing bond and a ten-year line, each sold under par
-  - L10347 fixture: the ten-year line was reopened over par, as one piece, and raised more than the face it added
-  - L10348 fixture: the books amortised something in most months, a discount wearing off in some pieces and a premium below nothing in another
-  - L10350 fixture: the amortizing bond was bought back between two presses, at a gain or loss against its carrying value
-  - L10352 the buyback's gain reached the month's books as the gain on debt retired, the carrying value less the price: a loss here, the line having been sold dear
-  - L10354 a city whose paper is sold under and over par, reopened and bought back conserves money to within 0.01% of what moved, every month
-  - L10356 ...and nothing moved a pool after any month's audit struck
-  - L10357 the books' interest less the amortisation is the coupons the month paid in cash, holder by holder, every month: the amortisation moved no pool
-  - L10359 ...and it is the cash coupons the budget calls its cash interest
-- **L10361 12. the services' upkeep is bought of Business Services**
-  - L10382 fixture: a played city with a clinic, a school, a police station, a bus network, three bank branches and an office (seats > 0) paid upkeep on every line but ...
-  - L10385 the press the bills are paid, Business Services holds them in transit: its pending upkeepSold is the five upkeeps and the bank's operating cost
-  - L10387 ...and that month's audit closes, with no DOMESTIC care, schools, safety, bank or transit-bill line, each noted as a \"chk\" line instead
-  - L10398 ...and that month's households' books close too, the bank's operating cost in it (a cent, or a part in ten million of what moved)
-  - L10410 the next press, Business Services' statement names the upkeep it sold (Sector.UPKEEP_SOLD in its other revenue), to the cent
-  - L10412 ...and imported the share a sector of its kind imports (BusinessServices.UPKEEP_IMPORTED) of the five services' part of it, as an input line of its own
-  - L10415 ...and the same share of the bank's operating cost on a line of its own (BANK_UPKEEP_SUPPLIES), that the national accounts keep out of their imports
-  - L10418 ...and that month's audit closes too, the imported shares in its \"- Business Services Imports\" line, both lines together at least
-  - L10423 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
-  - L10426 saved between the two presses and reloaded, the money in transit survives the save: the city holds the same upkeep sold
-  - L10431 ...and the reloaded city's next audit closes, its statement naming the upkeep that was in transit
-  - L10444 a city whose Business Services has no seats imports all of the upkeep it sold: its two input lines are the whole sum
-  - L10448 ...the bank's line the whole of the bank's operating cost the press before (> 0), the services' line the rest
-  - L10453 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
-- **L10455 13. the households' books close**
-  - L10464 fixture: the longest city this file plays gave at least 24 months to read
-  - L10466 every month's households' identity closes by the pools' own test (a cent, or a part in ten million of what moved)
-  - L10475 the books closed WITH their own lines, not for want of them: bills went unfunded and income went unsettled in this run
-- **L10479 14. a cent that vanishes from a household is seen**
-  - L10491 fixture: the city holds savings enough that 1% of them is a hundred cents or more
-  - L10496 the theft took what it was meant to: the savings fell by X, to the cent
-  - L10502 the game's own strike, whose opening figure was read after the theft, closes
-  - L10503 ...and a strike from the figure read BEFORE the theft shows -X, to the cent
-- **L10506 15. a bond's face that no cell holds is named**
-  - L10544 fixture: the bond town's households hold a corporate bond whose coupon on half its record clears twice the visible line
-  - L10553 fixture: the bond town has real wires for its billed and closing peaks
-  - L10571 fixture: the bond's record now exceeds the cells' own by D, over a cent
-  - L10572 fixture: ...and the coupon on D is over what the identity can tell from rounding
-  - L10580 the press that paid the coupon on D declares it orphaned:
-  - L10583 ...and the own line fired with that figure
-  - L10584 ...the households' books close
-  - L10587 ...and would not without the line: the residual less the orphaned is over a cent and over a part in ten million of what moved
-  - L10615 the bond matured within its term (m
-  - L10617 ...every month on the way closed its households' books
-  - L10618 ...the month it matured the line is at least the principal part of the drift, half of what it was the press before
-  - L10621 ...and the households' books close that month, the principal paid on a face no cell held
-- **L10625 16. what comes off the payslips is in transit a press**
-  - L10645 fixture: with the three promises at zero nothing comes off the payslips but the wage tax
-  - L10667 fixture: the treasury banked all three that press
-  - L10670 ...by the lines the pools' identity reads
-  - L10681 fixture: what comes off the payslips moved by over a cent in at least three presses
-  - L10682 the households' books close in every one of the
-  - L10683 ...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part
+- **L1931 AND NOTHING MOVED AFTER THE AUDIT STRUCK.**
+- **L3926 THE TWO THINGS THAT ARE NOT PURCHASES, done first and for free.**
+- **L3981 AND EVERYTHING THAT IS A PURCHASE.**
+- **L4365 AND THE BEST OF THEM WINS.**
+- **L7494 founding: a few months at a time, by hand**
+- **L7591 then the real rhythm**
+- **L7728 the report**
+- **L7751 ==**
+- **L7849 BUSINESS SERVICES - and the point of printing it is the MECHANISM,**
+- **L9166 what the advisor tried, and what happened**
+- **L9172 findings**
+- **L9192 HA1 money audit fixtures**
+- **L9809 1. a city that prospers**
+  - L9835 a founding city conserves money to within 0.01% of what moved
+- **L9854 AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16).**
+  - L9886 an industrial city conserves money to within 0.01% of what moved
+  - L9888 ...and it really did carry passengers, so the fare was really charged
+  - L9905 the bus town's audit closes with the bill paid and the fuel abroad, bought at the pump
+- **L9914 AND LAND PAID FOR OUT OF THE VAULT (0.7.6).**
+- **L9924 land bought out of the vault: nothing moves the audit cannot see**
+  - L9934 fixture: the vault paid for a parcel and the treasury's cash did not move
+  - L9938 a city that paid for land out of the vault conserves money
+  - L9940 ...and nothing moved a pool after any month's audit
+- **L9943 2. a city under stress**
+  - L9970 a stressed city conserves money to within 0.01% of what moved
+  - L10001 fixture: retail went under whole, and was restructured
+  - L10003 a restructure moves no cash the audit cannot see
+- **L10006 AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK.**
+- **L10024 a city paying over the world: the money that arrives is audited**
+  - L10045 fixture: the rate actually brought money in
+  - L10047 ...and the audit saw it cross the border
+  - L10050 a city conserves money with hot money flowing
+  - L10053 ...and nothing moved after the audit struck
+- **L10055 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES**
+- **L10069 a works making its own power and buying consumables abroad: still nothing leaks**
+  - L10099 fixture: the bakers sold the grid power and the utility paid them the same, each off its own book
+  - L10102 ...and bought consumables abroad, inside their imports
+  - L10104 a city whose works make power and buy consumables conserves money to within 0.01% of what moved
+  - L10106 ...and its audit names both: the power as a pair noted beside the utility's bills, the consumables in Industry's
+- **L10110 OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the**
+- **L10122 a Scrap Yard buying the city's old steel from the households and a sector: still nothing leaks**
+  - L10160 fixture: the yard bought old steel from the households and from a sector
+  - L10162 a city whose Scrap Yard buys its old steel conserves money to within 0.01% of what moved, every month
+  - L10164 ...what the yard bought is the households' part and the sectors' together, to the cent: the households' declared as it
+  - L10168 ...and its audit names them: \"- sectors OldMetalToHouseholds\" declared, and the three noted beside it
+  - L10179 fixture: the yard held the households' old steel in transit at a press's end, and the amount moved between two presses
+  - L10181 the households' books close in every one of the yard's months (worst residual
+  - L10183 ...and the carrier is what closes them: without the old steel in transit, the month it moved most does not close
+- **L10186 OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9):**
+- **L10197 a Scrap Copper Refinery buying the city's old copper from the households and a sector: still nothing leaks**
+  - L10228 fixture: the refinery bought old copper from the households and from a sector
+  - L10230 a city whose Scrap Copper Refinery buys its old copper conserves money to within 0.01% of what moved, every month
+  - L10232 ...what it bought is the households' part and the sectors' together, to the cent: the households' declared as it
+  - L10242 fixture: the refinery held the households' old copper in transit at a press's end, and the amount moved between two presses
+  - L10244 the households' books close in every one of the refinery's months (worst residual
+  - L10246 ...and the carrier is what closes them: without the old copper in transit, the month it moved most does not close
+- **L10249 THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5;**
+- **L10278 the city's paper on its books: the amortisation is no money, and the audit closes**
+  - L10304 fixture: a bill, an amortizing bond and a ten-year line, each sold under par
+  - L10350 fixture: the ten-year line was reopened over par, as one piece, and raised more than the face it added
+  - L10351 fixture: the books amortised something in most months, a discount wearing off in some pieces and a premium below nothing in another
+  - L10353 fixture: the amortizing bond was bought back between two presses, at a gain or loss against its carrying value
+  - L10355 the buyback's gain reached the month's books as the gain on debt retired, the carrying value less the price: a loss here, the line having been sold dear
+  - L10357 a city whose paper is sold under and over par, reopened and bought back conserves money to within 0.01% of what moved, every month
+  - L10359 ...and nothing moved a pool after any month's audit struck
+  - L10360 the books' interest less the amortisation is the coupons the month paid in cash, holder by holder, every month: the amortisation moved no pool
+  - L10362 ...and it is the cash coupons the budget calls its cash interest
+- **L10364 12. the services' upkeep is bought of Business Services**
+  - L10385 fixture: a played city with a clinic, a school, a police station, a bus network, three bank branches and an office (seats > 0) paid upkeep on every line but ...
+  - L10388 the press the bills are paid, Business Services holds them in transit: its pending upkeepSold is the five upkeeps and the bank's operating cost
+  - L10390 ...and that month's audit closes, with no DOMESTIC care, schools, safety, bank or transit-bill line, each noted as a \"chk\" line instead
+  - L10401 ...and that month's households' books close too, the bank's operating cost in it (a cent, or a part in ten million of what moved)
+  - L10413 the next press, Business Services' statement names the upkeep it sold (Sector.UPKEEP_SOLD in its other revenue), to the cent
+  - L10415 ...and imported the share a sector of its kind imports (BusinessServices.UPKEEP_IMPORTED) of the five services' part of it, as an input line of its own
+  - L10418 ...and the same share of the bank's operating cost on a line of its own (BANK_UPKEEP_SUPPLIES), that the national accounts keep out of their imports
+  - L10421 ...and that month's audit closes too, the imported shares in its \"- Business Services Imports\" line, both lines together at least
+  - L10426 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
+  - L10429 saved between the two presses and reloaded, the money in transit survives the save: the city holds the same upkeep sold
+  - L10434 ...and the reloaded city's next audit closes, its statement naming the upkeep that was in transit
+  - L10447 a city whose Business Services has no seats imports all of the upkeep it sold: its two input lines are the whole sum
+  - L10451 ...the bank's line the whole of the bank's operating cost the press before (> 0), the services' line the rest
+  - L10456 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
+- **L10458 13. the households' books close**
+  - L10467 fixture: the longest city this file plays gave at least 24 months to read
+  - L10469 every month's households' identity closes by the pools' own test (a cent, or a part in ten million of what moved)
+  - L10478 the books closed WITH their own lines, not for want of them: bills went unfunded and income went unsettled in this run
+- **L10482 14. a cent that vanishes from a household is seen**
+  - L10494 fixture: the city holds savings enough that 1% of them is a hundred cents or more
+  - L10499 the theft took what it was meant to: the savings fell by X, to the cent
+  - L10505 the game's own strike, whose opening figure was read after the theft, closes
+  - L10506 ...and a strike from the figure read BEFORE the theft shows -X, to the cent
+- **L10509 15. a bond's face that no cell holds is named**
+  - L10547 fixture: the bond town's households hold a corporate bond whose coupon on half its record clears twice the visible line
+  - L10556 fixture: the bond town has real wires for its billed and closing peaks
+  - L10574 fixture: the bond's record now exceeds the cells' own by D, over a cent
+  - L10575 fixture: ...and the coupon on D is over what the identity can tell from rounding
+  - L10583 the press that paid the coupon on D declares it orphaned:
+  - L10586 ...and the own line fired with that figure
+  - L10587 ...the households' books close
+  - L10590 ...and would not without the line: the residual less the orphaned is over a cent and over a part in ten million of what moved
+  - L10618 the bond matured within its term (m
+  - L10620 ...every month on the way closed its households' books
+  - L10621 ...the month it matured the line is at least the principal part of the drift, half of what it was the press before
+  - L10624 ...and the households' books close that month, the principal paid on a face no cell held
+- **L10628 16. what comes off the payslips is in transit a press**
+  - L10648 fixture: with the three promises at zero nothing comes off the payslips but the wage tax
+  - L10670 fixture: the treasury banked all three that press
+  - L10673 ...by the lines the pools' identity reads
+  - L10684 fixture: what comes off the payslips moved by over a cent in at least three presses
+  - L10685 the households' books close in every one of the
+  - L10686 ...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part
 
 ## LuxuryRetailCheck.java - 8 labelled assertions
 
@@ -29506,13 +29506,13 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L590 fixture: the twins are identical before the find, in people and in the TB dead last month
   - L601 PM1 found at month 1 brings milk's step on TB forward: the factor in the month played is below 1
   - L602 fixture: the twins played the same month
-  - L604 fixture: the twin without the find booked TB dead
-  - L605 the found twin's TB dead over the other's is CausesOfDeath.ahead() for the month
-  - L609 the Assisted Living Residence is dated by M8
-  - L613 it is unknown in a city that found nothing the month before M8's
-  - L614 ...and known from M8's month
-  - L616 with M8 found at month 100 it is known at month 100
-  - L617 ...and not the month before
+  - L605 fixture: the twin without the find booked TB dead above today's level
+  - L606 the found twin's TB excess over the other's is CausesOfDeath.ahead() for the month
+  - L610 the Assisted Living Residence is dated by M8
+  - L614 it is unknown in a city that found nothing the month before M8's
+  - L615 ...and known from M8's month
+  - L617 with M8 found at month 100 it is known at month 100
+  - L618 ...and not the month before
 
 ## MiningCheck.java - 36 labelled assertions
 

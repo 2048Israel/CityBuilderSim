@@ -1,4 +1,4 @@
-# MedicineCheck.java - 619 lines · 35 methods · 3 constants · harnesses
+# MedicineCheck.java - 620 lines · 35 methods · 3 constants · harnesses
 
 `ham/citybuildersim/MedicineCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -78,7 +78,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 47 | 573 | **type** `public class MedicineCheck` | Proves the research catalogue's medical rows (R2f) move the constants they map to: a medical row a 1900 city finds ahead of the world brings its step on a cause of death forward, and a row it lacks leaves its constant... |
+| 47 | 574 | **type** `public class MedicineCheck` | Proves the research catalogue's medical rows (R2f) move the constants they map to: a medical row a 1900 city finds ahead of the world brings its step on a cause of death forward, and a row it lacks leaves its constant... |
 | 56 | 5 | `static void quietly(Runnable r)` |  |
 | 62 | 3 | `static void check(String label, boolean ok)` |  |
 | 67 | 5 | `static void check(String label, boolean ok, String found)` | The same, with what was found printed under a failure. |
@@ -148,12 +148,12 @@
 | 454 | 12 | `static void keepsItsShare(String name, Sickness s, double coverage)` | One advanceMonth on a twin keeps every slot finite and every ring at its band's share. |
 | 467 | 60 | `static void sectionSix()` |  |
 
-### 7. a real city reads them (lines 528-619)
+### 7. a real city reads them (lines 528-620)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 531 | 9 | `static Game hospitalVillage(String label, boolean the1900Way)` | A village (FittingCheck.village) with a General Hospital stack standing and the staff handed; founded the 1900 way or the default way. |
 | 541 | 3 | `static void play(Game g, int months)` |  |
 | 545 | 4 | `static boolean stands(Game g, String name)` |  |
-| 550 | 69 | `static void sectionSeven()` |  |
+| 550 | 70 | `static void sectionSeven()` |  |
 

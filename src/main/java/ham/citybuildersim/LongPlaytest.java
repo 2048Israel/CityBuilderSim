@@ -1828,6 +1828,9 @@ public class LongPlaytest {
         if (p.getPopulation() < 0) {
             flag(month, "negative population", "" + p.getPopulation());
         }
+        // MED2: the base's dead are the named causes' and the rest's, band by band, to the person, in every month played
+        String unconserved = CausesOfDeathCheck.unconserved(g);
+        if (unconserved != null) flag(month, "the base's dead not all booked to the named causes and the rest (MED2)", unconserved);
 
         /*
          * MONEY IS CONSERVED. Every dollar that left a pool this month arrived

@@ -861,9 +861,10 @@ public class CausesOfDeathCheck {
         assertTrue("...nor by the three-argument book(), which books the causes of 1900 alone", three.getLastDeaths() == 0 && three.getLastBase(AgeBand.ELDER) == 0);
     }
 
-    /** Why a real city's month did not conserve its base, or null: the named and the rest against the base, by band, and the base against the cohorts' dead of age. */
+    /** Why a real city's month did not conserve its base, or null: the named and the rest against the base, by band, and the base against the cohorts' dead of age (LongPlaytest's audit asks it every month). */
     static String unconserved(Game g) {
         CausesOfDeath book = g.getCausesOfDeath();
+        if (book.isHeldOff()) return null;   // a fixture's city with the causes held off names nothing
         double[] base = CausesOfDeath.baseDeaths(g.getCohorts());
         double all = 0;
         for (AgeBand b : BANDS) {
