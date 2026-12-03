@@ -51,7 +51,11 @@ public final class LandMap {
 
     /** The plot (x, y) on this land, against these offers: its holding on the grid, else the offer whose rectangle holds it. */
     public static Pick pick(CityLand land, LandMarket market, long x, long y) {
-        byte ground = World.of(land.key()).terrainAt(x, y);
+        return pick(land, market, x, y, World.of(land.key()).terrainAt(x, y));
+    }
+
+    /** Ownership from the city's records alone, with ground already read by the map's worker (MWT2). */
+    public static Pick pick(CityLand land, LandMarket market, long x, long y, byte ground) {
         int sp = sidePlaceOf(land, x, y), side = sp / GridOffers.PLACES, place = sp % GridOffers.PLACES;
         int h = land.holdingOf(x, y);
         if (h == CityLand.CENTRE) return new Pick(x, y, ground, CENTRE, side, place, -1, null);
@@ -493,6 +497,17 @@ public final class LandMap {
         UnlinkedKept k = unlinkedKept;
         if (k != null && k.land.get() == land && k.version == lm.version() && k.landStamp == stamp && k.world.equals(world.key())) return k;
         java.util.Set<Integer> bad = new java.util.TreeSet<>(lm.unlinkedIds());
+        Islands read = unlinkedOn(world, land, bad);
+        UnlinkedKept made = new UnlinkedKept(land, lm.version(), stamp, world.key(), read.runs(), read.chips());
+        unlinkedKept = made;
+        return made;
+    }
+
+    /** Complete hatch geometry, read on a private world and copied land without the shared cache's monitor (MWT2). */
+    public record Islands(List<long[]> runs, List<Chip> chips) { }
+
+    static Islands unlinkedOn(World world, CityLand land, java.util.Set<Integer> bad) {
+        if (bad.isEmpty() || !world.hasLandmasses()) return new Islands(List.of(), List.of());
         java.util.TreeSet<Long> tiles = new java.util.TreeSet<>();
         land.grid().leaves((level, x, y, holding) -> {
             long size = 1L << level;
@@ -555,9 +570,7 @@ public final class LandMap {
             int count = e.getValue().size();
             chips.add(new Chip(e.getKey(), x / count, y / count, plots.get(e.getKey())[0]));
         }
-        UnlinkedKept made = new UnlinkedKept(land, lm.version(), stamp, world.key(), java.util.Collections.unmodifiableList(runs), java.util.Collections.unmodifiableList(chips));
-        unlinkedKept = made;
-        return made;
+        return new Islands(java.util.Collections.unmodifiableList(runs), java.util.Collections.unmodifiableList(chips));
     }
 
     /** What the map writes on an offer: its number, one to each place across the city (LandParcel.number(), LM1), as its row in the land office and its name read it. */
@@ -696,12 +709,17 @@ public final class LandMap {
 
     /** The fields with a site on plot (x, y): the world's as the city sees them (CityLand.fieldsIn(): its old world's ground's own, 0.7.99), and a converted centre's legacy iron field. */
     public static List<FieldAt> fieldsAt(CityLand land, long x, long y) {
+        return fieldsAt(land, x, y, land::fieldsIn);
+    }
+
+    /** The same sites with the world's fields supplied by a private reader (MWT2). */
+    static List<FieldAt> fieldsAt(CityLand land, long x, long y, java.util.function.BiFunction<Integer, Resource, List<Deposit>> fields) {
         List<FieldAt> out = new ArrayList<>();
         for (Resource r : Resource.values()) {
             if (!r.inFields()) continue;
             double reach = Deposit.mostReach(r);
             List<Deposit> near = new ArrayList<>();
-            for (int cell : CityLand.cellsUnder(x - reach, y - reach, x + reach, y + reach)) near.addAll(land.fieldsIn(cell, r));
+            for (int cell : CityLand.cellsUnder(x - reach, y - reach, x + reach, y + reach)) near.addAll(fields.apply(cell, r));
             if (r == Resource.IRON && land.legacySites() > 0 && land.legacyX() >= 0) {
                 near.add(new Deposit(Resource.IRON, -1, 0, land.legacyX(), land.legacyY(),
                         Math.min(World.LEGACY_MAX_SITES, land.legacySites()), land.centreAmount(Resource.IRON)));
@@ -895,7 +913,7 @@ public final class LandMap {
             for (int k = 0; k < d.sites(); k++) if (land.siteHolding(d, k) >= 0) mine++;
             return String.format("%,d of its %,d sites the city's", mine, d.sites());
         }
-        Pick p = pick(land, market, d.x(), d.y());
+        Pick p = pick(land, market, d.x(), d.y(), (byte) 0); // only ownership is wanted: no terrain read
         switch (p.owner()) {
             case CENTRE:
             case BOUGHT: return "the city's, whole";
@@ -2632,7 +2650,7 @@ public final class LandMap {
     /** ...against the blocks and the offers picked now (Picks.pressBoxes()): a picked block boxes as a pickable one does. */
     public static boolean pressBoxes(CityLand land, LandMarket market, long px, long py, boolean shift,
                                      java.util.Set<Long> picked, List<LandParcel> offerPicks) {
-        if (shift || pick(land, market, px, py).owner() == OFFER) return true;
+        if (shift || pick(land, market, px, py, (byte) 0).owner() == OFFER) return true; // ownership alone: no terrain read
         int level = market.getLevel();
         long block = blockAt(level, px, py);
         if (block < 0 || land.ownsPlot(px, py)) return false;
