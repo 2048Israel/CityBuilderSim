@@ -3930,9 +3930,9 @@ public abstract class Sector implements Shipper {
     }
 
     /**
-     * What the inputs of a unit of a flow good cost the sector (THE ORDER, FL1): over its standing buildings that make it, nameplate-weighted, each
-     * one's traded inputs at inputCost() less what its other traded goods are worth (their export price, else their price here), to no less than
-     * nothing. Power, water and consumables are left out (THE ORDER; all but the power's running part do not move with the order), and so is the joint bill's split by sales value that
+     * What the inputs of a unit of a flow good cost the sector, and the run's power (THE ORDER, FL1; PWF1): over its standing buildings that make it, nameplate-weighted, each
+     * one's traded inputs at inputCost() and the power its run takes past its standing draw (runPowerCost()), less what its other traded goods are worth (their export price, else their price here), to no less than
+     * nothing. Water and consumables are left out (THE ORDER; they do not move with the order), and so is the joint bill's split by sales value that
      * getMarginalCostPerUnit() makes. 0 for a good no building of it makes, or one that buys nothing to make it.
      */
     public double flowCostPerUnit(Good g) {
@@ -3953,7 +3953,19 @@ public abstract class Sector implements Shipper {
         }
     }
 
-    /** What a month of one building's traded inputs costs here, less its other traded goods at their worth, to no less than nothing (flowCostPerUnit()). */
+    /**
+     * What a month of one building's run costs in power past its standing draw (PWF1): 0 for one not billed for utilities; else the draw it takes from the grid
+     * running whole rather than not at all, at the price its class pays, less the power it makes past its draw, credited at the works' price (as SpreadPlanner.ownCosts()
+     * credits it); 0 if not a number. WHY: since PL1 the bill follows what a works makes, so the running part of its power is a cost a month not run saves, as its
+     * inputs are - and the two rules that stop a run at its cost (flowCostPerUnit(), Refining's run rule) left it out. The prices are the struck book's, the month's last settled ones.
+     */
+    public double runPowerCost(BuildingsTemplate t) {
+        if (!BuildingsTemplate.isBilledForUtilities(t)) return 0;
+        double cost = (t.powerBought(1) - t.powerBought(0)) * getElectricShare() * powerPriceFor(t) - (t.powerSold(1) - t.powerSold(0)) * worksTariff();
+        return Double.isFinite(cost) ? cost : 0;
+    }
+
+    /** What a month of one building's traded inputs and its run's power costs here (runPowerCost()), less its other traded goods at their worth, to no less than nothing (flowCostPerUnit()). */
     private double inputsLessCoProducts(BuildingsTemplate t, Good made, Set<Good> costing) {
         double inputs = 0;
         for (Map.Entry<Good, Double> e : t.goodsUsed().entrySet()) {
@@ -3961,6 +3973,7 @@ public abstract class Sector implements Shipper {
             double price = inputCost(e.getKey(), costing);
             if (Double.isFinite(price)) inputs += e.getValue() * price;
         }
+        inputs += runPowerCost(t);
         double credit = 0;
         for (Map.Entry<Good, Double> e : t.goodsMade().entrySet()) {
             if (e.getKey() == made || !(e.getValue() > 0) || !e.getKey().traded()) continue;
