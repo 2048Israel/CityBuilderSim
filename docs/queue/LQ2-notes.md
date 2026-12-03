@@ -2358,6 +2358,28 @@ manifest/verdict separately, and stops only its owned POSIX group at
 After completion mail window done and the actual individual readings;
 the provisional marker and every blocking law stay until resolved.
 
+### LE1 takes the main held-weight repair
+
+Mail `20261203-024817-500-orchestrator-4146` confirms LE1's independent
+reading: live addToCityBook proportionally reweights cityWeighted, load
+refreshBank re-derives it paper by paper using maturityWeight, and
+restoreHeldBooks omits the weighted field. bondWeighted may share the
+shape. The orchestrator assigns the repair **inside LE1**, whose Bank
+ownership is already in flight; HeldBooks will carry the weighted fields.
+LQ2 makes no competing Bank production edit.
+
+The window's one-field intervention is still required to establish that
+this explains **all five** Reload reds. If all disappear, the orchestrator
+permits merging LE1 after it ships, or naming these main-path reds with
+LE1 if LQ2 ships first. If any remain, trace the second cause. This is
+conditional authority; no Reload known-red row is added before the
+intervention actually supplies that proof. The native main fixture also
+remains in the prepared probe sequence.
+
+All owned jobs and helpers are stopped/finished. The branch is pushed,
+scratch probes are ready, and the next action waits for explicit
+**LQ2 window go**. No runtime or green verdict is inferred from the wait.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
