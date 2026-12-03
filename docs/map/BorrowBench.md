@@ -12,7 +12,7 @@
 
 **Uses:** [BorrowScreen](BorrowScreen.md) (22), [FrameBench](FrameBench.md) (17), [Borrowing](Borrowing.md) (11), [PagePictures](PagePictures.md) (8), [Money](Money.md) (8), [DebtQuote](DebtQuote.md) (7), [FinancesScreen](FinancesScreen.md) (5), [UserInterface](UserInterface.md) (4), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [Auction](Auction.md) (1), [KeptBench](KeptBench.md) (1)
 
-**Used by (1):** [BorrowScreenCheck](BorrowScreenCheck.md)
+**Used by (2):** [BorrowScreenCheck](BorrowScreenCheck.md), [ConsoleBench](ConsoleBench.md)
 
 ## Sections
 

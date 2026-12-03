@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX14 mockup 3: the debt card (★)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/console.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/console.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, needsList: NEEDS_CITY, alertsLeft: 92,
+  alerts: [['FOOD', 'bad', 1], ['EDUCATION', 'bad', 1], ['HEALTH', 'bad', 2], ['LAND', 'warn', 1]] });
+document.querySelector('.strip .chip').innerHTML = `${icon('CRANE', 15, '#9fb0c3')} 4 building`;
+
+const X = 399, RW = X + CW * 3 / 4;   // the right wing's middle
+document.body.insertAdjacentHTML('beforeend', consoleAt(X, quickBuild(), moneyWing()) + lensBtn() + debtCard(RW - 260, 116) + `
+
+${num(RW + 270, 540, 1)}
+${note(1580, 520, '<b>1 · The debt card.</b> A click anywhere on the right wing opens it above the wing; the knob or Esc closes it. Each piece of the city’s paper, its rate, what is left and when it is due. The city owes one piece today; a city with more lists them by when they fall due, as The book does.')}
+${num(RW + 270, 656, 2)}
+${note(1580, 676, '<b>2 · The same figures, the same forms.</b> WHEN IT FALLS DUE is Finances’ chart in small; each piece is The book’s line. <i>Buy back</i> opens the buyback card for that piece; the three rollover choices are Finances’ own; <i>Borrow</i> opens the form. Each opens over the map and closes back to it.')}
+${num(RW + 270, 840, 3)}
+${note(1580, 860, '<b>3 · The way to the page.</b> <i>Open in Finances › The book</i> is the one door into the hub, for the whole book: the curve, at face, carried and worth today, the holders.')}
+${note(92, 820, '<b>UX14 mockup 3 · ★, the debt card.</b> The playtest’s city at month 2,406: one 20-year bond, 8⅜%, D$990.3B due December 2106, 78 months left.', 'pick')}
+`);
+</script></body></html>
