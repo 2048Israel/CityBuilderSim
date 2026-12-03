@@ -682,6 +682,131 @@ public final class FinancesBench {
         });
     }
 
+    /* ----- the position's one page: its cards and jump chips (UX22) ----- */
+
+    /** The area the position's one page is of. */
+    public static final String POSITION = FinancesScreen.AREAS[0];
+
+    /** The position's cards, in the order the page draws them, and the jump chip that scrolls to each (the same place in both lists). */
+    public static final List<String> POSITION_CARDS = List.of(FinancesScreen.SERVICE_CARD, FinancesScreen.HOLDERS_CARD, FinancesScreen.RATE_CARD);
+    public static final List<String> POSITION_CHIPS = List.of(FinancesScreen.JUMP_CHIPS);
+
+    /** The names of the position's four old pages, the first the one that is left; the other three were the cards' names, which a door still opens it by. */
+    public static final List<String> POSITION_OLD_PAGES = List.of("Overview", "Debt service", "Home & abroad", "Your rate");
+
+    /** The card an old page's name opens the page scrolled to, or null for none (FinancesScreen.positionCard). */
+    public static String cardOfOldPage(String name) { return FinancesScreen.positionCard(name); }
+
+    /** The position's pages as the walk lists them (FinancesScreen.pagesOf). */
+    public static List<String> positionPages() { return List.of(FinancesScreen.pagesOf(POSITION)); }
+
+    /** A door from another page opening the position by an old page's name, as Government's and the hub's holder blocks do (FinancesScreen.open). */
+    public void openFromOutside(String area, String page, boolean wide) throws Exception {
+        frame.act(() -> { frame.ui.frame.showGround(); frame.ui.pressRail("population"); if (wide) frame.ui.frame.widen(true); frame.ui.financesScreen.open(area, page, null); });
+    }
+
+    /** The position's cards drawn on the page on show, by their keys, top to bottom. */
+    public List<String> cards() throws Exception {
+        return frame.read(() -> {
+            List<Node> found = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (PagePictures.shown(n) && n.getProperties().get(FinancesScreen.CARD) instanceof String) found.add(n); });
+            found.sort(java.util.Comparator.comparingDouble(n -> n.localToScene(n.getBoundsInLocal()).getMinY()));
+            List<String> out = new ArrayList<>();
+            for (Node n : found) out.add((String) n.getProperties().get(FinancesScreen.CARD));
+            return out;
+        });
+    }
+
+    /** How far under the top of the page's own window a card's top stands (px; below nothing: scrolled past it); NaN with no such card on show. */
+    public double cardTop(String key) throws Exception {
+        return frame.read(() -> {
+            ScrollPane body = frame.ui.financesScreen.body;
+            javafx.geometry.Bounds window = body.localToScene(body.getLayoutBounds());
+            double[] at = {Double.NaN};
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (Double.isNaN(at[0]) && PagePictures.shown(n) && key.equals(n.getProperties().get(FinancesScreen.CARD)))
+                    at[0] = n.localToScene(n.getBoundsInLocal()).getMinY() - window.getMinY();
+            });
+            return at[0];
+        });
+    }
+
+    /** The height of the page's own window, and of the page in it: the page scrolls where the second is the larger. */
+    public double[] pageHeights() throws Exception {
+        return frame.read(() -> {
+            ScrollPane body = frame.ui.financesScreen.body;
+            return new double[] {body.getViewportBounds().getHeight(), body.getContent().getBoundsInLocal().getHeight()};
+        });
+    }
+
+    /** Where the page's own scroller stands, 0 at the top to 1 at the foot. */
+    public double scrolled() throws Exception { return frame.read(() -> frame.ui.financesScreen.body.getVvalue()); }
+
+    /** A button of the page on show pressed by its words; false when none is drawn. */
+    public boolean pressButton(String words) throws Exception {
+        boolean[] there = {false};
+        frame.act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n instanceof javafx.scene.control.Button b && words.equals(b.getText())) at[0] = n; });
+            there[0] = at[0] != null;
+            if (there[0]) click(at[0]);
+        });
+        return there[0];
+    }
+
+    /** Whether each jump chip on show wears an icon, in the chips' order (false for one that is not drawn). */
+    public List<Boolean> chipsWithIcons() throws Exception {
+        return frame.read(() -> {
+            List<Boolean> out = new ArrayList<>();
+            for (String name : FinancesScreen.JUMP_CHIPS) {
+                boolean[] icon = {false};
+                FrameBench.walk(frame.ui.rootMenu, n -> {
+                    if (PagePictures.shown(n) && n instanceof javafx.scene.control.Button b && name.equals(b.getText()) && b.getGraphic() != null) icon[0] = true;
+                });
+                out.add(icon[0]);
+            }
+            return out;
+        });
+    }
+
+    /** The figure on the row of a card that this label names: the last words of the box the label stands in; null with none. */
+    public String rowValue(String label) throws Exception {
+        return frame.read(() -> {
+            String[] out = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (out[0] != null || !PagePictures.shown(n) || !(n instanceof Labeled l) || !label.equals(l.getText())) return;
+                if (l.getParent() instanceof javafx.scene.layout.HBox h && h.getChildren().size() > 1
+                        && h.getChildren().get(h.getChildren().size() - 1) instanceof Labeled v && v != l) out[0] = v.getText();
+            });
+            return out[0];
+        });
+    }
+
+    /** The figure under a name in a card's column: the words after this label in the box it stands in; null with none. */
+    public String under(String name) throws Exception {
+        return frame.read(() -> {
+            String[] out = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (out[0] != null || !PagePictures.shown(n) || !(n instanceof Labeled l) || !name.equals(l.getText())) return;
+                if (l.getParent() instanceof javafx.scene.layout.VBox v) {
+                    int at = v.getChildren().indexOf(l);
+                    if (at >= 0 && at + 1 < v.getChildren().size() && v.getChildren().get(at + 1) instanceof Labeled next) out[0] = next.getText();
+                }
+            });
+            return out[0];
+        });
+    }
+
+    /** The page the position is, its debt service card's title, and the key its cards are docked under (FinancesScreen's), for the check to ask for. */
+    public static final String POSITION_PAGE = FinancesScreen.POSITION_PAGES[0], DEBT_SERVICE_TITLE = FinancesScreen.DEBT_SERVICE_TITLE, POSITION_DOCK = FinancesScreen.POSITION_DOCK;
+
+    /** How many pages the walk lists for Finances: the hub's and each area's own but Borrow's, which have pictures of their own. */
+    public static int pagesWalked() {
+        int n = 1;
+        for (String area : FinancesScreen.AREAS) if (!"Borrow".equals(area)) n += FinancesScreen.pagesOf(area).length;
+        return n;
+    }
+
     private static void click(Node n) {
         if (n instanceof javafx.scene.control.ButtonBase b) {
             b.fire();

@@ -154,10 +154,36 @@ final class FinancesScreen {
     /** The six areas, in the hub's order. */
     static final String[] AREAS = {"The position", "The book", "Borrow", "Money", "The bond market", "The city's fund"};
 
-    /** The position's four pages (0.7.32: "The ladder" became the hub's hero). */
-    static final String[] POSITION_PAGES = {"Overview", "Debt service", "Home & abroad", "Your rate"};
-    /** ...and their icons on the chips. */
-    static final String[] POSITION_ICONS = {Icons.OVERVIEW, Icons.COIN, Icons.TRADE, Icons.POLICY};
+    /** The position is one page of cards since UX22 (mockup 3 of study UX19C; four tabs until then, "The ladder" the hub's hero since 0.7.32): its jump chips take the place of the tabs. */
+    static final String[] POSITION_PAGES = {FINANCE_HOME};
+    /** ...and its icon (a page of one has no tab to wear it). */
+    static final String[] POSITION_ICONS = {Icons.OVERVIEW};
+    /** The position's cards, by the key a door scrolls to (the hub's LADDER and RESCUE are the same kind): the debt service, who holds the paper, and the rate. */
+    static final String SERVICE_CARD = "#service", HOLDERS_CARD = "#holders", RATE_CARD = "#rate";
+    /** The jump chips under the position's head (UX22), each with its icon and the card it scrolls to. */
+    static final String[] JUMP_CHIPS = {"Debt service", "Who holds it", "Your rate"};
+    static final String[] JUMP_ICONS = {Icons.CALENDAR, Icons.PIE, Icons.PERCENT};
+    static final String[] JUMP_CARDS = {SERVICE_CARD, HOLDERS_CARD, RATE_CARD};
+    /** The chip at the chips' right, which opens the debt and the rate over the years in City History. */
+    static final String OVER_THE_YEARS = "Over the years";
+    /** The key of the cards the position docks beside the panel (PageDock.show). */
+    static final String POSITION_DOCK = "finances-position";
+    /** The key in a position card's properties that says which card it is (SERVICE_CARD, HOLDERS_CARD, RATE_CARD), for the bench to find it. */
+    static final String CARD = "finances.card";
+
+    /**
+     * The card an old page of the position named (UX22): "Debt service", "Home & abroad" and "Your rate" were pages and are cards of
+     * the one page, so a door that names one lands on the page scrolled to that card; null for any other name (the Overview, the top).
+     */
+    static String positionCard(String page) {
+        if (page == null) return null;
+        return switch (page) {
+            case "Debt service"  -> SERVICE_CARD;
+            case "Home & abroad" -> HOLDERS_CARD;
+            case "Your rate"     -> RATE_CARD;
+            default              -> null;
+        };
+    }
     /**
      * The book is one page since 0.7.32, a desk of lines since CD6. A line's
      * own page, LINE_PAGE, and Close it now's, CLOSE_PAGE (CD4: it was Buy
@@ -426,6 +452,11 @@ final class FinancesScreen {
     void openYear(int year, boolean on) { open("The book", null, year, on); }
 
     private void open(String area, String page, Object anchor, boolean on) {
+        // UX22: the position is one page, and the name of one of its old pages is the card it named: the page opens scrolled to it (an anchor a door brought wins).
+        if (AREAS[0].equals(area) && positionCard(page) != null) {
+            if (anchor == null) anchor = positionCard(page);
+            page = null;
+        }
         // The panel's book lists the year a door named; its wide table has every line and scrolls to it.
         bookYear = "The book".equals(area) && anchor instanceof Integer y ? y : 0;
         bookOn = on && bookYear > 0;
@@ -521,6 +552,11 @@ final class FinancesScreen {
         } else {
             fundScreen.security = null;
         }
+        // UX22: a door that set the position's page directly (Government's) named an old page: it is the card, on the one page.
+        if (AREAS[0].equals(financeArea) && positionCard(financePage) != null) {
+            if (scrollTarget == null) scrollTarget = positionCard(financePage);
+            financePage = FINANCE_HOME;
+        }
         String[] pages = pagesOf(financeArea);
         boolean onPage = false;
         for (String p : pages) if (p.equals(financePage)) onPage = true;
@@ -587,14 +623,7 @@ final class FinancesScreen {
                 else                                     bondMarketPage(p);
             }
             case "The city's fund" -> fundScreen.draw(p, financePage);
-            default -> {
-                switch (financePage) {
-                    case "Debt service"  -> debtServicePage(p);
-                    case "Home & abroad" -> homeAndAbroadPage(p);
-                    case "Your rate"     -> yourRatePage(p);
-                    default              -> positionPage(p, all);
-                }
-            }
+            default -> positionPage(p, all);
         }
     }
 
@@ -612,12 +641,7 @@ final class FinancesScreen {
                 yield book != null ? FinanceFigures.bond(g, book) : FinanceFigures.bonds(g);
             }
             case FundScreen.AREA   -> fundScreen.security != null ? FinanceFigures.security(g, fundScreen.security) : FinanceFigures.fund(g);
-            default -> switch (financePage) {
-                case "Debt service"  -> FinanceFigures.service(g);
-                case "Home & abroad" -> FinanceFigures.holders(g);
-                case "Your rate"     -> FinanceFigures.rate(g);
-                default              -> FinanceFigures.position(g);
-            };
+            default                -> FinanceFigures.position(g);
         };
     }
 
@@ -2556,12 +2580,19 @@ final class FinancesScreen {
     static final String DOOR = "finances.door";
 
     /* =====================================================================
-       THE POSITION (0.7.32)
+       THE POSITION (0.7.32; one page of cards since UX22)
 
-       Can the city carry what it owes, and does the market mind? Four
-       pages, each one picture first: the balance and the credit band;
-       the debt service gauge; who holds the paper; the rate built up and
-       the curve. The ladder that was the second page is the hub's hero.
+       Can the city carry what it owes, and does the market mind? One page
+       since UX22 (mockup 3 of study UX19C; four tabs until then): its head
+       says the cash, what is owed, the net and the debt against output; the
+       jump chips under it take the place of the tabs, each scrolling to its
+       card - the debt service on its band, who holds the paper, your rate.
+       The ten-year rate taken apart is docked beside the panel (PageDock),
+       and in a wide page's own column laid wide. What the market expects the
+       dial to do (expectCard) is the central bank's now: it is not drawn
+       here. The balance, the economy's shares, the debt over the years, the
+       curve, the real rates and what each measure has used are the wide
+       page's, and the panel says so in one line.
 
        NO VERDICT OF THE SCREEN'S OWN (the spec's D7, B4). The page judged
        debt at 60% and 120% of a year's output - "comfortable", "carryable",
@@ -2572,11 +2603,63 @@ final class FinancesScreen {
        ===================================================================== */
 
     void positionPage(VBox page, List<CityNeeds.Need> all) {
-        // Kept (KP5): each card is a scope of its own, keyed by what it is, so what one makes shifts none of the others' nodes.
-        // ...two side by side on the wide sheet, one under the other in the panel (UX11), where the row at the head says the figures.
-        page.getChildren().add(two(Kept.scope("balance", this::balanceCard), Kept.scope("credit band", this::creditBandCard)));
-        page.getChildren().add(Kept.scope("economy", this::economyCard));
+        boolean narrow = narrow();
+        // Kept (KP5): each section is a scope of its own, keyed by what it is, so what one makes shifts none of the others' nodes.
+        page.getChildren().add(Kept.scope("jumps", this::jumpChips));
+        page.getChildren().add(positionSection(SERVICE_CARD, "debt service", this::debtServiceCards));
+        page.getChildren().add(positionSection(HOLDERS_CARD, "who holds it", this::holdersCards));
+        page.getChildren().add(positionSection(RATE_CARD, "your rate", this::yourRateCards));
+        if (narrow) {
+            // The ten-year rate taken apart stands beside the panel; the page's other pictures are the wide page's, and a line says so.
+            if (ui.frame != null) ui.frame.dock.show(POSITION_DOCK, List.of(() -> partsCard(true)));
+            page.getChildren().add(Kept.scope("wide", () -> PanelPieces.openWide(ui, "The balance and the economy's shares, the debt over the years, the curve, the real rates, and what each measure has used",
+                    null)));
+            return;
+        }
+        if (ui.frame != null) ui.frame.dock.hide();
+        page.getChildren().add(two(Kept.scope("balance", this::balanceCard), Kept.scope("economy", this::economyCard)));
         page.getChildren().add(Kept.scope("owed chart", this::owedChartCard));
+    }
+
+    /** One of the position's sections: a scope of its own that is the card a chip and an old page's name scroll to (targets), marked CARD for the bench. */
+    private VBox positionSection(String card, String scope, java.util.function.Supplier<VBox> draw) {
+        VBox section = Kept.scope(scope, draw);
+        section.getProperties().put(CARD, card);
+        targets.put(card, section);
+        return section;
+    }
+
+    /** The jump chips under the head (mockup 3): one to each card, each with its icon, and at the right the debt and the rate over the years in City History. */
+    HBox jumpChips() {
+        Region push = Kept.region();
+        HBox.setHgrow(push, Priority.ALWAYS);
+        HBox row = Kept.row(6,
+                Kept.scope("to", () -> chipStrip(JUMP_CHIPS, JUMP_ICONS, null, Palette.SIZE_LABEL, this::jumpTo)),
+                push,
+                Kept.scope("years", () -> chipStrip(new String[] {OVER_THE_YEARS}, new String[] {Icons.REPORTS}, null, Palette.SIZE_LABEL, name -> overTheYears())));
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /** A jump chip pressed: the page scrolled to the card it names. */
+    void jumpTo(String chip) {
+        for (int i = 0; i < JUMP_CHIPS.length; i++) if (JUMP_CHIPS[i].equals(chip)) scrollTo(targets.get(JUMP_CARDS[i]));
+    }
+
+    /**
+     * A position card's head (UX22, mockup 3): its icon, its title in capitals with an (i), what it is about in muted words, and at its
+     * right a tag, a door or a figure (null for none).
+     */
+    static HBox positionCaption(String svg, String title, String about, String info, Node right) {
+        HBox row = caption(title, info);
+        row.getChildren().add(0, icon(svg, Palette.ACCENT, 14));
+        if (about != null) row.getChildren().add(muted(about));
+        if (right != null) {
+            Region gap = Kept.region();
+            HBox.setHgrow(gap, Priority.ALWAYS);
+            row.getChildren().addAll(gap, right);
+        }
+        return row;
     }
 
     /** THE BALANCE's (i): the spec's T7. */
@@ -2637,36 +2720,6 @@ final class FinancesScreen {
             net.setAlignment(Pos.BASELINE_LEFT);
             card.getChildren().add(net);
         }
-        return card;
-    }
-
-    /** THE CREDIT BAND: the rate on the band from what a spotless city pays to what a hopeless one does, its parts the floor and the two measures (the spec's T8 cut: the band labels its ends). */
-    VBox creditBandCard() {
-        Game g = ui.game;
-        DebtManager ledger = g.getDebtManager();
-        double floor = ledger.floorRate(), rate = g.getInterestRate(), ceiling = ledger.ceilingRate();
-        VBox card = card(caption("THE CREDIT BAND", null, door("taken apart", Palette.ACCENT,
-                () -> open("The position", "Your rate", null))));
-        // The rate and its rating are YOUR RATE at the head of the panel: the band alone is the picture there.
-        if (!narrow()) {
-            card.getChildren().add(Kept.row(Palette.GAP, figure(pct2(rate), 22, ledger.atCeiling() ? Palette.BAD : Palette.TEXT_HEAD),
-                    words("rated " + g.getCreditRating(), Palette.SIZE_BODY + 1, Palette.TEXT_LABEL)));
-        }
-        card.getChildren().add(segmentBar(List.of(
-                        seg(ledger.baseComponent(), Palette.MONEY_DARK, "the floor " + pct2(ledger.baseComponent())),
-                        seg(ledger.gdpSpread(), Palette.MONEY, "debt against a year of output " + pts(ledger.gdpSpread())),
-                        seg(ledger.revenueSpread(), Palette.MONEY_LIGHT, "debt against a year of tax " + pts(ledger.revenueSpread()))),
-                ceiling, List.of(new Tick(floor, Palette.TEXT_MUTED, 2, null, "spotless " + pct2(floor)),
-                        new Tick(rate, Palette.TEXT_HEAD, 3, null, "you " + pct2(rate))), 0, 14));
-        Label spotless = words("spotless " + pct2(floor), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
-        Label you = words("you " + pct2(rate), Palette.SIZE_LABEL, Palette.TEXT_HEAD);
-        Label hopeless = words("hopeless " + pct2(ceiling), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
-        Region a = Kept.region(), b = Kept.region();
-        HBox.setHgrow(a, Priority.ALWAYS);
-        HBox.setHgrow(b, Priority.ALWAYS);
-        card.getChildren().add(Kept.row(Palette.GAP, spotless, a, you, b, hopeless));
-        card.getChildren().add(keyRow(keySwatch(Palette.MONEY_DARK, "the floor"), keySwatch(Palette.MONEY, "debt vs output"),
-                keySwatch(Palette.MONEY_LIGHT, "debt vs tax")));
         return card;
     }
 
@@ -2779,15 +2832,19 @@ final class FinancesScreen {
        principal is LAST MONTH's now, split as the rollover booked it.
        ===================================================================== */
 
-    void debtServicePage(VBox page) {
+    /** The position's first card (UX22): the gauge, then last month's interest and principal and, with dollar paper, a year of its service. */
+    VBox debtServiceCards() {
         // Kept (KP5): each card is a scope of its own; the foreign card comes and goes with the dollar debt.
-        page.getChildren().add(Kept.scope("service", this::serviceCard));
-        page.getChildren().add(two(Kept.scope("last month", this::lastMonthCard),
-                ui.game.getDebtManager().hasForeignDebt() ? Kept.scope("foreign", this::foreignCard) : null));
+        return Kept.column(Palette.GAP, Kept.scope("service", this::serviceCard),
+                two(Kept.scope("last month", this::lastMonthCard),
+                        ui.game.getDebtManager().hasForeignDebt() ? Kept.scope("foreign", this::foreignCard) : null));
     }
 
     /** The band words, by CityNeeds.serviceLevel(). */
     static final String[] SERVICE_WORDS = {"comfortable", "felt", "constrained"};
+
+    /** The debt service card's title and what it is about (mockup 3), the same with a take and with none. */
+    static final String DEBT_SERVICE_TITLE = "DEBT SERVICE", DEBT_SERVICE_ABOUT = "what the paper asks, against the take";
 
     /** The gauge's (i): the spec's T15 and T17, on two marks. */
     static final String SERVICE_INFO = "What the city pays its lenders against what it collects, because a lender is "
@@ -2800,8 +2857,8 @@ final class FinancesScreen {
     /**
      * WHAT THE PAPER ASKS, AGAINST THE TAKE: the gauge on the three bands with its two marks, and the key to them.
      * Its measure is one in every city, THE NEXT 12 MONTHS - what falls due in them, coupons and principal, over twelve
-     * months of the take, the head's own (FinanceFigures.service) - and its colour follows that; a month's coupon
-     * alone is a mark of its own with its own words. The head says the figures, so the card has no big one.
+     * months of the take, the hub's own (FinanceFigures.service) - and its colour follows that; a month's coupon
+     * alone is a mark of its own with its own words. Since UX22 the card says its figure large, as the head of its page no longer does.
      */
     Node serviceCard() {
         Game g = ui.game;
@@ -2812,7 +2869,7 @@ final class FinancesScreen {
         double next12 = ledger.dueWithin(12);
         if (!(revenue > 0)) {
             // Kept (KP5): the short card is an alternative to the whole one, a scope of its own.
-            return Kept.scope("no take", () -> card(caption("THE NEXT TWELVE MONTHS", SERVICE_INFO),
+            return Kept.scope("no take", () -> card(positionCaption(Icons.CALENDAR, DEBT_SERVICE_TITLE, DEBT_SERVICE_ABOUT, SERVICE_INFO, null),
                     line("Nothing came in this month, so nothing can be put against it.")));
         }
         double month = coupon / revenue, year = next12 / (revenue * 12);
@@ -2832,9 +2889,16 @@ final class FinancesScreen {
                 keySwatch(Palette.ACCENT, "the next 12 months: " + pc1(year) + " of twelve months' take" + (year > top ? " (past the end)" : "")),
                 words("comfortable to " + pc(CityNeeds.SERVICE_FELT) + " · felt to " + pc(CityNeeds.SERVICE_CONSTRAINED)
                         + " · constrained past it, to " + pc(top) + " drawn", Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        // The head says the next twelve months' figure; the verdict on it is this card's, in its colour.
-        Label verdict = words("The next 12 months are " + SERVICE_WORDS[level] + ".", Palette.SIZE_BODY + 1, tone);
-        VBox card = card(caption("WHAT THE PAPER ASKS, AGAINST THE TAKE", SERVICE_INFO), verdict, gauge, marks,
+        // UX22: the next twelve months' share is this card's now, large and in the verdict's colour, with what falls due against what comes in;
+        // the verdict is a tag at its head and the card's edge.
+        Label share = figure(pc1(year), 24, tone);
+        Label said = words("of the next twelve months' take: " + d(next12) + " falls due, against " + d(revenue) + " a month coming in",
+                Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL);
+        HBox lead = Kept.row(8, share, said);
+        lead.setAlignment(Pos.BASELINE_LEFT);
+        VBox card = cardOn(cardStyle(Palette.RAISED, tone + "66"),
+                positionCaption(Icons.CALENDAR, DEBT_SERVICE_TITLE, DEBT_SERVICE_ABOUT, SERVICE_INFO, chip(SERVICE_WORDS[level], tone)), lead, gauge, marks,
+                cardLine("A month's coupon, in cash", d(coupon), null),
                 line(String.format("The next twelve months are put against twelve months of this month's take, %s a month. "
                         + "The budget's interest, the coupons and the discount wearing off, is LAST MONTH's, below.", d(revenue))));
         return card;
@@ -2942,25 +3006,28 @@ final class FinancesScreen {
             + "of the new paper, at issue, less what it holds past the share it aims to hold and what last year's surplus pays off. The "
             + "bank holds the rest. Dollar paper is held abroad.";
 
-    void homeAndAbroadPage(VBox page) {
+    /** The position's second card (UX22): the one bar of who holds the paper and, with dollar paper, the dollar debt and what is behind it. */
+    VBox holdersCards() {
         DebtManager ledger = ui.game.getDebtManager();
         double away = ledger.getForeignPrincipal();
         double all = ledger.getDomesticPrincipal() + away;
+        VBox cards = Kept.column(Palette.GAP);
         // Kept (KP5): each card is a scope of its own, and the alternatives are scopes apart.
         if (!(all > 0)) {
-            page.getChildren().add(Kept.scope("nothing owed", () -> card(caption("WHO HOLDS IT", HOLDERS_INFO),
+            cards.getChildren().add(Kept.scope("nothing owed", () -> card(positionCaption(Icons.PIE, "WHO HOLDS IT", null, HOLDERS_INFO, null),
                     line("The city owes nothing, at home or abroad."))));
-            return;
+            return cards;
         }
-        page.getChildren().add(Kept.scope("holders", () -> holdersCard(all)));
+        cards.getChildren().add(Kept.scope("holders", () -> holdersCard(all)));
         if (away > 0) {
-            page.getChildren().add(two(Kept.scope("dollar debt", this::dollarDebtCard), Kept.scope("behind", this::behindCard)));
+            cards.getChildren().add(two(Kept.scope("dollar debt", this::dollarDebtCard), Kept.scope("behind", this::behindCard)));
         } else {
-            page.getChildren().add(Kept.scope("nothing abroad", () -> card(caption("ABROAD", null), noteLine("Nothing is owed abroad.",
+            cards.getChildren().add(Kept.scope("nothing abroad", () -> card(caption("ABROAD", null), noteLine("Nothing is owed abroad.",
                     "Every piece of the city's paper is held at home, so its debt cannot be made bigger by the exchange "
                             + "rate - which is a real form of safety, and one that is easy to give up for a lower "
                             + "headline coupon.", 560))));
         }
+        return cards;
     }
 
     /** WHO HOLDS IT: the households, the bank, the central bank, the businesses (CD2, slice 4) and the world, one bar, each with its amount and share. */
@@ -2979,7 +3046,9 @@ final class FinancesScreen {
                     who[i] + " " + dFull(held[i]) + " · " + share, null));
             key.getChildren().add(keySwatch(colour[i], who[i] + " " + d(held[i]) + " · " + share));
         }
-        return card(caption("WHO HOLDS IT", HOLDERS_INFO, hint(d(all) + " owed")), segmentBar(parts, all, null, 0, 18), key);
+        // UX22 (mockup 3): the share abroad stands at the head, where the old page's head said it.
+        return card(positionCaption(Icons.PIE, "WHO HOLDS IT", d(all) + " owed", HOLDERS_INFO, hint(pc1(ledger.getForeignPrincipal() / all) + " abroad")),
+                segmentBar(parts, all, null, 0, 18), key);
     }
 
     /** THE DOLLAR DEBT's (i): the spec's T20, both ways. */
@@ -3000,7 +3069,7 @@ final class FinancesScreen {
         // CD8: the card counts every money abroad in US$ at the month's crosses, so it says so once the city owes in another of the eight.
         boolean others = false;
         for (int k = 1; k < WorldMoneys.EIGHT.size(); k++) others |= ledger.hasForeignDebtIn(WorldMoneys.EIGHT.get(k));
-        VBox card = card(caption(others ? "THE DEBT ABROAD" : "THE DOLLAR DEBT", others ? abroadInfo() : DOLLAR_INFO, door("The currency", Palette.ACCENT,
+        VBox card = card(positionCaption(Icons.GLOBE, others ? "THE DEBT ABROAD" : "THE DOLLAR DEBT", null, others ? abroadInfo() : DOLLAR_INFO, door("The currency", Palette.ACCENT,
                 () -> openTrade("The currency", TradeScreen.TRADE_MONEY_PAGES[0]))));
         card.getChildren().add(figure(usd(ledger.getForeignPrincipalUsd()) + " × " + perUsd(ledger.getExchangeRate())
                 + " = " + d(ledger.getForeignPrincipal()), Palette.SIZE_BODY + 2, Palette.TEXT_HEAD));
@@ -3027,10 +3096,10 @@ final class FinancesScreen {
         ForeignAccounts fx = ui.game.getForeignAccounts();
         double cover = ledger.getImportCover();
         double end = 12;
-        VBox card = card(caption("WHAT IS BEHIND IT", BEHIND_INFO, door("The reserves", Palette.ACCENT,
+        VBox card = card(positionCaption(Icons.VAULT, "WHAT IS BEHIND IT", null, BEHIND_INFO, door("The reserves", Palette.ACCENT,
                 () -> openTrade("The reserves", TradeScreen.TRADE_VAULT_PAGES[0]))));
-        // The reserves are the head's RESERVES in the panel; the cover the bar is of stays.
-        if (!narrow()) card.getChildren().add(cardLine("Reserves held", d(fx.getReserves()), null));
+        // UX22: the head of the page no longer says the reserves, in the panel or wide: the card does.
+        card.getChildren().add(cardLine("Reserves held", d(fx.getReserves()), null));
         card.getChildren().add(cardLine("Import cover", coverMonths(cover), null));
         card.getChildren().add(segmentBar(List.of(seg(Math.min(Math.max(0, cover), end), Palette.MONEY,
                         coverMonths(cover) + " of imports")), end,
@@ -3089,25 +3158,57 @@ final class FinancesScreen {
        the part of the paper the central bank does not hold.
        ===================================================================== */
 
-    void yourRatePage(VBox page) {
+    /**
+     * The position's third card (UX22): your rate as the sum it is, then the rate built up on its band. In the panel the ten-year rate taken
+     * apart is docked beside it (positionPage); laid wide it stands in this column with the curve, the real rates and what each measure has
+     * used. What the market expects the dial to do (expectCard) is not drawn: it is the central bank's page.
+     */
+    VBox yourRateCards() {
+        VBox cards = Kept.column(Palette.GAP);
+        // Kept (KP5): each card is a scope of its own, keyed by what it is.
+        cards.getChildren().add(Kept.scope("rate", this::yourRateCard));
+        if (narrow()) {
+            cards.getChildren().add(Kept.scope("built up", this::builtUpCard));
+            return cards;
+        }
+        cards.getChildren().add(wideAndNarrow(Kept.scope("curve", this::curveCard), Kept.scope("parts", () -> partsCard(false))));
+        cards.getChildren().add(wideAndNarrow(Kept.scope("real", this::realCard), Kept.scope("measures", this::measuresCard)));
+        cards.getChildren().add(Kept.scope("short end", () -> sectionHead("THE SHORT END", hint("the floor, and what the city's own debt adds to it"))));
+        cards.getChildren().add(Kept.scope("built up", this::builtUpCard));
+        return cards;
+    }
+
+    /**
+     * YOUR RATE: what the city borrows at as a sum, the floor (the dial, when the floor is the dial) and what its debt adds, with the month
+     * and its credibility under it, and the ten-year zero rate, the real ten-year and the inflation the market prices (the old Your rate
+     * page's head).
+     */
+    VBox yourRateCard() {
         Game g = ui.game;
         DebtManager ledger = g.getDebtManager();
-        if (narrow()) {
-            // The panel has the curve, the rate as a sum of its lines, and the way to the rest (UX11): the head has the policy rate.
-            page.getChildren().add(line(String.format("%s · credibility %s", CityCalendar.format(g.getMonth()), trust(g.getCredibility()))));
-            page.getChildren().add(Kept.scope("curve", this::curveCard));
-            page.getChildren().add(Kept.scope("built up", this::builtUpCard));
-            page.getChildren().add(Kept.scope("wide", () -> PanelPieces.openWide(ui, "What the market expects the policy rate to do, the 10-year zero rate taken apart, the real rates, and what each measure has used",
-                    null)));
-            return;
-        }
-        page.getChildren().add(line(String.format("%s · the dial %s · credibility %s", CityCalendar.format(g.getMonth()),
-                pct2(ledger.getPolicyRate()), trust(g.getCredibility()))));
-        // Kept (KP5): each card is a scope of its own, keyed by what it is.
-        page.getChildren().add(wideAndNarrow(Kept.scope("curve", this::curveCard), Kept.scope("expect", this::expectCard)));
-        page.getChildren().add(pair(Kept.scope("parts", this::partsCard), Kept.scope("real", this::realCard)));
-        page.getChildren().add(Kept.scope("short end", () -> sectionHead("THE SHORT END", hint("the floor, and what the city's own debt adds to it"))));
-        page.getChildren().add(wideAndNarrow(Kept.scope("built up", this::builtUpCard), Kept.scope("measures", this::measuresCard)));
+        double rate = g.getInterestRate(), floor = ledger.floorRate(), adds = ledger.creditSpread(), dial = ledger.getPolicyRate();
+        String tone = ledger.atCeiling() ? Palette.BAD : Palette.TEXT_HEAD;
+        Label sum = figure(pct2(rate), 24, tone);
+        Label equals = muted("=");
+        Label base = figure(pct2(floor), 15, Palette.TEXT_HEAD);
+        Label baseName = muted(pct2(floor).equals(pct2(dial)) ? "the dial" : "the floor");
+        Label plus = muted("+");
+        Label more = figure(String.format("%.2f pts", adds * 100), 15, Palette.MONEY_LIGHT);
+        HBox lead = Kept.row(8, sum, equals, base, baseName, plus, more, muted("what its debt adds"));
+        lead.setAlignment(Pos.BASELINE_LEFT);
+        GridPane along = equalColumns(3, TILE_GAP);
+        along.add(rateFigure("10-YEAR", pct2(ledger.curveRate(120)), "the zero rate"), 0, 0);
+        along.add(rateFigure("REAL 10-YEAR", pct2(ledger.fairRealCoupon(120, 0)), "a new linked bond"), 1, 0);
+        along.add(rateFigure("INFLATION PRICED", pct2(ledger.breakevenInflation(120, 0)), "a year, over ten"), 2, 0);
+        return card(positionCaption(Icons.PERCENT, "YOUR RATE", "what the city borrows at", floorInfo(), hint("rated " + g.getCreditRating())), lead,
+                muted(String.format("%s · credibility %s", CityCalendar.format(g.getMonth()), trust(g.getCredibility()))), along);
+    }
+
+    /** One of the rate card's three figures: its name in capitals, the figure, and what it is. */
+    static VBox rateFigure(String name, String value, String what) {
+        VBox c = Kept.column(2, muted(name), figure(value, 15, Palette.TEXT_HEAD), muted(what));
+        c.setMaxWidth(Double.MAX_VALUE);
+        return c;
     }
 
     /** Two cards in the page's wide and narrow columns, two thirds and one third, each as tall as the taller. */
@@ -3493,8 +3594,11 @@ final class FinancesScreen {
             + "premium for tying money up that long, less whatever the central bank's holdings of term paper take off it. "
             + "The bar is drawn to the parts, and the outlined stretch at its end is what the central bank takes off.";
 
-    /** THE 10-YEAR RATE, TAKEN APART: a bar of its parts, a line each and the total, with the thirty-year point's sentence under it. */
-    VBox partsCard() {
+    /**
+     * THE 10-YEAR RATE, TAKEN APART: a bar of its parts and a line each, with the thirty-year point's sentence under it and the ten-year zero
+     * rate, the total, at the card's head (UX22, mockup 3). The same card docked beside the panel (`docked`) and in the wide page's own column.
+     */
+    VBox partsCard(boolean docked) {
         DebtManager ledger = ui.game.getDebtManager();
         final int term = 120;
         double path = ledger.expectedDialOver(term), credit = ledger.creditSpread();
@@ -3505,17 +3609,17 @@ final class FinancesScreen {
         parts.add(seg(Math.max(0, premium - taken), Palette.MONEY, "the term premium " + pts(premium)));
         // What the central bank takes off is outlined: it is in the premium, and not in the rate.
         if (taken > 0) parts.add(ghost(taken, Palette.MONEY, null, "taken off by the central bank's holdings " + pts(-taken)));
-        HBox total = cardLine("The 10-year zero rate", pct2(ledger.curveRate(term)), null);
-        total.setStyle("-fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 1 0 0 0; -fx-padding: 6 0 0 0;");
+        // The total is the card's head, as the mockup has it: the ten-year zero rate beside the (i) that says what the bar is made of.
+        HBox total = Kept.row(6, infoButton(PARTS_INFO, true), figure(pct2(ledger.curveRate(term)), 15, Palette.TEXT_HEAD));
+        total.setAlignment(Pos.CENTER_RIGHT);
         double expected30 = ledger.expectedDialOver(360), comp30 = ledger.compression(360);
-        return card(caption("THE 10-YEAR RATE, TAKEN APART", PARTS_INFO), segmentBar(parts, 0, null, 0, 22),
+        return PanelPieces.dockCard(Icons.LAYERS, Palette.ACCENT, "THE 10-YEAR RATE, TAKEN APART", total, docked, segmentBar(parts, 0, null, 0, 22),
                 partLine(Palette.WARN, false, "The dial the market expects, averaged over ten years", pct2(path)),
                 partLine(Palette.BUSINESS, false, "What the city's debt adds", pts(credit)),
                 partLine(Palette.MONEY, false, "The term premium", pts(premium)),
                 partLine(Palette.MONEY, true, taken > 0 ? "Taken off by the central bank's holdings"
                         : "Taken off by the central bank's holdings · it holds none of the term paper",
                         taken > 0 ? pts(-taken) : "none"),
-                total,
                 muted(String.format("Thirty-year money costs %s: the dial the market expects over thirty years, %s; what the "
                                 + "city's debt adds, %s; the term premium, %s; and %s.",
                         pct2(ledger.curveRate(360)), pct2(expected30), pts(credit), pts(DebtManager.termPremium(360)),
