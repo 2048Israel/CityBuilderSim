@@ -98,7 +98,7 @@ final class TradeScreen {
         pool.forget();
     }
 
-    /** Another city opened (UserInterface.leaveTheLastCity()): nothing is asked at the exchange, no nation is open - a number names another there - no month drawn, and the charts back on their range. */
+    /** Another city opened (UserInterface.leaveTheLastCity()): nothing is asked at the exchange, no nation is open - a number names another there - no month drawn, the charts back on their range, and the river at fit (UX24). */
     void leaveCity() {
         tradeBuying = true;
         tradeExchange = 0;
@@ -108,6 +108,7 @@ final class TradeScreen {
         rateWindow.reset();
         partners.leaveCity();
         vault.leaveCity();
+        riverCamera.fit();
     }
 
     /* =====================================================================
@@ -1535,16 +1536,9 @@ final class TradeScreen {
 
     /** The two goods that moved most one way, for a tooltip and the river's note (the spec's B8: the words were static and untrue). */
     String topGoods(Sectors.TradeByGood t, boolean sold) {
-        List<Sectors.GoodTrade> goods = new ArrayList<>(t.goods().values());
-        goods.sort((a, b) -> Double.compare(sold ? b.sold() : b.bought(), sold ? a.sold() : a.bought()));
-        StringBuilder s = new StringBuilder();
-        for (int i = 0; i < goods.size() && i < 2; i++) {
-            double v = sold ? goods.get(i).sold() : goods.get(i).bought();
-            if (!(v > 0)) break;
-            s.append(s.length() == 0 ? "\nmostly " : ", ").append(goods.get(i).good().label().toLowerCase())
-                    .append(' ').append(d(v));
-        }
-        return s.toString();
+        // UX24: the goods named by TradeRiver, which the river's notes read too.
+        String top = TradeRiver.topGoods(t, sold);
+        return top.isEmpty() ? "" : "\nmostly " + top;
     }
 
     /** The current account's note (the spec's A1). */
@@ -1582,6 +1576,8 @@ final class TradeScreen {
         FlowPane toggle = Kept.scope("toggle", () -> chipStrip(new String[] {"steps", "river"}, showRiver ? "river" : "steps",
                 Palette.SIZE_LABEL, pick -> {
                     showRiver = "river".equals(pick);
+                    // UX24: the river fits on open.
+                    if (showRiver) riverCamera.fit();
                     showForeignMenu();
                 }));
         toggle.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
@@ -1613,13 +1609,12 @@ final class TradeScreen {
         }
         // Kept (KP6): the steps and the river are scopes of their own, so the toggle shifts no node of the page.
         if (showRiver) {
-            River r = river();
-            if (r.in().isEmpty() && r.out().isEmpty()) {
+            Sankey r = TradeRiver.of(fx, ui.game.getTradeByGood());
+            if (r.empty()) {
                 c.getChildren().add(Kept.scope("nothing crossed", () -> said("Nothing crossed the city's edge this month.", NOTHING_CROSSED)));
                 return c;
             }
-            c.getChildren().add(Kept.scope("river", () -> narrow ? bopRiver(r.in(), r.out(), PanelPieces.CARD_WIDE, RIVER_TALL, RIVER_LABEL)
-                    : bopRiver(r.in(), r.out(), 1180, RIVER_TALL, 160)));
+            c.getChildren().add(Kept.scope("river", () -> river(r, narrow)));
         } else {
             Walk w = monthWalk();
             c.getChildren().add(Kept.scope("steps", () -> waterfall(w.steps(), this::signedD, 0, 250)));
@@ -1645,12 +1640,6 @@ final class TradeScreen {
         if (!hand.isEmpty()) c.getChildren().add(Kept.scope("hand", () -> chips(hand.toArray(new Node[0]))));
         return c;
     }
-
-    /** How tall the river is. */
-    static final double RIVER_TALL = 260;
-
-    /** The width of each side's words on the river in the panel (UX12), where each band's name has its one line; the ribbons keep what is left of the card's 494. */
-    static final double RIVER_LABEL = 136;
 
     /** The hero's (i). */
     static final String MONTH_INFO = "Every dollar that crossed the city's edge this month, and which way. Steps: each "
@@ -1713,229 +1702,35 @@ final class TradeScreen {
 
     /* ------------------------------ the river ------------------------------ */
 
-    /** One band of the river: its name, its note, its money and its colour. */
-    record Flow(String name, String note, double amount, String colour) { }
-
-    /** The river's two sides, worked out without drawing it (pure: the probe reads them). */
-    record River(List<Flow> in, List<Flow> out) { }
+    /**
+     * Where the river is looked at from (UX24): the view's, never the model's - kept while the game runs, never saved, so the
+     * clock's redraw keeps the zoom and the place, and back to fit when the player picks the river.
+     */
+    final SankeyPane.Camera riverCamera = new SankeyPane.Camera();
 
     /**
-     * THE RIVER'S BANDS (pure). In: sold abroad, the income from abroad when
-     * the city received more than it paid (B2: it was dropped, and a
-     * +D$183.7M month drew a red D$120.5M deficit), capital in. Out: bought
-     * abroad, the income paid when it paid more, capital out. Then the band
-     * that balances them, which is the month's surplus or deficit - THE
-     * MONTH, to the dollar. The treasury's purchases and sales are the
-     * financing item below the line, so they are chips under the picture,
-     * not bands (the spec's D17). Colours by kind, never a verdict (B7);
-     * the goods named live from the month's books (B8).
+     * THE RIVER (the Trade tab's since 0.6.x; on the one drawer since UX24): TradeRiver's Sankey, in three stages - what came
+     * in, THE MONTH, what went out - drawn by ui.SankeyPane at the panel's width or Wide's, a band of goods a door to What we
+     * trade. Its bands are worked out in TradeRiver, pure, and held by SankeyCheck; nothing here adds or takes away.
      */
-    River river() {
-        ForeignAccounts fx = ui.game.getForeignAccounts();
-        Sectors.TradeByGood t = ui.game.getTradeByGood();
-        List<Flow> in = new ArrayList<>(), out = new ArrayList<>();
-        String soldNote = topGoods(t, true).replace("\nmostly ", ""), boughtNote = topGoods(t, false).replace("\nmostly ", "");
-        if (fx.getExports() > 0) in.add(new Flow("Sold abroad", soldNote, fx.getExports(), Palette.BUSINESS));
-        double income = -fx.getForeignInterest();
-        if (income > 0) in.add(new Flow("Income from abroad, net", "interest and dividends", income, Palette.MONEY));
-        if (fx.getFinancialIn() > 0) in.add(new Flow("Capital in", "borrowed abroad, and money parked here",
-                fx.getFinancialIn(), Palette.MONEY_LIGHT));
-        if (fx.tradeImports() > 0) out.add(new Flow("Bought abroad", boughtNote, fx.tradeImports(), Palette.BUSINESS_DARK));
-        if (income < 0) out.add(new Flow("Paid abroad, net", "interest and dividends", -income, Palette.MONEY_DARK));
-        if (fx.getFinancialOut() > 0) out.add(new Flow("Capital out", "repaid abroad, and money going home",
-                fx.getFinancialOut(), Palette.MONEY_LIGHT));
-        double balance = fx.balance();
-        if (balance < -.005) in.add(new Flow("The month's deficit", "settled abroad", -balance, Palette.TEXT_SPENT));
-        else if (balance > .005) out.add(new Flow("The month's surplus", "held by those who earned it", balance, Palette.TEXT_SPENT));
-        return new River(in, out);
-    }
-
-    /**
-     * The river itself (the Trade tab's since 0.6.x, at the page's width
-     * since 0.7.35).
-     *
-     * THREE STAGES, not two. A two-column Sankey needs a mapping from each
-     * source to each use, and there is none here - exports do not
-     * specifically pay for imports, they pay for whatever the city bought.
-     * So every source merges into one trunk and the trunk splits into every
-     * use, which is both the honest structure and the one that draws "the
-     * month" as a single quantity. The ribbons are cubic paths with equal
-     * heights at both ends, because the amount does not change on the way
-     * across; the closing band is outlined, the difference rather than a
-     * flow of its own kind.
-     */
-    VBox bopRiver(List<Flow> in, List<Flow> out, double W, double H, double LABEL) {
-        final double BAR = 11;            // the source and use bars
-        final double TRUNK = 52;          // the city in the middle
-        final double GAP = 3;             // between stacked bands
-
-        double sum = 0;
-        for (Flow f : in) sum += f.amount();
-        if (sum <= 0) return Kept.column(0);
-
-        int bands = Math.max(in.size(), out.size());
-        double usable = H - GAP * Math.max(0, bands - 1);
-        double scale = usable / sum;
-
-        double leftBarX  = LABEL;
-        double trunkX0   = W / 2 - TRUNK / 2;
-        double trunkX1   = W / 2 + TRUNK / 2;
-        double rightBarX = W - LABEL - BAR;
-
-        javafx.scene.layout.Pane face = Kept.plain();
-        Pieces.prefSize(face, W, H);
-        face.setMinSize(W, H);
-        face.setMaxSize(W, H);
-
-        Region trunk = Kept.region();
-        Pieces.prefSize(trunk, TRUNK, H);
-        trunk.setMinSize(TRUNK, H);
-        trunk.setStyle("-fx-background-color: " + Palette.PINNED + "; -fx-background-radius: 3;");
-        trunk.setLayoutX(trunkX0);
-        trunk.setLayoutY(0);
-        face.getChildren().add(trunk);
-
-        // A LABEL PER BAND, PUSHED APART: a band worth $347k beside one worth
-        // $46M is two pixels tall, and its name would land on its neighbour's.
-        // Pushed down from the one above, and back up from the river's foot where a
-        // big first band would put the hairs under it past the end (UX12).
-        // Kept (KP6): each band is a scope keyed by its side and its name, which the bands that come and go leave alone.
-        double sourceY = 0, trunkInY = 0;
-        double[] inTops = labelTops(in, scale, GAP, H), outTops = labelTops(out, scale, GAP, H);
-        for (int i = 0; i < in.size(); i++) {
-            Flow f = in.get(i);
-            double h = Math.max(2, f.amount() * scale), at = inTops[i];
-            double y0 = sourceY, y1 = trunkInY;
-            Kept.scope("in:" + f.name(), () -> {
-                face.getChildren().add(ribbon(leftBarX + BAR, y0, trunkX0, y1, h, f.colour()));
-                face.getChildren().add(riverBar(f, leftBarX, y0, BAR, h));
-                face.getChildren().add(bandLabel(f, 0, at, LABEL - 8, true));
-            });
-            sourceY += h + GAP;
-            trunkInY += h + GAP;
-        }
-        double useY = 0, trunkOutY = 0;
-        for (int i = 0; i < out.size(); i++) {
-            Flow f = out.get(i);
-            double h = Math.max(2, f.amount() * scale), at = outTops[i];
-            double y0 = trunkOutY, y1 = useY;
-            Kept.scope("out:" + f.name(), () -> {
-                face.getChildren().add(ribbon(trunkX1, y0, rightBarX, y1, h, f.colour()));
-                face.getChildren().add(riverBar(f, rightBarX, y1, BAR, h));
-                face.getChildren().add(bandLabel(f, rightBarX + BAR + 8, at, LABEL - 8, false));
-            });
-            useY += h + GAP;
-            trunkOutY += h + GAP;
-        }
-
-        Label here = Kept.label("THE\nCITY");
-        here.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED) + " -fx-text-alignment: center;");
-        here.setLayoutX(trunkX0 + 6);
-        here.setLayoutY(H / 2 - 14);
-        face.getChildren().add(here);
-
-        Label inHead = Kept.label("CAME IN   " + d(sum));
-        inHead.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
-        Region spread = Kept.region();
-        HBox.setHgrow(spread, Priority.ALWAYS);
-        Label outHead = Kept.label(d(sum) + "   WENT OUT");
-        outHead.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
-        HBox heads = Kept.row(0, inHead, spread, outHead);
-        heads.setMaxWidth(W);
-        heads.setPrefWidth(W);
-
-        VBox box = Kept.column(4, heads, face, noteLine("Band width is money; the two sides balance.", RIVER_INFO, W));
-        box.setMaxWidth(W);
+    VBox river(Sankey r, boolean narrow) {
+        double w = narrow ? SankeyPane.PANEL : SankeyPane.WIDE;
+        SankeyPane pane = SankeyPane.of(r, w, SankeyPane.TALL, door -> {
+            if (TradeRiver.GOODS_DOOR.equals(door)) open(GOODS);
+        }, riverCamera.on("river"));
+        VBox box = Kept.column(4, pane, noteLine("Band width is money; the two sides balance.", RIVER_INFO, w));
+        box.setMaxWidth(w);
         return box;
     }
 
     /** The river's foot (the spec's section 4: one line, the rest in the (i), no colour named). */
     static final String RIVER_INFO = "Band width is money. The two sides balance because they must: what came in and what "
             + "went out are the same money seen twice. The outlined band is the difference - the month's surplus on the "
-            + "right, where it went, or its deficit on the left, where it came from - and it is THE MONTH to the dollar.";
-
-    /** One source or use bar, with its tooltip; the closing band outlined. */
-    Region riverBar(Flow f, double x, double y, double w, double h) {
-        Region bar = Kept.region();
-        Pieces.prefSize(bar, w, h);
-        bar.setMinSize(w, h);
-        boolean closing = Palette.TEXT_SPENT.equals(f.colour());
-        bar.setStyle(closing
-                ? "-fx-background-color: transparent; -fx-border-color: " + Palette.TEXT_LABEL + "; -fx-border-width: 1;"
-                : "-fx-background-color: " + f.colour() + ";");
-        bar.setLayoutX(x);
-        bar.setLayoutY(y);
-        // Kept (KP6): the tooltip the bar has is told this month's words (the default delay, as Tooltip.install gave it).
-        Kept.tip(bar, f.name() + "\n" + dFull(f.amount()) + "\n" + f.note(), DEFAULT_TIP_MILLIS);
-        return bar;
-    }
+            + "right, where it went, or its deficit on the left, where it came from - and it is THE MONTH to the dollar. "
+            + "The wheel or + zooms, a drag pans, a double-click on a band's end zooms to it, and Fit goes back.";
 
     /** How long a tooltip waits before it shows when the code names no delay: JavaFX's own default, a second (what Tooltip.install gave the river's bars). */
     static final double DEFAULT_TIP_MILLIS = 1000;
-
-    /**
-     * One ribbon: a filled cubic band of constant height between two columns.
-     * Both ends are the same height because the amount does not change on the
-     * way across - the whole claim a Sankey makes.
-     */
-    javafx.scene.shape.Path ribbon(double x0, double y0, double x1, double y1, double h, String colour) {
-        double mid = (x0 + x1) / 2;
-        javafx.scene.shape.Path band = Kept.of(javafx.scene.shape.Path.class, javafx.scene.shape.Path::new);
-        // Set, not added to (KP6): a kept ribbon is handed back with last month's path.
-        band.getElements().setAll(
-                new javafx.scene.shape.MoveTo(x0, y0),
-                new javafx.scene.shape.CubicCurveTo(mid, y0, mid, y1, x1, y1),
-                new javafx.scene.shape.LineTo(x1, y1 + h),
-                new javafx.scene.shape.CubicCurveTo(mid, y1 + h, mid, y0 + h, x0, y0 + h),
-                new javafx.scene.shape.ClosePath());
-        band.setFill(javafx.scene.paint.Color.web(colour));
-        band.setStroke(null);
-        // Translucent, so a ribbon crossing another still reads as two ribbons.
-        Kept.give(band.opacityProperty(), .55);
-        return band;
-    }
-
-    /** A river label's height: a name over a figure. */
-    private static final double RIVER_LABEL_TALL = 28;
-
-    /** Where each band's label starts: beside its bar, RIVER_LABEL_TALL under the one above at the least, and all of them above the river's foot. */
-    private static double[] labelTops(List<Flow> flows, double scale, double gap, double tall) {
-        double[] tops = new double[flows.size()];
-        double y = 0, floor = 0;
-        for (int i = 0; i < tops.length; i++) {
-            double h = Math.max(2, flows.get(i).amount() * scale);
-            tops[i] = Math.max(floor, y + h / 2 - RIVER_LABEL_TALL / 2);
-            floor = tops[i] + RIVER_LABEL_TALL;
-            y += h + gap;
-        }
-        double foot = tall;
-        for (int i = tops.length - 1; i >= 0; i--) {
-            tops[i] = Math.max(0, Math.min(tops[i], foot - RIVER_LABEL_TALL));
-            foot = tops[i];
-        }
-        return tops;
-    }
-
-    /** A band's name and figure, beside its bar; the name wraps rather than end in "…". */
-    VBox bandLabel(Flow f, double x, double y, double width, boolean rightAlign) {
-        Label name = Kept.label(f.name());
-        name.setWrapText(true);
-        name.setMaxWidth(width);
-        name.setAlignment(rightAlign ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);   // over its figure, beside its bar
-        name.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_BODY)
-                + (rightAlign ? " -fx-text-alignment: right;" : ""));
-        Label figure = Kept.label(d(f.amount()));
-        figure.setStyle(Palette.figure(Palette.SIZE_CAPTION,
-                Palette.TEXT_SPENT.equals(f.colour()) ? Palette.TEXT_LABEL : f.colour()));
-        VBox box = Kept.column(-2, name, figure);
-        box.setPrefWidth(width);
-        box.setMinWidth(width);
-        box.setMaxWidth(width);
-        box.setAlignment(rightAlign ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
-        box.setLayoutX(x);
-        box.setLayoutY(Math.max(0, y));
-        return box;
-    }
 
     /* ------------------------------ what is held where ------------------------------ */
 
