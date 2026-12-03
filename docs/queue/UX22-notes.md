@@ -125,6 +125,29 @@ Order: the model, the save, then the screens (contract 4).
   `pageSet`). The legend's kinds keep the owners' colour; the outlines and tint are amber.
 - **Assertions retired** (slice 6): MoneyPagesCheck's two `WIDE` rows "# more business(es) owe nothing..." (Lending
   lists every borrower as a row, so the panel's line is gone). MoneyPagesCheck 11 new, MapHooksCheck all OK.
+- ★ **The commercial bank's books** (slice 7): one page "Its books" (the strip: Overview, Its books, Lending, Funding,
+  History), jump chips to Profit, The sheet and Capital & owners; the old names (the Overview's doors, alerts, the
+  fund's) land on their part. Picture: the waterfall, the four cards, the desk's door, the sheet as
+  `BankSheetFlow.of` through SankeyPane (a loan band opens Lending), both capital ratios on the model's lines, payout
+  and how equity moved; in the panel the year ago (its four lines: SankeyPane needs about 460 px to keep its labels
+  apart, the dock is 392, so the year ago's Sankey is wide only), the owners and the record docked (`BOOKS_DOCK`);
+  the share-price chart and the order book's door on the panel's capital part (too wide for the dock). Eight long
+  sheet labels have short names (`SHEET_SHORT`), the full name in the band's tip (SankeyPane's 28 px label box cuts a
+  third line; room for labels in SankeyPane is UX24's piece). ★ Statement: no comparison chip - the model gives the
+  income statement last month and the sheet a year ago, so each draws its own column always (a chip that hid one
+  would take a figure off the page); the change wide (the panel too tight, as the toolbar's rule); "lines at nothing
+  N" a fold a statement, closed by default, dimmed when open; the ratios beside; wide keeps the verbatim details
+  folds. Shared, added beside in `StatementView`: `viewSwitch`, `stripWithSwitch` taking the first word, `PICTURE`,
+  `AT_NOTHING`, `ROW_ID`, `nilCount`, a `table(..., showNil)` overload. "Every row" shown red by hand (the view
+  skipping `b.SAVERS`: 12 assertions red, put back). Not caused in the guard: the year ago unknown (the city has a
+  year on file).
+- **Assertions moved** (slice 7): nine pointers from Profit, Balance sheet and Capital & owners to `bank/Its books`
+  and the failure door's (MoneyPagesCheck 4 the alert's capital, 5 `PROFIT`'s tone, 6 WHOLE with Its books and its
+  statement, 7 the one statement page in the kept list); the Overview's doors use the six old names and expect
+  `pageOf(name)`; "Profit docks nothing" is "docks no desk"; the sheet's note wide opens its fold in the Statement;
+  WIDE lost Profit's and Balance sheet's rows and gained `bank/Its books/statement` and `bank/Its books` "the order
+  book". Retired: Profit's and Balance sheet's "Open wide" rows (the Statement is the panel's own). KeptCheck,
+  KeptTimingCheck and MoneyWordsCheck spots moved to the one page.
 - **Kept's reds on the new pages** (slice 4k and mine; KeptCheck on the laptop, main's own run there the control,
   all OK): the hub's blocks had a bar's region and a row's spring in one scope, so a block that changed form between
   months handed the spring the bar's style (each form its own scope now); `Game.cityBalance()` read the fund before
