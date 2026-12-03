@@ -49,7 +49,7 @@ import java.util.List;
  *      page with either; no page of Finances has a figure called THE RATE; no page of the fund says "the dial".
  *
  *   8. SETTINGS ARE SETTINGS, the doors are first: the pages' choices are options of a setting; Pay in and Draw out stand
- *      in the first screenful of Rules and cash in both forms; the hub's seven doors stand over its other cards in the panel,
+ *      in the first screenful of Rules and cash in both forms; the hub's four doors (seven until UX22) stand over its ladder in the panel,
  *      and each opens its page.
  *
  *   9. FOUND, NOT SCROLLED FOR: words typed on the issues, on the bond's book and on the holdings keep the rows that have
@@ -63,8 +63,13 @@ import java.util.List;
  *      one of them, "later" on every line from its first year, and a year with none on the next; the hub's OWED and COUPON
  *      open the book and the debt service, as the wide strip's do.
  *
- *  12. BY THE KEYBOARD: every option of the hub's two long settings is one Tab stops at and Enter picks, in both forms; a
- *      table's row opens on Enter; Enter in a box opens the first row it has found.
+ *  12. BY THE KEYBOARD: every option of the hub's standing orders, opened from their chips (UX22), is one Tab stops at and
+ *      Enter picks, in both forms; a table's row opens on Enter; Enter in a box opens the first row it has found.
+ *
+ *  13. THE HUB IS THE CITY'S BALANCE SHEET (UX22, mockups 9 and 10 of study UX19C): each block of what it owns and owes says
+ *      Game.cityBalance()'s figure, by line and by holder; the red block of the gap is there exactly when the net is below
+ *      nothing and says it; the service band's two lines stand at CityNeeds' 12% and 25%; the four doors open the pages they
+ *      name; each standing order's chip opens its card beside the panel (laid wide, under the chips) and closes it.
  */
 public class FinancesPanelCheck {
 
@@ -130,6 +135,7 @@ public class FinancesPanelCheck {
         strange();
         doors();
         keyboard();
+        sheet();
     }
 
     /* =====================================================================
@@ -682,7 +688,8 @@ public class FinancesPanelCheck {
         check("how the issues are laid is a setting", b.settings().containsAll(List.of("By business", "By due date")), b.settings().toString());
         on("finances", false);
         List<String> doors = b.doors();
-        check("the hub has seven doors", doors.size() == 7, doors.toString());
+        // UX22 (moved from "seven doors"): the hub's doors are the four things the city can do; the position and the book are one click from the balance sheet.
+        check("the hub has four doors: what the city can do", doors.equals(List.of("Borrow at home", "Borrow abroad", "Buy back", "The city's fund")), doors.toString());
         double[] at = b.doorsAndRest("WHEN IT FALLS DUE");
         check("...over the ladder and every card under it", at[0] > 0 && at[1] > at[0], at[0] + " and " + at[1]);
         for (String door : doors) {
@@ -881,14 +888,17 @@ public class FinancesPanelCheck {
         TreasuryFund.RescueMode saves = g.getRescueMode();
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? ", wide" : ", in the panel";
-            on("finances", wide);
-            List<String> options = b.rowOptions();
             java.util.Set<Rollover.Mode> modes = java.util.EnumSet.noneOf(Rollover.Mode.class);
             java.util.Set<TreasuryFund.RescueMode> rescues = java.util.EnumSet.noneOf(TreasuryFund.RescueMode.class);
-            for (String option : options) {
-                check("Tab stops at \"" + option + "\"" + form, b.enter(option));
-                modes.add(g.getRolloverMode());
-                rescues.add(g.getRescueMode());
+            // UX22: the two settings stand behind chips now, each opened from its own and closed after (the dock beside the panel, or under the chips laid wide).
+            for (String order : new String[] {"rollover", "cap", "rescue"}) {
+                on("finances", wide);
+                b.pressStanding(order);
+                for (String option : b.rowOptions()) {
+                    check("Tab stops at \"" + option + "\" of the " + order + " order" + form, b.enter(option));
+                    modes.add(g.getRolloverMode());
+                    rescues.add(g.getRescueMode());
+                }
             }
             check("Enter picks every mode of the rollover" + form, modes.size() == Rollover.Mode.values().length, modes.toString());
             check("...and every way a failed bank is met" + form, rescues.size() == TreasuryFund.RescueMode.values().length, rescues.toString());
@@ -914,5 +924,176 @@ public class FinancesPanelCheck {
         b.type(p.name());
         b.enterBox();
         check("Enter in the holdings' box opens the first holding found", b.head("sec.price") != null, b.at());
+    }
+
+    /* =====================================================================
+       13: THE HUB IS THE CITY'S BALANCE SHEET (UX22)
+       ===================================================================== */
+
+    static FinancesBench.Block block(List<FinancesBench.Block> blocks, String key) {
+        for (FinancesBench.Block k : blocks) if (k.key().equals(key)) return k;
+        return null;
+    }
+
+    /** A block of the window says this figure, written as the screen writes it. */
+    static void says(String form, List<FinancesBench.Block> blocks, String key, String figure) {
+        FinancesBench.Block k = block(blocks, key);
+        check(form + ": the " + key + " block says " + figure, k != null && k.shown().equals(figure), String.valueOf(k));
+    }
+
+    static void sheet() throws Exception {
+        out.println("\n--- 13: the hub is the city's balance sheet (UX22) ---");
+        check("fixture: something came in this month, so the hub has a band to draw", g.getEconomyManager().getNationalAccounts().getTotalRevenue() > 0);
+        // The city as the fixture left it, then made to stand on the other side of nothing: owing past what it owns, or owning past what it owes.
+        boolean hole = g.cityBalance().net() < 0;
+        balance(hole ? "owing past all it owns" : "owning past what it owes");
+        if (hole) {
+            FollowBench.fx(() -> { g.getDebtManager().getDebt().clear(); return null; });
+        } else {
+            FollowBench.fx(() -> {
+                double lot = Math.max(g.minimumIssueSize(), 1);
+                g.getDebtManager().getDebt().add(new LongTermBond(Math.max(2 * g.cityBalance().owns(), lot * 3), 1200, g.getMonth(), .04));
+                return null;
+            });
+        }
+        b.again();
+        check("fixture: the city now stands on the other side of nothing", (g.cityBalance().net() < 0) != hole, "net " + g.cityBalance().net());
+        balance(hole ? "owning past what it owes" : "owing past all it owns");
+        doorsAndOrders();
+    }
+
+    /** Every block of the balance sheet, the band and what each opens, for the city as it stands, in the panel and laid wide. */
+    static void balance(String state) throws Exception {
+        CityBalance cb = g.cityBalance();
+        DebtManager ledger = g.getDebtManager();
+        double revenue = g.getEconomyManager().getNationalAccounts().getTotalRevenue();
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = state + ", " + (wide ? "laid wide" : "in the panel");
+            b.closeStanding();
+            on("finances", wide);
+            List<FinancesBench.Block> blocks = b.blocks();
+            says(form, blocks, "owns-total", b.money(cb.owns()));
+            says(form, blocks, "owes-total", b.money(cb.owes()));
+            says(form, blocks, "treasury", b.money(cb.treasury()));
+            says(form, blocks, "fund", cb.fundWorth() > 0 ? b.money(cb.fundWorth()) : "empty");
+            int at = 0;
+            for (CityBalance.Line l : cb.byLine()) says(form, blocks, "line:" + at++, b.money(l.carried()));
+            check(form + ": a block a line of the book (" + cb.byLine().size() + ")", blocks.stream().filter(k -> k.key().startsWith("line:")).count() == cb.byLine().size());
+            if (cb.byLine().isEmpty()) check(form + ": a book with nothing in it says nothing is owed", block(blocks, "none") != null);
+            // The gap: red where it owes past both, and exactly then.
+            FinancesBench.Block net = block(blocks, "net");
+            check(form + ": the red block is there exactly when the net is below nothing", (net != null && net.red()) == (cb.net() < 0), cb.net() + " against " + net);
+            if (cb.net() < 0) {
+                check(form + ": ...and says the gap, " + b.money(-cb.net()), net != null && net.shown().equals(b.signedMoney(cb.net())) && net.shown().contains(b.money(-cb.net())), String.valueOf(net));
+            } else if (cb.net() > 0) {
+                check(form + ": a green block says the net where it owns past what it owes", net != null && !net.red() && net.shown().equals(b.signedMoney(cb.net())), String.valueOf(net));
+            }
+            // By holder: the same total cut by who holds it, kept through a redraw.
+            b.press("By holder");
+            blocks = b.blocks();
+            int held = 0;
+            for (CityBalance.Held h : cb.byHolder()) {
+                if (!(h.carried() > 0)) continue;
+                held++;
+                says(form + ", by holder", blocks, "holder:" + h.holder().name(), b.money(h.carried()));
+            }
+            List<FinancesBench.Block> asHolders = blocks;
+            check(form + ": a block a holder that holds something (" + held + ") and no block of a line", asHolders.stream().filter(k -> k.key().startsWith("holder:")).count() == held
+                    && asHolders.stream().noneMatch(k -> k.key().startsWith("line:")));
+            on("finances", wide);
+            check(form + ": By holder stays through a redraw", b.blocks().stream().anyMatch(k -> k.key().startsWith("holder:")) || held == 0);
+            b.press("By line");
+            check(form + ": ...and By line puts the lines back", cb.byLine().isEmpty() || block(b.blocks(), "line:0") != null);
+            // The band: the model's two lines at their shares of its width, the two marks at what they mark, a click on it the Debt service page.
+            FinancesBench.Band band = b.band();
+            check(form + ": the hub draws the service band", band != null && band.lines().size() == 2 && band.marks().size() == 2);
+            if (band != null && band.lines().size() == 2 && band.marks().size() == 2) {
+                double[] shares = {CityNeeds.SERVICE_FELT, CityNeeds.SERVICE_CONSTRAINED};
+                for (int i = 0; i < 2; i++) {
+                    double[] line = band.lines().get(i);
+                    check(form + ": the band's line " + (i + 1) + " is the model's " + shares[i] + " of the take", line[0] == shares[i], String.valueOf(line[0]));
+                    check(form + ": ...drawn at " + shares[i] + " of the band that runs to " + FinancesBench.SERVICE_TOP + ", of its width",
+                            Math.abs(line[1] - shares[i] / FinancesBench.SERVICE_TOP) < .005, line[1] + " of " + band.width());
+                }
+                double[] marked = {ledger.getMonthlyCoupon() / revenue, ledger.dueWithin(12) / (revenue * 12)};
+                for (int i = 0; i < 2; i++) {
+                    double[] mark = band.marks().get(i);
+                    check(form + ": the band's " + (i == 0 ? "year" : "month") + " mark is the take's share the Debt service page has", Math.abs(mark[0] - marked[i == 0 ? 1 : 0]) < 1e-9, mark[0] + " against " + marked[i == 0 ? 1 : 0]);
+                }
+            }
+            b.pressBand();
+            check(form + ": the band opens the position's Debt service", b.at().equals("The position › Debt service"), b.at());
+            // The blocks open what the sheet says they do.
+            String[][] opens = {{"owes-total", "The book"}, {"treasury", "The position"}, {"fund", "The city's fund"}, {"owns-total", "The position"}};
+            for (String[] open : opens) {
+                on("finances", wide);
+                b.pressBlock(open[0]);
+                check(form + ": the " + open[0] + " block opens " + open[1], b.at().startsWith(open[1]), b.at());
+            }
+            if (!cb.byLine().isEmpty()) {
+                on("finances", wide);
+                b.pressBlock("line:0");
+                check(form + ": a line's block opens the book on its line", b.at().startsWith("The book"), b.at());
+            }
+        }
+    }
+
+    /** The four doors open the pages they name; each standing order's chip opens its card beside the panel, or under the chips laid wide, and closes it. */
+    static void doorsAndOrders() throws Exception {
+        String[][] doors = {{"Borrow at home", "Borrow › At home"}, {"Borrow abroad", "Borrow › Abroad"}, {"Buy back", "The book"}, {"The city's fund", "The city's fund"}};
+        String[][] orders = {{"rollover", "ROLLING WHAT FALLS DUE"}, {"cap", "THE HIGHEST YIELD IT WILL TAKE"}, {"rescue", "WHEN THE BANK FAILS"}};
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? "laid wide" : "in the panel";
+            b.closeStanding();
+            on("finances", wide);
+            check("the hub's doors, " + form + ": the four", b.doors().equals(List.of(doors[0][0], doors[1][0], doors[2][0], doors[3][0])), b.doors().toString());
+            check("...Buy back says the cash it pays from, " + b.money(g.getCash()), b.says(b.money(g.getCash())) && b.says("the cash a buyback pays from"));
+            check("...and the fund says what it is worth", b.says(g.fundValue() > 0 ? b.money(g.fundValue()) : "empty"));
+            for (String[] door : doors) {
+                on("finances", wide);
+                b.door(door[0]);
+                check("the door \"" + door[0] + "\" opens " + door[1] + ", " + form, b.at().startsWith(door[1]), b.at());
+            }
+            // The standing orders: three chips, each saying its setting, none drawn as a tab or a card on the hub until pressed.
+            b.closeStanding();
+            on("finances", wide);
+            List<String[]> chips = b.standingChips();
+            check("the hub has the three standing orders as chips, " + form, chips.size() == 3 && chips.get(0)[0].equals("rollover") && chips.get(1)[0].equals("cap") && chips.get(2)[0].equals("rescue"),
+                    chips.stream().map(c -> c[0] + "=" + c[1]).toList().toString());
+            check("...the rollover's chip says its setting in words", chips.size() == 3 && chips.get(0)[1].contains(switch (g.getRolloverMode()) {
+                case MANUAL -> "by hand";
+                case SAME_STRUCTURE -> "same structure";
+                case TWELVE_MONTH_BILL -> "month bills";
+            }), chips.isEmpty() ? "" : chips.get(0)[1]);
+            check("...the rescue's chip says its setting in words", chips.size() == 3 && chips.get(2)[1].contains(g.canResolveBank() ? "failed" : g.getRescueMode() == TreasuryFund.RescueMode.AUTOMATIC ? "automatic" : "button"),
+                    chips.isEmpty() ? "" : chips.get(2)[1]);
+            for (String[] order : orders) check("no card of " + order[1] + " stands on the hub until its chip is pressed, " + form, !b.says(order[1]) && b.docked() == null);
+            for (String[] order : orders) {
+                b.pressStanding(order[0]);
+                if (wide) {
+                    check("the " + order[0] + " chip opens its card under the chips, laid wide, and docks nothing", b.says(order[1]) && b.docked() == null && b.dockedCards() == 0
+                            && b.downPage(order[1]) > b.downPage("rules in force"), b.downPage(order[1]) + " under " + b.downPage("rules in force"));
+                } else {
+                    check("the " + order[0] + " chip opens its card in the dock beside the panel", "finances-hub".equals(b.docked()) && b.dockedCards() == 1 && b.dockSays(order[1]), String.valueOf(b.docked()) + ", " + b.dockedCards() + " cards");
+                    check("...and not on the page", !b.says(order[1]));
+                }
+                on("finances", wide);
+                check("the open " + order[0] + " chip is kept through a redraw, " + form, wide ? b.says(order[1]) : "finances-hub".equals(b.docked()) && b.dockSays(order[1]));
+                b.pressStanding(order[0]);
+                check("pressing the " + order[0] + " chip again closes its card, " + form, b.docked() == null && !b.says(order[1]));
+            }
+            // One at a time: another chip's press takes the card's place.
+            b.pressStanding("rollover");
+            b.pressStanding("rescue");
+            check("a second chip takes the first one's place, " + form, wide ? b.says("WHEN THE BANK FAILS") && !b.says("ROLLING WHAT FALLS DUE")
+                    : b.dockedCards() == 1 && b.dockSays("WHEN THE BANK FAILS") && !b.dockSays("ROLLING WHAT FALLS DUE"));
+            if (!wide) {
+                on("finances-the-position-overview", false);
+                check("a page that is not the hub docks nothing", b.docked() == null);
+                on("finances", false);
+                check("...and the hub's open card is back when it is opened again", "finances-hub".equals(b.docked()));
+            }
+        }
+        b.closeStanding();
     }
 }

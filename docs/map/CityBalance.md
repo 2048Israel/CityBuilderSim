@@ -14,7 +14,7 @@
 
 **Uses:** [BookDesk](BookDesk.md) (4)
 
-**Used by (1):** [Game](Game.md)
+**Used by (3):** [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md)
 
 ## Enum constants
 

@@ -1,4 +1,4 @@
-# FinancesBench.java - 576 lines · 52 methods · 5 constants · interface
+# FinancesBench.java - 693 lines · 65 methods · 6 constants · interface
 
 `ham/citybuildersim/ui/FinancesBench.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > neither throws. The readings are the window's own after its layout, so a page added to Finances is read the day it is
 > added, with no list to keep.
 
-**Uses:** [SheetTable](SheetTable.md) (32), [PagePictures](PagePictures.md) (23), [FrameBench](FrameBench.md) (22), [FinancesScreen](FinancesScreen.md) (6), [Pieces](Pieces.md) (4), [Settings](Settings.md) (4), [Palette](Palette.md) (3), [CityNeeds](CityNeeds.md) (3), [SummaryScreen](SummaryScreen.md) (3), [FundView](FundView.md) (3), [Game](Game.md) (2), [FinanceFigures](FinanceFigures.md) (2), [Kept](Kept.md) (1), [Debt](Debt.md) (1), [TimeChart](TimeChart.md) (1), [PanelPieces](PanelPieces.md) (1)
+**Uses:** [SheetTable](SheetTable.md) (32), [PagePictures](PagePictures.md) (29), [FrameBench](FrameBench.md) (28), [FinancesScreen](FinancesScreen.md) (16), [Palette](Palette.md) (4), [Pieces](Pieces.md) (4), [Settings](Settings.md) (4), [CityNeeds](CityNeeds.md) (3), [SummaryScreen](SummaryScreen.md) (3), [FundView](FundView.md) (3), [Game](Game.md) (2), [FinanceFigures](FinanceFigures.md) (2), [Kept](Kept.md) (1), [Debt](Debt.md) (1), [TimeChart](TimeChart.md) (1), [PanelPieces](PanelPieces.md) (1), [PageDock](PageDock.md) (1)
 
 **Used by (1):** [FinancesPanelCheck](FinancesPanelCheck.md)
 
@@ -25,6 +25,7 @@
 | 387 | · the settings, the doors and the boxes |
 | 524 | · the fund's chart |
 | 547 | · a table not written for |
+| 568 | THE HUB'S BALANCE SHEET, ITS BAND AND ITS STANDING ORDERS (UX22) |
 
 ## Constants
 
@@ -35,6 +36,7 @@
 | 33 | `FinancesBench.LEAST_TYPE` | `Palette.SIZE_CAPTION, LEAST_CELL = Palette.SIZE_LABEL, LEAST_PARAGRAPH = Pale...` | The least type on a page (px), the least in a table's cells, and the least in a paragraph of this many lines. |
 | 34 | `FinancesBench.PARAGRAPH_LINES` | `3` |  |
 | 37 | `FinancesBench.TABLE_COLUMNS` | `4` | The columns that make a grid of words a table. |
+| 585 | `FinancesBench.SERVICE_TOP` | `FinancesScreen.SERVICE_TOP` | How far a band runs, as a share of the take: where its lines' shares are placed (FinancesScreen.SERVICE_TOP). |
 
 ## Fields (state)
 
@@ -48,7 +50,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 553 | **type** `public final class FinancesBench` | Finances' pages in the real window, in the panel and wide, read from outside for FinancesPanelCheck (UX11): every page of the walk (PagePictures) opened as the player opens it, what a page must not do read off its nod... |
+| 24 | 670 | **type** `public final class FinancesBench` | Finances' pages in the real window, in the panel and wide, read from outside for FinancesPanelCheck (UX11): every page of the walk (PagePictures) opened as the player opens it, what a page must not do read off its nod... |
 | 44 | 5 | `public FinancesBench(Game g) throws Exception` |  |
 | 51 | 1 | `public void again() throws Exception` | The walk's pages listed again: the book and the fund's holdings moved. |
 | 54 | 8 | `public List<String> pages()` | The walk's names of Finances' pages ("finances-the-book-every-piece"), the wide forms and Borrow's own left out. |
@@ -134,10 +136,30 @@
 | 536 | 7 | `public List<String> fundChartLines() throws Exception` | The lines the fund's chart draws: those it has, less those hidden. |
 | 545 | 1 | `public static String percent(double share)` | A share as the pages write one ("39.2%"). |
 
-### a table not written for (lines 547-576)
+### a table not written for (lines 547-567)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 550 | 17 | `public Table strange() throws Exception` | A table of a group, a column and rows no page has, drawn on the page on show in place of it: one row with every figure, one with fewer, one with more and a name longer than its column. |
-| 568 | 8 | `private static void click(Node n)` |  |
+
+### THE HUB'S BALANCE SHEET, ITS BAND AND ITS STANDING ORDERS (UX22) (lines 568-693)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 573 | 5 | `private void onShow(java.util.function.Consumer<Node> each)` | Every node of the page on show and of the cards docked beside the panel, which are the page's own in the panel (PageDock). |
+| 580 | 1 | `public String money(double thousands) throws Exception` | A sum of money as the screen writes it (FinancesScreen.d()), and signed as the gap block writes the net. |
+| 582 | 1 | `public String signedMoney(double thousands) throws Exception` |  |
+| 588 | 1 | **type** `public record Block(String key, String shown, boolean said, boolean red)` | A block of the balance sheet on show: what it is ("treasury", "fund", "net", "line:0", "holder:BANK", "owns-total", "owes-total"), the figure it says, whether words of it say that figure, and whether it is drawn in th... |
+| 591 | 13 | `public List<Block> blocks() throws Exception` | The balance sheet's blocks, in drawing order. |
+| 606 | 8 | `public void pressBlock(String key) throws Exception` | A block of the balance sheet pressed. |
+| 616 | 1 | **type** `public record Band(double width, List<double[]> lines, List<double[]> marks)` | The service band on show: its width, where each of its lines stands (the share of the take it is written for, and where it is drawn as a share of the width), and each mark likewise. |
+| 619 | 14 | `public Band band() throws Exception` | The band, or null where the hub draws none. |
+| 635 | 10 | `public void pressBand() throws Exception` | The service band pressed: the card it stands in is the door to the position's Debt service page. |
+| 647 | 1 | `public void closeStanding() throws Exception` | Every standing order's choices closed, without a press: the state a check starts a section from. |
+| 650 | 9 | `public List<String[]> standingChips() throws Exception` | The standing orders' chips on show, in drawing order, by key (FinancesScreen.STANDING_*), with the words each says. |
+| 661 | 8 | `public void pressStanding(String key) throws Exception` | A standing order's chip pressed. |
+| 671 | 1 | `public String docked() throws Exception` | The page whose cards stand docked beside the panel, or null for none (PageDock.page()). |
+| 674 | 1 | `public int dockedCards() throws Exception` | How many cards stand docked beside the panel now. |
+| 677 | 7 | `public boolean dockSays(String part) throws Exception` | Whether a card docked beside the panel has these words. |
+| 685 | 8 | `private static void click(Node n)` |  |
 

@@ -390,7 +390,7 @@ public final class FinancesBench {
     public List<String> settings() throws Exception {
         return frame.read(() -> {
             List<String> out = new ArrayList<>();
-            FrameBench.walk(frame.ui.rootMenu, n -> {
+            onShow(n -> {
                 if (PagePictures.shown(n) && n.getProperties().get(Settings.NAME) instanceof String name) out.add(name);
             });
             return out;
@@ -401,7 +401,7 @@ public final class FinancesBench {
     public void press(String option) throws Exception {
         frame.act(() -> {
             Node[] at = {null};
-            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && option.equals(n.getProperties().get(Settings.NAME))) at[0] = n; });
+            onShow(n -> { if (at[0] == null && PagePictures.shown(n) && option.equals(n.getProperties().get(Settings.NAME))) at[0] = n; });
             if (at[0] == null) throw new IllegalArgumentException("no option " + option);
             click(at[0]);
         });
@@ -423,7 +423,7 @@ public final class FinancesBench {
     public List<String> rowOptions() throws Exception {
         return frame.read(() -> {
             List<String> out = new ArrayList<>();
-            FrameBench.walk(frame.ui.rootMenu, n -> {
+            onShow(n -> {
                 if (PagePictures.shown(n) && n instanceof javafx.scene.layout.HBox && n.getProperties().get(Settings.NAME) instanceof String name) out.add(name);
             });
             return out;
@@ -440,7 +440,7 @@ public final class FinancesBench {
         boolean[] stops = {false};
         frame.act(() -> {
             Node[] at = {null};
-            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n.isFocusTraversable() && value.equals(n.getProperties().get(key))) at[0] = n; });
+            onShow(n -> { if (at[0] == null && PagePictures.shown(n) && n.isFocusTraversable() && value.equals(n.getProperties().get(key))) at[0] = n; });
             stops[0] = at[0] != null;
             if (at[0] != null) at[0].requestFocus();
         });
@@ -563,6 +563,123 @@ public final class FinancesBench {
         });
         List<Table> drawn = tables();
         return drawn.isEmpty() ? null : drawn.get(0);
+    }
+
+    /* =====================================================================
+       THE HUB'S BALANCE SHEET, ITS BAND AND ITS STANDING ORDERS (UX22)
+       ===================================================================== */
+
+    /** Every node of the page on show and of the cards docked beside the panel, which are the page's own in the panel (PageDock). */
+    private void onShow(java.util.function.Consumer<Node> each) {
+        FrameBench.walk(frame.ui.rootMenu, each);
+        PageDock dock = frame.ui.frame.dock;
+        if (dock.showing()) FrameBench.walk(dock.box, each);
+    }
+
+    /** A sum of money as the screen writes it (FinancesScreen.d()), and signed as the gap block writes the net. */
+    public String money(double thousands) throws Exception { return frame.read(() -> frame.ui.financesScreen.d(thousands)); }
+
+    public String signedMoney(double thousands) throws Exception { return frame.read(() -> frame.ui.financesScreen.signedD(thousands)); }
+
+    /** How far a band runs, as a share of the take: where its lines' shares are placed (FinancesScreen.SERVICE_TOP). */
+    public static final double SERVICE_TOP = FinancesScreen.SERVICE_TOP;
+
+    /** A block of the balance sheet on show: what it is ("treasury", "fund", "net", "line:0", "holder:BANK", "owns-total", "owes-total"), the figure it says, whether words of it say that figure, and whether it is drawn in the red of a danger. */
+    public record Block(String key, String shown, boolean said, boolean red) { }
+
+    /** The balance sheet's blocks, in drawing order. */
+    public List<Block> blocks() throws Exception {
+        return frame.read(() -> {
+            List<Block> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!PagePictures.shown(n) || !(n.getProperties().get(FinancesScreen.BLOCK) instanceof String key)) return;
+                String shown = String.valueOf(n.getProperties().get(FinancesScreen.SHOWN));
+                boolean[] said = {false};
+                FrameBench.walk(n, k -> { if (k instanceof Labeled l && shown.equals(l.getText())) said[0] = true; });
+                out.add(new Block(key, shown, said[0], String.valueOf(n.getStyle()).contains(Palette.BAD)));
+            });
+            return out;
+        });
+    }
+
+    /** A block of the balance sheet pressed. */
+    public void pressBlock(String key) throws Exception {
+        frame.act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && key.equals(n.getProperties().get(FinancesScreen.BLOCK))) at[0] = n; });
+            if (at[0] == null) throw new IllegalArgumentException("no block " + key);
+            click(at[0]);
+        });
+    }
+
+    /** The service band on show: its width, where each of its lines stands (the share of the take it is written for, and where it is drawn as a share of the width), and each mark likewise. */
+    public record Band(double width, List<double[]> lines, List<double[]> marks) { }
+
+    /** The band, or null where the hub draws none. */
+    public Band band() throws Exception {
+        return frame.read(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n.getProperties().containsKey(FinancesScreen.BAND)) at[0] = n; });
+            if (!(at[0] instanceof javafx.scene.layout.Pane band)) return null;
+            double w = band.getWidth();
+            List<double[]> lines = new ArrayList<>(), marks = new ArrayList<>();
+            for (Node k : band.getChildren()) {
+                if (k.getProperties().get(FinancesScreen.BAND_LINE) instanceof Double at1) lines.add(new double[] {at1, (k.getLayoutX() + ((javafx.scene.layout.Region) k).getWidth() / 2) / w});
+                if (k.getProperties().get(FinancesScreen.BAND_MARK) instanceof Double at2) marks.add(new double[] {at2, (k.getLayoutX() + ((javafx.scene.layout.Region) k).getWidth() / 2) / w});
+            }
+            return new Band(w, lines, marks);
+        });
+    }
+
+    /** The service band pressed: the card it stands in is the door to the position's Debt service page. */
+    public void pressBand() throws Exception {
+        frame.act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n.getProperties().containsKey(FinancesScreen.BAND)) at[0] = n; });
+            Node door = at[0];
+            while (door != null && door.getOnMouseClicked() == null) door = door.getParent();
+            if (door == null) throw new IllegalArgumentException("no door on the band");
+            click(door);
+        });
+    }
+
+    /** Every standing order's choices closed, without a press: the state a check starts a section from. */
+    public void closeStanding() throws Exception { frame.act(() -> frame.ui.financesScreen.standing = null); }
+
+    /** The standing orders' chips on show, in drawing order, by key (FinancesScreen.STANDING_*), with the words each says. */
+    public List<String[]> standingChips() throws Exception {
+        return frame.read(() -> {
+            List<String[]> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (PagePictures.shown(n) && n.getProperties().get(FinancesScreen.STANDING) instanceof String key && n instanceof Labeled l) out.add(new String[] {key, l.getText()});
+            });
+            return out;
+        });
+    }
+
+    /** A standing order's chip pressed. */
+    public void pressStanding(String key) throws Exception {
+        frame.act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && key.equals(n.getProperties().get(FinancesScreen.STANDING))) at[0] = n; });
+            if (at[0] == null) throw new IllegalArgumentException("no standing order " + key);
+            click(at[0]);
+        });
+    }
+
+    /** The page whose cards stand docked beside the panel, or null for none (PageDock.page()). */
+    public String docked() throws Exception { return frame.read(() -> frame.ui.frame.dock.showing() ? frame.ui.frame.dock.page() : null); }
+
+    /** How many cards stand docked beside the panel now. */
+    public int dockedCards() throws Exception { return frame.read(() -> frame.ui.frame.dock.showing() ? frame.ui.frame.dock.box.getChildren().size() : 0); }
+
+    /** Whether a card docked beside the panel has these words. */
+    public boolean dockSays(String part) throws Exception {
+        return frame.read(() -> {
+            boolean[] has = {false};
+            if (frame.ui.frame.dock.showing()) FrameBench.walk(frame.ui.frame.dock.box, n -> { if (n instanceof Labeled l && l.getText() != null && l.getText().contains(part)) has[0] = true; });
+            return has[0];
+        });
     }
 
     private static void click(Node n) {
