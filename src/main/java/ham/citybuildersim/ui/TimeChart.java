@@ -741,8 +741,7 @@ final class TimeChart extends VBox {
        the small chart when they come back.
        ===================================================================== */
 
-    /** The window's two boxes, typed to the month. */
-    /** Not private: ChartBench types into them. */
+    /** The window's two boxes, typed to the month. Not private: ChartBench types into them. */
     final javafx.scene.control.TextField fromBox = new javafx.scene.control.TextField(),
             toBox = new javafx.scene.control.TextField();
     /** What the boxes last showed, so leaving one untouched does not take the window off its range. */
