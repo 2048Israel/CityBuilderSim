@@ -1868,6 +1868,81 @@ java/javac/mvn refusal shims to prevent laptop fallback. It captures its
 controller PID and waits with a 7,200,000 ms timeout. No ALL suite/dry run
 is started by this authorization.
 
+### Final-model 80: hard PASS against WM2, 2026-12-02 22:45
+
+The authorized run `LQ2-main258` finishes on the box in 34.2 minutes,
+native and controller exit **0**. All **80/80** runs complete, 16 per
+policy, at their intended horizons: AUTO2 2400, ZERO_SLACK 2040, ZERO_HOT
+402, SHOCK 840, HIGH 720. There are 80 CSVs and 80 timing markers, no
+missing/short runs, and 64/64 paired policy comparisons. **M1/F1 pass all
+10 hard criteria**: every policy has zero failed/unread money-audit
+months and zero finding runs out of 16, as in the assigned baseline.
+
+Provenance: pushed model `bfc9e37da6d8182defd75f8542ff621f5890b111`,
+main `8b804ae18` (KPZ1/main 0.9.258), snapshot 2026-12-03T02:10Z,
+gatebox/OpenJDK 21.0.13. The explicit comparator is
+`docs/ensemble/0.9.255.md`, WM2's `611c8b39e`, not a rerun of main.
+Real `/home/jerus/cbs/main/data/earth-2.bin` (281,761,695 bytes) and
+`world-1.bin` (8,712,947 bytes) are present and named in the snapshot;
+there is no generated-data fallback or local model JVM. Owned Windows
+controller PID 3776 and launcher session 31123 close normally.
+
+Complete retained evidence is `target/ensemble/LQ2-main258/`: `score.md`,
+`summary.json`, `baseline.md`, `snapshot.txt`, `progress.txt`, the 80
+policy/seed CSVs, `logs/` and `times/`. Controller output/status is
+`target/LQ2-main258-ensemble.*`. The generated baseline is committed as
+`docs/ensemble/LQ2.md`; only its heading/intro version becomes `{next}`.
+Its fenced JSON, model commit, date, host, data paths and table remain
+unchanged.
+
+The full scored record is **22/26**, against WM2's **23/25**. H2 becomes
+non-vacuous and adds a scored row; these are different denominators.
+Rounded readings and every verdict follow; the baseline artifact retains
+all ranges, thresholds and per-seed information.
+
+| Measure | WM2 baseline | LQ2 bundle | Verdict baseline → bundle |
+|---|---|---|---|
+| M1/F1, five policies | All 10 pass, zero audits/findings | All 10 pass, zero audits/findings | PASS → PASS |
+| A1 AUTO2 annual inflation, in-band seeds | 2.68%, 13/16 | 3.09%, 7/16 | PASS → FAIL, info |
+| A2 longest high-inflation spell | 18 months | 24 months | FAIL → FAIL, info |
+| A3 deflation spell; final/peak people | 0 months; 99.82% | 0 months; 99.61% | PASS → PASS |
+| S1 ZERO_SLACK excess inflation | 2.87% | 3.30%, 16/16 within currency allowance | PASS → PASS |
+| H1 | Retired | Retired | RETIRED → RETIRED |
+| H2 recovery excess inflation | +0.53% | −1.74%, 13/16 below prior excess | VACUOUS → PASS, info |
+| K1 SHOCK peak index over twin | 18.04% | 18.00% | PASS → PASS |
+| K2 recovery inflation; twin excess | 2.41%; −0.40% | 3.09%; −0.31% | PASS → FAIL, info |
+| R1 HIGH excess inflation | −2.43% | −1.76% | PASS → PASS |
+| R2 HIGH unemployment difference | +0.35 percentage points | +0.31 percentage points | FAIL → FAIL, info |
+| R3 HIGH output difference | −2.42% | −1.60% | PASS → PASS |
+| T1 reaches 40k people; median month | 16/16; 640 | 16/16; 618 | PASS → PASS |
+| T2 AUTO2 ending people | 6.259m | 6.610m | PASS → PASS |
+| T2 ZERO_SLACK ending people | 4.229m | 4.687m | PASS → PASS |
+| T2 ZERO_HOT ending people | 12.72k | 10.55k | PASS → PASS |
+| T2 SHOCK ending people | 126.5k | 140.2k | PASS → PASS |
+| T2 HIGH ending people | 55.51k | 64.56k | PASS → PASS |
+
+★ Apply the README/contract's M1/F1-only batch rule: the hard verdict
+remains PASS, and the A1/H2/K2 informational verdict changes remain visible
+rather than being treated as new ship stops. No isolated arm is started
+on the unchanged hard batch verdict. These are bundle measurements; they
+do not identify separate LQ2/RB2 contributions. Fixed 2.5/13/149/39/447,
+all conservation/save laws and all score thresholds remain unchanged.
+
+The delegated lag assessment compares all 721 common monthly endpoints,
+m480–1200, using the same AUTO2 seeds 0–15. Fresh/base population medians
+are 15,566/16,915.5 at m480 (0.920221×), 34,093.5/32,844 at m600
+(1.038043×), 82,104.5/66,265 at m720 (1.239033×),
+229,563.5/186,648 at m960 (1.229927×), and 691,350/484,816.5 at m1200
+(1.426003×). The largest symmetric difference is **1.473869× at m1172**;
+no endpoint exceeds 1.5× or 2×. Under "Reading a lag" this difference is
+inconclusive; its mandatory 32-seed control threshold is not triggered.
+No mechanism is inferred or extra simulation launched.
+
+The ensemble and read-only helpers have finished. Commit the baseline and
+records, mail the M1/F1 and score verdict, then ask `LQ2 dry run?` because
+the metadata pick remains ALL. The later ALL dry run still needs explicit
+box go. The readiness marker remains provisional; no dry run has started.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's

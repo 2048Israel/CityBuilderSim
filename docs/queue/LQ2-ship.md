@@ -4,8 +4,9 @@ Acceptance restated by the orchestrator on 2026-12-02, cbs-bus
 the judge. Fixed 2.5 / 13 / 149 / 39 / 447, every conservation/save law and
 M1/F1 hard stops remain unchanged. The orchestrator cleared the P1 record
 mend at 5920ef344 as the review's SHIP (2026-12-02, cbs-bus 085511-224).
-The 80 against main's newest baseline awaits the orchestrator's box go;
-it and any required dry run remain outstanding.
+The authorized 80 against WM2's assigned 0.9.255 baseline is complete:
+80/80, native exit 0, M1/F1 all 10 PASS, zero audits/findings. The ALL
+dry run remains outstanding and awaits its separate box go.
 
 The completed common-window three-case median is VA/GDP 2.721931% and
 jobs/staffed 3.475393%, within 25% of BEA other retail's 3.29% and BLS's
@@ -57,11 +58,17 @@ CreditsCheck also passes, including live source/licence notices and the
 removed reserve preset's guards.
 Main 0.9.257/MWT2 at fda9674de is integrated; its map worker changes have
 no LQ2 interaction, and `--fast` passes. The assigned 80 comparison remains
-WM2's docs/ensemble/0.9.255.md, pending explicit box go.
+WM2's docs/ensemble/0.9.255.md.
 Main 0.9.258/KPZ1 plus records at 8b804ae18 is integrated; `--fast` passes,
 with no LQ2 model interaction. The orchestrator's 22:04 go authorizes the
-80 on the box against that WM2 baseline; its verdict is pending. The ALL
-dry run still needs its separate go.
+80 on the box against that WM2 baseline; it finished on bfc9e37da in
+34.2 minutes, hard PASS. The ALL dry run still needs its separate go.
+Scores are 22/26 against 23/25: A1 PASS→FAIL, H2 VACUOUS→PASS and K2
+PASS→FAIL are informational; the hard batch verdict stays PASS. Full
+baseline/provenance is docs/ensemble/LQ2.md, kept data/logs at
+target/ensemble/LQ2-main258/. The lag assessment peaks at 1.474× over
+m480–1200, below the README's 1.5× band. Notes retain all readings;
+no score, conservation/save law or M1/F1 stop was weakened.
 
 ## changelog
 
