@@ -168,8 +168,9 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
   NewGame) green before the merge (target/HF1-named4.txt).
 - The ALL pick (293) was running on the box when the laptop was taken; stopped. NEXT: on the orchestrator's go,
   `./batch-check.sh --pick` again (box), green or exit 3; then push and mail "HF1 mends at <commit>" with the review line
-  (saves: HistorySave.java) and the pick; then the stranger, the ensemble (brief says 0.9.247.md; main now has 0.9.255.md:
-  ask), "HF1 dry run?".
+  (saves: HistorySave.java) and the pick; then the stranger, the ensemble against docs/ensemble/0.9.255.md (the
+  orchestrator, 20:04: the newest, not the brief's 0.9.247.md), "HF1 dry run?".
+- 20:05 the laptop back; the pick reruns on the box on the orchestrator's go, about 22:15.
 
 ## Checks
 
