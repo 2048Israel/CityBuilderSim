@@ -64,7 +64,10 @@ public final class HomeLoan {
     public static final double INCOME_SIGMA = .35;
 
     /** The slack, in shares of the price, that lets a share such as 1 - .8 count as the .2 it means. */
-    private static final double TOLERANCE = 1e-12;
+    static final double TOLERANCE = 1e-12;
+
+    /** The rules a caller that names none is underwritten by: every CreditRules dial at its default, the constants above (HO4). Never moved. */
+    private static final CreditRules DEFAULT_RULES = new CreditRules();
 
     /* ===================== the annuity and the premium ===================== */
 
@@ -147,29 +150,35 @@ public final class HomeLoan {
                        double contractPayment, double stressPayment,
                        double gdsIncome, double tdsIncome, double cashIncome, double income) { }
 
-    /** The terms on which a cell's mean household buys an offer with one down share at the contract rate. */
+    /** The terms on which a cell's mean household buys an offer with one down share at the contract rate, under the default rules. */
     public static Tier tier(Buyer b, Offer o, double rate, double down) {
+        return tier(b, o, rate, down, DEFAULT_RULES);
+    }
+
+    /** ...under the city's rules (HO4): its amortization, stress test, GDS and TDS. The down share is the caller's (tiers() keeps to the minimum). */
+    public static Tier tier(Buyer b, Offer o, double rate, double down, CreditRules r) {
         Carry c = o.carry();
         double price = o.price();
+        int months = r.amortizationMonths();
         double base = price * (1 - down);
-        double premium = premiumRate(down, AMORTIZATION_MONTHS) * base;
+        double premium = premiumRate(down, months) * base;
         double loan = base + premium;
-        double contract = payment(loan, rate, AMORTIZATION_MONTHS);
-        double stress = payment(loan, rate + STRESS_ADD, AMORTIZATION_MONTHS);
-        double gds = gds(b, c, stress), tds = tds(b, c, stress), cash = cash(b, c, contract);
+        double contract = payment(loan, rate, months);
+        double stress = payment(loan, rate + r.stressAdd(), months);
+        double gds = gds(b, c, stress, r.gds()), tds = tds(b, c, stress, r.tds()), cash = cash(b, c, contract);
         double income = Math.max(gds, Math.max(tds, cash));
         return new Tier(down, (down + CLOSING_TAX) * price, loan, premium, insured(down),
                 contract, stress, gds, tds, cash, income);
     }
 
     /** The multiple of the cell's mean gross income at which the stressed payment and the counted carry are just the GDS share. */
-    private static double gds(Buyer b, Carry c, double stress) {
-        return b.gross() > 0 ? (stress + c.tax() + c.heat() + FEE_IN_GDS * c.fee()) / (GDS * b.gross()) : Double.POSITIVE_INFINITY;
+    private static double gds(Buyer b, Carry c, double stress, double share) {
+        return b.gross() > 0 ? (stress + c.tax() + c.heat() + FEE_IN_GDS * c.fee()) / (share * b.gross()) : Double.POSITIVE_INFINITY;
     }
 
     /** ...and, with the buyer's other debt payments, just the TDS share. */
-    private static double tds(Buyer b, Carry c, double stress) {
-        return b.gross() > 0 ? (stress + c.tax() + c.heat() + FEE_IN_GDS * c.fee() + b.otherDebt()) / (TDS * b.gross()) : Double.POSITIVE_INFINITY;
+    private static double tds(Buyer b, Carry c, double stress, double share) {
+        return b.gross() > 0 ? (stress + c.tax() + c.heat() + FEE_IN_GDS * c.fee() + b.otherDebt()) / (share * b.gross()) : Double.POSITIVE_INFINITY;
     }
 
     /** The multiple of the cell's mean take-home at which everything that must be paid in a month is just paid. */
@@ -177,26 +186,54 @@ public final class HomeLoan {
         return b.takeHome() > 0 ? (b.essentials() + contract + c.tax() + c.fee() + c.ownerCost() + c.parking()) / b.takeHome() : Double.POSITIVE_INFINITY;
     }
 
-    /** One tier per DOWN_TIERS step, in that order. */
+    /** One tier per DOWN_TIERS step, in that order, under the default rules. */
     public static Tier[] tiers(Buyer b, Offer o, double rate) {
+        return tiers(b, o, rate, DEFAULT_RULES);
+    }
+
+    /** ...under the city's rules: a step under its minimum down payment is bought as its first allowed step (CreditRules.firstTier()), as Terms strikes it. */
+    public static Tier[] tiers(Buyer b, Offer o, double rate, CreditRules r) {
         Tier[] t = new Tier[DOWN_TIERS.length];
-        for (int i = 0; i < t.length; i++) t[i] = tier(b, o, rate, DOWN_TIERS[i]);
+        int first = r.firstTier();
+        for (int i = 0; i < t.length; i++) t[i] = tier(b, o, rate, DOWN_TIERS[Math.max(i, first)], r);
         return t;
     }
 
-    /** What one price asks at one rate at each down payment step, the part of a tier no buyer changes: struck once a month for every cell that looks at it (AP11). */
+    /**
+     * What one price asks at one rate at each down payment step, the part of a tier no buyer changes: struck once a month for every cell that looks at it (AP11).
+     * Under the city's rules (HO4): a step under the minimum down payment asks what the first allowed step asks (CreditRules.firstTier()), so a
+     * household that reaches it reaches that step, and the walk (Walk.over(), the highest step of equal cuts) buys it there; GDS and TDS are the rules'.
+     */
     static final class Terms {
-        private static final double[] PREMIUM = new double[DOWN_TIERS.length];
-        static { for (int j = 0; j < PREMIUM.length; j++) PREMIUM[j] = premiumRate(DOWN_TIERS[j], AMORTIZATION_MONTHS); }
+        private static final double[] PREMIUM = premiums(AMORTIZATION_MONTHS);
         final double[] savings = new double[DOWN_TIERS.length], contract = new double[DOWN_TIERS.length], stress = new double[DOWN_TIERS.length];
+        /** The GDS and TDS shares the Needs of these terms are judged by. */
+        final double gds, tds;
 
         Terms(double price, double rate) {
+            this(price, rate, DEFAULT_RULES);
+        }
+
+        Terms(double price, double rate, CreditRules r) {
+            int months = r.amortizationMonths(), first = r.firstTier();
+            double[] premium = months == AMORTIZATION_MONTHS ? PREMIUM : premiums(months);
+            double add = r.stressAdd();
             for (int j = 0; j < DOWN_TIERS.length; j++) {
-                double base = price * (1 - DOWN_TIERS[j]), loan = base + PREMIUM[j] * base;
-                savings[j] = (DOWN_TIERS[j] + CLOSING_TAX) * price;
-                contract[j] = payment(loan, rate, AMORTIZATION_MONTHS);
-                stress[j] = payment(loan, rate + STRESS_ADD, AMORTIZATION_MONTHS);
+                int t = Math.max(j, first);
+                double base = price * (1 - DOWN_TIERS[t]), loan = base + premium[t] * base;
+                savings[j] = (DOWN_TIERS[t] + CLOSING_TAX) * price;
+                contract[j] = payment(loan, rate, months);
+                stress[j] = payment(loan, rate + add, months);
             }
+            gds = r.gds();
+            tds = r.tds();
+        }
+
+        /** The premium share of each DOWN_TIERS step over an amortization. */
+        private static double[] premiums(int months) {
+            double[] p = new double[DOWN_TIERS.length];
+            for (int j = 0; j < p.length; j++) p[j] = premiumRate(DOWN_TIERS[j], months);
+            return p;
         }
     }
 
@@ -213,7 +250,7 @@ public final class HomeLoan {
             this.b = b;
             savings = t.savings;
             for (int j = 0; j < income.length; j++)
-                income[j] = Math.max(gds(b, c, t.stress[j]), Math.max(tds(b, c, t.stress[j]), cash(b, c, t.contract[j])));
+                income[j] = Math.max(gds(b, c, t.stress[j], t.gds), Math.max(tds(b, c, t.stress[j], t.tds), cash(b, c, t.contract[j])));
         }
 
         private double share(int which, int j) {
@@ -245,7 +282,12 @@ public final class HomeLoan {
      * the households that could buy it at all are under a thousandth of the cell. An offer that fails is left out of a search.
      */
     public static boolean reachable(Buyer b, Offer o, double rate) {
-        return new Reach(b).any(new Needs(b, o.carry(), new Terms(o.price(), rate)));
+        return reachable(b, o, rate, DEFAULT_RULES);
+    }
+
+    /** ...under the city's rules. */
+    public static boolean reachable(Buyer b, Offer o, double rate, CreditRules r) {
+        return new Reach(b).any(new Needs(b, o.carry(), new Terms(o.price(), rate, r)));
     }
 
     /** A cell's reach: its 99.9th percentiles of savings and of income, struck once, so an offer is judged from them alone (a closed form is read only within a billionth of them). */
@@ -325,8 +367,13 @@ public final class HomeLoan {
      * share of the cell that can afford at least one offer, to rounding.
      */
     public static List<Region> regions(Buyer b, List<Offer> offers, double rate) {
+        return regions(b, offers, rate, DEFAULT_RULES);
+    }
+
+    /** ...under the city's rules (HO4). */
+    public static List<Region> regions(Buyer b, List<Offer> offers, double rate, CreditRules r) {
         Needs[] needs = new Needs[offers.size()];
-        for (int k = 0; k < needs.length; k++) needs[k] = new Needs(b, offers.get(k).carry(), new Terms(offers.get(k).price(), rate));
+        for (int k = 0; k < needs.length; k++) needs[k] = new Needs(b, offers.get(k).carry(), new Terms(offers.get(k).price(), rate, r));
         Partition p = new Partition(b, needs);
         List<Region> out = new ArrayList<>();
         for (int i = 0; i < p.size(); i++) {
