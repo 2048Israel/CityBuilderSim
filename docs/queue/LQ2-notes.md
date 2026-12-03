@@ -1943,6 +1943,27 @@ records, mail the M1/F1 and score verdict, then ask `LQ2 dry run?` because
 the metadata pick remains ALL. The later ALL dry run still needs explicit
 box go. The readiness marker remains provisional; no dry run has started.
 
+### Ensemble accepted; waiting for ALL dry go
+
+Mail `20261202-225052-380-orchestrator-01e2` reads the 80 PASS, explicitly
+accepting the hard 10/10 and the recorded A1/K2 informational changes.
+The verdict mail is `20261202-225015-763-LQ2-25a2`; the ALL dry-run
+request is `20261202-225015-855-LQ2-28db`. The baseline/full result was
+pushed at `6b13c4762`; a notes-only R3 label correction at `b96548c79`
+names its actual m660–720 inflation difference, with all numbers and the
+baseline unchanged.
+
+The orchestrator schedules LQ2's ALL dry run immediately after MSB1's
+current gate, approximately 23:40, and will mail **LQ2 dry go**. Merge
+main 0.9.259/MSB1 first when it lands. The estimate is not authorization
+to start. No control arms or new model runs are requested or started;
+all owned launchers/helpers are finished. Keep the provisional marker.
+Next: integrate that main, wait for the explicit dry go, then run
+`sh tools/gate.sh LQ2 --dry-run` with timeout at least 7,200 seconds and
+wait for `gate exit`. After the dry run change only notes and ship file;
+put its gate-run comment on the ship file's first line, validate known
+reds, and drop the readiness marker last in its own commit when ordered.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
