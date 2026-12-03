@@ -161,6 +161,7 @@ public class VaultMoneysCheck {
         goldIsRevalued();
         theSaveWithGold();
         goldInACity();
+        theFloor();
         out.printf("%nVaultMoneysCheck took %.1f s%n", (System.nanoTime() - start) / 1e9);
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -742,6 +743,108 @@ public class VaultMoneysCheck {
     /* =====================================================================
        7. IN A CITY
        ===================================================================== */
+
+    /**
+     * 13. THE FLOOR UNDER THE VAULT (UX22, docs/queue/UX22.md, "Two model changes"): a standing order to keep VaultFloor.MONTHS_CHOICES
+     * months of imports, spending at most a SHARE_CHOICES share of the treasury's cash a month. The rule on its own; then the step on a town
+     * between months, where its figures are known: under the floor it buys what the vault lacks, never past the share, through the exchange's
+     * Buy (the treasury's cash down by what it paid, the vault up by paid / rate, the journal's reserve purchase); never with the order off; and
+     * a town over the floor buys nothing. Then months played with the order standing, each one's audit closed.
+     */
+    static void theFloor() {
+        out.println("--- 13. the floor under the vault (UX22): it buys to the floor, never past the share, never with the order off ---");
+        int three = VaultFloor.MONTHS_CHOICES[1], six = VaultFloor.MONTHS_CHOICES[2];
+        double least = VaultFloor.SHARE_CHOICES[0], most = VaultFloor.SHARE_CHOICES[2];
+        same("off, the rule buys nothing", VaultFloor.buy(VaultFloor.MONTHS_CHOICES[0], most, 100, 0, 1e6), 0);
+        same("under the floor with cash to spare, it buys what the vault lacks", VaultFloor.buy(three, most, 100, 50, 1e6), three * 100.0 - 50);
+        same("...and never past the share of the cash", VaultFloor.buy(six, least, 100, 0, 1e4), least * 1e4);
+        same("at the floor it buys nothing", VaultFloor.buy(three, most, 100, three * 100.0, 1e6), 0);
+        same("...nor over it", VaultFloor.buy(three, most, 100, 1e5, 1e6), 0);
+        same("a treasury with no cash buys nothing", VaultFloor.buy(three, most, 100, 0, -5), 0);
+        same("...nor a city with no imports", VaultFloor.buy(three, most, 0, 0, 1e6), 0);
+        same("...nor on a figure that is not one", VaultFloor.buy(three, Double.NaN, 100, 0, 1e6), 0);
+        VaultFloor order = new VaultFloor();
+        assertTrue("a new city's order is off, at the default share", !order.isOn() && order.getMonths() == 0 && order.getShare() == VaultFloor.DEFAULT_SHARE);
+        if (WorldData.locate() == null) {
+            out.println("  world-1.bin not named (-D" + WorldData.PROPERTY + "=<path>) nor at " + WorldData.DATA_FILE + ": the city's part did not run");
+            return;
+        }
+        Game g = WorldMoneysCheck.town("vault-floor");
+        for (int m = 1; m <= 3; m++) WorldMoneysCheck.play(g);
+        ForeignAccounts fx = g.getForeignAccounts();
+        assertTrue("fixture: the town imports, and its vault is under six months of them (cover " + String.format("%.2f", fx.importCover()) + ")",
+                fx.monthlyImports() > 0 && fx.importCover() < six);
+
+        // Off: the step buys nothing.
+        double cash0 = g.getCash(), usd0 = fx.getReservesUsd();
+        g.buyToTheFloor();
+        assertTrue("with the order off the step buys nothing, and the getter says so", g.getVaultFloor().getBoughtThisMonth() == 0
+                && g.vaultFloorWouldBuy() == 0 && g.getCash() == cash0 && fx.getReservesUsd() == usd0);
+
+        // Under the floor, the share binding: six months at the least share.
+        g.setVaultFloor(six, least);
+        double want = g.vaultFloorWouldBuy(), cash = g.getCash(), usd = fx.getReservesUsd(), rate = fx.getRate();
+        double lacks = six * fx.monthlyImports() - fx.getReserves();
+        assertTrue("fixture: the order is six months at the least share, and what it lacks is past the share (" + String.format("%,.0f > %,.0f", lacks, least * cash) + ")",
+                g.getVaultFloor().getMonths() == six && g.getVaultFloor().getShare() == least && lacks > least * cash);
+        same("the getter is the rule on today's figures: the share of the cash", want, least * cash);
+        g.buyToTheFloor();
+        same("the step bought what the getter said", g.getVaultFloor().getBoughtThisMonth(), want);
+        same("...the treasury paid it", g.getCash(), cash - want);
+        near("...and the vault took it at the rate", fx.getReservesUsd() - usd, want / rate, 1e-12);
+
+        // Under the floor, the floor binding: three months at the most share, the vault a little under it.
+        Game h = WorldMoneysCheck.town("vault-floor-near");
+        for (int m = 1; m <= 3; m++) WorldMoneysCheck.play(h);
+        ForeignAccounts hx = h.getForeignAccounts();
+        double gap = Math.min(hx.monthlyImports() / 10, most * h.getCash() / 2);
+        double top = three * hx.monthlyImports() - hx.getReserves() - gap;
+        if (top > 0) h.buyForeignCurrency(top);
+        h.setVaultFloor(three, most);
+        double lack = three * hx.monthlyImports() - hx.getReserves();
+        assertTrue("fixture: the vault a little under three months, less than the share would allow (" + String.format("%,.2f < %,.2f", lack, most * h.getCash()) + ")",
+                lack > 0 && lack < most * h.getCash());
+        double wanted = h.vaultFloorWouldBuy();
+        same("the getter buys only what the vault lacks", wanted, lack);
+        h.buyToTheFloor();
+        near("...the step bought it, and the vault stands at the floor", hx.importCover(), three, 1e-9);
+        h.buyToTheFloor();
+        same("a town at the floor buys nothing more", h.getVaultFloor().getBoughtThisMonth(), 0);
+
+        // Over the floor: a vault bought past six months by hand, and the order at three buys nothing.
+        Game over = WorldMoneysCheck.town("vault-floor-over");
+        for (int m = 1; m <= 3; m++) WorldMoneysCheck.play(over);
+        ForeignAccounts ox = over.getForeignAccounts();
+        double past = six * ox.monthlyImports() - ox.getReserves();
+        if (past > 0) over.setCashForTest(over.getCash() + past);
+        if (past > 0) over.buyForeignCurrency(past);
+        over.setVaultFloor(three, most);
+        assertTrue("fixture: a vault past six months of imports (" + String.format("%.2f", ox.importCover()) + "), the order at three", ox.importCover() >= six - 1e-9);
+        same("over the floor the getter buys nothing", over.vaultFloorWouldBuy(), 0);
+        double before = over.getCash();
+        over.buyToTheFloor();
+        assertTrue("...and the step buys nothing", over.getVaultFloor().getBoughtThisMonth() == 0 && over.getCash() == before);
+
+        // Months played with the order standing: it buys within the share each month, the audit closes, and the cover rises.
+        double cover0 = fx.importCover(), life0 = g.getVaultFloor().getBoughtLife();
+        boolean audited = true, bought = false;
+        for (int m = 0; m < 3; m++) {
+            WorldMoneysCheck.play(g);
+            MoneyAudit.Result r = g.getLastMoneyAudit();
+            audited &= Math.abs(r.residual) <= MoneyAudit.CENT || r.relative() <= 1e-7;
+            bought |= g.getVaultFloor().getBoughtThisMonth() > 0;
+            out.printf("   month %d: the floor bought $%,.2fk, cover %.3f months, cash $%,.0fk%n", g.getMonth(),
+                    g.getVaultFloor().getBoughtThisMonth(), fx.importCover(), g.getCash());
+        }
+        assertTrue("played with the order standing, it bought in the month (the treasury's reserve purchases)", bought
+                && g.getVaultFloor().getBoughtLife() > life0);
+        assertTrue("...and every month's audit closed", audited);
+        g.setVaultFloor(0, least);
+        assertTrue("taken off, the order stands no more", !g.getVaultFloor().isOn() && g.vaultFloorWouldBuy() == 0);
+        WorldMoneysCheck.play(g);
+        same("...and the month buys nothing", g.getVaultFloor().getBoughtThisMonth(), 0);
+        out.printf("   the cover went from %.3f to %.3f months under the order%n", cover0, fx.importCover());
+    }
 
     static void inACity() {
         out.println("--- 7. in a city (the full file): Game hands the eight their rates; a city that never touches the mix holds only US$ ---");

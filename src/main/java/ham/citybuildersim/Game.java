@@ -17754,8 +17754,8 @@ public class Game {
         }
     }
 
-    /** The step: what the floor lacks, bought through the exchange's own path; nothing with the order off. */
-    private void buyToTheFloor() {
+    /** The step: what the floor lacks, bought through the exchange's own path; nothing with the order off. Package-private for VaultMoneysCheck, which strikes it on a known city between months. */
+    void buyToTheFloor() {
         vaultFloor.startMonth();
         if (!vaultFloor.isOn()) return;
         double want = vaultFloorWouldBuy();

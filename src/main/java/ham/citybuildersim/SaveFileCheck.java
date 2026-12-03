@@ -3283,6 +3283,40 @@ public class SaveFileCheck {
                         && beforeTheDial.getFundWithdrawal() == TreasuryFund.TRANSFER_RATE / TreasuryFund.YEAR_MONTHS
                         && beforeTheDial.getFund().getToRaise() == 0 && beforeTheDial.getFund().getTransferPaidLate() == 0
                         && beforeTheDial.getFund().getTransferDue() == drawing.getFund().getTransferDue());
+        /*
+         * THE FUND'S RULE AND THE FLOOR UNDER THE VAULT (UX22): the withdrawal's rule by name in the fund, and the floor's order and what it
+         * bought, {months, share, this month, since the city began}, at the top. A save from before them (format 68 had neither key) reads
+         * the share of worth and the order off: what the city did before - so no format bump (the old-saves rule).
+         */
+        drawing.setFundWithdrawalRule(TreasuryFund.WithdrawalRule.WHAT_IT_EARNS);
+        drawing.setVaultFloor(VaultFloor.MONTHS_CHOICES[2], VaultFloor.SHARE_CHOICES[2]);
+        drawing.setCashForTest(Math.max(drawing.getCash(), 1_000_000));
+        drawing.buyToTheFloor();
+        assertTrue("fixture: the fund pays what it earns, and the floor stands at six months and bought this month",
+                drawing.getFund().paysWhatItEarns() && drawing.getVaultFloor().getMonths() == VaultFloor.MONTHS_CHOICES[2]
+                        && drawing.getVaultFloor().getBoughtThisMonth() > 0);
+        assertTrue("saved with both", drawing.saveGame(9, "earns and a floor").ok);
+        Game earned = new Game(drawing.getGameFiles());
+        earned.loadGameSave(9);
+        assertTrue("the fund's rule crosses a save", earned.getFundWithdrawalRule() == TreasuryFund.WithdrawalRule.WHAT_IT_EARNS
+                && earned.getFund().getWithdrawalSteps() == drawing.getFund().getWithdrawalSteps());
+        assertTrue("...and the floor's order and what it bought", earned.getVaultFloor().getMonths() == drawing.getVaultFloor().getMonths()
+                && earned.getVaultFloor().getShare() == drawing.getVaultFloor().getShare()
+                && earned.getVaultFloor().getBoughtThisMonth() == drawing.getVaultFloor().getBoughtThisMonth()
+                && earned.getVaultFloor().getBoughtLife() == drawing.getVaultFloor().getBoughtLife());
+        com.google.gson.JsonObject unruled = com.google.gson.JsonParser
+                .parseString(Files.readString(drawing.getGameFiles().saveFile(9))).getAsJsonObject();
+        assertTrue("fixture: the save carries the rule in the fund and the floor at the top",
+                unruled.getAsJsonObject("fund").has("withdrawalRule") && unruled.has("vaultFloor"));
+        unruled.getAsJsonObject("fund").remove("withdrawalRule");
+        unruled.remove("vaultFloor");
+        Files.writeString(drawing.getGameFiles().saveFile(9), new com.google.gson.Gson().toJson(unruled));
+        Game beforeTheRule = new Game(drawing.getGameFiles());
+        beforeTheRule.loadGameSave(9);
+        assertTrue("...a save from before them reads the share of worth and the order off, nothing bought",
+                beforeTheRule.getFundWithdrawalRule() == TreasuryFund.WithdrawalRule.SHARE_OF_WORTH
+                        && !beforeTheRule.getVaultFloor().isOn() && beforeTheRule.getVaultFloor().getShare() == VaultFloor.DEFAULT_SHARE
+                        && beforeTheRule.getVaultFloor().getBoughtThisMonth() == 0 && beforeTheRule.getVaultFloor().getBoughtLife() == 0);
 
         /*
          * THE CITY'S OWN RATE AS THE MONTH LAST STRUCK IT (0.7.14). The debt
