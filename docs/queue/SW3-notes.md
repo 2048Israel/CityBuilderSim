@@ -2685,6 +2685,125 @@ and Stale; no fresh local validation is claimed before it. This run's
 source/base hashes, client output and exit are captured separately as
 `target/sw3/re-all-dry-*` and `target/SW3-redry.txt`.
 
+## Fresh ALL re-dry: green kept run
+
+The fresh box run is `/home/jerus/cbs/runs/cbs-gate-SW3-KQKptuDE`,
+copied home to
+`C:/Users/Jerus/AppData/Local/Temp/cbs-gate-SW3-KQKptuDE`.
+Its two input commits are branch
+`a7659218085f14124c26edf6fc5159c98f6e1f31` and Main
+`b04a86979ad4c78f7a910b4779af5f4e0121ffd5`.
+The gate reports exit 0 at 16:58:15 UTC on December 3; the client also
+exits 0 after returning the logs. The check suite finishes in 3,047
+seconds with exit 3, known red only. This is a fresh run; JA04NFzy is
+not reused. The gate-run comment is on the ship file's FIRST line.
+
+During the run, a fresh read-only integration helper verifies that the
+complete native merge delta equals the incoming Main patch after blob
+ids and line offsets are ignored. LQ2 changes luxury templates 69/70,
+their stock/coverage/input/output and margin; RB2 carries a positive
+withdrawal through the fund previews. Bank.HeldBooks adds nullable
+cityWeighted through its existing save boundary; absent weight keeps
+the re-derived legacy behavior, with DataSave/HistorySave and
+format/floor 68 unchanged. SW3's clock, signed preparation, growth,
+warrant and wire methods are preserved. HT1-H2 changes only its holder
+and Kept fixtures and their existing consumers. PowerPlanCheck is the
+reviewed `76c8dc84511e167a45c08ff168fe7a15d7cf30a6` blob, identical to
+20c561634, and the registry is Main plus exactly the approved SW6 row.
+The static report is `20261203-121641-845-SW3-redry-static-83ed`.
+This is source evidence. The accepted 80 remains source 130614d1d
+against baseline 0.9.255; no new merged 80 or equality against the
+newly present 0.9.266 baseline is claimed by this dry run.
+
+A separate read-only phase helper confirms compile PASS in 11 seconds,
+live AllChecks and actively updating harness logs, with 24.3 GiB
+available on the box; the quiet client is normal during the suite.
+Its report is `20261203-122115-598-SW3-dry-progress-0380`. Both helpers
+end without edits, workloads or signals. The parent waits through six
+bounded log-watch windows; their deadlines do not cancel the gate.
+Client native controller/timeout PIDs are 10736/41860; recorded box
+process/guardian PIDs are 2641002/2641003. All client/watch jobs end
+normally. No laptop JVM starts, and no tracked file or push changes
+the checked input while the dry runs. After its exit, the only tracked
+edits are these notes and the ship file.
+
+The final audit first waits at 83.2827% committed. Its admission guard
+completes at 79.5185%, sending one request; SW3-final-dry-audit finishes
+at 13:11:15 local time. During a check of the canonical 85% limit for a
+non-JVM helper, the parent ends only its captured pending-admission
+timeout PID 30648. The guard child completes naturally below 80%; no
+replacement helper or duplicate request is started. No JVM, game check
+or other session's process is started or stopped by that operation.
+
+The audit verifies all 1,068 SHA256 evidence entries, all 284 harness
+logs, checks.complete, the archived branch/Main commits and an empty
+new-reds/unnamed result. Actual suite time is 3,026 seconds: **284 run,
+267 passed, 17 known-red harnesses, 27 failed assertions, zero NEW**.
+The pick's 295 names are not the actual execution count. Its report is
+`20261203-131108-589-SW3-final-dry-audit-6e6e`.
+
+| Known harness | Assertions | Existing owner |
+|---|---:|---|
+| AutoBuildCheck | 1 | FS12 |
+| DenominationCheck | 8 | HCT1 |
+| ForeignDebtCheck | 1 | HT1-H3 |
+| GroundSkipCheck | 1 | LP-G2 |
+| HealthCheck | 3 | FS11 |
+| HousingDoorCheck | 1 | FS11 |
+| IssueCapCheck | 1 | HT1-H3 |
+| KeptCheck | 1 | HT1-H3 |
+| MapCheck | 1 | MSNC1 |
+| MonetaryCheck | 1 | RTS1 |
+| MoneyPagesCheck | 1 | KNC1 |
+| OilCheck | 1 | FS8 |
+| OrderDoorCheck | 1 | HT1-H3 |
+| PlanCheck | 1 | PW2-B |
+| PowerPlanCheck | 1 | SW6 |
+| RailDrawCheck | 1 | PW2-T |
+| RoadCheck | 2 | FS12 |
+
+These are existing registry classes, with only the explicitly retained
+SW6 obligation added by this batch. The played-city premises retain
+their owners: no new exemption or queue row is invented for this run.
+ForeignDebt's history is 81.18 against the fixture's greater-than-101.04
+separation, while live/reloaded values both remain 50.52. IssueCap has
+zero qualifying bids among 402 over-par sales. Health has 66/67 paying
+cells and the recorded fee exclusions; Monetary's later paid rents are
+0.03640720963 at 3% versus 0.03640438725 at 10%, with the asking-rent
+law passing. Denomination retains eight numerical comparisons under
+HCT1. Map has 1,198 road plots in three pieces, largest 1,135 with one
+joinable; MoneyPages retains 160/258 nodes with 98 made by the month.
+The complete figures and exact matched lines remain in the kept logs.
+
+PowerPlan's sole known line is whole-order 73 against prior mill 40.
+The independent native bound passes at 73; prefixes remain
+5/11/19/29/43/73, required fourth at 29, mill 42, zero service-short
+months. Every prefix law and all 28 section-9c OK assertions pass.
+ConstructionControlCheck, EssentialWorksCheck, WaterFirstCheck,
+WaterStaffCheck and PowerWiresCheck pass. The wire's 393 audits have
+worst error 5.15e-08, below its 0.000259 cent; water's 68 audits have
+worst error 2.68e-13 and zero drift. No tolerance is changed.
+
+ReloadCheck, ReadPathCheck and SaveFileCheck pass: 156,689 save numbers
+and 830,026 history numbers across 350 series match. LongPlaytest has
+no M1/F1 findings, audits every month, records 2,404 CBK audits and
+passes all six map reloads. No save, conservation or audit error is
+present. Maps regenerate in two seconds; Stale is zero firm/227 soft.
+Three SOFT timing results and seven OBSERVED assertions are not failed
+laws. The ship dry validation passes and would publish 0.9.267.
+
+Main advances after the checked input through UX27 records
+`9e6353de0` and `4d87cbb45`, changing only QUEUE.md and
+docs/queue/UX27.md. There is no code, data, check, publisher or registry
+delta from b04. The records-only ancestor advance is explicitly allowed
+by tools/gate-reuse.sh; the checked base remains b04, not a false claim
+to a later measured run. No post-dry merge or load of the kept run into
+this workspace is performed. The metadata validator passes, and the
+scratch publisher preview places SW5-SW7 at lines 127-129 before UI
+at 131. All helper and owned jobs end before the final marker commit;
+the gate-run line stays first and the marker is dropped last, in its
+own commit.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using

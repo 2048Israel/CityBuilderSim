@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-SW3-KQKptuDE -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — SW3, First works at opening and the site clock (with SW4) — 2026-12-03, ready, see docs/queue/SW3-notes.md
