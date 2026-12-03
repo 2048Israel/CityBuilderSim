@@ -1140,7 +1140,7 @@ public class CentralBankCheck {
         double price = ledger.marketValue(bond) * face / bond.getOustandingPrincipal();
         double unearned = bond.unaccretedOn(Debt.Holder.BANK, face);
         double bookBefore = ledger.bankPrincipal();
-        double m0Before = cb.m0();
+        double m0Before = cb.m0(), discountBefore = cb.getPaperDiscount();
         play(city);
         close("after one month the central bank holds QE_SPEED x 30% of it, at face",
                 cb.getPaperHeld(), face, 1e-6);
@@ -1156,8 +1156,12 @@ public class CentralBankCheck {
         close("...and its book on the bank's own sheet with it", bank.getCityBook(), ledger.bankPrincipal(), 1e-6);
         close("the bank booked its gain against what it carried the paper at",
                 bank.getPaperGains(), price - (face - unearned), 1e-6);
-        close("...and the central bank its own against face, into the month's profit",
-                cb.getPaperGains(), face - price, 1e-6);
+        // CBAC1: the central bank carries its paper at amortised cost, as the Fed does (its "unamortized premiums" and discounts on
+        // securities held outright): what it paid is its cost, and the premium or discount is earned off over the life.
+        close("...and the central bank booked nothing for what it bought: no gain or loss on paper",
+                cb.getPaperGains(), 0, 1e-6);
+        close("...its own discount the face less the price, less the month's step on it (CBAC1)",
+                cb.getPaperDiscount() - discountBefore, face - price - cb.getPaperAccreted(), 1e-6);
         double share = cb.getPaperHeld() / ledger.termPrincipal();
         close("compression(240) is the twenty-year premium times the share held over the share it is whole at",
                 ledger.compression(240),
@@ -1178,7 +1182,7 @@ public class CentralBankCheck {
         close("the coupon on its share arrived at the central bank", cb.getPaperCoupons(), coupon, 1e-6);
         assertTrue("...and was destroyed with the rest of what it took back",
                 cb.getPaperCoupons() > 0 && cb.getRetired() >= cb.getPaperCoupons());
-        double profit = cb.getWindowInterest() + cb.getAdvancesInterest() + cb.getPaperCoupons()
+        double profit = cb.getWindowInterest() + cb.getAdvancesInterest() + cb.getPaperCoupons() + cb.getPaperAccreted()
                 + cb.getPaperGains() - cb.getInterestOnReserves();
         close("the month's profit carries it", cb.monthProfit(), profit, 1e-9);
         double due = cb.getRemittanceDue();

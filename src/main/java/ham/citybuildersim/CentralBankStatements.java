@@ -250,20 +250,28 @@ public final class CentralBankStatements {
 
     /* ===================== THE HOLDINGS' LADDER ===================== */
 
-    /** One rung of the ladder: its words, what it holds there at face and at market, and the gain or loss between. */
-    public record Rung(String label, double face, double market, double gain) { }
+    /**
+     * One rung of the ladder: its words, what it holds there at face, what it carries it at (its face less its own discount, at
+     * amortised cost since CBAC1) and at market, and the gain or loss the market shows against what it carries.
+     */
+    public record Rung(String label, double face, double carried, double market, double gain) { }
 
-    /** Its holdings by months left (DebtManager.CENTRAL_BANK_LADDER), each at face and at market; then the whole book as a last rung, "Every piece". */
+    /**
+     * Its holdings by months left (DebtManager.CENTRAL_BANK_LADDER), each at face, as it carries it and at market; then the whole book
+     * as a last rung, "Every piece", whose gain is DebtManager.centralBankMarkGain()'s: the market less what it carries (CBAC1; the
+     * market less face until then, when it carried at face).
+     */
     public static List<Rung> ladder(DebtManager market) {
-        double[] face = market.centralBankLadder(false), value = market.centralBankLadder(true);
+        double[] face = market.centralBankLadder(false), value = market.centralBankLadder(true), carried = market.centralBankCarriedLadder();
         List<Rung> out = new ArrayList<>();
-        double f = 0, v = 0;
+        double f = 0, c = 0, v = 0;
         for (int k = 0; k < face.length; k++) {
-            out.add(new Rung(rungWords(k), face[k], value[k], value[k] - face[k]));
+            out.add(new Rung(rungWords(k), face[k], carried[k], value[k], value[k] - carried[k]));
             f += face[k];
+            c += carried[k];
             v += value[k];
         }
-        out.add(new Rung("Every piece", f, v, v - f));
+        out.add(new Rung("Every piece", f, c, v, v - c));
         return out;
     }
 

@@ -18853,6 +18853,7 @@ public class Game {
         dataSave.setPolicyRate(debtManager.getPolicyRate());
         dataSave.setPolicyAutopilot(debtManager.isAutopilot());   // the rule's hand on the dial (from R1d to OP1 a 1900 city's rule could be saved still waiting for its bank)
         dataSave.setPolicyRuleShadow(debtManager.heldRuleShadow());   // ...and where the rule has the rate, its shadow (ASH2; none while it does not hold the dial)
+        dataSave.setPolicyNeutral(debtManager.getNeutralEstimate());   // ...and the rule's neutral, the city's estimate (ASH2-N)
         // ...and what the autopilot aims at and the spread the dial stands at under a peg (XR2).
         dataSave.setPolicyAim(debtManager.getAim().name());
         dataSave.setPegSpread(debtManager.getPegSpread());
@@ -22962,6 +22963,8 @@ public class Game {
             // ...and where the rule has the rate (ASH2), after the hand: a save without one (older, or made after a hand-over
             // before the rule's first month) is the dial, set so whatever this game held before the load (REV-ASH2 P1-1).
             debtManager.setRuleShadow(loaded.getPolicyRuleShadow() != null ? loaded.getPolicyRuleShadow() : Double.NaN);
+            // ...and the rule's neutral (ASH2-N): a save from before opens it at NEUTRAL_RATE, whatever this game held before the load.
+            debtManager.setNeutralEstimate(loaded.getPolicyNeutral() != null ? loaded.getPolicyNeutral() : Double.NaN);
             // ...and what it aims at, and the spread under a peg (XR2): an older
             // save reads Inflation and none, the rule it was played under.
             debtManager.setAim(loaded.getPolicyAim());

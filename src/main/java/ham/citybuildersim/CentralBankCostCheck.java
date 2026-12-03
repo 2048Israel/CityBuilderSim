@@ -380,6 +380,44 @@ public class CentralBankCostCheck {
         return o;
     }
 
+    /** Where the central bank's line count stands in its saved array: thirteen slots, the year of revenue and fourteen more (CentralBank.toSaveArray()). */
+    static final int LINES_AT = 13 + CentralBank.REVENUE_MONTHS + 14;
+
+    /** The line CBAC1 added to CentralBank.Line, the enum's last (PAPER_ACCRETED), and the sheet, the last of CentralBank.Sheet (PAPER_PREMIUM). */
+    static final int CBAC1_LINES = 1, CBAC1_SHEETS = 1;
+
+    /**
+     * A save as main 0.9.256 wrote it, before CBAC1, made from one of this build's (CentralBankPaceCheck borrows it): the central
+     * bank's array without its last slot (its book's own discount), its line blocks a line short (PAPER_ACCRETED) and its year of
+     * sheets a sheet short in every month (PAPER_PREMIUM), each block led by the old count; and every line of paper with main's key
+     * for the central bank's discount, floored as main's was. Returns how many lines carried the key.
+     */
+    static int beforeCbac1(com.google.gson.JsonObject json) {
+        if (CentralBank.Line.values()[CentralBank.Line.values().length - 1] != CentralBank.Line.PAPER_ACCRETED
+                || CentralBank.Sheet.values()[CentralBank.Sheet.values().length - 1] != CentralBank.Sheet.PAPER_PREMIUM) {
+            throw new IllegalStateException("CBAC1's line and sheet are no longer the enums' last: beforeCbac1() cuts the wrong slots");
+        }
+        com.google.gson.JsonArray bank = json.getAsJsonArray("centralBank");
+        int lines = CentralBank.Line.values().length, sheets = CentralBank.Sheet.values().length;
+        bank.remove(bank.size() - 1);
+        int thisMonth = LINES_AT + 1, lastMonth = thisMonth + lines, sheetsAt = LINES_AT + 2 * lines + 2;
+        for (int r = CentralBank.SHEET_MONTHS - 1; r >= 0; r--) bank.remove(sheetsAt + 1 + r * sheets + sheets - 1);
+        bank.set(sheetsAt, new com.google.gson.JsonPrimitive(sheets - CBAC1_SHEETS));
+        bank.remove(lastMonth + lines - 1);
+        bank.remove(thisMonth + lines - 1);
+        bank.set(LINES_AT, new com.google.gson.JsonPrimitive(lines - CBAC1_LINES));
+        int keyed = 0;
+        for (com.google.gson.JsonElement e : json.getAsJsonArray("debts")) {
+            com.google.gson.JsonObject d = e.getAsJsonObject();
+            com.google.gson.JsonElement own = d.remove("centralBankCostDiscount");
+            if (own != null) {
+                keyed++;
+                d.add("centralBankDiscount", new com.google.gson.JsonPrimitive(Math.max(0, own.getAsDouble())));   // main's key, floored as main's was
+            }
+        }
+        return keyed;
+    }
+
     static void throughASave(Game city) throws Exception {
         out.println("\n--- 8. through a save: its own discount crosses to the bit; an old save carries its paper at face, and buys at cost from then on ---");
         CentralBank cb = city.getCentralBank();
@@ -403,17 +441,12 @@ public class CentralBankCostCheck {
         com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(Files.readString(files.saveFile(3))).getAsJsonObject();
         com.google.gson.JsonArray bank = json.getAsJsonArray("centralBank");
         if (!fixture("fixture: the save carries the central bank's array", bank != null && bank.size() > 0)) return;
-        bank.remove(bank.size() - 1);
-        int keyed = 0;
-        for (com.google.gson.JsonElement e : json.getAsJsonArray("debts")) {
-            com.google.gson.JsonObject d = e.getAsJsonObject();
-            com.google.gson.JsonElement own = d.remove("centralBankCostDiscount");
-            if (own != null) {
-                keyed++;
-                d.add("centralBankDiscount", new com.google.gson.JsonPrimitive(Math.max(0, own.getAsDouble())));   // main's key, floored as main's was
-            }
-        }
-        if (!fixture("fixture: ...and its lines the key (" + keyed + " of them)", keyed > 0)) return;
+        int whole = bank.size();
+        int keyed = beforeCbac1(json);
+        if (!fixture("fixture: ...cut to main's width: a line short in each month's block, a sheet short in each of the year's, its last slot gone",
+                bank.size() == whole - 2 - CentralBank.SHEET_MONTHS - 1
+                        && bank.get(LINES_AT).getAsInt() == CentralBank.Line.values().length - CBAC1_LINES)) return;
+        if (!fixture("fixture: ...and its lines main's key (" + keyed + " of them)", keyed > 0)) return;
         Files.writeString(files.saveFile(4), json.toString());
         Game old = reload(city, 4);
         if (!fixture("fixture: the old save loads, at the month it was saved", old.getLoadFailure() == null && old.getMonth() == savedMonth)) return;
@@ -426,7 +459,11 @@ public class CentralBankCostCheck {
         close("...its face the lines'", ocb.getPaperHeld(), savedFace, 1e-6 * Math.max(1, savedFace));
         Map<Debt, Double> faceIn = new HashMap<>();
         for (Debt d : old.getDebtManager().getDebt()) if (!d.isForeign() && d.centralBankPrincipal() > 0) faceIn.put(d, d.centralBankPrincipal());
+        // Its book held still a month, runoff only and nothing to aim at, so the lines it carries at face are not traded.
+        ocb.holdingsRules().set(HoldingsRules.Dial.QT_MODE, HoldingsRules.QT_RUNOFF);
+        ocb.setTargetShare(0);
         play(old);
+        ocb.holdingsRules().set(HoldingsRules.Dial.QT_MODE, HoldingsRules.QT_SELL);
         int atFace = 0;
         boolean stepped = false;
         for (Map.Entry<Debt, Double> e : faceIn.entrySet()) {

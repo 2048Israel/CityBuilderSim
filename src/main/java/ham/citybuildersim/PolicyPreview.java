@@ -667,7 +667,7 @@ public final class PolicyPreview {
         DebtManager m = g.getDebtManager();
         PriceIndex px = g.getPriceIndex();
         double target = m.getInflationTarget();
-        return new RuleAt(step, DebtManager.aimWords(target, step), DebtManager.ruleRate(target, target, step),
+        return new RuleAt(step, DebtManager.aimWords(target, step), m.ruleRateAt(target, step),   // on the city's neutral (ASH2-N)
                 px.hasRate() ? m.advisedPolicyRate(px.ruleInflation(), step) : Double.NaN);
     }
 }

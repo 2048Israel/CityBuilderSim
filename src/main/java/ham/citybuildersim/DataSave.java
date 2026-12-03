@@ -2341,6 +2341,15 @@ public class DataSave implements Cloneable {
     public Double getPolicyRuleShadow()            { return policyRuleShadow; }
 
     /**
+     * The rule's neutral, the city's estimate (ASH2-N; DebtManager.getNeutralEstimate()): the neutral nominal rate at the
+     * default target. Null on an older save, which opens it at DebtManager.NEUTRAL_RATE, the fixed neutral it was played under.
+     */
+    private Double policyNeutral;
+
+    public void setPolicyNeutral(double neutral) { this.policyNeutral = Double.isFinite(neutral) ? neutral : null; }
+    public Double getPolicyNeutral()             { return policyNeutral; }
+
+    /**
      * What the autopilot aims at (XR2; DebtManager.Aim), by name. Null on an
      * older save, which reads Inflation: the rule it was played under.
      */

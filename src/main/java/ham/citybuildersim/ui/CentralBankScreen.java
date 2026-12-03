@@ -634,8 +634,9 @@ final class CentralBankScreen {
         return card(cardHead(Icons.SAFE, Palette.MONEY, "ITS PAPER, BY WHEN IT MATURES",
                 "Every piece of the city's paper it holds, grouped by the months it has left. At face is what the treasury owes it; "
                         + "at market is what the market would pay for its share today, on the curve as it stands, so a piece "
-                        + "that pays less than today's rates is worth less than face. The gain or loss is the one less the "
-                        + "other, below nothing in red. Nothing here is booked: the central bank carries its paper at face.",
+                        + "that pays less than today's rates is worth less than face. The gain or loss is what the market would "
+                        + "pay less what the central bank carries it at, below nothing in red: it carries its paper at amortised "
+                        + "cost, its face and the premium it paid over face earned off over the paper's life. Nothing here is booked.",
                 BankScreen.quiet(unit.rounded())), Kept.scope("table", () -> ladderTable(rungs, unit)));
     }
 

@@ -1,29 +1,117 @@
 # CBAC1 notes (with ASH2-N): the central bank's paper at amortised cost; the rule's own neutral rate
 
 Builder: Claude (Opus), headless, batch/CBAC1 cut from origin/main 2323f9252 (0.9.256). Briefs: `docs/queue/BPM1-notes.md` (call 4,
-section 2) and `docs/queue/ASH2-N.md`.
+section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
-## Where it stands (16:20 12-02, laptop going offline until 21:30)
+## Where it stands (21:10 12-02)
 
-WIP commit, NOT COMPILED YET. The CBAC1 model is written; nothing run.
+CBAC1's model, harness and restatements are written; CentralBankCostCheck, HoldersCheck, BondPremiumCheck and CallCheck are
+green, and CentralBankPaceCheck's and CentralBankStatementCheck's reds (the old law named) are restated. ASH2-N is written
+(below) with NeutralRateCheck; the set naming both is running. Next: the reds, `--pick`, `--fast`, CentralBankCheck alone and
+last, the provisional ship file and the "mends at" mail. The AUTO2 figures come from the 80's AUTO2 runs on the box, on the go.
 
-- `Debt`: the central bank's own discount renamed `centralBankCostDiscount` (old saves read nothing: carried at face, the figure
-  they carried it at; no conversion), signed in `setDiscount`, `reopenForCentralBank`, `addOnForCentralBank`; `bankStep()` generalised
-  to `holderStep(own, face)`; `centralBankAccrete()` steps it by the interest method (the straight-line line dropped from `accrete()`).
-- `DebtManager`: `accretedForCentralBank` (struck beside the bank's in `processAllDebts()`), `centralBankUnearnedDiscount()`,
-  `centralBankMarkGain()` against carrying.
-- `CentralBank`: `paperDiscount` (signed, saved as the last slot), `buyPaper` books nothing, `sellPaper(price, face, own)` and
-  `paperBoughtBack(price, face, own)` against carrying (2-arg overloads pro rata), `takeAccretion(step)` into `paperAccreted`
-  (in `monthProfit()`), `Line.PAPER_ACCRETED` and `Sheet.PAPER_PREMIUM` appended, `totalAssets()` at carrying, redenominate.
-- `Game`: the open-market operation and the households'/firms'/world's purchases through `Debt.sell()` at cost; the sale passes the
-  central bank's own; `callLine` passes its own; `centralBank.takeAccretion(...)` after `bank.takeDiscount(...)`.
-- `CentralBankStatements`: the accretion line and the premium line; `ui/CentralBankScreen` words (bookCard, sheetRatios) only.
-- `HoldersCheck` 593 and `ScaleCheck` 2076: the renamed key.
+## 1. The cause, on main (0.9.256, 2323f9252)
 
-## Next steps
+Main's central bank carried its paper at face and booked what it paid over face as a loss on paper the month it bought
+(`CentralBank.buyPaper()`: `paperGains -= price - face`). A probe on a copy of main (`target/cbac1/probe/CbacProbe.java`, not
+committed): HoldersCheck's reopening town (`reopeningFixture(label, false, PREMIUM_RISE)`), the rates taken back down four points,
+then the dial at 30%. **At m64 it bought $47.560865k of face for $48.918353k, a premium of $1.357488k. That month's gains on paper
+were -$1.357488k, the whole premium**, beside coupons of $0.153582k and reserves' interest of $2.196641k: a struck loss of
+-$3.400547k, all of it carried, its equity $509.681811k to $506.281264k. Its lines' own discount, $0.215801k, was booked nowhere
+(main's line carried the bank's discount passed across, not the central bank's cost). The same probe on this tree: gains $0, the
+month's step -$0.003885k, the struck loss -$2.046944k, equity $507.634867k, the lines' own -$1.353603k (-1.357488 + 0.003885).
+CentralBankCostCheck's own town (the builders' rule off, as HoldersCheck's main has it) bought $7.570913k for $7.646206k at m64;
+main would have struck -$1.904883k that month, this tree -$1.829802k.
 
-1. Compile; reproduce on main first (a fixture: HoldersCheck.reopeningFixture, rates down PREMIUM_RISE, the dial up: the month's
-   paperGains = -premium on main), then the new harness `CentralBankCostCheck` (sections planned: the purchase, the interest method,
-   maturity at par, a sale, a discount and a call, the other purchase paths, money/audit, save and old save, the held pair, statements).
-2. Restate the checks that assert the old mark (run CentralBankCheck last, ~70 min).
-3. ASH2-N: the neutral real rate as a bounded, slow estimate (design not started; replays need the box on the orchestrator's go).
+## 2. The real law
+
+The Federal Reserve carries its securities held outright at amortised cost: face, plus "unamortized premiums" and less
+"unamortized discounts", amortised on an effective-interest basis over the life (the H.4.1 release, table 1's lines; the Fed's
+annual financial statements, note on SOMA securities). IFRS 9's effective interest rate and ASC 310-20-35-18 are the same method:
+a premium or discount is a yield adjustment from the date of purchase, not a gain or loss; a premium on a callable bond is amortised
+to the first call (ASC 310-20-35-33), the case BPM1 already wrote for the commercial bank. A sale or a call books its gain against
+the carrying amount.
+
+## 3. What changed
+
+- `Debt`: the central bank's own discount is `centralBankCostDiscount` (★ renamed from `centralBankDiscount`: an old save's key is
+  not read, so an old save's paper is carried at face, the figure it carried it at, with no conversion code and no format bump),
+  signed in `setDiscount`, `reopenForCentralBank`, `addOnForCentralBank` and `sell()`; `bankStep()` generalised to
+  `holderStep(own, face)`; `centralBankAccrete()` steps it by the interest method (the straight-line line on it dropped from
+  `accrete()`).
+- `DebtManager`: `accretedForCentralBank`, struck beside the bank's in `processAllDebts()`; `centralBankUnearnedDiscount()`;
+  `centralBankMarkGain()` against what it carries; `centralBankCarriedLadder()` for the ladder.
+- `CentralBank`: ★ `paperDiscount`, signed, its book's own discount held beside the lines' (the held pair, as the bank's
+  unearned discount is), saved as the array's last slot; `buyPaper` books nothing; `sellPaper(price, face, own)` and
+  `paperBoughtBack(price, face, own)` against carrying (two-argument forms pro rata to the book); `takeAccretion(step)` into
+  ★ a line of its own, `Line.PAPER_ACCRETED`, in `monthProfit()`; ★ `Sheet.PAPER` stays at face with `Sheet.PAPER_PREMIUM` beside it
+  (the H.4.1's shape: face, then the unamortized premiums and discounts); `totalAssets()` at carrying; `redenominate()`.
+- `Game`: the open-market operation and the households', businesses' and world's purchases through `Debt.sell()` at cost, the
+  sale passing the central bank's own; `callLine` passes its own; `centralBank.takeAccretion(...)` after `bank.takeDiscount(...)`.
+- `CentralBankStatements`: the step's income line, the premium's sheet line, the mark and ★ the ladder's gain against what it
+  carries (the ladder gains a `carried` column in its record; the screen's columns are unchanged). `ui/CentralBankScreen`: words and
+  the figure the ratio and the book card read (`getPaperCarried()`), and the ladder card's sentence, which said "the central bank
+  carries its paper at face". No redraw.
+- `LongPlaytest`: the held pair joins its monthly audit beside the face pair.
+
+## 4. The checks
+
+**CentralBankCostCheck** (new), ten sections, every one on a fixture of its own in scratch: the purchase books nothing (red on
+main: the probe's figures); the interest method struck apart (the treasury's own solver, `Debt.effectiveRateOf`) agrees to 1.7e-15,
+the yield level to 2.7e-15 over 21 months, the first step -0.006351 against straight-line's -0.006516; a two-year line carried to its
+face exactly, the steps summing to the premium; a sale against carrying (gain $0.336162k where against face it would be $0.603769k:
+the premium it still carried counted again); a discount accreting and a call booking the unearned $0.485748k; every purchase path
+alone and the played city's (the bank's, the households', the world's); a save to the bit and an old save at face; the statements
+under a cent; 58 months each holding the audit, the remittance and the held pair (worst gap 7.1e-15).
+
+Restated to the real law (they asserted the mark against face by name):
+- CentralBankCheck 11: "...and the central bank its own against face" is now nothing booked and its own discount the face less the
+  price less the step; 12's profit sum carries the step.
+- HoldersCheck 4: "...its gain against face in the month's profit" the same.
+- CentralBankStatementCheck 5: each rung's gain against what it carries, and the mark against `getPaperCarried()`.
+- HoldersCheck and ScaleCheck's lists of Debt's save keys: the renamed key.
+
+## 5. ASH2-N: the rule's own neutral (★)
+
+**The finding, restated on 0.9.255.** The brief's figures are main 0.9.224's replays (before ASH2's smoothing and core): 4.28%
+outside the floor's months at a 2.10% real rate, the rule's neutral 1% real. Main 0.9.255's baseline (`docs/ensemble/0.9.255.md`)
+still has AUTO2's A1 at 2.68% [2.11% to 4.53%], the dial averaging 5.43% and at 0% in 0.95% of months: the floor's spells are now
+rare, so the bias shows in A1 itself.
+
+**The reality.** Taylor's 1993 rule took a 2% real rate; no central bank holds its neutral fixed. The FOMC revises its longer-run
+rate at every Summary of Economic Projections (its median 4.25% in January 2012, 2.5% by 2019: 1.75 points in seven years), and
+the New York Fed re-estimates Holston, Laubach and Williams' r* each quarter. A rule on a neutral under the economy's runs inflation
+over target for good, and a bank that saw it would raise its estimate.
+
+**What was built (`DebtManager`, the banner "the rule's own neutral").** ★ The evidence is the rule's own miss: the estimate is held
+as the neutral nominal at the default target (`neutralEstimate`, opening at `NEUTRAL_RATE`, so the opening is the fixed rule to the
+bit), and each month `ruleMonth()` sets the dial and then moves it `NEUTRAL_LEARNING` (1/120) of the miss the rule answered
+(`answeredMiss()`: the core less its aim past the band, Standard's whole gap under a loose bank's aim). It is the integral term a
+lasting miss asks for: at a steady state the miss is nothing, which is the rule settling on its aim whatever the economy's neutral.
+A fixed neutral's steady miss is its error over (phi - 1), so the estimate closes on the true neutral with a time constant of
+(phi - 1)/`NEUTRAL_LEARNING`, sixty months; at main's 2.3-point miss it moves 0.23 points a year, about the FOMC's pace above.
+★ After the dial, so `ruledDial()` stays the month's own to the bit and the month's evidence moves next month's rule.
+★ It holds still where the miss is not the neutral's: the rule's advice at or past a stop of the dial (the floor, the cap), a
+mix's month (the currency's term in the dial: `extra != 0`), and every month the rule does not hold the dial (`ruleMonth()` is
+not called). ★ Bounded, real, between `NEUTRAL_REAL_FLOOR` (0) and `NEUTRAL_REAL_CEILING` (4%, twice Taylor's 2% and twice the
+replays' 2.1%: a bound, not a figure from the world). The static three-argument `ruleRate()` stays the fixed rule (CentralBankCheck's
+oldRule() cases read it); a four-argument form takes the neutral; the instance forms, `advisedPolicyRate()`, `neutralRate()` and
+a new `ruleRateAt()` (the Policy tab's preview, `PolicyPreview.ruleAt()`) read the estimate. ★ One neutral: the lean's yardstick
+(`holdingPath()`), the home market's rate move (`HomeMarket`) and the Policy tab's words read it; `Bank.CARD_SPREAD` keeps the
+constant (a calibration of the card rate at the old neutral, not the rule). The market's two path caches key on it. Saved
+(`DataSave.policyNeutral`); a save from before opens it at `NEUTRAL_RATE`, also into a game already playing.
+
+**What it costs, said plainly.** On target the rule has less room over the floor than a rule running inflation two points over:
+in NeutralRateCheck's bare economy a fall in its neutral that the fixed rule (settled at 4.8%) rides out sends the on-target rule
+to the floor, and the estimate falls a little on the way down (the misses under target before the floor). That is the target's
+cost, not the estimate's; the freeze keeps the spell shorter than a bank that learned at the floor. The played economy's floor
+share is the ensemble's to show (AUTO2's "share of months at 0%" and A3).
+
+## For the manual
+
+- The central bank carries the city's paper at amortised cost, as the Federal Reserve does: what it pays over face is not a loss the
+  month it buys, but a premium earned off over the paper's life by the interest method; a discount is earned the same way. Its
+  balance sheet shows the paper at face and the premium not yet amortised beside it; its income statement has a line for the month's
+  amortisation; a sale or a call books its gain against what it carried the paper at.
+- (ASH2-N) The rate rule's neutral rate is the city's own estimate, revised slowly as inflation runs over or under the target under
+  the rule, and bounded.

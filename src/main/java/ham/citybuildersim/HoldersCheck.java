@@ -822,7 +822,7 @@ public class HoldersCheck {
         city.strikeTheCurve();   // the expectations the top will strike first (CD1)
         double expectedPrice = ledger.marketValue(bond) * fromHouseholds / bond.getOustandingPrincipal();
         double hhBefore = bond.householdPrincipal(), cellsBefore = hb.totalPaper();
-        double m0Before = cb.m0();
+        double m0Before = cb.m0(), discountBefore = cb.getPaperDiscount();
         MoneyAudit.Result r = play(city);
         assertTrue("fixture: the desk bought none of the households' paper that month",
                 bank.getPaperBoughtFromHouseholds() == 0);
@@ -834,8 +834,10 @@ public class HoldersCheck {
         close("...the cells' paper by the same, pro rata", cellsBefore - hb.totalPaper(), fromHouseholds, 1e-6);
         close("...onto its own book, at face", cb.getPaperHeld() - heldBefore, fromBank + fromHouseholds, 1e-6);
         close("it paid them the curve's market value", cb.getBoughtFromHouseholds(), expectedPrice, 1e-6);
-        close("...its gain against face in the month's profit", cb.getPaperGains(),
-                fromBank + fromHouseholds - cb.getBoughtPaper(), 1e-6);
+        // CBAC1: at its cost, its paper at amortised cost: nothing booked the month it buys, the premium or discount its own.
+        close("...nothing booked for it: no gain or loss on paper", cb.getPaperGains(), 0, 1e-6);
+        close("...its own discount the face less what it paid, less the month's step", cb.getPaperDiscount() - discountBefore,
+                fromBank + fromHouseholds - cb.getBoughtPaper() - cb.getPaperAccreted(), 1e-6);
         assertTrue("the money it made for them is declared: the audit closes",
                 Math.abs(r.residual) <= MoneyAudit.tolerance(r.moved()));
         assertTrue("...and M0 moved by exactly the money made, the audit's MONEY lines the same",
