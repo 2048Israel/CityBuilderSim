@@ -1,4 +1,4 @@
-# StudentHousehold.java - 64 lines · 11 methods · 1 constants · model
+# StudentHousehold.java - 63 lines · 11 methods · 1 constants · model
 
 `ham/citybuildersim/StudentHousehold.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -29,7 +29,7 @@
 
 **Uses:** [Household](Household.md) (1), [PayTier](PayTier.md) (1)
 
-**Used by (10):** [EducationCheck](EducationCheck.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [Offending](Offending.md), [OutsideCheck](OutsideCheck.md)
+**Used by (11):** [EducationCheck](EducationCheck.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [Offending](Offending.md), [OutsideCheck](OutsideCheck.md), [PolicyOpenCheck](PolicyOpenCheck.md)
 
 ## Constants
 
@@ -47,7 +47,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 29 | 36 | **type** `public class StudentHousehold extends Household` | Full-time students, as one ledger. |
+| 29 | 35 | **type** `public class StudentHousehold extends Household` | Full-time students, as one ledger. |
 | 35 | 1 | `void setMoneyUnitSource(java.util.function.DoubleSupplier source)` |  |
 | 37 | 3 | `public StudentHousehold()` |  |
 | 41 | 1 | `public PayTier tier()` |  |
@@ -57,6 +57,6 @@
 | 45 | 1 | `public int size()` |  |
 | 47 | 1 | `public String label()` |  |
 | 48 | 1 | `public String key()` |  |
-| 56 | 6 | `protected double fundShortfall(double still, double disposablePer)` | The student loan: whatever is still short, from the treasury, at no interest while they study. |
-| 63 | 1 | `protected double planningRoom()` |  |
+| 55 | 6 | `protected double fundShortfall(double still, double disposablePer)` | The student loan: whatever is still short, from the treasury, at no interest while they study. |
+| 62 | 1 | `protected double planningRoom()` |  |
 
