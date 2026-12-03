@@ -2,7 +2,7 @@
 
 Generated 2026-12-03 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**295 harness files, 36,282 labelled assertions.** AllChecks runs 295 of them.
+**295 harness files, 36,306 labelled assertions.** AllChecks runs 295 of them.
 
 ## Which harnesses read which class
 
@@ -29,7 +29,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BankRulesPane](map/BankRulesPane.md) | **none** |
 | [BankScreen](map/BankScreen.md) | **none** |
 | [BoatSchedule](map/BoatSchedule.md) | FreightViewCheck, LongPlaytest, MapCheck, PartnerCallsCheck, PortCheck, QuayCraneCheck, ReadPathCheck |
-| [BondMarket](map/BondMarket.md) | BankFailureCheck, BondCheck, BorrowCheck, CapitalGainsCheck, CurveCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, HoldersCheck, IssueCapCheck, KeptCheck, LandCheck, LongPlaytest, MapCheck, MortgageCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, StepsCheck |
+| [BondMarket](map/BondMarket.md) | BankFailureCheck, BondCheck, BorrowCheck, CapitalGainsCheck, CurveCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, HoldersCheck, IssueCapCheck, KeptCheck, LandCheck, LargeExposureCheck, LongPlaytest, MapCheck, MortgageCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, StepsCheck |
 | [BookDesk](map/BookDesk.md) | DebtExchangeCheck, DeskCheck, FinancesPanelCheck, ReadPathCheck |
 | [BooksBench](map/BooksBench.md) | BooksPanelCheck |
 | [BorrowBench](map/BorrowBench.md) | BorrowScreenCheck |
@@ -101,7 +101,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Consumption](map/Consumption.md) | BasketYearCheck, ConsumptionCheck, ForeignCheck, PriceLevelCheck |
 | [CopperMining](map/CopperMining.md) | BuildCardCheck, BuildingDataCheck, CopperMiningCheck, CopperRefiningCheck, GdpCheck, GroundInputCheck, HistoricalRecipeCheck, IndustryViewCheck, PowerDrawCheck, SulphideLeachCheck |
 | [CopperRefining](map/CopperRefining.md) | BuildCardCheck, BuildingDataCheck, CopperBufferCheck, CopperRefiningCheck, GdpCheck, IndustryViewCheck, LongPlaytest, MaterialsCheck, PowerDrawCheck, ReadPathCheck, SaveFileCheck, SulphideLeachCheck, UndemandedFeedCheck |
-| [CorporateBond](map/CorporateBond.md) | BankFailureCheck, BondCheck, CapitalFlowCheck, CapitalGainsCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, KeptCheck, KeptTimingCheck, LongPlaytest, ReadPathCheck, SaveFileCheck |
+| [CorporateBond](map/CorporateBond.md) | BankFailureCheck, BondCheck, CapitalFlowCheck, CapitalGainsCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, KeptCheck, KeptTimingCheck, LargeExposureCheck, LongPlaytest, ReadPathCheck, SaveFileCheck |
 | [CpiCoverageFinding](map/CpiCoverageFinding.md) | MonetaryCheck |
 | [CpiReferenceFinding](map/CpiReferenceFinding.md) | **none** |
 | [Credits](map/Credits.md) | CreditsCheck, PackagingCheck |
@@ -303,7 +303,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [OldMetal](map/OldMetal.md) | BankCheck, BuildCardCheck, BuildingStackCheck, CapitalFlowCheck, CopperBufferCheck, CopperRefiningCheck, DistressBleedCheck, IndustryViewCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, PowerDrawCheck, ReadPathCheck, SaveFileCheck, UndemandedFeedCheck |
 | [OpeningBench](map/OpeningBench.md) | OpeningPoliciesCheck |
 | [OpeningPolicies](map/OpeningPolicies.md) | **none** |
-| [OrderBook](map/OrderBook.md) | BankCheck, BankFailureCheck, BondCheck, CapitalGainsCheck, ExchangeCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, HistoryCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OrderBookCheck, OwnerCheck, ReadPathCheck, SaveFileCheck, ShortSellingCheck |
+| [OrderBook](map/OrderBook.md) | BankCheck, BankFailureCheck, BondCheck, CapitalGainsCheck, ExchangeCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, HistoryCheck, KeptCheck, LargeExposureCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OrderBookCheck, OwnerCheck, ReadPathCheck, SaveFileCheck, ShortSellingCheck |
 | [OreView](map/OreView.md) | LandCheck |
 | [OrphanHousehold](map/OrphanHousehold.md) | OutsideCheck |
 | [OutwardInvestment](map/OutwardInvestment.md) | AuctionCheck, BondCheck, BondPremiumCheck, BuybackCheck, CapitalFlowCheck, ExchangeCheck, HoldersCheck, LongPlaytest, MarketCheck |
@@ -26914,7 +26914,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L3509 ...as a new array, the old one let go with the rest, and then kept again
   - L3514 ...and every tile of the first window still reads as the cells give it
 
-## LargeExposureCheck.java - 79 labelled assertions
+## LargeExposureCheck.java - 103 labelled assertions
 
 > The bank's large-exposure limit (LE1): its borrowers, its connected groups and the gate before every door.
 > WHY: the bank's books name an industry, not a firm, and twice an industry read as one borrower broke the
@@ -26923,100 +26923,125 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 >   1. The premise: each industry's sizes are a split of one, its four largest fall in order, its other firms
 >      are none larger than a fifth; every industry of the city is in the table; every link ties ranks 1-4 of
->      industries in it; a fresh ledger holds the size shares.
->   2. Off by default, as main was: the dial reads Off, and with the limit at 0 nothing is cut or moved.
+>      industries in it, no firm in two; two industries that read one Census table are the same four firms,
+>      linked rank by rank (REV-LE1); a fresh ledger holds the size shares.
+>   2. Off by default, as main was: the dial reads Off, and with the limit at 0 nothing is cut or moved; a bank
+>      with no branches lends nothing, and the limit does not apply to it (REV-LE1).
 >   3. Repeated tickets to one borrower add up: the largest firm of an industry never owes more than the limit,
->      reaches it to the cent, and past it a ticket is cut but not refused (the other firms take their parts).
->   4. Linked firms are one counterparty: the two largest firms of a linked pair never owe together more than
 > ...
 
-- **L108 1. the premise: each industry's sizes, its links, a fresh ledger**
-  - L125 every industry's demand shares sum to one
-  - L126 no industry's share of demand is negative
-  - L127 every industry's four largest firms fall in order
-  - L128 every industry's other firms' largest is at most the rest and at most the fourth
-  - L132 every industry of the city is in the table
-  - L137 ...and the table has no industry the city has not
-  - L146 every link ties ranks 1 to 4 of two industries in the table
-  - L147 a fresh ledger holds every industry at its size shares
-  - L148 a fresh ledger saves nothing
-- **L154 2. off by default**
-  - L156 a new bank's dial reads the default
-  - L157 ...and the default is zero, and reads Off
-  - L159 a bank no game has wired has no exposures to read
-  - L161 ...and with the dial on it lends without the limit
-  - L174 with the limit at 0 a stub exposure is granted whole, in every industry
-  - L175 ...its whole room is infinite
-  - L176 ...and booking what was lent leaves every industry at its size shares
-  - L177 ...and saves nothing
-- **L183 3. repeated tickets to one borrower add up**
-  - L201 the largest firm never owes more than the limit of Tier 1 capital
-  - L202 ...it reaches the limit to the cent
-  - L203 ...and its debts and the other firms' add up to the book after every ticket
-  - L211 once it is there a ticket is granted less than asked
-  - L212 ...but more than nothing: the other firms take their parts
-  - L213 ...and the largest firm owes no more, the debts still adding up to the book
-  - L214 a ticket asked of an industry with the limit at 0 is granted whole beside it
-- **L220 4. linked firms are one counterparty**
-  - L229 fixture: Copper Mining's largest firm owes about the share of the limit the fixture sets
-  - L230 the two largest firms of the pair are one group, and the group owes both
-  - L251 the group of both largest firms never passes the limit, in either industry's ledger
-  - L252 Copper Refining's ticket is resized...
-  - L253 ...while its largest firm alone is far under the limit
-  - L254 ...and the group is at the limit to the cent when it stops taking
-  - L260 fixture: two firms nothing links owe the bank something
-  - L261 Coal Mining's and Automotive's largest firms are in no group
-  - L262 ...so each group is the firm alone, and the two are not added
-  - L263 a linked industry's other firms are in no group
-  - L276 every link's two firms are added into one group by the ledger
-- **L318 5. every instrument counts, the sovereign does not**
-  - L322 the city's bank is wired to the exposures by the founding
-  - L323 ...with the dial off, as a new city is
-  - L337 the exposure of every industry is its uninsured loans and the bonds of it the bank holds at cost
-  - L338 ...and the ledger reads that figure
-  - L343 a loan written by the debt manager raises the industry's exposure by its face
-  - L348 fixture: an insured mortgage is written, and is in the industry's loan book
-  - L350 an insured mortgage does not move the exposure: it is the treasury's
-  - L354 with the limit on, the city is granted whatever it asks
-  - L356 ...and the households, and the utilities
-  - L357 ...and none of the three is in the table
-- **L368 6. the gate refuses before anybody spends**
-  - L389 fixture: an industry the bank is owed something by, that may borrow and be lent a project at dial 0
-  - L395 fixture: at dial 0 nothing has been refused in the industry
-  - L399 fixture: the dial is set so that the industry's largest firm stands over the limit
-  - L401 the industry has no room to lend whole: its whole room is below the project
-  - L402 a project above the whole room is not funded
-  - L404 ...and the limit's refusal is counted
-  - L405 the bank lends less of the project than it is asked
-  - L406 ...and the gate grants less than the project's size
-  - L407 the interim lender refuses a loan past the grant, and says the limit
-  - L413 a shortfall loan with the till negative lends no more than the gate grants
-  - L414 ...less than it was asked, and more than nothing
-  - L415 ...and the reason is kept: the limit
-  - L416 ...the refusal counted is what the sector was not lent
-  - L417 ...and the bank's exposure grew by what it lent and no more
-  - L418 ...none of it the largest firm's
-  - L421 the dial back at 0: the project is funded
-  - L422 ...the bank lends the whole of it
-  - L423 ...the gate grants what is asked
-  - L424 ...the interim lender does not say the limit
-  - L428 ...a shortfall loan lends what it is asked
-  - L429 ...refuses nothing, and does not say the limit
-- **L455 7. saved**
-  - L456 fixture: section 6 found an industry to lend through the gate
-  - L464 fixture: lending through the gate has moved the ledger off the size shares
-  - L469 fixture: the city is written to its scratch folder
-  - L472 the save carries the ledger's key
-  - L477 the dial comes back
-  - L478 ...and every industry's borrowers' shares come back
-  - L479 ...the ledger moved off the size shares is the one that came back
-  - L487 a save without the key loads with every industry at its size shares
-  - L488 ...the dial still comes back from its own key
-- **L504 8. the money identity, the limit binding**
-  - L509 fixture: after the town's first months the bank is owed something by an industry
-  - L516 fixture: that firm stands over the limit
-  - L528 every month of the town played with the limit binding keeps its money
-  - L529 the limit refused something in the months played
+- **L130 1. the premise: each industry's sizes, its links, a fresh ledger**
+  - L147 every industry's demand shares sum to one
+  - L148 no industry's share of demand is negative
+  - L149 every industry's four largest firms fall in order
+  - L150 every industry's other firms' largest is at most the rest and at most the fourth
+  - L154 every industry of the city is in the table
+  - L159 ...and the table has no industry the city has not
+  - L168 every link ties ranks 1 to 4 of two industries in the table
+  - L174 ...and no firm is in two groups
+  - L191 two industries that read one Census table have their four largest linked rank by rank: the same firms
+  - L192 a fresh ledger holds every industry at its size shares
+  - L193 a fresh ledger saves nothing
+- **L199 2. off by default**
+  - L201 a new bank's dial reads the default
+  - L202 ...and the default is zero, and reads Off
+  - L204 a bank no game has wired has no exposures to read
+  - L206 ...and with the dial on it lends without the limit
+  - L219 with the limit at 0 a stub exposure is granted whole, in every industry
+  - L220 ...its room is infinite
+  - L221 ...and booking what was lent leaves every industry at its size shares
+  - L222 ...and saves nothing
+  - L230 fixture: a bank with a branch, wired, the dial on: the limit applies and cuts a large ticket
+  - L233 its branches gone, the limit does not apply
+  - L234 ...it grants what is asked, and its room is infinite
+- **L241 3. repeated tickets to one borrower add up**
+  - L259 the largest firm never owes more than the limit of Tier 1 capital
+  - L260 ...it reaches the limit to the cent
+  - L261 ...and its debts and the other firms' add up to the book after every ticket
+  - L269 once it is there a ticket is granted less than asked
+  - L270 ...but more than nothing: the other firms take their parts
+  - L271 ...and the largest firm owes no more, the debts still adding up to the book
+  - L272 a ticket asked of an industry with the limit at 0 is granted whole beside it
+- **L278 4. linked firms are one counterparty**
+  - L287 fixture: Copper Mining's largest firm owes about the share of the limit the fixture sets
+  - L288 the two largest firms of the pair are one group, and the group owes both
+  - L309 the group of both largest firms never passes the limit, in either industry's ledger
+  - L310 Copper Refining's ticket is resized...
+  - L311 ...while its largest firm alone is far under the limit
+  - L312 ...and the group is at the limit to the cent when it stops taking
+  - L318 fixture: two firms nothing links owe the bank something
+  - L319 Coal Mining's and Automotive's largest firms are in no group
+  - L320 ...so each group is the firm alone, and the two are not added
+  - L321 a linked industry's other firms are in no group
+  - L334 every link's two firms are added into one group by the ledger
+- **L376 5. every instrument counts, the sovereign does not**
+  - L380 the city's bank is wired to the exposures by the founding
+  - L381 ...with the dial off, as a new city is
+  - L395 the exposure of every industry is its uninsured loans and the bonds of it the bank holds at cost
+  - L396 ...and the ledger reads that figure
+  - L401 a loan written by the debt manager raises the industry's exposure by its face
+  - L406 fixture: an insured mortgage is written, and is in the industry's loan book
+  - L408 an insured mortgage does not move the exposure: it is the treasury's
+  - L412 with the limit on, the city is granted whatever it asks
+  - L414 ...and the households, and the utilities
+  - L415 ...and none of the three is in the table
+- **L426 6. the gate refuses before anybody spends**
+  - L447 fixture: an industry the bank is owed something by, that may borrow and be lent a project at dial 0
+  - L453 fixture: at dial 0 nothing has been refused in the industry
+  - L457 fixture: the dial is set so that the industry's largest firm stands over the limit
+  - L470 one firm over the limit leaves the industry its other firms' room
+  - L472 ...where the least headroom over demand, the test this replaced, left nothing: one firm's limit was the industry's
+  - L474 a project the other firms have room for is funded
+  - L475 ...and the limit refused it nothing
+  - L476 ...an interim loan of its size is not refused for the limit
+  - L484 fixture: a lower dial leaves the industry less room than the project
+  - L485 a project above the industry's room is not funded
+  - L486 ...the lender says the limit
+  - L488 ...and counts as refused what is past the room
+  - L490 ...once, however often the order is asked again (its halves, canBorrow(), its plan)
+  - L492 the bank lends less of the project than it is asked
+  - L493 ...and the gate grants less than the project's size
+  - L494 the interim lender refuses a loan past the room, and says the limit
+  - L501 a shortfall loan with the till negative lends no more than the gate grants
+  - L502 ...less than it was asked, and more than nothing
+  - L503 ...and the reason is kept: the limit
+  - L504 ...the refusal counted is what the sector was not lent
+  - L505 ...and the bank's exposure grew by what it lent and no more
+  - L506 ...none of it the largest firm's
+  - L509 the dial back at 0: the project is funded
+  - L510 ...the bank lends the whole of it
+  - L511 ...the gate grants what is asked
+  - L512 ...the interim lender does not say the limit
+  - L516 ...a shortfall loan lends what it is asked
+  - L517 ...refuses nothing, and does not say the limit
+  - L523 fixture: the industry has room for a project after the shortfall loans
+  - L528 the loan within the room enters the book
+  - L529 ...none of it the firm at its limit's
+  - L530 ...and none of its other three largest past the limit
+- **L556 7. saved**
+  - L557 fixture: section 6 found an industry to lend through the gate
+  - L565 fixture: lending through the gate has moved the ledger off the size shares
+  - L570 fixture: the city is written to its scratch folder
+  - L573 the save carries the ledger's key
+  - L578 the dial comes back
+  - L579 ...and every industry's borrowers' shares come back
+  - L580 ...the ledger moved off the size shares is the one that came back
+  - L588 a save without the key loads with every industry at its size shares
+  - L589 ...the dial still comes back from its own key
+- **L605 8. the money identity, the limit binding**
+  - L610 fixture: after the town's first months the bank is owed something by an industry
+  - L617 fixture: that firm stands over the limit
+  - L629 every month of the town played with the limit binding keeps its money
+  - L630 the limit refused something in the months played
+- **L643 9. the bond desk bids an issuer's bonds together, and asks the room again at the fill**
+  - L662 fixture: a bank over its target, with a branch, the limit on and the issuer's room far under one bond
+  - L670 fixture: the bank bids for the issuer's bonds
+  - L671 its bids for one issuer's two bonds together are no more than the industry's room
+  - L672 ...the first bond's bid the room the grant leaves, the second's nothing more
+  - L679 fixture: the loan took its share of the room, the bid still resting for more than is left
+  - L688 a resting bid filled after other lending took the room buys no more than the room left
+  - L689 ...and buys that, not nothing
+  - L690 ...no firm of the issuer's industry past the limit
 
 ## LicenceFeesCheck.java - 46 labelled assertions
 
