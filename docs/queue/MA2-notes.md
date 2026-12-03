@@ -6,6 +6,10 @@ star 4). Builder: one Opus session, 2026-12-02. The ensemble's baseline is
 0.9.255, not 0.9.247). A stranger's review, REV-MA2, was ordered 12-03 on
 the ten MonetaryCheck rows, the restated fixtures and star call 5; the 80 runs
 on the box after its SHIP, on the orchestrator's go, in the heavy slot's turn.
+REV-MA2 gave HOLD the same day, and the orchestrator folded MTR1 into MA2:
+the trace of fabricated steel into the village's inflation and the mend of
+the rate's transmission (the stance, ★ 6-9) are this batch's, and so are
+the review's two P2s (HomeMarketCheck 26's eviction, Reality's berth).
 
 ## The question: why the prototype lets fabricated steel go
 
@@ -101,6 +105,150 @@ in both, where main's berth took it from 1.340 to 1.777. The inputs' bands
 still carry their own berth gain into the chain (steel's floor rises with the
 sea legs), so a berth moves a held good only as far as it moves what the good
 is made of.
+
+## The trace: fabricated steel into the village's inflation (REV-MA2, 12-03)
+
+REV-MA2 gave HOLD on 12-03, and the orchestrator folded MTR1 into MA2: trace
+fabricated steel's route into the 1900 village's window (12.46% unheld,
+7.60% held), then mend the rate's transmission through a real channel. A
+helper's probes (`target/ma2mon/trace.md`, none in `src/`) re-ran
+`MonetaryCheck.founding` statement for statement and `heldRun` by
+reflection, MA2's log reproduced line for line; main is b04a86979.
+
+- **Nobody buys fabricated steel.** In every month of every arm its demand,
+  imports, draws and trades are zero. Its floor as the city sees it: 0.0808
+  on main against 0.0506 on MA2 at m2, 0.0696 / 0.0473 at m13, 0.0401 /
+  0.0396 at m84 (the literal 0.04).
+- **Its one reader that matters is a plant that never stands.** Each month
+  `Sector.staffed` asks `Game.noteStaffingHold` (Game.java:4175), which
+  prices an unbuilt Fabrication Shop through
+  `BusinessInvestment.estimatedMonthlyProfit`,
+  `Manufacturing.estimatedMonthlyProfit` and `estimatedMakerProfit`
+  (:1371, :1383) at that floor, and takes the prime hurdle off
+  (`interestHurdle`, :1514). A margin left over bids latent posts at
+  `1 + margin / shortBill` (`WantedPosts.askOf`), and `Game.repriceLabour`
+  prices the wage on posts plus latent posts.
+- **The founding, m1-25, the same in both arms.** MA2's floor halves the
+  shop's pay factor (m4: 2.78 on main, 1.26 on MA2); from m5 to m22 MA2's
+  shop is "unpaid" while main's bids 1.05-2.17. At m13: 44 latent posts
+  against none, an unskilled wage of 0.1704 against 0.1546. By m25: 165
+  people against 154, 54 homes (+49 in the pipeline) against 50 (+47),
+  eleven compact houses against seven.
+- **The window, the original town (seed 48213), held from m25.** At 40% the
+  prime is 41% and the shop is "unpaid" from m28 in both trees. At 3% it
+  bids on main in 23 months (pay factor 2.5-3.3, latent posts to 129, the
+  last at m48), on MA2 in 20 (1.56-1.86, the last at m44).
+  - m34-49: main's 3% arm starts 85 doors against 43 at 40%; its rent falls
+    7.7%, to 0.9225 at m49, the slackest of the four arms.
+  - m52-84: it starts no door while its households grow 67% (178.6 to
+    298.8), and its rent climbs to 1.4143 at m84 against 1.3609 at 40%:
+    a cobweb. Expected inflation ends at 8.18% at 3% and 4.18% at 40%.
+  - MA2's 3% arm doubles its doors the same way (91 against 42), but its rent
+    never runs ahead: 1.2832 at m84 against 1.2881 at 40% (the window's
+    growth 9.38% against 10.25%).
+- **The headline.**
+  - Main's original town: +1.85 points at the grocery floors (shelter +1.71,
+    the rest +0.13).
+  - Main's sixteen towns pooled: +2.22 (shelter +1.96, the rest +0.26). The
+    shop bid in 28.4 of the window's 60 months at 3% and in 0.9 at 40%, and
+    the unskilled wage ran 11.8% higher at 3%.
+  - MA2's sixteen pooled: +0.875 (shelter +0.83, the rest +0.04).
+- **So main's disinflation came from that boom.** 95% of main's pooled effect
+  was shelter, and the rate reached the rents by one route: a wage bid by a
+  plant that never stood, let through at a 5% prime and refused at 41%.
+  - The rate's other channels were near nothing. Expected inflation moved a
+    median 0.12 points in MA2's towns.
+  - The savers' 37 points reached them as about 6.5: the deposit share, and
+    rule 2's margin cap (Bank.java:4087-4145).
+  - The D$ is pinned (`heldRun`, MonetaryCheck.java:1200).
+- **Why expected inflation did not move.**
+  - Every shelf floor, half the wage and the build costs are struck at
+    expected inflation (Game.java:17996-17998; Retail's floor;
+    LabourMarket.java:527). So prices outside shelter cannot fall faster
+    than expected inflation.
+  - Expected inflation, κ·target + (1−κ)·smoothed, read the rate only
+    through the lean's shield on credibility. The shield waits until smoothed
+    inflation is a point off target (about m61-64), and it saturates at the
+    rule's advice.
+  - Smoothed inflation ended at 9.05% and 9.36% (the towns' means at 3% and
+    40%), and nothing broke the loop.
+
+## The mend: the stance (MTR1 folded in)
+
+★ 6. **The channel is expectations: the real policy rate's gap from its
+neutral, built over a year, takes a twentieth of itself off expected
+inflation.**
+- By the trace, prices outside shelter follow expected inflation, so what the
+  city expects is the only lever on them. The demand channel reaches only
+  the rents, and its live part was the phantom bid. The currency cannot move
+  in the harness. That is the review's order (a), (b), (c), with (a) first.
+- `Expectations.takeMonth`:
+  `stance += ((policy − last month's expected) − (neutral − target) − stance) / STANCE_MONTHS`,
+  then `expected = max(EXPECTED_FLOOR, κ·target + (1−κ)·smoothed − STANCE_RESPONSE·stance + premium)`.
+  STANCE_RESPONSE is .05 and STANCE_MONTHS is 12.
+
+Three prototypes, on MA2's sixteen towns and on main (`trace.md`, sections
+"Prototype (a)" and "Prototype (S/N)"):
+
+| prototype | setting | pooled on MA2 | verdict |
+|---|---|---|---|
+| (a) credibility won by leaning past the advice | WON_MONTHS 60 / 36 / 24 | +0.908 / +0.925 / +0.943 | red: it acts only on the 40% arm once smoothed inflation is a point off, with 0.10 of credibility's room |
+| (S) the stance against the rule's advice | .05 | +2.42 | red: (c) fails on town 21 |
+| (S) | .10 | +3.75 | green, but expected inflation sits on its floor in 452 of the 40% arm's 800 months |
+| (N) the real-rate gap against neutral | .05 | +2.41 | green: (a) 16/16, least +1.86; (b) median +1.97, 16/16; (c) none; the floor never binds |
+| (N) | .10 | +3.44 | red: town 29 turns contrary with no shortage, and the floor binds in 557 months |
+
+- (a) also misreads a default game: the Standard autopilot's quarter-point
+  lag behind a falling rule would count as leaning past it in 170 of 600
+  months.
+- (S) reads Volcker's 1979-80 as loose, because the rule wanted 17-20%.
+- **N .05 is the smallest response that passes.** Main stays green under it
+  (pooled +3.75). On MA2 the original town turns from −0.80 to +0.50 (+0.51
+  at the grocery floors). Of the gain, the rest of the basket carries +0.53,
+  passing about 0.95 of each point of expected inflation to the shelf; shelter
+  carries the remainder, because the rent's own growth indexes on expected
+  inflation.
+
+★ 7. **Its size: the IS-Phillips channel at an expectations-only share.**
+- The literature:
+  - Ball (1997): a point of real-rate gap held lowers inflation about 0.4 a
+    year, and more after.
+  - Romer and Romer, through Coibion (2012): 0.4-0.6 a year a point.
+- The stance takes 0.05-0.09 a year a point and then levels off: four to ten
+  times under. It moves expectations only; the slack itself is still the
+  rents' and the wage's.
+- Held while prices do not answer, a gap g settles at g / (1 − .05). That is
+  ExpectationsCheck 10's closed form.
+- Volcker's real rate stood +3.0 points over neutral in 1980, +7.8 in 1981
+  and +6.6 in 1982 (FRED). Those are the years one-year expectations fell
+  from about 10% to 3-4%. The stance reads him as tight from 1980; (S) reads
+  him as loose then.
+- A twelve-month build matches the transmission lag Ball's model and the VARs
+  carry: about a year before prices answer.
+
+★ 8. **A default game feels it a little: lower inflation, more where the bank
+is strict.** The playtest's city to m605 with the autopilot, one draw each:
+
+| rule | credibility | expected inflation | mean gap (points) | months at the floor | people at m605 |
+|---|---|---|---|---|---|
+| Standard | 0.751 → 0.721 | 2.14% → 2.10% | +3.47 | 4 | 8,700 → 7,719 |
+| Strict | 0.749 → 0.810 | 2.36% → 1.95% | +3.34 | 0 | 9,044 → 8,050 |
+
+- The rule runs its real rate a little over neutral on average. Expected
+  inflation therefore sits about 0.17 of a point under the anchor alone, and
+  0.84 at most.
+- A Strict bank now buys lower inflation and more trust, as real tightening
+  does.
+- The people counts part at any change (WON_MONTHS 36 had moved them to
+  10,700 and 6,984).
+- The 80 against 0.9.267 is the judge.
+
+★ 9. **Saved as the anchor's tenth slot, with no format bump.** A save from
+before MA2 reads no stance. It builds from the load at a twelfth of the gap
+a month, as a new city's does, so nothing reads wrongly.
+CentralBankPaceCheck's "save from before CBK2" had dropped the array's last
+slot, which was the premium. It now trims the array to the eight slots that
+build wrote (`BEFORE_CBK2_SLOTS`), the same premise.
 
 ## The checks
 
@@ -230,7 +378,15 @@ worktree, `--here`), six came back red:
   reads is empty; unstarved, the same cell keeps 82.9 at m57. Restated as
   the buyer is picked: the biggest owners among the working cells
   (`biggestWorkingOwners`), which on main is the same cell, so main's section
-  is unchanged; on MA2 it starves COUPLE_TEEN:SKILLED and passes. Section 29's
+  is unchanged; on MA2 it starves COUPLE_TEEN:SKILLED and passes. The
+  eviction itself is real, Jerus's rule (past EI, no savings, the bills
+  unfunded), so on REV-MA2's P2 (the check-reality rule) the section also
+  starves the cell past EI beside the working one and asserts it: struck
+  evicted by the settle, moved by Unemployment at the same month's
+  demographics, LEAVE_WHEN_BROKE of them out of the city and the rest
+  unhoused, never more than were struck, and the cell's households gone with
+  them (94.6 on MA2, 68.8 on main, both in the fixture's second month;
+  main 1,589 checks green, MA2's only reds section 29's three). Section 29's
   three "ledger.titles has 17 rows against 16" are main's closing dust: lots
   12 and 16 (one title, 160/L, 132 tiny asks each) sell out on MA2's path;
   the aggregate close sums the 264 quantities and transfers once, 3.8e-22
@@ -264,6 +420,13 @@ fabricated steel stands at its chain's 1.073 of the literal, not main's 1.777. T
 mill prices for the six are the city's view; every nation's mill and buyer
 price on the trade screens is as before.
 
+The central bank's rate reaches prices on its own now: held well over
+neutral in real terms, it takes expected inflation down over about a year
+(the Policy tab's expected inflation, and the shelf, the wages' indexing
+and the build costs struck at it), and held under, up. A city on the
+autopilot expects about a sixth of a point less than before; a Strict bank
+buys lower inflation and keeps more of its credibility.
+
 ## For the manual
 
 The world prices what a city makes from what goes into it. Fabricated steel,
@@ -272,3 +435,8 @@ inputs where the city stands, by the shares their works use, plus their own
 part. A city that builds a port pays less to ship, but its fabricated steel
 no longer fetches a third more than its steel is worth. Nothing changes in
 what other nations pay.
+
+A central bank's rate now pulls on what people expect: hold it above
+neutral, after inflation, and over about a year the city expects less
+inflation, and its shops, wages and builders price that in; hold it below,
+and it expects more.
