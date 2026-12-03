@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX24-3Qc9uNc7 -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — UX24, one Sankey drawer for every flow — 2026-12-03, ready, see docs/queue/UX24-notes.md

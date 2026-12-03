@@ -106,6 +106,10 @@ two reds, both this batch's, mended: NewGameCheck 19 ("every figure, flag and wo
 whole) and TimingCheck ("AllChecks.DISPLAY ... is every harness that starts the toolkit", read from each harness's own file:
 SankeyCheck's main now starts it, not its helper).
 
+**The second dry run** (`/home/jerus/cbs/runs/cbs-gate-UX24-3Qc9uNc7`, at 37331c93d on 0.9.260, suite 2,925 s): gate exit 0,
+known reds only (DenominationCheck, GroundSkipCheck, HoldersCheck, HousingDoorCheck, KeptCheck, LongPlaytest, MonetaryCheck,
+OrderDoorCheck, PlanCheck, RailDrawCheck, RoadCheck); NewGameCheck and TimingCheck green.
+
 **Pictures** (`ui.PagePictures`, `-Dpictures.river=true`, on main's classes and this branch's), in `docs/queue/UX24/`: Trade's
 month (098 in the panel, 201 wide) and the first business's Operations (052, 162: Construction on the young town,
 Manufacturing on the big city), on the young town (playtest 120, month 124) and the
