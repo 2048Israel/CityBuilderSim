@@ -109,6 +109,11 @@ refusal of the log scale gone (the panes take a third unit); AXES_INFO and LEAD_
   the text the box holds; the shared `historyRange(int)` is used as it is). One shared method
   changed: `filter()`, City History's filter box for KeptCheck 34, was the page's first text field, which
   is now the big chart's From box; it is the first outside a TimeChart (`inChart`), the box it always meant.
+- `ui/FinancesBench.java`: `type` and `enterBox`, "the page's box" for FinancesPanelCheck (the Fund's Portfolio
+  search), took the page's first text field, which is now the worth chart's From box; each takes the first
+  outside a TimeChart (`inChart`, beside them). The pick did not name FinancesPanelCheck; the dry run's
+  selection did, red on two lines ("...and the table is shorter for it"; "Enter in the holdings' box opens
+  the first holding found").
 - `KeptCheck.java`: section 14b added after 14 (the open picker kept across three months; a month landing
   while the player types in the From box; after the review, a From box focused and left untouched across a
   month on the ten-year window, which commits nothing); 14's and 15-19's lines are as they were.

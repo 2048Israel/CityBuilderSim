@@ -1,4 +1,4 @@
-# FinancesBench.java - 576 lines · 52 methods · 5 constants · interface
+# FinancesBench.java - 582 lines · 53 methods · 5 constants · interface
 
 `ham/citybuildersim/ui/FinancesBench.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > neither throws. The readings are the window's own after its layout, so a page added to Finances is read the day it is
 > added, with no list to keep.
 
-**Uses:** [SheetTable](SheetTable.md) (32), [PagePictures](PagePictures.md) (23), [FrameBench](FrameBench.md) (22), [FinancesScreen](FinancesScreen.md) (6), [Pieces](Pieces.md) (4), [Settings](Settings.md) (4), [Palette](Palette.md) (3), [CityNeeds](CityNeeds.md) (3), [SummaryScreen](SummaryScreen.md) (3), [FundView](FundView.md) (3), [Game](Game.md) (2), [FinanceFigures](FinanceFigures.md) (2), [Kept](Kept.md) (1), [Debt](Debt.md) (1), [TimeChart](TimeChart.md) (1), [PanelPieces](PanelPieces.md) (1)
+**Uses:** [SheetTable](SheetTable.md) (32), [PagePictures](PagePictures.md) (23), [FrameBench](FrameBench.md) (22), [FinancesScreen](FinancesScreen.md) (6), [Pieces](Pieces.md) (4), [Settings](Settings.md) (4), [Palette](Palette.md) (3), [CityNeeds](CityNeeds.md) (3), [SummaryScreen](SummaryScreen.md) (3), [FundView](FundView.md) (3), [Game](Game.md) (2), [FinanceFigures](FinanceFigures.md) (2), [TimeChart](TimeChart.md) (2), [Kept](Kept.md) (1), [Debt](Debt.md) (1), [PanelPieces](PanelPieces.md) (1)
 
 **Used by (1):** [FinancesPanelCheck](FinancesPanelCheck.md)
 
@@ -23,8 +23,8 @@
 | 222 | · the head's figures |
 | 352 | · the tables |
 | 387 | · the settings, the doors and the boxes |
-| 524 | · the fund's chart |
-| 547 | · a table not written for |
+| 530 | · the fund's chart |
+| 553 | · a table not written for |
 
 ## Constants
 
@@ -48,7 +48,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 553 | **type** `public final class FinancesBench` | Finances' pages in the real window, in the panel and wide, read from outside for FinancesPanelCheck (UX11): every page of the walk (PagePictures) opened as the player opens it, what a page must not do read off its nod... |
+| 24 | 559 | **type** `public final class FinancesBench` | Finances' pages in the real window, in the panel and wide, read from outside for FinancesPanelCheck (UX11): every page of the walk (PagePictures) opened as the player opens it, what a page must not do read off its nod... |
 | 44 | 5 | `public FinancesBench(Game g) throws Exception` |  |
 | 51 | 1 | `public void again() throws Exception` | The walk's pages listed again: the book and the fund's holdings moved. |
 | 54 | 8 | `public List<String> pages()` | The walk's names of Finances' pages ("finances-the-book-every-piece"), the wide forms and Borrow's own left out. |
@@ -106,7 +106,7 @@
 | 361 | 19 | `public List<Table> tables() throws Exception` | The wide tables on the page, in drawing order. |
 | 381 | 5 | `private static Line line(SheetTable.Sheet s, SheetTable.Row r)` |  |
 
-### the settings, the doors and the boxes (lines 387-523)
+### the settings, the doors and the boxes (lines 387-529)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -121,23 +121,24 @@
 | 462 | 1 | `public void fundRange(int months) throws Exception` | The fund's chart over the last months (a range chip pressed), and the page drawn. |
 | 465 | 1 | `public int fundFrom() throws Exception` | The first month the fund's chart shows. |
 | 468 | 8 | `public void type(String words) throws Exception` | Words typed in the page's box. |
-| 478 | 9 | `public List<String> doors() throws Exception` | The hub's doors, in drawing order. |
-| 489 | 12 | `public double[] doorsAndRest(String heading) throws Exception` | How far down the sheet the hub's last door ends, and how far down its first other heading starts (px from the sheet's top); -1 for none. |
-| 503 | 8 | `public void door(String name) throws Exception` | A door of the hub pressed. |
-| 513 | 10 | `public boolean consoleSays(String words) throws Exception` | Whether the console over the page has these words. |
+| 478 | 4 | `private static boolean inChart(Node n)` | Whether a box is a chart's own (UX23-C: a main chart's From and To), not the page's: the page's box is the first outside one. |
+| 484 | 9 | `public List<String> doors() throws Exception` | The hub's doors, in drawing order. |
+| 495 | 12 | `public double[] doorsAndRest(String heading) throws Exception` | How far down the sheet the hub's last door ends, and how far down its first other heading starts (px from the sheet's top); -1 for none. |
+| 509 | 8 | `public void door(String name) throws Exception` | A door of the hub pressed. |
+| 519 | 10 | `public boolean consoleSays(String words) throws Exception` | Whether the console over the page has these words. |
 
-### the fund's chart (lines 524-546)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 527 | 7 | `public ham.citybuildersim.FundView.RangeWalk fundWalk() throws Exception` | The walk between the ends of the fund's chart as the page has it; null with none. |
-| 536 | 7 | `public List<String> fundChartLines() throws Exception` | The lines the fund's chart draws: those it has, less those hidden. |
-| 545 | 1 | `public static String percent(double share)` | A share as the pages write one ("39.2%"). |
-
-### a table not written for (lines 547-576)
+### the fund's chart (lines 530-552)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 550 | 17 | `public Table strange() throws Exception` | A table of a group, a column and rows no page has, drawn on the page on show in place of it: one row with every figure, one with fewer, one with more and a name longer than its column. |
-| 568 | 8 | `private static void click(Node n)` |  |
+| 533 | 7 | `public ham.citybuildersim.FundView.RangeWalk fundWalk() throws Exception` | The walk between the ends of the fund's chart as the page has it; null with none. |
+| 542 | 7 | `public List<String> fundChartLines() throws Exception` | The lines the fund's chart draws: those it has, less those hidden. |
+| 551 | 1 | `public static String percent(double share)` | A share as the pages write one ("39.2%"). |
+
+### a table not written for (lines 553-582)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 556 | 17 | `public Table strange() throws Exception` | A table of a group, a column and rows no page has, drawn on the page on show in place of it: one row with every figure, one with fewer, one with more and a name longer than its column. |
+| 574 | 8 | `private static void click(Node n)` |  |
 
