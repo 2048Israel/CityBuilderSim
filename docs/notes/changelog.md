@@ -18,6 +18,17 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### HT1-H2 — the remaining harness premises caused natively — 2026-12-02, ready, see docs/queue/HT1-H2-notes.md
+HoldersCheck's whole book now reads the law the model keeps. A town's desk is never quiet: households
+short of money or leaving sell it paper every month, as they did while the Fed and the Bank of
+Canada bought in 2020. So the check reads the law with the desk in it, every holder counted. The
+central bank takes all of the bank's paper at the month's top, before any household's, at its
+market value. The households lose exactly the step's rest, their desk sales and their estates'
+custody. A households-first mutant of the operation turns it red. KeptCheck's panel sells its paper
+once the regulator eases the capital minimum through the bank rules pane, where main's bank had no
+room left on the box; green there and twice on the laptop. OrderDoorCheck's landlord at the lender's edge was not caused: no lender finances a
+block in seed 12 or in two towns where posts outran homes, so it waits under HT1-H3.
+
 ### 0.9.266 — LQ2 with RB2 and OP2, luxury retail's margin, the fund's withdrawal and the student-loan flag — 2026-12-03, ready, see docs/queue/LQ2-notes.md
 
 Luxury Retail's ceiling is 2.5 times landed cost, settling near the Census's
