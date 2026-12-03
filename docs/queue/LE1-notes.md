@@ -217,10 +217,26 @@ defines that amount to include principal.
   - The dial list gains `LARGE_EXPOSURE`, off.
 - **`CentralBankCheck.resolutionWindowLaw`:** the bank borrows abroad while sound, then fails. The
   market holds that stock, and the bill is charged at the stock's locked rate.
+- **`CentralBankCheck`, three more fixtures:**
+  - The month-after bill on an 80 all owed past its tranche, and the bill on the 80 held past a grown
+    tranche, now each add the increment on their overdue part. `getWindowOwedCost()` plus
+    `getWindowPastDueCost()` is the whole bill.
+  - The carried foreign principal is billed at the rate it was locked at, read as the month opens.
 - **`BankCheck`:** the transfer price reads `wholesaleOffer()`.
 - **`GoldStandardCheck`:**
   - The played foreign bill is checked at the opening locked rate.
   - The pure-window bill adds the increment on the 50 past due.
+
+## Left for the orchestrator
+
+- **Two queue rows:** `ship.sh` deletes only LE1's row from QUEUE.md, and a batch branch leaves that
+  file alone. BFW1's and BWP1's rows, built here, need the orchestrator's queue commit.
+- **Queued, BRF1:** a bank frozen in resolution whose need passes the window's collateral has no lender
+  for the rest. It decides whether the city, as resolution authority, lends that part against the
+  estate, or the deposits are stayed. Neither was measured on a default city: in 24 Random cities
+  over 120 months no bank was in resolution.
+- **Main's known red seen on the way:** MonetaryCheck's "that higher-rate supply shortage raises the
+  same class's actual paid rent per door later" (RTS1, `docs/notes/known-reds.txt`).
 
 ## For the manual
 
