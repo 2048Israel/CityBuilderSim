@@ -219,6 +219,11 @@ defines that amount to include principal.
 
 Taken into LE1 at the orchestrator's word, as commits after the reviewed `ee33cafdf`.
 
+**The fix reached main through LQ2:** it shipped with LQ2 at 0.9.266, as `6d9d873c2`, cherry-picked
+from LE1's `9ac10823f`. LE1's merge of 0.9.266 brings the same lines in. `Bank.java` merged without a
+conflict, and `SaveFileCheck` keeps one `cityWeightCrossesASave()`, called once. What LE1 ships here
+is this record and the section's harness, both already on main.
+
 ### Cause on main
 
 - **The fixture:** SaveFileCheck's LE1 section, `cityWeightCrossesASave()`.
@@ -437,5 +442,5 @@ six reds. Mutant B held M2 and M4 and gave seven reds:
 
 ## Figures for the record
 
-- The 80 against `docs/ensemble/0.9.255.md`: (after the stranger's SHIP).
+- The 80 against `docs/ensemble/0.9.266.md`, the newest since LQ2 brought it with 0.9.266 (was 0.9.255): (in the queue of 80s).
 - The dry run: (on the orchestrator's go).
