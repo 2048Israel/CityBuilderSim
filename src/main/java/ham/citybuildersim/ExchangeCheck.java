@@ -616,6 +616,93 @@ public class ExchangeCheck {
         }
     }
 
+    /**
+     * DK1: the desk's two other rooms that are a difference of two money sums
+     * - its bank's spare capital, which the capital carry divides, and its
+     * book and position over their caps, which it sells - read as none when
+     * the difference is a residue below the sums' resolution. RS1-3 above is
+     * the book's and the position's room to buy. Both fixtures at today's
+     * scale and with money a billion times larger, HN1's unit being 1e-9.
+     */
+    static void residueRooms() {
+        out.println("\n--- DK1-1. a desk whose bank's capital a fill spent to the last digit takes no dust lot ---");
+        for (double scale : new double[] { 1, 1e9 }) {
+            int target = Equity.indexOf(Sectors.MATERIALS);
+            Equity r = equity();
+            double[] book = new double[N];
+            r.offer(target, 1e12, 0, null, W);
+            book[target] = 1e12 * scale;
+            Bank bank = bankWith(0);
+            double loans = 1e12 * scale;
+            double required = bank.capitalTarget() * loans;
+            bank.injectCapital(required + MoneyAudit.tolerance(0, required) / 2);
+            bank.lend(loans);
+            bank.refresh(1, 100 * loans, 0, loans, 0, 0);
+            Exchange x = exchange();
+            step(x, r, null, null, new Firms(), book, W, 0, 1);
+            x.attach(r, null, bank, null, 1);
+            double fair = x.fair(target);
+            double spare = bank.spareCapital(0);
+            double size = Math.max(Math.abs(bank.equity()), Math.abs(bank.targetEquity()));
+            out.printf(java.util.Locale.ROOT, "   DK1 carry scale %.0e: spare %.12g, resolution %.12g, carries %.6g shares%n",
+                    scale, spare, MoneyAudit.tolerance(0, size), bank.deskCanCarry(0, fair, fair));
+            assertTrue("DK1-1 fixture: the bank's spare capital is a residue below the sums' resolution",
+                    spare > 0 && spare <= MoneyAudit.tolerance(0, size));
+            assertTrue("DK1-1 fixture: ...which its capital rule alone would carry as more than a dust lot",
+                    bank.deskCapitalCanCarry(0, fair, fair) > OrderBook.DUST);
+            assertTrue("DK1-1 fixture: ...and stable cash, the float and both caps would carry more",
+                    bank.stableDeskRoom() / fair > bank.deskCapitalCanCarry(0, fair, fair)
+                            && Exchange.POSITION_LIMIT * bank.equity() / fair > bank.deskCapitalCanCarry(0, fair, fair));
+            double cheap = fair * .000259 / 14.14;
+            x.tradeForCheck(target, Exchange.WORLD, OrderBook.Side.SELL, cheap, 100);
+            x.tradeForCheck(target, Exchange.DESK, OrderBook.Side.BUY, fair, 100);
+            assertTrue("DK1-1: a residue of the bank's capital buys nothing and sets no last price", !x.hasTraded(target));
+            close("DK1-1: ...and the desk holds none of the company", r.getDealerShares(target), 0, 0);
+            close("DK1-1: ...and the bank's room to buy it reads as none", x.deskCanBuy(r, target), 0, 0);
+            bank.injectCapital(required * 1e-5);
+            x.tradeForCheck(target, Exchange.DESK, OrderBook.Side.BUY, fair, 100);
+            assertTrue("DK1-1 control: capital truly to spare buys the cheap lot", x.hasTraded(target));
+            close("DK1-1 control: ...at the price the seller asked", x.lastTrade(target), cheap, 1e-12 * scale);
+        }
+
+        out.println("\n--- DK1-2. a book at its caps to the last digit has no excess to sell ---");
+        for (double scale : new double[] { 1, 1e9 }) {
+            int a = Equity.indexOf(Sectors.RETAIL), b = Equity.indexOf(Sectors.INDUSTRY);
+            Equity r = equity();
+            Bank bank = bankWith(1e12 * scale);
+            double[] book = new double[N];
+            for (int c : new int[] { a, b }) {
+                r.offer(c, 1e12, 0, null, W);
+                book[c] = 1e12 * scale;
+            }
+            Exchange x = exchange();
+            step(x, r, null, null, new Firms(), book, W, 0, 1);
+            double cap = Exchange.BOOK_LIMIT * bank.equity();
+            // Each company a few ulps over half the book's cap, so a quarter of equity: both caps over by a residue.
+            double held = cap / 2 / x.fair(a) * (1 + 8 * Math.ulp(1.0));
+            for (int c : new int[] { a, b }) {
+                r.moveForeign(c, -held);
+                r.moveDesk(c, held);
+            }
+            x.attach(r, null, bank, null, 1);
+            double atFair = r.getDealerShares(a) * x.fair(a) + r.getDealerShares(b) * x.fair(b);
+            double over = atFair - cap;
+            out.printf(java.util.Locale.ROOT, "   DK1 excess scale %.0e: book over its cap by %.6g, resolution %.6g, as shares %.6g%n",
+                    scale, over, MoneyAudit.tolerance(0, atFair), r.getDealerShares(a) * over / atFair);
+            assertTrue("DK1-2 fixture: the book is over its cap by a residue below the sums' resolution",
+                    over > 0 && over <= MoneyAudit.tolerance(0, atFair));
+            assertTrue("DK1-2 fixture: ...whose pro-rata part is more than a dust lot",
+                    r.getDealerShares(a) * over / atFair > OrderBook.DUST);
+            double[] excess = x.deskExcess(r);
+            close("DK1-2: a residue over the caps is no excess in the first company", excess[a], 0, 0);
+            close("DK1-2: ...nor in the second", excess[b], 0, 0);
+            double more = held * 1e-5;
+            r.moveForeign(a, -more);
+            r.moveDesk(a, more);
+            assertTrue("DK1-2 control: a real holding over the caps is excess to sell", x.deskExcess(r)[a] > more / 2);
+        }
+    }
+
     /** A zero-value mature company stays untradeable when the real-price anchor raises its presentation floor. */
     static void anchoredFloorCannotTrade() {
         out.println("\n--- the anchored floor cannot attract orders for a worthless company ---");
@@ -710,6 +797,7 @@ public class ExchangeCheck {
         quiet = new PrintStream(new OutputStream() { @Override public void write(int b) { } });
         rescueSaleChecks();
         anchoredFloorCannotTrade();
+        residueRooms();
 
         int RETAIL = Equity.indexOf(Sectors.RETAIL);
         int INDUSTRY = Equity.indexOf(Sectors.INDUSTRY);

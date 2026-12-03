@@ -958,12 +958,13 @@ public class Exchange {
         if (dealer == null || register == null) return out;
         double equity = Math.max(0, dealer.equity());
         double book = bookAtFair(register);
-        double bookOver = Math.max(0, book - BOOK_LIMIT * equity);
+        // A book at its cap to the last digit is over it by none (DK1): held less cap, resolved as the room is.
+        double bookOver = Math.max(0, resolvedRoom(book, BOOK_LIMIT * equity));
         for (int c = 0; c < n; c++) {
             double held = Math.max(0, register.getDealerShares(c));
             if (c == Equity.BANK || !(held > 0) || atFloor(c)) continue;
             double atFair = held * fair[c];
-            double overPosition = Math.max(0, atFair - POSITION_LIMIT * equity) / fair[c];
+            double overPosition = Math.max(0, resolvedRoom(atFair, POSITION_LIMIT * equity)) / fair[c];
             double overBook = book > 0 ? held * bookOver / book : 0;
             out[c] = Math.min(held, Math.max(overPosition, overBook));
         }
@@ -1015,10 +1016,9 @@ public class Exchange {
         if (c == Equity.BANK) {
             if (!ownSharesTrade(register) || !dealer.buysBackOwnShares()) return 0;
             double pace = Math.max(0, BUYBACK_PACE / 12 * register.getShares(c) - ownBoughtThisMonth);
-            double room = dealer.buybackRoom(markToMarket(register));
             // Own-share buybacks also subtract capital requirements from equity: no dust print at target (RS1).
-            double size = Math.max(Math.abs(dealer.equity()), Math.abs(dealer.targetEquity()));
-            if (room <= MoneyAudit.tolerance(0, size)) return 0;
+            double room = resolvedSpare(markToMarket(register));
+            if (!(room > 0)) return 0;
             return Math.min(pace, room / price);
         }
         double[] limits = deskLimits(register, c, price);
@@ -1041,17 +1041,42 @@ public class Exchange {
     private double[] deskLimits(Equity register, int c, double price) {
         double equity = Math.max(0, dealer.equity());
         double f = fair[c];
-        double carry = dealer.deskCapitalCanCarry(markToMarket(register), price, Math.min(price, f));
+        double inventory = markToMarket(register);
+        double carry = resolvedSpare(inventory) > 0 ? dealer.deskCapitalCanCarry(inventory, price, Math.min(price, f)) : 0;
         double position = f > 0 ? resolvedRoom(POSITION_LIMIT * equity, Math.max(0, register.getDealerShares(c)) * f) / f : 0;
         double book = f > 0 ? resolvedRoom(BOOK_LIMIT * equity, bookAtFair(register)) / f : 0;
         double notMine = Math.max(0, register.getShares(c) - Math.max(0, register.getDealerShares(c)));
         return new double[] { carry, position, book, notMine, price > 0 ? dealer.stableDeskRoom() / price : 0 };
     }
 
-    /** Cap less holding, in money: a residue below the sums' resolution buys nothing (RS1, DK1). */
+    /**
+     * Cap less holding, in money: a residue below the sums' resolution buys
+     * nothing (RS1, DK1). Read the other way, holding less cap, the same
+     * residue is no excess to sell (deskExcess(), DK1).
+     */
     private static double resolvedRoom(double cap, double held) {
         double room = cap - held;
         return room > 0 && room <= MoneyAudit.tolerance(0, Math.max(Math.abs(cap), Math.abs(held))) ? 0 : room;
+    }
+
+    /**
+     * The bank's spare capital over its targets with the desk's inventory at
+     * this mark (Bank.spareCapital()), none when it is a residue below the
+     * resolution of the two sums it is the difference of: its equity and
+     * what its targets ask, at the larger (DK1; RS1's own-share buyback first).
+     * WHY: the capital carry (Bank.deskCapitalCanCarry()) divides the spare
+     * by a per-share charge, at a bid on the mark only the leverage target's
+     * part of it, so at a desk whose capital a fill spent to the last digit
+     * one ulp of a $14.9M equity bought 4.7e-8 shares of Real Estate, past
+     * OrderBook.DUST, and moved its closing price from 0.583 to 0.638
+     * (LongPlaytest, month 1912, on 0.9.257's main). A residue is resolved on
+     * the spare, not on the lot: the same month's Retail lot was the same
+     * residue, about sixteen times over, and past the money tolerance.
+     */
+    private double resolvedSpare(double inventory) {
+        double spare = dealer.spareCapital(inventory);
+        double size = Math.max(Math.abs(dealer.equity()), Math.abs(dealer.targetEquity()));
+        return spare > 0 && spare <= MoneyAudit.tolerance(0, size) ? 0 : spare;
     }
 
     /** What the desk holds of every other company, at fair value: what BOOK_LIMIT reads. */
