@@ -136,3 +136,58 @@ from the bank's last 49.59.
 (`target/holders-restated-2/3/4.txt`): exit 0 each, the figures identical
 run to run. The four HT1-H2 rows in `known-reds.txt` retire at the gate
 (`tools/known-reds.sh` vetoes the batch's own id).
+
+## OrderDoorCheck: (a) tried, (c) taken
+
+The orchestrator's call was (a): rebuild section 1's city as a constructed
+town where jobs well outnumber homes, so that paying demand causes the edge.
+If that failed, (c): leave the key open under a queued successor naming the
+cause. Never (b), the hand-given take-home. (a) failed, so this batch takes
+(c): **HT1-H3**, with the key re-filed under it. `OrderDoorCheck.java` is
+unchanged.
+
+The probe (`target/ht1h2-town/OrderDoorTown.java`, scratch, never committed)
+founds the town as the ensemble's player does: seed 12, the dials of
+`foundAndPlay`, `startAutomaticWorks`, and the village bought through
+`LongPlaytest.villageBuild`. It plays the player's months (`run`) and reads
+every condition of the edge every third month. The Contact Centre and the
+Engineering Services Office were refused by the village's purse, so the
+posts came from stores, depots and yards.
+
+| town | month | people / posts / beds | register | a block lets for | NOI | test rate | lender |
+|---|---|---|---|---|---|---|---|
+| 1: 40 Houses, 5 stores, 2 farms, 1 depot | m18 | 207 / 159 / 466 | BAD | 0.078 | -0.618 | 5.63% | 0/1, 0/2 |
+| | m57 | 357 / 162 / 566 | GOOD | 0.859 | 0.298 | 2.14% | 0/1, 0/2 |
+| | m72 | 367 / 162 / 566 | NORMAL | 0.130 | -0.431 | 2.61% | 0/1, 0/2 |
+| 2: 24 Houses, 6 stores, 2 farms, 3 depots, 4 yards | m18 | 287 / 271 / 652 | BAD | 1.138 | 0.429 | 5.61% | 0/1, 0/2 |
+| | m27 | 422 / 218 / 918 | GOOD | 0.684 | 0.015 | 3.67% | 0/1, 0/2 |
+| | m72 | 571 / 218 / 1,176 | NORMAL | 0.724 | 0.167 | 4.27% | 0/1, 0/2 |
+
+Why no town reaches the edge:
+
+- **The landlords build first.** Paying demand never outruns the homes for
+  long. The landlords' own plan builds Houses at their own hurdle, which
+  needs no lender, as soon as the newcomers come. Beds went 196 to 1,176 in
+  town 2, ahead of the people (564). So a new block's rent roll is read on
+  what the Houses leave.
+- **Posts follow demand.** Posts are staffed to what the town buys, so
+  building workplaces does not make jobs outrun homes. Town 2 built 12
+  posts' buildings for every House and its posts never passed 286.
+- **The register and the lender pull apart.** Where a block did let (town
+  1, m45-66, NOI up to 0.30 at a 2% test rate), the landlords were
+  profitable and rising, so their register read GOOD. Section 1's "raises
+  nothing" admits only NORMAL or BAD, because section 2 needs the owners
+  asked for the down payment and no more. Where the register was BAD or
+  NORMAL, a block let for too little.
+- **The best was still short.** The best reading, town 2 at m18 (register
+  BAD, a full block letting for 1.138, carry 0.709, NOI 0.429), was under
+  the 0.907 seed 12's lender needed at a lower door (180.6) and rate (4.73%).
+
+So the cause the successor carries is **a city where no lender finances a
+block.** Across seed 12 to m200 and both towns, no month passed the lender's
+1.2 cover on a Low-Rise at the door's price; `tested orders asked 0`
+throughout. Reality agrees: a lender writes a rental block only on rents
+that cover its debt service by about 1.2 to 1.25. Where cheaper homes keep
+rents down, new blocks do not pencil out and are not built. Whether the
+game should ever reach that cover, and on what city, is HT1-H3's question.
+It may be Jerus's (★ below).
