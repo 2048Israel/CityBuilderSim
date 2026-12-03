@@ -30,6 +30,8 @@ import java.nio.file.Path;
  *      counters standing of a whole Boutique's coverage (so the estimate reads the queue, not its half-coverage
  *      fallback), a shop whose payroll is BEA's share of its margin still has the rest, so one more Boutique is worth
  *      building and no city's queue stands at a door nobody will open.
+ *   4. THE SETTLED MARGIN matches Census ARTS 2022 specialty stores, within five percent of 1.92 times landed cost.
+ *   5. THE FIRST DECADE of a played city staffs shops, books their workers' wages and retains a profit after tax.
  *
  * Every fixture CAUSES its condition: the town is given its shops, and Luxury Retail's planner is held so the count is
  * the fixture's, not a planner's.
@@ -242,8 +244,80 @@ public class LuxuryRetailCheck {
         report("the investor's estimate of one more Boutique's month is a profit, after its payroll, power and water",
                 profit > 0, String.format("$%,.4fk a month, after $%,.4fk of running costs", profit, running));
 
+        out.println("\n--- 4. the settled margin is the specialty stores' (LQ2) ---");
+        // Census ARTS 2022, specialty stores: 48% gross margin, or 1.92 times landed cost.
+        report("the planner's settled price is within five percent of Census's 1.92 times landed cost",
+                Math.abs(mStar / 1.92 - 1) < .05, String.format("%.6fx against 1.92x", mStar));
+
+        earlyCity();
+
         out.println();
         out.println(fails == 0 ? "LuxuryRetailCheck: all passed" : "LuxuryRetailCheck: " + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /** A playtest-founded city's first ten years: real demand, shops, wages and profits. */
+    static void earlyCity() {
+        out.println("\n--- 5. the first ten years pay the luxury shops' workers and leave a profit (LQ2) ---");
+        double[] totals = new double[4]; // payroll, net income, sales, maximum wage gap
+        int[] months = new int[6]; // opening staffed, paid, audited, audit failures, startups, missing wage snapshots
+        int[] lastMonth = {-1};
+        record WageBill(Game city, int month, double workers, double amount) { }
+        WageBill[] opening = {null};
+        var observer = LongPlaytest.monthObserved;
+        var passive = LongPlaytest.passiveObserver;
+        try {
+            // Statements bank the opening bill, before the simulation refreshes labour.
+            LongPlaytest.passiveObserver = (g, before) -> {
+                if (!before) return;
+                long[] own = g.getSectors().luxuryRetail().postsOfferedPerTier();
+                double[] wage = g.getPopulationManager().getWagesPerType();
+                double[] fill = g.getPopulationManager().getJobFillRate();
+                double workers = 0, bill = 0;
+                for (int i = 0; i < own.length && i < wage.length; i++) {
+                    workers += own[i] * fill[i];
+                    bill += own[i] * wage[i] * fill[i];
+                }
+                opening[0] = new WageBill(g, g.getMonth(), workers, bill);
+            };
+            LongPlaytest.monthObserved = g -> {
+                int month = g.getMonth();
+                if (month > 120 || month <= lastMonth[0]) return;
+                lastMonth[0] = month;
+                months[2]++;
+                MoneyAudit.Result audit = g.getLastMoneyAudit();
+                if (audit == null || (Math.abs(audit.residual) > MoneyAudit.CENT && audit.relative() > 1e-7)) months[3]++;
+                LuxuryRetail luxury = g.getSectors().luxuryRetail();
+                WageBill due = opening[0];
+                if (due == null || due.city() != g || due.month() + 1 != month) { months[5]++; return; }
+                SectorBooks.SectorMonth b = g.getSectorBooks().get(luxury);
+                if (due.workers() > 0) months[0]++;
+                if (b.payroll() > 0) months[1]++;
+                if (due.workers() == 0 && luxury.getWorkers() > 0) months[4]++;
+                totals[0] += b.payroll();
+                totals[1] += b.netIncome();
+                totals[2] += luxury.getServed();
+                totals[3] = Math.max(totals[3], Math.abs(b.payroll() - due.amount()));
+            };
+            quietly(() -> {
+                Game city = LongPlaytest.probeCity(GameFiles.scratch("luxury-first-decade"), null);
+                LongPlaytest.probePlay(city, 120);
+            });
+        } finally {
+            LongPlaytest.monthObserved = observer;
+            LongPlaytest.passiveObserver = passive;
+        }
+        report("fixture: the early city staffs luxury shops and sells pieces", months[0] > 0 && totals[2] > 0,
+                String.format("%d staffed months, %.2f pieces", months[0], totals[2]));
+        report("the early city's monthly money audits close", months[2] > 0 && months[3] == 0,
+                String.format("%d audited months, %d failures", months[2], months[3]));
+        report("fixture: startup is observed with no opening staff and newly filled posts at close", months[4] > 0,
+                String.format("%d startup months", months[4]));
+        report("every month books its opening filled-post wage bill, including zero-bill startup", months[1] == months[0]
+                        && months[5] == 0 && totals[0] > 0 && totals[3] < 1e-9 * Math.max(1, totals[0]),
+                String.format("%d of %d staffed months paid; payroll %.6f, largest wage gap %.9f, missing snapshots %d",
+                        months[1], months[0], totals[0], totals[3], months[5]));
+        report("the first decade's luxury shops retain a profit after wages and tax", totals[1] > 0,
+                String.format("net income %.6f", totals[1]));
     }
 }

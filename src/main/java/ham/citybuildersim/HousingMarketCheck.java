@@ -677,11 +677,9 @@ public final class HousingMarketCheck {
         HouseholdBalance balances=new HouseholdBalance();FamilyModel families=new FamilyModel();HouseholdAccounts accounts=new HouseholdAccounts();
         balances.setOutsideCensus(c->c instanceof StudentHousehold?1:0);
         var student=balances.cells().stream().filter(c->c instanceof StudentHousehold).findFirst().orElseThrow();
-        student.studentLoansOpen=false;
-        double shut=balances.strikeHousingBudgets(families,accounts,1,c->0).get(student.key()).budget();
-        student.studentLoansOpen=true;
+        double room=Math.max(0,student.planningRoom());
         double open=balances.strikeHousingBudgets(families,accounts,1,c->0).get(student.key()).budget();
-        check("student housing counts only the existing open treasury facility",open>shut&&open-shut==student.planningRoom());
+        check("student housing counts the treasury facility available from founding",room>0&&Double.isFinite(room)&&open==room);
         balances.setMoneyUnitSource(()->100);
         near("the student's finite planning allowance follows a currency reform",balances.strikeHousingBudgets(families,accounts,1,c->0).get(student.key()).budget(),open/100);
         near("quoting a funded student budget itself borrows nothing",student.studentDebt(),0);
@@ -1660,21 +1658,22 @@ public final class HousingMarketCheck {
             var balances=new HouseholdBalance();var families=new FamilyModel();
             Household cell=student?balances.cells().stream().filter(c->c instanceof StudentHousehold).findFirst().orElseThrow()
                     :balances.unemployed(UnemployedHousehold.Status.ON_EI);
-            cell.studentLoansOpen=false;cell.households=10;
+            cell.households=10;
+            java.util.function.DoubleSupplier room=()->student?Math.max(0,cell.planningRoom()):0;
             double[] fresh={2};balances.setOutsideCensus(c->c==cell?fresh[0]:0);
             var accounts=paidHousingRow(cell.row(),10,200,0);
-            near(cell.key()+" contraction keeps the paid source's per-recipient income",balances.strikeHousingBudgets(families,accounts,0,c->0,c->Double.NaN,.03,1).get(cell.key()).budget(),20);
+            near(cell.key()+" contraction keeps the paid source's per-recipient income",balances.strikeHousingBudgets(families,accounts,0,c->0,c->Double.NaN,.03,1).get(cell.key()).budget()-room.getAsDouble(),20);
             fresh[0]=20;
             var expanded=balances.strikeHousingBudgets(families,accounts,0,c->0,c->Double.NaN,.03,1).get(cell.key());
-            near(cell.key()+" expansion shares the funded opening pool",expanded.budget(),10);
-            check(cell.key()+" expansion never multiplies the paid opening receipt",expanded.budget()*expanded.count()<=accounts.getRowDisposable(cell.row()));
+            near(cell.key()+" expansion shares the funded opening pool",expanded.budget()-room.getAsDouble(),10);
+            near(cell.key()+" expansion keeps the paid opening receipt separate from the loan facility",(expanded.budget()-room.getAsDouble())*expanded.count(),accounts.getRowDisposable(cell.row()));
             cell.households=0;
-            near(cell.key()+" no source recipients cannot claim a stale row receipt",balances.strikeHousingBudgets(families,accounts,0,c->0,c->Double.NaN,.03,1).get(cell.key()).budget(),0);
-            near(cell.key()+" no opening funding invents no current receipt",balances.strikeHousingBudgets(families,paidHousingRow(cell.row(),0,0,0),0,c->0,c->Double.NaN,.03,1).get(cell.key()).budget(),0);
+            near(cell.key()+" no source recipients cannot claim a stale row receipt",balances.strikeHousingBudgets(families,accounts,0,c->0,c->Double.NaN,.03,1).get(cell.key()).budget()-room.getAsDouble(),0);
+            near(cell.key()+" no opening funding invents no current receipt",balances.strikeHousingBudgets(families,paidHousingRow(cell.row(),0,0,0),0,c->0,c->Double.NaN,.03,1).get(cell.key()).budget()-room.getAsDouble(),0);
             cell.households=10;accounts=paidHousingRow(cell.row(),10,0,40);fresh[0]=2;
-            near(cell.key()+" contraction does not concentrate a recurring per-head fee",balances.strikeHousingBudgets(families,accounts,0,c->0,c->100,.03,1).get(cell.key()).budget(),96);
+            near(cell.key()+" contraction does not concentrate a recurring per-head fee",balances.strikeHousingBudgets(families,accounts,0,c->0,c->100,.03,1).get(cell.key()).budget()-room.getAsDouble(),96);
             fresh[0]=20;
-            near(cell.key()+" expansion cannot dilute a recurring per-head fee",balances.strikeHousingBudgets(families,accounts,0,c->0,c->100,.03,1).get(cell.key()).budget(),96);
+            near(cell.key()+" expansion cannot dilute a recurring per-head fee",balances.strikeHousingBudgets(families,accounts,0,c->0,c->100,.03,1).get(cell.key()).budget()-room.getAsDouble(),96);
         }
         var balances=new HouseholdBalance();var families=new FamilyModel();
         var cell=balances.unemployed(UnemployedHousehold.Status.ON_EI);cell.households=10;
@@ -1719,9 +1718,9 @@ public final class HousingMarketCheck {
         source.studentDebt=Household.STUDENT_LOAN_MONTHS;balances.setOutsideCensus(c->c==source?10:0);
         near("unemployed principal remains in contractual forbearance",balances.strikeHousingBudgets(new FamilyModel(),accounts,0,c->0,c->100,.03,1).get(source.key()).budget(),100);
         var enrolled=new HouseholdBalance();var student=enrolled.students();student.households=10;
-        student.studentDebt=Household.STUDENT_LOAN_MONTHS;student.studentLoansOpen=false;
+        student.studentDebt=Household.STUDENT_LOAN_MONTHS;
         enrolled.setStudentLoanRate(TaxPolicy.MAX_STUDENT_LOAN_RATE);enrolled.setOutsideCensus(c->c==student?10:0);
-        near("an enrolled student's existing principal is not serviced during study",enrolled.strikeHousingBudgets(new FamilyModel(),accounts,0,c->0,c->100,.03,1).get(student.key()).budget(),100);
+        near("an enrolled student's existing principal is not serviced during study",enrolled.strikeHousingBudgets(new FamilyModel(),accounts,0,c->0,c->100,.03,1).get(student.key()).budget()-Math.max(0,student.planningRoom()),100);
     }
 
     static void rentCommitmentBudgets(){
