@@ -4291,6 +4291,13 @@ public abstract class Sector {
      */
     public double visibleDemandOver(double months, EconomyManager economy) { return Double.MAX_VALUE; }
 
+    /**
+     * ...and that book in the investors' words, for the word a first plant is refused in when the book held the forecast
+     * (MTI1, BusinessInvestment.Forecast.book()): what the figure counted, since a book over `months` is not a month's purchases.
+     * Null by default, where there is no book.
+     */
+    public String visibleDemandWords(double months) { return null; }
+
     /** What one of its templates would clear a month, for the interest test. See BusinessInvestment. */
     public final double estimatedMonthlyProfit(BuildingsTemplate t, BusinessInvestment plans) {
         return estimatedMonthlyProfit(plans != null ? plans.newUnit(t) : newUnit(t), plans);
