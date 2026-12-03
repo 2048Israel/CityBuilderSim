@@ -101,6 +101,7 @@ Order: the model, the save, then the screens (contract 4).
   "an income of nothing is one line" reads under the switch (`MoneyBench.pageWords()`); the bond market's wide lists
   read the table's rows (`FinancesBench.tables()`); WIDE knows `bonds`. FinancesPanelCheck 16's waterfall foot sums
   the steps shown (the page leaves out the sub-dollar ones).
+
 ## The trace at the defaults
 
 - **Byte-identical.** `LongPlaytest` (2,405 months) with `-Dplaytest.trace` on main's base (49d6b1684) and on the
