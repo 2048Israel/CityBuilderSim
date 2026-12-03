@@ -96,6 +96,48 @@ public final class WaterStaffCheck {
         return g;
     }
 
+    /** One mill instead of two: short on the wells, below the first-works share today, with room for demand to grow (SW3). */
+    static Game openingTown(Path root, String name) {
+        Game g = town(root, name);
+        BuildingManager bm = g.getBuildingManager();
+        bm.getStack(bm.getTemplateByName("Pulp Mill")).removeQuantity(MILLS - 1);
+        EssentialWorksCheck.capGrowth(g, 2);
+        strike(g);
+        long p = g.getPopulationManager().getPopulation();
+        g.getBusinessInvestment().restorePopulationHistory(List.of(p / 2, p));
+        return g;
+    }
+
+    /** A caused growing town orders below today's first-work share and observes the physical Water alert (SW3). */
+    static void firstAtOpening(Path root) {
+        reviewPendingWarrant(root);
+        out.println("--- 9. the first water works is ordered for the demand at its quoted opening (SW3) ---");
+        Game g = openingTown(root, "sw3-opening");
+        double demand = water(g)[1], threshold = BuildAdvice.FIRST_WORK_SHARE * BuildAdvice.built(g, WATER, plant(g));
+        double lead = g.quoteBuild(plant(g), 1).months;
+        double atOpening = BuildAdvice.supplyDemand(g, WATER, Map.of(),
+                new BuildAdvice.Ahead(lead, g.getBusinessInvestment().growthFactor(lead), 0))[1];
+        out.printf("   today %.1f, threshold %.1f, opening %.2f months, demand then %.1f%n", demand, threshold, lead, atOpening);
+        check("fixture: short on the founding wells, no works, below the share today and above it at opening",
+                served(g) < 1 && standing(g) == 0 && onSite(g) == 0 && demand < threshold && atOpening > threshold
+                        && Double.isFinite(lead) && lead > 0);
+        check("the first works is warranted at its opening", BuildAdvice.warranted(g, WATER));
+        check("the advice reads today's shortage and the alert agrees",
+                BuildAdvice.lacksNow(g, WATER) && g.getAlerts().view(g).of(Alerts.Kind.WATER) != null);
+        BuildAdvice.Suggestion card = BuildAdvice.suggestFor(g, null, WATER, g.getCash(), g.getLandManager().getAvailableSqFt());
+        pass(g);
+        AutoBuilder.Step first = step(g);
+        check("the card and the automatic player both order the works before today's share is reached",
+                card != null && first != null && first.ordered() > 0 && onSite(g) > 0);
+        int played = 0;
+        while (standing(g) == 0 && played < MONTHS) {
+            EssentialWorksCheck.quietly(g::toggleNextMonth);
+            played++;
+        }
+        out.printf("   works opened after %d played month(s)%n", played);
+        check("the order is observed opening in the played town", standing(g) > 0 && played > 0);
+    }
+
     static BuildingsTemplate plant(Game g) {
         return g.getBuildingManager().getTemplateByName(PLANT);
     }
@@ -457,7 +499,54 @@ public final class WaterStaffCheck {
         notLabour(root);
         gridOnce();
         mixedSite(root);
+        firstAtOpening(root);
         out.println(fails == 0 ? "All checks passed." : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }
+
+    /** REV-SW3: a first works on site keeps the promised shortage through a shrinking observation. */
+    static void reviewPendingWarrant(Path root) {
+        out.println("--- REV-SW3 pending first-work regression 6 ---");
+        Game g = openingTown(root, "rev-pending-warrant");
+        BuildingManager bm = g.getBuildingManager();
+        BuildingsTemplate water = plant(g);
+        boolean originally = BuildAdvice.warranted(g, WATER);
+        pass(g);
+        double promised = g.getAutoBuilder().promisedMonths(g, WATER);
+        long population = g.getPopulationManager().getPopulation();
+        g.getBusinessInvestment().restorePopulationHistory(List.of(population * 2, population));
+        double first = bm.siteUnitMonths(water, 1, g.getBuildingOutputAtEveryPost()), extra = g.quoteBuild(water, 1).months;
+        double[] now = water(g);
+        check("fixture: a warranted first Water plant is pending, the town is short and its recent population shrinks",
+                originally && bm.getStack(water).getUnderConstruction() > 0 && now[0] < now[1] && Double.isFinite(promised)
+                && g.getBusinessInvestment().getPopulationGrowth() <= 0);
+        out.printf("REV-SW3 6: served %.12f demand %.12f pending first %.12f extra plant %.12f warranted %s lacksNow %s%n", now[0], now[1], first, extra, BuildAdvice.warranted(g, WATER), BuildAdvice.lacksNow(g, WATER));
+        check("fixture: an extra plant's quote differs from the first on-site unit's quote", Math.abs(first - extra) > 1e-6);
+        check("REV-SW3 6: the pending first works keeps its warrant despite a shrinking observation", BuildAdvice.warranted(g, WATER));
+        check("REV-SW3 6: its actual shortage keeps the promised lack", BuildAdvice.lacksNow(g, WATER));
+        pass(g);
+        double kept = g.getAutoBuilder().promisedMonths(g, WATER);
+        out.printf("REV-SW3 6: automatic promise before %.12f after shrinking pass %.12f%n", promised, kept);
+        check("REV-SW3 6: the next automatic pass preserves its first-works deadline", Double.isFinite(kept) && kept == promised);
+        // Cancellation is a player decision before the next automatic pass; the physical shell is settled later in the month.
+        boolean cancelled = g.cancelSite(ConstructionControl.keyOf(water), true);
+        double threshold = BuildAdvice.FIRST_WORK_SHARE * BuildAdvice.built(g, WATER, water);
+        long pending = bm.getStack(water).getUnderConstruction();
+        double cash = g.getCash(), principal = g.getDebtManager().getAllPrincipal();
+        check("fixture: the same shrinking under-threshold town has cancelled its still-physical first Water site",
+                cancelled && bm.getControl().isCancelling(ConstructionControl.keyOf(water)) && pending > 0
+                && now[1] < threshold && g.getBusinessInvestment().getPopulationGrowth() <= 0);
+        check("a cancelled first works does not retain the live-site warrant", !BuildAdvice.warranted(g, WATER));
+        check("its cancelled site does not keep the first-work promised lack", !BuildAdvice.lacksNow(g, WATER));
+        pass(g);
+        AutoBuilder.Step afterCancel = step(g);
+        double afterPromise = g.getAutoBuilder().promisedMonths(g, WATER);
+        out.printf("REV-SW3 cancelled: warrant %s lacksNow %s step %s, promised %.12f, physical pending %d%n",
+                BuildAdvice.warranted(g, WATER), BuildAdvice.lacksNow(g, WATER), afterCancel, afterPromise, bm.getStack(water).getUnderConstruction());
+        check("the cancellation observation orders no replacement and preserves the real cash and principal",
+                afterCancel != null && afterCancel.ordered() == 0 && bm.getStack(water).getUnderConstruction() == pending
+                && near(cash, g.getCash()) && near(principal, g.getDebtManager().getAllPrincipal()));
+
+    }
+
 }
