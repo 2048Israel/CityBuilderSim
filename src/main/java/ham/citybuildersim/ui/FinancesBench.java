@@ -458,6 +458,28 @@ public final class FinancesBench {
         frame.key(javafx.scene.input.KeyCode.ENTER);
     }
 
+    /** The text box on show whose prompt begins with these words: the fund's page has two, the search box over the map of what it holds and the holdings table's own. */
+    private javafx.scene.control.TextField boxPrompted(String prompt) {
+        javafx.scene.control.TextField[] at = {null};
+        FrameBench.walk(frame.ui.rootMenu, n -> {
+            if (at[0] == null && PagePictures.shown(n) && n instanceof javafx.scene.control.TextField f && f.getPromptText() != null && f.getPromptText().startsWith(prompt)) at[0] = f;
+        });
+        if (at[0] == null) throw new IllegalArgumentException("no box asking \"" + prompt + "\"");
+        return at[0];
+    }
+
+    /** Words typed in the fund's search box, over the map of what it holds. */
+    public void typeInSearch(String words) throws Exception { frame.act(() -> boxPrompted("find a company").setText(words)); }
+
+    /** Words typed in the holdings table's own box. */
+    public void typeInHoldings(String words) throws Exception { frame.act(() -> boxPrompted("Find a holding").setText(words)); }
+
+    /** Enter pressed in the holdings table's own box. */
+    public void enterHoldingsBox() throws Exception {
+        frame.act(() -> boxPrompted("Find a holding").requestFocus());
+        frame.key(javafx.scene.input.KeyCode.ENTER);
+    }
+
     /** The fund's chart over the last months (a range chip pressed), and the page drawn. */
     public void fundRange(int months) throws Exception { frame.act(() -> { frame.ui.financesScreen.fundScreen.worthWindow.showRange(months); frame.ui.redraw(); }); }
 
@@ -915,6 +937,188 @@ public final class FinancesBench {
 
     /** The face the ticket's box holds, as typed (the screen's own text). */
     public String ticketFace() throws Exception { return frame.read(() -> frame.ui.financesScreen.closeFaceText); }
+
+    /* =====================================================================
+       THE CITY'S FUND, ONE PAGE, ITS RULES DOCKED (UX22)
+       ===================================================================== */
+
+    /** The fund's area, its pages as the walk lists them, and the key its rules are docked under (FundScreen's). */
+    public static final String FUND = FundScreen.AREA, FUND_DOCK = FundScreen.DOCK;
+
+    /** The page an old name of the fund's four pages is now (FundScreen.pageFor()). */
+    public static String fundPageOf(String old) { return FundScreen.pageFor(old); }
+    public static List<String> fundPages() { return List.of(FinancesScreen.pagesOf(FundScreen.AREA)); }
+
+    /** The words the rules' switch names its two rules by. */
+    public static final List<String> FUND_RULES = List.of(FundScreen.RULE_NAMES);
+
+    /** The most results the list shows before Show more (FundScreen.SEARCH_ROWS). */
+    public static final int FUND_RESULTS = FundScreen.SEARCH_ROWS;
+
+    /** A door from outside the page opening the fund by an old page's name, as Government's doors do (FinancesScreen.open), in the panel or laid wide. */
+    public void openFundFromOutside(String page, boolean wide) throws Exception {
+        frame.act(() -> { frame.ui.frame.showGround(); frame.ui.pressRail("finances"); if (wide) frame.ui.frame.widen(true); frame.ui.financesScreen.open(FundScreen.AREA, page, null); });
+    }
+
+    /** The fund's verdict as drawn: its title, the line under it, and whether any node of it wears a danger colour (Palette.GOOD, WARN or BAD, as a fill or in a style). */
+    public record Verdict(String title, String line, boolean danger) { }
+
+    public Verdict fundVerdict() throws Exception {
+        return frame.read(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n.getProperties().get(FundScreen.VERDICT) != null) at[0] = n; });
+            if (at[0] == null) return null;
+            List<String> words = new ArrayList<>();
+            boolean[] danger = {false};
+            FrameBench.walk(at[0], n -> {
+                String style = String.valueOf(n.getStyle()).toLowerCase(java.util.Locale.ROOT);
+                for (String c : List.of(Palette.GOOD, Palette.WARN, Palette.BAD)) if (style.contains(c.toLowerCase(java.util.Locale.ROOT))) danger[0] = true;
+                if (n instanceof Labeled l) {
+                    if (l.getText() != null && !l.getText().isEmpty()) words.add(l.getText());
+                    for (String c : List.of(Palette.GOOD, Palette.WARN, Palette.BAD)) if (String.valueOf(l.getTextFill()).equalsIgnoreCase(javafx.scene.paint.Color.web(c).toString())) danger[0] = true;
+                }
+            });
+            return new Verdict(words.isEmpty() ? "" : words.get(0), words.size() < 2 ? "" : words.get(1), danger[0]);
+        });
+    }
+
+    /** One block of the treemap as laid out: its holding's key, the worth it was drawn for, and its area in px (0 for a block not laid out). */
+    public record Tile(String key, double worth, double width, double height) { public double area() { return width * height; } }
+
+    /** The treemap's blocks as laid out, and the pane they fill: its width and height. */
+    public record Tiling(double width, double height, List<Tile> tiles) { }
+
+    public Tiling fundTreemap() throws Exception {
+        return frame.read(() -> {
+            FundScreen.Treemap[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n instanceof FundScreen.Treemap t) at[0] = t; });
+            if (at[0] == null) return null;
+            at[0].applyCss();
+            at[0].layout();
+            List<Tile> tiles = new ArrayList<>();
+            for (Node k : at[0].getChildren()) {
+                if (!(k.getProperties().get(FundScreen.BLOCK) instanceof String key)) continue;
+                tiles.add(new Tile(key, (Double) k.getProperties().get(FundScreen.BLOCK_WORTH), k.getLayoutBounds().getWidth(), k.getLayoutBounds().getHeight()));
+            }
+            return new Tiling(at[0].getWidth(), at[0].getHeight(), tiles);
+        });
+    }
+
+    /** The cash block's key. */
+    public static final String FUND_CASH = FundScreen.CASH;
+
+    /** A block of the treemap pressed, as a click on it is; false when none carries the key or it is no door. */
+    public boolean pressFundBlock(String key) throws Exception {
+        boolean[] done = {false};
+        frame.act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && key.equals(n.getProperties().get(FundScreen.BLOCK))) at[0] = n; });
+            if (at[0] == null || at[0].getOnMouseClicked() == null) return;
+            click(at[0]);
+            done[0] = true;
+        });
+        return done[0];
+    }
+
+    /** The security open on the fund, by its lot key, or null for the page itself. */
+    public String fundSecurity() throws Exception { return frame.read(() -> frame.ui.financesScreen.fundScreen.security); }
+
+    /** The fund's security page closed, back on the page it was opened from. */
+    public void fundBack() throws Exception { frame.act(() -> frame.ui.financesScreen.fundScreen.back()); }
+
+    /** The words in the fund's search box and its chip: put back to nothing, as a fresh page has them. */
+    public void fundSearchClear() throws Exception {
+        frame.act(() -> { FundScreen f = frame.ui.financesScreen.fundScreen; f.query = ""; f.filter = "All"; f.searched = false; frame.ui.redraw(); });
+    }
+
+    /** The lot keys of the results the page lists, in drawing order. */
+    public List<String> fundFound() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (PagePictures.shown(n) && n.getProperties().get(FundScreen.FOUND) instanceof String key) out.add(key); });
+            return out;
+        });
+    }
+
+    /** One step of the month's waterfall as drawn: its name and its amount. */
+    public record Fall(String name, double amount) { }
+
+    /** The month's waterfall's steps as the picture on the page has them, or null when the page draws none. */
+    public List<Fall> fundWaterfall() throws Exception {
+        return frame.read(() -> {
+            Pieces.Waterfall[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n instanceof Pieces.Waterfall w) at[0] = w; });
+            if (at[0] == null) return null;
+            List<Fall> out = new ArrayList<>();
+            for (Pieces.Step s : at[0].steps()) out.add(new Fall(s.name(), s.amount()));
+            return out;
+        });
+    }
+
+    /** What the rules' card says the rule owes: "due" (the treasury next month) and, under What it earns, "earned" (the month's dividends and coupons), as written; null for a line not drawn. */
+    public String fundOwes(String which) throws Exception {
+        return frame.read(() -> {
+            String[] at = {null};
+            onShow(n -> {
+                if (at[0] != null || !PagePictures.shown(n) || !which.equals(n.getProperties().get(FundScreen.OWES))) return;
+                String[] last = {null};
+                FrameBench.walk(n, k -> { if (k instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) last[0] = l.getText(); });
+                at[0] = last[0];
+            });
+            return at[0];
+        });
+    }
+
+    /** How far down the sheet the first words holding this part stand in the rules' card (px from the sheet's top), docked beside the panel or in the wide page's column; -1 for none. */
+    public double downRules(String part) throws Exception {
+        return frame.read(() -> {
+            double[] at = {-1};
+            Node sheet = frame.ui.frame.sheet;
+            double top = sheet.localToScene(sheet.getLayoutBounds()).getMinY();
+            onShow(n -> {
+                if (at[0] >= 0 || !PagePictures.shown(n)) return;
+                String s = n instanceof Labeled l ? l.getText() : null;
+                if (s != null && s.contains(part)) at[0] = n.localToScene(n.getLayoutBounds()).getMinY() - top;
+            });
+            return at[0];
+        });
+    }
+
+    /** A result of the fund's search pressed, as a click on its row is; false when none lists the key. */
+    public boolean pressFundResult(String key) throws Exception {
+        boolean[] done = {false};
+        frame.act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && key.equals(n.getProperties().get(FundScreen.FOUND))) at[0] = n; });
+            if (at[0] == null || at[0].getOnMouseClicked() == null) return;
+            click(at[0]);
+            done[0] = true;
+        });
+        return done[0];
+    }
+
+    /** How many marks the worth's chart is given for the bank's rescues (FundScreen.rescueMarks()). */
+    public static int fundRescueMarks(Game g) { return FundScreen.rescueMarks(g).size(); }
+
+    /**
+     * A security of the fund opened on a window another check holds (FrameCheck's path line): the fund's page, then the first
+     * security the market lists, as a press on its block or a result opens it. Its name as the path line writes it, or null when
+     * the market lists none.
+     */
+    public static String openFundSecurity(FrameBench window) throws Exception {
+        String[] name = {null};
+        window.act(() -> {
+            List<FundScreen.Found> market = FundScreen.found(window.ui.game, "", "All");
+            if (market.isEmpty()) return;
+            window.ui.financesScreen.open(FundScreen.AREA, null, null);
+            window.ui.financesScreen.fundScreen.openSecurity(market.get(0).key());
+            name[0] = FundScreen.securityName(window.ui.game, market.get(0).key());
+        });
+        return name[0];
+    }
+
+    /** Whether the rules say this, docked beside the panel or in the wide page's own column. */
+    public boolean rulesSay(String part) throws Exception { return dockSays(part) || says(part); }
 
     private static void click(Node n) {
         if (n instanceof javafx.scene.control.ButtonBase b) {

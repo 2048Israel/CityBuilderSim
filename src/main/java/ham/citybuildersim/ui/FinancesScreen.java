@@ -204,7 +204,7 @@ final class FinancesScreen {
     static final String[] BOND_PAGES   = {"Every issue", "A bond's book"};
     /** ...and their icons on the chips. */
     static final String[] BOND_ICONS   = {Icons.REPORTS, Icons.PAPER};
-    /** The city's fund as a brokerage (0.7.39; "Holdings" and "By hand" from 0.7.14): FundScreen's four pages. */
+    /** The city's fund as a brokerage (0.7.39), one page since UX22: FundScreen's (its four old names land on it, scrolled to the part: FundScreen.asked()). */
     static final String[] FUND_PAGES   = FundScreen.PAGES;
     /** ...and their icons on the chips. */
     static final String[] FUND_ICONS   = FundScreen.ICONS;
@@ -549,6 +549,8 @@ final class FinancesScreen {
         if (FundScreen.AREA.equals(financeArea)) {
             String now = FundScreen.pageFor(financePage);
             if (now != null && !now.equals(financePage)) {
+                // UX22: the fund is one page, and an old page's name is the part of it the page scrolls to, once.
+                fundScreen.asked(financePage);
                 financePage = now;
                 fundScreen.security = null;
             }

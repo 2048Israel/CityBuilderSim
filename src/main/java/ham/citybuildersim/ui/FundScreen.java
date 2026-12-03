@@ -41,7 +41,7 @@ import static ham.citybuildersim.ui.FinancesScreen.seg;
 import static ham.citybuildersim.ui.FinancesScreen.words;
 
 /**
- * The city's fund on the Finances tab, as a brokerage (0.7.39): its Portfolio - what it is worth, what it has made and on what, every holding with its average cost and P&L - a Search of the shares and bonds it can buy, a page a security with the order ticket beside the fund's position in it, its Activity, and its Rules & cash.
+ * The city's fund on the Finances tab, as a brokerage (0.7.39), one page since UX22: a verdict, its worth over the years, what it holds as a treemap with a Search box, its cash last month as a waterfall and its rules docked beside the panel - and a page a security with the order ticket beside the fund's position in it.
  *
  * WHY. Jerus, the morning after 0.7.38: "when you click buy manually i want
  * it to be like wealthsimple trade type kinda like a brokerage, where you can
@@ -52,7 +52,7 @@ import static ham.citybuildersim.ui.FinancesScreen.words;
  * value - which, in both of the research cities, filled nothing, because
  * nobody was asking at or under fair (the project's spec-fund-0739.md, 1.4).
  *
- * WHAT IT IS. Four pages under Finances' frame - PAGES - and a page a
+ * WHAT IT IS. One page under Finances' frame - PAGES; its four old names, Portfolio, Search, Activity and Rules & cash, land on it, scrolled to their part (asked()) - and a page a
  * security, reached from any row ("Finances › The city's fund › Automotive"),
  * with a way back to the page it was opened from ("‹ Portfolio"). Every
  * figure is FundView's, the model's pure door
@@ -88,16 +88,18 @@ final class FundScreen {
     /** The area's name on Finances. */
     static final String AREA = "The city's fund";
 
-    /** The fund's four pages (0.7.39; "Holdings" and "By hand" until then). */
-    static final String[] PAGES = {"Portfolio", "Search", "Activity", "Rules & cash"};
-    /** ...and their icons on the chips. */
-    static final String[] ICONS = {Icons.SAFE, Icons.EXCHANGE, Icons.REPORTS, Icons.SETTINGS};
+    /** The fund's one page (UX22; four until then, 0.7.39: Portfolio, Search, Activity, Rules & cash). */
+    static final String[] PAGES = {"Portfolio"};
+    /** ...and its icon. */
+    static final String[] ICONS = {Icons.SAFE};
 
-    /** An older door's page by its new name: Holdings is Portfolio, By hand is Search (Government's doors still say Holdings). */
+    /** An older door's page by its new name: Holdings is Portfolio, By hand is Search (Government's doors still say Holdings), and the four pages are the one page's (asked() says which part). */
     static String pageFor(String page) {
-        if ("Holdings".equals(page)) return "Portfolio";
-        if ("By hand".equals(page)) return "Search";
-        return page;
+        if (page == null) return null;
+        return switch (page) {
+            case "Holdings", "By hand", "Search", "Activity", "Rules & cash" -> PAGES[0];
+            default -> page;
+        };
     }
 
     /** The months of Activity shown outside the older calendar years' folds. */
@@ -204,6 +206,8 @@ final class FundScreen {
         shownWorth = Double.NaN;
         landed = false;
         holdingAsked = "";
+        searched = false;
+        part = null;
         worthWindow.reset();
         priceWindow.reset();
     }
@@ -217,12 +221,8 @@ final class FundScreen {
         drawnPage = drawing;
         drawnMonth = month;
         if (security != null) { securityPage(page); return; }
-        switch (name == null ? "" : name) {
-            case "Search"       -> searchPage(page);
-            case "Activity"     -> activityPage(page);
-            case "Rules & cash" -> rulesPage(page);
-            default             -> portfolioPage(page);
-        }
+        fundPage(page);
+        landOnPart();
     }
 
     /** Opens a security's page from the page drawn now. */
@@ -1109,8 +1109,8 @@ final class FundScreen {
             + "time, against what it was worth at the start (Modified Dietz, each flow weighted by the time it was in). "
             + "Green is a gain and red a loss; the prices themselves never are.";
 
-    void portfolioPage(VBox page) {
-        Game g = ui.game;
+    /** WHAT IT IS WORTH: the fund's worth and its return over the chart's window, what made it, and the worth over the years with the bank's rescue marked (the old Portfolio's hero, drawn in the one page's column). */
+    Node worthCard(Game g) {
         HistorySave h = g.getHistorySave();
         // The window as the chart will place it, so the hero's return reads this month's window and not last month's.
         List<Integer> axis = h.getMonth();
@@ -1127,10 +1127,10 @@ final class FundScreen {
 
         /* ----- the hero: its worth, its return, what made it; the chart ----- */
         // Kept (KP5): each part of the page is a scope of its own, and what a part has only sometimes is a scope within it.
-        page.getChildren().add(Kept.scope("hero", () -> {
+        return Kept.scope("hero", () -> {
             Label ret = words(w.ret(), Palette.SIZE_BODY + 1, w.retTone());
             List<Node> said = new ArrayList<>();
-            said.add(caption("WHAT IT IS WORTH", HERO_INFO));
+            said.add(caption("WHAT IT IS WORTH", HERO_INFO, g.getFund().getResolutions().isEmpty() ? null : Kept.scope("rescued", () -> muted("the bank's rescue flagged"))));
             if (!narrow) {
                 said.add(Kept.scope("value", () -> {
                     Label value = figure(w.value(), 28, Palette.TEXT_HEAD);
@@ -1145,7 +1145,7 @@ final class FundScreen {
             if (!bare) said.add(ret);
             if (w.recorded() != null) said.add(Kept.scope("recorded", () -> muted(w.recorded())));
             Node walked = walk == null || bare ? null : Kept.scope("walk", () -> walkLines(g, walk));
-            Node since = Kept.scope("since", () -> infoLine(w.since(), w.sinceInfo(), true, Palette.SIZE_BODY, Palette.TEXT_LABEL, narrow ? PanelPieces.CARD_WIDE : 340));
+            Node since = Kept.scope("since", () -> infoLine(w.since(), w.sinceInfo(), true, Palette.SIZE_BODY, Palette.TEXT_LABEL, narrow ? PanelPieces.CARD_WIDE : 700));
             Node picture = bare ? Kept.scope("bare", () -> line("Nothing has been paid in: its worth is drawn from the month something is. Pay in is on Rules & cash."))
                     : h.months() >= 2 ? Kept.scope("chart", () -> {
                 TimeChart chart = worthChart(g);
@@ -1153,36 +1153,396 @@ final class FundScreen {
                 return chart;
             }) : Kept.scope("nochart", () -> line("The fund's worth is recorded a month at a time from this "
                     + "build on; a month on, the chart starts."));
+            // The return, the chart, and what made it, one under the other: in the panel and in the wide page's column beside the rules alike.
             VBox left = Kept.column(6);
             left.getChildren().addAll(said);
-            if (narrow) {
-                // The panel: the return, the chart, and what made it, one under the other.
-                left.getChildren().add(picture);
-                if (walked != null) left.getChildren().add(walked);
-                left.getChildren().add(since);
-                return card(left);
-            }
+            left.getChildren().add(picture);
             if (walked != null) left.getChildren().add(walked);
             left.getChildren().add(since);
-            return heroCard(left, 360, picture);
-        }));
+            return card(left);
+        });
+    }
 
+    /* =====================================================================
+       THE CITY'S FUND, ONE PAGE (UX22, mockup 6) - what is it doing, what is it
+       worth over the years, what does it hold, what did its cash do last month?
+       (Portfolio, Search, Activity and Rules & cash until UX22: Search is the
+       holdings' box, Activity the month's waterfall, Rules & cash the docked
+       card. The fund has no danger line, so its verdict is never green or red.)
+       ===================================================================== */
+
+    /** The parts of the page an old page's name scrolls to: the holdings and their box (Search, Holdings), the month's waterfall (Activity) and the rules (Rules & cash). */
+    static final String PART_HOLDINGS = "holdings", PART_MONTH = "month", PART_RULES = "rules";
+
+    /** The part an old page's name asked for, to scroll to once the page is drawn (asked(), landOnPart()); null for none. */
+    private String part;
+
+    /** The nodes the parts are, as the last draw made them. */
+    private final Map<String, Node> parts = new LinkedHashMap<>();
+
+    /** Whether the results of Search's box are listed: a chip was pressed, or the old Search page was named. Words typed list them too (searching()). */
+    boolean searched;
+
+    /**
+     * An old page's name, as a door asks for it (FinancesScreen.drawPage() hands it here before the page is the one page): Search and By hand
+     * are the holdings' box and list the market, Holdings the holdings, Activity the month, Rules & cash the rules. Portfolio is the top.
+     */
+    void asked(String page) {
+        part = null;
+        if (page == null) return;
+        switch (page) {
+            case "Search", "By hand" -> { part = PART_HOLDINGS; searched = true; }
+            case "Holdings" -> part = PART_HOLDINGS;
+            case "Activity" -> part = PART_MONTH;
+            case "Rules & cash" -> part = PART_RULES;
+            default -> { }
+        }
+    }
+
+    /** The page scrolled to the part a door named, once: a month's redraw never moves it again. */
+    private void landOnPart() {
+        String want = part;
+        part = null;
+        Node n = want == null ? null : parts.get(want);
+        if (n == null) return;
+        javafx.application.Platform.runLater(() -> {
+            if (fin.body == null) return;
+            fin.body.applyCss();
+            fin.body.layout();
+            fin.scrollTo(n);
+        });
+    }
+
+    /** Names a part of the page for landOnPart(). */
+    private <T extends Node> T partOf(String key, T node) {
+        parts.put(key, node);
+        return node;
+    }
+
+    /** The key in a verdict card's properties that says it is the fund's verdict, for the bench to find it. */
+    static final String VERDICT = "fund.verdict";
+
+    /**
+     * The one page: the verdict, the fund's worth over the years, what it holds as a treemap with its search box, and its cash last
+     * month as a waterfall; its rules docked beside the panel, or in the wide page's own column beside them, and under them the tables
+     * the four pages had (every holding, since it began, the record, the rules' other cards) that need the width.
+     */
+    void fundPage(VBox page) {
+        Game g = ui.game;
+        boolean narrow = fin.narrow();
+        parts.clear();
         if (narrow) {
-            page.getChildren().add(Kept.scope("parts", () -> partsCard(g)));
-            page.getChildren().add(Kept.scope("largest", () -> largestCard(g)));
+            page.getChildren().add(Kept.scope("verdict", () -> verdictCard(g)));
+            page.getChildren().add(Kept.scope("worth", () -> worthCard(g)));
+            page.getChildren().add(partOf(PART_HOLDINGS, Kept.scope("map", () -> holdingsSection(g))));
+            page.getChildren().add(partOf(PART_MONTH, Kept.scope("month", () -> monthCard(g))));
+            // The rules stand beside the panel; the orders that wait and the yearly share's facts stay under the page, the rest is Wide's.
+            if (ui.frame != null) ui.frame.dock.show(DOCK, List.of(() -> rulesCard(g, true)));
+            rulesDetails(page, true);
+            page.getChildren().add(Kept.scope("wide", () -> card(PanelPieces.openWide(ui, "Every holding with its cost, since it began by kind, the record and what the rule owes",
+                    "The holdings as a table, what each kind has made, every line of the record, and the rest of the rules' cards."))));
             return;
         }
-
-        /* ----- every holding ----- */
+        if (ui.frame != null) ui.frame.dock.hide();
+        page.getChildren().add(Kept.scope("top", () -> {
+            VBox main = Kept.column(Palette.GAP);
+            main.getChildren().add(Kept.scope("verdict", () -> verdictCard(g)));
+            main.getChildren().add(Kept.scope("worth", () -> worthCard(g)));
+            main.getChildren().add(partOf(PART_HOLDINGS, Kept.scope("map", () -> holdingsSection(g))));
+            main.getChildren().add(partOf(PART_MONTH, Kept.scope("month", () -> monthCard(g))));
+            HBox.setHgrow(main, Priority.ALWAYS);
+            main.setMinWidth(0);
+            VBox rules = partOf(PART_RULES, Kept.scope("rules", () -> rulesCard(g, false)));
+            rules.setMinWidth(PageDock.WIDTH);
+            rules.setPrefWidth(PageDock.WIDTH);
+            rules.setMaxWidth(PageDock.WIDTH);
+            HBox row = Kept.row(Palette.GAP, main, rules);
+            row.setAlignment(Pos.TOP_LEFT);
+            return row;
+        }));
         page.getChildren().add(Kept.scope("holdings", () -> holdingsCard(g)));
-
-        /* ----- what it holds, and the rule's aim (the old Holdings page's, whole) ----- */
         page.getChildren().add(Kept.scope("holds", () -> holdsCard(g)));
-
-        /* ----- since it began, by kind; closed ----- */
         Node kinds = Kept.scope("kinds", () -> kindsCard(g));
         Node closed = Kept.scope("closed", () -> closedCard(g));
         page.getChildren().add(Kept.scope("pair", () -> pair(kinds, closed)));
+        recordCards(page);
+        rulesDetails(page, false);
+    }
+
+    /** The verdict's words: what the fund paid the treasury against what it earned (pure: the probe reads them). It has no danger line, so nothing here is a verdict's colour. */
+    static String verdictTitle(double transfer, double income, boolean earns) {
+        if (!(transfer > 0)) return "It paid the treasury nothing last month";
+        if (!(income > 0)) return "It pays the treasury and earned nothing";
+        double ratio = transfer / income;
+        if (earns || Math.abs(ratio - 1) < .005) return "It pays the treasury what it earns";
+        if (ratio < 1) return "It pays the treasury less than it earns";
+        if (Math.abs(ratio - 2) < .05) return "It pays the treasury twice what it earns";
+        return String.format("It pays the treasury %.1f times what it earns", ratio);
+    }
+
+    /** ...and the line under it: what went out and by which rule, and what came in against it. */
+    static String verdictLine(Game g, FundView.Portfolio p) {
+        TreasuryFund f = g.getFund();
+        String rule = f.paysWhatItEarns() ? "what it earns, paid the month after" : withdrawalShare(f.getWithdrawal());
+        return d(g, p.transferLastMonth()) + " out last month, " + rule + "; " + d(g, p.incomeLastMonth()) + " came in (" + INCOME_KINDS + ")"
+                + (p.transferLastMonth() > 0 && p.incomeLastMonth() > 0 ? ": " + pct1(p.incomeLastMonth() / p.transferLastMonth()).replace(".0%", "%") + " of the transfer" : "") + ".";
+    }
+
+    /** The verdict at the top: the fund's icon in money's blue and what it is doing, in ink. Never green or red: the model draws no danger line for a fund. */
+    VBox verdictCard(Game g) {
+        FundView.Portfolio p = FundView.portfolio(g);
+        boolean empty = !Money.something(p.value()) && !Money.something(p.putIn());
+        Label title = words(empty ? "The fund is empty" : verdictTitle(p.transferLastMonth(), p.incomeLastMonth(), g.getFund().paysWhatItEarns()),
+                Palette.SIZE_HEADING + 2, Palette.TEXT_HEAD);
+        title.setStyle(Palette.strong(Palette.SIZE_HEADING + 2, Palette.TEXT_HEAD));
+        Label says = words(empty ? "Nothing has been paid in: the rules beside the page pay in, and set what it pays the treasury." : verdictLine(g, p),
+                Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL);
+        VBox words = Kept.column(2, title, says);
+        HBox.setHgrow(words, Priority.ALWAYS);
+        HBox row = Kept.row(12, Pieces.icon(Icons.SAFE, Palette.MONEY, 30), words);
+        row.setAlignment(Pos.CENTER_LEFT);
+        VBox card = card(row);
+        card.getProperties().put(VERDICT, "fund");
+        return card;
+    }
+
+    /** What the rescue of the bank drew on the fund, as marks over the worth's chart: each resolution's month and what the city paid (TreasuryFund.getResolutions()). */
+    static List<ChartModel.Mark> rescueMarks(Game g) {
+        List<ChartModel.Mark> out = new ArrayList<>();
+        for (TreasuryFund.Resolution r : g.getFund().getResolutions()) out.add(new ChartModel.Mark(r.month(), "the bank rescued, " + d(g, r.paid())));
+        return out;
+    }
+
+    /* ----- what it holds: a treemap with its search box ----- */
+
+    /** The treemap's fills, from mockup 6: the bank's block amber, a share the fund holds a tenth of or more the deep blue, the rest of the shares lighter, a bond darker, and its cash grey. */
+    static final String FILL_BANK = "#5a4a1c", FILL_BIG = "#1e4f86", FILL_SHARE = "#2b4f74", FILL_BOND = "#22405f", FILL_CASH = "#26384d";
+
+    /** A holding is a big block, in the deep blue, from this share of the fund. */
+    static final double BIG_BLOCK = .10;
+
+    /** The treemap's height in the panel and laid wide. */
+    static final double TREEMAP_NARROW = 170, TREEMAP_WIDE = 260;
+
+    /** The key in a block's properties that names its holding ("S:Automotive", "B:142", or CASH), and the worth it is sized by, for the bench to read. */
+    static final String BLOCK = "fund.block", BLOCK_WORTH = "fund.block.worth";
+
+    /** The block that is the fund's cash: no security page, so no door. */
+    static final String CASH = "cash";
+
+    /** One block of the treemap: what it is, what it is worth, and how it is drawn. */
+    record Cell(String key, String name, String icon, double worth, String fill, String note) { }
+
+    /** The blocks the fund's holdings and its cash make, the largest first: every holding worth anything, sized by its worth (pure: the probe reads them). */
+    static List<Cell> cells(Game g) {
+        List<Cell> out = new ArrayList<>();
+        double total = 0;
+        for (Holding h : holdings(g)) total += Math.max(0, h.worth());
+        double cash = FundView.portfolio(g).cash();
+        total += Math.max(0, cash);
+        for (Holding h : holdings(g)) {
+            if (!(h.worth() > 0)) continue;
+            String key = h.key();
+            boolean bond = key != null && key.startsWith("B:");
+            String fill = FundView.companyOf(key) == Equity.BANK || RESCUE.equals(h.group()) ? FILL_BANK
+                    : bond ? FILL_BOND : h.worth() / total >= BIG_BLOCK ? FILL_BIG : FILL_SHARE;
+            out.add(new Cell(key, h.name(), null, h.worth(), fill, h.paidNow()));
+        }
+        if (cash > 0) out.add(new Cell(CASH, "Its cash", Icons.COIN, cash, FILL_CASH, "earns nothing"));
+        out.sort((a, b) -> Double.compare(b.worth(), a.worth()));
+        return out;
+    }
+
+    /**
+     * WHAT IT HOLDS as a map of its worth: a block a holding, its area its worth's share of the fund, a click on one opening its
+     * page; over it the search box and its four chips, and under them the results once words are typed or a chip is pressed.
+     */
+    VBox holdingsSection(Game g) {
+        boolean narrow = fin.narrow();
+        List<Cell> cells = cells(g);
+        double total = 0;
+        for (Cell c : cells) total += c.worth();
+        double whole = total;
+        Label aim = words("shares " + pct1(g.fundEquityShare()) + " · the aim " + pct1(TreasuryFund.EQUITY_WEIGHT), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
+        Node head = sectionHead("WHAT IT HOLDS", holdsInfo(), aim);
+        Node map;
+        if (cells.isEmpty()) {
+            map = Kept.scope("nothing", () -> line("It holds nothing, and no cash."));
+        } else {
+            map = Kept.scope("treemap", () -> {
+                Treemap tm = Kept.of(Treemap.class, Treemap::new);
+                List<Region> blocks = new ArrayList<>();
+                double[] worth = new double[cells.size()];
+                for (int i = 0; i < worth.length; i++) {
+                    Cell c = cells.get(i);
+                    worth[i] = c.worth();
+                    blocks.add(Kept.scope("block:" + c.key(), () -> blockNode(g, c, whole)));
+                }
+                tm.set(blocks, worth, narrow ? TREEMAP_NARROW : TREEMAP_WIDE);
+                tm.setMaxWidth(Double.MAX_VALUE);
+                return tm;
+            });
+        }
+        return card(head, Kept.scope("sized", () -> muted("sized by worth · a click opens a holding")), map, Kept.scope("search", () -> searchBlock(g)));
+    }
+
+    /** One block: its name with its icon, its worth and its share of the fund, whichever of them the block is big enough to hold (Treemap.fit()). */
+    private VBox blockNode(Game g, Cell c, double whole) {
+        String icon = c.icon() != null ? c.icon() : iconOf(c.key());
+        Label name = Kept.label(c.name(), Pieces.icon(icon, Palette.TEXT_HEAD, 13));
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        name.setGraphicTextGap(5);
+        name.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_HEAD));
+        Label worth = Kept.label(d(g, c.worth()));
+        worth.setMinWidth(Region.USE_PREF_SIZE);
+        worth.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
+        String share = pct1(c.worth() / whole) + " of the fund" + (c.note() == null || c.note().isEmpty() ? "" : " · " + c.note());
+        Label note = Kept.label(share);
+        note.setMinWidth(Region.USE_PREF_SIZE);
+        note.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        VBox block = Kept.column(1, name, worth, note);
+        block.setMinSize(0, 0);
+        block.setAlignment(Pos.TOP_LEFT);
+        boolean door = !CASH.equals(c.key());
+        block.setStyle("-fx-background-color: " + c.fill() + "; -fx-background-radius: 6; -fx-border-color: " + Palette.RAISED
+                + "; -fx-border-width: 1.5; -fx-border-radius: 6; -fx-padding: 4 6 4 6;" + (door ? " -fx-cursor: hand;" : ""));
+        block.getProperties().put(BLOCK, c.key());
+        block.getProperties().put(BLOCK_WORTH, c.worth());
+        if (Kept.isNew(block)) {
+            javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle();
+            clip.widthProperty().bind(block.widthProperty());
+            clip.heightProperty().bind(block.heightProperty());
+            clip.setArcWidth(12);
+            clip.setArcHeight(12);
+            block.setClip(clip);
+        }
+        Kept.tip(block, c.name() + "\n" + d(g, c.worth()) + " · " + share, 150);
+        Kept.give(block.onMouseClickedProperty(), door ? e -> openSecurity(c.key()) : null);
+        return block;
+    }
+
+    /**
+     * The map of the holdings (UX22): its blocks are the children, each sized by the worth it was given - squarified (Bruls, Huizing and van
+     * Wijk), so the blocks stay near square - and laid out to the pane's own width and height at every layout. A block shows only the words it has
+     * room for: what does not fit is not drawn cut.
+     */
+    static final class Treemap extends javafx.scene.layout.Pane {
+        private double[] worth = new double[0];
+
+        /** The blocks, largest first, and their worths; the height the map is held to. */
+        void set(List<Region> blocks, double[] worth, double height) {
+            this.worth = worth;
+            setMinHeight(height);
+            setPrefHeight(height);
+            setMaxHeight(height);
+            Kept.set(getChildren(), blocks);
+            requestLayout();
+        }
+
+        @Override protected void layoutChildren() {
+            List<Node> kids = getChildren();
+            int n = Math.min(kids.size(), worth.length);
+            double w = getWidth(), h = getHeight(), sum = 0;
+            for (int i = 0; i < n; i++) sum += worth[i];
+            if (n == 0 || !(w > 0) || !(h > 0) || !(sum > 0)) return;
+            double[] area = new double[n];
+            for (int i = 0; i < n; i++) area[i] = worth[i] / sum * w * h;
+            double[][] at = squarify(area, 0, 0, w, h);
+            for (int i = 0; i < n; i++) {
+                Region block = (Region) kids.get(i);
+                block.resizeRelocate(at[i][0], at[i][1], at[i][2], at[i][3]);
+                fit(block, at[i][2], at[i][3]);
+            }
+        }
+
+        /** The words a block has room for: each of its labels shown while it fits the block's width and the height left, none after one that does not. */
+        private static void fit(Region block, double w, double h) {
+            double used = 8;
+            boolean room = true;
+            for (Node n : ((VBox) block).getChildren()) {
+                Label l = (Label) n;
+                room &= l.prefWidth(-1) + 14 <= w && used + l.prefHeight(-1) <= h;
+                Pieces.showIf(l, room);
+                if (room) used += l.prefHeight(-1) + 1;
+            }
+        }
+
+        /**
+         * The squarified layout of `area` (descending, their sum the rectangle's): rows laid along the shorter side, each row grown while it
+         * makes its worst block no less square. The rectangle of each, as {x, y, width, height}, in the order given; they tile the rectangle.
+         */
+        static double[][] squarify(double[] area, double x, double y, double w, double h) {
+            double[][] out = new double[area.length][];
+            int i = 0;
+            while (i < area.length) {
+                double side = Math.min(w, h);
+                int j = i;
+                double sum = 0, worst = Double.MAX_VALUE;
+                while (j < area.length) {
+                    double with = sum + area[j];
+                    // The worst ratio of a row i..j on `side`: the largest block's against the strip, or the strip's against the smallest.
+                    double bad = Math.max(side * side * area[i] / (with * with), with * with / (side * side * area[j]));
+                    if (j > i && bad > worst) break;
+                    sum = with;
+                    worst = bad;
+                    j++;
+                }
+                double thick = sum / side, at = 0;
+                boolean column = w >= h;
+                for (int k = i; k < j; k++) {
+                    double len = area[k] / thick;
+                    out[k] = column ? new double[] {x, y + at, thick, len} : new double[] {x + at, y, len, thick};
+                    at += len;
+                }
+                if (column) { x += thick; w -= thick; } else { y += thick; h -= thick; }
+                i = j;
+            }
+            return out;
+        }
+    }
+
+    /* ----- its cash last month: a waterfall ----- */
+
+    /** A waterfall step in, and out: money's blue, and the mockup's rust, which says out and not bad. */
+    static final String FLOW_IN = Palette.MONEY, FLOW_OUT = "#b0563b";
+
+    /** ITS CASH LAST MONTH's (i). */
+    static final String MONTH_INFO = "What came into the fund's cash and went out of it in the month just played, each from the fund's own counters: "
+            + "the dividends, lending fees and coupons it was paid, the bonds that repaid, what it sold, what it paid the treasury and what it bought. "
+            + "The whole record, line by line, opens Wide.";
+
+    /** The month's steps, in the order they are drawn: what came in, then what went out. Each is the fund's own counter; a step that is nothing is not drawn (pure: the probe reads them). */
+    static List<Pieces.Step> monthSteps(Game g) {
+        TreasuryFund f = g.getFund();
+        List<Pieces.Step> out = new ArrayList<>();
+        step(out, "dividends", f.getMonthDividends(), Icons.COIN);
+        step(out, "lending fees", f.getMonthLendingFees(), Icons.COIN);
+        step(out, "coupons", f.getMonthCoupons(), Icons.PAPER);
+        step(out, "bonds repaid", f.getMonthPrincipal(), Icons.PAPER);
+        step(out, "sold", f.getMonthSold(), Icons.EXCHANGE);
+        step(out, "to the treasury", -(f.getTransferPaid() + f.getTransferPaidLate()), Icons.ARROW_OUT);
+        step(out, "bought", -f.getMonthBought(), Icons.EXCHANGE);
+        return out;
+    }
+
+    private static void step(List<Pieces.Step> out, String name, double amount, String icon) {
+        if (Money.something(amount)) out.add(Pieces.Step.of(name, amount, amount > 0 ? FLOW_IN : FLOW_OUT).icon(icon));
+    }
+
+    /** The key in the waterfall card's properties, for the bench. */
+    static final String MONTH = "fund.month";
+
+    /** ITS CASH LAST MONTH: the waterfall of what came in and went out. */
+    VBox monthCard(Game g) {
+        List<Pieces.Step> steps = monthSteps(g);
+        VBox card = card(caption("ITS CASH LAST MONTH", MONTH_INFO, muted("what came in and went out")));
+        card.getProperties().put(MONTH, "fund");
+        if (steps.isEmpty()) {
+            card.getChildren().add(Kept.scope("nothing", () -> line("Nothing came into the fund's cash or went out of it last month.")));
+            return card;
+        }
+        card.getChildren().add(Kept.scope("fall", () -> Pieces.waterfall(steps, v -> signed(g, v), 0, fin.narrow() ? 190 : 230)));
+        return card;
     }
 
     /**
@@ -1197,76 +1557,6 @@ final class FundScreen {
         lines.getChildren().add(Kept.scope("made", () -> PanelPieces.line("Made since", signed(g, w.made()), FinanceSheets.gainTone(w.made()), false)));
         lines.getChildren().add(Kept.scope("end", () -> PanelPieces.line("Worth in " + month(w.toMonth()), d(g, w.end()), null, true)));
         return lines;
-    }
-
-    /** How many of its largest holdings the panel names. */
-    static final int LARGEST = 6;
-
-    /** WHAT IT HOLDS in the panel: its parts as one bar and a line each, adding up to its worth. */
-    VBox partsCard(Game g) {
-        TreasuryFund fund = g.getFund();
-        double whole = g.fundValue();
-        String[] names = {"Company shares", "Company bonds", "The rescue book", "Its cash"};
-        double[] worth = {g.fundMarketSharesValue(), g.fundBondsValue(), g.fundRescueValue(), fund.getCash()};
-        String[] tones = {Palette.BUSINESS, Palette.MONEY, Palette.MONEY_DARK, Palette.MONEY_LIGHT};
-        List<Segment> parts = new ArrayList<>();
-        VBox lines = Kept.column(1);
-        for (int i = 0; i < names.length; i++) {
-            if (!Money.something(worth[i])) continue;
-            final int at = i;
-            parts.add(seg(worth[i], tones[i], names[i] + " " + d(g, worth[i])));
-            lines.getChildren().add(Kept.scope(names[i], () -> {
-                HBox row = PanelPieces.line(names[at] + (whole > 0 ? ", " + pct1(worth[at] / whole) : ""), d(g, worth[at]), null, false);
-                return row;
-            }));
-        }
-        lines.getChildren().add(Kept.scope("whole", () -> PanelPieces.line("The fund", d(g, whole), null, true)));
-        VBox card = card(caption("WHAT IT HOLDS", holdsInfo()));
-        if (!parts.isEmpty()) card.getChildren().add(Kept.scope("bar", () -> segmentBar(parts, 0, null, 0, 14)));
-        card.getChildren().add(lines);
-        return card;
-    }
-
-    /** THE LARGEST HOLDINGS in the panel, and the way to every one of them. */
-    VBox largestCard(Game g) {
-        List<Holding> all = new ArrayList<>(holdings(g));
-        all.sort((a, b) -> Double.compare(b.worth(), a.worth()));
-        VBox card = card(caption("ITS LARGEST HOLDINGS", HOLDINGS_INFO));
-        if (all.isEmpty()) {
-            card.getChildren().add(Kept.scope("none", () -> line("It holds nothing yet: what is paid in waits as cash until the book offers something.")));
-            return card;
-        }
-        for (int i = 0; i < Math.min(LARGEST, all.size()); i++) {
-            Holding hd = all.get(i);
-            card.getChildren().add(Kept.scope("holding:" + hd.key(), () -> largeRow(hd)));
-        }
-        card.getChildren().add(Kept.scope("wide", () -> PanelPieces.openWide(ui, (all.size() == 1 ? "Its one holding" : "All " + all.size()) + " with what each cost and has made, and a box to find one",
-                "And what each kind has made since it began, and the lots it no longer holds.")));
-        return card;
-    }
-
-    /** A holding in the panel: its name and what it is, what it is worth and what it has made. */
-    private HBox largeRow(Holding hd) {
-        Label name = words(hd.name(), Palette.SIZE_BODY, Palette.TEXT_HEAD);
-        Label sub = words(hd.sub(), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
-        VBox named = Kept.column(0, name, sub);
-        named.setMinWidth(0);
-        HBox.setHgrow(named, Priority.ALWAYS);
-        if (hd.paidNow() != null) named.getChildren().add(Kept.scope("paid", () -> {
-            Label paid = Kept.label(hd.paidNow());
-            paid.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.MONEY));
-            if (landed) pop(paid);
-            else BankScreen.restPip(paid);
-            return paid;
-        }));
-        Label worth = figure(d(ui.game, hd.worth()), Palette.SIZE_HEADING, Palette.TEXT_HEAD);
-        Label made = Kept.label(hd.unrealized().text());
-        made.setStyle(Palette.words(Palette.SIZE_LABEL, hd.unrealized().tone()));
-        made.setMinWidth(Region.USE_PREF_SIZE);
-        VBox right = Kept.column(0, worth, made);
-        right.setAlignment(Pos.CENTER_RIGHT);
-        right.setMinWidth(Region.USE_PREF_SIZE);
-        return pressed(Kept.row(8, iconSquare(iconOf(hd.key()), colourOf(hd.key()), 24, 13), named, right), () -> openSecurity(hd.key()));
     }
 
     /** A row of the panel that opens something: its look under the pointer, and its press. */
@@ -1294,12 +1584,12 @@ final class FundScreen {
         chart.setData(h.getMonth(), lines, HistoryScreen.axisFor("money"), null, false, false, null, List.of(), List.of(),
                 h.getMonth().isEmpty() ? List.of()
                         : ChartModel.onAxis(ChartModel.flagsOf(g.getDecisions(), DecisionLog.FUND, DecisionLog.BANK), h.getMonth().get(0)),
-                "no months recorded yet");
+                rescueMarks(g), "no months recorded yet");
         // The hero's right at the 1,389 window: the page's 1,234 less the card's padding, the left's 360 and the gap.
         if (fin.narrow()) {
             chart.setSize(PanelPieces.CARD_WIDE - TimeChart.FRAMED, 180);
             chart.inPanel();
-        } else chart.setSize(800, 230);
+        } else chart.setSize(780, 230);
         chart.withoutFullScreen();
         return chart;
     }
@@ -1550,35 +1840,46 @@ final class FundScreen {
             + "preferred. Names that start with what you typed come first, then what the fund holds, then the biggest. "
             + "Empty, it is the market: your holdings, the shares by their value, the bonds by their face.";
 
-    void searchPage(VBox page) {
-        Game g = ui.game;
+    /** The key in a result row's properties that names its security, for the bench to read. */
+    static final String FOUND = "fund.found";
+
+    /** Whether the results are listed: words are typed, or a chip was pressed (the old Search tab listed the market on an empty box; the page's treemap is the market of what it holds, so the list waits to be asked for). */
+    boolean searching() { return searched || !query.isBlank(); }
+
+    /**
+     * Search as the holdings' box (UX22): the box and its four chips over the results, the old Search tab's - FundView.search() on what is
+     * typed, the results refilled in place as the box is typed in, a result opening its security's page as it did.
+     */
+    VBox searchBlock(Game g) {
         boolean wasTyping = box != null && box.isFocused();
-        // Kept (KP5): each part of the page is a scope of its own. The results are the one list filled in place as the box is typed in
+        // Kept (KP5): each part of it is a scope of its own. The results are the one list filled in place as the box is typed in
         // (outside a draw, with new nodes) and filled from the kept nodes at a draw.
-        page.getChildren().add(Kept.scope("head", () -> sectionHead("SEARCH SHARES AND BONDS", SEARCH_INFO, null)));
         VBox results = Kept.scope("results", () -> {
             VBox list = Kept.column(2);
             list.setMaxWidth(Double.MAX_VALUE);
             fillResults(g, list);
             return list;
         });
-        page.getChildren().add(Kept.scope("top", () -> {
-            box = searchBox(query, "Search shares and bonds", fin.narrow() ? PanelPieces.CARD_WIDE : 600, typed -> {
+        Node top = Kept.scope("top", () -> {
+            box = searchBox(query, "find a company, a coupon, a year", fin.narrow() ? PanelPieces.CARD_WIDE - 26 : 520, typed -> {
                 query = typed;
                 searchRows = SEARCH_ROWS;
                 fillResults(g, results);
             }, () -> { if (ui.rootMenu != null) ui.rootMenu.requestFocus(); });
+            HBox find = Kept.row(8, Pieces.icon(Icons.SEARCH, Palette.TEXT_MUTED, 15), box);
+            find.setAlignment(Pos.CENTER_LEFT);
             HBox which = Settings.cells(FILTERS, filter, pick -> {
-                filter = pick;
+                // The chip that is lit, pressed again with no words typed, puts the list away.
+                if (searched && pick.equals(filter) && query.isBlank()) searched = false;
+                else { filter = pick; searched = true; }
                 searchRows = SEARCH_ROWS;
                 redraw();
             });
-            if (fin.narrow()) return Kept.column(8, box, which);
-            HBox top = Kept.row(14, box, which);
-            top.setAlignment(Pos.CENTER_LEFT);
-            return top;
-        }));
-        page.getChildren().add(results);
+            if (fin.narrow()) return Kept.column(8, find, which);
+            HBox row = Kept.row(14, find, which);
+            row.setAlignment(Pos.CENTER_LEFT);
+            return row;
+        });
         // A kept box keeps the focus across a redraw: only a box made new under the player's typing is given it back, the caret at the end.
         if (wasTyping && Kept.isNew(box)) {
             TextField again = box;
@@ -1588,6 +1889,7 @@ final class FundScreen {
                 again.positionCaret(again.getText().length());
             });
         }
+        return Kept.column(8, top, results);
     }
 
     /** The results, refilled in place as the box is typed in (a redraw would lose the next key). */
@@ -1596,6 +1898,7 @@ final class FundScreen {
         if (!query.equals(resultsQuery) || !filter.equals(resultsFilter)) searchRows = SEARCH_ROWS;
         resultsQuery = query;
         resultsFilter = filter;
+        if (!searching()) return;
         List<FundView.Hit> all = FundView.search(g, query, filter);
         if (all.isEmpty()) {
             results.getChildren().add(Kept.scope("none", () -> line(query.isBlank() ? "Nothing on the market."
@@ -1615,7 +1918,11 @@ final class FundScreen {
                 final String head = section;
                 results.getChildren().add(Kept.scope("section:" + head, () -> groupHead(head)));
             }
-            results.getChildren().add(Kept.scope("found:" + row, () -> foundRow(g, f)));
+            results.getChildren().add(Kept.scope("found:" + row, () -> {
+                HBox found = foundRow(g, f);
+                found.getProperties().put(FOUND, f.key());
+                return found;
+            }));
         }
         if (query.isBlank() && !anyBond && ("All".equals(filter) || "Bonds".equals(filter))) {
             results.getChildren().add(Kept.scope("noBonds", () -> groupHead(FundView.BONDS_SECTION)));
@@ -2308,7 +2615,8 @@ final class FundScreen {
     /** Activity's chips: every row, or one group of them (FundView.groupOf()). */
     static final String[] GROUPS = {"All", FundView.TRADES, FundView.INCOME, FundView.MONEY, FundView.EVENTS};
 
-    void activityPage(VBox page) {
+    /** The record of the fund (the old Activity page, UX22): YOUR ORDERS, the chips and the months and years as tables. The panel has the month as a waterfall (monthCard()) and the whole record laid wide. */
+    void recordCards(VBox page) {
         Game g = ui.game;
         // Kept (KP5): each part of the page is a scope of its own; a month is a scope keyed by its date and a line by its month and
         // words, so a month that goes takes its own nodes with it.
@@ -2329,10 +2637,6 @@ final class FundScreen {
         FundView.ActivityRecord record = FundView.activityRecord(g, group, activityMonths);
         List<Act> recent = acts(g, record.recent(), null);
         FundView.ActivityTotals totals = FundView.activityTotals(record.recent());
-        if (fin.narrow()) {
-            page.getChildren().add(Kept.scope("latest", () -> latestCard(g, recent, totals, record.years().size())));
-            return;
-        }
         page.getChildren().add(Kept.scope("recent", () -> record.recent().isEmpty()
                 ? card(Kept.scope("nothing", () -> line("Nothing in the last " + activityMonths + " months.")))
                 : card(Kept.scope("table", () -> SheetTable.of(FinanceSheets.activity(g, recent, totals, "the last " + activityMonths + " months", open, this::fold, this::openSecurity))))));
@@ -2359,53 +2663,6 @@ final class FundScreen {
             page.getChildren().add(Kept.scope("dropped", () -> muted("The record keeps its newest " + FundLedger.ACTIVITY_ROWS + " lines; "
                     + ledger.getDropped() + " older ones have gone.")));
         }
-    }
-
-    /** How many of the record's newest lines the panel names. */
-    static final int LATEST = 10;
-
-    /** The newest lines of the record in the panel, under their months, what they realized in all, and the way to the rest. */
-    VBox latestCard(Game g, List<Act> acts, FundView.ActivityTotals totals, int years) {
-        VBox card = card(Kept.scope("realized", () -> PanelPieces.line("Realized in the last " + activityMonths + " months", signed(g, totals.realized()), FinanceSheets.gainTone(totals.realized()), true)));
-        if (acts.isEmpty()) card.getChildren().add(Kept.scope("nothing", () -> line("Nothing in the last " + activityMonths + " months.")));
-        int last = Integer.MIN_VALUE, n = 0;
-        Map<String, Integer> twice = new java.util.HashMap<>();
-        for (Act a : acts) {
-            if (n++ >= LATEST) break;
-            if (a.month() != last) {
-                last = a.month();
-                final int dated = last;
-                card.getChildren().add(Kept.scope("month:" + dated, () -> captionLine(CityCalendar.format(dated))));
-            }
-            card.getChildren().add(Kept.scope("act:" + a.fold() + twice.merge(a.fold(), 1, Integer::sum), () -> narrowAct(a)));
-        }
-        if (acts.isEmpty() && years == 0) return card;
-        String more = acts.size() > LATEST ? "The other " + (acts.size() - LATEST) + " lines of these months" : "These months as a table";
-        card.getChildren().add(Kept.scope("wide", () -> PanelPieces.openWide(ui, more + (years > 0 ? ", and the years before" : ""), "By whom, the units, the money and what each realized; a line of many opens to its lots.")));
-        return card;
-    }
-
-    /** A line of the record in the panel: what was done, and its money and what it realized under each other. */
-    private HBox narrowAct(Act a) {
-        Label what = words(a.what(), Palette.SIZE_BODY, Palette.TEXT_BODY);
-        what.setMinWidth(0);
-        HBox.setHgrow(what, Priority.ALWAYS);
-        what.setMaxWidth(Double.MAX_VALUE);
-        VBox right = Kept.column(0);
-        if (!a.money().isEmpty()) right.getChildren().add(Kept.scope("money", () -> figure(a.money(), Palette.SIZE_BODY, Palette.TEXT_HEAD)));
-        if (a.realized() != null) right.getChildren().add(Kept.scope("realized", () -> {
-            Label l = Kept.label(a.realized().text());
-            l.setStyle(Palette.words(Palette.SIZE_LABEL, a.realized().tone()));
-            l.setMinWidth(Region.USE_PREF_SIZE);
-            return l;
-        }));
-        right.setAlignment(Pos.CENTER_RIGHT);
-        right.setMinWidth(Region.USE_PREF_SIZE);
-        HBox row = Kept.row(10, what, right);
-        row.setAlignment(Pos.CENTER_LEFT);
-        if (a.key() != null) return pressed(row, () -> openSecurity(a.key()));
-        row.setStyle("-fx-padding: 3 4 3 4;");
-        return row;
     }
 
     /** One line of the record: what, by whom, units, money, realized, and "›" to its security; a grouped line opens. `extra` is more style for the row (an inner line's deeper padding). */
@@ -2441,31 +2698,117 @@ final class FundScreen {
     }
 
     /* =====================================================================
-       RULES & CASH - how does it run, and how do I move money?
-       (THE DIAL, TO THE TREASURY and THE RESCUE BOOK are FinancesScreen's
-       cards of 0.7.32, moved here whole; THE WITHDRAWAL, first and full
-       width, is 0.7.48's dial - Jerus: "the city fund, you should be able to
-       click how much to withdraw automatically, even 0 or 10% a month".)
+       ITS RULES, DOCKED (UX22) - how does it run, and how do I move money?
+       (Rules & cash until UX22. THE WITHDRAWAL, with its second rule What it
+       earns, THE YEARLY SHARE, PAY IN, DRAW OUT and THE RESCUE BOOK stand in
+       one card: docked beside the panel over the map, or in the wide page's
+       own column. What the four cards of Rules & cash have besides - TO THE
+       TREASURY, THE RULE, the yearly share's facts, YOUR ORDERS - stands under
+       the page. THE WITHDRAWAL is 0.7.48's dial - Jerus: "the city fund, you
+       should be able to click how much to withdraw automatically, even 0 or
+       10% a month".)
        ===================================================================== */
 
-    void rulesPage(VBox page) {
+    /** The key the fund's rules are docked under (PageDock), and the fund's other docked cards' if any come. */
+    static final String DOCK = "finances-fund";
+
+    /** The withdrawal's two rules as its switch names them, in TreasuryFund.WithdrawalRule's order. */
+    static final String[] RULE_NAMES = {"A share of its worth", "What it earns"};
+
+    /** The key in a line's properties that says it is what the rule owes, for the bench to find it: "due" for next month's transfer, "earned" for the income behind it. */
+    static final String OWES = "fund.owes";
+
+    /** The rule a switch's name picks. */
+    static TreasuryFund.WithdrawalRule ruleNamed(String name) {
+        return RULE_NAMES[1].equals(name) ? TreasuryFund.WithdrawalRule.WHAT_IT_EARNS : TreasuryFund.WithdrawalRule.SHARE_OF_WORTH;
+    }
+
+    /** The rule's name for its switch. */
+    static String nameOf(TreasuryFund.WithdrawalRule rule) {
+        return RULE_NAMES[rule == TreasuryFund.WithdrawalRule.WHAT_IT_EARNS ? 1 : 0];
+    }
+
+    /** The rules' sentence under What it earns: what it pays, and when. */
+    static final String EARNS_WORDS = "The month's dividends and coupons, paid the month after: the fund never draws down.";
+
+    /**
+     * The fund's rules in the dock's card shape: the withdrawal - its switch of the two rules, what the rule owes the treasury
+     * next month, and under A share of its worth the steps dial as it was (withdrawalCard()) - then the yearly share, PAY IN,
+     * DRAW OUT and the rescue book. `docked` gives it the dock's shadow; the wide page's own column draws it undocked.
+     */
+    VBox rulesCard(Game g, boolean docked) {
+        TreasuryFund fund = g.getFund();
+        boolean earns = fund.paysWhatItEarns();
+        double width = PageDock.WIDTH - 72;
+        List<Node> body = new ArrayList<>();
+        // Kept (KP5): each part of the card is a scope of its own; the steps dial is drawn only under A share of its worth.
+        body.add(Kept.scope("rule", () -> {
+            Label what = words("THE WITHDRAWAL", Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
+            what.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+            HBox head = Kept.row(8, what, Kept.scope("info", () -> infoButton(withdrawalInfo(), true)));
+            head.setAlignment(Pos.CENTER_LEFT);
+            HBox pick = Settings.cells(RULE_NAMES, nameOf(g.getFundWithdrawalRule()), name -> {
+                g.setFundWithdrawalRule(ruleNamed(name));
+                redraw();
+            });
+            return Kept.column(6, head, pick);
+        }));
+        body.add(Kept.scope("owes", () -> {
+            VBox rows = Kept.column(3);
+            HBox due = PanelPieces.line("Owed to the treasury next month", d(g, g.fundTransferDue()), null, true);
+            due.getProperties().put(OWES, "due");
+            rows.getChildren().add(due);
+            if (earns) {
+                rows.getChildren().add(Kept.scope("earned", () -> {
+                    HBox income = PanelPieces.line("...the month's dividends and coupons", d(g, fund.earnedOwed()), null, false);
+                    income.getProperties().put(OWES, "earned");
+                    return income;
+                }));
+                rows.getChildren().add(Kept.scope("says", () -> muted(EARNS_WORDS)));
+            }
+            return rows;
+        }));
+        if (!earns) body.add(Kept.scope("withdrawal", () -> withdrawalCard(g, width, true)));
+        body.add(Kept.scope("yearly", () -> {
+            Label share = figure(String.format("%.0f%%", fund.getDial() * 100), Palette.SIZE_LEAD, fund.getDial() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT);
+            double surplus = g.surplusThisYearSoFar();
+            Label so = words("this year so far " + signed(g, surplus), Palette.SIZE_LABEL, surplus < 0 ? Palette.WARN : Palette.TEXT_MUTED);
+            return Kept.column(6, sectionHead("THE YEARLY SHARE", dialInfo(), share), dialSteps(g), so);
+        }));
+        body.add(Kept.scope("move", () -> {
+            Label held = words("the treasury " + d(g, g.getCash()) + " · its cash " + d(g, fund.getCash()), Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
+            VBox move = Kept.column(6, sectionHead("PAY IN, DRAW OUT", MOVE_INFO, held));
+            move.getChildren().addAll(moveRows(g));
+            return move;
+        }));
+        double stake = g.cityStakeInBank();
+        if (g.fundRescueValue() > 0 || stake > 0) {
+            body.add(Kept.scope("rescue", () -> {
+                VBox named = Kept.column(1, words("The rescue book", Palette.SIZE_BODY, Palette.TEXT_HEAD),
+                        words("the bank's shares, taken in a resolution · " + pct1(stake) + " of the bank · outside the cap", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+                HBox.setHgrow(named, Priority.ALWAYS);
+                HBox row = Kept.row(10, iconSquare(Icons.LIFEBUOY, Palette.ACCENT, 28, 14), named,
+                        figure(d(g, g.fundRescueValue()), Palette.SIZE_BODY, Palette.TEXT_HEAD));
+                row.setAlignment(Pos.CENTER_LEFT);
+                return row;
+            }));
+        }
+        return PanelPieces.dockCard(Icons.SLIDERS, Palette.MONEY, "ITS RULES", null, docked, body.toArray(new Node[0]));
+    }
+
+    /**
+     * What stands under the page after the rules (UX22): the cards of Rules & cash the docked card has no room for. In the
+     * panel the orders that wait (the rest of them are the wide page's, and a line says so) and the yearly share's facts; wide,
+     * the three cards of the old page, TO THE TREASURY, THE RESCUE BOOK and THE RULE.
+     */
+    void rulesDetails(VBox page, boolean narrow) {
         Game g = ui.game;
-        boolean narrow = fin.narrow();
-        // Kept (KP5): each part of the page is a scope of its own. Paying in and drawing out stands first (UX11): it was at the foot, under four cards.
-        Node move = Kept.scope("move", () -> moveCard(g));
         if (narrow) {
-            page.getChildren().add(move);
-            page.getChildren().add(Kept.scope("withdrawal", () -> withdrawalCard(g)));
-            page.getChildren().add(Kept.scope("dial", () -> dialCard(g)));
             VBox waiting = Kept.scope("waiting", () -> waitingFor(g, null));
             if (waiting != null) page.getChildren().add(Kept.scope("orders", () -> card(caption("YOUR ORDERS", null), waiting)));
-            page.getChildren().add(Kept.scope("wide", () -> card(PanelPieces.openWide(ui, "What it paid the treasury, the rescue book and the rule",
-                    "Last month's transfer by what paid it, the city's stake in its bank, and what the rule buys and sells."))));
+            page.getChildren().add(Kept.scope("dial", () -> dialCard(g)));
             return;
         }
-        Node dial = Kept.scope("dial", () -> dialCard(g));
-        page.getChildren().add(Kept.scope("first", () -> pair(move, dial)));
-        page.getChildren().add(Kept.scope("withdrawal", () -> withdrawalCard(g)));
         page.getChildren().add(Kept.scope("three", () -> {
             GridPane three = equalColumns(3, TILE_GAP);
             VBox transfer = Kept.scope("transfer", () -> transferCard(g)), rescue = Kept.scope("rescue", () -> rescueBookCard(g)), rule = Kept.scope("rule", () -> ruleCard(g));
@@ -2475,10 +2818,7 @@ final class FundScreen {
             three.add(rule, 2, 0);
             return three;
         }));
-        page.getChildren().add(Kept.scope("orders", () -> {
-            VBox waiting = Kept.scope("waiting", () -> waitingFor(g, null));
-            return card(caption("YOUR ORDERS", null), waiting != null ? waiting : Kept.scope("none", () -> line("None waiting and none on the book.")));
-        }));
+        page.getChildren().add(Kept.scope("dial", () -> dialCard(g)));
     }
 
     /** The yearly share's (i). */
@@ -2489,12 +2829,19 @@ final class FundScreen {
                 + "spending. Up to %.0f%%.", TreasuryFund.MAX_DIAL * 100);
     }
 
-    /** THE YEARLY SHARE: its share of the year's surplus, the steps, and what it reads against. ("THE DIAL" until UX11: the dial is the policy rate, and one thing has the name.) */
+    /**
+     * THE YEARLY SHARE, in full: what it reads against (UX22: its share and its steps are in the docked rules, rulesCard(); the
+     * card is what is left of the old THE YEARLY SHARE under them). ("THE DIAL" until UX11: the dial is the policy rate, and one thing has the name.)
+     */
     VBox dialCard(Game g) {
+        return card(caption("THE YEARLY SHARE, IN FULL", dialInfo()),
+                line("Once a year, in December, the fund takes this share of the year's surplus."),
+                dialFacts(g));
+    }
+
+    /** The yearly share's four steps, as chips (UX22: the card's, and the docked rules' too). */
+    FlowPane dialSteps(Game g) {
         TreasuryFund fund = g.getFund();
-        VBox card = card(caption("THE YEARLY SHARE", dialInfo()),
-                figure(String.format("%.0f%% of the year's surplus", fund.getDial() * 100), Palette.SIZE_LEAD,
-                        fund.getDial() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT));
         FlowPane steps = Kept.flow(6, 6);
         // Kept (KP5): a step is a scope keyed by its words.
         for (double step : new double[] {-.5, -.1, .1, .5}) {
@@ -2503,10 +2850,13 @@ final class FundScreen {
                 redraw();
             }, step < 0)));
         }
-        card.getChildren().add(steps);
-        card.getChildren().add(line("Once a year, in December, the fund takes this share of the year's surplus."));
-        card.getChildren().add(cardLine("This year's surplus so far", d(g, g.surplusThisYearSoFar()),
-                g.surplusThisYearSoFar() < 0 ? Palette.WARN : null));
+        return steps;
+    }
+
+    /** What the yearly share reads against, under its steps: the foreign debt's move left out, what the rollover keeps, the floor, the last pay-in and what it has been paid. */
+    VBox dialFacts(Game g) {
+        TreasuryFund fund = g.getFund();
+        VBox card = Kept.column(8);
         // CD7: the surplus above leaves out the D$'s move on the foreign debt (it moved no cash), so the budget's own surplus can differ from it by that.
         double exchange = g.debtExchangeThisYearSoFar();
         if (Money.something(exchange)) {
@@ -2602,7 +2952,7 @@ final class FundScreen {
     }
 
     /** THE WITHDRAWAL (0.7.48, C2): the dial on a Levers card, as the fare's on Infrastructure - its reading, its status, the ladder, what it would do, and its Apply once staged. */
-    VBox withdrawalCard(Game g) {
+    VBox withdrawalCard(Game g, double ladderWidth, boolean stacked) {
         double rate = g.getFundWithdrawal();
         double want = ui.policyScreen.staged("fundWithdrawal", rate);
         Ladder ladder = ui.policyScreen.ownLadder("fundWithdrawal", rate, 0,
@@ -2613,7 +2963,7 @@ final class FundScreen {
                         WITHDRAWAL_CAVEAT, WITHDRAWAL_CAVEAT_INFO,
                         ui.policyScreen.applyFoot("fundWithdrawal", want <= 0 ? "Withdraw nothing"
                                 : "Withdraw " + pct2(want) + " a month", () -> g.setFundWithdrawal(want))),
-                fin.narrow() ? PanelPieces.CARD_WIDE : WITHDRAWAL_LADDER, fin.narrow());
+                ladderWidth, stacked);
     }
 
     /** The transfer's (i): the withdrawal dial in force, read. */
@@ -2711,18 +3061,28 @@ final class FundScreen {
         return out;
     }
 
+    /** PAY IN, DRAW OUT's (i): what a transfer to and from the fund is, and what can be drawn. */
+    static final String MOVE_INFO = "A transfer between the treasury and its own fund: not revenue and "
+            + "not spending, so the budget and its surplus do not see it. The treasury journal carries it, as "
+            + "\"Paid into the fund\" or \"Drawn from the fund\". Only the fund's free cash can be drawn - "
+            + "not what your orders hold - and only the treasury's paid in; sell first to draw more. "
+            + "Steps follow the amount's leading digit and its tenth, never below " + money(MONEY_STEP) + ".";
+
     /** PAY IN, DRAW OUT: the amount and its steps (FinancesScreen.fundAsk), and the two moves. */
     VBox moveCard(Game g) {
         TreasuryFund fund = g.getFund();
-        VBox card = card(caption("PAY IN, DRAW OUT", "A transfer between the treasury and its own fund: not revenue and "
-                        + "not spending, so the budget and its surplus do not see it. The treasury journal carries it, as "
-                        + "\"Paid into the fund\" or \"Drawn from the fund\". Only the fund's free cash can be drawn - "
-                        + "not what your orders hold - and only the treasury's paid in; sell first to draw more. "
-                        + "Steps follow the amount's leading digit and its tenth, never below " + d(g, MONEY_STEP) + "."),
+        VBox card = card(caption("PAY IN, DRAW OUT", MOVE_INFO),
                 cardLine("The treasury holds", d(g, g.getCash()), null),
                 cardLine("The fund's cash", d(g, fund.getCash()), null),
                 cardLine("...of it free, not held for your orders", d(g, g.fundCashFree()), null));
-        card.getChildren().add(figure(fin.fundAsk <= 0 ? "nothing asked for yet" : d(g, fin.fundAsk),
+        card.getChildren().addAll(moveRows(g));
+        return card;
+    }
+
+    /** What PAY IN, DRAW OUT asks and does: the amount, its steps and the two buttons (UX22: the card's, and the docked rules' too). */
+    List<Node> moveRows(Game g) {
+        List<Node> rows = new ArrayList<>();
+        rows.add(figure(fin.fundAsk <= 0 ? "nothing asked for yet" : d(g, fin.fundAsk),
                 Palette.SIZE_TITLE, fin.fundAsk > 0 ? Palette.TEXT_HEAD : Palette.TEXT_SPENT));
         FlowPane up = Kept.flow(6, 6), down = Kept.flow(6, 6);
         // Kept (KP5): a step is a scope keyed by its words in its row.
@@ -2731,7 +3091,8 @@ final class FundScreen {
             down.getChildren().add(Kept.scope("down:" + step, () -> stepChip("−" + d(g, step), () -> { fin.fundAsk = Math.max(0, fin.fundAsk - step); redraw(); }, false)));
         }
         down.getChildren().add(Kept.scope("down:clear", () -> stepChip("clear", () -> { fin.fundAsk = 0; redraw(); }, true)));
-        card.getChildren().addAll(up, down);
+        rows.add(up);
+        rows.add(down);
         Press in = payInPress(g, fin.fundAsk), out = drawOutPress(g, fin.fundAsk);
         ActionButton payIn = actionButton(Icons.COIN, Palette.MONEY, ACTION_TALL, in, () -> {
             if (in.look() == Look.GO) { g.fundPayIn(fin.fundAsk); redraw(); }
@@ -2741,8 +3102,9 @@ final class FundScreen {
         });
         payIn.setMaxWidth(Double.MAX_VALUE);
         drawOut.setMaxWidth(Double.MAX_VALUE);
-        card.getChildren().addAll(payIn, drawOut);
-        return card;
+        rows.add(payIn);
+        rows.add(drawOut);
+        return rows;
     }
 
     /** PAY IN's press: choose, nothing in the treasury, or what it would move. */

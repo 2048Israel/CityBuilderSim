@@ -151,6 +151,7 @@ public class FinancesPanelCheck {
         onePage();
         book();
         sheet();
+        oneFund();
     }
 
     /* =====================================================================
@@ -425,6 +426,12 @@ public class FinancesPanelCheck {
         return most;
     }
 
+    /** The table on show that has this column: the fund's one page has the holdings' and the record's, and the widest is neither's alone. */
+    static Table tableWith(String column) throws Exception {
+        for (Table t : b.tables()) if (t.columns().contains(column)) return t;
+        return null;
+    }
+
     static Line row(Table t, String id) {
         if (t != null) for (Line l : t.lines()) if (l.id().equals(id)) return l;
         return null;
@@ -477,7 +484,7 @@ public class FinancesPanelCheck {
         b.press("By business");
 
         on("finances-the-city-s-fund-portfolio", true);
-        Table held = table();
+        Table held = tableWith("unrealized");
         adds("the fund's holdings", held, "worth", g.fundValue());
         double cost = 0, unrealized = 0;
         for (FundView.Position p : FundView.positions(g)) {
@@ -488,8 +495,8 @@ public class FinancesPanelCheck {
         adds("the fund's holdings", held, "unrealized", unrealized);
         check("what it holds and its shares of the fund come to one", same(held.sums().get("share"), 1), String.valueOf(held.sums().get("share")));
 
-        on("finances-the-city-s-fund-activity", true);
-        Table did = table();
+        // UX22: the record is on the fund's one page, under the holdings, in the same wide form.
+        Table did = tableWith("realized");
         check("what the fund did is a table with lines", did != null && did.rows() > 0);
         if (did != null && did.total() != null) close("what the fund did: its lines' realized come to the total", did.sums().get("realized"), did.total().raw().get("realized"));
     }
@@ -548,7 +555,7 @@ public class FinancesPanelCheck {
             close("a bond's LAST TRADED is its row's", b.head("bond.last").raw(), bond.raw().get("last"));
         }
         on("finances-the-city-s-fund-portfolio", true);
-        Table held = table();
+        Table held = tableWith("unrealized");
         close("the fund's WORTH is its totals row's", b.head("fund.worth").raw(), held.total().raw().get("worth"));
         close("the fund's CASH is its row's", b.head("fund.cash").raw(), row(held, "cash").raw().get("worth"));
         FundView.Position p = null;
@@ -723,13 +730,14 @@ public class FinancesPanelCheck {
         out.println("\n--- 8: settings are settings, the doors are first ---");
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? "wide" : "the panel";
-            on("finances-the-city-s-fund-rules", wide);
-            double in = b.downPage("PAY IN"), draw = b.downPage("DRAW OUT");
+            // UX22: the fund's four pages are one: Pay in and Draw out are in the rules' card, docked beside the panel or in the wide page's own column;
+            // what Search looks through is the holdings' box's chips; what Activity shows is the record's chips, which are the wide page's (the panel has the month's waterfall).
+            on("finances-the-city-s-fund-portfolio", wide);
+            double in = b.downRules("PAY IN"), draw = b.downRules("DRAW OUT");
             check("Pay in and Draw out are in the first screenful, " + form, in > 0 && draw > 0 && in < FIRST && draw < FIRST, in + ", " + draw);
-            on("finances-the-city-s-fund-search", wide);
             check("what Search looks through is a setting, " + form, b.settings().containsAll(List.of("All", "Shares", "Bonds", "Held")), b.settings().toString());
-            on("finances-the-city-s-fund-activity", wide);
-            check("what Activity shows is a setting, " + form, b.settings().containsAll(List.of("All", "Trades", "Income")), b.settings().toString());
+            if (wide) check("what Activity shows is a setting, " + form, b.settings().containsAll(List.of("All", "Trades", "Income")), b.settings().toString());
+            else check("the panel has the month as a waterfall in the place of Activity's record, " + form, b.fundWaterfall() != null);
         }
         on("finances-the-bond-market-every-issue", true);
         check("how the issues are laid is a setting", b.settings().containsAll(List.of("By business", "By due date")), b.settings().toString());
@@ -801,11 +809,11 @@ public class FinancesPanelCheck {
         fits("a bond's book in the panel, one picked");
         on("finances-the-city-s-fund-portfolio", true);
         FundView.Position p = FundView.positions(g).get(0);
-        b.type(p.name());
-        Table held = table();
+        b.typeInHoldings(p.name());
+        Table held = tableWith("unrealized");
         check("a holding's name finds its row", row(held, p.key()) != null || held.lines().stream().anyMatch(l -> l.name().contains(p.name())), p.name());
         check("...and the table is shorter for it", held.rows() < FundView.positions(g).size() + 1);
-        b.type("");
+        b.typeInHoldings("");
     }
 
     /* =====================================================================
@@ -968,8 +976,8 @@ public class FinancesPanelCheck {
         }
         on("finances-the-city-s-fund-portfolio", true);
         FundView.Position p = FundView.positions(g).get(0);
-        b.type(p.name());
-        b.enterBox();
+        b.typeInHoldings(p.name());
+        b.enterHoldingsBox();
         check("Enter in the holdings' box opens the first holding found", b.head("sec.price") != null, b.at());
     }
 
@@ -1349,5 +1357,171 @@ public class FinancesPanelCheck {
             check("the hub's block of a line opens the book on that line's ticket", b.at().startsWith(FinancesBench.BOOK) && b.ticketLine() != null && FinancesBench.BOOK_DOCK.equals(b.docked()), b.at() + ", " + b.docked());
         }
 
+    }
+
+    /* =====================================================================
+       16: THE CITY'S FUND IS ONE PAGE, ITS RULES DOCKED (UX22)
+       ===================================================================== */
+
+    /** The fund's one page, as the walk names it. */
+    static final String ONE_FUND = "finances-the-city-s-fund-portfolio";
+
+    /** How far a block's area may stand from its worth's share of the pane (px along its two sides: a pixel each way). */
+    static final double TILE_PX = 1.0;
+
+    static TreasuryFund.WithdrawalRule rule() throws Exception { return FollowBench.fx(() -> g.getFundWithdrawalRule()); }
+
+    static void setRule(TreasuryFund.WithdrawalRule rule) throws Exception { FollowBench.fx(() -> { g.setFundWithdrawalRule(rule); return null; }); }
+
+    static void oneFund() throws Exception {
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+        TreasuryFund fund = g.getFund();
+        out.println("\n--- 16: fixture ---");
+        setRule(TreasuryFund.WithdrawalRule.SHARE_OF_WORTH);
+        // The month the fund is paid something in, so What it earns owes something: dividends and coupons come with the months.
+        quietly(() -> { for (int i = 0; i < 6 && !(fund.getMonthDividends() + fund.getMonthCoupons() > 0); i++) b.frame.month(); return null; });
+        check("fixture: the fund was paid dividends or coupons in the month, so What it earns owes something", fund.getMonthDividends() + fund.getMonthCoupons() > 0,
+                fund.getMonthDividends() + " of dividends, " + fund.getMonthCoupons() + " of coupons");
+        // The rule buys with every idle dollar it finds a seller for, so the months played above may have left the fund no cash: a little more is paid in, for the cash block.
+        // (Section 15 left the treasury at what its tickets needed: it is given cash to pay in from.)
+        cash(Math.max(g.getCash(), 100_000));
+        FollowBench.fx(() -> { g.fundPayIn(g.getCash() * .1); return null; });
+        // (Section 5 emptied the fund and played on, so what it holds now is what its rule has bought since.)
+        check("fixture: it holds shares, several of them, and cash", FundView.positions(g).stream().filter(FundView.Position::isShare).count() >= 2
+                && fund.getCash() > 0, fund.getCash() + " in its cash, " + g.getCash() + " in the treasury, " + FundView.positions(g).size() + " holdings");
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", laid wide" : ", in the panel";
+            out.println("\n--- 16: the city's fund is one page, its rules docked (UX22)" + form + " ---");
+            setRule(TreasuryFund.WithdrawalRule.SHARE_OF_WORTH);
+            b.fundSearchClear();
+            on(ONE_FUND, wide);
+            long walked = b.pages().stream().filter(p -> p.startsWith("finances-the-city-s-fund")).count();
+            check("the fund has one page" + form, FinancesBench.fundPages().equals(List.of("Portfolio")) && walked == 1, FinancesBench.fundPages() + ", " + walked + " in the walk");
+
+            // The verdict says what the fund is doing, in no danger colour, with the model's figures.
+            FundView.Portfolio pf = FundView.portfolio(g);
+            FinancesBench.Verdict v = b.fundVerdict();
+            check("the page opens on a verdict" + form, v != null && v.title().startsWith("It "), v == null ? "none" : v.title());
+            if (v != null) {
+                check("the verdict is neutral: no green, amber or red, though the fund has made " + Money.signed(pf.gain(), false) + form, !v.danger() && Money.something(pf.gain()));
+                check("...and says what went out and what came in, the model's figures" + form,
+                        v.line().contains(Money.money(pf.transferLastMonth())) && v.line().contains(Money.money(pf.incomeLastMonth())), v.line());
+            }
+
+            // The holdings as a treemap: a block each, sized by worth, and the cash.
+            FinancesBench.Tiling map = b.fundTreemap();
+            check("the holdings are a treemap" + form, map != null && map.width() > 0 && map.height() > 0);
+            if (map != null) {
+                java.util.Map<String, Double> model = new java.util.TreeMap<>();
+                double total = 0;
+                for (FundView.Position p : FundView.positions(g)) if (p.value() > 0) { model.put(p.key(), p.value()); total += p.value(); }
+                if (pf.cash() > 0) { model.put(FinancesBench.FUND_CASH, pf.cash()); total += pf.cash(); }
+                java.util.Map<String, Double> drawn = new java.util.TreeMap<>();
+                for (FinancesBench.Tile t : map.tiles()) drawn.put(t.key(), t.worth());
+                check("its blocks are the fund's holdings and its cash, a block each (" + model.size() + ")" + form, drawn.keySet().equals(model.keySet()) && map.tiles().size() == model.size(),
+                        drawn.size() + " blocks for " + model.size());
+                int off = 0, wrong = 0;
+                double covered = 0;
+                String worst = "";
+                for (FinancesBench.Tile t : map.tiles()) {
+                    Double worth = model.get(t.key());
+                    if (worth == null || !same(worth, t.worth())) wrong++;
+                    double want = (worth == null ? 0 : worth) / total * map.width() * map.height();
+                    covered += t.area();
+                    if (Math.abs(t.area() - want) > (t.width() + t.height()) * TILE_PX) { off++; worst = t.key() + " " + t.area() + " px² for " + want; }
+                }
+                check("each block is drawn for the model's worth" + form, wrong == 0, wrong + " wrong");
+                check("each block's area is its worth's share of the pane, within a pixel each way" + form, off == 0, off + " off, " + worst);
+                check("...and the blocks fill the pane" + form, Math.abs(covered - map.width() * map.height()) <= (map.width() + map.height()) * TILE_PX, covered + " of " + map.width() * map.height());
+            }
+
+            // Search is the box over them: what it lists is what the Search tab found.
+            check("no result is listed before words are typed or a chip pressed" + form, b.fundFound().isEmpty());
+            FundView.Position pick = FundView.positions(g).get(0);
+            b.typeInSearch(pick.name());
+            List<String> shown = b.fundFound(), wanted = new ArrayList<>();
+            for (FundView.Hit h : FundView.search(g, pick.name(), "All")) wanted.add(h.key());
+            check("typing a holding's name lists the hits the Search tab found, in its order" + form,
+                    !shown.isEmpty() && shown.equals(wanted.subList(0, Math.min(wanted.size(), FinancesBench.FUND_RESULTS))), shown + " against " + wanted);
+            check("...the holding among them" + form, shown.contains(pick.key()));
+            check("a result opens its security's page" + form, b.pressFundResult(pick.key()) && pick.key().equals(b.fundSecurity()), String.valueOf(b.fundSecurity()));
+            b.fundBack();
+            check("...and Back lands on the one page" + form, b.fundSecurity() == null && b.at().equals(FinancesBench.FUND + " › Portfolio"), b.at());
+            b.fundSearchClear();
+            b.press("Bonds");
+            List<String> bonds = new ArrayList<>();
+            for (FundView.Hit h : FundView.search(g, "", "Bonds")) bonds.add(h.key());
+            check("the Bonds chip lists the bonds the Search tab did" + form, !b.fundFound().isEmpty() && b.fundFound().equals(bonds.subList(0, Math.min(bonds.size(), FinancesBench.FUND_RESULTS))));
+            b.fundSearchClear();
+            // A block opens its holding's page too.
+            check("a block opens its security's page" + form, b.pressFundBlock(pick.key()) && pick.key().equals(b.fundSecurity()), String.valueOf(b.fundSecurity()));
+            b.fundBack();
+            check("the cash block is no door" + form, !b.pressFundBlock(FinancesBench.FUND_CASH) && b.fundSecurity() == null);
+
+            // The month as a waterfall: the fund's counters, in and out.
+            List<FinancesBench.Fall> fall = b.fundWaterfall();
+            double[] amounts = {fund.getMonthDividends(), fund.getMonthLendingFees(), fund.getMonthCoupons(), fund.getMonthPrincipal(), fund.getMonthSold(),
+                    -(fund.getTransferPaid() + fund.getTransferPaidLate()), -fund.getMonthBought()};
+            List<Double> expected = new ArrayList<>();
+            double in = 0, outgo = 0;
+            for (double a : amounts) {
+                if (Money.something(a)) expected.add(a);
+                if (a > 0) in += a; else outgo -= a;
+            }
+            check("the month is a waterfall" + form, fall != null && !fall.isEmpty());
+            if (fall != null) {
+                boolean same = fall.size() == expected.size();
+                for (int i = 0; same && i < fall.size(); i++) same = same(fall.get(i).amount(), expected.get(i));
+                check("its steps are the fund's own counters for the month, each a step" + form, same, fall + " against " + expected);
+                double sum = 0;
+                for (FinancesBench.Fall f : fall) sum += f.amount();
+                check("...and foot to the month's change: what came in less what went out (" + Money.signed(in - outgo, false) + ")" + form, same(sum, in - outgo), sum + " against " + (in - outgo));
+            }
+
+            // The rules, docked beside the panel, or in the wide page's own column.
+            if (wide) check("laid wide the rules stand in the page's own column and dock nothing", b.docked() == null && b.dockedCards() == 0 && b.says("ITS RULES") && b.rulesSay("PAY IN"),
+                    String.valueOf(b.docked()));
+            else check("in the panel the rules are docked beside it: " + FinancesBench.FUND_DOCK, FinancesBench.FUND_DOCK.equals(b.docked()) && b.dockedCards() == 1
+                    && b.dockSays("ITS RULES") && !b.says("ITS RULES") && b.dockSays("PAY IN") && b.dockSays("THE YEARLY SHARE"), b.docked() + ", " + b.dockedCards() + " cards");
+            check("the switch has the two rules, A share of its worth first" + form, b.settings().containsAll(FinancesBench.FUND_RULES) && FinancesBench.FUND_RULES.get(0).equals("A share of its worth"));
+            check("the model starts on A share of its worth, with the steps dial drawn" + form, rule() == TreasuryFund.WithdrawalRule.SHARE_OF_WORTH && b.rulesSay("WHAT IT WOULD DO"));
+            check("...and what it owes is the model's figure, " + Money.money(g.fundTransferDue()) + form, Money.money(g.fundTransferDue()).equals(b.fundOwes("due")) && b.fundOwes("earned") == null,
+                    b.fundOwes("due") + " / " + b.fundOwes("earned"));
+
+            b.press(FinancesBench.FUND_RULES.get(1));
+            check("pressing What it earns sets the model's rule" + form, rule() == TreasuryFund.WithdrawalRule.WHAT_IT_EARNS, String.valueOf(rule()));
+            double owed = fund.earnedOwed();
+            check("fixture: What it earns owes something" + form, owed > 0, String.valueOf(owed));
+            check("...what it owes is the model's figure, " + Money.money(g.fundTransferDue()) + ", the month's dividends and coupons" + form,
+                    same(g.fundTransferDue(), owed) && Money.money(g.fundTransferDue()).equals(b.fundOwes("due")) && Money.money(owed).equals(b.fundOwes("earned")),
+                    b.fundOwes("due") + " / " + b.fundOwes("earned") + " against " + Money.money(owed));
+            check("...and the steps dial is drawn only under A share of its worth" + form, !b.rulesSay("WHAT IT WOULD DO"));
+            if (!wide) check("...the rules still docked" + form, FinancesBench.FUND_DOCK.equals(b.docked()) && b.dockedCards() == 1);
+
+            b.press(FinancesBench.FUND_RULES.get(0));
+            check("pressing A share of its worth sets it back" + form, rule() == TreasuryFund.WithdrawalRule.SHARE_OF_WORTH, String.valueOf(rule()));
+            check("...with its steps dial and what it owes, the model's figure, " + Money.money(g.fundTransferDue()) + form,
+                    b.rulesSay("WHAT IT WOULD DO") && Money.money(g.fundTransferDue()).equals(b.fundOwes("due")) && b.fundOwes("earned") == null, b.fundOwes("due") + " / " + b.fundOwes("earned"));
+
+            // The chart flags the rescue where the fund drew on it: a mark a resolution.
+            check("the worth's chart is given a mark for each of the bank's rescues (" + fund.getResolutions().size() + ")" + form, FinancesBench.fundRescueMarks(g) == fund.getResolutions().size());
+            fits("the city's fund" + form);
+        }
+
+        // The four old pages' names, as a door asks for them: the one page, scrolled to the part, the rules' dock open.
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", laid wide" : ", in the panel";
+            out.println("\n--- 16: the old pages' names land on the one page" + form + " ---");
+            for (String old : List.of("Portfolio", "Search", "Activity", "Rules & cash", "Holdings", "By hand")) {
+                b.fundSearchClear();
+                b.openFundFromOutside(old, wide);
+                check("a door that names \"" + old + "\" opens the one page" + form, b.at().equals(FinancesBench.FUND + " › Portfolio") && FinancesBench.fundPageOf(old).equals("Portfolio"), b.at());
+                switch (old) {
+                    case "Portfolio" -> check("...at its top" + form, b.scrolled() == 0, String.valueOf(b.scrolled()));
+                    case "Rules & cash" -> check("...with its rules open" + form, wide ? b.says("ITS RULES") : FinancesBench.FUND_DOCK.equals(b.docked()) && b.dockSays("ITS RULES"), b.docked());
+                    default -> check("...scrolled to the " + (old.equals("Activity") ? "month" : "holdings") + form, b.scrolled() > 0, String.valueOf(b.scrolled()));
+                }
+            }
+        }
     }
 }

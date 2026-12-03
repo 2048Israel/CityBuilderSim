@@ -2,7 +2,7 @@
 
 Generated 2026-12-03 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**294 harness files, 36,369 labelled assertions.** AllChecks runs 294 of them.
+**294 harness files, 36,466 labelled assertions.** AllChecks runs 294 of them.
 
 ## Which harnesses read which class
 
@@ -65,7 +65,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BusinessInvestment](map/BusinessInvestment.md) | AgricultureCheck, AshbourneMendsCheck, BankCheck, BankFailureCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, CementConcreteCheck, CoalMiningCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EquipmentCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForestryCheck, FoundingYardCheck, GapOrderCheck, HaulageCheck, HomeMarketCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MortgageCheck, NewUnitCheck, OilCheck, OrderDoorCheck, OrderSearchCheck, PolicyCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, ResearchCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, StaffingTieCheck, SulphideLeachCheck, TownGridCheck, WantedPostsCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BusinessLoan](map/BusinessLoan.md) | BankCheck, BankFailureCheck, BondCheck, CreditCheck, HomeMarketCheck, MortgageCheck |
 | [BusinessServices](map/BusinessServices.md) | AshbourneMendsCheck, BusinessServicesCheck, CardCheck, DistressBleedCheck, GdpCheck, LongPlaytest, PrizeCheck |
-| [Buyback](map/Buyback.md) | AshbourneCheck, AshbourneMendsCheck, BondPremiumCheck, BuybackCheck, CentralBankCheck, CreditCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, GovernmentViewCheck, HoldersCheck, ReadPathCheck |
+| [Buyback](map/Buyback.md) | AshbourneCheck, AshbourneMendsCheck, BondPremiumCheck, BuybackCheck, CentralBankCheck, CreditCheck, DebtMoneysCheck, DeskCheck, FinancesPanelCheck, FloatLinkCheck, GovernmentViewCheck, HoldersCheck, ReadPathCheck |
 | [CallPartners](map/CallPartners.md) | PartnerCallsCheck |
 | [CallTree](map/CallTree.md) | BankRulesCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, HeldQuotesCheck |
 | [CameraPath](map/CameraPath.md) | ReplayCheck |
@@ -145,7 +145,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FamilyStructure](map/FamilyStructure.md) | AshbourneCheck, BankCheck, BondCheck, CapitalGainsCheck, CarCheck, CardCheck, ConsumptionCheck, CrimeCheck, DeathRecordCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, GroceryCheck, HealthCheck, HoldersCheck, HomeMarketCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, InvestCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, PopulationCheck, RestaurantsCheck, SaveFileCheck, ShortSellingCheck |
 | [FinanceFigures](map/FinanceFigures.md) | **none** |
 | [FinanceSheets](map/FinanceSheets.md) | **none** |
-| [FinancesBench](map/FinancesBench.md) | FinancesPanelCheck |
+| [FinancesBench](map/FinancesBench.md) | FinancesPanelCheck, FrameCheck |
 | [FinancesPanel](map/FinancesPanel.md) | **none** |
 | [FinancesScreen](map/FinancesScreen.md) | **none** |
 | [FinancialOwnerFinding](map/FinancialOwnerFinding.md) | DenominationCheck, HousingMarketCheck |
@@ -225,7 +225,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Inbox](map/Inbox.md) | AlertsCheck, DiscoveryCheck, InboxCheck, LandmassCheck, PlaytestFixCheck, PrizeCheck, SaveSlotCheck |
 | [IndustryPicture](map/IndustryPicture.md) | IndustryViewCheck |
 | [IndustryView](map/IndustryView.md) | IndustryViewCheck, KeptCheck, OilCheck, SubstationCheck |
-| [InflationLinkedBond](map/InflationLinkedBond.md) | CapitalGainsCheck, DeskCheck, FloatLinkCheck, GovernmentViewCheck, IssueCapCheck, KeptCheck |
+| [InflationLinkedBond](map/InflationLinkedBond.md) | CapitalGainsCheck, DeskCheck, FinancesPanelCheck, FloatLinkCheck, GovernmentViewCheck, IssueCapCheck, KeptCheck |
 | [InfrastructureManager](map/InfrastructureManager.md) | AlertsCheck, BuildCardCheck, CarCheck, EssentialWorksCheck, FoodProcessingCheck, FreightViewCheck, HaulageCheck, HeldQuotesCheck, HomeRailCheck, InfrastructureCheck, KeptCheck, LongPlaytest, NeedsBarCheck, PanelPagesCheck, PortCheck, PowerPlanCheck, RailCheck, ReadPathCheck, RoadCheck, SaveFileCheck, TradeCostCheck, TruckRouteCheck, WaterStaffCheck, WorksFinanceCheck |
 | [InfrastructureScreen](map/InfrastructureScreen.md) | **none** |
 | [InputLog](map/InputLog.md) | MapHooksCheck, ReplayCheck |
@@ -13067,7 +13067,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L469 ...and it is less than the buildings' posts would have cost at the same rates: the operators struck are paid no more, the watch added is paid
   - L471 ...by exactly the operators' wages less the watch's
 
-## FinancesPanelCheck.java - 141 labelled assertions
+## FinancesPanelCheck.java - 237 labelled assertions
 
 > Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is
 > the model's and the row's it stands over, every table adds up to its totals row, and what the fund made is what its
@@ -13083,161 +13083,259 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L219 the fixture**
-  - L220 the city owes paper on three lines or more
-  - L221 two businesses have bonds out, one of them several
-  - L223 the fund holds a bond
-  - L224 the fund holds shares
-  - L225 the fund has cash
-  - L226 the fund has a year of months
-- **L234 1: every page opens in the panel and laid wide, and fits**
-  - L237 the walk has the hub and every area's pages
-  - L261 a month lands on
-  - L269 its figures' notes are written and their meanings said:
-  - L274 fits:
-  - L276 every figure of its head is drawn:
-- **L406 3: each table adds up to its totals row**
-  - L410 the book
-  - L411 the book
-  - L412 the book
-  - L413 the book has a row for every line
-  - L417 every issue, by business
-  - L420 a business with several bonds has a row that opens
-  - L428 ...its bonds are rows inside it, and come to what it owes
-  - L429 every issue, a business open
-  - L432 every issue, by due date
-  - L440 by due date the rows stand in the order they fall due
-  - L445 the fund's holdings
-  - L451 the fund's holdings
-  - L452 the fund's holdings
-  - L453 what it holds and its shares of the fund come to one
-  - L457 what the fund did is a table with lines
-  - L458 what the fund did: its lines' realized come to the total
-- **L478 4: a headline equals the row it stands over**
-  - L481 the book's
-  - L486 a line's face and worth are one of the book's rows
-  - L488 ...its carried too
-  - L489 ...and its yield
-  - L492 the bond market's OUTSTANDING is its totals row's
-  - L493 the bond market's ISSUERS is its rows
-  - L498 the largest bond has a row of the issues
-  - L500 a bond's OWED is its row's
-  - L501 a bond's COUPON is its row's
-  - L502 a bond's WORTH is its row's
-  - L503 a bond's YIELD is its row's
-  - L504 a bond's LAST TRADED is its row's
-  - L508 the fund's WORTH is its totals row's
-  - L509 the fund's CASH is its row's
-  - L512 a holding's row opens its page
-  - L514 a security's YOU HOLD is its holding's worth
-  - L515 a security's PRICE is its holding's
-  - L516 a security's UNREALIZED is its holding's
-- **L524 5: what the fund made is what its chart shows**
-  - L534 over
-  - L535 ...and the made is the return's
-  - L536 ...and the end is the chart's last point
-  - L538 a walk was read over three ranges or more
-  - L543 the page has its range's walk,
-  - L545 ...and writes its start,
-  - L546 ...its end,
-  - L547 fixture: something was put in, and something paid out,
-  - L548 ...what was put in,
-  - L549 ...what was paid out,
-  - L550 ...and what was made,
-  - L551 the chart opens on the worth alone,
-- **L560 6: debt service is one measure in every city**
-  - L563 the first figure is the next twelve months of the take
-  - L565 ...coupons and principal due in them over twelve months of the take
-  - L566 the card under it writes the same share
-  - L581 fixture: a city just founded, where nothing has come in
-  - L582 it has the same first figure
-  - L583 debt service of a city just founded
-  - L586 ...and two months on
-  - L594 a town with little paper has the same first figure
-- **L616 5: a fund emptied before its chart's window**
-  - L620 fixture: a town whose fund never had anything, and it says so
-  - L632 fixture: it was put in and taken out, and holds nothing
-  - L639 fixture: the chart's window starts after it
-  - L640 it is not told that nothing was paid in
-  - L641 ...and its chart is there, with its older months
-  - L642 a fund emptied
-- **L647 7: two rates are two names**
-  - L648 the console's rate is the policy rate, by its name
-- **L676 8: settings are settings, the doors are first**
-  - L681 Pay in and Draw out are in the first screenful,
-  - L683 what Search looks through is a setting,
-  - L685 what Activity shows is a setting,
-  - L688 how the issues are laid is a setting
-  - L692 the hub has four doors: what the city can do
-  - L694 ...over the ladder and every card under it
-  - L698 \"
-- **L707 9: found, not scrolled for**
-  - L713 a bond's number finds its row
-  - L716 ...and only the rows that have it
-  - L717 ...with no totals row, whose totals are the whole market's
-  - L719 a word no bond has says so
-  - L723 fixture: a bond sold in a year it does not fall due in
-  - L731 \"
-  - L738 \"
-  - L742 no words is the whole table again
-  - L747 a bond typed in the picker has a row, and its row opens its book
-  - L748 ...the figures over it that bond's
-  - L750 in the panel the picker lists nothing until a word is typed
-  - L752 ...and the bond asked for then
-  - L753 ...whose row opens its book there too
-  - L754 a bond's book in the panel, one picked
-  - L759 a holding's name finds its row
-  - L760 ...and the table is shorter for it
-- **L769 10: a line and a column not written for**
-  - L771 a table takes a group and a column not written for
-  - L772 ...a row with fewer figures than columns, and one with more
-  - L773 ...and its column still adds up to its rows
-  - L775 ...and it fits
-- **L786 11: a door's page has what the door named, in the panel**
-  - L809 the column of
-  - L813 ...which says no line falls due in it
-  - L819 ...which names every line that falls due in it (
-  - L820 ...and none that does not
-  - L823 the book opened on
-  - L825 fixture: a year with lines and a year with none
-  - L826 fixture: a year whose lines are past the six nearest
-  - L828 the hub's OWED opens the book
-  - L830 the hub's COUPON opens the debt service
-  - L832 the book opened by its own door is on the nearest again
-  - L850 fixture: the wide table opened by its own door has the first line of
-  - L853 ...and over it at the foot of its page
-  - L856 the column of
-  - L859 ...and Wide has the table scrolled to its first line
-  - L865 fixture: the first column is the year being played
-  - L866 the column of
-  - L872 ...and in its own months still
-  - L874 ...and once
-- **L886 12: by the keyboard**
-  - L898 Tab stops at \"
-  - L903 Enter picks every mode of the rollover
-  - L904 ...and every way a failed bank is met
-  - L918 Enter in the picker's box opens the first bond found
-  - L920 a found bond's row opens its book on Enter
-  - L926 Enter in the holdings' box opens the first holding found
-- **L945 13: the hub is the city's balance sheet (UX22)**
-  - L946 fixture: something came in this month, so the hub has a band to draw
-  - L960 fixture: the city now stands on the other side of nothing
-  - L1049 the hub's doors,
-  - L1050 ...Buy back says the cash it pays from,
-  - L1051 ...and the fund says what it is worth
-  - L1055 the door \"
-  - L1061 the hub has the three standing orders as chips,
-  - L1063 ...the rollover's chip says its setting in words
-  - L1068 ...the rescue's chip says its setting in words
-  - L1070 no card of
-  - L1074 the
-  - L1077 the
-  - L1078 ...and not on the page
-  - L1081 the open
-  - L1083 pressing the
-  - L1088 a second chip takes the first one's place,
-  - L1092 a page that is not the hub docks nothing
-  - L1094 ...and the hub's open card is back when it is opened again
+- **L239 the fixture**
+  - L240 the city owes paper on three lines or more
+  - L241 two businesses have bonds out, one of them several
+  - L243 the fund holds a bond
+  - L244 the fund holds shares
+  - L245 the fund has cash
+  - L246 the fund has a year of months
+- **L254 1: every page opens in the panel and laid wide, and fits**
+  - L257 the walk has the hub and every area's pages, the position's one (UX22: three of its four tabs are cards now)
+  - L281 a month lands on
+  - L289 its figures' notes are written and their meanings said:
+  - L294 fits:
+  - L296 every figure of its head is drawn:
+  - L345 the position: what the books carry the paper at is written under what is owed
+  - L348 the position: the debt against output is under a year of it
+- **L449 3: each table adds up to its totals row**
+  - L453 the book
+  - L454 the book
+  - L455 the book
+  - L456 the book has a row for every line
+  - L460 every issue, by business
+  - L463 a business with several bonds has a row that opens
+  - L471 ...its bonds are rows inside it, and come to what it owes
+  - L472 every issue, a business open
+  - L475 every issue, by due date
+  - L483 by due date the rows stand in the order they fall due
+  - L488 the fund's holdings
+  - L494 the fund's holdings
+  - L495 the fund's holdings
+  - L496 what it holds and its shares of the fund come to one
+  - L500 what the fund did is a table with lines
+  - L501 what the fund did: its lines' realized come to the total
+- **L521 4: a headline equals the row it stands over**
+  - L524 the book's
+  - L528 a line's ticket stands open on the walk's line page
+  - L533 a line's face and worth are one of the book's rows
+  - L535 the ticket says the line's face, worth and carried as the model has them
+  - L538 ...its carried is the row's
+  - L539 ...and its yield
+  - L540 ...the ticket says its yield
+  - L543 the bond market's OUTSTANDING is its totals row's
+  - L544 the bond market's ISSUERS is its rows
+  - L549 the largest bond has a row of the issues
+  - L551 a bond's OWED is its row's
+  - L552 a bond's COUPON is its row's
+  - L553 a bond's WORTH is its row's
+  - L554 a bond's YIELD is its row's
+  - L555 a bond's LAST TRADED is its row's
+  - L559 the fund's WORTH is its totals row's
+  - L560 the fund's CASH is its row's
+  - L563 a holding's row opens its page
+  - L565 a security's YOU HOLD is its holding's worth
+  - L566 a security's PRICE is its holding's
+  - L567 a security's UNREALIZED is its holding's
+- **L575 5: what the fund made is what its chart shows**
+  - L585 over
+  - L586 ...and the made is the return's
+  - L587 ...and the end is the chart's last point
+  - L589 a walk was read over three ranges or more
+  - L594 the page has its range's walk,
+  - L596 ...and writes its start,
+  - L597 ...its end,
+  - L598 fixture: something was put in, and something paid out,
+  - L599 ...what was put in,
+  - L600 ...what was paid out,
+  - L601 ...and what was made,
+  - L602 the chart opens on the worth alone,
+- **L611 6: debt service is one measure in every city**
+  - L615 the debt service card leads with its one title
+  - L618 ...and writes coupons and principal due in the next twelve months over twelve months of the take
+  - L619 ...against what comes in a month, in the card's own words
+  - L635 fixture: a city just founded, where nothing has come in
+  - L636 it has the same title, and nothing is put against a take that has not come
+  - L637 debt service of a city just founded
+  - L640 ...and two months on
+  - L648 a town with little paper has the same title
+- **L670 5: a fund emptied before its chart's window**
+  - L674 fixture: a town whose fund never had anything, and it says so
+  - L686 fixture: it was put in and taken out, and holds nothing
+  - L693 fixture: the chart's window starts after it
+  - L694 it is not told that nothing was paid in
+  - L695 ...and its chart is there, with its older months
+  - L696 a fund emptied
+- **L701 7: two rates are two names**
+  - L702 the console's rate is the policy rate, by its name
+- **L730 8: settings are settings, the doors are first**
+  - L737 Pay in and Draw out are in the first screenful,
+  - L738 what Search looks through is a setting,
+  - L739 what Activity shows is a setting,
+  - L740 the panel has the month as a waterfall in the place of Activity's record,
+  - L743 how the issues are laid is a setting
+  - L747 the hub has four doors: what the city can do
+  - L749 ...over the ladder and every card under it
+  - L753 \"
+- **L762 9: found, not scrolled for**
+  - L768 a bond's number finds its row
+  - L771 ...and only the rows that have it
+  - L772 ...with no totals row, whose totals are the whole market's
+  - L774 a word no bond has says so
+  - L778 fixture: a bond sold in a year it does not fall due in
+  - L786 \"
+  - L793 \"
+  - L797 no words is the whole table again
+  - L802 a bond typed in the picker has a row, and its row opens its book
+  - L803 ...the figures over it that bond's
+  - L805 in the panel the picker lists nothing until a word is typed
+  - L807 ...and the bond asked for then
+  - L808 ...whose row opens its book there too
+  - L809 a bond's book in the panel, one picked
+  - L814 a holding's name finds its row
+  - L815 ...and the table is shorter for it
+- **L824 10: a line and a column not written for**
+  - L826 a table takes a group and a column not written for
+  - L827 ...a row with fewer figures than columns, and one with more
+  - L828 ...and its column still adds up to its rows
+  - L830 ...and it fits
+- **L841 11: a door's page has what the door named, in the panel**
+  - L864 the column of
+  - L868 ...which says no line falls due in it
+  - L874 ...which names every line that falls due in it (
+  - L875 ...and none that does not
+  - L878 the book opened on
+  - L880 fixture: a year with lines and a year with none
+  - L881 fixture: a year whose lines are past the six nearest
+  - L883 the hub's OWED opens the book
+  - L885 the hub's COUPON opens the position at its debt service card
+  - L887 the book opened by its own door lists every line again (UX22: it said THE NEAREST TO FALL DUE, six lines)
+  - L905 fixture: the wide table opened by its own door has the first line of
+  - L908 ...and over it at the foot of its page
+  - L911 the column of
+  - L914 ...and Wide has the table scrolled to its first line
+  - L920 fixture: the first column is the year being played
+  - L921 the column of
+  - L927 ...and in its own months still
+  - L929 ...and once
+- **L941 12: by the keyboard**
+  - L953 Tab stops at \"
+  - L958 Enter picks every mode of the rollover
+  - L959 ...and every way a failed bank is met
+  - L973 Enter in the picker's box opens the first bond found
+  - L975 a found bond's row opens its book on Enter
+  - L981 Enter in the holdings' box opens the first holding found
+- **L1000 13: the hub is the city's balance sheet (UX22)**
+  - L1001 fixture: something came in this month, so the hub has a band to draw
+  - L1015 fixture: the city now stands on the other side of nothing
+  - L1104 the hub's doors,
+  - L1105 ...Buy back says the cash it pays from,
+  - L1106 ...and the fund says what it is worth
+  - L1110 the door \"
+  - L1116 the hub has the three standing orders as chips,
+  - L1118 ...the rollover's chip says its setting in words
+  - L1123 ...the rescue's chip says its setting in words
+  - L1125 no card of
+  - L1129 the
+  - L1132 the
+  - L1133 ...and not on the page
+  - L1136 the open
+  - L1138 pressing the
+  - L1143 a second chip takes the first one's place,
+  - L1148 a page that is not the hub does not keep the hub's card docked
+  - L1150 ...and the hub's open card is back when it is opened again
+  - L1180 the position has one page
+  - L1182 ...and the walk lists it once
+  - L1183 its cards stand in the mockup's order, the debt service, who holds the paper, your rate
+  - L1186 its head is the cash, what is owed, the net and the debt against output
+  - L1187 each jump chip wears its icon
+  - L1189 fixture: the page is taller than its window at this size
+  - L1196 fixture: the
+  - L1197 the
+  - L1198 ...and the
+  - L1205 a door that names \"
+  - L1206 ...and
+  - L1211 what the market expects the dial to do is not on the page, nor docked beside it
+  - L1212 laid wide it docks nothing, and the ten-year rate taken apart stands in the page's own column
+  - L1213 in the panel the ten-year rate taken apart is docked beside it
+  - L1215 the position
+- **L1242 15: fixture**
+  - L1243 fixture: the book has a line the auction takes something of, and several others
+  - L1254 the book has one page
+  - L1259 every line of the book has its card, once (
+  - L1269 every card says its line's name
+  - L1270 ...and what closing it at fair would book is the desk's figure for the line, drawn on the card
+  - L1271 no ticket stands before a card is pressed
+  - L1278 a card pressed opens its line's ticket
+  - L1279 ...on the book's one page, as it stood
+  - L1280 laid wide the ticket stands in the page's own column, and docks nothing
+  - L1282 in the panel the ticket is docked beside it:
+  - L1284 the book with its ticket open
+  - L1286 ...and its card is the one lit
+  - L1293 the ticket's figures are the line's: face, worth, carried
+  - L1295 the ticket's fair is the quote's gain at fair
+  - L1296 ...and the holders' asks are its gain at what they ask
+  - L1297 ...side by side on one ticket, fair first
+  - L1298 ...and says what each holder is paid
+  - L1300 ...and the price,
+  - L1309 fixture: the cash covers
+  - L1310 the ticket's \"
+  - L1313 ...and the cash against the cost says
+  - L1314 ...and the action is
+  - L1316 pressing the chip sets the face to what the cash pays
+  - L1317 ...and then the cash pays all of what the ticket asks, and the action is on
+  - L1325 fixture: the face box is emptied, all on offer asked for
+  - L1328 Buy back is pressed
+  - L1329 ...the treasury paid the quote's price
+  - L1330 ...and what the city owes fell by the face taken
+  - L1332 ...and the ticket
+  - L1343 a month lands on the ticket and it is open still
+  - L1344 its close box shuts it and docks nothing
+  - L1346 a door that opens a line (the hub's blocks, a table row, NEXT DUE) lands on the book with its ticket open
+  - L1348 the old Close it now page's name lands on the book with the ticket open
+  - L1350 Government's door, The book › Buy back, lands on the book
+  - L1357 the hub's block of a line opens the book on that line's ticket
+- **L1379 16: fixture**
+  - L1383 fixture: the fund was paid dividends or coupons in the month, so What it earns owes something
+  - L1390 fixture: it holds shares, several of them, and cash
+  - L1399 the fund has one page
+  - L1404 the page opens on a verdict
+  - L1406 the verdict is neutral: no green, amber or red, though the fund has made
+  - L1407 ...and says what went out and what came in, the model's figures
+  - L1413 the holdings are a treemap
+  - L1421 its blocks are the fund's holdings and its cash, a block each (
+  - L1433 each block is drawn for the model's worth
+  - L1434 each block's area is its worth's share of the pane, within a pixel each way
+  - L1435 ...and the blocks fill the pane
+  - L1439 no result is listed before words are typed or a chip pressed
+  - L1444 typing a holding's name lists the hits the Search tab found, in its order
+  - L1446 ...the holding among them
+  - L1447 a result opens its security's page
+  - L1449 ...and Back lands on the one page
+  - L1454 the Bonds chip lists the bonds the Search tab did
+  - L1457 a block opens its security's page
+  - L1459 the cash block is no door
+  - L1471 the month is a waterfall
+  - L1475 its steps are the fund's own counters for the month, each a step
+  - L1478 ...and foot to the month's change: what came in less what went out (
+  - L1482 laid wide the rules stand in the page's own column and dock nothing
+  - L1484 in the panel the rules are docked beside it:
+  - L1486 the switch has the two rules, A share of its worth first
+  - L1487 the model starts on A share of its worth, with the steps dial drawn
+  - L1488 ...and what it owes is the model's figure,
+  - L1492 pressing What it earns sets the model's rule
+  - L1494 fixture: What it earns owes something
+  - L1495 ...what it owes is the model's figure,
+  - L1498 ...and the steps dial is drawn only under A share of its worth
+  - L1499 ...the rules still docked
+  - L1502 pressing A share of its worth sets it back
+  - L1503 ...with its steps dial and what it owes, the model's figure,
+  - L1507 the worth's chart is given a mark for each of the bank's rescues (
+  - L1508 the city's fund
+  - L1518 a door that names \"
+  - L1520 ...at its top
+  - L1521 ...with its rules open
+  - L1522 ...scrolled to the
 
 ## FitoutCheck.java - 75 labelled assertions
 
@@ -15409,7 +15507,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L632 the money audit's worst month is within 0.01% of what moved
   - L633 ...and nothing moved a pool after it
 
-## FrameCheck.java - 130 labelled assertions
+## FrameCheck.java - 131 labelled assertions
 
 > The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc,
 > the number keys and the zoom do what UX2 says (ui/Frame).
@@ -15425,150 +15523,151 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   1. THE CITY OPENS ON ITS MAP. No page over it, the map's canvas on the ground and filling it, the zoom in the
 > ...
 
-- **L191 UX14. the console's choices are preferences, never a city's saved state**
-  - L194 A is the default: quick build left, money and debt right
-  - L196 the debt starts with its ratio to GDP, amount, rating, next maturity and today's rate
-  - L202 C's gauges start with inflation, out of work, the budget and the policy rate
-  - L207 the chosen wings and their independent figure lists save on scratch
-  - L209 a restart keeps each wing and each figure choice
-  - L213 swapping the right wing leaves the left wing and its choices alone
-  - L219 a replay's choice changes neither the player's lists nor their settings file
-  - L227 unknown or null wings and figures fall back to A without losing other settings
-  - L232 a partly valid figure list retains its order, drops unknown choices and holds each once
-  - L235 a settings file without console choices reads A
-  - L247 both wings can choose
-  - L251 the city saves with
-  - L261 with
-- **L295 1. the city opens on its map**
-  - L297 the city opens on the ground: no page over its map (
-  - L299 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
-  - L302 the map's canvas is on the ground and fills it (
-  - L305 the zoom stands in the gutter and the map's key is folded
-  - L306 on the map Esc is the menu's, not the frame's
-- **L308 2. the strip**
-  - L310 the strip is one band of
-  - L316 six figures in the strip, in order:
-  - L321 
-  - L329 then building, the rating, the inbox and Menu, Menu last
-  - L332 the rail is its
-  - L334 nothing stands at the window's right edge (the construction tab until UX2)
-  - L338 the building chip opens the construction panel, and folds it again
-  - L340 the strip's Menu opens the game menu (
-- **L343 3. a rail button opens its page wide, at today's width**
-  - L349 People opens in the wide sheet (
-  - L351 the sheet runs from the rail's edge to the gutter, under the strip:
-  - L354 the map under it is dimmed, the path line on top (
-  - L356 the map stays on the ground under the page
-  - L359 a month keeps the page in the sheet where it was (
-  - L362 the same rail button again puts the page away (
-- **L366 4. the map keeps its place and zoom**
-  - L370 fixture: the zoom moved the view
-  - L373 a page opened and closed leaves the map's view as it was
-  - L376 ...and so does the path line's close
-  - L378 ...and a month
-- **L381 5. the path line**
-  - L384 Finances > The position > Debt service is three crumbs
-  - L386 ...each drawn on the path line, with Back and close
-  - L389 the middle crumb lands on its level
-  - L391 Back steps up a level
-  - L393 ...and at the top closes onto the map (
-  - L422 fixture: a level's page scrolls at this window (
-  - L428 from
-- **L433 6. esc**
-  - L438 fixture: Government, its narrow form taken away, is open wide
-  - L440 Esc on a wide page with no narrow form folds it onto the map (
-  - L446 fixture: Expand lays the land office's map head on the ground, no page over it
-  - L448 with the office narrow, Esc from the map's tools returns to the office in the panel, the map on the ground (
-  - L452 fixture: with the office's narrow form taken away, Expand lays the map head on the ground
-  - L454 Esc takes the map head back to the office, whose hero has the canvas (
-  - L458 ...and the next page puts the canvas back on the ground
-  - L461 on the map Esc opens the game menu (
-- **L464 7. the keys**
-  - L476 1 to 9 and 0 press the first ten rail buttons:
-  - L480 the same number again closes its page (
-  - L486 Space runs and pauses the clock
-- **L488 8. the panel, on a page with a narrow form**
-  - L492 Services, which has a narrow form since UX9, opens in the panel (
-  - L493 the panel is
-  - L496 the map beside it is not dimmed, and the path line offers Wide
-  - L499 Wide lays it wide, with Back to the panel (
-  - L502 Esc folds it back to the panel
-  - L504 fixture: a level down, Health > Books
-  - L506 Esc in the panel steps up a level
-  - L508 ...and at the top closes onto the map (
-- **L510 9. the zoom and the map's key**
-  - L512 the zoom stands at the gutter's foot, inside the window (
-  - L520 zoom in moves the view, zoom out brings it back
-  - L524 the key's door opens the map's key, and folds it
-  - L528 the zoom goes on the game menu and comes back on the map
-  - L532 ...and goes in cinematic mode, and comes back after
-  - L548 fixture: the window is the laptop's (
-  - L549 the strip's parts fit the window: their least widths come to
-  - L559 every figure keeps its label and its figure (
-  - L564 a month leaves Menu where it was (
-- **L568 11. an unchanged redraw holds the frame still**
-  - L581 
-- **L586 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
-  - L589 fixture: the map on the ground with nothing to draw stops its pump
-  - L593 a month on the map draws the map again, its pump stopped before (
-  - L597 fixture: W held on the map pans it
-  - L607 fixture: 1 with W held opens its page wide over the map (
-  - L608 ...and W let go under it leaves the map still: no key held, the view where it was
-  - L618 fixture: People left
-  - L623 People's crumb and Household money in one turn leave Household money where it opens (
-  - L634 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
-- **L637 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame ...**
-  - L649 fixture: People left
-  - L651 a month that grows the page keeps its place to the pixel (
-  - L653 ...and a month that shrinks it keeps its place too (
-  - L659 fixture: a month makes the page's window
-  - L661 a month that makes the page's window shorter keeps its place to the pixel (
-  - L663 ...and a month that gives it back keeps it too (
-  - L669 fixture: a month makes the page's window
-  - L671 a month whose layout lands a frame late keeps the place to the pixel (
-  - L673 ...and so does the month that gives the window back as late (
-  - L680 fixture: the page's thumb is pressed (
-  - L682 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
-  - L700 fixture: at
-  - L702 a toast that comes keeps the page's place to the pixel (the furthest of them
-  - L703 ...and a toast that leaves keeps it too (the furthest of them
-  - L714 fixture:
-  - L716 ...and a toast's hold never puts back a place that is the player's (value
-  - L725 fixture: the thumb is pressed, the window loses its focus before the release, and Space plays
-  - L727 a press whose release is lost does not stop the month keeping the place (
-  - L734 a scroll the player makes between months is theirs:
-  - L740 a page at its foot stays at its foot as a month grows it (
-  - L747 ...and when the month grows it a frame after its draw (
-  - L754 ...and a page at its top stays at its top (
-  - L765 fixture: People in the panel (
-  - L767 a toast beside the panel leaves its page as it was: its place, its length and its window (
-- **L791 14. the alert row: its marks under the strip, kept, hovered, opened, put away and folded**
-  - L795 fixture: a city with no ground free has a red mark for it (
-  - L801 the marks are
-  - L806 the red marks are before the amber ones (
-  - L810 an unchanged redraw leaves every mark and all it holds as they were
-  - L824 a month that changes no alert changes no mark: the same nodes, their look and their place (
-  - L825 ...and a mark that stays keeps its node through months that change others (
-  - L830 the pointer on a mark brings its card out: its title, its line and the two clicks (
-  - L833 ...inside the window under the row (
-  - L836 ...a redraw leaves it out with the same words
-  - L838 ...and it goes with the pointer
-  - L843 the right click puts the mark away at once (
-  - L846 ...with a short toast that says so and takes it back (
-  - L849 ...Undo puts the mark back and takes the toast away
-  - L855 the left click opens it in the panel beside the rail,
-  - L857 ...at Alerts > its title (
-  - L858 ...with what is happening, its two years, what to do and how to put it away
-  - L861 ...the row stands beside the panel (
-  - L863 ...its own button puts it away too
-  - L865 Esc steps up to the list (
-  - L867 ...where the one put away is listed with when it is back (
-  - L870 ...and Esc twice, the dismissed and then the list, puts the panel away (
-  - L878 fixture: more alerts than the row shows (
-  - L879 eight marks and one for the rest (
-  - L882 the +N mark opens the whole list in the panel (
-  - L892 a wide page has the row in its path line,
-  - L895 the game menu has no row
+- **L195 UX14. the console's choices are preferences, never a city's saved state**
+  - L198 A is the default: quick build left, money and debt right
+  - L200 the debt starts with its ratio to GDP, amount, rating, next maturity and today's rate
+  - L206 C's gauges start with inflation, out of work, the budget and the policy rate
+  - L211 the chosen wings and their independent figure lists save on scratch
+  - L213 a restart keeps each wing and each figure choice
+  - L217 swapping the right wing leaves the left wing and its choices alone
+  - L223 a replay's choice changes neither the player's lists nor their settings file
+  - L231 unknown or null wings and figures fall back to A without losing other settings
+  - L236 a partly valid figure list retains its order, drops unknown choices and holds each once
+  - L239 a settings file without console choices reads A
+  - L251 both wings can choose
+  - L255 the city saves with
+  - L265 with
+- **L299 1. the city opens on its map**
+  - L301 the city opens on the ground: no page over its map (
+  - L303 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
+  - L306 the map's canvas is on the ground and fills it (
+  - L309 the zoom stands in the gutter and the map's key is folded
+  - L310 on the map Esc is the menu's, not the frame's
+- **L312 2. the strip**
+  - L314 the strip is one band of
+  - L320 six figures in the strip, in order:
+  - L325 
+  - L333 then building, the rating, the inbox and Menu, Menu last
+  - L336 the rail is its
+  - L338 nothing stands at the window's right edge (the construction tab until UX2)
+  - L342 the building chip opens the construction panel, and folds it again
+  - L344 the strip's Menu opens the game menu (
+- **L347 3. a rail button opens its page wide, at today's width**
+  - L353 People opens in the wide sheet (
+  - L355 the sheet runs from the rail's edge to the gutter, under the strip:
+  - L358 the map under it is dimmed, the path line on top (
+  - L360 the map stays on the ground under the page
+  - L363 a month keeps the page in the sheet where it was (
+  - L366 the same rail button again puts the page away (
+- **L370 4. the map keeps its place and zoom**
+  - L374 fixture: the zoom moved the view
+  - L377 a page opened and closed leaves the map's view as it was
+  - L380 ...and so does the path line's close
+  - L382 ...and a month
+- **L385 5. the path line**
+  - L389 fixture: the market lists a security to open under the fund
+  - L390 Finances > The city's fund >
+  - L392 ...each drawn on the path line, with Back and close
+  - L395 the middle crumb lands on its level
+  - L397 Back steps up a level
+  - L399 ...and at the top closes onto the map (
+  - L428 fixture: a level's page scrolls at this window (
+  - L436 from
+- **L441 6. esc**
+  - L446 fixture: Government, its narrow form taken away, is open wide
+  - L448 Esc on a wide page with no narrow form folds it onto the map (
+  - L454 fixture: Expand lays the land office's map head on the ground, no page over it
+  - L456 with the office narrow, Esc from the map's tools returns to the office in the panel, the map on the ground (
+  - L460 fixture: with the office's narrow form taken away, Expand lays the map head on the ground
+  - L462 Esc takes the map head back to the office, whose hero has the canvas (
+  - L466 ...and the next page puts the canvas back on the ground
+  - L469 on the map Esc opens the game menu (
+- **L472 7. the keys**
+  - L484 1 to 9 and 0 press the first ten rail buttons:
+  - L488 the same number again closes its page (
+  - L494 Space runs and pauses the clock
+- **L496 8. the panel, on a page with a narrow form**
+  - L500 Services, which has a narrow form since UX9, opens in the panel (
+  - L501 the panel is
+  - L504 the map beside it is not dimmed, and the path line offers Wide
+  - L507 Wide lays it wide, with Back to the panel (
+  - L510 Esc folds it back to the panel
+  - L512 fixture: a level down, Health > Books
+  - L514 Esc in the panel steps up a level
+  - L516 ...and at the top closes onto the map (
+- **L518 9. the zoom and the map's key**
+  - L520 the zoom stands at the gutter's foot, inside the window (
+  - L528 zoom in moves the view, zoom out brings it back
+  - L532 the key's door opens the map's key, and folds it
+  - L536 the zoom goes on the game menu and comes back on the map
+  - L540 ...and goes in cinematic mode, and comes back after
+  - L556 fixture: the window is the laptop's (
+  - L557 the strip's parts fit the window: their least widths come to
+  - L567 every figure keeps its label and its figure (
+  - L572 a month leaves Menu where it was (
+- **L576 11. an unchanged redraw holds the frame still**
+  - L589 
+- **L594 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
+  - L597 fixture: the map on the ground with nothing to draw stops its pump
+  - L601 a month on the map draws the map again, its pump stopped before (
+  - L605 fixture: W held on the map pans it
+  - L615 fixture: 1 with W held opens its page wide over the map (
+  - L616 ...and W let go under it leaves the map still: no key held, the view where it was
+  - L626 fixture: People left
+  - L631 People's crumb and Household money in one turn leave Household money where it opens (
+  - L642 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
+- **L645 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame ...**
+  - L657 fixture: People left
+  - L659 a month that grows the page keeps its place to the pixel (
+  - L661 ...and a month that shrinks it keeps its place too (
+  - L667 fixture: a month makes the page's window
+  - L669 a month that makes the page's window shorter keeps its place to the pixel (
+  - L671 ...and a month that gives it back keeps it too (
+  - L677 fixture: a month makes the page's window
+  - L679 a month whose layout lands a frame late keeps the place to the pixel (
+  - L681 ...and so does the month that gives the window back as late (
+  - L688 fixture: the page's thumb is pressed (
+  - L690 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
+  - L708 fixture: at
+  - L710 a toast that comes keeps the page's place to the pixel (the furthest of them
+  - L711 ...and a toast that leaves keeps it too (the furthest of them
+  - L722 fixture:
+  - L724 ...and a toast's hold never puts back a place that is the player's (value
+  - L733 fixture: the thumb is pressed, the window loses its focus before the release, and Space plays
+  - L735 a press whose release is lost does not stop the month keeping the place (
+  - L742 a scroll the player makes between months is theirs:
+  - L748 a page at its foot stays at its foot as a month grows it (
+  - L755 ...and when the month grows it a frame after its draw (
+  - L762 ...and a page at its top stays at its top (
+  - L773 fixture: People in the panel (
+  - L775 a toast beside the panel leaves its page as it was: its place, its length and its window (
+- **L799 14. the alert row: its marks under the strip, kept, hovered, opened, put away and folded**
+  - L803 fixture: a city with no ground free has a red mark for it (
+  - L809 the marks are
+  - L814 the red marks are before the amber ones (
+  - L818 an unchanged redraw leaves every mark and all it holds as they were
+  - L832 a month that changes no alert changes no mark: the same nodes, their look and their place (
+  - L833 ...and a mark that stays keeps its node through months that change others (
+  - L838 the pointer on a mark brings its card out: its title, its line and the two clicks (
+  - L841 ...inside the window under the row (
+  - L844 ...a redraw leaves it out with the same words
+  - L846 ...and it goes with the pointer
+  - L851 the right click puts the mark away at once (
+  - L854 ...with a short toast that says so and takes it back (
+  - L857 ...Undo puts the mark back and takes the toast away
+  - L863 the left click opens it in the panel beside the rail,
+  - L865 ...at Alerts > its title (
+  - L866 ...with what is happening, its two years, what to do and how to put it away
+  - L869 ...the row stands beside the panel (
+  - L871 ...its own button puts it away too
+  - L873 Esc steps up to the list (
+  - L875 ...where the one put away is listed with when it is back (
+  - L878 ...and Esc twice, the dismissed and then the list, puts the panel away (
+  - L886 fixture: more alerts than the row shows (
+  - L887 eight marks and one for the rest (
+  - L890 the +N mark opens the whole list in the panel (
+  - L900 a wide page has the row in its path line,
+  - L903 the game menu has no row
 
 ## FreightViewCheck.java - 88 labelled assertions
 

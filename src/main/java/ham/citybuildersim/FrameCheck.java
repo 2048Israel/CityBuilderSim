@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.ui.FinancesBench;
 import ham.citybuildersim.ui.FrameBench;
 import javafx.scene.input.KeyCode;
 
@@ -33,7 +34,7 @@ import java.util.List;
  *
  *   4. THE MAP KEEPS ITS PLACE AND ZOOM across a page opened and closed, and across a month.
  *
- *   5. THE PATH LINE. Finances > The city's fund > Activity is three crumbs (UX22: the position is one page, so its old third crumb is gone); the middle crumb lands on its level with
+ *   5. THE PATH LINE. Finances > The city's fund > a security's page is three crumbs (UX22: the position and the fund are one page each, so the path's third crumb is what is opened under one); the middle crumb lands on its level with
  *      the scroll the page had there; Back steps up a level, and at the top closes onto the map.
  *
  *   6. ESC. A wide page with no narrow form folds onto the map; on the map Esc is the menu's; the land office's map
@@ -109,6 +110,9 @@ public class FrameCheck {
 
     /** How far down a level's page is scrolled before it is left (px). */
     static final double SCROLLED = 240;
+
+    /** The page below the fund in section 5's levels: a security of it, since the fund is one page (UX22). */
+    static final String UNDER_FUND = "#security";
 
     /** The laptop's window, in the toolkit's pixels: 1920 x 1080 at Windows' 125% scale. */
     static final double LAPTOP_W = 1536, LAPTOP_H = 864;
@@ -380,12 +384,13 @@ public class FrameCheck {
 
         out.println("--- 5. the path line ---");
         b.rail("finances");
-        // UX22: the position is one page and the book's line page is a ticket, so the three-level path is the fund's Activity page (a later slice of UX22 makes the fund one page: it restates this again).
-        b.open("finances", "The city's fund", "Activity");
-        check("Finances > The city's fund > Activity is three crumbs " + b.crumbs(),
-                b.crumbs().equals(List.of("Finances", "The city's fund", "Activity")));
+        // UX22: the position, the book and the fund are one page each, so the three-level path is a security's page under the fund.
+        String security = FinancesBench.openFundSecurity(b);
+        check("fixture: the market lists a security to open under the fund", security != null);
+        check("Finances > The city's fund > " + security + " is three crumbs " + b.crumbs(),
+                b.crumbs().equals(List.of("Finances", "The city's fund", security)));
         check("...each drawn on the path line, with Back and close " + b.pathWords(),
-                b.pathWords().containsAll(List.of("Finances", "The city's fund", "Activity")) && b.pathWords().get(0).equals("·"));
+                b.pathWords().containsAll(List.of("Finances", "The city's fund", security)) && b.pathWords().get(0).equals("·"));
         b.crumb("The city's fund");
         check("the middle crumb lands on its level " + b.crumbs(), b.crumbs().equals(List.of("Finances", "The city's fund")));
         b.pathButton(null);
@@ -402,7 +407,7 @@ public class FrameCheck {
                 {"finances", "finances", null, null, "finances", "The position", null, "Finances"},
                 {"services", "services", "Health", FrameBench.servicesHome(), "services", "Health", "Books", "Health"},
                 {"government", "government", null, gov0, "government", null, gov1, "Government"},
-                {"finances", "finances", "The city's fund", null, "finances", "The city's fund", "Activity", "The city's fund"},
+                {"finances", "finances", "The city's fund", null, "finances", "The city's fund", UNDER_FUND, "The city's fund"},
         };
         String[] level = null;
         double placed = 0;
@@ -422,7 +427,9 @@ public class FrameCheck {
         }
         check("fixture: a level's page scrolls at this window (" + runs.toString().trim() + ")", level != null);
         if (level != null) {
-            b.open(level[4], level[5], level[6]);
+            // The fund's page below is a security under it (UX22: the fund has one page), opened as a press on it opens it.
+            if (UNDER_FUND.equals(level[6])) FinancesBench.openFundSecurity(b);
+            else b.open(level[4], level[5], level[6]);
             List<String> deeper = b.crumbs();
             b.crumb(level[7]);
             double[] back = b.scroll();

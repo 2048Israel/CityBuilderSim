@@ -54,3 +54,39 @@ Order: the model, the save, then the screens (contract 4).
   words), since a card's figure is words; "the first figure is the next twelve months" is the debt service card's
   title and share; the position's `carried` head is `owed` at face with the carried under it; the `yourRate` and
   `policyRate` heads leave the position (the rate is on Your rate's card; the dial goes to the dials).
+- ★ **The book** (slice 3): every line a card (its kind's icon, its life bar with today marked, what closing it at
+  fair would book); a card pressed opens the line's ticket, one docked card (`BOOK_DOCK`, wide in the page's column):
+  the figures, fair against the holders' asks, the face boxes and chips, the cash bar, and the new chip "what the cash
+  pays · N%" off `Game.bookCashCovers`. The rest of 206 and 207 (price path, six months, holders, sales, offers,
+  comparisons, journal, the call) in folds under it. "A line" and "Close it now" (`LINE_PAGE`, `CLOSE_PAGE`) land on
+  the book, the second with the ticket on closing. No sort switch (Due | Face | Closing); the head's fourth figure
+  ("to close with $X") would be a FinanceFigures change and is not drawn. Wide keeps the table under the cards,
+  "EVERY LINE, IN COLUMNS". BottomConsole's buyback form draws through the private `closePage`, unchanged.
+- **Assertions moved** (slice 3): FinancesPanelCheck 4's "a line's page" figures read the ticket (`fig:face`,
+  `fig:worth`, `fig:carried`, `fig:yield`); 11's two "THE NEAREST TO FALL DUE" say "EVERY LINE"; FrameCheck 5 and
+  its last scroll-level row restated (Borrow's "Abroad" is two crumbs in `Frame.path()`), again in slice 4.
+- ★ **The fund** (slice 4): one page, `PAGES` = {"Portfolio"}; Holdings, By hand, Search, Activity and Rules & cash
+  land on it scrolled to their part (`FundScreen.asked()`, once: a month's redraw never moves it). A neutral verdict;
+  ten years with one rescue mark per resolution; the holdings as a squarified treemap (`FundScreen.Treemap`, a block a
+  holding kept by its key) with its Search box and chips; the month as `Pieces.waterfall`; the rules docked (in the
+  panel always open, wide in the column) with the switch A share of its worth | What it earns
+  (`game.setFundWithdrawalRule`), the steps dial only under the first, "Owed to the treasury next month"
+  (`fundTransferDue()`) under both and the month's dividends and coupons (`earnedOwed()`) under the second. The
+  panel's parts, largest and latest cards retired: the record is wide only, the panel draws the waterfall. Not drawn:
+  the month's net change in the fund's cash (no getter: the waterfall's foot is asserted as the sum of its steps
+  against the getters) and the mockup's "To buy" chip (no model filter; "Held" kept). Wide has two boxes, the
+  treemap's Search and the table's "Find a holding".
+- **Assertions moved** (slice 4, FinancesPanelCheck 16 new): the holdings and record tables picked by column
+  (`tableWith`); the holdings box typed by its prompt (`typeInHoldings`); "Pay in/Draw out in the first screenful"
+  reads the dock (`downRules`); the Search chips checked on the one page; Activity's chips wide only, the panel checks
+  the waterfall; FrameCheck 5 on "Finances › The city's fund › <a security>" (three crumbs), its scroll-level row the
+  same. The rescue marks are checked against `getResolutions().size()` (the fixture has none).
+
+## The trace at the defaults
+
+- **Byte-identical.** `LongPlaytest` (2,405 months) with `-Dplaytest.trace` on main's base (49d6b1684) and on the
+  branch's model (da4121575, the model commits dc0f03dda and 552e88020 in it), built apart in scratch and run on the
+  laptop one after the other (2026-12-03): all eight trace CSVs (month, borrow, house, pop, bank, bonds, build,
+  labour) the same byte for byte (`cmp`; bank's md5 97118f4c...), the reports the same but for the clock. The
+  fund's rule stands at A share of its worth and the floor off at the defaults, so neither runs. So no ensemble: the
+  pick is the check.
