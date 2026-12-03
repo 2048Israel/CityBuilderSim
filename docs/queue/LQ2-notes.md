@@ -1913,7 +1913,7 @@ all ranges, thresholds and per-seed information.
 | K2 recovery inflation; twin excess | 2.41%; −0.40% | 3.09%; −0.31% | PASS → FAIL, info |
 | R1 HIGH excess inflation | −2.43% | −1.76% | PASS → PASS |
 | R2 HIGH unemployment difference | +0.35 percentage points | +0.31 percentage points | FAIL → FAIL, info |
-| R3 HIGH output difference | −2.42% | −1.60% | PASS → PASS |
+| R3 HIGH inflation difference, m660–720 | −2.42% | −1.60% | PASS → PASS |
 | T1 reaches 40k people; median month | 16/16; 640 | 16/16; 618 | PASS → PASS |
 | T2 AUTO2 ending people | 6.259m | 6.610m | PASS → PASS |
 | T2 ZERO_SLACK ending people | 4.229m | 4.687m | PASS → PASS |
