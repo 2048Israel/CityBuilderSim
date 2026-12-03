@@ -554,6 +554,9 @@ public final class Icons {
     /** A folded map (Lucide "map", its earlier three-panel form): the land office's map, expanded over the window, and Build's shortcut, "Buy the best: North 3 · ..." (0.7.61; "Buy the best land" until 0.7.69). */
     public static final String MAP = "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15";
 
+    /** Three stacked planes: the map's lenses (UX14), drawn on this same 24 px grid. */
+    public static final String LAYERS = "M12 2 L22 8 L12 14 L2 8 Z M2 12 L12 18 L22 12 M2 16 L12 22 L22 16";
+
     /** A flag on a plot (Lucide "land-plot", its relative moves written absolute): Policy's Zoning area, its chip, its card and a zoning decision's flag (0.7.109, batch Z2). */
     public static final String ZONING = "M12 8l6-3-6-3v10"
             + " M8 11.99l-5.5 3.14a1 1 0 0 0 0 1.74l8.5 4.86a2 2 0 0 0 2 0l8.5-4.86a1 1 0 0 0 0-1.74L16 12"
