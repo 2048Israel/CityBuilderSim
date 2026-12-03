@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX23-C-jVqXpQOm -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — UX23-C, the time chart once for every chart — 2026-12-03, ready, see docs/queue/UX23-C-notes.md
