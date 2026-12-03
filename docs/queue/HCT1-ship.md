@@ -9,7 +9,7 @@ Temporary rooms keep the identity of their actual home and host kind. Caused
 denomination, budget, household, door and rental conservation checks cover the
 boundaries; the twelve HCT1 world-city denomination findings are retired.
 Hosts give up space only for accepted groups. A paid catalogue town saves,
-loads and carries its reconciled housing book through the following month.
+loads and carries its reconciled housing book through three more months.
 Bills and cash drift use the priced money bound. The eighty-city ensemble
 passes all ten hard criteria against 0.9.267; informational scores are 22/26.
 

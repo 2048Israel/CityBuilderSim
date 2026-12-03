@@ -6,6 +6,103 @@ MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
 ## Authorized dry run, December3 evening
 
+### Final reopened-mend verdict, December3 18:56
+
+**Final box verdict obtained on source `4054e441b`, main `9af2fa2ff`.**
+The repaired HousingChoiceCheck passes **2931 assertions**, including
+**2632 native and51 strict phase controls**, with no failure. The current
+production HousingMarket still hashes
+`ceb14181c09b64e1b966e66413eb2682fd90dfeb452f156664079fbce259bc9e`;
+this reopening changes the harness, not the accepted production repair.
+The harness hashes
+`97e515d809ab6c86969970b87059751e409d7e52b4ddf5cbed06204452d1d114`.
+
+| Native month | House standing / sites | Offered stock / funded occupied doors | Census | Sponsored | Landlord receipts |
+|---|---|---|---:|---:|---:|
+| 2 | 5 / 7 | 5 / 5 | 8.74475464898366 | 3.744754648983659 | .282272730051097 |
+| 3 | 5 / 27 | 5 / 5 | 9.054259422846417 | 4.054259422846417 | .2887954137052214 |
+| 4 | 16 / 16 | 16 / 12.838283240160171 | 17.15637601091388 | 4.318092770753708 | .7601896025772052 |
+| 5 | 24 / 16 | 24 / 18.51352346693995 | 24.76721968701217 | 6.253696220072218 | 1.0742782870295389 |
+
+Month2 accepts `.0650053797418411` into
+`SHARED_ADULTS:UNSKILLED`, targetCount0, sponsored exactlyq, physicalq/2,
+bill/full/half0. Month3 has a new empty-target transfer
+`.04376294671077367`; months4/5 have no current sharing. Transfer controls
+execute on live and loaded month2 and month3, four sets. Eight snapshots
+check all32 catalogue classes; native market/title/home-position parity
+holds immediately and after each of months3–5. Seven played-state audit sets
+pass and every post-audit drift is exactly0. Unit identities miss by at most
+2ULP (3.5527136788005e-15); monetary identities by at most
+2.77555756156289e-17, within the unchanged model bounds. All423 owner-cell
+bill comparisons and aggregate owner bills are0: they do **not** establish
+nonzero owner-billing coverage. Actual landlord contracts/receipts and new
+sponsored transfers are nonzero and checked.
+
+**Old-model mutation is red.** An isolated detached worktree
+`hct1-mut269` starts at the same `4054e441b`, replacing only HousingMarket
+with the exact `7f6f596b3` blob (SHA-256
+`ddac57a2ffc2deb127c30bcd3e783187ffa7021086ba43c1e29ff65b15466436`).
+The harness hash is identical. It fails exactly21 phase assertions:
+12/16 original (six in each order),9/35 additional;2910 assertions pass.
+Every native2632 control passes on that old model too. This is the accepted
+combined proof: the exact phase controls demonstrate the original debit,
+funding, census and save-reconciliation defect, while the native town proves
+production sharing, native load and subsequent clearing. It does **not**
+claim the rare below-boundary case was reached natively. The old phase save
+guard still reports **Saved housing contracts do not reconcile to occupancy**.
+
+Mutation caller4, compile141s, maps/Stale0 firm/227 soft, owner39072 /
+Bash555097, exec26811 finished/reaped. The first wrapper attempt exits before
+any JVM because the new checkout lacks `target`; creating that owned output
+directory fixes the launcher, not the test. The successful wrapper initially
+reports80.45% and retains its native80% start guard. Frozen old-model evidence
+is `target/HCT1-native269-old7f-v1-kept`; full caller remains in that isolated
+worktree's `target/HCT1-native269-old7f-v1.txt`. No mutant is put on the batch
+branch. The worktree checkout itself finishes/reaps before its hash is used.
+
+At18:30 the orchestrator grants45 minutes for named box checks; reservation
+starts18:31:16. Repaired HousingChoice runs first on the box after the already
+started mutation ends. Final named callers, all on the box:
+
+| Named call | Caller | Result |
+|---|---:|---|
+| HousingChoiceCheck | 0 | 2931 pass, including2632 native and51 phase |
+| DenominationCheck | 3 | only the eight inherited HCT2 decade lines |
+| HousingMarketCheck | 0 | 1816 ok assertions |
+| HomeMarketCheck | 0 | 1599 checks |
+| SaveFileCheck | 0 | all pass |
+| ParkingCheck | 0 | all pass |
+| TimingCheck | 0 | TimingCheck and KeptTimingCheck pass; display actually starts |
+
+The final box twelve required denomination gaps match the table below,
+including second-year `[3e-16,2e-16,1e-16,6e-16,4e-16]` at1e-9,
+year-turned `[7.2e-16,0,7.2e-16]` and moved-price
+`[1.5e-15,0,1.1e-15,0]` at1e-12. All twelve are green. All eight decade
+rows remain red at the recorded current figures; no further row is retired.
+
+Every named caller regenerates maps and reports Stale0 firm/227 soft.
+Evidence is `target/HCT1-native269-box-kept/<Harness>` and
+`target/HCT1-native269-box-<Harness>.txt`. HCC owner12672, exec64380,
+finishes/reaps0; neighbors controller34056, outer44612, exec46327,
+finishes/reaps3, with each child PID retained by its wrapper. The original
+HCC box call has no original run manifest: provenance is its caller/owner
+logs, clean source at launch and gatebox temp `check-HCT1.weJifh`. Neighbor
+`controller-run.json` files are our post-call records, not original box
+manifests. The source-only helper verifies the captured results and states
+these limitations. No extra runtime is started by the helper.
+
+Reservation is released18:51:19 and the orchestrator is mailed immediately
+(`20261203-185119-135-HCT1-a7c1`), returning the heavy slot to MED2.
+The final **`--fast` exits0**, compile11s, maps/Stale0 firm/227 soft,
+native precheck78.15% (wrapper77.68%), owner25820/Bash561285,
+exec64757 finished/reaped; `target/HCT1-native269-final-fast.txt`.
+Every temporary admission/routing edit is restored. A fresh fetch still has
+main `9af2fa2ff`; the pick is **54/297**,37 changed files,29 outside a
+harness, review line **not needed - no money, saves or threading in the diff**.
+That mechanical line does not replace the ordered stranger's delta review.
+The provisional marker stays; the failed old dry run is not reused as green.
+Next is **mends**, delta SHIP, then a newly authorized dry run and gate.
+
 ### Reopened native proof: cause the first clearing, continue through month five
 
 ★ Follow actual construction, not the old month-four pin. The diagnostic
