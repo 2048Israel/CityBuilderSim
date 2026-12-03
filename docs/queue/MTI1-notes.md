@@ -258,3 +258,15 @@ Nothing. TPF1's and CCB1's rows are settled here: `ship.sh` deletes only MTI1's 
 `records()`, a Queued row whose first cell is the batch's id), so the other two are the
 orchestrator's records push at the publication (docs/orchestrator.md, "A bundle's ids are each set
 shipped"), as FRW1's and AU1's were with SFP1. The changelog's title names all three.
+
+## 10. The dry run
+
+`sh tools/gate.sh MTI1 --dry-run` on the gate box, 2026-12-03, branch 325e80de2 on main 49d6b1684
+(0.9.262): run `/home/jerus/cbs/runs/cbs-gate-MTI1-Po1AhFR7`, gate exit 0. The suite, ALL 293
+harnesses, finished in 3,259 s with exit 3: known reds only, the twelve on main
+(CopperRefiningCheck, DenominationCheck, GroundSkipCheck, HoldersCheck, HousingDoorCheck, KeptCheck,
+LongPlaytest, MonetaryCheck, OrderDoorCheck, PlanCheck, RailDrawCheck, RoadCheck); unnamed.txt is
+empty. LongPlaytest's one red is gate.txt's "industry stands farther out than the homes" at month
+2400. Its TPF1, MTI1 and CCB1 section held on the box: the young town 239 months, 0 failed, and the
+goods' law asked of 5,950 sector-months, 0 failed; the big city 405 months, 0 failed, and 10,100
+sector-months asked, 0 failed.

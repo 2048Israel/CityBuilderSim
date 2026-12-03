@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-MTI1-Po1AhFR7 -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — MTI1, two figures that do not foot (with TPF1 and CCB1) — 2026-12-02, ready, see docs/queue/MTI1-notes.md
