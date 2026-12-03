@@ -543,6 +543,62 @@ public final class MapBench {
     /** The replay left. */
     public void leaveReplay() throws Exception { act(() -> ui.replayMode().leave()); }
 
+    /* ----- the card's one order and buying land from the map (UX18: placing on the map is gone, buying stays) ----- */
+
+    /** A kind's page opened with its tile picked and its card at the foot, as Build's path opens it (BuildScreen.openOnBuilding()). */
+    public void pickOnBuild(BuildingsTemplate t) throws Exception {
+        act(() -> ui.buildScreen.openOnBuilding(ham.citybuildersim.BuildAdvice.categoryOf(t).name(), t.getName()));
+        frame.redraw();
+    }
+
+    /** Every action button on the page over the map, {main line, second line}: the card's order line among them. */
+    public List<String[]> pagePresses() throws Exception {
+        return fx(() -> {
+            List<String[]> out = new ArrayList<>();
+            walk(ui.frame.sheet, n -> { if (n instanceof Pieces.ActionButton b && b.press() != null) out.add(new String[] { b.press().main(), b.press().sub() }); });
+            return out;
+        });
+    }
+
+    /** What the card's Build says for n of a kind, {main line, second line}: the page's own words for the order (BuildScreen.orderPress()). */
+    public String[] orderWords(BuildingsTemplate t, long n) throws Exception {
+        return fx(() -> {
+            Pieces.Press p = ui.buildScreen.orderPress(BuildCard.verdict(g, t, n), n, t);
+            return new String[] { p.main(), p.sub() };
+        });
+    }
+
+    /** The land office's tools on the map, as its Expand opens them (MapView.expand()): whether they are on. */
+    public boolean landTools() throws Exception {
+        act(() -> {
+            ui.landScreen.showLandMenu();
+            map().expand();
+        });
+        return fx(() -> map().landTools());
+    }
+
+    /** The land office's tools put away, the plain ground again (Frame.leaveMapTools()). */
+    public void leaveLandTools() throws Exception { act(() -> ui.frame.leaveMapTools()); }
+
+    /** A plot's middle on the canvas as the plane is drawn now; null where the plane is not drawn. */
+    public double[] screenOf(long x, long y) throws Exception {
+        return fx(() -> {
+            MapFrame f = map().planeFrame();
+            return f == null ? null : new double[] { f.screenX(x + 0.5), f.screenY(y + 0.5) };
+        });
+    }
+
+    /** The buy card over the map: whether it is shown, the offers it is for, and what its buttons say (its Buy, or, short of cash, the ways to pay). */
+    public boolean buyShown() throws Exception { return fx(() -> map().buyCard() != null && map().buyCard().isVisible()); }
+    public List<Integer> buyFor() throws Exception { return fx(() -> List.copyOf(map().buyCardOffers())); }
+    public List<String> buyPresses() throws Exception {
+        return fx(() -> {
+            List<String> out = new ArrayList<>();
+            if (map().buyCard() != null) walk(map().buyCard(), n -> { if (n instanceof Pieces.ActionButton b && b.press() != null && b.press().main() != null) out.add(b.press().main()); });
+            return out;
+        });
+    }
+
     /* ----- a set lit on a map with no window (REV-UX5 2) ----- */
 
     /** A lit set drawn over a map on a canvas of its own, as the window's frame draws it: what a frame costs and what it drew, with no window and no city's month. */
