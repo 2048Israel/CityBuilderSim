@@ -3354,7 +3354,7 @@ final class PolicyScreen {
         HistorySave h = ui.game.getHistorySave();
         if (h.months() < 2) return Kept.scope("short", () -> quiet("A line needs two months; come back next month."));
         // Kept (KP6): the chart is made once in its scope, told its data and its size at every draw.
-        TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(new ChartModel(), Set.of(), false));
+        TimeChart chart = TimeChart.kept("policy:priceRate", ui.historyScreen, null, null, false);
         chart.setData(h.getMonth(), List.of(
                         new TimeChart.Line("priceIndex", "price level", Palette.MONEY_LIGHT, 0, h.aligned("priceIndex"),
                                 v -> HistoryScreen.plotScale("index", v), v -> ui.historyScreen.fmtUnit("index", v), ""),
@@ -4794,7 +4794,7 @@ final class PolicyScreen {
     /** A small chart of the given lines over `months`, on the left axis given. */
     private TimeChart curChart(List<Integer> months, List<TimeChart.Line> lines, TimeChart.Axis axis, double width, double height) {
         // Kept (KP6): the chart is made once in its scope, told its data and its size at every draw.
-        TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(new ChartModel(), Set.of(), false));
+        TimeChart chart = TimeChart.kept(TimeChart.keyOf("policy", lines), ui.historyScreen, null, null, false);
         chart.setData(months, lines, axis, null, false, false, null, List.of(), List.of(), List.of(),
                 "no months recorded yet");
         chart.setSize(width, height);

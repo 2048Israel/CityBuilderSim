@@ -18,6 +18,45 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.268 — UX23-C, the time chart once for every chart — 2026-12-03, ready, see docs/queue/UX23-C-notes.md
+Every chart is now one chart (`ChartModel`, `ui.TimeChart`). Its window is typed into From and To or
+dragged as a span on the strip; the range buttons, pan, the wheel and the double-click stay. "+ a series"
+puts any series City History records on any chart, through a picker with a search and History's presets.
+Nothing is drawn flat, by one dial (`OWN_PANE_SHARE`, a third, rejoining at `OWN_PANE_REJOIN`): a line
+moving under a third as far as its unit's largest mover gets a pane of its own, titled with why, a screen's
+own lines too (the central bank's M0 under M2), while a threshold stays beside its line; each chip places
+its line by hand. The index rebases every line to 100 at the window's start, said on each chip and on a
+small chart; the cursor reads each line in its own unit. A small chart opens full size from its corner.
+What a player sets is kept for the session by the chart's key, never in the save. Fourteen screens' calls
+ask `TimeChart.kept`. ChartCheck 10-15, HistoryCheck 8 and KeptCheck 14b, each red by mutation. Interface only.
+
+### 0.9.267 — SW3, First works at opening and the site clock (with SW4) — 2026-12-03, ready, see docs/queue/SW3-notes.md
+The first works are warranted against demand at their quoted opening, using the town's observed population growth bounded by standing and pending housing; Jerus's 30% share stays, and live works on site keep their warrant through a reversed trend. Advice and automatic orders share that decision, with an earlier unresolved work reconsidered when later orders move its opening; the physical Water alert can remain below the share, and debt can hold a warranted order. The shared site display, fitted-shell restart and capped sites ahead use the current advance's clock. Power's wire window retains preparation already owed, counts each unit at its actual commissioning including old units brought forward, and keeps every dated carry the final paid order needs. The inherited multi-unit cap delay and missed whole-order deadline, combined crew/site clock and different foreign pace remain explicitly queued as SW6, SW5 and SW7.
+
+### HT1-H2 — the remaining harness premises caused natively — 2026-12-02, ready, see docs/queue/HT1-H2-notes.md
+HoldersCheck's whole book now reads the law the model keeps. A town's desk is never quiet: households
+short of money or leaving sell it paper every month, as they did while the Fed and the Bank of
+Canada bought in 2020. So the check reads the law with the desk in it, every holder counted. The
+central bank takes all of the bank's paper at the month's top, before any household's, at its
+market value. The households lose exactly the step's rest, their desk sales and their estates'
+custody. A households-first mutant of the operation turns it red. KeptCheck's panel sells its paper
+once the regulator eases the capital minimum through the bank rules pane, where main's bank had no
+room left on the box; green there and twice on the laptop. OrderDoorCheck's landlord at the lender's edge was not caused: no lender finances a
+block in seed 12 or in two towns where posts outran homes, so it waits under HT1-H3.
+
+### 0.9.266 — LQ2 with RB2 and OP2, luxury retail's margin, the fund's withdrawal and the student-loan flag — 2026-12-03, ready, see docs/queue/LQ2-notes.md
+
+Luxury Retail's ceiling is 2.5 times landed cost, settling near the Census's
+specialty stores. The Boutique serves 13 pieces a month and the Department
+Store 149, with three months' stock each and coverage raised alongside the
+smaller margin to preserve the planned payroll share; the ceiling displays
+its decimal. The fund reserves last month's carried withdrawal before
+striking the new due, through one calculation in settlement and preview.
+Student loans keep their founding availability as the dead opening flag
+retires. Saves now retain the bank's city-paper capital weight, preserving
+its lending headroom across a reload. Notes retain the study readings,
+first-decade wages and profit, save continuation and mutation proofs.
+
 ### 0.9.265 — OBK1, the bond market's cost in household cells — 2026-12-02, ready, see docs/queue/OBK1-notes.md
 The households' bonds cost a played month less, and nothing in it moves. Measured again on a played city at month
 1,200, the three costs HS2 named (the order book's insertion, the settle's recount at every fill, the empty cells'

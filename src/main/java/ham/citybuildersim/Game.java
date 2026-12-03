@@ -5824,7 +5824,7 @@ public class Game {
     }
     /** Its rescue book: the rescue shares, the preferred and the warrants. */
     public double fundRescueValue()       { return fundRescueSharesValue() + fundPreferredValue() + fundWarrantsValue(); }
-    /** Everything it holds, both books, and its cash: what its transfer is struck on. */
+    /** Everything it holds, both books, and its cash: gross value, before a withdrawal reserves last month's toRaise (RB2). */
     public double fundValue() {
         return fund.getCash() + fundSharesValue() + fundBondsValue() + fundPreferredValue() + fundWarrantsValue();
     }
@@ -5842,11 +5842,11 @@ public class Game {
     public double fundIdleCash() {
         return TreasuryFund.idleCash(fund.getCash() - Math.max(0, fund.getToRaise()), fund.handReserve(), exchange.fundShareRoom(), bondMarket.fundBondRoom(month));
     }
-    /** What this month's transfer is on the fund as it stands, at the withdrawal in force and the idle cash it holds: TreasuryFund.dueOn(fundValue(), fundIdleCash()) - transferOn() at the default with none idle (RB1). */
-    public double fundTransferDue()       { return fund.dueOn(fundValue(), fundIdleCash()); }
-    /** ...the part of it that is the idle cash's, withdrawn at the larger of the dial and IDLE_TRANSFER_SHARE: TreasuryFund.idlePartAt() on the fund as it stands, 0 with none idle (RB1). */
+    /** This month's transfer at the dial in force, on value after last month's toRaise and the idle cash it holds (RB1, RB2). */
+    public double fundTransferDue()       { return fund.dueOn(fund.valueAfterToRaise(fundValue()), fundIdleCash()); }
+    /** ...the idle cash's part, at the larger of the dial and IDLE_TRANSFER_SHARE, clamped to the same value after toRaise; 0 with none idle (RB1, RB2). */
     public double fundTransferFromIdleDue() {
-        return TreasuryFund.idlePartAt(fund.getWithdrawalSteps(), fundValue(), fundIdleCash());
+        return TreasuryFund.idlePartAt(fund.getWithdrawalSteps(), fund.valueAfterToRaise(fundValue()), fundIdleCash());
     }
 
     /** One company's shares in the fund, both books, at the city's mark: the Holdings page's line for it until 0.7.39 (FundView reads each book itself now). */
@@ -10258,7 +10258,7 @@ public class Game {
     }
 
     /**
-     * ASH1 finding 8: months a site's points still owed take at the pace this month's plan gives it, not at the rule's wait
+     * ASH1 finding 8: months a site's points still owed take at this month's pace, with its own PW2 floor (REV-SW3), not the rule's wait
      * (siteMonths(): its points over its weight's share with every other site held at its share the whole wait). The month
      * water-fills (BuildingManager.waterFill()), the small sites taking no more than they owe and the surplus passing on, so
      * a big site among many small ones does the plan's work and not its weight's share: 17-18 months where the rule read 28.
@@ -10278,7 +10278,10 @@ public class Game {
         if (d == null && (site == null || site.getUnderConstruction() <= 0)) return 0;
         double owed = Math.max(0, d != null ? d.owed() : site.owedPoints()), work = plan == null ? 0 : plan.workOf(key);
         ConstructionControl.Abroad rec = d == null ? buildingManager.getControl().abroadOf(key) : null;
-        if (rec == null) return work > 0 ? owed / work : siteMonths(key);
+        if (rec == null) {
+            double pace = work > 0 ? owed / work : siteMonths(key);
+            return site == null ? pace : Math.max(pace, buildingManager.floorWait(site.getBuilding(), 0, 0));
+        }
         double abroadOwed = Math.min(owed, Math.max(0, rec.owed)), homeOwed = owed - abroadOwed;
         double abroad = !(abroadOwed > 0) ? 0 : rec.pace > 0 ? abroadOwed / rec.pace : Double.NaN;
         double home = !(homeOwed > 1e-9) ? 0 : work > 0 ? homeOwed / work : siteMonths(key);
@@ -10915,7 +10918,7 @@ public class Game {
         return new BuildQuote(shell.buildings, sticker, needed, yard, boughtIn,
                 getMarkets().get(Good.MATERIALS).getLocalPrice(), buildingManager.getConstructionMaterialPrice(),
                 0, landManager.getAvailableSqFt(),
-                restartMonths(t, shell.buildings, pointsLeft),
+                restartMonths(t, shell.buildings, pointsLeft, shellPoints(shell, t)),
                 buildersSalesRate(), plantSalesRate());
     }
 
@@ -10949,8 +10952,8 @@ public class Game {
     }
 
     /** A restart's wait, by the one wait (BuildingManager.restartWait()). NaN with no output. */
-    private double restartMonths(BuildingsTemplate t, long n, double pointsLeft) {
-        double months = buildingManager.restartWait(t, n, pointsLeft, getBuildingOutputAtEveryPost());
+    private double restartMonths(BuildingsTemplate t, long n, double pointsLeft, double ownPoints) {
+        double months = buildingManager.restartWait(t, n, pointsLeft, getBuildingOutputAtEveryPost(), ownPoints);
         return months == Double.MAX_VALUE ? Double.NaN : months;
     }
 

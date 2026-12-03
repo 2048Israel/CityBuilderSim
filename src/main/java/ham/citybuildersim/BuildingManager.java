@@ -1803,22 +1803,24 @@ public class BuildingManager {
            See Good.LUXURY_TRADE and LuxuryRetail.
 
            COVERAGE PER DOLLAR IS DELIBERATELY WORSE THAN A GROCER'S. A
-           Convenience Store covers 480 people for $442k; a Boutique covers 7
+           Convenience Store covers 480 people for $442k; a Boutique covers 13
            pieces for $1,180k. Selling somebody a watch takes more floor, more
            staff and more of both per customer than selling them bread, and a
            city that wants to spend its money has to build for it rather than
            have it happen.
 
-           ...AND A POST SELLS ABOUT ONE PIECE A MONTH (LX1, 2026-11-17). Until
+           ...AND A POST SELLS ABOUT 1.6 PIECES A MONTH (LQ2). Until
            LX1 a Boutique covered 320 pieces with seven posts, so its payroll
            was 1-2% of its margin where BEA's other retail pays 41.7%; the
-           coverage is what eight staff sell and the building is held
+           coverage was struck to eight staff. LQ2's lower margin a piece is
+           0.537 of LX1's, so coverage rises by 1.86, from 7 to 13, to keep
+           payroll over margin at BEA's 41.7%; the building and posts are held
            (LuxuryRetail, WHAT A POST SELLS).
            =================================================================== */
         BuildingsTemplate boutique = new BuildingsTemplate("Boutique", BuildingType.LUXURY)
                 .setSector("Luxury Retail")
-                .makes(Good.LUXURY_TRADE, 7)            // customers served a month
-                .uses(Good.LUXURIES, 7)                 // one piece each, bought in
+                .makes(Good.LUXURY_TRADE, 13)           // customers served a month
+                .uses(Good.LUXURIES, 13)                // one piece each, bought in
                 .setCashCost(1180)
                 .setConstructionPoints(190)
                 .setConstructionMaterials(26)
@@ -1826,29 +1828,31 @@ public class BuildingManager {
                 .setWaterConsumption(1)
                 .setLandSqFt(6000)
                 .setRoadLoad(8)
-                .setStock(21)                           // three months on the shelf
+                .setStock(39)                           // three months on the shelf
                 .setJobs(JobType.NO_DIPLOMA, 2)
                 .setJobs(JobType.DIPLOMA, 5)
                 .setJobs(JobType.COLLEGE_BUSINESS, 1)
                 .setId(69);
-        boutique.setCoverage(7);
+        boutique.setCoverage(13);
         templates.add(boutique);
 
         /*
          * ...AND THE BIG ONE. Eleven times the customers on eighteen times
          * the money, so it is the worse buy per dollar at every size: the
          * planner scores coverage x margin over cost (LuxuryRetail.plan()),
-         * 80 over $21,600 against the Boutique's 7 over $1,180 (0.0037 a
-         * dollar against 0.0059; 0.19 against 0.27 before LX1), and reads no
+         * 149 over $21,600 against the Boutique's 13 over $1,180 (0.0069 a
+         * dollar against 0.0110), and reads no
          * city size, so it never chooses one while a Boutique can be staffed;
          * one stands only where something else places it (LX1's notes, a call).
-         * Its 91 posts cover 80 pieces a month since LX1, the Boutique's 0.88
-         * a post, where they covered 4,200.
+         * Its 91 posts cover 149 pieces a month since LQ2, about 1.6 a post
+         * like the Boutique. Both coverages rise by 1.86 as the margin a
+         * piece falls to 0.537, retaining BEA's 41.7% payroll share. LX1 had
+         * cut it from 4,200 to 80 pieces.
          */
         BuildingsTemplate departmentStore = new BuildingsTemplate("Department Store", BuildingType.LUXURY)
                 .setSector("Luxury Retail")
-                .makes(Good.LUXURY_TRADE, 80)
-                .uses(Good.LUXURIES, 80)
+                .makes(Good.LUXURY_TRADE, 149)
+                .uses(Good.LUXURIES, 149)
                 .setCashCost(21600)
                 .setConstructionPoints(2900)
                 .setConstructionMaterials(560)
@@ -1856,13 +1860,13 @@ public class BuildingManager {
                 .setWaterConsumption(18)
                 .setLandSqFt(90000)
                 .setRoadLoad(70)
-                .setStock(240)
+                .setStock(447)
                 .setJobs(JobType.NO_DIPLOMA, 34)
                 .setJobs(JobType.DIPLOMA, 46)
                 .setJobs(JobType.COLLEGE_BUSINESS, 9)
                 .setJobs(JobType.UNIV_FINANCE, 2)
                 .setId(70);
-        departmentStore.setCoverage(80);
+        departmentStore.setCoverage(149);
         templates.add(departmentStore);
 
 
@@ -5709,15 +5713,61 @@ public class BuildingManager {
         return owed <= cap * (1 + 1e-9) ? owed : cap;
     }
 
-    /** The months its build time holds an order's site to at the least (PW2): its months x the buildings' own points the site would owe with the order over their points with it, its preparation (and the order's, `extraPoints`) left to the crews' wait; 0 for a building with none. */
+    /** The order's own build-time floor (PW2), including the cap shrinking as units open; preparation stays in the crews' wait and negative extra points are equipment left off. */
     double floorWait(BuildingsTemplate t, long quantity, double extraPoints) {
         if (t == null || t.buildMonths() <= 0) return 0;
         BuildingsStacks s = getStack(t);
         boolean on = s != null && s.getUnderConstruction() > 0;
         double order = quantity > 0 ? quantity * (double) t.getConstructionPoints() : 0;
-        double points = (on ? s.pointsOnSite() : 0) + order;
-        double own = (on ? Math.max(0, s.pointsOnSite() - Math.max(0, s.getConstructionProgress())) : 0) + order;
-        return points > 0 ? t.buildMonths() * own / points : 0;
+        double added = Math.max(0, order + Math.min(0, extraPoints));
+        long count = (on ? s.getUnderConstruction() : 0) + Math.max(0, quantity);
+        return siteFloor(t, s, Math.max(0, quantity), added, on ? Math.max(0, s.getConstructionProgress()) : 0, count);
+    }
+
+    /**
+     * The site's own build-time clock, projecting the existing monthly cap as completed units leave it (SW4).
+     * Prefix points retain the lots' equipment; preparation is left to the crews' wait. No site or contract is advanced.
+     */
+    private static double siteFloor(BuildingsTemplate t, BuildingsStacks s, long more, double added,
+                                    double progress, long first) {
+        if (t == null || t.buildMonths() <= 0) return 0;
+        long on = s == null ? 0 : Math.max(0, s.getUnderConstruction()), count = on + more;
+        first = Math.min(first, count);
+        if (first <= 0) return 0;
+        double perNew = more > 0 ? added / more : 0;
+        java.util.function.LongToDoubleFunction prefix = n -> (on > 0 ? s.pointsOfFirst(Math.min(n, on)) : 0)
+                + Math.max(0, n - on) * perNew;
+        double total = prefix.applyAsDouble(count), target = prefix.applyAsDouble(first), elapsed = 0;
+        long opened = 0;
+        while (opened < first) {
+            double removed = prefix.applyAsDouble(opened), remaining = total - removed;
+            double need = target - removed - progress;
+            if (!(need > 0) || !(remaining > 0)) return elapsed;
+            // Once only one unit remains, its cap cannot shrink again. This also keeps a long single-unit quote constant-time.
+            if (count - opened == 1) return floorMonth(elapsed + t.buildMonths() * need / remaining);
+            double work = capped(Math.max(0, remaining - progress), monthCap(t, remaining));
+            if (!(work > 0)) return Double.MAX_VALUE;
+            if (progress + work >= target - removed)
+                // A positive hair left at the previous tick still opens on this tick, including readers using ceil(months - 1e-9).
+                return Math.max(Math.nextUp(elapsed + 1e-9), elapsed + Math.min(1, need / work));
+            progress += work;
+            long low = opened, high = count;
+            while (low < high) {
+                long span = high - low, middle = low + span / 2 + span % 2;
+                if (prefix.applyAsDouble(middle) - removed <= progress) low = middle;
+                else high = middle - 1;
+            }
+            progress -= prefix.applyAsDouble(low) - removed;
+            opened = low;
+            elapsed++;
+        }
+        return elapsed;
+    }
+
+    /** A clock's integer month kept whole past floating-point arithmetic, as the opening readers' ceil(months - 1e-9). */
+    private static double floorMonth(double months) {
+        double whole = Math.rint(months);
+        return Math.abs(months - whole) <= 1e-9 ? whole : months;
     }
 
     /** waitWith() before PW2: the crews' wait alone, no build time counted. */
@@ -7732,21 +7782,23 @@ public class BuildingManager {
         double wait;
         if (firstOn(null, 0)) wait = floored(firstWait(key, mine, false, false, siteOutput), unitFloor(s, units, 0));
         else if (handOn(key)) wait = floored(handWait(key, mine, false, siteOutput), unitFloor(s, units, 0));
-        else wait = waitWith(t, 0, 0, siteOutput) * points / owed;
+        else wait = floored(crewWait(t, 0, 0, siteOutput) * points / owed, unitFloor(s, units, 0));
         return wait == Double.MAX_VALUE ? Double.NaN : priorityWait(wait, siteOutput);
     }
 
     /**
-     * The months its build time holds the first `units` on a site to at the least (PW2), with `more` of it ordered: floorWait()'s of
-     * those alone - its months x their own points still owed over the site's points with the order, its preparation left to the
-     * crews' wait; 0 for a building with none (SW2, REV-SW2-C: the hand's and the first group's waits had no floor).
+     * The first `units` on a site's own build-time clock (PW2), with `more` ordered: floorWait()'s monthly cap, shrinking as
+     * completed units leave; preparation stays in the crews' wait. Zero for a building with no build time (SW2, SW4).
      */
     private static double unitFloor(BuildingsStacks s, long units, long more) {
+        return unitFloor(s, units, more, Math.max(0, more) * (double) s.getBuilding().getConstructionPoints());
+    }
+
+    /** The future lot's own points, with equipment left off counted once; preparation does not raise its cap. */
+    private static double unitFloor(BuildingsStacks s, long units, long more, double added) {
         BuildingsTemplate t = s.getBuilding();
-        if (t.buildMonths() <= 0) return 0;
-        double points = s.pointsOnSite() + Math.max(0, more) * (double) t.getConstructionPoints();
-        double own = Math.max(0, s.pointsOfFirst(Math.min(units, s.getUnderConstruction())) - Math.max(0, s.getConstructionProgress()));
-        return points > 0 ? t.buildMonths() * own / points : 0;
+        return siteFloor(t, s, Math.max(0, more), Math.max(0, added),
+                Math.max(0, s.getConstructionProgress()), Math.min(units, s.getUnderConstruction()));
     }
 
     /**
@@ -7805,7 +7857,8 @@ public class BuildingManager {
         String key = ConstructionControl.keyOf(t);
         double wait;
         java.util.Map<String, double[]> projected = quotedSites(additional, quantity, additionalPoints);
-        double floor = unitFloor(stack, units, additional == t ? quantity : 0);
+        double floor = additional == t ? unitFloor(stack, units, quantity,
+                Math.min(quantity * (double) t.getConstructionPoints(), Math.max(0, additionalPoints))) : unitFloor(stack, units, 0);
         if (!buildersFirstAfter(projected, additional, quantity).isEmpty())
             wait = floored(firstWait(key, mine, false, false, siteOutput, additional, quantity, additionalPoints), floor);
         else if (handOn(key) || unburiedNow() > 0 && servesTheDead(additional) || waterRuleOn() && treatsWater(additional))
@@ -7813,9 +7866,43 @@ public class BuildingManager {
         else {
             double totalWeight = 0;
             for (double[] site : projected.values()) totalWeight += site[0];
-            wait = mine[0] > 0 ? firstPoints * totalWeight / (siteOutput * mine[0]) : Double.NaN;
+            java.util.Map<String, Double> rates = cappedWaitRates(projected, key, siteOutput, additional, quantity, additionalPoints);
+            wait = floored(mine[0] > 0 ? rates == null ? firstPoints * totalWeight / (siteOutput * mine[0])
+                    : firstPoints / rates.get(key) : Double.NaN, floor);
         }
         return wait == Double.MAX_VALUE ? Double.NaN : priorityWait(wait, siteOutput);
+    }
+
+    /** A prefix of the combined old and prospective city site: full batch crew load and queue ahead, and the shared prefix clock. */
+    public double cityOrderUnitMonths(BuildingsTemplate t, long quantity, long unit, double siteOutput,
+                                      double points, double ownPoints) {
+        if (t == null || quantity < 1 || unit < 1) return 0;
+        if (!(siteOutput > 0)) return Double.NaN;
+        BuildingsStacks stack = getStack(t);
+        long on = stack == null ? 0 : Math.max(0, stack.getUnderConstruction());
+        unit = Math.min(unit, on + quantity);
+        double progress = on > 0 ? stack.getConstructionProgress() : 0;
+        ownPoints = Math.max(0, ownPoints);
+        points = Math.max(ownPoints, points);
+        double target = Math.max(0, (on > 0 ? stack.pointsOfFirst(Math.min(unit, on)) : 0) - progress
+                + points - ownPoints + ownPoints * Math.max(0, unit - on) / quantity);
+        double[] mine = { weightOf(t, on + quantity), target };
+        String key = ConstructionControl.keyOf(t);
+        java.util.Map<String, double[]> projected = quotedSites(t, quantity, points);
+        double floor = siteFloor(t, stack, quantity, ownPoints, Math.max(0, progress), unit);
+        double wait;
+        if (!buildersFirstAfter(projected, t, quantity).isEmpty())
+            wait = firstWait(key, mine, on == 0, true, siteOutput, t, quantity, points);
+        else if (joined(t, quantity, points) != null)
+            wait = handWait(key, mine, on == 0, siteOutput, t, quantity, points);
+        else {
+            double totalWeight = 0;
+            for (double[] site : projected.values()) totalWeight += site[0];
+            java.util.Map<String, Double> rates = cappedWaitRates(projected, key, siteOutput, t, quantity, points);
+            wait = mine[0] > 0 ? rates == null ? target * totalWeight / (siteOutput * mine[0])
+                    : target / rates.get(key) : Double.NaN;
+        }
+        return wait == Double.MAX_VALUE ? Double.NaN : priorityWait(floored(wait, floor), siteOutput);
     }
 
     /**
@@ -7874,12 +7961,27 @@ public class BuildingManager {
      * cityOrderWait(). MAX_VALUE with no output.
      */
     public double restartWait(BuildingsTemplate t, long n, double owedPoints, double siteOutput) {
+        return restartWait(t, n, owedPoints, siteOutput, t == null ? 0 : Math.max(0, n) * (double) t.getConstructionPoints());
+    }
+
+    /** A fitted shell's own points before progress, supplied by Game.shellPoints (R1e, REV-SW3). */
+    public double restartWait(BuildingsTemplate t, long n, double owedPoints, double siteOutput, double ownPoints) {
         if (!(siteOutput > 0)) return Double.MAX_VALUE;
         if (t == null || n < 1 || !(owedPoints > 0)) return 0;
-        if (firstOn(t, n)) return priorityWait(firstWait(ConstructionControl.keyOf(t), aShells(withMore(t, n, owedPoints)), !isOnSite(t), true, siteOutput), siteOutput);
+        double floor = shellFloor(t, n, owedPoints, ownPoints);
+        if (firstOn(t, n)) return priorityWait(floored(firstWait(ConstructionControl.keyOf(t), aShells(withMore(t, n, owedPoints)), !isOnSite(t), true, siteOutput), floor), siteOutput);
         double[] mine = joined(t, n, owedPoints);
-        if (mine == null) return siteMonthsWith(t, n, owedPoints, siteOutput);
-        return priorityWait(handWait(ConstructionControl.keyOf(t), aShells(mine), !isOnSite(t), siteOutput), siteOutput);
+        if (mine == null) return siteMonthsWith(t, n, owedPoints, siteOutput, ownPoints);
+        return priorityWait(floored(handWait(ConstructionControl.keyOf(t), aShells(mine), !isOnSite(t), siteOutput), floor), siteOutput);
+    }
+
+    /** A restarted shell keeps the build time of its unbuilt buildings; preparation stays in the crews' wait (SW4). */
+    private double shellFloor(BuildingsTemplate t, long n, double owedPoints, double ownPoints) {
+        BuildingsStacks s = getStack(t);
+        boolean on = s != null && s.getUnderConstruction() > 0;
+        double added = Math.max(0, ownPoints);
+        double progress = (on ? Math.max(0, s.getConstructionProgress()) : 0) + Math.max(0, added - owedPoints);
+        return siteFloor(t, s, n, added, progress, (on ? s.getUnderConstruction() : 0) + n);
     }
 
     /** A site with a shell's buildings on it, marked: the points built of them are its site's, off its front, where an order's left off are each building's (waterFirst()). */
@@ -7946,28 +8048,21 @@ public class BuildingManager {
      * hand's is restartWait(). MAX_VALUE with no output.
      */
     public double siteMonthsWith(BuildingsTemplate t, long n, double owedPoints, double siteOutput) {
-        return priorityWait(siteMonthsWithRaw(t, n, owedPoints, siteOutput), siteOutput);
+        return siteMonthsWith(t, n, owedPoints, siteOutput, t == null ? 0 : Math.max(0, n) * (double) t.getConstructionPoints());
+    }
+
+    /** A shell whose fitout leaves equipment off keeps only its actual own points in the floor (REV-SW3). */
+    public double siteMonthsWith(BuildingsTemplate t, long n, double owedPoints, double siteOutput, double ownPoints) {
+        double wait = siteMonthsWithRaw(t, n, owedPoints, siteOutput);
+        return priorityWait(t == null || n < 1 || !(owedPoints > 0) ? wait : floored(wait, shellFloor(t, n, owedPoints, ownPoints)), siteOutput);
     }
 
     private double siteMonthsWithRaw(BuildingsTemplate t, long n, double owedPoints, double siteOutput) {
         if (!(siteOutput > 0)) return Double.MAX_VALUE;
         if (t == null || n < 1 || !(owedPoints > 0)) return 0;
         if (firstOn(t, n)) return firstWait(ConstructionControl.keyOf(t), withMore(t, n, owedPoints), !isOnSite(t), false, siteOutput);
-        BuildingsStacks s = getStack(t);
-        long ahead = s == null ? 0 : s.getUnderConstruction();
-        double aheadOwed = s == null || ahead <= 0 ? 0
-                : Math.max(0, s.pointsOnSite() - s.getConstructionProgress());
-        double others = 0;
-        for (BuildingsStacks st : stacks) {
-            if (st == s || st.getUnderConstruction() <= 0) continue;
-            others += weightOf(st.getBuilding(), st.getUnderConstruction());
-        }
-        for (ConstructionControl.Demolition site : control.demolitions()) {
-            if (site.owed() > 0) others += demolitionWeight(site);
-        }
-        double mine = weightOf(t, ahead + n);
-        if (!(mine > 0)) return 0;
-        return (aheadOwed + owedPoints) * (others + mine) / (siteOutput * mine);
+        // The same rule as once resumed, including the other sites' capped shares (REV-SW3).
+        return ruleWait(t, n, owedPoints - n * (double) t.getConstructionPoints(), siteOutput);
     }
 
     /** Full pending crew weights and points after one quoted additional city order. */
@@ -8024,18 +8119,16 @@ public class BuildingManager {
         // While the dead wait, the city's death care heads its order (0.7.129); and while water is short its works come next (SW2).
         java.util.List<String> dead = deathCareAmong(city);
         java.util.Map<String, Double> water = waterFirst(city, by, additional, quantity, points);
+        java.util.Map<String, Double> rates = cappedWaitRates(by, key, siteOutput, additional, quantity, points);
+        double cityPace = 0;
+        if (rates != null) for (String k : city) cityPace += rates.getOrDefault(k, 0.0);
         double months;
         if (city.contains(key) && (control.isPrioritySet() || dead.contains(key))) {
-            double cityWeight = 0, ahead = 0;
+            double cityWeight = 0;
             for (String k : city) { double[] v = by.get(k); if (v != null) cityWeight += v[0]; }
-            for (String k : firstTheDead(control.effectiveOrder(city), dead)) {
-                double[] v = by.get(k);
-                if (v != null) ahead += v[1];
-                if (k.equals(key)) break;
-            }
-            double pace = siteOutput * cityWeight / total;
+            double pace = rates == null ? siteOutput * cityWeight / total : cityPace;
             if (!(pace > 0)) return Double.NaN;
-            months = ahead / pace;
+            months = queuedWait(firstTheDead(control.effectiveOrder(city), dead), by, key, pace, additional, quantity, points);
         } else if (city.contains(key) && (!dead.isEmpty() || !water.isEmpty())) {
             // With no order set, a city site behind the death care: the death
             // care's points at the city's pace, which it takes whole until it
@@ -8044,14 +8137,103 @@ public class BuildingManager {
             double cityWeight = 0, deadOwed = 0;
             for (String k : city) { double[] v = by.get(k); if (v != null) cityWeight += v[0]; }
             for (String k : dead) { double[] v = by.get(k); if (v != null) deadOwed += v[1]; }
-            double pace = siteOutput * cityWeight / total;
+            double pace = rates == null ? siteOutput * cityWeight / total : cityPace;
             if (!(pace > 0) || !(me[0] > 0)) return Double.NaN;
-            months = behindTheFirst(key, me[1], deadOwed, water) / pace + restOf(key, me[1], water) * total / (siteOutput * me[0]);
+            months = behindTheFirst(key, me[1], deadOwed, water) / pace
+                    + (rates == null ? restOf(key, me[1], water) * total / (siteOutput * me[0]) : restOf(key, me[1], water) / rates.get(key));
         } else {
             if (!(me[0] > 0)) return Double.NaN;
-            months = me[1] * total / (siteOutput * me[0]);
+            months = rates == null ? me[1] * total / (siteOutput * me[0]) : me[1] / rates.get(key);
         }
         return onOvertime(key, me[1], months, isNew, city);
+    }
+
+    /** A site's monthly cap in this quotation; preparation is crews' work, equipment left off is not (SW4). */
+    private double quotedCap(String key, double owed, BuildingsTemplate additional, long quantity, double points) {
+        int id = ConstructionControl.templateIdOf(key);
+        BuildingsTemplate t = id < 0 ? null : getTemplate(id);
+        if (t == null || t.buildMonths() <= 0) return Double.MAX_VALUE;
+        BuildingsStacks s = getStack(t);
+        boolean on = s != null && s.getUnderConstruction() > 0;
+        double own = on ? s.pointsOnSite() : 0, preparation = on ? Math.max(0, -s.getConstructionProgress()) : 0;
+        if (t == additional && quantity > 0) {
+            double ordered = quantity * (double) t.getConstructionPoints();
+            own += Math.min(ordered, Math.max(0, points));
+            preparation += Math.max(0, points - ordered);
+        }
+        return capped(owed, monthCap(t, own) + preparation);
+    }
+
+    /**
+     * The city's held pool through its prefix: a capped site ahead takes its cap and leaves the rest for the next (REV-SW3).
+     * Pure scalar phases, with no site or order advanced. Own crew/cap changes beyond this held projection remain SW5.
+     */
+    private double queuedWait(java.util.List<String> order, java.util.Map<String, double[]> by, String key, double pace,
+            BuildingsTemplate additional, long quantity, double points) {
+        int target = order.indexOf(key);
+        if (target < 0 || !(pace > 0)) return Double.NaN;
+        double[] owed = new double[target + 1], caps = new double[target + 1], rate = new double[target + 1];
+        double ahead = 0;
+        boolean held = false;
+        for (int i = 0; i <= target; i++) {
+            double[] v = by.get(order.get(i));
+            owed[i] = v == null ? 0 : Math.max(0, v[1]);
+            ahead += owed[i];
+            caps[i] = i == target ? Double.MAX_VALUE : quotedCap(order.get(i), owed[i], additional, quantity, points);
+            if (owed[i] > 0 && caps[i] < pace) held = true;
+        }
+        if (!held) return ahead / pace; // preserve the uncapped queue's arithmetic
+        double elapsed = 0;
+        for (int phase = 0; phase <= target && owed[target] > 0; phase++) {
+            double left = pace, next = Double.MAX_VALUE;
+            int completed = -1;
+            for (int i = 0; i <= target; i++) {
+                rate[i] = owed[i] > 0 ? Math.min(left, caps[i]) : 0;
+                left -= rate[i];
+                if (rate[i] > 0 && owed[i] / rate[i] < next) {
+                    next = owed[i] / rate[i];
+                    completed = i;
+                }
+            }
+            if (completed < 0) return Double.NaN;
+            if (completed == target) return elapsed + next;
+            for (int i = 0; i <= target; i++) owed[i] = Math.max(0, owed[i] - next * rate[i]);
+            owed[completed] = 0;
+            elapsed += next;
+        }
+        return elapsed;
+    }
+
+    /** Rule-held rates with the other sites' build-time caps, as ruleWait counts them; null preserves its uncapped arithmetic (SW4). */
+    private java.util.Map<String, Double> cappedWaitRates(java.util.Map<String, double[]> by, String key,
+            double output, BuildingsTemplate additional, long quantity, double points) {
+        java.util.List<String> cappedSites = new java.util.ArrayList<>();
+        java.util.Map<String, Double> caps = new java.util.HashMap<>();
+        double weights = 0;
+        for (java.util.Map.Entry<String, double[]> e : by.entrySet()) {
+            String k = e.getKey();
+            double[] v = e.getValue();
+            weights += v[0];
+            if (k.equals(key) || !(v[0] > 0)) continue;
+            double cap = quotedCap(k, v[1], additional, quantity, points);
+            if (cap == Double.MAX_VALUE) continue;
+            caps.put(k, cap);
+            cappedSites.add(k);
+        }
+        cappedSites.sort(java.util.Comparator.comparingDouble(k -> caps.get(k) / by.get(k)[0]));
+        java.util.Map<String, Double> rates = new java.util.HashMap<>();
+        double left = output;
+        for (String k : cappedSites) {
+            double w = by.get(k)[0], cap = caps.get(k);
+            if (!(left / weights * w > cap)) break;
+            rates.put(k, cap);
+            left -= cap;
+            weights -= w;
+        }
+        if (rates.isEmpty()) return null;
+        for (java.util.Map.Entry<String, double[]> e : by.entrySet())
+            rates.putIfAbsent(e.getKey(), weights > 0 ? left * e.getValue()[0] / weights : 0);
+        return rates;
     }
 
     /** A wait worked on overtime when the site is a rushed city site on site: the same pace, at each coming month's factor; the wait itself otherwise. */
@@ -8144,42 +8326,46 @@ public class BuildingManager {
         others.removeAll(group);
         java.util.Map<String, Double> water = waterFirst(others, by, additional, quantity, points);
         double groupWeight = 0, groupOwed = 0, restWeight = 0;
+        java.util.Map<String, double[]> firstSites = new java.util.LinkedHashMap<>(), restSites = new java.util.LinkedHashMap<>();
         for (java.util.Map.Entry<String, double[]> e : by.entrySet()) {
             String k = e.getKey();
             if (group.contains(k)) {
                 groupWeight += e.getValue()[0];
                 groupOwed += e.getValue()[1];
+                firstSites.put(k, e.getValue());
             } else {
                 restWeight += e.getValue()[0];
+                restSites.put(k, e.getValue());
             }
         }
+        java.util.Map<String, Double> rates = cappedWaitRates(group.contains(key) ? firstSites : restSites,
+                key, siteOutput, additional, quantity, points);
+        double cityPace = 0;
+        if (rates != null) for (String k : city) if (!group.contains(k)) cityPace += rates.getOrDefault(k, 0.0);
         double months;
         if (group.contains(key)) {
             if (!(me[0] > 0)) return Double.NaN;
-            months = me[1] * groupWeight / (siteOutput * me[0]);
+            months = rates == null ? me[1] * groupWeight / (siteOutput * me[0]) : me[1] / rates.get(key);
         } else if (city.contains(key) && control.isPrioritySet()) {
-            double cityWeight = 0, ahead = 0;
+            double cityWeight = 0;
             for (String k : city) { double[] v = by.get(k); if (v != null && !group.contains(k)) cityWeight += v[0]; }
-            for (String k : control.effectiveOrder(city)) {
-                if (group.contains(k)) continue;
-                double[] v = by.get(k);
-                if (v != null) ahead += v[1];
-                if (k.equals(key)) break;
-            }
-            double pace = restWeight > 0 ? siteOutput * cityWeight / restWeight : 0;
+            java.util.List<String> order = new java.util.ArrayList<>(control.effectiveOrder(city));
+            order.removeAll(group);
+            double pace = rates != null ? cityPace : restWeight > 0 ? siteOutput * cityWeight / restWeight : 0;
             if (!(pace > 0)) return Double.NaN;
-            months = groupOwed / siteOutput + ahead / pace;
+            months = groupOwed / siteOutput + queuedWait(order, restSites, key, pace, additional, quantity, points);
         } else if (city.contains(key) && !water.isEmpty()) {
             // ...behind the water works served first out of the city's part of the rest (SW2).
             double cityWeight = 0;
             for (String k : city) { double[] v = by.get(k); if (v != null && !group.contains(k)) cityWeight += v[0]; }
-            double pace = restWeight > 0 ? siteOutput * cityWeight / restWeight : 0;
+            double pace = rates != null ? cityPace : restWeight > 0 ? siteOutput * cityWeight / restWeight : 0;
             if (!(pace > 0) || !(me[0] > 0)) return Double.NaN;
             months = groupOwed / siteOutput + behindTheFirst(key, me[1], 0, water) / pace
-                    + restOf(key, me[1], water) * restWeight / (siteOutput * me[0]);
+                    + (rates == null ? restOf(key, me[1], water) * restWeight / (siteOutput * me[0]) : restOf(key, me[1], water) / rates.get(key));
         } else {
             if (!(me[0] > 0) || !(restWeight > 0)) return Double.NaN;
-            months = groupOwed / siteOutput + me[1] * restWeight / (siteOutput * me[0]);
+            months = groupOwed / siteOutput
+                    + (rates == null ? me[1] * restWeight / (siteOutput * me[0]) : me[1] / rates.get(key));
         }
         return onOvertime(key, me[1], months, isNew, city);
     }

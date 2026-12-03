@@ -8,7 +8,7 @@
 
 **Uses:** [Bank](Bank.md) (3), [DecisionLog](DecisionLog.md) (3), [CentralBank](CentralBank.md) (1), [Mortgage](Mortgage.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1)
 
-**Used by (11):** [Bank](Bank.md), [BankRulesCheck](BankRulesCheck.md), [BankRulesPane](BankRulesPane.md), [BusinessDebtManager](BusinessDebtManager.md), [CentralDials](CentralDials.md), [Game](Game.md), [GoldStandardCheck](GoldStandardCheck.md), [LongPlaytest](LongPlaytest.md), [MoneyPagesCheck](MoneyPagesCheck.md), [Mortgage](Mortgage.md), [MortgageCheck](MortgageCheck.md)
+**Used by (12):** [Bank](Bank.md), [BankRulesCheck](BankRulesCheck.md), [BankRulesPane](BankRulesPane.md), [BusinessDebtManager](BusinessDebtManager.md), [CentralDials](CentralDials.md), [Game](Game.md), [GoldStandardCheck](GoldStandardCheck.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [MoneyPagesCheck](MoneyPagesCheck.md), [Mortgage](Mortgage.md), [MortgageCheck](MortgageCheck.md)
 
 ## Enum constants
 
