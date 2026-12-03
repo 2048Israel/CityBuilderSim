@@ -136,6 +136,12 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
         return t;
     }
 
+    /** A band's share of what leaves the node it comes from (what the pane says under the pointer); NaN when nothing leaves it. */
+    public double share(Link l) {
+        double o = out(l.from());
+        return o > 0 ? l.amount() / o : Double.NaN;
+    }
+
     /** Whether nothing is drawn. */
     public boolean empty() {
         return links.isEmpty();
@@ -484,8 +490,8 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
             boolean first = c == 0, last = c == cols - 1 && cols > 1;
             for (int i = 0; i < tops.length; i++) {
                 Box b = boxes.get(col.get(i).key());
-                if (first) tags.add(new Tag(b.key(), b.x() - 6, tops[i], Side.LEFT, false, Math.max(0, st.side() - 12)));
-                else if (last) tags.add(new Tag(b.key(), b.right() + 6, tops[i], Side.RIGHT, false, Math.max(0, width - b.right() - 12)));
+                if (first) tags.add(new Tag(b.key(), b.x() - 6, tops[i], Side.LEFT, false, Math.max(0, st.side() - 8)));
+                else if (last) tags.add(new Tag(b.key(), b.right() + 6, tops[i], Side.RIGHT, false, Math.max(0, width - b.right() - 8)));
                 else tags.add(new Tag(b.key(), b.x() + b.w() / 2, tops[i], Side.CENTER, true, st.labelWidth()));
             }
         }

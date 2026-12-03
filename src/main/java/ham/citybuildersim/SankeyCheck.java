@@ -1,0 +1,426 @@
+package ham.citybuildersim;
+
+import ham.citybuildersim.ui.SankeyPane;
+
+import java.io.OutputStream;
+import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * The one Sankey drawer (UX24, docs/queue/UX24.md): Sankey's arithmetic and layout, Trade's river and every sector's
+ * Operations on it, held to the model's own figures, and ui.SankeyPane kept across the clock's redraw and its camera.
+ *
+ * WHY (UX24, 2026-12-02). The game had three ribbon drawings of its own, and nothing held a band to the figure it drew:
+ * the river floored every band at two px and nobody summed them, and the Operations card had no ribbons at all. The redesign
+ * draws a dozen flows more on one drawer (Jerus: "diagrams like sankeydiagrams"), so the drawer is held here, once.
+ *
+ * WHAT THIS HAS TO PROVE:
+ *
+ *   1. THE ARITHMETIC, on fixtures: a node's ins and outs foot; a zero draws nothing; a negative (and a figure that is not
+ *      one, an end that is no node, a band that runs back) is refused and listed; a CLOSING band closes a node that would not
+ *      foot without it, on either side, and nothing within the unit's tolerance; MIN_PX leaves the sums alone.
+ *
+ *   2. THE LAYOUT IS TO SCALE (as RefineryViewCheck's section 5): every ribbon leaves one node's right edge and reaches
+ *      another's left, inside each; each node's ribbons stack to its height at the scale, to a px; a band under MIN_PX is
+ *      drawn at MIN_PX and counted by hairline(); the labels of a column stand apart and inside the height.
+ *
+ *   3. EVERY WIDTH SUMS TO THE FIGURES IT SPLITS, within a cent, on the playtest's young town month by month, on its city
+ *      of millions, and on a month with a deficit: the river's sold abroad is getExports(), bought abroad tradeImports(), its
+ *      closing band |balance()|, and THE MONTH foots; every sector's Operations has its inputs sum to inputsMoney(), its
+ *      outputs to revenueMoney(), each band its row's moneyHome or moneyAbroad, and the plant foots; refused() and foot()
+ *      are empty for every Sankey drawn, at the panel's width and Wide's.
+ *
+ *   4. THE PANE IS KEPT: across the clock's redraw the same SankeyPane is handed back, it paints nothing on a month its
+ *      Sankey did not move, the page equals one built new, and the river's and the Operations page's scroll does not move.
+ *
+ *   5. THE CAMERA: a redraw at a zoom and a pan equals a page built new at the same camera, and the camera does not move;
+ *      every width still foots at fit, 200% and 400%; the hairline count never rises as the zoom rises and hairline() is the
+ *      layout's own at each zoom; fit on open fits, and a double-click on a node puts that node in view.
+ */
+public class SankeyCheck {
+
+    static int fails = 0;
+    static PrintStream out = System.out;
+    static final PrintStream QUIET = new PrintStream(OutputStream.nullOutputStream());
+
+    /** Money is in thousands, so this is a cent. */
+    static final double CENT = Sankey.Unit.MONEY.tolerance;
+
+    /** A px, for the layout's sums. */
+    static final double PX = 1;
+
+    static void check(String label, boolean ok) {
+        check(label, ok, "");
+    }
+
+    static void check(String label, boolean ok, Object detail) {
+        if (!ok) fails++;
+        String d = detail == null ? "" : detail.toString();
+        out.printf("%-110s %s%s%n", label, ok ? "OK" : "FAIL", ok || d.isEmpty() ? "" : "  (" + (d.length() > 400 ? d.substring(0, 400) + "..." : d) + ")");
+    }
+
+    static boolean runs(int section) {
+        String only = System.getProperty("sankey.only", "");
+        return only.isEmpty() || List.of(only.split(",")).contains(String.valueOf(section));
+    }
+
+    public static void main(String[] args) throws Exception {
+        Locale.setDefault(Locale.CANADA);
+        try {
+            if (runs(1)) arithmetic();
+            if (runs(2)) toScale();
+            if (runs(3)) cities();
+            if (runs(4) || runs(5)) SankeyPaneCheck.run();
+        } catch (Throwable t) {
+            t.printStackTrace(out);
+            fails++;
+        }
+        out.println(fails == 0 ? "SankeyCheck: all OK" : "SankeyCheck: " + fails + " FAILED");
+        System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /* =====================================================================
+       1. THE ARITHMETIC
+       ===================================================================== */
+
+    static Sankey.Node node(String key, int column) {
+        return new Sankey.Node(key, key, column, "MONEY", Sankey.Icon.NONE, null, false);
+    }
+
+    static Sankey.Node closingNode(String key, int column) {
+        return new Sankey.Node(key, key, column, "TEXT_SPENT", Sankey.Icon.NONE, null, true);
+    }
+
+    static void arithmetic() {
+        out.println("--- 1. the arithmetic, on fixtures ---");
+        Sankey s = Sankey.builder(Sankey.Unit.MONEY).node(node("a", 0)).node(node("b", 0)).node(node("m", 1)).node(node("c", 2))
+                .node(node("d", 2)).flow("a", "m", 10).flow("b", "m", 5).flow("m", "c", 12).flow("m", "d", 3).build();
+        check("a node's ins and outs foot: 10 + 5 in, 12 + 3 out, and foot() is empty", s.foot().isEmpty() && s.in("m") == 15 && s.out("m") == 15,
+                s.foot());
+        check("...its figure is the larger of the two", s.value("m") == 15 && s.value("a") == 10);
+
+        Sankey off = Sankey.builder(Sankey.Unit.MONEY).node(node("a", 0)).node(node("m", 1)).node(node("c", 2))
+                .flow("a", "m", 10).flow("m", "c", 10.02).build();
+        check("two cents apart, a node does not foot, and foot() lists it", off.foot().size() == 1 && off.foot().get(0).node().equals("m"),
+                off.foot());
+        Sankey near = Sankey.builder(Sankey.Unit.MONEY).node(node("a", 0)).node(node("m", 1)).node(node("c", 2))
+                .flow("a", "m", 10).flow("m", "c", 10 + CENT / 2).build();
+        check("half a cent apart, it foots (the unit's tolerance, a cent)", near.foot().isEmpty(), near.foot());
+        Sankey units = Sankey.builder(Sankey.Unit.UNITS).node(node("a", 0)).node(node("m", 1)).node(node("c", 2))
+                .flow("a", "m", 100).flow("m", "c", 100.6).build();
+        Sankey unitsOff = Sankey.builder(Sankey.Unit.UNITS).node(node("a", 0)).node(node("m", 1)).node(node("c", 2))
+                .flow("a", "m", 100).flow("m", "c", 101.5).build();
+        check("in units the tolerance is a unit: 0.6 apart foots, 1.5 apart does not",
+                units.foot().isEmpty() && unitsOff.foot().size() == 1, units.foot() + " / " + unitsOff.foot());
+
+        Sankey zero = Sankey.builder(Sankey.Unit.MONEY).node(node("a", 0)).node(node("b", 0)).node(node("m", 1)).node(node("c", 2))
+                .flow("a", "m", 10).flow("b", "m", 0).flow("m", "c", 10).build();
+        check("a zero draws nothing: no band, its node not drawn, nothing refused", zero.links().size() == 2 && !zero.drawn("b")
+                && zero.refused().isEmpty() && zero.layout(500, 200).box("b") == null, zero.links());
+
+        Sankey neg = Sankey.builder(Sankey.Unit.MONEY).node(node("a", 0)).node(node("b", 0)).node(node("m", 1)).node(node("c", 2))
+                .flow("a", "m", 10).flow("b", "m", -3).flow("m", "c", 10).build();
+        check("a negative is never drawn: no band of it", neg.links().stream().noneMatch(l -> l.amount() < 0) && neg.links().size() == 2);
+        check("...and refused() lists it, with its figure and why", neg.refused().size() == 1 && neg.refused().get(0).link().amount() == -3
+                && neg.refused().get(0).why().equals("negative"), neg.refused());
+        Sankey odd = Sankey.builder(Sankey.Unit.MONEY).node(node("a", 0)).node(node("m", 1)).node(node("c", 2))
+                .flow("a", "m", Double.NaN).flow("a", "nowhere", 4).flow("c", "m", 2).flow("a", "m", Double.POSITIVE_INFINITY).build();
+        check("a figure that is not one, an end that is no node and a band that runs back are refused, each listed",
+                odd.links().isEmpty() && odd.refused().size() == 4
+                        && odd.refused().stream().map(Sankey.Refused::why).toList().containsAll(List.of("not a figure", "no node nowhere", "runs back")),
+                odd.refused());
+
+        // A CLOSING band, on each side.
+        Sankey.Builder outsMore = Sankey.builder(Sankey.Unit.MONEY).node(node("a", 0)).node(node("m", 1)).node(node("c", 2))
+                .flow("a", "m", 10).flow("m", "c", 15);
+        Sankey without = outsMore.build();
+        double gap = outsMore.close("m", closingNode("before", 0), closingNode("after", 2));
+        Sankey closed = outsMore.build();
+        check("a node whose outs pass its ins does not foot without its closing band", without.foot().size() == 1, without.foot());
+        check("...close() puts the difference in on the left as a CLOSING band, and it foots", closed.foot().isEmpty() && gap == 5
+                && closed.sum(Sankey.Kind.CLOSING) == 5 && closed.in("m") == 15 && closed.node("before") != null
+                && closed.node("before").closing() && closed.node("after") == null, closed.links());
+        Sankey.Builder insMore = Sankey.builder(Sankey.Unit.MONEY).node(node("a", 0)).node(node("m", 1)).node(node("c", 2))
+                .flow("a", "m", 15).flow("m", "c", 11);
+        double gap2 = insMore.close("m", closingNode("before", 0), closingNode("after", 2));
+        Sankey closed2 = insMore.build();
+        check("...and where its ins pass its outs, out on the right", closed2.foot().isEmpty() && gap2 == -4 && closed2.out("m") == 15
+                && closed2.node("after") != null && closed2.node("before") == null, closed2.links());
+        Sankey.Builder even = Sankey.builder(Sankey.Unit.MONEY).node(node("a", 0)).node(node("m", 1)).node(node("c", 2))
+                .flow("a", "m", 10).flow("m", "c", 10 + CENT / 3);
+        even.close("m", closingNode("before", 0), closingNode("after", 2));
+        check("...and within a cent it adds nothing", even.build().sum(Sankey.Kind.CLOSING) == 0 && even.build().nodes().size() == 3);
+
+        // MIN_PX leaves the sums alone.
+        Sankey thin = Sankey.builder(Sankey.Unit.MONEY).node(node("big", 0)).node(node("tiny", 0)).node(node("m", 1)).node(node("c", 2))
+                .flow("big", "m", 1_000_000).flow("tiny", "m", 1).flow("m", "c", 1_000_001).build();
+        Sankey.Layout L = thin.layout(500, 200);
+        Sankey.Ribbon tinyBand = L.ribbons().stream().filter(r -> r.link().from().equals("tiny")).findFirst().orElseThrow();
+        check("a band under MIN_PX is drawn at MIN_PX (" + Sankey.MIN_PX + " px), a hairline", Math.abs(tinyBand.thickness() - Sankey.MIN_PX) < 1e-9
+                && tinyBand.hairline(), tinyBand);
+        check("...and the sums are untouched: the band still carries 1, the node's ins 1,000,001, it foots",
+                tinyBand.link().amount() == 1 && thin.in("m") == 1_000_001 && thin.foot().isEmpty());
+        check("...hairline() counts it and its figure", L.hairline().count() == 1 && L.hairline().sum() == 1, L.hairline());
+    }
+
+    /* =====================================================================
+       2. THE LAYOUT IS TO SCALE
+       ===================================================================== */
+
+    /** What is wrong with a layout of this Sankey: section 2's laws. Empty when it is to scale. */
+    static List<String> layoutFaults(Sankey s, Sankey.Layout L) {
+        List<String> f = new ArrayList<>();
+        double eps = 1e-6;
+        for (Sankey.Ribbon r : L.ribbons()) {
+            Sankey.Box a = L.box(r.link().from()), b = L.box(r.link().to());
+            if (a == null || b == null) {
+                f.add("a ribbon with no box: " + r.link());
+                continue;
+            }
+            if (Math.abs(r.x1() - a.right()) > eps || Math.abs(r.x2() - b.x()) > eps) f.add("ends off the edges: " + r.link());
+            if (r.a0() < a.y() - eps || r.a1() > a.y() + a.h() + eps) f.add("leaves outside its node: " + r.link());
+            if (r.b0() < b.y() - eps || r.b1() > b.y() + b.h() + eps) f.add("reaches outside its node: " + r.link());
+            if (Math.abs((r.b1() - r.b0()) - r.thickness()) > eps) f.add("two ends unlike: " + r.link());
+            boolean hair = r.link().amount() * L.scale() < Sankey.MIN_PX;
+            double want = hair ? Sankey.MIN_PX : r.link().amount() * L.scale();
+            if (hair != r.hairline() || Math.abs(r.thickness() - want) > eps) f.add("not to scale: " + r.link() + " " + r.thickness() + " for " + want);
+        }
+        for (Sankey.Box b : L.boxes()) {
+            double in = 0, out = 0, inAt = b.y(), outAt = b.y();
+            boolean hairs = false;
+            for (Sankey.Ribbon r : L.ribbons()) {
+                if (r.link().to().equals(b.key())) {
+                    if (Math.abs(r.b0() - inAt) > eps) f.add("in not stacked in link order at " + b.key());
+                    inAt = r.b1();
+                    in += r.thickness();
+                    hairs |= r.hairline();
+                }
+                if (r.link().from().equals(b.key())) {
+                    if (Math.abs(r.a0() - outAt) > eps) f.add("out not stacked in link order at " + b.key());
+                    outAt = r.a1();
+                    out += r.thickness();
+                    hairs |= r.hairline();
+                }
+            }
+            if (Math.abs(Math.max(in, out) - b.h()) > PX) f.add("ribbons do not stack to its height: " + b.key() + " " + in + "/" + out + " in " + b.h());
+            if (!hairs && Math.abs(b.h() - s.value(b.key()) * L.scale()) > PX) f.add("not as tall as its figure at the scale: " + b.key());
+            if (b.x() < -eps || b.right() > L.width() + eps) f.add("outside the width: " + b.key());
+            if (b.y() < -eps || b.y() + b.h() > L.height() + PX) f.add("outside the height: " + b.key() + " " + b.y() + "+" + b.h());
+        }
+        for (int c = 0; c < s.columns(); c++) {
+            double last = Double.NEGATIVE_INFINITY;
+            for (Sankey.Node n : s.column(c)) {
+                Sankey.Tag t = L.tag(n.key());
+                if (t == null) continue;
+                if (t.y() < -eps || t.y() + s.style().labelTall() > L.height() + eps) f.add("a label outside the height: " + n.key());
+                if (t.y() < last + s.style().labelTall() - eps && L.height() >= s.tallFor(0) - eps) f.add("labels on each other: " + n.key());
+                last = t.y();
+            }
+        }
+        return f;
+    }
+
+    static void toScale() {
+        out.println("--- 2. the layout is to scale ---");
+        Sankey s = Sankey.builder(Sankey.Unit.MONEY).node(node("a", 0)).node(node("b", 0)).node(node("tiny", 0)).node(node("m", 1))
+                .node(node("c", 2)).node(node("d", 2)).node(node("e", 2))
+                .flow("a", "m", 600).flow("b", "m", 300).flow("tiny", "m", .5).abroad("a", "c", 100)
+                .flow("m", "c", 500).flow("m", "d", 399).flow("m", "e", 1.5).build();
+        for (double[] size : new double[][] { { SankeyPane.PANEL, 260 }, { SankeyPane.WIDE, 260 }, { 900, 600 } }) {
+            Sankey.Layout L = s.layout(size[0], size[1]);
+            List<String> f = layoutFaults(s, L);
+            check(String.format("at %.0f x %.0f: every ribbon leaves a node's right edge and reaches another's left, inside each, stacked to its height",
+                    size[0], size[1]), f.isEmpty(), f);
+        }
+        Sankey.Layout L = s.layout(SankeyPane.PANEL, 260);
+        Sankey.Box m = L.box("m"), a = L.box("a"), c = L.box("c");
+        check("...a node is as tall as the larger of its ins and outs at the scale (THE MONTH, 900.5 in, 900.5 out)",
+                Math.abs(m.h() - Math.max(m.in(), m.out()) * L.scale()) <= PX + 2 * Sankey.MIN_PX, m);
+        check("...a band skipping a column runs from its node's right edge over the middle to the far node's left (a to c)",
+                L.ribbons().stream().anyMatch(r -> r.link().from().equals("a") && r.link().to().equals("c")
+                        && Math.abs(r.x1() - a.right()) < 1e-9 && Math.abs(r.x2() - c.x()) < 1e-9));
+        check("...two bands under MIN_PX are the layout's hairlines, two, and their figures", L.hairline().count() == 2
+                && Math.abs(L.hairline().sum() - 2) < 1e-9, L.hairline());
+        Sankey.Tag first = L.tag("a"), mid = L.tag("m"), last = L.tag("c");
+        check("...labels outside the first and last columns, and over the middle one with a halo",
+                first.side() == Sankey.Side.LEFT && first.x() < a.x() && last.side() == Sankey.Side.RIGHT && last.x() > c.right()
+                        && mid.side() == Sankey.Side.CENTER && mid.halo(), first + " " + mid + " " + last);
+        // A column of many: labels pushed apart, all inside.
+        Sankey.Builder many = Sankey.builder(Sankey.Unit.MONEY).node(node("m", 1));
+        for (int i = 0; i < 9; i++) {
+            many.node(node("in" + i, 0)).flow("in" + i, "m", i == 0 ? 1_000_000 : i);
+            many.node(node("out" + i, 2)).flow("m", "out" + i, i == 0 ? 1_000_000 : i);
+        }
+        Sankey crowd = many.build();
+        double tall = crowd.tallFor(120);
+        List<String> cf = layoutFaults(crowd, crowd.layout(SankeyPane.PANEL, tall));
+        check("nine bands a side, eight of them hairlines, at tallFor()'s height (" + tall + " px): to scale, labels apart and inside", cf.isEmpty(), cf);
+    }
+
+    /* =====================================================================
+       3. EVERY WIDTH SUMS TO THE FIGURES IT SPLITS
+       ===================================================================== */
+
+    /** The playtest's young town is played to this month, each month's Sankeys held (MoneyPagesCheck's young town). */
+    static final int MONTHS = MoneyPagesCheck.MONTHS;
+
+    static Game city;
+
+    static void cities() throws Exception {
+        out.println("--- 3. every width sums to the figures it splits, on both cities and on a month with a deficit ---");
+        GameFiles files = GameFiles.scratch("sankeycheck");
+        PrintStream real = System.out;
+        System.setOut(QUIET);
+        Game g;
+        try {
+            g = LongPlaytest.probeTodayCity(files, null);
+        } finally {
+            System.setOut(real);
+        }
+        city = g;
+        Tally young = new Tally();
+        int deficits = 0, surpluses = 0;
+        while (g.getMonth() < MONTHS) {
+            System.setOut(QUIET);
+            try {
+                LongPlaytest.probePlay(g, g.getMonth() + 1);
+            } finally {
+                System.setOut(real);
+            }
+            double balance = g.getForeignAccounts().balance();
+            if (balance < -CENT) deficits++;
+            if (balance > CENT) surpluses++;
+            river(g, young);
+            operations(g, young);
+        }
+        out.printf("the playtest's young town, months %d to %d: %d months with a deficit, %d with a surplus, %d Sankeys%n",
+                MONTHS - young.months + 1, MONTHS, deficits, surpluses, young.sankeys);
+        young.report("the young town, every month");
+
+        check("the young town ran months with a deficit and months with a surplus, each its side's closing band (" + deficits + " and "
+                + surpluses + ")", deficits > 0 && surpluses > 0);
+
+        // The city of millions (MoneyPagesCheck's): every stack MoneyPagesCheck.TIMES as many, and a month.
+        System.setOut(QUIET);
+        try {
+            BuildingManager bm = g.getBuildingManager();
+            for (BuildingsStacks stack : List.copyOf(bm.getStacksView())) bm.addStack(stack.getBuilding(), stack.getQuantity() * (MoneyPagesCheck.TIMES - 1), true);
+            LongPlaytest.probePlay(g, g.getMonth() + 1);
+        } finally {
+            System.setOut(real);
+        }
+        Tally big = new Tally();
+        river(g, big);
+        operations(g, big);
+        out.printf("the city of millions at month %d: %,d people, %d Sankeys%n", g.getMonth(), (long) g.getCohorts().total(), big.sankeys);
+        big.report("the city of millions");
+    }
+
+    /** What section 3 found on one city, law by law. */
+    static final class Tally {
+        int months, sankeys, sectors;
+        final List<String> refused = new ArrayList<>(), foot = new ArrayList<>(), river = new ArrayList<>(), inputs = new ArrayList<>(),
+                outputs = new ArrayList<>(), rows = new ArrayList<>(), closing = new ArrayList<>(), layout = new ArrayList<>(), tones = new ArrayList<>();
+
+        void report(String where) {
+            check(where + ": refused() is empty for every Sankey drawn (" + sankeys + ")", refused.isEmpty(), refused);
+            check(where + ": foot() is empty for every Sankey drawn: THE MONTH and every plant foot within a cent", foot.isEmpty(), foot);
+            check(where + ": the river's sold abroad is getExports(), bought abroad tradeImports(), its closing band |balance()|, "
+                    + "income and capital their getters", river.isEmpty(), river);
+            check(where + ": every sector's inputs sum to inputsMoney() (" + sectors + " sector-months)", inputs.isEmpty(), inputs);
+            check(where + ": ...its outputs to revenueMoney()", outputs.isEmpty(), outputs);
+            check(where + ": ...each band to its row's moneyHome or moneyAbroad", rows.isEmpty(), rows);
+            check(where + ": ...and its closing band is revenueMoney() less inputsMoney(), on the side its sign sends it", closing.isEmpty(), closing);
+            check(where + ": every Sankey laid out to scale at the panel's width and Wide's", layout.isEmpty(), layout);
+            check(where + ": every tone is a Palette colour", tones.isEmpty(), tones);
+        }
+
+        void note(List<String> list, String what) {
+            if (list.size() < 6) list.add(what);
+        }
+    }
+
+    /** The river's laws on this month. */
+    static void river(Game g, Tally t) {
+        t.months++;
+        ForeignAccounts fx = g.getForeignAccounts();
+        Sankey s = TradeRiver.of(fx, g.getTradeByGood());
+        String m = "month " + g.getMonth();
+        common(s, m + " river", t);
+        double sold = s.out(TradeRiver.SOLD), bought = s.in(TradeRiver.BOUGHT);
+        if (Math.abs(sold - fx.getExports()) > CENT) t.note(t.river, m + ": sold " + sold + " vs exports " + fx.getExports());
+        if (Math.abs(bought - fx.tradeImports()) > CENT) t.note(t.river, m + ": bought " + bought + " vs imports " + fx.tradeImports());
+        double income = s.out(TradeRiver.INCOME_IN) - s.in(TradeRiver.INCOME_OUT);
+        if (Math.abs(income + fx.getForeignInterest()) > CENT) t.note(t.river, m + ": income " + income + " vs " + -fx.getForeignInterest());
+        if (Math.abs(s.out(TradeRiver.CAPITAL_IN) - fx.getFinancialIn()) > CENT) t.note(t.river, m + ": capital in");
+        if (Math.abs(s.in(TradeRiver.CAPITAL_OUT) - fx.getFinancialOut()) > CENT) t.note(t.river, m + ": capital out");
+        double close = s.sum(Sankey.Kind.CLOSING);
+        double balance = fx.balance();
+        if (Math.abs(close - Math.abs(balance)) > CENT) t.note(t.river, m + ": closing " + close + " vs |balance| " + Math.abs(balance));
+        if (balance < -CENT && s.out(TradeRiver.DEFICIT) <= 0) t.note(t.river, m + ": a deficit not on the in side");
+        if (balance > CENT && s.in(TradeRiver.SURPLUS) <= 0) t.note(t.river, m + ": a surplus not on the out side");
+    }
+
+    /** Every sector's Operations on this month. */
+    static void operations(Game g, Tally t) {
+        for (Sector sec : g.getSectors().all()) {
+            SectorFlow.Flow f = SectorFlow.of(g, sec);
+            Sankey s = SectorFlow.sankey(f);
+            t.sectors++;
+            String m = "month " + g.getMonth() + " " + sec.key();
+            common(s, m, t);
+            double in = 0, outs = 0;
+            for (Sankey.Link l : s.links()) {
+                if (l.from().startsWith("in:")) in += l.amount();
+                if (l.to().startsWith("in-back:")) in -= l.amount();
+                if (l.to().startsWith("out:")) outs += l.amount();
+                if (l.from().startsWith("out-back:")) outs -= l.amount();
+            }
+            if (Math.abs(in - f.inputsMoney()) > CENT) t.note(t.inputs, m + ": " + in + " vs " + f.inputsMoney());
+            if (Math.abs(outs - f.revenueMoney()) > CENT) t.note(t.outputs, m + ": " + outs + " vs " + f.revenueMoney());
+            for (SectorFlow.In i : f.inputs()) {
+                String id = i.service() ? i.name() : i.good().name();
+                band(s, "in:" + id, "in-back:" + id, Sankey.Kind.FLOW, i.moneyHome(), m + " " + id + " home", t);
+                band(s, "in:" + id, "in-back:" + id, Sankey.Kind.ABROAD, i.moneyAbroad(), m + " " + id + " abroad", t);
+            }
+            for (SectorFlow.Out o : f.outputs()) {
+                String id = o.work() ? o.name() : o.good().name();
+                band(s, "out:" + id, "out-back:" + id, Sankey.Kind.FLOW, o.moneyHome(), m + " " + id + " home", t);
+                band(s, "out:" + id, "out-back:" + id, Sankey.Kind.ABROAD, o.moneyAbroad(), m + " " + id + " abroad", t);
+            }
+            double margin = f.revenueMoney() - f.inputsMoney();
+            double left = s.out("margin"), right = s.in("shortfall");
+            boolean ok = margin > CENT ? Math.abs(left - margin) <= CENT && right == 0
+                    : margin < -CENT ? Math.abs(right + margin) <= CENT && left == 0 : left == 0 && right == 0;
+            if (!ok) t.note(t.closing, m + ": margin " + margin + ", in " + left + ", out " + right);
+        }
+    }
+
+    /** One row's band: the links of this kind between the plant and the row's node (or its "back" node) carry |money|. */
+    static void band(Sankey s, String key, String back, Sankey.Kind kind, double money, String what, Tally t) {
+        double drawn = 0;
+        for (Sankey.Link l : s.links()) {
+            if (l.kind() != kind) continue;
+            boolean mine = l.from().equals(key) || l.to().equals(key) || l.from().equals(back) || l.to().equals(back);
+            boolean plant = l.from().equals(SectorFlow.PLANT) || l.to().equals(SectorFlow.PLANT);
+            if (mine && plant) drawn += l.amount();
+        }
+        if (Math.abs(drawn - Math.abs(money)) > CENT) t.note(t.rows, what + ": " + drawn + " vs " + money);
+    }
+
+    /** The laws every Sankey drawn keeps: nothing refused, every node footed, to scale at both sizes, every tone a Palette colour. */
+    static void common(Sankey s, String what, Tally t) {
+        t.sankeys++;
+        if (!s.refused().isEmpty()) t.note(t.refused, what + ": " + s.refused());
+        if (!s.foot().isEmpty()) t.note(t.foot, what + ": " + s.foot());
+        for (double w : new double[] { SankeyPane.PANEL, SankeyPane.WIDE }) {
+            Sankey sized = s.withStyle(s.style().sizedAs(w == SankeyPane.WIDE ? Sankey.Style.WIDE : Sankey.Style.PANEL));
+            Sankey.Layout L = sized.layout(w, sized.tallFor(SankeyPane.TALL));
+            List<String> f = layoutFaults(sized, L);
+            if (!f.isEmpty()) t.note(t.layout, what + " at " + w + ": " + f.get(0));
+        }
+        for (Sankey.Node n : s.nodes()) if (!SankeyPane.isTone(n.tone())) t.note(t.tones, what + ": " + n.key() + " " + n.tone());
+    }
+}

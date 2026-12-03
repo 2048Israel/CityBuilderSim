@@ -5304,22 +5304,10 @@ final class SectorScreen {
         return out;
     }
 
-    /** A ribbon: a path of two curves, filled in its colours (hatched where imported). */
+    /** A ribbon: the one painter's (UX24, SankeyPane.ribbon), filled in its colours (hatched where imported), out of the pointer's way. */
     private static Node ribbon(RefineryView.Ribbon r) {
-        double xm = (r.x1() + r.x2()) / 2;
-        javafx.scene.shape.Path path = Kept.of(javafx.scene.shape.Path.class, javafx.scene.shape.Path::new);
-        path.getElements().setAll(
-                new javafx.scene.shape.MoveTo(r.x1(), r.a0()),
-                new javafx.scene.shape.CubicCurveTo(xm, r.a0(), xm, r.b0(), r.x2(), r.b0()),
-                new javafx.scene.shape.LineTo(r.x2(), r.b1()),
-                new javafx.scene.shape.CubicCurveTo(xm, r.b1(), xm, r.a1(), r.x1(), r.a1()),
-                new javafx.scene.shape.ClosePath());
-        path.setStroke(null);
-        path.setFill(r.hatched() ? hatch(r.from(), r.opacity())
-                : r.from().equals(r.to()) ? javafx.scene.paint.Color.web(r.from(), r.opacity())
-                : new javafx.scene.paint.LinearGradient(r.x1(), 0, r.x2(), 0, false, javafx.scene.paint.CycleMethod.NO_CYCLE,
-                        new javafx.scene.paint.Stop(0, javafx.scene.paint.Color.web(r.from(), r.opacity())),
-                        new javafx.scene.paint.Stop(1, javafx.scene.paint.Color.web(r.to(), r.opacity()))));
+        javafx.scene.shape.Path path = SankeyPane.ribbon(r.x1(), r.a0(), r.a1(), r.x2(), r.b0(), r.b1(), r.from(), r.to(), r.opacity(),
+                r.hatched(), false);
         Kept.give(path.mouseTransparentProperty(), true);
         return path;
     }
