@@ -69,7 +69,23 @@ lacks AP8, AP11 and RES3: that comparison is HS2's own table. The scaling is sho
   up, automatic building on, played to m1200 and saved): 69,235 people and the same cash on both; the slot's history and
   map the same byte for byte, its JSON different in `savedAt` alone, read key by key. (The autosaves are of different
   months, 1153 and 1177, as the clock times them, so they are not compared.)
-- **LongPlaytest's 2,400 months with `-Dplaytest.trace`, both trees**: PENDING (long.sh).
+- **LongPlaytest's 2,400 months with `-Dplaytest.trace`, both trees** (the default founding, 2,405 months, main 8b804ae18
+  against the branch at e2ab8a200's classes, the laptop): the eight trace CSVs the same byte for byte, so no ensemble:
+
+  | trace | main = OBK1 |
+  |---|---|
+  | t-bank.csv | 97118f4ce42bf5a727ba52f4ae21a70b |
+  | t-bonds.csv | aebf8dc34e857edeafce935384b72290 |
+  | t-borrow.csv | 4d6718461476e29373b55dd4f90c7df9 |
+  | t-build.csv | ce62a28936d4bb3f449d32e29e83a821 |
+  | t-house.csv | 77278782ab5fa00bf9f7395258bf831c |
+  | t-labour.csv | edf115052b6c05ef3b1f4ea050611449 |
+  | t-month.csv | 6cbc8d5b9b0b07f5e371ad9a8bfc59e1 |
+  | t-pop.csv | b7b2568edaa2d7ce646fa7a5e6765d91 |
+
+  The printed report the same line for line but its clock times (the run's 2,735 s on main against 1,905 s, under
+  different loads); both red on main's own known `LongPlaytest | industry stands farther out than the homes` at m2400
+  (CL7's row in known-reds).
 - **`BondFacesCheck`** (new, 2.5 s, registered in `AllChecks` after `BondCheck`): 1. 400,000 seeded operations of every
   kind a caller makes, on the arrays and on a TreeMap, with faces that tie, vanish, go negative, sit at a double's
   edges and are NaN: every read, every walk (entries, ids, faces), the total after every operation, equals and
@@ -122,4 +138,5 @@ Nothing: no figure, rule or screen moves.
 `C:/Users/Jerus/AppData/Local/Temp/obk1-scratch/`: the saved city (`city/`), the drivers (`src/`, `src2/`: `OBK1Played`,
 `OBK1Prof`, `OBK1Sizes`, `OBK1Book`, `OBK1Same`, `obk1/JfrShares`), `profile.sh`, `same.sh`, `long.sh`, main's tree
 (`main-tree/`, 8b804ae18), the JFRs and their shares (`main`, `main2`, `after1`), `sizes.txt`, the saves stepped
-(`same-main/`, `same-obk1/`), `jsondiff.py`.
+(`same-main/`, `same-obk1/`), the cities from the founding (`played-main/`, `played-obk1/`), the traces
+(`trace-main/`, `trace-obk1/`, each with its report), `jsondiff.py`.
