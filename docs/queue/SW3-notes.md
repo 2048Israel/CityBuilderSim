@@ -2089,6 +2089,72 @@ BuildingManager 141 readers, SW5-SW7 before UI, own exemptions empty.
 All parent jobs and helper turn 16 have ended. The marker remains
 provisional. The ALL dry go is still pending behind the UI work;
 03:30 is an estimate, not permission to start.
+## UX24 and HO4 integration; first ALL dry run, December 3
+
+The orchestrator's explicit dry go at 05:49 requires Main `49d6b1684`
+(UX24 0.9.261 and HO4 0.9.262) before the run. Merge `4232a1797`
+does that; production merges automatically and eight generated conflicts
+retain the branch copies for regeneration in the gate clone. The branch
+is pushed before the snapshot. No SW3 production or assertion is changed
+by this merge.
+
+The delegated static account and 24 unchanged native/owner/collector
+blob identities are kept in `target/sw3/pre-dry-ho4-ux24-static/`.
+BuildingManager, AutoBuilder, BuildAdvice, WorksValue, BI and the SW3
+collectors keep the accepted 80's sources. Game gains HO4 credit-rule
+wiring, logging and save/load hooks; its shared site floor and actual
+shell-points restart remain. UX24's SectorFlow.sankey and river/panel
+readers derive display data; they do not change native orders or payments.
+Changed KeptBench and MoneyBench borrowers are covered by this ALL run.
+
+HO4's default seven levers retain the former constants: card cap 35%,
+minimum 3%, mortgage stress +2 percentage points without a floor,
+GDS 39%, TDS 44%, minimum down payment 5% with no first tier, and
+amortization 360 months. Default operands and order of the lending
+formulas are unchanged; month snapshots use those same untouched values.
+Existing mortgages retain their original amortization. LP1 retention
+is deferred in HO4, rather than an eighth implemented lever.
+
+HO4, not SW3, adds native `DataSave.creditRules[7]`; absent or short
+arrays restore missing dials to the former defaults. The format and
+oldest-loadable floor remain 68, with moved/absent/short/new-city save
+scenarios added upstream. The card and monthly rules caches are transient.
+Research L9 gates no lever, but DOES add native research work/count/event
+state in the founded 1900 path. This merge is therefore not labelled
+UI-only or a full-state trace identity. HO4's notes retain its narrower
+2,405-month, eight-standard-CSV equality against Main 259; the accepted
+SW3 80 remains the measured `130614d1d` snapshot, not a new measurement
+of `4232a1797` or all of its research state. No numeric ensemble drift
+was established by the static comparison.
+
+The ALL dry run starts at 05:53 Atlantic with branch
+`4232a1797dc12ab32cb92a69a71ba01f5e2ae15e` and Main
+`49d6b1684d6f65f9ad7891e33e9bd2201630507b`. Pick is ALL 294
+(BuildingManager 142 readers, 46 changed files); SankeyCheck is the new
+294th owner. It runs only on the box, with its Linux earth-2/world-1
+paths. Local java/javac/mvn wrappers reject fallback; no laptop JVM is
+started. The captured own controller/timeout PIDs are 23564/41804 and
+the two-hour timeout is retained.
+
+The suite ends after 2,733 seconds with exit 4 and gate exit 1:
+PowerPlanCheck has two NEW failed assertions, four unnamed lines including
+its exit and summary. One reports the first mill-town order, six Diesel,
+on line in 73 months against the mill's 40-month opening. The other is
+9c's premise, native first 0, lead 15, peak 23 and last 23.2. This is a
+stopped dry run, not a reusable green verdict. The exact run is
+`/home/jerus/cbs/runs/cbs-gate-SW3-JA04NFzy`, copied home to
+`C:/Users/Jerus/AppData/Local/Temp/cbs-gate-SW3-JA04NFzy`;
+the client log is `target/SW3-dry.txt`. The root job and home copy end.
+The provisional marker stays and no failed gate-run comment is published.
+
+The dry result is mailed at 06:39. The orchestrator's 06:40 direction
+requires reality-first diagnosis of both assertions, correction of the
+defect or of the asserted law with evidence, and NO known-red exemption
+for either. SW3-prep owns that diagnosis against the exact Main source
+and kept output; parent retains the decision and edits. A corrected
+snapshot must request `SW3 re-dry?`, after OBK1 or when the box is idle.
+Nothing in this entry is a ready verdict.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
