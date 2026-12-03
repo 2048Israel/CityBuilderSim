@@ -2309,6 +2309,55 @@ session 41529), remote only. Ask for a short no-heavy window after UX24
 to finish these targeted probes. No gate, reservation or another
 builder's process is stopped or displaced by LQ2.
 
+### Main 0.9.260 integrated; explicit diagnostic window pending
+
+Integrate UX14 56ac9503d after its read-only merge audit. Its production
+changes are the bottom console, UI/frame/finance/build helpers, input
+recorder disposal, GamePrefs and the published version. No Game, monthly
+engine, fund, household, building model, Luxury Retail, bank or city-save
+class changes; no production overlap with LQ2. Save/load floor stays 68.
+Console preferences use their separate settings file and retain the
+detached replay-write guard. Console actions reuse existing commands;
+rolloverCard exposes the existing Game.rolloverPlan preview. The incoming
+Frame check tests saved-model JSON equality across console-wing choices.
+★ Retain the accepted 80: this merge adds no economic monthly change.
+
+Resolve three generated-index files, five conflict blocks. Assertion
+counts combine as 36,142 + 36,129 - 36,108 = **36,163**. MoneyAudit's
+reader list takes the sorted union, retaining both LuxuryRetailCheck and
+ConsoleBench. The code-map table retains LQ2's BuildingManager/Luxury
+check sizes and UX14's new readers. Its totals are **750 files, 807,742
+lines, 36,707 methods, 8,092 constants**, version 0.9.260, format 68;
+independently summing all 750 merged table rows confirms the line/method
+totals. Two empty-label trailing spaces in the incoming generated
+harness index remain the generator's existing output. No JVM/maps/fast
+run is claimed during high laptop memory and UX24's box reservation;
+the final preflight is still owed before mends.
+
+Reply `20261203-023733-571-orchestrator-9d53` grants a **15-minute
+no-heavy window after UX24**, before SW3's dry run. It requires an
+explicit **LQ2 window go**, then window done mail, or expires after 15
+minutes. LE1 is in flight on Bank's exposures/connected groups; mail the
+orchestrator before any Bank mend so ownership can be settled with LE1.
+No Bank production change is made here.
+
+Stop the waiting carrier by its verified POSIX group 195610 so it cannot
+start ahead of that explicit go. No LQ2 job or helper remains running.
+The main-only BankCheck fixture is prepared and reviewed (+87 lines),
+unconditional in that scratch harness, with different-maturity native
+auctions, genuine settlement and household sale, exact weighted-book
+save parity and unweighted stock controls. Runtime premises/red remain
+unproved. All diagnostic edits stay in private worktrees.
+
+The prepared window launcher is `target/lq2-window-launch.ps1 -Go`, used
+only after the explicit mail. It captures native and POSIX identities,
+runs carrier Reload, main BankCheck, Luxury-only Monetary endpoints,
+Money page identity and Map trace **one at a time**, archives each source
+manifest/verdict separately, and stops only its owned POSIX group at
+15 minutes. A sequence exit 0 means calls completed, not green laws.
+After completion mail window done and the actual individual readings;
+the provisional marker and every blocking law stay until resolved.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's

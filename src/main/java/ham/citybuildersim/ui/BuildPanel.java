@@ -748,6 +748,46 @@ final class BuildPanel {
         return tile;
     }
 
+    /** The same tile's compact second door in the console (UX14), without the page's selection/scroll registrations. */
+    VBox consoleTile(BuildTiles.Tile t, String why, Runnable order) {
+        BuildingLook.Look look = BuildingLook.of(t.template());
+        StackPane square = Kept.stack(icon(look.icon(), look.colour(), 22));
+        square.setMinSize(38, 38);
+        Pieces.prefSize(square, 38, 38);
+        square.setMaxSize(38, 38);
+        square.setStyle("-fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 1.5; -fx-background-color: "
+                + tint(look.colour(), t.none() ? .05 : .16) + "; -fx-border-style: " + (t.none() ? "segments(4, 3)" : "solid")
+                + "; -fx-border-color: " + tint(look.colour(), .7) + ";");
+        if (t.loses() || t.best()) square.getChildren().add(Kept.scope("mark", () -> {
+            Region m = t.loses() ? mark(TRIANGLE, Palette.WARN, 8, 7) : mark(STAR, Palette.GOOD, 9, 9);
+            StackPane.setAlignment(m, Pos.TOP_RIGHT);
+            return m;
+        }));
+        HBox counts = Kept.scope("counts", () -> {
+            HBox row = Kept.row(3);
+            row.setAlignment(Pos.BOTTOM_LEFT);
+            if (t.onSite().citys() > 0) row.getChildren().add(coming(t.onSite().citys(), Palette.BUILDING));
+            if (t.onSite().markets() > 0) row.getChildren().add(coming(t.onSite().markets(), Palette.BUSINESS));
+            if (!t.none()) row.getChildren().add(count(t.figures().owned(), t.citys() ? Palette.BUILDING : Palette.BUSINESS));
+            return row;
+        });
+        square.getChildren().add(counts);
+        Label name = Kept.label(t.name());
+        name.setWrapText(true);
+        name.setTextAlignment(TextAlignment.CENTER);
+        name.setAlignment(Pos.TOP_CENTER);
+        name.setMaxWidth(CELL);
+        name.setStyle(Palette.words(8, Palette.TEXT_LABEL));
+        VBox tile = Kept.column(2, square, name);
+        tile.setAlignment(Pos.TOP_CENTER);
+        tile.setMinWidth(CELL); tile.setPrefWidth(CELL); tile.setMaxWidth(CELL);
+        tile.setStyle("-fx-cursor: hand;");
+        tile.setAccessibleText(t.name());
+        Kept.tip(tile, why + " · " + tipWords(t) + " · click to build one", 300);
+        Kept.give(tile.onMouseClickedProperty(), e -> { order.run(); e.consume(); });
+        return tile;
+    }
+
     /** How many are dialled, as a tile's corner and a folded family's header say it. */
     private static Label dialled() {
         Label l = Kept.label("");

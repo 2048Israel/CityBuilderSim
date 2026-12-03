@@ -82,6 +82,9 @@ import java.util.List;
  *      mark's card out; the right click puts it away with a toast that takes it back; the left click opens it in the panel
  *      at Alerts > its title, the row beside the panel; Esc steps to the list and then onto the map. Past eight the rest
  *      fold into one mark that opens the list; a wide page has the row in its path line; the game menu has none.
+ *
+ *  15. THE CONSOLE'S CHOICES (UX14). A is the default; wings and their figures survive a restart independently,
+ *      malformed choices fall back, a replay owns its copy, and every choice leaves a scratch city's save alike.
  */
 public class FrameCheck {
 
@@ -183,6 +186,90 @@ public class FrameCheck {
         return true;
     }
 
+    /** The console is a way to read the city, never something the city saves (UX14). */
+    static void consolePreferences(Game city) throws Exception {
+        out.println("--- UX14. the console's choices are preferences, never a city's saved state ---");
+        GameFiles files = GameFiles.scratch("consoleprefs");
+        GamePrefs prefs = GamePrefs.load(files);
+        check("A is the default: quick build left, money and debt right",
+                prefs.getConsoleLeft() == GamePrefs.ConsoleWing.QUICK_BUILD && prefs.getConsoleRight() == GamePrefs.ConsoleWing.DEBT);
+        check("the debt starts with its ratio to GDP, amount, rating, next maturity and today's rate",
+                prefs.getConsoleRightFigures().equals(GamePrefs.defaultConsoleFigures(GamePrefs.ConsoleWing.DEBT))
+                        && prefs.getConsoleRightFigures().getFirst() == GamePrefs.ConsoleFigure.DEBT_TO_GDP);
+        List<GamePrefs.ConsoleFigure> left = List.of(GamePrefs.ConsoleFigure.POLICY_RATE, GamePrefs.ConsoleFigure.INFLATION);
+        List<GamePrefs.ConsoleFigure> right = List.of(GamePrefs.ConsoleFigure.NEXT_DUE, GamePrefs.ConsoleFigure.YOUR_RATE);
+        prefs.setConsoleLeft(GamePrefs.ConsoleWing.GAUGES);
+        check("C's gauges start with inflation, out of work, the budget and the policy rate",
+                prefs.getConsoleLeftFigures().equals(List.of(GamePrefs.ConsoleFigure.INFLATION, GamePrefs.ConsoleFigure.UNEMPLOYMENT,
+                        GamePrefs.ConsoleFigure.BUDGET, GamePrefs.ConsoleFigure.POLICY_RATE)));
+        prefs.setConsoleLeftFigures(left);
+        prefs.setConsoleRightFigures(right);
+        check("the chosen wings and their independent figure lists save on scratch", prefs.save(files));
+        GamePrefs back = GamePrefs.load(files);
+        check("a restart keeps each wing and each figure choice",
+                back.getConsoleLeft() == GamePrefs.ConsoleWing.GAUGES && back.getConsoleRight() == GamePrefs.ConsoleWing.DEBT
+                        && back.getConsoleLeftFigures().equals(left) && back.getConsoleRightFigures().equals(right));
+        back.setConsoleRight(GamePrefs.ConsoleWing.LENSES);
+        check("swapping the right wing leaves the left wing and its choices alone",
+                back.getConsoleRight() == GamePrefs.ConsoleWing.LENSES && back.getConsoleLeft() == GamePrefs.ConsoleWing.GAUGES
+                        && back.getConsoleLeftFigures().equals(left));
+        GamePrefs replay = prefs.copyForReplay();
+        replay.setConsoleLeft(GamePrefs.ConsoleWing.LENSES);
+        replay.setConsoleRightFigures(left);
+        check("a replay's choice changes neither the player's lists nor their settings file",
+                replay.isDetached() && !replay.save(files) && prefs.getConsoleLeft() == GamePrefs.ConsoleWing.GAUGES
+                        && prefs.getConsoleRightFigures().equals(right) && GamePrefs.load(files).getConsoleRightFigures().equals(right));
+
+        java.nio.file.Path settings = files.getDirectory().resolve(GamePrefs.FILE);
+        java.nio.file.Files.writeString(settings, "{\"fullScreen\":false,\"consoleLeft\":\"removed\",\"consoleRight\":null,"
+                + "\"consoleLeftFigures\":null,\"consoleRightFigures\":[null,\"removed\"]}");
+        GamePrefs invalid = GamePrefs.load(files);
+        check("unknown or null wings and figures fall back to A without losing other settings",
+                !invalid.isFullScreen() && invalid.getConsoleLeft() == GamePrefs.ConsoleWing.QUICK_BUILD
+                        && invalid.getConsoleRight() == GamePrefs.ConsoleWing.DEBT
+                        && invalid.getConsoleRightFigures().equals(GamePrefs.defaultConsoleFigures(GamePrefs.ConsoleWing.DEBT)));
+        java.nio.file.Files.writeString(settings, "{\"consoleRightFigures\":[\"RATING\",\"removed\",null,\"RATING\",\"NEXT_DUE\"]}");
+        check("a partly valid figure list retains its order, drops unknown choices and holds each once",
+                GamePrefs.load(files).getConsoleRightFigures().equals(List.of(GamePrefs.ConsoleFigure.RATING, GamePrefs.ConsoleFigure.NEXT_DUE)));
+        java.nio.file.Files.writeString(settings, "{\"fullScreen\":false}");
+        check("a settings file without console choices reads A", GamePrefs.load(files).getConsoleRight() == GamePrefs.ConsoleWing.DEBT
+                && GamePrefs.load(files).getConsoleLeft() == GamePrefs.ConsoleWing.QUICK_BUILD);
+
+        GameFiles cityFiles = city.getGameFiles();
+        java.nio.file.Path citySettings = cityFiles.getDirectory().resolve(GamePrefs.FILE);
+        String original = java.nio.file.Files.readString(citySettings);
+        com.google.gson.JsonObject first = null;
+        try {
+            for (GamePrefs.ConsoleWing wing : GamePrefs.ConsoleWing.values()) {
+                GamePrefs choice = GamePrefs.load(cityFiles);
+                choice.setConsoleLeft(wing);
+                choice.setConsoleRight(wing);
+                check("both wings can choose " + wing + " and restart", choice.save(cityFiles)
+                        && GamePrefs.load(cityFiles).getConsoleLeft() == wing && GamePrefs.load(cityFiles).getConsoleRight() == wing);
+                Game[] loaded = new Game[1];
+                quietly(() -> {
+                    check("the city saves with " + wing + " on scratch slot 10", city.saveGame(10, "console preferences").ok);
+                    loaded[0] = new Game(cityFiles);
+                    loaded[0].loadGameSave(10);
+                });
+                com.google.gson.JsonObject saved = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(cityFiles.saveFile(10))).getAsJsonObject();
+                // These stamp this write, not the city: every model field is compared below.
+                saved.remove("savedAt");
+                saved.remove("mapStamp");
+                if (first == null) first = saved.deepCopy();
+                Game loadedCity = loaded[0];
+                check("with " + wing + " every saved model field and the loaded city's figures are the same",
+                        saved.equals(first) && loadedCity.getLoadFailure() == null && loadedCity.getMonth() == city.getMonth()
+                                && Double.compare(loadedCity.getCash(), city.getCash()) == 0
+                                && Double.compare(loadedCity.getCityDebt(), city.getCityDebt()) == 0
+                                && Double.compare(loadedCity.getDebtToGdp(), city.getDebtToGdp()) == 0
+                                && !saved.has("consoleLeft") && !saved.has("consoleRight") && !saved.has("consoleLeftFigures") && !saved.has("consoleRightFigures"));
+            }
+        } finally {
+            java.nio.file.Files.writeString(citySettings, original);
+        }
+    }
+
     static void run() throws Exception {
         GameFiles files = GameFiles.scratch("framecheck");
         GamePrefs prefs = GamePrefs.load(files);
@@ -195,6 +282,7 @@ public class FrameCheck {
         FrameBench b;
         try {
             g = ham.citybuildersim.ui.FollowBench.fx(() -> LongPlaytest.probeTodayCity(files, null));
+            consolePreferences(g);
             b = new FrameBench(g);
         } finally {
             System.setOut(real);

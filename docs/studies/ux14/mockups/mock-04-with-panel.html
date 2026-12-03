@@ -1,0 +1,69 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX14 mockup 4: the console beside an open panel (★)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/console.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/console.js"></script>
+<style>
+.jobrow { display: flex; align-items: center; gap: 10px; padding: 5px 10px; border-top: 1px solid var(--edge); }
+.jobrow:first-child { border-top: 0; }
+.jobrow b { font-weight: 600; width: 104px; flex: none; }
+.help { background: var(--raised); border: 1px solid var(--edge); border-radius: 9px; padding: 8px 10px; }
+.help .top { display: flex; align-items: center; gap: 8px; }
+.pill { font-size: 10px; border-radius: 9px; padding: 0 7px; line-height: 16px; border: 1px solid; }
+.pill.bad { color: #ff8a80; border-color: #c0392b; background: #331d1d; }
+.pill.good { color: #7ee2a8; border-color: #2ea043; background: #12301c; }
+.pfoot { flex: none; border-top: 1px solid var(--control-edge); background: #132031; padding: 10px 12px 12px; box-shadow: 0 -8px 18px rgba(0,0,0,.3); }
+</style></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, on: 'build', needsList: NEEDS_CITY, alertsLeft: 652,
+  alerts: [['FOOD', 'bad', 1], ['EDUCATION', 'bad', 1], ['HEALTH', 'bad', 2], ['LAND', 'warn', 1]] });
+document.querySelector('.strip .chip').innerHTML = `${icon('CRANE', 15, '#9fb0c3')} 4 building`;
+
+// Build's Overview in the panel (004-build-overview): THE CITY'S JOB, WHAT WOULD HELP MOST, AUTOMATIC BUILDING, and its foot.
+const job = (ic, name, rg, line, sub) => `<div class="jobrow">${rg}${icon(ic, 15, AREA.building)}<b>${name}</b>
+  <div style="flex:1"><div>${line}</div><div class="small">${sub}</div></div></div>`;
+const help = (pill, pc, from, n, name, ic, does, opens, land, price) => `<div class="help"><div class="top"><span class="pill ${pc}">${pill}</span>
+  <span class="grow" style="flex:1"></span><span class="mono small">${from}</span></div>
+  <div class="row" style="gap:8px;margin-top:5px">${icon(ic, 17, AREA.building)}<b style="font-weight:600">${n} × ${name}</b><span class="small">· ${does}</span></div>
+  <div class="small" style="margin-top:3px">${opens} ${land}</div>
+  <div class="row" style="margin-top:6px"><span class="mono" style="font-size:15px">${price}</span><span class="small">all in</span><span class="grow" style="flex:1"></span>
+    <span class="btn solid" style="height:26px">${icon('BUILD', 13, '#fff')} Build ${n} · ${price}</span></div></div>`;
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="panel">
+  <div class="path"><span class="crumb here" style="margin-left:4px">Build</span>
+    <span class="grow"></span><span class="btn">${icon('CRANE', 14, '#f9bcd7')} 4 sites</span><span class="btn">${icon('EXPAND', 14)} Wide</span><span class="btn">${icon('CLOSE', 14)}</span></div>
+  <div class="body" style="gap:9px">
+    <div class="card" style="padding:7px 10px"><b style="font-weight:600">Your job is the city’s own works.</b> <span class="small">Investors build homes, shops and industry by themselves; you can add to theirs.</span></div>
+    <div class="h">The city’s job <span>tap one to build for it</span></div>
+    <div class="card" style="padding:2px 0">
+      ${job('UTILITIES', 'Utilities', ring(1, 34, '#3fb950', '✓', 4), 'power and water reach everyone', 'power · 222% served at the peak hour · nothing needed')}
+      ${job('ROADS', 'Infrastructure', ring(1, 34, '#f85149', '104%', 4), 'streets served, tight · 95% flow', '154k trips on 161k of road · 7 on site')}
+      ${job('HEALTH', 'Healthcare', ring(.01, 34, '#f85149', '1%', 4), 'childcare served, short', '7,370 people without · nothing on site')}
+      ${job('EDUCATION', 'Education', ring(0, 34, '#f85149', '0%', 4), 'elementary served, short', 'short 9,274 places · nothing on site')}
+      ${job('SAFETY', 'Safety', ring(1, 34, '#3fb950', '✓', 4), 'crime is in hand', 'crime · 0.2× Canada’s · nothing needed')}</div>
+    <div class="h">What would help most <span>the advice</span></div>
+    ${help('Crime 0.2×', 'good', '0.2× → 0.1×', 2, 'Police Station', 'SAFETY', 'crime from 0.2× to 0.1× Canada’s', 'Opens ~6 mo; sized 12 mo out.', 'Land 0.0111 km² ≈ $875.4M.', '$347.4B')}
+    ${help('Schools 0% served', 'bad', '0% → 124%', 21, 'Elementary School', 'EDUCATION', 'elementary from 0% to 124% served', 'Opens ~5 mo; sized 11 mo out.', 'Land 0.117 km² ≈ $9.2B.', '$2.4T')}
+    ${help('College 0% served', 'bad', '0% → 219%', 3, 'Community College', 'EDUCATION', 'college from 0% to 219% served', 'Opens ~6 mo; sized 13 mo out.', 'Land 0.0502 km² ≈ $3.9B.', '$635.3B')}
+    <div class="h">Automatic building <span>off: you build them</span></div>
+    <div class="figs" style="grid-template-columns:1fr 1fr 1.3fr">
+      <div><div class="k" style="color:${AREA.building}">Spare margin</div><div class="v">15%</div><div class="s">built ahead of what<br>the city asks today</div></div>
+      <div><div class="k" style="color:${AREA.money}">Debt limit</div><div class="v">240%</div><div class="s">all it owes,<br>now 2.1%</div></div>
+      <div><div class="k" style="color:${AREA.building}">Off</div><div class="v" style="font-size:13px;font-family:Plex">Nothing ordered yet.</div><div class="s">on, it orders what this<br>page advises, each month</div></div></div>
+  </div>
+  <div class="pfoot"><div class="row"><div><div class="small">all three ≈</div><div class="mono" style="font-size:16px">$3.4T <span class="small">of your $187.9T</span></div></div>
+    <span class="grow" style="flex:1"></span><span class="btn solid" style="height:32px;padding:0 16px;font-size:13px">${icon('BUILD', 15, '#fff')} Build all three</span></div></div>
+</div>`);
+
+const X = 679;   // centred in the map's free width, 636..1874, beside the 560 px panel
+document.body.insertAdjacentHTML('beforeend', consoleAt(X, quickBuild(), moneyWing()) + lensBtn() + `
+
+${outline(78, 1000, 556, 78)}${num(600, 970, 1)}
+${note(660, 800, '<b>1 · The panel’s foot stays clear.</b> With a page open the console centres in the map beside it, 636 to 1,874 px, and keeps 43 px from the panel’s edge: <i>Build all three</i> at the foot is never under it. Too narrow a map (a wide page, a small window), and each wing sheds its last tiles and figures before the band would touch the panel.')}
+${outline(1871, 882, 46, 194)}${num(1846, 860, 2)}
+${note(1450, 560, '<b>2 · Nor the zoom.</b> The console stops 43 px short of the zoom column, and the lens button sits in the column, above +, so the band never meets either.')}
+${num(X + 452, 990, 3)}
+${note(660, 680, '<b>3 · <i>More ›</i> opened this.</b> The quick-build wing’s <i>More</i> opens the build screen in the panel, as the rail’s Build does; the panel’s close button returns the map, and the console never moves the map.')}
+${note(1450, 680, '<b>UX14 mockup 4 · ★ with a page open.</b> The playtest’s city at month 2,406: Build’s Overview in the panel (its figures are the page’s own, read from its picture), the console beside it.', 'pick')}
+`);
+</script></body></html>

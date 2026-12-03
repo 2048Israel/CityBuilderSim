@@ -88,6 +88,15 @@ originations. No identity law is waived. The main-plus-Luxury Monetary
 control remains pending behind the box's heavy job; no partial or fallback
 result is called a verdict.
 
+Main 0.9.260/UX14 at 56ac9503d is integrated: console/UI/preferences only,
+no monthly model or city-save change; format/floor remain 68. The accepted
+80 is retained. Raw tracing identifies a cityWeighted mismatch across
+load, with causal intervention and a native main fixture prepared but
+not yet run. The orchestrator grants a 15-minute diagnostic window after
+UX24; explicit window go is still required. LE1 owns concurrent Bank
+work, so any Bank mend waits for the orchestrator's assignment. No
+production fix or save-identity exemption is claimed.
+
 ## changelog
 
 ### {next} — LQ2 with RB2 and OP2, luxury retail's margin, the fund's withdrawal and the student-loan flag — 2026-12-02, ready, see docs/queue/LQ2-notes.md
