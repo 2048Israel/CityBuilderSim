@@ -90,7 +90,15 @@ from main at 0.9.259 (MSB1), main merged again at 0.9.260 (UX14).
 - **`./batch-check.sh --fast`**: compile OK, maps regenerated, Stale 0 firm, tree 0.
   `CLAUDE.md` counts the interface's new file (102 since UX14's merge).
 - **The pick:** ALL, 293 harnesses (`Bank.java`, 58 readers); review needed - money:
-  Bank.java; saves: DataSave.java. Named on the box: see below.
+  Bank.java; saves: DataSave.java. The dry run runs the whole suite.
+- **The named harnesses on the gate box** (commit 0b1519721): CardCheck, PolicyPreviewCheck,
+  SaveFileCheck, HomeMarketCheck, PolicyOpenCheck, DiscoveryCheck, ModernRowsCheck,
+  BankRulesCheck, ReadPathCheck, HouseholdCheck, CarCheck (and BuildCardCheck) green;
+  ResearchCheck red on its pinned counts (102 entries, LAW 18, L 6, 36 months known, the
+  study tail's order). Check reality: the file has a 103rd row by design, so the spec is
+  restated, not hidden: L9 beside L8 in the tail (the order the trace was proven on), 103
+  entries, LAW 19, L 7, 37 months known, L9 in the post-1995 rows, its October 2016 date and
+  its work (6,044) typed. Rerun here (the box went to UX24's dry run): green.
 
 ## The calls (★, each with its recommendation taken)
 
