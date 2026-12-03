@@ -307,7 +307,7 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
             at = List.copyOf(at);
         }
 
-        /** The panel's: the river's label room in the panel (TradeScreen's RIVER_LABEL, UX12). */
+        /** The panel's: the river's label room in the panel (what TradeScreen's RIVER_LABEL was, UX12). */
         public static final Style PANEL = new Style(List.of(), List.of(), 11, 3, 4, 4, 136, 28, 120);
 
         /** Wide's: the river's 160 px of words. */

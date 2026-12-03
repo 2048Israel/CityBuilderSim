@@ -66,7 +66,7 @@
 
 **Uses:** [KeptBench](KeptBench.md) (850), [Game](Game.md) (199), [ResearchView](ResearchView.md) (135), [Sectors](Sectors.md) (69), [Money](Money.md) (66), [FundView](FundView.md) (56), [Auction](Auction.md) (54), [Debt](Debt.md) (46), [CorporateBond](CorporateBond.md) (35), [FundLedger](FundLedger.md) (31), [BuildAdvice](BuildAdvice.md) (29), [ResearchViewCheck](ResearchViewCheck.md) (28), [DecisionLog](DecisionLog.md) (22), [BuildingsTemplate](BuildingsTemplate.md) (20), [ForeignAccounts](ForeignAccounts.md) (20), [Where](Where.md) (19), [ResearchCatalog](ResearchCatalog.md) (17), [Notice](Notice.md) (16), [TreasuryFund](TreasuryFund.md) (16), [CityCalendar](CityCalendar.md) (14), [SectorFlow](SectorFlow.md) (13), [BondMarket](BondMarket.md) (11), [ChartModel](ChartModel.md) (10), [DebtManager](DebtManager.md) (10), [LandmassCheck](LandmassCheck.md) (10), [Equity](Equity.md) (10), [GameFiles](GameFiles.md) (9), [EducationType](EducationType.md) (9), [Bank](Bank.md) (8), [Sector](Sector.md) (8)... and 62 more
 
-**Used by (9):** [ChartFitCheck](ChartFitCheck.md), [KeptTimingCheck](KeptTimingCheck.md), [MapCheck](MapCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NewUnitCheck](NewUnitCheck.md), [ResearchViewCheck](ResearchViewCheck.md), [StepsCheck](StepsCheck.md), [ToastCheck](ToastCheck.md)
+**Used by (10):** [ChartFitCheck](ChartFitCheck.md), [KeptTimingCheck](KeptTimingCheck.md), [MapCheck](MapCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NewUnitCheck](NewUnitCheck.md), [ResearchViewCheck](ResearchViewCheck.md), [SankeyPaneCheck](SankeyPaneCheck.md), [StepsCheck](StepsCheck.md), [ToastCheck](ToastCheck.md)
 
 ## Sections
 

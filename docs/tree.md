@@ -177,6 +177,7 @@ adds its line here, not in `CLAUDE.md`.
         IssueCapCheck.java         ASH4-A: one issue of the city's paper takes at most a quarter of the households' spare (Auction.MAX_SPARE_IN_ONE_ISSUE) - each cell's payment through the production sale and settle, the rest to the other bidders and the short sale as before, a small issue to the bit as on main, the bidders read bare after every writer, and the cap counted in a played city
         HeldQuotesCheck.java       AP10: the auctions, bidders and orders one reading of the advice holds (WorksValue, THE QUOTES HELD FOR ONE READING) are the bare ones to the bit and go at its end; a households' cap that cannot bind reads no table (Auction.Dearest)
         MoneyPagesCheck.java       UX12: the Bank, the central bank and Trade in the panel - every page fits at two windows, after a month, in a city of millions, with its banks in danger, on a peg and in a band; each dial is one control that says the value the model holds, its ends, its step and what the law refuses; the doors land; danger coloured at the model's own lines; one alert once; nothing held or earned one line (ui.MoneyBench); Trade's figures and doors, and the bank's home book
+        SankeyCheck.java           UX24: the one Sankey drawer - the arithmetic on fixtures, the layout to scale, every width summed to the figures it splits on the young town month by month and on the city of millions (Trade's river and every sector's Operations), and with SankeyPaneCheck.java the pane kept across the clock and its camera (fit, 200%, 400%, the hairlines, a double-click)
         YieldCurve.java            the city's curve (0.8.15, batch CD1; docs/studies/spec-city-debt.md 3): a
                                    discount factor for every month to fifty years, the forward the dial the
                                    market expects plus the credit spreads, compounded, with the term
@@ -344,6 +345,16 @@ adds its line here, not in `CLAUDE.md`.
                                    furnace, kiln, mill); the takers; one scale, in tonnes (the forest's m3) -
                                    and the strip of cells under it; pure, ui/SectorScreen's OPERATIONS paints
                                    it with the refinery's painter, IndustryViewCheck 12 holds it
+        Sankey.java                one flow as nodes and links (UX24): the links put by the builder (a zero
+                                   draws nothing, a negative is refused and listed, close() adds the one
+                                   CLOSING band a node needs to foot), what does not foot (foot()), and the
+                                   layout to scale - columns, a node as tall as the larger of its ins and
+                                   outs, the bands stacked in order, MIN_PX hairlines counted, the labels
+                                   set apart; pure, ui/SankeyPane draws it, SankeyCheck holds it
+        TradeRiver.java            Trade's month as a Sankey (UX24, was TradeScreen.bopRiver): sold abroad,
+                                   income and capital in on the left, bought abroad, income and capital out
+                                   on the right, THE MONTH between and the deficit or surplus its closing
+                                   band; pure, every figure ForeignAccounts' own
         FreightView.java, TradeBand.java
                                    the freight screens' figures (0.8.11, batch FR4; spec-freight 6): the
                                    Freight sector's divisions as its page's strip (All, Haulage, Rail,
@@ -1030,7 +1041,11 @@ adds its line here, not in `CLAUDE.md`.
                                    main menu for OpeningPoliciesCheck), and ConstructionScreen.java (the Build
                                    tab's construction page, 0.7.22), and TimeChart.java (City History's
                                    charts, 0.7.23: pan, zoom, ranges, an overview, named crises, the
-                                   decision flags, full screen), and FundScreen.java (the city's fund as a
+                                   decision flags, full screen), and SankeyPane.java (UX24: the one Sankey
+                                   drawer, through Kept, with its camera - fit, zoom, pan, an overview, a
+                                   double-click to focus - and the one ribbon painter the refinery and the
+                                   industries paint with too; Trade's river and every Operations card), and
+                                   FundScreen.java (the city's fund as a
                                    brokerage, 0.7.39: Finances dispatches its area to it), and MapView.java
                                    (the city map on a canvas, 0.7.61: small in the land office, over the
                                    window on Expand; its arithmetic is the model's MapFrame, LandMap and
