@@ -82,6 +82,25 @@ Order: the model, the save, then the screens (contract 4).
   the waterfall; FrameCheck 5 on "Finances › The city's fund › <a security>" (three crumbs), its scroll-level row the
   same. The rescue marks are checked against `getResolutions().size()` (the fixture has none).
 
+- ★ **The Bank's switch** (slice 5): three places at the top of every Bank page (the commercial bank `Icons.BANK`,
+  the central bank, the bond market `Icons.CANDLES`), a field of BankScreen; the choice page (184) and `openChoice()`
+  gone: the rail's bank icon and the crumbs' "Bank" open the commercial bank's Overview (`UserInterface`'s rail reset
+  and `Frame.path()`'s crumb, one line each). Bank › The bond market is drawn by FinancesScreen's bond code called
+  from BankScreen ("THE BOND MARKET": the helpers too entangled to move), its redraws the Bank's, a bond's book docked
+  in the panel and in the column wide. Finances › Money went: the central bank's Money page gained "WHAT THE PUBLIC
+  HOLDS - M2" (the households', businesses' and abroad deposits and the currency, a bar and a line each) and the M2
+  and M0 chart; interest on reserves, issued and retired were in its statement already. `FinanceFigures.moneyPage`
+  deleted (nothing called it). The Bank's door scroll lays the scene out first (the switch made the frame taller:
+  the target and holdings rules cards landed 4-21 px above the window, wide).
+- **Assertions moved** (slice 5, to MoneyPagesCheck 10 `moved()`): Money's m2/m0/assets/equity heads, read on the
+  central bank's Money and Overview, as written (their raw-equals-model half went with `FinanceFigures.moneyPage`,
+  whose raw was the model's own getter); the bond market's four heads and a bond's book (the coupon a card line,
+  `pct2(coupon) + " a year, paid monthly"`); tables add up, headline equals row, the layout setting,
+  found-by-number/year/coupon (wide and the panel's picker), Enter in the box (the first found is by due date wide
+  and largest in the panel: "#1" matches "#11", so it expects that bond, not the fixture's small one). Restated: MoneyPagesCheck 1
+  "an income of nothing is one line" reads under the switch (`MoneyBench.pageWords()`); the bond market's wide lists
+  read the table's rows (`FinancesBench.tables()`); WIDE knows `bonds`. FinancesPanelCheck 16's waterfall foot sums
+  the steps shown (the page leaves out the sub-dollar ones).
 ## The trace at the defaults
 
 - **Byte-identical.** `LongPlaytest` (2,405 months) with `-Dplaytest.trace` on main's base (49d6b1684) and on the
