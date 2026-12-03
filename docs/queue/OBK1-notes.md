@@ -103,7 +103,16 @@ lacks AP8, AP11 and RES3: that comparison is HS2's own table. The scaling is sho
 ## 4. The checks
 
 - `./batch-check.sh BondCheck BondFacesCheck` on fab25b0a5 (the laptop; the box had LQ2): both exit 0.
-- PENDING: `--fast`, the pick.
+- `./batch-check.sh --fast` on 1cc46bcc2 (MSB1's main merged): compile OK, the maps regenerated (c126f9eec), Stale 0 firm
+  findings, exit 0.
+- `./batch-check.sh BondFacesCheck BondCheck HouseholdCheck HouseholdFlowCheck DenominationCheck SaveFileCheck
+  CapitalGainsCheck ReadPathCheck HousingMarketCheck` on c126f9eec (the gate box): exit 3, main's known reds only:
+  `DenominationCheck`'s decade twins (HCT1's rows in known-reds, the housing clearing's served order); the other eight
+  green.
+- The pick (`sh tools/pick.sh origin/main HEAD`): ALL (294; `AllChecks.java` runs the suite, and `Household.java` has 74
+  readers); review needed, money: `BondFaces.java` (the threading word is its fail-fast walk's
+  `ConcurrentModificationException`: no thread is added, and the save still reads the cells on the month's thread,
+  `Game.prepareSave`/`fillSave`, as with the TreeMap).
 
 ## 5. The calls
 
