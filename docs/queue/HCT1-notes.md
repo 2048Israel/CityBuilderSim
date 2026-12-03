@@ -4,7 +4,65 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
-## Authorized ensemble, December3 afternoon
+## Completed ensemble, December3 afternoon
+
+**PASS:** the authorized eighty runs finish on the box, source
+`20d3ee635aa457c1a3dca14da28d6248b496269d` over main
+`638be585e9fb76d447e7d3561616c48e85ed7e8e`. The comparison is
+`docs/ensemble/0.9.267.md` (SW3 snapshot `130614d1d`), not the older
+HO1 or WM2 baselines. The new artifact is `docs/ensemble/HCT1.md`.
+All eighty runs are DONE, with no missing or short run, seeds0–15 once per
+policy, and all64 pre-switch twins paired. The policy endpoints are
+AUTO2/SLACK/HOT/SHOCK/HIGH months2400/2040/402/840/720. Every policy has
+zero failed money-audit months, zero unread audit months and zero of sixteen
+LongPlaytest findings: **M1/F1 pass10/10**, as on the baseline. Overall
+criteria are **22/26**, no vacuous and one retired, beside baseline23/25,
+one vacuous and one retired. These denominators exclude vacuous/retired rows.
+
+| Policy | Final population median | Baseline median | Ratio | T2 |
+|---|---:|---:|---:|---|
+| AUTO2 | 6,375,831.5 | 6,639,468 | .960293 | PASS |
+| ZERO_SLACK | 4,127,647.5 | 4,330,546.5 | .953147 | PASS |
+| ZERO_HOT | 10,479.5 | 12,122.5 | .864467 | PASS |
+| SHOCK | 100,662.5 | 108,063 | .931517 | PASS |
+| HIGH | 44,879 | 51,045.5 | .879196 | PASS |
+
+T1 still reaches40,000 in16/16: median month657 [598–1815], beside
+baseline642 [508–747]. The three informational PASS-to-FAIL changes are
+recorded without changing their laws: AUTO2 A1 inflation2.93% [1.90–3.47],
+eleven of sixteen in band, beside2.85% [2.29–3.32], twelve in band; AUTO2
+A3 deflation spell median0 [0–12] months, beside0 [0–4], while final/peak
+population is99.13% [96.50–100] beside99.64% [93.70–100]; HIGH R2
+unemployment excess+.20pp [−.13–4.49], beside+.52pp [−2.94–5.71].
+A2 remains FAIL (inflation spell19 [12–34] months, beside21 [13–28]).
+H2 changes VACUOUS-to-PASS (−.65%, fourteen of sixteen below the earlier
+excess); K2 changes FAIL-to-PASS (2.47% inflation, −.22pp over its twin).
+
+★ Read these beside the thirteen-main history and **Reading a lag** before
+looking for a mechanism. Every population median ratio above is within1.5x;
+there is no greater-than2x lag requiring the same-block32-seed control.
+A1 is one fewer seed in band; A3's twelve-month maximum is not a tripling
+of its zero median or a population collapse; R2 is a .32pp median change,
+not a factor applied to population. No control, seed-picked switch or
+mechanism attribution is justified by these scores. The source-only helper
+`HCT1-ensread` independently verifies the score, provenance, five policies,
+completion and history, and finishes before publication.
+
+The snapshot is2026-12-03T19:19Z on gatebox, OpenJDK21.0.13 LTS
+(2026-10-20), naming `/home/jerus/cbs/main/data/earth-2.bin` and
+`world-1.bin`, as does the baseline. Eight cities run at once,29.7min elapsed,
+234.5 city-minutes; caller exit0. Kept local artifacts are
+`target/ensemble/HCT1/{baseline.md,score.md,summary.json,snapshot.txt,progress.txt}`
+and the CSVs/logs/times; box artifacts are
+`/home/jerus/cbs/tools/20d3ee635aa457c1a3dca14da28d6248b496269d/target/ensemble/HCT1`.
+Caller log `target/HCT1-ensemble.txt`; owner PID45212 and Bash488940/488952
+are finished and reaped. No local JVM starts at the91.20% launch reading.
+The read-only helper is admitted at84.59%, below the standing85% limit;
+the private80% limit for actual JVMs remains unchanged. At15:56 the
+orchestrator gives UX16's dry run the box first, then HCT1's dry run and gate.
+No HCT1 check or control runs beside it.
+
+### Authorization and integration limits
 
 At15:07 the orchestrator gives the HCT1 box go: merge UX23-C main0.9.268,
 then run the80 against **`docs/ensemble/0.9.267.md`**. Main `638be585e`
@@ -21,7 +79,7 @@ sets the267 baseline, exact16seeds/five policies and output root, clears
 check-only data overrides and refuses all local Java/javac/Maven fallback.
 Both local output paths are resolved inside this worktree before the runner's
 copy/replace steps. LabelHCT1 has no prior snapshot. The launch follows this
-pushed checkpoint; PID, log and eventual verdict will be recorded here.
+pushed checkpoint; the completed verdict and owned processes are recorded above.
 
 ## Latest checkpoint, December3 midday
 

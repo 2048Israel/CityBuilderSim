@@ -1,6 +1,6 @@
 <!-- readiness: provisional -->
 ## changelog
-### {next} — HCT1, homes keep their served order through a currency reform — 2026-12-02, ready, see docs/queue/HCT1-notes.md
+### {next} — HCT1, homes keep their served order through a currency reform — 2026-12-03, ready, see docs/queue/HCT1-notes.md
 Both matching passes group households and homes by their eligible choices and
 preference order to rounding, retaining exact affordability and actual bills.
 Emergency housing measures subtraction residues against their original stock
@@ -10,7 +10,8 @@ denomination, budget, household, door and rental conservation checks cover the
 boundaries; the twelve HCT1 world-city denomination findings are retired.
 Hosts give up space only for accepted groups. A paid catalogue town saves,
 loads and carries its reconciled housing book through the following month.
-Bills and cash drift use the model's priced money bound.
+Bills and cash drift use the priced money bound. The eighty-city ensemble
+passes all ten hard criteria against 0.9.267; informational scores are 22/26.
 
 ## queued
 | HCT2 | Trace and mend the seven remaining decade denomination gaps on the final box run after the served-order correction, keeping the 1e-9 law and actual claims strict | docs/queue/HCT2.md |
