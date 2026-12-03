@@ -639,7 +639,7 @@ final class Frame {
             }
             case "bank" -> {
                 BankScreen s = ui.bankScreen;
-                p.add(new Crumb("Bank", "bank", s::openChoice));
+                p.add(new Crumb("Bank", "bank", s::openOverview));
                 if (BankScreen.COMMERCIAL.equals(s.side)) {
                     p.add(new Crumb(BankScreen.COMMERCIAL, "bank|commercial", s::openOverview));
                     String page = s.bankPage;
@@ -648,6 +648,8 @@ final class Frame {
                     String top = CentralBankScreen.OVERVIEW, page = s.central.page;
                     p.add(new Crumb(BankScreen.CENTRAL, "bank|central|" + top, () -> s.openCentral(top)));
                     if (page != null && !top.equals(page)) p.add(new Crumb(page, "bank|central|" + page, () -> s.openCentral(page)));
+                } else if (BankScreen.BONDS.equals(s.side)) {
+                    p.add(new Crumb(BankScreen.BONDS, "bank|bonds", s::openBonds));
                 }
             }
             case "trade" -> {

@@ -175,22 +175,6 @@ final class FinanceFigures {
                 rate("yield", "YIELD", yield, linker ? "real, today" : floater ? "expected, today" : "today"));
     }
 
-    /* ----- money ----- */
-
-    /** MONEY's: what the public holds, what the central bank has made, its equity, and what it has advanced the treasury. */
-    static List<Fig> moneyPage(Game g) {
-        CentralBank cb = g.getCentralBank();
-        List<Fig> out = new ArrayList<>(List.of(
-                money("m2", "M2", g.getM2(), "what the public holds"),
-                money("m0", "M0", cb.m0(), "what the central bank made"),
-                money("assets", "IT HOLDS", cb.totalAssets(), "the central bank's book"),
-                money("equity", "ITS EQUITY", cb.equity(), "holds less owes").in(cb.equity() < 0 ? Palette.BAD : Palette.TEXT_HEAD)));
-        if (cb.getAdvancesToTreasury() > 0) {
-            out.add(money("advanced", "ADVANCED", cb.getAdvancesToTreasury(), "to the treasury").in(Palette.WARN));
-        }
-        return out;
-    }
-
     /* ----- the bond market ----- */
 
     /** The businesses' bonds: the face outstanding, its share of all they owe, the coupons by face, and how many businesses have one. */

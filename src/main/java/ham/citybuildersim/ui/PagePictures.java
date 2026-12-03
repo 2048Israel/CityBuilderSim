@@ -163,6 +163,15 @@ public final class PagePictures {
         for (String p : CentralBankScreen.PAGES) {
             out.add(new Page("bank-central-" + slug(p), () -> { ui.pressRail("bank"); ui.bankScreen.openCentral(p); }));
         }
+        // (UX22) The bond market, the Bank's third place (it stood in Finances): every issue, and the largest bond's book picked (docked in the panel, in the page's own column wide).
+        out.add(new Page("bank-bonds", () -> { ui.pressRail("bank"); ui.bankScreen.openBonds(); }));
+        out.add(new Page("bank-bonds-a-bond", () -> {
+            ui.pressRail("bank");
+            ham.citybuildersim.CorporateBond most = null;
+            for (ham.citybuildersim.CorporateBond c : g.getBondMarket().getBonds()) if (most == null || c.face() > most.face()) most = c;
+            if (most != null) ui.financesScreen.openBondBook(most.id());
+            else ui.bankScreen.openBonds();
+        }));
         for (String p : TradeScreen.PAGES) {
             // (UX24) -Dpictures.river=true draws The month as the river rather than the steps; without it the walk is as it was.
             out.add(new Page("trade-" + slug(p), () -> {

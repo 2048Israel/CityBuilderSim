@@ -47,6 +47,13 @@ public final class FinancesBench {
         again();
     }
 
+    /** The same reading over a window another bench has opened (UX22): the tables, boxes and figures of the Bank's bond market are read as Finances' were. */
+    public FinancesBench(FrameBench frame, Game g) throws Exception {
+        this.g = g;
+        this.frame = frame;
+        again();
+    }
+
     /** The walk's pages listed again: the book and the fund's holdings moved. */
     public void again() throws Exception { this.pages = frame.read(() -> PagePictures.pages(frame.ui, g)); }
 
@@ -233,6 +240,38 @@ public final class FinancesBench {
                 // A figure that is a door has its mark after its name on the wide sheet.
                 if ((words.contains(f.label()) || words.contains(f.label() + "  ›")) && words.contains(f.value())) out.add(new Head(f.id(), f.label(), f.raw(), f.value()));
             }
+            return out;
+        });
+    }
+
+    /** A figure of the bond market's four, which stand at the head of the Bank's third place (UX22; Finances' head until then): drawn or null. */
+    public Head bondsHead(String id) throws Exception {
+        List<String> words = words();
+        return frame.read(() -> {
+            for (FinanceFigures.Fig f : FinanceFigures.bonds(g)) if (f.id().equals(id) && drawn(words, f)) return new Head(f.id(), f.label(), f.raw(), f.value());
+            return null;
+        });
+    }
+
+    /** A figure of a bond's book, in the card docked beside the panel or in the wide page's own column (UX22; the head of Finances' page of it until then): drawn or null. */
+    public Head bookHead(ham.citybuildersim.CorporateBond bond, String id) throws Exception {
+        List<String> words = new ArrayList<>(words());
+        words.addAll(dockWords());
+        return frame.read(() -> {
+            for (FinanceFigures.Fig f : FinanceFigures.bond(g, bond)) if (f.id().equals(id) && drawn(words, f)) return new Head(f.id(), f.label(), f.raw(), f.value());
+            return null;
+        });
+    }
+
+    private static boolean drawn(List<String> words, FinanceFigures.Fig f) {
+        return (words.contains(f.label()) || words.contains(f.label() + "  ›")) && words.contains(f.value());
+    }
+
+    /** Every word of the cards docked beside the panel. */
+    public List<String> dockWords() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            if (frame.ui.frame.dock.showing()) FrameBench.walk(frame.ui.frame.dock.box, n -> { if (n instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) out.add(l.getText()); });
             return out;
         });
     }

@@ -5873,7 +5873,7 @@ public class UserInterface extends Application {
                                financesScreen.financePage = FinancesScreen.FINANCE_HOME;   break;
             case "bank":       bankScreen.bankArea    = null;
                                bankScreen.bankPage    = BankScreen.BANK_HOME;
-                               bankScreen.side        = null;     // the rail's bank icon lands on the choice of the two banks (CBK1)
+                               bankScreen.side        = BankScreen.COMMERCIAL;     // the rail's bank icon lands on the commercial bank (UX22; on a choice of the two banks, CBK1, until then)
                                bankScreen.central.page = CentralBankScreen.OVERVIEW;      break;
             case "trade":      tradeScreen.tradeArea   = null;
                                tradeScreen.tradePage   = TradeScreen.TRADE_HOME;     break;

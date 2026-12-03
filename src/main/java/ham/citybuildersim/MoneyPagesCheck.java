@@ -1,9 +1,11 @@
 package ham.citybuildersim;
 
 import ham.citybuildersim.ui.Danger;
+import ham.citybuildersim.ui.FinancesBench;
 import ham.citybuildersim.ui.FollowBench;
 import ham.citybuildersim.ui.FrameBench;
 import ham.citybuildersim.ui.KeptBench;
+import ham.citybuildersim.ui.Money;
 import ham.citybuildersim.ui.MoneyBench;
 import ham.citybuildersim.ui.MoneyBench.Dial;
 
@@ -59,6 +61,11 @@ import java.util.List;
  *
  *   9. THE HOME BOOK (HO1) HAS ITS LINES: Lending's card of the families has what they owe on credit lines and on homes, and the two are the
  *      book the balance sheet's line has; without a home loan it has the book alone.
+ *
+ *  10. THE BANK'S SWITCH REACHES ITS THREE PLACES (UX22): the commercial bank, the central bank and the bond market, in the panel and wide; the
+ *      choice page is gone; the bond market lists every issue with its figures and docks a bond's book; Finances' hub line has two doors there. It
+ *      holds what FinancesPanelCheck asserted of Finances' Money and bond market pages before they moved: Money's figures on the central bank's Money page,
+ *      the bond market's four figures, its tables adding up and equal to their headlines, the box that finds a bond, a bond's book.
  *
  * {@code -Dmoney.only=3,5} runs the named sections alone.
  */
@@ -126,6 +133,7 @@ public class MoneyPagesCheck {
         if (runs(5)) danger();
         if (runs(6)) onceOnly();
         if (runs(9)) homes();
+        if (runs(10)) switchPlaces();
         if (runs(8)) {
             trade();
             found(MONTHS);
@@ -201,12 +209,12 @@ public class MoneyPagesCheck {
         double[] was = cb.toSaveArray();
         Runnable back = put(cb, new double[was.length]);
         b.open(MoneyBench.INCOME);
-        words = b.words();
+        words = b.pageWords();   // under the switch: the head and the switch name "The central bank" themselves (UX22)
         check("fixture: it has earned and paid nothing", cb.getStruckProfit() == 0 && cb.getLossCarried() == 0 && cb.getRemittedLifetime() == 0);
         check("an income of nothing is one line and no statement", words.contains("Nothing earned or paid yet.") && !words.contains("The central bank"), words.toString());
         change(back);
         b.open(MoneyBench.INCOME);
-        check("...and one with a month to it is the statement", b.words().contains("The central bank"), b.words().toString());
+        check("...and one with a month to it is the statement", b.pageWords().contains("The central bank"), b.pageWords().toString());
         check("...and the dials are there all the same", lands(MoneyBench.RATE));
     }
 
@@ -587,7 +595,7 @@ public class MoneyPagesCheck {
                 if (wide) b.wide();
                 b.openDial(dial);
                 check("a door to \"" + dial.substring(dial.indexOf(':') + 1) + "\" lands with its card in view, " + (wide ? "wide" : "in the panel"),
-                        MoneyBench.DIALS.equals(b.bankAt()) && b.dialInView(dial) && b.inPanel() == !wide, b.bankAt());
+                        MoneyBench.DIALS.equals(b.bankAt()) && b.dialInView(dial) && b.inPanel() == !wide, b.bankAt() + ", " + b.dialWhere(dial));
                 if (wide) b.panel();
             }
         }
@@ -808,7 +816,7 @@ public class MoneyPagesCheck {
     }
 
     /** The pages that draw the bank's action cards whole, a word of the rescue's card alone, and the failure's title. */
-    static final List<String> WHOLE = List.of("bank", "bank/Overview", "bank/Capital & owners");
+    static final List<String> WHOLE = List.of("bank/Overview", "bank/Capital & owners");
     static final String RESCUE = "OF IT, THE CAPITAL TO REOPEN", FAILED = "The bank has failed";
 
     static int count(List<String> words, String said) { return java.util.Collections.frequency(words, said); }
@@ -826,7 +834,7 @@ public class MoneyPagesCheck {
         });
         List<KeptBench.Page> pages = FollowBench.fx(() -> {
             List<KeptBench.Page> all = new ArrayList<>();
-            all.add(bench.central("the Bank's choice", null));
+            all.add(bench.central("the Bank's bond market", null));
             all.add(bench.bank());
             for (String p : KeptBench.bankPages()) all.add(bench.bank("the Bank's " + p, "in", p, false));
             all.add(bench.bank("the Bank's Profit statement", "in", "Profit", true));
@@ -906,8 +914,323 @@ public class MoneyPagesCheck {
         return 0;
     }
 
-    /* ===== 9. what the bank lent on the families' homes (HO1) ===== */
+    /* ===== 10. the Bank's switch and the bond market (UX22) ===== */
 
+    /**
+     * 10. THE BANK'S SWITCH REACHES ITS THREE PLACES (UX22), in the panel and laid wide: the tab opens on the commercial bank, each
+     * place pressed shows its own page, the switch keeps its choice through the month's redraw, the choice page of the two banks is gone,
+     * the bond market (moved from Finances) lists every issue the game has with the figures Finances' Every issue had, a bond picked docks
+     * its book in the panel, and Finances' hub line reaches the central bank's Money and the bond market.
+     */
+    static void switchPlaces() throws Exception {
+        out.println("--- 10: the Bank's switch reaches its three places (UX22) ---");
+        BondMarket market = g.getBondMarket();
+        check("fixture: the town's businesses have bonds out", !market.getBonds().isEmpty(), String.valueOf(market.getBonds().size()));
+        check("the Bank tab opens on the commercial bank", MoneyBench.COMMERCIAL.equals(b.tabOpensOn()), b.tabOpensOn());
+        check("the choice page of the two banks is not a page of the tab any more", !b.pages().contains("bank"));
+        check("Finances no longer lists Money or the bond market as areas", !KeptBench.financeAreas().contains("Money") && !KeptBench.financeAreas().contains("The bond market"),
+                String.valueOf(KeptBench.financeAreas()));
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            b.open("bank/Lending");
+            if (wide) b.wide();
+            for (String place : MoneyBench.PLACES) check("the switch shows " + place + " on a page of the commercial bank" + form, b.words().contains(place), place);
+            check("pressing the central bank shows its Overview" + form, b.pickPlace(MoneyBench.CENTRAL) && "central/Overview".equals(b.bankAt()), b.bankAt());
+            for (String place : MoneyBench.PLACES) check("...with the switch on show: " + place + form, b.words().contains(place), place);
+            check("pressing the bond market shows it" + form, b.pickPlace(MoneyBench.BONDS) && "bonds".equals(b.bankAt()) && b.words().contains("WHO HOLDS THEM"), b.bankAt());
+            check("...and the switch keeps its choice through the month's redraw" + form, monthKeeps(), b.bankAt());
+            check("pressing the commercial bank shows its Overview" + form, b.pickPlace(MoneyBench.COMMERCIAL) && "bank/Overview".equals(b.bankAt()), b.bankAt());
+            for (String place : MoneyBench.PLACES) {
+                b.pickPlace(place);
+                check("no card of the two banks' choice is on " + place + form, !b.words().contains("Open the commercial bank") && !b.words().contains("Open the central bank"));
+            }
+
+            // The bond market: Finances' Every issue's head and issues, where they are now.
+            b.pickPlace(MoneyBench.BONDS);
+            String name = "the bond market" + form;
+            check(name + ": OUTSTANDING is what the businesses owe on their bonds", MoneyBench.money(market.totalFace()).equals(b.figure("OUTSTANDING")), b.figure("OUTSTANDING"));
+            check(name + ": ISSUERS is the businesses with a bond out", String.valueOf(market.byIssuer().size()).equals(b.figure("ISSUERS")), b.figure("ISSUERS"));
+            check(name + ": AVERAGE COUPON is the market's, by face", MoneyBench.pct2(market.averageCoupon()).equals(b.figure("AVERAGE COUPON")), b.figure("AVERAGE COUPON"));
+            // The panel says its largest issuers in lines; the wide page's table of every issue has a row for each business and each bond, so it is read by its rows (FinancesBench.tables(), as Finances' check read them).
+            List<String> said = wide ? rows(table()) : b.words();
+            List<String> issuers = b.issuers();
+            int named = wide ? issuers.size() : Math.min(issuers.size(), 6);
+            boolean every = true;
+            for (int i = 0; i < named; i++) every &= said.contains(wide ? "bonds:" + issuers.get(i) : issuers.get(i));
+            check(name + ": " + (wide ? "every business with a bond" : "the largest issuers") + " is listed (" + named + ")", every, String.valueOf(issuers));
+            if (wide) {
+                b.desk().press("By due date");
+                check(name + ": 'By due date' lists every bond", rows(table()).containsAll(bondRows()), rows(table()).size() + " rows of " + bondRows().size());
+                b.desk().press("By business");
+            }
+            // A bond picked: its book is docked in the panel, and a card of the wide page's own column laid wide.
+            int id = b.largestBond();
+            b.pickBond(id);
+            check(name + ": a bond picked shows its book" + (wide ? " in the page's own column, and docks nothing" : " docked beside the panel"),
+                    wide ? b.docked() == null && b.words().contains(b.bondTitle(id)) : MoneyBench.BOND_DOCK.equals(b.docked()) && b.dockedWords().contains(b.bondTitle(id)),
+                    b.docked() + " " + b.bondTitle(id));
+            check(name + ": the bond picked stays picked through the month's redraw", monthKeeps() && (wide ? b.words().contains(b.bondTitle(id)) : b.dockedWords().contains(b.bondTitle(id))));
+
+            // Finances' hub: its line says where Money and the bond market went, and its two doors land there.
+            b.hub();
+            check("Finances' hub says Money and the bond market are on the Bank now" + form, b.words().contains("Money and the bond market are on the Bank now"));
+            check("...its Money door lands on the central bank's Money page" + form, b.press("Bank › The central bank › Money") && "central/Money".equals(b.bankAt()), b.bankAt());
+            b.hub();
+            check("...and its bond market door on the bond market" + form, b.press("Bank › The bond market") && "bonds".equals(b.bankAt()), b.bankAt());
+            if (wide) b.panel();
+        }
+        moved();
+    }
+
+    /* ----- what Finances' Money and bond market pages were asserted to be, where they are now (moved from FinancesPanelCheck, UX22) ----- */
+
+    static CorporateBond largest() {
+        CorporateBond most = null;
+        for (CorporateBond c : g.getBondMarket().getBonds()) if (most == null || c.face() > most.face()) most = c;
+        return most;
+    }
+
+    static boolean same(double a, double c) { return Double.isNaN(a) && Double.isNaN(c) || Math.abs(a - c) <= SAME * Math.max(1, Math.max(Math.abs(a), Math.abs(c))); }
+
+    static void close(String label, double a, double c) { check(label, same(a, c), a + " against " + c); }
+
+    /** The widest table on the page on show: the issues' (the picker's, in the panel, is the only one). */
+    static FinancesBench.Table table() throws Exception {
+        FinancesBench.Table most = null;
+        for (FinancesBench.Table t : b.desk().tables()) if (most == null || t.columns().size() > most.columns().size()) most = t;
+        return most;
+    }
+
+    static FinancesBench.Line row(FinancesBench.Table t, String id) {
+        if (t != null) for (FinancesBench.Line l : t.lines()) if (l.id().equals(id)) return l;
+        return null;
+    }
+
+    /** The ids of a table's rows: "bonds:Retail" for a business, "bond:12" for a bond. */
+    static List<String> rows(FinancesBench.Table t) {
+        List<String> out = new ArrayList<>();
+        if (t != null) for (FinancesBench.Line l : t.lines()) out.add(l.id());
+        return out;
+    }
+
+    /** The row every bond has when the issues are laid by their due dates. */
+    static List<String> bondRows() {
+        List<String> out = new ArrayList<>();
+        for (CorporateBond c : g.getBondMarket().getBonds()) out.add("bond:" + c.id());
+        return out;
+    }
+
+    /** A column's rows sum to its totals row, and the totals row is the model's. */
+    static void adds(String what, FinancesBench.Table t, String column, double model) {
+        boolean there = t != null && t.total() != null && t.columns().contains(column);
+        check(what + ": " + column + "'s rows sum to its total", there && same(t.sums().get(column), t.total().raw().get(column)),
+                there ? t.sums().get(column) + " against " + t.total().raw().get(column) : "no such total");
+        check(what + ": " + column + "'s total is the model's", there && same(t.total().raw().get(column), model), there ? t.total().raw().get(column) + " against " + model : "no such total");
+    }
+
+    /** The issues' table adds up to the market's own figures, a row each. */
+    static void issues(String what, int rows) throws Exception {
+        BondMarket m = g.getBondMarket();
+        FinancesBench.Table t = table();
+        adds(what, t, "face", m.totalFace());
+        adds(what, t, "households", m.faceHeldByHouseholds());
+        adds(what, t, "bank", m.faceHeldByBank());
+        adds(what, t, "companies", m.faceHeldByCompanies());
+        adds(what, t, "world", m.faceHeldByWorld());
+        adds(what, t, "city", m.faceHeldByCity());
+        check(what + ": a row each", t != null && t.rows() == rows, t == null ? "" : t.rows() + " of " + rows);
+    }
+
+    /** A figure is the model's, and the words it is drawn in are that figure's. */
+    static void is(String page, FinancesBench.Head h, String id, double model, String words) {
+        check(page + ": " + id + " is the model's", h != null && same(h.raw(), model), h == null ? "not drawn" : h.raw() + " against " + model);
+        if (h != null && words != null) check(page + ": " + id + " is written as the model's figure is", h.shown().equals(words), h.shown() + " against " + words);
+    }
+
+    /** The bond market's page in the panel fits its width, and draws the four figures of its head. */
+    static void bondFits(String what) throws Exception {
+        List<String> faults = b.faults();
+        check("fits: " + what, faults.isEmpty(), faults.size() + ": " + String.join("; ", faults.subList(0, Math.min(3, faults.size()))));
+        int drawn = 0;
+        for (String id : List.of("bonds.face", "bonds.share", "bonds.coupon", "bonds.issuers")) if (b.desk().bondsHead(id) != null) drawn++;
+        check("every figure of its head is drawn: " + what, drawn == 4, drawn + " of 4");
+    }
+
+    /**
+     * The figures of Finances' Money page, as the central bank's Money page draws them (M2, M0, what it holds, its equity, and the parts of
+     * M2 it gained in UX22), and everything FinancesPanelCheck asserted of Finances' bond market pages: its four figures and a bond's book
+     * (in the panel and wide), the issues' table adding up to the market, each headline its totals row's, the box that finds a bond and
+     * Enter in it.
+     */
+    static void moved() throws Exception {
+        out.println("--- 10: Finances' Money and bond market pages' figures, tables, boxes and book, where they are now (moved from FinancesPanelCheck) ---");
+        BondMarket market = g.getBondMarket();
+        CentralBank cb = g.getCentralBank();
+        FinancesBench d = b.desk();
+        CorporateBond open = largest(), small = null;
+        for (CorporateBond c : market.getBonds()) if (small == null || c.face() < small.face()) small = c;
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            String money = "the central bank's Money" + form;
+            b.open("central/Money");
+            if (wide) b.wide();
+            check(money + ": M2 is written as the model's figure is", MoneyBench.money(g.getM2()).equals(b.figure("M2: what the public holds")), b.figure("M2: what the public holds"));
+            check(money + ": M0 is written as the model's figure is", MoneyBench.money(cb.m0()).equals(b.figure("M0")), b.figure("M0"));
+            check(money + ": its equity is written as the model's figure is", MoneyBench.money(cb.equity()).equals(b.figure("EQUITY")), b.figure("EQUITY"));
+            check(money + ": what the households hold on deposit is the model's", MoneyBench.money(g.getHouseholdDeposits()).equals(b.figure("Households' deposits")), b.figure("Households' deposits"));
+            check(money + ": what the businesses hold on deposit is the model's", MoneyBench.money(g.getSectorDeposits()).equals(b.figure("Businesses' deposits")), b.figure("Businesses' deposits"));
+            check(money + ": the money from abroad on deposit is the model's", MoneyBench.money(g.getBank().getForeignDeposits()).equals(b.figure("Money from abroad on deposit")),
+                    b.figure("Money from abroad on deposit"));
+            check(money + ": M2 and M0 are a chart, as they were on Finances' Money page", b.words().contains("M2 AND M0"), b.words().toString());
+            b.open("central/Overview");
+            if (wide) b.wide();
+            check(money.replace("Money", "Overview") + ": what it holds is written as the model's figure is", b.words().contains(MoneyBench.money(cb.totalAssets())), MoneyBench.money(cb.totalAssets()));
+
+            b.open("bonds");
+            if (wide) b.wide();
+            String bonds = "the bond market" + form, book = "a bond's book" + form;
+            is(bonds, d.bondsHead("bonds.face"), "bonds.face", market.totalFace(), Money.money(market.totalFace()));
+            is(bonds, d.bondsHead("bonds.coupon"), "bonds.coupon", market.averageCoupon(), Money.pct2(market.averageCoupon()));
+            is(bonds, d.bondsHead("bonds.issuers"), "bonds.issuers", market.byIssuer().size(), String.valueOf(market.byIssuer().size()));
+            is(bonds, d.bondsHead("bonds.share"), "bonds.share", market.totalFace() / g.getEconomyManager().getBusinessDebtManager().getEverythingOwed(), null);
+            b.pickBond(open.id());
+            is(book, d.bookHead(open, "bond.face"), "bond.face", open.face(), Money.money(open.face()));
+            List<String> said = new ArrayList<>(d.words());
+            said.addAll(d.dockWords());
+            check(book + ": bond.coupon is written on its card as the model's figure is", said.contains(Money.pct2(open.coupon()) + " a year, paid monthly"), Money.pct2(open.coupon()));
+            is(book, d.bookHead(open, "bond.worth"), "bond.worth", market.modelPrice(open, g.getMonth()), null);
+            is(book, d.bookHead(open, "bond.yield"), "bond.yield", market.modelYield(open, g.getMonth()), Money.pct2(market.modelYield(open, g.getMonth())));
+            if (wide) b.panel();
+        }
+
+        // Each table adds up to its totals row, laid wide.
+        b.open("bonds");
+        b.wide();
+        b.closeBook();
+        issues("every issue, by business", market.byIssuer().size());
+        BondMarket.Issuer many = null;
+        for (BondMarket.Issuer i : market.byIssuer()) if (i.bonds() > 1) many = i;
+        check("a business with several bonds has a row that opens", d.pressRow("bonds:" + many.issuer()));
+        FinancesBench.Table opened = table();
+        double inside = 0;
+        int n = 0;
+        for (FinancesBench.Line l : opened.lines()) if (l.inside()) {
+            inside += l.raw().get("face");
+            n++;
+        }
+        check("...its bonds are rows inside it, and come to what it owes", n == many.bonds() && same(inside, many.face()), n + " rows, " + inside + " against " + many.face());
+        issues("every issue, a business open", market.byIssuer().size());
+        d.pressRow("bonds:" + many.issuer());
+        d.press("By due date");
+        issues("every issue, by due date", market.getBonds().size());
+        int was = 0;
+        boolean ordered = true;
+        for (FinancesBench.Line l : table().lines()) {
+            CorporateBond c = market.bond(Integer.parseInt(l.id().substring("bond:".length())));
+            ordered &= c.maturityMonth() >= was;
+            was = c.maturityMonth();
+        }
+        check("by due date the rows stand in the order they fall due", ordered);
+        d.press("By business");
+        check("how the issues are laid is a setting", d.settings().containsAll(List.of("By business", "By due date")), d.settings().toString());
+
+        // A headline equals the row it stands over.
+        close("the bond market's OUTSTANDING is its totals row's", d.bondsHead("bonds.face").raw(), table().total().raw().get("face"));
+        check("the bond market's ISSUERS is its rows", d.bondsHead("bonds.issuers").raw() == table().rows());
+        d.press("By due date");
+        FinancesBench.Line bond = row(table(), "bond:" + open.id());
+        d.press("By business");
+        b.pickBond(open.id());
+        check("the largest bond has a row of the issues", bond != null);
+        if (bond != null) {
+            close("a bond's OWED is its row's", d.bookHead(open, "bond.face").raw(), bond.raw().get("face"));
+            close("a bond's COUPON is its row's", open.coupon(), bond.raw().get("coupon"));
+            close("a bond's WORTH is its row's", d.bookHead(open, "bond.worth").raw(), bond.raw().get("worth"));
+            close("a bond's YIELD is its row's", d.bookHead(open, "bond.yield").raw(), bond.raw().get("yield"));
+            close("a bond's LAST TRADED is its row's", d.bookHead(open, "bond.last").raw(), bond.raw().get("last"));
+        }
+
+        // Found, not scrolled for: a bond's number, a year it falls due, a coupon, in the issues' box wide and the panel's picker.
+        b.open("bonds");
+        b.wide();
+        b.closeBook();
+        String number = "#" + open.id();
+        d.type(number);
+        FinancesBench.Table t = table();
+        check("a bond's number finds its row", row(t, "bond:" + open.id()) != null);
+        int has = 0;
+        for (CorporateBond c : market.getBonds()) if ((c.issuer() + " #" + c.id()).contains(number)) has++;
+        check("...and only the rows that have it", t.rows() == has, t.rows() + " of " + has);
+        check("...with no totals row, whose totals are the whole market's", t.total() == null);
+        d.type("no business is called this");
+        check("a word no bond has says so", d.says("No bond has"));
+        CorporateBond one = market.getBonds().get(0);
+        int sold = CityCalendar.yearOf(one.issueMonth());
+        check("fixture: a bond sold in a year it does not fall due in", CityCalendar.yearOf(one.maturityMonth()) != sold);
+        for (boolean wide : new boolean[] {true, false}) {
+            String page = wide ? "the issues' box" : "the panel's picker";
+            b.open("bonds");
+            if (wide) b.wide();
+            b.closeBook();
+            for (int year : new int[] {sold, CityCalendar.yearOf(one.maturityMonth())}) {
+                int due = 0;
+                for (CorporateBond c : market.getBonds()) if (CityCalendar.yearOf(c.maturityMonth()) == year) due++;
+                d.type(String.valueOf(year));
+                int got = d.tables().isEmpty() ? 0 : table().rows();
+                check("\"" + year + "\" finds the bonds that fall due in it, " + page, got == due, got + " of " + due);
+            }
+            String coupon = Money.pct2(one.coupon());
+            int likeIt = 0;
+            for (CorporateBond c : market.getBonds()) if (Money.pct2(c.coupon()).contains(coupon)) likeIt++;
+            d.type(coupon);
+            int found = d.tables().isEmpty() ? 0 : table().rows();
+            check("\"" + coupon + "\" finds the bonds of that coupon, " + page, found == likeIt, found + " of " + likeIt);
+            d.type("");
+            if (wide) {
+                check("no words is the whole table again", table().rows() == market.byIssuer().size());
+                d.type("#" + small.id());
+                check("a bond typed in the box has a row, and its row opens its book", d.pressRow("bond:" + small.id()));
+                check("...the figures over it that bond's", d.bookHead(small, "bond.face") != null && same(d.bookHead(small, "bond.face").raw(), small.face()));
+                b.panel();
+            }
+        }
+        check("in the panel the picker lists nothing until a word is typed", d.tables().isEmpty());
+        d.type("#" + open.id());
+        check("...and the bond asked for then", d.tables().size() == 1 && row(table(), "bond:" + open.id()) != null);
+        check("...whose row opens its book there too", d.pressRow("bond:" + open.id()) && same(d.bookHead(open, "bond.face").raw(), open.face()));
+        bondFits("a bond's book in the panel, one picked");
+
+        // Enter in the box opens the first bond found, and on a found bond's row opens its book.
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            b.open("bonds");
+            if (wide) b.wide();
+            // The box finds every bond whose name has the number ("#1" is in "#11"): wide the table of every issue lays them by when they fall due, the
+            // panel's picker the largest first, and Enter opens the first of them.
+            d.type("#" + small.id());
+            d.enterBox();
+            CorporateBond first = null;
+            for (CorporateBond c : market.getBonds()) {
+                if (!(c.issuer() + " #" + c.id()).contains("#" + small.id())) continue;
+                boolean earlier = first == null || c.maturityMonth() < first.maturityMonth() || c.maturityMonth() == first.maturityMonth() && c.id() < first.id();
+                if (wide ? earlier : first == null || c.face() > first.face()) first = c;
+            }
+            check("Enter in the picker's box opens the first bond found" + form, d.bookHead(first, "bond.face") != null && same(d.bookHead(first, "bond.face").raw(), first.face()),
+                    "asked \"" + b.asked() + "\", the first found #" + first.id() + ", docked " + b.docked());
+            d.type("#" + open.id());
+            check("a found bond's row opens its book on Enter" + form, d.enterRow("bond:" + open.id()) && same(d.bookHead(open, "bond.face").raw(), open.face()));
+            if (wide) b.panel();
+        }
+    }
+
+    /** A month stepped and the Bank still where it was: the redraw's check. */
+    static boolean monthKeeps() throws Exception {
+        String at = b.bankAt();
+        month();
+        return at.equals(b.bankAt());
+    }
+
+    /* ===== 9. what the bank lent on the families' homes (HO1) ===== */
     static void homes() throws Exception {
         out.println("--- 9. the families' homes are on the pages of the bank ---");
         Bank bank = g.getBank();
@@ -979,7 +1302,8 @@ public class MoneyPagesCheck {
         {"trade/nation", "# more goods, and each good's bars", "details ▾  # more goods"}, {"bank/Profit", "the income statement", "details ▾  the income statement"}, {"bank/Balance sheet", "the balance sheet", "details ▾  the balance sheet"},
         {"bank/Lending", "the businesses one by one", "details ▾  the businesses' bonds it holds"}, {"bank/Lending", "# more businesses owe nothing, have no bonds and are in no trouble", ""},
         {"bank/Lending", "# more business owes nothing, has no bonds and is in no trouble", ""}, {"bank/Funding", "what is banked", "details ▾  what is banked"},
-        {"bank/Capital & owners", "its capital, against", "details ▾  its capital, against"}, {"bank/Capital & owners", "the order book", ""}};
+        {"bank/Capital & owners", "its capital, against", "details ▾  its capital, against"}, {"bank/Capital & owners", "the order book", ""},
+        {"bonds", "All ", ""}};
 
     static void trade() throws Exception {
         ForeignAccounts fx = g.getForeignAccounts();

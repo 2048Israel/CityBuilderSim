@@ -86,10 +86,13 @@ import static ham.citybuildersim.ui.Levers.*;
  * a borrower's line, a fold, the waterfall's year (openLines, profitYear) -
  * all survive a redraw.
  *
- * SINCE CBK1 (2026-11-26) the tab opens on a choice of the two banks (`side`,
- * choicePage()), and everything above is the commercial bank's, behind "Bank
- * › Commercial bank"; the central bank's pages are CentralBankScreen's, behind
- * "Bank › Central bank".
+ * SINCE CBK1 (2026-11-26) the tab has two banks, and everything above is the
+ * commercial bank's, behind "Bank › The commercial bank"; the central bank's
+ * pages are CentralBankScreen's, behind "Bank › The central bank". SINCE UX22
+ * the tab opens on the commercial bank and a switch of three places stands at
+ * the top of every page - the commercial bank, the central bank and the bond
+ * market, moved here from Finances (`side` says which; the choice page of the
+ * two banks is gone).
  */
 final class BankScreen {
 
@@ -136,30 +139,37 @@ final class BankScreen {
        adding one is a game change rather than a screen change. Since 0.7.14
        the rescue is a resolution for the bank's shares (bankRescue()), and
        a standing bank under its minimum asks the city to buy preferred
-       (preferredOffer()) - both cards at the top of the choice, the Overview and
+       (preferredOffer()) - both cards at the top of the Overview and of
        Capital & owners while they wait, and a line on the other pages (UX12),
        with the other states a player must act on or know of first (no bank,
        a sheet that does not foot).
 
-       THE TAB OPENS ON A CHOICE (CBK1, 2026-11-26). Jerus: "when you click
+       THE TAB HAS THREE PLACES (CBK1, 2026-11-26; UX22). Jerus: "when you click
        bank you have two options, the commercial bank, and the central bank
        ... give both the banks proper statements, aka ability to not only view
        summary but also the statements same way the other sectors, but make
        sure to really include alot of stuff into the central bank area". The
-       tab opens on the two banks side by side (choicePage()), each card a
-       door. The commercial bank's pages are as they were, behind "Bank ›
-       Commercial bank" - its head's "Bank" is the way back to the choice,
-       "Commercial bank" the way back to its Overview from a page. The
-       central bank's are behind "Bank › Central bank" and are
-       CentralBankScreen's, drawn in this frame and this pool. `side` says
+       tab opened on the two banks side by side, each card a door; since UX22
+       (study UX19C, mockups 5, 7 and 12) it opens on the commercial bank, and
+       a switch at the top of every page reaches the central bank and the bond
+       market. The commercial bank's pages are as they were, behind "Bank ›
+       The commercial bank" - its head's "Bank" is the way back to its
+       Overview, as is "The commercial bank" from a page. The central bank's
+       are behind "Bank › The central bank" and are CentralBankScreen's,
+       drawn in this frame and this pool; the bond market's is
+       FinancesScreen's drawing, behind "Bank › The bond market". `side` says
        which of the three the tab is on.
        ===================================================================== */
 
-    /** The commercial bank's side of the tab, and the central bank's: what `side` is set to when one of them is open (CBK1). */
-    static final String COMMERCIAL = "Commercial bank", CENTRAL = "Central bank";
+    /** The commercial bank's place on the tab's switch, the central bank's and the bond market's: what `side` is set to when one of them is open (CBK1, UX22). */
+    static final String COMMERCIAL = "The commercial bank", CENTRAL = "The central bank", BONDS = "The bond market";
 
-    /** Which bank the tab is on: COMMERCIAL, CENTRAL, or null for the choice of the two that the tab opens on (CBK1). */
-    String side = null;
+    /** The switch's three places, in its order (mockups 5, 7 and 12 of study UX19C), and the icon each wears. */
+    static final String[] PLACES = {COMMERCIAL, CENTRAL, BONDS};
+    static final String[] PLACE_ICONS = {Icons.BANK, Icons.COLUMNS, Icons.CANDLES};
+
+    /** Which place the tab is on: COMMERCIAL, which the tab opens on, CENTRAL or BONDS (a place of the switch, kept through a redraw). */
+    String side = COMMERCIAL;
 
     String bankArea = null;                 // null is the Overview; BANK_PAGES, the pages behind it
     static final String BANK_PAGES = "The bank's pages";
@@ -249,10 +259,9 @@ final class BankScreen {
     /* ------------------------------ the frame ------------------------------ */
 
     /**
-     * The tab's entry point: the choice of the two banks (CBK1), or the
-     * commercial bank's Overview or the page behind it the player was on, or
-     * a page of the central bank. Named for the shell, which calls it from
-     * the rail, the inbox and the summary panel.
+     * The tab's entry point: the place the switch is on (`side`), which is the commercial bank's Overview or the page behind it the
+     * player was on until another is picked, the central bank's pages or the bond market (UX22; the tab opened on a choice of the two
+     * banks until then). Named for the shell, which calls it from the rail, the inbox and the summary panel.
      */
     void showBankMenu() {
         // Kept (KP5): the page is drawn over last time's nodes when the same screen is redrawn; the rail's own tab arrives afresh.
@@ -264,6 +273,14 @@ final class BankScreen {
             javafx.application.Platform.runLater(() -> {
                 Node n = targets.get(target);
                 if (n == null || body == null) return;
+                // The window the page scrolls in is what is left under the frame (frameOver), and the switch of places made the frame taller: the
+                // scene is laid out until that window is what it will be, so the offset is worked out against it and the card is where the door said.
+                if (body.getScene() != null) {
+                    for (int i = 0; i < 2; i++) {
+                        body.getScene().getRoot().applyCss();
+                        body.getScene().getRoot().layout();
+                    }
+                }
                 body.applyCss();
                 body.layout();
                 scrollTo(n);
@@ -273,7 +290,7 @@ final class BankScreen {
 
     /**
      * The page itself, put in the window through setPage(): what keepMenu runs as a kept draw from the pool, and
-     * what KeptBench runs kept and built new for KeptCheck - the choice of the two banks when `side` is null, the page of
+     * what KeptBench runs kept and built new for KeptCheck - the bond market when `side` is BONDS (UX22), the page of
      * the central bank `central.page` names when it is CENTRAL (CBK1), else the commercial bank's Overview, or the page
      * `bankPage` names, in the view `ui.sectorScreen.statementView` names on Profit and Balance sheet. What the show
      * method did before the draw (the page known, the door targets cleared, the month's first draw told) is done here,
@@ -292,7 +309,7 @@ final class BankScreen {
 
         // The panel and the wide page share no node, nor do two pages, nor the two views of one: each is a scope of its own (KP5, UX12), so
         // another page opens at its top, and a month's redraw of the same one keeps every node and the scroll.
-        String key = side == null ? "choice" : CENTRAL.equals(side) ? "central/" + central.page
+        String key = BONDS.equals(side) ? "bonds" : CENTRAL.equals(side) ? "central/" + central.page
                 : (bankArea == null ? OVERVIEW : bankPage) + (switched() && ui.sectorScreen.statementView ? "/statement" : "/summary");
         if (ui.narrowNow()) {
             Kept.scope("panel/" + key, () -> panel.draw(fresh));
@@ -305,13 +322,16 @@ final class BankScreen {
                 sections(p, fresh);
                 return p;
             });
-            VBox frame = Kept.column(Palette.GAP, Kept.scope("head", CENTRAL.equals(side) ? central::head : this::head));
+            // The switch of the three places stands under the head on every page of the tab (UX22).
+            VBox frame = Kept.column(Palette.GAP, Kept.scope("head", CENTRAL.equals(side) ? central::head : this::head), Kept.scope("places", this::placeSwitch));
             if (CENTRAL.equals(side)) {
                 frame.getChildren().add(Kept.scope("strip", central::strip));
                 Node books = central.bookTabs();
                 if (books != null) frame.getChildren().add(books);
                 frame.getChildren().add(Kept.scope("figures", central::figuresWide));
-            } else if (side != null) {
+            } else if (BONDS.equals(side)) {
+                frame.getChildren().add(Kept.scope("figures", () -> ui.financesScreen.figureBar(FinanceFigures.bonds(ui.game))));
+            } else {
                 frame.getChildren().add(Kept.scope("strip", () -> StatementView.stripWithSwitch(
                         chipStrip(CHIPS, CHIP_ICONS, bankArea == null ? OVERVIEW : bankPage, Palette.SIZE_LABEL, this::pick),
                         switched() ? ui.sectorScreen.statementView : null, this::pickView)));
@@ -326,14 +346,18 @@ final class BankScreen {
 
     /** The page open, in the panel's column or the wide page's: what must be acted on first, then its own. */
     void sections(VBox p, boolean fresh) {
+        if (BONDS.equals(side)) {
+            bondsPage(p);
+            return;
+        }
+        // A page of the bank docks what it docks itself (UX22): a card the page before it docked is not left standing.
+        if (ui.frame != null) ui.frame.dock.hide();
         if (CENTRAL.equals(side)) {
             central.page(p);
             return;
         }
         p.getChildren().addAll(actionCards());
-        if (side == null) {
-            choicePage(p);
-        } else if (bankArea == null) {
+        if (bankArea == null) {
             overviewPage(p, fresh);
         } else {
             boolean formal = switched() && ui.sectorScreen.statementView;
@@ -507,15 +531,21 @@ final class BankScreen {
         showBankMenu();
     }
 
-    /** The choice of the two banks, at its top (CBK1): the rail's bank icon, and "Bank" in either bank's head. */
-    void openChoice() {
-        side = null;
-        ui.innerScrollAt.remove("showBankMenu:body");
-        toTop();
+    /**
+     * The bond market, the switch's third place (UX22): at its top coming from another place, and where it stands (a bond picked
+     * from its list, a box typed in) when the market is on show, so the page keeps its scroll.
+     */
+    void openBonds() {
+        boolean there = BONDS.equals(side);
+        side = BONDS;
+        if (!there) {
+            ui.innerScrollAt.remove("showBankMenu:body");
+            toTop();
+        }
         showBankMenu();
     }
 
-    /** One page of the central bank, at its top (CBK1): a chip, a door on the choice or on its Overview. */
+    /** One page of the central bank, at its top (CBK1): a chip, the switch, a door on its Overview. */
     void openCentral(String page) { openCentral(page, null); }
 
     /** ...scrolled to a card on it: a dial's, for a door that names one (UX12). */
@@ -608,33 +638,30 @@ final class BankScreen {
         return LEAD_INFO;
     }
 
-    /** The choice's (i) (CBK1): what the two banks are, and that a card opens one. */
-    static final String CHOICE_INFO = "The city has two banks. The commercial bank takes the city's deposits and lends "
-            + "them out, at rates built on the policy rate. The central bank makes the city's money - the reserves the "
-            + "commercial bank keeps with it and the currency in circulation - lends it at the window, advances it to "
-            + "the treasury and holds the city's paper. A card opens a bank's pages.";
+    /** The bond market's (i) (UX22): what the market is, and whose paper it is. */
+    static final String BONDS_INFO = "The businesses' bonds: every issue, who holds it, and its order book. Not the city's paper - "
+            + "that is Finances'. A business sells a bond when the book would take it for no more than the bank's loan costs; "
+            + "the bonds and the bank's loans are the two kinds of business debt. A bond picked has its book beside the panel.";
 
     /**
-     * The head: "Bank" with the money blue's swatch on the choice of the two
-     * banks; on the commercial bank (CBK1) "Bank › Commercial bank", the first
-     * word a way back to the choice and, on a page behind its Overview, the
-     * second a way back to the Overview; at its right the two doors - the
-     * policy rate (the central bank's dials, UX12) and the treasury's
-     * setting for a failed bank (Finances, WHEN THE BANK FAILS).
+     * The head: "Bank" with the money blue's swatch, a way back to the commercial bank's Overview, and the place the switch is on -
+     * "Bank › The commercial bank", whose second word is a way back to the Overview on a page behind it, or "Bank › The bond market";
+     * at the commercial bank's right the two doors - the policy rate (the central bank's dials, UX12) and the treasury's setting for
+     * a failed bank (Finances, WHEN THE BANK FAILS). The central bank's own head is CentralBankScreen's.
      */
     HBox head() {
+        if (BONDS.equals(side)) return pageHeadTo("Bank", Palette.MONEY, this::openOverview, BONDS, null, pageSaid());
         Label policy = central.dialsDoor(), fails = failsDoor();
-        if (side == null) return pageHead("Bank", Palette.MONEY, null, null, CHOICE_INFO, policy, fails);
-        return pageHeadTo("Bank", Palette.MONEY, this::openChoice, COMMERCIAL,
+        return pageHeadTo("Bank", Palette.MONEY, this::openOverview, COMMERCIAL,
                 bankArea == null ? null : this::openOverview, pageSaid(), policy, fails);
     }
 
     /** The door to the treasury's setting for a failed bank. */
     Label failsDoor() { return door("When it fails", Palette.ACCENT, () -> ui.financesScreen.open(null, null, FinancesScreen.RESCUE)); }
 
-    /** The open page's (i): the choice's, the central bank's page's, the Overview's lead or the commercial bank's page's. */
+    /** The open page's (i): the bond market's, the central bank's page's, the Overview's lead or the commercial bank's page's. */
     String pageSaid() {
-        return side == null ? CHOICE_INFO : CENTRAL.equals(side) ? CentralBankScreen.pageInfo(central.page)
+        return BONDS.equals(side) ? BONDS_INFO : CENTRAL.equals(side) ? CentralBankScreen.pageInfo(central.page)
                 : bankArea == null ? LEAD_INFO : pageInfo(bankPage);
     }
 
@@ -654,50 +681,86 @@ final class BankScreen {
     }
 
     /* =====================================================================
-       THE CHOICE (CBK1, 2026-11-26)
+       THE BANK'S SWITCH (UX22; mockups 5, 7 and 12 of study UX19C)
 
-       Which bank? The tab opens on the two side by side, a card each, the
-       whole card a door and a pill at its foot: the commercial bank in a
-       sentence and the four figures its Overview's scorecard leads with;
-       the central bank as the six figures at the top of its own pages, the
-       ones in danger in the danger's colour (UX12). Every figure is the
-       getter its own pages read.
+       Which place of the Bank? The tab opens on the commercial bank and, at
+       the top of every page of the tab, a switch of three places - the
+       commercial bank, the central bank and the bond market (moved here from
+       Finances, where it stood beside the city's own paper) - takes the
+       player to the one pressed, at its first page. Its choice is `side`, a
+       field of this screen, so a redraw of the clock keeps it; each cell is
+       a scope of its own, so the month sets its look on the nodes on show.
+       The two banks' choice page, a click between the tab and either bank,
+       is gone.
        ===================================================================== */
 
-    /** The choice: the two banks in equal columns, as tall as each other, the pill of each at its card's foot; one under the other in the panel (UX12). */
-    void choicePage(VBox page) {
-        List<VBox> two = List.of(Kept.scope("commercial", this::commercialChoice), Kept.scope("central", this::centralChoice));
-        page.getChildren().add(PanelPieces.cards(ui.narrowNow(), 2, two));
-    }
-
-    /** The commercial bank's card: its state as the Overview's banner says it, and four figures of the scorecard's; a click opens its Overview. */
-    VBox commercialChoice() {
-        Bank bank = ui.game.getBank();
-        HBox head = cardHead(Icons.BANK, Palette.MONEY, "THE COMMERCIAL BANK", null, chip(stanceNow(bank), stanceTone(bank)));
-        String capital = bank.isInsolvent() ? "failed" : capitalFigure(bank) + " against " + share1(bank.bindingTarget());
-        Region foot = Kept.region();
-        VBox.setVgrow(foot, Priority.ALWAYS);
-        return doorCard(this::openOverview, head, line(statusNow(bank)),
-                cardLine("Capital, against its target", capital, stanceTone(bank)),
-                cardLine("Its profit this month", m(bank.getNetIncome()), Danger.profit(bank, bank.getNetIncome())),
-                cardLine("What it has lent", m(bank.getBook()), null),
-                cardLine("What is banked with it", m(bank.getDeposits()), null),
-                foot, doorPill("Open the commercial bank", Icons.BANK, Palette.MONEY, this::openOverview));
-    }
-
-    /** The central bank's card: its six figures as lines, the ones in danger in the danger's colour; a click opens its Overview. */
-    VBox centralChoice() {
-        HBox head = cardHead(Icons.BANKNOTE, Palette.MONEY, "THE CENTRAL BANK", null, null);
-        Region foot = Kept.region();
-        VBox.setVgrow(foot, Priority.ALWAYS);
-        List<Node> rows = new ArrayList<>();
-        rows.add(head);
-        for (PanelPieces.Figure f : central.figures()) {
-            rows.add(Kept.scope(f.label(), () -> cardLine(f.label() + ", " + f.note(), f.value(), f.tone())));
+    /** The switch: the three places in equal cells on one ground, the one the tab is on raised, each with its icon. */
+    HBox placeSwitch() {
+        HBox strip = Kept.row(2);
+        List<Node> cells = new ArrayList<>();
+        for (int i = 0; i < PLACES.length; i++) {
+            String name = PLACES[i], svg = PLACE_ICONS[i];
+            cells.add(Kept.scope(name, () -> placeCell(name, svg, name.equals(side))));
         }
-        rows.add(foot);
-        rows.add(doorPill("Open the central bank", Icons.BANKNOTE, Palette.MONEY, () -> openCentral(CentralBankScreen.OVERVIEW)));
-        return doorCard(() -> openCentral(CentralBankScreen.OVERVIEW), rows.toArray(new Node[0]));
+        Kept.set(strip.getChildren(), cells);
+        strip.setAlignment(Pos.CENTER_LEFT);
+        strip.setMaxWidth(Double.MAX_VALUE);
+        strip.setStyle("-fx-padding: 2; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: "
+                + Palette.EDGE + ";");
+        return strip;
+    }
+
+    /** One place of the switch: its icon and its name, lit while the tab is on it. */
+    private Button placeCell(String name, String svg, boolean on) {
+        Button b = Kept.of(Button.class, Button::new);
+        b.setText(name);
+        // The icon is handed over where the cell is made (KP1): a kept cell handed its own icon again is not stripped of it and given it back.
+        Node graphic = icon(svg, on ? Palette.ACCENT : Palette.TEXT_LABEL, 14);
+        if (b.getGraphic() != graphic) b.setGraphic(graphic);
+        b.setGraphicTextGap(6);
+        b.setMinWidth(Region.USE_PREF_SIZE);
+        b.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(b, Priority.ALWAYS);
+        String rest = Palette.words(Palette.SIZE_LABEL, on ? Palette.TEXT_HEAD : Palette.TEXT_LABEL)
+                + " -fx-padding: 5 10 5 10; -fx-background-radius: 6; -fx-border-radius: 6; -fx-background-insets: 0; -fx-cursor: hand; -fx-border-color: "
+                + (on ? Palette.ACCENT : "transparent") + "; -fx-background-color: ";
+        String lies = on ? Palette.CONTROL_EDGE : "transparent";
+        b.setStyle(rest + (b.isHover() && !on ? Palette.CONTROL : lies) + ";");
+        Kept.give(b.onMouseEnteredProperty(), e -> b.setStyle(rest + (on ? lies : Palette.CONTROL) + ";"));
+        Kept.give(b.onMouseExitedProperty(), e -> b.setStyle(rest + lies + ";"));
+        Kept.give(b.onActionProperty(), e -> pickPlace(name));
+        return b;
+    }
+
+    /** A place of the switch picked: its first page, at its top. */
+    void pickPlace(String name) {
+        if (BONDS.equals(name)) openBonds();
+        else if (CENTRAL.equals(name)) openCentral(CentralBankScreen.OVERVIEW);
+        else openOverview();
+    }
+
+    /* =====================================================================
+       THE BOND MARKET (UX22; moved from Finances)
+
+       The businesses' bonds beside their loans, half of what they owe each:
+       every issue, who holds it, a bond's book docked beside the panel. The
+       drawing is FinancesScreen's (bondMarketPage), too entangled with its
+       cards, its tables' folds and its boxes to move whole; this tab calls it
+       and draws the page's head from the same figures it had there
+       (FinanceFigures.bonds), the page's own redraws being this tab's.
+       ===================================================================== */
+
+    /** The bond market's page, in the panel's column or the wide page's. */
+    void bondsPage(VBox p) { ui.financesScreen.bondMarketPage(p); }
+
+    /** The bond market's four figures as the panel's cells (FinanceFigures.bonds, the head of the page where it stood in Finances). */
+    List<PanelPieces.Figure> bondFigures() {
+        List<PanelPieces.Figure> out = new ArrayList<>();
+        for (FinanceFigures.Fig f : FinanceFigures.bonds(ui.game)) {
+            PanelPieces.Figure cell = PanelPieces.Figure.of(f.label(), f.value(), f.tone(), f.note());
+            out.add(f.panelTip() != null ? cell.to(f.panelTip(), null) : cell);
+        }
+        return out;
     }
 
     /* ------------------------------ the stance ------------------------------ */
@@ -897,8 +960,8 @@ final class BankScreen {
     static final String NOT_OPEN = "The bank opens with the first month", NO_BANK = "There is no bank in this city", FAILED = "The bank has failed",
             ASKS = "The bank asks the city for capital", SPLIT = "Its two parts do not add up to its equity", RESIDUAL = "Its lines do not add up";
 
-    /** Whether the page open draws the action cards whole: the choice and the Overview, where a notice and an alert land, and Capital & owners, which measures them. */
-    boolean actsWhole() { return side == null || bankArea == null || CAPITAL.equals(bankPage); }
+    /** Whether the page open draws the action cards whole: the Overview, where a notice and an alert land, and Capital & owners, which measures them. */
+    boolean actsWhole() { return bankArea == null || CAPITAL.equals(bankPage); }
 
     /** One of the action cards: whole where the page open draws them, a line with its door everywhere else (UX12). */
     private void act(List<Node> out, String key, String svg, String tone, String title, Runnable go, Supplier<VBox> card) {

@@ -32,8 +32,8 @@ import static ham.citybuildersim.ui.Pieces.*;
  * far people trust it, the real rate and what the rule would set); its books (its income, its balance sheet, and its money: what it
  * made and destroyed, M0 in its parts against M2, the vault, the gold); its Holdings (the city's paper by when each piece matures,
  * at face and at market, what it bought and sold, and what the holdings take off the curve); and its History. BankScreen owns it: it
- * is drawn inside BankScreen's frame and kept pool, in the panel (BankPanel) and wide, reached through the tab's choice of the two
- * banks (BankScreen.choicePage()) or the rail's bank icon.
+ * is drawn inside BankScreen's frame and kept pool, in the panel (BankPanel) and wide, reached through the second place of the Bank's switch
+ * (BankScreen.placeSwitch(), UX22; the choice of the two banks until then).
  *
  * <p>WHY. Jerus, 2026-11-26: "when you click bank you have two options, the commercial bank, and the central bank ... give
  * both the banks proper statements, aka ability to not only view summary but also the statements same way the other
@@ -70,8 +70,8 @@ final class CentralBankScreen {
     /* =====================================================================
        THE FRAME (CBK1, 2026-11-26; its six pages and its figures UX12)
 
-       The head ("Bank › Central bank", the first word a way back to the
-       choice, the second a way back to its Overview from a page) with the
+       The head ("Bank › The central bank", the first word a way back to the
+       commercial bank's Overview, the second a way back to its Overview from a page) with the
        door to its dials; the pages as chips, Overview first; its six figures.
        ===================================================================== */
 
@@ -162,9 +162,9 @@ final class CentralBankScreen {
         };
     }
 
-    /** The head: "Bank › Central bank", at its right the door to its dials. */
+    /** The head: "Bank › The central bank", at its right the door to its dials. */
     HBox head() {
-        return pageHeadTo("Bank", Palette.MONEY, bank::openChoice, BankScreen.CENTRAL,
+        return pageHeadTo("Bank", Palette.MONEY, bank::openOverview, BankScreen.CENTRAL,
                 OVERVIEW.equals(page) ? null : () -> bank.openCentral(OVERVIEW), pageInfo(page), dialsDoor());
     }
 
@@ -813,6 +813,7 @@ final class CentralBankScreen {
        statement; M0 as reserves and currency against M2 and its multiple; the
        vault and the gold, each only once it has something; and what it has
        made, destroyed, printed for the treasury and remitted since founding.
+       UX22 moved Finances' Money page here: what the public holds as a bar of M2's parts, and M2 and M0 as a chart.
        Every figure a getter; the multiple is CentralBankStatements.m2OverM0().
        ===================================================================== */
 
@@ -835,6 +836,12 @@ final class CentralBankScreen {
         List<VBox> cards = new ArrayList<>();
         cards.add(Kept.scope("parts", () -> partsCard(cb)));
         cards.add(Kept.scope("m2", () -> againstM2Card(cb)));
+        cards.add(Kept.scope("public", () -> publicCard(cb)));
+        // Finances' Money page had M2 and M0 as a chart (UX22: it is drawn here, as History's is); a city too young to have a history draws none.
+        if (hasHistory()) {
+            HistorySave h = ui.game.getHistorySave();
+            chart(cards, "m2 chart", "M2 AND M0", h, new String[] {"m2", "m0"}, new String[] {"M2", "M0"}, new String[] {Palette.ACCENT, Palette.PEOPLE}, "money", narrow);
+        }
         if (something(cb.getVault()) || something(cb.getDollarsBoughtLifetime()) || something(cb.vaultSpent())) {
             cards.add(Kept.parkedScope("vault", () -> vaultCard(cb, ledger)));
         }
@@ -877,6 +884,37 @@ final class CentralBankScreen {
                 cardLine("M0: what the central bank has made", m(cb.m0()), null),
                 cardLine("M2 for each dollar of M0", timesWords(times), null),
                 cardLine("M0 moved by, this month", mv(cb.getM0Moved()), null));
+    }
+
+    /* ----- what the public holds (UX22, from Finances' Money) ----- */
+
+    /** WHAT THE PUBLIC HOLDS - M2: M2 as a bar of its four parts and a line each, the households', the businesses' and the world's deposits and the currency (the card Finances' Money page had). */
+    private VBox publicCard(CentralBank cb) {
+        Game g = ui.game;
+        double[] held = {g.getHouseholdDeposits(), g.getSectorDeposits(), g.getBank().getForeignDeposits(), cb.getCurrency()};
+        String[] names = {"Households' deposits", "Businesses' deposits", "Money from abroad on deposit", "Currency"};
+        String[] keys = {"households", "businesses", "from abroad", "currency"};
+        String[] colours = {Palette.PEOPLE, Palette.BUSINESS, Palette.ORE, Palette.MONEY_LIGHT};
+        List<Node> rows = new ArrayList<>();
+        rows.add(cardHead(Icons.FINANCES, Palette.MONEY, "WHAT THE PUBLIC HOLDS - M2", FinancesScreen.M2_INFO, null));
+        rows.add(cardLine("M2: what the public holds", m(g.getM2()), null));
+        rows.add(segmentBar(List.of(FinancesScreen.seg(held[0], colours[0], "the households' deposits " + m(held[0])),
+                FinancesScreen.seg(held[1], colours[1], "the businesses' deposits " + m(held[1])),
+                FinancesScreen.seg(held[2], colours[2], "money from abroad on deposit " + m(held[2])),
+                FinancesScreen.seg(held[3], colours[3], "currency " + m(held[3]))), 0, null, 0, 14));
+        rows.add(Kept.scope("keys", () -> {
+            Node[] swatches = new Node[keys.length];
+            for (int i = 0; i < keys.length; i++) {
+                final int at = i;
+                swatches[at] = Kept.scope("key:" + keys[at], () -> keySwatch(colours[at], keys[at] + " " + m(held[at])));
+            }
+            return FinancesScreen.keyRow(swatches);
+        }));
+        for (int i = 0; i < names.length; i++) {
+            final int at = i;
+            rows.add(Kept.scope(names[at], () -> cardLine(names[at], m(held[at]), null)));
+        }
+        return card(rows.toArray(new Node[0]));
     }
 
     /** THE VAULT: the foreign reserves at today's rate, how much of it is money this bank made, and what defending the currency has spent. */

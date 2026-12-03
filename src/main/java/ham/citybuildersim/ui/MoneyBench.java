@@ -55,9 +55,9 @@ public final class MoneyBench {
         frame = new FrameBench(g);
     }
 
-    /** Every page of the two tabs: the choice, the commercial bank's (its two with a Statement, both ways), the central bank's, Trade's, and the first partner's. */
+    /** Every page of the two tabs: the Bank's bond market, the commercial bank's (its two with a Statement, both ways), the central bank's, Trade's, and the first partner's. */
     public List<String> pages() {
-        List<String> out = new ArrayList<>(List.of("bank", "bank/" + BankScreen.OVERVIEW));
+        List<String> out = new ArrayList<>(List.of("bonds", "bank/" + BankScreen.OVERVIEW));
         for (String p : BankScreen.BANK_PAGE_NAMES) out.add("bank/" + p);
         out.add("bank/Profit/statement");
         out.add("bank/Balance sheet/statement");
@@ -87,9 +87,10 @@ public final class MoneyBench {
         act(() -> {
             frame.ui.frame.file();
             switch (at[0]) {
+                case "bonds" -> frame.ui.bankScreen.openBonds();
                 case "bank" -> {
                     frame.ui.sectorScreen.statementView = at.length == 3;
-                    if (at.length == 1) frame.ui.bankScreen.openChoice();
+                    if (at.length == 1) frame.ui.bankScreen.openBonds();
                     else if (BankScreen.OVERVIEW.equals(at[1])) frame.ui.bankScreen.openOverview();
                     else frame.ui.bankScreen.openPage(at[1]);
                 }
@@ -163,7 +164,7 @@ public final class MoneyBench {
     public String bankAt() throws Exception {
         return FollowBench.fx(() -> {
             BankScreen s = frame.ui.bankScreen;
-            return s.side == null ? "bank" : BankScreen.CENTRAL.equals(s.side) ? "central/" + s.central.page
+            return BankScreen.BONDS.equals(s.side) ? "bonds" : BankScreen.CENTRAL.equals(s.side) ? "central/" + s.central.page
                     : "bank/" + (s.bankArea == null ? BankScreen.OVERVIEW : s.bankPage);
         });
     }
@@ -465,6 +466,106 @@ public final class MoneyBench {
         }));
         return done[0];
     }
+
+    /* ----- the Bank's switch and the bond market (UX22) ----- */
+
+    /** The switch's three places, in its order, and the dock the bond market shows a bond's book under. */
+    public static final List<String> PLACES = List.of(BankScreen.PLACES);
+    public static final String COMMERCIAL = BankScreen.COMMERCIAL, CENTRAL = BankScreen.CENTRAL, BONDS = BankScreen.BONDS, BOND_DOCK = FinancesScreen.BOND_DOCK;
+
+    /** What the tab is on when it is first opened, the rail's way: the screen's own start. */
+    public String tabOpensOn() throws Exception { return FollowBench.fx(() -> new BankScreen(frame.ui).side); }
+
+    /** A place of the Bank's switch pressed by its name; false with none. */
+    public boolean pickPlace(String name) throws Exception {
+        boolean[] done = {false};
+        act(() -> every(frame.ui.frame.sheet, n -> {
+            if (done[0] || !(n instanceof Button k) || !name.equals(k.getText())) return;
+            done[0] = true;
+            k.fire();
+        }));
+        return done[0];
+    }
+
+    /** A bond picked from the bond market, as a click on its row would (the page redraws). */
+    public void pickBond(int id) throws Exception { act(() -> frame.ui.financesScreen.openBondBook(id)); }
+
+    /** The bond picked put back, as the book's close mark does: none picked, nothing asked for. */
+    public void closeBook() throws Exception { act(() -> frame.ui.financesScreen.closeBondBook()); }
+
+    /** What the bond market's box was asked for, as the page holds it. */
+    public String asked() throws Exception { return FollowBench.fx(() -> frame.ui.financesScreen.bondAsked); }
+
+    /** The Finances hub opened. */
+    public void hub() throws Exception { act(() -> frame.ui.financesScreen.open(null, null, null)); }
+
+    /** The page whose cards are docked beside the panel, or null with none on show. */
+    public String docked() throws Exception { return FollowBench.fx(() -> frame.ui.frame.dock.showing() ? frame.ui.frame.dock.page() : null); }
+
+    /** Every word of the docked cards. */
+    public List<String> dockedWords() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            if (frame.ui.frame.dock.showing()) every(frame.ui.frame.dock.box, n -> { if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText()); });
+            return out;
+        });
+    }
+
+    /** The businesses with a bond out, largest first as the market lists them, and every bond by the name its row has. */
+    public List<String> issuers() {
+        List<String> out = new ArrayList<>();
+        for (ham.citybuildersim.BondMarket.Issuer is : g.getBondMarket().byIssuer()) out.add(is.issuer());
+        return out;
+    }
+
+    public List<String> bondNames() {
+        List<String> out = new ArrayList<>();
+        for (ham.citybuildersim.CorporateBond bond : g.getBondMarket().getBonds()) out.add(FinanceSheets.bondName(bond));
+        return out;
+    }
+
+    /** The bond that is owed most, by its number, and its name as its book's title says it. */
+    public int largestBond() {
+        ham.citybuildersim.CorporateBond most = null;
+        for (ham.citybuildersim.CorporateBond bond : g.getBondMarket().getBonds()) if (most == null || bond.face() > most.face()) most = bond;
+        return most.id();
+    }
+
+    public String bondTitle(int id) { return FinanceSheets.bondName(g.getBondMarket().bond(id)).toUpperCase(java.util.Locale.ROOT); }
+
+    /** Every word of the page under the Bank's switch, in order: its figures, its chips and its cards, without the head and the switch's own three names. */
+    public List<String> pageWords() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            boolean[] below = {false};
+            every(frame.ui.frame.sheet, n -> {
+                if (!(n instanceof Labeled l) || l.getText() == null || l.getText().isBlank()) return;
+                if (below[0]) out.add(l.getText());
+                else below[0] = n instanceof Button && BankScreen.PLACES[BankScreen.PLACES.length - 1].equals(l.getText());
+            });
+            return out;
+        });
+    }
+
+    /** Where a dial's card stands against its page's window, for a failing check to say: the card's top, the window's top and bottom (scene px) and how far it is scrolled. */
+    public String dialWhere(String key) throws Exception {
+        return FollowBench.fx(() -> {
+            Node card = frame.ui.bankScreen.targets.get(key);
+            ScrollPane sp = frame.ui.bankScreen.body;
+            if (card == null || sp == null || card.getScene() == null) return "no card on show";
+            Bounds c = card.localToScene(card.getLayoutBounds()), v = sp.localToScene(sp.getLayoutBounds());
+            return String.format("card top %.0f, window %.0f to %.0f, scrolled %.3f", c.getMinY(), v.getMinY(), v.getMaxY(), sp.getVvalue());
+        });
+    }
+
+    private FinancesBench desk;
+
+    /** The tables, boxes and figures of the page on show read as Finances' were: FinancesBench over this bench's own window (the bond market's, UX22). */
+    public FinancesBench desk() throws Exception {
+        if (desk == null) desk = new FinancesBench(frame, g);
+        return desk;
+    }
+
 
     /** The lines of the page that have an "Open wide" beside them. */
     public List<String> wideLines() throws Exception {

@@ -1,4 +1,4 @@
-# Frame.java - 800 lines · 37 methods · 8 constants · interface
+# Frame.java - 802 lines · 37 methods · 8 constants · interface
 
 `ham/citybuildersim/ui/Frame.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -25,7 +25,7 @@
 > crumb lands on its level through the screens' own open methods, so no page changed; the page under a crumb keeps its
 > scroll when you come back to it.
 
-**Uses:** [Kept](Kept.md) (30), [Palette](Palette.md) (29), [Icons](Icons.md) (10), [MapView](MapView.md) (9), [Pieces](Pieces.md) (8), [AlertRow](AlertRow.md) (6), [BankScreen](BankScreen.md) (5), [AlertsScreen](AlertsScreen.md) (4), [BuildScreen](BuildScreen.md) (4), [UserInterface](UserInterface.md) (4), [SectorScreen](SectorScreen.md) (4), [FinancesScreen](FinancesScreen.md) (4), [ServicesScreen](ServicesScreen.md) (3), [TradeScreen](TradeScreen.md) (3), [NeedsBar](NeedsBar.md) (2), [PageDock](PageDock.md) (2), [BorrowTicket](BorrowTicket.md) (2), [MapCards](MapCards.md) (2), [BottomConsole](BottomConsole.md) (2), [BorrowScreen](BorrowScreen.md) (2), [GamePrefs](GamePrefs.md) (2), [ConstructionScreen](ConstructionScreen.md) (2), [InfrastructureScreen](InfrastructureScreen.md) (2), [GovernmentScreen](GovernmentScreen.md) (2), [PolicyScreen](PolicyScreen.md) (2), [Sector](Sector.md) (1), [CentralBankScreen](CentralBankScreen.md) (1), [Alerts](Alerts.md) (1)
+**Uses:** [Kept](Kept.md) (30), [Palette](Palette.md) (29), [Icons](Icons.md) (10), [MapView](MapView.md) (9), [Pieces](Pieces.md) (8), [BankScreen](BankScreen.md) (7), [AlertRow](AlertRow.md) (6), [AlertsScreen](AlertsScreen.md) (4), [BuildScreen](BuildScreen.md) (4), [UserInterface](UserInterface.md) (4), [SectorScreen](SectorScreen.md) (4), [FinancesScreen](FinancesScreen.md) (4), [ServicesScreen](ServicesScreen.md) (3), [TradeScreen](TradeScreen.md) (3), [NeedsBar](NeedsBar.md) (2), [PageDock](PageDock.md) (2), [BorrowTicket](BorrowTicket.md) (2), [MapCards](MapCards.md) (2), [BottomConsole](BottomConsole.md) (2), [BorrowScreen](BorrowScreen.md) (2), [GamePrefs](GamePrefs.md) (2), [ConstructionScreen](ConstructionScreen.md) (2), [InfrastructureScreen](InfrastructureScreen.md) (2), [GovernmentScreen](GovernmentScreen.md) (2), [PolicyScreen](PolicyScreen.md) (2), [Sector](Sector.md) (1), [CentralBankScreen](CentralBankScreen.md) (1), [Alerts](Alerts.md) (1)
 
 **Used by (21):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [BorrowTicket](BorrowTicket.md), [BottomConsole](BottomConsole.md), [ConsoleBench](ConsoleBench.md), [FollowBench](FollowBench.md), [FrameBench](FrameBench.md), [HarbourRenders](HarbourRenders.md), [JavaScan](JavaScan.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [OpeningBench](OpeningBench.md), [PageDock](PageDock.md), [PanelBench](PanelBench.md), [PanelPieces](PanelPieces.md), [ReplayMode](ReplayMode.md), [UserInterface](UserInterface.md)
 
@@ -36,8 +36,8 @@
 | 222 | · the layers |
 | 358 | · going places |
 | 533 | · the path |
-| 689 | · the path line, drawn kept |
-| 774 | · the zoom, made once |
+| 691 | · the path line, drawn kept |
+| 776 | · the zoom, made once |
 
 ## Constants
 
@@ -87,7 +87,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 50 | 751 | **type** `final class Frame` | The window's frame (UX2): the city's map as the ground of every screen, and the page laid over it - in the panel, {@link #PANEL_WIDTH} px beside the rail, or in the wide sheet from the rail to the map's gutter - with ... |
+| 50 | 753 | **type** `final class Frame` | The window's frame (UX2): the city's map as the ground of every screen, and the page laid over it - in the panel, {@link #PANEL_WIDTH} px beside the rail, or in the wide sheet from the rail to the map's gutter - with ... |
 | 112 | 1 | `boolean narrowPage()` | Whether the page on show has a narrow form: its screen is one of {@link #narrow}, or it is Finances on Borrow (UX15). |
 | 115 | 3 | `boolean borrowing()` | Whether the page on show is the borrow screen. |
 | 120 | 1 | `boolean inPanel()` | Whether the page on show is drawn in the panel, so in its narrow form: the sheet is laid before the page is drawn. |
@@ -128,27 +128,27 @@
 | 518 | 4 | `static double scrollPx(ScrollPane page)` |  |
 | 523 | 9 | `private void restore(double px)` |  |
 
-### the path (lines 533-688)
+### the path (lines 533-690)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 539 | 1 | **type** `record Crumb(String words, String key, Runnable go)` | One level of the path: its words, its key (the state it lands on), and the hand that opens it, or null for the page's own last level where nothing else opens it. |
 | 542 | 9 | `static Crumb parent(List<Crumb> path)` | The parent of the page on show: the nearest level above it that lands somewhere else, or null at the top. |
 | 552 | 3 | `private static String key(List<Crumb> path)` |  |
-| 560 | 128 | `List<Crumb> path()` | The path to the page on show, read from the screens' fields: the rail's area, then its levels as the page's own chips name them. |
+| 560 | 130 | `List<Crumb> path()` | The path to the page on show, read from the screens' fields: the rail's area, then its levels as the page's own chips name them. |
 
-### the path line, drawn kept (lines 689-773)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 691 | 42 | `private void drawPath()` |  |
-| 735 | 22 | `private HBox crumb(Crumb c, boolean separated, boolean last, boolean link)` | One crumb: a separator before it but the first, its words as a link to its level, the page's own in the heading's colour. |
-| 759 | 14 | `private Label button(String svg, String words, String tip, Runnable go)` | A button of the path line: an outline icon, its words if any, its tip, and what it does. |
-
-### the zoom, made once (lines 774-800)
+### the path line, drawn kept (lines 691-775)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 776 | 16 | `private static Label zoomButton(String svg, String tip)` |  |
-| 794 | 6 | `private void lightLegendDoor(boolean out)` | The legend's door lit while the legend is out. |
+| 693 | 42 | `private void drawPath()` |  |
+| 737 | 22 | `private HBox crumb(Crumb c, boolean separated, boolean last, boolean link)` | One crumb: a separator before it but the first, its words as a link to its level, the page's own in the heading's colour. |
+| 761 | 14 | `private Label button(String svg, String words, String tip, Runnable go)` | A button of the path line: an outline icon, its words if any, its tip, and what it does. |
+
+### the zoom, made once (lines 776-802)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 778 | 16 | `private static Label zoomButton(String svg, String tip)` |  |
+| 796 | 6 | `private void lightLegendDoor(boolean out)` | The legend's door lit while the legend is out. |
 

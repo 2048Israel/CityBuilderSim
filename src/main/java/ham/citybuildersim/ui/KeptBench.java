@@ -3280,7 +3280,7 @@ public final class KeptBench {
     }
 
     /**
-     * The Bank tab on its other sides as a Page, as the screen draws it from its pool (CBK1): the choice of the two banks when `page`
+     * The Bank tab on its other places as a Page, as the screen draws it from its pool (CBK1; UX22): the bond market when `page`
      * is null, else the central bank's page `page` names (one of centralPages()), with nothing opened on its statements.
      */
     public Page central(String name, String page) {
@@ -3289,7 +3289,7 @@ public final class KeptBench {
             s.forget();
             s.central.openLines.clear();
             s.openLines.clear();
-            if (page == null) bankChoice();
+            if (page == null) bankBonds();
             else centralOpen(page);
         });
     }
@@ -3299,9 +3299,9 @@ public final class KeptBench {
         ui.bankScreen.openCentral(page);
     }
 
-    /** The Bank's choice of the two banks picked, as a click on "Bank" in a bank's head would: the choice at its top (BankScreen.openChoice). */
-    public void bankChoicePick() {
-        ui.bankScreen.openChoice();
+    /** "Bank" in a bank's head picked, as a click on it would: the commercial bank's Overview at its top (BankScreen.openOverview; the choice of the two banks until UX22). */
+    public void bankHomePick() {
+        ui.bankScreen.openOverview();
     }
 
     /** The six pages behind the Overview, in the chip strip's order. */
@@ -3323,9 +3323,9 @@ public final class KeptBench {
         ui.sectorScreen.statementView = statement;
     }
 
-    /** The Bank tab on its choice of the two banks, as the rail's icon would put it (the next draw shows it). */
-    public void bankChoice() {
-        ui.bankScreen.side = null;
+    /** The Bank tab on its bond market, the switch's third place, as the switch would put it (the next draw shows it). */
+    public void bankBonds() {
+        ui.bankScreen.side = BankScreen.BONDS;
     }
 
     /** The Bank tab on one page of the central bank, as a chip would put it (the next draw shows it). */
@@ -3567,12 +3567,11 @@ public final class KeptBench {
         return out;
     }
 
-    /** A bond's book opened, as a click on its issuer's card would (the next draw shows it). */
+    /** A bond's book opened on the Bank's bond market, as a click on its issuer's row would (the next draw shows it). */
     public void financesBondBook(int id) {
         FinancesScreen s = ui.financesScreen;
         s.bookBondId = id;
-        s.financeArea = "The bond market";
-        s.financePage = "A bond's book";
+        ui.bankScreen.side = BankScreen.BONDS;
         s.fundScreen.security = null;
     }
 

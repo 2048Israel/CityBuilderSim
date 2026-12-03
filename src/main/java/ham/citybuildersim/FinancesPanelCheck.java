@@ -33,11 +33,11 @@ import java.util.List;
  *   2. EACH HEADLINE IS ITS GETTER, and the words it is drawn in are the getter's own: page by page, figure by figure. Its note
  *      is written, whole where there is room, and what it means is said on hovering, in both forms (section 1's walk).
  *
- *   3. EACH TABLE ADDS UP: the rows of a column that has a total sum to it, and the total is the model's: the book, every
- *      issue (by business, by due date, a business opened), the fund's holdings, what it did.
+ *   3. EACH TABLE ADDS UP: the rows of a column that has a total sum to it, and the total is the model's: the book,
+ *      the fund's holdings, what it did. (Every issue's table moved to the Bank with the bond market in UX22: MoneyPagesCheck section 10 has it.)
  *
- *   4. A HEADLINE EQUALS ITS ROW: the book's five its totals row, a line's five its row, the bond market's its totals row, a
- *      bond's its row, the fund's worth, cash and made its table's, a security's its holding.
+ *   4. A HEADLINE EQUALS ITS ROW: the book's five its totals row, a line's five its row (the bond market's and a bond's: MoneyPagesCheck 10), the
+ *      fund's worth, cash and made its table's, a security's its holding.
  *
  *   5. WHAT THE FUND MADE IS WHAT ITS CHART SHOWS: over each range the worth at its start, what was put in, what was taken
  *      out and what was made come to the worth at its end, the made is the return's own, and the page writes all five; the
@@ -52,9 +52,7 @@ import java.util.List;
  *      in the first screenful of Rules and cash in both forms; the hub's four doors (seven until UX22) stand over its ladder in the panel,
  *      and each opens its page.
  *
- *   9. FOUND, NOT SCROLLED FOR: words typed on the issues, on the bond's book and on the holdings keep the rows that have
- *      them and no others; a year is the year a bond falls due, on both of the bonds' tables; a bond's row opens its book; a word
- *      nothing has says so.
+ *   9. FOUND, NOT SCROLLED FOR: words typed on the holdings keep the rows that have them and no others (the bond market's box: MoneyPagesCheck 10).
  *
  *  10. A LINE AND A COLUMN NOT WRITTEN FOR: a table takes a row with more figures than it has columns, one with fewer, a
  *      name longer than its column and a group of columns of its own, and fits.
@@ -361,11 +359,6 @@ public class FinancesPanelCheck {
             under("your rate", "10-YEAR", Money.pct2(ledger.curveRate(120)));
             under("your rate", "REAL 10-YEAR", Money.pct2(ledger.fairRealCoupon(120, 0)));
             under("your rate", "INFLATION PRICED", Money.pct2(ledger.breakevenInflation(120, 0)));
-            on("finances-money", wide);
-            money("money", "m2", g.getM2());
-            money("money", "m0", g.getCentralBank().m0());
-            money("money", "assets", g.getCentralBank().totalAssets());
-            money("money", "equity", g.getCentralBank().equity());
             on("finances-the-book", wide);
             BookDesk desk = g.bookDesk();
             money("the book", "face", desk.face());
@@ -373,30 +366,12 @@ public class FinancesPanelCheck {
             money("the book", "worth", desk.worth());
             money("the book", "coupon", desk.coupon());
             money("the book", "point", desk.valueOfAPoint());
-            on("finances-the-bond-market-every-issue", wide);
-            BondMarket market = g.getBondMarket();
-            money("the bond market", "bonds.face", market.totalFace());
-            rate("the bond market", "bonds.coupon", market.averageCoupon());
-            is("the bond market", "bonds.issuers", market.byIssuer().size(), String.valueOf(market.byIssuer().size()));
-            is("the bond market", "bonds.share", market.totalFace() / g.getEconomyManager().getBusinessDebtManager().getEverythingOwed(), null);
-            on("finances-the-bond-market-a-bond", wide);
-            CorporateBond open = largest();
-            money("a bond's book", "bond.face", open.face());
-            rate("a bond's book", "bond.coupon", open.coupon());
-            is("a bond's book", "bond.worth", market.modelPrice(open, g.getMonth()), null);
-            rate("a bond's book", "bond.yield", market.modelYield(open, g.getMonth()));
             for (String page : fundPages()) {
                 on(page, wide);
                 money(page, "fund.worth", g.fundValue());
                 money(page, "fund.cash", g.getFund().getCash());
             }
         }
-    }
-
-    static CorporateBond largest() {
-        CorporateBond most = null;
-        for (CorporateBond c : g.getBondMarket().getBonds()) if (most == null || c.face() > most.face()) most = c;
-        return most;
     }
 
     /** A page of the walk by the start of its name, opened in the form asked. */
@@ -455,34 +430,6 @@ public class FinancesPanelCheck {
         adds("the book", book, "worth", desk.worth());
         check("the book has a row for every line", book.rows() == desk.lines().size(), book.rows() + " of " + desk.lines().size());
 
-        BondMarket market = g.getBondMarket();
-        on("finances-the-bond-market-every-issue", true);
-        issues("every issue, by business", market.byIssuer().size());
-        BondMarket.Issuer many = null;
-        for (BondMarket.Issuer i : market.byIssuer()) if (i.bonds() > 1) many = i;
-        check("a business with several bonds has a row that opens", b.pressRow("bonds:" + many.issuer()));
-        Table opened = table();
-        double inside = 0;
-        int n = 0;
-        for (Line l : opened.lines()) if (l.inside()) {
-            inside += l.raw().get("face");
-            n++;
-        }
-        check("...its bonds are rows inside it, and come to what it owes", n == many.bonds() && same(inside, many.face()), n + " rows, " + inside + " against " + many.face());
-        issues("every issue, a business open", market.byIssuer().size());
-        b.pressRow("bonds:" + many.issuer());
-        b.press("By due date");
-        issues("every issue, by due date", market.getBonds().size());
-        int was = 0;
-        boolean ordered = true;
-        for (Line l : table().lines()) {
-            CorporateBond c = market.bond(Integer.parseInt(l.id().substring("bond:".length())));
-            ordered &= c.maturityMonth() >= was;
-            was = c.maturityMonth();
-        }
-        check("by due date the rows stand in the order they fall due", ordered);
-        b.press("By business");
-
         on("finances-the-city-s-fund-portfolio", true);
         Table held = tableWith("unrealized");
         adds("the fund's holdings", held, "worth", g.fundValue());
@@ -499,18 +446,6 @@ public class FinancesPanelCheck {
         Table did = tableWith("realized");
         check("what the fund did is a table with lines", did != null && did.rows() > 0);
         if (did != null && did.total() != null) close("what the fund did: its lines' realized come to the total", did.sums().get("realized"), did.total().raw().get("realized"));
-    }
-
-    static void issues(String what, int rows) throws Exception {
-        BondMarket m = g.getBondMarket();
-        Table t = table();
-        adds(what, t, "face", m.totalFace());
-        adds(what, t, "households", m.faceHeldByHouseholds());
-        adds(what, t, "bank", m.faceHeldByBank());
-        adds(what, t, "companies", m.faceHeldByCompanies());
-        adds(what, t, "world", m.faceHeldByWorld());
-        adds(what, t, "city", m.faceHeldByCity());
-        check(what + ": a row each", t != null && t.rows() == rows, t == null ? "" : t.rows() + " of " + rows);
     }
 
     /* =====================================================================
@@ -538,21 +473,6 @@ public class FinancesPanelCheck {
             close("...its carried is the row's", model.carried(), its.raw().get("carried"));
             close("...and its yield", open instanceof InflationLinkedBond ? model.realYield() : model.yield(), its.raw().get("yield"));
             check("...the ticket says its yield", b.ticketPart("fig:yield").equals(Money.pct2(open instanceof InflationLinkedBond ? model.realYield() : model.yield())), b.ticketPart("fig:yield"));
-        }
-        on("finances-the-bond-market-every-issue", true);
-        close("the bond market's OUTSTANDING is its totals row's", b.head("bonds.face").raw(), table().total().raw().get("face"));
-        check("the bond market's ISSUERS is its rows", b.head("bonds.issuers").raw() == table().rows());
-        b.press("By due date");
-        Line bond = row(table(), "bond:" + largest().id());
-        b.press("By business");
-        on("finances-the-bond-market-a-bond", true);
-        check("the largest bond has a row of the issues", bond != null);
-        if (bond != null) {
-            close("a bond's OWED is its row's", b.head("bond.face").raw(), bond.raw().get("face"));
-            close("a bond's COUPON is its row's", b.head("bond.coupon").raw(), bond.raw().get("coupon"));
-            close("a bond's WORTH is its row's", b.head("bond.worth").raw(), bond.raw().get("worth"));
-            close("a bond's YIELD is its row's", b.head("bond.yield").raw(), bond.raw().get("yield"));
-            close("a bond's LAST TRADED is its row's", b.head("bond.last").raw(), bond.raw().get("last"));
         }
         on("finances-the-city-s-fund-portfolio", true);
         Table held = tableWith("unrealized");
@@ -739,8 +659,6 @@ public class FinancesPanelCheck {
             if (wide) check("what Activity shows is a setting, " + form, b.settings().containsAll(List.of("All", "Trades", "Income")), b.settings().toString());
             else check("the panel has the month as a waterfall in the place of Activity's record, " + form, b.fundWaterfall() != null);
         }
-        on("finances-the-bond-market-every-issue", true);
-        check("how the issues are laid is a setting", b.settings().containsAll(List.of("By business", "By due date")), b.settings().toString());
         on("finances", false);
         List<String> doors = b.doors();
         // UX22 (moved from "seven doors"): the hub's doors are the four things the city can do; the position and the book are one click from the balance sheet.
@@ -760,53 +678,6 @@ public class FinancesPanelCheck {
 
     static void found() throws Exception {
         out.println("\n--- 9: found, not scrolled for ---");
-        BondMarket market = g.getBondMarket();
-        on("finances-the-bond-market-every-issue", true);
-        String number = "#" + largest().id();
-        b.type(number);
-        Table t = table();
-        check("a bond's number finds its row", row(t, "bond:" + largest().id()) != null);
-        int has = 0;
-        for (CorporateBond c : market.getBonds()) if ((c.issuer() + " #" + c.id()).contains(number)) has++;
-        check("...and only the rows that have it", t.rows() == has, t.rows() + " of " + has);
-        check("...with no totals row, whose totals are the whole market's", t.total() == null);
-        b.type("no business is called this");
-        check("a word no bond has says so", b.says("No bond has"));
-        // A year is the year a bond falls due, on both tables; the year all of them were sold finds none but those due in it.
-        CorporateBond one = market.getBonds().get(0);
-        int sold = CityCalendar.yearOf(one.issueMonth());
-        check("fixture: a bond sold in a year it does not fall due in", CityCalendar.yearOf(one.maturityMonth()) != sold);
-        for (String page : new String[] {"finances-the-bond-market-every-issue", "finances-the-bond-market-a-bond"}) {
-            on(page, true);
-            for (int year : new int[] {sold, CityCalendar.yearOf(one.maturityMonth())}) {
-                int due = 0;
-                for (CorporateBond c : market.getBonds()) if (CityCalendar.yearOf(c.maturityMonth()) == year) due++;
-                b.type(String.valueOf(year));
-                int got = b.tables().isEmpty() ? 0 : table().rows();
-                check("\"" + year + "\" finds the bonds that fall due in it, " + page, got == due, got + " of " + due);
-            }
-            String coupon = Money.pct2(one.coupon());
-            int same = 0;
-            for (CorporateBond c : market.getBonds()) if (Money.pct2(c.coupon()).contains(coupon)) same++;
-            b.type(coupon);
-            int found = b.tables().isEmpty() ? 0 : table().rows();
-            check("\"" + coupon + "\" finds the bonds of that coupon, " + page, found == same, found + " of " + same);
-            b.type("");
-        }
-        on("finances-the-bond-market-every-issue", true);
-        check("no words is the whole table again", table().rows() == market.byIssuer().size());
-        on("finances-the-bond-market-a-bond", true);
-        CorporateBond small = null;
-        for (CorporateBond c : market.getBonds()) if (small == null || c.face() < small.face()) small = c;
-        b.type("#" + small.id());
-        check("a bond typed in the picker has a row, and its row opens its book", b.pressRow("bond:" + small.id()));
-        check("...the figures over it that bond's", b.head("bond.face") != null && same(b.head("bond.face").raw(), small.face()));
-        on("finances-the-bond-market-a-bond", false);
-        check("in the panel the picker lists nothing until a word is typed", b.tables().isEmpty());
-        b.type("#" + largest().id());
-        check("...and the bond asked for then", b.tables().size() == 1 && row(table(), "bond:" + largest().id()) != null);
-        check("...whose row opens its book there too", b.pressRow("bond:" + largest().id()) && same(b.head("bond.face").raw(), largest().face()));
-        fits("a bond's book in the panel, one picked");
         on("finances-the-city-s-fund-portfolio", true);
         FundView.Position p = FundView.positions(g).get(0);
         b.typeInHoldings(p.name());
@@ -963,17 +834,6 @@ public class FinancesPanelCheck {
             g.setRescueMode(saves);
             return null;
         });
-        CorporateBond small = null;
-        for (CorporateBond c : g.getBondMarket().getBonds()) if (small == null || c.face() < small.face()) small = c;
-        for (boolean wide : new boolean[] {false, true}) {
-            String form = wide ? ", wide" : ", in the panel";
-            on("finances-the-bond-market-a-bond", wide);
-            b.type("#" + small.id());
-            b.enterBox();
-            check("Enter in the picker's box opens the first bond found" + form, b.head("bond.face") != null && same(b.head("bond.face").raw(), small.face()));
-            b.type("#" + largest().id());
-            check("a found bond's row opens its book on Enter" + form, b.enterRow("bond:" + largest().id()) && same(b.head("bond.face").raw(), largest().face()));
-        }
         on("finances-the-city-s-fund-portfolio", true);
         FundView.Position p = FundView.positions(g).get(0);
         b.typeInHoldings(p.name());
@@ -1465,7 +1325,9 @@ public class FinancesPanelCheck {
             List<Double> expected = new ArrayList<>();
             double in = 0, outgo = 0;
             for (double a : amounts) {
-                if (Money.something(a)) expected.add(a);
+                // A counter too small to be money (Money.something) is no step of the waterfall, so it is no part of what the steps foot to either.
+                if (!Money.something(a)) continue;
+                expected.add(a);
                 if (a > 0) in += a; else outgo -= a;
             }
             check("the month is a waterfall" + form, fall != null && !fall.isEmpty());
