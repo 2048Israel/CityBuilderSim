@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-HO4-d8U9hvwS -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — HO4, the credit levers on Policy — 2026-12-03, ready, see docs/queue/HO4-notes.md
 The rules the city's bank lends to households by are the player's: `CreditRules` (new, the bank's, saved in `DataSave`, no format
