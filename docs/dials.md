@@ -2,9 +2,9 @@
 
 Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**8,124 constants in 757 files.**
+**8,160 constants in 762 files.**
 
-## model (3321 constants)
+## model (3338 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -183,6 +183,18 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 10 | `BankRules.COUNTERCYCLICAL_DEFAULT` | `0` | No discretionary countercyclical buffer in the existing rule. |
 | 12 | `BankRules.RESERVE_DEFAULT` | `0` | No reserve requirement, matching the Fed since March 2020. |
 | 14 | `BankRules.MORTGAGE_DTI_DEFAULT` | `0` | No additional debt-to-annual-income limit in the existing mortgage product. |
+
+### BankSheetFlow.java ([map](map/BankSheetFlow.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 32 | `BankSheetFlow.BANK` | `"bank"` | The bank's node. |
+| 35 | `BankSheetFlow.LOANS` | `SectorStatements.BS_GROSS` | The loans' node: the gross row's own id, so the node is that row's figure. |
+| 38 | `BankSheetFlow.EQUITY` | `SectorStatements.BS_EQUITY` | Equity's band: TOTAL EQUITY's row id. |
+| 41 | `BankSheetFlow.EQUITY_HOLE` | `"bs.equityHole"` | A hole in its equity (TOTAL EQUITY below nothing), drawn out of the bank as a closing band. |
+| 44 | `BankSheetFlow.ALLOWANCE` | `SectorStatements.sheetId(Bank.Sheet.ALLOWANCE)` | The allowance's row id: a closing band into the loans. |
+| 47 | `BankSheetFlow.LENDING_DOOR` | `"lending"` | The door a tap on a kind of loan opens: the bank's Lending page. |
+| 50 | `BankSheetFlow.HEADS` | `List.of("WHERE IT COMES FROM", "THE BANK", "", "WHAT IT HOLDS")` | The heads over its four columns. |
 
 ### BoatSchedule.java ([map](map/BoatSchedule.md))
 
@@ -1823,41 +1835,41 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 248 | `Game.MARKET_SEED_SALT` | `0x4D41524B45545852L` | Salt for the D$'s market seed, so the market's path is not the world's own seed spelled again ("MARKETXR"). |
 | 279 | `Game.THE_CITYS` | `theCitysFields()` | Every field a founding puts back: each one that does not say it outlives the city. |
-| 784 | `Game.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
-| 914 | `Game.FOUNDING_YARD` | `"Builders' Yard"` | The builders' building a city is founded with (PT1-M4): see foundingYard(). |
-| 1811 | `Game.FOUNDING_CASH` | `100_000 * PriceLevel.FACTOR` | What the founders leave in the treasury, in thousands: D$100M since 0.7.10 (D$2.5B before) - the founding village and one of the first big works; the city borrows for the rest. |
-| 1814 | `Game.FOUNDING_RESERVE_USD` | `25_000 * PriceLevel.FACTOR` | What the founders leave in the vault, in thousands of US dollars: US$25M since 0.7.10 (US$1B before), bought on day one at the opening rate - years of a young city's imports, three months of a town... |
-| 1817 | `Game.FOUNDERS_NOTE_MONTHS` | `120` | For this many months the screens say where the vault's first dollars came from; after that they are the city's own. |
-| 2157 | `Game.RISK_OFF_NAMED` | `{ "JPY", "CHF", "AUD" }` | The three the log names in a risk-off: the yen and the franc rise, the Australian dollar falls. |
-| 3411 | `Game.LAND_FILES` | `new java.util.HashMap<>()` | The world files opened for the land office, by path: opened once per JVM and never closed (MapView keeps its own open the same way), so the cities of a JVM share them. |
-| 3927 | `Game.FOUNDING_MONTH` | `1` | The month a city is founded in, which its first press runs. |
-| 4154 | `Game.STATIONS_SLOT` | `"Filling stations"` | Where the forecourts' word is filed among the month's investment lines (0.7.83): apart from the shops', as the bank's is. |
-| 4157 | `Game.LABS_SLOT` | `"Research labs"` | Where the Research Labs' word is filed among the month's investment lines (R4): apart from Business Services' own, as the forecourts' is. |
-| 7692 | `Game.COUNTDOWN_SLICES` | `16` | The countdown's own slices consider() asks before it searches: an order trimmed by fewer is decided slice by slice, as before 0.7.54. |
-| 7695 | `Game.PRIME_SCAN_SLICES` | `4096` | The largest order whose refusal asks every slice whether it would carry its interest at prime, as the countdown did; a larger one asks the four that decide it. |
-| 8908 | `Game.ForeignOffer.NONE` | `new ForeignOffer(0, 0, 0, 0)` | No trade at all: every figure nothing. |
-| 9909 | `Game.NO_GROUND_AHEAD` | `new GroundAhead(0, 0, 0, 0)` |  |
-| 10169 | `Game.BITUMEN_BINDER_SHARE` | `.05` | The share of an asphalt surface's weight that is bitumen: five per cent [R18]. |
-| 10704 | `Game.HOMES_FAMILIES_OWN` | `"families own homes in them"` | Why homes that stand are not the landlords' to sell to the city (HO1). |
-| 11490 | `Game.LICENCE_COVER_TO_OPEN` | `.5` |  |
-| 12079 | `Game.BRIDGE_FOR_GOOD` | `"A bridge stands for good: taking one down is not built yet"` | Why a bridge cannot be demolished (ET6-C): one that stands is for good until the demolition of a bridge is built. |
-| 12951 | `Game.CENTS_PER_UNIT` | `100 / PriceLevel.FACTOR` | How many of the model's proceeds granules go to a unit of money: a hundred at today's prices, and a hundred over the founding's price level (PriceLevel.FACTOR) at the founding's, so a proceeds figu... |
-| 13594 | `Game.DEFAULT_OVERDRAFT_YEARS` | `1.0` | How deep the city may go before its foreign creditors are not paid. |
-| 13764 | `Game.NO_DOLLAR_FLOAT_OR_LINKED` | `"Floating-rate notes and inflation-linked bonds are issued at home only."` | What the treasury is told when it asks for a dollar floater or linker. |
-| 13808 | `Game.FOREIGN_QUOTE_ITERATIONS` | `50` | The most times the dollar quote's fixed point is walked; it settles to 1e-13 in a handful. |
-| 13968 | `Game.BUILD_NOTE_GRANULE` | `1000 * PriceLevel.FACTOR` | A founding-price bill granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
-| 15992 | `Game.BUILD_NOTE_MONTHS` | `6` | The term of the note the build screen offers when the treasury cannot pay for an order - the player's choice, and the only note sized to a gap since 0.7.0. |
-| 16004 | `Game.BUILD_BOND_YEARS` | `20` | The term of the bond the build screen offers beside the note (0.7.10): a long-lived asset financed with long-lived debt, the matching principle, so a plant is paid for over the years the city uses it. |
-| 16007 | `Game.BUILD_BOND_GRANULE` | `100 * PriceLevel.FACTOR` | A founding-price bond granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
-| 16035 | `Game.FIXED_ISSUE_COST` | `12 * PriceLevel.FACTOR` | Bond counsel, rating and printing. |
-| 16046 | `Game.UNDERWRITING_SPREAD` | `.0075` | Underwriter's spread, as a fraction of face: 0.75%, inside the 0.5-1% gross spread investment-grade issues pay (Melnik & Nissim, 2003). |
-| 16086 | `Game.MINIMUM_ISSUE_FLOOR` | `50 * PriceLevel.FACTOR` | The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. |
-| 17982 | `Game.SHORTFALL_DUST` | `1e-9` | A shortfall smaller than this share of an order's cost is rounding, not a want of cash: buildFor() borrows nothing for it. |
-| 18402 | `Game.AUTOSAVE_MONTHS` | `12` | How many months between autosaves. |
-| 19098 | `Game.RECORD_BACKLOG` | `6` | The most recording writes the writer may be behind by (months and histories not yet on disk): the clock then records nothing that month, and a skip waits. |
-| 19101 | `Game.RECORDING_NAME` | `"Recording"` | The name a recorded month's save carries in its header (the slot name a save has): the same whether the month was filled for the recording or shared with the autosave's. |
-| 19104 | `Game.RECORD_WAIT_MS` | `30_000` | The longest a skip waits for the writer to get inside RECORD_BACKLOG, in milliseconds, before it records nothing that month: a writer that cannot write must not hold the skip for ever. |
-| 20236 | `Game.HoldingsPlan.NONE` | `new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double [ 0 ], new double [ 0 ])` | A step that moves nothing. |
+| 786 | `Game.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 916 | `Game.FOUNDING_YARD` | `"Builders' Yard"` | The builders' building a city is founded with (PT1-M4): see foundingYard(). |
+| 1813 | `Game.FOUNDING_CASH` | `100_000 * PriceLevel.FACTOR` | What the founders leave in the treasury, in thousands: D$100M since 0.7.10 (D$2.5B before) - the founding village and one of the first big works; the city borrows for the rest. |
+| 1816 | `Game.FOUNDING_RESERVE_USD` | `25_000 * PriceLevel.FACTOR` | What the founders leave in the vault, in thousands of US dollars: US$25M since 0.7.10 (US$1B before), bought on day one at the opening rate - years of a young city's imports, three months of a town... |
+| 1819 | `Game.FOUNDERS_NOTE_MONTHS` | `120` | For this many months the screens say where the vault's first dollars came from; after that they are the city's own. |
+| 2159 | `Game.RISK_OFF_NAMED` | `{ "JPY", "CHF", "AUD" }` | The three the log names in a risk-off: the yen and the franc rise, the Australian dollar falls. |
+| 3413 | `Game.LAND_FILES` | `new java.util.HashMap<>()` | The world files opened for the land office, by path: opened once per JVM and never closed (MapView keeps its own open the same way), so the cities of a JVM share them. |
+| 3929 | `Game.FOUNDING_MONTH` | `1` | The month a city is founded in, which its first press runs. |
+| 4156 | `Game.STATIONS_SLOT` | `"Filling stations"` | Where the forecourts' word is filed among the month's investment lines (0.7.83): apart from the shops', as the bank's is. |
+| 4159 | `Game.LABS_SLOT` | `"Research labs"` | Where the Research Labs' word is filed among the month's investment lines (R4): apart from Business Services' own, as the forecourts' is. |
+| 7707 | `Game.COUNTDOWN_SLICES` | `16` | The countdown's own slices consider() asks before it searches: an order trimmed by fewer is decided slice by slice, as before 0.7.54. |
+| 7710 | `Game.PRIME_SCAN_SLICES` | `4096` | The largest order whose refusal asks every slice whether it would carry its interest at prime, as the countdown did; a larger one asks the four that decide it. |
+| 8923 | `Game.ForeignOffer.NONE` | `new ForeignOffer(0, 0, 0, 0)` | No trade at all: every figure nothing. |
+| 9924 | `Game.NO_GROUND_AHEAD` | `new GroundAhead(0, 0, 0, 0)` |  |
+| 10184 | `Game.BITUMEN_BINDER_SHARE` | `.05` | The share of an asphalt surface's weight that is bitumen: five per cent [R18]. |
+| 10719 | `Game.HOMES_FAMILIES_OWN` | `"families own homes in them"` | Why homes that stand are not the landlords' to sell to the city (HO1). |
+| 11505 | `Game.LICENCE_COVER_TO_OPEN` | `.5` |  |
+| 12094 | `Game.BRIDGE_FOR_GOOD` | `"A bridge stands for good: taking one down is not built yet"` | Why a bridge cannot be demolished (ET6-C): one that stands is for good until the demolition of a bridge is built. |
+| 12966 | `Game.CENTS_PER_UNIT` | `100 / PriceLevel.FACTOR` | How many of the model's proceeds granules go to a unit of money: a hundred at today's prices, and a hundred over the founding's price level (PriceLevel.FACTOR) at the founding's, so a proceeds figu... |
+| 13609 | `Game.DEFAULT_OVERDRAFT_YEARS` | `1.0` | How deep the city may go before its foreign creditors are not paid. |
+| 13779 | `Game.NO_DOLLAR_FLOAT_OR_LINKED` | `"Floating-rate notes and inflation-linked bonds are issued at home only."` | What the treasury is told when it asks for a dollar floater or linker. |
+| 13823 | `Game.FOREIGN_QUOTE_ITERATIONS` | `50` | The most times the dollar quote's fixed point is walked; it settles to 1e-13 in a handful. |
+| 13983 | `Game.BUILD_NOTE_GRANULE` | `1000 * PriceLevel.FACTOR` | A founding-price bill granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
+| 16009 | `Game.BUILD_NOTE_MONTHS` | `6` | The term of the note the build screen offers when the treasury cannot pay for an order - the player's choice, and the only note sized to a gap since 0.7.0. |
+| 16021 | `Game.BUILD_BOND_YEARS` | `20` | The term of the bond the build screen offers beside the note (0.7.10): a long-lived asset financed with long-lived debt, the matching principle, so a plant is paid for over the years the city uses it. |
+| 16024 | `Game.BUILD_BOND_GRANULE` | `100 * PriceLevel.FACTOR` | A founding-price bond granule retained for explicit quote fixtures; live funding and rollover use fundingLot() (SZ1). |
+| 16052 | `Game.FIXED_ISSUE_COST` | `12 * PriceLevel.FACTOR` | Bond counsel, rating and printing. |
+| 16063 | `Game.UNDERWRITING_SPREAD` | `.0075` | Underwriter's spread, as a fraction of face: 0.75%, inside the 0.5-1% gross spread investment-grade issues pay (Melnik & Nissim, 2003). |
+| 16103 | `Game.MINIMUM_ISSUE_FLOOR` | `50 * PriceLevel.FACTOR` | The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. |
+| 18035 | `Game.SHORTFALL_DUST` | `1e-9` | A shortfall smaller than this share of an order's cost is rounding, not a want of cash: buildFor() borrows nothing for it. |
+| 18455 | `Game.AUTOSAVE_MONTHS` | `12` | How many months between autosaves. |
+| 19152 | `Game.RECORD_BACKLOG` | `6` | The most recording writes the writer may be behind by (months and histories not yet on disk): the clock then records nothing that month, and a skip waits. |
+| 19155 | `Game.RECORDING_NAME` | `"Recording"` | The name a recorded month's save carries in its header (the slot name a save has): the same whether the month was filled for the recording or shared with the autosave's. |
+| 19158 | `Game.RECORD_WAIT_MS` | `30_000` | The longest a skip waits for the writer to get inside RECORD_BACKLOG, in milliseconds, before it records nothing that month: a writer that cannot write must not hold the skip for ever. |
+| 20290 | `Game.HoldingsPlan.NONE` | `new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double [ 0 ], new double [ 0 ])` | A step that moves nothing. |
 
 ### GameFiles.java ([map](map/GameFiles.md))
 
@@ -4083,6 +4095,18 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 28 | `Trade.HOUSEHOLDS` | `"households"` | The households, as a buyer of the basket. |
 | 31 | `Trade.CITY` | `"city"` | The treasury, as a buyer of its own buildings' materials and repairs. |
 
+### TradeFlow.java ([map](map/TradeFlow.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 38 | `TradeFlow.NAMED_BOUGHT` | `6` | How many goods bought are named; the rest are one node. |
+| 41 | `TradeFlow.NAMED_SOLD` | `4` | How many goods sold are named; the rest are one node. |
+| 44 | `TradeFlow.CITY` | `"city"` | The city's node. |
+| 47 | `TradeFlow.REST_IN` | `"in:rest", REST_OUT = "out:rest"` | The rest of the goods bought, and of the goods sold, one node a side. |
+| 50 | `TradeFlow.SOLD_PAST` | `"soldPast", BOUGHT_PAST = "boughtPast"` | The closing bands' nodes: sold past what it bought (in, column 1), bought past what it sold (out, column 3). |
+| 53 | `TradeFlow.PARTNERS_DOOR` | `"partners"` | The door a tap on a nation opens: the partners' page. |
+| 56 | `TradeFlow.HEADS` | `List.of("BOUGHT FROM", "WHAT WE BOUGHT", "THE CITY", "WHAT WE SOLD", "SOLD TO")` | The heads over its five columns. |
+
 ### TradeLanes.java ([map](map/TradeLanes.md))
 
 | line | constant | value | says |
@@ -4230,6 +4254,14 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 575 | `UtilitiesHandler.SEA_MARGIN_SHARE` | `.5` | The share of the sea works' output at the fill the sea must deliver to be the water's margin alone: at it or past it the sea's water pays their power, under it their power is spread over the water ... |
 | 626 | `UtilitiesHandler.WORKS_ID` | `- 1, GRID_ID = - 2, FIXTURE_ID = - 3` | Reserved aggregate row ids; catalogue rows keep their permanent nonnegative ids. |
 | 1461 | `UtilitiesHandler.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` | miscelanous |
+
+### VaultFloor.java ([map](map/VaultFloor.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 21 | `VaultFloor.MONTHS_CHOICES` | `{ 0, 3, 6 }` | The floor's choices in months of imports: off, three (the usual rule of thumb), six; the first is off. |
+| 24 | `VaultFloor.SHARE_CHOICES` | `{.005,.01,.02 }` | The most of the treasury's cash the order may spend a month, its three choices: half a percent, one, two. |
+| 27 | `VaultFloor.DEFAULT_SHARE` | `.01` | A new city's and an older save's share, the middle choice: the floor's own default when it is turned on. |
 
 ### WageLadder.java ([map](map/WageLadder.md))
 
@@ -4927,7 +4959,7 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 77 | `WoodProducts.PAPER_MILL` | `137` | The Paper Mill's (0.7.140): 5,500 t of paper a month from 5,775 t of pulp and 850,000 litres of fuel oil. |
 | 80 | `WoodProducts.PELLET_MILL` | `138` | The Wood Pellet Mill's (0.7.140): 6,000 t of pellets a month from 13,200 m3 of residues. |
 
-## interface (1722 constants)
+## interface (1740 constants)
 
 ### AlertRow.java ([map](map/AlertRow.md))
 
@@ -5406,8 +5438,8 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 62 | `Frame.PATH_HEIGHT` | `40` | The path line's height: the back arrow, the crumbs, Wide and close in one row. |
 | 65 | `Frame.ZOOM_BUTTON` | `32` | A zoom button's side: the gutter less 6 px either side. |
 | 68 | `Frame.NARROW` | `Set.of(AlertsScreen.SCREEN, BuildScreen.SCREEN, "showSectorMenu", "showGovernmentMenu",...` | The screens whose page has a narrow form for the panel: the alerts' page (UX3), Build's Overview and categories (UX7), Sectors and Government (UX10), People, Services, Infrastructure and the Land o... |
-| 124 | `Frame.ON_GROUND` | `0, WIDE = 1, PANEL = 2, MENU = 3` |  |
-| 144 | `Frame.LIGHTS_MARGIN` | `new Insets(0, 0, 0, 10)` | "On the map", clear of the path's last words. |
+| 127 | `Frame.ON_GROUND` | `0, WIDE = 1, PANEL = 2, MENU = 3` |  |
+| 147 | `Frame.LIGHTS_MARGIN` | `new Insets(0, 0, 0, 10)` | "On the map", clear of the path's last words. |
 
 ### FrameBench.java ([map](map/FrameBench.md))
 
@@ -5629,145 +5661,162 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 420 | `Icons.TANK` | `"M4 9l8-4 8 4 M4 9v11h16V9 M4 14h16"` | A storage tank, its roof a shallow cone: what goes into the refiners' tanks, and a Tank Farm's crude. |
 | 423 | `Icons.FLAME` | `"M12 3c3 4 5 6.5 5 10a5 5 0 0 1 -10 0c0-2 1-3.5 2.5-5.5 2 1.5 3 2.5 3 -1-3 -.5-5.5 0-8z"` | A flame: the furnaces, where residue no diesel can cut is burned. |
 | 426 | `Icons.EXCHANGE` | `"M8 3L4 7l4 4 M4 7h16 M16 21l4-4-4-4 M20 17H4"` | Two arrows passing, one each way (Lucide's arrow-left-right): money changed from one currency to the other - the Trade tab's exchange (0.7.35). |
-| 551 | `Icons.DICE` | `"M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2V5a2 2 0 0 1 2 -2z" + " M8 8h...` | A die showing five (Lucide "dice-5"): the founding screen's roll of a new world (0.7.56). |
-| 555 | `Icons.MAP` | `"M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"` | A folded map (Lucide "map", its earlier three-panel form): the land office's map, expanded over the window, and Build's shortcut, "Buy the best: North 3 · ..." (0.7.61; "Buy the best land" until 0.... |
-| 558 | `Icons.LAYERS` | `"M12 2 L22 8 L12 14 L2 8 Z M2 12 L12 18 L22 12 M2 16 L12 22 L22 16"` | Three stacked planes: the map's lenses (UX14), drawn on this same 24 px grid. |
-| 561 | `Icons.ZONING` | `"M12 8l6-3-6-3v10" + " M8 11.99l-5.5 3.14a1 1 0 0 0 0 1.74l8.5 4.86a2 2 0 0 0 2 0l8.5-4...` | A flag on a plot (Lucide "land-plot", its relative moves written absolute): Policy's Zoning area, its chip, its card and a zoning decision's flag (0.7.109, batch Z2). |
-| 566 | `Icons.TREES` | `"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z M7 16v6 M13 19v3" + " M...` | Two trees (Lucide "trees"): the forest law - its tab, its card and its page (0.7.109, batch Z2). |
-| 570 | `Icons.EXPAND` | `"M15 3h6v6 M9 21H3v-6 M21 3l-7 7 M3 21l7-7"` | Two arrows out to the corners (Lucide "maximize-2"): the land office's Expand (0.7.61). |
-| 573 | `Icons.SETTINGS` | `"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915" + "a2.34 2.34 0 0 1 ...` | A gear. |
-| 596 | `Icons.COOLING_TOWER` | `"M7 8c1 4 1 8-2 13h14c-3-5-3-9-2-13z M8 4c1.3-1.5 2.7-1.5 4 0s2.7 1.5 4 0"` | A cooling tower, its steam over it. |
-| 599 | `Icons.BOILER_HOUSE` | `"M2 21h20 M4 21v-9l5-3 5 3v9 M9 21v-4 M17 21V6h3v15 M18.5 2.5h.01"` | A boiler house beside its stack. |
-| 602 | `Icons.WIND_TURBINE` | `"M12 9C10.8 7.5 10.6 4.5 12 1.6 13.4 4.5 13.2 7.5 12 9z M12 9C13.9 8.71 16.6 10.04 18.4...` | A wind turbine, three blades on its tower. |
-| 606 | `Icons.DAM` | `"M11 11.31c1.17.56 1.54 1.69 3.5 1.69 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 M11.75 18c.35.5...` | A dam, the water held behind it (Lucide "dam"). |
-| 611 | `Icons.OIL_STATION` | `"M2 21h20 M4 21V8l4 3V8l4 3v10 M18 8c-1.8 2.4-3 4-3 5.6a3 3 0 0 0 6 0c0-1.6-1.2-3.2-3-5...` | A saw-toothed works and a drop of oil. |
-| 614 | `Icons.GENERATOR` | `"M3 9h13v9H3z M16 12h4v3h-4 M6 9V5h4 M5 21v-3 M14 21v-3 M10 11l-2 3h3l-2 3"` | An engine on its feet, a bolt on its side. |
-| 617 | `Icons.TURBINE` | `"M10.827 16.379a6.082 6.082 0 0 1 -8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618...` | A turbine's blades (Lucide "fan"). |
-| 621 | `Icons.LEAF` | `"M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0 -1.04-7.281 1 1 0 0 0 -1.755-.325C15.833 5.5 ...` | A leaf (Lucide "leaf"). |
-| 625 | `Icons.SOLAR_PANEL` | `"M11 2h2 M14.28 14l-4.56 8 M21 22l-1.558-4H4.558 M3 10v2 M6.245 15.04A2 2 0 0 1 8 14h12...` | A solar panel under the sun (Lucide "solar-panel"). |
-| 629 | `Icons.PYLON` | `"M12 2L7 22 M12 2l5 20 M5 7h14 M4 12h16 M5 7v2 M19 7v2 M4 12v2 M20 12v2 M8.3 17h7.4"` | A pylon, its arms and their insulators. |
-| 632 | `Icons.POWER_POLE` | `"M12 2v20 M2 5h20 M3 3v2 M7 3v2 M17 3v2 M21 3v2 M19 5l-7 7-7-7"` | A pole and its wires (Lucide "utility-pole"). |
-| 635 | `Icons.SEA_WATER` | `"M12 2c-2.4 3-4 5-4 7a4 4 0 0 0 8 0c0-2-1.6-4-4-7z M2 18c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-...` | A drop over the sea. |
-| 641 | `Icons.GRAVEL` | `"M8 3L5 21 M16 3l3 18 M12 5h.01 M10.5 9.5h.01 M13.5 12.5h.01 M10 16h.01 M14 19.5h.01"` | Two kerbs and the gravel between them. |
-| 644 | `Icons.FLYOVER` | `"M2 7h20 M2 11h20 M7 11v10 M17 11v10 M4 21h6 M14 21h6"` | A deck on its piers. |
-| 647 | `Icons.TRAM` | `"M6 3h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2-2v-12a2 2 0 0 1 2-2z M4 11h16...` | A tram's face (Lucide "tram-front"). |
-| 651 | `Icons.METRO` | `"M2 22V12a10 10 0 1 1 20 0v10 M15 6.8v1.4a3 2.8 0 1 1 -6 0V6.8 M10 15h.01 M14 15h.01 M1...` | A train in its tunnel (Lucide "train-front-tunnel"). |
-| 655 | `Icons.BRIDGE` | `"M10 9.728V16 M14 9.728V16 M18 20V4 M22 11l-4-4A7.5 7.5 0 0 1 6 7l-4 4 M22 16H2 M6 20V4"` | A suspension bridge (Lucide "bridge"). |
-| 658 | `Icons.TRUSS_BRIDGE` | `"M2 17h20 M5 17l3-9h8l3 9 M8 8l4 9 4-9 M4 17v4 M20 17v4"` | A truss bridge. |
-| 661 | `Icons.ARCH_BRIDGE` | `"M2 8h20 M3 20c0-5 4-8 9-8s9 3 9 8 M6.5 8v5.5 M12 8v4 M17.5 8v5.5"` | A deck on an arch. |
-| 664 | `Icons.ANCHOR` | `"M12 6v16 M19 13l2-1a9 9 0 0 1 -18 0l2 1 M9 11h6 M10 4 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0"` | An anchor (Lucide "anchor"). |
-| 667 | `Icons.CONTAINER` | `"M22 7.7c0-.6-.4-1.2-.8-1.5l-6.3-3.9a1.72 1.72 0 0 0 -1.7 0l-10.3 6c-.5.2-.9.8-.9 1.4v6...` | A shipping container (Lucide "container"). |
-| 671 | `Icons.SHIPLOADER` | `"M2 21h20 M4 21l7-7 7 7 M7.5 8.5l12-5 1.2 2.8-12 5z"` | A loading boom over its heap. |
-| 674 | `Icons.HEAP` | `"M2 17h20 M6 17l6-9 6 9 M2 22c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5...` | A heap on the quay. |
-| 677 | `Icons.BARREL` | `"M10.5 2a34.5 34.5 0 0 0 0 20 M13.5 2a34.5 34.5 0 0 1 0 20 M4.67 17h14.67 M4.67 7h14.67...` | A barrel (Lucide "barrel"). |
-| 683 | `Icons.STETHOSCOPE` | `"M11 2v2 M5 2v2 M5 3H4a2 2 0 0 0 -2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0 -2-2h-1 M8 15a6 6 0 ...` | A stethoscope (Lucide "stethoscope"). |
-| 687 | `Icons.HEART_PULSE` | `"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0.818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4...` | A heart and its pulse (Lucide "heart-pulse"). |
-| 691 | `Icons.HOSPITAL` | `"M12 7v4 M14 21v-3a2 2 0 0 0 -4 0v3 M14 9h-4 M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2H4a...` | A hospital (Lucide "hospital"). |
-| 695 | `Icons.HOUSE_HEART` | `"M8.62 13.8A2.25 2.25 0 1 1 12 10.836a2.25 2.25 0 1 1 3.38 2.966l-2.626 2.856a.998.998 ...` | A heart in a house (Lucide "house-heart"). |
-| 699 | `Icons.ARMCHAIR` | `"M19 9V6a2 2 0 0 0 -2-2H7a2 2 0 0 0 -2 2v3 M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 ...` | An armchair (Lucide "armchair"). |
-| 703 | `Icons.BED` | `"M3 20v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8 M5 10V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4 M3 ...` | A bed (Lucide "bed-single"). |
-| 706 | `Icons.WHEELCHAIR` | `"M15 4 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 M18 19l1-7-6 1 M5 8l3-3 5.5 3-2.36 3.5 M4.24 14.5...` | A person in a wheelchair (Lucide "accessibility"). |
-| 710 | `Icons.URN` | `"M12 2v3 M8 5h8v3H8z M8 8c-3.5 4-1.5 8.5 1.5 10h5c3-1.5 5-6 1.5-10 M9.5 18v3 M14.5 18v3...` | An urn. |
-| 713 | `Icons.APPLE` | `"M12 6.528V3a1 1 0 0 1 1-1h0 M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0 -10-4.472A6 6 0 0 0...` | An apple (Lucide "apple"). |
-| 717 | `Icons.BACKPACK` | `"M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1 -2 2H6a2 2 0 0 1 -2-2z M8 10h8 M8 18h...` | A backpack (Lucide "backpack"). |
-| 721 | `Icons.SCHOOLHOUSE` | `"M14 21v-3a2 2 0 0 0 -4 0v3 M18 4.933V21 M4 6l7.106-3.79a2 2 0 0 1 1.788 0L20 6 M6 11l-...` | A school, its clock over the door (Lucide "school"). |
-| 725 | `Icons.BOOKS` | `"M16 6l4 14 M12 6v14 M8 8v12 M4 4v16"` | Books on a shelf (Lucide "library"). |
-| 728 | `Icons.CAP_CROSS` | `"M2 7l10-4 10 4-10 4z M22 7v5 M12 14v8 M8 18h8"` | A mortarboard over a cross. |
-| 731 | `Icons.GAVEL` | `"M14 13l-8.381 8.38a1 1 0 0 1 -3.001-3l8.384-8.381 M16 16l6-6 M21.5 10.5l-8-8 M8 8l6-6 ...` | A gavel (Lucide "gavel"). |
-| 734 | `Icons.BRIEFCASE` | `"M12 12h.01 M16 6V4a2 2 0 0 0 -2-2h-4a2 2 0 0 0 -2 2v2 M22 13a18.15 18.15 0 0 1 -20 0 M...` | A briefcase (Lucide "briefcase-business"). |
-| 738 | `Icons.ATOM` | `"M11 12 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-...` | An atom (Lucide "atom"). |
-| 745 | `Icons.HOUSE_WING` | `"M2 20h20 M3.5 20V10.5L9 5l5.5 5.5V20 M14.5 12h4l2 2.5V20 M7 20v-5h4v5"` | A house with a wing. |
-| 748 | `Icons.HOUSE_TWO` | `"M2 20V11l5-5 5 5 5-5 5 5v9z M12 11v9 M7 20v-4 M17 20v-4"` | Two houses under one wall. |
-| 751 | `Icons.TERRACE` | `"M2 20v-8l3.3-4 3.4 4 3.3-4 3.3 4 3.4-4 3.3 4v8z M8.7 12v8 M15.3 12v8"` | A row of three. |
-| 754 | `Icons.WALK_UP` | `"M3 21h18 M7 21V7l5-4 5 4v14 M10.5 9.5h3 M10.5 13.5h3 M12 21v-3.5"` | A gabled walk-up of three floors. |
-| 757 | `Icons.STUDIOS` | `"M3 21h18 M5 21V4h14v17 M8.5 8h.01 M12 8h.01 M15.5 8h.01 M8.5 12h.01 M12 12h.01 M15.5 1...` | A block of small windows. |
-| 761 | `Icons.LOW_RISE` | `"M2 20h20 M3 20V8h18v12 M7 12h2 M11 12h2 M15 12h2 M7 16h2 M15 16h2 M12 20v-3.5"` | A wide low block. |
-| 764 | `Icons.MID_RISE` | `"M3 21h18 M7 21V3h10v18 M10.5 7h3 M10.5 11h3 M10.5 15h3"` | A block of five floors. |
-| 767 | `Icons.TOWER_PODIUM` | `"M2 21h20 M8 14V2h8v12 M4 21v-7h16v7 M12 6h.01 M12 10h.01 M8 17.5h8"` | A tower on its podium. |
-| 770 | `Icons.TWO_WINGS` | `"M2 21h20 M3 21V6h6v15 M15 21V6h6v15 M9 11h6 M6 10h.01 M6 14h.01 M18 10h.01 M18 14h.01 ...` | A block of two wings. |
-| 773 | `Icons.HIGH_RISE` | `"M2 21h20 M4 21V3h8v18 M12 9h8v12 M8 7h.01 M8 11h.01 M8 15h.01 M16 13h.01 M16 17h.01"` | A high-rise and a lower one. |
-| 776 | `Icons.SPIRE` | `"M3 21h18 M12 2v3 M9 21V8l3-3 3 3v13 M6 21v-9h3 M18 21v-9h-3 M12 11.5h.01 M12 15.5h.01"` | A very tall tower under its spire. |
-| 779 | `Icons.GEM_TOWER` | `"M3 21h18 M8 21V10h8v11 M4.5 13H8 M4.5 17H8 M16 13h3.5 M16 17h3.5 M10 2h4l1.5 2L12 7 8....` | A tower of balconies under a cut stone. |
-| 784 | `Icons.BASKET` | `"M15 11l-1 9 M19 11l-4-7 M2 11h20 M3.5 11l1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1...` | A shopping basket (Lucide "shopping-basket"). |
-| 788 | `Icons.FUEL_PUMP` | `"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0 -.59-1.42L18 5 M14 21V5a2 2 0 ...` | A fuel pump (Lucide "fuel"). |
-| 794 | `Icons.CROISSANT` | `"M10.2 18H4.774a1.5 1.5 0 0 1 -1.352-.97 11 11 0 0 1.132-6.487 M18 10.2V4.774a1.5 1.5 0...` | A croissant (Lucide "croissant"). |
-| 800 | `Icons.HAM` | `"M13.144 21.144A7.274 10.445 45 1 0 2.856 10.856 M13.144 21.144A7.274 4.365 45 0 0 2.85...` | A ham (Lucide "ham"). |
-| 805 | `Icons.BOTTLE` | `"M8 2h8 M9 2v2.789a4 4 0 0 1 -.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h...` | A bottle (Lucide "milk"). |
-| 811 | `Icons.PIT` | `"M2 5h4v5h4v6h4v-6h4V5h4"` | A pit in benches. |
-| 814 | `Icons.MAGNET` | `"M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1 -4 0V3z M6 7h4 M14 7h4 M7 21h.01 M12 21h.01 M17...` | A horseshoe magnet over ore. |
-| 817 | `Icons.GOLD_BARS` | `"M2 20l2-6h5l2 6z M13 20l2-6h5l2 6z M7.5 10l2-6h5l2 6z"` | Three bars. |
-| 820 | `Icons.ARC_FURNACE` | `"M3 10h18v5a6 6 0 0 1 -6 6H9a6 6 0 0 1 -6-6z M8 10V3 M12 10V3 M16 10V3 M7.5 15c1.5-1.2 ...` | A furnace under its three electrodes, the melt in it. |
-| 823 | `Icons.RECYCLE` | `"M7 19H4.815a1.83 1.83 0 0 1 -1.57-.881 1.785 1.785 0 0 1 -.004-1.784L7.196 9.5 M11 19h...` | Three arrows round (Lucide "recycle"). |
-| 829 | `Icons.PELLETS` | `"M3.2 18.5 a2.3 2.3 0 1 0 4.6 0 a2.3 2.3 0 1 0 -4.6 0 M9.7 18.5 a2.3 2.3 0 1 0 4.6 0 a2...` | A heap of pellets. |
-| 834 | `Icons.COKE_OVENS` | `"M2 21h20 M3 21V12h18v9 M9 12v9 M15 12v9 M12 2c2 2.2 2.8 3.4 2.8 4.6a2.8 2.8 0 0 1 -5.6...` | A battery of ovens, a flame over it. |
-| 837 | `Icons.BLAST_FURNACE` | `"M3 21h18 M11 2v3 M8 5h6 M8 5L6 13l2 4v4 M14 5l2 8-2 4v4 M14 7h5v14"` | A blast furnace and its downcomer. |
-| 840 | `Icons.CONVERTER` | `"M12 2v9 M9 6l-4 6v3a6 6 0 0 0 6 6h2a6 6 0 0 0 6-6v-3l-4-6 M2 14h3 M19 14h3 M8.5 15.5h7"` | A converter on its trunnions, the lance in it. |
-| 843 | `Icons.HYDROGEN` | `"M5 6 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M13 6 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M11 6h2 M2 21...` | A pair of atoms over an ingot. |
-| 846 | `Icons.PICKAXE` | `"M14 13l-8.381 8.38a1 1 0 0 1 -3.001-3L11 9.999 M15.973 4.027A13 13 0 0 0 5.902 2.373c-...` | A pickaxe (Lucide "pickaxe"). |
-| 852 | `Icons.FLASK_ROUND` | `"M10 2v6.292a7 7 0 1 0 4 0V2 M5 15h14 M8.5 2h7"` | A round flask (Lucide "flask-round"). |
-| 855 | `Icons.TEST_TUBES` | `"M9 2v17.5A2.5 2.5 0 0 1 6.5 22A2.5 2.5 0 0 1 4 19.5V2 M20 2v17.5a2.5 2.5 0 0 1 -2.5 2....` | Two test tubes (Lucide "test-tubes"). |
-| 859 | `Icons.LADLE` | `"M4 4h16 M6 4l1.2 7.3a2 2 0 0 0 2 1.7h5.6a2 2 0 0 0 2-1.7L18 4 M12 13v4 M5.5 21l1.5-4h1...` | A ladle over its mould. |
-| 862 | `Icons.PLATING_BATH` | `"M3 9v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9 M7 4h3v12H7z M14 4h3v12h-3z"` | Two plates in a bath. |
-| 865 | `Icons.REMELT` | `"M12 2v8 M8.5 7l3.5 3.5L15.5 7 M2 21h20l-3-7H5z"` | Old metal into an ingot. |
-| 868 | `Icons.ROLLS` | `"M8.5 5.5 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M8.5 18.5 a3.5 3.5 0 1 0 7 0 a3.5 3.5 ...` | A bar between two rolls. |
-| 873 | `Icons.WRENCH` | `"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218...` | A wrench (Lucide "wrench"). |
-| 877 | `Icons.GIRDER` | `"M5 4h14v4h-5v8h5v4H5v-4h5V8H5z"` | A girder's section. |
-| 880 | `Icons.CABLE` | `"M17 19a1 1 0 0 1 -1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1 -1 1z M17 21v-2 M19...` | A cable, a plug at each end (Lucide "cable"). |
-| 886 | `Icons.STONE` | `"M11.264 2.205A4 4 0 0 0 6.42 4.211l-4 8a4 4 0 0 0 1.359 5.117l6 4a4 4 0 0 0 4.438 0l6-...` | A cut block (Lucide "stone"). |
-| 890 | `Icons.CUBE` | `"M21 8a2 2 0 0 0 -1-1.73l-7-4a2 2 0 0 0 -2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a...` | A cube (Lucide "box"). |
-| 894 | `Icons.ROTARY_KILN` | `"M3 5l18 4.5v6L3 11z M8 6.3v6 M15 8v6.2 M6 12v9 M17 14.7V21 M3 21h18"` | A rotary kiln on its piers. |
-| 897 | `Icons.SHAFT_KILN` | `"M8 3h8 M9 3c0 5-4 7-4 12v6h14v-6c0-5-4-7-4-12 M10 21v-4a2 2 0 0 1 4 0v4"` | A shaft kiln. |
-| 900 | `Icons.AXE` | `"M14 12l-8.381 8.38a1 1 0 0 1 -3.001-3L11 9 M15 15.5a.5.5 0 0 0.5.5A6.5 6.5 0 0 0 22 9....` | An axe (Lucide "axe"). |
-| 905 | `Icons.LOGS` | `"M3 17 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M13 17 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M8 8 a4 4 0...` | Three logs, end on. |
-| 909 | `Icons.TREE` | `"M8 19a4 4 0 0 1 -2.24-7.32A3.5 3.5 0 0 1 9 6.03V6a3 3 0 1 1 6 0v.04a3.5 3.5 0 0 1 3.24...` | A tree (Lucide "tree-deciduous"). |
-| 912 | `Icons.SAW_BLADE` | `"M12 2.2L13.6 5L18.9 5.1L18.1 8.1L21.8 12L19 13.6L18.9 18.9L15.9 18.1L12 21.8L10.4 19L5...` | A saw's blade. |
-| 916 | `Icons.SHEETS` | `"M12.83 2.18a2 2 0 0 0 -1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.5...` | Sheets in a stack (Lucide "layers"). |
-| 921 | `Icons.VAT` | `"M3 7h18 M5 7v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7 M12 2v13 M9 15h6"` | A vat and its stirrer. |
-| 924 | `Icons.SCROLL` | `"M19 17V5a2 2 0 0 0 -2-2H4 M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0 -1-1H11a1 1 0 0 0 -1 1v1...` | A roll of paper (Lucide "scroll"). |
-| 928 | `Icons.WOOD_PELLETS` | `"M4.5 15h5a2.5 2.5 0 0 1 0 5h-5a2.5 2.5 0 0 1 0-5z M14.5 15h5a2.5 2.5 0 0 1 0 5h-5a2.5 ...` | Three pellets of pressed wood. |
-| 932 | `Icons.BRICKS` | `"M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2-2v-14a2 2 0 0 1 2-2z M12 9v6 ...` | A brick wall (Lucide "brick-wall"). |
-| 936 | `Icons.HAMMER` | `"M15 12l-9.373 9.373a1 1 0 0 1 -3.001-3L12 9 M18 15l4-4 M21.5 11.5l-1.914-1.914A2 2 0 0...` | A hammer (Lucide "hammer"). |
-| 943 | `Icons.MINE_CART` | `"M3 10h18l-2.5 7h-13z M6 10l2.5-4 3 2L15 4l3 6 M6.8 20.3 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 ...` | A mine cart, heaped. |
-| 947 | `Icons.HEADFRAME` | `"M7 5.5 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M8.5 8.2L6 21 M11.5 8.2L14 21 M13 6l8 15 M7.5 15...` | A headframe and its wheel. |
-| 950 | `Icons.HOPPER` | `"M3 3h18l-7 8v5h-4v-5z M7 21h.01 M12 21h.01 M17 21h.01"` | A hopper, its lumps under it. |
-| 953 | `Icons.DERRICK` | `"M12 2L8 15 M12 2l4 13 M10.5 7h3 M9.3 11h5.4 M5 15h14 M2 21c2 0 2-1.5 4-1.5s2 1.5 4 1.5...` | A derrick over the waves. |
-| 957 | `Icons.PIPELINE` | `"M2 7h11a5 5 0 0 1 5 5v8 M2 13h8a2 2 0 0 1 2 2v5 M10 20h10 M6 5v10"` | A pipe and its flanges. |
-| 960 | `Icons.REFINERY` | `"M2 21h20 M4 21V9h4v12 M11 21V5a2 2 0 0 1 4 0v16 M8 14h3 M15 12h4 M19 21V10 M19 2.5c1.5...` | Two columns and a flare. |
-| 964 | `Icons.FIRED_HEATER` | `"M5 21V10l4-3h6l4 3v11z M12 7V2 M12 11.5c1.9 2 2.6 3.1 2.6 4.1a2.6 2.6 0 0 1 -5.2 0c0-1...` | A fired heater under its stack. |
-| 967 | `Icons.TWIN_VESSELS` | `"M3 9a3 3 0 0 1 6 0v8a3 3 0 0 1 -6 0z M15 6a3 3 0 0 1 6 0v11a3 3 0 0 1 -6 0z M9 9h6 M9 ...` | Two vessels, a line each way. |
-| 970 | `Icons.H_VESSEL` | `"M5 7a7 5 0 0 1 14 0v10a7 5 0 0 1 -14 0z M10 8.5v7 M14 8.5v7 M10 12h4"` | A thick vessel of hydrogen. |
-| 973 | `Icons.DRUM` | `"M6 8h12a4 4 0 0 1 0 8H6a4 4 0 0 1 0-8z M7 16v5 M17 16v5 M9 8V4 M15 8V4"` | A drum on its saddles. |
-| 976 | `Icons.COKE_DRUMS` | `"M4 10h5v7l-2.5 4L4 17z M15 10h5v7l-2.5 4-2.5-4z M6.5 10V5L12 2l5.5 3v5"` | Two coke drums under their frame. |
-| 979 | `Icons.OIL_CAN` | `"M3 11h11v9H3z M14 15l6-7h2 M6 11V7h5v4 M21 13h.01"` | An oil can. |
-| 982 | `Icons.ROLLER` | `"M2.5 17 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M15 18 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M6.5 13V9...` | A road roller. |
-| 988 | `Icons.HEADSET` | `"M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2...` | A headset (Lucide "headset"). |
-| 992 | `Icons.FILES` | `"M15 2h-4a2 2 0 0 0 -2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8 M16.706 2.706A2.4 2.4 0 0 0...` | Files (Lucide "files"). |
-| 996 | `Icons.COMPASS` | `"M12.99 6.74l1.93 3.44 M19.136 12a10 10 0 0 1 -14.271 0 M21 21l-2.16-3.84 M3 21l8.02-14...` | A drafting compass (Lucide "drafting-compass"). |
-| 1000 | `Icons.MICROSCOPE` | `"M6 18h8 M3 22h18 M14 22a7 7 0 1 0 0-14h-1 M9 14h2 M9 12a2 2 0 0 1 -2-2V6h6v4a2 2 0 0 1...` | A microscope (Lucide "microscope"). |
-| 1004 | `Icons.COLUMNS` | `"M13 17V9 M18 17V5 M3 3v16a2 2 0 0 0 2 2h16 M8 17v-3"` | Rising columns (Lucide "chart-column-increasing"). |
-| 1007 | `Icons.SCALES` | `"M12 3v18 M19 8l3 8a5 5 0 0 1 -6 0zV7 M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1 M5 8l3 8...` | Scales (Lucide "scale"). |
-| 1010 | `Icons.TRACTOR` | `"M10 11l11.9a1 1 0 0 1.8 1.1l-.665 4.158a1 1 0 0 1 -.988.842H20 M16 18h-5 M18 5a1 1 0 0...` | A tractor (Lucide "tractor"). |
-| 1015 | `Icons.GREENHOUSE` | `"M3 21V12a9 9 0 0 1 18 0v9z M12 3v18 M3 14h18"` | A greenhouse. |
-| 1018 | `Icons.COW` | `"M7 9C4.5 9 3 7.5 2.5 5 M17 9c2.5 0 4-1.5 4.5-4 M7 14V9c0-2.5 2-4 5-4s5 1.5 5 4v5 M6 17...` | A cow's head. |
-| 1022 | `Icons.SIDING` | `"M6 22V2 M12 22V2 M3 6h12 M3 12h12 M3 18h12 M12 19c5 0 8-3.5 8-9V2"` | A track and its siding. |
-| 1025 | `Icons.TRACK` | `"M2 17 17 2 M2 14l8 8 M5 11l8 8 M8 8l8 8 M11 5l8 8 M14 2l8 8 M7 22 22 7"` | A railway track (Lucide "train-track"). |
-| 1028 | `Icons.WAREHOUSE` | `"M18 21V10a1 1 0 0 0 -1-1H7a1 1 0 0 0 -1 1v11 M22 19a2 2 0 0 1 -2 2H4a2 2 0 0 1 -2-2V8a...` | A shed (Lucide "warehouse"). |
-| 1032 | `Icons.ROBOT_ARM` | `"M4 21h9 M8.5 21v-5 M6.5 14 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M9.6 12.3l3-4.7 M11.6 6 a2 2...` | A robot's arm. |
-| 1036 | `Icons.VAN` | `"M13 6v5a1 1 0 0 0 1 1h6.102a1 1 0 0 1.712.298l.898.91a1 1 0 0 1.288.702V17a1 1 0 0 1 -...` | A van (Lucide "van"). |
-| 1041 | `Icons.LOCOMOTIVE` | `"M8 3.1V7a4 4 0 0 0 8 0V3.1 M9 15l-1-1 M15 15l1-1 M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 1...` | A locomotive's face (Lucide "train-front"). |
-| 1045 | `Icons.SHIRT` | `"M20.38 3.46 16 2a4 4 0 0 1 -8 0L3.62 3.46a2 2 0 0 0 -1.34 2.23l.58 3.47a1 1 0 0 0.99.8...` | A shirt (Lucide "shirt"). |
-| 1049 | `Icons.BAG` | `"M16 10a4 4 0 0 1 -8 0 M3.103 6.034h17.794 M3.4 5.467a2 2 0 0 0 -.4 1.2V20a2 2 0 0 0 2 ...` | A shopping bag (Lucide "shopping-bag"). |
-| 1053 | `Icons.CUP` | `"M10 2v2 M14 2v2 M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1 -4 4H7a4 4 0 0 1 -4-4V9a1 1 0 0 1 1-1h...` | A cup of coffee (Lucide "coffee"). |
-| 1058 | `Icons.BILL` | `"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z M16 8h-6a2 2 0...` | A bill: a note of money (Lucide "receipt"). |
-| 1061 | `Icons.BOND` | `"M15 12h-5 M15 8h-5 M19 17V5a2 2 0 0 0-2-2H4 M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11...` | A bond: a certificate, rolled at its foot (Lucide "scroll-text"). |
-| 1064 | `Icons.AMORTIZING` | `"M3 3v16a2 2 0 0 0 2 2h16 M8 17V5 M13 17V9 M18 17v-3"` | An amortizing bond: what is owed, falling away (Lucide "chart-column-decreasing"). |
-| 1067 | `Icons.FLOATING` | `"M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 ...` | A floating-rate note: the waves the dial makes (Lucide "waves"). |
-| 1070 | `Icons.LINKED` | `"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71 M14 11a5 5 0 0 0-7.54-.54l...` | An inflation-linked bond: two links (Lucide "link"). |
-| 1073 | `Icons.CALLABLE` | `"M9 14 4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"` | Callable: an arrow turning back (Lucide "undo-2"). |
-| 1076 | `Icons.QUICK` | `"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1.86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 ...` | An amount one press sets (Lucide "zap"). |
-| 1079 | `Icons.SLIDERS` | `"M21 4h-7 M10 4H3 M21 12h-9 M8 12H3 M21 20h-5 M12 20H3 M14 2v4 M8 10v4 M16 18v4"` | The rarer settings (Lucide "sliders-horizontal"). |
-| 1082 | `Icons.DOWN` | `"m6 9 6 6 6-6"` | A fold shut (Lucide "chevron-down"). |
-| 1085 | `Icons.UP` | `"m18 15-6-6-6 6"` | A fold open (Lucide "chevron-up"). |
+| 583 | `Icons.DICE` | `"M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2V5a2 2 0 0 1 2 -2z" + " M8 8h...` | A die showing five (Lucide "dice-5"): the founding screen's roll of a new world (0.7.56). |
+| 587 | `Icons.MAP` | `"M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"` | A folded map (Lucide "map", its earlier three-panel form): the land office's map, expanded over the window, and Build's shortcut, "Buy the best: North 3 · ..." (0.7.61; "Buy the best land" until 0.... |
+| 590 | `Icons.LAYERS` | `"M12 2 L22 8 L12 14 L2 8 Z M2 12 L12 18 L22 12 M2 16 L12 22 L22 16"` | Three stacked planes: the map's lenses (UX14), drawn on this same 24 px grid. |
+| 593 | `Icons.ZONING` | `"M12 8l6-3-6-3v10" + " M8 11.99l-5.5 3.14a1 1 0 0 0 0 1.74l8.5 4.86a2 2 0 0 0 2 0l8.5-4...` | A flag on a plot (Lucide "land-plot", its relative moves written absolute): Policy's Zoning area, its chip, its card and a zoning decision's flag (0.7.109, batch Z2). |
+| 598 | `Icons.TREES` | `"M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z M7 16v6 M13 19v3" + " M...` | Two trees (Lucide "trees"): the forest law - its tab, its card and its page (0.7.109, batch Z2). |
+| 602 | `Icons.EXPAND` | `"M15 3h6v6 M9 21H3v-6 M21 3l-7 7 M3 21l7-7"` | Two arrows out to the corners (Lucide "maximize-2"): the land office's Expand (0.7.61). |
+| 605 | `Icons.SETTINGS` | `"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915" + "a2.34 2.34 0 0 1 ...` | A gear. |
+| 628 | `Icons.COOLING_TOWER` | `"M7 8c1 4 1 8-2 13h14c-3-5-3-9-2-13z M8 4c1.3-1.5 2.7-1.5 4 0s2.7 1.5 4 0"` | A cooling tower, its steam over it. |
+| 631 | `Icons.BOILER_HOUSE` | `"M2 21h20 M4 21v-9l5-3 5 3v9 M9 21v-4 M17 21V6h3v15 M18.5 2.5h.01"` | A boiler house beside its stack. |
+| 634 | `Icons.WIND_TURBINE` | `"M12 9C10.8 7.5 10.6 4.5 12 1.6 13.4 4.5 13.2 7.5 12 9z M12 9C13.9 8.71 16.6 10.04 18.4...` | A wind turbine, three blades on its tower. |
+| 638 | `Icons.DAM` | `"M11 11.31c1.17.56 1.54 1.69 3.5 1.69 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 M11.75 18c.35.5...` | A dam, the water held behind it (Lucide "dam"). |
+| 643 | `Icons.OIL_STATION` | `"M2 21h20 M4 21V8l4 3V8l4 3v10 M18 8c-1.8 2.4-3 4-3 5.6a3 3 0 0 0 6 0c0-1.6-1.2-3.2-3-5...` | A saw-toothed works and a drop of oil. |
+| 646 | `Icons.GENERATOR` | `"M3 9h13v9H3z M16 12h4v3h-4 M6 9V5h4 M5 21v-3 M14 21v-3 M10 11l-2 3h3l-2 3"` | An engine on its feet, a bolt on its side. |
+| 649 | `Icons.TURBINE` | `"M10.827 16.379a6.082 6.082 0 0 1 -8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618...` | A turbine's blades (Lucide "fan"). |
+| 653 | `Icons.LEAF` | `"M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0 -1.04-7.281 1 1 0 0 0 -1.755-.325C15.833 5.5 ...` | A leaf (Lucide "leaf"). |
+| 657 | `Icons.SOLAR_PANEL` | `"M11 2h2 M14.28 14l-4.56 8 M21 22l-1.558-4H4.558 M3 10v2 M6.245 15.04A2 2 0 0 1 8 14h12...` | A solar panel under the sun (Lucide "solar-panel"). |
+| 661 | `Icons.PYLON` | `"M12 2L7 22 M12 2l5 20 M5 7h14 M4 12h16 M5 7v2 M19 7v2 M4 12v2 M20 12v2 M8.3 17h7.4"` | A pylon, its arms and their insulators. |
+| 664 | `Icons.POWER_POLE` | `"M12 2v20 M2 5h20 M3 3v2 M7 3v2 M17 3v2 M21 3v2 M19 5l-7 7-7-7"` | A pole and its wires (Lucide "utility-pole"). |
+| 667 | `Icons.SEA_WATER` | `"M12 2c-2.4 3-4 5-4 7a4 4 0 0 0 8 0c0-2-1.6-4-4-7z M2 18c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-...` | A drop over the sea. |
+| 673 | `Icons.GRAVEL` | `"M8 3L5 21 M16 3l3 18 M12 5h.01 M10.5 9.5h.01 M13.5 12.5h.01 M10 16h.01 M14 19.5h.01"` | Two kerbs and the gravel between them. |
+| 676 | `Icons.FLYOVER` | `"M2 7h20 M2 11h20 M7 11v10 M17 11v10 M4 21h6 M14 21h6"` | A deck on its piers. |
+| 679 | `Icons.TRAM` | `"M6 3h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2-2v-12a2 2 0 0 1 2-2z M4 11h16...` | A tram's face (Lucide "tram-front"). |
+| 683 | `Icons.METRO` | `"M2 22V12a10 10 0 1 1 20 0v10 M15 6.8v1.4a3 2.8 0 1 1 -6 0V6.8 M10 15h.01 M14 15h.01 M1...` | A train in its tunnel (Lucide "train-front-tunnel"). |
+| 687 | `Icons.BRIDGE` | `"M10 9.728V16 M14 9.728V16 M18 20V4 M22 11l-4-4A7.5 7.5 0 0 1 6 7l-4 4 M22 16H2 M6 20V4"` | A suspension bridge (Lucide "bridge"). |
+| 690 | `Icons.TRUSS_BRIDGE` | `"M2 17h20 M5 17l3-9h8l3 9 M8 8l4 9 4-9 M4 17v4 M20 17v4"` | A truss bridge. |
+| 693 | `Icons.ARCH_BRIDGE` | `"M2 8h20 M3 20c0-5 4-8 9-8s9 3 9 8 M6.5 8v5.5 M12 8v4 M17.5 8v5.5"` | A deck on an arch. |
+| 696 | `Icons.ANCHOR` | `"M12 6v16 M19 13l2-1a9 9 0 0 1 -18 0l2 1 M9 11h6 M10 4 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0"` | An anchor (Lucide "anchor"). |
+| 699 | `Icons.CONTAINER` | `"M22 7.7c0-.6-.4-1.2-.8-1.5l-6.3-3.9a1.72 1.72 0 0 0 -1.7 0l-10.3 6c-.5.2-.9.8-.9 1.4v6...` | A shipping container (Lucide "container"). |
+| 703 | `Icons.SHIPLOADER` | `"M2 21h20 M4 21l7-7 7 7 M7.5 8.5l12-5 1.2 2.8-12 5z"` | A loading boom over its heap. |
+| 706 | `Icons.HEAP` | `"M2 17h20 M6 17l6-9 6 9 M2 22c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5...` | A heap on the quay. |
+| 709 | `Icons.BARREL` | `"M10.5 2a34.5 34.5 0 0 0 0 20 M13.5 2a34.5 34.5 0 0 1 0 20 M4.67 17h14.67 M4.67 7h14.67...` | A barrel (Lucide "barrel"). |
+| 715 | `Icons.STETHOSCOPE` | `"M11 2v2 M5 2v2 M5 3H4a2 2 0 0 0 -2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0 -2-2h-1 M8 15a6 6 0 ...` | A stethoscope (Lucide "stethoscope"). |
+| 719 | `Icons.HEART_PULSE` | `"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0.818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4...` | A heart and its pulse (Lucide "heart-pulse"). |
+| 723 | `Icons.HOSPITAL` | `"M12 7v4 M14 21v-3a2 2 0 0 0 -4 0v3 M14 9h-4 M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2H4a...` | A hospital (Lucide "hospital"). |
+| 727 | `Icons.HOUSE_HEART` | `"M8.62 13.8A2.25 2.25 0 1 1 12 10.836a2.25 2.25 0 1 1 3.38 2.966l-2.626 2.856a.998.998 ...` | A heart in a house (Lucide "house-heart"). |
+| 731 | `Icons.ARMCHAIR` | `"M19 9V6a2 2 0 0 0 -2-2H7a2 2 0 0 0 -2 2v3 M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 ...` | An armchair (Lucide "armchair"). |
+| 735 | `Icons.BED` | `"M3 20v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8 M5 10V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4 M3 ...` | A bed (Lucide "bed-single"). |
+| 738 | `Icons.WHEELCHAIR` | `"M15 4 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 M18 19l1-7-6 1 M5 8l3-3 5.5 3-2.36 3.5 M4.24 14.5...` | A person in a wheelchair (Lucide "accessibility"). |
+| 742 | `Icons.URN` | `"M12 2v3 M8 5h8v3H8z M8 8c-3.5 4-1.5 8.5 1.5 10h5c3-1.5 5-6 1.5-10 M9.5 18v3 M14.5 18v3...` | An urn. |
+| 745 | `Icons.APPLE` | `"M12 6.528V3a1 1 0 0 1 1-1h0 M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0 -10-4.472A6 6 0 0 0...` | An apple (Lucide "apple"). |
+| 749 | `Icons.BACKPACK` | `"M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1 -2 2H6a2 2 0 0 1 -2-2z M8 10h8 M8 18h...` | A backpack (Lucide "backpack"). |
+| 753 | `Icons.SCHOOLHOUSE` | `"M14 21v-3a2 2 0 0 0 -4 0v3 M18 4.933V21 M4 6l7.106-3.79a2 2 0 0 1 1.788 0L20 6 M6 11l-...` | A school, its clock over the door (Lucide "school"). |
+| 757 | `Icons.BOOKS` | `"M16 6l4 14 M12 6v14 M8 8v12 M4 4v16"` | Books on a shelf (Lucide "library"). |
+| 760 | `Icons.CAP_CROSS` | `"M2 7l10-4 10 4-10 4z M22 7v5 M12 14v8 M8 18h8"` | A mortarboard over a cross. |
+| 763 | `Icons.GAVEL` | `"M14 13l-8.381 8.38a1 1 0 0 1 -3.001-3l8.384-8.381 M16 16l6-6 M21.5 10.5l-8-8 M8 8l6-6 ...` | A gavel (Lucide "gavel"). |
+| 766 | `Icons.BRIEFCASE` | `"M12 12h.01 M16 6V4a2 2 0 0 0 -2-2h-4a2 2 0 0 0 -2 2v2 M22 13a18.15 18.15 0 0 1 -20 0 M...` | A briefcase (Lucide "briefcase-business"). |
+| 770 | `Icons.ATOM` | `"M11 12 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0 M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-...` | An atom (Lucide "atom"). |
+| 777 | `Icons.HOUSE_WING` | `"M2 20h20 M3.5 20V10.5L9 5l5.5 5.5V20 M14.5 12h4l2 2.5V20 M7 20v-5h4v5"` | A house with a wing. |
+| 780 | `Icons.HOUSE_TWO` | `"M2 20V11l5-5 5 5 5-5 5 5v9z M12 11v9 M7 20v-4 M17 20v-4"` | Two houses under one wall. |
+| 783 | `Icons.TERRACE` | `"M2 20v-8l3.3-4 3.4 4 3.3-4 3.3 4 3.4-4 3.3 4v8z M8.7 12v8 M15.3 12v8"` | A row of three. |
+| 786 | `Icons.WALK_UP` | `"M3 21h18 M7 21V7l5-4 5 4v14 M10.5 9.5h3 M10.5 13.5h3 M12 21v-3.5"` | A gabled walk-up of three floors. |
+| 789 | `Icons.STUDIOS` | `"M3 21h18 M5 21V4h14v17 M8.5 8h.01 M12 8h.01 M15.5 8h.01 M8.5 12h.01 M12 12h.01 M15.5 1...` | A block of small windows. |
+| 793 | `Icons.LOW_RISE` | `"M2 20h20 M3 20V8h18v12 M7 12h2 M11 12h2 M15 12h2 M7 16h2 M15 16h2 M12 20v-3.5"` | A wide low block. |
+| 796 | `Icons.MID_RISE` | `"M3 21h18 M7 21V3h10v18 M10.5 7h3 M10.5 11h3 M10.5 15h3"` | A block of five floors. |
+| 799 | `Icons.TOWER_PODIUM` | `"M2 21h20 M8 14V2h8v12 M4 21v-7h16v7 M12 6h.01 M12 10h.01 M8 17.5h8"` | A tower on its podium. |
+| 802 | `Icons.TWO_WINGS` | `"M2 21h20 M3 21V6h6v15 M15 21V6h6v15 M9 11h6 M6 10h.01 M6 14h.01 M18 10h.01 M18 14h.01 ...` | A block of two wings. |
+| 805 | `Icons.HIGH_RISE` | `"M2 21h20 M4 21V3h8v18 M12 9h8v12 M8 7h.01 M8 11h.01 M8 15h.01 M16 13h.01 M16 17h.01"` | A high-rise and a lower one. |
+| 808 | `Icons.SPIRE` | `"M3 21h18 M12 2v3 M9 21V8l3-3 3 3v13 M6 21v-9h3 M18 21v-9h-3 M12 11.5h.01 M12 15.5h.01"` | A very tall tower under its spire. |
+| 811 | `Icons.GEM_TOWER` | `"M3 21h18 M8 21V10h8v11 M4.5 13H8 M4.5 17H8 M16 13h3.5 M16 17h3.5 M10 2h4l1.5 2L12 7 8....` | A tower of balconies under a cut stone. |
+| 816 | `Icons.BASKET` | `"M15 11l-1 9 M19 11l-4-7 M2 11h20 M3.5 11l1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1...` | A shopping basket (Lucide "shopping-basket"). |
+| 820 | `Icons.FUEL_PUMP` | `"M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6.998a2 2 0 0 0 -.59-1.42L18 5 M14 21V5a2 2 0 ...` | A fuel pump (Lucide "fuel"). |
+| 826 | `Icons.CROISSANT` | `"M10.2 18H4.774a1.5 1.5 0 0 1 -1.352-.97 11 11 0 0 1.132-6.487 M18 10.2V4.774a1.5 1.5 0...` | A croissant (Lucide "croissant"). |
+| 832 | `Icons.HAM` | `"M13.144 21.144A7.274 10.445 45 1 0 2.856 10.856 M13.144 21.144A7.274 4.365 45 0 0 2.85...` | A ham (Lucide "ham"). |
+| 837 | `Icons.BOTTLE` | `"M8 2h8 M9 2v2.789a4 4 0 0 1 -.672 2.219l-.656.984A4 4 0 0 0 7 10.212V20a2 2 0 0 0 2 2h...` | A bottle (Lucide "milk"). |
+| 843 | `Icons.PIT` | `"M2 5h4v5h4v6h4v-6h4V5h4"` | A pit in benches. |
+| 846 | `Icons.MAGNET` | `"M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1 -4 0V3z M6 7h4 M14 7h4 M7 21h.01 M12 21h.01 M17...` | A horseshoe magnet over ore. |
+| 849 | `Icons.GOLD_BARS` | `"M2 20l2-6h5l2 6z M13 20l2-6h5l2 6z M7.5 10l2-6h5l2 6z"` | Three bars. |
+| 852 | `Icons.ARC_FURNACE` | `"M3 10h18v5a6 6 0 0 1 -6 6H9a6 6 0 0 1 -6-6z M8 10V3 M12 10V3 M16 10V3 M7.5 15c1.5-1.2 ...` | A furnace under its three electrodes, the melt in it. |
+| 855 | `Icons.RECYCLE` | `"M7 19H4.815a1.83 1.83 0 0 1 -1.57-.881 1.785 1.785 0 0 1 -.004-1.784L7.196 9.5 M11 19h...` | Three arrows round (Lucide "recycle"). |
+| 861 | `Icons.PELLETS` | `"M3.2 18.5 a2.3 2.3 0 1 0 4.6 0 a2.3 2.3 0 1 0 -4.6 0 M9.7 18.5 a2.3 2.3 0 1 0 4.6 0 a2...` | A heap of pellets. |
+| 866 | `Icons.COKE_OVENS` | `"M2 21h20 M3 21V12h18v9 M9 12v9 M15 12v9 M12 2c2 2.2 2.8 3.4 2.8 4.6a2.8 2.8 0 0 1 -5.6...` | A battery of ovens, a flame over it. |
+| 869 | `Icons.BLAST_FURNACE` | `"M3 21h18 M11 2v3 M8 5h6 M8 5L6 13l2 4v4 M14 5l2 8-2 4v4 M14 7h5v14"` | A blast furnace and its downcomer. |
+| 872 | `Icons.CONVERTER` | `"M12 2v9 M9 6l-4 6v3a6 6 0 0 0 6 6h2a6 6 0 0 0 6-6v-3l-4-6 M2 14h3 M19 14h3 M8.5 15.5h7"` | A converter on its trunnions, the lance in it. |
+| 875 | `Icons.HYDROGEN` | `"M5 6 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M13 6 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M11 6h2 M2 21...` | A pair of atoms over an ingot. |
+| 878 | `Icons.PICKAXE` | `"M14 13l-8.381 8.38a1 1 0 0 1 -3.001-3L11 9.999 M15.973 4.027A13 13 0 0 0 5.902 2.373c-...` | A pickaxe (Lucide "pickaxe"). |
+| 884 | `Icons.FLASK_ROUND` | `"M10 2v6.292a7 7 0 1 0 4 0V2 M5 15h14 M8.5 2h7"` | A round flask (Lucide "flask-round"). |
+| 887 | `Icons.TEST_TUBES` | `"M9 2v17.5A2.5 2.5 0 0 1 6.5 22A2.5 2.5 0 0 1 4 19.5V2 M20 2v17.5a2.5 2.5 0 0 1 -2.5 2....` | Two test tubes (Lucide "test-tubes"). |
+| 891 | `Icons.LADLE` | `"M4 4h16 M6 4l1.2 7.3a2 2 0 0 0 2 1.7h5.6a2 2 0 0 0 2-1.7L18 4 M12 13v4 M5.5 21l1.5-4h1...` | A ladle over its mould. |
+| 894 | `Icons.PLATING_BATH` | `"M3 9v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9 M7 4h3v12H7z M14 4h3v12h-3z"` | Two plates in a bath. |
+| 897 | `Icons.REMELT` | `"M12 2v8 M8.5 7l3.5 3.5L15.5 7 M2 21h20l-3-7H5z"` | Old metal into an ingot. |
+| 900 | `Icons.ROLLS` | `"M8.5 5.5 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 M8.5 18.5 a3.5 3.5 0 1 0 7 0 a3.5 3.5 ...` | A bar between two rolls. |
+| 905 | `Icons.WRENCH` | `"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218...` | A wrench (Lucide "wrench"). |
+| 909 | `Icons.GIRDER` | `"M5 4h14v4h-5v8h5v4H5v-4h5V8H5z"` | A girder's section. |
+| 912 | `Icons.CABLE` | `"M17 19a1 1 0 0 1 -1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1 -1 1z M17 21v-2 M19...` | A cable, a plug at each end (Lucide "cable"). |
+| 918 | `Icons.STONE` | `"M11.264 2.205A4 4 0 0 0 6.42 4.211l-4 8a4 4 0 0 0 1.359 5.117l6 4a4 4 0 0 0 4.438 0l6-...` | A cut block (Lucide "stone"). |
+| 922 | `Icons.CUBE` | `"M21 8a2 2 0 0 0 -1-1.73l-7-4a2 2 0 0 0 -2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a...` | A cube (Lucide "box"). |
+| 926 | `Icons.ROTARY_KILN` | `"M3 5l18 4.5v6L3 11z M8 6.3v6 M15 8v6.2 M6 12v9 M17 14.7V21 M3 21h18"` | A rotary kiln on its piers. |
+| 929 | `Icons.SHAFT_KILN` | `"M8 3h8 M9 3c0 5-4 7-4 12v6h14v-6c0-5-4-7-4-12 M10 21v-4a2 2 0 0 1 4 0v4"` | A shaft kiln. |
+| 932 | `Icons.AXE` | `"M14 12l-8.381 8.38a1 1 0 0 1 -3.001-3L11 9 M15 15.5a.5.5 0 0 0.5.5A6.5 6.5 0 0 0 22 9....` | An axe (Lucide "axe"). |
+| 937 | `Icons.LOGS` | `"M3 17 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M13 17 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M8 8 a4 4 0...` | Three logs, end on. |
+| 941 | `Icons.TREE` | `"M8 19a4 4 0 0 1 -2.24-7.32A3.5 3.5 0 0 1 9 6.03V6a3 3 0 1 1 6 0v.04a3.5 3.5 0 0 1 3.24...` | A tree (Lucide "tree-deciduous"). |
+| 944 | `Icons.SAW_BLADE` | `"M12 2.2L13.6 5L18.9 5.1L18.1 8.1L21.8 12L19 13.6L18.9 18.9L15.9 18.1L12 21.8L10.4 19L5...` | A saw's blade. |
+| 948 | `Icons.SHEETS` | `"M12.83 2.18a2 2 0 0 0 -1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.5...` | Sheets in a stack (Lucide "layers"). |
+| 953 | `Icons.VAT` | `"M3 7h18 M5 7v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7 M12 2v13 M9 15h6"` | A vat and its stirrer. |
+| 956 | `Icons.SCROLL` | `"M19 17V5a2 2 0 0 0 -2-2H4 M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0 -1-1H11a1 1 0 0 0 -1 1v1...` | A roll of paper (Lucide "scroll"). |
+| 960 | `Icons.WOOD_PELLETS` | `"M4.5 15h5a2.5 2.5 0 0 1 0 5h-5a2.5 2.5 0 0 1 0-5z M14.5 15h5a2.5 2.5 0 0 1 0 5h-5a2.5 ...` | Three pellets of pressed wood. |
+| 964 | `Icons.BRICKS` | `"M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2-2v-14a2 2 0 0 1 2-2z M12 9v6 ...` | A brick wall (Lucide "brick-wall"). |
+| 968 | `Icons.HAMMER` | `"M15 12l-9.373 9.373a1 1 0 0 1 -3.001-3L12 9 M18 15l4-4 M21.5 11.5l-1.914-1.914A2 2 0 0...` | A hammer (Lucide "hammer"). |
+| 975 | `Icons.MINE_CART` | `"M3 10h18l-2.5 7h-13z M6 10l2.5-4 3 2L15 4l3 6 M6.8 20.3 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 ...` | A mine cart, heaped. |
+| 979 | `Icons.HEADFRAME` | `"M7 5.5 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M8.5 8.2L6 21 M11.5 8.2L14 21 M13 6l8 15 M7.5 15...` | A headframe and its wheel. |
+| 982 | `Icons.HOPPER` | `"M3 3h18l-7 8v5h-4v-5z M7 21h.01 M12 21h.01 M17 21h.01"` | A hopper, its lumps under it. |
+| 985 | `Icons.DERRICK` | `"M12 2L8 15 M12 2l4 13 M10.5 7h3 M9.3 11h5.4 M5 15h14 M2 21c2 0 2-1.5 4-1.5s2 1.5 4 1.5...` | A derrick over the waves. |
+| 989 | `Icons.PIPELINE` | `"M2 7h11a5 5 0 0 1 5 5v8 M2 13h8a2 2 0 0 1 2 2v5 M10 20h10 M6 5v10"` | A pipe and its flanges. |
+| 992 | `Icons.REFINERY` | `"M2 21h20 M4 21V9h4v12 M11 21V5a2 2 0 0 1 4 0v16 M8 14h3 M15 12h4 M19 21V10 M19 2.5c1.5...` | Two columns and a flare. |
+| 996 | `Icons.FIRED_HEATER` | `"M5 21V10l4-3h6l4 3v11z M12 7V2 M12 11.5c1.9 2 2.6 3.1 2.6 4.1a2.6 2.6 0 0 1 -5.2 0c0-1...` | A fired heater under its stack. |
+| 999 | `Icons.TWIN_VESSELS` | `"M3 9a3 3 0 0 1 6 0v8a3 3 0 0 1 -6 0z M15 6a3 3 0 0 1 6 0v11a3 3 0 0 1 -6 0z M9 9h6 M9 ...` | Two vessels, a line each way. |
+| 1002 | `Icons.H_VESSEL` | `"M5 7a7 5 0 0 1 14 0v10a7 5 0 0 1 -14 0z M10 8.5v7 M14 8.5v7 M10 12h4"` | A thick vessel of hydrogen. |
+| 1005 | `Icons.DRUM` | `"M6 8h12a4 4 0 0 1 0 8H6a4 4 0 0 1 0-8z M7 16v5 M17 16v5 M9 8V4 M15 8V4"` | A drum on its saddles. |
+| 1008 | `Icons.COKE_DRUMS` | `"M4 10h5v7l-2.5 4L4 17z M15 10h5v7l-2.5 4-2.5-4z M6.5 10V5L12 2l5.5 3v5"` | Two coke drums under their frame. |
+| 1011 | `Icons.OIL_CAN` | `"M3 11h11v9H3z M14 15l6-7h2 M6 11V7h5v4 M21 13h.01"` | An oil can. |
+| 1014 | `Icons.ROLLER` | `"M2.5 17 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M15 18 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M6.5 13V9...` | A road roller. |
+| 1020 | `Icons.HEADSET` | `"M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2...` | A headset (Lucide "headset"). |
+| 1024 | `Icons.FILES` | `"M15 2h-4a2 2 0 0 0 -2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8 M16.706 2.706A2.4 2.4 0 0 0...` | Files (Lucide "files"). |
+| 1028 | `Icons.COMPASS` | `"M12.99 6.74l1.93 3.44 M19.136 12a10 10 0 0 1 -14.271 0 M21 21l-2.16-3.84 M3 21l8.02-14...` | A drafting compass (Lucide "drafting-compass"). |
+| 1032 | `Icons.MICROSCOPE` | `"M6 18h8 M3 22h18 M14 22a7 7 0 1 0 0-14h-1 M9 14h2 M9 12a2 2 0 0 1 -2-2V6h6v4a2 2 0 0 1...` | A microscope (Lucide "microscope"). |
+| 1036 | `Icons.COLUMNS` | `"M13 17V9 M18 17V5 M3 3v16a2 2 0 0 0 2 2h16 M8 17v-3"` | Rising columns (Lucide "chart-column-increasing"). |
+| 1039 | `Icons.SCALES` | `"M12 3v18 M19 8l3 8a5 5 0 0 1 -6 0zV7 M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1 M5 8l3 8...` | Scales (Lucide "scale"). |
+| 1042 | `Icons.TRACTOR` | `"M10 11l11.9a1 1 0 0 1.8 1.1l-.665 4.158a1 1 0 0 1 -.988.842H20 M16 18h-5 M18 5a1 1 0 0...` | A tractor (Lucide "tractor"). |
+| 1047 | `Icons.GREENHOUSE` | `"M3 21V12a9 9 0 0 1 18 0v9z M12 3v18 M3 14h18"` | A greenhouse. |
+| 1050 | `Icons.COW` | `"M7 9C4.5 9 3 7.5 2.5 5 M17 9c2.5 0 4-1.5 4.5-4 M7 14V9c0-2.5 2-4 5-4s5 1.5 5 4v5 M6 17...` | A cow's head. |
+| 1054 | `Icons.SIDING` | `"M6 22V2 M12 22V2 M3 6h12 M3 12h12 M3 18h12 M12 19c5 0 8-3.5 8-9V2"` | A track and its siding. |
+| 1057 | `Icons.TRACK` | `"M2 17 17 2 M2 14l8 8 M5 11l8 8 M8 8l8 8 M11 5l8 8 M14 2l8 8 M7 22 22 7"` | A railway track (Lucide "train-track"). |
+| 1060 | `Icons.WAREHOUSE` | `"M18 21V10a1 1 0 0 0 -1-1H7a1 1 0 0 0 -1 1v11 M22 19a2 2 0 0 1 -2 2H4a2 2 0 0 1 -2-2V8a...` | A shed (Lucide "warehouse"). |
+| 1064 | `Icons.ROBOT_ARM` | `"M4 21h9 M8.5 21v-5 M6.5 14 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M9.6 12.3l3-4.7 M11.6 6 a2 2...` | A robot's arm. |
+| 1068 | `Icons.VAN` | `"M13 6v5a1 1 0 0 0 1 1h6.102a1 1 0 0 1.712.298l.898.91a1 1 0 0 1.288.702V17a1 1 0 0 1 -...` | A van (Lucide "van"). |
+| 1073 | `Icons.LOCOMOTIVE` | `"M8 3.1V7a4 4 0 0 0 8 0V3.1 M9 15l-1-1 M15 15l1-1 M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 1...` | A locomotive's face (Lucide "train-front"). |
+| 1077 | `Icons.SHIRT` | `"M20.38 3.46 16 2a4 4 0 0 1 -8 0L3.62 3.46a2 2 0 0 0 -1.34 2.23l.58 3.47a1 1 0 0 0.99.8...` | A shirt (Lucide "shirt"). |
+| 1081 | `Icons.BAG` | `"M16 10a4 4 0 0 1 -8 0 M3.103 6.034h17.794 M3.4 5.467a2 2 0 0 0 -.4 1.2V20a2 2 0 0 0 2 ...` | A shopping bag (Lucide "shopping-bag"). |
+| 1085 | `Icons.CUP` | `"M10 2v2 M14 2v2 M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1 -4 4H7a4 4 0 0 1 -4-4V9a1 1 0 0 1 1-1h...` | A cup of coffee (Lucide "coffee"). |
+| 1090 | `Icons.BILL` | `"M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z M16 8h-6a2 2 0...` | A bill: a note of money (Lucide "receipt"). |
+| 1093 | `Icons.BOND` | `"M15 12h-5 M15 8h-5 M19 17V5a2 2 0 0 0-2-2H4 M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11...` | A bond: a certificate, rolled at its foot (Lucide "scroll-text"). |
+| 1096 | `Icons.AMORTIZING` | `"M3 3v16a2 2 0 0 0 2 2h16 M8 17V5 M13 17V9 M18 17v-3"` | An amortizing bond: what is owed, falling away (Lucide "chart-column-decreasing"). |
+| 1099 | `Icons.FLOATING` | `"M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 ...` | A floating-rate note: the waves the dial makes (Lucide "waves"). |
+| 1102 | `Icons.LINKED` | `"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71 M14 11a5 5 0 0 0-7.54-.54l...` | An inflation-linked bond: two links (Lucide "link"). |
+| 1105 | `Icons.CALLABLE` | `"M9 14 4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"` | Callable: an arrow turning back (Lucide "undo-2"). |
+| 1108 | `Icons.QUICK` | `"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1.86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 ...` | An amount one press sets (Lucide "zap"). |
+| 1111 | `Icons.SLIDERS` | `"M21 4h-7 M10 4H3 M21 12h-9 M8 12H3 M21 20h-5 M12 20H3 M14 2v4 M8 10v4 M16 18v4"` | The rarer settings (Lucide "sliders-horizontal"). |
+| 1114 | `Icons.DOWN` | `"m6 9 6 6 6-6"` | A fold shut (Lucide "chevron-down"). |
+| 1117 | `Icons.UP` | `"m18 15-6-6-6 6"` | A fold open (Lucide "chevron-up"). |
+| 1123 | `Icons.RIGHT` | `"m9 18 6-6-6-6"` | A row's chevron, pointing on (Lucide "chevron-right"). |
+| 1126 | `Icons.BACKC` | `"m15 18-6-6 6-6"` | The panel's back (Lucide "chevron-left"). |
+| 1129 | `Icons.CALENDAR` | `"M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0...` | A date: what falls due, a year ago (Lucide "calendar"). |
+| 1132 | `Icons.ROLL` | `"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-9 9 9.7...` | The rollover (Lucide "refresh-cw"). |
+| 1135 | `Icons.LIFEBUOY` | `"M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M4.93 4.93l4...` | A rescue: the bank's, the fund's (Lucide "life-buoy"). |
+| 1138 | `Icons.CEILING` | `"M3 4h18 M12 20V9 M8 13l4-4 4 4"` | A ceiling or a cap: an arrow up to a line (drawn here). |
+| 1141 | `Icons.GLOBE` | `"M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-2...` | The currency, the world (Lucide "globe"). |
+| 1144 | `Icons.CANDLES` | `"M9 5v4 M9 15v4 M7 9h4v6H7z M17 3v3 M17 12v6 M15 6h4v6h-4z"` | The bond market (Lucide "candlestick-chart"). |
+| 1147 | `Icons.PIE` | `"M21 12A9 9 0 1 1 12 3v9z M15 2.5A9 9 0 0 1 21.5 9H15z"` | Owners, shares of a whole, the Picture view (Lucide "pie-chart"). |
+| 1150 | `Icons.SEARCH` | `"M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M21 21l-4.3-4.3"` | A search box (Lucide "search"). |
+| 1153 | `Icons.ARROW_IN` | `"M12 3v12 M7 10l5 5 5-5 M5 21h14"` | Money into the city: an arrow down onto a line (drawn here). |
+| 1156 | `Icons.ARROW_OUT` | `"M12 21V9 M7 14l5-5 5 5 M5 3h14"` | ...and out of it: an arrow up off a line (drawn here). |
+| 1159 | `Icons.THERMO` | `"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"` | Inflation (Lucide "thermometer"). |
+| 1162 | `Icons.HANDSHAKE` | `"M11 17l2 2a1 1 0 1 0 3-3 M14 14l2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88...` | Trust (Lucide "handshake"). |
+| 1165 | `Icons.VAULT` | `"M3 3h18v18H3z M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M12 12h.01 M7 21v1 M17 21v1"` | The vault of reserves (Lucide "vault"). |
+| 1168 | `Icons.PERCENT` | `"M19 5 5 19 M6.5 4a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5 M17.5 15a2.5 2.5 0 1 0 0 5a2.5 2...` | The policy rate's dial (Lucide "percent"). |
+| 1171 | `Icons.MAPTINT` | `"M14.1 6.3 9.9 4.2a2 2 0 0 0-1.8 0L3.6 6.4A1 1 0 0 0 3 7.3v12.1a1 1 0 0 0 1.4.9l3.7-1.9...` | A map tint (Lucide "map"). |
 
 ### InfrastructureScreen.java ([map](map/InfrastructureScreen.md))
 
@@ -6116,6 +6165,12 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 71 | `OpeningPolicies.STAGED` | `62` | The staged list's height, two rows of its chips, held with nothing staged so the buttons never move. |
 | 74 | `OpeningPolicies.SECTORS_ACROSS` | `4` | How many sector cards stand side by side on Subsidies. |
 | 156 | `OpeningPolicies.DIALS` | `List.of(new Dial("contrib", "Pension contribution", TaxPolicy : : getContributionRate, ...` |  |
+
+### PageDock.java ([map](map/PageDock.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 32 | `PageDock.WIDTH` | `BorrowScreen.QUOTE_WIDTH` | The dock's width: the borrow quote's, so the two docks are one column over the map. |
 
 ### PagePictures.java ([map](map/PagePictures.md))
 
@@ -7101,7 +7156,7 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 772 | `ZoningScreen.RESERVE_INFO` | `"A farmland reserve, as BC's Agricultural Land Reserve, Oregon's exclusive farm-use " +...` | THE FARMLAND RESERVE's (i) (RG1). |
 | 1042 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (2782 constants)
+## harnesses (2783 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -8469,9 +8524,9 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 153 | `FundCheck.FOUNDING_MONTHS` | `72` | The months the fixture town is played before it is saved: a stage of the founding, never a month picked because the town's path passes at it (PK1). |
-| 1544 | `FundCheck.BOND_ROOM_MARGIN` | `3` | How many times the bond room before the month 9d lifts the fund's first month's due (all of it short) to, so the room a month on, which may be over it by the month's new bonds, is still under the t... |
-| 1635 | `FundCheck.MONTHS_9E` | `240` | How many months 9e plays: 240 is twenty years, 5 seconds; the counts (the cap sale in 230 months, the idle transfer in 90) would allow 120 with margin, and the longer run gives the fixed point more... |
-| 1638 | `FundCheck.PROBE_MONTHS_9E` | `24` | How many months 9e's probe of a copy plays to see which company buys its own shares back (the one the fund is then placed in). |
+| 1615 | `FundCheck.BOND_ROOM_MARGIN` | `3` | How many times the bond room before the month 9d lifts the fund's first month's due (all of it short) to, so the room a month on, which may be over it by the month's new bonds, is still under the t... |
+| 1706 | `FundCheck.MONTHS_9E` | `240` | How many months 9e plays: 240 is twenty years, 5 seconds; the counts (the cap sale in 230 months, the idle transfer in 90) would allow 120 with margin, and the longer run gives the fixed point more... |
+| 1709 | `FundCheck.PROBE_MONTHS_9E` | `24` | How many months 9e's probe of a copy plays to see which company buys its own shares back (the one the fund is then placed in). |
 
 ### FundLedgerCheck.java ([map](map/FundLedgerCheck.md))
 
@@ -10586,17 +10641,18 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 46 | `SankeyCheck.QUIET` | `new PrintStream(OutputStream.nullOutputStream())` |  |
 | 49 | `SankeyCheck.CENT` | `Sankey.Unit.MONEY.tolerance` | Money is in thousands, so this is a cent. |
 | 52 | `SankeyCheck.PX` | `1` | A px, for the layout's sums. |
-| 272 | `SankeyCheck.MONTHS` | `24` | The playtest's young town, as LongPlaytest.probeTodayCity founds it, is played this many months more, each month's Sankeys held. |
+| 274 | `SankeyCheck.MONTHS` | `24` | The playtest's young town, as LongPlaytest.probeTodayCity founds it, is played this many months more, each month's Sankeys held. |
+| 414 | `SankeyCheck.MONTHS_67` | `18` | The months sections 6 and 7 hold their laws on: the playtest's young town, as section 3 founds it, played this many months (each a sheet and a year to date). |
 
 ### SaveFileCheck.java ([map](map/SaveFileCheck.md))
 
 | line | constant | value | says |
 |---:|---|---|---|
 | 33 | `SaveFileCheck.OTHER_PATH` | `Nations.DEFAULT_PATH = = Nations.Path.RANDOM ? Nations.Path.HISTORICAL : Nations.Path.R...` | The path a fixture founds on to be off the default, whichever Nations.DEFAULT_PATH is (WN3: the default became Random, Jerus 2026-10-29). |
-| 4058 | `SaveFileCheck.HAND_SLOT` | `10` |  |
-| 4305 | `SaveFileCheck.WholeState.NAMED` | `new java.util.LinkedHashMap<>()` | What may differ at a founding's load, each with its reason; a name ending in a star covers all that starts with it. |
-| 4336 | `SaveFileCheck.WholeState.RESEEDED` | `java.util.Set.of("bank.paidInPerBranch", "buildingManager.templates[].cashCost", "build...` | The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. |
-| 5116 | `SaveFileCheck.REAL_OUT` | `System.out` | The console, as the harness found it: where quietly() puts the narration back. |
+| 4092 | `SaveFileCheck.HAND_SLOT` | `10` |  |
+| 4339 | `SaveFileCheck.WholeState.NAMED` | `new java.util.LinkedHashMap<>()` | What may differ at a founding's load, each with its reason; a name ending in a star covers all that starts with it. |
+| 4370 | `SaveFileCheck.WholeState.RESEEDED` | `java.util.Set.of("bank.paidInPerBranch", "buildingManager.templates[].cashCost", "build...` | The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. |
+| 5150 | `SaveFileCheck.REAL_OUT` | `System.out` | The console, as the harness found it: where quietly() puts the narration back. |
 
 ### SaveSlotCheck.java ([map](map/SaveSlotCheck.md))
 

@@ -3290,11 +3290,14 @@ public class SaveFileCheck {
          */
         drawing.setFundWithdrawalRule(TreasuryFund.WithdrawalRule.WHAT_IT_EARNS);
         drawing.setVaultFloor(VaultFloor.MONTHS_CHOICES[2], VaultFloor.SHARE_CHOICES[2]);
-        drawing.setCashForTest(Math.max(drawing.getCash(), 1_000_000));
-        drawing.buyToTheFloor();
-        assertTrue("fixture: the fund pays what it earns, and the floor stands at six months and bought this month",
+        // ...and two purchases noted, this month's and an earlier one, so both of the order's figures are something to cross
+        // (the rule that buys is VaultMoneysCheck 13's; this town may import nothing yet, and a floor buys nothing then).
+        drawing.getVaultFloor().noteBought(1_234.5);
+        drawing.getVaultFloor().startMonth();
+        drawing.getVaultFloor().noteBought(678.25);
+        assertTrue("fixture: the fund pays what it earns, and the floor stands at six months, bought this month and before",
                 drawing.getFund().paysWhatItEarns() && drawing.getVaultFloor().getMonths() == VaultFloor.MONTHS_CHOICES[2]
-                        && drawing.getVaultFloor().getBoughtThisMonth() > 0);
+                        && drawing.getVaultFloor().getBoughtThisMonth() == 678.25 && drawing.getVaultFloor().getBoughtLife() == 1_234.5 + 678.25);
         assertTrue("saved with both", drawing.saveGame(9, "earns and a floor").ok);
         Game earned = new Game(drawing.getGameFiles());
         earned.loadGameSave(9);

@@ -426,28 +426,60 @@ public final class Icons {
     public static final String EXCHANGE = "M8 3L4 7l4 4 M4 7h16 M16 21l4-4-4-4 M20 17H4";
 
     /**
-     * The icon of a good (0.7.35, the Trade tab's rows): its family's -
-     * FOOD for the fourteen foods and the restaurants' meals, ORE for iron
-     * ore, INDUSTRY for steel, fabricated steel and machinery, VEHICLES for
-     * cars and vans, RAIL for rolling stock, CRANE for building materials
-     * and building work,
-     * LUXURY for luxury goods, OFFICES for the three kinds of office work,
-     * HOMES for housing and SHOPS for what the shops sell on.
+     * The icon of a good (0.7.35, the Trade tab's rows): its own where the set
+     * has one, and its family's otherwise.
+     *
+     * UX22 (docs/queue/UX22.md, "Icons"; mockups 14 and 19): it drew FOOD for
+     * every good it did not name, thermal coal and pulpwood among them. Now
+     * each good takes the set's icon of its kind - BRICKS for building
+     * materials, CROISSANT for bread and bakery goods, TRACTOR for crops and
+     * grains, BOTTLE for drinks, INGOT for steel, GIRDER for fabricated steel,
+     * GEAR for machinery, VAN for vans and trucks, HAM for meat, APPLE for
+     * fruit, LEAF for vegetables, COW for dairy and eggs, FUEL_PUMP for petrol
+     * and diesel, OIL_CAN for lubricants, HEAP for coal, LOGS for pulpwood,
+     * WOOD_PELLETS for the mills' residues and pellets, PAPER for pulp and
+     * paper - and the rest their chain's: ORE for what is dug, STONE for the
+     * quarries', INGOT for the metals, LOGS for the wood, DROP for the oils,
+     * FOOD for the other foods and meals, OFFICES for the three kinds of
+     * office work, HOMES for housing and SHOPS for what the shops sell on.
      */
     public static String ofGood(ham.citybuildersim.Good good) {
         if (good == null) return TRADE;
         switch (good) {
-            case IRON:                        return ORE;
+            case CROPS: case GRAINS:          return TRACTOR;
+            case BREAD: case BAKERY:          return CROISSANT;
+            case DAIRY_EGGS:                  return COW;
+            case VEGETABLES:                  return LEAF;
+            case FRUIT:                       return APPLE;
+            case MEAT: case PROCESSED_MEAT:   return HAM;
+            case DRINKS:                      return BOTTLE;
+            case IRON: case PELLETS: case COPPER_CONC: return ORE;
             // ...the oil and what it is refined into (0.7.62), a drop of each -
-            // the liquids since 0.7.76; bitumen is the road it binds and coke a lump.
-            case CRUDE: case LPG: case NAPHTHA: case PETROL: case JET: case DIESEL:
-            case LUBRICANTS: case FUEL_OIL:   return DROP;
+            // the liquids since 0.7.76; bitumen is the road it binds and coke a lump;
+            // petrol and diesel the pump's, lubricants the can's (UX22).
+            case PETROL: case DIESEL:         return FUEL_PUMP;
+            case LUBRICANTS:                  return OIL_CAN;
+            case CRUDE: case LPG: case NAPHTHA: case JET:
+            case FUEL_OIL:                    return DROP;
             case BITUMEN:                     return ROADS;
             case COKE:                        return ORE;
-            case STEEL: case FABRICATED_STEEL: case MACHINERY: return INDUSTRY;
-            case CARS: case VANS: case TRUCKS: return VEHICLES;
+            case THERMAL_COAL: case COKING_COAL: case MET_COKE: return HEAP;
+            case STEEL: case PIG_IRON: case SCRAP:
+            case ANODE: case COPPER: case COPPER_SCRAP: case COPPER_ROD: return INGOT;
+            case FABRICATED_STEEL:            return GIRDER;
+            case MACHINERY:                   return GEAR;
+            case WIRE_CABLE:                  return CABLE;
+            case ACID:                        return FLASK;
+            case LIMESTONE: case LIME: case AGGREGATE: case DIMENSION_STONE: return STONE;
+            case CEMENT: case MATERIALS:      return BRICKS;
+            case SAWLOGS: case PULPWOOD: case LUMBER: case PANELS: return LOGS;
+            case RESIDUES: case WOOD_PELLETS: return WOOD_PELLETS;
+            case PULP: case PAPER:            return PAPER;
+            case GOLD:                        return GOLD_BARS;
+            case CARS:                        return VEHICLES;
+            case VANS: case TRUCKS:           return VAN;
             case ROLLING_STOCK:               return RAIL;
-            case MATERIALS: case BUILDING_WORK: return CRANE;
+            case BUILDING_WORK:               return CRANE;
             case LUXURIES:                    return LUXURY;
             case LUXURY_TRADE: case GROCERIES: return SHOPS;
             case HOUSING:                     return HOMES;
@@ -1083,6 +1115,60 @@ public final class Icons {
 
     /** A fold open (Lucide "chevron-up"). */
     public static final String UP = "m18 15-6-6-6 6";
+
+    /* ----- UX22's icons (docs/studies/ux19/c/README.md, "The new icons"): Lucide's outlines, 1.84.0, but CEILING,
+       ARROW_IN and ARROW_OUT, drawn here; each marks one thing on Finances, the Bank, the central bank and Trade ----- */
+
+    /** A row's chevron, pointing on (Lucide "chevron-right"). */
+    public static final String RIGHT = "m9 18 6-6-6-6";
+
+    /** The panel's back (Lucide "chevron-left"). */
+    public static final String BACKC = "m15 18-6-6 6-6";
+
+    /** A date: what falls due, a year ago (Lucide "calendar"). */
+    public static final String CALENDAR = "M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z";
+
+    /** The rollover (Lucide "refresh-cw"). */
+    public static final String ROLL = "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16 M8 16H3v5";
+
+    /** A rescue: the bank's, the fund's (Lucide "life-buoy"). */
+    public static final String LIFEBUOY = "M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M4.93 4.93l4.24 4.24 M14.83 14.83l4.24 4.24 M14.83 9.17l4.24-4.24 M4.93 19.07l4.24-4.24";
+
+    /** A ceiling or a cap: an arrow up to a line (drawn here). */
+    public static final String CEILING = "M3 4h18 M12 20V9 M8 13l4-4 4 4";
+
+    /** The currency, the world (Lucide "globe"). */
+    public static final String GLOBE = "M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20 M2 12h20";
+
+    /** The bond market (Lucide "candlestick-chart"). */
+    public static final String CANDLES = "M9 5v4 M9 15v4 M7 9h4v6H7z M17 3v3 M17 12v6 M15 6h4v6h-4z";
+
+    /** Owners, shares of a whole, the Picture view (Lucide "pie-chart"). */
+    public static final String PIE = "M21 12A9 9 0 1 1 12 3v9z M15 2.5A9 9 0 0 1 21.5 9H15z";
+
+    /** A search box (Lucide "search"). */
+    public static final String SEARCH = "M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M21 21l-4.3-4.3";
+
+    /** Money into the city: an arrow down onto a line (drawn here). */
+    public static final String ARROW_IN = "M12 3v12 M7 10l5 5 5-5 M5 21h14";
+
+    /** ...and out of it: an arrow up off a line (drawn here). */
+    public static final String ARROW_OUT = "M12 21V9 M7 14l5-5 5 5 M5 3h14";
+
+    /** Inflation (Lucide "thermometer"). */
+    public static final String THERMO = "M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z";
+
+    /** Trust (Lucide "handshake"). */
+    public static final String HANDSHAKE = "M11 17l2 2a1 1 0 1 0 3-3 M14 14l2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4 M21 3l1 11h-2 M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3 M3 4h8";
+
+    /** The vault of reserves (Lucide "vault"). */
+    public static final String VAULT = "M3 3h18v18H3z M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M12 12h.01 M7 21v1 M17 21v1";
+
+    /** The policy rate's dial (Lucide "percent"). */
+    public static final String PERCENT = "M19 5 5 19 M6.5 4a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5 M17.5 15a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5";
+
+    /** A map tint (Lucide "map"). */
+    public static final String MAPTINT = "M14.1 6.3 9.9 4.2a2 2 0 0 0-1.8 0L3.6 6.4A1 1 0 0 0 3 7.3v12.1a1 1 0 0 0 1.4.9l3.7-1.9a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.5-2.2a1 1 0 0 0 .6-.9V5.3a1 1 0 0 0-1.4-.9l-3.7 1.9a2 2 0 0 1-1.8 0z M9 4v15 M15 6v15";
 
     /**
      * An outline made smaller and moved on its grid, as path data: every coordinate times `scale`, then moved by (dx, dy) - the

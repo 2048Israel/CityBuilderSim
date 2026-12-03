@@ -797,8 +797,10 @@ public class VaultMoneysCheck {
         Game h = WorldMoneysCheck.town("vault-floor-near");
         for (int m = 1; m <= 3; m++) WorldMoneysCheck.play(h);
         ForeignAccounts hx = h.getForeignAccounts();
-        double gap = Math.min(hx.monthlyImports() / 10, most * h.getCash() / 2);
+        // ...a tenth of a month's imports short, with cash enough that the share would buy four times the gap.
+        double gap = hx.monthlyImports() / 10;
         double top = three * hx.monthlyImports() - hx.getReserves() - gap;
+        h.setCashForTest(Math.max(0, h.getCash()) + Math.max(0, top) + 4 * gap / most);
         if (top > 0) h.buyForeignCurrency(top);
         h.setVaultFloor(three, most);
         double lack = three * hx.monthlyImports() - hx.getReserves();

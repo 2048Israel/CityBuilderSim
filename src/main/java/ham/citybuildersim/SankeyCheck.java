@@ -332,6 +332,14 @@ public class SankeyCheck {
         final List<String> refused = new ArrayList<>(), foot = new ArrayList<>(), river = new ArrayList<>(), inputs = new ArrayList<>(),
                 outputs = new ArrayList<>(), rows = new ArrayList<>(), closing = new ArrayList<>(), layout = new ArrayList<>(), tones = new ArrayList<>();
 
+        /** The laws a Sankey that is not the river keeps (UX22's sheet and trade by partner): the river's own are not theirs. */
+        void reportLaws(String where) {
+            check(where + ": refused() is empty for every Sankey drawn (" + sankeys + ")", refused.isEmpty(), refused);
+            check(where + ": foot() is empty for every Sankey drawn: every node foots within a cent", foot.isEmpty(), foot);
+            check(where + ": every Sankey laid out to scale at the panel's width and Wide's", layout.isEmpty(), layout);
+            check(where + ": every tone is a Palette colour", tones.isEmpty(), tones);
+        }
+
         void report(String where) {
             check(where + ": refused() is empty for every Sankey drawn (" + sankeys + ")", refused.isEmpty(), refused);
             check(where + ": foot() is empty for every Sankey drawn: THE MONTH and every plant foot within a cent", foot.isEmpty(), foot);
@@ -474,7 +482,7 @@ public class SankeyCheck {
         sheetRan = true;
         out.printf("the young town, %d sheets (%d of them a year ago), %d with a line below nothing%n", months, withYearAgo, flipped);
         check("fixture: the months drew sheets this month and a year ago", months > MONTHS_67 && withYearAgo > 0);
-        t.report("the bank's sheet");
+        t.reportLaws("the bank's sheet");
         check("every band is its row's figure, by the row's id: each line, the allowance's closing band, TOTAL EQUITY", rows.isEmpty(), rows);
         check("the bank's node is TOTAL ASSETS (and what a line below nothing drew on the other side)", bank.isEmpty(), bank);
         check("the loans' node is their gross", loans.isEmpty(), loans);
@@ -575,7 +583,7 @@ public class SankeyCheck {
         }
         out.printf("%d years to date and %d months drawn by partner; %d with goods beyond the named%n", years, monthsDrawn, namedRest);
         check("fixture: the town traded with partners: years to date and months were drawn, some with goods beyond the named", years > 0 && monthsDrawn > 0 && namedRest > 0);
-        t.report("trade by partner");
+        t.reportLaws("trade by partner");
         check("every ribbon is a cell of PartnerTrade's (a named good's alone, the rest's summed by nation)", cells.isEmpty(), cells);
         check("each nation's node is its yearImportValue or yearExportValue (the month's: its month's value)", nations.isEmpty(), nations);
         check("the city foots with its closing band, sold past bought or bought past sold", city.isEmpty(), city);

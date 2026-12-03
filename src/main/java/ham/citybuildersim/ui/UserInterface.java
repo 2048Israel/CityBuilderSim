@@ -775,7 +775,7 @@ public class UserInterface extends Application {
         // below go over all of it, as they went over the page.
         this.frame = new Frame(this, menuScroller);
         this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.alerts.row, frame.needs.box,
-                frame.borrowDock, frame.console.box, frame.ticket.box);
+                frame.borrowDock, frame.dock.box, frame.console.box, frame.ticket.box);
 
         /*
          * THE PANEL, over the stage (0.7.24): the construction panel at the

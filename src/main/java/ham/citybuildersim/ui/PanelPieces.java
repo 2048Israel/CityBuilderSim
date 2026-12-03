@@ -410,4 +410,33 @@ final class PanelPieces {
         for (int i = 0; i < cards.size(); i++) grid.add(cards.get(i), i % across, i / across);
         return grid;
     }
+
+    /**
+     * A docked card (UX22; docs/studies/ux19/c/lib/set.css, ".dock"): its head - the icon, the title in capitals and
+     * anything at its right - over a rule, then its body. The same card docked beside the panel (PageDock) and drawn
+     * in a wide page's own column; `docked` gives it the dock's shadow. Built inside the caller's Kept scope.
+     */
+    static VBox dockCard(String svg, String tone, String title, Node right, boolean docked, Node... body) {
+        HBox head = Kept.row(8);
+        head.getChildren().add(Pieces.icon(svg, tone, 14));
+        head.getChildren().add(BorrowScreen.caps(title, Palette.TEXT_HEAD));
+        if (right != null) {
+            Region gap = Kept.region();
+            HBox.setHgrow(gap, Priority.ALWAYS);
+            head.getChildren().addAll(gap, right);
+        }
+        head.setAlignment(Pos.CENTER_LEFT);
+        head.setMinHeight(38);
+        head.setStyle("-fx-padding: 0 14 0 14; -fx-border-color: " + Palette.EDGE + "; -fx-border-width: 0 0 1 0;");
+        VBox inner = Kept.column(10);
+        inner.setFillWidth(true);
+        inner.getChildren().addAll(body);
+        inner.setStyle("-fx-padding: 10 14 12 14;");
+        VBox card = Kept.column(0, head, inner);
+        card.setFillWidth(true);
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setStyle("-fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: " + Palette.EDGE + ";"
+                + (docked ? " -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 18, 0, 0, 4);" : ""));
+        return card;
+    }
 }
