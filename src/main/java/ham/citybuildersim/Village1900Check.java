@@ -41,7 +41,7 @@ import java.io.PrintStream;
  *      moved), its households are asked under the stalled village's rent, at most DEAR_RENT times the target, and it draws more of
  *      the arrivals over the last two of the five years than the stalled village does (with the home off the two are one village)
  *   6. THE APPRENTICES (PopulationManager.APPRENTICES_1900): the five years' apprentices are the teens who came of age times the year's
- *      trade share (ArrivalMix.tradeShareAt()), there being no high school, and the village holds more diploma-holders than it would
+ *      trade share (ArrivalMix.tradeShareAt()), less those the high school gave the diploma (EDU3), and the village holds more diploma-holders than it would
  *      without them: that month's, every one
  *   7. TODAY'S CITY DOES NOT MOVE: today's twin played with both switches on is today's twin played with both off, to the bit
  *   8. THE WALK (Recipes.HOME_WALK; Jerus, 2026-11-20: the home's "cost moves with WAGES"): each month of the 1900 home's village takes the
@@ -328,7 +328,7 @@ public class Village1900Check {
         out.printf("   five years' apprentices %.2f (the coming of age at the trade share %.2f, the share %.5f); diploma workers at month %d: %.1f (stalled %.1f)%n",
                 taught.apprentices, taught.apprenticesExpected, ArrivalMix.tradeShareAt(MONTHS), MONTHS, wTaught, wStalled);
         check("the young learn trades in the 1900 village", taught.apprentices > 0, String.format("%.3f", taught.apprentices));
-        check("as many as came of age times the year's trade share, there being no high school",
+        check("as many as came of age times the year's trade share, less those the high school gave the diploma (EDU3: 1900's has one)",
                 Math.abs(taught.apprentices - taught.apprenticesExpected) <= 1e-9 * Math.max(1, taught.apprenticesExpected),
                 String.format("%.9f against %.9f", taught.apprentices, taught.apprenticesExpected));
         /*

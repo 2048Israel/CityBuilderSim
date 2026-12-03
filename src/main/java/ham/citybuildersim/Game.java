@@ -573,6 +573,9 @@ public class Game {
         labourMarket = new LabourMarket();
         education = new Education();
         education.setStudyFinance(economyManager.getTaxPolicy(), debtManager::getPolicyRate, cohorts);
+        // ...and who goes to school by year (EDU3): a city founded the 1900 way sends the year's share of each basic stage's age, as its young
+        // learn the year's trade (ArrivalMix.tradeShareAt(), the apprentices); every other city sends every child, to the bit what it did.
+        education.setAttendance(type -> foundedUnfitted() ? SchoolAttendance.at(type, getMonth()) : 1);
         skipReport = new TimeSkipReport();
         households = new HouseholdAccounts();
         bank.reset();
