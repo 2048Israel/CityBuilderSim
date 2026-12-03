@@ -2,7 +2,7 @@
 
 Generated 2026-12-02 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**293 harness files, 36,143 labelled assertions.** AllChecks runs 293 of them.
+**293 harness files, 36,151 labelled assertions.** AllChecks runs 293 of them.
 
 ## Which harnesses read which class
 
@@ -5978,7 +5978,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L410 a risk-off with no book to repay repays nothing and counts no month
   - L413 what was repaid in a risk-off survives being written down
 
-## CausesOfDeathCheck.java - 188 labelled assertions
+## CausesOfDeathCheck.java - 195 labelled assertions
 
 > Proves the causes of death of 1900 (R0b, slice 1): the model on its own,
 > before the month hands its rates to the cohorts. Every claim below sets its
@@ -6104,103 +6104,110 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L740 pneumonia, TB and children's diarrhoea name today's level past 1980 (R6-G-K call 2), and diarrhoea only the young
   - L743 ...and typhoid, the outbreaks, childbirth and the influenza name nothing today
   - L747 so pneumonia can kill in 2100, and typhoid cannot
-- **L754 today's causes' history: H on its knots, and 1 from 2024**
-  - L755 heart disease's H is 5.51 in January 1950 (health.md 3.2)
-  - L756 ...and 1.945 in 2000, Canada's own
-  - L757 the elders' heart disease is 1.70 in 2000, their own fall to 2024 (HD-3)
-  - L762 the elders'
-  - L766 stroke's is 9.02 in 1900
-  - L767 cancer's .789 in 1900
-  - L768 ...and 1.548 at the 1988 peak
-  - L769 diabetes's 2.15 at the 2002 peak
-  - L770 ...the elders' .21 in 1900, when few lived to die of it
-  - L771 kidney failure's 1.566 in 2000, and held there before
-  - L784 H is never negative, 1900 to 2100
-  - L785 H is 1 for every cause and band from January 2024 to 2100
-  - L786 ...and 1 for babies and children in every month: their history is the swing's excess
-  - L787 today's five have no 1900 excess: history() is 0 for them in every month
-  - L791 ...so rates() gives them no fourth-risk rate: they are named in the base
-- **L804 the base conserves: the named and the rest are the base by band, every month**
-  - L828 every month 1900-2100 the named shares and the rest's make 1 in every band (
-  - L829 ...and none is negative
-  - L853 book(): each band's named dead and its rest are its base dead, to the person, and a cause's dead its bands' sum
-  - L854 ...with no fourth-risk dead, nothing is booked as excess, and the named and the rest are every base death
-  - L858 held off, the base is named by nobody
-  - L861 ...nor by the three-argument book(), which books the causes of 1900 alone
-- **L886 naming is not dying: the factor is exactly 1 where the study calls it a naming**
-  - L894 babies' and children's base factor is exactly 1 in every month 1900-2100, every reading: their causes are names
-  - L895 every band's is exactly 1 from January 2024 on: a default city from 2025 dies as before MED2, to the bit
-  - L899 pneumonia's and TB's levels of today are names, at H = 1: the elders' pneumonia share in 1950 is today's over the base's factor
-  - L901 fixture: the elders' base is above today's in 1950, heart disease's decade (new mortality, health.md 3.2)
-- **L905 the save holds the named dead**
-  - L912 a state with today's causes is taken
-  - L917 ...and gives back the named dead, the rest, the base and the excess, to the bit
-  - L918 fixture: the book holds named dead of heart disease and an excess of TB
-  - L928 fixture: the old layout is
-  - L929 a save from before MED2 (seven causes,
-  - L939 ...with its seven causes' dead, totals, year and TB sick as they were, and all its dead the fourth risk's excess
-  - L940 ...and today's causes nobody dead, the base not yet named
-  - L942 ...then the next month names the base on the constant shares
-- **L965 the default city's deaths by band against Statistics Canada's life tables, 1921, 1951, 1981**
-  - L1007 fixture: the default city played through December 1981
-  - L1008 in every month of the run the named and the rest are the base by band, to the person (
-  - L1015 fixture:
-- **L1036 a real city's month books the causes**
-  - L1056 fixture: the first month brought people to the city
-  - L1065 the city played all
-  - L1066 every month the cohorts' cause dead are the causes' booked excess
-  - L1067 ...and the month's dead add up: of age, illness, killed, aged out and the causes
-  - L1068 ...and, once there were people, somebody died of the causes in every month
-  - L1070 over the
-  - L1071 ...and the book's total for it is the months' sum
-  - L1075 adults die at more than AgeBand's
-- **L1093 the 1918 influenza in a real city**
-  - L1132 the city played on to December 1918, game month
-  - L1133 every month ran (nothing stopped the skip)
-  - L1134 the influenza booked nobody before October 1918
-  - L1135 ...Health had none of its sick before October 1918
-  - L1136 ...and the inbox had no influenza notice before it
-  - L1137 it booked somebody in October 1918
-  - L1138 ...in November
-  - L1139 ...and in December
-  - L1140 Health's influenza sick in October 1918 are the model's for that month
-  - L1142 ...which is a quarter of the people times its first wave's share, not nothing
-  - L1143 ...and they are in the sick rate: its parts, capped, make it
-  - L1145 Health's influenza sick in December 1918 are the model's
-  - L1147 the inbox holds a live influenza notice in October 1918
-  - L1148 ...and in November 1918, titled for it
-  - L1149 ...which names the dead and the sick
-  - L1158 fixture: the influenza has dead on the books in December 1918
-  - L1166 a reloaded city keeps every cause's last month, year and total
-  - L1167 ...the cohorts' dead of the causes
-  - L1168 ...and Health's influenza sick
-- **L1240 complete bulk stock: early reloads played on (SR1)**
-  - L1249 fixture: month
-  - L1253 fixture: the bulk-stocked city and its reload reached month
-  - L1255 month
-  - L1258 month
-  - L1263 fixture: both bulk-stocked twins played the month after
-  - L1266 month
-  - L1294 fixture:
-  - L1295 fixture: it had influenza sick in December 1918, on Health's rate
-  - L1296 fixture: the reload is at the same month, and has the same people
-  - L1298 the December reload keeps
-  - L1317 every month ran on both cities, and they are in the same game month
-  - L1319 fixture:
-- **L1333 the influenza sick counted once: September 1918 twins (R0h)**
-  - L1338 fixture: both twins loaded the same September 1918 city with causes on
-  - L1369 fixture: both twins played every month, only one had influenza sick, and its causes booked influenza dead
-  - L1371 the epidemic remains in the visible adult sick share every month
-  - L1372 fixture: opening cohorts times each ring rate book its dead without a competing-risk cap
-  - L1374 January-April 1919 month
-- **L1400 the fixtures' hold kept across a load**
-  - L1406 fixture: the held twin loaded the city of September 1918
-  - L1407 a held twin keeps the influenza's hold in Health after the load
-  - L1408 ...and the causes' hold
-  - L1421 fixture: the held twin played every month from October 1918 to March 1920
-  - L1423 fixture: those months were influenza months in the model, and the unheld city had its sick in October 1918
-  - L1425 the held twin has no influenza sick in any month from October 1918 to March 1920
-  - L1426 ...and its causes booked no influenza dead in any of them
+  - L754 TB and pneumonia kill above today's level in 1950 and not in 2100; today's five never do
+  - L757 ...the influenza only in its months
+  - L759 the causes of 1900 still killing once down are those today's base names: diarrhoea, TB and pneumonia
+  - L762 the diseases of 1900 are down in 2100 and not in 1950: no longer \"gone\" never
+  - L770 ...but not in 2100 in a month typhoid killed (the water not piped)
+  - L775 TB's sick are its 1900 excess's: some in 1950, none in 1990 though TB still kills, so the note goes with the excess
+- **L782 today's causes' history: H on its knots, and 1 from 2024**
+  - L783 heart disease's H is 5.51 in January 1950 (health.md 3.2)
+  - L784 ...and 1.945 in 2000, Canada's own
+  - L785 the elders' heart disease is today's in 2000: k holds at the 1981 fit to 2024, no rise to HD-3's 1.70 (MED2 review, P2)
+  - L787 ...so the elders' base factor is no higher in 2000 than in 1981, as Canada's 85+ died less
+  - L793 the elders'
+  - L797 stroke's is 9.02 in 1900
+  - L798 cancer's .789 in 1900
+  - L799 ...and 1.548 at the 1988 peak
+  - L800 diabetes's 2.15 at the 2002 peak
+  - L801 ...the elders' .21 in 1900, when few lived to die of it
+  - L802 kidney failure's 1.566 in 2000, and held there before
+  - L815 H is never negative, 1900 to 2100
+  - L816 H is 1 for every cause and band from January 2024 to 2100
+  - L817 ...and 1 for babies and children in every month: their history is the swing's excess
+  - L818 today's five have no 1900 excess: history() is 0 for them in every month
+  - L822 ...so rates() gives them no fourth-risk rate: they are named in the base
+- **L835 the base conserves: the named and the rest are the base by band, every month**
+  - L859 every month 1900-2100 the named shares and the rest's make 1 in every band (
+  - L860 ...and none is negative
+  - L884 book(): each band's named dead and its rest are its base dead, to the person, and a cause's dead its bands' sum
+  - L885 ...with no fourth-risk dead, nothing is booked as excess, and the named and the rest are every base death
+  - L889 held off, the base is named by nobody
+  - L892 ...nor by the three-argument book(), which books the causes of 1900 alone
+- **L917 naming is not dying: the factor is exactly 1 where the study calls it a naming**
+  - L925 babies' and children's base factor is exactly 1 in every month 1900-2100, every reading: their causes are names
+  - L926 every band's is exactly 1 from January 2024 on: a default city from 2025 dies as before MED2, to the bit
+  - L930 pneumonia's and TB's levels of today are names, at H = 1: the elders' pneumonia share in 1950 is today's over the base's factor
+  - L932 fixture: the elders' base is above today's in 1950, heart disease's decade (new mortality, health.md 3.2)
+- **L936 the save holds the named dead**
+  - L943 a state with today's causes is taken
+  - L948 ...and gives back the named dead, the rest, the base and the excess, to the bit
+  - L949 fixture: the book holds named dead of heart disease and an excess of TB
+  - L959 fixture: the old layout is
+  - L960 a save from before MED2 (seven causes,
+  - L970 ...with its seven causes' dead, totals, year and TB sick as they were, and all its dead the fourth risk's excess
+  - L971 ...and today's causes nobody dead, the base not yet named
+  - L973 ...then the next month names the base on the constant shares
+- **L996 the default city's deaths by band against Statistics Canada's life tables, 1921, 1951, 1981**
+  - L1038 fixture: the default city played through December 1981
+  - L1039 in every month of the run the named and the rest are the base by band, to the person (
+  - L1046 fixture:
+- **L1067 a real city's month books the causes**
+  - L1087 fixture: the first month brought people to the city
+  - L1096 the city played all
+  - L1097 every month the cohorts' cause dead are the causes' booked excess
+  - L1098 ...and the month's dead add up: of age, illness, killed, aged out and the causes
+  - L1099 ...and, once there were people, somebody died of the causes in every month
+  - L1101 over the
+  - L1102 ...and the book's total for it is the months' sum
+  - L1106 adults die at more than AgeBand's
+- **L1124 the 1918 influenza in a real city**
+  - L1163 the city played on to December 1918, game month
+  - L1164 every month ran (nothing stopped the skip)
+  - L1165 the influenza booked nobody before October 1918
+  - L1166 ...Health had none of its sick before October 1918
+  - L1167 ...and the inbox had no influenza notice before it
+  - L1168 it booked somebody in October 1918
+  - L1169 ...in November
+  - L1170 ...and in December
+  - L1171 Health's influenza sick in October 1918 are the model's for that month
+  - L1173 ...which is a quarter of the people times its first wave's share, not nothing
+  - L1174 ...and they are in the sick rate: its parts, capped, make it
+  - L1176 Health's influenza sick in December 1918 are the model's
+  - L1178 the inbox holds a live influenza notice in October 1918
+  - L1179 ...and in November 1918, titled for it
+  - L1180 ...which names the dead and the sick
+  - L1189 fixture: the influenza has dead on the books in December 1918
+  - L1197 a reloaded city keeps every cause's last month, year and total
+  - L1198 ...the cohorts' dead of the causes
+  - L1199 ...and Health's influenza sick
+- **L1271 complete bulk stock: early reloads played on (SR1)**
+  - L1280 fixture: month
+  - L1284 fixture: the bulk-stocked city and its reload reached month
+  - L1286 month
+  - L1289 month
+  - L1294 fixture: both bulk-stocked twins played the month after
+  - L1297 month
+  - L1325 fixture:
+  - L1326 fixture: it had influenza sick in December 1918, on Health's rate
+  - L1327 fixture: the reload is at the same month, and has the same people
+  - L1329 the December reload keeps
+  - L1348 every month ran on both cities, and they are in the same game month
+  - L1350 fixture:
+- **L1364 the influenza sick counted once: September 1918 twins (R0h)**
+  - L1369 fixture: both twins loaded the same September 1918 city with causes on
+  - L1400 fixture: both twins played every month, only one had influenza sick, and its causes booked influenza dead
+  - L1402 the epidemic remains in the visible adult sick share every month
+  - L1403 fixture: opening cohorts times each ring rate book its dead without a competing-risk cap
+  - L1405 January-April 1919 month
+- **L1431 the fixtures' hold kept across a load**
+  - L1437 fixture: the held twin loaded the city of September 1918
+  - L1438 a held twin keeps the influenza's hold in Health after the load
+  - L1439 ...and the causes' hold
+  - L1452 fixture: the held twin played every month from October 1918 to March 1920
+  - L1454 fixture: those months were influenza months in the model, and the unheld city had its sick in October 1918
+  - L1456 the held twin has no influenza sick in any month from October 1918 to March 1920
+  - L1457 ...and its causes booked no influenza dead in any of them
 
 ## CementConcreteCheck.java - 24 labelled assertions
 
@@ -32194,7 +32201,7 @@ _(no printed sections or labelled assertions found)_
   - L363 nopause neither pauses nor starts the game
   - L365 every other pause is %PAUSE%
 
-## PanelPagesCheck.java - 231 labelled assertions
+## PanelPagesCheck.java - 232 labelled assertions
 
 > People, Services, Infrastructure and the Land office hold in the panel: every page of the four opens beside the map at
 > the panel's width, keeps every word inside it and readable, and says the same of the city as the model does.
@@ -32224,232 +32231,233 @@ _(no printed sections or labelled assertions found)_
   - L450 overview: the thinnest care is in the figures row in the bad tone too
   - L455 fixture: the young town's era leaves a cause out (the influenza is nine years off)
   - L459 wide: the table
-  - L466 the rule: at 2100, with nobody dead of them, only the causes named today belong
-  - L477 fixture: three or more die of the influenza in 1909, more than of any cause this year, and it belongs to the year
-  - L479 overview: the line names the cause that killed, and counts the table's causes
-  - L482 wide: the table lists it now
-  - L488 books: the statement says \"
-  - L490 ...the chart is above the statement, and nothing hides behind \"details\"
-  - L493 books wide: the statement's lines are there too
-  - L503 fixture: every plot is taken and nobody was buried this month, so NEEDS YOU counts no months of ground and lists no plots row
-  - L505 ...and all of the dead are dealt with, so the ground's colour is the warning's, not red
-  - L507 the card: its ring is the dead dealt with, whole, says full in the warning tone, and the words say every plot is taken
-  - L510 overview: the death care card says full in its ring, its words and the figures row, not the dead dealt with
-  - L511 ...and the figures row's GROUND LEFT is full, in the warning tone
-  - L513 death care: the ring, the figure and the notice say the ground is full
-  - L516 death care wide: the ground's figure and notice say it too
-  - L521 fixture: the ground is full and the ovens take all of the dead at
-  - L534 fixture: half of the dead have no oven and no plot
-  - L536 ...the ground's colour is red while not all of the dead are dealt with, and so is the card's ring, the share dealt with
-  - L542 fixture: Health spends nothing and takes nothing
-  - L552 fixture:
-  - L555 books: nothing spent is ONE line (\"
-  - L558 books wide: the same one line, and no chart of costs
-- **L622 6. Services > Education**
-  - L634 fixture: the founding schools' places are all there are, and they cost the city nothing
-  - L637 founding schools: no word says that no school stands, and each stage is a row with who it teaches
-  - L639 ...and the bill's figure, tuition on schools that cost nothing, is never a share come back
-  - L641 founding schools: the books never say that no school stands, nor that a share of no cost came back, and say what those schools cost the city
-  - L644 ...nor wide
-  - L655 fixture: no seat is built for any course, nobody is in class, and the Alerts raise the schools
-  - L660 no school: the first figure's note says \"
-  - L662 ...and it is the first thing on the page, above the ladder's rows
-  - L663 ...and no stage of the ladder is a ring of 0%
-  - L665 ladder: no school is one line, with no bar of a stage
-  - L667 ladder wide: the same one line, no empty track, and the first figure says no school stands
-  - L670 books: no school and nothing spent is ONE line, and no picture
-  - L673 books wide: the same one line, and no chart of costs
-  - L678 books: the founding schools with nothing billed yet are ONE line that says what they cost, not that no school stands
-  - L688 fixture: three stages stand and are all served, no college stands, a college would be full and a university would not
-  - L695 overview: every stage is served, so no word says what holds the ladder up
-  - L697 overview:
-  - L701 overview: a build button for each stage and each school somebody would come to (
-  - L704 ladder: every stage is served, so it does not say it is held up
-  - L706 ladder wide: nor does the wide page
-  - L707 ladder wide: ...and its table marks no stage, the narrowest neither (amber whatever it served, until UX17)
-  - L713 college: somebody would come, so it has its build button, and the seat's price is in the first card, above the sentence
-  - L718 university: nobody would come, so it says so first and has no build button
-  - L722 university wide: no build button in the card, only the head's own (the college's card has its door beside it)
-  - L728 professions: the seat's price stands once
-  - L729 ...and so does what the gauges are, and each of the four says it is not built once
-  - L732 professions wide: the seat's price stands once, and what the gauges are
-  - L733 ...and each school says it is not built once, not again in a sentence
-  - L739 books: the statement says \"
-  - L741 ...the chart is above the statement, and nothing hides behind \"details\"
-  - L743 books wide: the statement's lines are there too
-  - L752 fixture: a college stands
-  - L753 overview: the college's ring says what the model serves of it (
-  - L758 fixture: the high schools are gone, and the narrowest stage is the high school, short
-  - L762 overview: a stage is short, so the strip says what holds the ladder up, naming it
-  - L764 ladder: ...and so does the page's heading
-  - L766 ladder wide: ...and the wide page
-  - L768 ladder wide: ...and its table has the narrowest stage in its verdict's colour, the schools' circle's (
-- **L821 7. Services > Utilities**
-  - L830 a month's unserved energy is never a red 0: under half a MWh it is its kWh
-  - L832 fixture: NEEDS YOU lists the streets short, a need that is not the utilities' own
-  - L833 the Utilities dot is its power's and water's own level (
-  - L835 ...and its four figures are the power, the water, what the grid left unserved and what they earn: no road
-  - L848 books: the statement says \"
-  - L850 books: the bars are named the same in every town (water: costs, never water: wages), and the sum of both is written
-  - L853 books: power that bills load and sells nothing says why (
-  - L855 books wide: the same lines, the sum of both, and no roads' upkeep
-  - L867 fixture: the dispatch left load unserved, and the month delivered
-  - L872 fixture: the peak hour's share is another than the month's
-  - L873 the POWER row's verdict is the smaller of the two, red under half of it, and the Utilities page's ring, dot and the sidebar's circle are its colour (
-  - L877 the ring is the smaller of the peak hour's share and the share delivered (
-  - L878 ...its words never say \"enough\", and name the share delivered once
-  - L880 the Utilities dot says it too
-  - L882 overview: the first figure is that ring, its note is the story's, and the unserved figure is red
-  - L885 ...and the dispatch's head says how much of the load asked was delivered, as the card does
-  - L887 overview wide: the same story - the head, the card's words, no \"enough\" over the power
-- **L903 8. Services > Safety**
-  - L915 fixture: the crime is above Canada's rate and under the step the Alerts raise it red at
-  - L917 the crime figure is not green over Canada's rate: it is the warning tone, from the model's own comparison (level
-  - L920 fixture: somebody was caught and not held, to the whole person (
-  - L921 caught and not held is the warning tone, and the Safety dot is not green for it
-  - L925 the page's crime and cells are the rows' verdicts (
-  - L931 overview: the Police ring is one reading, Build's own: its figure, its arc and its colour (
-  - L933 overview: the figure on the page is in that tone
-  - L936 ...no fraction of a person on the page, and the reasons at nothing (
-  - L941 fixture: the officers of the month's crime (
-  - L944 the officers on shift are the month's
-  - L952 fixture: no prison stands
-  - L954 prisons: no prison is exactly ONE line (\"
-  - L957 prisons wide: the same one line and no chart of zeros
-  - L962 fixture: officers are on shift and the police cost nothing
-  - L964 the founding constabulary's words stand while the police cost 0 and officers are on shift, in the first row
-  - L967 fixture: no police station and no prison stands
-  - L969 books: no police station and no prison is ONE line, with the constabulary said in it, and no chart
-  - L971 ...and what crime took is still there, with no click
-  - L976 police: the forecast of one more station is on the page, beside the one Build button
-  - L979 police wide: the forecast is in the officers' card too, one Build button
-  - L988 fixture: a police station stands and the police cost something
-  - L989 the founding constabulary's words are gone while the police cost something (
-  - L992 books: the police cost is a chart and its lines, and nothing of a constabulary not on the payroll
-  - L995 books wide: the same
-  - L1005 fixture: far more cells stand than the caught need (
-  - L1008 prisons: the cells and the cells needed are one supply bar, and the page says the spare (
-  - L1011 prisons wide: the spare is said too
-- **L1045 9. Infrastructure > Roads, Transit, Books**
-  - L1055 fixture: the road holds traffic back (flow
-  - L1058 roads: FLOW's figure is the model's throughput (
-  - L1060 ...in the tone of the road's verdict, which SERVED's figure has
-  - L1062 ...and no small grey line under the headline says it again
-  - L1065 the streets short are an alert: Alerts raises STREETS while NEEDS YOU lists them short (
-  - L1066 roads: the three streams are rows with their ring, and the trips with nothing in them are ONE line naming them, no empty track
-  - L1070 roads wide: FLOW says it once, no line under the headline
-  - L1071 ...one strip of figures: CARS once, none of the second strip
-  - L1073 ...the trips with nothing are one line, not empty tracks
-  - L1075 roads wide: the one build button says \"
-  - L1081 no highway: the page does not speak of two flows
-  - L1089 fixture: with a highway the streets' flow (
-  - L1108 fixture: road works are on site (
-  - L1110 roads: the works on site are written at the body's size (
-  - L1115 fixture: no transit stands and none is on site
-  - L1117 transit: no line stands is exactly ONE line, and the one build button
-  - L1118 ...no fare dial, no \"what it would do\" of zeros, no ladder, no net of $0
-  - L1121 transit wide: the same one line, no dial, no zeros
-  - L1127 books:
-  - L1132 fixture: the roads cost an upkeep (
-  - L1133 books: a town with a road kept never says none is
-  - L1134 books: the roads' upkeep line is the model's (
-  - L1136 ...no transit line and no port are one line each, not lines of zeros
-  - L1141 fixture: a transit line is on site and none stands yet
-  - L1143 transit: with a line on site the fare's dial is there
-  - L1148 fixture: transit stands (
-  - L1154 transit: the fare's dial is there once there is something to ride
-  - L1155 ...the net has ONE label (\"
-  - L1158 ...the statement's figures stand at the card's right (
-  - L1160 ...the ride is written in today's money (
-  - L1165 ...whatever the price level has drifted to (x30698), no multiplier is drawn
-  - L1167 transit wide: the same - one label for the net, no multiplier, the fare's dial
-  - L1179 fixture: a terminal stands and costs an upkeep (
-  - L1181 the model's sum is its parts: fares + dues - roads - transit - ports
-- **L1236 10. Infrastructure > Freight, Ports**
-  - L1247 fixture: the town has goods it can move (
-  - L1271 ports: no division strip
-  - L1275 fixture: no depot stands (
-  - L1277 fixture: no track laid (
-  - L1308 fixture: the trucks reach
-  - L1309 haulage at
-  - L1313 fixture: the Freight circle was amber and red
-  - L1320 fixture: no sea terminal stands
-  - L1336 fixture: a terminal is on site and none stands
-  - L1352 fixture: 5,000 t of
-  - L1368 fixture: a Bulk Terminal stands with room for a month's tonnes (
-  - L1375 fixture: the
-- **L1430 11. People**
-  - L1436 fixture: the town has an orphan, and Household money has their row
-  - L1482 fixture: the month's draw has been struck
-  - L1522 household money: says what the orphans got at the sale, in the page's words (
-  - L1533 fixture: every plot is taken
-- **L1567 12. Household money**
-  - L1575 fixture: the town has working households, retired rows and rows outside the families
-  - L1578 fixture: some kind outside the families goes hungry or lives on savings, and a pay tier has no earners
-  - L1763 fixture: taxes at their highest leave a kind of working household in the red
-  - L2001 fixture: the town has people outside the families
-  - L2058 fixture: the town has households of several shapes
-- **L2093 13. the Land office**
-  - L2099 fixture: the town has offers on the market to read
-  - L2102 land: in the panel the map is on the ground and no canvas is in the page
-  - L2109 land: the figures row holds the city's size (
-  - L2114 land: four sides, a tab each
-  - L2122 land
-  - L2125 land
-  - L2127 land
-  - L2128 land
-  - L2134 land
-  - L2136 land
-  - L2142 land: THE BEST OFFERS is a heading, the count (
-  - L2144 ...and the button says
-  - L2146 land: the stepper's buttons are bordered buttons 26 px or more each way
-  - L2151 land: + moves the best N to
-  - L2155 land: − brings it back to
-  - L2160 land: the ground says
-  - L2163 land: the strip's other figures are a second row:
-  - L2166 land: the worth cards' figures are on the page:
-  - L2168 land:
-  - L2170 land:
-  - L2172 land: Margin and On top of the build are cards of the page
-  - L2182 land: the shares in words of a row add to 100%
-  - L2183 land (the best offers, the ground, what it is worth)
-  - L2193 fixture: an offer to click
-  - L2198 land: a click on offer
-  - L2199 ...its row is lit (its number in the building pink)
-  - L2200 ...and the panel is still the panel, the map on the ground
-  - L2204 land: the pointer on offer
-  - L2207 land: ...and the next page has no offer lit
-  - L2210 land: ...nor the office opened again, the pointer on no row
-  - L2212 land: a click on the city's own ground picks no offer
-  - L2220 fixture: the treasury is empty and an offer needs funding
-  - L2225 land: an offer the city cannot pay says
-  - L2226 land: its price is red and says why, the money held being
-  - L2230 fixture: the vault is empty and the offer needs funding from it
-  - L2233 land: from the vault the figure is the vault's, in dollars (
-  - L2239 fixture: a row of the wide table is short of the vault by a figure as long as they are (
-  - L2240 land wide, from the vault
-  - L2247 fixture: the best five need funding
-  - L2250 land funding: the page is drawn in the panel, the map on the ground
-  - L2252 land funding: it says the gap,
-  - L2255 land funding: every offer's name is on it (
-  - L2256 land funding: no title head in the panel (the path line has the page's name and the way back) and Cancel
-  - L2258 land funding
-  - L2260 land funding: Cancel goes back to the office in the panel, the map on the ground
-  - L2266 land wide: the hero holds the map and nothing is on the ground
-  - L2267 land wide
-  - L2269 land: Esc folds it to the panel, the map on the ground again
-  - L2273 land: Pick on the map lays the map's buying tools over the ground
-  - L2275 land: Esc takes the tools away, to the office in the panel with the map on the ground
-  - L2278 land: the next page has the map on the ground
-  - L2282 fixture: no ground is free
-  - L2284 land: with no ground free the figure is bad and the alarm is a sentence
-  - L2286 ...and it stands above the pay toggle
-  - L2287 land: the alarm is the ground's own verdict, red, as its circle and the Land alert are
-  - L2290 land:
-  - L2291 land: nobody waits, and the alarm names nobody
-  - L2298 fixture: ground is free, the Land circle is green and
-  - L2301 land: the alarm that it waits is amber, as its mark is
-  - L2302 land: ...and the figure that counts it, its row and its card's mark
+  - L462 wide: the TB sick show while TB kills above today's level, and the diseases of 1900 are not down
+  - L470 the rule: at 2100, with nobody dead of them, only the causes named today belong
+  - L481 fixture: three or more die of the influenza in 1909, more than of any cause this year, and it belongs to the year
+  - L483 overview: the line names the cause that killed, and counts the table's causes
+  - L486 wide: the table lists it now
+  - L492 books: the statement says \"
+  - L494 ...the chart is above the statement, and nothing hides behind \"details\"
+  - L497 books wide: the statement's lines are there too
+  - L507 fixture: every plot is taken and nobody was buried this month, so NEEDS YOU counts no months of ground and lists no plots row
+  - L509 ...and all of the dead are dealt with, so the ground's colour is the warning's, not red
+  - L511 the card: its ring is the dead dealt with, whole, says full in the warning tone, and the words say every plot is taken
+  - L514 overview: the death care card says full in its ring, its words and the figures row, not the dead dealt with
+  - L515 ...and the figures row's GROUND LEFT is full, in the warning tone
+  - L517 death care: the ring, the figure and the notice say the ground is full
+  - L520 death care wide: the ground's figure and notice say it too
+  - L525 fixture: the ground is full and the ovens take all of the dead at
+  - L538 fixture: half of the dead have no oven and no plot
+  - L540 ...the ground's colour is red while not all of the dead are dealt with, and so is the card's ring, the share dealt with
+  - L546 fixture: Health spends nothing and takes nothing
+  - L556 fixture:
+  - L559 books: nothing spent is ONE line (\"
+  - L562 books wide: the same one line, and no chart of costs
+- **L626 6. Services > Education**
+  - L638 fixture: the founding schools' places are all there are, and they cost the city nothing
+  - L641 founding schools: no word says that no school stands, and each stage is a row with who it teaches
+  - L643 ...and the bill's figure, tuition on schools that cost nothing, is never a share come back
+  - L645 founding schools: the books never say that no school stands, nor that a share of no cost came back, and say what those schools cost the city
+  - L648 ...nor wide
+  - L659 fixture: no seat is built for any course, nobody is in class, and the Alerts raise the schools
+  - L664 no school: the first figure's note says \"
+  - L666 ...and it is the first thing on the page, above the ladder's rows
+  - L667 ...and no stage of the ladder is a ring of 0%
+  - L669 ladder: no school is one line, with no bar of a stage
+  - L671 ladder wide: the same one line, no empty track, and the first figure says no school stands
+  - L674 books: no school and nothing spent is ONE line, and no picture
+  - L677 books wide: the same one line, and no chart of costs
+  - L682 books: the founding schools with nothing billed yet are ONE line that says what they cost, not that no school stands
+  - L692 fixture: three stages stand and are all served, no college stands, a college would be full and a university would not
+  - L699 overview: every stage is served, so no word says what holds the ladder up
+  - L701 overview:
+  - L705 overview: a build button for each stage and each school somebody would come to (
+  - L708 ladder: every stage is served, so it does not say it is held up
+  - L710 ladder wide: nor does the wide page
+  - L711 ladder wide: ...and its table marks no stage, the narrowest neither (amber whatever it served, until UX17)
+  - L717 college: somebody would come, so it has its build button, and the seat's price is in the first card, above the sentence
+  - L722 university: nobody would come, so it says so first and has no build button
+  - L726 university wide: no build button in the card, only the head's own (the college's card has its door beside it)
+  - L732 professions: the seat's price stands once
+  - L733 ...and so does what the gauges are, and each of the four says it is not built once
+  - L736 professions wide: the seat's price stands once, and what the gauges are
+  - L737 ...and each school says it is not built once, not again in a sentence
+  - L743 books: the statement says \"
+  - L745 ...the chart is above the statement, and nothing hides behind \"details\"
+  - L747 books wide: the statement's lines are there too
+  - L756 fixture: a college stands
+  - L757 overview: the college's ring says what the model serves of it (
+  - L762 fixture: the high schools are gone, and the narrowest stage is the high school, short
+  - L766 overview: a stage is short, so the strip says what holds the ladder up, naming it
+  - L768 ladder: ...and so does the page's heading
+  - L770 ladder wide: ...and the wide page
+  - L772 ladder wide: ...and its table has the narrowest stage in its verdict's colour, the schools' circle's (
+- **L825 7. Services > Utilities**
+  - L834 a month's unserved energy is never a red 0: under half a MWh it is its kWh
+  - L836 fixture: NEEDS YOU lists the streets short, a need that is not the utilities' own
+  - L837 the Utilities dot is its power's and water's own level (
+  - L839 ...and its four figures are the power, the water, what the grid left unserved and what they earn: no road
+  - L852 books: the statement says \"
+  - L854 books: the bars are named the same in every town (water: costs, never water: wages), and the sum of both is written
+  - L857 books: power that bills load and sells nothing says why (
+  - L859 books wide: the same lines, the sum of both, and no roads' upkeep
+  - L871 fixture: the dispatch left load unserved, and the month delivered
+  - L876 fixture: the peak hour's share is another than the month's
+  - L877 the POWER row's verdict is the smaller of the two, red under half of it, and the Utilities page's ring, dot and the sidebar's circle are its colour (
+  - L881 the ring is the smaller of the peak hour's share and the share delivered (
+  - L882 ...its words never say \"enough\", and name the share delivered once
+  - L884 the Utilities dot says it too
+  - L886 overview: the first figure is that ring, its note is the story's, and the unserved figure is red
+  - L889 ...and the dispatch's head says how much of the load asked was delivered, as the card does
+  - L891 overview wide: the same story - the head, the card's words, no \"enough\" over the power
+- **L907 8. Services > Safety**
+  - L919 fixture: the crime is above Canada's rate and under the step the Alerts raise it red at
+  - L921 the crime figure is not green over Canada's rate: it is the warning tone, from the model's own comparison (level
+  - L924 fixture: somebody was caught and not held, to the whole person (
+  - L925 caught and not held is the warning tone, and the Safety dot is not green for it
+  - L929 the page's crime and cells are the rows' verdicts (
+  - L935 overview: the Police ring is one reading, Build's own: its figure, its arc and its colour (
+  - L937 overview: the figure on the page is in that tone
+  - L940 ...no fraction of a person on the page, and the reasons at nothing (
+  - L945 fixture: the officers of the month's crime (
+  - L948 the officers on shift are the month's
+  - L956 fixture: no prison stands
+  - L958 prisons: no prison is exactly ONE line (\"
+  - L961 prisons wide: the same one line and no chart of zeros
+  - L966 fixture: officers are on shift and the police cost nothing
+  - L968 the founding constabulary's words stand while the police cost 0 and officers are on shift, in the first row
+  - L971 fixture: no police station and no prison stands
+  - L973 books: no police station and no prison is ONE line, with the constabulary said in it, and no chart
+  - L975 ...and what crime took is still there, with no click
+  - L980 police: the forecast of one more station is on the page, beside the one Build button
+  - L983 police wide: the forecast is in the officers' card too, one Build button
+  - L992 fixture: a police station stands and the police cost something
+  - L993 the founding constabulary's words are gone while the police cost something (
+  - L996 books: the police cost is a chart and its lines, and nothing of a constabulary not on the payroll
+  - L999 books wide: the same
+  - L1009 fixture: far more cells stand than the caught need (
+  - L1012 prisons: the cells and the cells needed are one supply bar, and the page says the spare (
+  - L1015 prisons wide: the spare is said too
+- **L1049 9. Infrastructure > Roads, Transit, Books**
+  - L1059 fixture: the road holds traffic back (flow
+  - L1062 roads: FLOW's figure is the model's throughput (
+  - L1064 ...in the tone of the road's verdict, which SERVED's figure has
+  - L1066 ...and no small grey line under the headline says it again
+  - L1069 the streets short are an alert: Alerts raises STREETS while NEEDS YOU lists them short (
+  - L1070 roads: the three streams are rows with their ring, and the trips with nothing in them are ONE line naming them, no empty track
+  - L1074 roads wide: FLOW says it once, no line under the headline
+  - L1075 ...one strip of figures: CARS once, none of the second strip
+  - L1077 ...the trips with nothing are one line, not empty tracks
+  - L1079 roads wide: the one build button says \"
+  - L1085 no highway: the page does not speak of two flows
+  - L1093 fixture: with a highway the streets' flow (
+  - L1112 fixture: road works are on site (
+  - L1114 roads: the works on site are written at the body's size (
+  - L1119 fixture: no transit stands and none is on site
+  - L1121 transit: no line stands is exactly ONE line, and the one build button
+  - L1122 ...no fare dial, no \"what it would do\" of zeros, no ladder, no net of $0
+  - L1125 transit wide: the same one line, no dial, no zeros
+  - L1131 books:
+  - L1136 fixture: the roads cost an upkeep (
+  - L1137 books: a town with a road kept never says none is
+  - L1138 books: the roads' upkeep line is the model's (
+  - L1140 ...no transit line and no port are one line each, not lines of zeros
+  - L1145 fixture: a transit line is on site and none stands yet
+  - L1147 transit: with a line on site the fare's dial is there
+  - L1152 fixture: transit stands (
+  - L1158 transit: the fare's dial is there once there is something to ride
+  - L1159 ...the net has ONE label (\"
+  - L1162 ...the statement's figures stand at the card's right (
+  - L1164 ...the ride is written in today's money (
+  - L1169 ...whatever the price level has drifted to (x30698), no multiplier is drawn
+  - L1171 transit wide: the same - one label for the net, no multiplier, the fare's dial
+  - L1183 fixture: a terminal stands and costs an upkeep (
+  - L1185 the model's sum is its parts: fares + dues - roads - transit - ports
+- **L1240 10. Infrastructure > Freight, Ports**
+  - L1251 fixture: the town has goods it can move (
+  - L1275 ports: no division strip
+  - L1279 fixture: no depot stands (
+  - L1281 fixture: no track laid (
+  - L1312 fixture: the trucks reach
+  - L1313 haulage at
+  - L1317 fixture: the Freight circle was amber and red
+  - L1324 fixture: no sea terminal stands
+  - L1340 fixture: a terminal is on site and none stands
+  - L1356 fixture: 5,000 t of
+  - L1372 fixture: a Bulk Terminal stands with room for a month's tonnes (
+  - L1379 fixture: the
+- **L1434 11. People**
+  - L1440 fixture: the town has an orphan, and Household money has their row
+  - L1486 fixture: the month's draw has been struck
+  - L1526 household money: says what the orphans got at the sale, in the page's words (
+  - L1537 fixture: every plot is taken
+- **L1571 12. Household money**
+  - L1579 fixture: the town has working households, retired rows and rows outside the families
+  - L1582 fixture: some kind outside the families goes hungry or lives on savings, and a pay tier has no earners
+  - L1767 fixture: taxes at their highest leave a kind of working household in the red
+  - L2005 fixture: the town has people outside the families
+  - L2062 fixture: the town has households of several shapes
+- **L2097 13. the Land office**
+  - L2103 fixture: the town has offers on the market to read
+  - L2106 land: in the panel the map is on the ground and no canvas is in the page
+  - L2113 land: the figures row holds the city's size (
+  - L2118 land: four sides, a tab each
+  - L2126 land
+  - L2129 land
+  - L2131 land
+  - L2132 land
+  - L2138 land
+  - L2140 land
+  - L2146 land: THE BEST OFFERS is a heading, the count (
+  - L2148 ...and the button says
+  - L2150 land: the stepper's buttons are bordered buttons 26 px or more each way
+  - L2155 land: + moves the best N to
+  - L2159 land: − brings it back to
+  - L2164 land: the ground says
+  - L2167 land: the strip's other figures are a second row:
+  - L2170 land: the worth cards' figures are on the page:
+  - L2172 land:
+  - L2174 land:
+  - L2176 land: Margin and On top of the build are cards of the page
+  - L2186 land: the shares in words of a row add to 100%
+  - L2187 land (the best offers, the ground, what it is worth)
+  - L2197 fixture: an offer to click
+  - L2202 land: a click on offer
+  - L2203 ...its row is lit (its number in the building pink)
+  - L2204 ...and the panel is still the panel, the map on the ground
+  - L2208 land: the pointer on offer
+  - L2211 land: ...and the next page has no offer lit
+  - L2214 land: ...nor the office opened again, the pointer on no row
+  - L2216 land: a click on the city's own ground picks no offer
+  - L2224 fixture: the treasury is empty and an offer needs funding
+  - L2229 land: an offer the city cannot pay says
+  - L2230 land: its price is red and says why, the money held being
+  - L2234 fixture: the vault is empty and the offer needs funding from it
+  - L2237 land: from the vault the figure is the vault's, in dollars (
+  - L2243 fixture: a row of the wide table is short of the vault by a figure as long as they are (
+  - L2244 land wide, from the vault
+  - L2251 fixture: the best five need funding
+  - L2254 land funding: the page is drawn in the panel, the map on the ground
+  - L2256 land funding: it says the gap,
+  - L2259 land funding: every offer's name is on it (
+  - L2260 land funding: no title head in the panel (the path line has the page's name and the way back) and Cancel
+  - L2262 land funding
+  - L2264 land funding: Cancel goes back to the office in the panel, the map on the ground
+  - L2270 land wide: the hero holds the map and nothing is on the ground
+  - L2271 land wide
+  - L2273 land: Esc folds it to the panel, the map on the ground again
+  - L2277 land: Pick on the map lays the map's buying tools over the ground
+  - L2279 land: Esc takes the tools away, to the office in the panel with the map on the ground
+  - L2282 land: the next page has the map on the ground
+  - L2286 fixture: no ground is free
+  - L2288 land: with no ground free the figure is bad and the alarm is a sentence
+  - L2290 ...and it stands above the pay toggle
+  - L2291 land: the alarm is the ground's own verdict, red, as its circle and the Land alert are
+  - L2294 land:
+  - L2295 land: nobody waits, and the alarm names nobody
+  - L2302 fixture: ground is free, the Land circle is green and
+  - L2305 land: the alarm that it waits is amber, as its mark is
+  - L2306 land: ...and the figure that counts it, its row and its card's mark
 
 ## ParkingCheck.java - 261 labelled assertions
 

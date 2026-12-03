@@ -1,4 +1,4 @@
-# CausesOfDeath.java - 1,217 lines · 55 methods · 60 constants · model
+# CausesOfDeath.java - 1,249 lines · 58 methods · 59 constants · model
 
 `ham/citybuildersim/CausesOfDeath.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -67,7 +67,7 @@
 | 880 | · the month |
 | 1038 | · reading it |
 | 1089 | · what belongs to the era (UX9, 2026-12-01) |
-| 1130 | · saving |
+| 1162 | · saving |
 
 ## Enum constants
 
@@ -142,14 +142,13 @@
 | 617 | `CausesOfDeath.DIABETES_SENIOR_H` | `{ { 1900, 1.1 }, { 1921, 2.0 }, { 1939, 3.5 }, { 2000, 32.0 / 16.5 }, { 2002,...` |  |
 | 621 | `CausesOfDeath.DIABETES_ELDER_H` | `{ { 1900,.21 }, { 1921,.59 }, { 1939,.90 }, { 2000, 32.0 / 16.5 }, { 2002, 35...` |  |
 | 627 | `CausesOfDeath.KIDNEY_H` | `{ { 2000, 15.5 / 9.9 }, { 2010, 14.0 / 9.9 }, { 2011, 11.6 / 9.9 }, { 2024, 1...` | Kidney failure's: Canada's own series from 2000 over 2024's 9.9, held at 2000's before it [DK-1] (est.: the old nephritis bin is in heart disease's and stroke's H already). |
-| 638 | `CausesOfDeath.ELDER_EXCESS_2000` | `(1.70 - 1) /(222.7 / 114.5 - 1)` | The elders' heart disease and stroke rose and fell less than all ages did (their heart rate fell 1.70 times from 2000 to 2024 against all ages' 1.945, HD-3), so the elders take only this fraction of the all-ages facto... |
-| 661 | `CausesOfDeath.ELDER_EXCESS_1981` | `0` | ...in 1981 none, the fit (the floor)... |
+| 661 | `CausesOfDeath.ELDER_EXCESS_1981` | `0` | ...in 1981 none, the fit (the floor), held to 2024... |
 | 664 | `CausesOfDeath.ELDER_EXCESS_1951` | `0` | ...in 1951 none, the fit (the floor)... |
 | 667 | `CausesOfDeath.ELDER_EXCESS_1921` | `0` | ...and in 1921 none, the fit (the floor), held back to 1900. |
 | 669 | `CausesOfDeath.ELDER_EXCESS` | `{ { 1921.5, ELDER_EXCESS_1921 }, { 1951.5, ELDER_EXCESS_1951 }, { 1981.5, ELD...` |  |
 | 837 | `CausesOfDeath.MONTHS` | `12` |  |
 | 1092 | `CausesOfDeath.KILLED` | `.5` | The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. |
-| 1160 | `CausesOfDeath.BEFORE_MED2` | `7 + 7 + 7 * MONTHS + 1` | A state from before MED2: the seven causes of 1900's last month, totals and ring, and the TB sick. |
+| 1192 | `CausesOfDeath.BEFORE_MED2` | `7 + 7 + 7 * MONTHS + 1` | A state from before MED2: the seven causes of 1900's last month, totals and ring, and the TB sick. |
 
 ## Fields (state)
 
@@ -170,7 +169,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 51 | 1167 | **type** `public class CausesOfDeath` | The causes of death of 1900, and how history and the city take them away. |
+| 51 | 1199 | **type** `public class CausesOfDeath` | The causes of death of 1900, and how history and the city take them away. |
 | 54 | 23 | **type** `public enum Cause` | The seven causes of 1900 and today's five (MED2, at the end: saves are indexed by the order), in the order every array here is indexed. |
 | 70 | 1 | `Cause(String label)` _(in CausesOfDeath.Cause)_ |  |
 | 72 | 1 | `public String label()` _(in CausesOfDeath.Cause)_ |  |
@@ -268,24 +267,27 @@
 | 1079 | 6 | `public double getYearDeaths(Cause cause)` | The dead of one cause in the last twelve months. |
 | 1087 | 1 | `public double getTotalDeaths(Cause cause)` | The dead of one cause since the city began. |
 
-### what belongs to the era (UX9, 2026-12-01) (lines 1089-1129)
+### what belongs to the era (UX9, 2026-12-01) (lines 1089-1161)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1099 | 5 | `public static boolean canKill(Cause cause, int month)` | Whether a cause can kill in this game month: it names a share of today's base (MED2: today's five, and pneumonia, TB and children's diarrhoea, in every year), or its history's factor is above nought, the influenza onl... |
-| 1106 | 1 | `public boolean hasKilled(Cause cause)` | Whether a cause has killed in the last twelve months. |
-| 1113 | 5 | `public List<Cause> belonging(int month)` | The causes that belong to this game month's era, in the enum's order: those that have killed in the last twelve months, and those that can kill now. |
-| 1120 | 6 | `public List<Cause> killers()` | The causes that killed in the last twelve months, the one that killed most first. |
-| 1128 | 1 | `public double getTbSick()` | The people sick of TB for a year or more, as of the last rates() call. |
+| 1099 | 3 | `public static boolean canKill(Cause cause, int month)` | Whether a cause can kill in this game month: it names a share of today's base (MED2: today's five, and pneumonia, TB and children's diarrhoea, in every year), or its history's factor is above nought, the influenza onl... |
+| 1109 | 4 | `public static boolean killsAboveToday(Cause cause, int month)` | Whether a cause of 1900 can kill above today's level in this game month by its history: its excess, R0b's fourth risk, has a history above nought (the influenza only in its months). |
+| 1120 | 6 | `public boolean diseasesOf1900Down(int month)` | Whether the diseases of 1900 are down to today's level in this game month: none can kill above it by its history (which takes each excess to nought by 1980), none did in the last month booked (the unpiped water's typh... |
+| 1128 | 5 | `public static List<Cause> of1900StillKilling()` | The causes of 1900 that still kill once they are down: those that name a share of today's base, in the enum's order. |
+| 1135 | 1 | `public boolean hasKilled(Cause cause)` | Whether a cause has killed in the last twelve months. |
+| 1142 | 5 | `public List<Cause> belonging(int month)` | The causes that belong to this game month's era, in the enum's order: those that have killed in the last twelve months, and those that can kill now. |
+| 1149 | 6 | `public List<Cause> killers()` | The causes that killed in the last twelve months, the one that killed most first. |
+| 1160 | 1 | `public double getTbSick()` | The people sick of TB for a year or more, as of the last rates() call: the sick of TB's 1900 excess, so none once TB is down to today's level (killsAboveToday); today's TB, named in the base, has no sick of its own here. |
 
-### saving (lines 1130-1217)
+### saving (lines 1162-1249)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1133 | 4 | `private static int stateLength()` | the state's length: last month's dead, the totals, the ring, the TB sick; then (MED2) last month's excess, the named by band, the rest and the base |
-| 1145 | 13 | `public double[] getState()` | The state, in order: last month's dead, the totals, the ring (cause by cause), the TB sick; then (MED2) last month's excess of each cause, the base's named dead (cause by cause, band by band), the rest and the base by... |
-| 1174 | 24 | `public boolean restore(double[] saved)` | Puts a saved state back. |
-| 1199 | 10 | `public void reset()` |  |
-| 1210 | 3 | `private static double clean(double v)` |  |
-| 1214 | 3 | `private static double clamp01(double v)` |  |
+| 1165 | 4 | `private static int stateLength()` | the state's length: last month's dead, the totals, the ring, the TB sick; then (MED2) last month's excess, the named by band, the rest and the base |
+| 1177 | 13 | `public double[] getState()` | The state, in order: last month's dead, the totals, the ring (cause by cause), the TB sick; then (MED2) last month's excess of each cause, the base's named dead (cause by cause, band by band), the rest and the base by... |
+| 1206 | 24 | `public boolean restore(double[] saved)` | Puts a saved state back. |
+| 1231 | 10 | `public void reset()` |  |
+| 1242 | 3 | `private static double clean(double v)` |  |
+| 1246 | 3 | `private static double clamp01(double v)` |  |
 
