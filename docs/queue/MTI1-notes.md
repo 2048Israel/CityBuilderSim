@@ -177,11 +177,9 @@ those unrecorded trades' values.
   - Run traced on the CCB1 tree (9cfeff680, before CRL2's merge): the eight CSVs are byte-identical
     to main's (b76501363) again, and the only red is CL7's. So the trace does not move with CCB1 either.
 
-**WHERE IT STANDS (16:20, the laptop off until 21:30).** CCB1 is built, checked and committed. Next:
-(1) merge origin/main (CRL2, 0.9.256, SAVE_FORMAT 68); (2) `./batch-check.sh --fast --here`, and commit
-the maps; (3) push, then mail the orchestrator "MTI1 mends at <commit>" again with CCB1 (no review,
-pick ALL, no ensemble, the trace unmoved); (4) wait for "MTI1 dry go", then the dry run as
-docs/contract.md 5 says.
+**The dry run (2026-12-03).** On "MTI1 dry go" the branch took origin/main at 0.9.262 (49d6b1684, UX24
+and HO4) with no conflict in a source file; `--fast --here` compiled, 0 firm Stale findings, the maps
+regenerated. Then the ALL dry run on the box: its result is section 10.
 - The pick (`sh tools/pick.sh origin/main HEAD`): ALL 293 harnesses, for `BusinessInvestment.java`
   (72 readers); review "not needed - no money, saves or threading in the diff". So a dry run is owed.
 
@@ -256,5 +254,7 @@ the refusal's words are read by no figure, and `TradeFoot` is read only by the h
 
 ## 9. Left for Jerus
 
-Nothing. TPF1's and CCB1's rows are settled here: `ship.sh` deletes MTI1's own row, and the other
-two are the orchestrator's to take out, as FRW1's and AU1's were with SFP1.
+Nothing. TPF1's and CCB1's rows are settled here: `ship.sh` deletes only MTI1's own row (its
+`records()`, a Queued row whose first cell is the batch's id), so the other two are the
+orchestrator's records push at the publication (docs/orchestrator.md, "A bundle's ids are each set
+shipped"), as FRW1's and AU1's were with SFP1. The changelog's title names all three.
