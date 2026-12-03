@@ -72,6 +72,9 @@ public final class ChartModel {
     /** The own-pane rule's third (UX23-C): two lines of one unit share an axis only while the one that moves less in the window moves at least this share as far as the other; under it, it gets a pane of its own, so it is not drawn flat beside the big mover. */
     public static final double OWN_PANE_SHARE = 1.0 / 3;
 
+    /** The share a line already in a pane of its own must move again, as far as the line it left, before it rejoins that axis (UX23-C's review, P3): above OWN_PANE_SHARE, so a line near the third does not flip panes as months land. */
+    public static final double OWN_PANE_REJOIN = 0.4;
+
     /* =====================================================================
        THE WINDOW
 
@@ -879,10 +882,17 @@ public final class ChartModel {
      * `anchor`: the lesser of the two at least OWN_PANE_SHARE of the greater. A line or group with nothing
      * in the window, or two that do not move, always share - a pane is never made for nothing.
      */
-    static boolean shares(double move, double anchor) {
+    static boolean shares(double move, double anchor) { return shares(move, anchor, false); }
+
+    /**
+     * ...and for a line that was in a pane of its own when last laid (`apart`), against OWN_PANE_REJOIN in
+     * place of the third: it stays apart until it is well back, so a window or a month moving it across
+     * the third and back does not flip its pane each time.
+     */
+    public static boolean shares(double move, double anchor, boolean apart) {
         if (Double.isNaN(move) || Double.isNaN(anchor)) return true;
         double big = Math.max(move, anchor), small = Math.min(move, anchor);
-        return !(big > 0) || small >= OWN_PANE_SHARE * big;
+        return !(big > 0) || small >= (apart ? OWN_PANE_REJOIN : OWN_PANE_SHARE) * big;
     }
 
     /**
@@ -897,7 +907,13 @@ public final class ChartModel {
      * left axis while it is free, its right while it is free for a unit the left does not read, and else
      * a pane each. If nothing is left on the first pane, the panes move up one.
      */
-    public static Lay[] lay(String[] units, double[] moves, Place[] places) {
+    public static Lay[] lay(String[] units, double[] moves, Place[] places) { return lay(units, moves, places, null); }
+
+    /**
+     * ...where `apart` says, line by line, which were in a pane of their own by the rule when last laid
+     * (null: none, a chart laid the first time): such a line rejoins an axis only at OWN_PANE_REJOIN.
+     */
+    public static Lay[] lay(String[] units, double[] moves, Place[] places, boolean[] apart) {
         int n = units.length;
         Lay[] out = new Lay[n];
         Group left = null, right = null;
@@ -926,7 +942,8 @@ public final class ChartModel {
             if (left != null && java.util.Objects.equals(left.unit, units[i])) mine.add(left);
             if (right != null && java.util.Objects.equals(right.unit, units[i])) mine.add(right);
             for (Group g : groups) if (g.pane != Integer.MAX_VALUE && java.util.Objects.equals(g.unit, units[i])) mine.add(g);
-            for (Group g : mine) if (shares(moves[i], g.anchor)) { joined = g; break; }
+            boolean was = apart != null && i < apart.length && apart[i];
+            for (Group g : mine) if (shares(moves[i], g.anchor, was)) { joined = g; break; }
             if (joined == null) {
                 joined = new Group(units[i], i);
                 groups.add(joined);

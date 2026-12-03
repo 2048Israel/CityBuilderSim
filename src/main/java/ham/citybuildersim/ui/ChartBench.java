@@ -152,6 +152,147 @@ public final class ChartBench {
         });
     }
 
+    /* ----- a screen's own lines (UX23-C's review, P1) ----- */
+
+    /** A screen's money axis, as the central bank hands one: every gridline in dollars. */
+    static final TimeChart.Axis SCREEN_MONEY = new TimeChart.Axis((v, step, top) -> "$" + Math.round(v), true);
+
+    /** A screen's own line, on the side it hands it: no unit of City History's, so the rule reads the screen's side. */
+    static TimeChart.Line screens(String key, int side, double[] values) {
+        return new TimeChart.Line(key, key, Palette.MONEY, side, values, v -> v, v -> String.format("%.0f", v), "");
+    }
+
+    /** A main chart handed a screen's own lines over months 1..n with the screen's money axis on its left, the window all of it. */
+    static TimeChart screenChart(List<TimeChart.Line> lines, int n) {
+        TimeChart c = new TimeChart(new ChartModel(), new java.util.HashSet<>(), true);
+        c.setData(months(n), lines, SCREEN_MONEY, null, false, false, null, List.of(), List.of(), List.of(), "");
+        c.window().setExact(1, n);
+        return c;
+    }
+
+    /** What a screen's own lines drew, and whether the chart's second pane reads in the screen's own words for the side. */
+    public record ScreenDrawn(Drawn drawn, boolean secondInScreenWords) { }
+
+    /**
+     * The central bank's case: M2 rising from 1,000 billion to 10,000 billion and M0 from 30 billion to 32.5, both
+     * on the screen's left money axis, as CentralBankScreen hands them.
+     */
+    public static ScreenDrawn screenMoneyShapes() throws Exception {
+        return fx(() -> {
+            int n = 120;
+            TimeChart c = screenChart(List.of(screens("m2", 0, ramp(n, 1e12, 9e12)), screens("m0", 0, ramp(n, 3e10, 2.5e9))), n);
+            Drawn d = drawnOf(c);
+            return new ScreenDrawn(d, d.panes() > 1 && c.axisOf(1, 0) == SCREEN_MONEY);
+        });
+    }
+
+    /**
+     * A screen's value and what it is read against: the value rising from 50 to 80; two steps held at 60 and 70,
+     * dashed, as Alerts draws its thresholds; and a floor held at 40, drawn solid.
+     */
+    public static Drawn screenValueAndSteps() throws Exception {
+        return fx(() -> {
+            int n = 120;
+            double[] sixty = new double[n], seventy = new double[n], forty = new double[n];
+            java.util.Arrays.fill(sixty, 60);
+            java.util.Arrays.fill(seventy, 70);
+            java.util.Arrays.fill(forty, 40);
+            return drawnOf(screenChart(List.of(screens("value", 0, ramp(n, 50, 30)), screens("step0", 0, sixty).asDashed(),
+                    screens("step1", 0, seventy).asDashed(), screens("floor", 0, forty)), n));
+        });
+    }
+
+    /** A screen's two sides: money rising on its left, a rate barely moving on its right - its two axes, as it handed them. */
+    public static Drawn screenTwoSides() throws Exception {
+        return fx(() -> {
+            int n = 120;
+            return drawnOf(screenChart(List.of(screens("debt", 0, ramp(n, 1e6, 9e6)), screens("rate", 1, ramp(n, .02, .001))), n));
+        });
+    }
+
+    /**
+     * One chart handed two of a screen's lines on one side again and again, as months land: the second moving each
+     * of these shares as far as the first. Returns the panes drawn each time.
+     */
+    public static int[] screenShareAsMonthsLand(double... shares) throws Exception {
+        return fx(() -> {
+            int n = 120;
+            TimeChart c = new TimeChart(new ChartModel(), new java.util.HashSet<>(), true);
+            int[] out = new int[shares.length];
+            for (int i = 0; i < shares.length; i++) {
+                c.setData(months(n), List.of(screens("a", 0, ramp(n, 100, 90)), screens("b", 0, ramp(n, 100, 90 * shares[i]))),
+                        SCREEN_MONEY, null, false, false, null, List.of(), List.of(), List.of(), "");
+                c.window().setExact(1, n);
+                out[i] = drawnOf(c).panes();
+            }
+            return out;
+        });
+    }
+
+    /**
+     * A small chart 110 pixels tall handed eight per cents, each moving a quarter as far as the one before: eight
+     * panes. Returns {how many panes, whether the last ends inside the plot}.
+     */
+    public static Object[] smallWithManyPanes() throws Exception {
+        return fx(() -> {
+            int n = 120;
+            List<TimeChart.Line> lines = new ArrayList<>();
+            for (int i = 0; i < 8; i++) lines.add(ruled("p" + i, "percent", Palette.MONEY, ramp(n, 2, Math.pow(4, 7 - i) / 1000)));
+            TimeChart c = new TimeChart(new ChartModel(), new java.util.HashSet<>(), false);
+            c.setData(months(n), lines, null, null, false, false, null, List.of(), List.of(), List.of(), "");
+            c.setSize(300, 110);
+            c.window().setExact(1, n);
+            c.draw();
+            return new Object[] {c.paneCount(), c.panesInsidePlot()};
+        });
+    }
+
+    /**
+     * What the chips of two lines say after their names, with the index off and then on: one rising from 5, and one
+     * starting at 0, which no index can start from. Returns {first off, second off, first on, second on}.
+     */
+    public static String[] chipsIndexed() throws Exception {
+        return fx(() -> {
+            int n = 120;
+            TimeChart c = drawn(List.of(ruled("a", "percent", Palette.MONEY, ramp(n, 5, 3)),
+                    ruled("b", "money", Palette.PEOPLE, ramp(n, 0, 2e6))), n);
+            c.window().setExact(1, n);
+            c.draw();
+            String a0 = chipName(c, 0), b0 = chipName(c, 1);
+            c.index(true);
+            return new String[] {a0, b0, chipName(c, 0), chipName(c, 1)};
+        });
+    }
+
+    /**
+     * The index switch's tooltip across frames, as a hover, a drag or the wheel paints them, and across the switch
+     * pressed. Returns {the same tooltip through five frames, the same once pressed, its text then the "on" one}.
+     */
+    public static boolean[] indexTipAcrossFrames() throws Exception {
+        return fx(() -> {
+            int n = 120;
+            TimeChart c = drawn(List.of(ruled("a", "percent", Palette.MONEY, ramp(n, 5, 3))), n);
+            c.draw();
+            javafx.scene.control.Tooltip first = Kept.tipOf(c.indexChip);
+            boolean same = first != null;
+            for (int i = 0; i < 5; i++) {
+                c.draw();
+                same &= Kept.tipOf(c.indexChip) == first;
+            }
+            String off = first == null ? null : first.getText();
+            c.index(true);
+            javafx.scene.control.Tooltip on = Kept.tipOf(c.indexChip);
+            return new boolean[] {same, on == first, on != null && !on.getText().equals(off)};
+        });
+    }
+
+    /** The name a legend chip shows, as drawn: its line's name and what it says of its unit. */
+    static String chipName(TimeChart c, int k) {
+        if (k >= c.legend.getChildren().size() || !(c.legend.getChildren().get(k) instanceof HBox chip)) return null;
+        for (Node n : chip.getChildren()) if (n instanceof Label l) return l.getText();
+        return null;
+    }
+
     /** Two lines that share an axis, the second put in a pane of its own by its chip - and then handed back to the rule. */
     public static Drawn[] placedByHand() throws Exception {
         return fx(() -> {
@@ -177,8 +318,8 @@ public final class ChartBench {
     public static int[] typedWindow(int n, String from, String to) throws Exception {
         return fx(() -> {
             TimeChart c = drawn(List.of(ruled("a", "percent", Palette.MONEY, ramp(n, 2, 3))), n);
-            c.fromBox.setText(from);
-            c.toBox.setText(to);
+            c.typed(c.fromBox, from);
+            c.typed(c.toBox, to);
             c.fromBox.getOnAction().handle(new javafx.event.ActionEvent());
             int a = c.window().firstMonthShown(), z = c.window().lastMonthShown();
             c.setData(months(n + 1), List.of(ruled("a", "percent", Palette.MONEY, ramp(n + 1, 2, 3))), null, null, false, false,
@@ -290,8 +431,8 @@ public final class ChartBench {
             c.toggleLine(b);
             c.place(b, ChartModel.Place.OWN);
             c.index(true);
-            c.fromBox.setText(CityCalendar.formatShort(25));
-            c.toBox.setText(CityCalendar.formatShort(96));
+            c.typed(c.fromBox, CityCalendar.formatShort(25));
+            c.typed(c.toBox, CityCalendar.formatShort(96));
             c.fromBox.getOnAction().handle(new javafx.event.ActionEvent());
             c.draw();
             Map<String, String> before = state(c);
@@ -334,7 +475,10 @@ public final class ChartBench {
             }
             String after = keysOf(small) + " | " + small.setup().index();
             small.closeFull(false);
-            return new String[] {before, opened, after, String.valueOf(small.isOpenFull()), HistoryScreen.TRACES[0].key()};
+            // The index switched on in the twin: the small chart, which has no switch, says so on its plot.
+            small.draw();
+            return new String[] {before, opened, after, String.valueOf(small.isOpenFull()), HistoryScreen.TRACES[0].key(),
+                    small.indexWritten, small.indexSays()};
         });
     }
 

@@ -888,10 +888,42 @@ public class KeptCheck {
         check("a month landing while the player types in the big chart's From box keeps the box, what is typed (\""
                 + (fromNow == null ? null : fromNow[1]) + "\") and the focus",
                 fromWas != null && fromNow != null && fromWas[0] == fromNow[0] && half.equals(fromNow[1]) && (boolean) fromNow[2]);
-        check("...and the box left as the window shows it commits nothing: it shows the window's first month (\""
+        check("...and left holding a month that is not one, it commits nothing: it shows the window's first month (\""
                 + (fromAfter == null ? null : fromAfter[1]) + "\"), the window as it was on its range or not",
                 fromAfter != null && from[2] != null && from[2].equals(fromAfter[1]) && !(boolean) fromAfter[2]
                         && from[4].equals(from[5]));
+        // The box only focused, nothing typed, while a month lands on a ten-year window, which follows the newest month: the
+        // box still shows the month it took the focus at, and left so it commits nothing (UX23-C's review: the window left
+        // its range), so the window still follows.
+        Object[] still = fx(() -> {
+            int was = bench.historyRangeOn();
+            bench.historyRange(120);
+            bench.showHistory();
+            bench.passes();
+            String before = bench.historyFromShown();
+            bench.historyFromFocus(null);
+            month(g);
+            bench.showHistory();
+            bench.passes();
+            Object[] held = bench.historyFromState();
+            String moved = bench.historyFromShown();
+            bench.historyFromBlur();
+            bench.showHistory();
+            bench.passes();
+            Object[] after = bench.historyFromState();
+            boolean onRange = bench.historyWindowOnRange();
+            bench.historyRange(was);
+            bench.showHistory();
+            bench.passes();
+            return new Object[]{before, held, moved, after, onRange};
+        });
+        Object[] stillHeld = (Object[]) still[1], stillAfter = (Object[]) still[3];
+        check("a From box only focused across a month that moves the ten-year window (" + still[0] + " to " + still[2]
+                + ") still shows the month it was focused at (\"" + (stillHeld == null ? null : stillHeld[1]) + "\")",
+                still[0] != null && !still[0].equals(still[2]) && stillHeld != null && still[0].equals(stillHeld[1]));
+        check("...and left untouched it commits nothing: the window still follows its range and the box shows its first month (\""
+                + (stillAfter == null ? null : stillAfter[1]) + "\")",
+                (boolean) still[4] && stillAfter != null && still[2].equals(stillAfter[1]) && !(boolean) stillAfter[2]);
 
         System.out.println("\n--- 15 and 16: the kept page, month after month, against a page built new, and its pixels ---");
         List<Integer> shotAt = List.of(1, MONTHS / 2, MONTHS);

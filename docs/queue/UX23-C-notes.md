@@ -36,9 +36,14 @@ Interface only: no model file a month runs moves; no save format change; no ense
   open button; only the big chart is keyed ("history").
 - **Small charts keep their look.** The corner open button opens a main twin full size
   (`Source.openFull`/`closeFull`, laid under the header); what is set there is drawn on the small chart.
-- **A screen's own lines stay on their side** (forced LEFT or RIGHT by `Line.side`) unless the player places
-  them or the index is on: a screen drew a threshold or a target to be read against its line. History's and
-  the picker's lines are `ruled` (AUTO), laid by the rule.
+- **A screen's own lines are laid by the rule too** (the review's P1; at first they stayed on their side,
+  which left the central bank's M0 flat on $0 under M2): each side's largest mover keeps that side; a line
+  that shares with it, does not move in the window, or is dashed (a threshold, a target, a reference) stays
+  on that side with it, so a threshold is read against its line; one that would be drawn flat takes a pane
+  of its own, read in the screen's axis words for its side. Lines that step and are solid are laid by the
+  rule like any other: the Fund's "your average cost" and "put in, less taken out", if they move under a
+  third as far as the worth, get a pane of their own; the chip's "left" puts one back. History's and the
+  picker's lines are `ruled`, laid by the rule as before.
 - **The largest mover of a unit keeps the axis** (lay() orders unit by unit, largest mover first): the one
   that would be drawn flat is the one that goes to its own pane, and the pane's title says which and why,
   either way round ("under a third as far" or "over three times as far").
@@ -97,13 +102,17 @@ refusal of the log scale gone (the panes take a third unit); AXES_INFO and LEAD_
   legend and ranges (`keptTopics`, `keptGroups`); the big chart's picker opened, typed into and read
   (`historyPicker`, `historyPickerShown`, `historyPickerTyped`, `historyPickerNodes`, `historyPickerRows`,
   `historyChartMade`), and the big chart's From box typed into, read and left (`historyFromFocus`,
-  `historyFromState`, `historyFromBlur`, `historyFromShown`, `historyWindowOnRange`). One shared method
+  `historyFromState`, `historyFromBlur`, `historyFromShown`, `historyWindowOnRange`, `historyRangeOn`; after the
+  review `historyFromFocus` focuses first and then types, as a player does, and `historyFromBlur` leaves with
+  the text the box holds; the shared `historyRange(int)` is used as it is). One shared method
   changed: `filter()`, City History's filter box for KeptCheck 34, was the page's first text field, which
   is now the big chart's From box; it is the first outside a TimeChart (`inChart`), the box it always meant.
 - `KeptCheck.java`: section 14b added after 14 (the open picker kept across three months; a month landing
-  while the player types in the From box); 14's and 15-19's lines are as they were.
+  while the player types in the From box; after the review, a From box focused and left untouched across a
+  month on the ten-year window, which commits nothing); 14's and 15-19's lines are as they were.
 - `ui/ChartFitBench.java`: no squash; the second line on the right.
-- `ui/ChartBench.java` (new): the fixtures ChartCheck 10-14 and HistoryCheck 8 press, on the FX thread.
+- `ui/ChartBench.java` (new): the fixtures ChartCheck 10-15 and HistoryCheck 8 press, on the FX thread; it
+  types into From and To through `TimeChart.typed`, as a player's keys would.
 
 ## For the manual
 
@@ -121,10 +130,14 @@ would say:
   its own colour and a cross to take it off; the legend still hides and shows a line.
 - **Nothing drawn flat.** Lines of one unit share an axis unless one moves under a third as far as the
   other in the window; that one is drawn in a pane of its own under the first, and the pane's title says
-  why. A third unit gets a pane too. A line's left, right and own buttons put it where you want; pressing
-  the lit one hands it back.
+  why. It goes back only once it moves two fifths as far, so it does not jump as months land. A third unit
+  gets a pane too. A screen's own lines follow the same rule; a threshold, a target or a level that does not
+  move stays beside the line it is read against. A line's left, right and own buttons put it where you
+  want; pressing the lit one hands it back.
 - **The index.** "Index" rebases every line to 100 at the window's first month, so lines of any unit
-  compare their shapes; a line that starts at zero or below keeps its own unit.
+  compare their shapes; each chip then says "index, 100 at the window's start", and a line that starts at
+  zero or below keeps its own unit and its chip says so. A small chart with the index on (set on its full
+  size view) says "Index · 100 at" its first month on its plot.
 - **The cursor** reads every line in its own unit, and its index beside it when the index is on.
 - **Kept for the session**: each chart remembers its window, lines, places and index until you quit or open
   another city; nothing of it is saved with the city.
@@ -167,3 +180,20 @@ drivers on the unmutated classes are green (ChartCheck 10-14: 0 FAIL; HistoryChe
   ui/ChartBench.java". The money screens' change is their call into TimeChart alone (the table above); the
   threading is `ChartModel.SESSION`, the session's Setups by key, written from the FX thread and read by
   ChartCheck's driver, and ChartBench's fixtures run on the FX thread through `Platform.runLater`.
+
+## The review's mends (REV-UX23-C on 294c8d0c0: NOT SHIP, two P1, three P2, two P3)
+
+1. P1, a screen's own lines are laid by the rule too (`TimeChart.layFrame`): each side's largest mover keeps the side the
+   screen gave it; a line that shares with it, does not move in the window, or is dashed (a threshold, a reference, an
+   expectation) stays on that side with it; one that would be drawn flat is laid by the rule (AUTO, its unit the
+   screen's side), so it takes a pane of its own, read in the screen's axis words. ChartCheck 15 holds it (an M2/M0 shape
+   two panes in the screen's words; a value and its flat dashed steps one pane).
+2. P1, a small chart with the index on writes "Index · 100 at <month>" on its plot (`indexSays()`); ChartCheck 14.
+3. P2, an indexed line's chip says "index, 100 at the window's start"; one the index cannot rebase, "its own unit:
+   starts at zero or below". The cursor's card says "index 104.3", not a bare figure.
+4. P2, the index switch's tooltip is set once and its text changed in place (`Kept.tipOf`), not made each frame.
+5. P2, From and To commit only what the player typed (`fromEdited`, `toEdited`, set by typing in a focused box); a box
+   focused and left untouched across a month commits nothing. KeptBench types as a player does (focus, then text) and
+   blurs with what the box holds; KeptCheck 14b adds the untouched box across a month on a sliding window.
+6. P3, hysteresis: a line in a pane of its own rejoins only at `OWN_PANE_REJOIN` of the mover; panes on a small chart
+   are capped so each keeps its least height inside the plot.

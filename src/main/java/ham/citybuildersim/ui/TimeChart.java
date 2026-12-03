@@ -123,6 +123,9 @@ final class TimeChart extends VBox {
     /** The first pane's height against each other pane's: it carries both axes and, on City History, the layers. */
     static final double FIRST_PANE_WEIGHT = 2;
 
+    /** The least height a pane keeps while the gaps between panes can make room for it. */
+    static final double MIN_PANE_H = 12;
+
     /* ------------------------- what it is handed ------------------------- */
 
     /**
@@ -948,6 +951,9 @@ final class TimeChart extends VBox {
             f.setOnAction(guarded(e -> commitWindow()));
             f.focusedProperty().addListener((o, was, now) -> { if (!now) commitWindow(); });
         }
+        // Typed: a box's text changing while it has the focus, which only the player does (Kept.text never sets a focused field).
+        fromBox.textProperty().addListener((o, was, now) -> { if (fromBox.isFocused()) fromEdited = true; });
+        toBox.textProperty().addListener((o, was, now) -> { if (toBox.isFocused()) toEdited = true; });
         HistoryScreen.tip(fromBox, "The window's first month, to the month: \"Mar 2093\", \"3/2093\" or a year. Enter, or leaving the box, shows it.");
         HistoryScreen.tip(toBox, "The window's last month: \"Dec 2096\", \"12/2096\" or a year (its December). A window that ends on the newest month follows it.");
         spanWords.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
@@ -961,17 +967,43 @@ final class TimeChart extends VBox {
         return row;
     }
 
-    /** The boxes' months as the player left them: the window set to them, or - a month that is not one - the boxes put back. */
+    /**
+     * The boxes' months as the player left them: the window set to what they typed, or - nothing typed, or
+     * a month that is not one - the boxes put back to the window as it stands. A box the player only
+     * focused commits nothing, though a month landing meanwhile moved the window past what it still shows
+     * (the review's P2: the window left its range).
+     */
     private void commitWindow() {
-        if (fromBox.getText().equals(fromShown) && toBox.getText().equals(toShown)) return;
-        int from = ChartModel.parseMonth(fromBox.getText(), false), to = ChartModel.parseMonth(toBox.getText(), true);
-        if (from < 0 || to < 0) {
-            fromBox.setText(fromShown);
-            toBox.setText(toShown);
+        boolean typed = fromEdited || toEdited;
+        if (!typed || fromBox.getText().equals(fromShown) && toBox.getText().equals(toShown)) {
+            putBoxesBack();
             return;
         }
+        int from = ChartModel.parseMonth(fromBox.getText(), false), to = ChartModel.parseMonth(toBox.getText(), true);
+        if (from < 0 || to < 0) {
+            putBoxesBack();
+            return;
+        }
+        fromEdited = toEdited = false;
         window.setExact(from, to);
         moved(true);
+    }
+
+    /** Whether the player has typed in the From box, or the To box, since what was typed there was last taken or put back. */
+    private boolean fromEdited, toEdited;
+
+    /** Words typed into the From or the To box, as the player's typing leaves it (ChartBench, which types with no window to focus). */
+    void typed(javafx.scene.control.TextField box, String text) {
+        box.setText(text);
+        if (box == fromBox) fromEdited = true;
+        if (box == toBox) toEdited = true;
+    }
+
+    /** The boxes showing the window as it stands, nothing typed in either. */
+    private void putBoxesBack() {
+        if (!fromBox.getText().equals(fromShown)) fromBox.setText(fromShown);
+        if (!toBox.getText().equals(toShown)) toBox.setText(toShown);
+        fromEdited = toEdited = false;
     }
 
     /** The boxes, the span's words and the index switch as the window and the setup stand (not while the player types). */
@@ -984,16 +1016,25 @@ final class TimeChart extends VBox {
         spanWords.setText("· " + (n % 12 == 0 && n >= 24 ? n / 12 + " years" : String.format("%,d months", n))
                 + (window.onRange() ? "" : " · double-click resets"));
         boolean on = setup.index();
-        int base = window.firstMonthShown();
-        indexChip.setText(on ? "Index · 100 at " + CityCalendar.formatShort(base) : "Index");
+        indexChip.setText(on ? indexSays() : "Index");
         indexChip.setStyle(Palette.words(Palette.SIZE_LABEL, on ? Palette.TEXT : Palette.TEXT_2)
                 + " -fx-padding: 4 10 4 10; -fx-background-radius: 6; -fx-cursor: hand; -fx-background-color: "
                 + (on ? Palette.CONTROL : "transparent") + "; -fx-border-color: " + (on ? Palette.ACCENT : Palette.EDGE)
                 + "; -fx-border-radius: 6;");
-        HistoryScreen.tip(indexChip, on ? "Every line is 100 at the window's first recorded month, to compare shapes; "
-                + "a line that starts at zero or below keeps its own unit. Press for each line in its own unit."
-                : "Rebases every line to 100 at the window's start, to compare their shapes.");
+        // Its tooltip is the one installed with the row, its text set where the switch flips: a frame - each hover,
+        // drag and wheel step paints one - makes none (the review's P2; Kept.tip outside a draw installs a new one).
+        String tipSays = on ? INDEX_ON_TIP : INDEX_OFF_TIP;
+        javafx.scene.control.Tooltip tip = Kept.tipOf(indexChip);
+        if (tip == null) HistoryScreen.tip(indexChip, tipSays);
+        else if (!tipSays.equals(tip.getText())) tip.setText(tipSays);
     }
+
+    /** The index switch's tooltip while it is on. */
+    private static final String INDEX_ON_TIP = "Every line is 100 at the window's first recorded month, to compare shapes; "
+            + "a line that starts at zero or below keeps its own unit. Press for each line in its own unit.";
+
+    /** The index switch's tooltip while it is off. */
+    private static final String INDEX_OFF_TIP = "Rebases every line to 100 at the window's start, to compare their shapes.";
 
     /** The picker's frame, made once: its head, its box and what it found; the topics and the groups are drawn into it. */
     private VBox picker() {
@@ -1228,16 +1269,32 @@ final class TimeChart extends VBox {
        ===================================================================== */
 
     /**
+     * What line k's chip says of its unit after its name (the review's P2): its unit's words; with the
+     * index on, that it is an index, 100 at the window's start - or, for a line the index cannot rebase,
+     * that it keeps its own unit and why. Package-private: ChartCheck reads it.
+     */
+    String chipUnit(int k) {
+        Line l = lines.get(k);
+        String own = l.unitWords() == null || l.unitWords().isEmpty() ? "" : "  " + l.unitWords();
+        if (!setup.index()) return own;
+        if (k < idx.length && idx[k] != null) return "  index, 100 at the window's start";
+        boolean nothing = ChartModel.indexBase(l.values(), months, window.lo(), window.hi()) < 0;
+        return own + (nothing ? "  · its own unit: nothing recorded in the window" : "  · its own unit: starts at zero or below");
+    }
+
+    /**
      * The legend, a chip a line (KP1: kept). Each chip is a scope keyed by its line, so a line picked
      * or unpicked does not slide the others onto its neighbours' nodes; a draw of the chart's own pool.
      */
     private void buildLegend() {
+        indexFrame();
         List<javafx.scene.Node> chips = new ArrayList<>();
         java.util.Collection<String> removable = source == null && picked == null ? List.of() : picks();
         boolean placing = lines.size() >= 2;
         for (int k = 0; k < lines.size(); k++) {
             Line l = lines.get(k);
             ChartModel.Lay lay = lays != null && k < lays.length ? lays[k] : null;
+            String unitSays = chipUnit(k);
             chips.add(Kept.scope(l.key(), () -> {
                 boolean on = !hidden.contains(l.key());
                 Region bar = Kept.region();
@@ -1245,7 +1302,7 @@ final class TimeChart extends VBox {
                 Pieces.prefSize(bar, 12, 3);
                 bar.setMaxSize(12, 3);
                 bar.setStyle("-fx-background-color: " + (on ? l.colour() : Palette.TEXT_SPENT) + "; -fx-background-radius: 2;");
-                Label name = Kept.label(l.label() + (l.unitWords() == null || l.unitWords().isEmpty() ? "" : "  " + l.unitWords()));
+                Label name = Kept.label(l.label() + unitSays);
                 name.setStyle(Palette.words(Palette.SIZE_LABEL, on ? Palette.TEXT : Palette.TEXT_SPENT));
                 List<javafx.scene.Node> kids = new ArrayList<>(List.of(bar, name));
                 HBox chip = Kept.row(6);
@@ -1464,9 +1521,15 @@ final class TimeChart extends VBox {
 
     /**
      * The own-pane rule run on the shown lines as the window stands (UX23-C, ChartModel.lay()): true
-     * when where they are drawn changed. A screen's own line stays on the side the screen handed it
-     * unless the player put it elsewhere or the index is on - its unit is the screen's axis, which only
-     * it can say.
+     * when where they are drawn, or which of them the index rebases, changed.
+     *
+     * A screen's own lines are laid by the rule too (the review's P1: the central bank's M0 was drawn
+     * flat on $0 under M2). Each side's largest mover keeps the side the screen handed it, and with it
+     * every line of that side that shares with it, does not move in the window, or is dashed - a
+     * threshold, a band's edge, a floor, what is expected: drawn to be read against the line beside it.
+     * A line that would be drawn flat there is the rule's (its unit the screen's side, so it is read in
+     * the screen's words for that side), and takes a pane of its own. The player's place and the index
+     * are as for any line.
      */
     private boolean layFrame() {
         indexFrame();
@@ -1475,40 +1538,107 @@ final class TimeChart extends VBox {
         List<Integer> on = new ArrayList<>();
         for (int k = 0; k < n; k++) {
             mv[k] = Double.NaN;
-            if (shown(lines.get(k))) on.add(k);
+            if (shown(lines.get(k))) {
+                on.add(k);
+                mv[k] = move(k);
+            }
+        }
+        // Each side's largest mover among the screen's own lines that move.
+        double[] anchor = {Double.NaN, Double.NaN};
+        for (int k : on) {
+            Line l = lines.get(k);
+            if (!screensOwn(l) || l.dashed() || !(mv[k] > 0)) continue;
+            int s = l.side() == 1 ? 1 : 0;
+            if (Double.isNaN(anchor[s]) || mv[k] > anchor[s]) anchor[s] = mv[k];
         }
         String[] units = new String[on.size()];
         double[] moved = new double[on.size()];
+        boolean[] apart = new boolean[on.size()];
         ChartModel.Place[] places = new ChartModel.Place[on.size()];
         for (int j = 0; j < on.size(); j++) {
             int k = on.get(j);
             Line l = lines.get(k);
             units[j] = unitOf(k);
-            moved[j] = mv[k] = move(k);
+            moved[j] = mv[k];
+            apart[j] = apartKeys.contains(l.key());
             ChartModel.Place p = setup.place(l.key());
-            if (p == ChartModel.Place.AUTO && !l.ruled() && !setup.index()) {
-                p = l.side() == 1 ? ChartModel.Place.RIGHT : ChartModel.Place.LEFT;
+            if (p == ChartModel.Place.AUTO && screensOwn(l)) {
+                int s = l.side() == 1 ? 1 : 0;
+                if (l.dashed() || !(mv[k] > 0) || ChartModel.shares(mv[k], anchor[s], apart[j])) {
+                    p = s == 1 ? ChartModel.Place.RIGHT : ChartModel.Place.LEFT;
+                }
             }
             places[j] = p;
         }
-        ChartModel.Lay[] laid = ChartModel.lay(units, moved, places);
+        ChartModel.Lay[] laid = ChartModel.lay(units, moved, places, apart);
         ChartModel.Lay[] now = new ChartModel.Lay[n];
+        java.util.Set<String> nowApart = new java.util.HashSet<>();
         for (int j = 0; j < on.size(); j++) {
             ChartModel.Lay y = laid[j];
             // `under` names a line of the shown ones; the chart's index of it.
             now[on.get(j)] = new ChartModel.Lay(y.pane(), y.side(), y.under() < 0 ? -1 : on.get(y.under()));
+            if (y.under() >= 0) nowApart.add(lines.get(on.get(j)).key());
         }
-        boolean changed = !java.util.Arrays.equals(now, lays);
+        boolean[] rebased = new boolean[n];
+        for (int k = 0; k < n && k < idx.length; k++) rebased[k] = idx[k] != null;
+        boolean changed = !java.util.Arrays.equals(now, lays) || !java.util.Arrays.equals(rebased, rebasedLast);
         lays = now;
         moves = mv;
+        apartKeys = nowApart;
+        rebasedLast = rebased;
         return changed;
     }
+
+    /** A screen's own line, which the rule lays against the side it was handed: not one of City History's or the picker's, and not while the index rebases every line. */
+    private boolean screensOwn(Line l) { return !l.ruled() && !setup.index(); }
+
+    /** The lines the rule last put in a pane of their own, by key: each rejoins an axis only at OWN_PANE_REJOIN (ChartModel.shares()). */
+    private java.util.Set<String> apartKeys = new java.util.HashSet<>();
+
+    /** Which lines the index rebased when last laid: a line whose base falls to zero or below as the window moves has its chip say so. */
+    private boolean[] rebasedLast = new boolean[0];
 
     /** The lays as last drawn (ChartCheck); null before the first. */
     ChartModel.Lay[] lays() { return lays == null ? null : lays.clone(); }
 
     /** How many panes the last frame drew (ChartCheck). */
     int paneCount() { return panes.length; }
+
+    /** The words a pane's side is read in, as the last frame drew it (ChartCheck: a screen's line in a pane of its own reads in the screen's words). */
+    Axis axisOf(int pane, int side) { return axisAt(pane, side); }
+
+    /** Whether the last frame's panes all end inside the plot (ChartCheck: many panes on a small chart). */
+    boolean panesInsidePlot() {
+        return panes.length == 0 || panes[panes.length - 1].y() + panes[panes.length - 1].h() <= plotBottom() + .5;
+    }
+
+    /**
+     * What the chart says of the index while it is on - "Index · 100 at Mar 1925", the window's first
+     * month - and null while it is off: the switch's words on a big chart, and on a small one, which has
+     * no switch, written on its plot (the review's P2: a small chart read 100...150 with no unit).
+     * Package-private: ChartCheck reads it.
+     */
+    String indexSays() {
+        return setup.index() ? "Index · 100 at " + CityCalendar.formatShort(window.firstMonthShown()) : null;
+    }
+
+    /** What a small chart last wrote on its plot of the index (null: nothing; ChartCheck). */
+    String indexWritten;
+
+    /** On a small chart with the index on, indexSays() at the plot's top left, over a strip of its ground so a line under it does not cut it. */
+    private void drawIndexWords(GraphicsContext g) {
+        indexWritten = indexSays();
+        if (indexWritten == null || panes.length == 0) return;
+        g.setFont(Palette.Fonts.sansFont(10));
+        double w = Math.min(plotW() - 4, textWidth(indexWritten, g.getFont()) + 8);
+        g.setFill(Color.web(Palette.STAGE, .85));
+        g.fillRect(plotLeft + 2, panes[0].y() + 2, w, 14);
+        g.setFill(Color.web(Palette.TEXT_2));
+        g.setTextAlign(TextAlignment.LEFT);
+        g.setTextBaseline(VPos.CENTER);
+        g.fillText(fit(indexWritten, w - 8, g.getFont()), plotLeft + 6, panes[0].y() + 9);
+        g.setTextBaseline(VPos.BASELINE);
+    }
 
     /**
      * The panes for the plot's height: each line's pane from its lay, the first FIRST_PANE_WEIGHT times
@@ -1519,7 +1649,10 @@ final class TimeChart extends VBox {
         int count = 1;
         if (lays != null) count = Math.max(1, ChartModel.paneCount(lays));
         double gap = main ? PANE_GAP : SMALL_PANE_GAP;
-        double room = Math.max(count * 12, plotH - (count - 1) * gap);
+        // Every pane keeps MIN_PANE_H while the gaps can give it up; past that (many panes on a small chart) the
+        // gaps close and the panes share what is left, so the last never runs past the plot (the review's P3).
+        if (count > 1 && plotH - (count - 1) * gap < count * MIN_PANE_H) gap = Math.max(0, (plotH - count * MIN_PANE_H) / (count - 1));
+        double room = Math.max(0, plotH - (count - 1) * gap);
         double one = room / (FIRST_PANE_WEIGHT + count - 1);
         PaneAt[] out = new PaneAt[count];
         double y = top;
@@ -1715,6 +1848,7 @@ final class TimeChart extends VBox {
         boolean drewAny = drawLines(g);
         drawAxes(g);
         if (main) drawPaneTitles(g);
+        else drawIndexWords(g);
         drawTime(g, ticks, bottom);
         if (main) drawEpisodes(g);
         if (flagLane()) drawFlags(g);
@@ -1971,9 +2105,14 @@ final class TimeChart extends VBox {
             if (setup.place(l.key()) == ChartModel.Place.OWN) {
                 why = "as you put it";
             } else if (y.under() >= 0 && y.under() < lines.size()) {
+                boolean known = k < moves.length && y.under() < moves.length;
+                double mine = known ? moves[k] : Double.NaN, theirs = known ? moves[y.under()] : Double.NaN;
+                // Within the band the rule holds a split line apart in (OWN_PANE_SHARE to OWN_PANE_REJOIN), it says so.
+                boolean held = known && Math.min(mine, theirs) >= ChartModel.OWN_PANE_SHARE * Math.max(mine, theirs);
                 why = "moved " + moveWords(k) + " to " + lines.get(y.under()).label() + "'s " + moveWords(y.under())
-                        + (k < moves.length && y.under() < moves.length && moves[k] > moves[y.under()]
-                           ? ", over three times as far: a pane each, so the other is not drawn flat"
+                        + (held ? String.format(", under %.0f%% as far: kept in its own pane until it is back past that",
+                                   100 * ChartModel.OWN_PANE_REJOIN)
+                           : mine > theirs ? ", over three times as far: a pane each, so the other is not drawn flat"
                            : ", under a third as far: its own pane, so it is not drawn flat");
             } else if (pane > 0) {
                 why = "both axes above read other units";
@@ -2429,7 +2568,7 @@ final class TimeChart extends VBox {
             double v = i >= 0 && i < l.values().length ? l.values()[i] : Double.NaN;
             String says = Double.isNaN(v) ? "not recorded" : l.reads().apply(v);
             double[] ix = k < idx.length ? idx[k] : null;
-            if (ix != null && i >= 0 && i < ix.length && !Double.isNaN(ix[i])) says += String.format("  ·  %.1f", ix[i]);
+            if (ix != null && i >= 0 && i < ix.length && !Double.isNaN(ix[i])) says += String.format("  ·  index %.1f", ix[i]);
             out.add(new String[] {l.colour(), l.label(), says});
         }
         return out;

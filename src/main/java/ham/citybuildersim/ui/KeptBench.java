@@ -2272,22 +2272,25 @@ public final class KeptBench {
     }
 
     /**
-     * Words typed into the big chart's From box and the box given the focus, as the player would (UX23-C): by
-     * requestFocus, or by reflection where the scene has no window. Returns what the box showed before.
+     * The big chart's From box given the focus and then, unless `text` is null, words typed into it, as the player
+     * would (UX23-C): the focus by requestFocus, or by reflection where the scene has no window. Returns what the
+     * box showed before.
      */
     public String historyFromFocus(String text) throws ReflectiveOperationException {
         TimeChart big = ui.historyScreen.charts()[0];
         if (big == null) return null;
         javafx.scene.control.TextField box = big.fromBox;
         String was = box.getText();
-        box.setText(text);
         box.requestFocus();
         if (!box.isFocused()) {
             Method m = Node.class.getDeclaredMethod("setFocused", boolean.class);
             m.setAccessible(true);
             m.invoke(box, true);
         }
-        box.positionCaret(text.length());
+        if (text != null) {
+            box.setText(text);
+            box.positionCaret(text.length());
+        }
         return was;
     }
 
@@ -2297,14 +2300,10 @@ public final class KeptBench {
         return big == null ? null : new Object[]{big.fromBox, big.fromBox.getText(), big.fromBox.isFocused()};
     }
 
-    /**
-     * The From box given back the window's first month, as it shows now, and its focus taken off, so leaving it
-     * commits nothing (UX23-C).
-     */
+    /** The From box left, its focus taken off with whatever it holds, as the player leaves it (UX23-C). */
     public void historyFromBlur() throws ReflectiveOperationException {
         TimeChart big = ui.historyScreen.charts()[0];
         if (big == null) return;
-        big.fromBox.setText(historyFromShown());
         Method m = Node.class.getDeclaredMethod("setFocused", boolean.class);
         m.setAccessible(true);
         m.invoke(big.fromBox, false);
@@ -2319,6 +2318,11 @@ public final class KeptBench {
     public boolean historyWindowOnRange() {
         TimeChart big = ui.historyScreen.charts()[0];
         return big != null && big.window().onRange();
+    }
+
+    /** The range the big chart's window was last put on, in months (UX23-C; historyRange() puts it on one). */
+    public int historyRangeOn() {
+        return ui.historyScreen.chartWindow.range();
     }
 
     /**

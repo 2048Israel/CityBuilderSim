@@ -93,8 +93,14 @@ import java.util.Locale;
  *      first.
  *  14. A CHART'S SETTINGS ARE KEPT FOR THE SESSION across a month and a
  *      reopen - window, lines added, places, index, the picker and its box;
- *      a small chart draws what its full-size twin set - and none of it is
- *      in the save, which is the save without them, field for field.
+ *      a small chart draws what its full-size twin set, the index said on
+ *      its plot - and none of it is in the save, which is the save without
+ *      them, field for field.
+ *  15. A SCREEN'S OWN LINES ARE LAID BY THE RULE TOO: a line that would be
+ *      drawn flat on the screen's axis takes a pane of its own, in the
+ *      screen's words; a flat or dashed threshold stays beside its line; the
+ *      screen's two sides stay its two; a split line keeps its pane until
+ *      OWN_PANE_REJOIN; the panes of a small chart end inside its plot.
  *
  * Every fixture causes its condition.
  */
@@ -181,6 +187,7 @@ public class ChartCheck {
         theIndex();
         everyLineInItsOwnUnit();
         keptForTheSession(root, g);
+        aScreensOwnLines();
 
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -1030,6 +1037,16 @@ public class ChartCheck {
         ChartModel.Lay[] g = ChartModel.lay(new String[] {"percent", "money"}, new double[] {1, 1},
                 new ChartModel.Place[] {ChartModel.Place.RIGHT, ChartModel.Place.LEFT});
         assertTrue("lines put left and right by hand are where they were put", said(g[0]).equals("0/1/-1") && said(g[1]).equals("0/0/-1"));
+        // Hysteresis: a line the rule split off rejoins only at OWN_PANE_REJOIN, so one near the third keeps its pane as months land.
+        double r = ChartModel.OWN_PANE_REJOIN, between = big * (s + r) / 2, past = big * r * 1.02;
+        boolean[] wasApart = {false, true};
+        ChartModel.Lay[] h = ChartModel.lay(pct, new double[] {big, between}, null, wasApart);
+        assertTrue("a line split off, now moving between the third and OWN_PANE_REJOIN of the other, keeps its pane: " + said(h[1]),
+                ChartModel.paneCount(h) == 2 && said(h[1]).equals("1/0/0"));
+        assertTrue("...while one that shared, moving the same, still shares (the third alone decides a line laid together)",
+                ChartModel.paneCount(ChartModel.lay(pct, new double[] {big, between}, null, new boolean[] {false, false})) == 1);
+        assertTrue("...and the split line moving just past OWN_PANE_REJOIN rejoins the axis",
+                ChartModel.paneCount(ChartModel.lay(pct, new double[] {big, past}, null, wasApart)) == 1);
 
         if (!fxUp("10")) return;
         ham.citybuildersim.ui.ChartBench.Drawn shared = ham.citybuildersim.ui.ChartBench.twoOfOneUnit(big, over);
@@ -1110,23 +1127,34 @@ public class ChartCheck {
         if (!fxUp("12")) return;
         ham.citybuildersim.ui.ChartBench.Read start = ham.citybuildersim.ui.ChartBench.readAt(120, 13, 60, 13, true);
         boolean all100 = true;
-        for (String r : start.readings()) all100 &= r.endsWith("·  100.0");
+        for (String r : start.readings()) all100 &= r.endsWith("·  index 100.0");
         assertTrue("on a chart with the index on, every line reads 100 at the window's first month: " + start.readings(), all100 && start.readings().size() == 3);
         ham.citybuildersim.ui.ChartBench.Read end = ham.citybuildersim.ui.ChartBench.readAt(120, 13, 60, 60, true);
         boolean inProportion = true;
         for (int k = 0; k < 3; k++) {
             String r = end.readings().get(k);
-            double said = Double.parseDouble(r.substring(r.lastIndexOf('·') + 1).trim());
+            double said = Double.parseDouble(r.substring(r.lastIndexOf("index ") + 6).trim());
             inProportion &= Math.abs(said - 100 * end.values()[k] / start.values()[k]) <= .051;
         }
         assertTrue("...and each its value over its value there, times 100, at the window's end: " + end.readings(), inProportion);
         ham.citybuildersim.ui.ChartBench.Read later2 = ham.citybuildersim.ui.ChartBench.readAt(120, 25, 60, 25, true);
         boolean again100 = true;
-        for (String r : later2.readings()) again100 &= r.endsWith("·  100.0");
+        for (String r : later2.readings()) again100 &= r.endsWith("·  index 100.0");
         assertTrue("moved to start later, every line is 100 at the new start", again100);
         ham.citybuildersim.ui.ChartBench.Read plain = ham.citybuildersim.ui.ChartBench.readAt(120, 13, 60, 13, false);
         assertTrue("three units are two panes in their own units, and one, indexed: " + plain.panes() + " then " + start.panes(),
                 plain.panes() == 2 && start.panes() == 1);
+        String[] chips = ham.citybuildersim.ui.ChartBench.chipsIndexed();
+        assertTrue("a line's chip says its unit with the index off, and \"index, 100 at the window's start\" with it on: "
+                        + chips[0] + " -> " + chips[2],
+                chips[0] != null && !chips[0].contains("index") && chips[2] != null && chips[2].endsWith("index, 100 at the window's start"));
+        assertTrue("...and a line starting at zero, which no index starts from, says it keeps its own unit and why: " + chips[3],
+                chips[1] != null && chips[3] != null && chips[3].startsWith(chips[1]) && chips[3].endsWith("its own unit: starts at zero or below"));
+        boolean[] tip = ham.citybuildersim.ui.ChartBench.indexTipAcrossFrames();
+        assertTrue("the index switch keeps the one tooltip through the frames a hover, a drag or the wheel paints",
+                tip[0]);
+        assertTrue("...and pressed, it is the same tooltip with the words of the index on: kept " + tip[1] + ", new words " + tip[2],
+                tip[1] && tip[2]);
     }
 
     static void everyLineInItsOwnUnit() throws Exception {
@@ -1163,6 +1191,9 @@ public class ChartCheck {
             assertTrue("a small chart opened full size: what is added and switched there draws on the small chart (" + small[0] + " -> " + small[2] + ")",
                     !small[0].contains(small[4]) && small[2].contains(small[4]) && small[2].endsWith("| true"));
             assertTrue("...and closed, it is the small chart alone again", small[3].equals("false"));
+            assertTrue("...and with the index switched on there, the small chart, which has no switch, writes on its plot that it is one: \""
+                            + small[5] + "\"",
+                    small[5] != null && small[5].startsWith("Index · 100 at ") && small[5].equals(small[6]));
         } else {
             ChartModel.Setup s = ChartModel.setup(key);
             s.added().add("population");
@@ -1181,5 +1212,30 @@ public class ChartCheck {
         assertTrue("the save with the session's charts set is the save without them, field for field (bar what any two writes differ in)", a2.equals(b));
         assertTrue("...and names no chart's key", !bText.contains("chartcheck:"));
         same("the save's format is this build's own, unbumped", JsonParser.parseString(bText).getAsJsonObject().get("saveFormat").getAsInt(), GameVersion.SAVE_FORMAT);
+    }
+
+    static void aScreensOwnLines() throws Exception {
+        out.println("\n--- 15. a screen's own lines are laid by the rule too: nothing drawn flat, a threshold beside its line, the panes inside a small plot ---");
+        if (!fxUp("15")) return;
+        ham.citybuildersim.ui.ChartBench.ScreenDrawn money = ham.citybuildersim.ui.ChartBench.screenMoneyShapes();
+        assertTrue("a screen's M2 and M0 on its one money axis, M0 moving under a third as far: two panes, M0 in the second under M2: "
+                        + money.drawn().lays(),
+                money.drawn().panes() == 2 && money.drawn().lays().equals(List.of("0/0/-1", "1/0/0")));
+        assertTrue("...M0's pane read in the screen's own words for that axis, and titled with why: " + money.drawn().titles(),
+                money.secondInScreenWords() && money.drawn().titles().get(0).contains("under a third as far"));
+        ham.citybuildersim.ui.ChartBench.Drawn steps = ham.citybuildersim.ui.ChartBench.screenValueAndSteps();
+        assertTrue("a screen's value with its flat dashed steps and a flat solid floor: one pane, all on the value's axis: " + steps.lays(),
+                steps.panes() == 1 && steps.lays().equals(List.of("0/0/-1", "0/0/-1", "0/0/-1", "0/0/-1")));
+        ham.citybuildersim.ui.ChartBench.Drawn sides = ham.citybuildersim.ui.ChartBench.screenTwoSides();
+        assertTrue("a screen's money on its left and a rate on its right stay its two axes: " + sides.lays(),
+                sides.panes() == 1 && sides.lays().equals(List.of("0/0/-1", "0/1/-1")));
+        double s = ChartModel.OWN_PANE_SHARE, r = ChartModel.OWN_PANE_REJOIN;
+        int[] landing = ham.citybuildersim.ui.ChartBench.screenShareAsMonthsLand(s * .9, (s + r) / 2, r * 1.1);
+        assertTrue("as months land, a line split off under the third keeps its pane between the third and OWN_PANE_REJOIN, and rejoins past it: "
+                        + java.util.Arrays.toString(landing),
+                landing[0] == 2 && landing[1] == 2 && landing[2] == 1);
+        Object[] small = ham.citybuildersim.ui.ChartBench.smallWithManyPanes();
+        assertTrue("eight panes on a small chart 110 pixels tall all end inside its plot (" + small[0] + " panes)",
+                (int) small[0] == 8 && (boolean) small[1]);
     }
 }
