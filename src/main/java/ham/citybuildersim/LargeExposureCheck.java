@@ -19,8 +19,10 @@ import java.util.Map;
  *
  *   1. The premise: each industry's sizes are a split of one, its four largest fall in order, its other firms
  *      are none larger than a fifth; every industry of the city is in the table; every link ties ranks 1-4 of
- *      industries in it; a fresh ledger holds the size shares.
- *   2. Off by default, as main was: the dial reads Off, and with the limit at 0 nothing is cut or moved.
+ *      industries in it, no firm in two; two industries that read one Census table are the same four firms,
+ *      linked rank by rank (REV-LE1); a fresh ledger holds the size shares.
+ *   2. Off by default, as main was: the dial reads Off, and with the limit at 0 nothing is cut or moved; a bank
+ *      with no branches lends nothing, and the limit does not apply to it (REV-LE1).
  *   3. Repeated tickets to one borrower add up: the largest firm of an industry never owes more than the limit,
  *      reaches it to the cent, and past it a ticket is cut but not refused (the other firms take their parts).
  *   4. Linked firms are one counterparty: the two largest firms of a linked pair never owe together more than
@@ -28,9 +30,13 @@ import java.util.Map;
  *   5. Every instrument counts, the sovereign does not: Game.bankExposureOf() is the uninsured loans and the
  *      bonds at cost; an insured mortgage and the city's paper are not in it.
  *   6. The gate refuses before anybody spends: the project, the shortfall loan and the interim loan are cut or
- *      refused, with the reason kept, and pass with the dial back at 0.
+ *      refused, with the reason kept, and pass with the dial back at 0. One firm at its limit leaves the industry
+ *      its other firms' room: a project or interim loan within it is lent, none of it to that firm; past it the
+ *      project is refused for the limit and counted once, however often asked (REV-LE1).
  *   7. Saved: the dial and every borrower's share come back; a save without the key reads the size shares.
  *   8. The money identity: a city played with the limit binding keeps its money, and the limit refuses.
+ *   9. The bond desk (REV-LE1): one issuer's bonds bid in one month take together no more than its industry's
+ *      room, and a resting bid filled after other lending took the room buys only what is left.
  * and, for the notes (no assertion), the largest borrower and group a city played 120 months with the dial off reached.
  */
 public final class LargeExposureCheck {
@@ -69,6 +75,22 @@ public final class LargeExposureCheck {
     static final double ASKED_SHARE = .25;
     /** The project's size tried in the gate's fixture, as shares of what the bank would lend of one, the first that passes. */
     static final double[] PROJECT_SHARES = {.25, .125, .0625, .03125, .015625};
+    /** A project within the room, in the gate's fixture: this share of the room the industry's other firms leave. */
+    static final double HALF_ROOM = .5;
+    /** What the gate's fixture multiplies the dial by, step by step, until the industry has less room than the project. */
+    static final double LOWER_DIAL = .5;
+    /** The most steps the gate's fixture lowers the dial before it calls the industry's room stuck. */
+    static final int MAX_LOWERINGS = 60;
+    /** How many more times the gate's fixture asks the project door, as an order's halves, canBorrow() and its plan ask it. */
+    static final int ASKED_AGAIN = 3;
+    /** The bond desk's bank: its capital and its loan book, a bank over its target that buys bonds. */
+    static final double DESK_CAPITAL = 1_000_000, DESK_BOOK = 100_000;
+    /** The bond desk's limit, as a share of Tier 1 capital: small, so one bond is many times the industry's room. */
+    static final double DESK_DIAL = .002;
+    /** The face of each of the issuer's two bonds. */
+    static final double DESK_FACE = 1_000_000;
+    /** The share of the industry's room other lending takes between the bank's bid and its fill. */
+    static final double ROOM_TAKEN = .75;
     /** The months a city is played with the limit binding. */
     static final int BINDING_MONTHS = 12;
     /** The months a city is played with the dial off, for the figure for the notes. */
@@ -144,6 +166,29 @@ public final class LargeExposureCheck {
             links &= ok;
         }
         check("every link ties ranks 1 to 4 of two industries in the table", links);
+        Map<LargeExposures.Borrower, String> member = new HashMap<>();
+        boolean once = true;
+        for (LargeExposures.Link l : LargeExposures.LINKS)
+            for (LargeExposures.Borrower b : List.of(new LargeExposures.Borrower(l.sectorA(), l.rankA()), new LargeExposures.Borrower(l.sectorB(), l.rankB())))
+                if (member.put(b, l.group()) != null) { once = false; out.println("  in two groups: " + b.name()); }
+        check("...and no firm is in two groups", once);
+        // REV-LE1: two industries citing one Census table are one table's four largest firms, not eight counterparties.
+        boolean oneTable = true;
+        int pairs = 0;
+        List<LargeExposures.Industry> table = new ArrayList<>(LargeExposures.INDUSTRIES.values());
+        for (int i = 0; i < table.size(); i++)
+            for (int j = i + 1; j < table.size(); j++) {
+                LargeExposures.Industry a = table.get(i), b = table.get(j);
+                if (!a.source().equals(b.source()) || !(a.cr4() > 0)) continue;
+                pairs++;
+                for (int k = 1; k <= LargeExposures.REST; k++) {
+                    LargeExposures.Link l = LargeExposures.groupOf(new LargeExposures.Borrower(a.sector(), k));
+                    boolean linked = l != null && l == LargeExposures.groupOf(new LargeExposures.Borrower(b.sector(), k));
+                    if (!linked) { oneTable = false; out.println("  " + a.sector() + " and " + b.sector() + " read " + a.source() + ": their #" + k + " are not one group"); }
+                }
+            }
+        out.printf("  %d pair(s) of industries read one Census table%n", pairs);
+        check("two industries that read one Census table have their four largest linked rank by rank: the same firms", oneTable);
         check("a fresh ledger holds every industry at its size shares", fresh);
         check("a fresh ledger saves nothing", ledger.toSave().isEmpty());
     }
@@ -167,14 +212,27 @@ public final class LargeExposureCheck {
         boolean whole = true, room = true, shares = true;
         for (String s : LargeExposures.INDUSTRIES.keySet()) {
             whole &= off.grant(s, ticket) == ticket;
-            room &= off.wholeRoom(s) == Double.POSITIVE_INFINITY;
+            room &= off.room(s) == Double.POSITIVE_INFINITY;
             off.book(s, ticket);
             shares &= Arrays.equals(off.held(s), LargeExposures.demandShares(s));
         }
         check("with the limit at 0 a stub exposure is granted whole, in every industry", whole);
-        check("...its whole room is infinite", room);
+        check("...its room is infinite", room);
         check("...and booking what was lent leaves every industry at its size shares", shares);
         check("...and saves nothing", off.toSave().isEmpty());
+
+        // REV-LE1: a bank with no branches lends nothing, and the limit applies to it no more than the capital rule does.
+        Bank founded = BankCheck.lentOut(T1, T1 * TICKET_SHARE);
+        founded.largeExposures().setExposure(s -> stub);
+        founded.rules().set(BankRules.Dial.LARGE_EXPOSURE, LargeExposures.BASEL_LIMIT);
+        LargeExposures open = founded.largeExposures();
+        double big = LargeExposures.BASEL_LIMIT * T1 * LargeExposures.REST;
+        check("fixture: a bank with a branch, wired, the dial on: the limit applies and cuts a large ticket",
+                founded.getBranches() > 0 && open.applies(Sectors.AUTOMOTIVE) && open.grant(Sectors.AUTOMOTIVE, big) < big);
+        founded.refresh(0, 0, 0, 0, 0, 0);
+        check("its branches gone, the limit does not apply", founded.getBranches() == 0 && !open.applies(Sectors.AUTOMOTIVE));
+        check("...it grants what is asked, and its room is infinite", open.grant(Sectors.AUTOMOTIVE, big) == big
+                && open.room(Sectors.AUTOMOTIVE) == Double.POSITIVE_INFINITY);
     }
 
     /* ------------------------------------ 3 ------------------------------------ */
@@ -352,7 +410,7 @@ public final class LargeExposureCheck {
         BankRules.Dial dial = BankRules.Dial.LARGE_EXPOSURE;
         bank.rules().set(dial, LargeExposures.BASEL_LIMIT);
         check("with the limit on, the city is granted whatever it asks", lg.applies(Sectors.AUTOMOTIVE)
-                && lg.grant(Sectors.CITY, 1e9) == 1e9 && lg.wholeRoom(Sectors.CITY) == Double.POSITIVE_INFINITY);
+                && lg.grant(Sectors.CITY, 1e9) == 1e9 && lg.room(Sectors.CITY) == Double.POSITIVE_INFINITY);
         check("...and the households, and the utilities", lg.grant(Sectors.HOUSEHOLDS, 1e9) == 1e9 && lg.grant(Sectors.UTILITY, 1e9) == 1e9);
         check("...and none of the three is in the table", !LargeExposures.INDUSTRIES.containsKey(Sectors.CITY)
                 && !LargeExposures.INDUSTRIES.containsKey(Sectors.HOUSEHOLDS) && !LargeExposures.INDUSTRIES.containsKey(Sectors.UTILITY));
@@ -397,16 +455,46 @@ public final class LargeExposureCheck {
         bank.rules().set(dial, v);
         double limit = lg.limitAmount(), top = lg.owed(first(sector));
         check("fixture: the dial is set so that the industry's largest firm stands over the limit", v > 0 && top > limit);
-        double whole = lg.wholeRoom(sector);
-        check("the industry has no room to lend whole: its whole room is below the project", whole < x);
-        check("a project above the whole room is not funded", !credit.canFundProject(sector, x));
+
+        // REV-LE1: one firm at its limit leaves the industry the room of its others, as book() splits a loan.
+        double[] h = lg.headroom(sector), d = LargeExposures.demandShares(sector);
+        double others = 0, leastOverDemand = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < h.length; i++) {
+            if (!(d[i] > 0)) continue;
+            if (i > 0) others += h[i];
+            leastOverDemand = Math.min(leastOverDemand, h[i] / d[i]);
+        }
+        double industryRoom = lg.room(sector), within = Math.min(x, HALF_ROOM * industryRoom);
+        out.printf("  the industry's room under the limit %.2f: its largest firm none, its others %.2f; a project of %.2f within it%n",
+                industryRoom, others, within);
+        check("one firm over the limit leaves the industry its other firms' room", h[0] == 0 && industryRoom > 0
+                && Math.abs(industryRoom - others) <= TOL);
+        check("...where the least headroom over demand, the test this replaced, left nothing: one firm's limit was the industry's",
+                leastOverDemand == 0);
+        check("a project the other firms have room for is funded", within > 0 && credit.canFundProject(sector, within));
+        check("...and the limit refused it nothing", credit.getLargeExposureRefused(sector) == 0 && !credit.wasProjectRefusedForLimit(sector));
+        check("...an interim loan of its size is not refused for the limit", !BusinessDebtManager.INTERIM_LARGE_EXPOSURE.equals(
+                credit.interimRefusal(sector, 0, within, 0, 0)));
+
+        double low = v;
+        int lowered = 0;
+        for (; lowered < MAX_LOWERINGS && lg.room(sector) >= x; lowered++) bank.rules().set(dial, low *= LOWER_DIAL);
+        double tight = lg.room(sector);
+        out.printf("  the dial at %.8f, lowered %d time(s): the industry's room %.2f against the project %.2f%n", low, lowered, tight, x);
+        check("fixture: a lower dial leaves the industry less room than the project", tight < x);
+        check("a project above the industry's room is not funded", !credit.canFundProject(sector, x));
+        check("...the lender says the limit", credit.wasProjectRefusedForLimit(sector));
         double refusedByProject = credit.getLargeExposureRefused(sector);
-        check("...and the limit's refusal is counted", refusedByProject > 0);
+        check("...and counts as refused what is past the room", Math.abs(refusedByProject - (x - tight)) <= TOL);
+        for (int i = 0; i < ASKED_AGAIN; i++) credit.canFundProject(sector, x);
+        check("...once, however often the order is asked again (its halves, canBorrow(), its plan)",
+                credit.getLargeExposureRefused(sector) == refusedByProject);
         check("the bank lends less of the project than it is asked", credit.projectLoanRoom(sector, x) < x);
         check("...and the gate grants less than the project's size", lg.grant(sector, x) < x);
-        check("the interim lender refuses a loan past the grant, and says the limit", BusinessDebtManager.INTERIM_LARGE_EXPOSURE.equals(
+        check("the interim lender refuses a loan past the room, and says the limit", BusinessDebtManager.INTERIM_LARGE_EXPOSURE.equals(
                 credit.interimRefusal(sector, 0, x, 0, 0)));
 
+        bank.rules().set(dial, v);
         double granted = lg.grant(sector, asked), refusedBefore = credit.getLargeExposureRefused(sector);
         double exposureBefore = g.bankExposureOf(sector);
         double lent = credit.coverShortfall(sector, till, 0, month);
@@ -420,7 +508,7 @@ public final class LargeExposureCheck {
         bank.rules().set(dial, BankRules.LARGE_EXPOSURE_DEFAULT);
         check("the dial back at 0: the project is funded", credit.canFundProject(sector, x));
         check("...the bank lends the whole of it", credit.projectLoanRoom(sector, x) >= x - TOL);
-        check("...the gate grants what is asked", lg.grant(sector, x) == x && lg.wholeRoom(sector) == Double.POSITIVE_INFINITY);
+        check("...the gate grants what is asked", lg.grant(sector, x) == x && lg.room(sector) == Double.POSITIVE_INFINITY);
         check("...the interim lender does not say the limit", !BusinessDebtManager.INTERIM_LARGE_EXPOSURE.equals(credit.interimRefusal(sector, 0, x, 0, 0)));
         double refusedOff = credit.getLargeExposureRefused(sector);
         double lentOff = credit.coverShortfall(sector, till, 0, month);
@@ -428,6 +516,19 @@ public final class LargeExposureCheck {
         check("...a shortfall loan lends what it is asked", Math.abs(lentOff - asked) <= TOL);
         check("...refuses nothing, and does not say the limit", credit.getLargeExposureRefused(sector) == refusedOff
                 && credit.getShortReason(sector) != BusinessDebtManager.ShortReason.LARGE_EXPOSURE);
+
+        // ...and the project within the room, lent at the dial: its firms with room take it, the firm at its limit none (REV-LE1).
+        bank.rules().set(dial, v);
+        double lentTo = Math.min(within, HALF_ROOM * lg.room(sector)), firstBefore = lg.owed(first(sector)), exposureNow = g.bankExposureOf(sector);
+        check("fixture: the industry has room for a project after the shortfall loans", lentTo > 0 && credit.canFundProject(sector, lentTo));
+        credit.issueLoan(sector, lentTo, month);
+        boolean othersUnder = true;
+        for (int k = 2; k <= LargeExposures.REST; k++) othersUnder &= lg.groupOwed(new LargeExposures.Borrower(sector, k)) <= lg.limitAmount() + TOL;
+        out.printf("  lent the industry %.2f within its room: its largest firm owed %.2f, now %.2f%n", lentTo, firstBefore, lg.owed(first(sector)));
+        check("the loan within the room enters the book", Math.abs(g.bankExposureOf(sector) - exposureNow - lentTo) <= TOL);
+        check("...none of it the firm at its limit's", Math.abs(lg.owed(first(sector)) - firstBefore) <= TOL);
+        check("...and none of its other three largest past the limit", othersUnder);
+        bank.rules().set(dial, BankRules.LARGE_EXPOSURE_DEFAULT);
         return new Gate(sector, v, x, asked, true);
     }
 
@@ -529,6 +630,66 @@ public final class LargeExposureCheck {
         check("the limit refused something in the months played", refusedMonths > 0);
     }
 
+    /* ------------------------------------ 9 ------------------------------------ */
+
+    /** What the bank bid this month for one bond, in money: its resting bids at their prices and what it bought. */
+    static double bankBid(BondMarket bm, CorporateBond b, double costBefore) {
+        double cash = b.bankCost() - costBefore;
+        for (OrderBook.Order o : bm.bookOf(b).bids()) if (BondMarket.BANK.equals(o.who())) cash += o.quantity() * o.price();
+        return cash;
+    }
+
+    static void bondDesk() {
+        out.println("--- 9. the bond desk bids an issuer's bonds together, and asks the room again at the fill ---");
+        Bank bank = BankCheck.lentOut(DESK_CAPITAL, DESK_BOOK);
+        BondMarket bm = new BondMarket();
+        bm.attach(BondCheck.readings(false), null, bank, null, null);
+        String issuer = Sectors.AUTOMOTIVE;
+        CorporateBond a = new CorporateBond(1, issuer, DESK_FACE, .06, 0, CorporateBond.TERM_MONTHS),
+                b = new CorporateBond(2, issuer, DESK_FACE, .06, 0, CorporateBond.TERM_MONTHS);
+        BondMarket.State s = new BondMarket.State();
+        s.bonds = new ArrayList<>(List.of(a, b));
+        s.nextId = 3;
+        bm.restore(s);
+        CorporateBond first = bm.getBonds().get(0), second = bm.getBonds().get(1);
+        Map<String, Double> loans = new HashMap<>();
+        LargeExposures lg = bank.largeExposures();
+        lg.setExposure(x -> loans.getOrDefault(x, 0.0) + bm.bankCost(x));
+        bank.rules().set(BankRules.Dial.LARGE_EXPOSURE, DESK_DIAL);
+        double room = lg.room(issuer);
+        out.printf("  the bank: equity %.2f against a target of %.2f, %.0f branch(es); %s's room under the limit %.2f, each bond %.2f face%n",
+                bank.equity(), bank.targetEquity(), bank.getBranches(), issuer, room, DESK_FACE);
+        check("fixture: a bank over its target, with a branch, the limit on and the issuer's room far under one bond",
+                bank.equity() >= bank.targetEquity() && bank.getBranches() > 0 && lg.applies(issuer) && room > 0 && room < DESK_FACE / 4);
+
+        double costA = first.bankCost(), costB = second.bankCost();
+        bm.takeMonth(1);
+        double bidA = bankBid(bm, first, costA), bidB = bankBid(bm, second, costB);
+        out.printf("  the bank bid %.2f for the first bond and %.2f for the second, %.2f together against the room %.2f%n",
+                bidA, bidB, bidA + bidB, room);
+        check("fixture: the bank bids for the issuer's bonds", bidA + bidB > 0);
+        check("its bids for one issuer's two bonds together are no more than the industry's room", bidA + bidB <= room + TOL);
+        check("...the first bond's bid the room the grant leaves, the second's nothing more", Math.abs(bidA - room) <= TOL && bidB <= TOL);
+
+        // Other lending takes most of the room before a seller meets the resting bid: the fill asks the room again.
+        double taken = ROOM_TAKEN * room;
+        lg.book(issuer, taken);
+        loans.merge(issuer, taken, Double::sum);
+        double left = lg.room(issuer), cap = lg.limitAmount();
+        check("fixture: the loan took its share of the room, the bid still resting for more than is left",
+                Math.abs(left - (room - taken)) <= TOL && bidA > left + TOL);
+        first.world = DESK_FACE;
+        double before = first.bankCost();
+        bm.tradeForCheck(first, BondMarket.WORLD, OrderBook.Side.SELL, BondMarket.PRICE_TICK, DESK_FACE);
+        double bought = first.bankCost() - before;
+        boolean under = true;
+        for (int k = 1; k <= LargeExposures.REST; k++) under &= lg.groupOwed(new LargeExposures.Borrower(issuer, k)) <= cap + TOL;
+        out.printf("  the world sold into the resting bid: the bank bought %.2f of the %.2f left (it bid %.2f)%n", bought, left, bidA);
+        check("a resting bid filled after other lending took the room buys no more than the room left", bought <= left + TOL);
+        check("...and buys that, not nothing", bought >= left - TOL);
+        check("...no firm of the issuer's industry past the limit", under);
+    }
+
     /* --------------------------------- the figure --------------------------------- */
 
     static void mainFigure() {
@@ -573,6 +734,7 @@ public final class LargeExposureCheck {
         saved(town, gate);
         town.awaitSaves();
         moneyIdentity();
+        bondDesk();
         mainFigure();
         out.printf("LargeExposureCheck: %d assertions, %d failures%n", checks, fails);
         System.exit(fails);

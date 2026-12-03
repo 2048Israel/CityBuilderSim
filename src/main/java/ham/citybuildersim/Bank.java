@@ -75,7 +75,8 @@ public class Bank {
     private final BankRules rules = new BankRules();
     public BankRules rules() { return rules; }
     /** Its borrowers and connected groups, and the large-exposure limit held against its Tier 1 capital, its equity with the city's preferred (LE1). */
-    private final LargeExposures largeExposures = new LargeExposures(this::equity, () -> rules.get(BankRules.Dial.LARGE_EXPOSURE));
+    private final LargeExposures largeExposures = new LargeExposures(this::equity, () -> rules.get(BankRules.Dial.LARGE_EXPOSURE),
+            () -> this.branches > 0);
     public LargeExposures largeExposures() { return largeExposures; }
     public double windowSpread() { return rules.get(BankRules.Dial.WINDOW_SPREAD); }
     public double mortgageLoanToCost() { return rules.get(BankRules.Dial.MORTGAGE_LTC); }

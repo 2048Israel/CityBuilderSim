@@ -226,6 +226,14 @@ public class BusinessDebtManager {
     private double largeGrant(String sector, double amount) {
         return largeExposures == null ? amount : largeExposures.grant(sector, amount);
     }
+    /**
+     * The most one loan to this industry may be under the limit now (LargeExposures.room()): every firm with a part
+     * filled to its headroom, as book() splits it, so one firm at its limit is not the industry's cap (REV-LE1).
+     * Infinite with no ledger.
+     */
+    private double largeRoom(String sector) {
+        return largeExposures == null ? Double.POSITIVE_INFINITY : largeExposures.room(sector);
+    }
     /** A loan about to enter the book, told to the ledger while the book is still what it was. */
     private void bookLarge(String sector, double amount) {
         if (largeExposures != null) largeExposures.book(sector, amount);
@@ -1482,6 +1490,8 @@ public class BusinessDebtManager {
         // and so does what the shortfall desk lends (round 2).
         refusedAtDefaultPoint.clear();
         largeRefused.clear();
+        largeProjectRefused.clear();
+        refusedProjectForLimit.clear();
         notRenewedAtDefaultPoint.clear();
         shortfallLent.clear();
         // ...and why it left a sector short (round 4, CAN'T PAY MEANS DEFAULT).
@@ -1932,9 +1942,18 @@ public class BusinessDebtManager {
 
     /* What the default point refused this month, per sector: what the shortfall desk would otherwise have lent, the mortgages that fell due whole rather than renew, and the projects the investment desk turned down. The month's, read in the month (the playtest, the investor's words), not saved. */
     private final Map<String, Double> refusedAtDefaultPoint = new LinkedHashMap<>();
-    /** What the large-exposure limit refused each industry this month, at the shortfall desk and the project door (LE1). */
+    /** What the large-exposure limit refused each industry this month at the shortfall desk (LE1)... */
     private final Map<String, Double> largeRefused = new LinkedHashMap<>();
-    public double getLargeExposureRefused(String sector) { return largeRefused.getOrDefault(sector, 0.0); }
+    /** ...and at the project door: the largest excess of the month's orders, each asked several times counted once (REV-LE1). */
+    private final Map<String, Double> largeProjectRefused = new LinkedHashMap<>();
+    /** The industries the limit refused a building's loan this month (Game.projectRefusal()). */
+    private final java.util.Set<String> refusedProjectForLimit = new java.util.HashSet<>();
+    /** What the limit refused the industry this month, at the shortfall desk and the project door. */
+    public double getLargeExposureRefused(String sector) {
+        return largeRefused.getOrDefault(sector, 0.0) + largeProjectRefused.getOrDefault(sector, 0.0);
+    }
+    /** True when the large-exposure limit refused this industry a building's loan this month. */
+    public boolean wasProjectRefusedForLimit(String sector) { return refusedProjectForLimit.contains(sector); }
     private final Map<String, Double> notRenewedAtDefaultPoint = new LinkedHashMap<>();
     private final java.util.Set<String> refusedProjectAtDefaultPoint = new java.util.HashSet<>();
 
@@ -2121,9 +2140,13 @@ public class BusinessDebtManager {
             refusedProjectForCapital.add(sector);
             return false;
         }
-        // ...and the large-exposure limit (LE1): a project its firms cannot take whole is resized at the order (Game.consider()).
-        if (largeExposures != null && amount > largeExposures.wholeRoom(sector)) {
-            largeRefused.merge(sector, amount - largeGrant(sector, amount), Double::sum);
+        // ...and the large-exposure limit (LE1): a loan past what the industry's firms with room can take together
+        // (book() splits it so), halved at the order (Game.consider()). Counted once: the order's halves, canBorrow()
+        // and its plan ask again, so the month keeps the largest excess an order of this industry was refused (REV-LE1).
+        double room = largeRoom(sector);
+        if (amount > room) {
+            largeProjectRefused.merge(sector, amount - room, Math::max);
+            refusedProjectForLimit.add(sector);
             return false;
         }
         return true;
@@ -2233,6 +2256,8 @@ public class BusinessDebtManager {
     public static final String MORTGAGE_PAST_DEFAULT_POINT = "past the default point";
     /** ...when the bank's capital rule has no room for it: only while the leverage requirement binds (round 2; setCapitalRule()). */
     public static final String MORTGAGE_CAPITAL = "the bank's capital";
+    /** ...when a building's loan is more than the industry's firms have room for under the bank's large-exposure limit (REV-LE1; canFundProject()). */
+    public static final String MORTGAGE_LARGE_EXPOSURE = "the bank's large-exposure limit";
     /** ...when there is nothing to borrow. */
     public static final String MORTGAGE_NOTHING = "nothing to borrow";
 
@@ -2774,6 +2799,11 @@ public class BusinessDebtManager {
                                        boolean projectRefusedBefore) {
         takeBackCapitalRefusal(sector, refusedBefore, mortgageRefusedBefore);
         if (!projectRefusedBefore) refusedProjectForCapital.remove(sector);
+    }
+
+    /** ...and the large-exposure limit's project mark the same way (REV-LE1): the order was trimmed to what the firms had room for, not held. */
+    public void takeBackLimitRefusal(String sector, boolean refusedBefore) {
+        if (!refusedBefore) refusedProjectForLimit.remove(sector);
     }
 
     /* =====================================================================
@@ -3496,7 +3526,8 @@ public class BusinessDebtManager {
      */
     String interimRefusal(String sector, double cash, double loan, double handed, double writtenDown) {
         if (!lendingOpen) return INTERIM_BANK_SHUT;
-        if (largeGrant(sector, loan) < loan * (1 - 1e-9)) return INTERIM_LARGE_EXPOSURE;
+        // ...past what the industry's firms with room take together (REV-LE1): one firm at its limit leaves the rest theirs.
+        if (loan > largeRoom(sector) * (1 + 1e-9)) return INTERIM_LARGE_EXPOSURE;
         if (!tillReported.contains(sector)) return null;
         double[] read = defaultPointReading(sector, cash);
         double owed = Math.max(0, read[0] - Math.max(0, writtenDown)), assets = read[1];

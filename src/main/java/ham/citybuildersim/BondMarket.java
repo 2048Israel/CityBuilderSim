@@ -1383,6 +1383,10 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
         if (bank == null || bank.getBranches() <= 0) return;
         if (bankBuys()) {
             double spare = Math.max(0, bank.spareCapital());
+            // LE1, REV-LE1: what the month's bids already ask of each issuer, so its bonds together are bid no more than
+            // the limit grants them together (LEX20.1, at all times); the fill asks the room again (Settle.capacity()).
+            LargeExposures le = bank.largeExposures();
+            Map<String, Double> bid = new LinkedHashMap<>();
             for (CorporateBond b : bonds) {
                 if (!(spare > 0)) break;
                 int n = b.remainingMonths(month);
@@ -1391,9 +1395,14 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
                 if (!(perDollar > 0)) continue;
                 double p = b.priceAt(bankYield(b.issuer, n, 0, 0, 0), month);
                 double q = Math.min(b.face - b.bank, Math.min(spare / perDollar, bankClaimRoom() / p));
-                if (bank.largeExposures().applies(b.issuer)) q = Math.min(q, bank.largeExposures().grant(b.issuer, q * p) / p);   // LE1
+                boolean limited = le.applies(b.issuer);
+                if (limited) {
+                    double before = bid.getOrDefault(b.issuer, 0.0);
+                    q = Math.min(q, Math.max(0, le.grant(b.issuer, before + q * p) - before) / p);
+                }
                 if (!(q > dust) || !(p > 0)) continue;
                 submit(b, BANK, OrderBook.Side.BUY, p, q, month);
+                if (limited) bid.merge(b.issuer, q * p, Double::sum);
                 spare -= q * perDollar;
             }
         } else if (bank.equity() < bank.targetEquity()) {
@@ -1820,7 +1829,9 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
         @Override public double capacity(String who, OrderBook.Side side, double price) {
             if (side == OrderBook.Side.BUY) {
                 if (WORLD.equals(who)) return Double.POSITIVE_INFINITY;
-                if (BANK.equals(who)) return bankBuys() ? bankClaimRoom() / price : 0;
+                // ...the bank's no more than its claim room, nor than the issuer's firms have room for under the
+                // large-exposure limit now (REV-LE1): a resting bid filled after other lending took the room is cut.
+                if (BANK.equals(who)) return bankBuys() ? Math.min(bankClaimRoom(), bank.largeExposures().room(b.issuer)) / price : 0;
                 // The city's fund (0.7.14): what its cash buys - the rule's, less what
                 // the hand's buys hold of it (0.7.39, TreasuryFund.handReserve()).
                 if (FUND.equals(who)) return fund == null ? 0 : fund.cashForTheRule() / price;

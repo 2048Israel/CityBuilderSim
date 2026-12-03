@@ -3,6 +3,7 @@ package ham.citybuildersim;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import java.util.function.ToDoubleFunction;
 
@@ -120,16 +121,29 @@ public final class LargeExposures {
             new Industry(Sectors.WOOD_PRODUCTS, .119, CENSUS + "321"),
             new Industry(Sectors.GOLD_MINING, .853, CENSUS + "212221"));
 
-    /** The connected groups: the largest firms of linked industries that one company controls. */
+    /**
+     * The connected groups: the largest firms of linked industries that one company controls. Industry and Food
+     * Processing both read NAICS 311's CR4, so their four largest are the same four food manufacturers, the mills
+     * and the plants of each: linked #k to #k (REV-LE1), not counted as eight counterparties.
+     */
     public static final List<Link> LINKS = List.of(
-            new Link("Cleveland-Cliffs", Sectors.MINING, 1, Sectors.HEAVY_INDUSTRY, 1,
-                    "the largest pellet producer and flat-rolled steelmaker, \"vertically integrated from the mining of iron ore\""),
+            new Link("Cleveland-Cliffs", Sectors.MINING, 1, Sectors.HEAVY_INDUSTRY, 2,
+                    "the largest US iron ore producer, \"vertically integrated from the mining of iron ore\"; second in 331110 by"
+                    + " 2024 sales (10-K: Nucor $30.7B, Cliffs $19.2B), its steel bought in 2020 (AK Steel, ArcelorMittal USA),"
+                    + " after the 2017 CR4"),
             new Link("Freeport-McMoRan", Sectors.COPPER_MINING, 1, Sectors.COPPER_REFINING, 1,
                     "10-K 2025: \"We refine our copper anode production from our Miami smelter at our El Paso refinery\""),
             new Link("Weyerhaeuser", Sectors.FORESTRY, 1, Sectors.WOOD_PRODUCTS, 1,
                     "the largest timberland owner, \"one of the largest manufacturers of wood products in North America\" (10-K 2024)"),
             new Link("ExxonMobil", Sectors.OIL, 1, Sectors.REFINING, 3,
-                    "a largest US crude producer and the third refiner (EIA, Today in Energy 62624, 2024)"));
+                    "a largest US crude producer and the third refiner (EIA, Today in Energy 62624, 2024)"),
+            food(1), food(2), food(3), food(4));
+
+    /** Food manufacturing's #k: one company's mills (Industry) and plants (Food Processing), both NAICS 311. */
+    private static Link food(int rank) {
+        return new Link("Food manufacturing #" + rank, Sectors.INDUSTRY, rank, Sectors.FOOD_PROCESSING, rank,
+                "both industries read " + CENSUS + "311's CR4, so the two #" + rank + " are one firm");
+    }
 
     private static Map<String, Industry> industries(Industry... all) {
         Map<String, Industry> out = new LinkedHashMap<>();
@@ -142,12 +156,22 @@ public final class LargeExposures {
     /** Each industry's book by borrower: the four largest firms' and the rest's shares of what the industry owes the bank. */
     private final Map<String, double[]> held = new LinkedHashMap<>();
     private final DoubleSupplier tierOne, limit;
+    private final BooleanSupplier lends;
     private ToDoubleFunction<String> exposure;
 
-    /** The bank's Tier 1 capital and its limit's share of it, read when asked; the exposures are wired by Game (setExposure()). */
+    /** The bank's Tier 1 capital and its limit's share of it, read when asked; the exposures are wired by Game (setExposure()). A bank that always lends. */
     public LargeExposures(DoubleSupplier tierOne, DoubleSupplier limit) {
+        this(tierOne, limit, () -> true);
+    }
+
+    /**
+     * ...and whether the bank lends at all (REV-LE1): with no branches, business credit comes from outside lenders
+     * and the capital rule exempts it (Bank.lendingGrowthLimit() is infinite), so the limit does too.
+     */
+    public LargeExposures(DoubleSupplier tierOne, DoubleSupplier limit, BooleanSupplier lends) {
         this.tierOne = tierOne;
         this.limit = limit;
+        this.lends = lends;
     }
 
     /** What the bank is owed by an industry's firms across loans and the bonds it holds (Game.bankExposureOf()). */
@@ -230,9 +254,9 @@ public final class LargeExposures {
         return h;
     }
 
-    /** Whether the limit is on and this is an industry with borrowers in the ledger. */
+    /** Whether the limit is on, the bank lends (it has branches), and this is an industry with borrowers in the ledger. */
     public boolean applies(String sector) {
-        return limitShare() > 0 && exposure != null && INDUSTRIES.containsKey(sector);
+        return limitShare() > 0 && exposure != null && INDUSTRIES.containsKey(sector) && lends.getAsBoolean();
     }
 
     /**
@@ -251,12 +275,20 @@ public final class LargeExposures {
         return Math.min(asked, granted);
     }
 
-    /** The most a door may lend this industry whole: the largest amount no borrower's part of exceeds its headroom. */
-    public double wholeRoom(String sector) {
+    /**
+     * The most a door may lend this industry whole: what its borrowers with
+     * headroom can take together, each up to its headroom, as book()'s
+     * water-filling splits it. One firm at its limit leaves the others theirs:
+     * a project or an interim loan the rest can carry is theirs, and only
+     * the industry's whole room caps it (REV-LE1; the demand-share test it
+     * replaced, the least headroom over demand, made one firm's limit the
+     * industry's). Infinite where no limit applies.
+     */
+    public double room(String sector) {
         if (!applies(sector)) return Double.POSITIVE_INFINITY;
         double[] d = demandShares(sector), h = headroom(sector);
-        double room = Double.POSITIVE_INFINITY;
-        for (int i = 0; i < BORROWERS; i++) if (d[i] > 0) room = Math.min(room, h[i] / d[i]);
+        double room = 0;
+        for (int i = 0; i < BORROWERS; i++) if (d[i] > 0) room += h[i];
         return room;
     }
 

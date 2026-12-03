@@ -56,10 +56,12 @@ dial off, `LargeExposureCheck`):
   book. A renewal or refinancing re-lends the same industry and keeps the fractions. A partial
   default writes the industry down pro rata. No ticket or building count makes a new borrower.
 - ★ **Groups by control,** from 10-K evidence, `LargeExposures.LINKS`:
-  - Cleveland-Cliffs: Mining #1 and Heavy Industry #1.
+  - Cleveland-Cliffs: Mining #1 and Heavy Industry #2 (#1 until REV-LE1; see below).
   - Freeport-McMoRan: Copper Mining #1 and Copper Refining #1.
   - Weyerhaeuser: Forestry #1 and Wood Products #1.
   - ExxonMobil: Oil #1 and Refining #3.
+  - Food manufacturing #1 to #4: Industry #k and Food Processing #k (REV-LE1). Both read NAICS 311's
+    CR4, so their four largest are the same four firms.
 
   Two firms nothing links are not added.
 - ★ **Every instrument is one exposure:** the uninsured business principal plus the bank's corporate
@@ -69,20 +71,27 @@ dial off, `LargeExposureCheck`):
   the shared pane (BankRulesPane and CentralDials list every dial); no screen was redrawn.
 - ★ **The gate before every door,** so nobody spends what the limit refuses:
   - The shortfall loan is resized, with the reason kept (`ShortReason.LARGE_EXPOSURE`).
-  - The project door refuses a project past the whole industry's room (`canFundProject`); the
-    builder's `consider()` halving finds a size that fits.
-  - An interim loan past the limit is refused (`INTERIM_LARGE_EXPOSURE`) and goes to the backstop.
-  - The bond desk's take, at issue and at a secondary bid, is cut to the room.
+  - The project door refuses a project past the industry's room (`canFundProject`). Since REV-LE1
+    the room is what its firms with a part can take together (`LargeExposures.room()`), and the
+    builder's `consider()` halving finds a size that fits. Before REV-LE1 it did not halve.
+    `projectRefusal()` fell through to the default point's word, and the held order was filed as a
+    land shortage (`blockOnLand`, "Could not build ... needs").
+  - An interim loan past the industry's room is refused (`INTERIM_LARGE_EXPOSURE`) and goes to the
+    backstop.
+  - The bond desk's take is cut to the room: at issue, at a secondary bid (one issuer's bonds
+    together, REV-LE1), and again at the fill.
   - The part a shortfall desk refuses may go to bonds, whose bank take is gated too.
+  - A bank with no branches lends nothing, and the limit does not apply to it (REV-LE1).
 - **The dial off keeps the trace exact:** the BondMarket gates check `applies()`, and `book()`
   returns early with no held entry.
 
 ### The check
 
-`LargeExposureCheck`: 78 assertions, green. Sections:
+`LargeExposureCheck`: 102 assertions, green (78 before REV-LE1). Sections:
 
-1. The premise.
-2. Off by default.
+1. The premise, with no firm in two groups, and two industries that read one Census table linked
+   rank by rank.
+2. Off by default, and a bank with no branches outside the limit.
 3. Repeated tickets.
 4. Linked firms.
 5. Every instrument; the sovereign exempt.
@@ -91,9 +100,9 @@ dial off, `LargeExposureCheck`):
 7. The save, including a save without the key, which reads the size shares.
 8. Audited months with the limit binding: it refused something in 4 of 12 months, 18.10 in all, with
    money exact (`BankRulesCheck.moneyExact`).
-
-Not asserted: the secondary bond bid's gate (`BondMarket.postBank`). It is the same call as at issue,
-and the city's played bond book was too thin to reach it.
+9. The bond desk (REV-LE1): one issuer's two bonds bid together, and a resting bid filled after other
+   lending took the room. Until REV-LE1 the secondary bid was not asserted, because the played
+   city's bond book was too thin to reach it; a bare market of its own reaches it now.
 
 ## BFW1: the bank's own wholesale credit
 
@@ -233,8 +242,11 @@ Taken into LE1 at the orchestrator's word, as commits after the reviewed `ee33ca
     `lendsOnlyToKeepBorrowersGoing`, `leverageBinds`, the project budget, `prime`).
 - **A month on, the bank lines do not differ, on main or here.** The fixture's bank stands at 122%
   against a 10.5% target, so the rule is free on either weight. The month's first refresh then
-  strikes the same book. A city under its target would lend to a different limit in its first month
-  after a load.
+  strikes the same book.
+- **A city under its target carries the divergence into the bank's lines.** Its capital rule binds,
+  so the two weights give it different limits in its first month after a load. LQ2's city does
+  this: its ReloadCheck diverged. The mend covers both cases, because it restores the weight the
+  rule reads, not only the lines it produces.
   - Two probes on main saved and loaded: 72 months sampled every 3 from month 14, and 150 months
     every 4 from month 31. The city row differed in 21 samples, three of them only in the last digits,
     by up to 0.1279 (month 50). The next month's 70 bank lines were compared at four of them, and
@@ -288,6 +300,88 @@ Taken into LE1 at the orchestrator's word, as commits after the reviewed `ee33ca
 - **Red by mutation:** with `restoreHeldBooks`'s line off, the round trip fails (loaded 214.109961
   against 214.247146) and the rest pass.
 
+## REV-LE1's six (the stranger's review of ee33cafdf, SHIP with no P1, mended 2026-12-03)
+
+A player can turn `LARGE_EXPOSURE` on, so all six are mended here. Each fixture is in
+`LargeExposureCheck` and is shown red by mutation: the mended line put back as it was, in a scratch
+copy compiled ahead of the tree's classes. Mutant A held M1, M3, M5 and M6 and gave exactly their
+six reds. Mutant B held M2 and M4 and gave seven reds:
+- three are M4's, in section 6;
+- two are section 9's bid lines, because M4 moves the room they are measured against;
+- two are M2's, at the fill. M2 alone (mutant C) gives exactly those two.
+
+1. **P2, the bond desk bid each bond alone** (`BondMarket.postBank`). `book()` runs only at the fill,
+   so two bonds of one issuer were each bid the whole grant, and a resting bid could fill after other
+   lending had used the room (LEX20.1: at all times).
+   - ★ The month's bids keep a running total per issuer, and each bond is bid
+     `grant(issuer, before + ask) - before`. The fill asks again: the bank's capacity at the fill
+     (`Settle.capacity`) is the smaller of its claim room and the issuer's `room()` then.
+   - Section 9, a bare market: Automotive's room under a 0.002 dial is 21,042.01, and each bond is
+     1,000,000 face. The first bond is bid 21,042.01 and the second nothing. Other lending then takes
+     75% of the room, and the world sells into the resting bid: the bank buys the 5,260.50 left.
+   - M1 (the bid alone, as before): 21,042.01 for each bond, 42,084.01 together against the room.
+     Red: "its bids for one issuer's two bonds together are no more than the industry's room" and
+     the line after it.
+   - M2 (no room at the fill): the fill buys the whole resting bid, 21,042.01 against the 5,260.50
+     left, and a firm of the industry passes the limit. Red: the fill's line and "no firm of the
+     issuer's industry past the limit" (mutant C).
+2. **P2, the limit ignored the branches** (`LargeExposures.applies`). ★ The ledger takes a third
+   supplier, whether the bank lends (`Bank`: `this.branches > 0`), and `applies()` is false without
+   it, as the capital rule is. The two-supplier constructor (bare ledgers) lends always.
+   - Section 2: a lent-out bank with one branch, wired, dial at 25%, cuts a large ticket. Its
+     branches gone (`refresh(0, ...)`), the limit does not apply, grants what is asked, and its room
+     is infinite.
+   - M3 (`applies()` without the branches): the last two lines red.
+3. **P2, one firm's limit was the industry's cap** (`canFundProject`, `interimRefusal`). The project
+   door asked `wholeRoom` = the least headroom over demand, which is 0 once any one firm is at its
+   limit. The interim lender asked for the whole loan granted by demand share, which is the same test.
+   - ★ Both ask `LargeExposures.room()`: what the industry's firms with a part can take together,
+     each up to its headroom, as `book()`'s water-filling splits a loan. One firm at its limit leaves
+     the others theirs. The shortfall desk keeps `grant()`: it resizes, it does not refuse.
+   - ★ Past the room, the interim lender still refuses and the backstop has the sector, as before.
+     Within it, the whole loan is lent.
+   - ★ The project door's no is now its own word, `MORTGAGE_LARGE_EXPOSURE` ("the bank's large-exposure
+     limit"). `Game.halfMayPass()` lets the order be halved under it, as under a ban or the capital
+     rule, because a smaller loan the firms have room for passes. The trimmed order says "the bank
+     is at its large-exposure limit for more" (or "for a loan", bought outright). A held order says
+     "Holding: the bank is at its large-exposure limit for the industry's largest firms ...". Before,
+     it was filed as a land shortage (above). A trimmed build takes back the limit's mark, as it
+     takes back the capital's (`takeBackLimitRefusal`).
+   - Section 6, Freight with its largest firm over the limit: the industry's room is 0.57, all of it
+     its other firms', where the old test gave 0. A project of 0.28 within it is funded, and an
+     interim loan of that size is not refused. A loan of it, written, books nothing to the firm at
+     its limit and leaves the other three under. The 286.77 project past the room is refused for the
+     limit, and the interim lender refuses it.
+   - M4 (`room()` as the old least headroom over demand): the room reads 0.00 where the others have
+     0.57. Red: "one firm over the limit leaves the industry its other firms' room", "a project the
+     other firms have room for is funded", and the written loan's fixture.
+4. **P3, the citations.**
+   - Industry and Food Processing both read NAICS 311's CR4: eight counterparties for four
+     companies. ★ Linked #k to #k ("Food manufacturing #k"): both sectors are halves of one Census
+     industry, so its four largest are one firm's mills and plants. Citing sub-industries instead
+     does not fit: each sector makes goods of several of 311's groups. The mills make what the
+     shops sell as food, a textile mill's among it; the plants make meat, snacks, drinks and fats.
+   - In 331110 by 2024 sales, Nucor is first ($30.73B) and Cleveland-Cliffs second ($19.2B,
+     steelmaking $18.5B), by both firms' full-year 2024 results. The 2017 CR4 predates Cliffs making
+     steel: it bought AK Steel and ArcelorMittal USA in 2020. ★ The link is now Mining #1 and Heavy
+     Industry #2, with that source.
+   - Section 1: no firm is in two groups, and two industries that read one Census table have their
+     four largest linked rank by rank (one pair). M6 (no food links): red.
+5. **P3, a refused project was counted at every ask.** `canFundProject` is asked again by the
+   order's halves, by `canBorrow()` and by the plan, and each added to `largeRefused`.
+   - ★ The project door's refusals are kept apart (`largeProjectRefused`), and the month keeps the
+     largest excess an order of the industry was refused (`Math::max`), so one order counts once. Two
+     orders of one industry in a month count as the larger, an undercount the shortfall desk's own
+     sum does not share. `getLargeExposureRefused()` is the two together.
+   - Section 6: refused for the limit, the 286.77 project counts its excess over the room, 286.20.
+     Asked three times more, it still counts 286.20. M5 (summed, as before): red.
+   - Section 8's 18.10 is the same under M5 and here. All of that town's refusals were at the
+     shortfall desk, so the figure the reviewer cited held no double count. Section 6 shows it.
+6. **P3, the screen** (`ui/BankScreen`). "What a loan's money costs it" printed
+   `getForeignFundingRate()`, the stock's locked rate, as the price of foreign term funding. It now
+   prints `wholesaleOffer()`, the rate `fundsTransferPrice()` prices at. The two balance-sheet rows
+   read "Term wholesale borrowing abroad". This is label text and a getter; no screen was redrawn.
+
 ## Checks restated to the new law
 
 - **`BankRulesCheck`:**
@@ -330,6 +424,9 @@ Taken into LE1 at the orchestrator's word, as commits after the reviewed `ee33ca
   - The bank reads each industry's debt as owed by its firms by their sizes in the Census.
   - The city's own paper and insured mortgages never count.
   - A loan or bond past the limit is cut, or refused if it cannot be cut.
+  - One firm at its limit leaves the rest of its industry their room. An order of buildings the
+    limit refuses is halved until what it borrows fits, and the advisor names the limit.
+  - A bank with no branches lends nothing, so the limit does not apply to it.
 - **Foreign wholesale money is lent for a year,** a twelfth repriced each month, at the sovereign's
   quote plus the bank's own spread. The spread is none while its capital is at its target and
   widens as capital thins. A failed bank borrows nothing new abroad; what it owes stays owed.
