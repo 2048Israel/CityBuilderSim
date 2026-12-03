@@ -4,9 +4,10 @@
 Every chart is now one chart (`ChartModel`, `ui.TimeChart`). Its window is typed into From and To or
 dragged as a span on the strip; the range buttons, pan, the wheel and the double-click stay. "+ a series"
 puts any series City History records on any chart, through a picker with a search and History's presets.
-Nothing is drawn flat, by one dial (`OWN_PANE_SHARE`, a third): a line moving under a third as far as its
-unit's largest mover gets a pane of its own, titled with why, as does a third unit; each line's chip
-places it by hand. The index rebases every line to 100 at the window's start; the cursor reads each line
-in its own unit. A small chart keeps its look and opens full size from its corner. What a player sets is
-kept for the session by the chart's key, never in the save. Fourteen screens' calls ask `TimeChart.kept`.
-ChartCheck 10-14, HistoryCheck 8 and KeptCheck 14b are new, each red by mutation. Interface only.
+Nothing is drawn flat, by one dial (`OWN_PANE_SHARE`, a third, rejoining at `OWN_PANE_REJOIN`): a line
+moving under a third as far as its unit's largest mover gets a pane of its own, titled with why, a screen's
+own lines too (the central bank's M0 under M2), while a threshold stays beside its line; each chip places
+its line by hand. The index rebases every line to 100 at the window's start, said on each chip and on a
+small chart; the cursor reads each line in its own unit. A small chart opens full size from its corner.
+What a player sets is kept for the session by the chart's key, never in the save. Fourteen screens' calls
+ask `TimeChart.kept`. ChartCheck 10-15, HistoryCheck 8 and KeptCheck 14b, each red by mutation. Interface only.

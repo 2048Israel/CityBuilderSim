@@ -117,8 +117,8 @@ final class TimeChart extends VBox {
     /** The gap between two panes on a big chart (UX23-C): the lower pane's title stands in it, clear of both panes' end figures. */
     static final double PANE_GAP = 30;
 
-    /** The gap between two panes on a small chart, which titles none. */
-    static final double SMALL_PANE_GAP = 6;
+    /** The gap between two panes on a small chart, which titles none: room for the tick words, centred on their ticks, at the foot of one pane and the head of the next (6 let the central bank's "$0" and "$1M" overlap). */
+    static final double SMALL_PANE_GAP = 14;
 
     /** The first pane's height against each other pane's: it carries both axes and, on City History, the layers. */
     static final double FIRST_PANE_WEIGHT = 2;

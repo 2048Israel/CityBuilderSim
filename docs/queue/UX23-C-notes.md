@@ -47,7 +47,7 @@ Interface only: no model file a month runs moves; no save format change; no ense
 - **The largest mover of a unit keeps the axis** (lay() orders unit by unit, largest mover first): the one
   that would be drawn flat is the one that goes to its own pane, and the pane's title says which and why,
   either way round ("under a third as far" or "over three times as far").
-- **Panes divide the plot** 2:1:1... (`FIRST_PANE_WEIGHT` 2, `PANE_GAP` 30 on a main chart, room for the lower pane's title, `SMALL_PANE_GAP` 6),
+- **Panes divide the plot** 2:1:1... (`FIRST_PANE_WEIGHT` 2, `PANE_GAP` 30 on a main chart, room for the lower pane's title, `SMALL_PANE_GAP` 14 on a small one, room for the tick words at two panes' edges),
   frozen while a drag moves the window so lines never jump pane mid-drag; laid again on the release. The
   stack (History's GDP layers) is not drawn when indexed: its parts are not lines of the index.
 - **The cross shows only on lines the player added**; a screen's own lines are hidden with the chip, as
@@ -159,6 +159,20 @@ drivers on the unmutated classes are green (ChartCheck 10-14: 0 FAIL; HistoryChe
 | HistoryCheck 8, every chart's picker | `HistoryScreen`'s catalogue drops the last TRACES series | 4: 298 of 299; the search; nothing typed finds all; unreached `weightHomeCoal` |
 | KeptCheck 14b, the open picker kept | `TimeChart.chipsAgain` draws into a new pool each time | 2 of 14b (the same nodes 0 of 3; no node made 0 of 3), and 14's chips, 18's chip |
 | KeptCheck 14b, typing kept across a month | `showHistoryMenu` hands the focus to the page whatever the chart's boxes hold | 1: what is typed in From replaced by the window's month ("Nov 1942") and the focus gone |
+
+The review's mends, the same way (the drivers of ChartCheck 10, 12, 14 and 15 on the unmutated classes: 0 FAIL):
+
+| section | mutation | reds |
+|---|---|---|
+| ChartCheck 15, a screen's lines by the rule | `layFrame`: every screen line forced onto its side (`if (true)`), as before the review | 3: M2/M0 one pane; M0's pane in the screen's words; landing months never split |
+| ChartCheck 15, a threshold beside its line | `layFrame`: the dashed and the unmoving no longer kept on their side | 1: the value's flat steps and floor in panes of their own |
+| ChartCheck 10 and 15, hysteresis | `ChartModel.shares`: `OWN_PANE_SHARE` where a line is apart | 2: between the third and `OWN_PANE_REJOIN` it rejoins, in the model and as months land |
+| ChartCheck 15, the chart remembers what is apart | `layFrame`: `apart[j] = false` | 1: as months land, it rejoins at the first month past the third |
+| ChartCheck 15, panes inside a small plot | `paneFrame`: the gaps not closed, `room` at least `count * MIN_PANE_H`, as before the review | 1: eight panes on a 110-pixel chart run past its plot |
+| ChartCheck 14, the index said on a small chart | `paint`: `drawIndexWords` not called | 1: the small chart writes nothing ("null") |
+| ChartCheck 12, the chips' index words | `chipUnit`: the unit words whatever the index | 2: an indexed chip says "percent"; a zero-start one says nothing of why |
+| ChartCheck 12, one tooltip | `paintWindowRow`: `HistoryScreen.tip` on every frame | 2: a new tooltip each frame, and once pressed |
+| KeptCheck 14b, an untouched box commits nothing | `commitWindow`: `typed = true` | see "What the checks showed" |
 
 ## What the checks showed
 
