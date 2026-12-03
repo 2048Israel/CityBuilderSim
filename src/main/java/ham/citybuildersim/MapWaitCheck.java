@@ -28,9 +28,9 @@ import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 
 /**
- * Proves that the map never waits for the Earth's picture (MWT1): a tile of the Earth's data that is in memory is handed over, and another
+ * Proves that the map and pointer never wait for the Earth's file (MWT1, MWT2): a tile of the Earth's data in memory is handed over, and another
  * is read, while a third is in its read; the planet's picture is made when the view is about to need it, on a share of the cores; nothing
- * the screen or the month can want is held at the least priority; and the window's own thread reads nothing of the planet to draw its map.
+ * the screen or the month can want is held at the least priority; and the window's own thread reads nothing of the planet to draw or answer input.
  *
  * WHY THIS EXISTS. Jerus, 2026-11-30: the map froze for a minute at a time on a city of 700,000. The screen's thread was in
  * EarthData.blob()'s one lock - 110 s of 616 - behind nineteen threads of least priority reading the whole planet for a picture nobody had
@@ -51,6 +51,12 @@ import java.util.function.BooleanSupplier;
  *   6. The deposits come back from the worker the same list, late, once, and never in another city.
  *   7. In the window: opening a city on Earth starts no picture until the zoom asks for it; the screen's thread reads nothing of the
  *      planet to draw the map, and draws while the worker and the picture are held; what comes late is drawn untouched.
+ *   8. Complete pointer, offer and island answers match the old reads, including nonempty field sites, rings and type counts;
+ *      their private world and geology reads hold no shared build monitor and keep the caller's priority outside cache locks.
+ *   9. Input and cached redraws read no Earth file on FX; late answers belong only to the current point, city, month and card.
+ *  10. A loaded replay keeps each island geometry through quick steps, a home-only month and a return to an earlier month.
+ *  11. The land office's rows take the worker's type counts on every redraw a player reaches: a real click in the panel's form and in the wide form, and a real purchase;
+ *      the screen's thread reads nothing of the file there, the rows say they read until the answer comes, and the office draws itself again with it.
  */
 public final class MapWaitCheck {
 
@@ -80,6 +86,7 @@ public final class MapWaitCheck {
         byte[] fixture = EarthCheck.resource(EarthCheck.FIXTURE);
         check("fixture: the Earth's data is beside the classes", fixture != null);
         if (fixture == null) return;
+        if (Boolean.getBoolean("mwt2.probe")) { pointerProbe(fixture); return; }
         reads(fixture);
         bytesAndCounts(fixture);
         failures(fixture);
@@ -87,6 +94,11 @@ public final class MapWaitCheck {
         picture(fixture);
         deposits(fixture);
         window(fixture);
+        pointerReads(fixture);
+        pointerWindow(fixture);
+        listedCardWindow(fixture);
+        islandReplay(fixture);
+        officeRows(fixture);
     }
 
     /* ----- the apparatus ----- */
@@ -1184,4 +1196,826 @@ public final class MapWaitCheck {
             b.close();
         }
     }
+
+    /** Negative before-code probe: deliberately calls the legacy readers on FX, and is red even here with mwt2.probe=true. */
+    static void pointerProbe(byte[] fixture) throws Exception {
+        String cannot = MapWaitBench.startJavaFx();
+        check("probe starts JavaFX: " + cannot, cannot == null);
+        if (cannot != null) return;
+        EarthData setup = EarthData.of(fixture, 1 << 20, null);
+        String id = EarthTerrain.use(setup);
+        LandmassCheck.City c = new LandmassCheck.City("mwt2-before", World.Key.earth(LandmassCheck.SEED + 11, LandmassCheck.RLAT, LandmassCheck.RLON, id), 40);
+        for (int m = 0; m < 2; m++) LandmassCheck.quietly(() -> c.g.toggleNextMonth());
+        CityLand land = c.g.getCityLand();
+        long x = land.siteX(), y = land.siteY();
+        out.printf("MWT2 FIXTURE month=%d cash=%.2f houses=40 at=%d,%d%n", c.g.getMonth(), c.g.getCash(), x, y);
+        LandMarket market = c.lm.getMarket();
+        LandParcel p = market.getListing().get(0);
+        probeRead(fixture, "pick terrain", () -> LandMap.pick(land, market, x, y));
+        probeRead(fixture, "plot relief", () -> LandMap.plotGroundWords(land, World.GRASS, x, y));
+        probeRead(fixture, "hover fields", () -> LandMap.fieldsAt(land, x, y));
+        probeRead(fixture, "place words", () -> LandMap.earthWords(land, x, y));
+        probeRead(fixture, "offer fields", () -> LandMap.offerFields(land, p));
+        probeRead(fixture, "offer card types", () -> MapWaitBench.offerTypes(land, List.of(p)));
+        World w = World.of(land.key());
+        long[] island = LandmassCheck.plotOf(w, 51.848, 3.998);
+        LandmassCheck.Square square = LandmassCheck.squareWith(w, 648, island[0], island[1], 40, q -> q.pure() && q.onId() >= 2000 && q.shore() >= 20);
+        check("fixture: island square", square != null);
+        if (square != null) {
+            c.buy(square);
+            check("fixture: owns an unlinked island", c.books().anyUnlinked());
+            probeRead(fixture, "island hatch", () -> LandMap.unlinkedRuns(c.books(), World.of(land.key()), land));
+        }
+        Gate gate = new Gate();
+        EarthTerrain.use(EarthData.of(fixture, 1 << 20, gate));
+        World.forgetForTest();
+        try (var ignored = new java.io.ByteArrayOutputStream()) {
+            MapWaitBench b = new MapWaitBench(c.g);
+            try {
+                b.settle(false);
+                for (int k = 0; k < 20 && b.level() != MapFrame.L0; k++) { b.in(); b.settle(false); }
+                gate.clear();
+                gate.hold((pos, t) -> t.getName().equals(FX));
+                long start = System.nanoTime();
+                String answer = b.ghostProbe();
+                long ms = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+                out.printf("MWT2 BEFORE build ghost under elapsed=%dms fxReads=%d answer=%s%n", ms, fxReads(gate), answer);
+                check("build ghost reads no Earth on FX", fxReads(gate) == 0);
+            } finally { gate.letGo(); b.close(); }
+        }
+    }
+
+    static void probeRead(byte[] fixture, String name, Callable<Object> what) throws Exception {
+        Gate gate = new Gate();
+        gate.traced = FX;
+        EarthTerrain.use(EarthData.of(fixture, 1 << 20, gate));
+        World.forgetForTest();
+        gate.hold((pos, t) -> t.getName().equals(FX));
+        long start = System.nanoTime();
+        Run<Object> input = Run.start("probe " + name, () -> MapWaitBench.fx(what));
+        try {
+            until(() -> gate.stuckNow() > 0 || !input.isAlive());
+            boolean held = gate.stuckNow() > 0;
+            if (held) Thread.sleep(300);
+            long waiting = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+            out.printf("MWT2 BEFORE %s stalled=%s held=%dms fxReads=%d stack=%s%n", name, held, waiting, fxReads(gate), gate.reads().isEmpty() ? "" : gate.reads().get(0).stack());
+            check(name + " returns while Earth's read is held", !held);
+        } finally { gate.letGo(); }
+        check(name + " completes after release", input.ends() && input.threw == null);
+        out.printf("MWT2 AFTER %s elapsed=%dms%n", name, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start));
+    }
+
+    /* ----- 8. The pointer, the card and the island hatch (MWT2) ----- */
+
+    static void pointerReads(byte[] fixture) throws Exception {
+        out.println("--- 8. complete pointer, offer and hatch answers match the old reads, on a private world ---");
+        EarthData d = EarthData.of(fixture, 1 << 20, null);
+        String id = EarthTerrain.use(d);
+        LandmassCheck.City c = new LandmassCheck.City("mwt2-answers", World.Key.earth(LandmassCheck.SEED + 11, LandmassCheck.RLAT, LandmassCheck.RLON, id), 40);
+        for (int m = 0; m < 2; m++) LandmassCheck.quietly(() -> c.g.toggleNextMonth());
+        CityLand land = c.g.getCityLand();
+        CityLand copied = land.copy();
+        LandMarket market = c.lm.getMarket();
+        LandReads reads = new LandReads(land.key());
+        long x = land.siteX(), y = land.siteY();
+        for (long[] p : List.of(new long[] {x, y}, new long[] {x + 400, y + 200}, new long[] {-1, -1})) {
+            LandReads.Point point = reads.point(copied, p[0], p[1]);
+            check("a completed pointer answer is the original card at " + Arrays.toString(p),
+                    point.words(land, market, c.books(), p[0], p[1], LandMap.CARD_FIELDS)
+                            .equals(LandMap.hoverWords(land, market, c.books(), p[0], p[1], LandMap.CARD_FIELDS)));
+            check("...the field objects and sites agree", point.fields().equals(LandMap.fieldsAt(land, p[0], p[1])));
+            check("...the plot's terrain agrees", point.ground() == World.of(land.key()).terrainAt(p[0], p[1]));
+        }
+        List<String> globe = reads.globe(LandmassCheck.RLAT, LandmassCheck.RLON, (byte) 0);
+        List<String> wantedGlobe = new ArrayList<>();
+        wantedGlobe.add(LandMap.pointGroundWords(World.of(land.key()).earthTerrain(), (byte) 0, LandmassCheck.RLAT, LandmassCheck.RLON));
+        wantedGlobe.add(LandMap.NOT_THE_CITYS);
+        wantedGlobe.addAll(LandMap.earthWords(World.of(land.key()).earthTerrain(), LandmassCheck.RLAT, LandmassCheck.RLON));
+        check("a completed globe answer is the original ground and place words", globe.equals(wantedGlobe));
+        nonemptyAnswers(reads, land, market);
+        List<LandParcel> parcels = List.copyOf(market.getListing().subList(0, Math.min(3, market.getListing().size())));
+        LandReads.Offers offers = reads.offers(copied, parcels);
+        List<double[]> rings = new ArrayList<>();
+        for (LandParcel p : parcels) for (Deposit field : LandMap.offerFields(land, p)) {
+            for (double[] q : LandMap.siteSquares(field)) rings.add(new double[] {q[0], q[1], q[2], q[3], 0xff000000 | field.kind().colour()});
+        }
+        check("the completed offer rings are the original sites in their original order", Arrays.deepEquals(offers.rings().toArray(), rings.toArray()));
+        List<long[]> types = MapWaitBench.offerTypes(land, parcels);
+        for (Resource r : Resource.values()) check("the completed offer card's " + r + " type counts agree", Arrays.equals(offers.types().get(r), types.get(r.ordinal())));
+        World w = World.of(land.key());
+        long[] island = LandmassCheck.plotOf(w, 51.848, 3.998);
+        LandmassCheck.Square square = LandmassCheck.squareWith(w, 648, island[0], island[1], 40, q -> q.pure() && q.onId() >= 2000 && q.shore() >= 20);
+        check("fixture: owns ground on the island", square != null);
+        if (square != null) {
+            c.buy(square);
+            LandMap.Islands answer = reads.islands(land.copy(), Set.copyOf(c.books().unlinkedIds()));
+            check("the completed hatch runs are the original owned unlinked ground", Arrays.deepEquals(answer.runs().toArray(), LandMap.unlinkedRuns(c.books(), w, land).toArray()));
+            check("the completed hatch chips are the original chips", answer.chips().equals(LandMap.unlinkedChips(c.books(), w, land)));
+        }
+        privateReader(fixture, land);
+        separateGeology(fixture);
+        MapWaitBench.readLifecycle().forEach(MapWaitCheck::check);
+    }
+
+    static void privateReader(byte[] fixture, CityLand land) throws Exception {
+        Gate gate = new Gate();
+        EarthTerrain.use(EarthData.of(fixture, 1 << 20, gate));
+        World.forgetForTest();
+        World month = World.of(land.key());
+        gate.hold((pos, t) -> t.getName().equals("pointer read") && building(t));
+        Run<LandReads.Point> pointer = Run.start("pointer read", () -> new LandReads(land.key()).point(land.copy(), land.siteX(), land.siteY()));
+        try {
+            check("fixture: the pointer's private world is held in a file read", gate.stuck(1));
+            Run<Boolean> lock = Run.start("month monitor", () -> { synchronized (month) { return true; } });
+            check("the month's world monitor is free while the pointer's read is held", endsWhileStuck(lock, gate, pointer) && Boolean.TRUE.equals(lock.got));
+        } finally { gate.letGo(); }
+        check("the private pointer read completes after release", pointer.ends() && pointer.threw == null);
+    }
+
+    static void separateGeology(byte[] fixture) throws Exception {
+        Gate gate = new Gate();
+        EarthData a = EarthData.of(fixture, 1 << 20, gate), b = EarthData.of(fixture, 1 << 20, null);
+        gate.hold((pos, t) -> t.getName().equals("pointer geology"));
+        Run<Geology> pointer = Run.start("pointer geology", Thread.MIN_PRIORITY, () -> Geology.of(a));
+        try {
+            check("fixture: a pointer's geology is held in its file read", gate.stuck(1));
+            check("a geology constructor holding no shared lock reads at its caller's least priority", gate.reads().stream().filter(r -> r.thread().equals("pointer geology")).findFirst().map(r -> r.priority() == Thread.MIN_PRIORITY).orElse(false));
+            Run<Geology> other = Run.start("other data geology", () -> Geology.of(b));
+            check("another data's geology finishes while the pointer's geology is held", endsWhileStuck(other, gate, pointer) && other.got != null);
+        } finally { gate.letGo(); }
+        check("the held geology finishes after release", pointer.ends() && pointer.threw == null);
+        check("the geology lookup and publication restore the caller's least priority", pointer.priorityAfter == Thread.MIN_PRIORITY);
+    }
+
+    static Gate coldInputs(byte[] fixture, MapWaitBench b) throws Exception {
+        Gate gate = new Gate();
+        gate.traced = FX;
+        EarthTerrain.use(EarthData.of(fixture, 1 << 20, gate));
+        World.forgetForTest();
+        b.coldReads();
+        gate.hold((pos, t) -> t.getName().equals("city-map") || t.getName().equals(FX));
+        return gate;
+    }
+
+    /** A deliberately reintroduced FX read ends the observation immediately, instead of waiting out ANSWERS_S. */
+    static boolean inputReturns(Run<?> input, Gate gate) throws Exception {
+        until(() -> !input.isAlive() || fxReads(gate) > 0 || fxBehindRead(gate));
+        return !input.isAlive() && input.threw == null && fxReads(gate) == 0;
+    }
+
+    static boolean fxBehindRead(Gate gate) {
+        for (Thread fx : named(FX)) {
+            ThreadInfo info = ManagementFactory.getThreadMXBean().getThreadInfo(fx.threadId());
+            if (info != null && gate.stuckThreads().stream().anyMatch(t -> info.getLockOwnerId() == t.threadId())) return true;
+            if (gate.stuckNow() > 0 && (fx.getState() == Thread.State.WAITING || fx.getState() == Thread.State.BLOCKED)) {
+                for (StackTraceElement at : fx.getStackTrace()) if (at.getClassName().startsWith("ham.citybuildersim.EarthData")) return true;
+            }
+        }
+        return false;
+    }
+
+    static void pointerWindow(byte[] fixture) throws Exception {
+        out.println("--- 9. pointer events, globe place words, complete offer cards and the island hatch never read on FX ---");
+        EarthData d = EarthData.of(fixture, 1 << 20, null);
+        String id = EarthTerrain.use(d);
+        LandmassCheck.City c = new LandmassCheck.City("mwt2-window", World.Key.earth(LandmassCheck.SEED + 11, LandmassCheck.RLAT, LandmassCheck.RLON, id), 40);
+        for (int m = 0; m < 2; m++) LandmassCheck.quietly(() -> c.g.toggleNextMonth());
+        CityLand land = c.g.getCityLand();
+        LandParcel firstOffer = c.lm.getMarket().getListing().get(0);
+        double[] free = LandMap.freeCells(land, firstOffer).get(0);
+        long x = (long) Math.floor((free[0] + free[2]) / 2), y = (long) Math.floor((free[1] + free[3]) / 2);
+        check("fixture: the first hover is free ground of an actual offered parcel", !land.ownsPlot(x, y)
+                && LandMap.pick(land, c.lm.getMarket(), x, y, World.GRASS).owner() == LandMap.OFFER);
+        MapWaitBench b = new MapWaitBench(c.g);
+        Gate gate = null;
+        try {
+            check("fixture: pointer window settles", b.settle(false));
+            check("fixture: the land office is expanded and its cursor can pick", b.landOffice());
+            b.settle(false);
+            gate = coldInputs(fixture, b);
+            Run<Object> input = Run.start("pointer event", () -> { b.hoverPlot(x, y); return null; });
+            boolean returned = inputReturns(input, gate);
+            check("hover ground, relief, fields and place words return while the file is held", returned && gate.stuck(1));
+            check("no card is composed from a half-read point", returned && !b.hoverVisible() && b.readPending("pointerRead"));
+            Run<Object> newerPointer = null;
+            if (returned) {
+                newerPointer = Run.start("newer pointer event", () -> { b.hoverPlot(x + 400, y + 200); return null; });
+                check("the newer hover also returns with the old read held", inputReturns(newerPointer, gate));
+            }
+            gate.letGo();
+            check("the hover event completes after release", input.ends() && input.threw == null);
+            if (newerPointer != null) check("the newer hover event completes after release", newerPointer.ends() && newerPointer.threw == null);
+            b.settle(false);
+            check("the newer point is shown when it comes back, with no pointer movement", b.hoverVisible()
+                    && b.hoverLines().containsAll(LandMap.hoverWords(land, c.lm.getMarket(), c.books(), x + 400, y + 200, LandMap.CARD_FIELDS)));
+            check("the whole hover path read nothing on FX", fxReads(gate) == 0);
+            Object cachedPoint = b.pointAnswer();
+            gate = coldRetained(fixture);
+            Run<Object> pointRedraw = Run.start("retained point redraw", () -> { b.hoverPlot(x + 400, y + 200); return null; });
+            returned = inputReturns(pointRedraw, gate);
+            check("a retained point redraw reads no terrain, relief, fields or place words on FX", returned && fxReads(gate) == 0 && b.pointAnswer() == cachedPoint && !b.readPending("pointerRead"));
+            gate.letGo();
+            pointRedraw.ends();
+            Object beforeMonth = b.pointAnswer();
+            month(b);
+            b.hoverPlot(x + 400, y + 200);
+            b.settle(false);
+            check("a new month requests a new complete point even at the same plot", b.pointAnswer() != null && b.pointAnswer() != beforeMonth);
+            gate = coldInputs(fixture, b);
+            Run<Object> left = Run.start("pointer leaves", () -> { b.hoverPlot(x, y); return null; });
+            returned = inputReturns(left, gate);
+            check("fixture: another pointer read is held", returned && gate.stuck(1));
+            if (returned) b.exitPointer();
+            gate.letGo();
+            left.ends();
+            b.settle(false);
+            check("leaving before completion never restores the card", !b.hoverVisible() && b.pointAnswer() == null);
+            Deposit cardField = freeField(land);
+            check("fixture: a real free field for the card's lazy type callback", cardField != null);
+            if (cardField == null) return;
+            // Buy actual adjacent ground, so its block is a legal frontier pick; the field's centre stays free.
+            LandmassCheck.quietly(() -> c.lm.buyRectForTest(cardField.x() - 1, cardField.y(), cardField.x(), cardField.y() + 1, c.g.getMonth()));
+            b.settle(false);
+            long fieldBlock = LandMap.blockAt(c.lm.getMarket().getLevel(), cardField.x(), cardField.y());
+            check("fixture: the real field's block is a legal free frontier pick", b.blockPickable(fieldBlock));
+            List<LandParcel> listing = List.copyOf(c.lm.getMarket().getListing());
+            check("fixture: at least two offer cards", listing.size() >= 2);
+            gate = coldInputs(fixture, b);
+            Run<Object> offer = Run.start("offer card input", () -> { b.showOffer(listing.get(0).getId()); return null; });
+            returned = inputReturns(offer, gate);
+            check("the complete offer card returns while its fields are held", returned && gate.stuck(1));
+            check("offer rings wait for the whole answer", returned && b.rings().isEmpty() && b.readPending("offerRead"));
+            if (returned) check("the actual field block is selected through the normal draft path", b.pickBlock(fieldBlock));
+            gate.letGo();
+            offer.ends();
+            b.settle(false);
+            check("fixture: the picked field block finishes its normal asynchronous pricing", b.draftReady());
+            b.settle(false);
+            List<Integer> cardIds = b.offerIds();
+            check("fixture: the picked field is a measured draft on the card", cardIds.size() == 1 && cardIds.get(0) < 0);
+            LandParcel selected = cardIds.isEmpty() ? null : c.lm.getMarket().find(cardIds.get(0));
+            check("fixture: the displayed card really has positive field sites", selected != null && selected.getSites(cardField.kind()) > 0);
+            if (selected == null) return;
+            LandReads.Offers wanted = new LandReads(land.key()).offers(land.copy(), List.of(selected));
+            check("only the newer offer's rings are installed and drawn with no input", b.offerVisible() && Arrays.deepEquals(b.rings().toArray(), wanted.rings().toArray()));
+            check("the offer card, its rows and best/richest reads read nothing on FX", fxReads(gate) == 0);
+            Object cachedOffer = b.offerAnswer();
+            gate = coldRetained(fixture);
+            Run<Object> offerRedraw = Run.start("retained offer redraw", () -> { b.redrawOffer(); return null; });
+            returned = inputReturns(offerRedraw, gate);
+            check("a retained offer card redraw reads no field sites or types on FX", returned && fxReads(gate) == 0 && b.offerAnswer() == cachedOffer && !b.readPending("offerRead"));
+            gate.letGo();
+            offerRedraw.ends();
+            b.closeOffer();
+            World w = World.of(land.key());
+            long[] island = LandmassCheck.plotOf(w, 51.848, 3.998);
+            LandmassCheck.Square square = LandmassCheck.squareWith(w, 648, island[0], island[1], 40, q -> q.pure() && q.onId() >= 2000 && q.shore() >= 20);
+            check("fixture: an unlinked island for the map's hatch", square != null);
+            if (square != null) {
+                c.buy(square);
+                b.settle(false);
+                long[] ownedDry = null;
+                for (long py = square.y0(); py < square.y0() + LandmassCheck.SQUARE && ownedDry == null; py++) {
+                    for (long px = square.x0(); px < square.x0() + LandmassCheck.SQUARE; px++) {
+                        if (World.dry(World.of(land.key()).terrainAt(px, py))) { ownedDry = new long[] {px, py}; break; }
+                    }
+                }
+                check("fixture: owned dry ground on the unlinked island", ownedDry != null);
+                if (ownedDry != null) {
+                    gate = coldInputs(fixture, b);
+                    long ix = ownedDry[0], iy = ownedDry[1];
+                    Run<Object> islandHover = Run.start("island hover input", () -> { b.hoverPlot(ix, iy); return null; });
+                    returned = inputReturns(islandHover, gate);
+                    check("an island's hover words return while its landmass read is held", returned && gate.stuck(1));
+                    gate.letGo();
+                    islandHover.ends();
+                    b.settle(false);
+                    check("the completed island hover names its actual landmass", b.hoverLines().containsAll(LandMap.hoverWords(land, c.lm.getMarket(), c.books(), ix, iy, LandMap.CARD_FIELDS)));
+                    check("the island hover read nothing on FX", fxReads(gate) == 0);
+                    Object cachedIsland = b.pointAnswer();
+                    gate = coldRetained(fixture);
+                    Run<Object> islandRedraw = Run.start("retained island hover", () -> { b.hoverPlot(ix, iy); return null; });
+                    returned = inputReturns(islandRedraw, gate);
+                    check("a retained island hover reads no landmass grid on FX", returned && fxReads(gate) == 0 && b.pointAnswer() == cachedIsland);
+                    gate.letGo();
+                    islandRedraw.ends();
+                    b.exitPointer();
+                }
+                long settledUntil = System.nanoTime() + TimeUnit.SECONDS.toNanos(LIMIT_S);
+                boolean loadReady = b.lacksNothing();
+                while (!loadReady && System.nanoTime() < settledUntil) { b.settle(false); loadReady = b.lacksNothing(); }
+                check("fixture: the loader's tiles, pictures and deposits are complete before the cold hatch", loadReady);
+                gate = coldInputs(fixture, b);
+                Run<Object> hatch = Run.start("island hatch input", () -> { b.hatch(); return null; });
+                returned = inputReturns(hatch, gate);
+                check("the island hatch returns while its ground is held", returned && gate.stuck(1));
+                check("a loaded move waits for a pending island hatch", returned && !b.lacksNothing());
+                gate.letGo();
+                hatch.ends();
+                b.settle(false);
+                check("the complete island hatch is drawn for its arrival alone", !b.hatchRuns().isEmpty()
+                        && Arrays.deepEquals(b.hatchRuns().toArray(), LandMap.unlinkedRuns(c.books(), World.of(land.key()), land).toArray()));
+                check("the island hatch read nothing on FX", fxReads(gate) == 0);
+                check("the loader waits no more once the complete hatch comes back", b.lacksNothing());
+            }
+            gate = coldInputs(fixture, b);
+            Run<Object> globe = Run.start("globe hover input", () -> { b.hoverFarGlobe(); return null; });
+            returned = inputReturns(globe, gate);
+            check("globe place words return while their file is held", returned && gate.stuck(1));
+            gate.letGo();
+            globe.ends();
+            b.settle(false);
+            check("globe place words appear for their arrival alone", b.hoverVisible() && b.hoverLines().contains(LandMap.NOT_THE_CITYS));
+            check("the globe's pointer read nothing on FX", fxReads(gate) == 0);
+        } finally {
+            if (gate != null) gate.letGo();
+            b.close();
+        }
+    }
+
+    static void islandReplay(byte[] fixture) throws Exception {
+        out.println("--- 10. a loaded island replay keeps each epoch through quick steps, a home-only month and a return ---");
+        EarthData d = EarthData.of(fixture, 1 << 20, null);
+        String id = EarthTerrain.use(d);
+        LandmassCheck.City c = new LandmassCheck.City("mwt2-island-replay", World.Key.earth(LandmassCheck.SEED + 11, LandmassCheck.RLAT, LandmassCheck.RLON, id), 40);
+        World w = World.of(c.key);
+        long[] at = LandmassCheck.plotOf(w, 51.848, 3.998), south = LandmassCheck.plotOf(w, 51.75, 4.20);
+        LandmassCheck.Square first = LandmassCheck.squareWith(w, 648, at[0], at[1], 40, q -> q.pure() && q.onId() >= 2000 && q.shore() >= 20);
+        LandmassCheck.Square second = LandmassCheck.squareWith(w, 648, south[0], south[1], 40, q -> q.pure() && q.onId() >= 3500 && q.salt() == 0);
+        check("fixture: two different island rectangles", first != null && second != null && !first.equals(second));
+        if (first == null || second == null) return;
+        c.g.getCityMap(); // Recording keeps an existing map; a city never drawn has no replay sidecar.
+        c.g.setRecording(true);
+        LandmassCheck.quietly(() -> c.g.toggleNextMonth());
+        c.g.awaitSaves();
+        int home = c.g.getMonth();
+        check("fixture: the recorded home-only month owns no unlinked island", !c.books().anyUnlinked());
+        c.buy(first);
+        c.g.getCityMap();
+        LandmassCheck.quietly(() -> c.g.toggleNextMonth());
+        c.g.awaitSaves();
+        int a = c.g.getMonth();
+        List<long[]> geometryA = new LandReads(c.key).islands(c.g.getCityLand().copy(), Set.copyOf(c.books().unlinkedIds())).runs();
+        c.buy(second);
+        c.g.getCityMap();
+        LandmassCheck.quietly(() -> c.g.toggleNextMonth());
+        c.g.awaitSaves();
+        int bmonth = c.g.getMonth();
+        List<long[]> geometryB = new LandReads(c.key).islands(c.g.getCityLand().copy(), Set.copyOf(c.books().unlinkedIds())).runs();
+        LandmassCheck.quietly(() -> c.g.toggleNextMonth());
+        c.g.setRecording(false);
+        c.g.awaitSaves();
+        int quick = c.g.getMonth();
+        check("fixture: the island's owned geometry changed between the two recorded epochs", !Arrays.deepEquals(geometryA.toArray(), geometryB.toArray()));
+        Recording recording = Recording.at(c.g.recordingFolder());
+        check("fixture: all four recorded months have maps", recording.months().length == 4 && recording.mapOf(home) != null && recording.mapOf(quick) != null);
+        MapWaitBench bench = new MapWaitBench(c.g);
+        try {
+            bench.startReplay(recording);
+            bench.settle(false);
+            check("a loaded replay preloads the first island epoch", !bench.replayHatchMonth(a));
+            bench.settle(false);
+            bench.hatch();
+            List<long[]> loadedA = bench.hatchRuns();
+            check("the first loaded epoch draws its actual island geometry", Arrays.deepEquals(loadedA.toArray(), geometryA.toArray()));
+            check("a home-only month between island visits reads no island", bench.replayHatchMonth(home));
+            check("a new land epoch requests its own island geometry", !bench.replayHatchMonth(bmonth));
+            bench.settle(false);
+            bench.hatch();
+            check("the new land epoch draws the changed geometry", Arrays.deepEquals(bench.hatchRuns().toArray(), geometryB.toArray()));
+            check("a real quick step of the loaded replay uses the preloaded geometry", bench.replayHatchMonth(quick) && bench.replayQuick());
+            check("returning to the first preloaded epoch asks no worker", bench.replayHatchMonth(a));
+            bench.hatch();
+            check("returning draws that epoch's original geometry", Arrays.deepEquals(bench.hatchRuns().toArray(), geometryA.toArray()));
+            check("another home-only visit leaves the other preloaded epoch in hand", bench.replayHatchMonth(home) && bench.replayHatchMonth(bmonth));
+            bench.endReplayPin();
+        } finally { bench.close(); }
+    }
+
+    /** The disk is cold again, but complete UI answers remain in hand: a redraw must use those answers alone. */
+    static Gate coldRetained(byte[] fixture) throws IOException {
+        Gate gate = new Gate();
+        gate.traced = FX;
+        EarthTerrain.use(EarthData.of(fixture, 1 << 20, gate));
+        World.forgetForTest();
+        gate.hold((pos, t) -> t.getName().equals(FX));
+        return gate;
+    }
+
+    /** An actual free field and its measured parcel make empty field/ring/type mutations observable. */
+    static void nonemptyAnswers(LandReads reads, CityLand land, LandMarket market) throws Exception {
+        Deposit sample = freeField(land);
+        check("fixture: a real free field near the fixture city", sample != null);
+        if (sample == null) return;
+        double[] site = LandMap.siteSquares(sample).get(0);
+        long x = (long) Math.floor((site[0] + site[2]) / 2), y = (long) Math.floor((site[1] + site[3]) / 2);
+        LandReads.Point point = reads.point(land.copy(), x, y);
+        List<LandMap.FieldAt> expected = LandMap.fieldsAt(land, x, y);
+        check("fixture: the pointer really lies over a field's site", !expected.isEmpty());
+        check("the completed nonempty point keeps the field and site", !point.fields().isEmpty() && point.fields().equals(expected));
+        check("the nonempty field's pointer words agree with the original card", point.words(land, market, null, x, y, LandMap.CARD_FIELDS)
+                .equals(LandMap.hoverWords(land, market, x, y, LandMap.CARD_FIELDS)));
+        LandMarket.Quoter quoter = market.quoter();
+        check("fixture: the office can quote a copied free parcel", quoter != null);
+        if (quoter == null) return;
+        LandParcel parcel = quoter.quote(sample.x(), sample.y(), sample.x() + 1, sample.y() + 1);
+        check("fixture: the real measured parcel contains the field's centre", parcel != null && parcel.contains(sample.x(), sample.y()));
+        if (parcel == null) return;
+        LandReads.Offers offers = reads.offers(land.copy(), List.of(parcel));
+        List<double[]> rings = new ArrayList<>();
+        for (Deposit field : LandMap.offerFields(land, parcel)) {
+            for (double[] q : LandMap.siteSquares(field)) rings.add(new double[] {q[0], q[1], q[2], q[3], 0xff000000 | field.kind().colour()});
+        }
+        check("fixture: a real measured parcel has field rings", !rings.isEmpty());
+        check("the completed nonempty offer keeps every ring", !offers.rings().isEmpty() && Arrays.deepEquals(offers.rings().toArray(), rings.toArray()));
+        List<long[]> expectedTypes = MapWaitBench.offerTypes(land, List.of(parcel));
+        long sites = 0;
+        for (Resource r : Resource.values()) {
+            for (long count : expectedTypes.get(r.ordinal())) sites += count;
+            check("the nonempty parcel's " + r + " type counts agree", Arrays.equals(offers.types().get(r), expectedTypes.get(r.ordinal())));
+        }
+        check("fixture: the parcel has positive site counts by type", sites > 0);
+        out.printf("MWT2 nonempty answers: %s cell=%d index=%d plot=%d,%d pointFields=%d rings=%d typedSites=%d%n",
+                sample.kind(), sample.cell(), sample.index(), x, y, point.fields().size(), offers.rings().size(), sites);
+    }
+
+    /** The funding fixture has its own scratch city, so its default cannot affect another map law. */
+    static void listedCardWindow(byte[] fixture) throws Exception {
+        String id = EarthTerrain.use(EarthData.of(fixture, 1 << 20, null));
+        LandmassCheck.City c = new LandmassCheck.City("mwt2-listed-card", World.Key.earth(LandmassCheck.SEED + 11, LandmassCheck.RLAT, LandmassCheck.RLON, id), 40);
+        for (int m = 0; m < 2; m++) LandmassCheck.quietly(() -> c.g.toggleNextMonth());
+        Deposit field = freeField(c.g.getCityLand());
+        check("fixture: the separate listed-card city has a real free field", field != null);
+        if (field == null) return;
+        MapWaitBench b = new MapWaitBench(c.g);
+        try {
+            check("fixture: the separate listed-card window settles and opens the land office", b.settle(false) && b.landOffice());
+            listedCard(fixture, c, b, field);
+        } finally {
+            b.close();
+            b.settle(false);
+        }
+    }
+
+    /** Real owned ground north of a field causes GridOffers' normal frontier listing to include that field. */
+    static LandParcel listedField(LandmassCheck.City c, Deposit f) {
+        LandmassCheck.quietly(() -> {
+            long block = 1L << c.lm.getMarket().getLevel();
+            c.lm.buyRectForTest(f.x() - 1, f.y() - block, f.x(), f.y() - block + 1, c.g.getMonth());
+            c.lm.getMarket().reset();
+            c.lm.updateMarket(c.g.getPopulationManager().getPopulation());
+        });
+        for (LandParcel p : c.lm.getMarket().getListing()) {
+            if (p.getId() > 0 && p.contains(f.x(), f.y()) && p.getSites(f.kind()) > 0) return p;
+        }
+        return null;
+    }
+
+    /** A positive single offer also takes the office's row path, and Enter uses exactly the card's complete answer. */
+    static void listedCard(byte[] fixture, LandmassCheck.City c, MapWaitBench b, Deposit field) throws Exception {
+        LandParcel listed = listedField(c, field);
+        check("fixture: the normal market lists a positive-id offer containing the real field", listed != null && c.lm.getMarket().getListing().contains(listed));
+        if (listed == null) return;
+        CityLand land = c.g.getCityLand();
+        LandReads.Offers wanted = new LandReads(land.key()).offers(land.copy(), List.of(listed));
+        long sites = 0;
+        for (long[] counts : wanted.types().values()) for (long n : counts) sites += n;
+        check("fixture: the single listed offer really has positive sites by type and field rings", sites > 0 && !wanted.rings().isEmpty());
+        out.printf("MWT2 listed card: id=%d field=%s plot=%d,%d typedSites=%d rings=%d%n", listed.getId(), field.kind(), field.x(), field.y(), sites, wanted.rings().size());
+        double cash = c.g.getCash();
+        boolean vault = c.g.isLandPaidFromVault();
+        Gate gate = null;
+        try {
+            MapWaitBench.fx(() -> {
+                c.g.setCashForTest(0);
+                c.g.setLandPaidFromVault(true);
+                c.g.getDebtManager().markForeignDefault();
+                return null;
+            });
+            b.settle(false);
+            check("fixture: the listed card needs funding and has no automatic loan", b.fundingOnly(listed.getId()));
+            gate = coldInputs(fixture, b);
+            Run<Object> show = Run.start("single listed card", () -> { b.showOffer(listed.getId()); return null; });
+            boolean returned = inputReturns(show, gate);
+            check("a single positive listed card returns while its field read is held", returned && gate.stuck(1));
+            check("the positive listed card waits for its entire field answer", returned && b.readPending("offerRead") && b.rings().isEmpty());
+            MapWaitBench.PurchaseState before = returned ? b.purchaseState() : null;
+            Run<Object> enter = null;
+            if (returned) {
+                enter = Run.start("Enter on held listed card", () -> { b.enterOffer(); return null; });
+                returned = inputReturns(enter, gate);
+                check("real Enter returns while the selected listed card's fields are held", returned && gate.stuckNow() > 0);
+                check("Enter on a half-read card leaves purchases, cash, receipt and card untouched", returned && before.equals(b.purchaseState()));
+            }
+            gate.letGo();
+            check("the listed-card input finishes after the read is released", show.ends() && show.threw == null && (enter == null || enter.ends() && enter.threw == null));
+            b.settle(false);
+            check("the complete current positive listed offer is shown without further input", b.offerVisible() && b.offerIds().equals(List.of(listed.getId()))
+                    && Arrays.deepEquals(b.rings().toArray(), wanted.rings().toArray()));
+            check("the listed offer's rows and type words read nothing on FX", fxReads(gate) == 0);
+            Object retained = b.offerAnswer();
+            gate = coldRetained(fixture);
+            Run<Object> redraw = Run.start("retained listed card", () -> { b.redrawOffer(); return null; });
+            returned = inputReturns(redraw, gate);
+            check("a cold retained positive listed card redraw reads no row sites or field types on FX", returned && fxReads(gate) == 0 && retained == b.offerAnswer() && !b.readPending("offerRead"));
+            gate.letGo();
+            redraw.ends();
+            gate = coldRetained(fixture);
+            Run<Object> readyEnter = Run.start("Enter on retained listed card", () -> { b.enterOffer(); return null; });
+            returned = inputReturns(readyEnter, gate);
+            check("real Enter on a cold retained current card reads no field sites or types on FX", returned && fxReads(gate) == 0);
+            gate.letGo();
+            check("ready Enter completes and routes the actual selected offer to funding", readyEnter.ends() && readyEnter.threw == null && b.fundingFor(List.of(listed.getId())));
+            check("the unaffordable Enter route makes no land purchase or cash change", before != null && b.purchaseState().purchased() == before.purchased() && c.g.getCash() == before.cash());
+        } finally {
+            if (gate != null) gate.letGo();
+            MapWaitBench.fx(() -> { c.g.setCashForTest(cash); c.g.setLandPaidFromVault(vault); return null; });
+            b.landOffice();
+            b.closeOffer();
+            b.settle(false);
+        }
+    }
+
+    /* ----- 11. The land office's rows through a real click, both forms of the office and a real purchase (MWT2c2) ----- */
+
+    /** One typed deposit of an offer's row: what its tooltip says while its types are read, and with the model's own counts (null where none are asked). */
+    record Typed(LandParcel offer, Resource kind, String reading, String complete, String words) { }
+
+    /** The offers of one side in the office's order, as it draws them. */
+    static List<LandParcel> sideOffers(LandMarket market, int side) {
+        List<LandParcel> offers = new ArrayList<>();
+        for (int at = 0; at < LandMarket.OFFERS_A_SIDE; at++) {
+            LandParcel p = market.offerIn(side, at);
+            if (p != null) offers.add(p);
+        }
+        return offers;
+    }
+
+    /**
+     * The typed deposits of these offers' rows. With `land`, the type counts off the screen's thread by the old synchronous count
+     * (MapWaitBench.offerTypes()) - which reads the file, so never while a read is held; null, none are counted.
+     */
+    static List<Typed> typedOf(List<LandParcel> offers, CityLand land) {
+        List<Typed> all = new ArrayList<>();
+        for (LandParcel p : offers) {
+            List<long[]> counts = land == null ? null : MapWaitBench.offerTypes(land, List.of(p));
+            for (Resource r : Resource.values()) {
+                if (!MapWaitBench.typed(p, r)) continue;
+                long[] by = counts == null ? null : counts.get(r.ordinal());
+                all.add(new Typed(p, r, MapWaitBench.typedTip(p, r, null), counts == null ? null : MapWaitBench.typedTip(p, r, by),
+                        counts == null ? null : MapWaitBench.typeWords(r, by)));
+            }
+        }
+        return all;
+    }
+
+    /** Whether the row tooltip of each of these typed deposits' offers says its deposit: while its types are read, or complete. */
+    static boolean rowsSay(List<String> tooltips, List<Typed> want, boolean complete) {
+        for (Typed t : want) {
+            String tip = complete ? t.complete() : t.reading();
+            if (tooltips.stream().noneMatch(w -> w.contains(t.offer().where() + ": ") && MapWaitBench.rowSays(w, tip))) return false;
+        }
+        return true;
+    }
+
+    /** Whether any of these typed deposits' complete words is on its offer's row. */
+    static boolean anyRowSays(List<String> tooltips, List<Typed> want) {
+        for (Typed t : want) {
+            if (tooltips.stream().anyMatch(w -> w.contains(t.offer().where() + ": ") && MapWaitBench.rowSays(w, t.complete()))) return true;
+        }
+        return false;
+    }
+
+    /** Whether each row's line for the resource ends in exactly the type words of the model's own count, formatted by LandScreen.typeWords(). */
+    static boolean rowsSayWords(List<String> tooltips, List<Typed> want) {
+        for (Typed t : want) {
+            if (tooltips.stream().noneMatch(w -> w.contains(t.offer().where() + ": ") && MapWaitBench.rowSaysTypes(w, t.kind(), t.words()))) return false;
+        }
+        return true;
+    }
+
+    /** The plot a real click takes an offer by: the middle of its first free cell, or null where it has none. */
+    static long[] clickAt(CityLand land, LandParcel p) {
+        List<double[]> cells = LandMap.freeCells(land, p);
+        if (cells.isEmpty()) return null;
+        double[] free = cells.get(0);
+        return new long[] { (long) Math.floor((free[0] + free[2]) / 2), (long) Math.floor((free[1] + free[3]) / 2) };
+    }
+
+    /** Whether a point of MapWaitBench.screenOf() is on the canvas, clear of the panel and the edges. */
+    static boolean room(double[] at) { return at != null && at[0] > 40 && at[0] < at[2] - 40 && at[1] > 40 && at[1] < at[3] - 40; }
+
+    /** An offer a real click can take on the map as it stands, with a typed deposit somewhere on its side where `typed`: the preferred one, else the first listed. */
+    static LandParcel clickable(MapWaitBench b, CityLand land, LandMarket market, LandParcel prefer, boolean typed) throws Exception {
+        List<LandParcel> order = new ArrayList<>();
+        if (prefer != null) order.add(prefer);
+        order.addAll(market.getListing());
+        for (LandParcel p : order) {
+            long[] at = p.getId() > 0 ? clickAt(land, p) : null;
+            if (at == null || !room(b.screenOf(at[0], at[1]))) continue;
+            if (!typed || !typedOf(sideOffers(market, p.getSide()), null).isEmpty()) return p;
+        }
+        return null;
+    }
+
+    static void officeRows(byte[] fixture) throws Exception {
+        out.println("--- 11. the land office's rows: a real click in each form of the office and a real purchase read nothing of the Earth's file on FX ---");
+        String cannot = MapWaitBench.startJavaFx();
+        check("fixture: JavaFX starts for the office's rows", cannot == null);
+        if (cannot != null) return;
+        String id = EarthTerrain.use(EarthData.of(fixture, 1 << 20, null));
+        LandmassCheck.City c = new LandmassCheck.City("mwt2-office-rows", World.Key.earth(LandmassCheck.SEED + 11, LandmassCheck.RLAT, LandmassCheck.RLON, id), 40);
+        for (int m = 0; m < 2; m++) LandmassCheck.quietly(() -> c.g.toggleNextMonth());
+        Deposit field = freeField(c.g.getCityLand());
+        check("fixture: the office-rows city has a real free field", field != null);
+        if (field == null) return;
+        MapWaitBench b = new MapWaitBench(c.g);
+        Gate[] gate = new Gate[1];
+        try {
+            check("fixture: the office-rows window settles", b.settle(false));
+            LandParcel listed = listedField(c, field);
+            check("fixture: the normal market lists a positive-id offer containing the real field", listed != null && c.lm.getMarket().getListing().contains(listed));
+            if (listed == null) return;
+            CityLand land = c.g.getCityLand();
+            LandMarket market = c.lm.getMarket();
+            check("fixture: the city pays its land in cash, and has the cash to buy", !c.g.isLandPaidFromVault() && c.g.getCash() > c.g.landPriceLocal(List.of(listed.getId())));
+            check("fixture: the office is drawn in the panel beside the plain ground map", b.panelOffice());
+            b.settle(false);
+            LandParcel panelClick = clickable(b, land, market, listed, true);
+            check("fixture: an offer whose side holds a typed deposit is on the panel's map", panelClick != null);
+            if (panelClick != null) clickRows(fixture, c, b, panelClick, true, gate);
+            check("fixture: the office's map takes its land tools, as Expand does, and can pick", b.landOffice());
+            b.settle(false);
+            LandParcel wideClick = clickable(b, land, market, panelClick != null ? panelClick : listed, true);
+            check("fixture: an offer whose side holds a typed deposit is on the expanded map", wideClick != null);
+            if (wideClick != null) clickRows(fixture, c, b, wideClick, false, gate);
+            officePurchase(fixture, c, b, gate);
+        } finally {
+            if (gate[0] != null) gate[0].letGo();
+            b.close();
+            b.settle(false);
+        }
+        generatedOfficeRows();
+    }
+
+    /** A real click on an offer in one form of the office, with the worker's read of the rows held, and the office after the read is let go. */
+    static void clickRows(byte[] fixture, LandmassCheck.City c, MapWaitBench b, LandParcel clicked, boolean panel, Gate[] held) throws Exception {
+        String form = panel ? "panel" : "wide";
+        CityLand land = c.g.getCityLand();
+        LandMarket market = c.lm.getMarket();
+        List<LandParcel> side = sideOffers(market, clicked.getSide());
+        List<Typed> reading = typedOf(side, null), complete = typedOf(side, land);
+        boolean words = !complete.isEmpty() && complete.stream().allMatch(t -> t.words() != null && !t.words().isEmpty() && !t.complete().equals(t.reading()));
+        check("fixture: the " + form + " office: the clicked side's rows hold typed deposits whose types differ from the unread tooltip (" + complete.size() + ")", words);
+        long[] at = clickAt(land, clicked);
+        check("fixture: the " + form + " office: the offer's free ground is on the map, clear of the panel", at != null && room(b.screenOf(at[0], at[1])));
+        check("fixture: the " + form + " office is drawn in the form under test, as the land office's page", b.narrow() == panel && "showLandMenu".equals(b.screen()));
+        if (!words || at == null) return;
+        Gate gate = coldInputs(fixture, b);
+        held[0] = gate;
+        b.coldRows();
+        Run<Object> click = Run.start("real click, " + form + " office", () -> { b.clickPlot(at[0], at[1]); return null; });
+        boolean returned = inputReturns(click, gate);
+        check("the " + form + " office: a real click on a listed offer returns while the rows' read is held in the worker", returned && gate.stuck(1) && b.rowsPending());
+        check("the " + form + " office: the click read nothing of the Earth's file on the screen's thread", fxReads(gate) == 0);
+        check("the " + form + " office: the click picked the offer's side and place, and the office stays in the same form",
+                returned && b.officeSide() == clicked.getSide() && b.officePlace() == clicked.getPlace() && b.narrow() == panel);
+        List<String> unread = returned ? b.tooltips() : List.of();      // a screen's thread held in a read answers nothing
+        check("the " + form + " office: each typed deposit of the clicked side's rows says " + MapWaitBench.readingTypes() + " while the worker reads", returned && rowsSay(unread, reading, false));
+        check("the " + form + " office: no row says a count of types it has not read", returned && !anyRowSays(unread, complete));
+        gate.letGo();
+        check("the " + form + " office: the click finishes after the read is let go", click.ends() && click.threw == null);
+        b.settle(false);
+        List<String> read = b.tooltips();
+        check("the " + form + " office: the office draws itself again with no further event, each typed deposit's tooltip the reference's", rowsSay(read, complete, true) && !b.rowsPending());
+        check("the " + form + " office: each row's type words are exactly the old count's, as LandScreen.typeWords() formats them", rowsSayWords(read, complete));
+        check("the " + form + " office: no row says " + MapWaitBench.readingTypes() + " once the answer is in", read.stream().noneMatch(w -> w.contains(MapWaitBench.readingTypes())));
+        check("the " + form + " office: the whole click and its answer read nothing on the screen's thread", fxReads(gate) == 0);
+        out.printf("MWT2 office rows: %s click id=%d side=%d typedDeposits=%d%n", form, clicked.getId(), clicked.getSide(), complete.size());
+    }
+
+    /** Whether the thread is inside the model's purchase, Game.buyLandParcels(): the ground it takes is counted by landmass and by water there, on the screen's thread where a purchase is made. */
+    static boolean buyingLand(Thread t) {
+        for (StackTraceElement e : t.getStackTrace()) if (e.getClassName().equals("ham.citybuildersim.Game") && e.getMethodName().equals("buyLandParcels")) return true;
+        return false;
+    }
+
+    /** Whether the screen's thread is held in a read: one the purchase's model work does not make, or the redraw after it does. */
+    static boolean fxStuck(Gate gate) { return gate.stuckThreads().stream().anyMatch(t -> t.getName().equals(FX)); }
+
+    /** inputReturns() for a purchase, whose own model reads on the screen's thread go through (buyingLand()): ended with the screen's thread held in no read. */
+    static boolean purchaseReturns(Run<?> input, Gate gate) throws Exception {
+        until(() -> !input.isAlive() || fxStuck(gate));
+        boolean stuck = fxStuck(gate);
+        if (stuck) fxReads(gate);
+        return !input.isAlive() && input.threw == null && !stuck;
+    }
+
+    /** The screen's thread's reads from the `mark`th of the gate's on: what is read after the purchase is done. */
+    static long fxReadsSince(Gate gate, int mark) {
+        List<Gate.Read> all = gate.reads();
+        long n = 0;
+        for (Gate.Read r : all.subList(Math.min(mark, all.size()), all.size())) {
+            if (!r.thread.equals(FX)) continue;
+            if (n++ < 6) out.println("      the screen's thread reads at " + r.pos + ": " + r.stack);
+        }
+        return n;
+    }
+
+    /** A real purchase through a row's Buy pill with the worker's read held: it is made, and the office after it waits for the answer without reading the file. */
+    static void officePurchase(byte[] fixture, LandmassCheck.City c, MapWaitBench b, Gate[] held) throws Exception {
+        CityLand land = c.g.getCityLand();
+        LandMarket market = c.lm.getMarket();
+        check("fixture: the office is drawn in the panel again for the purchase", b.panelOffice());
+        b.settle(false);
+        int side = b.officeSide();
+        LandParcel target = null;
+        for (LandParcel p : sideOffers(market, side)) {
+            boolean other = sideOffers(market, side).stream().anyMatch(q -> q != p && Arrays.stream(Resource.values()).anyMatch(r -> MapWaitBench.typed(q, r)));
+            if (p.getId() > 0 && !p.isMostlySea() && other && !c.g.landNeedsFunding(List.of(p.getId()))) { target = p; break; }
+        }
+        check("fixture: an affordable offer beside a typed deposit's offer is on the office's side", target != null);
+        if (target == null) return;
+        LandParcel buying = target;
+        double price = c.g.landPriceLocal(List.of(buying.getId()));
+        List<Typed> before = typedOf(sideOffers(market, side), land);
+        MapWaitBench.PurchaseState was = b.purchaseState();
+        check("fixture: the row shows a Buy, not Fund it, for the offer: one pill, whose tooltip names it", price > 0 && !c.g.landNeedsFunding(List.of(buying.getId())) && b.buyPillCount(buying) == 1);
+        Gate gate = coldInputs(fixture, b);
+        held[0] = gate;
+        // The purchase itself counts the ground by landmass and by water on the screen's thread (Game.buyLandParcels() > LandManager.landChanged()), the model's
+        // own and not the office's: those reads go through, and every other read of the screen's thread - the redraw after the purchase - is held as ever.
+        gate.hold((pos, t) -> t.getName().equals("city-map") || t.getName().equals(FX) && !buyingLand(t));
+        b.coldRows();
+        Run<Boolean> buy = Run.start("real Buy on a row", () -> b.pressBuy(buying));
+        boolean returned = purchaseReturns(buy, gate);
+        check("the row's real Buy returns while the office's rows are held in the worker", returned && Boolean.TRUE.equals(buy.got) && gate.stuck(1) && b.rowsPending());
+        MapWaitBench.PurchaseState now = returned ? b.purchaseState() : was;
+        check("the purchase completed: the cash fell by its price and the blocks purchased rose", returned && was.cash() - now.cash() > 0
+                && Math.abs(was.cash() - now.cash() - price) <= 1e-6 * price && now.purchased() > was.purchased());
+        int own = gate.reads().size();
+        check("the office drawn after the purchase read nothing of the Earth's file on the screen's thread, past the purchase's own recount of its ground", returned && !fxStuck(gate));
+        List<LandParcel> after = sideOffers(market, side);
+        List<Typed> reading = typedOf(after, null);
+        List<String> unread = returned ? b.tooltips() : List.of();
+        check("fixture: the purchase's own office still has typed deposits on its side (" + reading.size() + ")", !reading.isEmpty());
+        check("the office after the purchase: each typed deposit of the side's rows says " + MapWaitBench.readingTypes() + " while the worker reads", returned && rowsSay(unread, reading, false));
+        check("the office after the purchase: no row keeps a complete count from before it", returned && !anyRowSays(unread, before));
+        int lastHeld = gate.reads().size();
+        gate.letGo();
+        check("the purchase's input finishes after the read is let go", buy.ends() && buy.threw == null);
+        b.settle(false);
+        List<Typed> complete = typedOf(after, land);
+        List<String> read = b.tooltips();
+        check("the office after the purchase draws itself again with the worker's complete answer and no further event", !complete.isEmpty() && rowsSay(read, complete, true) && !b.rowsPending());
+        check("the office after the purchase: each row's type words are exactly the old count's, as LandScreen.typeWords() formats them", rowsSayWords(read, complete));
+        check("the office after the purchase: no row says " + MapWaitBench.readingTypes() + " once the answer is in", read.stream().noneMatch(w -> w.contains(MapWaitBench.readingTypes())));
+        check("the office's answered draw after the purchase read nothing on the screen's thread either", fxReadsSince(gate, lastHeld) == 0);
+        out.printf("MWT2 office rows: purchase id=%d price=%.2f cash %.2f -> %.2f blocks %d -> %d; reads of the screen's thread in the purchase's own model work: %d%n",
+                buying.getId(), price, was.cash(), now.cash(), was.purchased(), now.purchased(),
+                gate.reads().subList(0, own).stream().filter(r -> r.thread().equals(FX)).count());
+    }
+
+    /** A generated world reads no file, and holds no typed field among its offers (twenty seeds tried): a real click answers its rows at once, and none of them waits. */
+    static void generatedOfficeRows() throws Exception {
+        LandmassCheck.City g = new LandmassCheck.City("mwt2-office-rows-generated", World.Key.generated(LandmassCheck.SEED + 11), 40);
+        for (int m = 0; m < 2; m++) LandmassCheck.quietly(() -> g.g.toggleNextMonth());
+        CityLand land = g.g.getCityLand();
+        LandMarket market = g.lm.getMarket();
+        check("fixture: the generated world's city is no Earth's, and lists offers", !land.key().earth() && !market.getListing().isEmpty());
+        MapWaitBench b = new MapWaitBench(g.g);
+        try {
+            check("fixture: the generated world's window settles, its office drawn in the panel", b.settle(false) && b.panelOffice());
+            b.settle(false);
+            LandParcel clicked = clickable(b, land, market, null, false);
+            check("fixture: a listed offer is on the generated world's map", clicked != null);
+            if (clicked == null) return;
+            List<LandParcel> side = sideOffers(market, clicked.getSide());
+            long[] at = clickAt(land, clicked);
+            b.clickPlot(at[0], at[1]);
+            List<String> shown = b.tooltips();
+            check("a generated world's real click answers the office's rows at once: its read is never pending and no tooltip says " + MapWaitBench.readingTypes(),
+                    !b.rowsPending() && shown.stream().noneMatch(w -> w.contains(MapWaitBench.readingTypes())) && b.officeSide() == clicked.getSide());
+            check("a generated world's real click draws every row of the clicked side, each tooltip with its listing",
+                    !side.isEmpty() && side.stream().allMatch(p -> shown.stream().anyMatch(w -> w.contains(p.where() + ": ") && w.contains("Listed in month"))));
+        } finally {
+            b.close();
+            b.settle(false);
+        }
+    }
+
+    static Deposit freeField(CityLand land) {
+        Deposit sample = null;
+        long reach = World.TILE * 256L;
+        for (Resource r : Resource.values()) {
+            if (!r.inFields()) continue;
+            for (Deposit field : LandMap.fieldsIn(land, r, land.siteX() - reach, land.siteY() - reach,
+                    land.siteX() + reach, land.siteY() + reach, 32)) {
+                if (field.cell() >= 0 && !land.isPart(field) && !land.ownsPlot(field.x(), field.y())) { sample = field; break; }
+            }
+            if (sample != null) break;
+        }
+        return sample;
+    }
+
 }

@@ -1,6 +1,6 @@
 # TreasuryCheck.java - 1,908 lines · 46 methods · 6 constants · harnesses
 
-`ham/citybuildersim/TreasuryCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/TreasuryCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > Plays a city and audits what the screens say the treasury did. Not part of
 > the game.

@@ -1,6 +1,6 @@
 # PlaceGhost.java - 298 lines · 20 methods · 5 constants · interface
 
-`ham/citybuildersim/ui/PlaceGhost.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/PlaceGhost.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > The kind being placed on the map: its footprint follows the cursor as a ghost, its tag says "fits" or why not, every one of its kind
 > that stands is lit, and a click where it fits orders one (UX7; UX1's P4 A, mockup 9).

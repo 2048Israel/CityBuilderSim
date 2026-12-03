@@ -42,7 +42,9 @@ final class WalkRows {
             low = Math.min(low, Math.min(from[i], to[i]));
             high = Math.max(high, Math.max(from[i], to[i]));
         }
-        double scale = high - low > 0 ? BAR / (high - low) : 0, zero = -low * scale;
+        // KPZ1: a walk that never goes below zero has its zero line at the bar's edge, +0.0: -low * scale is -0.0 when low is +0.0, and an
+        // axis kept from a walk below zero takes the -0.0 where one built new keeps its +0.0 (0.0 == -0.0), so the two pages part.
+        double scale = high - low > 0 ? BAR / (high - low) : 0, zero = low < 0 ? -low * scale : 0;
         VBox rows = Kept.column(4);
         for (int i = 0; i < from.length; i++) {
             Pieces.Step s = steps.get(i);
