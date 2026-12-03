@@ -1,6 +1,6 @@
-# Geology.java - 1,311 lines · 49 methods · 37 constants · model
+# Geology.java - 1,326 lines · 49 methods · 37 constants · model
 
-`ham/citybuildersim/Geology.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Geology.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > The Earth's geology as its deposits read it: each USGS province's class - ocean, shield, fold belt, rift, shelf, basin or other - by the data's name rules and the hand-checked table, its known petroleum, and the weights, the Z that keeps the land's count of fields today's and the type odds an Earth world's fields are drawn with (spec-earth 4).
 > 
@@ -64,7 +64,7 @@
 > class's full weight. Jerus's Nova Scotia cities found oil and iron all
 > ... (16 more lines in the source)
 
-**Uses:** [Resource](Resource.md) (19), [EarthData](EarthData.md) (17), [EarthProj](EarthProj.md) (5), [Deposit](Deposit.md) (2), [EarthMemory](EarthMemory.md) (2)
+**Uses:** [Resource](Resource.md) (19), [EarthData](EarthData.md) (17), [EarthProj](EarthProj.md) (5), [EarthMemory](EarthMemory.md) (4), [Deposit](Deposit.md) (2)
 
 **Used by (11):** [CoalMiningCheck](CoalMiningCheck.md), [Deposit](Deposit.md), [EarthDepositsCheck](EarthDepositsCheck.md), [EarthSite](EarthSite.md), [EarthTerrain](EarthTerrain.md), [EarthTerrainCheck](EarthTerrainCheck.md), [FoundingScreen](FoundingScreen.md), [GoldMiningCheck](GoldMiningCheck.md), [LandMap](LandMap.md), [MapWaitCheck](MapWaitCheck.md), [World](World.md)
 
@@ -84,8 +84,8 @@
 | 832 | THE DISTRICTS, LOOKED UP (0.8.12, batch EG1) |
 | 902 | THE PATCHES, LOOKED UP (0.8.12, batch EG1) |
 | 932 | ONE DATA FILE'S GEOLOGY: its provinces' classes and the grid |
-| 1100 | · EG1: the weights of a row |
-| 1154 | MEASURING THE PLANET (what Z and the odds are derived from; the check's) |
+| 1115 | · EG1: the weights of a row |
+| 1169 | MEASURING THE PLANET (what Z and the odds are derived from; the check's) |
 
 ## Enum constants
 
@@ -163,7 +163,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 86 | 1226 | **type** `public final class Geology` | The Earth's geology as its deposits read it: each USGS province's class - ocean, shield, fold belt, rift, shelf, basin or other - by the data's name rules and the hand-checked table, its known petroleum, and the weigh... |
+| 86 | 1241 | **type** `public final class Geology` | The Earth's geology as its deposits read it: each USGS province's class - ocean, shield, fold belt, rift, shelf, basin or other - by the data's name rules and the hand-checked table, its known petroleum, and the weigh... |
 | 89 | 16 | **type** `public enum Kind` | A province's class, in the order of the data's names: what its rocks hold. |
 | 94 | 1 | `Kind(String label)` _(in Geology.Kind)_ |  |
 | 97 | 1 | `public String label()` _(in Geology.Kind)_ | Its name as the data and the table write it. |
@@ -230,52 +230,52 @@
 | 912 | 8 | `private static double[][] patchBoxes()` |  |
 | 921 | 10 | `private static double[] patchAll()` |  |
 
-### ONE DATA FILE'S GEOLOGY: its provinces' classes and the grid (lines 932-1099)
+### ONE DATA FILE'S GEOLOGY: its provinces' classes and the grid (lines 932-1114)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 960 | 10 | `public static Geology of(EarthData d)` | The geology of a data file, made once a reader: its classes the rules' with the hand table over them. |
-| 971 | 91 | `private Geology(EarthData d)` |  |
-| 1064 | 1 | `public EarthData data()` | The data it was read from. |
-| 1067 | 1 | `public int rows()` | The rows a province can have: one past the highest. |
-| 1075 | 15 | `public int provinceAt(double lat, double lon)` | The province at a point, its row in the data's table; 0 for none: EarthData.provinceAt()'s rule on the grid in hand, except inside a patch's box (PATCHES), where it is the patch's province (EG1). |
-| 1092 | 1 | `public Kind kindOf(int row)` | A province's class, the hand table's over the rules'; OTHER for row 0 (no province) or a row past the table. |
-| 1095 | 1 | `public Kind rulesKindOf(int row)` | A province's class by geology.py's rules alone, as the data carries it. |
-| 1098 | 1 | `public double petroleumOf(int row)` | A province's E3 petroleum factor (petroleumFactor() of the file's known petroleum); 1 for none. |
+| 960 | 25 | `public static Geology of(EarthData d)` | The geology of a data file, kept once a reader: its classes the rules' with the hand table over them. |
+| 986 | 91 | `private Geology(EarthData d)` |  |
+| 1079 | 1 | `public EarthData data()` | The data it was read from. |
+| 1082 | 1 | `public int rows()` | The rows a province can have: one past the highest. |
+| 1090 | 15 | `public int provinceAt(double lat, double lon)` | The province at a point, its row in the data's table; 0 for none: EarthData.provinceAt()'s rule on the grid in hand, except inside a patch's box (PATCHES), where it is the patch's province (EG1). |
+| 1107 | 1 | `public Kind kindOf(int row)` | A province's class, the hand table's over the rules'; OTHER for row 0 (no province) or a row past the table. |
+| 1110 | 1 | `public Kind rulesKindOf(int row)` | A province's class by geology.py's rules alone, as the data carries it. |
+| 1113 | 1 | `public double petroleumOf(int row)` | A province's E3 petroleum factor (petroleumFactor() of the file's known petroleum); 1 for none. |
 
-### EG1: the weights of a row (lines 1100-1153)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1103 | 3 | `static double ironWeight(Kind k)` | Iron's weight in a class (EG1): a shield's W_IRON, four, and IRON_ALLOWANCE of the class's elsewhere - so a fold belt's tenth, a basin's twentieth, a shelf's none. |
-| 1108 | 5 | `private double oilWeight(int row)` | A province's oil weight (EG1): OIL_ALLOWANCE x its class's W_OIL plus its known petroleum a km2 over the Earth's (KNOWN_MEAN), the density of its whole USGS code, land and sea. |
-| 1115 | 8 | `public double weightOf(Resource r, int row)` | A resource's weight for a province before Z (EG1): oil's by its known petroleum, iron's a shield's four or an allowance, the other fields' their class's (weight()); one for forest. |
-| 1125 | 3 | `public double multiplier(Resource r, int row)` | What a province does to a resource's density: its weight x Z (weightOf() x Z) - the multiplier the founding card names. |
-| 1130 | 5 | `public double multiplierAt(Resource r, int row, double lat, double lon)` | What the ground at a point does to a resource's density (EG1): its province's multiplier, and for iron inside a recorded district (districtAt()) IRON_DISTRICT_WEIGHT x Z_IRON where that is the greater. |
-| 1137 | 4 | `public double area(String code)` | A USGS code's area on the sphere, km2: the geology grid's cells under provinceAt() (the patches in), land and sea, all latitudes, every row of the code added; 0 for a code the data lacks (EG1). |
-| 1143 | 4 | `public double known(String code)` | A USGS code's known petroleum, MMBOE: the file's figure, or the KNOWN table's where the file holds none (the rows of a code repeat the file's figure, so it is taken once); 0 for a code the data lacks (EG1). |
-| 1149 | 1 | `public double knownMean()` | The Earth's known petroleum a km2 of its provinces, MMBOE: every code's known over every code's area, north of ANTARCTIC_LAT (EG1). |
-| 1152 | 1 | `public boolean seaHoldsOil(int row)` | Whether a province's sea holds oil (seaHoldsOil() of its class). |
-
-### MEASURING THE PLANET (what Z and the odds are derived from; the check's) (lines 1154-1311)
+### EG1: the weights of a row (lines 1115-1168)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1166 | 109 | **type** `public record Measure(double[] land, double[] sea, double[] landAll, double[] landIn)` | Every 4' cell of the far layers, its area on the sphere: the land (dry and lake) and the sea in each province, km2, north of ANTARCTIC_LAT and in all; by row, and (EG1) the land north of ANTARCTIC_LAT inside a recorde... |
-| 1169 | 5 | `public double totalLand()` _(in Geology.Measure)_ | The land north of ANTARCTIC_LAT, km2. |
-| 1176 | 5 | `public double[] landByKind(Kind[] kinds)` _(in Geology.Measure)_ | The land in each class north of ANTARCTIC_LAT, km2, by Kind's order, each province by the class `kinds` gives its row. |
-| 1183 | 5 | `public double[] landAllByKind(Kind[] kinds)` _(in Geology.Measure)_ | ...and the land in all, Antarctica in. |
-| 1190 | 5 | `public double districtLand()` _(in Geology.Measure)_ | The land north of ANTARCTIC_LAT inside a recorded iron district (EG1), km2. |
-| 1203 | 10 | `public double zOf(Resource r, Geology g)` _(in Geology.Measure)_ | A resource's Z with the weights Geology g gives (EG1): the land over the land x its weight, each 4' cell by its centre's province (patches in) and, for iron, its district: IRON_DISTRICT_WEIGHT where that outweighs the... |
-| 1215 | 9 | `public double offshoreOil(Geology g)` _(in Geology.Measure)_ | Oil's offshore area against its land's, both x its weight in Geology g (EG1): what the sea of shelves, basins and rifts adds to the land's count. |
-| 1226 | 8 | `public double zOf(Resource r, Kind[] kinds, double[] petroleum)` _(in Geology.Measure)_ | E3's Z with the classes `kinds` gives each row and the petroleum factors `petroleum` (oil's): the land over the land x w (x the factor), north of ANTARCTIC_LAT. |
-| 1236 | 10 | `public double offshoreOil(Kind[] kinds, double[] petroleum)` _(in Geology.Measure)_ | E3's oil offshore area against its land's, both x w x the petroleum factor: what the sea of shelves, basins and rifts adds to the land's count. |
-| 1248 | 7 | `public double[] fieldShares(Resource r, Kind[] kinds)` _(in Geology.Measure)_ | The fields expected of a resource in each class, as shares: its land x w there over the sum, north of ANTARCTIC_LAT - what an Earth-wide type share is weighted by. |
-| 1257 | 5 | `public static double shareAt(double[] fieldShares, double[] ratio, double odds)` _(in Geology.Measure)_ | The Earth-wide share of the leaning type at odds c: each class's lean weighted by fieldShares(). |
-| 1264 | 8 | `public static double oddsFor(double[] fieldShares, double[] ratio, double target)` _(in Geology.Measure)_ | The odds whose Earth-wide share is `target`, by bisection on its logarithm to the last bit. |
-| 1273 | 1 | `private static Kind kindAt(Kind[] kinds, int row)` _(in Geology.Measure)_ |  |
-| 1277 | 1 | `public Kind[] kinds()` | Its classes by row, the hand table's over the rules' (a copy). |
-| 1280 | 1 | `public Kind[] rulesKinds()` | Its classes by row by the rules alone (a copy). |
-| 1283 | 1 | `public double[] petroleum()` | Its petroleum factors by row (a copy). |
-| 1286 | 25 | `public Measure measure()` | Measures the planet on its data (Measure): every 4' cell of far.land and far.lake, its centre's province (provinceAt(), the patches in) and, on land, its district, its area on the sphere at EarthProj.RADIUS_M. |
+| 1118 | 3 | `static double ironWeight(Kind k)` | Iron's weight in a class (EG1): a shield's W_IRON, four, and IRON_ALLOWANCE of the class's elsewhere - so a fold belt's tenth, a basin's twentieth, a shelf's none. |
+| 1123 | 5 | `private double oilWeight(int row)` | A province's oil weight (EG1): OIL_ALLOWANCE x its class's W_OIL plus its known petroleum a km2 over the Earth's (KNOWN_MEAN), the density of its whole USGS code, land and sea. |
+| 1130 | 8 | `public double weightOf(Resource r, int row)` | A resource's weight for a province before Z (EG1): oil's by its known petroleum, iron's a shield's four or an allowance, the other fields' their class's (weight()); one for forest. |
+| 1140 | 3 | `public double multiplier(Resource r, int row)` | What a province does to a resource's density: its weight x Z (weightOf() x Z) - the multiplier the founding card names. |
+| 1145 | 5 | `public double multiplierAt(Resource r, int row, double lat, double lon)` | What the ground at a point does to a resource's density (EG1): its province's multiplier, and for iron inside a recorded district (districtAt()) IRON_DISTRICT_WEIGHT x Z_IRON where that is the greater. |
+| 1152 | 4 | `public double area(String code)` | A USGS code's area on the sphere, km2: the geology grid's cells under provinceAt() (the patches in), land and sea, all latitudes, every row of the code added; 0 for a code the data lacks (EG1). |
+| 1158 | 4 | `public double known(String code)` | A USGS code's known petroleum, MMBOE: the file's figure, or the KNOWN table's where the file holds none (the rows of a code repeat the file's figure, so it is taken once); 0 for a code the data lacks (EG1). |
+| 1164 | 1 | `public double knownMean()` | The Earth's known petroleum a km2 of its provinces, MMBOE: every code's known over every code's area, north of ANTARCTIC_LAT (EG1). |
+| 1167 | 1 | `public boolean seaHoldsOil(int row)` | Whether a province's sea holds oil (seaHoldsOil() of its class). |
+
+### MEASURING THE PLANET (what Z and the odds are derived from; the check's) (lines 1169-1326)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1181 | 109 | **type** `public record Measure(double[] land, double[] sea, double[] landAll, double[] landIn)` | Every 4' cell of the far layers, its area on the sphere: the land (dry and lake) and the sea in each province, km2, north of ANTARCTIC_LAT and in all; by row, and (EG1) the land north of ANTARCTIC_LAT inside a recorde... |
+| 1184 | 5 | `public double totalLand()` _(in Geology.Measure)_ | The land north of ANTARCTIC_LAT, km2. |
+| 1191 | 5 | `public double[] landByKind(Kind[] kinds)` _(in Geology.Measure)_ | The land in each class north of ANTARCTIC_LAT, km2, by Kind's order, each province by the class `kinds` gives its row. |
+| 1198 | 5 | `public double[] landAllByKind(Kind[] kinds)` _(in Geology.Measure)_ | ...and the land in all, Antarctica in. |
+| 1205 | 5 | `public double districtLand()` _(in Geology.Measure)_ | The land north of ANTARCTIC_LAT inside a recorded iron district (EG1), km2. |
+| 1218 | 10 | `public double zOf(Resource r, Geology g)` _(in Geology.Measure)_ | A resource's Z with the weights Geology g gives (EG1): the land over the land x its weight, each 4' cell by its centre's province (patches in) and, for iron, its district: IRON_DISTRICT_WEIGHT where that outweighs the... |
+| 1230 | 9 | `public double offshoreOil(Geology g)` _(in Geology.Measure)_ | Oil's offshore area against its land's, both x its weight in Geology g (EG1): what the sea of shelves, basins and rifts adds to the land's count. |
+| 1241 | 8 | `public double zOf(Resource r, Kind[] kinds, double[] petroleum)` _(in Geology.Measure)_ | E3's Z with the classes `kinds` gives each row and the petroleum factors `petroleum` (oil's): the land over the land x w (x the factor), north of ANTARCTIC_LAT. |
+| 1251 | 10 | `public double offshoreOil(Kind[] kinds, double[] petroleum)` _(in Geology.Measure)_ | E3's oil offshore area against its land's, both x w x the petroleum factor: what the sea of shelves, basins and rifts adds to the land's count. |
+| 1263 | 7 | `public double[] fieldShares(Resource r, Kind[] kinds)` _(in Geology.Measure)_ | The fields expected of a resource in each class, as shares: its land x w there over the sum, north of ANTARCTIC_LAT - what an Earth-wide type share is weighted by. |
+| 1272 | 5 | `public static double shareAt(double[] fieldShares, double[] ratio, double odds)` _(in Geology.Measure)_ | The Earth-wide share of the leaning type at odds c: each class's lean weighted by fieldShares(). |
+| 1279 | 8 | `public static double oddsFor(double[] fieldShares, double[] ratio, double target)` _(in Geology.Measure)_ | The odds whose Earth-wide share is `target`, by bisection on its logarithm to the last bit. |
+| 1288 | 1 | `private static Kind kindAt(Kind[] kinds, int row)` _(in Geology.Measure)_ |  |
+| 1292 | 1 | `public Kind[] kinds()` | Its classes by row, the hand table's over the rules' (a copy). |
+| 1295 | 1 | `public Kind[] rulesKinds()` | Its classes by row by the rules alone (a copy). |
+| 1298 | 1 | `public double[] petroleum()` | Its petroleum factors by row (a copy). |
+| 1301 | 25 | `public Measure measure()` | Measures the planet on its data (Measure): every 4' cell of far.land and far.lake, its centre's province (provinceAt(), the patches in) and, on land, its district, its area on the sphere at EarthProj.RADIUS_M. |
 
