@@ -1,4 +1,4 @@
-# BuildPanel.java - 858 lines · 45 methods · 16 constants · interface
+# BuildPanel.java - 857 lines · 45 methods · 16 constants · interface
 
 `ham/citybuildersim/ui/BuildPanel.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -23,7 +23,7 @@
 
 **Uses:** [Kept](Kept.md) (133), [Palette](Palette.md) (107), [BuildTiles](BuildTiles.md) (44), [BuildScreen](BuildScreen.md) (18), [BuildAdvice](BuildAdvice.md) (17), [Pieces](Pieces.md) (12), [BuildingLook](BuildingLook.md) (11), [CityNeeds](CityNeeds.md) (8), [BuildCard](BuildCard.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (3), [UserInterface](UserInterface.md) (2), [Money](Money.md) (2), [Icons](Icons.md) (1)
 
-**Used by (4):** [BuildCatalogue](BuildCatalogue.md), [BuildScreen](BuildScreen.md), [KeptBench](KeptBench.md), [PlaceBench](PlaceBench.md)
+**Used by (3):** [BuildCatalogue](BuildCatalogue.md), [BuildScreen](BuildScreen.md), [KeptBench](KeptBench.md)
 
 ## Sections
 
@@ -74,7 +74,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 52 | 807 | **type** `final class BuildPanel` | A Build category's page: its head - the fourteen categories as icons in two labelled sets, the filters and the sort - its tiles, a building each, under their groups and families, and the box of the one card at its foo... |
+| 52 | 806 | **type** `final class BuildPanel` | A Build category's page: its head - the fourteen categories as icons in two labelled sets, the filters and the sort - its tiles, a building each, under their groups and families, and the box of the one card at its foo... |
 | 83 | 4 | `BuildPanel(UserInterface ui, BuildScreen build)` |  |
 
 ### WHAT THE PLAYER CHOSE, for as long as the city is open (lines 88-133)
@@ -112,7 +112,7 @@
 | 382 | 18 | `private FlowPane legend(BuildAdvice.Category c)` | What the counts' colours, the marks and the dashed edge mean: each in the look a tile has it in. |
 | 401 | 7 | `private static HBox keyed(Node sign, String words)` |  |
 
-### THE TILES (lines 409-858)
+### THE TILES (lines 409-857)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -144,5 +144,5 @@
 | 828 | 9 | `String tipWords(BuildTiles.Tile t)` | What a tile says to the pointer: its name, what stands and is on site, and its marks in words. |
 | 839 | 4 | `static String countWords(BuildTiles.Tile t)` | "9 standing, the market's · 2 on site, 1 yours". |
 | 845 | 5 | `static String siteWords(BuildTiles.Tile t)` | "2 on site", and whose where it is not the kind's owner's alone: "2 on site, 1 yours". |
-| 852 | 6 | `void pick(BuildAdvice.Category c, BuildTiles.Cluster k, BuildTiles.Tile t)` | A tile clicked: its building's card at the foot, its group's measure the order bar's, and - while one is being placed - the ghost its. |
+| 852 | 5 | `void pick(BuildAdvice.Category c, BuildTiles.Cluster k, BuildTiles.Tile t)` | A tile clicked: its building's card at the foot, and its group's measure the order bar's. |
 

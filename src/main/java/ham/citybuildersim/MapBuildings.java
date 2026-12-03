@@ -196,7 +196,7 @@ public final class MapBuildings {
                 t -> t.isOwnedBySector() ? sector.key().equals(t.getSector()) : sector.key().equals(t.getOperator()));
     }
 
-    /** One kind, the city's or the market's: what Build's selected kind lights (UX7's placing ghost stands beside it). */
+    /** One kind, the city's or the market's: what Build's selected kind lights (UX5). */
     public static Lit kind(Game game, BuildingsTemplate t) {
         return of(game, "kind|" + t.getId(), t.getName(), other -> other.getId() == t.getId());
     }

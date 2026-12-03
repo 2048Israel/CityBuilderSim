@@ -1,4 +1,4 @@
-# PagePictures.java - 503 lines · 24 methods · 7 constants · interface
+# PagePictures.java - 507 lines · 24 methods · 7 constants · interface
 
 `ham/citybuildersim/ui/PagePictures.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -27,15 +27,15 @@
 > -Dpictures.sector=SimpleName picks the sector whose books are drawn
 > (else the one with the most workers). Needs a display, or the gate box's Monocle (FollowBench.startJavaFx).
 
-**Uses:** [PolicyScreen](PolicyScreen.md) (12), [UserInterface](UserInterface.md) (8), [GameFiles](GameFiles.md) (7), [Game](Game.md) (6), [KeptBench](KeptBench.md) (4), [Sector](Sector.md) (4), [FinancesScreen](FinancesScreen.md) (3), [FundScreen](FundScreen.md) (3), [MapBench](MapBench.md) (3), [Debt](Debt.md) (3), [MiniMapFrame](MiniMapFrame.md) (2), [SocialSecurity](SocialSecurity.md) (2), [Unemployment](Unemployment.md) (2), [Borrowing](Borrowing.md) (2), [FollowBench](FollowBench.md) (2), [LongPlaytest](LongPlaytest.md) (2), [GamePrefs](GamePrefs.md) (2), [MapView](MapView.md) (2), [InfrastructureScreen](InfrastructureScreen.md) (1), [SectorScreen](SectorScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [CentralBankScreen](CentralBankScreen.md) (1), [TradeScreen](TradeScreen.md) (1), [OpeningPolicies](OpeningPolicies.md) (1), [ZoningScreen](ZoningScreen.md) (1), [ResearchScreen](ResearchScreen.md) (1), [Founding](Founding.md) (1)
+**Uses:** [PolicyScreen](PolicyScreen.md) (12), [UserInterface](UserInterface.md) (8), [GameFiles](GameFiles.md) (7), [Game](Game.md) (6), [KeptBench](KeptBench.md) (4), [Sector](Sector.md) (4), [FinancesScreen](FinancesScreen.md) (3), [FundScreen](FundScreen.md) (3), [MapBench](MapBench.md) (3), [Debt](Debt.md) (3), [MiniMapFrame](MiniMapFrame.md) (2), [SocialSecurity](SocialSecurity.md) (2), [Unemployment](Unemployment.md) (2), [Borrowing](Borrowing.md) (2), [FollowBench](FollowBench.md) (2), [LongPlaytest](LongPlaytest.md) (2), [GamePrefs](GamePrefs.md) (2), [MapView](MapView.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (1), [BuildAdvice](BuildAdvice.md) (1), [InfrastructureScreen](InfrastructureScreen.md) (1), [SectorScreen](SectorScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [CentralBankScreen](CentralBankScreen.md) (1), [TradeScreen](TradeScreen.md) (1), [OpeningPolicies](OpeningPolicies.md) (1), [ZoningScreen](ZoningScreen.md) (1), [ResearchScreen](ResearchScreen.md) (1), [Founding](Founding.md) (1)
 
-**Used by (12):** [BooksBench](BooksBench.md), [BorrowBench](BorrowBench.md), [ConsoleBench](ConsoleBench.md), [FinancesBench](FinancesBench.md), [FrameBench](FrameBench.md), [MapBench](MapBench.md), [MapWaitBench](MapWaitBench.md), [MoneyBench](MoneyBench.md), [OpeningBench](OpeningBench.md), [PanelBench](PanelBench.md), [PlaceBench](PlaceBench.md), [SteadyBench](SteadyBench.md)
+**Used by (11):** [BooksBench](BooksBench.md), [BorrowBench](BorrowBench.md), [ConsoleBench](ConsoleBench.md), [FinancesBench](FinancesBench.md), [FrameBench](FrameBench.md), [MapBench](MapBench.md), [MapWaitBench](MapWaitBench.md), [MoneyBench](MoneyBench.md), [OpeningBench](OpeningBench.md), [PanelBench](PanelBench.md), [SteadyBench](SteadyBench.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 279 | · the run |
+| 283 | · the run |
 
 ## Constants
 
@@ -47,49 +47,49 @@
 | 79 | `PagePictures.MAP_WAIT_MS` | `180_000` | ...and then, at most, until the map's work is done (ms): its one worker idle and no frame drawn, MAP_STILL_POLLS looks running. |
 | 82 | `PagePictures.MAP_POLL_MS` | `250` | How often the map's work is looked at while a picture waits for it (ms). |
 | 85 | `PagePictures.MAP_STILL_POLLS` | `4` | The looks in a row that find the map's worker idle and its frames unmoved before its picture is drawn. |
-| 221 | `PagePictures.PANEL_PAGES` | `List.of("people", "services", "infrastructure", "land", "sectors", "governmen...` | The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. |
+| 225 | `PagePictures.PANEL_PAGES` | `List.of("people", "services", "infrastructure", "land", "sectors", "governmen...` | The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 281 | `static Game g` |  |
-| 282 | `static UserInterface ui` |  |
-| 283 | `static Stage stage` |  |
+| 285 | `static Game g` |  |
+| 286 | `static UserInterface ui` |  |
+| 287 | `static Stage stage` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 61 | 443 | **type** `public final class PagePictures` | The picture tool (UX1): a copied city's every rail page and sub-page as the real window draws it at 1920x1080, one PNG each, for the interface rework's study and every UI batch's before-and-after. |
+| 61 | 447 | **type** `public final class PagePictures` | The picture tool (UX1): a copied city's every rail page and sub-page as the real window draws it at 1920x1080, one PNG each, for the interface rework's study and every UI batch's before-and-after. |
 | 63 | 1 | `private PagePictures()` |  |
 | 88 | 1 | **type** `public record Page(String name, Runnable open)` | One page of the walk: its file name and the hand that opens it, run on the FX thread. |
-| 96 | 123 | `public static List<Page> pages(UserInterface ui, Game g)` | Every rail page and its sub-pages, in rail order: the city as it lands - its map, the ground, since UX2 - the land office's map with its head (over the window until UX2), then each rail tab's home and the sub-pages it... |
-| 224 | 5 | `private static ham.citybuildersim.Debt longest(Game g)` | The line of the city's paper with the longest to run: the one a page of its own says most of. |
-| 231 | 4 | `private static void borrowNothing(FinancesScreen fin)` | The borrow screen at its opening choices, nothing asked and More folded. |
-| 237 | 9 | `private static void borrowAsked(UserInterface ui, boolean more)` | The borrow screen at its opening choices but for a month's spending asked, More open or folded. |
-| 248 | 11 | `static String[] policyPages(String area)` | A Policy area's pages, in its chip strip's order. |
-| 261 | 12 | `static Sector booksSector(Game g)` | The sector whose books are drawn: -Dpictures.sector's, else the one with the most workers. |
-| 275 | 3 | `static String slug(String s)` | A page's words as a file name: "Home & abroad" is "home-abroad". |
+| 96 | 127 | `public static List<Page> pages(UserInterface ui, Game g)` | Every rail page and its sub-pages, in rail order: the city as it lands - its map, the ground, since UX2 - the land office's map with its head (over the window until UX2), then each rail tab's home and the sub-pages it... |
+| 228 | 5 | `private static ham.citybuildersim.Debt longest(Game g)` | The line of the city's paper with the longest to run: the one a page of its own says most of. |
+| 235 | 4 | `private static void borrowNothing(FinancesScreen fin)` | The borrow screen at its opening choices, nothing asked and More folded. |
+| 241 | 9 | `private static void borrowAsked(UserInterface ui, boolean more)` | The borrow screen at its opening choices but for a month's spending asked, More open or folded. |
+| 252 | 11 | `static String[] policyPages(String area)` | A Policy area's pages, in its chip strip's order. |
+| 265 | 12 | `static Sector booksSector(Game g)` | The sector whose books are drawn: -Dpictures.sector's, else the one with the most workers. |
+| 279 | 3 | `static String slug(String s)` | A page's words as a file name: "Home & abroad" is "home-abroad". |
 
-### the run (lines 279-503)
+### the run (lines 283-507)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 285 | 3 | `static<T> T fx(Callable<T> c) throws Exception` |  |
-| 290 | 5 | `static void call(UserInterface on, String name) throws Exception` | A private method of the window run, as UiProbe runs anotherCity and openCity. |
-| 296 | 5 | `static Scene scene(UserInterface on) throws Exception` |  |
-| 306 | 16 | `static void openCopy(Path folder, int slot) throws Exception` | A copy of a slot loaded from a scratch folder and shown in the real window, at 1920x1080, not full-screen: the city and the window every picture and UiSteadyCheck's walk are drawn on. |
-| 328 | 14 | `static void openPlaytest(int toMonth) throws Exception` | ...or, with FOLDER "playtest", the playtest's city (LongPlaytest.probeCity, the city UiProbe and the nightly grow) played to a month: a mid or a big city when no slot of today's format holds one (UX1: his slots 2 and ... |
-| 344 | 7 | `static void openFounding() throws Exception` | ...or, with FOLDER "founding" (FO2), no city: the window founds one on the defaults, as Found does, and its opening policies come up. |
-| 353 | 6 | `private static void prefsFor(GameFiles files)` | The window reads its preferences from the city's folder: not full-screen. |
-| 361 | 3 | `private static void openWindow() throws Exception` | The game's own window on the city {@link #g}, at 1920x1080. |
-| 366 | 17 | `private static void openWindow(boolean city) throws Exception` | ...or at its main menu, with no city open. |
-| 386 | 11 | `private static void settleMap() throws Exception` | Waits, up to MAP_WAIT_MS, for the map's work to be done: MapView.WORKER with nothing queued or running, and the map's frame count unmoved (a plan or a node come back is drawn the frame after), MAP_STILL_POLLS looks in... |
-| 399 | 19 | `static void shoot(String name, File dir) throws Exception` | The window as it shows now, as a PNG; and, where the page's own scroller holds more, its whole content. |
-| 420 | 12 | `static ScrollPane pageScroller(Node root)` | The largest scroller on show: the page's own. |
-| 434 | 4 | `static boolean shown(Node n)` | Whether a node and every node above it are visible: what the window draws. |
-| 439 | 4 | `static void collect(Node n, List<ScrollPane> out)` |  |
-| 444 | 7 | `static void png(WritableImage img, File file) throws Exception` |  |
-| 452 | 51 | `public static void main(String[] args) throws Exception` |  |
+| 289 | 3 | `static<T> T fx(Callable<T> c) throws Exception` |  |
+| 294 | 5 | `static void call(UserInterface on, String name) throws Exception` | A private method of the window run, as UiProbe runs anotherCity and openCity. |
+| 300 | 5 | `static Scene scene(UserInterface on) throws Exception` |  |
+| 310 | 16 | `static void openCopy(Path folder, int slot) throws Exception` | A copy of a slot loaded from a scratch folder and shown in the real window, at 1920x1080, not full-screen: the city and the window every picture and UiSteadyCheck's walk are drawn on. |
+| 332 | 14 | `static void openPlaytest(int toMonth) throws Exception` | ...or, with FOLDER "playtest", the playtest's city (LongPlaytest.probeCity, the city UiProbe and the nightly grow) played to a month: a mid or a big city when no slot of today's format holds one (UX1: his slots 2 and ... |
+| 348 | 7 | `static void openFounding() throws Exception` | ...or, with FOLDER "founding" (FO2), no city: the window founds one on the defaults, as Found does, and its opening policies come up. |
+| 357 | 6 | `private static void prefsFor(GameFiles files)` | The window reads its preferences from the city's folder: not full-screen. |
+| 365 | 3 | `private static void openWindow() throws Exception` | The game's own window on the city {@link #g}, at 1920x1080. |
+| 370 | 17 | `private static void openWindow(boolean city) throws Exception` | ...or at its main menu, with no city open. |
+| 390 | 11 | `private static void settleMap() throws Exception` | Waits, up to MAP_WAIT_MS, for the map's work to be done: MapView.WORKER with nothing queued or running, and the map's frame count unmoved (a plan or a node come back is drawn the frame after), MAP_STILL_POLLS looks in... |
+| 403 | 19 | `static void shoot(String name, File dir) throws Exception` | The window as it shows now, as a PNG; and, where the page's own scroller holds more, its whole content. |
+| 424 | 12 | `static ScrollPane pageScroller(Node root)` | The largest scroller on show: the page's own. |
+| 438 | 4 | `static boolean shown(Node n)` | Whether a node and every node above it are visible: what the window draws. |
+| 443 | 4 | `static void collect(Node n, List<ScrollPane> out)` |  |
+| 448 | 7 | `static void png(WritableImage img, File file) throws Exception` |  |
+| 456 | 51 | `public static void main(String[] args) throws Exception` |  |
 
