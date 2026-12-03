@@ -1186,7 +1186,8 @@ final class ResearchScreen {
     /** A chart's card: its title and (i), the chart - made once in the card's scope, handed the month's data and its size at every draw - and its key. */
     VBox chartCard(String title, String info, String unit, List<TimeChart.Line> lines, HistorySave h) {
         return Kept.scope("chart:" + title, () -> {
-            TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(new ChartModel(), java.util.Set.of(), false));
+            TimeChart chart = TimeChart.kept("research:" + title, ui.historyScreen, null, null, false);
+            chart.titled(title);
             chart.setData(h.getMonth(), lines, HistoryScreen.axisFor(unit), null, false, false, null, List.of(), List.of(), List.of(),
                     "no months recorded yet");
             chart.setSize(CHART_W, CHART_H);

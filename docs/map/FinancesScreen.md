@@ -1,4 +1,4 @@
-# FinancesScreen.java - 6,696 lines · 309 methods · 114 constants · interface
+# FinancesScreen.java - 6,697 lines · 309 methods · 114 constants · interface
 
 `ham/citybuildersim/ui/FinancesScreen.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -35,7 +35,7 @@
 > THE DEBT RESULT - what an issue booked, shown after it - came here from
 > the build cards on 2026-09-18, because it is this tab's.
 
-**Uses:** [Palette](Palette.md) (638), [Kept](Kept.md) (399), [DebtManager](DebtManager.md) (71), [Money](Money.md) (54), [CityCalendar](CityCalendar.md) (45), [Debt](Debt.md) (42), [Game](Game.md) (31), [CityNeeds](CityNeeds.md) (30), [Buyback](Buyback.md) (27), [Auction](Auction.md) (24), [PanelPieces](PanelPieces.md) (20), [BookDesk](BookDesk.md) (20), [Rollover](Rollover.md) (19), [Icons](Icons.md) (18), [FinanceFigures](FinanceFigures.md) (18), [ForeignAccounts](ForeignAccounts.md) (18), [CorporateBond](CorporateBond.md) (15), [OrderBook](OrderBook.md) (15), [Formats](Formats.md) (14), [BondMarket](BondMarket.md) (11), [FundScreen](FundScreen.md) (10), [Pieces](Pieces.md) (10), [HistoryScreen](HistoryScreen.md) (10), [TimeChart](TimeChart.md) (10), [SheetTable](SheetTable.md) (10), [LongTermBond](LongTermBond.md) (9), [CallTree](CallTree.md) (9), [Bank](Bank.md) (8), [FloatingRateNote](FloatingRateNote.md) (7), [Ladder](Ladder.md) (7)... and 29 more
+**Uses:** [Palette](Palette.md) (638), [Kept](Kept.md) (397), [DebtManager](DebtManager.md) (71), [Money](Money.md) (54), [CityCalendar](CityCalendar.md) (45), [Debt](Debt.md) (42), [Game](Game.md) (31), [CityNeeds](CityNeeds.md) (30), [Buyback](Buyback.md) (27), [Auction](Auction.md) (24), [PanelPieces](PanelPieces.md) (20), [BookDesk](BookDesk.md) (20), [Rollover](Rollover.md) (19), [Icons](Icons.md) (18), [FinanceFigures](FinanceFigures.md) (18), [ForeignAccounts](ForeignAccounts.md) (18), [CorporateBond](CorporateBond.md) (15), [OrderBook](OrderBook.md) (15), [Formats](Formats.md) (14), [BondMarket](BondMarket.md) (11), [FundScreen](FundScreen.md) (10), [Pieces](Pieces.md) (10), [HistoryScreen](HistoryScreen.md) (10), [SheetTable](SheetTable.md) (10), [LongTermBond](LongTermBond.md) (9), [CallTree](CallTree.md) (9), [Bank](Bank.md) (8), [TimeChart](TimeChart.md) (8), [FloatingRateNote](FloatingRateNote.md) (7), [Ladder](Ladder.md) (7)... and 29 more
 
 **Used by (22):** [AlertsScreen](AlertsScreen.md), [BankScreen](BankScreen.md), [BorrowBench](BorrowBench.md), [BorrowScreen](BorrowScreen.md), [BorrowTicket](BorrowTicket.md), [BottomConsole](BottomConsole.md), [BuildScreen](BuildScreen.md), [CapChips](CapChips.md), [CentralBankScreen](CentralBankScreen.md), [ConsoleBench](ConsoleBench.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [Frame](Frame.md), [FundScreen](FundScreen.md), [GovernmentScreen](GovernmentScreen.md), [KeptBench](KeptBench.md), [PagePictures](PagePictures.md), [Settings](Settings.md), [SummaryScreen](SummaryScreen.md), [UserInterface](UserInterface.md)
 
@@ -70,9 +70,9 @@
 | 5365 | · the ask, typed (0.7.40) |
 | 5486 | · the auction, shown (CD2) |
 | 5963 | MONEY (0.7.0; redrawn 0.7.32) |
-| 6198 | THE BOND MARKET (0.7.12; redrawn 0.7.32) |
-| 6587 | THE CITY'S FUND (0.7.14; redrawn 0.7.32; its own class since 0.7.39) |
-| 6601 | THE DEBT RESULT |
+| 6199 | THE BOND MARKET (0.7.12; redrawn 0.7.32) |
+| 6588 | THE CITY'S FUND (0.7.14; redrawn 0.7.32; its own class since 0.7.39) |
+| 6602 | THE DEBT RESULT |
 
 ## Constants
 
@@ -182,16 +182,16 @@
 | 5679 | `FinancesScreen.AuctionChart.FACE_AT_TOP` | `1.4` | The share of the face the chart's top stands at: the plot runs from nothing to this many faces. |
 | 5911 | `FinancesScreen.DEFAULT_INFO` | `"Walking away from every dollar the city owes abroad.The gain is immediate an...` | The default page's (i). |
 | 6106 | `FinancesScreen.M2_INFO` | `"M2 is the bank's deposits - the households', the businesses' and the world's...` | M2's (i): the spec's T69. |
-| 6218 | `FinancesScreen.NO_BONDS` | `"None outstanding.A business sells a bond when the book would take it for no ...` | No bond outstanding: the spec's T70. |
-| 6223 | `FinancesScreen.PRICES_INFO` | `"The price is per 100 of face, at the last trade on its book; * where it has ...` | The prices' (i): the spec's T71. |
-| 6228 | `FinancesScreen.BOOKS_INFO` | `"Everybody posts buy and sell orders at prices, and an order fills only when ...` | The order books' (i): the spec's T74. |
-| 6236 | `FinancesScreen.BOND_HOLDERS` | `{ "households", "the bank", "companies", "the world", "the city's fund" }` | The bonds' holders, in a bar's order: the households, the bank, the companies, the world, the city's fund. |
-| 6238 | `FinancesScreen.BOND_HOLDER_COLOURS` | `{ Palette.PEOPLE, Palette.MONEY, Palette.BUSINESS, Palette.ORE, Palette.MONEY...` | ...and their colours on it. |
-| 6288 | `FinancesScreen.EVERY_BOND` | `"bonds:each"` | The key under which every bond is a row of its own, by when it falls due. |
-| 6291 | `FinancesScreen.ISSUES_BY` | `{ "By business", "By due date" }` | How the issues are laid, as the switch has them. |
-| 6335 | `FinancesScreen.ISSUERS_NAMED` | `6` | How many of the market's businesses the panel names. |
-| 6424 | `FinancesScreen.DEPTH_INFO` | `"What rests on the book after the month's step: a bid under every ask, since ...` | A bond's book's (i): the spec's T75, T77 and T78. |
-| 6473 | `FinancesScreen.PICKS` | `10, PICKS_NARROW = 6` | How many bonds the picker lists before a word is typed, and how many the panel lists of those a word finds. |
+| 6219 | `FinancesScreen.NO_BONDS` | `"None outstanding.A business sells a bond when the book would take it for no ...` | No bond outstanding: the spec's T70. |
+| 6224 | `FinancesScreen.PRICES_INFO` | `"The price is per 100 of face, at the last trade on its book; * where it has ...` | The prices' (i): the spec's T71. |
+| 6229 | `FinancesScreen.BOOKS_INFO` | `"Everybody posts buy and sell orders at prices, and an order fills only when ...` | The order books' (i): the spec's T74. |
+| 6237 | `FinancesScreen.BOND_HOLDERS` | `{ "households", "the bank", "companies", "the world", "the city's fund" }` | The bonds' holders, in a bar's order: the households, the bank, the companies, the world, the city's fund. |
+| 6239 | `FinancesScreen.BOND_HOLDER_COLOURS` | `{ Palette.PEOPLE, Palette.MONEY, Palette.BUSINESS, Palette.ORE, Palette.MONEY...` | ...and their colours on it. |
+| 6289 | `FinancesScreen.EVERY_BOND` | `"bonds:each"` | The key under which every bond is a row of its own, by when it falls due. |
+| 6292 | `FinancesScreen.ISSUES_BY` | `{ "By business", "By due date" }` | How the issues are laid, as the switch has them. |
+| 6336 | `FinancesScreen.ISSUERS_NAMED` | `6` | How many of the market's businesses the panel names. |
+| 6425 | `FinancesScreen.DEPTH_INFO` | `"What rests on the book after the month's step: a bid under every ask, since ...` | A bond's book's (i): the spec's T75, T77 and T78. |
+| 6474 | `FinancesScreen.PICKS` | `10, PICKS_NARROW = 6` | How many bonds the picker lists before a word is typed, and how many the panel lists of those a word finds. |
 
 ## Fields (state)
 
@@ -262,15 +262,15 @@
 | 5684 | `private Reading picture` |  |
 | 5685 | `private double pictureWidth` |  |
 | 5686 | `private final Tooltip stopTip` |  |
-| 6285 | `String bondAsked` | The words the bond market's boxes were asked for: a bond by its issuer, its number, its year (UX11). |
-| 6421 | `int bookBondId` | The bond whose book is open, by its number; the largest one when it has gone. |
-| 6599 | `double fundAsk` | What the player's hand is asking to pay into the fund or draw out of it, on Rules & cash (FundScreen.moveCard()). |
+| 6286 | `String bondAsked` | The words the bond market's boxes were asked for: a bond by its issuer, its number, its year (UX11). |
+| 6422 | `int bookBondId` | The bond whose book is open, by its number; the largest one when it has gone. |
+| 6600 | `double fundAsk` | What the player's hand is asking to pay into the fund or draw out of it, on Rules & cash (FundScreen.moveCard()). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 58 | 6639 | **type** `final class FinancesScreen` | The Finances tab: what the city owes and when it falls due, what its paper costs and who holds it, why its money costs what it does, every piece and what it would cost to retire, borrowing at home and abroad, the mone... |
+| 58 | 6640 | **type** `final class FinancesScreen` | The Finances tab: what the city owes and when it falls due, what its paper costs and who holds it, why its money costs what it does, every piece and what it would cost to retire, borrowing at home and abroad, the mone... |
 | 63 | 9 | `FinancesScreen(UserInterface ui)` |  |
 | 80 | 1 | `boolean narrow()` | Whether the page is drawn in the panel rather than on the wide sheet (UX11): the frame's to say, asked at each draw. |
 | 86 | 3 | `void forget()` | Every node is made new at the next draw - the pictures on the pages with them: another city opened (UserInterface.anotherCity()). |
@@ -705,7 +705,7 @@
 | 5921 | 5 | `void showForeignDefaultMenu()` | Asking twice, with the bill written out: "Finances › Default abroad" (0.7.32, the spec's D14), two equal cards in the same type, "Keep paying" first. |
 | 5928 | 34 | `void drawForeignDefault()` | The default page itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs kept and built new. |
 
-### MONEY (0.7.0; redrawn 0.7.32) (lines 5963-6197)
+### MONEY (0.7.0; redrawn 0.7.32) (lines 5963-6198)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -717,36 +717,36 @@
 | 6139 | 28 | `VBox thisMonthCard(CentralBank cb)` | THIS MONTH: the money made and the money destroyed, each a bar of its parts on one scale, and what M0 moved by. |
 | 6169 | 3 | `VBox smallChart(String title, HistorySave h, String[] keys, String[] names, String[] colours)` | History's money series as a small chart without the controls, on the last ten years (ChartModel.DEFAULT_RANGE) or the whole history while it is younger - TimeChart, as Government's Output draws it. |
 | 6174 | 3 | `VBox smallChart(String title, HistorySave h, String[] keys, String[] names, String[] colours, String unit)` | ...in another of History's units ("percent" for a rate or a trust; CBK1's central bank History page): its figures and its axis in that unit's own words. |
-| 6179 | 18 | `VBox smallChart(String title, HistorySave h, String[] keys, String[] names, String[] colours, String unit, double width, double...` | ...at a size of its own: the panel's Money page draws it a card's width across (UX11). |
+| 6179 | 19 | `VBox smallChart(String title, HistorySave h, String[] keys, String[] names, String[] colours, String unit, double width, double...` | ...at a size of its own: the panel's Money page draws it a card's width across (UX11). |
 
-### THE BOND MARKET (0.7.12; redrawn 0.7.32) (lines 6198-6586)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 6213 | 3 | `static String per100(double price)` | A bond's price, per 100 of face. |
-| 6241 | 16 | `Node holdersBar(double[] held, double band, boolean key)` | A holders bar over five amounts, each keyed when `key` is set. |
-| 6258 | 25 | `void bondMarketPage(VBox page)` |  |
-| 6294 | 8 | `private javafx.scene.control.TextField bondBox(double wide, java.util.function.Supplier<SheetTable.Sheet> found)` | The box a bond is found with; Enter opens the first of those it has found (`found`: the table it is over). |
-| 6304 | 16 | `private VBox issuesCard(Game g)` | EVERY ISSUE as a table (UX11, mockup 3): a business a row that opens to its bonds, or every bond by its date, found by a word, the market's totals under them. |
-| 6322 | 4 | `private void foldRow(String key)` | A row that opens pressed: open, or shut again. |
-| 6328 | 5 | `void openBondBook(int id)` | A bond's book opened from a table. |
-| 6338 | 13 | `private VBox issuersCard(Game g, BondMarket market)` | THE LARGEST ISSUERS in the panel, and the way to the whole table. |
-| 6352 | 22 | `private HBox issuerRow(BondMarket.Issuer is)` |  |
-| 6376 | 27 | `VBox bondMonthCard(BondMarket market)` | THIS MONTH on the bond market: sold, coupons, repaid, written off, and the last issue. |
-| 6405 | 14 | `VBox orderBooksCard(BondMarket market)` | THE ORDER BOOKS, last month: offered for sale, how much of it sold, and how many sellers waited. |
-| 6429 | 32 | `void bondBookPage(VBox page)` |  |
-| 6463 | 8 | `CorporateBond openBond()` | The bond whose book is open: the one picked, or the largest when it has gone; null with none out. |
-| 6476 | 18 | `private VBox pickCard(Game g, CorporateBond b)` | THE BOND: the one on show, and a box and a table to pick another from (UX11; twelve chips of 173 until then). |
-| 6496 | 27 | `Node depthChart(OrderBook book, CorporateBond b, int month)` | The book's depth: a row a price level, the asks over the bids, best nearest the middle; bids drawn leftward, asks rightward, face as length. |
-| 6525 | 27 | `Node depthRow(OrderBook.Level l, boolean bid, double most, CorporateBond b, int month)` | One price level of the depth chart. |
-| 6554 | 32 | `Node levelGrids(OrderBook book, CorporateBond b, int month)` | The old page's bid and ask tables, in the fold. |
-
-### THE CITY'S FUND (0.7.14; redrawn 0.7.32; its own class since 0.7.39) (lines 6587-6600)
-
-### THE DEBT RESULT (lines 6601-6696)
+### THE BOND MARKET (0.7.12; redrawn 0.7.32) (lines 6199-6587)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 6620 | 6 | `void showDebtResultMenu(DebtQuote quote, boolean foreign, String money, String summary, String moved)` | Shows the terms the player just agreed to: the quote booked as a receipt, and the ladder with it on the books; or what the booking said when nothing was booked. |
-| 6628 | 68 | `void drawDebtResult(DebtQuote quote, boolean foreign, String money, String summary, String moved)` | The receipt itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs kept and built new. |
+| 6214 | 3 | `static String per100(double price)` | A bond's price, per 100 of face. |
+| 6242 | 16 | `Node holdersBar(double[] held, double band, boolean key)` | A holders bar over five amounts, each keyed when `key` is set. |
+| 6259 | 25 | `void bondMarketPage(VBox page)` |  |
+| 6295 | 8 | `private javafx.scene.control.TextField bondBox(double wide, java.util.function.Supplier<SheetTable.Sheet> found)` | The box a bond is found with; Enter opens the first of those it has found (`found`: the table it is over). |
+| 6305 | 16 | `private VBox issuesCard(Game g)` | EVERY ISSUE as a table (UX11, mockup 3): a business a row that opens to its bonds, or every bond by its date, found by a word, the market's totals under them. |
+| 6323 | 4 | `private void foldRow(String key)` | A row that opens pressed: open, or shut again. |
+| 6329 | 5 | `void openBondBook(int id)` | A bond's book opened from a table. |
+| 6339 | 13 | `private VBox issuersCard(Game g, BondMarket market)` | THE LARGEST ISSUERS in the panel, and the way to the whole table. |
+| 6353 | 22 | `private HBox issuerRow(BondMarket.Issuer is)` |  |
+| 6377 | 27 | `VBox bondMonthCard(BondMarket market)` | THIS MONTH on the bond market: sold, coupons, repaid, written off, and the last issue. |
+| 6406 | 14 | `VBox orderBooksCard(BondMarket market)` | THE ORDER BOOKS, last month: offered for sale, how much of it sold, and how many sellers waited. |
+| 6430 | 32 | `void bondBookPage(VBox page)` |  |
+| 6464 | 8 | `CorporateBond openBond()` | The bond whose book is open: the one picked, or the largest when it has gone; null with none out. |
+| 6477 | 18 | `private VBox pickCard(Game g, CorporateBond b)` | THE BOND: the one on show, and a box and a table to pick another from (UX11; twelve chips of 173 until then). |
+| 6497 | 27 | `Node depthChart(OrderBook book, CorporateBond b, int month)` | The book's depth: a row a price level, the asks over the bids, best nearest the middle; bids drawn leftward, asks rightward, face as length. |
+| 6526 | 27 | `Node depthRow(OrderBook.Level l, boolean bid, double most, CorporateBond b, int month)` | One price level of the depth chart. |
+| 6555 | 32 | `Node levelGrids(OrderBook book, CorporateBond b, int month)` | The old page's bid and ask tables, in the fold. |
+
+### THE CITY'S FUND (0.7.14; redrawn 0.7.32; its own class since 0.7.39) (lines 6588-6601)
+
+### THE DEBT RESULT (lines 6602-6697)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 6621 | 6 | `void showDebtResultMenu(DebtQuote quote, boolean foreign, String money, String summary, String moved)` | Shows the terms the player just agreed to: the quote booked as a receipt, and the ladder with it on the books; or what the booking said when nothing was booked. |
+| 6629 | 68 | `void drawDebtResult(DebtQuote quote, boolean foreign, String money, String summary, String moved)` | The receipt itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs kept and built new. |
 
