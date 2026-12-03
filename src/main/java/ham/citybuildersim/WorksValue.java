@@ -684,7 +684,7 @@ public final class WorksValue {
         return completionSchedule(g, pendingLoads(g));
     }
 
-    private record PendingWork(long units, double first, double interval, boolean rushed) { }
+    private record PendingWork(long units, double first, double interval, boolean nonlinear) { }
 
     /** The same queue-aware unit quotes the automatic completion deadline reads. */
     private static Map<BuildingsTemplate, PendingWork> completionSchedule(Game g,
@@ -697,7 +697,7 @@ public final class WorksValue {
             double first = bm.siteUnitMonths(t, 1, output);
             double second = e.getValue() > 1 ? bm.siteUnitMonths(t, 2, output) : first;
             schedule.put(t, new PendingWork(e.getValue(), first, second - first,
-                    bm.getControl().isRushed(ConstructionControl.keyOf(t))));
+                    bm.getControl().isRushed(ConstructionControl.keyOf(t)) || t.buildMonths() > 0));
         }
         return schedule;
     }
@@ -733,7 +733,7 @@ public final class WorksValue {
             double first = quote.applyAsDouble(t, 1L);
             double second = e.getValue() > 1 ? quote.applyAsDouble(t, 2L) : first;
             schedule.put(t, new PendingWork(e.getValue(), first, second - first,
-                    bm.getControl().isRushed(key) || bm.getControl().abroadOf(key) != null));
+                    bm.getControl().isRushed(key) || bm.getControl().abroadOf(key) != null || t.buildMonths() > 0));
         }
         return completedAt(g, schedule, Double.isFinite(months) ? Math.max(0, months) : 0, quote);
     }
@@ -795,7 +795,7 @@ public final class WorksValue {
             if (p.units() <= 0) finished = p.units();
             else if (Double.isFinite(p.first()) && months >= p.first()) {
                 if (p.units() == 1) finished = 1;
-                else if (!p.rushed() && p.interval() > 0)
+                else if (!p.nonlinear() && p.interval() > 0)
                     finished = (long) Math.min(p.units(), 1 + Math.floor((months - p.first()) / p.interval()));
                 else {
                     long lo = 0, hi = p.units() + 1;
