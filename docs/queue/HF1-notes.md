@@ -41,12 +41,17 @@ finding 16), **DRC1** (docs/queue/HO1-notes.md, "The merge of bundle C", 3) and 
   says so line by line. Nothing is created or lost: the row's total is the split's total.
 - The housing bid (REV-HF1 P1, 12-03): `Game.clearTypedHousing`'s income for a working cell priced every grown-up at a
   full net wage, and `strikeHousingBudgets` takes that figure whenever it is finite, so the split above never reached a
-  working cell in play: since HF1 put the out of work at the tables (107 of 131 in DeathRecordCheck's town), their
+  working cell in play: since HF1 put the out of work at the tables (107 of 131 in DeathRecordCheck's town, before the mend), their
   families bid on a wage nobody was paid, and a layoff no longer lowered what the families could pay for a home (rents,
   and `cardMinimumAt` off the same income, read a slump as full employment). Since the mend the bid is the statement's
   figure: the tier's net wage on the earners (`1 - outOfWorkAtTable(shape)` of the grown-ups) and, on each at the table,
   the EI the tier's row is paid by the out of work at its tables (`Game.housingIncomeOf`). This moves the trace: a
-  layoff lowers the bid, as it did on main when the laid off left their families.
+  layoff lowers the bid, as it did on main when the laid off left their families. Measured on DeathRecordCheck's
+  played town (600 Houses, six bakeries), month by month on both bids (target/mut/probe-*.txt): the same to month 24,
+  through its first slump; then, with the families past EI bidding on what they have, it recovers (posts open from
+  month 30, 199 in month 39) and stands at 2,691 people and 130 out of work at month 60, where on the old bid it stayed
+  at 1,249 and 362, no posts opening. That is the town of "the layoff beside its twin", so its wave is read on a town
+  twice the size: the wave's end restated (The checks restated).
 - The landlords' plan (`HousingMarket.forecast`, REV-HF1 P3): `workers` counts a working cell's grown-ups, now with the
   out of work at its tables, so the posts left for newcomers (jobs less workers) are fewer by them and the incoming
   households the landlords plan for fall with them. Kept, and said in the code: the town's own out of work take a post
