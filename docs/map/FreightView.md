@@ -1,4 +1,4 @@
-# FreightView.java - 513 lines · 30 methods · 1 constants · model
+# FreightView.java - 529 lines · 30 methods · 2 constants · model
 
 `ham/citybuildersim/FreightView.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -48,7 +48,7 @@
 > 
 > Pure: it reads the city and changes nothing.
 
-**Uses:** [Ports](Ports.md) (11), [Haulage](Haulage.md) (10), [Freight](Freight.md) (9), [Good](Good.md) (8), [Game](Game.md) (6), [PortDivision](PortDivision.md) (6), [BuildingManager](BuildingManager.md) (3), [InfrastructureManager](InfrastructureManager.md) (3), [Sector](Sector.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [Traffic](Traffic.md) (2), [BoatSchedule](BoatSchedule.md) (1), [Recipe](Recipe.md) (1), [GoodsMarket](GoodsMarket.md) (1)
+**Uses:** [Ports](Ports.md) (11), [Haulage](Haulage.md) (11), [Freight](Freight.md) (9), [Good](Good.md) (8), [Shipper](Shipper.md) (7), [PortDivision](PortDivision.md) (7), [Game](Game.md) (6), [BuildingManager](BuildingManager.md) (3), [InfrastructureManager](InfrastructureManager.md) (3), [Sector](Sector.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [Traffic](Traffic.md) (2), [BoatSchedule](BoatSchedule.md) (1), [ServicesManager](ServicesManager.md) (1), [Recipe](Recipe.md) (1), [GoodsMarket](GoodsMarket.md) (1)
 
 **Used by (10):** [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [FreightViewCheck](FreightViewCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [PanelPagesCheck](PanelPagesCheck.md), [SectorScreen](SectorScreen.md), [TradeBandCheck](TradeBandCheck.md), [TradeScreen](TradeScreen.md)
 
@@ -58,8 +58,8 @@
 |---:|---|
 | 63 | THE VOCABULARY |
 | 119 | THE RECORDS |
-| 248 | THE VIEW |
-| 367 | THE WORKS' STRIP: HOW ITS TONNES MOVE (board 3) |
+| 254 | THE VIEW |
+| 383 | THE WORKS' STRIP: HOW ITS TONNES MOVE (board 3) |
 
 ## Enum constants
 
@@ -83,7 +83,8 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 246 | `FreightView.RAIL_BILLED_AS` | `"Rail freight"` | The line the railway's bill is raised under on a shipper's input rows (Freight.haul()). |
+| 246 | `FreightView.PLANTS` | `"Power plants"` | The shipper row of the power plants' fuel (PFR1; UtilitiesHandler.getFuelFreightBy()): the haul bills it beside the sectors, so the list foots to the divisions' bills. |
+| 252 | `FreightView.RAIL_BILLED_AS` | `"Rail freight"` | The line the railway's bill is raised under on a shipper's input rows (Freight.haul()). |
 
 ## Fields (state)
 
@@ -99,7 +100,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 59 | 455 | **type** `public final class FreightView` | The Freight sector's divisions as the screens draw them (batch FR4; docs/studies/spec-freight-and-infrastructure.md 6): the city's freight this month in legs, and the Haulage, Rail and Ports pages with each division's... |
+| 59 | 471 | **type** `public final class FreightView` | The Freight sector's divisions as the screens draw them (batch FR4; docs/studies/spec-freight-and-infrastructure.md 6): the city's freight this month in legs, and the Haulage, Rail and Ports pages with each division's... |
 | 61 | 1 | `private FreightView()` |  |
 
 ### THE VOCABULARY (lines 63-118)
@@ -119,7 +120,7 @@
 | 113 | 1 | `public Division door()` _(in FreightView.Mode)_ | The division a bar of this mode opens; ALL for a bar with no door (the world's lorries are nobody's here). |
 | 117 | 1 | **type** `public enum Unit` | How a quote is stated: a price a tonne in the city's money, or a share of what a lorry charges. |
 
-### THE RECORDS (lines 119-247)
+### THE RECORDS (lines 119-253)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -138,33 +139,33 @@
 | 230 | 1 | `public boolean listed()` _(in FreightView.PortsPage)_ | Whether any kind is listed: a terminal standing or on site, or a tonne or a bill in the month. |
 | 233 | 1 | `public boolean inUse()` _(in FreightView.PortsPage)_ | ...and whether any has a row of the month's table. |
 | 236 | 1 | `public double onSite()` _(in FreightView.PortsPage)_ | The tonnes a month on site, all kinds. |
-| 240 | 1 | **type** `public record Shipper(String sector, double haulage, double rail, double handling, double total)` | A shipper billed in the month: what each division charged it (Haulage's, the railway's, the quay's handling) and the sum. |
-| 243 | 1 | **type** `public record View(Legs legs, HaulagePage haulage, RailPage rail, PortsPage ports, List<Shipper> shippers, ...` | The whole of it: the legs, the three pages, the shippers billed (largest bill first) and the three divisions' bills together. |
+| 240 | 1 | **type** `public record Shipper(String sector, double haulage, double rail, double handling, double total)` | A shipper billed in the month: what each division charged it (Haulage's, the railway's, the quay's handling) and the sum; `sector` is its sector's key, or PLANTS for the power plants' fuel. |
+| 249 | 1 | **type** `public record View(Legs legs, HaulagePage haulage, RailPage rail, PortsPage ports, List<Shipper> shippers, ...` | The whole of it: the legs, the three pages, the shippers billed (largest bill first) and the three divisions' bills together. |
 
-### THE VIEW (lines 248-366)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 253 | 10 | `public static View of(Game game)` | The month billed, from the game's Freight sector, its ports and its buildings. |
-| 265 | 15 | `static Legs legs(Freight fr, Ports ports)` | The legs: the boundary's tonnes by mode (the lorries' are what the railway and the ships did not take), the city leg's by the trucks and the sidings. |
-| 281 | 3 | `private static Row row(Leg leg, Mode mode, double tonnes)` |  |
-| 285 | 13 | `static HaulagePage haulagePage(Freight fr, BuildingManager buildings)` |  |
-| 299 | 12 | `static RailPage railPage(Freight fr, Ports ports)` |  |
-| 312 | 37 | `static PortsPage portsPage(Game game, Freight fr, Ports ports, BuildingManager buildings)` |  |
-| 351 | 15 | `static List<Shipper> shippers(Game game, Freight fr)` | The shippers billed, largest bill first (the sector order breaking ties): each sector's three lines of the month, those with nothing billed left out. |
-
-### THE WORKS' STRIP: HOW ITS TONNES MOVE (board 3) (lines 367-513)
+### THE VIEW (lines 254-382)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 378 | 26 | **type** `public record Tonnes(String sector, boolean moved, List<Haulage.Move> lines, double crossed, double rail, d...` | One sector's tonnes in the month billed, as its Operations page draws them under the flow card. |
-| 406 | 4 | `private static Tonnes none(String sector, double quote, double homeShare, double standing)` | The all-zero strip: no sector, Freight itself (it bills, it is not billed), or a sector that moved nothing. |
-| 415 | 30 | `public static Tonnes tonnesOf(Game game, Sector sector)` | A sector's tonnes of the month billed: the tally Haulage struck at the haul, the statement's freight lines and the siding's saving. |
-| 447 | 1 | **type** `public record PlantLine(Good good, boolean made, double tonnes)` | One BULK good a building makes or uses, tonnes a month at nameplate. |
-| 450 | 1 | **type** `public record Plan(double truckTonnes, double sidingTonnes, double trucks, double drivers, double haulage)` | One way of moving a building's tonnes: those the trucks carry and the siding does, the trucks and drivers that takes (Haulage.tonnesATruck(), driverPostsATruck()), and a month of haulage at the quote. |
-| 458 | 2 | **type** `public record Plant(String building, List<PlantLine> lines, double tonnes, double quote, double relief, Pla...` | A building's city legs at nameplate, before and after a siding (spec 3.6, the Pelletising Plant): every tonne of the BULK goods it makes and uses (Freight.bulkTonnesOf()) a city leg, carried all by truck, or with a si... |
-| 462 | 18 | `public static Plant plantOf(Game game, BuildingsTemplate t)` | A building's legs at nameplate, at Haulage's quote in force (the estimate before a month struck one): all by truck, and with a siding. |
-| 481 | 4 | `private static Plan plan(Haulage haulage, double truckTonnes, double sidingTonnes, double quote)` |  |
-| 491 | 17 | `public static java.util.Set<Good> inPlay(Game game)` | The goods this city can move in its era (UX9): those a building it knows makes or uses by a recipe it knows this month, and those that crossed its boundary last month. |
-| 510 | 3 | `private static double fin(double v)` | A finite figure: NaN and infinity read 0, so no page ever draws or divides by one. |
+| 259 | 10 | `public static View of(Game game)` | The month billed, from the game's Freight sector, its ports and its buildings. |
+| 271 | 15 | `static Legs legs(Freight fr, Ports ports)` | The legs: the boundary's tonnes by mode (the lorries' are what the railway and the ships did not take), the city leg's by the trucks and the sidings. |
+| 287 | 3 | `private static Row row(Leg leg, Mode mode, double tonnes)` |  |
+| 291 | 13 | `static HaulagePage haulagePage(Freight fr, BuildingManager buildings)` |  |
+| 305 | 12 | `static RailPage railPage(Freight fr, Ports ports)` |  |
+| 318 | 37 | `static PortsPage portsPage(Game game, Freight fr, Ports ports, BuildingManager buildings)` |  |
+| 357 | 25 | `static List<Shipper> shippers(Game game, Freight fr)` | The shippers billed, largest bill first (the sector order breaking ties): each sector's three lines of the month and the power plants' fuel's (PFR1), those with nothing billed left out. |
+
+### THE WORKS' STRIP: HOW ITS TONNES MOVE (board 3) (lines 383-529)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 394 | 26 | **type** `public record Tonnes(String sector, boolean moved, List<Haulage.Move> lines, double crossed, double rail, d...` | One sector's tonnes in the month billed, as its Operations page draws them under the flow card. |
+| 422 | 4 | `private static Tonnes none(String sector, double quote, double homeShare, double standing)` | The all-zero strip: no sector, Freight itself (it bills, it is not billed), or a sector that moved nothing. |
+| 431 | 30 | `public static Tonnes tonnesOf(Game game, Sector sector)` | A sector's tonnes of the month billed: the tally Haulage struck at the haul, the statement's freight lines and the siding's saving. |
+| 463 | 1 | **type** `public record PlantLine(Good good, boolean made, double tonnes)` | One BULK good a building makes or uses, tonnes a month at nameplate. |
+| 466 | 1 | **type** `public record Plan(double truckTonnes, double sidingTonnes, double trucks, double drivers, double haulage)` | One way of moving a building's tonnes: those the trucks carry and the siding does, the trucks and drivers that takes (Haulage.tonnesATruck(), driverPostsATruck()), and a month of haulage at the quote. |
+| 474 | 2 | **type** `public record Plant(String building, List<PlantLine> lines, double tonnes, double quote, double relief, Pla...` | A building's city legs at nameplate, before and after a siding (spec 3.6, the Pelletising Plant): every tonne of the BULK goods it makes and uses (Freight.bulkTonnesOf()) a city leg, carried all by truck, or with a si... |
+| 478 | 18 | `public static Plant plantOf(Game game, BuildingsTemplate t)` | A building's legs at nameplate, at Haulage's quote in force (the estimate before a month struck one): all by truck, and with a siding. |
+| 497 | 4 | `private static Plan plan(Haulage haulage, double truckTonnes, double sidingTonnes, double quote)` |  |
+| 507 | 17 | `public static java.util.Set<Good> inPlay(Game game)` | The goods this city can move in its era (UX9): those a building it knows makes or uses by a recipe it knows this month, and those that crossed its boundary last month. |
+| 526 | 3 | `private static double fin(double v)` | A finite figure: NaN and infinity read 0, so no page ever draws or divides by one. |
 

@@ -51,9 +51,9 @@
 > moved; closeMonth() straight after, while the tally of the month billed and
 > the class crude went in are still the ones that month was billed with.
 
-**Uses:** [Ports](Ports.md) (28), [Freight](Freight.md) (4), [Game](Game.md) (2), [Sector](Sector.md) (2), [TaxPolicy](TaxPolicy.md) (1), [BuildingManager](BuildingManager.md) (1)
+**Uses:** [Ports](Ports.md) (28), [Freight](Freight.md) (4), [Game](Game.md) (2), [Shipper](Shipper.md) (2), [TaxPolicy](TaxPolicy.md) (1), [BuildingManager](BuildingManager.md) (1)
 
-**Used by (12):** [BuildAdvice](BuildAdvice.md), [Freight](Freight.md), [FreightView](FreightView.md), [FreightViewCheck](FreightViewCheck.md), [LandlordPortCheck](LandlordPortCheck.md), [LongPlaytest](LongPlaytest.md), [PanelPagesCheck](PanelPagesCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [SectorScreen](SectorScreen.md), [TradeBand](TradeBand.md)
+**Used by (13):** [BuildAdvice](BuildAdvice.md), [Freight](Freight.md), [FreightView](FreightView.md), [FreightViewCheck](FreightViewCheck.md), [LandlordPortCheck](LandlordPortCheck.md), [LongPlaytest](LongPlaytest.md), [PanelPagesCheck](PanelPagesCheck.md), [PlantFreightCheck](PlantFreightCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [SectorScreen](SectorScreen.md), [TradeBand](TradeBand.md)
 
 ## Sections
 
@@ -114,7 +114,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 203 | 39 | `void billMonth(Map<Sector, double[]> seaOf, Ports ports)` | Step 1 of the month: bills last month's sea tonnes, sector by sector, and pays the city its dues on them. |
+| 203 | 39 | `void billMonth(Map<? extends Shipper, double[]> seaOf, Ports ports)` | Step 1 of the month: bills last month's sea tonnes, sector by sector, and pays the city its dues on them. |
 | 252 | 15 | `void closeMonth(Ports ports)` | Straight after the bill: the rule, per kind. |
 | 269 | 3 | `private static double boundaryOf(Ports ports, Ports.Cargo kind)` | What crossed of a kind that could go by sea, the month billed: the tightness the berths are measured against (Ports.carriable()). |
 
