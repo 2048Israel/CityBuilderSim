@@ -2420,7 +2420,6 @@ public final class KeptBench {
             s.pinnedStats.clear();
             s.pinnedStats.addAll(pins);
             s.panel.leaveCity();
-            s.placing.stop();
             if (!pins.isEmpty()) s.panel.picked = pins.iterator().next();
         });
     }

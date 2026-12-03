@@ -1,8 +1,8 @@
-# gate of Merge batch/HO4: the credit levers on Policy (after HO1): the card's rate cap and minimum, the stress test's add-on, GDS and TDS, the minimum down payment, the amortization, and LP1's retention; for R6-G-P (2026-11-20): L9 the mortgage stress test enters `research.json` here, 0.9.262
+# gate of Merge batch/UX18: after UX14 and MWT2, before UX16: placing on the map goes (Jerus, 12-02: "get rid of it and remove the option to place it on the map"): the card's Place on the map, PlaceGhost and the ghost's machinery retire; the Build button orders where the map puts it, "Build n · $X"; no model change, traces byte-identical, 0.9.264
 # date: 2026-12-03
 # earth-2.bin: named
 # nightly: 2026-12-03 03:48 0.9.260 56ac9503d 4,000 months: RED, exit 1 in 666 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-03-56ac9503d-3SMYLcza
-# suite: 288 harnesses run in 2791s: 277 passed, 11 failed
+# suite: 281 harnesses run in 2668s: 270 passed, 11 failed
 HousingDoorCheck | exit 1
 HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
 HousingDoorCheck | HousingDoorCheck: 1 FAILED
@@ -58,5 +58,5 @@ GroundSkipCheck | exit 1
 GroundSkipCheck | ...and places nothing: the landlords are still held for land FAIL
 GroundSkipCheck | 1 FAILED
 CopperRefiningCheck | exit 1
-CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  21 Rod Mills, 7.5 minutes
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  21 Rod Mills, 7.2 minutes
 CopperRefiningCheck | 1 FAILED

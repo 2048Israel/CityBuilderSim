@@ -721,6 +721,20 @@ adds its line here, not in `CLAUDE.md`.
                                    the finished years' tables for the history, an immutable snapshot
                                    published through a volatile for the screens (it is TradeLanes.Feed),
                                    and the save's State
+        TradeFoot.java             the partners' month against the balance of payments' month (batch TPF1,
+                                   built in MTI1, 2026-12-02): per side, PartnerTrade's month, what was
+                                   traded after the statements' strike, what the accounts took late of last
+                                   month, the services no nation is named for and the city's own goods in
+                                   both, against ForeignAccounts' month, the bridge to the cent. Read
+                                   between months; held by PartnersCheck 9 and LongPlaytest's TPF1 and
+                                   MTI1 section on the young town and the big city
+        SalesFoot.java             a sector's goods in the trade record against its books (batch CCB1, built
+                                   in MTI1, 2026-12-02): per side, the month's fills, Retail's resale the
+                                   markets never record (the pump, the homes' fuel), what was booked since
+                                   the strike and what the statement on show took late of last month's,
+                                   against the statement's goods, the bridge to the cent. Held by
+                                   SectorStatementCheck's CCB1 section and LongPlaytest's TPF1, MTI1 and
+                                   CCB1 section
         TradeLanes.java            the city's trade as routes on the map, without the toolkit (batch WN3,
                                    slice C; docs/studies/spec-nations.md 8, board 1): the partners over
                                    MIN_LANE as a tree of great-circle lanes from the city, a partner joining
@@ -1030,8 +1044,8 @@ adds its line here, not in `CLAUDE.md`.
                                    the Build tab's (UX7, 2026-12-01): BuildTiles.java (a category's page without drawing it - families,
                                    groups, a tile a building with the city's count told from the market's, marks, filters, sorts;
                                    BuildCardCheck 16), BuildPanel.java (the page in the panel: the categories, the tiles, the one card
-                                   at the foot), BuildCatalogue.java (the page opened wide: every kind in one sortable table) and
-                                   PlaceGhost.java (the kind being placed over the map: "fits" or why not, a click orders one), and
+                                   at the foot) and BuildCatalogue.java (the page opened wide: every kind in one sortable table); UX7's
+                                   placing on the map went in UX18 (2026-12-03): Build orders where the map puts it; and
                                    FoundingScreen.java (New city's page, 0.7.10, one panel since 0.7.21, two
                                    columns on the real Earth since 0.7.121 - its globe and the founding card,
                                    EarthSite's, the globe the map's own since 0.7.135 (GlobeFrame,

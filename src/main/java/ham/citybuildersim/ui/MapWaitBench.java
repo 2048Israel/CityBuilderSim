@@ -265,16 +265,6 @@ public final class MapWaitBench {
         return types;
     }
 
-    public String ghostProbe() throws Exception {
-        return fx(() -> {
-            MapFrame f = (MapFrame) get(map(), "big");
-            MapTiles t = (MapTiles) get(map(), "tiles");
-            long x = (long) Math.floor(f.plotX(f.width() / 2)), y = (long) Math.floor(f.plotY(f.height() / 2));
-            ((java.util.Map<?, ?>) get(t, "terrain")).clear();
-            return map().under(x, y, x + 2, y + 2, x, y);
-        });
-    }
-
     /** The handoff itself, with the reading and returning queues driven independently. */
     public static java.util.Map<String, Boolean> readLifecycle() throws Exception {
         java.util.Map<String, Boolean> checks = new java.util.LinkedHashMap<>();
