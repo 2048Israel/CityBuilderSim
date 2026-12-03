@@ -227,35 +227,18 @@ final class PeopleScreen {
     /** The page drawn in the panel: PanelPieces' head over its body. `landed`: a month landed while the page was watched. */
     private void drawPanelPage(boolean landed) {
         VBox column = PanelPieces.column();
-        javafx.scene.layout.GridPane figures = Kept.scope("figures", this::panelFigures);
-        column.getChildren().add(figures);
-        column.getChildren().add(Kept.scope("pyramid", this::pyramidCard));
+        // UX20: one head, the worst three alarms, six groups, and the care as one line (mockup 1 of UX19A).
+        VBox head = Kept.scope("head card", this::headCard);
+        column.getChildren().add(head);
+        column.getChildren().addAll(Kept.scope("alarms", this::alarmRows));
         Pieces.Waterfall[] grow = new Pieces.Waterfall[1];
-        VBox month = Kept.scope("month", () -> monthCard(grow));
-        monthCard = month;
-        column.getChildren().add(month);
-
-        column.getChildren().add(Kept.scope("why head", () -> PanelPieces.heading("WHY PEOPLE COME", WHY_INFO, "how big a city this good draws")));
-        column.getChildren().add(Kept.scope("bridge", this::bridgePanel));
-        List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
-        column.getChildren().add(Kept.scope("care head", () -> PanelPieces.heading("CARE", null, ui.servicesScreen.careScarceWords())));
-        for (CareType care : new CareType[] {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
-            column.getChildren().add(Kept.scope(care, () -> ui.servicesScreen.careRow(ui.servicesScreen.careWords(care, all))));
-        }
-        column.getChildren().add(Kept.scope("death", () -> ui.servicesScreen.careRow(ui.servicesScreen.deathWords(all))));
-        column.getChildren().addAll(Kept.scope("care alerts", this::careAlerts));
-
-        column.getChildren().add(Kept.scope("homes head", () -> PanelPieces.heading("HOMES AND HOUSEHOLDS", null, "who has a door, and who lives behind it")));
-        VBox homes = Kept.scope("homes", this::homesCard);
-        homesCard = homes;
-        column.getChildren().add(homes);
-        column.getChildren().add(Kept.scope("households", this::householdsCard));
-        column.getChildren().add(Kept.scope("outside head", () -> PanelPieces.heading("OUTSIDE THE FAMILIES", OUTSIDE_INFO, "nobody's household, and no wage")));
-        column.getChildren().addAll(Kept.scope("outside", this::outsideRow));
-        VBox work = Kept.scope("work", this::workCard);
-        workCard = work;
-        column.getChildren().add(Kept.scope("work head", () -> PanelPieces.heading("WORK", null, "is there work, and who can do it")));
-        column.getChildren().add(work);
+        column.getChildren().add(Kept.scope("who", this::whoGroup));
+        column.getChildren().add(Kept.scope("month", this::monthGroup));
+        column.getChildren().add(Kept.scope("why", this::whyGroup));
+        column.getChildren().add(Kept.scope("homes", this::homesGroup));
+        column.getChildren().add(Kept.scope("work", this::workGroup));
+        column.getChildren().add(Kept.scope("outside", this::outsideGroup));
+        column.getChildren().add(Kept.scope("care", this::careLine));
 
         javafx.scene.layout.FlowPane tabs = Kept.scope("pages", () -> PanelPieces.tabs(PANEL_PAGES, PANEL_PAGES[0], name -> {
             if (name.equals(PANEL_PAGES[1])) showHouseholdMenu();
@@ -263,7 +246,7 @@ final class PeopleScreen {
         javafx.scene.control.ScrollPane scroller = PanelPieces.body(ui, column);
         panelBody = scroller;
         ui.setPage(PanelPieces.page(PanelPieces.head(tabs), scroller));
-        settle(landed, figures, grow);
+        settle(landed, head, grow);
     }
 
     /** The page's two moving parts as the month turns: the headcount counts and the bars grow on a month that landed, and a count still running is stopped otherwise. */
@@ -287,59 +270,51 @@ final class PeopleScreen {
         page.getChildren().add(Kept.scope("head", () -> pageHead("People", Palette.PEOPLE, null, null, STILL_FAKED,
                 pageChips(true))));
 
-        VBox vitals = Kept.scope("vitals", this::vitals);
-        page.getChildren().add(vitals);
-
-        javafx.scene.layout.GridPane rowA = equalColumns(2, TILE_GAP);
+        // UX20: the same head, alarms and six groups as the panel, the groups two across, each with the page's old card behind "details".
+        VBox head = Kept.scope("head card", this::headCard);
+        page.getChildren().add(head);
+        page.getChildren().addAll(Kept.scope("alarms", this::alarmRows));
         Pieces.Waterfall[] grow = new Pieces.Waterfall[1];
-        rowA.add(Kept.scope("pyramid", this::pyramidCard), 0, 0);
-        VBox month = Kept.scope("month", () -> monthCard(grow));
-        rowA.add(month, 1, 0);
-        monthCard = month;
-        page.getChildren().add(rowA);
-
-        // UX9: the care is Services' own four cards (one drawing of a served ring, with its words and its one build button).
-        List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
-        javafx.scene.layout.GridPane care = equalColumns(4, TILE_GAP);
-        int at = 0;
-        for (CareType kind : new CareType[] {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
-            care.add(Kept.scope(kind, () -> ui.servicesScreen.careCard(ui.servicesScreen.careWords(kind, all))), at++, 0);
-        }
-        care.add(Kept.scope("death", () -> ui.servicesScreen.careCard(ui.servicesScreen.deathWords(all))), at, 0);
-        page.getChildren().addAll(
-                Kept.scope("why head", () -> sectionHead("WHY PEOPLE COME", WHY_INFO, hint("how big a city this good draws"))),
-                Kept.scope("bridge", this::bridgeCard),
-                Kept.scope("care head", () -> sectionHead("CARE", ui.servicesScreen.careScarceNote())),
-                care);
-        page.getChildren().addAll(Kept.scope("care alerts", this::careAlerts));
-
-        javafx.scene.layout.GridPane rowD = Kept.grid();
-        rowD.setHgap(TILE_GAP);
-        rowD.setMaxWidth(Double.MAX_VALUE);
-        javafx.scene.layout.ColumnConstraints left = new javafx.scene.layout.ColumnConstraints();
-        left.setPercentWidth(33);
-        left.setFillWidth(true);
-        javafx.scene.layout.ColumnConstraints right = new javafx.scene.layout.ColumnConstraints();
-        right.setPercentWidth(67);
-        right.setFillWidth(true);
-        Kept.columns(rowD).addAll(left, right);
-        VBox homes = Kept.scope("homes", this::homesCard);
-        homesCard = homes;
-        rowD.add(homes, 0, 0);
-        rowD.add(Kept.scope("households", this::householdsCard), 1, 0);
-        page.getChildren().addAll(Kept.scope("homes head",
-                () -> sectionHead("HOMES AND HOUSEHOLDS", hint("who has a door, and who lives behind it"))), rowD);
-
-        page.getChildren().add(Kept.scope("outside head", () -> sectionHead("OUTSIDE THE FAMILIES", OUTSIDE_INFO,
-                hint("nobody's household, and no wage"))));
-        page.getChildren().addAll(Kept.scope("outside", this::outsideRow));
-
-        VBox work = Kept.scope("work", this::workCard);
-        workCard = work;
-        page.getChildren().addAll(Kept.scope("work head", () -> sectionHead("WORK", hint("is there work, and who can do it"))), work);
+        VBox left = Kept.column(Palette.GAP);
+        left.getChildren().addAll(
+                Kept.scope("who", this::whoGroup),
+                today("who", "the pyramid against a settled city's", this::pyramidCard),
+                Kept.scope("month", this::monthGroup),
+                today("month", "the month as a waterfall, and who came and who left", () -> {
+                    VBox month = monthCard(grow);
+                    monthCard = month;
+                    return month;
+                }),
+                Kept.scope("why", this::whyGroup),
+                today("why", "the draw as a bridge of boxes", this::bridgeCard));
+        VBox right = Kept.column(Palette.GAP);
+        right.getChildren().addAll(
+                Kept.scope("homes", this::homesGroup),
+                today("homes", "the homes' gauge, the households' treemap and every shape by pay tier", () -> {
+                    VBox homes = Kept.scope("homes card", this::homesCard);
+                    homesCard = homes;
+                    return Kept.column(Palette.GAP, homes, Kept.scope("households", this::householdsCard));
+                }),
+                Kept.scope("work", this::workGroup),
+                today("work", "the skill ladder, the licensed professions and every post in the city", () -> {
+                    VBox work = Kept.scope("work card", this::workCard);
+                    workCard = work;
+                    return work;
+                }),
+                Kept.scope("outside", this::outsideGroup),
+                today("outside", "the five tiles with their histories, the pool's month and the table by age",
+                        () -> Kept.column(Palette.GAP, Kept.scope("outside row", this::outsideRow).toArray(new javafx.scene.Node[0]))));
+        javafx.scene.layout.GridPane columns = equalColumns(2, Palette.GAP);
+        columns.add(left, 0, 0);
+        columns.add(right, 1, 0);
+        javafx.scene.layout.GridPane.setValignment(left, javafx.geometry.VPos.TOP);
+        javafx.scene.layout.GridPane.setValignment(right, javafx.geometry.VPos.TOP);
+        page.getChildren().add(columns);
+        page.getChildren().add(Kept.scope("care", this::careLine));
+        page.getChildren().add(today("vitals", "the seven figures the page's head had", this::vitals));
 
         ui.setPage(page);
-        settle(landed, vitals, grow);
+        settle(landed, head, grow);
     }
 
     /** How long the headcount counts and the month's bars grow when a month lands (Jerus's "fun": the number moves). */
@@ -374,6 +349,588 @@ final class PeopleScreen {
             + "· Arrivals copy the city's age mix, so a growing city imports its own dependency "
             + "ratio. Real migrants skew young.\n"
             + "· No multi-generational households, and couples share one tier.";
+
+    /* =====================================================================
+       THE PAGE AS SIX GROUPS (UX20, UX19A's mockup 1)
+
+       One head (who lives here, the month's move, the draw, four companions), the town's worst three alarms each with the door
+       that mends it, then six groups each with its icon - who lives here, this month, why they come, homes and households,
+       work, outside the families - and one line for the care, which is Services' Health's. The panel draws them one under
+       another; Wide draws the same groups two across, with the page's old cards behind "details" so that nothing the page
+       said is lost. What the page says is worked out here without a node (head(), alarms() and the word methods below), from
+       the model's getters; the drawing lays it out.
+       ===================================================================== */
+
+    /** The page's head (UX20): the headcount, the month's move with who came and who left, the sentence of the draw, and four companions as {label, figure, note}. */
+    record Head(String count, String move, String draw, List<String[]> companions) { }
+
+    Head head() {
+        PopulationCohorts cohorts = ui.game.getCohorts();
+        FamilyModel families = ui.game.getFamilies();
+        Month m = month(false);
+        double net = m.net();
+        String move = (net >= .5 ? "▲ " : net <= -.5 ? "▼ " : "") + flowText(Math.abs(net)) + " this month · "
+                + flowText(m.in()) + " came, " + flowText(m.out()) + " left";
+        Bridge b = bridge();
+        double gap = b.living() - b.draws();
+        String draw = !drawStruck() ? "The month's draw has not been struck yet."
+                : gap >= .5 ? "The city draws " + people(b.draws()) + ": " + people(gap) + " more live here than it draws."
+                : gap <= -.5 ? "The city draws " + people(b.draws()) + ": room for " + people(-gap) + " more."
+                : "The city draws " + people(b.draws()) + ", as many as live here.";
+        double total = cohorts.total();
+        // No model total counts the people outside the families: the adults outside, the children who live with them and the orphans are three getters, summed.
+        double outside = families.getOutsideAdults() + families.getOutsideDependantsTotal() + families.getOrphansTotal();
+        List<String[]> companions = List.of(
+                new String[] {"Working age", people(cohorts.workingAge()), total > 0 ? String.format("%.0f%%", cohorts.workingAge() / total * 100) : ""},
+                new String[] {"Households", people(families.totalHouseholds()), String.format("%.2f a home", families.averageHouseholdSize())},
+                new String[] {"Each 100 working", String.format("carry %.0f", cohorts.dependencyRatio()), ""},
+                new String[] {"Live outside a family", people(outside), ""});
+        return new Head(formatter.format(ui.game.getPopulationManager().getPopulation()), move, draw, companions);
+    }
+
+    /**
+     * One of the town's alarms (UX20): what it is (the kind keeps its nodes), its level (2 red, 1 amber), its icon and tone,
+     * the figure, its words, what lies behind it, and the door that mends it ("schools", "build", "death", "health", "books",
+     * or "who:" and an outside tile's name).
+     */
+    record Alarm(String kind, int level, String icon, String tone, String figure, String line, String why, String door) { }
+
+    /**
+     * The alarms the model's figures raise, the worst first: red before amber, and within a level in the order of harm -
+     * the dead unburied, an outbreak, the idle, the unhoused, the hungry, the doubled-up homes, the orphans, a full burial
+     * ground, death care filling, the sick. The page draws the first three; none is "Nothing needs you here".
+     */
+    List<Alarm> alarms() {
+        List<Alarm> out = new ArrayList<>();
+        PopulationManager pm = ui.game.getPopulationManager();
+        FamilyModel families = ui.game.getFamilies();
+        Healthcare service = ui.game.getHealthcare();
+        Health health = ui.game.getHealth();
+        if (service.isOverwhelmed()) {
+            out.add(new Alarm("unburied", 2, Icons.DEATH, Palette.BAD, people(service.getUnburied()), "lying unburied",
+                    String.format("adding %.0f points to the sick rate: build a cemetery or a crematorium", health.getUnburiedRate() * 100), "death"));
+        }
+        if (health.isOutbreak()) {
+            out.add(new Alarm("outbreak", 2, Icons.HEALTH, Palette.BAD, "Outbreak", String.format("month %d, %.1f%% off sick",
+                    Math.max(1, ui.game.getMonth() - health.getOutbreakStarted() + 1), health.getSickRate() * 100),
+                    "Services › Health says what drives it", "health"));
+        }
+        double jobless = pm.getUnemploymentRate();
+        int idle = CityNeeds.joblessLevel(jobless);
+        long unfilled = 0;
+        for (long v : pm.getJobVacancy()) unfilled += v;
+        if (idle > 0) {
+            String tone = BuildScreen.verdict(idle);
+            if (jobless >= OUT_OF_WORK_SHORT) {
+                out.add(new Alarm("idle", idle, Icons.BRIEFCASE, tone, String.format("%.1f%%", jobless * 100),
+                        "out of work: " + people(pm.getUnemployed()) + " with nothing to do", idleWhy(unfilled), "schools"));
+            } else {
+                out.add(new Alarm("idle", idle, Icons.BRIEFCASE, tone, people(unfilled), "posts stand empty: nobody is spare to take them",
+                        idleWhy(unfilled), "schools"));
+            }
+        }
+        double[] noDoor = unhousedByBand();
+        double unhoused = 0;
+        for (double v : noDoor) unhoused += v;
+        if (unhoused >= .5) {
+            out.add(new Alarm("nohome", 2, Icons.HOMES, Palette.BAD, people(unhoused), "with no home", byBand(noDoor), "who:No home"));
+        }
+        HouseholdBalance bal = ui.game.getHouseholdBalance();
+        String hungry = goingShortToneOf(bal);
+        if (bal.isHungerMeasured() && bal.getHungryPeople() >= .5 && (Palette.BAD.equals(hungry) || Palette.WARN.equals(hungry))) {
+            out.add(new Alarm("hunger", Palette.BAD.equals(hungry) ? 2 : 1, Icons.FOOD, hungry, String.format("%.1f%%", bal.getHungerRate() * 100),
+                    "going short of food", goingShortNote(), "books"));
+        }
+        Homes h = homes();
+        if (h.doubled() >= .5 || h.isShort()) {
+            String tone = h.housed() ? Palette.WARN : h.tone();
+            String why = (h.spare() < .5 ? "no spare home stands" : people(h.spare()) + " spare homes stand")
+                    + (h.onSite() < .5 ? " and none is on site" : " and " + people(h.onSite()) + " are on site");
+            out.add(new Alarm("homes", Palette.BAD.equals(tone) ? 2 : 1, Icons.HOMES, tone,
+                    h.isShort() ? people(-h.spare()) : people(h.doubled()),
+                    h.isShort() ? "households short of a door" : (isOne(h.doubled()) ? "household" : "households") + " doubled up, two to a home", why, "build"));
+        }
+        double orphans = families.getOrphansTotal();
+        if (orphans >= .5) {
+            ShortRow fed = orphansRow();
+            double[] orphanBands = new double[AgeBand.values().length];
+            for (AgeBand band : AgeBand.values()) orphanBands[band.ordinal()] = families.getOrphans(band);
+            out.add(new Alarm("orphans", 1, Icons.CHILD, Palette.WARN, people(orphans),
+                    (isOne(orphans) ? "orphan, " : "orphans, ") + (fed == null ? "no basket counted yet" : fed.gotWords().replaceFirst("^got ", "fed ")),
+                    andList(byBand(orphanBands)) + ", in nobody's household", "who:Orphans"));
+        }
+        if (!service.isOverwhelmed() && ui.servicesScreen.groundFull()) {
+            String tone = ui.servicesScreen.groundFullTone();
+            out.add(new Alarm("ground", Palette.BAD.equals(tone) ? 2 : 1, Icons.DEATH, tone, "Full", "every burial plot is taken: the ground is full",
+                    "the land never comes back: whoever dies now is cremated, or left where they fell, until there is a crematorium or another cemetery", "death"));
+        }
+        if (ui.servicesScreen.deathCareFilling()) {
+            boolean crematoria = service.getCremationUtilisation() >= Healthcare.STRAINED;
+            double plots = ui.game.getBuildingManager().getCareCapacity(CareType.BURIAL);
+            out.add(new Alarm("filling", 1, Icons.DEATH, Palette.WARN,
+                    crematoria ? String.format("%.0f%%", service.getCremationUtilisation() * 100) : String.format("%,.0f", service.monthsOfPlotsLeft(plots)),
+                    crematoria ? "of what the crematoria can handle is used" : "months of burial plots left at this rate",
+                    "a cemetery is a stock, not a rate: it is fine until the month it is full", "death"));
+        }
+        double sick = health.getSickRate();
+        String sickTone = sickTone(sick);
+        if (Palette.BAD.equals(sickTone) || Palette.WARN.equals(sickTone)) {
+            out.add(new Alarm("sick", Palette.BAD.equals(sickTone) ? 2 : 1, Icons.HEALTH, sickTone, String.format("%.1f%%", sick * 100),
+                    "off sick: " + people(pm.getWorkforce() * sick) + " of the workforce", "Services › Health says what drives it", "health"));
+        }
+        out.sort((x, y) -> Integer.compare(y.level(), x.level()));
+        return out;
+    }
+
+    /** What lies behind the idle (the alarm's, the mock's): who queues for the posts that ask no diploma, and the posts that stand empty and what they want. */
+    String idleWhy(long unfilled) {
+        Rung none = null;
+        for (Rung r : ladder()) if (r.band() == WageBand.NONE) none = r;
+        String queue = none == null ? "" : people(none.queue()) + " queue for " + people(none.open()) + " posts that ask no diploma";
+        String empty = unfilled <= 0 ? "" : people(unfilled) + " posts stand empty" + (wantedBands().isEmpty() ? "" : ", wanting " + wantsWords());
+        return queue.isEmpty() ? empty : empty.isEmpty() ? queue : queue + "; " + empty;
+    }
+
+    /** The bands above no diploma whose open posts outnumber everyone queueing for them: the posts that stand empty for want of the diploma, college or university. */
+    List<String> wantedBands() {
+        List<String> out = new ArrayList<>();
+        for (Rung r : ladder()) if (r.band() != WageBand.NONE && r.open() > r.queue() + .5) out.add(r.band().label().toLowerCase());
+        return out;
+    }
+
+    /** "a diploma or college": the bands wantedBands() names, as the posts want them. */
+    String wantsWords() {
+        List<String> wants = wantedBands();
+        if (wants.size() > 2) return (wants.contains("diploma") ? "a diploma" : wants.get(0)) + " or more";
+        return (wants.contains("diploma") ? "a " : "") + String.join(" or ", wants);
+    }
+
+    /** "2 babies · 2 teens" as a sentence's list: "2 babies and 2 teens". */
+    static String andList(String dotted) {
+        String[] parts = dotted.split(" · ");
+        if (parts.length < 2) return dotted;
+        return String.join(", ", java.util.Arrays.copyOf(parts, parts.length - 1)) + " and " + parts[parts.length - 1];
+    }
+
+    /** A cause of death or of leaving, short enough for a tile's note: the parts of its words that say who. */
+    static String shortCause(String name) {
+        return name.replace(" they did not get over", "").replace(", childbirth and the like", "").replace("aged out at 120", "aged out");
+    }
+
+    /** The three largest causes a month's slices name, of those of anybody, as a tile's note (the tip has them all); `none` where there are none. */
+    static String causes(List<Slice> parts, String none) {
+        List<Slice> by = new ArrayList<>(parts);
+        by.sort((a, b) -> Double.compare(b.amount(), a.amount()));
+        List<String> names = new ArrayList<>();
+        for (Slice s : by) if (s.amount() >= .5 && names.size() < 3) names.add(shortCause(s.name()));
+        return names.isEmpty() ? none : String.join("; ", names);
+    }
+
+    /** What hovering a month's tile says: each part with its figure, one under another. */
+    static String partsTip(String head, List<Slice> parts) {
+        StringBuilder s = new StringBuilder(head);
+        for (Slice p : parts) if (p.amount() >= .5) s.append('\n').append(flowText(p.amount())).append(' ').append(p.name());
+        return s.toString();
+    }
+
+    /** A band's icon on the pyramid's rows (UX20). */
+    static String bandIcon(AgeBand b) {
+        return switch (b) {
+            case BABY -> Icons.BIRTH;
+            case CHILD -> Icons.CHILD;
+            case TEEN -> Icons.BACKPACK;
+            case ADULT -> Icons.POPULATION;
+            case SENIOR -> Icons.CANE;
+            default -> Icons.WHEELCHAIR;
+        };
+    }
+
+    /** A household shape's icon on the households' chips (UX20), from who is in it: a baby, a child, the retired, one adult, or a home of grown people. */
+    static String shapeIcon(Piece p) {
+        int[] in = p.members();
+        if (in[AgeBand.BABY.ordinal()] > 0) return Icons.BIRTH;
+        if (in[AgeBand.CHILD.ordinal()] + in[AgeBand.TEEN.ordinal()] > 0) return Icons.CHILD;
+        if (in[AgeBand.ADULT.ordinal()] == 0) return Icons.CANE;
+        return in[AgeBand.ADULT.ordinal()] == 1 ? Icons.POPULATION : Icons.HOMES;
+    }
+
+    /** The households bar's three teals, taken in turn so neighbours differ. */
+    private static final String[] SHADES = {Palette.PEOPLE_DARK, Palette.PEOPLE, Palette.PEOPLE_LIGHT};
+
+    /** How many shapes of household the households' chips name before "+n more". */
+    private static final int SHAPES_NAMED = 6;
+
+    /** The fold of Wide's households card that "every shape, wide" opens. */
+    private static final String HOMES_FOLD = "today-homes";
+
+    /** The key in the head's properties that marks the headcount's label, for the count-up. */
+    private static final String HEAD_COUNT = "people.head.count";
+
+    /* ------------------------------ the page's drawing ------------------------------ */
+
+    /** The head (UX20): LIVING HERE's count and the month's move over the draw's sentence, and the four companions beside them. */
+    VBox headCard() {
+        Head h = head();
+        Label caption = Kept.label("LIVING HERE");
+        caption.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+        Label count = figure(h.count(), 28, Palette.TEXT_HEAD);
+        Label move = words(h.move(), Palette.SIZE_BODY, Palette.TEXT_LABEL);
+        // The caption over the count are one column of two labels (KeptBench.livingHere() reads the count as the second); the move stands beside them.
+        VBox big = Kept.column(0, caption, count);
+        HBox line = Kept.row(10, big, move);
+        line.setAlignment(Pos.BOTTOM_LEFT);
+        VBox left = Kept.column(4, line, words(h.draw(), Palette.SIZE_BODY, Palette.TEXT_LABEL));
+        left.setMinWidth(0);
+        HBox.setHgrow(left, Priority.ALWAYS);
+        int across = narrow() ? 2 : 4;
+        javafx.scene.layout.GridPane companions = equalColumns(across, 14);
+        companions.setMinWidth(Region.USE_PREF_SIZE);
+        companions.setPrefWidth(narrow() ? 230 : 560);
+        companions.setMaxWidth(narrow() ? 230 : 560);
+        for (int i = 0; i < h.companions().size(); i++) {
+            String[] c = h.companions().get(i);
+            companions.add(Kept.scope(c[0], () -> companion(c)), i % across, i / across);
+        }
+        HBox top = Kept.row(16, left, companions);
+        top.setAlignment(Pos.TOP_LEFT);
+        VBox c = card(6);
+        c.getChildren().add(top);
+        // The count-up finds the headcount by this mark (headcount()).
+        c.getProperties().put(HEAD_COUNT, count);
+        return c;
+    }
+
+    /** One of the head's companions: its small caps name, its figure and its note. */
+    private VBox companion(String[] c) {
+        Label name = Kept.label(c[0].toUpperCase());
+        name.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        name.setWrapText(true);
+        name.setMinWidth(0);
+        name.setMinHeight(Region.USE_PREF_SIZE);
+        VBox box = Kept.column(1, name, figure(c[1], Palette.SIZE_SECTION, Palette.TEXT_HEAD));
+        if (!c[2].isEmpty()) box.getChildren().add(Kept.scope("note", () -> PanelPieces.note(c[2], Palette.TEXT_MUTED)));
+        box.setMinWidth(0);
+        return box;
+    }
+
+    /** The town's worst three alarms, each a row with the way to mend it, or the one line when nothing is wrong. */
+    List<javafx.scene.Node> alarmRows() {
+        List<Alarm> all = alarms();
+        List<javafx.scene.Node> out = new ArrayList<>();
+        if (all.isEmpty()) {
+            out.add(Kept.scope("well", () -> PanelPieces.allWell("Nothing needs you here")));
+            return out;
+        }
+        for (int i = 0; i < Math.min(3, all.size()); i++) {
+            Alarm a = all.get(i);
+            out.add(Kept.scope(a.kind(), () -> PanelPieces.alarm(a.icon(), a.tone(), a.figure(), a.line(), a.why(), alarmDoor(a))));
+        }
+        return out;
+    }
+
+    /** The way out of an alarm: a door to the page that mends it, or the page's one build button, which is the homes' as it stands today. */
+    private javafx.scene.Node alarmDoor(Alarm a) {
+        if (a.door().equals("build")) return PanelPieces.buildFor(() -> ui.buildScreen.openCategory(BuildAdvice.HOMES));
+        if (a.door().startsWith("who:")) {
+            String who = a.door().substring(4);
+            return Pieces.door("Who they are", Palette.ACCENT, () -> openOutside(who));
+        }
+        return switch (a.door()) {
+            case "schools" -> Pieces.door("Schools", Palette.ACCENT, () -> ui.servicesScreen.open("Education", ServicesScreen.OVERVIEW));
+            case "death" -> Pieces.door("Death care", Palette.ACCENT, () -> ui.servicesScreen.open("Health", "Death care"));
+            case "health" -> Pieces.door("Services › Health", Palette.ACCENT, () -> ui.servicesScreen.open("Health", ServicesScreen.OVERVIEW));
+            default -> Pieces.door("Household money", Palette.ACCENT, this::showHouseholdMenu);
+        };
+    }
+
+    /** A group (UX20): its head with its icon, then what it holds, on one card. */
+    private VBox group(String icon, String title, String hint, javafx.scene.Node right, javafx.scene.Node... body) {
+        VBox c = card(8);
+        c.getChildren().add(PanelPieces.groupHead(icon, Palette.PEOPLE, title, hint, right));
+        for (javafx.scene.Node n : body) if (n != null) c.getChildren().add(n);
+        return c;
+    }
+
+    /** WHO LIVES HERE: the six bands as rows, each with its icon, a bar against the adults, the count and the share. */
+    VBox whoGroup() {
+        PopulationCohorts cohorts = ui.game.getCohorts();
+        double adults = cohorts.share(AgeBand.ADULT);
+        VBox rows = Kept.column(6);
+        for (AgeBand b : AgeBand.values()) rows.getChildren().add(Kept.scope(b, () -> bandRow(b, cohorts, adults)));
+        return group(Icons.POPULATION, "Who lives here", "by age · the bar against the adults", null, rows);
+    }
+
+    private HBox bandRow(AgeBand b, PopulationCohorts cohorts, double adults) {
+        Label name = words(b.getLabel(), Palette.SIZE_BODY, Palette.TEXT_BODY);
+        name.setWrapText(false);
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        Label age = words(ages(b), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
+        age.setWrapText(false);
+        age.setMinWidth(Region.USE_PREF_SIZE);
+        HBox who = Kept.row(6, name, age);
+        who.setAlignment(Pos.BASELINE_LEFT);
+        who.setMinWidth(130);
+        who.setPrefWidth(130);
+        SegmentBar bar = segmentBar(List.of(Segment.of(cohorts.share(b), bandColour(b))), adults > 0 ? adults : 1, null, 0, 10);
+        bar.setMinWidth(40);
+        HBox.setHgrow(bar, Priority.ALWAYS);
+        Label count = figure(people(cohorts.get(b)), Palette.SIZE_BODY, Palette.TEXT_HEAD);
+        count.setMinWidth(58);
+        count.setAlignment(Pos.CENTER_RIGHT);
+        Label share = figure(String.format("%.1f%%", cohorts.share(b) * 100), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
+        share.setMinWidth(48);
+        share.setAlignment(Pos.CENTER_RIGHT);
+        HBox row = Kept.row(8, Pieces.icon(bandIcon(b), bandColour(b), 15), who, bar, count, share);
+        row.setAlignment(Pos.CENTER_LEFT);
+        Kept.tip(row, String.format("%s, %s: %s people, %.1f%% of the city%nA settled city: %.1f%%%n%.0f%% of them off sick",
+                b.getLabel(), ages(b), people(cohorts.get(b)), cohorts.share(b) * 100, PopulationCohorts.equilibriumShare(b) * 100,
+                ui.game.getSickness().share(b) * 100), 250);
+        return row;
+    }
+
+    /** THIS MONTH (or the last twelve): born, died, moved in, moved out and the net as five tiles, with why in chips; the month and year switch is the head's. */
+    VBox monthGroup() {
+        Month m = month(yearView);
+        javafx.scene.layout.FlowPane toggle = chipStrip(new String[] {"month", "year"}, yearView ? "year" : "month",
+                Palette.SIZE_CAPTION, name -> {
+                    yearView = "year".equals(name);
+                    ui.redraw();
+                });
+        toggle.setAlignment(Pos.CENTER_RIGHT);
+        toggle.setPrefWrapLength(160);
+        toggle.setMinWidth(Region.USE_PREF_SIZE);
+        VBox c = card(8);
+        c.getChildren().add(PanelPieces.groupHead(Icons.ARRIVE, Palette.PEOPLE, yearView ? "The last twelve months" : "This month", null, toggle));
+        if (!m.available()) {
+            c.getChildren().add(Kept.scope("unavailable", () -> words("Not a year of history yet: the year shows once the city has lived thirteen "
+                    + "months.", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+            return c;
+        }
+        c.getChildren().add(Kept.scope("tiles", () -> PanelPieces.tiles(monthTiles(m))));
+        List<String[]> events = new ArrayList<>(yearView ? List.<String[]>of() : monthEvents());
+        if (!yearView && m.in() < .5 && drawStruck()) {
+            Bridge b = bridge();
+            events.add(new String[] {"nobody moved in: " + (b.living() >= b.draws() ? "the draw is full" : "arrivals are " + b.word()), Palette.TEXT_LABEL});
+        }
+        if (!events.isEmpty()) {
+            c.getChildren().add(Kept.scope("events", () -> {
+                javafx.scene.layout.FlowPane chips = Kept.flow(Palette.GAP_TIGHT, Palette.GAP_TIGHT);
+                for (String[] ev : events) chips.getChildren().add(Kept.scope(ev[0].replaceAll("[0-9.,]+", "#"), () -> chip(ev[0], ev[1], Palette.SIZE_LABEL)));
+                return chips;
+            }));
+        }
+        return c;
+    }
+
+    /** The month's five tiles: the figures are the month's (month(year)), the notes say what made them up, and a click on who came or left opens who they were. */
+    List<PanelPieces.Tile> monthTiles(Month m) {
+        boolean crime = !yearView && ui.game.getMigration().getLastCrimeDepartures() >= .5;
+        boolean broke = !yearView && ui.game.getMigration().getLastBankruptcyDepartures() >= .5;
+        PanelPieces.Tile born = PanelPieces.Tile.of(Icons.BIRTH, "Born", signedPeople(m.born()), Palette.TEXT_HEAD, yearView ? "in the year" : "babies");
+        PanelPieces.Tile died = PanelPieces.Tile.of(Icons.DEATH, "Died", signedPeople(-m.died()), Palette.TEXT_HEAD,
+                yearView ? "in the year" : causes(m.deaths(), "nobody"));
+        PanelPieces.Tile in = PanelPieces.Tile.of(Icons.ARRIVE, "Moved in", signedPeople(m.in()), Palette.TEXT_HEAD,
+                m.in() < .5 ? "nobody came" : yearView ? "in the year" : "came to live here");
+        PanelPieces.Tile out = PanelPieces.Tile.of(Icons.LEAVE, "Moved out", signedPeople(-m.out()), crime ? Palette.BAD : broke ? Palette.WARN : Palette.TEXT_HEAD,
+                m.out() < .5 ? "nobody left" : yearView ? "in the year" : causes(m.leavers(), "left"));
+        PanelPieces.Tile net = PanelPieces.Tile.of(Icons.POPULATION, "Net", signedPeople(m.net()), Palette.TEXT_HEAD,
+                (Double.isFinite(m.start()) ? people(m.start()) : "—") + " → " + people(m.end()));
+        if (!yearView) {
+            died = died.to(partsTip("Died, by cause:", m.deaths()), null);
+            in = in.to("Moved in: " + flowText(m.in()) + "\nClick for who they were.", this::arrivalsPopover);
+            out = out.to(partsTip("Moved out, by why:", m.leavers()) + "\nClick for who they were.", this::departuresPopover);
+        }
+        return List.of(born, died, in, out, net);
+    }
+
+    /** WHY THEY COME: work, room and the draw as three rows, the bars on one scale against the town's head count, then the verdict and how much of the draw finds a home. */
+    VBox whyGroup() {
+        if (!drawStruck()) return group(Icons.MAGNET, "Why they come", "how big a town this good draws", null,
+                Kept.scope("not struck", () -> words("The month's draw has not been struck yet: nothing has been drawn.", Palette.SIZE_BODY, Palette.TEXT_MUTED)));
+        Bridge b = bridge();
+        double scale = Math.max(b.living(), Math.max(b.draws(), Math.max(b.jobDraw(), b.homeDraw())));
+        VBox rows = Kept.column(8,
+                Kept.scope("work", () -> whyRow(Icons.BRIEFCASE, "Work", "jobs " + people(b.jobs()) + " × " + String.format("%.2f", b.perJob()) + " people · ¾",
+                        b.jobDraw(), scale, Palette.PEOPLE, null, people(b.jobDraw()), "rent and crime " + times(b.jobsPull()))),
+                Kept.scope("room", () -> whyRow(Icons.HOMES, "Room", "room for " + people(b.homesFor()) + " · ¼",
+                        b.homeDraw(), scale, Palette.PEOPLE_LIGHT, null, people(b.homeDraw()),
+                        "senior care " + times(b.senior()) + " · rent " + times(b.rent()) + " · crime " + times(b.crime()))),
+                Kept.scope("draw", () -> whyRow(Icons.MAGNET, "The draw", "against " + people(b.living()) + " living here",
+                        b.draws(), scale, Palette.PEOPLE_DARK, new Tick(b.living(), Palette.TEXT_HEAD, 2, null, people(b.living()) + " living here"),
+                        people(b.draws()), b.living() > b.draws() ? people(b.living() - b.draws()) + " short of the town" : roomWords(b.draws(), b.living()))));
+        return group(Icons.MAGNET, "Why they come", "how big a town this good draws", null, rows, housingRow(b),
+                whyBox(b, narrow() ? PanelPieces.CARD_WIDE - 110 : 520));
+    }
+
+    /** One row of the draw: its icon, name and what it is made of, a bar on the draw's scale, and the figure with the pulls that scale it. */
+    private HBox whyRow(String icon, String name, String sub, double amount, double scale, String colour, Tick tick, String figure, String note) {
+        Label n = words(name, Palette.SIZE_BODY, Palette.TEXT_HEAD);
+        Label s = words(sub, Palette.SIZE_LABEL, Palette.TEXT_MUTED);
+        VBox said = Kept.column(1, n, s);
+        said.setMinWidth(0);
+        said.setPrefWidth(150);
+        said.setMaxWidth(150);
+        SegmentBar bar = segmentBar(List.of(Segment.of(amount, colour)), scale > 0 ? scale : 1, tick == null ? null : List.of(tick), 0, 10);
+        bar.setMinWidth(40);
+        HBox.setHgrow(bar, Priority.ALWAYS);
+        VBox figures = Kept.column(1, figure(figure, Palette.SIZE_SECTION, Palette.TEXT_HEAD), PanelPieces.note(note, Palette.TEXT_MUTED));
+        figures.setAlignment(Pos.CENTER_RIGHT);
+        figures.setMinWidth(130);
+        figures.setPrefWidth(130);
+        figures.setMaxWidth(130);
+        HBox row = Kept.row(8, Pieces.icon(icon, Palette.PEOPLE, 15), said, bar, figures);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /** HOMES AND HOUSEHOLDS: four tiles, the households as one bar by shape with the largest named, and "light the homes on the map". */
+    VBox homesGroup() {
+        Homes h = homes();
+        FamilyModel families = ui.game.getFamilies();
+        boolean pinched = h.spare() < .5 && (h.doubled() >= .5 || h.shares() >= .5 || h.isShort());
+        List<PanelPieces.Tile> tiles = List.of(
+                PanelPieces.Tile.of(Icons.HOMES, "Homes", people(h.built()), Palette.TEXT_HEAD, h.spare() < .5 ? "all lived in" : people(h.spare()) + " empty").to(h.whole(), null),
+                PanelPieces.Tile.of(Icons.HOUSE_TWO, "Doubled up", people(h.doubled()), h.doubled() >= .5 ? Palette.WARN : Palette.TEXT_HEAD,
+                        h.doubled() >= .5 ? "two to a home" : "nobody"),
+                PanelPieces.Tile.of(Icons.PLUS, "Spare", people(Math.max(0, h.spare())), pinched ? Palette.WARN : Palette.TEXT_HEAD,
+                        h.spare() >= .5 ? "to move to" : "none to move to"),
+                PanelPieces.Tile.of(Icons.CRANE, "On site", people(h.onSite()), Palette.TEXT_HEAD, h.onSite() >= .5 ? "homes building" : "nothing building"));
+        HBox light = Kept.row(4, Pieces.icon(Icons.PIN, Palette.ACCENT, 12), Pieces.door("light the homes on the map", Palette.ACCENT, this::lightHomes));
+        light.setAlignment(Pos.CENTER_RIGHT);
+
+        List<List<Piece>> strips = mosaic();
+        List<Piece> shapes = new ArrayList<>(strips.get(0));
+        shapes.addAll(strips.get(1));
+        shapes.sort((a, b) -> Double.compare(b.count(), a.count()));
+        double total = families.totalHouseholds(), retired = families.retiredHouseholds();
+        Label said = words(people(total) + " households: " + people(retired) + " retired, " + people(total - retired) + " families", Palette.SIZE_BODY, Palette.TEXT_LABEL);
+        HBox.setHgrow(said, Priority.ALWAYS);
+        HBox sayLine = Kept.row(8, said);
+        sayLine.setAlignment(Pos.CENTER_LEFT);
+        if (narrow()) sayLine.getChildren().add(Pieces.door("every shape, wide", Palette.ACCENT, () -> {
+            detailsOpen.add(HOMES_FOLD);
+            if (ui.frame != null) ui.frame.widen(true);
+        }));
+        List<Segment> parts = new ArrayList<>();
+        for (int i = 0; i < shapes.size(); i++) {
+            Piece p = shapes.get(i);
+            parts.add(new Segment(p.count(), SHADES[i % SHADES.length], false, null, null, p.full() + ": " + people(p.count()), null));
+        }
+        javafx.scene.layout.FlowPane chips = Kept.flow(Palette.GAP_TIGHT, Palette.GAP_TIGHT);
+        for (int i = 0; i < Math.min(SHAPES_NAMED, shapes.size()); i++) {
+            Piece p = shapes.get(i);
+            chips.getChildren().add(Kept.scope(p.name(), () -> PanelPieces.iconChip(p.name() + " " + people(p.count()), Palette.TEXT_LABEL, shapeIcon(p))));
+        }
+        if (shapes.size() > SHAPES_NAMED) {
+            chips.getChildren().add(Kept.scope("more", () -> chip("+" + (shapes.size() - SHAPES_NAMED) + " more", Palette.TEXT_MUTED, Palette.SIZE_LABEL)));
+        }
+        VBox sub = Kept.column(6, sayLine);
+        if (!parts.isEmpty()) sub.getChildren().add(segmentBar(parts, 0, null, 0, 14));
+        sub.getChildren().add(chips);
+        sub.setStyle("-fx-padding: 9 11 9 11; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: " + Palette.EDGE + ";");
+        return group(Icons.HOMES, "Homes and households", null, light, Kept.scope("tiles", () -> PanelPieces.tiles(tiles)), sub);
+    }
+
+    /** "Light the homes on the map": the map's lit set is every home, and its legend leads back to this page. */
+    private void lightHomes() {
+        ui.frame.cards.light(() -> MapBuildings.of(ui.game, "people-homes", "Homes", t -> t.getCategory() == BuildingType.RESIDENTIAL),
+                "People", this::showPopulationInfoMenu);
+    }
+
+    /** WORK: five tiles, the ladder by diploma with its posts open, queue, chance and pay, the licensed professions' posts as chips, and the minimum wage. */
+    VBox workGroup() {
+        PopulationManager pm = ui.game.getPopulationManager();
+        LabourMarket market = ui.game.getLabourMarket();
+        long unfilled = 0;
+        for (long v : pm.getJobVacancy()) unfilled += v;
+        double jobless = pm.getUnemploymentRate();
+        int idle = CityNeeds.joblessLevel(jobless);
+        long surplus = pm.getWorkforce() - pm.getTotalJobs();
+        List<PanelPieces.Tile> tiles = List.of(
+                PanelPieces.Tile.of(Icons.STAFF, "Workers", people(pm.getWorkforce()), Palette.TEXT_HEAD, null),
+                PanelPieces.Tile.of(Icons.BRIEFCASE, "Posts", people(pm.getTotalJobs()), Palette.TEXT_HEAD, null),
+                PanelPieces.Tile.of(Icons.TICK, "In a job", people(pm.getJobsFilled()), Palette.TEXT_HEAD, null),
+                PanelPieces.Tile.of(Icons.ALERT, "Unfilled", people(unfilled), unfilled > 0 ? Palette.WARN : Palette.TEXT_HEAD,
+                        unfilled <= 0 ? "none stand empty" : wantedBands().isEmpty() ? "stand empty" : "want " + wantsWords()),
+                PanelPieces.Tile.of(Icons.POPULATION, "Looking", people(pm.getUnemployed()), idle > 0 && jobless >= OUT_OF_WORK_SHORT ? BuildScreen.verdict(idle) : Palette.TEXT_HEAD,
+                        surplus > 0 ? people(surplus) + " too many" : null));
+
+        List<Rung> rungs = ladder();
+        double scale = 0;
+        for (Rung r : rungs) scale = Math.max(scale, Math.max(r.open(), r.queue()));
+        double ladderScale = scale;
+        String pulled = pulledWords();
+        VBox ladder = Kept.column(6);
+        for (Rung r : rungs) ladder.getChildren().add(Kept.scope(r.band(), () -> rungLines(r, ladderScale, pulled)));
+        javafx.scene.layout.FlowPane key = Kept.flow(Palette.GAP_LOOSE, Palette.GAP_TIGHT);
+        key.getChildren().addAll(ladderKey());
+
+        javafx.scene.layout.FlowPane professions = Kept.scope("professions", () -> {
+            javafx.scene.layout.FlowPane f = Kept.flow(Palette.GAP_TIGHT, Palette.GAP_TIGHT);
+            for (EducationType type : EducationType.values()) {
+                if (!type.isProfessional()) continue;
+                JobType job = type.licenses();
+                long posts = pm.getJobs()[job.ordinal()];
+                double held = pm.getLicensed(job);
+                if (posts <= 0 && held < .5) continue;
+                f.getChildren().add(Kept.scope(type, () -> chip(String.format("%s %s of %s · %s",
+                        ui.buildScreen.jobPlural(job), people(held), people(posts), times(market.licencePremium(job))),
+                        held < posts ? Palette.BAD : Palette.TEXT_LABEL, Palette.SIZE_LABEL)));
+            }
+            return f;
+        });
+        VBox licensed = Kept.scope("licensed", () -> Kept.column(Palette.GAP_TIGHT,
+                words("Licensed: filled of posts, and what a licence pays", Palette.SIZE_LABEL, Palette.TEXT_LABEL), professions));
+        Label wage = words(String.format("Minimum wage %s a month; unskilled work goes for %s at the going rate.%s",
+                cash(market.cashMinimumWage()), cash(market.cashGoingRate()), wantedNote(ui.game.getWantedPosts())), Palette.SIZE_BODY, Palette.TEXT_MUTED);
+        return group(Icons.BRIEFCASE, "Work", "is there work, and who can do it", null, Kept.scope("tiles", () -> PanelPieces.tiles(tiles)), ladder, key,
+                professions.getChildren().isEmpty() ? null : licensed, wage);
+    }
+
+    /** OUTSIDE THE FAMILIES: five tiles, a click on one opens who they are, and the EI line with the way to its dial. */
+    VBox outsideGroup() {
+        double jobless = ui.game.getPopulationManager().getUnemploymentRate();
+        int idle = CityNeeds.joblessLevel(jobless);
+        List<PanelPieces.Tile> tiles = new ArrayList<>();
+        for (Tile t : outsideTiles()) {
+            String tone = t.name().equals("Out of work") ? (idle > 0 && jobless >= OUT_OF_WORK_SHORT ? BuildScreen.verdict(idle) : t.tone())
+                    : t.name().equals("Orphans") && Palette.BAD.equals(t.tone()) ? Palette.WARN : t.tone();
+            tiles.add(PanelPieces.Tile.of(t.icon(), t.name(), people(t.count()), tone, t.split()).to(outsideTip(t), n -> openOutside(t.name())));
+        }
+        Pool p = pool();
+        String says = "EI paid " + money(p.paid()) + " this month" + (p.perClaimant() > 0 ? ", " + moneyFull(p.perClaimant()) + " a claimant" : "")
+                + "; the premiums, " + String.format("%.2f%%", p.premiumRate() * 100) + " of wages. " + p.cover();
+        Label eiWords = words(says, Palette.SIZE_BODY, Palette.TEXT_LABEL);
+        HBox.setHgrow(eiWords, Priority.ALWAYS);
+        HBox ei = Kept.row(8, Pieces.icon(Icons.COIN, Palette.TEXT_LABEL, 15), eiWords,
+                Pieces.door("the EI dial", Palette.ACCENT, () -> ui.governmentScreen.openPolicy("Promises", "Out of work")));
+        ei.setAlignment(Pos.CENTER_LEFT);
+        ei.setStyle("-fx-padding: 8 10 8 10; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: " + Palette.EDGE + ";");
+        return group(Icons.FLAG, "Outside the families", "nobody's household, and no wage", null, Kept.scope("tiles", () -> PanelPieces.tiles(tiles)), ei);
+    }
+
+    /** The care as one line (UX20): the four rings' figures as Services says them, and the door to Services › Health, where the four cards are. */
+    HBox careLine() {
+        List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
+        String says = "general " + ui.servicesScreen.careWords(CareType.GENERAL, all).ring() + " · childcare " + ui.servicesScreen.careWords(CareType.CHILDCARE, all).ring()
+                + " · senior " + ui.servicesScreen.careWords(CareType.SENIOR, all).ring() + " · death " + ui.servicesScreen.deathWords(all).ring();
+        Label name = Kept.label("Care");
+        name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        Label words = words(says, Palette.SIZE_BODY, Palette.TEXT_LABEL);
+        HBox.setHgrow(words, Priority.ALWAYS);
+        HBox row = Kept.row(8, Pieces.icon(Icons.HEALTH, Palette.PEOPLE, 15), name, words,
+                Pieces.door("Services › Health", Palette.ACCENT, () -> ui.servicesScreen.open("Health", ServicesScreen.OVERVIEW)));
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-padding: 8 12 8 12; " + Palette.block(Palette.RAISED, Palette.EDGE));
+        return row;
+    }
+
+    /** A fold of Wide's holding one of the page's old cards, made only while it is open: nothing the page said before is lost. */
+    private VBox today(String name, String caption, java.util.function.Supplier<javafx.scene.Node> card) {
+        String key = "today-" + name;
+        return Kept.scope(key, () -> details(key, caption, detailsOpen.contains(key) ? card.get() : null));
+    }
 
     /* =====================================================================
        THE WORDS. Everything the page says, worked out without a node, each
@@ -1100,18 +1657,6 @@ final class PeopleScreen {
         };
     }
 
-    /** The seven cells as the panel's figures: two rows of four and three (PanelPieces.figures), the same words and doors. */
-    javafx.scene.layout.GridPane panelFigures() {
-        Cell[] cells = peopleCells();
-        Runnable[] doors = vitalDoors();
-        List<PanelPieces.Figure> figures = new ArrayList<>();
-        for (int i = 0; i < cells.length; i++) {
-            Cell c = cells[i];
-            figures.add(PanelPieces.Figure.of(c.label(), c.value(), c.tone(), c.note()).to(c.where(), doors[i]));
-        }
-        return PanelPieces.figures(figures);
-    }
-
     /**
      * LIVING HERE counts from last month's headcount to this one's (the
      * history's population a month back to the model's now) over
@@ -1133,8 +1678,10 @@ final class PeopleScreen {
                 new javafx.animation.KeyValue(n, to, javafx.animation.Interpolator.EASE_OUT))));
     }
 
-    /** LIVING HERE's figure in the vitals as drawn (the wide bar's, or the panel's figures), or null. */
+    /** LIVING HERE's figure in the head as drawn (UX20), or in the vitals (the wide bar's, or the panel's figures), or null. */
     static Label headcount(javafx.scene.Node vitals) {
+        // UX20: the page's head marks its headcount (headCard()).
+        if (vitals != null && vitals.getProperties().get(HEAD_COUNT) instanceof Label marked) return marked;
         javafx.scene.Node first = null;
         if (vitals instanceof javafx.scene.layout.GridPane figures) {
             first = figures.getChildren().isEmpty() ? null : figures.getChildren().get(0);
@@ -1647,101 +2194,6 @@ final class PeopleScreen {
         VBox c = card(0);
         c.getChildren().add(body);
         return c;
-    }
-
-    /**
-     * WHY PEOPLE COME in the panel (UX9): the formula as plain lines, one under another - the jobs' draw, the pull of the rent and the crime,
-     * the homes' draw, its three pulls, and the city this good draws - then what is living here against it, the housing ring and the
-     * verdict. Every figure the wide card's boxes and chips hold, with the same tips; a click on the jobs or the homes goes where it does there.
-     */
-    VBox bridgePanel() {
-        if (!drawStruck()) return bridgeNotStruck();
-        Bridge b = bridge();
-        VBox c = card(6);
-        VBox formula = Kept.column(4);
-        formula.getChildren().addAll(
-                Kept.scope("jobs", () -> door(PanelPieces.line("jobs " + people(b.jobs()) + " × " + String.format("%.2f", b.perJob())
-                        + " people each × ¾", people(b.jobDraw()), null, false), jobsTip(b), () -> scrollTo(workCard))),
-                Kept.scope("jobs pull", () -> door(PanelPieces.line("rent and crime", times(b.jobsPull()), null, false), JOBS_PULL_TIP, null)),
-                Kept.scope("room", () -> door(PanelPieces.line("room for " + people(b.homesFor()) + " people × ¼", people(b.homeDraw()), null, false),
-                        ROOM_TIP, () -> ui.buildScreen.openCategory(BuildAdvice.HOMES))),
-                Kept.scope("senior", () -> door(PanelPieces.line("senior care", times(b.senior()), null, false), SENIOR_TIP + " " + pullsTip(b), null)),
-                Kept.scope("rent", () -> door(PanelPieces.line("rent", times(b.rent()), null, false), pullsTip(b), null)),
-                Kept.scope("crime", () -> door(PanelPieces.line("crime", times(b.crime()), null, false), pullsTip(b), null)),
-                Kept.scope("draws", () -> door(PanelPieces.line("= a city this good draws", people(b.draws()), Palette.TEXT_HEAD, true), drawsTip(), null)));
-        c.getChildren().addAll(formula,
-                bulletBar(b.living(), b.draws(), Palette.PEOPLE, PanelPieces.CARD_WIDE,
-                        people(b.living()) + " living here against the draw · " + roomWords(b.draws(), b.living())),
-                housingRow(b),
-                whyBox(b, PanelPieces.CARD_WIDE - 110));
-        return c;
-    }
-
-    /** A line of the panel's formula with its tip, and where a click goes when it goes anywhere. */
-    private static HBox door(HBox line, String tip, Runnable go) {
-        Kept.tip(line, tip, 250);
-        if (go != null) {
-            Kept.give(line.cursorProperty(), javafx.scene.Cursor.HAND);
-            Kept.give(line.onMouseClickedProperty(), e -> go.run());
-        }
-        return line;
-    }
-
-    /* ---------------------------------- care ---------------------------------- */
-    /** Under the rings, only when they fire: death care's two alerts, and the unburied. */
-    List<javafx.scene.Node> careAlerts() {
-        List<javafx.scene.Node> out = new ArrayList<>();
-        Healthcare service = ui.game.getHealthcare();
-        Health health = ui.game.getHealth();
-        BuildingManager bm = ui.game.getBuildingManager();
-        double plots = bm.getCareCapacity(CareType.BURIAL);
-        double plotsLeft = Healthcare.plotsRemaining(plots, service.getPlotsUsed());
-        double monthsLeft = service.monthsOfPlotsLeft(plots);
-        // Kept: each alert a scope of its own, since they come and go.
-        // The outbreak, which the General care ring's card carried before Services' own cards drew the rings (UX9).
-        if (health.isOutbreak()) {
-            out.add(Kept.scope("outbreak", () -> chip(String.format("Outbreak, month %d",
-                    Math.max(1, ui.game.getMonth() - health.getOutbreakStarted() + 1)), Palette.BAD)));
-        }
-        if (service.isOverwhelmed()) {
-            out.add(Kept.scope("overwhelmed", () -> alert("Nowhere to bury them", String.format(
-                    "%s people are lying unburied. It is adding %.0f points to the sick rate "
-                    + "above, and it does not go away on its own. %s",
-                    people(service.getUnburied()),
-                    health.getUnburiedRate() * 100,
-                    plotsLeft <= 0 && plots > 0
-                            ? "Every plot in the city is full. Build another cemetery, or a "
-                              + "crematorium, which needs almost no land."
-                            : "Build a cemetery or a crematorium. A cemetery is cheap and "
-                              + "vast; a crematorium is the opposite."))));
-        } else if (ui.servicesScreen.groundFull()) {
-            // A full ground is a warning on its own, as the death care ring says and Services' page notices (UX9).
-            out.add(Kept.scope("ground full", () -> alert("Every burial plot is taken: the ground is full",
-                    "The land never comes back and a cemetery cannot be un-filled. Whoever dies now is cremated, or is left "
-                    + "where they fell until there is a crematorium or another cemetery.", ui.servicesScreen.groundFullTone())));
-        }
-        if (ui.servicesScreen.deathCareFilling()) {
-            out.add(Kept.scope("strained", () -> alert("Death care is filling up",
-                    (service.getCremationUtilisation() >= Healthcare.STRAINED
-                        ? String.format("The crematoria are at %.0f%% of what they can handle. ",
-                                service.getCremationUtilisation() * 100)
-                        : String.format("The ground runs out in about %,.0f months at this "
-                                + "rate. ", monthsLeft))
-                    + "A cemetery is a stock, not a rate: it is fine until the month it is "
-                    + "full, and then people start piling up immediately. Plots are consumed "
-                    + "permanently — the land never comes back.")));
-        }
-        /*
-         * The unburied get their own line rather than a place in a ring,
-         * because they are the one thing here that is an emergency rather than
-         * a level - and because a player seeing the sick rate climb with full
-         * hospital coverage has no other way to find out why.
-         */
-        if (service.getUnburied() > 0 && !service.isOverwhelmed()) {
-            out.add(Kept.scope("unburied", () -> sentence(String.format("%s lying unburied, adding %.1f points to the sick rate.",
-                    people(service.getUnburied()), health.getUnburiedRate() * 100), Palette.BAD_TEXT)));
-        }
-        return out;
     }
 
     /* ---------------------------------- homes ---------------------------------- */
