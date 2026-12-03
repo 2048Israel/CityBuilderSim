@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — MSB1, one mine's site stands once on its box — 2026-12-02, ready, see docs/queue/MSB1-notes.md
 Where two fields lie on each other, two of their sites can round to one box of plots, and the map
