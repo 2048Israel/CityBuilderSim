@@ -2,7 +2,7 @@
 
 Generated 2026-12-03 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**295 harness files, 36,544 labelled assertions.** AllChecks runs 295 of them.
+**297 harness files, 36,596 labelled assertions.** AllChecks runs 297 of them.
 
 ## Which harnesses read which class
 
@@ -18,7 +18,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Alerts](map/Alerts.md) | AlertsCheck, FrameCheck, PanelPagesCheck, SaveSlotCheck, WaterStaffCheck |
 | [AlertsScreen](map/AlertsScreen.md) | **none** |
 | [ArrivalMix](map/ArrivalMix.md) | ArrivalMixCheck, BasketYearCheck, FoundingSchoolsCheck, StaffingDrawCheck, Village1900Check |
-| [Auction](map/Auction.md) | AskProceedsCheck, AuctionCheck, BondPremiumCheck, BooksPanelCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CapitalGainsCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, HeldQuotesCheck, HoldersCheck, IssueCapCheck, KeptCheck, NewGameCheck, SaveFileCheck, StepsCheck, WorksFinanceCheck |
+| [Auction](map/Auction.md) | AskProceedsCheck, AuctionCheck, BondPremiumCheck, BooksPanelCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CapitalGainsCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, FundingPageCheck, GapFundingCheck, HeldQuotesCheck, HoldersCheck, IssueCapCheck, KeptCheck, NewGameCheck, SaveFileCheck, StepsCheck, WorksFinanceCheck |
 | [AuctionTally](map/AuctionTally.md) | AuctionCheck, IssueCapCheck, LongPlaytest, SaveFileCheck |
 | [AutoBuilder](map/AutoBuilder.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BuildAdviceCheck, EssentialWorksCheck, FarmlandReserveCheck, HeldQuotesCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, LandCheck, LandClassCheck, LandmassCheck, LongPlaytest, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, SubstationCheck, TownGridCheck, WaterStaffCheck, WorksFinanceCheck |
 | [Automotive](map/Automotive.md) | BuildingDataCheck, CarCheck |
@@ -36,7 +36,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BorrowBench](map/BorrowBench.md) | BorrowScreenCheck |
 | [BorrowScreen](map/BorrowScreen.md) | **none** |
 | [BorrowTicket](map/BorrowTicket.md) | **none** |
-| [Borrowing](map/Borrowing.md) | BorrowCheck, BorrowScreenCheck, KeptCheck |
+| [Borrowing](map/Borrowing.md) | BorrowCheck, BorrowScreenCheck, FundingPageCheck, GapFundingCheck, KeptCheck |
 | [BottomConsole](map/BottomConsole.md) | **none** |
 | [Branding](map/Branding.md) | BrandingCheck |
 | [BridgeGround](map/BridgeGround.md) | **none** |
@@ -55,11 +55,11 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BuildingCatalog](map/BuildingCatalog.md) | BridgeMapCheck, BuildingDataCheck, CrossingCheck, DiscoveryCheck, EarthTerrainCheck, EquipmentCheck, GatewayCheck, IslandNetCheck, JunctionCheck, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, PortCheck, PowerDispatchCheck, PowerViewCheck, PriceLevelCheck, PrizeCheck, RailDrawCheck, RecipeCheck, ResearchCheck, SlopeCheck, WellCheck, WorldMarketCheck |
 | [BuildingInstance](map/BuildingInstance.md) | **none** |
 | [BuildingLook](map/BuildingLook.md) | BuildCardCheck, BuildingDataCheck, MapHooksCheck |
-| [BuildingManager](map/BuildingManager.md) | AgricultureCheck, AshbourneCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankFailureCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CarCheck, CausesOfDeathCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HouseholdMemoryCheck, HousingCheck, HousingInventoryCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, PanelPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestructureCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SicknessCheck, StaffingDrawCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeCostCheck, UndemandedFeedCheck, VanCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [BuildingManager](map/BuildingManager.md) | AgricultureCheck, AshbourneCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankFailureCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CarCheck, CausesOfDeathCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundingPageCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HouseholdMemoryCheck, HousingCheck, HousingInventoryCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyPagesCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, PanelPagesCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestructureCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SicknessCheck, StaffingDrawCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeCostCheck, UndemandedFeedCheck, VanCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BuildingType](map/BuildingType.md) | AuctionCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, EssentialWorksCheck, ForestryCheck, HaulageCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HouseholdCheck, HousingCheck, HousingInventoryCheck, HydroCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, JunctionCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MapCheck, MaterialsCheck, MiningCheck, NewUnitCheck, OilCheck, PanelPagesCheck, PlanCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailDepotCheck, RailDrawCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SubstationCheck, TownGridCheck, TruckRouteCheck, WaterPowerCheck, WoodProductsCheck, WorksFinanceCheck |
 | [BuildingVisual](map/BuildingVisual.md) | BridgeMapCheck, ChildcareCheck, CrossingCheck, EarthTerrainCheck, ForestryCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, LongPlaytest, MainLineCheck, MapCheck, MapHooksCheck, PlanCheck, PortCheck, RailDrawCheck, RunWorksCheck, SlopeCheck, TruckRouteCheck |
 | [BuildingsStacks](map/BuildingsStacks.md) | AshbourneMendsCheck, BooksPanelCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, ChildcareCheck, ConstructionControlCheck, DeathCareFirstCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeMarketCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MapHooksCheck, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, MoneyPagesCheck, NewUnitCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PublicLicenceCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
-| [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AlertsCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BusinessDebt](map/BusinessDebt.md) | BankCheck, BankFailureCheck, CreditCheck, HoldersCheck, LongPlaytest, MortgageCheck |
 | [BusinessDebtManager](map/BusinessDebtManager.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BondCheck, BooksCheck, BuildCardCheck, CardCheck, CreditCheck, CreditCrunchCheck, DistressBleedCheck, FittingCheck, ForeignChoiceCheck, FundLedgerCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HousingMarketCheck, InvestCheck, IssueCapCheck, KeptCheck, LongPlaytest, MortgageCheck, NewGameCheck, OrderDoorCheck, OrderSearchCheck, ReadPathCheck, RefineryCheck, SaveFileCheck, SupplierCreditCheck, WantedPostsCheck, YoungBankCheck |
 | [BusinessInvestment](map/BusinessInvestment.md) | AgricultureCheck, AshbourneMendsCheck, BankCheck, BankFailureCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, CementConcreteCheck, CoalMiningCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForestryCheck, FoundingYardCheck, GapOrderCheck, HaulageCheck, HomeMarketCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MortgageCheck, NewUnitCheck, OilCheck, OrderDoorCheck, OrderSearchCheck, PolicyCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, ResearchCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, StaffingTieCheck, SulphideLeachCheck, TownGridCheck, WantedPostsCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
@@ -76,7 +76,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CausesOfDeath](map/CausesOfDeath.md) | CausesOfDeathCheck, LongPlaytest, MedicineCheck, PanelPagesCheck, ReadPathCheck, SaveFileCheck, SicknessCheck |
 | [CellSpread](map/CellSpread.md) | CardCheck, DebtStatisticsCheck, HealthCheck, HomeMarketCheck, OutsideCheck |
 | [CementConcrete](map/CementConcrete.md) | BuildingDataCheck, CementConcreteCheck, Forms1900Check, IndustryViewCheck, MarketClearCheck, QuarryingCheck |
-| [CentralBank](map/CentralBank.md) | AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BuybackCheck, CallCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, FloatLinkCheck, ForeignCheck, FundCheck, GoldMiningCheck, GoldStandardCheck, HoldersCheck, IssueCapCheck, LongPlaytest, MoneyDatesCheck, MoneyPagesCheck, PolicyOpenCheck, PolicyPreviewCheck, SaveFileCheck, ScaleCheck |
+| [CentralBank](map/CentralBank.md) | AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BuybackCheck, CallCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, FloatLinkCheck, ForeignCheck, FundCheck, FundingPageCheck, GapFundingCheck, GoldMiningCheck, GoldStandardCheck, HoldersCheck, IssueCapCheck, LongPlaytest, MoneyDatesCheck, MoneyPagesCheck, PolicyOpenCheck, PolicyPreviewCheck, SaveFileCheck, ScaleCheck |
 | [CentralBankScreen](map/CentralBankScreen.md) | **none** |
 | [CentralBankStatements](map/CentralBankStatements.md) | CentralBankPaceCheck, CentralBankStatementCheck |
 | [CentralDials](map/CentralDials.md) | **none** |
@@ -114,8 +114,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Danger](map/Danger.md) | MoneyPagesCheck |
 | [DataSave](map/DataSave.md) | CurrencyRegimeCheck, EarthTerrainCheck, FittingCheck, GoldMiningCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HousingInventoryCheck, LandmassCheck, LicenceFeesCheck, MapCheck, ModernEngineeringCheck, MoneyDatesCheck, MoneySignCheck, PolicyOpenCheck, PopulationCheck, PostwarRecipeCheck, PublicLicenceCheck, RateRuleCheck, ReplayCheck, SaveFileCheck, SaveSlotCheck |
 | [Debt](map/Debt.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankPaceCheck, ChartCheck, CreditCheck, CurrencyCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, FinancesPanelCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GdpCheck, GovernmentViewCheck, HoldersCheck, IssueCapCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, TreasuryCheck, WorksFinanceCheck |
-| [DebtManager](map/DebtManager.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, EquityCheck, ExchangeCheck, ExpectationsCheck, FB13Check, FinancesPanelCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GoldStandardCheck, GovernmentViewCheck, GroundSkipCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HousingCheck, HousingDoorCheck, InterestAbroadCheck, IssueCapCheck, KeptCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PartnersCheck, PegAnchorCheck, PolicyOpenCheck, PolicyPreviewCheck, RateRuleCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, TreasuryCheck |
-| [DebtQuote](map/DebtQuote.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CreditCheck, CurveCheck, DebtMoneysCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, HeldQuotesCheck, HoldersCheck, KeptCheck, LandCheck, LongPlaytest, MapCheck, NewGameCheck, PriceLevelCheck, StepsCheck, WorksFinanceCheck |
+| [DebtManager](map/DebtManager.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BankStanceCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, EquityCheck, ExchangeCheck, ExpectationsCheck, FB13Check, FinancesPanelCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GapFundingCheck, GoldStandardCheck, GovernmentViewCheck, GroundSkipCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HousingCheck, HousingDoorCheck, InterestAbroadCheck, IssueCapCheck, KeptCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PartnersCheck, PegAnchorCheck, PolicyOpenCheck, PolicyPreviewCheck, RateRuleCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, TreasuryCheck |
+| [DebtQuote](map/DebtQuote.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CreditCheck, CurveCheck, DebtMoneysCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, FundingPageCheck, GapFundingCheck, HeldQuotesCheck, HoldersCheck, KeptCheck, LandCheck, LongPlaytest, MapCheck, NewGameCheck, PriceLevelCheck, StepsCheck, WorksFinanceCheck |
 | [DebtStatistics](map/DebtStatistics.md) | CardCheck, DebtStatisticsCheck, MoneyWordsCheck, ReadPathCheck |
 | [DecisionLog](map/DecisionLog.md) | AutoBuildCheck, BankCheck, CardCheck, CentralBankCheck, ChartCheck, CurrencyCheck, ForeignDebtCheck, FundCheck, GoldStandardCheck, KeptCheck, LabourCheck, LongPlaytest, OilCheck, PegAnchorCheck, PolicyOpenCheck, ReadPathCheck, ResearchViewCheck, SaveFileCheck, YearBookCheck, ZoningViewCheck |
 | [DemolitionLog](map/DemolitionLog.md) | BuildingStackCheck, CalendarCheck, HouseholdCheck, MortgageCheck |
@@ -153,7 +153,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Fittings](map/Fittings.md) | FittingCheck, ScaleCheck |
 | [FloatingRateNote](map/FloatingRateNote.md) | CapitalGainsCheck, DeskCheck, ER1Check, FloatLinkCheck, IssueCapCheck |
 | [FloorView](map/FloorView.md) | PolicyPreviewCheck |
-| [FollowBench](map/FollowBench.md) | BooksPanelCheck, BorrowScreenCheck, FinancesPanelCheck, FrameCheck, KeptCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, PanelPagesCheck, ReplayCheck, TimingCheck, UiSteadyCheck |
+| [FollowBench](map/FollowBench.md) | BooksPanelCheck, BorrowScreenCheck, FinancesPanelCheck, FrameCheck, FundingPageCheck, KeptCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, PanelPagesCheck, ReplayCheck, TimingCheck, UiSteadyCheck |
 | [FollowPlayer](map/FollowPlayer.md) | ReplayCheck |
 | [FollowRules](map/FollowRules.md) | ReplayCheck |
 | [FoodIndustry](map/FoodIndustry.md) | BooksCheck, CreditCheck, FoodIndustryCheck, WaterCheck |
@@ -167,18 +167,20 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FoundingSchools](map/FoundingSchools.md) | AshbourneCheck, ChildcareCheck, DeathCareFirstCheck, DiscoveryCheck, EducationCheck, FoundingSchoolsCheck, HousingCheck, KeptCheck, LongPlaytest, PanelPagesCheck, Village1900Check |
 | [FoundingScreen](map/FoundingScreen.md) | **none** |
 | [Frame](map/Frame.md) | **none** |
-| [FrameBench](map/FrameBench.md) | BorrowScreenCheck, FinancesPanelCheck, FrameCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, PanelPagesCheck |
+| [FrameBench](map/FrameBench.md) | BorrowScreenCheck, FinancesPanelCheck, FrameCheck, FundingPageCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, PanelPagesCheck |
 | [Freight](map/Freight.md) | BuildCardCheck, DriverlessTruckCheck, EquipmentCheck, FittingCheck, Forms1900Check, FreightViewCheck, GdpCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, LandlordPortCheck, LongPlaytest, MapCheck, OilCheck, PanelPagesCheck, PortCheck, RailCheck, RailDepotCheck, RefineryCheck, RefineryViewCheck, SaveFileCheck, TradeBandCheck, TruckRouteCheck, WorldDataCheck |
 | [FreightView](map/FreightView.md) | BooksPanelCheck, FreightViewCheck, HistoricalLicenceCheck, PanelPagesCheck, TradeBandCheck |
 | [FuelSplit](map/FuelSplit.md) | OilCheck |
 | [FundLedger](map/FundLedger.md) | CapitalGainsCheck, FundCheck, FundLedgerCheck, KeptCheck, LongPlaytest, ReadPathCheck, SaveFileCheck, ShortSellingCheck |
 | [FundScreen](map/FundScreen.md) | **none** |
 | [FundView](map/FundView.md) | FinancesPanelCheck, FundCheck, FundLedgerCheck, KeptCheck, LongPlaytest, PriceLevelCheck, ReadPathCheck, ShortSellingCheck |
-| [Game](map/Game.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, VaultMoneysCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
-| [GameFiles](map/GameFiles.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [FundingBench](map/FundingBench.md) | FundingPageCheck |
+| [Game](map/Game.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapFundingCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, VaultMoneysCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [GameFiles](map/GameFiles.md) | AgricultureCheck, AlertsCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BankStanceCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksPanelCheck, BorrowScreenCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingSchoolsCheck, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, FundingPageCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoryCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneyPagesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SankeyCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterFirstCheck, WaterPowerCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [GameLog](map/GameLog.md) | RobustnessCheck |
-| [GamePrefs](map/GamePrefs.md) | BooksPanelCheck, BorrowScreenCheck, FinancesPanelCheck, FrameCheck, MapCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, OpeningPoliciesCheck, PanelPagesCheck, ReplayCheck, TruckRouteCheck, UiSteadyCheck |
+| [GamePrefs](map/GamePrefs.md) | BooksPanelCheck, BorrowScreenCheck, FinancesPanelCheck, FrameCheck, FundingPageCheck, MapCheck, MapHooksCheck, MoneyPagesCheck, NeedsBarCheck, OpeningPoliciesCheck, PanelPagesCheck, ReplayCheck, TruckRouteCheck, UiSteadyCheck |
 | [GameVersion](map/GameVersion.md) | BankRulesCheck, BridgeCheck, CapitalGainsCheck, CardCheck, ChartCheck, ConstructionControlCheck, CreditsCheck, EarthDepositsCheck, EarthTerrainCheck, EnsembleCheck, GoldMiningCheck, KeptCheck, LandmassCheck, MaterialsCheck, ModernEngineeringCheck, RankingsCheck, ReplayCheck, RobustnessCheck, SaveFileCheck, SaveSlotCheck, SectorStatementCheck, WellCheck |
+| [GapFunding](map/GapFunding.md) | FundingPageCheck, GapFundingCheck |
 | [Gateways](map/Gateways.md) | GatewayCheck |
 | [Geology](map/Geology.md) | CoalMiningCheck, EarthDepositsCheck, EarthTerrainCheck, GoldMiningCheck, MapWaitCheck |
 | [GhostLayer](map/GhostLayer.md) | **none** |
@@ -249,7 +251,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [LandFactors](map/LandFactors.md) | FarmlandReserveCheck, LandNationsCheck, PartnersCheck |
 | [LandGrid](map/LandGrid.md) | EarthTerrainCheck, GridCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, MapCheck |
 | [LandManager](map/LandManager.md) | AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ER1Check, EarthFoundingCheck, EarthTerrainCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundInputCheck, GroundSkipCheck, HealthCheck, HeldQuotesCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, HouseholdMemoryCheck, HousingDoorCheck, HydroCheck, IndustryViewCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, NeedsBarCheck, OilCheck, OilViewCheck, OrderSearchCheck, PanelPagesCheck, PolicyPreviewCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, QuarryingCheck, RankingsCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
-| [LandMap](map/LandMap.md) | EarthTerrainCheck, FB13Check, GatewayCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SlopeCheck, ZoningViewCheck |
+| [LandMap](map/LandMap.md) | EarthTerrainCheck, FB13Check, FundingPageCheck, GatewayCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, MainLineCheck, MapCheck, MapHooksCheck, MapWaitCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SlopeCheck, ZoningViewCheck |
 | [LandMarket](map/LandMarket.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, ER1Check, FarmlandReserveCheck, ForestryCheck, FundCheck, GroundSkipCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapHooksCheck, MapWaitCheck, MiningCheck, OilCheck, PanelPagesCheck, PowerPlanCheck, QuarryingCheck, ReadPathCheck, ReloadCheck, RoadCheck, SaveFileCheck |
 | [LandParcel](map/LandParcel.md) | AutoBuildCheck, BondPremiumCheck, BuildAdviceCheck, BuildCardCheck, CreditCrunchCheck, ER1Check, EarthFoundingCheck, ForestryCheck, GroundSkipCheck, HousingDoorCheck, IslandNetCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MapHooksCheck, MapWaitCheck, MaterialsCheck, MiningCheck, MoneyWordsCheck, OilCheck, OrderDoorCheck, PanelPagesCheck, PortCheck, PowerPlanCheck, ReadPathCheck, ReloadCheck, ReplayCheck, SaveFileCheck, ScaleCheck, TreasuryCheck, WaterCheck, WaterFirstCheck, WellCheck, WorksFinanceCheck |
 | [LandReads](map/LandReads.md) | MapWaitCheck |
@@ -335,7 +337,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [PowerDraw](map/PowerDraw.md) | MaterialsCheck, PowerDrawCheck, PowerWiresCheck |
 | [PowerView](map/PowerView.md) | HistoryCheck, PowerViewCheck, ReadPathCheck |
 | [PriceIndex](map/PriceIndex.md) | AlertsCheck, CentralBankCheck, CentralBankPaceCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, ExchangeRateCheck, ExpectationsCheck, GroceryCheck, HungerCheck, LabourCheck, LongPlaytest, MonetaryCheck, MoneyPagesCheck, PassThroughCheck, RateRuleCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, ScaleCheck, StepsCheck |
-| [PriceLevel](map/PriceLevel.md) | AgricultureCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BondPremiumCheck, BridgeCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CarCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CoalMiningCheck, ConsumptionCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DenominationCheck, DeskCheck, DiscoveryCheck, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FloatLinkCheck, FoodProcessingCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FundCheck, GoldPriceCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HousingCheck, HousingMarketCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, KeptCheck, LabourCheck, LandCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MiningCheck, MonetaryCheck, NationsCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, OwnerCheck, ParkingCheck, PolicyCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RestaurantsCheck, RestructureCheck, SaveFileCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, VanCheck, Village1900Check, WaterCheck, WaterPowerCheck, WoodProductsCheck, WorldDataCheck, YearBookCheck, ZoningCheck, ZoningViewCheck |
+| [PriceLevel](map/PriceLevel.md) | AgricultureCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BondPremiumCheck, BridgeCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CarCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CoalMiningCheck, ConsumptionCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DenominationCheck, DeskCheck, DiscoveryCheck, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FloatLinkCheck, FoodProcessingCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FundCheck, GapFundingCheck, GoldPriceCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HousingCheck, HousingMarketCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IssueCapCheck, KeptCheck, LabourCheck, LandCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MiningCheck, MonetaryCheck, NationsCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, OwnerCheck, ParkingCheck, PolicyCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RestaurantsCheck, RestructureCheck, SaveFileCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, VanCheck, Village1900Check, WaterCheck, WaterPowerCheck, WoodProductsCheck, WorldDataCheck, YearBookCheck, ZoningCheck, ZoningViewCheck |
 | [PrisonerHousehold](map/PrisonerHousehold.md) | CrimeCheck, EducationCheck |
 | [ProcessingSector](map/ProcessingSector.md) | BuildCardCheck, CementConcreteCheck, CopperRefiningCheck, HaulageCheck, IndustryViewCheck, LicenceFeesCheck, MaterialsCheck, RecipeCheck, SaveFileCheck, WoodProductsCheck |
 | [Quarrying](map/Quarrying.md) | BuildCardCheck, BuildingDataCheck, CementConcreteCheck, IndustryViewCheck, PowerDrawCheck, QuarryingCheck |
@@ -443,7 +445,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [TrainShapes](map/TrainShapes.md) | ReadPathCheck |
 | [TreasuryFund](map/TreasuryFund.md) | AuctionCheck, AutoBuildCheck, BankFailureCheck, BankStanceCheck, BondPremiumCheck, CentralBankCheck, CentralBankStatementCheck, ChartCheck, CopperRefiningCheck, CreditCrunchCheck, ExchangeCheck, ExchangeRateCheck, FinancesPanelCheck, FundCheck, FundLedgerCheck, GovernmentPlayerCheck, HomeRailCheck, HousingDoorCheck, KeptCheck, LandmassCheck, LongPlaytest, MapCheck, OrderDoorCheck, OrderSearchCheck, OwnerCheck, PlanCheck, PolicyPreviewCheck, PriceLevelCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, TreasuryCheck, Village1900Check, YoungBankCheck |
 | [TreasuryJournal](map/TreasuryJournal.md) | CentralBankCheck, ConstructionControlCheck, CurrencyCheck, CurrencyRegimeCheck, DebtExchangeCheck, EducationCheck, FloatLinkCheck, FundCheck, HomeMarketCheck, LandCheck, OilCheck, SaveFileCheck, TreasuryCheck |
-| [TreasuryLine](map/TreasuryLine.md) | BankCheck, CentralBankCheck, DiscoveryCheck, FundCheck, GroceryCheck, KeptCheck, LongPlaytest, PrizeCheck |
+| [TreasuryLine](map/TreasuryLine.md) | BankCheck, CentralBankCheck, DiscoveryCheck, FundCheck, GapFundingCheck, GroceryCheck, KeptCheck, LongPlaytest, PrizeCheck |
 | [TruckSchedule](map/TruckSchedule.md) | MapCheck, TruckRouteCheck |
 | [TruckShapes](map/TruckShapes.md) | **none** |
 | [UiProbe](map/UiProbe.md) | **none** |
@@ -12319,7 +12321,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1543 the first-work warrant does not borrow the advice's extra horizon
   - L1545 ...or the player's slack
 
-## ExchangeCheck.java - 312 labelled assertions
+## ExchangeCheck.java - 291 labelled assertions
 
 > Verifies the exchange on the order book (0.7.12 round 2): what the desk
 > posts and what it is not obliged to take, who trades with whom and at what
@@ -12388,288 +12390,264 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L607 RS1-3 bank fixture: spare is below money resolution but buys more than quantity dust
   - L612 RS1-3 bank fixture: a real sale has set the last price
   - L615 RS1-3 bank: dust spare capital cannot replace a real last price
-- **L628 DK1-1. a desk whose bank's capital a fill spent to the last digit takes no dust lot**
-  - L649 DK1-1 fixture: the bank's spare capital is a residue below the sums' resolution
-  - L651 DK1-1 fixture: ...which its capital rule alone would carry as more than a dust lot
-  - L653 DK1-1 fixture: ...and stable cash, the float and both caps would carry more
-  - L659 DK1-1: a residue of the bank's capital buys nothing and sets no last price
-  - L660 DK1-1: ...and the desk holds none of the company
-  - L661 DK1-1: ...and the bank's room to buy it reads as none
-  - L664 DK1-1 control: capital truly to spare buys the cheap lot
-  - L665 DK1-1 control: ...at the price the seller asked
-- **L668 DK1-2. a book at its caps to the last digit has no excess to sell**
-  - L692 DK1-2 fixture: the book is over its cap by a residue below the sums' resolution
-  - L694 DK1-2 fixture: ...whose pro-rata part is more than a dust lot
-  - L697 DK1-2: a residue over the caps is no excess in the first company
-  - L698 DK1-2: ...nor in the second
-  - L702 DK1-2 control: a real holding over the caps is excess to sell
-- **L714 DK1-3. a leveraged bank's full desk: a residue past the cap's own steps, inside its balance sheet's, buys nothing**
-  - L746 DK1-3 fixture: the balance sheet is four times the cap and more
-  - L747 DK1-3 fixture: the room is past the resolution at the cap's own size
-  - L749 DK1-3 fixture: ...inside the resolution at its balance sheet's
-  - L751 DK1-3 fixture: ...and more than a dust lot of the company it would buy
-  - L753 DK1-3 fixture: ...the book's cap the limit that binds: stable cash and capital would carry more
-  - L758 DK1-3: the residue of a leveraged bank's equity buys nothing and sets no last price
-  - L761 DK1-3 control: room truly left buys the cheap lot
-  - L762 DK1-3 control: ...at the price the seller asked
-- **L768 the anchored floor cannot attract orders for a worthless company**
-  - L781 fixture: a mature company has owners, zero earnings and a presentation floor above nominal money
-  - L785 fixture: a live desk sees no book value, spare money or earnings in the company
-  - L787 the worthless company attracts no buy or sell orders, trades or desk capacity
-  - L790 a household's real waterfall sale raises nothing from the worthless holding
-  - L792 the household keeps every worthless share
-  - L811 fixture: the fund's real market lot was settled from the world
-  - L812 the fund's opening budget is conserved as its cash plus the actual payment abroad
-  - L815 fixture: its fully invested fund pays nothing and must sell for its withdrawal
-  - L822 fixture: the fund still holds its lot and owes a withdrawal when genuine mature value falls to the raised floor
-  - L826 the withdrawal cannot produce a FUND ask from a worthless market lot
-  - L828 even an arriving world buyer cannot fill that fund withdrawal
-  - L830 the worthless fund lot raises no cash
-  - L831 the world pays no proceeds for that worthless fund lot
-  - L832 the refused withdrawal keeps its entire unpaid amount
-  - L833 the refused withdrawal keeps the fund's entire real market lot
-  - L837 actual positive earnings restore the desk's bid and capacity above the floor
-  - L840 fixture: the resting and live desk capacity cover the recovery sale's gross dollar
-  - L846 the recovered holding really raises net cash and withholds its capital-gains tax
-  - L848 the recovery sale's net cash plus actual tax equals the gross dollar requested
-  - L850 recovery trades real shares from the household into the desk
-- **L867 1. the price is the quote**
-  - L878 a bank with capital posts on the book
-  - L879 fair value is the register's reckoning: book over shares
-  - L880 ...and before any trade the price is it
-  - L881 the desk bids half a spread under fair value
-  - L882 ...for the tightest of its limits: its capital (marked at the price it pays), its caps, the float
-  - L884 ...and asks nothing: it holds nothing
-  - L889 a household short of money sells into the desk's bid for what it is short
-  - L890 ...at the bid: the shares it gave up
-  - L891 THE LAST TRADE IS THE DESK'S BID, which the household sold into
-  - L892 ...the book's own last price
-  - L893 ...only the bid rests, so the price is the last trade held inside it: the more of the two
-  - L896 ...with fair value beside it, unmoved
-  - L897 the desk carries its inventory at the lower of the two
-  - L898 ...and holds what it bought
-  - L899 the register still agrees with the households
-  - L902 a month on, with nothing traded, the last trade is still the desk's bid it was
-  - L903 ...the desk asks half a spread over fair value
-  - L904 ...so a bid and an ask rest and the price is the middle of them
-  - L906 ...which is not the last trade: the desk's quotes are a half spread either side of fair value
-  - L907 ...for exactly what it holds
-- **L909 2. nobody is obliged**
-  - L919 a bank with no capital posts nothing
-  - L930 a household short of money with nobody bidding sells nothing
-  - L931 ...keeps its shares
-  - L932 ...its ask waits on the book
-  - L933 ...and it borrows what it was short
-  - L934 the price did not move: nothing traded
-  - L938 the step withdraws it and counts the seller who waited (what rests now is the step's own)
-  - L948 fixture: a small bank's desk bids for the tightest of its limits
-  - L951 fixture: ...which is less than a hundred households short of $90k each offer
-  - L955 the desk takes what its limits allow and not a share more
-  - L956 ...the household raising what it paid
-  - L957 ...and the rest of its offer waits on the book, unfilled: AN UNFILLED SALE RESTS
-- **L960 2b. the desk's caps (round 3)**
-  - L972 fixture: its capital would carry more than a quarter of its equity in the company
-  - L974 the desk bids for POSITION_LIMIT of the bank's equity in one company, at fair value
-  - L976 ...counted as the cap that bound
-  - L979 a household offering $5,000k sells only what the cap leaves
-  - L980 ...the desk holding a quarter of the equity it posted on, at fair value, no more
-  - L982 ...and the rest of the sale rests on the book
-  - L997 stable cash limits the actual posted desk bid
-  - L999 the stable cash limit is counted only at the real posting
-  - L1004 previewing capacity does not add a bound event
-  - L1007 a new month resets the last count and carries its lifetime count
-  - L1011 a new city clears both stable cash counts
-  - L1029 fixture: what the book has left is under the single-name cap
-  - L1030 with $4,000k of Industry held, the desk bids for Retail only what BOOK_LIMIT leaves
-  - L1032 ...counted as the cap that bound
-  - L1033 ...its Industry bid none: it is at the single-name cap there
-- **L1036 2c. what is over the caps, offered at fair value**
-  - L1052 fixture: the desk holds more than POSITION_LIMIT of the bank's equity in one company, under BOOK_LIMIT in all
-  - L1061 a desk over its position cap offers exactly the excess, at fair value
-  - L1062 ...counted as the month's excess
-  - L1063 ...and the rest of what it holds at fair value plus half the spread
-  - L1064 nothing is asked under fair value
-  - L1065 with no bid to meet it, the excess rests, on offer at fair value
-  - L1066 ...and nothing of it sold
-  - L1084 fixture: the company's month of buybacks is less than the desk's excess
-  - L1085 the excess sells when a bid meets it: the company's buyback took it
-  - L1086 ...at fair value, not under it
-  - L1087 ...out of the desk's holding
-  - L1088 ...into the bank's cash
-  - L1089 ...and the rest of the excess still rests at fair value
-  - L1100 a desk under both caps offers no excess
-  - L1101 ...and asks what it holds at fair value plus half the spread
-  - L1122 fixture: the book is over BOOK_LIMIT, and only Retail over POSITION_LIMIT
-  - L1124 the book's excess is spread pro rata by value at fair value: Industry its sixth
-  - L1126 ...Materials the same
-  - L1127 a holding over both caps offers the larger of its two excesses, not the two added
-- **L1130 3. the leavers**
-  - L1142 fixture: twenty households leave with two thousand shares
-  - L1144 ...held abroad from the moment they go
-  - L1149 the leavers sell into the desk's bid, and the cash leaves with them
-  - L1151 ...out of the bank's cash
-  - L1152 ...onto the desk
-  - L1153 ...and nothing is held abroad any more
-  - L1154 the register still agrees with the households
-  - L1163 with nobody bidding, an emigrant's shares rest unfilled on the book
-  - L1165 ...nobody paid them
-  - L1168 the next step withdraws their ask and counts it waited
-  - L1170 ...and their shares stay abroad with them
-- **L1172 4. the world**
-  - L1178 fixture: the company is wholly foreign-owned
-  - L1186 fixture: the yield at the desk's bid is under the world's hurdle
-  - L1188 the world sells a share of its holding in proportion to the shortfall
-  - L1190 ...to the desk
-  - L1191 ...at the desk's bid, the resting price
-  - L1207 fixture: fair value is the earnings (here the dividend) capitalised at the hurdle
-  - L1210 the world bids for a share of the float in proportion to the excess yield
-  - L1212 ...resting at the market, the last trade - not at its reservation
-  - L1217 a household short of money sells into the world's bid
-  - L1218 ...declared abroad, at the world's price
-  - L1219 ...raising what it was short and banking the rest
-  - L1220 ...the shares abroad again
-  - L1226 a company with no record is not traded by the world: not sold
-  - L1227 ...and not bid for
-- **L1229 5. the household cells**
-  - L1253 fixture: Industry returns more at the desk's ask than Retail, both over the best alternative plus the premium and the band
-  - L1255 the cell takes everything asked of the best yield first
-  - L1256 ...then the next best with the rest
-  - L1257 ...its month's money, out of its own savings
-  - L1258 ...into shares of both
-  - L1259 ...the register agreeing on each
-  - L1260 the desk sold nothing it did not have
-  - L1279 with nothing asked, what the cell has rests as a bid on the best return
-  - L1281 ...AT THE MARKET, its last trade - not at the price that returns the floor
-  - L1284 ...which is higher: the reservation is the lesser of the price that returns the floor and the desk's ask
-  - L1290 with the deposit rate above every yield, nobody buys
-  - L1291 ...and nobody's savings moved
-  - L1310 fixture: both are priced to the required return
-  - L1311 fixture: ...on different share counts
-  - L1313 tied names: the bid rests on the deepest
-  - L1321 earnings moved by one ulp do not move where the money goes
-- **L1324 6. cell to cell**
-  - L1348 fixture: the rich cell's bid rests on the book; the short cell has nothing to bid with
-  - L1350 fixture: ...at the market, fair value
-  - L1364 the short cell sold into the rich cell's bid
-  - L1365 ...the rich cell holds what it sold
-  - L1366 ...at the rich cell's resting price, the last trade
-  - L1367 ...sized at its own ask, the price its borrowing rate puts on the dividend
-  - L1369 ...the cash between them the transfer counted
-  - L1370 ...the short cell raising what it was short
-  - L1371 ...and borrowing nothing
-  - L1372 no pool line moved: nothing sold to or bought from the households by anybody else
-  - L1375 the register still agrees with the cells
-- **L1377 6b. the cells rebalance by the bond rule (round 3)**
-  - L1391 fixture: the cell under its cushion holds more than its shortfall in shares
-  - L1397 the cell under its cushion offers HOME_SPEED of the shortfall, at the market
-  - L1399 ...the cell past its cushion takes all of it
-  - L1400 ...cell to cell, the transfer counted
-  - L1401 ...at the market: the price is where it was
-  - L1402 ...the seller's savings up by what it was paid
-  - L1403 ...and the buyer bids for the rest of OUT_SPEED of its excess
-  - L1406 no pool line moved
-- **L1409 7. the buyback, and the money that stays**
-  - L1415 fixture: the company is in a normal year
-  - L1430 it retires a month of the pace, in shares, at the desk's ask
-  - L1432 ...paid from its till
-  - L1433 ...to the desk, which was asking
-  - L1434 ...into the bank's cash
-  - L1435 ...and the shares are gone
-  - L1436 ...and nothing of its bid is left to rest: it spent the month's money
-  - L1447 fixture: six months of its costs with the payments are more than its till, without them far less
-  - L1451 a company whose loan payments take its cushion past its till buys nothing back
-  - L1453 ...bids for nothing either
-  - L1454 ...and its till is untouched
-  - L1473 fixture: the only ask rests past fair value plus the tolerance
-  - L1477 so the money stays in the till
-  - L1478 ...and the bid rests at its limit, fair value plus the tolerance
-  - L1480 ...for what the month's money buys there
-  - L1482 ...no holder is paid a dividend for it
-  - L1483 ...not one share retired
-  - L1502 the waterfall credits its actual tax receiver by name
-  - L1511 fixture: nobody offers the company's shares at all
-  - L1513 with nobody offering its shares, the money stays in the till
-  - L1514 ...and the bid rests at its limit
-  - L1515 ...for what the month's money buys there
-  - L1517 ...not one share retired yet
-  - L1520 fixture: the requested net cash exceeds the entire resting gross bid
-  - L1521 fixture: the seller holds enough shares to exhaust the resting bid
-  - L1522 the waiting bid has not yet generated any tax receipt
-  - L1525 fixture: a household short of money sells in the waterfall and the bid meets it
-  - L1526 the filled waterfall really withholds positive capital-gains tax
-  - L1527 the single resting bid assesses and transfers its tax once
-  - L1528 the actual named receipt matches the native tax cash flow
-  - L1529 net seller cash plus the actual tax receipt exhausts the gross bid
-  - L1530 a household short of money sells into the resting bid, at the bid's price
-  - L1532 ...paid from the company's till
-  - L1533 ...the shares retired
-  - L1534 ...counted as a buyback from the households
-  - L1535 ...and the rest of the bid still rests
-  - L1545 a company in a bad year buys nothing back
-  - L1546 ...and bids for nothing
-  - L1555 a company at its target buys nothing back
-- **L1557 7b. the fund past its cap (RB1)**
-  - L1582 fixture: the fund holds 15% of the company, over the limit, so it has an excess to offer
-  - L1587 fixture: the buyback fired, and its money buys at least what the fund asks, at fair value
-  - L1589 the fund sold the tenth of its excess over the limit that month, in shares
-  - L1591 ...at fair value: what it was paid
-  - L1592 ...ahead of the desk's ask: the desk was paid for the rest of the buyback's money alone
-  - L1594 ...the desk's ask still rests above fair value, by half a spread
-  - L1595 ...and the fund's share of the company is lower than the 15% it started at
-  - L1620 fixture: the fund starts at exactly the limit
-  - L1641 fixture: the buyback fired in every month of the run
-  - L1642 fixture: a month's buyback retires less than the tenth the fund offers, or there is no fixed point
-  - L1644 the buybacks lifted the fund's share past the limit
-  - L1645 ...and never past L x s / (s - b), b the fastest month's buyback of the shares in issue
-- **L1649 8. the split**
-  - L1665 a share past the wage dial splits by the derived power of ten
-  - L1666 ...the register's count by the factor
-  - L1667 ...every household's count by the factor
-  - L1668 ...the last trade by its inverse: the price
-  - L1669 ...fair value with it
-  - L1670 ...and what the households hold is worth what it was
-  - L1671 the desk's resting bid moves too: its price by the inverse
-  - L1672 ...its quantity by the factor: still the ten shares' worth it was
-  - L1673 the split factor remembers it
-  - L1674 ...so the price per FOUNDING share is what it was: the history has no cliff
-  - L1686 a share below the wage dial consolidates by the derived power of ten
-  - L1687 ...the register shrinks by that factor
-  - L1688 ...the price rises by its inverse
-  - L1689 ...the households still agreeing with the register
-- **L1694 9. the save**
-  - L1700 it restores
-  - L1701 ...the last trade, so the price
-  - L1702 ...fair value
-  - L1703 ...the desk's resting ask
-  - L1705 ...and its bid
-  - L1709 ...and the split factor
-  - L1710 ...closed until the bank says otherwise
-  - L1712 ...open once a bank with capital is put back
-  - L1714 ...and not for a bank without
-  - L1721 the dealer's save, four a company, still restores
-  - L1722 ...its last quote the book's last price, so where the market opens
-  - L1723 ...fair value and the split factor as they were
-  - L1724 ...and the demand it carried is no order
-  - L1727 the exchange's first-night save, three a company, still restores
-  - L1728 ...with one share then being one share now
-  - L1729 an array of the wrong length is refused whole
-- **L1731 10. a live city**
-  - L1809 ...and every month of it is conserved
-  - L1810 MoneyAudit closes in every month with a split
-  - L1811 the dearest and cheapest live quotes stay inside the wage band every month
-  - L1825 ...and the audit closed through every month it did
-  - L1826 ...with the bank carrying the desk at the exchange's mark all along
-  - L1827 ...and every price read, on a book that has traded, is its quote: the middle, or the last trade held inside the side that stands (
-  - L1835 ...the register and the cells agreeing on every company
-  - L1836 ...and the desk never short of anything
-  - L1838 the city saves
-  - L1843 ...and loads
-  - L1865 every quote, last trade and fair value comes back
-  - L1866 ...every book with the orders resting on it
-  - L1867 ...and the desk's inventory
-  - L1868 a save across the played splits keeps the factors and founding-share charts
-  - L1869 ...and the register, fund and households keep the same split holdings
-  - L1870 ...at the same mark
+- **L621 the anchored floor cannot attract orders for a worthless company**
+  - L634 fixture: a mature company has owners, zero earnings and a presentation floor above nominal money
+  - L638 fixture: a live desk sees no book value, spare money or earnings in the company
+  - L640 the worthless company attracts no buy or sell orders, trades or desk capacity
+  - L643 a household's real waterfall sale raises nothing from the worthless holding
+  - L645 the household keeps every worthless share
+  - L664 fixture: the fund's real market lot was settled from the world
+  - L665 the fund's opening budget is conserved as its cash plus the actual payment abroad
+  - L668 fixture: its fully invested fund pays nothing and must sell for its withdrawal
+  - L675 fixture: the fund still holds its lot and owes a withdrawal when genuine mature value falls to the raised floor
+  - L679 the withdrawal cannot produce a FUND ask from a worthless market lot
+  - L681 even an arriving world buyer cannot fill that fund withdrawal
+  - L683 the worthless fund lot raises no cash
+  - L684 the world pays no proceeds for that worthless fund lot
+  - L685 the refused withdrawal keeps its entire unpaid amount
+  - L686 the refused withdrawal keeps the fund's entire real market lot
+  - L690 actual positive earnings restore the desk's bid and capacity above the floor
+  - L693 fixture: the resting and live desk capacity cover the recovery sale's gross dollar
+  - L699 the recovered holding really raises net cash and withholds its capital-gains tax
+  - L701 the recovery sale's net cash plus actual tax equals the gross dollar requested
+  - L703 recovery trades real shares from the household into the desk
+- **L719 1. the price is the quote**
+  - L730 a bank with capital posts on the book
+  - L731 fair value is the register's reckoning: book over shares
+  - L732 ...and before any trade the price is it
+  - L733 the desk bids half a spread under fair value
+  - L734 ...for the tightest of its limits: its capital (marked at the price it pays), its caps, the float
+  - L736 ...and asks nothing: it holds nothing
+  - L741 a household short of money sells into the desk's bid for what it is short
+  - L742 ...at the bid: the shares it gave up
+  - L743 THE LAST TRADE IS THE DESK'S BID, which the household sold into
+  - L744 ...the book's own last price
+  - L745 ...only the bid rests, so the price is the last trade held inside it: the more of the two
+  - L748 ...with fair value beside it, unmoved
+  - L749 the desk carries its inventory at the lower of the two
+  - L750 ...and holds what it bought
+  - L751 the register still agrees with the households
+  - L754 a month on, with nothing traded, the last trade is still the desk's bid it was
+  - L755 ...the desk asks half a spread over fair value
+  - L756 ...so a bid and an ask rest and the price is the middle of them
+  - L758 ...which is not the last trade: the desk's quotes are a half spread either side of fair value
+  - L759 ...for exactly what it holds
+- **L761 2. nobody is obliged**
+  - L771 a bank with no capital posts nothing
+  - L782 a household short of money with nobody bidding sells nothing
+  - L783 ...keeps its shares
+  - L784 ...its ask waits on the book
+  - L785 ...and it borrows what it was short
+  - L786 the price did not move: nothing traded
+  - L790 the step withdraws it and counts the seller who waited (what rests now is the step's own)
+  - L800 fixture: a small bank's desk bids for the tightest of its limits
+  - L803 fixture: ...which is less than a hundred households short of $90k each offer
+  - L807 the desk takes what its limits allow and not a share more
+  - L808 ...the household raising what it paid
+  - L809 ...and the rest of its offer waits on the book, unfilled: AN UNFILLED SALE RESTS
+- **L812 2b. the desk's caps (round 3)**
+  - L824 fixture: its capital would carry more than a quarter of its equity in the company
+  - L826 the desk bids for POSITION_LIMIT of the bank's equity in one company, at fair value
+  - L828 ...counted as the cap that bound
+  - L831 a household offering $5,000k sells only what the cap leaves
+  - L832 ...the desk holding a quarter of the equity it posted on, at fair value, no more
+  - L834 ...and the rest of the sale rests on the book
+  - L849 stable cash limits the actual posted desk bid
+  - L851 the stable cash limit is counted only at the real posting
+  - L856 previewing capacity does not add a bound event
+  - L859 a new month resets the last count and carries its lifetime count
+  - L863 a new city clears both stable cash counts
+  - L881 fixture: what the book has left is under the single-name cap
+  - L882 with $4,000k of Industry held, the desk bids for Retail only what BOOK_LIMIT leaves
+  - L884 ...counted as the cap that bound
+  - L885 ...its Industry bid none: it is at the single-name cap there
+- **L888 2c. what is over the caps, offered at fair value**
+  - L904 fixture: the desk holds more than POSITION_LIMIT of the bank's equity in one company, under BOOK_LIMIT in all
+  - L913 a desk over its position cap offers exactly the excess, at fair value
+  - L914 ...counted as the month's excess
+  - L915 ...and the rest of what it holds at fair value plus half the spread
+  - L916 nothing is asked under fair value
+  - L917 with no bid to meet it, the excess rests, on offer at fair value
+  - L918 ...and nothing of it sold
+  - L936 fixture: the company's month of buybacks is less than the desk's excess
+  - L937 the excess sells when a bid meets it: the company's buyback took it
+  - L938 ...at fair value, not under it
+  - L939 ...out of the desk's holding
+  - L940 ...into the bank's cash
+  - L941 ...and the rest of the excess still rests at fair value
+  - L952 a desk under both caps offers no excess
+  - L953 ...and asks what it holds at fair value plus half the spread
+  - L974 fixture: the book is over BOOK_LIMIT, and only Retail over POSITION_LIMIT
+  - L976 the book's excess is spread pro rata by value at fair value: Industry its sixth
+  - L978 ...Materials the same
+  - L979 a holding over both caps offers the larger of its two excesses, not the two added
+- **L982 3. the leavers**
+  - L994 fixture: twenty households leave with two thousand shares
+  - L996 ...held abroad from the moment they go
+  - L1001 the leavers sell into the desk's bid, and the cash leaves with them
+  - L1003 ...out of the bank's cash
+  - L1004 ...onto the desk
+  - L1005 ...and nothing is held abroad any more
+  - L1006 the register still agrees with the households
+  - L1015 with nobody bidding, an emigrant's shares rest unfilled on the book
+  - L1017 ...nobody paid them
+  - L1020 the next step withdraws their ask and counts it waited
+  - L1022 ...and their shares stay abroad with them
+- **L1024 4. the world**
+  - L1030 fixture: the company is wholly foreign-owned
+  - L1038 fixture: the yield at the desk's bid is under the world's hurdle
+  - L1040 the world sells a share of its holding in proportion to the shortfall
+  - L1042 ...to the desk
+  - L1043 ...at the desk's bid, the resting price
+  - L1059 fixture: fair value is the earnings (here the dividend) capitalised at the hurdle
+  - L1062 the world bids for a share of the float in proportion to the excess yield
+  - L1064 ...resting at the market, the last trade - not at its reservation
+  - L1069 a household short of money sells into the world's bid
+  - L1070 ...declared abroad, at the world's price
+  - L1071 ...raising what it was short and banking the rest
+  - L1072 ...the shares abroad again
+  - L1078 a company with no record is not traded by the world: not sold
+  - L1079 ...and not bid for
+- **L1081 5. the household cells**
+  - L1105 fixture: Industry returns more at the desk's ask than Retail, both over the best alternative plus the premium and the band
+  - L1107 the cell takes everything asked of the best yield first
+  - L1108 ...then the next best with the rest
+  - L1109 ...its month's money, out of its own savings
+  - L1110 ...into shares of both
+  - L1111 ...the register agreeing on each
+  - L1112 the desk sold nothing it did not have
+  - L1131 with nothing asked, what the cell has rests as a bid on the best return
+  - L1133 ...AT THE MARKET, its last trade - not at the price that returns the floor
+  - L1136 ...which is higher: the reservation is the lesser of the price that returns the floor and the desk's ask
+  - L1142 with the deposit rate above every yield, nobody buys
+  - L1143 ...and nobody's savings moved
+  - L1162 fixture: both are priced to the required return
+  - L1163 fixture: ...on different share counts
+  - L1165 tied names: the bid rests on the deepest
+  - L1173 earnings moved by one ulp do not move where the money goes
+- **L1176 6. cell to cell**
+  - L1200 fixture: the rich cell's bid rests on the book; the short cell has nothing to bid with
+  - L1202 fixture: ...at the market, fair value
+  - L1216 the short cell sold into the rich cell's bid
+  - L1217 ...the rich cell holds what it sold
+  - L1218 ...at the rich cell's resting price, the last trade
+  - L1219 ...sized at its own ask, the price its borrowing rate puts on the dividend
+  - L1221 ...the cash between them the transfer counted
+  - L1222 ...the short cell raising what it was short
+  - L1223 ...and borrowing nothing
+  - L1224 no pool line moved: nothing sold to or bought from the households by anybody else
+  - L1227 the register still agrees with the cells
+- **L1229 6b. the cells rebalance by the bond rule (round 3)**
+  - L1243 fixture: the cell under its cushion holds more than its shortfall in shares
+  - L1249 the cell under its cushion offers HOME_SPEED of the shortfall, at the market
+  - L1251 ...the cell past its cushion takes all of it
+  - L1252 ...cell to cell, the transfer counted
+  - L1253 ...at the market: the price is where it was
+  - L1254 ...the seller's savings up by what it was paid
+  - L1255 ...and the buyer bids for the rest of OUT_SPEED of its excess
+  - L1258 no pool line moved
+- **L1261 7. the buyback, and the money that stays**
+  - L1267 fixture: the company is in a normal year
+  - L1282 it retires a month of the pace, in shares, at the desk's ask
+  - L1284 ...paid from its till
+  - L1285 ...to the desk, which was asking
+  - L1286 ...into the bank's cash
+  - L1287 ...and the shares are gone
+  - L1288 ...and nothing of its bid is left to rest: it spent the month's money
+  - L1299 fixture: six months of its costs with the payments are more than its till, without them far less
+  - L1303 a company whose loan payments take its cushion past its till buys nothing back
+  - L1305 ...bids for nothing either
+  - L1306 ...and its till is untouched
+  - L1325 fixture: the only ask rests past fair value plus the tolerance
+  - L1329 so the money stays in the till
+  - L1330 ...and the bid rests at its limit, fair value plus the tolerance
+  - L1332 ...for what the month's money buys there
+  - L1334 ...no holder is paid a dividend for it
+  - L1335 ...not one share retired
+  - L1354 the waterfall credits its actual tax receiver by name
+  - L1363 fixture: nobody offers the company's shares at all
+  - L1365 with nobody offering its shares, the money stays in the till
+  - L1366 ...and the bid rests at its limit
+  - L1367 ...for what the month's money buys there
+  - L1369 ...not one share retired yet
+  - L1372 fixture: the requested net cash exceeds the entire resting gross bid
+  - L1373 fixture: the seller holds enough shares to exhaust the resting bid
+  - L1374 the waiting bid has not yet generated any tax receipt
+  - L1377 fixture: a household short of money sells in the waterfall and the bid meets it
+  - L1378 the filled waterfall really withholds positive capital-gains tax
+  - L1379 the single resting bid assesses and transfers its tax once
+  - L1380 the actual named receipt matches the native tax cash flow
+  - L1381 net seller cash plus the actual tax receipt exhausts the gross bid
+  - L1382 a household short of money sells into the resting bid, at the bid's price
+  - L1384 ...paid from the company's till
+  - L1385 ...the shares retired
+  - L1386 ...counted as a buyback from the households
+  - L1387 ...and the rest of the bid still rests
+  - L1397 a company in a bad year buys nothing back
+  - L1398 ...and bids for nothing
+  - L1407 a company at its target buys nothing back
+- **L1409 7b. the fund past its cap (RB1)**
+  - L1434 fixture: the fund holds 15% of the company, over the limit, so it has an excess to offer
+  - L1439 fixture: the buyback fired, and its money buys at least what the fund asks, at fair value
+  - L1441 the fund sold the tenth of its excess over the limit that month, in shares
+  - L1443 ...at fair value: what it was paid
+  - L1444 ...ahead of the desk's ask: the desk was paid for the rest of the buyback's money alone
+  - L1446 ...the desk's ask still rests above fair value, by half a spread
+  - L1447 ...and the fund's share of the company is lower than the 15% it started at
+  - L1472 fixture: the fund starts at exactly the limit
+  - L1493 fixture: the buyback fired in every month of the run
+  - L1494 fixture: a month's buyback retires less than the tenth the fund offers, or there is no fixed point
+  - L1496 the buybacks lifted the fund's share past the limit
+  - L1497 ...and never past L x s / (s - b), b the fastest month's buyback of the shares in issue
+- **L1501 8. the split**
+  - L1517 a share past the wage dial splits by the derived power of ten
+  - L1518 ...the register's count by the factor
+  - L1519 ...every household's count by the factor
+  - L1520 ...the last trade by its inverse: the price
+  - L1521 ...fair value with it
+  - L1522 ...and what the households hold is worth what it was
+  - L1523 the desk's resting bid moves too: its price by the inverse
+  - L1524 ...its quantity by the factor: still the ten shares' worth it was
+  - L1525 the split factor remembers it
+  - L1526 ...so the price per FOUNDING share is what it was: the history has no cliff
+  - L1538 a share below the wage dial consolidates by the derived power of ten
+  - L1539 ...the register shrinks by that factor
+  - L1540 ...the price rises by its inverse
+  - L1541 ...the households still agreeing with the register
+- **L1546 9. the save**
+  - L1552 it restores
+  - L1553 ...the last trade, so the price
+  - L1554 ...fair value
+  - L1555 ...the desk's resting ask
+  - L1557 ...and its bid
+  - L1561 ...and the split factor
+  - L1562 ...closed until the bank says otherwise
+  - L1564 ...open once a bank with capital is put back
+  - L1566 ...and not for a bank without
+  - L1573 the dealer's save, four a company, still restores
+  - L1574 ...its last quote the book's last price, so where the market opens
+  - L1575 ...fair value and the split factor as they were
+  - L1576 ...and the demand it carried is no order
+  - L1579 the exchange's first-night save, three a company, still restores
+  - L1580 ...with one share then being one share now
+  - L1581 an array of the wrong length is refused whole
+- **L1583 10. a live city**
+  - L1661 ...and every month of it is conserved
+  - L1662 MoneyAudit closes in every month with a split
+  - L1663 the dearest and cheapest live quotes stay inside the wage band every month
+  - L1677 ...and the audit closed through every month it did
+  - L1678 ...with the bank carrying the desk at the exchange's mark all along
+  - L1679 ...and every price read, on a book that has traded, is its quote: the middle, or the last trade held inside the side that stands (
+  - L1687 ...the register and the cells agreeing on every company
+  - L1688 ...and the desk never short of anything
+  - L1690 the city saves
+  - L1695 ...and loads
+  - L1717 every quote, last trade and fair value comes back
+  - L1718 ...every book with the orders resting on it
+  - L1719 ...and the desk's inventory
+  - L1720 a save across the played splits keeps the factors and founding-share charts
+  - L1721 ...and the register, fund and households keep the same split holdings
+  - L1722 ...at the same mark
 
 ## ExchangeRateCheck.java - 216 labelled assertions
 
@@ -16472,6 +16450,128 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1224 ...the market book against the cap after: every one of them filled, the cap itself
   - L1226 ...the fund's other buys on it counted apart, the order waiting and the rule's bid, as a share of the company
   - L1228 ...and the rule's bid makes way for as much of the order as it would otherwise take
+
+## FundingPageCheck.java - 7 labelled assertions
+
+> The two funding pages are wired to the model behind them: Build's page and the land office's, in the game's own window
+> (ui/BuildScreen, ui/LandScreen; ui/FundingBench).
+> 
+> WHY (UX16, 2026-12-03). Jerus, 2026-11-27, on the page "buy on credit" opens: "should also be updated and show a few more options", and
+> "a quick (change duration) dropdown". GapFundingCheck proves the model - GapFunding's ways and terms, the overdraft's room, what the cash
+> covers - and a screen can still be wrong where a model is right: a card quoted at another term than the one it names, a dropdown that
+> moves a field and not the page, a button that books what is no longer shown, an overdraft pressed with no room, a door that opens the
+> borrow screen on another ask. Every figure a card shows is the model's for the term it names, and every button books exactly what its
+> card shows - on both pages.
+> 
+> What this has to prove (BorrowCheck's trading town, its bidders handed what fills a sale, a house run short by half, five plots short by
+> half; each page in a window of its own):
+> ...
+
+- **L106 FundingPageCheck: the two funding pages are wired to GapFunding (UX16)**
+- **L336 1. the press opens today's page: today's terms, the old page's quotes, nothing booked**
+  - L337 fp-today
+- **L370 2. the dropdown: each term picked quotes its card at that term, and the pick is kept**
+  - L371 fp-pick
+- **L458 3. each card's button books exactly its card's quote, at a term off the default, and places the order**
+- **L502 4. the overdraft: the card is the model's, its button books what it adds, and held it books nothing**
+  - L503 fp-overdraft
+  - L536 fp-overdraft-short
+- **L570 5. only what the cash covers: exactly what the model says it covers, nothing borrowed**
+- **L686 6. \"more ways to borrow\": the borrow screen's ask is GapFunding's, for the page's gap and the bond's term**
+  - L687 fp-more
+- **L729 7. the months after each press close in the money audit**
+  - L730 the month after closes in the money audit:
+  - L739 fixture:
+
+## GapFundingCheck.java - 66 labelled assertions
+
+> The model behind the page a short order opens (GapFunding): how the gap past the cash is paid, and for how long.
+> 
+> WHY (UX16, 2026-12-03). Jerus, 2026-11-27, on the page "buy on credit" opens: "should also be updated and show a few more options",
+> and "a quick (change duration) dropdown". The page offered a 20-year bond and a 6-month bill; it offers now the overdraft, a bill of 3, 6
+> or 12 months, a bond of 5, 10, 20 or 30 years and only what the cash covers. Money moves by each, so each must book what it quoted, and
+> the card a one-click order meets must be today's to the cent.
+> 
+> What this has to prove (BorrowCheck's trading town, its bidders handed what fills a sale):
+> 
+>   1. The default is today's: the cards open at today's terms, and their quotes and what they book are the page's of before to the bit -
+>      on twin towns, one paying the old page's way and one GapFunding's, the cash, the paper and the debt the same after the order and
+>      after the month that follows.
+> ...
+
+- **L136 GapFundingCheck: how the gap past the cash is paid, and for how long (UX16)**
+- **L150 1. the default is today's: today's terms, today's quotes, and on twin towns today's books**
+  - L151 the bill's card opens at today's term (Game.BUILD_NOTE_MONTHS), the bond's at today's (Game.BUILD_BOND_YEARS)
+  - L154 both default terms are among the dropdown's
+  - L156 Jerus's terms are the dropdown's: 3, 6 and 12 months; 5, 10 and 30 years
+  - L164 fixture (
+  - L172 the default
+  - L176 booked, the twins' cash, paper, coupon and debt are the same to the bit
+  - L177 the order then placed on both
+  - L178 placed, the twins' books are the same to the bit
+  - L181 the month after, the twins' books are the same to the bit, the same month
+  - L182 and both months close in the money audit
+- **L189 2. every term quotes the model's own: Game's for the same terms, the borrow screen's, a look**
+  - L219 quoting every term moved nothing: the cash, the paper, the debt, the month
+  - L220 the rate and the month's cost move as the term does (
+  - L223 the overdraft's rate is the advances' at the policy rate
+  - L224 its month's cost is the advances' interest on what it adds
+  - L226 quoting the overdraft moved nothing either
+- **L232 3. each choice issues exactly what it quoted, at every term, and the order is placed**
+- **L260 4. the overdraft: within its room placed, past it nothing, its room the central bank's rule**
+  - L271 fixture: the order is short, and the overdraft's room holds what it adds
+  - L272 it adds the invoice past the cash
+  - L273 its room is the central bank's: discretionaryRoom() past the cash
+  - L274 outside it, the order is refused as ever: buildStack() says NEEDS_FUNDING
+  - L276 an order dearer than the invoice it is let under for is refused: the cash goes no further under than its card says it adds
+  - L280 on the overdraft, the order is placed
+  - L282 the cash is under by what the quote said it adds
+  - L283 the city's debt is up by that, to the cent
+  - L284 no paper was issued for it
+  - L285 once placed, nothing else goes under: another short order is refused
+  - L290 ...and after an order that throws, nothing goes under either
+  - L293 the month's settle advances the overdraft: the central bank's advances are up
+  - L294 the advances' month is charged as the quote priced it, interestOn() of what is owed
+  - L296 the month after closes in the money audit
+  - L308 fixture: the overdraft has room, but less than the order adds
+  - L309 past the room, the quote does not cover
+  - L311 past the room, nothing is placed
+  - L312 ...and nothing moved
+  - L314 the ceiling at nothing: no room, and the order refused
+  - L320 overdrawn, the room is what the headroom has left after the overdraft: discretionaryRoom()
+  - L321 ...and the room is the headroom less the overdraft
+  - L322 what an order adds overdrawn is its whole invoice
+  - L330 fixture: the central bank has advances outstanding, under its ceiling, and the treasury holds cash
+  - L332 with advances outstanding, the room is the ceiling less them: the headroom
+  - L333 ...discretionaryRoom() past the cash
+  - L348 fixture: arrears are owed, the central bank has headroom under a ceiling that no longer binds, and the order is short
+  - L350 with arrears owed, the overdraft has no room, whatever the headroom
+  - L351 ...its quote does not cover
+  - L353 ...and the order on it is refused, nothing moved
+- **L359 5. only what the cash covers: the most the cash buys, placed whole, nothing borrowed**
+  - L367 fixture: the cash covers some of the order and not all (
+  - L368 what it covers is within the cash
+  - L369 one more is past it
+  - L372 placed whole
+  - L373 the cash is what it was less what was covered
+  - L374 nothing borrowed: the paper and the overdraft as they were
+  - L377 the month after closes in the money audit
+  - L387 two orders: the first whole, the second cut
+  - L390 ...within the cash, and one more of the second past it
+  - L392 an overdrawn treasury covers nothing
+  - L396 fixture: plots are on offer
+  - L400 the land office: the cash covers the first two plots, and the third is past it
+  - L402 bought whole
+  - L403 nothing borrowed
+  - L410 fixture: the plots are short, and the overdraft's room holds them
+  - L412 on the overdraft, every plot is bought
+  - L413 the cash is under by what the quote said it adds
+  - L414 the city's debt is up by that
+  - L416 the month after closes in the money audit
+- **L422 6. \"more...\": the borrow screen's ask is the least that raises the gap**
+  - L426 a bond at home, at the term asked
+  - L428 its sale raises the gap
+  - L430 a lot less does not
 
 ## GapOrderCheck.java - 34 labelled assertions
 
