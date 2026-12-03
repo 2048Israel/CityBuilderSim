@@ -182,10 +182,33 @@ public final class TreasuryFund {
         BUTTON
     }
 
+    /**
+     * What the fund pays the treasury each month (UX22, docs/queue/UX22.md, "Two model changes"; mockup 6).
+     * WHY: the one rule was a share of its worth (Norway's), which in a city whose fund earns less than that
+     * share draws the fund down; the second pays what it earned, so it never does.
+     */
+    public enum WithdrawalRule {
+        /** A share of all it is worth a month, the withdrawal dial's steps (0.7.48, C1): Norway's rule by default - a new city's and an older save's. */
+        SHARE_OF_WORTH,
+        /**
+         * The month's dividends and coupons, paid at the next month's transfer and kept back from the rule's
+         * bids until then (cashForTheRule()), so the fund never draws down: not the idle cash, not its holdings.
+         */
+        WHAT_IT_EARNS
+    }
+
     private double cash;
     private double dial;
     /** The withdrawal dial, in whole steps of WITHDRAWAL_STEP (0.7.48, C1). */
     private int withdrawalSteps = DEFAULT_WITHDRAWAL_STEPS;
+    /** Which rule the transfer is struck by (UX22): the share of worth by default. */
+    private WithdrawalRule withdrawalRule = WithdrawalRule.SHARE_OF_WORTH;
+    /**
+     * Under WHAT_IT_EARNS, the closed month's dividends and coupons, taken at the top of the month (startMonth())
+     * and paid at its transfer (payTransfer()), which clears it: between the two it is owed, and outside them
+     * nothing, so it crosses no save (the closed month's two figures do, State.month).
+     */
+    private double earnedDue;
     private RescueMode rescue = RescueMode.BUTTON;
 
     /* ============================== the preferred offer ============================== */
@@ -492,6 +515,24 @@ public final class TreasuryFund {
     /** ...set by the player (Finances > The city's fund > Rules & cash): rounded to whole steps and held at 0-MAX_WITHDRAWAL_STEPS (stepsFor()); a share that is not a number leaves Norway's rule. */
     public void setWithdrawal(double share)  { withdrawalSteps = stepsFor(share); }
 
+    /** The rule the transfer is struck by (UX22): the share of worth, the dial's steps, or what it earns. */
+    public WithdrawalRule getWithdrawalRule()  { return withdrawalRule; }
+
+    /** ...set by the player (Finances > The city's fund, its docked rules); null leaves the share of worth. The dial's steps are kept for the day it goes back. */
+    public void setWithdrawalRule(WithdrawalRule rule) { withdrawalRule = rule == null ? WithdrawalRule.SHARE_OF_WORTH : rule; }
+
+    /** True under What it earns. */
+    public boolean paysWhatItEarns()           { return withdrawalRule == WithdrawalRule.WHAT_IT_EARNS; }
+
+    /**
+     * What the treasury is owed of the fund's income and not yet paid (UX22), under What it earns: the closed
+     * month's dividends and coupons until the month's transfer pays them, and this month's as they come in, which
+     * the next month's pays. Kept back from the rule's bids (cashForTheRule()). Nothing under the share of worth.
+     */
+    public double earnedOwed() {
+        return paysWhatItEarns() ? earnedDue + monthDividends + monthCoupons : 0;
+    }
+
     /** The whole steps a share a month comes to, as the dial takes it: rounded, and held at 0-MAX_WITHDRAWAL_STEPS; a share that is not a number, the default. */
     public static int stepsFor(double share) {
         return Double.isFinite(share)
@@ -580,13 +621,18 @@ public final class TreasuryFund {
         return i > 0 ? Math.max(steps * WITHDRAWAL_STEP, IDLE_TRANSFER_SHARE) * i : 0;
     }
 
-    /** A month's transfer on a fund of this value and idle cash at the dial in force: dueAt(). */
+    /**
+     * A month's transfer on a fund of this value and idle cash at the dial in force: dueAt(). Under What it earns
+     * (UX22) the income owed (earnedOwed()): between months, the month just played's dividends and coupons, which
+     * the next month's transfer pays - neither the value nor the idle cash.
+     */
     public double dueOn(double value, double idle) {
+        if (paysWhatItEarns()) return earnedOwed();
         return dueAt(withdrawalSteps, value, idle);
     }
 
-    /** True while the dial is over Norway's rule: what its cash cannot cover is sold from the market book to pay, and the rule buys nothing (a fund drawn past its expected return is being spent). */
-    public boolean sellsToPay()            { return withdrawalSteps > DEFAULT_WITHDRAWAL_STEPS; }
+    /** True while the dial is over Norway's rule: what its cash cannot cover is sold from the market book to pay, and the rule buys nothing (a fund drawn past its expected return is being spent). Never under What it earns, which pays from its income, kept back. */
+    public boolean sellsToPay()            { return !paysWhatItEarns() && withdrawalSteps > DEFAULT_WITHDRAWAL_STEPS; }
 
     /** What the month's cash could not cover over the default, which the step sells the market book for and the next month's top pays: 0 at or under the default. */
     public double getToRaise()             { return toRaise; }
@@ -632,6 +678,20 @@ public final class TreasuryFund {
             toRaise = 0;
         }
         transferPaidLate = late;
+        if (paysWhatItEarns()) {
+            // WHAT IT EARNS (UX22): the closed month's dividends and coupons, taken at the top (startMonth()) and
+            // kept back from the rule's bids since they came in; none of it struck on the idle cash.
+            transferDue = earnedDue;
+            transferPaid = Math.max(0, Math.min(transferDue, cash));
+            earnedDue = 0;
+            transferFromIdle = 0;
+            cash -= transferPaid;
+            transfersThisYear += transferPaid;
+            transferShortThisYear += transferDue - transferPaid;
+            transfersPaid += transferPaid;
+            transfersShort += transferDue - transferPaid;
+            return late > 0 ? transferPaid + late : transferPaid;
+        }
         transferDue = dueOn(value, idle);
         transferPaid = Math.max(0, Math.min(transferDue, cash));
         // ...the idle part counts what was paid of it (RB1-R), not the due: what the cash could not cover is short, not drawn from idle.
@@ -741,6 +801,8 @@ public final class TreasuryFund {
     /** Clears the month's working. The top of the month. */
     void startMonth() {
         transferDue = transferPaid = transferPaidLate = transferFromIdle = 0;
+        // ...and under What it earns (UX22) the closed month's income is what this month's transfer owes.
+        earnedDue = paysWhatItEarns() ? monthDividends + monthCoupons : 0;
         monthDividends = monthCoupons = monthPrincipal = monthBought = monthSold = monthLendingFees = 0;
     }
 
@@ -828,6 +890,8 @@ public final class TreasuryFund {
 
     /** The fund's cash the rule may spend: its cash less the hand's reserve, never under nothing. */
     double cashForTheRule() {
+        // ...and under What it earns (UX22) the income owed the treasury is not the rule's to spend.
+        if (paysWhatItEarns()) return Math.max(0, Math.max(0, cash) - handReserve() - earnedOwed());
         double reserve = handReserve();
         double cash = Math.max(0, this.cash);
         return reserve > 0 ? Math.max(0, cash - reserve) : cash;
@@ -1049,6 +1113,8 @@ public final class TreasuryFund {
         double cash, dial;
         /** The withdrawal dial's steps (0.7.48, C1): null in an older save, which reads Norway's rule. */
         Integer withdrawalSteps;
+        /** The withdrawal's rule by name (UX22): null in an older save (format 68 before it), which reads the share of worth. */
+        String withdrawalRule;
         String rescue;
         boolean offerPending;
         int offerMonth, declinedMonth, acceptedMonth, offersMade, offersAccepted, offersDeclined;
@@ -1092,6 +1158,7 @@ public final class TreasuryFund {
         s.cash = cash;
         s.dial = dial;
         s.withdrawalSteps = withdrawalSteps;
+        s.withdrawalRule = withdrawalRule.name();
         s.rescue = rescue.name();
         s.offerPending = offerPending;
         s.offerMonth = offerMonth;
@@ -1134,6 +1201,8 @@ public final class TreasuryFund {
         setDial(s.dial);
         withdrawalSteps = s.withdrawalSteps == null ? DEFAULT_WITHDRAWAL_STEPS
                 : Math.max(0, Math.min(MAX_WITHDRAWAL_STEPS, s.withdrawalSteps));
+        withdrawalRule = WithdrawalRule.SHARE_OF_WORTH;
+        if (s.withdrawalRule != null) for (WithdrawalRule r : WithdrawalRule.values()) if (r.name().equals(s.withdrawalRule)) withdrawalRule = r;
         RescueMode mode = RescueMode.BUTTON;
         if (s.rescue != null) for (RescueMode m : RescueMode.values()) if (m.name().equals(s.rescue)) mode = m;
         rescue = mode;
@@ -1192,6 +1261,8 @@ public final class TreasuryFund {
         cash = 0;
         dial = 0;
         withdrawalSteps = DEFAULT_WITHDRAWAL_STEPS;
+        withdrawalRule = WithdrawalRule.SHARE_OF_WORTH;
+        earnedDue = 0;
         toRaise = 0;
         rescue = RescueMode.BUTTON;
         offerPending = false;

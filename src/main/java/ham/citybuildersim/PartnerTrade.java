@@ -97,6 +97,8 @@ public final class PartnerTrade {
         public List<Cell> yearCells;
         /** The month's units by good, every good with trade: what the next band is struck from (GoodsMarket's own tally leaves out the draws made before the clearing). */
         public List<GoodUnits> goodUnits;
+        /** The month's (good, nation) cells (UX22, monthCells()): a save from before them reads null, and that month then has none. */
+        public List<Cell> monthCells;
     }
 
     /**
@@ -110,7 +112,8 @@ public final class PartnerTrade {
                            double noPartnerExports, double noPartnerImports,
                            double[] yearExportValue, double[] yearImportValue, double[] yearExportTonnes, double[] yearImportTonnes,
                            List<Cell> yearCells, List<Table> history, List<GoodUnits> goodUnits,
-                           double standInLat, double standInLon, String[] names, double minLane) implements TradeLanes.Feed {
+                           double standInLat, double standInLon, String[] names, double minLane,
+                           List<Cell> monthCells) implements TradeLanes.Feed {
 
         /* month(), standInLat(), standInLon() and minLane() are the record's own accessors, which are the Feed's (minLane: TP1, the floor of a lane
            in the money the figures are in, struck when the snapshot is published). */
@@ -182,6 +185,12 @@ public final class PartnerTrade {
     private int year = -1;
     private final double[] yearExportValue, yearImportValue, yearExportTonnes, yearImportTonnes;
     private final Map<Good, TreeMap<Integer, double[]>> cells = new EnumMap<>(Good.class);
+
+    /**
+     * The month's (good, nation) cells, {units out, units in, value out, value in} (UX22): what split() works out a good at a time and added only to
+     * the nation's month and the year's cell, now kept beside monthUnits, cleared where the month opens and saved as goodUnits is. No figure changes.
+     */
+    private final Map<Good, TreeMap<Integer, double[]>> monthCellMap = new EnumMap<>(Good.class);
 
     /** The finished years, oldest first. */
     private final List<Table> history = new ArrayList<>();
@@ -298,6 +307,7 @@ public final class PartnerTrade {
         double[] monthValue = out ? exportValue : importValue, monthTonnes = out ? exportTonnes : importTonnes;
         double[] yearValue = out ? yearExportValue : yearImportValue, yearTonnes = out ? yearExportTonnes : yearImportTonnes;
         TreeMap<Integer, double[]> byNation = cells.computeIfAbsent(good, g -> new TreeMap<>());
+        TreeMap<Integer, double[]> monthByNation = monthCellMap.computeIfAbsent(good, g -> new TreeMap<>());
         Ports.Cargo cargo = good.cargo();
         double[] monthCargo = cargo == null ? null : (out ? cargoExportTonnes : cargoImportTonnes)[cargo.ordinal()];
         for (int i = 0; i < n; i++) {
@@ -313,6 +323,9 @@ public final class PartnerTrade {
             double[] cell = byNation.computeIfAbsent(i + 1, k -> new double[4]);
             cell[out ? 0 : 1] += u;
             cell[out ? 2 : 3] += share;
+            double[] monthCell = monthByNation.computeIfAbsent(i + 1, k -> new double[4]);
+            monthCell[out ? 0 : 1] += u;
+            monthCell[out ? 2 : 3] += share;
         }
         return true;
     }
@@ -343,6 +356,7 @@ public final class PartnerTrade {
         for (double[] row : cargoImportTonnes) java.util.Arrays.fill(row, 0);
         noPartnerExports = noPartnerImports = 0;
         monthUnits.clear();
+        monthCellMap.clear();
     }
 
     /**
@@ -373,6 +387,11 @@ public final class PartnerTrade {
 
     /** The year's cells in good order and then nation order, rounded for the history or exact for the state. */
     private List<Cell> cellList(boolean rounded) {
+        return cellList(cells, rounded);
+    }
+
+    /** ...of either map: the year's or the month's (UX22). */
+    private List<Cell> cellList(Map<Good, TreeMap<Integer, double[]>> cells, boolean rounded) {
         List<Cell> out = new ArrayList<>();
         for (Map.Entry<Good, TreeMap<Integer, double[]>> g : cells.entrySet()) {
             for (Map.Entry<Integer, double[]> e : g.getValue().entrySet()) {
@@ -400,6 +419,15 @@ public final class PartnerTrade {
     /** The snapshot the screens read: the last month closed, whole, immutable. Safe from any thread. */
     public Snapshot snapshot() { return published; }
 
+    /**
+     * The month's (good, nation) cells (UX22, docs/queue/UX22.md, The figures): the month last closed, as the snapshot published it, in good
+     * order and then nation order; each nation's cells add to its month's value both ways, as split() spread them. Empty before the first month.
+     */
+    public List<Cell> monthCells() {
+        Snapshot s = published;
+        return s == null ? List.of() : s.monthCells();
+    }
+
     /** The finished years, oldest first, as a copy; the model's thread. */
     public List<Table> history() { return List.copyOf(history); }
 
@@ -419,7 +447,8 @@ public final class PartnerTrade {
                 noPartnerExports, noPartnerImports,
                 yearExportValue.clone(), yearImportValue.clone(), yearExportTonnes.clone(), yearImportTonnes.clone(),
                 List.copyOf(cellList(false)), List.copyOf(history), unitsByGood(),
-                standInLat, standInLon, names, minLaneNow());
+                standInLat, standInLon, names, minLaneNow(),
+                List.copyOf(cellList(monthCellMap, false)));
     }
 
     /** The month's units by good as the snapshot keeps them, in good order. */
@@ -459,6 +488,7 @@ public final class PartnerTrade {
         s.yearCells = cellList(false);
         s.goodUnits = new ArrayList<>();
         for (Map.Entry<Good, double[]> e : monthUnits.entrySet()) s.goodUnits.add(new GoodUnits(e.getKey(), e.getValue()[0], e.getValue()[1]));
+        s.monthCells = cellList(monthCellMap, false);
         return s;
     }
 
@@ -518,6 +548,14 @@ public final class PartnerTrade {
                 monthUnits.put(u.good(), new double[] { u.unitsOut(), u.unitsIn() });
             }
         }
+        monthCellMap.clear();
+        if (s.monthCells != null) {
+            for (Cell c : s.monthCells) {
+                if (c == null || c.good() == null || c.nation() < 1 || c.nation() > n) continue;
+                monthCellMap.computeIfAbsent(c.good(), g -> new TreeMap<>())
+                        .put(c.nation(), new double[] { c.unitsOut(), c.unitsIn(), c.valueOut(), c.valueIn() });
+            }
+        }
         publish();
         return true;
     }
@@ -556,6 +594,12 @@ public final class PartnerTrade {
         noPartnerExports *= scale;
         noPartnerImports *= scale;
         for (TreeMap<Integer, double[]> byNation : cells.values()) {
+            for (double[] cell : byNation.values()) {
+                cell[2] *= scale;
+                cell[3] *= scale;
+            }
+        }
+        for (TreeMap<Integer, double[]> byNation : monthCellMap.values()) {
             for (double[] cell : byNation.values()) {
                 cell[2] *= scale;
                 cell[3] *= scale;
