@@ -183,6 +183,37 @@ public final class BondFacesCheck {
             refused = true;
         }
         check("a bond added while its cell is walked stops the walk, as the TreeMap's does", refused);
+
+        // REV-OBK1's P2: a change outside the walk while a bond is still to be read stops it, as the TreeMap's does;
+        // with nothing left to read, it ends quietly, as the TreeMap's does.
+        boolean[] removed = { stops(new BondFaces(), 2, false, m -> m.remove(1)), stops(new TreeMap<>(), 2, false, m -> m.remove(1)),
+                stops(new BondFaces(), 2, false, m -> ((BondFaces) m).removeFace(1)) };
+        check("a bond removed while one is still to walk stops the walk, as the TreeMap's does (by remove: " + removed[0]
+                + ", by removeFace: " + removed[2] + ", the TreeMap: " + removed[1] + ")", removed[1] && removed[0] && removed[2]);
+        boolean cleared = stops(new BondFaces(), 1, false, Map::clear), treeCleared = stops(new TreeMap<>(), 1, false, Map::clear);
+        check("a clear in the middle of a walk stops it, as the TreeMap's does (" + cleared + ", the TreeMap: " + treeCleared + ")",
+                treeCleared && cleared);
+        boolean quiet = stops(new BondFaces(), 2, true, m -> m.remove(3)), treeQuiet = stops(new TreeMap<>(), 2, true, m -> m.remove(3));
+        check("...and a walk that removed its own bond and read the last ends quietly when that last is removed, as the TreeMap's does ("
+                + quiet + ", the TreeMap: " + treeQuiet + ")", !treeQuiet && !quiet);
+    }
+
+    /**
+     * Whether a walk of the bonds 1, 2 and 3 stops (ConcurrentModificationException) once `meddle` changes them from outside:
+     * the walk reads `read` bonds first, and with `ownRemove` removes the last of them itself and reads the next.
+     */
+    static boolean stops(Map<Integer, Double> m, int read, boolean ownRemove, java.util.function.Consumer<Map<Integer, Double>> meddle) {
+        for (int id = 1; id <= 3; id++) m.put(id, (double) id);
+        Iterator<Map.Entry<Integer, Double>> it = m.entrySet().iterator();
+        for (int k = 0; k < read; k++) it.next();
+        if (ownRemove) { it.remove(); it.next(); }
+        meddle.accept(m);
+        try {
+            while (it.hasNext()) it.next();
+            return false;
+        } catch (java.util.ConcurrentModificationException e) {
+            return true;
+        }
     }
 
     /* ------------------------------ 2. a total whose order matters ------------------------------ */

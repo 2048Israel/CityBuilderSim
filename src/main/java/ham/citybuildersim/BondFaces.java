@@ -136,11 +136,17 @@ final class BondFaces extends AbstractMap<Integer, Double> {
         };
     }
 
-    /** The bonds in id order; remove() drops the last one returned, as TreeMap's iterator does. */
+    /**
+     * The bonds in id order; remove() drops the last one returned, as TreeMap's iterator does. A change made
+     * outside the walk stops it at its next step whenever a bond was still to be read when the change came (`end`,
+     * the size the walk last knew), as TreeMap's iterator, which holds its next node, stops: a removal or a clear()
+     * never ends it quietly (REV-OBK1, P2: the walk read `next < size`, so a removal with one bond still to walk, or
+     * a clear(), ended it and skipped that bond).
+     */
     private final class Walk implements Iterator<Map.Entry<Integer, Double>> {
-        private int next, last = -1, expected = modCount;
+        private int next, last = -1, expected = modCount, end = size;
 
-        @Override public boolean hasNext() { return next < size; }
+        @Override public boolean hasNext() { return modCount == expected ? next < size : next < end; }
 
         @Override public Map.Entry<Integer, Double> next() {
             if (modCount != expected) throw new ConcurrentModificationException();
@@ -156,6 +162,7 @@ final class BondFaces extends AbstractMap<Integer, Double> {
             next = last;
             last = -1;
             expected = modCount;
+            end = size;
         }
     }
 
