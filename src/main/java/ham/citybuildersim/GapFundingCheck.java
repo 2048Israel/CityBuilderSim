@@ -317,6 +317,17 @@ public final class GapFundingCheck {
         cent("overdrawn, the room is what the headroom has left after the overdraft: discretionaryRoom()", under.overdraftRoom(), under.discretionaryRoom());
         cent("...and the room is the headroom less the overdraft", under.overdraftRoom(), cb3.headroom() - under.cashShortfall());
         cent("what an order adds overdrawn is its whole invoice", GapFunding.overdraft(under, 1000).gap(), 1000);
+
+        // Advances outstanding: the treasury overdrawn at a month's settle, which the central bank advances; then cash again.
+        Game owing = town("gap-overdraft-owing");
+        CentralBank cb4 = owing.getCentralBank();
+        owing.setCashForTest(-cb4.headroom() / 4);
+        month(owing);
+        owing.setCashForTest(Math.max(1, owing.getCash()));
+        check("fixture: the central bank has advances outstanding, under its ceiling, and the treasury holds cash",
+                cb4.getAdvancesToTreasury() > 0 && cb4.headroom() > 0 && !cb4.ceilingBound() && owing.getCash() > 0);
+        cent("with advances outstanding, the room is the ceiling less them: the headroom", owing.overdraftRoom(), cb4.ceiling() - cb4.getAdvancesToTreasury());
+        cent("...discretionaryRoom() past the cash", owing.overdraftRoom(), owing.discretionaryRoom() - owing.getCash());
     }
 
     /* ----- 5. only what the cash covers ----- */
