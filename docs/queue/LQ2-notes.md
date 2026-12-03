@@ -2821,6 +2821,23 @@ the annual law at 2b3680473; comments and notes only:
 - The chain requires above-floor postings, not continuing shortages, so an old shortage's slowly decaying premium still counts as price persistence (126 transitions over 82 premia in these short chains).
 - This global fixture can go red without a regression when a later model loses the shortages, and that batch must restate the check back to the raw annual law.
 
+### Main 0.9.263 merged while the box go is pending
+
+Orchestrator receipt `20261203-074249-015-orchestrator-07bc` names
+MTI1/TPF1/CCB1 at cd4952360 plus records d9a529ccd and states that the
+model does not move. Main d9a529ccd is merged at **5056179fb** before
+any further check or run. Source files merge without conflict; the four
+generated-index conflicts use incoming main, retaining the new main
+entries until the next regeneration. The LQ2 algorithm and the three
+reviewed comments are unchanged.
+
+Committed memory reads **86.02017555%**, above the standing 85% ceiling,
+so no JVM or helper is started. The existing native proofs remain
+explicitly on main 0.9.262; they are not relabelled as a fresh 0.9.263
+run. The next permitted preflight must regenerate the indexes, followed
+by the already-required fresh ALL on the reserved box. The orchestrator
+has not yet sent **LQ2 re-dry go**; no box run is started.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's

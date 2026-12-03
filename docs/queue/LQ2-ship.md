@@ -128,6 +128,12 @@ Reload failure remains. Final --fast passes 0: compile/maps/Stale, zero
 firm/225 soft findings. The selector is ALL, 294 harnesses; no local ALL
 or --pick run is substituted for the required authorized re-dry.
 
+Main 0.9.263/MTI1 with TPF1/CCB1, plus records d9a529ccd, is now merged
+at 5056179fb; the orchestrator reports no model move. The native receipts
+above remain labelled main 0.9.262. At 86.02% committed memory no JVM is
+started; generated-index merge resolutions await the next regeneration.
+The fresh ALL still awaits the orchestrator's explicit box go.
+
 MonetaryCheck's fresh native run on model 2b3680473/main 0.9.262 is
 known-only exit 3 for the existing RTS1 paid-rent line. All nine new
 annual-section assertions pass. Its raw whole-window .666066pp stays
