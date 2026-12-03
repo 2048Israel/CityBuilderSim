@@ -1,4 +1,4 @@
-# BondFaces.java - 193 lines · 25 methods · 0 constants · model
+# BondFaces.java - 200 lines · 25 methods · 0 constants · model
 
 `ham/citybuildersim/BondFaces.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -40,14 +40,14 @@
 | 40 | `private double[] faces` |  |
 | 41 | `private int size` |  |
 | 43 | `private int modCount` | Structural changes (an id added or removed), for the iterators' fail-fast check, as TreeMap's. |
-| 141 | `private int next, last` |  |
-| 164 | `private final int id` |  |
+| 147 | `private int next, last` |  |
+| 171 | `private final int id` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 157 | **type** `final class BondFaces extends AbstractMap<Integer, Double>` | One household cell's bonds: the face per household it holds of each, by the bond's id (CorporateBond.id()), as two arrays kept in id order, the order a TreeMap kept them in, so every walk over a cell's bonds is the sa... |
+| 37 | 164 | **type** `final class BondFaces extends AbstractMap<Integer, Double>` | One household cell's bonds: the face per household it holds of each, by the bond's id (CorporateBond.id()), as two arrays kept in id order, the order a TreeMap kept them in, so every walk over a cell's bonds is the sa... |
 | 45 | 1 | `private int find(int id)` |  |
 | 48 | 4 | `double face(int id)` | The face per household held of one bond, 0 when none is. |
 | 54 | 15 | `void putFace(int id, double face)` | Sets the face held of one bond, adding the bond when it is new. |
@@ -55,7 +55,7 @@
 | 78 | 6 | `private void removeAt(int i)` |  |
 | 86 | 5 | `double total()` | The faces summed in id order: the TreeMap's values() summed from the first. |
 
-### the Map (lines 92-193)
+### the Map (lines 92-200)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -68,16 +68,16 @@
 | 123 | 4 | `public void clear()` |  |
 | 128 | 3 | `public void replaceAll(BiFunction<? super Integer, ? super Double, ? extends Double> function)` |  |
 | 132 | 6 | `public Set<Map.Entry<Integer, Double>> entrySet()` |  |
-| 140 | 21 | **type** `private final class Walk implements Iterator<Map.Entry<Integer, Double>>` | The bonds in id order; remove() drops the last one returned, as TreeMap's iterator does. |
-| 143 | 1 | `public boolean hasNext()` _(in BondFaces.Walk)_ |  |
-| 145 | 6 | `public Map.Entry<Integer, Double> next()` _(in BondFaces.Walk)_ |  |
-| 152 | 8 | `public void remove()` _(in BondFaces.Walk)_ |  |
-| 163 | 30 | **type** `private final class Face implements Map.Entry<Integer, Double>` | One bond's entry, read and written through to the arrays by its id. |
-| 166 | 1 | `Face(int id)` _(in BondFaces.Face)_ |  |
-| 168 | 1 | `public Integer getKey()` _(in BondFaces.Face)_ |  |
-| 170 | 5 | `public Double getValue()` _(in BondFaces.Face)_ |  |
-| 176 | 8 | `public Double setValue(Double value)` _(in BondFaces.Face)_ |  |
-| 185 | 3 | `public boolean equals(Object o)` _(in BondFaces.Face)_ |  |
-| 189 | 1 | `public int hashCode()` _(in BondFaces.Face)_ |  |
-| 191 | 1 | `public String toString()` _(in BondFaces.Face)_ |  |
+| 146 | 22 | **type** `private final class Walk implements Iterator<Map.Entry<Integer, Double>>` | The bonds in id order; remove() drops the last one returned, as TreeMap's iterator does. |
+| 149 | 1 | `public boolean hasNext()` _(in BondFaces.Walk)_ |  |
+| 151 | 6 | `public Map.Entry<Integer, Double> next()` _(in BondFaces.Walk)_ |  |
+| 158 | 9 | `public void remove()` _(in BondFaces.Walk)_ |  |
+| 170 | 30 | **type** `private final class Face implements Map.Entry<Integer, Double>` | One bond's entry, read and written through to the arrays by its id. |
+| 173 | 1 | `Face(int id)` _(in BondFaces.Face)_ |  |
+| 175 | 1 | `public Integer getKey()` _(in BondFaces.Face)_ |  |
+| 177 | 5 | `public Double getValue()` _(in BondFaces.Face)_ |  |
+| 183 | 8 | `public Double setValue(Double value)` _(in BondFaces.Face)_ |  |
+| 192 | 3 | `public boolean equals(Object o)` _(in BondFaces.Face)_ |  |
+| 196 | 1 | `public int hashCode()` _(in BondFaces.Face)_ |  |
+| 198 | 1 | `public String toString()` _(in BondFaces.Face)_ |  |
 

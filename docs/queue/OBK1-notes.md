@@ -89,7 +89,10 @@ lacks AP8, AP11 and RES3: that comparison is HS2's own table. The scaling is sho
 - **`BondFacesCheck`** (new, 2.5 s, registered in `AllChecks` after `BondCheck`): 1. 400,000 seeded operations of every
   kind a caller makes, on the arrays and on a TreeMap, with faces that tie, vanish, go negative, sit at a double's
   edges and are NaN: every read, every walk (entries, ids, faces), the total after every operation, equals and
-  hashCode both ways, the same to the bit (0 differed); a bond added during a walk stops it. 2. A total whose order
+  hashCode both ways, the same to the bit (0 differed); a bond added during a walk stops it, and so does a bond removed
+  (by `remove` or `removeFace`) or a `clear()` while one is still to walk, as the TreeMap's walk does, where a walk
+  that removed its own bond and read the last ends quietly when that last is removed, as the TreeMap's does
+  (REV-OBK1's P2, 93f1741b6). 2. A total whose order
   matters (1e16 and two 1s put in descending id order: 1.0E16 in id order, 1.0000000000000002E16 in the order they
   came): the total is the id order's. 3. A cell's `setBondFace`, `putBondFace`, `recountBonds`, a reform's scale and
   `clearAll` against a TreeMap twin, 20,000 steps, 0 differed.
@@ -98,7 +101,14 @@ lacks AP8, AP11 and RES3: that comparison is HS2's own table. The scaling is sho
 - **Mutations** (each into a scratch class folder ahead of the build's, `BondFacesCheck` run): the total summed from the
   last id: 4 FAIL; a new bond appended rather than placed: red (the walk's equality stops on a bond not found); a
   walk's `remove()` that skips the next bond: red (the twin walks past its end); `replaceAll` missing the last bond:
-  5 FAIL; `removeAt` leaving the faces unshifted: 6 FAIL.
+  5 FAIL; `removeAt` leaving the faces unshifted: 6 FAIL; the walk's `hasNext()` back to `next < size` (the P2 as it
+  was): 2 FAIL, the removal and the clear; the walk's `remove()` not resetting `end`: 1 FAIL, the quiet ending.
+- **The review:** REV-OBK1 (Claude, a stranger) gave SHIP on fb9e8e60c (the faces survive, the order holds, no caller
+  changes a cell's bonds inside its own walk, the save is unchanged, nothing is weakened), with one P2: the walk read
+  `next < size`, so a removal from outside with one bond still to walk, or a `clear()` mid-walk, ended it quietly and
+  skipped that bond, where TreeMap's throws. Mended to its words at 93f1741b6 (`end`, the size the walk last knew;
+  `hasNext()` reads it once the map has changed from outside). The proof of the same to the bit stands: with no change
+  from outside, `hasNext()` reads `next < size` as before, and no caller changes a cell's bonds inside its walk.
 
 ## 4. The checks
 

@@ -2,7 +2,7 @@
 
 Generated 2026-12-03 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**294 harness files, 36,122 labelled assertions.** AllChecks runs 294 of them.
+**294 harness files, 36,125 labelled assertions.** AllChecks runs 294 of them.
 
 ## Which harnesses read which class
 
@@ -2947,7 +2947,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L2179 three months on: the market to the bit against the walking copy, every month (
   - L2182 ...every halving where its walk stops:
 
-## BondFacesCheck.java - 12 labelled assertions
+## BondFacesCheck.java - 15 labelled assertions
 
 > A household cell's bonds in two arrays (BondFaces, OBK1) against the
 > TreeMap they were in before: every operation a caller makes, and every
@@ -2970,14 +2970,17 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L173 ...the total was its faces summed from the first id, to the bit (
   - L174 ...and equals and hashCode answered as the TreeMap's, both ways (
   - L185 a bond added while its cell is walked stops the walk, as the TreeMap's does
-- **L191 2. the total is summed in id order: faces whose sum in any other order differs**
-  - L201 fixture: summed in id order (1e16 first) the faces give
-  - L203 the total is the sum in id order, to the bit (
-- **L210 3. the cell's own reads and writes against a TreeMap twin**
-  - L229 fixture:
-  - L230 each set and recount left the cell's faces, its walk and its total the TreeMap twin's, to the bit (
-  - L235 a reform scales every face as the twin's, and the total is recounted from them, to the bit
-  - L238 a cleared cell holds no bond and no total
+  - L191 a bond removed while one is still to walk stops the walk, as the TreeMap's does (by remove:
+  - L194 a clear in the middle of a walk stops it, as the TreeMap's does (
+  - L197 ...and a walk that removed its own bond and read the last ends quietly when that last is removed, as the TreeMap's does (
+- **L222 2. the total is summed in id order: faces whose sum in any other order differs**
+  - L232 fixture: summed in id order (1e16 first) the faces give
+  - L234 the total is the sum in id order, to the bit (
+- **L241 3. the cell's own reads and writes against a TreeMap twin**
+  - L260 fixture:
+  - L261 each set and recount left the cell's faces, its walk and its total the TreeMap twin's, to the bit (
+  - L266 a reform scales every face as the twin's, and the total is recounted from them, to the bit
+  - L269 a cleared cell holds no bond and no total
 
 ## BondPremiumCheck.java - 153 labelled assertions
 

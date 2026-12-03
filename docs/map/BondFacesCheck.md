@@ -1,4 +1,4 @@
-# BondFacesCheck.java - 240 lines · 9 methods · 0 constants · harnesses
+# BondFacesCheck.java - 271 lines · 10 methods · 0 constants · harnesses
 
 `ham/citybuildersim/BondFacesCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -25,7 +25,7 @@
 >     putBondFace(), recountBonds(), a reform's scale and clearAll()) on a
 >     cell, against a TreeMap twin driven the same way.
 
-**Uses:** [BondFaces](BondFaces.md) (9), [HouseholdBalance](HouseholdBalance.md) (2), [Household](Household.md) (1), [FamilyStructure](FamilyStructure.md) (1), [PayTier](PayTier.md) (1)
+**Uses:** [BondFaces](BondFaces.md) (14), [HouseholdBalance](HouseholdBalance.md) (2), [Household](Household.md) (1), [FamilyStructure](FamilyStructure.md) (1), [PayTier](PayTier.md) (1)
 
 **Used by (1):** [BondCheck](BondCheck.md)
 
@@ -35,8 +35,8 @@
 |---:|---|
 | 51 | · helpers |
 | 95 | · 1. every operation |
-| 188 | · 2. a total whose order matters |
-| 207 | · 3. the cell |
+| 219 | · 2. a total whose order matters |
+| 238 | · 3. the cell |
 
 ## Fields (state)
 
@@ -48,7 +48,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 34 | 207 | **type** `public final class BondFacesCheck` | A household cell's bonds in two arrays (BondFaces, OBK1) against the TreeMap they were in before: every operation a caller makes, and every walk and sum, the same to the bit. |
+| 34 | 238 | **type** `public final class BondFacesCheck` | A household cell's bonds in two arrays (BondFaces, OBK1) against the TreeMap they were in before: every operation a caller makes, and every walk and sum, the same to the bit. |
 | 38 | 4 | `static void check(String label, boolean ok)` |  |
 | 43 | 7 | `public static void main(String[] args)` |  |
 
@@ -61,21 +61,22 @@
 | 76 | 3 | `static boolean sameBits(Double a, Double b)` |  |
 | 81 | 13 | `static double face(Random r)` | A face as the model makes them, and the edges a double has: ties, a negative zero, the smallest and largest, a NaN. |
 
-### 1. every operation (lines 95-187)
+### 1. every operation (lines 95-218)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 97 | 90 | `static void operations()` |  |
+| 97 | 103 | `static void operations()` |  |
+| 205 | 13 | `static boolean stops(Map<Integer, Double> m, int read, boolean ownRemove, java.util.function.Consumer<Map<Integer, Double>> med...` | Whether a walk of the bonds 1, 2 and 3 stops (ConcurrentModificationException) once `meddle` changes them from outside: the walk reads `read` bonds first, and with `ownRemove` removes the last of them itself and reads... |
 
-### 2. a total whose order matters (lines 188-206)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 190 | 16 | `static void orderedTotal()` |  |
-
-### 3. the cell (lines 207-240)
+### 2. a total whose order matters (lines 219-237)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 209 | 31 | `static void theCell()` |  |
+| 221 | 16 | `static void orderedTotal()` |  |
+
+### 3. the cell (lines 238-271)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 240 | 31 | `static void theCell()` |  |
 
