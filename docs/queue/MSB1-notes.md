@@ -127,7 +127,7 @@ other. That general overlap is queued (section 6, FAP1); this batch mends the bo
   - the Earth: 185,710 boxes, 511 merged, 2 straddling, 109 of differing works, 185,710 listed.
 - `./batch-check.sh --fast` (at eb79f1ea7): exit 0; compile OK, maps regenerated, Stale 0 firm.
 - `sh tools/pick.sh origin/main HEAD`: 34 of 293 harnesses; review: not needed (no money, saves or threading).
-- `./batch-check.sh --pick`: PICK_RESULT
+- `./batch-check.sh --pick` at 16dd82039 (0.9.256 merged; laptop, one harness at a time; the box reserved for MWT2): all 34 run, "known red only - RailDrawCheck, PlanCheck, LongPlaytest", each a line of `docs/notes/known-reds.txt` (PlanCheck's under PX2 and PW2-B, LongPlaytest's under CL7, RailDrawCheck's own row); 15 timing assertions soft (EarthTerrainCheck 1, MapCheck 13, PlanCheck 1), as builders' runs time. MapCheck whole: "All checks passed", section 27 as above; MapHooksCheck whole green, 15's new line among it; LandmassCheck green.
 
 ## 6. Queued
 
@@ -144,10 +144,11 @@ Nothing.
 Nothing a player reads changes. Where two fields lie on each other, the map now draws one site, outline and count for a box both reach,
 where it drew two on top of each other. The manual is not this batch's.
 
-## Where it stands (16:20 12-02; the laptop went offline until 21:30)
+## Where it stands
 
-- Done and committed: the mend, MapCheck 27, MapHooksCheck 15's line, the maps, these notes and the provisional ship file. `--fast` green.
-- The pick (34 harnesses, laptop, one at a time) was stopped at 14 of 34 for the laptop's shutdown; no FAIL in the 14 logs it wrote.
-- Next step: merge origin/main (0.9.256, CRL2), `./batch-check.sh --fast`, then `./batch-check.sh --pick` again (on the box when the
-  orchestrator says box runs may go), fill section 5's pick line, push, mail "MSB1 mends at <commit>" with the review line
-  (not needed) and the pick's 34 harnesses, and end the turn.
+- The first pick (on 0.9.255) was stopped at 14 of 34 when the laptop went offline (16:20 to 20:05). It had no FAIL. Its runs were ended by
+  their process ids.
+- The pick was run again whole after merging 0.9.256 (CRL2), at 16dd82039 (section 5).
+- 0.9.257 and 0.9.258 (MWT2, KPZ1) were merged after it: 53498dd96, `--fast` green.
+  - Neither touches `CityMap` or the harnesses this batch changed.
+  - MWT2's off-thread reads (`LandReads`, `ui/MapRead`) ask no site list.
