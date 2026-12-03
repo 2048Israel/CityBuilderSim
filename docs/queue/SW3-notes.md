@@ -2155,6 +2155,44 @@ and kept output; parent retains the decision and edits. A corrected
 snapshot must request `SW3 re-dry?`, after OBK1 or when the box is idle.
 Nothing in this entry is a ready verdict.
 
+The completed delegated audit counts 283 actually run, 272 pass and
+11 fail; the 294 above is the pick's registered ALL selection, not a
+claim that all 294 executed. Owed MapHooks, TownGrid, Frame, UiSteady,
+MoneyPages and Sankey are present and pass, including TownGrid's 36
+cent audits and zero UI renderer faults. ConstructionControl, PowerWires,
+WaterFirst, EssentialWorks, WaterStaff, HeldQuotes, GapOrder, WorksFinance,
+AskProceeds, NewUnit, ReadPath, SaveFile and Dispatch pass. PowerPlan
+is the native-owner exception.
+
+The other ten failing harnesses have the exact same assertion lists
+and numbers as the published Main HO4 gate `HO4-HyqwwP79`: HousingDoor
+(FS11, no watched refused order), OrderDoor (HT1-H2, m200 negative-NOI
+fixture), Road (FS12, no-op card and zero of five gravel ways paved),
+Monetary (RTS1, paid-rent sign/timing), Holders (HT1-H2, early desk
+sales/household departure), Denomination (HCT1, nineteen scaling
+assertions), RailDraw (PW2-T, three of four T pixels), Plan (PW2-B,
+one box on a band), Kept (HT1-H2, PAPER zero of six at m6298), and
+GroundSkip (LP-G2, landlord land-hold prerequisite). No own exemption
+is added, tolerance changed, or money/save law waived. Exact raw
+comparators and classifications are retained in
+`target/sw3/dry-live-audit-0636/`, copied from the helper's worktree
+to the parent before the next diagnostic task.
+
+Main PowerPlan's same first six-Diesel order at step 8 has plan 40,
+quote 30 and ten months spare. Its 9c fixture has native FIRST 3.2,
+lead 15, peak 23 and LAST 23.2. Both pass there. The fixture fixes
+the mill's initial 48-month date from ONE unit's 30-month lead, the
+12-month horizon and six extra months; that alone does not establish
+feasibility of the whole six-unit batch under the inherited shrinking
+cap. Likewise 9c calibrates LAST by bisection, not FIRST independently.
+Neither observation proves a model defect or a valid restatement.
+The follow-up therefore requires native first/required/all-unit and
+mill dates, actual service deficits, and the exact progress/prefix
+reason for zero. No production mend is made on a guessed cause.
+Post-STOP the gate clone resets to Main, so its current source hashes
+are NOT the checked compile's provenance; frozen branch metadata,
+the log, exact `4232a1797` refs and kept source copies are used.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
