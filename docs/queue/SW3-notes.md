@@ -2547,6 +2547,92 @@ model patch and pre-mutation hash retained. All actual starts keep the
 fresh strict below-80 guard; the mutant's initial 81.73% waits before
 admission. Helpers SW3-ux18 and SW3-advance end without any native runs.
 
+## OBK1 integration before further checks
+
+The 10:30 instruction requires Main `91c727ba0` (OBK1 0.9.265)
+before the next check. After preserving the completed delivery-bound
+proof, merge `cfb984a52` incorporates it. Production merges without
+conflict; two generated indexes retain our copies for regeneration.
+Fast exits 0: compile 103 seconds, Maps, Stale zero firm/227 soft.
+
+A fresh static helper checks the exact incoming and actual sources.
+BondFaces retains signed-int ascending ids, raw stored doubles and
+forward sums from positive zero. Household's positive-put/otherwise-remove
+filter and recount call sites are unchanged. Settlement reads live faces;
+AP11 still defers totals only at its existing postHouseholds/sellForCell
+boundaries. Census/fold/recount order remains, with TreeSet ids collected
+as before. The native-used subset preserves semantics; full TreeMap
+compatibility is narrower for null/wrong-type/removed-entry cases, with
+no native dependency found. Arrays remain private and immediate native
+walk callbacks are pure; no cached total or new thread is introduced.
+
+The save export stays detached LinkedHashMap cell -> string-id -> Double
+in numeric-id walk order. Arrays are never serialized; fresh outer and
+inner export maps detach live holdings before the existing shallow
+DataSave snapshot/SaveWriter handoff. Load clear/filter/recount, both
+restoreCellBonds paths and absent-map pooled fallback are unchanged.
+There is no new save boundary or format bump; format/floor remains 68.
+
+The helper verifies existing upstream eight-CSV MD5 equality through
+m2405 (`8b804ae18` versus `e2ab8a200` classes). The reported m1200+24
+raw-bit/save equivalence and founding-to1200 saves have corresponding
+end logs; savedAt is excluded. These are bounded upstream-city proofs,
+not a new SW3 merged measurement or all-seed result. Growth/warrant/
+quote/construction/AutoBuilder inputs and the PowerPlan/BuildingManager
+blobs are unchanged by the incoming optimization. The accepted 80 and
+the MTI1 F1-coverage limit remain attached to their original snapshots.
+
+★ Select BondFacesCheck's independent 400,000 map/20,000 cell operation
+twins and BondCheck, together with the still-pending UX18 MapHooks and
+MapWait checks. BondCheck 9d reconstructs TreeMap from played final
+holdings; that is an additional structural check, not an independent
+behavioral replay. Source/save-shape evidence gives no reason to repeat
+SaveFile/ReadPath/Kept/core-17 or another ensemble. PowerPlanCheck will
+also run on the final merge, expecting only its targeted SW6 deadline.
+Every call has one name; the serial driver stops before the next check
+if Main advances, mail arrives or an error occurs. On `cfb984a52`,
+BondFacesCheck, BondCheck, MapHooksCheck and MapWaitCheck each exit 0.
+Their harness times are 5, 28, 256 and 71 seconds respectively. The
+driver then exits 43 on the final helper's start notice; that mailbox
+notice is read and done before the last call is resumed separately.
+PowerPlanCheck exits 3: known red only, one harness, with the targeted
+SW6 whole-order obligation. Its compile takes 12 seconds; Maps and
+Stale finish with zero firm/227 soft findings. The gate box is reserved
+for LQ2, so these owner calls run serially on the laptop under the fresh
+strict below-80 admission. Routing text rounded to 80% is not an actual
+admission at that level. All five integration-call source patches are empty.
+
+Evidence is under `target/sw3/obk1-ui-series`, the individual labels
+`obk1-bondfaces`, `obk1-bond`, `ux18-maphooks`, `ux18-mapwait` and
+`obk1-powerplan-final`, and each label's `-completed/` raw-log copies.
+The series captures native controller/timeout PIDs 7228/47040; the
+separate final call captures 39088/21960. Both calls end; no process is
+stopped by name or image. The integration helper ends without native
+runs or edits.
+
+A fresh read-only helper, SW3-final-evidence, independently audits the
+three kept delivery runs, exact physical/quote patch, owning assertions
+and four completed integration calls. It confirms the native 193-month
+tail with an honest quote makes the bound the sole NEW assertion; the
+73-month baseline/restoration retain only the known deadline. It also
+confirms section 9c and conservation/save laws unchanged, the exact
+restored model hash above, no unexpected owner red and no guard failure.
+The last PowerPlan call is still pending at its inspection and completes
+afterward as recorded above. The helper ends with no edits or native
+runs; its report is `20261203-110915-003-SW3-final-evidence-13df`.
+
+The final ship validator exits 0. The committed-range pick remains ALL,
+295 harnesses, because BuildingManager has 142 readers; its review line
+is "not needed - no money, saves or threading in the diff". A scratch
+publisher preview puts SW5, SW6 and SW7 at lines 127-129, before `### UI`
+at 131. Neither `--pick` nor another ALL/80 is run here. The provisional
+marker remains: the reviewer's SHIP and the orchestrator's reserved
+re-dry order still precede the fresh ALL run. The failed first run is
+not reused. Hand-edited files pass whitespace checks; the two blank
+blockquote lines with a space in regenerated harnesses.md are canonical
+generator output and are retained. All owned helpers and checks end
+before the mends handoff.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
