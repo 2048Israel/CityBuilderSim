@@ -1,5 +1,13 @@
 # UX14 — the bottom console's wings
 
+## Resume checkpoint — December 2, 20:05
+
+Implementation and pictures are committed through 75cb048d5, based on main b76501363 (0.9.255 plus records). The R4 full pick completed green: 25 harness exits 0 in 4,494 seconds, ten explicitly soft Map timings and the normal KeptTiming builder skip. Full UiSteady covered 218 pages with zero moved/rebuilt/grew/lost place and zero renderer faults/NPEs. Full MoneyPages passed, with all four retired graphs released and the fresh toast condition caused. Preferences, scratch saves, replay, map gestures and page checks passed. Evidence is `target/UX14-disposal-r4---pick-{suite.txt,times.tsv}` and `target/UX14-disposal-r4-pick-logs/`.
+
+The following named KeptCheck was incomplete when the runner disappeared during the laptop outage; `--fast` never ran. Its former issuer-growth premise did pass (124 → 125 rows), and no failure/NPE had appeared in the observed sections, but this is **not a completed green check**. Its preserved partial output is `target/UX14-r4-kept-interrupted/`. On return, the captured old launchers/runners (940, 33100, 7912, 34728) were absent. No old process was ended by an image-name filter.
+
+Next: merge origin/main CRL2 (0.9.256, SAVE_FORMAT/oldest floor 68); UX14 adds no saved model field. Check the merge with fast and the affected UI/preferences checks, then finish named KeptCheck. The orchestrator resumed the laptop at 20:05 and explicitly requires a go before **any box run**. Use local checks only until that go; every own JVM start still needs a fresh committed-memory reading below 80%. The ship file remains untracked/provisional, not pushed. Finish the records and ship marker only after checks are complete, then push and mail mends for the stranger review. No ensemble is owed for this UI-only diff; the pick is 23 names, not ALL.
+
 ## Findings and calls
 
 Merged origin/main at 62a04e49b (0.9.249) before building. UX2, UX5, UX7 and UX15 are present. The 11-29 study is the mockup step; Jerus's picks in the current brief override its older cash and years-of-revenue figures.
