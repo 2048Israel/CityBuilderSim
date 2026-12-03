@@ -4,7 +4,8 @@ Jerus, 2026-11-27, through the desk chat: the page a short order opens "should
 also be updated and show a few more options atleast no?", then "a quick
 (change duration) dropdown or something". The brief is `docs/queue/UX16.md`.
 The branch was cut from main at 4b63145c6 (UX18, 0.9.264) and merged with
-origin/main at 0.9.266.
+origin/main at 0.9.266, then 0.9.267 and 0.9.268 after the review; GapFundingCheck and
+FundingPageCheck green on each.
 
 ## What was there
 

@@ -9,4 +9,4 @@ buys what the treasury pays outright, and "More ways to borrow" opens UX15's Bor
 filled in. One model, GapFunding, quotes and books every way through Game's own doors. The pages open
 at today's terms (the 20-year bond and the 6-month bill), to the bit, and nothing is saved. The playtest
 trace is byte-identical, so no ensemble is owed. GapFundingCheck and FundingPageCheck prove each way
-books what it quoted; 16 of 17 mutations go red.
+books what it quoted; 18 of 19 mutations go red.
