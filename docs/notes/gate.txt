@@ -1,8 +1,11 @@
-# gate of Merge batch/LQ2: luxury Retail's margin at the specialty stores' (LQ1 ★1): `MARGIN_CEILING` 2.5, settling at 1.89 against the Census's 1.92, its comment corrected; the Boutique's and the Department Store's coverage re-struck (7 to 13, 80 to 149) so payroll over the margin holds at BEA's share; `SectorScreen`'s ceiling printed to a decimal; `LuxuryRetailCheck` and the study's probe rerun; not beside QN1 (`BuildingManager`, `SectorScreen`), 0.9.266
+# gate of Merge batch/SW3: hW1's first-works threshold read at the works' opening: a first Water Treatment Plant (60,000 units) is ordered at 18,000 units of demand while the founding wells give 8,000, so a town is at 44% served before it may order and the builders' months come after (0.9.229 ZERO_HOT seeds 9 and 15: 89 and 74 months short, no line, `warranted` false). Recommended: read the demand grown to the works' quoted opening, the threshold (30%) as it is; no change to FIRST_WORK_SHARE without Jerus, 0.9.267
 # date: 2026-12-03
 # earth-2.bin: named
 # nightly: 2026-12-03 03:48 0.9.260 56ac9503d 4,000 months: RED, exit 1 in 666 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-03-56ac9503d-3SMYLcza
-# suite: 293 harnesses run in 3039s: 275 passed, 18 failed
+# suite: 284 harnesses run in 3026s: 267 passed, 17 failed
+PowerPlanCheck | exit 1
+PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
+PowerPlanCheck | 1 FAILED
 HousingDoorCheck | exit 1
 HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
 HousingDoorCheck | HousingDoorCheck: 1 FAILED
@@ -13,18 +16,15 @@ RoadCheck | exit 1
 RoadCheck | the move follows the card's paving or new-build action and records the actual count              FAIL
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
+AutoBuildCheck | exit 1
+AutoBuildCheck | fixture: ...and it placed orders in those months (0)                                                           FAIL
+AutoBuildCheck | 1 FAILED
 ForeignDebtCheck | exit 1
 ForeignDebtCheck | fixture: the history since founding is more than twice the twin's month, so booking it shows FAIL
 ForeignDebtCheck | 1 FAILED
 MonetaryCheck | exit 1
 MonetaryCheck | that higher-rate supply shortage raises the same class's actual paid rent per door later FAIL
 MonetaryCheck | 1 FAILED
-HoldersCheck | exit 4
-HoldersCheck | fixture: in those months no household left and none sold the bank's desk any paper FAIL
-HoldersCheck | ...until it has none: the dial past the bank's holding took all of it    FAIL
-HoldersCheck | fixture: ...and the step came from the households                        FAIL
-HoldersCheck | fixture: in the middle - the households still hold some                  FAIL
-HoldersCheck | 4 FAILED
 DenominationCheck | exit 1
 DenominationCheck | a decade on, as many people live there, to the person          FAIL
 DenominationCheck | a decade on, output is the same                                FAIL  7.5678510219 != 7.4553918044  (0.0151 apart)
@@ -55,14 +55,6 @@ KeptCheck | 1 FAILED
 OilCheck | exit 1
 OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  8,372 L past them: "the city could staff 33% of a Filling Station now and 79% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 6.1 minutes; its output: /tmp/citybuildersim-tmp/2254745/copperrefiningcheck-rodmills8406910135814163674/seed1.log
-CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  49 Rod Mills, 6.1 minutes
-CopperRefiningCheck | 2 FAILED
-Village1900Check | exit 1
-Village1900Check | a twin of today's without the founding schools: its homes ask a household alone under 1.5 times TARGET_RENT_BURDEN, the line the 1900 village's are over FAIL  0.511
-Village1900Check | ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's                 FAIL  0.423 with 34 students, against 0.511 and 0.810
-Village1900Check | 2 FAILED
 GroundSkipCheck | exit 1
 GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 57 month(s) FAIL
 GroundSkipCheck | 1 FAILED
@@ -71,3 +63,7 @@ IssueCapCheck | fixture: on the town's bidders, some such sale has the household
 MoneyPagesCheck | exit 1
 MoneyPagesCheck | the central bank's Money: a redraw of the same month leaves every node of it, a month hands back nine in ten (160 of 258)        FAIL  0 made again, 0 other, 98 made by the month
 MoneyPagesCheck | MoneyPagesCheck: 1 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 6.1 minutes; its output: /tmp/citybuildersim-tmp/2254745/copperrefiningcheck-rodmills8406910135814163674/seed1.log
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  49 Rod Mills, 6.1 minutes
+CopperRefiningCheck | 2 FAILED
