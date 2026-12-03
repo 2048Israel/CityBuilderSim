@@ -34,7 +34,7 @@
 
 **Uses:** [Palette](Palette.md) (53), [InputTimeline](InputTimeline.md) (22), [FollowPlayer](FollowPlayer.md) (11), [Recording](Recording.md) (10), [UserInterface](UserInterface.md) (8), [ReplayCamera](ReplayCamera.md) (8), [CameraPath](CameraPath.md) (8), [InputLog](InputLog.md) (8), [ReplayCity](ReplayCity.md) (6), [Game](Game.md) (4), [GameVersion](GameVersion.md) (3), [CityCalendar](CityCalendar.md) (3), [ReplayGraphLayer](ReplayGraphLayer.md) (2), [GhostLayer](GhostLayer.md) (2), [MapView](MapView.md) (2), [Frame](Frame.md) (2), [Branding](Branding.md) (1), [CityMap](CityMap.md) (1)
 
-**Used by (5):** [FollowBench](FollowBench.md), [ReplayCamera](ReplayCamera.md), [ReplayGraphLayer](ReplayGraphLayer.md), [ReplayMoveProbe](ReplayMoveProbe.md), [UserInterface](UserInterface.md)
+**Used by (6):** [FollowBench](FollowBench.md), [MapWaitBench](MapWaitBench.md), [ReplayCamera](ReplayCamera.md), [ReplayGraphLayer](ReplayGraphLayer.md), [ReplayMoveProbe](ReplayMoveProbe.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
