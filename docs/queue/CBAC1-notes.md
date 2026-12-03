@@ -3,13 +3,15 @@
 Builder: Claude (Opus), headless, batch/CBAC1 cut from origin/main 2323f9252 (0.9.256). Briefs: `docs/queue/BPM1-notes.md` (call 4,
 section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
-## Where it stands (22:35 12-02)
+## Where it stands (17:00 12-03, mends)
 
-Both are written and their harnesses green: CentralBankCostCheck, NeutralRateCheck, HoldersCheck, BondPremiumCheck, CallCheck,
-CentralBankPaceCheck, CentralBankStatementCheck and RateRuleCheck (the last three restated to the new law), with MonetaryCheck,
-SaveFileCheck, PolicyPreviewCheck, BankCheck, BankStanceCheck, ExpectationsCheck, CurveCheck and 21 more of the suite. Merged
-with 0.9.258 (KPZ1); `--fast` exit 0. The pick is ALL: the whole suite waits for the box (LQ2's ensemble has it), then the
-provisional ship file and the "mends at" mail. The AUTO2 figures come from the 80's AUTO2 runs on the box, on the go.
+Merged with 0.9.266 (LQ2 with RB2 and OP2; HT1-H2; conflicts only in AllChecks' registry line and HoldersCheck's locals,
+both sides kept). The pick is ALL: the suite ran as named sets on the gate box (a whole-suite check was displaced by every
+dry run) and BankCheck's trio on the laptop. On the merged tree every harness is green or red only on main's registered
+lines, CentralBankCheck included (green twice); `--fast` exit 0. Two more checks were restated to ASH2-N, both a rule
+read after the month had moved the neutral (CentralBankCheck 21, CurrencyCheck; section 4). No known-reds row: no red
+this batch causes. Next: the stranger's review, the 80 on the go (AUTO2's A1, inflation outside the floor spells and the
+floor share against 0.9.255), then "dry run?". QUEUE.md: ship.sh retires CBAC1's row; ASH2-N's row is the orchestrator's.
 
 ## 1. The cause, on main (0.9.256, 2323f9252)
 
