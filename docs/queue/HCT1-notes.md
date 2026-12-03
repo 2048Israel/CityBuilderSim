@@ -62,6 +62,18 @@ the private80% limit for actual JVMs remains unchanged. At15:56 the
 orchestrator gives UX16's dry run the box first, then HCT1's dry run and gate.
 No HCT1 check or control runs beside it.
 
+The baseline/records land at `577ac309a`; adding the artifact changes the pick
+from53 to **54/295** by adding EnsembleCheck, not ALL. The review line is
+`review not needed - no money, saves or threading in the diff`; this mechanical
+line does not replace REV-HCT1's completed source review. The provisional
+marker remains. ★ Follow the orchestrator's explicit15:56 instruction to
+request the reserved dry run after UX16 even though this pick is not ALL;
+the ordinary pick-only rule would not require one. No check law is relaxed.
+The dry run will provide the pending final-main runtime integration results;
+the older six-check figures remain labelled by the main they actually ran on.
+The generated artifact's sole trailing space is removed without changing
+its provenance, readings or fenced summary. Known-reds validation exits0.
+
 ### Authorization and integration limits
 
 At15:07 the orchestrator gives the HCT1 box go: merge UX23-C main0.9.268,

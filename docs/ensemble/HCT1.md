@@ -3,7 +3,7 @@
 The ensemble on the model of **{next}**: classes snapshot of commit 20d3ee635 (2026-12-03T19:19Z), label HCT1, 80 of 80 runs.
 Data files named for this snapshot — `-Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin`.
 Run on gatebox, openjdk version "21.0.13" 2026-10-20 LTS.
-Scored against `docs/ensemble/0.9.267.md` for T1, T2 and F1. 
+Scored against `docs/ensemble/0.9.267.md` for T1, T2 and F1.
 | policy | id | class | measure | median [min to max] | threshold | verdict | baseline value | baseline verdict |
 |---|---|---|---|---|---|---|---|---|
 | AUTO2 | A1 | info | inflation m240-end, a year | 2.93% [1.90% to 3.47%] | median 2.00%±1.00%, ≥12/16 in band* | FAIL (11/16 in band) | 2.85% [2.29% to 3.32%] | PASS |
