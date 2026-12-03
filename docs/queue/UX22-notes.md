@@ -106,6 +106,25 @@ Order: the model, the save, then the screens (contract 4).
   "an income of nothing is one line" reads under the switch (`MoneyBench.pageWords()`); the bond market's wide lists
   read the table's rows (`FinancesBench.tables()`); WIDE knows `bonds`. FinancesPanelCheck 16's waterfall foot sums
   the steps shown (the page leaves out the sub-dollar ones).
+- ★ **The commercial bank** (slice 6): the Overview's verdict is the capital gauge with its banner (one card, still
+  captioned "CAPITAL...", which KeptBench's `bankGauge()` reads by); four figures (profit, return on equity, lent
+  out, deposits); what to watch (the scorecard's cells the model colours amber or red); six doors; the ladder of
+  rates, already bars of its parts, as it was; the trading desk docked (`bank-overview`; wide, a card at the page's
+  foot), Profit with a one-card door to it. Lending: four figures in the head; the borrowers as rows worst first
+  (a switch Stage | Owes | Rate), each its sector's icon, rate over prime, a leverage bar on `SECTOR_WATCH_LEVERAGE`
+  and `INSOLVENCY_TRIGGER`, what it owes and its stage chip; the one pressed docked (`bank-lending`; wide beside the
+  rows), its third step "3 · shut out" lit by `isBorrowingBlocked` (the model has no stage 3: `getStage` is 1 or 2,
+  so the legend draws none). The landlord, family and carry cards, set aside, pricing and the tables unchanged.
+  `stanceRow`, `stancePanel`, `scorecard`, `borrowerRow`, `borrowerCard` removed (the stance's words are the tip of
+  "IT LENDS").
+- ★ **Lending's map tint** (slice 6): "Its buildings lit" is a switch in the panel only (wide, a page over the map
+  lights nothing). Shared, added beside: `MapBuildings.Lit` gains a fourth component `tone` (a three-argument
+  constructor keeps every caller; `toned()`), the maker `MapBuildings.inTone(...)`; `MapLit.tint()` colours the
+  districts, tiles and outlines in the tone; `MapCards.pageSet()` gains case "bank" and `legendKids` the tone's lines
+  (`toneLines()`), the only changes to MapCards' existing methods (UX18 shipped; the panel lights a set only through
+  `pageSet`). The legend's kinds keep the owners' colour; the outlines and tint are amber.
+- **Assertions retired** (slice 6): MoneyPagesCheck's two `WIDE` rows "# more business(es) owe nothing..." (Lending
+  lists every borrower as a row, so the panel's line is gone). MoneyPagesCheck 11 new, MapHooksCheck all OK.
 - **Kept's reds on the new pages** (slice 4k and mine; KeptCheck on the laptop, main's own run there the control,
   all OK): the hub's blocks had a bar's region and a row's spring in one scope, so a block that changed form between
   months handed the spring the bar's style (each form its own scope now); `Game.cityBalance()` read the fund before
