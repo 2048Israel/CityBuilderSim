@@ -1,6 +1,8 @@
 # UX23-C - the time chart once for every chart: notes
 
-UX23's first slice (docs/queue/UX23.md, section 7), built on batch/UX23-C from origin/main 621594042 (0.9.259).
+UX23's first slice (docs/queue/UX23.md, section 7), built on batch/UX23-C from origin/main 621594042 (0.9.259),
+merged with main at 0.9.260 (UX14), 0.9.261 (UX24), 0.9.262 (HO4; its credit pane draws no TimeChart) and 0.9.264
+(MTI1, UX18; UX18's one line in KeptBench, `s.placing.stop()` gone, is beside none of this batch's; no page here has a Build).
 Interface only: no model file a month runs moves; no save format change; no ensemble.
 
 ## The design (decided 12-02, before the code)
@@ -40,7 +42,7 @@ Interface only: no model file a month runs moves; no save format change; no ense
 - **The largest mover of a unit keeps the axis** (lay() orders unit by unit, largest mover first): the one
   that would be drawn flat is the one that goes to its own pane, and the pane's title says which and why,
   either way round ("under a third as far" or "over three times as far").
-- **Panes divide the plot** 2:1:1... (`FIRST_PANE_WEIGHT` 2, `PANE_GAP` 20 on a main chart, `SMALL_PANE_GAP` 6),
+- **Panes divide the plot** 2:1:1... (`FIRST_PANE_WEIGHT` 2, `PANE_GAP` 30 on a main chart, room for the lower pane's title, `SMALL_PANE_GAP` 6),
   frozen while a drag moves the window so lines never jump pane mid-drag; laid again on the release. The
   stack (History's GDP layers) is not drawn when indexed: its parts are not lines of the index.
 - **The cross shows only on lines the player added**; a screen's own lines are hidden with the chip, as
@@ -144,3 +146,23 @@ drivers on the unmutated classes are green (ChartCheck 10-14: 0 FAIL; HistoryChe
 | HistoryCheck 8, every chart's picker | `HistoryScreen`'s catalogue drops the last TRACES series | 4: 298 of 299; the search; nothing typed finds all; unreached `weightHomeCoal` |
 | KeptCheck 14b, the open picker kept | `TimeChart.chipsAgain` draws into a new pool each time | 2 of 14b (the same nodes 0 of 3; no node made 0 of 3), and 14's chips, 18's chip |
 | KeptCheck 14b, typing kept across a month | `showHistoryMenu` hands the focus to the page whatever the chart's boxes hold | 1: what is typed in From replaced by the window's month ("Nov 1942") and the focus gone |
+
+## What the checks showed
+
+- **The pick** (`sh tools/pick.sh origin/main HEAD`, 28 harnesses; `batch-check.sh` runs every harness whose name
+  holds a picked one, 31): on the laptop, the box held by gates and dry runs all morning, on the merge with 0.9.262
+  (7280b3d6c): 30 passed in 12,096 s, and LongPlaytest red on main's known line alone ("industry stands farther
+  out than the homes", m2400, 48.36 km against 43.36: `docs/notes/gate.txt` 56, `known-reds.txt` 78).
+- **After the merge with 0.9.264** (MTI1, UX18): `--fast` green (Stale 0 firm); KeptCheck, UiSteadyCheck,
+  FrameCheck, ChartCheck and HistoryCheck again, the harnesses that read both UX18's files and this batch's.
+- **Before that**: ChartCheck, HistoryCheck and ChartFitCheck on the box; the UI group (KeptCheck, UiSteadyCheck,
+  ChartCheck, ChartFitCheck, HistoryCheck, KeptTimingCheck, FrameCheck, ToastCheck) green on the merge with UX14.
+  KeptTimingCheck raises no budget.
+- **Every new section red by mutation**: the table above.
+- **Pictures**: `docs/studies/ux23c/`, History, Trade's currency and the central bank's history, both cities,
+  before and after.
+- **The review line**: "needed - money: ui/BankScreen.java, ui/CentralBankScreen.java, ui/FundScreen.java;
+  threading: +java.util.concurrent.ConcurrentHashMap in ChartModel.java, +Platform.runLater in
+  ui/ChartBench.java". The money screens' change is their call into TimeChart alone (the table above); the
+  threading is `ChartModel.SESSION`, the session's Setups by key, written from the FX thread and read by
+  ChartCheck's driver, and ChartBench's fixtures run on the FX thread through `Platform.runLater`.
