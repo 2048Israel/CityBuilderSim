@@ -5036,6 +5036,17 @@ public class HomeMarketCheck {
         // the fixture CAUSES the condition: the owners' charges a hundred thousand times what they were (struck again before each month: the market strikes them anew at its end), and no cash
         // (no money is made: the bills are paid to who is owed them, or not paid at all)
         owner.savings = 0;
+        // ...and the cell past EI beside it (MA2, REV-MA2's P2, the check-reality rule: on the held world prices it was the biggest owner cell, and
+        // starved it was evicted at m47, 94.6 households to none). Jerus's eviction: a household with no wage, no EI and no savings that cannot fund its
+        // bills is struck by the settle and moved by Unemployment at the month's demographics, LEAVE_WHEN_BROKE of it out of the city and the rest unhoused.
+        Household broke = null;
+        for (Household c : hb.cells()) if (c.canBeEvicted()) broke = c;
+        check("fixture: the cell past EI owns homes to starve too (" + (broke == null ? "none" : broke.key() + " owns " + broke.owners() + " of its " + broke.households()
+                + " households") + ")", broke != null && broke.owners() > 0 && broke.households() > 0);
+        final String brokeKey = broke.key();
+        double brokeHouseholds0 = broke.households(), struck = 0, struckMost = 0, moved = 0, left = 0;
+        boolean movedExact = true;
+        broke.savings = 0;
         double behind0 = 0, defaultedHomes = 0, unpaidMost = 0, unpaidTotal = 0;
         boolean sawArrears = false, exactBills = true, unfundedOk = true, agree = true;
         double defaultHomes = 0;
@@ -5068,7 +5079,21 @@ public class HomeMarketCheck {
                     when, unpaid, hb.homeBillsBilled(), behind, owedLoan, hb.getUnfunded(), now.shutOut(),
                     (int) hm.cohorts().stream().filter(c -> c.kind == HomeMarket.Kind.DEFAULT).count(), hm.closedHomes(3));
             behind0 = behind;
+            Unemployment u = g.getUnemployment();
+            double movedNow = u.getLeftWhenBroke() + u.getNewlyUnhoused();      // struck at the settle, moved at the same month's demographics
+            movedExact &= movedNow <= hb.getEvicted() + 1e-9 * Math.max(1, hb.getEvicted()) && near(u.getLeftWhenBroke(), Unemployment.LEAVE_WHEN_BROKE * movedNow);
+            moved += movedNow; left += u.getLeftWhenBroke();
+            double struckNow = hb.cellByKey(brokeKey).evicted();
+            struck += struckNow; struckMost = Math.max(struckMost, struckNow);
+            System.out.printf("      past EI: %.4f households, struck %.4f, moved %.4f (%.4f left), unhoused %.4f%n", hb.cellByKey(brokeKey).households(), struckNow, movedNow,
+                    u.getLeftWhenBroke(), u.getUnhoused());
         }
+        Household brokeNow = hb.cellByKey(brokeKey);
+        check("the cell past EI with no savings could not fund its bills and was struck evicted (" + struck + " households over the 12 months, " + struckMost
+                + " the most in a month)", struck > 0);
+        check("...and Unemployment moved each month's evicted at its demographics, never more than were struck (" + moved + " moved): LEAVE_WHEN_BROKE of them left the city ("
+                + left + ") and the rest lost their home (" + (moved - left) + ")", moved > 0 && movedExact);
+        check("...so the cell's households went with them (" + brokeHouseholds0 + " then, " + brokeNow.households() + " now)", brokeNow.households() < brokeHouseholds0);
         MoneyAudit.Result last = g.getLastMoneyAudit();
         check("the starved cell's unpaid bills were real (" + unpaidTotal + " over 12 months, most in a month " + unpaidMost + "): arrears, not payments",
                 unpaidTotal > 0 && unpaidMost > 100 * MoneyAudit.CENT);
