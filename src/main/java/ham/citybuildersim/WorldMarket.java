@@ -163,6 +163,10 @@ public final class WorldMarket {
     /** What the anchor's search reads where the band's side is not above 0 (a price below its freight): this far below the target, in logs, so the prices are moved up. */
     static final double ANCHOR_LOW = -50;
 
+    /** The manufactured goods held to their chain at the city's site each January (MA2; MA1's star 4, docs/studies/manufacturing-margin.md 7.3): what Manufacturing and Automotive make. */
+    static final java.util.Set<Good> HELD = java.util.Collections.unmodifiableSet(java.util.EnumSet.of(Good.FABRICATED_STEEL, Good.MACHINERY, Good.CARS, Good.VANS,
+            Good.ROLLING_STOCK, Good.TRUCKS));
+
     /** How a good came by its price scale and freight scale. */
     public enum Fit {
         /** Both sides are the city's and both literals are met exactly. */
@@ -772,8 +776,11 @@ public final class WorldMarket {
         }
 
         /** The reference city's {floor, ceiling} in US$ a tonne at freight scale rho, for prices p (makers' mill prices): the best netback and the cheapest landed cost, with nothing traded. */
-        double[] referenceBand(Traded t, double[] p, double rho) {
-            double[] fc = reference.fc(), fp = reference.fp();
+        double[] referenceBand(Traded t, double[] p, double rho) { return bandAt(t, p, rho, reference); }
+
+        /** A site's {floor, ceiling} in US$ a tonne at freight scale rho, for prices p, with nothing traded: referenceBand's read on that site's legs (the fill's own at no volume). */
+        double[] bandAt(Traded t, double[] p, double rho, Legs legs) {
+            double[] fc = legs.fc(), fp = legs.fp();
             double floor = Double.NEGATIVE_INFINITY, ceiling = Double.POSITIVE_INFINITY;
             double[] cheapest = new double[n];
             Arrays.fill(cheapest, Double.POSITIVE_INFINITY);
@@ -920,12 +927,12 @@ public final class WorldMarket {
          * How far the reference city's band stands off target with the makers' prices (slice) moved as one by exp(x): the log of the band over the band
          * the calibration left (the literals where a side calibrated, 1 in the reference year) less the log of target, a two-sided good read by the
          * geometric middle of its sides and a one-sided one by its calibrated side. NaN where a side read is not a number, negative infinity where it
-         * is not above 0.
+         * is not above 0. The band is read on legs: the reference city's for a root, the city's own for a held good (MA2).
          */
-        private double off(Traded t, double[] slice, double x, double[] p, double target) {
+        private double off(Traded t, double[] slice, double x, double[] p, double target, Legs legs) {
             double k = exp(x);
             for (int i = 0; i < n; i++) p[i] = t.v * slice[i] * k;
-            double[] fl = referenceBand(t, p, t.phi);
+            double[] fl = bandAt(t, p, t.phi, legs);
             if (t.fit == Fit.CALIBRATED) {
                 double f = t.sigma * fl[0] / t.refFloor, ce = t.sigma * fl[1] / t.refCeiling;
                 if (Double.isNaN(f) || Double.isNaN(ce)) return Double.NaN;
@@ -948,18 +955,23 @@ public final class WorldMarket {
          * bracket that does not close.
          */
         double anchor(int gi, double[] slice, double[] lam, int lamAt, double levelNow, double xStart) {
+            if (refLevel == null) return 0;
+            return anchorTo(gi, slice, lam, lamAt, levelNow / refLevel[gi], xStart, reference);
+        }
+
+        /** The anchor's root-find on a site's legs to a target (the band with nothing traded over the calibration's): anchor's on the reference's, the hold's on the city's own (MA2). */
+        double anchorTo(int gi, double[] slice, double[] lam, int lamAt, double target, double xStart, Legs legs) {
             Traded t = traded[gi];
             if (refLevel == null || !(t.sigma > 0) || !(t.phi > 0)) return 0;
-            double target = levelNow / refLevel[gi];
             if (!(target > 0) || !Double.isFinite(target)) return 0;
             double[] p = new double[n];
-            double f0 = off(t, slice, 0, p, target);
+            double f0 = off(t, slice, 0, p, target, legs);
             int reads = 1;
             if (!Double.isFinite(f0)) return 0;
             double bx = 0, bf = f0, x = 0, f = f0;
             if (Double.isFinite(xStart) && xStart != 0) {
                 x = xStart;
-                f = off(t, slice, x, p, target);
+                f = off(t, slice, x, p, target, legs);
                 reads++;
                 if (Double.isNaN(f)) return 0;
                 f = Math.max(f, ANCHOR_LOW);
@@ -979,7 +991,7 @@ public final class WorldMarket {
             double step = Math.max(-ANCHOR_STEP, Math.min(ANCHOR_STEP, -f));
             for (int open = 0; open < ANCHOR_OPEN_STEPS && Math.abs(bf) >= ANCHOR_TOL && (Double.isNaN(lo) || Double.isNaN(hi)) && reads < ANCHOR_READS; open++) {
                 x += step;
-                f = off(t, slice, x, p, target);
+                f = off(t, slice, x, p, target, legs);
                 reads++;
                 if (Double.isNaN(f)) return 0;
                 f = Math.max(f, ANCHOR_LOW);
@@ -1006,7 +1018,7 @@ public final class WorldMarket {
                     double xn = secant ? hi - fhi * (hi - lo) / (fhi - flo) : .5 * (lo + hi);
                     if (!(xn > lo && xn < hi)) xn = .5 * (lo + hi);
                     if (xn == lo || xn == hi) break;
-                    double fn = off(t, slice, xn, p, target);
+                    double fn = off(t, slice, xn, p, target, legs);
                     reads++;
                     if (Double.isNaN(fn)) break;
                     fn = Math.max(fn, ANCHOR_LOW);
@@ -1033,6 +1045,46 @@ public final class WorldMarket {
             for (int i : t.makers) slice[i] *= k;
             lam[lamAt] *= exp(-(SUPPLY_ELASTICITY + DEMAND_ELASTICITY) * bx);
             return bx;
+        }
+
+        /* ----- the hold (MA2; docs/studies/manufacturing-margin.md 7.3) ----- */
+
+        /**
+         * A good's band at a site with nothing traded over the band the calibration left it (the literals, at the reference), as the anchor reads it:
+         * a two-sided good's geometric middle, a one-sided good's side, from the good's finished prices in flat (goods x nations). NaN where the good
+         * has no scales or the band cannot be read there (a side not a number, or not above 0).
+         */
+        double siteRead(int gi, double[] flat, Legs legs) {
+            Traded t = traded[gi];
+            if (!(t.sigma > 0) || !(t.phi > 0)) return Double.NaN;
+            double f = off(t, Arrays.copyOfRange(flat, gi * n, (gi + 1) * n), 0, new double[n], 1, legs);
+            return Double.isFinite(f) ? exp(f) : Double.NaN;
+        }
+
+        /**
+         * What the chain makes of a made good's band at a site: each input's siteRead there by its share, plus its own part times the level its own
+         * part follows (ownLevel, the year's) over the level the literals stand on. NaN where an input's band cannot be read there.
+         */
+        double chainRead(int gi, double[] flat, double ownLevel, Legs legs) {
+            double r = 0;
+            for (int k = 0; k < chain.parent[gi].length; k++) {
+                double b = siteRead(chain.parent[gi][k], flat, legs);
+                if (Double.isNaN(b)) return Double.NaN;
+                r += chain.share[gi][k] * b;
+            }
+            return r + chain.own[gi] * ownLevel / refLevel[ownLevelGood(gi)];
+        }
+
+        /**
+         * MA2's hold: once a held good is priced off its inputs (price), its makers' prices are moved as one by the anchor's root-find on the city's
+         * own legs until its band there is chainRead's. Its supply scale is its own part's and stays (the root-find moves a throwaway one). Returns
+         * the move, 0 where there is none (anchorTo's cases), NaN where the chain cannot be read at the site; either way the good is left as priced.
+         */
+        double hold(int gi, double[] slice, double[] flat, double ownLevel, Legs legs) {
+            if (refLevel == null) return Double.NaN;
+            double r = chainRead(gi, flat, ownLevel, legs);
+            if (!(r > 0) || !Double.isFinite(r)) return Double.NaN;
+            return anchorTo(gi, slice, new double[1], 0, r, 0, legs);
         }
 
         private static double median(List<Double> values) {
@@ -1346,8 +1398,12 @@ public final class WorldMarket {
     /** A solved year kept for the next city on the same world: the answer and how many sweeps each good took. */
     private record Solved(double[] prices, double[] scales, int[] passes) { }
 
-    /** What a solve is a function of: the file, the path and seed, the year, and the state it started from (its year and a fingerprint of its bits; -1 and 0 for cold). */
-    private record SolveKey(Base base, Nations.Path path, long seed, int year, int warmYear, long start) { }
+    /**
+     * What a solve is a function of: the file, the path and seed, the year, the state it started from (its year and a fingerprint of its bits; -1 and 0
+     * for cold), and since MA2 the city's site, berth and host, where the held goods are read, and whether they are held (the check's switch).
+     */
+    private record SolveKey(Base base, Nations.Path path, long seed, int year, int warmYear, long start, double siteLat, double siteLon, boolean berth,
+            int host, boolean holds) { }
 
     private static final Map<SolveKey, Solved> SOLVES = new LinkedHashMap<>(16, .75f, true) {
         @Override
@@ -1721,6 +1777,8 @@ public final class WorldMarket {
     private double siteLat = REFERENCE_LAT, siteLon = REFERENCE_LON;
     private boolean berth;
     private Legs legs;
+    /** Whether the January holds the HELD goods to their chain (MA2): always, but for the check's solve as before it (holdChain). */
+    private boolean holds = true;
 
     /** A market on a Base for a world's nations, standing at the reference city (Halifax, no berth) until it is told where. */
     public WorldMarket(Base base, Nations nations) {
@@ -1802,13 +1860,20 @@ public final class WorldMarket {
 
     /**
      * Solves every good for a year, from the last year solved (or from p-hat = 1 and lambda = 1 for the first), and reads the band structures at the
-     * site. A year already solved is left alone. The answer is a pure function of (file, path, seed, year, the state it started from): a process-wide
-     * cache of SOLVES_KEPT answers returns what a fresh solve from the same start would.
+     * site. A year already solved is left alone. The answer is a pure function of (file, path, seed, year, the state it started from, the city's site and
+     * berth): a process-wide cache of SOLVES_KEPT answers returns what a fresh solve from the same start would.
      *
      * CU2: the goods go in the chain's order (WorldChain), each finished before a good made of it reads it. A root's start is moved onto the year's level,
      * it is solved as always and then anchored (Base.anchor), so the reference city's band stands on its path whatever the makers' spread. A made good with
      * an own part is solved on the manufactures index's level, and every made good is then priced off its inputs (Base.price: what they cost each nation
      * landed, less the copper charge where the good carries one, plus its own part); its makers supply what they sell at that price (deriveSolution).
+     *
+     * MA2: a HELD good (fabricated steel, machinery, the four vehicles) is then held (Base.hold): its makers' prices moved as one until its band at the
+     * city's site, its berth as it stands, is its inputs' bands there by their shares plus its own part on the level. WHY: CU2 anchored only the roots,
+     * at the reference city, and a made good's band floated off its chain where the city stood: fabricated steel, the one held good with only an export
+     * side, at 1.20-1.41 of its literal at the playtest's stand-in against its chain's 1.02-1.14, and once the city built a berth at 1.59-1.76 (the
+     * study's prototype held them at the reference and "tipped" when each city's first sea terminal stood; docs/queue/MA2-notes.md). No other good is
+     * made of a held one, so every other good's January is as before, bit for bit.
      */
     public void solveYear(int year) {
         if (year == this.year) return;
@@ -1816,7 +1881,7 @@ public final class WorldMarket {
         double[] g = growth(nations, year, baseYearRead(), n);
         int warm = this.year;
         long start = warm < 0 ? 0 : fingerprint(phat, lambda);
-        SolveKey key = new SolveKey(base, nations.path(), nations.seed(), year, warm, start);
+        SolveKey key = new SolveKey(base, nations.path(), nations.seed(), year, warm, start, siteLat, siteLon, berth, legs.host(), holds);
         Solved hit;
         synchronized (SOLVES) {
             hit = SOLVES.get(key);
@@ -1852,6 +1917,8 @@ public final class WorldMarket {
                     if (warm >= 0 && ownPart) base.moveOntoLevel(gi, slice, lambda, gi, target);
                     passes[gi] = ownPart ? solve(t, g, null, true, target, SOLVE_TOL, slice, lambda, gi, work) : 0;
                     base.price(gi, slice, phat, seenCache, nations, year, false);
+                    // MA2: a held good's band at the city's site, its berth as it stands, is its chain's there: the city's own legs, not the reference's
+                    if (holds && HELD.contains(t.good)) base.hold(gi, slice, phat, target, legs);
                 }
                 System.arraycopy(slice, 0, phat, gi * n, n);
             }
@@ -2325,6 +2392,15 @@ public final class WorldMarket {
             SOLVES.clear();
         }
     }
+
+    /** For the check: whether the Januaries from here hold the HELD goods (MA2), so a harness can solve as before it beside the hold; true unless told. */
+    void holdChain(boolean on) { holds = on; }
+
+    /** A good's band at the city's site with nothing traded over its literals' as the hold reads it (Base.siteRead on this market's legs); NaN where it cannot be read. */
+    double siteRead(int gi) { return base.siteRead(gi, phat, legs); }
+
+    /** What the chain makes of a made good's band at the city's site this year (Base.chainRead on this market's legs, its own part on the year's level). */
+    double chainRead(int gi) { return base.chainRead(gi, phat, ownLevelTarget(gi), legs); }
 
     /** The landed price at the buyers the fill at x tonnes a year serves, before the sale, weighted by the tonnes; the best buyer's where it sells nothing. US$ a tonne. */
     double servedPrice(int gi, double x) {
