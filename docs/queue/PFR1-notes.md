@@ -120,7 +120,8 @@ Two rows: PFR1 (`docs/queue/PW1-R-notes.md` section 4, the lows' item 4) and PWF
 
 ## Where it stands
 
-Mends at 2df53ef05 mailed 2026-12-03 01:33. Next: the stranger's review; on SHIP merge origin/main and run the 80 on
+Mends at 2df53ef05 mailed 2026-12-03 01:33; REV-PFR1 (Claude, a stranger) reviews it (01:34). Change nothing but notes
+meanwhile. Next: on its SHIP and the orchestrator's go (the box in turn, UI first), merge origin/main and run the 80 on
 the box against docs/ensemble/0.9.255.md; then "PFR1 dry run?" (pick ALL); then drop the marker and mail ready.
 
 ## For the manual
