@@ -1,6 +1,6 @@
 # LandmassView.java - 683 lines · 50 methods · 22 constants · model
 
-`ham/citybuildersim/LandmassView.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/LandmassView.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > What the screens and the investors' words say of the city's landmasses: pure functions of the model's figures, so that
 > the words are written in one place and a harness can rebuild them from getters (ET5, 2026-10-25).
@@ -18,7 +18,7 @@
 
 **Uses:** [Landmasses](Landmasses.md) (48), [LandManager](LandManager.md) (18), [BuildAdvice](BuildAdvice.md) (15), [Inbox](Inbox.md) (12), [BuildingsTemplate](BuildingsTemplate.md) (9), [LandMap](LandMap.md) (8), [LandParcel](LandParcel.md) (6), [Ports](Ports.md) (4), [BridgeView](BridgeView.md) (3), [World](World.md) (1), [BridgeWorks](BridgeWorks.md) (1)
 
-**Used by (17):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [AlertsScreen](AlertsScreen.md), [BuildCard](BuildCard.md), [BuildScreen](BuildScreen.md), [BusinessInvestment](BusinessInvestment.md), [FB13Check](FB13Check.md), [Game](Game.md), [Inbox](Inbox.md), [KeptCheck](KeptCheck.md), [LandMap](LandMap.md), [LandScreen](LandScreen.md), [LandmassCheck](LandmassCheck.md), [LongPlaytest](LongPlaytest.md), [MapView](MapView.md), [ReadPathCheck](ReadPathCheck.md), [UserInterface](UserInterface.md)
+**Used by (18):** [Alerts](Alerts.md), [AlertsCheck](AlertsCheck.md), [AlertsScreen](AlertsScreen.md), [BuildCard](BuildCard.md), [BuildScreen](BuildScreen.md), [BusinessInvestment](BusinessInvestment.md), [FB13Check](FB13Check.md), [Game](Game.md), [Inbox](Inbox.md), [KeptCheck](KeptCheck.md), [LandMap](LandMap.md), [LandReads](LandReads.md), [LandScreen](LandScreen.md), [LandmassCheck](LandmassCheck.md), [LongPlaytest](LongPlaytest.md), [MapView](MapView.md), [ReadPathCheck](ReadPathCheck.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

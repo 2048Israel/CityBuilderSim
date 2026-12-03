@@ -1,6 +1,6 @@
 # BankPanel.java - 88 lines · 5 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/BankPanel.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BankPanel.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > The Bank tab in the panel (UX12): the choice of the two banks, the commercial bank's Overview and the six pages behind it, and the
 > central bank's, each in the panel's 560 px. What stays at the top is the page's figures in one strip of cells, its chips and, on a
