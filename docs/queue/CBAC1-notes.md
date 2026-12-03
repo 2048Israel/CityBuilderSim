@@ -70,6 +70,28 @@ Restated to the real law (they asserted the mark against face by name):
 - HoldersCheck 4: "...its gain against face in the month's profit" the same.
 - CentralBankStatementCheck 5: each rung's gain against what it carries, and the mark against `getPaperCarried()`.
 - HoldersCheck and ScaleCheck's lists of Debt's save keys: the renamed key.
+- CentralBankPaceCheck 3: a sale's PAPER_GAINS line is the price less what it carried the face at (the face less the own discount
+  that went with it, read per piece at the probe); against face it would be $12.328414k where it is $4.710009k, the premium it
+  still carried counted again. 7: a save from before CBK2 is from before CBAC1 too, so both sides of its comparison are cut to
+  main 0.9.256's width first (`CentralBankCostCheck.beforeCbac1()`: the last slot, PAPER_ACCRETED from both line blocks,
+  PAPER_PREMIUM from every month's sheet, main's key on the lines) and only CBK2's parts differ; CBK2's lines are the last of the
+  enum before CBAC1's. CentralBankCostCheck's own old save is cut the same way, faithfully.
+- CentralBankStatementCheck 6: an array cut where CBK1's slots begin has no slot for the own discount, so it carries its paper at
+  face: its assets are the bank's with that discount put back.
+
+Red by mutation (each mutated class compiled apart and put ahead of `target/classes`, `target/cbac1/mut/`): main's booking
+(`paperGains -= price - face` in `buyPaper()`) fails CentralBankCostCheck's 25 lines; straight-line for the central bank's step
+fails 6 (the step struck apart, the yield level, not straight-line's).
+
+**ASH2-N's checks.** NeutralRateCheck (new): the estimate alone (at NEUTRAL_RATE the fixed rule to the bit over 6,025 cases; the
+moves, the band, the stops, the bounds; the month's dial `ruledDial()`'s; the path's cache keyed); the bare economy (its neutral
+2.4% real: on the estimate the last decade's core 1.9997%, the estimate 4.3758%; on the fixed neutral 4.7501%, the closed form
+4.80%; past the ceiling stopped there); the floor (83 months at the floor against 97 for a bank that learned there); the save.
+Red by mutation: the fixed neutral (`reviseNeutral()` a no-op) fails 13 lines; no freeze at the stops fails 5.
+Restated to the real law: RateRuleCheck 1 and 3's bare rules prove the smoothing against a rule that holds still, so their
+neutral is put back at NEUTRAL_RATE after each rule's month (`heldNeutral()`: 12 lines read the moving estimate's rule against the
+fixed one's closed form); 4's town snapshot carries the town's estimate, and the bare manager's month gives the town's estimate
+to the bit too.
 
 ## 5. ASH2-N: the rule's own neutral (★)
 

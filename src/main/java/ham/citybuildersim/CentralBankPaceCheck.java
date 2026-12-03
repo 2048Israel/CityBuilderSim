@@ -222,8 +222,7 @@ public class CentralBankPaceCheck {
         return waiting(g);
     }
 
-    /** What a sale month was paid and gave up, read at the probe against the book before it. */
-    /** ...carried: what it carried the face it gave up at, the face less its own discount that went with it (CBAC1: at amortised cost). */
+    /** What a sale month was paid and gave up, read at the probe against the book before it; carried, what it carried the face it gave up at, the face less its own discount that went with it (CBAC1: at amortised cost). */
     record Sale(double paid, double expectedPaid, double faceSold, double gains, double term, double carried) { }
 
     /** A month played, with each piece's face given up by the central bank priced at its market value per face at the window. */
