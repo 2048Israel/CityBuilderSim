@@ -2912,7 +2912,7 @@ final class GovernmentScreen {
         String unit = trace.unit();
         TimeChart.Stack stack = ui.historyScreen.gdpStack(h, unit);
         // Kept (KP6): made once in its scope, told its data and its size at every draw (BankScreen.chart()'s way).
-        TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(new ChartModel(), java.util.Set.of(), false));
+        TimeChart chart = TimeChart.kept("government:output", ui.historyScreen, null, null, false);
         chart.setData(h.getMonth(),
                 List.of(new TimeChart.Line(HistoryScreen.LAYERED, trace.label(), HistoryScreen.LAYERED_LINE, 0,
                         ui.historyScreen.historyValues(h, HistoryScreen.LAYERED),

@@ -1154,7 +1154,9 @@ adds its line here, not in `CLAUDE.md`.
                                    KeptBench.java (the People page on a scene of its own, drawn kept and
                                    built new, for KeptCheck), and ChartFitBench.java (FW10: City History's
                                    full-screen chart on a scene of its own at a window's size, through the
-                                   screen's own fitToWindow(), for ChartFitCheck), and Branding.java (BR1,
+                                   screen's own fitToWindow(), for ChartFitCheck), and ChartBench.java (UX23-C: a
+                                   chart's own pane rule, window, index, cursor, keeping and picker pressed
+                                   on the FX thread, for ChartCheck 10-14 and HistoryCheck 8), and Branding.java (BR1,
                                    2026-10-27: the game's identity on screen - the icon on the window, every
                                    size of resources/icons/ handed to the stage, and the title art on the
                                    start screen; BrandingCheck holds the files and the store's title art to
