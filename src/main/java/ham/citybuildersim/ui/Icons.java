@@ -482,6 +482,40 @@ public final class Icons {
         }
     }
 
+    /**
+     * The icon of a household's shape (UX20, Jerus 12-02: a shape carries its pictogram): the single adult one person, a couple two,
+     * the families with children the child, the baby, the teen's backpack or the crowd, the flatshare two houses, the seniors their cane
+     * and the elders their chair. A switch with no default: a shape added to FamilyStructure fails to compile here until it has its own.
+     */
+    public static String ofShape(ham.citybuildersim.FamilyStructure shape) {
+        return switch (shape) {
+            case SINGLE_ADULT -> PERSON;
+            case COUPLE -> Icons.COUPLE;
+            case SINGLE_PARENT, COUPLE_CHILD, COUPLE_TWO_CHILDREN -> CHILD;
+            case COUPLE_BABY, COUPLE_BABY_CHILD -> BIRTH;
+            case COUPLE_TEEN, COUPLE_CHILD_TEEN -> BACKPACK;
+            case LARGE_FAMILY -> POPULATION;
+            case SHARED_ADULTS -> HOUSE_TWO;
+            case SENIOR_ALONE, SENIOR_COUPLE -> CANE;
+            case ELDER_ALONE, ELDER_COUPLE -> WHEELCHAIR;
+        };
+    }
+
+    /**
+     * The icon of a pay tier (UX20): the spanner for the unskilled, the gear for the skilled, the books for the college's, the briefcase
+     * for the professional, the files for the senior professional, the tower for the elite. A switch with no default, as ofShape()'s.
+     */
+    public static String ofTier(ham.citybuildersim.PayTier tier) {
+        return switch (tier) {
+            case UNSKILLED -> WRENCH;
+            case SKILLED -> GEAR;
+            case COLLEGE -> BOOKS;
+            case PROFESSIONAL -> BRIEFCASE;
+            case SENIOR_PROFESSIONAL -> FILES;
+            case ELITE -> GEM_TOWER;
+        };
+    }
+
     /** The icon of a Build category, by its name (BuildAdvice's). */
     public static String ofCategory(String name) {
         switch (name) {
@@ -1083,6 +1117,16 @@ public final class Icons {
 
     /** A fold open (Lucide "chevron-up"). */
     public static final String UP = "m18 15-6-6-6 6";
+
+    /** A step to the right (Lucide "chevron-right"): the education ladder's steps (UX20). */
+    public static final String RIGHT = "m9 18 6-6-6-6";
+
+    /** One person (Lucide "user"): the single adult (UX20; Icons.ofShape). */
+    public static final String PERSON = "M19 21v-2a4 4 0 0 0 -4-4H9a4 4 0 0 0 -4 4v2 M12 3 a4 4 0 1 0 0 8 a4 4 0 1 0 0-8";
+
+    /** Two people (Lucide "users"): the couple (UX20; Icons.ofShape). */
+    public static final String COUPLE = "M16 21v-2a4 4 0 0 0 -4-4H6a4 4 0 0 0 -4 4v2 M9 3 a4 4 0 1 0 0 8 a4 4 0 1 0 0-8"
+            + " M22 21v-2a4 4 0 0 0 -3-3.87 M16 3.13a4 4 0 0 1 0 7.75";
 
     /**
      * An outline made smaller and moved on its grid, as path data: every coordinate times `scale`, then moved by (dx, dy) - the

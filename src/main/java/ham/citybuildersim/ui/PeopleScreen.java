@@ -4084,6 +4084,27 @@ final class PeopleScreen {
     /** The key whose books this draw shows: the cell open, or with none open the most common household's (never kept in openCell). */
     private String shownCell = "";
 
+    /** The key a tier's books open under, with the tier's row after it ("tier:0"): a column head's click, where a cell's key is "row:SHAPE" (UX20). */
+    static final String TIER_KEY = "tier:";
+
+    /** The two halves of an open household's books, as the switch names them (UX20, mockup 13). */
+    static final String FLOW_HALF = "The flow", STATEMENT_HALF = "The statement";
+
+    /**
+     * Which half of the books shows: false the month as a flow, which opens first, true its statement. Kept across a month and from one
+     * cell to the next, as yearView is the month's and the year's: a field of the screen, so the clock's redraw draws what was chosen.
+     */
+    boolean statementView = false;
+
+    /** Where the books' flow is looked at from: the clock's redraw never moves it, and a household another opened starts at fit (Camera.on). */
+    final SankeyPane.Camera booksCamera = new SankeyPane.Camera();
+
+    /** The room the books' two-way switch takes before its chips wrap (the flow's and the statement's, and the gap between): the rest of the line is its caption's. */
+    private static final double BOOKS_SWITCH = 180;
+
+    /** The doors of the books' flow, as HouseholdFlow names them: the tax's and the rent's. */
+    private static final String TAX_DOOR = HouseholdFlow.TAX_DOOR, HOMES_DOOR = HouseholdFlow.HOMES_DOOR;
+
     /** The page in Wide: the head with its chips, the five vitals, the verdict, the grid beside the books of a household, then the lower half. */
     private void drawWideHousehold() {
         HouseholdAccounts hh = ui.game.getHouseholds();
@@ -4312,8 +4333,12 @@ final class PeopleScreen {
         HBox row = Kept.row(10, left, right);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMaxWidth(Double.MAX_VALUE);
+        // A click on the tier opens its books (UX20), as a click on its head does in Wide: the ring is the open tier's.
+        String key = TIER_KEY + t.tier();
         row.setStyle("-fx-padding: 6 10 6 10; -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 8;"
-                + " -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";");
+                + " -fx-border-radius: 8; -fx-border-color: " + (any && key.equals(shownCell) ? Palette.ACCENT : Palette.EDGE) + ";"
+                + (any ? " -fx-cursor: hand;" : ""));
+        if (any) Kept.give(row.onMouseClickedProperty(), e -> toggleCell(key));
         Kept.tip(row, t.name() + ": every household of the tier" + (t.goingShort() ? ", buying less food than it wants" : "")
                 + "\n" + t.kindsWords() + " of the month, after the shopping they did", 300);
         return row;
@@ -5176,6 +5201,19 @@ final class PeopleScreen {
                 Palette.TEXT_MUTED, Palette.SIZE_LABEL, true);
         VBox heads = Kept.column(0, head, wage);
         heads.setAlignment(Pos.BOTTOM_RIGHT);
+        /*
+         * A CLICK ON THE HEAD OPENS THE TIER'S BOOKS (UX20): every household of the tier as one month, a flow from the accounts' rows, and
+         * its statement one click away; the head's underline is the cell's ring, and a tier nobody lives in opens nothing. Every head has
+         * the same underline's room, so none is taller than the next.
+         */
+        String key = TIER_KEY + t;
+        boolean opens = hh.getRowHouseholds(t) >= .5;
+        heads.setStyle("-fx-cursor: " + (opens ? "hand" : "default") + "; -fx-border-width: 0 0 2 0; -fx-border-color: "
+                + (opens && key.equals(shownCell) ? Palette.ACCENT : "transparent") + ";");
+        if (opens) {
+            Kept.tip(heads, hh.getRowLabel(t) + ": every household of the tier\nclick for the month", 300);
+            Kept.give(heads.onMouseClickedProperty(), e -> toggleCell(key));
+        }
         return heads;
     }
 
@@ -6025,6 +6063,10 @@ final class PeopleScreen {
 
     /** Whether the cell under `cellKey` has households now, so books to show: statementOf() draws them where this says so. */
     private static boolean stands(String cellKey, HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families) {
+        if (cellKey.startsWith(TIER_KEY)) {
+            int row = tierRowOf(cellKey);
+            return row >= 0 && hh.getRowHouseholds(row) >= .5;
+        }
         if (cellKey.startsWith("OUT:")) {
             if (bal == null) return false;
             for (Household c : bal.cells()) if (c.key().equals(cellKey.substring(4))) return c.households() >= .5;
@@ -6073,6 +6115,9 @@ final class PeopleScreen {
          */
         if (cellKey.startsWith("OUT:")) return outsideStatement(bal, cellKey);
 
+        // ...and a tier's head opens the tier's own books (UX20): every household of it, from the accounts' rows.
+        if (cellKey.startsWith(TIER_KEY)) return tierBooks(cellKey, hh);
+
         FamilyCell at = FamilyCell.of(cellKey);
         if (at == null || families == null) return null;
         int tierIndex = at.row();
@@ -6089,12 +6134,76 @@ final class PeopleScreen {
         panel.setStyle("-fx-padding: 10 14 12 14;"
                 + Palette.block(Palette.PANEL, Palette.ACCENT));
 
+        // The shape's pictogram and the tier's go with the name (UX20: a household shape and a pay tier carry theirs).
         Label who = Kept.label(shape.getLabel() + "  ·  " + hh.getRowLabel(tierIndex)
-                + "  ·  " + stage.getLabel() + ", " + stage.getAges());
+                + "  ·  " + stage.getLabel() + ", " + stage.getAges(),
+                Kept.row(4, Pieces.icon(Icons.ofShape(shape), Palette.ACCENT, 16), Pieces.icon(Icons.ofTier(tier), Palette.ACCENT, 16)));
         who.setStyle(Palette.words(Palette.SIZE_HEADING, Palette.ACCENT)
                 + " -fx-font-weight: bold;");
         panel.getChildren().add(who);
         panel.getChildren().add(panelWho(bal, own));
+        panel.getChildren().add(Kept.scope("half", this::booksSwitch));
+
+        double income = toDollars(s.income());
+        double taxAll = toDollars(s.tax());
+        double feesAll = toDollars(s.fees());
+
+        // The month opens as a flow, its picture (UX20, mockup 13); "The statement" is its lines, one click away.
+        if (statementView) {
+            statementLines(panel, hh, shape, tier, s);
+        } else {
+            Sankey flow = HouseholdFlow.of(hh, families, shape, tier);
+            panel.getChildren().add(Kept.scope("flow", () -> booksFlow(flow, cellKey, tier)));
+        }
+
+        /*
+         * ...AND THE HOUSEHOLD'S OWN BOOKS, which are its own since 2026-09-10.
+         * Everything above is a flow the accounts derive; everything below is
+         * the cell's own ledger, written by the month as it happened.
+         */
+        if (own.households() >= .5) {
+            /*
+             * AND WHERE THE TWO DISAGREE, SAY SO. The month above is DERIVED -
+             * a wage per earner off the tier's totals, a rent per door, a
+             * basket per head. The ledger below was WRITTEN, by the month, as
+             * it happened. On most cells the two land within a rounding of each
+             * other and on some they do not, and a panel that quietly showed a
+             * derived month above a written position would be inventing a
+             * household that is the top half of one and the bottom half of
+             * another.
+             *
+             * The house rule, from the reporting audit: a breakdown that
+             * silently absorbs its own gap is worse than no breakdown.
+             */
+            double ledgerTakeHome = toDollars(own.disposable());
+            double gap = ledgerTakeHome - (income - taxAll);
+            if (Math.abs(gap) > Math.max(1, Math.abs(income - taxAll) * .01)) {
+                panel.getChildren().add(note(String.format(
+                        "The books below are this household's own and they open on %s of "
+                        + "take-home, not the %s above - %s apart. The month above is derived "
+                        + "from the tier's totals; the ledger was written as the month happened.",
+                        tightMoney(ledgerTakeHome),
+                        tightMoney(income - taxAll),
+                        tightMoney(Math.abs(gap)))));
+            }
+            panel.getChildren().add(Kept.scope("basket", () -> basketBlock(own)));
+            Kept.scope("position", () -> positionBlock(panel, bal, own));
+            Kept.scope("ratio", () -> ratioBlock(panel, own, income, taxAll, "Rent takes",
+                    toDollars(s.rent()), feesAll, toDollars(s.shopping()), left));
+        }
+
+        VBox holder = Kept.column(0, panel);
+        holder.setStyle("-fx-padding: 4 0 10 0;");
+        return holder;
+    }
+
+    /**
+     * The open household's statement, line by line (UX20: "The statement", the books' other half): what comes in, what comes off it, the
+     * take-home, what the month costs - the rent, the basket and the fees by their seven parts - and what is left, the bar under them.
+     */
+    private void statementLines(VBox panel, HouseholdAccounts hh, FamilyStructure shape, PayTier tier, HouseholdAccounts.Statement s) {
+        int tierIndex = tier.ordinal();
+        double left = toDollars(s.left());
 
         /*
          * WHAT COMES IN, SPLIT IN TWO. statementFor() adds a wage per earner to
@@ -6161,32 +6270,41 @@ final class PeopleScreen {
          * on the rows that ride and the fuel on the rows that drive, so a
          * cell's are its row's per head (HouseholdAccounts.rowFaresPerHead(),
          * rowFuelPerHead()), as statementFor() charges them.
+         *
+         * ...AND SEVEN PARTS, NOT FIVE (UX20). statementFor() charges, inside the
+         * fees, the homes' lamp oil and coal (R0c) and the bays the household
+         * leases (RES4) as well, and the page printed neither, so its lines left
+         * $142.4k where it said $139k (the big city's unskilled single adult,
+         * UX19A's CHECK). Every part is HouseholdAccounts.feePartsFor()'s, from
+         * the same per-unit rates, in HouseholdFlow.FEE_PARTS' order; none is
+         * worked out here, and a part of nothing is no line.
          */
-        double feesAll = toDollars(s.fees());
-        double care = toDollars(hh.careAndSchoolPerHead()) * s.people();
-        double fares = toDollars(hh.rowFaresPerHead(tierIndex)) * s.people();
-        double fuel = toDollars(hh.rowFuelPerHead(tierIndex)) * s.people();
-        double interest = toDollars(hh.interestPerHousehold(tier));
-        double bankFees = toDollars(hh.accountFeePerHousehold(tier));
+        HouseholdAccounts.FeeParts fee = hh.feePartsFor(shape, tier);
 
         panel.getChildren().add(panelBlockHead("What the month costs"));
         panel.getChildren().add(statementLine("Rent", costMoney(toDollars(s.rent()))));
-        panel.getChildren().add(statementLine("Healthcare and school fees", costMoney(care)));
-        if (fares > .005) {
-            panel.getChildren().add(statementLine("Transit fares", costMoney(fares)));
-        }
-        if (fuel > .005) {
-            panel.getChildren().add(statementLine("Fuel for the drive to work", costMoney(fuel)));
-        }
-        if (interest > .005) {
-            panel.getChildren().add(statementLine("Interest on what they owe",
-                    costMoney(interest), Palette.WARN));
-        }
-        if (bankFees > .005) {
-            panel.getChildren().add(statementLine("Bank fees", costMoney(bankFees)));
-        }
         panel.getChildren().add(statementLine("The shopping basket",
                 costMoney(toDollars(s.shopping()))));
+        if (fee.fuel() > .005) {
+            panel.getChildren().add(statementLine("Fuel for the drive to work", costMoney(toDollars(fee.fuel()))));
+        }
+        if (fee.fares() > .005) {
+            panel.getChildren().add(statementLine("Transit fares", costMoney(toDollars(fee.fares()))));
+        }
+        panel.getChildren().add(statementLine("Healthcare and school fees", costMoney(toDollars(fee.careAndSchool()))));
+        if (fee.bankFees() > .005) {
+            panel.getChildren().add(statementLine("Bank fees", costMoney(toDollars(fee.bankFees()))));
+        }
+        if (fee.interest() > .005) {
+            panel.getChildren().add(statementLine("Interest on what they owe",
+                    costMoney(toDollars(fee.interest())), Palette.WARN));
+        }
+        if (fee.homeFuel() > .005) {
+            panel.getChildren().add(statementLine("Lamp oil and coal for the home", costMoney(toDollars(fee.homeFuel()))));
+        }
+        if (fee.parking() > .005) {
+            panel.getChildren().add(statementLine("Parking bays they lease", costMoney(toDollars(fee.parking()))));
+        }
         panel.getChildren().add(statementTotal(left < 0 ? "Short by" : "Left over",
                 tightMoney(left), left < 0 ? Palette.BAD : Palette.GOOD));
 
@@ -6195,46 +6313,169 @@ final class PeopleScreen {
         vMargin(bar, BAR_ROOM);
         panel.getChildren().add(bar);
         panel.getChildren().add(Kept.scope("key", this::flowKey));
+    }
 
-        /*
-         * ...AND THE HOUSEHOLD'S OWN BOOKS, which are its own since 2026-09-10.
-         * Everything above is a flow the accounts derive; everything below is
-         * the cell's own ledger, written by the month as it happened.
-         */
-        if (own.households() >= .5) {
-            /*
-             * AND WHERE THE TWO DISAGREE, SAY SO. The month above is DERIVED -
-             * a wage per earner off the tier's totals, a rent per door, a
-             * basket per head. The ledger below was WRITTEN, by the month, as
-             * it happened. On most cells the two land within a rounding of each
-             * other and on some they do not, and a panel that quietly showed a
-             * derived month above a written position would be inventing a
-             * household that is the top half of one and the bottom half of
-             * another.
-             *
-             * The house rule, from the reporting audit: a breakdown that
-             * silently absorbs its own gap is worse than no breakdown.
-             */
-            double ledgerTakeHome = toDollars(own.disposable());
-            double gap = ledgerTakeHome - (income - taxAll);
-            if (Math.abs(gap) > Math.max(1, Math.abs(income - taxAll) * .01)) {
-                panel.getChildren().add(note(String.format(
-                        "The books below are this household's own and they open on %s of "
-                        + "take-home, not the %s above - %s apart. The month above is derived "
-                        + "from the tier's totals; the ledger was written as the month happened.",
-                        tightMoney(ledgerTakeHome),
-                        tightMoney(income - taxAll),
-                        tightMoney(Math.abs(gap)))));
+    /** The switch of the books' two halves, and what each says of itself on its right (UX20, mockup 13). */
+    private HBox booksSwitch() {
+        javafx.scene.layout.FlowPane toggle = chipStrip(new String[] {FLOW_HALF, STATEMENT_HALF}, statementView ? STATEMENT_HALF : FLOW_HALF,
+                Palette.SIZE_LABEL, name -> {
+                    statementView = STATEMENT_HALF.equals(name);
+                    showHouseholdMenu();
+                });
+        toggle.setAlignment(Pos.CENTER_LEFT);
+        toggle.setPrefWrapLength(BOOKS_SWITCH);
+        toggle.setMinWidth(Region.USE_PREF_SIZE);
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        Label says = Kept.label(statementView ? "the month, line by line" : "every width is its figure");
+        says.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        HBox row = Kept.row(8, toggle, gap, says);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-padding: 4 0 6 0;");
+        return row;
+    }
+
+    /**
+     * A household's month, or a tier's, as the books draw it: its flow at the books' width, every label with its pictogram, the tax's door to
+     * Government and the rent's to the homes. `key` is the camera's subject, so the clock's redraw never moves the view and another household
+     * starts at fit. A household with nothing in or out says so, no drawing.
+     */
+    private javafx.scene.Node booksFlow(Sankey flow, String key, PayTier tier) {
+        if (flow.empty()) return PanelPieces.note("Nothing came in or went out of it this month", Palette.TEXT_MUTED);
+        return SankeyPane.of(flow, booksBar(), SankeyPane.TALL, this::flowDoor,
+                booksCamera.on(key), n -> flowIcon(n.key(), tier));
+    }
+
+    /** Where a node's door of the books' flow goes: the tax to Government's overview, the rent to the homes on People. */
+    private void flowDoor(String door) {
+        if (TAX_DOOR.equals(door)) ui.governmentScreen.open(GovernmentScreen.GOV_PAGES[0], null);
+        else if (HOMES_DOOR.equals(door)) openHomes();
+    }
+
+    /** The homes card of the People page, scrolled to once the page is laid out. */
+    void openHomes() {
+        showPopulationInfoMenu();
+        javafx.application.Platform.runLater(() -> {
+            javafx.scene.control.ScrollPane scroller = narrow() && panelBody != null ? panelBody : ui.menuScroller;
+            if (scroller != null) {
+                scroller.applyCss();
+                scroller.layout();
             }
-            panel.getChildren().add(Kept.scope("basket", () -> basketBlock(own)));
-            Kept.scope("position", () -> positionBlock(panel, bal, own));
-            Kept.scope("ratio", () -> ratioBlock(panel, own, income, taxAll, "Rent takes",
-                    toDollars(s.rent()), feesAll, toDollars(s.shopping()), left));
+            scrollTo(homesCard);
+        });
+    }
+
+    /**
+     * The pictogram a node of a household's flow wears (HouseholdFlow's keys): the pay the pay tier's, the tax Government's, the rent the
+     * homes', the basket the shops', the fees each part's own; null for a key it does not know.
+     */
+    static String flowIcon(String key, PayTier tier) {
+        return switch (key) {
+            case HouseholdFlow.WAGES -> Icons.ofTier(tier);
+            case HouseholdFlow.PENSION -> Icons.CANE;
+            case HouseholdFlow.BENEFITS, HouseholdFlow.FEES -> Icons.COIN;
+            case HouseholdFlow.FOOD_AID -> Icons.FOOD;
+            case HouseholdFlow.TAX -> Icons.GOVERNMENT;
+            case HouseholdFlow.TAKE_HOME -> Icons.BANKNOTE;
+            case HouseholdFlow.RENT -> Icons.HOMES;
+            case HouseholdFlow.SHOP -> Icons.BASKET;
+            case HouseholdFlow.FUEL -> Icons.FUEL_PUMP;
+            case HouseholdFlow.FARES -> Icons.BUS;
+            case HouseholdFlow.CARE -> Icons.HEALTH;
+            case HouseholdFlow.BANK -> Icons.BANK;
+            case HouseholdFlow.INTEREST -> Icons.BOND;
+            case HouseholdFlow.HOME_FUEL -> Icons.FLAME;
+            case HouseholdFlow.PARKING -> Icons.VEHICLES;
+            case HouseholdFlow.LEFT -> Icons.SAFE;
+            default -> null;
+        };
+    }
+
+    /** The row a tier's key names ("tier:2" is 2), or -1 for a key that names none. */
+    static int tierRowOf(String cellKey) {
+        if (!cellKey.startsWith(TIER_KEY)) return -1;
+        try {
+            int row = Integer.parseInt(cellKey.substring(TIER_KEY.length()));
+            return row < 0 || row >= HouseholdAccounts.RETIRED ? -1 : row;
+        } catch (NumberFormatException bad) {
+            return -1;
         }
+    }
+
+    /**
+     * A pay tier's books, opened by its column head (UX20): its month as a flow, every household of the tier, from the accounts' rows, and
+     * the statement of the same rows one click away. Null where the tier has no households.
+     */
+    private VBox tierBooks(String cellKey, HouseholdAccounts hh) {
+        int row = tierRowOf(cellKey);
+        if (row < 0 || hh.getRowHouseholds(row) < .5) return null;
+        PayTier tier = PayTier.values()[row];
+
+        VBox panel = Kept.column(0);
+        panel.setMaxWidth(booksWidth());
+        panel.setStyle("-fx-padding: 10 14 12 14;" + Palette.block(Palette.PANEL, Palette.ACCENT));
+        Label who = Kept.label(hh.getRowLabel(row) + "  ·  every household of the tier", Pieces.icon(Icons.ofTier(tier), Palette.ACCENT, 16));
+        who.setStyle(Palette.words(Palette.SIZE_HEADING, Palette.ACCENT) + " -fx-font-weight: bold;");
+        panel.getChildren().add(who);
+        panel.getChildren().add(Kept.scope("who", () -> {
+            Label many = Kept.label(people(hh.getRowHouseholds(row)) + " households, " + people(hh.getRowPeople(row)) + " people");
+            many.setWrapText(true);
+            many.setMaxWidth(booksWidth() - 28);
+            many.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED) + " -fx-padding: 0 0 6 0;");
+            return many;
+        }));
+        panel.getChildren().add(Kept.scope("half", this::booksSwitch));
+
+        Sankey flow = HouseholdFlow.ofTier(hh, row);
+        if (statementView) tierStatement(panel, hh, row, flow);
+        else panel.getChildren().add(Kept.scope("flow", () -> booksFlow(flow, cellKey, tier)));
 
         VBox holder = Kept.column(0, panel);
         holder.setStyle("-fx-padding: 4 0 10 0;");
         return holder;
+    }
+
+    /**
+     * A tier's statement, line by line, from the accounts' rows (getRowWages() and the rest, the ones HouseholdFlow.ofTier() reads): what
+     * comes in, what comes off it, the take-home, what the month costs - the rent, the basket, the fees by their seven parts - and what is
+     * left. The take-home, the care and school fees and the left over are the flow's own figures (the model has no row getter for them), so
+     * the lines foot where the flow does; a line of nothing is no line.
+     */
+    private void tierStatement(VBox panel, HouseholdAccounts hh, int row, Sankey flow) {
+        panel.getChildren().add(panelBlockHead("What comes in"));
+        panel.getChildren().add(statementLine("Wages, at " + hh.getRowLabel(row).toLowerCase(), tightMoney(toDollars(hh.getRowWages(row)))));
+        tierLine(panel, "Pensions", hh.getRowPensions(row), false, Palette.ACCENT);
+        tierLine(panel, "EI and grants", hh.getRowBenefits(row), false, Palette.ACCENT);
+        tierLine(panel, "Food vouchers", hh.getRowFoodAssistance(row), false, Palette.ACCENT);
+        tierLine(panel, "Wage tax", hh.getRowTax(row), true, Palette.WARN);
+        tierLine(panel, "Pension contributions", hh.getRowContributions(row), true, Palette.WARN);
+        tierLine(panel, "EI premiums", hh.getRowEiPremiums(row), true, Palette.WARN);
+        tierLine(panel, "Health premiums", hh.getRowHealthPremiums(row), true, Palette.WARN);
+        // The accounts have the row's take-home before the food vouchers (getRowDisposable()) and the vouchers (getRowFoodAssistance()), and no
+        // total of the two: their sum is the flow's take-home band, which the flow node cannot give (a short month's closing band joins it).
+        panel.getChildren().add(statementTotal("Take-home",
+                tightMoney(toDollars(hh.getRowDisposable(row) + hh.getRowFoodAssistance(row))), null));
+
+        panel.getChildren().add(panelBlockHead("What the month costs"));
+        panel.getChildren().add(statementLine("Rent", costMoney(toDollars(hh.getRowRent(row)))));
+        panel.getChildren().add(statementLine("The shopping basket", costMoney(toDollars(hh.getRowShopping(row)))));
+        tierLine(panel, "Fuel for the drive to work", hh.getRowFuel(row), true, null);
+        tierLine(panel, "Transit fares", hh.getRowFares(row), true, null);
+        tierLine(panel, "Healthcare and school fees", flow.value(HouseholdFlow.CARE), true, null);
+        tierLine(panel, "Bank fees", hh.getRowAccountFees(row), true, null);
+        tierLine(panel, "Interest on what they owe", hh.getRowInterest(row), true, Palette.WARN);
+        tierLine(panel, "Lamp oil and coal for the homes", hh.getRowHomeFuel(row), true, null);
+        tierLine(panel, "Parking bays they lease", hh.getRowParking(row), true, null);
+        double left = toDollars(HouseholdFlow.left(flow));
+        panel.getChildren().add(statementTotal(left < 0 ? "Short by" : "Left over",
+                tightMoney(left), left < 0 ? Palette.BAD : Palette.GOOD));
+    }
+
+    /** One line of a tier's statement, in the game's thousands made dollars: a cost printed negative, and none where it is nothing. */
+    private void tierLine(VBox panel, String label, double thousands, boolean cost, String tone) {
+        double dollars = toDollars(thousands);
+        if (Math.abs(dollars) < .005) return;
+        panel.getChildren().add(statementLine(label, cost ? costMoney(dollars) : tightMoney(dollars), tone));
     }
 
     /* =====================================================================

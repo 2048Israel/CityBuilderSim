@@ -30,6 +30,10 @@ public final class HouseholdFlow {
             PARKING = "parking", FOOD_AID = "food aid";
     /** The fee parts' keys, in the order the flow stacks them and the statement prints them. */
     public static final List<String> FEE_PARTS = List.of(FUEL, FARES, CARE, BANK, INTEREST, HOME_FUEL, PARKING);
+    /** The doors the flow's nodes carry: the tax to the city's budget, the rent to the homes (the screen says where each goes). */
+    public static final String TAX_DOOR = "Taxes", HOMES_DOOR = "Homes";
+    /** The short band's words: short enough to stand whole in the first column's label room at the panel's width (PanelPagesCheck 12). */
+    static final String SHORT_WORDS = "Short: savings or loans";
     /** The heads over its four columns. */
     public static final List<String> HEADS = List.of("COMES IN", "", "GOES OUT", "THE FEES");
 
@@ -42,13 +46,13 @@ public final class HouseholdFlow {
         b.node(TAKE_HOME, "Take-home", 1, "TEXT_LABEL", Sankey.Icon.HOUSEHOLDS, null, false, "what is left of the pay after the tax");
         b.node(WAGES, shape.earners() == 1 ? "One wage" : shape.earners() + " wages", 0, "MONEY", Sankey.Icon.WORK, null, false, tier.getLabel());
         b.node(PENSION, "Pension", 0, "MONEY_LIGHT", Sankey.Icon.COIN, null, false, null);
-        b.node(TAX, "Tax and contributions", 1, "MONEY_DARK", Sankey.Icon.GOVERNMENT, "Taxes", false, "to the city");
+        b.node(TAX, "Tax and contributions", 1, "MONEY_DARK", Sankey.Icon.GOVERNMENT, TAX_DOOR, false, "to the city");
         b.flow(WAGES, TAX, s.tax());
         b.flow(WAGES, TAKE_HOME, wages - s.tax());
         b.flow(PENSION, TAKE_HOME, s.income() - wages);
         spend(b, s.rent(), s.shopping(), s.fees());
         b.close(TAKE_HOME,
-                new Sankey.Node(SHORT, "Short: from savings or borrowed", 0, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "the month cost more than came in"),
+                new Sankey.Node(SHORT, SHORT_WORDS, 0, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "the month cost more than came in"),
                 new Sankey.Node(LEFT, "Left over", 2, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "what the month leaves to put by"));
         parts(b, f.fuel(), f.fares(), f.careAndSchool(), f.bankFees(), f.interest(), f.homeFuel(), f.parking());
         return b.build();
@@ -68,7 +72,7 @@ public final class HouseholdFlow {
         b.node(PENSION, "Pensions", 0, "MONEY_LIGHT", Sankey.Icon.COIN, null, false, null);
         b.node(BENEFITS, "EI and grants", 0, "MONEY_LIGHT", Sankey.Icon.COIN, null, false, null);
         b.node(FOOD_AID, "Food vouchers", 0, "MONEY_LIGHT", Sankey.Icon.GOVERNMENT, null, false, "the treasury's share of the basket");
-        b.node(TAX, "Tax and levies on pay", 1, "MONEY_DARK", Sankey.Icon.GOVERNMENT, "Taxes", false, "to the city");
+        b.node(TAX, "Tax and levies on pay", 1, "MONEY_DARK", Sankey.Icon.GOVERNMENT, TAX_DOOR, false, "to the city");
         b.flow(WAGES, TAX, levies);
         b.flow(WAGES, TAKE_HOME, wages - levies);
         b.flow(PENSION, TAKE_HOME, hh.getRowPensions(row));
@@ -79,7 +83,7 @@ public final class HouseholdFlow {
                 + hh.getRowHomeFuel(row) + hh.getRowParking(row);
         spend(b, hh.getRowRent(row), hh.getRowShopping(row), fees);
         b.close(TAKE_HOME,
-                new Sankey.Node(SHORT, "Short: from savings or borrowed", 0, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "the month cost more than came in"),
+                new Sankey.Node(SHORT, SHORT_WORDS, 0, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "the month cost more than came in"),
                 new Sankey.Node(LEFT, "Left over", 2, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "what the month leaves to put by"));
         parts(b, hh.getRowFuel(row), hh.getRowFares(row), care, hh.getRowAccountFees(row), hh.getRowInterest(row),
                 hh.getRowHomeFuel(row), hh.getRowParking(row));
@@ -88,7 +92,7 @@ public final class HouseholdFlow {
 
     /** The take-home's three uses. */
     private static void spend(Sankey.Builder b, double rent, double shop, double fees) {
-        b.node(RENT, "Rent", 2, "BUILDING", Sankey.Icon.HOUSEHOLDS, null, false, "a home's rent, whoever lives in it");
+        b.node(RENT, "Rent", 2, "BUILDING", Sankey.Icon.HOUSEHOLDS, HOMES_DOOR, false, "a home's rent, whoever lives in it");
         b.node(SHOP, "The shopping basket", 2, "PEOPLE", Sankey.Icon.GOOD, null, false, null);
         b.node(FEES, "Fuel, fares and fees", 2, "BUSINESS", Sankey.Icon.COIN, null, false, "every part named in the last column");
         b.flow(TAKE_HOME, RENT, rent);
