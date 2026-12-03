@@ -164,6 +164,7 @@ public class SaveFileCheck {
         parkingCrossesASave();
         homesCrossASave();
         assertTrue("CBK3 rules, funding and the stable desk count survive both save paths; old prefixes read defaults", BankRulesCheck.saveChecks());
+        assertTrue("HO4 lending rules survive the save; a save from before them, or one dial short, reads the defaults", creditRulesSave());
         assertTrue("CBK3 unpaid window interest and its current/last flows survive the real save; compatible old fields default", BankRulesCheck.windowInterestSaveChecks());
         assertTrue("HT1 basis, loss, policy and tax flows cross both loaders", CapitalGainsCheck.saveChecks());
         System.out.println("--- XR7: support already bought under a peg crosses the save ---");
@@ -5612,6 +5613,76 @@ public class SaveFileCheck {
         while (i < n && a.charAt(i) == b.charAt(i)) i++;
         System.out.println("      first difference at " + i + ": saved city ..." + a.substring(Math.max(0, i - 90), Math.min(a.length(), i + 50))
                 + "  | loaded city ..." + b.substring(Math.max(0, i - 90), Math.min(b.length(), i + 50)));
+    }
+
+    /**
+     * HO4: the city's lending rules (CreditRules) cross the real writer and loader on a scratch folder, on the current save format (no bump):
+     * every dial moved, saved to the autosave slot and loaded into another city; a save without the key, or with its array one dial short,
+     * reads the defaults for what it lacks (the last dial its initial, the others as saved); a new city never inherits the last one's rules.
+     * No save slot of the player's is written: the folder is TempDirs'.
+     */
+    static boolean creditRulesSave() throws Exception {
+        Path root = TempDirs.create("ho4-credit-save");
+        GameFiles files = new GameFiles(root.resolve("data"), root.resolve("no-legacy"));
+        Game g = new Game(files);
+        quietly(g::run);
+        CreditRules.Dial[] dials = CreditRules.Dial.values();
+        for (CreditRules.Dial dial : dials) {
+            double moved = dial.min + (dial.max - dial.min) * .4;
+            // The stress add-on's 40% of its range is its default (2 points): a rule that reads its default whether or not it was saved proves nothing.
+            if (Math.abs(moved - dial.initial) <= 1e-9) moved = dial.min + (dial.max - dial.min) * .6;
+            g.getBank().credit().set(dial, moved);
+        }
+        double[] saved = g.getBank().credit().toSave();
+        double[] defaults = new CreditRules().toSave();
+        boolean ok = saved.length == dials.length;
+        for (CreditRules.Dial dial : dials) ok &= saved[dial.ordinal()] != dial.initial;
+        if (!ok) System.out.println("      HO4 save: fixture: not every lending rule was moved off its default: " + java.util.Arrays.toString(saved));
+        boolean[] wrote = {false};
+        quietly(() -> wrote[0] = g.saveGame(GameFiles.AUTOSAVE_SLOT, "HO4 lending rules").ok);
+        ok &= wrote[0];
+        Game loaded = new Game(files);
+        quietly(() -> loaded.loadGameSave(GameFiles.AUTOSAVE_SLOT));
+        boolean same = java.util.Arrays.equals(saved, loaded.getBank().credit().toSave());
+        if (!same) System.out.println("      HO4 save: loaded " + java.util.Arrays.toString(loaded.getBank().credit().toSave()) + " saved " + java.util.Arrays.toString(saved));
+        ok &= same;
+
+        String text = Files.readString(files.saveFile(GameFiles.AUTOSAVE_SLOT));
+        com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
+        boolean current = json.get("saveFormat").getAsInt() == GameVersion.SAVE_FORMAT;
+        boolean written = json.has("creditRules") && json.getAsJsonArray("creditRules").size() == dials.length;
+        if (!current || !written) System.out.println("      HO4 save: the file's format is " + json.get("saveFormat") + " (current " + GameVersion.SAVE_FORMAT
+                + "), its creditRules " + json.get("creditRules"));
+        ok &= current && written;
+
+        // One dial short: the dial a save from before the last one lacks reads its initial, the others what they were saved as.
+        com.google.gson.JsonObject shortOne = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
+        shortOne.getAsJsonArray("creditRules").remove(dials.length - 1);
+        Files.writeString(files.saveFile(GameFiles.AUTOSAVE_SLOT), shortOne.toString());
+        Game partial = new Game(files);
+        quietly(() -> partial.loadGameSave(GameFiles.AUTOSAVE_SLOT));
+        double[] partialRules = partial.getBank().credit().toSave();
+        boolean cut = partialRules.length == dials.length;
+        for (CreditRules.Dial dial : dials)
+            cut &= partialRules[dial.ordinal()] == (dial.ordinal() < dials.length - 1 ? saved[dial.ordinal()] : dial.initial);
+        if (!cut) System.out.println("      HO4 save: one dial short read " + java.util.Arrays.toString(partialRules));
+        ok &= cut;
+
+        // A save from before the rules has no key at all.
+        com.google.gson.JsonObject without = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
+        without.remove("creditRules");
+        Files.writeString(files.saveFile(GameFiles.AUTOSAVE_SLOT), without.toString());
+        Game legacy = new Game(files);
+        quietly(() -> legacy.loadGameSave(GameFiles.AUTOSAVE_SLOT));
+        boolean absent = java.util.Arrays.equals(defaults, legacy.getBank().credit().toSave());
+        if (!absent) System.out.println("      HO4 save: no key read " + java.util.Arrays.toString(legacy.getBank().credit().toSave()));
+        ok &= absent;
+
+        // A new city resets its settings: an absent array never inherits the last city's rules.
+        loaded.getBank().credit().restore(null);
+        ok &= java.util.Arrays.equals(defaults, loaded.getBank().credit().toSave());
+        g.awaitSaves(); loaded.awaitSaves(); partial.awaitSaves(); legacy.awaitSaves();
+        return ok;
     }
 
     /** Runs a piece of the city with the game's narration off. */

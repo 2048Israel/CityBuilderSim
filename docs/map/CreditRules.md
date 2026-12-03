@@ -22,7 +22,7 @@
 
 **Uses:** [HomeLoan](HomeLoan.md) (9), [DecisionLog](DecisionLog.md) (3), [Bank](Bank.md) (2)
 
-**Used by (6):** [Bank](Bank.md), [CreditRulesPane](CreditRulesPane.md), [HomeLoan](HomeLoan.md), [HomeMarket](HomeMarket.md), [HouseholdBalance](HouseholdBalance.md), [PolicyPreview](PolicyPreview.md)
+**Used by (9):** [Bank](Bank.md), [CardCheck](CardCheck.md), [CreditRulesPane](CreditRulesPane.md), [HomeLoan](HomeLoan.md), [HomeMarket](HomeMarket.md), [HouseholdBalance](HouseholdBalance.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Sections
 
