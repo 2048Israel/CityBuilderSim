@@ -1641,7 +1641,8 @@ public class ReadPathCheck {
         assertTrue("native format61 refusal and repeated reads preserve an actual running loaded twin and both files", SaveFileCheck.nativeGrid61Refusal(true));
         assertTrue("HC1 native format61 refusal and repeated reads preserve both files and the running loaded twin", SaveFileCheck.nativeCard61Refusal(true));
         assertTrue("PW5 format63: native shipped format62 refusal and repeated reads preserve both files and the running loaded twin", SaveFileCheck.nativeGrid62Refusal(true));
-        assertTrue("RES3 format67: native format62, format63, format64, format65 and format66 refusal and repeated reads preserve both files and the running loaded twin", SaveFileCheck.nativeHousingBoundaryRefusal(true));
+        assertTrue("RES3: native format62, format63, format64, format65 and format66 refusal and repeated reads preserve both files and the running loaded twin", SaveFileCheck.nativeHousingBoundaryRefusal(true));
+        assertTrue("CRL2: native format67 refusal and repeated reads preserve both files and the running loaded twin", SaveFileCheck.nativeReservePolicy67Refusal(true));
         out.println("--- R0f: the dated Money readers keep the saved rule still ---");
         assertTrue("reading dated Money keeps the gold episode, its exit and the inherited rate unchanged", MoneyDatesCheck.readChecks());
 
@@ -2349,10 +2350,11 @@ public class ReadPathCheck {
                 g.buildStack(template(g, "Convenience Store"), 2, true);
                 g.buildStack(template(g, "Water Treatment Plant"), 1, true);
                 g.simulateMonths(14);
-                // WN4: the vault in euros and pounds beside its dollars, on the world's mix, and a month under it, so the vault's readers read something.
+                // WN4: the vault in euros and pounds beside its dollars, on a synthetic chosen mix, and a month under it, so the vault's readers read something.
                 g.buyForeignCurrency(40_000, "EUR");
                 g.buyForeignCurrency(25_000, "GBP");
-                g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.WORLD_MIX);
+                g.getForeignAccounts().setChosenShares(new double[] {.4, .3, .1, .1, .05, .025, .015, .01, 0});
+                g.getForeignAccounts().setReserveMix(ForeignAccounts.Mix.CHOSEN);
                 g.buyForeignCurrency(10_000);
                 g.simulateMonths(1);
             } finally {

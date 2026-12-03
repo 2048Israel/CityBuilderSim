@@ -33,6 +33,16 @@ law makes that same old assertion fail. Never widen a bound, weaken a save
 or conservation comparison, skip a missing premise, or change a model here.
 A real model defect gets its own checked-unused queued id and evidence.
 
+KeptCheck's native paper fixture (added 2026-12-02, the orchestrator; found by CRL2's dry
+run, `cbs-gate-CRL2-yKmFRHsc`): HT1-H's fixture that sells paper lasting through
+the panel's watches reads PAPER 0/6 at month 6298 once CRL2 adds two months to the
+shared city (one more Trade choice covered), where main reads 6/6 at month 6296.
+The model rightly refuses the sale (5.61e15 sold below the 1.32e16 minimum, the
+bank's room at face 0), so the fixture finds its papers in the month count instead
+of causing them. Cause the six papers natively, so that they hold whatever months
+the shared city runs, and keep the late refusal and all six-paper laws. CRL2 names
+this line under HT1-H2 in its known-reds row.
+
 Keep one harness and its proof per commit, regenerate the indexes, and run
 the named harnesses through `batch-check.sh` on the free box. Follow the
 predecessor's resource and process rules, including a fresh committed-memory
