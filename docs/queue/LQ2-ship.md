@@ -7,8 +7,9 @@ mend at 5920ef344 as the review's SHIP (2026-12-02, cbs-bus 085511-224).
 The authorized 80 against WM2's assigned 0.9.255 baseline is complete:
 80/80, native exit 0, M1/F1 all 10 PASS, zero audits/findings. The
 first ALL dry run completed with NEW reds and exit 1. ReloadCheck's five
-save/continuation identity failures block readiness; investigation and
-scratch rollback checks are in progress. The provisional marker stays.
+save/continuation identity failures are now repaired and pass natively;
+the cityWeighted-only carrier proves their whole cause. Annual Monetary
+timing remains under investigation. The provisional marker stays.
 
 The completed common-window three-case median is VA/GDP 2.721931% and
 jobs/staffed 3.475393%, within 25% of BEA other retail's 3.29% and BLS's
@@ -52,8 +53,10 @@ BankRulesCheck pass unqualified. HT1-H's retired FundCheck limit-order
 known-red entry is removed below.
 Main 0.9.256/CRL2 at 2323f9252 is integrated, with save format/load floor
 68. The untouched-main format-67 continuation proof is retained as
-historical pre-CRL2 evidence; format 67 is no longer loadable. LQ2 adds no
-save field or further bump.
+historical pre-CRL2 evidence; format 67 is no longer loadable. LQ2/RB2/OP2
+originally add no save field. The later isolated LE1 import adds nullable
+HeldBooks.cityWeighted with missing-key reconstruction retained, still
+at format/floor 68.
 SaveFileCheck verifies format-68 roundtrips and continuation, both money
 audits, RB2's carried/late fields and the authentic format-67 refusal.
 CreditsCheck also passes, including live source/licence notices and the
@@ -100,10 +103,19 @@ production fix or save-identity exemption is claimed.
 LE1's isolated held-weight save repair 9ac10823f is imported as 6d9d873,
 at the orchestrator's word, without its exposure/connected-group changes.
 Nullable cityWeighted preserves old-record reconstruction and exact new
-held snapshots; format/floor remain 68. Native Reload/Save checks and
-the original one-field causal intervention are still pending. The local
-fast attempt stopped at the memory guard before any JVM or compilation;
-no green result or Reload exemption is claimed.
+held snapshots; format/floor remain 68. On source 87606b218, native
+ReloadCheck and SaveFileCheck pass unqualified, and fast is green
+(compile, regenerated maps, zero firm Stale). The original-source carrier
+also passes every assertion with cityWeighted alone copied across load;
+bondWeighted is bit-identical at all seven checkpoints. No Reload
+exemption is needed. Main 0.9.261/UX24 is merged; no new economic live
+arithmetic is introduced by its UI work or this save repair.
+
+The orchestrator's 04:58 disposition assigns MoneyPages and MapCheck to
+their queued fixes, KNC1 and MSNC1. Their exact node/plot localization
+remains explicitly open in those briefs. The next required finding is
+Monetary's annual phase, being traced on the laptop. The four moved
+fixture NEWs remain assigned to HT1-H3/FS11 as ordered.
 
 ## changelog
 
@@ -122,6 +134,8 @@ save roundtrips and continuation, mutation proofs and OP2's identical traces.
 ## queued
 
 | HT1-H3 | (under HT1-H, after LQ2) Cause the premises LQ2's moved city leaves uncaused: ForeignDebtCheck's history separation, IssueCapCheck's cap binding, KeptCheck's Profit policyRow; reproduce on main after LQ2, mend each with a fixture that causes its condition, no law weakened | docs/queue/HT1-H-notes.md; docs/queue/LQ2-notes.md |
+| KNC1 | (after LQ2, before UX22) The central bank Money page keeps the nodes its content still needs: reproduce MoneyPagesCheck's 160 of 258 month reading, identify the actual node/scope and legitimate row changes, then mend the main cause with a caused retention section | docs/queue/KNC1.md |
+| MSNC1 | (after LQ2) The map's streets join where owned ground permits: reproduce MapCheck's three pieces and one reachable disconnected piece, locate the real gap/building/journal transition, and mend the placer, data or actual transition law without hiding plots | docs/queue/MSNC1.md |
 
 ## known-reds
 
@@ -134,3 +148,5 @@ Village1900Check | and today's twin's, with its students counted, ask more of th
 HealthCheck | in the fee-funded city every cell of half a household or more pays its whole care bill | FS11 | 2026-12-03 | The played fee-funded fixture supplies 66 paying cells against 67; the existing health sweep owns causing its premise, as the orchestrator accepts.
 HealthCheck | childcare: the fee prices out | FS11 | 2026-12-03 | The fee excludes .113225 of 208.767 offered against the fixture's 1e-4 fraction; the moved fee-funded fixture is assigned to the existing health sweep.
 HealthCheck | general care: the fee prices out | FS11 | 2026-12-03 | The fee excludes 1.650015 of 3495.430 offered against the fixture's 1e-4 fraction; the moved fee-funded fixture is assigned to the existing health sweep.
+MoneyPagesCheck | the central bank's Money: a redraw of the same month leaves every node of it, a month hands back nine in ten | KNC1 | 2026-12-03 | Main-class finding assigned by the orchestrator at 04:58: 160 retained of 258 after the month, 98 made; same-month identity/fresh-page equality pass. Prior count and actual scope remain to be localized; this does not assert 98 old nodes were replaced.
+MapCheck | its streets one network: every other piece one the city's own ground does not join to it | MSNC1 | 2026-12-03 | Main-class finding assigned by the orchestrator at 04:58: played month121 has1198roadplots, three pieces, largest1135 and one other reachable through owned permitted ground. Exact gap remains for the queued fix; LQ2 changes no footprint dimensions or land requirement.

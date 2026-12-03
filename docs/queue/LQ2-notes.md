@@ -2426,6 +2426,110 @@ resource stop, not a compiler verdict. Full fast validation is still
 owed. The gate box is running the nightly; explicit LQ2 window go has
 not arrived. No owned job or helper remains running.
 
+### Authorized 04:42 window: whole Reload cause proved and repaired
+
+Urgent go `20261203-044204-311-orchestrator-db20` grants 15 minutes from
+04:42:04, asks for the cityWeighted-only intervention and bondWeighted
+comparison, requires a reservation and main 0.9.261. Reserve LQ2 and
+merge UI-only UX24 at **87606b218**. The private carrier client routes
+its otherwise different scratch label into that reservation; this
+one-line scheduling change is not on the shipping branch or in the model.
+
+The old-source carrier runs with **only cityWeighted copied live to
+loaded after each checkpoint load**, and every original assertion
+unchanged. It passes unqualified, native/controller **0**, returning at
+04:47:21. Thus it removes **all five original failures**, including
+encoded home loan principal arrays, inventory length and fund history.
+There is no second cause needed to explain these five observations.
+
+| Checkpoint | Live city weight | Re-derived loaded weight before intervention |
+|---|---:|---:|
+| 1202 | 4336.33070051441 | 4336.333943517031 |
+| 1209 | 4709.45154236836 | 4709.452561843844 |
+
+bondWeighted is read before intervention and never modified. Both sides
+are **bit-identical at all seven checkpoints**:
+
+| Month | Common value | Common raw bits |
+|---|---:|---|
+| 35 | 16.42479831984353 | 40306cbf952b1fab |
+| 125 | 53.967700452389145 | 404afbdd9bc1aafb |
+| 362 | 45.01300608604754 | 404681aa2ef51c90 |
+| 1202, 1209 | 0.0 | 0 |
+| 1228 | 200.01593689184554 | 406900828e15a8d9 |
+| 124 | 244.64999289553376 | 406e94ccbde69e65 |
+
+On clean actual shipping source **87606b218**, with no intervention:
+**ReloadCheck passes native/controller 0**, all original five removed,
+finishing 04:51:19. **SaveFileCheck passes native/controller 0**, finishing
+04:54:08. The imported LE1 fixture causes three maturities [39, 91, 323]
+at m49 and desk buys 6.61 from households/.01 from firms. Its live city
+weight is 214.349204 versus reconstructed 214.213686; new saves retain
+city/total weight, ratio and growth exactly. Deleting the new key gives
+the old reconstruction and exact following-month bank/weight parity
+in this above-target case. Its "rest of held books" predicate checks
+city face, not every held book; do not overstate that assertion. The
+native FRW1 money audits close at +1/+2. No save or conservation test is
+weakened, and no Reload known-red row is used.
+
+The guarded **fast preflight passes 0**: compile 91 seconds, maps
+regenerated, Stale zero firm/225 soft. Generated docs are clean after
+the merge commit. LE1's offered tip fe150b9ce contains 9ac10823f; its
+later HomeMarketCheck/maps work is not needed for the isolated repair.
+
+Logs are kept in target/LQ2-diagnostics/go-0442-carrier,
+go-0442-native-reload and go-0442-native-save; fast is
+target/LQ2-LE1-fast.txt. Window done mail is
+`20261203-045818-394-LQ2-053d`. **Release/mail were late at 04:58:18**
+against the grant's 04:57:04 deadline; every model and helper had finished
+earlier (last model 04:54:08). The reservation is released, and no owned
+run continues. Other diagnostic probes were not run in this window.
+
+### Orchestrator disposition and remaining Monetary finding
+
+Mail `20261203-045843-435-orchestrator-d0b5` accepts the whole Reload
+cause and green repair. Whichever of LQ2/LE1 ships second merges the
+other; both carry the same repair. It directs the remaining Monetary
+trace on the **laptop**, and explicitly passes MoneyPages/Map by their
+queued fixes. Validate unused **KNC1** and **MSNC1**, add their briefs,
+Queued and named-red rows. Their exact node/plot remains unlocalized;
+the briefs say so and retain the required investigation. This updated
+instruction defers those probes, rather than claiming they ran. The
+four moved-fixture NEWs remain under HT1-H3 and FS11 as already assigned.
+The next request is **LQ2 re-dry?** with the completed commit; current
+box order is HO4, SW3, MTI1, OBK1, then LQ2 or sooner if idle.
+
+The fresh main-plus-Luxury-only laptop control completes native **4**,
+with the same annual timing NEW and known rent-sign line. Its 896 native
+endpoint readings reproduce the box's result exactly. No basket, link,
+base or weight changes appear; CPI reconstruction error is at most
+4.44e-16. For each rate the late-minus-on-time pooled annual readings are:
+
+| Held rate | Original eleven-interval annualized years 1 / 2 / 3 (pp) | Proper December-to-December years 1 / 2 / 3 (pp) |
+|---|---|---|
+| 3% | 0 / 0 / 0 | 0 / 0 / 0 |
+| 10% | -.008537 / +.281995 / -.009681 | -.039633 / +.279081 / +.013601 |
+| 20% | -.084530 / -.296709 / **+2.435228** | -.081058 / -.209855 / **+2.396173** |
+| 40% | -.029062 / +.041612 / -.419330 | -.037605 / +.043214 / -.253643 |
+
+The original whole-window phase is **.666066pp**, within unchanged .75pp.
+Correcting the year definition alone does not fix the unchanged 2pp
+annual bound. Original maximum decomposes as groceries **+3.178097pp**,
+rent **-.748968pp**, services **+.006100pp**. Seeds 19, 29, 25, 17 and 24
+contribute +2.444976pp to the 16-town mean; the remaining eleven net
+-.009748pp. These timing results isolate LQ2; they do not supply missing
+single-arm attribution for the earlier luxury-spending/wealth readings.
+
+Native endpoint data identify grocery price dynamics, not an index relink
+or a January-only artifact. Retained late-run physical supply/floor/
+credit readings were not printed, so their trigger is still unmeasured.
+A separate scratch native paired probe is being prepared for seed 17 at
+20%, with both original held-from dates and the native heldRun setup.
+It will read GrocerySale's retained flows, without reconstructing them
+from closing stocks or changing a fixture to get green. Neither timing
+bound nor any shipping model code is changed on this evidence alone.
+Logs/parser are target/LQ2-laptop-monetary/, including phase-analysis.json.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
