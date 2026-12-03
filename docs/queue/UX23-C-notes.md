@@ -118,3 +118,20 @@ would say:
 - **The cursor** reads every line in its own unit, and its index beside it when the index is on.
 - **Kept for the session**: each chart remembers its window, lines, places and index until you quit or open
   another city; nothing of it is saved with the city.
+
+## Each new section red by mutation
+
+Each mutation is one line of a copy of one file, compiled alone in front of `target/classes` (never in
+the tree), run through a scratch driver of the section alone (`target/ux23c-mut/`, not kept); the same
+drivers on the unmutated classes are green (ChartCheck 10-14: 0 FAIL; HistoryCheck 8: 0 FAIL).
+
+| section | mutation | reds |
+|---|---|---|
+| ChartCheck 10, the own-pane rule | `ChartModel.shares`: `0.25 * big` for `OWN_PANE_SHARE * big` | 4: just under the third a pane of its own, from either side; the pane's title |
+| ChartCheck 11, an exact window | `ChartModel.setExact`: `lo = from` for the clamped month | 2: given end first; months outside the data held to its ends |
+| ChartCheck 12, the index | `ChartModel.indexed`: `+ 1` on every value | 5: 100 at the first month, in proportion, a later window, on the chart |
+| ChartCheck 13, each line in its own unit | `TimeChart.readings`: every line read by the first line's `reads` | 2: money, per cent and people read alike, with and without the index |
+| ChartCheck 14, kept for the session | `ChartModel.setup`: a new Setup at every ask | 11: window, lines, picks and places lost on the chart made again |
+| ChartCheck 14, nothing in the save | `DataSave.stamp` appends the session's chart keys to the version | 2: the save differs field for field; it names a chart's key |
+| HistoryCheck 8, every chart's picker | `HistoryScreen`'s catalogue drops the last TRACES series | 4: 298 of 299; the search; nothing typed finds all; unreached `weightHomeCoal` |
+| KeptCheck 14b, the open picker kept | `TimeChart.chipsAgain` draws into a new pool each time | 2 of 14b (the same nodes 0 of 3; no node made 0 of 3), and 14's chips, 18's chip |
