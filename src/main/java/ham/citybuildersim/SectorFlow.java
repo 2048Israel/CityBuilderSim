@@ -97,6 +97,12 @@ public final class SectorFlow {
     /** The six throttles in getOperatingRate()'s order, as the screen names them (the sixth, "freight", was "vans" until FR2). */
     public static final String[] THROTTLES = { "staffed", "power", "water", "roads", "well", "freight" };
 
+    /** The name of the row a works's power sold to the grid is drawn on (Sector.Statement.powerSold), by which the screen knows that row (FPA1's N1). */
+    public static final String POWER_SOLD = "Power sold to the grid";
+
+    /** What that row says under its money, as "billed: work, not a good" says what a work row is: the power, and who pays for it. */
+    public static final String POWER_SOLD_WORDS = "made by its own plant past its draw, sold to the grid at the tariff";
+
     /**
      * The plant.
      *
@@ -219,7 +225,7 @@ public final class SectorFlow {
                     Double.NaN, Double.NaN, Double.NaN, 0, e.getValue(), Double.NaN, Double.NaN));
         }
         if (st.powerSold != 0) {
-            outs.add(new Out(null, "Power sold to the grid", Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN,
+            outs.add(new Out(null, POWER_SOLD, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN,
                     Double.NaN, Double.NaN, Double.NaN, st.powerSold, 0, Double.NaN, Double.NaN));
         }
 

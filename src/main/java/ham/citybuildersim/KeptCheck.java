@@ -1511,9 +1511,20 @@ public class KeptCheck {
                 int[] c = bench.counts(page);
                 long drawnAgain = Math.min(last, c[0] + (long) c[1]);
                 boolean block = c[0] * 10L > drawnAgain && blockHeldStill(bench, page, nodesBefore, c[0], drawnAgain);
-                bench.drawKept(page);
-                bench.passes();
+                java.util.Set<javafx.scene.Node> heldBefore = bench.nodesOnPage();
+                DebtManager ledger = g.getDebtManager();
+                RateRead rateBefore = RateRead.of(ledger);
+                List<RateRead> bandsRead = new ArrayList<>();
+                KeptBench.onBandsRead(() -> bandsRead.add(RateRead.of(ledger)));
+                try {
+                    bench.drawKept(page);
+                    bench.passes();
+                } finally {
+                    KeptBench.onBandsRead(null);
+                }
+                RateRead rateAfter = RateRead.of(ledger);
                 check(page.name() + ": an unchanged draw creates no node", bench.counts(page)[0] == 0);
+                if (bench.counts(page)[0] > 0) System.out.print(unchangedDrawReceipt(bench, page, heldBefore, rateBefore, bandsRead, rateAfter));
                 return new Object[]{before.equals(bench.pageTop()), c[0], c[1], block};
             });
             if ((boolean) r[0]) sameTop++;
@@ -1525,6 +1536,38 @@ public class KeptCheck {
         check(page.name() + ": each month hands back nine in ten of the nodes it draws again, or more (" + redraws.counts() + ")",
                 redraws.holds(HANDED_BACK));
         check(page.name() + ": no block a month made new repeats drawn again held still (KBP1: " + repeated + " did)", repeated == 0);
+    }
+
+    /** One reading of the city's rate against the top of the curve, in points (rate less ceiling), and whether the ledger calls it pinned (KBQ1). */
+    record RateRead(double points, boolean pinned) {
+        static RateRead of(DebtManager ledger) {
+            return new RateRead((ledger.getRate() - ledger.ceilingRate()) * 100, ledger.atCeiling());
+        }
+
+        @Override public String toString() {
+            return String.format(java.util.Locale.ROOT, "%.9f points, %s", points, pinned ? "pinned" : "not pinned");
+        }
+
+        /** The readings a draw's bands were read on, each, or "not read" when it read none. */
+        static String all(List<RateRead> reads) {
+            if (reads.isEmpty()) return "not read";
+            List<String> out = new ArrayList<>();
+            for (RateRead r : reads) out.add(r.toString());
+            return String.join("; ", out);
+        }
+    }
+
+    /** KBQ1's receipt: what a draw of an unchanged page made and dropped (the words), and the rate before it, at each reading of the bands, and after it. */
+    static String unchangedDrawReceipt(KeptBench bench, KeptBench.Page page, java.util.Set<javafx.scene.Node> before, RateRead rateBefore,
+                                       List<RateRead> bandsRead, RateRead rateAfter) {
+        java.util.Set<javafx.scene.Node> after = bench.nodesOnPage();
+        List<javafx.scene.Node> made = new ArrayList<>(), dropped = new ArrayList<>();
+        for (javafx.scene.Node node : after) if (!before.contains(node)) made.add(node);
+        for (javafx.scene.Node node : before) if (!after.contains(node)) dropped.add(node);
+        return String.format("  %s: an unchanged draw made %d nodes through Kept (%d new on the page, %d gone from it)%n"
+                        + "    made: %s%n    dropped: %s%n    rate less ceiling: before %s; bands read at %s; after %s%n",
+                page.name(), bench.counts(page)[0], made.size(), dropped.size(), wordsOf(made, 12), wordsOf(dropped, 12),
+                rateBefore, RateRead.all(bandsRead), rateAfter);
     }
 
     /** Section n: the kept page shows what the page built new shows, month after month, to the pixel at three months, and a figure made wrong is seen and set right. */
@@ -6636,6 +6679,139 @@ public class KeptCheck {
         return new AuctionTelling(Auction.run(ask, bidders, cap), bidders, money);
     }
 
+    /** AU1 N2: one of AuctionChart's static constants (SAMPLES, PATH_GRID, FACE_AT_TOP), read off the class. */
+    static double auctionChartConstant(String name) throws ReflectiveOperationException {
+        java.lang.reflect.Field field = Class.forName("ham.citybuildersim.ui.FinancesScreen$AuctionChart").getDeclaredField(name);
+        field.setAccessible(true);
+        return ((Number) field.get(null)).doubleValue();
+    }
+
+    /** AU1 N2: every coordinate the kept chart's prepared drawing hands a shape (a Stroke's ends, a Band's and the Total's points, the stop dot's centre); the Words' layout is no shape's and is left out. */
+    @SuppressWarnings("unchecked")
+    static List<Double> auctionPathCoordinates(Pane chart) throws ReflectiveOperationException {
+        List<Double> out = new ArrayList<>();
+        for (Object ink : (List<?>) healthcareField(healthcareField(chart, "picture"), "ink")) {
+            switch (ink.getClass().getSimpleName()) {
+                case "Stroke" -> { for (String f : new String[] { "x1", "y1", "x2", "y2" }) out.add((Double) healthcareField(ink, f)); }
+                case "Band", "Total" -> out.addAll((List<Double>) healthcareField(ink, "points"));
+                case "StopDot" -> { out.add((Double) healthcareField(ink, "x")); out.add((Double) healthcareField(ink, "y")); }
+                default -> { }
+            }
+        }
+        return out;
+    }
+
+    /** AU1 N2: the y of every vertex along each band's top edge in the kept chart's prepared drawing, the foot's band first (a Band's points run its top edge, then the edge under it back). */
+    @SuppressWarnings("unchecked")
+    static List<List<Double>> auctionBandTops(Pane chart) throws ReflectiveOperationException {
+        List<List<Double>> out = new ArrayList<>();
+        for (Object ink : (List<?>) healthcareField(healthcareField(chart, "picture"), "ink")) {
+            if (!ink.getClass().getSimpleName().equals("Band")) continue;
+            List<Double> points = (List<Double>) healthcareField(ink, "points"), edge = new ArrayList<>();
+            for (int i = 1; i < points.size() / 2; i += 2) edge.add(points.get(i));
+            out.add(edge);
+        }
+        return out;
+    }
+
+    /** AU1 N2: one of AuctionChart's static methods (yieldRange, heightOf), called by name on these arguments. */
+    static Object auctionChartCall(String name, Object... args) throws ReflectiveOperationException {
+        for (java.lang.reflect.Method method : Class.forName("ham.citybuildersim.ui.FinancesScreen$AuctionChart").getDeclaredMethods()) {
+            if (!method.getName().equals(name) || method.getParameterCount() != args.length) continue;
+            method.setAccessible(true);
+            return method.invoke(null, args);
+        }
+        throw new NoSuchMethodException(name);
+    }
+
+    /**
+     * AU1 N2: each band's top edge at the chart's even sample yields (SAMPLES + 1 of them across the axis), before any projection
+     * to a shape peer's precision: what no prepared drawing can say once it has been put on a grid. The axis (yieldRange) and the
+     * heights (heightOf) are the chart's own; what is here is the even samples and the stacking of the auction's four bids, which
+     * the caller holds to the prepared drawing's own vertices.
+     */
+    static double[][] auctionRawTops(AuctionTelling t) throws ReflectiveOperationException {
+        int samples = (int) auctionChartConstant("SAMPLES");
+        Auction.Ask ask = t.sale().ask();
+        double[] range = (double[]) auctionChartCall("yieldRange", t.sale());
+        double[][] out = new double[4][samples + 1];
+        for (int i = 0; i <= samples; i++) {
+            Auction.Fill bids = Auction.bidsAt(range[0] + (range[1] - range[0]) * i / samples, t.bidders(), ask);
+            double[] cum = new double[4];
+            cum[0] = bids.households();
+            cum[1] = cum[0] + bids.firms();
+            cum[2] = cum[1] + bids.world();
+            cum[3] = cum[2] + bids.bank();
+            for (int k = 0; k < 4; k++) out[k][i] = (double) auctionChartCall("heightOf", cum[k], ask.face());
+        }
+        return out;
+    }
+
+    /** AU1 N2: the kept chart's prepared drawing keeps every shape coordinate on the grid of 1/PATH_GRID pixel, each exactly the float the shape peer draws. */
+    static boolean auctionOnGrid(Pane chart) throws ReflectiveOperationException {
+        double grid = auctionChartConstant("PATH_GRID");
+        for (double v : auctionPathCoordinates(chart)) if (v * grid != Math.rint(v * grid) || v != (double) (float) v) return false;
+        return true;
+    }
+
+    /**
+     * AU1 N2 (FPA1's review of SFP1/AU1): in a played city the face moved 9 in 4,313,910,641 from one month to the next with every
+     * raster identical, and a band standing at mid-height moves a vertex's y by about 1e-7 pixel, which crosses a float rounding
+     * boundary at some vertices: the Reading differed and the chart painted again to the same picture. The fixture causes it: a face
+     * of that size, the four bidders each a fraction of it so the bands stand between the foot and the top, and that dust.
+     */
+    static void auctionMidHeightDust(KeptBench bench, java.util.function.DoubleFunction<String> money) throws Exception {
+        double face = 4_313_910_641.0, dustFace = face * (1 + 9.0 / face);
+        Auction.Ask ask = new Auction.Ask(Auction.Kind.BOND, 120, face, .04, Double.NaN, .001);
+        // The households' spare 10 billion (a quarter of it in one issue), the firms' idle 20 billion, a month of output 8 billion, the bank's room 3 billion.
+        Auction.Bidders bidders = new Auction.Bidders(.02, .03, .005, 1e10, 2e10, 0, 0, false, 8e9, 3e9, .003031);
+        Auction.Cap cap = Auction.Cap.at(.05);
+        AuctionTelling base = auctionTelling(ask, bidders, cap, money);
+        AuctionTelling dust = auctionTelling(auctionWith(ask, "face", dustFace), bidders, cap, money);
+        check("AU1 N2 fixture: the steady sale sells the whole face above fair, at a stop inside the yield axis", !base.sale().shortSale()
+                && base.sale().sold() == face && base.sale().stop() > ask.fair() && base.sale().stop() < base.sale().ceiling());
+        double ulps = (dustFace - face) / Math.ulp(face);
+        check("AU1 N2 fixture: the dust moves the face by more than a million ulps of it", ulps > 1e6);
+        AuctionProbe mid = new AuctionProbe(bench, base);
+        mid.tell(base);
+        double top = (double) auctionChartCall("heightOf", auctionChartConstant("FACE_AT_TOP") * face, face), foot = (double) auctionChartCall("heightOf", 0.0, face);
+        List<List<Double>> tops = auctionBandTops(mid.kept);
+        int standing = 0;
+        for (List<Double> edge : tops) for (double y : edge) if (y > top + 1 && y < foot - 1) standing++;
+        check("AU1 N2 fixture: a band's top edge has vertices strictly between the foot and the top, a pixel clear of both", standing > 0);
+        double[][] rawBase = auctionRawTops(base), rawDust = auctionRawTops(dust);
+        boolean agrees = true;
+        for (int k = 0; k < 4; k++) for (double raw : rawBase[k]) {
+            boolean found = false;
+            for (double y : tops.get(k)) found |= Math.abs(y - raw) < .01;
+            agrees &= found;
+        }
+        check("AU1 N2 fixture: the heights the harness reads from the bids are the prepared drawing's own vertices, to a hundredth of a pixel", agrees);
+        int crossed = 0;
+        String first = null;
+        for (int k = 0; k < 4; k++) for (int i = 0; i < rawBase[k].length; i++) {
+            double y = rawBase[k][i];
+            if (y > top + 1 && y < foot - 1 && (float) y != (float) rawDust[k][i]) {
+                crossed++;
+                if (first == null) first = "band " + k + " sample " + i + ": y " + y + " -> " + rawDust[k][i] + ", float " + (float) y + " -> " + (float) rawDust[k][i]
+                        + " (" + Math.abs((double) (float) rawDust[k][i] - (float) y) + " px)";
+            }
+        }
+        System.out.println("  AU1 N2 fixture: face " + face + " -> " + dustFace + " (" + (dustFace - face) + ", " + ulps + " ulps); " + standing
+                + " mid-height top-edge vertices; " + crossed + " cross a float vertex, the first at " + first);
+        check("AU1 N2 fixture: the dust moves the float projection of a mid-height band vertex", crossed > 0);
+        int positions = -1;
+        String why = null;
+        try { positions = Class.forName("com.sun.marlin.MarlinConst").getField("SUBPIXEL_POSITIONS_X").getInt(null); }
+        catch (ReflectiveOperationException | LinkageError e) { why = e.toString(); }
+        check("AU1 N2 the chart's grid is the positions across a pixel Marlin places an edge at", positions == (int) auctionChartConstant("PATH_GRID"), why);
+        check("AU1 N2 the steady telling's shape coordinates stand on that grid, each exactly a float", auctionOnGrid(mid.kept));
+        auctionMutation(mid, base, "N2 mid-height face dust crossing a float vertex", dust, false, false);
+        check("AU1 N2 the dusted telling's shape coordinates stand on that grid, each exactly a float", auctionOnGrid(mid.kept));
+        auctionMutation(mid, base, "N2 mid-height firm band", auctionTelling(ask, auctionWith(bidders, "firmsIdle", 3e10), cap, money), true, false);
+        auctionMutation(mid, base, "N2 mid-height bank room", auctionTelling(ask, auctionWith(bidders, "bankRoomFace", 3.4e9), cap, money), true, false);
+    }
+
     /** AU1: exact raster controls for drawn/unused fields, real subpixel geometry, current formatters, tooltip-only changes and resizing. */
     static void auctionChartMutations(KeptBench bench) throws Exception {
         System.out.println("\n--- AU1: AuctionChart's consumed figures, tooltip and resize ---");
@@ -6685,6 +6861,7 @@ public class KeptCheck {
                     && oldDot == auctionDot(probe.kept) && !tip.getText().equals(oldTip)
                     && tip.getText().equals(((javafx.scene.control.Tooltip) healthcareField(coverFresh, "stopTip")).getText()));
             auctionMutation(probe, base, "subdisplay tooltip cover", new AuctionTelling(auctionWith(base.sale(), "cover", Math.nextUp(base.sale().cover())), bidders, money), false, false);
+            auctionMidHeightDust(bench, money);
             probe.tell(dust);
             for (double width : new double[]{720.625, 877.3, 420, 1153.75}) {
                 int paints = bench.repaints(probe.kept);
@@ -6713,7 +6890,7 @@ public class KeptCheck {
             java.lang.reflect.Constructor<?> pool = poolType.getDeclaredConstructor();
             java.lang.reflect.Method draw = Class.forName("ham.citybuildersim.ui.Kept").getDeclaredMethod("draw", poolType, Runnable.class);
             row.setAccessible(true); money.setAccessible(true); pool.setAccessible(true); draw.setAccessible(true);
-            SectorFlow.Out power = new SectorFlow.Out(null, "Power sold to the grid", Double.NaN, Double.NaN, 0, 0, 0, 0, 0, Double.NaN, 12345.678, 987.654, Double.NaN, Double.NaN);
+            SectorFlow.Out power = new SectorFlow.Out(null, SectorFlow.POWER_SOLD, Double.NaN, Double.NaN, 0, 0, 0, 0, 0, Double.NaN, 12345.678, 987.654, Double.NaN, Double.NaN);
             SectorFlow.Out work = new SectorFlow.Out(null, "Building work billed", Double.NaN, Double.NaN, 0, 0, 0, 0, 0, Double.NaN, 7654.321, 0, Double.NaN, Double.NaN);
             SectorFlow.Flow flow = new SectorFlow.Flow(null, List.of(), List.of(power, work), null, true, null, Double.NaN, Double.NaN);
             Pane[] rows = new Pane[flow.outputs().size()];
@@ -6727,7 +6904,7 @@ public class KeptCheck {
                 String caption = ((javafx.scene.control.Label) rows[i].getChildren().get(rows[i].getChildren().size() - 1)).getText();
                 check("SFP1 " + output.name() + ": actual output row shows that Out's own name and money", output.good() == null && output.money() > 0
                         && words.contains(output.name()) && words.contains((String) money.invoke(null, output.money())));
-                check("SFP1 " + output.name() + ": actual row keeps its caption", caption.equals(i == 0 ? power.name() : "billed: work, not a good"));
+                check("SFP1 " + output.name() + ": actual row keeps its caption", caption.equals(i == 0 ? SectorFlow.POWER_SOLD_WORDS : "billed: work, not a good"));
             }
             return null;
         });
@@ -7360,6 +7537,255 @@ public class KeptCheck {
             if (!proof.controls() || !proof.dimensions() || !proof.pixels() || !proof.retained() || !proof.unchanged())
                 throw new IllegalStateException("Native government gutter proof failed");
         } finally { fx(() -> { isolated.release(); return null; }); }
+    }
+
+    /**
+     * KPZ1: the Bank's Profit waterfall (WalkRows) draws a one-pixel axis at the walk's zero line. An axis kept from a walk below zero (it
+     * stands right of the bar's edge) and handed a walk that never goes below zero, or a zero range, must be the axis a page built new
+     * has - the same signature, the same bits on every double, the same bounds and pixels, and nothing made by an unchanged redraw - and
+     * a kept axis at another zero line must part from it, so that every comparison is shown to see an axis that is somewhere else.
+     * Its checks count; none throws.
+     */
+    static void walkAxisProof(Game g) throws Exception {
+        System.out.println("\n--- KPZ1: a waterfall's axis kept from a walk below zero, against the walk built new ---");
+        KeptBench isolated = fx(() -> new KeptBench(g));
+        try {
+            KeptBench.WalkAxisProbe probe = fx(isolated::walkAxisProbe);
+            walkAxisDetail("to a walk that never goes below zero", probe.neverBelow());
+            walkAxisDetail("to a zero range", probe.zeroRange());
+            walkAxisDetail("control: to a walk below zero by another low, against the walk that never goes below zero built new", probe.control());
+            walkAxisDetail("control: to the walk that never goes below zero, its axis alone then moved a pixel", probe.moved());
+            check("KPZ1 fixture: a walk below zero stands its axis right of the bar's edge (translateX " + probe.neverBelow().fromAxis() + ")",
+                    probe.neverBelow().fromAxis() > 0 && probe.zeroRange().fromAxis() > 0 && probe.control().fromAxis() > 0);
+            check("KPZ1 fixture: a walk that never goes below zero, and a zero range, built new stand the axis at the bar's edge (translateX "
+                    + probe.neverBelow().freshAxis() + ", " + probe.zeroRange().freshAxis() + ")",
+                    probe.neverBelow().freshAxis() == 0 && probe.zeroRange().freshAxis() == 0);
+            check("KPZ1 fixture: a walk below zero by another low stands its axis at another place right of the edge (translateX "
+                    + probe.control().keptAxis() + ")", probe.control().keptAxis() > 0 && probe.control().keptAxis() != probe.control().fromAxis());
+            walkAxisChecks("walked to one that never is", probe.neverBelow());
+            walkAxisChecks("walked to a zero range", probe.zeroRange());
+            KeptBench.WalkAxisMove c = probe.control();
+            String found = "kept axis " + c.keptAxis() + ", built new " + c.freshAxis();
+            check("KPZ1 control: an axis kept at another zero line parts from the walk built new: its signature", c.signatureDifference() != null, found);
+            check("KPZ1 control: an axis kept at another zero line parts from the walk built new: its bits", c.bitsDifference() != null, found);
+            check("KPZ1 control: an axis kept at another zero line parts from the walk built new: its pixels", !c.samePixels(), found);
+            KeptBench.WalkAxisMove m = probe.moved();
+            String movedFound = "kept axis " + m.keptAxis() + ", built new " + m.freshAxis();
+            check("KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its signature",
+                    m.signatureDifference() != null, movedFound);
+            check("KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its bits",
+                    m.bitsDifference() != null, movedFound);
+            check("KPZ1 control: the same walk kept, its axis alone moved a pixel, parts from the walk built new: its pixels",
+                    !m.samePixels(), movedFound);
+        } finally { fx(() -> { isolated.release(); return null; }); }
+    }
+
+    /** One move's axis and first differences, as indented detail lines. */
+    private static void walkAxisDetail(String move, KeptBench.WalkAxisMove m) {
+        System.out.println("  " + move + ": the axis stood at translateX " + m.fromAxis() + ", is now " + m.keptAxis() + " kept and "
+                + m.freshAxis() + " built new");
+        System.out.println("    first signature difference: " + m.signatureDifference());
+        System.out.println("    first bit difference: " + m.bitsDifference());
+        System.out.println("    first bounds difference: " + m.boundsDifference() + "; same pixels " + m.samePixels()
+                + "; an unchanged redraw made " + m.madeAgain());
+    }
+
+    private static void walkAxisChecks(String move, KeptBench.WalkAxisMove m) {
+        String of = "KPZ1: an axis kept from a walk below zero, " + move + ", equals the walk built new: ";
+        String found = "kept axis " + m.keptAxis() + ", built new " + m.freshAxis();
+        check(of + "its signature", m.signatureDifference() == null, m.signatureDifference());
+        check(of + "to the bit on every double property", m.bitsDifference() == null, m.bitsDifference());
+        check(of + "its bounds, to the bit", m.boundsDifference() == null, m.boundsDifference());
+        check(of + "its pixels", m.samePixels(), found);
+        check(of + "and an unchanged redraw of it makes no node", m.madeAgain() == 0, m.madeAgain() + " made");
+    }
+
+    /** The most months the empty-book city is played, before it prices a GDP and a tax revenue, a few. */
+    static final int PIN_CITY_MONTHS = 12;
+
+    /** The overdraft the market's pin is bisected to, in dollars: a few. */
+    static final double PIN_BISECTED_TO = 4;
+
+    /** The words of the band the ledger's pin raises (FinancesScreen.alertBands). */
+    static final String PINNED_BAND = "Your rate is pinned at the top of the curve";
+
+    /** What one kept draw of the empty book saw: the rate before it, at each reading of its bands, and after it; whether the page says the pin; the nodes it made; KBQ1's receipt of them. */
+    private record BookDraw(RateRead before, List<RateRead> bandsRead, RateRead after, boolean says, int made, String receipt) {
+        /** Whether the bands were read, and the last reading of them was of the pin the draw leaves. */
+        boolean readWhatLeft() {
+            return !bandsRead.isEmpty() && bandsRead.get(bandsRead.size() - 1).pinned() == after.pinned();
+        }
+
+        /** Where the bands' last reading stood and where the draw left the rate, as a label's words. */
+        String reading() {
+            return "at the bands " + (bandsRead.isEmpty() ? "not read" : bandsRead.get(bandsRead.size() - 1).pinned() ? "pinned" : "not pinned")
+                    + ", after the draw " + (after.pinned() ? "pinned" : "not pinned");
+        }
+    }
+
+    /** One kept draw of the empty book's page, the hook on its bands for the draw's length only. */
+    private static BookDraw drawBook(KeptBench bench, KeptBench.Page page, DebtManager ledger) throws Exception {
+        java.util.Set<javafx.scene.Node> heldBefore = bench.nodesOnPage();
+        RateRead before = RateRead.of(ledger);
+        List<RateRead> reads = new ArrayList<>();
+        KeptBench.onBandsRead(() -> reads.add(RateRead.of(ledger)));
+        try {
+            bench.drawKept(page);
+            bench.passes();
+        } finally {
+            KeptBench.onBandsRead(null);
+        }
+        RateRead after = RateRead.of(ledger);
+        int made = bench.counts(page)[0];
+        boolean says = wordsOf(bench.nodesOnPage(), Integer.MAX_VALUE).stream().anyMatch(w -> w.contains(PINNED_BAND));
+        return new BookDraw(before, reads, after, says, made, made > 0 ? unchangedDrawReceipt(bench, page, heldBefore, before, reads, after) : "");
+    }
+
+    /** A draw's detail line: the rate less the ceiling before it, at each reading of the bands, and after it, each pinned or not, and whether the band's words are on the page. */
+    private static void bookDrawDetail(String draw, BookDraw d) {
+        System.out.println("  " + draw + ": rate less ceiling before " + d.before() + "; bands read at " + RateRead.all(d.bandsRead()) + "; after " + d.after()
+                + "; the pinned band's words " + (d.says() ? "are" : "are not") + " on the page; " + d.made() + " nodes made");
+    }
+
+    /** The kept page against the page built new in its place, as pageShows sets them: the first difference of their signatures, and of their pictures (null for none). */
+    private static String[] bookAgainstNew(KeptBench bench, KeptBench.Page page) throws Exception {
+        bench.passes();
+        bench.finishPageAnimations();
+        bench.settle();
+        List<String> kept = bench.signature();
+        int[] keptPx = bench.pixels();
+        bench.showFresh(page);
+        bench.finishPageAnimations();
+        bench.settle();
+        List<String> fresh = bench.signature();
+        int[] freshPx = bench.pixels();
+        bench.restoreKeptPage();
+        return new String[]{firstDifference(kept, fresh), alike(keptPx, freshPx) ? null : pixelDifference(keptPx, freshPx)};
+    }
+
+    /** The two checks that a redraw equals the page built new: its signature, and its pixels. */
+    private static void bookEqualsNew(String of, String[] differ) {
+        check(of + ": the redraw equals a page built new", differ[0] == null, differ[0]);
+        check(of + ": the redraw equals a page built new: its pixels", differ[1] == null, differ[1]);
+    }
+
+    /**
+     * FPA1 and KBQ1: the Finances panel asks the alert bands, then the head's figures, and the empty book's page never prices the market
+     * itself, so the bands read the rate the month's last pricing left and the head then reprices it: a band one draw late. The empty book's
+     * treasury overdrawn by twice what the market's own price (DebtManager.rateOwing) pins at, and put back, drawn kept in the panel, wide
+     * and back, each draw's redraw against a page built new; the wide sheet, which asks the figures first, drawn into the pin as the control.
+     * Its own city; its checks count and none throws.
+     */
+    static void emptyBookPinProof() throws Exception {
+        System.out.println("\n--- FPA1 and KBQ1: the empty book's rate crosses the pin between two draws, in the panel, wide and back ---");
+        Game city = fx(() -> {
+            Game town = new Game(GameFiles.scratch("kept-empty-book-pin"));
+            town.newGame();
+            return town;
+        });
+        DebtManager ledger = city.getDebtManager();
+        int played = 0;
+        while (played < PIN_CITY_MONTHS && !(ledger.annualCapacityGdp() > 0 && ledger.annualCapacityRevenue() > 0)) {
+            fx(() -> { month(city); return null; });
+            played++;
+        }
+        check("FPA1 fixture: the ledger prices a GDP and a tax revenue after " + played + " months (a month's GDP " + ledger.annualCapacityGdp() / 12
+                + ", tax revenue " + ledger.annualCapacityRevenue() / 12 + ")", ledger.annualCapacityGdp() > 0 && ledger.annualCapacityRevenue() > 0);
+        if (!(ledger.annualCapacityGdp() > 0 && ledger.annualCapacityRevenue() > 0)) return;
+        KeptBench bench = fx(() -> new KeptBench(city));
+        try {
+            KeptBench.Page page = fx(() -> {
+                bench.narrow(true);
+                KeptBench.Page book = bench.finances("the empty book in the panel", "The book", null);
+                bench.home(book);
+                bench.drawKept(book);
+                bench.passes();
+                bench.settle();
+                return book;
+            });
+            // The premises: an empty book, a rate below the ceiling, a treasury in credit; the overdraft the market's own price pins at.
+            double cash = city.getCash(), advances = ledger.getAdvances(), ceiling = ledger.ceilingRate();
+            RateRead start = RateRead.of(ledger);
+            check("FPA1 fixture: the book is empty", ledger.getDebt().isEmpty());
+            check("FPA1 fixture: the rate stands below the ceiling (" + start + ")", !start.pinned());
+            check("FPA1 fixture: the treasury is in credit, and the ledger's advances are the central bank's (cash " + cash + ", advances " + advances + ")",
+                    cash >= 0 && advances == city.getCentralBank().getAdvancesToTreasury());
+            double above = Math.max(1, ledger.annualCapacityGdp() / 12), below = 0;
+            for (int i = 0; i < 80 && ledger.rateOwing(above + advances, 0) < ceiling - 1e-9; i++) {
+                below = above;
+                above *= 2;
+            }
+            while (above - below > PIN_BISECTED_TO) {
+                double mid = (above + below) / 2;
+                if (ledger.rateOwing(mid + advances, 0) >= ceiling - 1e-9) above = mid;
+                else below = mid;
+            }
+            final double pin = above;
+            System.out.println(String.format(java.util.Locale.ROOT, "  D$%,.2f is the least overdraft the market prices at the ceiling, to D$%.0f (cash D$%,.2f; a month's GDP D$%,.2f, tax revenue D$%,.2f; "
+                    + "rate less ceiling %s; ceiling %.9f points)", pin, PIN_BISECTED_TO, cash, ledger.annualCapacityGdp() / 12, ledger.annualCapacityRevenue() / 12, start, ceiling * 100));
+            check("FPA1 fixture: the market prices " + below + " of overdraft below the ceiling and " + pin + " at it",
+                    ledger.rateOwing(below + advances, 0) < ceiling - 1e-9 && ledger.rateOwing(pin + advances, 0) >= ceiling - 1e-9);
+
+            // The treasury overdrawn by twice that, and not repriced: the ledger still quotes the rate it left.
+            RateRead stale = fx(() -> { city.setCashForTest(-2 * pin); return RateRead.of(ledger); });
+            check("FPA1 fixture: the treasury at -2D, not repriced, leaves the rate where it was, below the ceiling, while the market prices 2D at it (" + stale + ")",
+                    stale.points() == start.points() && !stale.pinned() && ledger.rateOwing(2 * pin + advances, 0) >= ceiling - 1e-9);
+
+            // a. INTO the pin, in the panel.
+            String into = "FPA1: the panel's empty book drawn into the pin";
+            BookDraw drawnIn = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("drawn into the pin, in the panel", drawnIn);
+            check(into + ": the bands read the pin the draw leaves (" + drawnIn.reading() + ")", drawnIn.readWhatLeft());
+            check(into + ": it says \"" + PINNED_BAND + "\"", drawnIn.says());
+            bookEqualsNew(into, fx(() -> bookAgainstNew(bench, page)));
+            BookDraw heldIn = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("drawn into the pin, in the panel, again unchanged", heldIn);
+            check("KBQ1: the panel's empty book drawn into the pin: an unchanged draw creates no node", heldIn.made() == 0);
+            if (heldIn.made() > 0) System.out.print(heldIn.receipt());
+
+            // b. Wide, and back in the panel, the pin held.
+            fx(() -> { bench.narrow(false); return null; });
+            BookDraw wide = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("drawn wide, the pin held", wide);
+            bookEqualsNew(into + ", then wide", fx(() -> bookAgainstNew(bench, page)));
+            fx(() -> { bench.narrow(true); return null; });
+            BookDraw back = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("drawn back in the panel, the pin held", back);
+            bookEqualsNew(into + ", then wide and back in the panel", fx(() -> bookAgainstNew(bench, page)));
+
+            // c. OUT of the pin, in the panel: the treasury put back, not repriced.
+            RateRead pinned = fx(() -> { city.setCashForTest(cash); return RateRead.of(ledger); });
+            check("FPA1 fixture: the treasury put back, not repriced, leaves the rate at the pin, while the market prices no overdraft below it (" + pinned + ")",
+                    pinned.pinned() && ledger.rateOwing(advances, 0) < ceiling - 1e-9);
+            String out = "FPA1: the panel's empty book drawn out of the pin";
+            BookDraw drawnOut = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("drawn out of the pin, in the panel", drawnOut);
+            check(out + ": the bands read the pin the draw leaves (" + drawnOut.reading() + ")", drawnOut.readWhatLeft());
+            check(out + ": it no longer says \"" + PINNED_BAND + "\"", !drawnOut.says());
+            bookEqualsNew(out, fx(() -> bookAgainstNew(bench, page)));
+            BookDraw heldOut = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("drawn out of the pin, in the panel, again unchanged", heldOut);
+            check("KBQ1: the panel's empty book drawn out of the pin: an unchanged draw creates no node", heldOut.made() == 0);
+            if (heldOut.made() > 0) System.out.print(heldOut.receipt());
+
+            // d. The control: the wide sheet's empty book drawn into the pin, and back in the panel.
+            fx(() -> { bench.narrow(false); return null; });
+            RateRead stale2 = fx(() -> { city.setCashForTest(-2 * pin); return RateRead.of(ledger); });
+            check("FPA1 fixture: the treasury overdrawn again by 2D, not repriced, leaves the rate below the ceiling (" + stale2 + ")", !stale2.pinned());
+            String control = "FPA1 control: the wide sheet's empty book drawn into the pin";
+            BookDraw wideIn = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("the wide sheet drawn into the pin", wideIn);
+            check(control + ": the bands read the pin the draw leaves (" + wideIn.reading() + ")", wideIn.readWhatLeft());
+            check(control + ": it says \"" + PINNED_BAND + "\"", wideIn.says());
+            bookEqualsNew(control, fx(() -> bookAgainstNew(bench, page)));
+            fx(() -> { bench.narrow(true); return null; });
+            BookDraw wideBack = fx(() -> drawBook(bench, page, ledger));
+            bookDrawDetail("the wide sheet's pin, drawn back in the panel", wideBack);
+            bookEqualsNew(control + ", and back in the panel", fx(() -> bookAgainstNew(bench, page)));
+        } finally {
+            KeptBench.onBandsRead(null);
+            fx(() -> { bench.release(); return null; });
+        }
     }
 
     /**
@@ -11520,6 +11946,8 @@ public class KeptCheck {
         KeptBench bench = fx(() -> new KeptBench(g));
         try {
             governmentGutterProof(g);
+            walkAxisProof(g);
+            emptyBookPinProof();
             System.out.printf("a city played to month %d: %,d people%n", g.getMonth(), g.getPopulationManager().getPopulation());
             mainSections(g, bench);
         } catch (Throwable failure) {
