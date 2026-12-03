@@ -1,6 +1,7 @@
 package ham.citybuildersim;
 
 import ham.citybuildersim.ui.FollowBench;
+import ham.citybuildersim.ui.Icons;
 import ham.citybuildersim.ui.Money;
 import ham.citybuildersim.ui.FrameBench;
 import ham.citybuildersim.ui.PanelBench;
@@ -70,29 +71,25 @@ import java.util.List;
  *      word "full" are the warning's tone in both forms; a kind with no berth and no tonne is not listed; handling billed and dues are two
  *      figures with a label each.
  *
- *  11. PEOPLE (slice C1a): the figures are seven, with going short, orphans and no home beside the five, each the model's figure and its verdict
- *      (living here never red; going short's note short and its split in its tooltip; orphans' note the words of Household money's own row, its
- *      tooltip the voucher and the two constants the unhoused's sickness and mortality are; no home the unhoused sum), in both forms; no
- *      "Nobody feeds" anywhere; WHY PEOPLE COME says every figure of the model's bridge, the formula's chips 10 px or more wide; the four care rings are
- *      Services' own (the model's served figures) with one build button each; a full cemetery is the ground's warning tone with its alert; the
- *      panel's order is the figures, who lives here, this month, why people come, care, then the rest.
+ *  11. PEOPLE (UX20, slice H-A1; mockup 1): the head's five figures are the model's (the count, working age, households, each 100 working, those outside a family); the
+ *      alarms are the worst three of the town's, red before amber, each with its figure (the model's getter), its words, its icon and the door that mends it, and a door
+ *      lands where it mends; "Nothing needs you here" is said only with no alarm; the six groups (who lives here, this month, why they come, homes and households,
+ *      work, outside the families) each carry their icon and stand in that order with the care line last; the care line says the four rings Services says and
+ *      its door opens Services > Health; "light the homes on the map" lights exactly the buildings with a housing recipe and its legend leads back; the EI line's door
+ *      is Policy > Promises > Out of work; Wide's seven folds open today's cards (the seven figures, the three tables' links, the formula's chips, the pool's lines);
+ *      a full cemetery is an alarm in the ground's tone and the care line says death full. Kept from slice C1: no "Nobody feeds", the orphans' and the unhoused's
+ *      tooltips, no shown word ends in an ellipsis, every shape's name fits two lines, "1 flatshare", the outside tiles' and the minimum wage's type, every rung
+ *      of the skill ladder with its figures and chips on a line. Work's five tiles, the six largest household shapes as chips and the one door to every shape are the
+ *      model's. Every assertion that moved or was retired is in target/ux20/H-A1-moved.md.
  *
- *      PEOPLE, the second half (slice C1b): every household shape of mosaic() is a row of the panel with its count and its whole short name, the
- *      strips a line each, the households' one Open wide and no door to Household money in the card's head; no shown word of either form ends in an
- *      ellipsis, and every shape's name fits two lines at the narrowest tile; "1 flatshare" is never "1 flatshares"; the five outside tiles are rows
- *      whose words are body size; the pool's small lines and the minimum wage's are body size in the panel; the work's five figures are the page's
- *      figures row, every rung of the skill ladder is in the panel with the model's open and queue figures and its chips on its line, and the
- *      work's three tables are one Open wide; wide, the three "details" links stand on one line while all are shut.
- *
- *  12. PEOPLE > HOUSEHOLD MONEY (slice C2a): the figures are five, with without enough (the kinds of working household that end the month in the red, "14 of 40", bad
- *      when any) after income per resident, each the model's, going short's note People's and its tooltip the split in full, in both forms; the verdict is one
- *      sentence under 170 characters with no list of kinds, its chip a label's and its figure the hunger share's; every kind going hungry or on savings is named with its count
- *      (a fold in Wide, two or three across, a row of the retired or the outside in the panel); a pay tier nobody earns in has no column and no row and is named once; every
- *      tier with earners is a row in the panel with the model's wage, kinds short and what its households keep; the retired and the outside are rows each with their count and
- *      month, clickable to their books; a cell opened (a family's, the common one, a retired and two outside) draws its books in both forms with the statement's lines from the
- *      model and nothing out of the panel, the grid's cells and the panel's rows 10 px or more; with none open the panel says where the books will stand and Wide shows
- *      the most common household's, said so, with openCell empty, and a cell whose households have gone is none open in the first draw as in the next; the head is People then Household money with no arrows; and at the highest taxes the figure turns bad and
- *      the verdict says how many kinds are in the red.
+ *  12. PEOPLE > HOUSEHOLD MONEY (UX20, slice H-A1; mockups 11 and 13): the head's going short, without enough, the retired's pension, what they keep and what rent
+ *      takes are the model's, going short's note People's and its tooltip the split in full; the verdict is one sentence under 170 characters; the matrix has a column to
+ *      each tier with earners (its icon, its wage), a row to each family shape in the two bands with its icon, and every cell is the month statementFor(...stage) leaves,
+ *      blank where nobody lives and red or green by its sign; the "every household" row foots each column as the tier's row says, never $0 under a tier nobody earns in;
+ *      the retired are cell(retiredShape, tier); each tile outside the families its model's figure; the switch to Months of cover shows monthsOfCover(...stage) per cell
+ *      ("never short", blank) and stays across a month; a click on a cell opens its flow (HouseholdFlow.of), "The statement" says every line of statementFor() with the
+ *      fee parts of feePartsFor(), a tier's head opens HouseholdFlow.ofTier's, a second click closes; the books' type is 10 px or more outside the flow's drawing; every
+ *      FamilyStructure and PayTier has an icon (Icons.ofShape, ofTier); with none open the panel says where the books will stand, Wide shows the common household's.
  *
  *      HOUSEHOLD MONEY, the lower half (slice C2b): every kind in WHO GOES SHORT is a row with its name, the baskets it got and its voucher, a line
  *      each when all got the same share (said once), the hunger card and its key 10 px or more; the city's month has the model's eighteen lines, the
@@ -1420,16 +1417,55 @@ public class PanelPagesCheck {
     /** The head of People's alert on a full ground. */
     static final String GROUND_ALERT = "Every burial plot is taken: the ground is full";
 
+    /** The word after the first word that reads exactly this: a head's caption and its figure, a tile's name and its figure; null for none. */
+    static String after(List<String> words, String label) {
+        int i = words.indexOf(label);
+        return i < 0 || i + 1 >= words.size() ? null : words.get(i + 1);
+    }
+
+    /** What an alarm's door says on the page, by the door the alarm names (PeopleScreen.alarmDoor). */
+    static String doorWords(String door) {
+        if (door.equals("build")) return PanelBench.buildFor();
+        if (door.startsWith("who:")) return "Who they are";
+        return switch (door) {
+            case "schools" -> "Schools";
+            case "death" -> "Death care";
+            case "health" -> "Services › Health";
+            default -> "Household money";
+        };
+    }
+
+    /** The groups' heads in the page's order, each with the icon the page gives it. */
+    static final String[][] GROUPS = {{"WHO LIVES HERE", Icons.POPULATION}, {"THIS MONTH", Icons.ARRIVE}, {"WHY THEY COME", Icons.MAGNET},
+        {"HOMES AND HOUSEHOLDS", Icons.HOMES}, {"WORK", Icons.BRIEFCASE}, {"OUTSIDE THE FAMILIES", Icons.FLAG}};
+
+    /** The line People draws when no alarm stands. */
+    static final String NOTHING_NEEDS = "Nothing needs you here";
+
+    /** The page's door pressed, and where it landed read by `lands`; the page is opened again as it was. */
+    static boolean door(String form, boolean wide, String words, java.util.function.BooleanSupplier lands) throws Exception {
+        b.pressStarting(words);
+        boolean ok = lands.getAsBoolean();
+        b.open("people");
+        if (wide) b.wide();
+        return ok;
+    }
+
     static void people() throws Exception {
         out.println("--- 11. People ---");
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         String bad = Palette.BAD;
         HouseholdBalance bal = g.getHouseholdBalance();
+        PopulationManager pm = g.getPopulationManager();
+        PopulationCohorts cohorts = g.getCohorts();
+        FamilyModel families = g.getFamilies();
         orphan();
         double orphans = g.getFamilies().getOrphansTotal();
         check("fixture: the town has an orphan, and Household money has their row", orphans >= .5 && b.orphansRow() != null, String.valueOf(orphans));
         String[] fed = b.orphansRow();
         double unhoused = b.unhoused();
+        long unfilled = 0;
+        for (long v : pm.getJobVacancy()) unfilled += v;
 
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? "people wide" : "people";
@@ -1438,85 +1474,235 @@ public class PanelPagesCheck {
             List<PanelBench.Vital> vitals = b.vitals();
             check(form + ": seven figures, the five of today's and orphans and no home", vitals.size() == 7
                     && vitals.get(5).label().equals("ORPHANS") && vitals.get(6).label().equals("NO HOME"), vitals.toString());
-            List<String> words = wide ? b.words() : b.figureWords();
-            boolean every = true;
-            for (PanelBench.Vital v : vitals) every &= words.stream().anyMatch(w -> w.startsWith(v.label())) && words.contains(v.value());
-            check(form + ": each figure is on the page with its label and the model's figure", every, words.toString());
+            List<String> words = b.words();
 
-            // GOING SHORT: the model's figure and verdict, a note that fits its cell, the split in its tooltip.
+            // THE HEAD (UX20): the head count and four companions, each the model's own figure.
+            double outsideFamily = families.getOutsideAdults() + families.getOutsideDependantsTotal() + families.getOrphansTotal();
+            String[][] head = {
+                {"LIVING HERE", PanelBench.people(pm.getPopulation()), "PopulationManager.getPopulation()", null},
+                {"WORKING AGE", PanelBench.people(cohorts.workingAge()), "PopulationCohorts.workingAge()", String.format("%.0f%%", cohorts.workingAge() / cohorts.total() * 100)},
+                {"HOUSEHOLDS", PanelBench.people(families.totalHouseholds()), "FamilyModel.totalHouseholds()", String.format("%.2f a home", families.averageHouseholdSize())},
+                {"EACH 100 WORKING", String.format("carry %.0f", cohorts.dependencyRatio()), "PopulationCohorts.dependencyRatio()", null},
+                {"LIVE OUTSIDE A FAMILY", PanelBench.people(outsideFamily),
+                    "the sum of FamilyModel.getOutsideAdults(), getOutsideDependantsTotal() and getOrphansTotal(): the model has no total", null}};
+            for (String[] h : head) {
+                check(form + ": the head's " + h[0] + " is " + h[1] + ", " + h[2] + (h[3] == null ? "" : ", its note " + h[3]),
+                        h[1].equals(after(words, h[0])) && (h[3] == null || h[3].equals(after(words, h[1]))), String.valueOf(after(words, h[0])));
+            }
+            String livingStyle = String.join(" ", b.stylesOf(vital(vitals, "LIVING HERE").value()));
+            check(form + ": living here is the head's count in the head's colour, never red", livingStyle.contains(Palette.TEXT_HEAD) && !livingStyle.contains(bad), livingStyle);
+
+            // The seven's figures, where the page holds them: LIVING HERE in the head, SPARE HOMES, ORPHANS and NO HOME as tiles. OUT OF WORK, OFF SICK and
+            // GOING SHORT are an alarm's figure only while the page raises that alarm (asserted against their getters below).
+            boolean held = true;
+            StringBuilder lost = new StringBuilder();
+            for (PanelBench.Vital v : vitals) {
+                String place = switch (v.label()) {
+                    case "LIVING HERE" -> "LIVING HERE";
+                    case "ORPHANS" -> "Orphans";
+                    case "NO HOME" -> "No home";
+                    case "SPARE HOMES" -> "Spare";
+                    default -> null;
+                };
+                if (place == null) continue;
+                boolean has = v.value().equals(after(words, place));
+                held &= has;
+                if (!has) lost.append(place).append(" ").append(v.value()).append("; ");
+            }
+            check(form + ": each of the seven the page holds is on it with its label and the model's figure (living here, spare homes, orphans, no home)", held, lost + " " + words);
             PanelBench.Vital hungry = vital(vitals, "GOING SHORT");
-            check(form + ": going short is the model's hunger rate (" + hungry.value() + ") in the model's verdict", hungry.value().equals(String.format("%.1f%%", bal.getHungerRate() * 100))
-                    && hungry.tone().equals(PanelBench.goingShortTone(bal.getHungerRate())), hungry.toString());
-            check(form + ": ...its note is short and its tooltip has the split in full", hungry.note().length() <= 36 && !hungry.note().contains("of what was asked")
-                    && hungry.tip().contains(b.goingShortWords()) && words.contains(hungry.note()), hungry.note() + " | " + hungry.tip());
-
-            // LIVING HERE is a head count: never red.
-            PanelBench.Vital here = vital(vitals, "LIVING HERE");
-            check(form + ": living here is in the head's colour, never red", here.tone().equals(Palette.TEXT_HEAD) && !here.tone().equals(bad)
-                    && (wide || (b.valueStyle("LIVING HERE") != null && b.valueStyle("LIVING HERE").contains(Palette.TEXT_HEAD))), here.toString());
-
-            // ORPHANS: the count, bad from half a person, and what they ate at the sale, the row Household money shows.
             PanelBench.Vital orph = vital(vitals, "ORPHANS");
-            check(form + ": orphans is the model's count in the bad tone, and its note is the Household money row's words (" + fed[0] + ")",
-                    orph.value().equals(PanelBench.people(orphans)) && orph.tone().equals(orphans >= .5 ? bad : Palette.TEXT_HEAD) && orph.note().equals(fed[0])
-                    && words.contains(fed[0]), orph.toString());
-            check(form + ": ...its tooltip says what is true: the voucher feeds them, and they get sick and die as the unhoused do (the model's two constants)",
-                    orph.tip().equals(b.orphansTip()) && orph.tip().contains(fed[1]) && orph.tip().contains(String.format("%.1f", Unemployment.UNHOUSED_SICKNESS))
-                    && orph.tip().contains(String.format("%.1f", Unemployment.UNHOUSED_MORTALITY)) && !orph.tip().contains("Nobody feeds"), orph.tip());
-            PanelBench.Vital homeless = vital(vitals, "NO HOME");
-            check(form + ": no home is the model's unhoused, bad from half a person, and its tooltip has the two constants", homeless.value().equals(PanelBench.people(unhoused))
-                    && homeless.tone().equals(unhoused >= .5 ? bad : Palette.TEXT_HEAD) && homeless.tip().equals(b.unhousedTip())
-                    && homeless.tip().contains(String.format("%.1f", Unemployment.UNHOUSED_MORTALITY)), homeless.toString());
+            check(form + ": ...the orphans' tile says the model's count (FamilyModel.getOrphansTotal(), " + orph.value() + "), in the bad tone while any is counted",
+                    orph.value().equals(PanelBench.people(orphans)) && orph.value().equals(after(words, "Orphans")) && orph.tone().equals(orphans >= .5 ? bad : Palette.TEXT_HEAD), orph.toString());
 
-            // The red box that said nobody feeds the orphans is gone, and no word of it is left.
-            check(form + ": no \"Nobody feeds\" and no alert that the orphans go hungry", !b.says("Nobody feeds") && !b.says("go hungry, get sick and die"), b.words().toString());
-            check(form + ": the sentence about the care rings' build action is gone", !b.says("click one to build for it"));
-
-            // WHY PEOPLE COME: every figure the bridge holds, and the bar against the draw.
-            check("fixture: the month's draw has been struck", b.drawStruck());
-            List<String> figures = b.bridgeFigures();
-            boolean all = true;
-            for (String f : figures) all &= b.says(f);
-            check(form + ": why people come says each figure of the model's bridge " + figures, all && b.says(" living here against the draw · ") && b.says("a city this good draws"), b.words().toString());
-            if (wide) {
-                for (String chip : List.of("rent and crime ×", "senior care ×", "rent ×", "crime ×", "jobs ", "room for ")) {
-                    check(form + ": the formula \"" + chip + "...\" is " + Palette.SIZE_LABEL + " px or more", b.leastType(chip) >= Palette.SIZE_LABEL, String.valueOf(b.leastType(chip)));
+            // THE ALARMS: the worst ones, each with its figure, its words and its door; "Nothing needs you here" when none.
+            List<PanelBench.AlarmFacts> alarms = b.alarms();
+            int drawn = Math.min(3, alarms.size());
+            boolean sorted = true;
+            for (int i = 1; i < alarms.size(); i++) sorted &= alarms.get(i - 1).level() >= alarms.get(i).level();
+            check("fixture: the town has alarms (" + alarms.stream().map(PanelBench.AlarmFacts::kind).toList() + ")", alarms.size() >= 3, alarms.toString());
+            check(form + ": the alarms stand worst first, red before amber", sorted, alarms.toString());
+            boolean shown = true, iconed = true;
+            StringBuilder missing = new StringBuilder();
+            for (int i = 0; i < alarms.size(); i++) {
+                PanelBench.AlarmFacts a = alarms.get(i);
+                boolean on = words.contains(a.figure()) && words.contains(a.line()) && words.stream().anyMatch(w -> w.startsWith(doorWords(a.door())));
+                if (i < drawn) {
+                    shown &= on;
+                    iconed &= b.iconsBeside(a.line(), false).contains(a.icon());
+                    if (!on) missing.append(a.kind()).append("; ");
+                } else {
+                    shown &= a.level() <= alarms.get(drawn - 1).level() && !words.contains(a.line());
+                    if (words.contains(a.line())) missing.append("beyond the three: ").append(a.kind()).append("; ");
                 }
-            } else {
-                check(form + ": the formula stands as lines: jobs, rent and crime, room for, senior care, rent, crime, the draw", b.says("people each × ¾") && b.says("rent and crime")
-                        && b.says("room for ") && b.says("senior care") && b.says("= a city this good draws"), b.words().toString());
+            }
+            check(form + ": the page draws the worst " + drawn + " of the town's " + alarms.size() + " alarms, each with its figure, its words and its door, and no other", shown, missing + " " + words);
+            check(form + ": ...each alarm has its icon", iconed, alarms.toString());
+            check(form + ": ...and with an alarm standing the page does not say \"" + NOTHING_NEEDS + "\"", alarms.isEmpty() == words.contains(NOTHING_NEEDS), words.toString());
+            boolean figures = true;
+            StringBuilder wrong = new StringBuilder();
+            for (PanelBench.AlarmFacts a : alarms) {
+                String model = switch (a.kind()) {
+                    case "orphans" -> PanelBench.people(orphans);
+                    case "nohome" -> PanelBench.people(unhoused);
+                    case "hunger" -> String.format("%.1f%%", bal.getHungerRate() * 100);
+                    case "sick" -> String.format("%.1f%%", g.getHealth().getSickRate() * 100);
+                    case "idle" -> a.line().startsWith("out of work") ? String.format("%.1f%%", pm.getUnemploymentRate() * 100) : PanelBench.people(unfilled);
+                    default -> a.figure();
+                };
+                if (!a.figure().equals(model)) { figures = false; wrong.append(a.kind()).append(" ").append(a.figure()).append(" not ").append(model).append("; "); }
+            }
+            check(form + ": every alarm's figure is the model's: orphans FamilyModel.getOrphansTotal(), no home the unhoused, hunger HouseholdBalance.getHungerRate(), sick Health.getSickRate(), idle PopulationManager.getUnemploymentRate() or the posts' vacancies",
+                    figures, wrong.toString());
+            PanelBench.AlarmFacts orphanAlarm = alarms.stream().filter(a -> a.kind().equals("orphans")).findFirst().orElse(null);
+            check(form + ": the orphans' alarm is amber and says what they got at the sale, in the mockup's word \"fed\" for the Household money row's \"got\" (" + fed[0] + ")",
+                    orphanAlarm != null && orphanAlarm.tone().equals(Palette.WARN) && orphanAlarm.line().endsWith(fed[0].replaceFirst("^got ", "fed ")) && !orphanAlarm.line().contains("Nobody feeds"),
+                    String.valueOf(orphanAlarm));
+            PanelBench.AlarmFacts hungerAlarm = alarms.stream().filter(a -> a.kind().equals("hunger")).findFirst().orElse(null);
+            check(form + ": going short is an alarm only while amber or red (" + hungry.tone() + "), with the short note (36 characters or fewer) under it",
+                    (hungerAlarm != null) == (bal.isHungerMeasured() && bal.getHungryPeople() >= .5 && (hungry.tone().equals(Palette.WARN) || hungry.tone().equals(bad)))
+                    && (hungerAlarm == null || hungerAlarm.why().equals(hungry.note()) && hungry.note().length() <= 36), String.valueOf(hungerAlarm) + " " + hungry);
+
+            // The doors of the alarms drawn land where they mend.
+            String before = b.frame.screen();
+            for (int i = 0; i < drawn; i++) {
+                PanelBench.AlarmFacts a = alarms.get(i);
+                if (a.door().equals("books")) continue;
+                String door = doorWords(a.door());
+                boolean lands = door(form, wide, door, () -> {
+                    try {
+                        return switch (a.door()) {
+                            case "schools" -> "Education".equals(b.servicesAt()[1]) && PanelBench.overviewPage().equals(b.servicesAt()[2]);
+                            case "death" -> "Health".equals(b.servicesAt()[1]) && "Death care".equals(b.servicesAt()[2]);
+                            case "health" -> "Health".equals(b.servicesAt()[1]) && PanelBench.overviewPage().equals(b.servicesAt()[2]);
+                            default -> a.door().startsWith("who:") ? b.openKey().startsWith("OUT:") : !before.equals(b.frame.screen());
+                        };
+                    } catch (Exception e) {
+                        throw new IllegalStateException(e);
+                    }
+                });
+                check(form + ": the " + a.kind() + " alarm's door \"" + door + "\" lands where it mends", lands, b.frame.screen() + " " + a.door());
             }
 
-            // The care: Services' own rings, the model's figures, the one build action.
-            for (String[] ring : b.careRings()) {
-                check(form + ": " + ring[0] + " says the ring Services says (" + ring[1] + ")", b.says(ring[0]) && b.words().contains(ring[1]), b.words().toString());
+            // The groups: each headed by its icon, in the page's order (the panel), the care last.
+            for (String[] grp : GROUPS) {
+                check(form + ": the group " + grp[0] + " is headed by its icon", b.iconsBeside(grp[0], false).contains(grp[1]), b.iconsBeside(grp[0], false).toString());
             }
-            for (CareType care : new CareType[] {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
-                String ring = CityNeeds.least(needs(), n -> n.kind() == CityNeeds.Kind.CARE && n.care() == care).met().figure();
-                check(form + ": " + care.getLabel() + "'s ring is the model's served figure (" + ring + ")", b.words().contains(ring));
-            }
-            check(form + ": the care's build buttons all say \"" + PanelBench.buildFor() + "\", one to a ring and one for the homes", b.buildButtons().size() >= 5, b.buildButtons().toString());
-            build(form);
-            held(form);
-            peopleBelow(wide);
+            check(form + ": ...and the care line by Health's", b.iconsBeside("Care", false).contains(Icons.HEALTH), b.iconsBeside("Care", false).toString());
             if (!wide) {
-                // The order: who lives here, this month, why people come, the care, then the rest.
-                double[] at = {b.downPage("LIVING HERE"), b.downPage("WHO LIVES HERE"), b.downPage("THIS MONTH"), b.downPage("WHY PEOPLE COME"),
-                        b.downPage("CARE"), b.downPage("HOMES AND HOUSEHOLDS"), b.downPage("OUTSIDE THE FAMILIES"), b.downPage("is there work, and who can do it")};
-                boolean ordered = at[0] >= 0;
-                for (int i = 1; i < at.length; i++) ordered &= at[i] > at[i - 1];
-                check(form + ": figures, who lives here, this month, why people come, care, homes, outside, work, in that order", ordered, java.util.Arrays.toString(at));
+                List<Double> at = new ArrayList<>();
+                at.add(b.downPage("LIVING HERE"));
+                at.add(alarms.isEmpty() ? b.downPage(NOTHING_NEEDS) : b.downPage(alarms.get(0).line()));
+                for (String[] grp : GROUPS) at.add(grp[0].equals("WORK") ? b.downPageAll("WORK").get(0) : b.downPage(grp[0]));
+                at.add(b.downPageAll("Care").get(0));
+                boolean ordered = at.get(0) >= 0;
+                for (int i = 1; i < at.size(); i++) ordered &= at.get(i) > at.get(i - 1);
+                check(form + ": head, alarms, who lives here, this month, why they come, homes and households, work, outside the families, then the care line, in that order", ordered, at.toString());
                 check(form + ": the head is the two tabs", b.says("People") && b.says("Household money"));
             }
+
+            // The care is one line: the four rings' figures, Services' own (ServicesScreen.careWords), and the door to Services > Health.
+            List<String[]> rings = b.careRings();
+            String line = "general " + rings.get(0)[1] + " · childcare " + rings.get(1)[1] + " · senior " + rings.get(2)[1] + " · death " + rings.get(3)[1];
+            check(form + ": the care line says the four rings Services says (" + line + ")", b.says(line), words.toString());
+            String[] careWord = {"general", "childcare", "senior"};
+            CareType[] careKind = {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR};
+            for (int i = 0; i < 3; i++) {
+                final CareType care = careKind[i];
+                String ring = CityNeeds.least(needs(), n -> n.kind() == CityNeeds.Kind.CARE && n.care() == care).met().figure();
+                check(form + ": " + care.getLabel() + "'s ring is the model's served figure (" + ring + "), in the care line", b.says(careWord[i] + " " + ring));
+            }
+            check(form + ": the care line's door \"Services › Health\" opens Services' Health overview", door(form, wide, "Services › Health ›",
+                    () -> { try { return "Health".equals(b.servicesAt()[1]) && PanelBench.overviewPage().equals(b.servicesAt()[2]); } catch (Exception e) { throw new IllegalStateException(e); } }));
+            long homesAlarms = alarms.stream().limit(drawn).filter(a -> a.door().equals("build")).count();
+            check(form + ": the page's one build button is the homes alarm's (the care rings' went to Services > Health): " + homesAlarms + ", saying \"" + PanelBench.buildFor() + "\"",
+                    b.buildButtons().size() == homesAlarms, b.buildButtons().toString());
+            build(form);
+            held(form);
+
+            // WHY THEY COME: every figure the bridge holds, in three rows.
+            check("fixture: the month's draw has been struck", b.drawStruck());
+            List<String> figures2 = b.bridgeFigures();
+            boolean all = true;
+            for (String f : figures2) all &= b.says(f);
+            check(form + ": why they come says each figure of the model's bridge " + figures2 + ", the draw against the people living here, and how big a town this good draws",
+                    all && b.says("against " + vital(vitals, "LIVING HERE").value() + " living here") && b.says("The draw") && b.says("a town this good draws"), b.words().toString());
+            if (wide) {
+                for (String chip : List.of("rent and crime ×", "senior care ×", "jobs ", "room for ")) {
+                    check(form + ": the formula \"" + chip + "...\" is " + Palette.SIZE_LABEL + " px or more", b.leastType(chip) >= Palette.SIZE_LABEL, String.valueOf(b.leastType(chip)));
+                }
+                check(form + ": \"senior care ×\" says \"rent ×\" and \"crime ×\" after it, in the same label (its two bare chips are in the label)", b.says("senior care ×") && b.says(" · rent ×") && b.says(" · crime ×"));
+            } else {
+                check(form + ": the formula stands as rows: jobs and their people, rent and crime, room for, senior care, the draw", b.says(" people · ¾") && b.says("rent and crime")
+                        && b.says("room for ") && b.says("senior care") && b.says("The draw"), b.words().toString());
+            }
+            peopleBelow(wide);
             if (wide) b.frame.key(KeyCode.ESCAPE);
         }
+
+        // "light the homes on the map" lights exactly the buildings with a housing recipe, and its legend leads back to People.
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? "people wide" : "people";
+            b.open("people");
+            if (wide) b.wide();
+            b.pressStarting("light the homes on the map");
+            MapBuildings.Lit lit = b.litNow();
+            StringBuilder stray = new StringBuilder();
+            int housing = 0;
+            for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
+                boolean has = t.getHousingRecipe() != null;
+                if (has && g.getBuildingManager().getQuantity(t.getId()) > 0) housing++;
+                boolean isLit = lit != null && lit.has(t.getId());
+                if ((isLit && !has) || (has && g.getBuildingManager().getQuantity(t.getId()) > 0 && !isLit)) stray.append(t.getId()).append("; ");
+            }
+            check(form + ": \"light the homes on the map\" lights exactly the buildings with a housing recipe (" + housing + " kinds stand), nothing else", lit != null && housing > 0 && stray.length() == 0, stray + " " + lit);
+            check(form + ": ...and its legend leads back to People", b.legendWords().stream().anyMatch(w -> w.contains("People")), b.legendWords().toString());
+            b.open("people");
+        }
+
+        // The EI line's door is the EI dial on Policy > Promises > Out of work.
+        b.open("people");
+        check("people: the EI dial's door opens Policy > Promises > Out of work", door("people", false, "the EI dial", () -> {
+            try { return b.policyAt()[0].contains("Policy") && "Promises".equals(b.policyAt()[1]) && "Out of work".equals(b.policyAt()[2]); } catch (Exception e) { throw new IllegalStateException(e); }
+        }));
 
         // The words about the orphans are the same on Household money: the row it ranks them by.
         b.open("people-household");
         check("household money: says what the orphans got at the sale, in the page's words (" + fed[0] + ") and the voucher (" + fed[1] + "), as People's figure does", b.says("Orphans") && b.says(fed[0]) && b.says(fed[1]), b.words().toString());
         b.open("people");
 
-        // A full cemetery is a warning here too: the ring in the ground's tone, said so, an alert of its own.
+        // WIDE'S FOLDS: today's cards stand behind "details", shut, and open as they were.
+        b.open("people");
+        b.wide();
+        int shut = b.words().size();
+        for (String fold : List.of("who", "month", "why", "homes", "work", "outside", "vitals")) {
+            b.foldPeople("today-" + fold, true);
+            int open = b.words().size();
+            check("people wide: the fold today-" + fold + " opens today's card (" + shut + " words, now " + open + ")", open > shut, b.words().toString());
+            shut = open;
+        }
+        List<String> everything = b.words();
+        List<PanelBench.Vital> sevens = b.vitals();
+        boolean every = true;
+        for (PanelBench.Vital v : sevens) every &= everything.stream().anyMatch(w -> w.startsWith(v.label())) && everything.contains(v.value());
+        check("people wide: each of the seven figures is on the page with its label and the model's figure, in the fold today-vitals", every, everything.toString());
+        List<Double> one = b.downPageAll("details ▸  the skill ladder as a table"), two = b.downPageAll("details ▸  the licensed professions"), three = b.downPageAll("details ▸  every post in the city");
+        check("people wide: the three tables' links stand on one line, in the fold today-work", one.size() == 1 && two.size() == 1 && three.size() == 1
+                && Math.abs(one.get(0) - two.get(0)) <= 3 && Math.abs(one.get(0) - three.get(0)) <= 3, one + " " + two + " " + three);
+        for (String chip : List.of("rent ×", "crime ×")) {
+            check("people wide: the formula \"" + chip + "...\" is " + Palette.SIZE_LABEL + " px or more, in the fold today-why", b.leastType(chip) >= Palette.SIZE_LABEL, String.valueOf(b.leastType(chip)));
+        }
+        StringBuilder poolSmall = new StringBuilder();
+        for (String start : b.poolSmallWords()) {
+            if (start.isEmpty()) continue;
+            double size = b.leastType(start);
+            if (size < Palette.SIZE_BODY) poolSmall.append('"').append(start).append("\" ").append(size).append("; ");
+        }
+        check("people wide: the pool's small lines are " + Palette.SIZE_BODY + " px or more, in the fold today-outside", poolSmall.length() == 0 && !b.poolSmallWords().isEmpty(), poolSmall.toString());
+        held("people wide with every fold open");
+        b.frame.key(KeyCode.ESCAPE);
+
+        // A full cemetery is a warning here too: an alarm in the ground's tone, and the care line says death full.
         Healthcare hc = g.getHealthcare();
         int cares = CareType.values().length;
         double[] none = new double[cares];
@@ -1529,13 +1715,39 @@ public class PanelPagesCheck {
             String form = wide ? "people wide" : "people";
             b.open("people");
             if (wide) b.wide();
-            check(form + ": a full cemetery is the ground's warning tone in the ring, and says every plot is taken, and the alert says the ground is full",
-                    deathRingFull(b.deathCard()) && java.util.Collections.frequency(b.words(), "full") >= 2 && b.says(PanelBench.groundFullWords())
-                    && b.words().stream().anyMatch(w -> w.toLowerCase().contains("the ground is full")) && !b.says("every funeral has a place"), b.words().toString());
-            String alert = b.alertStyle(GROUND_ALERT);
-            check(form + ": ...the alert is the warning's colour, as the ring is, while all of the dead are dealt with", hc.getDeathCareRatio() == 1 && alert != null
-                    && alert.contains(Palette.WARN) && !alert.contains(Palette.BAD), String.valueOf(alert));
+            List<PanelBench.AlarmFacts> al = b.alarms();
+            int at = -1;
+            for (int i = 0; i < al.size(); i++) if (al.get(i).kind().equals("ground")) at = i;
+            PanelBench.AlarmFacts ground = at < 0 ? null : al.get(at);
+            check(form + ": a full cemetery is an alarm in the ground's warning tone (Services' groundFullTone), \"Full\", saying every plot is taken and the ground is full",
+                    ground != null && ground.tone().equals(b.groundFullTone()) && ground.figure().equals("Full") && ground.line().contains("every burial plot is taken")
+                    && ground.line().contains("the ground is full") && ground.door().equals("death"), String.valueOf(ground));
+            check(form + ": ...it is one of the worst three only while fewer than three worse alarms stand (it is number " + (at + 1) + " of " + al.size() + ")",
+                    ground != null && b.says(ground.line()) == (at < 3), String.valueOf(ground));
+            check(form + ": ...the care line says death full, as the ring did, and the warning's colour is the ground's while all of the dead are dealt with",
+                    b.says("death " + b.careRings().get(3)[1]) && b.careRings().get(3)[1].equals("full") && hc.getDeathCareRatio() == 1 && ground != null && ground.tone().equals(Palette.WARN)
+                    && (at >= 3 || b.stylesOf(ground.figure()).stream().anyMatch(s -> s.contains(Palette.WARN) && !s.contains(bad))), b.careRings().toString());
             held(form + " with a full ground");
+            if (wide) b.frame.key(KeyCode.ESCAPE);
+        }
+
+        // THE ALARMS' ORDER, on a city with a red alarm and amber ones (the 1900 city, founded): red before amber, the worst three drawn, "Nothing needs you here" not said.
+        // (No city of this check has none: the line is asserted for the rule, with an alarm standing, here and above.)
+        fresh(files -> LongPlaytest.probeCity(files, null));
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? "people wide" : "people";
+            b.open("people");
+            if (wide) b.wide();
+            List<PanelBench.AlarmFacts> early = b.alarms();
+            List<String> page = b.words();
+            check("fixture: the 1900 city has a red alarm and amber ones (" + early.stream().map(a -> a.kind() + a.level()).toList() + ")",
+                    early.stream().anyMatch(a -> a.level() == 2) && early.stream().anyMatch(a -> a.level() == 1) && early.size() >= 3, early.toString());
+            boolean order = true, topThree = true;
+            for (int i = 1; i < early.size(); i++) order &= early.get(i - 1).level() >= early.get(i).level();
+            for (int i = 0; i < early.size(); i++) topThree &= (page.contains(early.get(i).line()) && page.contains(early.get(i).figure())) == (i < 3);
+            check(form + ": in the 1900 city the alarms stand worst first (a red one before the amber) and the page draws the worst three, no other", order && topThree, early + " " + page);
+            check(form + ": ...with an alarm standing the page does not say \"" + NOTHING_NEEDS + "\"", !page.contains(NOTHING_NEEDS), page.toString());
             if (wide) b.frame.key(KeyCode.ESCAPE);
         }
     }
@@ -1557,28 +1769,212 @@ public class PanelPagesCheck {
         return new int[] {kinds, shortKinds};
     }
 
+    /** The tiers the matrix draws as columns, by index: those with earners or households, and any a retired household retired from. */
+    static List<Integer> matrixTiers() {
+        HouseholdAccounts hh = g.getHouseholds();
+        List<Integer> out = new ArrayList<>();
+        for (int t = 0; t < HouseholdAccounts.RETIRED; t++) {
+            if (hh.wagePerEarner(g.getFamilies(), PayTier.values()[t]) > 0 || hh.getRowHouseholds(t) >= .5) { out.add(t); continue; }
+            for (FamilyStructure shape : FamilyStructure.values()) {
+                Household c = shape.isRetired() ? g.getHouseholdBalance().cell(shape, PayTier.values()[t]) : null;
+                if (c != null && c.households() >= .5) { out.add(t); break; }
+            }
+        }
+        return out;
+    }
+
+    /** The labels of the nodes a household's flow (HouseholdFlow.of) or a tier's (HouseholdFlow.ofTier) draws, by the cell's key. */
+    static List<String> flowLabels(String key) {
+        HouseholdAccounts hh = g.getHouseholds();
+        Sankey flow;
+        if (key.startsWith("tier:")) {
+            flow = HouseholdFlow.ofTier(hh, Integer.parseInt(key.substring(5)));
+        } else {
+            String[] p = key.split(":");
+            flow = HouseholdFlow.of(hh, g.getFamilies(), FamilyStructure.valueOf(p[1]), PayTier.values()[Integer.parseInt(p[0])]);
+        }
+        List<String> out = new ArrayList<>();
+        for (Sankey.Node n : flow.nodes()) if (flow.drawn(n.key())) out.add(n.label());
+        return out;
+    }
+
+    /** The seven fee parts of a statement, by the line each is printed as, from HouseholdAccounts.feePartsFor(); the care and school fees are always a line, the others when they cost anything. */
+    static List<Object[]> feeLines(HouseholdAccounts.FeeParts f) {
+        return List.of(new Object[] {"Fuel for the drive to work", f.fuel(), false}, new Object[] {"Transit fares", f.fares(), false},
+            new Object[] {"Healthcare and school fees", f.careAndSchool(), true}, new Object[] {"Bank fees", f.bankFees(), false},
+            new Object[] {"Interest on what they owe", f.interest(), false}, new Object[] {"Lamp oil and coal for the home", f.homeFuel(), false},
+            new Object[] {"Parking bays they lease", f.parking(), false});
+    }
+
+    /** What a household's statement half must say of the model's HouseholdAccounts.statementFor() and feePartsFor(): every line's name and figure, the seven fee parts and what is left. */
+    static List<String> statementExpect(String key) throws Exception {
+        String[] p = key.split(":");
+        AdultStage stage = p.length == 3 ? AdultStage.valueOf(p[2]) : AdultStage.ESTABLISHED;
+        FamilyStructure shape = FamilyStructure.valueOf(p[1]);
+        PayTier tier = PayTier.values()[Integer.parseInt(p[0])];
+        HouseholdAccounts hh = g.getHouseholds();
+        HouseholdAccounts.Statement s = hh.statementFor(g.getFamilies(), shape, tier, stage);
+        List<String> out = new ArrayList<>(List.of("What comes in", "Wage tax at"));
+        double income = Money.toDollars(s.income()), taxAll = Money.toDollars(s.tax());
+        double pension = RetiredHousehold.pensionersIn(shape) * Money.toDollars(hh.getPensionPerSenior());
+        if (shape.earners() > 0) out.add(Money.tightMoney(income - pension));
+        if (pension > .005) out.add(Money.tightMoney(pension));
+        double rowTax = hh.getRowTax(tier.ordinal()), rowCont = hh.getRowContributions(tier.ordinal());
+        double split = rowTax + rowCont > 0 ? rowTax / (rowTax + rowCont) : 1;
+        out.add(b.costWords(taxAll * split));
+        if (taxAll * (1 - split) > .005) out.add(b.costWords(taxAll * (1 - split)));
+        out.addAll(List.of("Take-home", Money.tightMoney(income - taxAll), "What the month costs", "Rent", b.costWords(Money.toDollars(s.rent())),
+                "The shopping basket", b.costWords(Money.toDollars(s.shopping()))));
+        for (Object[] line : feeLines(hh.feePartsFor(shape, tier))) {
+            double part = (double) line[1];
+            if (part > .005 || (boolean) line[2]) out.addAll(List.of((String) line[0], b.costWords(Money.toDollars(part))));
+        }
+        out.addAll(List.of(s.left() < 0 ? "Short by" : "Left over", Money.tightMoney(Money.toDollars(s.left()))));
+        return out;
+    }
+
+    /** The cell's row and column in the matrix grid for a family cell (its stage, shape and tier), from the rows as drawn: {line, column}, or null. */
+    static int[] cellAt(List<PanelBench.MatrixRow> rows, List<Integer> tiers, AdultStage stage, FamilyStructure shape, int tier, boolean wide) {
+        boolean in = false;
+        for (PanelBench.MatrixRow r : rows) {
+            if (r.band()) { in = r.name().equalsIgnoreCase(stage.getLabel()); continue; }
+            if (in && r.name().equals(PanelBench.matrixShapeName(shape, wide))) return new int[] {r.line(), tiers.indexOf(tier) + 1};
+        }
+        return null;
+    }
+
+    /** The families' cells and the retired's of the matrix against the model, in the view the page is in (left over, or months of cover). */
+    static void matrixCells(String form, boolean wide, boolean cover) throws Exception {
+        HouseholdAccounts hh = g.getHouseholds();
+        HouseholdBalance bal = g.getHouseholdBalance();
+        FamilyModel families = g.getFamilies();
+        List<Integer> tiers = matrixTiers();
+        List<PanelBench.MatrixRow> rows = b.matrixRows();
+        String view = cover ? "months of cover (HouseholdBalance.monthsOfCover(...stage))" : "the month left over (HouseholdAccounts.statementFor(...stage).left())";
+        // The rows by band, in the page's order.
+        java.util.Map<String, List<PanelBench.MatrixRow>> bands = new java.util.LinkedHashMap<>();
+        PanelBench.MatrixRow foot = null;
+        String band = "";
+        for (PanelBench.MatrixRow r : rows) {
+            if (r.band()) { band = r.name().toUpperCase(); bands.put(band, new ArrayList<>()); continue; }
+            if (r.name().equals("every household")) { foot = r; band = ""; continue; }
+            bands.computeIfAbsent(band, k -> new ArrayList<>()).add(r);
+        }
+        for (AdultStage stage : AdultStage.values()) {
+            List<FamilyStructure> expected = new ArrayList<>();
+            for (FamilyStructure shape : FamilyStructure.values()) {
+                if (shape.isRetired() || !stage.forms(shape)) continue;
+                for (int t = 0; t < HouseholdAccounts.RETIRED; t++) {
+                    if (hh.statementFor(families, shape, PayTier.values()[t], stage).households() >= .5) { expected.add(shape); break; }
+                }
+            }
+            List<PanelBench.MatrixRow> got = bands.getOrDefault(stage.getLabel().toUpperCase(), List.of());
+            StringBuilder wrong = new StringBuilder();
+            boolean ok = got.size() == expected.size();
+            for (int i = 0; ok && i < expected.size(); i++) {
+                FamilyStructure shape = expected.get(i);
+                PanelBench.MatrixRow r = got.get(i);
+                if (!r.name().equals(PanelBench.matrixShapeName(shape, wide)) || !r.icons().contains(Icons.ofShape(shape))) { ok = false; wrong.append(shape).append(" row ").append(r.name()).append("; "); }
+                for (int c = 0; c < tiers.size() && c < r.cells().size(); c++) {
+                    PayTier tier = PayTier.values()[tiers.get(c)];
+                    HouseholdAccounts.Statement s = hh.statementFor(families, shape, tier, stage);
+                    String want = "";
+                    boolean red = false, green = false;
+                    if (s.households() >= .5) {
+                        if (cover) {
+                            double months = bal.monthsOfCover(families, hh, shape, tier, stage);
+                            want = Double.isNaN(months) ? "" : Double.isInfinite(months) ? "never short" : PanelBench.coverWords(months);
+                        } else {
+                            want = Money.tightMoney(Money.toDollars(s.left()));
+                            red = Money.toDollars(s.left()) <= -.005;
+                            green = Money.toDollars(s.left()) >= .005;
+                        }
+                    }
+                    String style = r.styles().get(c);
+                    boolean washed = !red && !green || style.contains(PanelBench.washOf(red));
+                    if (!want.equals(r.cells().get(c)) || !washed) { ok = false; wrong.append(shape).append("/").append(tier).append(" \"").append(r.cells().get(c)).append("\" not \"").append(want).append("\"; "); }
+                }
+            }
+            check(form + ": the " + stage.getLabel() + " band is each family shape of that stage with its icon, and every cell is " + view + ", blank where no household lives, red or green by the month"
+                    + (cover ? "" : "'s sign"), ok, wrong + " " + got.size() + " rows for " + expected.size());
+        }
+
+        // The "every household" row foots each column as the model's tier row says (getRowSaving over getRowHouseholds), blank under a tier nobody earns in and in the cover view.
+        StringBuilder footWrong = new StringBuilder();
+        int noEarners = 0;
+        for (int c = 0; foot != null && c < tiers.size(); c++) {
+            int t = tiers.get(c);
+            double homes = hh.getRowHouseholds(t);
+            boolean earns = hh.wagePerEarner(families, PayTier.values()[t]) > 0;
+            if (!earns) noEarners++;
+            String want = cover || homes < .5 || !earns ? "" : Money.tightMoney(Money.toDollars(hh.getRowSaving(t)) / homes);
+            if (!want.equals(foot.cells().get(c))) footWrong.append(hh.getRowLabel(t)).append(" \"").append(foot.cells().get(c)).append("\" not \"").append(want).append("\"; ");
+        }
+        check(form + ": the \"every household\" row, with its icon, " + (cover ? "says nothing in the cover view" : "foots each column as the model's tier row says (HouseholdAccounts.getRowSaving over getRowHouseholds)")
+                + ", and nothing, never $0, under a tier with no earners (" + noEarners + " here)", foot != null && foot.icons().contains(Icons.POPULATION) && footWrong.length() == 0, footWrong.toString());
+
+        // The retired, by the tier they retired from: cell(retiredShape, tier), the pension's month, with their count in the cell's tooltip.
+        List<FamilyStructure> retired = new ArrayList<>();
+        for (FamilyStructure shape : FamilyStructure.values()) {
+            if (!shape.isRetired()) continue;
+            for (int t : tiers) {
+                Household c = bal.cell(shape, PayTier.values()[t]);
+                if (c != null && c.households() >= .5) { retired.add(shape); break; }
+            }
+        }
+        List<PanelBench.MatrixRow> got = bands.getOrDefault("THE RETIRED", List.of());
+        StringBuilder rWrong = new StringBuilder();
+        boolean rOk = got.size() == retired.size() && !retired.isEmpty();
+        for (int i = 0; rOk && i < retired.size(); i++) {
+            FamilyStructure shape = retired.get(i);
+            PanelBench.MatrixRow r = got.get(i);
+            if (!r.name().equals(PanelBench.matrixShapeName(shape, wide)) || !r.icons().contains(Icons.ofShape(shape))) { rOk = false; rWrong.append(shape).append(" row ").append(r.name()).append("; "); }
+            for (int c = 0; c < tiers.size() && c < r.cells().size(); c++) {
+                PayTier tier = PayTier.values()[tiers.get(c)];
+                Household own = bal.cell(shape, tier);
+                String want = "", tip = "";
+                if (own != null && own.households() >= .5) {
+                    double months = bal.monthsOfCover(families, hh, shape, tier);
+                    String words = Double.isInfinite(months) ? "never short" : PanelBench.coverWords(months);
+                    want = cover ? (words == null ? "" : words) : Money.tightMoney(Money.toDollars(hh.statementFor(families, shape, PayTier.values()[0]).left()));
+                    tip = PanelBench.people(own.households()) + " of them";
+                }
+                if (!want.equals(r.cells().get(c)) || !r.tips().get(c).contains(tip)) { rOk = false; rWrong.append(shape).append("/").append(tier).append(" \"").append(r.cells().get(c)).append("\" not \"").append(want).append("\"; "); }
+            }
+        }
+        check(form + ": the retired are one row to a shape, each cell cell(retiredShape, tier) with " + (cover ? "its months of cover" : "the pension's month (statementFor(shape, the first tier).left())")
+                + " and its count in the tooltip, blank where none retired from that tier", rOk, rWrong + " " + got.size() + " rows for " + retired.size());
+    }
+
     static void household() throws Exception {
         out.println("--- 12. Household money ---");
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         HouseholdAccounts hh = g.getHouseholds();
         HouseholdBalance bal = g.getHouseholdBalance();
+        FamilyModel families = g.getFamilies();
         int body = Palette.SIZE_BODY, label = Palette.SIZE_LABEL;
         List<String> retiredKeys = new ArrayList<>(), outsideKeys = new ArrayList<>();
         for (String[] o : b.others()) (o[4].equals("retired") ? retiredKeys : outsideKeys).add(o[3]);
-        List<String> families = b.familyCells();
-        check("fixture: the town has working households, retired rows and rows outside the families", families.size() >= 3 && !retiredKeys.isEmpty() && !outsideKeys.isEmpty(),
-                families.size() + " " + retiredKeys + " " + outsideKeys);
+        List<String> famCells = b.familyCells();
+        check("fixture: the town has working households, retired rows and rows outside the families", famCells.size() >= 3 && !retiredKeys.isEmpty() && !outsideKeys.isEmpty(),
+                famCells.size() + " " + retiredKeys + " " + outsideKeys);
         PanelBench.Said said = b.said();
         check("fixture: some kind outside the families goes hungry or lives on savings, and a pay tier has no earners", !said.hungry().isEmpty() && !said.savings().isEmpty()
                 && b.noEarners() != null, said.hungry() + " " + said.savings() + " " + b.noEarners());
+
+        // The Icons guard, without the page: every shape and every tier has an icon.
+        StringBuilder noShape = new StringBuilder(), noTier = new StringBuilder();
+        for (FamilyStructure shape : FamilyStructure.values()) if (Icons.ofShape(shape) == null || Icons.ofShape(shape).isEmpty()) noShape.append(shape).append(' ');
+        for (PayTier tier : PayTier.values()) if (Icons.ofTier(tier) == null || Icons.ofTier(tier).isEmpty()) noTier.append(tier).append(' ');
+        check("icons: every FamilyStructure value has a non-null, non-empty icon from Icons.ofShape", noShape.length() == 0, noShape.toString());
+        check("icons: every PayTier value has a non-null, non-empty icon from Icons.ofTier", noTier.length() == 0, noTier.toString());
 
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? "household money wide" : "household money";
             b.open("people-household");
             if (wide) b.wide();
             b.openCell("");
-            b.foldWho(false);
-            List<String> words = wide ? b.words() : b.figureWords();
+            List<String> words = b.words();
 
             // The head: People, then Household money; no arrows. In the panel the open tab is marked.
             List<Double> people = b.chipsAcross("People"), money = b.chipsAcross("Household money");
@@ -1589,30 +1985,34 @@ public class PanelPagesCheck {
                         && b.stylesOf("People").stream().noneMatch(s -> s.contains("-fx-border-color: " + Palette.PEOPLE)), b.stylesOf("Household money") + " " + b.stylesOf("People"));
             }
 
-            // The five figures are the model's.
+            // The five cells the model holds (moneyCells), and the head the page draws from them (going short, without enough, the retired, they keep, rent takes).
             List<PanelBench.Vital> vitals = b.moneyVitals();
             int[] kinds = workingKinds();
             String[][] model = {{"THEY KEEP", String.format("%.1f%%", hh.getSavingRate() * 100)}, {"RENT TAKES", String.format("%.0f%%", hh.getRentBurden() * 100)},
                 {"GOING SHORT", String.format("%.1f%%", bal.getHungerRate() * 100)}, {"INCOME PER RESIDENT", Money.tightMoney(Money.toDollars(hh.getIncomePerResident()))},
                 {"WITHOUT ENOUGH", kinds[1] + " of " + kinds[0]}};
-            boolean five = vitals.size() == 5, every = true;
-            StringBuilder absent = new StringBuilder();
-            for (int i = 0; five && i < 5; i++) {
-                five &= vitals.get(i).label().equals(model[i][0]) && vitals.get(i).value().equals(model[i][1]);
-                final int at = i;
-                boolean there = words.stream().anyMatch(w -> w.startsWith(model[at][0])) && words.contains(model[at][1]);
-                every &= there;
-                if (!there) absent.append(model[i][0]).append("; ");
-            }
+            boolean five = vitals.size() == 5;
+            for (int i = 0; five && i < 5; i++) five &= vitals.get(i).label().equals(model[i][0]) && vitals.get(i).value().equals(model[i][1]);
             check(form + ": the five figures are the model's, in order (they keep, rent takes, going short, income per resident, without enough)", five, vitals.toString());
-            check(form + ": each of the five is on the page with its label and its figure", every, absent + " " + words);
+            String[][] head = {
+                {"GOING SHORT", model[2][1], "HouseholdBalance.getHungerRate()"},
+                {"WITHOUT ENOUGH", model[4][1], "the working kinds that end the month short, kind by kind (statementFor().left())"},
+                {"THE RETIRED", Money.tightMoney(Money.toDollars(hh.getPensionPerSenior())), "HouseholdAccounts.getPensionPerSenior()"},
+                {"THEY KEEP", model[0][1], "HouseholdAccounts.getSavingRate()"},
+                {"RENT TAKES", model[1][1], "HouseholdAccounts.getRentBurden()"}};
+            for (String[] h : head) {
+                check(form + ": the head's " + h[0] + " is the model's " + h[2] + " (" + h[1] + ")", h[1].equals(after(words, h[0])), String.valueOf(after(words, h[0])));
+            }
+            check(form + ": ...income per resident is not on the page (mockup 11's head has no such figure)", !b.says("INCOME PER RESIDENT"), words.toString());
             PanelBench.Vital hungry = vitals.get(2), without = vitals.get(4);
-            check(form + ": going short's note is People's short note and its tooltip has the split in full", hungry.note().equals(b.goingShortNote()) && hungry.note().length() <= 36
-                    && hungry.tip().contains(b.goingShortWords()) && words.contains(hungry.note()) && hungry.tone().equals(PanelBench.goingShortTone(bal.getHungerRate())), hungry.toString());
+            check(form + ": going short's note is People's short note, under the hero, and its tooltip has the split in full", hungry.note().equals(b.goingShortNote()) && hungry.note().length() <= 36
+                    && words.contains(hungry.note()) && b.tipNear("GOING SHORT") != null && b.tipNear("GOING SHORT").contains(b.goingShortWords())
+                    && b.stylesOf(hungry.value()).stream().anyMatch(s -> s.contains(hungry.tone())) && hungry.tone().equals(PanelBench.goingShortTone(bal.getHungerRate())),
+                    hungry.note() + " | " + b.tipNear("GOING SHORT"));
             check(form + ": without enough is " + (kinds[1] > 0 ? "bad: a kind ends the month short" : "good: no kind ends the month short"),
                     without.tone().equals(kinds[1] > 0 ? Palette.BAD : Palette.GOOD) && !without.tip().isEmpty(), without.toString());
 
-            // The verdict: one sentence, the chip, the hunger figure last, no list of kinds.
+            // The verdict: one sentence, the hunger figure last, no list of kinds.
             said = b.said();
             boolean list = false;
             for (String[] k : said.hungry()) list |= said.words().contains(k[0]);
@@ -1620,118 +2020,163 @@ public class PanelPagesCheck {
             check(form + ": the verdict is one sentence under 170 characters with no list of kinds in it and the hunger figure last (" + said.words().length() + ")",
                     said.words().length() < 170 && !list && said.words().endsWith(b.hungerFigure()) && !said.words().contains("Going hungry:") && !said.words().contains(". ")
                     && b.says(said.words()) && b.says(said.word()), said.words());
-            check(form + ": ...it is body size or more, its chip a label's", b.leastType(said.words().substring(0, 24)) >= body && b.leastType(said.word()) >= label,
-                    b.leastType(said.words().substring(0, 24)) + " " + b.leastType(said.word()));
+            check(form + ": ...its sentence is body size or more (its chip is gone: the head is mockup 11's)", b.leastType(said.words().substring(0, 24)) >= body, String.valueOf(b.leastType(said.words().substring(0, 24))));
             if (g.basketYear() != null) check(form + ": the year's basket sentence stays", b.says("The year's basket:"));
 
-            // The strip that says one household or all of them works.
-            check(form + ": the strip says One household and All of them", b.says("One household") && b.says("All of them"));
-            b.chip("All of them");
-            check(form + ": All of them is the view, as the grid counts it", b.perFamily() == false);
-            if (!wide) check(form + ": ...and BY PAY TIER says what each tier keeps, no household's", b.says("what each tier keeps") && !b.says("a household keeps"), b.words().toString());
-            b.chip("One household");
-            check(form + ": One household is the view again", b.perFamily());
-
-            // Who goes hungry or lives on savings: by name with the count.
-            if (wide) {
-                b.foldWho(true);
-                boolean named = true;
-                StringBuilder missing = new StringBuilder();
-                java.util.Set<Double> across = new java.util.TreeSet<>();
-                for (String[] k : concat(said.hungry(), said.savings())) {
-                    boolean has = b.words().contains(k[1]);
-                    named &= has && b.leastType(k[1]) >= label;
-                    if (!has) missing.append(k[1]).append("; ");
-                    for (double x : b.chipsAcross(k[1])) across.add((double) Math.round(x));
-                }
-                check(form + ": every kind going hungry or on savings is in the fold \"who they are\" by name and count, " + label + " px or more", named, missing.toString());
-                check(form + ": ...two or three kinds across", across.size() >= 2 && across.size() <= 3, across.toString());
-                b.foldWho(false);
-            } else {
-                boolean rows = true;
-                StringBuilder missing = new StringBuilder();
-                for (String[] k : concat(said.hungry(), said.savings())) {
-                    if (b.rowsHolding(k[0], k[2]) < 1) { rows = false; missing.append(k[0]).append(" ").append(k[2]).append("; "); }
-                }
-                check(form + ": every kind going hungry or on savings is a row of the retired or the outside with its count", rows, missing.toString());
-                check(form + ": no fold of names in the panel", !b.says("who they are"));
+            // THE MATRIX: a column to each tier with earners (or a retired household), its head the tier's icon, name and wage; the cells, the foot row and the retired against the model.
+            List<Integer> tiers = matrixTiers();
+            List<PanelBench.MatrixHead> heads = b.matrixHeads();
+            boolean columns = heads.size() == tiers.size();
+            StringBuilder lostHeads = new StringBuilder();
+            for (int c = 0; columns && c < tiers.size(); c++) {
+                PayTier tier = PayTier.values()[tiers.get(c)];
+                double paid = hh.wagePerEarner(families, tier);
+                String wage = paid > 0 ? Money.tightMoney(Money.toDollars(paid)) + (wide ? " a wage" : "") : "no earners";
+                PanelBench.MatrixHead h = heads.get(c);
+                boolean has = h.name().equals(hh.getRowLabel(tiers.get(c))) && h.wage().equals(wage) && h.icons().contains(Icons.ofTier(tier));
+                columns &= has;
+                if (!has) lostHeads.append(hh.getRowLabel(tiers.get(c))).append(" ").append(h).append("; ");
             }
+            check(form + ": every tier with earners is a column whose head has its icon (Icons.ofTier), its name and the wage one earner was paid (HouseholdAccounts.wagePerEarner), in the tier's order", columns && !tiers.isEmpty(), lostHeads.toString());
+            List<String> unshown = new ArrayList<>();
+            for (int t = 0; t < HouseholdAccounts.RETIRED; t++) if (!tiers.contains(t)) unshown.add(hh.getRowLabel(t).toLowerCase());
+            String note = unshown.isEmpty() ? null : "No " + (unshown.size() == 1 ? unshown.get(0) : String.join(", ", unshown.subList(0, unshown.size() - 1)) + " or " + unshown.get(unshown.size() - 1)) + " earns here";
+            check(form + ": a tier with no column is named once, in \"" + note + "\"", note == null ? !b.says(" earns here") : java.util.Collections.frequency(words, note) == 1, words.toString());
+            matrixCells(form, wide, false);
 
-            // The grid: no column for a tier nobody earns in, the tiers named once.
-            List<String> heads = b.tierHeads(), left = new ArrayList<>(b.everyTier());
-            left.removeAll(heads);
-            String none = b.noEarners();
-            check(form + ": a tier with no earners is named once, in \"" + none + "\"", !left.isEmpty() && java.util.Collections.frequency(b.words(), none) == 1
-                    && b.downPageAll("no earners").isEmpty(), left + " " + none);
-            if (wide) {
-                boolean columns = true;
-                List<String> gridWords = b.gridWords();
-                for (String t : heads) columns &= gridWords.contains(t);
-                for (String t : left) columns &= !gridWords.contains(t);
-                check(form + ": the grid has a column for each tier with earners " + heads + " and none for " + left, columns, b.words().toString());
-                double cells = b.gridType();
-                check(form + ": the grid's cells and heads are " + label + " px or more", cells >= label, String.valueOf(cells));
-            } else {
-                List<PanelBench.TierFacts> tiers = b.tiers();
-                boolean rows = tiers.size() == heads.size() && !tiers.isEmpty();
-                StringBuilder lost = new StringBuilder();
-                for (PanelBench.TierFacts t : tiers) {
-                    boolean has = b.words().contains(t.wage()) && b.words().contains(t.kinds()) && b.words().contains(t.keeps());
-                    rows &= has;
-                    if (!has) lost.append(t).append("; ");
-                }
-                check(form + ": every tier with earners is a row with its wage, its kinds short and what its households keep, the model's", rows, lost.toString());
-                String keeps = tiers.get(0).keeps();
-                check(form + ": ...the figure is toned by the model (" + keeps + ")", !tiers.get(0).any() || b.stylesOf(keeps).stream().anyMatch(s -> s.contains(keeps.startsWith("-") || keeps.startsWith("−") ? Palette.BAD : Palette.GOOD)), b.stylesOf(keeps).toString());
-                List<Double> wides = b.downPageAll(PanelBench.openWide());
-                check(form + ": the table is one Open wide, worded \"" + PanelBench.gridWide() + "\"", b.says(PanelBench.gridWide()) && !wides.isEmpty(), wides.toString());
-                double type = b.leastTypeBetween("BY PAY TIER", "WHO GOES SHORT");
-                check(form + ": the tiers, the retired and the outside rows are " + label + " px or more", type >= label, String.valueOf(type));
-            }
+            // The switch to Months of cover: each cell is monthsOfCover(...stage), and it stays across a month.
+            b.chip(PanelBench.coverViewName());
+            check(form + ": the switch is on Months of cover", b.coverView());
+            matrixCells(form + ", Months of cover", wide, true);
+            month();
+            check(form + ": ...it stays Months of cover across a month, the cells the new month's", b.coverView());
+            matrixCells(form + ", Months of cover after a month", wide, true);
+            b.chip(PanelBench.leftViewName());
+            check(form + ": ...and the switch back to Left over", !b.coverView());
+            matrixCells(form + ", Left over again", wide, false);
+            // The month played changed who is outside the families and who is hungry: the lists the checks below read are the page's now.
+            retiredKeys.clear();
+            outsideKeys.clear();
+            for (String[] o : b.others()) (o[4].equals("retired") ? retiredKeys : outsideKeys).add(o[3]);
+            famCells = b.familyCells();
+            said = b.said();
 
-            // The retired and the outside: a row each with count and month, clickable to its books.
-            boolean others = true;
-            StringBuilder lost = new StringBuilder();
+            // The outside tiles: each a name with its icon, how many of them and the month one is left (the model's), clickable to its books.
+            StringBuilder tilesLost = new StringBuilder();
+            int outsideTiles = 0;
+            words = b.words();
             for (String[] o : b.others()) {
-                boolean has = wide ? b.words().contains(o[0]) && b.words().contains(o[1]) && b.words().contains(o[2]) : b.rowsHolding(o[0], o[1]) >= 1 && b.words().contains(o[2]);
-                others &= has;
-                if (!has) lost.append(o[0]).append("; ");
+                if (!o[4].equals("outside")) continue;
+                outsideTiles++;
+                boolean has = words.contains(o[0]) && words.contains(o[1]) && words.contains(o[2]) && !b.iconsBeside(o[0], false).isEmpty();
+                if (!has) tilesLost.append(o[0]).append("; ");
             }
-            check(form + ": the retired and the outside are rows, each with its count and its month, the model's", others, lost.toString());
-            String[] first = b.others().get(0);
-            String press = wide ? first[1] : first[0];
-            if (wide && java.util.Collections.frequency(b.words(), press) != 1) {
-                for (String[] o : b.others()) if (java.util.Collections.frequency(b.words(), o[1]) == 1) { first = o; press = o[1]; break; }
+            check(form + ": each tile outside the families (" + outsideTiles + ") has its name with an icon, \"N of them\" and its month, the model's", outsideTiles > 0 && tilesLost.length() == 0, tilesLost.toString());
+
+            // Who goes hungry or lives on savings: an outside kind is a tile with its count, a retired kind a cell of the matrix; a click opens its books.
+            boolean named = true;
+            StringBuilder missing = new StringBuilder();
+            List<PanelBench.MatrixRow> mrows = b.matrixRows();
+            for (String[] k : concat(said.hungry(), said.savings())) {
+                boolean ok;
+                if (outsideKeys.contains(k[3]) || outsideKeys.contains("OUT:" + k[3])) {
+                    String[] tile = b.others().stream().filter(o -> o[3].equals(k[3]) || o[3].equals("OUT:" + k[3])).findFirst().orElse(null);
+                    ok = tile != null && words.contains(tile[0]) && words.contains(k[2]);
+                } else {
+                    ok = mrows.stream().anyMatch(r -> r.tips().stream().anyMatch(t -> t.startsWith(k[0] + "\n")));
+                }
+                named &= ok;
+                if (!ok) missing.append(k[0]).append(" ").append(k[2]).append("; ");
             }
-            b.pressRow(press);
-            check(form + ": a click on " + first[0] + " opens its books (" + first[3] + ")", b.openKey().equals(first[3]), b.openKey());
-            b.pressRow(press);
+            check(form + ": every kind going hungry or on savings is a tile outside the families with its count, or a cell of the retired band", named, missing.toString());
+            if (!wide) check(form + ": no fold of names in the panel", !b.says("who they are"));
+            int pressLine = -1, pressCol = -1;
+            String retiredPressed = null;
+            for (PanelBench.MatrixRow r : mrows) {
+                for (int c = 0; pressLine < 0 && c < r.tips().size(); c++) {
+                    if (!r.band() && r.tips().get(c).contains(" of them\nwhat the pension leaves")) { pressLine = r.line(); pressCol = c + 1; }
+                }
+            }
+            check("fixture: the matrix has a retired cell to click", pressLine >= 0, mrows.toString());
+            b.pressMatrix(pressLine, pressCol);
+            check(form + ": a click on the first retired cell opens its books (" + b.openKey() + ")", b.openKey().startsWith("OUT:") && retiredKeys.contains(b.openKey()), b.openKey());
+            b.pressMatrix(pressLine, pressCol);
+            check(form + ": ...and a second click closes them", b.openKey().isEmpty(), b.openKey());
+            String[] firstOut = b.others().stream().filter(o -> o[4].equals("outside")).findFirst().orElseThrow();
+            b.pressRow(firstOut[0]);
+            check(form + ": a click on the outside tile " + firstOut[0] + " opens its books (" + firstOut[3] + ")", b.openKey().equals(firstOut[3]), b.openKey());
+            b.pressRow(firstOut[0]);
             check(form + ": ...and a second click closes them", b.openKey().isEmpty(), b.openKey());
 
-            // With no cell open: the panel says where the books will be; Wide shows the common household's, said so, and writes nothing.
+            // With no cell open: the panel says where the books will be; Wide shows the common household's, said so, as its flow, and writes nothing.
             if (wide) {
                 String common = b.commonCell();
-                List<String> said2 = b.statementWords(common);
-                check(form + ": with no cell open the books are the most common household's (" + common + "), said so, and openCell stays empty",
-                        !common.isEmpty() && b.openKey().isEmpty() && b.says(PanelBench.commonHousehold()) && b.words().containsAll(said2), said2 + " " + b.words());
+                List<String> labels = flowLabels(common);
+                check(form + ": with no cell open the books are the most common household's (" + common + "), said so, drawn as its flow with every node's label, and openCell stays empty",
+                        !common.isEmpty() && b.openKey().isEmpty() && b.says(PanelBench.commonHousehold()) && b.hasFlow() && b.words().containsAll(labels), labels + " " + b.words());
             } else {
                 check(form + ": with no cell open there is no books card, and one line says where they will stand", !b.says("× close") && b.says("Click a household below"), b.words().toString());
             }
 
-            // A cell opened of each kind draws its books: the statement's lines from the model, nothing out of the panel.
-            for (String key : List.of(families.get(0), b.commonCell(), retiredKeys.get(0), outsideKeys.get(0), outsideKeys.get(outsideKeys.size() - 1))) {
+            // A family cell clicked opens its month as a flow (HouseholdFlow.of), and "The statement" is every line of statementFor() with the seven fee parts.
+            List<String> opens = new ArrayList<>(List.of(famCells.get(0), b.commonCell(), famCells.get(famCells.size() - 1)));
+            List<String> carried = new ArrayList<>();
+            for (String key : famCells) {
+                String[] p = key.split(":");
+                HouseholdAccounts.FeeParts f = hh.feePartsFor(FamilyStructure.valueOf(p[1]), PayTier.values()[Integer.parseInt(p[0])]);
+                for (Object[] line : feeLines(f)) if ((double) line[1] > .005 && !carried.contains((String) line[0])) { carried.add((String) line[0]); opens.add(key); }
+            }
+            check("fixture: the town charges the care and school fees, and these parts as well: " + carried + " (the statement prints each fee part that costs anything; the young town charges the care and school fees alone)", carried.contains("Healthcare and school fees"), carried.toString());
+            List<PanelBench.MatrixRow> frows = b.matrixRows();
+            for (String key : new java.util.LinkedHashSet<>(opens)) {
+                String[] p = key.split(":");
+                AdultStage stage = p.length == 3 ? AdultStage.valueOf(p[2]) : AdultStage.ESTABLISHED;
+                int[] at = cellAt(frows, tiers, stage, FamilyStructure.valueOf(p[1]), Integer.parseInt(p[0]), wide);
+                if (at == null) { check(form + ": the cell " + key + " is on the matrix", false, frows.toString()); continue; }
+                b.openCell("");
+
+                b.pressMatrix(at[0], at[1]);
+                List<String> labels = flowLabels(key);
+                check(form + ": a click on " + key + " opens its month as a flow: the books show its nodes' labels (HouseholdFlow.of) " + labels, b.openKey().equals(key) && b.hasFlow() && b.words().containsAll(labels), b.openKey() + " " + b.words());
+                held(form + " with " + key + " open as a flow");
+                double flowType = wide ? label : b.leastTypeOutsideFlow(hh.getRowLabel(Integer.parseInt(p[0])), "EVERYONE'S MONTH");
+                check(form + ": ...the books' type is " + label + " px or more outside the flow's drawing (the drawer's own labels are UX24's size, which SankeyCheck guards) (" + key + ")", flowType >= label, String.valueOf(flowType));
+                b.chip(PanelBench.statementHalf());
+                List<String> lines = statementExpect(key);
+                List<String> now = b.words();
+                StringBuilder gone = new StringBuilder();
+                for (String l : lines) if (now.stream().noneMatch(w -> w.contains(l))) gone.append(l).append("; ");
+                check(form + ": \"The statement\" of " + key + " says every line of statementFor() and the fee parts of feePartsFor() with their figures " + lines, gone.length() == 0 && b.openKey().equals(key), gone.toString());
+                held(form + " with " + key + " open as a statement");
+                double stType = wide ? label : b.leastTypeOutsideFlow(hh.getRowLabel(Integer.parseInt(p[0])), "EVERYONE'S MONTH");
+                check(form + ": ...the statement's type is " + label + " px or more (" + key + ")", stType >= label, String.valueOf(stType));
+                if (!wide) check(form + ": ...the flow bar's key and every line of the books are inside the panel", b.ellipses().isEmpty(), b.ellipses().toString());
+                b.chip(PanelBench.flowHalf());
+                b.pressMatrix(at[0], at[1]);
+                check(form + ": a second click on " + key + " closes its books", b.openKey().isEmpty(), b.openKey());
+                frows = b.matrixRows();
+            }
+
+            // A tier's head opens that tier's flow, every household of it (HouseholdFlow.ofTier).
+            int headAt = -1, tierAt = -1;
+            List<PanelBench.MatrixHead> hs = b.matrixHeads();
+            for (int c = 0; c < tiers.size() && headAt < 0; c++) if (hh.getRowHouseholds(tiers.get(c)) >= .5) { headAt = hs.get(c).column(); tierAt = tiers.get(c); }
+            b.pressMatrix(0, headAt);
+            List<String> tierLabels = flowLabels("tier:" + tierAt);
+            check(form + ": a click on the head of " + hh.getRowLabel(tierAt) + " opens that tier's flow, every household of it: the books show its nodes' labels (HouseholdFlow.ofTier) " + tierLabels,
+                    b.openKey().equals("tier:" + tierAt) && b.hasFlow() && b.words().containsAll(tierLabels), b.openKey() + " " + b.words());
+            held(form + " with a tier's books open");
+            b.pressMatrix(0, headAt);
+            check(form + ": ...and a second click closes them", b.openKey().isEmpty(), b.openKey());
+
+            // A cell opened of each kind outside the families draws its books: the statement's lines from the model, nothing out of the panel.
+            for (String key : List.of(retiredKeys.get(0), outsideKeys.get(0), outsideKeys.get(outsideKeys.size() - 1))) {
                 b.openCell(key);
                 List<String> lines = b.statementWords(key);
                 check(form + ": the books of " + key + " say the statement's lines the model has " + lines, b.words().containsAll(lines) && b.openKey().equals(key), b.words().toString());
                 held(form + " with " + key + " open");
-                if (!wide) {
-                    double type = b.leastTypeBetween("× close", "BY PAY TIER");
-                    check(form + ": ...the books are " + label + " px or more, the notes " + body + " (" + key + ")", type >= label, String.valueOf(type));
-                    check(form + ": ...the flow bar's key and every line of the books are inside the panel", b.ellipses().isEmpty(), b.ellipses().toString());
-                }
             }
-            b.frame.pageButton(wide ? b.others().get(0)[1] : "× close");
-            if (!wide) check(form + ": \"× close\" clears the open cell", b.openKey().isEmpty() && !b.says("× close"), b.openKey());
+            b.openCell("");
             // A cell open whose households have gone (and a key that is no cell) is no cell open, in the draw that finds it and the next one.
             for (String key : b.emptyCells()) {
                 b.openCell(key);
@@ -1739,9 +2184,13 @@ public class PanelPagesCheck {
                 boolean open = b.openKey().isEmpty(), shut = wide ? b.says(PanelBench.commonHousehold()) && !b.says(PanelBench.quietBooks()) : b.says("Click a household below") && !b.says("× close");
                 b.redraw();
                 check(form + ": the cell " + key + ", with no household in it, is no cell open, and the page is the one with none, the same drawn again", open && shut && b.words().equals(at),
-                        "open \"" + b.openKey() + "\" " + at);
+                        "open \"" + b.openKey() + "\" shut " + shut + " same " + b.words().equals(at) + " " + at);
             }
             b.openCell("");
+
+            // The matrix's type: a label's size or more, in the grid's heads and cells, and the outside tiles.
+            double cells = wide ? b.gridType() : b.leastTypeBetween("EVERYONE'S MONTH", "WHO GOES SHORT");
+            check(form + ": the matrix's heads, cells and tiles are " + label + " px or more", cells >= label, String.valueOf(cells));
             held(form);
             if (wide) b.frame.key(KeyCode.ESCAPE);
             householdLower(wide);
@@ -1764,7 +2213,7 @@ public class PanelPagesCheck {
             check(form + ": with " + kinds[1] + " of " + kinds[0] + " kinds short the figure is bad and says so, and so does the verdict (" + red.words() + ")",
                     without.value().equals(kinds[1] + " of " + kinds[0]) && without.tone().equals(Palette.BAD) && red.word().equals("short") && red.tone().equals(Palette.BAD)
                     && red.words().startsWith(kinds[1] + " of " + kinds[0] + " kinds of working household end the month in the red") && red.words().length() < 170
-                    && b.says(red.words()), without + " " + red);
+                    && b.says(red.words()) && after(b.words(), "WITHOUT ENOUGH").equals(without.value()), without + " " + red);
             held(form + " with kinds in the red");
             if (wide) b.frame.key(KeyCode.ESCAPE);
         }
@@ -1975,7 +2424,7 @@ public class PanelPagesCheck {
         return all;
     }
 
-    /** Section 11, slice C1b: People's households, outside, pool and work in one form, on the page on show. */
+    /** Section 11, slice C1b, on the page of UX20 (slice H-A1): People's homes, outside, pool and work in one form, on the page on show. */
     static void peopleBelow(boolean wide) throws Exception {
         String form = wide ? "people wide" : "people";
         int body = Palette.SIZE_BODY, label = Palette.SIZE_LABEL;
@@ -1987,6 +2436,9 @@ public class PanelPagesCheck {
         check(form + ": every shape's name fits two lines at the narrowest tile", tall.length() == 0, tall.toString());
         List<Double> doors = b.downPageAll("Household money"), card = b.downPageAll("HOUSEHOLDS");
         check(form + ": no door to Household money inside the households card (the page's head has its own)", !card.isEmpty() && doors.stream().allMatch(y -> y < card.get(0)), doors + " " + card);
+        double homesAt = b.downPage("HOMES AND HOUSEHOLDS"), workAt = b.downPageAll("WORK").get(0);
+        check(form + ": ...nor inside the group HOMES AND HOUSEHOLDS (the head and the alarms hold the page's doors to it)", homesAt >= 0 && b.downPageAll("Household money").stream().noneMatch(y -> y > homesAt && y < workAt),
+                b.downPageAll("Household money") + " " + homesAt + " " + workAt);
         check(form + ": \"1 flatshare\" is not \"1 flatshares\", and 2 are flatshares", PanelBench.flatshares(1).equals("1 flatshare")
                 && PanelBench.flatshares(2).equals("2 flatshares") && !b.says("1 flatshares") && !b.says("1 households are flatshares"), b.words().toString());
 
@@ -2001,14 +2453,9 @@ public class PanelPagesCheck {
         }
         check(form + ": the outside tiles' words are " + (wide ? label : body) + " px or more", outsideType, small.toString());
 
-        // The pool and the minimum wage: body size in the panel and in Wide (the minimum wage a label's in Wide).
-        StringBuilder poolSmall = new StringBuilder();
-        for (String start : b.poolSmallWords()) {
-            if (start.isEmpty()) continue;
-            double size = b.leastType(start);
-            if (size < body) poolSmall.append('"').append(start).append("\" ").append(size).append("; ");
-        }
-        check(form + ": the pool's small lines are " + body + " px or more", poolSmall.length() == 0, poolSmall.toString());
+        // The pool's month is one line at body size, with the EI dial's door; the minimum wage's words are body size in the panel and a label's in Wide.
+        check(form + ": the pool's month is one line of " + body + " px or more (\"EI paid\"), its door \"the EI dial\" a label's", b.leastType("EI paid ") >= body && b.leastType("the EI dial") >= label,
+                b.leastType("EI paid ") + " " + b.leastType("the EI dial"));
         double wage = b.leastType("Minimum wage ");
         check(form + ": the minimum wage's words are " + (wide ? label : body) + " px or more", wage >= (wide ? label : body), String.valueOf(wage));
 
@@ -2026,40 +2473,38 @@ public class PanelPagesCheck {
         }
         check(form + ": every rung of the skill ladder is on the page with the model's open and queue figures, its chance and its pay", rungs && !figures.isEmpty(), lost.toString());
 
-        // Work's five figures.
+        // Work's five tiles, each its name over the model's figure.
         PopulationManager pm = g.getPopulationManager();
         long unfilled = 0;
         for (long v : pm.getJobVacancy()) unfilled += v;
-        List<String> work = wide ? words : b.figureWords();
-        String[][] five = {{"WORKERS", PanelBench.people(pm.getWorkforce())}, {"POSTS", PanelBench.people(pm.getTotalJobs())},
-            {"UNFILLED", PanelBench.people(unfilled)}, {"IN A JOB", PanelBench.people(pm.getJobsFilled())}, {"LOOKING", PanelBench.people(pm.getUnemployed())}};
+        String[][] five = {{"Workers", PanelBench.people(pm.getWorkforce())}, {"Posts", PanelBench.people(pm.getTotalJobs())},
+            {"In a job", PanelBench.people(pm.getJobsFilled())}, {"Unfilled", PanelBench.people(unfilled)}, {"Looking", PanelBench.people(pm.getUnemployed())}};
         boolean fives = true;
-        for (String[] f : five) fives &= work.contains(f[0]) && work.contains(f[1]);
-        check(form + ": work's five figures are the model's" + (wide ? "" : ", in the page's figures row"), fives, work.toString());
+        for (String[] f : five) fives &= f[1].equals(after(words, f[0]));
+        check(form + ": work's five tiles are the model's (PopulationManager getWorkforce, getTotalJobs, getJobsFilled, the posts' vacancies, getUnemployed)", fives, words.toString());
 
-        if (wide) {
-            // The three details links stand on one line while all are shut.
-            List<Double> a = b.downPageAll("details ▸  the skill ladder as a table"), p = b.downPageAll("details ▸  the licensed professions"),
-                    c = b.downPageAll("details ▸  every post in the city");
-            check(form + ": the three tables' links stand on one line", a.size() == 1 && p.size() == 1 && c.size() == 1
-                    && Math.abs(a.get(0) - p.get(0)) <= 3 && Math.abs(a.get(0) - c.get(0)) <= 3, a + " " + p + " " + c);
-            return;
-        }
-
-        // Households in the panel: a row to a shape, a line to a strip, one Open wide.
-        StringBuilder missing = new StringBuilder();
-        List<PanelBench.HouseholdShape> shapes = b.shapes();
+        // Homes and households: the six largest shapes as chips with their counts, "+n more", the sentence over them and the door to every shape.
+        FamilyModel families = g.getFamilies();
+        List<PanelBench.HouseholdShape> shapes = new ArrayList<>(b.homesShapes());
         check("fixture: the town has households of several shapes", shapes.size() >= 3, shapes.toString());
-        for (PanelBench.HouseholdShape s : shapes) if (b.rowsHolding(s.name(), s.count()) < 1) missing.append(s).append("; ");
-        check(form + ": every household shape of the mosaic is a row with its count and its whole short name", missing.length() == 0, missing.toString());
-        check(form + ": the strips are a line each", b.says("Retired") && b.says("Families") && b.says("Outside") && b.says("click one for its books"), words.toString());
-        double households = b.downPageAll("HOUSEHOLDS").get(0), outside = b.downPage("OUTSIDE THE FAMILIES");
-        double workHead = b.downPage("is there work, and who can do it");
-        List<Double> wides = b.downPageAll(PanelBench.openWide());
-        long inHouseholds = wides.stream().filter(y -> y > households && y < outside).count();
-        long inWork = wides.stream().filter(y -> y > workHead).count();
-        check(form + ": the households have exactly one Open wide, worded \"" + PanelBench.householdsWide() + "\"", inHouseholds == 1 && b.says(PanelBench.householdsWide()), wides.toString());
-        check(form + ": the work has exactly one Open wide, for its three tables", inWork == 1 && b.says(PanelBench.workWide()) && !b.says("details ▸"), wides.toString());
+        shapes.sort((x, y) -> Double.compare(Double.parseDouble(y.count().replace(",", "")), Double.parseDouble(x.count().replace(",", ""))));
+        StringBuilder missing = new StringBuilder();
+        for (int i = 0; i < Math.min(6, shapes.size()); i++) if (!b.says(shapes.get(i).name() + " " + shapes.get(i).count())) missing.append(shapes.get(i)).append("; ");
+        check(form + ": the six largest household shapes are chips with their whole short name and count" + (shapes.size() > 6 ? ", and \"+" + (shapes.size() - 6) + " more\"" : ""),
+                missing.length() == 0 && (shapes.size() <= 6 || b.says("+" + (shapes.size() - 6) + " more")), missing + " " + words);
+        String sentence = PanelBench.people(families.totalHouseholds()) + " households: " + PanelBench.people(families.retiredHouseholds()) + " retired, "
+                + PanelBench.people(families.totalHouseholds() - families.retiredHouseholds()) + " families";
+        check(form + ": the households are one sentence, the model's (FamilyModel.totalHouseholds(), retiredHouseholds()): " + sentence, b.says(sentence), words.toString());
+        check(form + ": the households' old Open wide (\"" + PanelBench.householdsWide() + "\") is gone", !b.says(PanelBench.householdsWide()), words.toString());
+        check(form + ": the work has no Open wide (the three tables are Wide's fold)" + (wide ? "" : " and no \"details ▸\" link"), !b.says(PanelBench.workWide()) && (wide || !b.says("details ▸")), words.toString());
+        if (wide) return;
+        long everyShape = b.words().stream().filter(w -> w.startsWith("every shape, wide")).count();
+        check(form + ": the homes have exactly one door to every shape, \"every shape, wide\"", everyShape == 1, b.words().toString());
+        b.pressStarting("every shape, wide");
+        check(form + ": ...it lays the page wide with Wide's households card open (the fold today-homes: \"every household by shape and pay tier\")", "wide".equals(b.frame.mode()) && b.says("every household by shape and pay tier"), b.frame.mode());
+        b.foldPeople("today-homes", false);
+        b.open("people");
+
         // A rung is two lines: its figures and its chips on the one, and the ladder's key under the rungs.
         boolean beside = true;
         for (String[] r : b.rungs()) {

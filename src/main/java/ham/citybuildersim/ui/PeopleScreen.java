@@ -3898,13 +3898,6 @@ final class PeopleScreen {
         return new Verdict(tone, word, words, whole, kinds, shortKinds, savings, hungry);
     }
 
-    /** "out of work, EI run out": a label in a sentence, its first letter only lowered - and not an acronym's. */
-    static String lowerFirst(String s) {
-        if (s == null || s.isEmpty()) return "";
-        if (s.length() > 1 && Character.isUpperCase(s.charAt(1))) return s;
-        return Character.toLowerCase(s.charAt(0)) + s.substring(1);
-    }
-
     /**
      * Going hungry, for a row below the rule: the baskets it asked for at the
      * price were fewer than it needs - the money half of the hunger, as
@@ -4270,35 +4263,6 @@ final class PeopleScreen {
        figures shortened to fit six tiers at 560 px) - and the lower half as
        it stands.
        --------------------------------------------------------------------- */
-
-    /** One pay tier with earners as the panel's row: its wage, how many of its kinds end the month short, and what its households keep. */
-    record TierLine(int tier, String name, double wage, int kinds, int shortKinds, double homes, double keeps, boolean goingShort) {
-        /** "8 of 16 kinds short". */
-        String kindsWords() { return kinds == 0 ? "no working household" : shortKinds + " of " + kinds + (kinds == 1 ? " kind short" : " kinds short"); }
-    }
-
-    /** Every pay tier with earners, as the grid's columns have them: the model's figures of the tier, one line each. */
-    List<TierLine> tierLines(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families) {
-        List<TierLine> out = new ArrayList<>();
-        for (int t : earningTiers(hh, families)) {
-            int kinds = 0, shortKinds = 0;
-            for (AdultStage stage : AdultStage.values()) for (FamilyStructure shape : FamilyStructure.values()) {
-                if (shape.isRetired()) continue;
-                HouseholdAccounts.Statement s = hh.statementFor(families, shape, PayTier.values()[t], stage);
-                if (s.households() < .5) continue;
-                kinds++;
-                if (s.left() < 0) shortKinds++;
-            }
-            double homes = hh.getRowHouseholds(t);
-            double per = householdPerFamily && homes >= .5 ? homes : 1;
-            out.add(new TierLine(t, hh.getRowLabel(t), hh.wagePerEarner(families, PayTier.values()[t]), kinds, shortKinds, homes,
-                    toDollars(hh.getRowSaving(t)) / per, bal.isGoingShort(t)));
-        }
-        return out;
-    }
-
-    /** What the panel said where the grid's table stood behind one Open wide: the matrix is the page's body now and says no such thing; kept for PanelBench.gridWide(), the harness's read. */
-    static final String GRID_WIDE = "Every kind of household by pay tier is a table";
 
     /**
      * The page in the panel (UX20): the head, the open household's books (or one line saying where they will stand), the matrix as the body -
@@ -5168,7 +5132,7 @@ final class PeopleScreen {
             grid.add(matrixName(Icons.POPULATION, "every household", Palette.TEXT_HEAD, null), 0, footAt);
             for (int c = 0; c < tiers.size(); c++) {
                 final int tier = tiers.get(c);
-                grid.add(Kept.scope(tier, () -> footCell(hh, bal, tier)), c + 1, footAt);
+                grid.add(Kept.scope(tier, () -> footCell(hh, bal, families, tier)), c + 1, footAt);
             }
         });
         line++;
@@ -5373,9 +5337,10 @@ final class PeopleScreen {
      * over getRowHouseholds, against what its wages were), ringed under where the tier is going short. The cover view has no cell for
      * "every household" (its stages and its shapes are not one cell), so it says nothing there.
      */
-    private Label footCell(HouseholdAccounts hh, HouseholdBalance bal, int tierIndex) {
+    private Label footCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, int tierIndex) {
         double homes = hh.getRowHouseholds(tierIndex);
-        if (coverView || homes < .5) return matrixCell(null, 0, null, null, false, "");
+        // A tier nobody earns in (its column is there for the retired) has no household to foot: blank, as its head says "no earners", never "$0".
+        if (coverView || homes < .5 || hh.wagePerEarner(families, PayTier.values()[tierIndex]) <= 0) return matrixCell(null, 0, null, null, false, "");
         double left = toDollars(hh.getRowSaving(tierIndex)) / homes;
         return matrixCell(tightMoney(left), leftOverShade(left, toDollars(hh.getRowWages(tierIndex)) / homes), null,
                 hh.getRowLabel(tierIndex) + ": every household of the tier",
