@@ -1,5 +1,29 @@
 # UX14 — the bottom console's wings
 
+## Review evidence — December 2
+
+The final merge is MWT2, main fda9674de (0.9.257, save floor 68). UX14 adds no saved model field, monthly model change or ensemble obligation. Its crowned shell, independent preferences, direct Build 1, debt/getter surfaces, ticket/forms and lenses are complete. The clock and Treasury remain above; the right wing has no Cash. All five default debt figures fit at 1536 pixels. The manual is unchanged; its notes are below.
+
+| Check | Completed result and source | Kept evidence |
+|---|---|---|
+| Full picked suite | 25/25 exits 0, 4,494 seconds, source 75cb048d5 before the later main merges; ten Map timings soft and KeptTiming's builder skip explicitly not a hard measurement | `target/UX14-disposal-r4---pick-*`, `target/UX14-disposal-r4-pick-logs/` |
+| FrameCheck | Exit 0, 163 seconds on CRL2 source 08bc85cb9; all format-68 scratch-save model fields/loaded figures unchanged under all four choices, restart/replay/corrupt-setting checks pass | `target/UX14-resume-FrameCheck*` |
+| MoneyPagesCheck | Exit 0, 355 seconds on 08bc85cb9; kept/fresh comparisons, renderer faults/NPEs 0, all four graphs released, caused fresh-window toast premise holds | `target/UX14-resume-MoneyPagesCheck*` |
+| KeptCheck | Completed 3,003.4 seconds on 08bc85cb9, wrapper exit 3: exactly two existing KPZ1 Bank57 waterfall property failures, no new reds. Issuer growth and both wide/panel reserve-choice triplets pass | `target/UX14-resume-KeptCheck*` |
+| Full UiSteadyCheck after MWT2 | Exit 0, 556 seconds on 3c8e0e600; 218 pages, zero moved/rebuilt/grew/lost place, Prism/NPE/failed assertions 0 | `target/UX14-mapmerge2-UiSteadyCheck*` |
+| MapWaitCheck after MWT2 | Exit 0, 87 seconds, all 326 assertions; pointer/cold reads/replay/real click/purchase paths pass | `target/UX14-mapmerge2-MapWaitCheck*` |
+| Final fast | Exit 0, compile 3 seconds, regenerated maps, zero firm Stale findings on 3c8e0e600 | `target/UX14-mapmerge2-fast-final*` |
+| Hard timing comparison | Earlier isolated box run e964e8833/main 53211b7ee: all 34 budgets/71 assertions pass in 160.5 seconds; the dated laptop misses and exact source boundary remain below. No budget changed | `target/UX14-hard-timing-remote*` |
+| Mutation proofs | Thirteen intended reds, compiled and restored byte for byte; includes positive-debt getter readings, old ghost ordering, settings, route, crown, lifecycle/renderer detection and old laptop cap | Detailed mutation table below |
+
+The final full console section again verifies all nine getter/drawn values across months, the same annual GDP as the strip, positive ratios after real settlement/buyback, actual Build 1 cash/full-queue parity, untouched 78.432-pixel scroll, and cent audits 0.0/−2.9103830456733704E−11. All six retired console fixture graphs release. All comparisons and conservation/save assertions retain their original premises/tolerances.
+
+The MWT2 refresh completed locally on source 3c8e0e600: all 326 MapWait assertions, including cold pointer reads, replay, real clicks and purchase accounting, then all 218 full UiSteady pages and the final fast run. Both sequence exits are 0; recorded runners ended. The latest fetch still names the same main fda9674de. No box run was started after the resume hold. The first spelled-count fast failure and its correction are retained separately rather than reported green. After the final regeneration, 747 verified date-only paths were restored to HEAD (746 map pages and month-order); real dials/harness line shifts, Kept's 64→66 readers and merged index counts remain. Two generated blank-label trailing spaces were trimmed without changing the harness source or generated labels.
+
+The two Kept failures are already recorded in main's known-reds and gate records under queued KPZ1: “the waterfall on the last twelve months” and “the waterfall on this month again”, each failing kept-versus-fresh property equality. Retained axis `translateX=-0.0` versus an omitted fresh property is the traced difference, with identical bounds. Main's CRL2 gate `cbs-gate-CRL2-yKmFRHsc` has the same class. BankScreen, WalkRows and KeptCheck are unchanged on that path; no source or assertion was altered to pass it and no new exception is requested.
+
+After the MWT2 merge, the first fast run found only the spelled-out interface-count parser boundary. Numeric `101 files` fixes the prose; Stale's check was unchanged. Date-only generated-document changes caused by the gate's UTC date versus the laptop's local date are discarded after final regeneration; real merged references/counts remain. All resumed checks ran locally, one named call at a time, under fresh memory admission; no box run was started without a go.
+
 ## Resume checkpoint — December 2, 20:05
 
 Completed local verification on merged CRL2 source 08bc85cb9 (main 2323f9252): FrameCheck 0/163 seconds, MoneyPagesCheck 0/355 seconds, UiSteadyCheck 0/566 seconds (218 stable pages, all console getters/actions/cent audits and six graph releases, Prism/NPE 0), and fast 0/Stale 0 firm. KeptCheck completed in 3,003.4 seconds; wrapper exit 3, known reds only. Its two Bank57 waterfall failures exactly match main's KPZ1 signed-zero axis-property records and CRL2 gate `cbs-gate-CRL2-yKmFRHsc`; BankScreen, WalkRows and KeptCheck are unchanged from that main. The retained axis has `translateX=-0.0`, the fresh one omits the property, and bounds match; no assertion or pixel claim was weakened. The new-reds file is empty. Current vault choices passed in wide and panel views, and the caused issuer query grew 124 → 125. Logs/suites are `target/UX14-resume-*`.
