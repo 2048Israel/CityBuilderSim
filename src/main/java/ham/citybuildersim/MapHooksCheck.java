@@ -2014,6 +2014,11 @@ public class MapHooksCheck {
             sites.add(new CityMap.Standing(s.mine(), s.x0(), s.y0(), (int) (s.x1() - s.x0() + 1), (int) (s.y1() - s.y0() + 1)));
             counts[s.mine()]++;
         }
+        // MSB1 (2026-12-02): two fields' sites rounded to one box were listed twice, so the sites below stood twice on it.
+        Set<List<Long>> boxes = new HashSet<>();
+        int repeated = 0;
+        for (CityMap.Standing s : sites) if (!boxes.add(List.of(s.x(), s.y(), (long) s.w(), (long) s.h()))) repeated++;
+        check("the coast's sites stand once each on their boxes (MSB1): " + sites.size() + " listed, " + repeated + " twice", repeated == 0);
         MapBuildings.Lit set = every(catalog, counts);
         MapBench.Sheet size = new MapBench.Sheet(m, set);
         size.frame(0, 0, GROWN_NEAR);
