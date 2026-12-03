@@ -60,6 +60,22 @@ edited and no JVM starts while held. The normal next regeneration can refresh
 these indexes from the merged source. CLAUDE's incoming change is only its
 interface-file count. No new housing finding or code change is involved.
 
+KPZ1 with KBQ1/FPA1 then ships0.9.258 at `f4f1073cc`; origin/main also
+contains the follow-up queue record `8b804ae18`. It is merged at22:30 as
+`57f4f14ef`, with format/floor68 and the four HCT1 housing/denomination
+source files unchanged. Again only generated totals conflict; independent
+metadata deltas are combined, receipt `target/HCT1-KPZ1-merge-metadata.json`.
+Main's SectorFlow delta names the same displayed power-sold row with constants;
+HCT1 makes no new sector-flow or model edit. No JVM starts for this merge.
+
+Retire HCT1's exact carried KeptCheck rows owned by KBQ1 (unchanged book draw)
+and KPZ1 (Profit redraw/fresh axis): their fixes are now shipped on main,
+and main's known-reds registry no longer carries either as an owner. FPA1
+had no HCT1 ship-file row. Main's separate HT1-H2 played-city fixture rows
+remain main's record; no class-wide waiver is added or retained. The eight
+remaining HCT1 ship rows are RTS1 and the seven HCT2 decade findings.
+The baseline stays0.9.255 and the80 remains held for the explicit box go.
+
 The runner README, including `Reading a lag`, is read. `BASELINE` will be
 explicitly `docs/ensemble/0.9.255.md`; labelHCT1 has no local snapshot yet.
 The private launcher clears check-only JDK/data overrides so the runner
