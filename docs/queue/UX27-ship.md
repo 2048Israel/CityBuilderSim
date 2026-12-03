@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — UX27, the bottom console drawn to its mockup — 2026-12-03, ready, see docs/queue/UX27-notes.md
 The bottom console is drawn to UX14's mockup inside its same crowned shell, with a thin line of the accent along its crown.
