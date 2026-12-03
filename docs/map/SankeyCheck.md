@@ -32,9 +32,9 @@
 >      every width still foots at fit, 200% and 400%; the hairline count never rises as the zoom rises and hairline() is the
 >      layout's own at each zoom; fit on open fits, and a double-click on a node puts that node in view.
 
-**Uses:** [Sankey](Sankey.md) (95), [SankeyPane](SankeyPane.md) (9), [TradeRiver](TradeRiver.md) (9), [SectorFlow](SectorFlow.md) (7), [Game](Game.md) (4), [LongPlaytest](LongPlaytest.md) (3), [GameFiles](GameFiles.md) (2), [SankeyPaneCheck](SankeyPaneCheck.md) (1), [BuildingManager](BuildingManager.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [MoneyPagesCheck](MoneyPagesCheck.md) (1), [ForeignAccounts](ForeignAccounts.md) (1), [Sector](Sector.md) (1)
+**Uses:** [Sankey](Sankey.md) (95), [SankeyPane](SankeyPane.md) (9), [TradeRiver](TradeRiver.md) (9), [SectorFlow](SectorFlow.md) (7), [Game](Game.md) (4), [LongPlaytest](LongPlaytest.md) (3), [GameFiles](GameFiles.md) (2), [SankeyPaneSections](SankeyPaneSections.md) (1), [BuildingManager](BuildingManager.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [MoneyPagesCheck](MoneyPagesCheck.md) (1), [ForeignAccounts](ForeignAccounts.md) (1), [Sector](Sector.md) (1)
 
-**Used by (1):** [SankeyPaneCheck](SankeyPaneCheck.md)
+**Used by (1):** [SankeyPaneSections](SankeyPaneSections.md)
 
 ## Sections
 

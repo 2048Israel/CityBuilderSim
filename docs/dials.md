@@ -4,7 +4,7 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 **8,108 constants in 752 files.**
 
-## model (3315 constants)
+## model (3318 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -3574,6 +3574,14 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 311 | `Sankey.Style.PANEL` | `new Style(List.of(), List.of(), 11, 3, 4, 4, 136, 28, 120)` | The panel's: the river's label room in the panel (what TradeScreen's RIVER_LABEL was, UX12). |
 | 314 | `Sankey.Style.WIDE` | `new Style(List.of(), List.of(), 11, 3, 4, 4, 160, 28, 140)` | Wide's: the river's 160 px of words. |
 
+### SankeyPaneSections.java ([map](map/SankeyPaneSections.md))
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 30 | `SankeyPaneSections.ZOOMS` | `{ 1, 2, 4 }` | The zooms every width is footed at: fit, 200% and 400%. |
+| 33 | `SankeyPaneSections.HAIRLINE_ZOOMS` | `{ 1, 1.25, 1.5625, 2, 2.5, 3, 4, 5, 6, 8 }` | The zooms the hairline count is read at, fit to the most: it never rises along them. |
+| 36 | `SankeyPaneSections.PX` | `.5` | A px, for a box in view. |
+
 ### SaveWriter.java ([map](map/SaveWriter.md))
 
 | line | constant | value | says |
@@ -7063,7 +7071,7 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 772 | `ZoningScreen.RESERVE_INFO` | `"A farmland reserve, as BC's Agricultural Land Reserve, Oregon's exclusive farm-use " +...` | THE FARMLAND RESERVE's (i) (RG1). |
 | 1042 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (2784 constants)
+## harnesses (2781 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -10548,14 +10556,6 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 49 | `SankeyCheck.CENT` | `Sankey.Unit.MONEY.tolerance` | Money is in thousands, so this is a cent. |
 | 52 | `SankeyCheck.PX` | `1` | A px, for the layout's sums. |
 | 267 | `SankeyCheck.MONTHS` | `24` | The playtest's young town, as LongPlaytest.probeTodayCity founds it, is played this many months more, each month's Sankeys held. |
-
-### SankeyPaneCheck.java ([map](map/SankeyPaneCheck.md))
-
-| line | constant | value | says |
-|---:|---|---|---|
-| 30 | `SankeyPaneCheck.ZOOMS` | `{ 1, 2, 4 }` | The zooms every width is footed at: fit, 200% and 400%. |
-| 33 | `SankeyPaneCheck.HAIRLINE_ZOOMS` | `{ 1, 1.25, 1.5625, 2, 2.5, 3, 4, 5, 6, 8 }` | The zooms the hairline count is read at, fit to the most: it never rises along them. |
-| 36 | `SankeyPaneCheck.PX` | `.5` | A px, for a box in view. |
 
 ### SaveFileCheck.java ([map](map/SaveFileCheck.md))
 

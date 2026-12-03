@@ -21,9 +21,9 @@ import static ham.citybuildersim.SankeyCheck.out;
  * in a class of their own and SankeyCheck runs them last. They borrow KeptCheck's picture months (picturesKept, againstNewHeld)
  * rather than copy them, so the pane is held to what the refinery's and the industries' pictures are held to.
  */
-final class SankeyPaneCheck {
+final class SankeyPaneSections {
 
-    private SankeyPaneCheck() {
+    private SankeyPaneSections() {
     }
 
     /** The zooms every width is footed at: fit, 200% and 400%. */

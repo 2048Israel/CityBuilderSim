@@ -72,7 +72,7 @@ public class SankeyCheck {
             if (runs(1)) arithmetic();
             if (runs(2)) toScale();
             if (runs(3)) cities();
-            if (runs(4) || runs(5)) SankeyPaneCheck.run();
+            if (runs(4) || runs(5)) SankeyPaneSections.run();
         } catch (Throwable t) {
             t.printStackTrace(out);
             fails++;
