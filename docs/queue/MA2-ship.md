@@ -1,6 +1,6 @@
 <!-- readiness: provisional -->
 ## changelog
-### {next} — MA2, a manufactured good's world band held to its chain — 2026-12-02, ready, see docs/queue/MA2-notes.md
+### {next} — MA2, a manufactured good's world band held to its chain — 2026-12-03, ready, see docs/queue/MA2-notes.md
 Fabricated steel, machinery, cars, vans, rolling stock and trucks now sell where the city stands at their chain's price: their inputs' bands at the
 city's own site and berth by their shares, plus their own part on the manufactures level (MA1's star 4, `WorldMarket.HELD`). The prototype's hold
 slipped because it held at Halifax with no berth: a city's first sea terminal raises a one-sided good's export floor about 35% while its two-sided
@@ -20,3 +20,4 @@ MonetaryCheck | (c) contrary town 18 names its cause | MTR1 | 2026-12-02 | At th
 MonetaryCheck | (c) contrary town 21 names its cause | MTR1 | 2026-12-02 | At the shelf's floor the town's effect is -0.071 points, a sign at noise size with no grocery shortage to name (MA2-notes, call 5)
 MonetaryCheck | (c) contrary town 31 names its cause | MTR1 | 2026-12-02 | At the shelf's floor the town's effect is -0.067 points, a sign at noise size with no grocery shortage to name (MA2-notes, call 5)
 SaveFileCheck | FRW1 fixture: the native typed match really carries subtraction dust | HF1 | 2026-12-02 | The dust month is the probe village's play: on MA2's path total less studio is family to the bit at m21 (972.3582426204823), dust at m22-24; HCT1 and HF1 met it on theirs, and HF1 plays on a month at a time (FRW1_MONTHS) until one carries
+CopperRefiningCheck | the playtest's seed 1 finishes in 28 minutes | FS8 | 2026-12-03 | Section 11's seed-1 audit on a laptop shared with a dozen builders, the child guard's twin of main's 'timed out after 1740 s' (FS8 moves the full played audit to nightly); MA2's hold adds one refill a January, 3-5 ms each against 7-12 ms without it (target/ma2time), about 1 s in 2,400 months

@@ -137,9 +137,11 @@ the trim (the twins only at the berth site, Halifax every 5th year); the
 whole `WorldMarketCheck` 200 s, with section 12 at 30-37 s on a laptop
 shared with a dozen builders (main on the gate box: 18.9 s in all).
 
-The pick (`sh tools/pick.sh origin/main HEAD`): 14 harnesses, the review
-line "not needed". On the laptop, against main's tree on the same laptop as
-the control (a detached worktree, `--here`), three came back red:
+The pick (`sh tools/pick.sh origin/main HEAD`): 14 harnesses as first built,
+49 once SaveFileCheck's fixtures moved (its borrowers come in) and 50 after
+ParkingCheck's and the merge of 0.9.263; the review line "not needed". On the
+laptop, against main's tree on the same laptop as the control (a detached
+worktree, `--here`), five came back red:
 
 - **SaveFileCheck, three fixture premises (mended).** Each rested on main's
   play. "the tiers really were shopping" read row 0 alone, which the squeeze
@@ -169,6 +171,26 @@ the control (a detached worktree, `--here`), three came back red:
   one point (main 2.17); in the original town rents grow 9.4% at 3% and 10.3%
   at 40% (main 15.8% and 13.4%), the headline at the grocery floors -0.86
   against main's +1.81, and the ask-rent line's margin (main's +0.005%) turns.
+- **ParkingCheck, section 13's fixture (mended).** "the households' cars pass
+  the pool's lettable bays" read the fourth month (m23): 317 cars funded
+  against 128 bays on main, 122 on MA2. The bay's ask is the same in both
+  (0.0006-0.0007); the car is 3% dearer at the held price (its floor 1.148
+  against 1.111) and the households' median budget 9% lower (0.274 against
+  0.300), and a cell's slack sits near the ask once its rent clears, so the
+  funded cars swing month to month in both trees (main: 230, 49, 250, 317,
+  then 122 at m24, 125-137 to m32, 320-334 from m33; MA2 one month earlier
+  to 122, 128-129 at m30-32, 314-328 from m33; `target/ma2park`). Main
+  passed on the month. Restated: the fixture plays on from the fourth month
+  until the cars pass the bays by a car (at most MOST_MONTHS); main stops at
+  m23 as before, to the bit, and MA2 at m32 (129.1 against 128).
+- **CopperRefiningCheck, "the playtest's seed 1 finishes in 28 minutes" (a
+  known-reds row naming FS8).** Section 11's seed-1 audit, 2,026 s in all on
+  the laptop, the child guard's twin of main's own row "timed out after
+  1740 s" (FS8 moves the full played audit to nightly). The hold is not the
+  cause: one refill costs 7-12 ms without it and 10-17 ms with it (a probe
+  toggling `holdChain` 200 times in 1900, 1950, 2000 and 2050,
+  `target/ma2time`), and the market refills once a January (setBerth returns
+  when nothing changes), about 1 s in 2,400 months.
 
 ★ 5. **MonetaryCheck's eight pass by name, under RTS1 and a new MTR1.**
 Reality agrees with the direction (cheaper inputs, more building, rents that
