@@ -1,6 +1,6 @@
 # CentralDials.java - 443 lines · 27 methods · 6 constants · interface
 
-`ham/citybuildersim/ui/CentralDials.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/CentralDials.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > The dials of the central bank, all of them on its page and each drawn one way (UX12): the policy rate, the inflation
 > target, how strictly it is held, the share of the term paper it aims at, how far it advances the treasury, how the
