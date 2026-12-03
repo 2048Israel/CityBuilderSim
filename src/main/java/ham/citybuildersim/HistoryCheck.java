@@ -46,6 +46,10 @@ import java.util.Map;
  * FACTOR, and a reload that moved one bit of one of them would move the bank's
  * volatility, and every trace played from the file, without a word.
  *
+ * And since UX23-C, a sixth (section 8): every chart in the game has a picker
+ * over every series the history keeps. A series it cannot reach, or a search
+ * that misses a label, is a series no chart can show, and nothing says so.
+ *
  * FS17: sections 1, 2, 2b and 2c are identities over whatever was played and stay so. What sections 2d, 2e and 2f read off a played city
  * is caused now: the bank's fees, loss record and sheet on one fixture bank (a founding with a loan written to Retail, its capital record
  * put by hand to no bad year and then to the worst one, its fee taken as the settle takes it - the "lent" city, scratch files), and the
@@ -732,6 +736,8 @@ public class HistoryCheck {
 
         firstPowerObservation();
 
+        everyChartsPicker();
+
         cleanUp(root);
         System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -762,6 +768,57 @@ public class HistoryCheck {
         assertTrue("  " + key + " short alignedTail is the actual tail", java.util.Arrays.equals(h.alignedTail(key, last),
                 java.util.Arrays.copyOfRange(aligned, axis - last, axis)));
         assertTrue("  " + key + " ends at the latest native observation", shape && raw[axis - 1] == latest && Double.isFinite(latest));
+    }
+
+    /**
+     * 8. EVERY CHART'S PICKER (UX23-C): the picker on any chart reaches every TRACES series, its box finds
+     * each by its label, City History's presets fill it, and a series from any group added to a chart a
+     * topic filled stays there through a month. Driven on a chart through ui.ChartBench; skipped where
+     * the JavaFX toolkit cannot start (the catalogue's arithmetic is held without it).
+     */
+    static void everyChartsPicker() throws Exception {
+        System.out.println("--- 8. every chart's picker: every series, found by its label; a preset fills it; any group on any topic ---");
+        List<String> traces = ham.citybuildersim.ui.ChartBench.traceKeys(), catalogue = ham.citybuildersim.ui.ChartBench.catalogueKeys();
+        assertTrue("the picker's catalogue is every TRACES series, once, in order (" + catalogue.size() + " of " + traces.size() + ")",
+                catalogue.equals(traces) && new java.util.HashSet<>(catalogue).size() == catalogue.size());
+        List<String> labels = ham.citybuildersim.ui.ChartBench.traceLabels();
+        int notFound = 0;
+        for (int i = 0; i < traces.size(); i++) {
+            String label = labels.get(i);
+            List<String> any = ham.citybuildersim.ui.ChartBench.found(label);
+            List<String> upper = ham.citybuildersim.ui.ChartBench.found(label.toUpperCase(java.util.Locale.ROOT));
+            if (!any.contains(traces.get(i)) || !upper.contains(traces.get(i))) {
+                notFound++;
+                System.out.println("   not found by its label: " + traces.get(i) + " \"" + label + "\"");
+            }
+        }
+        assertTrue("its search finds each series by its label, in any case", notFound == 0);
+        assertTrue("...nothing typed finds them all, and a word no label holds finds none",
+                ham.citybuildersim.ui.ChartBench.found("").size() == traces.size() && ham.citybuildersim.ui.ChartBench.found("zzqxj").isEmpty());
+
+        String down = ham.citybuildersim.ui.ChartBench.start();
+        if (down != null) {
+            System.out.println("   skipped on the chart: the JavaFX toolkit cannot start here (" + down + ")");
+            return;
+        }
+        List<String> unreached = ham.citybuildersim.ui.ChartBench.unreachedByTheirLabels();
+        int typed = Integer.parseInt(unreached.remove(0));
+        assertTrue("on a chart, each label typed into the open picker's box shows that series' row (" + typed + " typed): unreached " + unreached,
+                typed == traces.size() && unreached.isEmpty());
+        List<List<String>> presets = ham.citybuildersim.ui.ChartBench.presets();
+        int filled = 0;
+        for (int i = 0; i < presets.size(); i++) {
+            List<String> p = presets.get(i);
+            String[] r = ham.citybuildersim.ui.ChartBench.presetPressed("historycheck:preset" + i, i);
+            String keys = String.join(",", p.subList(1, p.size()));
+            boolean ok = r[0].equals(keys) && r[1].equals(keys) && r[2].equals("true");
+            if (ok) filled++; else System.out.println("   " + p.get(0) + ": drew " + r[0] + ", holds " + r[1] + ", lit " + r[2] + "; its lines " + keys);
+        }
+        assertTrue("each preset pressed in a chart's picker fills it with its lines, and is lit (" + filled + " of " + presets.size() + ")", filled == presets.size());
+        List<String> lost = ham.citybuildersim.ui.ChartBench.anyGroupOnAnyTopic();
+        int added = Integer.parseInt(lost.remove(0));
+        assertTrue("a series from every group, added from its row to every preset's chart, is drawn after a month, the preset's own too ("
+                + added + " added): lost " + lost, added >= presets.size() && lost.isEmpty());
     }
 
     /** Four fixed native months expose the first observation; no synthetic history, aging, or search for a passing month. */
