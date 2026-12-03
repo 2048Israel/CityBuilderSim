@@ -114,6 +114,15 @@ final class TimeChart extends VBox {
     /** How far above and below its own box the chart's clip reaches (0.7.40): it cuts the sides only. */
     static final double OVERHANG = 2000;
 
+    /** The gap between two panes on a big chart (UX23-C): the lower pane's title stands in it. */
+    static final double PANE_GAP = 20;
+
+    /** The gap between two panes on a small chart, which titles none. */
+    static final double SMALL_PANE_GAP = 6;
+
+    /** The first pane's height against each other pane's: it carries both axes and, on City History, the layers. */
+    static final double FIRST_PANE_WEIGHT = 2;
+
     /* ------------------------- what it is handed ------------------------- */
 
     /**
@@ -123,7 +132,14 @@ final class TimeChart extends VBox {
      * read out, and what the legend says its unit is.
      */
     record Line(String key, String label, String colour, int side, double[] values,
-                DoubleUnaryOperator toPlot, DoubleFunction<String> reads, String unitWords, boolean dashed) {
+                DoubleUnaryOperator toPlot, DoubleFunction<String> reads, String unitWords, boolean dashed,
+                String unit, Axis axis, boolean ruled) {
+        /** ...as every line was until UX23-C: on the side the screen gave it, read against that side's axis. */
+        Line(String key, String label, String colour, int side, double[] values,
+             DoubleUnaryOperator toPlot, DoubleFunction<String> reads, String unitWords, boolean dashed) {
+            this(key, label, colour, side, values, toPlot, reads, unitWords, dashed, null, null, false);
+        }
+
         /** ...drawn solid, as every line was until 0.7.45. */
         Line(String key, String label, String colour, int side, double[] values,
              DoubleUnaryOperator toPlot, DoubleFunction<String> reads, String unitWords) {
@@ -131,12 +147,55 @@ final class TimeChart extends VBox {
         }
 
         /** The same line drawn dashed (0.7.45): what people expect beside what happened. */
-        Line asDashed() { return new Line(key, label, colour, side, values, toPlot, reads, unitWords, true); }
+        Line asDashed() { return new Line(key, label, colour, side, values, toPlot, reads, unitWords, true, unit, axis, ruled); }
+
+        /**
+         * The same line laid by the own-pane rule (UX23-C; ChartModel.lay()): in this unit, read against
+         * this axis wherever the rule puts it - City History's lines and every line the picker adds. A
+         * screen's own lines stay on the side it gave them until the player moves one from its chip.
+         */
+        Line ruled(String unit, Axis axis) {
+            return new Line(key, label, colour, side, values, toPlot, reads, unitWords, dashed, unit, axis, true);
+        }
 
         /** The same line with its own copy of its values, exactly n months long (0.7.50; ChartModel.aligned()). */
         Line alignedTo(int n) {
-            return new Line(key, label, colour, side, ChartModel.aligned(values, n), toPlot, reads, unitWords, dashed);
+            return new Line(key, label, colour, side, ChartModel.aligned(values, n), toPlot, reads, unitWords, dashed, unit, axis, ruled);
         }
+
+        /** What the own-pane rule compares: its unit, or for a screen's own line the side it was given. */
+        String unitKey() { return unit != null ? unit : "side " + side; }
+    }
+
+    /** One series the picker offers (HistoryScreen.TRACES): its key, its name, the group it is listed in, and its unit. */
+    record Pick(String key, String label, String group, String unit) { }
+
+    /** A topic, a preset that fills a chart's picker (HistoryScreen.PRESETS): its name, its line, and its lines' keys. */
+    record Topic(String name, String blurb, List<String> keys) { }
+
+    /**
+     * Where a chart's picker finds its series (UX23-C): every series the history keeps, City History's
+     * topics, a series as a line on a chart drawn over some months, and the full-size view a small chart
+     * opens. HistoryScreen is the one; a chart handed none has no "+ a series" and no full-size view.
+     */
+    interface Source {
+        /** Every series the picker offers, in its groups' order. */
+        List<Pick> catalogue();
+
+        /** The topics, each a preset that fills the picker. */
+        List<Topic> topics();
+
+        /** The series with this key as a line laid by the own-pane rule, aligned to these months, in this colour; null for none. */
+        Line line(String key, String colour, List<Integer> months);
+
+        /** A series' area, the colour it is drawn in first (Palette.lineColours()). */
+        String area(String key);
+
+        /** Lays this pane over the window under its header, its clock line kept on the clock; `leave` is called with true on Esc. */
+        void openFull(Region pane, Label clock, java.util.function.Consumer<Boolean> leave);
+
+        /** Takes the pane off the window, and redraws the page under it when asked. */
+        void closeFull(boolean redraw);
     }
 
     /** What a gridline says: from its value, the step between two of them, and the largest on its axis, whose unit every one of them takes (UX8). */
@@ -166,6 +225,29 @@ final class TimeChart extends VBox {
     private final Set<String> hidden;
     private final boolean main;
 
+    /**
+     * What the player has made of this chart (UX23-C; ChartModel.Setup): the lines added, where each goes,
+     * the index, the picker - by the chart's key for the session, or this chart's own for one made without.
+     */
+    private final ChartModel.Setup setup;
+    /** The chart's key, or null for one made without (its setup lives and goes with it). */
+    private final String key;
+    /** Where the picker finds its series, or null: no "+ a series", no full-size view. */
+    private Source source;
+
+    /**
+     * What the picker reads and toggles: the setup's added lines, or (City History's, picks()) the
+     * screen's own picks, which are every line it draws.
+     */
+    private java.util.function.Supplier<java.util.Collection<String>> picked;
+    private java.util.function.Consumer<String> toggle;
+    private java.util.function.Consumer<List<String>> fill;
+
+    /** The lines as the screen handed them, before the picker's are added: what a full-size twin is handed in turn. */
+    private List<Line> handed = List.of();
+    /** Everything setData() was last handed but the lines, for the twin: {left, right, log, stack, bands, episodes, flags, marks, empty}. */
+    private Object[] handedRest;
+
     private List<Integer> months = List.of();
 
     /**
@@ -177,7 +259,7 @@ final class TimeChart extends VBox {
     private int yearly;
     private List<Line> lines = List.of();
     private Axis left, right;
-    private boolean squashed, log;
+    private boolean log;
     private Stack stack;
     private List<YearBook.Band> bands = List.of();
     private List<YearBook.Episode> episodes = List.of();
@@ -186,6 +268,27 @@ final class TimeChart extends VBox {
     /** What the model did on its own that a line answers to (0.7.45: the basket's links), drawn over the plot on the big chart. */
     private List<ChartModel.Mark> marks = List.of();
     private String emptySays = "";
+
+    /* ------------------------- how it is laid (UX23-C) ------------------------- */
+
+    /**
+     * Where each line is drawn, the own-pane rule's answer (ChartModel.lay()): its pane and its side;
+     * null for a hidden line, and null as a whole until first laid. Laid again at each frame but while a
+     * drag is in hand, so a pane does not come and go under the pointer.
+     */
+    private ChartModel.Lay[] lays;
+    /** Each line rebased to 100 at the window's start while the index is on (ChartModel.indexed()); null for a line that cannot be, and all null with the index off. */
+    private double[][] idx = new double[0][];
+    /** How far each line moved in the window when last laid, in its axis's units (NaN for none): what lay() was handed. */
+    private double[] moves = new double[0];
+
+    /** One pane as drawn: its top, its height, and its two scales (null for a side with nothing on it). */
+    private record PaneAt(double y, double h, ChartModel.Scale[] scale) {
+        double bottom() { return y + h; }
+    }
+
+    /** The panes of the last frame, the first at the top. */
+    private PaneAt[] panes = new PaneAt[0];
 
     /* ------------------------------ its nodes ------------------------------ */
 
@@ -223,7 +326,11 @@ final class TimeChart extends VBox {
     private double pressX = Double.NaN, pressY;
     private double pressLo, pressHi, pressMonth;
     private boolean dragging;
+    /** What a press on the overview holds: 0 nothing, 1 the window, 2 its left handle, 3 its right, 4 a span from outside it (UX23-C). */
     private int stripMode;
+    /** Where a span's press was, and whether it has become a drag yet (a click without one centres). */
+    private double stripPressX;
+    private boolean spanned;
     private boolean full;
     private final List<Runnable> followers = new ArrayList<>();
     private Runnable onSettled, onFullScreen;
@@ -237,9 +344,33 @@ final class TimeChart extends VBox {
      *               one draws the decision lane alone, and only when it is handed flags)
      */
     TimeChart(ChartModel window, Set<String> hidden, boolean main) {
+        this(null, null, window, hidden, main);
+    }
+
+    /**
+     * A chart kept for the session by its key (UX23-C): its window, its hidden lines and what the player
+     * made of it are the key's ChartModel.Setup, so a page built new, a screen come back to, or the chart
+     * opened full size is the chart the player left; `source` gives it "+ a series" and the full-size view.
+     */
+    TimeChart(String key, Source source, boolean main) {
+        this(key, source, null, null, main);
+    }
+
+    /**
+     * ...over a window and hidden lines the screen keeps itself (City History's, which its small charts
+     * follow; a fund's): the rest of the setup is still the key's.
+     */
+    TimeChart(String key, Source source, ChartModel window, Set<String> hidden, boolean main) {
         super(main ? 8 : 0);
-        this.window = window;
-        this.hidden = hidden;
+        this.key = key;
+        this.source = source;
+        ChartModel.Setup keyed = key == null ? null : ChartModel.setup(key);
+        this.window = window != null ? window : keyed != null ? keyed.window() : new ChartModel();
+        // A screen that hands Set.of() has no legend to hide with; the set the chart hides through is one it can change.
+        Set<String> h = hidden != null ? hidden : keyed != null ? keyed.hidden() : new java.util.HashSet<>();
+        if (h.getClass().getName().startsWith("java.util.ImmutableCollections")) h = new java.util.HashSet<>(h);
+        this.hidden = h;
+        this.setup = keyed != null ? keyed : new ChartModel.Setup(this.window, this.hidden);
         this.main = main;
         // The big chart zooms on the wheel; a small one leaves it to the page.
         if (main) getProperties().put(WHEEL_OWNER, Boolean.TRUE);
@@ -304,7 +435,9 @@ final class TimeChart extends VBox {
             HBox.setHgrow(gap2, Priority.ALWAYS);
             HBox caption = new HBox(8, hint, gap2, spanSays);
             caption.setAlignment(Pos.CENTER_LEFT);
-            getChildren().addAll(toolbar, plotStack, strip, caption);
+            // Everything above the plot is one box (UX23-C): the toolbar, the window's row, the picker when open.
+            VBox head = new VBox(6, toolbar, windowRow(), picker());
+            getChildren().addAll(head, plotStack, strip, caption);
             listen();
             listenToStrip();
             setFull(false);
@@ -313,6 +446,10 @@ final class TimeChart extends VBox {
             getChildren().add(plotStack);
             Kept.give(plot.onMouseMovedProperty(), guarded(e -> { hoverX = e.getX(); hoverY = e.getY(); draw(); }));
             Kept.give(plot.onMouseExitedProperty(), guarded(e -> { hoverX = hoverY = Double.NaN; draw(); }));
+            // The way to the chart full size, with every control (UX23-C), at the plot's top right.
+            StackPane.setAlignment(openButton, Pos.TOP_RIGHT);
+            plotStack.getChildren().add(openButton);
+            openButton();
         }
     }
 
@@ -352,10 +489,13 @@ final class TimeChart extends VBox {
         int n = this.months.size();
         List<Line> own = new ArrayList<>();
         if (lines != null) for (Line l : lines) own.add(l.alignedTo(n));
+        this.handed = Collections.unmodifiableList(new ArrayList<>(own));
+        this.handedRest = new Object[] {left, right, log, stack, bands, episodes, flags, marks, emptySays};
+        own.addAll(added(own));
         this.lines = Collections.unmodifiableList(own);
         this.left = left;
         this.right = right;
-        this.squashed = squashed;
+        // `squashed` is read no more (UX23-C): a line that would be drawn flat gets a pane of its own (ChartModel.lay()).
         this.log = log;
         this.stack = stack == null ? null : stack.alignedTo(n);
         this.bands = fixed(bands);
@@ -367,11 +507,47 @@ final class TimeChart extends VBox {
         // A pinned card on something that is no longer drawn goes with it.
         if (pinned instanceof YearBook.Band b && !this.bands.contains(b)) pinned = sameBand(b);
         if (pinned instanceof YearBook.Episode ep && !this.episodes.contains(ep)) pinned = null;
-        if (main) Kept.draw(chipPool, () -> {
-            buildLegend();
-            buildRanges();
-        });
+        lays = null;
+        layFrame();
+        chipsAgain();
+        if (!main) {
+            boolean open = source != null;
+            Kept.give(openButton.visibleProperty(), open);
+            openButton.setManaged(open);
+        }
         layoutCanvases();
+        if (twin != null) {
+            twin.handedRest = handedRest;
+            twin.handed = handed;
+            twin.months = this.months;
+            twin.reload();
+            twin.refit();
+        }
+    }
+
+    /**
+     * The lines the picker put on this chart, each its series aligned to the months and in a colour no
+     * line already on the chart has (UX23-C): none without a source, or where the screen's lines are the
+     * picks (City History's), or for a key the chart already draws.
+     */
+    private List<Line> added(List<Line> own) {
+        if (source == null || picked != null || setup.added().isEmpty()) return List.of();
+        java.util.Set<String> have = new java.util.HashSet<>();
+        java.util.Set<String> used = new java.util.HashSet<>();
+        List<String> areas = new ArrayList<>();
+        for (Line l : own) { have.add(l.key()); used.add(l.colour()); areas.add(null); }
+        List<String> keys = new ArrayList<>();
+        for (String k : setup.added()) if (!have.contains(k)) { keys.add(k); areas.add(source.area(k)); }
+        String[] colours = Palette.lineColours(areas);
+        List<Line> out = new ArrayList<>();
+        for (int i = 0; i < keys.size(); i++) {
+            String colour = colours[own.size() + i];
+            if (used.contains(colour)) for (String c : Palette.CATEGORIES) if (!used.contains(c)) { colour = c; break; }
+            used.add(colour);
+            Line l = source.line(keys.get(i), colour, months);
+            if (l != null) out.add(l.alignedTo(months.size()));
+        }
+        return out;
     }
 
     /** A list as the chart keeps it: its own copy, so the caller's can change afterwards. */
@@ -509,6 +685,463 @@ final class TimeChart extends VBox {
     }
 
     /* =====================================================================
+       THE CHART FOR EVERY CHART (UX23-C)
+
+       Jerus, 12-02: "Graph is customizable right? Aka exact timefrane and
+       all? Ability to put multiple stuff and for example even if two are
+       percentages one doesn't get flattened", "Also one can still select
+       specific stuff not just the defaults right?". Every chart in the game
+       is one of these, so it is built here once: the window typed to the
+       month in two boxes (or dragged as a span on the overview), "+ a series"
+       and the picker over every series the history keeps with City History's
+       topics as presets that fill it, a chip per line that puts it on the
+       left axis, the right or a pane of its own and takes an added line off
+       by its cross, the index switch, and the own-pane rule that keeps a line
+       off another's axis where it would be drawn flat (ChartModel.lay()).
+       What the player makes of a chart is its ChartModel.Setup, kept for the
+       session by its key, never saved.
+
+       A SMALL CHART KEEPS ITS LOOK. The charts a page draws beside its
+       figures have no toolbar and no room for one; a small button at the
+       plot's top right opens the same chart full size - a twin, main, over
+       the same window and setup, handed what the small one is handed every
+       month - with every control, and what the player sets there is drawn on
+       the small chart when they come back.
+       ===================================================================== */
+
+    /** The window's two boxes, typed to the month. */
+    private final javafx.scene.control.TextField fromBox = new javafx.scene.control.TextField(),
+            toBox = new javafx.scene.control.TextField();
+    /** What the boxes last showed, so leaving one untouched does not take the window off its range. */
+    private String fromShown = "", toShown = "";
+    private final Label spanWords = new Label();
+    /** The index switch. Not private: a harness presses it. */
+    final Label indexChip = new Label();
+
+    /** The picker, open under the toolbar: its box over every series, the topics that fill it, the groups. */
+    private final VBox pickerBox = new VBox(6);
+    /** Not private: a harness types into it. */
+    final javafx.scene.control.TextField filterBox = new javafx.scene.control.TextField();
+    private final Label found = new Label();
+    /** The picker's topics and its groups, kept (the chart's pool). Not private: a harness reads them. */
+    final FlowPane topics = new FlowPane(6, 6);
+    final VBox groups = new VBox(2);
+
+    /** A small chart's way to itself full size. Not private: a harness presses it. */
+    final Label openButton = new Label();
+    /** What re-fits the chart to the space it is laid in when what stands beside the plot changes (a full screen's). */
+    private Runnable onRefit;
+    /** The small chart's twin while it is open full size, and the pane it is laid in; the twin's small chart. */
+    private TimeChart twin, owner;
+    private VBox twinPane;
+    /** What the small chart's page calls it, for its twin's toolbar. */
+    private String title = "";
+
+    /** The chart's key (null for one made without), for a harness. */
+    String key() { return key; }
+
+    /** The setup this chart draws from (UX23-C). */
+    ChartModel.Setup setup() { return setup; }
+
+    /** Where the picker finds its series: what the screen hands, for a chart made before it had one. */
+    void from(Source source) { this.source = source; }
+
+    /** What the small chart is called on its page: its twin's title. */
+    void titled(String title) { this.title = title == null ? "" : title; }
+
+    /** What re-fits the chart when what stands beside its plot changes - the picker opened, say (a full screen's fit). */
+    void onRefit(Runnable r) { this.onRefit = r; }
+
+    /**
+     * What the picker reads and toggles, when the screen's own lines ARE the picks (City History's):
+     * the picks, one toggled, and a topic's keys filling them. Without, the picker adds to the setup.
+     */
+    void picks(java.util.function.Supplier<java.util.Collection<String>> picked, java.util.function.Consumer<String> toggle,
+               java.util.function.Consumer<List<String>> fill) {
+        this.picked = picked;
+        this.toggle = toggle;
+        this.fill = fill;
+    }
+
+    /** The keys the picker shows as on this chart. */
+    java.util.Collection<String> picks() { return picked != null ? picked.get() : setup.added(); }
+
+    /** A series put on the chart or taken off, as its row in the picker or its chip's cross would. */
+    void toggleLine(String key) {
+        if (toggle != null) {
+            toggle.accept(key);
+        } else {
+            if (!setup.added().remove(key)) setup.added().add(key);
+            refresh();
+        }
+    }
+
+    /** A topic's lines on the chart in place of what the picker had put there, as its chip would. */
+    void fillWith(List<String> keys) {
+        if (fill != null) {
+            fill.accept(keys);
+        } else {
+            setup.added().clear();
+            setup.added().addAll(keys);
+            refresh();
+        }
+    }
+
+    /** The picker opened or closed, as "+ a series" and its cross would. */
+    void openPicker(boolean open) {
+        setup.pickerOpen(open);
+        chipsAgain();
+        refit();
+    }
+
+    /** The index switched, as its chip would. */
+    void index(boolean on) {
+        setup.index(on);
+        relay();
+    }
+
+    /** A line put on the left axis, the right or a pane of its own, or handed back to the rule (AUTO), as its chip would. */
+    void place(String key, ChartModel.Place p) {
+        setup.place(key, p);
+        relay();
+    }
+
+    /**
+     * The lines laid again and drawn - the chips too, where where they are drawn changed - and the small
+     * chart of a twin, which shares the setup.
+     */
+    private void relay() {
+        lays = null;
+        draw();
+        if (lays == null) chipsAgain();     // nothing painted (no width yet): the chips all the same
+        if (owner != null) {
+            owner.lays = null;
+            owner.draw();
+        }
+    }
+
+    /**
+     * The chart drawn again from what it was last handed, the picker's lines as they are now. A twin's
+     * small chart is drawn again instead, which hands the twin its data in turn (setData()).
+     */
+    void refresh() {
+        if (owner != null) owner.reload(); else reload();
+        refit();
+    }
+
+    /** setData() again with what it was last handed. */
+    private void reload() {
+        if (handedRest != null) {
+            Object[] r = handedRest;
+            @SuppressWarnings("unchecked")
+            List<YearBook.Band> b = (List<YearBook.Band>) r[4];
+            @SuppressWarnings("unchecked")
+            List<YearBook.Episode> e = (List<YearBook.Episode>) r[5];
+            @SuppressWarnings("unchecked")
+            List<ChartModel.Flag> f = (List<ChartModel.Flag>) r[6];
+            @SuppressWarnings("unchecked")
+            List<ChartModel.Mark> m = (List<ChartModel.Mark>) r[7];
+            setData(months, handed, (Axis) r[0], (Axis) r[1], false, (Boolean) r[2], (Stack) r[3], b, e, f, m, (String) r[8]);
+        }
+    }
+
+    private void refit() { if (onRefit != null) onRefit.run(); }
+
+    /** The legend, the ranges and the picker drawn again from the chart's own pool. */
+    private void chipsAgain() {
+        if (!main) return;
+        Kept.draw(chipPool, () -> {
+            buildLegend();
+            buildRanges();
+            buildPicker();
+        });
+    }
+
+    /** The window's row: from and to, typed; how long that is; and the index switch. */
+    private HBox windowRow() {
+        Label from = new Label("From"), to = new Label("to");
+        for (Label l : new Label[] {from, to}) l.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        for (javafx.scene.control.TextField f : new javafx.scene.control.TextField[] {fromBox, toBox}) {
+            f.setPrefColumnCount(7);
+            f.setMinWidth(Region.USE_PREF_SIZE);
+            f.setStyle(Palette.figure(Palette.SIZE_LABEL, Palette.TEXT) + " -fx-background-color: " + Palette.CONTROL + ";"
+                    + " -fx-background-radius: 6; -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 6; -fx-padding: 3 8 3 8;");
+            f.setOnAction(guarded(e -> commitWindow()));
+            f.focusedProperty().addListener((o, was, now) -> { if (!now) commitWindow(); });
+        }
+        HistoryScreen.tip(fromBox, "The window's first month, to the month: \"Mar 2093\", \"3/2093\" or a year. Enter, or leaving the box, shows it.");
+        HistoryScreen.tip(toBox, "The window's last month: \"Dec 2096\", \"12/2096\" or a year (its December). A window that ends on the newest month follows it.");
+        spanWords.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        spanWords.setMinWidth(Region.USE_PREF_SIZE);
+        indexChip.setMinWidth(Region.USE_PREF_SIZE);
+        Kept.give(indexChip.onMouseClickedProperty(), guarded(e -> index(!setup.index())));
+        Region gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox row = new HBox(6, from, fromBox, to, toBox, spanWords, gap, indexChip);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /** The boxes' months as the player left them: the window set to them, or - a month that is not one - the boxes put back. */
+    private void commitWindow() {
+        if (fromBox.getText().equals(fromShown) && toBox.getText().equals(toShown)) return;
+        int from = ChartModel.parseMonth(fromBox.getText(), false), to = ChartModel.parseMonth(toBox.getText(), true);
+        if (from < 0 || to < 0) {
+            fromBox.setText(fromShown);
+            toBox.setText(toShown);
+            return;
+        }
+        window.setExact(from, to);
+        moved(true);
+    }
+
+    /** The boxes, the span's words and the index switch as the window and the setup stand (not while the player types). */
+    private void paintWindowRow() {
+        fromShown = CityCalendar.formatShort(window.firstMonthShown());
+        toShown = CityCalendar.formatShort(window.lastMonthShown());
+        Kept.text(fromBox, fromShown);
+        Kept.text(toBox, toShown);
+        int n = window.monthsShown();
+        spanWords.setText("· " + (n % 12 == 0 && n >= 24 ? n / 12 + " years" : String.format("%,d months", n))
+                + (window.onRange() ? "" : " · double-click resets"));
+        boolean on = setup.index();
+        int base = window.firstMonthShown();
+        indexChip.setText(on ? "Index · 100 at " + CityCalendar.formatShort(base) : "Index");
+        indexChip.setStyle(Palette.words(Palette.SIZE_LABEL, on ? Palette.TEXT : Palette.TEXT_2)
+                + " -fx-padding: 4 10 4 10; -fx-background-radius: 6; -fx-cursor: hand; -fx-background-color: "
+                + (on ? Palette.CONTROL : "transparent") + "; -fx-border-color: " + (on ? Palette.ACCENT : Palette.EDGE)
+                + "; -fx-border-radius: 6;");
+        HistoryScreen.tip(indexChip, on ? "Every line is 100 at the window's first recorded month, to compare shapes; "
+                + "a line that starts at zero or below keeps its own unit. Press for each line in its own unit."
+                : "Rebases every line to 100 at the window's start, to compare their shapes.");
+    }
+
+    /** The picker's frame, made once: its head, its box and what it found; the topics and the groups are drawn into it. */
+    private VBox picker() {
+        Label head = new Label("Add a series");
+        head.setStyle(Palette.Fonts.sansSemiBold() + " -fx-font-size: " + Palette.SIZE_BODY + "px; -fx-text-fill: " + Palette.TEXT + ";");
+        Label sub = new Label("any figure the history keeps, on this chart");
+        sub.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        Label close = new Label("×");
+        close.setStyle(Palette.words(Palette.SIZE_BODY + 2, Palette.TEXT_2) + " -fx-padding: 0 6 0 6; -fx-cursor: hand;");
+        Kept.give(close.onMouseClickedProperty(), guarded(e -> openPicker(false)));
+        HistoryScreen.tip(close, "Closes the picker; the lines stay.");
+        Region gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox top = new HBox(8, head, sub, gap, close);
+        top.setAlignment(Pos.CENTER_LEFT);
+        filterBox.setPromptText("Search every series by its name");
+        filterBox.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT) + " -fx-background-color: " + Palette.STAGE + ";"
+                + " -fx-background-radius: 6; -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 6; -fx-padding: 4 8 4 8;");
+        filterBox.textProperty().addListener((o, was, now) -> {
+            if (java.util.Objects.equals(now, setup.filter())) return;
+            setup.filter(now);
+            chipsAgain();
+            refit();
+        });
+        HBox.setHgrow(filterBox, Priority.ALWAYS);
+        found.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        found.setMinWidth(Region.USE_PREF_SIZE);
+        HBox find = new HBox(8, filterBox, found);
+        find.setAlignment(Pos.CENTER_LEFT);
+        topics.setAlignment(Pos.CENTER_LEFT);
+        pickerBox.getChildren().addAll(top, find, topics, groups);
+        pickerBox.setStyle(Palette.block(Palette.PINNED, Palette.EDGE) + " -fx-padding: 8 12 10 12;");
+        pickerBox.setVisible(false);
+        pickerBox.setManaged(false);
+        return pickerBox;
+    }
+
+    /** The series whose names hold what is typed (any case), in the catalogue's order; all of them for nothing typed. */
+    static List<Pick> find(List<Pick> catalogue, String typed) {
+        String t = typed == null ? "" : typed.trim().toLowerCase(java.util.Locale.ROOT);
+        if (t.isEmpty()) return catalogue;
+        List<Pick> out = new ArrayList<>();
+        for (Pick p : catalogue) if (p.label().toLowerCase(java.util.Locale.ROOT).contains(t)) out.add(p);
+        return out;
+    }
+
+    /** The picker's topics and groups, drawn in the chart's pool (KP1's way): a group a scope, a series a scope. */
+    private void buildPicker() {
+        boolean open = main && source != null && setup.pickerOpen();
+        pickerBox.setVisible(open);
+        pickerBox.setManaged(open);
+        if (!open) {
+            Kept.set(topics.getChildren(), List.of());
+            Kept.set(groups.getChildren(), List.of());
+            return;
+        }
+        Kept.text(filterBox, setup.filter());
+        java.util.Collection<String> on = picks();
+        List<javafx.scene.Node> t = new ArrayList<>();
+        t.add(Kept.scope("topics", () -> {
+            Label l = Kept.label("Presets fill the chart:");
+            l.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+            return l;
+        }));
+        for (Topic topic : source.topics()) {
+            t.add(Kept.scope("topic:" + topic.name(), () -> {
+                boolean lit = on.size() == topic.keys().size() && on.containsAll(topic.keys());
+                Label c = Kept.label(topic.name());
+                c.setStyle(pickStyle(lit, lit ? Palette.ACCENT : Palette.EDGE));
+                HistoryScreen.tip(c, topic.blurb() + ". Fills the chart with these lines; any other can be added after.");
+                Kept.give(c.onMouseClickedProperty(), guarded(e -> fillWith(topic.keys())));
+                return c;
+            }));
+        }
+        Kept.set(topics.getChildren(), t);
+
+        List<Pick> all = source.catalogue();
+        List<Pick> matches = find(all, setup.filter());
+        boolean finding = !setup.filter().isBlank();
+        java.util.Map<String, Integer> sizes = new java.util.LinkedHashMap<>();
+        for (Pick p : all) sizes.merge(p.group(), 1, Integer::sum);
+        java.util.Map<String, List<Pick>> byGroup = new java.util.LinkedHashMap<>();
+        for (Pick p : matches) byGroup.computeIfAbsent(p.group(), g -> new ArrayList<>()).add(p);
+        found.setText(finding ? String.format("%,d found in %d group%s", matches.size(), byGroup.size(), byGroup.size() == 1 ? "" : "s")
+                : String.format("%,d series in %d groups", all.size(), sizes.size()));
+        List<javafx.scene.Node> rows = new ArrayList<>();
+        for (java.util.Map.Entry<String, List<Pick>> g : byGroup.entrySet()) {
+            String group = g.getKey();
+            int here = 0;
+            for (Pick p : all) if (p.group().equals(group) && on.contains(p.key())) here++;
+            boolean gOpen = finding || setup.groupOpen(group, here > 0);
+            int onHere = here, size = sizes.get(group);
+            rows.add(Kept.scope("group:" + group, () -> groupHead(group, size, onHere, gOpen, finding)));
+            if (gOpen) rows.add(Kept.scope("rows:" + group, () -> groupRows(g.getValue(), on)));
+        }
+        if (rows.isEmpty()) rows.add(Kept.scope("none", () -> {
+            Label l = Kept.label("No series is called that.");
+            l.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+            return l;
+        }));
+        Kept.set(groups.getChildren(), rows);
+    }
+
+    /** A group's head: its name, how many of its series are on the chart; a click opens or closes it (open while something is typed). */
+    private Label groupHead(String group, int size, int on, boolean open, boolean finding) {
+        Label head = Kept.label((open ? "▾  " : "▸  ") + group + "   " + on + " of " + size + " on the chart");
+        head.setStyle(Palette.words(Palette.SIZE_LABEL, on > 0 ? Palette.TEXT : Palette.TEXT_2)
+                + " -fx-padding: 4 0 2 0;" + (finding ? "" : " -fx-cursor: hand;"));
+        if (!finding) Kept.give(head.onMouseClickedProperty(), guarded(e -> {
+            setup.openGroup(group, !open);
+            chipsAgain();
+            refit();
+        }));
+        return head;
+    }
+
+    /** A group's series, a chip each: on the chart, ticked and edged in its line's colour; a click puts it on or takes it off. */
+    private FlowPane groupRows(List<Pick> picks, java.util.Collection<String> on) {
+        FlowPane row = Kept.flow(5, 5);
+        row.setStyle("-fx-padding: 2 0 6 14;");
+        row.setPrefWrapLength(Math.max(200, width - 60));
+        for (Pick p : picks) {
+            row.getChildren().add(Kept.scope("pick:" + p.key(), () -> {
+                boolean here = on.contains(p.key());
+                String colour = null;
+                for (Line l : lines) if (l.key().equals(p.key())) colour = l.colour();
+                Label c = Kept.label((here ? "✓ " : "+ ") + p.label());
+                c.setStyle(pickStyle(here, colour != null ? colour : here ? Palette.ACCENT : Palette.EDGE));
+                HistoryScreen.tip(c, (here ? "On the chart: press to take it off." : "Puts it on the chart.") + " " + p.group().toLowerCase(java.util.Locale.ROOT)
+                        + " · " + p.unit());
+                Kept.give(c.onMouseClickedProperty(), guarded(e -> toggleLine(p.key())));
+                return c;
+            }));
+        }
+        return row;
+    }
+
+    private static String pickStyle(boolean on, String edge) {
+        return Palette.words(Palette.SIZE_LABEL, on ? Palette.TEXT : Palette.TEXT_2)
+                + " -fx-padding: 3 9 3 8; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-width: 1;"
+                + " -fx-border-color: " + edge + "; -fx-cursor: hand; -fx-background-color: "
+                + (on ? Palette.CONTROL : "transparent") + ";";
+    }
+
+    /** A small chart's button to itself full size: drawn when it has a source to give the full-size chart its picker. */
+    private void openButton() {
+        javafx.scene.shape.SVGPath icon = new javafx.scene.shape.SVGPath();
+        icon.setContent("M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5");
+        icon.setFill(Color.TRANSPARENT);
+        icon.setStroke(Color.web(Palette.TEXT_2));
+        icon.setStrokeWidth(1.8);
+        icon.setScaleX(.6);
+        icon.setScaleY(.6);
+        openButton.setGraphic(icon);
+        openButton.setStyle("-fx-padding: 1 2 1 2; -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 5;"
+                + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 5; -fx-cursor: hand;");
+        openButton.setOpacity(.8);
+        StackPane.setMargin(openButton, new javafx.geometry.Insets(2, 2, 0, 0));
+        HistoryScreen.tip(openButton, "This chart full size: an exact window, any series beside these, each line on its own "
+                + "axis or pane, the index. What you set there stays on this chart.");
+        Kept.give(openButton.onMouseClickedProperty(), guarded(e -> openFull()));
+        openButton.setVisible(false);
+        openButton.setManaged(false);
+    }
+
+    /** Whether this small chart is open full size (for a harness). */
+    boolean isOpenFull() { return twin != null; }
+
+    /** The small chart's twin while it is open full size (for a harness), or null. */
+    TimeChart twin() { return twin; }
+
+    /**
+     * The small chart full size: a main twin over the same window, hidden lines and setup, handed what
+     * this chart was handed and every month after while it is open, laid over the window as City
+     * History's full screen is (its pane, its title and clock line, its fit). Esc, its button or another
+     * screen takes it off; the small chart draws what the player set there.
+     */
+    void openFull() {
+        if (main || source == null || twin != null) return;
+        TimeChart t = new TimeChart(key, source, window, hidden, true);
+        t.owner = this;
+        t.picked = picked;
+        t.toggle = toggle;
+        t.fill = fill;
+        Label name = HistoryScreen.newFullTitle();
+        name.setText(title.isEmpty() ? (lines.isEmpty() ? "The chart" : lines.get(0).label()) : title);
+        Label clock = HistoryScreen.newFullClock();
+        t.lead().getChildren().setAll(name, clock);
+        t.setFull(true);
+        VBox pane = HistoryScreen.newFullPane();
+        pane.getChildren().setAll(t);
+        twin = t;
+        twinPane = pane;
+        t.onFullScreen(() -> closeFull(true));
+        t.onRefit(this::fitTwin);
+        pane.widthProperty().addListener((o, was, now) -> fitTwin());
+        pane.heightProperty().addListener((o, was, now) -> fitTwin());
+        if (handedRest != null) {
+            Object[] r = handedRest;
+            t.handedRest = r;
+            t.handed = handed;
+            t.months = months;
+            t.reload();
+        }
+        source.openFull(pane, clock, this::closeFull);
+        fitTwin();
+    }
+
+    /** The twin fitted to the window it is laid over. */
+    private void fitTwin() {
+        if (twin == null || twinPane == null) return;
+        javafx.scene.Scene s = twinPane.getScene();
+        HistoryScreen.fitToWindow(twin, s != null ? s.getWidth() : twinPane.getWidth(), s != null ? s.getHeight() : twinPane.getHeight());
+    }
+
+    /** The twin taken off the window; the small chart draws what was set there, and the page is drawn again when asked. */
+    void closeFull(boolean redraw) {
+        if (twin == null) return;
+        twin.letGo();
+        twin.owner = null;
+        twin = null;
+        twinPane = null;
+        source.closeFull(redraw);
+        refresh();
+    }
+
+    /* =====================================================================
        THE LEGEND AND THE RANGES
        ===================================================================== */
 
@@ -518,7 +1151,11 @@ final class TimeChart extends VBox {
      */
     private void buildLegend() {
         List<javafx.scene.Node> chips = new ArrayList<>();
-        for (Line l : lines) {
+        java.util.Collection<String> removable = source == null && picked == null ? List.of() : picks();
+        boolean placing = lines.size() >= 2;
+        for (int k = 0; k < lines.size(); k++) {
+            Line l = lines.get(k);
+            ChartModel.Lay lay = lays != null && k < lays.length ? lays[k] : null;
             chips.add(Kept.scope(l.key(), () -> {
                 boolean on = !hidden.contains(l.key());
                 Region bar = Kept.region();
@@ -526,22 +1163,69 @@ final class TimeChart extends VBox {
                 Pieces.prefSize(bar, 12, 3);
                 bar.setMaxSize(12, 3);
                 bar.setStyle("-fx-background-color: " + (on ? l.colour() : Palette.TEXT_SPENT) + "; -fx-background-radius: 2;");
-                Label chip = Kept.label(l.label() + (l.unitWords() == null || l.unitWords().isEmpty() ? "" : "  " + l.unitWords()), bar);
-                chip.setGraphicTextGap(6);
-                chip.setStyle(Palette.words(Palette.SIZE_LABEL, on ? Palette.TEXT : Palette.TEXT_SPENT)
-                        + " -fx-padding: 3 9 3 8; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-width: 1;"
+                Label name = Kept.label(l.label() + (l.unitWords() == null || l.unitWords().isEmpty() ? "" : "  " + l.unitWords()));
+                name.setStyle(Palette.words(Palette.SIZE_LABEL, on ? Palette.TEXT : Palette.TEXT_SPENT));
+                HBox chip = Kept.row(6, bar, name);
+                chip.setAlignment(Pos.CENTER_LEFT);
+                // UX23-C: where it is drawn, the player's to change - left, right or its own pane - and an added line's cross.
+                if (placing && on) {
+                    ChartModel.Place chosen = setup.place(l.key());
+                    int lit = lay == null ? -1 : lay.pane() > 0 ? 2 : lay.side();
+                    String[] words = {"left", "right", "own"};
+                    ChartModel.Place[] as = {ChartModel.Place.LEFT, ChartModel.Place.RIGHT, ChartModel.Place.OWN};
+                    HBox place = Kept.row(1);
+                    for (int s = 0; s < 3; s++) {
+                        int side = s;
+                        Label w = Kept.label(words[s]);
+                        boolean here = lit == s;
+                        w.setStyle(Palette.words(Palette.SIZE_CAPTION, here ? Palette.TEXT : Palette.TEXT_MUTED)
+                                + " -fx-padding: 0 5 0 5; -fx-background-radius: 5; -fx-cursor: hand; -fx-background-color: "
+                                + (here ? (chosen == as[s] ? Palette.ACCENT_FILL : Palette.CONTROL) : "transparent") + ";");
+                        HistoryScreen.tip(w, here && chosen == as[s] ? "Put here by you: press to hand it back to the rule."
+                                : here ? "Drawn here by the rule: a line shares an axis with another of its unit unless it moves under a third as far."
+                                : side == 2 ? "A pane of its own, under the same years." : "On the " + words[s] + " axis.");
+                        Kept.give(w.onMouseClickedProperty(), guarded(e -> {
+                            e.consume();
+                            place(l.key(), here && chosen == as[side] ? ChartModel.Place.AUTO : as[side]);
+                        }));
+                        place.getChildren().add(w);
+                    }
+                    chip.getChildren().add(place);
+                }
+                if (removable.contains(l.key())) {
+                    Label cross = Kept.label("×");
+                    cross.setStyle(Palette.words(Palette.SIZE_LABEL + 1, Palette.TEXT_2) + " -fx-padding: 0 0 0 2; -fx-cursor: hand;");
+                    HistoryScreen.tip(cross, "Takes this line off the chart.");
+                    Kept.give(cross.onMouseClickedProperty(), guarded(e -> {
+                        e.consume();
+                        toggleLine(l.key());
+                    }));
+                    chip.getChildren().add(cross);
+                }
+                chip.setStyle("-fx-padding: 3 9 3 8; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-width: 1;"
                         + " -fx-border-color: " + (on ? l.colour() : Palette.EDGE) + "; -fx-cursor: hand;");
                 HistoryScreen.tip(chip, (on ? "Hides" : "Shows") + " this line; the axes fit what is shown.");
                 Kept.give(chip.onMouseClickedProperty(), guarded(e -> {
                     if (!hidden.remove(l.key())) hidden.add(l.key());
-                    // Both, as setData() draws them: a draw lets go of what it does not ask for, the range buttons too.
-                    Kept.draw(chipPool, () -> {
-                        buildLegend();
-                        buildRanges();
-                    });
-                    draw();
+                    // The chip's own look changed even where the lays did not: the chips as setData() draws them
+                    // (a draw lets go of what it does not ask for, the range buttons too), then the lines laid again.
+                    chipsAgain();
+                    relay();
                 }));
                 return chip;
+            }));
+        }
+        if (source != null) {
+            chips.add(Kept.scope("+ a series", () -> {
+                boolean open = setup.pickerOpen();
+                Label add = Kept.label(open ? "+ a series ▴" : "+ a series");
+                add.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.ACCENT) + " -fx-padding: 3 10 3 10; -fx-background-radius: 12;"
+                        + " -fx-border-radius: 12; -fx-border-width: 1; -fx-border-style: dashed; -fx-border-color: " + Palette.ACCENT + ";"
+                        + " -fx-cursor: hand; -fx-background-color: " + (open ? Palette.CONTROL : "transparent") + ";");
+                HistoryScreen.tip(add, open ? "Closes the picker; the lines stay."
+                        : "Any figure the history keeps, on this chart: a search over every series, and City History's topics.");
+                Kept.give(add.onMouseClickedProperty(), guarded(e -> openPicker(!setup.pickerOpen())));
+                return add;
             }));
         }
         Kept.set(legend.getChildren(), chips);
@@ -577,9 +1261,14 @@ final class TimeChart extends VBox {
 
     private int laneRows() { return Math.max(1, ChartModel.laneCount(lanes)); }
 
+    /** Whether the first pane draws a right axis: a shown line laid there (before the first lay, one handed for it). */
     private boolean anyOnRight() {
-        if (right == null || squashed) return false;
-        for (Line l : lines) if (l.side() == 1) return true;
+        if (lays == null) {
+            if (right == null) return false;
+            for (Line l : lines) if (l.side() == 1) return true;
+            return false;
+        }
+        for (ChartModel.Lay y : lays) if (y != null && y.pane() == 0 && y.side() == 1) return true;
         return false;
     }
 
@@ -632,62 +1321,185 @@ final class TimeChart extends VBox {
 
     private boolean shown(Line l) { return !main || !hidden.contains(l.key()); }
 
-    /** A line's value at index i in the axis's units, or NaN: through toPlot, the log, or its own low-to-high. */
-    private double plotted(Line l, int i, double[] own) {
-        double v = ChartModel.at(l.values(), i);
+    /**
+     * Line k's value at index i in its axis's units, or NaN: its index while the index is on and it
+     * has one (ChartModel.indexed()), else through toPlot; then the log, on a log scale.
+     */
+    private double plotted(int k, int i) {
+        double[] ix = k < idx.length ? idx[k] : null;
+        double v = ChartModel.at(ix != null ? ix : lines.get(k).values(), i);
         if (Double.isNaN(v)) return Double.NaN;
-        if (squashed) {
-            if (own == null || !(own[1] > own[0])) return 50;
-            return (v - own[0]) / (own[1] - own[0]) * 100;
-        }
-        double p = l.toPlot().applyAsDouble(v);
+        double p = ix != null ? v : lines.get(k).toPlot().applyAsDouble(v);
         if (log) return p > 0 ? Math.log10(p) : Double.NaN;
         return p;
     }
 
-    /** Each shown line's low and high in the window, for the squashed chart. */
-    private double[][] ownRanges() {
-        double[][] out = new double[lines.size()][];
-        for (int k = 0; k < lines.size(); k++) out[k] = ChartModel.reach(lines.get(k).values(), months, window.lo(), window.hi());
+    /** Whether the stack is drawn: handed one, and the index off (an index of layers stacked from zero means nothing). */
+    private boolean stackDrawn() { return stack != null && !setup.index(); }
+
+    /** Line k's lay, or - before the first, or for a line laid since - its pane's first, on the side it was handed. */
+    private ChartModel.Lay layOf(int k) {
+        if (lays != null && k < lays.length) return lays[k];
+        return shown(lines.get(k)) ? new ChartModel.Lay(0, lines.get(k).side(), -1) : null;
+    }
+
+    /** Each line rebased to 100 at the window's start, while the index is on. */
+    private void indexFrame() {
+        idx = new double[lines.size()][];
+        if (!setup.index()) return;
+        for (int k = 0; k < lines.size(); k++) idx[k] = ChartModel.indexed(lines.get(k).values(), months, window.lo(), window.hi());
+    }
+
+    /** How far line k moves inside the window - its high less its low, in its axis's units - or NaN for nothing recorded there. */
+    private double move(int k) {
+        double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+        for (int i = 0; i < months.size(); i++) {
+            int m = months.get(i);
+            if (m < window.lo() - 1e-9) continue;
+            if (m > window.hi() + 1e-9) break;
+            double p = plotted(k, i);
+            if (Double.isNaN(p) || Double.isInfinite(p)) continue;
+            lo = Math.min(lo, p);
+            hi = Math.max(hi, p);
+        }
+        return hi < lo ? Double.NaN : hi - lo;
+    }
+
+    /**
+     * What a line is measured in, for the rule: "100 at the start" for a line the index rebases, the
+     * unit a picked or City History line carries, else the screen's axis it was handed (its side).
+     */
+    private String unitOf(int k) {
+        return k < idx.length && idx[k] != null ? INDEXED : lines.get(k).unitKey();
+    }
+
+    /** The unit every indexed line shares. */
+    private static final String INDEXED = "100 at the start";
+
+    /**
+     * The own-pane rule run on the shown lines as the window stands (UX23-C, ChartModel.lay()): true
+     * when where they are drawn changed. A screen's own line stays on the side the screen handed it
+     * unless the player put it elsewhere or the index is on - its unit is the screen's axis, which only
+     * it can say.
+     */
+    private boolean layFrame() {
+        indexFrame();
+        int n = lines.size();
+        double[] mv = new double[n];
+        List<Integer> on = new ArrayList<>();
+        for (int k = 0; k < n; k++) {
+            mv[k] = Double.NaN;
+            if (shown(lines.get(k))) on.add(k);
+        }
+        String[] units = new String[on.size()];
+        double[] moved = new double[on.size()];
+        ChartModel.Place[] places = new ChartModel.Place[on.size()];
+        for (int j = 0; j < on.size(); j++) {
+            int k = on.get(j);
+            Line l = lines.get(k);
+            units[j] = unitOf(k);
+            moved[j] = mv[k] = move(k);
+            ChartModel.Place p = setup.place(l.key());
+            if (p == ChartModel.Place.AUTO && !l.ruled() && !setup.index()) {
+                p = l.side() == 1 ? ChartModel.Place.RIGHT : ChartModel.Place.LEFT;
+            }
+            places[j] = p;
+        }
+        ChartModel.Lay[] laid = ChartModel.lay(units, moved, places);
+        ChartModel.Lay[] now = new ChartModel.Lay[n];
+        for (int j = 0; j < on.size(); j++) {
+            ChartModel.Lay y = laid[j];
+            // `under` names a line of the shown ones; the chart's index of it.
+            now[on.get(j)] = new ChartModel.Lay(y.pane(), y.side(), y.under() < 0 ? -1 : on.get(y.under()));
+        }
+        boolean changed = !java.util.Arrays.equals(now, lays);
+        lays = now;
+        moves = mv;
+        return changed;
+    }
+
+    /** The lays as last drawn (ChartCheck); null before the first. */
+    ChartModel.Lay[] lays() { return lays == null ? null : lays.clone(); }
+
+    /** How many panes the last frame drew (ChartCheck). */
+    int paneCount() { return panes.length; }
+
+    /**
+     * The panes for the plot's height: each line's pane from its lay, the first FIRST_PANE_WEIGHT times
+     * the height of each other, a gap between two for the lower one's title - the plot as tall as it was,
+     * divided, so the page around it never moves.
+     */
+    private PaneAt[] paneFrame() {
+        int count = 1;
+        if (lays != null) count = Math.max(1, ChartModel.paneCount(lays));
+        double gap = main ? PANE_GAP : SMALL_PANE_GAP;
+        double room = Math.max(count * 12, plotH - (count - 1) * gap);
+        double one = room / (FIRST_PANE_WEIGHT + count - 1);
+        PaneAt[] out = new PaneAt[count];
+        double y = top;
+        for (int p = 0; p < count; p++) {
+            double h = p == 0 ? one * FIRST_PANE_WEIGHT : one;
+            out[p] = new PaneAt(y, h, scales(p, h));
+            y += h + gap;
+        }
         return out;
     }
 
-    /** The two axes' scales for the window: {left, right}; null for a side with nothing on it. */
-    private ChartModel.Scale[] scales(double[][] own) {
+    /** A pane's two scales for the window: {left, right}; null for a side with nothing on it. */
+    private ChartModel.Scale[] scales(int pane, double h) {
         ChartModel.Scale[] out = new ChartModel.Scale[2];
-        if (squashed) {
-            out[0] = new ChartModel.Scale(0, 100, 20);
-            return out;
-        }
-        int ticks = (int) Math.max(3, Math.min(9, Math.round(plotH / 52)));
+        int ticks = (int) Math.max(pane == 0 ? 3 : 2, Math.min(9, Math.round(h / 52)));
         for (int side = 0; side < 2; side++) {
             double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
             boolean any = false;
             for (int k = 0; k < lines.size(); k++) {
-                Line l = lines.get(k);
-                if (l.side() != side || !shown(l)) continue;
+                ChartModel.Lay y = layOf(k);
+                if (y == null || y.pane() != pane || y.side() != side) continue;
                 any = true;
-                for (int i = 0; i < months.size() && i < l.values().length; i++) {
+                for (int i = 0; i < months.size() && i < lines.get(k).values().length; i++) {
                     int m = months.get(i);
                     if (m < window.lo() - 1e-9 || m > window.hi() + 1e-9) continue;
-                    double p = plotted(l, i, null);
+                    double p = plotted(k, i);
                     if (Double.isNaN(p) || Double.isInfinite(p)) continue;
                     lo = Math.min(lo, p);
                     hi = Math.max(hi, p);
                 }
             }
-            if (side == 0 && stack != null) {
+            if (pane == 0 && side == 0 && stackDrawn()) {
                 any = true;
                 double[] reach = stackReach();
                 lo = Math.min(lo, reach[0]);
                 hi = Math.max(hi, reach[1]);
             }
             if (!any || hi < lo) continue;
-            Axis a = side == 0 ? left : right;
+            Axis a = axisAt(pane, side);
             out[side] = log ? ChartModel.logScale(lo, hi)
                     : ChartModel.niceScale(lo, hi, ticks, a != null && a.fromZero());
         }
         return out;
+    }
+
+    /**
+     * The words a pane's side is read in: the axis its lines share - a picked line's own, or the one the
+     * screen handed for the side a screen's line came on - or null, for bare figures, where its lines'
+     * units differ (the player put them together) or they are indexed.
+     */
+    private Axis axisAt(int pane, int side) {
+        Object said = null;
+        Axis words = null;
+        boolean any = false;
+        for (int k = 0; k < lines.size(); k++) {
+            ChartModel.Lay y = layOf(k);
+            if (y == null || y.pane() != pane || y.side() != side) continue;
+            Line l = lines.get(k);
+            if (k < idx.length && idx[k] != null) return null;
+            Axis a = l.axis() != null ? l.axis() : l.side() == 0 ? left : right;
+            Object key = l.unit() != null ? l.unit() : a;
+            if (!any) { said = key; words = a; any = true; }
+            else if (!java.util.Objects.equals(said, key)) return null;
+        }
+        if (!any && pane == 0 && side == 0 && stackDrawn()) return left;
+        return words;
     }
 
     /** What the stack's first three layers reach in the window, summed from zero (ChartModel.stackReach()). */
@@ -774,42 +1586,49 @@ final class TimeChart extends VBox {
     private void paint() {
         if (!(width > 0)) return;
         paints++;
+        // Laid again for the window as it stands, but not under a drag in hand (the panes stay put while it moves).
+        if (lays == null || !dragging) {
+            if (layFrame()) chipsAgain();
+        } else {
+            indexFrame();
+        }
         plotRight = width - (anyOnRight() ? AXIS_W : NO_AXIS_W);
         GraphicsContext g = plot.getGraphicsContext2D();
         g.clearRect(0, 0, plot.getWidth(), plot.getHeight());
         g.setTextBaseline(VPos.BASELINE);
 
-        double[][] own = squashed ? ownRanges() : null;
-        ChartModel.Scale[] scale = scales(own);
+        panes = paneFrame();
         double bottom = plotBottom();
 
-        // The ground of the plot, and the gridlines of whichever axis carries them.
-        ChartModel.Scale grid = scale[0] != null ? scale[0] : scale[1];
-        g.setFill(Color.web(Palette.STAGE, main ? .35 : .55));
-        g.fillRect(plotLeft, top, plotW(), plotH);
-        if (grid != null) {
-            g.setStroke(Color.web(Palette.EDGE));
-            g.setLineWidth(1);
-            for (double t : grid.ticks()) {
-                double y = Math.floor(grid.y(t, bottom, plotH)) + .5;
-                g.strokeLine(plotLeft, y, plotRight, y);
-            }
-        }
-
-        // The years, down the plot faintly and under it in words.
+        // Each pane's ground, and the gridlines of whichever of its axes carries them.
         List<ChartModel.Tick> ticks = ChartModel.timeTicks(window.lo(), window.hi(), plotW());
-        g.setStroke(Color.web(Palette.EDGE, .55));
-        for (ChartModel.Tick t : ticks) {
-            if (!t.year()) continue;
-            double x = Math.floor(xOf(t.month())) + .5;
-            g.strokeLine(x, top, x, bottom);
+        for (PaneAt p : panes) {
+            ChartModel.Scale grid = p.scale()[0] != null ? p.scale()[0] : p.scale()[1];
+            g.setFill(Color.web(Palette.STAGE, main ? .35 : .55));
+            g.fillRect(plotLeft, p.y(), plotW(), p.h());
+            if (grid != null) {
+                g.setStroke(Color.web(Palette.EDGE));
+                g.setLineWidth(1);
+                for (double t : grid.ticks()) {
+                    double y = Math.floor(grid.y(t, p.bottom(), p.h())) + .5;
+                    g.strokeLine(plotLeft, y, plotRight, y);
+                }
+            }
+            // The years, down each pane faintly; under the last in words.
+            g.setStroke(Color.web(Palette.EDGE, .55));
+            for (ChartModel.Tick t : ticks) {
+                if (!t.year()) continue;
+                double x = Math.floor(xOf(t.month())) + .5;
+                g.strokeLine(x, p.y(), x, p.bottom());
+            }
         }
 
         drawBands(g, bottom);
         if (main) drawMarks(g, bottom);
-        if (stack != null && scale[0] != null) drawStack(g, scale[0], bottom);
-        boolean drewAny = drawLines(g, scale, own, bottom);
-        drawAxes(g, scale, bottom);
+        if (stackDrawn() && panes[0].scale()[0] != null) drawStack(g, panes[0].scale()[0], panes[0]);
+        boolean drewAny = drawLines(g);
+        drawAxes(g);
+        if (main) drawPaneTitles(g);
         drawTime(g, ticks, bottom);
         if (main) drawEpisodes(g);
         if (flagLane()) drawFlags(g);
@@ -827,15 +1646,16 @@ final class TimeChart extends VBox {
             g.fillText(says, plotLeft + plotW() / 2, top + plotH / 2);
             g.setTextAlign(TextAlignment.LEFT);
         }
-        drawCrosshair(g, scale, own, bottom);
+        drawCrosshair(g, bottom);
         if (main) {
             drawStrip();
             spanSays.setText(CityCalendar.formatShort(window.firstMonthShown()) + " – "
                     + CityCalendar.formatShort(window.lastMonthShown()) + " · "
                     + String.format("%,d months", window.monthsShown()));
             paintRanges();
+            paintWindowRow();
         }
-        fillCard(scale, own);
+        fillCard();
     }
 
     private void drawBands(GraphicsContext g, double bottom) {
@@ -898,10 +1718,10 @@ final class TimeChart extends VBox {
         return null;
     }
 
-    private void drawStack(GraphicsContext g, ChartModel.Scale s, double bottom) {
+    private void drawStack(GraphicsContext g, ChartModel.Scale s, PaneAt pane) {
         int n = Math.min(3, stack.layers().length);
         g.save();
-        clipToPlot(g);
+        clipTo(g, pane);
         for (int p = n - 1; p >= 0; p--) {
             Color c = Color.web(stack.colour(p));
             g.setFill(c.deriveColor(0, 1, 1, .78));
@@ -911,7 +1731,7 @@ final class TimeChart extends VBox {
             // The runs are ChartModel's (0.7.50, ChartCheck walks them); this only places them.
             for (List<double[]> run : ChartModel.stackRuns(months, stack.layers(), p, window.lo(), window.hi(), stack.toPlot())) {
                 List<double[]> at = new ArrayList<>(run.size());
-                for (double[] r : run) at.add(new double[] {xOf(r[0]), s.y(r[1], bottom, plotH), s.y(r[2], bottom, plotH)});
+                for (double[] r : run) at.add(new double[] {xOf(r[0]), s.y(r[1], pane.bottom(), pane.h()), s.y(r[2], pane.bottom(), pane.h())});
                 fillRun(g, at);
             }
         }
@@ -937,18 +1757,38 @@ final class TimeChart extends VBox {
         g.clip();
     }
 
-    /** The lines, each month a point, or each bucket of months one where they outnumber the pixels. */
-    private boolean drawLines(GraphicsContext g, ChartModel.Scale[] scale, double[][] own, double bottom) {
+    /** ...or to one pane: a line drawn in its pane never strays into the next one's. */
+    private void clipTo(GraphicsContext g, PaneAt p) {
+        g.beginPath();
+        g.rect(plotLeft, p.y() - 1, plotW(), p.h() + 2);
+        g.clip();
+    }
+
+    /** The pane a line is drawn in, or null for a line not drawn. */
+    private PaneAt paneOf(int k) {
+        ChartModel.Lay y = layOf(k);
+        return y == null || y.pane() >= panes.length ? null : panes[y.pane()];
+    }
+
+    /** The scale a line reads against in its pane, or null for a line not drawn. */
+    private ChartModel.Scale scaleOf(int k) {
+        PaneAt p = paneOf(k);
+        return p == null ? null : p.scale()[layOf(k).side()];
+    }
+
+    /** The lines, each month a point, or each bucket of months one where they outnumber the pixels; each in its pane. */
+    private boolean drawLines(GraphicsContext g) {
         boolean drew = false;
         int bucket = ChartModel.bucket(window.span(), plotW());
-        g.save();
-        clipToPlot(g);
-        g.setLineWidth(main ? 2 : 1.8);
-        g.setLineJoin(javafx.scene.shape.StrokeLineJoin.ROUND);
         for (int k = 0; k < lines.size(); k++) {
             Line l = lines.get(k);
-            ChartModel.Scale s = squashed ? scale[0] : scale[l.side()];
+            PaneAt pane = paneOf(k);
+            ChartModel.Scale s = scaleOf(k);
             if (!shown(l) || s == null) continue;
+            g.save();
+            clipTo(g, pane);
+            g.setLineWidth(main ? 2 : 1.8);
+            g.setLineJoin(javafx.scene.shape.StrokeLineJoin.ROUND);
             g.setStroke(Color.web(l.colour()));
             if (l.dashed()) g.setLineDashes(6, 4); else g.setLineDashes((double[]) null);
             g.beginPath();
@@ -961,7 +1801,7 @@ final class TimeChart extends VBox {
                 int gIdx = i < months.size() ? Math.floorDiv(months.get(i), bucket) : Integer.MAX_VALUE;
                 if (gIdx != group || !in) {
                     if (n > 0) {
-                        double y = s.y(sum / n, bottom, plotH);
+                        double y = s.y(sum / n, pane.bottom(), pane.h());
                         double x = xOf(groupMonth / n);
                         if (open) g.lineTo(x, y); else { g.moveTo(x, y); open = true; }
                         drew = true;
@@ -971,43 +1811,102 @@ final class TimeChart extends VBox {
                     sum = 0; n = 0; groupMonth = 0; group = gIdx;
                 }
                 if (!in) { if (i < months.size() && months.get(i) > window.hi() + bucket) break; continue; }
-                double p = i < l.values().length ? plotted(l, i, own == null ? null : own[k]) : Double.NaN;
+                double p = i < l.values().length ? plotted(k, i) : Double.NaN;
                 if (Double.isNaN(p) || Double.isInfinite(p)) continue;
                 sum += p;
                 groupMonth += months.get(i);
                 n++;
             }
             g.stroke();
+            g.setLineDashes((double[]) null);
+            g.restore();
         }
-        g.setLineDashes((double[]) null);
-        g.restore();
-        return drew || (stack != null && scale[0] != null);
+        return drew || (stackDrawn() && panes.length > 0 && panes[0].scale()[0] != null);
     }
 
-    private void drawAxes(GraphicsContext g, ChartModel.Scale[] scale, double bottom) {
+    /** Each pane's axes: in the words its lines share (axisAt()), or bare figures where they share none. */
+    private void drawAxes(GraphicsContext g) {
         g.setFont(Palette.Fonts.monoFont(main ? 10.5 : 10));
-        for (int side = 0; side < 2; side++) {
-            ChartModel.Scale s = scale[side];
-            if (s == null) continue;
-            Axis a = side == 0 ? left : right;
-            // An axis carrying one line is read in that line's colour.
-            String ink = Palette.TEXT_3;
-            int on = 0;
-            for (Line l : lines) if (l.side() == side && shown(l) && !squashed) { on++; ink = l.colour(); }
-            if (on != 1) ink = Palette.TEXT_3;
-            g.setFill(Color.web(ink));
-            g.setTextAlign(side == 0 ? TextAlignment.RIGHT : TextAlignment.LEFT);
-            g.setTextBaseline(VPos.CENTER);
-            double x = side == 0 ? plotLeft - 7 : plotRight + 7;
-            List<Double> ticks = s.ticks();
-            List<String> words = squashed || a == null ? null : log ? logTicks(a.tick(), ticks) : ticks(a.tick(), ticks, s.step());
-            for (int i = 0; i < ticks.size(); i++) {
-                double t = ticks.get(i);
-                g.fillText(words != null ? words.get(i) : squashed ? String.format("%.0f", t) : trim(t), x, s.y(t, bottom, plotH));
+        for (int pane = 0; pane < panes.length; pane++) {
+            PaneAt p = panes[pane];
+            for (int side = 0; side < 2; side++) {
+                ChartModel.Scale s = p.scale()[side];
+                if (s == null) continue;
+                Axis a = axisAt(pane, side);
+                // An axis carrying one line is read in that line's colour.
+                String ink = Palette.TEXT_3;
+                int on = 0;
+                for (int k = 0; k < lines.size(); k++) {
+                    ChartModel.Lay y = layOf(k);
+                    if (y != null && y.pane() == pane && y.side() == side) { on++; ink = lines.get(k).colour(); }
+                }
+                if (on != 1) ink = Palette.TEXT_3;
+                g.setFill(Color.web(ink));
+                g.setTextAlign(side == 0 ? TextAlignment.RIGHT : TextAlignment.LEFT);
+                g.setTextBaseline(VPos.CENTER);
+                double x = side == 0 ? plotLeft - 7 : plotRight + 7;
+                List<Double> ticks = s.ticks();
+                List<String> words = a == null ? null : log ? logTicks(a.tick(), ticks) : ticks(a.tick(), ticks, s.step());
+                for (int i = 0; i < ticks.size(); i++) {
+                    double t = ticks.get(i);
+                    g.fillText(words != null ? words.get(i) : log ? trim(Math.pow(10, t)) : trim(t), x, s.y(t, p.bottom(), p.h()));
+                }
             }
         }
         g.setTextBaseline(VPos.BASELINE);
         g.setTextAlign(TextAlignment.LEFT);
+    }
+
+    /** Each pane under the first titled in its gap: its lines, and why it is a pane of its own (paneTitle()). */
+    private void drawPaneTitles(GraphicsContext g) {
+        g.setFont(Palette.Fonts.sansFont(11));
+        g.setFill(Color.web(Palette.TEXT_3));
+        g.setTextAlign(TextAlignment.LEFT);
+        for (int pane = 1; pane < panes.length; pane++) {
+            String says = fit(paneTitle(pane), plotW() - 8, g.getFont());
+            g.fillText(says, plotLeft + 4, panes[pane].y() - 6);
+        }
+    }
+
+    /**
+     * A pane's title (UX23-C): the lines in it, and why they are not in the first pane - moved under a
+     * third as far as another of their unit (the two moves said in the unit), put there by the player,
+     * or both the first pane's axes read other units. Package-private: ChartCheck reads it.
+     */
+    String paneTitle(int pane) {
+        List<String> names = new ArrayList<>();
+        String why = "";
+        for (int k = 0; k < lines.size(); k++) {
+            ChartModel.Lay y = layOf(k);
+            if (y == null || y.pane() != pane) continue;
+            Line l = lines.get(k);
+            names.add(l.label());
+            if (!why.isEmpty()) continue;
+            if (setup.place(l.key()) == ChartModel.Place.OWN) {
+                why = "as you put it";
+            } else if (y.under() >= 0 && y.under() < lines.size()) {
+                why = "moved " + moveWords(k) + " to " + lines.get(y.under()).label() + "'s " + moveWords(y.under())
+                        + ", under a third as far: its own pane, so it is not drawn flat";
+            } else if (pane > 0) {
+                why = "both axes above read other units";
+            }
+        }
+        return String.join(" · ", names) + (why.isEmpty() ? "" : "  -  " + why);
+    }
+
+    /** How far line k moved in the window, in its own unit (its index's points while indexed). */
+    private String moveWords(int k) {
+        double[] v = k < idx.length && idx[k] != null ? idx[k] : lines.get(k).values();
+        double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+        for (int i = 0; i < months.size() && i < v.length; i++) {
+            int m = months.get(i);
+            if (m < window.lo() - 1e-9 || m > window.hi() + 1e-9 || Double.isNaN(v[i])) continue;
+            lo = Math.min(lo, v[i]);
+            hi = Math.max(hi, v[i]);
+        }
+        if (hi < lo) return "nothing";
+        if (k < idx.length && idx[k] != null) return String.format("%.0f points", hi - lo);
+        return lines.get(k).reads().apply(hi - lo);
     }
 
     /** An axis's gridlines as it says them, each in the unit its largest takes (UX8). */
@@ -1184,7 +2083,8 @@ final class TimeChart extends VBox {
         }
     }
 
-    private void drawCrosshair(GraphicsContext g, ChartModel.Scale[] scale, double[][] own, double bottom) {
+    /** The month under the pointer through every pane, and a dot where each line crosses it, in its own pane. */
+    private void drawCrosshair(GraphicsContext g, double bottom) {
         if (!inPlot(hoverX, hoverY) || months.isEmpty() || dragging) return;
         int i = ChartModel.nearest(months, monthAt(hoverX));
         if (i < 0) return;
@@ -1195,11 +2095,12 @@ final class TimeChart extends VBox {
         g.strokeLine(x, top, x, bottom);
         for (int k = 0; k < lines.size(); k++) {
             Line l = lines.get(k);
-            ChartModel.Scale s = squashed ? scale[0] : scale[l.side()];
+            PaneAt pane = paneOf(k);
+            ChartModel.Scale s = scaleOf(k);
             if (!shown(l) || s == null || i >= l.values().length) continue;
-            double p = plotted(l, i, own == null ? null : own[k]);
+            double p = plotted(k, i);
             if (Double.isNaN(p) || Double.isInfinite(p)) continue;
-            double y = s.y(p, bottom, plotH);
+            double y = s.y(p, pane.bottom(), pane.h());
             g.setFill(Color.web(Palette.STAGE));
             g.fillOval(x - 4, y - 4, 8, 8);
             g.setStroke(Color.web(l.colour()));
@@ -1353,7 +2254,7 @@ final class TimeChart extends VBox {
     }
 
     /** Fills the card for what is pinned, or else what is under the pointer; hides it when there is nothing. */
-    private void fillCard(ChartModel.Scale[] scale, double[][] own) {
+    private void fillCard() {
         card.getChildren().clear();
         Object item = pinned;
         double at = pinnedX;
@@ -1427,6 +2328,25 @@ final class TimeChart extends VBox {
     /** The folded years at the front of the months this chart is handed (0.7.55; HistorySave.yearlyPoints()). */
     void setYearly(int years) { yearly = Math.max(0, years); }
 
+    /**
+     * What the card reads at month index i (UX23-C): each shown line in its own unit, as the line reads
+     * itself - never another line's axis, nor a pane's - and, while the index is on, its index beside it.
+     * {colour, name, value} each. Package-private: ChartCheck reads it.
+     */
+    List<String[]> readings(int i) {
+        List<String[]> out = new ArrayList<>();
+        for (int k = 0; k < lines.size(); k++) {
+            Line l = lines.get(k);
+            if (!shown(l)) continue;
+            double v = i >= 0 && i < l.values().length ? l.values()[i] : Double.NaN;
+            String says = Double.isNaN(v) ? "not recorded" : l.reads().apply(v);
+            double[] ix = k < idx.length ? idx[k] : null;
+            if (ix != null && i >= 0 && i < ix.length && !Double.isNaN(ix[i])) says += String.format("  ·  %.1f", ix[i]);
+            out.add(new String[] {l.colour(), l.label(), says});
+        }
+        return out;
+    }
+
     private void crosshairCard(YearBook.Band in) {
         int i = ChartModel.nearest(months, monthAt(hoverX));
         if (i < 0) return;
@@ -1435,11 +2355,7 @@ final class TimeChart extends VBox {
         // end for a level, its average for a rate (0.7.55).
         String when = i < yearly ? "the year " + CityCalendar.yearOf(m) + ", kept whole" : CityCalendar.formatShort(m);
         card.getChildren().add(head(when + (in == null ? "" : "  ·  " + in.name())));
-        for (Line l : lines) {
-            if (!shown(l)) continue;
-            double v = i < l.values().length ? l.values()[i] : Double.NaN;
-            card.getChildren().add(row(l.colour(), l.label(), Double.isNaN(v) ? "not recorded" : l.reads().apply(v)));
-        }
+        for (String[] r : readings(i)) card.getChildren().add(row(r[0], r[1], r[2]));
         if (stack != null) {
             for (int p = 0; p < stack.layers().length; p++) {
                 double v = ChartModel.at(stack.layers()[p], i);
@@ -1627,15 +2543,16 @@ final class TimeChart extends VBox {
             double xl = stripX(window.lo()), xr = stripX(window.hi());
             if (Math.abs(e.getX() - xl) <= HANDLE) stripMode = 2;
             else if (Math.abs(e.getX() - xr) <= HANDLE) stripMode = 3;
-            else {
-                if (e.getX() <= xl || e.getX() >= xr) {
-                    // Outside the window: it jumps to be centred there.
-                    window.pan(stripMonth(e.getX()) - (window.lo() + window.hi()) / 2);
-                    moved(false);
-                }
+            else if (e.getX() <= xl || e.getX() >= xr) {
+                // Outside the window (UX23-C): a drag from here is the new window, the months it spans; a
+                // click without one centres the window there, as it always did - on the release.
+                stripMode = 4;
+                spanned = false;
+            } else {
                 stripMode = 1;
             }
             dragging = true;
+            stripPressX = e.getX();
             pressMonth = stripMonth(e.getX());
             pressLo = window.lo();
             pressHi = window.hi();
@@ -1647,12 +2564,19 @@ final class TimeChart extends VBox {
             switch (stripMode) {
                 case 1 -> window.setWindow(pressLo + dm, pressHi + dm);
                 case 2 -> window.setWindow(Math.min(pressLo + dm, pressHi - min), pressHi);
-                default -> window.setWindow(pressLo, Math.max(pressHi + dm, pressLo + min));
+                case 3 -> window.setWindow(pressLo, Math.max(pressHi + dm, pressLo + min));
+                default -> {
+                    if (!spanned && Math.abs(e.getX() - stripPressX) < DRAG_SLOP) return;
+                    spanned = true;
+                    int a = (int) Math.round(pressMonth), z = (int) Math.round(stripMonth(e.getX()));
+                    window.setExact(Math.min(a, z), Math.max(a, z));
+                }
             }
             moved(false);
         }));
         Kept.give(strip.onMouseReleasedProperty(), guarded(e -> {
             if (stripMode == 0) return;
+            if (stripMode == 4 && !spanned) window.pan(pressMonth - (window.lo() + window.hi()) / 2);
             stripMode = 0;
             dragging = false;
             moved(true);
@@ -1663,6 +2587,9 @@ final class TimeChart extends VBox {
     /** The window moved: this chart, the charts that follow it, and - once it rests - the page. */
     private void moved(boolean settled) {
         draw();
+        // A small chart and its twin full size share one window: the other draws it too (UX23-C).
+        if (owner != null) owner.draw();
+        if (twin != null) twin.draw();
         for (Runnable r : followers) r.run();
         if (settled) settle.playFromStart();
     }

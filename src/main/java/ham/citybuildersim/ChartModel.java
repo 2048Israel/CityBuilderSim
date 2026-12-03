@@ -69,6 +69,9 @@ public final class ChartModel {
     /** Headroom a value axis leaves above and below what is drawn, as a share of the range: a line at its extreme is not drawn along the frame. */
     public static final double AXIS_PAD = .06;
 
+    /** The own-pane rule's third (UX23-C): two lines of one unit share an axis only while the one that moves less in the window moves at least this share as far as the other; under it, it gets a pane of its own, so it is not drawn flat beside the big mover. */
+    public static final double OWN_PANE_SHARE = 1.0 / 3;
+
     /* =====================================================================
        THE WINDOW
 
@@ -179,6 +182,28 @@ public final class ChartModel {
         lo = Math.min(from, to);
         hi = Math.max(from, to);
         clamp();
+    }
+
+    /**
+     * An exact window, to the month (UX23-C): from and to, typed in the toolbar's two boxes or dragged
+     * as a span on the overview. Both ends are whole months inside the data - a month typed before the
+     * first starts at the first, one past the newest ends at the newest - put in order; a span shorter
+     * than MIN_SPAN (or the whole of a shorter history) is widened past its end, then before its start,
+     * in whole months still. A window that ends on the newest month follows it as months land, as a
+     * window dragged there does; one that ends earlier stays where it was put.
+     */
+    public void setExact(int from, int to) {
+        int start = (int) Math.round(first), end = (int) Math.round(last);
+        int a = Math.max(start, Math.min(Math.min(from, to), end));
+        int z = Math.max(start, Math.min(Math.max(from, to), end));
+        int least = Math.min(MIN_SPAN, end - start);
+        if (z - a < least) {
+            z = Math.min(end, a + least);
+            a = Math.max(start, z - least);
+        }
+        touched = true;
+        lo = a;
+        hi = z;
     }
 
     /** Holds the window inside the data and at least MIN_SPAN wide (or the whole of a shorter history). */
@@ -728,6 +753,310 @@ public final class ChartModel {
         }
         if (!first && Double.isFinite(level)) s.append(String.format(" · the level runs on unbroken at %.4f", level));
         return s.toString();
+    }
+
+    /* =====================================================================
+       THE CHART FOR EVERY CHART (UX23-C)
+
+       Jerus, 12-02: "Graph is customizable right? Aka exact timefrane and
+       all? Ability to put multiple stuff and for example even if two are
+       percentages one doesn't get flattened", and "Also one can still select
+       specific stuff not just the defaults right?". Every time chart in the
+       game is a ui.TimeChart over one of these windows, so what he asked for
+       is built once, here and there: the exact window (setExact(), and the
+       typed month parseMonth() reads), the panes a line gets when sharing an
+       axis would draw it flat (lay(), against OWN_PANE_SHARE), the index
+       switch (indexed()), and what the player made of each chart kept for
+       the session by its key (Setup) - never in the save.
+
+       The squashed chart this replaces drew three units or more each from 0
+       to 100 of its own range: shapes, with no figure on its axis that meant
+       anything. A pane keeps every line in its own unit on a real axis, under
+       the one time axis the rest share.
+       ===================================================================== */
+
+    /**
+     * A month as the player types it into a window's box, or -1 when it is not one: "Mar 2093" or
+     * "March 2093" (any case), "3/2093", "2093-03", or a year alone - its January for a window's start,
+     * its December for its end (`end`).
+     */
+    public static int parseMonth(String text, boolean end) {
+        if (text == null) return -1;
+        String t = text.trim().toLowerCase(java.util.Locale.ROOT).replace(',', ' ');
+        if (t.isEmpty()) return -1;
+        try {
+            if (t.matches("\\d{3,4}")) return monthOf(Integer.parseInt(t), end ? 12 : 1);
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{1,2})\\s*/\\s*(\\d{3,4})").matcher(t);
+            if (m.matches()) return monthOf(Integer.parseInt(m.group(2)), Integer.parseInt(m.group(1)));
+            m = java.util.regex.Pattern.compile("(\\d{3,4})\\s*-\\s*(\\d{1,2})").matcher(t);
+            if (m.matches()) return monthOf(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)));
+            m = java.util.regex.Pattern.compile("([a-z]+)\\.?\\s+(\\d{3,4})").matcher(t);
+            if (m.matches()) {
+                for (int k = 1; k <= 12; k++) {
+                    if (m.group(1).equals(CityCalendar.shortMonthName(k).toLowerCase(java.util.Locale.ROOT))
+                            || m.group(1).equals(CityCalendar.monthName(k).toLowerCase(java.util.Locale.ROOT))) {
+                        return monthOf(Integer.parseInt(m.group(2)), k);
+                    }
+                }
+            }
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+        return -1;
+    }
+
+    /** The game's month for a year and a month of it (1-12), or -1 for a month that is not one or a year before the calendar's. */
+    static int monthOf(int year, int monthOfYear) {
+        if (monthOfYear < 1 || monthOfYear > 12 || year < CityCalendar.EPOCH_YEAR) return -1;
+        return (year - CityCalendar.EPOCH_YEAR) * 12 + monthOfYear;
+    }
+
+    /* ----- the index ----- */
+
+    /**
+     * The index of a line's first recorded value inside lo..hi - its index's base month - or -1 when it
+     * records nothing there.
+     */
+    public static int indexBase(double[] values, List<Integer> months, double lo, double hi) {
+        if (values == null || months == null) return -1;
+        for (int i = 0; i < months.size() && i < values.length; i++) {
+            int m = months.get(i);
+            if (m < lo - 1e-9) continue;
+            if (m > hi + 1e-9) break;
+            if (!Double.isNaN(values[i])) return i;
+        }
+        return -1;
+    }
+
+    /**
+     * A line rebased to 100 at the window's start (the index switch): each value over the line's first
+     * recorded value inside lo..hi, times 100, so lines of any unit compare their shapes from one month.
+     * Null where that base is not above zero - a rate at 0%, a deficit, a line with nothing in the window -
+     * which no index can start from: such a line keeps its own unit, and its chip says why.
+     */
+    public static double[] indexed(double[] values, List<Integer> months, double lo, double hi) {
+        int b = indexBase(values, months, lo, hi);
+        if (b < 0 || !(values[b] > 0)) return null;
+        double base = values[b];
+        double[] out = new double[values.length];
+        for (int i = 0; i < values.length; i++) out[i] = Double.isNaN(values[i]) ? Double.NaN : values[i] / base * 100;
+        return out;
+    }
+
+    /* ----- the panes: the own-pane rule ----- */
+
+    /**
+     * Where the player has put a line, from its chip: AUTO is the own-pane rule's choice; LEFT and RIGHT
+     * the first pane's two axes; OWN a pane of its own.
+     */
+    public enum Place { AUTO, LEFT, RIGHT, OWN }
+
+    /**
+     * One line as laid: its pane (0 the first, the one with two axes; each other pane one axis, on its
+     * left), the side it reads against there (0 left, 1 right), and - for a line in a pane of its own
+     * because it moved under OWN_PANE_SHARE as far as another of its unit - that other line's index;
+     * -1 otherwise (it shares, the player put it there, or its unit found both axes taken).
+     */
+    public record Lay(int pane, int side, int under) { }
+
+    /** A group of lines on one axis, as lay() builds them. */
+    private static final class Group {
+        final String unit;
+        final int first;
+        double anchor = Double.NaN;
+        int anchorLine = -1;
+        int pane = -1, side = 0;
+        final List<Integer> members = new ArrayList<>();
+        Group(String unit, int first) { this.unit = unit; this.first = first; }
+        void add(int line, double move) {
+            members.add(line);
+            if (!Double.isNaN(move) && (Double.isNaN(anchor) || move > anchor)) { anchor = move; anchorLine = line; }
+        }
+    }
+
+    /**
+     * Whether a line that moved `move` in the window shares an axis with a group whose largest mover moved
+     * `anchor`: the lesser of the two at least OWN_PANE_SHARE of the greater. A line or group with nothing
+     * in the window, or two that do not move, always share - a pane is never made for nothing.
+     */
+    static boolean shares(double move, double anchor) {
+        if (Double.isNaN(move) || Double.isNaN(anchor)) return true;
+        double big = Math.max(move, anchor), small = Math.min(move, anchor);
+        return !(big > 0) || small >= OWN_PANE_SHARE * big;
+    }
+
+    /**
+     * The own-pane rule: where each line is drawn, given each line's unit, how far it moves inside the
+     * window (high less low, in its axis's units; NaN for none recorded there) and where the player put it.
+     *
+     * Lines the player put LEFT or RIGHT are on that axis of the first pane, and one put OWN in a pane of
+     * its own. The rest are grouped by unit, largest mover first: a line joins the first group of its unit
+     * (the axis put there by hand included) it shares with - shares() - and else starts a group. The groups
+     * then take, in the order of their first line, the first pane's left axis while it is free, its right
+     * while it is free for a unit the left does not read, and else a pane each. If nothing is left on the
+     * first pane, the panes move up one.
+     */
+    public static Lay[] lay(String[] units, double[] moves, Place[] places) {
+        int n = units.length;
+        Lay[] out = new Lay[n];
+        Group left = null, right = null;
+        List<Group> groups = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            Place p = places == null || places[i] == null ? Place.AUTO : places[i];
+            if (p == Place.LEFT) { if (left == null) left = new Group(units[i], i); left.add(i, moves[i]); }
+            if (p == Place.RIGHT) { if (right == null) right = new Group(units[i], i); right.add(i, moves[i]); }
+            if (p == Place.OWN) { Group own = new Group(units[i], i); own.add(i, moves[i]); own.pane = Integer.MAX_VALUE; groups.add(own); }
+        }
+        // The rest by unit, the largest mover first (a line with nothing in the window last), in order among equals.
+        List<Integer> auto = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            Place p = places == null || places[i] == null ? Place.AUTO : places[i];
+            if (p == Place.AUTO) auto.add(i);
+        }
+        auto.sort((a, b) -> {
+            double ma = moves[a], mb = moves[b];
+            if (Double.isNaN(ma) != Double.isNaN(mb)) return Double.isNaN(ma) ? 1 : -1;
+            int c = Double.isNaN(ma) ? 0 : Double.compare(mb, ma);
+            return c != 0 ? c : Integer.compare(a, b);
+        });
+        for (int i : auto) {
+            Group joined = null;
+            List<Group> mine = new ArrayList<>();
+            if (left != null && java.util.Objects.equals(left.unit, units[i])) mine.add(left);
+            if (right != null && java.util.Objects.equals(right.unit, units[i])) mine.add(right);
+            for (Group g : groups) if (g.pane != Integer.MAX_VALUE && java.util.Objects.equals(g.unit, units[i])) mine.add(g);
+            for (Group g : mine) if (shares(moves[i], g.anchor)) { joined = g; break; }
+            if (joined == null) {
+                joined = new Group(units[i], i);
+                groups.add(joined);
+            }
+            joined.add(i, moves[i]);
+        }
+        // The groups take the first pane's axes, then panes of their own, in the order of their first line.
+        // A group of a unit already on an axis is in a pane of its own because the two do not share:
+        // `under` names the largest mover of the first group of its unit placed before it.
+        List<Group> ordered = new ArrayList<>(groups);
+        ordered.sort((a, b) -> Integer.compare(firstOf(a), firstOf(b)));
+        List<Group> placed = new ArrayList<>();
+        if (left != null) placed.add(left);
+        if (right != null) placed.add(right);
+        String leftUnit = left == null ? null : left.unit;
+        boolean rightTaken = right != null;
+        int nextPane = 1;
+        int[] under = new int[n];
+        java.util.Arrays.fill(under, -1);
+        for (Group g : ordered) {
+            if (g.pane == Integer.MAX_VALUE) { g.pane = nextPane++; continue; }
+            Group before = null;
+            for (Group p : placed) if (java.util.Objects.equals(p.unit, g.unit)) { before = p; break; }
+            placed.add(g);
+            if (left == null) { left = g; leftUnit = g.unit; g.pane = 0; g.side = 0; continue; }
+            if (!rightTaken && before == null && !java.util.Objects.equals(g.unit, leftUnit)) {
+                rightTaken = true;
+                g.pane = 0;
+                g.side = 1;
+                continue;
+            }
+            g.pane = nextPane++;
+            if (before != null) for (int i : g.members) under[i] = before.anchorLine;
+        }
+        if (left != null && left.pane < 0) { left.pane = 0; left.side = 0; }
+        if (right != null) { right.pane = 0; right.side = 1; }
+        boolean firstUsed = false;
+        for (Group g : groups) if (g.pane == 0) firstUsed = true;
+        if (left != null || right != null) firstUsed = true;
+        List<Group> all = new ArrayList<>(groups);
+        if (left != null && !all.contains(left)) all.add(left);
+        if (right != null && !all.contains(right)) all.add(right);
+        for (Group g : all) {
+            int pane = firstUsed ? g.pane : g.pane - 1;
+            for (int i : g.members) out[i] = new Lay(pane, pane == 0 ? g.side : 0, pane == 0 ? -1 : under[i]);
+        }
+        return out;
+    }
+
+    /** A group's first line, in the order the lines were handed. */
+    private static int firstOf(Group g) {
+        int f = Integer.MAX_VALUE;
+        for (int i : g.members) f = Math.min(f, i);
+        return f;
+    }
+
+    /** How many panes a lay draws: one more than the highest pane any line is in (0 with no lines). */
+    public static int paneCount(Lay[] lays) {
+        int most = -1;
+        for (Lay l : lays) if (l != null) most = Math.max(most, l.pane());
+        return most + 1;
+    }
+
+    /* ----- kept for the session, never in the save ----- */
+
+    /**
+     * What the player has made of one chart, kept for the session by the chart's key and never written to
+     * the save (no format bump; DataSave reads nothing here): its window; the lines added from the picker,
+     * in the order added; where each line was put from its chip; the index switch; the lines the legend
+     * hides; and the picker - open or not, what its box holds, the groups opened in it. A chart made new
+     * - the page drawn afresh, the screen left and come back to, a small chart opened full size - finds
+     * its setup by its key and is the chart the player left, until the game closes.
+     */
+    public static final class Setup {
+        private final ChartModel window;
+        private final java.util.Set<String> hidden;
+        private final java.util.LinkedHashSet<String> added = new java.util.LinkedHashSet<>();
+        private final Map<String, Place> places = new java.util.HashMap<>();
+        private final Map<String, Boolean> groupsOpen = new java.util.HashMap<>();
+        private boolean index, pickerOpen;
+        private String filter = "";
+
+        /** A setup over this window and this set of hidden lines - a screen's own, which it keeps itself. */
+        public Setup(ChartModel window, java.util.Set<String> hidden) {
+            this.window = window == null ? new ChartModel() : window;
+            this.hidden = hidden == null ? new java.util.HashSet<>() : hidden;
+        }
+
+        public ChartModel window()                  { return window; }
+        /** The legend's hidden lines, by key: still drawn on the legend, not in the plot. */
+        public java.util.Set<String> hidden()       { return hidden; }
+        /** The lines added from the picker, by key, in the order added (a screen's own lines are not here). */
+        public java.util.LinkedHashSet<String> added() { return added; }
+        /** Where the player has put a line; AUTO for one never moved. */
+        public Place place(String key)              { return places.getOrDefault(key, Place.AUTO); }
+        /** Puts a line, or (AUTO) hands it back to the rule. */
+        public void place(String key, Place p) {
+            if (p == null || p == Place.AUTO) places.remove(key); else places.put(key, p);
+        }
+        /** Every line the player has put by hand, by key. */
+        public Map<String, Place> places()          { return Collections.unmodifiableMap(places); }
+        public boolean index()                      { return index; }
+        public void index(boolean on)               { index = on; }
+        public boolean pickerOpen()                 { return pickerOpen; }
+        public void pickerOpen(boolean open)        { pickerOpen = open; }
+        /** What the picker's box holds. */
+        public String filter()                      { return filter; }
+        public void filter(String text)             { filter = text == null ? "" : text; }
+        /** Whether a group of the picker is open; `otherwise` for one the player has not touched. */
+        public boolean groupOpen(String group, boolean otherwise) { return groupsOpen.getOrDefault(group, otherwise); }
+        public void openGroup(String group, boolean open) { groupsOpen.put(group, open); }
+    }
+
+    /** Every chart's setup this session, by its key. */
+    private static final Map<String, Setup> SESSION = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The setup of the chart with this key: made once, with a window and a hidden set of its own, then the same for the session. */
+    public static Setup setup(String key) {
+        return SESSION.computeIfAbsent(key, k -> new Setup(new ChartModel(), java.util.concurrent.ConcurrentHashMap.newKeySet()));
+    }
+
+    /** Whether a chart with this key has a setup yet this session (ChartCheck: nothing made by merely looking). */
+    public static boolean hasSetup(String key) { return SESSION.containsKey(key); }
+
+    /**
+     * Another city opened (HistoryScreen.leaveCity()): every chart's window back on its range, as City
+     * History's own is - a window typed for one city's years means nothing in another's. The lines, the
+     * panes, the index and the picker stay: they are the player's, for the session.
+     */
+    public static void windowsBackOnRange() {
+        for (Setup s : SESSION.values()) s.window().reset();
     }
 
     /** A fresh window: no data yet; the first setData() opens it on DEFAULT_RANGE. */
