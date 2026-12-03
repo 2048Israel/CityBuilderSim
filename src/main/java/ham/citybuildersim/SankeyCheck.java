@@ -263,8 +263,8 @@ public class SankeyCheck {
        3. EVERY WIDTH SUMS TO THE FIGURES IT SPLITS
        ===================================================================== */
 
-    /** The playtest's young town is played to this month, each month's Sankeys held (MoneyPagesCheck's young town). */
-    static final int MONTHS = MoneyPagesCheck.MONTHS;
+    /** The playtest's young town, as LongPlaytest.probeTodayCity founds it, is played this many months more, each month's Sankeys held. */
+    static final int MONTHS = 24;
 
     static Game city;
 
@@ -282,7 +282,8 @@ public class SankeyCheck {
         city = g;
         Tally young = new Tally();
         int deficits = 0, surpluses = 0;
-        while (g.getMonth() < MONTHS) {
+        int start = g.getMonth();
+        while (g.getMonth() < start + MONTHS) {
             System.setOut(QUIET);
             try {
                 LongPlaytest.probePlay(g, g.getMonth() + 1);
@@ -296,7 +297,7 @@ public class SankeyCheck {
             operations(g, young);
         }
         out.printf("the playtest's young town, months %d to %d: %d months with a deficit, %d with a surplus, %d Sankeys%n",
-                MONTHS - young.months + 1, MONTHS, deficits, surpluses, young.sankeys);
+                start + 1, g.getMonth(), deficits, surpluses, young.sankeys);
         young.report("the young town, every month");
 
         check("the young town ran months with a deficit and months with a surplus, each its side's closing band (" + deficits + " and "
