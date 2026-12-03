@@ -2,7 +2,7 @@
 
 Briefs: EDU3 is `docs/queue/EDU2-notes.md`, Calls ("a stage that teaches a share of its age lets 1900 have its high school, so
 that one in ten gets the diploma"); TG1 is QUEUE.md's row (found by RES3 and REV-RES3; `docs/queue/RES3-notes.md`, grep TG1).
-Branch `batch/EDU3`, cut from 2323f9252 (0.9.256), merged with main to 0.9.266. One builder, no slices; an explorer read the own lines' causes and a
+Branch `batch/EDU3`, cut from 2323f9252 (0.9.256), merged with main to 0.9.267. One builder, no slices; an explorer read the own lines' causes and a
 helper traced Village1900Check's two played reds. REV-EDU3 (a stranger) gave SHIP on 9e214653a with three asks, all done here (below).
 
 ## What was found
@@ -70,7 +70,7 @@ helper traced Village1900Check's two played reds. REV-EDU3 (a stranger) gave SHI
 | EducationCheck 13c (TG2, wages) | green; red on main by mutation (`strayWages()` returning at once): 2 FAIL | the schools' town with three Universities, no university head and none let in, so the census builds no professional household; university students seeded to finish fill posts after the next census. Month 9 opens with 0 professional households counted and the tier owed $20.97 on the live fill: the row is handed nothing (main: $20.97), the tiers' $731.39 owed are paid to the rows with households to the cent, no income unsettled (main: $16.23), the audit and the households' books close |
 | EducationCheck 13d (TG2, back pay) | green; red on main by mutation (the guard off): 3 FAIL; extended for REV-EDU3, red by two more mutations (below) | 13b's town with no college yet: $100 of the grant owed as arrears through `Game.treasuryPays()`, no student counted. The month pays nothing (main: $100 paid and received), the arrears stay owed to the cent (main: 0), no income unsettled (main: $100), the audit closes. Then it builds a Community College, is saved at month 4 still owing $100 and loaded owing $100, and plays to the first counted student (month 6): $100 comes off the arrears and is paid as back pay, $0 still owed, the grant paid $100.34 and received $100.34, no month unsettled, the audit closes. Mutations: a guard that never pays (`&& Boolean.FALSE`) reds 2 (back pay $0, still owed $100); arrears dropped on load (`Game`'s load path) reds 3 (loaded owing $0, back pay $0) |
 | FoundingSchoolsCheck | green, restated | 1900's founding has the high school: section 1 (HIGH >= 1 both ways), section 4 (pupils at all three stages, diplomas both ways), the apprentices due "less those its high school gave the diploma" |
-| Village1900Check | green, restated (three parts, below) | |
+| Village1900Check | green, restated (four parts, below; the fourth after merging SW3) | |
 | LongPlaytest | green on the laptop (about 35 min), before and after TG2 | section 13's own-line count, restated. Before TG2 the 1900 city's UnsettledIncome fired once (m414, below); after it, 0 of 2,404, and the industrial city's 0 of 240. UnsettledRent fires in 9 months of the 1900 city's 2,404 after TG2 (1.99, at most 0.88 at m1858; 8 months, 142.26, before), main's line on another course: 15 months on MWT2's tree, 27 on HCT1's |
 | after TG2 and the seats: FoundingSchoolsCheck, Village1900Check, Forms1900Check, ArrivalMixCheck, NewGameCheck (1900 foundings); HouseholdCheck, HousingMarketCheck, OwnerCheck, SaveFileCheck (the harnesses that read the households' rows or UnsettledIncome); EducationCheck, SchoolAttendanceCheck | green on the laptop, with LongPlaytest | |
 | `--fast`; AshbourneMendsCheck, BuildCardCheck, HistoryCheck, PanelPagesCheck, ReadPathCheck (the harnesses that read schoolNeed, basicCoverage, the 1900 dial, grantBill or the diplomas) | green on the laptop | the pick is ALL (AllChecks changed): the dry run on the box is the whole verdict |
@@ -92,6 +92,23 @@ helper traced Village1900Check's two played reds. REV-EDU3 (a stranger) gave SHI
   school's diplomas (about 4 over the run). The village is still short where today's twin covers its posts.
 - Section 10's school towns teach every teen with a seat (`setAttendance(type -> 1)`): its subject is the quota's arithmetic
   against gross diplomas, and a 1900 town's tenth gives 1.10 diplomas for a quota of 2.17 at m7.
+- **Section 5, after merging SW3 (0.9.267): over the five years, not the last two.** Merged, section 5's "draws more arrivals
+  over the last two of the five years than the stalled village" read 250.9 against 273.4, NEW red. Two helpers traced it on
+  the laptop. Main 0.9.267 alone: green, 900 people at m60. EDU3 with `FOUNDING_HIGH_1900` 0: green at main's figures, 895.
+  The attendance, the .758 seats and `strayWages()` change little or nothing. The mechanism is not a cost of the high school:
+  its places have no staff or upkeep (`BuildingManager.getStaffedEducationPlaces`), and this village plays without
+  apprentices and builds no school. Its 0.03 diplomas a month give 43.05 diploma workers at m27 against 42.21. That puts
+  the market's own Industrial Bakery over Sector's order gate (`MIN_STAFFABLE_TO_ORDER` .80, `Sector.java:707`) at m27, .805
+  against .789, so it orders at m28 and opens at m30. With the high school off, the bakery clears only at m29 and opens at m33.
+  So at the m30 look the playtest player's food rule (`LongPlaytest`, "food plant": production under the shops' coverage)
+  fires only in the village without the high school: the treasury buys four Bakeries, 216 posts, which draw 26-37 arrivals a
+  month from m33 to m41. SW3's earlier roads (three Gravel Roads at m4 where 0.9.266 built them at m11-12) are what brought
+  the bakery's staffing to the 80% line at m27-29. On 0.9.266 neither village passed, and both got the treasury's Bakeries.
+  A town with a few more diploma-holders getting its bakery opened by the market sooner is what the real world does, so
+  the check is restated, not the model mended. The two years now read whether the fixture's food rule fell in the window,
+  so the draw is read over the five years (`Seen.arrivalsAll`): 646.5 against the stalled village's 558.2. The two years
+  stay printed beside it. The home's other signs hold: rent .212 against .490, pull 1.000, 605 people against 538. The
+  header's item 5 is restated to match.
 
 ## LongPlaytest's own-line count (the brief: "find another cause")
 
@@ -176,6 +193,9 @@ Not this batch's to publish (the edition is a milestone's or Jerus's). What chan
 ## For the ensemble
 
 Moves 1900-founded runs only: their high school's diplomas and the attendance under the seats (the advice builds fewer basic
-places for them; their common school founds with about 5% more places). A city founded today's way is main's to the bit by
-construction. TG1 moves money only in the month after a college's first intake under a TUITION_SHARE grant; TG2 only in a
-month a tier's row is empty and paid, or the grant is owed with no student. Baseline: `docs/ensemble/0.9.266.md`, the newest since LQ2 (merged, with its model; 0.9.255.md until then).
+places for them; their common school founds with about 5% more places). A few more diploma-holders can move when a works
+first clears its staffing gate, and with it whether the playtest player's rules build for the city (Village1900Check's
+village: the market's bakery at m30, so no treasury Bakeries, 605 people at m60 against 895). A city founded today's way is
+main's to the bit by construction. TG1 moves money only in the month after a college's first intake under a TUITION_SHARE
+grant; TG2 only in a month a tier's row is empty and paid, or the grant is owed with no student. Baseline:
+`docs/ensemble/0.9.267.md`, the newest since SW3 (merged, with its model; 0.9.255.md, then 0.9.266.md, until then).

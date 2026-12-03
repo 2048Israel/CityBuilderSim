@@ -43295,38 +43295,38 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L308 and its plot is today's
   - L309 the city knows the home is dated
   - L317 the 1900 home's homes ask at most
-  - L322 and it draws more arrivals over the last two of the five years than the stalled village
-- **L329 6. the apprentices (PopulationManager.APPRENTICES_1900): the young learn the year's trade at work**
-  - L334 the young learn trades in the 1900 village
-  - L335 as many as came of age times the year's trade share, less those the high school gave the diploma (EDU3: 1900's has one)
-  - L359 fixture: the village's next month is played twice from one save, the apprentices on and off
-  - L364 so the village holds more diploma-holders than it would without them: that month's apprentices, every one
-  - L367 and the stalled village, the switch off, made none
-- **L373 7. today's city does not move: both switches on and both off, the same city to the bit**
-  - L375 the same people
-  - L377 the same cash and the same month's GDP
-  - L380 the same rent burden and the same workers by band
-  - L382 the same
-  - L385 and no apprentice
-- **L392 8. the walk (Recipes.HOME_WALK): the home's cost moves with the households' pay, on its last twelve months' mean**
-  - L403 each month takes the households' pay once: the window grows by a month a month to PAY_MONTHS and holds there
-  - L407 the pay each month takes is Recipes.homeScaleOfPay() as the month before ended (the households' pay, founding money, over today's)
-  - L412 the
-  - L414 ...which the village's pay has moved off homeScale(), 1901's household, by more than a hundredth
-  - L423 the village saved and loaded into a fresh Game holds the same months, to the bit, and its
-  - L429 ...and a month on, both have taken the same month's pay and stand at the same scale, to the bit
-- **L571 9. the last horse: fitting every farm clears the captive crop**
-  - L581 fixture: unfitted farms feed their horses from the crop
-  - L589 fixture: every farm now has its tractor, so no crop is captive
-  - L592 the next crop keeps none of the last horse's feed
-- **L598 10. school diplomas cover the apprentice quota before degree outflow**
-  - L633 fixture: both school towns are founded the 1900 way with the same skilled heads
-  - L635 fixture: college and university students are due to finish next month
-  - L648 fixture: gross school diplomas already cover a positive apprentice quota
-  - L649 fixture: college and university completions leave the diploma band and put net movement below the quota
-  - L652 fixture: both controls have the same gross diplomas and net school/degree flows
-  - L654 Game adds no extra trade qualification after the schools cover the quota
-  - L656 the actual Game month keeps the school-only control's skilled heads, including degree outflow
+  - L326 and it draws more arrivals over the five years than the stalled village
+- **L334 6. the apprentices (PopulationManager.APPRENTICES_1900): the young learn the year's trade at work**
+  - L339 the young learn trades in the 1900 village
+  - L340 as many as came of age times the year's trade share, less those the high school gave the diploma (EDU3: 1900's has one)
+  - L364 fixture: the village's next month is played twice from one save, the apprentices on and off
+  - L369 so the village holds more diploma-holders than it would without them: that month's apprentices, every one
+  - L372 and the stalled village, the switch off, made none
+- **L378 7. today's city does not move: both switches on and both off, the same city to the bit**
+  - L380 the same people
+  - L382 the same cash and the same month's GDP
+  - L385 the same rent burden and the same workers by band
+  - L387 the same
+  - L390 and no apprentice
+- **L397 8. the walk (Recipes.HOME_WALK): the home's cost moves with the households' pay, on its last twelve months' mean**
+  - L408 each month takes the households' pay once: the window grows by a month a month to PAY_MONTHS and holds there
+  - L412 the pay each month takes is Recipes.homeScaleOfPay() as the month before ended (the households' pay, founding money, over today's)
+  - L417 the
+  - L419 ...which the village's pay has moved off homeScale(), 1901's household, by more than a hundredth
+  - L428 the village saved and loaded into a fresh Game holds the same months, to the bit, and its
+  - L434 ...and a month on, both have taken the same month's pay and stand at the same scale, to the bit
+- **L577 9. the last horse: fitting every farm clears the captive crop**
+  - L587 fixture: unfitted farms feed their horses from the crop
+  - L595 fixture: every farm now has its tractor, so no crop is captive
+  - L598 the next crop keeps none of the last horse's feed
+- **L604 10. school diplomas cover the apprentice quota before degree outflow**
+  - L639 fixture: both school towns are founded the 1900 way with the same skilled heads
+  - L641 fixture: college and university students are due to finish next month
+  - L654 fixture: gross school diplomas already cover a positive apprentice quota
+  - L655 fixture: college and university completions leave the diploma band and put net movement below the quota
+  - L658 fixture: both controls have the same gross diplomas and net school/degree flows
+  - L660 Game adds no extra trade qualification after the schools cover the quota
+  - L662 the actual Game month keeps the school-only control's skilled heads, including degree outflow
 
 ## WageLadderCheck.java - 63 labelled assertions
 
