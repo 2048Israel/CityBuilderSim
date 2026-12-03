@@ -49,6 +49,12 @@ Slice A (People, Household money):
 - ★ People: the mockup's "so the town shrinks to meet it" is left out; the model has nobody leave a town over its
   draw unless broke, jobless or driven out by crime. A full cemetery is an alarm only while fewer than three
   worse alarms stand; the care line always says "death full".
+- ★ A tier row's saving (`HouseholdAccounts.getRowSaving`) leaves out the fuel to work, the fares, the homes'
+  fuel and the bays: `getRowSpending` was written before them, and a household's statement charges all four. The
+  matrix's "every household" row and the tier's flow read a new getter, `getRowLeftOver` (the saving less the
+  four), so the page has one left over per tier. Not mended here, since the month reads it: `Game.burialShare()`
+  counts a household able to afford a burial by `getRowSaving`, so a commuting household reads richer than its
+  statement. For a later batch (a figure change, with its ensemble).
 - Home fuel is 0 in every played city today (R0c is not saved), so the big city's statement gap was parking.
 
 ## Retired and moved assertions
@@ -114,6 +120,41 @@ than the old page said, the subject that went is RETIRED here with its reason, a
 | 1741 | the cell <key>, with no household in it, is no cell open | kept | passes | unchanged |
 | 1607, 1612, 1620, 1625, 1657 | the five figures are the model's; without enough; the verdict; the year's basket; no fold of names in the panel | kept | pass | unchanged |
 | (new) | the Icons guard | new | Icons.ofShape / ofTier for every FamilyStructure and PayTier, with no page | "icons: every FamilyStructure value has a non-null, non-empty icon from Icons.ofShape", "...PayTier... Icons.ofTier" |
+
+### KeptCheck
+
+Old lines are those of KeptCheck.java and KeptBench.java at HEAD (dc2e72c51). The baseline run of HEAD's
+KeptCheck with only this slice's SankeyCheck change (on the gate box) was green but for two lines: the known paper
+fixture (docs/notes/known-reds.txt) and the one below that is RETIRED here. Most of the old assertions below still passed on the new page *because
+the field or fold they set no longer drew anything* (householdPerFamily, the "matrix" fold): a pass with no subject, so they are moved to what the
+page has, not left to pass.
+
+| old line | old label | disposition | reason | new label |
+|---:|---|---|---|---|
+| KeptBench 5827, 5835-5845 | `householdView("One household")` / `householdViews()` set `PeopleScreen.householdPerFamily` | moved | the One household / All of them strip went into the matrix (UX20); the page's one two-way view is Left over \| Months of cover (`coverView`); `householdViews()` now names those two and `householdView()` sets `coverView` | every "the view ..." choice below |
+| 1852 (panel) | "the view One household" / "the view All of them" (Household money in the panel, pageReshapedCaused 84) | moved | the same two choices, now the matrix's two views | "the view Left over", "the view Months of cover" |
+| 10346 | "the view One household", "the view All of them" (section 84) | moved | same | "the view Left over", "the view Months of cover" |
+| 10347 | "the view One household again" | moved | same | "the view Left over again" |
+| 10352 | "the view All of them with the first cell open" | moved | same | "the view Months of cover with the first cell open" |
+| 10355 | "...and the books beside the grid again (the page full width)" set the view One household | moved | same | same label, sets Left over |
+| 10587 | tooltips: "Household money, all of them" (89, kp7Tips) | moved | same; the tooltips of the cells in the cover view are 158, in Left over 164, all kept | "Household money, months of cover" |
+| 10970-10971 | nothing set on a quiet redraw: "Household money, the view All of them with the first cell open" (92) | moved | same | "Household money, the view Months of cover with the first cell open" |
+| 10949 | nothing set: "Household money, the view <v>" for each of householdViews() | moved (by the list) | follows householdViews() | "Household money, the view Left over / Months of cover" |
+| KeptBench 1136, KeptCheck 1841-1843 | "People's fold matrix / outside / ladder / professions / posts opened ... closed" (People in the panel, 82) | moved | those folds are gone: the matrix is Household money's, the ladder, professions and posts are inside Wide's `today-work`, the five tiles inside `today-outside`; Wide's page now folds each old card under `today-<group>` (PeopleScreen.today()). `KeptBench.PEOPLE_FOLDS` is the seven new names; the choices are made in the panel and drawn by the "People wide" choice after them, as before | "People's fold today-who opened" ... "...and today-vitals closed" |
+| 12056, 12059 | "the households' matrix opened / closed" (section 4) | moved | the matrix left People; what is left of "every shape by pay tier" is the `today-homes` fold | "the homes fold (every shape by pay tier, where the households' matrix was) opened", "the homes fold closed" |
+| 12057, 12060 | "the skill ladder's table opened / closed" (section 4) | moved | the ladder is inside `today-work` | "the work fold (the skill ladder's table, the professions and the posts) opened", "the work fold closed" |
+| 10556 | hover on Household money: "the limitCell under the pointer keeps its look across a kept redraw, and loses it when the pointer goes" (and the "door" line beside it, which was always "not checked") | retired | the head is the head card (`moneyHead`): its companions are figures, not doors, so the page has no vitals cell that is a door; a probe of the page: its only nodes with a mouse-entered look are the panel's two tabs, WHO GOES SHORT's rows and the segment bars, none of which is the subject, and the matrix's cells and tier heads have a hand cursor and a tooltip, no look (their tooltips are kept: 89's tooltips half, 164 of them, unchanged and green) | none |
+| 10572 | "Household money: a limitCell was found on the page of this city, to put the pointer on" | retired | the baseline's one red from the redone page (a premise of the retired line above) | none |
+
+Kept as they were (they pass on the new page with their subject present): section 19's "a month landing on People starts the headcount's count-up exactly at
+the rungs countsUp() allows" (the head count is the head card's second label, KeptBench.livingHere()), sections 1 to 3's People signatures, pixels and
+counts, 82 to 84 for Household money's cells (`householdCells()` opens each family cell's books, and the tier keys are in the new section), 92's
+nothing-set lines, and "the open cell's books sit beside the grid at the full width and under it at 1000 wide".
+
+`householdPerFamily` itself is NOT removed from PeopleScreen: nothing in PeopleScreen reads it, but `PanelBench.others()` (L869, a multiplier that is always 1)
+and `PanelBench.perFamily()` (L969, no caller) read it and `NewGameCheck` L1735 names it in its windows list; PanelBench and NewGameCheck are not this
+slice's files. KeptBench no longer writes it. The next slice that may touch PanelBench and NewGameCheck can delete the field, its comment (stale:
+"whether the per-tier table shows one family or the whole city") and those two reads.
 
 ## The trace
 
