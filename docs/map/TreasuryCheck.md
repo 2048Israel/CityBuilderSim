@@ -66,7 +66,7 @@
 
 **Uses:** [Game](Game.md) (89), [PriceLevel](PriceLevel.md) (38), [Debt](Debt.md) (34), [Rollover](Rollover.md) (27), [DebtManager](DebtManager.md) (23), [TreasuryJournal](TreasuryJournal.md) (15), [LongTermBond](LongTermBond.md) (12), [GameFiles](GameFiles.md) (5), [NationalAccounts](NationalAccounts.md) (5), [MoneyAudit](MoneyAudit.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (4), [ShortTermTBill](ShortTermTBill.md) (4), [TaxPolicy](TaxPolicy.md) (3), [MediumTermBond](MediumTermBond.md) (2), [TreasuryFund](TreasuryFund.md) (1), [Sectors](Sectors.md) (1), [LandParcel](LandParcel.md) (1), [PriceLevelCheck](PriceLevelCheck.md) (1), [Founding](Founding.md) (1), [EconomyManager](EconomyManager.md) (1)
 
-**Used by (3):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [CallCheck](CallCheck.md), [ScaleCheck](ScaleCheck.md)
+**Used by (5):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [CallCheck](CallCheck.md), [FundingPageCheck](FundingPageCheck.md), [GapFundingCheck](GapFundingCheck.md), [ScaleCheck](ScaleCheck.md)
 
 ## Sections
 

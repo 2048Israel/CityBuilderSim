@@ -3583,7 +3583,9 @@ public class Game {
        discretionaryRoom() first). proceedsUnder is how far one such order may
        take the cash under, set by AutoBuilder.place() around that order's
        ground and building and cleared after them; 0 at every other moment,
-       so every other purchase needs its cash as before. Not saved. */
+       so every other purchase needs its cash as before. Not saved.
+       Since UX16 the player's order paid on the overdraft goes under the
+       same way, for that order alone: onTheOverdraft(). */
 
     /** How far the order AutoBuilder is placing may take the cash under, paid from its own bond's proceeds (OA1); 0 otherwise. */
     private double proceedsUnder;
@@ -3591,6 +3593,49 @@ public class Game {
     /** Lets the order AutoBuilder places next draw `under` past the cash, its bond's proceeds the month's bills drew (OA1); 0 clears it. */
     void allowProceeds(double under) {
         proceedsUnder = under > 0 ? under : 0;
+    }
+
+    /* ----- AN ORDER PAID ON THE OVERDRAFT (UX16, 2026-12-03) -----
+       Jerus, 2026-11-27: the page a short order opens "should also be
+       updated and show a few more options". One of them is the overdraft:
+       the order is paid past the cash, and the treasury's overdraft is
+       advanced by the central bank at the next month's settle
+       (settleTreasury()), as every overdraft is, at the policy rate
+       (CentralBank.advancesInterestDue()). It may go as far as the central
+       bank advances, the rule AutoBuilder's orders meet (discretionaryRoom()):
+       its headroom under the ceiling, and nothing once the ceiling has bound
+       or arrears are owed. The order goes under through proceedsUnder, set
+       for it alone and put back after it, so nothing else is let under. */
+
+    /** How far an order the player pays on the overdraft may take the cash under (UX16): the central bank's headroom, none once its ceiling has bound or arrears are owed. */
+    public double overdraftUnder() {
+        return centralBank.ceilingBound() || hasArrears() ? 0 : centralBank.headroom();
+    }
+
+    /** The room left on the overdraft for an order (UX16): what the headroom has left after the overdraft the treasury already runs; discretionaryRoom() past the cash. */
+    public double overdraftRoom() {
+        return Math.max(0, overdraftUnder() + Math.min(0, cash));
+    }
+
+    /** What an order of this invoice would add to the overdraft (UX16): its invoice past what cash there is. */
+    public double overdraftDrawn(double invoice) {
+        return Math.max(0, invoice - Math.max(0, cash));
+    }
+
+    /**
+     * Runs the player's order on the overdraft (UX16): `order` places as it always does, the cash let under for it alone by what an order
+     * of `invoice` takes it under - so the overdraft grows by the figure its card shows (overdraftDrawn()), SHORTFALL_DUST's rounding
+     * aside, and never past overdraftUnder() - then put back. An order dearer than its invoice is refused, as any short order is
+     * (REV-UX16: the whole headroom let it go further under than its card said).
+     */
+    public <T> T onTheOverdraft(double invoice, java.util.function.Supplier<T> order) {
+        double was = proceedsUnder;
+        proceedsUnder = Math.min(overdraftUnder(), Math.max(0, invoice - cash) + SHORTFALL_DUST * Math.max(0, invoice));
+        try {
+            return order.get();
+        } finally {
+            proceedsUnder = was;
+        }
     }
 
     /**
@@ -3689,6 +3734,19 @@ public class Game {
      */
     public double landCashGap(java.util.List<Integer> ids) {
         return Math.max(0, landPriceLocal(ids) - cash);
+    }
+
+    /** Converting: the first of these plots, in turn, whose local price together the cash covers, nothing borrowed (UX16, the land office's "only what the cash covers"); an overdrawn treasury covers none. */
+    public java.util.List<Integer> landCovered(java.util.List<Integer> ids) {
+        java.util.List<Integer> out = new java.util.ArrayList<>();
+        for (int id : ids) {
+            out.add(id);
+            if (landPriceLocal(out) > Math.max(0, cash)) {
+                out.remove(out.size() - 1);
+                break;
+            }
+        }
+        return out;
     }
 
     /** From the vault: what the vault is short of these plots' dollar price, never below nothing. */
@@ -12581,6 +12639,32 @@ public class Game {
             bitumenAhead += q.bitumenFromRefiners;
         }
         return total;
+    }
+
+    /**
+     * The run cut to what the cash covers, nothing borrowed (UX16, the funding page's "only what the cash covers"): its orders in turn while
+     * the run's invoice (buildRunInvoice()) is within the cash, and the first that is not cut to the most of it the cash buys; empty when the
+     * cash buys none of that one. An overdrawn treasury covers nothing.
+     */
+    public java.util.LinkedHashMap<BuildingsTemplate, Long> buildRunCovered(java.util.Map<BuildingsTemplate, Long> run) {
+        java.util.LinkedHashMap<BuildingsTemplate, Long> out = new java.util.LinkedHashMap<>();
+        double cover = Math.max(0, cash);
+        for (java.util.Map.Entry<BuildingsTemplate, Long> e : run.entrySet()) {
+            if (e.getKey() == null || e.getValue() == null || e.getValue() <= 0) continue;
+            BuildingsTemplate t = e.getKey();
+            out.put(t, e.getValue());
+            if (buildRunInvoice(out) <= cover) continue;
+            // The most of this order within the cash: fewer always cost no more, so the count is searched by halves below the whole.
+            long fits = 0, over = e.getValue();
+            while (over - fits > 1) {
+                long mid = fits + (over - fits) / 2;
+                out.put(t, mid);
+                if (buildRunInvoice(out) <= cover) fits = mid; else over = mid;
+            }
+            if (fits > 0) out.put(t, fits); else out.remove(t);
+            break;
+        }
+        return out;
     }
 
     /** What the treasury is short of for the whole run: its invoice less the cash, never below nothing - an overdraft counted in full, as one order's buildFundingGap(template, quantity) counts it. */
