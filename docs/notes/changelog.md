@@ -18,6 +18,19 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.266 — LQ2 with RB2 and OP2, luxury retail's margin, the fund's withdrawal and the student-loan flag — 2026-12-03, ready, see docs/queue/LQ2-notes.md
+
+Luxury Retail's ceiling is 2.5 times landed cost, settling near the Census's
+specialty stores. The Boutique serves 13 pieces a month and the Department
+Store 149, with three months' stock each and coverage raised alongside the
+smaller margin to preserve the planned payroll share; the ceiling displays
+its decimal. The fund reserves last month's carried withdrawal before
+striking the new due, through one calculation in settlement and preview.
+Student loans keep their founding availability as the dead opening flag
+retires. Saves now retain the bank's city-paper capital weight, preserving
+its lending headroom across a reload. Notes retain the study readings,
+first-decade wages and profit, save continuation and mutation proofs.
+
 ### 0.9.265 — OBK1, the bond market's cost in household cells — 2026-12-02, ready, see docs/queue/OBK1-notes.md
 The households' bonds cost a played month less, and nothing in it moves. Measured again on a played city at month
 1,200, the three costs HS2 named (the order book's insertion, the settle's recount at every fill, the empty cells'
