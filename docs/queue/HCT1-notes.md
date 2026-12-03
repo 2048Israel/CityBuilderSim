@@ -76,6 +76,16 @@ remain main's record; no class-wide waiver is added or retained. The eight
 remaining HCT1 ship rows are RTS1 and the seven HCT2 decade findings.
 The baseline stays0.9.255 and the80 remains held for the explicit box go.
 
+MSB1 main0.9.259 (`621594042`, CityMap's unique site list) is merged at
+December3 00:03 as `c07d3fea0`, then pushed. Java sources merge cleanly;
+the four HCT1 housing/denomination sources and format/floor68 remain
+unchanged. Only the three generated index totals conflict, reconciled as
+before; receipt `target/HCT1-MSB1-merge-metadata.json`. No JVM starts.
+The orchestrator's23:37 update puts the UI line first on the box, with
+UX24/UX23-C started23:34. That supersedes the earlier rough22:00 window:
+wait for an explicit new HCT1 box go, regardless of the clock. The80 still
+has not started and still compares with `docs/ensemble/0.9.255.md`.
+
 The runner README, including `Reading a lag`, is read. `BASELINE` will be
 explicitly `docs/ensemble/0.9.255.md`; labelHCT1 has no local snapshot yet.
 The private launcher clears check-only JDK/data overrides so the runner
