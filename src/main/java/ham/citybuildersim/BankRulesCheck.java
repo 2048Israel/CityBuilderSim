@@ -1545,13 +1545,15 @@ public final class BankRulesCheck {
         BankRules defaults = new BankRules();
         // The values used by the measured Part 1 city, before exposing the controls.
         // This deliberately fences the numbers as well as checking the owner's declaration.
-        double[] measuredDefaults = {.0025, 1, .08, 0, .03, 0, .85, 0, .90};
+        double[] measuredDefaults = {.0025, 1, .08, 0, .03, 0, .85, 0, .90, 0};
         check("the dial list matches the measured Part 1 rules", BankRules.Dial.values().length == measuredDefaults.length);
         for (BankRules.Dial dial : BankRules.Dial.values())
             check(dial.label + " starts at the measured Part 1 value",
                     defaults.get(dial) == dial.initial && defaults.get(dial) == measuredDefaults[dial.ordinal()]);
         check("the additional mortgage income limit starts off",
                 defaults.get(BankRules.Dial.MORTGAGE_DTI) == 0);
+        check("the large-exposure limit starts off, so no firm or group is refused for its size (LE1)",
+                defaults.get(BankRules.Dial.LARGE_EXPOSURE) == 0);
 
         out.println("--- 5. dials and financing survive the real save paths ---");
         check("new fields round-trip and a save with no fields reads the defaults", saveChecks());
