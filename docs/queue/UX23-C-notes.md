@@ -53,6 +53,11 @@ Interface only: no model file a month runs moves; no save format change; no ense
   everything above the plot.
 - **The overview strip:** a press outside the window that drags is a span; a press that does not drag still
   centres the window, now on the release.
+- **A month landing leaves the player typing.** City History's redraw handed the focus to its page unless
+  its own filter box had it; with the chart's From, To and search boxes on the page that ended a player's
+  typing every month and committed half a month. The redraw now leaves the focus in a chart box
+  (`TimeChart.typing()`, in `showHistoryMenu`). Found by KeptCheck 34 on the merged tree, whose History
+  filter box had become the From box; KeptCheck 14b now holds it.
 - **`squashed` is read no more**: `setData` keeps the parameter so no screen's call changes for it; the own-pane
   rule decides. ChartFitBench's fixture no longer squashes.
 
@@ -89,9 +94,12 @@ refusal of the log scale gone (the panes take a third unit); AXES_INFO and LEAD_
 - `ui/KeptBench.java`: the fresh-build swap keeps and restores the picker's topics and groups beside the
   legend and ranges (`keptTopics`, `keptGroups`); the big chart's picker opened, typed into and read
   (`historyPicker`, `historyPickerShown`, `historyPickerTyped`, `historyPickerNodes`, `historyPickerRows`,
-  `historyChartMade`). No shared method changed.
-- `KeptCheck.java`: section 14b added after 14 (the open picker kept across three months); 14's and 15-19's
-  lines are as they were.
+  `historyChartMade`), and the big chart's From box typed into, read and left (`historyFromFocus`,
+  `historyFromState`, `historyFromBlur`, `historyFromShown`, `historyWindowOnRange`). One shared method
+  changed: `filter()`, City History's filter box for KeptCheck 34, was the page's first text field, which
+  is now the big chart's From box; it is the first outside a TimeChart (`inChart`), the box it always meant.
+- `KeptCheck.java`: section 14b added after 14 (the open picker kept across three months; a month landing
+  while the player types in the From box); 14's and 15-19's lines are as they were.
 - `ui/ChartFitBench.java`: no squash; the second line on the right.
 - `ui/ChartBench.java` (new): the fixtures ChartCheck 10-14 and HistoryCheck 8 press, on the FX thread.
 
@@ -135,3 +143,4 @@ drivers on the unmutated classes are green (ChartCheck 10-14: 0 FAIL; HistoryChe
 | ChartCheck 14, nothing in the save | `DataSave.stamp` appends the session's chart keys to the version | 2: the save differs field for field; it names a chart's key |
 | HistoryCheck 8, every chart's picker | `HistoryScreen`'s catalogue drops the last TRACES series | 4: 298 of 299; the search; nothing typed finds all; unreached `weightHomeCoal` |
 | KeptCheck 14b, the open picker kept | `TimeChart.chipsAgain` draws into a new pool each time | 2 of 14b (the same nodes 0 of 3; no node made 0 of 3), and 14's chips, 18's chip |
+| KeptCheck 14b, typing kept across a month | `showHistoryMenu` hands the focus to the page whatever the chart's boxes hold | 1: what is typed in From replaced by the window's month ("Nov 1942") and the focus gone |
