@@ -33,10 +33,24 @@ import java.util.List;
  * that will later be the city's find; water short, hunger and no general care
  * lift a cause above that path and never below it. Every cause runs to zero by
  * 1980 (est.), so a city past it dies as AgeBand says it does today.
+ *
+ * TODAY'S CAUSES ARE NAMED SHARES OF THE BASE (MED2, docs/studies/health.md
+ * 3.1). WHY: after 1980 every death came from AgeBand's base with no cause
+ * named, and the base was today's rate in every year from 1900, so heart
+ * disease's 1950s and cancer's 1988 were in the game unnamed and flat, and no
+ * row could move them. Heart disease, stroke, cancer, diabetes and kidney
+ * failure now each name Canada's 2024 rate in a band as a share of the band's
+ * base, and each carries a history factor H (its age-standardized rate in a
+ * year over today's), which moves the base by baseFactor(): 1 + the sum of
+ * share x (H x ahead() - 1), exactly 1 from 2024 on and for the bands the swing
+ * sets. Pneumonia, TB and children's diarrhoea name today's level the same way
+ * with H = 1 (R6-G-K call 2): their history is R0b's excess above. The base's
+ * dead are named by book(): each share of them, and the rest unnamed, "other
+ * causes", summing to the base by band.
  */
 public class CausesOfDeath {
 
-    /** The seven causes, in the order every array here is indexed. */
+    /** The seven causes of 1900 and today's five (MED2, at the end: saves are indexed by the order), in the order every array here is indexed. */
     public enum Cause {
         TYPHOID("typhoid"),
         DIARRHOEA("summer diarrhoea"),
@@ -44,17 +58,32 @@ public class CausesOfDeath {
         TB("tuberculosis"),
         PNEUMONIA("pneumonia"),
         CHILDBIRTH("childbirth"),
-        INFLUENZA("the 1918 influenza");
+        INFLUENZA("the 1918 influenza"),
+        HEART("heart disease"),
+        STROKE("stroke"),
+        CANCER("cancer"),
+        DIABETES("diabetes"),
+        KIDNEY("kidney failure");
 
         private final String label;
 
         Cause(String label) { this.label = label; }
 
         public String label() { return label; }
+
+        /** One of today's causes (MED2): a named share of the base with a history factor, and no 1900 rate of its own. */
+        public boolean isToday() { return ordinal() >= HEART.ordinal(); }
     }
 
     private static final Cause[] CAUSES = Cause.values();
     private static final AgeBand[] BANDS = AgeBand.values();
+
+    /** The causes of 1900 (R0b), in the enum's order. */
+    public static final List<Cause> OF_1900 = List.of(Cause.TYPHOID, Cause.DIARRHOEA, Cause.OUTBREAK, Cause.TB,
+            Cause.PNEUMONIA, Cause.CHILDBIRTH, Cause.INFLUENZA);
+
+    /** Today's causes (MED2), in the enum's order. */
+    public static final List<Cause> TODAYS = List.of(Cause.HEART, Cause.STROKE, Cause.CANCER, Cause.DIABETES, Cause.KIDNEY);
 
     /* ===================================================================
        1900's NUMBERS - all-ages rates, and who they fall on
@@ -72,14 +101,15 @@ public class CausesOfDeath {
      * the childhood outbreaks the US 1900's 243 per 100,000 children under 15
      * times the under-15s' .338 share of 1901's people; TB Canada 1901
      * [LAC-TB]; pneumonia the US 1900's influenza and pneumonia [VCU].
-     * Childbirth and the influenza have their own dials below, so 0 here.
+     * Childbirth and the influenza have their own dials below, so 0 here, and
+     * today's five have no 1900 excess (their path is todayHistory()).
      */
-    public static final double[] RATE_1900 = {40.8, 155, 82, 180, 202, 0, 0};
+    public static final double[] RATE_1900 = {40.8, 155, 82, 180, 202, 0, 0, 0, 0, 0, 0, 0};
 
     /**
      * The share of each cause's deaths that falls on each band, in band order
-     * (est.; each row sums to 1): who died of it in 1900, judged from each
-     * disease's age pattern.
+     * (est.; each 1900 cause's row sums to 1, today's five have none): who died
+     * of it in 1900, judged from each disease's age pattern.
      */
     public static final double[][] DEATH_SHARE = {
         /* TYPHOID   */ {.03, .12, .12, .68, .05, 0},
@@ -88,7 +118,12 @@ public class CausesOfDeath {
         /* TB        */ {.05, .04, .10, .73, .07, .01},
         /* PNEUMONIA */ {.35, .03, .02, .30, .20, .10},
         /* CHILDBIRTH*/ {0, 0, 0, 1, 0, 0},
-        /* INFLUENZA */ {.10, .05, .07, .70, .06, .02}
+        /* INFLUENZA */ {.10, .05, .07, .70, .06, .02},
+        /* HEART     */ {0, 0, 0, 0, 0, 0},
+        /* STROKE    */ {0, 0, 0, 0, 0, 0},
+        /* CANCER    */ {0, 0, 0, 0, 0, 0},
+        /* DIABETES  */ {0, 0, 0, 0, 0, 0},
+        /* KIDNEY    */ {0, 0, 0, 0, 0, 0}
     };
 
     /**
@@ -252,13 +287,19 @@ public class CausesOfDeath {
             {1950, 1.1 / 4.7},      // Canada 1950: 1.1 [SC-B51]
             {1980, 0}
         },
-        /* INFLUENZA */ {}          // 1 always: its months carry it
+        /* INFLUENZA */ {},         // 1 always: its months carry it
+        /* HEART     */ {{1900, 0}},  // today's five have no 1900 excess: their path is todayHistory()
+        /* STROKE    */ {{1900, 0}},
+        /* CANCER    */ {{1900, 0}},
+        /* DIABETES  */ {{1900, 0}},
+        /* KIDNEY    */ {{1900, 0}}
     };
 
     /**
      * A cause's factor of its 1900 rate in a game month: the knots joined in a
      * straight line over the decimal year, 1 before the first, and 0 from 1980
      * on. Never negative. The influenza is 1 always: influenzaShare() carries it.
+     * Today's five are 0 always: they have no 1900 rate (todayHistory() is theirs).
      */
     public static double history(Cause cause, int month) {
         if (cause == null) return 0;
@@ -499,6 +540,278 @@ public class CausesOfDeath {
         return out;
     }
 
+    /* ===================================================================
+       TODAY'S CAUSES (MED2) - named shares of the base, with history's factor
+       =================================================================== */
+
+    /**
+     * Canada's 2024 death rate of each cause in each band, per 100,000 a year,
+     * [cause][band] in band order (docs/studies/health.md 3.1 and 3.7; Statistics
+     * Canada 13-10-0394-01, 13-10-0392-01 and 13-10-0933-01). Adults are read as
+     * 20-69, the tables' nearest band. Est. where the study marks it: stroke,
+     * diabetes and kidney failure below 85 (2024's deaths over the band's
+     * people); the young bands' pneumonia and the seniors' 70-74 part of it;
+     * the teens' diabetes (4 deaths at 15-19); TB by band (103 deaths, split by
+     * the tables' ages); children's diarrhoea the 2020-24 mean (2.4 a year
+     * under five; 1 in 2024 is a count, not a rate). The 1900 causes with no
+     * level today (typhoid, the outbreaks, childbirth, the influenza) are 0.
+     */
+    public static final double[][] RATE_2024 = {
+        /* TYPHOID   */ {0, 0, 0, 0, 0, 0},
+        /* DIARRHOEA */ {.123, .012, 0, 0, 0, 0},
+        /* OUTBREAK  */ {0, 0, 0, 0, 0, 0},
+        /* TB        */ {0, 0, 0, .141, .839, 2.9},
+        /* PNEUMONIA */ {.683, .157, .28, 4.3, 53.5, 436.8},
+        /* CHILDBIRTH*/ {0, 0, 0, 0, 0, 0},
+        /* INFLUENZA */ {0, 0, 0, 0, 0, 0},
+        /* HEART     */ {0, 0, 0, 42.8, 471.8, 2729.6},
+        /* STROKE    */ {0, 0, 0, 8.1, 118.7, 665.7},
+        /* CANCER    */ {2.2, 2.1, 2.4, 98.4, 892, 2026},
+        /* DIABETES  */ {0, 0, .185, 7.2, 62.4, 228.8},
+        /* KIDNEY    */ {0, 0, 0, 2.0, 36.7, 213.8}
+    };
+
+    /**
+     * Heart disease's history factor, all ages: its age-standardized rate in a
+     * year over 2024's 114.5 (health.md 3.2): Canada's own series from 2000
+     * [HD-1], Canada's circulatory ratio 1950-2000 chained onto it [HD-5], the
+     * US shape before 1950 chained onto 1950 [HD-19] (est.).
+     */
+    static final double[][] HEART_H = {
+        {1900, 2.48}, {1910, 3.23}, {1920, 3.51}, {1930, 4.38}, {1940, 5.23}, {1950, 5.51},
+        {1960, 5.32}, {1970, 4.48}, {1980, 3.55}, {1990, 2.48}, {2000, 222.7 / 114.5},
+        {2005, 179.9 / 114.5}, {2010, 143.0 / 114.5}, {2015, 130.5 / 114.5}, {2019, 121.9 / 114.5},
+        {2023, 118.4 / 114.5}, {2024, 1}
+    };
+
+    /** Stroke's, all ages: Canada's 2000/2023 ratio, 2.25, times the US shape before 2000 [HD-1, HD-19] (est.). */
+    static final double[][] STROKE_H = {
+        {1900, 9.02}, {1910, 8.81}, {1920, 8.81}, {1930, 7.53}, {1940, 6.55}, {1950, 6.68},
+        {1960, 6.57}, {1970, 5.46}, {1980, 3.56}, {1990, 2.42}, {2000, 2.25}, {2010, 1.38}, {2024, 1}
+    };
+
+    /**
+     * Cancer's, all ages, over 2024's 172.5 (health.md 3.3): Canada's own series
+     * from 2000 [CA-1], Canada's by-sex series 1950-2000 [CA-5], the US shape
+     * before [CA-12] (est.). Below 1 before 1912: fewer people reached the
+     * cancer ages, fewer smoked, and part was diagnosis that did not yet exist.
+     */
+    static final double[][] CANCER_H = {
+        {1900, .789}, {1910, .984}, {1920, 1.093}, {1930, 1.200}, {1940, 1.291}, {1950, 1.333},
+        {1960, 1.386}, {1970, 1.432}, {1980, 1.467}, {1988, 1.548}, {1990, 1.513}, {2000, 243.2 / 172.5},
+        {2005, 230.3 / 172.5}, {2010, 213.2 / 172.5}, {2015, 199.2 / 172.5}, {2020, 184.4 / 172.5},
+        {2023, 176.2 / 172.5}, {2024, 1}
+    };
+
+    /* Diabetes's, by band (health.md 3.4): the US registration states' rate at the band's ages over Canada's 2024
+       rate there before 1940 [DK-9 over DK-2], Canada's age-standardized series from 2000 [DK-1], linear between (est.:
+       ICD-6 recoded diabetes in 1949). The teens take the 15-24 rates, with insulin's 1922-25 fall in them. */
+    static final double[][] DIABETES_TEEN_H = {
+        {1900, 4.2 / .185}, {1921, 4.8 / .185}, {1925, 2.9 / .185}, {1939, 2.3 / .185},
+        {2000, 32.0 / 16.5}, {2002, 35.4 / 16.5}, {2010, 24.8 / 16.5}, {2020, 20.6 / 16.5}, {2024, 1}
+    };
+    static final double[][] DIABETES_ADULT_H = {
+        {1900, 2.7}, {1921, 4.2}, {1939, 4.9},
+        {2000, 32.0 / 16.5}, {2002, 35.4 / 16.5}, {2010, 24.8 / 16.5}, {2020, 20.6 / 16.5}, {2024, 1}
+    };
+    static final double[][] DIABETES_SENIOR_H = {
+        {1900, 1.1}, {1921, 2.0}, {1939, 3.5},
+        {2000, 32.0 / 16.5}, {2002, 35.4 / 16.5}, {2010, 24.8 / 16.5}, {2020, 20.6 / 16.5}, {2024, 1}
+    };
+    static final double[][] DIABETES_ELDER_H = {
+        {1900, .21}, {1921, .59}, {1939, .90},
+        {2000, 32.0 / 16.5}, {2002, 35.4 / 16.5}, {2010, 24.8 / 16.5}, {2020, 20.6 / 16.5}, {2024, 1}
+    };
+
+    /** Kidney failure's: Canada's own series from 2000 over 2024's 9.9, held at 2000's before it [DK-1] (est.: the old nephritis bin is in heart disease's and stroke's H already). */
+    static final double[][] KIDNEY_H = {
+        {2000, 15.5 / 9.9}, {2010, 14.0 / 9.9}, {2011, 11.6 / 9.9}, {2024, 1}
+    };
+
+    /**
+     * The elders' heart disease and stroke rose and fell less than all ages did
+     * (their heart rate fell 1.70 times from 2000 to 2024 against all ages'
+     * 1.945, HD-3), so the elders take only this fraction of the all-ages
+     * factor's excess over today, 1 + (H - 1) x k: from 2000 on Canada's by-band
+     * ratio, (1.70 - 1) / (1.945 - 1)...
+     */
+    public static final double ELDER_EXCESS_2000 = (1.70 - 1) / (222.7 / 114.5 - 1);
+
+    /** ...in 1981 the fraction that puts the elders' deaths on Statistics Canada's 1980-82 life table in the default city (fitted: MED2 notes)... */
+    public static final double ELDER_EXCESS_1981 = ELDER_EXCESS_2000;
+
+    /** ...in 1951 the 1950-52 table's... */
+    public static final double ELDER_EXCESS_1951 = ELDER_EXCESS_2000;
+
+    /** ...and in 1921 the 1920-22 table's, held back to 1900. */
+    public static final double ELDER_EXCESS_1921 = ELDER_EXCESS_2000;
+
+    private static final double[][] ELDER_EXCESS = {
+        {1921, ELDER_EXCESS_1921}, {1951, ELDER_EXCESS_1951}, {1981, ELDER_EXCESS_1981}, {2000, ELDER_EXCESS_2000}
+    };
+
+    /** A game month as a decimal year, January 1900 being 1900.0. */
+    private static double decimalYear(int month) {
+        return CityCalendar.yearOf(month) + (CityCalendar.monthOfYear(month) - 1) / 12.0;
+    }
+
+    /* knots {year, value} joined in a straight line, the first's value before it and the last's after it; never negative */
+    private static double along(double[][] knots, double year) {
+        if (year <= knots[0][0]) return Math.max(0, knots[0][1]);
+        for (int i = 1; i < knots.length; i++) {
+            if (year < knots[i][0]) {
+                double t = (year - knots[i - 1][0]) / (knots[i][0] - knots[i - 1][0]);
+                return Math.max(0, knots[i - 1][1] + t * (knots[i][1] - knots[i - 1][1]));
+            }
+        }
+        return Math.max(0, knots[knots.length - 1][1]);
+    }
+
+    /** A cause's rate today in a band as a share of the band's base, AgeBand's annual rate: RATE_2024 over it; 0 where it names none. */
+    public static double todayShare(Cause cause, AgeBand band) {
+        if (cause == null || band == null) return 0;
+        return RATE_2024[cause.ordinal()][band.ordinal()] / 100_000 / band.getAnnualMortality();
+    }
+
+    /** Whether a cause names a share of today's base in any band: today's five, and pneumonia, TB and children's diarrhoea (MED2). */
+    public static boolean namedToday(Cause cause) {
+        if (cause == null) return false;
+        for (AgeBand b : BANDS) if (RATE_2024[cause.ordinal()][b.ordinal()] > 0) return true;
+        return false;
+    }
+
+    /**
+     * A cause's history factor in a band and game month, H: its rate then over
+     * today's, 1 from 2024 on. 1 for pneumonia, TB and children's diarrhoea, whose
+     * history is R0b's excess (R6-G-K call 2), and for the bands the swing sets,
+     * whose history is the swing's excess (health.md 3.1).
+     */
+    public static double todayHistory(Cause cause, AgeBand band, int month) {
+        if (cause == null || band == null || !cause.isToday() || isSwung(band)) return 1;
+        double year = decimalYear(month);
+        return switch (cause) {
+            case HEART, STROKE -> {
+                double h = along(cause == Cause.HEART ? HEART_H : STROKE_H, year);
+                yield band == AgeBand.ELDER ? 1 + (h - 1) * along(ELDER_EXCESS, year) : h;
+            }
+            case CANCER -> along(CANCER_H, year);
+            case DIABETES -> along(switch (band) {
+                case TEEN -> DIABETES_TEEN_H;
+                case ADULT -> DIABETES_ADULT_H;
+                case SENIOR -> DIABETES_SENIOR_H;
+                default -> DIABETES_ELDER_H;
+            }, year);
+            case KIDNEY -> along(KIDNEY_H, year);
+            default -> 1;
+        };
+    }
+
+    /**
+     * The factor a band's base takes this month for today's causes' history,
+     * health.md 3.1: 1 + the sum over today's five of share x (H x ahead() - 1).
+     * Exactly 1 where every H x ahead() is 1: the bands the swing sets, and every
+     * band from 2024 on, so a city past it dies as it did before MED2, to the bit.
+     */
+    public static double baseFactor(AgeBand band, int month, MedicalRows rows) {
+        if (band == null || isSwung(band)) return 1;
+        double t = 1;
+        for (Cause c : TODAYS) {
+            double s = todayShare(c, band);
+            if (!(s > 0)) continue;
+            double h = todayHistory(c, band, month);
+            double found = ahead(c, month, rows);
+            if (found != 1) h *= found;
+            if (h != 1) t += s * (h - 1);
+        }
+        return t;
+    }
+
+    /**
+     * The share of each band's base dead this month that each cause names,
+     * [cause][band]. A band the swing does not set: share x H x ahead() over
+     * baseFactor() (the base is struck at it). A swung band: share x the part
+     * of its factor at today's level, min(1, 1/f), as the swing's excess above
+     * today is 1900's, which R0b's causes split and the rest of which stays
+     * unnamed. The 1900 causes with no level today name nothing.
+     *
+     * @param factor the factor the cohorts struck each band's base at (after baseFactor() and keptFactor())
+     */
+    public static double[][] namedShares(int month, double[] factor, MedicalRows rows) {
+        double[][] out = new double[CAUSES.length][BANDS.length];
+        for (AgeBand b : BANDS) {
+            int bi = b.ordinal();
+            if (isSwung(b)) {
+                double f = factor != null && bi < factor.length && Double.isFinite(factor[bi]) ? factor[bi] : 1;
+                double today = f > 1 ? 1 / f : 1;
+                for (Cause c : CAUSES) out[c.ordinal()][bi] = todayShare(c, b) * today;
+            } else {
+                double t = baseFactor(b, month, rows);
+                for (Cause c : CAUSES) {
+                    double s = todayShare(c, b);
+                    if (!(s > 0)) continue;
+                    double h = todayHistory(c, b, month);
+                    if (c.isToday()) {
+                        double found = ahead(c, month, rows);
+                        if (found != 1) h *= found;
+                    }
+                    out[c.ordinal()][bi] = s * h / t;
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The share of each band's base dead this month that no cause names, "other
+     * causes", in band order: worked from the shares directly, not as 1 less
+     * namedShares(), so that book()'s sum of the two to the base is a check.
+     */
+    public static double[] restShares(int month, double[] factor, MedicalRows rows) {
+        double[] out = new double[BANDS.length];
+        for (AgeBand b : BANDS) {
+            int bi = b.ordinal();
+            double sum = 0;
+            for (Cause c : CAUSES) sum += todayShare(c, b);
+            if (isSwung(b)) {
+                double f = factor != null && bi < factor.length && Double.isFinite(factor[bi]) ? factor[bi] : 1;
+                out[bi] = 1 - sum * (f > 1 ? 1 / f : 1);
+            } else {
+                out[bi] = (1 - sum) / baseFactor(b, month, rows);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Each band's dead of its base rate last month, the cohorts' dying less
+     * those of illness, violence and the causes of 1900 (PopulationCohorts'
+     * own getters, which keep each part's share under the monthly cap).
+     */
+    public static double[] baseDeaths(PopulationCohorts cohorts) {
+        double[] out = new double[BANDS.length];
+        if (cohorts == null) return out;
+        for (AgeBand b : BANDS) {
+            double d = cohorts.getDying(b) - cohorts.getIllnessDeaths(b) - cohorts.getKilled(b) - cohorts.getCauseDeaths(b);
+            out[b.ordinal()] = Double.isFinite(d) ? Math.max(0, d) : 0;
+        }
+        return out;
+    }
+
+    /**
+     * A cause's death rate in 1900, per 100,000 people a year, all ages: RATE_1900
+     * for the causes of 1900, and for today's five the model's own, each band's
+     * share of today's base times its H in January 1900, over 1901's people.
+     */
+    public static double ratePer100k1900(Cause cause) {
+        if (cause == null) return 0;
+        if (!cause.isToday()) return RATE_1900[cause.ordinal()];
+        double r = 0;
+        for (AgeBand b : BANDS) {
+            r += RATE_2024[cause.ordinal()][b.ordinal()] * todayHistory(cause, b, 1) * PEOPLE_1901[b.ordinal()];
+        }
+        return r;
+    }
+
     /* ------------------------------ state ------------------------------ */
 
     private static final int MONTHS = 12;
@@ -514,6 +827,18 @@ public class CausesOfDeath {
 
     /** The people sick of TB for a year or more: the long sick of TB, from the month's rates. */
     private double lastTbSick;
+
+    /** The dead of each cause of 1900 booked last month above today's level: the cohorts' fourth competing risk (R0b). */
+    private final double[] lastExcess = new double[CAUSES.length];
+
+    /** The base's dead each cause named last month, [cause][band] (MED2). */
+    private final double[][] lastNamed = new double[CAUSES.length][BANDS.length];
+
+    /** The base's dead no cause named last month, "other causes", by band. */
+    private final double[] lastRest = new double[BANDS.length];
+
+    /** The base's dead last month by band, which the named and the rest split. */
+    private final double[] lastBase = new double[BANDS.length];
 
     /**
      * Held off: no cause kills, and the babies' and children's swing stays
@@ -582,6 +907,7 @@ public class CausesOfDeath {
         double adults = people[AgeBand.ADULT.ordinal()];
 
         for (Cause c : CAUSES) {
+            if (c.isToday()) continue;   // today's five have no 1900 excess: they are named in the base (namedShares())
             int ci = c.ordinal();
             double history = history(c, month);
             double found = ahead(c, month, rows);
@@ -630,10 +956,27 @@ public class CausesOfDeath {
      * cohorts' count, which the monthly cap may have scaled down) are given out
      * by each cause's share of the band's total rate; a band with no rate has
      * nothing to book. The ring slot at month % 12 is overwritten, so twelve
-     * months on it holds the latest twelve.
+     * months on it holds the latest twelve. The base's dead are not named:
+     * the month's own call is the one below.
      */
     public void book(int month, double[][] rates, double[] causeDeathsByBand) {
-        double[] dead = new double[CAUSES.length];
+        book(month, rates, causeDeathsByBand, null, null, null);
+    }
+
+    /**
+     * Books the month's dead by cause, the base's named too (MED2): the causes
+     * of 1900's excess as above, and each band's base dead split by
+     * namedShares() among the causes that name a share of it, the rest unnamed
+     * (restShares()). A cause's dead are its excess and its named share
+     * together. Nothing of the base is named while the causes are held off.
+     *
+     * @param baseDeathsByBand the base's dead by band, baseDeaths() of the cohorts; null names nothing
+     * @param factor           the factor the cohorts struck the base at, by band
+     * @param rows             the medical rows the city found ahead (R2f), or null
+     */
+    public void book(int month, double[][] rates, double[] causeDeathsByBand,
+                     double[] baseDeathsByBand, double[] factor, MedicalRows rows) {
+        double[] excess = new double[CAUSES.length];
         boolean shaped = rates != null && rates.length >= CAUSES.length && causeDeathsByBand != null;
         for (int b = 0; shaped && b < BANDS.length && b < causeDeathsByBand.length; b++) {
             double deaths = causeDeathsByBand[b];
@@ -644,14 +987,31 @@ public class CausesOfDeath {
             }
             if (!(total > 0) || !Double.isFinite(total)) continue;
             for (int c = 0; c < CAUSES.length; c++) {
-                if (rates[c] != null && b < rates[c].length) dead[c] += deaths * Math.max(0, rates[c][b]) / total;
+                if (rates[c] != null && b < rates[c].length) excess[c] += deaths * Math.max(0, rates[c][b]) / total;
+            }
+        }
+        for (double[] row : lastNamed) java.util.Arrays.fill(row, 0);
+        java.util.Arrays.fill(lastRest, 0);
+        java.util.Arrays.fill(lastBase, 0);
+        if (baseDeathsByBand != null && baseDeathsByBand.length == BANDS.length && !heldOff) {
+            double[][] shares = namedShares(month, factor, rows);
+            double[] rest = restShares(month, factor, rows);
+            for (int b = 0; b < BANDS.length; b++) {
+                double base = clean(baseDeathsByBand[b]);
+                lastBase[b] = base;
+                if (!(base > 0)) continue;
+                for (int c = 0; c < CAUSES.length; c++) lastNamed[c][b] = base * shares[c][b];
+                lastRest[b] = base * rest[b];
             }
         }
         int slot = Math.floorMod(month, MONTHS);
         for (int c = 0; c < CAUSES.length; c++) {
-            lastDeaths[c] = dead[c];
-            ring[c][slot] = dead[c];
-            totals[c] += dead[c];
+            double dead = excess[c];
+            for (int b = 0; b < BANDS.length; b++) dead += lastNamed[c][b];
+            lastExcess[c] = excess[c];
+            lastDeaths[c] = dead;
+            ring[c][slot] = dead;
+            totals[c] += dead;
         }
     }
 
@@ -666,6 +1026,34 @@ public class CausesOfDeath {
         for (double v : lastDeaths) s += v;
         return s;
     }
+
+    /** The dead of the causes of 1900 booked last month above today's level: the cohorts' cause dead (R0b's fourth competing risk). */
+    public double getLastExcessDeaths() {
+        double s = 0;
+        for (double v : lastExcess) s += v;
+        return s;
+    }
+
+    /** One cause's dead last month above today's level: its part of the cohorts' fourth competing risk. */
+    public double getLastExcessDeaths(Cause cause) { return cause == null ? 0 : lastExcess[cause.ordinal()]; }
+
+    /** The base's dead a cause named last month in one band (MED2). */
+    public double getLastNamed(Cause cause, AgeBand band) {
+        return cause == null || band == null ? 0 : lastNamed[cause.ordinal()][band.ordinal()];
+    }
+
+    /** The base's dead no cause named last month in one band: "other causes". */
+    public double getLastRest(AgeBand band) { return band == null ? 0 : lastRest[band.ordinal()]; }
+
+    /** The base's dead no cause named last month, every band. */
+    public double getLastRest() {
+        double s = 0;
+        for (double v : lastRest) s += v;
+        return s;
+    }
+
+    /** The base's dead last month in one band, which the named and the rest split. */
+    public double getLastBase(AgeBand band) { return band == null ? 0 : lastBase[band.ordinal()]; }
 
     /** The dead of one cause in the last twelve months. */
     public double getYearDeaths(Cause cause) {
@@ -683,9 +1071,14 @@ public class CausesOfDeath {
     /** The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. */
     public static final double KILLED = .5;
 
-    /** Whether a cause can kill in this game month: its history's factor is above nought, the influenza only in its months. */
+    /**
+     * Whether a cause can kill in this game month: it names a share of today's base (MED2: today's five, and
+     * pneumonia, TB and children's diarrhoea, in every year), or its history's factor is above nought, the
+     * influenza only in its months.
+     */
     public static boolean canKill(Cause cause, int month) {
         if (cause == null) return false;
+        if (namedToday(cause)) return true;
         return cause == Cause.INFLUENZA ? influenzaShare(month) > 0 : history(cause, month) > 0;
     }
 
@@ -716,15 +1109,31 @@ public class CausesOfDeath {
 
     /* ------------------------------ saving ------------------------------ */
 
-    /** The state, in order: last month's dead, the totals, the ring (cause by cause), the TB sick. */
+    /* the state's length: last month's dead, the totals, the ring, the TB sick; then (MED2) last month's excess, the named by band, the rest and the base */
+    private static int stateLength() {
+        int n = CAUSES.length, b = BANDS.length;
+        return n + n + n * MONTHS + 1 + n + n * b + b + b;
+    }
+
+    /**
+     * The state, in order: last month's dead, the totals, the ring (cause by
+     * cause), the TB sick; then (MED2) last month's excess of each cause, the
+     * base's named dead (cause by cause, band by band), the rest and the base
+     * by band. A save from before MED2 has the old length, and restore()
+     * refuses it: the causes read nobody dead (incomplete, not wrong), and the
+     * shares are constants, derived again on load.
+     */
     public double[] getState() {
-        int n = CAUSES.length;
-        double[] out = new double[n + n + n * MONTHS + 1];
+        double[] out = new double[stateLength()];
         int i = 0;
         for (double v : lastDeaths) out[i++] = v;
         for (double v : totals) out[i++] = v;
         for (double[] slot : ring) for (double v : slot) out[i++] = v;
-        out[i] = lastTbSick;
+        out[i++] = lastTbSick;
+        for (double v : lastExcess) out[i++] = v;
+        for (double[] row : lastNamed) for (double v : row) out[i++] = v;
+        for (double v : lastRest) out[i++] = v;
+        for (double v : lastBase) out[i++] = v;
         return out;
     }
 
@@ -734,13 +1143,17 @@ public class CausesOfDeath {
      * twelve-month figure that matches no month.
      */
     public boolean restore(double[] saved) {
-        int n = CAUSES.length;
-        if (saved == null || saved.length != n + n + n * MONTHS + 1) return false;
+        int n = CAUSES.length, nb = BANDS.length;
+        if (saved == null || saved.length != stateLength()) return false;
         int i = 0;
         for (int c = 0; c < n; c++) lastDeaths[c] = clean(saved[i++]);
         for (int c = 0; c < n; c++) totals[c] = clean(saved[i++]);
         for (int c = 0; c < n; c++) for (int k = 0; k < MONTHS; k++) ring[c][k] = clean(saved[i++]);
-        lastTbSick = clean(saved[i]);
+        lastTbSick = clean(saved[i++]);
+        for (int c = 0; c < n; c++) lastExcess[c] = clean(saved[i++]);
+        for (int c = 0; c < n; c++) for (int b = 0; b < nb; b++) lastNamed[c][b] = clean(saved[i++]);
+        for (int b = 0; b < nb; b++) lastRest[b] = clean(saved[i++]);
+        for (int b = 0; b < nb; b++) lastBase[b] = clean(saved[i++]);
         return true;
     }
 
@@ -749,6 +1162,10 @@ public class CausesOfDeath {
         java.util.Arrays.fill(totals, 0);
         for (double[] slot : ring) java.util.Arrays.fill(slot, 0);
         lastTbSick = 0;
+        java.util.Arrays.fill(lastExcess, 0);
+        for (double[] row : lastNamed) java.util.Arrays.fill(row, 0);
+        java.util.Arrays.fill(lastRest, 0);
+        java.util.Arrays.fill(lastBase, 0);
     }
 
     private static double clean(double v) {

@@ -16719,6 +16719,21 @@ public class Game {
         double[] careFactors = mortalityFactors;
         mortalityFactors = Unemployment.blendMortality(mortalityFactors,
                 Healthcare.mortalityFactors(0, 0, 0), inBand, unhousedByBand, orphansByBand);
+        /*
+         * ...AND TODAY'S CAUSES' HISTORY (MED2). Heart disease, stroke, cancer,
+         * diabetes and kidney failure are shares of the base, each moved by its
+         * history factor (CausesOfDeath.baseFactor(): exactly 1 from 2024 on and
+         * for babies and children). One factor on the blended array is the same
+         * as one on each of the three Healthcare.mortalityFactors() calls here:
+         * blendMortality() and attributeDeaths() are of degree one in the care
+         * and the no-care factors together, so the orphans' and the unhoused's
+         * shares of the dead below are unchanged. Held off with the causes.
+         */
+        for (AgeBand b : AgeBand.values()) {
+            if (causesOfDeath.isHeldOff()) break;
+            double today = CausesOfDeath.baseFactor(b, month, medicalRows);
+            if (today != 1) mortalityFactors[b.ordinal()] *= today;
+        }
 
         /*
          * ...AND THE PEOPLE WHO STAYED SICK (2026-09-11). Whoever has been sick
@@ -16772,7 +16787,9 @@ public class Game {
         }
         cohorts.advanceMonth(mortalityFactors, illness, violence, causeTotals,
                 Healthcare.birthFactor(childcareCoverage));
-        causesOfDeath.book(month, causeRates, cohorts.getCauseDeaths());
+        // MED2: the base's dead named too, by the shares the factor was struck at.
+        causesOfDeath.book(month, causeRates, cohorts.getCauseDeaths(),
+                CausesOfDeath.baseDeaths(cohorts), mortalityFactors, medicalRows);
         sickness.setLastDeaths(cohorts.getIllnessDeaths());
         // Who among them were orphans, and who had no home - for the running
         // totals on the graphs. See Unemployment.attributeDeaths(). The killed

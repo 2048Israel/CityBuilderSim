@@ -1157,10 +1157,15 @@ final class ServicesScreen {
             case PNEUMONIA  -> "general care; sulfa from 1937";
             case CHILDBIRTH -> "a doctor at the birth; sulfa, penicillin";
             case INFLUENZA  -> "nothing then: it passed";
+            case HEART      -> "less smoking; coronary care from 1962";
+            case STROKE     -> "blood-pressure drugs from the 1960s";
+            case CANCER     -> "less smoking; the Pap test from 1948";
+            case DIABETES   -> "insulin from 1922";
+            case KIDNEY     -> "blood-pressure care; dialysis";
         };
     }
 
-    /** The section: its heading, and the table of the seven causes in a card. */
+    /** The section: its heading, and the table of the causes in a card (the seven of 1900, today's five since MED2). */
     void causesOfDeathSection(VBox page) {
         // Kept (KP2): the heading and the card each a scope; the table's seven rows always seven, so in one.
         page.getChildren().add(Kept.scope("causes head",
@@ -1214,7 +1219,8 @@ final class ServicesScreen {
         } else if (cause == CausesOfDeath.Cause.INFLUENZA) {
             then = String.format("%.1f%% of the people, 1918-20", CausesOfDeath.INFLUENZA_DEATHS * 100);
         } else {
-            then = String.format("1900: %,.1f", CausesOfDeath.RATE_1900[cause.ordinal()]);
+            // MED2: today's causes' 1900 rate is the model's own, each band's share of today's base at its 1900 factor.
+            then = String.format("1900: %,.1f", CausesOfDeath.ratePer100k1900(cause));
         }
         VBox name = Kept.column(0, gridCell(cause.label(), tone, Palette.SIZE_LABEL, false),
                 words(lowers(cause), Palette.SIZE_LABEL, Palette.TEXT_MUTED));
