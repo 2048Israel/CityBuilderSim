@@ -313,7 +313,7 @@ The manual is not this batch's. For whoever writes its health page next:
 - The pick is ALL (`Game.java`): a dry run is owed. A review is needed
   (`DataSave.java`).
 - The ensemble: owed after the review's SHIP (REV-MED2, 32bd9eb35), against
-  `docs/ensemble/0.9.266.md`, the newest since LQ2 (merged here at 0.9.266;
+  `docs/ensemble/0.9.267.md`, the newest since SW3 (merged here at 0.9.267;
   the orchestrator's mail). Its result goes here.
 
 ## 8. What is left
