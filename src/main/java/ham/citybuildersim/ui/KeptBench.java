@@ -4313,12 +4313,48 @@ public final class KeptBench {
     public static Object painted(Node picture) {
         if (picture instanceof SectorScreen.RefineryPicture r) return r.painted;
         if (picture instanceof SectorScreen.IndustryPane i) return i.painted;
+        if (picture instanceof SankeyPane s) return s.painted;
         return null;
     }
 
     /** What a picture (or a bar) holds now, in its order. */
     public static List<Node> partsOf(Pane picture) {
+        if (picture instanceof SankeyPane s) return s.parts();
         return new ArrayList<>(picture.getChildren());
+    }
+
+    /* ----- UX24: the Sankey drawer's hands ----- */
+
+    /** Every Sankey drawn on the page (ui.SankeyPane: Trade's river, a business's Operations). */
+    public List<Pane> sankeyPanes() {
+        List<Pane> out = new ArrayList<>();
+        each(column, n -> {
+            if (n instanceof SankeyPane p) out.add(p);
+        });
+        return out;
+    }
+
+    /** Trade's Month page on the river, as Trade's chip and the river's chip would open it: at fit. */
+    public Page tradeRiverPage(String name) {
+        Page p = trade(name, TradeScreen.MONTH);
+        Runnable home = p.home;
+        return new Page(name, p.screen, p.pool, p.draw, () -> {
+            home.run();
+            ui.tradeScreen.showRiver = true;
+            ui.tradeScreen.riverCamera.fit();
+        });
+    }
+
+    /** The river's chip on the Month page picked, as the pointer would (it fits the river, and the screen is shown again). */
+    public void tradeRiverChip() {
+        javafx.scene.control.Button chip = find(column, javafx.scene.control.Button.class, b -> "river".equals(b.getText()));
+        if (chip != null) chip.fire();
+    }
+
+    /** A node's box on a Sankey clicked, once or twice, as the pointer would: a door opens, a double-click focuses. */
+    public static void sankeyClick(Pane sankey, String key, int clicks) {
+        if (!(sankey instanceof SankeyPane p) || p.boxNode(key) == null) return;
+        fireMouse(p.boxNode(key), javafx.scene.input.MouseEvent.MOUSE_CLICKED, 2, 2, javafx.scene.input.MouseButton.PRIMARY, clicks);
     }
 
     /* ----- the count-up and the sweep ----- */
