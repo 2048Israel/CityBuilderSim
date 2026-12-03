@@ -43,7 +43,9 @@ Interface only: no model file a month runs moves; no save format change; no ense
   of its own, read in the screen's axis words for its side. Lines that step and are solid are laid by the
   rule like any other: the Fund's "your average cost" and "put in, less taken out", if they move under a
   third as far as the worth, get a pane of their own; the chip's "left" puts one back. History's and the
-  picker's lines are `ruled`, laid by the rule as before.
+  picker's lines are `ruled`, laid by the rule as before. With the index on, every line is laid by the rule
+  (`screensOwn` is off), so a flat threshold, 100 throughout, gets a pane of its own rather than sitting
+  beside its line (REV-UX23-C's note, not blocking); Jerus can say if he wants it beside its line.
 - **The largest mover of a unit keeps the axis** (lay() orders unit by unit, largest mover first): the one
   that would be drawn flat is the one that goes to its own pane, and the pane's title says which and why,
   either way round ("under a third as far" or "over three times as far").
