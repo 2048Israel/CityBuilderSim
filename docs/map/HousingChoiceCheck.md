@@ -5,7 +5,7 @@
 > Caused cardinality, budget, preference, incumbent and fair-tie findings for typed housing.
 > WHY (RES3): neither a pooled price nor a catalogue table proves who obtains an actual home.
 
-**Uses:** [HousingChoice](HousingChoice.md) (183), [FamilyModel](FamilyModel.md) (39), [HousingMarket](HousingMarket.md) (29), [Game](Game.md) (28), [HousingInventory](HousingInventory.md) (9), [GameFiles](GameFiles.md) (7), [UnemployedHousehold](UnemployedHousehold.md) (4), [StudentHousehold](StudentHousehold.md) (3), [Founding](Founding.md) (3), [HouseholdBalance](HouseholdBalance.md) (2), [LongPlaytest](LongPlaytest.md) (2), [WorkingHousehold](WorkingHousehold.md) (2), [FamilyStructure](FamilyStructure.md) (2), [MoneyAudit](MoneyAudit.md) (2), [HousingRecipe](HousingRecipe.md) (1), [WorldEconomy](WorldEconomy.md) (1)
+**Uses:** [HousingChoice](HousingChoice.md) (183), [FamilyModel](FamilyModel.md) (39), [HousingMarket](HousingMarket.md) (29), [Game](Game.md) (28), [HousingInventory](HousingInventory.md) (9), [GameFiles](GameFiles.md) (7), [UnemployedHousehold](UnemployedHousehold.md) (4), [StudentHousehold](StudentHousehold.md) (3), [MoneyAudit](MoneyAudit.md) (3), [Founding](Founding.md) (3), [HouseholdBalance](HouseholdBalance.md) (2), [LongPlaytest](LongPlaytest.md) (2), [WorkingHousehold](WorkingHousehold.md) (2), [FamilyStructure](FamilyStructure.md) (2), [HousingRecipe](HousingRecipe.md) (1), [WorldEconomy](WorldEconomy.md) (1)
 
 ## Fields (state)
 

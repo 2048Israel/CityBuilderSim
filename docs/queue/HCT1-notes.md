@@ -4,7 +4,7 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
-## Current state: reviewer cent-bound mend, owning rerun pending
+## Current validation: reviewer cent-bound mend, owning rerun green
 
 REV-HCT1's16:22 review closes everything except one harness P1:
 `nativeMoney` used literal.01 rather than the model's priced cent, about
@@ -14,15 +14,30 @@ REV-HCT1's16:22 review closes everything except one harness P1:
 at the compared magnitude. Every assertion, label, fixture and physical
 bound is retained; production remains unchanged since d192's accepted repair.
 
-The source correction is checkpointed at16:49. The clock is already past
-the announced16:25 shutdown, so no JVM, harness or merge is started. The
-owning HousingChoiceCheck **has not been rerun on this stricter bound**;
-the green results below belong to the prior unscaled allowance. Next after
-21:30: honor the orchestrator's machine go/admission, rerun HousingChoiceCheck,
-record its actual verdict, refresh generated maps/fast as needed, push and
-mail `HCT1 mends at <commit>` for the one-line stranger look. The provisional
-marker remains. The80 waits for SHIP and the orchestrator's explicit go.
-All previous owned runs were already reaped and the helper is idle.
+The source correction is checkpointed at16:49, without starting a JVM past
+the announced shutdown. The orchestrator resumes HCT1 early at20:05 and
+authorizes the owning rerun. Native Get-Counter reads38.18%; `--admit`
+returns0, and the actual named laptop call starts at38.06% with stricter
+80% native-counter guards before every JVM. HousingChoiceCheck on source
+`ccb063e80` finishes **exit0 on the stricter bound**, compile75s,
+Stale0firm/223soft, root30068/Bash1245 reaped. The explicit final fast also
+finishes0, compile6s, Stale0firm/223soft, root9168 reaped, initial55.07%.
+All temporary admission edits restore and production remains unchanged.
+
+The changed bound is private to HousingChoiceCheck: its nine call sites
+cover contract bills, landlord receipts, post-audit drift, per-cell owner
+bills and billed/paid/unpaid closure. The full owning run exercises them.
+MoneyAudit's shared implementation and its other harness users are unchanged.
+Fresh frozen evidence is `target/HCT1-native-cent-HCC-kept`, with source,
+admission/PID/actual-exit metadata in `run.json`; the HCC log SHA256 is
+`945c7018fe388ffc14a91359d07cfdad8b00ba080f49d1d727734d57196ecf6d`.
+The earlier six named results below retain their named source/allowance;
+this new run is the verdict on the stricter private helper.
+
+The same20:05 instruction changes the required ensemble baseline to
+`docs/ensemble/0.9.255.md` (WM2), superseding0.9.247 in the older instructions
+and checkpoints below. The provisional marker remains for the one-line
+stranger look. The80 waits for SHIP and the orchestrator's explicit go.
 
 ## Validation before the cent-bound mend (main 0.9.256)
 
