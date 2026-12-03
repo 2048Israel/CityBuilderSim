@@ -58,6 +58,10 @@ removed reserve preset's guards.
 Main 0.9.257/MWT2 at fda9674de is integrated; its map worker changes have
 no LQ2 interaction, and `--fast` passes. The assigned 80 comparison remains
 WM2's docs/ensemble/0.9.255.md, pending explicit box go.
+Main 0.9.258/KPZ1 plus records at 8b804ae18 is integrated; `--fast` passes,
+with no LQ2 model interaction. The orchestrator's 22:04 go authorizes the
+80 on the box against that WM2 baseline; its verdict is pending. The ALL
+dry run still needs its separate go.
 
 ## changelog
 

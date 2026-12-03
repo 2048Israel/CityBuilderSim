@@ -1840,6 +1840,34 @@ no JVM or harness repeat is warranted. The metadata pick still requires
 ALL, 293 harnesses, with money review for TreasuryFund. Its guard-based
 box-only launch protocol is retained in `target/LQ2-ensemble-next.md`.
 
+### Authorized 80 and main 0.9.258 integration
+
+Mail `20261202-220149-076-orchestrator-8f9f` gives explicit **LQ2 80 GO**
+at 22:04, reserves the box for LQ2 for 50 minutes, directs a merge of
+KPZ1/main 0.9.258 plus its records first, and fixes the comparator at
+`docs/ensemble/0.9.255.md`. The ALL dry run still requires a later go.
+Mail `20261202-220202-201-orchestrator-2d54` announces that main.
+
+Merge `8b804ae18`, including KPZ1 `f4f1073cc`. All source merges cleanly;
+regenerate two conflicting generated documents. The delegated source
+audit finds the SectorScreen overlap disjoint: retain LQ2's decimal
+ceiling and KPZ1's power caption. SectorFlow centralizes the display name
+and caption; monthly calculations are unchanged. Finances/WalkRows changes
+are display ordering/geometry. No LQ2 economics, save or assigned-baseline
+source changes arrive. Save format/load floor remain 68.
+
+`--fast` passes, exit 0, compile 151 seconds, maps regenerated, Stale
+0 firm / 224 soft (`target/LQ2-main258-merge-fast.*`). Captured Bash 30940
+and launcher session 24333 close. Admission memory is 73.634%; each JVM
+uses the below-80% guard. ★ No unrelated named harness repeat is needed
+before the authorized 80. Remove only CodeMap date-only regeneration as
+in the preceding merge, retaining every substantive mapping. Commit and
+push this exact model before dispatch. The owned launcher uses the
+configured box addresses, 16×5 arms, WM2's assigned baseline and separate
+java/javac/mvn refusal shims to prevent laptop fallback. It captures its
+controller PID and waits with a 7,200,000 ms timeout. No ALL suite/dry run
+is started by this authorization.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's

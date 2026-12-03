@@ -39,7 +39,7 @@
 > 
 > Every fixture causes its condition.
 
-**Uses:** [SectorFlow](SectorFlow.md) (32), [Game](Game.md) (23), [Sector](Sector.md) (23), [BuildingsTemplate](BuildingsTemplate.md) (8), [GameFiles](GameFiles.md) (6), [Good](Good.md) (5), [Sectors](Sectors.md) (3), [Formats](Formats.md) (3), [BuildCard](BuildCard.md) (3), [UtilitiesHandler](UtilitiesHandler.md) (3), [LongPlaytest](LongPlaytest.md) (2), [BuildingManager](BuildingManager.md) (2), [PowerDispatch](PowerDispatch.md) (2), [PowerDrawCheck](PowerDrawCheck.md) (2), [Founding](Founding.md) (1), [PriceLevel](PriceLevel.md) (1), [HeavyIndustry](HeavyIndustry.md) (1), [TempDirs](TempDirs.md) (1), [SectorBooks](SectorBooks.md) (1), [BuildAdvice](BuildAdvice.md) (1), [MaterialsCheck](MaterialsCheck.md) (1), [HydroCheck](HydroCheck.md) (1), [SubstationCheck](SubstationCheck.md) (1), [JobType](JobType.md) (1)
+**Uses:** [SectorFlow](SectorFlow.md) (33), [Game](Game.md) (23), [Sector](Sector.md) (23), [BuildingsTemplate](BuildingsTemplate.md) (8), [GameFiles](GameFiles.md) (6), [Good](Good.md) (5), [Sectors](Sectors.md) (3), [Formats](Formats.md) (3), [BuildCard](BuildCard.md) (3), [UtilitiesHandler](UtilitiesHandler.md) (3), [LongPlaytest](LongPlaytest.md) (2), [BuildingManager](BuildingManager.md) (2), [PowerDispatch](PowerDispatch.md) (2), [PowerDrawCheck](PowerDrawCheck.md) (2), [Founding](Founding.md) (1), [PriceLevel](PriceLevel.md) (1), [HeavyIndustry](HeavyIndustry.md) (1), [TempDirs](TempDirs.md) (1), [SectorBooks](SectorBooks.md) (1), [BuildAdvice](BuildAdvice.md) (1), [MaterialsCheck](MaterialsCheck.md) (1), [HydroCheck](HydroCheck.md) (1), [SubstationCheck](SubstationCheck.md) (1), [JobType](JobType.md) (1)
 
 ## Sections
 
