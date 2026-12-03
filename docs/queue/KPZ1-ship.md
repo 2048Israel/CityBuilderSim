@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-KPZ1-qHDNFsix -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — KPZ1, three seams of Kept: the Profit axis, the book panel's node, the Finances panel's empty book (with KBQ1 and FPA1) — 2026-12-02, ready, see docs/queue/KPZ1-notes.md
 Three places where a page kept between redraws parted from a page built new. The Bank's Profit waterfall stood a walk's zero line at
