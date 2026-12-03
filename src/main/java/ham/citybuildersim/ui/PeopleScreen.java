@@ -539,7 +539,7 @@ final class PeopleScreen {
             case BABY -> Icons.BIRTH;
             case CHILD -> Icons.CHILD;
             case TEEN -> Icons.BACKPACK;
-            case ADULT -> Icons.POPULATION;
+            case ADULT -> Icons.BRIEFCASE;
             case SENIOR -> Icons.CANE;
             default -> Icons.WHEELCHAIR;
         };
@@ -573,6 +573,8 @@ final class PeopleScreen {
         Head h = head();
         Label caption = Kept.label("LIVING HERE");
         caption.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+        // Whole at any count: a short headcount (670) would otherwise leave the column narrower than the caption, and cut it.
+        caption.setMinWidth(Region.USE_PREF_SIZE);
         Label count = figure(h.count(), 28, Palette.TEXT_HEAD);
         Label move = words(h.move(), Palette.SIZE_BODY, Palette.TEXT_LABEL);
         // The caption over the count are one column of two labels (KeptBench.livingHere() reads the count as the second); the move stands beside them.
@@ -633,13 +635,14 @@ final class PeopleScreen {
         if (a.door().equals("build")) return PanelPieces.buildFor(() -> ui.buildScreen.openCategory(BuildAdvice.HOMES));
         if (a.door().startsWith("who:")) {
             String who = a.door().substring(4);
-            return Pieces.door("Who they are", Palette.ACCENT, () -> openOutside(who));
+            return Pieces.doorPill("Who they are", Icons.POPULATION, Palette.ACCENT, () -> openOutside(who));
         }
+        // A door that names a page carries that page's icon (Jerus, 12-02: a pictogram wherever a page is named).
         return switch (a.door()) {
-            case "schools" -> Pieces.door("Schools", Palette.ACCENT, () -> ui.servicesScreen.open("Education", ServicesScreen.OVERVIEW));
-            case "death" -> Pieces.door("Death care", Palette.ACCENT, () -> ui.servicesScreen.open("Health", "Death care"));
-            case "health" -> Pieces.door("Services › Health", Palette.ACCENT, () -> ui.servicesScreen.open("Health", ServicesScreen.OVERVIEW));
-            default -> Pieces.door("Household money", Palette.ACCENT, this::showHouseholdMenu);
+            case "schools" -> Pieces.doorPill("Schools", Icons.EDUCATION, Palette.ACCENT, () -> ui.servicesScreen.open("Education", ServicesScreen.OVERVIEW));
+            case "death" -> Pieces.doorPill("Death care", Icons.DEATH, Palette.ACCENT, () -> ui.servicesScreen.open("Health", "Death care"));
+            case "health" -> Pieces.doorPill("Services › Health", Icons.HEALTH, Palette.ACCENT, () -> ui.servicesScreen.open("Health", ServicesScreen.OVERVIEW));
+            default -> Pieces.doorPill("Household money", Icons.COIN, Palette.ACCENT, this::showHouseholdMenu);
         };
     }
 
@@ -795,7 +798,7 @@ final class PeopleScreen {
                 PanelPieces.Tile.of(Icons.PLUS, "Spare", people(Math.max(0, h.spare())), pinched ? Palette.WARN : Palette.TEXT_HEAD,
                         h.spare() >= .5 ? "to move to" : "none to move to"),
                 PanelPieces.Tile.of(Icons.CRANE, "On site", people(h.onSite()), Palette.TEXT_HEAD, h.onSite() >= .5 ? "homes building" : "nothing building"));
-        HBox light = Kept.row(4, Pieces.icon(Icons.PIN, Palette.ACCENT, 12), Pieces.door("light the homes on the map", Palette.ACCENT, this::lightHomes));
+        HBox light = iconDoor(Icons.PIN, "light the homes on the map", this::lightHomes);
         light.setAlignment(Pos.CENTER_RIGHT);
 
         List<List<Piece>> strips = mosaic();
@@ -831,9 +834,16 @@ final class PeopleScreen {
         return group(Icons.HOMES, "Homes and households", null, light, Kept.scope("tiles", () -> PanelPieces.tiles(tiles)), sub);
     }
 
-    /** "Light the homes on the map": the map's lit set is every home, and its legend leads back to this page. */
+    /** A door with the icon of what it opens before it (UX20: a pictogram wherever a page or a lens is named), at the label's size. */
+    private static HBox iconDoor(String icon, String words, Runnable go) {
+        HBox door = Kept.row(4, Pieces.icon(icon, Palette.ACCENT, 12), Pieces.door(words, Palette.ACCENT, go));
+        door.setAlignment(Pos.CENTER_LEFT);
+        return door;
+    }
+
+    /** "Light the homes on the map": the map's lit set is every building the homes' count counts (those with a housing recipe), and its legend leads back to this page. */
     private void lightHomes() {
-        ui.frame.cards.light(() -> MapBuildings.of(ui.game, "people-homes", "Homes", t -> t.getCategory() == BuildingType.RESIDENTIAL),
+        ui.frame.cards.light(() -> MapBuildings.of(ui.game, "people-homes", "Homes", t -> t.getHousingRecipe() != null),
                 "People", this::showPopulationInfoMenu);
     }
 
@@ -845,6 +855,7 @@ final class PeopleScreen {
         for (long v : pm.getJobVacancy()) unfilled += v;
         double jobless = pm.getUnemploymentRate();
         int idle = CityNeeds.joblessLevel(jobless);
+        // The model has no getter for the workers beyond the posts: the one difference of two getters, the workforce less the posts.
         long surplus = pm.getWorkforce() - pm.getTotalJobs();
         List<PanelPieces.Tile> tiles = List.of(
                 PanelPieces.Tile.of(Icons.STAFF, "Workers", people(pm.getWorkforce()), Palette.TEXT_HEAD, null),
@@ -903,7 +914,7 @@ final class PeopleScreen {
         Label eiWords = words(says, Palette.SIZE_BODY, Palette.TEXT_LABEL);
         HBox.setHgrow(eiWords, Priority.ALWAYS);
         HBox ei = Kept.row(8, Pieces.icon(Icons.COIN, Palette.TEXT_LABEL, 15), eiWords,
-                Pieces.door("the EI dial", Palette.ACCENT, () -> ui.governmentScreen.openPolicy("Promises", "Out of work")));
+                iconDoor(Icons.POLICY, "the EI dial", () -> ui.governmentScreen.openPolicy("Promises", "Out of work")));
         ei.setAlignment(Pos.CENTER_LEFT);
         ei.setStyle("-fx-padding: 8 10 8 10; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: " + Palette.EDGE + ";");
         return group(Icons.FLAG, "Outside the families", "nobody's household, and no wage", null, Kept.scope("tiles", () -> PanelPieces.tiles(tiles)), ei);
