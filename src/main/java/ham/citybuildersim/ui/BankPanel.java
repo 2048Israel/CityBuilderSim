@@ -48,12 +48,13 @@ final class BankPanel {
     /** What stays: the switch of the three places, then the figures, the chips, the tabs. */
     private VBox head() {
         Node places = Kept.scope("places", bank::placeSwitch);
+        // Each place's figures and strip are scopes of its own (keyed by the place), so a row one place made is never handed to another's builder.
         if (BankScreen.BONDS.equals(bank.side)) {
-            return PanelPieces.head(places, Kept.scope("figures", () -> PanelPieces.figures(bank.bondFigures())));
+            return PanelPieces.head(places, Kept.scope("bonds-figures", () -> PanelPieces.figures(bank.bondFigures())));
         }
         if (BankScreen.CENTRAL.equals(bank.side)) {
-            return PanelPieces.head(places, Kept.scope("figures", () -> PanelPieces.figures(CentralBankScreen.capitals(bank.central.figures()))),
-                    Kept.scope("strip", bank.central::strip), bank.central.bookTabs());
+            return PanelPieces.head(places, Kept.scope("central-figures", () -> PanelPieces.figures(CentralBankScreen.capitals(bank.central.figures()))),
+                    Kept.scope("central-strip", bank.central::strip), bank.central.bookTabs());
         }
         return PanelPieces.head(places, Kept.scope("figures", () -> PanelPieces.figures(figures())),
                 Kept.scope("strip", () -> Pieces.chipStripSaying(BankScreen.CHIPS, SAYS, null,

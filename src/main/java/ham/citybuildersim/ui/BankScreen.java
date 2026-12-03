@@ -323,14 +323,16 @@ final class BankScreen {
                 return p;
             });
             // The switch of the three places stands under the head on every page of the tab (UX22).
-            VBox frame = Kept.column(Palette.GAP, Kept.scope("head", CENTRAL.equals(side) ? central::head : this::head), Kept.scope("places", this::placeSwitch));
+            // Each place's head, strip and figures are scopes of its own (keyed by the place), so a row one place made is never handed to another's builder.
+            VBox frame = Kept.column(Palette.GAP, Kept.scope(CENTRAL.equals(side) ? "central-head" : "head", CENTRAL.equals(side) ? central::head : this::head),
+                    Kept.scope("places", this::placeSwitch));
             if (CENTRAL.equals(side)) {
-                frame.getChildren().add(Kept.scope("strip", central::strip));
+                frame.getChildren().add(Kept.scope("central-strip", central::strip));
                 Node books = central.bookTabs();
                 if (books != null) frame.getChildren().add(books);
-                frame.getChildren().add(Kept.scope("figures", central::figuresWide));
+                frame.getChildren().add(Kept.scope("central-figures", central::figuresWide));
             } else if (BONDS.equals(side)) {
-                frame.getChildren().add(Kept.scope("figures", () -> ui.financesScreen.figureBar(FinanceFigures.bonds(ui.game))));
+                frame.getChildren().add(Kept.scope("bonds-figures", () -> ui.financesScreen.figureBar(FinanceFigures.bonds(ui.game))));
             } else {
                 frame.getChildren().add(Kept.scope("strip", () -> StatementView.stripWithSwitch(
                         chipStrip(CHIPS, CHIP_ICONS, bankArea == null ? OVERVIEW : bankPage, Palette.SIZE_LABEL, this::pick),

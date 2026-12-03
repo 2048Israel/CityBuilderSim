@@ -4719,6 +4719,21 @@ public class KeptCheck {
         };
     }
 
+    /**
+     * A hand, then the ticket's two folds opened as a click on each would (UX22): the price path is under "its price since it was sold" and
+     * the offers' ladder under "the offers, a bar a slice" in the book's ticket, closed until the player opens them, and a page the census
+     * reads is the page as it stands open.
+     */
+    static Hand openedTicket(Hand hand) {
+        return b -> {
+            String why = hand.on(b);
+            if (why != null) return why;
+            b.financesFold("ticket:price", true);
+            b.financesFold("ticket:offers", true);
+            return null;
+        };
+    }
+
     /** Sections 58 to 60: the Finances tab kept. */
     static void finances(Game g, KeptBench bench) throws Exception {
         System.out.println("\n=== The Finances tab (KP5) ===");
@@ -5339,7 +5354,8 @@ public class KeptCheck {
         pages.add(choice("the closed lots' fold opened (the page changes if the fund has closed lots)", b -> { b.fundFold("fund:closed", true); return null; }));
         pages.add(choice("...and closed", b -> { b.fundFold("fund:closed", false); return null; }));
         pages.add(choice("Rules & cash", fundOn("Rules & cash")));
-        pages.add(new Choice("the paid-in fold opened", b -> { b.fundFold("fund:life", true); return null; }, true));
+        pages.add(new Choice("the paid-in fold opened", b -> { b.fundFold("fund:life", true); return null; }, true, false,
+                b -> { b.fundFold("fund:life", false); return null; }));
         pages.add(choice("...and closed", b -> { b.fundFold("fund:life", false); return null; }));
         for (double ask : new double[]{1_000_000, 50_000_000_000.0, 0}) {
             pages.add(choice("PAY IN, DRAW OUT asking " + ask, b -> { b.fundAsk(ask); return null; }));
@@ -6276,11 +6292,11 @@ public class KeptCheck {
         }
         spots.add(new Spot("The book", fx(() -> bench.finances("The book", "The book", "Every piece")), b -> null));
         if (piece != null) {
-            spots.add(new Spot("a line's page", fx(() -> bench.finances("a line's page", "The book", "Every piece")), lineOf(piece)));
+            spots.add(new Spot("a line's page", fx(() -> bench.finances("a line's page", "The book", "Every piece")), openedTicket(lineOf(piece))));
             // The ladder's offers and fair price can stand still for months (R1c's city: six, with not a figure of them moved), so the
             // player types a most to pay in the odd months and leaves it in the even ones: months that move what it draws, and months
             // that move only what it does not (the books' carrying value of the face taken), which must draw nothing.
-            spots.add(new Spot("Close it now", fx(() -> bench.finances("Close it now", "The book", "Every piece")), closeOf(piece),
+            spots.add(new Spot("Close it now", fx(() -> bench.finances("Close it now", "The book", "Every piece")), openedTicket(closeOf(piece)),
                     (b, m) -> { if (m % 2 == 1) b.financesTyped(2, MOST_TO_PAY[m / 2 % 2]); }));
         }
         // Borrow at home's ladder is censused and watched on Borrow's own city (KS1's borrowCity), its bidders caused. WHY (RES3, dry run 2,
@@ -6382,7 +6398,7 @@ public class KeptCheck {
                     check("fixture: the paper for the " + kind + " watch lasts beyond PICTURE_MONTHS",
                             live != null && live.getMaturityMonth() > g.getMonth() + PICTURE_MONTHS);
                     if (live != null) spot = new Spot(spot.label(), spot.page(),
-                            kind.equals("PathChart") ? lineOf(live) : closeOf(live), spot.month());
+                            openedTicket(kind.equals("PathChart") ? lineOf(live) : closeOf(live)), spot.month());
                 }
                 if (spot.own() == null) {
                     pictureKept(g, bench, spot, kind);
@@ -6406,7 +6422,13 @@ public class KeptCheck {
             check("fixture: " + s.label() + ": the quote sells in every month of the watch (" + sold + " of " + months + " months)", months > 0 && sold == months);
             fx(() -> { s.own().bench().financesCapDefault(); return null; });
         }
-        fx(() -> { bench.financesCapDefault(); return null; });
+        fx(() -> {
+            bench.financesCapDefault();
+            // The two folds the ticket's pictures sit in were opened for the census (openedTicket); the sections after read the ticket closed.
+            bench.financesFold("ticket:price", false);
+            bench.financesFold("ticket:offers", false);
+            return null;
+        });
     }
 
     /** The kinds of picture the bond desk draws, from the curve and the book (WG1-R). */
@@ -7282,15 +7304,18 @@ public class KeptCheck {
         boxHeld(g, bench, "the ask's box", home, borrow, bench::showFinances, bench::financesAskBox, "2.5T", 2, "×10");
         boxHeld(g, bench, "Borrow's yield box", home, borrow, bench::showFinances, bench::yieldBox, "4.5", 2, "Fill it");
         KeptBench.Page hub = fx(bench::finances);
-        boxHeld(g, bench, "the rollover's yield box", hub, b -> null, bench::showFinances, bench::yieldBox, "4.5", 2, "Fill it");
+        // UX22: the rollover's yield box is on the hub's standing card, shown only while the highest yield it will take is the order open.
+        Hand capOpen = b -> { b.financesRolloverCap(true); return null; };
+        boxHeld(g, bench, "the rollover's yield box", hub, capOpen, bench::showFinances, bench::yieldBox, "4.5", 2, "Fill it");
         boxEnter(g, bench, "Borrow's yield box", home, borrow, bench::showFinances, bench::yieldBox, bench::borrowCap, bench::financesCapDefault, "4.5");
-        boxEnter(g, bench, "the rollover's yield box", hub, b -> null, bench::showFinances, bench::yieldBox, g::getRolloverCap, () -> g.setRolloverCap(rollover), "4.5");
+        boxEnter(g, bench, "the rollover's yield box", hub, capOpen, bench::showFinances, bench::yieldBox, g::getRolloverCap, () -> g.setRolloverCap(rollover), "4.5");
         KeptBench.Page search = fx(() -> bench.finances("the fund's Search", "The city's fund", "Search"));
         boxHeld(g, bench, "the fund's search box", search, fundOn("Search"), bench::showFinances, bench::fundSearchBox, "auto", 2, "Shares");
         // What the chips set on the model and the screen is put back.
         fx(() -> {
             g.setRolloverCap(rollover);
             bench.financesCapDefault();
+            bench.financesRolloverCap(false);
             bench.fundSearch("", "All");
             return null;
         });

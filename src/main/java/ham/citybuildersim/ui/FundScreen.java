@@ -1288,13 +1288,25 @@ final class FundScreen {
                 + (p.transferLastMonth() > 0 && p.incomeLastMonth() > 0 ? ": " + pct1(p.incomeLastMonth() / p.transferLastMonth()).replace(".0%", "%") + " of the transfer" : "") + ".";
     }
 
+    /**
+     * Words that wrap, in the strong face at a size, their style set once. WHY: FinancesScreen.words() sets the words' style and a setStyle after it sets
+     * the strong one, two writes in one draw that a redraw in the same month would make again
+     * (KeptCheck 92 reads each write); a label made here is written once.
+     */
+    private static Label strongWords(String text, int size, String tone) {
+        Label l = Kept.label(text);
+        l.setWrapText(true);
+        l.setMinWidth(0);
+        l.setStyle(Palette.strong(size, tone));
+        return l;
+    }
+
     /** The verdict at the top: the fund's icon in money's blue and what it is doing, in ink. Never green or red: the model draws no danger line for a fund. */
     VBox verdictCard(Game g) {
         FundView.Portfolio p = FundView.portfolio(g);
         boolean empty = !Money.something(p.value()) && !Money.something(p.putIn());
-        Label title = words(empty ? "The fund is empty" : verdictTitle(p.transferLastMonth(), p.incomeLastMonth(), g.getFund().paysWhatItEarns()),
+        Label title = strongWords(empty ? "The fund is empty" : verdictTitle(p.transferLastMonth(), p.incomeLastMonth(), g.getFund().paysWhatItEarns()),
                 Palette.SIZE_HEADING + 2, Palette.TEXT_HEAD);
-        title.setStyle(Palette.strong(Palette.SIZE_HEADING + 2, Palette.TEXT_HEAD));
         Label says = words(empty ? "Nothing has been paid in: the rules beside the page pay in, and set what it pays the treasury." : verdictLine(g, p),
                 Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL);
         VBox words = Kept.column(2, title, says);
@@ -2743,8 +2755,7 @@ final class FundScreen {
         List<Node> body = new ArrayList<>();
         // Kept (KP5): each part of the card is a scope of its own; the steps dial is drawn only under A share of its worth.
         body.add(Kept.scope("rule", () -> {
-            Label what = words("THE WITHDRAWAL", Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
-            what.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+            Label what = strongWords("THE WITHDRAWAL", Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
             HBox head = Kept.row(8, what, Kept.scope("info", () -> infoButton(withdrawalInfo(), true)));
             head.setAlignment(Pos.CENTER_LEFT);
             HBox pick = Settings.cells(RULE_NAMES, nameOf(g.getFundWithdrawalRule()), name -> {

@@ -778,10 +778,22 @@ public final class FinancesBench {
         });
     }
 
+    /**
+     * The scene laid out before a card or the window is read (UX22): a scroll set (scrollPage()) and the window's height (bound to the chips'
+     * frame, FinancesScreen.frameOver()) are worked out by the next layout pass, so a reading made before it is of the page as it
+     * was one pulse ago - the rate card's top came out 647.99998 under a window of 648 and "in view", where the settled window is 616.8.
+     */
+    private static void laidOut(ScrollPane body) {
+        if (body.getScene() == null) return;
+        body.getScene().getRoot().applyCss();
+        body.getScene().getRoot().layout();
+    }
+
     /** How far under the top of the page's own window a card's top stands (px; below nothing: scrolled past it); NaN with no such card on show. */
     public double cardTop(String key) throws Exception {
         return frame.read(() -> {
             ScrollPane body = frame.ui.financesScreen.body;
+            laidOut(body);
             javafx.geometry.Bounds window = body.localToScene(body.getLayoutBounds());
             double[] at = {Double.NaN};
             FrameBench.walk(frame.ui.rootMenu, n -> {
@@ -796,6 +808,7 @@ public final class FinancesBench {
     public double[] pageHeights() throws Exception {
         return frame.read(() -> {
             ScrollPane body = frame.ui.financesScreen.body;
+            laidOut(body);
             return new double[] {body.getViewportBounds().getHeight(), body.getContent().getBoundsInLocal().getHeight()};
         });
     }

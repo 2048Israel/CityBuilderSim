@@ -1,4 +1,4 @@
-# FinancesBench.java - 1,170 lines · 118 methods · 16 constants · interface
+# FinancesBench.java - 1,183 lines · 119 methods · 16 constants · interface
 
 `ham/citybuildersim/ui/FinancesBench.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -27,8 +27,8 @@
 | 608 | · a table not written for |
 | 629 | THE HUB'S BALANCE SHEET, ITS BAND AND ITS STANDING ORDERS (UX22) |
 | 746 | · the position's one page: its cards and jump chips (UX22) |
-| 871 | · the book: a card a line, and one ticket (UX22) |
-| 980 | THE CITY'S FUND, ONE PAGE, ITS RULES DOCKED (UX22) |
+| 884 | · the book: a card a line, and one ticket (UX22) |
+| 993 | THE CITY'S FUND, ONE PAGE, ITS RULES DOCKED (UX22) |
 
 ## Constants
 
@@ -44,12 +44,12 @@
 | 752 | `FinancesBench.POSITION_CARDS` | `List.of(FinancesScreen.SERVICE_CARD, FinancesScreen.HOLDERS_CARD, FinancesScr...` | The position's cards, in the order the page draws them, and the jump chip that scrolls to each (the same place in both lists). |
 | 753 | `FinancesBench.POSITION_CHIPS` | `List.of(FinancesScreen.JUMP_CHIPS)` |  |
 | 756 | `FinancesBench.POSITION_OLD_PAGES` | `List.of("Overview", "Debt service", "Home & abroad", "Your rate")` | The names of the position's four old pages, the first the one that is left; the other three were the cards' names, which a door still opens it by. |
-| 862 | `FinancesBench.POSITION_PAGE` | `FinancesScreen.POSITION_PAGES [ 0 ], DEBT_SERVICE_TITLE = FinancesScreen.DEBT...` | The page the position is, its debt service card's title, and the key its cards are docked under (FinancesScreen's), for the check to ask for. |
-| 874 | `FinancesBench.BOOK` | `FinancesScreen.AREAS [ 1 ], BOOK_DOCK = FinancesScreen.BOOK_DOCK, CASH_PAYS =...` | The book's area, the key its ticket is docked under (FinancesScreen's), and what the ticket's new chip is called. |
-| 985 | `FinancesBench.FUND` | `FundScreen.AREA, FUND_DOCK = FundScreen.DOCK` | The fund's area, its pages as the walk lists them, and the key its rules are docked under (FundScreen's). |
-| 992 | `FinancesBench.FUND_RULES` | `List.of(FundScreen.RULE_NAMES)` | The words the rules' switch names its two rules by. |
-| 995 | `FinancesBench.FUND_RESULTS` | `FundScreen.SEARCH_ROWS` | The most results the list shows before Show more (FundScreen.SEARCH_ROWS). |
-| 1047 | `FinancesBench.FUND_CASH` | `FundScreen.CASH` | The cash block's key. |
+| 875 | `FinancesBench.POSITION_PAGE` | `FinancesScreen.POSITION_PAGES [ 0 ], DEBT_SERVICE_TITLE = FinancesScreen.DEBT...` | The page the position is, its debt service card's title, and the key its cards are docked under (FinancesScreen's), for the check to ask for. |
+| 887 | `FinancesBench.BOOK` | `FinancesScreen.AREAS [ 1 ], BOOK_DOCK = FinancesScreen.BOOK_DOCK, CASH_PAYS =...` | The book's area, the key its ticket is docked under (FinancesScreen's), and what the ticket's new chip is called. |
+| 998 | `FinancesBench.FUND` | `FundScreen.AREA, FUND_DOCK = FundScreen.DOCK` | The fund's area, its pages as the walk lists them, and the key its rules are docked under (FundScreen's). |
+| 1005 | `FinancesBench.FUND_RULES` | `List.of(FundScreen.RULE_NAMES)` | The words the rules' switch names its two rules by. |
+| 1008 | `FinancesBench.FUND_RESULTS` | `FundScreen.SEARCH_ROWS` | The most results the list shows before Show more (FundScreen.SEARCH_ROWS). |
+| 1060 | `FinancesBench.FUND_CASH` | `FundScreen.CASH` | The cash block's key. |
 
 ## Fields (state)
 
@@ -63,7 +63,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 1147 | **type** `public final class FinancesBench` | Finances' pages in the real window, in the panel and wide, read from outside for FinancesPanelCheck (UX11): every page of the walk (PagePictures) opened as the player opens it, what a page must not do read off its nod... |
+| 24 | 1160 | **type** `public final class FinancesBench` | Finances' pages in the real window, in the panel and wide, read from outside for FinancesPanelCheck (UX11): every page of the walk (PagePictures) opened as the player opens it, what a page must not do read off its nod... |
 | 44 | 5 | `public FinancesBench(Game g) throws Exception` |  |
 | 51 | 5 | `public FinancesBench(FrameBench frame, Game g) throws Exception` | The same reading over a window another bench has opened (UX22): the tables, boxes and figures of the Bank's bond market are read as Finances' were. |
 | 58 | 1 | `public void again() throws Exception` | The walk's pages listed again: the book and the fund's holdings moved. |
@@ -184,7 +184,7 @@
 | 735 | 1 | `public int dockedCards() throws Exception` | How many cards stand docked beside the panel now. |
 | 738 | 7 | `public boolean dockSays(String part) throws Exception` | Whether a card docked beside the panel has these words. |
 
-### the position's one page: its cards and jump chips (UX22) (lines 746-870)
+### the position's one page: its cards and jump chips (UX22) (lines 746-883)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -192,60 +192,61 @@
 | 762 | 1 | `public static List<String> positionPages()` | The position's pages as the walk lists them (FinancesScreen.pagesOf). |
 | 765 | 3 | `public void openFromOutside(String area, String page, boolean wide) throws Exception` | A door from another page opening the position by an old page's name, as Government's and the hub's holder blocks do (FinancesScreen.open). |
 | 770 | 10 | `public List<String> cards() throws Exception` | The position's cards drawn on the page on show, by their keys, top to bottom. |
-| 782 | 12 | `public double cardTop(String key) throws Exception` | How far under the top of the page's own window a card's top stands (px; below nothing: scrolled past it); NaN with no such card on show. |
-| 796 | 6 | `public double[] pageHeights() throws Exception` | The height of the page's own window, and of the page in it: the page scrolls where the second is the larger. |
-| 804 | 1 | `public double scrolled() throws Exception` | Where the page's own scroller stands, 0 at the top to 1 at the foot. |
-| 807 | 10 | `public boolean pressButton(String words) throws Exception` | A button of the page on show pressed by its words; false when none is drawn. |
-| 819 | 13 | `public List<Boolean> chipsWithIcons() throws Exception` | Whether each jump chip on show wears an icon, in the chips' order (false for one that is not drawn). |
-| 834 | 11 | `public String rowValue(String label) throws Exception` | The figure on the row of a card that this label names: the last words of the box the label stands in; null with none. |
-| 847 | 13 | `public String under(String name) throws Exception` | The figure under a name in a card's column: the words after this label in the box it stands in; null with none. |
-| 865 | 5 | `public static int pagesWalked()` | How many pages the walk lists for Finances: the hub's and each area's own but Borrow's, which have pictures of their own. |
+| 786 | 5 | `private static void laidOut(ScrollPane body)` | The scene laid out before a card or the window is read (UX22): a scroll set (scrollPage()) and the window's height (bound to the chips' frame, FinancesScreen.frameOver()) are worked out by the next layout pass, so a r... |
+| 793 | 13 | `public double cardTop(String key) throws Exception` | How far under the top of the page's own window a card's top stands (px; below nothing: scrolled past it); NaN with no such card on show. |
+| 808 | 7 | `public double[] pageHeights() throws Exception` | The height of the page's own window, and of the page in it: the page scrolls where the second is the larger. |
+| 817 | 1 | `public double scrolled() throws Exception` | Where the page's own scroller stands, 0 at the top to 1 at the foot. |
+| 820 | 10 | `public boolean pressButton(String words) throws Exception` | A button of the page on show pressed by its words; false when none is drawn. |
+| 832 | 13 | `public List<Boolean> chipsWithIcons() throws Exception` | Whether each jump chip on show wears an icon, in the chips' order (false for one that is not drawn). |
+| 847 | 11 | `public String rowValue(String label) throws Exception` | The figure on the row of a card that this label names: the last words of the box the label stands in; null with none. |
+| 860 | 13 | `public String under(String name) throws Exception` | The figure under a name in a card's column: the words after this label in the box it stands in; null with none. |
+| 878 | 5 | `public static int pagesWalked()` | How many pages the walk lists for Finances: the hub's and each area's own but Borrow's, which have pictures of their own. |
 
-### the book: a card a line, and one ticket (UX22) (lines 871-979)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 877 | 1 | `public static List<String> bookPages()` | The book's pages as the walk lists them (FinancesScreen.pagesOf). |
-| 880 | 1 | `public static String wholePercent(double share)` | A percent as the ticket writes a share of a close: whole per cent. |
-| 883 | 1 | `public String gain(double gain, double share) throws Exception` | A gain or a loss as a card or the ticket writes it, in the city's money, a share of the carrying value after it. |
-| 886 | 1 | **type** `public record LineCard(ham.citybuildersim.Debt debt, String shown, boolean named, boolean said, boolean on)` | A line's card: the line it is, the figure it says closing it at fair books, whether its name and that figure are drawn on it, and whether it is the lit one (the ticket's). |
-| 889 | 18 | `public List<LineCard> lineCards() throws Exception` | The book's cards on the page on show, in drawing order. |
-| 909 | 8 | `public void pressLineCard(ham.citybuildersim.Debt debt) throws Exception` | A line's card pressed, as a click on it is. |
-| 919 | 1 | `public ham.citybuildersim.Debt ticketLine() throws Exception` | The line whose ticket is open, or null for none. |
-| 922 | 3 | `public void openLineFromOutside(ham.citybuildersim.Debt debt, boolean wide) throws Exception` | A door from another page opening the line's ticket, as the hub's blocks and the table's rows do (FinancesScreen.openLine). |
-| 927 | 6 | `private List<Node> ticketNodes()` | The nodes the ticket is drawn in: the dock's box beside the panel, and the page's own column laid wide. |
-| 935 | 3 | `public boolean ticketShown() throws Exception` | Whether a ticket stands open: docked beside the panel, or in the page's column. |
-| 940 | 11 | `public String ticketPart(String key) throws Exception` | What a part of the ticket says ("fair", "asks", "pays", "cash", "fig:face"...): the figure it was drawn with, or the words of its label; null with no such part. |
-| 953 | 3 | `public boolean ticketSays(String part) throws Exception` | Whether the ticket has these words anywhere. |
-| 958 | 13 | `public boolean pressTicket(String key) throws Exception` | A part of the ticket pressed (its chips, its close box, its buy button); false when none is drawn or it is off. |
-| 973 | 3 | `public boolean ticketOn(String key) throws Exception` | Whether the ticket's part is drawn and on (a button not greyed). |
-| 978 | 1 | `public String ticketFace() throws Exception` | The face the ticket's box holds, as typed (the screen's own text). |
-
-### THE CITY'S FUND, ONE PAGE, ITS RULES DOCKED (UX22) (lines 980-1170)
+### the book: a card a line, and one ticket (UX22) (lines 884-992)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 988 | 1 | `public static String fundPageOf(String old)` | The page an old name of the fund's four pages is now (FundScreen.pageFor()). |
-| 989 | 1 | `public static List<String> fundPages()` |  |
-| 998 | 3 | `public void openFundFromOutside(String page, boolean wide) throws Exception` | A door from outside the page opening the fund by an old page's name, as Government's doors do (FinancesScreen.open), in the panel or laid wide. |
-| 1003 | 1 | **type** `public record Verdict(String title, String line, boolean danger)` | The fund's verdict as drawn: its title, the line under it, and whether any node of it wears a danger colour (Palette.GOOD, WARN or BAD, as a fill or in a style). |
-| 1005 | 18 | `public Verdict fundVerdict() throws Exception` |  |
-| 1025 | 1 | **type** `public record Tile(String key, double worth, double width, double height)` | One block of the treemap as laid out: its holding's key, the worth it was drawn for, and its area in px (0 for a block not laid out). |
-| 1025 | 1 | `public double area()` _(in FinancesBench.Tile)_ |  |
-| 1028 | 1 | **type** `public record Tiling(double width, double height, List<Tile> tiles)` | The treemap's blocks as laid out, and the pane they fill: its width and height. |
-| 1030 | 15 | `public Tiling fundTreemap() throws Exception` |  |
-| 1050 | 11 | `public boolean pressFundBlock(String key) throws Exception` | A block of the treemap pressed, as a click on it is; false when none carries the key or it is no door. |
-| 1063 | 1 | `public String fundSecurity() throws Exception` | The security open on the fund, by its lot key, or null for the page itself. |
-| 1066 | 1 | `public void fundBack() throws Exception` | The fund's security page closed, back on the page it was opened from. |
-| 1069 | 3 | `public void fundSearchClear() throws Exception` | The words in the fund's search box and its chip: put back to nothing, as a fresh page has them. |
-| 1074 | 7 | `public List<String> fundFound() throws Exception` | The lot keys of the results the page lists, in drawing order. |
-| 1083 | 1 | **type** `public record Fall(String name, double amount)` | One step of the month's waterfall as drawn: its name and its amount. |
-| 1086 | 10 | `public List<Fall> fundWaterfall() throws Exception` | The month's waterfall's steps as the picture on the page has them, or null when the page draws none. |
-| 1098 | 12 | `public String fundOwes(String which) throws Exception` | What the rules' card says the rule owes: "due" (the treasury next month) and, under What it earns, "earned" (the month's dividends and coupons), as written; null for a line not drawn. |
-| 1112 | 13 | `public double downRules(String part) throws Exception` | How far down the sheet the first words holding this part stand in the rules' card (px from the sheet's top), docked beside the panel or in the wide page's column; -1 for none. |
-| 1127 | 11 | `public boolean pressFundResult(String key) throws Exception` | A result of the fund's search pressed, as a click on its row is; false when none lists the key. |
-| 1140 | 1 | `public static int fundRescueMarks(Game g)` | How many marks the worth's chart is given for the bank's rescues (FundScreen.rescueMarks()). |
-| 1147 | 11 | `public static String openFundSecurity(FrameBench window) throws Exception` | A security of the fund opened on a window another check holds (FrameCheck's path line): the fund's page, then the first security the market lists, as a press on its block or a result opens it. |
-| 1160 | 1 | `public boolean rulesSay(String part) throws Exception` | Whether the rules say this, docked beside the panel or in the wide page's own column. |
-| 1162 | 8 | `private static void click(Node n)` |  |
+| 890 | 1 | `public static List<String> bookPages()` | The book's pages as the walk lists them (FinancesScreen.pagesOf). |
+| 893 | 1 | `public static String wholePercent(double share)` | A percent as the ticket writes a share of a close: whole per cent. |
+| 896 | 1 | `public String gain(double gain, double share) throws Exception` | A gain or a loss as a card or the ticket writes it, in the city's money, a share of the carrying value after it. |
+| 899 | 1 | **type** `public record LineCard(ham.citybuildersim.Debt debt, String shown, boolean named, boolean said, boolean on)` | A line's card: the line it is, the figure it says closing it at fair books, whether its name and that figure are drawn on it, and whether it is the lit one (the ticket's). |
+| 902 | 18 | `public List<LineCard> lineCards() throws Exception` | The book's cards on the page on show, in drawing order. |
+| 922 | 8 | `public void pressLineCard(ham.citybuildersim.Debt debt) throws Exception` | A line's card pressed, as a click on it is. |
+| 932 | 1 | `public ham.citybuildersim.Debt ticketLine() throws Exception` | The line whose ticket is open, or null for none. |
+| 935 | 3 | `public void openLineFromOutside(ham.citybuildersim.Debt debt, boolean wide) throws Exception` | A door from another page opening the line's ticket, as the hub's blocks and the table's rows do (FinancesScreen.openLine). |
+| 940 | 6 | `private List<Node> ticketNodes()` | The nodes the ticket is drawn in: the dock's box beside the panel, and the page's own column laid wide. |
+| 948 | 3 | `public boolean ticketShown() throws Exception` | Whether a ticket stands open: docked beside the panel, or in the page's column. |
+| 953 | 11 | `public String ticketPart(String key) throws Exception` | What a part of the ticket says ("fair", "asks", "pays", "cash", "fig:face"...): the figure it was drawn with, or the words of its label; null with no such part. |
+| 966 | 3 | `public boolean ticketSays(String part) throws Exception` | Whether the ticket has these words anywhere. |
+| 971 | 13 | `public boolean pressTicket(String key) throws Exception` | A part of the ticket pressed (its chips, its close box, its buy button); false when none is drawn or it is off. |
+| 986 | 3 | `public boolean ticketOn(String key) throws Exception` | Whether the ticket's part is drawn and on (a button not greyed). |
+| 991 | 1 | `public String ticketFace() throws Exception` | The face the ticket's box holds, as typed (the screen's own text). |
+
+### THE CITY'S FUND, ONE PAGE, ITS RULES DOCKED (UX22) (lines 993-1183)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1001 | 1 | `public static String fundPageOf(String old)` | The page an old name of the fund's four pages is now (FundScreen.pageFor()). |
+| 1002 | 1 | `public static List<String> fundPages()` |  |
+| 1011 | 3 | `public void openFundFromOutside(String page, boolean wide) throws Exception` | A door from outside the page opening the fund by an old page's name, as Government's doors do (FinancesScreen.open), in the panel or laid wide. |
+| 1016 | 1 | **type** `public record Verdict(String title, String line, boolean danger)` | The fund's verdict as drawn: its title, the line under it, and whether any node of it wears a danger colour (Palette.GOOD, WARN or BAD, as a fill or in a style). |
+| 1018 | 18 | `public Verdict fundVerdict() throws Exception` |  |
+| 1038 | 1 | **type** `public record Tile(String key, double worth, double width, double height)` | One block of the treemap as laid out: its holding's key, the worth it was drawn for, and its area in px (0 for a block not laid out). |
+| 1038 | 1 | `public double area()` _(in FinancesBench.Tile)_ |  |
+| 1041 | 1 | **type** `public record Tiling(double width, double height, List<Tile> tiles)` | The treemap's blocks as laid out, and the pane they fill: its width and height. |
+| 1043 | 15 | `public Tiling fundTreemap() throws Exception` |  |
+| 1063 | 11 | `public boolean pressFundBlock(String key) throws Exception` | A block of the treemap pressed, as a click on it is; false when none carries the key or it is no door. |
+| 1076 | 1 | `public String fundSecurity() throws Exception` | The security open on the fund, by its lot key, or null for the page itself. |
+| 1079 | 1 | `public void fundBack() throws Exception` | The fund's security page closed, back on the page it was opened from. |
+| 1082 | 3 | `public void fundSearchClear() throws Exception` | The words in the fund's search box and its chip: put back to nothing, as a fresh page has them. |
+| 1087 | 7 | `public List<String> fundFound() throws Exception` | The lot keys of the results the page lists, in drawing order. |
+| 1096 | 1 | **type** `public record Fall(String name, double amount)` | One step of the month's waterfall as drawn: its name and its amount. |
+| 1099 | 10 | `public List<Fall> fundWaterfall() throws Exception` | The month's waterfall's steps as the picture on the page has them, or null when the page draws none. |
+| 1111 | 12 | `public String fundOwes(String which) throws Exception` | What the rules' card says the rule owes: "due" (the treasury next month) and, under What it earns, "earned" (the month's dividends and coupons), as written; null for a line not drawn. |
+| 1125 | 13 | `public double downRules(String part) throws Exception` | How far down the sheet the first words holding this part stand in the rules' card (px from the sheet's top), docked beside the panel or in the wide page's column; -1 for none. |
+| 1140 | 11 | `public boolean pressFundResult(String key) throws Exception` | A result of the fund's search pressed, as a click on its row is; false when none lists the key. |
+| 1153 | 1 | `public static int fundRescueMarks(Game g)` | How many marks the worth's chart is given for the bank's rescues (FundScreen.rescueMarks()). |
+| 1160 | 11 | `public static String openFundSecurity(FrameBench window) throws Exception` | A security of the fund opened on a window another check holds (FrameCheck's path line): the fund's page, then the first security the market lists, as a press on its block or a result opens it. |
+| 1173 | 1 | `public boolean rulesSay(String part) throws Exception` | Whether the rules say this, docked beside the panel or in the wide page's own column. |
+| 1175 | 8 | `private static void click(Node n)` |  |
 

@@ -1,4 +1,4 @@
-# BankPanel.java - 92 lines · 5 methods · 1 constants · interface
+# BankPanel.java - 93 lines · 5 methods · 1 constants · interface
 
 `ham/citybuildersim/ui/BankPanel.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -29,11 +29,11 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 22 | 71 | **type** `final class BankPanel` | The Bank tab in the panel (UX12): the switch of its three places (UX22), the commercial bank's Overview and the six pages behind it, the central bank's and the bond market's, each in the panel's 560 px. |
+| 22 | 72 | **type** `final class BankPanel` | The Bank tab in the panel (UX12): the switch of its three places (UX22), the commercial bank's Overview and the six pages behind it, the central bank's and the bond market's, each in the panel's 560 px. |
 | 26 | 1 | `BankPanel(BankScreen bank)` |  |
 | 29 | 12 | `void draw(boolean fresh)` | The page open, put in the window through setPage(). |
 | 44 | 3 | `static { ... }` |  |
-| 49 | 16 | `private VBox head()` | What stays: the switch of the three places, then the figures, the chips, the tabs. |
-| 67 | 12 | `List<PanelPieces.Figure> figures()` | The commercial bank's four, the wide strip's own cells, each a door; the stance is said under the ratio it is read from. |
-| 81 | 11 | `private HBox doors()` | The page's (i) and the doors its wide head has, at its foot. |
+| 49 | 17 | `private VBox head()` | What stays: the switch of the three places, then the figures, the chips, the tabs. |
+| 68 | 12 | `List<PanelPieces.Figure> figures()` | The commercial bank's four, the wide strip's own cells, each a door; the stance is said under the ratio it is read from. |
+| 82 | 11 | `private HBox doors()` | The page's (i) and the doors its wide head has, at its foot. |
 

@@ -1571,19 +1571,21 @@ final class FinancesScreen {
      */
     private Node blockNode(Block p, boolean words) {
         boolean sliver = p.height() < SLIVER;
-        Node node;
-        if (!sliver) {
-            Label name = Kept.label(p.name());
-            name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
-            name.setMinWidth(0);
-            HBox row = Kept.row(7, icon(p.icon(), Palette.TEXT_HEAD, 13), name, spring(), figureLabel(p.shown(), Palette.SIZE_BODY));
-            row.setAlignment(Pos.CENTER_LEFT);
-            row.setMinHeight(0);
-            row.setPrefHeight(p.height());
-            row.setMaxHeight(p.height());
-            row.setStyle("-fx-padding: 0 9 0 9; -fx-background-radius: 5; -fx-background-color: " + p.ground() + ";");
-            node = row;
-        } else {
+        // Each form is a scope of its own: a bar's region is the first region its scope makes and a row's spring is too, so a block that changed
+        // form between months would hand the bar's style and height to the spring (a kept page must equal a page built new).
+        Node node = Kept.scope(sliver ? "sliver" : "row", () -> {
+            if (!sliver) {
+                Label name = Kept.label(p.name());
+                name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
+                name.setMinWidth(0);
+                HBox row = Kept.row(7, icon(p.icon(), Palette.TEXT_HEAD, 13), name, spring(), figureLabel(p.shown(), Palette.SIZE_BODY));
+                row.setAlignment(Pos.CENTER_LEFT);
+                row.setMinHeight(0);
+                row.setPrefHeight(p.height());
+                row.setMaxHeight(p.height());
+                row.setStyle("-fx-padding: 0 9 0 9; -fx-background-radius: 5; -fx-background-color: " + p.ground() + ";");
+                return row;
+            }
             Region bar = Kept.region();
             bar.setMinHeight(SLIVER_BAR);
             bar.setPrefHeight(Math.max(SLIVER_BAR, p.height()));
@@ -1599,8 +1601,8 @@ final class FinancesScreen {
                 thin.getChildren().add(said);
             }
             thin.getChildren().add(bar);
-            node = thin;
-        }
+            return thin;
+        });
         node.getProperties().put(BLOCK, p.key());
         node.getProperties().put(SHOWN, p.shown());
         if (p.go() != null) {
@@ -4145,7 +4147,8 @@ final class FinancesScreen {
         HBox tile = Kept.row(0, icon(lineIcon(debt), colour, 17));
         tile.setAlignment(Pos.CENTER);
         tile.setMinSize(30, 30);
-        tile.setPrefSize(30, 30);
+        tile.setPrefWidth(30);
+        tile.setPrefHeight(30);
         tile.setMaxSize(30, 30);
         tile.setStyle("-fx-background-color: " + Palette.CONTROL + "; -fx-background-radius: 8;");
         // The name is the line's own, whole: the bench and the ladder's doors find the card by it.

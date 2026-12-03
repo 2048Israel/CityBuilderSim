@@ -101,6 +101,20 @@ Order: the model, the save, then the screens (contract 4).
   "an income of nothing is one line" reads under the switch (`MoneyBench.pageWords()`); the bond market's wide lists
   read the table's rows (`FinancesBench.tables()`); WIDE knows `bonds`. FinancesPanelCheck 16's waterfall foot sums
   the steps shown (the page leaves out the sub-dollar ones).
+- **Kept's reds on the new pages** (slice 4k and mine; KeptCheck on the laptop, main's own run there the control,
+  all OK): the hub's blocks had a bar's region and a row's spring in one scope, so a block that changed form between
+  months handed the spring the bar's style (each form its own scope now); `Game.cityBalance()` read the fund before
+  `bookDesk()` struck the market, so the first reading of a month said the fund at last month's strike (it strikes
+  first now: a pure getter of this batch, the trace untouched); the fund page and the ticket set a label's style
+  twice a draw and a tile's size as one write (`FundScreen.strongWords`, width and height apart); the Bank's head,
+  strip and figures scopes are keyed by the place, so a row the central bank made is never handed to the commercial
+  bank's builder (KeptCheck 57 "...and back in the panel"). Spots pointed where the nodes are now, assertions
+  unchanged: the book's price path and offers ladder open through their folds (`KeptCheck.openedTicket`), the
+  rollover's yield box on the hub's standing card with "the highest yield" open (`KeptBench.financesRolloverCap`),
+  UiSteadyCheck's buyback reads the docked ticket (`dock.box`) when the dock shows. Restated: KeptCheck's "paid-in fold
+  opened" choice takes a same-month baseline (closing the fold), since the one-page fund's month content moved and
+  the strict "adds to the page" compared across a month. FinancesBench's card tops and page heights lay the scene out
+  before reading (the rate card read 648 against the window's 648 once, unsettled).
 
 ## The trace at the defaults
 

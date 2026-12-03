@@ -21612,9 +21612,14 @@ public class Game {
         return BookDesk.of(debtManager);
     }
 
-    /** The city's balance sheet (UX22, Finances' hub): the treasury and the fund against the book as carried, on the desk as bookDesk() strikes it. */
+    /**
+     * The city's balance sheet (UX22, Finances' hub): the treasury and the fund against the book as carried, on the desk as bookDesk() strikes it.
+     * The market is struck before the fund is read, since the fund holds the city's paper at the strike: read the other way round, the first
+     * reading of a month said the fund at last month's strike and every reading after at this month's (KeptCheck 59 and 60 found it).
+     */
     public CityBalance cityBalance() {
-        return CityBalance.of(cash, fundValue(), bookDesk());
+        BookDesk desk = bookDesk();
+        return CityBalance.of(cash, fundValue(), desk);
     }
 
     /** What the cash pays of closing one line now at the holders' asks (UX22, the book's ticket): BookDesk.cashCovers() on the whole offerable face, quoted at rest. */

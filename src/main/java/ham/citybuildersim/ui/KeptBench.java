@@ -3479,6 +3479,14 @@ public final class KeptBench {
         return new javafx.scene.control.TextField[] {ui.financesScreen.closeFaceField, ui.financesScreen.closeMaxField};
     }
 
+    /**
+     * The hub's standing order "the highest yield it will take" opened, or every standing order closed, as a press on its chip would (UX22: the
+     * rollover's yield box is on that order's card, and the card shows only while it is open); the next draw shows it.
+     */
+    public void financesRolloverCap(boolean open) {
+        ui.financesScreen.standing = open ? FinancesScreen.STANDING_CAP : null;
+    }
+
     /** A "details" fold on a Finances page opened or closed, by its key, as a click on it would. */
     public void financesFold(String key, boolean open) {
         fold(ui.financesScreen.open, key, open);
