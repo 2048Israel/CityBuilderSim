@@ -5646,6 +5646,10 @@ public class SaveFileCheck {
         boolean same = java.util.Arrays.equals(saved, loaded.getBank().credit().toSave());
         if (!same) System.out.println("      HO4 save: loaded " + java.util.Arrays.toString(loaded.getBank().credit().toSave()) + " saved " + java.util.Arrays.toString(saved));
         ok &= same;
+        // ...and the loaded city's households read them: the card's cap and minimum they are stamped with are the restored rules, not a stale default.
+        boolean read = java.util.Arrays.equals(saved, loaded.getHouseholdBalance().creditRules().toSave());
+        if (!read) System.out.println("      HO4 save: the loaded city's households read " + java.util.Arrays.toString(loaded.getHouseholdBalance().creditRules().toSave()));
+        ok &= read;
 
         String text = Files.readString(files.saveFile(GameFiles.AUTOSAVE_SLOT));
         com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
