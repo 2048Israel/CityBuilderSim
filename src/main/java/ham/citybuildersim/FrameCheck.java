@@ -33,7 +33,7 @@ import java.util.List;
  *
  *   4. THE MAP KEEPS ITS PLACE AND ZOOM across a page opened and closed, and across a month.
  *
- *   5. THE PATH LINE. Finances > The position > Debt service is three crumbs; the middle crumb lands on its level with
+ *   5. THE PATH LINE. Finances > The city's fund > Activity is three crumbs (UX22: the position is one page, so its old third crumb is gone); the middle crumb lands on its level with
  *      the scroll the page had there; Back steps up a level, and at the top closes onto the map.
  *
  *   6. ESC. A wide page with no narrow form folds onto the map; on the map Esc is the menu's; the land office's map
@@ -380,13 +380,14 @@ public class FrameCheck {
 
         out.println("--- 5. the path line ---");
         b.rail("finances");
-        b.open("finances", "The position", "Debt service");
-        check("Finances > The position > Debt service is three crumbs " + b.crumbs(),
-                b.crumbs().equals(List.of("Finances", "The position", "Debt service")));
+        // UX22: the position is one page and the book's line page is a ticket, so the three-level path is the fund's Activity page (a later slice of UX22 makes the fund one page: it restates this again).
+        b.open("finances", "The city's fund", "Activity");
+        check("Finances > The city's fund > Activity is three crumbs " + b.crumbs(),
+                b.crumbs().equals(List.of("Finances", "The city's fund", "Activity")));
         check("...each drawn on the path line, with Back and close " + b.pathWords(),
-                b.pathWords().containsAll(List.of("Finances", "The position", "Debt service")) && b.pathWords().get(0).equals("·"));
-        b.crumb("The position");
-        check("the middle crumb lands on its level " + b.crumbs(), b.crumbs().equals(List.of("Finances", "The position")));
+                b.pathWords().containsAll(List.of("Finances", "The city's fund", "Activity")) && b.pathWords().get(0).equals("·"));
+        b.crumb("The city's fund");
+        check("the middle crumb lands on its level " + b.crumbs(), b.crumbs().equals(List.of("Finances", "The city's fund")));
         b.pathButton(null);
         check("Back steps up a level " + b.crumbs(), b.crumbs().equals(List.of("Finances")) && "showFinanceMenu".equals(b.screen()));
         b.pathButton(null);
@@ -401,7 +402,7 @@ public class FrameCheck {
                 {"finances", "finances", null, null, "finances", "The position", null, "Finances"},
                 {"services", "services", "Health", FrameBench.servicesHome(), "services", "Health", "Books", "Health"},
                 {"government", "government", null, gov0, "government", null, gov1, "Government"},
-                {"finances", "finances", "The position", null, "finances", "The position", "Debt service", "The position"},
+                {"finances", "finances", "The city's fund", null, "finances", "The city's fund", "Activity", "The city's fund"},
         };
         String[] level = null;
         double placed = 0;

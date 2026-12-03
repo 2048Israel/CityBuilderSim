@@ -807,6 +807,115 @@ public final class FinancesBench {
         return n;
     }
 
+    /* ----- the book: a card a line, and one ticket (UX22) ----- */
+
+    /** The book's area, the key its ticket is docked under (FinancesScreen's), and what the ticket's new chip is called. */
+    public static final String BOOK = FinancesScreen.AREAS[1], BOOK_DOCK = FinancesScreen.BOOK_DOCK, CASH_PAYS = FinancesScreen.CASH_PAYS;
+
+    /** The book's pages as the walk lists them (FinancesScreen.pagesOf). */
+    public static List<String> bookPages() { return List.of(FinancesScreen.pagesOf(BOOK)); }
+
+    /** A percent as the ticket writes a share of a close: whole per cent. */
+    public static String wholePercent(double share) { return FinancesScreen.pc(share); }
+
+    /** A gain or a loss as a card or the ticket writes it, in the city's money, a share of the carrying value after it. */
+    public String gain(double gain, double share) throws Exception { return frame.read(() -> frame.ui.financesScreen.gainOf(gain, share).both()); }
+
+    /** A line's card: the line it is, the figure it says closing it at fair books, whether its name and that figure are drawn on it, and whether it is the lit one (the ticket's). */
+    public record LineCard(ham.citybuildersim.Debt debt, String shown, boolean named, boolean said, boolean on) { }
+
+    /** The book's cards on the page on show, in drawing order. */
+    public List<LineCard> lineCards() throws Exception {
+        return frame.read(() -> {
+            List<LineCard> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!PagePictures.shown(n) || !(n.getProperties().get(FinancesScreen.LINE_CARD) instanceof ham.citybuildersim.Debt d)) return;
+                String shown = String.valueOf(n.getProperties().get(FinancesScreen.LINE_SHOWN));
+                String name = FinancesScreen.pieceName(d), money = shown.contains(" · ") ? shown.substring(0, shown.indexOf(" · ")) : shown;
+                boolean[] has = {false, false};
+                FrameBench.walk(n, k -> {
+                    if (!(k instanceof Labeled l)) return;
+                    if (name.equals(l.getText())) has[0] = true;
+                    if (money.equals(l.getText())) has[1] = true;
+                });
+                out.add(new LineCard(d, shown, has[0], has[1], String.valueOf(n.getStyle()).contains(Palette.MONEY)));
+            });
+            return out;
+        });
+    }
+
+    /** A line's card pressed, as a click on it is. */
+    public void pressLineCard(ham.citybuildersim.Debt debt) throws Exception {
+        frame.act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n.getProperties().get(FinancesScreen.LINE_CARD) == debt) at[0] = n; });
+            if (at[0] == null) throw new IllegalArgumentException("no card for " + FinancesScreen.pieceName(debt));
+            click(at[0]);
+        });
+    }
+
+    /** The line whose ticket is open, or null for none. */
+    public ham.citybuildersim.Debt ticketLine() throws Exception { return frame.read(() -> frame.ui.financesScreen.lineOpenNow() ? frame.ui.financesScreen.lineOpen : null); }
+
+    /** A door from another page opening the line's ticket, as the hub's blocks and the table's rows do (FinancesScreen.openLine). */
+    public void openLineFromOutside(ham.citybuildersim.Debt debt, boolean wide) throws Exception {
+        frame.act(() -> { frame.ui.frame.showGround(); frame.ui.pressRail("population"); if (wide) frame.ui.frame.widen(true); frame.ui.financesScreen.openLine(debt); });
+    }
+
+    /** The nodes the ticket is drawn in: the dock's box beside the panel, and the page's own column laid wide. */
+    private List<Node> ticketNodes() {
+        List<Node> out = new ArrayList<>();
+        if (frame.ui.frame.dock.showing()) FrameBench.walk(frame.ui.frame.dock.box, out::add);
+        FrameBench.walk(frame.ui.rootMenu, n -> { if (PagePictures.shown(n)) out.add(n); });
+        return out;
+    }
+
+    /** Whether a ticket stands open: docked beside the panel, or in the page's column. */
+    public boolean ticketShown() throws Exception {
+        return frame.read(() -> ticketNodes().stream().anyMatch(n -> "card".equals(n.getProperties().get(FinancesScreen.TICKET))));
+    }
+
+    /** What a part of the ticket says ("fair", "asks", "pays", "cash", "fig:face"...): the figure it was drawn with, or the words of its label; null with no such part. */
+    public String ticketPart(String key) throws Exception {
+        return frame.read(() -> {
+            for (Node n : ticketNodes()) {
+                if (!key.equals(n.getProperties().get(FinancesScreen.TICKET))) continue;
+                Object shown = n.getProperties().get(FinancesScreen.SHOWN);
+                if (shown != null) return shown.toString();
+                if (n instanceof Labeled l) return l.getText();
+            }
+            return null;
+        });
+    }
+
+    /** Whether the ticket has these words anywhere. */
+    public boolean ticketSays(String part) throws Exception {
+        return frame.read(() -> ticketNodes().stream().anyMatch(n -> n instanceof Labeled l && l.getText() != null && l.getText().contains(part)));
+    }
+
+    /** A part of the ticket pressed (its chips, its close box, its buy button); false when none is drawn or it is off. */
+    public boolean pressTicket(String key) throws Exception {
+        boolean[] done = {false};
+        frame.act(() -> {
+            for (Node n : ticketNodes()) {
+                if (!key.equals(n.getProperties().get(FinancesScreen.TICKET))) continue;
+                if (n.isDisable()) return;
+                click(n);
+                done[0] = true;
+                return;
+            }
+        });
+        return done[0];
+    }
+
+    /** Whether the ticket's part is drawn and on (a button not greyed). */
+    public boolean ticketOn(String key) throws Exception {
+        return frame.read(() -> ticketNodes().stream().anyMatch(n -> key.equals(n.getProperties().get(FinancesScreen.TICKET)) && !n.isDisable()));
+    }
+
+    /** The face the ticket's box holds, as typed (the screen's own text). */
+    public String ticketFace() throws Exception { return frame.read(() -> frame.ui.financesScreen.closeFaceText); }
+
     private static void click(Node n) {
         if (n instanceof javafx.scene.control.ButtonBase b) {
             b.fire();

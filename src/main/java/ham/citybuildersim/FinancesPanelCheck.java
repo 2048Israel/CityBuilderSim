@@ -76,6 +76,13 @@ import java.util.List;
  *      its card into the page's window; each old page name a door opens it by (Debt service, Home & abroad, Your rate) lands on that
  *      card; the market's path for the dial is not on it; the ten-year rate taken apart is docked beside the panel and, laid wide,
  *      stands in the page's own column.
+ *
+ *  15. THE BOOK IS ONE PAGE, AND A LINE'S TICKET IS DOCKED (UX22, mockup 4 of study UX19C), in the panel and laid wide: the book has one
+ *      page; every line of Game.bookDesk() has its card, saying the desk's figure for what closing it at fair would book; a card
+ *      pressed opens its line's ticket where the page stands, docked beside the panel (laid wide, in the page's own column); the ticket's
+ *      figures, its fair and the holders' asks are the quote's; its "what the cash pays" says Game.bookCashCovers() with the cash
+ *      covering all of the close and part of it; Buy back does what Close it now did (Game.buyBack(), the treasury paying the price);
+ *      a month keeps the ticket, its close box shuts it, and a door that opened a line's page or Close it now lands on the ticket.
  */
 public class FinancesPanelCheck {
 
@@ -142,6 +149,7 @@ public class FinancesPanelCheck {
         doors();
         keyboard();
         onePage();
+        book();
         sheet();
     }
 
@@ -508,13 +516,21 @@ public class FinancesPanelCheck {
         Table book = table();
         for (String id : List.of("face", "carried", "worth")) close("the book's " + id + " is its totals row's", b.head(id).raw(), book.total().raw().get(id));
         on("finances-line", true);
-        Head face = b.head("face");
+        // UX22: a line's page is the book's ticket now: its figures are the line's own (the desk's, BookDesk.Line), and the book's table has the same line in a row.
+        Debt open = b.ticketLine();
+        check("a line's ticket stands open on the walk's line page", open != null);
+        BookDesk.Line model = null;
+        for (BookDesk.Line l : g.bookDesk().lines()) if (l.debt() == open) model = l;
         Line its = null;
-        for (Line l : book.lines()) if (!l.section() && face != null && same(l.raw().get("face"), face.raw()) && same(l.raw().get("worth"), b.head("worth").raw())) its = l;
+        for (Line l : book.lines()) if (!l.section() && model != null && same(l.raw().get("face"), model.face()) && same(l.raw().get("worth"), model.worth())) its = l;
         check("a line's face and worth are one of the book's rows", its != null);
         if (its != null) {
-            close("...its carried too", b.head("carried").raw(), its.raw().get("carried"));
-            close("...and its yield", b.head("yield").raw(), its.raw().get("yield"));
+            check("the ticket says the line's face, worth and carried as the model has them", b.ticketPart("fig:face").equals(Money.money(model.face()))
+                    && b.ticketPart("fig:worth").equals(Money.money(model.worth())) && b.ticketPart("fig:carried").equals(Money.money(model.carried())),
+                    b.ticketPart("fig:face") + " / " + b.ticketPart("fig:worth") + " / " + b.ticketPart("fig:carried"));
+            close("...its carried is the row's", model.carried(), its.raw().get("carried"));
+            close("...and its yield", open instanceof InflationLinkedBond ? model.realYield() : model.yield(), its.raw().get("yield"));
+            check("...the ticket says its yield", b.ticketPart("fig:yield").equals(Money.pct2(open instanceof InflationLinkedBond ? model.realYield() : model.yield())), b.ticketPart("fig:yield"));
         }
         on("finances-the-bond-market-every-issue", true);
         close("the bond market's OUTSTANDING is its totals row's", b.head("bonds.face").raw(), table().total().raw().get("face"));
@@ -860,7 +876,7 @@ public class FinancesPanelCheck {
         on("finances", false);
         check("the hub's COUPON opens the position at its debt service card", b.pressFigure("COUPON") && b.at().equals(ON_POSITION) && inView(DEBT_SERVICE_CARD), b.at());
         on("finances-the-book-every-piece", false);
-        check("the book opened by its own door is on the nearest again", b.says("THE NEAREST TO FALL DUE"));
+        check("the book opened by its own door lists every line again (UX22: it said THE NEAREST TO FALL DUE, six lines)", b.says("EVERY LINE"));
 
         // Laid wide, the table is at the year the panel listed (REV-UX11, second pass, a).
         FollowBench.fx(() -> {
@@ -902,8 +918,8 @@ public class FinancesPanelCheck {
             if (CityCalendar.yearOf(g.getMonth()) == year)
                 check("...and in its own months still", b.says("FALLING DUE IN " + year) || b.says("THE NEXT AFTER " + year));
         }
-        check("...and once " + year + " is over it is on the nearest again (" + months + " months on)",
-                b.says("THE NEAREST TO FALL DUE") && !b.says("No line falls due in") && !b.says("IN " + year), b.at());
+        check("...and once " + year + " is over it lists every line again (" + months + " months on)",
+                b.says("EVERY LINE") && !b.says("No line falls due in") && !b.says("IN " + year), b.at());
     }
 
     /** The lines section 11 puts before the year it has the wide table scroll to, and after it: each more than the window holds. */
@@ -1190,5 +1206,148 @@ public class FinancesPanelCheck {
                     && b.dockSays("THE 10-YEAR RATE, TAKEN APART"), String.valueOf(b.docked()));
             fits("the position" + form);
         }
+    }
+
+    /* =====================================================================
+       15: THE BOOK IS ONE PAGE, AND A LINE'S TICKET IS DOCKED (UX22)
+       ===================================================================== */
+
+    /** The line the auction takes the most of, which the ticket's figures and its action are tried on: null when no line has anything on offer. */
+    static Debt takable() {
+        Debt best = null;
+        double most = 0;
+        for (BookDesk.Line l : g.bookDesk().lines()) {
+            Buyback.Result q = g.quoteBuybackAtRest(l.debt(), g.buybackOfferable(l.debt()), Double.NaN);
+            if (q.takenFace() > 0 && q.paid() > most) {
+                most = q.paid();
+                best = l.debt();
+            }
+        }
+        return best;
+    }
+
+    static void cash(double amount) throws Exception { FollowBench.fx(() -> { g.setCashForTest(amount); return null; }); }
+
+    static void book() throws Exception {
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+        Debt pick = takable();
+        out.println("\n--- 15: fixture ---");
+        check("fixture: the book has a line the auction takes something of, and several others", pick != null && g.bookDesk().lines().size() >= 3);
+        if (pick == null) return;
+        double treasury = g.getCash();
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", laid wide" : ", in the panel";
+            out.println("\n--- 15: the book is one page, and a line's ticket is docked (UX22)" + form + " ---");
+            Debt line = takable();
+            String title = FinancesBench.lineName(line).toUpperCase(java.util.Locale.ROOT);
+            cash(treasury);
+            on("finances-the-book", wide);
+            long walked = b.pages().stream().filter(p -> p.startsWith("finances-the-book")).count();
+            check("the book has one page" + form, FinancesBench.bookPages().equals(List.of("Every piece")) && walked == 1, FinancesBench.bookPages() + ", " + walked + " in the walk");
+            List<BookDesk.Line> lines = g.bookDesk().lines();
+            List<FinancesBench.LineCard> cards = b.lineCards();
+            List<Debt> drawn = new ArrayList<>();
+            for (FinancesBench.LineCard c : cards) drawn.add(c.debt());
+            check("every line of the book has its card, once (" + lines.size() + ")" + form, cards.size() == lines.size()
+                    && lines.stream().allMatch(l -> drawn.stream().filter(d -> d == l.debt()).count() == 1), cards.size() + " cards");
+            int wrongName = 0, wrongCost = 0, unsaid = 0;
+            for (BookDesk.Line l : lines) {
+                for (FinancesBench.LineCard c : cards) if (c.debt() == l.debt()) {
+                    if (!c.named()) wrongName++;
+                    if (!c.shown().equals(b.gain(l.ifClosedNow(), l.ifClosedNowShare()))) wrongCost++;
+                    if (!c.said()) unsaid++;
+                }
+            }
+            check("every card says its line's name" + form, wrongName == 0, wrongName + " without");
+            check("...and what closing it at fair would book is the desk's figure for the line, drawn on the card" + form, wrongCost == 0 && unsaid == 0, wrongCost + " wrong, " + unsaid + " not drawn");
+            check("no ticket stands before a card is pressed" + form, b.ticketLine() == null && !b.ticketShown() && b.docked() == null && b.dockedCards() == 0);
+
+            // A card pressed opens its ticket where the page stands.
+            String at = b.at();
+            b.scrollPage(.5);
+            double placed = b.scrolled();
+            b.pressLineCard(line);
+            check("a card pressed opens its line's ticket" + form, b.ticketLine() == line && b.ticketShown());
+            check("...on the book's one page, as it stood" + form, b.at().equals(at) && Math.abs(b.scrolled() - placed) < .02, b.at() + " at " + b.scrolled() + " from " + placed);
+            if (wide) check("laid wide the ticket stands in the page's own column, and docks nothing", b.docked() == null && b.dockedCards() == 0 && b.says(title + " · CLOSE IT"),
+                    String.valueOf(b.docked()));
+            else check("in the panel the ticket is docked beside it: " + FinancesBench.BOOK_DOCK, FinancesBench.BOOK_DOCK.equals(b.docked()) && b.dockedCards() == 1
+                    && b.dockSays(title + " · CLOSE IT") && !b.says(" · CLOSE IT"), b.docked() + ", " + b.dockedCards() + " cards");
+            fits("the book with its ticket open" + form);
+            long lit = b.lineCards().stream().filter(FinancesBench.LineCard::on).count();
+            check("...and its card is the one lit" + form, lit == 1 && b.lineCards().stream().filter(FinancesBench.LineCard::on).allMatch(c -> c.debt() == line), lit + " lit");
+
+            // The ticket's figures are the model's: the line's own, fair against the holders' asks, and who is taken from.
+            BookDesk.Line l = null;
+            for (BookDesk.Line k : g.bookDesk().lines()) if (k.debt() == line) l = k;
+            double offer = g.buybackOfferable(line);
+            Buyback.Result q = g.quoteBuybackAtRest(line, offer, Double.NaN);
+            check("the ticket's figures are the line's: face, worth, carried" + form, b.ticketPart("fig:face").equals(Money.money(l.face())) && b.ticketPart("fig:worth").equals(Money.money(l.worth()))
+                    && b.ticketPart("fig:carried").equals(Money.money(l.carried())), b.ticketPart("fig:face") + " / " + b.ticketPart("fig:worth") + " / " + b.ticketPart("fig:carried"));
+            check("the ticket's fair is the quote's gain at fair" + form, b.gain(q.gainAtFair(), q.gainAtFairShare()).equals(b.ticketPart("fair")), b.ticketPart("fair") + " against " + b.gain(q.gainAtFair(), q.gainAtFairShare()));
+            check("...and the holders' asks are its gain at what they ask" + form, b.gain(q.gainOnCarrying(), q.gainOnCarryingShare()).equals(b.ticketPart("asks")), b.ticketPart("asks") + " against " + b.gain(q.gainOnCarrying(), q.gainOnCarryingShare()));
+            check("...side by side on one ticket, fair first" + form, b.ticketSays("At fair") && b.ticketSays("At the holders' asks"));
+            check("...and says what each holder is paid" + form, (q.bankFace() <= 0 || b.ticketSays(b.money(q.bankPaid()))) && (q.householdFace() <= 0 || b.ticketSays(b.money(q.householdPaid())))
+                    && (q.firmFace() <= 0 || b.ticketSays(b.money(q.firmPaid()))) && (q.worldFace() <= 0 || b.ticketSays(b.money(q.worldPaid()))));
+            check("...and the price, " + b.money(q.paid()) + form, b.ticketSays(b.money(q.paid())));
+
+            // What the cash pays, with the cash covering all of it and then part of it.
+            double all = q.paid() * 10, part = q.paid() * .25;
+            for (double have : new double[] {all, part}) {
+                cash(have);
+                b.openLineFromOutside(line, wide);
+                double share = g.bookCashCovers(line);
+                String covers = have == all ? "all of it" : "a part of it";
+                check("fixture: the cash covers " + covers + form, have == all ? share == 1.0 : share > 0 && share < 1, String.valueOf(share));
+                check("the ticket's \"" + FinancesBench.CASH_PAYS + "\" says Game.bookCashCovers(), " + FinancesBench.wholePercent(share) + ", with the cash covering " + covers + form,
+                        (FinancesBench.CASH_PAYS + " · " + FinancesBench.wholePercent(share)).equals(b.ticketPart("cash")), b.ticketPart("cash"));
+                String pays = b.money(have) + " of " + b.money(q.paid()) + " · " + FinancesBench.wholePercent(BookDesk.cashCovers(have, q));
+                check("...and the cash against the cost says " + pays + form, pays.equals(b.ticketPart("pays")), b.ticketPart("pays"));
+                check("...and the action is " + (have == all ? "on" : "off, for the cash does not pay it") + form, b.ticketOn("buy") == (have == all));
+                if (have == part) {
+                    check("pressing the chip sets the face to what the cash pays" + form, b.pressTicket("cash") && !b.ticketFace().isBlank());
+                    check("...and then the cash pays all of what the ticket asks, and the action is on" + form, b.ticketOn("buy")
+                            && ("100%".equals(FinancesBench.wholePercent(1)) && b.ticketPart("pays").endsWith("100%")), b.ticketPart("pays"));
+                }
+            }
+
+            // The action does what Close it now did: Game.buyBack() on the ticket's face and limit, the treasury paying the price.
+            cash(all);
+            b.openLineFromOutside(line, wide);
+            check("fixture: the face box is emptied, all on offer asked for" + form, b.pressTicket("all") && b.ticketFace().isBlank(), b.ticketFace());
+            Buyback.Result sold = g.quoteBuybackAtRest(line, g.buybackOfferable(line), Double.NaN);
+            double cashBefore = g.getCash(), owedBefore = g.getDebtManager().getAllPrincipal();
+            check("Buy back is pressed" + form, b.pressTicket("buy"));
+            close("...the treasury paid the quote's price" + form, cashBefore - g.getCash(), sold.paid());
+            close("...and what the city owes fell by the face taken" + form, owedBefore - g.getDebtManager().getAllPrincipal(), sold.takenFace());
+            boolean gone = !g.getDebtManager().getDebt().contains(line);
+            check("...and the ticket " + (gone ? "went with the line" : "stands on what is left") + form, gone ? b.ticketLine() == null : b.ticketLine() == line);
+            cash(treasury);
+        }
+
+        // The ticket is kept, closed, and opened from outside.
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", laid wide" : ", in the panel";
+            Debt line = takable();
+            on("finances-the-book", wide);
+            b.pressLineCard(line);
+            quietly(() -> { b.frame.month(); return null; });
+            check("a month lands on the ticket and it is open still" + form, b.ticketLine() == line && b.ticketShown() && (wide || FinancesBench.BOOK_DOCK.equals(b.docked())));
+            check("its close box shuts it and docks nothing" + form, b.pressTicket("close") && b.ticketLine() == null && !b.ticketShown() && b.docked() == null);
+            b.openLineFromOutside(line, wide);
+            check("a door that opens a line (the hub's blocks, a table row, NEXT DUE) lands on the book with its ticket open" + form, b.at().equals(FinancesBench.BOOK + " › Every piece") && b.ticketLine() == line, b.at());
+            b.openFromOutside(FinancesBench.BOOK, "Close it now", wide);
+            check("the old Close it now page's name lands on the book with the ticket open" + form, b.at().equals(FinancesBench.BOOK + " › Every piece") && b.ticketLine() == line, b.at());
+            b.openFromOutside(FinancesBench.BOOK, "Buy back", wide);
+            check("Government's door, The book › Buy back, lands on the book" + form, b.at().equals(FinancesBench.BOOK + " › Every piece"), b.at());
+        }
+        on("finances", false);
+        FinancesBench.Block hub = null;
+        for (FinancesBench.Block k : b.blocks()) if (hub == null && k.key().startsWith("line:")) hub = k;
+        if (hub != null) {
+            b.pressBlock(hub.key());
+            check("the hub's block of a line opens the book on that line's ticket", b.at().startsWith(FinancesBench.BOOK) && b.ticketLine() != null && FinancesBench.BOOK_DOCK.equals(b.docked()), b.at() + ", " + b.docked());
+        }
+
     }
 }
