@@ -2648,6 +2648,27 @@ The provisional marker remains, the failed JA04NFzy run is not reused,
 and a fresh ALL re-dry waits for the explicit "SW3 re-dry go" after
 LQ2 and HT1-H2.
 
+## Main 0.9.266 merged while the re-dry waits
+
+The 11:34 instruction names LQ2/RB2/OP2 Main `cde1165fc` and its
+records `44feb2387`. Merge that tip before any next check or run.
+Game and BuildingManager merge automatically; no native source is
+manually resolved. Five generated indexes keep our side pending the
+next regeneration: dials, harnesses, BuildingManager's map, map README
+and month-order. The registry conflict takes Main's complete current
+file and adds only the explicitly approved SW6 delivery row; the diff
+against Main is exactly that one row, retaining Main's additions and
+retirements. No other exemption is introduced.
+
+Memory is 86.5668% committed during this integration, so no JVM or
+helper starts. The native merge account, fresh fast/index regeneration
+and appropriate integration checks remain due before the next run;
+they are not claimed green by this merge. Main now includes the
+0.9.266 ensemble baseline. The accepted SW3 80 stays attached to its
+original source and baseline, not a new measurement of this merge.
+No heavy job starts: the explicit "SW3 re-dry go" still precedes the
+fresh box run, and the provisional marker remains.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
