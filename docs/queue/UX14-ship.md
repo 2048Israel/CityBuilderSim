@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — UX14, the bottom console's wings — 2026-12-02, ready, see docs/queue/UX14-notes.md
 The map gains its crowned bottom console, with two independently chosen wings kept in GamePrefs: quick build,
