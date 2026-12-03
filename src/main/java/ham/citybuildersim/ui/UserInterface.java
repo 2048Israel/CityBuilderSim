@@ -5040,6 +5040,12 @@ public class UserInterface extends Application {
         if (frame != null) frame.ticket.open();
     }
 
+    /** Finances' Borrow, At home, opened on a whole ask taken (UX16): Build's funding page's "More ways to borrow", the gap filled in as a bond's sale that raises it. */
+    public void openBorrowFor(ham.citybuildersim.Borrowing.Ask ask) {
+        financesScreen.borrowScreen.askFor(ask);
+        financesScreen.open("Borrow", "At home", null);
+    }
+
     /** The toasts stand over what lies at the stage's foot, `tall` pixels of it: the borrow ticket while it is out; nothing for none. */
     void toastsOver(double tall) {
         if (toastStack == null) return;

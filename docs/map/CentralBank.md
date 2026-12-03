@@ -1,4 +1,4 @@
-# CentralBank.java - 1,512 lines · 138 methods · 13 constants · model
+# CentralBank.java - 1,522 lines · 140 methods · 13 constants · model
 
 `ham/citybuildersim/CentralBank.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -66,7 +66,7 @@
 
 **Uses:** [DecisionLog](DecisionLog.md) (7), [HoldingsRules](HoldingsRules.md) (3), [MoneyAudit](MoneyAudit.md) (1)
 
-**Used by (39):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [Bank](Bank.md), [BankCheck](BankCheck.md), [BankRules](BankRules.md), [BankRulesCheck](BankRulesCheck.md), [BondPremiumCheck](BondPremiumCheck.md), [BuybackCheck](BuybackCheck.md), [CallCheck](CallCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralBankStatementCheck](CentralBankStatementCheck.md), [CentralBankStatements](CentralBankStatements.md), [CentralDials](CentralDials.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [CurveCheck](CurveCheck.md), [Danger](Danger.md), [DebtManager](DebtManager.md), [FloatLinkCheck](FloatLinkCheck.md), [ForeignCheck](ForeignCheck.md), [FundCheck](FundCheck.md), [Game](Game.md), [GoldMiningCheck](GoldMiningCheck.md), [GoldStandardCheck](GoldStandardCheck.md), [GovernmentScreen](GovernmentScreen.md), [HistorySave](HistorySave.md), [HoldersCheck](HoldersCheck.md), [IssueCapCheck](IssueCapCheck.md), [LongPlaytest](LongPlaytest.md), [MoneyAudit](MoneyAudit.md), [MoneyDatesCheck](MoneyDatesCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PolicyOpenCheck](PolicyOpenCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md)
+**Used by (42):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [AutoBuildCheck](AutoBuildCheck.md), [Bank](Bank.md), [BankCheck](BankCheck.md), [BankRules](BankRules.md), [BankRulesCheck](BankRulesCheck.md), [BondPremiumCheck](BondPremiumCheck.md), [BuybackCheck](BuybackCheck.md), [CallCheck](CallCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralBankStatementCheck](CentralBankStatementCheck.md), [CentralBankStatements](CentralBankStatements.md), [CentralDials](CentralDials.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [CurveCheck](CurveCheck.md), [Danger](Danger.md), [DebtManager](DebtManager.md), [FloatLinkCheck](FloatLinkCheck.md), [ForeignCheck](ForeignCheck.md), [FundCheck](FundCheck.md), [FundingPageCheck](FundingPageCheck.md), [Game](Game.md), [GapFunding](GapFunding.md), [GapFundingCheck](GapFundingCheck.md), [GoldMiningCheck](GoldMiningCheck.md), [GoldStandardCheck](GoldStandardCheck.md), [GovernmentScreen](GovernmentScreen.md), [HistorySave](HistorySave.md), [HoldersCheck](HoldersCheck.md), [IssueCapCheck](IssueCapCheck.md), [LongPlaytest](LongPlaytest.md), [MoneyAudit](MoneyAudit.md), [MoneyDatesCheck](MoneyDatesCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PolicyOpenCheck](PolicyOpenCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md)
 
 ## Sections
 
@@ -78,63 +78,63 @@
 | 263 | · the city's life |
 | 333 | THE WINDOW |
 | 450 | THE TREASURY |
-| 534 | THE HOLDINGS DIAL (0.7.1) |
-| 781 | THE DEFENCE (0.7.2) |
-| 952 | THE CEILING |
-| 1000 | READING |
-| 1111 | ITS OWN STATEMENTS (CBK1, 2026-11-26) |
-| 1319 | THE SAVE |
+| 544 | THE HOLDINGS DIAL (0.7.1) |
+| 791 | THE DEFENCE (0.7.2) |
+| 962 | THE CEILING |
+| 1010 | READING |
+| 1121 | ITS OWN STATEMENTS (CBK1, 2026-11-26) |
+| 1329 | THE SAVE |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 1140 | `CentralBank.Line.WINDOW_INTEREST` |  |
-| 1140 | `CentralBank.Line.ADVANCES_INTEREST` |  |
-| 1140 | `CentralBank.Line.PAPER_COUPONS` |  |
-| 1140 | `CentralBank.Line.PAPER_GAINS` |  |
-| 1140 | `CentralBank.Line.RESERVES_INTEREST` |  |
-| 1141 | `CentralBank.Line.PROFIT` |  |
-| 1141 | `CentralBank.Line.LOSS_RECOVERED` |  |
-| 1141 | `CentralBank.Line.TO_REMIT` |  |
-| 1141 | `CentralBank.Line.LOSS_ADDED` |  |
-| 1141 | `CentralBank.Line.REMITTED` |  |
-| 1142 | `CentralBank.Line.ADVANCED_TO_BANK` |  |
-| 1142 | `CentralBank.Line.ADVANCED_TO_TREASURY` |  |
-| 1142 | `CentralBank.Line.BOUGHT_PAPER` |  |
-| 1142 | `CentralBank.Line.BOUGHT_FROM_BANK` |  |
-| 1142 | `CentralBank.Line.BOUGHT_FROM_HOUSEHOLDS` |  |
-| 1142 | `CentralBank.Line.BOUGHT_FROM_WORLD` |  |
-| 1143 | `CentralBank.Line.BOUGHT_AT_ISSUE` |  |
-| 1143 | `CentralBank.Line.PAR_AT_ISSUE` |  |
-| 1143 | `CentralBank.Line.DOLLARS_BOUGHT` |  |
-| 1143 | `CentralBank.Line.GOLD_MINTED` |  |
-| 1144 | `CentralBank.Line.REPAID_BY_BANK` |  |
-| 1144 | `CentralBank.Line.REPAID_BY_TREASURY` |  |
-| 1144 | `CentralBank.Line.SOLD_PAPER` |  |
-| 1144 | `CentralBank.Line.PAPER_REDEEMED` |  |
-| 1144 | `CentralBank.Line.BOUGHT_BACK` |  |
-| 1144 | `CentralBank.Line.GOLD_REDEEMED` |  |
-| 1145 | `CentralBank.Line.DEFENDED` |  |
-| 1145 | `CentralBank.Line.ISSUED` |  |
-| 1145 | `CentralBank.Line.RETIRED` |  |
-| 1145 | `CentralBank.Line.M0_AT_START` |  |
-| 1146 | `CentralBank.Line.WINDOW_INTEREST_DUE_CHANGE` |  |
-| 1148 | `CentralBank.Line.BOUGHT_AT_AUCTION` | CBK2: the auction share, after every line before it (a save keeps its lines in this order, led by their count). |
-| 1148 | `CentralBank.Line.PAR_AT_AUCTION` |  |
-| 1153 | `CentralBank.Sheet.WINDOW` |  |
-| 1153 | `CentralBank.Sheet.TREASURY` |  |
-| 1153 | `CentralBank.Sheet.PAPER` |  |
-| 1153 | `CentralBank.Sheet.REDEMPTION_DUE` |  |
-| 1153 | `CentralBank.Sheet.VAULT` |  |
-| 1153 | `CentralBank.Sheet.ASSETS` |  |
-| 1153 | `CentralBank.Sheet.RESERVES` |  |
-| 1153 | `CentralBank.Sheet.CURRENCY` |  |
-| 1153 | `CentralBank.Sheet.LIABILITIES` |  |
-| 1153 | `CentralBank.Sheet.EQUITY` |  |
-| 1154 | `CentralBank.Sheet.LOSS_CARRIED` |  |
-| 1154 | `CentralBank.Sheet.REMITTANCE_DUE` |  |
-| 1154 | `CentralBank.Sheet.WINDOW_INTEREST_DUE` |  |
+| 1150 | `CentralBank.Line.WINDOW_INTEREST` |  |
+| 1150 | `CentralBank.Line.ADVANCES_INTEREST` |  |
+| 1150 | `CentralBank.Line.PAPER_COUPONS` |  |
+| 1150 | `CentralBank.Line.PAPER_GAINS` |  |
+| 1150 | `CentralBank.Line.RESERVES_INTEREST` |  |
+| 1151 | `CentralBank.Line.PROFIT` |  |
+| 1151 | `CentralBank.Line.LOSS_RECOVERED` |  |
+| 1151 | `CentralBank.Line.TO_REMIT` |  |
+| 1151 | `CentralBank.Line.LOSS_ADDED` |  |
+| 1151 | `CentralBank.Line.REMITTED` |  |
+| 1152 | `CentralBank.Line.ADVANCED_TO_BANK` |  |
+| 1152 | `CentralBank.Line.ADVANCED_TO_TREASURY` |  |
+| 1152 | `CentralBank.Line.BOUGHT_PAPER` |  |
+| 1152 | `CentralBank.Line.BOUGHT_FROM_BANK` |  |
+| 1152 | `CentralBank.Line.BOUGHT_FROM_HOUSEHOLDS` |  |
+| 1152 | `CentralBank.Line.BOUGHT_FROM_WORLD` |  |
+| 1153 | `CentralBank.Line.BOUGHT_AT_ISSUE` |  |
+| 1153 | `CentralBank.Line.PAR_AT_ISSUE` |  |
+| 1153 | `CentralBank.Line.DOLLARS_BOUGHT` |  |
+| 1153 | `CentralBank.Line.GOLD_MINTED` |  |
+| 1154 | `CentralBank.Line.REPAID_BY_BANK` |  |
+| 1154 | `CentralBank.Line.REPAID_BY_TREASURY` |  |
+| 1154 | `CentralBank.Line.SOLD_PAPER` |  |
+| 1154 | `CentralBank.Line.PAPER_REDEEMED` |  |
+| 1154 | `CentralBank.Line.BOUGHT_BACK` |  |
+| 1154 | `CentralBank.Line.GOLD_REDEEMED` |  |
+| 1155 | `CentralBank.Line.DEFENDED` |  |
+| 1155 | `CentralBank.Line.ISSUED` |  |
+| 1155 | `CentralBank.Line.RETIRED` |  |
+| 1155 | `CentralBank.Line.M0_AT_START` |  |
+| 1156 | `CentralBank.Line.WINDOW_INTEREST_DUE_CHANGE` |  |
+| 1158 | `CentralBank.Line.BOUGHT_AT_AUCTION` | CBK2: the auction share, after every line before it (a save keeps its lines in this order, led by their count). |
+| 1158 | `CentralBank.Line.PAR_AT_AUCTION` |  |
+| 1163 | `CentralBank.Sheet.WINDOW` |  |
+| 1163 | `CentralBank.Sheet.TREASURY` |  |
+| 1163 | `CentralBank.Sheet.PAPER` |  |
+| 1163 | `CentralBank.Sheet.REDEMPTION_DUE` |  |
+| 1163 | `CentralBank.Sheet.VAULT` |  |
+| 1163 | `CentralBank.Sheet.ASSETS` |  |
+| 1163 | `CentralBank.Sheet.RESERVES` |  |
+| 1163 | `CentralBank.Sheet.CURRENCY` |  |
+| 1163 | `CentralBank.Sheet.LIABILITIES` |  |
+| 1163 | `CentralBank.Sheet.EQUITY` |  |
+| 1164 | `CentralBank.Sheet.LOSS_CARRIED` |  |
+| 1164 | `CentralBank.Sheet.REMITTANCE_DUE` |  |
+| 1164 | `CentralBank.Sheet.WINDOW_INTEREST_DUE` |  |
 
 ## Constants
 
@@ -149,10 +149,10 @@
 | 138 | `CentralBank.FULL_COMPRESSION_SHARE` | `.5` | The holding at which the term premium is wholly compressed: half the term paper, where it has been since 0.7.1 - MAX_QE_SHARE's value until the dial went past it (DebtManager.compression()). |
 | 141 | `CentralBank.QE_SPEED` | `.25` | The most it moves its book in a month: this share of the larger of the dial and the setting before it, of the term paper outstanding - a quarter, so a move from one setting to another, buying toward a new target or se... |
 | 144 | `CentralBank.QE_COMPRESSION` | `1.0` | How much of the term premium a holding of FULL_COMPRESSION_SHARE takes away: all of it, at 1. |
-| 1088 | `CentralBank.FINANCING_MONTHS` | `12` | How many months financedLately is read over: its payments fall a twelfth a month, about a year's. |
-| 1157 | `CentralBank.LINES` | `Line.values()` |  |
-| 1158 | `CentralBank.SHEETS` | `Sheet.values()` |  |
-| 1161 | `CentralBank.SHEET_MONTHS` | `12` | How many months of its sheet it keeps, for the balance sheet's year-ago column: a year, the commercial bank's. |
+| 1098 | `CentralBank.FINANCING_MONTHS` | `12` | How many months financedLately is read over: its payments fall a twelfth a month, about a year's. |
+| 1167 | `CentralBank.LINES` | `Line.values()` |  |
+| 1168 | `CentralBank.SHEETS` | `Sheet.values()` |  |
+| 1171 | `CentralBank.SHEET_MONTHS` | `12` | How many months of its sheet it keeps, for the balance sheet's year-ago column: a year, the commercial bank's. |
 
 ## Fields (state)
 
@@ -205,18 +205,18 @@
 | 299 | `private final java.util.function.DoubleSupplier vault` | Where the vault is read from. |
 | 343 | `private java.util.function.DoubleSupplier windowCapacity` |  |
 | 409 | `WindowProbe windowProbeForTest` | Where the playtest's audit reads what the window was struck under (LongPlaytest.WindowWatch). |
-| 1164 | `private double struckProfit, lossRecovered, toRemit, lossAdded` | What closeMonth() struck this month: the profit, and of it what made good a loss carried and what is owed the treasury; or the loss it carried. |
-| 1166 | `private double m0AtStart` | M0 as this month opened, before anything moved (fileMonth()). |
-| 1168 | `private final double[] lastLines` | Last month's lines, in Line's order, and how many months have been filed since founding (or since an older save was opened). |
-| 1169 | `private int monthsFiled` |  |
-| 1171 | `private final double[][] sheetRing` | The sheet at the end of each of the last SHEET_MONTHS months, a ring, and how many have been filed. |
-| 1172 | `private int sheetsFiled` |  |
+| 1174 | `private double struckProfit, lossRecovered, toRemit, lossAdded` | What closeMonth() struck this month: the profit, and of it what made good a loss carried and what is owed the treasury; or the loss it carried. |
+| 1176 | `private double m0AtStart` | M0 as this month opened, before anything moved (fileMonth()). |
+| 1178 | `private final double[] lastLines` | Last month's lines, in Line's order, and how many months have been filed since founding (or since an older save was opened). |
+| 1179 | `private int monthsFiled` |  |
+| 1181 | `private final double[][] sheetRing` | The sheet at the end of each of the last SHEET_MONTHS months, a ring, and how many have been filed. |
+| 1182 | `private int sheetsFiled` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 94 | 1419 | **type** `public final class CentralBank` | The city's central bank: the balance sheet its money is made on, and the one place money is made or destroyed. |
+| 94 | 1429 | **type** `public final class CentralBank` | The city's central bank: the balance sheet its money is made on, and the one place money is made or destroyed. |
 | 100 | 1 | `public void recordTo(DecisionLog log)` | Wires this to its city's decision log (Game.buildWorld()). |
 | 112 | 1 | `public HoldingsRules holdingsRules()` | The holdings' rules (CBK2). |
 | 114 | 3 | `private void decided(String kind, String label)` |  |
@@ -254,159 +254,161 @@
 | 415 | 6 | `public double payInterestOnReserves(double x)` | Interest on reserves: the policy rate on the bank's spare cash, paid in money made for it. |
 | 428 | 21 | `public double chargeWindow(double x)` | Accrues the window's bill and collects what reserves can pay, including older unpaid interest. |
 
-### THE TREASURY (lines 450-533)
+### THE TREASURY (lines 450-543)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 453 | 8 | `public double advanceToTreasury(double x)` | The treasury's shortfall, advanced in money made for it. |
 | 463 | 8 | `public double repayFromTreasury(double x)` | ...and repaid out of cash above zero, which destroys it. |
 | 473 | 3 | `public double advancesInterestDue(double policyAnnual)` | What a month on the advances outstanding costs at this policy rate. |
-| 478 | 6 | `public double chargeAdvances(double x)` | The treasury's interest on its advances: income here, and money destroyed. |
-| 492 | 9 | `public double remit()` | The profit, to the treasury: last month's, struck at closeMonth() and paid at the top of this one - a revenue line, "Central bank remittance". |
-| 513 | 15 | `public void closeMonth()` | Strikes the month's profit and decides what is owed to the treasury. |
-| 530 | 3 | `public double monthProfit()` | This month's income less what reserves cost, so far. |
+| 478 | 3 | `public static double advanceRate(double policyAnnual)` | The rate a year the advances are charged at this policy rate: the rate itself, never below nothing. |
+| 483 | 3 | `public static double interestOn(double advance, double policyAnnual)` | What a month on this much of the advances costs at this policy rate - advancesInterestDue()'s sum, for an advance not yet drawn (UX16: the overdraft a build page quotes). |
+| 488 | 6 | `public double chargeAdvances(double x)` | The treasury's interest on its advances: income here, and money destroyed. |
+| 502 | 9 | `public double remit()` | The profit, to the treasury: last month's, struck at closeMonth() and paid at the top of this one - a revenue line, "Central bank remittance". |
+| 523 | 15 | `public void closeMonth()` | Strikes the month's profit and decides what is owed to the treasury. |
+| 540 | 3 | `public double monthProfit()` | This month's income less what reserves cost, so far. |
 
-### THE HOLDINGS DIAL (0.7.1) (lines 534-780)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 590 | 9 | `public double buyPaper(double price, double face)` | Buys this much face for this price, in money made for it. |
-| 609 | 6 | `public double buyPaperFromHouseholds(double price, double face)` | Buys this much face from the households for this price, in money made for them (0.7.15): the paper the bank could not sell it. |
-| 624 | 5 | `public double buyPaperFromWorld(double price, double face)` | Buys this much face from the world for this price (CD2, slice 5), in money made for it, the last the dial reaches: the same purchase as buyPaper(), counted apart because the money made leaves the city for the world - ... |
-| 640 | 10 | `public double buyAtAuction(double price, double face)` | Its auction share (CBK2): this much face of the city's new term paper, past its own rollover, for this price - the auction's own on each unit of face - paid to the treasury in money made for it, under the law on direc... |
-| 661 | 10 | `public double buyAtIssue(double price, double face)` | Its add-on at issue (0.7.15, round 2): this much face of the city's new paper for this price - the issue's own price on each unit of face - paid to the treasury in money made for it. |
-| 673 | 9 | `public double sellPaper(double price, double face)` | ...and sells it back, which destroys the price. |
-| 684 | 6 | `public double takeCoupon(double x)` | The coupon on its share, from the treasury: income here, and money destroyed. |
-| 692 | 7 | `public double takePrincipal(double x)` | Principal repaid on its share: off the book at face, and destroyed. |
-| 706 | 5 | `public void paperBoughtBack(double price, double face)` | The treasury buys back a bond this bank holds part of, between two presses: the face comes off the book now, and the price and the gain against face wait for the top of the next month (settleRedemptions()), where the ... |
-| 713 | 10 | `public double settleRedemptions()` | ...and settled: the price destroyed, the gain into this month's profit. |
-| 725 | 1 | `public double getRedemptionDue()` | What the treasury has paid for this bank's share of a buyback and it has not yet settled: carried in the treasury's pool until it has. |
-| 727 | 1 | `public double getTargetShare()` |  |
-| 728 | 1 | `public double getPreviousTarget()` |  |
-| 731 | 8 | `public void setTargetShare(double share)` | The dial, held to 0..MAX_QE_SHARE. |
-| 747 | 3 | `public void restoreTargetShare(double share)` | The dial as a save left it, WITHOUT moving the memory of where it was: the load path's setter. |
-| 759 | 7 | `public double stepFor(double termPrincipal)` | The most the book may move this month, at face, against this much term paper outstanding: the pace dial's share of it (CBK2), or at Auto, the pace before CBK2, QE_SPEED of the larger of the dial, the setting before it... |
-| 776 | 4 | `public double runoffCap(double termPrincipal)` | THE RUNOFF'S CAP (CBK2): the most of its maturing paper past its dial it lets run off in a month rather than roll, at face. |
-
-### THE DEFENCE (0.7.2) (lines 781-951)
+### THE HOLDINGS DIAL (0.7.1) (lines 544-790)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 839 | 5 | `public void dollarsSold(double local)` | The vault's dollars were sold at the reprice for this much local money. |
-| 846 | 1 | `public double getDefendedThisMonth()` | Spent defending the currency at this month's reprice, at the rate the dollars were sold at. |
-| 848 | 1 | `public double getDefendedLifetime()` | ...and since founding. |
-| 855 | 1 | `public double vaultSpent()` | Spent defending the currency since founding: the local price of every dollar the defence has sold. |
-| 865 | 7 | `public double buyDollarsForVault(double local)` | Pays this much local money, made for the purpose, for the dollars the vault bought at the strong edge (the mirror of the defence; Game .settleTheEdge()). |
-| 896 | 4 | `public void goldPaidOut(double local)` | The gold the mint paid out at this month's reprice under Gold fetched this much local money: owed here, and retired at the top of the next month. |
-| 905 | 13 | `public double settleGoldRedeemed()` | Retires what the gold paid out at the last reprice fetched (Game, at the top of the month, beside settleTheEdge()): M0 down by it, up to what this bank has made, and the rest booked as a defence's (dollarsSold()). |
-| 920 | 1 | `public double getGoldRedeemed()` | What the gold the mint paid out retired this month, M0 down by it (FB14). |
-| 922 | 1 | `public double getGoldRedeemedLifetime()` | ...and since founding. |
-| 924 | 1 | `public double getGoldRedeemDue()` | ...and what the last reprice's gold fetched, still to be retired at the top of the next month. |
-| 931 | 1 | `public double vaultInNewMoney()` | What the vault holds in money this bank made, net: the dollars it bought at the strong edge in new money less what the gold it paid out retired (FB14). |
-| 934 | 6 | `public void mintGold(double local)` | Issues the mint's payment to a domestic miner, thousands of D$ (GD4). |
-| 942 | 1 | `public double getGoldMinted()` | The month's domestic mint payment, kept on save for the audit and the books. |
-| 945 | 1 | `public double getGoldMintedLifetime()` | The domestic mint's new money since founding. |
-| 948 | 1 | `public double getDollarsBought()` | What it paid, in new money, for the dollars it bought for the vault this month. |
-| 950 | 1 | `public double getDollarsBoughtLifetime()` | ...and since founding. |
+| 600 | 9 | `public double buyPaper(double price, double face)` | Buys this much face for this price, in money made for it. |
+| 619 | 6 | `public double buyPaperFromHouseholds(double price, double face)` | Buys this much face from the households for this price, in money made for them (0.7.15): the paper the bank could not sell it. |
+| 634 | 5 | `public double buyPaperFromWorld(double price, double face)` | Buys this much face from the world for this price (CD2, slice 5), in money made for it, the last the dial reaches: the same purchase as buyPaper(), counted apart because the money made leaves the city for the world - ... |
+| 650 | 10 | `public double buyAtAuction(double price, double face)` | Its auction share (CBK2): this much face of the city's new term paper, past its own rollover, for this price - the auction's own on each unit of face - paid to the treasury in money made for it, under the law on direc... |
+| 671 | 10 | `public double buyAtIssue(double price, double face)` | Its add-on at issue (0.7.15, round 2): this much face of the city's new paper for this price - the issue's own price on each unit of face - paid to the treasury in money made for it. |
+| 683 | 9 | `public double sellPaper(double price, double face)` | ...and sells it back, which destroys the price. |
+| 694 | 6 | `public double takeCoupon(double x)` | The coupon on its share, from the treasury: income here, and money destroyed. |
+| 702 | 7 | `public double takePrincipal(double x)` | Principal repaid on its share: off the book at face, and destroyed. |
+| 716 | 5 | `public void paperBoughtBack(double price, double face)` | The treasury buys back a bond this bank holds part of, between two presses: the face comes off the book now, and the price and the gain against face wait for the top of the next month (settleRedemptions()), where the ... |
+| 723 | 10 | `public double settleRedemptions()` | ...and settled: the price destroyed, the gain into this month's profit. |
+| 735 | 1 | `public double getRedemptionDue()` | What the treasury has paid for this bank's share of a buyback and it has not yet settled: carried in the treasury's pool until it has. |
+| 737 | 1 | `public double getTargetShare()` |  |
+| 738 | 1 | `public double getPreviousTarget()` |  |
+| 741 | 8 | `public void setTargetShare(double share)` | The dial, held to 0..MAX_QE_SHARE. |
+| 757 | 3 | `public void restoreTargetShare(double share)` | The dial as a save left it, WITHOUT moving the memory of where it was: the load path's setter. |
+| 769 | 7 | `public double stepFor(double termPrincipal)` | The most the book may move this month, at face, against this much term paper outstanding: the pace dial's share of it (CBK2), or at Auto, the pace before CBK2, QE_SPEED of the larger of the dial, the setting before it... |
+| 786 | 4 | `public double runoffCap(double termPrincipal)` | THE RUNOFF'S CAP (CBK2): the most of its maturing paper past its dial it lets run off in a month rather than roll, at face. |
 
-### THE CEILING (lines 952-999)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 955 | 6 | `public void noteRevenue(double monthRevenue)` | Files a month of the treasury's revenue, for the ceiling. |
-| 963 | 6 | `public double trailingRevenue()` | The treasury's revenue a month, averaged over what has been filed. |
-| 971 | 1 | `public double ceiling()` | The most the treasury may owe here before the arrears rule decides who is paid: the dial's months of its trailing revenue. |
-| 974 | 4 | `public double ceilingAt(double months)` | ...at a ceiling of the caller's, in months (0.7.36): what the dial would allow at that setting, held to its range - the Policy tab's ceiling preview. |
-| 980 | 1 | `public double getAdvancesCeilingMonths()` | The ceiling dial, in months of revenue. |
-| 983 | 10 | `public void setAdvancesCeilingMonths(double months)` | Sets the ceiling dial, held to 0..MAX_ADVANCES_CEILING; a number that is not one reads the default. |
-| 995 | 1 | `public double headroom()` | What the treasury may still draw for anything that is not a promise. |
-| 998 | 1 | `public boolean ceilingBound()` | True once the treasury owes the ceiling or more. |
-
-### READING (lines 1000-1110)
+### THE DEFENCE (0.7.2) (lines 791-961)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1002 | 1 | `public double getAdvancesToBank()` |  |
-| 1003 | 1 | `public double getAdvancesToTreasury()` |  |
-| 1004 | 1 | `public double getPaperHeld()` |  |
-| 1006 | 1 | `public double getVault()` | The vault, at today's rate, read from ForeignAccounts. |
-| 1007 | 1 | `public double getReserves()` |  |
-| 1008 | 1 | `public double getCurrency()` |  |
-| 1010 | 3 | `public double totalAssets()` |  |
-| 1015 | 1 | `public double m0()` | M0: everything this bank owes, which is every dollar it has made and not taken back. |
-| 1022 | 1 | `public double m0AfterGoldDue()` | M0 as the gold's cover reads it (FB14; REV-FB14): m0() less what the gold paid out at the last reprice will retire at the top of the next month (settleGoldRedeemed(), up to the reserves), so the cover shown between th... |
-| 1025 | 1 | `public double goldRetirable()` | ...and what a further sale of gold could still retire, M0 down by it: the reserves past the due, never under nothing (settleGoldRedeemed()'s cap). |
-| 1027 | 1 | `public double totalLiabilities()` |  |
-| 1029 | 1 | `public double equity()` |  |
-| 1031 | 1 | `public double getLossCarried()` |  |
-| 1032 | 1 | `public double getRemittanceDue()` |  |
-| 1034 | 1 | `public double getIssued()` |  |
-| 1035 | 1 | `public double getRetired()` |  |
-| 1038 | 1 | `public double getM0Moved()` | What M0 moved by this month: the money made less the money destroyed (0.7.32, the Finances tab's THIS MONTH, which subtracted them itself). |
-| 1039 | 1 | `public double getAdvancedToBank()` |  |
-| 1040 | 1 | `public double getRepaidByBank()` |  |
-| 1042 | 1 | `public double getAdvancedToTreasury()` | Printed this month: what was advanced to the treasury. |
-| 1043 | 1 | `public double getRepaidByTreasury()` |  |
-| 1044 | 1 | `public double getInterestOnReserves()` |  |
-| 1045 | 1 | `public double getWindowInterest()` |  |
-| 1046 | 1 | `public double getWindowInterestDue()` |  |
-| 1048 | 1 | `public double getWindowInterestCollected()` | Cash received this month: the accrued bill less the saved change in what remains uncollected. |
-| 1049 | 1 | `public double getAdvancesInterest()` |  |
-| 1051 | 1 | `public double getRemitted()` | The remittance paid to the treasury this month. |
-| 1053 | 1 | `public double getBoughtPaper()` | The holdings' month (0.7.1). |
-| 1054 | 1 | `public double getSoldPaper()` |  |
-| 1055 | 1 | `public double getPaperCoupons()` |  |
-| 1056 | 1 | `public double getPaperRedeemed()` |  |
-| 1058 | 1 | `public double getBoughtBack()` | What a buyback redeemed of its paper, settled this month. |
-| 1059 | 1 | `public double getPaperGains()` |  |
-| 1060 | 1 | `public double getBoughtPaperLifetime()` |  |
-| 1061 | 1 | `public double getSoldPaperLifetime()` |  |
-| 1063 | 1 | `public double getBoughtFromHouseholds()` | Of what it paid for paper this month, what it paid the households (0.7.15); the treasury at issue, getBoughtAtIssue() (round 2); the rest it paid the bank. |
-| 1065 | 1 | `public double getBoughtFromWorld()` | ...and the world (CD2, slice 5). |
-| 1067 | 1 | `public double getBoughtFromHouseholdsLifetime()` | ...and since founding. |
-| 1069 | 1 | `public double getBoughtAtIssue()` | What it paid the treasury this month for its add-ons at issue, rolling its own maturing paper (0.7.15, round 2). |
-| 1071 | 1 | `public double getParAtIssue()` | ...their par: what of its maturing paper it rolled this month. |
-| 1073 | 1 | `public double getBoughtAtIssueLifetime()` | ...and since founding, what it paid. |
-| 1075 | 1 | `public double getParAtIssueLifetime()` | ...and the par. |
-| 1077 | 1 | `public double getBoughtAtAuction()` | What it paid the treasury this month for its auction share (CBK2): new paper past its rollover, money made. |
-| 1079 | 1 | `public double getParAtAuction()` | ...its par. |
-| 1081 | 1 | `public double getBoughtAtAuctionLifetime()` | ...and since founding, what it paid. |
-| 1083 | 1 | `public double getParAtAuctionLifetime()` | ...and the par. |
-| 1085 | 1 | `public double getFinancedLately()` | What it has lent the treasury at auction lately: see financedLately. |
-| 1097 | 8 | `public double turnFinancing(double yearGdp)` | The month's turn of what it lent the treasury at auction lately (CBK2): the whole falls a FINANCING_MONTHS-th and this month's auction share joins it; read against a year's GDP, the share Expectations.financed() is told. |
-| 1106 | 1 | `public double getPrintedLifetime()` |  |
-| 1107 | 1 | `public double getIssuedLifetime()` |  |
-| 1108 | 1 | `public double getRetiredLifetime()` |  |
-| 1109 | 1 | `public double getRemittedLifetime()` |  |
+| 849 | 5 | `public void dollarsSold(double local)` | The vault's dollars were sold at the reprice for this much local money. |
+| 856 | 1 | `public double getDefendedThisMonth()` | Spent defending the currency at this month's reprice, at the rate the dollars were sold at. |
+| 858 | 1 | `public double getDefendedLifetime()` | ...and since founding. |
+| 865 | 1 | `public double vaultSpent()` | Spent defending the currency since founding: the local price of every dollar the defence has sold. |
+| 875 | 7 | `public double buyDollarsForVault(double local)` | Pays this much local money, made for the purpose, for the dollars the vault bought at the strong edge (the mirror of the defence; Game .settleTheEdge()). |
+| 906 | 4 | `public void goldPaidOut(double local)` | The gold the mint paid out at this month's reprice under Gold fetched this much local money: owed here, and retired at the top of the next month. |
+| 915 | 13 | `public double settleGoldRedeemed()` | Retires what the gold paid out at the last reprice fetched (Game, at the top of the month, beside settleTheEdge()): M0 down by it, up to what this bank has made, and the rest booked as a defence's (dollarsSold()). |
+| 930 | 1 | `public double getGoldRedeemed()` | What the gold the mint paid out retired this month, M0 down by it (FB14). |
+| 932 | 1 | `public double getGoldRedeemedLifetime()` | ...and since founding. |
+| 934 | 1 | `public double getGoldRedeemDue()` | ...and what the last reprice's gold fetched, still to be retired at the top of the next month. |
+| 941 | 1 | `public double vaultInNewMoney()` | What the vault holds in money this bank made, net: the dollars it bought at the strong edge in new money less what the gold it paid out retired (FB14). |
+| 944 | 6 | `public void mintGold(double local)` | Issues the mint's payment to a domestic miner, thousands of D$ (GD4). |
+| 952 | 1 | `public double getGoldMinted()` | The month's domestic mint payment, kept on save for the audit and the books. |
+| 955 | 1 | `public double getGoldMintedLifetime()` | The domestic mint's new money since founding. |
+| 958 | 1 | `public double getDollarsBought()` | What it paid, in new money, for the dollars it bought for the vault this month. |
+| 960 | 1 | `public double getDollarsBoughtLifetime()` | ...and since founding. |
 
-### ITS OWN STATEMENTS (CBK1, 2026-11-26) (lines 1111-1318)
+### THE CEILING (lines 962-1009)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1139 | 11 | **type** `public enum Line` | A line of its month, as its own pages read it: what this month booked, and last month's beside it (lastMonth()). |
-| 1152 | 4 | **type** `public enum Sheet` | ...and a line of its balance sheet, as they read it: this month's and a year ago's (yearAgo()). |
-| 1175 | 8 | `private void fileMonth()` | Last month's lines and its sheet filed, and M0 noted as this month opens: startMonth()'s first step. |
-| 1185 | 5 | `private void forgetFiled()` | Nothing filed: a bank whose last month and year ago are not known (reset()). |
-| 1192 | 37 | `public double thisMonth(Line line)` | One line of this month, as booked so far. |
-| 1231 | 37 | `private void restoreLine(Line line, double v)` | ...the save's way back in, for every line but the one worked out from the others (BOUGHT_FROM_BANK). |
-| 1273 | 1 | `public boolean knowsLastMonth()` | Whether last month is known: two months filed, since the first filing is of a month nobody played here - the one before a city's first, or the month an older save was opened in, whose lines that save did not keep. |
-| 1276 | 1 | `public double lastMonth(Line line)` | One line of last month; 0 until it is known. |
-| 1279 | 1 | `public double getBoughtFromBank()` | What it paid the commercial bank for paper this month: the rest of getBoughtPaper() once the households, the world and the treasury at issue are out. |
-| 1282 | 1 | `public double getStruckProfit()` | What closeMonth() struck as this month's profit (a loss negative): monthProfit() at the strike. |
-| 1284 | 1 | `public double getLossRecovered()` | ...of a profit, what made good a loss carried from before. |
-| 1286 | 1 | `public double getToRemit()` | ...and the rest, owed to the treasury and paid at the top of the next month (remit()). |
-| 1288 | 1 | `public double getLossAdded()` | ...or a loss, carried to be made good from future profit and not remitted. |
-| 1290 | 1 | `public double getM0AtStart()` | M0 as this month opened, before anything moved: M0 now less it is getM0Moved() in a month with no reform in it. |
-| 1293 | 17 | `public double sheet(Sheet line)` | One line of the sheet now. |
-| 1312 | 1 | `public boolean knowsYearAgo()` | Whether a year of sheets is filed, so a year ago is known. |
-| 1315 | 3 | `public double yearAgo(Sheet line)` | One line of the sheet as it stood a year ago, at the end of the month twelve before this one; 0 until a year is filed. |
+| 965 | 6 | `public void noteRevenue(double monthRevenue)` | Files a month of the treasury's revenue, for the ceiling. |
+| 973 | 6 | `public double trailingRevenue()` | The treasury's revenue a month, averaged over what has been filed. |
+| 981 | 1 | `public double ceiling()` | The most the treasury may owe here before the arrears rule decides who is paid: the dial's months of its trailing revenue. |
+| 984 | 4 | `public double ceilingAt(double months)` | ...at a ceiling of the caller's, in months (0.7.36): what the dial would allow at that setting, held to its range - the Policy tab's ceiling preview. |
+| 990 | 1 | `public double getAdvancesCeilingMonths()` | The ceiling dial, in months of revenue. |
+| 993 | 10 | `public void setAdvancesCeilingMonths(double months)` | Sets the ceiling dial, held to 0..MAX_ADVANCES_CEILING; a number that is not one reads the default. |
+| 1005 | 1 | `public double headroom()` | What the treasury may still draw for anything that is not a promise. |
+| 1008 | 1 | `public boolean ceilingBound()` | True once the treasury owes the ceiling or more. |
 
-### THE SAVE (lines 1319-1512)
+### READING (lines 1010-1120)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1340 | 48 | `public double[] toSaveArray()` | Everything above that is state rather than this month's flow, as one array under its own key (DataSave.centralBank). |
-| 1389 | 59 | `public void restore(double[] saved)` |  |
-| 1450 | 22 | `public void reset()` | An empty bank: nothing lent, nothing made. |
-| 1478 | 34 | `public void redenominate(double scale)` | Every figure on this balance sheet, in the new unit. |
+| 1012 | 1 | `public double getAdvancesToBank()` |  |
+| 1013 | 1 | `public double getAdvancesToTreasury()` |  |
+| 1014 | 1 | `public double getPaperHeld()` |  |
+| 1016 | 1 | `public double getVault()` | The vault, at today's rate, read from ForeignAccounts. |
+| 1017 | 1 | `public double getReserves()` |  |
+| 1018 | 1 | `public double getCurrency()` |  |
+| 1020 | 3 | `public double totalAssets()` |  |
+| 1025 | 1 | `public double m0()` | M0: everything this bank owes, which is every dollar it has made and not taken back. |
+| 1032 | 1 | `public double m0AfterGoldDue()` | M0 as the gold's cover reads it (FB14; REV-FB14): m0() less what the gold paid out at the last reprice will retire at the top of the next month (settleGoldRedeemed(), up to the reserves), so the cover shown between th... |
+| 1035 | 1 | `public double goldRetirable()` | ...and what a further sale of gold could still retire, M0 down by it: the reserves past the due, never under nothing (settleGoldRedeemed()'s cap). |
+| 1037 | 1 | `public double totalLiabilities()` |  |
+| 1039 | 1 | `public double equity()` |  |
+| 1041 | 1 | `public double getLossCarried()` |  |
+| 1042 | 1 | `public double getRemittanceDue()` |  |
+| 1044 | 1 | `public double getIssued()` |  |
+| 1045 | 1 | `public double getRetired()` |  |
+| 1048 | 1 | `public double getM0Moved()` | What M0 moved by this month: the money made less the money destroyed (0.7.32, the Finances tab's THIS MONTH, which subtracted them itself). |
+| 1049 | 1 | `public double getAdvancedToBank()` |  |
+| 1050 | 1 | `public double getRepaidByBank()` |  |
+| 1052 | 1 | `public double getAdvancedToTreasury()` | Printed this month: what was advanced to the treasury. |
+| 1053 | 1 | `public double getRepaidByTreasury()` |  |
+| 1054 | 1 | `public double getInterestOnReserves()` |  |
+| 1055 | 1 | `public double getWindowInterest()` |  |
+| 1056 | 1 | `public double getWindowInterestDue()` |  |
+| 1058 | 1 | `public double getWindowInterestCollected()` | Cash received this month: the accrued bill less the saved change in what remains uncollected. |
+| 1059 | 1 | `public double getAdvancesInterest()` |  |
+| 1061 | 1 | `public double getRemitted()` | The remittance paid to the treasury this month. |
+| 1063 | 1 | `public double getBoughtPaper()` | The holdings' month (0.7.1). |
+| 1064 | 1 | `public double getSoldPaper()` |  |
+| 1065 | 1 | `public double getPaperCoupons()` |  |
+| 1066 | 1 | `public double getPaperRedeemed()` |  |
+| 1068 | 1 | `public double getBoughtBack()` | What a buyback redeemed of its paper, settled this month. |
+| 1069 | 1 | `public double getPaperGains()` |  |
+| 1070 | 1 | `public double getBoughtPaperLifetime()` |  |
+| 1071 | 1 | `public double getSoldPaperLifetime()` |  |
+| 1073 | 1 | `public double getBoughtFromHouseholds()` | Of what it paid for paper this month, what it paid the households (0.7.15); the treasury at issue, getBoughtAtIssue() (round 2); the rest it paid the bank. |
+| 1075 | 1 | `public double getBoughtFromWorld()` | ...and the world (CD2, slice 5). |
+| 1077 | 1 | `public double getBoughtFromHouseholdsLifetime()` | ...and since founding. |
+| 1079 | 1 | `public double getBoughtAtIssue()` | What it paid the treasury this month for its add-ons at issue, rolling its own maturing paper (0.7.15, round 2). |
+| 1081 | 1 | `public double getParAtIssue()` | ...their par: what of its maturing paper it rolled this month. |
+| 1083 | 1 | `public double getBoughtAtIssueLifetime()` | ...and since founding, what it paid. |
+| 1085 | 1 | `public double getParAtIssueLifetime()` | ...and the par. |
+| 1087 | 1 | `public double getBoughtAtAuction()` | What it paid the treasury this month for its auction share (CBK2): new paper past its rollover, money made. |
+| 1089 | 1 | `public double getParAtAuction()` | ...its par. |
+| 1091 | 1 | `public double getBoughtAtAuctionLifetime()` | ...and since founding, what it paid. |
+| 1093 | 1 | `public double getParAtAuctionLifetime()` | ...and the par. |
+| 1095 | 1 | `public double getFinancedLately()` | What it has lent the treasury at auction lately: see financedLately. |
+| 1107 | 8 | `public double turnFinancing(double yearGdp)` | The month's turn of what it lent the treasury at auction lately (CBK2): the whole falls a FINANCING_MONTHS-th and this month's auction share joins it; read against a year's GDP, the share Expectations.financed() is told. |
+| 1116 | 1 | `public double getPrintedLifetime()` |  |
+| 1117 | 1 | `public double getIssuedLifetime()` |  |
+| 1118 | 1 | `public double getRetiredLifetime()` |  |
+| 1119 | 1 | `public double getRemittedLifetime()` |  |
+
+### ITS OWN STATEMENTS (CBK1, 2026-11-26) (lines 1121-1328)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1149 | 11 | **type** `public enum Line` | A line of its month, as its own pages read it: what this month booked, and last month's beside it (lastMonth()). |
+| 1162 | 4 | **type** `public enum Sheet` | ...and a line of its balance sheet, as they read it: this month's and a year ago's (yearAgo()). |
+| 1185 | 8 | `private void fileMonth()` | Last month's lines and its sheet filed, and M0 noted as this month opens: startMonth()'s first step. |
+| 1195 | 5 | `private void forgetFiled()` | Nothing filed: a bank whose last month and year ago are not known (reset()). |
+| 1202 | 37 | `public double thisMonth(Line line)` | One line of this month, as booked so far. |
+| 1241 | 37 | `private void restoreLine(Line line, double v)` | ...the save's way back in, for every line but the one worked out from the others (BOUGHT_FROM_BANK). |
+| 1283 | 1 | `public boolean knowsLastMonth()` | Whether last month is known: two months filed, since the first filing is of a month nobody played here - the one before a city's first, or the month an older save was opened in, whose lines that save did not keep. |
+| 1286 | 1 | `public double lastMonth(Line line)` | One line of last month; 0 until it is known. |
+| 1289 | 1 | `public double getBoughtFromBank()` | What it paid the commercial bank for paper this month: the rest of getBoughtPaper() once the households, the world and the treasury at issue are out. |
+| 1292 | 1 | `public double getStruckProfit()` | What closeMonth() struck as this month's profit (a loss negative): monthProfit() at the strike. |
+| 1294 | 1 | `public double getLossRecovered()` | ...of a profit, what made good a loss carried from before. |
+| 1296 | 1 | `public double getToRemit()` | ...and the rest, owed to the treasury and paid at the top of the next month (remit()). |
+| 1298 | 1 | `public double getLossAdded()` | ...or a loss, carried to be made good from future profit and not remitted. |
+| 1300 | 1 | `public double getM0AtStart()` | M0 as this month opened, before anything moved: M0 now less it is getM0Moved() in a month with no reform in it. |
+| 1303 | 17 | `public double sheet(Sheet line)` | One line of the sheet now. |
+| 1322 | 1 | `public boolean knowsYearAgo()` | Whether a year of sheets is filed, so a year ago is known. |
+| 1325 | 3 | `public double yearAgo(Sheet line)` | One line of the sheet as it stood a year ago, at the end of the month twelve before this one; 0 until a year is filed. |
+
+### THE SAVE (lines 1329-1522)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1350 | 48 | `public double[] toSaveArray()` | Everything above that is state rather than this month's flow, as one array under its own key (DataSave.centralBank). |
+| 1399 | 59 | `public void restore(double[] saved)` |  |
+| 1460 | 22 | `public void reset()` | An empty bank: nothing lent, nothing made. |
+| 1488 | 34 | `public void redenominate(double scale)` | Every figure on this balance sheet, in the new unit. |
 

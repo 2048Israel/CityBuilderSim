@@ -56,7 +56,8 @@ import java.util.concurrent.TimeUnit;
  *   1-4. People: retention, signatures, pictures and reshaping.
  *   6-9. Chrome: header and rail retention, signatures, pictures and changing screens.
  *  11-12. The header and the three panels kept and equal to freshly built panels.
- *  14-19. City History: kept pages, signatures, pictures, charts, controls and changing views.
+ *  14-19. City History: kept pages, signatures, pictures, charts, controls and changing views; 14b (UX23-C) the big
+ *         chart's picker, open and searched, kept across a month.
  *  21-23. Infrastructure: kept pages, equality and reshaping.
  *  25-27. Services: kept pages, equality and reshaping.
  *  29-31. Land: kept pages, equality and reshaping.
@@ -826,6 +827,103 @@ public class KeptCheck {
                 chipsKept == MONTHS);
         check("no label's graphic is taken off the scene and put back by a kept redraw (" + watched + " watched, " + graphicMoves + " moves)",
                 watched >= 3 && graphicMoves == 0);
+
+        // UX23-C: the big chart's picker, opened and searched, is part of the chart's kept head; a month leaves it open,
+        // its search as typed and every node it holds the one it was. Closed again after, so 15 and 16 compare the page as before.
+        System.out.println("\n--- 14b: the big chart's picker, open and searched, is kept across a month (UX23-C) ---");
+        final String typed = "price";
+        fx(() -> {
+            bench.historyPicker(true, typed);
+            for (int i = 0; i < 2; i++) { bench.drawHistoryKept(); bench.passes(); }
+            return null;
+        });
+        List<javafx.scene.Node> picker = fx(bench::historyPickerNodes);
+        List<String> pickerRows = fx(bench::historyPickerRows);
+        int pickerMonths = 3, pickerKept = 0, pickerOpen = 0, pickerQuiet = 0;
+        for (int m = 1; m <= pickerMonths; m++) {
+            Object[] r = fx(() -> {
+                month(g);
+                bench.drawHistoryKept();
+                bench.passes();
+                bench.drawHistoryKept();
+                bench.passes();
+                int made = bench.historyCounts()[0] + Math.max(0, bench.historyChartMade());
+                boolean same = bench.historyPickerNodes().equals(picker) && bench.historyPickerRows().equals(pickerRows);
+                for (javafx.scene.Node n : picker) same &= n.getScene() != null;
+                return new Object[]{same, bench.historyPickerShown() && typed.equals(bench.historyPickerTyped()), made};
+            });
+            if ((boolean) r[0]) pickerKept++;
+            if ((boolean) r[1]) pickerOpen++;
+            if ((int) r[2] == 0) pickerQuiet++;
+        }
+        System.out.printf("  the open picker holds %d nodes and %d rows for \"%s\"%n", picker.size(), pickerRows.size(), typed);
+        check("the open picker finds some series for \"" + typed + "\" (" + pickerRows.size() + " rows)", !pickerRows.isEmpty());
+        check("the picker stays open with its search as typed across every month (" + pickerOpen + " of " + pickerMonths + ")",
+                pickerOpen == pickerMonths);
+        check("the open picker's box, topics, groups and rows are the same nodes, on the scene, after every month (" + pickerKept + " of "
+                + pickerMonths + ")", pickerKept == pickerMonths);
+        check("an unchanged redraw with the picker open creates no node, on the page or in the chart (" + pickerQuiet + " of " + pickerMonths + ")", pickerQuiet == pickerMonths);
+        fx(() -> {
+            bench.historyPicker(false, "");
+            for (int i = 0; i < 2; i++) { bench.drawHistoryKept(); bench.passes(); }
+            return null;
+        });
+        // A month landing while the player types a month into the big chart's From box: History's real redraw (which
+        // hands the focus to its page unless someone is typing) leaves the box, what is typed and the focus as they were.
+        final String half = "Mar 19";
+        Object[] from = fx(() -> {
+            boolean onRange = bench.historyWindowOnRange();
+            bench.historyFromFocus(half);
+            Object[] was = bench.historyFromState();
+            month(g);
+            bench.showHistory();
+            bench.passes();
+            Object[] now = bench.historyFromState();
+            bench.historyFromBlur();
+            bench.showHistory();
+            bench.passes();
+            return new Object[]{was, now, bench.historyFromShown(), bench.historyFromState(), onRange, bench.historyWindowOnRange()};
+        });
+        Object[] fromWas = (Object[]) from[0], fromNow = (Object[]) from[1], fromAfter = (Object[]) from[3];
+        check("a month landing while the player types in the big chart's From box keeps the box, what is typed (\""
+                + (fromNow == null ? null : fromNow[1]) + "\") and the focus",
+                fromWas != null && fromNow != null && fromWas[0] == fromNow[0] && half.equals(fromNow[1]) && (boolean) fromNow[2]);
+        check("...and left holding a month that is not one, it commits nothing: it shows the window's first month (\""
+                + (fromAfter == null ? null : fromAfter[1]) + "\"), the window as it was on its range or not",
+                fromAfter != null && from[2] != null && from[2].equals(fromAfter[1]) && !(boolean) fromAfter[2]
+                        && from[4].equals(from[5]));
+        // The box only focused, nothing typed, while a month lands on a ten-year window, which follows the newest month: the
+        // box still shows the month it took the focus at, and left so it commits nothing (UX23-C's review: the window left
+        // its range), so the window still follows.
+        Object[] still = fx(() -> {
+            int was = bench.historyRangeOn();
+            bench.historyRange(120);
+            bench.showHistory();
+            bench.passes();
+            String before = bench.historyFromShown();
+            bench.historyFromFocus(null);
+            month(g);
+            bench.showHistory();
+            bench.passes();
+            Object[] held = bench.historyFromState();
+            String moved = bench.historyFromShown();
+            bench.historyFromBlur();
+            bench.showHistory();
+            bench.passes();
+            Object[] after = bench.historyFromState();
+            boolean onRange = bench.historyWindowOnRange();
+            bench.historyRange(was);
+            bench.showHistory();
+            bench.passes();
+            return new Object[]{before, held, moved, after, onRange};
+        });
+        Object[] stillHeld = (Object[]) still[1], stillAfter = (Object[]) still[3];
+        check("a From box only focused across a month that moves the ten-year window (" + still[0] + " to " + still[2]
+                + ") still shows the month it was focused at (\"" + (stillHeld == null ? null : stillHeld[1]) + "\")",
+                still[0] != null && !still[0].equals(still[2]) && stillHeld != null && still[0].equals(stillHeld[1]));
+        check("...and left untouched it commits nothing: the window still follows its range and the box shows its first month (\""
+                + (stillAfter == null ? null : stillAfter[1]) + "\")",
+                (boolean) still[4] && stillAfter != null && still[2].equals(stillAfter[1]) && !(boolean) stillAfter[2]);
 
         System.out.println("\n--- 15 and 16: the kept page, month after month, against a page built new, and its pixels ---");
         List<Integer> shotAt = List.of(1, MONTHS / 2, MONTHS);

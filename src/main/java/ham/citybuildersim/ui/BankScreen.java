@@ -5805,7 +5805,7 @@ final class BankScreen {
      */
     TimeChart chart(HistorySave h, List<TimeChart.Line> lines, String unit, List<YearBook.Band> bands,
                     List<ChartModel.Flag> flags, TimeChart leader, double width, double height) {
-        TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(historyWindow, java.util.Set.of(), false));
+        TimeChart chart = TimeChart.kept(TimeChart.keyOf("bank", lines), ui.historyScreen, historyWindow, null, false);
         if (leader != null && Kept.isNew(chart)) chart.follow(leader);
         chart.setData(h.getMonth(), lines, HistoryScreen.axisFor(unit), null, false, false, null,
                 bands, List.of(), flags, "no months recorded yet");

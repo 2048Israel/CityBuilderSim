@@ -1002,7 +1002,8 @@ final class CentralBankScreen {
         }
         if (!any) return;
         out.add(Kept.scope(key, () -> {
-            TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(new ChartModel(), Set.of(), false));
+            TimeChart chart = TimeChart.kept("centralbank:" + key, ui.historyScreen, null, null, false);
+            chart.titled(title);
             chart.setData(h.getMonth(), lines, HistoryScreen.axisFor(unit), null, false, false, null, List.of(), List.of(), List.of(), "no months recorded yet");
             chart.setSize(narrow ? PanelPieces.CARD_WIDE : CHART_WIDE, CHART_TALL);
             javafx.scene.layout.FlowPane swatches = Kept.flow(14, 4);

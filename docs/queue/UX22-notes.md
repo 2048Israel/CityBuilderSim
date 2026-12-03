@@ -18,6 +18,11 @@ Order: the model, the save, then the screens (contract 4).
 2. Screens in the brief's four slices: Finances; the Bank, the bond market, Lending's tint; the books'
    Picture | Statement for both banks and the central bank with its dials; Trade with the floor and the Sankey.
 3. Benches and guards: FinancesPanelCheck, MoneyPagesCheck, KeptCheck; pictures by ui.PagePictures.
+4. The orchestrator, 2026-12-03 17:28: Trade's Partners page clips wide figures (HCT1 found four MoneyPagesCheck
+   reds, main's latent fault: fixed 84 px columns in PartnersPage and Pieces, gridCell without a fit) - mine, in the
+   Trade slice; once HCT1 ships, merge it and take its four MoneyPagesCheck rows naming UX22 out of
+   docs/notes/known-reds.txt. And no text clipped, on the edge or outside its box on any page this batch redraws, at
+   1920x1080 and the laptop's size (Jerus, 12-03).
 
 ## Calls (★ a design choice)
 
