@@ -21,7 +21,15 @@ KPZ1's gate, so it ran on the laptop, one at a time).
   407.690142291, NOI -0.566006960556 at a tested rate 0.0473438468426,
   lender 0/1 and 0/2; every other part of the edge true. The closed-card
   control is the same: NOI -0.585268084863, 0/1 and 0/2.
-- **KeptCheck**: see its section.
+- **KeptCheck**, 2 FAILED on the laptop, neither at the paper. Both
+  were KPZ1's waterfall rows, since mended in KPZ1. The panel entry, at
+  m6127, sold 6 of 6, and so did the line choices; both panel sales held
+  and the line that lasts opened. The paper red is the gate box's: CRL2's
+  dry run (`cbs-gate-CRL2-yKmFRHsc`) refused all six at m6298, 5.61e15
+  sold of a 1.32e16 minimum with the bank's room at face 0, and KPZ1's
+  box dry run carried the same row. KPZ1 filed six more rows under HT1-H2
+  from the laptop on 0.9.255 (refused at 6126, 6228 and 6286). On 0.9.257
+  the laptop does not reproduce them (log kept: `target/repro-main-KeptCheck.log`).
 
 ## OrderDoorCheck: what binds (helper's probe, target/ht1h2-probe)
 
