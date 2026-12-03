@@ -956,12 +956,27 @@ public final class Geology {
     /** Each patch's province: the lowest row with its code. */
     private final int[] patchRow;
 
-    /** The geology of a data file, made once a reader: its classes the rules' with the hand table over them. Refused where a hand row's province is not the data's, a KNOWN row's province is missing, differently named or already holds a figure, or a patch's code is not the data's. */
+    /** The geology of a data file, kept once a reader: its classes the rules' with the hand table over them. Refused where a hand row's province is not the data's, a KNOWN row's province is missing, differently named or already holds a figure, or a patch's code is not the data's. */
     public static Geology of(EarthData d) {
+        Geology got;
         int was = EarthMemory.ceiling();
         try {
             synchronized (OF) {
-                return OF.computeIfAbsent(d, Geology::new);
+                got = OF.get(d);
+            }
+        } finally {
+            EarthMemory.backTo(was);
+        }
+        if (got != null) return got;
+        // Read at the caller's priority, outside the cache monitor: no other world's month waits for it (MWT2).
+        Geology made = new Geology(d);
+        was = EarthMemory.ceiling();
+        try {
+            synchronized (OF) {
+                got = OF.get(d);
+                if (got != null) return got;
+                OF.put(d, made);
+                return made;
             }
         } finally {
             EarthMemory.backTo(was);

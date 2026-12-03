@@ -1,6 +1,6 @@
 # EssentialWorksCheck.java - 1,589 lines · 41 methods · 10 constants · harnesses
 
-`ham/citybuildersim/EssentialWorksCheck.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/EssentialWorksCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > Essential works ordered for their unmet service, including their ground (HW1).
 > WHY. Highways waited behind street sites at the twelve-month cap; schools
