@@ -1659,7 +1659,11 @@ public class MonetaryCheck {
         return sum;
     }
 
-    /** A preceding actual handover shortage must have posted an above-floor price, paid through every intervening native sale. */
+    /**
+     * A preceding actual handover shortage must have posted an above-floor price, paid through every intervening native sale.
+     * The chain requires above-floor postings, not continuing shortages, so an old shortage's slowly decaying premium still
+     * counts as price persistence (126 transitions over 82 premia in these short chains).
+     */
     private static PremiumRemoval verifiedPremium(AnnualTiming timing, BasketPrices endpoint, double floor, GrocerySale paid) {
         double price = endpoint.prices()[PriceIndex.GROCERIES];
         PremiumRemoval unchanged = new PremiumRemoval(price, java.util.List.of());
@@ -1735,6 +1739,8 @@ public class MonetaryCheck {
      *     assertTrue("each whole calendar year's multi-town estimate stays inside the timing bound",
      *             java.util.Arrays.stream(annual).allMatch(x -> x <= ANNUAL_TIMING_LIMIT));
      * Its unchanged two-point bound now holds BOTH the all-floor accounting and the stricter verified-premium-only accounting.
+     * This section no longer caps the raw annual reading; its only remaining raw backstop is the unchanged whole-window
+     * .75pp timing bound above.
      * Unsupported positive premia and every below-floor catch-up stay in the stricter read. Floors are closing reprice inputs,
      * not independently observed sale-time floors. This changes no model operation and is not a causal replay.
      */
@@ -1810,6 +1816,8 @@ public class MonetaryCheck {
         assertTrue("fixture: each annual arm keeps its native link, quantities and fee quantities fixed", fixed);
         assertTrue("fixture: annual grocery CPI prices and closing reprice floors are the retained endpoint readings", paid);
         assertTrue("fixture: every retained monthly posted grocery price becomes the next consecutive sale's charged price", chains);
+        // This global fixture can go red without a regression when a later model loses the shortages, and that batch
+        // must restate the check back to the raw annual law.
         assertTrue("fixture: positive paid grocery premia with actual handover shortages and complete paid chains are present", removed > 0);
         assertTrue("each original Jan-Dec annualized pooled estimate at all observed grocery floors stays inside the unchanged timing bound", floorsBounded);
         assertTrue("each original Jan-Dec annualized pooled estimate removing only verified positive grocery premia stays inside the unchanged timing bound", verifiedBounded);

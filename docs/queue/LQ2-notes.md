@@ -2812,6 +2812,15 @@ records remain untouched by this branch. The eventual fresh gate-run
 comment belongs on the ship file's first line, and the provisional marker
 is dropped only after that run, in its own final commit.
 
+### REV-LQ2-2 SHIP: requested comment clarifications
+
+Orchestrator receipt `20261203-073346-337-orchestrator-6154`, reviewing
+the annual law at 2b3680473; comments and notes only:
+
+- This section no longer caps the raw annual reading; its only remaining raw backstop is the unchanged whole-window .75pp timing bound above.
+- The chain requires above-floor postings, not continuing shortages, so an old shortage's slowly decaying premium still counts as price persistence (126 transitions over 82 premia in these short chains).
+- This global fixture can go red without a regression when a later model loses the shortages, and that batch must restate the check back to the raw annual law.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
