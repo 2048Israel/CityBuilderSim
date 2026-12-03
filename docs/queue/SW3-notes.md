@@ -2021,6 +2021,74 @@ by the clock); merge Main when UX14 ships. The full pick remains ALL
 After that dry run change only notes/ship, put gate-run on its first
 line, and drop the provisional marker last in its own commit only on
 completion/go. Nothing here is a ready verdict.
+## UX14 integration after the accepted 80
+
+Main `56ac9503d` (0.9.260, format/floor 68) is merged as
+`a111a4662`. Production merges automatically; four generated conflicts
+are retained and regenerated. CLAUDE changes only the interface count.
+The accepted 80 remains the immutable `130614d1d`/Main-259 snapshot;
+its baseline, raw files and score are not rewritten or rerun.
+
+The delegated review compares the actual merged sources against both
+Main and that accepted snapshot. The only accepted-to-merged Java delta
+is the 15 UX14 files; 32 native/fixture/collector/build blob identities
+are recorded in `target/sw3/ux14-static/`. Game, AutoBuilder, BuildAdvice,
+WorksValue, BuildingManager, BI, construction/water/NewUnit, DataSave,
+HistorySave, LongPlaytest, Ensemble/runner/scorer/resources/build remain
+unchanged. This source boundary preserves the accepted 80's relevance;
+it is not a newly measured trace-equality claim.
+
+GamePrefs' new wing/figure choices are window preferences with validated
+defaults, independent lists and detached replay copies through the
+existing preferences JSON/atomic-save path. Their production readers
+are BottomConsole and Frame; native decision/collector paths have no
+GamePrefs reference. No new native saved field or city-format bump is
+introduced. Drawing quick suggestions calls existing read APIs; a
+player click uses existing BuildScreen.placeRun. Borrow, buyback/call
+and rollover route through the existing guarded tickets/handlers/mode
+and cap setters. The changed callbacks choose redraw, navigation and
+width; no price, funding or payment law changes. Gauge limits bound
+pictures rather than model policy rates.
+
+InputRecorder and UserInterface now end their existing recorder/timer,
+toast/receipt/clock pumps when a scene/window is disposed. These UI
+lifetime boundaries are absent from the headless 80. FrameCheck's
+console-preference scenario and MoneyPagesCheck's expected-page changes
+have internal callers only; native setup and FrameCheck.box are kept.
+ConsoleBench/RendererBench observe separate scratch UI fixtures. Shared
+FrameBench.shut does change scene/root detachment and is used by
+MapHooksCheck. The selected native NewUnit/Read/Save/Kept/MapWait owners
+borrow none of these changed helpers.
+
+The fast call exits 0: reported compile 321 seconds including admission
+waiting, maps regenerated, Stale zero firm/224 soft. Initial memory is
+87.1509%, so no JVM starts there. The actual compiler admits at 79.7812%,
+Maps at 78.3060%, Stale at 78.5177%; the strict below-80 hook remains
+for each start. The static-only helper request admits at 84.5839% and
+its turn 16 ends normally without JVMs or edits. Raw compile, Stale,
+source/head and captured own PID records remain in
+`target/sw3/ux14-merge-fast*`. No other own run is active beside it.
+
+★ The forthcoming required ALL dry run will execute FrameCheck,
+UiSteadyCheck, MoneyPagesCheck and MapHooksCheck together, including the
+new console/prefs/action parity and changed frame-disposal helper.
+Retain these as owed UI integration coverage, with no separate pass
+claimed now. Main's UI owners already shipped, native/collector blobs
+and borrowed core fixtures are unchanged, and UI work has box priority;
+no additional core-17/Kept/NewUnit/Read/Save/pair or 80 repeat is justified
+solely by this merge. No assertion, fixture, tolerance, conservation or
+save law or known-red exemption changes.
+
+Regeneration has five changed generated files; strict date-only
+comparison restores one, retaining meaningful dials, harnesses,
+BuildingsTemplate's reader link and index changes. The complete diff
+and exact path are under `target/sw3/ux14-generated-before-date-filter.patch`
+and `target/sw3/ux14-final-date-paths.txt`; no generator is edited.
+Ship validation, pick and scratch publication pass: ALL 293,
+BuildingManager 141 readers, SW5-SW7 before UI, own exemptions empty.
+All parent jobs and helper turn 16 have ended. The marker remains
+provisional. The ALL dry go is still pending behind the UI work;
+03:30 is an estimate, not permission to start.
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
