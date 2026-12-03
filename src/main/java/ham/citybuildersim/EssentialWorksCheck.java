@@ -1105,24 +1105,38 @@ public final class EssentialWorksCheck {
                         g.getMonth(), firstShort, opening, nativeUnserved(g, dates.openBy(opening), opening), coalFirst, peak),
                 nativeUnserved(g, Map.of(), 0) == 0 && firstShort > 0 && opening < coalFirst && coalFirst <= peak
                         && nativeUnserved(g, dates.openBy(opening), opening) > 0 && dates.openBy(peak).getOrDefault(coal, 0L) == 1);
+        // SW4: completed units shrink a group's cap. Keep wind's physical usefulness explicit while checking the chosen bridge on its own dates.
+        double windLead = g.quoteBuild(wind, 1).months;
+        int windOpening = (int) Math.ceil(windLead - 1e-9);
+        double withWind = nativeUnserved(g, BuildAdvice.plus(dates.openBy(windOpening), wind, 1), windOpening);
+        check(String.format("one eligible Wind Farm closes the native shortage before coal: +%.3f, unserved %.9f, planner fill %.4f/native %.4f",
+                        windLead, withWind, BuildAdvice.staffing(wind, g.getPopulationManager().getJobFillRate()), u.plantFill(wind)),
+                bm.isTemplateKnown(wind) && BuildAdvice.unit(g, power, wind) > 0 && windLead < coalFirst
+                        && nativeUnserved(g, dates.openBy(windOpening), windOpening) > 0 && withWind == 0
+                        && Math.abs(BuildAdvice.staffing(wind, g.getPopulationManager().getJobFillRate()) - u.plantFill(wind)) < 1e-9);
+        check("the ordinary planner considers a wind option with positive fuel savings and net benefit",
+                BuildAdvice.spreads(g, g.getLandManager().getAvailableSqFt(), java.util.Set.of()).stream()
+                        .anyMatch(s -> s.template() == wind && s.saved() > 0 && s.net() > 0));
         BuildAdvice.Suggestion card = BuildAdvice.suggestFor(g, null, power, g.getCash(), g.getLandManager().getAvailableSqFt(), ab.getSlack());
-        double withWind = card == null ? Double.NaN
-                : nativeUnserved(g, BuildAdvice.plus(dates.openBy(opening), wind, card.count()), opening);
-        check(String.format("ordinary native wind plan closes before coal: %s %d at +%.1f; native unserved %.9f, planner fill %.4f/native %.4f",
-                        card == null ? "none" : card.template().getName(), card == null ? 0 : card.count(), card == null ? Double.NaN : card.lead(),
-                        withWind, BuildAdvice.staffing(wind, g.getPopulationManager().getJobFillRate()), u.plantFill(wind)),
-                card != null && card.template() == wind && card.closes() && card.lead() < coalFirst
-                        && withWind == 0
+        double chosenLead = card == null ? Double.NaN : g.quoteBuild(card.template(), card.count()).months;
+        boolean early = Double.isFinite(chosenLead) && chosenLead > 0 && chosenLead < coalFirst;
+        int chosenOpening = early ? (int) Math.ceil(chosenLead - 1e-9) : 0;
+        double withChosen = card == null || !early ? Double.NaN
+                : nativeUnserved(g, BuildAdvice.plus(dates.openBy(chosenOpening), card.template(), card.count()), chosenOpening);
+        check(String.format("the chosen ordinary bridge closes its own native opening before coal: %s %d at +%.3f, unserved %.9f",
+                        card == null ? "none" : card.template().getName(), card == null ? 0 : card.count(), chosenLead, withChosen),
+                card != null && early && Math.abs(card.lead() - chosenLead) < 1e-9 && card.closes() && withChosen == 0
                         && card.value().used() > 0 && card.value().avoided() > 0);
         ab.setOn(true, null);
         quietly(() -> ab.pass(g));
         AutoBuilder.Step order = step(g, power);
-        check("the automatic path orders the closing wind before the forecast shortage becomes physical (" + order + ")",
-                card != null && order != null && order.ordered() == card.count() && wind.getName().equals(order.building()));
+        check("the automatic path orders the same physically closing bridge (" + order + ")",
+                card != null && order != null && order.ordered() == card.count() && card.template().getName().equals(order.building()));
         Double due = ab.toState().pendingUntil.get(power.label());
-        double firstWind = bm.siteUnitMonths(wind, 1, g.getBuildingOutputAtEveryPost());
-        check("the earlier wind's native opening advances the saved pending deadline ahead of coal",
-                due != null && due <= g.getMonth() + Math.ceil(firstWind) && due < g.getMonth() + Math.ceil(coalFirst));
+        double firstChosen = card == null ? Double.NaN : bm.siteUnitMonths(card.template(), 1, g.getBuildingOutputAtEveryPost());
+        check("the chosen bridge's first opening advances the saved pending deadline ahead of coal",
+                due != null && Double.isFinite(firstChosen) && firstChosen > 0
+                        && due <= g.getMonth() + Math.ceil(firstChosen - 1e-9) && due < g.getMonth() + Math.ceil(coalFirst));
     }
 
     static void waterAtCap(Path root) {
@@ -1491,11 +1505,53 @@ public final class EssentialWorksCheck {
         };
     }
 
+    /** The first-work share at the quote, with no invented growth for a young, shrinking or housing-bound town (SW3). */
+    static void firstWorkOpening(Path root) {
+        out.println("--- the first-work share at opening: the trend, young towns and its housing bound (SW3) ---");
+        Game g = WaterStaffCheck.openingTown(root, "sw3-warrant");
+        BuildingsTemplate plant = WaterStaffCheck.plant(g);
+        BuildAdvice.Measure water = WaterStaffCheck.WATER;
+        double today = BuildAdvice.supplyDemand(g, water, Map.of())[1];
+        double threshold = BuildAdvice.FIRST_WORK_SHARE * BuildAdvice.built(g, water, plant);
+        double lead = g.quoteBuild(plant, 1).months;
+        BusinessInvestment trend = g.getBusinessInvestment();
+        long p = g.getPopulationManager().getPopulation();
+        check("fixture: demand below the share now and above it by the finite quote",
+                today < threshold && today * trend.growthFactor(lead) > threshold && Double.isFinite(lead) && lead > 0);
+        check("one observed interval is enough for an opening warrant", BuildAdvice.warranted(g, water));
+        java.util.List<java.util.List<Long>> histories = java.util.List.of(java.util.List.of(), java.util.List.of(p),
+                java.util.List.of(p, p), java.util.List.of(p * 2, p), java.util.List.of(0L, 0L));
+        for (java.util.List<Long> history : histories) {
+            trend.restorePopulationHistory(history);
+            check("no invented growth from history " + history, trend.growthFactor(lead) == 1 && !BuildAdvice.warranted(g, water));
+        }
+        long full = Math.round(trend.reachablePopulation());
+        trend.restorePopulationHistory(java.util.List.of(full / 2, full));
+        check("a rising trend cannot warrant demand beyond its housing", trend.growthFactor(lead) == 1 && !BuildAdvice.warranted(g, water));
+        trend.restorePopulationHistory(java.util.List.of(p / 2, p));
+        double bound = Math.max(1, trend.reachablePopulation() / p);
+        check("even a very long quote has finite growth, bounded by housing",
+                Double.isFinite(trend.growthFactor(Double.MAX_VALUE)) && trend.growthFactor(Double.MAX_VALUE) == bound);
+        double horizon = BusinessInvestment.horizonFor(lead);
+        long increase = Math.round(p * (threshold / today - 1) / (lead + horizon / 2));
+        trend.restorePopulationHistory(java.util.List.of(p - increase, p));
+        double quotedDemand = today * trend.growthFactor(lead), laterDemand = today * trend.growthFactor(lead + horizon);
+        check("fixture: demand crosses the share after the quote, within the advice's extra horizon",
+                quotedDemand < threshold && laterDemand > threshold);
+        double slack = g.getAutoBuilder().getSlack();
+        g.getAutoBuilder().setSlack(0, null);
+        check("the first-work warrant does not borrow the advice's extra horizon", !BuildAdvice.warranted(g, water));
+        g.getAutoBuilder().setSlack(1, null);
+        check("...or the player's slack", !BuildAdvice.warranted(g, water));
+        g.getAutoBuilder().setSlack(slack, null);
+    }
+
     public static void main(String[] args) throws Exception {
         Path root = TempDirs.create("essential-works");
         highways(root, true);
         highways(root, false);
         anticipateHighway(root);
+        firstWorkOpening(root);
         schoolsAndPolice(root);
         lostOutput(root);
         scarceCash(root);
