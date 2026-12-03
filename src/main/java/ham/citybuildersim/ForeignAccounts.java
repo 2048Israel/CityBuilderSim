@@ -2124,7 +2124,7 @@ public class ForeignAccounts {
        THE VAULT IN EIGHT (WN4, 2026-10-30; spec-nations 5.2-5.4)
 
        Jerus, D6: "Own prices, vault in 8". The vault is no longer one figure:
-       it keeps a BALANCE IN EACH OF THE EIGHT MONEYS the IMF's COFER names
+       it keeps a BALANCE IN EACH OF THE EIGHT MONEYS the vault supports
        (WorldMoneys.EIGHT: the US$, euro, yen, pound, yuan, the Canadian and
        Australian dollars and the Swiss franc), each in its own units, and
        the one US$ figure the vault was kept in since 2026-09-21 became their SUM at
@@ -2134,8 +2134,8 @@ public class ForeignAccounts {
        WHAT GOES IN, by the RESERVE MIX (D20, taken on Jerus's "do rec"): ALL_USD
        by default, so a city that never touches it plays exactly as before
        (every site's arithmetic on the US$ balance is what it was on the one
-       field, to the bit); MATCH_TRADE, the city's trade by money; WORLD_MIX,
-       COFER's shares; CHOSEN, eight shares the player sets. Every dollar that
+       field, to the bit); MATCH_TRADE, the city's trade by money; CHOSEN,
+       the shares the player sets. Every dollar that
        comes in goes in by the mix - the treasury's purchases, the strong edge's
        and a peg's buys - but the founders' dollars, which are dollars (Game
        names the US$). A money with no rate this month takes no share and its
@@ -2167,14 +2167,11 @@ public class ForeignAccounts {
        and gold can be the money that moved it most). Gold earns nothing: no
        central bank pays on it. It comes in only under CHOSEN, by the player's
        shares, and by a named purchase into "XAU"; ALL_USD never touches it,
-       and WORLD_MIX (COFER counts no gold) and MATCH_TRADE (no nation trades
-       in it) put nothing in it. It leaves largest-first with the rest. It
+       and MATCH_TRADE (no nation trades in it) puts nothing in it. It leaves
+       largest-first with the rest. It
        cannot anchor a peg: the anchor stays one of the eight. Saved: slots
        149-151, so an older save loads with no gold.
        ======================================================================= */
-
-    /** The share of the world's reserves each of the eight holds, IMF COFER 2026Q2 [R23], in WorldMoneys.EIGHT's order, normalised when used: the US$ 56.7%, euro 20.6%, yen 5.0%, pound 4.5%, yuan 2.1%, Canadian dollar 2.7%, Australian dollar 2.1%, franc 0.2% (est.: the study gives the four small ones together as about 9.5%). */
-    public static final double[] COFER_SHARES = {.567, .206, .050, .045, .021, .027, .021, .002};
 
     /** How many moneys the vault keeps a balance in: the eight and gold. */
     public static final int MONEYS = 9;
@@ -2214,9 +2211,9 @@ public class ForeignAccounts {
     /** Which of the vault's moneys a code is (the eight, "XAU" the ninth), or -1 for a code that is none of them (or null). */
     public static int moneyIndex(String code) { return code == null ? -1 : CODES.indexOf(code); }
 
-    /** Where a dollar that comes into the vault goes: ALL_USD, today's behaviour and the default; MATCH_TRADE, the city's trade by money; WORLD_MIX, COFER's shares; CHOSEN, the player's shares (the eight and gold). */
+    /** Where a dollar that comes into the vault goes: ALL_USD, the default; MATCH_TRADE, the city's trade by money; CHOSEN, the player's shares (the eight and gold). CRL2 removes the unlicensed COFER preset, without a substitute reserve table. */
     public enum Mix {
-        ALL_USD("All US$", ""), MATCH_TRADE("Match our trade", " in our trade's moneys"), WORLD_MIX("The world's mix", " in the world's mix"),
+        ALL_USD("All US$", ""), MATCH_TRADE("Match our trade", " in our trade's moneys"),
         CHOSEN("Choose", " in the chosen mix");
         /** The chip's words, and what a decision's line adds when a purchase went in by it ("" for the default). */
         public final String words, inWords;
@@ -2363,7 +2360,6 @@ public class ForeignAccounts {
         double[] w = new double[MONEYS];
         switch (mix) {
             case MATCH_TRADE -> System.arraycopy(tradeShares, 0, w, 0, MONEYS);
-            case WORLD_MIX -> System.arraycopy(COFER_SHARES, 0, w, 0, COFER_SHARES.length);   // COFER counts no gold: the ninth stays 0
             case CHOSEN -> System.arraycopy(chosen, 0, w, 0, MONEYS);
             default -> w[0] = 1;
         }
