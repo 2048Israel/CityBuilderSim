@@ -2669,6 +2669,22 @@ original source and baseline, not a new measurement of this merge.
 No heavy job starts: the explicit "SW3 re-dry go" still precedes the
 fresh box run, and the provisional marker remains.
 
+## Fresh ALL re-dry authorized
+
+The explicit go is `20261203-120141-788-orchestrator-1685` after
+HT1-H2's untagged Main `b04a86979`. Merge it before starting. Incoming
+native production is unchanged by this checks-only step. The two
+generated conflicts keep our side for the box's regeneration; the
+known-red registry takes current Main plus only the approved SW6 row,
+preserving HT1-H2's retirements and new OrderDoor key. No laptop JVM
+starts: the fresh launcher uses the box-only java/javac/mvn guards,
+clears inherited Windows Java options, and has a 7,200-second timeout
+with captured controller and timeout PIDs. The failed JA04NFzy run is
+not reused. The box performs the merged compile, ALL checks, indexes
+and Stale; no fresh local validation is claimed before it. This run's
+source/base hashes, client output and exit are captured separately as
+`target/sw3/re-all-dry-*` and `target/SW3-redry.txt`.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
