@@ -1,4 +1,4 @@
-# SectorFlow.java - 273 lines · 17 methods · 1 constants · model
+# SectorFlow.java - 277 lines · 17 methods · 3 constants · model
 
 `ham/citybuildersim/SectorFlow.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -39,39 +39,41 @@
 
 | line | section |
 |---:|---|
-| 160 | · · what went in |
-| 187 | · · what came out |
+| 164 | · · what went in |
+| 191 | · · what came out |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 100 | `SectorFlow.THROTTLES` | `{ "staffed", "power", "water", "roads", "well", "freight" }` | The six throttles in getOperatingRate()'s order, as the screen names them (the sixth, "freight", was "vans" until FR2). |
+| 98 | `SectorFlow.THROTTLES` | `{ "staffed", "power", "water", "roads", "well", "freight" }` | The six throttles in getOperatingRate()'s order, as the screen names them (the sixth, "freight", was "vans" until FR2). |
+| 101 | `SectorFlow.POWER_SOLD` | `"Power sold to the grid"` | The name of the row a works's power sold to the grid is drawn on (Sector.Statement.powerSold), by which the screen knows that row (FPA1's N1). |
+| 104 | `SectorFlow.POWER_SOLD_WORDS` | `"made by its own plant past its draw, sold to the grid at the tariff"` | What that row says under its money, as "billed: work, not a good" says what a work row is: the power, and who pays for it. |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 39 | 235 | **type** `public final class SectorFlow` | One business's month as a flow (0.7.30): what went in, what its plant made of it and what held the plant back, and what came out - each good's units off the month's production rows, its money off the statement, the pl... |
-| 57 | 9 | **type** `public record In(Good good, String name, double wanted, double fromCity, double imported, double onHand, do...` | One good or service that went in. |
-| 59 | 1 | `public boolean service()` _(in SectorFlow.In)_ |  |
-| 61 | 1 | `public double units()` _(in SectorFlow.In)_ | Units bought, home and abroad. |
-| 62 | 1 | `public double money()` _(in SectorFlow.In)_ |  |
-| 64 | 1 | `public double cityShare()` _(in SectorFlow.In)_ | The city's share of the units bought; NaN with none bought or not counted. |
-| 86 | 12 | **type** `public record Out(Good good, String name, double capacity, double made, double idled, double soldHome, doub...` | One good that came out, or a part of its revenue that is not a good. |
-| 89 | 1 | `public boolean work()` _(in SectorFlow.Out)_ |  |
-| 90 | 1 | `public double money()` _(in SectorFlow.Out)_ |  |
-| 92 | 1 | `public double intoStock()` _(in SectorFlow.Out)_ | Made and not sold or shipped this month: into the warehouse (0 when the month sold more than it made). |
-| 94 | 1 | `public double fromStock()` _(in SectorFlow.Out)_ | Sold or shipped beyond what was made: out of the warehouse (0 when it made more than it sold). |
-| 96 | 1 | `public boolean underwater()` _(in SectorFlow.Out)_ | Whether a unit costs more to make than the city pays for it. |
-| 114 | 11 | **type** `public record Plant(long standing, long onSite, long posts, double workers, double[] ratios, double[] casca...` | The plant. |
-| 116 | 1 | `public boolean none()` _(in SectorFlow.Plant)_ |  |
-| 118 | 6 | `public int lowest()` _(in SectorFlow.Plant)_ | The throttle that cuts most: the lowest ratio, the first of equals; -1 with nothing standing. |
-| 135 | 15 | **type** `public record Flow(Sector sector, List<In> inputs, List<Out> outputs, Plant plant, boolean counted, BuildCa...` | The flow. |
-| 138 | 5 | `public double inputsMoney()` _(in SectorFlow.Flow)_ | The money in, goods and services: the statement's inputs line. |
-| 144 | 5 | `public double revenueMoney()` _(in SectorFlow.Flow)_ | The money out, goods and work: the statement's revenue line. |
-| 151 | 1 | `private SectorFlow()` |  |
-| 153 | 82 | `public static Flow of(Game game, Sector sector)` |  |
-| 237 | 20 | `public static Plant plant(Sector sector)` | The plant alone (the Sectors list's cards and every page's RUNNING AT). |
-| 264 | 9 | `static double capacityNote(BuildCard.Note note, Good g)` | What a good the seller prices can serve, off the Build group's note: the shops' coverage for groceries, the counters' for a counter's trade, the kitchens' seats for meals; NaN for any other (homes are counted in doors... |
+| 39 | 239 | **type** `public final class SectorFlow` | One business's month as a flow (0.7.30): what went in, what its plant made of it and what held the plant back, and what came out - each good's units off the month's production rows, its money off the statement, the pl... |
+| 55 | 9 | **type** `public record In(Good good, String name, double wanted, double fromCity, double imported, double onHand, do...` | One good or service that went in. |
+| 57 | 1 | `public boolean service()` _(in SectorFlow.In)_ |  |
+| 59 | 1 | `public double units()` _(in SectorFlow.In)_ | Units bought, home and abroad. |
+| 60 | 1 | `public double money()` _(in SectorFlow.In)_ |  |
+| 62 | 1 | `public double cityShare()` _(in SectorFlow.In)_ | The city's share of the units bought; NaN with none bought or not counted. |
+| 84 | 12 | **type** `public record Out(Good good, String name, double capacity, double made, double idled, double soldHome, doub...` | One good that came out, or a part of its revenue that is not a good. |
+| 87 | 1 | `public boolean work()` _(in SectorFlow.Out)_ |  |
+| 88 | 1 | `public double money()` _(in SectorFlow.Out)_ |  |
+| 90 | 1 | `public double intoStock()` _(in SectorFlow.Out)_ | Made and not sold or shipped this month: into the warehouse (0 when the month sold more than it made). |
+| 92 | 1 | `public double fromStock()` _(in SectorFlow.Out)_ | Sold or shipped beyond what was made: out of the warehouse (0 when it made more than it sold). |
+| 94 | 1 | `public boolean underwater()` _(in SectorFlow.Out)_ | Whether a unit costs more to make than the city pays for it. |
+| 118 | 11 | **type** `public record Plant(long standing, long onSite, long posts, double workers, double[] ratios, double[] casca...` | The plant. |
+| 120 | 1 | `public boolean none()` _(in SectorFlow.Plant)_ |  |
+| 122 | 6 | `public int lowest()` _(in SectorFlow.Plant)_ | The throttle that cuts most: the lowest ratio, the first of equals; -1 with nothing standing. |
+| 139 | 15 | **type** `public record Flow(Sector sector, List<In> inputs, List<Out> outputs, Plant plant, boolean counted, BuildCa...` | The flow. |
+| 142 | 5 | `public double inputsMoney()` _(in SectorFlow.Flow)_ | The money in, goods and services: the statement's inputs line. |
+| 148 | 5 | `public double revenueMoney()` _(in SectorFlow.Flow)_ | The money out, goods and work: the statement's revenue line. |
+| 155 | 1 | `private SectorFlow()` |  |
+| 157 | 82 | `public static Flow of(Game game, Sector sector)` |  |
+| 241 | 20 | `public static Plant plant(Sector sector)` | The plant alone (the Sectors list's cards and every page's RUNNING AT). |
+| 268 | 9 | `static double capacityNote(BuildCard.Note note, Good g)` | What a good the seller prices can serve, off the Build group's note: the shops' coverage for groceries, the counters' for a counter's trade, the kitchens' seats for meals; NaN for any other (homes are counted in doors... |
 
