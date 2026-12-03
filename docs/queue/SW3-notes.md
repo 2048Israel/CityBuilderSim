@@ -1854,6 +1854,173 @@ remains explicitly owed in the ALL dry run. Keep the provisional
 marker and wait for the orchestrator's 80 go behind the UI work; the
 last specified baseline remains `docs/ensemble/0.9.255.md`. No 80,
 ensemble, dry run or gate has started.
+## Final 80: accepted hard 10/10, physical-water remainder retained
+
+The orchestrator's 00:53 go is run on the box alone as its heavy job.
+Main `621594042` is already merged; an explicit merge says up to date.
+The pushed clean model is `130614d1d`, version 0.9.259, and the fresh
+label is `SW3-final-130614d1d-20261203`. The box snapshots those classes
+once and runs all 16 seeds of AUTO2, ZERO_SLACK, ZERO_HOT, SHOCK and HIGH.
+JAVA_OPTS sets `ensemble.initial=true` and `ensemble.waterTrace=true`;
+Windows data overrides are unset. An ignored PATH guard rejects local
+Java/javac/Maven fallback before any local JVM could start. The actual
+snapshot records gatebox, OpenJDK 21.0.13, earth-2/world-1 under
+`/home/jerus/cbs/main/data/`. No second heavy run is started.
+
+All 80 runs finish their full horizons, none missing or short, in
+33.9 minutes; the canonical call exits 0. The raw scan independently
+confirms zero failed/unread money-audit rows and zero new findings in
+every policy. Canonical hard score is 10/10, total counted 23/25,
+with one vacuous and one retired criterion excluded. The 01:44 verdict
+mail is accepted by the orchestrator; both info FAILs are retained:
+
+| Criterion | Final | WM2 baseline | Witnessed failure condition |
+|---|---|---|---|
+| AUTO2 A2 | longest >10% yoy spell median 21 months, range 13-28 | displayed 18, range 12-35 (exact old median 18.5), also FAIL | Every current seed exceeds the strict <12-month bound; native windows/boundary rows retained |
+| SHOCK K2 | m720-840 annual inflation 3.044978%; paired excess -0.027554 percentage points | 2.411529%; -0.397027 points, PASS | Absolute median exceeds 3.00% by 0.044978 points; the <=1.00-point twin-excess condition passes |
+
+SHOCK's central sorted seeds are 4/8 at 2.994129/3.095827%; 8/16 exceed
+3%. These are native criterion causes, not an isolated attribution to
+one SW3 production decision. HIGH R2 improves FAIL to PASS, +0.52
+percentage points versus +0.35, against a +0.50 minimum. Retired H1 and
+the historical S1 'would fail' reading are not extra counted failures.
+★ Retain the info scores and their arithmetic without a model mend,
+threshold change, exception or queue row unsupported by a real defect.
+
+T1 passes: all 16 AUTO2 seeds reach 40,000 people, median m642 [508,747],
+against WM2 m640 [512,751]. Every T2 passes. AUTO2's final population
+median is 6,639,468 against 6,259,108; SHOCK/HIGH medians are 108,063/
+51,046 against 126,544/55,514. The README's lag rule and baseline history
+are read first. AUTO2 current/WM2 median population ratios at m480,
+600,720,960,1200 are .914/.926/.901/1.003/1.078, within the 1.5x weak-
+evidence band. Independent log SD/Welch t/df are retained, with no
+paired-seed causal claim or separately unauthorized control run.
+
+### Literal early observations
+
+Coverage verifies every expected normal month of all 80 runs, 80
+unplayed initial month-1 rows with audit explicitly unavailable, plus
+1,840 normal rows at months 2-24: 1,920 early source observations.
+There are no duplicate/missing keys. Each selected water sidecar has
+401 before rows (1-401) and 401 after rows (2-402), 802 per seed.
+The 162 raw CSV/initial/water hashes and both canonical score hashes
+are rechecked unchanged. No raw values are normalized or repaired.
+
+All initial populations are zero; m2 is 24/25 and m3 is 45/46, matching
+WM2 at those two months. Every final run first increments the cumulative
+automatic-order counter in m4, versus WM2 m10-12. In each policy,
+population differs on 331/368 available m2-24 seed-month rows and
+order count on 120/368. The five policies share their founding setup;
+these are not 80 independent replicates, and the cumulative counter
+alone does not name a Water order or its payment.
+
+Saved BI history/growth factor, the standing-plus-pending housing bound,
+projected opening demand and payment amounts are absent from this
+telemetry. Its observations do not reconstruct those missing states.
+The rate/bound law remains owned by the recorded firstWorkOpening
+fixtures and their red mutations; the 80 measures changed outcomes,
+not a second copied forecast formula. ★ Do not add a native rerun or
+backfill missing state from a month's end to embellish this account.
+
+### Paired words for seeds 9 and 15, from this same 80
+
+Important correction to the measurement's meaning: Ensemble.columns
+copies LongPlaytest.worksShares. In both exact snapshots (WM2
+`611c8b39e` and final `130614d1d`), it returns 1 when a work is not
+warranted and otherwise caps supply/demand at 1. Thus normal
+`served_water` is a warrant-masked reported share. WM2 has no physical,
+warrant, site, quote or held-word sidecar. Its hidden physical shortages
+cannot be recovered, and the older 0b/877 fixture evidence above is
+historical evidence on those models, not this WM2 comparison.
+
+The literal masked-short comparisons are WM2/final seed 9: 11/18 rows
+(WM2 m392-402); seed 15: 27/18 (WM2 m257-283). These are neither full
+physical shortage counts nor proof of physical improvement/worsening,
+because the warrant predicate itself changed. The final sidecars expose
+the physical data separately; all 1,604 live/settled served strings agree.
+
+| Same-80 town | Final physical-short months | No-site/unwarranted states | Site/first standing | Verified new Water order |
+|---|---|---|---|---|
+| ZERO_HOT 9 | 92, m132-223 | 74 distinct states: 133,135-136,138-140,142-209 | Site m213-223; standing/recovery m224 | Pass start 212, observed after 213, cumulative automatic counter +1 |
+| ZERO_HOT 15 | 18, m267-284 | 0 | Site m269-284; standing/recovery m285 | Pass start 268, observed after 269, cumulative automatic counter +1 |
+
+Before/after appearances describe the same month state; the 74 flags
+are not 148 separate months. An after-m step describes the pass at
+start m-1, not a new decision using its after-state debt/warrant. A
+positive counter delta is required to call ORDERED a newly placed
+order; stale steps when the auto-builder is off and repeated before/
+after words are not counted as extra payments. No cash amount is inferred.
+
+Seed 9 is held DEBT at starts 132,134,137,210,211 and CASH at 141.
+The pass-132 words quote borrowing $3.85M plus missing land to reach
+257% against 240%, even though its before/after existing-debt ratios
+are about 204.5%/199.3%. At 137 the bond is sold short, $952k of $4.42M;
+at 141 existing debt is 278% and free cash insufficient. Seed 15 start
+267 quotes 244% against 240% and is held DEBT. Full words and both
+states are retained, rather than treating an after-state ratio as the
+quote that actually held the pass.
+
+Observed pending-first/full-additional quotes at the order excerpts
+are 11.389106/23.682158 months for seed 9 and 34.189705/55.996059 for
+seed 15. Native standing transitions above are observations under
+changing output, not a duplicated constant-crew opening law. No on-site
+row loses its warrant in either trace. Seed 9's 92 physical-short states
+split into 74 unwarranted/no-site, seven warranted/no-site (132,134,137,
+141,210-212) and eleven warranted/on-site. Seed 15's 18 split into two
+warranted/no-site and sixteen on-site.
+
+### What the remaining 74 states establish, and what they do not
+
+Every one has standing/site zero, empty pending-first fields and a
+finite full quote, 11.581995-16.438076 months. Recorded demand is
+14,220.571429-15,162.682540. The exact selected catalog template is
+Water Treatment Plant id 10, nameplate production 60,000, so its 30%
+share is 18,000; recorded current demand is 23.700952-25.271138% of that
+nameplate. Resolved NewUnit output is not itself captured: this is a
+source-constrained inference (the unfitted 1,000-unit alternative's
+300 threshold would force a warrant at these demands), not a separate
+runtime capacity witness. The multiplier needed to reach 18,000 is
+1.187125-1.265772, a diagnostic rather than measured BI growth.
+
+The rule can deliberately leave a physically short town under the
+share when saved trend/opening demand do not cross it, including flat,
+shrinking, young or housing-bound cases. For these 74 actual states,
+the missing history, factor, bound and projected opening demand leave
+each input-level cause UNKNOWN. Population grows on many, so they are
+not all labelled flat or housing-bound. A finite quote or current
+shortage alone does not prove a false-negative growth warrant. The
+violating premise (opening demand >=share while false, or a live site
+losing its warrant) is not observed. ★ Keep these remaining physical
+states and uncertainty explicit; do not claim that all unwarranted
+shortages disappeared or that this proves every remaining state correct.
+Jerus's 30% share and the funding limits stay unchanged.
+
+### Kept evidence and next gate
+
+Raw/provenance/score/baseline: `target/ensemble/SW3-final-130614d1d-20261203/`;
+box source folder is the same label under
+`/home/jerus/cbs/tools/130614d1d6a0dbda68048bee354274770d5638c3/target/ensemble/`.
+The publication copy is `docs/ensemble/SW3.md`; only its heading/intro
+version uses `{next}`, with actual source snapshot/data provenance kept.
+The copied analysis dossier is
+`target/sw3/final-80-analysis/ensemble-results-1306/`, including criterion
+arithmetic/raw witnesses, coverage, all early rows, water-dossier,
+seed9-warrant-limits/source rows and the artifact hash manifest. WM2
+raw reference remains its exact `/home/jerus/cbs/tools/611c8b39edea6a2a8308a0b48ad2898199a3af14/target/ensemble/WM2`;
+no baseline native rerun is made. Prepared readers/source copies remain
+in the helper's `target/sw3/ensemble-prep/`. One no-argument Python prep
+launcher was stopped only by its verified own PID 41280; corrected
+synthetic validation and all final read-only Python/SSH jobs exit 0.
+No JVM, model/harness/scorer edit or extra heavy run is used for analysis.
+
+All helper turns and parent jobs have ended. The orchestrator accepts
+the 80 at hard 10/10 and retains both info FAILs. ALL dry go is still
+pending behind UX14's gate and UX24's dry run (about 03:30, not permission
+by the clock); merge Main when UX14 ships. The full pick remains ALL
+293 and must execute the explicitly owed MapHooks/TownGrid coverage.
+After that dry run change only notes/ship, put gate-run on its first
+line, and drop the provisional marker last in its own commit only on
+completion/go. Nothing here is a ready verdict.
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
