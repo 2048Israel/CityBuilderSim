@@ -145,18 +145,28 @@ committed). `CausesOfDeathCheck` went red on the merge: the 1921 adults stood
   +38.0% to +32.3% on 0.9.258): the care swing and 1900's pneumonia. In 1951
   they go from +29.9% to -9.6% (from +2.6% to +8.2% on 0.9.258). Queued, with
   both mains' figures, in LTC1.
-- **The 1921 adults on 0.9.267.** Their base is MED2's: 5.80 per 1,000 at T
-  1.932. Their illness (6.15) and 1900's causes (4.09) alone are 107% of the
-  table, so no base factor could put them on it. The control's were 4.03 and
-  3.62. The young bands moved the same way. They are named only (T exactly 1),
+- **The 1921 adults on 0.9.267: a known red, LTC1's** (REV-MED2's HOLD).
+  They stand at +68% against their 60%, the only cell past its bound. The
+  parts: the control's adults are +6.6% (base 2.52, illness 4.03, 1900's
+  causes 3.62, per 1,000). T on the control's base would give +31%, and MED2's
+  own base in this run (5.80 at T 1.932) +41%: either is inside 60%. The other
+  27 points are this run's adult illness (6.15) and 1900's causes (4.09) over
+  the control's. They alone are 107% of the table. On 0.9.258 the adults moved
+  only 5 points (+29.5% to +34.4%), less than T alone gives on this main's
+  control (+25), so the rest then ran below the control's. That is the default city's path, so the cell keeps
+  its bound and the red line is named in the ship file's known-reds, under
+  LTC1. The young bands moved the same way: they are named only (T exactly 1),
   yet the 1921 babies go from -15% to +38% on 0.9.267 where they went from +23%
-  to -17% on 0.9.258. That is the city's care, which the adults' deaths of age
-  move from one run to the next.
+  to -17% on 0.9.258.
 - **What it moves through the city.** The young bands' deaths also move,
   without T. They are the sick's and the childcare swing's, and these follow
-  the city's care. In 1921 and 1951 the MED2 city's young die less than the
-  control's: its care is less strained (more adults and seniors die). In 1981
-  they die more, and so do its elders. Across MED2's own probes the 1981 babies
+  the city's care, and which way they move is the main's. On 0.9.258 the MED2
+  city's young die less than the control's in 1921 and 1951 (its care less
+  strained, more adults and seniors dying) and more in 1981, with its elders.
+  On 0.9.267 it is the reverse in every year: they die more in 1921 (babies
+  -15% to +38%, children -4% to +48%) and 1951 (babies +66% to +106%, children
+  +64% to +132%), and less in 1981 (babies +854% to +363%, children +319% to
+  +15%), with its elders (+63.9% to +36.4%). Across MED2's own probes the 1981 babies
   run from +232% to +645% as the elders' knots change. That is the default
   city's care building in one run against the next, not a mortality of
   MED2's. The ensemble is what says whether it is systematic.
@@ -166,11 +176,12 @@ committed). `CausesOfDeathCheck` went red on the merge: the 1921 adults stood
   1951: 150%, 150%, 150%, 40%, 50%, 25%. 1981: 800%, 500%, 250%, 60%, 50%,
   100%. They are wide wherever the default city's care sets the error. They
   catch a history that blows up: the first probe's elders, +140% in 1921, fail
-  them. **Restated on 0.9.267** where its run came within 85% of a tolerance
-  or past it: 1921 children 75% (+48%), teens 200% (+143%) and adults 100%
-  (+68%); 1951 children 200% (+132%) and teens 200% (+132%). A blown-up
-  history still fails them: the adults' T at 3 in 1921 would put them past
-  100%.
+  them. They stand as set on 0.9.258. On 0.9.267 one cell is past its bound,
+  the 1921 adults (+68% against 60%): a known red, above. A first restatement
+  widened five cells; REV-MED2 held it: only that one was red, no teen or
+  child cell can see MED2 (the teens' base is about 4% of their rate, the
+  children's factor exactly 1, section 14), and "a blown-up history fails"
+  was arithmetic, not a mutation shown red.
 - **Left standing, queued (LTC1):** the elders over the 1921 table before
   MED2 (the care swing and 1900's pneumonia). The 1981 elders' error, which
   the city's elder care moves from main to main (the control -3.1% on 0.9.258,
@@ -342,8 +353,11 @@ The manual is not this batch's. For whoever writes its health page next:
 - On the merge with 0.9.267 (2026-12-03), `CausesOfDeathCheck` went red:
   the 1921 adults stood at +68% against a 60% tolerance, from the default
   city's own deaths (§2, "The same on 0.9.267"). The control was rerun on that
-  main, and five tolerances were restated with their figures. Rerun green
-  below.
+  main. Five tolerances were first widened (51afaf3bc). REV-MED2 held that,
+  so they are back at 0.9.258's bounds, and the one red line is a known red
+  under LTC1 in the ship file. `CausesOfDeathCheck` judged against that row
+  (`tools/known-reds.sh`): "known red only", exit 3, its one FAIL the 1921
+  adults' line.
 - The pick is ALL (`Game.java`): a dry run is owed. A review is needed
   (`DataSave.java`).
 - The ensemble: owed after the review's SHIP (REV-MED2, 32bd9eb35), against
