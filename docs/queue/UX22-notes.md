@@ -43,3 +43,14 @@ Order: the model, the save, then the screens (contract 4).
   pays from (the brief), not the close's loss (mockup 10). The fund block's "73% of it one company" has no getter and
   is not drawn. "4 pieces · coupon a month" and "rated AAA" (061's old tiles): the pieces are the owes blocks, the
   coupon on the band, the rating under YOUR RATE.
+- ★ **The position** (slice 2): one page, "Overview"; its head the cash, what is owed at face (carried in its note),
+  the net and the debt against output; cards Debt service, Who holds it, Your rate; "Debt service", "Home & abroad"
+  and "Your rate" still open it, scrolled to their card. The ten-year rate taken apart is docked in the panel. The
+  balance, the economy's shares, the owed chart, the curve, the real rates and the measures are drawn wide only, with
+  "Open wide" in the panel (the mockup's panel draws none of them). `creditBandCard` went (the built-up card repeats
+  its band). The market's path (`expectCard()`) is off the position, for the dials (slice 4).
+- **Assertions moved** (FinancesPanelCheck): the walk's `>= 14` pages is `>= FinancesBench.pagesWalked()` (three tabs
+  are cards); the old tabs' head figures (raw, by id) are the cards' figures as written (`row`, `under`, the card's
+  words), since a card's figure is words; "the first figure is the next twelve months" is the debt service card's
+  title and share; the position's `carried` head is `owed` at face with the carried under it; the `yourRate` and
+  `policyRate` heads leave the position (the rate is on Your rate's card; the dial goes to the dials).
