@@ -308,6 +308,9 @@ Taken into LE1 at the orchestrator's word, as commits after the reviewed `ee33ca
 - **`GoldStandardCheck`:**
   - The played foreign bill is checked at the opening locked rate.
   - The pure-window bill adds the increment on the 50 past due.
+- **`HomeMarketCheck`:** HO1's four month lines now sit before BWP1's past-due increment, which the
+  append-only vector puts last, so an HO1-era vector is the lines without those five. Found by
+  running it on the save delta (not in the earlier named run).
 
 ## Left for the orchestrator
 

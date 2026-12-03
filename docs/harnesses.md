@@ -2,7 +2,7 @@
 
 Generated 2026-12-03 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**295 harness files, 36,276 labelled assertions.** AllChecks runs 295 of them.
+**295 harness files, 36,282 labelled assertions.** AllChecks runs 295 of them.
 
 ## Which harnesses read which class
 
@@ -19540,851 +19540,851 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2188 the quote's resources count the projected owner households: the projected owners times the projected households
   - L2190 ...which are the source's owners, less the leavers
   - L2191 a quote's resources with no owners say none, and the two-argument record has none
-  - L2278 13. the bank's home book: inside the households' book, at their own weights, and carried
-  - L2286 the home mortgages are inside the households' book: it is the cards and both kinds
-  - L2288 ...the home book is the insured and the uninsured
-  - L2289 ...the insured part of it is the insured
-  - L2290 ...and the cards are the households' book less the home book
-  - L2291 getBook counts both kinds: what it is owed rises by the home mortgages
-  - L2292 the weighted book rises by RISK_UNINSURED_MORTGAGE of the uninsured
-  - L2294 ...and by RISK_INSURED_MORTGAGE (nothing) of the insured
-  - L2301 the weight table still foots to the weighted book with them in
-  - L2302 ...and its FAMILIES row is the households' book, home mortgages and all
-  - L2307 a negative home book is none
-  - L2309 a home book past the households' book is held to it, the insured first
-  - L2312 ...and the uninsured take only what the insured leave
-  - L2313 ...the insured at their own figure
-  - L2315 a refresh clears the home book, as it clears the insured mortgages
-  - L2325 fixture: the households owe on an insured kind and on two uninsured ones
-  - L2327 homeMortgageBalance(true) is the insured kinds' balance times their households, over the cells
-  - L2329 ...(false) the uninsured kinds', the same recipe and dwelling uninsured among them: the flag decides
-  - L2331 ...so the two are every home mortgage the cells hold
-  - L2333 a city of no owners owes nothing on homes
-  - L2343 an insured home mortgage costs the money for its term, running the bank and its capital at no weight
-  - L2346 an uninsured one adds the charge at RISK_UNINSURED_MORTGAGE and HOME_LOSS_RATE
-  - L2349 the insured rate is under the uninsured
-  - L2350 ...by the capital charge's difference and HOME_LOSS_RATE
-  - L2351 ...and a loan that is not insured pays the expected loss an insured one does not
-  - L2358 fixture: a bank inside its capital band, risk weights binding, lending, with plenty of funding
-  - L2362 the insured room is the funding room: it ties up no capital and the leverage requirement does not bind
-  - L2364 the uninsured room is the nearer of the funding, the capital at its weight and the growth cap
-  - L2366 ...it is the capital that binds it: under the funding room and the insured room
-  - L2368 ...in the band the growth cap is the nearer of the capital's terms, the room the project desk reads
-  - L2372 fixture: a bank well over its capital target, lending freely
-  - L2374 over its target the uninsured room is the room to the target the project desk reads, under the capital limit's
-  - L2376 ...which is nearer than what the capital limit alone allows, as the target is over the minimum
-  - L2377 ...and the insured room is still the funding room
-  - L2388 fixture: a bank whose funding room is the thousand it was built to leave
-  - L2389 fixture: ...with the capital for much more, no leverage binding and room to lend
-  - L2391 funding binds the insured loan: its room is the funding room
-  - L2392 ...and the uninsured loan's is the nearer of its three, never past the funding room
-  - L2393 ...so it is no more than the funding room
-  - L2400 fixture: a bank whose leverage requirement binds, in its band, the leverage room under its funding room
-  - L2402 while the leverage ratio binds an insured loan's room is the leverage room, as canFundMortgage() asks of a landlord's
-  - L2406 fixture: a bank under its minimum but standing, which lends only to keep its borrowers going
-  - L2409 under its minimum it lends no home mortgage of either kind
-  - L2412 fixture: a failed bank, in resolution
-  - L2413 in resolution it lends none of either kind
-  - L2421 a home mortgage lent takes its principal out of the bank's cash
-  - L2422 ...and is counted in getHomeLent(), whatever nothing or a negative sum did
-  - L2423 ...and not in the cards' flows
-  - L2426 ...and the book takes it: cash out, loan in, so no income and no change in equity
-  - L2433 a home mortgage's payment brings its principal and its interest in as cash
-  - L2434 ...the principal is counted in getHomeRepaid()
-  - L2435 ...the interest in getHomeInterest()
-  - L2436 ...and is income, as a card's interest is
-  - L2437 ...counted among what the families paid, so the interest by payer still sums to the whole
-  - L2439 ...and the principal is no part of the cards' repayments
-  - L2441 once the book has lost the principal, equity has moved by the interest and by nothing else
-  - L2450 an uninsured home loss leaves the cash where it was
-  - L2451 ...is the month's write-offs
-  - L2452 ...and getHomeWrittenOff()
-  - L2453 ...the provision charges it, the allowance unmoved
-  - L2454 ...so the allowance is as it was
-  - L2455 ...the month's profit falls by it
-  - L2456 ...the book has not lost it yet, so equity has not moved
-  - L2458 ...and when the book has, equity has fallen by the loss once, as the profit has
-  - L2459 ...which is the profit's fall, not twice it
-  - L2470 fixture: the families' allowance is set aside and larger than the loss
-  - L2472 a card's loss is drawn on the families' allowance
-  - L2473 ...a home mortgage's is not: it draws none of it
-  - L2474 ...so it reaches the statement the month it is written off
-  - L2481 an insured home loss is paid in cash by the city
-  - L2482 ...counted as an insurance claim
-  - L2483 ...no write-off, no provision, no profit
-  - L2486 ...and the book it loses at the refresh is replaced by the cash: equity does not move
-  - L2495 the month's lines carry the four on their end, in the order lent, repaid, interest, written off
-  - L2499 ...and a reloaded bank reads them back
-  - L2503 ...an older save's lines, without them, read none
-  - L2512 a redenomination scales the home book
-  - L2513 ...its insured part
-  - L2514 ...and the month's four lines
-  - L2517 the next month starts them from nothing
-  - L2522 a reset clears the home book and the loss
-  - L2528 the held books carry both parts
-  - L2534 ...and a bank they are restored over holds them again, and the households' book they are inside
-  - L2540 ...and through the save's JSON
-  - L2544 the constructor of the old components holds no home mortgage, and the same of the rest
-  - L2551 an old save's record, without the two, reads none and the rest as it was
-  - L2556 ...and restoring it leaves the bank with none
-  - L2625 14. Real Estate's side: the carry in parts, the homes it no longer owns, the mortgages it prepays, the homes it never sells for money
-  - L2635 fixture: the catalogue has residential templates of Real Estate's (
-  - L2652 fixture: its ground has a price and a tax rate, and no zone or slope prices it otherwise
-  - L2670 fixture: some template carries each part (repairs
-  - L2673 housingCarry() is the old expression to the bit, on every residential template
-  - L2674 ...and its five parts add to it to the bit, in its order
-  - L2676 the tax part is the property rate on the structure and its plot
-  - L2678 a template that is nothing carries nothing
-  - L2683 a provider that holds nothing moves no figure, to the bit: the roll, the bill, the sheet, the statement's ground
-  - L2686 ...nor one that answers nonsense (NaN, a negative share)
-  - L2695 fixture: the share is of something (
-  - L2696 a quarter of one template's homes: the roll falls by that quarter's structure and ground
-  - L2697 ...the property tax falls by the rate on it
-  - L2698 ...and propertyTaxOnHomesHeldElsewhere() is the tax that fell
-  - L2699 ...the bill chargePropertyTax() handed Real Estate is the lower one, and the policy preview's roll agrees
-  - L2701 ...the sheet's buildings fall by the quarter's structure
-  - L2702 ...its land by the quarter's ground
-  - L2703 ...and the assets the lender reads by both
-  - L2704 ...homesHeldElsewhereValue() is both
-  - L2705 ...the statement's ground in square feet falls by the quarter's
-  - L2706 ...and its materials by the quarter's
-  - L2707 ...the price it was valued at is as it was, and no other sector's figure moved
-  - L2715 a second template's share adds its own figure and no more
-  - L2716 ...to the tax at the same rate
-  - L2719 a share past one is the whole of the template's homes, no more
-  - L2721 with no provider again every figure is as it was, to the bit
-  - L2732 fixture: two mortgages of different sizes, a bullet loan, an interim loan and another sector's mortgage
-  - L2736 fixture: the sector's mortgages are those two
-  - L2739 an ask of
-  - L2750 a prepayment of two fifths pays what was asked
-  - L2751 ...pro rata: the small mortgage keeps three fifths
-  - L2752 ...and the large mortgage keeps three fifths
-  - L2753 ...the sector's mortgages fell by it
-  - L2754 ...and its whole debt by it and no more
-  - L2755 ...the bullet loan, the interim loan and another sector's mortgage are as they were, to the bit
-  - L2758 ...each mortgage keeps its insurance, its rate, its amortization and its term
-  - L2761 ...and its next payment is struck on what is left of it
-  - L2762 the sector's cash fell by exactly what was paid
-  - L2763 the month's repayments, which the bank settles, rose by exactly it
-  - L2764 ...and the sector's own
-  - L2765 ...and the mortgage principal the month repaid
-  - L2766 ...and the debt's kinds count it repaid as mortgage
-  - L2770 ...so the bank's settle takes exactly it: its cash rose by the sector's fall
-  - L2775 fixture: the landlord counted its places and owes, and nothing of it is a closed home's
-  - L2779 fixture: the landlord has homes of that class to sell (
-  - L2782 a sale takes the places out of the capacity the inventory counts for Real Estate (
-  - L2785 ...and the sold homes' share of what it owes is paid off its mortgages
-  - L2787 homesSold() moves the baseline the monthly count is made against by the places sold
-  - L2788 ...and nothing is stranded by a debt that was paid
-  - L2790 the next monthly count finds nothing more to move: the share is still nothing
-  - L2791 ...and its count is the inventory's
-  - L2797 an ask past what the mortgages owe pays what they owe
-  - L2798 ...they are paid off and closed, and the bullet loan, the interim loan and the stranger's mortgage are still there untouched
-  - L2802 ...and the cash that left is that, no more
-  - L2804 with no mortgage left, 0 and nothing moves
-  - L2812 fixture: a fifth of the debt is the closed homes'
-  - L2818 homes sold and their debt paid: what is stranded after is what was stranded before
-  - L2819 ...so the standing homes still carry their own debt
-  - L2820 ...where the count alone would have called the sold places closed, and stranded more than there was
-  - L2826 a sale with nothing prepaid strands the sold homes' debt, as the monthly count does
-  - L2829 a sale that pays off everything it owed leaves nothing stranded
-  - L2832 no places sold, no change
-  - L2843 HO1 changed this: the fixture that made the landlord's spare-capacity rule sell a home plans none (
-  - L2844 ...nor its distress rule (
-  - L2846 ...at once, unwired: no gate lets a home go (the landlord's rule, and the funnel Game.retire() asks)
-  - L2854 wired, no residential template may be retired by the landlord's rule
-  - L2855 ...no quantity of one is left to a rule that asks to limit it
-  - L2856 ...and the funnel every rule's decision goes through (Game.retire()) refuses every one
-  - L2859 ...so the spare-capacity rule plans none still (
-  - L2860 ...and the distress rule plans none (
-  - L2863 ...while a building that is not a home is as retirable as it was
-  - L2865 unwired again, the law holds: the landlord may sell no home
-  - L3083 ...and no cap rate is under MIN_CAP
-  - L3151 15. unit charges: each part of a structure's carry is charged once, to a home, a title, Real Estate or the bays that pay for it
-  - L3201 fixture: both kinds of recipe stand (
-  - L3203 every charge is a figure at or over nothing
-  - L3204 fixture: facilities stand that take in less than they cost (
-  - L3205 the tax of every home of a recipe adds to its structures' whole property tax: a title is assessed with its interest in the facility
-  - L3206 the fees and the owner costs add to the recipe's repairs, the manager's service with its sales tax, power and water, and the facility's carry over its receip...
-  - L3207 a house's heat is its power, an apartment's is nothing (it is inside its fee)
-  - L3208 the homes' charges and the bays' receipts add to the whole template's carry with the tax on the service, once: owners' + estate's + Real Estate's own = every...
-  - L3225 fixture: the roll's tax on the homes held elsewhere is a figure (
-  - L3226 the owners' tax, home by home, is what Real Estate's roll no longer pays
-  - L3233 16. V_L, the quote's step, and Real Estate's listing pace
-  - L3251 fixture: a freehold class to move
-  - L3258 a dearer ask raises V_L as the formula says
-  - L3259 ...and above the capital
-  - L3263 half the homes let: V_L is struck on half the rent
-  - L3264 ...and falls
-  - L3269 fixture: a dearer policy rate moves the lender's rate up (
-  - L3270 a policy rate two points above neutral: the cap rate passes PASS of the lender's rate move
-  - L3271 ...and V_L falls
-  - L3275 a cheaper policy rate moves V_L the same way
-  - L3276 ...up, as the lender's rate falls
-  - L3282 the quote opens at the class's capital
-  - L3283 at the anchor (quote = V_L = cost) Real Estate lists nothing
-  - L3284 ...the reserve is the home's value let, which is its cost
-  - L3288 fixture: rents at half, the home is worth less let than it costs (
-  - L3292 a class with none empty over the year: the reserve is what another home costs
-  - L3293 ...so at a quote over V_L and no more than its cost Real Estate lists nothing (it does not sell under the cost of the home it would put up after)
-  - L3297 ...nor at nine tenths of its cost
-  - L3301 over its cost by .4 of SELL_GAP: it lists SELL_PACE x its stock x .4, tenants' homes
-  - L3302 ...none vacant (every home is let)
-  - L3306 a class as empty as NATURAL_VACANCY over the year: the reserve is still the cost
-  - L3310 ...emptier than that by
-  - L3314 ...twice as empty and over (
-  - L3317 fixture: nine tenths of the cost is over that by more than SELL_GAP (
-  - L3320 ...so there, at nine tenths of its cost, it lists the full pace (a city with a lasting surplus sells under what a home costs to build)
-  - L3326 fixture: half the homes empty this month, V_L is under the cost (
-  - L3327 half the homes empty this month and none before: the reserve has not moved
-  - L3330 ...the month's end puts a VACANCY_LAG-th of it in the year's mean
-  - L3333 ...and the next month's end a VACANCY_LAG-th of what is left
-  - L3339 fixture: rents up by a fifth, the home is worth more let than it costs (
-  - L3340 ...and its value let is the reserve
-  - L3343 a quote over its cost and under its value let: Real Estate lists nothing
-  - L3346 ...over its value let by a quarter of SELL_GAP: a quarter of the pace
-  - L3351 a gap past SELL_GAP: the full pace
-  - L3355 never past its stock: of 0.001 homes vacant it lists the 0.001, not the pace
-  - L3356 ...and what it lists is in the inventory's listings
-  - L3364 homes offered and none sought: the quote steps EPS / QUOTE_LAG down
-  - L3371 fixture: Real Estate lists tenants' homes of the class (
-  - L3376 four times as many sought as offered: the quote steps up by that share of EPS / QUOTE_LAG
-  - L3377 ...no closing is a stale month, and the month's trade is none
-  - L3382 fixture: nothing is listed at a quote under V_L
-  - L3384 nothing offered and nothing sought, the quote under V_L: it leans to V_L by 1/QUOTE_LAG of the gap (it does not step down)
-  - L3385 ...so it rose, and is still under V_L
-  - L3392 17. one closing, Real Estate to a household cell: titles once, cash once, the premium financed, its debt prepaid first
-  - L3402 fixture: a freehold class stands with homes to sell
-  - L3407 fixture: it has a price (
-  - L3412 fixture: a working cell of households with savings
-  - L3418 fixture: the bank has room for the loan (
-  - L3421 fixture: Real Estate counted its places and owes on mortgages (
-  - L3430 the closing closed the homes asked
-  - L3431 titles: Real Estate holds them no more
-  - L3432 ...the households hold them
-  - L3433 ...and live in them: the occupancy followed the title, once
-  - L3434 the listing is left what was not sold
-  - L3435 the buyers paid the down payment and the closing tax from their savings, nothing of the premium
-  - L3436 the bank lent the loan, the base and the premium financed
-  - L3437 ...its cash fell by exactly that
-  - L3438 the treasury was paid the premium and the tax, once
-  - L3439 ...the month's flows say the same
-  - L3440 Real Estate was paid the price and prepaid the debt its sale released
-  - L3441 ...which is the sold titles' share of the capital its debt is secured on, of what it owed, from its mortgages
-  - L3442 ...the bank is repaid that at the settle: it is in the month's repayments
-  - L3443 ...and the mortgages fell by it
-  - L3444 homesSold() took the places out of the count the monthly count is made against
-  - L3445 ...and the debt that was paid strands nothing
-  - L3446 cash is conserved across savings, Real Estate, the bank, what the bank is owed back and the treasury, to the cent
-  - L3447 ...to the cent in the absolute
-  - L3449 the position is on the cell as an insured loan's
-  - L3452 ...homes
-  - L3453 ...basis is the price paid
-  - L3454 ...balance is the loan
-  - L3455 ...rate weight is the rate x the loan, at the bank's rate
-  - L3456 ...the payment is the level one over the amortization
-  - L3457 ...nothing behind, nothing owed
-  - L3459 the month's closings: Real Estate's, three homes at the price
-  - L3460 ...at their value
-  - L3461 ...Real Estate's proceeds and what it prepaid
-  - L3462 ...its gain is the price less the sold homes' book value, recorded and not revenue
-  - L3467 a buyer that is no cell is refused
-  - L3468 ...a down payment tier that is no tier
-  - L3469 ...no homes, and not a number of them
-  - L3470 ...more than the listing has left
-  - L3471 ...Real Estate's bid on its own listing
-  - L3473 ...a cell that cannot pay the down payment
-  - L3474 ...and none of it moved a title or a thousandth of cash
-  - L3482 the last homes of the class close (
-  - L3483 ...and a home more is refused, with nothing of Real Estate's left
-  - L3484 ...cash is conserved through it too
-  - L3485 ...every closing of the month is in the totals
-  - L3489 fixture: another freehold class to sell from
-  - L3499 fixture: a home releases more debt than it fetches (
-  - L3505 with no spare cash it can sell none: an ask of five is rationed to nothing
-  - L3507 ...and a sale is refused, with nothing moved
-  - L3509 with spare cash for two and a half homes' gap three are refused
-  - L3512 ...and an ask of five is rationed to the two and a half and closed
-  - L3513 ...Real Estate's cash is still at or over its three months' outgoings
-  - L3526 18. cohorts: an estate's, an outbound's and a default's homes, their claims in priority, and Real Estate buying them below V_L
-  - L3537 fixture: a freehold class stands
-  - L3543 fixture: two working cells
-  - L3553 an estate's homes: the households' titles fall by them
-  - L3554 ...the estate's titles rise by them
-  - L3555 ...and the households live in five fewer: the homes are vacated
-  - L3556 ...vacant
-  - L3558 the estate cohort is one row of its source cell
-  - L3560 ...with the position's own totals: homes, balance, interest owed, tax owed
-  - L3563 a second estate of the same cell and class is the same row, summed
-  - L3566 an outbound's homes go to the outbound title, with no cell, vacated
-  - L3577 a default: a ninth of the nine homes behind (DEFAULT_RATE) become a cohort of their cell, uninsured
-  - L3579 ...one home, its share of the loan and of the arrears
-  - L3580 ...vacated, on the outbound title, and the cell is shut out of credit
-  - L3589 accrual: the interest on the balance, a month of it, into what is owed on the loan
-  - L3590 ...the tax on every home
-  - L3591 ...the owner costs on every home
-  - L3592 ...a month older, nothing else moved, and no row made
-  - L3599 the estate lists everything it holds at the quote less the cut of its age's step
-  - L3606 fixture: the proceeds cover every claim (net
-  - L3611 the estate's homes sold to the buyers' cell
-  - L3612 the treasury was paid the property tax owed, the closing tax and the premium
-  - L3613 the bank was lent the loan and repaid the principal and the interest owed
-  - L3614 Real Estate was paid the costs owed, and no more (booked as upkeep sold: 4c1)
-  - L3615 the heirs were paid what was left
-  - L3616 ...the claims and the net add to the price
-  - L3618 ...no loss, none claimed from the treasury
-  - L3620 the row kept what the buyers did not take: homes
-  - L3621 ...the owed tax
-  - L3622 ...and the balance
-  - L3623 the estate's titles fell by the sale
-  - L3630 fixture: the outbound's loan is over its price (shortfall
-  - L3633 an insured shortfall: the treasury paid the bank's claim
-  - L3634 ...and the treasury's cash fell by it, net of the closing tax, the premium and the property tax it was paid
-  - L3636 ...the bank wrote nothing off
-  - L3637 ...recorded as insured, and nothing leaves the city of a sale that paid nothing over
-  - L3638 ...no net
-  - L3646 an uninsured shortfall: written off by the bank, no claim on the treasury
-  - L3647 ...the bank's write-off is the principal unpaid
-  - L3654 fixture: all but
-  - L3655 a remnant too little to sell is settled with the sale that left it: the loan is repaid or written off whole, to the bit of it
-  - L3657 ...the row is gone, and no title of the seller's stays without one
-  - L3664 fixture: a default that clears its loan has a surplus (
-  - L3666 the defaulting cell was paid its surplus into its savings
-  - L3672 an outbound's net leaves the city, a declared line
-  - L3673 ...and reaches no household's savings but the buyers' payment's: the city's savings fell by the buyers' cash
-  - L3681 a spare home is a row of its cell's own, on the outbound title
-  - L3683 fixture: it clears its loan (
-  - L3685 ...its sale pays what is left into that cell's savings
-  - L3686 ...on its own line, and no defaulter's (
-  - L3701 a millionth of a home sold but for less than a listing holds: Real Estate pays that remnant's price
-  - L3702 ...out of its own cash, the title with it
-  - L3704 ...the loan of the whole row is repaid and nothing written off
-  - L3713 a whole row's title goes whole (
-  - L3715 all of a row's homes sold but a rounding (
-  - L3724 ...and in a month's closings (
-  - L3737 fixture: an old cohort asks under V_L (
-  - L3743 with no cash above three months of its outgoings it buys nothing
-  - L3747 with spare cash for two and a half it buys two and a half, no more
-  - L3748 ...titles to Real Estate, from the estate's
-  - L3749 ...vacant, and its cash fell by the price paid, less the costs the claims paid back
-  - L3750 ...the cohort's row is the rest
-  - L3752 Real Estate does not bid on its own listing
-  - L3757 a flow of homes whose titles are short by a rounding owes its loan whole
-  - L3759 ...and one with no title at all is the bank's loss
-  - L3773 19. the common account: s from the first sale, the parking surplus drawn first, an unpaid fee the call, no owner no bill
-  - L3782 fixture: a common recipe stands with homes to sell
-  - L3790 before any sale there are no owners: no share, no account, none of the facility held in common
-  - L3793 the first sale closes
-  - L3794 s after it: the three homes' weights over the recipe's structures, Real Estate's unsold in the denominator
-  - L3795 ...the account was opened at it, and the facility's share is held in common at it
-  - L3798 a second sale adds its own weights: five homes
-  - L3799 ...in the account and in the facility
-  - L3802 two homes passing from the households to an estate move no share: both are not Real Estate's
-  - L3805 Real Estate buys the estate's two homes back
-  - L3806 ...and the share falls, down, to the three the households hold
-  - L3807 ...in the account and in the facility
-  - L3816 fixture: the owners' share of the building's common budget is a figure (
-  - L3820 a parking surplus of twice the due: the account's due is s x the homes' common budget
-  - L3821 ...it is paid at cost from the facility's cash first
-  - L3822 ...Real Estate was paid it
-  - L3823 ...none of the account's own cash was used, and nothing is owed
-  - L3824 ...the facility's cash stays its own, less only what paid the due
-  - L3826 ...and what is left in it pays next month's fee too: the owners are billed nothing (
-  - L3831 a surplus of a quarter and fees of half: the surplus is drawn first
-  - L3832 ...then the fees received
-  - L3833 ...and a quarter of the due is unpaid, owed to Real Estate
-  - L3834 ...Real Estate was paid the rest, at cost
-  - L3835 ...the facility's cash was drawn to nothing, and the account holds none
-  - L3837 the call is billed with the fees: the owners' fee is the due and the call over the owners' homes
-  - L3838 ...the unpaid fee is a receivable of the account: the fee rose
-  - L3842 fixture: a second common recipe with no owner
-  - L3846 a recipe with no owner has no share and no account, and the facility holds none in common
-  - L3851 ...the fee a buyer of its first home would be quoted is its weight of the building's budget and of what the facility costs over its receipts (
-  - L3853 ...and the settlement billed nobody for it (the only account paid is the first recipe's, at its callDue)
-  - L3907 20. the save, a redenomination, count scaling, and a month with no trade
-  - L3916 fixture: rows for classes, a cohort of each kind, an account and the month's flows (
-  - L3921 a snapshot restored is the snapshot, exactly
-  - L3924 ...and through the save's JSON and back
-  - L3925 a snapshot is a copy: what the market does after leaves it as it was
-  - L3929 restoring nothing is an empty market
-  - L3937 a saved fee or claim a hair under nothing (what a subtraction of two equal sums leaves) loads, and stays as it was saved
-  - L3943 refused: a fee under nothing
-  - L3946 refused: a quote that is not a number
-  - L3949 ...a negative count of stale months
-  - L3952 ...a share of empty homes under nothing
-  - L3955 ...or past the whole
-  - L3958 ...a class repeated
-  - L3961 ...a cohort of negative homes
-  - L3964 ...a cohort repeated
-  - L3967 ...an outbound cohort with a source cell
-  - L3970 ...an estate with no cell
-  - L3973 ...a common share past the whole
-  - L3976 ...an account repeated
-  - L3979 ...cash that is not finite
-  - L3982 ...a flow that is not a number
-  - L3985 ...a class with no dwelling
-  - L4013 redenominate(3): the quotes, prices and charges are three times, the counts and stale months are not
-  - L4014 ...a cohort's basis, loan and arrears are three times, its homes and age are not
-  - L4015 ...an account's cash and call are three times, its share is not
-  - L4016 ...the flows' money is three times, the counts of homes are not
-  - L4022 fixture: a class traded last month (
-  - L4024 a class that traded has no stale month
-  - L4028 a month with no household buyer: no trade, one stale month
-  - L4029 ...the last price kept
-  - L4030 ...and the month's closings are none
-  - L4045 x1000 counts: every flow is a thousand times but the debt prepaid, which is the city's own and not scaled by the fixture (
-  - L4046 ...with the same number of class, cohort and account rows (
-  - L4054 ...and each cohort's homes and arrears a thousand times
-  - L4170 21. a tenant group buys the home it rents (titles occupied, no vacancy consumed); a group the cash test refuses keeps renting
-  - L4184 fixture: the cell rents homes (
-  - L4197 the cell looks to buy: it is a search
-  - L4201 seekers: BUY_PACE / 12 of the gap, the wanted share of its stage less no owners
-  - L4202 ...the tenants of its largest class are that class's share of the cell's leases
-  - L4203 ...the households without a lease are a group apart (
-  - L4208 a cell grown past its leases: its unhoused are their own group, in the cell's share
-  - L4211 the mean household's take-home is the cell's
-  - L4212 ...its savings mean is the cell's savings per household
-  - L4213 ...its spreads are CellSpread.SAVINGS_SIGMA and HomeLoan.INCOME_SIGMA
-  - L4214 ...its gross is no less than its take-home, its essentials and other debt nothing
-  - L4217 essentials: the food basket and the fixed bills taken before the rent (40 + 25)
-  - L4218 other debt: the card's minimum and the student loan's instalment and interest (12 + 3 + 1)
-  - L4225 fixture: the class they rent is suitable for the cell's own demand
-  - L4243 fixture: the group qualifies (
-  - L4244 the group asks for the home it rents: its seekers times the regions' mass that can afford it
-  - L4245 ...at the down payment tier each region reaches, and the cell's other groups ask for none of a tenants' home
-  - L4251 closed: the households hold the homes
-  - L4252 ...and live in them (the occupancy moves with the title)
-  - L4253 ...Real Estate holds that many fewer
-  - L4254 ...and has that many fewer let
-  - L4255 ...and no vacancy was consumed: its vacant homes of the class are what they were
-  - L4256 the cell's owners are the homes bought
-  - L4257 ...paid for from its savings: the down payments and the closing tax
-  - L4258 the month's closings are those homes
-  - L4259 the listing is left what was not bought
-  - L4263 fixture: a class with a common fee stands
-  - L4270 fixture: its home pays a fee (
-  - L4276 fixture: GDS and TDS pass, and the cash test would pass counting half the fee (
-  - L4277 ...but the cash test with the whole fee needs
-  - L4279 so the tenant group keeps renting: it asks for nothing
-  - L4281 ...a hair over the full fee's line it buys all its seekers, at the 20% tier
-  - L4287 22. an outside buyer consumes a vacant listing and not a tenant's home; no second home; a shut-out share seeks nothing
-  - L4296 fixture: a freehold class with twenty vacant homes
-  - L4313 fixture: the cell searches (
-  - L4315 a quarter of the cell shut out of credit: three quarters of the seekers
-  - L4317 ...all of it shut out: the cell seeks nothing and is no search
-  - L4330 students, orphans, prisoners, the unemployed and the owners of firms (
-  - L4334 a retired cell with money is a search
-  - L4335 ...and wants HomeMarket.WANT_RETIRED of its households
-  - L4352 thirty months of buying: the cell's owners grow, and never pass the wanted share (
-  - L4355 fixture: the cell owns exactly its wanted share
-  - L4356 a cell at its wanted share seeks no second home: it is no search
-  - L4358 ...nor one over it (
-  - L4365 a tenant of another class asks for none of a tenants' home
-  - L4366 ...nor does a household with no home of its own
-  - L4367 ...its own tenants ask for it, all of them
-  - L4368 a vacant home is for anyone: the other class's tenants ask for it
-  - L4369 ...the households with no home
-  - L4370 ...and the class's own tenants
-  - L4376 fixture: both groups buy the home at the 5% tier (six homes)
-  - L4379 closed: a vacant home bought is a vacancy consumed
-  - L4380 ...Real Estate holds that many fewer, and has no home more or less let
-  - L4381 ...(let)
-  - L4382 ...and the buyers live in them
-  - L4394 23. the qualifying thresholds from both sides: savings by tier, GDS, TDS and the cash test, then a live cell's masses at the line
-  - L4399 fixture: a class with homes to sell
-  - L4416 savings a hair under
-  - L4417 ...and a hair over it buys at the tier
-  - L4426 fixture: gross a hair under the GDS line fails GDS alone (
-  - L4427 GDS: a hair under the line none buys, a hair over it all do, at the 20% tier
-  - L4431 fixture: gross a hair under the TDS line, with other debt, fails TDS and passes GDS (
-  - L4432 TDS: a hair under the line none buys, a hair over it all do
-  - L4436 fixture: take-home a hair under the cash test's line fails the cash test alone (
-  - L4437 the cash test: a hair under the line none buys, a hair over it all do
-  - L4456 a live cell's purchases are the kernel's masses: savings a hair under and over the 5% tier's need (
-  - L4457 ...it moves by no more than a hair, and the more the savings the more it buys
-  - L4458 ...income a hair under and over the line (
-  - L4469 the cell's purchases are its seekers times the kernel's regions' mass (
-  - L4505 24. the bank's room and Real Estate's funding stop closings and only those; the quote rises on unmet demand, falls with unsold asks, and keeps its price in a...
-  - L4508 fixture: two cells ask for the same listing, at the 5% tier (insured) and the 20% tier (not)
-  - L4513 fixture: with room to lend, insured and not (
-  - L4514 with room, both cells' asks close: the insured five
-  - L4515 ...and the uninsured five
-  - L4516 ...ten vacant homes consumed
-  - L4519 fixture: no room for an uninsured loan, room for an insured (
-  - L4520 uninsured room 0: the insured cell's five close
-  - L4521 ...and the uninsured cell's ask stops: it owns none
-  - L4522 ...only five vacant homes were consumed
-  - L4525 fixture: the bank has no room at all (
-  - L4526 room 0: nothing closes, nothing is consumed and neither cell owns a home
-  - L4537 fixture: a freehold class to sell from
-  - L4549 fixture: a home releases more debt than it fetches (
-  - L4555 fixture: twelve homes are asked for
-  - L4558 Real Estate can fund two and a half of them: that is what closes
-  - L4559 ...and its cash is still at or over its three months' outgoings
-  - L4569 fixture: a freehold class with vacant homes and no tenant
-  - L4581 fixture: Real Estate lists the class's vacant homes (
-  - L4587 fixture: a thousand funded households ask for what a few listed homes can give
-  - L4592 fixture: the quote is over V_L, so it leans on the pressure alone
-  - L4593 unmet funded demand: the quote steps up by EPS / QUOTE_LAG of the pressure, (wanted - offered) over the most of wanted, offered and SELL_PACE of the class's ...
-  - L4594 ...and the month traded: the price is the quote it asked and the stale months none
-  - L4603 fixture: no household in the city has the income to look (
-  - L4605 unsold asks and nobody looking: the quote steps EPS / QUOTE_LAG of the pressure down, the asks over the most of them and SELL_PACE of the class's homes
-  - L4606 ...and the asks were under that month's turnover or over it as the fixture meant (the pressure is
-  - L4607 a month with no trade keeps the last price and counts a stale month
-  - L4626 25. equivalence and scaling: two identical cells buy what one of their sum buys, in any order; a thousand times the households is a thousand times the purcha...
-  - L4632 fixture: three classes stand
-  - L4652 fixture: the households buy something, short of what is listed, from more than one listing (
-  - L4654 two identical cells buy what one cell of their sum does, by listing and by tier
-  - L4655 ...in twice the rows, one set each
-  - L4657 ...and in any order of the cells
-  - L4662 ...and of the listings (the same homes bought)
-  - L4669 x1000: a thousand times the purchases by listing and tier
-  - L4673 ...in the same rows (
-  - L4691 fixture: six classes stand, three lots each and a seventh lot of one: more offers than MAX_CONSIDERED, and not more than MAX_LOTS of a class (
-  - L4719 with nineteen suitable offers of six classes a group weighs MAX_CONSIDERED of them (the most it weighed:
-  - L4720 ...and its cheapest real offer is always one of them: households that can afford only it buy it, whichever class it is of
-  - L4721 ...with the shadows of the city's other classes beside the listings it weighs MAX_CONSIDERED homes for sale and MAX_SHADOWS shadows besides, and still buys t...
-  - L4799 fixture: spare homes sold short,
-  - L4801 ...their own savings pay what they reach, theirs and no other's of the cell
-  - L4802 ...and the rest is owed still, all of it (
-  - L4805 ...on a home that is gone, the loan's part on the month's contract
-  - L4808 ...nobody's loss: no claim on the treasury, nothing written off, nothing of the rest forgiven
-  - L4813 ...the arrears the price did not reach are arrears still, behind
-  - L4814 ...as many behind as sold
-  - L4816 ...the row is gone
-  - L4817 ...no figure below nothing
-  - L4835 a cell the city has not, as a save could name: its people are the city's, by the grown-ups (
-  - L4836 an emptied cell of a row nobody is in: its people are the city's; of a city nobody is in, nowhere
-  - L4861 fixture: the cell is empty and its row is not; its people are the row's, by the grown-ups
-  - L4869 what is short of an emptied cell's sale its row pays and owes (
-  - L4871 what an emptied cell's sale leaves is its row's (
-  - L4872 ...and nothing is lost of it
-  - L4897 26. the month, live: owners pay their bills, the books balance every month, and a starved cell defaults
-  - L4920 fixture: the market has struck its quotes by the second month (
-  - L4924 fixture: a working cell has households to buy
-  - L4963 purchases happened: households came to own homes (
-  - L4964 ...the bills were billed and paid (
-  - L4966 the titles households hold equal the cells' positions' homes times their households, in every class, every month, to the gap the village's own earlier months...
-  - L4967 every month the owners' bills were paid or unpaid, nothing else (billed = paid + unpaid)
-  - L4968 ...the bank received exactly the principal and interest the households paid and a sale's claims, and lent what was advanced
-  - L4969 ...the common accounts received exactly the fees paid, and Real Estate booked at least the costs (and the accounts' payments) as upkeep sold
-  - L4970 ...no cell has more owners than households, or a saving that is not finite
-  - L4973 a group weighs at most MAX_CONSIDERED homes for sale and MAX_SHADOWS shadows in every month of the live city (the most it met:
-  - L4990 a cell's spare homes (
-  - L5011 a spare home sold short in the live months (
-  - L5012 ...and the bank's book is what the households and the sellers owe, as it was (
-  - L5016 fixture: a cell owns homes to starve (
-  - L5056 the starved cell's unpaid bills were real (
-  - L5058 ...so the cell fell behind on its homes and owed on its loan
-  - L5059 ...every month paid + unpaid was the whole bill, and the unfunded line never went below nothing
-  - L5060 ...and its homes defaulted into a DEFAULT cohort, then sold or held (a cohort of
-  - L5061 ...the titles and the positions still agree (to that gap), and no cell owns more than its households
-  - L5062 ...the people are conserved: the cell kept its households through the defaults (
-  - L5065 ...and the last month's audit was exact (residual
-  - L5067 the budget has what the owners paid, every month of it: the property tax, the closing tax, the premiums and the claims (
-  - L5069 ...with something on each of them (bills
-  - L5075 the preview of the property tax has the owners' homes (
-  - L5077 ...and foots: nothing between the budget and the cash but the journal's other lines (
-  - L5086 the lines are saved and read back, and an older save's are nothing
-  - L5090 ...and are money
-  - L5092 ...that a new city has none of
-  - L5133 the city saves (
-  - L5166 27. owners and the renters' clearing: a buyer's rent ends, the titles hold, owners are housed, owners park
-  - L5175 fixture: the twins start the same (leased
-  - L5183 fixture: the rich cell's households bought homes (
-  - L5191 after the clearing no cell's leases exceed its renting households (the demand count, owners out), in any cell
-  - L5192 a buyer's rent ends with the month it bought: the rich cell's leased households fall by what it bought (A
-  - L5194 ...and next month's rent bills fall by the buyers' rent (A
-  - L5196 ...and Real Estate's homes leased fall by what the households bought and left (A
-  - L5201 the homes the tenants left stand vacant and lettable again: Real Estate's vacant doors after the buyers are what they were without them (A
-  - L5204 owners count as housed: nobody is unhoused for owning (still unplaced A
-  - L5207 the migration gate counts the owners' own doors: the doors the households have of their own are the same in both twins (A
-  - L5216 fixture: a class with no bay of its own whose pool has bays to let, and a vacant home of it
-  - L5237 owners are demand rows of the bays, one household to a home: their rows hold every home owned (
-  - L5241 ...each cell's rows its own homes (
-  - L5242 ...each row's cars are the home's own private and included bays used and the rest asked of the pool
-  - L5252 an owner cohort's bays are let at the ask and billed like a renter's, in its cell's bill (billFor):
-  - L5267 every month over twelve: Real Estate's occupied homes within what it owns, the households' homes lived in, none in an estate's or a leaver's (worst breach
-  - L5268 ...and the owners' bills were paid or unpaid, nothing else
-  - L5269 ...and the city holds owners at the end (
-  - L5275 28. save and load, live: the same city reloaded plays the next month identically
-  - L5282 fixture: a common class has a vacant home to make an estate's
-  - L5286 fixture: the city has households owning homes and common accounts to save (
-  - L5288 the month's captures are consumed: nothing waits in the estate or the outbound capture at the press, so a save cannot fall between
-  - L5292 the market's snapshot reloads exactly: classes (quotes, last trades, staleness, listings, struck charges), cohorts, accounts, the month's flows
-  - L5294 ...and the cells' positions per household, exactly
-  - L5296 ...and the titles
-  - L5297 ...and the bank's home book
-  - L5298 ...and the rest of the housing: the leases and the bays
-  - L5305 the next month the market stands the same in every figure: its quotes, listings and charges
-  - L5306 ...its seller cohorts, accounts and the month's flows
-  - L5308 ...the positions
-  - L5309 ...the titles
-  - L5312 ...the owners' bills of the month, cell by cell, the paid and the unpaid (billed
-  - L5313 ...the first allocation of the bays
-  - L5314 ...the housing market's leases
-  - L5315 ...and the bank's home flows
-  - L5319 ...and the month after that, the next owner bill included
-  - L5458 29. the market's cost: cohorts sell in lots, a month's closings are applied in aggregate and agree with closing them one by one
-  - L5463 the asking age steps by COHORT_AGE_STEP months and stops at COHORT_AGE_CAP:
-  - L5469 a cohort asks the quote less COHORT_CUT of its stepped age, never under COHORT_FLOOR
-  - L5503 fixture: the city holds
-  - L5504 a class lists at most
-  - L5506 ...fewer lots than cohorts in every class that has six or more (
-  - L5507 every cohort is in exactly one lot, of its own kind and class
-  - L5508 ...a lot asks the quote at its cohorts' stepped age, and holds the sum of their homes
-  - L5509 ...and the lots sell what the cohorts hold: every home, once
-  - L5523 fixture: cells search (
-  - L5525 the requests and the sets of homes they are by are the same over the lots and over the cohorts (
-  - L5532 ...and each cell buys the same of each class, tier and seller kind (
-  - L5551 fixture: some ask is for a vacant home of Real Estate's
-  - L5554 fixture: the starved cell's refusals closed fewer asks (
-  - L5555 ...and so did the vacancy that was gone (
-  - L5564 the month's closings are counted:
-  - L5566 each cohort that sold was settled once in the month (
-  - L5567 the title moves are at most one per class, seller kind and occupancy, and the positions at most one per cell, class and insurance
-  - L5570 the search met
-  - L5571 a class still lists at most
-  - L5618 30. the quote waits at the lender's value: a class nobody can afford does not decay to nothing, a class Real Estate does not list still registers funded dema...
-  - L5622 pressure: ten turnovers sought and nothing offered is full pressure up
-  - L5623 ...ten turnovers offered and nothing sought is full pressure down
-  - L5624 ...a turnover sought and nothing offered, the edge: still full
-  - L5625 ...a turnover offered and nothing sought, the edge: still full
-  - L5626 ...as much sought as offered is none
-  - L5627 ...three turnovers sought of one offered: two thirds, over the larger
-  - L5628 ...a quarter of a turnover sought: a quarter, over the turnover, not over itself
-  - L5629 ...half a turnover offered: a half down, over the turnover, not over itself
-  - L5630 ...nothing sought, nothing offered: none, even in a class of no homes (a denominator of nothing is not a quotient)
-  - L5631 ...a figure past what the denominator holds is cut at 1 (a negative offer)
-  - L5632 ...and at -1 (a negative demand)
-  - L5636 leans: under V_L with no pressure, to V_L
-  - L5637 ...at V_L with no pressure, it holds
-  - L5638 ...over V_L with no pressure, it holds
-  - L5639 ...full pressure up under V_L: EPS up from where it is, none of the way to V_L
-  - L5640 ...full pressure down under V_L: EPS down from where it is
-  - L5641 ...half the pressure up under V_L: half the way to V_L, then half of EPS
-  - L5642 ...half the pressure down under V_L
-  - L5643 ...over V_L the pressure is all there is: up
-  - L5644 ...and down
-  - L5645 ...at V_L exactly the quote is not under it: the pressure alone
-  - L5646 ...a V_L of nothing holds the quote (there is nothing to wait for)
-  - L5647 ...and moves it by the pressure alone
-  - L5648 ...a quote of nothing comes up to V_L
-  - L5649 ...continuous at V_L: a hair under it with no pressure is V_L
-  - L5657 fixture: a freehold class of Real Estate's, standing
-  - L5662 fixture: its V_L is a price (
-  - L5680 fixture: the quote started under V_L (
-  - L5681 a hundred months with nobody able to pay: the quote is never under the least of where it began and V_L, less a billionth
-  - L5682 ...it only rises, and never overshoots V_L
-  - L5683 ...and it has come to V_L, from below, after 100 months (the gap shrinks by 1/QUOTE_LAG a month)
-  - L5684 ...the gap left is (1 - 1/QUOTE_LAG)^100 of what it was
-  - L5694 a quote AT V_L lists nothing, with nobody asking it holds, to the bit, for a year
-  - L5705 fixture: Real Estate holds none of the class (
-  - L5706 a quote OVER V_L with no home of Real Estate's to list, nothing sought: it holds for a year
-  - L5707 ...and where it holds none the year's mean of its empty homes stands as it was, a number (
-  - L5714 fixture: a freehold class of Real Estate's, standing
-  - L5719 fixture: its V_L is a price and the pressure of a thousand households is full (
-  - L5741 a thousand funded households look for a class Real Estate does not list: nothing is listed, nothing is bought (a shadow offers no home)
-  - L5742 ...the demand is read: each month the quote steps up by EPS / QUOTE_LAG of the full pressure, more than the lean to V_L alone (
-  - L5743 ...the class comes to market in the month after its quote passes what Real Estate would take, V_L here (
-  - L5749 fixture: rents at half, the home is worth less let (
-  - L5750 ...and what Real Estate would take is its cost
-  - L5758 fixture: households whose savings buy at .97 of the cost and not at the cost (
-  - L5764 a thousand households that could pay the quote and not the cost: the quote holds, nothing listed (nobody would sell to them)
-  - L5779 ...and a thousand that could pay the cost move it up, month by month, and the class comes to market once its quote is over its cost and not before (month
-  - L5785 fixture: a second class of Real Estate's, to hold and not list
-  - L5793 a listed class and an unlisted one beside it: the households buy exactly what is listed (20), nothing from the shadow
-  - L5794 ...every purchase is of a real listing (
-  - L5801 fixture: a freehold class
-  - L5817 fixture:
-  - L5818 a class is weighed at its MAX_LOTS cheapest lots (
-  - L5819 ...those are the cheapest ones, wherever they stand in the list: each sold out, the dearer ones not touched
-  - L5827 ...and households whose savings reach only the cheapest lot buy it, the last of
-  - L5840 31. Real Estate's cash flow statement explains the homes: what the households paid it and what it paid the sellers who must, over sixty-six months of a city ...
-  - L5886 fixture: the households bought from Real Estate in at least three of the months and Real Estate bought from the sellers who must in at least one
-  - L5887 every loan a closing made is on its month's contract: what each position owes and pays is the sum of its contracts', and a home that owes nothing is on none (
-  - L5888 every sector's cash flow statement explained its till in every month (the first that did not:
-  - L5889 ...the books carry the month's homes sold and bought as the market struck them (
-  - L5890 ...and without those two lines the months that traded are out of the books' reach (
-  - L5893 the statement's two lines are the books' (homes sold
-  - L5895 ...and the sections and the cash at the start are the cash at the end, with nothing not accounted for
-  - L5903 32. a home waiting for a buyer still owes its loan, and the bank's book carries it: forty-eight months of sellers no one pays, and no month of its equity une...
-  - L5937 fixture: the households' homes waited for a buyer with a loan owed on them in at least three months (
-  - L5938 the bank's home book is the owners' loans and the loans on homes waiting, every month (off in
-  - L5939 ...and its equity is its paid-in, retained and preferred parts in every month: no loan left it when a family died or left, and none came back unexplained (
-  - L5940 ...a book without the homes waiting would leave those months out by the loans on them (
-  - L5941 fixture: the owners reimbursed Real Estate's costs in at least a year of months (
-  - L5942 ...bills it had paid for them, in as many (
-  - L5943 ...and no sales tax is charged on the bills it paid for them, and it is on its own service and on what it lets and sells besides (off in
-  - L5949 33. a home a family owns is not the landlords' to sell to the city: a buy-out reaches the structures Real Estate still holds whole, is refused with its words...
-  - L5963 fixture: families own homes in a kind of building whose other structures are the landlords' whole (
-  - L5970 fixture: pulling down every one that stands would take a family's home (
-  - L5972 what may go is what Real Estate's titles still make whole, and one more would not be (
-  - L5974 ...a building with no homes in it may all go: nobody's title stands in the way
-  - L5976 ...and it is what the city may buy out
-  - L5980 a buy-out of one more is refused, in its words, and nothing is paid (
-  - L5984 ...and more than stand is refused as it was: not that many standing
-  - L5985 ...and the city buys out every one that is the landlords' (
-  - L5988 ...and no second order in the month reaches a family's home: none is left to order
-  - L5993 the month starts and the buildings close:
-  - L5996 ...and every home the families and their estates hold still stands, the titles as they were (
-  - L6004 34. a home newly in default was billed its month, and its sale claims it once; an opening cohort accrues a month, an owner gone before the bills in its cohort
-  - L6013 fixture: a freehold class stands
-  - L6030 fixture: the class charges a tax and an owner's cost (
-  - L6036 the opening cohort, the new default's and the leaver's are three rows
-  - L6038 the new default: a ninth of the homes behind
-  - L6039 ...claims the arrears it brought and not a cent of the month it was billed (interest
-  - L6041 the opening cohort: exactly a month's interest more
-  - L6042 ...a month's tax and costs on its homes
-  - L6043 the leaver's homes, whose owner nobody billed this month: a month's interest, in the cohort
-  - L6044 ...and a month's tax and costs
-  - L6049 the month after, the default is an opening cohort: one month of its own more
-  - L6050 ...its tax and costs too
-  - L6051 ...and the older one's, one month a month
-  - L6068 35. the bank's room for home loans is one for both kinds: rationed together, and consumed as they close
-  - L6073 fixture: the funding is what binds, a thousand for either kind (
-  - L6074 six hundred insured leaves four hundred uninsured
-  - L6075 ...and six hundred uninsured four hundred insured
-  - L6076 ...a loan of either past that is refused, one at it is not
-  - L6079 ...and the bank that lent it, its book not struck again, reads the same
-  - L6082 ...until the book is struck with it
-  - L6085 where the capital binds the uninsured, an insured loan, which ties up none, takes nothing from its room
-  - L6087 ...and an uninsured one takes its whole
-  - L6092 fixture: a bank whose leverage requirement binds
-  - L6093 the leverage room is one too: a loan of either kind leaves the other the rest
-  - L6094 ...uninsured as insured
-  - L6098 fixture: two cells ask for the same listing, at the 5% tier (insured) and the 20% tier (not)
-  - L6107 fixture: either kind's loans fit the room alone, the two together do not (
-  - L6110 fixture: the bank's room for either kind is it
-  - L6112 what it lent on the month's homes is its room, and no more
-  - L6113 ...each cell's asks cut alike (
-  - L6114 ...and the bank's room is spent
-  - L6120 the month's closing in aggregate lends the same to the cent
-  - L6129 asks past the room, unrationed: the first closes whole and the second, past what it left, not at all (
-  - L6130 ...and the bank lent no more than its room (
-  - L6132 ...nor does a closing on its own, the book not struck again, find the room a second time
-  - L6156 36. the facility's owners pay for it: the fees are the shared budget and the management less the bays' receipts, and no deficit gathers that nobody is billed...
-  - L6164 fixture: a common recipe with a facility stands with homes to sell
-  - L6174 the facility's carry its owners are billed on is its share of the repairs, the service, the power and the water, no property tax
-  - L6179 with no bay let, the fee a first buyer is underwritten at is its weight of the budget and the whole facility (
-  - L6183 ...so the income it must have is higher than the building's budget alone would ask, by the credit's half and the cash's whole of it
-  - L6186 five homes are sold
-  - L6190 the five owners are billed their weights of both
-  - L6193 the facility's account takes nothing and pays nothing: the owners' share of its carry is its call (
-  - L6197 the fees pay the budget and the call, to Real Estate, at cost
-  - L6198 ...which is booked to it
-  - L6199 ...nothing is left owed or held
-  - L6219 twenty-four months of receipts between nothing and twelve times the carry: the owners' fees and their share of the receipts are what they owed, plus what is ...
-  - L6221 ...a call never came to more than a month's due (
-  - L6230 receipts that stay: the owners' fees are the budget and the management less the parking's receipts
-  - L6232 ...with nothing owed and nothing held
-  - L6240 half the fees unpaid: both the homes' account and the facility's stay owed, in their shares
-  - L6242 ...and the next fees carry both
-  - L6246 ...paid, nothing is owed
-  - L6250 fixture: a month unpaid is owed
-  - L6254 fixture: Real Estate buys the five back, at its bid
-  - L6256 the call is Real Estate's to itself: nothing is owed
-  - L6262 37. a title is its home and its weight of the facility: a project's titles are its whole capital, and one sold out leaves Real Estate nothing of it
-  - L6289 fixture:
-  - L6290 the homes' own capital and their weights of the facility are the whole project's, structure and land
-  - L6291 ...and so is what the market counts a project's titles at, to the last cent of it
-  - L6292 a house's title is its whole project's
-  - L6293 a class's quote opens at its title's capital, the facility in it
-  - L6297 fixture: a common recipe with a facility to sell out of
-  - L6305 fixture: Real Estate's debt is secured on its titles, none under construction
-  - L6310 before a sale no home is held elsewhere
-  - L6318 fixture:
-  - L6322 half of a class sold: the titles' share of the projects is held elsewhere
-  - L6323 ...and the debt on that share of its collateral is repaid
-  - L6328 every home of the recipe sold: the whole of the projects is its owners', the facility's land and structure in it
-  - L6329 ...what they paid over what the projects cost is the gain, the facility's capital sold once
-  - L6330 ...the owners are assessed on all of it
-  - L6334 ...and billed it, title by title
-  - L6335 ...and the receipts and the costs of the facility are theirs, all of them
-  - L6336 ...and the mortgages are down by the projects' whole share of the collateral, the facility released with its titles
-  - L6337 ...with nothing of the debt that was paid counted against what is left
-  - L6345 fixture: it sold every other home it had (
-  - L6346 the last title released the last of the mortgages (
-  - L6349 ...and nothing of any project is on its roll (at most
-  - L6363 38. what a manager does is its sale, what it pays on for an owner is not: the sales tax on the one, none on the other
-  - L6371 fixture: a common recipe with a facility and a house stand with homes to sell
-  - L6378 fixture: the city taxes sales (
-  - L6379 the manager's bill for its people, less its sales tax, is what it pays them
-  - L6384 fixture: five homes are sold
-  - L6393 the owners' corporation pays its manager for everything
-  - L6394 ...of which its people's work, the homes' and the facility's, is its own sale
-  - L6395 ...that leaves it, after the sales tax, what it paid them
-  - L6396 ...and the rest is others' bills it paid for them and is paid back: the repairs, the power and the water, to the dollar
-  - L6403 half the fees paid: half of its service is paid
-  - L6404 ...the other half is in the calls
-  - L6410 ...and the next month pays it with its own: a month and a half's service
-  - L6411 ...nothing of it left in the calls
-  - L6418 what the bays' receipts pay for the facility is told apart alike
-  - L6424 a house has nobody to manage it: what its owner pays back is its builders' and utilities' bills, not Real Estate's sale
-  - L6430 the month's sales tax is struck on what Real Estate sold, and not on what it paid on
-  - L6431 ...which is some and not all of what it was paid (
-  - L6529 43. a household lives in one home: what a cell has over it once its people have moved is sold for it
-  - L6538 fixture: the couples' cell is
-  - L6539 it keeps a home a household, and no more (
-  - L6540 ...of each kind its share
-  - L6542 the rest is spare, the cell's, of each kind its share (
-  - L6544 a wedding
-  - L6545 ...nothing of it an estate's or out of the city, and what is owed on a home lost is the cell's still
-  - L6549 ...its loans are the loans of the homes it keeps
-  - L6550 taking the spare homes clears them
-  - L6554 a save of it is read back, home for home
-  - L6560 a thousand times the households, a thousand times the spare homes and no more rows; a hundredth of the money in a unit a hundred times it
-  - L6570 the census a quote reads has no more of them than that (
-  - L6578 a cell with a home for
-  - L6604 fixture: four flatshares were made of twenty singles
-  - L6605 ...nobody's home moves with them
-  - L6606 the singles who live alone hold every home there was, every figure of it, and what is owed on those lost; the flats none, and nothing is sold (
-  - L6610 ...their loans are those loans on their contracts
-  - L6613 ...and when the flats are given up each has what each had: no ratchet
-  - L6623 five of fifty single adults marry while the flats go from two to three: the wed bring a tenth of the homes, the singles keep the rest (
-  - L6625 ...and nothing is lost
-  - L6635 twenty owners, five of them alone and nine flats: a home each, and six sold for the flats (
-  - L6637 ...nothing of it lost
-  - L6640 ...and the flats' homes are the singles' again when they are given up
-  - L6646 nobody alone: the ten flats hold a home each and ten are sold
-  - L6648 ...nothing of it lost
-  - L6658 another tier's singles and flats are another's
-  - L6669 42. the cheap search is the search: the regions, the reach, the sharing, the tenancies, a default, a month's move and the contracts' arrays are what they say...
-  - L6722 the regions of 240 cells are those of every cut of savings by every cut of income (
-  - L6723 ...each with the mass the slow sum gives it
-  - L6724 the sets of homes a cell can afford are its regions with the down payments put together (
-  - L6725 ...and with the part of it that puts down each tier of each home
-  - L6726 an offer is in reach when the closed forms say so
-  - L6743 a set far up the tail keeps its digits (down to
-  - L6757 ...and at the line itself, within a billionth of a percent on both sides (
-  - L6806 a home that is its tenants' alone goes to them as if each tenancy asked by itself (
-  - L6807 ...and as many are left wanting
-  - L6814 fixture: four classes stand
-  - L6841 fixture: the cell buys some of what is listed, its tenants their own homes among it (
-  - L6842 a cell of five tenancies buys what five cells of one do, by listing and by tier
-  - L6854 ...and those who found none are told to the same classes (
-  - L6859 fixture: the home that is its tenants' alone is the one all would take first
-  - L6861 ...in fewer requests (
-  - L6871 what a dollar stands at on each contract is in the arrays when it is made
-  - L6873 ...after a month's payments
-  - L6876 ...in every month of a term, its renewals and the last payment of one
-  - L6878 ...when the repaid are freed
-  - L6881 ...when they are cleared
-  - L6883 ...and when a save's are put back
-  - L6918 the sums over a position's loans are each loan's on its contract added up, and one repaid is dropped
-  - L6919 a default without a pass over the loans is the share taken out, floored and struck again
-  - L6920 ...and a cell's average of what it had and what came is the same in place
-  - L6930 fixture: a position moved and defaulted on since its sums were struck, which a strike would move by a rounding
-  - L6934 a position that has come down to less than a billionth of what its list was is struck in the list itself
-  - L6942 a loan made to a position that has moved is what was lent, whatever its list is times (
-  - L6947 ...and what its month's principal would bear unpaid is its loans' (
-  - L6952 what a save read back holds is what stood, to the bit: the loans, what they are times (
-  - L6955 ...and is billed as what stood is, to the bit
-  - L6964 ...a row whose sums are none is struck from its loans
-  - L6965 ...and one whose sums are not its loans'
-  - L6967 ...a row of before the figure is times one
-  - L6976 a cell's homes behind of which less than a billionth of one would default are kept: nothing moves
-  - L6979 ...and of more they default
+  - L2280 13. the bank's home book: inside the households' book, at their own weights, and carried
+  - L2288 the home mortgages are inside the households' book: it is the cards and both kinds
+  - L2290 ...the home book is the insured and the uninsured
+  - L2291 ...the insured part of it is the insured
+  - L2292 ...and the cards are the households' book less the home book
+  - L2293 getBook counts both kinds: what it is owed rises by the home mortgages
+  - L2294 the weighted book rises by RISK_UNINSURED_MORTGAGE of the uninsured
+  - L2296 ...and by RISK_INSURED_MORTGAGE (nothing) of the insured
+  - L2303 the weight table still foots to the weighted book with them in
+  - L2304 ...and its FAMILIES row is the households' book, home mortgages and all
+  - L2309 a negative home book is none
+  - L2311 a home book past the households' book is held to it, the insured first
+  - L2314 ...and the uninsured take only what the insured leave
+  - L2315 ...the insured at their own figure
+  - L2317 a refresh clears the home book, as it clears the insured mortgages
+  - L2327 fixture: the households owe on an insured kind and on two uninsured ones
+  - L2329 homeMortgageBalance(true) is the insured kinds' balance times their households, over the cells
+  - L2331 ...(false) the uninsured kinds', the same recipe and dwelling uninsured among them: the flag decides
+  - L2333 ...so the two are every home mortgage the cells hold
+  - L2335 a city of no owners owes nothing on homes
+  - L2345 an insured home mortgage costs the money for its term, running the bank and its capital at no weight
+  - L2348 an uninsured one adds the charge at RISK_UNINSURED_MORTGAGE and HOME_LOSS_RATE
+  - L2351 the insured rate is under the uninsured
+  - L2352 ...by the capital charge's difference and HOME_LOSS_RATE
+  - L2353 ...and a loan that is not insured pays the expected loss an insured one does not
+  - L2360 fixture: a bank inside its capital band, risk weights binding, lending, with plenty of funding
+  - L2364 the insured room is the funding room: it ties up no capital and the leverage requirement does not bind
+  - L2366 the uninsured room is the nearer of the funding, the capital at its weight and the growth cap
+  - L2368 ...it is the capital that binds it: under the funding room and the insured room
+  - L2370 ...in the band the growth cap is the nearer of the capital's terms, the room the project desk reads
+  - L2374 fixture: a bank well over its capital target, lending freely
+  - L2376 over its target the uninsured room is the room to the target the project desk reads, under the capital limit's
+  - L2378 ...which is nearer than what the capital limit alone allows, as the target is over the minimum
+  - L2379 ...and the insured room is still the funding room
+  - L2390 fixture: a bank whose funding room is the thousand it was built to leave
+  - L2391 fixture: ...with the capital for much more, no leverage binding and room to lend
+  - L2393 funding binds the insured loan: its room is the funding room
+  - L2394 ...and the uninsured loan's is the nearer of its three, never past the funding room
+  - L2395 ...so it is no more than the funding room
+  - L2402 fixture: a bank whose leverage requirement binds, in its band, the leverage room under its funding room
+  - L2404 while the leverage ratio binds an insured loan's room is the leverage room, as canFundMortgage() asks of a landlord's
+  - L2408 fixture: a bank under its minimum but standing, which lends only to keep its borrowers going
+  - L2411 under its minimum it lends no home mortgage of either kind
+  - L2414 fixture: a failed bank, in resolution
+  - L2415 in resolution it lends none of either kind
+  - L2423 a home mortgage lent takes its principal out of the bank's cash
+  - L2424 ...and is counted in getHomeLent(), whatever nothing or a negative sum did
+  - L2425 ...and not in the cards' flows
+  - L2428 ...and the book takes it: cash out, loan in, so no income and no change in equity
+  - L2435 a home mortgage's payment brings its principal and its interest in as cash
+  - L2436 ...the principal is counted in getHomeRepaid()
+  - L2437 ...the interest in getHomeInterest()
+  - L2438 ...and is income, as a card's interest is
+  - L2439 ...counted among what the families paid, so the interest by payer still sums to the whole
+  - L2441 ...and the principal is no part of the cards' repayments
+  - L2443 once the book has lost the principal, equity has moved by the interest and by nothing else
+  - L2452 an uninsured home loss leaves the cash where it was
+  - L2453 ...is the month's write-offs
+  - L2454 ...and getHomeWrittenOff()
+  - L2455 ...the provision charges it, the allowance unmoved
+  - L2456 ...so the allowance is as it was
+  - L2457 ...the month's profit falls by it
+  - L2458 ...the book has not lost it yet, so equity has not moved
+  - L2460 ...and when the book has, equity has fallen by the loss once, as the profit has
+  - L2461 ...which is the profit's fall, not twice it
+  - L2472 fixture: the families' allowance is set aside and larger than the loss
+  - L2474 a card's loss is drawn on the families' allowance
+  - L2475 ...a home mortgage's is not: it draws none of it
+  - L2476 ...so it reaches the statement the month it is written off
+  - L2483 an insured home loss is paid in cash by the city
+  - L2484 ...counted as an insurance claim
+  - L2485 ...no write-off, no provision, no profit
+  - L2488 ...and the book it loses at the refresh is replaced by the cash: equity does not move
+  - L2498 the month's lines carry the four after the earlier lines, in the order lent, repaid, interest, written off, with only BWP1's increment after them
+  - L2503 ...and a reloaded bank reads them back
+  - L2507 ...an older save's lines, without them (nor BWP1's after them), read none
+  - L2516 a redenomination scales the home book
+  - L2517 ...its insured part
+  - L2518 ...and the month's four lines
+  - L2521 the next month starts them from nothing
+  - L2526 a reset clears the home book and the loss
+  - L2532 the held books carry both parts
+  - L2538 ...and a bank they are restored over holds them again, and the households' book they are inside
+  - L2544 ...and through the save's JSON
+  - L2548 the constructor of the old components holds no home mortgage, and the same of the rest
+  - L2555 an old save's record, without the two, reads none and the rest as it was
+  - L2560 ...and restoring it leaves the bank with none
+  - L2629 14. Real Estate's side: the carry in parts, the homes it no longer owns, the mortgages it prepays, the homes it never sells for money
+  - L2639 fixture: the catalogue has residential templates of Real Estate's (
+  - L2656 fixture: its ground has a price and a tax rate, and no zone or slope prices it otherwise
+  - L2674 fixture: some template carries each part (repairs
+  - L2677 housingCarry() is the old expression to the bit, on every residential template
+  - L2678 ...and its five parts add to it to the bit, in its order
+  - L2680 the tax part is the property rate on the structure and its plot
+  - L2682 a template that is nothing carries nothing
+  - L2687 a provider that holds nothing moves no figure, to the bit: the roll, the bill, the sheet, the statement's ground
+  - L2690 ...nor one that answers nonsense (NaN, a negative share)
+  - L2699 fixture: the share is of something (
+  - L2700 a quarter of one template's homes: the roll falls by that quarter's structure and ground
+  - L2701 ...the property tax falls by the rate on it
+  - L2702 ...and propertyTaxOnHomesHeldElsewhere() is the tax that fell
+  - L2703 ...the bill chargePropertyTax() handed Real Estate is the lower one, and the policy preview's roll agrees
+  - L2705 ...the sheet's buildings fall by the quarter's structure
+  - L2706 ...its land by the quarter's ground
+  - L2707 ...and the assets the lender reads by both
+  - L2708 ...homesHeldElsewhereValue() is both
+  - L2709 ...the statement's ground in square feet falls by the quarter's
+  - L2710 ...and its materials by the quarter's
+  - L2711 ...the price it was valued at is as it was, and no other sector's figure moved
+  - L2719 a second template's share adds its own figure and no more
+  - L2720 ...to the tax at the same rate
+  - L2723 a share past one is the whole of the template's homes, no more
+  - L2725 with no provider again every figure is as it was, to the bit
+  - L2736 fixture: two mortgages of different sizes, a bullet loan, an interim loan and another sector's mortgage
+  - L2740 fixture: the sector's mortgages are those two
+  - L2743 an ask of
+  - L2754 a prepayment of two fifths pays what was asked
+  - L2755 ...pro rata: the small mortgage keeps three fifths
+  - L2756 ...and the large mortgage keeps three fifths
+  - L2757 ...the sector's mortgages fell by it
+  - L2758 ...and its whole debt by it and no more
+  - L2759 ...the bullet loan, the interim loan and another sector's mortgage are as they were, to the bit
+  - L2762 ...each mortgage keeps its insurance, its rate, its amortization and its term
+  - L2765 ...and its next payment is struck on what is left of it
+  - L2766 the sector's cash fell by exactly what was paid
+  - L2767 the month's repayments, which the bank settles, rose by exactly it
+  - L2768 ...and the sector's own
+  - L2769 ...and the mortgage principal the month repaid
+  - L2770 ...and the debt's kinds count it repaid as mortgage
+  - L2774 ...so the bank's settle takes exactly it: its cash rose by the sector's fall
+  - L2779 fixture: the landlord counted its places and owes, and nothing of it is a closed home's
+  - L2783 fixture: the landlord has homes of that class to sell (
+  - L2786 a sale takes the places out of the capacity the inventory counts for Real Estate (
+  - L2789 ...and the sold homes' share of what it owes is paid off its mortgages
+  - L2791 homesSold() moves the baseline the monthly count is made against by the places sold
+  - L2792 ...and nothing is stranded by a debt that was paid
+  - L2794 the next monthly count finds nothing more to move: the share is still nothing
+  - L2795 ...and its count is the inventory's
+  - L2801 an ask past what the mortgages owe pays what they owe
+  - L2802 ...they are paid off and closed, and the bullet loan, the interim loan and the stranger's mortgage are still there untouched
+  - L2806 ...and the cash that left is that, no more
+  - L2808 with no mortgage left, 0 and nothing moves
+  - L2816 fixture: a fifth of the debt is the closed homes'
+  - L2822 homes sold and their debt paid: what is stranded after is what was stranded before
+  - L2823 ...so the standing homes still carry their own debt
+  - L2824 ...where the count alone would have called the sold places closed, and stranded more than there was
+  - L2830 a sale with nothing prepaid strands the sold homes' debt, as the monthly count does
+  - L2833 a sale that pays off everything it owed leaves nothing stranded
+  - L2836 no places sold, no change
+  - L2847 HO1 changed this: the fixture that made the landlord's spare-capacity rule sell a home plans none (
+  - L2848 ...nor its distress rule (
+  - L2850 ...at once, unwired: no gate lets a home go (the landlord's rule, and the funnel Game.retire() asks)
+  - L2858 wired, no residential template may be retired by the landlord's rule
+  - L2859 ...no quantity of one is left to a rule that asks to limit it
+  - L2860 ...and the funnel every rule's decision goes through (Game.retire()) refuses every one
+  - L2863 ...so the spare-capacity rule plans none still (
+  - L2864 ...and the distress rule plans none (
+  - L2867 ...while a building that is not a home is as retirable as it was
+  - L2869 unwired again, the law holds: the landlord may sell no home
+  - L3087 ...and no cap rate is under MIN_CAP
+  - L3155 15. unit charges: each part of a structure's carry is charged once, to a home, a title, Real Estate or the bays that pay for it
+  - L3205 fixture: both kinds of recipe stand (
+  - L3207 every charge is a figure at or over nothing
+  - L3208 fixture: facilities stand that take in less than they cost (
+  - L3209 the tax of every home of a recipe adds to its structures' whole property tax: a title is assessed with its interest in the facility
+  - L3210 the fees and the owner costs add to the recipe's repairs, the manager's service with its sales tax, power and water, and the facility's carry over its receip...
+  - L3211 a house's heat is its power, an apartment's is nothing (it is inside its fee)
+  - L3212 the homes' charges and the bays' receipts add to the whole template's carry with the tax on the service, once: owners' + estate's + Real Estate's own = every...
+  - L3229 fixture: the roll's tax on the homes held elsewhere is a figure (
+  - L3230 the owners' tax, home by home, is what Real Estate's roll no longer pays
+  - L3237 16. V_L, the quote's step, and Real Estate's listing pace
+  - L3255 fixture: a freehold class to move
+  - L3262 a dearer ask raises V_L as the formula says
+  - L3263 ...and above the capital
+  - L3267 half the homes let: V_L is struck on half the rent
+  - L3268 ...and falls
+  - L3273 fixture: a dearer policy rate moves the lender's rate up (
+  - L3274 a policy rate two points above neutral: the cap rate passes PASS of the lender's rate move
+  - L3275 ...and V_L falls
+  - L3279 a cheaper policy rate moves V_L the same way
+  - L3280 ...up, as the lender's rate falls
+  - L3286 the quote opens at the class's capital
+  - L3287 at the anchor (quote = V_L = cost) Real Estate lists nothing
+  - L3288 ...the reserve is the home's value let, which is its cost
+  - L3292 fixture: rents at half, the home is worth less let than it costs (
+  - L3296 a class with none empty over the year: the reserve is what another home costs
+  - L3297 ...so at a quote over V_L and no more than its cost Real Estate lists nothing (it does not sell under the cost of the home it would put up after)
+  - L3301 ...nor at nine tenths of its cost
+  - L3305 over its cost by .4 of SELL_GAP: it lists SELL_PACE x its stock x .4, tenants' homes
+  - L3306 ...none vacant (every home is let)
+  - L3310 a class as empty as NATURAL_VACANCY over the year: the reserve is still the cost
+  - L3314 ...emptier than that by
+  - L3318 ...twice as empty and over (
+  - L3321 fixture: nine tenths of the cost is over that by more than SELL_GAP (
+  - L3324 ...so there, at nine tenths of its cost, it lists the full pace (a city with a lasting surplus sells under what a home costs to build)
+  - L3330 fixture: half the homes empty this month, V_L is under the cost (
+  - L3331 half the homes empty this month and none before: the reserve has not moved
+  - L3334 ...the month's end puts a VACANCY_LAG-th of it in the year's mean
+  - L3337 ...and the next month's end a VACANCY_LAG-th of what is left
+  - L3343 fixture: rents up by a fifth, the home is worth more let than it costs (
+  - L3344 ...and its value let is the reserve
+  - L3347 a quote over its cost and under its value let: Real Estate lists nothing
+  - L3350 ...over its value let by a quarter of SELL_GAP: a quarter of the pace
+  - L3355 a gap past SELL_GAP: the full pace
+  - L3359 never past its stock: of 0.001 homes vacant it lists the 0.001, not the pace
+  - L3360 ...and what it lists is in the inventory's listings
+  - L3368 homes offered and none sought: the quote steps EPS / QUOTE_LAG down
+  - L3375 fixture: Real Estate lists tenants' homes of the class (
+  - L3380 four times as many sought as offered: the quote steps up by that share of EPS / QUOTE_LAG
+  - L3381 ...no closing is a stale month, and the month's trade is none
+  - L3386 fixture: nothing is listed at a quote under V_L
+  - L3388 nothing offered and nothing sought, the quote under V_L: it leans to V_L by 1/QUOTE_LAG of the gap (it does not step down)
+  - L3389 ...so it rose, and is still under V_L
+  - L3396 17. one closing, Real Estate to a household cell: titles once, cash once, the premium financed, its debt prepaid first
+  - L3406 fixture: a freehold class stands with homes to sell
+  - L3411 fixture: it has a price (
+  - L3416 fixture: a working cell of households with savings
+  - L3422 fixture: the bank has room for the loan (
+  - L3425 fixture: Real Estate counted its places and owes on mortgages (
+  - L3434 the closing closed the homes asked
+  - L3435 titles: Real Estate holds them no more
+  - L3436 ...the households hold them
+  - L3437 ...and live in them: the occupancy followed the title, once
+  - L3438 the listing is left what was not sold
+  - L3439 the buyers paid the down payment and the closing tax from their savings, nothing of the premium
+  - L3440 the bank lent the loan, the base and the premium financed
+  - L3441 ...its cash fell by exactly that
+  - L3442 the treasury was paid the premium and the tax, once
+  - L3443 ...the month's flows say the same
+  - L3444 Real Estate was paid the price and prepaid the debt its sale released
+  - L3445 ...which is the sold titles' share of the capital its debt is secured on, of what it owed, from its mortgages
+  - L3446 ...the bank is repaid that at the settle: it is in the month's repayments
+  - L3447 ...and the mortgages fell by it
+  - L3448 homesSold() took the places out of the count the monthly count is made against
+  - L3449 ...and the debt that was paid strands nothing
+  - L3450 cash is conserved across savings, Real Estate, the bank, what the bank is owed back and the treasury, to the cent
+  - L3451 ...to the cent in the absolute
+  - L3453 the position is on the cell as an insured loan's
+  - L3456 ...homes
+  - L3457 ...basis is the price paid
+  - L3458 ...balance is the loan
+  - L3459 ...rate weight is the rate x the loan, at the bank's rate
+  - L3460 ...the payment is the level one over the amortization
+  - L3461 ...nothing behind, nothing owed
+  - L3463 the month's closings: Real Estate's, three homes at the price
+  - L3464 ...at their value
+  - L3465 ...Real Estate's proceeds and what it prepaid
+  - L3466 ...its gain is the price less the sold homes' book value, recorded and not revenue
+  - L3471 a buyer that is no cell is refused
+  - L3472 ...a down payment tier that is no tier
+  - L3473 ...no homes, and not a number of them
+  - L3474 ...more than the listing has left
+  - L3475 ...Real Estate's bid on its own listing
+  - L3477 ...a cell that cannot pay the down payment
+  - L3478 ...and none of it moved a title or a thousandth of cash
+  - L3486 the last homes of the class close (
+  - L3487 ...and a home more is refused, with nothing of Real Estate's left
+  - L3488 ...cash is conserved through it too
+  - L3489 ...every closing of the month is in the totals
+  - L3493 fixture: another freehold class to sell from
+  - L3503 fixture: a home releases more debt than it fetches (
+  - L3509 with no spare cash it can sell none: an ask of five is rationed to nothing
+  - L3511 ...and a sale is refused, with nothing moved
+  - L3513 with spare cash for two and a half homes' gap three are refused
+  - L3516 ...and an ask of five is rationed to the two and a half and closed
+  - L3517 ...Real Estate's cash is still at or over its three months' outgoings
+  - L3530 18. cohorts: an estate's, an outbound's and a default's homes, their claims in priority, and Real Estate buying them below V_L
+  - L3541 fixture: a freehold class stands
+  - L3547 fixture: two working cells
+  - L3557 an estate's homes: the households' titles fall by them
+  - L3558 ...the estate's titles rise by them
+  - L3559 ...and the households live in five fewer: the homes are vacated
+  - L3560 ...vacant
+  - L3562 the estate cohort is one row of its source cell
+  - L3564 ...with the position's own totals: homes, balance, interest owed, tax owed
+  - L3567 a second estate of the same cell and class is the same row, summed
+  - L3570 an outbound's homes go to the outbound title, with no cell, vacated
+  - L3581 a default: a ninth of the nine homes behind (DEFAULT_RATE) become a cohort of their cell, uninsured
+  - L3583 ...one home, its share of the loan and of the arrears
+  - L3584 ...vacated, on the outbound title, and the cell is shut out of credit
+  - L3593 accrual: the interest on the balance, a month of it, into what is owed on the loan
+  - L3594 ...the tax on every home
+  - L3595 ...the owner costs on every home
+  - L3596 ...a month older, nothing else moved, and no row made
+  - L3603 the estate lists everything it holds at the quote less the cut of its age's step
+  - L3610 fixture: the proceeds cover every claim (net
+  - L3615 the estate's homes sold to the buyers' cell
+  - L3616 the treasury was paid the property tax owed, the closing tax and the premium
+  - L3617 the bank was lent the loan and repaid the principal and the interest owed
+  - L3618 Real Estate was paid the costs owed, and no more (booked as upkeep sold: 4c1)
+  - L3619 the heirs were paid what was left
+  - L3620 ...the claims and the net add to the price
+  - L3622 ...no loss, none claimed from the treasury
+  - L3624 the row kept what the buyers did not take: homes
+  - L3625 ...the owed tax
+  - L3626 ...and the balance
+  - L3627 the estate's titles fell by the sale
+  - L3634 fixture: the outbound's loan is over its price (shortfall
+  - L3637 an insured shortfall: the treasury paid the bank's claim
+  - L3638 ...and the treasury's cash fell by it, net of the closing tax, the premium and the property tax it was paid
+  - L3640 ...the bank wrote nothing off
+  - L3641 ...recorded as insured, and nothing leaves the city of a sale that paid nothing over
+  - L3642 ...no net
+  - L3650 an uninsured shortfall: written off by the bank, no claim on the treasury
+  - L3651 ...the bank's write-off is the principal unpaid
+  - L3658 fixture: all but
+  - L3659 a remnant too little to sell is settled with the sale that left it: the loan is repaid or written off whole, to the bit of it
+  - L3661 ...the row is gone, and no title of the seller's stays without one
+  - L3668 fixture: a default that clears its loan has a surplus (
+  - L3670 the defaulting cell was paid its surplus into its savings
+  - L3676 an outbound's net leaves the city, a declared line
+  - L3677 ...and reaches no household's savings but the buyers' payment's: the city's savings fell by the buyers' cash
+  - L3685 a spare home is a row of its cell's own, on the outbound title
+  - L3687 fixture: it clears its loan (
+  - L3689 ...its sale pays what is left into that cell's savings
+  - L3690 ...on its own line, and no defaulter's (
+  - L3705 a millionth of a home sold but for less than a listing holds: Real Estate pays that remnant's price
+  - L3706 ...out of its own cash, the title with it
+  - L3708 ...the loan of the whole row is repaid and nothing written off
+  - L3717 a whole row's title goes whole (
+  - L3719 all of a row's homes sold but a rounding (
+  - L3728 ...and in a month's closings (
+  - L3741 fixture: an old cohort asks under V_L (
+  - L3747 with no cash above three months of its outgoings it buys nothing
+  - L3751 with spare cash for two and a half it buys two and a half, no more
+  - L3752 ...titles to Real Estate, from the estate's
+  - L3753 ...vacant, and its cash fell by the price paid, less the costs the claims paid back
+  - L3754 ...the cohort's row is the rest
+  - L3756 Real Estate does not bid on its own listing
+  - L3761 a flow of homes whose titles are short by a rounding owes its loan whole
+  - L3763 ...and one with no title at all is the bank's loss
+  - L3777 19. the common account: s from the first sale, the parking surplus drawn first, an unpaid fee the call, no owner no bill
+  - L3786 fixture: a common recipe stands with homes to sell
+  - L3794 before any sale there are no owners: no share, no account, none of the facility held in common
+  - L3797 the first sale closes
+  - L3798 s after it: the three homes' weights over the recipe's structures, Real Estate's unsold in the denominator
+  - L3799 ...the account was opened at it, and the facility's share is held in common at it
+  - L3802 a second sale adds its own weights: five homes
+  - L3803 ...in the account and in the facility
+  - L3806 two homes passing from the households to an estate move no share: both are not Real Estate's
+  - L3809 Real Estate buys the estate's two homes back
+  - L3810 ...and the share falls, down, to the three the households hold
+  - L3811 ...in the account and in the facility
+  - L3820 fixture: the owners' share of the building's common budget is a figure (
+  - L3824 a parking surplus of twice the due: the account's due is s x the homes' common budget
+  - L3825 ...it is paid at cost from the facility's cash first
+  - L3826 ...Real Estate was paid it
+  - L3827 ...none of the account's own cash was used, and nothing is owed
+  - L3828 ...the facility's cash stays its own, less only what paid the due
+  - L3830 ...and what is left in it pays next month's fee too: the owners are billed nothing (
+  - L3835 a surplus of a quarter and fees of half: the surplus is drawn first
+  - L3836 ...then the fees received
+  - L3837 ...and a quarter of the due is unpaid, owed to Real Estate
+  - L3838 ...Real Estate was paid the rest, at cost
+  - L3839 ...the facility's cash was drawn to nothing, and the account holds none
+  - L3841 the call is billed with the fees: the owners' fee is the due and the call over the owners' homes
+  - L3842 ...the unpaid fee is a receivable of the account: the fee rose
+  - L3846 fixture: a second common recipe with no owner
+  - L3850 a recipe with no owner has no share and no account, and the facility holds none in common
+  - L3855 ...the fee a buyer of its first home would be quoted is its weight of the building's budget and of what the facility costs over its receipts (
+  - L3857 ...and the settlement billed nobody for it (the only account paid is the first recipe's, at its callDue)
+  - L3911 20. the save, a redenomination, count scaling, and a month with no trade
+  - L3920 fixture: rows for classes, a cohort of each kind, an account and the month's flows (
+  - L3925 a snapshot restored is the snapshot, exactly
+  - L3928 ...and through the save's JSON and back
+  - L3929 a snapshot is a copy: what the market does after leaves it as it was
+  - L3933 restoring nothing is an empty market
+  - L3941 a saved fee or claim a hair under nothing (what a subtraction of two equal sums leaves) loads, and stays as it was saved
+  - L3947 refused: a fee under nothing
+  - L3950 refused: a quote that is not a number
+  - L3953 ...a negative count of stale months
+  - L3956 ...a share of empty homes under nothing
+  - L3959 ...or past the whole
+  - L3962 ...a class repeated
+  - L3965 ...a cohort of negative homes
+  - L3968 ...a cohort repeated
+  - L3971 ...an outbound cohort with a source cell
+  - L3974 ...an estate with no cell
+  - L3977 ...a common share past the whole
+  - L3980 ...an account repeated
+  - L3983 ...cash that is not finite
+  - L3986 ...a flow that is not a number
+  - L3989 ...a class with no dwelling
+  - L4017 redenominate(3): the quotes, prices and charges are three times, the counts and stale months are not
+  - L4018 ...a cohort's basis, loan and arrears are three times, its homes and age are not
+  - L4019 ...an account's cash and call are three times, its share is not
+  - L4020 ...the flows' money is three times, the counts of homes are not
+  - L4026 fixture: a class traded last month (
+  - L4028 a class that traded has no stale month
+  - L4032 a month with no household buyer: no trade, one stale month
+  - L4033 ...the last price kept
+  - L4034 ...and the month's closings are none
+  - L4049 x1000 counts: every flow is a thousand times but the debt prepaid, which is the city's own and not scaled by the fixture (
+  - L4050 ...with the same number of class, cohort and account rows (
+  - L4058 ...and each cohort's homes and arrears a thousand times
+  - L4174 21. a tenant group buys the home it rents (titles occupied, no vacancy consumed); a group the cash test refuses keeps renting
+  - L4188 fixture: the cell rents homes (
+  - L4201 the cell looks to buy: it is a search
+  - L4205 seekers: BUY_PACE / 12 of the gap, the wanted share of its stage less no owners
+  - L4206 ...the tenants of its largest class are that class's share of the cell's leases
+  - L4207 ...the households without a lease are a group apart (
+  - L4212 a cell grown past its leases: its unhoused are their own group, in the cell's share
+  - L4215 the mean household's take-home is the cell's
+  - L4216 ...its savings mean is the cell's savings per household
+  - L4217 ...its spreads are CellSpread.SAVINGS_SIGMA and HomeLoan.INCOME_SIGMA
+  - L4218 ...its gross is no less than its take-home, its essentials and other debt nothing
+  - L4221 essentials: the food basket and the fixed bills taken before the rent (40 + 25)
+  - L4222 other debt: the card's minimum and the student loan's instalment and interest (12 + 3 + 1)
+  - L4229 fixture: the class they rent is suitable for the cell's own demand
+  - L4247 fixture: the group qualifies (
+  - L4248 the group asks for the home it rents: its seekers times the regions' mass that can afford it
+  - L4249 ...at the down payment tier each region reaches, and the cell's other groups ask for none of a tenants' home
+  - L4255 closed: the households hold the homes
+  - L4256 ...and live in them (the occupancy moves with the title)
+  - L4257 ...Real Estate holds that many fewer
+  - L4258 ...and has that many fewer let
+  - L4259 ...and no vacancy was consumed: its vacant homes of the class are what they were
+  - L4260 the cell's owners are the homes bought
+  - L4261 ...paid for from its savings: the down payments and the closing tax
+  - L4262 the month's closings are those homes
+  - L4263 the listing is left what was not bought
+  - L4267 fixture: a class with a common fee stands
+  - L4274 fixture: its home pays a fee (
+  - L4280 fixture: GDS and TDS pass, and the cash test would pass counting half the fee (
+  - L4281 ...but the cash test with the whole fee needs
+  - L4283 so the tenant group keeps renting: it asks for nothing
+  - L4285 ...a hair over the full fee's line it buys all its seekers, at the 20% tier
+  - L4291 22. an outside buyer consumes a vacant listing and not a tenant's home; no second home; a shut-out share seeks nothing
+  - L4300 fixture: a freehold class with twenty vacant homes
+  - L4317 fixture: the cell searches (
+  - L4319 a quarter of the cell shut out of credit: three quarters of the seekers
+  - L4321 ...all of it shut out: the cell seeks nothing and is no search
+  - L4334 students, orphans, prisoners, the unemployed and the owners of firms (
+  - L4338 a retired cell with money is a search
+  - L4339 ...and wants HomeMarket.WANT_RETIRED of its households
+  - L4356 thirty months of buying: the cell's owners grow, and never pass the wanted share (
+  - L4359 fixture: the cell owns exactly its wanted share
+  - L4360 a cell at its wanted share seeks no second home: it is no search
+  - L4362 ...nor one over it (
+  - L4369 a tenant of another class asks for none of a tenants' home
+  - L4370 ...nor does a household with no home of its own
+  - L4371 ...its own tenants ask for it, all of them
+  - L4372 a vacant home is for anyone: the other class's tenants ask for it
+  - L4373 ...the households with no home
+  - L4374 ...and the class's own tenants
+  - L4380 fixture: both groups buy the home at the 5% tier (six homes)
+  - L4383 closed: a vacant home bought is a vacancy consumed
+  - L4384 ...Real Estate holds that many fewer, and has no home more or less let
+  - L4385 ...(let)
+  - L4386 ...and the buyers live in them
+  - L4398 23. the qualifying thresholds from both sides: savings by tier, GDS, TDS and the cash test, then a live cell's masses at the line
+  - L4403 fixture: a class with homes to sell
+  - L4420 savings a hair under
+  - L4421 ...and a hair over it buys at the tier
+  - L4430 fixture: gross a hair under the GDS line fails GDS alone (
+  - L4431 GDS: a hair under the line none buys, a hair over it all do, at the 20% tier
+  - L4435 fixture: gross a hair under the TDS line, with other debt, fails TDS and passes GDS (
+  - L4436 TDS: a hair under the line none buys, a hair over it all do
+  - L4440 fixture: take-home a hair under the cash test's line fails the cash test alone (
+  - L4441 the cash test: a hair under the line none buys, a hair over it all do
+  - L4460 a live cell's purchases are the kernel's masses: savings a hair under and over the 5% tier's need (
+  - L4461 ...it moves by no more than a hair, and the more the savings the more it buys
+  - L4462 ...income a hair under and over the line (
+  - L4473 the cell's purchases are its seekers times the kernel's regions' mass (
+  - L4509 24. the bank's room and Real Estate's funding stop closings and only those; the quote rises on unmet demand, falls with unsold asks, and keeps its price in a...
+  - L4512 fixture: two cells ask for the same listing, at the 5% tier (insured) and the 20% tier (not)
+  - L4517 fixture: with room to lend, insured and not (
+  - L4518 with room, both cells' asks close: the insured five
+  - L4519 ...and the uninsured five
+  - L4520 ...ten vacant homes consumed
+  - L4523 fixture: no room for an uninsured loan, room for an insured (
+  - L4524 uninsured room 0: the insured cell's five close
+  - L4525 ...and the uninsured cell's ask stops: it owns none
+  - L4526 ...only five vacant homes were consumed
+  - L4529 fixture: the bank has no room at all (
+  - L4530 room 0: nothing closes, nothing is consumed and neither cell owns a home
+  - L4541 fixture: a freehold class to sell from
+  - L4553 fixture: a home releases more debt than it fetches (
+  - L4559 fixture: twelve homes are asked for
+  - L4562 Real Estate can fund two and a half of them: that is what closes
+  - L4563 ...and its cash is still at or over its three months' outgoings
+  - L4573 fixture: a freehold class with vacant homes and no tenant
+  - L4585 fixture: Real Estate lists the class's vacant homes (
+  - L4591 fixture: a thousand funded households ask for what a few listed homes can give
+  - L4596 fixture: the quote is over V_L, so it leans on the pressure alone
+  - L4597 unmet funded demand: the quote steps up by EPS / QUOTE_LAG of the pressure, (wanted - offered) over the most of wanted, offered and SELL_PACE of the class's ...
+  - L4598 ...and the month traded: the price is the quote it asked and the stale months none
+  - L4607 fixture: no household in the city has the income to look (
+  - L4609 unsold asks and nobody looking: the quote steps EPS / QUOTE_LAG of the pressure down, the asks over the most of them and SELL_PACE of the class's homes
+  - L4610 ...and the asks were under that month's turnover or over it as the fixture meant (the pressure is
+  - L4611 a month with no trade keeps the last price and counts a stale month
+  - L4630 25. equivalence and scaling: two identical cells buy what one of their sum buys, in any order; a thousand times the households is a thousand times the purcha...
+  - L4636 fixture: three classes stand
+  - L4656 fixture: the households buy something, short of what is listed, from more than one listing (
+  - L4658 two identical cells buy what one cell of their sum does, by listing and by tier
+  - L4659 ...in twice the rows, one set each
+  - L4661 ...and in any order of the cells
+  - L4666 ...and of the listings (the same homes bought)
+  - L4673 x1000: a thousand times the purchases by listing and tier
+  - L4677 ...in the same rows (
+  - L4695 fixture: six classes stand, three lots each and a seventh lot of one: more offers than MAX_CONSIDERED, and not more than MAX_LOTS of a class (
+  - L4723 with nineteen suitable offers of six classes a group weighs MAX_CONSIDERED of them (the most it weighed:
+  - L4724 ...and its cheapest real offer is always one of them: households that can afford only it buy it, whichever class it is of
+  - L4725 ...with the shadows of the city's other classes beside the listings it weighs MAX_CONSIDERED homes for sale and MAX_SHADOWS shadows besides, and still buys t...
+  - L4803 fixture: spare homes sold short,
+  - L4805 ...their own savings pay what they reach, theirs and no other's of the cell
+  - L4806 ...and the rest is owed still, all of it (
+  - L4809 ...on a home that is gone, the loan's part on the month's contract
+  - L4812 ...nobody's loss: no claim on the treasury, nothing written off, nothing of the rest forgiven
+  - L4817 ...the arrears the price did not reach are arrears still, behind
+  - L4818 ...as many behind as sold
+  - L4820 ...the row is gone
+  - L4821 ...no figure below nothing
+  - L4839 a cell the city has not, as a save could name: its people are the city's, by the grown-ups (
+  - L4840 an emptied cell of a row nobody is in: its people are the city's; of a city nobody is in, nowhere
+  - L4865 fixture: the cell is empty and its row is not; its people are the row's, by the grown-ups
+  - L4873 what is short of an emptied cell's sale its row pays and owes (
+  - L4875 what an emptied cell's sale leaves is its row's (
+  - L4876 ...and nothing is lost of it
+  - L4901 26. the month, live: owners pay their bills, the books balance every month, and a starved cell defaults
+  - L4924 fixture: the market has struck its quotes by the second month (
+  - L4928 fixture: a working cell has households to buy
+  - L4967 purchases happened: households came to own homes (
+  - L4968 ...the bills were billed and paid (
+  - L4970 the titles households hold equal the cells' positions' homes times their households, in every class, every month, to the gap the village's own earlier months...
+  - L4971 every month the owners' bills were paid or unpaid, nothing else (billed = paid + unpaid)
+  - L4972 ...the bank received exactly the principal and interest the households paid and a sale's claims, and lent what was advanced
+  - L4973 ...the common accounts received exactly the fees paid, and Real Estate booked at least the costs (and the accounts' payments) as upkeep sold
+  - L4974 ...no cell has more owners than households, or a saving that is not finite
+  - L4977 a group weighs at most MAX_CONSIDERED homes for sale and MAX_SHADOWS shadows in every month of the live city (the most it met:
+  - L4994 a cell's spare homes (
+  - L5015 a spare home sold short in the live months (
+  - L5016 ...and the bank's book is what the households and the sellers owe, as it was (
+  - L5020 fixture: a cell owns homes to starve (
+  - L5060 the starved cell's unpaid bills were real (
+  - L5062 ...so the cell fell behind on its homes and owed on its loan
+  - L5063 ...every month paid + unpaid was the whole bill, and the unfunded line never went below nothing
+  - L5064 ...and its homes defaulted into a DEFAULT cohort, then sold or held (a cohort of
+  - L5065 ...the titles and the positions still agree (to that gap), and no cell owns more than its households
+  - L5066 ...the people are conserved: the cell kept its households through the defaults (
+  - L5069 ...and the last month's audit was exact (residual
+  - L5071 the budget has what the owners paid, every month of it: the property tax, the closing tax, the premiums and the claims (
+  - L5073 ...with something on each of them (bills
+  - L5079 the preview of the property tax has the owners' homes (
+  - L5081 ...and foots: nothing between the budget and the cash but the journal's other lines (
+  - L5090 the lines are saved and read back, and an older save's are nothing
+  - L5094 ...and are money
+  - L5096 ...that a new city has none of
+  - L5137 the city saves (
+  - L5170 27. owners and the renters' clearing: a buyer's rent ends, the titles hold, owners are housed, owners park
+  - L5179 fixture: the twins start the same (leased
+  - L5187 fixture: the rich cell's households bought homes (
+  - L5195 after the clearing no cell's leases exceed its renting households (the demand count, owners out), in any cell
+  - L5196 a buyer's rent ends with the month it bought: the rich cell's leased households fall by what it bought (A
+  - L5198 ...and next month's rent bills fall by the buyers' rent (A
+  - L5200 ...and Real Estate's homes leased fall by what the households bought and left (A
+  - L5205 the homes the tenants left stand vacant and lettable again: Real Estate's vacant doors after the buyers are what they were without them (A
+  - L5208 owners count as housed: nobody is unhoused for owning (still unplaced A
+  - L5211 the migration gate counts the owners' own doors: the doors the households have of their own are the same in both twins (A
+  - L5220 fixture: a class with no bay of its own whose pool has bays to let, and a vacant home of it
+  - L5241 owners are demand rows of the bays, one household to a home: their rows hold every home owned (
+  - L5245 ...each cell's rows its own homes (
+  - L5246 ...each row's cars are the home's own private and included bays used and the rest asked of the pool
+  - L5256 an owner cohort's bays are let at the ask and billed like a renter's, in its cell's bill (billFor):
+  - L5271 every month over twelve: Real Estate's occupied homes within what it owns, the households' homes lived in, none in an estate's or a leaver's (worst breach
+  - L5272 ...and the owners' bills were paid or unpaid, nothing else
+  - L5273 ...and the city holds owners at the end (
+  - L5279 28. save and load, live: the same city reloaded plays the next month identically
+  - L5286 fixture: a common class has a vacant home to make an estate's
+  - L5290 fixture: the city has households owning homes and common accounts to save (
+  - L5292 the month's captures are consumed: nothing waits in the estate or the outbound capture at the press, so a save cannot fall between
+  - L5296 the market's snapshot reloads exactly: classes (quotes, last trades, staleness, listings, struck charges), cohorts, accounts, the month's flows
+  - L5298 ...and the cells' positions per household, exactly
+  - L5300 ...and the titles
+  - L5301 ...and the bank's home book
+  - L5302 ...and the rest of the housing: the leases and the bays
+  - L5309 the next month the market stands the same in every figure: its quotes, listings and charges
+  - L5310 ...its seller cohorts, accounts and the month's flows
+  - L5312 ...the positions
+  - L5313 ...the titles
+  - L5316 ...the owners' bills of the month, cell by cell, the paid and the unpaid (billed
+  - L5317 ...the first allocation of the bays
+  - L5318 ...the housing market's leases
+  - L5319 ...and the bank's home flows
+  - L5323 ...and the month after that, the next owner bill included
+  - L5462 29. the market's cost: cohorts sell in lots, a month's closings are applied in aggregate and agree with closing them one by one
+  - L5467 the asking age steps by COHORT_AGE_STEP months and stops at COHORT_AGE_CAP:
+  - L5473 a cohort asks the quote less COHORT_CUT of its stepped age, never under COHORT_FLOOR
+  - L5507 fixture: the city holds
+  - L5508 a class lists at most
+  - L5510 ...fewer lots than cohorts in every class that has six or more (
+  - L5511 every cohort is in exactly one lot, of its own kind and class
+  - L5512 ...a lot asks the quote at its cohorts' stepped age, and holds the sum of their homes
+  - L5513 ...and the lots sell what the cohorts hold: every home, once
+  - L5527 fixture: cells search (
+  - L5529 the requests and the sets of homes they are by are the same over the lots and over the cohorts (
+  - L5536 ...and each cell buys the same of each class, tier and seller kind (
+  - L5555 fixture: some ask is for a vacant home of Real Estate's
+  - L5558 fixture: the starved cell's refusals closed fewer asks (
+  - L5559 ...and so did the vacancy that was gone (
+  - L5568 the month's closings are counted:
+  - L5570 each cohort that sold was settled once in the month (
+  - L5571 the title moves are at most one per class, seller kind and occupancy, and the positions at most one per cell, class and insurance
+  - L5574 the search met
+  - L5575 a class still lists at most
+  - L5622 30. the quote waits at the lender's value: a class nobody can afford does not decay to nothing, a class Real Estate does not list still registers funded dema...
+  - L5626 pressure: ten turnovers sought and nothing offered is full pressure up
+  - L5627 ...ten turnovers offered and nothing sought is full pressure down
+  - L5628 ...a turnover sought and nothing offered, the edge: still full
+  - L5629 ...a turnover offered and nothing sought, the edge: still full
+  - L5630 ...as much sought as offered is none
+  - L5631 ...three turnovers sought of one offered: two thirds, over the larger
+  - L5632 ...a quarter of a turnover sought: a quarter, over the turnover, not over itself
+  - L5633 ...half a turnover offered: a half down, over the turnover, not over itself
+  - L5634 ...nothing sought, nothing offered: none, even in a class of no homes (a denominator of nothing is not a quotient)
+  - L5635 ...a figure past what the denominator holds is cut at 1 (a negative offer)
+  - L5636 ...and at -1 (a negative demand)
+  - L5640 leans: under V_L with no pressure, to V_L
+  - L5641 ...at V_L with no pressure, it holds
+  - L5642 ...over V_L with no pressure, it holds
+  - L5643 ...full pressure up under V_L: EPS up from where it is, none of the way to V_L
+  - L5644 ...full pressure down under V_L: EPS down from where it is
+  - L5645 ...half the pressure up under V_L: half the way to V_L, then half of EPS
+  - L5646 ...half the pressure down under V_L
+  - L5647 ...over V_L the pressure is all there is: up
+  - L5648 ...and down
+  - L5649 ...at V_L exactly the quote is not under it: the pressure alone
+  - L5650 ...a V_L of nothing holds the quote (there is nothing to wait for)
+  - L5651 ...and moves it by the pressure alone
+  - L5652 ...a quote of nothing comes up to V_L
+  - L5653 ...continuous at V_L: a hair under it with no pressure is V_L
+  - L5661 fixture: a freehold class of Real Estate's, standing
+  - L5666 fixture: its V_L is a price (
+  - L5684 fixture: the quote started under V_L (
+  - L5685 a hundred months with nobody able to pay: the quote is never under the least of where it began and V_L, less a billionth
+  - L5686 ...it only rises, and never overshoots V_L
+  - L5687 ...and it has come to V_L, from below, after 100 months (the gap shrinks by 1/QUOTE_LAG a month)
+  - L5688 ...the gap left is (1 - 1/QUOTE_LAG)^100 of what it was
+  - L5698 a quote AT V_L lists nothing, with nobody asking it holds, to the bit, for a year
+  - L5709 fixture: Real Estate holds none of the class (
+  - L5710 a quote OVER V_L with no home of Real Estate's to list, nothing sought: it holds for a year
+  - L5711 ...and where it holds none the year's mean of its empty homes stands as it was, a number (
+  - L5718 fixture: a freehold class of Real Estate's, standing
+  - L5723 fixture: its V_L is a price and the pressure of a thousand households is full (
+  - L5745 a thousand funded households look for a class Real Estate does not list: nothing is listed, nothing is bought (a shadow offers no home)
+  - L5746 ...the demand is read: each month the quote steps up by EPS / QUOTE_LAG of the full pressure, more than the lean to V_L alone (
+  - L5747 ...the class comes to market in the month after its quote passes what Real Estate would take, V_L here (
+  - L5753 fixture: rents at half, the home is worth less let (
+  - L5754 ...and what Real Estate would take is its cost
+  - L5762 fixture: households whose savings buy at .97 of the cost and not at the cost (
+  - L5768 a thousand households that could pay the quote and not the cost: the quote holds, nothing listed (nobody would sell to them)
+  - L5783 ...and a thousand that could pay the cost move it up, month by month, and the class comes to market once its quote is over its cost and not before (month
+  - L5789 fixture: a second class of Real Estate's, to hold and not list
+  - L5797 a listed class and an unlisted one beside it: the households buy exactly what is listed (20), nothing from the shadow
+  - L5798 ...every purchase is of a real listing (
+  - L5805 fixture: a freehold class
+  - L5821 fixture:
+  - L5822 a class is weighed at its MAX_LOTS cheapest lots (
+  - L5823 ...those are the cheapest ones, wherever they stand in the list: each sold out, the dearer ones not touched
+  - L5831 ...and households whose savings reach only the cheapest lot buy it, the last of
+  - L5844 31. Real Estate's cash flow statement explains the homes: what the households paid it and what it paid the sellers who must, over sixty-six months of a city ...
+  - L5890 fixture: the households bought from Real Estate in at least three of the months and Real Estate bought from the sellers who must in at least one
+  - L5891 every loan a closing made is on its month's contract: what each position owes and pays is the sum of its contracts', and a home that owes nothing is on none (
+  - L5892 every sector's cash flow statement explained its till in every month (the first that did not:
+  - L5893 ...the books carry the month's homes sold and bought as the market struck them (
+  - L5894 ...and without those two lines the months that traded are out of the books' reach (
+  - L5897 the statement's two lines are the books' (homes sold
+  - L5899 ...and the sections and the cash at the start are the cash at the end, with nothing not accounted for
+  - L5907 32. a home waiting for a buyer still owes its loan, and the bank's book carries it: forty-eight months of sellers no one pays, and no month of its equity une...
+  - L5941 fixture: the households' homes waited for a buyer with a loan owed on them in at least three months (
+  - L5942 the bank's home book is the owners' loans and the loans on homes waiting, every month (off in
+  - L5943 ...and its equity is its paid-in, retained and preferred parts in every month: no loan left it when a family died or left, and none came back unexplained (
+  - L5944 ...a book without the homes waiting would leave those months out by the loans on them (
+  - L5945 fixture: the owners reimbursed Real Estate's costs in at least a year of months (
+  - L5946 ...bills it had paid for them, in as many (
+  - L5947 ...and no sales tax is charged on the bills it paid for them, and it is on its own service and on what it lets and sells besides (off in
+  - L5953 33. a home a family owns is not the landlords' to sell to the city: a buy-out reaches the structures Real Estate still holds whole, is refused with its words...
+  - L5967 fixture: families own homes in a kind of building whose other structures are the landlords' whole (
+  - L5974 fixture: pulling down every one that stands would take a family's home (
+  - L5976 what may go is what Real Estate's titles still make whole, and one more would not be (
+  - L5978 ...a building with no homes in it may all go: nobody's title stands in the way
+  - L5980 ...and it is what the city may buy out
+  - L5984 a buy-out of one more is refused, in its words, and nothing is paid (
+  - L5988 ...and more than stand is refused as it was: not that many standing
+  - L5989 ...and the city buys out every one that is the landlords' (
+  - L5992 ...and no second order in the month reaches a family's home: none is left to order
+  - L5997 the month starts and the buildings close:
+  - L6000 ...and every home the families and their estates hold still stands, the titles as they were (
+  - L6008 34. a home newly in default was billed its month, and its sale claims it once; an opening cohort accrues a month, an owner gone before the bills in its cohort
+  - L6017 fixture: a freehold class stands
+  - L6034 fixture: the class charges a tax and an owner's cost (
+  - L6040 the opening cohort, the new default's and the leaver's are three rows
+  - L6042 the new default: a ninth of the homes behind
+  - L6043 ...claims the arrears it brought and not a cent of the month it was billed (interest
+  - L6045 the opening cohort: exactly a month's interest more
+  - L6046 ...a month's tax and costs on its homes
+  - L6047 the leaver's homes, whose owner nobody billed this month: a month's interest, in the cohort
+  - L6048 ...and a month's tax and costs
+  - L6053 the month after, the default is an opening cohort: one month of its own more
+  - L6054 ...its tax and costs too
+  - L6055 ...and the older one's, one month a month
+  - L6072 35. the bank's room for home loans is one for both kinds: rationed together, and consumed as they close
+  - L6077 fixture: the funding is what binds, a thousand for either kind (
+  - L6078 six hundred insured leaves four hundred uninsured
+  - L6079 ...and six hundred uninsured four hundred insured
+  - L6080 ...a loan of either past that is refused, one at it is not
+  - L6083 ...and the bank that lent it, its book not struck again, reads the same
+  - L6086 ...until the book is struck with it
+  - L6089 where the capital binds the uninsured, an insured loan, which ties up none, takes nothing from its room
+  - L6091 ...and an uninsured one takes its whole
+  - L6096 fixture: a bank whose leverage requirement binds
+  - L6097 the leverage room is one too: a loan of either kind leaves the other the rest
+  - L6098 ...uninsured as insured
+  - L6102 fixture: two cells ask for the same listing, at the 5% tier (insured) and the 20% tier (not)
+  - L6111 fixture: either kind's loans fit the room alone, the two together do not (
+  - L6114 fixture: the bank's room for either kind is it
+  - L6116 what it lent on the month's homes is its room, and no more
+  - L6117 ...each cell's asks cut alike (
+  - L6118 ...and the bank's room is spent
+  - L6124 the month's closing in aggregate lends the same to the cent
+  - L6133 asks past the room, unrationed: the first closes whole and the second, past what it left, not at all (
+  - L6134 ...and the bank lent no more than its room (
+  - L6136 ...nor does a closing on its own, the book not struck again, find the room a second time
+  - L6160 36. the facility's owners pay for it: the fees are the shared budget and the management less the bays' receipts, and no deficit gathers that nobody is billed...
+  - L6168 fixture: a common recipe with a facility stands with homes to sell
+  - L6178 the facility's carry its owners are billed on is its share of the repairs, the service, the power and the water, no property tax
+  - L6183 with no bay let, the fee a first buyer is underwritten at is its weight of the budget and the whole facility (
+  - L6187 ...so the income it must have is higher than the building's budget alone would ask, by the credit's half and the cash's whole of it
+  - L6190 five homes are sold
+  - L6194 the five owners are billed their weights of both
+  - L6197 the facility's account takes nothing and pays nothing: the owners' share of its carry is its call (
+  - L6201 the fees pay the budget and the call, to Real Estate, at cost
+  - L6202 ...which is booked to it
+  - L6203 ...nothing is left owed or held
+  - L6223 twenty-four months of receipts between nothing and twelve times the carry: the owners' fees and their share of the receipts are what they owed, plus what is ...
+  - L6225 ...a call never came to more than a month's due (
+  - L6234 receipts that stay: the owners' fees are the budget and the management less the parking's receipts
+  - L6236 ...with nothing owed and nothing held
+  - L6244 half the fees unpaid: both the homes' account and the facility's stay owed, in their shares
+  - L6246 ...and the next fees carry both
+  - L6250 ...paid, nothing is owed
+  - L6254 fixture: a month unpaid is owed
+  - L6258 fixture: Real Estate buys the five back, at its bid
+  - L6260 the call is Real Estate's to itself: nothing is owed
+  - L6266 37. a title is its home and its weight of the facility: a project's titles are its whole capital, and one sold out leaves Real Estate nothing of it
+  - L6293 fixture:
+  - L6294 the homes' own capital and their weights of the facility are the whole project's, structure and land
+  - L6295 ...and so is what the market counts a project's titles at, to the last cent of it
+  - L6296 a house's title is its whole project's
+  - L6297 a class's quote opens at its title's capital, the facility in it
+  - L6301 fixture: a common recipe with a facility to sell out of
+  - L6309 fixture: Real Estate's debt is secured on its titles, none under construction
+  - L6314 before a sale no home is held elsewhere
+  - L6322 fixture:
+  - L6326 half of a class sold: the titles' share of the projects is held elsewhere
+  - L6327 ...and the debt on that share of its collateral is repaid
+  - L6332 every home of the recipe sold: the whole of the projects is its owners', the facility's land and structure in it
+  - L6333 ...what they paid over what the projects cost is the gain, the facility's capital sold once
+  - L6334 ...the owners are assessed on all of it
+  - L6338 ...and billed it, title by title
+  - L6339 ...and the receipts and the costs of the facility are theirs, all of them
+  - L6340 ...and the mortgages are down by the projects' whole share of the collateral, the facility released with its titles
+  - L6341 ...with nothing of the debt that was paid counted against what is left
+  - L6349 fixture: it sold every other home it had (
+  - L6350 the last title released the last of the mortgages (
+  - L6353 ...and nothing of any project is on its roll (at most
+  - L6367 38. what a manager does is its sale, what it pays on for an owner is not: the sales tax on the one, none on the other
+  - L6375 fixture: a common recipe with a facility and a house stand with homes to sell
+  - L6382 fixture: the city taxes sales (
+  - L6383 the manager's bill for its people, less its sales tax, is what it pays them
+  - L6388 fixture: five homes are sold
+  - L6397 the owners' corporation pays its manager for everything
+  - L6398 ...of which its people's work, the homes' and the facility's, is its own sale
+  - L6399 ...that leaves it, after the sales tax, what it paid them
+  - L6400 ...and the rest is others' bills it paid for them and is paid back: the repairs, the power and the water, to the dollar
+  - L6407 half the fees paid: half of its service is paid
+  - L6408 ...the other half is in the calls
+  - L6414 ...and the next month pays it with its own: a month and a half's service
+  - L6415 ...nothing of it left in the calls
+  - L6422 what the bays' receipts pay for the facility is told apart alike
+  - L6428 a house has nobody to manage it: what its owner pays back is its builders' and utilities' bills, not Real Estate's sale
+  - L6434 the month's sales tax is struck on what Real Estate sold, and not on what it paid on
+  - L6435 ...which is some and not all of what it was paid (
+  - L6533 43. a household lives in one home: what a cell has over it once its people have moved is sold for it
+  - L6542 fixture: the couples' cell is
+  - L6543 it keeps a home a household, and no more (
+  - L6544 ...of each kind its share
+  - L6546 the rest is spare, the cell's, of each kind its share (
+  - L6548 a wedding
+  - L6549 ...nothing of it an estate's or out of the city, and what is owed on a home lost is the cell's still
+  - L6553 ...its loans are the loans of the homes it keeps
+  - L6554 taking the spare homes clears them
+  - L6558 a save of it is read back, home for home
+  - L6564 a thousand times the households, a thousand times the spare homes and no more rows; a hundredth of the money in a unit a hundred times it
+  - L6574 the census a quote reads has no more of them than that (
+  - L6582 a cell with a home for
+  - L6608 fixture: four flatshares were made of twenty singles
+  - L6609 ...nobody's home moves with them
+  - L6610 the singles who live alone hold every home there was, every figure of it, and what is owed on those lost; the flats none, and nothing is sold (
+  - L6614 ...their loans are those loans on their contracts
+  - L6617 ...and when the flats are given up each has what each had: no ratchet
+  - L6627 five of fifty single adults marry while the flats go from two to three: the wed bring a tenth of the homes, the singles keep the rest (
+  - L6629 ...and nothing is lost
+  - L6639 twenty owners, five of them alone and nine flats: a home each, and six sold for the flats (
+  - L6641 ...nothing of it lost
+  - L6644 ...and the flats' homes are the singles' again when they are given up
+  - L6650 nobody alone: the ten flats hold a home each and ten are sold
+  - L6652 ...nothing of it lost
+  - L6662 another tier's singles and flats are another's
+  - L6673 42. the cheap search is the search: the regions, the reach, the sharing, the tenancies, a default, a month's move and the contracts' arrays are what they say...
+  - L6726 the regions of 240 cells are those of every cut of savings by every cut of income (
+  - L6727 ...each with the mass the slow sum gives it
+  - L6728 the sets of homes a cell can afford are its regions with the down payments put together (
+  - L6729 ...and with the part of it that puts down each tier of each home
+  - L6730 an offer is in reach when the closed forms say so
+  - L6747 a set far up the tail keeps its digits (down to
+  - L6761 ...and at the line itself, within a billionth of a percent on both sides (
+  - L6810 a home that is its tenants' alone goes to them as if each tenancy asked by itself (
+  - L6811 ...and as many are left wanting
+  - L6818 fixture: four classes stand
+  - L6845 fixture: the cell buys some of what is listed, its tenants their own homes among it (
+  - L6846 a cell of five tenancies buys what five cells of one do, by listing and by tier
+  - L6858 ...and those who found none are told to the same classes (
+  - L6863 fixture: the home that is its tenants' alone is the one all would take first
+  - L6865 ...in fewer requests (
+  - L6875 what a dollar stands at on each contract is in the arrays when it is made
+  - L6877 ...after a month's payments
+  - L6880 ...in every month of a term, its renewals and the last payment of one
+  - L6882 ...when the repaid are freed
+  - L6885 ...when they are cleared
+  - L6887 ...and when a save's are put back
+  - L6922 the sums over a position's loans are each loan's on its contract added up, and one repaid is dropped
+  - L6923 a default without a pass over the loans is the share taken out, floored and struck again
+  - L6924 ...and a cell's average of what it had and what came is the same in place
+  - L6934 fixture: a position moved and defaulted on since its sums were struck, which a strike would move by a rounding
+  - L6938 a position that has come down to less than a billionth of what its list was is struck in the list itself
+  - L6946 a loan made to a position that has moved is what was lent, whatever its list is times (
+  - L6951 ...and what its month's principal would bear unpaid is its loans' (
+  - L6956 what a save read back holds is what stood, to the bit: the loans, what they are times (
+  - L6959 ...and is billed as what stood is, to the bit
+  - L6968 ...a row whose sums are none is struck from its loans
+  - L6969 ...and one whose sums are not its loans'
+  - L6971 ...a row of before the figure is times one
+  - L6980 a cell's homes behind of which less than a billionth of one would default are kept: nothing moves
+  - L6983 ...and of more they default
 
 ## HomeRailCheck.java - 44 labelled assertions
 
@@ -38778,7 +38778,7 @@ _(no printed sections or labelled assertions found)_
   - L1302 a run plot over fresh water is a bridge and never a tunnel, whatever relief the plot carries
   - L1308 ...and this tile has no run on steep ground, so it has no viaduct and no tunnel: the bridges are over water alone
 
-## SaveFileCheck.java - 988 labelled assertions
+## SaveFileCheck.java - 994 labelled assertions
 
 > Verifies where saves go and how they are written.
 > 
@@ -38816,1020 +38816,1027 @@ _(no printed sections or labelled assertions found)_
   - L153 the later transfer phase pays exactly the actual sale proceeds
   - L154 the late-payment counter is exactly those proceeds, not incidental cash
   - L155 the two transfer phases and market trades conserve cash with the world
-  - L166 CBK3 rules, funding and the stable desk count survive both save paths; old prefixes read defaults
-  - L167 CBK3 unpaid window interest and its current/last flows survive the real save; compatible old fields default
-  - L168 HT1 basis, loss, policy and tax flows cross both loaders
-- **L169 XR7: support already bought under a peg crosses the save**
-  - L170 nonzero hold support crosses DataSave JSON and Game's loader without billing the whole gap again
-  - L171 R6e current E21 choices survive immediate and next-month loads; native pre-E21 formats58/59 are refused intact
-  - L172 native format60 save/history refusal preserves both files and a running loaded twin
-  - L173 native format61 save/history refusal preserves both files and a running loaded twin
-  - L174 HC1 native format61 refusal preserves bytes and the running loaded twin
-  - L175 PW5 format63: native shipped format62 refusal preserves both files and the running loaded twin
-  - L176 RES3 refuses the genuine shipped format62, format63, format64, format65 and format66 pairs with both files and the running city intact
-  - L177 CRL2 refuses the genuine shipped format67 pair with its old chosen-policy ordinal, both files and the running city intact
-- **L178 UX3: the alerts' months of money through a reform and a save**
-  - L179 a dismissed alert of the treasury's reformed in the middle crosses DataSave and the load path, its two years in the new money
-- **L180 R2c: paid IP service flows cross the save objects**
-  - L181 nonzero IP charges survive DataSave, HistorySave and the load restorers
-  - L182 the public works' licence crosses DataSave, HistorySave and the load restorers between its capture and its payment
-  - L183 the prior steam rail period survives the actual load after its last unfitted depot closes
-- **L185 R0f: the exhausted gold episode through DataSave and the load path**
-  - L186 Canadian gold's exhausted episode and inherited interest cross JSON and the next month
-- **L188 PW1: a save from before the struck book loads at the ratio its load computes (REV-PW1c)**
-  - L189 a city short of power saved without its book (format 58, before PW1) loads with the ratio its load dispatched in its book, not the founding book's 1, and run...
-  - L190 power dispatch observations and history survive the actual save/load
-  - L191 completed pending power survives repeated saves, the actual load, next native month and currency reform
-  - L192 a saved city that holds a struck book reads it back field for field (powerBooks, PW1-R): every number of it its own, through the save's file, the load and Bo...
-- **L195 1. where it goes**
-  - L200 Windows follows %APPDATA%
-  - L207 ...and falls back when it is missing
-  - L212 ...blank counts as missing, not as a folder named nothing
-  - L217 macOS uses Application Support
-  - L222 Linux uses the XDG default
-  - L227 ...and honours XDG_DATA_HOME when set
-  - L233 an unrecognised platform still resolves
-  - L237 no home directory still resolves rather than throwing
-  - L240 it is never the old folder
-- **L243 2. writing safely**
-  - L252 save file
-  - L253 history file
-  - L256 folder does not exist yet
-  - L259 first write succeeds
-  - L260 ...and says where
-  - L261 ...and the contents are right
-  - L264 no .tmp left behind
-  - L266 nothing to back up on the first write
-  - L270 second write succeeds
-  - L271 ...the new city is on disk
-  - L273 ...and the previous one survives as .bak
-- **L276 3. a write that cannot possibly work**
-  - L287 a failed write is reported as failed
-  - L288 ...with a reason attached
-  - L290 ...and the message says so plainly
-  - L292 ...and does not claim to have saved
-  - L295 no .tmp litter after a failure
-  - L300 the existing save is untouched by a later failure
-- **L303 4. the old folder**
-  - L317 both files came over, both hops
-  - L318 the save arrived in Slot 1
-  - L320 the history arrived with it
-  - L322 ...and the intermediate flat save is left behind too
-  - L327 the originals are still there
-  - L330 ...and unchanged
-  - L334 running it again copies nothing
-- **L336 5. it never overwrites a newer save**
-  - L346 the save being played is untouched
-  - L348 ...and the old history still came over
-  - L350 ...without the old save overwriting Slot 1
-  - L356 no old folder, nothing to do
-  - L364 no file copied onto itself
-  - L366 ...but the flat save was promoted to Slot 1
-  - L368 ...and the original is intact
-- **L371 6. a real round trip**
-  - L397 DataSave wrote itself
-  - L402 cash survived
-  - L403 month survived
-  - L404 population survived
-  - L405 buildings survived
-  - L406 household savings survived
-  - L407 land survived
-  - L408 tax rates survived
-  - L410 the city's name survived
-  - L411 ...its money, all five of its names
-  - L412 ...the treasury it was founded with
-  - L413 ...and the vault
-  - L414 ...and the world's mean is handed back, not saved twice
-  - L416 ...and the world it stands on, its seed (0.7.56)
-  - L417 ...saved under worldSeed
-  - L418 fixture: Arden's path and seed are not the defaults, so a default read back could not pass
-  - L420 ...and the path of the world beyond it (WN1; spec-nations 7)
-  - L421 ...and the seed that draws it, not the ground's
-  - L422 ...saved under worldPath, by the enum's name
-  - L423 ...and under pathSeed
-  - L424 ...with the ground's seed still its own
-  - L441 fixture: the land wrote itself
-  - L444 the centre survived, every field
-  - L445 ...its blocks (0.7.67)
-  - L446 ...the purchase, its rectangle and all (0.7.67)
-  - L447 ...the twenty-four offers
-  - L448 ...and the ground by relief beside them (ET1): a generated city's all flat, its dry ground flat in the centre and every holding and offer
-  - L455 a generated city's offers name no seller, and its save carries neither the sellers nor the tally (WN5)
-  - L474 fixture: the sellers and the tally wrote themselves
-  - L477 the offers' sellers survived, a row for each offer, to the bit (WN5)
-  - L478 ...and the tally, every nation's area and dollars
-  - L486 ...and the offers restored from them are the offers written, sellers and all (LandParcel.same())
-  - L489 an offer's record is not wider for its sellers (a wider row is passed over by every save before): GD4's widened resource row
-  - L493 ...and a row of sellers of the wrong shape, or with a figure that is not a number or a seller that is no nation's number, reads as none
-  - L499 ...and a save without the keys restores every offer the host's whole, as every save before WN5 is
-  - L501 ...and no lanes, which only a format-31 save is read for (0.7.67)
-  - L503 ...the next offer's id
-  - L504 ...what was taken out
-  - L505 ...the offshore pool's E null on a save without it, as one from before 0.7.93 (the load charges its one pool to
-  - L507 ...the world's totals
-  - L508 ...and its sea's level
-  - L511 fixture: the offshore pool's E wrote itself
-  - L513 the offshore pool's E survived, to the bit (0.7.93)
-  - L515 ...E by type absent on a city that dug nothing by type, as on a save from before 0.7.110 (the walk's reading)
-  - L520 fixture: E by type wrote itself
-  - L522 E by type survived, to the bit, its rows of the resources nothing dug by type still null (0.7.110)
-  - L528 ...and back in a land office, the same E by type
-  - L532 fixture: the rights wrote themselves
-  - L533 the water rights survived (0.7.59)
-  - L538 fixture: the settled water wrote itself
-  - L540 the water the last month settled survived, every figure to the bit (SW2)
-  - L541 ...and back in the reading the crews' rule takes
-  - L544 fixture: the map's stamp wrote itself
-  - L545 the city map's stamp survived, every bit (0.7.60)
-  - L550 fixture: the fuel month wrote itself
-  - L551 the drivers' fuel month survived, every figure (0.7.62)
-  - L556 fixture: the homes' fuel sale wrote itself
-  - L557 the homes' fuel sale survived, every figure (R0e)
-  - L561 fixture: ...and a save with no sale wrote itself
-  - L562 ...and a month that struck none writes no homeFuelSale (R0e)
-  - L563 fixture: ...and a save with no map wrote itself
-  - L564 ...and a save with no map carries no stamp
-  - L567 ...and the land it rebuilds is the land written
-  - L568 a save written now carries no parcels and no iron pool, which only an older save is read for
-  - L572 ...and an older save's iron pool reads, for the conversion: its sites
-  - L573 ...and its tonnes
-  - L574 ...and no land of its own
-  - L575 ...and no water rights, which the load derives (0.7.59)
-  - L576 ...and no settled water, which the load strikes (SW2)
-  - L577 ...as it does one that is not whole: short of its figures, a works' id without what it treats, or a figure that is none
-  - L579 ...and what one works would treat is a finite figure in the save, as the rest is
-  - L581 ...and no city map, which waits to be asked for (0.7.60)
-  - L582 ...and no fuel month, which the load derives as that build struck it (0.7.62)
-  - L584 ...and no homes' fuel sale, which holds nothing to charge (R0e)
-  - L585 the slot list reads the same name off the same file
-  - L589 a save with none of the eight reads as the founding every city had before 0.7.10
-  - L594 ...and its header says Danzik
-  - L596 ...and its world is the one its name, treasury, ground and month make (0.7.56)
-  - L601 a save from 0.7.10 to 0.7.55 reads the seed its own fields make
-  - L604 a save from before the path reads Nations.DEFAULT_PATH and DEFAULT_SEED, and carries neither key (WN1)
-  - L610 ...and a path this build does not know reads the default path, and a missing seed the default seed
-  - L617 no file paths leaked into the save
-  - L629 two months recorded
-  - L630 HistorySave wrote itself
-  - L631 ...to its own file, not over the save
-- **L634 7. construction survives a save**
-  - L691 fixture: the depots were ordered, three of the builders' months and one over (
-  - L698 fixture: the order is more than the sites' month can build
-  - L710 fixture: something is genuinely mid-build
-  - L736 saved
-  - L745 RES2 inventory cohorts survive the actual load rebuild
-  - L748 depots still under construction
-  - L750 stores still under construction
-  - L752 and the part-finished work came back
-  - L759 land committed to unfinished sites is still committed
-- **L762 7b. the warning survives a save**
-  - L811 an unprotected city with a fresh shed IS warned
-  - L821 the month construction last shed came back
-  - L823 ...and the capacity it has sold since
-  - L825 ...and it is still unprotected
-  - L827 ...so the player is still being warned
-  - L832 protecting construction takes the warning down
-  - L843 a dismissed warning stays dismissed across a reload
-- **L846 8. a save with nothing else built**
-  - L859 nothing is finished yet
-  - L861 but one is being built
-  - L863 saved
-  - L867 it did not vanish
-- **L870 8b. a stack emptied keeps its place (0.7.103)**
-  - L885 fixture: the gravel road's stack stands empty, ahead of the houses
-  - L890 saved
-  - L893 ...and the loaded city stands the same stacks in the same order, the empty one in its place
-  - L897 ...with nothing in it
-- **L900 9. the headline income does not move**
-  - L907 property tax survived the round trip
-  - L922 the city actually charges retail something
-  - L924 retail's property tax expense came back
-  - L927 real estate's did too
-  - L930 ...and the line on the statement with it
-  - L937 the sector charges are part of the city's total
-- **L940 10. the whole figure, to the cent**
-  - L955 the city has people at all
-  - L956 population is not invented by loading
-  - L998 goods reached the shops, which the mills had to make first
-  - L1000 ...so the figures compared below are not all zero
-  - L1004 business tax
-  - L1006 wage tax
-  - L1008 retail cost of goods
-  - L1011 ...and the month in progress
-  - L1027 next-month income is identical across a save
-  - L1030 sales tax
-  - L1032 monthly GDP
-  - L1051 fixture: the city kept more than a year of GDP
-  - L1052 a loaded city has the months its history kept, up to ten years
-  - L1055 ...and its year is the live city's to the bit: the rolling year saved exactly (0.7.81)
-  - L1060 fixture: the save carries the rolling year
-  - L1065 ...and a save without it (before 0.7.81) reads its year from the history's last twelve months
-  - L1071 construction backlog
-  - L1073 construction unearned revenue
-  - L1076 construction cash
-  - L1088 the city did lose something
-  - L1089 the demolition log came back
-  - L1091 ...with its entries intact
-  - L1094 the write-off record came back
-  - L1109 the city did finish something
-  - L1110 the build log came back
-  - L1112 ...with its entries intact
-  - L1115 ...and the merged quantities unchanged
-- **L1119 11. a city that is still MOVING**
-  - L1186 fixture: the order's month moved the town's people
-  - L1187 fixture: the city really is still growing
-  - L1189 fixture: ...and its statement describes a smaller month than the one in progress
-  - L1202 saved mid-growth
-  - L1210 the workforce that worked the month came back
-  - L1212 wage tax
-  - L1214 retail gross revenue
-  - L1217 ...and the month the shops are in
-  - L1220 industrial gross revenue
-  - L1223 sales tax
-  - L1225 monthly GDP
-  - L1227 and next month's income, to the cent
-- **L1230 12. a city that OWES money**
-  - L1261 the city really does owe something
-  - L1263 ...and has interest on the books waiting to be charged
-  - L1269 saved in debt
-  - L1278 the debt came back
-  - L1288 fixture: the households hold some of it
-  - L1290 ...and still do after the reload, cell by cell
-  - L1293 ...which is what the paper says they hold
-  - L1296 ...and the discount still to accrete on it came back
-  - L1299 ...and so did the interest it had already accrued
-  - L1302 ...so next month's income still shows the deficit
-  - L1306 fixture: the bond really booked some interest in the month
-  - L1308 ...and each kind's interest booked came back with the save
-  - L1313 fixture: the city kept a curve for six months, and the bond a path and a sale
-  - L1316 ...and the curve book came back with the save
-  - L1318 ...and the bond's price path and its sale
-  - L1331 and a month later both cities have paid the same bill
-- **L1335 12b. ...AND ONE THAT OWES ABROAD (2026-09-21)**
-- **L1353 and a city with dollars owed abroad**
-  - L1379 fixture: the rate was moved for the revaluing month
-  - L1383 fixture: the city really does owe dollars
-  - L1385 fixture: ...and the rate really did move them this month
-  - L1388 saved owing abroad
-  - L1391 what the currency did to the debt this month reloads (CD7's booked line)
-  - L1393 ...and what it has done to it since founding (the history's sum of the line)
-  - L1395 fixture: ...which is not nothing after a month with a move
-  - L1400 fixture: the city paid a coupon abroad this month, and EARNED's expenses carry it
-  - L1403 the month's coupons abroad reload with the save
-  - L1404 ...and the reloaded city's EARNED expenses carry it
-  - L1409 fixture: the month's move booked an exchange gain or loss on the dollar bond
-  - L1411 the month's exchange gain on the foreign debt reloads, in the government block
-  - L1413 ...and the result with it
-  - L1416 fixture: the history kept the line, a month for a month, and it is in the last
-  - L1418 ...and the history's series reloads
-  - L1423 fixture: the dollar bond remembers the rate it was sold at
-  - L1425 ...and each sale's rate reloads with the piece, so what the exchange has done since the sale reads the same
-  - L1434 fixture: the city has a full year of rates, and the D$ moved over it
-  - L1436 the year of rates reloads, so a run on the currency fires in the loaded city as in its original
-- **L1439 13. AND NOTHING READS ZERO ON A FRESHLY LOADED CITY**
-- **L1492 and a freshly loaded city reads what the live one reads**
-  - L1647 fixture: the city has a household cell to leave without means
-  - L1658 fixture: another household cohort receives the poor cohort's securities
-  - L1693 fixture: the bank opened and started paying its savers
-  - L1822 fixture: the world is short of a company the households hold, lent by the cells, with collateral held against it and a record stamped
-  - L1827 saved a city with one of everything in it
-  - L1835 fixture: savers really were being paid something
-  - L1837 fixture: the schools really were running
-  - L1840 fixture: the dial really did pay out
-  - L1843 fixture: somebody really was hungry
-  - L1845 fixture: the tiers really were shopping
-  - L1856 fixture: the city really was paying for repairs
-  - L1858 what the city paid to keep its buildings up
-  - L1861 ...the budget's repairs line, which is what it paid
-  - L1864 ...and the line is the bill it paid, not nothing
-  - L1866 ...so the budget's spending, with it, is the same
-  - L1875 fixture: the investors left a word on some sector
-  - L1877 the investors' last word survives a save, slot for slot, word for word
-  - L1881 what savers are paid
-  - L1885 the founding record reads the same: the name
-  - L1886 ...the money
-  - L1887 ...the treasury it was founded with
-  - L1888 ...the vault
-  - L1889 ...and the world it was founded into
-  - L1891 ...and the ground it stands on (0.7.56)
-  - L1892 fixture: the whole city was founded on a path and seed that are not the defaults (WN1)
-  - L1894 ...and the path of the world beyond it (WN1)
-  - L1895 ...and the seed that draws it
-  - L1896 the refinery's crude mix, light, medium and heavy (0.7.79)
-  - L1902 the refiners' idle months by kind, the spread planner's (0.7.82)
-  - L1907 fixture: Copper Refining's planner holds a full year of one more's earnings for two kinds and five months of the last Rod Mill's
-  - L1913 the processing planners' year, one more's: the smelter's months (CY1)
-  - L1914 ...its mean
-  - L1915 ...the Rod Mill's months
-  - L1916 ...its mean
-  - L1917 ...and what the last Rod Mill earned, over its year
-  - L1918 ...the smelter, none of which stood, has no last one's year after the load either
-  - L1922 ...and the figures themselves, month by month, newest first
-  - L1923 ...and the holding the last Rod Mill's figures were noted at (REV-CY1), in the saved extras and read back the same: a smaller one would start its year again
-  - L1927 the wells' vintages, each batch's month, count and kind (0.7.84)
-  - L1929 the oil at sea's platforms - each one's field, wells and month - and pipelines, each one's field,
-  - L1934 fixture: the reserve really did hold crude, with a release standing and a month to settle
-  - L1936 the strategic reserve's crude (0.7.85)
-  - L1937 ...its book
-  - L1938 ...its release
-  - L1939 ...what it bought at home and abroad, for the strike
-  - L1941 ...what it sold and shipped
-  - L1943 ...and what the last strike settled abroad
-  - L1947 fixture: the city held old steel from three sellers, and a month of the yards' record
-  - L1949 the old steel standing to be bought (0.7.123)
-  - L1950 ...the households' of it
-  - L1951 ...the offcuts' of it, by source
-  - L1952 ...what arose in the yards' last month, and from cars
-  - L1954 ...what they bought and sent to landfill
-  - L1955 ...the price they paid a tonne
-  - L1956 ...and who was paid what
-  - L1959 fixture: the city held old copper from two sellers, and a month of the scrap refineries' record
-  - L1961 the old copper standing to be bought (0.7.133)
-  - L1962 ...a seller's of it, and by source
-  - L1964 ...what arose in the refineries' last month, bought, to landfill, and the price
-  - L1966 ...and who was paid what for it
-  - L1979 the ports' month: each kind's share in force and whether it goes before the railway, crude's class,
-  - L1983 fixture: the forecourts really were selling the drivers' petrol
-  - L1985 the forecourts' litres at the pump (0.7.83)
-  - L1986 ...past the stations
-  - L1987 ...what the stations could sell
-  - L1988 ...the pump price
-  - L1989 ...the queue's
-  - L1990 ...the wholesale a litre
-  - L1991 ...the drivers' bill
-  - L1992 ...and what of the wholesale the world was paid
-  - L2005 fixture: the bank really had a price with every part in it
-  - L2008 the bank's prime
-  - L2009 ...what a household pays it
-  - L2011 ...what the carry trade is lent at
-  - L2013 ...its running costs per dollar lent
-  - L2015 ...what it expects to lose
-  - L2017 ...and how much of its money came from the window
-  - L2025 its year of costs came back whole
-  - L2026 the profit it booked after its close
-  - L2036 fixture: the bank really had set something aside
-  - L2037 what the bank has set aside against its loans
-  - L2048 
-  - L2049 ...and its assets
-  - L2050 ...and the risk its next loan is priced at, over prime
-  - L2061 fixture: the city's landlords owe insured mortgages, and paid them down this month
-  - L2063 what the landlords owe on their mortgages
-  - L2065 ...at the rate each was written at for its term
-  - L2067 ...their next payment
-  - L2068 ...their next renewal
-  - L2069 ...the principal the month's payments took
-  - L2071 ...the premiums the insurance has taken over the city's life
-  - L2073 ...and the claims it has paid
-  - L2074 ...the budget's premium line
-  - L2076 ...and its claims line
-  - L2078 ...and the bank's book of them
-  - L2089 fixture: the city's businesses owe bonds, and orders rest on their books
-  - L2091 the bonds outstanding
-  - L2092 ...their face
-  - L2093 ...the households' of it
-  - L2094 ...the bank's
-  - L2095 ...the companies'
-  - L2096 ...the world's
-  - L2097 ...their coupon, weighted
-  - L2104 ...the orders resting on their books
-  - L2105 the households' bonds
-  - L2115 HC1 card positions and settled flows cross the loader
-  - L2116 HC2 annual debt surveys cross the history loader
-  - L2118 used-car trade and asset mark cross the city loader exactly
-  - L2120 fixture: the saved used-car mark is an actual positive trade price
-  - L2124 the month's used-car price crosses the loader, the households' cars' mark
-  - L2126 HC2 current debt statistics cross the fully populated city loader exactly
-  - L2136 ...each cell's own, bond by bond, by its name (
-  - L2146 the shares' last trades and fair values
-  - L2147 ...and the orders resting on their books
-  - L2151 the world's short of
-  - L2152 ...the collateral held against it
-  - L2153 ...the shares the cells lend
-  - L2154 ...the shares the fund lends
-  - L2155 ...the month's fee the cells were paid
-  - L2156 ...and the fund
-  - L2157 ...the fund's own income from it, the month's and the life's (LF1)
-  - L2162 ...and its ledger's LENDING_FEE rows
-  - L2163 ...which are the fee it was paid, so the comparison is not of two zeros
-  - L2164 ...what the short has paid at the dividends over the city's life
-  - L2166 ...the quote it is short at
-  - L2175 ...every company's together
-  - L2176 ...shares sold short and what they fetched, over the city's life
-  - L2178 ...shares covered and what that cost
-  - L2180 ...the asks posted and the months a short stood open
-  - L2182 ...the margin calls and the recalls
-  - L2184 ...and the fees paid
-  - L2185 ...and what a unit of them is worth this month
-  - L2187 the bank's bonds, at what they cost it
-  - L2188 ...weighed as loans
-  - L2189 ...and the capital its book's concentration adds
-  - L2191 the month's issues, for the Bonds page
-  - L2192 ...the coupons paid abroad, for the Trade tab
-  - L2193 ...the world's purchases
-  - L2194 ...last month's book
-  - L2195 ...and over the city's life, the coupons the households were paid
-  - L2198 
-  - L2199 ...what bondholders have lost on them
-  - L2200 ...its month's bond lines on the sector screen
-  - L2206 ...how long the bank's book has not kept its branches' staff
-  - L2208 ...and its capital against everything it has lent
-  - L2210 the builders' salvage at what they paid for it
-  - L2212 ...the month's provision
-  - L2213 ...the capital target it chose
-  - L2214 ...its interest income, on the reloaded Profit page
-  - L2215 ...its fees
-  - L2216 ...its profit before tax
-  - L2217 ...what it kept
-  - L2218 ...what it paid its owners, this month and over the year
-  - L2220 ...and the equity it opened the month with
-  - L2226 its month's
-  - L2234 ...and its allowance, book by book
-  - L2241 fixture: the bank had last month on file
-  - L2242 last month's profit, beside this month's, on the reloaded Bank tab
-  - L2244 ...the last twelve months' interest
-  - L2246 ...this month's interest from the businesses
-  - L2248 ...and its year of statements came back whole
-  - L2255 fixture: the bank had a year of balance sheets on file
-  - L2256 its equity a year ago, on the reloaded Balance sheet page
-  - L2258 ...what the businesses owed it then
-  - L2260 ...and the year of sheets came back whole
-  - L2262 ...and this month's sheet leaves the same unexplained
-  - L2269 fixture: the bank keeps its equity in two parts
-  - L2270 its paid-in capital, on the reloaded Balance sheet page
-  - L2272 ...its retained earnings
-  - L2273 ...and the two still add up to its equity
-  - L2281 the rollover's setting survives a save
-  - L2283 ...its ledger and its record with it
-  - L2286 ...and what a reloaded city says falls due next month
-  - L2288 ...and the year's surplus it would net from
-  - L2290 fixture: the households really paid account fees
-  - L2292 what the households paid in account fees
-  - L2295 tier
-  - L2298 what the dial paid out
-  - L2300 the schools' payroll
-  - L2302 ...their upkeep
-  - L2304 ...the fees they waived
-  - L2306 ...and the fees they collected
-  - L2308 the hunger inside the sick rate
-  - L2311 fixture: the health premium really was collected
-  - L2313 the fee scale
-  - L2315 ...and the health premium
-  - L2317 ...the scale the service charges at
-  - L2319 ...what the premium raised
-  - L2321 ...what the households paid of it
-  - L2323 ...the treatment bill at full service
-  - L2337 fixture: the live city's care charged fees, and they add up to its line
-  - L2347 just loaded, care's fees by kind add up to its line as the live city's do
-  - L2349 row
-  - L2351 row
-  - L2360 households doubled up
-  - L2362 ...and the ones a studio turned away
-  - L2366 tier
-  - L2368 tier
-  - L2371 the government's surplus
-  - L2374 ...and the business tax inside it
-  - L2389 fixture: the treasury's journal had lines in it
-  - L2390 the treasury's journal has as many lines as it had
-  - L2392 ...line
-  - L2394 ...and still says
-  - L2397 ...and what the journal left unexplained
-  - L2410 fixture: the city drew people and somebody moved this month
-  - L2412 the draw the People page shows
-  - L2413 ...its jobs' half
-  - L2414 ...and its homes' half
-  - L2415 ...the posts it was struck on
-  - L2416 ...the people the homes hold
-  - L2417 ...the residents a post supports
-  - L2418 ...senior care's pull
-  - L2419 ...the rent's
-  - L2420 ...and crime's
-  - L2421 how much of the draw housing let in
-  - L2422 the payroll in trades whose people may leave
-  - L2424 the month's arrivals
-  - L2425 ...and the brake they took (WG2-R)
-  - L2426 ...and its departures
-  - L2427 ...the ones the work pushed out
-  - L2428 ...the ones who went broke
-  - L2430 ...and the ones crime drove out
-  - L2432 who arrived:
-  - L2434 who left:
-  - L2441 ...and which of the arrivals held a licence
-  - L2444 fixture: people died this month
-  - L2445 the dead of age
-  - L2446 ...the killed
-  - L2447 ...and the ones who aged out at 120
-  - L2449 fixture: people died of the causes of 1900 this month
-  - L2450 ...the dead of the causes of 1900
-  - L2453 ...the dead of
-  - L2454 ...and in the last twelve months
-  - L2455 ...and since the city began
-  - L2457 fixture: the causes' book holds the month's dead
-  - L2458 ...the people sick of TB
-  - L2459 the people off sick with the influenza
-  - L2462 ...which with illness's and the causes' are the month's dead
-  - L2467 fixture: the shops handed over less than the households planned
-  - L2469 the share the shops handed over
-  - L2474 fixture: somebody could not afford a basket even at full shelves
-  - L2476 ...the hungry even at full shelves
-  - L2477 ...who are some of the hungry, never more
-  - L2488 fixture: the migration array is longer than the history it opens with
-  - L2494 a format-29 migration array loads its wage history
-  - L2495 ...with the month's draw at 0
-  - L2496 ...and its arrivals at 0
-  - L2499 ...and a length it does not know is refused whole
-  - L2510 fixture: the city's migration saved a room, the doors counted
-  - L2512 fixture: ...and months of wage history, and a draw
-  - L2522 a migration array from before the room loads its wage history and its streaks
-  - L2523 ...and the month's draw
-  - L2524 ...with no room read: NaN, no census
-  - L2528 ...and every other slot as it was saved, the months recorded and the mixes with them
-  - L2541 a migration array from before the brake (WG2-R) loads all else, the brake read as 1
-  - L2547 a format-29 pyramid loads its people
-  - L2548 ...and its dead
-  - L2549 ...with no cause under them
-  - L2554 a format-29 row array loads the shelves as full
-  - L2555 ...and nobody hungry at full shelves
-  - L2556 ...but still its hungry
-  - L2577 fixture: the city shipped goods and landed goods this month
-  - L2578 every sector's units shipped and landed this month cross a save
-  - L2587 fixture: the city sold abroad and bought from abroad this month
-  - L2589 a freshly loaded city reads the month's balance of payments the live one read
-  - L2598 the month is counted after a load of a save that carried it
-  - L2615 fixture: hot money arrived in the month the city is saved in (
-  - L2616 a freshly loaded city reads the hot money's month the live one read: arrived, departed, on doubt and the doubt's lifetime, to the bit
-  - L2622 ...and what ran home in a risk-off, the hot money's and the carry's, the month's and since founding, and the months it did, as they were
-  - L2646 fixture: the city's households had incomes after their fixed bills
-  - L2647 each cell's income after its fixed bills crosses a save (
-  - L2649 ...and its month's outgoings and its cushion, to the bit (ASH4)
-- **L2651 13b. a bond in the saved history (HD1, 2026-10-29)**
-- **L2661 a bond in the saved history**
-  - L2665 fixture: the city's businesses owe bonds, and the series has its months
-  - L2667 the series' last point is the face outstanding, to the cent of a thousand
-  - L2669 ...and it is above zero, one point per month of the axis
-  - L2672 fixture: the reloaded history has the points to compare
-  - L2673 a reloaded city's history reads the same points, month by month
-  - L2679 fixture: the city owes loans and mortgages too, to be scaled beside the bonds
-  - L2687 a hundred-for-one reform scales the bonds' series, every month, as it scales the debt beside it
-- **L2690 14. a reloaded city PLAYS ON as the one it was saved from**
-  - L2749 fixture: the price index is four shopping months short of its basing when the city is saved
-  - L2752 fixture: the shops handed over less than the households asked for
-  - L2754 fixture: the price index has not been based yet
-  - L2756 saved a city in its first two years
-  - L2761 the share the shops handed over came back
-  - L2767 fixture: the index was based in those six months, in the city saved
-  - L2768 ...and in its reload
-  - L2769 six months on: the price index
-  - L2771 ...the sick rate
-  - L2772 ...the treasury
-  - L2773 ...the households' savings
-  - L2775 ...the bank's equity
-  - L2777 
-  - L2821 fixture: the town laid a spur and a depot of its own
-  - L2831 fixture: the railway hauled in the month the city was saved
-  - L2833 fixture: ...its groceries among the freight, and its price index based
-  - L2835 saved a city whose railway hauls
-  - L2858 fixture: every sector's save carried the month's units, and the copy carries none, as before 0.7.46
-  - L2873 a reloaded city's first month is its unsaved twin's: population, arrivals and the price index
-  - L2881 ...and from its save without the month's units, the first haul is the month's: its tonnes and its bill
-  - L2892 ...a month on, every pool the money audit reads, and the people
-  - L2939 fixture: the college town is short of power, and its services have struck next month's ratio over the one its month ran at
-  - L2941 fixture: ...and students who finished a course wait for the next census to carry what they borrowed
-  - L2943 saved the college town
-  - L2947 the reload holds the month's power ratio and the graduates waiting
-  - L2956 fixture: the town's month struck flows for the next census to carry (HS1)
-  - L2957 ...and the reload holds them, slot by slot
-  - L2969 a month on, its twin is the town that never reloaded: every pool the money audit reads, and the people, to the bit
-  - L2971 ...the student loans repaid
-  - L2972 ...the households' savings, which the flows carried at the census (HS1)
-  - L3004 fixture: the buses carried people and their staff drew wages
-  - L3006 fixture: ...and its households own cars, and their drivers burn fuel
-  - L3008 saved a city with buses
-  - L3013 a reloaded city has the month's transit bill
-  - L3019 a reloaded city has the same riders, fuel price and bill
-  - L3027 fixture: the save carries the bill and the commute by name
-  - L3035 ...and a save from before 0.7.49 derives it, as the load always did
-- **L3041 a recording's switch and id cross a save (TR1, 2026-10-31)**
-  - L3056 fixture: the played city is recording, with an id, and its three months are kept
-  - L3058 saved with recording on
-  - L3061 the switch and the id cross a save: both back
-  - L3065 fixture: the save holds the two keys
-  - L3076 a save written without the keys reads back off: no switch, no id
-- **L3079 the city's fund, its rescue setting and the bank's preferred (0.7.14)**
-  - L3092 fixture: the city has a bank to ask it for preferred
-  - L3097 fixture: the bank is open, not in resolution, before it is put under its minimum
-  - L3104 fixture: the bank is under its minimum and its offer waits
-  - L3106 saved it with the offer waiting
-  - L3109 a pending offer survives a save, with the month it was made
-  - L3112 ...asking for the same
-  - L3114 fixture: the city bought the preferred
-  - L3137 fixture: the fund holds a share of a company the world sells and somebody stands bid for
-  - L3144 fixture: the desk carries its inventory at other than today's quote, as after a share traded since the step
-  - L3146 saved it with the preferred bought and an order waiting
-  - L3149 the dial and the rescue setting survive a save
-  - L3151 ...the fund's cash
-  - L3152 ...what the hand paid in
-  - L3153 ...the hand's order, waiting for the step
-  - L3155 ...the answer and its month
-  - L3158 ...the preferred outstanding
-  - L3159 ...its arrears
-  - L3162 fixture: the preferred the city bought is on the bank's books, live and reloaded
-  - L3165 ...its anniversary, its cap on the dividend and its warrants
-  - L3170 ...the desk's inventory as the bank carried it, not re-marked from the quote
-  - L3171 ...and the bank's equity with it in
-  - L3172 ...its three parts still adding up
-  - L3173 ...and what the fund is worth
-  - L3182 fixture: the fund's record has rows to keep
-  - L3183 its cost basis survives a save: lots, rows, its start
-  - L3188 ...what its holdings cost
-  - L3189 ...what they realized
-  - L3193 fixture: its buys were worth something at the step's value
-  - L3194 ...what its buys were worth at the step, a bargain's measure
-  - L3196 ...and the fund's worth on the history, month by month
-  - L3218 all price-model series come back on the history, month by month
-  - L3219 ...the month's move in credibility, the anchor's eighth slot
-  - L3226 ...and every price component's chained level, the index's tail
-  - L3229 fixture: the save carries the ledger inside the fund
-  - L3236 a 0.7.38 save's ledger is seeded at its load
-  - L3241 ...its holdings and cash what they were
-  - L3256 fixture: over the default it owes what it sells for, and paid some late
-  - L3258 saved it drawing 10% a month
-  - L3261 the withdrawal and what it owes cross a save
-  - L3271 fixture: the save carries the dial and the month's two new slots
-  - L3280 ...an older save loads Norway's rule, owing nothing
-  - L3297 saved it with its treasury gone into deficit since the market's strike
-  - L3306 fixture: re-struck off the saved cash, the city's rate would come back different
-  - L3308 the city's rate comes back as the month struck it
-  - L3309 ...and its ten-year rate, which the fund's bonds are marked on
-  - L3310 ...and the overdraft the market priced
-  - L3321 a quote is not a sale: previewed twice, the tally has not moved
-  - L3324 fixture: a booked sale is counted, and is the last
-  - L3326 saved it with the sale counted
-  - L3329 the tally crosses a save, every slot of it
-  - L3332 ...the last sale's figures with it
-  - L3335 fixture: the save carries the tally
-  - L3339 a save from before it loads an empty tally, over a city that had a count
-  - L3365 fixture: the register was saved at this build's length
-  - L3369 an older save loads with an empty fund, the dial at 0 and the rescue on the button
-  - L3373 ...no preferred and nothing owed on it
-  - L3380 ...and no city shares or bonds
-  - L3381 ...and its ledger begins at the load, nothing to seed
-  - L3384 ...and its register otherwise the save's: the bank's shares in issue
-- **L3387 the oldest format this build loads (0.7.108)**
-  - L3411 REV-RES2 P3: the format60 fixture has its native pre-inventory schema and original build
-  - L3433 fixture: exactly one below the floor still reads as an older, unloadable header
-  - L3438 the exact one-below-floor boundary is refused without applying it or rewriting its bytes
-  - L3441 fixture: three saves and their histories in the folder
-  - L3445 fixture: its native format60 header reads below the floor
-  - L3447 the header says this build can no longer read it, not that it is newer
-  - L3449 ...so the slot list marks it and offers no load: there, not damaged, not loadable
-  - L3458 the load refuses it, in the words naming the build that saved it
-  - L3460 ...which name that build twice, this one, and that this one cannot read it
-  - L3465 ...and the log says the same, with the save's format and this build's
-  - L3469 ...and nothing of it is applied
-  - L3474 a save stamped by no build is refused too, naming none
-  - L3476 ...\"an older build\"
-  - L3480 a newer build's save is still marked newer, not older, and not loadable
-  - L3485 ...and still refused as before, as from a newer version
-  - L3494 every refused save byte for byte as it was, and nothing written beside it
-  - L3500 a save at the floor is loadable
-  - L3504 ...and loads, at the month it was saved
-  - L3514 REV-HC1 P5: the populated continuation starts from its actual format-62 save
-  - L3515 REV-HC1 P5: the populated format-62 city continues its card stocks, services, loan book and capital
-  - L3518 FC2: a split factor deeper than a trillion to one loads as it was saved
-  - L3519 ...and none, a negative or a NaN at the floor the load always had
-- **L3549 BKH1. a Game save in the middle of a capital plan resumes every bit, cold and warm; an old one starts from its own books**
-  - L3553 fixture: a native close starts the plan and its pending offer
-  - L3556 the save under the minimum succeeds
-  - L3562 fixture: the save is in the middle of a held plan, above target, with its offer still pending
-  - L3565 the mid-hold Game save succeeds
-  - L3570 the saved capital record carries the plan's three after what it was
-  - L3576 fixture: the warm destination has a different month's decision before loading
-  - L3581 cold/warm full Game load preserves every capital-record bit and the pending offer
-  - L3596 the native resumed plan releases and cancels its pending offer on exactly close
-  - L3610 fixture: the old save is loaded over a city whose bank is
-  - L3616 an old save loads, no format bumped, its plan its own equity's (
-  - L3621 ...the plan's three written at the saved month
-  - L3625 ...and the record before them to the bit
-  - L3627 ...its first close over the target
-- **L3907 acute influenza shares beside the saved sickness ring (R0h)**
-  - L3915 fixture: each age band has an acute influenza share to save
-  - L3917 the acute fixture saved
-  - L3920 the acute shares are written separately from the ring
-  - L3924 every acute share and every ring slot cross the actual load to the bit
-  - L3928 ...the visible sick share of
-  - L3930 ...the youngest sick bar
-  - L3932 ...the chronic Health rate
-  - L3936 an old save without acute shares loads none, even over a city that had them
-- **L3950 allocated land survives an ordinary load (AW2)**
-  - L3966 fixture: the injected footprint exceeds owned land but the live ledger has room for a house
-  - L3969 saved the discrepant live city in scratch
-  - L3973 the ordinary load succeeded
-  - L3974 the live allocation came back
-  - L3975 the live free ground came back
-  - L3976 the live building footprint came back
-  - L3978 the live ground price came back
-  - L3979 the next building quote is unchanged
-  - L3983 the live city orders its next house
-  - L3984 the ordinary load orders the same house
-  - L3985 both orders consume the same ground
-  - L3986 both orders leave the same free ground
-  - L3987 both orders leave the same treasury
-  - L3988 both orders leave the same number on site
-  - L3998 a save without the allocation key still reads its building footprint
-  - L4000 fixture: that reconstruction refuses the very same house for land
-  - L4003 saved an explicit zero allocation in scratch
-  - L4006 an explicit zero allocation comes back as zero
-- **L4011 a saved land ledger follows changed catalogue plots (AW2)**
-  - L4023 fixture: an old-catalogue house is placed with its ground allocated
-  - L4029 saved the old catalogue plot and its allocation
-  - L4034 fixture: the plot changed between save and ordinary load
-  - L4035 changed plots adjust the counter by their footprint delta
-  - L4037 changed plots retain the source city's unallocated gap
-- **L4060 a save right after a hand build, or the founding, plays on as the live city (HBS1)**
-  - L4141 fixture (
-  - L4173 a plot bought before the press is in the save
-  - L4174 ...and the dollars it cost
-  - L4179 a save without the key loads
-  - L4180 ...and reads as none bought
-  - L4181 ...nor any dollar of it
-  - L4182 ...the plot its own
-  - L4225 fixture (
-  - L4237 saved (
-  - L4246 loaded (
-  - L4252 the cash, to the bit
-  - L4253 the people
-  - L4257 every pool of money, to the bit
-  - L4260 the households, the goods and every other saved figure
-  - L4273 every job's wage, to the bit
-  - L4275 the month's fuel: the bill, the imports, the litres
-  - L4278 every field of the two games but the named
-  - L4282 every figure of the two cities' own saves
-  - L4283 ...and the saves byte for byte, but for when each was written
-- **L4482 private and automatic construction continue after a load (AW2)**
-  - L4521 fixture: the short retailer can staff a new shop
-  - L4530 fixture: no free ground, services need works and an unallocated site remains
-  - L4533 saved the town before construction resumes
-  - L4554 every template has the same standing and ordered count
-  - L4555 private planner decisions match after the month
-  - L4556 owned ground matches after the month
-  - L4557 allocated ground matches after the month
-  - L4558 free ground matches after the month
-  - L4559 automatic orders match after the month
-  - L4560 automatic land purchases match after the month
-  - L4561 the automatic order details match after the month
-  - L4565 the continuation actually placed private orders outside the automatic builder's remit (Retail:
-  - L4567 the continuation actually placed automatic orders
-  - L4568 the continuation actually bought ground for those orders
-- **L4588 every id crosses a save, the highest past a gap in the ids too**
-  - L4611 fixture: the highest id,
-  - L4613 fixture: two of it stand
-  - L4616 fixture: the city saved
-  - L4621 the highest id's buildings came back
-  - L4626 ...and every id's count is the one saved
-- **L4657 and a city on the real Earth, saved and read back; a format-37 save on its generated world**
-  - L4674 fixture: a generated city saved
-  - L4678 a generated city writes none of the four Earth fields
-  - L4690 a save at the floor with no worldKind loads, on its seed's generated world (format 37 until FR2)
-  - L4694 ...its land and map the city's that wrote it
-  - L4696 saved again
-  - L4699 ...and writes its own bytes back, but for this build's stamp: its format, version and time
-  - L4702 a format-37 save is refused since 0.8.5: FR2's floor (40) is past the format an Earth city was first written in
-  - L4709 fixture: EarthCheck's fixture is beside the classes
-  - L4725 fixture: a city founded on the real Earth, played four months
-  - L4727 saved
-  - L4729 the save carries its kind, its spot and its data, and its seed (0.7.121)
-  - L4734 ...read back as the same key
-  - L4738 an Earth city reloaded stands on the same Earth world, its land the same, its map read back
-  - L4741 saved again
-  - L4744 ...and writes the same bytes but its time
-  - L4747 two months on: the treasury
-  - L4748 ...the households' savings
-  - L4751 ...and every sector's till
-  - L4752 a map sidecar names its world's whole key: an Earth map is not this seed's generated world's
-  - L4758 the save carries the ground by relief in keys of its own, a row for each holding and each offer standing (ET1)
-  - L4763 ...and no row of the land's own is wider for it: GD4's centre 26, a holding 33, an offer 31
-  - L4767 ...read back, the relief is the city's: its centre's, each holding's and each offer's, to the bit
-  - L4774 the Earth city's save carries who sells each offer, a row for each, where the world file names the sellers - and no key where it does not (WN5)
-  - L4784 ...and reloaded the Earth city stands the same offers, sellers and all, and the same nations sell its ground
-  - L4794 fixture: Perth's window
-  - L4804 fixture: Perth's city holds a purchase with foothill in it and one with shallow sea
-  - L4810 fixture: the land with its relief wrote itself
-  - L4815 a holding with foothill and shallow sea round-trips: the land rebuilt from the file is the land written, every relief figure of it
-  - L4823 ...each holding's own row, the foothill in this one and the shallow sea in that
-  - L4830 an offer whose relief row is set by hand reads it back through its record, and the record is still 29 wide
-  - L4836 a save without the three keys has none of them
-  - L4846 ...reads all flat: the dry ground flat in the centre, in the total and in every holding, nothing steep, nothing shallow (never refused)
-  - L4853 a relief row of the wrong width reads that holding flat and leaves the rest as saved
-  - L4862 a land office restoring an offer reads its relief row, and with none reads it all flat
-  - L4872 a city on one landmass writes no \"landmasses\" key (its save is the old bytes)
-  - L4877 fixture: a square of Goeree-Overflakkee with dry ground and shore, found by search with the model's own reader
-  - L4890 fixture: a terminal stands on the island, which owns shore the city bought and no port at home links
-  - L4892 saved
-  - L4895 the save carries the key \"landmasses\", a row for the terminal's template with the island's id for its one standing unit, and nothing leaving
-  - L4902 read back, the terminal stands on the island again and the land is the same
-  - L4905 saved again
-  - L4908 ...and writes the same bytes but its time
-  - L4916 a save without the key loads - it is not refused - and reads every terminal at home: none on the island, none placed
-  - L4931 a row of a template that is no terminal is passed over (not refused): the terminal's row stands alone
-  - L4943 an Earth save of the format before the landmasses (
-  - L4945 an Earth save of the format before the landmasses (
-  - L4954 a city with no bridge writes no \"bridges\" key (its save is the old bytes), and the island city of the landmasses' block writes none either
-  - L4974 fixture: a Road Bridge stands (built at once) and a Rail Bridge is on site, over a crossing the survey found; the island is linked by the one that stands
-  - L4977 saved
-  - L4979 the save carries the key \"bridges\", a row for each bridge, and the format of every Earth save of this build (no bump)
-  - L4983 read back, the bridges run where they ran, the one that stands links the island, and the land is the same
-  - L4987 saved again
-  - L4990 ...and writes the same bytes but its time
-  - L4997 a save without the key loads - it is not refused - and reads no bridge: none recorded, the island unlinked
-  - L5012 a row of a template that is no bridge, and one of a kind the game does not know, are passed over (not refused): the two real bridges stand alone
-  - L5037 a save with
-  - L5039 ...nothing of it applied, and every file as it was
-- **L5057 and a refused save loaded into a running city leaves that city as it was**
-  - L5068 fixture: the city is loaded and running, past month 1
-  - L5069 fixture: slot 2 is below the floor and slot 5 from a newer build
-  - L5077 the save below the floor is refused, naming the build that still opens it
-  - L5079 ...and the city in play is the same city: its managers the same objects, its month and cash
-  - L5084 the newer build's save is refused, naming the build that opens it
-  - L5086 ...words that name that build and this one
-  - L5089 ...and the city in play is still the same city
-  - L5098 ...and what it saves after both refusals is what it saved before them, key for key
-- **L5135 MKR2: the people the hunger was measured on cross a save, and a save from before them reads as it did**
-  - L5145 fixture: a young city where some went hungry and some came since the sale
-  - L5147 saved
-  - L5153 the slot for the people holds everybody here, as a save of this format always did
-  - L5156 ...and the measured have their own value beside it
-  - L5161 a save and a reload: the measured, the rest, the share and its money half are equal to the bit
-  - L5171 a save from before the value, of a city that has made a sale, loads
-  - L5173 ...measured on everybody it counted, so its share is the one it read itself, to the bit
-  - L5176 ...and nobody of them is missing from it
-  - L5178 ...until its next month, which strikes what the live city's does, to the bit
-  - L5187 a founding city saved
-  - L5192 its save from before the value has no reading
-  - L5195 fixture: the town of people no shop has asked yet, saved
-  - L5199 ...nor has theirs, whatever the count of them says
-- **L5225 ASH4: each cell's outgoings cross a save, and the settlement pending at it pays as the live city's**
-  - L5233 fixture: paper sold between the presses, the households' part allotted and not yet settled
-  - L5235 fixture: owner families whose outgoings are above their take-home
-  - L5237 the city with its sale pending saved
-  - L5240 ...and loaded
-  - L5255 every cell's month's outgoings cross the save to the bit (
-  - L5256 ...and so every cell's cushion
-  - L5258 the households' allotment pending at the save crosses it, cash and face, to the bit
-  - L5261 ...and the households' spare for paper is the live city's, to the bit
-  - L5278 fixture: the settlement took something from the owners
-  - L5279 the pending settlement takes what the live city's takes, to the bit
-  - L5280 ...from every cell what the live city's takes, to the bit
-  - L5281 a load blind to the slot would take more of it from the owners: the check can fail
-- **L5283 ASH4: a save of this format from before the slot loads at its own width, with the cushion it was written under**
-  - L5287 fixture: the save is this build's format at today's width, the outgoings its cells' last slot
-  - L5298 the save at the old width loads
-  - L5306 every other position of every cell is where the full-width load puts it, to the bit
-  - L5314 its cells read no outgoings until the month plans
-  - L5315 ...so every cell's cushion is the one the save was written under, three months of take-home, to the bit
-  - L5316 fixture: which for the owners is less than today's
-  - L5318 ...and the month after the load plans them again: the owners' outgoings are struck, and the money audit closes
-- **L5329 RES4: the month's parking bill and the statement's parking line cross a save (REV-RES4)**
-  - L5331 fixture: 3 C08 and 4 C07 stand at once
-  - L5337 fixture: the housing market is active, bays are let (
-  - L5350 fixture: the statement has a nonzero parking line (tier
-  - L5351 the city with its bays billed saves
-  - L5355 ...and loads
-  - L5356 (a) the month's parking bill reloads to the bit (
-  - L5366 (b) every statement of the loaded city is the live city's before any press, to the bit (
-  - L5372 (b) ...the loaded statement's fees carry the parking line, the row's bills over its households
-  - L5373 (b) ...a line that is not nothing (
-  - L5378 the save carries the figure by name, to the bit
-  - L5385 (c) a save without the key loads, and its month's parking bill is none
-- **L5397 FRW1: the native rent aggregates cross a save to the bit**
-  - L5400 FRW1 fixture: before the first press the native market is inactive and rent is zero
-  - L5402 FRW1: the native founding saves
-  - L5405 FRW1: the inactive native founding loads as before
-  - L5410 FRW1 fixture: family apartments and studios stand together
-  - L5423 FRW1 fixture: the native typed match really carries subtraction dust
-  - L5427 FRW1: the native city saves
-  - L5429 FRW1: the file carries the actual total
-  - L5430 FRW1: the file carries the actual studio half
-  - L5435 FRW1: existing extras carry the exact family half
-  - L5440 FRW1 fixture: Real Estate's saved family key exists
-  - L5445 FRW1: the native typed save loads
-  - L5450 FRW1: the direct reader loads
-  - L5461 FRW1 month on
-- **L5487 HO1: the homes the households own, the home market and its sellers cross a save**
-  - L5503 (b) ...some households owe on homes they lost (
-  - L5508 (b) fixture: the households own homes (
-  - L5515 (b) ...a seller cohort stands, aged by its months, with its claims
-  - L5516 (b) the captures of the households' homes are consumed in the month (the estate's, the leavers'): a save cannot fall between
-  - L5518 (b) the owner city saves
-  - L5523 (b) ...and loads at its month
-  - L5525 (b) the titles: every holder's homes, occupied and listed, exactly
-  - L5526 (b) the loans' contracts: every kind's, its month, rate, term, payments left and what a dollar lent on it owes and pays, exactly (
-  - L5528 (b) ...and what is owed on them, insured and not
-  - L5530 (b) the positions: every cell's and kind's homes, basis, loans on each contract, behind, owed, overdue and lost, exactly
-  - L5533 (b) the quotes, last trades, staleness, listings and the struck charges of every class, exactly
-  - L5535 (b) the seller cohorts, exactly
-  - L5536 (b) the common accounts, exactly
-  - L5537 (b) the month's flows, exactly
-  - L5540 (b) the facilities the owners share: what one costs its owners, its manager's service and the calls, exactly
-  - L5543 (b) what Real Estate paid on as the owners' agent, in its open ledger and its statement, exactly (
-  - L5546 (b) the bank's home book
-  - L5547 (b) a load trades nothing: no closing in the loaded month's flows beyond the saved ones
-  - L5556 (c) the next month's owner bills are the same to the bit, cell by cell (billed
-  - L5559 (c) ...the market's quotes, listings and charges after it
-  - L5560 (c) ...its seller cohorts
-  - L5561 (c) ...its common accounts
-  - L5562 (c) ...its month's flows
-  - L5563 (c) ...the positions
-  - L5564 (c) ...the titles
-  - L5565 (c) ...the first post-load allocation of the bays
-  - L5566 (c) ...the housing market's leases
-  - L5567 (c) ...the bank's home flows
-  - L5571 (c) ...and the month after, the next owner bill included
-  - L5572 (c) ...and the market after it
-  - L5573 (c) ...and the positions after it
-  - L5574 (c) ...and the contracts
-  - L5579 (a) a village nobody has bought a home in saves
-  - L5581 (a) the save names the home market and the positions
-  - L5593 (a) a save without the keys loads (no failure, the month it was saved in)
-  - L5594 (a) ...as a city nobody owns a home in: no position, no title but Real Estate's, an empty market
-  - L5598 (a) ...and plays its next month, striking the market anew, the books exact (residual
-- **L5673 the world market and the trade by partner cross a save; a format-47 save is refused (WN3)**
-  - L5675 fixture: the twelve-nation world file is beside the classes
-  - L5732 the month's record of trade by good is the month's fills and draws, every month of the fixture and every good, to the unit
-  - L5733 ...and it holds what GoodsMarket's own tally does not: draws made before the clearing, which the clearing wipes from the tally (
-  - L5736 fixture: with the file named, the city built a market and solved the year it is in (
-  - L5740 fixture: it tallied its trade by partner, and one year turned into the history (
-  - L5743 fixture: the city traded with the world's nations this month or this year (so the round trip has something to carry):
-  - L5748 fixture: the house order past the yard was placed (
-  - L5752 saved
-  - L5754 the save writes the market's year, its prices and scales, and the trade by partner
-  - L5759 fixture: the city built the world's moneys with the market, in the city's month
-  - L5764 the save writes the moneys' state (worldMoneys), as many numbers as WorldMoneys.toSaveArray() gives (
-  - L5768 fixture: the city built the policy rates with the moneys, in the city's month
-  - L5772 the save writes the policy rates' state (policyRates), as many numbers as PolicyRates.toSaveArray() gives (
-  - L5774 fixture: the city's price of money is the US's policy rate (
-  - L5776 ...and the foreign accounts' array runs to slot 104, the world's (95-104)
-  - L5779 ...and to slot 148, the vault's (105-141), what it earned (142-146, XR4), the hold's support (147, XR5), the peg's anchor (148, WN4b), gold's balance, price ...
-  - L5780 fixture: the vault holds gold, bought by name, at a price, with a share of the chosen mix, and slots 149-151 are its balance, its price and that share (
-  - L5785 ...a city off gold saves slots 152-155 as the getters say: no mint price, no mint rate, not following, no event
-  - L5796 a bare currency on Gold, following the dollar with a date open: slots 152-155 are the getters (
-  - L5809 ...and its next six reprices (the rate and the mint price, gold moving, following the dollar) are the live currency's to the bit
-  - L5814 a GD2-length array (152 slots) restores GD3's defaults: no mint price, no mint rate, not following, no event; no Canada episode and no gold's last break (156...
-  - L5817 ...and its gold as GD2 saved it: the balance and the price (slots 149-150)
-  - L5820 ...and saved again it is a full array (
-  - L5829 a currency whose gold broke (
-  - L5833 ...an array from before FB14 (158 slots) reads the last break a peg's, as every break was worded before
-  - L5834 ...and the city's own, which never broke off gold, saves 0
-  - L5842 the central bank's array, as FB14 left it, ends with the gold's two figures (CBK1's statements follow): due back at the next top (
-  - L5847 ...a restore returns both to the bit, and what it saves is what it read
-  - L5851 ...and an array from before FB14, two slots shorter, reads nothing due and nothing retired for gold
-  - L5853 fixture: the vault holds euros and pounds beside its dollars on a chosen mix, the eight have moved against each other under it, and the dollars are slot 22
-  - L5857 fixture: the vault earned this month and since founding, each money's rate on its own balance (slots 142-146: the month's US$
-  - L5862 ...and the history writes each finished year's table by partner and good (1)
-  - L5870 ...and the history writes the eight policy rates (policyUSD ... policyCHF) a month each, as many points as the euro's series
-  - L5876 a load builds the market and restores its year
-  - L5879 ...its mill prices and supply scales bit for bit
-  - L5886 ...restored and not solved again: no sweeps in the loaded market (
-  - L5889 a load restores the world's moneys in the month they were saved in, the very same state to the bit
-  - L5891 ...and the D$ with its world as it was: every slot of the foreign accounts, 95-104 among them, to the bit
-  - L5894 a load restores the policy rates in the month they were saved in, to the bit, and hands the city the US's rate as it was
-  - L5897 ...and the history's policy series as they were
-  - L5914 ...and the vault in eight as it was: the eight balances and their rates, gold's balance and price, the mix, the chosen and the trade shares, the month's cros...
-  - L5915 ...the trade by partner, the month and the year to date, as it was
-  - L5916 ...the finished years in the history
-  - L5918 ...so the map's feed is last month's trade at once: its month, its lanes and its year to date
-  - L5931 ...and every good's market stands at the band it was struck at (
-  - L5934 a loaded city whose saved year is this year solves nothing: the live city's month and the loaded one's print no solve
-  - L5936 the month after runs the same in both: the moneys, the D$'s rate and its world's line to the bit
-  - L5941 ...and the policy rates and the city's price of money to the bit (the US's rate
-  - L5945 the month after runs the same in both: the cash to the cent and the trade by partner
-  - L5958 a save of format 47 is no longer readable: the floor is past it (WN3: it has no solved world and no trade by partner)
-  - L5971 a save with no world moneys loads, and they are caught up from the first January to the saved month (
-  - L5973 ...with the very cycle and risk-off the saved city had: they are a function of the seed and the month
-  - L5982 a save with no policy rates loads, and they are rebuilt from the first January to the saved month: the very state the saved city had, to the bit (a function ...
-  - L5997 fixture: with no world file the city has no market and no partner record
-  - L5999 ...no moneys either, and its D$ has no world (WN4)
-  - L6001 saved
-  - L6003 ...and its save writes none of the new keys, in the markets or beside them
-  - L6007 ...no policy rates, and its price of money is the constant (XR4)
-  - L6011 ...every market on the goods' literals
-- **L6036 current-format land repair and refusal**
-  - L6052 a current-format save's changed land figure loads and redraws its actual ground
-  - L6076 ...and the refused save is untouched
-- **L6201 4. A CITY IS THE SAME CITY AFTER YOU LOAD IT**
-  - L6233 
-  - L6239 ...and matches the city that was saved
-  - L6265 
-  - L6268 ...and it is back at month one
-- **L6270 5. WHAT A RELOAD MUST NOT FORGET**
-  - L6309 the mine has a payroll at all after a load
-  - L6310 ...and it is the payroll it was working
-  - L6314 utility income survives a load
-  - L6316 the residents' statement is not blank after a load
-  - L6318 ...and the government's revenue block is not either
-  - L6326 ...and rebuilding it does not book the month twice
-  - L6334 the population trend survives, so forecasts are not flat
-  - L6342 every sector's losing streak survives a load
-  - L6349 every sector's operating-loss streak (AQ1, the one the bleed reads) survives a load
+  - L167 CBK3 rules, funding and the stable desk count survive both save paths; old prefixes read defaults
+  - L168 CBK3 unpaid window interest and its current/last flows survive the real save; compatible old fields default
+  - L169 HT1 basis, loss, policy and tax flows cross both loaders
+- **L170 XR7: support already bought under a peg crosses the save**
+  - L171 nonzero hold support crosses DataSave JSON and Game's loader without billing the whole gap again
+  - L172 R6e current E21 choices survive immediate and next-month loads; native pre-E21 formats58/59 are refused intact
+  - L173 native format60 save/history refusal preserves both files and a running loaded twin
+  - L174 native format61 save/history refusal preserves both files and a running loaded twin
+  - L175 HC1 native format61 refusal preserves bytes and the running loaded twin
+  - L176 PW5 format63: native shipped format62 refusal preserves both files and the running loaded twin
+  - L177 RES3 refuses the genuine shipped format62, format63, format64, format65 and format66 pairs with both files and the running city intact
+  - L178 CRL2 refuses the genuine shipped format67 pair with its old chosen-policy ordinal, both files and the running city intact
+- **L179 UX3: the alerts' months of money through a reform and a save**
+  - L180 a dismissed alert of the treasury's reformed in the middle crosses DataSave and the load path, its two years in the new money
+- **L181 R2c: paid IP service flows cross the save objects**
+  - L182 nonzero IP charges survive DataSave, HistorySave and the load restorers
+  - L183 the public works' licence crosses DataSave, HistorySave and the load restorers between its capture and its payment
+  - L184 the prior steam rail period survives the actual load after its last unfitted depot closes
+- **L186 R0f: the exhausted gold episode through DataSave and the load path**
+  - L187 Canadian gold's exhausted episode and inherited interest cross JSON and the next month
+- **L189 PW1: a save from before the struck book loads at the ratio its load computes (REV-PW1c)**
+  - L190 a city short of power saved without its book (format 58, before PW1) loads with the ratio its load dispatched in its book, not the founding book's 1, and run...
+  - L191 power dispatch observations and history survive the actual save/load
+  - L192 completed pending power survives repeated saves, the actual load, next native month and currency reform
+  - L193 a saved city that holds a struck book reads it back field for field (powerBooks, PW1-R): every number of it its own, through the save's file, the load and Bo...
+- **L196 1. where it goes**
+  - L201 Windows follows %APPDATA%
+  - L208 ...and falls back when it is missing
+  - L213 ...blank counts as missing, not as a folder named nothing
+  - L218 macOS uses Application Support
+  - L223 Linux uses the XDG default
+  - L228 ...and honours XDG_DATA_HOME when set
+  - L234 an unrecognised platform still resolves
+  - L238 no home directory still resolves rather than throwing
+  - L241 it is never the old folder
+- **L244 2. writing safely**
+  - L253 save file
+  - L254 history file
+  - L257 folder does not exist yet
+  - L260 first write succeeds
+  - L261 ...and says where
+  - L262 ...and the contents are right
+  - L265 no .tmp left behind
+  - L267 nothing to back up on the first write
+  - L271 second write succeeds
+  - L272 ...the new city is on disk
+  - L274 ...and the previous one survives as .bak
+- **L277 3. a write that cannot possibly work**
+  - L288 a failed write is reported as failed
+  - L289 ...with a reason attached
+  - L291 ...and the message says so plainly
+  - L293 ...and does not claim to have saved
+  - L296 no .tmp litter after a failure
+  - L301 the existing save is untouched by a later failure
+- **L304 4. the old folder**
+  - L318 both files came over, both hops
+  - L319 the save arrived in Slot 1
+  - L321 the history arrived with it
+  - L323 ...and the intermediate flat save is left behind too
+  - L328 the originals are still there
+  - L331 ...and unchanged
+  - L335 running it again copies nothing
+- **L337 5. it never overwrites a newer save**
+  - L347 the save being played is untouched
+  - L349 ...and the old history still came over
+  - L351 ...without the old save overwriting Slot 1
+  - L357 no old folder, nothing to do
+  - L365 no file copied onto itself
+  - L367 ...but the flat save was promoted to Slot 1
+  - L369 ...and the original is intact
+- **L372 6. a real round trip**
+  - L398 DataSave wrote itself
+  - L403 cash survived
+  - L404 month survived
+  - L405 population survived
+  - L406 buildings survived
+  - L407 household savings survived
+  - L408 land survived
+  - L409 tax rates survived
+  - L411 the city's name survived
+  - L412 ...its money, all five of its names
+  - L413 ...the treasury it was founded with
+  - L414 ...and the vault
+  - L415 ...and the world's mean is handed back, not saved twice
+  - L417 ...and the world it stands on, its seed (0.7.56)
+  - L418 ...saved under worldSeed
+  - L419 fixture: Arden's path and seed are not the defaults, so a default read back could not pass
+  - L421 ...and the path of the world beyond it (WN1; spec-nations 7)
+  - L422 ...and the seed that draws it, not the ground's
+  - L423 ...saved under worldPath, by the enum's name
+  - L424 ...and under pathSeed
+  - L425 ...with the ground's seed still its own
+  - L442 fixture: the land wrote itself
+  - L445 the centre survived, every field
+  - L446 ...its blocks (0.7.67)
+  - L447 ...the purchase, its rectangle and all (0.7.67)
+  - L448 ...the twenty-four offers
+  - L449 ...and the ground by relief beside them (ET1): a generated city's all flat, its dry ground flat in the centre and every holding and offer
+  - L456 a generated city's offers name no seller, and its save carries neither the sellers nor the tally (WN5)
+  - L475 fixture: the sellers and the tally wrote themselves
+  - L478 the offers' sellers survived, a row for each offer, to the bit (WN5)
+  - L479 ...and the tally, every nation's area and dollars
+  - L487 ...and the offers restored from them are the offers written, sellers and all (LandParcel.same())
+  - L490 an offer's record is not wider for its sellers (a wider row is passed over by every save before): GD4's widened resource row
+  - L494 ...and a row of sellers of the wrong shape, or with a figure that is not a number or a seller that is no nation's number, reads as none
+  - L500 ...and a save without the keys restores every offer the host's whole, as every save before WN5 is
+  - L502 ...and no lanes, which only a format-31 save is read for (0.7.67)
+  - L504 ...the next offer's id
+  - L505 ...what was taken out
+  - L506 ...the offshore pool's E null on a save without it, as one from before 0.7.93 (the load charges its one pool to
+  - L508 ...the world's totals
+  - L509 ...and its sea's level
+  - L512 fixture: the offshore pool's E wrote itself
+  - L514 the offshore pool's E survived, to the bit (0.7.93)
+  - L516 ...E by type absent on a city that dug nothing by type, as on a save from before 0.7.110 (the walk's reading)
+  - L521 fixture: E by type wrote itself
+  - L523 E by type survived, to the bit, its rows of the resources nothing dug by type still null (0.7.110)
+  - L529 ...and back in a land office, the same E by type
+  - L533 fixture: the rights wrote themselves
+  - L534 the water rights survived (0.7.59)
+  - L539 fixture: the settled water wrote itself
+  - L541 the water the last month settled survived, every figure to the bit (SW2)
+  - L542 ...and back in the reading the crews' rule takes
+  - L545 fixture: the map's stamp wrote itself
+  - L546 the city map's stamp survived, every bit (0.7.60)
+  - L551 fixture: the fuel month wrote itself
+  - L552 the drivers' fuel month survived, every figure (0.7.62)
+  - L557 fixture: the homes' fuel sale wrote itself
+  - L558 the homes' fuel sale survived, every figure (R0e)
+  - L562 fixture: ...and a save with no sale wrote itself
+  - L563 ...and a month that struck none writes no homeFuelSale (R0e)
+  - L564 fixture: ...and a save with no map wrote itself
+  - L565 ...and a save with no map carries no stamp
+  - L568 ...and the land it rebuilds is the land written
+  - L569 a save written now carries no parcels and no iron pool, which only an older save is read for
+  - L573 ...and an older save's iron pool reads, for the conversion: its sites
+  - L574 ...and its tonnes
+  - L575 ...and no land of its own
+  - L576 ...and no water rights, which the load derives (0.7.59)
+  - L577 ...and no settled water, which the load strikes (SW2)
+  - L578 ...as it does one that is not whole: short of its figures, a works' id without what it treats, or a figure that is none
+  - L580 ...and what one works would treat is a finite figure in the save, as the rest is
+  - L582 ...and no city map, which waits to be asked for (0.7.60)
+  - L583 ...and no fuel month, which the load derives as that build struck it (0.7.62)
+  - L585 ...and no homes' fuel sale, which holds nothing to charge (R0e)
+  - L586 the slot list reads the same name off the same file
+  - L590 a save with none of the eight reads as the founding every city had before 0.7.10
+  - L595 ...and its header says Danzik
+  - L597 ...and its world is the one its name, treasury, ground and month make (0.7.56)
+  - L602 a save from 0.7.10 to 0.7.55 reads the seed its own fields make
+  - L605 a save from before the path reads Nations.DEFAULT_PATH and DEFAULT_SEED, and carries neither key (WN1)
+  - L611 ...and a path this build does not know reads the default path, and a missing seed the default seed
+  - L618 no file paths leaked into the save
+  - L630 two months recorded
+  - L631 HistorySave wrote itself
+  - L632 ...to its own file, not over the save
+- **L635 7. construction survives a save**
+  - L692 fixture: the depots were ordered, three of the builders' months and one over (
+  - L699 fixture: the order is more than the sites' month can build
+  - L711 fixture: something is genuinely mid-build
+  - L737 saved
+  - L746 RES2 inventory cohorts survive the actual load rebuild
+  - L749 depots still under construction
+  - L751 stores still under construction
+  - L753 and the part-finished work came back
+  - L760 land committed to unfinished sites is still committed
+- **L763 7b. the warning survives a save**
+  - L812 an unprotected city with a fresh shed IS warned
+  - L822 the month construction last shed came back
+  - L824 ...and the capacity it has sold since
+  - L826 ...and it is still unprotected
+  - L828 ...so the player is still being warned
+  - L833 protecting construction takes the warning down
+  - L844 a dismissed warning stays dismissed across a reload
+- **L847 8. a save with nothing else built**
+  - L860 nothing is finished yet
+  - L862 but one is being built
+  - L864 saved
+  - L868 it did not vanish
+- **L871 8b. a stack emptied keeps its place (0.7.103)**
+  - L886 fixture: the gravel road's stack stands empty, ahead of the houses
+  - L891 saved
+  - L894 ...and the loaded city stands the same stacks in the same order, the empty one in its place
+  - L898 ...with nothing in it
+- **L901 9. the headline income does not move**
+  - L908 property tax survived the round trip
+  - L923 the city actually charges retail something
+  - L925 retail's property tax expense came back
+  - L928 real estate's did too
+  - L931 ...and the line on the statement with it
+  - L938 the sector charges are part of the city's total
+- **L941 10. the whole figure, to the cent**
+  - L956 the city has people at all
+  - L957 population is not invented by loading
+  - L999 goods reached the shops, which the mills had to make first
+  - L1001 ...so the figures compared below are not all zero
+  - L1005 business tax
+  - L1007 wage tax
+  - L1009 retail cost of goods
+  - L1012 ...and the month in progress
+  - L1028 next-month income is identical across a save
+  - L1031 sales tax
+  - L1033 monthly GDP
+  - L1052 fixture: the city kept more than a year of GDP
+  - L1053 a loaded city has the months its history kept, up to ten years
+  - L1056 ...and its year is the live city's to the bit: the rolling year saved exactly (0.7.81)
+  - L1061 fixture: the save carries the rolling year
+  - L1066 ...and a save without it (before 0.7.81) reads its year from the history's last twelve months
+  - L1072 construction backlog
+  - L1074 construction unearned revenue
+  - L1077 construction cash
+  - L1089 the city did lose something
+  - L1090 the demolition log came back
+  - L1092 ...with its entries intact
+  - L1095 the write-off record came back
+  - L1110 the city did finish something
+  - L1111 the build log came back
+  - L1113 ...with its entries intact
+  - L1116 ...and the merged quantities unchanged
+- **L1120 11. a city that is still MOVING**
+  - L1187 fixture: the order's month moved the town's people
+  - L1188 fixture: the city really is still growing
+  - L1190 fixture: ...and its statement describes a smaller month than the one in progress
+  - L1203 saved mid-growth
+  - L1211 the workforce that worked the month came back
+  - L1213 wage tax
+  - L1215 retail gross revenue
+  - L1218 ...and the month the shops are in
+  - L1221 industrial gross revenue
+  - L1224 sales tax
+  - L1226 monthly GDP
+  - L1228 and next month's income, to the cent
+- **L1231 12. a city that OWES money**
+  - L1262 the city really does owe something
+  - L1264 ...and has interest on the books waiting to be charged
+  - L1270 saved in debt
+  - L1279 the debt came back
+  - L1289 fixture: the households hold some of it
+  - L1291 ...and still do after the reload, cell by cell
+  - L1294 ...which is what the paper says they hold
+  - L1297 ...and the discount still to accrete on it came back
+  - L1300 ...and so did the interest it had already accrued
+  - L1303 ...so next month's income still shows the deficit
+  - L1307 fixture: the bond really booked some interest in the month
+  - L1309 ...and each kind's interest booked came back with the save
+  - L1314 fixture: the city kept a curve for six months, and the bond a path and a sale
+  - L1317 ...and the curve book came back with the save
+  - L1319 ...and the bond's price path and its sale
+  - L1332 and a month later both cities have paid the same bill
+- **L1336 12b. ...AND ONE THAT OWES ABROAD (2026-09-21)**
+- **L1354 and a city with dollars owed abroad**
+  - L1380 fixture: the rate was moved for the revaluing month
+  - L1384 fixture: the city really does owe dollars
+  - L1386 fixture: ...and the rate really did move them this month
+  - L1389 saved owing abroad
+  - L1392 what the currency did to the debt this month reloads (CD7's booked line)
+  - L1394 ...and what it has done to it since founding (the history's sum of the line)
+  - L1396 fixture: ...which is not nothing after a month with a move
+  - L1401 fixture: the city paid a coupon abroad this month, and EARNED's expenses carry it
+  - L1404 the month's coupons abroad reload with the save
+  - L1405 ...and the reloaded city's EARNED expenses carry it
+  - L1410 fixture: the month's move booked an exchange gain or loss on the dollar bond
+  - L1412 the month's exchange gain on the foreign debt reloads, in the government block
+  - L1414 ...and the result with it
+  - L1417 fixture: the history kept the line, a month for a month, and it is in the last
+  - L1419 ...and the history's series reloads
+  - L1424 fixture: the dollar bond remembers the rate it was sold at
+  - L1426 ...and each sale's rate reloads with the piece, so what the exchange has done since the sale reads the same
+  - L1435 fixture: the city has a full year of rates, and the D$ moved over it
+  - L1437 the year of rates reloads, so a run on the currency fires in the loaded city as in its original
+- **L1440 13. AND NOTHING READS ZERO ON A FRESHLY LOADED CITY**
+- **L1493 and a freshly loaded city reads what the live one reads**
+  - L1648 fixture: the city has a household cell to leave without means
+  - L1659 fixture: another household cohort receives the poor cohort's securities
+  - L1694 fixture: the bank opened and started paying its savers
+  - L1823 fixture: the world is short of a company the households hold, lent by the cells, with collateral held against it and a record stamped
+  - L1828 saved a city with one of everything in it
+  - L1836 fixture: savers really were being paid something
+  - L1838 fixture: the schools really were running
+  - L1841 fixture: the dial really did pay out
+  - L1844 fixture: somebody really was hungry
+  - L1846 fixture: the tiers really were shopping
+  - L1857 fixture: the city really was paying for repairs
+  - L1859 what the city paid to keep its buildings up
+  - L1862 ...the budget's repairs line, which is what it paid
+  - L1865 ...and the line is the bill it paid, not nothing
+  - L1867 ...so the budget's spending, with it, is the same
+  - L1876 fixture: the investors left a word on some sector
+  - L1878 the investors' last word survives a save, slot for slot, word for word
+  - L1882 what savers are paid
+  - L1886 the founding record reads the same: the name
+  - L1887 ...the money
+  - L1888 ...the treasury it was founded with
+  - L1889 ...the vault
+  - L1890 ...and the world it was founded into
+  - L1892 ...and the ground it stands on (0.7.56)
+  - L1893 fixture: the whole city was founded on a path and seed that are not the defaults (WN1)
+  - L1895 ...and the path of the world beyond it (WN1)
+  - L1896 ...and the seed that draws it
+  - L1897 the refinery's crude mix, light, medium and heavy (0.7.79)
+  - L1903 the refiners' idle months by kind, the spread planner's (0.7.82)
+  - L1908 fixture: Copper Refining's planner holds a full year of one more's earnings for two kinds and five months of the last Rod Mill's
+  - L1914 the processing planners' year, one more's: the smelter's months (CY1)
+  - L1915 ...its mean
+  - L1916 ...the Rod Mill's months
+  - L1917 ...its mean
+  - L1918 ...and what the last Rod Mill earned, over its year
+  - L1919 ...the smelter, none of which stood, has no last one's year after the load either
+  - L1923 ...and the figures themselves, month by month, newest first
+  - L1924 ...and the holding the last Rod Mill's figures were noted at (REV-CY1), in the saved extras and read back the same: a smaller one would start its year again
+  - L1928 the wells' vintages, each batch's month, count and kind (0.7.84)
+  - L1930 the oil at sea's platforms - each one's field, wells and month - and pipelines, each one's field,
+  - L1935 fixture: the reserve really did hold crude, with a release standing and a month to settle
+  - L1937 the strategic reserve's crude (0.7.85)
+  - L1938 ...its book
+  - L1939 ...its release
+  - L1940 ...what it bought at home and abroad, for the strike
+  - L1942 ...what it sold and shipped
+  - L1944 ...and what the last strike settled abroad
+  - L1948 fixture: the city held old steel from three sellers, and a month of the yards' record
+  - L1950 the old steel standing to be bought (0.7.123)
+  - L1951 ...the households' of it
+  - L1952 ...the offcuts' of it, by source
+  - L1953 ...what arose in the yards' last month, and from cars
+  - L1955 ...what they bought and sent to landfill
+  - L1956 ...the price they paid a tonne
+  - L1957 ...and who was paid what
+  - L1960 fixture: the city held old copper from two sellers, and a month of the scrap refineries' record
+  - L1962 the old copper standing to be bought (0.7.133)
+  - L1963 ...a seller's of it, and by source
+  - L1965 ...what arose in the refineries' last month, bought, to landfill, and the price
+  - L1967 ...and who was paid what for it
+  - L1980 the ports' month: each kind's share in force and whether it goes before the railway, crude's class,
+  - L1984 fixture: the forecourts really were selling the drivers' petrol
+  - L1986 the forecourts' litres at the pump (0.7.83)
+  - L1987 ...past the stations
+  - L1988 ...what the stations could sell
+  - L1989 ...the pump price
+  - L1990 ...the queue's
+  - L1991 ...the wholesale a litre
+  - L1992 ...the drivers' bill
+  - L1993 ...and what of the wholesale the world was paid
+  - L2006 fixture: the bank really had a price with every part in it
+  - L2009 the bank's prime
+  - L2010 ...what a household pays it
+  - L2012 ...what the carry trade is lent at
+  - L2014 ...its running costs per dollar lent
+  - L2016 ...what it expects to lose
+  - L2018 ...and how much of its money came from the window
+  - L2026 its year of costs came back whole
+  - L2027 the profit it booked after its close
+  - L2037 fixture: the bank really had set something aside
+  - L2038 what the bank has set aside against its loans
+  - L2049 
+  - L2050 ...and its assets
+  - L2051 ...and the risk its next loan is priced at, over prime
+  - L2062 fixture: the city's landlords owe insured mortgages, and paid them down this month
+  - L2064 what the landlords owe on their mortgages
+  - L2066 ...at the rate each was written at for its term
+  - L2068 ...their next payment
+  - L2069 ...their next renewal
+  - L2070 ...the principal the month's payments took
+  - L2072 ...the premiums the insurance has taken over the city's life
+  - L2074 ...and the claims it has paid
+  - L2075 ...the budget's premium line
+  - L2077 ...and its claims line
+  - L2079 ...and the bank's book of them
+  - L2090 fixture: the city's businesses owe bonds, and orders rest on their books
+  - L2092 the bonds outstanding
+  - L2093 ...their face
+  - L2094 ...the households' of it
+  - L2095 ...the bank's
+  - L2096 ...the companies'
+  - L2097 ...the world's
+  - L2098 ...their coupon, weighted
+  - L2105 ...the orders resting on their books
+  - L2106 the households' bonds
+  - L2116 HC1 card positions and settled flows cross the loader
+  - L2117 HC2 annual debt surveys cross the history loader
+  - L2119 used-car trade and asset mark cross the city loader exactly
+  - L2121 fixture: the saved used-car mark is an actual positive trade price
+  - L2125 the month's used-car price crosses the loader, the households' cars' mark
+  - L2127 HC2 current debt statistics cross the fully populated city loader exactly
+  - L2137 ...each cell's own, bond by bond, by its name (
+  - L2147 the shares' last trades and fair values
+  - L2148 ...and the orders resting on their books
+  - L2152 the world's short of
+  - L2153 ...the collateral held against it
+  - L2154 ...the shares the cells lend
+  - L2155 ...the shares the fund lends
+  - L2156 ...the month's fee the cells were paid
+  - L2157 ...and the fund
+  - L2158 ...the fund's own income from it, the month's and the life's (LF1)
+  - L2163 ...and its ledger's LENDING_FEE rows
+  - L2164 ...which are the fee it was paid, so the comparison is not of two zeros
+  - L2165 ...what the short has paid at the dividends over the city's life
+  - L2167 ...the quote it is short at
+  - L2176 ...every company's together
+  - L2177 ...shares sold short and what they fetched, over the city's life
+  - L2179 ...shares covered and what that cost
+  - L2181 ...the asks posted and the months a short stood open
+  - L2183 ...the margin calls and the recalls
+  - L2185 ...and the fees paid
+  - L2186 ...and what a unit of them is worth this month
+  - L2188 the bank's bonds, at what they cost it
+  - L2189 ...weighed as loans
+  - L2190 ...and the capital its book's concentration adds
+  - L2192 the month's issues, for the Bonds page
+  - L2193 ...the coupons paid abroad, for the Trade tab
+  - L2194 ...the world's purchases
+  - L2195 ...last month's book
+  - L2196 ...and over the city's life, the coupons the households were paid
+  - L2199 
+  - L2200 ...what bondholders have lost on them
+  - L2201 ...its month's bond lines on the sector screen
+  - L2207 ...how long the bank's book has not kept its branches' staff
+  - L2209 ...and its capital against everything it has lent
+  - L2211 the builders' salvage at what they paid for it
+  - L2213 ...the month's provision
+  - L2214 ...the capital target it chose
+  - L2215 ...its interest income, on the reloaded Profit page
+  - L2216 ...its fees
+  - L2217 ...its profit before tax
+  - L2218 ...what it kept
+  - L2219 ...what it paid its owners, this month and over the year
+  - L2221 ...and the equity it opened the month with
+  - L2227 its month's
+  - L2235 ...and its allowance, book by book
+  - L2242 fixture: the bank had last month on file
+  - L2243 last month's profit, beside this month's, on the reloaded Bank tab
+  - L2245 ...the last twelve months' interest
+  - L2247 ...this month's interest from the businesses
+  - L2249 ...and its year of statements came back whole
+  - L2256 fixture: the bank had a year of balance sheets on file
+  - L2257 its equity a year ago, on the reloaded Balance sheet page
+  - L2259 ...what the businesses owed it then
+  - L2261 ...and the year of sheets came back whole
+  - L2263 ...and this month's sheet leaves the same unexplained
+  - L2270 fixture: the bank keeps its equity in two parts
+  - L2271 its paid-in capital, on the reloaded Balance sheet page
+  - L2273 ...its retained earnings
+  - L2274 ...and the two still add up to its equity
+  - L2282 the rollover's setting survives a save
+  - L2284 ...its ledger and its record with it
+  - L2287 ...and what a reloaded city says falls due next month
+  - L2289 ...and the year's surplus it would net from
+  - L2291 fixture: the households really paid account fees
+  - L2293 what the households paid in account fees
+  - L2296 tier
+  - L2299 what the dial paid out
+  - L2301 the schools' payroll
+  - L2303 ...their upkeep
+  - L2305 ...the fees they waived
+  - L2307 ...and the fees they collected
+  - L2309 the hunger inside the sick rate
+  - L2312 fixture: the health premium really was collected
+  - L2314 the fee scale
+  - L2316 ...and the health premium
+  - L2318 ...the scale the service charges at
+  - L2320 ...what the premium raised
+  - L2322 ...what the households paid of it
+  - L2324 ...the treatment bill at full service
+  - L2338 fixture: the live city's care charged fees, and they add up to its line
+  - L2348 just loaded, care's fees by kind add up to its line as the live city's do
+  - L2350 row
+  - L2352 row
+  - L2361 households doubled up
+  - L2363 ...and the ones a studio turned away
+  - L2367 tier
+  - L2369 tier
+  - L2372 the government's surplus
+  - L2375 ...and the business tax inside it
+  - L2390 fixture: the treasury's journal had lines in it
+  - L2391 the treasury's journal has as many lines as it had
+  - L2393 ...line
+  - L2395 ...and still says
+  - L2398 ...and what the journal left unexplained
+  - L2411 fixture: the city drew people and somebody moved this month
+  - L2413 the draw the People page shows
+  - L2414 ...its jobs' half
+  - L2415 ...and its homes' half
+  - L2416 ...the posts it was struck on
+  - L2417 ...the people the homes hold
+  - L2418 ...the residents a post supports
+  - L2419 ...senior care's pull
+  - L2420 ...the rent's
+  - L2421 ...and crime's
+  - L2422 how much of the draw housing let in
+  - L2423 the payroll in trades whose people may leave
+  - L2425 the month's arrivals
+  - L2426 ...and the brake they took (WG2-R)
+  - L2427 ...and its departures
+  - L2428 ...the ones the work pushed out
+  - L2429 ...the ones who went broke
+  - L2431 ...and the ones crime drove out
+  - L2433 who arrived:
+  - L2435 who left:
+  - L2442 ...and which of the arrivals held a licence
+  - L2445 fixture: people died this month
+  - L2446 the dead of age
+  - L2447 ...the killed
+  - L2448 ...and the ones who aged out at 120
+  - L2450 fixture: people died of the causes of 1900 this month
+  - L2451 ...the dead of the causes of 1900
+  - L2454 ...the dead of
+  - L2455 ...and in the last twelve months
+  - L2456 ...and since the city began
+  - L2458 fixture: the causes' book holds the month's dead
+  - L2459 ...the people sick of TB
+  - L2460 the people off sick with the influenza
+  - L2463 ...which with illness's and the causes' are the month's dead
+  - L2468 fixture: the shops handed over less than the households planned
+  - L2470 the share the shops handed over
+  - L2475 fixture: somebody could not afford a basket even at full shelves
+  - L2477 ...the hungry even at full shelves
+  - L2478 ...who are some of the hungry, never more
+  - L2489 fixture: the migration array is longer than the history it opens with
+  - L2495 a format-29 migration array loads its wage history
+  - L2496 ...with the month's draw at 0
+  - L2497 ...and its arrivals at 0
+  - L2500 ...and a length it does not know is refused whole
+  - L2511 fixture: the city's migration saved a room, the doors counted
+  - L2513 fixture: ...and months of wage history, and a draw
+  - L2523 a migration array from before the room loads its wage history and its streaks
+  - L2524 ...and the month's draw
+  - L2525 ...with no room read: NaN, no census
+  - L2529 ...and every other slot as it was saved, the months recorded and the mixes with them
+  - L2542 a migration array from before the brake (WG2-R) loads all else, the brake read as 1
+  - L2548 a format-29 pyramid loads its people
+  - L2549 ...and its dead
+  - L2550 ...with no cause under them
+  - L2555 a format-29 row array loads the shelves as full
+  - L2556 ...and nobody hungry at full shelves
+  - L2557 ...but still its hungry
+  - L2578 fixture: the city shipped goods and landed goods this month
+  - L2579 every sector's units shipped and landed this month cross a save
+  - L2588 fixture: the city sold abroad and bought from abroad this month
+  - L2590 a freshly loaded city reads the month's balance of payments the live one read
+  - L2599 the month is counted after a load of a save that carried it
+  - L2616 fixture: hot money arrived in the month the city is saved in (
+  - L2617 a freshly loaded city reads the hot money's month the live one read: arrived, departed, on doubt and the doubt's lifetime, to the bit
+  - L2623 ...and what ran home in a risk-off, the hot money's and the carry's, the month's and since founding, and the months it did, as they were
+  - L2647 fixture: the city's households had incomes after their fixed bills
+  - L2648 each cell's income after its fixed bills crosses a save (
+  - L2650 ...and its month's outgoings and its cushion, to the bit (ASH4)
+- **L2652 13b. a bond in the saved history (HD1, 2026-10-29)**
+- **L2662 a bond in the saved history**
+  - L2666 fixture: the city's businesses owe bonds, and the series has its months
+  - L2668 the series' last point is the face outstanding, to the cent of a thousand
+  - L2670 ...and it is above zero, one point per month of the axis
+  - L2673 fixture: the reloaded history has the points to compare
+  - L2674 a reloaded city's history reads the same points, month by month
+  - L2680 fixture: the city owes loans and mortgages too, to be scaled beside the bonds
+  - L2688 a hundred-for-one reform scales the bonds' series, every month, as it scales the debt beside it
+- **L2691 14. a reloaded city PLAYS ON as the one it was saved from**
+  - L2750 fixture: the price index is four shopping months short of its basing when the city is saved
+  - L2753 fixture: the shops handed over less than the households asked for
+  - L2755 fixture: the price index has not been based yet
+  - L2757 saved a city in its first two years
+  - L2762 the share the shops handed over came back
+  - L2768 fixture: the index was based in those six months, in the city saved
+  - L2769 ...and in its reload
+  - L2770 six months on: the price index
+  - L2772 ...the sick rate
+  - L2773 ...the treasury
+  - L2774 ...the households' savings
+  - L2776 ...the bank's equity
+  - L2778 
+  - L2822 fixture: the town laid a spur and a depot of its own
+  - L2832 fixture: the railway hauled in the month the city was saved
+  - L2834 fixture: ...its groceries among the freight, and its price index based
+  - L2836 saved a city whose railway hauls
+  - L2859 fixture: every sector's save carried the month's units, and the copy carries none, as before 0.7.46
+  - L2874 a reloaded city's first month is its unsaved twin's: population, arrivals and the price index
+  - L2882 ...and from its save without the month's units, the first haul is the month's: its tonnes and its bill
+  - L2893 ...a month on, every pool the money audit reads, and the people
+  - L2940 fixture: the college town is short of power, and its services have struck next month's ratio over the one its month ran at
+  - L2942 fixture: ...and students who finished a course wait for the next census to carry what they borrowed
+  - L2944 saved the college town
+  - L2948 the reload holds the month's power ratio and the graduates waiting
+  - L2957 fixture: the town's month struck flows for the next census to carry (HS1)
+  - L2958 ...and the reload holds them, slot by slot
+  - L2970 a month on, its twin is the town that never reloaded: every pool the money audit reads, and the people, to the bit
+  - L2972 ...the student loans repaid
+  - L2973 ...the households' savings, which the flows carried at the census (HS1)
+  - L3005 fixture: the buses carried people and their staff drew wages
+  - L3007 fixture: ...and its households own cars, and their drivers burn fuel
+  - L3009 saved a city with buses
+  - L3014 a reloaded city has the month's transit bill
+  - L3020 a reloaded city has the same riders, fuel price and bill
+  - L3028 fixture: the save carries the bill and the commute by name
+  - L3036 ...and a save from before 0.7.49 derives it, as the load always did
+- **L3042 a recording's switch and id cross a save (TR1, 2026-10-31)**
+  - L3057 fixture: the played city is recording, with an id, and its three months are kept
+  - L3059 saved with recording on
+  - L3062 the switch and the id cross a save: both back
+  - L3066 fixture: the save holds the two keys
+  - L3077 a save written without the keys reads back off: no switch, no id
+- **L3080 the city's fund, its rescue setting and the bank's preferred (0.7.14)**
+  - L3093 fixture: the city has a bank to ask it for preferred
+  - L3098 fixture: the bank is open, not in resolution, before it is put under its minimum
+  - L3105 fixture: the bank is under its minimum and its offer waits
+  - L3107 saved it with the offer waiting
+  - L3110 a pending offer survives a save, with the month it was made
+  - L3113 ...asking for the same
+  - L3115 fixture: the city bought the preferred
+  - L3138 fixture: the fund holds a share of a company the world sells and somebody stands bid for
+  - L3145 fixture: the desk carries its inventory at other than today's quote, as after a share traded since the step
+  - L3147 saved it with the preferred bought and an order waiting
+  - L3150 the dial and the rescue setting survive a save
+  - L3152 ...the fund's cash
+  - L3153 ...what the hand paid in
+  - L3154 ...the hand's order, waiting for the step
+  - L3156 ...the answer and its month
+  - L3159 ...the preferred outstanding
+  - L3160 ...its arrears
+  - L3163 fixture: the preferred the city bought is on the bank's books, live and reloaded
+  - L3166 ...its anniversary, its cap on the dividend and its warrants
+  - L3171 ...the desk's inventory as the bank carried it, not re-marked from the quote
+  - L3172 ...and the bank's equity with it in
+  - L3173 ...its three parts still adding up
+  - L3174 ...and what the fund is worth
+  - L3183 fixture: the fund's record has rows to keep
+  - L3184 its cost basis survives a save: lots, rows, its start
+  - L3189 ...what its holdings cost
+  - L3190 ...what they realized
+  - L3194 fixture: its buys were worth something at the step's value
+  - L3195 ...what its buys were worth at the step, a bargain's measure
+  - L3197 ...and the fund's worth on the history, month by month
+  - L3219 all price-model series come back on the history, month by month
+  - L3220 ...the month's move in credibility, the anchor's eighth slot
+  - L3227 ...and every price component's chained level, the index's tail
+  - L3230 fixture: the save carries the ledger inside the fund
+  - L3237 a 0.7.38 save's ledger is seeded at its load
+  - L3242 ...its holdings and cash what they were
+  - L3257 fixture: over the default it owes what it sells for, and paid some late
+  - L3259 saved it drawing 10% a month
+  - L3262 the withdrawal and what it owes cross a save
+  - L3272 fixture: the save carries the dial and the month's two new slots
+  - L3281 ...an older save loads Norway's rule, owing nothing
+  - L3298 saved it with its treasury gone into deficit since the market's strike
+  - L3307 fixture: re-struck off the saved cash, the city's rate would come back different
+  - L3309 the city's rate comes back as the month struck it
+  - L3310 ...and its ten-year rate, which the fund's bonds are marked on
+  - L3311 ...and the overdraft the market priced
+  - L3322 a quote is not a sale: previewed twice, the tally has not moved
+  - L3325 fixture: a booked sale is counted, and is the last
+  - L3327 saved it with the sale counted
+  - L3330 the tally crosses a save, every slot of it
+  - L3333 ...the last sale's figures with it
+  - L3336 fixture: the save carries the tally
+  - L3340 a save from before it loads an empty tally, over a city that had a count
+  - L3366 fixture: the register was saved at this build's length
+  - L3370 an older save loads with an empty fund, the dial at 0 and the rescue on the button
+  - L3374 ...no preferred and nothing owed on it
+  - L3381 ...and no city shares or bonds
+  - L3382 ...and its ledger begins at the load, nothing to seed
+  - L3385 ...and its register otherwise the save's: the bank's shares in issue
+- **L3388 the oldest format this build loads (0.7.108)**
+  - L3412 REV-RES2 P3: the format60 fixture has its native pre-inventory schema and original build
+  - L3434 fixture: exactly one below the floor still reads as an older, unloadable header
+  - L3439 the exact one-below-floor boundary is refused without applying it or rewriting its bytes
+  - L3442 fixture: three saves and their histories in the folder
+  - L3446 fixture: its native format60 header reads below the floor
+  - L3448 the header says this build can no longer read it, not that it is newer
+  - L3450 ...so the slot list marks it and offers no load: there, not damaged, not loadable
+  - L3459 the load refuses it, in the words naming the build that saved it
+  - L3461 ...which name that build twice, this one, and that this one cannot read it
+  - L3466 ...and the log says the same, with the save's format and this build's
+  - L3470 ...and nothing of it is applied
+  - L3475 a save stamped by no build is refused too, naming none
+  - L3477 ...\"an older build\"
+  - L3481 a newer build's save is still marked newer, not older, and not loadable
+  - L3486 ...and still refused as before, as from a newer version
+  - L3495 every refused save byte for byte as it was, and nothing written beside it
+  - L3501 a save at the floor is loadable
+  - L3505 ...and loads, at the month it was saved
+  - L3515 REV-HC1 P5: the populated continuation starts from its actual format-62 save
+  - L3516 REV-HC1 P5: the populated format-62 city continues its card stocks, services, loan book and capital
+  - L3519 FC2: a split factor deeper than a trillion to one loads as it was saved
+  - L3520 ...and none, a negative or a NaN at the floor the load always had
+- **L3550 BKH1. a Game save in the middle of a capital plan resumes every bit, cold and warm; an old one starts from its own books**
+  - L3554 fixture: a native close starts the plan and its pending offer
+  - L3557 the save under the minimum succeeds
+  - L3563 fixture: the save is in the middle of a held plan, above target, with its offer still pending
+  - L3566 the mid-hold Game save succeeds
+  - L3571 the saved capital record carries the plan's three after what it was
+  - L3577 fixture: the warm destination has a different month's decision before loading
+  - L3582 cold/warm full Game load preserves every capital-record bit and the pending offer
+  - L3597 the native resumed plan releases and cancels its pending offer on exactly close
+  - L3611 fixture: the old save is loaded over a city whose bank is
+  - L3617 an old save loads, no format bumped, its plan its own equity's (
+  - L3622 ...the plan's three written at the saved month
+  - L3626 ...and the record before them to the bit
+  - L3628 ...its first close over the target
+- **L3908 acute influenza shares beside the saved sickness ring (R0h)**
+  - L3916 fixture: each age band has an acute influenza share to save
+  - L3918 the acute fixture saved
+  - L3921 the acute shares are written separately from the ring
+  - L3925 every acute share and every ring slot cross the actual load to the bit
+  - L3929 ...the visible sick share of
+  - L3931 ...the youngest sick bar
+  - L3933 ...the chronic Health rate
+  - L3937 an old save without acute shares loads none, even over a city that had them
+- **L3951 allocated land survives an ordinary load (AW2)**
+  - L3967 fixture: the injected footprint exceeds owned land but the live ledger has room for a house
+  - L3970 saved the discrepant live city in scratch
+  - L3974 the ordinary load succeeded
+  - L3975 the live allocation came back
+  - L3976 the live free ground came back
+  - L3977 the live building footprint came back
+  - L3979 the live ground price came back
+  - L3980 the next building quote is unchanged
+  - L3984 the live city orders its next house
+  - L3985 the ordinary load orders the same house
+  - L3986 both orders consume the same ground
+  - L3987 both orders leave the same free ground
+  - L3988 both orders leave the same treasury
+  - L3989 both orders leave the same number on site
+  - L3999 a save without the allocation key still reads its building footprint
+  - L4001 fixture: that reconstruction refuses the very same house for land
+  - L4004 saved an explicit zero allocation in scratch
+  - L4007 an explicit zero allocation comes back as zero
+- **L4012 a saved land ledger follows changed catalogue plots (AW2)**
+  - L4024 fixture: an old-catalogue house is placed with its ground allocated
+  - L4030 saved the old catalogue plot and its allocation
+  - L4035 fixture: the plot changed between save and ordinary load
+  - L4036 changed plots adjust the counter by their footprint delta
+  - L4038 changed plots retain the source city's unallocated gap
+- **L4061 a save right after a hand build, or the founding, plays on as the live city (HBS1)**
+  - L4142 fixture (
+  - L4174 a plot bought before the press is in the save
+  - L4175 ...and the dollars it cost
+  - L4180 a save without the key loads
+  - L4181 ...and reads as none bought
+  - L4182 ...nor any dollar of it
+  - L4183 ...the plot its own
+  - L4226 fixture (
+  - L4238 saved (
+  - L4247 loaded (
+  - L4253 the cash, to the bit
+  - L4254 the people
+  - L4258 every pool of money, to the bit
+  - L4261 the households, the goods and every other saved figure
+  - L4274 every job's wage, to the bit
+  - L4276 the month's fuel: the bill, the imports, the litres
+  - L4279 every field of the two games but the named
+  - L4283 every figure of the two cities' own saves
+  - L4284 ...and the saves byte for byte, but for when each was written
+- **L4483 private and automatic construction continue after a load (AW2)**
+  - L4522 fixture: the short retailer can staff a new shop
+  - L4531 fixture: no free ground, services need works and an unallocated site remains
+  - L4534 saved the town before construction resumes
+  - L4555 every template has the same standing and ordered count
+  - L4556 private planner decisions match after the month
+  - L4557 owned ground matches after the month
+  - L4558 allocated ground matches after the month
+  - L4559 free ground matches after the month
+  - L4560 automatic orders match after the month
+  - L4561 automatic land purchases match after the month
+  - L4562 the automatic order details match after the month
+  - L4566 the continuation actually placed private orders outside the automatic builder's remit (Retail:
+  - L4568 the continuation actually placed automatic orders
+  - L4569 the continuation actually bought ground for those orders
+- **L4589 every id crosses a save, the highest past a gap in the ids too**
+  - L4612 fixture: the highest id,
+  - L4614 fixture: two of it stand
+  - L4617 fixture: the city saved
+  - L4622 the highest id's buildings came back
+  - L4627 ...and every id's count is the one saved
+- **L4658 and a city on the real Earth, saved and read back; a format-37 save on its generated world**
+  - L4675 fixture: a generated city saved
+  - L4679 a generated city writes none of the four Earth fields
+  - L4691 a save at the floor with no worldKind loads, on its seed's generated world (format 37 until FR2)
+  - L4695 ...its land and map the city's that wrote it
+  - L4697 saved again
+  - L4700 ...and writes its own bytes back, but for this build's stamp: its format, version and time
+  - L4703 a format-37 save is refused since 0.8.5: FR2's floor (40) is past the format an Earth city was first written in
+  - L4710 fixture: EarthCheck's fixture is beside the classes
+  - L4726 fixture: a city founded on the real Earth, played four months
+  - L4728 saved
+  - L4730 the save carries its kind, its spot and its data, and its seed (0.7.121)
+  - L4735 ...read back as the same key
+  - L4739 an Earth city reloaded stands on the same Earth world, its land the same, its map read back
+  - L4742 saved again
+  - L4745 ...and writes the same bytes but its time
+  - L4748 two months on: the treasury
+  - L4749 ...the households' savings
+  - L4752 ...and every sector's till
+  - L4753 a map sidecar names its world's whole key: an Earth map is not this seed's generated world's
+  - L4759 the save carries the ground by relief in keys of its own, a row for each holding and each offer standing (ET1)
+  - L4764 ...and no row of the land's own is wider for it: GD4's centre 26, a holding 33, an offer 31
+  - L4768 ...read back, the relief is the city's: its centre's, each holding's and each offer's, to the bit
+  - L4775 the Earth city's save carries who sells each offer, a row for each, where the world file names the sellers - and no key where it does not (WN5)
+  - L4785 ...and reloaded the Earth city stands the same offers, sellers and all, and the same nations sell its ground
+  - L4795 fixture: Perth's window
+  - L4805 fixture: Perth's city holds a purchase with foothill in it and one with shallow sea
+  - L4811 fixture: the land with its relief wrote itself
+  - L4816 a holding with foothill and shallow sea round-trips: the land rebuilt from the file is the land written, every relief figure of it
+  - L4824 ...each holding's own row, the foothill in this one and the shallow sea in that
+  - L4831 an offer whose relief row is set by hand reads it back through its record, and the record is still 29 wide
+  - L4837 a save without the three keys has none of them
+  - L4847 ...reads all flat: the dry ground flat in the centre, in the total and in every holding, nothing steep, nothing shallow (never refused)
+  - L4854 a relief row of the wrong width reads that holding flat and leaves the rest as saved
+  - L4863 a land office restoring an offer reads its relief row, and with none reads it all flat
+  - L4873 a city on one landmass writes no \"landmasses\" key (its save is the old bytes)
+  - L4878 fixture: a square of Goeree-Overflakkee with dry ground and shore, found by search with the model's own reader
+  - L4891 fixture: a terminal stands on the island, which owns shore the city bought and no port at home links
+  - L4893 saved
+  - L4896 the save carries the key \"landmasses\", a row for the terminal's template with the island's id for its one standing unit, and nothing leaving
+  - L4903 read back, the terminal stands on the island again and the land is the same
+  - L4906 saved again
+  - L4909 ...and writes the same bytes but its time
+  - L4917 a save without the key loads - it is not refused - and reads every terminal at home: none on the island, none placed
+  - L4932 a row of a template that is no terminal is passed over (not refused): the terminal's row stands alone
+  - L4944 an Earth save of the format before the landmasses (
+  - L4946 an Earth save of the format before the landmasses (
+  - L4955 a city with no bridge writes no \"bridges\" key (its save is the old bytes), and the island city of the landmasses' block writes none either
+  - L4975 fixture: a Road Bridge stands (built at once) and a Rail Bridge is on site, over a crossing the survey found; the island is linked by the one that stands
+  - L4978 saved
+  - L4980 the save carries the key \"bridges\", a row for each bridge, and the format of every Earth save of this build (no bump)
+  - L4984 read back, the bridges run where they ran, the one that stands links the island, and the land is the same
+  - L4988 saved again
+  - L4991 ...and writes the same bytes but its time
+  - L4998 a save without the key loads - it is not refused - and reads no bridge: none recorded, the island unlinked
+  - L5013 a row of a template that is no bridge, and one of a kind the game does not know, are passed over (not refused): the two real bridges stand alone
+  - L5038 a save with
+  - L5040 ...nothing of it applied, and every file as it was
+- **L5058 and a refused save loaded into a running city leaves that city as it was**
+  - L5069 fixture: the city is loaded and running, past month 1
+  - L5070 fixture: slot 2 is below the floor and slot 5 from a newer build
+  - L5078 the save below the floor is refused, naming the build that still opens it
+  - L5080 ...and the city in play is the same city: its managers the same objects, its month and cash
+  - L5085 the newer build's save is refused, naming the build that opens it
+  - L5087 ...words that name that build and this one
+  - L5090 ...and the city in play is still the same city
+  - L5099 ...and what it saves after both refusals is what it saved before them, key for key
+- **L5136 MKR2: the people the hunger was measured on cross a save, and a save from before them reads as it did**
+  - L5146 fixture: a young city where some went hungry and some came since the sale
+  - L5148 saved
+  - L5154 the slot for the people holds everybody here, as a save of this format always did
+  - L5157 ...and the measured have their own value beside it
+  - L5162 a save and a reload: the measured, the rest, the share and its money half are equal to the bit
+  - L5172 a save from before the value, of a city that has made a sale, loads
+  - L5174 ...measured on everybody it counted, so its share is the one it read itself, to the bit
+  - L5177 ...and nobody of them is missing from it
+  - L5179 ...until its next month, which strikes what the live city's does, to the bit
+  - L5188 a founding city saved
+  - L5193 its save from before the value has no reading
+  - L5196 fixture: the town of people no shop has asked yet, saved
+  - L5200 ...nor has theirs, whatever the count of them says
+- **L5226 ASH4: each cell's outgoings cross a save, and the settlement pending at it pays as the live city's**
+  - L5234 fixture: paper sold between the presses, the households' part allotted and not yet settled
+  - L5236 fixture: owner families whose outgoings are above their take-home
+  - L5238 the city with its sale pending saved
+  - L5241 ...and loaded
+  - L5256 every cell's month's outgoings cross the save to the bit (
+  - L5257 ...and so every cell's cushion
+  - L5259 the households' allotment pending at the save crosses it, cash and face, to the bit
+  - L5262 ...and the households' spare for paper is the live city's, to the bit
+  - L5279 fixture: the settlement took something from the owners
+  - L5280 the pending settlement takes what the live city's takes, to the bit
+  - L5281 ...from every cell what the live city's takes, to the bit
+  - L5282 a load blind to the slot would take more of it from the owners: the check can fail
+- **L5284 ASH4: a save of this format from before the slot loads at its own width, with the cushion it was written under**
+  - L5288 fixture: the save is this build's format at today's width, the outgoings its cells' last slot
+  - L5299 the save at the old width loads
+  - L5307 every other position of every cell is where the full-width load puts it, to the bit
+  - L5315 its cells read no outgoings until the month plans
+  - L5316 ...so every cell's cushion is the one the save was written under, three months of take-home, to the bit
+  - L5317 fixture: which for the owners is less than today's
+  - L5319 ...and the month after the load plans them again: the owners' outgoings are struck, and the money audit closes
+- **L5330 RES4: the month's parking bill and the statement's parking line cross a save (REV-RES4)**
+  - L5332 fixture: 3 C08 and 4 C07 stand at once
+  - L5338 fixture: the housing market is active, bays are let (
+  - L5351 fixture: the statement has a nonzero parking line (tier
+  - L5352 the city with its bays billed saves
+  - L5356 ...and loads
+  - L5357 (a) the month's parking bill reloads to the bit (
+  - L5367 (b) every statement of the loaded city is the live city's before any press, to the bit (
+  - L5373 (b) ...the loaded statement's fees carry the parking line, the row's bills over its households
+  - L5374 (b) ...a line that is not nothing (
+  - L5379 the save carries the figure by name, to the bit
+  - L5386 (c) a save without the key loads, and its month's parking bill is none
+- **L5398 FRW1: the native rent aggregates cross a save to the bit**
+  - L5401 FRW1 fixture: before the first press the native market is inactive and rent is zero
+  - L5403 FRW1: the native founding saves
+  - L5406 FRW1: the inactive native founding loads as before
+  - L5411 FRW1 fixture: family apartments and studios stand together
+  - L5424 FRW1 fixture: the native typed match really carries subtraction dust
+  - L5428 FRW1: the native city saves
+  - L5430 FRW1: the file carries the actual total
+  - L5431 FRW1: the file carries the actual studio half
+  - L5436 FRW1: existing extras carry the exact family half
+  - L5441 FRW1 fixture: Real Estate's saved family key exists
+  - L5446 FRW1: the native typed save loads
+  - L5451 FRW1: the direct reader loads
+  - L5462 FRW1 month on
+- **L5488 HO1: the homes the households own, the home market and its sellers cross a save**
+  - L5504 (b) ...some households owe on homes they lost (
+  - L5509 (b) fixture: the households own homes (
+  - L5516 (b) ...a seller cohort stands, aged by its months, with its claims
+  - L5517 (b) the captures of the households' homes are consumed in the month (the estate's, the leavers'): a save cannot fall between
+  - L5519 (b) the owner city saves
+  - L5524 (b) ...and loads at its month
+  - L5526 (b) the titles: every holder's homes, occupied and listed, exactly
+  - L5527 (b) the loans' contracts: every kind's, its month, rate, term, payments left and what a dollar lent on it owes and pays, exactly (
+  - L5529 (b) ...and what is owed on them, insured and not
+  - L5531 (b) the positions: every cell's and kind's homes, basis, loans on each contract, behind, owed, overdue and lost, exactly
+  - L5534 (b) the quotes, last trades, staleness, listings and the struck charges of every class, exactly
+  - L5536 (b) the seller cohorts, exactly
+  - L5537 (b) the common accounts, exactly
+  - L5538 (b) the month's flows, exactly
+  - L5541 (b) the facilities the owners share: what one costs its owners, its manager's service and the calls, exactly
+  - L5544 (b) what Real Estate paid on as the owners' agent, in its open ledger and its statement, exactly (
+  - L5547 (b) the bank's home book
+  - L5548 (b) a load trades nothing: no closing in the loaded month's flows beyond the saved ones
+  - L5557 (c) the next month's owner bills are the same to the bit, cell by cell (billed
+  - L5560 (c) ...the market's quotes, listings and charges after it
+  - L5561 (c) ...its seller cohorts
+  - L5562 (c) ...its common accounts
+  - L5563 (c) ...its month's flows
+  - L5564 (c) ...the positions
+  - L5565 (c) ...the titles
+  - L5566 (c) ...the first post-load allocation of the bays
+  - L5567 (c) ...the housing market's leases
+  - L5568 (c) ...the bank's home flows
+  - L5572 (c) ...and the month after, the next owner bill included
+  - L5573 (c) ...and the market after it
+  - L5574 (c) ...and the positions after it
+  - L5575 (c) ...and the contracts
+  - L5580 (a) a village nobody has bought a home in saves
+  - L5582 (a) the save names the home market and the positions
+  - L5594 (a) a save without the keys loads (no failure, the month it was saved in)
+  - L5595 (a) ...as a city nobody owns a home in: no position, no title but Real Estate's, an empty market
+  - L5599 (a) ...and plays its next month, striking the market anew, the books exact (residual
+- **L5650 LE1: the city book's weight crosses a save to the bit, and a save from before it reads the re-derived one**
+  - L5673 LE1 fixture: the bank holds three maturities of the city's paper, and the desk bought onto that book in the month saved, so its weight is the proportional on...
+  - L5676 LE1: the city saves
+  - L5682 LE1: the loaded bank's city book weighs what the running city's does, to the bit, and so its weighted book, its capital ratio and the growth its rule allows
+  - L5699 LE1: a save from before LE1 (its held books without the weight) loads with the book weighed paper by paper, the figure every load struck before, and the rest...
+  - L5708 LE1: a month on, the reloaded city's bank lines, funding and weighted book are the running city's, to the bit
+  - L5711 LE1: ...and the old save's too: its bank stood over its capital target, so the rule its first month read at the top was free on either weight, and the month'...
+- **L5775 the world market and the trade by partner cross a save; a format-47 save is refused (WN3)**
+  - L5777 fixture: the twelve-nation world file is beside the classes
+  - L5834 the month's record of trade by good is the month's fills and draws, every month of the fixture and every good, to the unit
+  - L5835 ...and it holds what GoodsMarket's own tally does not: draws made before the clearing, which the clearing wipes from the tally (
+  - L5838 fixture: with the file named, the city built a market and solved the year it is in (
+  - L5842 fixture: it tallied its trade by partner, and one year turned into the history (
+  - L5845 fixture: the city traded with the world's nations this month or this year (so the round trip has something to carry):
+  - L5850 fixture: the house order past the yard was placed (
+  - L5854 saved
+  - L5856 the save writes the market's year, its prices and scales, and the trade by partner
+  - L5861 fixture: the city built the world's moneys with the market, in the city's month
+  - L5866 the save writes the moneys' state (worldMoneys), as many numbers as WorldMoneys.toSaveArray() gives (
+  - L5870 fixture: the city built the policy rates with the moneys, in the city's month
+  - L5874 the save writes the policy rates' state (policyRates), as many numbers as PolicyRates.toSaveArray() gives (
+  - L5876 fixture: the city's price of money is the US's policy rate (
+  - L5878 ...and the foreign accounts' array runs to slot 104, the world's (95-104)
+  - L5881 ...and to slot 148, the vault's (105-141), what it earned (142-146, XR4), the hold's support (147, XR5), the peg's anchor (148, WN4b), gold's balance, price ...
+  - L5882 fixture: the vault holds gold, bought by name, at a price, with a share of the chosen mix, and slots 149-151 are its balance, its price and that share (
+  - L5887 ...a city off gold saves slots 152-155 as the getters say: no mint price, no mint rate, not following, no event
+  - L5898 a bare currency on Gold, following the dollar with a date open: slots 152-155 are the getters (
+  - L5911 ...and its next six reprices (the rate and the mint price, gold moving, following the dollar) are the live currency's to the bit
+  - L5916 a GD2-length array (152 slots) restores GD3's defaults: no mint price, no mint rate, not following, no event; no Canada episode and no gold's last break (156...
+  - L5919 ...and its gold as GD2 saved it: the balance and the price (slots 149-150)
+  - L5922 ...and saved again it is a full array (
+  - L5931 a currency whose gold broke (
+  - L5935 ...an array from before FB14 (158 slots) reads the last break a peg's, as every break was worded before
+  - L5936 ...and the city's own, which never broke off gold, saves 0
+  - L5944 the central bank's array, as FB14 left it, ends with the gold's two figures (CBK1's statements follow): due back at the next top (
+  - L5949 ...a restore returns both to the bit, and what it saves is what it read
+  - L5953 ...and an array from before FB14, two slots shorter, reads nothing due and nothing retired for gold
+  - L5955 fixture: the vault holds euros and pounds beside its dollars on a chosen mix, the eight have moved against each other under it, and the dollars are slot 22
+  - L5959 fixture: the vault earned this month and since founding, each money's rate on its own balance (slots 142-146: the month's US$
+  - L5964 ...and the history writes each finished year's table by partner and good (1)
+  - L5972 ...and the history writes the eight policy rates (policyUSD ... policyCHF) a month each, as many points as the euro's series
+  - L5978 a load builds the market and restores its year
+  - L5981 ...its mill prices and supply scales bit for bit
+  - L5988 ...restored and not solved again: no sweeps in the loaded market (
+  - L5991 a load restores the world's moneys in the month they were saved in, the very same state to the bit
+  - L5993 ...and the D$ with its world as it was: every slot of the foreign accounts, 95-104 among them, to the bit
+  - L5996 a load restores the policy rates in the month they were saved in, to the bit, and hands the city the US's rate as it was
+  - L5999 ...and the history's policy series as they were
+  - L6016 ...and the vault in eight as it was: the eight balances and their rates, gold's balance and price, the mix, the chosen and the trade shares, the month's cros...
+  - L6017 ...the trade by partner, the month and the year to date, as it was
+  - L6018 ...the finished years in the history
+  - L6020 ...so the map's feed is last month's trade at once: its month, its lanes and its year to date
+  - L6033 ...and every good's market stands at the band it was struck at (
+  - L6036 a loaded city whose saved year is this year solves nothing: the live city's month and the loaded one's print no solve
+  - L6038 the month after runs the same in both: the moneys, the D$'s rate and its world's line to the bit
+  - L6043 ...and the policy rates and the city's price of money to the bit (the US's rate
+  - L6047 the month after runs the same in both: the cash to the cent and the trade by partner
+  - L6060 a save of format 47 is no longer readable: the floor is past it (WN3: it has no solved world and no trade by partner)
+  - L6073 a save with no world moneys loads, and they are caught up from the first January to the saved month (
+  - L6075 ...with the very cycle and risk-off the saved city had: they are a function of the seed and the month
+  - L6084 a save with no policy rates loads, and they are rebuilt from the first January to the saved month: the very state the saved city had, to the bit (a function ...
+  - L6099 fixture: with no world file the city has no market and no partner record
+  - L6101 ...no moneys either, and its D$ has no world (WN4)
+  - L6103 saved
+  - L6105 ...and its save writes none of the new keys, in the markets or beside them
+  - L6109 ...no policy rates, and its price of money is the constant (XR4)
+  - L6113 ...every market on the goods' literals
+- **L6138 current-format land repair and refusal**
+  - L6154 a current-format save's changed land figure loads and redraws its actual ground
+  - L6178 ...and the refused save is untouched
+- **L6303 4. A CITY IS THE SAME CITY AFTER YOU LOAD IT**
+  - L6335 
+  - L6341 ...and matches the city that was saved
+  - L6367 
+  - L6370 ...and it is back at month one
+- **L6372 5. WHAT A RELOAD MUST NOT FORGET**
+  - L6411 the mine has a payroll at all after a load
+  - L6412 ...and it is the payroll it was working
+  - L6416 utility income survives a load
+  - L6418 the residents' statement is not blank after a load
+  - L6420 ...and the government's revenue block is not either
+  - L6428 ...and rebuilding it does not book the month twice
+  - L6436 the population trend survives, so forecasts are not flat
+  - L6444 every sector's losing streak survives a load
+  - L6451 every sector's operating-loss streak (AQ1, the one the bleed reads) survives a load
 
 ## SaveSlotCheck.java - 229 labelled assertions
 

@@ -2238,6 +2238,8 @@ public class HomeMarketCheck {
     static final double BANK_SAVINGS = 100_000_000;
     /** The month's loan, the owners' payment on principal and in interest, a loss, and the families' allowance the cards' loss draws on. */
     static final double HOME_LEND = 250_000, HOME_PRINCIPAL = 120_000, HOME_INTEREST = 7_000, HOME_LOSS = 40_000, CARD_ALLOWANCE = 100_000;
+    /** The bank's month lines appended after HO1's four: BWP1's window past-due increment. */
+    static final int LINES_AFTER_HOME = 1;
 
     /** Game.refreshBank()'s strike on a bank: its books, the families' weighed as it weighs them, and the home mortgages inside them. */
     static void strike(Bank bank, double sector, double cards, double insured, double uninsured, double savings) {
@@ -2491,16 +2493,18 @@ public class HomeMarketCheck {
         month.takeHomeMortgage(HOME_PRINCIPAL, HOME_INTEREST);
         month.writeOffHomeMortgages(HOME_LOSS);
         double[] lines = month.monthLinesToSave();
-        int n = lines.length;
-        check("the month's lines carry the four on their end, in the order lent, repaid, interest, written off",
-                lines[n - 4] == HOME_LEND && lines[n - 3] == HOME_PRINCIPAL && lines[n - 2] == HOME_INTEREST && lines[n - 1] == HOME_LOSS);
+        // The vector is append-only: HO1's four were its end until BWP1 appended the window's past-due increment after them.
+        int n = lines.length - LINES_AFTER_HOME;
+        check("the month's lines carry the four after the earlier lines, in the order lent, repaid, interest, written off, with only BWP1's increment after them",
+                lines[n - 4] == HOME_LEND && lines[n - 3] == HOME_PRINCIPAL && lines[n - 2] == HOME_INTEREST && lines[n - 1] == HOME_LOSS
+                        && lines[n] == month.getWindowPastDueCost());
         Bank reloaded = new Bank();
         reloaded.restoreMonthLines(lines);
         check("...and a reloaded bank reads them back", reloaded.getHomeLent() == HOME_LEND && reloaded.getHomeRepaid() == HOME_PRINCIPAL
                 && reloaded.getHomeInterest() == HOME_INTEREST && reloaded.getHomeWrittenOff() == HOME_LOSS);
         Bank older = new Bank();
         older.restoreMonthLines(java.util.Arrays.copyOf(lines, n - 4));
-        check("...an older save's lines, without them, read none", older.getHomeLent() == 0 && older.getHomeRepaid() == 0
+        check("...an older save's lines, without them (nor BWP1's after them), read none", older.getHomeLent() == 0 && older.getHomeRepaid() == 0
                 && older.getHomeInterest() == 0 && older.getHomeWrittenOff() == 0 && older.getWriteOffs() == month.getWriteOffs());
         Bank scaled = midBank();
         scaled.lendHomeMortgage(HOME_LEND, true);
