@@ -94,9 +94,9 @@ final class ServicesScreen {
             new ServiceArea("Education",
                     new String[] {OVERVIEW, SCHOOLS, AFTER_SCHOOL}),
             new ServiceArea("Utilities",
-                    new String[] {OVERVIEW, BOOKS}),
+                    new String[] {OVERVIEW, POWER_PAGE, WATER_PAGE}),
             new ServiceArea("Safety",
-                    new String[] {OVERVIEW, "Police", "Prisons", BOOKS}),
+                    new String[] {OVERVIEW}),
         };
     }
 
@@ -209,7 +209,7 @@ final class ServicesScreen {
             }
         });
 
-        javafx.scene.layout.FlowPane pages = Kept.scope("pages", () -> {
+        javafx.scene.layout.FlowPane pages = area.pages().length < 2 ? null : Kept.scope("pages", () -> {
             javafx.scene.layout.FlowPane strip = chipStrip(area.pages(), servicePage, Palette.SIZE_LABEL, name -> {
                 servicePage = name;
                 openPage();
@@ -219,9 +219,11 @@ final class ServicesScreen {
         });
 
         VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::head),
-                Kept.scope("systems", () -> areaStrip(all, events)), pages);
-        // Health's and Education's pages open on their own head (UX20); their books sheets keep the four figures over them.
-        if (!("Health".equals(serviceArea) || "Education".equals(serviceArea)) || BOOKS.equals(servicePage)) frame.getChildren().add(2, Kept.scope("figures", () -> areaVitals(all)));
+                Kept.scope("systems", () -> areaStrip(all, events)));
+        // A system with one page (Safety, UX20) has no strip of pages.
+        if (pages != null) frame.getChildren().add(pages);
+        // Every system's pages open on their own head (UX20); their books sheets keep the four figures over them.
+        if (BOOKS.equals(servicePage)) frame.getChildren().add(2, Kept.scope("figures", () -> areaVitals(all)));
         frame.setMaxWidth(PAGE_WIDE);
         frame.setFillWidth(true);
         Pieces.pad(frame, Pieces.FRAME_ROOM);
@@ -290,10 +292,12 @@ final class ServicesScreen {
                 return new String[] {"Health", "Death care"};
             case SCHOOL:
                 return new String[] {"Education", m.school().isBasic() ? SCHOOLS : AFTER_SCHOOL};
-            case POLICE:
-                return new String[] {"Safety", "Police"};
-            case CELLS:
-                return new String[] {"Safety", "Prisons"};
+            case POLICE: case CELLS:
+                return new String[] {"Safety", OVERVIEW};
+            case POWER: case GRID:
+                return new String[] {"Utilities", POWER_PAGE};
+            case WATER:
+                return new String[] {"Utilities", WATER_PAGE};
             default:
                 return new String[] {"Utilities", OVERVIEW};
         }
@@ -467,13 +471,13 @@ final class ServicesScreen {
             }
         });
         javafx.scene.layout.HBox systems = Kept.scope("systems", () -> areaRow(all, events));
-        javafx.scene.layout.FlowPane tabs = Kept.scope("pages", () -> PanelPieces.tabs(area.pages(), servicePage, name -> {
+        javafx.scene.layout.FlowPane tabs = area.pages().length < 2 ? null : Kept.scope("pages", () -> PanelPieces.tabs(area.pages(), servicePage, name -> {
             servicePage = name;
             openPage();
         }));
         javafx.scene.control.ScrollPane body = PanelPieces.body(ui, column);
         scroller = body;
-        ui.setPage(PanelPieces.page(PanelPieces.head(systems, tabs), body));
+        ui.setPage(PanelPieces.page(tabs == null ? PanelPieces.head(systems) : PanelPieces.head(systems, tabs), body));
     }
 
     /** The four systems as chips on one line, each its icon, its name and its dot (UX9): areaStrip()'s, in the panel's width. */
@@ -1723,9 +1727,9 @@ final class ServicesScreen {
         else showServicesStatsMenu();
     }
 
-    /** A page the tabs do not list but a door opens: Health's and Education's books sheets (UX20). */
+    /** A page the tabs do not list but a door opens: every system's books sheet (UX20). */
     static boolean hiddenPage(String area, String page) {
-        return ("Health".equals(area) || "Education".equals(area)) && BOOKS.equals(page);
+        return ("Health".equals(area) || "Education".equals(area) || "Utilities".equals(area) || "Safety".equals(area)) && BOOKS.equals(page);
     }
 
     /* ------------------------------ the pieces ------------------------------ */
@@ -2401,7 +2405,10 @@ final class ServicesScreen {
 
     /** Where a page of Education that is gone now has gone (UX20): any door that still says one of the old names opens its new home. */
     static String homeOf(String area, String page) {
-        if (!"Education".equals(area) || page == null) return page;
+        if (page == null) return page;
+        // Safety is one page now (UX20): Police and Prisons are its overview.
+        if ("Safety".equals(area)) return "Police".equals(page) || "Prisons".equals(page) ? OVERVIEW : page;
+        if (!"Education".equals(area)) return page;
         return switch (page) {
             case "Basic ladder" -> SCHOOLS;
             case "College", "University", "Professions" -> AFTER_SCHOOL;
@@ -3569,7 +3576,7 @@ final class ServicesScreen {
                 grid.unservedKwh() >= .5 ? Palette.BAD : Palette.TEXT_HEAD, "How the power ran",
                 () -> open("Utilities", OVERVIEW), null, null));
         out.add(new Kpi("THEY EARN", tightMoney(toDollars(net)) + "/mo", "the city's own, after wages",
-                Palette.TEXT_HEAD, "The utilities' books", () -> open("Utilities", BOOKS), null, null));
+                Palette.TEXT_HEAD, "The utilities' books", () -> openUtilityBooks(), null, null));
         return out;
     }
 
@@ -3600,110 +3607,6 @@ final class ServicesScreen {
         return new PowerStory(shown, other == null ? first : first + " · " + other, first, true, delivered);
     }
 
-    void utilityPage(VBox page, List<CityNeeds.Need> all, List<Event> events) {
-        if (BOOKS.equals(servicePage)) {
-            utilityBooksPage(page);
-            return;
-        }
-        eventLines(page, "Utilities", events);
-        page.getChildren().add(Kept.scope("enough head", () -> sectionHead("IS THERE ENOUGH FOR WHAT THE CITY DRAWS", null,
-                words("the bar: now solid, at full staff light, the city's ask the white tick", Palette.SIZE_LABEL, Palette.TEXT_MUTED))));
-        // Kept (KP2): each capacity row a scope keyed by what it is (UtilityRow.key(): power, water).
-        for (UtilityRow r : utilityRows(all)) {
-            page.getChildren().add(Kept.scope(r.key(), () -> utilityCard(r)));
-            if ("power".equals(r.key())) page.getChildren().add(Kept.scope("power market", () -> powerMarket(PowerView.of(ui.game))));
-        }
-    }
-
-    /** The retained dispatch's six supply stacks and its matching prices; the capacity card above remains today's plant. */
-    VBox powerMarket(PowerView.View v) {
-        VBox body = Kept.column(12);
-        final String ran = "generation and load; clearing prices per MWh generated";
-        body.getChildren().add(narrow() ? PanelPieces.heading("HOW THE POWER RAN", null, ran)
-                : sectionHead("HOW THE POWER RAN", null, words(ran, Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
-        final double bw = narrow() ? PanelPieces.CARD_WIDE : 0;
-        if (!v.cleared()) {
-            body.getChildren().add(words("No month has cleared yet. Businesses still use the founding tariff.", Palette.SIZE_BODY, Palette.TEXT_MUTED));
-            return card(body);
-        }
-        String dispatch = powerMonth(v.dispatchMonth());
-        // UX9: the head says what the card's ring says - how much of the load asked was delivered - and in the same tone.
-        body.getChildren().add(Kept.scope("story", () -> words(dispatchWords(v), Palette.SIZE_BODY, v.unservedKwh() > 0 ? Palette.BAD : Palette.GOOD)));
-        body.getChildren().add(words("Dispatch: " + dispatch + " · tariffs set " + powerMonth(v.struckMonth())
-                + ", used for bills recorded " + powerMonth(v.struckMonth() < 0 ? -1 : v.struckMonth() + 1), Palette.SIZE_BODY, Palette.TEXT_HEAD));
-        body.getChildren().add(words("Load and generation include grid losses. Delivered energy is what reaches the meters.", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-        if (narrow()) {
-            body.getChildren().add(Kept.scope("flows", () -> Kept.column(3,
-                    PanelPieces.line("asked at the grid", powerEnergy(v.askedKwh()), Palette.TEXT_HEAD, false),
-                    PanelPieces.line("generated", powerEnergy(v.generatedKwh()), Palette.PEOPLE, false),
-                    PanelPieces.line("delivered to meters", powerEnergy(v.deliveredKwh()), Palette.PEOPLE, false),
-                    PanelPieces.line("curtailed generation", powerEnergy(v.curtailedKwh()), Palette.WARN, false),
-                    PanelPieces.line("unserved at the grid", powerEnergy(v.unservedKwh()), v.unservedKwh() > 0 ? Palette.BAD : Palette.TEXT_HEAD, false))));
-        } else {
-            body.getChildren().add(Kept.scope("flows", () -> lane(List.of(
-                    bottomLine(powerEnergy(v.askedKwh()), "asked at the grid", null, Palette.TEXT_HEAD),
-                    bottomLine(powerEnergy(v.generatedKwh()), "generated", null, Palette.PEOPLE),
-                    bottomLine(powerEnergy(v.deliveredKwh()), "delivered to meters", null, Palette.PEOPLE),
-                    bottomLine(powerEnergy(v.curtailedKwh()), "curtailed generation", null, Palette.WARN),
-                    bottomLine(powerEnergy(v.unservedKwh()), "unserved at the grid", null, v.unservedKwh() > 0 ? Palette.BAD : Palette.TEXT_HEAD)))));
-        }
-        if (v.recorded()) {
-            double scale = v.peakKw();
-            for (int s = 0; s < v.halves().size(); s++) {
-                final int half = s;
-                final double axis = scale;
-                body.getChildren().add(Kept.scope("half " + s, () -> {
-                    PowerView.Half h = v.halves().get(half);
-                    List<Segment> segments = new ArrayList<>();
-                    for (PowerView.Row row : v.rows()) {
-                        double kw = row.record().runKw().get(half);
-                        segments.add(new Segment(kw, powerColour(row.record().id()), false, null, null,
-                                row.name() + ": " + power(kw), null));
-                    }
-                    return Kept.column(4,
-                            words(h.name() + " · " + String.format("%,.0f h", h.hours()) + " · " + powerPrice(h.price())
-                                    + " · unserved " + power(h.unservedKw()), Palette.SIZE_LABEL, Palette.TEXT_HEAD),
-                            segmentBar(segments, axis > 0 ? axis : 1,
-                                    List.of(new Tick(h.askedKw(), Palette.TEXT_HEAD, 2, null, "asked " + power(h.askedKw()))), bw, 14));
-                }));
-            }
-            body.getChildren().add(words("The white tick is the load. Colours follow the rows below, in the order they ran.", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-            if (v.firmKw() >= 0) body.getChildren().add(Kept.scope("reserve", () -> Kept.column(4,
-                    words("Firm capacity " + power(v.firmKw()) + " against peak " + power(v.peakKw()), Palette.SIZE_BODY, Palette.TEXT_HEAD),
-                    segmentBar(List.of(new Segment(v.firmKw(), Palette.PEOPLE, false, null, null, "firm " + power(v.firmKw()), null)),
-                            Math.max(1, Math.max(v.firmKw(), v.peakKw())),
-                            List.of(new Tick(v.peakKw(), Palette.TEXT_HEAD, 2, null, "peak " + power(v.peakKw()))), bw, 12),
-                    words("Firm is the build planner's staffed dependable supply; wind counts at its calm output. Nameplate is listed separately for each plant.",
-                            Palette.SIZE_CAPTION, Palette.TEXT_MUTED))));
-            body.getChildren().add(words("MERIT ORDER · RUN, FUEL AND RECEIPTS", Palette.SIZE_LABEL, Palette.TEXT_HEAD));
-            for (PowerView.Row row : v.rows()) body.getChildren().add(Kept.scope(row.record().id(), () -> powerRun(row)));
-            body.getChildren().add(words("Receipts are generation valued at each half's clearing price, before fuel, upkeep and payroll. They are not plant profit or customers' total bills.",
-                    Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-        } else body.getChildren().add(words("This save did not record the dispatch rows or firm capacity. Those details will appear after another month clears.",
-                Palette.SIZE_BODY, Palette.TEXT_MUTED));
-        PowerView.Bill b = v.bill();
-        body.getChildren().add(words("WHAT THE TARIFF PAYS FOR · per MWh delivered", Palette.SIZE_LABEL, Palette.TEXT_HEAD));
-        body.getChildren().add(words("Energy including grid losses " + powerPrice(b.energy())
-                + (v.recorded() ? " · transmission " + powerPrice(b.transmission()) + " · distribution " + powerPrice(b.distribution()) : " · wire parts were not recorded"),
-                Palette.SIZE_BODY, Palette.TEXT_LABEL));
-        body.getChildren().add(words("Commerce and light industry " + powerPrice(b.commerce()) + " · Heavy Industry and Mining " + powerPrice(b.industry()),
-                Palette.SIZE_BODY, Palette.TEXT_HEAD));
-        body.getChildren().add(words("Heavy Industry and Mining pay transmission only. Homes draw power but receive no household power bill.", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-        PowerView.Payment p = v.paid();
-        body.getChildren().add(words("Fuel and variable upkeep paid " + powerMonth(p.month()) + " for dispatch " + powerMonth(p.dispatchMonth())
-                + ": local fuel " + tightMoney(toDollars(p.localFuel())) + " · imported fuel " + tightMoney(toDollars(p.importedFuel()))
-                + " · upkeep " + tightMoney(toDollars(p.upkeep())), Palette.SIZE_BODY, Palette.TEXT_LABEL));
-        return card(body);
-    }
-
-    /** The dispatch's head (UX9): how much of the load asked at the grid was delivered and how much was left unserved - the card's own story, from the same dispatch. */
-    String dispatchWords(PowerView.View v) {
-        double delivered = ui.game.getServicesManager().getEnergyRatio();
-        return v.unservedKwh() >= .5
-                ? CityNeeds.servedPct(delivered) + " of the load asked at the grid was delivered: " + energy(v.unservedKwh()) + " of " + energy(v.askedKwh()) + " went unserved"
-                : "All of the " + energy(v.askedKwh()) + " asked at the grid was served";
-    }
-
     VBox powerRun(PowerView.Row row) {
         UtilitiesHandler.RowRecord r = row.record();
         String fuel = r.fuel() == null ? "no fuel burned" : String.format("%,.3f", r.fuelUnits()) + " "
@@ -3722,32 +3625,6 @@ final class ServicesScreen {
         if (id == UtilitiesHandler.WORKS_ID) return Palette.BUSINESS;
         String[] tones = {Palette.PEOPLE, Palette.MONEY, Palette.BUILDING, Palette.PEOPLE_LIGHT, Palette.MONEY_LIGHT, Palette.BUILDING_LIGHT};
         return tones[Math.floorMod(id, tones.length)];
-    }
-
-    /** The utility columns wrap when their readable side widths leave no room for the middle, without widening the scrolled page. */
-    static javafx.scene.layout.FlowPane utilityColumns(Region left, Region middle, Region right, double leftWidth, double rightWidth) {
-        javafx.scene.layout.FlowPane row = Kept.flow(18, 12);
-        row.setAlignment(Pos.TOP_LEFT);
-        row.setMinWidth(0);
-        row.getChildren().addAll(left, middle, right);
-        Region[] columns = {left, middle, right};
-        double[] widths = {leftWidth, 0, rightWidth};
-        for (int i = 0; i < columns.length; i++) {
-            Region column = columns[i];
-            column.setMinWidth(0);
-            if (i == 2 && rightWidth < 0) continue; // The road door keeps its natural width after CSS.
-            if (column.getProperties().get("services.utility.columns") == row) continue;
-            final int index = i;
-            column.prefWidthProperty().unbind();
-            column.prefWidthProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(() -> {
-                double available = Math.max(0, row.getWidth());
-                double endWidth = rightWidth < 0 ? right.prefWidth(-1) : rightWidth;
-                double between = available - leftWidth - endWidth - 2 * row.getHgap();
-                return index == 1 ? (between >= leftWidth ? between : available) : Math.min(widths[index], available);
-            }, row.widthProperty(), row.hgapProperty(), right.widthProperty()));
-            column.getProperties().put("services.utility.columns", row);
-        }
-        return row;
     }
 
     /** A row's verdict; with no row - nothing built and nothing asked - all of it met. */
@@ -3852,38 +3729,6 @@ final class ServicesScreen {
     /** ...and what it says: now, at full staff, and what the city asks. */
     static String capacityWords(UtilityRow r) {
         return "now " + r.unit().apply(r.now()) + " · at full staff " + r.unit().apply(r.could()) + " · the city asks " + r.unit().apply(r.asked());
-    }
-
-    /** One capacity row: the name and its verdict figure; the bar with who draws it under it; how short, and the door. */
-    VBox utilityCard(UtilityRow r) {
-        Label name = Kept.label(r.name());
-        name.setStyle(Palette.strong(Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD));
-        HBox titled = Kept.row(8, iconSquare(r.icon(), Palette.PEOPLE, 28, 15), name, infoButton(r.info(), false));
-        titled.setAlignment(Pos.CENTER_LEFT);
-        HBox reading = Kept.row(6, figure(r.figure(), 24, r.tone()),
-                words(r.figureWords(), Palette.SIZE_LABEL, Palette.TEXT_LABEL));
-        reading.setAlignment(Pos.BASELINE_LEFT);
-        VBox left = Kept.column(4, titled, reading);
-        left.setMinWidth(220);
-        // utilityColumns owns the preferred width, including retained redraws.
-        left.setMaxWidth(220);
-
-        SegmentBar bar = capacityBar(r, 0, 14);
-        VBox middle = Kept.column(4, bar, words(capacityWords(r), Palette.SIZE_CAPTION, Palette.TEXT_MUTED),
-                Kept.scope("draws", () -> liveCauses(r.draws(), 0, 6, r.unit())));
-        // ...and the limit holding the plants back, in amber under the bar (0.7.59).
-        if (r.limit() != null) middle.getChildren().add(1, Kept.scope("limit", () -> words(r.limit(), Palette.SIZE_CAPTION, Palette.WARN)));
-        HBox.setHgrow(middle, Priority.ALWAYS);
-        middle.setMaxWidth(Double.MAX_VALUE);
-
-        Label shortLine = words(r.shortWords(), Palette.SIZE_BODY, Palette.TEXT_HEAD);
-        VBox right = Kept.column(8, shortLine, PanelPieces.buildFor(r.go()));
-        right.setMinWidth(254);
-        // utilityColumns owns the preferred width, including retained redraws.
-        right.setMaxWidth(254);
-
-        return card(utilityColumns(left, middle, right, 220, 254), details("utilities:" + r.key(), "price, billed, unbilled and staff turnout",
-                () -> new Node[] {utilityStatement(r.key())}));
     }
 
     /** The power row's (i): the unit, the staff discount, one workforce, who is billed. */
@@ -3991,14 +3836,14 @@ final class ServicesScreen {
                 () -> open("Safety", OVERVIEW), "crimeRate", Money::people));
         out.add(new Kpi("POLICE COVER", pct(crime.getCoverage()),
                 people(policeFigures()[0]) + " officers on shift", Palette.TEXT_HEAD, "The police",
-                () -> open("Safety", "Police"), "policeCoverage", ServicesScreen::points));
+                () -> open("Safety", OVERVIEW), "policeCoverage", ServicesScreen::points));
         out.add(new Kpi("IN PRISON", people(crime.prisoners()),
                 notHeld > 0 ? people(crime.getNotHeld()) + " caught and not held" : "every one caught was held",
                 notHeld > 0 ? BuildScreen.verdict(notHeld) : Palette.TEXT_HEAD, "The prisons",
-                () -> open("Safety", "Prisons"), "prisoners", Money::people));
+                () -> open("Safety", OVERVIEW), "prisoners", Money::people));
         out.add(new Kpi("THE BILL", tightMoney(toDollars(-crime.getGrossCost())) + "/mo",
                 founding != null ? foundingShort() : "police and prisons, no fees", Palette.TEXT_HEAD, "Safety's books",
-                () -> open("Safety", BOOKS), "safetyBill", Money::money));
+                () -> openSafetyBooks(), "safetyBill", Money::money));
         return out;
     }
 
@@ -4042,15 +3887,6 @@ final class ServicesScreen {
         return crime.getPopulation() > 0 ? new double[] {crime.getCells(), today[1]} : today;
     }
 
-    void safetyPage(VBox page, List<CityNeeds.Need> all, List<Event> events) {
-        switch (servicePage) {
-            case "Police"  -> policePage(page);
-            case "Prisons" -> prisonsPage(page);
-            case BOOKS     -> safetyBooksPage(page);
-            default        -> crimeOverview(page, all);
-        }
-    }
-
     /**
      * The crime's reasons as parts of the month's crime: Crime's own split
      * (getCrimes(cause), each cause's share of the pressure), in the causes'
@@ -4065,89 +3901,10 @@ final class ServicesScreen {
         int i = 0;
         for (Crime.Cause cause : Crime.Cause.values()) {
             Part p = Part.of(cause.label(), crime.getCrimes(cause), colours[i++ % colours.length]);
-            if (cause == Crime.Cause.FEW_POLICE) p = p.go(() -> open("Safety", "Police"));
             if (cause == Crime.Cause.NO_HOME || cause == Crime.Cause.CROWDED) p = p.go(() -> ui.buildScreen.openCategory(BuildAdvice.HOMES));
             parts.add(p);
         }
         return parts;
-    }
-
-    /** Where the crime comes from, and what the police and the cells are doing about it. */
-    void crimeOverview(VBox page, List<CityNeeds.Need> all) {
-        Crime crime = ui.game.getCrime();
-        BuildingManager bm = ui.game.getBuildingManager();
-        double vs = crime.getRateVsCanada();
-        String tone = BuildScreen.verdict(verdictOf(all, CityNeeds.Kind.CRIME));
-
-        page.getChildren().add(Kept.scope("causes head", () -> sectionHead("WHERE THE CRIME COMES FROM", CAUSES_INFO,
-                hint("police take a share off all of it; only work, homes and money take the reasons away"))));
-        page.getChildren().add(Kept.scope("causes", () -> {
-            double top = Math.max(2, Math.ceil(vs * 2) / 2);
-            SegmentBar scale = segmentBar(List.of(new Segment(Math.min(vs, top), tone, false, null, null,
-                            String.format("%.2fx Canada's rate", vs), null)), top,
-                    List.of(new Tick(1, Palette.TEXT_HEAD, 2, "Canada", "Canada's rate"),
-                            new Tick(CityNeeds.CRIME_YELLOW, Palette.TEXT_MUTED, 1, null, "NEEDS YOU lists crime from here"),
-                            new Tick(CityNeeds.CRIME_RED, Palette.TEXT_MUTED, 1, null, "...and it is red from here")), 190, 8);
-            VBox left = Kept.column(2, figure(flowText(crime.getCrimes()), 30, Palette.TEXT_HEAD),
-                    words("crimes a month · " + String.format("%.2fx", vs) + " Canada's", Palette.SIZE_LABEL, Palette.TEXT_LABEL),
-                    infoLine(people(crime.getRatePer100k()) + " a year per 100,000",
-                            String.format("This city is at %.2f times Canada's rate (%s a year per 100,000). Above it, "
-                                    + "fewer people move here and some leave.", vs, people(Crime.CANADA_CRIMES_PER_100K)),
-                            false, Palette.SIZE_CAPTION, Palette.TEXT_MUTED, 210),
-                    scale);
-            String d = change("crimeRate", Money::people);
-            if (d != null) left.getChildren().add(Kept.scope("change", () -> words(d + " (a year per 100,000)", Palette.SIZE_CAPTION, Palette.TEXT_MUTED)));
-            left.setMinWidth(210);
-            left.setPrefWidth(210);
-            left.setMaxWidth(210);
-            VBox right = Kept.column(4, liveCauses(crimeParts(), 0, 24, v -> String.format("%,.1f", v)));
-            HBox.setHgrow(right, Priority.ALWAYS);
-            right.setMaxWidth(Double.MAX_VALUE);
-            HBox row = Kept.row(18, left, right);
-            return card(row);
-        }));
-
-        page.getChildren().add(Kept.scope("cards head", () -> sectionHead("THE POLICE, THE CELLS, AND WHAT IT DID", null, null)));
-        javafx.scene.layout.GridPane three = equalColumns(3, TILE_GAP);
-        three.add(Kept.scope("police", () -> {
-            double[] police = policeFigures();
-            double without = crime.crimesWithoutPolice();
-            VBox p = card(() -> open("Safety", "Police"), "The police: click for their page.", cardHead(Icons.SAFETY, "Police", OFFICERS_INFO.apply(crime), null),
-                    Kept.row(8, figure(without > 0 ? pct(1 - crime.getCrimes() / without) : "—", 22, Palette.TEXT_HEAD),
-                            words("of the crime taken off", Palette.SIZE_LABEL, Palette.TEXT_LABEL)),
-                    supplyBar(police[1], bm.getSafetyCapacity(SafetyType.POLICE), police[0], Palette.PEOPLE, "full cover",
-                            null, people(police[0]) + " on shift of " + people(bm.getSafetyCapacity(SafetyType.POLICE))
-                            + " the stations hold · " + people(police[1]) + " for full cover", 0, 8),
-                    words(people(police[0]) + " on shift · " + people(police[1]) + " for full cover · " + pct(crime.getCoverage()),
-                            Palette.SIZE_CAPTION, Palette.TEXT_MUTED),
-                    footDoors("Police", BuildAdvice.Measure.of(BuildAdvice.Kind.POLICE)));
-            return p;
-        }), 0, 0);
-        three.add(Kept.scope("cells", () -> {
-            double[] cells = cellFigures();
-            // UX9: caught and not held is a warning from one person; with no prison standing there is no bar and one line.
-            int held = verdictOf(all, CityNeeds.Kind.CELLS);
-            VBox c = card(() -> open("Safety", "Prisons"), "The prisons: click for their page.", cardHead(Icons.CELL, "Cells", CAUGHT_INFO, null),
-                    Kept.row(8, figure(people(crime.getNotHeld()), 22, held > 0 ? BuildScreen.verdict(held) : Palette.TEXT_HEAD),
-                            words("caught, not held", Palette.SIZE_LABEL, Palette.TEXT_LABEL)),
-                    noPrison() ? words(noPrisonWords(), Palette.SIZE_CAPTION, Palette.TEXT_MUTED)
-                            : supplyBar(cells[1], bm.getSafetyCapacity(SafetyType.PRISON), cells[0], Palette.PEOPLE, "needed",
-                            null, people(cells[0]) + " staffed cells of " + people(bm.getSafetyCapacity(SafetyType.PRISON))
-                            + " built · " + people(cells[1]) + " needed: six months of the caught", 0, 8),
-                    noPrison() ? null : words(people(crime.prisoners()) + " in prison · " + people(cells[0]) + " staffed cells · "
-                            + people(cells[1]) + " needed", Palette.SIZE_CAPTION, Palette.TEXT_MUTED),
-                    footDoors("Prisons", BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS)));
-            return c;
-        }), 1, 0);
-        three.add(Kept.scope("did", () -> card(cardHead(Icons.ALERT, "What it did", STOLEN_INFO, null),
-                didLine("violent", String.format("%,.1f", crime.getViolent()), String.format("%.2f%% of the city injured, off work", crime.getInjuredShare() * 100)),
-                didLine("killed", flowText(crime.getKilled()), "next month's deaths among the adults"),
-                didLine("property", String.format("%,.1f", crime.getProperty()),
-                        money(crime.getStolenFromHouseholds()) + " from households · " + money(crime.getStolenFromBusinesses()) + " from businesses"),
-                words("Since the founding: " + people(crime.getEverCrimes()) + " crimes, " + people(crime.getEverKilled())
-                        + " killed, " + money(crime.getEverStolen()) + " stolen", Palette.SIZE_CAPTION, Palette.TEXT_MUTED))), 2, 0);
-        page.getChildren().add(three);
-        page.getChildren().add(details("safety:causes", "the reasons as a table", () -> new Node[] {causesTable()}));
     }
 
     /**
@@ -4168,22 +3925,6 @@ final class ServicesScreen {
             box.getChildren().add(Kept.scope("none", () -> narrow() ? PanelPieces.note(line, Palette.TEXT_MUTED) : words(line, Palette.SIZE_CAPTION, Palette.TEXT_MUTED)));
         }
         return box;
-    }
-
-    /** A card's two doors: its page, and Build on its ring. */
-    HBox footDoors(String pageName, BuildAdvice.Measure m) {
-        Region push = Kept.region();
-        HBox.setHgrow(push, Priority.ALWAYS);
-        HBox foot = Kept.row(Palette.GAP, door("details", Palette.ACCENT, () -> open("Safety", pageName)), push, buildFor(m));
-        foot.setAlignment(Pos.CENTER_LEFT);
-        return foot;
-    }
-
-    /** One line of what the crime did: a count, its name, and a smaller line. */
-    static VBox didLine(String name, String value, String line) {
-        HBox top = Kept.row(6, figure(value, Palette.SIZE_SECTION, Palette.TEXT_HEAD), words(name, Palette.SIZE_LABEL, Palette.TEXT_LABEL));
-        top.setAlignment(Pos.BASELINE_LEFT);
-        return Kept.column(0, top, words(line, Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
     }
 
     /** The causes' (i). */
@@ -4234,66 +3975,6 @@ final class ServicesScreen {
         return sColumn(from, sNote(CAUSES_INFO));
     }
 
-    /**
-     * What the police are doing, and what more of them would, in both forms (UX9): with no police against with these, and the
-     * officers' card with the forecast of one more station beside its one Build button.
-     */
-    void policePage(VBox page) {
-        Crime crime = ui.game.getCrime();
-        double without = crime.crimesWithoutPolice();
-        double[] police = policeFigures();
-
-        final String taken = without > 0 ? pct(1 - crime.getCrimes() / without) + " of the crime the reasons make" : "";
-        page.getChildren().add(Kept.scope("take off head", () -> narrow() ? PanelPieces.heading("WHAT THE POLICE TAKE OFF", null, taken)
-                : sectionHead("WHAT THE POLICE TAKE OFF", null, hint(taken))));
-        double scale = Math.max(without, crime.getCrimes());
-        String caught = flowText(crime.getCaught()) + " caught and sentenced (" + String.format("%.1f", 100 * Crime.caughtShare(crime.getCoverage())) + "% of crimes)";
-        page.getChildren().add(Kept.scope("take off", () -> {
-            VBox bars = Kept.column(6, crimeRow("with no police at all", without, scale, Palette.RAMP_REST),
-                    crimeRow("with these police", crime.getCrimes(), scale, Palette.PEOPLE),
-                    narrow() ? PanelPieces.note(caught, Palette.TEXT_MUTED) : words(caught, Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-            return card(bars);
-        }));
-
-        page.getChildren().add(Kept.scope("officers head", () -> narrow() ? PanelPieces.heading("THE OFFICERS", OFFICERS_INFO.apply(crime), pct(crime.getCoverage()) + " of full cover")
-                : sectionHead("THE OFFICERS", OFFICERS_INFO.apply(crime), hint(pct(crime.getCoverage()) + " of full cover"))));
-        page.getChildren().add(Kept.scope("officers", () -> officersCard(police)));
-        page.getChildren().add(details("safety:police", "the police as a statement", () -> new Node[] {policeStatement(police)}));
-    }
-
-    /** The officers' card: the bar, the line, the founding constabulary's words while they hold, and the forecast beside the one Build button. */
-    VBox officersCard(double[] police) {
-        Crime crime = ui.game.getCrime();
-        BuildingManager bm = ui.game.getBuildingManager();
-        SegmentBar bar = supplyBar(police[1], bm.getSafetyCapacity(SafetyType.POLICE), police[0], Palette.PEOPLE, "full cover", null, null,
-                narrow() ? PanelPieces.CARD_WIDE : 0, 12);
-        String on = people(police[0]) + " on shift · " + people(bm.getSafetyCapacity(SafetyType.POLICE)) + " the stations hold · " + people(police[1]) + " for full cover";
-        String founding = foundingWords();
-        HBox foot = Kept.row(Palette.GAP);
-        foot.setAlignment(Pos.CENTER_LEFT);
-        String forecast = forecastWords();
-        if (forecast != null) {
-            foot.getChildren().add(Kept.scope("forecast", () -> infoLine(forecast, "Past full coverage another station adds nothing: the rest of the crime is the city's reasons.",
-                    false, Palette.SIZE_BODY, Palette.TEXT_HEAD, narrow() ? PanelPieces.CARD_WIDE - PRICE_DOOR : 760)));
-        }
-        Region push = Kept.region();
-        HBox.setHgrow(push, Priority.ALWAYS);
-        foot.getChildren().addAll(push, buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.POLICE)));
-        return card(bar, narrow() ? PanelPieces.note(on, Palette.TEXT_LABEL) : words(on, Palette.SIZE_CAPTION, Palette.TEXT_MUTED),
-                founding == null ? null : Kept.scope("founding", () -> narrow() ? PanelPieces.sentence(founding + ".", Palette.TEXT_HEAD)
-                        : words(founding + ".", Palette.SIZE_BODY, Palette.TEXT_HEAD)), foot);
-    }
-
-    /** One more police station, as the model works it: "One more police station: coverage 89% → 100%, crimes a month 196.8 → 61.3"; null with no station to build or nobody to police. */
-    String forecastWords() {
-        Crime crime = ui.game.getCrime();
-        BuildingsTemplate station = ui.game.getBuildingManager().getTemplateByName("Police Station");
-        if (station == null || !(crime.getPopulation() > 0)) return null;
-        double more = Crime.coverageOf(crime.getOfficers() + station.getCapacity(), crime.getPopulation());
-        return String.format("One more police station: coverage %.0f%% → %.0f%%, crimes a month %,.1f → %,.1f",
-                crime.getCoverage() * 100, more * 100, crime.getCrimes(), crime.crimesAt(more));
-    }
-
     private VBox policeStatement(double[] police) {
         Crime crime = ui.game.getCrime();
         BuildingManager bm = ui.game.getBuildingManager();
@@ -4306,18 +3987,6 @@ final class ServicesScreen {
                 sLine("Crimes with no police at all", String.format("%,.1f", without)),
                 sLine("Crimes with these police", String.format("%,.1f", crime.getCrimes())),
                 sTotal("Taken off", without > 0 ? pct(1 - crime.getCrimes() / without) : "—", null));
-    }
-
-    /** One of the police page's two bars: its name, the bar on the shared scale, the crimes a month. */
-    HBox crimeRow(String name, double crimes, double scale, String colour) {
-        Label n = words(name, Palette.SIZE_LABEL, Palette.TEXT_LABEL);
-        n.setMinWidth(narrow() ? 110 : 150);
-        n.setPrefWidth(narrow() ? 110 : 150);
-        SegmentBar bar = segmentBar(List.of(Segment.of(crimes, colour)), scale > 0 ? scale : 1, List.of(), 0, 16);
-        HBox.setHgrow(bar, Priority.ALWAYS);
-        HBox row = Kept.row(Palette.GAP, n, bar, figure(String.format("%,.1f", crimes) + " a month", Palette.SIZE_BODY, Palette.TEXT_HEAD));
-        row.setAlignment(Pos.CENTER_LEFT);
-        return row;
     }
 
     /** Whether no prison stands: no cell built and nobody inside. */
@@ -4768,60 +4437,6 @@ final class ServicesScreen {
 
     /* -------------------------------- UTILITIES -------------------------------- */
 
-    /**
-     * The utilities' books, in both forms (UX9): what each plant sells against what it costs as two bars, the sum of the two,
-     * and under them the statement, open, every line with its amount. With nothing sold and nothing spent, one line and no
-     * chart. The roads' upkeep is Infrastructure's, so it is not here (its Books page reads EconomyManager.getRoadUpkeep()).
-     */
-    void utilityBooksPage(VBox page) {
-        UtilitiesHandler uh = ui.game.getServicesManager().getUtilitiesHandler();
-        if (utilityBooksEmpty()) {
-            page.getChildren().add(Kept.scope("nothing", () -> PanelPieces.nothing(UTILITY_BOOKS_NOTHING)));
-            return;
-        }
-        double elecSales = uh.getElectricityRevenue(), elecPay = uh.getElectricityPayroll();
-        double waterSales = uh.getWaterRevenue(), waterPay = uh.getWaterPayroll();
-        double net = ui.game.getServicesManager().getServiceNetIncome();
-
-        final String pays = "the city's own plants: what they sell less their wages is the city's";
-        page.getChildren().add(Kept.scope("plants head", () -> narrow() ? PanelPieces.heading("DO THE PLANTS PAY FOR THEMSELVES", null, pays)
-                : sectionHead("DO THE PLANTS PAY FOR THEMSELVES", null, hint(pays))));
-        // The power plants' costs: the wages, and what they bought (the works' power, the fuel and the upkeep) when they bought any.
-        List<Slice> powerCosts = new ArrayList<>(List.of(new Slice("power wages", elecPay, Palette.MONEY)));
-        if (uh.getPowerBought() != 0) powerCosts.add(new Slice("power bought", uh.getPowerBought(), Palette.MONEY_LIGHT));
-        if (uh.getFuelBill() != 0) powerCosts.add(new Slice("fuel and upkeep", uh.getFuelBill(), Palette.MONEY_DARK));
-        // ...and the water works' power, which the water's books buy of the power's (PW1-W): a sale on one side, a cost on the other, when there is some.
-        double waterPower = uh.getWaterPowerPaid();
-        List<Slice> powerSales = new ArrayList<>(List.of(new Slice("power sales", elecSales, Palette.PEOPLE)));
-        if (waterPower != 0) powerSales.add(new Slice("sold to the water works", waterPower, Palette.PEOPLE_LIGHT));
-        // UX9: the bar is named "water: costs" in every town (it was "water: wages" until the works bought power).
-        List<Slice> waterCosts = new ArrayList<>(List.of(new Slice("water wages", waterPay, Palette.MONEY)));
-        if (waterPower != 0) waterCosts.add(new Slice("the works' power", waterPower, Palette.MONEY_LIGHT));
-        page.getChildren().add(Kept.scope("power", () -> moneyBars("power: sales",
-                powerSales,
-                "power: costs",
-                powerCosts,
-                bottomLine(tightMoney(toDollars(uh.getElectricityIncome())), "power's net income",
-                        power(uh.getBilledElectricityDraw()) + " billed, " + pct(billedShare(uh.getBilledElectricityDraw(), uh.getConsumption())) + " of the draw",
-                        Palette.TEXT_HEAD))));
-        String unsold = powerSalesWords(uh);
-        if (unsold != null) page.getChildren().add(Kept.scope("unsold", () -> narrow() ? PanelPieces.sentence(unsold, Palette.TEXT_LABEL)
-                : words(unsold, Palette.SIZE_BODY, Palette.TEXT_LABEL)));
-        page.getChildren().add(Kept.scope("water", () -> moneyBars("water: sales",
-                List.of(new Slice("water sales", waterSales, Palette.PEOPLE)),
-                "water: costs",
-                waterCosts,
-                bottomLine(tightMoney(toDollars(uh.getWaterIncome())), "water's net income",
-                        pct(billedShare(uh.getBilledWaterDraw(), uh.getWaterConsumption())) + " of it billed",
-                        Palette.TEXT_HEAD))));
-        // The sum of the two, the figure THEY EARN is: the power's net and the water's net, said so.
-        page.getChildren().add(Kept.scope("both", () -> card(bottomLine(tightMoney(toDollars(net)), "both together, a month",
-                "power " + tightMoney(toDollars(uh.getElectricityIncome())) + " + water " + tightMoney(toDollars(uh.getWaterIncome()))
-                        + " · staff turnout " + pct(uh.getAverageUtilityFill()), Palette.TEXT_HEAD))));
-        // UX9: the books themselves are on the page, not behind "details": every line, with its amount.
-        page.getChildren().add(Kept.scope("statement", this::utilityBooksStatement));
-    }
-
     /** Whether the utilities' books hold nothing: nothing sold, no wages, nothing bought. */
     boolean utilityBooksEmpty() {
         UtilitiesHandler uh = ui.game.getServicesManager().getUtilitiesHandler();
@@ -4846,65 +4461,6 @@ final class ServicesScreen {
 
     /** The share of a draw that is billed: the measured share, where the books said "four fifths" (0.7.28). */
     static double billedShare(double billed, double draw) { return draw > 0 ? billed / draw : 0; }
-
-    /**
-     * The old utilities' books, every line - but: kW for watts; the unbilled
-     * draw is the homes and the city's own buildings, not "resident draw";
-     * households are not billed, rather than "have no cash account" (they
-     * have balance sheets); the water's "four fifths" unpaid for is the
-     * measured share; and the closing note no longer calls the utilities a
-     * private business the city regulates - their net income is the city's.
-     */
-    VBox utilityBooksStatement() {
-        UtilitiesHandler uh = ui.game.getServicesManager().getUtilitiesHandler();
-        double elecSales = uh.getElectricityRevenue(), elecPay = uh.getElectricityPayroll();
-        double waterSales = uh.getWaterRevenue(), waterPay = uh.getWaterPayroll();
-        double net = ui.game.getServicesManager().getServiceNetIncome();
-        /*
-         * WHAT THEY SELL, unlike the two above it. The utilities sell what
-         * they make and the figure at the bottom is an income rather than a
-         * net cost - which is why this page reads the other way up, and why
-         * it is the only one of the four whose bottom line can be positive.
-         */
-        // What the plants bought, a line each only when there is some (a scope each, Kept): the works' power, the fuel at home and abroad, the upkeep paid abroad.
-        double powerBought = uh.getPowerBought(), fuelHome = uh.getFuelLocal(), fuelAbroad = uh.getFuelImported(), upkeepAbroad = uh.getUpkeepPaid();
-        double fuelBill = uh.getFuelBill(), waterPower = uh.getWaterPowerPaid();
-        return sColumn(sHead("Electric power"),
-                bookRow("Sales", elecSales, null),
-                waterPower != 0 ? Kept.scope("sold to the water", () -> bookRow("Sold to the water works", waterPower, null)) : null,
-                bookRow("Wages", -elecPay, null),
-                powerBought != 0 ? Kept.scope("power bought", () -> bookRow("Power bought from the works", -powerBought, null)) : null,
-                fuelHome != 0 ? Kept.scope("fuel home", () -> bookRow("Fuel, bought in the city", -fuelHome, null)) : null,
-                fuelAbroad != 0 ? Kept.scope("fuel abroad", () -> bookRow("Fuel, imported", -fuelAbroad, null)) : null,
-                upkeepAbroad != 0 ? Kept.scope("upkeep abroad", () -> bookRow("Plant upkeep, paid abroad", -upkeepAbroad, null)) : null,
-                sTotal("Net income", tightMoney(toDollars(uh.getElectricityIncome())), null),
-                sNote(String.format("%s billed at the month's market price, %s a kW for shops and offices, "
-                        + "%s for heavy industry. The other %s is the homes and the "
-                        + "city's own buildings, which is real load and no revenue.",
-                        power(uh.getBilledElectricityDraw()), cash(uh.getPricePerWatt()), cash(uh.getIndustryPricePerWatt()),
-                        power(uh.getUnbilledElectricityDraw()))),
-                sHead("Water"),
-                bookRow("Sales", waterSales, null),
-                bookRow("Wages", -waterPay, null),
-                waterPower != 0 ? Kept.scope("water works power", () -> bookRow("The works' power, at the market's price", -waterPower, null)) : null,
-                sTotal("Net income", tightMoney(toDollars(uh.getWaterIncome())), null),
-                sNote(String.format("%s of %s units billed, %s of it. Households are not billed for "
-                        + "power or water, so the rest is supplied and never paid for.",
-                        people(uh.getBilledWaterDraw()), people(uh.getWaterConsumption()),
-                        pct(billedShare(uh.getBilledWaterDraw(), uh.getWaterConsumption())))),
-                sHead("Both together"),
-                bookRow("Revenue", elecSales + waterSales, null),
-                bookRow("Payroll", -(elecPay + waterPay), null),
-                // ...so the lines still add up to the net when the power plants bought something.
-                powerBought != 0 ? Kept.scope("both power bought", () -> bookRow("Power bought from the works", -powerBought, null)) : null,
-                fuelBill != 0 ? Kept.scope("both fuel bill", () -> bookRow("Fuel and upkeep", -fuelBill, null)) : null,
-                sTotal("Net income", tightMoney(toDollars(net)), null),
-                sLine("Staff turnout", pct(uh.getAverageUtilityFill())),
-                sNote("One workforce runs both, so they cannot be short-staffed independently."),
-                sNote("These are the utilities' own books. The plants are the city's own: what they "
-                        + "sell less their wages goes into the city's cash each month, which is why this page "
-                        + "has an income at the bottom and the other three have a cost."));
-    }
 
     /* --------------------------------- SAFETY --------------------------------- */
 
@@ -4992,121 +4548,772 @@ final class ServicesScreen {
     }
 
     /* =====================================================================
-       UTILITIES AND SAFETY IN THE PANEL (UX9, 2026-12-01)
+       UTILITIES AND SAFETY IN BOTH FORMS (UX20, C; mockups 7 and 8)
 
-       The pages of the two systems as the panel beside the map draws them:
-       the four figures in one row, then the page - power and water as rows
-       with the one served ring, the dispatch in the width of a card, the
-       crime's reasons, the police and the cells as rows, the books with
-       their statements on the page. The police and the prisons are pages
-       drawn in both forms by one method each (policePage(), prisonsPage()).
+       Utilities is Overview, Power and Water; Safety is one page, what was Overview, Police, Prisons and Books.
+       Each is drawn once for the panel (PanelPieces.CARD_WIDE) and for Wide (bars filling the page): a head (the
+       page's big figure and four companions), the alarms with their mends, then groups with an icon each. Every
+       node goes through Kept, every figure through a public getter.
+
+       Neither has a Books tab: the bill is the page's last line, and "The books, wide" opens today's sheet
+       (utilityBooksPage, safetyBooksPage) in Wide, by that door only (openUtilityBooks(), openSafetyBooks()).
        ===================================================================== */
 
-    /** One of Utilities' pages in the panel (UX9): its events, the four figures, the page. */
-    void utilityPanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
-        if (BOOKS.equals(servicePage)) {
-            figuresRow(page, all);
-            utilityBooksPage(page);
-            return;
-        }
-        eventLines(page, "Utilities", events);
-        figuresRow(page, all);
-        page.getChildren().add(Kept.scope("enough head", () -> PanelPieces.heading("IS THERE ENOUGH FOR WHAT THE CITY DRAWS", null,
-                "the bar: now solid, at full staff light, the city's ask the white tick")));
-        for (UtilityRow r : utilityRows(all)) page.getChildren().add(Kept.scope(r.key(), () -> utilityRow(r)));
-        page.getChildren().add(Kept.scope("power market", () -> powerMarket(PowerView.of(ui.game))));
+    /** Utilities' pages after the overview (UX20): the power's and the water's. */
+    static final String POWER_PAGE = "Power", WATER_PAGE = "Water";
+
+    /** The share of the month's crimes that a reason homes mend (no home, crowding) must make before Safety raises an alarm of its own: a quarter of them. */
+    static final double HOMES_ALARM_SHARE = .25;
+
+    /** The wide page's utilities, as the panel's. */
+    void utilityPage(VBox page, List<CityNeeds.Need> all, List<Event> events) { utilityPanel(page, all, events); }
+
+    /** The wide page's safety, as the panel's. */
+    void safetyPage(VBox page, List<CityNeeds.Need> all, List<Event> events) { safetyPanel(page, all, events); }
+
+    /** The door to the Utilities books sheet (UX20): Utilities has no Books tab, so the sheet is reached from the money line and opens wide. */
+    void openUtilityBooks() { openBooksSheet("Utilities"); }
+
+    /** The door to the Safety books sheet (UX20): Safety has no Books tab, so the sheet is reached from the bill's line and opens wide. */
+    void openSafetyBooks() { openBooksSheet("Safety"); }
+
+    private void openBooksSheet(String area) {
+        serviceArea = area;
+        servicePage = BOOKS;
+        atTop = true;
+        ui.innerScrollAt.remove("showServicesStatsMenu:body");
+        if (narrow() && ui.frame != null) ui.frame.widen(true);
+        else showServicesStatsMenu();
     }
 
-    /** A capacity row as the panel's row: the served ring, the name with its (i) and "Build for it", what it says, the bar, who draws it, how short or spare. */
-    private VBox utilityRow(UtilityRow r) {
+    /** A sum of money in thousands, as a figure: "$7.56B", "-$618M". */
+    private static String tm(double thousands) { return tightMoney(toDollars(thousands)); }
+
+    /** What power nets from outside the city: the books' net income (getElectricityIncome() carries the water works' payment to it) less that payment, which is made inside the city and counts nowhere in the treasury. */
+    static double powerNetOutside(UtilitiesHandler uh) { return uh.getElectricityIncome() - uh.getWaterPowerPaid(); }
+
+    /** ...and what water nets from outside: its books' net income (less the same payment) with the payment put back. */
+    static double waterNetOutside(UtilitiesHandler uh) { return uh.getWaterIncome() + uh.getWaterPowerPaid(); }
+
+    /** One of Utilities' pages in either form (UX20): the overview, the power's page, the water's, or the books sheet by its door. */
+    void utilityPanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
+        switch (servicePage) {
+            case POWER_PAGE -> powerPagePanel(page, all, events);
+            case WATER_PAGE -> waterPagePanel(page, all, events);
+            case BOOKS      -> { if (narrow()) figuresRow(page, all); utilityBooksPage(page); }
+            default         -> utilityOverviewPanel(page, all, events);
+        }
+    }
+
+    /** The overview (mockup 7): the head, the alarms, power and water as cards, who draws them, how the power ran, and the money. */
+    private void utilityOverviewPanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
+        eventLines(page, "Utilities", events);
+        page.getChildren().add(Kept.scope("head", () -> utilityHead(all)));
+        page.getChildren().add(Kept.scope("alarms", () -> alarmColumn(utilityAlarms(all), "The plants make what the city asks, and the wires carry it.")));
+        page.getChildren().add(Kept.scope("enough", () -> healthGroup(Icons.UTILITIES, "Is there enough for what the city draws", "the tick is what the city asks", null,
+                supplyCards(all))));
+        page.getChildren().add(Kept.scope("draws", () -> utilityDrawsGroup(all)));
+        page.getChildren().add(Kept.scope("ran", this::powerRanGroup));
+        page.getChildren().add(Kept.scope("money", this::utilityMoneyGroup));
+    }
+
+    /** The overview's head: the share of the load delivered, with the power, the water, what the grid left unserved and what they earn beside it. */
+    private VBox utilityHead(List<CityNeeds.Need> all) {
+        ServicesManager services = ui.game.getServicesManager();
+        UtilitiesHandler uh = services.getUtilitiesHandler();
+        PowerStory power = powerStory(all);
+        CityNeeds.Need row = need(all, CityNeeds.Kind.POWER, null, null);
+        CityNeeds.Served water = met(need(all, CityNeeds.Kind.WATER, null, null));
+        PowerView.View grid = PowerView.of(ui.game);
+        double asked = uh.getConsumption(), made = uh.getProduction(), net = services.getServiceNetIncome();
+        boolean nothing = !(asked > 0) && !(made > 0);
+        boolean wires = row != null && row.wires();
+        String says = nothing ? "No plant stands and nothing is asked of the grid yet."
+                : "The plants make " + Money.power(made) + " against the " + Money.power(asked) + " the city asks"
+                + (power.left() ? (made >= asked ? ", yet " : ", and ") + (wires ? "the wires carried " : "the month delivered ")
+                        + CityNeeds.servedPct(power.delivered()) + " of its load: " + energy(grid.unservedKwh()) + " went unserved."
+                        : "; every MWh asked of the grid was delivered.");
+        List<Companion> beside = new ArrayList<>();
+        beside.add(new Companion("Power", power.served().figure(), BuildScreen.servedTone(power.served()), "at the peak"));
+        beside.add(new Companion("Water", water.figure(), BuildScreen.servedTone(water), BuildScreen.servedWords(water)));
+        beside.add(new Companion("Unserved", energy(grid.unservedKwh()), grid.unservedKwh() >= .5 ? Palette.BAD : Palette.TEXT_HEAD,
+                grid.cleared() ? "of " + energy(grid.askedKwh()) + " asked" : "no month has cleared yet"));
+        beside.add(new Companion("They earn", tm(net), net < 0 ? Palette.MONEY_OUT : Palette.MONEY, "a month"));
+        return healthHead(Icons.UTILITIES, "Power delivered", nothing ? "—" : CityNeeds.servedPct(power.delivered()),
+                BuildScreen.servedTone(power.served()), "of the load asked", says, beside);
+    }
+
+    /** The overview's alarms (mockup 7): the power short at the peak, by the wires where that is the cause, and the water when it is tight or short; each with its Build. */
+    private List<Node> utilityAlarms(List<CityNeeds.Need> all) {
+        List<Node> out = new ArrayList<>();
+        PowerStory power = powerStory(all);
+        if (!power.served().enough()) out.add(Kept.scope("power", () -> powerAlarm(all, power)));
+        for (UtilityRow r : utilityRows(all)) {
+            if ("water".equals(r.key()) && !r.served().enough()) out.add(Kept.scope("water", () -> waterAlarm(r)));
+        }
+        return out;
+    }
+
+    /** The power's alarm: the gap at the peak and its cause, where the model names one: the wires, whose units carry less of the peak than the plants make. */
+    private HBox powerAlarm(List<CityNeeds.Need> all, PowerStory power) {
+        CityNeeds.Need row = need(all, CityNeeds.Kind.POWER, null, null);
+        PowerView.View grid = PowerView.of(ui.game);
+        double gap = row == null ? 0 : row.b() - row.a();
+        boolean wires = row != null && row.wires();
+        String tone = BuildScreen.servedTone(power.served());
+        if (gap > 0) {
+            String thrown = grid.curtailedKwh() >= .5 ? ": " + energy(grid.curtailedKwh()) + " made this month was thrown away" : "";
+            return PanelPieces.alarm(wires ? Icons.PYLON : Icons.UTILITIES, tone, Money.power(gap), "short at the peak" + (wires ? ", by the wires" : ""),
+                    wires ? "the grid's units carry less of the peak than the plants make" + thrown
+                            : "the plants make less than the city asks at the peak hour" + thrown,
+                    buildFor(BuildAdvice.Measure.of(wires ? BuildAdvice.Kind.GRID : BuildAdvice.Kind.POWER)));
+        }
+        return PanelPieces.alarm(Icons.UTILITIES, tone, energy(grid.unservedKwh()), "of the month's load went unserved",
+                "the peak hour is met, a block of the month is not: the Power page has each block",
+                buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.POWER)));
+    }
+
+    /** The water's alarm: the units spare while it is tight, or short; its figures and the limit that holds the plants back. */
+    private HBox waterAlarm(UtilityRow r) {
+        boolean spare = r.now() >= r.asked();
+        String why = people(r.now()) + " made for " + people(r.asked()) + " asked; " + people(r.could()) + " at full staff" + (r.limit() == null ? "" : " · " + r.limit());
+        return PanelPieces.alarm(Icons.DROP, BuildScreen.servedTone(r.served()), people(Math.abs(r.now() - r.asked())),
+                spare ? "units of water spare" + (r.served().word() == null ? "" : ": " + r.served().word()) : "units of water short", why,
+                buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.WATER)));
+    }
+
+    /** Power and water as cards (mockup 7): each its ring, its bar with the city's ask as the tick, how short or spare it is, and its page on a click. */
+    private Node[] supplyCards(List<CityNeeds.Need> all) {
+        List<Node> cards = new ArrayList<>();
+        for (UtilityRow r : utilityRows(all)) cards.add(Kept.scope(r.key(), () -> supplyCard(r)));
+        return cards.toArray(new Node[0]);
+    }
+
+    private VBox supplyCard(UtilityRow r) {
         Node ring = PanelPieces.ring(r.served().arc(), r.tone(), r.figure());
-        return PanelPieces.ringRow(ring, r.icon(), Palette.PEOPLE, r.name(), r.info(), PanelPieces.buildFor(r.go()), null, null,
+        String page = "power".equals(r.key()) ? POWER_PAGE : WATER_PAGE;
+        return PanelPieces.ringRow(ring, r.icon(), Palette.PEOPLE, r.name(), r.info(), PanelPieces.buildFor(r.go()), () -> open("Utilities", page),
+                "The " + r.name().toLowerCase() + ": click for its page.",
                 PanelPieces.sentence(r.figureWords(), Palette.TEXT_HEAD),
-                capacityBar(r, PanelPieces.BESIDE_RING, 12),
+                capacityBar(r, cardWide() == 0 ? 0 : PanelPieces.BESIDE_RING, 12),
                 PanelPieces.note(capacityWords(r), Palette.TEXT_LABEL),
                 r.limit() == null ? null : Kept.scope("limit", () -> PanelPieces.note(r.limit(), Palette.WARN)),
-                Kept.scope("draws", () -> liveCauses(r.draws(), PanelPieces.BESIDE_RING, 8, r.unit())),
-                PanelPieces.sentence(r.shortWords(), Palette.TEXT_HEAD),
-                details("utilities:" + r.key(), "price, billed, unbilled and staff turnout", () -> new Node[] {utilityStatement(r.key())}));
+                PanelPieces.sentence(r.shortWords(), Palette.TEXT_HEAD));
     }
 
-    /** One of Safety's pages in the panel (UX9): the four figures, then the page. */
-    void safetyPanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
-        figuresRow(page, all);
-        switch (servicePage) {
-            case "Police"  -> policePage(page);
-            case "Prisons" -> prisonsPage(page);
-            case BOOKS     -> safetyBooksPage(page);
-            default        -> crimePanel(page, all);
+    /** Who draws the power and the water, one bar each: homes are not billed for either, said once. */
+    private VBox utilityDrawsGroup(List<CityNeeds.Need> all) {
+        List<Node> body = new ArrayList<>();
+        for (UtilityRow r : utilityRows(all)) {
+            String total = r.name() + ", " + ("power".equals(r.key()) ? Money.power(r.asked()) : people(r.asked()) + " units");
+            body.add(Kept.scope(r.key() + " label", () -> PanelPieces.note(total, Palette.TEXT_LABEL)));
+            body.add(Kept.scope(r.key() + " draws", () -> liveCauses(r.draws(), cardWide(), 10, r.unit())));
         }
+        return healthGroup(Icons.ARRIVE, "Who draws it", "homes are not billed for either", null, body.toArray(new Node[0]));
     }
 
-    /** Where the crime comes from, and what the police and the cells are doing about it, as rows. */
-    private void crimePanel(VBox page, List<CityNeeds.Need> all) {
-        Crime crime = ui.game.getCrime();
+    /** The month's power as one bar (delivered, lost on the wires, unserved) with generation, curtailment and the price as chips. */
+    private VBox powerRanGroup() {
+        PowerView.View v = PowerView.of(ui.game);
+        if (!v.cleared()) {
+            return healthGroup(Icons.PYLON, "How the power ran, this month", null, null,
+                    PanelPieces.sentence("No month has cleared yet. Businesses still use the founding tariff.", Palette.TEXT_MUTED));
+        }
+        // "Lost on the wires" is the model's generated energy less what it delivered (PowerView has no total for it): both are its getters.
+        List<Part> ran = List.of(Part.of("delivered", v.deliveredKwh(), Palette.PEOPLE),
+                Part.of("lost on the wires", Math.max(0, v.generatedKwh() - v.deliveredKwh()), Palette.TEXT_MUTED),
+                Part.of("unserved", v.unservedKwh(), Palette.BAD));
+        javafx.scene.layout.FlowPane chips = Kept.flow(6, 6);
+        chips.getChildren().add(Kept.scope("generated", () -> PanelPieces.iconChip("generated " + energy(v.generatedKwh()), Palette.TEXT_LABEL, Icons.GENERATOR)));
+        boolean thrown = v.curtailedKwh() >= .5;
+        chips.getChildren().add(Kept.scope("curtailed", () -> PanelPieces.iconChip("curtailed " + energy(v.curtailedKwh()) + (thrown ? ": made and thrown away" : ""),
+                thrown ? Palette.WARN : Palette.TEXT_LABEL, Icons.PYLON)));
+        chips.getChildren().add(Kept.scope("price", () -> PanelPieces.iconChip("cleared at " + priceRange(v), Palette.TEXT_LABEL, Icons.COIN)));
+        return healthGroup(Icons.PYLON, "How the power ran, this month", energy(v.askedKwh()) + " asked", null,
+                Kept.scope("bar", () -> liveCauses(ran, cardWide(), 14, ServicesScreen::energy)), chips);
+    }
+
+    /** The prices the month's six blocks cleared at: one where they agree, "from" and "to" where they do not. */
+    private static String priceRange(PowerView.View v) {
+        double lo = Double.MAX_VALUE, hi = 0;
+        for (PowerView.Half h : v.halves()) { lo = Math.min(lo, h.price()); hi = Math.max(hi, h.price()); }
+        if (v.halves().isEmpty()) return powerPrice(0);
+        return hi - lo > Math.abs(lo) * 1e-9 ? powerPrice(lo) + " to " + powerPrice(hi) : powerPrice(lo);
+    }
+
+    /** The money line (mockup 7): what power and water net from outside the city, the internal transfer between them, and the two together; the books open wide from it. */
+    private VBox utilityMoneyGroup() {
+        ServicesManager services = ui.game.getServicesManager();
+        UtilitiesHandler uh = services.getUtilitiesHandler();
+        double net = services.getServiceNetIncome(), transfer = uh.getWaterPowerPaid();
+        String words = "Power nets " + tm(powerNetOutside(uh)) + " and water " + tm(waterNetOutside(uh)) + " from outside the city"
+                + (transfer != 0 ? "; power's " + tm(transfer) + " sale to the city's own water works is an internal transfer, " + tightMoney(0) + " together" : "")
+                + ". Together " + tm(net) + ".";
+        Label said = words(words, Palette.SIZE_BODY, Palette.TEXT_BODY);
+        HBox.setHgrow(said, Priority.ALWAYS);
+        said.setMinWidth(0);
+        HBox line = Kept.row(10, Pieces.icon(Icons.COIN, net < 0 ? Palette.MONEY_OUT : Palette.MONEY, 14), said,
+                Pieces.doorPill("The books, wide", Icons.EXPAND, Palette.ACCENT, this::openUtilityBooks));
+        line.setAlignment(Pos.CENTER_LEFT);
+        return Kept.column(6, PanelPieces.groupHead(Icons.BANKNOTE, net < 0 ? Palette.MONEY_OUT : Palette.MONEY, "The money", tm(net) + " a month", null), card(line));
+    }
+
+    /* ------------------------------- the power's page ------------------------------- */
+
+    private void powerPagePanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
+        eventLines(page, "Utilities", events);
+        page.getChildren().add(Kept.scope("head", () -> powerHead(all)));
+        page.getChildren().add(Kept.scope("plants", () -> {
+            double made = ui.game.getServicesManager().getUtilitiesHandler().getProduction();
+            return plantsGroup("The plants", Icons.GENERATOR, BuildingType.ELECTRICITY, noWorks("power plant", made > 0 ? Money.power(made) : null),
+                    BuildAdvice.Measure.of(BuildAdvice.Kind.POWER), BuildAdvice.Measure.of(BuildAdvice.Kind.GRID));
+        }));
+        page.getChildren().add(Kept.scope("blocks", this::blocksGroup));
+        page.getChildren().add(Kept.scope("tariff", this::tariffLine));
+        page.getChildren().add(Kept.scope("earns", this::powerEarnsGroup));
+        page.getChildren().add(details("utilities:power", "price, billed, unbilled and staff turnout", () -> new Node[] {utilityStatement("power")}));
+        page.getChildren().add(details("utilities:dispatch", "the dispatch, plant by plant", () -> new Node[] {powerDispatchFold(PowerView.of(ui.game))}));
+    }
+
+    private VBox powerHead(List<CityNeeds.Need> all) {
+        UtilitiesHandler uh = ui.game.getServicesManager().getUtilitiesHandler();
+        PowerStory power = powerStory(all);
+        CityNeeds.Need row = need(all, CityNeeds.Kind.POWER, null, null);
+        PowerView.View v = PowerView.of(ui.game);
+        boolean everyBlock = v.recorded() && !v.halves().isEmpty();
+        for (PowerView.Half h : v.halves()) if (!(h.unservedKw() > 0)) everyBlock = false;
+        String says = row != null && row.wires()
+                ? "Short by the wires: the grid's units carry less of the peak than the plants make" + (everyBlock ? ", at every hour of the month" : "")
+                : power.words();
+        List<Companion> beside = List.of(
+                new Companion("Plants", Money.power(uh.getProduction()), "at full staff " + Money.power(uh.getBaseProduction())),
+                new Companion("Asked", Money.power(uh.getConsumption()), "by the city"));
+        return healthHead(Icons.UTILITIES, "Power", power.served().figure(), BuildScreen.servedTone(power.served()),
+                power.left() ? "served at the peak" : "served", says, beside);
+    }
+
+    /**
+     * The plants (or the works) that stand, a row each with its count, and what is on site: the first measure's buildings are the
+     * plants, the others' (the grid's units) are listed under them. Its Build is the first measure's.
+     */
+    private VBox plantsGroup(String title, String icon, BuildingType category, String none, BuildAdvice.Measure... kinds) {
         BuildingManager bm = ui.game.getBuildingManager();
-        double vs = crime.getRateVsCanada();
-        String tone = BuildScreen.verdict(verdictOf(all, CityNeeds.Kind.CRIME));
-        page.getChildren().add(Kept.scope("causes head", () -> PanelPieces.heading("WHERE THE CRIME COMES FROM", CAUSES_INFO,
-                "police take a share off all of it; only work, homes and money take the reasons away")));
-        page.getChildren().add(Kept.scope("causes", () -> {
-            double top = Math.max(2, Math.ceil(vs * 2) / 2);
-            SegmentBar scale = segmentBar(List.of(new Segment(Math.min(vs, top), tone, false, null, null,
-                            String.format("%.2fx Canada's rate", vs), null)), top,
-                    List.of(new Tick(1, Palette.TEXT_HEAD, 2, "Canada", "Canada's rate"),
-                            new Tick(CityNeeds.CRIME_YELLOW, Palette.TEXT_MUTED, 1, null, "NEEDS YOU lists crime from here"),
-                            new Tick(CityNeeds.CRIME_RED, Palette.TEXT_MUTED, 1, null, "...and it is red from here")), PanelPieces.CARD_WIDE, 8);
-            VBox c = card(rowOf(figure(flowText(crime.getCrimes()), 26, tone),
-                            PanelPieces.note("crimes a month · " + String.format("%.2fx", vs) + " Canada's · " + people(crime.getRatePer100k()) + " a year per 100,000", Palette.TEXT_LABEL)),
-                    scale);
-            String d = change("crimeRate", Money::people);
-            if (d != null) c.getChildren().add(Kept.scope("change", () -> PanelPieces.note(d + " (a year per 100,000)", Palette.TEXT_MUTED)));
-            c.getChildren().add(liveCauses(crimeParts(), PanelPieces.CARD_WIDE, 24, v -> String.format("%,.1f", v)));
-            return c;
-        }));
-
-        page.getChildren().add(Kept.scope("cards head", () -> PanelPieces.heading("THE POLICE, THE CELLS, AND WHAT IT DID", null, null)));
-        page.getChildren().add(Kept.scope("police", () -> {
-            double without = crime.crimesWithoutPolice();
-            String founding = foundingWords();
-            double[] police = policeFigures();
-            // The ring is Build's (UX4): the crime row's verdict, its arc, its figure and its colour one reading; the cover is the bar's.
-            BuildScreen.RingWords ring = ui.buildScreen.ringWords(BuildAdvice.Measure.of(BuildAdvice.Kind.POLICE), all);
-            return PanelPieces.ringRow(PanelPieces.ring(ring.arc(), ring.tone(), ring.figure()), Icons.SAFETY, Palette.PEOPLE,
-                    "Police", OFFICERS_INFO.apply(crime), buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.POLICE)), () -> open("Safety", "Police"),
-                    "The police: click for their page.",
-                    PanelPieces.sentence((without > 0 ? pct(1 - crime.getCrimes() / without) : "—") + " of the crime taken off", Palette.TEXT_HEAD),
-                    supplyBar(police[1], bm.getSafetyCapacity(SafetyType.POLICE), police[0], Palette.PEOPLE, "full cover", null, null, PanelPieces.BESIDE_RING, 8),
-                    PanelPieces.note(people(police[0]) + " on shift · " + people(police[1]) + " for full cover · " + pct(crime.getCoverage()), Palette.TEXT_LABEL),
-                    founding == null ? null : Kept.scope("founding", () -> PanelPieces.note(founding, Palette.TEXT_MUTED)));
-        }));
-        page.getChildren().add(Kept.scope("cells", () -> {
-            if (noPrison()) return PanelPieces.level(PanelPieces.ringRow(null, Icons.CELL, Palette.PEOPLE, "Cells", CAUGHT_INFO,
-                    crime.getNotHeld() >= .5 ? buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS)) : null, () -> open("Safety", "Prisons"),
-                    "The prisons: click for their page.", PanelPieces.note(noPrisonWords(), Palette.TEXT_LABEL)));
-            double[] cells = cellFigures();
-            CityNeeds.Served v = BuildAdvice.shown(ui.game, BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS), all);
-            int level = verdictOf(all, CityNeeds.Kind.CELLS);
-            return PanelPieces.ringRow(PanelPieces.ring(v.arc(), BuildScreen.servedTone(v), CityNeeds.servedPct(v.share())), Icons.CELL, Palette.PEOPLE,
-                    "Cells", CAUGHT_INFO, buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS)), () -> open("Safety", "Prisons"),
-                    "The prisons: click for their page.",
-                    PanelPieces.sentence(flowText(crime.getNotHeld()) + " caught, not held", level > 0 ? BuildScreen.verdict(level) : Palette.TEXT_HEAD),
-                    supplyBar(cells[1], bm.getSafetyCapacity(SafetyType.PRISON), cells[0], Palette.PEOPLE, "needed", null, null, PanelPieces.BESIDE_RING, 8),
-                    PanelPieces.note(people(crime.prisoners()) + " in prison · " + people(cells[0]) + " staffed cells · " + people(cells[1]) + " needed", Palette.TEXT_LABEL));
-        }));
-        page.getChildren().add(Kept.scope("did", () -> card(
-                PanelPieces.line("violent crimes, " + String.format("%.2f%% of the city injured, off work", crime.getInjuredShare() * 100), String.format("%,.1f", crime.getViolent()), null, false),
-                PanelPieces.line("killed, next month's deaths among the adults", flowText(crime.getKilled()), null, false),
-                PanelPieces.line("property crimes, " + money(crime.getStolenFromHouseholds()) + " from households · " + money(crime.getStolenFromBusinesses()) + " from businesses",
-                        String.format("%,.1f", crime.getProperty()), null, false),
-                PanelPieces.note("Since the founding: " + people(crime.getEverCrimes()) + " crimes, " + people(crime.getEverKilled())
-                        + " killed, " + money(crime.getEverStolen()) + " stolen", Palette.TEXT_MUTED))));
-        page.getChildren().add(details("safety:causes", "the reasons as a table", () -> new Node[] {causesTable()}));
+        List<BuildingsStacks> built = new ArrayList<>();
+        long standing = 0, most = 1;
+        for (int k = 0; k < kinds.length; k++) {
+            for (BuildingsStacks s : bm.getStacksView()) {
+                if (s.getQuantity() <= 0 || !kinds[k].serves(s.getBuilding())) continue;
+                built.add(s);
+                most = Math.max(most, s.getQuantity());
+                if (k == 0) standing += s.getQuantity();
+            }
+        }
+        final long widest = most;
+        List<Node> body = new ArrayList<>();
+        for (BuildingsStacks s : built) body.add(Kept.scope(s.getBuilding().getName(), () -> plantRow(s.getBuilding(), s.getQuantity(), widest)));
+        if (body.isEmpty()) body.add(Kept.scope("none", () -> PanelPieces.sentence(none, Palette.TEXT_LABEL)));
+        Region push = Kept.region();
+        HBox.setHgrow(push, Priority.ALWAYS);
+        HBox foot = Kept.row(Palette.GAP, push, buildFor(kinds[0]));
+        foot.setAlignment(Pos.CENTER_LEFT);
+        body.add(foot);
+        int onSite = bm.getUnderConstructionByCategory(category);
+        return healthGroup(icon, title, standing + " stand" + (onSite > 0 ? ", " + onSite + " on site" : ""), null, body.toArray(new Node[0]));
     }
 
-    private static HBox rowOf(Node... kids) {
-        HBox row = Kept.row(10, kids);
+    /** What a page says where none of its buildings stands: that, and what the founding supply makes, where it makes some. */
+    private static String noWorks(String what, String made) {
+        return "No " + what + " stands" + (made == null ? "." : "; the founding supply makes " + made + ".");
+    }
+
+    /** One kind of building standing: its icon and name, a bar on the widest count, and the count. */
+    private HBox plantRow(BuildingsTemplate t, long quantity, long widest) {
+        Label name = words(t.getName(), Palette.SIZE_BODY, Palette.TEXT_HEAD);
+        name.setMinWidth(narrow() ? 150 : 190);
+        name.setPrefWidth(narrow() ? 150 : 190);
+        SegmentBar bar = segmentBar(List.of(Segment.of(quantity, Palette.PEOPLE)), widest, List.of(), 0, 8);
+        HBox.setHgrow(bar, Priority.ALWAYS);
+        HBox row = Kept.row(Palette.GAP, Pieces.icon(BuildingLook.icon(t), Palette.PEOPLE, 14), name, bar, figure(people(quantity), Palette.SIZE_BODY, Palette.TEXT_HEAD));
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
+    }
+
+    /** Each block of the month, the load it asked at the grid and what went unserved: "Short in every block" where each did. */
+    private VBox blocksGroup() {
+        PowerView.View v = PowerView.of(ui.game);
+        if (!v.cleared() || !v.recorded()) {
+            return healthGroup(Icons.PYLON, "The month's blocks", null, null, PanelPieces.sentence(v.cleared()
+                    ? "This save did not record the dispatch's blocks. They appear after another month clears."
+                    : "No month has cleared yet. Businesses still use the founding tariff.", Palette.TEXT_MUTED));
+        }
+        int blocks = v.halves().size(), short_ = 0;
+        for (PowerView.Half h : v.halves()) if (h.unservedKw() > 0) short_++;
+        String title = short_ == 0 ? "Every block was served" : short_ == blocks ? "Short in every block" : "Short in " + short_ + " of " + blocks + " blocks";
+        List<Node> rows = new ArrayList<>();
+        for (int s = 0; s < blocks; s++) {
+            final int half = s;
+            rows.add(Kept.scope("half " + s, () -> blockRow(v, half)));
+        }
+        return healthGroup(Icons.PYLON, title, "windy hours and calm, each block of the month", null, rows.toArray(new Node[0]));
+    }
+
+    private HBox blockRow(PowerView.View v, int half) {
+        PowerView.Half h = v.halves().get(half);
+        VBox name = Kept.column(0, words(h.name(), Palette.SIZE_BODY, Palette.TEXT_HEAD),
+                words(String.format("%,.0f hours", h.hours()), Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        name.setMinWidth(narrow() ? 120 : 150);
+        name.setPrefWidth(narrow() ? 120 : 150);
+        double scale = v.peakKw();
+        SegmentBar bar = segmentBar(List.of(
+                new Segment(Math.max(0, h.askedKw() - h.unservedKw()), Palette.PEOPLE, false, null, null, "served " + Money.power(Math.max(0, h.askedKw() - h.unservedKw())), null),
+                new Segment(h.unservedKw(), Palette.BAD, false, null, null, "unserved " + Money.power(h.unservedKw()), null)),
+                scale > 0 ? scale : 1, List.of(), 0, 10);
+        HBox.setHgrow(bar, Priority.ALWAYS);
+        VBox unserved = Kept.column(0, figure(Money.power(h.unservedKw()), Palette.SIZE_BODY, h.unservedKw() > 0 ? Palette.BAD : Palette.TEXT_HEAD),
+                words("unserved", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        unserved.setAlignment(Pos.CENTER_RIGHT);
+        unserved.setMinWidth(Region.USE_PREF_SIZE);
+        HBox row = Kept.row(Palette.GAP, name, bar, unserved);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /** The tariff line: what the blocks cleared at, and the months the dispatch, the tariffs and the bills are of. */
+    private VBox tariffLine() {
+        PowerView.View v = PowerView.of(ui.game);
+        boolean same = priceRange(v).indexOf(" to ") < 0;
+        String words = !v.cleared() ? "No month has cleared yet. Businesses still use the founding tariff."
+                : (same ? "Every block cleared at " : "The blocks cleared at ") + priceRange(v) + ". Dispatch " + powerMonth(v.dispatchMonth()) + ", tariffs set "
+                + powerMonth(v.struckMonth()) + ", billed " + powerMonth(v.struckMonth() < 0 ? -1 : v.struckMonth() + 1);
+        Label said = words(words, Palette.SIZE_BODY, Palette.TEXT_BODY);
+        HBox.setHgrow(said, Priority.ALWAYS);
+        said.setMinWidth(0);
+        HBox line = Kept.row(10, Pieces.icon(Icons.BANKNOTE, Palette.TEXT_LABEL, 14), said);
+        line.setAlignment(Pos.CENTER_LEFT);
+        return card(line);
+    }
+
+    /** One line of what a utility earns: its name and the sum, in the money's blue where it comes in and the spending orange where it goes out. */
+    private Node earnLine(String name, double thousands) {
+        return Kept.scope(name, () -> PanelPieces.line(name, tm(thousands), thousands < 0 ? Palette.MONEY_OUT : Palette.MONEY, false));
+    }
+
+    /** What power earns from outside the city, line by line, with the sale to the water works as the one separate line under it: an internal transfer. */
+    private VBox powerEarnsGroup() {
+        UtilitiesHandler uh = ui.game.getServicesManager().getUtilitiesHandler();
+        double transfer = uh.getWaterPowerPaid(), out = powerNetOutside(uh);
+        List<Node> lines = new ArrayList<>();
+        lines.add(earnLine("sales to business", uh.getElectricityRevenue()));
+        lines.add(earnLine("wages", -uh.getElectricityPayroll()));
+        if (uh.getPowerBought() != 0) lines.add(earnLine("power bought from the works", -uh.getPowerBought()));
+        if (uh.getFuelLocal() != 0) lines.add(earnLine("fuel, bought in the city", -uh.getFuelLocal()));
+        if (uh.getFuelImported() != 0) lines.add(earnLine("fuel, imported", -uh.getFuelImported()));
+        if (uh.getUpkeepPaid() != 0) lines.add(earnLine("plant upkeep, paid abroad", -uh.getUpkeepPaid()));
+        lines.add(Kept.scope("net", () -> PanelPieces.line("net income, outside the city", tm(out), out < 0 ? Palette.MONEY_OUT : Palette.MONEY, true)));
+        if (transfer != 0) {
+            lines.add(Kept.scope("transfer", () -> PanelPieces.line("internal transfer: sold to the water works", tm(transfer), Palette.TEXT_MUTED, false)));
+            lines.add(Kept.scope("transfer note", () -> PanelPieces.note("The city's own buildings are not billed: the water works' power is paid by the water's books to the power's, "
+                    + "in neither one's outside income, and the treasury never sees it.", Palette.TEXT_MUTED)));
+        }
+        return healthGroup(Icons.BANKNOTE, "What power earns", null, null, lines.toArray(new Node[0]));
+    }
+
+    /**
+     * What is left of the old dispatch card, folded: the firm capacity against the peak, each plant's run, fuel and receipts in merit
+     * order, the tariff's parts and the fuel paid. The month's head, its blocks and its price are the page's own now.
+     */
+    VBox powerDispatchFold(PowerView.View v) {
+        VBox body = Kept.column(12);
+        final double bw = narrow() ? PanelPieces.CARD_WIDE : 0;
+        if (!v.cleared() || !v.recorded()) {
+            body.getChildren().add(words(v.cleared() ? "This save did not record the dispatch rows or firm capacity. Those details will appear after another month clears."
+                    : "No month has cleared yet. Businesses still use the founding tariff.", Palette.SIZE_BODY, Palette.TEXT_MUTED));
+            return body;
+        }
+        body.getChildren().add(words("Load and generation include grid losses. Delivered energy is what reaches the meters.", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        if (v.firmKw() >= 0) body.getChildren().add(Kept.scope("reserve", () -> Kept.column(4,
+                words("Firm capacity " + power(v.firmKw()) + " against peak " + power(v.peakKw()), Palette.SIZE_BODY, Palette.TEXT_HEAD),
+                segmentBar(List.of(new Segment(v.firmKw(), Palette.PEOPLE, false, null, null, "firm " + power(v.firmKw()), null)),
+                        Math.max(1, Math.max(v.firmKw(), v.peakKw())),
+                        List.of(new Tick(v.peakKw(), Palette.TEXT_HEAD, 2, null, "peak " + power(v.peakKw()))), bw, 12),
+                words("Firm is the build planner's staffed dependable supply; wind counts at its calm output. Nameplate is listed separately for each plant.",
+                        Palette.SIZE_CAPTION, Palette.TEXT_MUTED))));
+        body.getChildren().add(words("MERIT ORDER · RUN, FUEL AND RECEIPTS", Palette.SIZE_LABEL, Palette.TEXT_HEAD));
+        for (PowerView.Row row : v.rows()) body.getChildren().add(Kept.scope(row.record().id(), () -> powerRun(row)));
+        body.getChildren().add(words("Receipts are generation valued at each half's clearing price, before fuel, upkeep and payroll. They are not plant profit or customers' total bills.",
+                Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        PowerView.Bill b = v.bill();
+        body.getChildren().add(words("WHAT THE TARIFF PAYS FOR · per MWh delivered", Palette.SIZE_LABEL, Palette.TEXT_HEAD));
+        body.getChildren().add(words("Energy including grid losses " + powerPrice(b.energy())
+                + " · transmission " + powerPrice(b.transmission()) + " · distribution " + powerPrice(b.distribution()), Palette.SIZE_BODY, Palette.TEXT_LABEL));
+        body.getChildren().add(words("Commerce and light industry " + powerPrice(b.commerce()) + " · Heavy Industry and Mining " + powerPrice(b.industry()),
+                Palette.SIZE_BODY, Palette.TEXT_HEAD));
+        body.getChildren().add(words("Heavy Industry and Mining pay transmission only. Homes draw power but receive no household power bill.", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        PowerView.Payment p = v.paid();
+        body.getChildren().add(words("Fuel and variable upkeep paid " + powerMonth(p.month()) + " for dispatch " + powerMonth(p.dispatchMonth())
+                + ": local fuel " + tm(p.localFuel()) + " · imported fuel " + tm(p.importedFuel()) + " · upkeep " + tm(p.upkeep()), Palette.SIZE_BODY, Palette.TEXT_LABEL));
+        return body;
+    }
+
+    /* ------------------------------- the water's page ------------------------------- */
+
+    private void waterPagePanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
+        eventLines(page, "Utilities", events);
+        page.getChildren().add(Kept.scope("head", () -> waterHead(all)));
+        page.getChildren().add(Kept.scope("plants", () -> {
+            double made = ui.game.getServicesManager().getUtilitiesHandler().getWaterProduction();
+            return plantsGroup("The works", Icons.DROP, BuildingType.WATER, noWorks("water works", made > 0 ? people(made) + " units" : null),
+                    BuildAdvice.Measure.of(BuildAdvice.Kind.WATER));
+        }));
+        page.getChildren().add(Kept.scope("sources", this::waterSourcesGroup));
+        page.getChildren().add(Kept.scope("earns", this::waterEarnsGroup));
+        page.getChildren().add(details("utilities:water", "price, billed, unbilled and staff turnout", () -> new Node[] {utilityStatement("water")}));
+    }
+
+    private UtilityRow waterRow(List<CityNeeds.Need> all) {
+        for (UtilityRow r : utilityRows(all)) if ("water".equals(r.key())) return r;
+        throw new IllegalStateException("no water row");
+    }
+
+    private VBox waterHead(List<CityNeeds.Need> all) {
+        UtilityRow r = waterRow(all);
+        String says = firstUp(r.shortWords()) + "." + (r.limit() == null ? "" : " " + r.limit());
+        List<Companion> beside = List.of(
+                new Companion("Made", people(r.now()) + " units", "at full staff " + people(r.could())),
+                new Companion("Asked", people(r.asked()) + " units", "by the city"));
+        return healthHead(Icons.DROP, "Water", r.figure(), r.tone(), "served", says, beside);
+    }
+
+    /** Where the water comes from: the lakes' and the river's fresh water against the sea's, and the limit on the first. */
+    private VBox waterSourcesGroup() {
+        UtilitiesHandler uh = ui.game.getServicesManager().getUtilitiesHandler();
+        List<Part> from = List.of(Part.of("fresh water, treated", uh.getFreshDrawn(), Palette.PEOPLE), Part.of("the sea, desalinated", uh.getDesalOutput(), Palette.PEOPLE_LIGHT));
+        String limit = CityNeeds.freshLimitLine(uh);
+        List<Node> body = new ArrayList<>();
+        body.add(Kept.scope("bar", () -> liveCauses(from, cardWide(), 14, v -> people(v) + " units")));
+        if (limit != null) body.add(Kept.scope("limit", () -> PanelPieces.note(limit, Palette.WARN)));
+        return healthGroup(Icons.DROP, "Where the water comes from", Double.isFinite(uh.getFreshCap()) ? "fresh limit " + people(uh.getFreshCap()) + " units" : "no fresh limit",
+                null, body.toArray(new Node[0]));
+    }
+
+    /** What water earns from outside the city, with the power it buys of the power utility as the one separate line: an internal transfer. */
+    private VBox waterEarnsGroup() {
+        UtilitiesHandler uh = ui.game.getServicesManager().getUtilitiesHandler();
+        double transfer = uh.getWaterPowerPaid(), out = waterNetOutside(uh);
+        List<Node> lines = new ArrayList<>();
+        lines.add(earnLine("sales to business", uh.getWaterRevenue()));
+        lines.add(earnLine("wages", -uh.getWaterPayroll()));
+        lines.add(Kept.scope("net", () -> PanelPieces.line("net income, outside the city", tm(out), out < 0 ? Palette.MONEY_OUT : Palette.MONEY, true)));
+        if (transfer != 0) {
+            lines.add(Kept.scope("transfer", () -> PanelPieces.line("internal transfer: power bought from the power utility", tm(-transfer), Palette.TEXT_MUTED, false)));
+            lines.add(Kept.scope("transfer note", () -> PanelPieces.note("The works' power is paid to the power utility, the city's own: it is in neither one's outside income, "
+                    + "and the treasury never sees it.", Palette.TEXT_MUTED)));
+        }
+        return healthGroup(Icons.BANKNOTE, "What water earns", null, null, lines.toArray(new Node[0]));
+    }
+
+    /* ------------------------------- Safety, one page ------------------------------- */
+
+    /** Safety's one page (mockup 8): the head, the alarms, where the crime comes from, the police, what it did, the prison where one stands, and the bill. */
+    void safetyPanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
+        if (BOOKS.equals(servicePage)) {
+            if (narrow()) figuresRow(page, all);
+            safetyBooksPage(page);
+            return;
+        }
+        eventLines(page, "Safety", events);
+        page.getChildren().add(Kept.scope("head", () -> crimeHead(all)));
+        page.getChildren().add(Kept.scope("alarms", () -> alarmColumn(crimeAlarms(all), "Every crime caught is held, and the homes are enough.")));
+        page.getChildren().add(Kept.scope("causes", this::causesGroup));
+        page.getChildren().add(Kept.scope("police", this::policeGroup));
+        page.getChildren().add(Kept.scope("did", this::didGroup));
+        if (!noPrison()) page.getChildren().add(Kept.scope("prison", () -> {
+            VBox inner = Kept.column(Palette.GAP);
+            prisonsPage(inner);
+            return inner;
+        }));
+        page.getChildren().add(details("safety:causes", "the reasons as a table", () -> new Node[] {causesTable()}));
+        page.getChildren().add(details("safety:police", "the police as a statement", () -> new Node[] {policeStatement(policeFigures())}));
+        page.getChildren().add(Kept.scope("bill", this::safetyBillGroup));
+    }
+
+    /** One station's forecast, the model's (Crime.oneMoreStation()): null with no station to build or nobody to police. */
+    private Crime.Forecast stationForecast() {
+        BuildingsTemplate station = ui.game.getBuildingManager().getTemplateByName("Police Station");
+        return station == null ? null : ui.game.getCrime().oneMoreStation(station.getCapacity());
+    }
+
+    /** One more police station, as the model works it: "One more police station: coverage 89% → 100%, crimes a month 196.8 → 61.3"; null with no station to build or nobody to police. */
+    String forecastWords() {
+        Crime.Forecast f = stationForecast();
+        if (f == null) return null;
+        return String.format("One more police station: coverage %.0f%% → %.0f%%, crimes a month %,.1f → %,.1f",
+                f.coverageNow() * 100, f.coverageWith() * 100, f.crimesNow(), f.crimesWith());
+    }
+
+    /** A group whose head says both a quiet hint and has its (i): the hint, then the (i), at the head's right (healthGroup() gives the (i) alone). */
+    private VBox hintedGroup(String icon, String title, String hint, String info, Node... body) {
+        if (info == null || hint == null || hint.isEmpty()) return healthGroup(icon, title, hint, info, body);
+        Label said = Kept.label(hint);
+        said.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        said.setWrapText(true);
+        said.setMinWidth(0);
+        said.setMinHeight(Region.USE_PREF_SIZE);
+        said.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
+        HBox right = Kept.row(6, said, Pieces.infoButton(info, false));
+        right.setAlignment(Pos.CENTER_RIGHT);
+        VBox c = card();
+        c.getChildren().add(PanelPieces.groupHead(icon, Palette.PEOPLE, title, null, right));
+        for (Node n : body) if (n != null) c.getChildren().add(n);
+        return c;
+    }
+
+    /** The head: the crime a month and what makes it, with the police's cover, what they take off, the prison and the bill beside it. */
+    private VBox crimeHead(List<CityNeeds.Need> all) {
+        Crime crime = ui.game.getCrime();
+        double vs = crime.getRateVsCanada(), without = crime.crimesWithoutPolice();
+        String tone = BuildScreen.verdict(verdictOf(all, CityNeeds.Kind.CRIME));
+        double[] police = policeFigures();
+        Part top = null;
+        for (Part p : crimeParts()) if (p.amount() > 0 && (top == null || p.amount() > top.amount())) top = p;
+        Crime.Forecast more = stationForecast();
+        String moved = change("crimeRate", Money::people);
+        String says = people(crime.getRatePer100k()) + " a year per 100,000, " + String.format("%.2fx", vs) + " Canada's" + (moved == null ? "" : " · " + moved) + "."
+                + (top == null ? "" : " " + top.name() + " makes " + flowText(top.amount()) + " of the " + flowText(crime.getCrimes())
+                        + (more != null && more.crimesWith() >= more.crimesNow() - .05 ? ": no more police would take any of it off." : "."));
+        List<Companion> beside = new ArrayList<>();
+        beside.add(new Companion("Police cover", pct(crime.getCoverage()), people(police[0]) + " on shift"));
+        beside.add(new Companion("Taken off", without > 0 ? pct(1 - crime.getCrimes() / without) : "—", "of " + flowText(without)));
+        boolean letGo = crime.getNotHeld() >= .5;
+        beside.add(new Companion("In prison", people(crime.prisoners()), letGo ? Palette.WARN : Palette.TEXT_HEAD, letGo ? people(crime.getNotHeld()) + " let go" : "none let go"));
+        beside.add(new Companion("The bill", tm(-crime.getGrossCost()), Palette.MONEY_OUT, "a month"));
+        return healthHead(Icons.SAFETY, "Crime", flowText(crime.getCrimes()), tone, "a month", says, beside);
+    }
+
+    /** The alarms (mockup 8): the caught let go for want of a prison, and a reason homes mend (no home, crowding) that makes a share of the crime. */
+    private List<Node> crimeAlarms(List<CityNeeds.Need> all) {
+        Crime crime = ui.game.getCrime();
+        List<Node> out = new ArrayList<>();
+        if (crime.getNotHeld() >= .5) out.add(Kept.scope("let go", () -> letGoAlarm(all)));
+        for (Crime.Cause cause : new Crime.Cause[] {Crime.Cause.CROWDED, Crime.Cause.NO_HOME}) {
+            double made = crime.getCrimes(cause);
+            if (crime.getCrimes() > 0 && made >= HOMES_ALARM_SHARE * crime.getCrimes()) out.add(Kept.scope(cause, () -> homesAlarm(cause, made)));
+        }
+        return out;
+    }
+
+    /** The caught let go: how many, and why (no prison, or the cells full), with the Build of cells. */
+    private HBox letGoAlarm(List<CityNeeds.Need> all) {
+        Crime crime = ui.game.getCrime();
+        int level = verdictOf(all, CityNeeds.Kind.CELLS);
+        double[] cells = cellFigures();
+        return PanelPieces.alarm(Icons.CELL, level > 0 ? BuildScreen.verdict(level) : Palette.WARN, flowText(crime.getNotHeld()),
+                "caught this month, and let go" + (noPrison() ? ": no prison stands" : ": the cells are full"),
+                noPrison() ? "nothing is spent on prisons, so nobody caught is held" : people(cells[0]) + " staffed cells for " + people(cells[1]) + " needed",
+                buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS)));
+    }
+
+    /** A reason homes mend: its share of the crime, who it is, and the way to mend it, which is homes, not police. */
+    private HBox homesAlarm(Crime.Cause cause, double made) {
+        Crime crime = ui.game.getCrime();
+        boolean crowded = cause == Crime.Cause.CROWDED;
+        String who = crowded ? people(ui.game.getFamilies().getDoubledUpHouseholds()) + " households are doubled up"
+                : people(crime.getPressure(cause) / cause.weight()) + " adults have no home";
+        return PanelPieces.alarm(Icons.HOMES, Palette.WARN, flowText(made), "of the " + flowText(crime.getCrimes()) + " crimes come from "
+                + (crowded ? "crowding" : "having no home"), who + ": homes take this off, police cannot",
+                PanelPieces.buildFor(() -> ui.buildScreen.openCategory(BuildAdvice.HOMES)));
+    }
+
+    /** Where the crime comes from, one bar of the reasons; the ones at nothing are said in a line under it. */
+    private VBox causesGroup() {
+        Crime crime = ui.game.getCrime();
+        return hintedGroup(Icons.ALERT, "Where the crime comes from", flowText(crime.getCrimes()) + " a month", CAUSES_INFO,
+                Kept.scope("bar", () -> liveCauses(crimeParts(), cardWide(), 14, v -> String.format("%,.1f", v))));
+    }
+
+    /** The police against full cover as one bar, the crimes with none and with these, and a station's forecast on its Build. */
+    private VBox policeGroup() {
+        Crime crime = ui.game.getCrime();
+        BuildingManager bm = ui.game.getBuildingManager();
+        double[] police = policeFigures();
+        double built = bm.getSafetyCapacity(SafetyType.POLICE), without = crime.crimesWithoutPolice();
+        SegmentBar bar = supplyBar(police[1], built, police[0], Palette.PEOPLE, "full cover", null, null, cardWide(), 12);
+        String on = people(police[0]) + " on shift · " + people(built) + " the stations hold · " + people(police[1]) + " for full cover";
+        String founding = foundingWords();
+        javafx.scene.layout.FlowPane foot = Kept.flow(8, 6);
+        foot.getChildren().add(Kept.scope("without", () -> PanelPieces.iconChip("no police: " + String.format("%,.1f", without) + " a month", Palette.TEXT_LABEL, Icons.SAFETY)));
+        foot.getChildren().add(Kept.scope("with", () -> PanelPieces.iconChip("these police: " + String.format("%,.1f", crime.getCrimes()), Palette.TEXT_HEAD, Icons.SAFETY)));
+        Crime.Forecast more = stationForecast();
+        if (more != null) foot.getChildren().add(Kept.scope("forecast", () -> forecastChip(more)));
+        foot.getChildren().add(Kept.scope("build", () -> buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.POLICE))));
+        return hintedGroup(Icons.SAFETY, "The police", pct(crime.getCoverage()) + " of full cover", OFFICERS_INFO.apply(crime),
+                bar, PanelPieces.note(on, Palette.TEXT_LABEL),
+                founding == null ? null : Kept.scope("founding", () -> PanelPieces.sentence(founding + ".", Palette.TEXT_HEAD)), foot);
+    }
+
+    /**
+     * A station's forecast, the model's (Crime.oneMoreStation()): "A station: 21.7 → 21.7", the crimes a month now and with one more, beside
+     * the page's one Build button, which says "Build for it" as every Build does (PanelPagesCheck.build()). Its words in full on hover.
+     */
+    private Node forecastChip(Crime.Forecast f) {
+        Label chip = PanelPieces.iconChip(String.format("A station: %,.1f → %,.1f", f.crimesNow(), f.crimesWith()), Palette.BUILDING, Icons.BUILD);
+        Kept.tip(chip, forecastWords() + ". Past full coverage another station adds nothing: the rest of the crime is the city's reasons.", 300);
+        return chip;
+    }
+
+    /** What it did this month, three tiles (violent, killed, property), the caught and the held under them, the totals since the founding in the group's line. */
+    private VBox didGroup() {
+        Crime crime = ui.game.getCrime();
+        List<PanelPieces.Tile> tiles = List.of(
+                PanelPieces.Tile.of(Icons.ALERT, "Violent", flowText(crime.getViolent()), Palette.TEXT_HEAD,
+                        String.format("%.2f%% of the city injured, off work", crime.getInjuredShare() * 100)),
+                PanelPieces.Tile.of(Icons.DEATH, "Killed", flowText(crime.getKilled()), Palette.TEXT_HEAD, "among next month's adult deaths"),
+                PanelPieces.Tile.of(Icons.SAFE, "Property", flowText(crime.getProperty()), Palette.TEXT_HEAD,
+                        money(crime.getStolenFromHouseholds()) + " from households, " + money(crime.getStolenFromBusinesses()) + " from firms"));
+        javafx.scene.layout.FlowPane chips = Kept.flow(6, 6);
+        chips.getChildren().add(Kept.scope("caught", () -> PanelPieces.iconChip(flowText(crime.getCaught()) + " caught and sentenced, "
+                + String.format("%.1f", 100 * Crime.caughtShare(crime.getCoverage())) + "% of crimes", Palette.TEXT_LABEL, Icons.GAVEL)));
+        boolean letGo = crime.getNotHeld() >= .5;
+        chips.getChildren().add(Kept.scope("held", () -> PanelPieces.iconChip(people(crime.prisoners()) + " held", letGo ? Palette.WARN : Palette.TEXT_LABEL, Icons.CELL)));
+        return hintedGroup(Icons.GAVEL, "What it did, this month", "since the founding: " + people(crime.getEverCrimes()) + " crimes, " + people(crime.getEverKilled())
+                        + " killed, " + money(crime.getEverStolen()) + " stolen", STOLEN_INFO,
+                Kept.scope("tiles", () -> PanelPieces.tiles(tiles)), chips);
+    }
+
+    /** The bill, the page's last line: what safety costs a month, or that nothing is spent, and the books opened wide. */
+    private VBox safetyBillGroup() {
+        Crime crime = ui.game.getCrime();
+        double gross = crime.getGrossCost();
+        String founding = foundingWords();
+        String words;
+        if (gross <= 0) {
+            words = safetyBooksNothing() + (founding == null ? "" : " " + capital(founding) + ".");
+        } else {
+            String d = change("safetyBill", Money::money);
+            words = "The bill " + tm(-gross) + " a month, police and prisons, no fees" + (d == null ? "" : "; " + d) + ".";
+        }
+        Label said = words(words, Palette.SIZE_BODY, Palette.TEXT_BODY);
+        HBox.setHgrow(said, Priority.ALWAYS);
+        said.setMinWidth(0);
+        HBox line = Kept.row(10, Pieces.icon(Icons.BANKNOTE, Palette.MONEY_OUT, 14), said,
+                Pieces.doorPill("The books, wide", Icons.EXPAND, Palette.ACCENT, this::openSafetyBooks));
+        line.setAlignment(Pos.CENTER_LEFT);
+        return Kept.column(6, PanelPieces.groupHead(Icons.BANKNOTE, Palette.MONEY_OUT, "The bill", gross <= 0 ? null : tm(-gross) + " a month", null), card(line));
+    }
+
+    /* ------------------------------- the utilities' books, wide ------------------------------- */
+
+    /**
+     * The utilities' books, in both forms (UX9; UX20): what each plant sells to the outside against what it costs as two bars, the sum of
+     * the two, and under them the statement, open, every line with its amount. With nothing sold and nothing spent, one line and no chart.
+     * Each book leads with its outside figures: power's sale to the city's own water works is paid inside the city (city buildings are not
+     * billed), so it stands once, as an internal transfer, on no bar and in no net (powerNetOutside(), waterNetOutside()).
+     */
+    void utilityBooksPage(VBox page) {
+        UtilitiesHandler uh = ui.game.getServicesManager().getUtilitiesHandler();
+        if (utilityBooksEmpty()) {
+            page.getChildren().add(Kept.scope("nothing", () -> PanelPieces.nothing(UTILITY_BOOKS_NOTHING)));
+            return;
+        }
+        double elecSales = uh.getElectricityRevenue(), elecPay = uh.getElectricityPayroll();
+        double waterSales = uh.getWaterRevenue(), waterPay = uh.getWaterPayroll();
+        double net = ui.game.getServicesManager().getServiceNetIncome();
+        double transfer = uh.getWaterPowerPaid(), powerOut = powerNetOutside(uh), waterOut = waterNetOutside(uh);
+
+        final String pays = "the city's own plants: what they sell less their wages is the city's";
+        page.getChildren().add(Kept.scope("plants head", () -> narrow() ? PanelPieces.heading("DO THE PLANTS PAY FOR THEMSELVES", null, pays)
+                : sectionHead("DO THE PLANTS PAY FOR THEMSELVES", null, hint(pays))));
+        // The power plants' costs: the wages, and what they bought (the works' power, the fuel and the upkeep) when they bought any.
+        List<Slice> powerCosts = new ArrayList<>(List.of(new Slice("power wages", elecPay, Palette.MONEY)));
+        if (uh.getPowerBought() != 0) powerCosts.add(new Slice("power bought", uh.getPowerBought(), Palette.MONEY_LIGHT));
+        if (uh.getFuelBill() != 0) powerCosts.add(new Slice("fuel and upkeep", uh.getFuelBill(), Palette.MONEY_DARK));
+        page.getChildren().add(Kept.scope("power", () -> moneyBars("power: sales",
+                List.of(new Slice("power sales", elecSales, Palette.PEOPLE)),
+                "power: costs",
+                powerCosts,
+                bottomLine(tightMoney(toDollars(powerOut)), "power's net income, outside the city",
+                        power(uh.getBilledElectricityDraw()) + " billed, " + pct(billedShare(uh.getBilledElectricityDraw(), uh.getConsumption())) + " of the draw",
+                        Palette.TEXT_HEAD))));
+        String unsold = powerSalesWords(uh);
+        if (unsold != null) page.getChildren().add(Kept.scope("unsold", () -> narrow() ? PanelPieces.sentence(unsold, Palette.TEXT_LABEL)
+                : words(unsold, Palette.SIZE_BODY, Palette.TEXT_LABEL)));
+        // The sale to the city's own water works, once: a line of its own between the two books, on no bar.
+        if (transfer != 0) {
+            String moved = "Internal transfer: power sold the city's own water works " + tightMoney(toDollars(transfer)) + " of power. It is in neither bar and neither net: "
+                    + "city buildings are not billed, so the two books pay each other and the treasury never sees it.";
+            page.getChildren().add(Kept.scope("transfer", () -> narrow() ? PanelPieces.sentence(moved, Palette.TEXT_LABEL)
+                    : words(moved, Palette.SIZE_BODY, Palette.TEXT_LABEL)));
+        }
+        page.getChildren().add(Kept.scope("water", () -> moneyBars("water: sales",
+                List.of(new Slice("water sales", waterSales, Palette.PEOPLE)),
+                "water: costs",
+                List.of(new Slice("water wages", waterPay, Palette.MONEY)),
+                bottomLine(tightMoney(toDollars(waterOut)), "water's net income, outside the city",
+                        pct(billedShare(uh.getBilledWaterDraw(), uh.getWaterConsumption())) + " of it billed",
+                        Palette.TEXT_HEAD))));
+        // The sum of the two, the figure THEY EARN is: the power's net and the water's net, said so.
+        page.getChildren().add(Kept.scope("both", () -> card(bottomLine(tightMoney(toDollars(net)), "both together, a month",
+                "power " + tightMoney(toDollars(powerOut)) + " + water " + tightMoney(toDollars(waterOut))
+                        + " · staff turnout " + pct(uh.getAverageUtilityFill()), Palette.TEXT_HEAD))));
+        // UX9: the books themselves are on the page, not behind "details": every line, with its amount.
+        page.getChildren().add(Kept.scope("statement", this::utilityBooksStatement));
+    }
+
+    /**
+     * The utilities' books, every line (UX9; UX20): kW for watts; the unbilled draw is the homes and the city's own buildings, not "resident
+     * draw"; households are not billed; the water's "four fifths" unpaid for is the measured share. Each book leads with its outside
+     * figures and shows the sale to the water works as ONE separate internal-transfer line; "Both together" shows it once, +X and -X, netting to $0.
+     */
+    VBox utilityBooksStatement() {
+        UtilitiesHandler uh = ui.game.getServicesManager().getUtilitiesHandler();
+        double elecSales = uh.getElectricityRevenue(), elecPay = uh.getElectricityPayroll();
+        double waterSales = uh.getWaterRevenue(), waterPay = uh.getWaterPayroll();
+        double net = ui.game.getServicesManager().getServiceNetIncome();
+        double powerBought = uh.getPowerBought(), fuelHome = uh.getFuelLocal(), fuelAbroad = uh.getFuelImported(), upkeepAbroad = uh.getUpkeepPaid();
+        double fuelBill = uh.getFuelBill(), waterPower = uh.getWaterPowerPaid();
+        double powerOut = powerNetOutside(uh), waterOut = waterNetOutside(uh);
+        double sold = waterPower, bought = -waterPower;
+        return sColumn(sHead("Electric power"),
+                bookRow("Sales to business", elecSales, null),
+                bookRow("Wages", -elecPay, null),
+                powerBought != 0 ? Kept.scope("power bought", () -> bookRow("Power bought from the works", -powerBought, null)) : null,
+                fuelHome != 0 ? Kept.scope("fuel home", () -> bookRow("Fuel, bought in the city", -fuelHome, null)) : null,
+                fuelAbroad != 0 ? Kept.scope("fuel abroad", () -> bookRow("Fuel, imported", -fuelAbroad, null)) : null,
+                upkeepAbroad != 0 ? Kept.scope("upkeep abroad", () -> bookRow("Plant upkeep, paid abroad", -upkeepAbroad, null)) : null,
+                sTotal("Net income, outside the city", tightMoney(toDollars(powerOut)), null),
+                waterPower != 0 ? Kept.scope("sold to the water", () -> bookRow("Internal transfer: sold to the water works", waterPower, Palette.TEXT_MUTED)) : null,
+                sNote(String.format("%s billed at the month's market price, %s a kW for shops and offices, "
+                        + "%s for heavy industry. The other %s is the homes and the city's own "
+                        + "buildings, which is real load and no outside revenue.",
+                        power(uh.getBilledElectricityDraw()), cash(uh.getPricePerWatt()), cash(uh.getIndustryPricePerWatt()),
+                        power(uh.getUnbilledElectricityDraw()))
+                        + (waterPower != 0 ? " The one sale among them is the water works' power, which the water's books pay: an internal transfer, in neither book's "
+                        + "outside income and " + tightMoney(0) + " in the treasury." : "")),
+                sHead("Water"),
+                bookRow("Sales to business", waterSales, null),
+                bookRow("Wages", -waterPay, null),
+                sTotal("Net income, outside the city", tightMoney(toDollars(waterOut)), null),
+                waterPower != 0 ? Kept.scope("water works power", () -> bookRow("Internal transfer: power bought from the power utility, at the market's price", -waterPower, Palette.TEXT_MUTED)) : null,
+                sNote(String.format("%s of %s units billed, %s of it. Households are not billed for "
+                        + "power or water, so the rest is supplied and never paid for.",
+                        people(uh.getBilledWaterDraw()), people(uh.getWaterConsumption()),
+                        pct(billedShare(uh.getBilledWaterDraw(), uh.getWaterConsumption())))),
+                sHead("Both together"),
+                bookRow("Revenue", elecSales + waterSales, null),
+                bookRow("Payroll", -(elecPay + waterPay), null),
+                // ...so the lines still add up to the net when the power plants bought something.
+                powerBought != 0 ? Kept.scope("both power bought", () -> bookRow("Power bought from the works", -powerBought, null)) : null,
+                fuelBill != 0 ? Kept.scope("both fuel bill", () -> bookRow("Fuel and upkeep", -fuelBill, null)) : null,
+                // The sale once: the power utility's +X and the water works' -X, which net to $0.
+                waterPower != 0 ? Kept.scope("both transfer", () -> sColumn(
+                        bookRow("Internal transfer: the power utility sold the water works", sold, Palette.TEXT_MUTED),
+                        bookRow("Internal transfer: the water works bought of the power utility", bought, Palette.TEXT_MUTED),
+                        sLine("The transfer, together", tightMoney(toDollars(sold + bought))))) : null,
+                sTotal("Net income", tightMoney(toDollars(net)), null),
+                sLine("Staff turnout", pct(uh.getAverageUtilityFill())),
+                sNote("One workforce runs both, so they cannot be short-staffed independently."),
+                sNote("These are the utilities' own books. The plants are the city's own: what they "
+                        + "sell less their wages goes into the city's cash each month, which is why this page "
+                        + "has an income at the bottom and the other three have a cost."));
     }
 }

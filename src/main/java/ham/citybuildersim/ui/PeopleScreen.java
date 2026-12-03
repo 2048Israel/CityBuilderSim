@@ -1408,7 +1408,7 @@ final class PeopleScreen {
                 orphans >= .5 ? Palette.BAD : Palette.TEXT_HEAD, "orphans", "Their books: Household money"));
         out.add(new Tile("In prison", Icons.SAFETY, crime.prisoners(),
                 crime.getNotHeld() >= .5 ? people(crime.getNotHeld()) + " caught, not held" : "a cell for everyone caught",
-                Palette.TEXT_HEAD, "prisoners", "Services › Safety › Prisons"));
+                Palette.TEXT_HEAD, "prisoners", "Services › Safety"));
         return out;
     }
 
@@ -2970,7 +2970,7 @@ final class PeopleScreen {
         HouseholdBalance bal = ui.game.getHouseholdBalance();
         switch (name) {
             case "Students":  toServices("Education", null); return;
-            case "In prison": toServices("Safety", "Prisons"); return;
+            case "In prison": toServices("Safety", ServicesScreen.OVERVIEW); return;
             case "Orphans": {
                 Household most = null;
                 for (AgeBand b : AgeBand.values()) {
