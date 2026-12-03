@@ -10,6 +10,7 @@ denomination, budget, household, door and rental conservation checks cover the
 boundaries; the twelve HCT1 world-city denomination findings are retired.
 Hosts give up space only for accepted groups. A paid catalogue town saves,
 loads and carries its reconciled housing book through the following month.
+The comparisons use the model's priced money bound.
 
 ## queued
 | HCT2 | Trace and mend the seven remaining decade denomination gaps on the final box run after the served-order correction, keeping the 1e-9 law and actual claims strict | docs/queue/HCT2.md |
