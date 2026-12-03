@@ -206,6 +206,88 @@ defines that amount to include principal.
 - Resolution charges none (the standstill).
 - Saved as the month lines' last element; an older vector reads 0.
 
+## The city book's weight across a save (the orchestrator's, from LQ2's ReloadCheck, 2026-12-03)
+
+Taken into LE1 at the orchestrator's word, as commits after the reviewed `ee33cafdf`.
+
+### Cause on main
+
+- **The fixture:** SaveFileCheck's LE1 section, `cityWeightCrossesASave()`.
+  - Seed 22 on the Random path. Three 400 Term bonds: 30 years at month 12, 10 at 20, 5 at 28.
+  - The city plays until the desk buys paper onto the bank's book in the month it is saved: month
+    49. The book holds pieces at 39, 91 and 323 months left, and the desk bought 6.59 from the
+    households and 0.01 from the firms.
+- **On main 56ac9503d (0.9.260),** the same section compiled against main's classes:
+  - Running city: the city book weighs 214.247130, the weighted book 658.972556, capital ratio
+    1.21834227.
+  - Loaded: 214.109945, 658.835371, 1.21859596. The loaded figure is the paper-by-paper weight.
+  - Red: "the loaded bank's city book weighs what the running city's does, to the bit".
+- **The mechanism:**
+  - The desk's trades after the month's last `refreshBank()` (Game 15069) reweigh the book in
+    proportion: `Bank.addToCityBook()`, and `sellPaperBack()`. A book that was empty takes a flat
+    `RISK_CITY`.
+  - The load's final refresh (Game 24187) re-derives the book paper by paper at each piece's months
+    left. `HeldBooks` carried `cityBook` but no weight.
+  - The month's top step reads the weighted book before its first refresh (Game 14968):
+    `startOfMonthUpdate()` at 14895 strikes the capital rule (`lendingGrowthLimit`,
+    `lendsOnlyToKeepBorrowersGoing`, `leverageBinds`, the project budget, `prime`).
+- **A month on, the bank lines do not differ, on main or here.** The fixture's bank stands at 122%
+  against a 10.5% target, so the rule is free on either weight. The month's first refresh then
+  strikes the same book. A city under its target would lend to a different limit in its first month
+  after a load.
+  - Two probes on main saved and loaded: 72 months sampled every 3 from month 14, and 150 months
+    every 4 from month 31. The city row differed in 21 samples, three of them only in the last digits,
+    by up to 0.1279 (month 50). The next month's 70 bank lines were compared at four of them, and
+    were equal each time.
+  - The orchestrator's brief asked for the next month's lines to differ. A fixture under target was
+    not built: no hand-made path pushes a 122% bank under its target without the fixture becoming its
+    own cause.
+
+### The bond book: no divergence, not mended
+
+- **Same probe, 150 months on main:** the bank held up to 34 corporate bonds, a book of up to 258.
+  `getBondWeighted()` was the same in the running and the loaded city at each of the 24 samples
+  where it held any.
+- **Why:** `strikeBankBonds()` re-derives the bond book right after the market's step (Game 15211),
+  the last thing in the month to move it, and again at the month's top (15751). `sellBond`'s
+  proportional reweight never outlives the month.
+- **The other rows:** sector, families and mortgages were equal at every sample. They are set only by
+  the refresh.
+
+### Design
+
+- `Bank.HeldBooks` gains a last component, `Double cityWeighted`, boxed so that an older record reads
+  null. An eleven-argument constructor keeps the old shape, and the HO1 one delegates to it.
+- `heldBooksForSave()` writes it. `restoreHeldBooks()` puts it back over the load's final refresh
+  when present and finite.
+- **★ Only the city weight is carried.** The bond weight and the other rows are the refresh's own
+  figure at month end, shown above.
+
+### Old saves (format 68): the re-derived weight, no bump
+
+- A save without the key loads exactly as every load did before LE1: the book weighed paper by paper
+  at each piece's months left. That is the bank's own weighing, the figure `refreshBank()` strikes
+  in every month. It is a correct reading of the book the save holds, struck one refresh early.
+- The proportional figure is an approximation that the month's first refresh replaces. A save that
+  never recorded it cannot reproduce it, and nothing the old save holds reads wrongly.
+- The section shows it: the old save's weight is the re-derivation to the bit, and its month on is the
+  running city's, with the premise (the bank over its target) asserted beside it.
+
+### The check
+
+- **SaveFileCheck, "LE1: the city book's weight crosses a save..."**, five assertions:
+  - The fixture.
+  - The save.
+  - The loaded city book, weighted book, capital ratio and growth limit, each the running city's to
+    the bit.
+  - The old save reads the re-derived weight and its held books as saved.
+  - A month on, the reload's and the old save's bank lines, funding and weighted book are the
+    running city's.
+- **Red on main:** the round trip and the old-save line. The latter only because main's save has no
+  key to remove.
+- **Red by mutation:** with `restoreHeldBooks`'s line off, the round trip fails (loaded 214.109961
+  against 214.247146) and the rest pass.
+
 ## Checks restated to the new law
 
 - **`BankRulesCheck`:**
