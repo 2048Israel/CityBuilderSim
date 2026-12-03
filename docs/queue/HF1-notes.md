@@ -55,7 +55,8 @@ finding 16), **DRC1** (docs/queue/HO1-notes.md, "The merge of bundle C", 3) and 
 - The landlords' plan (`HousingMarket.forecast`, REV-HF1 P3): `workers` counts a working cell's grown-ups, now with the
   out of work at its tables, so the posts left for newcomers (jobs less workers) are fewer by them and the incoming
   households the landlords plan for fall with them. Kept, and said in the code: the town's own out of work take a post
-  before a newcomer comes for it. Those alone are cells of their own and not counted, as main counted none.
+  before a newcomer comes for it. Those alone are counted too (REV-HF1's SHIP, 12-03): `getFormed` is the record
+  struck before `takeOutAlone()`, so their households are in it as formed. Main counted none of the out of work.
 - Left as it was: `disposableWithRowMoved` (the Policy tab's preview) still spreads a row's change by `earningWeight`;
   the row's total is right, a cell's share of a change moves a little.
 

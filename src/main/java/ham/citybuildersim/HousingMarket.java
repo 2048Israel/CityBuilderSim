@@ -927,7 +927,8 @@ public final class HousingMarket {
         // HF1 (REV-HF1 P3): a working cell's grown-ups are its earners and, since HF1, the out of work at its table (the housed
         // out of work are built into the families), so `workers` counts them too and the posts left for newcomers (jobs less
         // workers, below) are fewer by them: the town's own out of work take a post before a newcomer comes for it. Those who
-        // live alone are cells of their own and are not counted, as main counted none of the out of work.
+        // live alone are counted too: getFormed is the record struck before takeOutAlone() (FamilyModel.rebuild), so their
+        // households are in it as formed. Main counted none of the out of work.
         for(Household c:game.getHouseholdBalance().cells())if(c instanceof WorkingHousehold w){
             double n=game.getFamilies().getFormed(w.shape(),w.tier(),w.stage());
             formed.put(c.key(),n);heads+=n*c.size();workers+=n*c.earningWeight();

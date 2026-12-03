@@ -4,7 +4,7 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 757 files, 811,734 lines, 36,921 methods, 8,129 constants. `GameVersion.VERSION` is "0.9.262", `SAVE_FORMAT` 68.
+**The tree:** 757 files, 811,735 lines, 36,921 methods, 8,129 constants. `GameVersion.VERSION` is "0.9.262", `SAVE_FORMAT` 68.
 
 ## model (306 files)
 
@@ -151,7 +151,7 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [HousingChoice.java](HousingChoice.md) | 456 | 31 | A bounded household-cell to dwelling-class allocation, retaining valid leases first. | 15 |
 | [HousingForms.java](HousingForms.md) | 112 | 11 | The fourteen fixed forms, geometry and capital partitions of the RES1 catalogue. | 11 |
 | [HousingInventory.java](HousingInventory.md) | 369 | 39 | Aggregate housing titles, occupants and listings over the physical stacks. | 21 |
-| [HousingMarket.java](HousingMarket.md) | 1,185 | 90 | One monthly residential quote and clearing, with saved class prices and actual leases. | 17 |
+| [HousingMarket.java](HousingMarket.md) | 1,186 | 90 | One monthly residential quote and clearing, with saved class prices and actual leases. | 17 |
 | [HousingRecipe.java](HousingRecipe.md) | 55 | 6 | The fixed dwelling mix and rights delivered by one residential structure. | 15 |
 | [HydroSites.java](HydroSites.md) | 440 | 31 | The city's hydro sites: where a river and a drop lie on the ground it owns - the places a Hydro Station can be ordered (HY1, 2026-10-26; docs/queue... | 11 |
 | [Inbox.java](Inbox.md) | 1,104 | 64 | Everything the city has had to say for itself, newest first. | 13 |

@@ -1,4 +1,4 @@
-# HousingMarket.java - 1,185 lines · 90 methods · 1 constants · model
+# HousingMarket.java - 1,186 lines · 90 methods · 1 constants · model
 
 `ham/citybuildersim/HousingMarket.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -64,15 +64,15 @@
 | 76 | `private List<Board> owed` | The board each boarding cell owes this clearing, by the home it boards in (overcrowding()), settled at the next month's household settlement on the census the leases were struck on, with the rents (strikeBoard()); saved. |
 | 80 | `private double pastTheStock` | The most door-equivalents this clearing's trim held to the standing stock past its packing resolution (holdToStock()). |
 | 915 | `static long forecasts` | How many forecasts have been built (KT3): a harness's count, so that a reading of many homes can be shown to build one. |
-| 995 | `private final Game city` |  |
-| 996 | `private final List<HousingChoice.Demand> remaining` |  |
-| 997 | `private final Map<HousingInventory.Key, Double> asks` |  |
+| 996 | `private final Game city` |  |
+| 997 | `private final List<HousingChoice.Demand> remaining` |  |
+| 998 | `private final Map<HousingInventory.Key, Double> asks` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 12 | 1174 | **type** `public final class HousingMarket` | One monthly residential quote and clearing, with saved class prices and actual leases. |
+| 12 | 1175 | **type** `public final class HousingMarket` | One monthly residential quote and clearing, with saved class prices and actual leases. |
 | 16 | 2 | **type** `public record Sharing(String source, String target, double groups, double sourceCount, double targetCount, ...` | A monthly transfer between existing cells, not a permanent preference or financial axis. |
 | 18 | 12 | **type** `public static final class ClassState` |  |
 | 25 | 1 | `HousingInventory.Key key()` _(in HousingMarket.ClassState)_ |  |
@@ -130,7 +130,7 @@
 | 396 | 13 | `private List<HousingChoice.Offer> supply(Game game)` | Every known class's standing doors at its ask, as the clearing offers them. |
 | 418 | 5 | `static Set<String> sitting(Game game)` | TENURE (RES3c, 2026-11-25). |
 
-### host places within the census line (RES3c, 2026-11-25) (lines 424-1185)
+### host places within the census line (RES3c, 2026-11-25) (lines 424-1186)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -160,22 +160,22 @@
 | 822 | 77 | `private void emergencySharing(Game game)` | Normal placements and their valid incumbents are settled before this emergency phase. |
 | 900 | 12 | `private List<HousingChoice.Lease> bounded(List<HousingChoice.Lease> input)` | Keeps exact physical upper bounds while tolerating only the existing packing-rounding scale. |
 | 913 | 1 | `public double candidateIncome(Game game, BuildingsTemplate t, long quantity)` | Forecast only: one disjoint source per current household and per incoming worker cohort. |
-| 917 | 77 | `public Forecast forecast(Game game)` | One planner read reserves standing homes and funded sites once for every alternative. |
-| 994 | 28 | **type** `public final class Forecast` |  |
-| 998 | 2 | `private Forecast(Game city, List<HousingChoice.Demand> remaining)` _(in HousingMarket.Forecast)_ |  |
-| 1000 | 3 | `public double income(BuildingsTemplate t, long quantity)` _(in HousingMarket.Forecast)_ |  |
-| 1004 | 10 | `public int quantityNeeded(BuildingsTemplate t)` _(in HousingMarket.Forecast)_ | Enough actual recipe units for the remaining compatible, affordable demand; no fictitious head-capacity demand. |
-| 1014 | 7 | `private HousingChoice.Result match(BuildingsTemplate t, long quantity)` _(in HousingMarket.Forecast)_ |  |
-| 1022 | 21 | `public void sold()` |  |
-| 1053 | 1 | `private static double unbuiltQuote(ClassState c, double anchor)` | THE QUOTE OF A CLASS NOT YET BUILT (RES3c, 2026-11-26): the gross comparator, or what a landlord would build the class for, its actual operating carry and the margin every build is held to (EconomyManager.housingBuild... |
-| 1055 | 19 | `public void reprice(double expectedMonthly)` | Existing lease-length log adjustment and expected-inflation drift, class by class. |
-| 1074 | 4 | `public State forSave()` |  |
-| 1078 | 1 | `private static void nonnegative(double n)` |  |
-| 1079 | 75 | `private static void validate(State s)` |  |
-| 1154 | 1 | `private static Map<String, Double> scaled(Map<String, Double> m, double scale)` |  |
-| 1155 | 1 | `private static Map<String, Double> kept(Map<String, Double> m)` |  |
-| 1156 | 4 | `public void restore(State s)` |  |
-| 1161 | 11 | `public void restore(State s, BuildingManager buildings)` | The native load additionally checks the complete physical catalogue, including unavailable quotes. |
-| 1172 | 1 | `public void reset()` |  |
-| 1173 | 12 | `public void redenominate(double scale)` |  |
+| 917 | 78 | `public Forecast forecast(Game game)` | One planner read reserves standing homes and funded sites once for every alternative. |
+| 995 | 28 | **type** `public final class Forecast` |  |
+| 999 | 2 | `private Forecast(Game city, List<HousingChoice.Demand> remaining)` _(in HousingMarket.Forecast)_ |  |
+| 1001 | 3 | `public double income(BuildingsTemplate t, long quantity)` _(in HousingMarket.Forecast)_ |  |
+| 1005 | 10 | `public int quantityNeeded(BuildingsTemplate t)` _(in HousingMarket.Forecast)_ | Enough actual recipe units for the remaining compatible, affordable demand; no fictitious head-capacity demand. |
+| 1015 | 7 | `private HousingChoice.Result match(BuildingsTemplate t, long quantity)` _(in HousingMarket.Forecast)_ |  |
+| 1023 | 21 | `public void sold()` |  |
+| 1054 | 1 | `private static double unbuiltQuote(ClassState c, double anchor)` | THE QUOTE OF A CLASS NOT YET BUILT (RES3c, 2026-11-26): the gross comparator, or what a landlord would build the class for, its actual operating carry and the margin every build is held to (EconomyManager.housingBuild... |
+| 1056 | 19 | `public void reprice(double expectedMonthly)` | Existing lease-length log adjustment and expected-inflation drift, class by class. |
+| 1075 | 4 | `public State forSave()` |  |
+| 1079 | 1 | `private static void nonnegative(double n)` |  |
+| 1080 | 75 | `private static void validate(State s)` |  |
+| 1155 | 1 | `private static Map<String, Double> scaled(Map<String, Double> m, double scale)` |  |
+| 1156 | 1 | `private static Map<String, Double> kept(Map<String, Double> m)` |  |
+| 1157 | 4 | `public void restore(State s)` |  |
+| 1162 | 11 | `public void restore(State s, BuildingManager buildings)` | The native load additionally checks the complete physical catalogue, including unavailable quotes. |
+| 1173 | 1 | `public void reset()` |  |
+| 1174 | 12 | `public void redenominate(double scale)` |  |
 
