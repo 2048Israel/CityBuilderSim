@@ -2,7 +2,10 @@
 
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
 star 4). Builder: one Opus session, 2026-12-02. The ensemble's baseline is
-`docs/ensemble/0.9.255.md` (WM2's, per the orchestrator), not 0.9.247.
+`docs/ensemble/0.9.267.md` (SW3's, the orchestrator's 12-03 mail; before it
+0.9.255, not 0.9.247). A stranger's review, REV-MA2, was ordered 12-03 on
+the ten MonetaryCheck rows, the restated fixtures and star call 5; the 80 runs
+on the box after its SHIP, on the orchestrator's go, in the heavy slot's turn.
 
 ## The question: why the prototype lets fabricated steel go
 
