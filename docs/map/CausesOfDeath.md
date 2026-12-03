@@ -1,4 +1,4 @@
-# CausesOfDeath.java - 1,178 lines · 55 methods · 59 constants · model
+# CausesOfDeath.java - 1,217 lines · 55 methods · 60 constants · model
 
 `ham/citybuildersim/CausesOfDeath.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
 
@@ -63,11 +63,11 @@
 | 339 | THE MEDICAL ROWS' STEPS (R2f) - history's, brought forward by a find |
 | 445 | RATES AND SPLITS - what a cause was in 1900, band by band |
 | 543 | TODAY'S CAUSES (MED2) - named shares of the base, with history's factor |
-| 815 | · state |
-| 860 | · the month |
-| 1018 | · reading it |
-| 1069 | · what belongs to the era (UX9, 2026-12-01) |
-| 1110 | · saving |
+| 835 | · state |
+| 880 | · the month |
+| 1038 | · reading it |
+| 1089 | · what belongs to the era (UX9, 2026-12-01) |
+| 1130 | · saving |
 
 ## Enum constants
 
@@ -143,33 +143,34 @@
 | 621 | `CausesOfDeath.DIABETES_ELDER_H` | `{ { 1900,.21 }, { 1921,.59 }, { 1939,.90 }, { 2000, 32.0 / 16.5 }, { 2002, 35...` |  |
 | 627 | `CausesOfDeath.KIDNEY_H` | `{ { 2000, 15.5 / 9.9 }, { 2010, 14.0 / 9.9 }, { 2011, 11.6 / 9.9 }, { 2024, 1...` | Kidney failure's: Canada's own series from 2000 over 2024's 9.9, held at 2000's before it [DK-1] (est.: the old nephritis bin is in heart disease's and stroke's H already). |
 | 638 | `CausesOfDeath.ELDER_EXCESS_2000` | `(1.70 - 1) /(222.7 / 114.5 - 1)` | The elders' heart disease and stroke rose and fell less than all ages did (their heart rate fell 1.70 times from 2000 to 2024 against all ages' 1.945, HD-3), so the elders take only this fraction of the all-ages facto... |
-| 641 | `CausesOfDeath.ELDER_EXCESS_1981` | `ELDER_EXCESS_2000` | ...in 1981 the fraction that puts the elders' deaths on Statistics Canada's 1980-82 life table in the default city (fitted: MED2 notes)... |
-| 644 | `CausesOfDeath.ELDER_EXCESS_1951` | `ELDER_EXCESS_2000` | ...in 1951 the 1950-52 table's... |
-| 647 | `CausesOfDeath.ELDER_EXCESS_1921` | `ELDER_EXCESS_2000` | ...and in 1921 the 1920-22 table's, held back to 1900. |
-| 649 | `CausesOfDeath.ELDER_EXCESS` | `{ { 1921, ELDER_EXCESS_1921 }, { 1951, ELDER_EXCESS_1951 }, { 1981, ELDER_EXC...` |  |
-| 817 | `CausesOfDeath.MONTHS` | `12` |  |
-| 1072 | `CausesOfDeath.KILLED` | `.5` | The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. |
+| 661 | `CausesOfDeath.ELDER_EXCESS_1981` | `0` | ...in 1981 none, the fit (the floor)... |
+| 664 | `CausesOfDeath.ELDER_EXCESS_1951` | `0` | ...in 1951 none, the fit (the floor)... |
+| 667 | `CausesOfDeath.ELDER_EXCESS_1921` | `0` | ...and in 1921 none, the fit (the floor), held back to 1900. |
+| 669 | `CausesOfDeath.ELDER_EXCESS` | `{ { 1921.5, ELDER_EXCESS_1921 }, { 1951.5, ELDER_EXCESS_1951 }, { 1981.5, ELD...` |  |
+| 837 | `CausesOfDeath.MONTHS` | `12` |  |
+| 1092 | `CausesOfDeath.KILLED` | `.5` | The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. |
+| 1160 | `CausesOfDeath.BEFORE_MED2` | `7 + 7 + 7 * MONTHS + 1` | A state from before MED2: the seven causes of 1900's last month, totals and ring, and the TB sick. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
 | 68 | `private final String label` |  |
-| 820 | `private final double[] lastDeaths` | The dead of each cause booked last month. |
-| 823 | `private final double[] totals` | The dead of each cause since the city began. |
-| 826 | `private final double[][] ring` | The last twelve months' dead of each cause, one slot to a month, at month % 12. |
-| 829 | `private double lastTbSick` | The people sick of TB for a year or more: the long sick of TB, from the month's rates. |
-| 832 | `private final double[] lastExcess` | The dead of each cause of 1900 booked last month above today's level: the cohorts' fourth competing risk (R0b). |
-| 835 | `private final double[][] lastNamed` | The base's dead each cause named last month, [cause][band] (MED2). |
-| 838 | `private final double[] lastRest` | The base's dead no cause named last month, "other causes", by band. |
-| 841 | `private final double[] lastBase` | The base's dead last month by band, which the named and the rest split. |
-| 854 | `private boolean heldOff` | Held off: no cause kills, and the babies' and children's swing stays whole - the deaths of today, as before R0b. |
+| 840 | `private final double[] lastDeaths` | The dead of each cause booked last month. |
+| 843 | `private final double[] totals` | The dead of each cause since the city began. |
+| 846 | `private final double[][] ring` | The last twelve months' dead of each cause, one slot to a month, at month % 12. |
+| 849 | `private double lastTbSick` | The people sick of TB for a year or more: the long sick of TB, from the month's rates. |
+| 852 | `private final double[] lastExcess` | The dead of each cause of 1900 booked last month above today's level: the cohorts' fourth competing risk (R0b). |
+| 855 | `private final double[][] lastNamed` | The base's dead each cause named last month, [cause][band] (MED2). |
+| 858 | `private final double[] lastRest` | The base's dead no cause named last month, "other causes", by band. |
+| 861 | `private final double[] lastBase` | The base's dead last month by band, which the named and the rest split. |
+| 874 | `private boolean heldOff` | Held off: no cause kills, and the babies' and children's swing stays whole - the deaths of today, as before R0b. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 51 | 1128 | **type** `public class CausesOfDeath` | The causes of death of 1900, and how history and the city take them away. |
+| 51 | 1167 | **type** `public class CausesOfDeath` | The causes of death of 1900, and how history and the city take them away. |
 | 54 | 23 | **type** `public enum Cause` | The seven causes of 1900 and today's five (MED2, at the end: saves are indexed by the order), in the order every array here is indexed. |
 | 70 | 1 | `Cause(String label)` _(in CausesOfDeath.Cause)_ |  |
 | 72 | 1 | `public String label()` _(in CausesOfDeath.Cause)_ |  |
@@ -221,70 +222,70 @@
 | 522 | 9 | `public static double conditions(Cause cause, AgeBand band, double hungry, double generalCoverage)` | What the city's conditions make of a cause: hunger for TB and summer diarrhoea, and no general care for TB, pneumonia and childbirth in the bands whose care is general care (not the swung ones); the product never more... |
 | 533 | 9 | `public static double[] bandTotals(double[][] rates)` | Each band's chance of death, the sum over causes of a [cause][band] array. |
 
-### TODAY'S CAUSES (MED2) - named shares of the base, with history's factor (lines 543-814)
+### TODAY'S CAUSES (MED2) - named shares of the base, with history's factor (lines 543-834)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 654 | 3 | `private static double decimalYear(int month)` | A game month as a decimal year, January 1900 being 1900.0. |
-| 659 | 10 | `private static double along(double[][] knots, double year)` | knots {year, value} joined in a straight line, the first's value before it and the last's after it; never negative |
-| 671 | 4 | `public static double todayShare(Cause cause, AgeBand band)` | A cause's rate today in a band as a share of the band's base, AgeBand's annual rate: RATE_2024 over it; 0 where it names none. |
-| 677 | 5 | `public static boolean namedToday(Cause cause)` | Whether a cause names a share of today's base in any band: today's five, and pneumonia, TB and children's diarrhoea (MED2). |
-| 689 | 19 | `public static double todayHistory(Cause cause, AgeBand band, int month)` | A cause's history factor in a band and game month, H: its rate then over today's, 1 from 2024 on. |
-| 715 | 13 | `public static double baseFactor(AgeBand band, int month, MedicalRows rows)` | The factor a band's base takes this month for today's causes' history, health.md 3.1: 1 + the sum over today's five of share x (H x ahead() - 1). |
-| 739 | 24 | `public static double[][] namedShares(int month, double[] factor, MedicalRows rows)` | The share of each band's base dead this month that each cause names, [cause][band]. |
-| 769 | 15 | `public static double[] restShares(int month, double[] factor, MedicalRows rows)` | The share of each band's base dead this month that no cause names, "other causes", in band order: worked from the shares directly, not as 1 less namedShares(), so that book()'s sum of the two to the base is a check. |
-| 790 | 9 | `public static double[] baseDeaths(PopulationCohorts cohorts)` | Each band's dead of its base rate last month, the cohorts' dying less those of illness, violence and the causes of 1900 (PopulationCohorts' own getters, which keep each part's share under the monthly cap). |
-| 805 | 9 | `public static double ratePer100k1900(Cause cause)` | A cause's death rate in 1900, per 100,000 people a year, all ages: RATE_1900 for the causes of 1900, and for today's five the model's own, each band's share of today's base times its H in January 1900, over 1901's peo... |
+| 674 | 3 | `private static double decimalYear(int month)` | A game month as a decimal year, January 1900 being 1900.0. |
+| 679 | 10 | `private static double along(double[][] knots, double year)` | knots {year, value} joined in a straight line, the first's value before it and the last's after it; never negative |
+| 691 | 4 | `public static double todayShare(Cause cause, AgeBand band)` | A cause's rate today in a band as a share of the band's base, AgeBand's annual rate: RATE_2024 over it; 0 where it names none. |
+| 697 | 5 | `public static boolean namedToday(Cause cause)` | Whether a cause names a share of today's base in any band: today's five, and pneumonia, TB and children's diarrhoea (MED2). |
+| 709 | 19 | `public static double todayHistory(Cause cause, AgeBand band, int month)` | A cause's history factor in a band and game month, H: its rate then over today's, 1 from 2024 on. |
+| 735 | 13 | `public static double baseFactor(AgeBand band, int month, MedicalRows rows)` | The factor a band's base takes this month for today's causes' history, health.md 3.1: 1 + the sum over today's five of share x (H x ahead() - 1). |
+| 759 | 24 | `public static double[][] namedShares(int month, double[] factor, MedicalRows rows)` | The share of each band's base dead this month that each cause names, [cause][band]. |
+| 789 | 15 | `public static double[] restShares(int month, double[] factor, MedicalRows rows)` | The share of each band's base dead this month that no cause names, "other causes", in band order: worked from the shares directly, not as 1 less namedShares(), so that book()'s sum of the two to the base is a check. |
+| 810 | 9 | `public static double[] baseDeaths(PopulationCohorts cohorts)` | Each band's dead of its base rate last month, the cohorts' dying less those of illness, violence and the causes of 1900 (PopulationCohorts' own getters, which keep each part's share under the monthly cap). |
+| 825 | 9 | `public static double ratePer100k1900(Cause cause)` | A cause's death rate in 1900, per 100,000 people a year, all ages: RATE_1900 for the causes of 1900, and for today's five the model's own, each band's share of today's base times its H in January 1900, over 1901's peo... |
 
-### state (lines 815-859)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 856 | 1 | `public void holdOff()` |  |
-| 858 | 1 | `public boolean isHeldOff()` |  |
-
-### the month (lines 860-1017)
+### state (lines 835-879)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 883 | 6 | `public double[][] rates(int month, double[] people, double[] mortalityFactor, double pipedWater, double hungry, double generalC...` | Each cause's MONTHLY chance of death in each band this month, [cause][band]: a rate to hand PopulationCohorts as a competing risk. |
-| 895 | 58 | `public double[][] rates(int month, double[] people, double[] mortalityFactor, double pipedWater, double hungry, double generalC...` | The same, with the medical rows the city found ahead of the world (R2f): each cause's history times ahead(), which is 1 exactly, and not applied, where the city found none of its rows ahead. |
-| 962 | 3 | `public void book(int month, double[][] rates, double[] causeDeathsByBand)` | Books the month's dead by cause. |
-| 977 | 40 | `public void book(int month, double[][] rates, double[] causeDeathsByBand, double[] baseDeathsByBand, double[] factor, MedicalRo...` | Books the month's dead by cause, the base's named too (MED2): the causes of 1900's excess as above, and each band's base dead split by namedShares() among the causes that name a share of it, the rest unnamed (restShar... |
+| 876 | 1 | `public void holdOff()` |  |
+| 878 | 1 | `public boolean isHeldOff()` |  |
 
-### reading it (lines 1018-1068)
+### the month (lines 880-1037)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1021 | 1 | `public double getLastDeaths(Cause cause)` | The dead of one cause booked last month. |
-| 1024 | 5 | `public double getLastDeaths()` | The dead of every cause booked last month. |
-| 1031 | 5 | `public double getLastExcessDeaths()` | The dead of the causes of 1900 booked last month above today's level: the cohorts' cause dead (R0b's fourth competing risk). |
-| 1038 | 1 | `public double getLastExcessDeaths(Cause cause)` | One cause's dead last month above today's level: its part of the cohorts' fourth competing risk. |
-| 1041 | 3 | `public double getLastNamed(Cause cause, AgeBand band)` | The base's dead a cause named last month in one band (MED2). |
-| 1046 | 1 | `public double getLastRest(AgeBand band)` | The base's dead no cause named last month in one band: "other causes". |
-| 1049 | 5 | `public double getLastRest()` | The base's dead no cause named last month, every band. |
-| 1056 | 1 | `public double getLastBase(AgeBand band)` | The base's dead last month in one band, which the named and the rest split. |
-| 1059 | 6 | `public double getYearDeaths(Cause cause)` | The dead of one cause in the last twelve months. |
-| 1067 | 1 | `public double getTotalDeaths(Cause cause)` | The dead of one cause since the city began. |
+| 903 | 6 | `public double[][] rates(int month, double[] people, double[] mortalityFactor, double pipedWater, double hungry, double generalC...` | Each cause's MONTHLY chance of death in each band this month, [cause][band]: a rate to hand PopulationCohorts as a competing risk. |
+| 915 | 58 | `public double[][] rates(int month, double[] people, double[] mortalityFactor, double pipedWater, double hungry, double generalC...` | The same, with the medical rows the city found ahead of the world (R2f): each cause's history times ahead(), which is 1 exactly, and not applied, where the city found none of its rows ahead. |
+| 982 | 3 | `public void book(int month, double[][] rates, double[] causeDeathsByBand)` | Books the month's dead by cause. |
+| 997 | 40 | `public void book(int month, double[][] rates, double[] causeDeathsByBand, double[] baseDeathsByBand, double[] factor, MedicalRo...` | Books the month's dead by cause, the base's named too (MED2): the causes of 1900's excess as above, and each band's base dead split by namedShares() among the causes that name a share of it, the rest unnamed (restShar... |
 
-### what belongs to the era (UX9, 2026-12-01) (lines 1069-1109)
+### reading it (lines 1038-1088)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1079 | 5 | `public static boolean canKill(Cause cause, int month)` | Whether a cause can kill in this game month: it names a share of today's base (MED2: today's five, and pneumonia, TB and children's diarrhoea, in every year), or its history's factor is above nought, the influenza onl... |
-| 1086 | 1 | `public boolean hasKilled(Cause cause)` | Whether a cause has killed in the last twelve months. |
-| 1093 | 5 | `public List<Cause> belonging(int month)` | The causes that belong to this game month's era, in the enum's order: those that have killed in the last twelve months, and those that can kill now. |
-| 1100 | 6 | `public List<Cause> killers()` | The causes that killed in the last twelve months, the one that killed most first. |
-| 1108 | 1 | `public double getTbSick()` | The people sick of TB for a year or more, as of the last rates() call. |
+| 1041 | 1 | `public double getLastDeaths(Cause cause)` | The dead of one cause booked last month. |
+| 1044 | 5 | `public double getLastDeaths()` | The dead of every cause booked last month. |
+| 1051 | 5 | `public double getLastExcessDeaths()` | The dead of the causes of 1900 booked last month above today's level: the cohorts' cause dead (R0b's fourth competing risk). |
+| 1058 | 1 | `public double getLastExcessDeaths(Cause cause)` | One cause's dead last month above today's level: its part of the cohorts' fourth competing risk. |
+| 1061 | 3 | `public double getLastNamed(Cause cause, AgeBand band)` | The base's dead a cause named last month in one band (MED2). |
+| 1066 | 1 | `public double getLastRest(AgeBand band)` | The base's dead no cause named last month in one band: "other causes". |
+| 1069 | 5 | `public double getLastRest()` | The base's dead no cause named last month, every band. |
+| 1076 | 1 | `public double getLastBase(AgeBand band)` | The base's dead last month in one band, which the named and the rest split. |
+| 1079 | 6 | `public double getYearDeaths(Cause cause)` | The dead of one cause in the last twelve months. |
+| 1087 | 1 | `public double getTotalDeaths(Cause cause)` | The dead of one cause since the city began. |
 
-### saving (lines 1110-1178)
+### what belongs to the era (UX9, 2026-12-01) (lines 1089-1129)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1113 | 4 | `private static int stateLength()` | the state's length: last month's dead, the totals, the ring, the TB sick; then (MED2) last month's excess, the named by band, the rest and the base |
-| 1126 | 13 | `public double[] getState()` | The state, in order: last month's dead, the totals, the ring (cause by cause), the TB sick; then (MED2) last month's excess of each cause, the base's named dead (cause by cause, band by band), the rest and the base by... |
-| 1145 | 14 | `public boolean restore(double[] saved)` | Puts a saved state back. |
-| 1160 | 10 | `public void reset()` |  |
-| 1171 | 3 | `private static double clean(double v)` |  |
-| 1175 | 3 | `private static double clamp01(double v)` |  |
+| 1099 | 5 | `public static boolean canKill(Cause cause, int month)` | Whether a cause can kill in this game month: it names a share of today's base (MED2: today's five, and pneumonia, TB and children's diarrhoea, in every year), or its history's factor is above nought, the influenza onl... |
+| 1106 | 1 | `public boolean hasKilled(Cause cause)` | Whether a cause has killed in the last twelve months. |
+| 1113 | 5 | `public List<Cause> belonging(int month)` | The causes that belong to this game month's era, in the enum's order: those that have killed in the last twelve months, and those that can kill now. |
+| 1120 | 6 | `public List<Cause> killers()` | The causes that killed in the last twelve months, the one that killed most first. |
+| 1128 | 1 | `public double getTbSick()` | The people sick of TB for a year or more, as of the last rates() call. |
+
+### saving (lines 1130-1217)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1133 | 4 | `private static int stateLength()` | the state's length: last month's dead, the totals, the ring, the TB sick; then (MED2) last month's excess, the named by band, the rest and the base |
+| 1145 | 13 | `public double[] getState()` | The state, in order: last month's dead, the totals, the ring (cause by cause), the TB sick; then (MED2) last month's excess of each cause, the base's named dead (cause by cause, band by band), the rest and the base by... |
+| 1174 | 24 | `public boolean restore(double[] saved)` | Puts a saved state back. |
+| 1199 | 10 | `public void reset()` |  |
+| 1210 | 3 | `private static double clean(double v)` |  |
+| 1214 | 3 | `private static double clamp01(double v)` |  |
 

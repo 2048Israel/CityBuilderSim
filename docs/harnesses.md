@@ -2,7 +2,7 @@
 
 Generated 2026-12-02 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**293 harness files, 35,970 labelled assertions.** AllChecks runs 293 of them.
+**293 harness files, 35,974 labelled assertions.** AllChecks runs 293 of them.
 
 ## Which harnesses read which class
 
@@ -5976,7 +5976,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L410 a risk-off with no book to repay repays nothing and counts no month
   - L413 what was repaid in a risk-off survives being written down
 
-## CausesOfDeathCheck.java - 184 labelled assertions
+## CausesOfDeathCheck.java - 188 labelled assertions
 
 > Proves the causes of death of 1900 (R0b, slice 1): the model on its own,
 > before the month hands its rates to the cohorts. Every claim below sets its
@@ -6083,118 +6083,122 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L564 a null people array gives zeros and no TB sick
   - L569 ...and so does a length that is not the bands'
   - L587 garbage in (NaN, negatives, infinities) still gives finite rates of at least zero
-  - L600 the state is last month's, the totals, the ring and the TB sick
-  - L602 a state of the right length is taken
-  - L610 the restored instance gives back every getter, and the state itself
-  - L611 fixture: the played city has dead of each named cause
-  - L614 a state one too short is refused
-  - L615 ...one too long
-  - L616 ...empty
-  - L617 ...and null
-  - L618 a refused state leaves the instance as it was
-  - L620 a reset city has booked nothing
-- **L710 today's causes: each share is Canada's 2024 rate over the band's base (MED2)**
-  - L727 babies' cancer is 2.2% of their base
-  - L728 children's is 28%
-  - L729 teens' is 12%
-  - L730 pneumonia names about 3.4% of the elders' base (health.md 3.7)
-  - L738 no band's named shares come to MAX_SPLIT
-  - L739 pneumonia, TB and children's diarrhoea name today's level past 1980 (R6-G-K call 2), and diarrhoea only the young
-  - L742 ...and typhoid, the outbreaks, childbirth and the influenza name nothing today
-  - L746 so pneumonia can kill in 2100, and typhoid cannot
-- **L753 today's causes' history: H on its knots, and 1 from 2024**
-  - L754 heart disease's H is 5.51 in January 1950 (health.md 3.2)
-  - L755 ...and 1.945 in 2000, Canada's own
-  - L756 the elders' heart disease is 1.70 in 2000, their own fall to 2024 (HD-3)
-  - L757 stroke's is 9.02 in 1900
-  - L758 cancer's .789 in 1900
-  - L759 ...and 1.548 at the 1988 peak
-  - L760 diabetes's 2.15 at the 2002 peak
-  - L761 ...the elders' .21 in 1900, when few lived to die of it
-  - L762 kidney failure's 1.566 in 2000, and held there before
-  - L775 H is never negative, 1900 to 2100
-  - L776 H is 1 for every cause and band from January 2024 to 2100
-  - L777 ...and 1 for babies and children in every month: their history is the swing's excess
-  - L778 today's five have no 1900 excess: history() is 0 for them in every month
-  - L782 ...so rates() gives them no fourth-risk rate: they are named in the base
-- **L795 the base conserves: the named and the rest are the base by band, every month**
-  - L819 every month 1900-2100 the named shares and the rest's make 1 in every band (
-  - L820 ...and none is negative
-  - L844 book(): each band's named dead and its rest are its base dead, to the person, and a cause's dead its bands' sum
-  - L845 ...with no fourth-risk dead, nothing is booked as excess, and the named and the rest are every base death
-  - L849 held off, the base is named by nobody
-  - L852 ...nor by the three-argument book(), which books the causes of 1900 alone
-- **L876 naming is not dying: the factor is exactly 1 where the study calls it a naming**
-  - L884 babies' and children's base factor is exactly 1 in every month 1900-2100, every reading: their causes are names
-  - L885 every band's is exactly 1 from January 2024 on: a default city from 2025 dies as before MED2, to the bit
-  - L889 pneumonia's and TB's levels of today are names, at H = 1: the elders' pneumonia share in 1950 is today's over the base's factor
-  - L891 fixture: the elders' base is above today's in 1950, heart disease's decade (new mortality, health.md 3.2)
-- **L895 the save holds the named dead**
-  - L902 a state with today's causes is taken
-  - L907 ...and gives back the named dead, the rest, the base and the excess, to the bit
-  - L908 fixture: the book holds named dead of heart disease and an excess of TB
-  - L911 a save from before MED2 (seven causes,
-  - L914 ...and the city it loads reads nobody dead, then names the next month's base on the constant shares
-- **L927 the default city's deaths by band against Statistics Canada's life tables, 1921, 1951, 1981**
-  - L961 fixture: the default city played to December 1981
-  - L962 in every month of the run the named and the rest are the base by band, to the person (
-  - L969 fixture:
-- **L990 a real city's month books the causes**
-  - L1010 fixture: the first month brought people to the city
-  - L1019 the city played all
-  - L1020 every month the cohorts' cause dead are the causes' booked excess
-  - L1021 ...and the month's dead add up: of age, illness, killed, aged out and the causes
-  - L1022 ...and, once there were people, somebody died of the causes in every month
-  - L1024 over the
-  - L1025 ...and the book's total for it is the months' sum
-  - L1029 adults die at more than AgeBand's
-- **L1047 the 1918 influenza in a real city**
-  - L1086 the city played on to December 1918, game month
-  - L1087 every month ran (nothing stopped the skip)
-  - L1088 the influenza booked nobody before October 1918
-  - L1089 ...Health had none of its sick before October 1918
-  - L1090 ...and the inbox had no influenza notice before it
-  - L1091 it booked somebody in October 1918
-  - L1092 ...in November
-  - L1093 ...and in December
-  - L1094 Health's influenza sick in October 1918 are the model's for that month
-  - L1096 ...which is a quarter of the people times its first wave's share, not nothing
-  - L1097 ...and they are in the sick rate: its parts, capped, make it
-  - L1099 Health's influenza sick in December 1918 are the model's
-  - L1101 the inbox holds a live influenza notice in October 1918
-  - L1102 ...and in November 1918, titled for it
-  - L1103 ...which names the dead and the sick
-  - L1112 fixture: the influenza has dead on the books in December 1918
-  - L1120 a reloaded city keeps every cause's last month, year and total
-  - L1121 ...the cohorts' dead of the causes
-  - L1122 ...and Health's influenza sick
-- **L1194 complete bulk stock: early reloads played on (SR1)**
-  - L1203 fixture: month
-  - L1207 fixture: the bulk-stocked city and its reload reached month
-  - L1209 month
-  - L1212 month
-  - L1217 fixture: both bulk-stocked twins played the month after
-  - L1220 month
-  - L1248 fixture:
-  - L1249 fixture: it had influenza sick in December 1918, on Health's rate
-  - L1250 fixture: the reload is at the same month, and has the same people
-  - L1252 the December reload keeps
-  - L1271 every month ran on both cities, and they are in the same game month
-  - L1273 fixture:
-- **L1287 the influenza sick counted once: September 1918 twins (R0h)**
-  - L1292 fixture: both twins loaded the same September 1918 city with causes on
-  - L1323 fixture: both twins played every month, only one had influenza sick, and its causes booked influenza dead
-  - L1325 the epidemic remains in the visible adult sick share every month
-  - L1326 fixture: opening cohorts times each ring rate book its dead without a competing-risk cap
-  - L1328 January-April 1919 month
-- **L1354 the fixtures' hold kept across a load**
-  - L1360 fixture: the held twin loaded the city of September 1918
-  - L1361 a held twin keeps the influenza's hold in Health after the load
-  - L1362 ...and the causes' hold
-  - L1375 fixture: the held twin played every month from October 1918 to March 1920
-  - L1377 fixture: those months were influenza months in the model, and the unheld city had its sick in October 1918
-  - L1379 the held twin has no influenza sick in any month from October 1918 to March 1920
-  - L1380 ...and its causes booked no influenza dead in any of them
+  - L600 the state is last month's, the totals, the ring and the TB sick; then (MED2) the excess, the named by band, the rest and the base
+  - L603 a state of the right length is taken
+  - L611 the restored instance gives back every getter, and the state itself
+  - L612 fixture: the played city has dead of each named cause
+  - L615 a state one too short is refused
+  - L616 ...one too long
+  - L617 ...empty
+  - L618 ...and null
+  - L619 a refused state leaves the instance as it was
+  - L621 a reset city has booked nothing
+- **L711 today's causes: each share is Canada's 2024 rate over the band's base (MED2)**
+  - L728 babies' cancer is 2.2% of their base
+  - L729 children's is 28%
+  - L730 teens' is 12%
+  - L731 pneumonia names about 3.4% of the elders' base (health.md 3.7)
+  - L739 no band's named shares come to MAX_SPLIT
+  - L740 pneumonia, TB and children's diarrhoea name today's level past 1980 (R6-G-K call 2), and diarrhoea only the young
+  - L743 ...and typhoid, the outbreaks, childbirth and the influenza name nothing today
+  - L747 so pneumonia can kill in 2100, and typhoid cannot
+- **L754 today's causes' history: H on its knots, and 1 from 2024**
+  - L755 heart disease's H is 5.51 in January 1950 (health.md 3.2)
+  - L756 ...and 1.945 in 2000, Canada's own
+  - L757 the elders' heart disease is 1.70 in 2000, their own fall to 2024 (HD-3)
+  - L762 the elders'
+  - L766 stroke's is 9.02 in 1900
+  - L767 cancer's .789 in 1900
+  - L768 ...and 1.548 at the 1988 peak
+  - L769 diabetes's 2.15 at the 2002 peak
+  - L770 ...the elders' .21 in 1900, when few lived to die of it
+  - L771 kidney failure's 1.566 in 2000, and held there before
+  - L784 H is never negative, 1900 to 2100
+  - L785 H is 1 for every cause and band from January 2024 to 2100
+  - L786 ...and 1 for babies and children in every month: their history is the swing's excess
+  - L787 today's five have no 1900 excess: history() is 0 for them in every month
+  - L791 ...so rates() gives them no fourth-risk rate: they are named in the base
+- **L804 the base conserves: the named and the rest are the base by band, every month**
+  - L828 every month 1900-2100 the named shares and the rest's make 1 in every band (
+  - L829 ...and none is negative
+  - L853 book(): each band's named dead and its rest are its base dead, to the person, and a cause's dead its bands' sum
+  - L854 ...with no fourth-risk dead, nothing is booked as excess, and the named and the rest are every base death
+  - L858 held off, the base is named by nobody
+  - L861 ...nor by the three-argument book(), which books the causes of 1900 alone
+- **L885 naming is not dying: the factor is exactly 1 where the study calls it a naming**
+  - L893 babies' and children's base factor is exactly 1 in every month 1900-2100, every reading: their causes are names
+  - L894 every band's is exactly 1 from January 2024 on: a default city from 2025 dies as before MED2, to the bit
+  - L898 pneumonia's and TB's levels of today are names, at H = 1: the elders' pneumonia share in 1950 is today's over the base's factor
+  - L900 fixture: the elders' base is above today's in 1950, heart disease's decade (new mortality, health.md 3.2)
+- **L904 the save holds the named dead**
+  - L911 a state with today's causes is taken
+  - L916 ...and gives back the named dead, the rest, the base and the excess, to the bit
+  - L917 fixture: the book holds named dead of heart disease and an excess of TB
+  - L927 fixture: the old layout is
+  - L928 a save from before MED2 (seven causes,
+  - L938 ...with its seven causes' dead, totals, year and TB sick as they were, and all its dead the fourth risk's excess
+  - L939 ...and today's causes nobody dead, the base not yet named
+  - L941 ...then the next month names the base on the constant shares
+- **L962 the default city's deaths by band against Statistics Canada's life tables, 1921, 1951, 1981**
+  - L1004 fixture: the default city played through December 1981
+  - L1005 in every month of the run the named and the rest are the base by band, to the person (
+  - L1012 fixture:
+- **L1033 a real city's month books the causes**
+  - L1053 fixture: the first month brought people to the city
+  - L1062 the city played all
+  - L1063 every month the cohorts' cause dead are the causes' booked excess
+  - L1064 ...and the month's dead add up: of age, illness, killed, aged out and the causes
+  - L1065 ...and, once there were people, somebody died of the causes in every month
+  - L1067 over the
+  - L1068 ...and the book's total for it is the months' sum
+  - L1072 adults die at more than AgeBand's
+- **L1090 the 1918 influenza in a real city**
+  - L1129 the city played on to December 1918, game month
+  - L1130 every month ran (nothing stopped the skip)
+  - L1131 the influenza booked nobody before October 1918
+  - L1132 ...Health had none of its sick before October 1918
+  - L1133 ...and the inbox had no influenza notice before it
+  - L1134 it booked somebody in October 1918
+  - L1135 ...in November
+  - L1136 ...and in December
+  - L1137 Health's influenza sick in October 1918 are the model's for that month
+  - L1139 ...which is a quarter of the people times its first wave's share, not nothing
+  - L1140 ...and they are in the sick rate: its parts, capped, make it
+  - L1142 Health's influenza sick in December 1918 are the model's
+  - L1144 the inbox holds a live influenza notice in October 1918
+  - L1145 ...and in November 1918, titled for it
+  - L1146 ...which names the dead and the sick
+  - L1155 fixture: the influenza has dead on the books in December 1918
+  - L1163 a reloaded city keeps every cause's last month, year and total
+  - L1164 ...the cohorts' dead of the causes
+  - L1165 ...and Health's influenza sick
+- **L1237 complete bulk stock: early reloads played on (SR1)**
+  - L1246 fixture: month
+  - L1250 fixture: the bulk-stocked city and its reload reached month
+  - L1252 month
+  - L1255 month
+  - L1260 fixture: both bulk-stocked twins played the month after
+  - L1263 month
+  - L1291 fixture:
+  - L1292 fixture: it had influenza sick in December 1918, on Health's rate
+  - L1293 fixture: the reload is at the same month, and has the same people
+  - L1295 the December reload keeps
+  - L1314 every month ran on both cities, and they are in the same game month
+  - L1316 fixture:
+- **L1330 the influenza sick counted once: September 1918 twins (R0h)**
+  - L1335 fixture: both twins loaded the same September 1918 city with causes on
+  - L1366 fixture: both twins played every month, only one had influenza sick, and its causes booked influenza dead
+  - L1368 the epidemic remains in the visible adult sick share every month
+  - L1369 fixture: opening cohorts times each ring rate book its dead without a competing-risk cap
+  - L1371 January-April 1919 month
+- **L1397 the fixtures' hold kept across a load**
+  - L1403 fixture: the held twin loaded the city of September 1918
+  - L1404 a held twin keeps the influenza's hold in Health after the load
+  - L1405 ...and the causes' hold
+  - L1418 fixture: the held twin played every month from October 1918 to March 1920
+  - L1420 fixture: those months were influenza months in the model, and the unheld city had its sick in October 1918
+  - L1422 the held twin has no influenza sick in any month from October 1918 to March 1920
+  - L1423 ...and its causes booked no influenza dead in any of them
 
 ## CementConcreteCheck.java - 24 labelled assertions
 

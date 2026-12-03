@@ -637,17 +637,37 @@ public class CausesOfDeath {
      */
     public static final double ELDER_EXCESS_2000 = (1.70 - 1) / (222.7 / 114.5 - 1);
 
-    /** ...in 1981 the fraction that puts the elders' deaths on Statistics Canada's 1980-82 life table in the default city (fitted: MED2 notes)... */
-    public static final double ELDER_EXCESS_1981 = ELDER_EXCESS_2000;
+    /*
+     * FITTED TO THE LIFE TABLES (MED2; the fit and each error in the notes):
+     * the default city played from 1900 (CausesOfDeathCheck, section 15), its
+     * elders' deaths a year per person-year, AgeBand's rate as struck (the
+     * aged-out at 120 left out), against l85 / T85 of Statistics Canada's
+     * abridged tables, both sexes (Nagnur, 89-506, 1986). The knots sit at
+     * mid-year, the tables' centre. Each fit reads the base factor the table
+     * leaves once the run's own care, sick and 1900 causes are counted: 0.66
+     * in 1921, 0.97 in 1951, and 0.77 to 0.97 in 1981 over the three probes
+     * with the earlier knots at their fit (1.25 only with every knot at
+     * 2000's, whose elders died faster before 1981 and so strained its care
+     * less). Every one is below the 1.02, 1.07 and 1.09 the other four
+     * causes' history gives with this fraction at 0, so each fit is 0, the
+     * floor: below it, H under 1 would have the elders of the 1950s dying
+     * less of heart disease than today's.
+     * The elders stand above the tables by the care swing (ELDER_SWING: the
+     * default city's senior care is thin) and 1900's pneumonia, which no
+     * fraction here can close; queued (LTC1).
+     */
 
-    /** ...in 1951 the 1950-52 table's... */
-    public static final double ELDER_EXCESS_1951 = ELDER_EXCESS_2000;
+    /** ...in 1981 none, the fit (the floor)... */
+    public static final double ELDER_EXCESS_1981 = 0;
 
-    /** ...and in 1921 the 1920-22 table's, held back to 1900. */
-    public static final double ELDER_EXCESS_1921 = ELDER_EXCESS_2000;
+    /** ...in 1951 none, the fit (the floor)... */
+    public static final double ELDER_EXCESS_1951 = 0;
+
+    /** ...and in 1921 none, the fit (the floor), held back to 1900. */
+    public static final double ELDER_EXCESS_1921 = 0;
 
     private static final double[][] ELDER_EXCESS = {
-        {1921, ELDER_EXCESS_1921}, {1951, ELDER_EXCESS_1951}, {1981, ELDER_EXCESS_1981}, {2000, ELDER_EXCESS_2000}
+        {1921.5, ELDER_EXCESS_1921}, {1951.5, ELDER_EXCESS_1951}, {1981.5, ELDER_EXCESS_1981}, {2000, ELDER_EXCESS_2000}
     };
 
     /** A game month as a decimal year, January 1900 being 1900.0. */
@@ -1119,9 +1139,8 @@ public class CausesOfDeath {
      * The state, in order: last month's dead, the totals, the ring (cause by
      * cause), the TB sick; then (MED2) last month's excess of each cause, the
      * base's named dead (cause by cause, band by band), the rest and the base
-     * by band. A save from before MED2 has the old length, and restore()
-     * refuses it: the causes read nobody dead (incomplete, not wrong), and the
-     * shares are constants, derived again on load.
+     * by band. A save from before MED2 has the seven causes of 1900 alone
+     * (BEFORE_MED2 numbers), and restore() reads it as it was (see there).
      */
     public double[] getState() {
         double[] out = new double[stateLength()];
@@ -1137,13 +1156,33 @@ public class CausesOfDeath {
         return out;
     }
 
+    /** A state from before MED2: the seven causes of 1900's last month, totals and ring, and the TB sick. */
+    static final int BEFORE_MED2 = 7 + 7 + 7 * MONTHS + 1;
+
     /**
      * Puts a saved state back. Refused whole, leaving this as it was, on a null
-     * or a length that is not getState()'s: a half-restored ring would give a
-     * twelve-month figure that matches no month.
+     * or a length that is neither getState()'s nor BEFORE_MED2: a half-restored
+     * ring would give a twelve-month figure that matches no month.
+     *
+     * A SAVE FROM BEFORE MED2 (the old-saves rule) keeps its seven causes'
+     * dead, totals and ring, the first seven of the enum still, and its TB
+     * sick; every one of its dead was the fourth risk's excess, so the excess
+     * is its last month's dead. Today's causes read nobody dead until the next
+     * month names the base: the shares are constants, derived from the month,
+     * never saved.
      */
     public boolean restore(double[] saved) {
         int n = CAUSES.length, nb = BANDS.length;
+        if (saved != null && saved.length == BEFORE_MED2) {
+            reset();
+            int old = OF_1900.size(), i = 0;
+            for (int c = 0; c < old; c++) lastDeaths[c] = clean(saved[i++]);
+            for (int c = 0; c < old; c++) totals[c] = clean(saved[i++]);
+            for (int c = 0; c < old; c++) for (int k = 0; k < MONTHS; k++) ring[c][k] = clean(saved[i++]);
+            lastTbSick = clean(saved[i++]);
+            for (int c = 0; c < old; c++) lastExcess[c] = lastDeaths[c];
+            return true;
+        }
         if (saved == null || saved.length != stateLength()) return false;
         int i = 0;
         for (int c = 0; c < n; c++) lastDeaths[c] = clean(saved[i++]);

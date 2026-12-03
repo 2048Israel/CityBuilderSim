@@ -4,7 +4,7 @@ Generated 2026-12-02 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 **8,084 constants in 745 files.**
 
-## model (3318 constants)
+## model (3319 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -620,12 +620,13 @@ Generated 2026-12-02 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 621 | `CausesOfDeath.DIABETES_ELDER_H` | `{ { 1900,.21 }, { 1921,.59 }, { 1939,.90 }, { 2000, 32.0 / 16.5 }, { 2002, 35.4 / 16.5 ...` |  |
 | 627 | `CausesOfDeath.KIDNEY_H` | `{ { 2000, 15.5 / 9.9 }, { 2010, 14.0 / 9.9 }, { 2011, 11.6 / 9.9 }, { 2024, 1 } }` | Kidney failure's: Canada's own series from 2000 over 2024's 9.9, held at 2000's before it [DK-1] (est.: the old nephritis bin is in heart disease's and stroke's H already). |
 | 638 | `CausesOfDeath.ELDER_EXCESS_2000` | `(1.70 - 1) /(222.7 / 114.5 - 1)` | The elders' heart disease and stroke rose and fell less than all ages did (their heart rate fell 1.70 times from 2000 to 2024 against all ages' 1.945, HD-3), so the elders take only this fraction o... |
-| 641 | `CausesOfDeath.ELDER_EXCESS_1981` | `ELDER_EXCESS_2000` | ...in 1981 the fraction that puts the elders' deaths on Statistics Canada's 1980-82 life table in the default city (fitted: MED2 notes)... |
-| 644 | `CausesOfDeath.ELDER_EXCESS_1951` | `ELDER_EXCESS_2000` | ...in 1951 the 1950-52 table's... |
-| 647 | `CausesOfDeath.ELDER_EXCESS_1921` | `ELDER_EXCESS_2000` | ...and in 1921 the 1920-22 table's, held back to 1900. |
-| 649 | `CausesOfDeath.ELDER_EXCESS` | `{ { 1921, ELDER_EXCESS_1921 }, { 1951, ELDER_EXCESS_1951 }, { 1981, ELDER_EXCESS_1981 }...` |  |
-| 817 | `CausesOfDeath.MONTHS` | `12` |  |
-| 1072 | `CausesOfDeath.KILLED` | `.5` | The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. |
+| 661 | `CausesOfDeath.ELDER_EXCESS_1981` | `0` | ...in 1981 none, the fit (the floor)... |
+| 664 | `CausesOfDeath.ELDER_EXCESS_1951` | `0` | ...in 1951 none, the fit (the floor)... |
+| 667 | `CausesOfDeath.ELDER_EXCESS_1921` | `0` | ...and in 1921 none, the fit (the floor), held back to 1900. |
+| 669 | `CausesOfDeath.ELDER_EXCESS` | `{ { 1921.5, ELDER_EXCESS_1921 }, { 1951.5, ELDER_EXCESS_1951 }, { 1981.5, ELDER_EXCESS_...` |  |
+| 837 | `CausesOfDeath.MONTHS` | `12` |  |
+| 1092 | `CausesOfDeath.KILLED` | `.5` | The fewest dead in twelve months that say a cause has killed: half a person, the books being in fractions. |
+| 1160 | `CausesOfDeath.BEFORE_MED2` | `7 + 7 + 7 * MONTHS + 1` | A state from before MED2: the seven causes of 1900's last month, totals and ring, and the TB sick. |
 
 ### CellSpread.java ([map](map/CellSpread.md))
 
@@ -7034,7 +7035,7 @@ Generated 2026-12-02 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 772 | `ZoningScreen.RESERVE_INFO` | `"A farmland reserve, as BC's Agricultural Land Reserve, Oregon's exclusive farm-use " +...` | THE FARMLAND RESERVE's (i) (RG1). |
 | 1042 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (2774 constants)
+## harnesses (2773 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -7473,12 +7474,11 @@ Generated 2026-12-02 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 63 | `CausesOfDeathCheck.TEEN` | `AgeBand.TEEN.ordinal()` |  |
 | 64 | `CausesOfDeathCheck.ADULT` | `AgeBand.ADULT.ordinal()` |  |
 | 67 | `CausesOfDeathCheck.CITY` | `100_000` | The people in the 1900 city. |
-| 645 | `CausesOfDeathCheck.TABLE_YEARS` | `{ 1921, 1951, 1981 }` | The three life tables' years: Statistics Canada's abridged tables for 1920-22, 1950-52 and 1980-82, both sexes [LT-N]. |
-| 648 | `CausesOfDeathCheck.TABLE_AGES` | `{ 0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90 }` | The tables' ages, 90 and over the last interval. |
-| 654 | `CausesOfDeathCheck.TABLE_L` | `{ { 100000, 91774, 89179, 87970, 87087, 85854, 84264, 82586, 80892, 78884, 76633, 73859...` | Survivors at each age of 100,000 born, lx, [table][age]: D. |
-| 661 | `CausesOfDeathCheck.TABLE_T` | `{ { 5972624, 5878313, 5518588, 5075715, 4638066, 4205567, 3780181, 3363036, 2954274, 25...` | The years lived from each age on, Tx, [table][age], the same tables [LT-N]. |
-| 921 | `CausesOfDeathCheck.ELDER_TOLERANCE` | `.05` | The elders' deaths in the default city stay this close to the life table in each table year: the fit's tolerance (MED2 notes). |
-| 924 | `CausesOfDeathCheck.BAND_TOLERANCE` | `{ 9, 9, 9, 9, 9, 9 }` | Every other band's, the bands nothing was fitted to (MED2 notes: the error of each, with its cause). |
+| 646 | `CausesOfDeathCheck.TABLE_YEARS` | `{ 1921, 1951, 1981 }` | The three life tables' years: Statistics Canada's abridged tables for 1920-22, 1950-52 and 1980-82, both sexes [LT-N]. |
+| 649 | `CausesOfDeathCheck.TABLE_AGES` | `{ 0, 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90 }` | The tables' ages, 90 and over the last interval. |
+| 655 | `CausesOfDeathCheck.TABLE_L` | `{ { 100000, 91774, 89179, 87970, 87087, 85854, 84264, 82586, 80892, 78884, 76633, 73859...` | Survivors at each age of 100,000 born, lx, [table][age]: D. |
+| 662 | `CausesOfDeathCheck.TABLE_T` | `{ { 5972624, 5878313, 5518588, 5075715, 4638066, 4205567, 3780181, 3363036, 2954274, 25...` | The years lived from each age on, Tx, [table][age], the same tables [LT-N]. |
+| 955 | `CausesOfDeathCheck.TOLERANCE` | `{ { 9, 9, 9, 9, 9,.65 }, { 9, 9, 9, 9, 9,.05 }, { 9, 9, 9, 9, 9,.05 } }` | How far each band's deaths may stand from the life table, [table year][band], the tolerance MED2 states (its notes give each error and its cause). |
 
 ### CementConcreteCheck.java ([map](map/CementConcreteCheck.md))
 

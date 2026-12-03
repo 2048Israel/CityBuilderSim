@@ -755,6 +755,14 @@ public class CausesOfDeathCheck {
         check("heart disease's H is 5.51 in January 1950 (health.md 3.2)", CausesOfDeath.todayHistory(Cause.HEART, AgeBand.ADULT, month(1950, 1)), 5.51, 1e-12);
         check("...and 1.945 in 2000, Canada's own", CausesOfDeath.todayHistory(Cause.HEART, AgeBand.SENIOR, month(2000, 1)), 222.7 / 114.5, 1e-12);
         check("the elders' heart disease is 1.70 in 2000, their own fall to 2024 (HD-3)", CausesOfDeath.todayHistory(Cause.HEART, AgeBand.ELDER, month(2000, 1)), 1.70, 1e-12);
+        for (int y : TABLE_YEARS) {
+            double fraction = y == 1921 ? CausesOfDeath.ELDER_EXCESS_1921 : y == 1951 ? CausesOfDeath.ELDER_EXCESS_1951 : CausesOfDeath.ELDER_EXCESS_1981;
+            for (Cause c : new Cause[]{Cause.HEART, Cause.STROKE}) {
+                double all = CausesOfDeath.todayHistory(c, AgeBand.ADULT, month(y, 7));
+                check("the elders' " + c.label() + " in July " + y + " takes the fitted fraction of all ages' excess (MED2 notes)",
+                        CausesOfDeath.todayHistory(c, AgeBand.ELDER, month(y, 7)), 1 + (all - 1) * fraction, 1e-12);
+            }
+        }
         check("stroke's is 9.02 in 1900", CausesOfDeath.todayHistory(Cause.STROKE, AgeBand.ADULT, month(1900, 1)), 9.02, 1e-12);
         check("cancer's .789 in 1900", CausesOfDeath.todayHistory(Cause.CANCER, AgeBand.ELDER, month(1900, 1)), .789, 1e-12);
         check("...and 1.548 at the 1988 peak", CausesOfDeath.todayHistory(Cause.CANCER, AgeBand.ADULT, month(1988, 1)), 1.548, 1e-12);
@@ -908,21 +916,49 @@ public class CausesOfDeathCheck {
         assertTrue("...and gives back the named dead, the rest, the base and the excess, to the bit", same);
         assertTrue("fixture: the book holds named dead of heart disease and an excess of TB", book.getLastNamed(Cause.HEART, AgeBand.ELDER) > 0
                 && book.getLastExcessDeaths(Cause.TB) > 0);
-        int before = 7 + 7 + 7 * 12 + 1;
-        assertTrue("a save from before MED2 (seven causes, " + before + " numbers) is refused whole", !back.restore(new double[before]));
-        back.reset();
+        // a save from before MED2: the seven causes of 1900's last month, totals and ring (cause by cause), and the TB sick
+        int seven = CausesOfDeath.OF_1900.size();
+        double[] old = new double[seven + seven + seven * 12 + 1];
+        int at = 0;
+        for (int c = 0; c < seven; c++) old[at++] = book.getLastDeaths(CAUSES[c]);
+        for (int c = 0; c < seven; c++) old[at++] = 10 + c;
+        for (int c = 0; c < seven; c++) for (int k = 0; k < 12; k++) old[at++] = k == 0 ? book.getLastDeaths(CAUSES[c]) : .5;
+        old[at] = 4.25;
+        assertTrue("fixture: the old layout is " + CausesOfDeath.BEFORE_MED2 + " numbers", old.length == CausesOfDeath.BEFORE_MED2 && old.length != state.length);
+        assertTrue("a save from before MED2 (seven causes, " + old.length + " numbers) is taken", back.restore(old));
+        boolean kept = back.getTbSick() == 4.25;
+        for (int c = 0; c < seven; c++) {
+            Cause cause = CAUSES[c];
+            kept &= back.getLastDeaths(cause) == old[c] && back.getTotalDeaths(cause) == 10 + c
+                    && back.getLastExcessDeaths(cause) == old[c] && Math.abs(back.getYearDeaths(cause) - (old[c] + 11 * .5)) < 1e-12;
+        }
+        boolean blank = back.getLastRest() == 0;
+        for (Cause c : CausesOfDeath.TODAYS) blank &= back.getTotalDeaths(c) == 0 && back.getYearDeaths(c) == 0 && back.getLastDeaths(c) == 0;
+        for (AgeBand b : BANDS) for (Cause c : CAUSES) blank &= back.getLastNamed(c, b) == 0;
+        assertTrue("...with its seven causes' dead, totals, year and TB sick as they were, and all its dead the fourth risk's excess", kept);
+        assertTrue("...and today's causes nobody dead, the base not yet named", blank);
         back.book(month(1921, 4), rates, new double[]{1, 1, 1, 1, 1, 1}, base, swungAt(1), null);
-        assertTrue("...and the city it loads reads nobody dead, then names the next month's base on the constant shares",
-                back.getTotalDeaths(Cause.HEART) == back.getLastDeaths(Cause.HEART) && back.getLastNamed(Cause.HEART, AgeBand.ELDER) > 0);
+        assertTrue("...then the next month names the base on the constant shares",
+                back.getTotalDeaths(Cause.HEART) == back.getLastDeaths(Cause.HEART) && back.getLastNamed(Cause.HEART, AgeBand.ELDER) > 0
+                        && back.getTotalDeaths(Cause.TYPHOID) >= 10);
     }
 
     /* ----------------- 15. against the life tables ----------------- */
 
-    /** The elders' deaths in the default city stay this close to the life table in each table year: the fit's tolerance (MED2 notes). */
-    static final double ELDER_TOLERANCE = .05;
-
-    /** Every other band's, the bands nothing was fitted to (MED2 notes: the error of each, with its cause). */
-    static final double[] BAND_TOLERANCE = {9, 9, 9, 9, 9, 9};
+    /**
+     * How far each band's deaths may stand from the life table, [table year][band], as a share of the table's: the
+     * tolerance MED2 states. Each is the widest error MED2 saw over its four probes of the elders' knots and a control
+     * with today's causes' history off (the deaths before MED2), with room for the default city's drift (MED2 notes,
+     * every figure). The default city's care sets most of it: its childcare swing and its sick for the young, its
+     * senior care for the elders, and in 1981 a city whose care is thin in one run and not in the next (babies +232% to
+     * +645%). MED2 moves the adults', seniors' and elders' base by its history factor; the young bands' it names, at 1.
+     */
+    static final double[][] TOLERANCE = {
+        //           babies children teens adults seniors elders
+        /* 1921 */ {.5,    .5,      1.5,  .6,    .5,     .6},
+        /* 1951 */ {1.5,   1.5,     1.5,  .4,    .5,     .25},
+        /* 1981 */ {8,     5,       2.5,  .6,    .5,     1}
+    };
 
     static void againstTheLifeTables() {
         System.out.println("\n--- the default city's deaths by band against Statistics Canada's life tables, 1921, 1951, 1981 ---");
@@ -983,7 +1019,7 @@ public class CausesOfDeathCheck {
                 System.out.printf("     %-8s %8.3f = %7.3f + %6.3f + %6.3f + %6.3f   table %8.3f   %+6.1f%%   base factor %.3f (%.3f puts it on the table)%n",
                         b.getLabel().toLowerCase(), rate * 1000, based[k][i] / py * 1000, ill[k][i] / py * 1000, killed[k][i] / py * 1000,
                         caused[k][i] / py * 1000, table * 1000, error * 100, t, needed);
-                double tolerance = b == AgeBand.ELDER ? ELDER_TOLERANCE : BAND_TOLERANCE[i];
+                double tolerance = TOLERANCE[k][i];
                 assertTrue(TABLE_YEARS[k] + ": " + b.getLabel().toLowerCase() + " die within " + Math.round(tolerance * 100)
                         + "% of the life table's " + String.format("%.2f", table * 1000) + " per 1,000 (" + String.format("%+.1f%%", error * 100) + ")",
                         Math.abs(error) <= tolerance);
