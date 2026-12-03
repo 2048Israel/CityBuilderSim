@@ -2586,6 +2586,80 @@ These support the measured physical mechanism, **not a numerical waiver
 of this harness's empirical two-point bound**. The proposed decomposition
 must still be measured and proved; no check has yet been restated.
 
+### Complete native floor and verified-premium measurement
+
+The completed laptop control is kept at
+target/LQ2-laptop-monetary-floor/ (parser analyze_floor.py and
+floor-analysis.json/.txt). It is **main 621594042 plus the four Luxury
+production files**, without RB2/OP2, as the earlier endpoint control was;
+do not relabel it as the newer merged main. Native/controller 4 retains
+the original annual NEW and the existing RTS1 rent-sign red. Compilation
+takes 78 seconds; the controller finishes at 10:16:42 UTC on December 3.
+
+All **896/896** CPI endpoints and their original price/base/weight/fee/
+link fields match the earlier control exactly, including the CPI's raw
+bits. All **7680/7680** monthly sale observations are present; there are
+zero duplicate, missing, endpoint-identity or posted-to-paid chain errors.
+Native CPI reconstruction differs by at most 4.44e-16.
+
+For the original January-to-December eleven intervals, annualized by
+12/11, the pooled late-minus-on-time figures are:
+
+| Held rate | Observed years 1 / 2 / 3 (pp) | All grocery floors (pp) | Only verified positive premia removed (pp) |
+|---|---|---|---|
+| 3% | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| 10% | -.008537 / +.281995 / -.009681 | -.011203 / +.283191 / -.010633 | -.008537 / +.281995 / -.009681 |
+| 20% | -.084530 / -.296709 / **+2.435228** | -.087684 / -.086175 / **-.710832** | -.084530 / -.088633 / **-.635777** |
+| 40% | -.029062 / +.041612 / -.419330 | -.028961 / +.041804 / -.097751 | -.029062 / +.038185 / -.101027 |
+
+Both adjusted maxima occur in the 20%, third-year cell: .710832pp at
+all floors and .635777pp with only verified premia removed. Its observed
+excess is carried by **+3.071005pp** of verified endpoint premium
+accounting. The remaining **+.075055pp** versus all-floor pricing is
+retained, not called a physical shortage. For proper twelve-interval
+December-to-December years the corresponding maxima are 2.396173pp
+observed, .734726pp all-floor and .714926pp verified-only; that independent
+reading still does not make the original observed two-point claim true.
+The original raw whole-window maximum remains **.666066pp < .75pp**.
+
+Verification substitutes a floor at only **82 of 896 endpoints**. It
+leaves all **765 at/below-floor endpoints** and all **49 positive premia
+without qualifying evidence** at their native prices. Each removed
+positive premium has a positive acquired quantity and a CPI price equal
+to the retained charged price, a preceding actual handover-bound shortage
+with clearing pressure and an above-floor posting, and an unbroken chain
+of that month's posting becoming subsequent months' charged prices.
+The floor is the **closing reprice input**, not a separately observed
+sale-time floor. These are price-accounting substitutions, not replayed
+cities or a claim that the entire residual has a measured causal elasticity.
+
+Each arm retains its own native fixed quantities, including fee lines.
+Paired arms are **not generally one common basket**: 112 of 448
+metric/seed/rate/year comparisons match, while 336 differ already in the
+original exact control. No common-basket assumption or replacement is
+introduced to fix this timing reading.
+
+★ Restate the annual finding as the original **2pp bound on both the
+all-floor and the conservatively verified-premium-only estimate**. Keep
+the original observed miss and assert that verified physical scarcity
+accounting carries any excess. Retain every seed, date, native basket,
+model operation and the raw .75pp whole-window law. Unsupported premia
+and negative-price catch-up stay in the second estimate. This preserves
+a quantitative test of the remaining transmission response and adds the
+positive physical/paid-price evidence required by the capacity mechanism
+in the cited Federal Reserve research. It does not grant a general
+headline exception merely because some shortage occurred.
+
+Incoming **main 0.9.262/HO4, 49d6b1684**, is merged at **25d7b00c2**.
+HO4 changes credit rules and their save wiring; its defaults retain the
+previous constants and arithmetic. It changes no Retail, CPI, investment
+or Monetary method. The SaveFileCheck conflict joins the complete LE1
+and HO4 sections, with both calls and separate closing braces; neither
+section loses an assertion. Generated indexes temporarily use incoming
+main and will be refreshed by the next check. The new owning Monetary
+section still requires a fresh native post-merge run and a red mutation
+before it counts as proved. No shipping model or timing constant changes.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
