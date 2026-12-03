@@ -628,16 +628,10 @@ public class CausesOfDeath {
         {2000, 15.5 / 9.9}, {2010, 14.0 / 9.9}, {2011, 11.6 / 9.9}, {2024, 1}
     };
 
-    /**
-     * The elders' heart disease and stroke rose and fell less than all ages did
-     * (their heart rate fell 1.70 times from 2000 to 2024 against all ages'
-     * 1.945, HD-3), so the elders take only this fraction of the all-ages
-     * factor's excess over today, 1 + (H - 1) x k: from 2000 on Canada's by-band
-     * ratio, (1.70 - 1) / (1.945 - 1)...
-     */
-    public static final double ELDER_EXCESS_2000 = (1.70 - 1) / (222.7 / 114.5 - 1);
-
     /*
+     * The elders' heart disease and stroke rose and fell less than all ages
+     * did, so the elders take only a fraction k of the all-ages factor's excess
+     * over today, 1 + (H - 1) x k.
      * FITTED TO THE LIFE TABLES (MED2; the fit and each error in the notes):
      * the default city played from 1900 (CausesOfDeathCheck, section 15), its
      * elders' deaths a year per person-year, AgeBand's rate as struck (the
@@ -647,17 +641,23 @@ public class CausesOfDeath {
      * leaves once the run's own care, sick and 1900 causes are counted: 0.66
      * in 1921, 0.97 in 1951, and 0.77 to 0.97 in 1981 over the three probes
      * with the earlier knots at their fit (1.25 only with every knot at
-     * 2000's, whose elders died faster before 1981 and so strained its care
-     * less). Every one is below the 1.02, 1.07 and 1.09 the other four
-     * causes' history gives with this fraction at 0, so each fit is 0, the
-     * floor: below it, H under 1 would have the elders of the 1950s dying
-     * less of heart disease than today's.
-     * The elders stand above the tables by the care swing (ELDER_SWING: the
-     * default city's senior care is thin) and 1900's pneumonia, which no
+     * Canada's 2000 ratio, whose elders died faster before 1981 and so strained
+     * its care less). Every one is below the 1.02, 1.07 and 1.09 the other four
+     * causes' history gives with k at 0, so each fit is 0, the floor: below it,
+     * H under 1 would have the elders of the 1950s dying less of heart disease
+     * than today's.
+     * No knot at 2000: Canada's own by-band ratio there, (1.70 - 1) / (1.945
+     * - 1) = 0.741 (HD-3), would lift the elders' heart disease from today's
+     * level in 1981 to 1.70 in 2000 and their base from 1.10 to 1.28, while
+     * Canada's 85+ died less over those years. Their heart disease fell while
+     * what the rest names (dementia among it) rose; the rest has no history
+     * here, so k holds at the fit, 0, to 2024 (MED2 review, P2).
+     * The elders stand above the tables by the city's elder care (ELDER_SWING:
+     * the default city's senior care is thin) and 1900's pneumonia, which no
      * fraction here can close; queued (LTC1).
      */
 
-    /** ...in 1981 none, the fit (the floor)... */
+    /** ...in 1981 none, the fit (the floor), held to 2024... */
     public static final double ELDER_EXCESS_1981 = 0;
 
     /** ...in 1951 none, the fit (the floor)... */
@@ -667,7 +667,7 @@ public class CausesOfDeath {
     public static final double ELDER_EXCESS_1921 = 0;
 
     private static final double[][] ELDER_EXCESS = {
-        {1921.5, ELDER_EXCESS_1921}, {1951.5, ELDER_EXCESS_1951}, {1981.5, ELDER_EXCESS_1981}, {2000, ELDER_EXCESS_2000}
+        {1921.5, ELDER_EXCESS_1921}, {1951.5, ELDER_EXCESS_1951}, {1981.5, ELDER_EXCESS_1981}
     };
 
     /** A game month as a decimal year, January 1900 being 1900.0. */
@@ -1097,9 +1097,38 @@ public class CausesOfDeath {
      * influenza only in its months.
      */
     public static boolean canKill(Cause cause, int month) {
-        if (cause == null) return false;
-        if (namedToday(cause)) return true;
+        return cause != null && (namedToday(cause) || killsAboveToday(cause, month));
+    }
+
+    /**
+     * Whether a cause of 1900 can kill above today's level in this game month by its history: its excess, R0b's fourth
+     * risk, has a history above nought (the influenza only in its months). Never one of today's five, whose history is
+     * the base's. Typhoid and summer diarrhoea also kill above it where the water is not piped: diseasesOf1900Down()
+     * reads the month's book for that.
+     */
+    public static boolean killsAboveToday(Cause cause, int month) {
+        if (cause == null || cause.isToday()) return false;
         return cause == Cause.INFLUENZA ? influenzaShare(month) > 0 : history(cause, month) > 0;
+    }
+
+    /**
+     * Whether the diseases of 1900 are down to today's level in this game month: none can kill above it by its history
+     * (which takes each excess to nought by 1980), none did in the last month booked (the unpiped water's typhoid and
+     * diarrhoea), and none that today's base does not name has killed in the last twelve months. Pneumonia, TB and
+     * children's diarrhoea still kill then, at today's level (MED2). So a quiet year before 1980 never says so.
+     */
+    public boolean diseasesOf1900Down(int month) {
+        for (Cause c : OF_1900) {
+            if (killsAboveToday(c, month) || getLastExcessDeaths(c) > 0 || !namedToday(c) && hasKilled(c)) return false;
+        }
+        return true;
+    }
+
+    /** The causes of 1900 that still kill once they are down: those that name a share of today's base, in the enum's order. */
+    public static List<Cause> of1900StillKilling() {
+        List<Cause> out = new java.util.ArrayList<>();
+        for (Cause c : OF_1900) if (namedToday(c)) out.add(c);
+        return out;
     }
 
     /** Whether a cause has killed in the last twelve months. */
@@ -1124,7 +1153,10 @@ public class CausesOfDeath {
         return out;
     }
 
-    /** The people sick of TB for a year or more, as of the last rates() call. */
+    /**
+     * The people sick of TB for a year or more, as of the last rates() call: the sick of TB's 1900 excess, so none
+     * once TB is down to today's level (killsAboveToday); today's TB, named in the base, has no sick of its own here.
+     */
     public double getTbSick() { return lastTbSick; }
 
     /* ------------------------------ saving ------------------------------ */

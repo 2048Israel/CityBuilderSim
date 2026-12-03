@@ -746,6 +746,34 @@ public class CausesOfDeathCheck {
         int late = month(2100, 1);
         assertTrue("so pneumonia can kill in 2100, and typhoid cannot", CausesOfDeath.canKill(Cause.PNEUMONIA, late)
                 && !CausesOfDeath.canKill(Cause.TYPHOID, late) && CausesOfDeath.canKill(Cause.HEART, late));
+
+        // what the Services notes read (MED2 review, P2): the diseases of 1900 down to today's level, and the TB sick
+        int y1950 = month(1950, 1);
+        boolean todayNever = true;
+        for (Cause c : CausesOfDeath.TODAYS) todayNever &= !CausesOfDeath.killsAboveToday(c, y1950) && !CausesOfDeath.killsAboveToday(c, late);
+        assertTrue("TB and pneumonia kill above today's level in 1950 and not in 2100; today's five never do",
+                CausesOfDeath.killsAboveToday(Cause.TB, y1950) && CausesOfDeath.killsAboveToday(Cause.PNEUMONIA, y1950)
+                        && !CausesOfDeath.killsAboveToday(Cause.TB, late) && !CausesOfDeath.killsAboveToday(Cause.PNEUMONIA, late) && todayNever);
+        assertTrue("...the influenza only in its months", CausesOfDeath.killsAboveToday(Cause.INFLUENZA, CausesOfDeath.INFLUENZA_FIRST)
+                && !CausesOfDeath.killsAboveToday(Cause.INFLUENZA, CausesOfDeath.INFLUENZA_LAST + 1));
+        assertTrue("the causes of 1900 still killing once down are those today's base names: diarrhoea, TB and pneumonia",
+                CausesOfDeath.of1900StillKilling().equals(java.util.List.of(Cause.DIARRHOEA, Cause.TB, Cause.PNEUMONIA)));
+        CausesOfDeath fresh = new CausesOfDeath();
+        assertTrue("the diseases of 1900 are down in 2100 and not in 1950: no longer \"gone\" never",
+                fresh.diseasesOf1900Down(late) && !fresh.diseasesOf1900Down(y1950));
+        double[][] unpiped = new double[CAUSES.length][BANDS.length];
+        double[] typhoidDead = new double[BANDS.length];
+        unpiped[Cause.TYPHOID.ordinal()][AgeBand.ADULT.ordinal()] = 1;
+        typhoidDead[AgeBand.ADULT.ordinal()] = 1;
+        CausesOfDeath dirty = new CausesOfDeath();
+        dirty.book(late, unpiped, typhoidDead);
+        assertTrue("...but not in 2100 in a month typhoid killed (the water not piped)", !dirty.diseasesOf1900Down(late));
+        CausesOfDeath sick = new CausesOfDeath();
+        city(sick, y1950);
+        double sick1950 = sick.getTbSick();
+        city(sick, month(1990, 1));
+        assertTrue("TB's sick are its 1900 excess's: some in 1950, none in 1990 though TB still kills, so the note goes with the excess",
+                sick1950 >= 1 && sick.getTbSick() == 0 && CausesOfDeath.canKill(Cause.TB, month(1990, 1)));
     }
 
     /* ----------------- 12. their history ----------------- */
@@ -754,7 +782,10 @@ public class CausesOfDeathCheck {
         System.out.println("\n--- today's causes' history: H on its knots, and 1 from 2024 ---");
         check("heart disease's H is 5.51 in January 1950 (health.md 3.2)", CausesOfDeath.todayHistory(Cause.HEART, AgeBand.ADULT, month(1950, 1)), 5.51, 1e-12);
         check("...and 1.945 in 2000, Canada's own", CausesOfDeath.todayHistory(Cause.HEART, AgeBand.SENIOR, month(2000, 1)), 222.7 / 114.5, 1e-12);
-        check("the elders' heart disease is 1.70 in 2000, their own fall to 2024 (HD-3)", CausesOfDeath.todayHistory(Cause.HEART, AgeBand.ELDER, month(2000, 1)), 1.70, 1e-12);
+        check("the elders' heart disease is today's in 2000: k holds at the 1981 fit to 2024, no rise to HD-3's 1.70 (MED2 review, P2)",
+                CausesOfDeath.todayHistory(Cause.HEART, AgeBand.ELDER, month(2000, 1)), 1, 1e-12);
+        assertTrue("...so the elders' base factor is no higher in 2000 than in 1981, as Canada's 85+ died less",
+                CausesOfDeath.baseFactor(AgeBand.ELDER, month(2000, 7), null) <= CausesOfDeath.baseFactor(AgeBand.ELDER, month(1981, 7), null));
         for (int y : TABLE_YEARS) {
             double fraction = y == 1921 ? CausesOfDeath.ELDER_EXCESS_1921 : y == 1951 ? CausesOfDeath.ELDER_EXCESS_1951 : CausesOfDeath.ELDER_EXCESS_1981;
             for (Cause c : new Cause[]{Cause.HEART, Cause.STROKE}) {
