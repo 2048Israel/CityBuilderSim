@@ -2,7 +2,7 @@
 
 Generated 2026-12-03 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**295 harness files, 36,218 labelled assertions.** AllChecks runs 295 of them.
+**295 harness files, 36,219 labelled assertions.** AllChecks runs 295 of them.
 
 ## Which harnesses read which class
 
@@ -17720,7 +17720,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L341 the two look at their ground in the same months, HORIZON apart
   - L343 ...and end alike: the month, the cash, the ground owned and built on
 
-## HaulageCheck.java - 142 labelled assertions
+## HaulageCheck.java - 143 labelled assertions
 
 > Freight's trucks, held to FR2's brief: the city leg of every bulk tonne is
 > billed once, by Haulage, at a quote the trucks' own books set, and the vans
@@ -17821,82 +17821,83 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1148 ...no sector is billed for the trucks, and the plants are billed the capacity at the quote the haul ran at: Haulage's whole bill (the month books it to Freight)
   - L1153 ...the rest of the plants' legs hired outside: Haulage's outside tonnes and bill, the plants' \"
   - L1159 ...money closed: the plants pay their whole legs at the quote, trucked or not, and their freight moved by their lines and nothing else
-  - L1170 before any month there is no fleet and nothing to bid for
-  - L1175 the first haul seeds the fleet at the need, for nothing (a city with a plant standing has a need from its first month)
-  - L1189 a fleet already known, with no trucks and no money, is not handed one: the seeding happens once
-- **L1199 4. the siding: a railed share of the imports relieves RAIL_ROAD_RELIEF of their truck tonnes; the sea relieves none**
-  - L1210 fixture: the played city offers more than two spurs' sidings of bulk, so a spur count leaves the bulk past its sidings
-  - L1217 fixture: the railway carries a share of the bulk stream, strictly between nothing and all
-  - L1223 a railed share r of the landed ore takes RAIL_ROAD_RELIEF x r off its truck tonnes: they are (1 - RELIEF x r) of the tonnes
-  - L1228 ...a tonne bought at home is not railed at all: a full truck tonne whatever r is
-  - L1231 ...and a share of 1 relieves at most RELIEF: a quarter of a truck tonne is left
-  - L1239 the month's bill is at the railed share: the plant's \"Haulage\" line is its legs after the siding, at the share and the quote
-  - L1246 ...and the railway's own bill is a separate line, \"Rail freight\", so the two are not mistaken for each other
-  - L1250 ...and the power plants' fuel is in those lines (PFR1): the utility was billed a \"Haulage\" line this month, a part of the trucks' bill
-  - L1262 fixture: the ore goes by sea and not by rail
-  - L1265 a share carried by sea alone relieves nothing: the landed ore is a full truck tonne from the quay to the door
-  - L1275 ...and the bill agrees: the plant pays its whole tonnage at the quote, the sea having shortened nothing inside the city
-- **L1285 9. the depot: ordered past the room by DEPOT_ORDER_MARGIN of one, not before; the drivers follow the trucks**
-  - L1294 fixture: the fleet is known, no depot stands or is being built, and the margin is a fraction of a depot's room
-  - L1300 trucks inside the margin of a depot's room: none is ordered
-  - L1304 ...and exactly at the margin still none (it has to be passed)
-  - L1308 trucks past it: the plan orders a Truck Depot - or says the staff or the ground are why not
-  - L1318 with a depot standing the margin is counted from its room: trucks short of room + margin order nothing
-  - L1323 ...and past it another is ordered, or the reason is the staff or the ground
-- **L1329 ...and the drivers follow the trucks: a depot keeping fewer than its room offers fewer posts**
-  - L1333 fixture: a depot stands, with driver posts at a wage, in a city that counts posts
-  - L1344 with the room full, every post is offered, in every tier
-  - L1356 a depot keeping fewer trucks than its room: the DIPLOMA posts offered are its posts less a driver for each empty place
-  - L1361 ...the mechanics and every other tier are offered whole
-  - L1364 ...the city's job count withholds the same number the sector does not offer
-  - L1369 ...and Freight's wage bill pays the posts offered and no more: its DIPLOMA wages are the wage a post times the posts offered
-  - L1378 ...and with no trucks at all the drivers are all laid off and not a post more: the mechanics' posts stand
-  - L1391 a reloaded city offers the posts the live one did (the drivers' share is saved)
-- **L1402 10. the weighing: a works is weighed with its legs at the quote and vans for its goods only**
-  - L1416 with a railway carrying, the need struck at a haul is the nameplate plant's legs less the siding's relief: nameplateNeed() = the brief's sum
-  - L1420 ...and the power plants' fuel is a part of it (PFR1): positive, and Haulage.plantsNeed()
-  - L1429 the Pelletising Plant keeps no vans and buys none: all its tonnes are bulk, vansFor() and fleetCapital() are zero
-  - L1446 legPrice(): a received tonne costs the quote less the siding's RELIEF x r x the import share; a made one the export share of it
-  - L1452 a railed share lowers p.in() for an imported good by exactly RAIL_ROAD_RELIEF x r x the import share (of the quote)
-  - L1455 ...and a GOODS tonne has no leg price at all
-  - L1461 cityLegs() is its bulk inputs' tonnes x p.in() plus its outputs' x p.out(), at the rate
-  - L1465 ...and the plant's freight is its legs and nothing else: freightRunning() = fleetRunning() + cityLegs(), vans being nought
-  - L1475 an Iron Mine whose ore all sells at home is weighed with vans for its diesel alone and no leg for its ore: its buyer pays it
-  - L1488 a mine that ships its ore abroad is billed for the tonnes it shipped, at the share in force and the quote: the exporter pays
-  - L1500 ...so an Iron Mine there is weighed with its ore's leg at the share the city exports, and its diesel's vans
-  - L1506 ...and the mining sector's own weighing agrees with the pure one, the leg in it and no truck in its capital
-- **L1591 11. the deal: the fleet's room dealt per sector, the newest demand last**
-  - L1610 fixture: with the fleet full every sector with legs is dealt a literal 1 and its whole need is its standing demand, and there are others than the giant's
-  - L1617 fixture: the landing at least doubles the giant's own need and leaves every other sector's as it was
-  - L1623 a giant works lands in a town whose fleet is full: the city's share is the fleet over the whole need, the one share the old rule gave every sector
-  - L1627 ...but the giant's own sector alone is short: its share is what it was carried over what it now asks
-  - L1637 ...every other sector's share is exactly what it was, a literal 1, and so is its haulage ratio: the one share would have slowed it
-  - L1640 ...and the giant's sector runs at MIN_VAN_RATE + (1 - MIN_VAN_RATE) x its own share
-  - L1644 ...the fleet covered what every sector was carried, so the whole shortfall is the newest demand's: the standing share is a literal 1
-- **L1650 ...and the deal is saved, and a reload deals the next haul as the live city does, to the bit**
-  - L1672 fixture: the power plants' fuel was carried in this town, so Trade.CITY was dealt a share and a standing demand, and both are in the save
-  - L1675 the deal is saved: a share for every sector but Freight, a dealt tonnage for every one dealt any, the newest share and the standing share
-  - L1682 ...and a fresh city restored from those keys has every sector's share and dealt tonnage, the newest and the standing share to the bit
-  - L1690 ...a save from before the deal has none of them: no sector dealt, and every sector reads the city's share it ran at
-  - L1701 a reloaded city has dealt every sector what the live city did: each one's share and standing demand, the newest and the standing share
-  - L1707 ...and the next haul on the reloaded city strikes the same shares and standing demands as on the live one, to the bit
-- **L1713 ...and a town whose fleet has room for the landing leaves every sector whole**
-  - L1722 fixture: the same landing at least doubles the giant's need, in a town that has a fleet for the whole of the new need
-  - L1733 with the fleet at the whole of the new need or more, every sector is dealt a literal 1 and its whole need is carried
-  - L1739 ...and none is slowed: every sector's haulage ratio is a literal 1, the giant's too
-- **L1745 ...the growth is served pro rata from what room is left, and a sector's first works is growth at the haul after it stands**
-  - L1763 fixture: two sectors with plant standing grow, and a third that asked nothing at the last haul (dealt a whole 1) has its first works stand before this one:
-  - L1768 the growth over what the sectors were carried is served pro rata from the room left: the newest share is the room over the growth
-  - L1779 ...and each growing sector's share is what it was carried plus the newest share of its growth, over what it now asks
-  - L1781 ...a sector new at the haul, carried nothing before, is dealt the newest share itself
-  - L1784 ...and only no sector at all (null) reads the city's share, while two sectors' own shares are their own
-  - L1793 a sector that asked nothing at the haul is dealt a whole 1, and its first works, standing after the haul, runs whole until the next
-  - L1798 ...and the next haul deals those legs as the newest demand: the farms' share is the newest share, and they run on it
-- **L1805 ...a fleet that cannot cover what the sectors were carried cuts the largest and leaves the smaller whole**
-  - L1814 fixture: the town has smaller standing demands than its largest, and the shortfall is smaller than that largest
-  - L1821 a fleet short of what the sectors were carried is a standing shortfall: the standing share is the room the power plants' fuel leaves over the sectors' standi...
-  - L1837 ...the power plants' fuel first and whole, then the smallest standing demands first and whole: the plants and every sector but the largest keep a literal 1 a...
-  - L1840 ...and the largest is cut by the whole shortfall: its share is what it was carried less the shortfall, over what it asks
+  - L1178 no trucks below the whole horse form: no team is hired and no sector billed, the plants' legs there or not, and the plants' legs go wholly outside
+  - L1192 before any month there is no fleet and nothing to bid for
+  - L1197 the first haul seeds the fleet at the need, for nothing (a city with a plant standing has a need from its first month)
+  - L1211 a fleet already known, with no trucks and no money, is not handed one: the seeding happens once
+- **L1221 4. the siding: a railed share of the imports relieves RAIL_ROAD_RELIEF of their truck tonnes; the sea relieves none**
+  - L1232 fixture: the played city offers more than two spurs' sidings of bulk, so a spur count leaves the bulk past its sidings
+  - L1239 fixture: the railway carries a share of the bulk stream, strictly between nothing and all
+  - L1245 a railed share r of the landed ore takes RAIL_ROAD_RELIEF x r off its truck tonnes: they are (1 - RELIEF x r) of the tonnes
+  - L1250 ...a tonne bought at home is not railed at all: a full truck tonne whatever r is
+  - L1253 ...and a share of 1 relieves at most RELIEF: a quarter of a truck tonne is left
+  - L1261 the month's bill is at the railed share: the plant's \"Haulage\" line is its legs after the siding, at the share and the quote
+  - L1268 ...and the railway's own bill is a separate line, \"Rail freight\", so the two are not mistaken for each other
+  - L1272 ...and the power plants' fuel is in those lines (PFR1): the utility was billed a \"Haulage\" line this month, a part of the trucks' bill
+  - L1284 fixture: the ore goes by sea and not by rail
+  - L1287 a share carried by sea alone relieves nothing: the landed ore is a full truck tonne from the quay to the door
+  - L1297 ...and the bill agrees: the plant pays its whole tonnage at the quote, the sea having shortened nothing inside the city
+- **L1307 9. the depot: ordered past the room by DEPOT_ORDER_MARGIN of one, not before; the drivers follow the trucks**
+  - L1316 fixture: the fleet is known, no depot stands or is being built, and the margin is a fraction of a depot's room
+  - L1322 trucks inside the margin of a depot's room: none is ordered
+  - L1326 ...and exactly at the margin still none (it has to be passed)
+  - L1330 trucks past it: the plan orders a Truck Depot - or says the staff or the ground are why not
+  - L1340 with a depot standing the margin is counted from its room: trucks short of room + margin order nothing
+  - L1345 ...and past it another is ordered, or the reason is the staff or the ground
+- **L1351 ...and the drivers follow the trucks: a depot keeping fewer than its room offers fewer posts**
+  - L1355 fixture: a depot stands, with driver posts at a wage, in a city that counts posts
+  - L1366 with the room full, every post is offered, in every tier
+  - L1378 a depot keeping fewer trucks than its room: the DIPLOMA posts offered are its posts less a driver for each empty place
+  - L1383 ...the mechanics and every other tier are offered whole
+  - L1386 ...the city's job count withholds the same number the sector does not offer
+  - L1391 ...and Freight's wage bill pays the posts offered and no more: its DIPLOMA wages are the wage a post times the posts offered
+  - L1400 ...and with no trucks at all the drivers are all laid off and not a post more: the mechanics' posts stand
+  - L1413 a reloaded city offers the posts the live one did (the drivers' share is saved)
+- **L1424 10. the weighing: a works is weighed with its legs at the quote and vans for its goods only**
+  - L1438 with a railway carrying, the need struck at a haul is the nameplate plant's legs less the siding's relief: nameplateNeed() = the brief's sum
+  - L1442 ...and the power plants' fuel is a part of it (PFR1): positive, and Haulage.plantsNeed()
+  - L1451 the Pelletising Plant keeps no vans and buys none: all its tonnes are bulk, vansFor() and fleetCapital() are zero
+  - L1468 legPrice(): a received tonne costs the quote less the siding's RELIEF x r x the import share; a made one the export share of it
+  - L1474 a railed share lowers p.in() for an imported good by exactly RAIL_ROAD_RELIEF x r x the import share (of the quote)
+  - L1477 ...and a GOODS tonne has no leg price at all
+  - L1483 cityLegs() is its bulk inputs' tonnes x p.in() plus its outputs' x p.out(), at the rate
+  - L1487 ...and the plant's freight is its legs and nothing else: freightRunning() = fleetRunning() + cityLegs(), vans being nought
+  - L1497 an Iron Mine whose ore all sells at home is weighed with vans for its diesel alone and no leg for its ore: its buyer pays it
+  - L1510 a mine that ships its ore abroad is billed for the tonnes it shipped, at the share in force and the quote: the exporter pays
+  - L1522 ...so an Iron Mine there is weighed with its ore's leg at the share the city exports, and its diesel's vans
+  - L1528 ...and the mining sector's own weighing agrees with the pure one, the leg in it and no truck in its capital
+- **L1613 11. the deal: the fleet's room dealt per sector, the newest demand last**
+  - L1632 fixture: with the fleet full every sector with legs is dealt a literal 1 and its whole need is its standing demand, and there are others than the giant's
+  - L1639 fixture: the landing at least doubles the giant's own need and leaves every other sector's as it was
+  - L1645 a giant works lands in a town whose fleet is full: the city's share is the fleet over the whole need, the one share the old rule gave every sector
+  - L1649 ...but the giant's own sector alone is short: its share is what it was carried over what it now asks
+  - L1659 ...every other sector's share is exactly what it was, a literal 1, and so is its haulage ratio: the one share would have slowed it
+  - L1662 ...and the giant's sector runs at MIN_VAN_RATE + (1 - MIN_VAN_RATE) x its own share
+  - L1666 ...the fleet covered what every sector was carried, so the whole shortfall is the newest demand's: the standing share is a literal 1
+- **L1672 ...and the deal is saved, and a reload deals the next haul as the live city does, to the bit**
+  - L1694 fixture: the power plants' fuel was carried in this town, so Trade.CITY was dealt a share and a standing demand, and both are in the save
+  - L1697 the deal is saved: a share for every sector but Freight, a dealt tonnage for every one dealt any, the newest share and the standing share
+  - L1704 ...and a fresh city restored from those keys has every sector's share and dealt tonnage, the newest and the standing share to the bit
+  - L1712 ...a save from before the deal has none of them: no sector dealt, and every sector reads the city's share it ran at
+  - L1723 a reloaded city has dealt every sector what the live city did: each one's share and standing demand, the newest and the standing share
+  - L1729 ...and the next haul on the reloaded city strikes the same shares and standing demands as on the live one, to the bit
+- **L1735 ...and a town whose fleet has room for the landing leaves every sector whole**
+  - L1744 fixture: the same landing at least doubles the giant's need, in a town that has a fleet for the whole of the new need
+  - L1755 with the fleet at the whole of the new need or more, every sector is dealt a literal 1 and its whole need is carried
+  - L1761 ...and none is slowed: every sector's haulage ratio is a literal 1, the giant's too
+- **L1767 ...the growth is served pro rata from what room is left, and a sector's first works is growth at the haul after it stands**
+  - L1785 fixture: two sectors with plant standing grow, and a third that asked nothing at the last haul (dealt a whole 1) has its first works stand before this one:
+  - L1790 the growth over what the sectors were carried is served pro rata from the room left: the newest share is the room over the growth
+  - L1801 ...and each growing sector's share is what it was carried plus the newest share of its growth, over what it now asks
+  - L1803 ...a sector new at the haul, carried nothing before, is dealt the newest share itself
+  - L1806 ...and only no sector at all (null) reads the city's share, while two sectors' own shares are their own
+  - L1815 a sector that asked nothing at the haul is dealt a whole 1, and its first works, standing after the haul, runs whole until the next
+  - L1820 ...and the next haul deals those legs as the newest demand: the farms' share is the newest share, and they run on it
+- **L1827 ...a fleet that cannot cover what the sectors were carried cuts the largest and leaves the smaller whole**
+  - L1836 fixture: the town has smaller standing demands than its largest, and the shortfall is smaller than that largest
+  - L1843 a fleet short of what the sectors were carried is a standing shortfall: the standing share is the room the power plants' fuel leaves over the sectors' standi...
+  - L1859 ...the power plants' fuel first and whole, then the smallest standing demands first and whole: the plants and every sector but the largest keep a literal 1 a...
+  - L1862 ...and the largest is cut by the whole shortfall: its share is what it was carried less the shortfall, over what it asks
 
 ## HealthCheck.java - 241 labelled assertions
 
@@ -20418,58 +20419,58 @@ _(this harness does not label its checks through a helper - it prints its findin
 > ...
 
   - L182 fixture: the played home offer exceeds a spur's step, so real spurs can leave positive room short of the home tonnes
-- **L371 1. no railway, no change: with no station and no spur the city's own bulk rides the trucks, to the bit**
-  - L388 dealHome() with no station and no siding takes exactly nothing, whatever is offered or left of the track
-  - L407 legTonnes() with zero shares is the three-argument form for every sector, good and railed share, bit for bit
-  - L409 ...and that form is the pre-FR6 leg: the tonnes bought at home in full and the crossing tonnes less the siding's railed part
-  - L413 a played city with no station and no spur: the railway is offered the home tonnes and takes none, bills none
-  - L420 ...and so is a city with four freight lines laid and no station or spur: track alone rails nothing of it
-- **L432 2. dealt after the boundary: what the track and the stations leave of the boundary's tonnes, never more**
-  - L461 each cap binds in turn: the offer, the track or sets, the stations and sidings, each alone, and each used up
-  - L466 the boundary's bulk and goods take the room first: a boundary that fills the railway leaves the city's tonnes nothing
-  - L473 ...a lighter one leaves what the stations and sidings have left when that is the lesser (track 1,000, rooms 700 less the boundary's 300)
-  - L476 ...and what the track has left when that is the lesser (track 600, rooms 700 less the boundary's 150)
-  - L498 at random: never negative, never more than the offer, the track left or the stations and sidings left, and one of them is the answer
-  - L502 an offer that is not a positive number is nothing, with room to spare
-  - L510 a played city whose boundary fills the railway (a depot and two spurs): the city's own bulk is offered and none is dealt
-  - L517 ...and one the boundary leaves room in (a depot and spurs sized from its offer): the city's tonnes are exactly the room left, the share in force strictly bet...
-- **L528 3. each leg once: a home tonne's truck leg and the railway's tonnes are the tonne, billed and relieved together**
-  - L534 fixture: the railway carries a share of the city's own bulk, strictly between nothing and all, and of the landed ore
-  - L537 the plant's ore leg at the home share h is its home tonnes x (1 - RAIL_ROAD_RELIEF x h) plus its crossing tonnes at the boundary's rule
-  - L548 ...and at any share the truck tonnes and the railed tonnes (RAIL_ROAD_RELIEF x h of it) are the home tonne, once
-  - L550 a home share cannot make a leg dearer or the legs negative: the share is clamped to a share
-  - L583 ...and the home tonnes are the railway's and the trucks' together, none paid twice and none left out
-- **L594 4. the port yard: a station and a sea terminal both standing, and then the quay's tonnes ride rails too**
-  - L619 hasPortYard() is true with a station and a sea terminal standing, and false with either missing, a spur or track alone not being a station
-  - L622 fixture: the depot is a station and the berth a sea terminal, and the spur is neither, so the combinations above are what they say
-  - L629 a played city with a Rail Depot and a Bulk Berth: the yard stands, the ore comes by sea, and the quay share is above zero
-  - L632 ...the quay and the home tonnes are dealt together, one share for both, pro rata
-  - L636 a city with a depot and spurs and no sea terminal has no yard and no quay share, while its home share is above zero
-  - L640 ...and a city with spurs, track and a berth but no station has no yard either, the ore going by sea all the same
-  - L650 with the yard and a quay share q, a sea tonne's truck leg is 1 - RAIL_ROAD_RELIEF x rail - PORT_YARD_SHARE x q x sea of it
-  - L653 ...so the yard takes exactly PORT_YARD_SHARE x q x sea of the crossing tonnes off the legs, and nothing off the home tonnes
-  - L660 by hand: a tonne wholly by sea has PORT_YARD_SHARE of its leg railed at a quay share of 1, half of that at a half, none at none
-  - L662 ...and a leg is never below zero, whatever shares are asked of it
-  - L669 ...and a haul run by hand in the cities with no yard leaves the quay share at nought
-- **L679 5. the bill: the city's tonnes pay the railway its quote on Haulage's, in the shippers' own line, once**
-  - L701 ...the lines come to Freight's rail revenue (boundary and city), to the cent
-  - L705 ...the city part is the railed city tonnes x the railway's quote x Haulage's, both read before the haul
-  - L716 the mines that sold their ore at home pay the railway no city bill for it: their line is their boundary tonnes alone
-  - L721 ...while the plant that bought the ore at home pays its home tonnes' city leg, on top of its boundary tonnes
-- **L737 6. the diesel: a city tonne burns CITY_LITRES_A_TONNE, a third of a truck's leg, and the boundary's tonnes their own**
-  - L739 a city tonne burns less than a truck's whole leg and far less than a boundary haul's tonne: CITY_LITRES_A_TONNE is a third of Haulage's
-  - L750 ...and the haul's diesel is the boundary tonnes' at FUEL_LITRES_PER_TONNE and the city's on top, the boundary's count untouched by them
-  - L756 a city with no railway burns nothing on city tonnes
-- **L766 7. the weighing: a planner weighs a home-bought tonne at the steady quote x (its truck weight + the railway's quote x its rail weight)**
-  - L802 ...a received tonne of the ore is cheaper to plan for with the railway on the city's tonnes than with the trucks alone, the railway's quote being below 1
-  - L810 ...by exactly the steady quote x the rail weight x (1 - the railway's quote)
-- **L821 8. the save: the shares in force cross a save, and the reload bills the next month as the live city does**
-  - L833 the home and quay shares come back from the file to the bit, and the month's tonnes, bill and offer with them
-  - L838 ...the yard stands in the loaded city as it does in the live one, and the litres, which are not saved, are none until the next haul
-  - L851 the next haul bills the city's tonnes the same in the loaded city as in the live one, to the bit: every shipper's line
-  - L855 ...and the shares they strike for the month after are the same too, as are the litres burned
-- **L866 9. a real run: LongPlaytest's city, played with its advisor, counted month by month**
-  - L963 a home share is never above zero without a station or a spur to take it, and the quay share never above zero without a yard (at the haul that struck it or at...
+- **L372 1. no railway, no change: with no station and no spur the city's own bulk rides the trucks, to the bit**
+  - L389 dealHome() with no station and no siding takes exactly nothing, whatever is offered or left of the track
+  - L408 legTonnes() with zero shares is the three-argument form for every sector, good and railed share, bit for bit
+  - L410 ...and that form is the pre-FR6 leg: the tonnes bought at home in full and the crossing tonnes less the siding's railed part
+  - L414 a played city with no station and no spur: the railway is offered the home tonnes and takes none, bills none
+  - L421 ...and so is a city with four freight lines laid and no station or spur: track alone rails nothing of it
+- **L433 2. dealt after the boundary: what the track and the stations leave of the boundary's tonnes, never more**
+  - L462 each cap binds in turn: the offer, the track or sets, the stations and sidings, each alone, and each used up
+  - L467 the boundary's bulk and goods take the room first: a boundary that fills the railway leaves the city's tonnes nothing
+  - L474 ...a lighter one leaves what the stations and sidings have left when that is the lesser (track 1,000, rooms 700 less the boundary's 300)
+  - L477 ...and what the track has left when that is the lesser (track 600, rooms 700 less the boundary's 150)
+  - L499 at random: never negative, never more than the offer, the track left or the stations and sidings left, and one of them is the answer
+  - L503 an offer that is not a positive number is nothing, with room to spare
+  - L511 a played city whose boundary fills the railway (a depot and two spurs): the city's own bulk is offered and none is dealt
+  - L518 ...and one the boundary leaves room in (a depot and spurs sized from its offer): the city's tonnes are exactly the room left, the share in force strictly bet...
+- **L529 3. each leg once: a home tonne's truck leg and the railway's tonnes are the tonne, billed and relieved together**
+  - L535 fixture: the railway carries a share of the city's own bulk, strictly between nothing and all, and of the landed ore
+  - L538 the plant's ore leg at the home share h is its home tonnes x (1 - RAIL_ROAD_RELIEF x h) plus its crossing tonnes at the boundary's rule
+  - L549 ...and at any share the truck tonnes and the railed tonnes (RAIL_ROAD_RELIEF x h of it) are the home tonne, once
+  - L551 a home share cannot make a leg dearer or the legs negative: the share is clamped to a share
+  - L587 ...and the home tonnes are the railway's and the trucks' together, none paid twice and none left out
+- **L598 4. the port yard: a station and a sea terminal both standing, and then the quay's tonnes ride rails too**
+  - L623 hasPortYard() is true with a station and a sea terminal standing, and false with either missing, a spur or track alone not being a station
+  - L626 fixture: the depot is a station and the berth a sea terminal, and the spur is neither, so the combinations above are what they say
+  - L633 a played city with a Rail Depot and a Bulk Berth: the yard stands, the ore comes by sea, and the quay share is above zero
+  - L636 ...the quay and the home tonnes are dealt together, one share for both, pro rata
+  - L640 a city with a depot and spurs and no sea terminal has no yard and no quay share, while its home share is above zero
+  - L644 ...and a city with spurs, track and a berth but no station has no yard either, the ore going by sea all the same
+  - L654 with the yard and a quay share q, a sea tonne's truck leg is 1 - RAIL_ROAD_RELIEF x rail - PORT_YARD_SHARE x q x sea of it
+  - L657 ...so the yard takes exactly PORT_YARD_SHARE x q x sea of the crossing tonnes off the legs, and nothing off the home tonnes
+  - L664 by hand: a tonne wholly by sea has PORT_YARD_SHARE of its leg railed at a quay share of 1, half of that at a half, none at none
+  - L666 ...and a leg is never below zero, whatever shares are asked of it
+  - L673 ...and a haul run by hand in the cities with no yard leaves the quay share at nought
+- **L683 5. the bill: the city's tonnes pay the railway its quote on Haulage's, in the shippers' own line, once**
+  - L705 ...the lines come to Freight's rail revenue (boundary and city), to the cent, the power plants' line among them
+  - L709 ...the city part is the railed city tonnes x the railway's quote x Haulage's, both read before the haul
+  - L720 the mines that sold their ore at home pay the railway no city bill for it: their line is their boundary tonnes alone
+  - L725 ...while the plant that bought the ore at home pays its home tonnes' city leg, on top of its boundary tonnes
+- **L741 6. the diesel: a city tonne burns CITY_LITRES_A_TONNE, a third of a truck's leg, and the boundary's tonnes their own**
+  - L743 a city tonne burns less than a truck's whole leg and far less than a boundary haul's tonne: CITY_LITRES_A_TONNE is a third of Haulage's
+  - L754 ...and the haul's diesel is the boundary tonnes' at FUEL_LITRES_PER_TONNE and the city's on top, the boundary's count untouched by them
+  - L760 a city with no railway burns nothing on city tonnes
+- **L770 7. the weighing: a planner weighs a home-bought tonne at the steady quote x (its truck weight + the railway's quote x its rail weight)**
+  - L806 ...a received tonne of the ore is cheaper to plan for with the railway on the city's tonnes than with the trucks alone, the railway's quote being below 1
+  - L814 ...by exactly the steady quote x the rail weight x (1 - the railway's quote)
+- **L825 8. the save: the shares in force cross a save, and the reload bills the next month as the live city does**
+  - L837 the home and quay shares come back from the file to the bit, and the month's tonnes, bill and offer with them
+  - L842 ...the yard stands in the loaded city as it does in the live one, and the litres, which are not saved, are none until the next haul
+  - L855 the next haul bills the city's tonnes the same in the loaded city as in the live one, to the bit: every shipper's line
+  - L859 ...and the shares they strike for the month after are the same too, as are the litres burned
+- **L870 9. a real run: LongPlaytest's city, played with its advisor, counted month by month**
+  - L967 a home share is never above zero without a station or a spur to take it, and the quay share never above zero without a yard (at the haul that struck it or at...
 
 ## HouseholdCheck.java - 290 labelled assertions
 
@@ -26506,7 +26507,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L533 fixture: kinds with no berth cross the boundary too (their tonnes are never billed handling), and the plant buys ore at home as well
   - L561 EACH SHIPPER'S \"Port handling\" IS ITS SEA TONNES OF EACH KIND x THE QUOTE IT WAS BILLED AT, to the cent
   - L577 ...the tonnes billed are the shippers' and, drawn at the month's top, the builders' and the power plants' only, and those two lines are the remainder at the ...
-  - L586 FREIGHT BILLS THE SHIPPERS' LINES SUMMED: getHandlingBilled(), its \"Port handling billed\" part and the kinds' bills, to the cent
+  - L586 FREIGHT BILLS THE SHIPPERS' LINES SUMMED: getHandlingBilled(), its \"Port handling billed\" part and the kinds' bills, to the cent, the power plants' line am...
   - L590 ...on the tonnes the ports' own tally counted: the sea tonnes the division billed are the berths' tally of them
   - L594 A KIND WITH NO BERTH PAYS NO HANDLING: its tonnes billed and its bill are nothing, whatever crossed
   - L600 A TONNE BOUGHT AT HOME PAYS NO HANDLING: the plant's line is its landed and shipped tonnes only, and not those it bought at home as well
@@ -36055,47 +36056,47 @@ _(no printed sections or labelled assertions found)_
   - L282 ...and the band agrees with what the railway says it is carrying
   - L327 track laid and no trains bought yet carries nothing
   - L332 ...and the month after it has the trains, it carries
-  - L356 every dollar the railway billed is on a shipper's cost line
-  - L359 ...and every dollar its trucks billed (FR2), on the shippers' Haulage line
-  - L363 ...and the shippers' opened cost line still adds to the closed one
-  - L367 with the railway carrying, the lorry bill is billed at home, paid abroad and kept
-  - L391 the railway's fuel and its locomotives are both imports, and with the trucks they are all of them
-  - L409 ...and the Trade tab's goods name the fuel as the railway's, the trains as rolling stock
-  - L415 ...with every other good bought, the city's imports
-  - L420 ...and it bought the fleet its track needs
-  - L425 it is carrying what it built to carry
-  - L431 ...and the band moved for it
-- **L459 and the quote prices the track**
-  - L481 fixture: the city's freight has not outgrown the track it was sized to
-  - L485 a railway sized to its city bills about what the rule allows it
-  - L491 ...and is inside its own bounds while it does
-  - L509 four times the track it needs, and it cannot charge for it
-  - L518 ...so it pins at the lorries' price, which is its ceiling
-  - L522 ...and earns LESS on four times the capital
-  - L527 ...but never quotes below its floor, because freight needs profit
-- **L532 5. AND IT SURVIVES A RELOAD**
-- **L536 and what it was charging survives a reload**
-  - L560 the quote came back
-  - L567 ...and so did what it was carrying, stream by stream
-  - L573 ...and so did what it was allowed to bill, and what went abroad
-  - L589 a save from before them loads them as not known, not as nothing
-  - L594 ...and saving it again writes no guess for the next load to take as a figure
-  - L600 ...but with nothing billed at home, the whole lorry bill went abroad
-  - L605 ...and its locomotives came back with it
-  - L615 ...and its tonnes by kind, which the map's trains are counted from (0.8.2)
-  - L617 ...and the band the reloaded city quotes is the one it was saved with
-- **L622 6. THE MONTH'S TRADE ACROSS A SAVE (A1, 0.7.46)**
-- **L626 the month's trade across a save**
-  - L639 fixture: the railway hauled in the month the city was saved
-  - L644 a reloaded railway bills the month the live one bills
-- **L654 and a wagon set moved with the steel in it, the Locomotive Works' margin a set to the cent (0.7.120)**
-  - L655 a wagon set is the world's at 2,302.2: 2,400 less 120 t of fabricated steel at .665 and 20 t of machinery at .9
-  - L661 ...so the Locomotive Works makes of a set over the parts in it what it did, to the cent
-- **L665 7. ITS TONNES BY KIND, THE MAP'S TRAINS' (0.8.2, batch FR1)**
-- **L677 its tonnes by kind, the map's trains' (0.8.2)**
-  - L688 its tonnes by kind, both ways, come to the tonnes it hauled
-  - L691 ...and no kind rails more than crossed of it, either way
-  - L694 ...and having moved boxes, its freight station is drawn a container yard (TrainSchedule.boxesByRail())
+  - L358 every dollar the railway billed is on a shipper's cost line, the power plants' among them
+  - L361 ...and every dollar its trucks billed (FR2), on the shippers' Haulage line, the power plants' among them
+  - L365 ...and the shippers' opened cost line still adds to the closed one
+  - L369 with the railway carrying, the lorry bill is billed at home, paid abroad and kept
+  - L393 the railway's fuel and its locomotives are both imports, and with the trucks they are all of them
+  - L411 ...and the Trade tab's goods name the fuel as the railway's, the trains as rolling stock
+  - L417 ...with every other good bought, the city's imports
+  - L422 ...and it bought the fleet its track needs
+  - L427 it is carrying what it built to carry
+  - L433 ...and the band moved for it
+- **L461 and the quote prices the track**
+  - L483 fixture: the city's freight has not outgrown the track it was sized to
+  - L487 a railway sized to its city bills about what the rule allows it
+  - L493 ...and is inside its own bounds while it does
+  - L511 four times the track it needs, and it cannot charge for it
+  - L520 ...so it pins at the lorries' price, which is its ceiling
+  - L524 ...and earns LESS on four times the capital
+  - L529 ...but never quotes below its floor, because freight needs profit
+- **L534 5. AND IT SURVIVES A RELOAD**
+- **L538 and what it was charging survives a reload**
+  - L562 the quote came back
+  - L569 ...and so did what it was carrying, stream by stream
+  - L575 ...and so did what it was allowed to bill, and what went abroad
+  - L591 a save from before them loads them as not known, not as nothing
+  - L596 ...and saving it again writes no guess for the next load to take as a figure
+  - L602 ...but with nothing billed at home, the whole lorry bill went abroad
+  - L607 ...and its locomotives came back with it
+  - L617 ...and its tonnes by kind, which the map's trains are counted from (0.8.2)
+  - L619 ...and the band the reloaded city quotes is the one it was saved with
+- **L624 6. THE MONTH'S TRADE ACROSS A SAVE (A1, 0.7.46)**
+- **L628 the month's trade across a save**
+  - L641 fixture: the railway hauled in the month the city was saved
+  - L646 a reloaded railway bills the month the live one bills
+- **L656 and a wagon set moved with the steel in it, the Locomotive Works' margin a set to the cent (0.7.120)**
+  - L657 a wagon set is the world's at 2,302.2: 2,400 less 120 t of fabricated steel at .665 and 20 t of machinery at .9
+  - L663 ...so the Locomotive Works makes of a set over the parts in it what it did, to the cent
+- **L667 7. ITS TONNES BY KIND, THE MAP'S TRAINS' (0.8.2, batch FR1)**
+- **L679 its tonnes by kind, the map's trains' (0.8.2)**
+  - L690 its tonnes by kind, both ways, come to the tonnes it hauled
+  - L693 ...and no kind rails more than crossed of it, either way
+  - L696 ...and having moved boxes, its freight station is drawn a container yard (TrainSchedule.boxesByRail())
 
 ## RailDepotCheck.java - 77 labelled assertions
 

@@ -77,11 +77,25 @@ Two rows: PFR1 (`docs/queue/PW1-R-notes.md` section 4, the lows' item 4) and PWF
    has the trucks carry their capacity of it and no sector's, and the rest is hired from outside the city, billed to the
    plants as "Outside haulage" and paid abroad (`- utilities OutsideHaulage`, a TRADE line in the money audit, in the
    utility's imports and the trade table's services), as a plant short of carriers hires them; Haulage's carried never
-   passes its capacity. A city with no trucks bills the plants' legs wholly outside and the sectors nothing.
-5a. ★ The outside carriers charge the month's quote, the city's own scarcity priced in, not a world freight rate: the
-   plants pay a tonne the same trucked or hired, the shortage shows in the quote, and no new dial is needed. The
-   outside part is not Freight's revenue and not in Haulage's bill or carried; it is in `getOutsideTonnes()` and
-   `getOutsideBill()` for a screen later (the UX19 study covers the Freight page).
+   passes its capacity. A city with no trucks bills the plants' legs wholly outside and the sectors nothing: below the
+   whole horse form it hires no teams either, whether or not the plants have legs (`billMonth()` reads h as 0 when it has
+   no carriers of its own; REV-PFR1's second look, a: the first cut of the gate let the plants' legs bill every
+   shipper's teams part in a truckless city at h in (0, 1), and the city without plants' legs none).
+5a. ★ The outside carriers charge the month's quote, the city's own scarcity priced in, with no premium of their own and
+   not a world freight rate: the plants pay a tonne the same trucked or hired, the shortage shows in the quote, and no
+   new dial is needed. Real outside carriers are the spot market, which runs above contract rates while trucks are short
+   and meets or falls below them when there are enough: DAT's spot van rate led contract for seven months to January
+   2021, when contract overtook it with truck posts down 18% a year
+   (https://www.supplychaindive.com/news/inflection-contract-spot-rates-freight-trucking/594738/), and the two stood
+   equal at $2.85 a mile in September 2021
+   (https://www.fleetowner.com/news/article/21178893/truckload-rates-hit-record-high-in-september-as-holiday-shipping-comes-early).
+   The quote is that market's answer: in exactly the months the plants pass the trucks, the tightness is near 1 and the
+   quote walks toward allowed over capacity x up to `MAX_SCARCITY_MULTIPLE`. It never reads 0 in play: before a quote
+   is struck `getQuote()` is `estimate()`, a truck tonne's cost (its capital, diesel and drivers), and a struck quote
+   walks toward the fleet's running costs and return over its capacity (REV-PFR1's second look, b: "with a quote of 0 the
+   outside tonnes move free"; only a fleet with no costs would make it 0). The outside part is not Freight's revenue
+   and not in Haulage's bill or carried; it is in `getOutsideTonnes()` and `getOutsideBill()` for a screen later (the
+   UX19 study covers the Freight page).
 6. ★ The freight is its own line on the utility, not inside `getFuelBill()`: the fuel's lines on a page stay the
    fuel's, and the net income takes both.
 7. ★ No `SAVE_FORMAT` bump: an older save reads the freight paid and the plants' need as 0, which is what its build
@@ -184,20 +198,41 @@ REV-PFR1 gave SHIP on 0477fe583 with two follow-ups before the 80, both taken (c
   books the Haulage alone, and the audit's outside line is the abroad part and the month closes (5 checks).
   RED BY MUTATION (`firmFit = 1`, the cap removed, run and restored): 2 of 47 red, 40,523.811 t carried on 21,689.252 t
   of trucks, the plants billed 1.26686234 on Haulage against 0.678053108, and nothing outside against 18,834.559 t.
-- **Three harnesses that sum the shippers' lines** were red since PFR1 made the plants a shipper (not run in the picks
-  before; the dry run's ALL would have shown them): RailCheck's billed against charged, HomeRailCheck's relieved tonnes
-  and its lines against the rail revenue, and LandlordPortCheck's remainder and summed lines now count the utility's row.
-- Runs (laptop, batch-check, 02:36-03:40): HaulageCheck 142 OK, PlantFreightCheck 47, PowerPriceCheck, FreightViewCheck,
+- **Three harnesses that sum the shippers' lines were red, and I did not see it.** RailCheck, HomeRailCheck and
+  LandlordPortCheck were red on every PFR1 commit from ca056dd2e, where the plants became a shipper, through 2df53ef05
+  and 0477fe583, which went to review with them red, until 1e3e9c9e6. None was in my named picks: those named only the
+  harnesses I had restated, and I did not search the tree for other sums over the shippers' lines. They were found by
+  running RailCheck for P2's balance of payments. The dry run's ALL would have stopped the gate on them. Restated to the
+  law: RailCheck's billed against charged, HomeRailCheck's relieved tonnes and its lines against the rail revenue, and
+  LandlordPortCheck's remainder and summed lines now count the utility's row. Each asserts the plants' part above 0 in
+  its fixture, so the footing cannot pass on an empty line (REV-PFR1's second look, c).
+- Runs (laptop, batch-check, 02:36-03:05): HaulageCheck 142 OK, PlantFreightCheck 47, PowerPriceCheck, FreightViewCheck,
   Forms1900Check (the horse form and the new early return), ForeignCheck, RailCheck, HomeRailCheck, QuayRailCheck,
-  IslandRailCheck, PortCheck, LandlordPortCheck green.
+  IslandRailCheck, PortCheck, LandlordPortCheck green. Mailed "PFR1 mends at b673f82ff" 03:09.
+
+REV-PFR1 gave SHIP on the cap (03:14) with three P3s, no further look needed, all done:
+
+- **a, the early return** (call 5): `billMonth()` reads h as 0 when the city has no carriers of its own (no trucks, below
+  the whole horse form), so the plants' legs go outside and no sector's teams part is billed either way. HaulageCheck,
+  after the near-empty fleet: no trucks at h = .5, the plants' legs there; carried 0, the bill 0, the sectors and the
+  plants' Haulage line 0, and all 247.071 t outside at the quote (0.310721k).
+- **b, the outside price** (call 5a): named as a call, with DAT's spot-against-contract record; not queued.
+- **c, the footings**: each asserts the plants' part above 0 in its fixture. RailCheck: the plants' rail line 1.2547k
+  of 258.08k, their Haulage 0.0302k of 0.40k. LandlordPortCheck: 0.067927k of the builders' and plants' 0.427733k
+  remainder; 0.0679k of 29.3277k summed. HomeRailCheck: the plants' rail line in all four months (1.630852k,
+  1.493333k, 0.005059k, 0.007264k); the relieved tonnes with the yard, the plants' 66.0 t. In the depot city the plants
+  relieve nothing: they bought no coal at home (it lands by sea, which no yard relieves there), so the line asserts the
+  plants' part above 0 wherever they have any and 0 bought at home where they have none.
+- Runs (laptop, batch-check, 03:20-03:50): HaulageCheck 143 OK, RailCheck, QuayRailCheck, IslandRailCheck, HomeRailCheck,
+  LandlordPortCheck, Forms1900Check, PlantFreightCheck 47 green.
 
 ## Where it stands
 
 Mends at 2df53ef05 mailed 2026-12-03 01:33; REV-PFR1 found no defect to hold the gate (01:45) and asked items 2-5,
-mended at 0477fe583; REV-PFR1 gave SHIP on it with P3 and P2 to ride before the 80, both taken (the cap, a new money
-path). Next: mail "PFR1 mends at <commit>"; REV-PFR1 takes a short look at P2, and its SHIP is the go for the 80
-(merge origin/main first; the box against docs/ensemble/0.9.255.md; docs/ensemble/PFR1.md and the "Named run" from it);
-then "PFR1 dry run?" (pick ALL); then drop the marker and mail ready.
+mended at 0477fe583; SHIP on it with P3 and P2, both taken, mailed at b673f82ff (03:09); SHIP on the cap
+(03:14) with three P3s, done here. Next: mail "PFR1 80?" and wait for the go (the box is crowded: probably late
+morning); then merge origin/main, the 80 on the box against docs/ensemble/0.9.255.md, docs/ensemble/PFR1.md and the
+"Named run" from it; then "PFR1 dry run?" (pick ALL); then drop the marker and mail ready.
 
 ## For the manual
 

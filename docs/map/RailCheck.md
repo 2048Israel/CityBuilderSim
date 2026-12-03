@@ -1,4 +1,4 @@
-# RailCheck.java - 820 lines · 9 methods · 0 constants · harnesses
+# RailCheck.java - 822 lines · 9 methods · 0 constants · harnesses
 
 `ham/citybuildersim/RailCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -50,9 +50,9 @@
 | 115 | · 2. THE TWO HALVES ADD UP |
 | 181 | · 3. THE LAND, THE ROAD AND THE CATALOGUE |
 | 252 | · 4. THE SECTOR, IN A CITY |
-| 532 | · 5. AND IT SURVIVES A RELOAD |
-| 622 | · 6. THE MONTH'S TRADE ACROSS A SAVE (A1, 0.7.46) |
-| 665 | · 7. ITS TONNES BY KIND, THE MAP'S TRAINS' (0.8.2, batch FR1) |
+| 534 | · 5. AND IT SURVIVES A RELOAD |
+| 624 | · 6. THE MONTH'S TRADE ACROSS A SAVE (A1, 0.7.46) |
+| 667 | · 7. ITS TONNES BY KIND, THE MAP'S TRAINS' (0.8.2, batch FR1) |
 
 ## Fields (state)
 
@@ -64,14 +64,14 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 43 | 778 | **type** `public class RailCheck` | The railway: what it charges, who pays it, and what it does to the band. |
+| 43 | 780 | **type** `public class RailCheck` | The railway: what it charges, who pays it, and what it does to the band. |
 | 47 | 7 | `static void quietly(Runnable r)` |  |
 | 55 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 60 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 66 | 3 | `static boolean same(double a, double b)` | Bitwise, not near. |
 | 70 | 3 | `static boolean near(double a, double b, double tol)` |  |
-| 74 | 630 | `public static void main(String[] args)` |  |
-| 706 | 67 | `static void prepareTradeTown(Game game, java.util.function.Consumer<Game> setup)` | The m37 steel town, with real wires before its months and an optional wires counterfactual. |
-| 783 | 15 | `static void lay(Game game, String name, int count)` | Track, handed to the city rather than waited for. |
-| 804 | 16 | `static boolean allInputsAddUp(Game game)` | The goods bought, plus the services named, come to the input line - for every sector, every month. |
+| 74 | 632 | `public static void main(String[] args)` |  |
+| 708 | 67 | `static void prepareTradeTown(Game game, java.util.function.Consumer<Game> setup)` | The m37 steel town, with real wires before its months and an optional wires counterfactual. |
+| 785 | 15 | `static void lay(Game game, String name, int count)` | Track, handed to the city rather than waited for. |
+| 806 | 16 | `static boolean allInputsAddUp(Game game)` | The goods bought, plus the services named, come to the input line - for every sector, every month. |
 
