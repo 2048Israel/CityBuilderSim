@@ -4,6 +4,7 @@ import ham.citybuildersim.Founding;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.GameFiles;
 import ham.citybuildersim.GamePrefs;
+import ham.citybuildersim.GapFunding;
 import ham.citybuildersim.LongPlaytest;
 import ham.citybuildersim.MiniMapFrame;
 import ham.citybuildersim.Sector;
@@ -115,9 +116,14 @@ public final class PagePictures {
         for (String t : new String[] {"Sites", "Timeline", "Demolish"}) {
             out.add(new Page("construction-" + slug(t), () -> { ui.pressRail("build"); ui.constructionScreen.showTab(t); }));
         }
+        // (UX16) Build's funding page for a run the town is short for, at the default terms, and with the bond's dropdown unfolded on the bond at 10 years and the bill moved to 12 months.
+        out.add(new Page("build-funding", () -> buildFunding(ui, g, GapFunding.defaultTerm(GapFunding.Way.BILL), GapFunding.defaultTerm(GapFunding.Way.BOND), null)));
+        out.add(new Page("build-funding-term", () -> buildFunding(ui, g, 12, 10, GapFunding.Way.BOND)));
         out.add(new Page("land", () -> ui.pressRail("land")));
         // The funding page for the best five (the office itself where the city can pay them) and the page for when the city fell short (UX9).
         out.add(new Page("land-funding", () -> { ui.pressRail("land"); ui.landScreen.showLandFunding(g.nextLandParcels(5)); }));
+        // (UX16) ...and the same page for plots the town is short for, the bond's dropdown unfolded on the bond at 10 years and the bill moved to 12 months.
+        out.add(new Page("land-funding-term", () -> landFunding(ui, g, 12, 10, GapFunding.Way.BOND)));
         out.add(new Page("land-short", () -> { ui.pressRail("land"); ui.landScreen.showFellShort("bond", 2, 5); }));
         out.add(new Page("people", () -> ui.pressRail("population")));
         out.add(new Page("people-household", () -> { ui.pressRail("population"); ui.peopleScreen.showHouseholdMenu(); }));
@@ -229,6 +235,57 @@ public final class PagePictures {
         ham.citybuildersim.Debt longest = null;
         for (ham.citybuildersim.Debt d : g.getDebtManager().getDebt()) if (longest == null || d.getMaturityMonth() > longest.getMaturityMonth()) longest = d;
         return longest;
+    }
+
+    /**
+     * The land office's funding page for the best plots the city's cash does not cover (UX16), quoted at the terms asked and with the dropdown of
+     * `open` unfolded (null for none). The cash is not set from here: from five plots the count grows one at a time until the page would open
+     * (the cash is short of them), so the page is the one a short purchase opens. The page is opened once, from the office, which starts it at
+     * today's terms, and drawn again as it stands with the terms set.
+     */
+    private static void landFunding(UserInterface ui, Game g, int billMonths, int bondYears, GapFunding.Way open) {
+        ui.pressRail("land");
+        List<Integer> ids = g.nextLandParcels(5);
+        for (int n = 6; !g.landNeedsFunding(ids) && ids.size() == n - 1 && n <= 60; n++) ids = g.nextLandParcels(n);
+        System.out.println("land funding: " + ids.size() + " plots, short by " + g.landCashGap(ids) + " (cash " + g.getCash() + ")");
+        ui.landScreen.showLandFunding(ids);
+        ui.landScreen.landBillMonths = billMonths;
+        ui.landScreen.landBondYears = bondYears;
+        ui.landScreen.landTermOpen = open;
+        ui.landScreen.showLandFunding(ids);
+    }
+
+    /**
+     * Build's funding page for a run of homes the city's cash does not cover (UX16), quoted at the terms asked and with the dropdown of
+     * `open` unfolded (null for none). The city's cash is not set from here: for each home in turn the count starts at twice the cash over
+     * what one costs and is cut by a quarter at a time until the page would open (ground for so many); the first home whose run is then short
+     * of cash is the one pictured, so the page is the one a short order opens.
+     */
+    private static void buildFunding(UserInterface ui, Game g, int billMonths, int bondYears, GapFunding.Way open) {
+        ui.pressRail("build");
+        for (String name : new String[] {"House", "Duplex", "Terrace", "Compact house", "Large house", "Large apartment block", "Mixed mid-rise", "Studio Apartments"}) {
+            ham.citybuildersim.BuildingsTemplate t = g.getBuildingManager().getTemplateByName(name);
+            if (t == null) continue;
+            double one = Math.max(1, g.buildRunInvoice(BuildScreen.runOf(t, 1)));
+            long n = Math.max(2, (long) Math.ceil(2 * Math.max(0, g.getCash()) / one));
+            BuildScreen.RunWords w = ui.buildScreen.runWords(BuildScreen.runOf(t, n));
+            while (w.funded().isEmpty() && n > 1) {
+                n -= Math.max(1, n / 4);
+                w = ui.buildScreen.runWords(BuildScreen.runOf(t, n));
+            }
+            if (w.funded().isEmpty() || !(w.gap() > 0)) continue;
+            ham.citybuildersim.BuildAdvice.Category cat = ham.citybuildersim.BuildAdvice.categoryOf(t);
+            BuildScreen.RunFrom from = new BuildScreen.RunFrom(cat == null ? ham.citybuildersim.BuildAdvice.OVERVIEW : cat.name(),
+                    cat == null ? java.util.EnumSet.noneOf(ham.citybuildersim.BuildingType.class) : cat.types(), true);
+            ui.buildScreen.startFunding();
+            ui.buildScreen.fundBillMonths = billMonths;
+            ui.buildScreen.fundBondYears = bondYears;
+            ui.buildScreen.fundTermOpen = open;
+            System.out.println("build funding: " + BuildScreen.runNames(w.funded()) + ", short by " + w.shortBy() + " (cash " + g.getCash() + ")");
+            ui.buildScreen.showBuildFunding(BuildScreen.runOf(t, n), from);
+            return;
+        }
+        System.out.println("build funding: no home the city's cash does not cover could be ordered (cash " + g.getCash() + ")");
     }
 
     /** The borrow screen at its opening choices, nothing asked and More folded. */
