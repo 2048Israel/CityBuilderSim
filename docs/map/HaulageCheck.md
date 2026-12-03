@@ -1,4 +1,4 @@
-# HaulageCheck.java - 1,784 lines · 48 methods · 4 constants · harnesses
+# HaulageCheck.java - 1,801 lines · 48 methods · 4 constants · harnesses
 
 `ham/citybuildersim/HaulageCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      left; a sector that asked nothing at the haul is dealt a whole 1, and
 > ... (11 more lines in the source)
 
-**Uses:** [Good](Good.md) (158), [Sector](Sector.md) (77), [Game](Game.md) (55), [Haulage](Haulage.md) (50), [Freight](Freight.md) (33), [ProcessingSector](ProcessingSector.md) (24), [JobType](JobType.md) (22), [GameFiles](GameFiles.md) (20), [Sectors](Sectors.md) (19), [Trade](Trade.md) (15), [Traffic](Traffic.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (8), [BuildingManager](BuildingManager.md) (5), [Mining](Mining.md) (5), [BusinessInvestment](BusinessInvestment.md) (5), [SpreadPlanner](SpreadPlanner.md) (4), [Founding](Founding.md) (3), [HeavyIndustry](HeavyIndustry.md) (2), [InfrastructureManager](InfrastructureManager.md) (1), [Resource](Resource.md) (1), [SubstationCheck](SubstationCheck.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [Ports](Ports.md) (1), [BuildingType](BuildingType.md) (1), [Markets](Markets.md) (1)
+**Uses:** [Good](Good.md) (158), [Sector](Sector.md) (77), [Game](Game.md) (55), [Haulage](Haulage.md) (53), [Freight](Freight.md) (33), [ProcessingSector](ProcessingSector.md) (24), [JobType](JobType.md) (22), [GameFiles](GameFiles.md) (20), [Sectors](Sectors.md) (19), [Trade](Trade.md) (17), [Traffic](Traffic.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (8), [BuildingManager](BuildingManager.md) (5), [Mining](Mining.md) (5), [BusinessInvestment](BusinessInvestment.md) (5), [SpreadPlanner](SpreadPlanner.md) (4), [Founding](Founding.md) (3), [HeavyIndustry](HeavyIndustry.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [InfrastructureManager](InfrastructureManager.md) (1), [Resource](Resource.md) (1), [SubstationCheck](SubstationCheck.md) (1), [Ports](Ports.md) (1), [BuildingType](BuildingType.md) (1), [Markets](Markets.md) (1)
 
 **Used by (9):** [EquipmentCheck](EquipmentCheck.md), [Forms1900Check](Forms1900Check.md), [FreightViewCheck](FreightViewCheck.md), [HomeRailCheck](HomeRailCheck.md), [IslandRailCheck](IslandRailCheck.md), [LandlordPortCheck](LandlordPortCheck.md), [RailDepotCheck](RailDepotCheck.md), [TradeBandCheck](TradeBandCheck.md), [TruckRouteCheck](TruckRouteCheck.md)
 
@@ -75,16 +75,16 @@
 | 132 | THE FIXTURES |
 | 515 | · 3. EACH LEG ONCE - and A RELOAD, on the same city |
 | 626 | · · the reload |
-| 724 | 1. THE SLOT |
-| 757 | 2. TRUCKS |
-| 804 | 5. VANS FOR GOODS |
-| 832 | 6. THE FREIGHT FACTOR |
-| 936 | 7. THE FLEET and 8. THE PRICE |
-| 1051 | · 8. THE PRICE |
-| 1137 | 4. THE SIDING |
-| 1223 | 9. THE DEPOT |
-| 1340 | 10. THE WEIGHING |
-| 1458 | 11. THE DEAL (FR8) |
+| 734 | 1. THE SLOT |
+| 767 | 2. TRUCKS |
+| 814 | 5. VANS FOR GOODS |
+| 842 | 6. THE FREIGHT FACTOR |
+| 949 | 7. THE FLEET and 8. THE PRICE |
+| 1064 | · 8. THE PRICE |
+| 1150 | 4. THE SIDING |
+| 1236 | 9. THE DEPOT |
+| 1353 | 10. THE WEIGHING |
+| 1471 | 11. THE DEAL (FR8) |
 
 ## Constants
 
@@ -104,28 +104,28 @@
 | 222 | `double tonnes, capacity, quote, share, fit` |  |
 | 228 | `final double[] rail` | THE POWER PLANTS' FUEL (PFR1), a shipper beside the sectors with no Sector of its own: the shares the cargo moves at (the weights of its row's legs, read again after a month, whose top draws the row anew), its legs as... |
 | 229 | `double home, quay, plants, plantsOwn, sectorTonnes` |  |
-| 302 | `static String worstWhere` | Where the last compare() found its worst miss: the sector, what it was billed, what the brief says. |
-| 305 | `static double topOfMonth` | What the builders' repair imports added to their line over the rows the prediction saw (positive), over every compare() so far. |
-| 1468 | `final GameFiles files` |  |
-| 1469 | `final Game game` |  |
-| 1470 | `final Freight fr` |  |
-| 1471 | `final Haulage h` |  |
-| 1472 | `final Map<String, Double> standing` |  |
-| 1474 | `double plants` | The power plants' standing demand (PFR1), under Trade.CITY in the deal and apart from `standing`, which is the sectors': in `standingTotal` all the same. |
-| 1475 | `double standingTotal` |  |
+| 303 | `static String worstWhere` | Where the last compare() found its worst miss: the sector, what it was billed, what the brief says. |
+| 306 | `static double topOfMonth` | What the builders' repair imports added to their line over the rows the prediction saw (positive), over every compare() so far. |
+| 1481 | `final GameFiles files` |  |
+| 1482 | `final Game game` |  |
+| 1483 | `final Freight fr` |  |
+| 1484 | `final Haulage h` |  |
+| 1485 | `final Map<String, Double> standing` |  |
+| 1487 | `double plants` | The power plants' standing demand (PFR1), under Trade.CITY in the deal and apart from `standing`, which is the sectors': in `standingTotal` all the same. |
+| 1488 | `double standingTotal` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 89 | 1696 | **type** `public class HaulageCheck` | Freight's trucks, held to FR2's brief: the city leg of every bulk tonne is billed once, by Haulage, at a quote the trucks' own books set, and the vans carry goods and nothing else. |
+| 89 | 1713 | **type** `public class HaulageCheck` | Freight's trucks, held to FR2's brief: the city leg of every bulk tonne is billed once, by Haulage, at a quote the trucks' own books set, and the vans carry goods and nothing else. |
 | 93 | 5 | `static void quietly(Runnable r)` |  |
 | 99 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 104 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 110 | 3 | `static boolean same(double a, double b)` | Bitwise, not near. |
 | 114 | 3 | `static boolean near(double a, double b, double tol)` |  |
 
-### THE FIXTURES (lines 132-723)
+### THE FIXTURES (lines 132-733)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -140,12 +140,12 @@
 | 220 | 16 | **type** `static final class Pred` | The month about to be billed, worked out from the model's own getters before the haul runs. |
 | 232 | 1 | `double f(Sector s)` _(in HaulageCheck.Pred)_ | The share of its legs the sector is billed at: its own share in force, scaled to the trucks' capacity. |
 | 234 | 1 | `double bill(Sector s)` _(in HaulageCheck.Pred)_ |  |
-| 244 | 39 | `static Pred predict(Game game)` | What the next haul bills, from the rows the month just run left: each sector's legs (Haulage.legTonnes at the railway's share of each good in force), at the share its own industry was dealt (FR8) and, the sectors' car... |
-| 285 | 1 | `static UtilitiesHandler.FuelRow plants(Game game)` | The utility's fuel row (PFR1): the power plants as a shipper, whose legs the haul bills beside the sectors' and whose key in the deal is Trade.CITY. |
-| 288 | 3 | `static double plantsLine(Game game, String what)` | What the haul billed the power plants' fuel under one name (PFR1): "Haulage", "Rail freight" or "Port handling", city money, the month's. |
-| 293 | 5 | `static double plantsLegs(Game game, Pred p)` | The legs of the plants' fuel row as it stands, good by good, at the shares a prediction read (PFR1): what the haul bills them, once the month has drawn the row. |
-| 299 | 1 | `static double line(Sector s)` |  |
-| 316 | 54 | `static double[] compare(Game game, Pred p)` | Every sector's "Haulage" line against the prediction. |
+| 244 | 40 | `static Pred predict(Game game)` | What the next haul bills, from the rows the month just run left: each sector's legs (Haulage.legTonnes at the railway's share of each good in force), at the share its own industry was dealt (FR8) and, the sectors' car... |
+| 286 | 1 | `static UtilitiesHandler.FuelRow plants(Game game)` | The utility's fuel row (PFR1): the power plants as a shipper, whose legs the haul bills beside the sectors' and whose key in the deal is Trade.CITY. |
+| 289 | 3 | `static double plantsLine(Game game, String what)` | What the haul billed the power plants' fuel under one name (PFR1): "Haulage", "Rail freight" or "Port handling", city money, the month's. |
+| 294 | 5 | `static double plantsLegs(Game game, Pred p)` | The legs of the plants' fuel row as it stands, good by good, at the shares a prediction read (PFR1): what the haul bills them, once the month has drawn the row. |
+| 300 | 1 | `static double line(Sector s)` |  |
+| 317 | 53 | `static double[] compare(Game game, Pred p)` | Every sector's "Haulage" line against the prediction. |
 | 375 | 13 | `static String dealtUnlike(Game live, Game back)` | What differs between two cities' deals (FR8), to the bit: each sector's share and standing demand, the newest share, the standing share. |
 | 389 | 6 | `static double sum(Game game)` |  |
 | 397 | 9 | `static double goodsTonnes(Sector s)` | The GOODS tonnes a sector's standing plant moves, in and out, worked out from its capacities (no captive good in these cities). |
@@ -157,66 +157,66 @@
 | 471 | 16 | `static double nameplate(Game game, boolean railed)` | The city-leg tonnes the plant standing asks for at nameplate, from the brief's weights (the FR2 review): every sector's but Freight's BULK inputs at capacity x tpu x (1 - RELIEF x rail x import share), plus its BULK o... |
 | 493 | 10 | `static double plantsNeed(Game game, boolean railed)` | ...AND THE POWER PLANTS' FUEL (PFR1), a shipper with no works, in the need beside the sectors': NOT at nameplate (a plant's dispatch reads no truck, and a peaker's nameplate would buy trucks for fuel it never burns) b... |
 | 505 | 4 | `static void strike(Game game, double fleet)` | The trucks set to `fleet` and a haul run by hand: the share is struck then, over the fleet held at its start (Haulage.getShare()). |
-| 510 | 213 | `public static void main(String[] args)` |  |
+| 510 | 223 | `public static void main(String[] args)` |  |
 
-### 1. THE SLOT (lines 724-756)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 728 | 28 | `static void slot()` |  |
-
-### 2. TRUCKS (lines 757-803)
+### 1. THE SLOT (lines 734-766)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 761 | 42 | `static void trucks()` |  |
+| 738 | 28 | `static void slot()` |  |
 
-### 5. VANS FOR GOODS (lines 804-831)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 808 | 23 | `static void vans(Game a)` |  |
-
-### 6. THE FREIGHT FACTOR (lines 832-935)
+### 2. TRUCKS (lines 767-813)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 836 | 99 | `static void factor(Game a)` |  |
+| 771 | 42 | `static void trucks()` |  |
 
-### 7. THE FLEET and 8. THE PRICE (lines 936-1136)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 940 | 167 | `static void fleetAndPrice()` |  |
-| 1109 | 27 | `static void seeding()` | The first fleet is given once, at the nameplate need, free; a city that is known to have run out is not given another. |
-
-### 4. THE SIDING (lines 1137-1222)
+### 5. VANS FOR GOODS (lines 814-841)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1141 | 81 | `static void siding()` |  |
+| 818 | 23 | `static void vans(Game a)` |  |
 
-### 9. THE DEPOT (lines 1223-1339)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1227 | 112 | `static void depot()` |  |
-
-### 10. THE WEIGHING (lines 1340-1457)
+### 6. THE FREIGHT FACTOR (lines 842-948)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1344 | 113 | `static void weighing()` |  |
+| 846 | 102 | `static void factor(Game a)` |  |
 
-### 11. THE DEAL (FR8) (lines 1458-1784)
+### 7. THE FLEET and 8. THE PRICE (lines 949-1149)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1467 | 48 | **type** `static final class Town` | A played city whose trucks suffice, every sector with legs dealt a literal 1 and its standing demand noted: the town whose fleet is full, before anything lands. |
-| 1477 | 1 | `Town(String label)` _(in HaulageCheck.Town)_ |  |
-| 1485 | 1 | `Town(String label, boolean bakery)` _(in HaulageCheck.Town)_ | ...with `bakery` an Industrial Bakery handed to the city before its first month (WN3, the world market): the sector with legs the deal's save section counts a fourth of. |
-| 1492 | 22 | `Town(String label, boolean bakery, String held)` _(in HaulageCheck.Town)_ | ...with `held` a sector held out of the planner's hands through the sixteen months (CU2), so it stands no works at the haul. |
-| 1517 | 8 | `static boolean land(Game g, String building, int count)` | `count` more of a building, handed to the city finished and paid for from a fixture's cash (as base() builds its plant); whether it stood. |
-| 1527 | 5 | `static double trucksFor(double tonnes)` | The trucks that carry `tonnes` a month, and not an ulp short of it. |
-| 1533 | 251 | `static void deal()` |  |
+| 953 | 167 | `static void fleetAndPrice()` |  |
+| 1122 | 27 | `static void seeding()` | The first fleet is given once, at the nameplate need, free; a city that is known to have run out is not given another. |
+
+### 4. THE SIDING (lines 1150-1235)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1154 | 81 | `static void siding()` |  |
+
+### 9. THE DEPOT (lines 1236-1352)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1240 | 112 | `static void depot()` |  |
+
+### 10. THE WEIGHING (lines 1353-1470)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1357 | 113 | `static void weighing()` |  |
+
+### 11. THE DEAL (FR8) (lines 1471-1801)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1480 | 48 | **type** `static final class Town` | A played city whose trucks suffice, every sector with legs dealt a literal 1 and its standing demand noted: the town whose fleet is full, before anything lands. |
+| 1490 | 1 | `Town(String label)` _(in HaulageCheck.Town)_ |  |
+| 1498 | 1 | `Town(String label, boolean bakery)` _(in HaulageCheck.Town)_ | ...with `bakery` an Industrial Bakery handed to the city before its first month (WN3, the world market): the sector with legs the deal's save section counts a fourth of. |
+| 1505 | 22 | `Town(String label, boolean bakery, String held)` _(in HaulageCheck.Town)_ | ...with `held` a sector held out of the planner's hands through the sixteen months (CU2), so it stands no works at the haul. |
+| 1530 | 8 | `static boolean land(Game g, String building, int count)` | `count` more of a building, handed to the city finished and paid for from a fixture's cash (as base() builds its plant); whether it stood. |
+| 1540 | 5 | `static double trucksFor(double tonnes)` | The trucks that carry `tonnes` a month, and not an ulp short of it. |
+| 1546 | 255 | `static void deal()` |  |
 

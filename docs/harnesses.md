@@ -2,7 +2,7 @@
 
 Generated 2026-12-03 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**295 harness files, 36,176 labelled assertions.** AllChecks runs 295 of them.
+**295 harness files, 36,187 labelled assertions.** AllChecks runs 295 of them.
 
 ## Which harnesses read which class
 
@@ -394,7 +394,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [ShadowBasket](map/ShadowBasket.md) | **none** |
 | [SheetTable](map/SheetTable.md) | **none** |
 | [ShipShapes](map/ShipShapes.md) | PortCheck |
-| [Shipper](map/Shipper.md) | FreightViewCheck |
+| [Shipper](map/Shipper.md) | FreightViewCheck, PlantFreightCheck |
 | [ShortTermTBill](map/ShortTermTBill.md) | AuctionCheck, BankCheck, BankRulesCheck, CentralBankCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, GovernmentViewCheck, LongPlaytest, RestructureCheck, TreasuryCheck |
 | [Sickness](map/Sickness.md) | CausesOfDeathCheck, LongPlaytest, MedicineCheck, ModernRowsCheck, PopulationCheck, ReadPathCheck, ScaleCheck, SicknessCheck |
 | [SignFont](map/SignFont.md) | MoneySignCheck |
@@ -17703,7 +17703,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L341 the two look at their ground in the same months, HORIZON apart
   - L343 ...and end alike: the month, the cash, the ground owned and built on
 
-## HaulageCheck.java - 136 labelled assertions
+## HaulageCheck.java - 138 labelled assertions
 
 > Freight's trucks, held to FR2's brief: the city leg of every bulk tonne is
 > billed once, by Haulage, at a quote the trucks' own books set, and the vans
@@ -17733,147 +17733,149 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L626 the reload**
   - L646 the loaded city carries the month's units bought at home, landed and shipped: its legs are the live city's
   - L650 ...and the power plants' part (PFR1): the live city's row holds legs, the loaded city's is empty, and the need and the share dealt the plants are saved
-  - L663 the loaded city has the live city's leg price, which the shares the city struck at its last haul weigh
-  - L666 ...so the plant standing asks the same city leg of both before the first haul after the load
-  - L671 ...and it has dealt its sectors what the live city has, to the bit: each one's share and standing demand, the newest and the standing share
-  - L684 the next haul bills every sector the same \"Haulage\" line as the live city's, to the bit
-  - L702 ...and prices, carries and fleets alike: quote, tonnes, carried, capacity, allowed, need, share, trucks, and each sector's deal
-- **L729 1. the slot: Freight is key 12, and the registry is the keys**
-  - L733 the twelfth key (position 12, index
-  - L742 ...no key is called \"Rail\" any more, and none is twice in the list
-  - L746 the registry has as many sectors as there are keys, each in its key's place
-  - L748 the twelfth sector is the Freight, found by index, by key and by accessor
-  - L752 ...a Freight with a Haulage division of its own, and no fleet in a city that has not yet moved a tonne
-- **L762 2. TRUCKS: the world sells them and never buys, 15 t of tare, one plant makes them**
-  - L763 the world sells a truck at a price: it is importable, at a finite world import price
-  - L766 ...and never buys one: no world export price, and not exportable
-  - L769 a truck weighs 40 t gross less a full load: tonnesPerUnit() is 15
-  - L772 ...it drives in on its own wheels: the goods stream, a general cargo, a freight of 6.25% of its price
-  - L790 exactly one building in the catalogue makes trucks: the Heavy Truck Plant, Automotive's
-  - L794 ...and exactly one keeps them: the Truck Depot, Freight's, with room for trucks and posts for their drivers
-  - L801 ...and no building burns trucks as a feed: they are a fleet, bought by Freight alone
-- **L809 5. vans for goods: bulk keeps none, goods keep TONNES_PER_VAN**
-  - L813 a works whose tonnes are all bulk (Iron & Steel's pelletising plant) keeps no vans, to the bit
-  - L818 a mine's ore is bulk and its diesel is goods: it keeps vans for the diesel alone
-  - L823 a sector with goods keeps its goods' tonnes over TONNES_PER_VAN, and its bulk (the grain) is not among them
-  - L827 ...and Freight itself, the fleet's owner, moves no goods and keeps no vans: the trucks do not haul themselves
-- **L837 6. the freight factor: MIN_VAN_RATE + (1 - MIN_VAN_RATE) x the trucks' share, a literal 1 when they suffice**
-  - L841 fixture: the plant and the shop have bulk to move, the office has none
-  - L848 fixture: Haulage has a nameplate need to read the share against, and strikes the same one at every haul by hand
-  - L850 fixture: the power plants' fuel is a part of that need (PFR1): the check's own term for it is positive and is Haulage.plantsNeed(), to 1e-9
-  - L857 the share is the fleet held at the haul x TONNES_A_TRUCK_MONTH over the need (capacity / need), struck at that haul
-  - L863 a bulk sector's haulage ratio is MIN_VAN_RATE + (1 - MIN_VAN_RATE) x its own share, the one its industry was dealt
-  - L866 ...and its freight ratio is the lesser of its vans' ratio and that: the plant keeps no vans, so it is the trucks'
-  - L871 ...and it is the fifth factor of the operating rate
-  - L878 ...and holds for the month: the trucks moving between two hauls do not move the share or the sectors' ratio
-  - L884 with no trucks at all a bulk sector is slowed to the floor, not stopped
-  - L888 ...a tenth short of the need it runs just below one
-  - L893 ...trucks exactly at the need: the share is a literal 1 and so is the ratio, and the freight ratio
-  - L896 ...and the operating rate is then the other four factors times a literal one, to the bit
-  - L901 ...and trucks past the need earn no bonus: still a literal 1
-  - L906 a sector with no bulk legs reads a literal 1 whatever the share, and so does Freight itself
-  - L913 fixture: the shop keeps vans for its goods and its grain goes by truck
-  - L917 a shop short of vans and a little short of trucks runs at its vans' ratio, the lesser
-  - L928 ...with vans to spare and the trucks half short it runs at the trucks' ratio, the lesser
-- **L941 7. the fleet: the bid, the wear, the seeding once, the bill never past the trucks**
-  - L954 the need a haul strikes is the plant standing at nameplate: getNeed() is nameplateNeed(), the brief's weighted sum
-  - L957 ...and the power plants' fuel is a part of it (PFR1): the fuel the struck book burned at the leg a received tonne weighs, positive, and Haulage.plantsNeed()
-  - L960 ...and not last month's legs: the legs billed are what the plant ran, the need what it stands for
-  - L979 the bid is min(asked - have, asked / FLEET_DELIVERY_MONTHS) trucks, asked the need and the works on site's,
-  - L984 ...a fleet of none asks for an eighth of what it is asked, not all of it (a fleet is built up, not conjured)
-  - L987 ...and a fleet of exactly what it is asked asks for nothing, a literal zero
-  - L992 fixture: the city has legs to haul, so a haul runs its whole month
-  - L1010 a month's wear is a truck's life's share of the trucks in the depots' room, and STREET_WEAR times that past it
-  - L1016 ...past the room the wear exceeds a depot-kept fleet's by exactly the tenth on the trucks past it
-  - L1027 when the legs exceed the trucks the bill is the trucks' capacity at the quote, not the legs'
-  - L1037 ...and when the trucks have room to spare the bill is the legs' alone, below the capacity's
-  - L1045 ...and with the trucks half the need, never past what they carry
-- **L1051 8. THE PRICE**
-- **L1055 8. the price: the quote walks REPRICE_SPEED toward allowed over what the trucks could carry, at the scarcity**
-  - L1059 fixture: a quote is known and no depot stands, so every truck is on the street
-  - L1068 with the trucks at half the need the tightness is .5 and the scarcity is 1 + .5 x (MAX_SCARCITY_MULTIPLE - 1)
-  - L1073 ...the power plants' fuel is a part of the need the half fleet is half of (PFR1): positive, and Haulage.plantsNeed()
-  - L1076 ...and the quote is the old one plus REPRICE_SPEED of the way to allowed / capacity x scarcity
-  - L1088 with trucks to spare the tightness is nought and the scarcity a plain one
-  - L1091 ...the quote walks toward allowed over what the trucks COULD carry, not what they did
-  - L1094 ...a fleet with idle trucks does not price its few tonnes at its whole cost
-  - L1103 ...and trucks almost none are the dearest: tightness near one, the scarcity near MAX_SCARCITY_MULTIPLE
-  - L1113 before any month there is no fleet and nothing to bid for
-  - L1118 the first haul seeds the fleet at the need, for nothing (a city with a plant standing has a need from its first month)
-  - L1132 a fleet already known, with no trucks and no money, is not handed one: the seeding happens once
-- **L1142 4. the siding: a railed share of the imports relieves RAIL_ROAD_RELIEF of their truck tonnes; the sea relieves none**
-  - L1153 fixture: the played city offers more than two spurs' sidings of bulk, so a spur count leaves the bulk past its sidings
-  - L1160 fixture: the railway carries a share of the bulk stream, strictly between nothing and all
-  - L1166 a railed share r of the landed ore takes RAIL_ROAD_RELIEF x r off its truck tonnes: they are (1 - RELIEF x r) of the tonnes
-  - L1171 ...a tonne bought at home is not railed at all: a full truck tonne whatever r is
-  - L1174 ...and a share of 1 relieves at most RELIEF: a quarter of a truck tonne is left
-  - L1182 the month's bill is at the railed share: the plant's \"Haulage\" line is its legs after the siding, at the share and the quote
-  - L1189 ...and the railway's own bill is a separate line, \"Rail freight\", so the two are not mistaken for each other
-  - L1193 ...and the power plants' fuel is in those lines (PFR1): the utility was billed a \"Haulage\" line this month, a part of the trucks' bill
-  - L1205 fixture: the ore goes by sea and not by rail
-  - L1208 a share carried by sea alone relieves nothing: the landed ore is a full truck tonne from the quay to the door
-  - L1218 ...and the bill agrees: the plant pays its whole tonnage at the quote, the sea having shortened nothing inside the city
-- **L1228 9. the depot: ordered past the room by DEPOT_ORDER_MARGIN of one, not before; the drivers follow the trucks**
-  - L1237 fixture: the fleet is known, no depot stands or is being built, and the margin is a fraction of a depot's room
-  - L1243 trucks inside the margin of a depot's room: none is ordered
-  - L1247 ...and exactly at the margin still none (it has to be passed)
-  - L1251 trucks past it: the plan orders a Truck Depot - or says the staff or the ground are why not
-  - L1261 with a depot standing the margin is counted from its room: trucks short of room + margin order nothing
-  - L1266 ...and past it another is ordered, or the reason is the staff or the ground
-- **L1272 ...and the drivers follow the trucks: a depot keeping fewer than its room offers fewer posts**
-  - L1276 fixture: a depot stands, with driver posts at a wage, in a city that counts posts
-  - L1287 with the room full, every post is offered, in every tier
-  - L1299 a depot keeping fewer trucks than its room: the DIPLOMA posts offered are its posts less a driver for each empty place
-  - L1304 ...the mechanics and every other tier are offered whole
-  - L1307 ...the city's job count withholds the same number the sector does not offer
-  - L1312 ...and Freight's wage bill pays the posts offered and no more: its DIPLOMA wages are the wage a post times the posts offered
-  - L1321 ...and with no trucks at all the drivers are all laid off and not a post more: the mechanics' posts stand
-  - L1334 a reloaded city offers the posts the live one did (the drivers' share is saved)
-- **L1345 10. the weighing: a works is weighed with its legs at the quote and vans for its goods only**
-  - L1359 with a railway carrying, the need struck at a haul is the nameplate plant's legs less the siding's relief: nameplateNeed() = the brief's sum
-  - L1363 ...and the power plants' fuel is a part of it (PFR1): positive, and Haulage.plantsNeed()
-  - L1372 the Pelletising Plant keeps no vans and buys none: all its tonnes are bulk, vansFor() and fleetCapital() are zero
-  - L1389 legPrice(): a received tonne costs the quote less the siding's RELIEF x r x the import share; a made one the export share of it
-  - L1395 a railed share lowers p.in() for an imported good by exactly RAIL_ROAD_RELIEF x r x the import share (of the quote)
-  - L1398 ...and a GOODS tonne has no leg price at all
-  - L1404 cityLegs() is its bulk inputs' tonnes x p.in() plus its outputs' x p.out(), at the rate
-  - L1408 ...and the plant's freight is its legs and nothing else: freightRunning() = fleetRunning() + cityLegs(), vans being nought
-  - L1418 an Iron Mine whose ore all sells at home is weighed with vans for its diesel alone and no leg for its ore: its buyer pays it
-  - L1431 a mine that ships its ore abroad is billed for the tonnes it shipped, at the share in force and the quote: the exporter pays
-  - L1443 ...so an Iron Mine there is weighed with its ore's leg at the share the city exports, and its diesel's vans
-  - L1449 ...and the mining sector's own weighing agrees with the pure one, the leg in it and no truck in its capital
-- **L1534 11. the deal: the fleet's room dealt per sector, the newest demand last**
-  - L1553 fixture: with the fleet full every sector with legs is dealt a literal 1 and its whole need is its standing demand, and there are others than the giant's
-  - L1560 fixture: the landing at least doubles the giant's own need and leaves every other sector's as it was
-  - L1566 a giant works lands in a town whose fleet is full: the city's share is the fleet over the whole need, the one share the old rule gave every sector
-  - L1570 ...but the giant's own sector alone is short: its share is what it was carried over what it now asks
-  - L1580 ...every other sector's share is exactly what it was, a literal 1, and so is its haulage ratio: the one share would have slowed it
-  - L1583 ...and the giant's sector runs at MIN_VAN_RATE + (1 - MIN_VAN_RATE) x its own share
-  - L1587 ...the fleet covered what every sector was carried, so the whole shortfall is the newest demand's: the standing share is a literal 1
-- **L1593 ...and the deal is saved, and a reload deals the next haul as the live city does, to the bit**
-  - L1615 fixture: the power plants' fuel was carried in this town, so Trade.CITY was dealt a share and a standing demand, and both are in the save
-  - L1618 the deal is saved: a share for every sector but Freight, a dealt tonnage for every one dealt any, the newest share and the standing share
-  - L1625 ...and a fresh city restored from those keys has every sector's share and dealt tonnage, the newest and the standing share to the bit
-  - L1633 ...a save from before the deal has none of them: no sector dealt, and every sector reads the city's share it ran at
-  - L1644 a reloaded city has dealt every sector what the live city did: each one's share and standing demand, the newest and the standing share
-  - L1650 ...and the next haul on the reloaded city strikes the same shares and standing demands as on the live one, to the bit
-- **L1656 ...and a town whose fleet has room for the landing leaves every sector whole**
-  - L1665 fixture: the same landing at least doubles the giant's need, in a town that has a fleet for the whole of the new need
-  - L1676 with the fleet at the whole of the new need or more, every sector is dealt a literal 1 and its whole need is carried
-  - L1682 ...and none is slowed: every sector's haulage ratio is a literal 1, the giant's too
-- **L1688 ...the growth is served pro rata from what room is left, and a sector's first works is growth at the haul after it stands**
-  - L1706 fixture: two sectors with plant standing grow, and a third that asked nothing at the last haul (dealt a whole 1) has its first works stand before this one:
-  - L1711 the growth over what the sectors were carried is served pro rata from the room left: the newest share is the room over the growth
-  - L1722 ...and each growing sector's share is what it was carried plus the newest share of its growth, over what it now asks
-  - L1724 ...a sector new at the haul, carried nothing before, is dealt the newest share itself
-  - L1727 ...and only no sector at all (null) reads the city's share, while two sectors' own shares are their own
-  - L1736 a sector that asked nothing at the haul is dealt a whole 1, and its first works, standing after the haul, runs whole until the next
-  - L1741 ...and the next haul deals those legs as the newest demand: the farms' share is the newest share, and they run on it
-- **L1748 ...a fleet that cannot cover what the sectors were carried cuts the largest and leaves the smaller whole**
-  - L1757 fixture: the town has smaller standing demands than its largest, and the shortfall is smaller than that largest
-  - L1762 a fleet short of what the sectors were carried is a standing shortfall: the standing share is the fleet over their standing demand
-  - L1776 ...the smallest standing demands are served first and whole: every sector but the largest keeps a literal 1 and runs at one
-  - L1779 ...and the largest is cut by the whole shortfall: its share is what it was carried less the shortfall, over what it asks
+  - L656 ...and the freight the power plants paid at the last haul, in all and line by line, is the live city's (PFR1)
+  - L668 the loaded city has the live city's leg price, which the shares the city struck at its last haul weigh
+  - L671 ...so the plant standing asks the same city leg of both before the first haul after the load
+  - L676 ...and it has dealt its sectors what the live city has, to the bit: each one's share and standing demand, the newest and the standing share
+  - L689 the next haul bills every sector the same \"Haulage\" line as the live city's, to the bit
+  - L693 ...and bills the power plants the same freight as the live city's, to the bit, in all and line by line, for fuel the trucks carried (PFR1)
+  - L712 ...and prices, carries and fleets alike: quote, tonnes, carried, capacity, allowed, need, share, trucks, and each sector's deal
+- **L739 1. the slot: Freight is key 12, and the registry is the keys**
+  - L743 the twelfth key (position 12, index
+  - L752 ...no key is called \"Rail\" any more, and none is twice in the list
+  - L756 the registry has as many sectors as there are keys, each in its key's place
+  - L758 the twelfth sector is the Freight, found by index, by key and by accessor
+  - L762 ...a Freight with a Haulage division of its own, and no fleet in a city that has not yet moved a tonne
+- **L772 2. TRUCKS: the world sells them and never buys, 15 t of tare, one plant makes them**
+  - L773 the world sells a truck at a price: it is importable, at a finite world import price
+  - L776 ...and never buys one: no world export price, and not exportable
+  - L779 a truck weighs 40 t gross less a full load: tonnesPerUnit() is 15
+  - L782 ...it drives in on its own wheels: the goods stream, a general cargo, a freight of 6.25% of its price
+  - L800 exactly one building in the catalogue makes trucks: the Heavy Truck Plant, Automotive's
+  - L804 ...and exactly one keeps them: the Truck Depot, Freight's, with room for trucks and posts for their drivers
+  - L811 ...and no building burns trucks as a feed: they are a fleet, bought by Freight alone
+- **L819 5. vans for goods: bulk keeps none, goods keep TONNES_PER_VAN**
+  - L823 a works whose tonnes are all bulk (Iron & Steel's pelletising plant) keeps no vans, to the bit
+  - L828 a mine's ore is bulk and its diesel is goods: it keeps vans for the diesel alone
+  - L833 a sector with goods keeps its goods' tonnes over TONNES_PER_VAN, and its bulk (the grain) is not among them
+  - L837 ...and Freight itself, the fleet's owner, moves no goods and keeps no vans: the trucks do not haul themselves
+- **L847 6. the freight factor: MIN_VAN_RATE + (1 - MIN_VAN_RATE) x the trucks' share, a literal 1 when they suffice**
+  - L851 fixture: the plant and the shop have bulk to move, the office has none
+  - L858 fixture: Haulage has a nameplate need to read the share against, and strikes the same one at every haul by hand
+  - L860 fixture: the power plants' fuel is a part of that need (PFR1): the check's own term for it is positive and is Haulage.plantsNeed(), to 1e-9
+  - L867 the share is the fleet held at the haul x TONNES_A_TRUCK_MONTH over the need (capacity / need), struck at that haul
+  - L873 a bulk sector's haulage ratio is MIN_VAN_RATE + (1 - MIN_VAN_RATE) x its own share, the one its industry was dealt
+  - L876 ...and its freight ratio is the lesser of its vans' ratio and that: the plant keeps no vans, so it is the trucks'
+  - L881 ...and it is the fifth factor of the operating rate
+  - L888 ...and holds for the month: the trucks moving between two hauls do not move the share or the sectors' ratio
+  - L894 with no trucks at all a bulk sector is slowed to the floor, not stopped
+  - L898 ...a tenth short of the need it runs just below one
+  - L903 ...trucks exactly at the need: the share is a literal 1 and so is the ratio, and the freight ratio
+  - L906 ...and the operating rate is then the other four factors times a literal one, to the bit
+  - L911 ...and trucks past the need earn no bonus: still a literal 1
+  - L916 a sector with no bulk legs reads a literal 1 whatever the share, and so does Freight itself
+  - L923 fixture: the shop keeps vans for its goods and its grain goes by truck
+  - L927 a shop short of vans and a little short of trucks runs at its vans' ratio, the lesser
+  - L940 ...with vans to spare and the trucks half short it runs at the trucks' ratio, the lesser
+- **L954 7. the fleet: the bid, the wear, the seeding once, the bill never past the trucks**
+  - L967 the need a haul strikes is the plant standing at nameplate: getNeed() is nameplateNeed(), the brief's weighted sum
+  - L970 ...and the power plants' fuel is a part of it (PFR1): the fuel the struck book burned at the leg a received tonne weighs, positive, and Haulage.plantsNeed()
+  - L973 ...and not last month's legs: the legs billed are what the plant ran, the need what it stands for
+  - L992 the bid is min(asked - have, asked / FLEET_DELIVERY_MONTHS) trucks, asked the need and the works on site's,
+  - L997 ...a fleet of none asks for an eighth of what it is asked, not all of it (a fleet is built up, not conjured)
+  - L1000 ...and a fleet of exactly what it is asked asks for nothing, a literal zero
+  - L1005 fixture: the city has legs to haul, so a haul runs its whole month
+  - L1023 a month's wear is a truck's life's share of the trucks in the depots' room, and STREET_WEAR times that past it
+  - L1029 ...past the room the wear exceeds a depot-kept fleet's by exactly the tenth on the trucks past it
+  - L1040 when the legs exceed the trucks the bill is the trucks' capacity at the quote, not the legs'
+  - L1050 ...and when the trucks have room to spare the bill is the legs' alone, below the capacity's
+  - L1058 ...and with the trucks half the need, never past what they carry
+- **L1064 8. THE PRICE**
+- **L1068 8. the price: the quote walks REPRICE_SPEED toward allowed over what the trucks could carry, at the scarcity**
+  - L1072 fixture: a quote is known and no depot stands, so every truck is on the street
+  - L1081 with the trucks at half the need the tightness is .5 and the scarcity is 1 + .5 x (MAX_SCARCITY_MULTIPLE - 1)
+  - L1086 ...the power plants' fuel is a part of the need the half fleet is half of (PFR1): positive, and Haulage.plantsNeed()
+  - L1089 ...and the quote is the old one plus REPRICE_SPEED of the way to allowed / capacity x scarcity
+  - L1101 with trucks to spare the tightness is nought and the scarcity a plain one
+  - L1104 ...the quote walks toward allowed over what the trucks COULD carry, not what they did
+  - L1107 ...a fleet with idle trucks does not price its few tonnes at its whole cost
+  - L1116 ...and trucks almost none are the dearest: tightness near one, the scarcity near MAX_SCARCITY_MULTIPLE
+  - L1126 before any month there is no fleet and nothing to bid for
+  - L1131 the first haul seeds the fleet at the need, for nothing (a city with a plant standing has a need from its first month)
+  - L1145 a fleet already known, with no trucks and no money, is not handed one: the seeding happens once
+- **L1155 4. the siding: a railed share of the imports relieves RAIL_ROAD_RELIEF of their truck tonnes; the sea relieves none**
+  - L1166 fixture: the played city offers more than two spurs' sidings of bulk, so a spur count leaves the bulk past its sidings
+  - L1173 fixture: the railway carries a share of the bulk stream, strictly between nothing and all
+  - L1179 a railed share r of the landed ore takes RAIL_ROAD_RELIEF x r off its truck tonnes: they are (1 - RELIEF x r) of the tonnes
+  - L1184 ...a tonne bought at home is not railed at all: a full truck tonne whatever r is
+  - L1187 ...and a share of 1 relieves at most RELIEF: a quarter of a truck tonne is left
+  - L1195 the month's bill is at the railed share: the plant's \"Haulage\" line is its legs after the siding, at the share and the quote
+  - L1202 ...and the railway's own bill is a separate line, \"Rail freight\", so the two are not mistaken for each other
+  - L1206 ...and the power plants' fuel is in those lines (PFR1): the utility was billed a \"Haulage\" line this month, a part of the trucks' bill
+  - L1218 fixture: the ore goes by sea and not by rail
+  - L1221 a share carried by sea alone relieves nothing: the landed ore is a full truck tonne from the quay to the door
+  - L1231 ...and the bill agrees: the plant pays its whole tonnage at the quote, the sea having shortened nothing inside the city
+- **L1241 9. the depot: ordered past the room by DEPOT_ORDER_MARGIN of one, not before; the drivers follow the trucks**
+  - L1250 fixture: the fleet is known, no depot stands or is being built, and the margin is a fraction of a depot's room
+  - L1256 trucks inside the margin of a depot's room: none is ordered
+  - L1260 ...and exactly at the margin still none (it has to be passed)
+  - L1264 trucks past it: the plan orders a Truck Depot - or says the staff or the ground are why not
+  - L1274 with a depot standing the margin is counted from its room: trucks short of room + margin order nothing
+  - L1279 ...and past it another is ordered, or the reason is the staff or the ground
+- **L1285 ...and the drivers follow the trucks: a depot keeping fewer than its room offers fewer posts**
+  - L1289 fixture: a depot stands, with driver posts at a wage, in a city that counts posts
+  - L1300 with the room full, every post is offered, in every tier
+  - L1312 a depot keeping fewer trucks than its room: the DIPLOMA posts offered are its posts less a driver for each empty place
+  - L1317 ...the mechanics and every other tier are offered whole
+  - L1320 ...the city's job count withholds the same number the sector does not offer
+  - L1325 ...and Freight's wage bill pays the posts offered and no more: its DIPLOMA wages are the wage a post times the posts offered
+  - L1334 ...and with no trucks at all the drivers are all laid off and not a post more: the mechanics' posts stand
+  - L1347 a reloaded city offers the posts the live one did (the drivers' share is saved)
+- **L1358 10. the weighing: a works is weighed with its legs at the quote and vans for its goods only**
+  - L1372 with a railway carrying, the need struck at a haul is the nameplate plant's legs less the siding's relief: nameplateNeed() = the brief's sum
+  - L1376 ...and the power plants' fuel is a part of it (PFR1): positive, and Haulage.plantsNeed()
+  - L1385 the Pelletising Plant keeps no vans and buys none: all its tonnes are bulk, vansFor() and fleetCapital() are zero
+  - L1402 legPrice(): a received tonne costs the quote less the siding's RELIEF x r x the import share; a made one the export share of it
+  - L1408 a railed share lowers p.in() for an imported good by exactly RAIL_ROAD_RELIEF x r x the import share (of the quote)
+  - L1411 ...and a GOODS tonne has no leg price at all
+  - L1417 cityLegs() is its bulk inputs' tonnes x p.in() plus its outputs' x p.out(), at the rate
+  - L1421 ...and the plant's freight is its legs and nothing else: freightRunning() = fleetRunning() + cityLegs(), vans being nought
+  - L1431 an Iron Mine whose ore all sells at home is weighed with vans for its diesel alone and no leg for its ore: its buyer pays it
+  - L1444 a mine that ships its ore abroad is billed for the tonnes it shipped, at the share in force and the quote: the exporter pays
+  - L1456 ...so an Iron Mine there is weighed with its ore's leg at the share the city exports, and its diesel's vans
+  - L1462 ...and the mining sector's own weighing agrees with the pure one, the leg in it and no truck in its capital
+- **L1547 11. the deal: the fleet's room dealt per sector, the newest demand last**
+  - L1566 fixture: with the fleet full every sector with legs is dealt a literal 1 and its whole need is its standing demand, and there are others than the giant's
+  - L1573 fixture: the landing at least doubles the giant's own need and leaves every other sector's as it was
+  - L1579 a giant works lands in a town whose fleet is full: the city's share is the fleet over the whole need, the one share the old rule gave every sector
+  - L1583 ...but the giant's own sector alone is short: its share is what it was carried over what it now asks
+  - L1593 ...every other sector's share is exactly what it was, a literal 1, and so is its haulage ratio: the one share would have slowed it
+  - L1596 ...and the giant's sector runs at MIN_VAN_RATE + (1 - MIN_VAN_RATE) x its own share
+  - L1600 ...the fleet covered what every sector was carried, so the whole shortfall is the newest demand's: the standing share is a literal 1
+- **L1606 ...and the deal is saved, and a reload deals the next haul as the live city does, to the bit**
+  - L1628 fixture: the power plants' fuel was carried in this town, so Trade.CITY was dealt a share and a standing demand, and both are in the save
+  - L1631 the deal is saved: a share for every sector but Freight, a dealt tonnage for every one dealt any, the newest share and the standing share
+  - L1638 ...and a fresh city restored from those keys has every sector's share and dealt tonnage, the newest and the standing share to the bit
+  - L1646 ...a save from before the deal has none of them: no sector dealt, and every sector reads the city's share it ran at
+  - L1657 a reloaded city has dealt every sector what the live city did: each one's share and standing demand, the newest and the standing share
+  - L1663 ...and the next haul on the reloaded city strikes the same shares and standing demands as on the live one, to the bit
+- **L1669 ...and a town whose fleet has room for the landing leaves every sector whole**
+  - L1678 fixture: the same landing at least doubles the giant's need, in a town that has a fleet for the whole of the new need
+  - L1689 with the fleet at the whole of the new need or more, every sector is dealt a literal 1 and its whole need is carried
+  - L1695 ...and none is slowed: every sector's haulage ratio is a literal 1, the giant's too
+- **L1701 ...the growth is served pro rata from what room is left, and a sector's first works is growth at the haul after it stands**
+  - L1719 fixture: two sectors with plant standing grow, and a third that asked nothing at the last haul (dealt a whole 1) has its first works stand before this one:
+  - L1724 the growth over what the sectors were carried is served pro rata from the room left: the newest share is the room over the growth
+  - L1735 ...and each growing sector's share is what it was carried plus the newest share of its growth, over what it now asks
+  - L1737 ...a sector new at the haul, carried nothing before, is dealt the newest share itself
+  - L1740 ...and only no sector at all (null) reads the city's share, while two sectors' own shares are their own
+  - L1749 a sector that asked nothing at the haul is dealt a whole 1, and its first works, standing after the haul, runs whole until the next
+  - L1754 ...and the next haul deals those legs as the newest demand: the farms' share is the newest share, and they run on it
+- **L1761 ...a fleet that cannot cover what the sectors were carried cuts the largest and leaves the smaller whole**
+  - L1770 fixture: the town has smaller standing demands than its largest, and the shortfall is smaller than that largest
+  - L1777 a fleet short of what the sectors were carried is a standing shortfall: the standing share is the room the power plants' fuel leaves over the sectors' standi...
+  - L1793 ...the power plants' fuel first and whole, then the smallest standing demands first and whole: the plants and every sector but the largest keep a literal 1 a...
+  - L1796 ...and the largest is cut by the whole shortfall: its share is what it was carried less the shortfall, over what it asks
 
 ## HealthCheck.java - 241 labelled assertions
 
@@ -33533,7 +33535,7 @@ _(no printed sections or labelled assertions found)_
   - L5663 fixture: later arrivals open further frontage cells
   - L5664 later frontage cells keep all standing boxes, old grid plots and plan laws (
 
-## PlantFreightCheck.java - 39 labelled assertions
+## PlantFreightCheck.java - 48 labelled assertions
 
 > The power plants' fuel pays its freight, through the game's own month (PFR1, 2026-12-02): the coal and oil the utility burns were drawn
 > from the market with no buyer's row (Game.buyPowerFuel()), so no haul was paid, carried or counted in the fleet's need for them, and the
@@ -33549,46 +33551,55 @@ _(no printed sections or labelled assertions found)_
 >      the legs the haul bills exceed the sectors' own by the plants' legs (the plants' row, at the shares in force), the row holds what
 > ...
 
-- **L158 PlantFreightCheck: the power plants' fuel pays its freight, through the game's own month (PFR1)**
-  - L174 1. the plants' coal from the city's own mine is hauled
-  - L181 fixture: the plants burned coal and bought it of the city's own mine
-  - L182 fixture: no works buys coal at home
-  - L183 fixture: the sectors' own legs are a month's cargo the haul billed
-  - L184 the plants' row holds what the market drew for the city, at home and abroad
-  - L186 the plants' legs are positive and no more than the coal's tonnes
-  - L188 the haul billed the plants' coal: the legs it billed are the sectors' own plus the plants' legs, to 1e-9
-  - L190 the utility paid a freight bill for it
-  - L197 2. the haul is paid to the cent
-  - L211 fixture: Haulage carried the plants' coal and billed it a line
-  - L212 the utility's freight paid is the Haulage, rail and port lines its row was billed, to 1e-9
-  - L213 ...and nothing else was billed it: every line is one of the three
-  - L214 Haulage's bill less the sectors' Haulage lines is the plants' Haulage line, to 1e-9
-  - L215 the railway's bill less the sectors' Rail freight lines is the plants' rail line, to 1e-9
-  - L217 the ports' handling less the sectors' lines is the plants' port line, to 1e-9
-  - L219 Freight's other revenue is every shipper's lines, the plants' beside the sectors': the freight the plants paid is in it, to 1e-9
-  - L230 the electricity income falls by exactly the freight paid, against the same month without it, to 1e-9
-  - L232 ...and the services' net the treasury takes falls by it too
-  - L233 the handler's freight is what it was before the comparison
-  - L236 the audit notes the plants' freight: its \"chk - utilities Freight\" line is the freight paid, to 1e-9
-  - L248 the money audit closes in every month of the fixture (
-  - L256 3. the fleet counts the plants
-  - L263 fixture: no railed home tonne and no quay share, so a received tonne's leg is the leg price over the quote (the railed part of it nothing)
-  - L273 the need holds the plants' legs: the need less the sectors' own nameplates is plantsNeed(), positive, to 1e-9
-  - L275 plantsNeed() is the fuel the struck book burned at its tonnes a unit and the leg a received tonne weighs, to 1e-9
-  - L277 the deal holds a share for the plants under Trade.CITY, and the tonnes it was dealt are its share of the need
-  - L281 fixture: the mine ships coal abroad beside what the plants buy of it, so the coal's export share is a share, and the plants' coal is a part of what it did no...
-  - L283 the mine's coal sold to the plants is no longer counted as exported: the export share struck at the haul counts it among the units bought at home, to 1e-9
-  - L291 4. the planner prices the plants' fuel delivered
-  - L308 fixture: the haul of a unit of coal is positive (Haulage has a quote, and a received tonne a leg) and a kWh burns coal
-  - L309 a kWh of the coal plant costs the haul of the fuel it burns more with the city's freight source than without, to 1e-12: tonnes a unit x the leg price of a re...
-  - L311 the planner's year the plants run (yearRunning, no plant added) is the higher with the freight
-  - L312 the freight source put back prices as the city's own did: the marginal and the year are what they were, to 1e-12
-  - L320 5. coal bought abroad too is hauled
-  - L329 fixture: the mine held half of the burn, so the plants bought at home and abroad
-  - L330 the row holds both parts, as the market drew them
-  - L331 the haul bills both: the legs are the sectors' own plus the plants' legs, which are positive and no more than the coal's tonnes
-  - L334 the utility paid for it, and its lines are the freight paid to 1e-9
-  - L335 the month's money audit closes
+- **L161 PlantFreightCheck: the power plants' fuel pays its freight, through the game's own month (PFR1)**
+  - L178 1. the plants' coal from the city's own mine is hauled
+  - L185 fixture: the plants burned coal and bought it of the city's own mine
+  - L186 fixture: no works buys coal at home
+  - L187 fixture: the sectors' own legs are a month's cargo the haul billed
+  - L188 the plants' row holds what the market drew for the city, at home and abroad
+  - L190 the plants' legs are positive and no more than the coal's tonnes
+  - L192 the haul billed the plants' coal: the legs it billed are the sectors' own plus the plants' legs, to 1e-9
+  - L194 the utility paid a freight bill for it
+  - L201 2. the haul is paid to the cent
+  - L215 fixture: Haulage carried the plants' coal and billed it a line
+  - L216 the utility's freight paid is the Haulage, rail and port lines its row was billed, to 1e-9
+  - L217 ...and nothing else was billed it: every line is one of the three
+  - L218 Haulage's bill less the sectors' Haulage lines is the plants' Haulage line, to 1e-9
+  - L219 the railway's bill less the sectors' Rail freight lines is the plants' rail line, to 1e-9
+  - L221 the ports' handling less the sectors' lines is the plants' port line, to 1e-9
+  - L223 Freight's other revenue is every shipper's lines, the plants' beside the sectors': the freight the plants paid is in it, to 1e-9
+  - L234 the electricity income falls by exactly the freight paid, against the same month without it, to 1e-9
+  - L236 ...and the services' net the treasury takes falls by it too
+  - L237 the handler's freight is what it was before the comparison
+  - L240 the audit notes the plants' freight: its \"chk - utilities Freight\" line is the freight paid, to 1e-9
+  - L252 the money audit closes in every month of the fixture (
+  - L260 3. the fleet counts the plants
+  - L267 fixture: no railed home tonne and no quay share, so a received tonne's leg is the leg price over the quote (the railed part of it nothing)
+  - L277 the need holds the plants' legs: the need less the sectors' own nameplates is plantsNeed(), positive, to 1e-9
+  - L279 plantsNeed() is the fuel the struck book burned at its tonnes a unit and the leg a received tonne weighs, to 1e-9
+  - L281 the deal holds a share for the plants under Trade.CITY, and the tonnes it was dealt are its share of the need
+  - L285 fixture: the mine ships coal abroad beside what the plants buy of it, so the coal's export share is a share, and the plants' coal is a part of what it did no...
+  - L287 the mine's coal sold to the plants is no longer counted as exported: the export share struck at the haul counts it among the units bought at home, to 1e-9
+  - L295 4. the planner prices the plants' fuel delivered
+  - L312 fixture: the haul of a unit of coal is positive (Haulage has a quote, and a received tonne a leg) and a kWh burns coal
+  - L313 a kWh of the coal plant costs the haul of the fuel it burns more with the city's freight source than without, to 1e-12: tonnes a unit x the leg price of a re...
+  - L315 the planner's year the plants run (yearRunning, no plant added) is the higher with the freight
+  - L316 the freight source put back prices as the city's own did: the marginal and the year are what they were, to 1e-12
+  - L324 5. coal bought abroad too is hauled
+  - L333 fixture: the mine held half of the burn, so the plants bought at home and abroad
+  - L334 the row holds both parts, as the market drew them
+  - L335 the haul bills both: the legs are the sectors' own plus the plants' legs, which are positive and no more than the coal's tonnes
+  - L338 the utility paid for it, and its lines are the freight paid to 1e-9
+  - L339 the month's money audit closes
+  - L360 6. a short fleet carries the plants' fuel first and whole, and the works take the shortfall
+  - L381 fixture: the fleet sufficed at the last haul, the plants' coal is the largest standing demand, the mine the largest sector's, and another sector has legs
+  - L403 fixture: the fleet the haul dealt on is short of the standing, by less than the mine's
+  - L405 the plants' fuel is served first and whole: a literal 1, dealt its whole need
+  - L407 ...every other sector keeps a literal 1, and the mine, the largest sector, takes the whole shortfall: it is dealt the room the plants and the others leave, t...
+  - L410 ...so the standing share is the sectors' alone: under 1, and no less than the room left over what they were carried (each asks no more than that)
+  - L421 the plants are carried and billed in full: their Haulage line is all their legs at the tonne's price, to 1e-9
+  - L423 ...and the mine is billed for its cut share at most: its line is no more than its legs at its share at that price, and less than its legs whole
+  - L426 the money conserves: Haulage's bill is the sectors' lines and the plants' line, the utility paid its lines, and the month's audit closes
 
 ## PlaytestFixCheck.java - 27 labelled assertions
 

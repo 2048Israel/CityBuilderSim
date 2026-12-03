@@ -44,7 +44,9 @@ Two rows: PFR1 (`docs/queue/PW1-R-notes.md` section 4, the lows' item 4) and PWF
   `Haulage.legPrice().in(g)`, as the works are weighed (ProcessingSector's legs); `marginalOf()` = (price + haul) x
   fuel a kWh + upkeep. It feeds the merit order and the clearing price as well as the planner's year (`yearRunning`).
 - **FreightView** lists the plants as a shipper (`FreightView.PLANTS`, "Power plants") after the sectors, so its list
-  foots to the divisions' bills; a page shows a key with no sector as words with no door, so no screen changed.
+  foots to the divisions' bills. The Freight page's SHIPPERS BILLED card shows it as words with no door: its `shipperRow`
+  gives the " ›" mark only to a row with a page to open, and the card's javadoc, info and empty caption say shippers
+  (REV-PFR1 item 4; three lines of `ui/SectorScreen.java`, no redraw).
 - **PWF1**: `Sector.runPowerCost(t)`, a month of one building's run in power past its standing draw:
   `(powerBought(1) - powerBought(0)) x getElectricShare() x powerPriceFor(t) - (powerSold(1) - powerSold(0)) x
   worksTariff()`, 0 for a building not billed. Added in `inputsLessCoProducts()` (so `flowCostPerUnit()`, the buffer
@@ -63,8 +65,15 @@ Two rows: PFR1 (`docs/queue/PW1-R-notes.md` section 4, the lows' item 4) and PWF
 4. ★ The plants' need is the fuel burned in the month last struck at `inWeight`, not at nameplate: a works is sized at
    nameplate because its run follows the trucks dealt it (FR2's floor loop); a plant's dispatch reads no truck, and a
    peaker's nameplate would buy trucks for fuel it never burns. Plants on site are not in `needOnSite`.
-5. ★ A short fleet bills the plants their carried part at the share dealt them, as a works'; the dispatch does not read
-   the trucks (a plant is not curtailed by a short fleet). Recommended to stay so: a plant's fuel contract is firm.
+5. ★ (REV-PFR1 item 2, reversing the first draft's call) A short fleet serves the plants' fuel first and whole: its legs
+   come off the top of the fleet at a literal 1 in `Haulage.deal()`, the sectors are dealt the room left (smallest first,
+   the largest cut, growth pro rata, as before), and `billMonth()` carries the plants' row whole and fits only the
+   sectors into the room it leaves. The first draft dealt the plants like a works and billed their carried part; but the
+   dispatch reads no truck, so the cut part was burned all the same and moved free, and where the plants were the largest
+   standing demand they took the whole shortfall and the works kept a literal 1. Firm means served first, not served free.
+   Two corners, recorded: a month whose plants' fuel alone passes the fleet in force carries it all the same (Haulage's
+   carried then passes its capacity; the fleet buys to the need within months), and a city with no trucks bills nothing
+   at all (billMonth()'s early return, as for the sectors).
 6. ★ The freight is its own line on the utility, not inside `getFuelBill()`: the fuel's lines on a page stay the
    fuel's, and the net income takes both.
 7. ★ No `SAVE_FORMAT` bump: an older save reads the freight paid and the plants' need as 0, which is what its build
@@ -93,9 +102,9 @@ Two rows: PFR1 (`docs/queue/PW1-R-notes.md` section 4, the lows' item 4) and PWF
 
 ## The checks
 
-- New: **PlantFreightCheck** (34): section 1 red on main (above); the haul to the cent, the income, the audit closing in
+- New: **PlantFreightCheck** (42): section 1 red on main (above); the haul to the cent, the income, the audit closing in
   all 9 months; the need and the deal; a half-imported month hauled too; the planner's delivered price (the marginal
-  with the freight less without is a unit's tonnes x the leg price x the fuel a kWh, to 1e-12; `yearRunning` higher).
+  with the freight less without is a unit's tonnes x the leg price x the fuel a kWh, to 1e-12; `yearRunning` higher); section 6 (REV-PFR1 item 2) below.
 - New: **PowerFloorCheck** (23): `runPowerCost` held to the brief's law for the smelter and as a credit for the Coke
   Ovens; the anode's floor dearer by the smelters' run power over their anode; at three net export prices between the
   two floors the smelters order none for export and no concentrate, and over both the whole spare; the refinery's
@@ -118,11 +127,40 @@ Two rows: PFR1 (`docs/queue/PW1-R-notes.md` section 4, the lows' item 4) and PWF
   1,647 s for that child unloaded (LP-G1-notes, GB6). This tree's own seed 1 to m2400 ran clean (exit 0, "All checks
   passed"), so the box's dry run judges section 11.
 
+## The review (REV-PFR1, on 2df53ef05) and its mends
+
+No code defect held the gate; money to the cent, old saves, the fleet, view and deal, the planner and both PWF1 floors
+were confirmed. Mended before the 80:
+
+- **Item 2, the short fleet** (call 5, reversed): the plants first and whole in `Haulage.deal()` and `billMonth()`.
+  PlantFreightCheck section 6: PowerPriceCheck's coal town at ask `PLANTS_LARGEST_ASK` (0.5), the plants' coal the
+  largest standing demand (43,378.503 t against the mine's 15,425.790 t and Retail's 9.6 t at the last haul with the
+  fleet sufficing); the fleet cut to the standing less `SHORT_OF_MINE` (half) of the mine's, 51,100.998 t. The haul deals
+  the plants a literal 1 (40,523.811 t), Retail 1, and the mine the room left (0.553913); the next haul (month 10) bills
+  the plants all 36,514.962 t of their legs at the tonne's price (1.17099758) and the mine its cut share, Haulage's bill
+  = the sectors' lines + the plants' line, the utility's lines = its freight, both months' audits closed (8 checks).
+  RED BY MUTATION (the committed, unmended Haulage.java, run and restored): 3 of 42 red, the plants dealt 0.880233
+  (35,670.408 t of 40,523.811 t: they took the whole shortfall) and billed 1.03075108 against 1.17099758 whole, about
+  4,379 t of coal moving free; the mine's share 0.808194.
+  HaulageCheck restated to the law: the deal's section d (the standing share is the room the plants leave over the
+  sectors' standing: 250,652 t less 252 t over 311,300 t, 0.804369; the plants and every sector but the largest keep a
+  literal 1, whatever the plants' size); its "trucks half short" line (after a fleet of none the half fleet is the
+  sectors' growth pro rata from the room the plants leave: 0.4980 of the city's 0.5000, the newest share); `predict()`
+  and `compare()` (the plants billed at a whole 1 of their share, only the sectors at the common fit).
+- **Item 3, the save**: HaulageCheck's reload asserts the utility's freight of the last haul round-trips in all and by
+  line (0.022296488k), and that the next month bills the loaded city's plants what it bills the live city's, to the bit
+  (0.052731712k, "Haulage" both), the plants burning hauled coal.
+- **Item 4**: `SectorScreen.shipperRow` gives " ›" only to a row with a page; the card's javadoc, info and caption.
+- **Item 5**: `Sector.exportsAtNoLoss()` and `flowCostPerUnit()`'s javadocs: a works that draws power has a floor above 0.
+- Runs (laptop, direct, 02:00-02:10): HaulageCheck 138 OK, PlantFreightCheck 42, FreightViewCheck 122, HealthCheck,
+  VanCheck, Forms1900Check, PowerPriceCheck all green (the four that read the deal or the plants' freight); `--fast` 0.
+
 ## Where it stands
 
-Mends at 2df53ef05 mailed 2026-12-03 01:33; REV-PFR1 (Claude, a stranger) reviews it (01:34). Change nothing but notes
-meanwhile. Next: on its SHIP and the orchestrator's go (the box in turn, UI first), merge origin/main and run the 80 on
-the box against docs/ensemble/0.9.255.md; then "PFR1 dry run?" (pick ALL); then drop the marker and mail ready.
+Mends at 2df53ef05 mailed 2026-12-03 01:33; REV-PFR1 found no defect to hold the gate (01:45) and asked items 2-5,
+mended here. Next: mail "PFR1 mends at <commit>"; REV-PFR1 looks at item 2's delta, and its SHIP is the go for the 80
+(merge origin/main first; the box against docs/ensemble/0.9.255.md; docs/ensemble/PFR1.md and the "Named run" from it);
+then "PFR1 dry run?" (pick ALL); then drop the marker and mail ready.
 
 ## For the manual
 

@@ -6460,8 +6460,8 @@ final class SectorScreen {
             + "the model (a van's load is the size of a fleet), so it is not drawn.";
 
     /** The shippers card's (i). */
-    static final String FREIGHT_SHIPPERS_INFO = "The sectors billed by this division this month, largest bill first: the "
-            + "line each carries on its own input page. A name opens that sector's operations.";
+    static final String FREIGHT_SHIPPERS_INFO = "The shippers billed by this division this month, largest bill first: each sector's is the "
+            + "line it carries on its own input page, and the power plants' is taken from the electricity income. A sector's name opens its operations.";
 
     /** The division the Freight sector's Operations page is open on - kept while the game runs, not saved (FR4); InfrastructureScreen's doors may set it before opening the page. */
     FreightView.Division freightDivision = FreightView.Division.ALL;
@@ -6912,7 +6912,7 @@ final class SectorScreen {
         });
     }
 
-    /** SHIPPERS BILLED: the sectors this division billed, largest first, each a door to that sector's operations, with the total. */
+    /** SHIPPERS BILLED: the shippers this division billed, largest first, with the total: the sectors, each a door to its operations, and the power plants' fuel (PFR1), which has no page. */
     VBox shippersCard(FreightView.View v, java.util.function.ToDoubleFunction<FreightView.Shipper> part, double total) {
         List<FreightView.Shipper> rows = new ArrayList<>();
         double sum = 0, top = 0;
@@ -6929,7 +6929,7 @@ final class SectorScreen {
         // Kept (KP4): a scope a shipper, by its sector, so one that comes or goes shifts no other row's nodes.
         for (FreightView.Shipper s : rows) list.getChildren().add(Kept.scope("shipper:" + s.sector(), () -> shipperRow(s, part, widest)));
         if (rows.isEmpty()) {
-            list.getChildren().add(Kept.scope("nothing", () -> caption("nothing billed to a sector this month", Palette.TEXT_MUTED)));
+            list.getChildren().add(Kept.scope("nothing", () -> caption("nothing billed to a shipper this month", Palette.TEXT_MUTED)));
         } else {
             list.getChildren().add(Kept.scope("sum", () -> {
                 Label what = Kept.label("These " + rows.size());
@@ -6946,7 +6946,7 @@ final class SectorScreen {
     /** One shipper's row: its name (a door to its operations where it is a sector), its bar and its bill. */
     private HBox shipperRow(FreightView.Shipper s, java.util.function.ToDoubleFunction<FreightView.Shipper> part, double widest) {
         Sector sector = ui.game.getSectors().byKey(s.sector());
-        Label name = Kept.label((sector != null ? sector.label() : s.sector()) + " ›");
+        Label name = Kept.label(sector != null ? sector.label() + " ›" : s.sector());   // ...the door's mark only on a row with a page to open (the power plants have none, PFR1)
         name.setStyle(Palette.words(Palette.SIZE_LABEL + 1, sector != null ? Palette.ACCENT : Palette.TEXT_LABEL)
                 + (sector != null ? " -fx-cursor: hand;" : ""));
         name.setMinWidth(0);

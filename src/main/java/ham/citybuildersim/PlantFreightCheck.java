@@ -29,6 +29,9 @@ import java.util.Map;
  *   4. THE PLANNER PRICES THE FUEL DELIVERED: a plant's marginal cost a kWh, the merit order's and the planner's year, is the fuel at the city's price and the
  *      haul of a unit of it (Haulage's leg price of a received tonne x the unit's tonnes), so the year the plants run is dearer by it.
  *   5. COAL BOUGHT ABROAD TOO IS HAULED: a month the mine held half of what the book burns, the row holds both parts and the haul bills both.
+ *   6. A SHORT FLEET CARRIES THE PLANTS FIRST AND WHOLE (REV-PFR1 item 2): in a town whose plants' coal is the largest standing demand,
+ *      a fleet cut short of the standing deals the plants a literal 1 and the mine the shortfall, and the next haul bills the plants all
+ *      their legs and the mine its cut share, the money conserving. Dealt like a works, the plants took the shortfall and moved free.
  *
  * Every expected figure is the model's own constant or getter; the fixture is PowerPriceCheck's coal town (the plants burn the coal of
  * the city's own mine, and no works buys coal), and it CAUSES its condition: the harness asserts the plants bought coal at home before
@@ -163,6 +166,7 @@ public class PlantFreightCheck {
         counted(c, m);
         delivered(c);
         both(c);
+        firstAndWhole();
         int red = fails + PowerPriceCheck.fails;
         System.out.println(red == 0 ? "PlantFreightCheck: all ok (" + checks + " checks)" : "PlantFreightCheck: " + red + " FAILED of " + checks);
         System.exit(red);
@@ -333,6 +337,98 @@ public class PlantFreightCheck {
                 f(m.tonnes) + " t against " + f(m.sectorsLegs) + " + " + f(m.plantsLegs));
         check("the utility paid for it, and its lines are the freight paid to 1e-9", m.freight > 0 && near(m.freight, m.freightBy.values().stream().mapToDouble(Double::doubleValue).sum(), TO_THE_CENT), f(m.freight));
         check("the month's money audit closes", Math.abs(st.audit.residual) <= MoneyAudit.tolerance(st.audit.moved()), f(st.audit.residual));
+        sectionEnd();
+    }
+
+    /* ---------- 6 ---------- */
+
+    /** The houses' draw in section 6's town, a share of a Coal Power Plant's output (PowerPriceCheck.town()'s ask): the plants' coal the largest standing demand on the trucks, the mine still exporting the rest (40,524 t against the mine's 19,087 t when written, REV-PFR1 item 2). */
+    static final double PLANTS_LARGEST_ASK = 0.5;
+
+    /** The part of the mine's standing demand section 6's fleet is cut short by: half, so a deal that served the plants first cuts the mine and leaves it some. */
+    static final double SHORT_OF_MINE = 0.5;
+
+    /** A sector's city-leg tonnes of the rows it holds now, at the shares in force: what the next haul bills it. */
+    static double legsOf(Game g, Shipper s) {
+        Freight fr = g.getSectors().freight();
+        double legs = 0;
+        for (Good good : Good.values()) legs += Haulage.legTonnes(s, good, fr.railShareInForce(good), fr.seaShareInForce(good), fr.getHomeShare(), fr.getQuayShare());
+        return legs;
+    }
+
+    static void firstAndWhole() {
+        section("6. a short fleet carries the plants' fuel first and whole, and the works take the shortfall");
+        PowerPriceCheck.City c = PowerPriceCheck.town("pfr1-short", true, PLANTS_LARGEST_ASK);
+        PowerPriceCheck.play(c, PowerPriceCheck.WARM);
+        for (int i = 0; i < MONTHS_TO_COAL && c.last().localUnits <= 0; i++) PowerPriceCheck.run(c);
+        Game g = c.g;
+        Freight fr = g.getSectors().freight();
+        Haulage h = fr.haulage();
+        Sector mine = g.getSectors().byKey(Sectors.COAL_MINING);
+
+        // The standing demands the last haul left, the fleet sufficing: every key with legs dealt its whole need.
+        double plantsStanding = h.getStanding(Trade.CITY), mineStanding = h.getStanding(mine.key()), sectorsStanding = 0, largest = 0;
+        int withLegs = 0;
+        for (Sector s : g.getSectors().all()) {
+            double st = h.getStanding(s.key());
+            if (!(st > 0)) continue;
+            withLegs++;
+            sectorsStanding += st;
+            largest = Math.max(largest, st);
+        }
+        System.out.printf("   standing at the last haul: the plants %.3f t, the sectors %.3f t (Coal Mining %.3f t, %d with legs); the city's share %.6f%n",
+                plantsStanding, sectorsStanding, mineStanding, withLegs, h.getShare());
+        check("fixture: the fleet sufficed at the last haul, the plants' coal is the largest standing demand, the mine the largest sector's, and another sector has legs",
+                !(h.getShare() < 1) && plantsStanding > largest && mineStanding == largest && withLegs >= 2 && c.last().localUnits > 0,
+                f(plantsStanding) + " t against the largest sector's " + f(largest));
+
+        // THE FLEET CUT: short of the standing by half the mine's, before the month whose top hauls and deals on it.
+        double cover = plantsStanding + sectorsStanding - SHORT_OF_MINE * mineStanding, trucks = cover / h.tonnesATruck();
+        while (trucks * h.tonnesATruck() < cover) trucks = Math.nextUp(trucks);
+        fr.setPantry(Good.TRUCKS, trucks);
+        Month dealtMonth = month(c);
+
+        double fleet = h.getCapacityInForce(), plantsNow = h.plantsNeed(), room = fleet - plantsNow, others = 0;
+        boolean othersWhole = true;
+        StringBuilder shares = new StringBuilder();
+        for (Sector s : g.getSectors().all()) {
+            if (!(h.getStanding(s.key()) > 0) && !(h.nameplateNeed(s) > 0)) continue;
+            shares.append(String.format("%s %.6f; ", s.key(), h.shareOf(s.key())));
+            if (s == mine) continue;
+            others += h.getStanding(s.key());
+            othersWhole &= h.shareOf(s.key()) == 1;
+        }
+        shares.append(String.format("%s %s", Trade.CITY, h.shareOf(Trade.CITY)));
+        System.out.printf("   the haul dealt on %.3f t of trucks: the plants %.3f t, the room left %.3f t; %s%n", fleet, plantsNow, room, shares);
+        check("fixture: the fleet the haul dealt on is short of the standing, by less than the mine's",
+                h.getShare() < 1 && room > 0 && fleet < plantsNow + sectorsStanding && h.getStanding(mine.key()) > 0, f(fleet) + " t");
+        check("the plants' fuel is served first and whole: a literal 1, dealt its whole need",
+                h.shareOf(Trade.CITY) == 1 && h.getStanding(Trade.CITY) == plantsNow && plantsNow > 0, h.shareOf(Trade.CITY) + ", " + f(h.getStanding(Trade.CITY)) + " t of " + f(plantsNow));
+        check("...every other sector keeps a literal 1, and the mine, the largest sector, takes the whole shortfall: it is dealt the room the plants and the others leave, to 1e-9",
+                othersWhole && h.shareOf(mine.key()) < 1 && near(h.getStanding(mine.key()), room - others, 1e-9),
+                f(h.getStanding(mine.key())) + " t against " + f(room - others) + " t; " + shares);
+        check("...so the standing share is the sectors' alone: under 1, and no less than the room left over what they were carried (each asks no more than that)",
+                h.getStandingShare() < 1 && h.getStandingShare() >= room / sectorsStanding * (1 - 1e-9),
+                f(h.getStandingShare()) + " against " + f(room / sectorsStanding));
+
+        // THE NEXT HAUL BILLS ON THAT DEAL: the plants' row whole, the mine at its cut share.
+        double mineLegs = legsOf(g, mine), mineShare = h.shareOf(mine.key());
+        Month billed = month(c);
+        double price = h.getCarried() > 0 ? h.getBill() / h.getCarried() : 0;
+        double plantsLine = billed.freightBy.getOrDefault(Haulage.BILLED_AS, 0.0), mineLine = mine.otherInputParts().getOrDefault(Haulage.BILLED_AS, 0.0);
+        System.out.printf("   month %d's haul: %.3f t carried for %s, a tonne at %s; the plants' %.3f t of legs billed %s; the mine's %.3f t at its share %.6f billed %s%n",
+                billed.step.month, h.getCarried(), f(h.getBill()), f(price), billed.plantsLegs, f(plantsLine), mineLegs, mineShare, f(mineLine));
+        check("the plants are carried and billed in full: their Haulage line is all their legs at the tonne's price, to 1e-9",
+                plantsLine > 0 && billed.plantsLegs > 0 && near(plantsLine, billed.plantsLegs * price, TO_THE_CENT), f(plantsLine) + " against " + f(billed.plantsLegs * price));
+        check("...and the mine is billed for its cut share at most: its line is no more than its legs at its share at that price, and less than its legs whole",
+                mineLine > 0 && mineLegs > 0 && mineLine <= mineLegs * mineShare * price * (1 + 1e-9) && mineLine < mineLegs * price,
+                f(mineLine) + " against " + f(mineLegs * mineShare * price) + " at its share, " + f(mineLegs * price) + " whole");
+        check("the money conserves: Haulage's bill is the sectors' lines and the plants' line, the utility paid its lines, and the month's audit closes",
+                near(h.getBill(), sectorsLines(g, Haulage.BILLED_AS) + plantsLine, TO_THE_CENT)
+                        && near(billed.freight, billed.freightBy.values().stream().mapToDouble(Double::doubleValue).sum(), TO_THE_CENT)
+                        && Math.abs(billed.step.audit.residual) <= MoneyAudit.tolerance(billed.step.audit.moved())
+                        && Math.abs(dealtMonth.step.audit.residual) <= MoneyAudit.tolerance(dealtMonth.step.audit.moved()),
+                f(h.getBill()) + " against " + f(sectorsLines(g, Haulage.BILLED_AS)) + " + " + f(plantsLine) + "; residuals " + f(dealtMonth.step.audit.residual) + ", " + f(billed.step.audit.residual));
         sectionEnd();
     }
 }

@@ -3906,7 +3906,7 @@ public abstract class Sector implements Shipper {
 
     /**
      * Of `spare` units of a flow good that can only be exported, the most that sells at no loss on the world's band (THE ORDER, FL1): all of it when
-     * nothing bought makes it, or when the whole of it nets over the inputs' cost plus FLOW_EXPORT_HEADROOM next month; none when this month's net
+     * its cost a unit is none (nothing bought makes it and its run draws no power past the standing draw, PWF1), or when the whole of it nets over the inputs' cost plus FLOW_EXPORT_HEADROOM next month; none when this month's net
      * export price is under the cost; otherwise the most whose next month's band (netExportPriceAt()) still nets the cost plus the headroom, found by
      * bisection - or, where even none exported would net under the headroom, the most that nets the cost itself.
      */
@@ -3933,7 +3933,8 @@ public abstract class Sector implements Shipper {
      * What the inputs of a unit of a flow good cost the sector, and the run's power (THE ORDER, FL1; PWF1): over its standing buildings that make it, nameplate-weighted, each
      * one's traded inputs at inputCost() and the power its run takes past its standing draw (runPowerCost()), less what its other traded goods are worth (their export price, else their price here), to no less than
      * nothing. Water and consumables are left out (THE ORDER; they do not move with the order), and so is the joint bill's split by sales value that
-     * getMarginalCostPerUnit() makes. 0 for a good no building of it makes, or one that buys nothing to make it.
+     * getMarginalCostPerUnit() makes. 0 for a good no building of it makes, or one whose making buys nothing and whose run draws no power past
+     * the standing draw (PWF1: a works that buys nothing but draws power has a floor above 0).
      */
     public double flowCostPerUnit(Good g) {
         return unitCost(g, EnumSet.noneOf(Good.class));

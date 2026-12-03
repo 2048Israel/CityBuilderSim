@@ -522,15 +522,20 @@ public final class Haulage {
         final double h = horseShare;
         if (!(tonnes > 0) || !(capacityInForce > 0 || h >= 1)) return;
 
-        // Each sector's carried is its legs at its own share (FR8), the sum never more than the trucks could carry.
+        // Each sector's carried is its legs at its own share (FR8), the sum never more than the trucks could carry: the power plants' first
+        // and whole (PFR1), and the sectors' fitted to the room they leave, so only a month whose plants' fuel alone passes the fleet carries more.
         // With the horse form on, the trucks carry (1 - h) of a sector's legs at the share the fleet was dealt it, and the teams carry h of them whole.
         double[] mine = new double[legs.size()], theirs = h > 0 ? new double[legs.size()] : null;
-        double sum = 0, teamSum = 0;
+        boolean[] firm = new boolean[legs.size()];
+        double sum = 0, teamSum = 0, firmSum = 0;
         int i = 0;
         for (Map.Entry<? extends Shipper, Double> e : legs.entrySet()) {
             double c = h > 0 ? (1 - h) * e.getValue() * truckShareOf(e.getKey().key()) : e.getValue() * shareOf(e.getKey().key());
             mine[i] = c > 0 && Double.isFinite(c) ? c : 0;
             sum += mine[i];
+            // ...the power plants' row is carried whole, first (PFR1, deal()): only the sectors are fitted to the room it leaves.
+            firm[i] = Trade.CITY.equals(e.getKey().key());
+            if (firm[i]) firmSum += mine[i];
             if (h > 0) {
                 double t = h * e.getValue();
                 theirs[i] = t > 0 && Double.isFinite(t) ? t : 0;
@@ -539,8 +544,9 @@ public final class Haulage {
             i++;
         }
         if (!(sum > 0) && !(teamSum > 0)) return;
-        double fit = sum > capacityInForce ? capacityInForce / sum : 1;
-        truckTonnes = sum * fit;
+        double rest = sum - firmSum, roomLeft = Math.max(0, capacityInForce - firmSum);
+        double fit = !(sum > capacityInForce) ? 1 : rest > 0 ? Math.min(1, roomLeft / rest) : 1;
+        truckTonnes = fit == 1 ? sum : firmSum + rest * fit;
         teamTonnes = teamSum;
         carried = truckTonnes + teamTonnes;
         if (h > 0) {
@@ -552,7 +558,8 @@ public final class Haulage {
         double price = getQuote();
         i = 0;
         for (Map.Entry<? extends Shipper, Double> e : legs.entrySet()) {
-            double amount = (h > 0 ? mine[i] * fit + theirs[i] : mine[i] * fit) * price;
+            double f = firm[i] ? 1 : fit;
+            double amount = (h > 0 ? mine[i] * f + theirs[i] : mine[i] * f) * price;
             i++;
             if (!(amount > 0) || !Double.isFinite(amount)) continue;
             e.getKey().billForService(freight.key(), BILLED_AS, amount);
@@ -731,6 +738,16 @@ public final class Haulage {
      *      growth was served whole), so Sector.getHaulageRatio() stands aside.
      *      What it was dealt, its share of its need, is next haul's standing.
      *
+     * THE POWER PLANTS' FUEL IS SERVED FIRST, WHOLE (PFR1; REV-PFR1 item 2):
+     * their legs, under Trade.CITY, come off the top of the fleet at a literal
+     * 1 and the sectors are dealt, as above, the room they leave; the standing
+     * and newest shares are the sectors'. A plant's dispatch reads no truck, so
+     * fuel the fleet did not carry would still be burned, and nobody would carry
+     * or pay for it: dealt like a works (this deal's first draft) the plants,
+     * the largest standing demand of a coal town, took the whole shortfall and
+     * the works kept a literal 1. A real plant's fuel contract is firm, served
+     * first and paid in full (billMonth() carries their row whole).
+     *
      * A SECTOR THAT ASKS NOTHING IS DEALT A LITERAL 1, and has no standing
      * demand. Its plant at the haul asked the trucks for nothing (a mine
      * selling all its ore at home: the buyer's leg is the buyer's), and a works
@@ -753,12 +770,14 @@ public final class Haulage {
             newestShare = 1;
             standingShare = 1;
         } else {
+            // THE POWER PLANTS FIRST, WHOLE (PFR1, REV-PFR1 item 2): their legs come off the top of the fleet at a literal 1, and the sectors are dealt the room left.
+            double plants = clean(needBy.getOrDefault(Trade.CITY, 0.0));
             // The standing demand of each sector that asks, in the sectors' order: what it was dealt, no more than it asks.
             Map<String, Double> wants = new LinkedHashMap<>();
             double standingTotal = 0, growth = 0;
             for (Map.Entry<String, Double> e : needBy.entrySet()) {
                 double asks = e.getValue();
-                if (!(asks > 0)) continue;
+                if (!(asks > 0) || Trade.CITY.equals(e.getKey())) continue;
                 double st = Math.min(asks, clean(standing.getOrDefault(e.getKey(), 0.0)));
                 wants.put(e.getKey(), st);
                 standingTotal += st;
@@ -768,7 +787,7 @@ public final class Haulage {
             List<String> bySize = new ArrayList<>(wants.keySet());
             bySize.sort((a, b) -> Double.compare(wants.get(a), wants.get(b)));
             Map<String, Double> served = new LinkedHashMap<>();
-            double room = capacity, servedTotal = 0;
+            double room = Math.max(0, capacity - plants), servedTotal = 0;
             boolean whole = true;
             for (String key : bySize) {
                 double st = wants.get(key), got = Math.min(st, room);
@@ -783,6 +802,11 @@ public final class Haulage {
                 double asks = e.getValue();
                 if (!(asks > 0)) {
                     shares.put(e.getKey(), 1.0);
+                    continue;
+                }
+                if (Trade.CITY.equals(e.getKey())) {   // ...the plants' whole, served before any sector
+                    shares.put(e.getKey(), 1.0);
+                    dealt.put(e.getKey(), asks);
                     continue;
                 }
                 double st = wants.get(e.getKey()), got = served.get(e.getKey()), grows = asks - st;
