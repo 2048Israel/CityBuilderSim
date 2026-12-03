@@ -1,41 +1,157 @@
 # MA2 - a manufactured good's world band held to its chain (notes)
 
-Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1 star 4).
+Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
+star 4). Builder: one Opus session, 2026-12-02. The ensemble's baseline is
+`docs/ensemble/0.9.255.md` (WM2's, per the orchestrator), not 0.9.247.
 
-## Where it stands (WIP, 2026-12-02 16:20, laptop taken offline until 21:30)
+## The question: why the prototype lets fabricated steel go
 
-Done: the brief's question answered by a probe; no source changed yet.
+**Not the world's solve tipping: the city's berth.** `hold.py` holds each
+good at `Base.referenceBand`, the reference legs (Halifax, no berth). The
+played city stands elsewhere: `LongPlaytest`'s founding (ground seed 4127) is
+the USA stand-in. A berth gives the city sea legs to its six nearest entry
+nodes. Fabricated steel is one-sided (its import literal is NaN), so `off`
+reads its export floor alone, and the floor rises about 35% with sea legs.
+Its inputs are two-sided, read by the middle of their two sides (floor up,
+ceiling down), and barely move. The January is a pure function of (path,
+seed, year, start): the city's tonnes never enter it. So the study's tip
+months differ per run on one world (m1344-m2148) because each city built its
+first sea terminal at a different month, and every tipped run reads the same
+band because every one of them then has a berth.
 
-**Why the prototype's hold lets fabricated steel go: not the world's solve, the city's berth.**
-`hold.py` holds each good at `Base.referenceBand`, Halifax with no berth (the
-reference legs). The played city stands elsewhere: `LongPlaytest`'s default
-founding (ground seed 4127) is the USA stand-in. Probe on main and on
-`hold.py`'s patch (`target/ma2probe/MA2Probe.java`, outputs `main.txt`,
-`hold.txt`; every January 1900-2100, default path and Historical): the hold
-is exact at Halifax every year (read = chain to 4 places), but at the USA
-stand-in fabricated steel reads 1.20-1.41 of its literal against its chain's
-1.02-1.14 with no berth, and 1.59-1.76 against ~1.05 with a berth (default
-path; fab over steel of the literals' 1.42-1.74 with a berth, the study's
-1.64-1.75 "tipped" band). A berth gives the city sea legs: a one-sided
-export good's floor (fabricated steel's only side, its import literal NaN)
-rises, while a two-sided good's middle (floor up, ceiling down) barely moves.
-The tip months differ per run on one world (m1344-m2148) because each city
-built its first sea terminal at a different month; the January solve is a
-pure function of (path, seed, year, start) and the city's tonnes never enter it.
+The probe (`docs/queue/MA2/MA2Probe.java.txt`; every January 1900-2100):
+fabricated steel's band with nothing traded over its chain's, each read at
+the site's own legs.
 
-**The design taken (★, building to the cause):** hold at the market's own
-legs (its site and berth), not the reference: `Base.referenceBand`/`off`/
-`anchor` take a `Legs` (the roots keep `reference`, bit for bit); in
-`solveYear`'s made branch after `Base.price`, for the six goods, r = sum of
-shares x each input's read at the site + own x ownLevel/refLevel[muv], then
-`anchor(gi, slice, throwaway lambda, 0, r*refLevel[gi], 0, legs)`; xStart 0
-(nothing kept beside the save, so a reload repeats it). `SolveKey` gains the
-site (lat, lon, berth, host). Only the six use fabricated steel or machinery
-(WorldChain.RECIPE), so every other good stays bit-identical.
+| tree | path | Halifax | the stand-in | with a berth |
+|---|---|---|---|---|
+| main | default | 0.207-1.724 | 0.517-1.859 | 0.918-2.193 |
+| main | Historical | 0.549-1.988 | 0.654-1.984 | 1.246-2.414 |
+| `hold.py`'s patch | default | 1.000 | 0.977-1.355 | 1.469-1.706 |
+| `hold.py`'s patch | Historical | 1.000 | 0.979-1.111 | 1.426-1.696 |
+| MA2 | both | 1.000 | 1.000 | 1.000 |
 
-## Next steps
+The prototype with a berth reads fabricated steel over steel at 1.42-1.74 of
+the literals' (default), the study's tipped 1.64-1.75. At 2026, default:
+main 1.146 / 1.340 / 1.777 of the literal against a chain of 1.07; MA2 1.073 /
+1.064 / 1.073, each its chain's.
 
-1. Build the change in `WorldMarket` (HELD set, legs-taking band/off/anchor, hold in the made branch, SolveKey site, a for-the-check switch to solve unheld).
-2. `WorldMarketCheck` section: every January to 2100, default, Historical and a drawn seed, at Halifax and the playtest's stand-in with and without a berth, each held good's read = chain within ANCHOR_CHECK_TOL; every other good's phat/lambda/band bit-identical to an unheld solve. Red on main; mutations: hold at reference legs (the prototype), hold removed.
-3. Reality: Leontief price dual (CU2's rule 3.1); BLS PPI fabricated structural metal (PCU332312332312) against steel mill products (WPU1017), to be fetched.
-4. Checks, mends mail, review, ensemble against docs/ensemble/0.9.247.md.
+## What changed (`WorldMarket`)
+
+- `HELD`: the six goods (FABRICATED_STEEL, MACHINERY, CARS, VANS,
+  ROLLING_STOCK, TRUCKS).
+- `Base.bandAt` and `Base.anchorTo` take the `Legs` to read at; the roots
+  keep `reference`, bit for bit (`referenceBand` and `anchor` call them with
+  it).
+- `Base.siteRead`, `chainRead`, `hold`: a good's band at some legs over its
+  literals'; its chain's there (each input's site read by its share, plus the
+  own part times the manufactures level over its literal); and the move, by
+  `anchorTo`, that brings the first to the second.
+- `WorldMarket.hold()`, called by `refill()`: a copy of the January's prices
+  (`phat`), each held good moved in the chain's order (machinery reads
+  fabricated steel already held, the vehicles machinery), and the mill
+  prices the city meets (`met`) set from the copy. The city's fills and
+  curves are built at `met`. The nations' buyer prices come from a second fill
+  at the January's prices, so every nation reads what it read on main.
+- For the check: `holdChain(boolean)`, `siteRead(gi)`, `chainRead(gi)`,
+  `heldMove(gi)`.
+
+## The calls taken (★, each with the recommendation the rules let me take)
+
+1. **★ The hold is the city's view, not the January.** The brief puts it in
+   `solveYear`'s made branch. Built there first (commit dcd3b8f73), it moved
+   every nation's price of the six by the city's own berth, and two laws on
+   main went red: "a made good is its inputs' landed cost by their shares plus
+   its own part" (the held price is the move times that), and "a berth never
+   makes a nation's buyer price dearer" (vans in Australia 1.516 with a
+   berth, 1.489 without). A port in one city does not raise Australia's van
+   prices, so that was a defect, not a check to restate. Held in `refill`, on
+   the city's view alone, the January is main's to the bit and both laws
+   stand unchanged.
+2. **★ Held from the month a berth stands.** `setBerth` marks the fills stale;
+   the next read holds at the new legs. No January is re-solved.
+3. **★ Nothing saved; the root-find starts at 0 each time.** The hold is a
+   pure function of the January's prices and the city's legs, so a reload
+   repeats it to the bit. No save field and no format bump.
+4. **★ The terms of trade are untouched.** `lnTermsOfTrade` reads the
+   January's prices; the six's moves are the city's view of its own sales,
+   not the world's.
+
+## Reality
+
+The Leontief price dual (CU2's rule 3.1): a made good's price is its inputs'
+by their shares plus its own value added. The BLS producer price indexes
+(FRED): fabricated structural metal (PCU332312332312, Dec 2003 = 100) rose
+from 162.4 in January 2020 to 276.5 at its peak in June 2022 (+70.2%), while
+steel mill products (WPU1017, 1982 = 100) rose from 187.3 to 449.7 at their
+peak in December 2021 (+140.1%). The made good followed its input, damped by
+its own part (a log-rise ratio of 0.61), and it never stood a third over what
+its steel cost, as main's fabricated steel at a berth does.
+
+## The checks
+
+`WorldMarketCheck` section 16 (the full file only), every January 1900-2100
+on the default and Historical paths and every 5th on Random seed 5; at the
+playtest's stand-in, with and without a berth, and at Halifax every 5th:
+
+- each held good's band with nothing traded is its chain's, within
+  `ANCHOR_CHECK_TOL` (1e-9): 6,054 of 6,054, the worst 9.99e-11;
+- the band the city meets (`band(g, 0, 0)`) is the one the hold reads, to
+  1e-12;
+- a city whose berth stands in 2027 (hold seed 0's first sea terminal, m1524),
+  exporting fabricated steel at hold seed 0's scale from then (`HOLD_EXPORT`,
+  6,294 units a month, its year to m1800), is held on its sea legs from that
+  month: 444 of 444;
+- the nations' January (every good's `phat` and `lambda`) and their mill and
+  buyer prices are main's to the bit against `holdChain(false)`, every year
+  at the berth site: 26,580 of 26,580; every good not held has main's band
+  there to the bit: 23,922 of 23,922; the held goods' band differs from main's
+  (443 years);
+- the cause is there to read: unheld, fabricated steel at the berth site
+  stands off its chain by more than 0.10 (the worst 1.413, Historical 2011).
+
+Red on main: the section's calls do not exist there, and its behaviour is
+mutation 2's. The mutations, each one line of `WorldMarket`, each its own
+class folder, the worktree untouched:
+
+1. The hold read at the reference legs (`base.reference` in `hold()`), as
+   the prototype did: the chain tally 738 of 6,054 (Halifax's rows alone; the
+   first, fabricated steel at the stand-in in 1900, 1.2513 against its
+   chain's 1.2617), the berth city 0 of 444 (1.810 against 1.179 in 2027).
+2. The hold off (`holds` false), main's behaviour: the chain tally 0 of
+   6,054, the berth city 0 of 444, and no held good's band differs from main's.
+3. The nations' buyer prices from the city's view (`nationsBuyer =
+   buyerPrice`), as the January design did: the nations' tally 23,922 of
+   26,580, and main's berth law red twice (vans in Australia 1.516 with a
+   berth, 1.489 without), the defect of call 1.
+
+Each also read the January's timing (`SOLVE_WARM_MS`, 60 ms) red at a median
+of 70-94 ms: three JVMs at once on the shared laptop. `solveYear` is main's
+code, and the line is green in the single run.
+
+The old laws (sections 1-15) pass unchanged. `ManufacturingCheck` and
+`CarCheck` price at the literals and stand.
+
+Runtimes, laptop: section 16 took 112 s as first written, 61.6 s after
+the trim (the twins only at the berth site, Halifax every 5th year); the
+whole `WorldMarketCheck` 200 s, with section 12 at 30-37 s on a laptop
+shared with a dozen builders (main on the gate box: 18.9 s in all).
+
+CHECKS
+
+## What a player sees
+
+A city's own sales of fabricated steel, machinery and the four vehicles
+meet the held band: at the stand-in with a berth in 2026 (default path),
+fabricated steel stands at its chain's 1.073 of the literal, not main's 1.777. The curve's sellers'
+mill prices for the six are the city's view; every nation's mill and buyer
+price on the trade screens is as before.
+
+## For the manual
+
+The world prices what a city makes from what goes into it. Fabricated steel,
+machinery, cars, vans, rolling stock and trucks sell at the cost of their
+inputs where the city stands, by the shares their works use, plus their own
+part. A city that builds a port pays less to ship, but its fabricated steel
+no longer fetches a third more than its steel is worth. Nothing changes in
+what other nations pay.

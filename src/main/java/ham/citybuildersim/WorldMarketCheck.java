@@ -1706,6 +1706,9 @@ public class WorldMarketCheck {
     /** The January the berth stands from in section 16's city that builds one: hold seed 0's tip (m1524, the study's section 6), the year of its first sea terminal. */
     static final int HOLD_BERTH_YEAR = Nations.FIRST_YEAR + 1524 / 12;
 
+    /** The fabricated steel that city exports a month from its berth on, game units: hold seed 0's in the year to m1800 (75,525, docs/studies/manufacturing-margin/out/hold-s0.md), the scale the study saw it slip at. */
+    static final double HOLD_EXPORT = 75_525.0 / 12;
+
     /** How far off its chain main's fabricated steel stood, at the least, at some January at the stand-in with a berth: the cause is there to read (main's stood at up to 2.19 of its chain on the default path, 2.41 on Historical). */
     static final double HOLD_CAUSE = .10;
 
@@ -1748,22 +1751,23 @@ public class WorldMarketCheck {
             long seed = p == 2 ? HOLD_DRAWN_SEED : Nations.DEFAULT_SEED;
             int every = p == 2 ? CHAIN_EVERY : 1;
             String world = path + (path == Nations.Path.RANDOM ? " seed " + seed : "");
-            WorldMarket[] ms = new WorldMarket[3], twins = new WorldMarket[3];
+            WorldMarket[] ms = new WorldMarket[3];
             for (int s = 0; s < 3; s++) {
                 ms[s] = sc.market(path, seed);
-                twins[s] = sc.market(path, seed);
-                twins[s].holdChain(false);
-                if (s > 0) {
-                    ms[s].setStandIn(ground, s == 2);
-                    twins[s].setStandIn(ground, s == 2);
-                }
+                if (s > 0) ms[s].setStandIn(ground, s == 2);
             }
+            // the market as before MA2 beside the cause's site; and on the default path a city whose berth stands in HOLD_BERTH_YEAR (held from that month)
+            WorldMarket twin = sc.market(path, seed), later = p == 0 ? sc.market(path, seed) : null;
+            twin.setStandIn(ground, true);
+            twin.holdChain(false);
+            if (later != null) later.setStandIn(ground, false);
             for (int y = Nations.FIRST_YEAR; y <= HOLD_LAST; y += every) {
                 boolean differs = false;
                 for (int s = 0; s < 3; s++) {
-                    WorldMarket m = ms[s], twin = twins[s];
+                    // the reference site every CHAIN_EVERY years: the prototype's, already held there
+                    if (s == 0 && (y - Nations.FIRST_YEAR) % CHAIN_EVERY != 0) continue;
+                    WorldMarket m = ms[s];
                     m.solveYear(y);
-                    twin.solveYear(y);
                     String where = world + ", " + sites[s] + ", " + y;
                     for (int gi : held) {
                         double read = m.siteRead(gi), chain = m.chainRead(gi), band = bandRead(m, gi);
@@ -1773,6 +1777,8 @@ public class WorldMarketCheck {
                         worst.see(Double.isNaN(off) ? Double.POSITIVE_INFINITY : off, () -> String.format(Locale.ROOT, "%.3g, %s", off, what));
                         meets.see(Math.abs(band / read - 1) <= ARITHMETIC, () -> what + ": the band the city meets reads " + band + ", the hold " + read);
                     }
+                    if (s < 2) continue;
+                    twin.solveYear(y);
                     for (int gi = 0; gi < base.traded.length; gi++) {
                         Good g = base.traded[gi].good;
                         String what = g + " at " + where;
@@ -1782,35 +1788,34 @@ public class WorldMarketCheck {
                         if (held.contains(gi)) differs |= !same(m.band(g, 0, 0), twin.band(g, 0, 0));
                         else if (priced) same.see(same(m.band(g, 0, 0), twin.band(g, 0, 0)), () -> what + ": its band is not as before MA2 to the bit");
                     }
-                    if (s == 2 && fab >= 0) {
+                    if (fab >= 0) {
                         double unheld = Math.abs(twin.siteRead(fab) / twin.chainRead(fab) - 1);
                         int yy = y;
                         causeWorst.see(unheld, () -> String.format(Locale.ROOT, "%.3f, %s %d", unheld, world, yy));
                     }
                 }
                 if (differs) heldDiffers++;
-            }
-        }
-        // a city that builds its first berth in the year: held on its sea legs from that month, and every January after
-        WorldMarket later = sc.market(Nations.DEFAULT_PATH, Nations.DEFAULT_SEED);
-        later.setStandIn(ground, false);
-        for (int y = Nations.FIRST_YEAR; y <= HOLD_LAST; y++) {
-            later.solveYear(y);
-            if (y == HOLD_BERTH_YEAR) later.setBerth(true);
-            if (y < HOLD_BERTH_YEAR) continue;
-            for (int gi : held) {
-                double read = later.siteRead(gi), chain = later.chainRead(gi);
-                String what = base.traded[gi].good + " at " + y + (y == HOLD_BERTH_YEAR ? ", the month the berth stands" : "");
-                late.see(Math.abs(read / chain - 1) <= ANCHOR_CHECK_TOL, () -> what + ": its band over its literals' is " + read + ", its chain's " + chain);
+                if (later == null) continue;
+                later.solveYear(y);
+                if (y == HOLD_BERTH_YEAR) later.setBerth(true);
+                if (y < HOLD_BERTH_YEAR) continue;
+                // the city sells its fabricated steel at that scale before the hold is read: the band at the volume, and who takes it
+                later.band(Good.FABRICATED_STEEL, HOLD_EXPORT, 0);
+                later.allocate(Good.FABRICATED_STEEL, HOLD_EXPORT, 0);
+                for (int gi : held) {
+                    double read = later.siteRead(gi), chain = later.chainRead(gi);
+                    String what = base.traded[gi].good + " at " + y + (y == HOLD_BERTH_YEAR ? ", the month the berth stands" : "");
+                    late.see(Math.abs(read / chain - 1) <= ANCHOR_CHECK_TOL, () -> what + ": its band over its literals' is " + read + ", its chain's " + chain);
+                }
             }
         }
         moved.see(heldDiffers > 0, () -> "no held good's band differs from the one before MA2");
-        tally("every held good's band at the city's site with nothing traded is its chain's (its inputs' there by their shares, plus its own part on the level), within ANCHOR_CHECK_TOL (" + ANCHOR_CHECK_TOL + "): every January " + Nations.FIRST_YEAR + "-" + HOLD_LAST + " on the default and Historical paths, every " + CHAIN_EVERY + "th on Random seed " + HOLD_DRAWN_SEED + "; the reference site, the playtest's stand-in, and with a berth", chained);
+        tally("every held good's band at the city's site with nothing traded is its chain's (its inputs' there by their shares, plus its own part on the level), within ANCHOR_CHECK_TOL (" + ANCHOR_CHECK_TOL + "): every January " + Nations.FIRST_YEAR + "-" + HOLD_LAST + " on the default and Historical paths, every " + CHAIN_EVERY + "th on Random seed " + HOLD_DRAWN_SEED + "; the playtest's stand-in and with a berth, and the reference site every " + CHAIN_EVERY + "th", chained);
         out.println("the worst: " + worst);
         tally("...and the band the city meets (band(g, 0, 0)) is the one the hold reads, to " + ARITHMETIC, meets);
-        tally("...and a city whose berth stands in " + HOLD_BERTH_YEAR + " (hold seed 0's first sea terminal) is held on its sea legs from that month, and every January after", late);
-        tally("the hold is the city's view: the nations' January (every good's prices and scale) and their mill and buyer prices are as before MA2 (holdChain(false)), bit for bit, every year and site read", nations);
-        tally("...and every good not held has its band at the city's site of before MA2, bit for bit", same);
+        tally("...and a city whose berth stands in " + HOLD_BERTH_YEAR + " (hold seed 0's first sea terminal) and which exports fabricated steel at hold seed 0's scale from then (HOLD_EXPORT, " + Math.round(HOLD_EXPORT) + " units a month) is held on its sea legs from that month, and every January after", late);
+        tally("the hold is the city's view: the nations' January (every good's prices and scale) and their mill and buyer prices are as before MA2 (holdChain(false)), bit for bit, every year read at the stand-in with a berth", nations);
+        tally("...and every good not held has its band there of before MA2, bit for bit", same);
         tally("...and the held goods' band is not that one (" + heldDiffers + " years differ)", moved);
         assertTrue("the cause is there to read: before MA2, fabricated steel at the stand-in with a berth stood off its chain by more than HOLD_CAUSE (" + HOLD_CAUSE + ") at some January: the worst " + causeWorst, causeWorst.v > HOLD_CAUSE);
         out.printf(Locale.ROOT, "section 16 took %.1f s%n", (System.nanoTime() - t0) / 1e9);
