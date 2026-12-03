@@ -1,5 +1,5 @@
 """Builds employment.csv from the BLS public API v1 monthly CES copy in raw/bls-ces-2023-2025.json.
-Annual average = mean of the 12 not-seasonally-adjusted monthly values (derived here: API v1 does not return BLS's own M13).
+Annual average = mean of the 12 seasonally-adjusted monthly values (derived here: API v1 does not return BLS's own M13).
 Run: python -I make_employment.py <real dir>"""
 import csv, json, os, sys
 base = sys.argv[1]
@@ -34,7 +34,7 @@ with open(os.path.join(base, "employment.csv"), "w", newline="") as f:
     w = csv.writer(f)
     w.writerow(["series_id", "item", "unit", "avg_2023", "avg_2024", "avg_2025", "note"])
     for sid, name, unit in NAMES:
-        w.writerow([sid, name, unit] + ["%.2f" % ser[sid][y] if unit != "thousands" else "%.1f" % ser[sid][y] for y in YEARS] + ["annual average = mean of 12 NSA monthly values (derived)"])
+        w.writerow([sid, name, unit] + ["%.2f" % ser[sid][y] if unit != "thousands" else "%.1f" % ser[sid][y] for y in YEARS] + ["annual average = mean of 12 SA monthly values (derived)"])
     nf = ser["CES0000000001"]
     for sid, name, _ in NAMES[2:11]:
         if sid == "CES7072200001" or True:
