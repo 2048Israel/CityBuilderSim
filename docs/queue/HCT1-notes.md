@@ -6,6 +6,24 @@ MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
 ## Authorized dry run, December3 evening
 
+**18:03 diagnostic checkpoint:** the reopened fixture has logging only:
+actual absolute/elapsed month, completed/standing House/sites, physical and
+funded stock, census/sponsorship/receipts, current sharing list and accepted
+target contracts. No program, timing, phase, assertion or production change.
+An HCT1 twenty-minute check reservation is taken at17:59, and the named
+diagnostic compiles in81s with maps regenerated and Stale0 firm/227 soft.
+The router then refuses the box because MED2's ensemble has begun and offers
+the laptop at74% committed. The box-only wrapper declines that fallback:
+**HousingChoiceCheck does not run**, caller1. No stale checks log is treated
+as new native data. Owner PID11384/Bash547917 finishes and is reaped
+(exec92382); temporary short-check routing is restored, reservation released
+at18:02:58, native memory74.83%. Log
+`target/HCT1-native269-diag-v1.txt`, owner file beside it. The source helper
+ends without semantic edits. Mail `20261203-180318-843-HCT1-35b3` reports
+the routing block, recommending one named laptop check under native80%
+or waiting for the box, because the reopening specifically requires the box.
+No heavy guard is bypassed and no other session's job is stopped.
+
 **STOPPED, then reopened for an owning-harness mend.** The full dry run
 ends17:51 local, caller/gate1, batch-check4. It runs284 harnesses in2659s
 (268 pass,16 fail); compile10s, maps regenerated, Stale0 firm/227 soft.

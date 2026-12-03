@@ -571,11 +571,12 @@ public final class HousingChoiceCheck {
         var market=nativeMarket(g);var state=market.forSave();var inventory=g.getBuildingManager().getHousingInventory();
         Set<HousingInventory.Key> standing=new HashSet<>();for(var stock:inventory.stock())standing.add(stock.key());
         check(label+": native clearing has the complete catalogue",state.month==g.getMonth()&&state.classes.size()==HousingRecipe.MAX_CLASSES);
-        double total=0,placed=0,sponsored=0;
+        double total=0,placed=0,sponsored=0,stock=0,occupied=0,fundedDoors=0;
         Map<String,HousingChoice.Demand> census=new HashMap<>();for(var d:state.demand){census.put(d.key(),d);total+=d.count();}
         for(var c:state.classes){
             var key=new HousingInventory.Key(c.recipe,c.dwelling);double physical=0,funded=0,bills=0;
             for(var l:state.leases)if(l.home().equals(key)){physical+=l.count();funded+=l.funding().doors();bills+=l.bill();}
+            stock+=c.homes;occupied+=physical;fundedDoors+=funded;
             if(standing.contains(key))check(label+": physical RE stock bounds "+key,c.occupied<=c.homes&&c.homes<=inventory.owned(key,HousingInventory.Owner.REAL_ESTATE));
             else check(label+": an unbuilt class has no occupied, funded or billed stock "+key,c.homes==0&&c.occupied==0&&physical==0&&funded==0&&bills==0);
             nativeCount(label+": class occupancy equals actual leases "+key,c.occupied,physical);
@@ -592,6 +593,9 @@ public final class HousingChoiceCheck {
         nativeCount(label+": placed and unplaced close the actual census",placed+state.unplaced,total);
         nativeCount(label+": hosted households equal sponsored contracts",state.hosted,sponsored);
         nativeMoney(label+": the landlord bills only actual lease receipts",market.receipts(),g.getSectors().realEstate().getRentIncome());
+        System.out.println("   "+label+" snapshot: absolute month="+g.getMonth()+", elapsed="+(g.getMonth()-Game.FOUNDING_MONTH)
+                +", stock="+stock+", occupied doors="+occupied+", funded doors="+fundedDoors+", census="+total+", placed="+placed
+                +", sponsored="+sponsored+", receipts="+market.receipts()+", current sharing="+state.sharing);
         for(var flow:state.sharing){
             var source=census.get(flow.source());var target=census.get(flow.target());
             check(label+": recorded sharing has its source and target census",source!=null&&target!=null);
@@ -648,6 +652,9 @@ public final class HousingChoiceCheck {
                 System.setOut(quiet);int before=live.getMonth();int ran=live.simulateMonths(1);System.setOut(report);
                 check("native bootstrap advances a full production month",ran==1&&live.getMonth()==before+1);
                 for(var event:live.getBuildLog().all())if(event.month==live.getMonth()&&event.building.equals("House"))completed+=event.quantity;
+                var houseStack=live.getBuildingManager().getStack(live.getBuildingManager().getTemplateByName("House"));
+                System.out.println("   native construction: absolute month="+live.getMonth()+", elapsed="+(live.getMonth()-Game.FOUNDING_MONTH)
+                        +", completed House="+completed+", standing House="+houseStack.getQuantity()+", House sites="+houseStack.getUnderConstruction());
                 nativeBook(live,"native bootstrap "+(i+1));nativeAudits(live,"native bootstrap "+(i+1));
             }
             var house=live.getBuildingManager().getTemplateByName("House");var stack=live.getBuildingManager().getStack(house);
@@ -656,11 +663,13 @@ public final class HousingChoiceCheck {
             double acceptedSponsored=0;
             for(var flow:state.sharing){
                 var target=state.leases.stream().filter(l->l.cell().equals(flow.target())).toList();double groups=target.stream().mapToDouble(HousingChoice.Lease::households).sum();
+                System.out.println("   native shared target acceptance: "+flow+", accepted target households="+groups+", contracts="+target);
                 check("new native shared target starts empty: "+flow.target(),flow.targetCount()==0&&flow.groups()>0);
                 check("recorded native groups are the exact target contracts: "+flow.target(),groups==flow.groups());
                 for(var lease:target){check("new shared target has its own exact sponsored funding and zero bill: "+lease.cell(),lease.bill()==0&&lease.funding().full()==0&&lease.funding().half()==0
                             &&lease.funding().sponsored()==lease.households()&&lease.count()==lease.households()/2);acceptedSponsored+=lease.funding().sponsored();}
             }
+            System.out.println("   native new-target acceptance: sharing entries="+state.sharing.size()+", sponsored target households="+acceptedSponsored);
             check("native acceptance is caused in new shared target cells, beyond aggregate sponsorship (groups "+acceptedSponsored+")",acceptedSponsored>0);
             System.setOut(quiet);var saved=live.saveGame(10,"HCT1 native sponsored sharing");Game loaded=new Game(files);loaded.loadGameSave(10);System.setOut(report);
             check("whole native scratch slot-ten save succeeds",saved.whole());
