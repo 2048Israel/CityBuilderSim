@@ -1,4 +1,4 @@
-# CentralBankPaceCheck.java - 1,086 lines · 37 methods · 21 constants · harnesses
+# CentralBankPaceCheck.java - 1,100 lines · 37 methods · 21 constants · harnesses
 
 `ham/citybuildersim/CentralBankPaceCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -46,22 +46,22 @@
 > 
 >   8. THE MONEY AUDIT TO THE CENT, over every month any section played.
 
-**Uses:** [Expectations](Expectations.md) (71), [HoldingsRules](HoldingsRules.md) (68), [Game](Game.md) (50), [CentralBank](CentralBank.md) (48), [Debt](Debt.md) (22), [GameFiles](GameFiles.md) (8), [DebtManager](DebtManager.md) (5), [PriceLevel](PriceLevel.md) (5), [CentralBankCheck](CentralBankCheck.md) (5), [CentralBankStatements](CentralBankStatements.md) (5), [MoneyAudit](MoneyAudit.md) (4), [Rollover](Rollover.md) (3), [PriceIndex](PriceIndex.md) (2), [HouseholdBalance](HouseholdBalance.md) (1), [SectorStatements](SectorStatements.md) (1)
+**Uses:** [Expectations](Expectations.md) (71), [HoldingsRules](HoldingsRules.md) (68), [Game](Game.md) (50), [CentralBank](CentralBank.md) (49), [Debt](Debt.md) (23), [GameFiles](GameFiles.md) (9), [DebtManager](DebtManager.md) (5), [PriceLevel](PriceLevel.md) (5), [CentralBankCheck](CentralBankCheck.md) (5), [CentralBankStatements](CentralBankStatements.md) (5), [MoneyAudit](MoneyAudit.md) (4), [CentralBankCostCheck](CentralBankCostCheck.md) (4), [Rollover](Rollover.md) (3), [PriceIndex](PriceIndex.md) (2), [HouseholdBalance](HouseholdBalance.md) (1), [SectorStatements](SectorStatements.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 107 | the helpers |
-| 261 | the fixture |
-| 279 | · 8. the money audit, to the cent |
-| 333 | 1. THE PACE BOTH WAYS |
-| 408 | 2. THE RUNOFF'S CAPS HOLD |
-| 490 | 3. SALES AT MARKET, GAINS AND LOSSES REALISED |
-| 543 | 4. AUCTION PURCHASES AT THE AUCTION'S PRICE AND INSIDE THE CAP |
-| 655 | 5. WITH THE LAW OFF, NO NEW PAPER AT AUCTION BEYOND THE ROLLOVER |
-| 710 | 6. CREDIBILITY |
-| 910 | 7. DEFAULTS AND SAVES |
+| 263 | the fixture |
+| 281 | · 8. the money audit, to the cent |
+| 335 | 1. THE PACE BOTH WAYS |
+| 410 | 2. THE RUNOFF'S CAPS HOLD |
+| 492 | 3. SALES AT MARKET, GAINS AND LOSSES REALISED |
+| 548 | 4. AUCTION PURCHASES AT THE AUCTION'S PRICE AND INSIDE THE CAP |
+| 660 | 5. WITH THE LAW OFF, NO NEW PAPER AT AUCTION BEYOND THE ROLLOVER |
+| 715 | 6. CREDIBILITY |
+| 915 | 7. DEFAULTS AND SAVES |
 
 ## Constants
 
@@ -81,13 +81,13 @@
 | 93 | `CentralBankPaceCheck.SALE_IN_PURSES` | `3` | The face of the new paper the cases sell between the presses, in households' purses: the fixture's own size (CentralBankCheck 19), so the market takes it. |
 | 96 | `CentralBankPaceCheck.SALE_FLOOR` | `20_000` | ...and the least it is, which the treasury's lineup sells. |
 | 99 | `CentralBankPaceCheck.MOST_MONTHS` | `30` | The most months any loop here plays before it gives up on the condition it plays to. |
-| 715 | `CentralBankPaceCheck.INDONESIA` | `.03, ARGENTINA =.074, GHANA =.072` | The share of a year's GDP each case lent its treasury (docs/queue/CBK2-notes.md, "Reality checked"): Indonesia 2020, anchored; Argentina 2020 and Ghana 2022, unanchored within a year. |
-| 718 | `CentralBankPaceCheck.LONG_MONTHS` | `600` | Months the bounded case lends all of a year's GDP: fifty years. |
-| 721 | `CentralBankPaceCheck.TWIN_MONTHS` | `10` | Months the twins' treasury sells new paper between the presses: ten, the months before the serial's next slice. |
-| 724 | `CentralBankPaceCheck.MOST_STOP_MONTHS` | `120` | The most months the lending twin is played after it stops, waiting for its stock to fall under the anchored share. |
-| 727 | `CentralBankPaceCheck.SALE_OF_GDP` | `.01` | The face the twins' treasury sells between the presses each month, a share of the year's GDP: a year of it at a share of all of it is past the unanchored share. |
-| 1068 | `CentralBankPaceCheck.LINES_AT` | `13 + CentralBank.REVENUE_MONTHS + 14` | Where the bank's line count stands in its saved array: thirteen slots, the year of revenue and fourteen more before it (CentralBank.toSaveArray). |
-| 1071 | `CentralBankPaceCheck.CBK2_LINES` | `2` | The lines CBK2 added to CentralBank.Line, the enum's last: BOUGHT_AT_AUCTION and PAR_AT_AUCTION. |
+| 720 | `CentralBankPaceCheck.INDONESIA` | `.03, ARGENTINA =.074, GHANA =.072` | The share of a year's GDP each case lent its treasury (docs/queue/CBK2-notes.md, "Reality checked"): Indonesia 2020, anchored; Argentina 2020 and Ghana 2022, unanchored within a year. |
+| 723 | `CentralBankPaceCheck.LONG_MONTHS` | `600` | Months the bounded case lends all of a year's GDP: fifty years. |
+| 726 | `CentralBankPaceCheck.TWIN_MONTHS` | `10` | Months the twins' treasury sells new paper between the presses: ten, the months before the serial's next slice. |
+| 729 | `CentralBankPaceCheck.MOST_STOP_MONTHS` | `120` | The most months the lending twin is played after it stops, waiting for its stock to fall under the anchored share. |
+| 732 | `CentralBankPaceCheck.SALE_OF_GDP` | `.01` | The face the twins' treasury sells between the presses each month, a share of the year's GDP: a year of it at a share of all of it is past the unanchored share. |
+| 1082 | `CentralBankPaceCheck.LINES_AT` | `13 + CentralBank.REVENUE_MONTHS + 14` | Where the bank's line count stands in its saved array: thirteen slots, the year of revenue and fourteen more before it (CentralBank.toSaveArray). |
+| 1085 | `CentralBankPaceCheck.CBK2_LINES` | `2` | The lines CBK2 added to CentralBank.Line, the enum's last: BOUGHT_AT_AUCTION and PAR_AT_AUCTION. |
 
 ## Fields (state)
 
@@ -105,9 +105,9 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 53 | 1034 | **type** `public class CentralBankPaceCheck` | Proves the central bank's pace on its holdings and its auction share (CBK2): the pace dial both ways, the runoff's caps, sales at market with the gain or loss realised, the auction share at the auction's price and ins... |
+| 53 | 1048 | **type** `public class CentralBankPaceCheck` | Proves the central bank's pace on its holdings and its auction share (CBK2): the pace dial both ways, the runoff's caps, sales at market with the gain or loss realised, the auction share at the auction's price and ins... |
 
-### the helpers (lines 107-260)
+### the helpers (lines 107-262)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -119,7 +119,7 @@
 | 147 | 4 | `static void playProbed(Game g, Runnable atTheProbe)` | One month played with a reading taken after the central bank's roll and its holdings step, before the households settle (Game.settleProbeForTest). |
 | 153 | 6 | `static Game copy()` | The fixture as saved, loaded fresh and set to roll as the treasury of section 19 does. |
 | 161 | 6 | `static boolean nothingFallsDue(Game g)` | True when no piece of the city's term paper has principal falling due next month: the premise of every case of pure pace. |
-| 169 | 1 | **type** `record Piece(Debt d, double cb, double face, double market, double settleDue, double unsettled)` | One piece of the city's term paper as a reading found it. |
+| 169 | 1 | **type** `record Piece(Debt d, double cb, double face, double market, double settleDue, double unsettled, double own)` | One piece of the city's term paper as a reading found it. |
 | 172 | 11 | **type** `record Snap(double held, double term, double sold, double gains, double parIssue, double boughtIssue, doubl...` | The central bank's holding, the term paper and its lines of the month, and each piece, as one reading found them. |
 | 174 | 4 | `Piece of(Debt d)` _(in CentralBankPaceCheck.Snap)_ |  |
 | 178 | 4 | `double cbOf(Debt d)` _(in CentralBankPaceCheck.Snap)_ |  |
@@ -128,69 +128,69 @@
 | 202 | 6 | `static Month probedMonth(Game g)` |  |
 | 210 | 7 | `static List<Debt> waiting(Game g)` | The paper the treasury sold between the presses and the market has yet to pay for. |
 | 219 | 5 | `static List<Debt> sellBetweenPresses(Game g)` | The treasury sells a five-year serial between the presses, as the fixture did: the face the market bought waits to settle. |
-| 226 | 1 | **type** `record Sale(double paid, double expectedPaid, double faceSold, double gains, double term)` | What a sale month was paid and gave up, read at the probe against the book before it. |
-| 229 | 11 | `static Sale saleMonth(Game g)` | A month played, with each piece's face given up by the central bank priced at its market value per face at the window. |
-| 242 | 8 | `static boolean paperUnderFace(Game g, double share)` | Whether the central bank's paper, at each piece's market value per face, is worth under its face by that share of it. |
-| 252 | 4 | `static double autoStep(CentralBank cb, double term)` | The plain expression of Auto's step, in the model's own order of multiplication, so the two can be held to the bit. |
-| 257 | 3 | `static boolean bits(double a, double b)` |  |
+| 226 | 1 | **type** `record Sale(double paid, double expectedPaid, double faceSold, double gains, double term, double carried)` | What a sale month was paid and gave up, read at the probe against the book before it; carried, what it carried the face it gave up at, the face less its own discount that went with it (CBAC1: at amortised cost). |
+| 229 | 13 | `static Sale saleMonth(Game g)` | A month played, with each piece's face given up by the central bank priced at its market value per face at the window. |
+| 244 | 8 | `static boolean paperUnderFace(Game g, double share)` | Whether the central bank's paper, at each piece's market value per face, is worth under its face by that share of it. |
+| 254 | 4 | `static double autoStep(CentralBank cb, double term)` | The plain expression of Auto's step, in the model's own order of multiplication, so the two can be held to the bit. |
+| 259 | 3 | `static boolean bits(double a, double b)` |  |
 
-### the fixture (lines 261-332)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 263 | 27 | `public static void main(String[] args) throws Exception` |  |
-| 296 | 36 | `static void buildTheTown()` | The one town every case loads a copy of: CentralBankCheck 19's, a five-year serial sold to the households, the bank and (by the dial at .4) the central bank, played on until the month before its first slice falls due,... |
-
-### 1. THE PACE BOTH WAYS (lines 333-407)
+### the fixture (lines 263-334)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 337 | 70 | `static void thePaceBothWays()` |  |
+| 265 | 27 | `public static void main(String[] args) throws Exception` |  |
+| 298 | 36 | `static void buildTheTown()` | The one town every case loads a copy of: CentralBankCheck 19's, a five-year serial sold to the households, the bank and (by the dial at .4) the central bank, played on until the month before its first slice falls due,... |
 
-### 2. THE RUNOFF'S CAPS HOLD (lines 408-489)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 413 | 2 | **type** `record Runoff(double par, double over, double term, double ranOff, double parAtIssue, double sold, double h...` | What a roll month's runoff came to, with what it was struck on, read against the book as the press found it. |
-| 421 | 29 | `static Runoff runoffMonth(double overOfPar, double paceOfPar)` | The fixture played to the month the serial's first slice is rolled in, under runoff only, with the pace the caller sets as a share of the par that falls due and the dial at nothing (overOfPar of nothing or less) or le... |
-| 451 | 38 | `static void theRunoffCapsHold()` |  |
-
-### 3. SALES AT MARKET, GAINS AND LOSSES REALISED (lines 490-542)
+### 1. THE PACE BOTH WAYS (lines 335-409)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 494 | 48 | `static void salesAtMarket()` |  |
+| 339 | 70 | `static void thePaceBothWays()` |  |
 
-### 4. AUCTION PURCHASES AT THE AUCTION'S PRICE AND INSIDE THE CAP (lines 543-654)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 548 | 7 | `static Game underTheLaw(double share)` | The central bank under the law, with the share it bids; the treasury has sold new paper between the presses. |
-| 556 | 98 | `static void auctionPurchases()` |  |
-
-### 5. WITH THE LAW OFF, NO NEW PAPER AT AUCTION BEYOND THE ROLLOVER (lines 655-709)
+### 2. THE RUNOFF'S CAPS HOLD (lines 410-491)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 659 | 50 | `static void withTheLawOff()` |  |
+| 415 | 2 | **type** `record Runoff(double par, double over, double term, double ranOff, double parAtIssue, double sold, double h...` | What a roll month's runoff came to, with what it was struck on, read against the book as the press found it. |
+| 423 | 29 | `static Runoff runoffMonth(double overOfPar, double paceOfPar)` | The fixture played to the month the serial's first slice is rolled in, under runoff only, with the pace the caller sets as a share of the par that falls due and the dial at nothing (overOfPar of nothing or less) or le... |
+| 453 | 38 | `static void theRunoffCapsHold()` |  |
 
-### 6. CREDIBILITY (lines 710-909)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 730 | 6 | `static Expectations believing(double k)` | A bare Expectations, its credibility at k and its inflation at what Argentina's stood at when it began (restore()'s five slots). |
-| 738 | 3 | `static double afterLending(double k, double x)` | One month of financed(): its credibility after, by the model's own arithmetic in its own order. |
-| 743 | 3 | `static double premiumAt(double k, double x)` | ...and the premium it strikes at that credibility. |
-| 747 | 161 | `static void credibility()` |  |
-
-### 7. DEFAULTS AND SAVES (lines 910-1086)
+### 3. SALES AT MARKET, GAINS AND LOSSES REALISED (lines 492-547)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 915 | 8 | `static double[] figures(Game g)` | A month of a city as the figures the rules touch read it: the holding, the term paper, the bank's issue and lines, expectations, the currency. |
-| 924 | 5 | `static boolean sameBits(double[] a, double[] b)` |  |
-| 931 | 10 | `static GameFiles copiedTo(String label) throws java.io.IOException` | The slot's files copied to another scratch folder, so a case can rewrite them without touching the fixture. |
-| 942 | 6 | `static Game loaded(GameFiles from)` |  |
-| 949 | 117 | `static void defaultsAndSaves() throws Exception` |  |
-| 1078 | 8 | `static void beforeCbk2(com.google.gson.JsonArray bank, int count)` | The bank's saved array as a build before CBK2 wrote it: CBK2's three trailing slots gone, and its two lines gone from this month's block and from last month's; the blocks led by `count` - the old count for a real old ... |
+| 496 | 51 | `static void salesAtMarket()` |  |
+
+### 4. AUCTION PURCHASES AT THE AUCTION'S PRICE AND INSIDE THE CAP (lines 548-659)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 553 | 7 | `static Game underTheLaw(double share)` | The central bank under the law, with the share it bids; the treasury has sold new paper between the presses. |
+| 561 | 98 | `static void auctionPurchases()` |  |
+
+### 5. WITH THE LAW OFF, NO NEW PAPER AT AUCTION BEYOND THE ROLLOVER (lines 660-714)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 664 | 50 | `static void withTheLawOff()` |  |
+
+### 6. CREDIBILITY (lines 715-914)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 735 | 6 | `static Expectations believing(double k)` | A bare Expectations, its credibility at k and its inflation at what Argentina's stood at when it began (restore()'s five slots). |
+| 743 | 3 | `static double afterLending(double k, double x)` | One month of financed(): its credibility after, by the model's own arithmetic in its own order. |
+| 748 | 3 | `static double premiumAt(double k, double x)` | ...and the premium it strikes at that credibility. |
+| 752 | 161 | `static void credibility()` |  |
+
+### 7. DEFAULTS AND SAVES (lines 915-1100)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 920 | 8 | `static double[] figures(Game g)` | A month of a city as the figures the rules touch read it: the holding, the term paper, the bank's issue and lines, expectations, the currency. |
+| 929 | 5 | `static boolean sameBits(double[] a, double[] b)` |  |
+| 936 | 10 | `static GameFiles copiedTo(String label) throws java.io.IOException` | The slot's files copied to another scratch folder, so a case can rewrite them without touching the fixture. |
+| 947 | 6 | `static Game loaded(GameFiles from)` |  |
+| 954 | 126 | `static void defaultsAndSaves() throws Exception` |  |
+| 1093 | 7 | `static void beforeCbk2(com.google.gson.JsonArray bank, int count, int lines)` | The bank's saved array as a build before CBK2 wrote it: CBK2's three trailing slots gone, and its two lines gone from this month's block and from last month's; the blocks led by `count` - the old count for a real old ... |
 

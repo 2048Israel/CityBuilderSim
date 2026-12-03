@@ -1,4 +1,4 @@
-# RateRuleCheck.java - 1,371 lines · 53 methods · 39 constants · harnesses
+# RateRuleCheck.java - 1,383 lines · 54 methods · 39 constants · harnesses
 
 `ham/citybuildersim/RateRuleCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -64,21 +64,21 @@
 > 
 > ... (3 more lines in the source)
 
-**Uses:** [DebtManager](DebtManager.md) (138), [PriceIndex](PriceIndex.md) (68), [Game](Game.md) (16), [Expectations](Expectations.md) (10), [YieldCurve](YieldCurve.md) (9), [ForeignAccounts](ForeignAccounts.md) (7), [GameFiles](GameFiles.md) (6), [DataSave](DataSave.md) (4), [MoneyAudit](MoneyAudit.md) (3), [CentralBankCheck](CentralBankCheck.md) (1)
+**Uses:** [DebtManager](DebtManager.md) (140), [PriceIndex](PriceIndex.md) (68), [Game](Game.md) (16), [Expectations](Expectations.md) (10), [YieldCurve](YieldCurve.md) (9), [ForeignAccounts](ForeignAccounts.md) (7), [GameFiles](GameFiles.md) (6), [DataSave](DataSave.md) (4), [MoneyAudit](MoneyAudit.md) (3), [CentralBankCheck](CentralBankCheck.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 127 | · the fixtures' own figures |
-| 302 | · the town's own |
-| 372 | 1. a one-month spike |
-| 465 | 2. a food-and-energy shock |
-| 564 | 3. every strictness |
-| 606 | 4. the hand-over, the first rate, the game |
-| 964 | 5. the save |
-| 1182 | 6. the lean on the rule's path (ASH2-H) |
-| 1359 | 7. the money audit |
+| 310 | · the town's own |
+| 380 | 1. a one-month spike |
+| 473 | 2. a food-and-energy shock |
+| 572 | 3. every strictness |
+| 615 | 4. the hand-over, the first rate, the game |
+| 976 | 5. the save |
+| 1194 | 6. the lean on the rule's path (ASH2-H) |
+| 1371 | 7. the money audit |
 
 ## Constants
 
@@ -104,25 +104,25 @@
 | 170 | `RateRuleCheck.FEE` | `{ 30, 80, 2, 5 }` |  |
 | 171 | `RateRuleCheck.FEE_SPEND` | `{ 120, 100, 60, 40 }` |  |
 | 174 | `RateRuleCheck.MOST` | `200` | Fixture: the most months a bare index here is fed. |
-| 287 | `RateRuleCheck.NONE` | `null` |  |
-| 305 | `RateRuleCheck.SLOT` | `10` | The scratch slot the save is in: the assistant's slot in a scratch folder, never the player's 1-9. |
-| 308 | `RateRuleCheck.MOST_MONTHS` | `60` | The most months the town is played for a condition (a year of prices, a shadow apart from the dial). |
-| 311 | `RateRuleCheck.RULED_MONTHS` | `18, HAND_MONTHS = 3` | Months the town is played with the rule on the dial, and with the player's hand on it. |
-| 314 | `RateRuleCheck.OFF_RULE` | `8 * DebtManager.RULE_STEP` | Fixture: how far over the rule's rate the dial is put by hand before the rule takes it, so the rule has the whole gap to close. |
-| 317 | `RateRuleCheck.TOWN_TARGET` | `.03` | Fixture: the target and strictness the town's rule is set to, so the snapshot carries something besides the defaults. |
-| 318 | `RateRuleCheck.TOWN_STRICTNESS` | `DebtManager.Strictness.STRICT` |  |
-| 324 | `RateRuleCheck.townAudit` | `new Audit(), reloadedAudit = new Audit()` |  |
-| 567 | `RateRuleCheck.CONSTANT` | `.06` | Fixture: the constant inflation the strictness cases hold the rule at. |
-| 608 | `RateRuleCheck.HAND_DIAL` | `.06, STALE_SHADOW =.12, ELSEWHERE =.08` |  |
-| 653 | `RateRuleCheck.OLD_TERM` | `.01, MIX_TERM =.02` | The currency's term in the dial the band's currency aim leaves, and the term the mix adds the month after: the gap moved, so the term doubled (REV-ASH2 P1-2's case). |
-| 689 | `RateRuleCheck.PATH_MONTHS` | `24` | The months of the expected path the town's and the bare manager's are compared on: two years, the rule's half-life more than twice. |
-| 726 | `RateRuleCheck.STRUCK_NOW` | `STEADY +.03` | The struck figures the path's part strikes: inflation over the target, so the rule's path moves, expected to settle on it. |
-| 812 | `RateRuleCheck.MEAL_RISE` | `1.004, SHELF_RISE = 1.003, FLAT_RENT = 100, FLAT_LUXURY = 50, MEAL_BASE = 20,...` | Fixture: rent and luxury held flat, meals dearer a month, groceries from the month after the basing at their own rise. |
-| 813 | `RateRuleCheck.RENT_SPEND` | `3000, LUXURY_SPEND = 400, MEAL_SPEND = 800, SHELF_SPEND = 1500` |  |
-| 1185 | `RateRuleCheck.LEAN_PACE` | `.06` | Fixture: the pace of the sustained miss: a year's prices up this much while the bare rules hold STEADY, four points over. |
-| 1188 | `RateRuleCheck.LEAN_SHARE` | `.1` | The most of the trust main's measure takes from the smoothed rule's dial that the measure on the rule's path may take: a tenth. |
-| 1191 | `RateRuleCheck.LEAN_MONTHS` | `12` | Months the town is played with the rule closing from the neutral rate on a target under its inflation. |
-| 1194 | `RateRuleCheck.LEAN_YEAR` | `12` | Fixture: the months of the stricter rules' miss from neutral: a year. |
+| 295 | `RateRuleCheck.NONE` | `null` |  |
+| 313 | `RateRuleCheck.SLOT` | `10` | The scratch slot the save is in: the assistant's slot in a scratch folder, never the player's 1-9. |
+| 316 | `RateRuleCheck.MOST_MONTHS` | `60` | The most months the town is played for a condition (a year of prices, a shadow apart from the dial). |
+| 319 | `RateRuleCheck.RULED_MONTHS` | `18, HAND_MONTHS = 3` | Months the town is played with the rule on the dial, and with the player's hand on it. |
+| 322 | `RateRuleCheck.OFF_RULE` | `8 * DebtManager.RULE_STEP` | Fixture: how far over the rule's rate the dial is put by hand before the rule takes it, so the rule has the whole gap to close. |
+| 325 | `RateRuleCheck.TOWN_TARGET` | `.03` | Fixture: the target and strictness the town's rule is set to, so the snapshot carries something besides the defaults. |
+| 326 | `RateRuleCheck.TOWN_STRICTNESS` | `DebtManager.Strictness.STRICT` |  |
+| 332 | `RateRuleCheck.townAudit` | `new Audit(), reloadedAudit = new Audit()` |  |
+| 575 | `RateRuleCheck.CONSTANT` | `.06` | Fixture: the constant inflation the strictness cases hold the rule at. |
+| 617 | `RateRuleCheck.HAND_DIAL` | `.06, STALE_SHADOW =.12, ELSEWHERE =.08` |  |
+| 662 | `RateRuleCheck.OLD_TERM` | `.01, MIX_TERM =.02` | The currency's term in the dial the band's currency aim leaves, and the term the mix adds the month after: the gap moved, so the term doubled (REV-ASH2 P1-2's case). |
+| 698 | `RateRuleCheck.PATH_MONTHS` | `24` | The months of the expected path the town's and the bare manager's are compared on: two years, the rule's half-life more than twice. |
+| 735 | `RateRuleCheck.STRUCK_NOW` | `STEADY +.03` | The struck figures the path's part strikes: inflation over the target, so the rule's path moves, expected to settle on it. |
+| 821 | `RateRuleCheck.MEAL_RISE` | `1.004, SHELF_RISE = 1.003, FLAT_RENT = 100, FLAT_LUXURY = 50, MEAL_BASE = 20,...` | Fixture: rent and luxury held flat, meals dearer a month, groceries from the month after the basing at their own rise. |
+| 822 | `RateRuleCheck.RENT_SPEND` | `3000, LUXURY_SPEND = 400, MEAL_SPEND = 800, SHELF_SPEND = 1500` |  |
+| 1197 | `RateRuleCheck.LEAN_PACE` | `.06` | Fixture: the pace of the sustained miss: a year's prices up this much while the bare rules hold STEADY, four points over. |
+| 1200 | `RateRuleCheck.LEAN_SHARE` | `.1` | The most of the trust main's measure takes from the smoothed rule's dial that the measure on the rule's path may take: a tenth. |
+| 1203 | `RateRuleCheck.LEAN_MONTHS` | `12` | Months the town is played with the rule closing from the neutral rate on a target under its inflation. |
+| 1206 | `RateRuleCheck.LEAN_YEAR` | `12` | Fixture: the months of the stricter rules' miss from neutral: a year. |
 
 ## Fields (state)
 
@@ -139,18 +139,18 @@
 | 191 | `final double[] headline` |  |
 | 192 | `final double[] dial` |  |
 | 193 | `final double[] index` |  |
-| 320 | `static GameFiles files` |  |
-| 321 | `static Game town` |  |
-| 323 | `static double savedDial, savedShadow, savedHeadline` | What the town stood at when section 5 saved it: the dial, the shadow and the headline's year. |
-| 328 | `int months, missing, broken` |  |
-| 329 | `double worst` |  |
-| 330 | `String first` |  |
+| 328 | `static GameFiles files` |  |
+| 329 | `static Game town` |  |
+| 331 | `static double savedDial, savedShadow, savedHeadline` | What the town stood at when section 5 saved it: the dial, the shadow and the headline's year. |
+| 336 | `int months, missing, broken` |  |
+| 337 | `double worst` |  |
+| 338 | `String first` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 79 | 1293 | **type** `public class RateRuleCheck` | The rate rule smooths through the world's shadow and steps, and reads the core: less food, energy and the city's own fees (ASH2). |
+| 79 | 1305 | **type** `public class RateRuleCheck` | The rate rule smooths through the world's shadow and steps, and reads the core: less food, energy and the city's own fees (ASH2). |
 | 85 | 1 | `static void check(String label, boolean ok)` |  |
 | 87 | 6 | `static void check(String label, boolean ok, String detail)` |  |
 | 95 | 3 | `static void near(String label, double actual, double expected, double tol)` | A figure against the harness's own, to an absolute tolerance. |
@@ -160,96 +160,97 @@
 | 115 | 5 | `static void section(int n, String title)` |  |
 | 121 | 5 | `static void endSection(int n)` |  |
 
-### the fixtures' own figures (lines 127-301)
+### the fixtures' own figures (lines 127-309)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 177 | 1 | **type** `interface Shock` | What a shock does to the steady path in a month: the factors on each component's price and on each fee line's, both filled with 1 before it is called. |
 | 177 | 1 | `void at(int month, double[] component, double[] fee)` _(in RateRuleCheck.Shock)_ |  |
-| 184 | 60 | **type** `static final class Bare` | A bare PriceIndex and a bare DebtManager the rule runs on, as the town's month does it (Game.nextMonth()): every component priced and bought every month on a path growing at one pace, the four fee lines priced and pai... |
+| 184 | 61 | **type** `static final class Bare` | A bare PriceIndex and a bare DebtManager the rule runs on, as the town's month does it (Game.nextMonth()): every component priced and bought every month on a path growing at one pace, the four fee lines priced and pai... |
 | 195 | 9 | `Bare(DebtManager.Strictness s, double dialStart, double pace)` _(in RateRuleCheck.Bare)_ |  |
 | 205 | 1 | `void run(int upTo, Shock shock)` _(in RateRuleCheck.Bare)_ |  |
-| 207 | 32 | `void next(Shock shock)` _(in RateRuleCheck.Bare)_ |  |
-| 240 | 1 | `double moved(int m)` _(in RateRuleCheck.Bare)_ |  |
-| 242 | 1 | `double oldMoved(int m)` _(in RateRuleCheck.Bare)_ |  |
-| 246 | 5 | `static double ruleOnTheSteadyPath(DebtManager.Strictness s)` | The rule's rate on the steady path at a strictness, at the target the bare rules hold. |
-| 253 | 10 | `static double[] overBound(Bare b, int from, int to)` | The months from..to the dial moved more than that month's bound, and the worst excess over it. |
-| 264 | 1 | `static String overWords(double[] over)` |  |
-| 267 | 10 | `static double[] apart(Bare b, int from, int to)` | The months from..to the shadow stood more than half a RULE_STEP from the dial (the dial is the step nearest it), and the widest gap. |
-| 278 | 1 | `static String apartWords(double[] apart)` |  |
-| 281 | 5 | `static double drift(Bare b, int from, int to)` | The most the dial strayed from its value at `from` in the months from..to. |
-| 290 | 3 | `static Shock spikeAt(int at)` | The spike: every price and fee dearer by SPIKE in the month `at`, and on the path again the month after. |
-| 295 | 3 | `static Shock stepAt(int at)` | The level step: every price and fee dearer by SPIKE from the month `at` on, for good. |
-| 300 | 1 | `static double risen(int m, int from)` | What every shock's price has risen by in a month: SHOCK for each of SHOCK_MONTHS months from the month `from`, then held. |
+| 207 | 33 | `void next(Shock shock)` _(in RateRuleCheck.Bare)_ |  |
+| 241 | 1 | `double moved(int m)` _(in RateRuleCheck.Bare)_ |  |
+| 243 | 1 | `double oldMoved(int m)` _(in RateRuleCheck.Bare)_ |  |
+| 251 | 1 | `static void heldNeutral(DebtManager d)` | The bare rules' neutral put back at NEUTRAL_RATE after each rule's month (ASH2-N): these sections prove the smoothing, whose closed forms are struck against a rule that holds still, so the rule they close on runs on t... |
+| 254 | 5 | `static double ruleOnTheSteadyPath(DebtManager.Strictness s)` | The rule's rate on the steady path at a strictness, at the target the bare rules hold. |
+| 261 | 10 | `static double[] overBound(Bare b, int from, int to)` | The months from..to the dial moved more than that month's bound, and the worst excess over it. |
+| 272 | 1 | `static String overWords(double[] over)` |  |
+| 275 | 10 | `static double[] apart(Bare b, int from, int to)` | The months from..to the shadow stood more than half a RULE_STEP from the dial (the dial is the step nearest it), and the widest gap. |
+| 286 | 1 | `static String apartWords(double[] apart)` |  |
+| 289 | 5 | `static double drift(Bare b, int from, int to)` | The most the dial strayed from its value at `from` in the months from..to. |
+| 298 | 3 | `static Shock spikeAt(int at)` | The spike: every price and fee dearer by SPIKE in the month `at`, and on the path again the month after. |
+| 303 | 3 | `static Shock stepAt(int at)` | The level step: every price and fee dearer by SPIKE from the month `at` on, for good. |
+| 308 | 1 | `static double risen(int m, int from)` | What every shock's price has risen by in a month: SHOCK for each of SHOCK_MONTHS months from the month `from`, then held. |
 
-### the town's own (lines 302-371)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 327 | 18 | **type** `static final class Audit` | What the money audit said of every month played through play(): the worst residual over its tolerance, and the months that broke it. |
-| 332 | 12 | `void take(Game g)` _(in RateRuleCheck.Audit)_ |  |
-| 347 | 4 | `static void play(Game g, Audit audit)` | One month of the clock, as the player's button makes it, audited. |
-| 352 | 19 | `public static void main(String[] args) throws Exception` |  |
-
-### 1. a one-month spike (lines 372-464)
+### the town's own (lines 310-379)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 374 | 90 | `static void sectionOne()` |  |
+| 335 | 18 | **type** `static final class Audit` | What the money audit said of every month played through play(): the worst residual over its tolerance, and the months that broke it. |
+| 340 | 12 | `void take(Game g)` _(in RateRuleCheck.Audit)_ |  |
+| 355 | 4 | `static void play(Game g, Audit audit)` | One month of the clock, as the player's button makes it, audited. |
+| 360 | 19 | `public static void main(String[] args) throws Exception` |  |
 
-### 2. a food-and-energy shock (lines 465-563)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 468 | 5 | `static double foodAndEnergyWeight(PriceIndex px)` | The five components' weights summed, as the basket in force weighs them. |
-| 474 | 89 | `static void sectionTwo()` |  |
-
-### 3. every strictness (lines 564-605)
+### 1. a one-month spike (lines 380-472)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 569 | 36 | `static void sectionThree()` |  |
+| 382 | 90 | `static void sectionOne()` |  |
 
-### 4. the hand-over, the first rate, the game (lines 606-963)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 610 | 9 | `static void sectionFour()` |  |
-| 620 | 31 | `static void theHandOver()` |  |
-| 662 | 25 | `static void theMixHandedOver()` | A band's currency aim handed to the mix (the builder's own finding, ASH2, and REV-ASH2 P1-2): the dial the currency's aim left carries the gap's term of its month, and the mix adds the term of its own. |
-| 692 | 11 | `static double[] recurrence(DebtManager d, double floor, double shadow, double now, double settle)` | The expected dial t months on, the rule's recurrence written out (REV-ASH2, ASH2-A): the shadow s closes RULE_CLOSE of its gap a month on the rule at the inflation expected, and what stood over it closes at DRIFT_MONTHS. |
-| 705 | 4 | `static String apart(double[] path, double[] rec)` | The first PATH_MONTHS + 1 months of a path equal the recurrence's, to the bit; the first month apart, or null. |
-| 711 | 5 | `static double widest(double[] a, double[] b)` | The largest gap between two paths over their first PATH_MONTHS months. |
-| 718 | 6 | `static double[] curvePath(DebtManager d)` | The curve's path read out month by month (the floor's path, DebtManager.curve()). |
-| 736 | 57 | `static void theRuledPath()` | THE MARKET PRICES THE RULE (REV-ASH2, ASH2-A; Broadbent, Bank of England, 2022: a market prices the bank's known reaction function). |
-| 795 | 15 | `static void theFirstRate()` | A newly based bare index at a faster pace: before its first rate the dial is untouched, and at it the dial moves no more than the bound. |
-| 820 | 47 | `static void theCoreAcrossAJoinAndARebase()` | A basket based without groceries (rent, a luxury and meals bought) with every core price held flat: the groceries come a month after the basing, join the basket a year later (PriceIndex.WEIGHT_MONTHS), and the basket ... |
-| 869 | 94 | `static void theTownPlayed()` | The town the sections 4 and 5 play: stood up as CentralBankCheck's towns are, on a scratch folder, and played to a year of prices. |
-
-### 5. the save (lines 964-1181)
+### 2. a food-and-energy shock (lines 473-571)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 966 | 26 | `static void sectionFive() throws Exception` |  |
-| 998 | 21 | `static void theFollowedShadowSaved()` | A save made while the rule does not hold the dial carries the shadow that month left, the dial less the currency's term in it, so a reload's next ruled month starts where the unbroken game's does; one made after a han... |
-| 1021 | 26 | `static void theSavedRule() throws Exception` | A fresh Game on the same files loads the slot: the shadow, the dial and the core come back, and a month played on both gives the same again. |
-| 1049 | 7 | `static Game savedAndLoaded(String label) throws Exception` | The town saved to the slot as it stands and loaded on a fresh game on the same files. |
-| 1063 | 28 | `static void theHandChangedAndSaved() throws Exception` | REV-ASH2's second look: who holds the dial, changed in the town with no month and no strike between, and across a save and reload. |
-| 1093 | 8 | `static GameFiles copiedTo(String label) throws java.io.IOException` | The slot's files copied to another scratch folder, so a case can rewrite them without touching the save. |
-| 1103 | 48 | `static void anOldSave() throws Exception` | A save from before ASH2: no shadow, the price index's array without the core's tail. |
-| 1153 | 28 | `static void theBareIndexSaved()` | A bare index restored from its array, whole and less CORE_TAIL. |
+| 476 | 5 | `static double foodAndEnergyWeight(PriceIndex px)` | The five components' weights summed, as the basket in force weighs them. |
+| 482 | 89 | `static void sectionTwo()` |  |
 
-### 6. the lean on the rule's path (ASH2-H) (lines 1182-1358)
+### 3. every strictness (lines 572-614)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1197 | 6 | `static double leanOf(double smoothed, double target, double policy, double neutral, double rule)` | The lean as Expectations.takeMonth() strikes it, written out: how far from neutral toward `rule` the rate stands when the advice fights the miss. |
-| 1205 | 5 | `static Bare missing(DebtManager.Strictness s)` | A bare index on the LEAN_PACE path with the rule taking the dial from the neutral rate at its first rate, the city letting it hold the dial once there is a year of prices (as Game's rule source does). |
-| 1211 | 147 | `static void sectionSix()` |  |
+| 577 | 37 | `static void sectionThree()` |  |
 
-### 7. the money audit (lines 1359-1371)
+### 4. the hand-over, the first rate, the game (lines 615-975)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1361 | 10 | `static void sectionSeven()` |  |
+| 619 | 9 | `static void sectionFour()` |  |
+| 629 | 31 | `static void theHandOver()` |  |
+| 671 | 25 | `static void theMixHandedOver()` | A band's currency aim handed to the mix (the builder's own finding, ASH2, and REV-ASH2 P1-2): the dial the currency's aim left carries the gap's term of its month, and the mix adds the term of its own. |
+| 701 | 11 | `static double[] recurrence(DebtManager d, double floor, double shadow, double now, double settle)` | The expected dial t months on, the rule's recurrence written out (REV-ASH2, ASH2-A): the shadow s closes RULE_CLOSE of its gap a month on the rule at the inflation expected, and what stood over it closes at DRIFT_MONTHS. |
+| 714 | 4 | `static String apart(double[] path, double[] rec)` | The first PATH_MONTHS + 1 months of a path equal the recurrence's, to the bit; the first month apart, or null. |
+| 720 | 5 | `static double widest(double[] a, double[] b)` | The largest gap between two paths over their first PATH_MONTHS months. |
+| 727 | 6 | `static double[] curvePath(DebtManager d)` | The curve's path read out month by month (the floor's path, DebtManager.curve()). |
+| 745 | 57 | `static void theRuledPath()` | THE MARKET PRICES THE RULE (REV-ASH2, ASH2-A; Broadbent, Bank of England, 2022: a market prices the bank's known reaction function). |
+| 804 | 15 | `static void theFirstRate()` | A newly based bare index at a faster pace: before its first rate the dial is untouched, and at it the dial moves no more than the bound. |
+| 829 | 47 | `static void theCoreAcrossAJoinAndARebase()` | A basket based without groceries (rent, a luxury and meals bought) with every core price held flat: the groceries come a month after the basing, join the basket a year later (PriceIndex.WEIGHT_MONTHS), and the basket ... |
+| 878 | 97 | `static void theTownPlayed()` | The town the sections 4 and 5 play: stood up as CentralBankCheck's towns are, on a scratch folder, and played to a year of prices. |
+
+### 5. the save (lines 976-1193)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 978 | 26 | `static void sectionFive() throws Exception` |  |
+| 1010 | 21 | `static void theFollowedShadowSaved()` | A save made while the rule does not hold the dial carries the shadow that month left, the dial less the currency's term in it, so a reload's next ruled month starts where the unbroken game's does; one made after a han... |
+| 1033 | 26 | `static void theSavedRule() throws Exception` | A fresh Game on the same files loads the slot: the shadow, the dial and the core come back, and a month played on both gives the same again. |
+| 1061 | 7 | `static Game savedAndLoaded(String label) throws Exception` | The town saved to the slot as it stands and loaded on a fresh game on the same files. |
+| 1075 | 28 | `static void theHandChangedAndSaved() throws Exception` | REV-ASH2's second look: who holds the dial, changed in the town with no month and no strike between, and across a save and reload. |
+| 1105 | 8 | `static GameFiles copiedTo(String label) throws java.io.IOException` | The slot's files copied to another scratch folder, so a case can rewrite them without touching the save. |
+| 1115 | 48 | `static void anOldSave() throws Exception` | A save from before ASH2: no shadow, the price index's array without the core's tail. |
+| 1165 | 28 | `static void theBareIndexSaved()` | A bare index restored from its array, whole and less CORE_TAIL. |
+
+### 6. the lean on the rule's path (ASH2-H) (lines 1194-1370)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1209 | 6 | `static double leanOf(double smoothed, double target, double policy, double neutral, double rule)` | The lean as Expectations.takeMonth() strikes it, written out: how far from neutral toward `rule` the rate stands when the advice fights the miss. |
+| 1217 | 5 | `static Bare missing(DebtManager.Strictness s)` | A bare index on the LEAN_PACE path with the rule taking the dial from the neutral rate at its first rate, the city letting it hold the dial once there is a year of prices (as Game's rule source does). |
+| 1223 | 147 | `static void sectionSix()` |  |
+
+### 7. the money audit (lines 1371-1383)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1373 | 10 | `static void sectionSeven()` |  |
 
