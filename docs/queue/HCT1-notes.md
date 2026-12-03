@@ -6,6 +6,26 @@ MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
 ## Latest checkpoint, December3 midday
 
+**Update13:29:** SW3/SW4 main0.9.267 (`c29243943` plus records
+`ab09a5d90`) is merged at `d6bfdcb39`, including checks-only HT1-H2.
+The Java merge is clean; the four HCT1 housing/denomination source files
+remain unchanged and format/floor remain68. Three generated conflicts are
+temporarily kept at the branch versions for authoritative regeneration:
+their headers came from different regeneration points, so arithmetic alone
+would double-count prior main additions. Fast is **not started** at native
+committed86.72%; it must wait for admission. No267 JVM has run.
+
+The required baseline is now **`docs/ensemble/0.9.267.md`**, superseding266
+and all older choices below. The prepared box-only launcher is updated and
+syntax-checked. The orchestrator's order is UX23-C's dry run, then HCT1's80;
+wait for the explicit HCT1 go. Before the final80, admit fast regeneration
+and refresh the owning native HCC against SW3's changed construction model;
+the completed HCC result below is evidence of266, not267. The other five
+targeted runtimes and their latest denomination-gap measurements remain
+pending. Source SHIP is retained; no new HCT1 production change is made.
+
+### Completed266 integration and admission interruption
+
 Main0.9.266 (`cde1165fc` plus records `44feb2387`) is merged at
 `727d95de8`. The required ensemble baseline is now
 **`docs/ensemble/0.9.266.md`**, per the orchestrator's11:39 mail, superseding
