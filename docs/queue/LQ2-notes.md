@@ -2194,6 +2194,44 @@ need their probes and separate queued ids if main faults; Reload still
 comes first and cannot pass by name before its cause is found. UX14's
 gate currently reserves the box, so no local fallback is used.
 
+### Annual measurement definition and pending diagnostic, 01:43
+
+The source review narrows the relevance of the CPI evidence. MonetaryCheck
+heldRun computes each annual row as `(P_Dec / P_Jan)^(12 / 11) - 1` over
+49–60, 61–72 and 73–84. Moving the held rate from m25 to m26 changes the
+policy history; it does **not** move those measurement windows. The phase
+score takes the absolute value after averaging late-minus-on-time annual
+rates over 16 towns, then the maximum across rate rows. The .02 limit is
+RES3's frozen empirical calibration (twice .961207 percentage points,
+rounded), not a universal CPI identity. Keep it intact pending attribution.
+The whole-window .75-point bound also remains intact.
+
+[BLS calculation guidance](https://www.bls.gov/cpi/factsheets/calculating-percent-changes.htm)
+identifies January-to-December as eleven months, distinct from a twelve-month
+change. The current calculation annualizes those eleven intervals; it is
+not a year-over-year observation. The [ECB base-effect identity](https://www.ecb.europa.eu/pub/pdf/other/mb200501_focus03.en.pdf)
+concerns consecutive rolling annual observations, so it does not by itself
+explain this fixed-window pooled causal score. No assertion is restated
+on that basis.
+
+Stop only the owned infrastructure waiter PID 30428 and its children,
+after checking its captured PID and exact command line. UX14 had already
+preempted its remote check; controller session 86484 closes with exit 1,
+not a MonetaryCheck verdict. This permits adding a default-off diagnostic
+to the isolated main-plus-Luxury scratch harness without editing a running
+control's input tree. Its 19 inserted lines print full-precision native
+CPI, component bases/prices/weights and fee inputs at 48, 49, 60, 61, 72,
+73 and 84. Pure observations leave both loops, fixtures and assertions
+unchanged. These will allow proper twelve-interval 60/48, 72/60 and 84/72
+readings beside the original eleven-interval annualized readings; none
+has run yet, and no result is predicted.
+
+Reload remains first. Its reviewed raw-state diagnostic now waits through
+UX14's gate in the remote-only launcher (owned PID 29708, session 36505),
+with no laptop JVM. The Money node and existing-raster map probes are
+also reviewed and ready. All diagnostic code remains in private scratch
+worktrees; the shipping model and harness laws are unchanged.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
