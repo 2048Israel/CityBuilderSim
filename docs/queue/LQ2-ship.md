@@ -6,7 +6,8 @@ M1/F1 hard stops remain unchanged. The orchestrator cleared the P1 record
 mend at 5920ef344 as the review's SHIP (2026-12-02, cbs-bus 085511-224).
 The authorized 80 against WM2's assigned 0.9.255 baseline is complete:
 80/80, native exit 0, M1/F1 all 10 PASS, zero audits/findings. The ALL
-dry run remains outstanding and awaits its separate box go.
+dry run is authorized by the orchestrator's 23:37 go; its verdict remains
+outstanding.
 
 The completed common-window three-case median is VA/GDP 2.721931% and
 jobs/staffed 3.475393%, within 25% of BEA other retail's 3.29% and BLS's
@@ -69,6 +70,10 @@ baseline/provenance is docs/ensemble/LQ2.md, kept data/logs at
 target/ensemble/LQ2-main258/. The lag assessment peaks at 1.474× over
 m480–1200, below the README's 1.5× band. Notes retain all readings;
 no score, conservation/save law or M1/F1 stop was weakened.
+Main 0.9.259/MSB1 at 621594042 is integrated. Its map geometry/cache
+changes have no LQ2 economic/save interaction. The authorized ALL dry run
+will perform compile/maps/Stale and all 293 harnesses on the reserved box;
+the laptop's guarded preflight was stopped before any JVM for high memory.
 
 ## changelog
 

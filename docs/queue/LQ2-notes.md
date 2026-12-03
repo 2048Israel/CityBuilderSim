@@ -1964,6 +1964,45 @@ wait for `gate exit`. After the dry run change only notes and ship file;
 put its gate-run comment on the ship file's first line, validate known
 reds, and drop the readiness marker last in its own commit when ordered.
 
+### ALL dry go and main 0.9.259 integration
+
+Urgent mail `20261202-233707-349-orchestrator-8280` authorizes the ALL
+dry run on the free box, requires main `621594042`/MSB1 (0.9.259) first,
+a 60-minute LQ2 reservation before the run and release afterward. Its
+gate-run identity must be the **box** path, not the laptop copy. Merge
+that main: all source merges cleanly, with two generated-index conflicts.
+The delegated audit confirms MSB1 changes site-box deduplication,
+geometry/cache invalidation and map harnesses; no economic monthly path,
+money formula, save field, LQ2 value/helper or OP2 file changes. Save/load
+floor remain 68. The accepted bfc9 80 is retained; no new 80 is requested.
+
+The local `--fast` attempt never reaches compilation: its below-80%
+guard waits while committed memory ranges above 82–89%. Stop only its
+captured Bash PID **40408** and children; launcher session 60953 closes
+exit 1, with no compiler diagnostics, JVM start or updated maps/Stale.
+This is an intentionally stopped resource waiter, not a red finding.
+★ The authorized ALL dry run supplies the same compile/maps/Stale and
+all 293 harnesses on the box; no check is omitted or called green here.
+
+Resolve the two generated indexes with a date-normalized three-way merge.
+Only aggregate totals also conflict: disjoint harness assertion counts
+36,128 + 36,108 − 36,094 give **36,142**; source-tree totals combine to
+747 files, 806,077 lines, 36,612 methods and 8,080 constants, with main's
+version 0.9.259 and format 68. All body merges are clean and preserve both
+sets of labelled assertions/mappings. This changes metadata, not a fixture
+or law. The remote dry run will regenerate and validate the actual maps.
+
+`bash tools/check-box.sh --reserve LQ2 60` succeeds at 23:47; refresh that
+owned reservation immediately before dispatch and release after terminal
+gate exit. The owned launcher captures its controller PID, waits at least
+7,200 seconds and refuses laptop fallback: its `CBS_GATE_MAIN` is a
+validated nonexistent absolute sentinel, which the client fallback would
+fail before creating a local gate; the variable is not serialized to the
+box. Separate java/javac/mvn refusal shims provide a second guard. The
+box uses its own real main and data. Commit/push before dispatch; afterward
+change only these notes and the ship file. The readiness marker remains
+provisional pending the actual ALL verdict.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
