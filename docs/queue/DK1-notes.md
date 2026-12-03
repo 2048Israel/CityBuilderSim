@@ -115,6 +115,18 @@ with the desk's room at $532 and $738: real room, untouched.
 Kept in `C:/Users/Jerus/AppData/Local/Temp/dk1-hn1-probe/` (run-probe,
 run-patch, run-patch2, run-patch2probe; p2-pairs.txt).
 
+**The default trace moves, from m1912.** The default LongPlaytest run twice
+with `-Dplaytest.trace`, the same classes but `Exchange` (main's first on the
+classpath against the branch's), each stopped by its own PID once its city
+ended: all eight CSVs agree to the digit through m1911 and part at m1912 (the
+bank's stance and savings, the bonds' faces, the month's cash and rate), the
+month of the carry's one-step lot; build, house, labour and population from
+m1913-1914. So the wider resolution moved nothing before the one residue the
+probe found, and an 80 is owed on the final model. Both cities' audits held
+every month (0 FAIL), and each has LongPlaytest's one finding, CL7's industry
+distance at m2400 (48.36 km against 43.36 on main, 45.83 against 42.10 here).
+Kept in `target/dk1/trace-main/`, `trace-branch/`; `target/dk1/tracecmp.py`.
+
 CHECKS-PENDING
 
 ## 4. The calls
@@ -122,9 +134,9 @@ CHECKS-PENDING
 - ★ **Resolved at the balance sheet's size, not the cap's.** Not a widening
   past the arithmetic's own resolution: it is that resolution, ULP_STEPS read
   as its own javadoc reads it, at the size of the figures the sums are made of.
-  Real rooms are far past it (64 steps of a $75M balance sheet is under a
-  thousandth of a cent of the game's money; the HN1 path's real rooms were
-  $532 and $738). Checked against reality: a dealer's limit is in whole cents
+  Real rooms are far past it: 64 steps is a part in 7e13 of the balance
+  sheet (4.66e-10 on HN1's path at a balance sheet of 74,973), and the
+  HN1 path's real rooms were $532 and $738. Checked against reality: a dealer's limit is in whole cents
   and whole shares; a room of a part in 1e13 of its book is no room.
 - ★ **In Exchange, not Bank.** Bank is LE1's lane; `spareCapital()` and
   `totalAssets()` are public and only read. `Bank.deskCanCarry()` (its own
