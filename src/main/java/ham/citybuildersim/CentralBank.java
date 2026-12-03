@@ -487,7 +487,17 @@ public final class CentralBank {
 
     /** What a month on the advances outstanding costs at this policy rate. */
     public double advancesInterestDue(double policyAnnual) {
-        return advancesToTreasury * Math.max(0, policyAnnual) / 12;
+        return interestOn(advancesToTreasury, policyAnnual);
+    }
+
+    /** The rate a year the advances are charged at this policy rate: the rate itself, never below nothing. */
+    public static double advanceRate(double policyAnnual) {
+        return Math.max(0, policyAnnual);
+    }
+
+    /** What a month on this much of the advances costs at this policy rate - advancesInterestDue()'s sum, for an advance not yet drawn (UX16: the overdraft a build page quotes). */
+    public static double interestOn(double advance, double policyAnnual) {
+        return advance * advanceRate(policyAnnual) / 12;
     }
 
     /** The treasury's interest on its advances: income here, and money destroyed. */

@@ -1,4 +1,4 @@
-# CentralBankScreen.java - 980 lines · 64 methods · 7 constants · interface
+# CentralBankScreen.java - 979 lines · 64 methods · 7 constants · interface
 
 `ham/citybuildersim/ui/CentralBankScreen.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -25,7 +25,7 @@
 > nothing on it is one line now and a chip only once it has something, the dials are one page, and what is in danger is coloured by
 > the model's own lines ({@link Danger}).
 
-**Uses:** [Palette](Palette.md) (112), [Kept](Kept.md) (56), [CentralBankStatements](CentralBankStatements.md) (47), [CentralBank](CentralBank.md) (36), [PanelPieces](PanelPieces.md) (31), [Icons](Icons.md) (24), [DebtManager](DebtManager.md) (18), [Danger](Danger.md) (17), [CentralDials](CentralDials.md) (16), [SectorStatements](SectorStatements.md) (10), [StatementView](StatementView.md) (9), [SectorScreen](SectorScreen.md) (7), [Expectations](Expectations.md) (6), [FinancesScreen](FinancesScreen.md) (6), [Formats](Formats.md) (6), [BankScreen](BankScreen.md) (5), [PolicyScreen](PolicyScreen.md) (5), [TimeChart](TimeChart.md) (5), [PriceIndex](PriceIndex.md) (3), [CityCalendar](CityCalendar.md) (3), [UserInterface](UserInterface.md) (2), [HistorySave](HistorySave.md) (2), [HistoryScreen](HistoryScreen.md) (2), [ChartModel](ChartModel.md) (1)
+**Uses:** [Palette](Palette.md) (112), [Kept](Kept.md) (55), [CentralBankStatements](CentralBankStatements.md) (47), [CentralBank](CentralBank.md) (36), [PanelPieces](PanelPieces.md) (31), [Icons](Icons.md) (24), [DebtManager](DebtManager.md) (18), [Danger](Danger.md) (17), [CentralDials](CentralDials.md) (16), [SectorStatements](SectorStatements.md) (10), [StatementView](StatementView.md) (9), [SectorScreen](SectorScreen.md) (7), [Expectations](Expectations.md) (6), [FinancesScreen](FinancesScreen.md) (6), [Formats](Formats.md) (6), [BankScreen](BankScreen.md) (5), [PolicyScreen](PolicyScreen.md) (5), [TimeChart](TimeChart.md) (4), [PriceIndex](PriceIndex.md) (3), [CityCalendar](CityCalendar.md) (3), [UserInterface](UserInterface.md) (2), [HistorySave](HistorySave.md) (2), [HistoryScreen](HistoryScreen.md) (2)
 
 **Used by (10):** [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [CentralDials](CentralDials.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [GovernmentScreen](GovernmentScreen.md), [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [PagePictures](PagePictures.md), [UserInterface](UserInterface.md)
 
@@ -38,9 +38,9 @@
 | 272 | THE OVERVIEW (CBK1, 2026-11-26; UX12) |
 | 366 | ITS STATEMENTS (CBK1, 2026-11-26) |
 | 583 | HOLDINGS (CBK1, 2026-11-26) |
-| 730 | INFLATION & TRUST (CBK1, 2026-11-26; its colours UX12) |
-| 810 | MONEY (CBK1, 2026-11-26; with the statement of it since UX12) |
-| 926 | HISTORY (CBK1, 2026-11-26) |
+| 728 | INFLATION & TRUST (CBK1, 2026-11-26; its colours UX12) |
+| 808 | MONEY (CBK1, 2026-11-26; with the statement of it since UX12) |
+| 924 | HISTORY (CBK1, 2026-11-26) |
 
 ## Constants
 
@@ -52,7 +52,7 @@
 | 87 | `CentralBankScreen.BOOK_PAGES` | `{ INCOME, SHEET, MONEY }` |  |
 | 90 | `CentralBankScreen.PAGE_INFO` | `{ "The central bank at a glance: what it holds and owes, its month and what i...` | Each page's (i), in PAGES' order. |
 | 598 | `CentralBankScreen.CURVE_TERMS` | `{ 12, 60, 120, 360 }` | The terms whose premium and compression the Holdings page lists, in months: a year, five, ten and thirty. |
-| 938 | `CentralBankScreen.CHART_WIDE` | `560, CHART_TALL = 140` | How wide and how tall a chart of its History is on the wide page; down the panel it is the card's width. |
+| 936 | `CentralBankScreen.CHART_WIDE` | `560, CHART_TALL = 140` | How wide and how tall a chart of its History is on the wide page; down the panel it is the card's width. |
 
 ## Fields (state)
 
@@ -68,7 +68,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 53 | 928 | **type** `final class CentralBankScreen` | The central bank's pages in the Bank tab: six figures at the top of each - its money, its equity, its month, the rate, inflation and trust - and under them the Overview; the dials ({@link CentralDials}); Inflation &am... |
+| 53 | 927 | **type** `final class CentralBankScreen` | The central bank's pages in the Bank tab: six figures at the top of each - its money, its equity, its month, the rate, inflation and trust - and under them the Overview; the dials ({@link CentralDials}); Inflation &am... |
 | 64 | 5 | `CentralBankScreen(UserInterface ui, BankScreen bank)` |  |
 
 ### THE FRAME (CBK1, 2026-11-26; its six pages and its figures UX12) (lines 70-248)
@@ -131,46 +131,46 @@
 | 568 | 8 | `private static String moneySaid(String id)` | An (i) for a row of the money statement, by its id; null for a row that needs none. |
 | 578 | 4 | `private static String monthsLeft(double months)` | Months left in words: "7.5 months", "4.2 years"; "—" with none. |
 
-### HOLDINGS (CBK1, 2026-11-26) (lines 583-729)
+### HOLDINGS (CBK1, 2026-11-26) (lines 583-727)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 601 | 18 | `private void holdingsPage(VBox p, boolean narrow)` | The Holdings page: its figures, the ladder, then the cards there is something on. |
 | 621 | 8 | `private List<PanelPieces.Figure> holdingsFigures(CentralBank cb, DebtManager ledger)` | What it holds at face and of the city's paper, and where its dial aims: the Holdings page's four. |
-| 631 | 11 | `private VBox ladderCard(DebtManager ledger)` | ITS PAPER, BY WHEN IT MATURES: the ladder as a table. |
-| 644 | 17 | `private static GridPane ladderTable(List<CentralBankStatements.Rung> rungs, Formats.Unit unit)` | The ladder: a row to a rung, the last "Every piece", in the table pieces the commercial bank's lending tables use. |
-| 663 | 12 | `private VBox bookCard(CentralBank cb, DebtManager ledger)` | ITS BOOK AT MARKET: its paper at face and at market, the mark between, the months left on average. |
-| 677 | 20 | `private VBox boughtThisMonthCard(CentralBank cb)` | BOUGHT AND SOLD THIS MONTH: what it paid for paper and from whom, what it sold, what the paper paid it, and the gains: the lines there is something on. |
-| 699 | 11 | `private VBox boughtSinceFoundingCard(CentralBank cb)` | SINCE FOUNDING: what it paid for paper and was paid for it, and of the buying from the families and the treasury at issue. |
-| 712 | 17 | `private VBox curveCard(DebtManager ledger)` | WHAT IT TAKES OFF THE CURVE: for a year, five, ten and thirty, the term premium and what its holdings take off it. |
+| 631 | 10 | `private VBox ladderCard(DebtManager ledger)` | ITS PAPER, BY WHEN IT MATURES: the ladder as a table. |
+| 643 | 17 | `private static GridPane ladderTable(List<CentralBankStatements.Rung> rungs, Formats.Unit unit)` | The ladder: a row to a rung, the last "Every piece", in the table pieces the commercial bank's lending tables use. |
+| 662 | 11 | `private VBox bookCard(CentralBank cb, DebtManager ledger)` | ITS BOOK AT MARKET: its paper at face and at market, the mark between, the months left on average. |
+| 675 | 20 | `private VBox boughtThisMonthCard(CentralBank cb)` | BOUGHT AND SOLD THIS MONTH: what it paid for paper and from whom, what it sold, what the paper paid it, and the gains: the lines there is something on. |
+| 697 | 11 | `private VBox boughtSinceFoundingCard(CentralBank cb)` | SINCE FOUNDING: what it paid for paper and was paid for it, and of the buying from the families and the treasury at issue. |
+| 710 | 17 | `private VBox curveCard(DebtManager ledger)` | WHAT IT TAKES OFF THE CURVE: for a year, five, ten and thirty, the term premium and what its holdings take off it. |
 
-### INFLATION & TRUST (CBK1, 2026-11-26; its colours UX12) (lines 730-809)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 743 | 10 | `private void inflationPage(VBox p, boolean narrow)` | The Inflation & trust page: four cards. |
-| 755 | 15 | `private VBox inflationCard(DebtManager ledger, PriceIndex px)` | INFLATION: this year's, the one the rule read, the target, the gap in points, and what people expect. |
-| 772 | 19 | `private VBox credibilityCard()` | CREDIBILITY: how far people trust it, a gauge between the least and the most it can be, and PolicyScreen's words for its month. |
-| 793 | 7 | `private VBox realRateCard(DebtManager ledger)` | THE REAL RATE: the dial less what people expect, and the real rate against the world's. |
-| 802 | 7 | `private VBox ruleSaysCard()` | THE RULE: what it wants, where the dial stops, who holds what and the inflation it answers, as figures, with the door to the dials. |
-
-### MONEY (CBK1, 2026-11-26; with the statement of it since UX12) (lines 810-925)
+### INFLATION & TRUST (CBK1, 2026-11-26; its colours UX12) (lines 728-807)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 822 | 27 | `private void moneyPage(VBox p, boolean narrow)` | The Money page: the statement of what it made and destroyed (a line with nothing on it), then the cards, the vault's and the gold's only once they have something. |
-| 851 | 3 | `private static String timesWords(double times)` | M2 over M0 as "3.4 times", to two places under one ("0.02 times"); "—" with no M0. |
-| 856 | 11 | `private VBox partsCard(CentralBank cb)` | M0 IN ITS PARTS: reserves and currency as a bar and as lines, each of M0. |
-| 869 | 4 | `private Node part(String name, double held, CentralBank cb)` | One of M0's parts and its share; nothing in the panel for a part of nothing. |
-| 875 | 8 | `private VBox againstM2Card(CentralBank cb)` | M2 AGAINST M0: what the public holds, what the central bank made, and how many times as much. |
-| 885 | 15 | `private VBox vaultCard(CentralBank cb, DebtManager ledger)` | THE VAULT: the foreign reserves at today's rate, how much of it is money this bank made, and what defending the currency has spent. |
-| 902 | 11 | `private VBox goldCard(CentralBank cb)` | GOLD: what the mint paid out, what the gold it paid retired, and what is still to retire. |
-| 915 | 10 | `private VBox madeSinceFoundingCard(CentralBank cb)` | SINCE FOUNDING: the money it made and destroyed, what it printed for the treasury, what it remitted, and M0 now. |
+| 741 | 10 | `private void inflationPage(VBox p, boolean narrow)` | The Inflation & trust page: four cards. |
+| 753 | 15 | `private VBox inflationCard(DebtManager ledger, PriceIndex px)` | INFLATION: this year's, the one the rule read, the target, the gap in points, and what people expect. |
+| 770 | 19 | `private VBox credibilityCard()` | CREDIBILITY: how far people trust it, a gauge between the least and the most it can be, and PolicyScreen's words for its month. |
+| 791 | 7 | `private VBox realRateCard(DebtManager ledger)` | THE REAL RATE: the dial less what people expect, and the real rate against the world's. |
+| 800 | 7 | `private VBox ruleSaysCard()` | THE RULE: what it wants, where the dial stops, who holds what and the inflation it answers, as figures, with the door to the dials. |
 
-### HISTORY (CBK1, 2026-11-26) (lines 926-980)
+### MONEY (CBK1, 2026-11-26; with the statement of it since UX12) (lines 808-923)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 941 | 16 | `private void historyPage(VBox p, boolean narrow)` | The History page: the charts - or a line saying the history is too young. |
-| 959 | 21 | `private void chart(List<VBox> out, String key, String title, HistorySave h, String[] keys, String[] names, String[] colours, St...` | One chart, the last ten years or the whole history while it is younger, in the width there is; none of a series of money that has never left nothing. |
+| 820 | 27 | `private void moneyPage(VBox p, boolean narrow)` | The Money page: the statement of what it made and destroyed (a line with nothing on it), then the cards, the vault's and the gold's only once they have something. |
+| 849 | 3 | `private static String timesWords(double times)` | M2 over M0 as "3.4 times", to two places under one ("0.02 times"); "—" with no M0. |
+| 854 | 11 | `private VBox partsCard(CentralBank cb)` | M0 IN ITS PARTS: reserves and currency as a bar and as lines, each of M0. |
+| 867 | 4 | `private Node part(String name, double held, CentralBank cb)` | One of M0's parts and its share; nothing in the panel for a part of nothing. |
+| 873 | 8 | `private VBox againstM2Card(CentralBank cb)` | M2 AGAINST M0: what the public holds, what the central bank made, and how many times as much. |
+| 883 | 15 | `private VBox vaultCard(CentralBank cb, DebtManager ledger)` | THE VAULT: the foreign reserves at today's rate, how much of it is money this bank made, and what defending the currency has spent. |
+| 900 | 11 | `private VBox goldCard(CentralBank cb)` | GOLD: what the mint paid out, what the gold it paid retired, and what is still to retire. |
+| 913 | 10 | `private VBox madeSinceFoundingCard(CentralBank cb)` | SINCE FOUNDING: the money it made and destroyed, what it printed for the treasury, what it remitted, and M0 now. |
+
+### HISTORY (CBK1, 2026-11-26) (lines 924-979)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 939 | 16 | `private void historyPage(VBox p, boolean narrow)` | The History page: the charts - or a line saying the history is too young. |
+| 957 | 22 | `private void chart(List<VBox> out, String key, String title, HistorySave h, String[] keys, String[] names, String[] colours, St...` | One chart, the last ten years or the whole history while it is younger, in the width there is; none of a series of money that has never left nothing. |
 
