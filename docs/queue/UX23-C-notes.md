@@ -172,7 +172,7 @@ The review's mends, the same way (the drivers of ChartCheck 10, 12, 14 and 15 on
 | ChartCheck 14, the index said on a small chart | `paint`: `drawIndexWords` not called | 1: the small chart writes nothing ("null") |
 | ChartCheck 12, the chips' index words | `chipUnit`: the unit words whatever the index | 2: an indexed chip says "percent"; a zero-start one says nothing of why |
 | ChartCheck 12, one tooltip | `paintWindowRow`: `HistoryScreen.tip` on every frame | 2: a new tooltip each frame, and once pressed |
-| KeptCheck 14b, an untouched box commits nothing | `commitWindow`: `typed = true` | see "What the checks showed" |
+| KeptCheck 14b, an untouched box commits nothing | `commitWindow`: `typed = true` | 1: left untouched, the box commits "Nov 1942" and the window leaves its range (the driver of 14 and 14b unmutated: 0 FAIL) |
 
 ## What the checks showed
 
