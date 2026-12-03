@@ -178,6 +178,13 @@ public abstract class Household {
      */
     transient boolean cardLenderOpenForHarness = true;
 
+    /**
+     * The card's cap and minimum under the city's rules (HO4, CreditRules): stamped by HouseholdBalance on each cell before it
+     * settles, restrikes or is quoted, as the student loan's rate is. Not a stock and not saved; a fixture that stamps nothing
+     * has the defaults the card was built on.
+     */
+    transient double cardRateCap = Bank.CARD_RATE_CAP, cardMinimum = Bank.CARD_MINIMUM;
+
     /** Available customers after the bank's income/access test, excluding children and prisoners. */
     double cardAccess(double income) {
         return cardLenderOpenForHarness && grownUps() > 0 && !debtFrozen()
@@ -187,13 +194,13 @@ public abstract class Household {
     /** The rate is on holders' own balances, capped at the criminal-rate default. */
     private double cardRate(double base, double income) {
         double months = income > 0 && revolving > 0 ? debt / revolving / income : 0;
-        return debtFrozen() ? 0 : Math.min(Bank.CARD_RATE_CAP,
+        return debtFrozen() ? 0 : Math.min(cardRateCap,
                 Math.max(0, base) + Bank.CARD_SPREAD + HouseholdBalance.RISK_SLOPE * months);
     }
 
     /** Principal part of the fixed minimum, after its interest. */
     double minimumPrincipal() {
-        return debtFrozen() ? 0 : Math.min(debt, Math.max(Bank.CARD_MINIMUM * debt,
+        return debtFrozen() ? 0 : Math.min(debt, Math.max(cardMinimum * debt,
                 interest + Bank.CARD_MIN_PRINCIPAL * debt) - interest);
     }
 
@@ -201,7 +208,7 @@ public abstract class Household {
     double cardMinimumAt(double fundingRate,double income) {
         if(debtFrozen())return 0;
         double owedInterest=debt*cardRate(fundingRate,income)/12;
-        return Math.min(debt+owedInterest,Math.max(Bank.CARD_MINIMUM*debt,owedInterest+Bank.CARD_MIN_PRINCIPAL*debt));
+        return Math.min(debt+owedInterest,Math.max(cardMinimum*debt,owedInterest+Bank.CARD_MIN_PRINCIPAL*debt));
     }
 
     /** Probability and balance tails move into arrears at an annual hazard. */
@@ -209,7 +216,7 @@ public abstract class Household {
         double currentShare = Math.max(0, revolving - lateShare);
         double currentDebt = Math.max(0, debt - lateDebt);
         if (!(currentShare > 0 && currentDebt > 0) || debtFrozen()) return;
-        double line = Math.max(0, spare) / Math.max(Bank.CARD_MINIMUM, rate / 12 + Bank.CARD_MIN_PRINCIPAL);
+        double line = Math.max(0, spare) / Bank.minimumShare(rate, cardMinimum);
         double mean = currentDebt / currentShare;
         lateDebt += currentShare * CellSpread.aboveMean(line, mean, CellSpread.CARD_SIGMA) / 12;
         lateShare += currentShare * CellSpread.above(line, mean, CellSpread.CARD_SIGMA) / 12;
@@ -1306,7 +1313,7 @@ public abstract class Household {
         rate = cardRate(riskFreeAnnual, disposablePer);
         interest = debt * rate / 12;
         minimumDue = debtFrozen() ? 0 : Math.min(debt + interest,
-                Math.max(Bank.CARD_MINIMUM * debt, interest + Bank.CARD_MIN_PRINCIPAL * debt));
+                Math.max(cardMinimum * debt, interest + Bank.CARD_MIN_PRINCIPAL * debt));
 
         /* ---------------- the bills, in order ---------------- */
         // The student loan: the month's interest on the balance, then the

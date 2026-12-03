@@ -74,6 +74,9 @@ public class Bank {
 
     private final BankRules rules = new BankRules();
     public BankRules rules() { return rules; }
+    /** The city's rules for lending to households (HO4): the card's cap and minimum, the home loan's stress test, GDS, TDS, down payment and amortization. Saved beside the rules. */
+    private final CreditRules credit = new CreditRules();
+    public CreditRules credit() { return credit; }
     public double windowSpread() { return rules.get(BankRules.Dial.WINDOW_SPREAD); }
     public double mortgageLoanToCost() { return rules.get(BankRules.Dial.MORTGAGE_LTC); }
     public double businessLoanToAssets() { return rules.get(BankRules.Dial.BUSINESS_LTA); }
@@ -1336,9 +1339,22 @@ public class Bank {
     /** Estimated lender acceptance above the bottom tier. */
     public static final double CARD_OTHER_ACCESS = .95;
 
-    /** The card's base price; Household adds its holders' own risk and enforces the cap. */
+    /** The card's base price; Household adds its holders' own risk and enforces the cap (the city's, CreditRules.cardRateCap()). */
     public double cardRate(double policyAnnual) {
-        return Math.min(CARD_RATE_CAP, householdRate(policyAnnual) + CARD_SPREAD);
+        return cardRate(policyAnnual, credit);
+    }
+
+    /** ...under a set of rules: what a preview of a moved cap reads (PolicyPreview.creditAt()). */
+    public double cardRate(double policyAnnual, CreditRules r) {
+        return Math.min(r.cardRateCap(), householdRate(policyAnnual) + CARD_SPREAD);
+    }
+
+    /**
+     * The share of a card balance due in a month at an annual rate: the minimum's share, or the month's interest and
+     * CARD_MIN_PRINCIPAL if that is more (Household's arrears line divides what is spare by it). HO4: the minimum is the city's.
+     */
+    public static double minimumShare(double annualRate, double minimum) {
+        return Math.max(minimum, annualRate / 12 + CARD_MIN_PRINCIPAL);
     }
 
     /** No card without positive income; a charge-off excludes its share, not its neighbours. */
@@ -6319,6 +6335,7 @@ public class Bank {
     public void reset() {
         settledWindow = governmentCollateral = windowInterestDue = null;
         rules.reset();
+        credit.reset();
         restoreFunding(null);
         foreignFundingRate = DebtManager.WORLD_BASE_RATE;
         cash = 0;
