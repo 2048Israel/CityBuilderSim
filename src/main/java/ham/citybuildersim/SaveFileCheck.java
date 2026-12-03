@@ -2453,8 +2453,16 @@ public class SaveFileCheck {
             same("...the dead of " + cause.label() + " last month", bookBack.getLastDeaths(cause), bookKept.getLastDeaths(cause));
             same("...and in the last twelve months", bookBack.getYearDeaths(cause), bookKept.getYearDeaths(cause));
             same("...and since the city began", bookBack.getTotalDeaths(cause), bookKept.getTotalDeaths(cause));
+            // MED2: the base's dead it named, band by band, and the fourth risk's excess
+            same("...of whom the fourth risk's excess", bookBack.getLastExcessDeaths(cause), bookKept.getLastExcessDeaths(cause));
+            for (AgeBand b : AgeBand.values()) same("...and the " + b.getLabel().toLowerCase() + " of the base it named", bookBack.getLastNamed(cause, b), bookKept.getLastNamed(cause, b));
+        }
+        for (AgeBand b : AgeBand.values()) {
+            same("the " + b.getLabel().toLowerCase() + " of the base dead of the rest (MED2)", bookBack.getLastRest(b), bookKept.getLastRest(b));
+            same("...and the base itself", bookBack.getLastBase(b), bookKept.getLastBase(b));
         }
         assertTrue("fixture: the causes' book holds the month's dead", bookKept.getLastDeaths() > 0);
+        assertTrue("fixture: ...and named some of the base's (MED2)", bookKept.getLastNamed(CausesOfDeath.Cause.HEART, AgeBand.ADULT) > 0);
         same("...the people sick of TB", bookBack.getTbSick(), bookKept.getTbSick());
         same("the people off sick with the influenza", back.getHealth().getInfluenzaRate(), full.getHealth().getInfluenzaRate());
         double causes = died.getLastDeathsOfAge() + died.getLastKilled() + died.getLastAgedOut()

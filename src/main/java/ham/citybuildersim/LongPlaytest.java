@@ -7805,7 +7805,8 @@ public class LongPlaytest {
                     illTotal, allDeaths, allDeaths > 0 ? illTotal / allDeaths * 100 : 0,
                     illnessDeathsByBand[0], illnessDeathsByBand[1], illnessDeathsByBand[2],
                     illnessDeathsByBand[3], illnessDeathsByBand[4]);
-            // R0b: how often the causes of 1900 fired over the run, each cause's dead from the causes' own book
+            // R0b: how often the causes of 1900 fired over the run, each cause's dead from the causes' own book;
+            // since MED2 the book holds today's causes too, named shares of the base, so the line is the named causes'
             double causesTotal = 0;
             StringBuilder causeLine = new StringBuilder();
             for (CausesOfDeath.Cause cause : CausesOfDeath.Cause.values()) {
@@ -7814,7 +7815,7 @@ public class LongPlaytest {
                 causeLine.append(causeLine.length() == 0 ? "" : ", ").append(cause.label())
                         .append(String.format(" %,.0f", dead));
             }
-            out.printf("  died of the causes of 1900 over the run: %s (%.1f%% of deaths)%n",
+            out.printf("  died of the named causes over the run: %s (%.1f%% of deaths)%n",
                     causeLine, allDeaths > 0 ? causesTotal / allDeaths * 100 : 0);
             out.printf("  everyone who died over the run: babies %,.0f  children %,.0f  teens %,.0f  adults %,.0f"
                     + "  seniors %,.0f  - of whom orphans %,.0f and with no home %,.0f%n",

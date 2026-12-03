@@ -1,10 +1,16 @@
 # MED2 notes: health, today's causes (work in progress)
 
-## Where it stands (16:20 12-02, laptop going offline until 21:30)
+## Where it stands (12-02 evening)
 
-Read: the contract, the brief (health.md section 10.1, 3.1-3.7, 9), the code.
-No code written yet. Next step: build the model in CausesOfDeath (below), then
-the harness, the save, the screen rows.
+The model is in (8008ad532): CausesOfDeath's five, the shares, H, T in Game,
+the booking, the state. The harness's sections 11-15 are written
+(CausesOfDeathCheck: shares, history, conservation, naming, save, the life
+tables played through LongPlaytest.passiveObserver); PanelPagesCheck's era
+rule restated; SaveFileCheck and ReadPathCheck read the new getters; the
+attribution and licences entries written. Next: read the life-table run, set
+ELDER_EXCESS_1921/1951/1981 (now placeholders = ELDER_EXCESS_2000), rerun,
+record each fit and its error here; then the uncapped-ring fixture (red: the
+T may push a band to the cap in 1918), then --fast and the pick.
 
 ## The plan (decided, to build)
 

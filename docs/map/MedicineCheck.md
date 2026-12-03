@@ -33,6 +33,8 @@
 
 **Uses:** [Sickness](Sickness.md) (81), [CausesOfDeath](CausesOfDeath.md) (31), [MedicalRows](MedicalRows.md) (28), [Research](Research.md) (12), [AgeBand](AgeBand.md) (8), [Game](Game.md) (8), [CausesOfDeathCheck](CausesOfDeathCheck.md) (4), [ResearchCatalog](ResearchCatalog.md) (3), [CityCalendar](CityCalendar.md) (3), [FittingCheck](FittingCheck.md) (2), [Founding](Founding.md) (2), [PolicyDates](PolicyDates.md) (1), [EquipmentCheck](EquipmentCheck.md) (1), [BuildingManager](BuildingManager.md) (1), [MaterialsCheck](MaterialsCheck.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [CareType](CareType.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1)
 
+**Used by (1):** [CausesOfDeathCheck](CausesOfDeathCheck.md)
+
 ## Sections
 
 | line | section |
