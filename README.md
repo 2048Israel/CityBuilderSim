@@ -24,6 +24,12 @@ name, and a harness asserts that to the cent every month of a 333-year run.
 `GameVersion.VERSION` and the save format `GameVersion.SAVE_FORMAT`; nothing
 else in the tree states either, this file included.
 
+**Information for prospective purchasers and users:** some rate calibrations use information obtained
+from the [European Central Bank](https://www.ecb.europa.eu/) and the
+[Bank of Canada](https://www.bankofcanada.ca/). The original information is available on those websites
+free of charge. The game's simulated rates are its own calculations. The full sources, transformations
+and notices are in the title screen's Credits page and [data attribution](tools/world/ATTRIBUTION.txt).
+
 ---
 
 ## Requirements

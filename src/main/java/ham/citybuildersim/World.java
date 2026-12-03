@@ -282,7 +282,7 @@ public final class World {
      */
     public static final double LAKE_THETA = 0.7092;
 
-    /** Forest's share of land: 31% (FAO 2020). FOREST_THETA is its percentile; WorldCheck holds every world to it. */
+    /** Forest's share of land: 31% (FAO FRA 2020 database, CC BY 4.0 plus FAO database terms; tools/world/ATTRIBUTION.txt, CRL2). FOREST_THETA is its percentile; WorldCheck holds every world to it. */
     public static final double FOREST_SHARE = 0.31;
 
     /** The forest field's level from which land is forest: 0.5676, the 69th percentile of the field over land (FOREST_SHARE), measured 0.5672 to 0.5679 as LAKE_THETA was (the design's 0.595 makes 24% of land forest). */
@@ -486,7 +486,7 @@ public final class World {
     /** Above this mean a cell's count is drawn as a rounded normal rather than by inversion: 40. */
     static final double POISSON_NORMAL_ABOVE = 40;
 
-    /** Standing timber a square kilometre of forest, in cubic metres: 13,700 (FAO 2020: 557 billion m3 on 4.06 billion hectares). */
+    /** Standing timber a square kilometre of forest, in cubic metres: 13,700 (FAO FRA 2020 database: 557 billion m3 on 4.06 billion hectares; CC BY 4.0 plus database terms, tools/world/ATTRIBUTION.txt). */
     public static final double FOREST_M3_PER_KM2 = 13_700;
 
     /* =====================================================================
