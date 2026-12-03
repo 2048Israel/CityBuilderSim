@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX16-hBmf1Qzo -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — UX16, buying on credit: how the gap is paid, and for how long — 2026-12-03, ready, see docs/queue/UX16-notes.md

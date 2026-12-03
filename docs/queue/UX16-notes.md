@@ -283,6 +283,32 @@ The trace above stands after the mends. `onTheOverdraft()` has no caller
 outside `ui/` and the harnesses, so the playtest and the auto-builder never
 reach it.
 
+## The dry run
+
+`sh tools/gate.sh UX16 --dry-run` ran at 409194236 on the box, in run
+`/home/jerus/cbs/runs/cbs-gate-UX16-hBmf1Qzo`, and exited 0:
+
+- the pick is ALL, 297 harnesses;
+- the suite is known red only: 16 harnesses, all main's;
+- timing is soft in it: 3 soft assertions, SaveSlotCheck 1 and MapCheck 2;
+- Stale has 0 firm findings.
+
+KeptTimingCheck is soft in every run but `--timing` (GR1), so the dry run
+did not judge the review's per-redraw costs. They were judged after it, with
+`./batch-check.sh --timing KeptTimingCheck` on the quiet box, in a scratch
+clone at 409194236 (since removed): OK, no assertion failed. Every kept page
+it times is within its dial, the Build Overview, the land office and Borrow
+at home among them.
+
+The same run on the laptop gave 26 FAILs across the window. Untouched pages
+(Rankings, Trade, Policy, the Bank) were as red as touched ones, so that run
+measured the laptop's load. The laptop A/B through `pageCost` was dropped at
+the orchestrator's word, because the box gives the verdict.
+
+The funding pages themselves are not among KeptTimingCheck's pages. So the
+cash-only row's halving search and the land page's second quote set are
+timed only as part of the pages that open them.
+
 ## For the manual
 
 - **Building or buying land on credit.** When the treasury is short, the
