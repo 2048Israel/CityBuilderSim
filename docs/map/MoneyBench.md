@@ -1,4 +1,4 @@
-# MoneyBench.java - 731 lines · 86 methods · 7 constants · interface
+# MoneyBench.java - 740 lines · 86 methods · 7 constants · interface
 
 `ham/citybuildersim/ui/MoneyBench.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -8,7 +8,7 @@
 > <p>WHY. A control can say a value the model does not hold - a reading rounded past its step, a chip left lit, a staged set half
 > dropped - and a page in 560 px fails by being cut: neither throws, and KeptBench, which compares a page with itself, sees neither.
 
-**Uses:** [TradeScreen](TradeScreen.md) (29), [FollowBench](FollowBench.md) (25), [CentralDials](CentralDials.md) (15), [BankScreen](BankScreen.md) (8), [PartnersView](PartnersView.md) (7), [Palette](Palette.md) (6), [CentralBankScreen](CentralBankScreen.md) (6), [Alerts](Alerts.md) (6), [Money](Money.md) (5), [PolicyScreen](PolicyScreen.md) (5), [FrameBench](FrameBench.md) (4), [PagePictures](PagePictures.md) (3), [PanelPieces](PanelPieces.md) (3), [UserInterface](UserInterface.md) (3), [Game](Game.md) (2), [Danger](Danger.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Pieces](Pieces.md) (1), [Ladder](Ladder.md) (1), [ForeignAccounts](ForeignAccounts.md) (1), [NationsMap](NationsMap.md) (1), [PartnersPage](PartnersPage.md) (1)
+**Uses:** [FollowBench](FollowBench.md) (25), [TradeScreen](TradeScreen.md) (21), [CentralDials](CentralDials.md) (15), [TradeRiver](TradeRiver.md) (9), [BankScreen](BankScreen.md) (8), [Sankey](Sankey.md) (8), [PartnersView](PartnersView.md) (7), [CentralBankScreen](CentralBankScreen.md) (6), [Alerts](Alerts.md) (6), [Money](Money.md) (5), [PolicyScreen](PolicyScreen.md) (5), [Palette](Palette.md) (4), [FrameBench](FrameBench.md) (4), [PagePictures](PagePictures.md) (3), [SankeyPane](SankeyPane.md) (3), [UserInterface](UserInterface.md) (3), [Game](Game.md) (2), [PanelPieces](PanelPieces.md) (2), [Danger](Danger.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Pieces](Pieces.md) (1), [Ladder](Ladder.md) (1), [ForeignAccounts](ForeignAccounts.md) (1), [NationsMap](NationsMap.md) (1), [PartnersPage](PartnersPage.md) (1)
 
 **Used by (1):** [MoneyPagesCheck](MoneyPagesCheck.md)
 
@@ -18,7 +18,7 @@
 |---:|---|
 | 205 | · what is on the page |
 | 361 | · a dial |
-| 657 | · the nodes |
+| 666 | · the nodes |
 
 ## Constants
 
@@ -30,7 +30,7 @@
 | 44 | `MoneyBench.BAD` | `Palette.BAD, WARN = Palette.WARN, GOOD = Palette.GOOD, NONE = Danger.NONE` | The colours of danger, and of none. |
 | 47 | `MoneyBench.DIALS` | `"central/" + CentralBankScreen.DIALS, HOLDS = "central/" + CentralBankScreen....` | The pages of the dials, of nothing held and of nothing earned. |
 | 575 | `MoneyBench.RIVER_IN` | `List.of("Sold abroad", "Income from abroad, net", "Capital in", "The month's ...` | The bands the river can have, and what is wrong with it drawn in the panel with every one of them, all but the first two px tall. |
-| 651 | `MoneyBench.EXCHANGE` | `TradeScreen.EXCHANGE_CARD, COVER = TradeScreen.COVER, LEAVE = TradeScreen.LEA...` |  |
+| 660 | `MoneyBench.EXCHANGE` | `TradeScreen.EXCHANGE_CARD, COVER = TradeScreen.COVER, LEAVE = TradeScreen.LEA...` |  |
 
 ## Fields (state)
 
@@ -43,7 +43,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 31 | 701 | **type** `public final class MoneyBench` | The Bank, the central bank and Trade in the game's own window, for MoneyPagesCheck: each page opened by its screen's own door, in the panel or wide, what does not fit on it, and each dial's slider, steps and chips wor... |
+| 31 | 710 | **type** `public final class MoneyBench` | The Bank, the central bank and Trade in the game's own window, for MoneyPagesCheck: each page opened by its screen's own door, in the panel or wide, what does not fit on it, and each dial's slider, steps and chips wor... |
 | 53 | 4 | `public MoneyBench(Game g) throws Exception` |  |
 | 59 | 10 | `public List<String> pages()` | Every page of the two tabs: the choice, the commercial bank's (its two with a Statement, both ways), the central bank's, Trade's, and the first partner's. |
 | 71 | 12 | `public List<String> states()` | ...and what a page of Trade is with a choice made on it: the river, by business, every line of a table, the year, an ask, a sale, a nation nothing was traded with. |
@@ -80,7 +80,7 @@
 | 323 | 21 | `public List<String> faultsNarrowed() throws Exception` | The same with the page's first long words held to a letter's width: what the fault finder must see (the words put back after). |
 | 346 | 14 | `public int[] monthKeeps() throws Exception` | How many nodes of the page are the ones it had: {of, kept} across a month played and drawn. |
 
-### a dial (lines 361-656)
+### a dial (lines 361-665)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -107,43 +107,43 @@
 | 552 | 3 | `public void exchangeOn(boolean buy) throws Exception` | The exchange's own toggle pressed, to buy or to sell. |
 | 557 | 9 | `public List<String[]> tradeFigures() throws Exception` | What Trade's five figures say in the panel, as the model has them. |
 | 568 | 5 | `public static List<String[]> nationFigures(List<ham.citybuildersim.NationsMap.Row> rows)` | A nation's figures as the strip has them, {label, figure}, of the map card's rows; and a row to give it. |
-| 579 | 6 | `public List<List<String>> riverBands() throws Exception` | The bands of the river as it stands: {the in side's, the out side's}. |
-| 586 | 17 | `public List<String> riverFaults() throws Exception` |  |
-| 605 | 7 | `public List<String> cardWords(String card) throws Exception` | Every word of a card. |
-| 614 | 3 | `public Double staged(String key) throws Exception` | What is staged on Policy under a key, or null with nothing. |
-| 619 | 6 | `public void stage(String key, double v) throws Exception` | A value staged on Policy under a key, as its page would. |
-| 627 | 6 | `public void dropStaged() throws Exception` | Everything staged dropped. |
-| 635 | 1 | `public static String pct2(double v)` | The formatters and the steps the screens write with. |
-| 636 | 1 | `public static String share(double v)` |  |
-| 637 | 1 | `public static String months(double v)` |  |
-| 638 | 1 | `public static double rateStep()` |  |
-| 639 | 1 | `public static double targetStep()` |  |
-| 640 | 1 | `public static double holdingsStep()` |  |
-| 641 | 1 | `public static double advancesStep()` |  |
-| 642 | 1 | `public static String regimeKey()` |  |
-| 643 | 1 | `public static String anchorKey()` |  |
-| 644 | 1 | `public static String rate(double v)` |  |
-| 645 | 1 | `public static String money(double thousands)` |  |
-| 646 | 1 | `public static String full(double thousands)` |  |
-| 647 | 1 | `public static double quiet()` |  |
-| 648 | 1 | `public static double over()` |  |
-| 649 | 1 | `public static double falling()` |  |
-| 650 | 1 | `public static String hand(boolean rules)` |  |
-| 654 | 1 | `public static String you()` |  |
-| 655 | 1 | `public static String rule()` |  |
+| 579 | 6 | `public List<List<String>> riverBands() throws Exception` | The bands of the river as it stands: {the in side's, the out side's}, read off TradeRiver's Sankey (UX24). |
+| 587 | 25 | `public List<String> riverFaults() throws Exception` | What is wrong with the river drawn in the panel with all eight of its bands, all but the first two a hair tall (UX24: on the drawer). |
+| 614 | 7 | `public List<String> cardWords(String card) throws Exception` | Every word of a card. |
+| 623 | 3 | `public Double staged(String key) throws Exception` | What is staged on Policy under a key, or null with nothing. |
+| 628 | 6 | `public void stage(String key, double v) throws Exception` | A value staged on Policy under a key, as its page would. |
+| 636 | 6 | `public void dropStaged() throws Exception` | Everything staged dropped. |
+| 644 | 1 | `public static String pct2(double v)` | The formatters and the steps the screens write with. |
+| 645 | 1 | `public static String share(double v)` |  |
+| 646 | 1 | `public static String months(double v)` |  |
+| 647 | 1 | `public static double rateStep()` |  |
+| 648 | 1 | `public static double targetStep()` |  |
+| 649 | 1 | `public static double holdingsStep()` |  |
+| 650 | 1 | `public static double advancesStep()` |  |
+| 651 | 1 | `public static String regimeKey()` |  |
+| 652 | 1 | `public static String anchorKey()` |  |
+| 653 | 1 | `public static String rate(double v)` |  |
+| 654 | 1 | `public static String money(double thousands)` |  |
+| 655 | 1 | `public static String full(double thousands)` |  |
+| 656 | 1 | `public static double quiet()` |  |
+| 657 | 1 | `public static double over()` |  |
+| 658 | 1 | `public static double falling()` |  |
+| 659 | 1 | `public static String hand(boolean rules)` |  |
+| 663 | 1 | `public static String you()` |  |
+| 664 | 1 | `public static String rule()` |  |
 
-### the nodes (lines 657-731)
+### the nodes (lines 666-740)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 659 | 5 | `private Slider slider(String card, String under)` |  |
-| 666 | 12 | `private Node part(String card, String under)` | A card, or of a card of many the part headed by these words: the nearest node over the heading that holds a control. |
-| 679 | 5 | `private List<Label> chipsOf(String card, String under)` |  |
-| 686 | 3 | `private static boolean isChip(Label l)` | A step chip: a pressable label inside a flow of them. |
-| 691 | 1 | `private static boolean lit(Label l)` | The chip in force: the one underlined in the accent (Pieces.stepChip()). |
-| 693 | 17 | `private void act(Runnable r) throws Exception` |  |
-| 712 | 6 | `private static void every(Node n, java.util.function.Consumer<Node> see)` | Every node shown under one, itself first. |
-| 720 | 7 | `private static boolean clipped(Node n)` | Whether something under the page's scroller clips a node (a chart's window). |
-| 728 | 1 | `private static String flat(String s)` |  |
-| 730 | 1 | `private static String name(Node n)` |  |
+| 668 | 5 | `private Slider slider(String card, String under)` |  |
+| 675 | 12 | `private Node part(String card, String under)` | A card, or of a card of many the part headed by these words: the nearest node over the heading that holds a control. |
+| 688 | 5 | `private List<Label> chipsOf(String card, String under)` |  |
+| 695 | 3 | `private static boolean isChip(Label l)` | A step chip: a pressable label inside a flow of them. |
+| 700 | 1 | `private static boolean lit(Label l)` | The chip in force: the one underlined in the accent (Pieces.stepChip()). |
+| 702 | 17 | `private void act(Runnable r) throws Exception` |  |
+| 721 | 6 | `private static void every(Node n, java.util.function.Consumer<Node> see)` | Every node shown under one, itself first. |
+| 729 | 7 | `private static boolean clipped(Node n)` | Whether something under the page's scroller clips a node (a chart's window). |
+| 737 | 1 | `private static String flat(String s)` |  |
+| 739 | 1 | `private static String name(Node n)` |  |
 

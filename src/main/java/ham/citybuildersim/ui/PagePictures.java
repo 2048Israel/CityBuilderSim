@@ -54,7 +54,8 @@ import java.util.concurrent.Callable;
  * so neither the player's slots nor FOLDER is written. It plays MONTHS months (0 for the city as saved),
  * then writes OUT/NN-page.png for every page of {@link #pages}, and OUT/NN-page-whole.png beside it where the
  * page's own scroller holds more than the window shows. PREFIX limits the walk to pages whose names start with
- * one of them ("bank", "finances-"). -Dpictures.sector=SimpleName picks the sector whose books are drawn
+ * one of them ("bank", "finances-"). -Dpictures.river=true draws Trade's month as the river (UX24).
+ * -Dpictures.sector=SimpleName picks the sector whose books are drawn
  * (else the one with the most workers). Needs a display, or the gate box's Monocle (FollowBench.startJavaFx).
  */
 public final class PagePictures {
@@ -101,10 +102,14 @@ public final class PagePictures {
         out.add(new Page("city-inbox", () -> { ui.frame.showGround(); ui.inboxOpen = true; ui.redraw(); }));
         out.add(new Page("map", () -> { ui.inboxOpen = false; ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); }));
 
+        // -Dpictures.pick=NAME (UX18): the category of that kind opened with its tile picked, its card at the foot (BuildScreen.openOnBuilding()); unset, no tile is picked.
+        String pick = System.getProperty("pictures.pick", "");
         for (String c : KeptBench.buildPages()) {
             out.add(new Page("build-" + slug(c), () -> {
                 ui.pressRail("build");
-                if (!c.equals("Overview")) ui.buildScreen.openCategory(c);
+                ham.citybuildersim.BuildingsTemplate t = pick.isEmpty() ? null : g.getBuildingManager().getTemplateByName(pick);
+                if (t != null && ham.citybuildersim.BuildAdvice.categoryOf(t).name().equals(c)) ui.buildScreen.openOnBuilding(c, pick);
+                else if (!c.equals("Overview")) ui.buildScreen.openCategory(c);
             }));
         }
         for (String t : new String[] {"Sites", "Timeline", "Demolish"}) {
@@ -159,7 +164,12 @@ public final class PagePictures {
             out.add(new Page("bank-central-" + slug(p), () -> { ui.pressRail("bank"); ui.bankScreen.openCentral(p); }));
         }
         for (String p : TradeScreen.PAGES) {
-            out.add(new Page("trade-" + slug(p), () -> { ui.pressRail("trade"); ui.tradeScreen.open(p); }));
+            // (UX24) -Dpictures.river=true draws The month as the river rather than the steps; without it the walk is as it was.
+            out.add(new Page("trade-" + slug(p), () -> {
+                ui.pressRail("trade");
+                if (Boolean.getBoolean("pictures.river")) ui.tradeScreen.showRiver = true;
+                ui.tradeScreen.open(p);
+            }));
         }
         out.add(new Page("policy", () -> { ui.pressRail("policy"); ui.policyScreen.openHub(); }));
         for (String a : PolicyScreen.AREAS) {
