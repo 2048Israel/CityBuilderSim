@@ -2,6 +2,7 @@ package ham.citybuildersim.ui;
 
 import ham.citybuildersim.Alerts;
 import ham.citybuildersim.Game;
+import ham.citybuildersim.Notice;
 import javafx.event.Event;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
@@ -256,6 +257,23 @@ public final class FrameBench {
         boolean[] has = {false};
         walk(n, k -> { if (k instanceof Label l && "TREASURY".equals(l.getText())) has[0] = true; });
         return has[0];
+    }
+
+    /** The visible Treasury figure in the strip, read as drawn without refreshing the header. */
+    public String treasury() throws Exception {
+        return read(() -> {
+            String[] cash = {null};
+            walk(ui.header, n -> {
+                if (n instanceof Label l && "TREASURY".equals(l.getText()) && box(l) != null) {
+                    // moneyBlock(): the label row and then the cash row, whose first child is the figure.
+                    Parent words = l.getParent().getParent();
+                    if (words.getChildrenUnmodifiable().size() > 1 && words.getChildrenUnmodifiable().get(1) instanceof Parent row
+                            && !row.getChildrenUnmodifiable().isEmpty() && row.getChildrenUnmodifiable().getFirst() instanceof Label figure
+                            && box(figure) != null) cash[0] = figure.getText();
+                }
+            });
+            return cash[0];
+        });
     }
 
     /** The strip's parts, left to right (the clock, the money block, the figures' row, the right block): each {x, y, width, height, least width, wanted width}. */
@@ -901,6 +919,14 @@ public final class FrameBench {
     /** The page's words, in order. */
     public List<String> pageWords() throws Exception { return read(() -> words(ui.frame.sheet)); }
 
+    /** A real toast posted without navigating or advancing this fresh window's city. */
+    public void raiseToast(Notice notice) throws Exception {
+        FollowBench.fx(() -> {
+            ui.toastStack.getChildren().add(ui.toast(notice));
+            return null;
+        });
+    }
+
     /** The toasts up, each its words in order. */
     public List<List<String>> toasts() throws Exception {
         return read(() -> {
@@ -985,8 +1011,16 @@ public final class FrameBench {
         }
     }
 
-    /** The stage put away. */
+    /** Dispose this bench's scene: its nodes leave the scene, and the window's pumps let go. */
     public void shut() throws Exception {
-        FollowBench.fx(() -> { stage.close(); return null; });
+        FollowBench.fx(() -> {
+            Scene old = stage.getScene();
+            RendererBench.closed(this, ui, old);
+            // Hiding a Stage keeps its Scene and every node on it. Detach the root as well so the map's idle guard sees it go.
+            if (old != null) old.setRoot(new javafx.scene.Group());
+            stage.setScene(null);
+            stage.close();
+            return null;
+        });
     }
 }

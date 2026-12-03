@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX14 mockup 2: the console folded, the lenses open (★)</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/console.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/console.js"></script></head>
+<body><script>
+frame({ ground: 'city', figures: CITY, needsList: NEEDS_CITY, alertsLeft: 92,
+  alerts: [['FOOD', 'bad', 1], ['EDUCATION', 'bad', 1], ['HEALTH', 'bad', 2], ['LAND', 'warn', 1]] });
+document.querySelector('.strip .chip').innerHTML = `${icon('CRANE', 15, '#9fb0c3')} 4 building`;
+
+const CX = 975;  // the same centre as unfolded: the map's free width, 76..1874
+document.body.insertAdjacentHTML('beforeend', foldedAt(CX) + lensBtn(true) + lensList(56, 132) + `
+
+${num(CX + 92, 1036, 1)}
+${note(1130, 960, '<b>1 · Folded.</b> The band folds down to its knob, 168 px; the map is clear to the bottom edge. A click on the knob, or on either wing’s icon, unfolds it. Folding keeps the map’s place and zoom: it only draws over the map.')}
+${num(1588, 646, 2)}
+${note(1420, 486, '<b>2 · The lenses’ short list (★).</b> The button above the zoom opens it, lit while a lens is on. One lens at a time; <i>None</i> gives back the city as it is. <i>Each need’s coverage</i> opens a chip per need, the sidebar’s names. Each tints the map by UX5’s hooks; nothing on the map moves.')}
+${note(92, 900, '<b>UX14 mockup 2 · ★ folded, the lenses open.</b> The playtest’s city at month 2,406. What a player sees with the console put away: only the knob, centred where the band was.', 'pick')}
+`);
+</script></body></html>

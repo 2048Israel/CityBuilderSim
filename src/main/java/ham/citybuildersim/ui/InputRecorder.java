@@ -33,6 +33,8 @@ final class InputRecorder {
     private static final double MARKER_EPSILON = 1e-6;
 
     private final UserInterface ui;
+    private Scene installedScene;
+    private boolean sceneWasOwned;
     private InputLog.Writer writer;
     /** The game and the recording the open writer is of: another city, or another id, closes it and opens the next. */
     private Game openFor;
@@ -52,7 +54,18 @@ final class InputRecorder {
     private int markedMonth = Integer.MIN_VALUE;
 
     private final AnimationTimer poll = new AnimationTimer() {
-        @Override public void handle(long now) { tick(); }
+        @Override public void handle(long now) {
+            // A recording can stop and start in the same window, so close() leaves this poll ready.
+            // A disposed scene has no window to record: unregister its timer, which otherwise keeps the whole UI alive.
+            Scene scene = installedScene;
+            if (scene != null && scene.getWindow() != null) sceneWasOwned = true;
+            if (sceneWasOwned && (scene == null || scene.getWindow() == null)) {
+                stop();
+                close();
+                return;
+            }
+            tick();
+        }
     };
 
     InputRecorder(UserInterface ui) {
@@ -61,6 +74,8 @@ final class InputRecorder {
 
     /** Listens to the scene's mouse and keys, and starts the markers' timer. Once, from start(). */
     void install(Scene scene) {
+        installedScene = scene;
+        sceneWasOwned = scene.getWindow() != null;
         scene.addEventFilter(MouseEvent.MOUSE_MOVED, e -> move(e, false));
         scene.addEventFilter(MouseEvent.MOUSE_DRAGGED, e -> move(e, true));
         scene.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {

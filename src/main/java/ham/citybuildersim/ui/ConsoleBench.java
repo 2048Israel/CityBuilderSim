@@ -1,0 +1,792 @@
+package ham.citybuildersim.ui;
+
+import ham.citybuildersim.*;
+import ham.citybuildersim.GamePrefs.ConsoleFigure;
+import ham.citybuildersim.GamePrefs.ConsoleWing;
+import java.io.File;
+import java.io.OutputStream;
+import java.io.PrintStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.function.Supplier;
+import javafx.event.ActionEvent;
+import javafx.event.Event;
+import javafx.geometry.Bounds;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
+import javafx.scene.control.Labeled;
+import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.shape.SVGPath;
+
+/**
+ * The bottom console in the real window, read and pressed for UiSteadyCheck (UX14).
+ * WHY. The wings must keep the map and the page's place, which a console on a scene of its own cannot prove.
+ */
+public final class ConsoleBench {
+    private ConsoleBench() { }
+
+    /** The console's sections; the focused run uses the same fixture and assertions as the whole walk. */
+    public static int run(Game walk, PrintStream out) throws Exception {
+        Checks checks = new Checks(out);
+        int walkMonth = walk.getMonth();
+        Game game = FollowBench.fx(() -> {
+            Game city = LongPlaytest.probeTodayCity(GameFiles.scratch("console"), null);
+            LongPlaytest.probePlay(city, walkMonth);
+            return city;
+        });
+        checks.that("the console owns a separate scratch city at the page walk's starting month (" + walkMonth + ")",
+                game != walk && game.getMonth() == walkMonth);
+        GamePrefs prefs = GamePrefs.load(game.getGameFiles());
+        prefs.setFullScreen(false); prefs.save(game.getGameFiles());
+        FrameBench bench = new FrameBench(game);
+        boolean present;
+        try {
+            out.println("--- 6. the crowned console: present on the young town's map ---");
+            try { Frame.class.getDeclaredField("console"); present = true; }
+            catch (NoSuchFieldException absent) { present = false; }
+            out.println("month " + game.getMonth() + ", debt/GDP " + game.getDebtToGdp()
+                    + ", owed " + game.getCityDebt() + ", annual GDP " + game.getEconomyManager().getNationalAccounts().getAnnualisedGdp());
+            checks.that("the map has its own bottom console", present);
+            if (System.getProperty("cbs.consolePicture") != null) bench.mapIdle(4000);
+            picture(bench, "");
+            // The baseline still reports the finding, rather than throwing on a missing field.
+            if (!present) return checks.fails;
+            beforePicture(bench);
+            section(checks, "console layout", () -> layout(bench, checks));
+            section(checks, "console figures", () -> figures(game, bench, checks));
+            section(checks, "console actions", () -> actions(game, bench, checks));
+        } finally {
+            Node oldRoot = bench.read(() -> bench.ui().frame.ground);
+            checks.that("the console fixture owns a drawing scene before closing", bench.read(() -> oldRoot.getScene() != null));
+            bench.shut();
+            checks.that("closing the console window detaches its old drawing scene", bench.read(() -> oldRoot.getScene() == null));
+        }
+        section(checks, "quick build and the card ordering one building", () -> quickBuild(checks));
+        section(checks, "console and Finances booking the same money", () -> money(checks));
+        section(checks, "a zero-coupon bill's terms on the debt card", () -> discountBill(checks));
+        return checks.fails;
+    }
+
+    private static final class Checks {
+        final PrintStream out;
+        int fails;
+        Checks(PrintStream out) { this.out = out; }
+        void that(String label, boolean ok) {
+            out.println("  " + label + " " + (ok ? "OK" : "FAIL"));
+            if (!ok) fails++;
+        }
+    }
+
+    private interface Work { void run() throws Exception; }
+
+    private static void section(Checks checks, String name, Work work) {
+        try { work.run(); }
+        catch (Throwable failure) {
+            checks.that(name + " completes: " + failure, false);
+            failure.printStackTrace(checks.out);
+        }
+    }
+
+    /** Let the same pulses that lay the real window finish; no private drawing shortcut. */
+    private static void settle(FrameBench bench) throws Exception {
+        for (int i = 0; i < 3; i++) {
+            Thread.sleep(35);
+            bench.read(() -> {
+                Parent root = bench.ui().frame.ground.getScene().getRoot();
+                root.applyCss(); root.layout();
+                return null;
+            });
+        }
+    }
+
+    private static BottomConsole console(FrameBench bench) { return bench.ui().frame.console; }
+
+    private static void click(FrameBench bench, Supplier<Node> node) throws Exception {
+        bench.read(() -> {
+            Node control = Objects.requireNonNull(node.get(), "the control is on show");
+            if (control instanceof Button button && button.getOnAction() != null) {
+                if (button.isDisabled()) throw new IllegalStateException("the button is disabled: " + button.getText());
+                button.fire();
+            } else if (control instanceof Pieces.ActionButton) {
+                Event.fireEvent(control, FrameBench.mouse(control, MouseEvent.MOUSE_PRESSED, true));
+                Event.fireEvent(control, FrameBench.mouse(control, MouseEvent.MOUSE_RELEASED, false));
+                Event.fireEvent(control, FrameBench.mouse(control, MouseEvent.MOUSE_CLICKED, false));
+            } else FrameBench.click(control);
+            return null;
+        });
+        settle(bench);
+    }
+
+    /** Labels are found as the player reads them; a setting's words can stand inside its clickable cell. */
+    private static Node control(Node root, String text) {
+        Node[] found = {null};
+        FrameBench.walk(root, node -> {
+            if (found[0] != null || !(node instanceof Labeled label) || !text.equals(label.getText()) || !PagePictures.shown(node)) return;
+            Node hand = node;
+            while (hand != null && hand != root && !actionable(hand)) hand = hand.getParent();
+            if (hand != null && actionable(hand)) found[0] = hand;
+        });
+        return found[0];
+    }
+
+    private static boolean actionable(Node node) {
+        return node.getOnMouseClicked() != null || node instanceof Pieces.ActionButton
+                || node instanceof Button button && button.getOnAction() != null;
+    }
+
+    private static void press(FrameBench bench, Supplier<Node> root, String text) throws Exception {
+        click(bench, () -> control(root.get(), text));
+    }
+
+    private static void enter(FrameBench bench, Supplier<TextField> field, String text) throws Exception {
+        bench.read(() -> {
+            TextField box = Objects.requireNonNull(field.get(), "the entry is on show");
+            box.requestFocus(); box.setText(text);
+            box.getOnAction().handle(new ActionEvent(box, box));
+            return null;
+        });
+        settle(bench);
+    }
+
+    private static TextField entry(Node root, String prompt) {
+        return nodes(root).stream().filter(n -> n instanceof TextField field && prompt.equals(field.getPromptText()) && PagePictures.shown(n))
+                .map(TextField.class::cast).findFirst().orElse(null);
+    }
+
+    private static boolean clear(double[] a, double[] b) {
+        return a != null && (b == null || a[0] + a[2] <= b[0] + .5 || b[0] + b[2] <= a[0] + .5
+                || a[1] + a[3] <= b[1] + .5 || b[1] + b[3] <= a[1] + .5);
+    }
+
+    private static List<Node> nodes(Node root) {
+        List<Node> result = new ArrayList<>();
+        FrameBench.walk(root, result::add);
+        return result;
+    }
+
+    private static boolean same(double[] before, double[] after) {
+        if (before == null || after == null || before.length != after.length) return false;
+        for (int i = 0; i < before.length; i++) if (Math.abs(before[i] - after[i]) > 1e-9 * Math.max(1, Math.abs(before[i]))) return false;
+        return true;
+    }
+
+    private static void layout(FrameBench bench, Checks checks) throws Exception {
+        for (int width : List.of(1920, 1536, 1024)) {
+            bench.size(width, width == 1920 ? 1080 : width == 1536 ? 864 : 768);
+            bench.open("ground", null, null);
+            for (boolean panel : List.of(false, true)) {
+                if (panel) bench.read(() -> { bench.ui().buildScreen.openCategory("Overview"); return null; });
+                settle(bench);
+                double[] shell = bench.read(() -> FrameBench.box(console(bench).shell));
+                checks.that(width + (panel ? " beside Build" : " on the map") + ": shell stays clear of the page's foot and zoom",
+                        clear(shell, bench.sheetBox()) && clear(shell, bench.zoomBox()));
+                checks.that(width + (panel ? " beside Build" : " on the map") + ": the crown is 110 px and the shoulder 82 px",
+                        bench.read(() -> {
+                            BottomConsole c = console(bench);
+                            SVGPath edge = (SVGPath) c.shell.getChildren().getFirst();
+                            return Math.abs(c.shell.getHeight() - BottomConsole.CROWN) < .5 && BottomConsole.CROWN == 110
+                                    && BottomConsole.END == 82 && edge.getContent().contains("," + (BottomConsole.CROWN - BottomConsole.END))
+                                    && edge.getBoundsInLocal().getMinY() < (BottomConsole.CROWN - BottomConsole.END) / 2;
+                        }));
+                if (width == 1536 && !panel) {
+                    checks.that("1536 on the map: all five default debt figures, including " + FinanceFigures.YOUR_RATE
+                                    + ", are visible, fit inside the right wing and do not overlap",
+                            bench.read(() -> laptopFigures(console(bench))));
+                    picture(bench, "-laptop");
+                }
+                if (width == 1536 && panel) picture(bench, "-panel");
+            }
+        }
+        bench.open("ground", null, null);
+        bench.size(1920, 1080);
+        double[] view = bench.view();
+        click(bench, () -> console(bench).knob);
+        checks.that("folding keeps the map's place and zoom and leaves only the handle and small shell",
+                same(view, bench.view()) && bench.read(() -> console(bench).folded && !console(bench).wings.isVisible()
+                        && console(bench).shell.getWidth() <= 168.5));
+        picture(bench, "-folded");
+        click(bench, () -> console(bench).knob);
+        checks.that("unfolding keeps the map's place and zoom", same(view, bench.view()) && bench.read(() -> !console(bench).folded));
+        List<Node> old = bench.read(() -> nodes(console(bench).box));
+        List<String> shape = bench.read(() -> snapshot(console(bench).box));
+        bench.redraw();
+        checks.that("an unchanged clock redraw makes, drops and grows no console node",
+                old.equals(bench.read(() -> nodes(console(bench).box))) && shape.equals(bench.read(() -> snapshot(console(bench).box)))
+                        && bench.read(() -> console(bench).pool.lastMade() == 0));
+    }
+
+    private static boolean laptopFigures(BottomConsole console) {
+        Node wing = console.wings.getChildren().get(1);
+        double[] bounds = FrameBench.box(wing);
+        List<Node> cells = new ArrayList<>();
+        for (String text : List.of("DEBT / GDP", "OWED", "RATED", "NEXT DUE", FinanceFigures.YOUR_RATE)) {
+            Labeled label = nodes(wing).stream().filter(Labeled.class::isInstance).map(Labeled.class::cast)
+                    .filter(n -> text.equals(n.getText()) && PagePictures.shown(n)).findFirst().orElse(null);
+            if (label == null) return false;
+            Node cell = label.getParent();
+            double[] box = FrameBench.box(cell);
+            if (!within(box, bounds) || cells.stream().anyMatch(old -> !clear(box, FrameBench.box(old)))) return false;
+            for (Node content : nodes(cell)) if (content instanceof Labeled words && PagePictures.shown(content)) {
+                if (!within(FrameBench.box(content), bounds) || words.getWidth() + .5 < words.prefWidth(-1)) return false;
+            }
+            cells.add(cell);
+        }
+        return true;
+    }
+
+    private static boolean within(double[] inner, double[] outer) {
+        return inner != null && outer != null && inner[0] >= outer[0] - .5 && inner[1] >= outer[1] - .5
+                && inner[0] + inner[2] <= outer[0] + outer[2] + .5 && inner[1] + inner[3] <= outer[1] + outer[3] + .5;
+    }
+
+    private static void figures(Game game, FrameBench bench, Checks checks) throws Exception {
+        checks.out.println("--- 7. console figures are the public getters, and a kept month equals a new draw ---");
+        checkFigures(game, bench, checks);
+        List<Node> before = bench.read(() -> nodes(console(bench).wings.getChildren().get(1)));
+        bench.month();
+        checks.that("month " + game.getMonth() + ": the money wing updates on the nodes already on show",
+                before.equals(bench.read(() -> nodes(console(bench).wings.getChildren().get(1)))));
+        checkFigures(game, bench, checks);
+        fresh(bench, checks, "the two wings at month " + game.getMonth());
+        click(bench, () -> console(bench).wings.getChildren().get(1));
+        bench.size(1024, 480);
+        settle(bench);
+        double run = bench.read(() -> Frame.run(console(bench).scroll));
+        checks.that("the debt card fixture has a real scroll run (" + run + " px)", run > 10);
+        bench.read(() -> { console(bench).scroll.setVvalue(.43); return null; });
+        settle(bench);
+        double[] scroll = bench.read(() -> scrollReading(console(bench)));
+        bench.month();
+        double[] after = bench.read(() -> scrollReading(console(bench)));
+        checks.out.printf(Locale.ROOT, "    debt card {px, run, fraction, viewport, body}: before %s; after %s%n",
+                java.util.Arrays.toString(scroll), java.util.Arrays.toString(after));
+        checks.that("month " + game.getMonth() + ": the debt card keeps its scroll in pixels",
+                Math.abs(scroll[0] - after[0]) <= .5);
+        fresh(bench, checks, "the open debt card at month " + game.getMonth());
+        bench.size(1920, 1080);
+        bench.read(() -> { console(bench).open(null); return null; });
+        settle(bench);
+        List<ConsoleFigure> originalFigures = bench.read(() -> bench.ui().prefs.getConsoleFigures(false));
+        press(bench, () -> console(bench).wings.getChildren().get(1), "⋯");
+        press(bench, () -> console(bench).card, "✓ " + BottomConsole.reading(game, ConsoleFigure.RATING, null).label());
+        checks.that("the actual figure picker removes RATING and a settings reload agrees", bench.read(() -> {
+            List<ConsoleFigure> picked = bench.ui().prefs.getConsoleFigures(false);
+            return !picked.contains(ConsoleFigure.RATING) && GamePrefs.load(game.getGameFiles()).getConsoleFigures(false).equals(picked);
+        }));
+        press(bench, () -> console(bench).card, BottomConsole.reading(game, ConsoleFigure.RATING, null).label());
+        checks.that("the actual figure picker adds RATING and a settings reload agrees", bench.read(() -> {
+            List<ConsoleFigure> picked = bench.ui().prefs.getConsoleFigures(false);
+            return picked.contains(ConsoleFigure.RATING) && GamePrefs.load(game.getGameFiles()).getConsoleFigures(false).equals(picked);
+        }));
+        // Put the original order back too: adding a figure appends it to the player's list.
+        bench.read(() -> {
+            bench.ui().prefs.setConsoleFigures(false, originalFigures);
+            bench.ui().prefs.save(game.getGameFiles());
+            console(bench).draw();
+            return null;
+        });
+        press(bench, () -> console(bench).card, "×");
+        press(bench, () -> console(bench).wings.getChildren().getFirst(), "⋯");
+        press(bench, () -> console(bench).card, BottomConsole.title(ConsoleWing.GAUGES));
+        checks.that("the wing's chooser selects C's gauges", bench.read(() -> bench.ui().prefs.getConsoleWing(true) == ConsoleWing.GAUGES
+                && nodes(console(bench).wings.getChildren().getFirst()).stream().anyMatch(BottomConsole.Gauge.class::isInstance)));
+        press(bench, () -> console(bench).card, "×");
+        fresh(bench, checks, "C's gauges");
+        picture(bench, "-gauges");
+        press(bench, () -> console(bench).wings.getChildren().getFirst(), "⋯");
+        press(bench, () -> console(bench).card, BottomConsole.title(ConsoleWing.LENSES));
+        checks.that("choosing B immediately puts quick build beside zoom, without waiting for a month",
+                bench.read(() -> PagePictures.shown(bench.ui().frame.zoom.getChildren().get(4))));
+        press(bench, () -> console(bench).card, "×");
+        press(bench, () -> console(bench).wings.getChildren().getFirst(), "Water");
+        checks.that("B's lenses use the map's public lit set on the ground", bench.read(() -> bench.ui().prefs.getConsoleWing(true) == ConsoleWing.LENSES
+                && bench.ui().frame.cards.lit() != null && "Water".equals(bench.ui().frame.cards.lit().title())) && "ground".equals(bench.mode()));
+        picture(bench, "-lenses");
+        click(bench, () -> nodes(bench.ui().frame.zoom).stream().filter(n -> n.getOnMouseClicked() != null
+                && Kept.tipOf(n) != null && "Quick build".equals(Kept.tipOf(n).getText())).findFirst().orElse(null));
+        checks.that("B's quick-build door opens its own titled palette beside zoom", bench.read(() -> console(bench).showingCard()
+                && words(console(bench).card).containsAll(List.of("QUICK BUILD", "More ›"))));
+        picture(bench, "-quick-popup");
+        press(bench, () -> console(bench).card, "×");
+        press(bench, () -> console(bench).wings.getChildren().getFirst(), "⋯");
+        press(bench, () -> console(bench).card, BottomConsole.title(ConsoleWing.QUICK_BUILD));
+        press(bench, () -> console(bench).card, "×");
+        bench.read(() -> { bench.ui().frame.cards.putOut(); return null; });
+        settle(bench);
+    }
+
+    private static void checkFigures(Game game, FrameBench bench, Checks checks) throws Exception {
+        bench.read(() -> {
+            Debt due = bench.ui().financesScreen.soonest();
+            for (ConsoleFigure key : ConsoleFigure.values()) {
+                BottomConsole.Reading read = BottomConsole.reading(game, key, due);
+                double expected = switch (key) {
+                    case DEBT_TO_GDP -> game.getDebtToGdp();
+                    case OWED -> game.getCityDebt();
+                    case RATING -> Double.NaN;
+                    case NEXT_DUE -> due == null ? 0 : due.getOustandingPrincipal();
+                    case YOUR_RATE -> game.getInterestRate();
+                    case INFLATION -> game.getPriceIndex().hasRate() ? game.getPriceIndex().inflation() : Double.NaN;
+                    case UNEMPLOYMENT -> game.getPopulationManager().getUnemploymentRate();
+                    case BUDGET -> game.getEconomyManager().getNationalAccounts().getBalance();
+                    case POLICY_RATE -> game.getDebtManager().getPolicyRate();
+                };
+                checks.that("month " + game.getMonth() + ": " + key + " is its public getter (" + read.raw() + ")",
+                        Double.compare(read.raw(), expected) == 0 && (key != ConsoleFigure.RATING || read.value().equals("" + game.getCreditRating())));
+                if (key == ConsoleFigure.INFLATION) checks.that("the inflation gauge follows the player's target and its span dial",
+                        read.low() == game.getDebtManager().getInflationTarget() - BottomConsole.INFLATION_SPAN
+                                && read.high() == game.getDebtManager().getInflationTarget() + BottomConsole.INFLATION_SPAN);
+                if (key == ConsoleFigure.UNEMPLOYMENT) checks.that("the unemployment gauge follows its maximum dial",
+                        read.low() == 0 && read.high() == BottomConsole.UNEMPLOYMENT_MAX);
+                if (key == ConsoleFigure.YOUR_RATE || key == ConsoleFigure.POLICY_RATE)
+                    checks.that(key + " gauge follows the rate maximum dial", read.low() == 0 && read.high() == BottomConsole.RATE_MAX);
+            }
+            List<String> words = words(console(bench).wings);
+            checks.that("the default right wing has debt/GDP and no Cash or Treasury", words.contains("DEBT / GDP")
+                    && words.stream().noneMatch(word -> word.equalsIgnoreCase("Cash") || word.equalsIgnoreCase("Treasury")));
+            return null;
+        });
+        double annual = game.getEconomyManager().getNationalAccounts().getAnnualisedGdp();
+        checks.that("the strip's annual GDP is the NationalAccounts getter (" + annual + ")",
+                bench.figures().stream().anyMatch(row -> row[0].startsWith("GDP | ") && row[0].contains(Money.money(annual))));
+        List<ConsoleFigure> selected = bench.read(() -> bench.ui().prefs.getConsoleFigures(false));
+        try {
+            for (ConsoleFigure key : ConsoleFigure.values()) {
+                bench.read(() -> { bench.ui().prefs.setConsoleFigures(false, List.of(key)); bench.ui().redraw(); return null; });
+                settle(bench);
+                checks.that("month " + game.getMonth() + ": " + key + " is drawn with the getter's figure and note", bench.read(() -> {
+                    Debt due = bench.ui().financesScreen.soonest();
+                    String value = switch (key) {
+                        case DEBT_TO_GDP -> FinancesScreen.pc1(game.getDebtToGdp());
+                        case OWED -> Money.money(game.getCityDebt());
+                        case RATING -> "" + game.getCreditRating();
+                        case NEXT_DUE -> due == null ? "nothing" : Money.money(due.getOustandingPrincipal());
+                        case YOUR_RATE -> Money.pct2(game.getInterestRate());
+                        case INFLATION -> game.getPriceIndex().hasRate() ? Money.pct2(game.getPriceIndex().inflation()) : "—";
+                        case UNEMPLOYMENT -> Money.pct2(game.getPopulationManager().getUnemploymentRate());
+                        case BUDGET -> Money.signed(game.getEconomyManager().getNationalAccounts().getBalance(), false);
+                        case POLICY_RATE -> Money.pct2(game.getDebtManager().getPolicyRate());
+                    };
+                    List<String> shown = words(console(bench).wings.getChildren().get(1));
+                    return shown.contains(value) && (key != ConsoleFigure.NEXT_DUE || shown.contains(due == null ? "no city debt" : CityCalendar.formatShort(due.getMaturityMonth())));
+                }));
+            }
+        } finally {
+            bench.read(() -> { bench.ui().prefs.setConsoleFigures(false, selected); bench.ui().redraw(); return null; });
+            settle(bench);
+        }
+    }
+
+    /** A new pool's draw is compared as the player sees it, including its controls' geometry and state. */
+    private static void fresh(FrameBench bench, Checks checks, String what) throws Exception {
+        settle(bench);
+        List<String> kept = bench.read(() -> snapshot(console(bench).box));
+        bench.read(() -> { console(bench).pool.forget(); console(bench).cardPool.forget(); console(bench).draw(); return null; });
+        settle(bench);
+        List<String> fresh = bench.read(() -> snapshot(console(bench).box));
+        boolean equal = kept.equals(fresh);
+        checks.that(what + ": kept text, style, visibility, disabling and bounds equal a fresh draw", equal);
+        if (!equal) for (int i = 0; i < Math.max(kept.size(), fresh.size()); i++) {
+            String a = i < kept.size() ? kept.get(i) : "missing", b = i < fresh.size() ? fresh.get(i) : "missing";
+            if (!a.equals(b)) { checks.out.println("    kept " + a + "\n    new  " + b); break; }
+        }
+    }
+
+    private static List<String> words(Node root) {
+        List<String> words = new ArrayList<>();
+        FrameBench.walk(root, n -> { if (n instanceof Labeled l && PagePictures.shown(n) && l.getText() != null) words.add(l.getText()); });
+        return words;
+    }
+
+    private static double[] scrollReading(BottomConsole console) {
+        return new double[] {Frame.scrollPx(console.scroll), Frame.run(console.scroll), console.scroll.getVvalue(),
+                console.scroll.getViewportBounds().getHeight(), console.body.getLayoutBounds().getHeight()};
+    }
+
+    private static List<String> snapshot(Node root) {
+        List<String> result = new ArrayList<>();
+        FrameBench.walk(root, n -> {
+            Bounds b = n.getBoundsInParent();
+            result.add(n.getClass().getName() + "|" + (n instanceof Labeled l ? l.getText() : n instanceof TextField t ? t.getText() : "")
+                    + "|" + n.getStyle() + "|" + n.isVisible() + "|" + n.isDisabled()
+                    + String.format(Locale.ROOT, "|%.2f,%.2f,%.2f,%.2f", b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight()));
+        });
+        return result;
+    }
+
+    private static void actions(Game game, FrameBench bench, Checks checks) throws Exception {
+        checks.out.println("--- 8. the console's controls are second doors to the existing forms and actions ---");
+        press(bench, () -> console(bench).wings, "Borrow");
+        Borrowing.Ask ask = bench.read(() -> bench.ui().financesScreen.borrowScreen.ask());
+        checks.that("Borrow opens UX15's same ticket straight over the map", "ground".equals(bench.mode())
+                && bench.read(() -> bench.ui().frame.ticket.showing() && bench.ui().financesScreen.borrowScreen.shown.ask().equals(ask)));
+        press(bench, () -> bench.ui().frame.ticket.box, "the whole page ›");
+        checks.that("the ticket's whole-page door carries the same ask into Finances", bench.read(() -> "Borrow".equals(bench.ui().financesScreen.financeArea)
+                && bench.ui().financesScreen.borrowScreen.ask().equals(ask)) && !bench.read(() -> bench.ui().frame.ticket.showing()));
+        bench.open("ground", null, null);
+        press(bench, () -> console(bench).wings, "More ›");
+        checks.that("More opens Build's Overview in the panel", BuildScreen.SCREEN.equals(bench.screen()) && "panel".equals(bench.mode())
+                && bench.read(() -> "Overview".equals(bench.ui().buildScreen.buildCategory)));
+        bench.read(() -> { bench.ui().frame.widen(true); return null; });
+        settle(bench);
+        checks.that("the shortcut fixture has a wide page and a hidden console", "wide".equals(bench.mode())
+                && !bench.read(() -> PagePictures.shown(console(bench).box)));
+        click(bench, () -> nodes(bench.ui().frame.zoom).stream().filter(n -> n.getOnMouseClicked() != null
+                && Kept.tipOf(n) != null && Kept.tipOf(n).getText().startsWith("Map lenses")).findFirst().orElse(null));
+        checks.that("the lens door on a wide page brings the map and list forward", "ground".equals(bench.mode())
+                && bench.read(() -> console(bench).showingCard() && words(console(bench).card).contains("MAP LENSES")));
+        press(bench, () -> console(bench).card, "×");
+        bench.open("ground", null, null);
+        Rollover.Mode originalMode = game.getRolloverMode();
+        press(bench, () -> console(bench).wings, "Rollover");
+        for (int i = 0; i < Rollover.Mode.values().length; i++) {
+            press(bench, () -> console(bench).card, FinancesScreen.ROLLOVER_CHIPS[i]);
+            checks.that("the over-map rollover choice books " + Rollover.Mode.values()[i] + " through the existing control",
+                    game.getRolloverMode() == Rollover.Mode.values()[i] && "ground".equals(bench.mode()) && bench.read(() -> console(bench).showingCard()));
+        }
+        press(bench, () -> console(bench).card, FinancesScreen.ROLLOVER_CHIPS[originalMode.ordinal()]);
+        Auction.Cap originalCap = game.getRolloverCap();
+        try {
+            press(bench, () -> console(bench).card, "Fill it");
+            checks.that("the over-map rollover's Fill it chip sets the existing cap", game.getRolloverCap().mode() == Auction.Mode.FILL && "ground".equals(bench.mode()));
+            press(bench, () -> console(bench).card, console(bench).rollover.names()[0]);
+            checks.that("the over-map rollover's default chip sets fair plus the model's tail",
+                    game.getRolloverCap().mode() == Auction.Cap.DEFAULT.mode() && Double.compare(game.getRolloverCap().value(), Auction.Cap.DEFAULT.value()) == 0
+                            && "ground".equals(bench.mode()));
+            enter(bench, () -> entry(console(bench).card, "type a yield, 4.5"), "4.5");
+            checks.that("Enter on the over-map rollover's yield box sets 4.5% and keeps the map",
+                    game.getRolloverCap().mode() == Auction.Mode.YIELD && Double.compare(game.getRolloverCap().value(), .045) == 0
+                            && "ground".equals(bench.mode()) && bench.read(() -> console(bench).showingCard()));
+            // Clear the field through its own chip before restoring the fixture's cap, so a later blur cannot reapply it.
+            press(bench, () -> console(bench).card, console(bench).rollover.names()[0]);
+        } finally {
+            bench.read(() -> { game.setRolloverCap(originalCap); bench.ui().redraw(); return null; });
+            settle(bench);
+        }
+        picture(bench, "-rollover");
+        press(bench, () -> console(bench).card, "×");
+        checks.that("closing the rollover returns to the same map", "ground".equals(bench.mode()) && !bench.read(() -> console(bench).showingCard()));
+        click(bench, () -> nodes(bench.ui().frame.zoom).stream().filter(n -> n.getOnMouseClicked() != null
+                && Kept.tipOf(n) != null && Kept.tipOf(n).getText().startsWith("Map lenses")).findFirst().orElse(null));
+        checks.that("the zoom's lens button opens the short lens list", bench.read(() -> words(console(bench).card).containsAll(List.of("Power and wires", "Water", "Freight", "Land and zoning", "Districts"))));
+        picture(bench, "-lens-list");
+        press(bench, () -> console(bench).card, "×");
+    }
+
+    /** The two real controls order one on identical played towns; no funded quote or building law is copied here. */
+    private static void quickBuild(Checks checks) throws Exception {
+        Game quickCity = FollowBench.fx(() -> moneyFixture("console-build-one"));
+        Game cardCity = FollowBench.fx(() -> moneyFixture("console-card-build-one"));
+        for (Game city : List.of(quickCity, cardCity)) {
+            GamePrefs prefs = GamePrefs.load(city.getGameFiles());
+            prefs.setFullScreen(false);
+            prefs.setConstructionOpen(false);
+            prefs.setConsoleWing(true, ConsoleWing.QUICK_BUILD);
+            prefs.save(city.getGameFiles());
+        }
+        FrameBench quick = new FrameBench(quickCity), card = new FrameBench(cardCity);
+        try {
+            Node tile = quick.read(() -> nodes(console(quick).wings.getChildren().getFirst()).stream()
+                    .filter(n -> n.getAccessibleText() != null && n.getOnMouseClicked() != null)
+                    .filter(n -> {
+                        BuildingsTemplate t = quickCity.getBuildingManager().getTemplateByName(n.getAccessibleText());
+                        if (t == null) return false;
+                        java.util.Map<BuildingsTemplate, Long> run = java.util.Map.of(t, 1L);
+                        BuildCard.Verdict v = BuildCard.verdict(quickCity, t, 1);
+                        return v.kind() == BuildCard.VerdictKind.MONTHS && v.quote().total > 0 && v.quote().months > 0
+                                && quickCity.buildRunAhead(run) == 1 && quickCity.buildFundingGap(run) == 0;
+                    }).findFirst().orElse(null));
+            checks.that("the quick-build fixture has an affordable, placeable real tile", tile != null);
+            if (tile == null) return;
+            String kind = tile.getAccessibleText();
+            BuildingsTemplate qt = quickCity.getBuildingManager().getTemplateByName(kind);
+            BuildingsTemplate ct = cardCity.getBuildingManager().getTemplateByName(kind);
+            BuildOrder beforeQuick = quick.read(() -> buildOrder(quickCity, qt));
+            BuildOrder beforeCard = card.read(() -> buildOrder(cardCity, ct));
+            checks.that("Build 1 starts from identical legitimate cash and construction queues",
+                    cent(beforeQuick.cash(), beforeCard.cash()) && beforeQuick.yours() == beforeCard.yours()
+                            && java.util.Arrays.equals(beforeQuick.queue(), beforeCard.queue())
+                            && BuildCard.verdict(cardCity, ct, 1).kind() == BuildCard.VerdictKind.MONTHS
+                            && cardCity.buildRunAhead(java.util.Map.of(ct, 1L)) == 1
+                            && cardCity.buildFundingGap(java.util.Map.of(ct, 1L)) == 0);
+            click(quick, () -> tile);
+            checks.that("the quick tile orders exactly one immediately",
+                    quick.read(() -> BuildCard.onSite(quickCity, qt).citys() == beforeQuick.yours() + 1));
+            checks.that("the quick tile keeps the map and leaves no placement ghost",
+                    quick.read(() -> Frame.GROUND.equals(quick.ui().currentScreen)
+                            && quick.ui().buildScreen.placing.kind() == null));
+            card.read(() -> {
+                card.ui().buildScreen.openOnBuilding(BuildAdvice.categoryOf(ct).name(), kind);
+                return null;
+            });
+            settle(card);
+            String buildOne = card.read(() -> card.ui().buildScreen.orderPress(BuildCard.verdict(cardCity, ct, 1), 1, ct).main());
+            checks.that("the comparison is the selected building's actual card and Build 1 button", card.read(() ->
+                    kind.equals(card.ui().buildScreen.pickedOnPage()) && control(card.ui().rootMenu, buildOne) instanceof Pieces.ActionButton));
+            press(card, () -> card.ui().rootMenu, buildOne);
+            BuildOrder afterQuick = quick.read(() -> buildOrder(quickCity, qt));
+            BuildOrder afterCard = card.read(() -> buildOrder(cardCity, ct));
+            checks.out.println("    Build 1 " + kind + ": console paid " + (beforeQuick.cash() - afterQuick.cash())
+                    + ", card paid " + (beforeCard.cash() - afterCard.cash()) + ", on site "
+                    + beforeQuick.yours() + " → " + afterQuick.yours() + " / " + beforeCard.yours() + " → " + afterCard.yours());
+            checks.that("the console and actual card Build 1 spend the same cash to the cent",
+                    beforeQuick.cash() > afterQuick.cash() && beforeCard.cash() > afterCard.cash()
+                            && cent(beforeQuick.cash() - afterQuick.cash(), beforeCard.cash() - afterCard.cash()));
+            checks.that("the console and actual card Build 1 add one identical construction order",
+                    afterQuick.yours() == beforeQuick.yours() + 1 && afterCard.yours() == beforeCard.yours() + 1
+                            && java.util.Arrays.stream(afterQuick.queue()).sum() == java.util.Arrays.stream(beforeQuick.queue()).sum() + 1
+                            && java.util.Arrays.stream(afterCard.queue()).sum() == java.util.Arrays.stream(beforeCard.queue()).sum() + 1
+                            && java.util.Arrays.equals(afterQuick.queue(), afterCard.queue()));
+            checks.that("the card's Build 1 also leaves no placement ghost", card.read(() -> card.ui().buildScreen.placing.kind() == null));
+        } finally { quick.shut(); card.shut(); }
+    }
+
+    private record BuildOrder(double cash, long yours, long[] queue) { }
+
+    private static BuildOrder buildOrder(Game city, BuildingsTemplate t) {
+        return new BuildOrder(city.getCash(), BuildCard.onSite(city, t).citys(), city.getBuildingManager().getUnderConstructionById().clone());
+    }
+
+    /** Reuse BorrowCheck's bidders and town rather than copying how a bank is given room. */
+    private static Game moneyFixture(String label) throws Exception {
+        Method fixture = BorrowCheck.class.getDeclaredMethod("town", String.class);
+        fixture.setAccessible(true);
+        Field[] fields = {BorrowCheck.class.getDeclaredField("out"), BorrowCheck.class.getDeclaredField("quiet"),
+                DebtMoneysCheck.class.getDeclaredField("quiet")};
+        Object[] before = new Object[fields.length];
+        for (int i = 0; i < fields.length; i++) {
+            fields[i].setAccessible(true);
+            before[i] = fields[i].get(null);
+        }
+        PrintStream shown = System.out;
+        // The same setup as BorrowScreenCheck.run(): town() borrows these harnesses' quiet wrappers.
+        try (PrintStream quiet = new PrintStream(OutputStream.nullOutputStream())) {
+            try {
+                fields[0].set(null, shown);
+                fields[1].set(null, quiet);
+                fields[2].set(null, quiet);
+                return (Game) fixture.invoke(null, label);
+            } finally {
+                try { for (int i = 0; i < fields.length; i++) fields[i].set(null, before[i]); }
+                finally { System.setOut(shown); }
+            }
+        }
+    }
+
+    private record Books(double cash, double debt, double face, double receipt, double buyFace, double buyPaid, double audit) { }
+
+    private static void money(Checks checks) throws Exception {
+        Books console = book(true, checks), page = book(false, checks);
+        checks.that("the console and Finances issue and buy back the same face and cash to the cent",
+                cent(console.cash(), page.cash()) && cent(console.debt(), page.debt()) && cent(console.face(), page.face())
+                        && cent(console.receipt(), page.receipt()) && cent(console.buyFace(), page.buyFace()) && cent(console.buyPaid(), page.buyPaid()));
+        checks.that("both surfaces leave the money audit exact to the cent", Math.abs(console.audit()) <= MoneyAudit.CENT && Math.abs(page.audit()) <= MoneyAudit.CENT);
+    }
+
+    private static boolean cent(double a, double b) { return Math.abs(a - b) <= MoneyAudit.CENT; }
+
+    private static Books book(boolean console, Checks checks) throws Exception {
+        Game city = FollowBench.fx(() -> moneyFixture(console ? "console-issue" : "console-page-issue"));
+        GamePrefs prefs = GamePrefs.load(city.getGameFiles());
+        prefs.setFullScreen(false); prefs.save(city.getGameFiles());
+        BorrowBench borrow = new BorrowBench(city);
+        FrameBench bench = borrow.frame;
+        String where = console ? "console" : "Finances";
+        try {
+            BorrowBench.On on = console ? BorrowBench.On.TICKET : BorrowBench.On.PANEL;
+            if (console) press(bench, () -> console(bench).wings, "Borrow"); else borrow.open(on);
+            Borrowing.Ask empty = new Borrowing.Ask("Term", null, 10, 0, Auction.Cap.DEFAULT, false, false);
+            borrow.set(empty.with(4 * Borrowing.minimum(city, empty)));
+            DebtQuote quote = borrow.shown();
+            checks.that(where + ": the fixture has a selling quote", Borrowing.raises(quote));
+            double cash = city.getCash(), debt = city.getCityDebt();
+            checks.that(where + ": the real Borrow button books", borrow.borrow(on));
+            checks.that(where + ": the issue books its quoted cash and face exactly to the cent",
+                    quote != null && cent(city.getCash() - cash, quote.cashReceived()) && cent(city.getCityDebt() - debt, quote.faceValue()));
+            bench.open("ground", null, null);
+            Debt paper = bench.read(() -> bench.ui().financesScreen.soonest());
+            checks.that(where + ": the issue is on the debt book", paper != null);
+            double firstQuarter = city.buybackOfferable(paper) / 4;
+            Buyback.Result unpaid = city.quoteBuyback(paper, firstQuarter, Double.NaN);
+            checks.out.println("    " + where + " before settlement: principal " + paper.getOustandingPrincipal()
+                    + ", unsettled face " + paper.unsettledFace() + ", buyers owe " + paper.getSettleDue()
+                    + ", asked " + unpaid.asked() + ", offered " + unpaid.offeredFace() + ", taken " + unpaid.takenFace() + ", paid " + unpaid.paid());
+            checks.that(where + ": the newly issued piece is unsettled, so a quarter cannot yet be bought back",
+                    paper.unsettledFace() > 0 && unpaid.takenFace() == 0);
+            // Cause the partial-buyback fixture: the buyers actually pay at the next month, as BuybackCheck proves.
+            bench.month();
+            checks.that(where + ": an actual month settles the sale before the partial buyback",
+                    paper.unsettledFace() == 0 && paper.getSettleDue() == 0 && city.getDebtManager().getDebt().contains(paper));
+            MoneyAudit.Result settledAudit = city.getLastMoneyAudit();
+            checks.that(where + ": settlement leaves the money audit exact to the cent (" + (settledAudit == null ? "none" : settledAudit.residual) + ")",
+                    settledAudit != null && Math.abs(settledAudit.residual) <= MoneyAudit.CENT);
+            if (console) nonzeroRatio(city, bench, checks, "after the issue settles");
+            if (console) press(bench, () -> console(bench).wings, "Buy back");
+            else bench.read(() -> { bench.ui().financesScreen.openClose(paper); return null; });
+            settle(bench);
+            Supplier<Node> root = () -> console ? console(bench).card : bench.ui().frame.sheet;
+            if (console) {
+                enter(bench, () -> bench.ui().financesScreen.closeMaxField, "99");
+                checks.that("Enter on the buyback's price limit retains 99 and stays over the map", "ground".equals(bench.mode())
+                        && bench.read(() -> "99".equals(bench.ui().financesScreen.closeMaxText) && console(bench).showingCard()));
+                press(bench, root, "no limit");
+                checks.that("the buyback's no-limit chip clears that price before the half is quoted", "ground".equals(bench.mode())
+                        && bench.read(() -> bench.ui().financesScreen.closeMaxText.isBlank()));
+            }
+            press(bench, root, "a half");
+            Buyback.Result buyback = city.quoteBuyback(paper, city.buybackOfferable(paper) / 2, Double.NaN);
+            checks.out.println("    " + where + " settled quote: asked " + buyback.asked() + ", offered " + buyback.offeredFace()
+                    + ", taken " + buyback.takenFace() + ", paid " + buyback.paid() + ", treasury " + city.getCash()
+                    + ", refusal " + bench.read(() -> bench.ui().financesScreen.closeWhyNot(buyback, paper, city.buybackOfferable(paper), city.buybackOfferable(paper) / 2, Double.NaN)));
+            checks.that(where + ": the buyback fixture takes a positive partial face and can afford it",
+                    buyback.takenFace() > 0 && buyback.takenFace() < paper.getOustandingPrincipal() && buyback.paid() <= city.getCash());
+            double before = city.getCash(), faceBefore = paper.getOustandingPrincipal();
+            int monthBefore = city.getMonth();
+            String treasuryBefore = Money.money(before);
+            if (console) {
+                checks.that("the real console buyback starts with the clock paused", !bench.clockRunning());
+                checks.that("before the real console buyback the visible strip Treasury is its public cash getter",
+                        treasuryBefore.equals(bench.treasury()));
+            }
+            bench.read(() -> {
+                Button[] button = {null};
+                FrameBench.walk(root.get(), n -> { if (n instanceof Button b && b.getText() != null && b.getText().startsWith("Buy back ") && PagePictures.shown(n)) button[0] = b; });
+                if (button[0] == null || button[0].isDisabled()) throw new IllegalStateException("the buyback button is not enabled");
+                button[0].fire();
+                return null;
+            });
+            if (console) {
+                String treasuryAfter = Money.money(city.getCash());
+                checks.that("the real buyback changes the Treasury's rendered cash (" + treasuryBefore + " to " + treasuryAfter + ")",
+                        !treasuryBefore.equals(treasuryAfter));
+                checks.that("the paused real console buyback immediately refreshes the visible strip Treasury from its public cash getter",
+                        treasuryAfter.equals(bench.treasury()) && !bench.clockRunning() && city.getMonth() == monthBefore);
+            }
+            settle(bench);
+            checks.that(where + ": the real buyback button books its quote exactly to the cent",
+                    cent(before - city.getCash(), buyback.paid()) && cent(faceBefore - paper.getOustandingPrincipal(), buyback.takenFace()));
+            if (console) {
+                checks.that("buyback stays over the map", "ground".equals(bench.mode()) && bench.read(() -> console(bench).showingCard()));
+                nonzeroRatio(city, bench, checks, "after the partial buyback");
+                checks.that("the populated debt card shows this piece's coupon, issue yield, face and due date from the book", bench.read(() -> {
+                    BookDesk.Line line = BookDesk.line(city.getDebtManager(), paper);
+                    List<String> shown = words(console(bench).card);
+                    return shown.contains(FinancesScreen.kindNoun(line.debt()) + " · " + CityCalendar.formatShort(line.debt().getMaturityMonth()))
+                            && shown.contains("Coupon " + FinanceSheets.coupon(line) + " · issue yield " + Money.pct2(line.bookedRate())
+                                    + (line.debt() instanceof InflationLinkedBond ? " real" : "") + " · left " + Money.money(line.face())
+                                    + " · " + CityCalendar.until(city.getMonth(), line.debt().getMaturityMonth()));
+                }));
+                checks.that("the populated debt card shows the book's monthly coupon and gain if closed now", bench.read(() -> {
+                    BookDesk.Line line = BookDesk.line(city.getDebtManager(), paper);
+                    return words(console(bench).card).contains("Coupon " + Money.money(line.coupon()) + " / month · if closed now " + Money.signed(line.ifClosedNow(), false));
+                }));
+                fresh(bench, checks, "the populated debt card after a real partial buyback");
+                picture(bench, "-debt-card");
+                press(bench, () -> console(bench).card, "Buy back");
+                checks.that("Buy back on the debt-card piece selects that exact paper over the map", "ground".equals(bench.mode())
+                        && bench.read(() -> bench.ui().financesScreen.closing == paper && console(bench).showingCard()
+                                && bench.ui().financesScreen.closeFaceText.isBlank() && bench.ui().financesScreen.closeMaxText.isBlank()));
+                press(bench, () -> console(bench).card, "×");
+                checks.that("closing the buyback leaves the map on show", "ground".equals(bench.mode()) && !bench.read(() -> console(bench).showingCard()));
+            }
+            bench.month();
+            MoneyAudit.Result audit = city.getLastMoneyAudit();
+            checks.that(where + ": the next month's audit exists and is exact to the cent (" + (audit == null ? "none" : audit.residual) + ")",
+                    audit != null && Math.abs(audit.residual) <= MoneyAudit.CENT);
+            return new Books(city.getCash(), city.getCityDebt(), quote.faceValue(), quote.cashReceived(), buyback.takenFace(), buyback.paid(), audit == null ? Double.NaN : audit.residual);
+        } finally { bench.shut(); }
+    }
+
+    /** The real issue causes nonzero debt; the wing must follow its public ratio through the partial buyback too. */
+    private static void nonzeroRatio(Game city, FrameBench bench, Checks checks, String at) throws Exception {
+        bench.redraw();
+        bench.read(() -> {
+            double expected = city.getDebtToGdp();
+            checks.that(at + ": fixture debt/GDP is positive (" + expected + ")", expected > 0);
+            BottomConsole.Reading reading = BottomConsole.reading(city, ConsoleFigure.DEBT_TO_GDP, bench.ui().financesScreen.soonest());
+            checks.that(at + ": the raw nonzero ratio is the city's public getter", Double.compare(reading.raw(), expected) == 0);
+            Node wing = console(bench).wings.getChildren().get(1);
+            List<String> shown = words(wing);
+            checks.that(at + ": the visible ratio wing draws the public getter's percentage",
+                    Frame.GROUND.equals(bench.ui().currentScreen) && PagePictures.shown(wing)
+                            && shown.contains("DEBT / GDP") && shown.contains(FinancesScreen.pc1(expected)));
+            return null;
+        });
+    }
+
+    private static void picture(FrameBench bench, String suffix) throws Exception {
+        String path = System.getProperty("cbs.consolePicture");
+        if (path == null) return;
+        File original = new File(path);
+        String name = original.getName();
+        File file = suffix.isEmpty() ? original : new File(original.getParentFile(), (name.endsWith(".png") ? name.substring(0, name.length() - 4) : name) + suffix + ".png");
+        bench.read(() -> {
+            if (file.getParentFile() != null) file.getParentFile().mkdirs();
+            PagePictures.png(bench.ui().frame.ground.getScene().snapshot(null), file);
+            return null;
+        });
+    }
+
+    /** A separate display fixture: a bill really sold at discount, with no coupon and a positive booked yield. */
+    private static void discountBill(Checks checks) throws Exception {
+        Game city = FollowBench.fx(() -> moneyFixture("console-discount-display"));
+        GamePrefs prefs = GamePrefs.load(city.getGameFiles());
+        prefs.setFullScreen(false); prefs.save(city.getGameFiles());
+        Borrowing.Booked issued = FollowBench.fx(() -> {
+            Borrowing.Ask empty = new Borrowing.Ask("Note", null, ShortTermTBill.nearestTerm(6), 0, Auction.Cap.DEFAULT, false, false);
+            Borrowing.Ask ask = empty.with(4 * Borrowing.minimum(city, empty));
+            return Borrowing.issue(city, ask, Borrowing.quote(city, ask));
+        });
+        checks.that("the display fixture actually issues its zero-coupon bill", issued.issued());
+        FrameBench bench = new FrameBench(city);
+        try {
+            Debt bill = bench.read(() -> city.getDebtManager().getDebt().stream().filter(ShortTermTBill.class::isInstance).findFirst().orElse(null));
+            checks.that("the display fixture has a bill with no coupon and a positive effective issue yield", bill != null
+                    && bill.getMonthlyCoupon() == 0 && bill.getEffectiveRate() > 0);
+            click(bench, () -> console(bench).wings.getChildren().get(1));
+            checks.that("the bill reads Coupon discount and its issue yield, never a generic Rate 0%", bench.read(() -> {
+                BookDesk.Line line = BookDesk.line(city.getDebtManager(), bill);
+                List<String> shown = words(console(bench).card);
+                return line.couponRate() == 0 && line.bookedRate() == bill.getEffectiveRate()
+                        && shown.stream().anyMatch(text -> text.startsWith("Coupon discount · issue yield " + Money.pct2(line.bookedRate())))
+                        && shown.stream().noneMatch(text -> text.startsWith("Rate "));
+            }));
+            fresh(bench, checks, "the zero-coupon bill's debt card");
+            picture(bench, "-bill-card");
+        } finally { bench.shut(); }
+    }
+
+    /** The same city's visual before: only UX14's added layers are temporarily put away, no earlier build claimed. */
+    private static void beforePicture(FrameBench bench) throws Exception {
+        if (System.getProperty("cbs.consolePicture") == null) return;
+        List<Node> added = bench.read(() -> List.of(console(bench).box, bench.ui().frame.zoom.getChildren().get(3), bench.ui().frame.zoom.getChildren().get(4)));
+        boolean[][] flags = bench.read(() -> {
+            boolean[][] saved = new boolean[added.size()][2];
+            for (int i = 0; i < added.size(); i++) {
+                Node node = added.get(i);
+                saved[i][0] = node.isVisible(); saved[i][1] = node.isManaged();
+                node.setVisible(false); node.setManaged(false);
+            }
+            return saved;
+        });
+        try {
+            settle(bench);
+            picture(bench, "-before");
+        } finally {
+            bench.read(() -> {
+                for (int i = 0; i < added.size(); i++) {
+                    added.get(i).setVisible(flags[i][0]); added.get(i).setManaged(flags[i][1]);
+                }
+                return null;
+            });
+            settle(bench);
+        }
+    }
+}
