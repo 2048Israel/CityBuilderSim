@@ -18,6 +18,9 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.267 — SW3, First works at opening and the site clock (with SW4) — 2026-12-03, ready, see docs/queue/SW3-notes.md
+The first works are warranted against demand at their quoted opening, using the town's observed population growth bounded by standing and pending housing; Jerus's 30% share stays, and live works on site keep their warrant through a reversed trend. Advice and automatic orders share that decision, with an earlier unresolved work reconsidered when later orders move its opening; the physical Water alert can remain below the share, and debt can hold a warranted order. The shared site display, fitted-shell restart and capped sites ahead use the current advance's clock. Power's wire window retains preparation already owed, counts each unit at its actual commissioning including old units brought forward, and keeps every dated carry the final paid order needs. The inherited multi-unit cap delay and missed whole-order deadline, combined crew/site clock and different foreign pace remain explicitly queued as SW6, SW5 and SW7.
+
 ### HT1-H2 — the remaining harness premises caused natively — 2026-12-02, ready, see docs/queue/HT1-H2-notes.md
 HoldersCheck's whole book now reads the law the model keeps. A town's desk is never quiet: households
 short of money or leaving sell it paper every month, as they did while the Fed and the Bank of

@@ -442,5 +442,5 @@ six reds. Mutant B held M2 and M4 and gave seven reds:
 
 ## Figures for the record
 
-- The 80 against `docs/ensemble/0.9.266.md`, the newest since LQ2 brought it with 0.9.266 (was 0.9.255): (in the queue of 80s).
+- The 80 against `docs/ensemble/0.9.267.md`, the newest since SW3 brought it with 0.9.267 (was 0.9.255, then 0.9.266): (in the queue of 80s).
 - The dry run: (on the orchestrator's go).

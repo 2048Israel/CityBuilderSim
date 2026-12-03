@@ -10284,7 +10284,7 @@ public class Game {
     }
 
     /**
-     * ASH1 finding 8: months a site's points still owed take at the pace this month's plan gives it, not at the rule's wait
+     * ASH1 finding 8: months a site's points still owed take at this month's pace, with its own PW2 floor (REV-SW3), not the rule's wait
      * (siteMonths(): its points over its weight's share with every other site held at its share the whole wait). The month
      * water-fills (BuildingManager.waterFill()), the small sites taking no more than they owe and the surplus passing on, so
      * a big site among many small ones does the plan's work and not its weight's share: 17-18 months where the rule read 28.
@@ -10304,7 +10304,10 @@ public class Game {
         if (d == null && (site == null || site.getUnderConstruction() <= 0)) return 0;
         double owed = Math.max(0, d != null ? d.owed() : site.owedPoints()), work = plan == null ? 0 : plan.workOf(key);
         ConstructionControl.Abroad rec = d == null ? buildingManager.getControl().abroadOf(key) : null;
-        if (rec == null) return work > 0 ? owed / work : siteMonths(key);
+        if (rec == null) {
+            double pace = work > 0 ? owed / work : siteMonths(key);
+            return site == null ? pace : Math.max(pace, buildingManager.floorWait(site.getBuilding(), 0, 0));
+        }
         double abroadOwed = Math.min(owed, Math.max(0, rec.owed)), homeOwed = owed - abroadOwed;
         double abroad = !(abroadOwed > 0) ? 0 : rec.pace > 0 ? abroadOwed / rec.pace : Double.NaN;
         double home = !(homeOwed > 1e-9) ? 0 : work > 0 ? homeOwed / work : siteMonths(key);
@@ -10941,7 +10944,7 @@ public class Game {
         return new BuildQuote(shell.buildings, sticker, needed, yard, boughtIn,
                 getMarkets().get(Good.MATERIALS).getLocalPrice(), buildingManager.getConstructionMaterialPrice(),
                 0, landManager.getAvailableSqFt(),
-                restartMonths(t, shell.buildings, pointsLeft),
+                restartMonths(t, shell.buildings, pointsLeft, shellPoints(shell, t)),
                 buildersSalesRate(), plantSalesRate());
     }
 
@@ -10975,8 +10978,8 @@ public class Game {
     }
 
     /** A restart's wait, by the one wait (BuildingManager.restartWait()). NaN with no output. */
-    private double restartMonths(BuildingsTemplate t, long n, double pointsLeft) {
-        double months = buildingManager.restartWait(t, n, pointsLeft, getBuildingOutputAtEveryPost());
+    private double restartMonths(BuildingsTemplate t, long n, double pointsLeft, double ownPoints) {
+        double months = buildingManager.restartWait(t, n, pointsLeft, getBuildingOutputAtEveryPost(), ownPoints);
         return months == Double.MAX_VALUE ? Double.NaN : months;
     }
 
