@@ -127,7 +127,29 @@ every month (0 FAIL), and each has LongPlaytest's one finding, CL7's industry
 distance at m2400 (48.36 km against 43.36 on main, 45.83 against 42.10 here).
 Kept in `target/dk1/trace-main/`, `trace-branch/`; `target/dk1/tracecmp.py`.
 
-CHECKS-PENDING
+**The pick and DenominationCheck, on the laptop** (the box was gating MSB1,
+LQ2 and UX14; `./batch-check.sh --pick DenominationCheck` on the final model,
+before the merges of MSB1 and UX14, neither of which touches the model):
+31 harnesses, 28 passed, **known red only**: DenominationCheck (HCT1's housing
+clearing), KeptCheck (the six native-paper lines, HT1-H2's) and LongPlaytest
+(CL7's industry distance at m2400). No NEW line. CentralBankCheck, the bank's
+checks (BankCheck, BankRulesCheck, BankFailureCheck, YoungBankCheck,
+CreditCrunchCheck, MortgageCheck), the market's (ExchangeCheck, MarketCheck,
+OrderBookCheck, ShortSellingCheck, EquityCheck, FundCheck, FundLedgerCheck,
+CapitalGainsCheck, DebtExchangeCheck, WorldMarketCheck) and the saves'
+(SaveFileCheck, SaveSlotCheck, ReadPathCheck) green.
+
+**DenominationCheck's decade on main's path**: the branch's 19 red lines are
+byte-identical to 0.9.257's main (the probe's own run, the same model but for
+DK1): no desk-limit dust lot in that fixture, so DK1 moves nothing there. Its
+reds part in HCT1's housing clearing (known-reds.txt's HCT1 rows); the decade
+is now 1.4e-9 to 9.7e-9 apart on today's path, `gate.txt`'s 1.4e-7 to 9.5e-6
+being an older main's.
+
+`./batch-check.sh --fast` on the merged tree (MSB1, UX14): green; the maps
+regenerated for Exchange, ExchangeCheck and their uses.
+`sh tools/pick.sh origin/main HEAD`: 23 harnesses, not ALL; review "not
+needed" by its floor, a stranger's asked for by the orchestrator.
 
 ## 4. The calls
 
