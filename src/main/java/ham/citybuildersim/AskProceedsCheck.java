@@ -34,6 +34,9 @@ import java.util.List;
  * 4. Within months, in the played month: case 1's city played with the month, the works on order in the first month and audited.
  * 5. Without the lack nothing changes: no ask, spendable() is the cash over the reserve (an overdraft in full); with proceeds and
  *    reserve both whole, held() is the cash over the reserve beside the other asks' money; water served in full opens no ask.
+ * 6. Paid queue commitments newly warrant an earlier AHEAD Police shortage. A viable lower-priority water ask sold a real partial
+ *    bond and holds the cash its first work needs; the late pass releases that reservation before normal ordering or holding,
+ *    with the same cash and principal conservation as the initial funding round.
  */
 public final class AskProceedsCheck {
     static final PrintStream out = System.out;
@@ -546,6 +549,151 @@ public final class AskProceedsCheck {
                         && near(s.getDebtManager().getAllPrincipal() - principal, soldFace(s)));
     }
 
+    /** A late first-work shortage gets the same lower-priority proceeds release as the initial round. */
+    static void lateFundingRelease(Path root) throws Exception {
+        out.println("--- 6. a newly warranted current shortage releases a lower-priority ask (SW3) ---");
+        String[][] works = WorksFinanceCheck.TOWN_WORKS.clone();
+        for (int i = 0; i < works.length; i++) {
+            if (works[i][0].equals("Paved Road")) works[i] = new String[] { "Paved Road", Integer.toString(PAVED_ROADS) };
+            if (works[i][0].equals("Police Station")) works[i] = new String[] { "Police Station", "0" };
+        }
+        Game g = WorksFinanceCheck.founded(root, "late-funding", works);
+        AutoBuilder auto = g.getAutoBuilder();
+        auto.setOn(true, null);
+        auto.setCashAnyway(true, null);
+        BuildingManager bm = g.getBuildingManager();
+        BuildingsTemplate house = bm.getTemplateByName("House"), university = bm.getTemplateByName("University"), police = bm.getTemplateByName("Police Station");
+        BuildAdvice.Measure safety = BuildAdvice.Measure.of(BuildAdvice.Kind.POLICE);
+        g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 1_000_000_000L);
+        // Declared fixture endowment, before any measured financing: real completed homes give the trend its housing room.
+        EssentialWorksCheck.quietly(() -> { g.setCashForTest(100 * Founding.WEALTHY_CASH); g.buildStack(house, 10_000, true); });
+        UtilitiesHandler utilities = g.getServicesManager().getUtilitiesHandler();
+        utilities.setBuildingWaterDraw(water(g)[0] / 1.05);
+        utilities.updateWaterRatio();
+        double[] beforeDemand = BuildAdvice.supplyDemand(g, safety, java.util.Map.of());
+        double leadBefore = g.quoteBuild(police, 1).months;
+        double threshold = BuildAdvice.FIRST_WORK_SHARE * BuildAdvice.built(g, safety, police);
+        long people = g.getPopulationManager().getPopulation();
+        long increase = Math.max(1, Math.min(people / 2, Math.round(people * (threshold / beforeDemand[1] - 1) / (2 * Math.max(1, leadBefore)))));
+        g.getBusinessInvestment().restorePopulationHistory(List.of(people - increase, people));
+        boolean warrantedBefore = BuildAdvice.warranted(g, safety);
+        Class<?> fundingHold = Class.forName("ham.citybuildersim.AutoBuilder$FundingHold");
+        java.lang.reflect.Method first = AutoBuilder.class.getDeclaredMethod("firstCost", Game.class, BuildAdvice.Measure.class);
+        first.setAccessible(true);
+        double firstCostBefore = (double) first.invoke(null, g, safety);
+        Game.BuildQuote commitment = g.quoteBuild(university, 4);
+        double reserve = AutoBuilder.reserve(g);
+        double initialCash = commitment.total + reserve + firstCostBefore / 4;
+        g.setCashForTest(initialCash); // starting public endowment is explicit; no cash is set after the real sale below.
+        out.printf(java.util.Locale.ROOT, "LATE FUNDING setup population=%d housingBound=%.9f initialCash=%.12f reserve=%.12f firstCost=%.12f beforeLead=%.12f threshold=%.12f supply=%.12f demand=%.12f growth=%.12f%n",
+                people, g.getBusinessInvestment().reachablePopulation(), initialCash, reserve, firstCostBefore, leadBefore, threshold, beforeDemand[0], beforeDemand[1], g.getBusinessInvestment().getPopulationGrowth());
+        check("fixture: Police is physically short but below its first-work share and initially unwarranted",
+                beforeDemand[0] < beforeDemand[1] && beforeDemand[1] < threshold && !warrantedBefore && Double.isFinite(firstCostBefore));
+        if (beforeDemand[0] >= beforeDemand[1] || beforeDemand[1] >= threshold || warrantedBefore || !Double.isFinite(firstCostBefore)) return;
+        List<CityNeeds.Need> initialNeeds = CityNeeds.measure(g, CityNeeds.PLAIN);
+        List<BuildAdvice.Measure> initialKept = AutoBuilder.remit(g, initialNeeds);
+        java.lang.reflect.Method order = AutoBuilder.class.getDeclaredMethod("orderKeptMeasure", Game.class, List.class, List.class, BuildAdvice.Measure.class, fundingHold);
+        order.setAccessible(true);
+        order.invoke(auto, g, initialNeeds, initialKept, safety, null);
+        AutoBuilder.Step ahead = auto.steps().stream().filter(s -> s.measure().equals(safety)).findFirst().orElse(null);
+        boolean initiallyAhead = ahead != null && ahead.outcome() == AutoBuilder.Outcome.AHEAD && ahead.ordered() == 0;
+        check("fixture: the real initial order helper records Police AHEAD with no order", initiallyAhead);
+        if (!initiallyAhead) return;
+        double cashBeforeCommitment = g.getCash();
+        EssentialWorksCheck.quietly(() -> g.buildStack(university, 4, false));
+        double leadAfter = g.quoteBuild(police, 1).months;
+        boolean warrantedAfter = BuildAdvice.warranted(g, safety);
+        out.printf(java.util.Locale.ROOT, "LATE FUNDING queue sites=%d lead=%.12f warranted=%s lacksNow=%s cashPaid=%.12f quotedPaid=%.12f%n",
+                bm.getStack(university).getUnderConstruction(), leadAfter, warrantedAfter, BuildAdvice.lacksNow(g, safety), cashBeforeCommitment - g.getCash(), commitment.total);
+        boolean newlyWarranted = bm.getStack(university).getUnderConstruction() == 4 && leadAfter > leadBefore && warrantedAfter
+                && BuildAdvice.lacksNow(g, safety) && BuildAdvice.onSite(g, safety).isEmpty()
+                && near(cashBeforeCommitment - g.getCash(), commitment.total);
+        check("fixture: a paid queue commitment lengthens the Police quote and newly warrants its current shortage", newlyWarranted);
+        if (!newlyWarranted) return;
+        BuildAdvice.Suggestion lowerCard = card(g);
+        BuildAdvice.Suggestion needed = BuildAdvice.suggestFor(g, null, safety, g.getCash(), g.getLandManager().getAvailableSqFt(), auto.getSlack());
+        double firstCost = (double) first.invoke(null, g, safety);
+        boolean bothCards = needed != null && lowerCard != null && !BuildAdvice.lacksNow(g, WATER);
+        check("fixture: both the newly warranted Police card and the lower-priority water expansion are available", bothCards);
+        if (!bothCards) return;
+        double lowerCost = orderCost(g, lowerCard), freeBeforeSale = AutoBuilder.spendable(g);
+        double gap = lowerCost - freeBeforeSale;
+        auto.setDebtLimit(AutoBuilder.DEBT_LIMIT_MOST, null);
+        auto.setCap(Auction.Cap.tail(0), null);
+        double target = Math.min(.75 * gap, 1.25 * (firstCost - freeBeforeSale));
+        double lo = 0, hi = 4 * Math.max(gap, firstCost);
+        for (int i = 0; i < 28; i++) {
+            double mid = (lo + hi) / 2;
+            AuctionCheck.roomTo(g, mid);
+            DebtQuote q = AutoBuilder.bondQuote(g, gap, auto.getCap());
+            if (q == null || q.cashReceived() < target) lo = mid; else hi = mid;
+        }
+        AuctionCheck.roomTo(g, hi);
+        DebtQuote quote = AutoBuilder.bondQuote(g, gap, auto.getCap());
+        out.printf(java.util.Locale.ROOT, "LATE FUNDING quote first=%.12f lowerCost=%.12f free=%.12f gap=%.12f quotedRaised=%.12f short=%s ratio=%.12f ratioAfter=%.12f limit=%.12f annualGdp=%.12f%n",
+                firstCost, lowerCost, freeBeforeSale, gap, quote == null ? Double.NaN : quote.cashReceived(), quote != null && quote.isShort(),
+                AutoBuilder.ratio(g), quote == null ? Double.NaN : AutoBuilder.ratioAfter(g, quote), auto.getDebtLimit(), AutoBuilder.annualGdp(g));
+        boolean saleCanCover = quote != null && quote.isShort() && quote.cashReceived() > 0
+                && freeBeforeSale < firstCost && freeBeforeSale + quote.cashReceived() >= firstCost
+                && freeBeforeSale + quote.cashReceived() < lowerCost;
+        check("fixture: a genuine short sale can cover the first Police work only if its lower reservation is released", saleCanCover);
+        if (!saleCanCover) return;
+        Object ground = AutoBuilder.groundFor(g, lowerCard.template(), 1);
+        java.lang.reflect.Method askable = AutoBuilder.class.getDeclaredMethod("askableFor", Game.class, BuildAdvice.Suggestion.class, String.class, ground.getClass());
+        askable.setAccessible(true);
+        Object offer = askable.invoke(auto, g, lowerCard, lowerCard.template().getName(), ground);
+        check("fixture: the normal ask helper accepts this viable short-funded lower card", offer != null);
+        if (offer == null) return;
+        java.lang.reflect.Method open = AutoBuilder.class.getDeclaredMethod("openAsk", Game.class, BuildAdvice.Measure.class, offer.getClass());
+        open.setAccessible(true);
+        double cashBeforeSale = g.getCash(), principalBeforeSale = g.getDebtManager().getAllPrincipal(), faceBeforeSale = soldFace(g);
+        EssentialWorksCheck.quietly(() -> {
+            try { open.invoke(auto, g, WATER, offer); } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+        });
+        AutoBuilder.OpenAsk lower = auto.askFor(WATER);
+        boolean bookedSale = lower != null && lower.raised() > 0 && near(g.getCash() - cashBeforeSale, lower.raised())
+                && near(g.getDebtManager().getAllPrincipal() - principalBeforeSale, soldFace(g) - faceBeforeSale);
+        check("the real partial bond sale credits exactly its proceeds and principal, with no invented reservation money", bookedSale);
+        if (!bookedSale) return;
+        // The genuine sale consumes the available buyers' room; leave the debt policy unchanged so the lower ask stays valid.
+        List<CityNeeds.Need> needs = CityNeeds.measure(g, CityNeeds.PLAIN);
+        List<BuildAdvice.Measure> kept = AutoBuilder.remit(g, needs);
+        java.lang.reflect.Method currentCard = AutoBuilder.class.getDeclaredMethod("cardFor", Game.class, List.class, BuildAdvice.Measure.class, AutoBuilder.OpenAsk.class);
+        currentCard.setAccessible(true);
+        double held = auto.held(g, lower), free = AutoBuilder.spendable(g), publicRoom = g.getCash() - AutoBuilder.reserve(g);
+        DebtQuote remaining = AutoBuilder.bondQuote(g, Math.max(0, lower.cost() - held), auto.getCap());
+        out.printf(java.util.Locale.ROOT, "LATE FUNDING before lead %.12f->%.12f held=%.12f free=%.12f first=%.12f publicRoom=%.12f raised=%.12f lowerCost=%.12f cash=%.12f priorities Police=%d Water=%d%n",
+                leadBefore, leadAfter, held, free, firstCost, publicRoom, lower.raised(), lower.cost(), g.getCash(), kept.indexOf(safety), kept.indexOf(WATER));
+        boolean viableReservation = lower.raised() < lower.cost() && held > 0 && free < firstCost && publicRoom >= firstCost && publicRoom < lower.cost()
+                && currentCard.invoke(auto, g, needs, WATER, lower) != null && kept.indexOf(safety) >= 0 && kept.indexOf(safety) < kept.indexOf(WATER)
+                && auto.within(g) && (remaining == null || AutoBuilder.ratioAfter(g, remaining) <= auto.getDebtLimit());
+        check("fixture: a valid partially unfunded lower ask reserves real cash needed by higher-priority Police", viableReservation);
+        boolean marketShort = !auto.canPay(g, firstCost);
+        check("fixture: the sold bond has exhausted funding room for the newly warranted first Police work", marketShort);
+        if (!viableReservation || !marketShort) return;
+        int logged = auto.log().size(), bonds = auto.getBonds();
+        double cash = g.getCash(), principal = g.getDebtManager().getAllPrincipal(), borrowed = auto.getBorrowed();
+        java.lang.reflect.Method finish = AutoBuilder.class.getDeclaredMethod("finishPass", Game.class, fundingHold, boolean.class);
+        finish.setAccessible(true);
+        EssentialWorksCheck.quietly(() -> {
+            try { finish.invoke(auto, g, null, true); } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+        });
+        AutoBuilder.Step result = null;
+        for (AutoBuilder.Step s : auto.steps()) if (s.measure().equals(safety)) result = s;
+        double paidAll = 0;
+        for (int i = logged; i < auto.log().size(); i++) paidAll += paid(auto.log().get(i));
+        out.printf(java.util.Locale.ROOT, "LATE FUNDING after askOpen=%s step=%s cash %.12f->%.12f paid=%.12f principal %.12f->%.12f%n",
+                auto.askFor(WATER) != null, result, cash, g.getCash(), paidAll, principal, g.getDebtManager().getAllPrincipal());
+        check("late current shortage releases the lower-priority ask before normal ordering or holding", auto.askFor(WATER) == null);
+        check("the first Police work uses released cash or reports a truthful non-funding hold",
+                result != null && (result.ordered() > 0 || result.outcome() == AutoBuilder.Outcome.HELD
+                && result.cut() != AutoBuilder.Cut.CASH && result.cut() != AutoBuilder.Cut.DEBT && AutoBuildCheck.holdIsTrue(g, auto, result)));
+        check("reservation release never credits cash twice: cash falls only by actual logged payments",
+                near(cash - g.getCash(), paidAll));
+        check("the late phase issues or refunds no paper: actual principal, borrowing and bond counters are conserved",
+                near(g.getDebtManager().getAllPrincipal(), principal) && near(auto.getBorrowed(), borrowed) && auto.getBonds() == bonds);
+    }
+
     public static void main(String[] args) throws Exception {
         java.util.Locale.setDefault(java.util.Locale.CANADA);
         Path root = TempDirs.create("askproceedscheck");
@@ -556,6 +704,7 @@ public final class AskProceedsCheck {
         limitReleases(root);
         withinMonths(root);
         withoutTheLack(root);
+        lateFundingRelease(root);
         out.println(fails == 0 ? "All checks passed." : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }
