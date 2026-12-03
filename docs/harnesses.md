@@ -37767,180 +37767,180 @@ _(no printed sections or labelled assertions found)_
 > 
 > What it has to prove:
 > 
->   1. THE FILE READS. The packaged file gives 102 entries and a fresh reading of its text reports nothing (no entry skipped); the codes are
+>   1. THE FILE READS. The packaged file gives 103 entries and a fresh reading of its text reports nothing (no entry skipped); the codes are
 >      unique and in the studies' order, the near future's FE1, FE2 and FE4 and the speculative tier's FE8 and FE10 after them; the counts by prefix and by field are the studies'; the
 > ...
 
-- **L244 1. the file reads**
-  - L249 the file has
-  - L251 a fresh reading of the file's text reads all 102 and writes nothing to the log
-  - L252 nothing was skipped: the fresh reading has the same codes, in the same order, as the file
-  - L255 the 102 codes are unique
-  - L256 the order is the studies': E1-E18, M1-M10, B1-B8, L1-L4, PE1-PE27, PM1-PM6, PB1-PB3, PL1-PL12, then L5, E19-E22, M12, B10, L8, E25 (PW3), then the near futur...
-  - L269 ENGINEERING has 55 (the studies' 50 and FE1, FE2, FE4, FE8, FE10), MEDICINE 17, BUSINESS 12 and LAW 18 (
-  - L283 the field follows the code: E and PE engineering, M and PM medicine, B and PB business, L and PL law, and in an F code the second letter (FE, FM, FB, FL)
-  - L288 every entry has a name, a world, a touches, an effect and the study it comes from
-  - L289 the fields are read by the school that researches them
-  - L292 names are the tables': Cash machine (not the prototype's \"(ATM)\"), the tractor, the long pulverised-coal name, the by-law
-  - L295 a table's kind is read: E1 equipment, E4 building, E3 recipe, M1 and M3 and PM2 a drug
-  - L298 two kinds where the table says two: PE4 building + equipment, PE13 building + recipe, M9 equipment + recipe
-  - L301 is() asks the kinds: PE4 is a building and a piece of equipment and no recipe
-  - L303 PM1 (a by-law) is a recipe; the law rows are recipes with their notes: L1 a Policy dial, L2 a market rule, L3 a sentencing option, every PL and L5 a Policy l...
-- **L308 2. needs**
-  - L324 every need is a code in the catalogue
-  - L325 no entry needs itself
-  - L326 history dates every need no later than the entry that needs it
-  - L327 the tables give 30 needs to 26 entries (E22 needs E6, M12 needs M9, B10 needs B1 and B2), the near future's 3 to 2 more (FE2 needs E12, FE4 needs PE1 and E4)...
-  - L332 M1 needs PM6, streptomycin (research-1900 8.6)
-  - L333 E18 needs E13 and E9, and E13 needs E9
-  - L335 PE17 needs PE14 (the combine and the tractor); PE16 needs PE6; PB3 needs PB2; B6 needs B1 and B2; B8 needs B1 and B5
-  - L338 what is not a discovery is in words: E1 needs hot iron from a blast furnace, E5 a coast, E4 a magnetite field, E10 fertiliser
-- **L342 3. history's dates**
-  - L356 every entry's world month is PolicyDates.monthOf(year, month), the game's one formula
-  - L357 no discovery is known at the founding (every world month is after month 1)
-  - L358 every original non-F row is 1900 to 1995 but
-  - L359 every row dated from NEAR_FUTURE on is coded F, and every F row is dated from it
-  - L368 the tables name a month for
-  - L369 E1 is November 1952:
-  - L384 PolicyDates has law levers, each held to the catalogue, and Money has no discovery key (
-  - L386 PL1 (1915) and PL11 (1942) have no lever: each is in its year's January, the year alone
-  - L389 every law entry is a recipe of the Law school: PL1-PL12 and L5 are Policy levers
-- **L391 4. the work**
-  - L400 every entry's work is within 1 of the rule, rounded (workByRule of its size, field and year)
-  - L406 B4, B6 and PB1 are buildings with a recipe's work
-  - L408 M1, M3, M10 and PM2 to PM6 are a drug's work
-  - L410 M9, PE4 and L4 are equipment's work; PE13 a building's; PM1 and M5 a recipe's
-  - L413 the rule's 1950 figures are the study's: a building 400, equipment 400, a recipe 200, a drug 500
-  - L425 in the rule's year the work is the kind's own figure, and a discovery costs more every year
-  - L429 work grows 5.3% a year, and 3.5% in medicine (ten years: x
-- **L434 5. known from**
-  - L436 a year is known from its January: \"1900\" is month 1, \"1907\" is PolicyDates.monthOf(1907, 1)
-  - L439 a code is known from its entry's month: E1 is November 1952
-  - L441 PE14 (the tractor) is known from its entry's month, June 1917
-  - L443 a code the catalogue lacks, a blank and null are never known
-  - L446 worldMonth(code) is never for a code the catalogue lacks, and entry() is null for it, for a blank and for null
-  - L455 buildings.json's since \"
-  - L458 every code buildings.json carries in a \"since\" is a discovery in the catalogue (
-  - L465 entries() is unmodifiable
-  - L476 get() is one catalogue, the same for every thread
-- **L478 6. the reader's refusals, and the fees**
-  - L481 a clean file is read whole and reports nothing
-  - L484 a fixture entry is read as written: engineering, a building's size, 1960 month 6, worldMonth = PolicyDates'
-  - L489 a duplicate code keeps the first entry and reports it
-  - L494 an unknown field is skipped and reported, and the next entry is still read
-  - L498 an unknown size is skipped and reported
-  - L502 an unknown kind is skipped and reported
-  - L506 an entry with no kind is skipped and reported
-  - L509 a month 13 and a month 0 are skipped and reported
-  - L513 a year before the epoch (
-  - L517 a negative work is skipped and reported; a work of 0 is read
-  - L521 a blank code is skipped and reported
-  - L525 a need that is not in the catalogue is reported, and the entry stays
-  - L530 a need dated after its entry is reported, and the entry stays
-  - L534 a need in the entry's own month is no fault and reports nothing
-  - L537 an entry that needs itself is reported and stays
-  - L540 a text that is not JSON gives an empty catalogue and a report
-  - L542 a text with no entries array gives an empty catalogue and a report
-  - L544 an entry that is not an object is skipped and reported, the rest read
-  - L546 an empty catalogue answers like the real one: no entry, never known
-- **L549 the fees the tables carry**
-  - L552 no law entry carries a licence fee (law is not patented, research-design 2.4) but L4's DNA lab, which is equipment, as its table says
-  - L554 E1 carries one and E10 does not; M3 does not (not patented, unverified); B1 does and B5 does not
-  - L557 PM4 carries one \"partly\"; M9's equipment does; E5 does not (est.); PE3 does (est.); PM2 does, University of Toronto, for $1; PE14 does not
-  - L561 the business methods are free: B7 lean production, B8 the online shop, PB2 the self-service grocery, PB3 the supermarket
-  - L564 E21 is an independent historical engineering recipe with no invented prerequisite or measured seed royalty
-- **L603 every code buildings.json carries is the right kind of discovery, and the dated rows are the studies'**
-  - L605 fixture: buildings.json loads
-  - L632 every template whose since is not a year has a code that is a discovery in the catalogue unlocking a building, and the template's year is the entry's (
-  - L634 ...every piece of equipment whose since is a code has one that unlocks equipment (
-  - L635 ...and every recipe whose since is a code has one that is not a building alone (
-  - L636 the templates dated by a code are exactly research-1900.md 1.2's list, 31 of them, and the near future's two (153 by FE2, 154 by FE4), 33 in all, each by the...
-  - L640 the Oxygen Steel Shop is dated 1900 (its Bessemer and open-hearth recipes are its 1900 ways; E1 dates its recipe, not the building)
-  - L642 the Panel Mill is E19 at sourced 1981 and the Wood Pellet Mill E20 at retained 1970 (Q13, R2e)
-  - L647 the power plants PW2 dates by a year after 1900 are dated exactly so (spec-electricity 2.3, Q2): the diesel station 1910, the turbine 1949, the biomass plant...
-  - L663 all fourteen residential rows retain their catalogue form years
-  - L665 every other template is undated or 1900
-  - L674 every discovery that unlocks a building (
-  - L692 fixture: a file of four buildings, a code, a year, none and a ghost code, reads all four
-  - L696 a code is kept as written, its year is the entry's, and it is known from the entry's month (PE4, June 1902) and not the month before
-  - L698 a year is its digits, and is known from its January (the file's \"since\": 1902 and the code's year are the same year, not the same month)
-  - L700 no since is undated: empty text, year 0, known from the first month
-  - L701 a code the catalogue lacks is reported by name, kept as written, year 0, and never known
-  - L705 setSince(int) is setSince(String) of the digits, and 0 or less is undated; setSince(String) takes a code, trims, and blank or null is undated
-- **L714 a piece, a recipe and a building are known from history's month, and asking by the year agrees**
-  - L719 fixture: the Grain Farm, the Oxygen Steel Shop, the Container Terminal, the House, the Pulp Mill, the Electric Arc Furnace, the Scrap Yard and the Bakery are...
-  - L725 fixture: the tractor piece and recipe, the oxygen converter's recipe, kraft, the horses' recipe and the drive are read
-  - L730 the Grain Farm's tractor piece is known from PE14's month, June 1917, and not the month before; its tractor recipe the same
-  - L733 the Oxygen Steel Shop's recipe dated \"E1\" is known from E1's month, November 1952, and not the month before
-  - L735 the Container Terminal (96) is known from E5's month, April 1956, and not before; its year is 1956 and its text \"E5\"
-  - L737 the Electric Arc Furnace (11) is known from PE1's month, December 1900, and not the month before: a building a first-year discovery opens
-  - L739 the Pulp Mill's kraft recipe (\"1907\") is known from January 1907 and not the month before
-  - L748 an undated template (a House, and each of the
-  - L749 a template dated 1900 (the Scrap Yard) is known from the first month too
-  - L764 knownIn(y) is knownAt(PolicyDates.monthOf(y, 1)) for each of these, 1900 to 1960
-  - L765 ...and none of them, dated 1900 or later, is known in 1899, the year before the start (PolicyDates.monthOf clamps 1899 to month 1; Equipment.januaryOf does not)
-  - L766 a year since reads the same way at the boundary: the 1907 recipe is known in 1907 and not in 1906; the tractor in 1918 and not in 1917 (its June is after tha...
-- **L769 the verdict and the choice are made on history's month**
-  - L778 fixture: a gain a thousandth over both lines (the annuity's and the hurdle) earns back the cost and passes the gate
-  - L780 the tractor with figures that pay is NOT_KNOWN the month before PE14's, pricing nothing
-  - L781 ...and PAYS at PE14's month, with one building unfitted
-  - L782 ...while figures a thousandth short of paying are NOT_YET at that month: the rule runs once the piece is known
-  - L783 ...and with no building unfitted it is FITTED before it is known, as it always was
-  - L787 fixture: the Oxygen Steel Shop's recipe piece is the open hearth, which the basic-oxygen recipe does not need, and the open-hearth recipe does
-  - L789 the basic-oxygen recipe cannot be run by the part without the open hearth the month before E1's, and can at it
-  - L791 ...and the later oxygen process can supersede the old furnace from E1, while open hearth is available from the first month
-  - L794 the Grain Farm's tractor recipe is the fitted part's, from PE14's month and not before, and the horses' recipe is the unfitted part's throughout
-- **L822 10. buildings are candidates and orders only once known in a 1900 city**
-  - L840 fixture: the actual catalogue contains unknown buildings in January 1900
-  - L841 every sector's candidate list leaves out every unknown building
-  - L842 every category's candidate list leaves out every unknown building
-  - L843 every dated building joins its sector's candidates on its date, never the month before
-  - L848 the city's Build categories also contain only known candidates
-  - L870 fixture: with feed, staff, ground and money the spread planner really chooses the unknown cracker
-  - L873 the same paying cracker cannot be chosen from the 1900 city's candidates
-  - L877 on its date the spread planner chooses that paying cracker
-  - L880 a 1900 refinery's appraisals and their packages contain no future conversion unit
-  - L883 a local discovery does not make the cracker a candidate before the discovery's month
-  - L885 a local discovery makes the cracker a candidate before history's date
-  - L889 fixture: enough container trade pays back the actual Container Terminal
-  - L891 the berth planner never chooses that unknown terminal in 1900
-  - L894 on its date the berth planner chooses that paying terminal
-  - L904 a directly placed unknown order is refused before a site, cash or ground changes
-  - L906 the instant-build route refuses it too
-  - L907 a funded private order also refuses it before charging its payer
-  - L909 the run's preflight refuses an unknown order too
-  - L912 on its date the direct order succeeds and puts the building on site
-  - L914 on its date the private order also succeeds and charges its payer
-  - L927 fixture: the city has a power load and no generation to cover it
-  - L932 fixture: the city's power shortage actually selects a Wind Farm when known
-  - L935 the city's works never choose the same unknown Wind Farm in 1900
-  - L949 a city founded the default way keeps every sector candidate, including future buildings, but the near future's (
-  - L951 a default city's direct order for the December 1900 arc furnace succeeds in January
-- **L958 11. a row is projected exactly when its date is after HISTORY_ENDS, and its date words say so**
-  - L975 every entry is projected exactly when its world month is after HISTORY_ENDS (
-  - L976 every projected entry has a window of the form YYYY-YYYY whose years contain the entry's year
-  - L977 no history entry has a window
-  - L978 FE4 is projected with the window 2027-2030, FE8 with 2030-2036 and FE10 with 2031-2037; FE1 and FE2 are history (May 2025 and November 2025, before
-  - L982 a history entry's dateWords() is its world column and its mark is empty
-  - L983 a projected entry's mark is \"projected, \" and its window, and its dateWords() is its world column then the mark, naming projected and the window
-  - L984 FE4's date words as the screens print them:
-  - L989 mark() is \"projected\" for a projected row with a blank window, \"projected, 2029-2031\" with one, and \"\" for a history row
-  - L992 ResearchView.marked() puts the mark in brackets after a projected row's words and leaves a history row's and no entry's alone
-  - L1010 nearFuture(code) and isNearFuture() are true exactly for the entries with worldMonth() >= NEAR_FUTURE (
-  - L1012 every near-future code starts with F and every F code is near-future
-  - L1013 nearFuture() is false for a blank, null, a year, and a code the catalogue lacks
-  - L1016 ...and for a history row's code: E1, PE1, PL12 and L5
-  - L1018 FE1 and FE2 are near-future history (dated after NEAR_FUTURE, not after HISTORY_ENDS) and FE4, FE8 and FE10 near-future and projected
-  - L1021 the Research screens' count of what a city founded the default way never knows is the near future's rows (
-- **L1028 13. a city founded the default way never knows a near-future building; one founded the 1900 way knows it from its date**
-  - L1036 fixture: the three templates are there, the sulphide plant dated by FE2 and the steel works by FE4, the oxide plant by neither
-  - L1041 a default city set past FE4's month does not know the Sulphide Leach & SX-EW Plant or the Hydrogen Steel Works
-  - L1043 ...and knows the oxide Leach & SX-EW Plant, which it always did
-  - L1044 ...neither near-future building is a candidate of its sector there, and the oxide plant is
-  - L1046 ...and a direct order for the Hydrogen Steel Works is refused as not known
-  - L1056 a 1900 city knows the Sulphide Leach & SX-EW Plant from FE2's month (
-  - L1061 ...and the Hydrogen Steel Works from FE4's month (
-  - L1062 ...where its sector's candidates agree: the steel works is one at FE4's month and not the month before
+- **L245 1. the file reads**
+  - L250 the file has
+  - L252 a fresh reading of the file's text reads all 103 and writes nothing to the log
+  - L253 nothing was skipped: the fresh reading has the same codes, in the same order, as the file
+  - L256 the 103 codes are unique
+  - L257 the order is the studies': E1-E18, M1-M10, B1-B8, L1-L4, PE1-PE27, PM1-PM6, PB1-PB3, PL1-PL12, then L5, E19-E22, M12, B10, L8, L9 (HO4), E25 (PW3), then the ...
+  - L270 ENGINEERING has 55 (the studies' 50 and FE1, FE2, FE4, FE8, FE10), MEDICINE 17, BUSINESS 12 and LAW 19 (
+  - L284 the field follows the code: E and PE engineering, M and PM medicine, B and PB business, L and PL law, and in an F code the second letter (FE, FM, FB, FL)
+  - L289 every entry has a name, a world, a touches, an effect and the study it comes from
+  - L290 the fields are read by the school that researches them
+  - L293 names are the tables': Cash machine (not the prototype's \"(ATM)\"), the tractor, the long pulverised-coal name, the by-law
+  - L296 a table's kind is read: E1 equipment, E4 building, E3 recipe, M1 and M3 and PM2 a drug
+  - L299 two kinds where the table says two: PE4 building + equipment, PE13 building + recipe, M9 equipment + recipe
+  - L302 is() asks the kinds: PE4 is a building and a piece of equipment and no recipe
+  - L304 PM1 (a by-law) is a recipe; the law rows are recipes with their notes: L1 a Policy dial, L2 a market rule, L3 a sentencing option, every PL and L5 a Policy l...
+- **L309 2. needs**
+  - L325 every need is a code in the catalogue
+  - L326 no entry needs itself
+  - L327 history dates every need no later than the entry that needs it
+  - L328 the tables give 30 needs to 26 entries (E22 needs E6, M12 needs M9, B10 needs B1 and B2), the near future's 3 to 2 more (FE2 needs E12, FE4 needs PE1 and E4)...
+  - L333 M1 needs PM6, streptomycin (research-1900 8.6)
+  - L334 E18 needs E13 and E9, and E13 needs E9
+  - L336 PE17 needs PE14 (the combine and the tractor); PE16 needs PE6; PB3 needs PB2; B6 needs B1 and B2; B8 needs B1 and B5
+  - L339 what is not a discovery is in words: E1 needs hot iron from a blast furnace, E5 a coast, E4 a magnetite field, E10 fertiliser
+- **L343 3. history's dates**
+  - L357 every entry's world month is PolicyDates.monthOf(year, month), the game's one formula
+  - L358 no discovery is known at the founding (every world month is after month 1)
+  - L359 every original non-F row is 1900 to 1995 but
+  - L360 every row dated from NEAR_FUTURE on is coded F, and every F row is dated from it
+  - L369 the tables name a month for
+  - L370 E1 is November 1952:
+  - L385 PolicyDates has law levers, each held to the catalogue, and Money has no discovery key (
+  - L387 PL1 (1915) and PL11 (1942) have no lever: each is in its year's January, the year alone
+  - L390 every law entry is a recipe of the Law school: PL1-PL12 and L5 are Policy levers
+- **L392 4. the work**
+  - L401 every entry's work is within 1 of the rule, rounded (workByRule of its size, field and year)
+  - L407 B4, B6 and PB1 are buildings with a recipe's work
+  - L409 M1, M3, M10 and PM2 to PM6 are a drug's work
+  - L411 M9, PE4 and L4 are equipment's work; PE13 a building's; PM1 and M5 a recipe's
+  - L414 the rule's 1950 figures are the study's: a building 400, equipment 400, a recipe 200, a drug 500
+  - L426 in the rule's year the work is the kind's own figure, and a discovery costs more every year
+  - L430 work grows 5.3% a year, and 3.5% in medicine (ten years: x
+- **L435 5. known from**
+  - L437 a year is known from its January: \"1900\" is month 1, \"1907\" is PolicyDates.monthOf(1907, 1)
+  - L440 a code is known from its entry's month: E1 is November 1952
+  - L442 PE14 (the tractor) is known from its entry's month, June 1917
+  - L444 a code the catalogue lacks, a blank and null are never known
+  - L447 worldMonth(code) is never for a code the catalogue lacks, and entry() is null for it, for a blank and for null
+  - L456 buildings.json's since \"
+  - L459 every code buildings.json carries in a \"since\" is a discovery in the catalogue (
+  - L466 entries() is unmodifiable
+  - L477 get() is one catalogue, the same for every thread
+- **L479 6. the reader's refusals, and the fees**
+  - L482 a clean file is read whole and reports nothing
+  - L485 a fixture entry is read as written: engineering, a building's size, 1960 month 6, worldMonth = PolicyDates'
+  - L490 a duplicate code keeps the first entry and reports it
+  - L495 an unknown field is skipped and reported, and the next entry is still read
+  - L499 an unknown size is skipped and reported
+  - L503 an unknown kind is skipped and reported
+  - L507 an entry with no kind is skipped and reported
+  - L510 a month 13 and a month 0 are skipped and reported
+  - L514 a year before the epoch (
+  - L518 a negative work is skipped and reported; a work of 0 is read
+  - L522 a blank code is skipped and reported
+  - L526 a need that is not in the catalogue is reported, and the entry stays
+  - L531 a need dated after its entry is reported, and the entry stays
+  - L535 a need in the entry's own month is no fault and reports nothing
+  - L538 an entry that needs itself is reported and stays
+  - L541 a text that is not JSON gives an empty catalogue and a report
+  - L543 a text with no entries array gives an empty catalogue and a report
+  - L545 an entry that is not an object is skipped and reported, the rest read
+  - L547 an empty catalogue answers like the real one: no entry, never known
+- **L550 the fees the tables carry**
+  - L553 no law entry carries a licence fee (law is not patented, research-design 2.4) but L4's DNA lab, which is equipment, as its table says
+  - L555 E1 carries one and E10 does not; M3 does not (not patented, unverified); B1 does and B5 does not
+  - L558 PM4 carries one \"partly\"; M9's equipment does; E5 does not (est.); PE3 does (est.); PM2 does, University of Toronto, for $1; PE14 does not
+  - L562 the business methods are free: B7 lean production, B8 the online shop, PB2 the self-service grocery, PB3 the supermarket
+  - L565 E21 is an independent historical engineering recipe with no invented prerequisite or measured seed royalty
+- **L604 every code buildings.json carries is the right kind of discovery, and the dated rows are the studies'**
+  - L606 fixture: buildings.json loads
+  - L633 every template whose since is not a year has a code that is a discovery in the catalogue unlocking a building, and the template's year is the entry's (
+  - L635 ...every piece of equipment whose since is a code has one that unlocks equipment (
+  - L636 ...and every recipe whose since is a code has one that is not a building alone (
+  - L637 the templates dated by a code are exactly research-1900.md 1.2's list, 31 of them, and the near future's two (153 by FE2, 154 by FE4), 33 in all, each by the...
+  - L641 the Oxygen Steel Shop is dated 1900 (its Bessemer and open-hearth recipes are its 1900 ways; E1 dates its recipe, not the building)
+  - L643 the Panel Mill is E19 at sourced 1981 and the Wood Pellet Mill E20 at retained 1970 (Q13, R2e)
+  - L648 the power plants PW2 dates by a year after 1900 are dated exactly so (spec-electricity 2.3, Q2): the diesel station 1910, the turbine 1949, the biomass plant...
+  - L664 all fourteen residential rows retain their catalogue form years
+  - L666 every other template is undated or 1900
+  - L675 every discovery that unlocks a building (
+  - L693 fixture: a file of four buildings, a code, a year, none and a ghost code, reads all four
+  - L697 a code is kept as written, its year is the entry's, and it is known from the entry's month (PE4, June 1902) and not the month before
+  - L699 a year is its digits, and is known from its January (the file's \"since\": 1902 and the code's year are the same year, not the same month)
+  - L701 no since is undated: empty text, year 0, known from the first month
+  - L702 a code the catalogue lacks is reported by name, kept as written, year 0, and never known
+  - L706 setSince(int) is setSince(String) of the digits, and 0 or less is undated; setSince(String) takes a code, trims, and blank or null is undated
+- **L715 a piece, a recipe and a building are known from history's month, and asking by the year agrees**
+  - L720 fixture: the Grain Farm, the Oxygen Steel Shop, the Container Terminal, the House, the Pulp Mill, the Electric Arc Furnace, the Scrap Yard and the Bakery are...
+  - L726 fixture: the tractor piece and recipe, the oxygen converter's recipe, kraft, the horses' recipe and the drive are read
+  - L731 the Grain Farm's tractor piece is known from PE14's month, June 1917, and not the month before; its tractor recipe the same
+  - L734 the Oxygen Steel Shop's recipe dated \"E1\" is known from E1's month, November 1952, and not the month before
+  - L736 the Container Terminal (96) is known from E5's month, April 1956, and not before; its year is 1956 and its text \"E5\"
+  - L738 the Electric Arc Furnace (11) is known from PE1's month, December 1900, and not the month before: a building a first-year discovery opens
+  - L740 the Pulp Mill's kraft recipe (\"1907\") is known from January 1907 and not the month before
+  - L749 an undated template (a House, and each of the
+  - L750 a template dated 1900 (the Scrap Yard) is known from the first month too
+  - L765 knownIn(y) is knownAt(PolicyDates.monthOf(y, 1)) for each of these, 1900 to 1960
+  - L766 ...and none of them, dated 1900 or later, is known in 1899, the year before the start (PolicyDates.monthOf clamps 1899 to month 1; Equipment.januaryOf does not)
+  - L767 a year since reads the same way at the boundary: the 1907 recipe is known in 1907 and not in 1906; the tractor in 1918 and not in 1917 (its June is after tha...
+- **L770 the verdict and the choice are made on history's month**
+  - L779 fixture: a gain a thousandth over both lines (the annuity's and the hurdle) earns back the cost and passes the gate
+  - L781 the tractor with figures that pay is NOT_KNOWN the month before PE14's, pricing nothing
+  - L782 ...and PAYS at PE14's month, with one building unfitted
+  - L783 ...while figures a thousandth short of paying are NOT_YET at that month: the rule runs once the piece is known
+  - L784 ...and with no building unfitted it is FITTED before it is known, as it always was
+  - L788 fixture: the Oxygen Steel Shop's recipe piece is the open hearth, which the basic-oxygen recipe does not need, and the open-hearth recipe does
+  - L790 the basic-oxygen recipe cannot be run by the part without the open hearth the month before E1's, and can at it
+  - L792 ...and the later oxygen process can supersede the old furnace from E1, while open hearth is available from the first month
+  - L795 the Grain Farm's tractor recipe is the fitted part's, from PE14's month and not before, and the horses' recipe is the unfitted part's throughout
+- **L823 10. buildings are candidates and orders only once known in a 1900 city**
+  - L841 fixture: the actual catalogue contains unknown buildings in January 1900
+  - L842 every sector's candidate list leaves out every unknown building
+  - L843 every category's candidate list leaves out every unknown building
+  - L844 every dated building joins its sector's candidates on its date, never the month before
+  - L849 the city's Build categories also contain only known candidates
+  - L871 fixture: with feed, staff, ground and money the spread planner really chooses the unknown cracker
+  - L874 the same paying cracker cannot be chosen from the 1900 city's candidates
+  - L878 on its date the spread planner chooses that paying cracker
+  - L881 a 1900 refinery's appraisals and their packages contain no future conversion unit
+  - L884 a local discovery does not make the cracker a candidate before the discovery's month
+  - L886 a local discovery makes the cracker a candidate before history's date
+  - L890 fixture: enough container trade pays back the actual Container Terminal
+  - L892 the berth planner never chooses that unknown terminal in 1900
+  - L895 on its date the berth planner chooses that paying terminal
+  - L905 a directly placed unknown order is refused before a site, cash or ground changes
+  - L907 the instant-build route refuses it too
+  - L908 a funded private order also refuses it before charging its payer
+  - L910 the run's preflight refuses an unknown order too
+  - L913 on its date the direct order succeeds and puts the building on site
+  - L915 on its date the private order also succeeds and charges its payer
+  - L928 fixture: the city has a power load and no generation to cover it
+  - L933 fixture: the city's power shortage actually selects a Wind Farm when known
+  - L936 the city's works never choose the same unknown Wind Farm in 1900
+  - L950 a city founded the default way keeps every sector candidate, including future buildings, but the near future's (
+  - L952 a default city's direct order for the December 1900 arc furnace succeeds in January
+- **L959 11. a row is projected exactly when its date is after HISTORY_ENDS, and its date words say so**
+  - L976 every entry is projected exactly when its world month is after HISTORY_ENDS (
+  - L977 every projected entry has a window of the form YYYY-YYYY whose years contain the entry's year
+  - L978 no history entry has a window
+  - L979 FE4 is projected with the window 2027-2030, FE8 with 2030-2036 and FE10 with 2031-2037; FE1 and FE2 are history (May 2025 and November 2025, before
+  - L983 a history entry's dateWords() is its world column and its mark is empty
+  - L984 a projected entry's mark is \"projected, \" and its window, and its dateWords() is its world column then the mark, naming projected and the window
+  - L985 FE4's date words as the screens print them:
+  - L990 mark() is \"projected\" for a projected row with a blank window, \"projected, 2029-2031\" with one, and \"\" for a history row
+  - L993 ResearchView.marked() puts the mark in brackets after a projected row's words and leaves a history row's and no entry's alone
+  - L1011 nearFuture(code) and isNearFuture() are true exactly for the entries with worldMonth() >= NEAR_FUTURE (
+  - L1013 every near-future code starts with F and every F code is near-future
+  - L1014 nearFuture() is false for a blank, null, a year, and a code the catalogue lacks
+  - L1017 ...and for a history row's code: E1, PE1, PL12 and L5
+  - L1019 FE1 and FE2 are near-future history (dated after NEAR_FUTURE, not after HISTORY_ENDS) and FE4, FE8 and FE10 near-future and projected
+  - L1022 the Research screens' count of what a city founded the default way never knows is the near future's rows (
+- **L1029 13. a city founded the default way never knows a near-future building; one founded the 1900 way knows it from its date**
+  - L1037 fixture: the three templates are there, the sulphide plant dated by FE2 and the steel works by FE4, the oxide plant by neither
+  - L1042 a default city set past FE4's month does not know the Sulphide Leach & SX-EW Plant or the Hydrogen Steel Works
+  - L1044 ...and knows the oxide Leach & SX-EW Plant, which it always did
+  - L1045 ...neither near-future building is a candidate of its sector there, and the oxide plant is
+  - L1047 ...and a direct order for the Hydrogen Steel Works is refused as not known
+  - L1057 a 1900 city knows the Sulphide Leach & SX-EW Plant from FE2's month (
+  - L1062 ...and the Hydrogen Steel Works from FE4's month (
+  - L1063 ...where its sector's candidates agree: the steel works is one at FE4's month and not the month before
 
 ## ResearchPreviewCheck.java - 82 labelled assertions
 
