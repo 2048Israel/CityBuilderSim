@@ -3,12 +3,13 @@
 Builder: Claude (Opus), headless, batch/CBAC1 cut from origin/main 2323f9252 (0.9.256). Briefs: `docs/queue/BPM1-notes.md` (call 4,
 section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
-## Where it stands (21:10 12-02)
+## Where it stands (22:35 12-02)
 
-CBAC1's model, harness and restatements are written; CentralBankCostCheck, HoldersCheck, BondPremiumCheck and CallCheck are
-green, and CentralBankPaceCheck's and CentralBankStatementCheck's reds (the old law named) are restated. ASH2-N is written
-(below) with NeutralRateCheck; the set naming both is running. Next: the reds, `--pick`, `--fast`, CentralBankCheck alone and
-last, the provisional ship file and the "mends at" mail. The AUTO2 figures come from the 80's AUTO2 runs on the box, on the go.
+Both are written and their harnesses green: CentralBankCostCheck, NeutralRateCheck, HoldersCheck, BondPremiumCheck, CallCheck,
+CentralBankPaceCheck, CentralBankStatementCheck and RateRuleCheck (the last three restated to the new law), with MonetaryCheck,
+SaveFileCheck, PolicyPreviewCheck, BankCheck, BankStanceCheck, ExpectationsCheck, CurveCheck and 21 more of the suite. Merged
+with 0.9.258 (KPZ1); `--fast` exit 0. The pick is ALL: the whole suite waits for the box (LQ2's ensemble has it), then the
+provisional ship file and the "mends at" mail. The AUTO2 figures come from the 80's AUTO2 runs on the box, on the go.
 
 ## 1. The cause, on main (0.9.256, 2323f9252)
 
