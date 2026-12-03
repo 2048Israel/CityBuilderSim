@@ -1776,6 +1776,24 @@ is dropped only at the end in its own commit and verified absent on origin.
 The format-67 continuation proof stays historical; accepted format 68 and
 the authentic format-67 refusal are green, with no LQ2 save-field bump.
 
+### Laptop resumed, 2026-12-02 20:05
+
+Mail `20261202-200429-745-orchestrator-baeb` reports the laptop back at
+20:05, superseding the earlier expected 21:30 return. It places LQ2's 80
+after MWT2's pick and KPZ1's dry run, approximately 21:05, then SW3.
+That estimate is **not box go**; the orchestrator still gives a separate
+explicit go. It names **`docs/ensemble/0.9.255.md` (WM2)** as the newest
+baseline to compare against. Use that assigned comparator.
+
+The clean pushed shutdown checkpoint is `4c1c2fb1f`; the completed code
+state remains `638b383d2` with main 0.9.256 merged, the green checks and
+format-68/current-versus-historical-save distinction above. No owned run
+survives the shutdown and no new harness, merge, JVM or box run is started
+for this resume notice. Next: await explicit box go, fetch/merge any newer
+main before the authorized 80, and compare it against the assigned WM2
+baseline. The conditional isolated arms, M1/F1 stops, separate ALL dry-run
+go and last-commit marker removal remain as recorded in the checkpoint.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
