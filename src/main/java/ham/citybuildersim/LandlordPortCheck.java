@@ -569,9 +569,14 @@ public class LandlordPortCheck {
         }
         Sector builders = g.getSectors().byKey(Sectors.CONSTRUCTION);
         rest = builders == null ? 0 : lineOf(builders, PortDivision.BILLED_AS);
-        report("...the tonnes billed are the shippers' and the builders' only, and the builders' line is the remainder at the quote",
+        // ...and the power plants' fuel, a shipper since PFR1 with no sector: its row is drawn at the month's top like the builders' materials, so its
+        // landed coal is in the remainder too, and its line is the utility's.
+        double plantsLine = g.getServicesManager().getUtilitiesHandler().getFuelFreightBy().getOrDefault(PortDivision.BILLED_AS, 0.0);
+        linesAll += plantsLine;
+        rest += plantsLine;
+        report("...the tonnes billed are the shippers' and, drawn at the month's top, the builders' and the power plants' only, and those two lines are the remainder at the quote",
                 restTonnes >= -1e-6 && toTheCent(rest, restWant),
-                String.format("%,.1f t over the shippers' own; the builders paid D$%,.6fk against %,.6fk", restTonnes, rest, restWant));
+                String.format("%,.1f t over the shippers' own; the builders and the plants paid D$%,.6fk (the plants D$%,.6fk) against %,.6fk", restTonnes, rest, plantsLine, restWant));
         double billedBy = 0, tonnesBy = 0, seaTally = 0;
         for (Ports.Cargo kind : Ports.Cargo.values()) {
             billedBy += pd.getBilled(kind);

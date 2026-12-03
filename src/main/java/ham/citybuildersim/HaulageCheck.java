@@ -262,7 +262,8 @@ public class HaulageCheck {
         p.quay = fr.getQuayShare();
         // ...and the power plants' fuel (PFR1): the utility's row is a shipper, its legs in the haul and its share dealt under Trade.CITY.
         p.plants = plantsLegs(game, p);
-        p.plantsOwn = h.shareOf(Trade.CITY);
+        // ...at a share of 1, whatever its key was dealt (REV-PFR1 P3: the firm row; before its first deal "city" reads the newest share).
+        p.plantsOwn = 1;
         p.sectorTonnes = p.tonnes;
         p.tonnes += p.plants;
         p.capacity = h.trucks() * T;
@@ -278,8 +279,16 @@ public class HaulageCheck {
         if (plantsCarried + carried > p.capacity) p.fit = carried > 0 ? Math.max(0, Math.min(1, (p.capacity - plantsCarried) / carried)) : 1;
         p.lowest = p.legs.isEmpty() && !(p.plants > 0) ? 0 : 1;
         for (Sector s : p.legs.keySet()) p.lowest = Math.min(p.lowest, p.f(s));
-        if (p.plants > 0) p.lowest = Math.min(p.lowest, p.plantsOwn);
+        if (p.plants > 0) p.lowest = Math.min(p.lowest, p.plantsOwn * plantsFit(p.plants, p.capacity));
         return p;
+    }
+
+    /**
+     * The part of the power plants' legs the trucks carry (REV-PFR1 P2): all of them when the trucks reach, else what the trucks could
+     * carry over the legs; the rest is hired outside the city (Haulage.OUTSIDE_AS) and no sector is carried at all.
+     */
+    static double plantsFit(double plantsLegs, double capacity) {
+        return plantsLegs > capacity ? Math.max(0, capacity / plantsLegs) : 1;
     }
 
     /** The utility's fuel row (PFR1): the power plants as a shipper, whose legs the haul bills beside the sectors' and whose key in the deal is Trade.CITY. */
@@ -342,14 +351,17 @@ public class HaulageCheck {
         }
         // ...AND THE POWER PLANTS' FUEL (PFR1), a shipper too: its legs are the utility's row after the month (the month's top draws it, just before
         // the haul), at the shares the prediction read; its share the one its key was dealt; its line the utility's. Billed WHOLE, at a 1 of its
-        // share whatever part the sectors are (REV-PFR1 item 2: carried first), and its line is in the sum the cap is held to.
-        double plantsGot = plantsLine(game, Haulage.BILLED_AS), plantsLegs = plantsLegs(game, p);
+        // share whatever part the sectors are (REV-PFR1 item 2: carried first), and its line is in the sum the cap is held to; past the trucks, the
+        // trucks' capacity of them and the rest on the outside carriers' line (REV-PFR1 P2), at the same quote.
+        double plantsGot = plantsLine(game, Haulage.BILLED_AS), plantsLegs = plantsLegs(game, p), plantsOut = plantsLine(game, Haulage.OUTSIDE_AS);
         lines += plantsGot;
         if (plantsGot > 0) billed++;
         if (plantsLegs > 0 && p.quote > 0 && p.plantsOwn > 0) {
-            double f = plantsGot / (plantsLegs * p.quote * p.plantsOwn);
-            double miss = Math.abs(f - 1);
-            if (miss > worst) worstWhere = String.format("the plants billed at %.9f of their share %.9f against a whole 1 (%.6f for %,.0f t of legs at %.8f)", f, p.plantsOwn, plantsGot, plantsLegs, p.quote);
+            double whole = plantsFit(plantsLegs, p.capacity);
+            double f = plantsGot / (plantsLegs * p.quote * p.plantsOwn), out = plantsOut / (plantsLegs * p.quote);
+            double miss = Math.max(Math.abs(f - whole), Math.abs(out - (1 - whole)));
+            if (miss > worst) worstWhere = String.format("the plants billed at %.9f of their share %.9f against %.9f, outside %.9f against %.9f (%.6f for %,.0f t of legs at %.8f)",
+                    f, p.plantsOwn, whole, out, 1 - whole, plantsGot, plantsLegs, p.quote);
             worst = Math.max(worst, miss);
         } else if (plantsGot > 1e-12) {
             worstWhere = String.format("the plants billed %.6f with no legs, or no share, in their row", plantsGot);
@@ -1110,12 +1122,44 @@ public class HaulageCheck {
         pf.setPantry(Good.TRUCKS, nameplate / T * .0001);
         offTheBooks(ph);
         old = ph.getQuote();
+        // ...the haul's lines before it, to read this haul's alone (a haul run by hand adds to the month's rows).
+        UtilitiesHandler pu = pg.getServicesManager().getUtilitiesHandler();
+        Map<String, Double> byBefore = new HashMap<>(pu.getFuelFreightBy());
+        double plantsBefore = plantsLine(pg, Haulage.BILLED_AS), outBefore = plantsLine(pg, Haulage.OUTSIDE_AS), sectorsBefore = sum(pg) - plantsBefore;
+        double fuelBefore = pu.getFuelFreight(), abroadBefore = pu.getFuelFreightAbroad();
+        Pred pp = predict(pg);
         haul(pg);
         double scarce = 1 + ph.getTightness() * (Freight.MAX_SCARCITY_MULTIPLE - 1);
         double stepScarce = old + (ph.getAllowed() / ph.getCapacityInForce() * scarce - old) * Freight.REPRICE_SPEED;
         report("...and trucks almost none are the dearest: tightness near one, the scarcity near MAX_SCARCITY_MULTIPLE",
                 ph.getTightness() > .99 && scarce > Freight.MAX_SCARCITY_MULTIPLE - .01 && ph.getCarried() > 0 && near(ph.getQuote(), stepScarce, 1e-12),
                 String.format("tightness %.6f, scarcity %.4f, quote %.8f", ph.getTightness(), scarce, ph.getQuote()));
+
+        // THE PLANTS' FUEL PAST THE TRUCKS (REV-PFR1 P2): the near-empty fleet is far short of the plants' legs alone. The trucks carry what they can,
+        // all of it the plants' and no sector's; the rest is hired from outside the city, billed to the plants at the same quote and paid abroad.
+        double plantsDelta = plantsLine(pg, Haulage.BILLED_AS) - plantsBefore, outDelta = plantsLine(pg, Haulage.OUTSIDE_AS) - outBefore;
+        double sectorsDelta = sum(pg) - plantsLine(pg, Haulage.BILLED_AS) - sectorsBefore;
+        double linesDelta = 0;
+        for (Map.Entry<String, Double> e : pu.getFuelFreightBy().entrySet()) linesDelta += e.getValue() - byBefore.getOrDefault(e.getKey(), 0.0);
+        report("the plants' fuel alone past a near-empty fleet (REV-PFR1 P2): the trucks carry their capacity, not a tonne past it, all of it the plants'",
+                same(ph.getHorseShare(), 0) && ph.getCapacityInForce() > 0 && pp.plants > ph.getCapacityInForce() * 2
+                        && near(ph.getCarried(), ph.getCapacityInForce(), 1e-12) && ph.getCarried() <= ph.getCapacityInForce() * (1 + 1e-12),
+                String.format("%,.6f t carried of %,.6f t capacity; the plants' legs %,.3f t", ph.getCarried(), ph.getCapacityInForce(), pp.plants));
+        report("...no sector is billed for the trucks, and the plants are billed the capacity at the quote the haul ran at: Haulage's whole bill (the month books it to Freight)",
+                pp.sectorTonnes > 0 && Math.abs(sectorsDelta) <= 1e-12 * Math.max(1, plantsDelta) && plantsDelta > 0 && near(plantsDelta, ph.getCapacityInForce() * old, 1e-9)
+                        && near(ph.getBill(), plantsDelta, 1e-9),
+                String.format("sectors %.12fk (legs %,.0f t), plants %,.6fk = %,.6f t x %.8f, bill %,.6fk",
+                        sectorsDelta, pp.sectorTonnes, plantsDelta, ph.getCapacityInForce(), old, ph.getBill()));
+        report("...the rest of the plants' legs hired outside: Haulage's outside tonnes and bill, the plants' \"" + Haulage.OUTSIDE_AS + "\" line, and the utility's part paid abroad",
+                ph.getOutsideTonnes() > 0 && near(ph.getCapacityInForce() + ph.getOutsideTonnes(), pp.plants, 1e-9)
+                        && near(ph.getOutsideBill(), ph.getOutsideTonnes() * old, 1e-9) && near(outDelta, ph.getOutsideBill(), 1e-9)
+                        && near(pu.getFuelFreightAbroad() - abroadBefore, outDelta, 1e-9),
+                String.format("%,.3f t outside + %,.6f t trucked against %,.3f t of legs; billed %,.6fk, line %,.6fk, abroad %,.6fk",
+                        ph.getOutsideTonnes(), ph.getCapacityInForce(), pp.plants, ph.getOutsideBill(), outDelta, pu.getFuelFreightAbroad() - abroadBefore));
+        report("...money closed: the plants pay their whole legs at the quote, trucked or not, and their freight moved by their lines and nothing else",
+                near(plantsDelta + outDelta, pp.plants * old, 1e-9) && near(pu.getFuelFreight() - fuelBefore, linesDelta, 1e-9) && linesDelta >= plantsDelta + outDelta - 1e-9,
+                String.format("Haulage %,.6fk + outside %,.6fk against %,.3f t x %.8f = %,.6fk; freight %,.6fk, its lines %,.6fk",
+                        plantsDelta, outDelta, pp.plants, old, pp.plants * old, pu.getFuelFreight() - fuelBefore, linesDelta));
     }
 
     /** The first fleet is given once, at the nameplate need, free; a city that is known to have run out is not given another. */

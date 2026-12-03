@@ -15831,7 +15831,8 @@ public class Game {
         // The reserve's crude among the goods held, and what it bought and shipped among the trade (0.7.85).
         economyManager.setCityCrude(reserve.getTonnes(), reserve.getSettledImports(), reserve.getSettledExports());
         // ...and the coal the utility bought from the world and the upkeep it paid abroad (PW1; buyPowerFuel()).
-        economyManager.setUtilityImports(servicesManager.getUtilitiesHandler().getFuelImported() + servicesManager.getUtilitiesHandler().getUpkeepPaid());
+        economyManager.setUtilityImports(servicesManager.getUtilitiesHandler().getFuelImported() + servicesManager.getUtilitiesHandler().getUpkeepPaid()
+                + servicesManager.getUtilitiesHandler().getFuelFreightAbroad());   // ...and the plants' outside haulage, paid abroad (REV-PFR1 P2)
         economyManager.updateNationalAccounts(
                 constructionWorkDone,
                 /*
@@ -18043,7 +18044,7 @@ public class Game {
             if (fuel != null) powerFuel.merge(fuel, e.getValue(), Double::sum);
         }
         return economyManager.getSectors().tradeByGood(getHouseholdCarImports(), getHouseholdFuelImports(), reserve.getSettledImports(), reserve.getSettledExports(),
-                powerFuel, utility.getUpkeepPaid());
+                powerFuel, utility.getUpkeepPaid() + utility.getFuelFreightAbroad());   // the upkeep and the outside haulage paid abroad (REV-PFR1 P2)
     }
 
     /**

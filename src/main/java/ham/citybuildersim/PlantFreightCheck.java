@@ -32,6 +32,9 @@ import java.util.Map;
  *   6. A SHORT FLEET CARRIES THE PLANTS FIRST AND WHOLE (REV-PFR1 item 2): in a town whose plants' coal is the largest standing demand,
  *      a fleet cut short of the standing deals the plants a literal 1 and the mine the shortfall, and the next haul bills the plants all
  *      their legs and the mine its cut share, the money conserving. Dealt like a works, the plants took the shortfall and moved free.
+ *   7. THE PLANTS' FUEL PAST THE TRUCKS IS HIRED OUTSIDE (REV-PFR1 P2): a fleet of half the plants' standing demand carries its capacity, all of it
+ *      the plants', and no sector's; the rest of their legs is billed at the same tonne's price as outside haulage, paid abroad: its own TRADE line
+ *      in the money audit, which closes.
  *
  * Every expected figure is the model's own constant or getter; the fixture is PowerPriceCheck's coal town (the plants burn the coal of
  * the city's own mine, and no works buys coal), and it CAUSES its condition: the harness asserts the plants bought coal at home before
@@ -167,6 +170,7 @@ public class PlantFreightCheck {
         delivered(c);
         both(c);
         firstAndWhole();
+        pastTheTrucks();
         int red = fails + PowerPriceCheck.fails;
         System.out.println(red == 0 ? "PlantFreightCheck: all ok (" + checks + " checks)" : "PlantFreightCheck: " + red + " FAILED of " + checks);
         System.exit(red);
@@ -429,6 +433,51 @@ public class PlantFreightCheck {
                         && Math.abs(billed.step.audit.residual) <= MoneyAudit.tolerance(billed.step.audit.moved())
                         && Math.abs(dealtMonth.step.audit.residual) <= MoneyAudit.tolerance(dealtMonth.step.audit.moved()),
                 f(h.getBill()) + " against " + f(sectorsLines(g, Haulage.BILLED_AS)) + " + " + f(plantsLine) + "; residuals " + f(dealtMonth.step.audit.residual) + ", " + f(billed.step.audit.residual));
+        sectionEnd();
+    }
+
+    /* ---------- 7 ---------- */
+
+    /** The part of the plants' standing demand section 7's fleet holds: half, so the plants' fuel alone passes what the trucks could carry (REV-PFR1 P2). */
+    static final double FLEET_OF_PLANTS = 0.5;
+
+    static void pastTheTrucks() {
+        section("7. a fleet short of the plants' fuel alone carries what it can of it and no sector's, and the rest is hired outside and paid abroad");
+        PowerPriceCheck.City c = PowerPriceCheck.town("pfr1-outside", true, PLANTS_LARGEST_ASK);
+        PowerPriceCheck.play(c, PowerPriceCheck.WARM);
+        for (int i = 0; i < MONTHS_TO_COAL && c.last().localUnits <= 0; i++) PowerPriceCheck.run(c);
+        Game g = c.g;
+        Freight fr = g.getSectors().freight();
+        Haulage h = fr.haulage();
+
+        // THE FLEET CUT to half the plants' standing demand, before the month whose top hauls on it.
+        double plantsStanding = h.getStanding(Trade.CITY);
+        fr.setPantry(Good.TRUCKS, FLEET_OF_PLANTS * plantsStanding / h.tonnesATruck());
+        Month m = month(c);
+        double fleet = h.getCapacityInForce(), price = h.getCarried() > 0 ? h.getBill() / h.getCarried() : 0;
+        double plantsLine = m.freightBy.getOrDefault(Haulage.BILLED_AS, 0.0), outLine = m.freightBy.getOrDefault(Haulage.OUTSIDE_AS, 0.0);
+        double lines = m.freightBy.values().stream().mapToDouble(Double::doubleValue).sum(), sectors = sectorsLines(g, Haulage.BILLED_AS);
+        MoneyAudit.Result r = m.step.audit;
+        System.out.printf("   month %d's haul on %.3f t of trucks: carried %.3f t for %s, a tonne at %s; the plants' %.3f t of legs: Haulage %s, outside %s (%.3f t); the sectors' %.3f t of legs billed %s%n",
+                m.step.month, fleet, m.carried, f(h.getBill()), f(price), m.plantsLegs, f(plantsLine), f(outLine), h.getOutsideTonnes(), m.sectorsLegs, f(sectors));
+        check("fixture: no horse form, the plants bought coal at home, and the plants' legs this haul pass the fleet it ran on by half again, the sectors having legs too",
+                h.getHorseShare() == 0 && c.last().localUnits > 0 && fleet > 0 && m.plantsLegs > fleet * 1.5 && m.sectorsLegs > 0,
+                f(m.plantsLegs) + " t against " + f(fleet) + " t");
+        check("the trucks carry what they could and no more, all of it the plants': carried is the fleet, no sector is billed Haulage, the plants the fleet at the tonne's price, and Freight books that as its Haulage",
+                near(m.carried, fleet, 1e-12) && sectors == 0 && plantsLine > 0 && near(plantsLine, fleet * price, TO_THE_CENT) && near(h.getBill(), plantsLine, TO_THE_CENT)
+                        && near(fr.otherRevenueParts().getOrDefault("Haulage billed", 0.0), h.getBill(), TO_THE_CENT),
+                f(m.carried) + " t of " + f(fleet) + "; sectors " + f(sectors) + ", plants " + f(plantsLine) + " against " + f(fleet * price) + ", Freight's Haulage " + f(fr.otherRevenueParts().getOrDefault("Haulage billed", 0.0)));
+        check("...the rest of the plants' legs is hired outside at the same price: Haulage's outside tonnes and bill, the plants' \"" + Haulage.OUTSIDE_AS + "\" line, the utility's part paid abroad",
+                near(h.getOutsideTonnes(), m.plantsLegs - fleet, 1e-9) && outLine > 0 && near(outLine, h.getOutsideTonnes() * price, TO_THE_CENT)
+                        && near(h.getOutsideBill(), outLine, TO_THE_CENT) && near(c.u.getFuelFreightAbroad(), outLine, TO_THE_CENT),
+                f(h.getOutsideTonnes()) + " t against " + f(m.plantsLegs - fleet) + "; " + f(outLine) + " against " + f(h.getOutsideTonnes() * price) + ", abroad " + f(c.u.getFuelFreightAbroad()));
+        check("...so the plants pay their whole legs at the tonne's price, trucked or not, and their freight is their lines",
+                near(plantsLine + outLine, m.plantsLegs * price, TO_THE_CENT) && near(m.freight, lines, TO_THE_CENT),
+                f(plantsLine + outLine) + " against " + f(m.plantsLegs * price) + "; freight " + f(m.freight) + ", lines " + f(lines));
+        check("the money conserves: the audit notes the freight paid at home, debits the outside haulage in TRADE, and the month closes",
+                near(r.figure("- utilities OutsideHaulage"), outLine, TO_THE_CENT) && near(r.figure("chk - utilities Freight"), m.freight - outLine, TO_THE_CENT)
+                        && r.tradeOut >= outLine && Math.abs(r.residual) <= MoneyAudit.tolerance(r.moved()),
+                "outside " + f(r.figure("- utilities OutsideHaulage")) + ", at home " + f(r.figure("chk - utilities Freight")) + ", residual " + f(r.residual));
         sectionEnd();
     }
 }

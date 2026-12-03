@@ -423,8 +423,8 @@ public final class Sectors {
     /**
      * ...and the power plants' (PW1, 2026-11-11): the fuel they bought from
      * the world, good by good, UTILITY among its buyers, and their upkeep
-     * abroad, UTILITY's import with no good - the audit's "- utilities
-     * FuelImports" and "- utilities PlantUpkeep", so it still foots
+     * abroad and their outside haulage (REV-PFR1 P2), UTILITY's imports with no good - the audit's "- utilities
+     * FuelImports", "- utilities PlantUpkeep" and "- utilities OutsideHaulage", so it still foots
      * (ForeignCheck, RailCheck: 9k a month short of the balance of payments
      * without them).
      */

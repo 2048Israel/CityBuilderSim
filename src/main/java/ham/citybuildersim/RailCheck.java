@@ -349,6 +349,10 @@ public class RailCheck {
             paidOut += s.otherInputParts().getOrDefault("Rail freight", 0.0);
             trucksPaid += s.otherInputParts().getOrDefault(ham.citybuildersim.sectors.Haulage.BILLED_AS, 0.0);
         }
+        // ...and the power plants' fuel, a shipper since PFR1 (the utility's row, no sector of its own): its lines are the utility's.
+        java.util.Map<String, Double> plantsBy = game.getServicesManager().getUtilitiesHandler().getFuelFreightBy();
+        paidOut += plantsBy.getOrDefault("Rail freight", 0.0);
+        trucksPaid += plantsBy.getOrDefault(ham.citybuildersim.sectors.Haulage.BILLED_AS, 0.0);
         report("every dollar the railway billed is on a shipper's cost line",
                 billed > 0 && near(billed, paidOut, 1e-9),
                 String.format("billed %,.2fk, charged %,.2fk", billed, paidOut));

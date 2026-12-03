@@ -1017,8 +1017,14 @@ public class UtilitiesHandler {
     /** The freight the haul charged for the plants' fuel this month (PFR1), in city money: taken off the electricity income beside the fuel bill. */
     public double getFuelFreight() { return fuelRow.freightPaid(); }
 
-    /** ...and by what it was billed as (the railway's, Haulage's, the ports'), in the order it was billed. */
+    /** ...and by what it was billed as (the railway's, Haulage's, the ports', the outside carriers'), in the order it was billed. */
     public Map<String, Double> getFuelFreightBy() { return fuelRow.freightPaidBy(); }
+
+    /** What the plants' legs past the city's trucks are billed as (REV-PFR1 P2; Haulage.OUTSIDE_AS is this): carriers hired from outside the city, paid abroad. */
+    public static final String OUTSIDE_HAULAGE = "Outside haulage";
+
+    /** The part of getFuelFreight() paid abroad (REV-PFR1 P2): the plants' legs past the city's trucks, hired from outside carriers. */
+    public double getFuelFreightAbroad() { return fuelRow.freightPaidBy().getOrDefault(OUTSIDE_HAULAGE, 0.0); }
     public int getPaidDispatchMonth() { return paidDispatchMonth; }
     public int getFuelPaidMonth() { return fuelPaidMonth; }
 

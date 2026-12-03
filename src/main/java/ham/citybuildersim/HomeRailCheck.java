@@ -306,6 +306,9 @@ public class HomeRailCheck {
                 m.worstWhere = String.format("%s billed %.9f against %.9f", s.key(), got, want);
             }
         }
+        // ...and the power plants' fuel, a shipper since PFR1 with no sector: its row is drawn at the month's top, so it is not planned above, but its
+        // "Rail freight" line is among what the railway billed.
+        m.lines += HaulageCheck.plantsLine(city, "Rail freight");
         m.haulageBilled = fr.getHaulageBilled();
         m.railRevenue = fr.otherRevenueParts().getOrDefault("Rail freight billed", 0.0);
         m.homeRailed = fr.getHomeRailed();
@@ -557,8 +560,11 @@ public class HomeRailCheck {
             Freight f = city.getSectors().freight();
             double h0 = f.getHomeShare(), q0 = f.getQuayShare();
             double relieved = 0, home = 0, trucksHome = 0;
-            for (Sector s : city.getSectors().all()) {
-                if (s == f) continue;
+            // ...every shipper's rows: the sectors' and the power plants' fuel row (PFR1), whose coal bought at home the railway relieves too.
+            java.util.List<Shipper> shippers = new java.util.ArrayList<>();
+            for (Sector s : city.getSectors().all()) if (s != f) shippers.add(s);
+            shippers.add(HaulageCheck.plants(city));
+            for (Shipper s : shippers) {
                 for (Good g : Good.values()) {
                     if (g.traffic() != Traffic.BULK) continue;
                     double rail0 = f.railShareInForce(g), sea = f.seaShareInForce(g);
