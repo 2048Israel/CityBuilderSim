@@ -5833,7 +5833,7 @@ public class Game {
     }
     /** Its rescue book: the rescue shares, the preferred and the warrants. */
     public double fundRescueValue()       { return fundRescueSharesValue() + fundPreferredValue() + fundWarrantsValue(); }
-    /** Everything it holds, both books, and its cash: what its transfer is struck on. */
+    /** Everything it holds, both books, and its cash: gross value, before a withdrawal reserves last month's toRaise (RB2). */
     public double fundValue() {
         return fund.getCash() + fundSharesValue() + fundBondsValue() + fundPreferredValue() + fundWarrantsValue();
     }
@@ -5851,11 +5851,11 @@ public class Game {
     public double fundIdleCash() {
         return TreasuryFund.idleCash(fund.getCash() - Math.max(0, fund.getToRaise()), fund.handReserve(), exchange.fundShareRoom(), bondMarket.fundBondRoom(month));
     }
-    /** What this month's transfer is on the fund as it stands, at the withdrawal in force and the idle cash it holds: TreasuryFund.dueOn(fundValue(), fundIdleCash()) - transferOn() at the default with none idle (RB1). */
-    public double fundTransferDue()       { return fund.dueOn(fundValue(), fundIdleCash()); }
-    /** ...the part of it that is the idle cash's, withdrawn at the larger of the dial and IDLE_TRANSFER_SHARE: TreasuryFund.idlePartAt() on the fund as it stands, 0 with none idle (RB1). */
+    /** This month's transfer at the dial in force, on value after last month's toRaise and the idle cash it holds (RB1, RB2). */
+    public double fundTransferDue()       { return fund.dueOn(fund.valueAfterToRaise(fundValue()), fundIdleCash()); }
+    /** ...the idle cash's part, at the larger of the dial and IDLE_TRANSFER_SHARE, clamped to the same value after toRaise; 0 with none idle (RB1, RB2). */
     public double fundTransferFromIdleDue() {
-        return TreasuryFund.idlePartAt(fund.getWithdrawalSteps(), fundValue(), fundIdleCash());
+        return TreasuryFund.idlePartAt(fund.getWithdrawalSteps(), fund.valueAfterToRaise(fundValue()), fundIdleCash());
     }
 
     /** One company's shares in the fund, both books, at the city's mark: the Holdings page's line for it until 0.7.39 (FundView reads each book itself now). */

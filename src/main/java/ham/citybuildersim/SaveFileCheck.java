@@ -77,7 +77,7 @@ public class SaveFileCheck {
     }
 
     /** A known earned record and a real market lot cause the withdrawal sale, independent of the played city's holdings. */
-    static Game controlledFundWithdrawal(GameFiles files) {
+    static Game controlledFundWithdrawal(GameFiles files) throws IOException {
         Game drawing = new Game(files);
         drawing.run();
         Equity reg = drawing.getEquity();
@@ -127,7 +127,7 @@ public class SaveFileCheck {
         OrderBook shares = ex.bookOf(company);
         double fundAsked = shares.resting(Exchange.FUND, OrderBook.Side.SELL), asking = 0;
         for (OrderBook.Order o : shares.asks()) if (o.who().equals(Exchange.FUND)) asking = Math.max(asking, o.price());
-        // This buyer spends at most half the actual shortfall: its proceeds cannot also pay the next month's whole due.
+        // This buyer spends at most half the old shortfall: its proceeds cannot discharge that carried withdrawal.
         double wanted = asking > 0 ? Math.min(fundAsked, owed / (2 * asking)) : 0;
         assertTrue("fixture: at the sale phase positive economic value, held shares and a real ask cover the buyer's order",
                 reg.getTrailingIncome(company) > 0 && !ex.atFloor(company) && wanted > OrderBook.DUST
@@ -149,9 +149,29 @@ public class SaveFileCheck {
         same("the exchange declares the world's exact payment for those shares", ex.getFundSoldAbroad(), proceeds);
         same("the sale removed exactly its filled quantity from the fund", lot - reg.getCityMarketShares(company), worldBought);
         assertTrue("fixture: sale proceeds are positive and cannot cover the whole unpaid transfer", proceeds > 0 && proceeds < owed);
+        System.out.println("--- RB2: a positive carried withdrawal crosses a save before its late settlement ---");
+        assertTrue("saved the fund with a positive carried withdrawal before settlement", drawing.saveGame(0, "before late settlement").ok);
+        Game carried = new Game(files);
+        carried.loadGameSave(0);
+        assertTrue("the positive carried withdrawal and its working cross a save",
+                carried.getFund().getToRaise() > 0 && carried.getFund().getToRaise() == owed
+                        && carried.getFundWithdrawal() == drawing.getFundWithdrawal()
+                        && carried.getFund().getWithdrawalSteps() == TreasuryFund.MAX_WITHDRAWAL_STEPS
+                        && carried.getFund().getCash() == fund.getCash()
+                        && carried.getFund().getTransferDue() == fund.getTransferDue()
+                        && carried.getFund().getTransferPaid() == fund.getTransferPaid()
+                        && carried.getFund().getTransferPaidLate() == fund.getTransferPaidLate()
+                        && carried.getFund().getTransferFromIdle() == fund.getTransferFromIdle()
+                        && carried.getFund().getTransfersFromIdle() == fund.getTransfersFromIdle());
+        double nextDue = TreasuryFund.dueAt(fund.getWithdrawalSteps(),
+                drawing.fundValue() - Math.max(0, owed), drawing.fundIdleCash());
+        same("fixture: reserving the old withdrawal exhausts the remaining value for a new due", nextDue, 0);
         fund.startMonth();
         same("the later transfer phase pays exactly the actual sale proceeds", controlledFundTransfer(drawing), proceeds);
         same("the late-payment counter is exactly those proceeds, not incidental cash", fund.getTransferPaidLate(), proceeds);
+        same("the new due uses the value after reserving the carried withdrawal", fund.getTransferDue(), nextDue);
+        same("the new due pays nothing in addition to the late proceeds", fund.getTransferPaid(), 0);
+        same("a zero new due carries no new withdrawal", fund.getToRaise(), 0);
         same("the two transfer phases and market trades conserve cash with the world",
                 drawing.getCash() + fund.getCash() + cost - proceeds, openingCash);
         return drawing;
@@ -163,6 +183,7 @@ public class SaveFileCheck {
         hungerMeasuredChecks();
         parkingCrossesASave();
         homesCrossASave();
+        cityWeightCrossesASave();
         assertTrue("CBK3 rules, funding and the stable desk count survive both save paths; old prefixes read defaults", BankRulesCheck.saveChecks());
         assertTrue("HO4 lending rules survive the save; a save from before them, or one dial short, reads the defaults", creditRulesSave());
         assertTrue("CBK3 unpaid window interest and its current/last flows survive the real save; compatible old fields default", BankRulesCheck.windowInterestSaveChecks());
@@ -3257,8 +3278,9 @@ public class SaveFileCheck {
         System.out.printf("   drawing %s a month: due $%,.2fk, paid $%,.2fk, to raise $%,.2fk, paid late $%,.2fk, cash $%,.2fk%n",
                 DecisionLog.pct2(drawing.getFundWithdrawal()), drawing.getFund().getTransferDue(), drawing.getFund().getTransferPaid(),
                 drawing.getFund().getToRaise(), drawing.getFund().getTransferPaidLate(), drawing.getFund().getCash());
-        assertTrue("fixture: over the default it owes what it sells for, and paid some late",
-                drawing.getFund().sellsToPay() && drawing.getFund().getToRaise() > 0 && drawing.getFund().getTransferPaidLate() > 0);
+        assertTrue("fixture: over the default it paid the old withdrawal late and owes no new due",
+                drawing.getFund().sellsToPay() && drawing.getFund().getToRaise() == 0
+                        && drawing.getFund().getTransferDue() == 0 && drawing.getFund().getTransferPaidLate() > 0);
         assertTrue("saved it drawing 10% a month", drawing.saveGame(9, "drawing").ok);
         Game drawn = new Game(drawing.getGameFiles());
         drawn.loadGameSave(9);
@@ -5652,6 +5674,107 @@ public class SaveFileCheck {
         while (i < n && a.charAt(i) == b.charAt(i)) i++;
         System.out.println("      first difference at " + i + ": saved city ..." + a.substring(Math.max(0, i - 90), Math.min(a.length(), i + 50))
                 + "  | loaded city ..." + b.substring(Math.max(0, i - 90), Math.min(b.length(), i + 50)));
+    }
+
+    /* ==================== LE1: the city book's weight crosses a save ==================== */
+
+    /** The seed of the city the weight is caused in (WholesaleFundingCheck's), on the Random path. */
+    static final int CITY_WEIGHT_SEED = 22;
+    /** ...the par of each of its three Term bonds, in thousands... */
+    static final double CITY_WEIGHT_BORROW = 400;
+    /** ...their terms in years, and the month each is sold in: pieces of three maturities in the bank's book. */
+    static final int[] CITY_WEIGHT_YEARS = {30, 10, 5}, CITY_WEIGHT_MONTHS = {12, 20, 28};
+    /** ...and the last month the city plays looking for a month the desk bought onto that book. */
+    static final int CITY_WEIGHT_LAST_MONTH = 120;
+
+    /** The bank's city book as its weight table shows it. */
+    static Bank.WeightRow cityRow(Bank b) {
+        for (Bank.WeightRow r : b.weightTable()) if (r.book() == Bank.Book.CITY) return r;
+        return null;
+    }
+
+    /** The city book weighed paper by paper at each piece's months left, as Game.refreshBank() weighs it. */
+    static double cityWeightRederived(Game g) {
+        double w = 0;
+        for (Debt paper : g.getDebtManager().getDebt()) if (!paper.isForeign()) w += Bank.cityPaperWeight(paper.bankPrincipalPaid(), paper.getRemainingMonths());
+        return w;
+    }
+
+    /**
+     * LE1 (the orchestrator's, from LQ2's ReloadCheck): the desk's trades after the month's last refreshBank() reweigh the
+     * city book in proportion (Bank.addToCityBook()), the load's refresh re-derived it paper by paper at each piece's months
+     * left, and the held books carried the face but not the weight; so a loaded city's capital rule at the top of its first
+     * month (Game.startOfMonthUpdate()) read a different book from the running city's. Caused in a played city whose bank
+     * holds three maturities of the city's paper and whose desk bought onto that book in the month saved.
+     */
+    static void cityWeightCrossesASave() {
+        System.out.println("--- LE1: the city book's weight crosses a save to the bit, and a save from before it reads the re-derived one ---");
+        Game g = new Game(GameFiles.scratch("savefile-city-weight"));
+        quietly(() -> g.newGame(Founding.defaults().withPath(Nations.Path.RANDOM, CITY_WEIGHT_SEED)));
+        g.setRescueMode(TreasuryFund.RescueMode.BUTTON);
+        for (int i = 0; i < CITY_WEIGHT_YEARS.length; i++) {
+            while (g.getMonth() < CITY_WEIGHT_MONTHS[i]) quietly(g::toggleNextMonth);
+            int years = CITY_WEIGHT_YEARS[i];
+            quietly(() -> g.handleLongBondLogic(CITY_WEIGHT_BORROW, years, g.issueLot("Term"), Auction.Cap.FILL, false));
+        }
+        Bank b = g.getBank();
+        double rederived = 0;
+        boolean caused = false;
+        while (!caused && g.getMonth() < CITY_WEIGHT_LAST_MONTH) {
+            quietly(g::toggleNextMonth);
+            rederived = cityWeightRederived(g);
+            caused = b.getPaperBoughtFromHouseholds() + b.getPaperBoughtFromFirms() > 0 && Math.abs(cityRow(b).weighted() - rederived) > 1e-3;
+        }
+        java.util.Set<Integer> terms = new java.util.TreeSet<>();
+        for (Debt paper : g.getDebtManager().getDebt()) if (!paper.isForeign() && paper.bankPrincipalPaid() > 0) terms.add(paper.getRemainingMonths());
+        double liveCity = cityRow(b).weighted(), liveBook = b.getWeightedBook(), liveRatio = b.capitalRatio(), liveGrowth = b.lendingGrowthLimit();
+        System.out.printf("   LE1 m%d: the bank holds the city's paper at %s months left, the desk bought %.2f from the households and %.2f from the firms;"
+                        + " the city book weighs %.6f, paper by paper %.6f; the weighted book %.6f, capital ratio %.8f (target %.4f)%n",
+                g.getMonth(), terms, b.getPaperBoughtFromHouseholds(), b.getPaperBoughtFromFirms(), liveCity, rederived, liveBook, liveRatio, b.capitalTarget());
+        assertTrue("LE1 fixture: the bank holds three maturities of the city's paper, and the desk bought onto that book in the month saved, so its weight is the proportional one and not the paper-by-paper one",
+                caused && terms.size() >= CITY_WEIGHT_YEARS.length);
+
+        assertTrue("LE1: the city saves", quietlyGet(() -> g.saveGame(10, "LE1 city weight")).ok);
+        g.awaitSaves();
+        Game back = new Game(g.getGameFiles());
+        quietly(() -> back.loadGameSave(10));
+        Bank l = back.getBank();
+        System.out.printf("   loaded: the city book weighs %.6f, the weighted book %.6f, capital ratio %.8f%n", cityRow(l).weighted(), l.getWeightedBook(), l.capitalRatio());
+        assertTrue("LE1: the loaded bank's city book weighs what the running city's does, to the bit, and so its weighted book, its capital ratio and the growth its rule allows",
+                back.getLoadFailure() == null && Double.compare(cityRow(l).weighted(), liveCity) == 0 && Double.compare(l.getWeightedBook(), liveBook) == 0
+                        && Double.compare(l.capitalRatio(), liveRatio) == 0 && Double.compare(l.lendingGrowthLimit(), liveGrowth) == 0);
+
+        // A save from before LE1: its held books without the weight.
+        Game old = new Game(g.getGameFiles());
+        boolean edited = false;
+        try {
+            com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(Files.readString(g.getGameFiles().saveFile(10))).getAsJsonObject();
+            edited = json.getAsJsonObject("bankHeldBooks").remove("cityWeighted") != null;
+            Files.writeString(g.getGameFiles().saveFile(10), json.toString());
+        } catch (IOException | RuntimeException e) {
+            System.out.println("   the save could not be edited: " + e);
+        }
+        quietly(() -> old.loadGameSave(10));
+        Bank o = old.getBank();
+        System.out.printf("   a save from before LE1: the city book weighs %.6f%n", cityRow(o).weighted());
+        assertTrue("LE1: a save from before LE1 (its held books without the weight) loads with the book weighed paper by paper, the figure every load struck before, and the rest of its held books as saved",
+                edited && old.getLoadFailure() == null && Double.compare(cityRow(o).weighted(), cityWeightRederived(old)) == 0
+                        && Double.compare(cityRow(o).weighted(), rederived) == 0 && Double.compare(o.getCityBook(), b.getCityBook()) == 0);
+
+        // A month on: the running city, its reload and the old save's.
+        quietly(g::toggleNextMonth);
+        quietly(back::toggleNextMonth);
+        quietly(old::toggleNextMonth);
+        Bank gn = g.getBank(), bn = back.getBank(), on = old.getBank();
+        assertTrue("LE1: a month on, the reloaded city's bank lines, funding and weighted book are the running city's, to the bit",
+                java.util.Arrays.equals(gn.monthLinesToSave(), bn.monthLinesToSave()) && java.util.Arrays.equals(gn.fundingToSave(), bn.fundingToSave())
+                        && Double.compare(gn.getWeightedBook(), bn.getWeightedBook()) == 0);
+        assertTrue("LE1: ...and the old save's too: its bank stood over its capital target, so the rule its first month read at the top was free on either weight, and the month's first refresh struck the running city's book",
+                liveRatio > b.capitalTarget() && java.util.Arrays.equals(gn.monthLinesToSave(), on.monthLinesToSave())
+                        && Double.compare(gn.getWeightedBook(), on.getWeightedBook()) == 0);
+        g.awaitSaves();
+        back.awaitSaves();
+        old.awaitSaves();
     }
 
     /**

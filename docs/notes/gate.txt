@@ -1,8 +1,8 @@
-# gate of Merge batch/OBK1: the household cells' cost in the bond market and the books grows with the square of the cells, and HS2 took them from 99 to 141: `OrderBook.rest` inserts each cell's order by a linear scan, the settle recounts a cell's bonds at every fill (`Household.recountBonds`), and `HouseholdBalance.foldEmptyCells` spreads every bond of a cell that empties over its group (HS2 cached its reads, the same to the bit: 30.3 -> 23.1 ms at m600). On the probes' default city under Flight Recorder, `BondMarket.takeMonth` took 432 samples on main against 2,775 on HS2, `rest` 58 against 663, the settle's recount 83 against 792; the books 8.0 against 23.4 ms a month at m600 and 12.7 against 36.0 at m2400, the whole month 29.5 against 71.1 and 51.9 against 101.0 ms (HS2's city on that path 1.5 and 2.4 times the people, so measure on one saved city at both cell counts); mend to the bit, or say what moves, 0.9.265
+# gate of Merge batch/LQ2: luxury Retail's margin at the specialty stores' (LQ1 ★1): `MARGIN_CEILING` 2.5, settling at 1.89 against the Census's 1.92, its comment corrected; the Boutique's and the Department Store's coverage re-struck (7 to 13, 80 to 149) so payroll over the margin holds at BEA's share; `SectorScreen`'s ceiling printed to a decimal; `LuxuryRetailCheck` and the study's probe rerun; not beside QN1 (`BuildingManager`, `SectorScreen`), 0.9.266
 # date: 2026-12-03
 # earth-2.bin: named
 # nightly: 2026-12-03 03:48 0.9.260 56ac9503d 4,000 months: RED, exit 1 in 666 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-03-56ac9503d-3SMYLcza
-# suite: 285 harnesses run in 2685s: 274 passed, 11 failed
+# suite: 293 harnesses run in 3039s: 275 passed, 18 failed
 HousingDoorCheck | exit 1
 HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
 HousingDoorCheck | HousingDoorCheck: 1 FAILED
@@ -13,6 +13,9 @@ RoadCheck | exit 1
 RoadCheck | the move follows the card's paving or new-build action and records the actual count              FAIL
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
+ForeignDebtCheck | exit 1
+ForeignDebtCheck | fixture: the history since founding is more than twice the twin's month, so booking it shows FAIL
+ForeignDebtCheck | 1 FAILED
 MonetaryCheck | exit 1
 MonetaryCheck | that higher-rate supply shortage raises the same class's actual paid rent per door later FAIL
 MonetaryCheck | 1 FAILED
@@ -23,26 +26,23 @@ HoldersCheck | fixture: ...and the step came from the households                
 HoldersCheck | fixture: in the middle - the households still hold some                  FAIL
 HoldersCheck | 4 FAILED
 DenominationCheck | exit 1
-DenominationCheck | a decade on, output is the same                                FAIL  7.6790798673 != 7.6790346460  (5.89e-06 apart)
-DenominationCheck | a decade on, and so is its year's                              FAIL  101.3838628098 != 101.3836249689  (2.35e-06 apart)
-DenominationCheck | a decade on, rent is the same                                  FAIL  0.0001115052 != 0.0001115047  (4.97e-06 apart)
-DenominationCheck | a decade on, the price level is the same                       FAIL  1.0821241677 != 1.0821139168  (9.47e-06 apart)
-DenominationCheck | a decade on, the currency is the same                          FAIL  0.0059334004 != 0.0059333664  (5.73e-06 apart)
-DenominationCheck | a decade on, the treasury is the same                          FAIL  619.8607294738 != 619.8608657094  (2.20e-07 apart)
-DenominationCheck | a decade on, the bank is the same                              FAIL  127.8556541786 != 127.8556717726  (1.38e-07 apart)
-DenominationCheck | a year turned on: the nation card's year to date is the plain city's, divided FAIL  (5.4e-10 apart, 1e-12 allowed)
-DenominationCheck | a year turned on: ...and its tonnes are the plain city's       FAIL  (1.1e-09 apart, 1e-12 allowed)
-DenominationCheck | a year turned on: the month's figures the lanes are made of are the plain city's, divided FAIL  (5.4e-10 apart, 1e-12 allowed)
-DenominationCheck | with its second year turned, output is the same                FAIL  0.7574846070 != 0.7574843281  (3.68e-07 apart)
-DenominationCheck | with its second year turned, and so is its year's              FAIL  9.8408231133 != 9.8408222392  (8.88e-08 apart)
-DenominationCheck | with its second year turned, rent is the same                  FAIL  0.0000977966 != 0.0000977962  (3.89e-06 apart)
-DenominationCheck | with its second year turned, the currency is the same          FAIL  0.0088856175 != 0.0088856175  (4.25e-09 apart)
-DenominationCheck | with its second year turned, the bank is the same              FAIL  6.1319208722 != 6.1319286380  (1.27e-06 apart)
-DenominationCheck | with prices moved: the nation card's year to date is the plain city's, divided FAIL  (5.2e-07 apart, 1e-12 allowed)
-DenominationCheck | with prices moved: ...and its tonnes are the plain city's      FAIL  (7.6e-07 apart, 1e-12 allowed)
-DenominationCheck | with prices moved: the month's figures the lanes are made of are the plain city's, divided FAIL  (6.2e-08 apart, 1e-12 allowed)
-DenominationCheck | with prices moved: ...and, the cities being the same, the plain city's times the reform's scale FAIL  (2.3e-05 apart, 1e-12 allowed)
-DenominationCheck | 19 FAILED
+DenominationCheck | a decade on, as many people live there, to the person          FAIL
+DenominationCheck | a decade on, output is the same                                FAIL  7.5678510219 != 7.4553918044  (0.0151 apart)
+DenominationCheck | a decade on, and so is its year's                              FAIL  95.0773699025 != 94.8879727504  (0.00200 apart)
+DenominationCheck | a decade on, rent is the same                                  FAIL  0.0001052421 != 0.0001057754  (0.00504 apart)
+DenominationCheck | a decade on, the price level is the same                       FAIL  1.0239242591 != 0.9913113344  (0.0329 apart)
+DenominationCheck | a decade on, the currency is the same                          FAIL  0.0050981611 != 0.0050959614  (0.000432 apart)
+DenominationCheck | a decade on, the treasury is the same                          FAIL  668.5486025422 != 668.3701145897  (0.000267 apart)
+DenominationCheck | a decade on, the bank is the same                              FAIL  139.7102260010 != 139.2159829418  (0.00355 apart)
+DenominationCheck | 8 FAILED
+HealthCheck | exit 1
+HealthCheck | in the fee-funded city every cell of half a household or more pays its whole care bill        66.0000  expected      67.0000  FAIL
+HealthCheck | childcare: the fee prices out 0.113225 of 208.767 offered, at most 1e-04 of them FAIL
+HealthCheck | general care: the fee prices out 1.650015 of 3495.430 offered, at most 1e-04 of them FAIL
+HealthCheck | 3 FAILED
+MapCheck | exit 1
+MapCheck | ...its streets one network: every other piece one the city's own ground does not join to it (the sea, water wider than an arterial's bridge, ground it does not own) FAIL
+MapCheck | 1 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
 RailDrawCheck | 1 FAILED
@@ -50,13 +50,24 @@ PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
 KeptCheck | exit 1
-KeptCheck | fixture: the books hold one piece of every kind of paper PAPER names, sold through the model (0 of 6) FAIL
+KeptCheck | Policy's Taxes › Profit page: a policyRow was found on the page of this city, to put the pointer on FAIL
 KeptCheck | 1 FAILED
-LongPlaytest | exit 1
-LongPlaytest | FAIL industry stands farther out than the homes         1 time(s), months 2400-2400
-GroundSkipCheck | exit 1
-GroundSkipCheck | ...and places nothing: the landlords are still held for land FAIL
-GroundSkipCheck | 1 FAILED
+OilCheck | exit 1
+OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  8,372 L past them: "the city could staff 33% of a Filling Station now and 79% with a year's arrivals; it wants 80%"
+OilCheck | 1 FAILED
 CopperRefiningCheck | exit 1
-CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  21 Rod Mills, 7.2 minutes
-CopperRefiningCheck | 1 FAILED
+CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 6.1 minutes; its output: /tmp/citybuildersim-tmp/2254745/copperrefiningcheck-rodmills8406910135814163674/seed1.log
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  49 Rod Mills, 6.1 minutes
+CopperRefiningCheck | 2 FAILED
+Village1900Check | exit 1
+Village1900Check | a twin of today's without the founding schools: its homes ask a household alone under 1.5 times TARGET_RENT_BURDEN, the line the 1900 village's are over FAIL  0.511
+Village1900Check | ...and today's twin's, with its students counted, ask more of theirs, and less than the 1900 village's                 FAIL  0.423 with 34 students, against 0.511 and 0.810
+Village1900Check | 2 FAILED
+GroundSkipCheck | exit 1
+GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 57 month(s) FAIL
+GroundSkipCheck | 1 FAILED
+IssueCapCheck | exit 1
+IssueCapCheck | fixture: on the town's bidders, some such sale has the households' bid read in face cost more than the share FAIL
+MoneyPagesCheck | exit 1
+MoneyPagesCheck | the central bank's Money: a redraw of the same month leaves every node of it, a month hands back nine in ten (160 of 258)        FAIL  0 made again, 0 other, 98 made by the month
+MoneyPagesCheck | MoneyPagesCheck: 1 FAILED
