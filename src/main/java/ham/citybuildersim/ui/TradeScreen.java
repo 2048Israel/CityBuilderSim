@@ -1308,8 +1308,7 @@ final class TradeScreen {
         // Kept (KP6), as City History's and the Bank's are: made once in its scope, told its data and its size at every draw. The big
         // chart is on the tab's own window and legend (rateWindow, rateHidden); the small one on a window of its own, made with it
         // (`window` null), since a small TimeChart does not pan.
-        TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(window == null ? new ChartModel() : window,
-                main ? rateHidden : Set.of(), main));
+        TimeChart chart = TimeChart.kept(main ? "trade:rate" : "trade:rate:small", ui.historyScreen, window, main ? rateHidden : null, main);
         List<YearBook.Episode> crises = new ArrayList<>();
         if (main) for (YearBook.Episode e : ChartModel.episodes(h)) if ("currency".equals(e.kind())) crises.add(e);
         chart.setData(h.getMonth(), lines, HistoryScreen.axisFor("rate"), null, false, false, null, List.of(),
@@ -2037,7 +2036,7 @@ final class TradeScreen {
             return c;
         }
         // Kept (KP6): made once in its scope (a small chart does not pan, so its window is its own), told its data and size at every draw.
-        TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(new ChartModel(), Set.of(), false));
+        TimeChart chart = TimeChart.kept("trade:tenYears", ui.historyScreen, null, null, false);
         chart.setData(h.getMonth(), List.of(
                         new TimeChart.Line("exportsAbroad", "sold abroad", Palette.BUSINESS, 0, h.aligned("exportsAbroad"),
                                 v -> HistoryScreen.plotScale("money", v), this::d, ""),
@@ -2608,12 +2607,10 @@ final class TradeScreen {
      * UX12: the big chart's toolbar is one row of the title, the legend and the span chips, which crushes the three in the panel's
      * width. Here it is three lines (the title, the span chips, the legend wrapped) and the foot's hint wraps under the span's
      * dates. The chart's own nodes are moved, not copied, into parts of the chart's own (made with new, as its own are); once done the toolbar is no longer an HBox and this leaves it alone.
+     * Since UX23-C the chart stacks its toolbar itself (TimeChart.stackToolbar), inside its head over the window's row and the picker.
      */
     private static void panelToolbar(TimeChart chart) {
-        if (!(chart.getChildren().get(0) instanceof HBox)) return;
-        chart.legend.setPrefWrapLength(PanelPieces.CARD_WIDE);
-        chart.ranges.setAlignment(Pos.CENTER_LEFT);
-        chart.getChildren().set(0, new VBox(6, chart.lead(), chart.ranges, chart.legend));
+        chart.stackToolbar(PanelPieces.CARD_WIDE);
         if (chart.getChildren().get(3) instanceof HBox caption && caption.getChildren().size() == 3
                 && caption.getChildren().get(0) instanceof Label hint && caption.getChildren().get(2) instanceof Label span) {
             hint.setWrapText(true);

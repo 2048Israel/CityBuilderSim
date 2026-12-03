@@ -69,7 +69,7 @@ public final class ChartFitBench {
 
         List<Integer> months = new ArrayList<>();
         for (int m = 0; m < MONTHS; m++) months.add(m);
-        boolean squashed = lineCount > 2;
+        // No squash since UX23-C: the second line on the right axis, the rest on the left, each on a real axis (TimeChart's panes).
         List<String> areas = new ArrayList<>();
         for (int k = 0; k < lineCount; k++) areas.add(AREAS[k % AREAS.length]);
         String[] colours = Palette.lineColours(areas);
@@ -77,15 +77,15 @@ public final class ChartFitBench {
         for (int k = 0; k < lineCount; k++) {
             double[] values = new double[MONTHS];
             for (int m = 0; m < MONTHS; m++) values[m] = 100 + 20 * Math.sin(m / (9.0 + k) + k);
-            int side = squashed ? 0 : k;
-            String unitWords = squashed ? "low to high" : (side == 0 ? "left, per cent" : "right, index, founding = 1");
+            int side = k == 1 ? 1 : 0;
+            String unitWords = side == 0 ? "left, per cent" : "right, index, founding = 1";
             lines.add(new TimeChart.Line("line" + k, LABELS[k % LABELS.length], colours[k], side, values,
                     v -> v, v -> String.format("%.1f", v), unitWords));
         }
         chart.setData(months, lines,
-                lineCount == 0 || squashed ? null : HistoryScreen.axisFor("percent"),
-                lineCount == 2 ? HistoryScreen.axisFor("index") : null,
-                squashed, false, null, List.of(), List.of(), List.of(), "");
+                lineCount == 0 ? null : HistoryScreen.axisFor("percent"),
+                lineCount >= 2 ? HistoryScreen.axisFor("index") : null,
+                false, false, null, List.of(), List.of(), List.of(), "");
 
         Label clock = HistoryScreen.newFullClock();
         clock.setText("March 2031 · running at 20x");

@@ -452,7 +452,7 @@ public final class FinancesBench {
     public void enterBox() throws Exception {
         frame.act(() -> {
             javafx.scene.control.TextField[] at = {null};
-            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n instanceof javafx.scene.control.TextField f) at[0] = f; });
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n instanceof javafx.scene.control.TextField f && !inChart(f)) at[0] = f; });
             at[0].requestFocus();
         });
         frame.key(javafx.scene.input.KeyCode.ENTER);
@@ -468,10 +468,16 @@ public final class FinancesBench {
     public void type(String words) throws Exception {
         frame.act(() -> {
             javafx.scene.control.TextField[] at = {null};
-            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n instanceof javafx.scene.control.TextField f) at[0] = f; });
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n instanceof javafx.scene.control.TextField f && !inChart(f)) at[0] = f; });
             if (at[0] == null) throw new IllegalArgumentException("no box on the page");
             at[0].setText(words);
         });
+    }
+
+    /** Whether a box is a chart's own (UX23-C: a main chart's From and To), not the page's: the page's box is the first outside one. */
+    private static boolean inChart(Node n) {
+        for (Node p = n.getParent(); p != null; p = p.getParent()) if (p instanceof TimeChart) return true;
+        return false;
     }
 
     /** The hub's doors, in drawing order. */
