@@ -200,3 +200,34 @@ that cover its debt service by about 1.2 to 1.25. Where cheaper homes keep
 rents down, new blocks do not pencil out and are not built. Whether the
 game should ever reach that cover, and on what city, is HT1-H3's question.
 It may be Jerus's (★ below).
+
+## The calls
+
+1. **HoldersCheck's law restated** (taken by the orchestrator, check
+   reality). The old premise asked for a desk that no populated town keeps
+   quiet. The restated law is the real one, kept exact, and the
+   households-first mutant shows it red. Recommendation: keep.
+2. ★ **OrderDoorCheck under HT1-H3.** No city this batch could cause has a
+   lender that finances a Low-Rise. The model may be right: blocks do not
+   pencil out where cheaper homes hold rents down. But it means a landlord's
+   mortgage (HN1-A) is a path no played city takes. Jerus's question: should
+   a lender ever finance a block in a city like these, and if so, on what
+   rents? Recommendation: HT1-H3 first looks for a native city where one
+   does: a larger town, ground the landlords cannot get for Houses, and a
+   lower policy rate. Only if none is found does the question go to Jerus.
+   Never the hand-given take-home.
+3. **KeptCheck's capital minimum eased.** The regulator's dial is the
+   player's own (the bank rules pane), and easing it to give banks room for
+   the treasury's paper is what regulators do. Recommendation: keep. The
+   alternative, a fixture month searched for, is what broke when CRL2 added
+   two months.
+
+## For the manual
+
+Nothing player-facing changed. Two facts the manual may want, when it is
+next edited (not this batch's):
+- When the central bank buys, it takes the commercial bank's term paper
+  first, all of it, at the market's price, before any household's.
+- Easing the capital minimum on the bank rules pane gives the bank room to
+  bid for the city's paper at auction. With no room, a sale the other
+  bidders cannot fill to the smallest issue is refused.
