@@ -545,6 +545,12 @@ public class Game {
                     : m.getSupply() > 0 ? m.getLocalPrice() : m.netImportPrice();
             return Double.isFinite(v) ? v : g.worldImportPrice();
         });
+        // ...and the fuel DELIVERED (PFR1): the haul of a unit is its tonnes times Haulage's leg price of a received tonne, as the works are weighed
+        // (ProcessingSector's legs); the plants are a shipper on the haul's bill (Freight.haul()), so the planner and the merit order weigh it too.
+        servicesManager.getUtilitiesHandler().setFuelFreight(g -> {
+            Sectors all = getSectors();
+            return all == null || all.freight() == null ? 0 : g.tonnesPerUnit() * all.freight().haulage().legPrice().in(g);
+        });
         servicesManager.setExchangeRate(() -> getMarkets() == null ? 1 : getMarkets().getExchangeRate());
         servicesManager.setCalendarMonth(() -> CityCalendar.monthOfYear(getMonth()));
         // PW3: the wind's, the sun's and the river's month at the city's latitude (a generated world's has none: the US fleet's year),
@@ -6541,10 +6547,14 @@ public class Game {
      * servicesNet, inside the audit's window; each fuel from the world and the upkeep are told to the national accounts as imports.
      * The local fuel is a pool paying a pool (the treasury to its seller: Coal Mining, Refining, Wood Products), the sellers' sales
      * the draw booked.
+     *
+     * THE UTILITY'S FUEL ROW (PFR1): each draw's units, at home and abroad, are kept on the utility's row (UtilitiesHandler.FuelRow), which
+     * this empties first; Freight.haul() bills it beside the sectors' rows, so this runs just BEFORE chargeFreight().
      */
     private void buyPowerFuel() {
         UtilitiesHandler utility = servicesManager.getUtilitiesHandler();
         UtilitiesHandler.Book book = utility.getStruckBook();
+        utility.fuelRow().reset();
         double local = 0, imported = 0;
         java.util.Map<String, Double> byGood = new java.util.LinkedHashMap<>();
         // A city with no markets (a bare fixture) draws no fuel and pays the upkeep at par, the exchange rate the utility reads then (REV-PW1's lows, PW1-R).
@@ -6555,6 +6565,7 @@ public class Game {
             Good fuel = Good.byName(e.getKey());
             if (!(units > 0) || fuel == null || markets == null) continue;
             Markets.Draw d = markets.draw(fuel, null, Trade.CITY, units, getSectors());
+            utility.fuelRow().add(fuel, d.local(), d.imported());
             local += d.localCost();
             imported += d.importCost();
             byGood.merge(e.getKey(), d.importCost(), Double::sum);
@@ -15766,6 +15777,11 @@ public class Game {
         // it is an expense on one of them and revenue on the other.
         chargeBuildingMaintenance();
 
+        // The fuel the utility burned last month, bought from the market before the strike banks its sellers' ledgers (PW1; buyPowerFuel()), and
+        // here, just before the haul and not after it: the plants' fuel row is billed in the same haul as last month's cargo, at the shares in
+        // force while it moved, and no row crosses a save (PFR1).
+        buyPowerFuel();
+
         // ...and the freight bill on the month's trade, for exactly the same
         // reason: an expense on eleven sets of books and revenue on a twelfth.
         chargeFreight();
@@ -15789,9 +15805,6 @@ public class Game {
         double constructionWorkDone = construction.getRecognisedThisMonth();
         // ...and the equipment the builders were paid to fit to standing buildings since the last strike banked its ledger (R1b): capital too, on the builders' side, once.
         if (construction.getFittingThisMonth() != 0) constructionWorkDone += construction.getFittingThisMonth();
-
-        // The coal the utility burned last month, bought from the market before the strike banks its sellers' ledgers (PW1; buyPowerFuel()).
-        buyPowerFuel();
 
         /*
          * EVERY SECTOR'S STATEMENT, STRUCK AND BANKED, and the month's VAT

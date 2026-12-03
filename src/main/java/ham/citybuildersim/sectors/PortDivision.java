@@ -3,7 +3,7 @@ package ham.citybuildersim.sectors;
 import ham.citybuildersim.BuildingManager;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.Ports;
-import ham.citybuildersim.Sector;
+import ham.citybuildersim.Shipper;
 
 import java.util.Map;
 
@@ -200,7 +200,7 @@ public final class PortDivision {
      *
      * @param seaOf each sector's sea tonnes of the month by kind (Ports.Cargo order), in the order of the loop that summed them
      */
-    void billMonth(Map<Sector, double[]> seaOf, Ports ports) {
+    void billMonth(Map<? extends Shipper, double[]> seaOf, Ports ports) {
         java.util.Arrays.fill(tonnes, 0);
         java.util.Arrays.fill(billed, 0);
         java.util.Arrays.fill(dues, 0);
@@ -228,7 +228,7 @@ public final class PortDivision {
             if (!(billed[k] > 0) || !Double.isFinite(billed[k])) billed[k] = 0;
             if (!(dues[k] > 0) || !Double.isFinite(dues[k])) dues[k] = 0;
         }
-        for (Map.Entry<Sector, double[]> e : seaOf.entrySet()) {
+        for (Map.Entry<? extends Shipper, double[]> e : seaOf.entrySet()) {
             double bill = 0;
             for (int k = 0; k < KINDS; k++) bill += e.getValue()[k] * price[k];
             if (!(bill > 0) || !Double.isFinite(bill)) continue;

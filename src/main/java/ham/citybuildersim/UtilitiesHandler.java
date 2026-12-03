@@ -456,6 +456,9 @@ public class UtilitiesHandler {
         // ...and the fuel and the upkeep its plants burned abroad and at home (PW1), taken only when there is some, so a month without is struck as it was.
         double fuelBill = getFuelBill();
         if (fuelBill != 0) income -= fuelBill;
+        // ...and the freight the haul charged for that fuel (PFR1), taken only when there is some, so a month without is struck as it was.
+        double fuelFreight = getFuelFreight();
+        if (fuelFreight != 0) income -= fuelFreight;
         // ...and what the water's books paid it for the water works' power (PW1-W), taken only when there is some.
         return waterPowerPaid != 0 ? income + waterPowerPaid : income;
     }
@@ -524,6 +527,8 @@ public class UtilitiesHandler {
 
     /** Where the month's fuel price, the exchange rate and the calendar month come from; null for a bare fixture (the world's price, at par, no season). */
     private ToDoubleFunction<Good> fuelPriceSource;
+    /** What the haul of a unit of a fuel costs the plants, city money (PFR1); null: nothing. */
+    private ToDoubleFunction<Good> fuelFreightSource;
     private DoubleSupplier exchangeRateSource;
     private IntSupplier calendarMonth;
 
@@ -653,6 +658,77 @@ public class UtilitiesHandler {
     /** ...and the imported part good by good, for the Trade tab (Sectors.tradeByGood(); its sum is fuelImported). */
     private Map<String, Double> fuelImportedByGood = new LinkedHashMap<>();
 
+    /**
+     * THE PLANTS' FUEL AS A SHIPPER (PFR1; Shipper): the units the plants' fuel was bought at home and landed from abroad, good by good, in
+     * the month the haul bills, and the freight the haul charged for them, in city money, in total and by what it was billed as. Game.buyPowerFuel()
+     * resets it and fills it from each draw, just before the haul (Freight.haul(), which bills it beside the sectors' rows at the same shares),
+     * so the plants' coal from the city's own mine is hauled like any works' and no row crosses a save; only the freight paid is saved.
+     */
+    public static final class FuelRow implements Shipper {
+        private final double[] local = new double[Good.values().length], imported = new double[Good.values().length];
+        private double freight;
+        private final Map<String, Double> freightBy = new LinkedHashMap<>();
+
+        @Override public String key() { return Trade.CITY; }
+        @Override public double unitsBoughtLocal(Good g) { return g == null ? 0 : local[g.ordinal()]; }
+        @Override public double unitsImported(Good g) { return g == null ? 0 : imported[g.ordinal()]; }
+
+        /** The plants ship nothing abroad. */
+        @Override public double unitsExported(Good g) { return 0; }
+
+        /** The haul's bill for the plants' fuel: added to the freight paid and to the line it was billed as. */
+        @Override public void billForService(String supplier, String what, double amount) {
+            if (!(amount > 0) || !Double.isFinite(amount)) return;
+            freight += amount;
+            freightBy.merge(what == null ? "Services" : what, amount, Double::sum);
+        }
+
+        /** Empties the row for a new month: no units and no freight paid. */
+        public void reset() {
+            java.util.Arrays.fill(local, 0);
+            java.util.Arrays.fill(imported, 0);
+            freight = 0;
+            freightBy.clear();
+        }
+
+        /** One draw's units, bought at home and landed from abroad, added to the month's. */
+        public void add(Good g, double localUnits, double importedUnits) {
+            if (g == null) return;
+            if (localUnits > 0 && Double.isFinite(localUnits)) local[g.ordinal()] += localUnits;
+            if (importedUnits > 0 && Double.isFinite(importedUnits)) imported[g.ordinal()] += importedUnits;
+        }
+
+        /** The month's freight paid, in city money. */
+        public double freightPaid() { return freight; }
+
+        /** ...and by what it was billed as, in the order it was billed: a view, not a copy. */
+        public Map<String, Double> freightPaidBy() { return java.util.Collections.unmodifiableMap(freightBy); }
+
+        /** The freight a save carried, put back (a save from before PFR1 carried none: 0, what that build paid). */
+        void restoreFreight(double paid, Map<String, Double> by) {
+            freight = Double.isFinite(paid) && paid > 0 ? paid : 0;
+            freightBy.clear();
+            if (by != null) {
+                for (Map.Entry<String, Double> e : by.entrySet()) {
+                    Double v = e.getValue();
+                    if (e.getKey() != null && v != null && Double.isFinite(v) && v > 0) freightBy.put(e.getKey(), v);
+                }
+            }
+        }
+
+        /** A change of unit: the freight paid in the new money. */
+        void scale(double scale) {
+            freight *= scale;
+            freightBy.replaceAll((k, v) -> v * scale);
+        }
+    }
+
+    /** The plants' fuel row the freight bills (above). */
+    private final FuelRow fuelRow = new FuelRow();
+
+    /** The plants' fuel row: reset and filled by Game.buyPowerFuel(), billed by Freight.haul(). */
+    public FuelRow fuelRow() { return fuelRow; }
+
     /** The power plants standing and how many of each. */
     public void setPlants(Map<BuildingsTemplate, Long> standing) {
         this.plants = standing == null ? null : new LinkedHashMap<>(standing);
@@ -660,6 +736,12 @@ public class UtilitiesHandler {
 
     /** The city's price of a unit of a fuel; null: the world's price (which already carries PriceLevel.FACTOR). */
     public void setFuelPrice(ToDoubleFunction<Good> cityPrice) { this.fuelPriceSource = cityPrice; }
+
+    /**
+     * What the haul of a unit of a fuel costs the plants, city money: a unit's tonnes times Haulage's leg price of a received tonne, as the works are
+     * weighed (ProcessingSector's legs); null: nothing (a bare fixture). The merit order and the planner price the fuel delivered (PFR1).
+     */
+    public void setFuelFreight(ToDoubleFunction<Good> freight) { this.fuelFreightSource = freight; }
 
     /** City money per world thousand of the founding's dollars (Markets.getExchangeRate(): city money a dollar times the world's price level, the D$ the goods are struck at); null: 1, at par. */
     public void setExchangeRate(DoubleSupplier rate) { this.exchangeRateSource = rate; }
@@ -699,6 +781,13 @@ public class UtilitiesHandler {
 
     private double fuelPrice(Good g) {
         return fuelPriceSource != null ? fuelPriceSource.applyAsDouble(g) : g.worldImportPrice();
+    }
+
+    /** What the haul of a unit of a fuel costs the plants, city money (setFuelFreight()); 0 for no source, and for a figure not finite or below zero. */
+    private double fuelFreight(Good g) {
+        if (fuelFreightSource == null || g == null) return 0;
+        double v = fuelFreightSource.applyAsDouble(g);
+        return Double.isFinite(v) && v > 0 ? v : 0;
     }
 
     private double exchangeRate() {
@@ -924,6 +1013,12 @@ public class UtilitiesHandler {
     public double getFuelImported() { return fuelImported; }
     public double getUpkeepPaid() { return upkeepPaid; }
     public double getFuelBill() { return fuelLocal + fuelImported + upkeepPaid; }
+
+    /** The freight the haul charged for the plants' fuel this month (PFR1), in city money: taken off the electricity income beside the fuel bill. */
+    public double getFuelFreight() { return fuelRow.freightPaid(); }
+
+    /** ...and by what it was billed as (the railway's, Haulage's, the ports'), in the order it was billed. */
+    public Map<String, Double> getFuelFreightBy() { return fuelRow.freightPaidBy(); }
     public int getPaidDispatchMonth() { return paidDispatchMonth; }
     public int getFuelPaidMonth() { return fuelPaidMonth; }
 
@@ -932,6 +1027,9 @@ public class UtilitiesHandler {
         public Book struck;
         public double fuelLocal, fuelImported, upkeepPaid;
         public Map<String, Double> fuelImportedByGood;
+        /** The freight the haul charged the plants' fuel this month, in city money, and by what it was billed as (PFR1); absent in a save from before it: 0, what that build paid. */
+        public double fuelFreight;
+        public Map<String, Double> fuelFreightBy;
         public int paidDispatchMonth = -1;
         public int fuelPaidMonth = -1;
         /** The completed closing dispatch, still awaiting the next strike; optional in older saves. */
@@ -952,6 +1050,8 @@ public class UtilitiesHandler {
         s.struck = struck.copy();
         s.fuelLocal = fuelLocal; s.fuelImported = fuelImported; s.upkeepPaid = upkeepPaid;
         s.fuelImportedByGood = new LinkedHashMap<>(fuelImportedByGood);
+        s.fuelFreight = fuelRow.freightPaid();
+        s.fuelFreightBy = new LinkedHashMap<>(fuelRow.freightPaidBy());
         s.paidDispatchMonth = paidDispatchMonth;
         s.fuelPaidMonth = fuelPaidMonth;
         s.pendingMonth = latest.copy(); s.pendingDispatch = latestRecord;
@@ -1017,9 +1117,11 @@ public class UtilitiesHandler {
         waterPowerPaid = s == null ? 0 : s.waterPowerPaid;
         // ...and the share the saved month offered its grid posts at, before the load's rebuild counts them (ASH1); every post in a save from before it.
         wiresShare = s == null || !(s.wiresShare >= 0 && s.wiresShare <= 1) ? 1 : s.wiresShare;
-        if (s == null) { fuelLocal = fuelImported = upkeepPaid = 0; paidDispatchMonth = fuelPaidMonth = -1; return; }
+        if (s == null) { fuelLocal = fuelImported = upkeepPaid = 0; fuelRow.reset(); paidDispatchMonth = fuelPaidMonth = -1; return; }
         pricePerWaterUnit = s.waterTariff;
         setFuelPaid(s.fuelLocal, s.fuelImported, s.upkeepPaid, s.fuelImportedByGood);
+        fuelRow.reset();
+        fuelRow.restoreFreight(s.fuelFreight, s.fuelFreightBy);
         paidDispatchMonth = s.paidDispatchMonth;
         fuelPaidMonth = s.fuelPaidMonth;
     }
@@ -1161,15 +1263,18 @@ public class UtilitiesHandler {
         return PowerDispatch.Row.fuelled(t.getName(), kw, 0, null, 0, 0);
     }
 
-    /** What a kWh a plant runs costs this month, city money: a fuelled row's marginalOf(), a station's variable upkeep at the exchange rate (its water is free), a wind or solar farm's nothing. */
+    /** What a kWh a plant runs costs this month, city money: a fuelled row's marginalOf() (its fuel delivered), a station's variable upkeep at the exchange rate (its water is free), a wind or solar farm's nothing. */
     public double runningPerKwh(BuildingsTemplate t) {
         return t.isHydro() ? t.getVariableUpkeep() / 1e6 * PriceLevel.FACTOR * exchangeRate() : marginalOf(t);
     }
 
-    /** What a kWh of a fuelled plant costs to run this month, city money: its fuel at the city's price and its variable upkeep at the exchange rate; 0 for a row that burns nothing. */
+    /**
+     * What a kWh of a fuelled plant costs to run this month, city money: its fuel DELIVERED (the city's price at the mine and the haul, as the EIA
+     * prices a plant's fuel: setFuelPrice(), setFuelFreight()) and its variable upkeep at the exchange rate; 0 for a row that burns nothing.
+     */
     public double marginalOf(BuildingsTemplate t) {
         double perKwh = t.fuelPerKwh(), upkeep = t.getVariableUpkeep() / 1e6 * PriceLevel.FACTOR;
-        return perKwh > 0 ? fuelPrice(t.getFuel()) * perKwh + upkeep * exchangeRate() : 0;
+        return perKwh > 0 ? (fuelPrice(t.getFuel()) + fuelFreight(t.getFuel())) * perKwh + upkeep * exchangeRate() : 0;
     }
 
     /**
@@ -1482,6 +1587,7 @@ public class UtilitiesHandler {
         fuelLocal    *= scale;
         fuelImported *= scale;
         upkeepPaid   *= scale;
+        fuelRow.scale(scale);
         waterPowerPaid *= scale;
         pricePerWaterUnit *= scale;
         billedElectricityRevenue *= scale;

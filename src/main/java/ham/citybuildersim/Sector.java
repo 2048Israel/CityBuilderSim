@@ -77,7 +77,7 @@ import java.util.Set;
  * pool-to-pool move inside one MoneyAudit window. The "cheque in the post"
  * pool the food trade needed is gone with the lag that needed it.
  */
-public abstract class Sector {
+public abstract class Sector implements Shipper {
 
     /* ===================================================================
        IDENTITY AND DECLARATION

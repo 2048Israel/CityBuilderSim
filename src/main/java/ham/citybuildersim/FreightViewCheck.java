@@ -113,6 +113,11 @@ public class FreightViewCheck {
         return Math.abs(a - b) <= CENT;
     }
 
+    /** What the haul billed the power plants' fuel under one name this month (PFR1): the utility is a shipper beside the sectors, the fuel row's lines. */
+    static double plantsLine(Game g, String what) {
+        return g.getServicesManager().getUtilitiesHandler().getFuelFreightBy().getOrDefault(what, 0.0);
+    }
+
     /** The kinds of cargo a berth handles: Ports.Cargo's count. */
     static final int K = Ports.Cargo.values().length;
 
@@ -325,10 +330,15 @@ public class FreightViewCheck {
         assertTrue("the model keeps no floor for Haulage (its running cost is a local of the reprice): the view says none", q.floor().isEmpty());
         double lines = 0;
         for (Sector s : g.getSectors().all()) if (s != fr) lines += s.otherInputParts().getOrDefault(Haulage.BILLED_AS, 0.0);
+        // ...and the power plants' (PFR1): the utility's fuel is billed its legs in the same haul, a shipper with no sector, so its line is a part of the bill.
+        double plantsLine = plantsLine(g, Haulage.BILLED_AS);
+        lines += plantsLine;
         double shippers = 0;
         for (Shipper s : v.shippers()) shippers += s.haulage();
         report("the shippers' Haulage lines are the bill, to the cent", toTheCent(lines, h.getBill()) && toTheCent(shippers, h.getBill()),
-                String.format("lines %.6f, shippers %.6f, bill %.6f", lines, shippers, h.getBill()));
+                String.format("lines %.6f (the plants' %.6f), shippers %.6f, bill %.6f", lines, plantsLine, shippers, h.getBill()));
+        report("...and the power plants' part of the lines is there (PFR1): the utility was billed a Haulage line, a part of the bill",
+                plantsLine > 0 && plantsLine < h.getBill(), String.format("%.6f of %.6f", plantsLine, h.getBill()));
     }
 
     /* ================================================================
@@ -367,10 +377,15 @@ public class FreightViewCheck {
                 String.format("%.1f%% of the lorry rate, floor %.0f%%", 100 * q.quote(), 100 * Freight.RAIL_FLOOR));
         double lines = 0;
         for (Sector s : g.getSectors().all()) if (s != fr) lines += s.otherInputParts().getOrDefault(FreightView.RAIL_BILLED_AS, 0.0);
+        // ...and the power plants' (PFR1): the railway bills their fuel's railed part on the same line.
+        double plantsLine = plantsLine(g, FreightView.RAIL_BILLED_AS);
+        lines += plantsLine;
         double shippers = 0;
         for (Shipper s : v.shippers()) shippers += s.rail();
         report("the shippers' Rail freight lines are the railway's bill, to the cent", toTheCent(lines, fr.getHaulageBilled()) && toTheCent(shippers, fr.getHaulageBilled()),
-                String.format("lines %.6f, shippers %.6f, bill %.6f", lines, shippers, fr.getHaulageBilled()));
+                String.format("lines %.6f (the plants' %.6f), shippers %.6f, bill %.6f", lines, plantsLine, shippers, fr.getHaulageBilled()));
+        report("...and the power plants' part of the lines is there (PFR1): the utility was billed a Rail freight line, a part of the railway's bill",
+                plantsLine > 0 && plantsLine < fr.getHaulageBilled(), String.format("%.6f of %.6f", plantsLine, fr.getHaulageBilled()));
     }
 
     /* ================================================================
@@ -450,6 +465,10 @@ public class FreightViewCheck {
         for (Shipper s : v.shippers()) shippers += s.handling();
         report("the shippers' Port handling lines are the handling billed, to the cent", toTheCent(shippers, pd.getHandlingBilled()),
                 String.format("shippers %.6f, billed %.6f", shippers, pd.getHandlingBilled()));
+        // The view's shippers are the sectors' (FreightView.shippers()); the power plants' fuel is billed handling too (PFR1), a part of what the division billed.
+        double plantsLine = plantsLine(g, PortDivision.BILLED_AS);
+        report("...and the power plants' part of the handling is there (PFR1): the utility was billed a Port handling line, a part of what the division billed",
+                plantsLine > 0 && plantsLine < pd.getHandlingBilled(), String.format("%.6f of %.6f", plantsLine, pd.getHandlingBilled()));
     }
 
     static double sum(double[] a) {
@@ -545,6 +564,29 @@ public class FreightViewCheck {
         }
         report(when + "fixture: trucks, sidings and ships all moved the sectors' tonnes",
                 sectorsMoved >= 2 && truck > 0 && siding > 0 && sea > 0 && rail > 0, String.format("%d sectors moved; truck %,.0f t, siding %,.0f t, rail %,.0f t, sea %,.0f t", sectorsMoved, truck, siding, rail, sea));
+        // ...AND THE POWER PLANTS' FUEL (PFR1): a shipper with no sector and so no strip (FreightView.tonnesOf() is a sector's), but Haulage tallies its moves
+        // under Trade.CITY and the haul bills its lines to the utility: the part of each total the sectors' strips do not hold.
+        double plantsTruck = 0, plantsBill = 0;
+        for (Haulage.Move m : h.movesOf(Trade.CITY)) {
+            rail += m.rail();
+            sea += m.sea();
+            crossed += m.rail() + m.sea() + m.lorry();
+            truck += m.truck();
+            siding += m.siding();
+            yard += m.yard();
+            plantsTruck += m.truck();
+            if (m.way() == Haulage.Way.LANDED) in += m.truck();
+            else if (m.way() == Haulage.Way.SHIPPED) out += m.truck();
+            else { home += m.truck(); homeSiding += m.siding(); }
+        }
+        double plantsHaulage = plantsLine(g, Haulage.BILLED_AS), plantsRail = plantsLine(g, FreightView.RAIL_BILLED_AS), plantsHandling = plantsLine(g, PortDivision.BILLED_AS);
+        haulageBill += plantsHaulage;
+        railBill += plantsRail;
+        handlingBill += plantsHandling;
+        plantsBill = plantsHaulage + plantsRail + plantsHandling;
+        bill += plantsBill;
+        report(when + "fixture: the power plants' fuel moved tonnes by truck and was billed, the part of every total below that the sectors' strips do not hold (PFR1)",
+                plantsTruck > 0 && plantsBill > 0 && plantsHaulage > 0, String.format("%,.3f t by truck, billed haulage %.6f + rail %.6f + handling %.6f", plantsTruck, plantsHaulage, plantsRail, plantsHandling));
         report(when + "on every line that crossed, the rail, sea and lorry tonnes are its tonnes", linesAdd, where);
         report(when + "on every BULK line, the truck, siding and yard tonnes are its tonnes", bulkAdd, where);
         assertTrue(when + "a home line has no long haul; a GOODS line has no city leg (its leg is the sector's vans')", homeNoLong && vansNoCity);

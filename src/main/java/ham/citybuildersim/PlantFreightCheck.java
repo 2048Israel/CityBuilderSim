@@ -1,0 +1,338 @@
+package ham.citybuildersim;
+
+import ham.citybuildersim.sectors.Freight;
+import ham.citybuildersim.sectors.Haulage;
+import ham.citybuildersim.sectors.PortDivision;
+
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * The power plants' fuel pays its freight, through the game's own month (PFR1, 2026-12-02): the coal and oil the utility burns were drawn
+ * from the market with no buyer's row (Game.buyPowerFuel()), so no haul was paid, carried or counted in the fleet's need for them, and the
+ * planner priced the plants' coal at the mine. REV-PW1's low, left by PW1-R.
+ *
+ * THE TIMING, which every section reads by. The fuel of month t-1's dispatch is drawn at the top of month t, in the same breath as the
+ * haul of month t-1's cargo (Game.startOfMonthUpdate(): buyPowerFuel() just before chargeFreight()), so the plants' fuel is billed at the
+ * shares in force while it moved, in the same haul as the works' cargo, and no row crosses a save. A harness reads the sectors' rows and
+ * the shares BEFORE the month that bills them runs, and Haulage's figures and the statements after it.
+ *
+ * What this has to prove:
+ *   1. THE PLANTS' COAL FROM THE CITY'S OWN MINE IS HAULED: in a city that burns coal from its own mine and has no works buying coal,
+ *      the legs the haul bills exceed the sectors' own by the plants' legs (the plants' row, at the shares in force), the row holds what
+ *      the market drew for the city, and the utility pays a freight bill.
+ *   2. THE HAUL IS PAID TO THE CENT: the utility's freight is the Haulage, rail and port lines its row was billed, it is what Freight
+ *      booked from the plants (its bills less the sectors' lines), the utility's income falls by exactly it, and the money audit closes.
+ *   3. THE FLEET COUNTS THE PLANTS: the need holds the plants' fuel burned in the month last struck at the leg a received tonne weighs,
+ *      the deal holds a share for them, and the mine's coal sold to the plants is no longer counted as exported.
+ *   4. THE PLANNER PRICES THE FUEL DELIVERED: a plant's marginal cost a kWh, the merit order's and the planner's year, is the fuel at the city's price and the
+ *      haul of a unit of it (Haulage's leg price of a received tonne x the unit's tonnes), so the year the plants run is dearer by it.
+ *   5. COAL BOUGHT ABROAD TOO IS HAULED: a month the mine held half of what the book burns, the row holds both parts and the haul bills both.
+ *
+ * Every expected figure is the model's own constant or getter; the fixture is PowerPriceCheck's coal town (the plants burn the coal of
+ * the city's own mine, and no works buys coal), and it CAUSES its condition: the harness asserts the plants bought coal at home before
+ * a section reads a figure.
+ */
+public class PlantFreightCheck {
+
+    static int fails = 0, checks = 0, sectionStart = 0;
+
+    /** The most months a town is played past its warm-up while it waits for the plants to buy coal at home, before the fixture is called wrong. */
+    static final int MONTHS_TO_COAL = 24;
+
+    /** How near two money figures that are one sum two ways must be, of the larger. */
+    static final double TO_THE_CENT = 1e-9;
+
+    static void check(String label, boolean ok, String detail) {
+        System.out.println((ok ? "  ok   " : "  FAIL ") + label + (detail == null || detail.isEmpty() ? "" : " - " + detail));
+        checks++;
+        if (!ok) fails++;
+    }
+
+    static void check(String label, boolean ok) { check(label, ok, null); }
+
+    /** Whether two figures agree to tol of the larger. */
+    static boolean near(double a, double b, double tol) {
+        return a == b || Math.abs(a - b) <= tol * Math.max(Math.abs(a), Math.abs(b));
+    }
+
+    static String f(double v) { return String.format("%.9g", v); }
+
+    static void section(String title) {
+        System.out.println("\n--- " + title + " ---");
+        sectionStart = checks;
+    }
+
+    static void sectionEnd() {
+        System.out.println("  (" + (checks - sectionStart) + " checks)");
+    }
+
+    /* =====================================================================
+       THE FIXTURE
+       ===================================================================== */
+
+    /** One month run: what stood before the haul billed it, and what Haulage and the statements held after. */
+    static final class Month {
+        /** PowerPriceCheck's step: the book the fuel was struck from, the units drawn at home and abroad. */
+        PowerPriceCheck.Step step;
+        /** Before: the shares in force while the cargo moved, by good, and the city's own bulk's. */
+        final double[] rail = new double[Good.values().length], sea = new double[Good.values().length];
+        double home, quay;
+        /** Before: the sectors' own legs at those shares, summed over Haulage.legTonnes(); the coal the sectors' rows hold bought at home and shipped. */
+        double sectorsLegs, sectorsCoalHome, sectorsCoalExported;
+        /** After: the plants' row's legs at those shares (Haulage.legTonnes() of the row), and the units it holds. */
+        double plantsLegs, rowLocal, rowImported;
+        /** After: Haulage's tonnes billed, carried and need, the need the sectors' own nameplates make, and the part of it that is the plants'. */
+        double tonnes, carried, need, sectorsNeed, plantsNeed;
+        /** After: the utility's freight paid, and by what it was billed as. */
+        double freight;
+        Map<String, Double> freightBy;
+    }
+
+    /** The sectors' own city-leg tonnes of the rows they hold now, at the month's shares: what the haul of the next month bills them, the plants apart. */
+    static double sectorsLegs(Game g, Month m) {
+        Freight fr = g.getSectors().freight();
+        double legs = 0;
+        for (Sector s : g.getSectors().all()) {
+            if (s == fr) continue;
+            for (Good good : Good.values()) legs += Haulage.legTonnes(s, good, m.rail[good.ordinal()], m.sea[good.ordinal()], m.home, m.quay);
+        }
+        return legs;
+    }
+
+    /** Runs one month of a city, reading the sectors' rows and the shares before it and Haulage and the utility after. */
+    static Month month(PowerPriceCheck.City c) {
+        Game g = c.g;
+        Freight fr = g.getSectors().freight();
+        Haulage h = fr.haulage();
+        Month m = new Month();
+        for (Good good : Good.values()) {
+            m.rail[good.ordinal()] = fr.railShareInForce(good);
+            m.sea[good.ordinal()] = fr.seaShareInForce(good);
+        }
+        m.home = fr.getHomeShare();
+        m.quay = fr.getQuayShare();
+        m.sectorsLegs = sectorsLegs(g, m);
+        for (Sector s : g.getSectors().all()) {
+            m.sectorsCoalHome += s.unitsBoughtLocal(Good.THERMAL_COAL);
+            m.sectorsCoalExported += s.unitsExported(Good.THERMAL_COAL);
+        }
+        m.step = PowerPriceCheck.run(c);
+        UtilitiesHandler.FuelRow row = c.u.fuelRow();
+        for (Good good : Good.values()) m.plantsLegs += Haulage.legTonnes(row, good, m.rail[good.ordinal()], m.sea[good.ordinal()], m.home, m.quay);
+        m.rowLocal = row.unitsBoughtLocal(Good.THERMAL_COAL);
+        m.rowImported = row.unitsImported(Good.THERMAL_COAL);
+        m.tonnes = h.getTonnes();
+        m.carried = h.getCarried();
+        m.need = h.getNeed();
+        m.plantsNeed = h.plantsNeed();
+        for (Sector s : g.getSectors().all()) m.sectorsNeed += h.nameplateNeed(s);
+        m.freight = c.u.getFuelFreight();
+        m.freightBy = new LinkedHashMap<>(c.u.getFuelFreightBy());
+        return m;
+    }
+
+    /** The coal town played until the plants have bought coal at home: the warm-up, then months until a month's draw was bought of the mine. */
+    static PowerPriceCheck.City town() {
+        PowerPriceCheck.City c = PowerPriceCheck.town("pfr1", true, 0);
+        PowerPriceCheck.play(c, PowerPriceCheck.WARM);
+        for (int i = 0; i < MONTHS_TO_COAL && c.last().localUnits <= 0; i++) PowerPriceCheck.run(c);
+        return c;
+    }
+
+    /** What the sectors' statements were billed under one name this month, summed over every sector but Freight. */
+    static double sectorsLines(Game g, String what) {
+        Freight fr = g.getSectors().freight();
+        double total = 0;
+        for (Sector s : g.getSectors().all()) if (s != fr) total += s.otherInputParts().getOrDefault(what, 0.0);
+        return total;
+    }
+
+    /* =====================================================================
+       MAIN
+       ===================================================================== */
+
+    public static void main(String[] args) throws Exception {
+        Locale.setDefault(Locale.CANADA);
+        System.out.println("=== PlantFreightCheck: the power plants' fuel pays its freight, through the game's own month (PFR1) ===");
+        PowerPriceCheck.City c = town();
+        Month m = month(c);
+        hauled(c, m);
+        paid(c, m);
+        counted(c, m);
+        delivered(c);
+        both(c);
+        int red = fails + PowerPriceCheck.fails;
+        System.out.println(red == 0 ? "PlantFreightCheck: all ok (" + checks + " checks)" : "PlantFreightCheck: " + red + " FAILED of " + checks);
+        System.exit(red);
+    }
+
+    /* ---------- 1 ---------- */
+
+    static void hauled(PowerPriceCheck.City c, Month m) {
+        section("1. the plants' coal from the city's own mine is hauled");
+        PowerPriceCheck.Step st = m.step;
+        double tpu = Good.THERMAL_COAL.tonnesPerUnit();
+        double burned = st.book.fuel.getOrDefault("THERMAL_COAL", 0.0);
+        System.out.printf("   month %d: plants' coal %.3f units burned (%.3f t), drawn %.3f at home + %.3f abroad; Haulage billed %.3f t, carried %.3f t; need %.3f t "
+                        + "(the sectors' own nameplates %.3f t); the legs without the plants %.3f t, the plants' legs %.3f t; the utility paid %s freight%n",
+                st.month, burned, burned * tpu, st.localUnits, st.importedUnits, m.tonnes, m.carried, m.need, m.sectorsNeed, m.sectorsLegs, m.plantsLegs, f(m.freight));
+        check("fixture: the plants burned coal and bought it of the city's own mine", burned > 0 && st.localUnits > 0, f(st.localUnits) + " units at home");
+        check("fixture: no works buys coal at home", m.sectorsCoalHome == 0, f(m.sectorsCoalHome) + " units");
+        check("fixture: the sectors' own legs are a month's cargo the haul billed", m.sectorsLegs > 0 && m.tonnes > 0, f(m.sectorsLegs) + " t of " + f(m.tonnes) + " t");
+        check("the plants' row holds what the market drew for the city, at home and abroad", near(m.rowLocal, st.localUnits, 1e-12) && near(m.rowImported, st.importedUnits, 1e-12),
+                f(m.rowLocal) + " + " + f(m.rowImported) + " against " + f(st.localUnits) + " + " + f(st.importedUnits));
+        check("the plants' legs are positive and no more than the coal's tonnes", m.plantsLegs > 0 && m.plantsLegs <= (st.localUnits + st.importedUnits) * tpu * (1 + 1e-9),
+                f(m.plantsLegs) + " t of " + f((st.localUnits + st.importedUnits) * tpu) + " t");
+        check("the haul billed the plants' coal: the legs it billed are the sectors' own plus the plants' legs, to 1e-9", near(m.tonnes, m.sectorsLegs + m.plantsLegs, 1e-9),
+                f(m.tonnes) + " t against " + f(m.sectorsLegs) + " + " + f(m.plantsLegs));
+        check("the utility paid a freight bill for it", m.freight > 0, f(m.freight));
+        sectionEnd();
+    }
+
+    /* ---------- 2 ---------- */
+
+    static void paid(PowerPriceCheck.City c, Month m) {
+        section("2. the haul is paid to the cent");
+        Game g = c.g;
+        UtilitiesHandler u = c.u;
+        Freight fr = g.getSectors().freight();
+        Haulage h = fr.haulage();
+        double haulage = m.freightBy.getOrDefault(Haulage.BILLED_AS, 0.0);
+        double rail = m.freightBy.getOrDefault("Rail freight", 0.0);
+        double ports = m.freightBy.getOrDefault(PortDivision.BILLED_AS, 0.0);
+        double lines = haulage + rail + ports;
+        double fromHaulage = h.getBill() - sectorsLines(g, Haulage.BILLED_AS);
+        double fromRail = fr.getHaulageBilled() - sectorsLines(g, "Rail freight");
+        double fromPorts = fr.portDivision().getHandlingBilled() - sectorsLines(g, PortDivision.BILLED_AS);
+        System.out.printf("   freight paid %s = Haulage %s + rail %s + ports %s; Freight booked %s + %s + %s beyond the sectors' lines; the lines billed: %s%n",
+                f(m.freight), f(haulage), f(rail), f(ports), f(fromHaulage), f(fromRail), f(fromPorts), m.freightBy);
+        check("fixture: Haulage carried the plants' coal and billed it a line", haulage > 0, f(haulage));
+        check("the utility's freight paid is the Haulage, rail and port lines its row was billed, to 1e-9", near(m.freight, lines, TO_THE_CENT), f(m.freight) + " against " + f(lines));
+        check("...and nothing else was billed it: every line is one of the three", near(m.freight, haulage + rail + ports, TO_THE_CENT) && m.freightBy.size() <= 3, m.freightBy + "");
+        check("Haulage's bill less the sectors' Haulage lines is the plants' Haulage line, to 1e-9", near(fromHaulage, haulage, TO_THE_CENT), f(fromHaulage) + " against " + f(haulage));
+        check("the railway's bill less the sectors' Rail freight lines is the plants' rail line, to 1e-9",
+                near(fromRail, rail, TO_THE_CENT) || Math.abs(fromRail - rail) <= TO_THE_CENT * Math.max(1, fr.getHaulageBilled()), f(fromRail) + " against " + f(rail));
+        check("the ports' handling less the sectors' lines is the plants' port line, to 1e-9",
+                near(fromPorts, ports, TO_THE_CENT) || Math.abs(fromPorts - ports) <= TO_THE_CENT * Math.max(1, fr.portDivision().getHandlingBilled()), f(fromPorts) + " against " + f(ports));
+        check("Freight's other revenue is every shipper's lines, the plants' beside the sectors': the freight the plants paid is in it, to 1e-9",
+                fr.statement().otherRevenue >= m.freight * (1 - TO_THE_CENT)
+                        && near(fr.statement().otherRevenue, sectorsLines(g, Haulage.BILLED_AS) + sectorsLines(g, "Rail freight") + m.freight + sectorsLines(g, PortDivision.BILLED_AS), TO_THE_CENT),
+                f(fr.statement().otherRevenue) + " against the sectors' " + f(sectorsLines(g, Haulage.BILLED_AS) + sectorsLines(g, "Rail freight")) + " + " + f(m.freight));
+
+        // The utility's income, with and without the freight: the same month, the row's freight taken off the handler and put back.
+        Map<String, Double> by = new LinkedHashMap<>(u.getFuelFreightBy());
+        double paid = u.getFuelFreight(), income = u.getElectricityIncome(), net = g.getServicesManager().getServiceNetIncome();
+        u.fuelRow().reset();
+        double incomeWithout = u.getElectricityIncome(), netWithout = g.getServicesManager().getServiceNetIncome();
+        u.fuelRow().restoreFreight(paid, by);
+        check("the electricity income falls by exactly the freight paid, against the same month without it, to 1e-9",
+                paid > 0 && near(incomeWithout - income, paid, TO_THE_CENT), f(incomeWithout - income) + " against " + f(paid));
+        check("...and the services' net the treasury takes falls by it too", near(netWithout - net, paid, TO_THE_CENT), f(netWithout - net) + " against " + f(paid));
+        check("the handler's freight is what it was before the comparison", u.getFuelFreight() == paid && u.getFuelFreightBy().equals(by) && u.getElectricityIncome() == income);
+
+        MoneyAudit.Result r = m.step.audit;
+        check("the audit notes the plants' freight: its \"chk - utilities Freight\" line is the freight paid, to 1e-9", near(r.figure("chk - utilities Freight"), paid, TO_THE_CENT),
+                f(r.figure("chk - utilities Freight")) + " against " + f(paid));
+        int open = 0;
+        double worst = 0;
+        for (int i = 0; i < PowerPriceCheck.audits.size(); i++) {
+            MoneyAudit.Result a = PowerPriceCheck.audits.get(i);
+            if (Math.abs(a.residual) > MoneyAudit.tolerance(a.moved())) {
+                open++;
+                System.out.println("  open: " + PowerPriceCheck.auditCities.get(i) + " " + a);
+            }
+            worst = Math.max(worst, Math.abs(a.residual));
+        }
+        check("the money audit closes in every month of the fixture (" + PowerPriceCheck.audits.size() + " months), the freight's month among them",
+                open == 0 && Math.abs(r.residual) <= MoneyAudit.tolerance(r.moved()), open + " months open; worst residual " + f(worst) + ", this month's " + f(r.residual));
+        sectionEnd();
+    }
+
+    /* ---------- 3 ---------- */
+
+    static void counted(PowerPriceCheck.City c, Month m) {
+        section("3. the fleet counts the plants");
+        Game g = c.g;
+        Freight fr = g.getSectors().freight();
+        Haulage h = fr.haulage();
+        Haulage.LegPrice price = h.legPrice();
+        double q = h.getSteadyQuote();
+        // A city with no railway and no berth has no relief on a received tonne: the leg's weight is the truck's, whole.
+        check("fixture: no railed home tonne and no quay share, so a received tonne's leg is the leg price over the quote (the railed part of it nothing)",
+                fr.getHomeShare() == 0 && fr.getQuayShare() == 0 && q > 0, "home " + fr.getHomeShare() + ", quay " + fr.getQuayShare() + ", quote " + f(q));
+        double want = 0;
+        for (Map.Entry<String, Double> e : m.step.book.fuel.entrySet()) {
+            Good good = Good.byName(e.getKey());
+            if (good == null || good.traffic() != Traffic.BULK || !(e.getValue() > 0)) continue;
+            want += e.getValue() * good.tonnesPerUnit() * price.in(good) / q;
+        }
+        System.out.printf("   need %.3f t = the sectors' %.3f t + the plants' %.3f t (the fuel burned %s at the leg price over the quote: %.3f t); standing %.3f t, share dealt %s%n",
+                m.need, m.sectorsNeed, m.plantsNeed, m.step.book.fuel, want, h.getStanding(Trade.CITY), h.sectorShares().get(Trade.CITY));
+        check("the need holds the plants' legs: the need less the sectors' own nameplates is plantsNeed(), positive, to 1e-9",
+                m.plantsNeed > 0 && near(m.need - m.sectorsNeed, m.plantsNeed, TO_THE_CENT), f(m.need - m.sectorsNeed) + " against " + f(m.plantsNeed));
+        check("plantsNeed() is the fuel the struck book burned at its tonnes a unit and the leg a received tonne weighs, to 1e-9", near(m.plantsNeed, want, TO_THE_CENT),
+                f(m.plantsNeed) + " against " + f(want));
+        check("the deal holds a share for the plants under Trade.CITY, and the tonnes it was dealt are its share of the need", h.sectorShares().containsKey(Trade.CITY)
+                && near(h.getStanding(Trade.CITY), h.sectorShares().get(Trade.CITY) * m.plantsNeed, TO_THE_CENT), f(h.getStanding(Trade.CITY)) + " dealt");
+        // The coal's export share struck at the haul is the units shipped over those and the units bought at home (Haulage.strikeTrade()); a made tonne's leg weighs it, with no railway and no berth.
+        double shipped = m.sectorsCoalExported, boughtHome = m.sectorsCoalHome + m.rowLocal, exportShare = shipped / (shipped + boughtHome);
+        check("fixture: the mine ships coal abroad beside what the plants buy of it, so the coal's export share is a share, and the plants' coal is a part of what it did not ship",
+                shipped > 0 && m.rowLocal > 0 && exportShare < 1, f(shipped) + " units shipped, " + f(boughtHome) + " bought at home");
+        check("the mine's coal sold to the plants is no longer counted as exported: the export share struck at the haul counts it among the units bought at home, to 1e-9",
+                near(price.out(Good.THERMAL_COAL) / q, exportShare, TO_THE_CENT), f(price.out(Good.THERMAL_COAL) / q) + " against " + f(exportShare) + " (all of it shipped, 1, before)");
+        sectionEnd();
+    }
+
+    /* ---------- 4 ---------- */
+
+    static void delivered(PowerPriceCheck.City c) {
+        section("4. the planner prices the plants' fuel delivered");
+        Game g = c.g;
+        UtilitiesHandler u = c.u;
+        Haulage h = g.getSectors().freight().haulage();
+        BuildingsTemplate coal = g.getBuildingManager().getTemplateByName("Coal Power Plant");
+        Good fuel = Good.THERMAL_COAL;
+        // The haul of a unit of coal: its tonnes at Haulage's leg price of a received tonne, as the works are weighed (ProcessingSector's legs).
+        double haul = fuel.tonnesPerUnit() * h.legPrice().in(fuel);
+        double perKwh = coal.fuelPerKwh();
+        // The city's own freight source (Game's wiring) first, then none, then put back: the only difference between the two reads is the source.
+        double with = u.marginalOf(coal), yearWith = u.yearRunning(Map.of());
+        u.setFuelFreight(null);
+        double without = u.marginalOf(coal), yearWithout = u.yearRunning(Map.of());
+        u.setFuelFreight(good -> good.tonnesPerUnit() * g.getSectors().freight().haulage().legPrice().in(good));
+        double back = u.marginalOf(coal), yearBack = u.yearRunning(Map.of());
+        System.out.printf("   coal: the haul of a unit is %s, a kWh burns %s of a unit: marginal %s with the freight, %s without; the planner's year %s against %s%n",
+                f(haul), f(perKwh), f(with), f(without), f(yearWith), f(yearWithout));
+        check("fixture: the haul of a unit of coal is positive (Haulage has a quote, and a received tonne a leg) and a kWh burns coal", haul > 0 && perKwh > 0 && coal.getFuel() == fuel, f(haul) + " a unit, " + f(perKwh) + " a kWh");
+        check("a kWh of the coal plant costs the haul of the fuel it burns more with the city's freight source than without, to 1e-12: tonnes a unit x the leg price of a received tonne x the fuel a kWh",
+                with - without > 0 && near(with - without, haul * perKwh, 1e-12), f(with - without) + " against " + f(haul * perKwh));
+        check("the planner's year the plants run (yearRunning, no plant added) is the higher with the freight", yearWith > yearWithout, f(yearWith) + " against " + f(yearWithout));
+        check("the freight source put back prices as the city's own did: the marginal and the year are what they were, to 1e-12",
+                near(back, with, 1e-12) && near(yearBack, yearWith, 1e-12), f(back) + " against " + f(with) + ", year " + f(yearBack) + " against " + f(yearWith));
+        sectionEnd();
+    }
+
+    /* ---------- 5 ---------- */
+
+    static void both(PowerPriceCheck.City c) {
+        section("5. coal bought abroad too is hauled");
+        Sector coal = c.g.getSectors().byKey(Sectors.COAL_MINING);
+        double burn = c.u.getStruckBook().fuel.getOrDefault("THERMAL_COAL", 0.0);
+        coal.setStock(Good.THERMAL_COAL, burn / 2);
+        Month m = month(c);
+        PowerPriceCheck.Step st = m.step;
+        double tpu = Good.THERMAL_COAL.tonnesPerUnit();
+        System.out.printf("   month %d: burned %.3f, drawn %.3f at home + %.3f abroad; Haulage billed %.3f t = the sectors' %.3f + the plants' %.3f; the utility paid %s%n",
+                st.month, st.book.fuel.getOrDefault("THERMAL_COAL", 0.0), st.localUnits, st.importedUnits, m.tonnes, m.sectorsLegs, m.plantsLegs, f(m.freight));
+        check("fixture: the mine held half of the burn, so the plants bought at home and abroad", st.localUnits > 0 && st.importedUnits > 0, f(st.localUnits) + " + " + f(st.importedUnits));
+        check("the row holds both parts, as the market drew them", near(m.rowLocal, st.localUnits, 1e-12) && near(m.rowImported, st.importedUnits, 1e-12));
+        check("the haul bills both: the legs are the sectors' own plus the plants' legs, which are positive and no more than the coal's tonnes",
+                near(m.tonnes, m.sectorsLegs + m.plantsLegs, 1e-9) && m.plantsLegs > 0 && m.plantsLegs <= (st.localUnits + st.importedUnits) * tpu * (1 + 1e-9),
+                f(m.tonnes) + " t against " + f(m.sectorsLegs) + " + " + f(m.plantsLegs));
+        check("the utility paid for it, and its lines are the freight paid to 1e-9", m.freight > 0 && near(m.freight, m.freightBy.values().stream().mapToDouble(Double::doubleValue).sum(), TO_THE_CENT), f(m.freight));
+        check("the month's money audit closes", Math.abs(st.audit.residual) <= MoneyAudit.tolerance(st.audit.moved()), f(st.audit.residual));
+        sectionEnd();
+    }
+}
