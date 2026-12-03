@@ -1607,6 +1607,78 @@ The 80 still waits for the orchestrator's explicit go, after MWT2's
 pick, KPZ1's dry run and LQ2's 80. The specified comparison baseline is
 `docs/ensemble/0.9.255.md`. Keep the provisional marker and resume the
 remaining 80/ALL-dry-run steps above only on their respective go.
+## MWT2 integration: map workers and shared cold-cache locking
+
+Main `fda9674de` (0.9.257, format/floor 68) is merged as
+`b93e4e0ea`. Production merges automatically; four generated conflicts
+are retained for regeneration. CLAUDE's only change is the interface
+file count. No SW3 saved field, format bump or clock/warrant/prefix
+change follows the reviewed SHIP source at `62bcd6ecc`.
+
+The delegated exact-ref review traces MapView's copied city/parcels
+and listing/link identities through LandReads and the existing city-map
+worker. LandReads lazily opens a private Earth World; complete immutable
+answers publish through the current MapRead ticket on FX. Ownership
+and live listings compose on FX, and purchase actions retain their
+original model path. Reset/forget clear requests without interrupting
+I/O; retained/replay island answers are distinguished and pinned.
+No build, purchase, payment or Game method is invoked by that worker.
+
+There is a real shared headless boundary: native EarthTerrain/CityLand
+field reads can reach Geology.of. Cold construction moves outside its
+monitor, followed by a locked recheck publishing one cached winner.
+Redundant cold construction may race; the formula, tables and counting
+arithmetic are unchanged. The CityLand field-reader overload delegates
+the same arithmetic and LandMap retains its original pick signature.
+No Game month phase, native order/funding path, AutoBuilder, BuildAdvice,
+WorksValue, SW3 clocks, Wires, water or passive collector changes. No
+numeric/data-bin/build/save/load schema change or borrowed SW3 fixture
+change is found. This is a source-boundary argument, not a newly
+measured default trace-equality claim or a full MWT2 concurrency review.
+
+The fast check exits 0, compile 162 seconds, maps regenerated, Stale
+zero firm/224 soft. The initial pre-helper counter was 84.4747% for the
+static-only request; no JVM starts there. Before the fast call it falls
+to 75.7177%; the individual admission records show Maven 75.5739%, Maps
+70.4719% and Stale 72.2083%, all below the strict 80 ceiling. Artifacts
+`target/sw3/mwt2-merge-fast*` preserve the raw compile/source/head.
+
+★ Run MapWaitCheck at the actual shared cache/worker boundary rather
+than repeat the unchanged core 17 or passive OFF/ON pair. The full named
+call exits 0, compile 17 seconds, Stale zero firm/224 soft. Canonical
+routing uses the laptop at 69% committed while KPZ1 owns the box's dry
+run, one harness at a time; parent pre-counter 70.7557%. Its real FX
+assertions run and finish ALL PASS, including the private reader,
+separate geology, cold/retained/current-ticket and office purchase laws.
+The observed purchase is id 7, price 39.11, cash 64,438.04 to 64,398.93,
+blocks 1 to 2; the generated world's real-click office rows also pass.
+The purchase's own model work retains 51 screen-thread reads, while the
+answered office draw adds none: no broader zero-I/O claim is made.
+Logs, suite, raw compile, source/head and owned PIDs are preserved under
+`target/sw3/mwt2-integration*`. No assertion, fixture, tolerance,
+conservation/save law or exemption changes.
+
+★ Keep substantive regenerated indexes without replacing every page's
+generation date across time zones. The box is on December 3 UTC and
+the laptop on December 2. The canonical run regenerates 751 files;
+strict whole-diff comparison restores 747 whose sole changed line is
+that date, retaining meaningful dials, harnesses, the index and
+Landmasses' added LandReads caller. No generator/tool is changed and no
+source/value change is filtered. The complete pre-filter diff and exact
+restored paths are archived at
+`target/sw3/mwt2-generated-final-before-date-filter.patch` and
+`target/sw3/mwt2-final-date-paths.txt`.
+
+The native/passive evidence remains relevant to unchanged collector
+and default value paths; no new passive identity or ensemble verdict
+is claimed. The newest published baseline remains the orchestrator's
+specified `docs/ensemble/0.9.255.md` (WM2); earth-2/world-1 paths remain.
+The 80 still waits for the explicit box go, with all literal months
+1-24 and the same run's ZERO_HOT seeds 9/15 required. No ensemble,
+dry run or gate has started. All parent calls and helper turn 9 have
+ended. Ship validator and scratch queue preview pass, pick remains
+ALL 293 (BuildingManager 141 readers), own known-red rows remain empty,
+and the provisional marker remains.
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using
