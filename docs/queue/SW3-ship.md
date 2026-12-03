@@ -1,6 +1,6 @@
 <!-- readiness: provisional -->
 ## changelog
-### {next} — SW3, First works at opening and the site clock (with SW4) — 2026-12-02, ready, see docs/queue/SW3-notes.md
+### {next} — SW3, First works at opening and the site clock (with SW4) — 2026-12-03, ready, see docs/queue/SW3-notes.md
 The first works are warranted against demand at their quoted opening, using the town's observed population growth bounded by standing and pending housing; Jerus's 30% share stays, and live works on site keep their warrant through a reversed trend. Advice and automatic orders share that decision, with an earlier unresolved work reconsidered when later orders move its opening; the physical Water alert can remain below the share, and debt can hold a warranted order. The shared site display, fitted-shell restart and capped sites ahead use the current advance's clock. Power's wire window retains preparation already owed when it reads the actual batch's first commissioning, includes accelerated old units, and keeps every dated carry its final order uses. The inherited multi-unit cap delay, combined crew/site clock and different foreign pace remain explicitly queued as SW6, SW5 and SW7.
 ## pending
 ## queued
