@@ -3129,7 +3129,7 @@ final class LandScreen {
         // The overdraft is a word of its own, "the overdraft" (UX16): it brings no cash in, so what is said of it is not a loan's.
         if (GapFunding.name(GapFunding.Way.OVERDRAFT, 0).equals(paper)) {
             return alert(bought == 0 ? "The overdraft would not carry it" : "The overdraft would not carry it all",
-                    String.format("The plots were bought on the overdraft, and the central bank's room did not hold all of them. "
+                    String.format("The plots were bought on the overdraft, which goes no further than its card showed and the central bank's room allows, and not all of them fitted. "
                                     + "%d of %d plot%s bought: the rest still cost more than the city could pay. "
                                     + "Nothing beyond the plots bought was spent.",
                             bought, asked, asked == 1 ? "" : "s"));

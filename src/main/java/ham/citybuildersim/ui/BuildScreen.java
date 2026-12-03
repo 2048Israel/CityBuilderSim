@@ -6719,7 +6719,7 @@ public final class BuildScreen {
         // The overdraft is a word of its own, "the overdraft" (UX16): it brings no cash in, so what it says of it is not a loan's.
         boolean overdraft = paper.equals(GapFunding.name(GapFunding.Way.OVERDRAFT, 0));
         StringBuilder s = new StringBuilder(overdraft
-                ? "The run was placed on the overdraft, and the central bank's room did not hold all of it. "
+                ? "The run was placed on the overdraft, which goes no further than its card showed and the central bank's room allows, and not all of it fitted. "
                 : "The " + paper + " was issued and its cash is in the treasury. ");
         if (!built.isEmpty()) s.append("Built: ").append(runNames(built)).append(". ");
         s.append("Not built: ").append(runNames(left)).append(still > 0

@@ -272,6 +272,13 @@ this batch's ALL dry run, as the review asked:
 - the land page's second quote set: the map card's at today's terms beside
   the page's at its own.
 
+The short look said SHIP on bc2073524, with one P3 on wording, not
+blocking. In a run of several orders or plots, an order dearer than its card
+leaves the earlier ones placed and shows the fell-short card, whose words
+blamed only the central bank's room. Build's `fellShortWords` and the land
+office's alert now say the overdraft "goes no further than its card showed
+and the central bank's room allows".
+
 The trace above stands after the mends. `onTheOverdraft()` has no caller
 outside `ui/` and the harnesses, so the playtest and the auto-builder never
 reach it.
