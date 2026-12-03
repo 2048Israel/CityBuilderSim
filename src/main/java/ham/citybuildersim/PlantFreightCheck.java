@@ -34,7 +34,7 @@ import java.util.Map;
  *      their legs and the mine its cut share, the money conserving. Dealt like a works, the plants took the shortfall and moved free.
  *   7. THE PLANTS' FUEL PAST THE TRUCKS IS HIRED OUTSIDE (REV-PFR1 P2): a fleet of half the plants' standing demand carries its capacity, all of it
  *      the plants', and no sector's; the rest of their legs is billed at the same tonne's price as outside haulage, paid abroad: its own TRADE line
- *      in the money audit, which closes.
+ *      in the money audit, which closes, and a service in the trade record's bridge to the accounts (TradeFoot).
  *
  * Every expected figure is the model's own constant or getter; the fixture is PowerPriceCheck's coal town (the plants burn the coal of
  * the city's own mine, and no works buys coal), and it CAUSES its condition: the harness asserts the plants bought coal at home before
@@ -478,6 +478,12 @@ public class PlantFreightCheck {
                 near(r.figure("- utilities OutsideHaulage"), outLine, TO_THE_CENT) && near(r.figure("chk - utilities Freight"), m.freight - outLine, TO_THE_CENT)
                         && r.tradeOut >= outLine && Math.abs(r.residual) <= MoneyAudit.tolerance(r.moved()),
                 "outside " + f(r.figure("- utilities OutsideHaulage")) + ", at home " + f(r.figure("chk - utilities Freight")) + ", residual " + f(r.residual));
+        // ...and the trade record bridges to the accounts in that month (TradeFoot, MTI1): the outside haulage is a service bought abroad with no good
+        // behind it, so no partner counts it, and it is among the bridge's services.
+        TradeFoot tf = TradeFoot.of(g);
+        String why = tf == null ? "no record to read" : PartnersCheck.bridgeFails(tf, null);
+        check("...and the trade record bridges to the accounts that month, the outside haulage among the services bought abroad (TradeFoot)",
+                why == null && tf.bought().services() >= outLine * (1 - 1e-12), why == null ? "services bought " + f(tf.bought().services()) + ", the outside haulage " + f(outLine) : why);
         sectionEnd();
     }
 }
