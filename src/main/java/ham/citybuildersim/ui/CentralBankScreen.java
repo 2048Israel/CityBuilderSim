@@ -472,7 +472,10 @@ final class CentralBankScreen {
         ratio(rows, cb.thisMonth(CentralBank.Line.PAPER_COUPONS), "Coupons, of what it earned", of(cb.thisMonth(CentralBank.Line.PAPER_COUPONS), earned),
                 Palette.TEXT_LABEL, "The coupons on the city's paper it holds, over what it earned.");
         ratio(rows, cb.thisMonth(CentralBank.Line.PAPER_GAINS), "Gains on its paper, of what it earned", of(cb.thisMonth(CentralBank.Line.PAPER_GAINS), earned),
-                Palette.TEXT_LABEL, "A gain or loss on the paper against its face, over what it earned.");
+                Palette.TEXT_LABEL, "A gain or loss on paper sold or called, against what it carried it at, over what it earned.");
+        ratio(rows, cb.thisMonth(CentralBank.Line.PAPER_ACCRETED), "Its premium amortised, of what it earned",
+                of(cb.thisMonth(CentralBank.Line.PAPER_ACCRETED), earned), Palette.TEXT_LABEL,
+                "This month's step on the premium it paid over face, below nothing (a discount it bought at accretes above), over what it earned.");
         ratio(rows, cb.thisMonth(CentralBank.Line.RESERVES_INTEREST), "Reserves' interest, of what it earned", of(cb.thisMonth(CentralBank.Line.RESERVES_INTEREST), earned),
                 Palette.TEXT_LABEL, "What it paid the commercial bank on the reserves it keeps here, over what it earned.");
         ratio(rows, cb.getToRemit(), "Owed the treasury, of its profit", profit > 0 ? share1(cb.getToRemit() / profit) : "—",
@@ -500,8 +503,8 @@ final class CentralBankScreen {
         ratio(rows, cb.getReserves(), "Reserves, of M0", of(cb.getReserves(), cb.m0()), Palette.TEXT_LABEL,
                 "The commercial bank's account here, over every dollar made and not taken back.");
         ratio(rows, cb.getCurrency(), "Currency, of M0", of(cb.getCurrency(), cb.m0()), Palette.TEXT_LABEL, null);
-        ratio(rows, mark, "Its paper, at market against face", mv(mark), mark < 0 ? Palette.WARN : Palette.TEXT_LABEL,
-                "What the market would pay for the paper it holds, less its face: unbooked, so it is not in the equity.");
+        ratio(rows, mark, "Its paper, at market against its cost", mv(mark), mark < 0 ? Palette.WARN : Palette.TEXT_LABEL,
+                "What the market would pay for the paper it holds, less what it carries it at (its amortised cost): unbooked, so it is not in the equity.");
         return ratios(rows);
     }
 
@@ -643,7 +646,7 @@ final class CentralBankScreen {
     /** The ladder: a row to a rung, the last "Every piece", in the table pieces the commercial bank's lending tables use. */
     private static GridPane ladderTable(List<CentralBankStatements.Rung> rungs, Formats.Unit unit) {
         GridPane t = grid(new double[] {150, 100, 100, 110}, rightAfterFirst(4));
-        gridHead(t, "it matures in", "at face", "at market", "gain or loss");
+        gridHead(t, "it matures in", "at face", "at market", "gain on its cost");
         int row = 1;
         for (CentralBankStatements.Rung r : rungs) {
             String tone = row == rungs.size() ? Palette.TEXT_HEAD : Palette.TEXT_BODY;
@@ -692,7 +695,7 @@ final class CentralBankScreen {
                 "What it paid, in money it made, for the city's paper this month, and whom it paid: the commercial bank, "
                         + "the families, the world, and the treasury at issue, when it rolls its own maturing paper at par. "
                         + "What it sold, destroying the money it was paid; the coupons and the principal its paper paid it; "
-                        + "and a gain or loss against face.", null), rows, "Nothing this month."));
+                        + "and a gain or loss on paper it sold or the treasury called, against what it carried it at.", null), rows, "Nothing this month."));
     }
 
     /** SINCE FOUNDING: what it paid for paper and was paid for it, and of the buying from the families and the treasury at issue. */
