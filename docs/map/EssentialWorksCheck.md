@@ -1,4 +1,4 @@
-# EssentialWorksCheck.java - 1,533 lines · 40 methods · 10 constants · harnesses
+# EssentialWorksCheck.java - 1,589 lines · 41 methods · 10 constants · harnesses
 
 `ham/citybuildersim/EssentialWorksCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -15,7 +15,7 @@
 > the staff-short plant by the workforce set to half the posts, and (RES3) the school's
 > demand and the growth cap by the people scaled to them (capGrowth()).
 
-**Uses:** [BuildAdvice](BuildAdvice.md) (301), [AutoBuilder](AutoBuilder.md) (63), [BuildingsTemplate](BuildingsTemplate.md) (63), [Game](Game.md) (45), [WorksValue](WorksValue.md) (36), [LandManager](LandManager.md) (17), [UtilitiesHandler](UtilitiesHandler.md) (15), [CityNeeds](CityNeeds.md) (15), [BuildingManager](BuildingManager.md) (14), [Traffic](Traffic.md) (11), [ConstructionControl](ConstructionControl.md) (10), [CityCalendar](CityCalendar.md) (9), [PowerDispatch](PowerDispatch.md) (8), [CareType](CareType.md) (8), [Health](Health.md) (8), [InfrastructureManager](InfrastructureManager.md) (7), [ChildcareCheck](ChildcareCheck.md) (5), [Sector](Sector.md) (5), [BuildingsStacks](BuildingsStacks.md) (5), [EducationType](EducationType.md) (4), [PopulationManager](PopulationManager.md) (3), [JobType](JobType.md) (3), [BuildCard](BuildCard.md) (2), [WageBand](WageBand.md) (2), [PopulationCohorts](PopulationCohorts.md) (2), [PowerPlanCheck](PowerPlanCheck.md) (2), [GameFiles](GameFiles.md) (2), [SubstationCheck](SubstationCheck.md) (1), [SafetyType](SafetyType.md) (1), [Crime](Crime.md) (1)... and 7 more
+**Uses:** [BuildAdvice](BuildAdvice.md) (314), [BuildingsTemplate](BuildingsTemplate.md) (64), [AutoBuilder](AutoBuilder.md) (63), [Game](Game.md) (46), [WorksValue](WorksValue.md) (36), [LandManager](LandManager.md) (17), [UtilitiesHandler](UtilitiesHandler.md) (15), [CityNeeds](CityNeeds.md) (15), [BuildingManager](BuildingManager.md) (14), [Traffic](Traffic.md) (11), [ConstructionControl](ConstructionControl.md) (10), [CityCalendar](CityCalendar.md) (9), [PowerDispatch](PowerDispatch.md) (8), [CareType](CareType.md) (8), [Health](Health.md) (8), [InfrastructureManager](InfrastructureManager.md) (7), [ChildcareCheck](ChildcareCheck.md) (5), [Sector](Sector.md) (5), [BuildingsStacks](BuildingsStacks.md) (5), [EducationType](EducationType.md) (4), [PopulationManager](PopulationManager.md) (3), [JobType](JobType.md) (3), [WaterStaffCheck](WaterStaffCheck.md) (3), [BuildCard](BuildCard.md) (2), [WageBand](WageBand.md) (2), [PopulationCohorts](PopulationCohorts.md) (2), [PowerPlanCheck](PowerPlanCheck.md) (2), [GameFiles](GameFiles.md) (2), [BusinessInvestment](BusinessInvestment.md) (2), [SubstationCheck](SubstationCheck.md) (1)... and 9 more
 
 **Used by (11):** [AskProceedsCheck](AskProceedsCheck.md), [BuildAdviceCheck](BuildAdviceCheck.md), [DeathCareFirstCheck](DeathCareFirstCheck.md), [FarmlandReserveCheck](FarmlandReserveCheck.md), [GapOrderCheck](GapOrderCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [WaterStaffCheck](WaterStaffCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md)
 
@@ -32,7 +32,7 @@
 | 649 | `EssentialWorksCheck.EARLY_WIND_GROWTH_CAP` | `1.094` | The growth cap earlyWind()'s town is scaled to (RES3): main's town after its years to the Steam Station's retirement, where RES3's (1.60 at the wind's opening) let five Diesel Stations close the gap and five Wind Farm... |
 | 661 | `EssentialWorksCheck.SCHOOL_DEMAND_OVER_FIRST_WORK` | `1.36` | The elementary school's unmet demand over its first-work threshold (BuildAdvice.FIRST_WORK_SHARE of an Elementary School's places) that fundingPriority()'s ranked town is scaled to (RES3): main's town asked 245 places... |
 | 932 | `EssentialWorksCheck.MANY_STATIONS` | `1_000` | interimPower()'s search for the fewest stations that close its gap stops here. |
-| 1287 | `EssentialWorksCheck.PENDING_DEPOTS` | `28` | The Construction Depots overduePending() stands (RES3): one household to a door left the town's builders 494 to 468 points a month where main's made 723 to 747, and once the repairs of the roads on site jumped (328 to... |
+| 1301 | `EssentialWorksCheck.PENDING_DEPOTS` | `28` | The Construction Depots overduePending() stands (RES3): one household to a door left the town's builders 494 to 468 points a month where main's made 723 to 747, and once the repairs of the roads on site jumped (328 to... |
 
 ## Fields (state)
 
@@ -44,7 +44,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 23 | 1511 | **type** `public final class EssentialWorksCheck` | Essential works ordered for their unmet service, including their ground (HW1). |
+| 23 | 1567 | **type** `public final class EssentialWorksCheck` | Essential works ordered for their unmet service, including their ground (HW1). |
 | 29 | 4 | `static void check(String label, boolean ok)` |  |
 | 34 | 5 | `static void quietly(Runnable run)` |  |
 | 40 | 12 | `static Game town(Path root, String name)` |  |
@@ -77,12 +77,13 @@
 | 853 | 49 | `static void adviceParity(Path root)` |  |
 | 904 | 26 | `static double nativeUnserved(Game g, Map<BuildingsTemplate, Long> added, int months)` | Native unserved kWh at a forecast calendar month, then restore the town's current dispatch. |
 | 934 | 107 | `static void interimPower(Path root)` |  |
-| 1042 | 85 | `static void earlyWind(Path root)` |  |
-| 1128 | 35 | `static void waterAtCap(Path root)` |  |
-| 1164 | 38 | `static void queuedPower(Path root)` |  |
-| 1203 | 37 | `static void shortPowerBenefit(Path root)` |  |
-| 1241 | 40 | `static void pavingLead(Path root)` |  |
-| 1289 | 143 | `static void overduePending(Path root) throws Exception` |  |
-| 1433 | 60 | `static void installPendingProbe(Game g, BuildAdvice.Measure power, int began, double first, int oldCheckpoint, boolean postNeed...` |  |
-| 1494 | 39 | `public static void main(String[] args) throws Exception` |  |
+| 1042 | 99 | `static void earlyWind(Path root)` |  |
+| 1142 | 35 | `static void waterAtCap(Path root)` |  |
+| 1178 | 38 | `static void queuedPower(Path root)` |  |
+| 1217 | 37 | `static void shortPowerBenefit(Path root)` |  |
+| 1255 | 40 | `static void pavingLead(Path root)` |  |
+| 1303 | 143 | `static void overduePending(Path root) throws Exception` |  |
+| 1447 | 60 | `static void installPendingProbe(Game g, BuildAdvice.Measure power, int began, double first, int oldCheckpoint, boolean postNeed...` |  |
+| 1509 | 39 | `static void firstWorkOpening(Path root)` | The first-work share at the quote, with no invented growth for a young, shrinking or housing-bound town (SW3). |
+| 1549 | 40 | `public static void main(String[] args) throws Exception` |  |
 
