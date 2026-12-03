@@ -5640,6 +5640,10 @@ public class Bank {
      * a sector is many firms - the premise its partial defaults are built on
      * (BusinessDebtManager.defaultProbability()) - and Basel's rule is for a
      * firm or a group tied by control, not an industry.
+     * It stays the default. LE1 (2026-12-02) offers the limit as a dial,
+     * BankRules.Dial.LARGE_EXPOSURE, held against firms and the groups that
+     * control them rather than an industry: LargeExposures, an industry's
+     * debt owed by its firms as the Census measures their sizes.
      */
 
     /* ------------------------------- the save ------------------------------- */
