@@ -1,4 +1,4 @@
-# ConstructionControlCheck.java - 873 lines · 21 methods · 1 constants · harnesses
+# ConstructionControlCheck.java - 1,133 lines · 27 methods · 1 constants · harnesses
 
 `ham/citybuildersim/ConstructionControlCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -61,22 +61,24 @@
 > 
 > Every fixture causes its condition.
 
-**Uses:** [ConstructionControl](ConstructionControl.md) (60), [Game](Game.md) (28), [BuildingManager](BuildingManager.md) (16), [BuildingsStacks](BuildingsStacks.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (9), [JobType](JobType.md) (6), [GameFiles](GameFiles.md) (4), [Sector](Sector.md) (3), [TaxPolicy](TaxPolicy.md) (3), [Good](Good.md) (3), [GameVersion](GameVersion.md) (3), [Sectors](Sectors.md) (2), [MoneyAudit](MoneyAudit.md) (2), [Construction](Construction.md) (2), [Notice](Notice.md) (2), [Observation](Observation.md) (2), [BuildCard](BuildCard.md) (2), [Founding](Founding.md) (1), [TempDirs](TempDirs.md) (1), [PopulationManager](PopulationManager.md) (1), [TreasuryJournal](TreasuryJournal.md) (1), [SaveFileCheck](SaveFileCheck.md) (1)
+**Uses:** [ConstructionControl](ConstructionControl.md) (68), [BuildingManager](BuildingManager.md) (36), [Game](Game.md) (35), [BuildingsTemplate](BuildingsTemplate.md) (19), [BuildingsStacks](BuildingsStacks.md) (15), [JobType](JobType.md) (6), [GameFiles](GameFiles.md) (5), [Sector](Sector.md) (3), [TaxPolicy](TaxPolicy.md) (3), [Good](Good.md) (3), [GameVersion](GameVersion.md) (3), [Sectors](Sectors.md) (2), [MoneyAudit](MoneyAudit.md) (2), [TempDirs](TempDirs.md) (2), [Construction](Construction.md) (2), [Notice](Notice.md) (2), [Observation](Observation.md) (2), [BuildCard](BuildCard.md) (2), [Fitout](Fitout.md) (2), [Founding](Founding.md) (1), [PopulationManager](PopulationManager.md) (1), [TreasuryJournal](TreasuryJournal.md) (1), [SaveFileCheck](SaveFileCheck.md) (1), [Equipment](Equipment.md) (1)
+
+**Used by (1):** [WaterFirstCheck](WaterFirstCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 197 | 1. THE OVERTIME TABLE |
-| 231 | 2. NO ORDER |
-| 272 | 3. PRIORITY |
-| 320 | 4. RUSH |
-| 405 | 5. CANCEL |
-| 483 | 6. DEMOLITION |
-| 585 | 7. BUY-OUT |
-| 647 | 8. CONSERVED |
-| 656 | 9. SAVE AND LOAD |
-| 748 | 10. ONE WAIT, AND THE ORDER'S LIFE |
+| 198 | 1. THE OVERTIME TABLE |
+| 232 | 2. NO ORDER |
+| 273 | 3. PRIORITY |
+| 321 | 4. RUSH |
+| 406 | 5. CANCEL |
+| 484 | 6. DEMOLITION |
+| 586 | 7. BUY-OUT |
+| 648 | 8. CONSERVED |
+| 657 | 9. SAVE AND LOAD |
+| 749 | 10. ONE WAIT, AND THE ORDER'S LIFE |
 
 ## Constants
 
@@ -98,7 +100,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 75 | 799 | **type** `public class ConstructionControlCheck` | The player's hand on the construction queue (0.7.22): each of ConstructionControl's five rules held to its own arithmetic, in a played city. |
+| 75 | 1059 | **type** `public class ConstructionControlCheck` | The player's hand on the construction queue (0.7.22): each of ConstructionControl's five rules held to its own arithmetic, in a played city. |
 | 81 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 86 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 92 | 5 | `static void bits(String label, double actual, double expected)` |  |
@@ -108,66 +110,72 @@
 | 125 | 7 | `static void month(Game g)` | One month, audited. |
 | 134 | 5 | `static double[] handMoves(Game g, Runnable hand)` | A between-the-presses hand, and the pools before and after it. |
 | 146 | 29 | `static Game city(Path root, String name)` | A city with work on site: works standing, a population, depots, every sector held so no planner orders or scraps anything in the measurement, and on site a University, two Middle Schools and three Gravel Roads of the ... |
-| 176 | 20 | `public static void main(String[] args) throws Exception` |  |
+| 176 | 21 | `public static void main(String[] args) throws Exception` |  |
 
-### 1. THE OVERTIME TABLE (lines 197-230)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 199 | 31 | `static void overtimeTable()` |  |
-
-### 2. NO ORDER (lines 231-271)
+### 1. THE OVERTIME TABLE (lines 198-231)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 233 | 38 | `static void noOrder(Path root)` |  |
+| 200 | 31 | `static void overtimeTable()` |  |
 
-### 3. PRIORITY (lines 272-319)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 274 | 45 | `static void priority(Path root)` |  |
-
-### 4. RUSH (lines 320-404)
+### 2. NO ORDER (lines 232-272)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 322 | 82 | `static void rush(Path root)` |  |
+| 234 | 38 | `static void noOrder(Path root)` |  |
 
-### 5. CANCEL (lines 405-482)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 407 | 75 | `static void cancel(Path root)` |  |
-
-### 6. DEMOLITION (lines 483-584)
+### 3. PRIORITY (lines 273-320)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 485 | 99 | `static void demolition(Path root)` |  |
+| 275 | 45 | `static void priority(Path root)` |  |
 
-### 7. BUY-OUT (lines 585-646)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 587 | 59 | `static void buyOut(Path root)` |  |
-
-### 8. CONSERVED (lines 647-655)
+### 4. RUSH (lines 321-405)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 649 | 6 | `static void conserved()` |  |
+| 323 | 82 | `static void rush(Path root)` |  |
 
-### 9. SAVE AND LOAD (lines 656-747)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 658 | 89 | `static void saveAndLoad(Path root) throws Exception` |  |
-
-### 10. ONE WAIT, AND THE ORDER'S LIFE (lines 748-873)
+### 5. CANCEL (lines 406-483)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 750 | 119 | `static void oneWaitAndTheOrder(Path root)` |  |
-| 870 | 3 | `static String fmt(double thousands)` |  |
+| 408 | 75 | `static void cancel(Path root)` |  |
+
+### 6. DEMOLITION (lines 484-585)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 486 | 99 | `static void demolition(Path root)` |  |
+
+### 7. BUY-OUT (lines 586-647)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 588 | 59 | `static void buyOut(Path root)` |  |
+
+### 8. CONSERVED (lines 648-656)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 650 | 6 | `static void conserved()` |  |
+
+### 9. SAVE AND LOAD (lines 657-748)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 659 | 89 | `static void saveAndLoad(Path root) throws Exception` |  |
+
+### 10. ONE WAIT, AND THE ORDER'S LIFE (lines 749-1133)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 751 | 119 | `static void oneWaitAndTheOrder(Path root)` |  |
+| 872 | 53 | `static void siteClockFloor() throws Exception` | Every catalogue kind with a build time keeps it in a restart and after another order (SW4). |
+| 927 | 41 | `static void preparedProspectiveQueueReader()` | Preparation already owed belongs to every prefix of an appended batch (REV-SW3B 11). |
+| 970 | 49 | `static void prospectiveQueueReader(boolean oldSite)` | The hand keeps School's whole wait ahead of every prefix, before a site and before adding to an existing one. |
+| 1020 | 3 | `static String fmt(double thousands)` |  |
+| 1025 | 9 | `static Game reviewClockTown(Path root, String name)` | A scratch city for clock readings, with no monthly simulation or competing orders. |
+| 1036 | 18 | `static int reviewOpen(BuildingManager bm, BuildingsTemplate t, int output)` | Advance the real construction model, without changing the month's output or the physical fixture. |
+| 1056 | 76 | `static void reviewClocks(Path root)` | REV-SW3: the visible pace, a real equipment shell, and the three separately queued physical findings. |
 

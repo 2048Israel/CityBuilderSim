@@ -26,6 +26,8 @@ import java.util.Map;
  * Arguments are POLICY (AUTO2, ZERO_SLACK, ZERO_HOT, SHOCK, HIGH), seed and CSV.
  * Properties ensemble.months, ensemble.hotStart and ensemble.slackStart
  * override duration and switch months. ensemble.extra adds named getter paths.
+ * ensemble.initial=true records the founding state in a separate .initial.tsv.
+ * ensemble.waterTrace=true records passive .water.tsv rows for ZERO_HOT seeds 9 and 15 through month 402.
  */
 public class Ensemble {
 
@@ -290,6 +292,147 @@ public class Ensemble {
         csv.println(b);
     }
 
+    /** Optional founding observation; the scored CSV still starts after the first press (REV10c). */
+    static final class InitialCapture {
+        final Game primary;
+        final Path path;
+        boolean written;
+
+        InitialCapture(Game primary, Path csvPath) {
+            this.primary = primary;
+            String name = csvPath.getFileName().toString();
+            String stem = name.toLowerCase(Locale.ROOT).endsWith(".csv") ? name.substring(0, name.length() - 4) : name;
+            path = csvPath.resolveSibling(stem + ".initial.tsv");
+        }
+
+        void observe(Game g, boolean before) {
+            if (written || !before || g != primary || g.getMonth() != 1) return;
+            LinkedHashMap<String, Object> row = new LinkedHashMap<>();
+            row.put("policy", policy.name());
+            row.put("seed", seed);
+            row.put("month", g.getMonth());
+            row.put("has_month_run", g.hasMonthRun());
+            row.put("audit_available", false);
+            row.put("audit_ok", "");
+            row.put("audit_residual", "");
+            row.put("pop", Adapter.num(g, "getPopulationManager.getPopulation"));
+            row.put("served_water", Adapter.num(g, "getServicesManager.getUtilitiesHandler.getWaterServed"));
+            row.put("works_on", g.getAutoBuilder().isOn() ? 1.0 : 0.0);
+            row.put("works_orders", (double) g.getAutoBuilder().getOrders());
+            row.put("works_off_months", (double) LongPlaytest.worksOffMonths);
+            row.put("works_debt_idle_months", (double) LongPlaytest.worksDebtIdleMonths);
+            row.put("works_low_months", (double) LongPlaytest.worksLowMonths);
+            List<String> values = new ArrayList<>();
+            for (Object value : row.values()) {
+                values.add(value instanceof Double d ? Double.isNaN(d) ? "" : String.format(Locale.ROOT, "%.9g", d) : value.toString());
+            }
+            try {
+                Files.writeString(path, String.join("\t", row.keySet()) + "\n" + String.join("\t", values) + "\n");
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+            written = true;
+        }
+    }
+
+    /** Optional paired-town evidence; none of these rows enter the scored CSV. */
+    static final class WaterCapture implements AutoCloseable {
+        private static final BuildAdvice.Measure WATER = BuildAdvice.Measure.of(BuildAdvice.Kind.WATER);
+        final Game primary;
+        final PrintWriter writer;
+        boolean header;
+
+        WaterCapture(Game primary, Path csvPath) throws java.io.IOException {
+            this.primary = primary;
+            String name = csvPath.getFileName().toString();
+            String stem = name.toLowerCase(Locale.ROOT).endsWith(".csv") ? name.substring(0, name.length() - 4) : name;
+            writer = new PrintWriter(Files.newBufferedWriter(csvPath.resolveSibling(stem + ".water.tsv")));
+        }
+
+        void observe(Game g, boolean before) {
+            int month = g.getMonth();
+            if (g != primary || month < 1 || month > 402) return;
+            double[] sd = BuildAdvice.supplyDemand(g, WATER, Map.of());
+            Map<BuildingsTemplate, Long> site = BuildAdvice.onSite(g, WATER);
+            BuildingManager bm = g.getBuildingManager();
+            java.util.StringJoiner sites = new java.util.StringJoiner(";");
+            BuildingsTemplate pending = null;
+            double first = Double.NaN;
+            for (Map.Entry<BuildingsTemplate, Long> entry : site.entrySet()) {
+                sites.add(entry.getKey().getName() + "=" + entry.getValue());
+                double lead = bm.siteUnitMonths(entry.getKey(), 1, g.getBuildingOutput());
+                if (Double.isFinite(lead) && lead >= 0 && (pending == null || lead < first)) {
+                    pending = entry.getKey();
+                    first = lead;
+                }
+            }
+            // With a site, compare its first pending unit with one MORE of that same works.
+            BuildingsTemplate additional = pending;
+            if (additional == null && !site.isEmpty()) additional = site.keySet().iterator().next();
+            double added = additional == null ? Double.NaN : g.quoteBuild(additional, 1).months;
+            if (additional == null) {
+                double least = Double.POSITIVE_INFINITY;
+                for (BuildingsTemplate t : bm.getKnownTemplates()) {
+                    if (!WATER.serves(t)) continue;
+                    double unit = BuildAdvice.built(g, WATER, t);
+                    if (!(unit > 0) || unit > least) continue;
+                    double quote = g.quoteBuild(t, 1).months;
+                    if (unit < least || Double.isFinite(quote) && quote >= 0
+                            && (!Double.isFinite(added) || quote < added)) {
+                        additional = t;
+                        added = quote;
+                    }
+                    least = unit;
+                }
+            }
+            AutoBuilder auto = g.getAutoBuilder();
+            AutoBuilder.Step step = auto.steps().stream().filter(s -> s.measure().equals(WATER)).findFirst().orElse(null);
+            WaterSettled settled = g.getWaterSettled();
+            LinkedHashMap<String, Object> row = new LinkedHashMap<>();
+            row.put("policy", policy.name());
+            row.put("seed", seed);
+            row.put("phase", before ? "before" : "after");
+            row.put("month", month);
+            row.put("has_month_run", g.hasMonthRun());
+            row.put("pop", g.getPopulationManager().getPopulation());
+            row.put("supply", sd[0]);
+            row.put("demand", sd[1]);
+            row.put("live_served", sd[1] > 0 ? sd[0] / sd[1] : 1);
+            row.put("settled_served", settled.served);
+            row.put("settled_short_units", settled.shortUnits);
+            row.put("warranted", BuildAdvice.warranted(g, WATER));
+            row.put("water_site", sites);
+            row.put("on_site_units", BuildAdvice.units(site));
+            row.put("standing", bm.standingWhere(WATER::serves));
+            row.put("promise_months", auto.promisedMonths(g, WATER));
+            row.put("pending_first_template", pending == null ? "" : pending.getName());
+            row.put("pending_first_months", first);
+            row.put("additional_template", additional == null ? "" : additional.getName());
+            row.put("additional_months", added);
+            row.put("outcome", step == null ? "" : step.outcome());
+            row.put("building", step == null || step.building() == null ? "" : step.building());
+            row.put("cut", step == null ? "" : step.cut());
+            row.put("wanted", step == null ? "" : step.wanted());
+            row.put("ordered", step == null ? "" : step.ordered());
+            row.put("held_words", auto.held());
+            row.put("debt_gdp", AutoBuilder.ratio(g));
+            row.put("debt_limit", auto.getDebtLimit());
+            if (!header) {
+                writer.println(String.join("\t", row.keySet()));
+                header = true;
+            }
+            List<String> values = new ArrayList<>();
+            for (Object value : row.values()) {
+                String text = value instanceof Double d ? Double.isNaN(d) ? "" : String.format(Locale.ROOT, "%.12g", d)
+                        : value == null ? "" : value.toString();
+                values.add(text.replace('\t', ' ').replace('\r', ' ').replace('\n', ' '));
+            }
+            writer.println(String.join("\t", values));
+        }
+
+        @Override public void close() { writer.close(); }
+    }
+
     static int seed;
 
     /** QR1's paired cash observation: run the unchanged default player, including its saves and final checks. */
@@ -417,18 +560,33 @@ public class Ensemble {
         g.watchRetirements(r -> recordRetirement(g, r));
         String threw = null;
         try (PrintWriter w = new PrintWriter(Files.newBufferedWriter(outCsv));
-             PrintWriter events = new PrintWriter(Files.newBufferedWriter(outCsv.resolveSibling(outCsv.getFileName() + ".retirements.tsv")))) {
+             PrintWriter events = new PrintWriter(Files.newBufferedWriter(outCsv.resolveSibling(outCsv.getFileName() + ".retirements.tsv")));
+             WaterCapture water = Boolean.getBoolean("ensemble.waterTrace") && policy == Policy.ZERO_HOT && (seed == 9 || seed == 15)
+                     ? new WaterCapture(g, outCsv) : null) {
             csv = w;
             retirementCsv = events;
             events.println("month\tsector\tdistress\tbuildings\tplot_paid\tmaterial_paid\trunning_income\tnet_loss_months\toperating_loss_months");
+            java.util.function.BiConsumer<Game, Boolean> previous = LongPlaytest.passiveObserver;
+            InitialCapture initial = Boolean.getBoolean("ensemble.initial") ? new InitialCapture(g, outCsv) : null;
+            boolean sidecars = initial != null || water != null;
+            java.util.function.BiConsumer<Game, Boolean> observed = !sidecars ? previous : (city, before) -> {
+                if (previous != null) previous.accept(city, before);
+                if (initial != null) initial.observe(city, before);
+                if (water != null) water.observe(city, before);
+            };
+            if (sidecars) LongPlaytest.passiveObserver = observed;
             try {
                 foundAndPlay(g, files);
                 if (events.checkError()) throw new java.io.IOException("retirement event export failed");
+                if (water != null && water.writer.checkError()) throw new java.io.IOException("water trace export failed");
             } catch (Throwable t) {
                 threw = t.toString();
                 System.setOut(real);
                 LinkedHashMap<String, Object> last = columns(g, "threw", 1, "THREW: " + t);
                 write(last);
+            } finally {
+                // A caller may deliberately replace/remove its observer during the run; keep that lifecycle too.
+                if (sidecars && LongPlaytest.passiveObserver == observed) LongPlaytest.passiveObserver = previous;
             }
         }
         double secs = (System.currentTimeMillis() - started) / 1000.0;
