@@ -1634,20 +1634,20 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 98 | `FamilyModel.YOUNG_SHARE_OF_TEENS` | `0` | Of the teens (13-17), the share with a young parent: none, so the young form no shape with a teen in it (AdultStage.forms). |
 | 146 | `FamilyModel.REFORMING_EACH_MONTH` | `.01` | The share of households that re-form on their own each month. |
 | 232 | `FamilyModel.SEEKERS` | `Seeker.values().length` |  |
-| 868 | `FamilyModel.TAKE_IN_ROUNDS` | `8` | The rounds takeInLeftOver() lets households of adults alone go in: each places what the adults freed can hold, the last the dust. |
-| 1166 | `FamilyModel.CHILD_BANDS` | `3` | The bands of the children in a stage's pool, in its order (babies, children, teens). |
-| 1335 | `FamilyModel.SHAPE_TAKE` | `.5` | The share of what is still possible a shape takes in one pass of the builder, every shape but the last: half, so a large family does not eat every child and the couples leave single adults behind. |
-| 1387 | `FamilyModel.HOME_PASSES` | `64` | The most passes the children who came back are placed in: each places at least SHAPE_TAKE of every band while the adults last, so this leaves under a child in 10^19. |
-| 1847 | `FamilyModel.STUDIO_MAX_SIZE` | `2` | The largest unit that counts as a studio. |
-| 2579 | `FamilyModel.MAX_SHARING` | `.85` | Not everybody doubles up, however dear the rent. |
-| 2651 | `FamilyModel.COUPLED_SENIORS` | `.55` | What share of a retired band lives as a couple rather than alone. |
-| 2652 | `FamilyModel.COUPLED_ELDERS` | `.25` |  |
-| 2774 | `FamilyModel.LEGACY_SHAPES` | `{ "SENIOR_ALONE", "SENIOR_COUPLE", "SINGLE_ADULT", "COUPLE", "SINGLE_PARENT", "COUPLE_B...` | The shapes a save written before the names travelled must be read with. |
-| 2796 | `FamilyModel.OUTSIDE_SLOTS` | `outsideSlots(AgeBand.values().length)` | What the people outside the families add to the save: see toSaveArray(). |
-| 2841 | `FamilyModel.KIN_SLOTS` | `kinSlots(AgeBand.values().length)` |  |
-| 2858 | `FamilyModel.MEMORY_SLOTS` | `FamilyStructure.values().length * PayTier.values().length + 1 + 4` | ...and what the households remember: the formed matrix, whether there is one, the month's four counts. |
-| 2966 | `FamilyModel.STAGE_SLOTS` | `2 * FamilyStructure.values().length * PayTier.values().length` | ...and the young part of the matrix and of the record (HS2): shapes by tiers, twice. |
-| 2973 | `FamilyModel.ALONE_SLOTS` | `aloneSlots(AgeBand.values().length)` |  |
+| 896 | `FamilyModel.TAKE_IN_ROUNDS` | `8` | The rounds takeInLeftOver() lets households of adults alone go in: each places what the adults freed can hold, the last the dust. |
+| 1239 | `FamilyModel.CHILD_BANDS` | `3` | The bands of the children in a stage's pool, in its order (babies, children, teens). |
+| 1408 | `FamilyModel.SHAPE_TAKE` | `.5` | The share of what is still possible a shape takes in one pass of the builder, every shape but the last: half, so a large family does not eat every child and the couples leave single adults behind. |
+| 1460 | `FamilyModel.HOME_PASSES` | `64` | The most passes the children who came back are placed in: each places at least SHAPE_TAKE of every band while the adults last, so this leaves under a child in 10^19. |
+| 1920 | `FamilyModel.STUDIO_MAX_SIZE` | `2` | The largest unit that counts as a studio. |
+| 2652 | `FamilyModel.MAX_SHARING` | `.85` | Not everybody doubles up, however dear the rent. |
+| 2724 | `FamilyModel.COUPLED_SENIORS` | `.55` | What share of a retired band lives as a couple rather than alone. |
+| 2725 | `FamilyModel.COUPLED_ELDERS` | `.25` |  |
+| 2847 | `FamilyModel.LEGACY_SHAPES` | `{ "SENIOR_ALONE", "SENIOR_COUPLE", "SINGLE_ADULT", "COUPLE", "SINGLE_PARENT", "COUPLE_B...` | The shapes a save written before the names travelled must be read with. |
+| 2869 | `FamilyModel.OUTSIDE_SLOTS` | `outsideSlots(AgeBand.values().length)` | What the people outside the families add to the save: see toSaveArray(). |
+| 2914 | `FamilyModel.KIN_SLOTS` | `kinSlots(AgeBand.values().length)` |  |
+| 2931 | `FamilyModel.MEMORY_SLOTS` | `FamilyStructure.values().length * PayTier.values().length + 1 + 4` | ...and what the households remember: the formed matrix, whether there is one, the month's four counts. |
+| 3039 | `FamilyModel.STAGE_SLOTS` | `2 * FamilyStructure.values().length * PayTier.values().length` | ...and the young part of the matrix and of the record (HS2): shapes by tiers, twice. |
+| 3046 | `FamilyModel.ALONE_SLOTS` | `aloneSlots(AgeBand.values().length)` |  |
 
 ### FloatingRateNote.java ([map](map/FloatingRateNote.md))
 
@@ -1854,12 +1854,12 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 16044 | `Game.FIXED_ISSUE_COST` | `12 * PriceLevel.FACTOR` | Bond counsel, rating and printing. |
 | 16055 | `Game.UNDERWRITING_SPREAD` | `.0075` | Underwriter's spread, as a fraction of face: 0.75%, inside the 0.5-1% gross spread investment-grade issues pay (Melnik & Nissim, 2003). |
 | 16095 | `Game.MINIMUM_ISSUE_FLOOR` | `50 * PriceLevel.FACTOR` | The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. |
-| 18012 | `Game.SHORTFALL_DUST` | `1e-9` | A shortfall smaller than this share of an order's cost is rounding, not a want of cash: buildFor() borrows nothing for it. |
-| 18432 | `Game.AUTOSAVE_MONTHS` | `12` | How many months between autosaves. |
-| 19128 | `Game.RECORD_BACKLOG` | `6` | The most recording writes the writer may be behind by (months and histories not yet on disk): the clock then records nothing that month, and a skip waits. |
-| 19131 | `Game.RECORDING_NAME` | `"Recording"` | The name a recorded month's save carries in its header (the slot name a save has): the same whether the month was filled for the recording or shared with the autosave's. |
-| 19134 | `Game.RECORD_WAIT_MS` | `30_000` | The longest a skip waits for the writer to get inside RECORD_BACKLOG, in milliseconds, before it records nothing that month: a writer that cannot write must not hold the skip for ever. |
-| 20266 | `Game.HoldingsPlan.NONE` | `new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double [ 0 ], new double [ 0 ])` | A step that moves nothing. |
+| 18037 | `Game.SHORTFALL_DUST` | `1e-9` | A shortfall smaller than this share of an order's cost is rounding, not a want of cash: buildFor() borrows nothing for it. |
+| 18457 | `Game.AUTOSAVE_MONTHS` | `12` | How many months between autosaves. |
+| 19153 | `Game.RECORD_BACKLOG` | `6` | The most recording writes the writer may be behind by (months and histories not yet on disk): the clock then records nothing that month, and a skip waits. |
+| 19156 | `Game.RECORDING_NAME` | `"Recording"` | The name a recorded month's save carries in its header (the slot name a save has): the same whether the month was filled for the recording or shared with the autosave's. |
+| 19159 | `Game.RECORD_WAIT_MS` | `30_000` | The longest a skip waits for the writer to get inside RECORD_BACKLOG, in milliseconds, before it records nothing that month: a writer that cannot write must not hold the skip for ever. |
+| 20291 | `Game.HoldingsPlan.NONE` | `new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double [ 0 ], new double [ 0 ])` | A step that moves nothing. |
 
 ### GameFiles.java ([map](map/GameFiles.md))
 
@@ -7880,13 +7880,13 @@ Generated 2026-12-03 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 362 | `DeathRecordCheck.SETTLE` | `120` | The months sections 5 and 6 settle their bare models for: section 4's 36 leave the orphan section still falling (54 to 4 in the next 50). |
-| 487 | `DeathRecordCheck.ADULTS_GONE` | `.9` | The share of the played city's adults who leave it at once so that it has orphans for the record (HF1), and the months it is read after. |
-| 488 | `DeathRecordCheck.ORPHAN_MONTHS` | `3` |  |
-| 491 | `DeathRecordCheck.RESIDUE_TOWNS` | `60` | The seeded towns section 5b reads the orphan section in, and its seed. |
-| 492 | `DeathRecordCheck.RESIDUE_SEED` | `11` |  |
-| 587 | `DeathRecordCheck.LATER_STARTS` | `{ 44, 48, 50, 54, 56, 60, 62, 66, 68, 72, 76, 80, 84 }` | 7. |
-| 589 | `DeathRecordCheck.LATER_SLOT` | `7` | The scratch slot the later starts' town is saved into and loaded from twice. |
+| 374 | `DeathRecordCheck.SETTLE` | `120` | The months sections 5 and 6 settle their bare models for: section 4's 36 leave the orphan section still falling (54 to 4 in the next 50). |
+| 499 | `DeathRecordCheck.ADULTS_GONE` | `.9` | The share of the played city's adults who leave it at once so that it has orphans for the record (HF1), and the months it is read after. |
+| 500 | `DeathRecordCheck.ORPHAN_MONTHS` | `3` |  |
+| 503 | `DeathRecordCheck.RESIDUE_TOWNS` | `60` | The seeded towns section 5b reads the orphan section in, and its seed. |
+| 504 | `DeathRecordCheck.RESIDUE_SEED` | `11` |  |
+| 631 | `DeathRecordCheck.LATER_STARTS` | `{ 44, 48, 50, 54, 56, 60, 62, 66, 68, 72, 76, 80, 84 }` | 7. |
+| 633 | `DeathRecordCheck.LATER_SLOT` | `7` | The scratch slot the later starts' town is saved into and loaded from twice. |
 
 ### DebtExchangeCheck.java ([map](map/DebtExchangeCheck.md))
 

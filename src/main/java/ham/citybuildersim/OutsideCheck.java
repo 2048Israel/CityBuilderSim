@@ -740,6 +740,46 @@ public class OutsideCheck {
                     e.getEiBenefits(), struck, 1e-9);
             check("...and the out of work are credited it in the month it is paid",
                     outOfWorkCredited(books), struck, 1e-9);
+            /*
+             * THE FAMILIES BID FOR A HOME ON WHAT THEY ARE PAID (HF1, REV-HF1 P1). Since HF1 the out of work at a family's table are in
+             * its working cell, and the housing clearing priced every grown-up of a working cell at a full net wage (Game
+             * .clearTypedHousing()'s currentIncome): the families bid on a wage nobody was paid, and a layoff did not lower what they
+             * could pay for a home. In the month after the closing, every working cell with grown-ups at its table out of work is
+             * priced at its earners' net wages and their EI: the tier's net wage, as the clearing has always averaged it over the
+             * tier's jobs, on the cell's earners, and on each of those at the table the EI the tier's row is paid by the out of work
+             * at its tables (HouseholdAccounts' rows).
+             */
+            double[] net = new double[PayTier.values().length];
+            int[] kinds = new int[net.length];
+            double[] wageOf = people.getWagesPerType();
+            for (JobType job : JobType.values()) {
+                int tier = PayTier.of(job).ordinal();
+                net[tier] += wageOf[job.ordinal()] * Math.max(0, 1 - e.getTaxPolicy().payslipShare(WageBand.of(job)));
+                kinds[tier]++;
+            }
+            for (int t = 0; t < net.length; t++) if (kinds[t] > 0) net[t] /= kinds[t];
+            double worstBid = 0, cellsAtTable = 0, wageBid = 0, paidBid = 0;
+            for (Household c : g.getHouseholdBalance().cells()) {
+                if (!(c instanceof WorkingHousehold) || c.shape() == null) continue;
+                double share = f.outOfWorkAtTable(c.shape()), struckBid = g.getStruckHousingIncome(c.key());
+                if (share <= 0 || !Double.isFinite(struckBid)) continue;
+                int t = c.tier().ordinal();
+                double at = books.getOutOfWorkAtTable(c.tier()), each = at > 0 ? books.getRowBenefits(t) / at : 0;
+                double expected = net[t] * c.earningWeight() * (1 - share) + c.grownUps() * share * each;
+                worstBid = Math.max(worstBid, Math.abs(struckBid - expected) / Math.max(1, expected));
+                cellsAtTable++;
+                wageBid += c.households() * net[t] * c.earningWeight();
+                paidBid += c.households() * struckBid;
+            }
+            System.out.printf("   %,.0f working cells with the out of work at their tables (%.2f%% of their grown-ups): their households bid on %,.2f"
+                    + " a month in all, not the %,.2f of a full wage for every grown-up%n", cellsAtTable, 100 * f.outOfWorkAtTableShare(), paidBid, wageBid);
+            double tablesPaid = 0;
+            for (PayTier t : PayTier.values()) tablesPaid += books.getRowBenefits(t.ordinal());
+            assertTrue("fixture: after the closing some of the out of work are at a family's table, and the tables are paid EI",
+                    cellsAtTable > 0 && f.getOutOfWorkAtTable() > 0 && tablesPaid > 0);
+            assertTrue("...so the families at those tables bid less than a full wage for every grown-up", paidBid < wageBid);
+            check("a working cell bids for a home on its earners' net wages and its table's EI, not a wage for every grown-up (relative, the worst cell)",
+                    worstBid, 0, 1e-9);
             MoneyAudit.Result r = g.getLastMoneyAudit();
             assertTrue("and both months pass the money audit",
                     closed.relative() < 1e-6 && r.relative() < 1e-6);

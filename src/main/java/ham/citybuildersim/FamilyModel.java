@@ -839,6 +839,7 @@ public class FamilyModel implements HouseholdBalance.Census {
             trial[adult] = plenty;
             placeTogether(trial.clone(), order, tierShare, trial, new double[FamilyStructure.values().length][PayTier.values().length]);
             double wanted = plenty - trial[adult] - Math.max(0, rem[adult]), freed = 0;
+            double[][] taken = new double[FamilyStructure.values().length][];
             for (FamilyStructure shape : alone) {
                 if (wanted - freed <= 0) break;
                 int a = shape.membersOf(AgeBand.ADULT);
@@ -846,16 +847,43 @@ public class FamilyModel implements HouseholdBalance.Census {
                 for (double v : m[shape.ordinal()]) h += v;
                 if (h <= 0) continue;
                 double take = Math.min(h, (wanted - freed) / a);
-                for (int t = 0; t < PayTier.values().length; t++) m[shape.ordinal()][t] *= 1 - take / h;
+                taken[shape.ordinal()] = new double[PayTier.values().length];
+                for (int t = 0; t < PayTier.values().length; t++) {
+                    taken[shape.ordinal()][t] = m[shape.ordinal()][t] * take / h;
+                    m[shape.ordinal()][t] -= taken[shape.ordinal()][t];
+                }
                 freed += take * a;
                 letGo += take;
             }
             if (freed <= 0) break;
             rem[adult] += freed;
-            lastAloneAdultsTakingIn += freed;
             double[] theirs = rem.clone();   // ...and the month's own children placed with them, last month's orphans left as they were
             for (int b = 0; b < adult; b++) theirs[b] = Math.max(0, theirs[b]) * fresh / waiting;
             placeTogether(theirs, order, tierShare, rem, m);
+            /*
+             * ...and the adults freed that the children did not take go back to the households they were (REV-HF1 P2, 2026-12-03): the
+             * trial placed the children with adults to spare, and each shape takes half of what it can (SHAPE_TAKE), so with the adults
+             * counted out the placing can use fewer than the trial said, and the rest went to build() (up to .0054 of an adult in a
+             * month of the later starts on the old housing bid). A household of adults alone is let go only as far as the children
+             * take its adults: the last let go come back first.
+             */
+            double back = Math.min(freed, Math.max(0, rem[adult]));
+            for (int i = alone.length - 1; i >= 0 && back > 0; i--) {
+                double[] byTier = taken[alone[i].ordinal()];
+                if (byTier == null) continue;
+                int a = alone[i].membersOf(AgeBand.ADULT);
+                double was = 0;
+                for (double v : byTier) was += v;
+                double home = Math.min(was, back / a);
+                if (!(home > 0)) continue;
+                for (int t = 0; t < PayTier.values().length; t++) m[alone[i].ordinal()][t] += byTier[t] * home / was;
+                back -= home * a;
+                rem[adult] -= home * a;
+                freed -= home * a;
+                letGo -= home;
+            }
+            lastAloneAdultsTakingIn += freed;
+            if (freed <= 0) break;   // the children took none of them: another round would free the same again
         }
         lastKept -= letGo;
         lastNoLongerFit += letGo;
@@ -866,6 +894,38 @@ public class FamilyModel implements HouseholdBalance.Census {
 
     /** The rounds takeInLeftOver() lets households of adults alone go in: each places what the adults freed can hold, the last the dust. */
     static final int TAKE_IN_ROUNDS = 8;
+
+    /** The households of adults alone in a stage's matrix: the shapes takeInLeftOver() lets go. */
+    private static double aloneHouseholdsIn(double[][] m) {
+        double sum = 0;
+        for (FamilyStructure s : FamilyStructure.values()) {
+            if (s.dependants() > 0 || s.isRetired() || s.membersOf(AgeBand.ADULT) <= 0) continue;
+            for (double v : m[s.ordinal()]) sum += v;
+        }
+        return sum;
+    }
+
+    /** The adults of a stage's matrix in households with children. */
+    private static double adultsWithChildrenIn(double[][] m) {
+        double sum = 0;
+        for (FamilyStructure s : FamilyStructure.values()) {
+            if (s.dependants() <= 0) continue;
+            for (double v : m[s.ordinal()]) sum += v * s.membersOf(AgeBand.ADULT);
+        }
+        return sum;
+    }
+
+    /*
+     * ...AND WHAT IT DID, READ OFF THE HOUSEHOLDS (REV-HF1 P2): around each take-in that freed anyone, the households of adults
+     * alone the matrix lost, the adults its households with children gained, the pool's own adults it used, and the adults
+     * left in the pool for build(). The law (DeathRecordCheck): the first is getLastAloneLetGo(), the second the adults let go
+     * and the pool's used, and the last none, so every adult let go is placed with a child the month it is let go.
+     */
+    private double lastTakeInAloneFell, lastTakeInWithChildrenRose, lastTakeInPoolUsed, lastTakeInLeftToBuild;
+    double getLastTakeInAloneFell() { return lastTakeInAloneFell; }
+    double getLastTakeInWithChildrenRose() { return lastTakeInWithChildrenRose; }
+    double getLastTakeInPoolUsed() { return lastTakeInPoolUsed; }
+    double getLastTakeInLeftToBuild() { return lastTakeInLeftToBuild; }
 
     /**
      * @param awayAdults   adults the families are not built from AND who are
@@ -968,6 +1028,7 @@ public class FamilyModel implements HouseholdBalance.Census {
         lastBackAdults = 0; lastBackChildren = 0; lastBackChildrenHome = 0;
         lastArrivedAdults = 0; lastArrivedChildren = 0; lastArrivedChildrenHome = 0;
         lastAloneAdultsNeeded = 0; lastAloneAdultsLeft = 0; lastAloneAdultsKept = 0; lastAloneAdultsTakingIn = 0; lastAloneLetGo = 0;
+        lastTakeInAloneFell = 0; lastTakeInWithChildrenRose = 0; lastTakeInPoolUsed = 0; lastTakeInLeftToBuild = 0;
 
         if (adults <= 0 && seniors <= 0 && elders <= 0) {
             orphans[AgeBand.BABY.ordinal()]  = Math.max(0, babies);
@@ -1089,7 +1150,19 @@ public class FamilyModel implements HouseholdBalance.Census {
             // The pool's children first, pass after pass, while its adults last (ORB1; the banner on the pool, below).
             if (keep || poolFirst) placePool(orders[k], tierShare, rem[k], built[k]);
             // ...and the established's children still waiting take an adult from a household of adults alone (ORB1, takeInLeftOver()).
-            if (keep && g.next() == null) keptBefore[k] -= takeInLeftOver(orders[k], tierShare, rem[k], built[k], cohorts, hadOrphans);
+            if (keep && g.next() == null) {
+                // ...read off the households built, not the take-in's own sums (REV-HF1 P2): what it let go, and where their adults went.
+                int adult = AgeBand.ADULT.ordinal();
+                double aloneBefore = aloneHouseholdsIn(built[k]), withChildrenBefore = adultsWithChildrenIn(built[k]);
+                double poolBefore = Math.max(0, rem[k][adult]), freedBefore = lastAloneAdultsTakingIn;
+                keptBefore[k] -= takeInLeftOver(orders[k], tierShare, rem[k], built[k], cohorts, hadOrphans);
+                if (lastAloneAdultsTakingIn > freedBefore) {
+                    lastTakeInAloneFell += aloneBefore - aloneHouseholdsIn(built[k]);
+                    lastTakeInWithChildrenRose += adultsWithChildrenIn(built[k]) - withChildrenBefore;
+                    lastTakeInPoolUsed += poolBefore - Math.max(0, rem[k][adult]);
+                    lastTakeInLeftToBuild += Math.max(0, rem[k][adult]);
+                }
+            }
             build(orders[k], tierShare, rem[k], built[k]);
             // ...and what the young's builder leaves of the children is the established's before the orphan section's (below).
             if (g.next() != null) offerChildren(rem[k], rem[g.next().ordinal()]);
@@ -3092,6 +3165,7 @@ public class FamilyModel implements HouseholdBalance.Census {
         lastBackAdults = 0; lastBackChildren = 0; lastBackChildrenHome = 0;
         lastArrivedAdults = 0; lastArrivedChildren = 0; lastArrivedChildrenHome = 0;
         lastAloneAdultsNeeded = 0; lastAloneAdultsLeft = 0; lastAloneAdultsKept = 0; lastAloneAdultsTakingIn = 0; lastAloneLetGo = 0;
+        lastTakeInAloneFell = 0; lastTakeInWithChildrenRose = 0; lastTakeInPoolUsed = 0; lastTakeInLeftToBuild = 0;
         housedOutOfWorkIn = 0; aloneOutOfWork = 0;
         java.util.Arrays.fill(aloneDependants, 0);
         lastPoolChildren = 0; lastPoolChildrenHome = 0;
@@ -3268,6 +3342,7 @@ public class FamilyModel implements HouseholdBalance.Census {
         lastBackAdults = 0; lastBackChildren = 0; lastBackChildrenHome = 0;
         lastArrivedAdults = 0; lastArrivedChildren = 0; lastArrivedChildrenHome = 0;
         lastAloneAdultsNeeded = 0; lastAloneAdultsLeft = 0; lastAloneAdultsKept = 0; lastAloneAdultsTakingIn = 0; lastAloneLetGo = 0;
+        lastTakeInAloneFell = 0; lastTakeInWithChildrenRose = 0; lastTakeInPoolUsed = 0; lastTakeInLeftToBuild = 0;
         aloneOutOfWork = 0; housedOutOfWorkIn = 0;
         java.util.Arrays.fill(aloneDependants, 0);
         lastPoolChildren = 0; lastPoolChildrenHome = 0;

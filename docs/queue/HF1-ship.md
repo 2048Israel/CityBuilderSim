@@ -5,7 +5,8 @@ A lost job no longer splits a household (Jerus's Ashbourne finding 16): the hous
 families with everyone else, and only those who live alone are a household of the out of work's own, keeping their
 door; the record is struck before that split, so a layoff moves no household. An out-of-work adult at a family's table
 is no earner at its tier: the tier's EI at the tables goes on its row and to its households by their out of work, the
-rest by their earners. The households the city counts (the history, RealEstate's count, the People line, the HOMES
+rest by their earners, and a family bids for a home on its earners' wages and that benefit, not on a wage for every
+grown-up. The households the city counts (the history, RealEstate's count, the People line, the HOMES
 need) are the families' and the alone's. The broke who leave the city take their households' children (DRC1), and the
 children left over are placed with their adults while they last, in a month short of adults taking one from a
 household of adults alone (ORB1). On AshbourneCheck 4's 16% layoff the

@@ -17532,8 +17532,25 @@ public class Game {
         return families.get(c.shape(),c.tier());
     }
 
+    /**
+     * What a working cell's household has a month to bid on a home with (HF1, REV-HF1 P1): its earners at the tier's net
+     * wage, and its grown-ups out of work at its table at the EI each of them is paid.
+     */
+    private double housingIncomeOf(Household c,double[] netWages,double[] tableEiEach) {
+        double atTable=c.shape()==null?0:families.outOfWorkAtTable(c.shape());
+        int t=c.tier().ordinal();
+        return netWages[t]*c.earningWeight()*(1-atTable)+c.grownUps()*atTable*tableEiEach[t];
+    }
+
+    /** Each working cell's housing income as the month's clearing struck it, by its key (HF1, OutsideCheck): a quote's, not saved. */
+    private java.util.Map<String,Double> housingIncomes=new java.util.HashMap<>();
+    private double struckHousingIncome(Household c,double income){housingIncomes.put(c.key(),income);return income;}
+    /** ...read: NaN for a cell the month's clearing priced no income for. */
+    double getStruckHousingIncome(String key){return housingIncomes.getOrDefault(key,Double.NaN);}
+
     /** Once after the raw census; read-only rebuilds never quote or clear. */
     private void clearTypedHousing() {
+        housingIncomes.clear();
         var market=getSectors().realEstate().housingMarket();
         java.util.List<HousingChoice.Demand> demand=new java.util.ArrayList<>();
         double[] netWages=new double[PayTier.values().length];int[] wageKinds=new int[netWages.length];
@@ -17543,9 +17560,17 @@ public class Game {
             netWages[tier]+=wageSchedule[job.ordinal()]*Math.max(0,1-tax.payslipShare(WageBand.of(job)));wageKinds[tier]++;
         }
         for(int t=0;t<netWages.length;t++)if(wageKinds[t]>0)netWages[t]/=wageKinds[t];
+        // HF1 (REV-HF1 P1): a working cell's grown-ups out of work at its table are paid no wage but their EI, the tier row's
+        // by the out of work at its tables (HouseholdAccounts' rows, struck earlier in the month): the bid is its earners'
+        // net wages and that benefit, so a layoff lowers what the families can pay for a home.
+        double[] tableEiEach=new double[netWages.length];
+        for(PayTier t:PayTier.values()){
+            double at=households.getOutOfWorkAtTable(t);
+            tableEiEach[t.ordinal()]=at>0?households.getRowBenefits(t.ordinal())/at:0;
+        }
         var resources=householdBalance.strikeHousingBudgets(families,households,getSectors().retail().getStoreSellPrice(),
                 c -> market.active()?market.rentFor(c.key(),c.households()):households.rentPerHousehold()*c.rentShare(),
-                c -> c instanceof WorkingHousehold?netWages[c.tier().ordinal()]*c.earningWeight():
+                c -> c instanceof WorkingHousehold?struckHousingIncome(c,housingIncomeOf(c,netWages,tableEiEach)):
                         c instanceof RetiredHousehold?tax.pensionPerSenior()*c.grownUps():Double.NaN,bank.householdRate(debtManager.getPolicyRate()),spendFactor());
         for(Household c:householdBalance.cells()) {
             if(c instanceof OwnerHousehold || c instanceof OrphanHousehold || c instanceof PrisonerHousehold)continue;

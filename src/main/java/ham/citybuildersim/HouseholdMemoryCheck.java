@@ -117,6 +117,71 @@ public class HouseholdMemoryCheck {
         return Math.max(0, builtYoung.getOrphans(band) - Math.max(0, pool) / share * (1 - share));
     }
 
+    /**
+     * Section 3's law on the memory path: `memory`, built last month (monthOne, monthOneBy), is built on `grown`, and every shape is
+     * compared with last month's less the re-forming share plus the bare builder's answer for each adult stage's people left over,
+     * the established's with what the young's builder left of the children (FamilyModel.offerChildren()). Returns the worst shape's
+     * gap, the young's children the established's kept households drew, and the children the young's builder offered them.
+     */
+    static double[] arrivalsAgainstTheReplica(FamilyModel memory, double[] monthOne, double[][] monthOneBy, PopulationCohorts grown,
+                                              double[] jobs) {
+        memory.rebuild(grown, jobs);
+        /*
+         * What each stage's kept households use, and what is left of the
+         * stage's own people for the builder (HS2): the working shapes stage
+         * by stage, and the retired as before, out of the seniors. The
+         * established's kept households draw on what the young's left of the
+         * children where their own fall short (they formed with the young's
+         * leftovers); the young build out of what is left of theirs, and the
+         * children their builder leaves are offered to the established's
+         * before the orphans' (FamilyModel.offerChildren()).
+         */
+        double r = 1 - FamilyModel.REFORMING_EACH_MONTH;
+        AgeBand[] familyBands = { AgeBand.BABY, AgeBand.CHILD, AgeBand.TEEN, AgeBand.ADULT };
+        int y = AdultStage.YOUNG.ordinal(), e = AdultStage.ESTABLISHED.ordinal();
+        double[][] pool = new double[AdultStage.values().length][familyBands.length];
+        for (AdultStage g : AdultStage.values()) {
+            for (int b = 0; b < familyBands.length; b++) pool[g.ordinal()][b] = grown.get(familyBands[b]) * shareOf(familyBands[b], g, grown);
+            for (FamilyStructure s : WORKING) {
+                double k = monthOneBy[g.ordinal()][s.ordinal()] * r;
+                for (int b = 0; b < familyBands.length; b++) pool[g.ordinal()][b] -= k * s.membersOf(familyBands[b]);
+            }
+        }
+        double drawn = 0, offered = 0;
+        for (int b = 0; b < 3; b++) {
+            double draw = Math.min(Math.max(0, pool[y][b]), Math.max(0, -pool[e][b]));
+            pool[y][b] -= draw;
+            pool[e][b] += draw;
+            drawn += draw;
+        }
+        FamilyModel youngBuilt = builtFor(AdultStage.YOUNG, pool[y], jobs);
+        for (int b = 0; b < 3; b++) {
+            double left = youngLeftOf(youngBuilt, familyBands[b], pool[y][b]);
+            pool[e][b] += left;
+            offered += left;
+        }
+        FamilyModel establishedBuilt = builtFor(AdultStage.ESTABLISHED, pool[e], jobs);
+        double worstShape = 0;
+        for (FamilyStructure s : WORKING) {
+            worstShape = Math.max(worstShape, Math.abs(totalOf(memory, s, AdultStage.YOUNG)
+                    - (monthOneBy[y][s.ordinal()] * r + totalOf(youngBuilt, s, AdultStage.YOUNG))));
+            worstShape = Math.max(worstShape, Math.abs(totalOf(memory, s, AdultStage.ESTABLISHED)
+                    - (monthOneBy[e][s.ordinal()] * r + totalOf(establishedBuilt, s, AdultStage.ESTABLISHED))));
+        }
+        double usedSeniors = 0;
+        for (FamilyStructure s : FamilyStructure.values()) {
+            if (s.isRetired()) usedSeniors += monthOne[s.ordinal()] * r * s.membersOf(AgeBand.SENIOR);
+        }
+        FamilyModel retiredFromLeftover = new FamilyModel();
+        retiredFromLeftover.rebuild(pyramid(0, 0, 0, 0, grown.get(AgeBand.SENIOR) - usedSeniors), jobs);
+        for (FamilyStructure s : FamilyStructure.values()) {
+            if (!s.isRetired()) continue;
+            double expected = monthOne[s.ordinal()] * r + retiredFromLeftover.totalOf(s);
+            worstShape = Math.max(worstShape, Math.abs(memory.totalOf(s) - expected));
+        }
+        return new double[] { worstShape, drawn, offered };
+    }
+
     public static void main(String[] args) throws Exception {
 
         double[] jobs = new double[PayTier.values().length];
@@ -169,67 +234,13 @@ public class HouseholdMemoryCheck {
 
         // A fifth more adults arrive, nobody else changes.
         PopulationCohorts grown = pyramid(800, 900, 650, 7200, 1700);
-        memory.rebuild(grown, jobs);
-
-        /*
-         * What each stage's kept households use, and what is left of the
-         * stage's own people for the builder (HS2): the working shapes stage
-         * by stage, and the retired as before, out of the seniors. The
-         * established's kept households draw on what the young's left of the
-         * children where their own fall short (they formed with the young's
-         * leftovers); the young build out of what is left of theirs, and the
-         * children their builder leaves are offered to the established's
-         * before the orphans' (FamilyModel.offerChildren()).
-         */
-        double r = 1 - FamilyModel.REFORMING_EACH_MONTH;
-        AgeBand[] familyBands = { AgeBand.BABY, AgeBand.CHILD, AgeBand.TEEN, AgeBand.ADULT };
-        int y = AdultStage.YOUNG.ordinal(), e = AdultStage.ESTABLISHED.ordinal();
-        double[][] pool = new double[AdultStage.values().length][familyBands.length];
-        for (AdultStage g : AdultStage.values()) {
-            for (int b = 0; b < familyBands.length; b++) pool[g.ordinal()][b] = grown.get(familyBands[b]) * shareOf(familyBands[b], g, grown);
-            for (FamilyStructure s : WORKING) {
-                double k = monthOneBy[g.ordinal()][s.ordinal()] * r;
-                for (int b = 0; b < familyBands.length; b++) pool[g.ordinal()][b] -= k * s.membersOf(familyBands[b]);
-            }
-        }
-        double drawn = 0, offered = 0;
-        for (int b = 0; b < 3; b++) {
-            double draw = Math.min(Math.max(0, pool[y][b]), Math.max(0, -pool[e][b]));
-            pool[y][b] -= draw;
-            pool[e][b] += draw;
-            drawn += draw;
-        }
-        FamilyModel youngBuilt = builtFor(AdultStage.YOUNG, pool[y], jobs);
-        for (int b = 0; b < 3; b++) {
-            double left = youngLeftOf(youngBuilt, familyBands[b], pool[y][b]);
-            pool[e][b] += left;
-            offered += left;
-        }
-        FamilyModel establishedBuilt = builtFor(AdultStage.ESTABLISHED, pool[e], jobs);
-        double worstShape = 0;
-        for (FamilyStructure s : WORKING) {
-            worstShape = Math.max(worstShape, Math.abs(totalOf(memory, s, AdultStage.YOUNG)
-                    - (monthOneBy[y][s.ordinal()] * r + totalOf(youngBuilt, s, AdultStage.YOUNG))));
-            worstShape = Math.max(worstShape, Math.abs(totalOf(memory, s, AdultStage.ESTABLISHED)
-                    - (monthOneBy[e][s.ordinal()] * r + totalOf(establishedBuilt, s, AdultStage.ESTABLISHED))));
-        }
+        double[] law = arrivalsAgainstTheReplica(memory, monthOne, monthOneBy, grown, jobs);
+        double worstShape = law[0], r = 1 - FamilyModel.REFORMING_EACH_MONTH;
         System.out.printf("   the established's kept households drew %,.2f children of the young's; the young's builder offered them %,.2f%n",
-                drawn, offered);
+                law[1], law[2]);
         // ORB1: the young's builder places its pool's children first while its adults last (FamilyModel.placePool()), and in this month
-        // they last, so it offers the established none (printed above); the offer itself is HouseholdStageCheck's (the children the
-        // young cannot place are the established's: a city with no young adults), and the law below builds it whatever it is.
-        assertTrue("fixture: and the established's kept households drew on the young's children", drawn > 0);
-        double usedSeniors = 0;
-        for (FamilyStructure s : FamilyStructure.values()) {
-            if (s.isRetired()) usedSeniors += monthOne[s.ordinal()] * r * s.membersOf(AgeBand.SENIOR);
-        }
-        FamilyModel retiredFromLeftover = new FamilyModel();
-        retiredFromLeftover.rebuild(pyramid(0, 0, 0, 0, grown.get(AgeBand.SENIOR) - usedSeniors), jobs);
-        for (FamilyStructure s : FamilyStructure.values()) {
-            if (!s.isRetired()) continue;
-            double expected = monthOne[s.ordinal()] * r + retiredFromLeftover.totalOf(s);
-            worstShape = Math.max(worstShape, Math.abs(memory.totalOf(s) - expected));
-        }
+        // they last, so it offers the established none (printed above); the month below is short of young adults and causes the offer.
+        assertTrue("fixture: and the established's kept households drew on the young's children", law[1] > 0);
         check("every shape is last month's, less 1%, plus the builder's answer for the people left over,"
                 + " each adult stage out of its own people and the established of the young's leftover children", worstShape, 0, 1e-6);
         /*
@@ -243,6 +254,32 @@ public class HouseholdMemoryCheck {
             assertTrue("  nobody kept was redrawn: " + s.getLabel().toLowerCase(),
                     memory.totalOf(s) >= monthOne[s.ordinal()] * r - 1e-9);
         }
+
+        /*
+         * ...AND A MONTH SHORT OF YOUNG ADULTS: THE CHILDREN THE YOUNG'S BUILDER CANNOT PLACE ARE OFFERED TO THE ESTABLISHED (REV-HF1 P4,
+         * 2026-12-03). Since ORB1 the young's builder places its pool's children while its adults last, so the month above offers none and
+         * the offer on the memory path was caused by no fixture (HouseholdStageCheck's is a bare model's). Here a third more babies and
+         * children arrive with established adults and no young ones: the young's kept households hold all but the re-forming share of
+         * their adults, so the young's pool has the dial's share of the new children and almost no adult to place them with, and its
+         * builder offers them to the established, whose arrivals take them in. The law above, with the offer in it.
+         */
+        double youngAdults = city.get(AdultStage.YOUNG);
+        FamilyModel shortOfYoung = new FamilyModel();
+        shortOfYoung.rememberHouseholds(true);
+        shortOfYoung.rebuild(staged(800, 900, 650, 6000, youngAdults), jobs);
+        double[] shortOne = new double[FamilyStructure.values().length];
+        double[][] shortOneBy = new double[AdultStage.values().length][FamilyStructure.values().length];
+        for (FamilyStructure s : FamilyStructure.values()) shortOne[s.ordinal()] = shortOfYoung.totalOf(s);
+        for (AdultStage g : AdultStage.values()) {
+            for (FamilyStructure s : WORKING) shortOneBy[g.ordinal()][s.ordinal()] = totalOf(shortOfYoung, s, g);
+        }
+        double[] offerLaw = arrivalsAgainstTheReplica(shortOfYoung, shortOne, shortOneBy,
+                staged(800 * 4 / 3.0, 900 * 4 / 3.0, 650, 6000 + 1500, youngAdults), jobs);
+        System.out.printf("   short of young adults (%,.0f of them, none arriving): the young's builder offered the established %,.2f children;"
+                + " the established's households took the young's in, %,.2f orphans after%n", youngAdults, offerLaw[2], shortOfYoung.getOrphansTotal());
+        assertTrue("fixture: short of young adults, the young's builder offered the established children it could not place", offerLaw[2] > 0);
+        check("...and every shape is last month's, less 1%, plus the builder's answer, the established's with the children offered",
+                offerLaw[0], 0, 1e-6);
 
         /* ============ 4. a child grows up ============ */
         System.out.println("\n--- the babies turn six ---");

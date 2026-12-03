@@ -39,8 +39,20 @@ finding 16), **DRC1** (docs/queue/HO1-notes.md, "The merge of bundle C", 3) and 
   (`setTableBenefits`, `Game.java:4582`), the rest by its earners (`earningWeight` times the share at work). So a family's
   income is its earners' wages plus its out-of-work adult's benefit, and the statement (`HouseholdAccounts.statementFor`)
   says so line by line. Nothing is created or lost: the row's total is the split's total.
-- Left as they were, and said: `disposableWithRowMoved`, the housing bid and the two readings in `HousingMarket` (929,
-  933) still weigh a household by `earningWeight` alone; their figures move a little, not their totals.
+- The housing bid (REV-HF1 P1, 12-03): `Game.clearTypedHousing`'s income for a working cell priced every grown-up at a
+  full net wage, and `strikeHousingBudgets` takes that figure whenever it is finite, so the split above never reached a
+  working cell in play: since HF1 put the out of work at the tables (107 of 131 in DeathRecordCheck's town), their
+  families bid on a wage nobody was paid, and a layoff no longer lowered what the families could pay for a home (rents,
+  and `cardMinimumAt` off the same income, read a slump as full employment). Since the mend the bid is the statement's
+  figure: the tier's net wage on the earners (`1 - outOfWorkAtTable(shape)` of the grown-ups) and, on each at the table,
+  the EI the tier's row is paid by the out of work at its tables (`Game.housingIncomeOf`). This moves the trace: a
+  layoff lowers the bid, as it did on main when the laid off left their families.
+- The landlords' plan (`HousingMarket.forecast`, REV-HF1 P3): `workers` counts a working cell's grown-ups, now with the
+  out of work at its tables, so the posts left for newcomers (jobs less workers) are fewer by them and the incoming
+  households the landlords plan for fall with them. Kept, and said in the code: the town's own out of work take a post
+  before a newcomer comes for it. Those alone are cells of their own and not counted, as main counted none.
+- Left as it was: `disposableWithRowMoved` (the Policy tab's preview) still spreads a row's change by `earningWeight`;
+  the row's total is right, a cell's share of a change moves a little.
 
 ### DRC1: the broke take their children
 - `Unemployment.takeEvicted()` returns the adults who leave the city broke; Game now moves the children of their
@@ -66,6 +78,13 @@ finding 16), **DRC1** (docs/queue/HO1-notes.md, "The merge of bundle C", 3) and 
   month that changes nobody lets nobody go. `getLastAloneLetGo()` and `getLastAloneAdultsTakingIn()` record it. In
   `DeathRecordCheck.town`, 60 months from month 12, it fired in 26 months and took 23.3 adults in all, about 0.4 a
   month in some 400 households.
+- **What the children do not take goes back** (REV-HF1 P2). A household let go frees its adults whole, and the
+  children's `placeTogether` takes each shape half of what it could, so a round could free more adults than it placed:
+  what was left went to the builder as single adults, .0054 of an adult in DeathRecordCheck's later starts on the old
+  housing bid (m5). Now each round hands back to the households of adults alone it let go, in the reverse of the order
+  it let them go, what the children did not take, and a round that placed none stops. The law is DeathRecordCheck's
+  (`takeInLaws()`), read off the households built: the households alone fall by those let go, the adults with children
+  rise by theirs and the pool's, and none is left to build() (`getLastTakeIn*()`).
 - `placePoolFirst()` (package-private, never set by Game) builds a bare model the memory's way, for HouseholdMemoryCheck's
   replica of "the builder's answer for the people left over".
 
@@ -124,15 +143,20 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
   the memory's leaves none. The later starts' "households of adults alone short in some month" is printed, not
   required: since HF1 a lost job leaves the household standing, so the played towns are not short. Section 5 causes
   the shortage that law is about, in a bare model.
+  The layoff pair's "the wave is over within the two years" (REV-HF1 P1): with the families bidding on their EI, the
+  closed town ends the two years a few out of work above its twin (152 against 146; on the old bid the wave ended in
+  month 15). A region that loses jobs for good comes back over years (Blanchard and Katz 1992), so the wave's end is
+  printed, not required, and the one-orphan bound holds in every month of the two years, in the wave and after it.
 - **HouseholdMemoryCheck.** Section 3's replica builds the people left over the memory's way (`placePoolFirst()`).
   Since ORB1 the young place their children while their adults last, so in that month the young offer none; the
-  figure is printed, and the offer itself is HouseholdStageCheck's. Section 4's babies: the households that needed a
+  figure is printed, and the offer is caused in a second fixture, a month short of young adults (REV-HF1 P4), where
+  the same law holds with the children offered. Section 4's babies: the households that needed a
   baby shrink by exactly the babies gone, with the households of adults alone let go to take in the grown babies
   counted beside them.
 - **PopulationCheck.** A band from the future is three slots since HF1: the alone's children are the save's last
   block (`aloneSlots()`).
 - **OutsideCheck.** The out of work are credited the month's EI on their own row and at their families' tables
-  (`outOfWorkCredited()`).
+  (`outOfWorkCredited()`); and a working cell bids for a home on its earners' net wages and its table's EI (REV-HF1 P1).
 - **EducationCheck.** The revenue total's sum takes the last three of `getTotalRevenue()`'s lines (capital gains tax,
   dividend tax, unclaimed receipts). On HF1's path the month read has some of them; the sum is the same mend WN3 made.
 - **SaveFileCheck.** FRW1 plays on a month at a time, `FRW1_MONTHS` at most, to a month whose rent weights carry the
@@ -149,8 +173,14 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
 - Cleveland Fed, Economic Commentary 2012-12, "Household Formation and the Great Recession"; FRBSF Economic Letter
   2016-05, "Household Formation among Young Adults" (the brief's): formation falls with unemployment over years,
   through the young.
+- Wiemers (2014), "The Effect of Unemployment on Household Composition and Doubling Up", Demography 51(6), SIPP,
+  doi 10.1007/s13524-014-0347-0 (REV-HF1's): unemployment's link to doubling up is small, and not significant with
+  individual fixed effects, so a lost job rarely changes who lives at the table: the household stands.
 - The model's out of work live alone at the families' one-adult share: 18% in DeathRecordCheck's town (23.7 of 131 at
   month 60), 24% in AshbourneCheck's fixture; near Canada's 15% of adults alone plus the lone parents.
+- Blanchard and Katz (1992), "Regional Evolutions", Brookings Papers on Economic Activity 1992:1, 1-75: a US state
+  that loses jobs for good comes back to the nation's unemployment rate over five to seven years, mostly as workers
+  leave, not within two. DeathRecordCheck's closed mill no longer has to be over its wave in two years.
 - The orphans are children no household was built for. A real city has next to none of those; its children in care
   (0.45%) are another thing, which the model does not keep. HF1's towns hold 0 to 0.35 (of about 900 children); main's
   0.2 to 2.9, and +10.7 at an eviction (HO1).
@@ -162,28 +192,30 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
 - The evicted who leave the city take their children with them.
 - The newcomers' children are placed with their adults: the orphan section holds next to none.
 
-## REV-HF1's NOT YET on 6e43f089f (12-03 06:40), mended in this order
-1. P1 Game.java:17548 clearTypedHousing's currentIncome with HouseholdBalance.java:774-781: the housing bid prices every
-   grown-up of a working cell at a full net wage, the out of work at the table too; line 781 takes `scheduled` whenever
-   finite. Mend: netWages*earningWeight*(1 - families.outOfWorkAtTable(shape)) + grownUps*atTable*(tier's table EI /
-   accounts.getOutOfWorkAtTable(tier)). Check: a Game fixture with a layoff, a working cell's housing income = its
-   earners' net wages + its table benefit, red on 6e43f089f. Fix the notes' "their figures move a little, not their totals".
-2. P2 ORB1's release unbounded: a law, red by `wanted` doubled (FamilyModel ~841): every adult let go is placed with a
-   child that month (the alone shapes fall by letGo, the child shapes' adults rise by takingIn, none left to build()).
-3. P3 HousingMarket.java:929/933/946: `workers` counts every housed out-of-work adult; count the employed, or say so.
-4. P3 HouseholdMemoryCheck ~218: a memory-path fixture short of young adults that causes the young's offer.
-- Reality: Wiemers (2014, Demography 51(6), SIPP, doi 10.1007/s13524-014-0347-0).
-- Then mail "HF1 mends at <commit>"; the reviewer's SHIP on the delta is the go for the 80.
+## REV-HF1's NOT YET on 6e43f089f (12-03 06:40), and how each was mended
+1. P1 the housing bid priced every grown-up of a working cell at a full net wage, the out of work at its table too
+   (HouseholdBalance's `strikeHousingBudgets` takes `scheduled` whenever finite). Mended in Game
+   (`housingIncomeOf()`): the bid is the statement's figure, netWages × earningWeight × (1 − at the table) + grownUps ×
+   at the table × the tier's table EI ÷ the tier's out of work at tables, kept by cell for the month
+   (`getStruckHousingIncome(key)`, not saved). OutsideCheck's city EI section asserts it cell by cell, red by m5. The
+   notes' "their figures move a little, not their totals" is gone (the money section). It moves the trace:
+   DeathRecordCheck's wave fixture restated (The checks restated).
+2. P2 the take-in's release unbounded. The law as asked, in DeathRecordCheck 6 and the later starts (`takeInLaws()`),
+   red by `wanted` doubled (m6b). It found a real residue, .0054 of an adult left to the builder on the old bid (m5):
+   mended by the hand-back (ORB1, above). With the hand-back, `wanted` doubled alone (m6) is green: what the children
+   do not take goes back, whatever the round asked for.
+3. P3 HousingMarket's `workers` counts the housed out of work at a family's table: kept, and said in the code and the
+   notes (the money section's landlords' plan).
+4. P3 HouseholdMemoryCheck 3: a memory model short of young adults (the young held, the town grown from 6,000 to 7,500)
+   whose young's builder offers the established 368.24 children it cannot place, the law held at 1e-6; red by m7.
+- Reality: Wiemers (2014) added.
 
-## Where HF1 stands (2026-12-02 16:17, the laptop taken until 21:30)
-- Code final at 2b2f4915c; origin/main 0.9.256 (CRL2) merged at c215033b2, generated docs regenerated; `--fast` green on it.
-- The named nine (DeathRecord, HouseholdMemory, Ashbourne, Population, Outside, Education, SaveFile, HouseholdStage,
-  NewGame) green before the merge (target/HF1-named4.txt).
-- The ALL pick (293) was running on the box when the laptop was taken; stopped. NEXT: on the orchestrator's go,
-  `./batch-check.sh --pick` again (box), green or exit 3; then push and mail "HF1 mends at <commit>" with the review line
-  (saves: HistorySave.java) and the pick; then the stranger, the ensemble against docs/ensemble/0.9.255.md (the
-  orchestrator, 20:04: the newest, not the brief's 0.9.247.md), "HF1 dry run?".
-- 20:05 the laptop back; the pick reruns on the box on the orchestrator's go, about 22:15.
+## Where HF1 stands (2026-12-03)
+- REV-HF1's four mended (above); the touched harnesses (DeathRecord, HouseholdMemory, Outside, Ashbourne,
+  HouseholdStage) green on the laptop. P1 moves the trace, so the whole suite has not yet read it: the ALL dry run is
+  the pick (the orchestrator, 06:28), on the box after SW3, MTI1 and OBK1, on "HF1 dry go".
+- NEXT: mail "HF1 mends at <commit>"; the reviewer's SHIP on the delta is the go for the 80 against
+  docs/ensemble/0.9.255.md (the orchestrator, 20:04, not the brief's 0.9.247.md); merge origin/main; "HF1 dry go".
 
 ## Checks
 
@@ -196,6 +228,14 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
 - m3, `placePool()` returning at once: DeathRecordCheck 3c two reds (11.366 orphans over the twin, main's figure to
   the third place).
 - m4, `takeInLeftOver()` returning at once: DeathRecordCheck 6 red (4.089 orphans over the twin in the layoff month).
+- m5, the housing bid a net wage for every grown-up again (`housingIncomeOf()` returning `netWages × earningWeight`):
+  OutsideCheck two reds (the families at the tables bid no less than a full wage each; the worst cell .5155 off). On
+  DeathRecordCheck it is the old trace: the wave over in month 15, and before the hand-back the later starts' .0054
+  left to the builder (0 with it, `target/mut/m5-DeathRecordCheck-handback.txt`).
+- m6, `wanted` doubled: DeathRecordCheck red before the hand-back (6.0182 in section 6, 1.0191 in the later starts left
+  to the builder), green after it; m6b, `wanted` doubled and the hand-back taken out: the same two reds.
+- m7, the young's `offerChildren` returning at once: HouseholdMemoryCheck 3 three reds (the replica 29.68, the
+  short-of-young fixture and its law 36.36).
 
 ### The rows this settles
 - **DRC1** and **ORB1** are settled here, in full: their QUEUE.md rows are this batch's to delete (ship.sh takes out
