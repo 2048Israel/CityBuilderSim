@@ -111,8 +111,9 @@ finding 16), **DRC1** (docs/queue/HO1-notes.md, "The merge of bundle C", 3) and 
 - The brief's second bullet, formation reading unemployment over years, is not built: the formation pace stays the
   memory's 1% a month. Queued as HF2 (the ship file's queued row).
 
-## The 80 against docs/ensemble/0.9.266.md: the direction expected, written before it runs (12-03)
-The baseline is 0.9.266's, the newest since LQ2 shipped (the orchestrator, 11:39: the tree has LQ2's model).
+## The 80 against docs/ensemble/0.9.267.md: the direction expected, written before it runs (12-03)
+The baseline is 0.9.267's, the newest since SW3 shipped (the orchestrator, 13:18: SW3 moves the model, and the tree
+has it merged; before it 0.9.266.md, LQ2's, and 0.9.255.md).
 The 80 reads the whole batch, the families and the bid together. What I expect, and why:
 - **M1 and F1 unchanged (0 and 0).** Nothing here makes or loses money: the bid is a budget, the table's EI was
   already paid, and the children who leave with the broke leave the cohorts and the books together.
@@ -125,8 +126,8 @@ The 80 reads the whole batch, the families and the bid together. What I expect, 
 - **Rent against the twin lower in the shocks** (SHOCK's and HIGH's rent at the peak and at m720): the out of work
   bid what they are paid.
 - **Unemployment the same or lower in the slumps** (ZERO_SLACK's window, ZERO_HOT's and HIGH's points over the twin):
-  the faster recovery above. HIGH's R2 (median at least +0.50 points over the twin, FAIL on the baseline at +0.31) may
-  move further from its threshold, since a city at 15% now cuts its rents as its out of work rise.
+  the faster recovery above. HIGH's R2 (median at least +0.50 points over the twin) passes on the baseline at +0.52, just
+  over; it may fall below, since a city at 15% now cuts its rents as its out of work rise (info, not a stop).
 - **Inflation (A1, K2, S1, R1, R3) within a few tenths of the baseline.** Rent is in the basket (`PriceIndex`), so a slump's lower
   rents pull it down a little in the shock windows; the steady city's months are the same.
 - **Not predicted:** the bank failures and the card's figures. The card's rate and minimum read the same income
@@ -243,8 +244,9 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
   HouseholdStage) green on the laptop. P1 moves the trace, so the whole suite has not yet read it: the ALL dry run is
   the pick (the orchestrator, 06:28), on the box after SW3, MTI1 and OBK1, on "HF1 dry go".
 - NEXT: mail "HF1 mends at <commit>"; the reviewer's SHIP on the delta is the go for the 80 against
-  docs/ensemble/0.9.266.md (the orchestrator, 11:39: the newest, LQ2's; before it 0.9.255.md, not the brief's
-  0.9.247.md), in the box's queue of 80s after HCT1, MED2, EDU3, PFR1 and LE1, on "HF1 80 go"; then "HF1 dry go".
+  docs/ensemble/0.9.267.md (the orchestrator, 13:18: the newest, SW3's; before it 0.9.266.md and 0.9.255.md, not
+  the brief's 0.9.247.md), in the box's queue of 80s after HCT1, MED2, EDU3, PFR1 and LE1, on "HF1 80 go"; then
+  "HF1 dry go".
 
 ## Checks
 
