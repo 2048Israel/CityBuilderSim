@@ -28,3 +28,93 @@ Interface only: no model file a month runs moves; no save format change; no ense
   line aligned to a chart's months, and the full-size view.
 
 ## Calls taken
+
+- **History's page stays as it is** for UX23's later slice: its folded picker on the left stays (it and the
+  chart's picker hold the same picks); its two small charts (the pins) have no key and no source, so no
+  open button; only the big chart is keyed ("history").
+- **Small charts keep their look.** The corner open button opens a main twin full size
+  (`Source.openFull`/`closeFull`, laid under the header); what is set there is drawn on the small chart.
+- **A screen's own lines stay on their side** (forced LEFT or RIGHT by `Line.side`) unless the player places
+  them or the index is on: a screen drew a threshold or a target to be read against its line. History's and
+  the picker's lines are `ruled` (AUTO), laid by the rule.
+- **The largest mover of a unit keeps the axis** (lay() orders unit by unit, largest mover first): the one
+  that would be drawn flat is the one that goes to its own pane, and the pane's title says which and why,
+  either way round ("under a third as far" or "over three times as far").
+- **Panes divide the plot** 2:1:1... (`FIRST_PANE_WEIGHT` 2, `PANE_GAP` 20 on a main chart, `SMALL_PANE_GAP` 6),
+  frozen while a drag moves the window so lines never jump pane mid-drag; laid again on the release. The
+  stack (History's GDP layers) is not drawn when indexed: its parts are not lines of the index.
+- **The cross shows only on lines the player added**; a screen's own lines are hidden with the chip, as
+  before. The left/right/own toggles show once the chart has two lines; pressing the lit one hands the line
+  back to the rule.
+- **Setups are kept per chart for the session** (`ChartModel.setup(key)`); a new city puts every window back
+  on its range (`ChartModel.windowsBackOnRange`, from History's leaveCity). Charts are pooled per key
+  (`TimeChart.kept`, a Kept scope "chart " + key), so a screen's chart is the same node from month to month.
+- **The picker is laid inside the head** (child 0 of a main chart), so ChartFitBench still reads child 0 as
+  everything above the plot.
+- **The overview strip:** a press outside the window that drags is a span; a press that does not drag still
+  centres the window, now on the release.
+- **`squashed` is read no more**: `setData` keeps the parameter so no screen's call changes for it; the own-pane
+  rule decides. ChartFitBench's fixture no longer squashes.
+
+## Every screen's call into TimeChart that changed
+
+Each screen made `new TimeChart(...)` itself; each now asks `TimeChart.kept(key, ui.historyScreen, window,
+hidden, main)`, the same chart from month to month, with History as its source (its picker, its open
+button). No other line of a screen changed.
+
+| screen | line | key |
+|---|---|---|
+| AlertsScreen | 279 | `"alerts:" + kind` |
+| BankScreen | 5548 | `keyOf("bank", lines)` (its window `historyWindow`) |
+| CentralBankScreen | 967 | `"centralbank:" + key`, titled |
+| FinancesScreen | 2254 | `"finances:owed"` |
+| FinancesScreen | 6155 | `"finances:" + title`, titled |
+| FundScreen | 1293 | `"fund:worth"` (main, `worthWindow`, `worthHidden`) |
+| FundScreen | 1827 | `"fund:price:" + c` (main, `priceWindow`, `priceHidden`) |
+| GovernmentScreen | 2915 | `"government:output"` |
+| PolicyScreen | 3355 | `"policy:priceRate"` |
+| PolicyScreen | 4795 | `keyOf("policy", lines)` |
+| ResearchScreen | 1189 | `"research:" + title`, titled |
+| TradeScreen | 1310 | `"trade:rate"` main, `"trade:rate:small"` small |
+| TradeScreen | 2245 | `"trade:tenYears"` |
+| VaultTable | 285 | `"vault:" + title` (main, its window and hidden), titled |
+| HistoryScreen | bigChart | `"history"`, the source itself; `picks(...)` hands it History's picks |
+
+HistoryScreen also: `implements TimeChart.Source` (a new banner, "EVERY CHART'S PICKER (UX23-C)": the
+catalogue of TRACES, the topics from its presets, a series as a line, the full-size view); the three-units
+refusal of the log scale gone (the panes take a third unit); AXES_INFO and LEAD_INFO say the panes.
+
+## Shared files, added beside
+
+- `ui/KeptBench.java`: the fresh-build swap keeps and restores the picker's topics and groups beside the
+  legend and ranges (`keptTopics`, `keptGroups`); the big chart's picker opened, typed into and read
+  (`historyPicker`, `historyPickerShown`, `historyPickerTyped`, `historyPickerNodes`, `historyPickerRows`,
+  `historyChartMade`). No shared method changed.
+- `KeptCheck.java`: section 14b added after 14 (the open picker kept across three months); 14's and 15-19's
+  lines are as they were.
+- `ui/ChartFitBench.java`: no squash; the second line on the right.
+- `ui/ChartBench.java` (new): the fixtures ChartCheck 10-14 and HistoryCheck 8 press, on the FX thread.
+
+## For the manual
+
+Not this batch's to publish (the manual is edited at a milestone or at Jerus's request); what its chart page
+would say:
+
+- **Every chart is one chart.** City History's big chart, and the big charts on Trade, the Fund and the vault,
+  have the same controls; a small chart on any screen has an open button at its top right, which opens it
+  full size with all of them, and what you set there stays on the small chart.
+- **The window.** Type its first and last month into From and To ("Mar 1925", "3/1925" or a year), or drag
+  a span on the strip under the chart. The range buttons, dragging the window, the wheel and the
+  double-click back to the range work as before. A window that ends on the newest month follows it.
+- **Any series on any chart.** "+ a series" opens the picker: a search over every series City History
+  records, its topics (History's presets) that fill the chart at once, and the groups. A line you add has
+  its own colour and a cross to take it off; the legend still hides and shows a line.
+- **Nothing drawn flat.** Lines of one unit share an axis unless one moves under a third as far as the
+  other in the window; that one is drawn in a pane of its own under the first, and the pane's title says
+  why. A third unit gets a pane too. A line's left, right and own buttons put it where you want; pressing
+  the lit one hands it back.
+- **The index.** "Index" rebases every line to 100 at the window's first month, so lines of any unit
+  compare their shapes; a line that starts at zero or below keeps its own unit.
+- **The cursor** reads every line in its own unit, and its index beside it when the index is on.
+- **Kept for the session**: each chart remembers its window, lines, places and index until you quit or open
+  another city; nothing of it is saved with the city.

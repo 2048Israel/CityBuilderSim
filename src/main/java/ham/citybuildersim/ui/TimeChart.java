@@ -114,8 +114,8 @@ final class TimeChart extends VBox {
     /** How far above and below its own box the chart's clip reaches (0.7.40): it cuts the sides only. */
     static final double OVERHANG = 2000;
 
-    /** The gap between two panes on a big chart (UX23-C): the lower pane's title stands in it. */
-    static final double PANE_GAP = 20;
+    /** The gap between two panes on a big chart (UX23-C): the lower pane's title stands in it, clear of both panes' end figures. */
+    static final double PANE_GAP = 30;
 
     /** The gap between two panes on a small chart, which titles none. */
     static final double SMALL_PANE_GAP = 6;
@@ -644,6 +644,20 @@ final class TimeChart extends VBox {
     /** A big chart on another tab (0.7.35: Trade's rate over time) has no full-screen button: only City History lays a chart out full screen. */
     void withoutFullScreen() { if (toolbar != null) toolbar.getChildren().remove(fullButton); }
 
+    /**
+     * The toolbar as three lines - the title, the span chips, the legend wrapped to `wrap` - for a big chart in
+     * a narrow panel (Trade's rate over time, UX12). It was TradeScreen's, which set the chart's first child; since
+     * UX23-C that child is the head (the toolbar over the window's row and the picker), so the chart does it in
+     * its head. Once done the head holds no toolbar row and this leaves it alone.
+     */
+    void stackToolbar(double wrap) {
+        if (toolbar == null || !(getChildren().get(0) instanceof VBox head) || head.getChildren().isEmpty()
+                || head.getChildren().get(0) != toolbar) return;
+        legend.setPrefWrapLength(wrap);
+        ranges.setAlignment(Pos.CENTER_LEFT);
+        head.getChildren().set(0, new VBox(6, lead, ranges, legend));
+    }
+
     /** What a main chart's frame takes of its width beside the plot: its padding and its border, both sides. */
     static final double FRAMED = 30;
 
@@ -919,7 +933,7 @@ final class TimeChart extends VBox {
         Label from = new Label("From"), to = new Label("to");
         for (Label l : new Label[] {from, to}) l.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         for (javafx.scene.control.TextField f : new javafx.scene.control.TextField[] {fromBox, toBox}) {
-            f.setPrefColumnCount(7);
+            f.setPrefColumnCount(9);
             f.setMinWidth(Region.USE_PREF_SIZE);
             f.setStyle(Palette.figure(Palette.SIZE_LABEL, Palette.TEXT) + " -fx-background-color: " + Palette.CONTROL + ";"
                     + " -fx-background-radius: 6; -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 6; -fx-padding: 3 8 3 8;");
@@ -1928,7 +1942,7 @@ final class TimeChart extends VBox {
         g.setTextAlign(TextAlignment.LEFT);
         for (int pane = 1; pane < panes.length; pane++) {
             String says = fit(paneTitle(pane), plotW() - 8, g.getFont());
-            g.fillText(says, plotLeft + 4, panes[pane].y() - 6);
+            g.fillText(says, plotLeft + 4, panes[pane].y() - 11);
         }
     }
 
