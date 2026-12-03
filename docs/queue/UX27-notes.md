@@ -26,12 +26,17 @@ and `mock-02-console-folded.png` (folded), no new mockups.
     building's colour with its look, a count badge at the corner, the
     advice's marks (★, ▲) at the other, and the name under it on two lines,
     whole: `twoLines` drops a generic last word ("Small Childcare Centre"
-    is "Small Childcare") before it would cut one with an ellipsis.
+    is "Small Childcare"), else its last whole word and any "&", "of" or
+    "and" left hanging ("Magnetite Mine & Concentrator" is "Magnetite
+    Mine"), before it would cut one with an ellipsis.
     A tile still orders one through `ui.buildScreen.placeRun(Map.of(t, 1L),
     ...)`, as UX14's did.
   - **The money wing is a row of figures**: each cell a 9 px caption in the
     money blue, the figure at 15 px semibold, its sub-line at 9.5 px, cells
-    split by hairlines and spread across the whole wing; RATED is the rating
+    split by hairlines and spread across the whole wing. Each cell is as wide
+    as its widest line measures in its font (`cellWidth`), and the wing shows
+    the player's chosen figures in order while they fit: all five at 1920 and
+    at 1536, where a fixed 120 px cell had dropped the fifth. RATED is the rating
     in the top strip's colours (`UserInterface.ratingColour`). The three
     lines stand on fixed baselines in a 34 px block (`Lines`,
     `FIGURE_LINES`; a gauge's four in 56, `GAUGE_LINES`), each at its own
@@ -56,7 +61,13 @@ and `mock-02-console-folded.png` (folded), no new mockups.
     unfolding it.
   - **The cards** (the book, rollover, buy back, the wing's chooser, lenses)
     take the same buttons and a sentence-case title at 15 px; "Open in
-    Finances › The book" is the card's head link.
+    Finances › The book" is the card's head link. The book draws each piece
+    as a row of four cells like the wing's (COUPON with its issue yield, LEFT
+    with its time to run, A MONTH, IF CLOSED NOW) under its kind and date and
+    its Buy back. The card is laid out again whenever its body's height
+    changes: it stands outside the layout (unmanaged), so a body that grew
+    after the first pass had left it 3 px short until the next redraw, which
+    UiSteadyCheck found on `console-debt`.
 - **`ui/BuildPanel`**: `consoleTile()` (the console's compact tile, its only
   caller `BottomConsole`) moves into `BottomConsole.tile()`.
 - **`ui/ConsoleBench`** (UiSteadyCheck's console part): presses the chooser
@@ -110,8 +121,10 @@ and `mock-02-console-folded.png` (folded), no new mockups.
 - ★ **A long tile name loses a generic last word, not its middle.** Two
   lines of 64 px at 9.5 px hold most names; past them `twoLines` drops the
   last of Centre, Station, Plant, Service... ("Small Childcare Centre" is
-  "Small Childcare", "Community Health Centre" stays whole), and only a
-  name with no such word left takes an ellipsis. ConsoleBench asserts every
+  "Small Childcare", "Community Health Centre" stays whole), then the last
+  whole word and a hanging "&" or "of" ("Sulphide Leach & SX-EW Plant" is
+  "Sulphide Leach"), and only a single word too long for a line takes an
+  ellipsis. ConsoleBench asserts every
   template's name is whole; the tile's tip and reader name keep the full
   name.
 - ★ **The border is the accent, faint, on the crown only**: the shell's foot
@@ -130,7 +143,12 @@ and `mock-02-console-folded.png` (folded), no new mockups.
 - The chooser and a card's close are pressed by the names a reader hears
   (`BottomConsole.CHOOSE`, `BottomConsole.CLOSE`), no longer by the glyphs
   "⋯" and "×"; RATED's choice is its plain label (the tick is an icon now);
-  the quick-build card's title is "Quick build".
+  the quick-build card's title is "Quick build", the lenses card's "Map
+  lenses". The three debt-card checks prove the same facts from the cells:
+  after the piece's kind and date, COUPON, its coupon and "issue yield X"
+  (" real" for an inflation-linked bond), LEFT, its face and time to run; A
+  MONTH and its coupon, IF CLOSED NOW and the gain; the bill's COUPON reads
+  "discount" over its issue yield, and nothing reads "Rate ".
 - **New section 6b**, "the console's doors": at 1920 and 1536, Borrow, Buy
   back and Rollover stand `BUTTON_TALL` (20) on one line; the quick-build
   tiles are `TILE` (32) squares on one line; nothing in either wing stands
