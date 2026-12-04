@@ -1063,6 +1063,24 @@ final class HistoryScreen implements TimeChart.Source {
         moveChartTo(e.fromMonth() - 12, e.toMonth() + 12);
     }
 
+    /** How many months either side of a month the chart is opened on, as a decision's row on this page moves it (five years). */
+    static final int AT_MONTH_EITHER_SIDE = 60;
+
+    /**
+     * History opened with the big chart's window centred on a month (Policy's hub: a recent decision opens History at its month): five
+     * years either side of it, held inside the data, by ChartModel.setExact(); the lines picked stay as they were. The window is told
+     * the history's ends first, since a chart not yet drawn this session knows none.
+     */
+    void openAtMonth(int month) {
+        List<Integer> axis = ui.game.getHistorySave().getMonth();
+        if (axis.size() >= 2) {
+            chartWindow.setData(axis.get(0), axis.get(axis.size() - 1));
+            chartWindow.setExact(month - AT_MONTH_EITHER_SIDE, month + AT_MONTH_EITHER_SIDE);
+        }
+        if (ui.isShowing("showHistoryMenu")) scrollTarget = TO_CHART;
+        showHistoryMenu();
+    }
+
     /* ----------------------------- the head ----------------------------- */
 
     /** The title's (i): the old lead, and how the big chart is read. */

@@ -178,7 +178,10 @@ public final class PagePictures {
             }));
         }
         out.add(new Page("policy", () -> { ui.pressRail("policy"); ui.policyScreen.openHub(); }));
-        for (String a : PolicyScreen.AREAS) {
+        // The five areas, then the old doors (Money, Zoning) that draw today's pages until UX22 and UX21 take them.
+        List<String> policyAreas = new ArrayList<>(List.of(PolicyScreen.AREAS));
+        policyAreas.addAll(List.of(PolicyScreen.OLD_DOORS));
+        for (String a : policyAreas) {
             for (String p : policyPages(a)) {
                 out.add(new Page("policy-" + slug(a) + "-" + slug(p), () -> { ui.pressRail("policy"); ui.policyScreen.open(a, p); }));
             }
@@ -334,6 +337,7 @@ public final class PagePictures {
         return switch (area) {
             case PolicyScreen.TAXES -> PolicyScreen.POLICY_TAX_PAGES;
             case PolicyScreen.WAGES -> PolicyScreen.POLICY_WAGE_PAGES;
+            case PolicyScreen.CREDIT -> PolicyScreen.POLICY_CREDIT_PAGES;
             case PolicyScreen.MONEY -> PolicyScreen.POLICY_MONEY_PAGES;
             case PolicyScreen.PROMISES -> PolicyScreen.POLICY_PROMISE_PAGES;
             case PolicyScreen.ZONING -> ZoningScreen.PAGES;

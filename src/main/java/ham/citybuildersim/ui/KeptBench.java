@@ -5035,10 +5035,13 @@ public final class KeptBench {
         });
     }
 
-    /** Every fixed page of the five areas as {area, page}, in the tabs' order (Zoning's two; its zones' pages are policyZone()'s). */
+    /** Every fixed page of the five areas as {area, page}, in the tabs' order, then those of the old doors (Money's three and Zoning's two; its zones' pages are policyZone()'s). */
     public static List<String[]> policyPages() {
         List<String[]> out = new ArrayList<>();
         for (String area : PolicyScreen.AREAS) {
+            for (String page : PolicyScreen.pagesOf(area)) out.add(new String[]{area, page});
+        }
+        for (String area : PolicyScreen.OLD_DOORS) {
             for (String page : PolicyScreen.pagesOf(area)) out.add(new String[]{area, page});
         }
         return out;
