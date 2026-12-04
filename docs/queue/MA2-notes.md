@@ -2,7 +2,7 @@
 
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
 star 4). Builder: one Opus session, 2026-12-02. The ensemble's baseline is
-`docs/ensemble/0.9.267.md` (SW3's, the orchestrator's 12-03 mail; before it
+`docs/ensemble/0.9.274.md` (MED2's, the orchestrator's 12-04 mail; before it 0.9.267, then
 0.9.255, not 0.9.247). A stranger's review, REV-MA2, was ordered 12-03 on
 the ten MonetaryCheck rows, the restated fixtures and star call 5; the 80 runs
 on the box after its SHIP, on the orchestrator's go, in the heavy slot's turn.
@@ -35,7 +35,8 @@ sentence, PHB1, MTW1, PLT1 standing, and KFS1's row dropped.
   - The OOM does not come back on the current tree. 0.9.273's KFS1 (the
     chart's own-pane memory) came between the two runs.
 - Next: "MA2 80 ready" mailed. The 80 waits for the orchestrator's go
-  (MED2, EDU3, LE1, HF1, DK1, CBAC1, then MA2). On the go's merge,
+  (after EDU3's gate: LE1, HF1, DK1, CBAC1, then MA2, each 80, dry run and
+  gate on the main it ships onto), against 0.9.274.md. On the go's merge,
   PriceLevelCheck runs again and its rows are restated.
 
 ## The question: why the prototype lets fabricated steel go
@@ -277,7 +278,7 @@ is strict.** The playtest's city to m605 with the autopilot, one draw each:
   does.
 - The people counts part at any change (WON_MONTHS 36 had moved them to
   10,700 and 6,984).
-- The 80 against 0.9.267 is the judge.
+- The 80 against 0.9.274 (MED2's baseline, since 12-04) is the judge.
 
 ★ 9. **Saved as the anchor's tenth slot, with no format bump.** A save from
 before MA2 reads no stance. It builds from the load at a twelfth of the gap
