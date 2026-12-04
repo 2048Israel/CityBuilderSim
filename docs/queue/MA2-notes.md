@@ -38,6 +38,14 @@ sentence, PHB1, MTW1, PLT1 standing, and KFS1's row dropped.
   (after EDU3's gate: LE1, HF1, DK1, CBAC1, then MA2, each 80, dry run and
   gate on the main it ships onto), against 0.9.274.md. On the go's merge,
   PriceLevelCheck runs again and its rows are restated.
+- Main 0.9.275 (EDU3 with TG1) is merged (7ff1ba1d2). On the laptop,
+  PriceLevelCheck and MonetaryCheck give exit 3: the town reads the same
+  8.2e-9, and EDU3 moved only the 1900 twin.
+- On the merge of LE1 (the orchestrator, 12-04 15:03): LE1 restates
+  PriceLevelCheck 9's onset to read by the comparison's own measure, which
+  is PLT1's way (b) mended at source (REV-LE1). Delete PLT1's three
+  known-reds rows and rerun PriceLevelCheck on that merge. PLT1's queued
+  row keeps only what LE1 leaves open, way (a), or goes if LE1 covers it.
 
 ## The question: why the prototype lets fabricated steel go
 
