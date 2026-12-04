@@ -1,6 +1,6 @@
 # HousingRecipe.java - 55 lines · 6 methods · 1 constants · model
 
-`ham/citybuildersim/HousingRecipe.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingRecipe.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > The fixed dwelling mix and rights delivered by one residential structure.
 > WHY (RES2): a structure, a home and its title used to be the same capacity
@@ -8,7 +8,7 @@
 
 **Uses:** [BuildingsTemplate](BuildingsTemplate.md) (1)
 
-**Used by (15):** [BuildCardCheck](BuildCardCheck.md), [BuildingCatalog](BuildingCatalog.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [BuildingsTemplate](BuildingsTemplate.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HousingForms](HousingForms.md), [HousingInventory](HousingInventory.md), [HousingInventoryCheck](HousingInventoryCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (16):** [BuildCardCheck](BuildCardCheck.md), [BuildingCatalog](BuildingCatalog.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [BuildingsTemplate](BuildingsTemplate.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingForms](HousingForms.md), [HousingInventory](HousingInventory.md), [HousingInventoryCheck](HousingInventoryCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Constants
 

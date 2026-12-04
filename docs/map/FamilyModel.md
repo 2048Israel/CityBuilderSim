@@ -1,6 +1,6 @@
 # FamilyModel.java - 3,350 lines · 170 methods · 19 constants · model
 
-`ham/citybuildersim/FamilyModel.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FamilyModel.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > How the city's people are arranged into households, and what each earns.
 > 

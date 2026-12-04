@@ -1,6 +1,6 @@
 # FundingPageCheck.java - 744 lines · 68 methods · 7 constants · harnesses
 
-`ham/citybuildersim/FundingPageCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FundingPageCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > The two funding pages are wired to the model behind them: Build's page and the land office's, in the game's own window
 > (ui/BuildScreen, ui/LandScreen; ui/FundingBench).

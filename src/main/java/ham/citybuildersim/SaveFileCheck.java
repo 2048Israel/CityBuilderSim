@@ -5472,7 +5472,7 @@ public class SaveFileCheck {
         // in the native family additions before and after the studio billing.
         live.getCohorts().migrate(451.5);
         FamilyModel families = live.getFamilies();
-        // The probe village ends at m19; these two native billings caused the m21 carry on main's path. Whether total less studio misses
+        // The probe village ends at m19; these two native billings caused the m21 carry on main's path, four the m23 one since HCT1. Whether total less studio misses
         // family by a bit is the month's rounding (FamilyModel.bill() adds the three apart, stock by stock), about one month in two: on
         // HF1's path m21 to m24 do not and m25 does (HF1, 2026-12-02). So the city plays on a month at a time, FRW1_MONTHS at most, until
         // one carries; the fixture line below still fails if none does.

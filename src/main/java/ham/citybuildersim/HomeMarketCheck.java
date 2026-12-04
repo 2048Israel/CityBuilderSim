@@ -5027,12 +5027,30 @@ public class HomeMarketCheck {
         double behind0 = 0, defaultedHomes = 0, unpaidMost = 0, unpaidTotal = 0;
         boolean sawArrears = false, exactBills = true, unfundedOk = true, agree = true;
         double defaultHomes = 0;
+        double newlyUnhoused = 0, leftWhenBroke = 0;
+        boolean evictionSplit = true;
         for (int m = 1; m <= 12; m++) {
             HomeMarket.Snapshot dear = hm.snapshot();
             for (HomeMarket.ClassRow r : dear.classes) { r.tax *= 100_000; r.fee *= 100_000; r.ownerCost *= 100_000; }
             hm.restore(dear);
+            PopulationCohorts people = g.getCohorts();
+            double peopleBefore = people.total();
             ParkingCheck.play(g, 0);
             String when = "month " + g.getMonth() + " (starved)";
+            // A cell is a rebuilt census category, not a persistent household. Count physical people instead.
+            // migrate() replaces lastMigration after leave(); the directed departures keep their own receipt.
+            double directedDepartures = 0;
+            for (AgeBand band : AgeBand.values()) directedDepartures += people.getLeft(band);
+            double expectedPeople = peopleBefore + people.getLastBirths() - people.getLastDeaths()
+                    + people.getLastMigration() - directedDepartures;
+            check(when + ": every person is accounted for by births, deaths and migration (" + people.total() + " against " + expectedPeople + ")",
+                    Math.abs(people.total() - expectedPeople) <= 1e-6); // PopulationCheck's absolute conservation tolerance.
+            Unemployment unemployment = g.getUnemployment();
+            double stayed = unemployment.getNewlyUnhoused(), left = unemployment.getLeftWhenBroke(), evicted = stayed + left;
+            newlyUnhoused += stayed; leftWhenBroke += left;
+            evictionSplit &= stayed >= 0 && left >= 0
+                    && Math.abs(left - evicted * Unemployment.LEAVE_WHEN_BROKE) <= 1e-6
+                    && Math.abs(stayed - evicted * (1 - Unemployment.LEAVE_WHEN_BROKE)) <= 1e-6;
             audited(g, when);
             budgeted(g, hm);
             double unpaid = hb.homeBillsUnpaid();
@@ -5064,9 +5082,12 @@ public class HomeMarketCheck {
         check("...every month paid + unpaid was the whole bill, and the unfunded line never went below nothing", exactBills && unfundedOk);
         check("...and its homes defaulted into a DEFAULT cohort, then sold or held (a cohort of " + defaultHomes + " homes stood, " + defaultedHomes + " homes sold)", defaultHomes + defaultedHomes > 1e-6);
         check("...the titles and the positions still agree (to that gap), and no cell owns more than its households", agree);
-        check("...the people are conserved: the cell kept its households through the defaults (" + households0 + " then, " + hb.cellByKey(ownerKey).households()
-                + " now) and those who defaulted rent, shut out of credit (" + hb.cellByKey(ownerKey).shutOut() + ")",
-                hb.cellByKey(ownerKey).households() > 0 && hb.cellByKey(ownerKey).shutOut() > 0);
+        check("...the starved cell's remaining households are shut out of credit (" + households0 + " then, " + hb.cellByKey(ownerKey).households()
+                + " now, shut out " + hb.cellByKey(ownerKey).shutOut() + ")",
+                hb.cellByKey(ownerKey).households() == 0 || hb.cellByKey(ownerKey).shutOut() > 0);
+        check("...housing loss actually leaves people unhoused (" + newlyUnhoused + ") and sends people out of the city (" + leftWhenBroke + ")",
+                newlyUnhoused > 0 && leftWhenBroke > 0);
+        check("...every month's evicted split at Unemployment.LEAVE_WHEN_BROKE between leaving and staying unhoused", evictionSplit);
         check("...and the last month's audit was exact (residual " + last.residual + ")",
                 Math.abs(last.residual) <= MoneyAudit.tolerance(Math.abs(last.before) + Math.abs(last.after) + last.inflows + last.outflows));
         check("the budget has what the owners paid, every month of it: the property tax, the closing tax, the premiums and the claims (" + homeRevenue + " in, " + homeClaimed

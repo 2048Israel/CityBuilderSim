@@ -1,6 +1,6 @@
 # SankeyCheck.java - 432 lines · 16 methods · 4 constants · harnesses
 
-`ham/citybuildersim/SankeyCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SankeyCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > The one Sankey drawer (UX24, docs/queue/UX24.md): Sankey's arithmetic and layout, Trade's river and every sector's
 > Operations on it, held to the model's own figures, and ui.SankeyPane kept across the clock's redraw and its camera.
