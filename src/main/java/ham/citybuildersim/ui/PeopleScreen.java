@@ -5615,8 +5615,11 @@ final class PeopleScreen {
     private Label note(String text) {
         return Kept.scope("note", () -> {
             if (!narrow()) {
-                // UX20 P1: Wide's note keeps Statement's width but is label size (10 px, the books' floor outside the flow), not Statement's 9 px caption.
-                Label wide = statementNote(text);
+                // UX20 P1: Wide's note keeps Statement's width but is label size (10 px, the books' floor outside the flow), not Statement's 9 px
+                // caption; its style set once, to what it stays, so a kept redraw sets none (KeptCheck).
+                Label wide = Kept.label(text);
+                wide.setWrapText(true);
+                wide.setMaxWidth(Statement.STATEMENT - 16);
                 wide.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED) + " -fx-padding: 0 0 6 14;");
                 return wide;
             }

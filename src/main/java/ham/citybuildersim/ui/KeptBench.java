@@ -5070,9 +5070,9 @@ public final class KeptBench {
         return List.of(GovernmentScreen.GOV_PAGES);
     }
 
-    /** The keys of the folds the pages hold: the treasury's month, the paper, the output's months recorded, the bridge's two columns' "N more", and (UX10) the claims and the three ways of giving back. */
+    /** The keys of the folds the pages hold: the treasury's month, the paper, the bridge's two columns' "N more", and (UX10) the claims and the three ways of giving back (UX20: the output's months recorded left with Output). */
     public static List<String> governmentFolds() {
-        return List.of("treasury", "debt", "output", "bridge:0", "bridge:1", "claims", "ways back");
+        return List.of("treasury", "debt", "bridge:0", "bridge:1", "claims", "ways back");
     }
 
     /** The lines of Revenue or Spending that open into who pays (the other pages have none). */
@@ -5120,6 +5120,62 @@ public final class KeptBench {
     /** The Government tab forgotten, as another city opened would leave it: nothing kept, nothing just landed. */
     public void forgetGovernment() {
         ui.governmentScreen.forget();
+    }
+
+    /* =====================================================================
+       UX20 (H-K2): SECTORS' THE ECONOMY, and the hands that hold the redone Government pages and The economy through a month
+       ===================================================================== */
+
+    /**
+     * Sectors' The economy (UX20: it was Government's Output) as a Page, as the first chip of the Sectors row puts it: no business open, drawn from the
+     * Sectors screen's pool in the panel's form ("panel/economy") or Wide's ("economy") by the form the bench is in. The screen's flag is set for each
+     * draw, kept or built new, and put back after it, so no other Page of the Sectors tab (the list, a business) is drawn as The economy by a flag left on.
+     */
+    public Page economy(String name) {
+        SectorScreen s = ui.sectorScreen;
+        return new Page(name, "showSectorMenu", () -> s.pool, pool -> {
+            s.openSector = null;
+            s.economy = true;
+            try {
+                return timed(pool, s::drawPage);
+            } finally {
+                s.economy = false;
+            }
+        }, () -> {
+            s.forget();
+            s.openSector = null;
+        });
+    }
+
+    /** Every fold the three Government pages hold: governmentFolds() and the Overview's "the bridge, line by line" ("bridge lines"), which it leaves out. */
+    public static List<String> governmentAllFolds() {
+        List<String> out = new ArrayList<>(governmentFolds());
+        out.add("bridge lines");
+        return out;
+    }
+
+    /** The scroller of the page on show, whichever screen drew it (servicesScroller() reads the window's page, not Services'): Government's, Sectors' The economy, either form. */
+    public ScrollPane shownScroller() {
+        return servicesScroller();
+    }
+
+    /** The parts of the page on show, by name and in the page's order (servicesParts() reads the window's page, not Services'): what a card or group is called by its first words. */
+    public java.util.Map<String, Node> shownParts() {
+        return servicesParts();
+    }
+
+    /** The time charts on the page on show (the rolling year of The economy, wide only), in the page's order. */
+    public List<Node> shownCharts() {
+        List<Node> out = new ArrayList<>();
+        each(column, n -> {
+            if (n instanceof TimeChart) out.add(n);
+        });
+        return out;
+    }
+
+    /** The Overview's flow looked at from fit (the camera is the screen's, held by a month; a page's first look starts there). */
+    public void governmentFlowFit() {
+        ui.governmentScreen.flowCamera.fit();
     }
 
     /* =====================================================================

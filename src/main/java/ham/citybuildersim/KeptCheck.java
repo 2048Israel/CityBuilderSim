@@ -2064,6 +2064,220 @@ public class KeptCheck {
     }
 
     /**
+     * UX20's guard for Government's three pages and Sectors' The economy in the panel and in Wide (ux20Government, H-K2, docs/queue/UX20.md "The guard"), run
+     * beside H-K1's ux20ServicesKept and before it: each page held across months with its folds and lines shut and then open, the month's flow of the Overview as the
+     * same SankeyPane at the camera it was put, and The economy's rolling year as the same chart in Wide.
+     */
+    static void ux20GovernmentKept(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n=== UX20 (H-K2): Government's three pages and Sectors' The economy, kept across a month ===");
+        fx(() -> {
+            bench.clock(false, null);
+            bench.speed(0);
+            return null;
+        });
+        for (boolean panel : new boolean[]{true, false}) {
+            fx(() -> {
+                bench.narrow(panel);
+                return null;
+            });
+            try {
+                ux20Government(g, bench, panel ? "in the panel" : "wide", panel);
+            } finally {
+                fx(() -> {
+                    bench.narrow(false);
+                    return null;
+                });
+            }
+        }
+    }
+
+    /** Government's three pages and Sectors' The economy in one form: each held across a month (ux20Held), the Overview's flow (ux20Flow), the rolling year (ux20Chart). */
+    static void ux20Government(Game g, KeptBench bench, String form, boolean panel) throws Exception {
+        System.out.println("\n--- UX20: Government and The economy " + form + ": every page, the month's flow and the rolling year across a month ---");
+        int[] scrolls = {0};
+        check("Government has its three pages, Overview, Revenue and Spending (" + KeptBench.governmentPages() + ")",
+                KeptBench.governmentPages().equals(List.of("Overview", "Revenue", "Spending")));
+        for (String p : KeptBench.governmentPages()) {
+            KeptBench.Page page = fx(() -> bench.government("Government " + form + ", " + p, p));
+            ux20Held(g, bench, page, "Government " + form + ", " + p, (b, open) -> {
+                for (String f : KeptBench.governmentAllFolds()) b.governmentFold(f, open);
+                for (String line : KeptBench.governmentLines(p)) b.governmentLine(p, line, open);
+            }, scrolls);
+            if (p.equals(KeptBench.governmentPages().get(0))) ux20Flow(g, bench, page, "Government " + form + ", " + p);
+        }
+        KeptBench.Page economy = fx(() -> bench.economy("Sectors' The economy " + form));
+        ux20Held(g, bench, economy, "Sectors, The economy " + form, null, scrolls);
+        ux20Chart(g, bench, economy, "Sectors, The economy " + form, panel);
+        check("Government and The economy " + form + ": some page was long enough to scroll, and its scroll was held (" + scrolls[0] + " pages)", scrolls[0] > 0);
+        fx(() -> {
+            bench.home(economy);
+            return null;
+        });
+    }
+
+    /**
+     * One page held across a month, as ux20ServicesPage holds a page of Services (the page read by KeptBench.shownParts() and shownScroller()): its folds and
+     * lines shut and, where `folds` puts them (true for open, false for shut), open; its parts the same nodes, its scroller and place, its fold toggles
+     * the same nodes and as they were put, and the page equal to one built new.
+     */
+    static void ux20Held(Game g, KeptBench bench, KeptBench.Page page, String name, java.util.function.BiConsumer<KeptBench, Boolean> folds, int[] scrolls) throws Exception {
+        for (boolean opened : folds == null ? new boolean[]{false} : new boolean[]{false, true}) {
+            String label = name + (opened ? ", every fold and line open" : "");
+            boolean[] scrollable = fx(() -> {
+                bench.home(page);
+                if (folds != null) folds.accept(bench, opened);
+                bench.drawKept(page);
+                bench.passes();
+                javafx.scene.control.ScrollPane sc = bench.shownScroller();
+                boolean long_ = sc != null && sc.getContent() != null && sc.getContent().getBoundsInLocal().getHeight() > sc.getViewportBounds().getHeight() + 20;
+                if (sc != null) {
+                    sc.setVvalue(long_ ? .5 : 0);
+                    bench.passes();
+                }
+                return new boolean[]{long_};
+            });
+            Map<String, javafx.scene.Node> first = fx(bench::shownParts);
+            int toggles0 = fx(() -> bench.foldToggles().size());
+            int had = 0, same = 0, held = 0, togglesSame = 0, openKept = 0;
+            List<String> remade = new ArrayList<>(), differ = new ArrayList<>(), moves = new ArrayList<>();
+            for (int m = 1; m <= UX20_MONTHS; m++) {
+                Object[] r = fx(() -> {
+                    javafx.scene.control.ScrollPane before = bench.shownScroller();
+                    javafx.scene.Node content = before == null ? null : before.getContent();
+                    double v = offset(before);
+                    Map<String, javafx.scene.Node> was = bench.shownParts();
+                    List<javafx.scene.control.Labeled> toggleWas = bench.foldToggles();
+                    month(g);
+                    bench.drawKept(page);
+                    bench.passes();
+                    javafx.scene.control.ScrollPane now = bench.shownScroller();
+                    int h = 0, s = 0;
+                    List<String> made = new ArrayList<>();
+                    for (Map.Entry<String, javafx.scene.Node> e : bench.shownParts().entrySet()) {
+                        javafx.scene.Node w = was.get(e.getKey());
+                        if (w == null) continue;
+                        h++;
+                        if (w == e.getValue()) s++;
+                        else made.add(e.getKey());
+                    }
+                    List<javafx.scene.control.Labeled> toggles = bench.foldToggles();
+                    boolean same_ = toggles.size() == toggleWas.size();
+                    for (int i = 0; same_ && i < toggles.size(); i++) same_ = toggles.get(i) == toggleWas.get(i);
+                    long open = toggles.stream().filter(KeptBench::foldOpen).count();
+                    String lost = before == null || now == null ? "no scroller" : now != before ? "the scroller was replaced" : now.getContent() != content ? "its content was replaced"
+                            : Math.abs(offset(now) - v) >= 1.5 && !(v > farthest(now) && Math.abs(offset(now) - farthest(now)) < 1.5)
+                            ? String.format("the place moved from %.1f px to %.1f px", v, offset(now)) : null;
+                    return new Object[]{h, s, made, lost == null, same_, open == (opened ? toggles.size() : 0), againstNewHeld(bench, page, false), lost};
+                });
+                had += (int) r[0];
+                same += (int) r[1];
+                @SuppressWarnings("unchecked") List<String> made = (List<String>) r[2];
+                if (remade.size() < 6) remade.addAll(made);
+                if ((boolean) r[3]) held++;
+                else if (moves.size() < 3) moves.add("month " + g.getMonth() + ": " + r[7]);
+                if ((boolean) r[4]) togglesSame++;
+                if ((boolean) r[5]) openKept++;
+                if (r[6] != null) differ.add("month " + g.getMonth() + ": " + r[6]);
+            }
+            System.out.printf("  %s over %d months: %d of %d parts the same node, scroll held %d, toggles (%d) the same %d, folds as put %d%n",
+                    label, UX20_MONTHS, same, had, held, toggles0, togglesSame, openKept);
+            List<String> names = new ArrayList<>(first.keySet());
+            check(label + ": the page has its parts (" + first.size() + ", the first " + names.subList(0, Math.min(5, names.size())) + ")", first.size() >= 2);
+            check(label + ": ...each part on the page both months is the same node after every month (" + same + " of " + had + (remade.isEmpty() ? "" : "; made new " + remade) + ")",
+                    had > 0 && same == had && had * 2 >= UX20_MONTHS * first.size());
+            check(label + ": ...its scroller and content are the same and the scroll is where it was put after every month (" + held + " of " + UX20_MONTHS
+                    + (scrollable[0] ? ", scrolled to the middle" : ", the page fits the window") + (moves.isEmpty() ? "" : "; " + moves) + ")", held == UX20_MONTHS);
+            if (scrollable[0] && held == UX20_MONTHS) scrolls[0]++;
+            if (folds != null || toggles0 > 0) {
+                check(label + ": ...its " + toggles0 + " fold toggles are the same nodes after every month (" + togglesSame + " of " + UX20_MONTHS + ") and stay "
+                        + (opened ? "open" : "shut") + " (" + openKept + " of " + UX20_MONTHS + ")", togglesSame == UX20_MONTHS && openKept == UX20_MONTHS);
+            }
+            check(label + ": ...and the page equals a page built new at each month (" + differ.size() + " differ" + (differ.isEmpty() ? "" : ": " + differ.get(0)) + ")", differ.isEmpty());
+        }
+    }
+
+    /**
+     * The Overview's month as a flow (GovernmentScreen.flowCard), in either form: its card and SankeyPane the same nodes after every month, the zoom and pan put by
+     * hand held by a redraw and by every month, and the page equal to one built new.
+     */
+    static void ux20Flow(Game g, KeptBench bench, KeptBench.Page page, String name) throws Exception {
+        Object[] flow = fx(() -> {
+            bench.governmentFlowFit();
+            bench.home(page);
+            bench.drawKept(page);
+            bench.passes();
+            bench.settle();
+            List<Pane> panes = bench.sankeyPanes();
+            if (panes.isEmpty()) return new Object[]{false};
+            ham.citybuildersim.ui.SankeyPane pane = (ham.citybuildersim.ui.SankeyPane) panes.get(0);
+            pane.zoomAt(pane.viewWidth() * .3, pane.viewHeight() * .5, 2.5);
+            pane.camera().set(pane.camera().zoom(), pane.camera().x() + 37, pane.camera().y() + 21);
+            double zoomSet = pane.camera().zoom();
+            bench.drawKept(page);
+            bench.passes();
+            // (a draw clamps the pan to the layout, so the camera is read as put after the first redraw; the zoom is held by that redraw as it is)
+            boolean redrawHeld = pane.camera().zoom() == zoomSet && zoomSet > 1;
+            String put = pane.camera().toString();
+            int paneSame = 0, panesOne = 0, zoomStays = 0, cameraStays = 0;
+            String d = null;
+            for (int m = 1; m <= UX20_MONTHS; m++) {
+                month(g);
+                bench.drawKept(page);
+                bench.passes();
+                List<Pane> now = bench.sankeyPanes();
+                if (now.size() == 1) panesOne++;
+                if (!now.isEmpty() && now.get(0) == pane) paneSame++;
+                if (pane.camera().zoom() == zoomSet) zoomStays++;
+                if (pane.camera().toString().equals(put)) cameraStays++;
+                String x = againstNewHeld(bench, page, false);
+                if (x != null && d == null) d = "month " + g.getMonth() + ": " + x;
+            }
+            return new Object[]{true, redrawHeld, put, paneSame, panesOne, zoomStays, cameraStays, d, zoomSet};
+        });
+        fx(() -> {
+            bench.governmentFlowFit();
+            return null;
+        });
+        check(name + ": the month's flow is a SankeyPane on the page", (boolean) flow[0]);
+        if (!(boolean) flow[0]) return;
+        System.out.printf("  %s: camera put at %s (zoom %.2f)%n", name, flow[2], (double) flow[8]);
+        check(name + ": ...the flow's SankeyPane is the same pane after every month, the only one on the page (" + flow[3] + " and " + flow[4] + " of " + UX20_MONTHS + ")",
+                (int) flow[3] == UX20_MONTHS && (int) flow[4] == UX20_MONTHS);
+        check(name + ": ...the zoom put by hand is held by a redraw and by every month, the camera not reset (" + flow[1] + "; zoom " + flow[5] + ", camera " + flow[6] + " of " + UX20_MONTHS + ")",
+                (boolean) flow[1] && (int) flow[5] == UX20_MONTHS && (int) flow[6] == UX20_MONTHS);
+        check(name + ": ...and the page with the flow zoomed equals a page built new at each month", flow[7] == null, String.valueOf(flow[7]));
+    }
+
+    /** The rolling year of The economy: wide, the one TimeChart the page holds is the same chart after every month; in the panel the page holds none (a line and a door in its place). */
+    static void ux20Chart(Game g, KeptBench bench, KeptBench.Page page, String name, boolean panel) throws Exception {
+        arrive(bench, page);
+        List<javafx.scene.Node> first = fx(bench::shownCharts);
+        if (panel) {
+            check(name + ": the panel draws no chart, the rolling year is a line with its doors (" + first.size() + " charts)", first.isEmpty());
+            return;
+        }
+        check(name + ": the page holds one chart, the rolling year (" + first.size() + ")", first.size() == 1);
+        if (first.size() != 1) return;
+        int same = 0, parentSame = 0, wide = 0;
+        for (int m = 1; m <= UX20_MONTHS; m++) {
+            boolean[] r = fx(() -> {
+                javafx.scene.Parent parent = first.get(0).getParent();
+                month(g);
+                bench.drawKept(page);
+                bench.passes();
+                List<javafx.scene.Node> now = bench.shownCharts();
+                return new boolean[]{now.size() == 1 && now.get(0) == first.get(0), first.get(0).getParent() == parent && parent != null,
+                        first.get(0).getBoundsInLocal().getWidth() > 400};
+            });
+            if (r[0]) same++;
+            if (r[1]) parentSame++;
+            if (r[2]) wide++;
+        }
+        check(name + ": ...the chart is the same TimeChart after every month (" + same + " of " + UX20_MONTHS + "), in the same card (" + parentSame + "), as wide as it was drawn (" + wide + ")",
+                same == UX20_MONTHS && parentSame == UX20_MONTHS && wide == UX20_MONTHS);
+    }
+
+    /**
      * UX20's guard for Services' four systems (H-K1, docs/queue/UX20.md "The guard"), in the panel and in Wide: the strip's four tabs, every page
      * of Health (five), Education (three), Utilities (three) and Safety (one) with its folds shut and then open, After school's switch of the
      * adult stage, and in Wide each system's books sheet ("The books, wide"), each held across a month: the same nodes, the figures the new month's,
@@ -4065,6 +4279,10 @@ public class KeptCheck {
         pageKeptCaused(g, bench, list, 47);
         sectorsWeigh(g, bench, list, ops);
         pageKeptCaused(g, bench, plainOps, 47);
+        // UX20 (H-K2): The economy, the tab's new first page (it was Government's Output), wide, kept as the list and a business's page are. It is not in
+        // `shown`: pageShows' last fixture (one figure made wrong, and the picture must show it) leaves its pixels as they were (target/ux20/H-K2-moved.md).
+        KeptBench.Page economy = fx(() -> bench.economy("Sectors' The economy page"));
+        pageKeptCaused(g, bench, economy, 47);
 
         List<KeptBench.Page> shown = new ArrayList<>(List.of(list, plainOps));
         shown.add(fx(() -> bench.sectors(possessive(plainName) + " Income page", plain, "Income", false)));
@@ -8065,8 +8283,7 @@ public class KeptCheck {
         for (String p : KeptBench.governmentPages()) {
             c.add(choice(p + " page", b -> { b.governmentOpen(p); return null; }));
             for (String f : KeptBench.governmentFolds()) {
-                boolean here = (f.equals("output") && p.equals("Output")) || (f.equals("treasury") && p.equals("Overview"))
-                        || (debt && f.equals("debt") && p.equals("Spending"));
+                boolean here = (f.equals("treasury") && p.equals("Overview")) || (debt && f.equals("debt") && p.equals("Spending"));
                 c.add(new Choice(p + ": fold " + f + " opened", b -> { b.governmentFold(f, true); return null; }, here));
                 c.add(choice(p + ": fold " + f + " closed", b -> { b.governmentFold(f, false); return null; }));
             }
@@ -8445,6 +8662,7 @@ public class KeptCheck {
             List<KeptBench.Page> pages = new ArrayList<>(List.of(list));
             for (String p : KeptBench.sectorPages()) pages.add(fx(() -> bench.sectors(possessive(called(g, plain)) + " " + p + " page in the panel", plain, p, false)));
             pages.add(fx(() -> bench.sectors(possessive(called(g, plain)) + " Income page as a statement in the panel", plain, "Income", true)));
+            pages.add(fx(() -> bench.economy("Sectors' The economy page in the panel")));
             for (String p : KeptBench.governmentPages()) pages.add(fx(() -> bench.government("the Government " + p + " page in the panel", p)));
             for (KeptBench.Page p : pages) pageKeptCaused(g, bench, p, 49);
 
@@ -8564,11 +8782,13 @@ public class KeptCheck {
             bench.home(tab);
             bench.drawKept(tab);
             bench.passes();
-            return new int[]{linesSaying(bench, "CENTRAL BANK"), linesSaying(bench, "OWED AND UNPAID"), linesSaying(bench, "DEFICIT")};
+            // UX20 (H-K2): the redone Overview says both in one line, "Central bank · owes $X of a $Y ceiling (N months of revenue) · $Z owed and unpaid"
+            // (GovernmentScreen.centralLine(), drawn where showsCentralBank()); the cards of that name are gone (target/ux20/H-K2-moved.md).
+            return new int[]{linesSaying(bench, "Central bank · owes"), linesSaying(bench, "owed and unpaid"), linesSaying(bench, "DEFICIT")};
         });
-        System.out.printf("  the Overview in a deficit: CENTRAL BANK lines %d, OWED AND UNPAID lines %d, DEFICIT lines %d, arrears owed: %s%n",
+        System.out.printf("  the Overview in a deficit: central bank lines %d, owed and unpaid lines %d, DEFICIT lines %d, arrears owed: %s%n",
                 marks[0], marks[1], marks[2], fx(g::hasArrears));
-        check("the central bank's printing and the arrears owed cause the cards they are meant to (CENTRAL BANK lines " + marks[0] + ", OWED AND UNPAID lines " + marks[1] + ")",
+        check("the central bank's printing and the arrears owed cause the line they are meant to (central bank lines " + marks[0] + ", owed and unpaid lines " + marks[1] + ")",
                 marks[0] > 0 && marks[1] > 0);
         // (The sign of the budget turns where the treasury's income stops: in the city KeptCheck has played to by now the central bank's remittance and the
         // fund's marks leave a surplus all the same, and the DEFICIT card is not reached by this fixture there; it is, in a city of 600 months.)
@@ -9918,7 +10138,13 @@ public class KeptCheck {
         KeptBench.Page profit = fx(() -> bench.policy("Policy, Taxes' Profit page", "Taxes", "Profit"));
         KeptBench.Page schools = fx(() -> bench.policy("Policy, Promises' Schools page", "Promises", "Schools"));
         KeptBench.Page ground = fx(() -> bench.policy("Policy, Zoning's ground", "Zoning", "The ground"));
-        hoverKP6(g, bench, found, "the Government Overview", govOverview, none, "door", "limitCell", "ringKeyRow", "bridgeRow");
+        // UX20 (H-K2): the two rings and their key rows (ringKeyRow) went with the flow; the bridge's rows are inside its fold now ("the bridge, line by line"), opened for this look.
+        Hand bridgeOpen = b -> {
+            b.governmentFold("bridge lines", true);
+            return null;
+        };
+        hoverKP6(g, bench, found, "the Government Overview", govOverview, none, "door", "limitCell");
+        hoverKP6(g, bench, found, "the Government Overview", govOverview, bridgeOpen, "bridgeRow");
         hoverKP6(g, bench, found, "the Government Revenue page", govRevenue, none, "rankRow");
         hoverKP6(g, bench, found, "the Trade Overview", tradeOverview, none, "doorCard", "mirrorGround", "limitCell");
         hoverKP6(g, bench, found, "the Trade tab's " + trade.get(2) + " page", tradeGoods, none, "mirrorGround");
@@ -9932,7 +10158,7 @@ public class KeptCheck {
         }
         check("fixture: a zone stands, for the ground's rows (" + fx(bench::policyZoned) + ")", !fx(bench::policyZoned).isEmpty());
         hoverKP6(g, bench, found, "Policy's Zoning › The ground page", ground, none, "policyRow");
-        for (String where : List.of("the Government Overview|door", "the Government Overview|limitCell", "the Government Overview|ringKeyRow", "the Government Overview|bridgeRow",
+        for (String where : List.of("the Government Overview|door", "the Government Overview|limitCell", "the Government Overview|bridgeRow",
                 "the Government Revenue page|rankRow", "the Trade Overview|doorCard", "the Trade Overview|mirrorGround", "the Trade Overview|limitCell",
                 "the Policy hub|doorCard", "Policy's Taxes › Profit page|policyRow", "Policy's Promises › Schools page|policyRow",
                 "Policy's Zoning › The ground page|policyRow")) {
@@ -12777,6 +13003,7 @@ public class KeptCheck {
         kp2cMends(g, bench);
         fb2Repairs(g, bench);
         financesInThePanel(g, bench);
+        ux20GovernmentKept(g, bench);
         // Last: it plays the most months of any section here, and what it leaves the city is for nobody after it to read.
         ux20ServicesKept(g, bench);
 
