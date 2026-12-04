@@ -358,6 +358,17 @@ adds its line here, not in `CLAUDE.md`.
                                    income and capital in on the left, bought abroad, income and capital out
                                    on the right, THE MONTH between and the deficit or surplus its closing
                                    band; pure, every figure ForeignAccounts' own
+        HouseholdFlow.java         a household's month as a Sankey (UX20, mockup 11): pay, pensions and
+                                   transfers in; taxes, rent, the basket, the fee parts, fuel, fares and
+                                   parking out; what is left over, or the short the savings or a loan
+                                   cover, its closing band - for a shape and band, or a pay tier's row;
+                                   pure, People > Household money draws it, SankeyCheck holds it
+        GovernmentFlow.java, BudgetLines.java
+                                   Government's month as a Sankey (UX20, mockup 14): each tax and income
+                                   in, each line of spending out, the surplus or the deficit its closing
+                                   band, the gains no cash paid beside it; BudgetLines is the one list of
+                                   Revenue's and Spending's lines both the flow and the pages read; pure,
+                                   SankeyCheck and BooksPanelCheck hold them
         FreightView.java, TradeBand.java
                                    the freight screens' figures (0.8.11, batch FR4; spec-freight 6): the
                                    Freight sector's divisions as its page's strip (All, Haulage, Rail,
@@ -1062,6 +1073,9 @@ adds its line here, not in `CLAUDE.md`.
                                    drawer, through Kept, with its camera - fit, zoom, pan, an overview, a
                                    double-click to focus - and the one ribbon painter the refinery and the
                                    industries paint with too; Trade's river and every Operations card), and
+                                   EconomyPage.java (UX20: Sectors' first tab, The economy - Government's
+                                   Output moved, mockup 12: the year's output, the month as one bar, the
+                                   imports by who buys them, the rolling-year chart), and
                                    FundScreen.java (the city's fund as a
                                    brokerage, 0.7.39: Finances dispatches its area to it), and MapView.java
                                    (the city map on a canvas, 0.7.61: small in the land office, over the
