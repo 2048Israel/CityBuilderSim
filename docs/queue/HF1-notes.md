@@ -281,8 +281,10 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
 - 12-04 19:00: main 0.9.276 (LE1) merged at cef30d372, with --fast and HF1's six green on it. The 80 ran on the box
   and was PASS against 0.9.276.md (above); it yielded to UXE1's dry runs on the way. My background task hit its
   2-hour limit in the scoring, after the runs had come home, so the score was run again here (ENS_PART=score).
-- NEXT: the verdict is mailed. On "HF1 dry go": merge main 0.9.277 (UXE1, interface only), then the ALL dry run,
-  which is the pick, on the main it ships onto. Then the gate-run line, the marker dropped last, and "HF1 ready at".
+- 12-04 19:10: the verdict was recorded by the orchestrator ("nothing owed by 'Reading a lag'"), and main 0.9.277
+  (UXE1, interface only) was merged with --fast green (e3675f7e0).
+- NEXT: on "HF1 DRY GO" (after UX22's dry run and gate), the ALL dry run, which is the pick, on the main it ships
+  onto (merge again first if main moved). Then the gate-run line, the marker dropped last, and "HF1 ready at".
   The ready mail says that main's DeathRecordCheck known-red rows (gate.txt's wave line, known-reds' FS11) go stale
   when HF1 ships, since HF1 restates that fixture.
 
