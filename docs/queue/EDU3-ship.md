@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-EDU3-HJ19KtDU -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — EDU3, attendance by year, and TG1's guard on the students' grant — 2026-12-02, ready, see docs/queue/EDU3-notes.md
 A school in a city founded the 1900 way teaches the share of its age who went that year (`SchoolAttendance`, NCES's Digest of
