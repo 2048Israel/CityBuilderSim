@@ -135,6 +135,34 @@ The 80 reads the whole batch, the families and the bid together. What I expect, 
   (`Household.cardMinimumAt`, `cardRate`), so they move for a family with the out of work at its table; which way
   that moves a failure I cannot say before it runs.
 
+### What it read: PASS against docs/ensemble/0.9.276.md (12-04, on the box at cef30d372, main 0.9.276 merged)
+The base moved twice more before it ran (0.9.275, EDU3's; 0.9.276, LE1's, the orchestrator's 16:50 go); the
+directions above stand as written. Hard criteria 10/10, 23 of 25 counted; its baseline is `docs/ensemble/HF1.md`.
+- **M1 and F1: 0 and 0 in every policy**, as expected.
+- **The people: lower, not higher; the prediction missed its direction.** T2's medians stand at 0.90 of the base's
+  (AUTO2, 4,712,900 against 5,207,562), 0.83 (ZERO_SLACK), 0.93 (ZERO_HOT), 0.68 (SHOCK, 53,116 against 78,424, so
+  T2 is red, an info row at 75%) and 0.92 (HIGH); T1 16/16 at m783 against m758. By the README's "Reading a lag" each
+  is within 1.5x and says nothing alone, and the five are twins on the same seeds: one draw, not five. Main's own
+  baselines part by as much from one ship to the next: SHOCK 96,871 to 68,704 (0.9.274 to 0.9.275, 1.41x), HIGH
+  42,230 to 28,693 (1.47x), SHOCK 263,777 to 126,544 (0.9.245 to 0.9.247, 2.08x). No control is run (that is past
+  2x). If the lag is real, HF1's path to it is the bid: a family bids on its earners' wages and the benefit, not on a
+  wage for every grown-up, so rents come lower, and so does the building they pay for. Sixteen seeds against sixteen
+  cannot tell that from the draw (they see about 1.5x at month 720).
+- **Rent: not read.** The score has no rent row.
+- **Unemployment: HIGH's R2 rose rather than fell**, +0.54 points over the twin against the base's +0.40 (now PASS,
+  at least +0.50). The slumps' other windows are not scored.
+- **Inflation:**
+  - Within a few tenths in A1 (2.74% against 2.70%), K1 (20.29% against 20.52%) and S1 (2.67 against 2.44).
+  - K2's window sits lower, 1.79% against 3.05%, but its twin falls with it: 0.14 points over the twin against 0.23.
+  - HIGH's R1 and R3 are nearer their twin by 0.57 and 0.90 points (-2.92 against -3.49, -2.49 against -3.39). Both
+    still pass.
+- **Changed verdicts, all info:**
+  - A3 FAIL to PASS: the deflation spell is 0 [0 to 6] months against 1 [0 to 19], and final over peak population
+    100.00% against 98.70%.
+  - K2 FAIL to PASS and R2 FAIL to PASS.
+  - SHOCK's T2 PASS to FAIL.
+  - A2 (yoy over 10%) fails on both, 18 [13 to 57] months against 19 [13 to 31].
+
 ## On main, and here
 
 | check | main | HF1 |
@@ -250,9 +278,13 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
   the pick (the orchestrator, 06:28), on the box after SW3, MTI1 and OBK1, on "HF1 dry go".
 - 12-04 13:20: main 0.9.275 (EDU3) merged; HF1's six (DeathRecord, HouseholdMemory, Outside, Ashbourne,
   HouseholdStage, SaveFile) and EducationCheck green on it. Waiting on "HF1 80 go" (after LE1 ships).
-- NEXT: REV-HF1 gave SHIP (12-03). The 80 against docs/ensemble/0.9.274.md (the orchestrator, 12-04 12:08: the
-  newest, MED2's), on "HF1 80 go" with origin/main merged first: each batch's 80, dry run and gate on the main it
-  ships onto, in turn, EDU3's gate, then LE1, then HF1. Then the ALL dry run, which is the pick.
+- 12-04 19:00: main 0.9.276 (LE1) merged at cef30d372, with --fast and HF1's six green on it. The 80 ran on the box
+  and was PASS against 0.9.276.md (above); it yielded to UXE1's dry runs on the way. My background task hit its
+  2-hour limit in the scoring, after the runs had come home, so the score was run again here (ENS_PART=score).
+- NEXT: the verdict is mailed. On "HF1 dry go": merge main 0.9.277 (UXE1, interface only), then the ALL dry run,
+  which is the pick, on the main it ships onto. Then the gate-run line, the marker dropped last, and "HF1 ready at".
+  The ready mail says that main's DeathRecordCheck known-red rows (gate.txt's wave line, known-reds' FS11) go stale
+  when HF1 ships, since HF1 restates that fixture.
 
 ## Checks
 
