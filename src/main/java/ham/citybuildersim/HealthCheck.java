@@ -1653,11 +1653,11 @@ public class HealthCheck {
             turnedAwayFees += pc.getPricedOut(care) * pc.feeNow(care);
         }
         check("...and the fees charged are the fees at full service less the turned away's",
-                pc.getTreatmentFees(), pc.fullTreatmentFees() - turnedAwayFees, 1e-9 * pc.fullTreatmentFees());
+                pc.getTreatmentFees(), pc.fullTreatmentFees() - turnedAwayFees, turnedAwayFees == 0 ? 0 : 1e-9 * pc.fullTreatmentFees());
         check("...and the households were billed exactly what the city collected a month ago, as before",
                 paid.getHouseholds().getHealthcare(), feesLastMonth, 0);
         check("...and nobody was priced out but from the care the households who lost their home need",
-                pc.getPricedOutTotal(), pricedOutWhereUnhoused, 1e-12 * Math.max(1, pricedOutWhereUnhoused));
+                pc.getPricedOutTotal(), pricedOutWhereUnhoused, pricedOutWhereUnhoused == 0 ? 0 : 1e-12 * pricedOutWhereUnhoused);
         check("...and no bill was skipped but theirs, exactly", paid.getHouseholdBalance().getCareSkipped(), unhousedSkipped, 0);
 
         /* ============ 15. the premium ============ */
@@ -1765,7 +1765,7 @@ public class HealthCheck {
             cannotPay &= c.careSkipped() > 0 && c.spendable() < c.subsistence + whole;
             below.append(String.format("%s x%.3f pays %.6f (spendable %.7f, basket %.6f, full bill %.6f); ", c.label(), c.households(), c.carePaid(), c.spendable(), c.subsistence, whole));
         }
-        check("in the fee-funded city every cell of half a household or more but those who have lost their home (section 14, MED2) pays its whole care bill",
+        check("in the fee-funded city every cell of half a household or more pays its whole care bill, but those who have lost their home (section 14, MED2)",
                 wholeCells, realCells, 0);
         assertTrue("...and each cell that does not has its money under its basket and its bill: " + (below.length() == 0 ? "none" : below.toString()), cannotPay);
         for (CareType care : new CareType[] { CareType.CHILDCARE, CareType.GENERAL, CareType.SENIOR }) {
