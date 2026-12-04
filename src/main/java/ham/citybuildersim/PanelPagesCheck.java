@@ -1308,6 +1308,11 @@ public class PanelPagesCheck {
                 paid > 0 && uh.getPricePerWatt() > 0 && uh.getWaterWorksDraw() > 0, paid + " " + uh.getPricePerWatt() + " " + uh.getWaterWorksDraw());
         check("the books' nets carry it (power's gains it, water's loses it) and together they are the services' net (getElectricityIncome() + getWaterIncome() = getServiceNetIncome())",
                 Math.abs(powerBook + waterBook - net) <= 1e-9 * Math.max(1, Math.abs(net)) && Math.abs(powerBook - powerOut - paid) < 1e-9 * Math.max(1, paid), powerBook + " " + waterBook + " " + net);
+        // REV-UX20 (P3): the outside figures are the model's getters, the screen's arithmetic no longer.
+        double powerGot = uh.getPowerNetOutside(), waterGot = uh.getWaterNetOutside();
+        check("UtilitiesHandler.getPowerNetOutside() is the power's net less the payment (" + dollars(powerOut) + "), getWaterNetOutside() the water's with it put back (" + dollars(waterOut) + "), and the two together the services' net",
+                Math.abs(powerGot - powerOut) <= 1e-9 * Math.max(1, Math.abs(powerOut)) && Math.abs(waterGot - waterOut) <= 1e-9 * Math.max(1, Math.abs(waterOut))
+                        && Math.abs(powerGot + waterGot - net) <= 1e-9 * Math.max(1, Math.abs(net)), powerGot + " " + waterGot + " " + net);
 
         booksOf(U_OVERVIEW);
         List<String> w = b.words();
@@ -2386,6 +2391,73 @@ public class PanelPagesCheck {
         return null;
     }
 
+    /** The retired rows' cells as matrixCells() last read them, by form and view ("panel:left", "wide:cover"...), for retiredViewsAgree(). */
+    static final java.util.Map<String, List<List<String>>> retiredShown = new java.util.HashMap<>();
+
+    /**
+     * REV-UX20 (P1): a retired cell's two views read one statement. Each view is checked against the getter it reads (matrixCells()),
+     * which cannot see two getters that disagree; this reads the page's two views of the same month side by side: "never short" in
+     * Months of cover exactly where Left over is nothing or more (no minus), and a cell blank in one view blank in the other.
+     */
+    static void retiredViewsAgree(String form, boolean wide) {
+        String at = wide ? "wide" : "panel";
+        List<List<String>> left = retiredShown.get(at + ":left"), cover = retiredShown.get(at + ":cover");
+        StringBuilder wrong = new StringBuilder();
+        int cells = 0, never = 0;
+        boolean ok = left != null && cover != null && !left.isEmpty() && left.size() == cover.size();
+        for (int i = 0; ok && i < left.size(); i++) {
+            if (left.get(i).size() != cover.get(i).size()) { ok = false; break; }
+            for (int c = 0; c < left.get(i).size(); c++) {
+                String l = left.get(i).get(c), m = cover.get(i).get(c);
+                if (l.isEmpty() || m.isEmpty()) {
+                    if (l.isEmpty() != m.isEmpty()) wrong.append(i).append("/").append(c).append(" \"").append(l).append("\" against \"").append(m).append("\"; ");
+                    continue;
+                }
+                cells++;
+                boolean neverShort = m.equals("never short"), nothingOrMore = !l.contains("−") && !l.contains("-");
+                if (neverShort) never++;
+                if (neverShort != nothingOrMore) wrong.append(i).append("/").append(c).append(" left \"").append(l).append("\" but \"").append(m).append("\"; ");
+            }
+        }
+        check(form + ": a retired cell's two views read one statement (HouseholdAccounts.cellStatement): \"never short\" in Months of cover exactly where Left over is nothing or more, the same month ("
+                + cells + " cells, " + never + " never short)", ok && cells > 0 && wrong.length() == 0, wrong + " left " + left + " cover " + cover);
+    }
+
+    /**
+     * REV-UX20 (P2): the books' flow's two doors land where they say, with `key`'s books open as a flow. The tax's
+     * (HouseholdFlow.TAX_DOOR) on Government's Overview; the rent's (HOMES_DOOR) on People with its homes group near
+     * the top of the scroller (PeopleScreen.scrollTo() puts a target 12 px down), in the panel and in Wide with the
+     * homes' "details" shut, where the card behind the fold is not on the page. The page is Household money again after.
+     */
+    static void flowDoors(String form, boolean wide, String key) throws Exception {
+        boolean homesFold = b.peopleFoldOpen("today-homes");
+        if (wide) b.foldPeople("today-homes", false);
+
+        b.open("people-household");
+        if (wide) b.wide();
+        b.openCell(key);
+        boolean taxShown = b.pressFlowNode(HouseholdFlow.TAX);
+        check(form + ": the flow's tax door (" + HouseholdFlow.TAX_DOOR + ") opens Government on its Overview",
+                taxShown && "showGovernmentMenu".equals(b.frame.screen()) && FrameBench.governmentPages().get(0).equals(b.governmentPage()),
+                "pressed " + taxShown + " on " + b.frame.screen() + " " + b.governmentPage());
+
+        b.open("people-household");
+        if (wide) b.wide();
+        b.openCell(key);
+        boolean rentShown = b.pressFlowNode(HouseholdFlow.RENT);
+        double[] at = b.homesInView();
+        boolean lands = at != null && (Math.abs(at[0] - 12) <= 2 || at[2] >= .999 && at[0] >= 0 && at[0] < at[1]);
+        check(form + ": the flow's rent door (" + HouseholdFlow.HOMES_DOOR + ") opens People with its homes group at the top of the page"
+                        + (wide ? ", the homes' details shut" : ""),
+                rentShown && "showPopulationInfoMenu".equals(b.frame.screen()) && lands,
+                "pressed " + rentShown + " on " + b.frame.screen() + " at " + java.util.Arrays.toString(at));
+
+        if (wide && homesFold) b.foldPeople("today-homes", true);
+        b.open("people-household");
+        if (wide) b.wide();
+        b.openCell("");
+    }
+
     /** The families' cells and the retired's of the matrix against the model, in the view the page is in (left over, or months of cover). */
     static void matrixCells(String form, boolean wide, boolean cover) throws Exception {
         HouseholdAccounts hh = g.getHouseholds();
@@ -2453,7 +2525,7 @@ public class PanelPagesCheck {
             String want = cover || homes < .5 || !earns ? "" : Money.tightMoney(Money.toDollars(hh.getRowLeftOver(t)) / homes);
             if (!want.equals(foot.cells().get(c))) footWrong.append(hh.getRowLabel(t)).append(" \"").append(foot.cells().get(c)).append("\" not \"").append(want).append("\"; ");
         }
-        check(form + ": the \"every household\" row, with its icon, " + (cover ? "says nothing in the cover view" : "foots each column as the model's tier row says (HouseholdAccounts.getRowSaving over getRowHouseholds)")
+        check(form + ": the \"every household\" row, with its icon, " + (cover ? "says nothing in the cover view" : "foots each column as the model's tier row says (HouseholdAccounts.getRowLeftOver over getRowHouseholds, which the page reads as getRowLeftOverPerHousehold)")
                 + ", and nothing, never $0, under a tier with no earners (" + noEarners + " here)", foot != null && foot.icons().contains(Icons.POPULATION) && footWrong.length() == 0, footWrong.toString());
 
         // The retired, by the tier they retired from: cell(retiredShape, tier), the pension's month, with their count in the cell's tooltip.
@@ -2466,6 +2538,7 @@ public class PanelPagesCheck {
             }
         }
         List<PanelBench.MatrixRow> got = bands.getOrDefault("THE RETIRED", List.of());
+        retiredShown.put((wide ? "wide" : "panel") + (cover ? ":cover" : ":left"), got.stream().map(r -> List.copyOf(r.cells())).toList());
         StringBuilder rWrong = new StringBuilder();
         boolean rOk = got.size() == retired.size() && !retired.isEmpty();
         for (int i = 0; rOk && i < retired.size(); i++) {
@@ -2597,6 +2670,7 @@ public class PanelPagesCheck {
             b.chip(PanelBench.leftViewName());
             check(form + ": ...and the switch back to Left over", !b.coverView());
             matrixCells(form + ", Left over again", wide, false);
+            retiredViewsAgree(form, wide);
             // The month played changed who is outside the families and who is hungry: the lists the checks below read are the page's now.
             retiredKeys.clear();
             outsideKeys.clear();
@@ -2711,6 +2785,7 @@ public class PanelPagesCheck {
             held(form + " with a tier's books open");
             b.pressMatrix(0, headAt);
             check(form + ": ...and a second click closes them", b.openKey().isEmpty(), b.openKey());
+            flowDoors(form, wide, "tier:" + tierAt);
 
             // A cell opened of each kind outside the families draws its books: the statement's lines from the model, nothing out of the panel.
             for (String key : List.of(retiredKeys.get(0), outsideKeys.get(0), outsideKeys.get(outsideKeys.size() - 1))) {

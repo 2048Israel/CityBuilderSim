@@ -163,6 +163,8 @@ public final class SankeyPane extends Pane {
     /** What was painted last: the Sankey and its layout at the camera's zoom (a bench reads them: no repaint is the same record). */
     Sankey paintedSankey;
     Sankey.Layout painted;
+    /** ...and the size it was laid out at, camera's zoom included. */
+    private double paintedW = -1, paintedH = -1;
     /** The layout at fit, for the overview. */
     private Sankey.Layout fitted;
 
@@ -416,11 +418,15 @@ public final class SankeyPane extends Pane {
     /** The Sankey laid out at the camera's zoom, painted where it moved, then placed under the view. */
     private void paint() {
         if (sankey == null) return;
-        Sankey.Layout L = sankey.layout(width * camera.zoom, height * camera.zoom);
+        // UX20 (REV-UX20, timing): the same Sankey at the same size is the same layout, so a redraw that changed nothing lays nothing out.
+        double laidW = width * camera.zoom, laidH = height * camera.zoom;
+        Sankey.Layout L = painted != null && laidW == paintedW && laidH == paintedH && sankey.equals(paintedSankey) ? painted : sankey.layout(laidW, laidH);
         Map<String, String> icons = iconsOf();
         if (!(L.equals(painted) && sankey.equals(paintedSankey) && icons.equals(paintedIcons))) {
             Sankey.Layout atFit = camera.zoom == 1 ? L : sankey.layout(width, height);
             painted = L;
+            paintedW = laidW;
+            paintedH = laidH;
             paintedSankey = sankey;
             paintedIcons = icons;
             fitted = atFit;

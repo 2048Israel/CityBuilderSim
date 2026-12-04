@@ -157,8 +157,8 @@ final class PeopleScreen {
     /** Which "details" are open, by name; kept while the game runs, as the page's place is. */
     final java.util.Set<String> detailsOpen = new java.util.HashSet<>();
 
-    /** The cards the vitals' doors scroll to, as last drawn. */
-    private Region monthCard, homesCard, workCard;
+    /** The groups the page's doors scroll to, as last drawn (UX20, REV-UX20): on the page in both forms, where a card behind Wide's "details" is not while its fold is shut. */
+    Region monthAt, homesAt, workAt;
 
     /** The People page's kept nodes (Kept; study UP4): the page is drawn over them on each redraw. */
     final Kept.Pool pool = new Kept.Pool();
@@ -233,10 +233,10 @@ final class PeopleScreen {
         column.getChildren().addAll(Kept.scope("alarms", this::alarmRows));
         Pieces.Waterfall[] grow = new Pieces.Waterfall[1];
         column.getChildren().add(Kept.scope("who", this::whoGroup));
-        column.getChildren().add(Kept.scope("month", this::monthGroup));
+        column.getChildren().add(monthAt = Kept.scope("month", this::monthGroup));
         column.getChildren().add(Kept.scope("why", this::whyGroup));
-        column.getChildren().add(Kept.scope("homes", this::homesGroup));
-        column.getChildren().add(Kept.scope("work", this::workGroup));
+        column.getChildren().add(homesAt = Kept.scope("homes", this::homesGroup));
+        column.getChildren().add(workAt = Kept.scope("work", this::workGroup));
         column.getChildren().add(Kept.scope("outside", this::outsideGroup));
         column.getChildren().add(Kept.scope("care", this::careLine));
 
@@ -279,28 +279,17 @@ final class PeopleScreen {
         left.getChildren().addAll(
                 Kept.scope("who", this::whoGroup),
                 today("who", "the pyramid against a settled city's", this::pyramidCard),
-                Kept.scope("month", this::monthGroup),
-                today("month", "the month as a waterfall, and who came and who left", () -> {
-                    VBox month = monthCard(grow);
-                    monthCard = month;
-                    return month;
-                }),
+                monthAt = Kept.scope("month", this::monthGroup),
+                today("month", "the month as a waterfall, and who came and who left", () -> monthCard(grow)),
                 Kept.scope("why", this::whyGroup),
                 today("why", "the draw as a bridge of boxes", this::bridgeCard));
         VBox right = Kept.column(Palette.GAP);
         right.getChildren().addAll(
-                Kept.scope("homes", this::homesGroup),
-                today("homes", "the homes' gauge, the households' treemap and every shape by pay tier", () -> {
-                    VBox homes = Kept.scope("homes card", this::homesCard);
-                    homesCard = homes;
-                    return Kept.column(Palette.GAP, homes, Kept.scope("households", this::householdsCard));
-                }),
-                Kept.scope("work", this::workGroup),
-                today("work", "the skill ladder, the licensed professions and every post in the city", () -> {
-                    VBox work = Kept.scope("work card", this::workCard);
-                    workCard = work;
-                    return work;
-                }),
+                homesAt = Kept.scope("homes", this::homesGroup),
+                today("homes", "the homes' gauge, the households' treemap and every shape by pay tier", () ->
+                        Kept.column(Palette.GAP, Kept.scope("homes card", this::homesCard), Kept.scope("households", this::householdsCard))),
+                workAt = Kept.scope("work", this::workGroup),
+                today("work", "the skill ladder, the licensed professions and every post in the city", () -> Kept.scope("work card", this::workCard)),
                 Kept.scope("outside", this::outsideGroup),
                 today("outside", "the five tiles with their histories, the pool's month and the table by age",
                         () -> Kept.column(Palette.GAP, Kept.scope("outside row", this::outsideRow).toArray(new javafx.scene.Node[0]))));
@@ -1612,9 +1601,12 @@ final class PeopleScreen {
         return box;
     }
 
-    /** The page brought to a card: the scroller it is in (the panel's body, or the menu's) set so the card sits near the top. */
+    /** The scroller the page is in: the panel's body, or the menu's. */
+    javafx.scene.control.ScrollPane scroller() { return narrow() && panelBody != null ? panelBody : ui.menuScroller; }
+
+    /** The page brought to a card: its scroller() set so the card sits near the top. */
     void scrollTo(javafx.scene.Node target) {
-        javafx.scene.control.ScrollPane scroller = narrow() && panelBody != null ? panelBody : ui.menuScroller;
+        javafx.scene.control.ScrollPane scroller = scroller();
         if (scroller == null || target == null || target.getScene() == null) return;
         javafx.scene.Node content = scroller.getContent();
         if (content == null) return;
@@ -1658,9 +1650,9 @@ final class PeopleScreen {
     /** Where each of peopleCells()' doors goes, in their order. */
     private Runnable[] vitalDoors() {
         return new Runnable[] {
-            () -> scrollTo(monthCard),
-            () -> scrollTo(workCard),
-            () -> scrollTo(homesCard),
+            () -> scrollTo(monthAt),
+            () -> scrollTo(workAt),
+            () -> scrollTo(homesAt),
             () -> toServices("Health", "General care"),
             this::showHouseholdMenu,
             () -> openOutside("Orphans"),
@@ -2177,7 +2169,7 @@ final class PeopleScreen {
         pulls.setMaxWidth(Region.USE_PREF_SIZE);
         boxes.getChildren().addAll(
                 bridgeBox("jobs " + people(b.jobs()) + " × " + String.format("%.2f", b.perJob()) + " people · ¾",
-                        people(b.jobDraw()), null, Palette.TEXT_HEAD, () -> scrollTo(workCard), jobsTip(b)),
+                        people(b.jobDraw()), null, Palette.TEXT_HEAD, () -> scrollTo(workAt), jobsTip(b)),
                 op("×"),
                 jobsPull,
                 op("+"),
@@ -5320,7 +5312,8 @@ final class PeopleScreen {
         PayTier tier = PayTier.values()[tierIndex];
         Household own = bal.cell(shape, tier);
         if (own == null || own.households() < .5) return matrixCell(null, 0, null, null, false, "");
-        HouseholdAccounts.Statement s = hh.statementFor(families, shape, PayTier.values()[0]);
+        // One statement for both views (REV-UX20): monthsOfCover() divides by the same cellStatement() this prints.
+        HouseholdAccounts.Statement s = hh.cellStatement(families, shape, tier);
         String key = "OUT:" + own.key();
         String tip = otherTip(own);
         if (coverView) {
@@ -5333,15 +5326,15 @@ final class PeopleScreen {
     }
 
     /**
-     * The foot of a tier's column, "every household of that tier": one household of it, the model's rows (HouseholdAccounts.getRowLeftOver
-     * over getRowHouseholds, the tier's flow's left over, against what its wages were), ringed under where the tier is going short. The cover view has no cell for
+     * The foot of a tier's column, "every household of that tier": one household of it, the model's rows (HouseholdAccounts.getRowLeftOverPerHousehold,
+     * the tier's flow's left over a household, against what its wages were), ringed under where the tier is going short. The cover view has no cell for
      * "every household" (its stages and its shapes are not one cell), so it says nothing there.
      */
     private Label footCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, int tierIndex) {
         double homes = hh.getRowHouseholds(tierIndex);
         // A tier nobody earns in (its column is there for the retired) has no household to foot: blank, as its head says "no earners", never "$0".
         if (coverView || homes < .5 || hh.wagePerEarner(families, PayTier.values()[tierIndex]) <= 0) return matrixCell(null, 0, null, null, false, "");
-        double left = toDollars(hh.getRowLeftOver(tierIndex)) / homes;
+        double left = toDollars(hh.getRowLeftOverPerHousehold(tierIndex));
         return matrixCell(tightMoney(left), leftOverShade(left, toDollars(hh.getRowWages(tierIndex)) / homes), null,
                 hh.getRowLabel(tierIndex) + ": every household of the tier",
                 false, bal.isGoingShort(tierIndex) ? " -fx-border-color: " + Palette.ALERT_EDGE + "; -fx-border-width: 0 0 2 0;" : "");
@@ -6342,16 +6335,16 @@ final class PeopleScreen {
         else if (HOMES_DOOR.equals(door)) openHomes();
     }
 
-    /** The homes card of the People page, scrolled to once the page is laid out. */
+    /** People's homes group, scrolled to once the page is laid out: in the panel and in Wide, its "details" open or shut (REV-UX20: the card behind the fold is not there while it is shut). */
     void openHomes() {
         showPopulationInfoMenu();
         javafx.application.Platform.runLater(() -> {
-            javafx.scene.control.ScrollPane scroller = narrow() && panelBody != null ? panelBody : ui.menuScroller;
+            javafx.scene.control.ScrollPane scroller = scroller();
             if (scroller != null) {
                 scroller.applyCss();
                 scroller.layout();
             }
-            scrollTo(homesCard);
+            scrollTo(homesAt);
         });
     }
 

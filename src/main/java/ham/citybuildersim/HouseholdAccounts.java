@@ -1130,6 +1130,19 @@ public class HouseholdAccounts {
     }
 
     /**
+     * The statement a cell of Household money's matrix reads (UX20, REV-UX20): a working shape's at its tier
+     * (statementFor()), a retired shape's at the retired slot, PayTier.values()[0], where the families keep the
+     * shape's whole census (HS1), whichever tier its people retired from: one pension a head, the month rowLeft()
+     * and the page's left over have read since HS1. Reads; changes nothing. WHY: monthsOfCover() divided by the
+     * former tier's statement, which charges that working tier's fares, fuel to work, interest and bank fee a
+     * household, while the left over printed the slot's, so one retired cell could read "+$x" in one view and
+     * short in the other.
+     */
+    public Statement cellStatement(FamilyModel families, FamilyStructure shape, PayTier tier) {
+        return statementFor(families, shape, shape.isRetired() ? PayTier.values()[0] : tier);
+    }
+
+    /**
      * What one household's fees are made of (UX20, docs/queue/UX20.md 7): the seven parts statementFor() adds
      * into {@link Statement#fees()}, each from the same per-unit rate it charges. All in the game's thousands.
      *
@@ -1436,6 +1449,11 @@ public class HouseholdAccounts {
      */
     public double getRowLeftOver(int row) {
         return getRowSaving(row) - rowFuel[row] - rowFares[row] - rowHomeFuel[row] - getRowParking(row);
+    }
+
+    /** One household's share of getRowLeftOver(): the row's left over over its households, 0 for a row with none (UX20: the "every household" row's cell). Reads; changes nothing. */
+    public double getRowLeftOverPerHousehold(int row) {
+        return rowHouseholds[row] > 0 ? getRowLeftOver(row) / rowHouseholds[row] : 0;
     }
 
     /** Saving as a share of take-home. Zero income has no rate, only a deficit. */

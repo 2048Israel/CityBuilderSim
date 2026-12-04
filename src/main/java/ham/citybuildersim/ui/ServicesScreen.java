@@ -4625,12 +4625,6 @@ final class ServicesScreen {
     /** A sum of money in thousands, as a figure: "$7.56B", "-$618M". */
     private static String tm(double thousands) { return tightMoney(toDollars(thousands)); }
 
-    /** What power nets from outside the city: the books' net income (getElectricityIncome() carries the water works' payment to it) less that payment, which is made inside the city and counts nowhere in the treasury. */
-    static double powerNetOutside(UtilitiesHandler uh) { return uh.getElectricityIncome() - uh.getWaterPowerPaid(); }
-
-    /** ...and what water nets from outside: its books' net income (less the same payment) with the payment put back. */
-    static double waterNetOutside(UtilitiesHandler uh) { return uh.getWaterIncome() + uh.getWaterPowerPaid(); }
-
     /** One of Utilities' pages in either form (UX20): the overview, the power's page, the water's, or the books sheet by its door. */
     void utilityPanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
         switch (servicePage) {
@@ -4782,7 +4776,7 @@ final class ServicesScreen {
         ServicesManager services = ui.game.getServicesManager();
         UtilitiesHandler uh = services.getUtilitiesHandler();
         double net = services.getServiceNetIncome(), transfer = uh.getWaterPowerPaid();
-        String words = "Power nets " + tm(powerNetOutside(uh)) + " and water " + tm(waterNetOutside(uh)) + " from outside the city"
+        String words = "Power nets " + tm(uh.getPowerNetOutside()) + " and water " + tm(uh.getWaterNetOutside()) + " from outside the city"
                 + (transfer != 0 ? "; power's " + tm(transfer) + " sale to the city's own water works is an internal transfer, " + tightMoney(0) + " together" : "")
                 + ". Together " + tm(net) + ".";
         Label said = words(words, Palette.SIZE_BODY, Palette.TEXT_BODY);
@@ -4937,7 +4931,7 @@ final class ServicesScreen {
     /** What power earns from outside the city, line by line, with the sale to the water works as the one separate line under it: an internal transfer. */
     private VBox powerEarnsGroup() {
         UtilitiesHandler uh = ui.game.getServicesManager().getUtilitiesHandler();
-        double transfer = uh.getWaterPowerPaid(), out = powerNetOutside(uh);
+        double transfer = uh.getWaterPowerPaid(), out = uh.getPowerNetOutside();
         List<Node> lines = new ArrayList<>();
         lines.add(earnLine("sales to business", uh.getElectricityRevenue()));
         lines.add(earnLine("wages", -uh.getElectricityPayroll()));
@@ -5035,7 +5029,7 @@ final class ServicesScreen {
     /** What water earns from outside the city, with the power it buys of the power utility as the one separate line: an internal transfer. */
     private VBox waterEarnsGroup() {
         UtilitiesHandler uh = ui.game.getServicesManager().getUtilitiesHandler();
-        double transfer = uh.getWaterPowerPaid(), out = waterNetOutside(uh);
+        double transfer = uh.getWaterPowerPaid(), out = uh.getWaterNetOutside();
         List<Node> lines = new ArrayList<>();
         lines.add(earnLine("sales to business", uh.getWaterRevenue()));
         lines.add(earnLine("wages", -uh.getWaterPayroll()));
@@ -5243,7 +5237,7 @@ final class ServicesScreen {
      * The utilities' books, in both forms (UX9; UX20): what each plant sells to the outside against what it costs as two bars, the sum of
      * the two, and under them the statement, open, every line with its amount. With nothing sold and nothing spent, one line and no chart.
      * Each book leads with its outside figures: power's sale to the city's own water works is paid inside the city (city buildings are not
-     * billed), so it stands once, as an internal transfer, on no bar and in no net (powerNetOutside(), waterNetOutside()).
+     * billed), so it stands once, as an internal transfer, on no bar and in no net (UtilitiesHandler.getPowerNetOutside(), getWaterNetOutside()).
      */
     void utilityBooksPage(VBox page) {
         UtilitiesHandler uh = ui.game.getServicesManager().getUtilitiesHandler();
@@ -5254,7 +5248,7 @@ final class ServicesScreen {
         double elecSales = uh.getElectricityRevenue(), elecPay = uh.getElectricityPayroll();
         double waterSales = uh.getWaterRevenue(), waterPay = uh.getWaterPayroll();
         double net = ui.game.getServicesManager().getServiceNetIncome();
-        double transfer = uh.getWaterPowerPaid(), powerOut = powerNetOutside(uh), waterOut = waterNetOutside(uh);
+        double transfer = uh.getWaterPowerPaid(), powerOut = uh.getPowerNetOutside(), waterOut = uh.getWaterNetOutside();
 
         final String pays = "the city's own plants: what they sell less their wages is the city's";
         page.getChildren().add(Kept.scope("plants head", () -> narrow() ? PanelPieces.heading("DO THE PLANTS PAY FOR THEMSELVES", null, pays)
@@ -5307,7 +5301,7 @@ final class ServicesScreen {
         double net = ui.game.getServicesManager().getServiceNetIncome();
         double powerBought = uh.getPowerBought(), fuelHome = uh.getFuelLocal(), fuelAbroad = uh.getFuelImported(), upkeepAbroad = uh.getUpkeepPaid();
         double fuelBill = uh.getFuelBill(), waterPower = uh.getWaterPowerPaid();
-        double powerOut = powerNetOutside(uh), waterOut = waterNetOutside(uh);
+        double powerOut = uh.getPowerNetOutside(), waterOut = uh.getWaterNetOutside();
         double sold = waterPower, bought = -waterPower;
         return sColumn(sHead("Electric power"),
                 bookRow("Sales to business", elecSales, null),

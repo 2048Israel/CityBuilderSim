@@ -1591,6 +1591,9 @@ public final class PanelBench {
     public static String flowHalf() { return PeopleScreen.FLOW_HALF; }
     public static String statementHalf() { return PeopleScreen.STATEMENT_HALF; }
 
+    /** Whether a fold of People's Wide page ("today-homes") is open. */
+    public boolean peopleFoldOpen(String key) throws Exception { return frame.read(() -> frame.ui.peopleScreen.detailsOpen.contains(key)); }
+
     /** A fold of People's Wide page ("today-work") opened or shut, as a click on its toggle would; the page is drawn again. */
     public void foldPeople(String key, boolean open) throws Exception {
         frame.act(() -> {
@@ -1598,6 +1601,44 @@ public final class PanelBench {
             if (open) ps.detailsOpen.add(key);
             else ps.detailsOpen.remove(key);
             ps.showPopulationInfoMenu();
+        });
+    }
+
+    /**
+     * The box of the shown flow's node with this key (HouseholdFlow's keys) clicked once, as the player's click opens its door
+     * (REV-UX20, P2). False where no such box is on show, and nothing is pressed.
+     */
+    public boolean pressFlowNode(String key) throws Exception {
+        Node box = frame.read(() -> {
+            Node[] hit = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (hit[0] == null && n instanceof javafx.scene.shape.Rectangle && key.equals(n.getUserData()) && inFlow(n) && PagePictures.shown(n)) hit[0] = n;
+            });
+            return hit[0];
+        });
+        if (box == null) return false;
+        frame.act(() -> javafx.event.Event.fireEvent(box, FrameBench.mouse(box, javafx.scene.input.MouseEvent.MOUSE_CLICKED, false)));
+        return true;
+    }
+
+    /** The Government page open (GovernmentScreen's govPage), whatever screen is on show. */
+    public String governmentPage() throws Exception { return frame.read(() -> frame.ui.governmentScreen.govPage); }
+
+    /**
+     * Where People's homes group stands in its scroller (REV-UX20, P2): {its top's distance below the viewport's top, the viewport's
+     * height, the scroller's vvalue}; null when the group is not on show.
+     */
+    public double[] homesInView() throws Exception {
+        return frame.read(() -> {
+            PeopleScreen ps = frame.ui.peopleScreen;
+            Node homes = ps.homesAt;
+            ScrollPane sc = ps.scroller();
+            if (homes == null || sc == null || sc.getContent() == null || homes.getScene() == null || !PagePictures.shown(homes)) return null;
+            // In the content's own frame, as PeopleScreen.scrollTo() places it: the viewport's top is vvalue of the span the scroller can travel.
+            Node content = sc.getContent();
+            Bounds at = content.sceneToLocal(homes.localToScene(homes.getBoundsInLocal()));
+            double span = Math.max(0, content.getBoundsInLocal().getHeight() - sc.getViewportBounds().getHeight());
+            return new double[] {at.getMinY() - sc.getVvalue() * span, sc.getViewportBounds().getHeight(), sc.getVvalue()};
         });
     }
 

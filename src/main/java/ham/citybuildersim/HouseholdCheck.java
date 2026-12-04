@@ -1908,6 +1908,14 @@ public class HouseholdCheck {
         close("the row's left over is its saving less those four (getRowLeftOver(), the matrix's \"every household\" row)",
                 books.getRowLeftOver(un), books.getRowSaving(un) - four, 1e-9);
         close("...and the tier's flow ends in it", HouseholdFlow.left(tier), books.getRowLeftOver(un), 1e-5);
+        // REV-UX20 (P3): one household's share is the model's getter, the screen's division no longer.
+        assertTrue("fixture: the row has households", books.getRowHouseholds(un) > 0);
+        close("one household's left over is the row's over its households (getRowLeftOverPerHousehold(), the \"every household\" row's cell)",
+                books.getRowLeftOverPerHousehold(un), books.getRowLeftOver(un) / books.getRowHouseholds(un), 1e-9);
+        int empty = -1;
+        for (int r = 0; r < books.getRowCount() && empty < 0; r++) if (books.getRowHouseholds(r) == 0) empty = r;
+        assertTrue("fixture: a row with no household", empty >= 0);
+        close("...and a row with no household has none, not NaN", books.getRowLeftOverPerHousehold(empty), 0, 0);
 
         // A household short in the month: the closing band comes in from "short", and is the statement's left below nothing.
         FamilyModel poor = flatshareTown();
@@ -1966,6 +1974,31 @@ public class HouseholdCheck {
         c.households = 0;
         assertTrue("...and a cell nobody lives in has no figure",
                 Double.isNaN(bal.monthsOfCover(town, covered, FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED)));
+
+        // REV-UX20 (P1): a retired cell's two views read one statement. Its left over prints the retired slot's
+        // (PayTier.values()[0], one pension a head); a former tier's statement charges that working tier's fares, fuel,
+        // interest and bank fee a household. The pension is set between the two, so the two statements disagree in sign.
+        FamilyModel feeTown = flatshareTown();
+        HouseholdAccounts fees = feeBooks(feeTown);
+        FamilyStructure senior = FamilyStructure.SENIOR_ALONE;
+        PayTier slot = PayTier.values()[0], former = PayTier.SKILLED;
+        double atSlot = fees.statementFor(feeTown, senior, slot).left(), atFormer = fees.statementFor(feeTown, senior, former).left();
+        assertTrue("fixture: the slot's row pays fees a former skilled tier's does not, so it leaves less", atFormer > atSlot && slot != former);
+        fees.setPensionPerSenior(fees.getPensionPerSenior() - (atSlot + atFormer) / 2 / senior.size());
+        double slotLeft = fees.statementFor(feeTown, senior, slot).left();
+        assertTrue("fixture: the pension between them: the slot's month short, the former tier's not",
+                slotLeft < 0 && fees.statementFor(feeTown, senior, former).left() >= 0);
+        HouseholdBalance retiredBal = new HouseholdBalance();
+        Household retired = retiredBal.cell(senior, former);
+        retired.households = 10; retired.savings = 2;
+        assertTrue("a retired cell reads the slot's statement (cellStatement(), the left over the page prints)",
+                fees.cellStatement(feeTown, senior, former).equals(fees.statementFor(feeTown, senior, slot)));
+        close("...and its months of cover divide by it: short, not never short",
+                retiredBal.monthsOfCover(feeTown, fees, senior, former), 2 / -slotLeft, 1e-9);
+        close("...the band's row the same",
+                retiredBal.monthsOfCover(feeTown, fees, senior, former, AdultStage.ESTABLISHED), 2 / -slotLeft, 1e-9);
+        assertTrue("...while a working shape's cell reads its own tier's statement",
+                fees.cellStatement(feeTown, FamilyStructure.SINGLE_ADULT, former).equals(fees.statementFor(feeTown, FamilyStructure.SINGLE_ADULT, former)));
     }
 
 }
