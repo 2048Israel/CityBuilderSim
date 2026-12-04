@@ -212,3 +212,30 @@ village: the market's bakery at m30, so no treasury Bakeries, 605 people at m60 
 main's to the bit by construction. TG1 moves money only in the month after a college's first intake under a TUITION_SHARE
 grant; TG2 only in a month a tier's row is empty and paid, or the grant is owed with no student. Baseline:
 `docs/ensemble/0.9.267.md`, the newest since SW3 (merged, with its model; 0.9.255.md, then 0.9.266.md, until then).
+
+**The 80** (2026-12-04, on the box at ed8e52093, the branch on 0.9.271, so with HCT1; `docs/ensemble/EDU3.md`):
+batch PASS, hard 10/10 (M1 0 and F1 0/16 in every policy), 19/26. Info verdicts changed: AUTO2 A1 FAIL (inflation
+2.92% from m240, 10/16 in band, against 2.85%), A3 FAIL (a deflation spell to 13 months in one seed), HIGH R2 and R3 FAIL,
+ZERO_HOT T2 FAIL (5,850 at m402 against 12,122; mains' history 10,480 to 14,697), H2 VACUOUS to PASS. AUTO2's final people
+6,292,754 against 6,639,468 (.95); T1 16/16 at m685 against m642 (mains' history m564 to m657).
+
+**The lag** (tools/ensemble/README.md, "Reading a lag"). AUTO2 geometric means against 0.9.267's: .78/.51/.48/.50/.66/
+.70/.75 at m282/402/480/600/720/960/1200, past 2x at m402 to m600. About half of it is HCT1's (0.9.270's own 80 against
+0.9.267: .74 at m480, .67 at m720). So the control was run on the same footing (the orchestrator's go): AUTO2, seeds 16
+to 31, to m1200, in both trees, EDU3 at ed8e52093 and main 0.9.271 at 44477102f (HCT1's trace), read with seeds 0 to 15
+from the 80 and from HCT1's 80. Thirty-two against thirty-two, EDU3 over main:
+
+| month | 12 | 162 | 282 | 402 | 480 | 600 | 720 | 960 | 1200 |
+|---|---|---|---|---|---|---|---|---|---|
+| geometric mean | 1.00 | 1.03 | .84 | .65 | .57 | .66 | .86 | .82 | .80 |
+| Welch's t, logs | 0.0 | 0.4 | -2.7 | -6.1 | -6.2 | -3.2 | -1.0 | -1.0 | -1.0 |
+| seeds 0-15 | 1.00 | | .81 | .66 | .65 | .74 | .99 | | 1.06 |
+| seeds 16-31 | 1.00 | | .86 | .63 | .50 | .60 | .74 | | .61 |
+
+The founding is the same in both trees (m12, sd .03), and both blocks show the lag. It is real: 1.55x at m402, 1.76x at m480
+and 1.51x at m600, about 1922 to 1950 for a 1900 founding. From m720 it is within the draw (1.16x to 1.25x, t -1.0,
+log sd .55 to .94), and at m2400 .99 of 0.9.270's median (6.29M against 6.38M). Under 2x, so no mechanism is owed. The
+likely cause is EDU3's own subject: from 1900 to 1950 the town graduates at the year's NCES rate, about one in ten at first,
+while every works still staffs to today's bands, so a skilled works clears Sector's .80 order gate later, as
+Village1900Check's bakery showed at its knife-edge. The era's lower graduation is the history. What the era's works asked
+of their staff is not modelled; that is a question for the design, not a defect here.
