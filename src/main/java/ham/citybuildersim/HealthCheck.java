@@ -1587,14 +1587,18 @@ public class HealthCheck {
          * rule of the harness notes.
          */
         /*
-         * ...FOR EVERY HOUSEHOLD BUT THOSE WHO HAVE LOST THEIR HOME (MED2, 2026-12-03). An out-of-work household evicted is
-         * UnemployedHousehold's UNHOUSED: no rent, no income, going without. It has nothing to pay a fee out of in a rich city
-         * as in a poor one, and Household.affordCare() serves it what fits after eating, which is nothing: decision 1 at work,
-         * not a defect. So it is where care is paid at the door: the uninsured destitute go without ordinary care, and only an
-         * emergency is owed to all (the US's EMTALA, 1986). On main's path this city held none of them; on MED2's (the causes
-         * of 1900 move the founding) it holds 169, with 0.0045 to spend against a basket of 0.0096. So the claims are stated
-         * for everybody else, still at zero tolerance, and the turned away, the fees they did not pay and the bills they
-         * skipped are theirs and nobody else's: weighed by the heads Game.careAffordability() weighs by (Game.careHeads()).
+         * ...FOR EVERY HOUSEHOLD BUT THE OUT OF WORK WITH NO INCOME (MED2, 2026-12-03). An out-of-work household whose EI has
+         * run out lives on what is left of its savings and credit, and one evicted has no rent and nothing (UnemployedHousehold's
+         * OFF_EI and UNHOUSED): neither has an income. Once its money is under its basket it has nothing to pay a fee out of,
+         * in a rich city as in a poor one, and Household.affordCare() serves it what fits after eating, which is nothing:
+         * decision 1 at work, not a defect. So it is where care is paid at the door: the uninsured destitute go without
+         * ordinary care, and only an emergency is owed to all (the US's EMTALA, 1986). On MED2's path (the causes of 1900 move
+         * the founding) this city held 169 evicted on 0.9.269, with 0.0045 to spend against a basket of 0.0096; on 0.9.270's
+         * housing (HCT1) they keep a home, and section 15's twin holds 248.7 whose EI has run out under their basket instead
+         * (main's own red there, at SW3, was one such cell of 1.06). So the claims are stated for everybody with an income,
+         * still at zero tolerance; those with none who paid less than whole could not pay; and the turned away, the fees not
+         * paid and the bills skipped are theirs and nobody else's, weighed by the heads Game.careAffordability() weighs by
+         * (Game.careHeads()).
          */
         System.out.println("\n--- the unchanged case, at zero tolerance ---");
         for (Household c : paid.getHouseholdBalance().cells()) {
@@ -1604,16 +1608,16 @@ public class HealthCheck {
             }
         }
         double paidCells = 0, allCells = 0;
-        boolean unhousedCannotPay = true;
-        double unhousedSkipped = 0;
-        StringBuilder unhoused = new StringBuilder();
+        boolean noIncomeCannotPay = true;
+        double noIncomeSkipped = 0;
+        StringBuilder noIncome = new StringBuilder();
         for (Household c : paid.getHouseholdBalance().cells()) {
-            if (lostTheirHome(c)) {
-                unhousedSkipped += c.careSkipped() * c.households();
+            if (withNoIncome(c)) {
+                noIncomeSkipped += c.careSkipped() * c.households();
                 if (c.households() > 0 && c.carePaid() < 1) {
                     double whole = c.careSkipped() / (1 - c.carePaid());
-                    unhousedCannotPay &= c.careSkipped() > 0 && c.spendable() < c.subsistence + whole;
-                    unhoused.append(String.format("%s x%.3f pays %.6f (spendable %.7f, basket %.6f, full bill %.6f); ",
+                    noIncomeCannotPay &= c.careSkipped() > 0 && c.spendable() < c.subsistence + whole;
+                    noIncome.append(String.format("%s x%.3f pays %.6f (spendable %.7f, basket %.6f, full bill %.6f); ",
                             c.label(), c.households(), c.carePaid(), c.spendable(), c.subsistence, whole));
                 }
                 continue;
@@ -1622,33 +1626,36 @@ public class HealthCheck {
             allCells++;
             if (c.carePaid() == 1) paidCells++;
         }
-        check("in a city that can pay, every household but those who have lost their home paid its whole care bill", paidCells, allCells, 0);
-        assertTrue("...and those who have, with no income, pay only what fits after eating, their money under their basket and their bill: "
-                + (unhoused.length() == 0 ? "none" : unhoused.toString()), unhousedCannotPay);
+        check("in a city that can pay, every household but the out of work with no income paid its whole care bill", paidCells, allCells, 0);
+        assertTrue("...and those of them who paid less could not pay: they pay what fits after eating, their money under their basket and their bill: "
+                + (noIncome.length() == 0 ? "none" : noIncome.toString()), noIncomeCannotPay);
         /*
          * The clinics read the shares in the middle of the month (Game.careAffordability(), after the hires), and the deaths
          * and the migration that follow move the heads it weighs by; the shares themselves are struck once, at the month's top.
          * So the share short of one is asserted on the city's own reading of the same shares now, at the heads it holds now:
-         * what next month's clinics are handed. Every share but the unhoused's is 1 at the strike, and a cell's share only
-         * mixes with others' between strikes, so a cell short of one at the read would still be short now.
+         * what next month's clinics are handed. Every share but the no-income's is 1 at the strike, and a cell's share only
+         * mixes with others' between strikes, so a cell short of one at the read would still be short now. What the clinics
+         * were handed is the same share at the heads of the read: within a month's drift of the heads (HEADS_DRIFT).
          */
-        double turnedAwayFees = 0, pricedOutWhereUnhoused = 0;
+        double turnedAwayFees = 0, pricedOutWhereNoIncome = 0;
         for (CareType care : new CareType[] { CareType.CHILDCARE, CareType.GENERAL, CareType.SENIOR }) {
-            double unpaidShare = unhousedShare(paid, care);
+            double unpaidShare = noIncomeShare(paid, care);
             String label = "  " + care.getLabel().toLowerCase();
             if (unpaidShare == 0) {
                 check(label + ": everybody could pay, exactly", pc.getAffordability(care), 1, 0);
                 check("  ...and the served are the offered, exactly", pc.getServed(care), pc.getOffered(care), 0);
                 check("  ...and nobody was priced out of it", pc.getPricedOut(care), 0, 0);
             } else {
-                check(label + ": everybody could pay but the people of the households who lost their home ("
+                check(label + ": everybody could pay but the people of the out of work with no income ("
                         + String.format("%.6f of them", unpaidShare) + "): the city's reading of who can pay is short of one by their share",
                         paid.careAffordability(care), 1 - unpaidShare, 1e-12);
-                assertTrue(String.format("  ...and the clinics, handed %.6f of it, turned them away", pc.getAffordability(care)),
-                        pc.getAffordability(care) < 1 && pc.getPricedOut(care) > 0);
+                double drift = Math.abs(1 - pc.getAffordability(care) - unpaidShare);
+                assertTrue(String.format("  ...and the clinics, handed %.6f, turned away that share as the heads stood at their reading: %.2e from it, at most %.0e of it (HEADS_DRIFT)",
+                                pc.getAffordability(care), drift, HEADS_DRIFT),
+                        pc.getPricedOut(care) > 0 && drift <= HEADS_DRIFT * unpaidShare);
                 check("  ...and the served are the offered at the share the clinics were handed, exactly",
                         pc.getServed(care), pc.getOffered(care) * pc.getAffordability(care), 0);
-                pricedOutWhereUnhoused += pc.getPricedOut(care);
+                pricedOutWhereNoIncome += pc.getPricedOut(care);
             }
             turnedAwayFees += pc.getPricedOut(care) * pc.feeNow(care);
         }
@@ -1656,9 +1663,9 @@ public class HealthCheck {
                 pc.getTreatmentFees(), pc.fullTreatmentFees() - turnedAwayFees, turnedAwayFees == 0 ? 0 : 1e-9 * pc.fullTreatmentFees());
         check("...and the households were billed exactly what the city collected a month ago, as before",
                 paid.getHouseholds().getHealthcare(), feesLastMonth, 0);
-        check("...and nobody was priced out but from the care the households who lost their home need",
-                pc.getPricedOutTotal(), pricedOutWhereUnhoused, pricedOutWhereUnhoused == 0 ? 0 : 1e-12 * pricedOutWhereUnhoused);
-        check("...and no bill was skipped but theirs, exactly", paid.getHouseholdBalance().getCareSkipped(), unhousedSkipped, 0);
+        check("...and nobody was priced out but from the care the out of work with no income need",
+                pc.getPricedOutTotal(), pricedOutWhereNoIncome, pricedOutWhereNoIncome == 0 ? 0 : 1e-12 * pricedOutWhereNoIncome);
+        check("...and no bill was skipped but theirs, exactly", paid.getHouseholdBalance().getCareSkipped(), noIncomeSkipped, 0);
 
         /* ============ 15. the premium ============ */
         /*
@@ -1759,22 +1766,25 @@ public class HealthCheck {
         boolean cannotPay = true;
         StringBuilder below = new StringBuilder();
         for (Household c : feeFunded.getHouseholdBalance().cells()) {
-            if (c.households() >= .5 && !lostTheirHome(c)) { realCells++; if (c.carePaid() == 1) wholeCells++; }
+            if (c.households() >= .5 && !withNoIncome(c)) { realCells++; if (c.carePaid() == 1) wholeCells++; }
             if (c.carePaid() >= 1 || c.households() <= 0) continue;
             double whole = c.careSkipped() / (1 - c.carePaid());
             cannotPay &= c.careSkipped() > 0 && c.spendable() < c.subsistence + whole;
             below.append(String.format("%s x%.3f pays %.6f (spendable %.7f, basket %.6f, full bill %.6f); ", c.label(), c.households(), c.carePaid(), c.spendable(), c.subsistence, whole));
         }
-        check("in the fee-funded city every cell of half a household or more pays its whole care bill, but those who have lost their home (section 14, MED2)",
+        check("in the fee-funded city every cell of half a household or more pays its whole care bill, but the out of work with no income (section 14, MED2)",
                 wholeCells, realCells, 0);
         assertTrue("...and each cell that does not has its money under its basket and its bill: " + (below.length() == 0 ? "none" : below.toString()), cannotPay);
         for (CareType care : new CareType[] { CareType.CHILDCARE, CareType.GENERAL, CareType.SENIOR }) {
-            // MED2: on the city's own reading of the shares, at its heads now (section 14's note): the unhoused's share, and at most FEE_PRICED_OUT besides.
+            // MED2: on the city's own reading of the shares, at its heads now (section 14's note): the no-income's share, and at most FEE_PRICED_OUT besides.
             double turnedAway = feeFunded.getHealthcare().getPricedOut(care), offered = feeFunded.getHealthcare().getOffered(care);
-            double unhousedHeads = unhousedShare(feeFunded, care), besides = 1 - feeFunded.careAffordability(care) - unhousedHeads;
-            assertTrue(String.format("  %s: the fee prices out %.6f of %.3f offered: the people of the households who lost their home (%.6f of the heads), and %.2e of them besides, at most %.0e",
-                            care.getLabel().toLowerCase(), turnedAway, offered, unhousedHeads, besides, FEE_PRICED_OUT),
-                    besides >= -1e-12 && besides <= FEE_PRICED_OUT);
+            double unpaidNow = 1 - feeFunded.careAffordability(care);
+            double noIncomeHeads = noIncomeShare(feeFunded, care), besides = unpaidNow - noIncomeHeads;
+            double drift = offered > 0 ? Math.abs(turnedAway / offered - unpaidNow) : turnedAway;
+            assertTrue(String.format("  %s: the fee prices out %.6f of %.3f offered: the people of the out of work with no income (%.6f of the heads), and %.2e of them besides, at most %.0e;"
+                                    + " the clinics' share %.2e from the city's reading, at most %.0e of it (HEADS_DRIFT)",
+                            care.getLabel().toLowerCase(), turnedAway, offered, noIncomeHeads, besides, FEE_PRICED_OUT, drift, HEADS_DRIFT),
+                    besides >= -1e-12 && besides <= FEE_PRICED_OUT && drift <= HEADS_DRIFT * unpaidNow);
         }
         check("the insured city charged no treatment fee", insured.getHealthcare().getTreatmentFees(), 0, 0);
         assertTrue("...and the fee-funded one did", feeFunded.getHealthcare().getTreatmentFees() > 0);
@@ -1865,25 +1875,28 @@ public class HealthCheck {
      */
     static final double MATERIAL_TURNED_AWAY = .05;
 
-    /** The most share of the heads a standard fee may leave unpaid in section 15b's town beyond the households who lost their home, whose every other cell of half a household pays whole (the .026 that cannot read 1.4e-5). */
+    /** The most share of the heads a standard fee may leave unpaid in section 15b's town beyond the out of work with no income, whose every other cell of half a household pays whole (the .026 that cannot read 1.4e-5). */
     static final double FEE_PRICED_OUT = 1e-4;
 
-    /** An out-of-work household evicted (UnemployedHousehold.Status.UNHOUSED): no rent, no income, going without (MED2). */
-    static boolean lostTheirHome(Household c) {
-        return c instanceof UnemployedHousehold u && u.status() == UnemployedHousehold.Status.UNHOUSED;
+    /** The most a month's deaths, births and migration after the clinics' reading move a care's heads, as a share: what the clinics were handed is the no-income's share at the heads now within it (MED2: .32% for childcare, .11% for general care, in section 14's city). */
+    static final double HEADS_DRIFT = .01;
+
+    /** An out-of-work household with no income (MED2): its EI run out, living on what is left of its savings and credit, or evicted (UnemployedHousehold.Status OFF_EI, UNHOUSED). */
+    static boolean withNoIncome(Household c) {
+        return c instanceof UnemployedHousehold u && u.status() != UnemployedHousehold.Status.ON_EI;
     }
 
     /**
-     * Of a kind of care's places in a city, the share the households who lost their home did not pay for (MED2): their heads
+     * Of a kind of care's places in a city, the share the out of work with no income did not pay for (MED2): their heads
      * times the part of their bill they skipped, over every head, by Game.careAffordability()'s own weights (Game.careHeads()).
      */
-    static double unhousedShare(Game g, CareType care) {
+    static double noIncomeShare(Game g, CareType care) {
         double heads = 0, unpaid = 0;
         for (Household c : g.getHouseholdBalance().cells()) {
             double n = g.careHeads(c, care) * c.households();
             if (n <= 0) continue;
             heads += n;
-            if (lostTheirHome(c)) unpaid += n * (1 - c.carePaid());
+            if (withNoIncome(c)) unpaid += n * (1 - c.carePaid());
         }
         return heads > 0 ? unpaid / heads : 0;
     }
