@@ -3071,6 +3071,8 @@ final class LandScreen {
     /** The drawing of buyOnTheLoan() (UX16): the office when every plot was bought, the red card for what was not. */
     private void drawAfterBuying(List<Integer> ids, String paper, int bought) {
         if (bought >= ids.size()) {
+            // Bought, the funding folds: the plots are off the shelf, and on the overdraft the cash is under nothing (landNeedsFunding() would still say the gap of what is gone).
+            fundingIds = null;
             showLandMenu();
             return;
         }
