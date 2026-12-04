@@ -54,7 +54,12 @@ once, so a kept redraw sets none.
 - `HouseholdAccounts.feePartsFor(shape, tier)`, a `FeeParts` record of seven parts summing to `statementFor`'s
   fees; `getRowParking(row)`.
 - `HouseholdBalance.monthsOfCover(families, accounts, shape, tier)` (the stages together) and
-  `monthsOfCover(..., stage)` (one band's row).
+  `monthsOfCover(..., stage)` (one band's row), both over `HouseholdAccounts.cellStatement(families, shape, tier)`:
+  a working shape's `statementFor` at its tier, a retired shape's at the retired slot (`PayTier.values()[0]`), the
+  statement a retired cell's left over prints (REV-UX20 P1).
+- `HouseholdAccounts.getRowLeftOver(row)` and `getRowLeftOverPerHousehold(row)` (0 for a row with no household).
+- `UtilitiesHandler.getPowerNetOutside()`, `getWaterNetOutside()`: the books' nets less and plus the water works'
+  payment to the power (REV-UX20 P3; they were `ServicesScreen` statics).
 - `GovernmentView.withoutNonTax()`: the taxes less the expenses.
 - `BudgetLines` (new): Revenue's and Spending's lines by name, which taxes are taxes, the gains.
 - `HouseholdFlow`, `GovernmentFlow` (new): the two Sankeys, pure.
@@ -82,6 +87,10 @@ with their own pages are in the last paragraph.
   `householdBooksHalf`, `householdTiers`, `householdBooks`, `nodesUnder`; statics `leftViewName`, `coverViewName`, `flowHalf`,
   `statementHalf`.
 - `ui/BooksBench`: `economy()`, `finances(area, page)`, `govPages()`, `CONSTRUCTION_HEAVY`; `showing()` names "The economy".
+- `ui/SankeyPane.paint()` (REV-UX20, timing): the same Sankey at the same size and zoom reuses the layout it painted
+  instead of laying it out again; the repaint was already skipped then (UX24). Every flow's pane has it.
+- `ui/PanelBench` (REV-UX20): `pressFlowNode(key)`, `governmentPage()`, `homesInView()`, `peopleFoldOpen(key)`;
+  `PeopleScreen.scroller()` and its `monthAt`, `homesAt`, `workAt` are package-visible for them.
 
 Changed with their pages, not added: `PanelBench.TierFacts`, `tiers()` and `gridWide()` are removed with Household money's table;
 `KeptBench.PEOPLE_FOLDS` is People's seven `today-*` folds; `KeptBench.governmentFolds()` has no "output"; `householdView(s)` are the
@@ -606,6 +615,62 @@ The gaps, as H-K2-mutations.md names them:
 - E6's narrowed run also showed "a materials industry's picture (Wood Products): each month keeps nine in ten of the parts it had (168 of
   190)" red. Not The economy's, green in the full run: a narrowed-city effect, not looked into.
 
+## The review's mends (REV-UX20, HOLD at 4c243c2e7; mended at 03532cb70)
+
+- **P1, a retired cell's two views.** Left over printed the retired slot's statement (`statementFor(shape,
+  PayTier.values()[0])`, where the families keep the shape's whole census, one pension a head), and
+  `monthsOfCover(shape, tier)` divided by the former tier's, which charges that working tier's fares, fuel to work,
+  interest and bank fee a household. Now both read `HouseholdAccounts.cellStatement(families, shape, tier)`: the slot's
+  for a retired shape, `statementFor` at the tier for a working one (whose cover is unchanged: the stage overload's
+  left over was the same statement's). `PeopleScreen.retiredCell` prints it. Asserted twice:
+  - HouseholdCheck, months of cover: the disagreement caused (the fee town's unskilled row, the slot, pays the six fees
+    and a skilled one nothing; the pension set halfway between the two statements, so the slot's month is short and the
+    former tier's is not), then a retired cell reads the slot's statement, its cover is its savings over that shortfall
+    (16.55 months, not "never short"), the band's row the same, and a working cell its own tier's statement.
+  - PanelPagesCheck 12, both forms, after "Left over again": the page's two views of the same month side by side, "never
+    short" exactly where Left over has no minus, blank where blank. The played city's retired are all short (5 and 6
+    cells, none never short), so this line guards the page's wiring; the model line above is the one that sees the two
+    statements part.
+- **P2, the flow's doors.** The rent door scrolled to `homesCard`, set only inside Wide's homes "details" while open, so
+  in the panel and in Wide with the fold shut it left People at its top. The same held for the Wide vitals' doors and the
+  bridge's jobs box (`monthCard`, `workCard`, `homesCard`, each behind a fold since this batch). All now scroll to the
+  group (`monthAt`, `homesAt`, `workAt`), on the page in both forms; the cards are no longer kept in fields.
+  PanelPagesCheck 12 (`flowDoors`, both forms, a tier's flow open, Wide with the homes' details shut) presses the Tax
+  node: Government on its Overview; and the Rent node: People, with the homes group 12 px below the scroller's top, as
+  `scrollTo()` places a target (or in view with the scroller at its end).
+- **P3, money in a screen.** `ServicesScreen.powerNetOutside/waterNetOutside` are `UtilitiesHandler.getPowerNetOutside()`
+  and `getWaterNetOutside()`; PanelPagesCheck 7b keeps its tie (the books' nets less and plus the payment, together
+  `getServiceNetIncome()`) and asserts the getters against it. The foot cell reads
+  `HouseholdAccounts.getRowLeftOverPerHousehold(row)` (0 for a row with none); HouseholdCheck asserts it against
+  `getRowLeftOver / getRowHouseholds` and 0, not NaN, for an empty row. PanelPagesCheck:2456's label names
+  `getRowLeftOver` (the assertion was already that; label only).
+- **Threading:** the reviewer found the one `runLater` safe; it now scrolls to `homesAt`, with the same null and
+  detached guards (`PeopleScreen.scroller()` is the one place the panel's body or the menu's scroller is chosen).
+- **Timing:** `SankeyPane.paint()` already skipped the repaint of an unchanged flow (UX24: the same layout, Sankey and
+  icons); it now skips laying it out as well (the same Sankey at the same size and zoom reuses the painted layout). A
+  month that moves a figure still repaints; that is the page's work. KeptTimingCheck not run here, by the orchestrator's
+  word; the gate's `--timing` reads sections 5, 28, 81 and 90.
+
+Mutations (target/ux20/M/mut-*.txt, one run, all six at once; the mended tree's narrowed run green, target/ux20/M/green-*):
+
+| mutation | red |
+|---|---|
+| `monthsOfCover` back to the former tier's statement (both overloads) | HouseholdCheck "...and its months of cover divide by it: short, not never short" (Infinity, expected 16.55) and "...the band's row the same" |
+| the page's retired cover always "never short" | PanelPagesCheck 12 "a retired cell's two views read one statement", panel and Wide (and the old per-view cover checks) |
+| the rent door scrolls to nothing (the reviewed panel and fold-shut state) | "the flow's rent door (Homes) opens People with its homes group at the top", panel (991 px down) and Wide (306 px) |
+| the tax door opens Revenue | "the flow's tax door (Taxes) opens Government on its Overview", panel and Wide |
+| `getPowerNetOutside` adds the payment | PanelPagesCheck 7b "UtilitiesHandler.getPowerNetOutside() is the power's net less the payment..." (and the screen's three lines) |
+| `getRowLeftOverPerHousehold` the saving over the households | HouseholdCheck "one household's left over is the row's over its households" and "...a row with no household has none, not NaN" |
+
+The played city's foot check stayed green under the last: its cells print the saving and the left over a household
+alike (the four that part them, fuel, fares, home fuel and bays, are none there or round away in the cell's figure; not
+looked into further). HouseholdCheck's fixture pays all four, and its line is red.
+
+Checks at 03532cb70 (`batch-check.sh HouseholdCheck PanelPagesCheck SankeyCheck KeptCheck BooksPanelCheck`, on the
+laptop, the box held by HF1's ensemble and UXE1's dry run): all green but KeptCheck's one laptop line, section 83's
+pixels (197 and 341 pixels in 982,322 to 1131,479, the flow's pictograms; 192 and 301 before the mends, the renderer
+artefact under Checks below). Section 70 and the Spending scroll were green this time on the laptop.
+
 ## The trace
 
 The default `LongPlaytest`, traced (`-Dplaytest.trace`, both data files named, `-Xmx4g`, one JVM at a time, on the
@@ -659,7 +724,8 @@ Not this batch's. For the next edition, what a reader of the manual will find mo
   Revenue has each tax's rate in its row and the non-taxes apart; Spending its alarm, Infrastructure's cost and the debt as a statement.
 - People: one head, the worst alarms with their doors, six groups, the care in one line, "light the homes on the map".
 - Household money: the matrix (household shapes by pay tier, the left over on one scale), the switch to Months of cover, a cell's month
-  as a flow with "The statement" one click away, a tier's head its tier's flow.
+  as a flow with "The statement" one click away, a tier's head its tier's flow. A retired cell's months of cover are its savings over
+  the same pension month its left over shows. In a flow, Tax opens Government's Overview and Rent People's homes.
 - Health: the overview's short cares as alarms and the four cares as cards; the bill the gross with the net under it; the books by "The
   books, wide", no Books tab.
 - Education: Overview, Schools and After school; each step its seat price and who pays it.

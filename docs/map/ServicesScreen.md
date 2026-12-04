@@ -1,4 +1,4 @@
-# ServicesScreen.java - 5,356 lines · 307 methods · 51 constants · interface
+# ServicesScreen.java - 5,350 lines · 305 methods · 51 constants · interface
 
 `ham/citybuildersim/ui/ServicesScreen.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
@@ -21,7 +21,7 @@
 > system and page are open (serviceArea, servicePage) for the rail and the
 > scroll memory.
 
-**Uses:** [Palette](Palette.md) (568), [Kept](Kept.md) (396), [CityNeeds](CityNeeds.md) (215), [PanelPieces](PanelPieces.md) (147), [CareType](CareType.md) (113), [Icons](Icons.md) (105), [BuildAdvice](BuildAdvice.md) (70), [EducationType](EducationType.md) (68), [Healthcare](Healthcare.md) (55), [Crime](Crime.md) (44), [Pieces](Pieces.md) (41), [BuildScreen](BuildScreen.md) (40), [Education](Education.md) (30), [AgeBand](AgeBand.md) (29), [PowerView](PowerView.md) (26), [Money](Money.md) (23), [BuildingManager](BuildingManager.md) (23), [Sickness](Sickness.md) (21), [CausesOfDeath](CausesOfDeath.md) (20), [Health](Health.md) (18), [SchoolingLadder](SchoolingLadder.md) (17), [UtilitiesHandler](UtilitiesHandler.md) (17), [SafetyType](SafetyType.md) (15), [PopulationManager](PopulationManager.md) (8), [Migration](Migration.md) (7), [AdultStage](AdultStage.md) (6), [LabourMarket](LabourMarket.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (5), [BuildingType](BuildingType.md) (4), [PopulationCohorts](PopulationCohorts.md) (4)... and 11 more
+**Uses:** [Palette](Palette.md) (568), [Kept](Kept.md) (396), [CityNeeds](CityNeeds.md) (215), [PanelPieces](PanelPieces.md) (147), [CareType](CareType.md) (113), [Icons](Icons.md) (105), [BuildAdvice](BuildAdvice.md) (70), [EducationType](EducationType.md) (68), [Healthcare](Healthcare.md) (55), [Crime](Crime.md) (44), [Pieces](Pieces.md) (41), [BuildScreen](BuildScreen.md) (40), [Education](Education.md) (30), [AgeBand](AgeBand.md) (29), [PowerView](PowerView.md) (26), [Money](Money.md) (23), [BuildingManager](BuildingManager.md) (23), [Sickness](Sickness.md) (21), [CausesOfDeath](CausesOfDeath.md) (20), [Health](Health.md) (18), [SchoolingLadder](SchoolingLadder.md) (17), [UtilitiesHandler](UtilitiesHandler.md) (15), [SafetyType](SafetyType.md) (15), [PopulationManager](PopulationManager.md) (8), [Migration](Migration.md) (7), [AdultStage](AdultStage.md) (6), [LabourMarket](LabourMarket.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (5), [BuildingType](BuildingType.md) (4), [PopulationCohorts](PopulationCohorts.md) (4)... and 11 more
 
 **Used by (15):** [BuildScreen](BuildScreen.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [GovernmentScreen](GovernmentScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [MapCards](MapCards.md), [NeedsBench](NeedsBench.md), [PanelBench](PanelBench.md), [PanelPieces](PanelPieces.md), [PeopleScreen](PeopleScreen.md), [SchoolingProbe](SchoolingProbe.md), [SummaryScreen](SummaryScreen.md), [UserInterface](UserInterface.md)
 
@@ -72,10 +72,10 @@
 | 4474 | · UTILITIES |
 | 4501 | · SAFETY |
 | 4586 | UTILITIES AND SAFETY IN BOTH FORMS (UX20, C; mockups 7 and 8) |
-| 4797 | · the power's page |
-| 4994 | · the water's page |
-| 5051 | · Safety, one page |
-| 5240 | · the utilities' books, wide |
+| 4791 | · the power's page |
+| 4988 | · the water's page |
+| 5045 | · Safety, one page |
+| 5234 | · the utilities' books, wide |
 
 ## Constants
 
@@ -151,7 +151,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 5320 | **type** `final class ServicesScreen` | The services tab: the four systems the city runs for its people - health, education, utilities and safety - each opening on an Overview whose one picture answers the system's question, then the pages behind it and the... |
+| 37 | 5314 | **type** `final class ServicesScreen` | The services tab: the four systems the city runs for its people - health, education, utilities and safety - each opening on an Overview whose one picture answers the system's question, then the pages behind it and the... |
 | 42 | 1 | `ServicesScreen(UserInterface ui)` |  |
 
 ### SERVICES - WHAT THE CITY PROVIDES, AND HOW WELL IT COVERS. (lines 44-122)
@@ -611,7 +611,7 @@
 | 4552 | 19 | `private VBox safetyBooksStatement(double policePay, double policeKeep, double prisonPay, double prisonKeep)` | The books' statement, every line, in both forms; the cost lines only while something is spent. |
 | 4576 | 9 | `String perHead(Crime crime, double police, double prisons)` | "$X an officer on shift a year, and $Y a prisoner a year" - the officers past the founding constabulary, which costs nothing; while the police cost nothing it says so instead (foundingWords()), not "$0 an officer" wit... |
 
-### UTILITIES AND SAFETY IN BOTH FORMS (UX20, C; mockups 7 and 8) (lines 4586-4796)
+### UTILITIES AND SAFETY IN BOTH FORMS (UX20, C; mockups 7 and 8) (lines 4586-4790)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -621,69 +621,67 @@
 | 4614 | 1 | `void openSafetyBooks()` | The door to the Safety books sheet (UX20): Safety has no Books tab, so the sheet is reached from the bill's line and opens wide. |
 | 4616 | 8 | `private void openBooksSheet(String area)` |  |
 | 4626 | 1 | `private static String tm(double thousands)` | A sum of money in thousands, as a figure: "$7.56B", "-$618M". |
-| 4629 | 1 | `static double powerNetOutside(UtilitiesHandler uh)` | What power nets from outside the city: the books' net income (getElectricityIncome() carries the water works' payment to it) less that payment, which is made inside the city and counts nowhere in the treasury. |
-| 4632 | 1 | `static double waterNetOutside(UtilitiesHandler uh)` | ...and what water nets from outside: its books' net income (less the same payment) with the payment put back. |
-| 4635 | 8 | `void utilityPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` | One of Utilities' pages in either form (UX20): the overview, the power's page, the water's, or the books sheet by its door. |
-| 4645 | 10 | `private void utilityOverviewPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` | The overview (mockup 7): the head, the alarms, power and water as cards, who draws them, how the power ran, and the money. |
-| 4657 | 24 | `private VBox utilityHead(List<CityNeeds.Need> all)` | The overview's head: the share of the load delivered, with the power, the water, what the grid left unserved and what they earn beside it. |
-| 4683 | 9 | `private List<Node> utilityAlarms(List<CityNeeds.Need> all)` | The overview's alarms (mockup 7): the power short at the peak, by the wires where that is the cause, and the water when it is tight or short; each with its Build. |
-| 4694 | 17 | `private HBox powerAlarm(List<CityNeeds.Need> all, PowerStory power)` | The power's alarm: the gap at the peak and its cause, where the model names one: the wires, whose units carry less of the peak than the plants make. |
-| 4713 | 7 | `private HBox waterAlarm(UtilityRow r)` | The water's alarm: the units spare while it is tight, or short; its figures and the limit that holds the plants back. |
-| 4722 | 5 | `private Node[] supplyCards(List<CityNeeds.Need> all)` | Power and water as cards (mockup 7): each its ring, its bar with the city's ask as the tick, how short or spare it is, and its page on a click. |
-| 4728 | 11 | `private VBox supplyCard(UtilityRow r)` |  |
-| 4741 | 9 | `private VBox utilityDrawsGroup(List<CityNeeds.Need> all)` | Who draws the power and the water, one bar each: homes are not billed for either, said once. |
-| 4752 | 19 | `private VBox powerRanGroup()` | The month's power as one bar (delivered, lost on the wires, unserved) with generation, curtailment and the price as chips. |
-| 4773 | 6 | `private static String priceRange(PowerView.View v)` | The prices the month's six blocks cleared at: one where they agree, "from" and "to" where they do not. |
-| 4781 | 15 | `private VBox utilityMoneyGroup()` | The money line (mockup 7): what power and water net from outside the city, the internal transfer between them, and the two together; the books open wide from it. |
+| 4629 | 8 | `void utilityPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` | One of Utilities' pages in either form (UX20): the overview, the power's page, the water's, or the books sheet by its door. |
+| 4639 | 10 | `private void utilityOverviewPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` | The overview (mockup 7): the head, the alarms, power and water as cards, who draws them, how the power ran, and the money. |
+| 4651 | 24 | `private VBox utilityHead(List<CityNeeds.Need> all)` | The overview's head: the share of the load delivered, with the power, the water, what the grid left unserved and what they earn beside it. |
+| 4677 | 9 | `private List<Node> utilityAlarms(List<CityNeeds.Need> all)` | The overview's alarms (mockup 7): the power short at the peak, by the wires where that is the cause, and the water when it is tight or short; each with its Build. |
+| 4688 | 17 | `private HBox powerAlarm(List<CityNeeds.Need> all, PowerStory power)` | The power's alarm: the gap at the peak and its cause, where the model names one: the wires, whose units carry less of the peak than the plants make. |
+| 4707 | 7 | `private HBox waterAlarm(UtilityRow r)` | The water's alarm: the units spare while it is tight, or short; its figures and the limit that holds the plants back. |
+| 4716 | 5 | `private Node[] supplyCards(List<CityNeeds.Need> all)` | Power and water as cards (mockup 7): each its ring, its bar with the city's ask as the tick, how short or spare it is, and its page on a click. |
+| 4722 | 11 | `private VBox supplyCard(UtilityRow r)` |  |
+| 4735 | 9 | `private VBox utilityDrawsGroup(List<CityNeeds.Need> all)` | Who draws the power and the water, one bar each: homes are not billed for either, said once. |
+| 4746 | 19 | `private VBox powerRanGroup()` | The month's power as one bar (delivered, lost on the wires, unserved) with generation, curtailment and the price as chips. |
+| 4767 | 6 | `private static String priceRange(PowerView.View v)` | The prices the month's six blocks cleared at: one where they agree, "from" and "to" where they do not. |
+| 4775 | 15 | `private VBox utilityMoneyGroup()` | The money line (mockup 7): what power and water net from outside the city, the internal transfer between them, and the two together; the books open wide from it. |
 
-### the power's page (lines 4797-4993)
+### the power's page (lines 4791-4987)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4799 | 14 | `private void powerPagePanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
-| 4814 | 16 | `private VBox powerHead(List<CityNeeds.Need> all)` |  |
-| 4835 | 24 | `private VBox plantsGroup(String title, String icon, BuildingType category, String none, BuildAdvice.Measure...kinds)` | The plants (or the works) that stand, a row each with its count, and what is on site: the first measure's buildings are the plants, the others' (the grid's units) are listed under them. |
-| 4861 | 3 | `private static String noWorks(String what, String made)` | What a page says where none of its buildings stands: that, and what the founding supply makes, where it makes some. |
-| 4866 | 10 | `private HBox plantRow(BuildingsTemplate t, long quantity, long widest)` | One kind of building standing: its icon and name, a bar on the widest count, and the count. |
-| 4878 | 17 | `private VBox blocksGroup()` | Each block of the month, the load it asked at the grid and what went unserved: "Short in every block" where each did. |
-| 4896 | 20 | `private HBox blockRow(PowerView.View v, int half)` |  |
-| 4918 | 13 | `private VBox tariffLine()` | The tariff line: what the blocks cleared at, and the months the dispatch, the tariffs and the bills are of. |
-| 4933 | 3 | `private Node earnLine(String name, double thousands)` | One line of what a utility earns: its name and the sum, in the money's blue where it comes in and the spending orange where it goes out. |
-| 4938 | 18 | `private VBox powerEarnsGroup()` | What power earns from outside the city, line by line, with the sale to the water works as the one separate line under it: an internal transfer. |
-| 4961 | 32 | `VBox powerDispatchFold(PowerView.View v)` | What is left of the old dispatch card, folded: the firm capacity against the peak, each plant's run, fuel and receipts in merit order, the tariff's parts and the fuel paid. |
+| 4793 | 14 | `private void powerPagePanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
+| 4808 | 16 | `private VBox powerHead(List<CityNeeds.Need> all)` |  |
+| 4829 | 24 | `private VBox plantsGroup(String title, String icon, BuildingType category, String none, BuildAdvice.Measure...kinds)` | The plants (or the works) that stand, a row each with its count, and what is on site: the first measure's buildings are the plants, the others' (the grid's units) are listed under them. |
+| 4855 | 3 | `private static String noWorks(String what, String made)` | What a page says where none of its buildings stands: that, and what the founding supply makes, where it makes some. |
+| 4860 | 10 | `private HBox plantRow(BuildingsTemplate t, long quantity, long widest)` | One kind of building standing: its icon and name, a bar on the widest count, and the count. |
+| 4872 | 17 | `private VBox blocksGroup()` | Each block of the month, the load it asked at the grid and what went unserved: "Short in every block" where each did. |
+| 4890 | 20 | `private HBox blockRow(PowerView.View v, int half)` |  |
+| 4912 | 13 | `private VBox tariffLine()` | The tariff line: what the blocks cleared at, and the months the dispatch, the tariffs and the bills are of. |
+| 4927 | 3 | `private Node earnLine(String name, double thousands)` | One line of what a utility earns: its name and the sum, in the money's blue where it comes in and the spending orange where it goes out. |
+| 4932 | 18 | `private VBox powerEarnsGroup()` | What power earns from outside the city, line by line, with the sale to the water works as the one separate line under it: an internal transfer. |
+| 4955 | 32 | `VBox powerDispatchFold(PowerView.View v)` | What is left of the old dispatch card, folded: the firm capacity against the peak, each plant's run, fuel and receipts in merit order, the tariff's parts and the fuel paid. |
 
-### the water's page (lines 4994-5050)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4996 | 12 | `private void waterPagePanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
-| 5009 | 4 | `private UtilityRow waterRow(List<CityNeeds.Need> all)` |  |
-| 5014 | 8 | `private VBox waterHead(List<CityNeeds.Need> all)` |  |
-| 5024 | 10 | `private VBox waterSourcesGroup()` | Where the water comes from: the lakes' and the river's fresh water against the sea's, and the limit on the first. |
-| 5036 | 14 | `private VBox waterEarnsGroup()` | What water earns from outside the city, with the power it buys of the power utility as the one separate line: an internal transfer. |
-
-### Safety, one page (lines 5051-5239)
+### the water's page (lines 4988-5044)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5054 | 21 | `void safetyPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` | Safety's one page (mockup 8): the head, the alarms, where the crime comes from, the police, what it did, the prison where one stands, and the bill. |
-| 5077 | 4 | `private Crime.Forecast stationForecast()` | One station's forecast, the model's (Crime.oneMoreStation()): null with no station to build or nobody to police. |
-| 5083 | 6 | `String forecastWords()` | One more police station, as the model works it: "One more police station: coverage 89% → 100%, crimes a month 196.8 → 61.3"; null with no station to build or nobody to police. |
-| 5091 | 15 | `private VBox hintedGroup(String icon, String title, String hint, String info, Node...body)` | A group whose head says both a quiet hint and has its (i): the hint, then the (i), at the head's right (healthGroup() gives the (i) alone). |
-| 5108 | 20 | `private VBox crimeHead(List<CityNeeds.Need> all)` | The head: the crime a month and what makes it, with the police's cover, what they take off, the prison and the bill beside it. |
-| 5130 | 10 | `private List<Node> crimeAlarms(List<CityNeeds.Need> all)` | The alarms (mockup 8): the caught let go for want of a prison, and a reason homes mend (no home, crowding) that makes a share of the crime. |
-| 5142 | 9 | `private HBox letGoAlarm(List<CityNeeds.Need> all)` | The caught let go: how many, and why (no prison, or the cells full), with the Build of cells. |
-| 5153 | 9 | `private HBox homesAlarm(Crime.Cause cause, double made)` | A reason homes mend: its share of the crime, who it is, and the way to mend it, which is homes, not police. |
-| 5164 | 5 | `private VBox causesGroup()` | Where the crime comes from, one bar of the reasons; the ones at nothing are said in a line under it. |
-| 5171 | 18 | `private VBox policeGroup()` | The police against full cover as one bar, the crimes with none and with these, and a station's forecast on its Build. |
-| 5194 | 5 | `private Node forecastChip(Crime.Forecast f)` | A station's forecast, the model's (Crime.oneMoreStation()): "A station: 21.7 → 21.7", the crimes a month now and with one more, beside the page's one Build button, which says "Build for it" as every Build does (PanelP... |
-| 5201 | 17 | `private VBox didGroup()` | What it did this month, three tiles (violent, killed, property), the caught and the held under them, the totals since the founding in the group's line. |
-| 5220 | 19 | `private VBox safetyBillGroup()` | The bill, the page's last line: what safety costs a month, or that nothing is spent, and the books opened wide. |
+| 4990 | 12 | `private void waterPagePanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` |  |
+| 5003 | 4 | `private UtilityRow waterRow(List<CityNeeds.Need> all)` |  |
+| 5008 | 8 | `private VBox waterHead(List<CityNeeds.Need> all)` |  |
+| 5018 | 10 | `private VBox waterSourcesGroup()` | Where the water comes from: the lakes' and the river's fresh water against the sea's, and the limit on the first. |
+| 5030 | 14 | `private VBox waterEarnsGroup()` | What water earns from outside the city, with the power it buys of the power utility as the one separate line: an internal transfer. |
 
-### the utilities' books, wide (lines 5240-5356)
+### Safety, one page (lines 5045-5233)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5248 | 49 | `void utilityBooksPage(VBox page)` | The utilities' books, in both forms (UX9; UX20): what each plant sells to the outside against what it costs as two bars, the sum of the two, and under them the statement, open, every line with its amount. |
-| 5303 | 53 | `VBox utilityBooksStatement()` | The utilities' books, every line (UX9; UX20): kW for watts; the unbilled draw is the homes and the city's own buildings, not "resident draw"; households are not billed; the water's "four fifths" unpaid for is the meas... |
+| 5048 | 21 | `void safetyPanel(VBox page, List<CityNeeds.Need> all, List<Event> events)` | Safety's one page (mockup 8): the head, the alarms, where the crime comes from, the police, what it did, the prison where one stands, and the bill. |
+| 5071 | 4 | `private Crime.Forecast stationForecast()` | One station's forecast, the model's (Crime.oneMoreStation()): null with no station to build or nobody to police. |
+| 5077 | 6 | `String forecastWords()` | One more police station, as the model works it: "One more police station: coverage 89% → 100%, crimes a month 196.8 → 61.3"; null with no station to build or nobody to police. |
+| 5085 | 15 | `private VBox hintedGroup(String icon, String title, String hint, String info, Node...body)` | A group whose head says both a quiet hint and has its (i): the hint, then the (i), at the head's right (healthGroup() gives the (i) alone). |
+| 5102 | 20 | `private VBox crimeHead(List<CityNeeds.Need> all)` | The head: the crime a month and what makes it, with the police's cover, what they take off, the prison and the bill beside it. |
+| 5124 | 10 | `private List<Node> crimeAlarms(List<CityNeeds.Need> all)` | The alarms (mockup 8): the caught let go for want of a prison, and a reason homes mend (no home, crowding) that makes a share of the crime. |
+| 5136 | 9 | `private HBox letGoAlarm(List<CityNeeds.Need> all)` | The caught let go: how many, and why (no prison, or the cells full), with the Build of cells. |
+| 5147 | 9 | `private HBox homesAlarm(Crime.Cause cause, double made)` | A reason homes mend: its share of the crime, who it is, and the way to mend it, which is homes, not police. |
+| 5158 | 5 | `private VBox causesGroup()` | Where the crime comes from, one bar of the reasons; the ones at nothing are said in a line under it. |
+| 5165 | 18 | `private VBox policeGroup()` | The police against full cover as one bar, the crimes with none and with these, and a station's forecast on its Build. |
+| 5188 | 5 | `private Node forecastChip(Crime.Forecast f)` | A station's forecast, the model's (Crime.oneMoreStation()): "A station: 21.7 → 21.7", the crimes a month now and with one more, beside the page's one Build button, which says "Build for it" as every Build does (PanelP... |
+| 5195 | 17 | `private VBox didGroup()` | What it did this month, three tiles (violent, killed, property), the caught and the held under them, the totals since the founding in the group's line. |
+| 5214 | 19 | `private VBox safetyBillGroup()` | The bill, the page's last line: what safety costs a month, or that nothing is spent, and the books opened wide. |
+
+### the utilities' books, wide (lines 5234-5350)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5242 | 49 | `void utilityBooksPage(VBox page)` | The utilities' books, in both forms (UX9; UX20): what each plant sells to the outside against what it costs as two bars, the sum of the two, and under them the statement, open, every line with its amount. |
+| 5297 | 53 | `VBox utilityBooksStatement()` | The utilities' books, every line (UX9; UX20): kW for watts; the unbilled draw is the homes and the city's own buildings, not "resident draw"; households are not billed; the water's "four fifths" unpaid for is the meas... |
 

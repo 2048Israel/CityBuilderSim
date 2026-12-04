@@ -1,4 +1,4 @@
-# HouseholdCheck.java - 1,971 lines · 20 methods · 11 constants · harnesses
+# HouseholdCheck.java - 2,004 lines · 20 methods · 11 constants · harnesses
 
 `ham/citybuildersim/HouseholdCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
@@ -16,7 +16,7 @@
 > rate on a founding handed the rate savers are paid (handSavingAReturn()),
 > and the commute on a bus town whose homes are handed cars (Household.cars).
 
-**Uses:** [PayTier](PayTier.md) (116), [HouseholdBalance](HouseholdBalance.md) (93), [FamilyStructure](FamilyStructure.md) (88), [HouseholdAccounts](HouseholdAccounts.md) (56), [Household](Household.md) (45), [FamilyModel](FamilyModel.md) (24), [SocialSecurity](SocialSecurity.md) (15), [HouseholdFlow](HouseholdFlow.md) (13), [DemolitionLog](DemolitionLog.md) (9), [TaxPolicy](TaxPolicy.md) (8), [BuildingsTemplate](BuildingsTemplate.md) (7), [PriceLevel](PriceLevel.md) (7), [RealEstate](RealEstate.md) (6), [UnemployedHousehold](UnemployedHousehold.md) (6), [Equity](Equity.md) (5), [Statement](Statement.md) (4), [Game](Game.md) (4), [WageBand](WageBand.md) (3), [BuildingManager](BuildingManager.md) (3), [StudentHousehold](StudentHousehold.md) (3), [RetiredHousehold](RetiredHousehold.md) (3), [BuildingType](BuildingType.md) (3), [MonetaryCheck](MonetaryCheck.md) (3), [Sankey](Sankey.md) (3), [AdultStage](AdultStage.md) (3), [NationalAccounts](NationalAccounts.md) (2), [Bank](Bank.md) (2), [Sectors](Sectors.md) (2), [HouseholdMemoryCheck](HouseholdMemoryCheck.md) (1), [JobType](JobType.md) (1)... and 4 more
+**Uses:** [PayTier](PayTier.md) (119), [HouseholdBalance](HouseholdBalance.md) (95), [FamilyStructure](FamilyStructure.md) (92), [HouseholdAccounts](HouseholdAccounts.md) (57), [Household](Household.md) (46), [FamilyModel](FamilyModel.md) (25), [SocialSecurity](SocialSecurity.md) (15), [HouseholdFlow](HouseholdFlow.md) (13), [DemolitionLog](DemolitionLog.md) (9), [TaxPolicy](TaxPolicy.md) (8), [BuildingsTemplate](BuildingsTemplate.md) (7), [PriceLevel](PriceLevel.md) (7), [RealEstate](RealEstate.md) (6), [UnemployedHousehold](UnemployedHousehold.md) (6), [Equity](Equity.md) (5), [Statement](Statement.md) (4), [Game](Game.md) (4), [AdultStage](AdultStage.md) (4), [WageBand](WageBand.md) (3), [BuildingManager](BuildingManager.md) (3), [StudentHousehold](StudentHousehold.md) (3), [RetiredHousehold](RetiredHousehold.md) (3), [BuildingType](BuildingType.md) (3), [MonetaryCheck](MonetaryCheck.md) (3), [Sankey](Sankey.md) (3), [NationalAccounts](NationalAccounts.md) (2), [Bank](Bank.md) (2), [Sectors](Sectors.md) (2), [HouseholdMemoryCheck](HouseholdMemoryCheck.md) (1), [JobType](JobType.md) (1)... and 4 more
 
 ## Sections
 
@@ -39,7 +39,7 @@
 | 1399 | · A HOME IS A SIZE, AND A HOUSEHOLD HAS TO FIT |
 | 1518 | AND WHAT IT SPENDS ANSWERS THE REAL RATE (0.7.3) |
 | 1808 | THE FEES BY PART (UX20, docs/queue/UX20.md 7) |
-| 1935 | MONTHS OF COVER (UX20, docs/queue/UX20.md 7) |
+| 1943 | MONTHS OF COVER (UX20, docs/queue/UX20.md 7) |
 
 ## Constants
 
@@ -67,7 +67,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 18 | 1954 | **type** `public class HouseholdCheck` | Verifies the residents' books and the demolition log. |
+| 18 | 1987 | **type** `public class HouseholdCheck` | Verifies the residents' books and the demolition log. |
 | 22 | 6 | `static void check(String label, double actual, double expected)` |  |
 | 29 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 35 | 5 | `static double across(HouseholdBalance b, java.util.function.ToDoubleFunction<Household> perHousehold)` | One stock across every cell: per household times households. |
@@ -87,20 +87,20 @@
 | 1550 | 186 | `static void whatItSpendsAnswersTheRealRate()` |  |
 | 1760 | 47 | `static void theCommuteByRow()` | THE COMMUTE, BY ROW (0.7.49). |
 
-### THE FEES BY PART (UX20, docs/queue/UX20.md 7) (lines 1808-1934)
+### THE FEES BY PART (UX20, docs/queue/UX20.md 7) (lines 1808-1942)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1820 | 35 | `static HouseholdAccounts feeBooks(FamilyModel town)` | The flatshare town's books with every fee part charged to its unskilled row. |
-| 1856 | 68 | `static void theFeesByPart()` |  |
-| 1925 | 1 | `static double[] rowOf(int row, double v)` |  |
-| 1926 | 1 | `static double poorPeople(FamilyModel t)` |  |
-| 1927 | 1 | `static double poorHomes(FamilyModel t)` |  |
-| 1929 | 5 | `static void close(String label, double actual, double expected, double within)` |  |
+| 1856 | 76 | `static void theFeesByPart()` |  |
+| 1933 | 1 | `static double[] rowOf(int row, double v)` |  |
+| 1934 | 1 | `static double poorPeople(FamilyModel t)` |  |
+| 1935 | 1 | `static double poorHomes(FamilyModel t)` |  |
+| 1937 | 5 | `static void close(String label, double actual, double expected, double within)` |  |
 
-### MONTHS OF COVER (UX20, docs/queue/UX20.md 7) (lines 1935-1971)
+### MONTHS OF COVER (UX20, docs/queue/UX20.md 7) (lines 1943-2004)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1938 | 32 | `static void monthsOfCover()` |  |
+| 1946 | 57 | `static void monthsOfCover()` |  |
 

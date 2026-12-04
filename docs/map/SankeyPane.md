@@ -1,4 +1,4 @@
-# SankeyPane.java - 654 lines · 38 methods · 14 constants · interface
+# SankeyPane.java - 660 lines · 38 methods · 14 constants · interface
 
 `ham/citybuildersim/ui/SankeyPane.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
@@ -35,9 +35,9 @@
 | 57 | THE SIZES |
 | 100 | THE CAMERA |
 | 150 | THE PANE |
-| 360 | THE CAMERA'S MOVES |
-| 412 | THE PAINT |
-| 592 | THE TONES AND THE ONE RIBBON PAINTER |
+| 362 | THE CAMERA'S MOVES |
+| 414 | THE PAINT |
+| 598 | THE TONES AND THE ONE RIBBON PAINTER |
 
 ## Constants
 
@@ -56,7 +56,7 @@
 | 92 | `SankeyPane.LIT` | `1, DIM =.15` | ...lit: the bands of the node under the pointer, and the rest dimmed. |
 | 95 | `SankeyPane.TIP_MILLIS` | `1000` | A tooltip's wait, JavaFX's own default (what Tooltip.install gave the river's bars). |
 | 98 | `SankeyPane.TAG_ICON` | `Palette.SIZE_CAPTION + 3` | A node's picture beside its name, px: the label's own size (Palette.SIZE_CAPTION) and the stroke's room round it. |
-| 597 | `SankeyPane.TONES` |  | Palette's colours by their fields' names: a Sankey's tones. |
+| 603 | `SankeyPane.TONES` |  | Palette's colours by their fields' names: a Sankey's tones. |
 
 ## Fields (state)
 
@@ -72,24 +72,25 @@
 | 161 | `private Map<String, String> paintedIcons` | The pictures painted last, by node key: a repaint is due where they differ, so a new function that answers the same is no repaint. |
 | 164 | `Sankey paintedSankey` | What was painted last: the Sankey and its layout at the camera's zoom (a bench reads them: no repaint is the same record). |
 | 165 | `Sankey.Layout painted` |  |
-| 167 | `private Sankey.Layout fitted` | The layout at fit, for the overview. |
-| 169 | `private final Kept.Pool shapes` |  |
-| 170 | `private final Pane heads` |  |
-| 171 | `private final Pane canvas` |  |
-| 172 | `private final Pane overview` |  |
-| 173 | `private final Rectangle overviewFrame` |  |
-| 174 | `private final Rectangle viewClip` |  |
-| 175 | `private final Label zoomOut` |  |
-| 176 | `private final HBox foot` |  |
-| 179 | `private final Map<Sankey.Link, Path> ribbonsPainted` | The ribbons painted last, by the link they draw, for the pointer's light. |
-| 181 | `private String lit` | The node the pointer is over, or null. |
-| 182 | `private double pressX, pressY, pressCameraX, pressCameraY` |  |
+| 167 | `private double paintedW` | ...and the size it was laid out at, camera's zoom included. |
+| 169 | `private Sankey.Layout fitted` | The layout at fit, for the overview. |
+| 171 | `private final Kept.Pool shapes` |  |
+| 172 | `private final Pane heads` |  |
+| 173 | `private final Pane canvas` |  |
+| 174 | `private final Pane overview` |  |
+| 175 | `private final Rectangle overviewFrame` |  |
+| 176 | `private final Rectangle viewClip` |  |
+| 177 | `private final Label zoomOut` |  |
+| 178 | `private final HBox foot` |  |
+| 181 | `private final Map<Sankey.Link, Path> ribbonsPainted` | The ribbons painted last, by the link they draw, for the pointer's light. |
+| 183 | `private String lit` | The node the pointer is over, or null. |
+| 184 | `private double pressX, pressY, pressCameraX, pressCameraY` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 55 | 600 | **type** `public final class SankeyPane extends Pane` | The one Sankey drawer (UX24, docs/queue/UX24.md 2): a laid-out {@link Sankey} drawn through Kept, with a camera that zooms and pans. |
+| 55 | 606 | **type** `public final class SankeyPane extends Pane` | The one Sankey drawer (UX24, docs/queue/UX24.md 2): a laid-out {@link Sankey} drawn through Kept, with a camera that zooms and pans. |
 
 ### THE SIZES (lines 57-99)
 
@@ -106,55 +107,55 @@
 | 136 | 7 | `public Camera on(Object subject)` _(in SankeyPane.Camera)_ | The camera on this subject (a sector, the river): one it was not on goes back to fit. |
 | 145 | 3 | `public String toString()` _(in SankeyPane.Camera)_ |  |
 
-### THE PANE (lines 150-359)
+### THE PANE (lines 150-361)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 184 | 67 | `SankeyPane()` |  |
-| 253 | 7 | `private static Label control(String words)` | A camera control: a word in a chip. |
-| 266 | 3 | `public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open)` | The pane for this Sankey in a page's draw: the one the page made last time, told its Sankey, or a new one. |
-| 271 | 8 | `public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera)` | ...at the screen's camera, which a page built new shares, and the clock's redraw never moves. |
-| 286 | 4 | `public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, java.util.function.Function<Sankey.No...` | ...and with a picture beside each node's name (UX20, Jerus 12-02: a flow's labels carry their pictograms): {@code icon} gives the Icons path a node wears, or null for none, drawn at the label's size in the label's col... |
-| 292 | 9 | `public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera, java.util.function.Fun...` | ...at the screen's camera, with the pictures. |
-| 303 | 3 | `public void set(Sankey s, double width)` | The month's Sankey: painted again only where it, the size or the camera's zoom moved. |
-| 307 | 20 | `void set(Sankey s, double width, double least)` |  |
-| 329 | 3 | `public Camera camera()` | The camera the pane draws at. |
-| 334 | 3 | `public Sankey sankey()` | The Sankey on show. |
-| 339 | 3 | `public Sankey.Layout laidOut()` | The layout on show, at the camera's zoom. |
-| 344 | 1 | `public double viewWidth()` | The drawing's size, px: the viewport the camera looks through. |
-| 345 | 1 | `public double viewHeight()` |  |
-| 348 | 5 | `List<Node> parts()` | What the pane holds now, for the bench (KeptBench.partsOf): the bands, the boxes and the labels, then the heads. |
-| 355 | 4 | `Rectangle boxNode(String key)` | A node's box as painted, for the bench's double-click (KeptBench.sankeyClick), or null. |
+| 186 | 67 | `SankeyPane()` |  |
+| 255 | 7 | `private static Label control(String words)` | A camera control: a word in a chip. |
+| 268 | 3 | `public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open)` | The pane for this Sankey in a page's draw: the one the page made last time, told its Sankey, or a new one. |
+| 273 | 8 | `public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera)` | ...at the screen's camera, which a page built new shares, and the clock's redraw never moves. |
+| 288 | 4 | `public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, java.util.function.Function<Sankey.No...` | ...and with a picture beside each node's name (UX20, Jerus 12-02: a flow's labels carry their pictograms): {@code icon} gives the Icons path a node wears, or null for none, drawn at the label's size in the label's col... |
+| 294 | 9 | `public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera, java.util.function.Fun...` | ...at the screen's camera, with the pictures. |
+| 305 | 3 | `public void set(Sankey s, double width)` | The month's Sankey: painted again only where it, the size or the camera's zoom moved. |
+| 309 | 20 | `void set(Sankey s, double width, double least)` |  |
+| 331 | 3 | `public Camera camera()` | The camera the pane draws at. |
+| 336 | 3 | `public Sankey sankey()` | The Sankey on show. |
+| 341 | 3 | `public Sankey.Layout laidOut()` | The layout on show, at the camera's zoom. |
+| 346 | 1 | `public double viewWidth()` | The drawing's size, px: the viewport the camera looks through. |
+| 347 | 1 | `public double viewHeight()` |  |
+| 350 | 5 | `List<Node> parts()` | What the pane holds now, for the bench (KeptBench.partsOf): the bands, the boxes and the labels, then the heads. |
+| 357 | 4 | `Rectangle boxNode(String key)` | A node's box as painted, for the bench's double-click (KeptBench.sankeyClick), or null. |
 
-### THE CAMERA'S MOVES (lines 360-411)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 365 | 9 | `public void zoomAt(double px, double py, double factor)` | Zooms by a factor, the point under (px, py) of the view held where it is. |
-| 376 | 11 | `public void focus(String key)` | A double-click on a node: zoomed until it stands FOCUS_SHARE of the view's height, MOST_ZOOM at the most, and centred. |
-| 389 | 5 | `private void clamp()` | The camera held inside the zoomed picture. |
-| 396 | 15 | `private void place()` | The picture moved under the view, and the overview's frame with it: no shape painted again. |
-
-### THE PAINT (lines 412-591)
+### THE CAMERA'S MOVES (lines 362-413)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 417 | 55 | `private void paint()` | The Sankey laid out at the camera's zoom, painted where it moved, then placed under the view. |
-| 474 | 14 | `private Path band(Sankey.Ribbon r)` | A band: the one painter, in its outer node's colour (a source's on the left, a use's on the right), hatched abroad, outlined when it closes. |
-| 490 | 31 | `private Rectangle box(Sankey.Box b)` | A node's box: filled in its tone, or outlined and hatched where it is a difference; under the pointer it lifts its own bands. |
-| 523 | 9 | `private Map<String, String> iconsOf()` | The picture each node wears now, by key: none where there is no function, or where it answers null. |
-| 534 | 29 | `private VBox tag(Sankey.Tag t)` | A node's words: its name over its figure, beside the first and last columns and over the middle ones on a halo. |
-| 565 | 10 | `private Label head(Sankey.Head h)` | A column's head, centred over it. |
-| 577 | 4 | `private void light(String key)` | The bands' light: the node under the pointer lifts its own and dims the rest. |
-| 582 | 4 | `private double light(Sankey.Link l)` |  |
-| 588 | 3 | `private String figure(double v)` | A figure in the Sankey's unit: money as the game writes it, units counted. |
+| 367 | 9 | `public void zoomAt(double px, double py, double factor)` | Zooms by a factor, the point under (px, py) of the view held where it is. |
+| 378 | 11 | `public void focus(String key)` | A double-click on a node: zoomed until it stands FOCUS_SHARE of the view's height, MOST_ZOOM at the most, and centred. |
+| 391 | 5 | `private void clamp()` | The camera held inside the zoomed picture. |
+| 398 | 15 | `private void place()` | The picture moved under the view, and the overview's frame with it: no shape painted again. |
 
-### THE TONES AND THE ONE RIBBON PAINTER (lines 592-654)
+### THE PAINT (lines 414-597)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 599 | 14 | `static { ... }` |  |
-| 615 | 3 | `public static boolean isTone(String tone)` | Whether a tone names a Palette colour (SankeyCheck: every tone drawn is one). |
-| 620 | 3 | `static String colour(Sankey.Node n)` | A node's colour: its tone's. |
-| 630 | 24 | `static Path ribbon(double x1, double a0, double a1, double x2, double b0, double b1, String from, String to, double opacity, bo...` | THE ONE RIBBON PAINTER: a path of two curves with their handles at the middle x, from {@code (x1, a0..a1)} to {@code (x2, b0..b1)}, filled in its colours at this opacity (a gradient where the two differ), hatched wher... |
+| 419 | 59 | `private void paint()` | The Sankey laid out at the camera's zoom, painted where it moved, then placed under the view. |
+| 480 | 14 | `private Path band(Sankey.Ribbon r)` | A band: the one painter, in its outer node's colour (a source's on the left, a use's on the right), hatched abroad, outlined when it closes. |
+| 496 | 31 | `private Rectangle box(Sankey.Box b)` | A node's box: filled in its tone, or outlined and hatched where it is a difference; under the pointer it lifts its own bands. |
+| 529 | 9 | `private Map<String, String> iconsOf()` | The picture each node wears now, by key: none where there is no function, or where it answers null. |
+| 540 | 29 | `private VBox tag(Sankey.Tag t)` | A node's words: its name over its figure, beside the first and last columns and over the middle ones on a halo. |
+| 571 | 10 | `private Label head(Sankey.Head h)` | A column's head, centred over it. |
+| 583 | 4 | `private void light(String key)` | The bands' light: the node under the pointer lifts its own and dims the rest. |
+| 588 | 4 | `private double light(Sankey.Link l)` |  |
+| 594 | 3 | `private String figure(double v)` | A figure in the Sankey's unit: money as the game writes it, units counted. |
+
+### THE TONES AND THE ONE RIBBON PAINTER (lines 598-660)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 605 | 14 | `static { ... }` |  |
+| 621 | 3 | `public static boolean isTone(String tone)` | Whether a tone names a Palette colour (SankeyCheck: every tone drawn is one). |
+| 626 | 3 | `static String colour(Sankey.Node n)` | A node's colour: its tone's. |
+| 636 | 24 | `static Path ribbon(double x1, double a0, double a1, double x2, double b0, double b1, String from, String to, double opacity, bo...` | THE ONE RIBBON PAINTER: a path of two curves with their handles at the middle x, from {@code (x1, a0..a1)} to {@code (x2, b0..b1)}, filled in its colours at this opacity (a gradient where the two differ), hatched wher... |
 

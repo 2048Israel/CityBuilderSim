@@ -1,4 +1,4 @@
-# PanelBench.java - 1,661 lines · 204 methods · 7 constants · interface
+# PanelBench.java - 1,702 lines · 208 methods · 7 constants · interface
 
 `ham/citybuildersim/ui/PanelBench.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > so. The readings are the layout's own (each node's box in the scene after its pulses), so a page added to a tab is
 > read the day it is added, with no list to keep.
 
-**Uses:** [FrameBench](FrameBench.md) (60), [PeopleScreen](PeopleScreen.md) (51), [PagePictures](PagePictures.md) (48), [Money](Money.md) (23), [ServicesScreen](ServicesScreen.md) (22), [CityNeeds](CityNeeds.md) (12), [InfrastructureScreen](InfrastructureScreen.md) (11), [LandScreen](LandScreen.md) (11), [DebtStatistics](DebtStatistics.md) (9), [Palette](Palette.md) (8), [FamilyStructure](FamilyStructure.md) (8), [PanelPieces](PanelPieces.md) (6), [Kept](Kept.md) (5), [CareType](CareType.md) (5), [AdultStage](AdultStage.md) (5), [HouseholdAccounts](HouseholdAccounts.md) (5), [PayTier](PayTier.md) (5), [LandMap](LandMap.md) (4), [Pieces](Pieces.md) (3), [HouseholdDebtPanel](HouseholdDebtPanel.md) (3), [LandParcel](LandParcel.md) (3), [Game](Game.md) (2), [TimeChart](TimeChart.md) (2), [BuildScreen](BuildScreen.md) (2), [AgeBand](AgeBand.md) (2), [Household](Household.md) (2), [SankeyPane](SankeyPane.md) (2), [Frame](Frame.md) (1), [BuildAdvice](BuildAdvice.md) (1), [SummaryScreen](SummaryScreen.md) (1)... and 5 more
+**Uses:** [FrameBench](FrameBench.md) (62), [PeopleScreen](PeopleScreen.md) (52), [PagePictures](PagePictures.md) (50), [Money](Money.md) (23), [ServicesScreen](ServicesScreen.md) (22), [CityNeeds](CityNeeds.md) (12), [InfrastructureScreen](InfrastructureScreen.md) (11), [LandScreen](LandScreen.md) (11), [DebtStatistics](DebtStatistics.md) (9), [Palette](Palette.md) (8), [FamilyStructure](FamilyStructure.md) (8), [PanelPieces](PanelPieces.md) (6), [Kept](Kept.md) (5), [CareType](CareType.md) (5), [AdultStage](AdultStage.md) (5), [HouseholdAccounts](HouseholdAccounts.md) (5), [PayTier](PayTier.md) (5), [LandMap](LandMap.md) (4), [Pieces](Pieces.md) (3), [HouseholdDebtPanel](HouseholdDebtPanel.md) (3), [LandParcel](LandParcel.md) (3), [Game](Game.md) (2), [TimeChart](TimeChart.md) (2), [BuildScreen](BuildScreen.md) (2), [AgeBand](AgeBand.md) (2), [Household](Household.md) (2), [SankeyPane](SankeyPane.md) (2), [Frame](Frame.md) (1), [BuildAdvice](BuildAdvice.md) (1), [SummaryScreen](SummaryScreen.md) (1)... and 5 more
 
 **Used by (1):** [PanelPagesCheck](PanelPagesCheck.md)
 
@@ -28,7 +28,7 @@
 | 981 | HOUSEHOLD MONEY, THE LOWER HALF (batch UX9, slice C2b) |
 | 1206 | THE LAND OFFICE (slice D1) |
 | 1371 | UX20, SLICE H-A1: People's head, alarms and groups; Household money's matrix, its books and its flow (new readers; no... |
-| 1613 | UX20, slice H-B: Services > Health and Education's new pages |
+| 1654 | UX20, slice H-B: Services > Health and Education's new pages |
 
 ## Constants
 
@@ -54,7 +54,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 27 | 1635 | **type** `public final class PanelBench` | The pages of a tab in the real window, in the panel and wide, read from outside for PanelPagesCheck (UX9): every page the walk draws (PagePictures), opened as the player opens it, and what a page must not do read off ... |
+| 27 | 1676 | **type** `public final class PanelBench` | The pages of a tab in the real window, in the panel and wide, read from outside for PanelPagesCheck (UX9): every page the walk draws (PagePictures), opened as the player opens it, and what a page must not do read off ... |
 | 52 | 5 | `public PanelBench(Game g) throws Exception` |  |
 | 59 | 1 | `public static java.util.Set<String> panelScreens()` | The screens drawn in the panel (Frame.NARROW). |
 | 62 | 1 | `public static String buildFor()` | The build button's words, and "Open wide"'s. |
@@ -276,7 +276,7 @@
 | 1336 | 18 | `public boolean clickOffer(int side, int place) throws Exception` | A click on the free ground of an offer, on the map beside the panel (MapView.clickOnPlot()): of the plots in its box the first whose owner is that offer (LandMap.pick()). |
 | 1356 | 14 | `public boolean clickCity() throws Exception` | A click on a plot of the city's own ground, on the map beside the panel: true when the map took it as an offer's (it must not). |
 
-### UX20, SLICE H-A1: People's head, alarms and groups; Household money's matrix, its books and its flow (new readers; no... (lines 1371-1612)
+### UX20, SLICE H-A1: People's head, alarms and groups; Household money's matrix, its books and its flow (new readers; no... (lines 1371-1653)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -311,19 +311,23 @@
 | 1590 | 1 | `public static String leftViewName()` |  |
 | 1591 | 1 | `public static String flowHalf()` |  |
 | 1592 | 1 | `public static String statementHalf()` |  |
-| 1595 | 8 | `public void foldPeople(String key, boolean open) throws Exception` | A fold of People's Wide page ("today-work") opened or shut, as a click on its toggle would; the page is drawn again. |
-| 1605 | 7 | `public boolean hasFlow() throws Exception` | Whether the page on show carries a Sankey drawing. |
+| 1595 | 1 | `public boolean peopleFoldOpen(String key) throws Exception` | Whether a fold of People's Wide page ("today-homes") is open. |
+| 1598 | 8 | `public void foldPeople(String key, boolean open) throws Exception` | A fold of People's Wide page ("today-work") opened or shut, as a click on its toggle would; the page is drawn again. |
+| 1611 | 12 | `public boolean pressFlowNode(String key) throws Exception` | The box of the shown flow's node with this key (HouseholdFlow's keys) clicked once, as the player's click opens its door (REV-UX20, P2). |
+| 1625 | 1 | `public String governmentPage() throws Exception` | The Government page open (GovernmentScreen's govPage), whatever screen is on show. |
+| 1631 | 13 | `public double[] homesInView() throws Exception` | Where People's homes group stands in its scroller (REV-UX20, P2): {its top's distance below the viewport's top, the viewport's height, the scroller's vvalue}; null when the group is not on show. |
+| 1646 | 7 | `public boolean hasFlow() throws Exception` | Whether the page on show carries a Sankey drawing. |
 
-### UX20, slice H-B: Services > Health and Education's new pages (lines 1613-1661)
+### UX20, slice H-B: Services > Health and Education's new pages (lines 1654-1702)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1618 | 1 | `public boolean inPanel() throws Exception` | Whether the page on show is drawn in the panel (and not laid wide). |
-| 1621 | 1 | `public static String pct(double share)` | A share as Services writes it ("86%"), and a factor ("x0.0262"). |
-| 1623 | 1 | `public static String times(double factor)` |  |
-| 1626 | 3 | `public void openServices(String area, String page) throws Exception` | A system's page opened by the door a link's code uses (ServicesScreen.open): a page name of today, or an old one that has gone to a new home. |
-| 1631 | 1 | `public static int wouldComeRows()` | The most unbuilt schools the Education overview's group draws as rows (the rest are one line). |
-| 1634 | 1 | `public static List<String> policyWagePages()` | The pages of Policy > Wages. |
-| 1637 | 16 | `public int picturesBelow(String label) throws Exception` | How many charts, rings and bars the page on show draws below the first label that reads exactly this (the sheet's figures row, above its tabs, draws its own); -1 with no such label. |
-| 1655 | 6 | `public double peopleWorkOpen(ham.citybuildersim.WageBand band) throws Exception` | The posts open to a band as People > Work's ladder has them (PeopleScreen.ladder(): the rung's open), or -1. |
+| 1659 | 1 | `public boolean inPanel() throws Exception` | Whether the page on show is drawn in the panel (and not laid wide). |
+| 1662 | 1 | `public static String pct(double share)` | A share as Services writes it ("86%"), and a factor ("x0.0262"). |
+| 1664 | 1 | `public static String times(double factor)` |  |
+| 1667 | 3 | `public void openServices(String area, String page) throws Exception` | A system's page opened by the door a link's code uses (ServicesScreen.open): a page name of today, or an old one that has gone to a new home. |
+| 1672 | 1 | `public static int wouldComeRows()` | The most unbuilt schools the Education overview's group draws as rows (the rest are one line). |
+| 1675 | 1 | `public static List<String> policyWagePages()` | The pages of Policy > Wages. |
+| 1678 | 16 | `public int picturesBelow(String label) throws Exception` | How many charts, rings and bars the page on show draws below the first label that reads exactly this (the sheet's figures row, above its tabs, draws its own); -1 with no such label. |
+| 1696 | 6 | `public double peopleWorkOpen(ham.citybuildersim.WageBand band) throws Exception` | The posts open to a band as People > Work's ladder has them (PeopleScreen.ladder(): the rung's open), or -1. |
 
