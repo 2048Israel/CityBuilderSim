@@ -307,8 +307,8 @@ public final class SectorsView {
         for (Row r : sorted(rows, Order.FAMILY)) {
             if (r.standing() != 0 || r.onSite() != 0) continue;
             BuildCard.Investors best = bestBuilding(game, r.sector());
-            BuildCard.GateKind kind = best == null || best.own() == null ? null : best.own().kind();
-            String reason = best == null ? NO_BUILDING : kind == null ? NOTHING_STOPS : GATE_HEADS[kind.ordinal()];
+            BuildCard.GateKind kind = gateOf(best);
+            String reason = reasonOf(best);
             by.computeIfAbsent(reason, k -> new ArrayList<>()).add(r.sector());
             kinds.put(reason, kind);
         }
@@ -318,8 +318,19 @@ public final class SectorsView {
         return folds;
     }
 
+    /** The first gate a best building meets; null where it meets none or there is no building (ChainView's breaks say it too). */
+    static BuildCard.GateKind gateOf(BuildCard.Investors best) {
+        return best == null || best.own() == null ? null : best.own().kind();
+    }
+
+    /** The word a best building's gate is said in: its head in the investors' words, NOTHING_STOPS where it meets none, NO_BUILDING with no building. */
+    static String reasonOf(BuildCard.Investors best) {
+        BuildCard.GateKind kind = gateOf(best);
+        return best == null ? NO_BUILDING : kind == null ? NOTHING_STOPS : GATE_HEADS[kind.ordinal()];
+    }
+
     /** The sector's own market building the investors' estimate favours most, with its line; null with none. */
-    private static BuildCard.Investors bestBuilding(Game game, Sector sector) {
+    static BuildCard.Investors bestBuilding(Game game, Sector sector) {
         BuildCard.Investors best = null;
         for (BuildingsTemplate t : game.getBuildingManager().getTemplates()) {
             if (BuildCard.ownerOf(game, t) != sector || BuildCard.citys(t)) continue;
