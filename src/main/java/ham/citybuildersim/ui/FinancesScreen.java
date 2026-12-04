@@ -2580,7 +2580,7 @@ final class FinancesScreen {
        card - the debt service on its band, who holds the paper, your rate.
        The ten-year rate taken apart is docked beside the panel (PageDock),
        and in a wide page's own column laid wide. What the market expects the
-       dial to do (expectCard) is the central bank's now: it is not drawn
+       dial to do (CentralDials.expectDock) is the central bank's now: it is not drawn
        here. The balance, the economy's shares, the debt over the years, the
        curve, the real rates and what each measure has used are the wide
        page's, and the panel says so in one line.
@@ -3152,7 +3152,7 @@ final class FinancesScreen {
     /**
      * The position's third card (UX22): your rate as the sum it is, then the rate built up on its band. In the panel the ten-year rate taken
      * apart is docked beside it (positionPage); laid wide it stands in this column with the curve, the real rates and what each measure has
-     * used. What the market expects the dial to do (expectCard) is not drawn: it is the central bank's page.
+     * used. What the market expects the dial to do (CentralDials.expectDock) is not drawn: it is the central bank's page.
      */
     VBox yourRateCards() {
         VBox cards = Kept.column(Palette.GAP);
@@ -3510,27 +3510,6 @@ final class FinancesScreen {
 
     /** The gap under which two rates are the same to the eye in the page's sentences: a twentieth of a point. */
     static final double LEAN = .0005;
-
-    /** WHAT THE MARKET EXPECTS THE DIAL TO DO: the dial, the rule, and where the market expects the dial in a year, in five and at last, and what that says. */
-    VBox expectCard() {
-        DebtManager ledger = ui.game.getDebtManager();
-        // The board's raised card: a step lighter than the others.
-        VBox card = cardOn(cardStyle(Palette.PINNED, Palette.EDGE), caption("WHAT THE MARKET EXPECTS THE DIAL TO DO", EXPECT_INFO),
-                cardLine("The dial today", pct2(ledger.getPolicyRate()), null),
-                cardLine(ledger.isTied() ? "Tied: the US's rate and the spread" : "The rule, at today's inflation", pct2(ledger.ruleNow()), null),
-                cardLine("Expected in a year", pct2(ledger.expectedDialIn(12)), null),
-                cardLine("Expected in five years", pct2(ledger.expectedDialIn(60)), null),
-                cardLine("Where it settles", pct2(ledger.settledDial()), null),
-                flag(expectWords(ledger, ui.game.getCredibility()), Palette.RAISED),
-                muted(ledger.isTied()
-                        ? "Under the peg the market prices the dial staying tied, whoever holds it, and not coming back to the inflation rule."
-                        : ledger.ruleHoldsTheDial()
-                        ? "On autopilot the market prices the rule's own path: the rate closes half its gap to the rule every "
-                        + DebtManager.RULE_HALF_LIFE + " months, in quarter points."
-                        : "By hand, a dial held off the rule is expected to come back to it over about "
-                        + YieldCurve.DRIFT_MONTHS + " months."));
-        return card;
-    }
 
     /**
      * The board's flag in the game's words: which way the rule and the path lean, and that the inflation the city expects

@@ -72,6 +72,11 @@ import java.util.List;
  *      its rows every borrower worst first with the model's stage and the leverage bar's lines at its two constants, a row pressed docks its card, and the switch
  *      "Its buildings lit" lights exactly the stage-2 sectors' buildings in amber and puts them out, with a borrower in stage 2 and with none.
  *
+ *  13. THE CENTRAL BANK'S OVERVIEW AND ITS DIALS (UX22): the Overview's verdict says inflation and the target as the model has them in Danger.inflation's colour, four figures, its sheet and
+ *      month in three lines, six cells of what it sets (what it lends the city against its ceiling the model's, red at the ceiling), Money docked in the panel and a card of the wide
+ *      page's column, Inflation & trust no page and its door landing on the card; the dials' verdict, the market's path, the regime as the model's (staged, then applied, as Policy's),
+ *      and currency reform previewing Game.afterReform() of every figure at every factor and confirming through reformCurrency().
+ *
  * {@code -Dmoney.only=3,5} runs the named sections alone.
  */
 public class MoneyPagesCheck {
@@ -141,6 +146,7 @@ public class MoneyPagesCheck {
         if (runs(10)) switchPlaces();
         if (runs(11)) overviewAndLending();
         if (runs(12)) books();
+        if (runs(13)) centralOverviewAndDials();
         if (runs(8)) {
             trade();
             found(MONTHS);
@@ -1669,6 +1675,224 @@ public class MoneyPagesCheck {
         b.wide();
         check("wide the switch is not drawn: a page over the map lights nothing", !b.words().contains("Its buildings lit") && b.pageSet() == null);
         b.panel();
+    }
+
+    /* ===== 13. the central bank's Overview and its dials (UX22) ===== */
+
+    /** What the page says on its Overview in the panel and wide: the words of the model's own figures, each looked for as the screen writes them. */
+    static boolean says(List<String> words, String... these) {
+        for (String w : these) if (!words.contains(w)) return false;
+        return true;
+    }
+
+    /**
+     * 13. THE CENTRAL BANK'S OVERVIEW AND ITS DIALS (UX22, mockups 12 and 13 of study UX19C), in the panel and laid wide. The Overview: the verdict
+     * says inflation and the target as the model has them, in Danger.inflation's colour, at a danger and on target; four figures, its sheet and
+     * month in three lines (its equity in Danger.equity's), six cells of what it sets with what it lends the city against its ceiling as the model's
+     * getters have them, each a door to its dial; Money docked in the panel and a card of the wide page's own column; Inflation & trust is no page and
+     * its door lands on the card. The dials: the verdict is the model's gap between the dial and its rule, the market's path says expectedDialIn() and
+     * settledDial(), the regime is the model's and staging one then applying it changes the model as Policy's does, and currency reform previews
+     * Game.afterReform() of every figure it shows at every factor on offer and confirms through the model's reformCurrency().
+     */
+    static void centralOverviewAndDials() throws Exception {
+        out.println("--- 13: the central bank's Overview and its dials (UX22) ---");
+        found(MONTHS);
+        CentralBank cb = g.getCentralBank();
+        DebtManager market = g.getDebtManager();
+        PriceIndex px = g.getPriceIndex();
+        Expectations e = g.getExpectations();
+        ForeignAccounts fx = g.getForeignAccounts();
+        double target = market.getInflationTarget();
+        double[] prices = px.toSaveArray();
+        check("fixture: a year of prices is known, so inflation and the target can be said", px.hasRate());
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            for (double off : new double[] {0, MoneyBench.over() + .005}) {
+                change(() -> yearOf(px, prices, target + off));
+                b.open("central/Overview");
+                if (wide) b.wide();
+                String[] v = b.verdict();
+                List<String> words = b.words();
+                String want = Danger.inflation(px, target);
+                double rule = market.ruleRate(px.ruleInflation());
+                String at = String.format(" at %+.1f points off", off * 100);
+                check("the verdict says this year's inflation against the target as the model has them" + at + form, v[0].contains(MoneyBench.rate(Math.abs(px.inflation())))
+                        && v[0].contains(DebtManager.targetWords(target)) && words.contains(v[0]), v[0]);
+                check("...in Danger.inflation's colour: " + name(want) + at + form, Danger.NONE.equals(want) ? !b.tonesOf(v[0]).contains(MoneyBench.BAD) : b.tonesOf(v[0]).contains(want),
+                        name(want) + " in " + b.tonesOf(v[0]));
+                check("...and the gap in points is the tag" + at + form, v[2].equals(MoneyBench.pts(CentralBankStatements.inflationGap(px.inflation(), market))) && words.contains(v[2]), v[2]);
+                check("...its sentence says the rule's rate, the dial and what people expect" + at + form, words.contains(v[3]) && v[3].contains(MoneyBench.rate(rule))
+                        && v[3].contains(MoneyBench.pct2(market.getPolicyRate())) && v[3].contains(MoneyBench.rate(g.getExpectedInflation())), v[3]);
+                check("the four figures say inflation, trust, the dial and the real rate" + at + form, words.contains(MoneyBench.rate(px.inflation())) && words.contains(MoneyBench.trust(e.getCredibility()))
+                        && words.contains(MoneyBench.pct2(market.getPolicyRate())) && words.contains(MoneyBench.points(g.realPolicyRate())));
+                check("...and every line the Inflation & trust page had stands on the card" + at + form, says(words, "The target it aims for", "Off the target, in points", "What people expect, a year",
+                        "Inflation smoothed over a year", "The real rate", "The real rate against the world's", MoneyBench.rate(e.getSmoothedInflation()),
+                        MoneyBench.points(g.realRateDifferential())));
+            }
+            change(() -> px.restore(prices));
+            b.open("central/Overview");
+            if (wide) b.wide();
+            List<String> words = b.words();
+            String eq = Danger.equity(cb);
+            String eqWords = "equity " + MoneyBench.money(cb.equity()) + (cb.totalAssets() > 0 ? ", " + MoneyBench.share1(cb.equity() / cb.totalAssets()) + " of what it holds" : ", it holds nothing");
+            check("its sheet and its month are three lines: what it holds, what it owes and its month, each the model's" + form, says(words, "It holds", "It owes: M0", "Its month",
+                    MoneyBench.money(cb.totalAssets()), MoneyBench.money(cb.m0()), MoneyBench.moved(cb.getStruckProfit())), words.toString());
+            check("...its equity is at its head, the model's" + form, words.contains(eqWords), eqWords);
+            check("four doors for its other pages: its dials, its books and its history, each with its headline" + form, says(words, "The dials", "Its books", "History", "the rule, the target, the currency",
+                    "its income, its sheet, money", "the rate, prices, trust", CityCalendar.formatShort(g.getMonth())), words.toString());
+            double[] poor = cb.toSaveArray().clone();
+            poor[CURRENCY] += Math.max(0, cb.equity()) + 1000;
+            Runnable back = put(cb, poor);
+            b.open("central/Overview");
+            if (wide) b.wide();
+            String owed = "equity " + MoneyBench.money(cb.equity()) + (cb.totalAssets() > 0 ? ", " + MoneyBench.share1(cb.equity() / cb.totalAssets()) + " of what it holds" : ", it holds nothing");
+            check("...an equity under nothing is red, by Danger.equity" + form, cb.equity() < 0 && MoneyBench.BAD.equals(Danger.equity(cb)) && b.tonesOf(owed).contains(MoneyBench.BAD), owed);
+            change(back);
+            check("...and over nothing it is not red" + form, Danger.equity(cb).equals(eq) && !b.tonesOf(eqWords).contains(MoneyBench.BAD));
+
+            // The six cells say the model's values, what it lends the city against its ceiling as game's getters have them.
+            b.open("central/Overview");
+            if (wide) b.wide();
+            words = b.words();
+            check("the six cells: the rate, the target, how strictly, the term paper, what it lends the city and the currency" + form, says(words, "THE POLICY RATE", "THE TARGET", "HOW STRICTLY", "THE TERM PAPER",
+                    "LENDS THE CITY", "THE CURRENCY", MoneyBench.pct2(market.getPolicyRate()), DebtManager.targetWords(target), market.getStrictness().words, MoneyBench.share(cb.getTargetShare()),
+                    fx.getRegime().words), words.toString());
+            String lends = MoneyBench.money(cb.getAdvancesToTreasury()) + " of " + MoneyBench.money(cb.ceiling());
+            check("...it lends the city " + lends + " against its ceiling, " + MoneyBench.months(cb.getAdvancesCeilingMonths()) + " of revenue" + form,
+                    says(words, lends, MoneyBench.months(cb.getAdvancesCeilingMonths()) + " of revenue"), lends);
+            double[] lent = cb.toSaveArray().clone();
+            lent[TREASURY] = Math.max(1, cb.trailingRevenue());
+            double months = cb.getAdvancesCeilingMonths();
+            Runnable unlent = put(cb, lent);
+            change(() -> cb.setAdvancesCeilingMonths(0));
+            b.open("central/Overview");
+            if (wide) b.wide();
+            String full = MoneyBench.money(cb.getAdvancesToTreasury()) + " of " + MoneyBench.money(cb.ceiling());
+            check("...at its ceiling it is red, by Danger.advances" + form, cb.ceilingBound() && MoneyBench.BAD.equals(Danger.advances(cb)) && b.tonesOf(full).contains(MoneyBench.BAD), full);
+            change(unlent);
+            change(() -> cb.setAdvancesCeilingMonths(months));
+            for (String[] door : new String[][] {{"THE POLICY RATE", MoneyBench.RATE}, {"THE TARGET", MoneyBench.TARGET}, {"HOW STRICTLY", MoneyBench.STRICT}, {"THE TERM PAPER", MoneyBench.HOLDINGS},
+                    {"LENDS THE CITY", MoneyBench.ADVANCES}, {"THE CURRENCY", MoneyBench.CURRENCY}}) {
+                b.open("central/Overview");
+                if (wide) b.wide();
+                b.frame.pageButton(door[0]);
+                check("the cell \"" + door[0] + "\" opens The dials at its dial" + form, MoneyBench.DIALS.equals(b.bankAt()) && b.dialInView(door[1]), b.bankAt() + ", " + b.dialWhere(door[1]));
+            }
+
+            // Money: docked in the panel, a card of the page's own column wide.
+            b.open("central/Overview");
+            if (wide) b.wide();
+            words = b.words();
+            SectorStatements.Table t = CentralBankStatements.money(cb);
+            List<String> money = wide ? words : b.dockedWords();
+            if (wide) check("Money is a card of the wide page's own column, and docks nothing", b.docked() == null && words.contains("MONEY"), String.valueOf(b.docked()));
+            else check("Money is docked beside the panel, and is no card of the page", MoneyBench.CENTRAL_DOCK.equals(b.docked()) && b.dockedWords().contains("MONEY") && !words.contains("MONEY"), String.valueOf(b.docked()));
+            check("...what the public holds, what it has made and the month's M0 moved are the model's" + form, says(money, MoneyBench.money(g.getM2()), MoneyBench.money(cb.m0()), MoneyBench.moved(cb.getM0Moved()),
+                    "WHAT THE PUBLIC HOLDS", "M0 THIS MONTH"), money.toString());
+            check("...M0 made and destroyed are the money statement's own" + form, says(money, "Made", "Destroyed", MoneyBench.moved(t.now(CentralBankStatements.M_MADE)),
+                    MoneyBench.moved(t.now(CentralBankStatements.M_DESTROYED)),
+                    "Since founding: printed for the treasury " + MoneyBench.money(cb.getPrintedLifetime()) + ", remitted to it " + MoneyBench.money(cb.getRemittedLifetime()) + "."), money.toString());
+            check("...and the Money page itself stays, as a page of the central bank" + form, KeptBench.centralPages().contains("Money") && b.pages().contains("central/Money"));
+            if (wide) b.panel();
+        }
+
+        // Inflation & trust is a card of the Overview and no page: its door lands on the card.
+        out.println("--- 13: Inflation & trust is no page, and its door lands on the card ---");
+        check("Inflation & trust is no page of the central bank", !KeptBench.centralPages().contains("Inflation & trust") && !b.pages().contains("central/Inflation & trust"), KeptBench.centralPages().toString());
+        b.openCentral("Inflation & trust");
+        check("a door by that name opens the Overview, a page there is", "central/Overview".equals(b.bankAt()), b.bankAt());
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            for (String figure : new String[] {"INFLATION", "TRUST"}) {
+                b.open(MoneyBench.DIALS);
+                if (wide) b.wide();
+                // Wide, a figure that is a door says so with a chevron (limitCell()).
+                b.frame.pageButton(wide ? figure + "  ›" : figure);
+                check("the figure \"" + figure + "\" on another page lands on the Overview, with the card in view" + form, "central/Overview".equals(b.bankAt()) && b.dialInView(MoneyBench.INFLATION_CARD),
+                        b.bankAt() + ", " + b.dialWhere(MoneyBench.INFLATION_CARD));
+            }
+            if (wide) b.panel();
+        }
+
+        out.println("--- 13: the dials, one home ---");
+        ForeignAccounts.Regime now = fx.getRegime(), other = now == ForeignAccounts.Regime.FLOAT ? ForeignAccounts.Regime.LEAN : ForeignAccounts.Regime.FLOAT;
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            b.open(MoneyBench.DIALS);
+            if (wide) b.wide();
+            String[] v = b.dialsVerdict();
+            List<String> words = b.words();
+            double rule = market.ruleRate(px.ruleInflation());
+            check("the verdict says who holds the dial and the rule's rate as the model has them" + form, v[0].startsWith(market.isAutopilot() ? "The rule holds" : "You hold") && words.contains(v[0])
+                    && v[2].equals(market.isAutopilot() ? "by the rule" : "by hand") && v[3].contains(MoneyBench.rate(rule)) && v[3].contains(MoneyBench.rate(Math.abs(px.inflation()))), v[0] + " | " + v[3]);
+            check("...with every rate in the city on one line under it: the dial's own mark" + form, words.contains("dial " + MoneyBench.pct2(market.getPolicyRate())) && b.dialInView(MoneyBench.VERDICT), words.toString());
+            // The market's path: where it expects the dial, as Finances' card said it.
+            List<String> path = wide ? b.cardWords(MoneyBench.EXPECT) : b.dockedWords();
+            if (wide) check("the market's path is a card of the wide page's own column, and docks nothing", b.docked() == null && !path.isEmpty(), String.valueOf(b.docked()));
+            else check("the market's path is docked beside the panel, and is no card of the page", MoneyBench.DIALS_DOCK.equals(b.docked()) && !words.contains("WHAT THE MARKET EXPECTS OF THE DIAL"), String.valueOf(b.docked()));
+            check("...the dial today, in a year, in five and where it settles are the model's, the rule's rate and what that says" + form, says(path, "WHAT THE MARKET EXPECTS OF THE DIAL", MoneyBench.pct2(market.getPolicyRate()),
+                    MoneyBench.pct2(market.expectedDialIn(12)), MoneyBench.pct2(market.expectedDialIn(60)), MoneyBench.pct2(market.settledDial()), MoneyBench.pct2(market.ruleNow()),
+                    MoneyBench.expectWords(market, g.getCredibility())), path.toString());
+            check("the regime is the model's: the five ways, the one in force lit" + form, b.chips(MoneyBench.CURRENCY, null).contains("*" + now.words) && b.chips(MoneyBench.CURRENCY, null).size() == ForeignAccounts.Regime.values().length,
+                    b.chips(MoneyBench.CURRENCY, null).toString());
+            b.open(MoneyBench.DIALS);
+            if (wide) b.wide();
+            check("the jump chip \"Reform\" lands on the reform's row" + form, b.pageChip("Reform") && b.dialInView(MoneyBench.REFORM), b.dialWhere(MoneyBench.REFORM));
+            check("...and \"The currency\" on the currency's" + form, b.pageChip("The currency") && b.dialInView(MoneyBench.CURRENCY), b.dialWhere(MoneyBench.CURRENCY));
+            if (wide) b.panel();
+        }
+
+        // Staging a way for the currency and applying it changes the model as Policy's does (moved from section 3's, which stays), here on the dials.
+        b.open(MoneyBench.DIALS);
+        b.chip(MoneyBench.CURRENCY, null, other.words);
+        check("on the dials, another way pressed is staged and moves nothing of the model's", fx.getRegime() == now && b.staged(MoneyBench.regimeKey()) != null
+                && b.staged(MoneyBench.regimeKey()).intValue() == other.ordinal());
+        check("...applied it is in force, lit, and nothing is staged", b.press(MoneyBench.CURRENCY, other == ForeignAccounts.Regime.LEAN ? "Lean against falls" : "Float the")
+                && fx.getRegime() == other && b.staged(MoneyBench.regimeKey()) == null && b.chips(MoneyBench.CURRENCY, null).contains("*" + other.words), String.valueOf(fx.getRegime()));
+        change(() -> g.setCurrencyRegime(now));
+        check("fixture: the way the city was in is the model's again", fx.getRegime() == now);
+
+        // Currency reform: a row with its confirm and a preview struck by Game.afterReform().
+        b.open(MoneyBench.DIALS);
+        check("fixture: before prices have risen tenfold the reform says it is not yet", !g.canReformCurrency() && b.cardWords(MoneyBench.REFORM).stream().anyMatch(w -> w.startsWith("Not yet:")),
+                b.cardWords(MoneyBench.REFORM).toString());
+        double[] risen = prices.clone();
+        int seen = (int) Math.round(prices[MONTHS_SEEN]);
+        risen[YEAR + Math.floorMod(seen - 1, PriceIndex.WINDOW)] = Denomination.UNLOCK_AT * 1.2;
+        change(() -> px.restore(risen));
+        check("fixture: prices have risen past where a reform unlocks", g.canReformCurrency(), String.valueOf(px.getIndex()));
+        var shops = g.getSectors().retail();
+        var landlords = g.getSectors().realEstate();
+        var labour = g.getLabourMarket();
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            for (double f : Denomination.FACTORS) {
+                if (!g.getDenomination().canLop(f)) continue;
+                b.open(MoneyBench.DIALS);
+                if (wide) b.wide();
+                b.dropStaged();
+                check("with none picked the row asks which, and nothing is struck" + form, b.cardWords(MoneyBench.REFORM).stream().anyMatch(w -> w.startsWith("Pick how many of today's")), b.cardWords(MoneyBench.REFORM).toString());
+                b.chip(MoneyBench.REFORM, null, MoneyBench.factor(f));
+                List<String> row = b.cardWords(MoneyBench.REFORM);
+                String at = " at " + MoneyBench.factor(f) + form;
+                check("a factor pressed is staged as Policy stages it" + at, b.staged("reform") != null && b.staged("reform") == f, String.valueOf(b.staged("reform")));
+                check("...the shelf, the rent, the wage, the cash and the dollar read Game.afterReform() of the model's own" + at, says(row, "→ " + MoneyBench.unitPrice(Game.afterReform(shops.getStoreSellPrice(), f)),
+                        "→ " + MoneyBench.unitPrice(Game.afterReform(landlords.getRentPrice(), f)), "→ " + MoneyBench.unitPrice(Game.afterReform(labour.cashMinimumWage(), f)),
+                        "→ " + MoneyBench.money(Game.afterReform(g.getCash(), f)), "→ " + MoneyBench.fxRate(Game.afterReform(fx.getRate(), f))), row.toString());
+                check("...and the figures before it are the model's today" + at, says(row, MoneyBench.unitPrice(shops.getStoreSellPrice()), MoneyBench.money(g.getCash()), MoneyBench.fxRate(fx.getRate())), row.toString());
+            }
+            if (wide) b.panel();
+        }
+        b.open(MoneyBench.DIALS);
+        double cash = g.getCash(), unit = g.getDenomination().getUnit(), factor = Denomination.FACTORS[0];
+        b.dropStaged();
+        b.chip(MoneyBench.REFORM, null, MoneyBench.factor(factor));
+        check("nothing happens until the confirm: the model's unit and cash are as they were", g.getDenomination().getUnit() == unit && Math.abs(g.getCash() - cash) < SAME * Math.max(1, Math.abs(cash)));
+        quietly(() -> b.press(MoneyBench.REFORM, "Issue the new"));
+        check("the confirm issues the new unit through the model's reformCurrency(): the unit is lopped and the cash is afterReform()'s", g.getDenomination().getUnit() == unit * factor
+                && Math.abs(g.getCash() - Game.afterReform(cash, factor)) < 1e-6 * Math.max(1, Math.abs(cash)) && b.staged("reform") == null, g.getDenomination().getUnit() + ", " + g.getCash());
+        // The reform and the regime changed the city: the next section starts from another.
+        found(MONTHS);
     }
 
     /* ===== 9. what the bank lent on the families' homes (HO1) ===== */

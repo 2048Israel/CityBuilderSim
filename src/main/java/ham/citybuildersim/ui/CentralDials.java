@@ -4,9 +4,12 @@ import ham.citybuildersim.BankRules;
 import ham.citybuildersim.CentralBank;
 import ham.citybuildersim.CentralBankStatements;
 import ham.citybuildersim.DebtManager;
+import ham.citybuildersim.Denomination;
 import ham.citybuildersim.Expectations;
 import ham.citybuildersim.ForeignAccounts;
+import ham.citybuildersim.Formats;
 import ham.citybuildersim.Game;
+import ham.citybuildersim.GameLog;
 import ham.citybuildersim.HoldingsRules;
 import ham.citybuildersim.PolicyPreview;
 import ham.citybuildersim.PriceIndex;
@@ -14,15 +17,21 @@ import ham.citybuildersim.ui.Pieces.Effect;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.DoubleFunction;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import static ham.citybuildersim.ui.BankScreen.card;
 import static ham.citybuildersim.ui.BankScreen.cardHead;
 import static ham.citybuildersim.ui.BankScreen.cardLine;
+import static ham.citybuildersim.ui.BankScreen.figure;
 import static ham.citybuildersim.ui.BankScreen.line;
+import static ham.citybuildersim.ui.BankScreen.muted;
 import static ham.citybuildersim.ui.BankScreen.m;
 import static ham.citybuildersim.ui.BankScreen.words;
 import static ham.citybuildersim.ui.Money.*;
@@ -47,6 +56,10 @@ import static ham.citybuildersim.ui.Pieces.*;
  * <p>The policy rate and the currency are staged, as they are on Policy - the same staged set, so a change proposed on
  * one page is the change the other shows - and the rest apply at once. Policy's pages keep the previews behind each
  * (UX13 lays those out).
+ *
+ * <p>UX22 (mockup 13) made the page the one home of every dial: a verdict on the gap between the dial and its rule with every rate in the city
+ * on one line, the market's path beside the dial (Finances' card, docked in the panel), and the currency's reform (Policy's, a row with its
+ * confirm and a preview struck by Game.afterReform()), with jump chips to each.
  */
 final class CentralDials {
 
@@ -59,6 +72,20 @@ final class CentralDials {
     /** Where a door lands: the card of one dial. */
     static final String RATE = "dial:rate", TARGET = "dial:target", STRICT = "dial:strict", HOLDINGS = "dial:holdings",
             ADVANCES = "dial:advances", CURRENCY = "dial:currency", HOLDINGS_RULES = "dial:holdings rules", BANK_RULES = "dial:bank rules";
+
+    /** ...and (UX22) the verdict on the rate line, the market's path beside the dial (wide: a card of the page's column) and the reform's row. */
+    static final String VERDICT = "dial:verdict", EXPECT = "dial:expect", REFORM = "dial:reform";
+
+    /** The key the market's path is docked under beside the panel (PageDock): the dials' own. */
+    static final String DOCK = "central-dials";
+
+    /** The jump chips' words, the card each lands on and its icon, in the page's order (mockup 13). */
+    static final String[] JUMPS = {"The rate", "The rule", "The currency", "Holdings", "Advances", "Reform"};
+    static final String[] JUMP_KEYS = {RATE, TARGET, CURRENCY, HOLDINGS, ADVANCES, REFORM};
+    private static final String[] JUMP_ICONS = {Icons.PERCENT, Icons.SCALES, Icons.EXCHANGE, Icons.VAULT, Icons.CEILING, Icons.BANKNOTE};
+
+    /** The jump chip last landed on, lit, kept through a redraw. */
+    String lit = RATE;
 
     /** Who can hold the policy rate: the player, or the rule. */
     static final String YOU = "You set it", RULE = "The rule sets it";
@@ -74,18 +101,27 @@ final class CentralDials {
         this.bank = bank;
     }
 
-    /** The page: the six dials, then the two sets of rules. */
+    /**
+     * The page (UX22, mockup 13): the jump chips, the verdict on the rate line, then the dials - the rate, the market's path beside it (docked
+     * in the panel, a card of the wide page's column), the target and how strictly, the currency's five ways, the holdings, the advances and the
+     * reform's row - and the two sets of rules.
+     */
     void page(VBox p, boolean narrow) {
         List<Node> dials = new ArrayList<>();
+        p.getChildren().add(Kept.scope("jump", this::jumpRow));
+        p.getChildren().add(target(VERDICT, Kept.scope("verdict", this::verdictCard)));
         dials.add(target(RATE, Kept.scope("rate", this::rateCard)));
-        dials.add(target(CURRENCY, Kept.scope("currency", this::currencyCard)));
+        if (!narrow) dials.add(target(EXPECT, Kept.scope("expect", () -> expectDock(false))));
         dials.add(target(TARGET, Kept.scope("target", this::targetCard)));
         dials.add(target(STRICT, Kept.scope("strict", this::strictCard)));
+        dials.add(target(CURRENCY, Kept.scope("currency", this::currencyCard)));
         dials.add(target(HOLDINGS, Kept.scope("holdings", this::holdingsCard)));
         dials.add(target(ADVANCES, Kept.scope("advances", this::advancesCard)));
+        dials.add(target(REFORM, Kept.scope("reform", this::reformCard)));
         p.getChildren().add(Kept.scope("dials", () -> columns(narrow, dials)));
         p.getChildren().add(target(HOLDINGS_RULES, Kept.scope("holdings rules", () -> holdingsRules(narrow))));
         p.getChildren().add(target(BANK_RULES, Kept.scope("bank rules", () -> bankRules(narrow))));
+        if (narrow && ui.frame != null) ui.frame.dock.show(DOCK, List.of(() -> expectDock(true)));
     }
 
     private <N extends Node> N target(String key, N node) {
@@ -105,6 +141,244 @@ final class CentralDials {
     }
 
     /* =====================================================================
+       THE VERDICT, THE MARKET'S PATH AND THE REFORM (UX22, mockup 13)
+
+       One home for every dial. The verdict is the gap between the dial and its
+       rule, with every rate in the city on one line under it (Policy's own
+       rateLine(), drawn here too); the market's path is what Finances' Your
+       rate card said of where the market expects the dial, docked beside the
+       panel; and the currency reform is Policy's, a row of the page with its
+       confirm and a preview of what a figure would read after it, struck by
+       Game.afterReform() and never by this screen.
+       ===================================================================== */
+
+    /** The chips that jump to a dial's card, the one last landed on lit. */
+    Node jumpRow() {
+        int at = java.util.Arrays.asList(JUMP_KEYS).indexOf(lit);
+        return Kept.column(Palette.GAP_TIGHT, chipStrip(JUMPS, JUMP_ICONS, JUMPS[Math.max(0, at)], Palette.SIZE_LABEL, name -> {
+            lit = JUMP_KEYS[java.util.Arrays.asList(JUMPS).indexOf(name)];
+            bank.openCentral(CentralBankScreen.DIALS, lit);
+        }));
+    }
+
+    /** What the verdict says, worked out without drawing it (pure: the probe reads it): its headline, the tone of it, who holds the dial, and its sentence. */
+    record Verdict(String head, String tone, String tag, String says) { }
+
+    /**
+     * The gap between the dial and its rule: who holds the dial, how far it is from where the rule says (amber while the player holds it off the
+     * rule), what prices are doing and what the rule wants. A rate tied to another's has no rule: who holds it.
+     */
+    Verdict verdict() {
+        DebtManager market = ui.game.getDebtManager();
+        PriceIndex px = ui.game.getPriceIndex();
+        boolean known = px.hasRate(), tied = market.isTied();
+        double rate = market.getPolicyRate(), rule = wanted(market, known);
+        boolean answers = !Double.isNaN(rule), past = answers && Danger.pastTheDial(rule);
+        double stops = !answers ? Double.NaN : Math.max(DebtManager.MIN_POLICY_RATE, Math.min(DebtManager.MAX_POLICY_RATE, rule));
+        String head, tone = Danger.NONE;
+        if (!answers) head = holder(market) + " the dial at " + pct2(rate);
+        else if (Math.abs(rate - stops) < RATE_STEP / 2) head = holder(market) + " the dial at " + pct2(rate) + ", where the rule says";
+        else {
+            head = holder(market) + " the dial " + points(Math.abs(rate - stops)).replace("+", "") + (rate > stops ? " over" : " under") + " the rule";
+            if (!market.isAutopilot()) tone = Palette.WARN;
+        }
+        String tag = tied ? "tied" : market.isAutopilot() ? "by the rule" : "by hand";
+        String prices = !known ? "A year of prices has not been struck yet"
+                : "Prices " + (px.inflation() < 0 ? "fall " : "rise ") + ratePct(Math.abs(px.inflation())) + " a year";
+        String rules = tied ? "the dial is tied to another's rate, so there is no rule here"
+                : !answers ? "the rule reads a year of prices first"
+                : "the rule wants " + ratePct(rule) + (past ? " and the dial stops at " + pct2(stops) : "");
+        return new Verdict(head, tone, tag, prices + "; " + rules + ". Every rate in the city, on one scale:");
+    }
+
+    /** One rate on a scale: where, its name and colour, dashed or solid, and its tooltip. */
+    record Mark(double at, String name, String colour, boolean dashed, String tip) { }
+
+    /**
+     * Rows on one scale with rates marked across them (Pieces.scaleRows()), each rate named in a key under the scale, in the order they stand on it.
+     * ScaleRows stands a rule's name over the rows where it clears the last, and rates a point or two apart on a scale of a few percent (the target,
+     * what people expect, the year smoothed) do not clear: their names would be set over one another. A name in a key wraps and is cut by nothing.
+     */
+    static Node scaled(List<Pieces.ScaleRow> rows, double scale, List<Mark> marks, double nameWidth, double figureWidth) {
+        List<Mark> sorted = new ArrayList<>(marks);
+        sorted.sort(java.util.Comparator.comparingDouble(Mark::at));
+        List<Pieces.Rule> rules = new ArrayList<>();
+        for (Mark m : sorted) rules.add(new Pieces.Rule(m.at(), m.colour(), m.dashed(), null, m.tip(), null));
+        Node[] swatches = new Node[sorted.size()];
+        for (int i = 0; i < swatches.length; i++) {
+            final Mark m = sorted.get(i);
+            swatches[i] = Kept.scope("mark" + i, () -> keySwatch(m.colour(), m.name()));
+        }
+        return Kept.column(6, Pieces.scaleRows(rows, scale, rules, nameWidth, figureWidth, 14), Kept.scope("key", () -> FinancesScreen.keyRow(swatches)));
+    }
+
+    /**
+     * THE RATE LINE: the dial as a bar, every other rate in the city a rule across it, named in the key under it (PolicyScreen.rateMarks(), the
+     * same marks as Policy's own line), on 0 to a quarter past the highest, never under 3%.
+     */
+    private Node rateLine(double rate, double want, boolean moved) {
+        List<Mark> marks = new ArrayList<>();
+        double top = 0;
+        for (PolicyScreen.RateMark m : ui.policyScreen.rateMarks(rate, want, moved)) {
+            marks.add(new Mark(m.at(), m.name(), m.colour(), m.dashed(), m.tip()));
+            top = Math.max(top, m.at());
+        }
+        List<Pieces.Run> runs = new ArrayList<>();
+        runs.add(Pieces.Run.of(0, rate, Palette.MONEY).tip("The policy rate " + pct2(rate)));
+        if (moved) runs.add(Pieces.Run.of(0, want, Palette.ACCENT).outlined().tip("Staged " + pct2(want)));
+        return scaled(List.of(Pieces.ScaleRow.of("the dial", moved ? pct2(rate) + " → " + pct2(want) : pct2(rate), runs)), Math.max(.03, top * 1.25), marks, 70, 130);
+    }
+
+    /** THE VERDICT: who holds the dial and how far it is from its rule, over every rate in the city on one line (PolicyScreen.rateLine()). */
+    private VBox verdictCard() {
+        Verdict v = verdict();
+        PolicyScreen policy = ui.policyScreen;
+        double rate = ui.game.getDebtManager().getPolicyRate(), want = policy.staged("policy", rate);
+        String ink = Danger.NONE.equals(v.tone()) ? Palette.TEXT_HEAD : v.tone();
+        Label title = Kept.label(v.head());
+        title.setWrapText(true);
+        title.setMinWidth(0);
+        title.setStyle(Palette.strong(Palette.SIZE_HEADING, ink));
+        HBox.setHgrow(title, Priority.ALWAYS);
+        HBox top = Kept.row(Palette.GAP, title, Kept.scope("tag", () -> chip(v.tag(), Danger.NONE.equals(v.tone()) ? Palette.TEXT_LABEL : v.tone())));
+        top.setAlignment(Pos.CENTER_LEFT);
+        VBox c = Kept.column(8, top, words(v.says(), Palette.SIZE_BODY, Palette.TEXT_LABEL),
+                Kept.scope("line", () -> rateLine(rate, want, Math.abs(want - rate) > 1e-12)));
+        c.setMaxWidth(Double.MAX_VALUE);
+        c.setStyle(BankScreen.actionStyle(Danger.NONE.equals(v.tone()) ? Palette.MONEY : v.tone()));
+        return c;
+    }
+
+    /**
+     * WHAT THE MARKET EXPECTS OF THE DIAL (Finances' expectCard(), moved here): the dial today and where it expects it in a year, in five and at
+     * last, as four bars; the rule's own rate; and what that says. Docked beside the panel, a card of the wide page's own column.
+     */
+    VBox expectDock(boolean docked) {
+        DebtManager l = ui.game.getDebtManager();
+        double[] at = {l.getPolicyRate(), l.expectedDialIn(12), l.expectedDialIn(60), l.settledDial()};
+        String[] names = {"today", "in a year", "in five", "settles"};
+        double top = 0;
+        for (double v : at) top = Math.max(top, Math.abs(v));
+        final double high = top;
+        HBox bars = Kept.row(Palette.GAP);
+        for (int i = 0; i < at.length; i++) {
+            final int k = i;
+            VBox bar = Kept.scope(names[k], () -> pathBar(names[k], at[k], high, k == 0));
+            HBox.setHgrow(bar, Priority.ALWAYS);
+            bar.setMaxWidth(Double.MAX_VALUE);
+            bars.getChildren().add(bar);
+        }
+        String how = l.isTied()
+                ? "Under the peg the market prices the dial staying tied, whoever holds it, and not coming back to the inflation rule."
+                : l.ruleHoldsTheDial()
+                ? "On autopilot the market prices the rule's own path: the rate closes half its gap to the rule every "
+                + DebtManager.RULE_HALF_LIFE + " months, in quarter points."
+                : "By hand, a dial held off the rule is expected to come back to it over about "
+                + ham.citybuildersim.YieldCurve.DRIFT_MONTHS + " months.";
+        return PanelPieces.dockCard(Icons.CALENDAR, Palette.WARN, "WHAT THE MARKET EXPECTS OF THE DIAL",
+                Kept.scope("info", () -> infoButton(FinancesScreen.EXPECT_INFO, true)), docked, bars,
+                cardLine(l.isTied() ? "Tied: the US's rate and the spread" : "The rule, at today's inflation", pct2(l.ruleNow()), null),
+                FinancesScreen.flag(FinancesScreen.expectWords(l, ui.game.getCredibility()), Palette.RAISED), muted(how));
+    }
+
+    /** One of the path's four bars: the rate over a column as tall as it is against the tallest, and when it is. */
+    private static VBox pathBar(String name, double value, double top, boolean today) {
+        double h = top > 0 ? Math.max(2, Math.abs(value) / top * 46) : 2;
+        Region bar = Kept.region();
+        bar.setMinHeight(h);
+        bar.setPrefHeight(h);
+        bar.setMaxHeight(h);
+        bar.setStyle("-fx-background-color: " + (today ? Palette.TEXT_HEAD : Palette.WARN) + "; -fx-background-radius: 3 3 0 0;");
+        VBox c = Kept.column(3, figure(pct2(value), Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD), bar, muted(name));
+        c.setAlignment(Pos.BOTTOM_CENTER);
+        return c;
+    }
+
+    /**
+     * CURRENCY REFORM (Policy's, moved here): a new unit worth a round number of the old, as a row with its confirm. Prices since founding against
+     * where a reform unlocks; the factors on offer; and, once one is picked - staged as Policy stages it - what a figure of the city's would read
+     * after it, struck by Game.afterReform(), and the button that issues it through Game.reformCurrency(), the call Policy's makes.
+     */
+    VBox reformCard() {
+        PolicyScreen policy = ui.policyScreen;
+        Game g = ui.game;
+        Denomination unit = g.getDenomination();
+        double index = g.getPriceIndex().getIndex();
+        VBox c = card(cardHead(Icons.BANKNOTE, Palette.MONEY, "CURRENCY REFORM", policy.reformInfo(), null), line(firstWords(policy.reformInfo())),
+                cardLine("Prices since founding", String.format("%s of %s", Formats.times(index), Formats.times(Denomination.UNLOCK_AT)), null),
+                bulletBar(index, Denomination.UNLOCK_AT, Palette.MONEY, 0, "prices since founding, against where a reform unlocks"));
+        if (!g.canReformCurrency()) {
+            c.getChildren().add(Kept.scope("notYet", () -> muted(String.format("Not yet: at %.0f times founding prices this becomes available, and until then "
+                    + "a reform would be a change of units nobody asked for.", Denomination.UNLOCK_AT))));
+            return c;
+        }
+        double factor = policy.staged("reform", 0);
+        double[] all = Denomination.FACTORS;
+        String[] names = new String[all.length];
+        for (int i = 0; i < all.length; i++) {
+            names[i] = factorWords(all[i]);
+        }
+        c.getChildren().add(Kept.scope("factors", () -> choiceOf(names, pickedAt(all, factor), i -> {
+            policy.stage("reform", all[i]);
+            again();
+        }, null, i -> !unit.canLop(all[i]))));
+        if (factor <= 0) {
+            c.getChildren().add(Kept.scope("pick one", () -> muted("Pick how many of today's " + g.getCurrency().plural() + " one new one should be worth. "
+                    + "Nothing happens until you do.")));
+            return c;
+        }
+        var shops = g.getSectors().retail();
+        var landlords = g.getSectors().realEstate();
+        var labour = g.getLabourMarket();
+        var fx = g.getForeignAccounts();
+        List<Node> tags = List.of(
+                Kept.scope("shelf", () -> PolicyScreen.priceTag("A unit on the shelf", unitPrice(shops.getStoreSellPrice()),
+                        unitPrice(Game.afterReform(shops.getStoreSellPrice(), factor)))),
+                Kept.scope("rent", () -> PolicyScreen.priceTag("Rent, per person housed", unitPrice(landlords.getRentPrice()),
+                        unitPrice(Game.afterReform(landlords.getRentPrice(), factor)))),
+                Kept.scope("wage", () -> PolicyScreen.priceTag("The minimum wage", unitPrice(labour.cashMinimumWage()),
+                        unitPrice(Game.afterReform(labour.cashMinimumWage(), factor)))),
+                Kept.scope("cash", () -> PolicyScreen.priceTag("The city's cash", money(g.getCash()), money(Game.afterReform(g.getCash(), factor)))),
+                // A RATE, NOT A SUM: local money per US dollar, so the reform divides it, as a price is.
+                Kept.scope("dollar", () -> PolicyScreen.priceTag("US$1 costs", fxRate(fx.getRate()), fxRate(Game.afterReform(fx.getRate(), factor)))));
+        int across = ui.narrowNow() ? 2 : 3;
+        GridPane grid = equalColumns(across, 8);
+        for (int i = 0; i < tags.size(); i++) grid.add(tags.get(i), i % across, i / across);
+        c.getChildren().add(Kept.scope("tags", () -> grid));
+        c.getChildren().add(Kept.scope("one", () -> muted(String.format("One new one is %,.0f of today's. Nothing happens until you confirm.", factor))));
+        String now = unit.name(g.getCurrency()), then = PolicyScreen.afterName(unit, factor, g.getCurrency());
+        c.getChildren().add(Kept.scope("foot", () -> {
+            Pieces.ActionButton go = actionButton(Icons.BANKNOTE, Palette.MONEY, ACTION_TALL,
+                    new Press(Look.GO, "Issue the new " + g.getCurrency().name(),
+                            "the " + now + " becomes the " + then + ": one for " + String.format("%,.0f", factor)),
+                    () -> {
+                        if (g.reformCurrency(factor)) {
+                            GameLog.note(String.format("Currency reform: one new %s for %,.0f old ones.", g.getCurrency().name(), factor));
+                        }
+                        policy.dropProposal();
+                        ui.redraw();
+                    });
+            go.setMaxWidth(420);
+            Pieces.ActionButton no = actionButton(Icons.CLOSE, Palette.TEXT_LABEL, ACTION_INLINE,
+                    new Press(Look.CHOOSE, "Leave it as it is", null), () -> { policy.dropProposal(); ui.redraw(); });
+            no.setMaxWidth(200);
+            HBox foot = Kept.row(10, go, no);
+            foot.setAlignment(Pos.CENTER_LEFT);
+            return foot;
+        }));
+        return c;
+    }
+
+    /** A factor's chip: "1,000 to 1". */
+    static String factorWords(double factor) { return String.format("%,.0f to 1", factor); }
+
+    /** Where a factor staged stands among those offered, or -1 for none. */
+    private static int pickedAt(double[] all, double factor) {
+        for (int i = 0; i < all.length; i++) if (all[i] == factor) return i;
+        return -1;
+    }
+
+    /* =====================================================================
        THE POLICY RATE
        ===================================================================== */
 
@@ -112,7 +386,7 @@ final class CentralDials {
      * What the rule in force wants of the rate: the inflation rule's, or in a band whose rule aims at the currency or at both, that one's
      * (DebtManager.currencyRate(), mixRate()). NaN where none is in force - a rate tied to another's - or before a year of prices.
      */
-    private double wanted(DebtManager market, boolean known) {
+    double wanted(DebtManager market, boolean known) {
         if (market.isTied()) return Double.NaN;
         ForeignAccounts fx = ui.game.getForeignAccounts();
         double core = ui.game.getPriceIndex().ruleInflation();
@@ -158,7 +432,7 @@ final class CentralDials {
     }
 
     /** Who holds the rate, over the rate: "You hold", "The rule holds", "The peg holds", "Gold holds". */
-    private String holder(DebtManager market) {
+    String holder(DebtManager market) {
         if (market.isTied()) return ui.game.getForeignAccounts().getRegime() == ForeignAccounts.Regime.GOLD ? "Gold holds" : "The peg holds";
         return market.isAutopilot() ? "The rule holds" : "You hold";
     }
@@ -216,8 +490,8 @@ final class CentralDials {
             return Kept.scope("tied", () -> card(cardHead(Icons.BANK, Palette.MONEY, "THE POLICY RATE", policy.rateInfo(), null), figures,
                     line(market.isTied() ? "No dial: it is tied to " + PolicyScreen.tieOwner(fx) + " rate, " + policy.tiedWords(tied, spread, " plus ", " less ") + "."
                             : "No dial: the city is on gold, and the rule sets its rate while it aims at prices."),
-                    hand, line(handWords(market, gold)), Kept.scope("door", () -> doorPill("The spread, on Policy", Icons.EXCHANGE, Palette.MONEY,
-                            () -> bank.openPolicy("Money", "The currency")))));
+                    hand, line(handWords(market, gold)), Kept.scope("door", () -> doorPill("The currency's way, below", Icons.EXCHANGE, Palette.MONEY,
+                            () -> bank.openCentral(CentralBankScreen.DIALS, CURRENCY)))));
         }
         double want = policy.staged("policy", rate);
         Ladder ladder = policy.ownLadder("policy", rate, DebtManager.MIN_POLICY_RATE, DebtManager.MAX_POLICY_RATE, RATE_STEP, Money::pct2);
@@ -341,7 +615,8 @@ final class CentralDials {
         String thin = want == now ? null : policy.thinVaultWords(fx, want);
         if (thin != null) c.getChildren().add(Kept.scope("thin", () -> words(thin, Palette.SIZE_LABEL + 1, Palette.WARN)));
         c.getChildren().addAll(policy.regimeFoot(fx, now, want, this::again));
-        c.getChildren().add(Kept.scope("door", () -> doorPill("The currency, on Policy", Icons.EXCHANGE, Palette.MONEY,
+        // The five ways are this card's; a peg's rate, a band's edges and the gold's par are still set on Policy's page (UX19D moves them), once the way is in force.
+        c.getChildren().add(Kept.scope("door", () -> doorPill("Its peg, band or par, on Policy", Icons.EXCHANGE, Palette.MONEY,
                 () -> bank.openPolicy("Money", "The currency"))));
         return c;
     }

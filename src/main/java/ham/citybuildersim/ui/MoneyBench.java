@@ -1066,6 +1066,38 @@ public final class MoneyBench {
     public static String you() { return CentralDials.YOU; }
     public static String rule() { return CentralDials.RULE; }
 
+    /* ----- the central bank's Overview and its dials (UX22) ----- */
+
+    /** The Overview's card of inflation and trust (a door lands on it), the dock the Overview and the dials dock under, and the dials' verdict, market's path and reform row. */
+    public static final String INFLATION_CARD = CentralBankScreen.INFLATION_CARD, CENTRAL_DOCK = CentralBankScreen.OVERVIEW_DOCK, DIALS_DOCK = CentralDials.DOCK,
+            VERDICT = CentralDials.VERDICT, EXPECT = CentralDials.EXPECT, REFORM = CentralDials.REFORM;
+
+    /** The Overview's verdict as the screen words it: its headline, its tone, its tag and its sentence. */
+    public String[] verdict() throws Exception {
+        return FollowBench.fx(() -> {
+            CentralBankScreen.Verdict v = frame.ui.bankScreen.central.verdict();
+            return new String[] {v.head(), v.tone(), v.tag(), v.says()};
+        });
+    }
+
+    /** The dials' verdict, the gap between the dial and its rule: headline, tone, tag and sentence. */
+    public String[] dialsVerdict() throws Exception {
+        return FollowBench.fx(() -> {
+            CentralDials.Verdict v = frame.ui.bankScreen.central.dials.verdict();
+            return new String[] {v.head(), v.tone(), v.tag(), v.says()};
+        });
+    }
+
+    /** A reform factor's chip, and the formatters the cells and the previews are written with. */
+    public static String factor(double f) { return CentralDials.factorWords(f); }
+    public static String trust(double credibility) { return Money.trust(credibility); }
+    public static String share1(double share) { return Money.share1(share); }
+    public static String points(double spread) { return Money.points(spread); }
+    public static String moved(double thousands) { return BankScreen.mv(thousands); }
+    public static String unitPrice(double thousands) { return Money.unitPrice(thousands); }
+    public static String fxRate(double rate) { return Money.fxRate(rate); }
+    public static String expectWords(ham.citybuildersim.DebtManager l, double credibility) { return FinancesScreen.expectWords(l, credibility); }
+
     /* ----- the nodes ----- */
 
     private Slider slider(String card, String under) {
