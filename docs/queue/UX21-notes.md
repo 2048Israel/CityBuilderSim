@@ -28,6 +28,31 @@ UX22 changes StatementView, Icons, Pieces, KeptCheck, SankeyCheck: merge each as
 
 ## For the manual
 
+Not this batch's to edit (the manual changes at a milestone or at Jerus's word); what its pages now say:
+- **Sectors** has three tabs. The economy (for now a door to Government › Output). The list: one row a sector with
+  something standing or on site - its icon, what it runs at, the gate holding it where that is not the one said on top,
+  its workers, what it kept and the move on last month, and a word when it is losing or its investors are refused; the gate
+  that holds the most plants and the word most investors share are said once at the top; the rest are folded by why they
+  have nothing (no ground to dig, staff, a licence, ...). Sort by family, by what they kept or by what they run at.
+  The chain: what the businesses buy abroad and sell there; every sector in its stage from the ground to the shops, what
+  it bought (left) and sold (right), each split city and abroad; and where the chain breaks - each good bought abroad that
+  a sector here makes, with the first gate that sector's best building meets.
+- **A sector** has three pages. The month (once Operations): who it is, four figures (kept, margin, cash and the days it
+  lasts, what it owes and what borrowing would cost), its picture where it has one, the month's flow, what holds the
+  plant as six tiles with the binding one lit and its door, and its buildings. The books (once Income, Balance sheet and
+  Cash & debt): a Picture of where the month's money went and a Statement view with all four statements. Investors: what
+  they are doing at its head, each building with the first gate it meets, four figures for shareholders, the share as a
+  ladder with its order book, who holds it. The old page names still open the right page.
+- **Infrastructure** has four modes, each tab with its one figure: Roads (the alarm when the roads hold the plants, the
+  flow curve, what is on the road, three ways to lift it), Transit (the ceiling that binds, the commute as one bar),
+  Freight (one page, the carrier), Ports. Each says its cost in one line, which opens Government › Spending; the Books tab
+  is gone.
+- **The Land office** has two tabs. Buy ground is one page: the four tiles, what waits on ground, the best buy first, the
+  offers with the ground they add, the sides with their plots cheapest first; Fund it unfolds in its row and a buy that
+  fell short is its row's red line. Zoning moved in from Policy: the ground page (the zones, the choice that unfolds the
+  picker, the forest law's two dials) and each zone's page.
+- Every sector has its own icon (Gold Mining a pan, Oil a well, Freight a lorry, ...); Ports an anchor.
+
 ## Progress (kept current)
 
 - S1 2d87f3c29: icons + SectorsView. RED ON MAIN (BuildingDataCheck's new section run on today's Icons): eight sectors wore
@@ -112,3 +137,4 @@ UX22 changes StatementView, Icons, Pieces, KeptCheck, SankeyCheck: merge each as
   target/trace/. The model code this batch touched only reads (Freight's first-station figure the decision words already
   said, InfrastructureManager's two getters, SectorsView, ChainView, SectorStatements.sankey, SectorBooks.ShareFigures,
   Equity.boughtBackShare): no 80 is owed.
+- 8958b6b1f merged main 0.9.277 (UXE1, clean); DrawnEdgeCheck OK on the branch (the laptop).
