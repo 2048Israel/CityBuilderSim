@@ -23,8 +23,8 @@ import java.util.List;
  */
 public final class FinancesBench {
 
-    /** How far past the sheet's side a node may lie (px): the layout's rounding. Words have INSET instead. */
-    public static final double SIDE_PX = 1.0;
+    /** How far past the sheet's side a node may lie (px): none, as MoneyBench's EDGE (REV-UX22; it was 1, a layout's rounding). Words have INSET instead. */
+    public static final double SIDE_PX = 0;
 
     /** Words stand at least this far inside the sheet's side (px), MoneyBench's (REV-UX22 4, Jerus 12-04: "some words are right on the edge, and sometimes outside, which is unprofessional"). */
     public static final double INSET = MoneyBench.INSET;

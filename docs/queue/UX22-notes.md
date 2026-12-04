@@ -50,7 +50,8 @@ Order: the model, the save, then the screens (contract 4).
    (6) no mend, as the review said. Merged 0.9.275 (EDU3) after (f9efbd939). On the merged tree, here (the box held by
    LE1): VaultMoneysCheck, SaveFileCheck, MoneyPagesCheck, FinancesPanelCheck, UiSteadyCheck all OK
    (target/ux22/bc-mends2.txt); KeptCheck before the merge, here, its one red the laptop's DeskCurve (above); on the
-   laptop's months the eased floor gives the paper its room, so the share sale is the box's to show.
+   laptop's months the eased floor gives the paper its room, so the share sale is the box's to show. REV-UX22 gave
+   SHIP at d345fb3bd (14:03); its P3, FinancesBench's SIDE_PX 1 to 0, done after, FinancesPanelCheck all OK.
 
 ## Calls (★ a design choice)
 
@@ -427,7 +428,8 @@ month's cells compared since REV-UX22 2, with a fixture line that there are some
   note unchanged); `Game.capitaliseBankForTest()` (package-private, the model's own share offer for a fixture).
 - `ui/MoneyBench` (MoneyPagesCheck's alone): `EDGE` 1 to 0, and `INSET`, `COLUMN_GAP`, `LANDING` (the door's landing
   kept its old pixel under its own name), `pastSide`, `inkOf` (REV-UX22 4); `ui/FinancesBench.INSET` (MoneyBench's),
-  read by its `side` for words, SIDE_PX the rest's. PanelBench (Policy's, Government's) is not this batch's and keeps
+  read by its `side` for words, SIDE_PX the rest's, 1 to 0 as MoneyBench's EDGE (REV-UX22's SHIP, its P3;
+  FinancesPanelCheck all OK on it, target/ux22/bc-sidepx.txt). PanelBench (Policy's, Government's) is not this batch's and keeps
   its pixel.
 - One line each: `Frame.path()`'s Bank crumbs (the bond market's; "Bank" opens the commercial bank), the rail's bank
   icon (`UserInterface`: the commercial bank).

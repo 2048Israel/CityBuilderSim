@@ -35,7 +35,7 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 27 | `FinancesBench.SIDE_PX` | `1.0` | How far past the sheet's side a node may lie (px): the layout's rounding. |
+| 27 | `FinancesBench.SIDE_PX` | `0` | How far past the sheet's side a node may lie (px): none, as MoneyBench's EDGE (REV-UX22; it was 1, a layout's rounding). |
 | 30 | `FinancesBench.INSET` | `MoneyBench.INSET` | Words stand at least this far inside the sheet's side (px), MoneyBench's (REV-UX22 4, Jerus 12-04: "some words are right on the edge, and sometimes outside, which is unprofessional"). |
 | 33 | `FinancesBench.OVERLAP_PX` | `3.0` | How far two words' boxes may share each way (px): a line's leading and the rounding. |
 | 36 | `FinancesBench.LEAST_TYPE` | `Palette.SIZE_CAPTION, LEAST_CELL = Palette.SIZE_LABEL, LEAST_PARAGRAPH = Pale...` | The least type on a page (px), the least in a table's cells, and the least in a paragraph of this many lines. |
