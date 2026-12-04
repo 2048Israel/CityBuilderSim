@@ -106,3 +106,9 @@ UX22 changes StatementView, Icons, Pieces, KeptCheck, SankeyCheck: merge each as
   holds it to the bare reading and shows it weighed afresh a month on. Section 80's hover moved from the old zone rows (now
   chips) to the ground page's vitals doors. KeptCheck ALL OK.
 - S5b waits for UX22 (its StatementView.viewSwitch("Picture", ...) and ROW_ID): The books' Picture and Statement.
+- The playtest's trace, unchanged: LongPlaytest (2,400 months, -Dplaytest.trace, --here on the laptop) on main d9d18e4aa
+  (0.9.276, a spare worktree) and on this branch at cd7981bfa (main merged): all eight files byte-identical - bank, bonds,
+  build, house, labour, month, pop (2,405 lines each) and borrow (32); both runs exit 0, all checks passed. Files in
+  target/trace/. The model code this batch touched only reads (Freight's first-station figure the decision words already
+  said, InfrastructureManager's two getters, SectorsView, ChainView, SectorStatements.sankey, SectorBooks.ShareFigures,
+  Equity.boughtBackShare): no 80 is owed.
