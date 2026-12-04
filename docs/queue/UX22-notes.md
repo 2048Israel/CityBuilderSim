@@ -67,6 +67,8 @@ Order: the model, the save, then the screens (contract 4).
      KeptCheck and FrameCheck all OK on it here (target/ux22/bc-box276.txt; the box held by UXE1 and HF1), the DeskCurve
      green on these months too. "W held on the map pans it" was red here once before the merge, UX4's noted flake
      (another window holding the focus), green on the box's dry run and here after.
+   - Merged 0.9.277 (UXE1, e8a0c7381): DrawnEdgeCheck and MapHooksCheck all OK on the box (target/ux22/bc-277.txt);
+     CLAUDE.md's interface count 104 to 105 (this batch's PageDock beside UXE1's EdgeBench; Stale's firm finding).
 
 ## Calls (★ a design choice)
 
