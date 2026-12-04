@@ -4,7 +4,66 @@ Builder: Codex (GPT-6.1-Sol), `batch/HCT1`, based on main `3f045f47b`
 (0.9.247). Requirement: HCT1's queue row and the orchestrator's complete brief;
 MKR2 notes D2/D3 and HO1's first dry run/counterfactual are the prior findings.
 
-## Authorized dry run, December3 evening
+## Successful retained dry run, December3 20:34
+
+**Gate and caller exit0; suite exit3, recorded reds only.** The orchestrator's
+new go is mail `20261203-194440-046-orchestrator-3cbe`, after REV-HCT1's
+delta **SHIP** at `02e884977` (mail
+`20261203-190507-886-orchestrator-2ac8`). A fresh fetch still has main
+`9af2fa2ff` (0.9.269), so no merge or model change is made before this run.
+
+The retained run is
+**`/home/jerus/cbs/runs/cbs-gate-HCT1-aJyh8ZUy`**, copied completely to
+**`C:/Users/Jerus/AppData/Local/Temp/cbs-gate-HCT1-aJyh8ZUy`**.
+Its exact two commits are branch
+`02e8849770845eaa3637e88e46cf0cd12997f598` and main
+`9af2fa2ff0296f24fb9aeeaca4f6e747567b7474`; the helper independently
+verifies both markers. `checks.complete` is present and `unnamed.txt` is
+empty. Compile10s; the check suite finishes in2679s. Gate exit0 is logged
+at2026-12-04 00:34:16 UTC (December3 20:34 local), then the caller exits0
+after the complete copy. Publisher reports three Queued rows prepared,
+HCT1's Queued row removed, and the dry tree restored; no publication occurs.
+
+The helper's final audit counts **284 harnesses:269 pass,15 recorded
+failures, no NEW red**. HousingChoiceCheck passes2931 assertions, including
+2632 native and51 strict phase controls; HousingMarket, HomeMarket,
+SaveFile and Parking each have0 failures. All twelve required denomination
+gaps match the final named-run table below, within the unchanged1e-9/1e-12
+bounds. The eight decade failures retain exactly the recorded figures.
+The real month2 acceptance `.0650053797418411`, native save/load and paired
+months3–5 continuation all pass; owner-bill comparisons remain0 while actual
+landlord receipts are nonzero. No native rare dust-boundary hit is claimed.
+Maps regenerate, and Stale reports0 firm/227 soft. The copy includes the
+checksum manifest, stages and all logs. The helper finishes with no process
+or runtime of its own left running.
+
+The exact command remains `sh tools/gate.sh HCT1 --dry-run`, under a
+7200-second background Bash timeout, with no laptop Java/javac/Maven
+fallback. Native committed memory at launch is82.19%; no local JVM starts.
+Owner PID16632/Bash575465 and exec68968 finish and are reaped. The bounded
+`tools/wait.sh --line` snapshots observe the actual gate-exit line while
+keeping waits short. Caller/owner are `target/HCT1-dry.txt` and
+`target/HCT1-dry-owner.txt`; the preceding failed run's caller/owner were
+archived before this launch as `target/HCT1-dry-v1-caller.txt` and
+`target/HCT1-dry-v1-owner.txt`, alongside its already retained full copy.
+
+The suite names only these recorded-red harnesses: AutoBuildCheck,
+DeathRecordCheck, DenominationCheck, GroundSkipCheck, HousingDoorCheck,
+KeptCheck, MonetaryCheck, MoneyPagesCheck, OilCheck, OrderDoorCheck,
+PlanCheck, PowerPlanCheck, RailDrawCheck, RoadCheck and SankeyCheck.
+No new waiver, source or check change is taken during this run. The twelve
+required HCT1 denomination rows are green at their unchanged bounds;
+the eight decade lines remain strictly asserted under HCT2 with the
+residual cause unlocated. KFS1, UX22, FS11 and RTS1 retain their explicit
+earlier dispositions, not exemptions for an HCT1-caused defect.
+
+After this successful run only the notes and ship file change. The
+`gate-run` comment is the ship file's **first line**, and the known-reds
+validator exits0. The provisional marker is removed last in its own commit,
+then checked absent on origin before the ready mail and workflow state.
+No code, generated map, save format or ensemble is changed after this run.
+
+## Earlier dry run and reopened proof, December3 evening
 
 ### Final reopened-mend verdict, December3 18:56
 

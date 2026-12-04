@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-HCT1-aJyh8ZUy -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — HCT1, homes keep their served order through a currency reform — 2026-12-03, ready, see docs/queue/HCT1-notes.md
