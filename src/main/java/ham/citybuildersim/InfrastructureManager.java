@@ -701,6 +701,18 @@ public class InfrastructureManager {
     /** The lowest of the three ceilings - the stock, the road under it, the share - which is what a free system would carry. */
     public double getTransitCeiling() { return Math.min(getUsableTransit(), getTransitShareCeiling()); }
 
+    /** Which of the three ceilings binds, as getTransitCeiling() takes the lowest (UX21, the Transit page lights it): 0 the stock (getTransitCapacity()), 1 the road under it (getTransitRoadCeiling()), 2 the share (getTransitShareCeiling()), the first of equals. */
+    /** The share of the commuters who ride transit this month (UX21, the Transit page's head): getTransitRiders() over the commuters' load; 0 with none. */
+    public double getRiderShare() {
+        double commuters = getLoad(Traffic.COMMUTERS);
+        return commuters > 0 ? getTransitRiders() / commuters : 0;
+    }
+
+    public int getTransitBinding() {
+        double lowest = getTransitCeiling();
+        return getTransitCapacity() <= lowest ? 0 : getTransitRoadCeiling() <= lowest ? 1 : 2;
+    }
+
     /** ...what the fare's curve (ridershipAt()) leaves of it: the funnel's step until 0.7.49, before the cars walked it down (willingToRide()); the Transit page draws the riders by reason since, and nothing in the month reads this. */
     public double getRidersAtFare() { return getTransitCeiling() * fareShare; }
 

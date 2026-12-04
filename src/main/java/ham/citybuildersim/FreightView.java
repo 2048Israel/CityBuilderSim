@@ -234,6 +234,9 @@ public final class FreightView {
 
         /** The tonnes a month on site, all kinds. */
         public double onSite() { return kinds.stream().mapToDouble(Berth::onSite).sum(); }
+
+        /** The berths' use (UX21): the month's sea tonnes over the tonnes a month the berths handle; 0 with no berth, as Berth.use(). */
+        public double use() { return capacity > 0 ? tonnes / capacity : 0; }
     }
 
     /** A shipper billed in the month: what each division charged it (Haulage's, the railway's, the quay's handling) and the sum; `sector` is its sector's key, or PLANTS for the power plants' fuel. */

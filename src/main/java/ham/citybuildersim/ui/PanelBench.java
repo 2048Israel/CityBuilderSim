@@ -481,9 +481,6 @@ public final class PanelBench {
     /** The screen's own words: Infrastructure's books with nothing in them, a transit line with none standing, a net's label. */
     public static String roadsUpkeep() { return InfrastructureScreen.ROADS_UPKEEP; }
 
-    public static String linesRepairs() { return InfrastructureScreen.LINES_REPAIRS; }
-
-    public static String infraBooksNothing() { return InfrastructureScreen.BOOKS_NOTHING; }
     public static String noTransit() { return InfrastructureScreen.NO_TRANSIT; }
     public static String netLabel() { return InfrastructureScreen.NET_TO_THE_CITY; }
 
@@ -496,6 +493,12 @@ public final class PanelBench {
             });
             return style[0];
         });
+    }
+
+    /** Infrastructure opened by the screen's own door (open(page)) on a page by name, whatever the name (UX21: "Books" is no page now and lands on the first), and the page it shows. */
+    public String openInfrastructure(String page) throws Exception {
+        frame.act(() -> { frame.ui.frame.showGround(); frame.ui.pressRail("infrastructure"); frame.ui.infrastructureScreen.open(page); });
+        return frame.read(() -> frame.ui.infrastructureScreen.infraPage);
     }
 
     /** Infrastructure's Freight page opened on one of its divisions, as the strip's chip opens it (UX9). */
