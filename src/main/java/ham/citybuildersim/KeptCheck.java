@@ -4972,6 +4972,14 @@ public class KeptCheck {
      * give banks room for the treasury's paper; the Fed took Treasuries out of the leverage ratio in April 2020 for the same
      * reason. It stays eased for the rest of the section, which nothing follows.
      *
+     * <p>UX22: and where the bank stands under even the floor, it sells new shares abroad for what the room lacks
+     * (Bank.injectCapital(0, x), the world's money: the balance of payments reads it), as a bank under its floor is made to
+     * raise capital (in 2008 Barclays sold its new shares to Qatar's and Abu Dhabi's funds). WHY: UX22 made the central bank's
+     * Income, Balance sheet and Money one page, Inflation &amp; trust a card and Trade's six pages four, so the sections that
+     * walk the Bank's and Trade's pages play a month a page fewer, and the panel is entered at month 5711 on the laptop
+     * where it was 6129 (0.9.271): there the bank stood on 1.3% of its weighted book, 0 of room at the 4% floor. Where the
+     * floor leaves room, as at main's months, nothing is sold.
+     *
      * @param sales how many sales follow at sellPaper()'s ask, which the bank's room must cover on its own
      */
     static void roomForThePanelsPaper(Game g, String at, int sales) throws Exception {
@@ -4981,10 +4989,23 @@ public class KeptCheck {
             BankRules.Dial dial = BankRules.Dial.CAPITAL_MINIMUM;
             double was = rules.get(dial), before = g.auctionBidders().bankRoomFace();
             rules.set(dial, dial.min);
-            double after = g.auctionBidders().bankRoomFace();
+            double eased = g.auctionBidders().bankRoomFace(), after = eased;
             double need = sales * Math.max(g.minimumIssueSize() * 3, g.getCash() / 40);
+            // The room is (equity / minimum - weighted book) / RISK_CITY less the bank's pending bids: the equity that covers the
+            // need, read again after each sale of shares, since the pending bids are not the fixture's to read.
+            double sold = 0;
+            for (int i = 0; i < 3 && after < need && !bank.isInsolvent(); i++) {
+                double lacks = after > 0
+                        ? bank.capitalMinimum() * Bank.RISK_CITY * (need - after)
+                        : bank.capitalMinimum() * (bank.getWeightedBook() + Bank.RISK_CITY * need) - bank.equity();
+                double shares = Math.max(0, lacks) * 1.01 + 1;
+                bank.injectCapital(0, shares);
+                sold += shares;
+                after = g.auctionBidders().bankRoomFace();
+            }
             System.out.println("  " + at + ", month " + g.getMonth() + ": the bank's room for the city's paper " + before
-                    + " at a capital minimum of " + was + ", " + after + " at " + rules.get(dial) + "; equity " + bank.equity()
+                    + " at a capital minimum of " + was + ", " + eased + " at " + rules.get(dial)
+                    + (sold > 0 ? ", " + after + " with " + sold + " of new shares sold abroad" : "") + "; equity " + bank.equity()
                     + ", weighted book " + bank.getWeightedBook() + "; " + sales + " sales at sellPaper()'s ask need " + need);
             check("fixture: the capital minimum eased to its floor through the bank rules pane's setter, the bank's room covers the "
                     + sales + " sales " + at, rules.get(dial) == dial.min && after >= need);

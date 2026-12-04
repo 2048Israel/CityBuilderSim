@@ -228,6 +228,29 @@ Order: the model, the save, then the screens (contract 4).
   opened" choice takes a same-month baseline (closing the fold), since the one-page fund's month content moved and
   the strict "adds to the page" compared across a month. FinancesBench's card tops and page heights lay the scene out
   before reading (the rate card read 648 against the window's 648 once, unsettled).
+- **The last reds of the named guards** (slice 12k and mine, on 0.9.271): KeptCheck 74, `row()` stretches each card
+  to the tallest and a kept card that stood in a row kept that stretch when the river set it alone (`TradeScreen.alone`
+  sheds it); 92, the watch line's dot sized through `Pieces.prefSize` (written only when it changes); NewGameCheck 19,
+  the floor's staged order (`floorOpen`, `floorMonths`, `floorShare`) and the sheet's Sankey camera put back for the
+  next city, and `BankScreen.booksPart`, `lendingBy`, `CentralBankScreen.booksPart` and `CentralDials.lit` named the
+  window's (the player's own view). Restated, every assertion as hard: StepsCheck's fund steps are read wide
+  (`bench.narrow(false)`), since in the panel the rules card with PAY IN, DRAW OUT's steps is docked and a bench with
+  no frame draws no dock; KeptCheck 79's two equal-words spots read the Overview (The month is no page), whose bars
+  grow on a month's first draw: the figures start no count, the bars grow, and once grown the page is the one built
+  new (the old spot's "still, and built new" in two halves); KeptCheck 106 derives its viewport each close from that
+  close's page (the card's height and gap, halved, under the page), since Its books' waterfall has a step a line not
+  nil and an adequate close's page is 161 px shorter than an under one's; the card, the page and the scroller held are
+  asserted as before.
+- **★ The panel's paper, caused where the floor leaves no room** (KeptCheck `roomForThePanelsPaper`, HT1-H2's
+  fixture): the central bank's three books pages are one, Inflation & trust a card and Trade's six pages four, so the
+  sections that walk the Bank's and Trade's pages play a month a page fewer (55 to 58: 112 months; Trade's: 104; the
+  Bank in the panel: 140) and the panel is entered at month 5711 on the laptop where main's is 6129 (this branch before
+  slice 5: 6127). There the bank stands on 1.3% of its weighted book: 0 of room at the 4% floor, the papers refused
+  (1 of 6), and the native Term and Linked lines after them red. Main's laptop control is red on two of the family at
+  its own months (6287: 2.7%). Mend: where easing to the floor leaves the room short, the bank sells new shares abroad
+  for what it lacks (`Bank.injectCapital(0, x)`, the world's money, read by the balance of payments), as a bank under
+  its floor is made to raise capital; where the floor leaves room (main's months) nothing is sold. The check is as
+  hard (the room covers the sales).
 
 ## The trace at the defaults
 
@@ -237,6 +260,9 @@ Order: the model, the save, then the screens (contract 4).
   labour) the same byte for byte (`cmp`; bank's md5 97118f4c...), the reports the same but for the clock. The
   fund's rule stands at A share of its worth and the floor off at the defaults, so neither runs. So no ensemble: the
   pick is the check.
+- **Since the proof** the batch's commits touched the model only in `Game.cityBalance()` (struck before it reads the
+  fund; a getter of this batch, read by Finances' hub and FinancesPanelCheck alone) and `MapBuildings` (the map's tint;
+  nothing in the model reads it): the trace stands.
 
 ## The guards, red by mutation
 
