@@ -5036,7 +5036,10 @@ public class KeptCheck {
      * the central bank's Income, Balance sheet and Money one page, Inflation &amp; trust a card and Trade's six pages four, so
      * the sections that walk the Bank's and Trade's pages play a month a page fewer, and the panel is entered at another
      * month: at 5711 on the laptop on 0.9.272 where main's was 6129, the bank stood on 1.3% of its weighted book, 0 of room
-     * at the 4% floor (before MED2's preferred). Where the floor or the preferred leaves room, nothing is sold.
+     * at the 4% floor (before MED2's preferred). Where the floor or the preferred leaves room, nothing is sold. Every caller
+     * takes this one route: sections 60 (LE1's), 71, the panel's entry and the line choices (REV-LE1: whichever landed second
+     * moved both). The preferred's price is given on a cash of no less than nothing (UX22's dry run on 0.9.275: an overdrawn
+     * treasury given only cash + size was refused), the cash put back after, and both printed.
      *
      * @param sales how many sales follow at sellPaper()'s ask, which the bank's room must cover on its own
      * @return the capital minimum it eased from, for a section that others follow to put back (section 71, MED2)
