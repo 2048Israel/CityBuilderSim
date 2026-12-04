@@ -62,6 +62,8 @@ import java.nio.file.Path;
 public class DenominationCheck {
 
     static int fails = 0;
+    /** Retain the exact inputs that exposed the former monetary-key cutoff. */
+    private static final long FORMER_HOUSING_MONEY_GROUP_STEPS = 1_000_000_000L;
     static PrintStream out;
     static PrintStream quiet;
     /** Optional readers used only by the bounded held-stock finding. */
@@ -125,10 +127,12 @@ public class DenominationCheck {
         relative(when + ", the currency is the same", lopped.getForeignAccounts().getRate(),
                 plain.getForeignAccounts().getRate() / factor, band);
         relative(when + ", the treasury is the same", lopped.getCash(), plain.getCash() / factor, band);
+        var sales=plain.getSectors().retail().statement();
+        double takings=Math.abs(sales.localSales)+Math.abs(sales.exports)+Math.abs(sales.otherRevenue);
         relative(when + ", the shops' till is the same",
                 lopped.getSectors().retail().getCash(),
                 plain.getSectors().retail().getCash() / factor,
-                band);
+                band,Math.max(1e-12,Math.max(Math.abs(plain.getSectors().retail().getCash()),takings)/factor));
         relative(when + ", the city's debt is the same", lopped.getDebtManager().getAllPrincipal(),
                 plain.getDebtManager().getAllPrincipal() / factor, band);
         relative(when + ", the bank is the same", lopped.getBank().getDeposits(),
@@ -137,7 +141,11 @@ public class DenominationCheck {
 
     /** Equal to within a RELATIVE band, so one helper works at any scale. */
     static void relative(String label, double actual, double expected, double band) {
-        double scale = Math.max(1e-12, Math.abs(expected));
+        relative(label,actual,expected,band,Math.max(1e-12,Math.abs(expected)));
+    }
+
+    /** An emptied till's subtraction error belongs against the month's takings, in the same money unit. */
+    static void relative(String label, double actual, double expected, double band, double scale) {
         double off = Math.abs(actual - expected) / scale;
         if (off > band) {
             fails++;
@@ -262,6 +270,8 @@ public class DenominationCheck {
         out = System.out;
         quiet = new PrintStream(new OutputStream() { @Override public void write(int b) { } });
         Path root = TempDirs.create("denomcheck");
+
+        housingOrderUnits();
 
         /* ============ 1. THE UNIT ============ */
         out.println("--- what a reform does to the unit ---");
@@ -1275,6 +1285,153 @@ public class DenominationCheck {
     static int emptyHolding = 0;
     /** ...and the same, as it stood right after the reform. */
     static int emptyHeldAfterReform = -1;
+    /** HCT1: a last digit in nominal money cannot give a cell priority over its equivalent neighbours. */
+    // Historical adjacency-band edge: calls the actual model, never a grouping formula.
+    static HousingChoice.Demand bandEdgeDemand(String key,double count,int tier,double budget){
+        return new HousingChoice.Demand(key,count,1,0,false,tier,false,budget);
+    }
+    static HousingChoice.Offer bandEdgeOffer(String key,double count,double rent){
+        return new HousingChoice.Offer(new HousingInventory.Key(900,key),count,2,1,40,1,0,false,rent,0);
+    }
+    static HousingChoice.Result bandEdgeClear(java.util.List<HousingChoice.Demand> demands,java.util.List<HousingChoice.Offer> offers,int month){
+        return HousingChoice.clear(demands,offers,java.util.List.of(),month,false);
+    }
+    static double bandEdgeCount(HousingChoice.Result result,String cell,String home){
+        return result.leases().stream().filter(l->l.cell().equals(cell)&&(home==null||l.home().dwelling().equals(home))).mapToDouble(HousingChoice.Lease::households).sum();
+    }
+    static void housingOrderBandUnitEdges(){
+        double steps=FORMER_HOUSING_MONEY_GROUP_STEPS,a=1,b=1+2/steps;
+        double[] units={1,10,100,1000,1e6};
+        double[] budgetGap=new double[units.length],offerGap=new double[units.length];
+        boolean budgetsSafe=true,claimsKept=true,booksKept=true;
+        String budgetWitness="none",offerWitness="none";
+        for(int month=0;month<48;month++){
+            var baseBudget=bandEdgeClear(java.util.List.of(bandEdgeDemand("a",1,0,a),bandEdgeDemand("b",1,0,b),bandEdgeDemand("rival",1,1,2)),java.util.List.of(bandEdgeOffer("one-door",1,.5)),month);
+            var baseOffers=bandEdgeClear(java.util.List.of(bandEdgeDemand("buyer",1,0,2)),java.util.List.of(bandEdgeOffer("offer-a",1,a),bandEdgeOffer("offer-b",1,b)),month);
+            for(int k=0;k<units.length;k++){
+                double unit=units[k];
+                var da=bandEdgeDemand("a",1,0,a/unit);var db=bandEdgeDemand("b",1,0,b/unit);var rival=bandEdgeDemand("rival",1,1,2/unit);
+                var one=bandEdgeOffer("one-door",1,.5/unit);
+                budgetsSafe&=HousingChoice.affordable(da,one)&&HousingChoice.affordable(db,one)&&HousingChoice.affordable(rival,one);
+                var currentBudget=bandEdgeClear(java.util.List.of(da,db,rival),java.util.List.of(one),month);
+                for(String cell:java.util.List.of("a","b","rival")){
+                    double gap=Math.abs(bandEdgeCount(baseBudget,cell,null)-bandEdgeCount(currentBudget,cell,null));
+                    if(gap>budgetGap[k]){budgetGap[k]=gap;if(unit==1e6)budgetWitness="month="+month+" cell="+cell+" base="+bandEdgeCount(baseBudget,cell,null)+" scaled="+bandEdgeCount(currentBudget,cell,null);}
+                }
+                var oa=bandEdgeOffer("offer-a",1,a/unit);var ob=bandEdgeOffer("offer-b",1,b/unit);var buyer=bandEdgeDemand("buyer",1,0,2/unit);
+                budgetsSafe&=HousingChoice.affordable(buyer,oa)&&HousingChoice.affordable(buyer,ob);
+                // The near asks remain different hard budget cases at every unit.
+                budgetsSafe&=!HousingChoice.affordable(bandEdgeDemand("boundary",1,0,a/unit),ob);
+                var currentOffers=bandEdgeClear(java.util.List.of(buyer),java.util.List.of(oa,ob),month);
+                for(String home:java.util.List.of("offer-a","offer-b")){
+                    double gap=Math.abs(bandEdgeCount(baseOffers,"buyer",home)-bandEdgeCount(currentOffers,"buyer",home));
+                    if(gap>offerGap[k]){offerGap[k]=gap;if(unit==1e6)offerWitness="month="+month+" home="+home+" base="+bandEdgeCount(baseOffers,"buyer",home)+" scaled="+bandEdgeCount(currentOffers,"buyer",home);}
+                }
+                double claimCount=.25,claimBill=claimCount*a/unit;
+                var claimOffer=bandEdgeOffer("claimed",claimCount,a/unit);
+                var claim=new HousingChoice.Lease("incumbent",claimOffer.key(),claimCount,claimBill);
+                var kept=HousingChoice.clear(java.util.List.of(bandEdgeDemand("incumbent",claimCount,0,2/unit)),java.util.List.of(claimOffer),java.util.List.of(claim),month,false);
+                claimsKept&=kept.leases().stream().anyMatch(l->l.cell().equals("incumbent")
+                        &&Double.doubleToLongBits(l.households())==Double.doubleToLongBits(claimCount)
+                        &&Double.doubleToLongBits(l.bill())==Double.doubleToLongBits(claimBill));
+                booksKept&=Math.abs(currentBudget.leases().stream().mapToDouble(HousingChoice.Lease::households).sum()+currentBudget.unplaced()-3)<=1e-12;
+            }
+        }
+        out.println("REGRESSION former money-band steps="+(long)steps+" A="+a+" B="+b+" rotations=48");
+        for(int k=0;k<units.length;k++)out.println("unit="+units[k]+" maxBudgetServedGap="+budgetGap[k]+" maxPaidOfferGap="+offerGap[k]);
+        out.println("budget witness "+budgetWitness);out.println("paid-offer witness "+offerWitness);
+        double maxBudget=0,maxOffer=0;for(double gap:budgetGap)maxBudget=Math.max(maxBudget,gap);for(double gap:offerGap)maxOffer=Math.max(maxOffer,gap);
+        close("adjacent budget bands keep real served order at every money unit",maxBudget,0,1e-12);
+        close("adjacent paid-offer bands keep allocation at every money unit",maxOffer,0,1e-12);
+        assertTrue("unit-edge fixture preserves the adjacent hard budget boundary",budgetsSafe);
+        assertTrue("unit-edge fixture retains positive incumbent household and bill bits",claimsKept);
+        assertTrue("unit-edge fixture keeps normal source households accounted for",booksKept);
+    }
+
+
+    static void housingOrderUnits() {
+        out.println("--- housing's served order is independent of its money unit (HCT1) ---");
+        double budget = Double.valueOf("0x1.498ac9046ed03p-1");
+        double normalGap=0, emergencyGap=0, offerGap=0, billGap=0, unfitDemandGap=0, unfitOfferGap=0;
+        double boundaryBudgetGap=0,boundaryRentGap=0,boundaryRecurringGap=0;
+        for (double factor : new double[]{1,10,100,1000,1e6}) for (int month=0;month<24;month++) {
+            var demands = new java.util.ArrayList<HousingChoice.Demand>();
+            for (int i=0;i<3;i++) demands.add(new HousingChoice.Demand("family-"+i,1,2,0,false,0,false,
+                    (i==0?budget:Math.nextUp(budget))/factor));
+            demands.add(new HousingChoice.Demand("rival",3,2,0,false,1,false,2*budget/factor));
+            var home = new HousingChoice.Offer(new HousingInventory.Key(900,"normal"),3,2,1,40,1,0,false,budget/4/factor,0);
+            var normal = HousingChoice.clear(demands,java.util.List.of(home),java.util.List.of(),month,false);
+            double each = normal.leases().stream().filter(l->l.cell().equals("family-0")).mapToDouble(HousingChoice.Lease::count).sum();
+            for (int i=1;i<3;i++) {
+                String cell="family-"+i;
+                normalGap=Math.max(normalGap,Math.abs(each-normal.leases().stream().filter(l->l.cell().equals(cell)).mapToDouble(HousingChoice.Lease::count).sum()));
+            }
+            for (var l:normal.leases()) billGap=Math.max(billGap,Math.abs(l.bill()*factor-l.count()*budget/4));
+
+            // The adult first prefers the family door; the residual completion must move it to the compact door.
+            var emergency = HousingChoice.clear(java.util.List.of(
+                    new HousingChoice.Demand("adult",1,2,0,false,0,false,4*budget/factor),
+                    new HousingChoice.Demand("large-a",1,6,3,false,0,false,budget/factor),
+                    new HousingChoice.Demand("large-b",1,6,3,false,0,false,Math.nextUp(budget)/factor)),java.util.List.of(
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"compact"),1,2,0,32,1,0,false,budget/4/factor,0),
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"family"),1,4,2,70,1,0,false,budget/4/factor,0)),java.util.List.of(),month);
+            double a=emergency.leases().stream().filter(l->l.cell().equals("large-a")).mapToDouble(HousingChoice.Lease::count).sum();
+            double b=emergency.leases().stream().filter(l->l.cell().equals("large-b")).mapToDouble(HousingChoice.Lease::count).sum();
+            emergencyGap=Math.max(emergencyGap,Math.max(Math.abs(a-.5),Math.abs(b-.5)));
+
+            var offered = HousingChoice.clear(java.util.List.of(new HousingChoice.Demand("buyer",1,2,0,false,0,false,4*budget/factor)),java.util.List.of(
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"offer-a"),1,2,1,40,1,0,false,budget/factor,budget/2/factor),
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"offer-b"),1,2,1,40,1,0,false,Math.nextUp(budget)/factor,Math.nextUp(budget/2)/factor)),java.util.List.of(),month,false);
+            for (var l:offered.leases()) offerGap=Math.max(offerGap,Math.abs(l.count()-.5));
+            if(offered.leases().size()!=2)offerGap=1;
+
+            var children = HousingChoice.clear(java.util.List.of(
+                    new HousingChoice.Demand("child-a",1,3,1,false,0,false,Math.nextDown(budget)/factor),
+                    new HousingChoice.Demand("child-b",1,3,1,false,0,false,Math.nextUp(budget)/factor)),java.util.List.of(
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"family-room"),1,4,2,70,1,0,false,budget/2/factor,0),
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"unfit-studio"),1,1,0,20,1,0,false,budget/factor,0)),java.util.List.of(),month,false);
+            for(String cell:new String[]{"child-a","child-b"}) unfitDemandGap=Math.max(unfitDemandGap,Math.abs(
+                    children.leases().stream().filter(l->l.cell().equals(cell)).mapToDouble(HousingChoice.Lease::count).sum()-.5));
+            var studios = HousingChoice.clear(java.util.List.of(
+                    new HousingChoice.Demand("adult-buyer",1,1,0,false,0,false,2*budget/factor),
+                    new HousingChoice.Demand("unfit-family",1,3,1,false,0,false,budget/factor)),java.util.List.of(
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"studio-a"),1,1,0,20,1,0,false,Math.nextDown(budget)/factor,0),
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"studio-b"),1,1,0,20,1,0,false,Math.nextUp(budget)/factor,0)),java.util.List.of(),month,false);
+            for(String homeKey:new String[]{"studio-a","studio-b"}) unfitOfferGap=Math.max(unfitOfferGap,Math.abs(
+                    studios.leases().stream().filter(l->l.home().dwelling().equals(homeKey)).mapToDouble(HousingChoice.Lease::count).sum()-.5));
+
+            // Equal sums can lie on a grouping grid's boundary too; its origin cannot give either a priority.
+            double boundary=1+1.0/FORMER_HOUSING_MONEY_GROUP_STEPS;
+            var atBoundary=HousingChoice.clear(java.util.List.of(
+                    new HousingChoice.Demand("edge-a",1,1,0,false,0,false,Math.nextDown(boundary)/factor),
+                    new HousingChoice.Demand("edge-b",1,1,0,false,0,false,Math.nextUp(boundary)/factor),
+                    new HousingChoice.Demand("widest",1,8,2,false,1,false,2/factor)),java.util.List.of(
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"edge-home"),1,2,0,40,1,0,false,.25/factor,0)),java.util.List.of(),month,false);
+            for(String cell:new String[]{"edge-a","edge-b"})boundaryBudgetGap=Math.max(boundaryBudgetGap,Math.abs(
+                    atBoundary.leases().stream().filter(l->l.cell().equals(cell)).mapToDouble(HousingChoice.Lease::count).sum()-.5));
+            for(boolean recurring:new boolean[]{false,true}) {
+                double low=Math.nextDown(boundary)/factor,high=Math.nextUp(boundary)/factor;
+                var edgeOffers=HousingChoice.clear(java.util.List.of(new HousingChoice.Demand("edge-buyer",1,1,0,false,0,false,2/factor)),java.util.List.of(
+                        new HousingChoice.Offer(new HousingInventory.Key(900,"edge-offer-a"),1,2,0,40,1,0,false,recurring?0:low,recurring?low:0),
+                        new HousingChoice.Offer(new HousingInventory.Key(900,"edge-offer-b"),1,2,0,40,1,0,false,recurring?0:high,recurring?high:0)),java.util.List.of(),month,false);
+                for(String homeKey:new String[]{"edge-offer-a","edge-offer-b"}) {
+                    double gap=Math.abs(edgeOffers.leases().stream().filter(l->l.home().dwelling().equals(homeKey)).mapToDouble(HousingChoice.Lease::count).sum()-.5);
+                    if(recurring)boundaryRecurringGap=Math.max(boundaryRecurringGap,gap);else boundaryRentGap=Math.max(boundaryRentGap,gap);
+                }
+            }
+        }
+        close("equivalent budget sums share normal homes in every unit and month",normalGap,0,1e-12);
+        close("the completion pass shares emergency homes in every unit and month",emergencyGap,0,1e-12);
+        close("equivalent rents and recurring costs share offered homes in every unit",offerGap,0,1e-12);
+        close("grouping retains every actual lease's rent in its original unit",billGap,0,1e-12);
+        close("an incompatible ask cannot split equivalent child families",unfitDemandGap,0,1e-12);
+        close("an incompatible family's budget cannot split equivalent studios",unfitOfferGap,0,1e-12);
+        close("equivalent budget sums share homes across the money-key boundary",boundaryBudgetGap,0,1e-12);
+        close("equivalent rent sums share homes across the money-key boundary",boundaryRentGap,0,1e-12);
+        close("equivalent recurring sums share homes across the money-key boundary",boundaryRecurringGap,0,1e-12);
+        housingOrderBandUnitEdges();
+    }
+
     static int looks = 0, looksWithEmpty = 0, cellsFolded = 0;
 
     /** Both cities a month at a time, each scanned after every month. */

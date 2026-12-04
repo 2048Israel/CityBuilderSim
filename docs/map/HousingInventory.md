@@ -1,6 +1,6 @@
 # HousingInventory.java - 369 lines · 39 methods · 2 constants · model
 
-`ham/citybuildersim/HousingInventory.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HousingInventory.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > Aggregate housing titles, occupants and listings over the physical stacks.
 > WHY (RES2): listings and titles partition existing homes; neither creates
@@ -9,7 +9,7 @@
 
 **Uses:** [HousingRecipe](HousingRecipe.md) (17), [BuildingsStacks](BuildingsStacks.md) (10), [BuildingsTemplate](BuildingsTemplate.md) (1)
 
-**Used by (21):** [BuildCardCheck](BuildCardCheck.md), [BuildingManager](BuildingManager.md), [DataSave](DataSave.md), [EconomyManager](EconomyManager.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [HousingChoice](HousingChoice.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingInventoryCheck](HousingInventoryCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [InvestCheck](InvestCheck.md), [MonetaryCheck](MonetaryCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealEstate](RealEstate.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (22):** [BuildCardCheck](BuildCardCheck.md), [BuildingManager](BuildingManager.md), [DataSave](DataSave.md), [DenominationCheck](DenominationCheck.md), [EconomyManager](EconomyManager.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [HousingChoice](HousingChoice.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingInventoryCheck](HousingInventoryCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [InvestCheck](InvestCheck.md), [MonetaryCheck](MonetaryCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealEstate](RealEstate.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Enum constants
 
