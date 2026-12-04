@@ -161,6 +161,9 @@ final class PolicyScreen {
                 default: break;
             }
         }
+        // Promises' six pages are sub-pages of its one list now, under the names they had (Pensions, Out of work, Food, Health, Schools, Subsidies):
+        // each lands on its sub-page, the hub's doors ("Promises", "Food") and the old doors with them, and the area's own door on the list.
+        if (PROMISES.equals(area) && page != null && !java.util.Arrays.asList(POLICY_PROMISE_PAGES).contains(page)) return new String[] {PROMISES, PROMISES_HOME};
         return new String[] {area, page};
     }
 
@@ -183,9 +186,9 @@ final class PolicyScreen {
      */
     static final String FLOOR_PAGE = "The floor", LADDER_PAGE = "The ladder";
 
-    /** Whether the page open is drawn in the panel (UX23): Taxes, Wages' floor and Credit are; Money, Zoning and the ladder are old doors, and Promises and Research wait for their slices. */
+    /** Whether the page open is drawn in the panel (UX23): Taxes, Wages' floor, Credit and Promises are; Money, Zoning and the ladder are old doors, and Research waits for its slice. */
     boolean redrawn() {
-        return TAXES.equals(policyArea) || CREDIT.equals(policyArea) || WAGES.equals(policyArea) && !oldDoorPage();
+        return TAXES.equals(policyArea) || CREDIT.equals(policyArea) || PROMISES.equals(policyArea) || WAGES.equals(policyArea) && !oldDoorPage();
     }
 
     /** Whether the page open is an old door's (UX23), drawn in the wide sheet: Money's and Zoning's pages and Wages' ladder. Frame.policyPanel() asks it. */
@@ -205,7 +208,9 @@ final class PolicyScreen {
     /** Credit's page (UX23): the bank's rules, the central bank's rules for its holdings and the rules for lending to households, moved from Money's Bank rules page; a later slice redraws it. */
     static final String BANK_RULES_PAGE = "Bank rules";
     static final String[] POLICY_CREDIT_PAGES  = {BANK_RULES_PAGE};
-    static final String[] POLICY_PROMISE_PAGES = {"Pensions", "Out of work", "Food", "Health", "Schools", "Subsidies"};
+    /** Promises (UX23): the one page, Policy > Promises, a list by whom and the flow of its money; the six sub-pages are today's six pages, each opened from a row (or a node of the flow). */
+    static final String PROMISES_HOME = "Promises";
+    static final String[] POLICY_PROMISE_PAGES = {PROMISES_HOME, "Pensions", "Out of work", "Food", "Health", "Schools", "Subsidies"};
 
     /** Each page's icon on its tab, in the pages' order (the crane for the port dues, FR4). */
     static final String[] TAX_ICONS = {Icons.COIN, Icons.POPULATION, Icons.ofTax("fuel"), Icons.ofTax("port"), Icons.ofTax("gains")};
@@ -215,8 +220,8 @@ final class PolicyScreen {
     static final String[] MONEY_ICONS = {Icons.BANK, Icons.EXCHANGE, Icons.BANKNOTE};
     /** ...Credit's one page: the bank. */
     static final String[] CREDIT_ICONS = {Icons.BANK};
-    /** ...and the promises': the cane, the staff, food, health, education and the sector icon for the subsidies. */
-    static final String[] PROMISE_ICONS = {Icons.CANE, Icons.STAFF, Icons.FOOD, Icons.HEALTH, Icons.EDUCATION, Icons.SECTOR};
+    /** ...and the promises': the people for the list, the cane, the briefcase, food, health, the schoolhouse and the sector icon for the subsidies (the page's own list, then each row's). */
+    static final String[] PROMISE_ICONS = {Icons.POPULATION, Icons.CANE, Icons.STAFF, Icons.FOOD, Icons.HEALTH, Icons.EDUCATION, Icons.SECTOR};
 
     /** What the player has opened - a fold, a payer's own dial, the folded zero payers - by key, so a redraw on the clock leaves it open (Land's rule: kept while the game runs, not saved; the spec's D15). */
     final Set<String> openLines = new HashSet<>();
@@ -335,7 +340,8 @@ final class PolicyScreen {
                                 case "Out of work" -> outOfWorkPage(p);
                                 case "Food"        -> foodPage(p);
                                 case "Health"      -> healthPage(p);
-                                default            -> pensionPage(p);
+                                case "Pensions"    -> pensionPage(p);
+                                default            -> promisesPage(p);
                             }
                         }
                         default -> {
@@ -1326,7 +1332,7 @@ final class PolicyScreen {
             Month month = pensionerMonth();
             if (!Palette.GOOD.equals(month.tone())) {
                 boolean none = !(policy.pensionPerSenior() > 0);
-                boolean crisis = Palette.BAD_TEXT.equals(month.tone()) || none;
+                boolean crisis = pensionLevel() >= 2;
                 out.add(new Need(crisis ? Palette.BAD : Palette.WARN, Icons.CANE, people(em.getSeniors()),
                         none ? "seniors, no pension" : "seniors, a pension under a basket", month.says(), PROMISES,
                         "Pensions " + pct0(policy.getPensionReplacement()), new Door(PROMISES, "Pensions"), null, crisis));
@@ -6276,6 +6282,340 @@ final class PolicyScreen {
     }
 
     /* =====================================================================
+       PROMISES, redrawn for the panel (UX23, mockups 6 and 19)
+
+       ONE PAGE, Policy > Promises, with a switch drawn one way whether chosen or not: BY WHOM and THE MONEY. By whom is one list of
+       six rows - the hungry, the seniors, the out of work, the sectors, the sick, the students - WORST FIRST: each row its icon,
+       how they are doing (the figure and its line, coloured by the level of the alarm that already names it: whom() reads the
+       hub's own lines, CityNeeds.food, pensionerMonth, the jobless share, the borrowers shut out, the tuition no one can carry,
+       the care and school needs), the dial or pair that keeps the promise named with its value, and what it cost last month
+       (PromisesFlow's promise). A row opens its sub-page, today's page of that promise kept and made to fit the panel. Under the
+       list, what a payslip loses, the premiums each a door to its dial. The money is PromisesFlow's flow, last month's books,
+       drawn by ui.SankeyPane as a sector's and Trade's are, with the head it sums to and one line for the zeros it does not draw.
+       Every figure is a getter's or PromisesFlow's; the screen sums nothing.
+       ===================================================================== */
+
+    /** The switch's two views, and their icons. */
+    static final String BY_WHOM = "By whom", THE_MONEY = "The money";
+    static final String[] PROMISE_VIEWS = {BY_WHOM, THE_MONEY};
+    static final String[] PROMISE_VIEW_ICONS = {Icons.POPULATION, Icons.COIN};
+
+    /** The view the page shows: kept while the game runs, so the clock's redraw leaves it as the player chose it. */
+    String promisesView = BY_WHOM;
+
+    /** The key in a row's properties for the promise it is, in PromisesFlow's words (the bench reads the order drawn). */
+    static final String WHOM_OF = "policy.whom";
+
+    /**
+     * One row of the list by whom, worked out without drawing it (pure: the probe reads it as the page shows it): the promise's key and
+     * the sub-page it opens, its icon, the LEVEL of the alarm it is coloured by (2 red, 1 amber, 0 none), how they are doing - a figure,
+     * its words and a line - the dials that keep the promise (a label and its value each), and what it cost last month (PromisesFlow, thousands).
+     */
+    record Whom(String key, String page, String icon, int level, String figure, String says, String line, List<String[]> dials, double cost) { }
+
+    /** A level's colour: red 2, amber 1, the plain edge 0. */
+    static String whomTone(int level) { return level >= 2 ? Palette.BAD : level == 1 ? Palette.WARN : Palette.GOOD; }
+
+    /** The pension's level (pure): what the hub's needs() raises it at - 2 a crisis (going short, or no pension), 1 eating out of savings, 0 covered or no pensioner household. */
+    int pensionLevel() {
+        if (ui.game.getHouseholds().getRowHouseholds(HouseholdAccounts.RETIRED) < .5) return 0;
+        Month month = pensionerMonth();
+        if (Palette.GOOD.equals(month.tone())) return 0;
+        return Palette.BAD_TEXT.equals(month.tone()) || !(policy().pensionPerSenior() > 0) ? 2 : 1;
+    }
+
+    /** The worst level among the city's needs of these kinds (CityNeeds.measure, the lines the strip's circles and the drawer read). */
+    int needLevel(CityNeeds.Kind... kinds) {
+        int worst = 0;
+        for (CityNeeds.Need n : CityNeeds.measure(ui.game, CityNeeds.PLAIN)) {
+            for (CityNeeds.Kind k : kinds) if (n.kind() == k) worst = Math.max(worst, n.level());
+        }
+        return worst;
+    }
+
+    /** How many courses cost more than anybody can carry (the hub's own count: a burden at Education.MAX_BURDEN). */
+    int unaffordableCourses() {
+        Education schools = ui.game.getEducation();
+        int n = 0;
+        for (EducationType type : EducationType.values()) {
+            if (type == EducationType.NONE) continue;
+            if (PolicyPreview.schoolBurden(ui.game, type, schools.getTuitionScaleOf(type), schools.getTuitionSubsidy()) >= Education.MAX_BURDEN) n++;
+        }
+        return n;
+    }
+
+    /**
+     * The six rows, worst first (pure): by the level of the alarm each is coloured by, then by what it cost last month, the fixed order
+     * (the hungry, seniors, the out of work, the sectors, the sick, the students) breaking a tie.
+     */
+    List<Whom> whom() {
+        Game g = ui.game;
+        EconomyManager em = g.getEconomyManager();
+        TaxPolicy policy = em.getTaxPolicy();
+        PromisesFlow flow = PromisesFlow.of(g);
+        Education schools = g.getEducation();
+        Healthcare care = g.getHealthcare();
+        Unemployment u = g.getUnemployment();
+        HouseholdBalance bal = g.getHouseholdBalance();
+        List<Whom> out = new ArrayList<>();
+
+        // The hungry: the people who ate less than a basket, at CityNeeds.food's level.
+        Hunger hunger = hunger(g);
+        String unmeasured = CityNeeds.unmeasured(bal);
+        boolean hungry = hunger.rate() > 0;
+        out.add(new Whom(PromisesFlow.HUNGRY, PromisesFlow.FOOD_DOOR, Icons.FOOD, CityNeeds.food(g).level(),
+                hungry ? smallShare(hunger.rate()) : "Nobody", "ate less than a basket",
+                hungry ? smallShare(hunger.pricedOut()) + " cannot afford one · " + smallShare(hunger.shortOfStock()) + " met empty shelves"
+                        + (unmeasured.isEmpty() ? "" : " · " + unmeasured) : unmeasured,
+                List.<String[]>of(new String[] {"food help", pct0(policy.getFoodAssistance())}), flow.promise(PromisesFlow.HUNGRY).amount()));
+
+        // The seniors: the pension against a basket, at the level the hub raises it at.
+        int retired = HouseholdAccounts.RETIRED;
+        boolean seniors = em.getSeniors() >= .5, none = !(policy.pensionPerSenior() > 0);
+        int pension = pensionLevel();
+        out.add(new Whom(PromisesFlow.SENIORS, PromisesFlow.PENSIONS_DOOR, Icons.CANE, pension,
+                seniors ? people(em.getSeniors()) : "No",
+                !seniors ? "seniors live here yet" : none ? "seniors, no pension" : pension == 2 ? "seniors, going short"
+                        : pension == 1 ? "seniors, eating savings" : "seniors, covered",
+                g.getHouseholds().getRowHouseholds(retired) >= .5 ? "a pensioner household is left " + moneyFull(bal.getAfterFixed(retired))
+                        + " against a " + moneyFull(bal.getSubsistence(retired)) + " basket" : "no pensioner household yet",
+                List.of(new String[] {"pension", pct0(policy.getPensionReplacement())},
+                        new String[] {"contribution", pct2(policy.getContributionRate())}),
+                flow.promise(PromisesFlow.SENIORS).amount()));
+
+        // The out of work: the share out of work, at the jobs circle's own lines - without its "nobody spare", which is not about them.
+        double idle = g.getPopulationManager().getUnemployed();
+        double eiPaid = flow.promise(PromisesFlow.OUT_OF_WORK).amount();
+        int jobs = g.getPopulationManager().getUnemploymentRate() < CityNeeds.JOBLESS_SHORT ? 0 : CityNeeds.jobs(g).level();
+        out.add(new Whom(PromisesFlow.OUT_OF_WORK, PromisesFlow.OUT_OF_WORK_DOOR, Icons.BRIEFCASE, jobs,
+                idle >= .5 ? people(idle) : "Nobody", idle >= .5 ? "out of work" + (eiPaid > 0 ? "" : ", paid nothing") : "is out of work",
+                u.onEi() >= .5 ? people(u.onEi()) + " on EI, for up to 12 months · insured to " + moneyFull(insuredMaximum(u)) + " a month" : "nobody on EI",
+                List.of(new String[] {"EI", pct0(policy.getEiBenefitRate()) + " of a wage"},
+                        new String[] {"premium", pct2(policy.getEiPremiumRate())}), eiPaid));
+
+        // The sectors: the ones shut out of borrowing (the hub's red row), else the ones a subsidy keeps alive (its amber).
+        BusinessDebtManager credit = em.getBusinessDebtManager();
+        List<String> shut = new ArrayList<>();
+        for (String sector : Sectors.KEYS) {
+            if (credit.isBorrowingBlocked(sector)) {
+                String months = String.valueOf(credit.getBlockedMonths(sector));
+                shut.add(sector + " for " + months + (shut.isEmpty() ? " more month" + ("1".equals(months) ? "" : "s") : ""));
+            }
+        }
+        int kept = 0, all = 0;
+        for (Sector sector : g.getSectors().all()) {
+            all++;
+            if (g.isAutoSubsidised(sector)) kept++;
+        }
+        double paid = g.getTotalSubsidyPaid();
+        String held = kept + " of " + all + " protected · " + money(paid) + " paid last month";
+        out.add(new Whom(PromisesFlow.SECTORS, PromisesFlow.SUBSIDIES_DOOR, Icons.SECTOR, !shut.isEmpty() ? 2 : kept > 0 && paid > 0 ? 1 : 0,
+                !shut.isEmpty() ? String.valueOf(shut.size()) : kept > 0 ? String.valueOf(kept) : "No",
+                !shut.isEmpty() ? (shut.size() == 1 ? "sector cannot borrow" : "sectors cannot borrow")
+                        : kept > 0 ? (kept == 1 ? "sector is protected" : "sectors are protected") : "sector is protected",
+                shut.isEmpty() ? held : String.join(" · ", shut) + " · " + held,
+                List.<String[]>of(new String[] {"protected", kept + " of " + all}), flow.promise(PromisesFlow.SECTORS).amount()));
+
+        // The sick: who was priced out of care, at the care needs' level.
+        double priced = care.getPricedOutTotal();
+        out.add(new Whom(PromisesFlow.SICK, PromisesFlow.HEALTH_DOOR, Icons.HEALTH, needLevel(CityNeeds.Kind.CARE),
+                priced >= .5 ? people(priced) : "Nobody", "turned away at a clinic", coverWords(),
+                List.of(new String[] {"fees", times(policy.getHealthFeeScale())}, new String[] {"premium", pct2(policy.getHealthPremiumRate())}),
+                flow.promise(PromisesFlow.SICK).amount()));
+
+        // The students: the courses nobody can carry (the hub's red row), else the school needs' level.
+        double enrolled = schools.getTotalEnrolled();
+        int unaffordable = unaffordableCourses();
+        out.add(new Whom(PromisesFlow.STUDENTS, PromisesFlow.SCHOOLS_DOOR, Icons.SCHOOLHOUSE,
+                unaffordable > 0 ? 2 : needLevel(CityNeeds.Kind.BASIC_SCHOOLS, CityNeeds.Kind.HIGHER_SCHOOL),
+                enrolled >= .5 ? people(enrolled) : "Nobody", enrolled >= .5 ? "students enrolled" : "is enrolled yet",
+                unaffordable > 0 ? unaffordable + (unaffordable == 1 ? " course costs" : " courses cost") + " more than anybody can carry"
+                        : "the city pays " + pct0(schools.getTuitionSubsidy()) + " of tuition",
+                List.of(new String[] {"the city pays", pct0(schools.getTuitionSubsidy())}, new String[] {"price", times(policy.getTuitionScale())}),
+                flow.promise(PromisesFlow.STUDENTS).amount()));
+
+        out.sort(java.util.Comparator.comparingInt(Whom::level).reversed().thenComparing(java.util.Comparator.comparingDouble(Whom::cost).reversed()));
+        return out;
+    }
+
+    /** The page: the switch, and under it the list by whom with what a payslip loses, or the money as a flow. */
+    void promisesPage(VBox page) {
+        page.getChildren().add(Kept.scope("switch", () -> chipStrip(PROMISE_VIEWS, PROMISE_VIEW_ICONS, promisesView, Palette.SIZE_LABEL, this::chooseView)));
+        if (THE_MONEY.equals(promisesView)) {
+            page.getChildren().add(Kept.scope("money", this::promisesMoney));
+        } else {
+            page.getChildren().add(Kept.scope("whom", this::promisesWhom));
+            page.getChildren().add(Kept.scope("payslip", () -> payslipCard(policy())));
+        }
+    }
+
+    /** The switch pressed: the page, redrawn for the other view. */
+    void chooseView(String view) {
+        promisesView = view;
+        showPolicyMenu();
+    }
+
+    /** BY WHOM: the six rows, worst first, each a door to its sub-page. */
+    VBox promisesWhom() {
+        VBox box = Kept.column(Palette.GAP);
+        box.getChildren().add(Kept.scope("head", () -> sectionHead("WHO THE CITY LOOKS AFTER", null, quiet("worst first · a row opens its page"))));
+        for (Whom w : whom()) box.getChildren().add(Kept.scope("row:" + w.key(), () -> whomRow(w)));
+        return box;
+    }
+
+    /** One row: its icon in the level's colour, how they are doing, what it cost last month, and under them the dials that keep the promise; a card that is a door to the sub-page. */
+    VBox whomRow(Whom w) {
+        String tone = whomTone(w.level()), figureTone = w.level() >= 2 ? Palette.BAD : w.level() == 1 ? Palette.WARN : Palette.TEXT_HEAD;
+        Label figure = figure(w.figure(), Palette.SIZE_LEAD, figureTone);
+        Label says = words(w.says(), Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD);
+        HBox said = Kept.row(6, figure, says);
+        said.setAlignment(Pos.BASELINE_LEFT);
+        HBox.setHgrow(says, Priority.ALWAYS);
+        VBox how = Kept.column(2, said);
+        if (!w.line().isEmpty()) how.getChildren().add(Kept.scope("line", () -> muted(w.line())));
+        HBox.setHgrow(how, Priority.ALWAYS);
+        how.setMinWidth(0);
+        Label cost = figure(money(w.cost()), Palette.SIZE_LEAD, Palette.TEXT_HEAD);
+        Label books = words("last month's books", Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
+        books.setMinWidth(Region.USE_PREF_SIZE);
+        VBox costed = Kept.column(0, cost, books);
+        costed.setAlignment(Pos.TOP_RIGHT);
+        costed.setMinWidth(Region.USE_PREF_SIZE);
+        HBox top = Kept.row(10, Kept.scope("icon", () -> iconSquare(w.icon(), tone, 34, 18)), how, costed);
+        top.setAlignment(Pos.TOP_LEFT);
+        FlowPane dials = Kept.flow(16, 2);
+        for (String[] d : w.dials()) {
+            dials.getChildren().add(Kept.scope("dial:" + d[0], () -> {
+                HBox one = Kept.row(6, words(d[0], Palette.SIZE_CAPTION, Palette.TEXT_MUTED), figure(d[1], Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD));
+                one.setAlignment(Pos.BASELINE_LEFT);
+                return one;
+            }));
+        }
+        VBox row = door(cardBody(top, Kept.scope("dials", () -> {
+            VBox under = Kept.column(0, dials);
+            under.setStyle("-fx-padding: 0 0 0 44;");
+            return under;
+        })), cardStyle(w.level() == 0 ? Palette.EDGE : tone), () -> open(PROMISES, w.page()));
+        row.getProperties().put(WHOM_OF, w.key());
+        return row;
+    }
+
+    /** WHAT A PAYSLIP LOSES (moved here from Taxes' old Wage page): the wage tax and the three premiums on one bar, each a door - the premiums to their dials. */
+    VBox payslipCard(TaxPolicy live) {
+        String[] names = {"wage tax", "pension contribution", "EI premium", "health premium"};
+        double[] rates = {live.getWageTaxRate(), live.getContributionRate(), live.getEiPremiumRate(), live.getHealthPremiumRate()};
+        String[] colours = {Palette.RAMP_REST, Palette.MONEY, Palette.MONEY_LIGHT, Palette.MONEY_DARK};
+        Runnable[] doors = {() -> open(TAXES, "Wage"), () -> open(PROMISES, PromisesFlow.PENSIONS_DOOR),
+                () -> open(PROMISES, PromisesFlow.OUT_OF_WORK_DOOR), () -> open(PROMISES, PromisesFlow.HEALTH_DOOR)};
+        double total = live.payslipShare(null);
+        List<Segment> parts = new ArrayList<>();
+        for (int i = 0; i < names.length; i++) {
+            // A part under the least share is no stub: it is not drawn and its row says what it is.
+            if (rates[i] > 0 && rates[i] >= MIN_BAR_SHARE * total) parts.add(new Segment(rates[i], colours[i], false, null, null, names[i] + "\n" + pct2(rates[i]), null));
+        }
+        VBox card = card(cardHead(Icons.ofTax("wage"), Palette.MONEY, "WHAT A PAYSLIP LOSES", PAYSLIP_INFO,
+                figure(pct2(total), Palette.SIZE_LEAD, Palette.TEXT_HEAD)),
+                muted("of every wage, at the wage rate: the tax, and what each promise takes besides"));
+        if (!parts.isEmpty()) card.getChildren().add(Kept.scope("bar", () -> segmentBar(parts, 0, List.of(), 0, 12)));
+        for (int i = 0; i < names.length; i++) {
+            final int at = i;
+            card.getChildren().add(Kept.scope("slip:" + names[i], () -> {
+                Label chevron = figure("›", Palette.SIZE_LABEL + 1, Palette.ACCENT);
+                Region gap = Kept.region();
+                HBox.setHgrow(gap, Priority.ALWAYS);
+                HBox line = Kept.row(Palette.GAP, keySwatch(colours[at], names[at]), gap, figure(pct2(rates[at]), Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD), chevron);
+                line.setAlignment(Pos.CENTER_LEFT);
+                line.setStyle("-fx-padding: 3 0 3 0; -fx-cursor: hand;");
+                Kept.give(line.onMouseClickedProperty(), e -> doors[at].run());
+                return line;
+            }));
+        }
+        return card;
+    }
+
+    /** The payslip card's (i). */
+    static final String PAYSLIP_INFO = "What a full payslip loses at the wage rate: the wage tax, and the pension contribution, the EI premium and the health "
+            + "premium - the premiums are the promises' own funding, charged on the same payroll. A line opens where its rate is set.";
+
+    /** THE MONEY: the six promises' last month as one flow, under the head it sums to and over the zeros it does not draw. */
+    VBox promisesMoney() {
+        PromisesFlow flow = PromisesFlow.of(ui.game);
+        boolean narrow = ui.narrowNow();
+        VBox box = Kept.column(Palette.GAP);
+        PromisesFlow.Source treasury = flow.source(PromisesFlow.TREASURY);
+        box.getChildren().add(Kept.scope("head", () -> statRow(
+                Kept.scope("total", () -> stat("THE PROMISES, A MONTH", money(flow.total()), Palette.TEXT_HEAD, "paid out, the six together")),
+                Kept.scope("treasury", () -> stat("OUT OF THE TREASURY", money(flow.treasuryShare()), Palette.TEXT_HEAD, treasury == null ? "" : treasury.words())),
+                Kept.scope("raised", () -> stat("RAISED FOR THEM", money(flow.raised()), Palette.TEXT_HEAD, "care's fees, tuition and the premiums")))));
+        Sankey sankey = flow.sankey();
+        VBox card = card();
+        if (sankey.empty()) {
+            card.getChildren().add(Kept.scope("empty", () -> muted("Nothing was paid out for any promise last month.")));
+        } else {
+            card.getChildren().add(Kept.scope("sankey", () -> SankeyPane.of(sankey, narrow ? SankeyPane.PANEL : SankeyPane.WIDE, 340, this::promiseDoor)));
+        }
+        if (!flow.zeros().isEmpty()) {
+            card.getChildren().add(Kept.scope("zeros", () -> {
+                FlowPane line = Kept.flow(8, 6);
+                line.setAlignment(Pos.CENTER_LEFT);
+                line.getChildren().add(Kept.scope("lead", () -> words("At $0, so not drawn:", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+                for (PromisesFlow.Zero z : flow.zeros()) {
+                    line.getChildren().add(Kept.scope("zero:" + z.key(), () -> doorPill(z.label() + " · " + z.words(), zeroIcon(z.key()), Palette.MONEY,
+                            () -> promiseDoor(z.door()))));
+                }
+                return line;
+            }));
+        }
+        box.getChildren().add(card);
+        if (flow.pastCost() > 0) {
+            box.getChildren().add(Kept.scope("past", () -> words("The premiums, fees and tuition raised " + money(flow.pastCost())
+                    + " past what their promises cost: the treasury's revenue, outside the flow.", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+        }
+        box.getChildren().add(Kept.scope("foot", () -> noteLine("A band's width is its dollars, last month's.", MONEY_FLOW_INFO
+                + (flow.tuitionWaived() > 0 ? " The city waived " + money(flow.tuitionWaived()) + " more of tuition: forgone, not paid out, and outside the flow." : ""),
+                narrow ? 470 : 1100)));
+        return box;
+    }
+
+    /** The flow's (i). */
+    static final String MONEY_FLOW_INFO = "Left, where the money for each promise came from: the treasury's general revenue, care's fees, tuition and the premiums. "
+            + "Right, the six promises, each with whom it reached. A band is what that source paid that promise in the last month's books, "
+            + "the getters the six pages print; the six together are the head. A promise opens its page, the treasury opens Finances.";
+
+    /** A promise or source's icon, for a zero's pill. */
+    static String zeroIcon(String key) {
+        return switch (key) {
+            case PromisesFlow.SENIORS -> Icons.CANE;
+            case PromisesFlow.OUT_OF_WORK -> Icons.BRIEFCASE;
+            case PromisesFlow.HUNGRY -> Icons.FOOD;
+            case PromisesFlow.SICK, PromisesFlow.FEES -> Icons.HEALTH;
+            case PromisesFlow.STUDENTS, PromisesFlow.TUITION -> Icons.SCHOOLHOUSE;
+            case PromisesFlow.SECTORS -> Icons.SECTOR;
+            default -> Icons.COIN;
+        };
+    }
+
+    /** A node's or a zero's door: a promise's sub-page, or Finances for the treasury (PromisesFlow's own door names). */
+    void promiseDoor(String door) {
+        if (PromisesFlow.TREASURY_DOOR.equals(door)) ui.financesScreen.open(null, null, null);
+        else open(PROMISES, door);
+    }
+
+    /** Cards side by side in the wide sheet, one column in the panel (UX23): a card in the panel is as wide as the page. */
+    Node side(Node... cards) {
+        if (!ui.narrowNow()) return row(cards);
+        VBox column = Kept.column(TILE_GAP);
+        for (Node c : cards) if (c != null) column.getChildren().add(c);
+        return column;
+    }
+
+    /** A section's head with its quiet words at the right in the wide sheet, and under it, wrapped, in the panel (a line of words that is never cut has no room beside a title there). */
+    Node quietHead(String title, String info, String quiet) {
+        if (!ui.narrowNow()) return sectionHead(title, info, quiet(quiet));
+        return Kept.column(2, sectionHead(title, info, null), muted(quiet));
+    }
+
+    /* =====================================================================
        PROMISES - the pension
 
        THE TWO HALVES DELIBERATELY DO NOT BALANCE, and that is the screen.
@@ -6370,8 +6710,8 @@ final class PolicyScreen {
             household = Kept.scope("noHousehold", () -> card(cardHead(Icons.HOMES, Palette.MONEY, "A PENSIONER HOUSEHOLD", null, null),
                     muted("No pensioner household in the city this month.")));
         }
-        page.getChildren().add(row(cover, household));
-        page.getChildren().add(row(Kept.scope("contribution", () -> contributionCard(em, policy)),
+        page.getChildren().add(side(cover, household));
+        page.getChildren().add(side(Kept.scope("contribution", () -> contributionCard(em, policy)),
                 Kept.scope("pension", () -> pensionDialCard(em, policy, bal))));
     }
 
@@ -6520,17 +6860,17 @@ final class PolicyScreen {
 
         VBox cover = Kept.scope("cover", () -> card(cardHead(Icons.STAFF, Palette.MONEY, "THE EI COVER", EI_INFO, null),
                 figure(paid > 0 ? "premiums cover " + pct0(em.getEiCoverage()) : "nobody drew EI", Palette.SIZE_LEAD, Palette.TEXT_HEAD),
-                bulletBar(collected, paid, Palette.MONEY, 0, "premiums " + money(collected) + " against EI paid "
+                bulletBar(collected, paid, Palette.MONEY, 0, "last month's books: premiums " + money(collected) + " against EI paid "
                         + money(paid) + " (the tick)"),
                 cardLine(people(u.onEi()) + " on EI", "12 months a claim", null),
                 cardLine(u.getInsuredCap() > 0 ? "Insured to" : "Insured to, at today's unskilled wage", moneyFull(insuredMaximum(u)) + " a month", null),
-                cardLine("EI past its premiums, a month", money(p.eiPastPremiums()), null),
+                cardLine("EI past its premiums, last month", money(p.eiPastPremiums()), null),
                 cardLine("Grants to " + people(students) + " students", money(p.grants()), null),
                 doorPill("A student is granted " + grantWords(policy.getGrantBasis(), policy.getGrantAmount(),
                         ui.game.getExpectations().getExpectedLevel()) + " · Schools",
                         Icons.EDUCATION, Palette.MONEY, () -> open(PROMISES, "Schools"))));
         page.getChildren().add(cover);
-        page.getChildren().add(row(Kept.scope("eiPremium", () -> eiPremiumCard(em, policy)), Kept.scope("eiBenefit", () -> eiBenefitCard(em, policy, u))));
+        page.getChildren().add(side(Kept.scope("eiPremium", () -> eiPremiumCard(em, policy)), Kept.scope("eiBenefit", () -> eiBenefitCard(em, policy, u))));
         // Food assistance has its own tab since 0.7.45 (the UI spec's D6): a door to it stays here.
         page.getChildren().add(doorPill("Food assistance " + pct0(policy.getFoodAssistance()) + " · Promises › Food",
                 Icons.FOOD, Palette.MONEY, () -> open(PROMISES, "Food")));
@@ -6550,10 +6890,47 @@ final class PolicyScreen {
 
     void foodPage(VBox page) {
         TaxPolicy policy = policy();
-        page.getChildren().add(Kept.scope("without", () -> Pieces.whoGoesWithout(ui.game,
-                () -> ui.sectorScreen.openSectorBooks(ui.game.getSectors().retail(), "Operations"))));
+        Runnable shops = () -> ui.sectorScreen.openSectorBooks(ui.game.getSectors().retail(), "Operations");
+        page.getChildren().add(Kept.scope("without", () -> ui.narrowNow() ? whoGoesWithoutIn(shops) : Pieces.whoGoesWithout(ui.game, shops)));
         page.getChildren().add(Kept.scope("assistance", () -> foodAssistanceCard(policy)));
         page.getChildren().add(Kept.scope("who", this::whoWouldGetIt));
+    }
+
+    /** WHO GOES WITHOUT in the panel (UX23): Pieces.whoGoesWithout's card with its figure wrapped, since "under 0.01% of the people measured ate less than a basket" is wider than the panel. */
+    VBox whoGoesWithoutIn(Runnable shops) {
+        Hunger h = hunger(ui.game);
+        List<Segment> halves = List.of(
+                new Segment(h.pricedOut(), Palette.PEOPLE, false, null, null, h.pricedOutWords(), null),
+                new Segment(h.shortOfStock(), Palette.PEOPLE_LIGHT, false, null, null, h.shortWords(), null));
+        FlowPane key = flowOf(14, 4,
+                keySwatch(Palette.PEOPLE, h.pricedOutWords(), false, Palette.SIZE_LABEL),
+                keySwatch(Palette.PEOPLE_LIGHT, h.shortWords(), false, Palette.SIZE_LABEL));
+        Label figure = figure(h.figure(), Palette.SIZE_LEAD, Palette.TEXT_HEAD);
+        figure.setWrapText(true);
+        figure.setMinWidth(0);
+        VBox c = card(cardHead(Icons.FOOD, Palette.PEOPLE, "WHO GOES WITHOUT", h.info(), null), figure,
+                segmentBar(halves, 1, List.of(), 0, 12), key, words(h.sentence(), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
+        if (h.shortLarger() && shops != null) {
+            c.getChildren().add(Kept.scope("shops", () -> doorPill("The shops · Sectors › Retail", Icons.SHOPS, Palette.BUSINESS, shops)));
+        }
+        return c;
+    }
+
+    /** WHO WOULD GET IT's rows in the panel: a row a household kind, its name and the baskets it got, a bar of them, and who is in it under. */
+    VBox aidList(List<AidRow> rows) {
+        VBox list = Kept.column(8);
+        for (AidRow r : rows) {
+            list.getChildren().add(Kept.scope("aid:" + r.row(), () -> {
+                Label name = words(r.name(), Palette.SIZE_LABEL + 1, Palette.TEXT_BODY);
+                HBox.setHgrow(name, Priority.ALWAYS);
+                name.setMaxWidth(Double.MAX_VALUE);
+                HBox top = Kept.row(8, iconSquare(Icons.FOOD, Palette.PEOPLE, 24, 13), name, words(r.gotWords(), Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+                top.setAlignment(Pos.CENTER_LEFT);
+                return Kept.column(3, top, segmentBar(List.of(new Segment(Math.max(0, Math.min(1, r.got())), Palette.PEOPLE, false, null, null,
+                        r.name() + ": " + r.gotWords(), null)), 1, List.of(), 0, 8), muted(r.figures()));
+            }));
+        }
+        return list;
     }
 
     /** The dial card's status (pure: the probe reads it): who a voucher would go to at the last sale's price. */
@@ -6646,7 +7023,7 @@ final class PolicyScreen {
             ranked.add(new RankRow("aid:" + r.row(), Icons.FOOD, r.name(), r.got(), Palette.PEOPLE,
                     List.of(r.gotWords(), r.figures()), r.name() + ": " + r.gotWords() + (r.gotWords().startsWith("got") ? " needed" : ""), null, null, null, null));
         }
-        c.getChildren().add(Kept.scope("ranked", () -> rankBars(ranked, 1, new double[] {150, 300}, 0, openLines, this::showPolicyMenu)));
+        c.getChildren().add(Kept.scope("ranked", () -> ui.narrowNow() ? aidList(rows) : rankBars(ranked, 1, new double[] {150, 300}, 0, openLines, this::showPolicyMenu)));
         return c;
     }
 
@@ -6681,13 +7058,24 @@ final class PolicyScreen {
         DoubleFunction<List<Effect>> effects = eiBenefitEffects(policy);
         String status = "Of the wage a claimant lost, up to the insured maximum of " + moneyFull(insuredMaximum(u)) + " a month"
                 + (u.getInsuredCap() > 0 ? "." : " at today's unskilled wage.");
+        String now = eiNow(u, benefit);
         return dialCard(new DialCard(Icons.STAFF, Palette.MONEY, "WHAT EI REPLACES",
                 status + " The bill is struck on the claimants as they stand - every cohort's insured wage, capped, at the "
                 + "rate - which is what the treasury pays at the top of next month.",
                 pct0(benefit) + " of the wage they lost, for twelve months", status, null, ladder, want, effects,
-                claimantsBasis(u), claimantsBasis(u) + " " + CAVEAT,
+                now, now + " " + EI_NOW_INFO + " " + CAVEAT,
                 applyFoot("eiBenefit", "Set EI to " + pct0(want), () -> policy.setEiBenefitRate(want))), 380, true);
     }
+
+    /** What the EI dial's figure is, and the cover's is not (UX23, Checks to settle 6): the claimants as they stand times today's cheque, where the cover and the Promises list print last month's books. */
+    String eiNow(Unemployment u, double benefit) {
+        if (u.onEi() < .5) return claimantsBasis(u);
+        return "now: " + people(u.onEi()) + " claimants at " + moneyFull(u.benefitPerClaimantAt(benefit)) + " - " + amount(u.benefitsAt(benefit)) + " a month";
+    }
+
+    /** The EI dial's "now", said whole: against the books the cover and the list print. */
+    static final String EI_NOW_INFO = "That is today's claimants at today's cheque, what the treasury pays at the top of next month; the cover above and the "
+            + "Promises list say last month's books, what was paid.";
 
     /** The EI benefit's effects at any value of its thumb (pure: the probe reads them). */
     DoubleFunction<List<Effect>> eiBenefitEffects(TaxPolicy policy) {
@@ -6781,13 +7169,7 @@ final class PolicyScreen {
         cornerChip.setAlignment(Pos.CENTER_LEFT);
         FlowPane key = Kept.flow(16, 4);
         for (Slice s : parts) key.getChildren().add(Kept.scope("slice:" + s.name(), () -> keySwatch(s.colour(), s.name() + " " + money(s.amount()))));
-        page.getChildren().add(Kept.scope("pays", () -> card(cardHead(Icons.HEALTH, Palette.MONEY, "WHO PAYS FOR CARE", whole, cornerChip),
-                figure(money(gross) + " a month", Palette.SIZE_LEAD, Palette.TEXT_HEAD),
-                muted("what the clinics' staff and buildings cost this month"),
-                sliceBar(parts), key,
-                cardLine("The treasury's share", cost(treasury), null),
-                noteLine(coverWords(), whole, 1100))));
-
+        // The outcome first (UX23): who was turned away, then who pays for care.
         page.getChildren().add(sectionHead("WHO WAS TURNED AWAY AT THE DOOR", turnedAwayInfo(), quiet(
                 care.getPricedOutTotal() > 0 ? people(care.getPricedOutTotal()) + " priced out of care this month"
                         : "nobody priced out this month")));
@@ -6799,8 +7181,14 @@ final class PolicyScreen {
                     muted(out > 0 ? String.format("priced out - coverage cut to %.0f%% of what the beds could do",
                             care.getAffordability(kind) * 100) : "nobody priced out"))));
         }
-        page.getChildren().add(row(cells.toArray(new Node[0])));
-        page.getChildren().add(row(Kept.scope("fee", () -> feeCard(care, policy)),
+        page.getChildren().add(side(cells.toArray(new Node[0])));
+        page.getChildren().add(Kept.scope("pays", () -> card(cardHead(Icons.HEALTH, Palette.MONEY, "WHO PAYS FOR CARE", whole, cornerChip),
+                figure(money(gross) + " a month", Palette.SIZE_LEAD, Palette.TEXT_HEAD),
+                muted("what the clinics' staff and buildings cost this month"),
+                sliceBar(parts), key,
+                cardLine("The treasury's share", cost(treasury), null),
+                noteLine(coverWords(), whole, ui.narrowNow() ? 470 : 1100))));
+        page.getChildren().add(side(Kept.scope("fee", () -> feeCard(care, policy)),
                 Kept.scope("premium", () -> healthPremiumCard(em, care, policy))));
     }
 
@@ -7043,26 +7431,28 @@ final class PolicyScreen {
 
         // Kept (KP6): every card is a scope of its own; the banner comes and goes.
         if (!anyStanding) {
-            page.getChildren().add(Kept.scope("noSchool", () -> {
+            page.getChildren().add(Kept.<Node>scope("noSchool", () -> {
                 HBox banner = statusBanner("No school yet", Palette.TEXT_LABEL,
                         foundingOnly ? "The city has built no school of its own yet. The dials set the price, the share and the grant of the founding schools' places, "
                                 + "and of the first it builds."
                                 : "No school is standing yet. The dials still set the price, the share and the grant for the first one.",
                         Icons.EDUCATION);
-                banner.getChildren().add(doorPill("Build · Education", Icons.BUILD, Palette.BUILDING,
-                        () -> ui.buildScreen.openCategory(BuildAdvice.EDUCATION)));
+                HBox build = doorPill("Build · Education", Icons.BUILD, Palette.BUILDING, () -> ui.buildScreen.openCategory(BuildAdvice.EDUCATION));
+                // In the panel the door stands under the banner: beside its words there is no room for it.
+                if (ui.narrowNow()) return Kept.column(6, banner, build);
+                banner.getChildren().add(build);
                 return banner;
             }));
         }
 
-        page.getChildren().add(sectionHead("WHO CAN AFFORD A PLACE", BURDEN_INFO,
-                quiet("a place's fee after the city's share, against a month's wage · click a row for its price")));
+        page.getChildren().add(quietHead("WHO CAN AFFORD A PLACE", BURDEN_INFO,
+                "a place's fee after the city's share, against a month's wage · click a row for its price"));
         page.getChildren().add(Kept.scope("burden", () -> burdenRows(schools, policy, places)));
 
-        page.getChildren().add(row(Kept.scope("share", () -> shareCard(shareLever, schools, policy)),
+        page.getChildren().add(side(Kept.scope("share", () -> shareCard(shareLever, schools, policy)),
                 Kept.scope("month", () -> schoolsMonthCard(schools)),
                 Kept.scope(EVERY_SCHOOL, () -> everySchoolCard(everySchool, policy))));
-        page.getChildren().add(row(Kept.scope("grant", () -> grantCard(policy)), Kept.scope("loan", () -> loanCard(loanLever, policy))));
+        page.getChildren().add(side(Kept.scope("grant", () -> grantCard(policy)), Kept.scope("loan", () -> loanCard(loanLever, policy))));
     }
 
     /** The nine kinds a school can be, in EducationType order: everything bar NONE (TaxPolicy's own list, which it keeps to itself). */
@@ -7155,9 +7545,29 @@ final class PolicyScreen {
         status.setPrefWidth(190);
         status.setMinWidth(140);
         status.setMaxWidth(190);
-        HBox row = Kept.row(10, lead, bars, figure, status);
+        HBox row;
+        if (ui.narrowNow()) {
+            // In the panel a course is three lines: its name and its figure, its bar, and who is in it.
+            lead.setPrefWidth(Region.USE_COMPUTED_SIZE);
+            lead.setMinWidth(0);
+            lead.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(lead, Priority.ALWAYS);
+            figure.setPrefWidth(Region.USE_COMPUTED_SIZE);
+            figure.setMinWidth(110);
+            status.setPrefWidth(Region.USE_COMPUTED_SIZE);
+            status.setMinWidth(0);
+            status.setMaxWidth(Double.MAX_VALUE);
+            HBox top = Kept.row(10, lead, figure);
+            top.setAlignment(Pos.CENTER_LEFT);
+            VBox stack = Kept.column(3, top, bars, status);
+            HBox.setHgrow(stack, Priority.ALWAYS);
+            stack.setMinWidth(0);
+            row = Kept.row(10, stack);
+        } else {
+            row = Kept.row(10, lead, bars, figure, status);
+            row.setMinHeight(40);
+        }
         row.setAlignment(Pos.CENTER_LEFT);
-        row.setMinHeight(40);
         String rest = "-fx-padding: 4 6 4 6; -fx-background-radius: 6; -fx-cursor: hand;"
                 + " -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 0 0 1 0;";
         // Kept (KP6): the look the pointer calls for is chosen from isHover() where it is set.
@@ -7441,19 +7851,70 @@ final class PolicyScreen {
 
     void subsidyPage(VBox page) {
         BusinessDebtManager credit = ui.game.getEconomyManager().getBusinessDebtManager();
-        page.getChildren().add(sectionHead("WHAT THE CITY WILL NOT LET FAIL", SUBSIDY_INFO,
-                quiet("paid last month " + money(ui.game.getTotalSubsidyPaid()) + " · a toggle applies at once")));
-        page.getChildren().add(noteLine(firstWords(SUBSIDY_INFO), SUBSIDY_INFO, 1100));
-        page.getChildren().add(sectorGrid(5, sector -> {
-            boolean on = ui.game.isAutoSubsidised(sector);
-            double paid = ui.game.getSubsidyPaid(sector);
-            return subsidyCard(sector, on, on ? (paid > 0 ? "protected · " + money(paid) + " paid last month"
-                                                          : "protected, and it did not need it last month")
-                                              : "not protected", credit.isBorrowingBlocked(sector.key()), () -> {
-                ui.game.setAutoSubsidised(sector, !ui.game.isAutoSubsidised(sector));
-                showPolicyMenu();
-            });
-        }));
+        boolean narrow = ui.narrowNow();
+        // The outcome first (UX23): how many are protected, what it cost, who is shut out of borrowing.
+        page.getChildren().add(Kept.scope("outcome", () -> subsidyOutcome(credit)));
+        page.getChildren().add(quietHead("WHAT THE CITY WILL NOT LET FAIL", SUBSIDY_INFO,
+                "paid last month " + money(ui.game.getTotalSubsidyPaid()) + " · a toggle applies at once"));
+        page.getChildren().add(noteLine(firstWords(SUBSIDY_INFO), SUBSIDY_INFO, narrow ? 470 : 1100));
+        if (!narrow) {
+            page.getChildren().add(sectorGrid(5, sector -> subsidyCard(sector, ui.game.isAutoSubsidised(sector), subsidyStatus(sector),
+                    credit.isBorrowingBlocked(sector.key()), () -> toggleSubsidy(sector))));
+            return;
+        }
+        // In the panel a table, a row a sector: its name, whether it is protected and what it was paid last month, its toggle.
+        VBox list = card();
+        list.setSpacing(4);
+        for (Sector sector : ui.game.getSectors().all()) {
+            list.getChildren().add(Kept.scope("sector:" + sector.key(), () -> subsidyRow(sector, ui.game.isAutoSubsidised(sector), subsidyStatus(sector),
+                    credit.isBorrowingBlocked(sector.key()))));
+        }
+        page.getChildren().add(list);
+    }
+
+    /** What a sector's subsidy says of it: protected or not, and what it was paid last month. */
+    String subsidyStatus(Sector sector) {
+        boolean on = ui.game.isAutoSubsidised(sector);
+        double paid = ui.game.getSubsidyPaid(sector);
+        return on ? (paid > 0 ? "protected · " + money(paid) + " paid last month" : "protected, and it did not need it last month") : "not protected";
+    }
+
+    /** A sector's toggle, which applies at once. */
+    void toggleSubsidy(Sector sector) {
+        ui.game.setAutoSubsidised(sector, !ui.game.isAutoSubsidised(sector));
+        showPolicyMenu();
+    }
+
+    /** The subsidies' outcome: how many of the sectors are protected, what the treasury paid last month, and how many cannot borrow. */
+    HBox subsidyOutcome(BusinessDebtManager credit) {
+        int kept = 0, all = 0, shut = 0;
+        for (Sector sector : ui.game.getSectors().all()) {
+            all++;
+            if (ui.game.isAutoSubsidised(sector)) kept++;
+            if (credit.isBorrowingBlocked(sector.key())) shut++;
+        }
+        final int protectedNow = kept, total = all, blocked = shut;
+        return statRow(
+                Kept.scope("kept", () -> stat("PROTECTED", protectedNow + " of " + total, Palette.TEXT_HEAD, "sectors topped up to break-even")),
+                Kept.scope("paid", () -> stat("PAID LAST MONTH", money(ui.game.getTotalSubsidyPaid()), Palette.TEXT_HEAD, "out of the treasury")),
+                Kept.scope("shut", () -> stat("CANNOT BORROW", String.valueOf(blocked), blocked > 0 ? Palette.BAD : Palette.TEXT_HEAD,
+                        blocked > 0 ? "shut out of credit" : "none shut out")));
+    }
+
+    /** A sector's row in the panel: its icon and name, its status under it, what it was paid last month at the right, the lockout's tag, and its toggle. */
+    HBox subsidyRow(Sector sector, boolean on, String status, boolean blocked) {
+        double paid = ui.game.getSubsidyPaid(sector);
+        Label name = words(sector.label(), Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD);
+        VBox named = Kept.column(1, name, words(status, Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        named.setMinWidth(0);
+        HBox.setHgrow(named, Priority.ALWAYS);
+        HBox row = Kept.row(8, Kept.scope("icon", () -> iconSquare(Icons.ofSector(sector), Palette.BUSINESS, 24, 13)), named);
+        if (blocked) row.getChildren().add(Kept.scope("blocked", () -> tag("cannot borrow", Palette.BAD)));
+        if (paid > 0) row.getChildren().add(Kept.scope("paid", () -> figure(money(paid), Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD)));
+        row.getChildren().add(Kept.scope("toggle", () -> actionButton(Icons.SECTOR, Palette.MONEY, ACTION_INLINE,
+                new Press(Look.CHOOSE, on ? "Stop protecting" : "Protect it", null), () -> toggleSubsidy(sector))));
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
     }
 
     /** The same cards on the opening policies (FO2): a toggle is staged, for Start to set, where the page's applies at once. */

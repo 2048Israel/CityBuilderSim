@@ -893,6 +893,14 @@ public class Education {
 
     public double getCoverage(EducationType type) { return coverage[type.ordinal()]; }
     public double getEnrolled(EducationType type) { return enrolled[type.ordinal()]; }
+
+    /** Everyone enrolled, every course together (UX23: Policy › Promises' students row reads it, so no screen sums the courses itself). Read-only. */
+    public double getTotalEnrolled() {
+        double n = 0;
+        for (EducationType type : EducationType.values()) if (type != EducationType.NONE) n += enrolled[type.ordinal()];
+        return n;
+    }
+
     public double getTuitionSubsidy() { return tuitionSubsidy; }
 
     public void setTuitionSubsidy(double value) {

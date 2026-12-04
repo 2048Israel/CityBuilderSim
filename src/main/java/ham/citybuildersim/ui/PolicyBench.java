@@ -453,6 +453,88 @@ public final class PolicyBench {
         });
     }
 
+    /* ----- Promises (UX23): the list by whom and the flow, as the page draws them ----- */
+
+    /** One row of the list by whom as the screen's pure whom() says it: the key, the sub-page, the icon, the alarm level it is coloured by, its words, its dials and its cost last month. */
+    public record WhomView(String key, String page, String icon, int level, String figure, String says, String line, List<String[]> dials, double cost) { }
+
+    /** The six rows as the screen works them out, worst first. */
+    public List<WhomView> whom() throws Exception {
+        return FollowBench.fx(() -> {
+            List<WhomView> out = new ArrayList<>();
+            for (PolicyScreen.Whom w : frame.ui.policyScreen.whom()) out.add(new WhomView(w.key(), w.page(), w.icon(), w.level(), w.figure(), w.says(), w.line(), w.dials(), w.cost()));
+            return out;
+        });
+    }
+
+    /** The keys of the rows on the page, top to bottom: the order they are drawn in. */
+    public List<String> whomDrawn() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                Object key = n.getProperties().get(PolicyScreen.WHOM_OF);
+                if (key != null && PagePictures.shown(n)) out.add((String) key);
+            });
+            return out;
+        });
+    }
+
+    /** Every word on one row of the list, in order. */
+    public List<String> rowWords(String key) throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (out.isEmpty() && key.equals(n.getProperties().get(PolicyScreen.WHOM_OF)) && PagePictures.shown(n)) out.addAll(labelsOf(n));
+            });
+            return out;
+        });
+    }
+
+    /** The row of this key pressed, as a player's hand presses it: the card is the door. */
+    public void pressRow(String key) throws Exception {
+        act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (at[0] == null && key.equals(n.getProperties().get(PolicyScreen.WHOM_OF)) && PagePictures.shown(n)) at[0] = n;
+            });
+            if (at[0] == null) throw new IllegalArgumentException("no row " + key + " on the page");
+            FrameBench.click(at[0]);
+        });
+    }
+
+    /** The view the switch shows. */
+    public String promisesView() throws Exception { return FollowBench.fx(() -> frame.ui.policyScreen.promisesView); }
+
+    /** What the Sankey on the page holds: the keys of its nodes, the keys of those drawn as a box, the keys of its doors and the doors. */
+    public record FlowView(List<String> nodes, List<String> boxes, java.util.Map<String, String> doors, int ribbons) { }
+
+    /** The flow drawn on the page, or null when there is none (the switch on By whom, or a month with nothing paid). */
+    public FlowView flow() throws Exception {
+        return FollowBench.fx(() -> {
+            SankeyPane[] at = {null};
+            FrameBench.walk(frame.ui.frame.sheet, n -> { if (at[0] == null && n instanceof SankeyPane p && PagePictures.shown(p)) at[0] = p; });
+            if (at[0] == null) return null;
+            List<String> nodes = new ArrayList<>(), boxes = new ArrayList<>();
+            java.util.Map<String, String> doors = new java.util.LinkedHashMap<>();
+            for (ham.citybuildersim.Sankey.Node n : at[0].sankey().nodes()) {
+                nodes.add(n.key());
+                doors.put(n.key(), n.door());
+                if (at[0].boxNode(n.key()) != null) boxes.add(n.key());
+            }
+            return new FlowView(nodes, boxes, doors, at[0].laidOut() == null ? 0 : at[0].laidOut().ribbons().size());
+        });
+    }
+
+    /** A node of the flow clicked once, as the pointer would: its door opens. */
+    public void pressNode(String key) throws Exception {
+        act(() -> {
+            SankeyPane[] at = {null};
+            FrameBench.walk(frame.ui.frame.sheet, n -> { if (at[0] == null && n instanceof SankeyPane p && PagePictures.shown(p)) at[0] = p; });
+            if (at[0] == null) throw new IllegalArgumentException("no flow on the page");
+            KeptBench.sankeyClick(at[0], key, 1);
+        });
+    }
+
     /* ----- the pulses ----- */
 
     private void act(Runnable r) throws Exception {
