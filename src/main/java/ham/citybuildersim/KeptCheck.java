@@ -4879,7 +4879,28 @@ public class KeptCheck {
 
         // The book: the pieces of paper sold through the model (a line's page and Close it now, each from each).
         System.out.println("\n--- 60: the book, a line's page and Close it now ---");
-        List<Debt> sold = sellPaper(g, bench);
+        /*
+         * ...WITH ROOM AT THE BANK WHERE THE PATH LEFT IT NONE (LE1, 2026-12-04), as section 71 gives it (roomForThePanelsPaper()'s
+         * WHY). On LE1's path the gate box's city reached this sale at month 2380 with its bank under its capital minimum. It had
+         * offered the city preferred and been declined, the bidders read the bank's room at face 0, the households' spare took
+         * under 1% of each ask, and all six were refused as tiny: 0 of 6. Main's path left the bank room here. So the minimum is
+         * eased, through the bank rules pane's setter, only where the room at the city's own minimum does not cover the six sales,
+         * and it is put back after their settling month, as section 71 does.
+         */
+        double sixSales = fx(() -> PAPER.length * Math.max(g.minimumIssueSize() * 3, g.getCash() / 40));
+        Double eased60 = fx(() -> g.auctionBidders().bankRoomFace()) < sixSales
+                ? roomForThePanelsPaper(g, "before section 60's book", PAPER.length) : null;
+        List<Debt> sold;
+        try {
+            sold = sellPaper(g, bench);
+        } finally {
+            if (eased60 != null) {
+                double minimum = eased60;
+                fx(() -> { g.getBank().rules().set(BankRules.Dial.CAPITAL_MINIMUM, minimum); return null; });
+            }
+        }
+        if (eased60 != null) check("section 60's paper sold, the capital minimum is put back where the city had it (" + eased60 + ")",
+                fx(() -> g.getBank().rules().get(BankRules.Dial.CAPITAL_MINIMUM)) == eased60.doubleValue());
         List<Choice> book = new ArrayList<>();
         book.add(choice("The book", b -> { b.financesLine(null); return null; }));
         for (int i = 0; i < PAPER.length; i++) {

@@ -131,7 +131,7 @@ public class PriceLevelCheck {
      */
     static final double TWIN_NOMINAL_TOLERANCE = 1e-9;
 
-    /** ...and a real one, the same band against its running size (as stableMonths reads it); counts also remain exact below. */
+    /** ...and a real one, the same band against the larger of the month's two values (gap()), in the comparison and its onset; counts also remain exact below. */
     static final double TWIN_REAL_TOLERANCE = 1e-9;
 
     /**
@@ -714,6 +714,20 @@ public class PriceLevelCheck {
                     shortPlain.ok && shortToday.ok && sameLive(shortPlain, plain, compared) && sameLive(shortToday, today, compared));
             for (Child[] pair : new Child[][] { { a, shortPlain }, { b, shortToday } })
                 pair[1].series.forEach((key, s) -> { if (key.startsWith("reload.")) pair[0].series.put(key, s); });
+            // ...and the town loaded there is the town that ran there, every live figure to the bit (LE1, 2026-12-04): what the save law
+            // holds, and why theTwin() judges a reload's money against the live series' running size, as it judges the live month
+            int figures = 0;
+            String off = null;
+            for (Child c : new Child[] { a, b })
+                for (Map.Entry<String, Series> e : c.series.entrySet()) {
+                    if (!e.getKey().startsWith("reload.")) continue;
+                    figures++;
+                    Series live = c.series.get(e.getKey().substring("reload.".length()));
+                    if (off == null && (live == null || live.v.length != compared + 1 || e.getValue().v.length != 1
+                            || Double.doubleToLongBits(e.getValue().v[0]) != Double.doubleToLongBits(live.v[compared]))) off = e.getKey();
+                }
+            assertTrue(flag + ": the town saved and loaded at month " + compared + " is the town that ran there, every live figure to the bit, at both levels ("
+                    + figures + " figures" + (off == null ? "" : ", first off: " + off) + ")", figures > 0 && off == null);
         }
         theTwin(a, b, compared);
         return new Child[] { a, b };
@@ -736,7 +750,13 @@ public class PriceLevelCheck {
         return new int[] { first, same, across };
     }
 
-    /** The first month two cities' live series part beyond the comparison tolerance, each nominal one over its own factor; months + 1 if none does. */
+    /**
+     * The first month two cities' live series part beyond the comparison tolerance, by theTwin()'s own measures: a nominal series over its own
+     * factor against its running size, a real one against the month's two values (gap()); months + 1 if none does. WHY (LE1, 2026-12-04): this
+     * read a real series against its running size too, so the onset could pass a month the comparison then failed on rounding alone: on LE1's
+     * town, mkt.MEAT.imported (demand less what the city made, 12.8 times its demand's rounding) stood 1.68e-9 of the month's own value apart at
+     * month 96, compared, while six pairs of one level parted by that measure in that month.
+     */
     static int parting(Child base, Child other, int months) {
         int first = months + 1;
         for (Map.Entry<String, Series> entry : base.series.entrySet()) {
@@ -753,7 +773,7 @@ public class PriceLevelCheck {
                 scale = Math.max(scale, Math.max(Math.abs(x), Math.abs(y)));
                 double floor = nominal ? TWIN_MONEY_FLOOR : TWIN_QUANTITY_FLOOR;
                 boolean same = Double.doubleToLongBits(x) == Double.doubleToLongBits(y)
-                        || !exact && (Math.abs(x) < floor && Math.abs(y) < floor || Math.abs(x - y) <= tolerance * scale);
+                        || !exact && (Math.abs(x) < floor && Math.abs(y) < floor || (nominal ? Math.abs(x - y) <= tolerance * scale : gap(x, y) <= tolerance));
                 if (!same) {
                     if (Boolean.getBoolean("cbs.pw5.traceFixtures"))
                         System.out.printf("PW5_ONSET month=%d key=%s x=%.17g y=%.17g todayX=%s todayY=%s factorX=%.17g factorY=%.17g nominal=%s scale=%.17g tolerance=%.17g%n",
@@ -816,6 +836,17 @@ public class PriceLevelCheck {
             double grid = history && !SIG_RECORDED.matcher(name).matches() ? gridOf(b.v) : 0;
             double tol = !nominal ? TWIN_REAL_TOLERANCE : recorded ? (grid > 0 ? Double.POSITIVE_INFINITY : HISTORY_SIG_TOLERANCE) : TWIN_NOMINAL_TOLERANCE;
             double worst = 0, scale = 0;
+            if (nominal && name.startsWith("reload.")) {
+                // the town loaded at the month compared is that month's live town (observedTwin() asserts it to the bit), so its money is judged
+                // against the live series' running size, as the live month is; read against its one month alone, a balance spent down to its
+                // last few dollars was held to a share of those (LE1, 2026-12-04: Retail's cash at month 96 of LE1's town, 8.2e-9 of 17.6)
+                Series liveA = plain.series.get(name.substring("reload.".length())), liveB = today.series.get(name.substring("reload.".length()));
+                if (liveA != null && liveB != null) for (int m = 0; m < Math.min(liveA.v.length, liveB.v.length); m++) {
+                    double x = liveA.v[m] / plain.factor, y = liveB.v[m];
+                    if (Double.isFinite(x)) scale = Math.max(scale, Math.abs(x));
+                    if (Double.isFinite(y)) scale = Math.max(scale, Math.abs(y));
+                }
+            }
             int at = -1, flips = 0, firstFlip = -1;
             for (int m = 0; m < b.v.length; m++) {
                 double x = nominal ? a.v[m] / plain.factor : a.v[m];

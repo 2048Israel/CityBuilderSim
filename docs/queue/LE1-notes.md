@@ -420,6 +420,52 @@ six reds. Mutant B held M2 and M4 and gave seven reds:
   append-only vector puts last, so an HO1-era vector is the lines without those five. Found by
   running it on the save delta (not in the earlier named run).
 
+- **`KeptCheck` section 60 (the dry run's first NEW red, 2026-12-04):**
+  - On LE1's path the box's city reaches the section's sale at month 2380 with its bank under even
+    the eased floor: equity 9.44e8 on a weighted book of 4.44e10. It had offered the city preferred
+    and been declined. The bidders read the bank's room at face 0 (D20: a bank under its minimum
+    bids nothing), the households' spare took under 1% of each ask, and all six sales were refused
+    as tiny: 0 of 6. On main's path the bank still had room at that point, and main's gates read
+    6 of 6.
+  - The mend matches section 71's (`roomForThePanelsPaper()`). Only where the room at the city's own
+    minimum doesn't cover the six sales, the minimum is eased through the bank rules pane's setter,
+    and pending preferred is bought if that's still short. The minimum is put back after the sales'
+    settling month, and an assertion checks it is back. On the box that city sold 6 of 6, with
+    1.33e9 of preferred bought and the minimum put back at 0.08.
+  - Section 84 (one page's churn, 70.6%) was a household's month of content on the path section
+    60's failure left: 223 of 759 nodes, money labels in the trillions that changed. Held still,
+    the page made 0 new nodes. On the mended path it makes none (86 of 86 choices, 0 readings).
+- **`PriceLevelCheck` section 9, the twin town (the dry run's second NEW red):** ★
+  - Rounding, not LE1's arithmetic. The town matches main's to 1e-15 through month 71. From month
+    72, BFW1's locked rate makes it another city, with its own rounding path:
+    - Retail's small cash balance drifts from month 53.
+    - The purchase budget binds from 66 and stops binding at 96, which jumps the gap about 80 times.
+    - `mkt.MEAT.imported`, which is demand less what the city made, amplifies it 12.8 times, to
+      1.68e-9 of the month's value.
+  - Nudged cities of one level parted by 1.10e-9 in that same month: FS2's own proof that it is
+    rounding.
+  - The cause is the check's two measures:
+    - `onset()` (`parting()`) read a real series against its running size, the
+      dial's old sentence: "as stableMonths reads it". `stableMonths` is gone.
+    - `theTwin()` reads it against the month's two values (`gap()`). So the window ran
+      through 96, a month the comparison then failed on rounding alone.
+  - Restated: `parting()` judges each series by `theTwin()`'s own measure. That moves the window,
+    never the 1e-9. The window can only end sooner, and only where same-level cities part. A
+    parting with none still fails as the factor's.
+  - The town's reload had the same flaw on one point. Its money was judged against its one month
+    alone: Retail's cash, spent down to 17.6, was 8.2e-9 of that apart. It is now judged against
+    the live series' running size, as the live month is, and a new assertion holds the loaded town
+    to the town that ran there, every live figure to the bit, at both levels. That is stronger than
+    the reload's old comparison. Main's reload passed only because Retail's cash was exactly 0 at
+    its compared month (102).
+  - On the box (234 s, all passed):
+    - The windows read 60 of 60, 42, 45 and 60 of 60, as before; the built and played windows are
+      the dry run's own.
+    - The town's window ends at 95, the month before six same-level pairs and nine across part.
+    - The loaded town at 95 equals the town that ran there in all 1,222 figures, at both levels.
+    - Main's town under the restated measure parts first at 103, as before (the helper's control),
+      so main's window is unchanged.
+
 ## Left for the orchestrator
 
 - **Two queue rows:** `ship.sh` deletes only LE1's row from QUEUE.md, and a batch branch leaves that
