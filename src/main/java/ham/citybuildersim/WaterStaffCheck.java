@@ -446,10 +446,10 @@ public final class WaterStaffCheck {
         check("THE GRID'S LINE IS SAID ONCE IN EACH (" + once + ")", once == stepped);
     }
 
-    /** EssentialWorksCheck.highways()'s town: through traffic far past its highways, a Paved Road on site, the cash to buy the highway. */
     /** The most funded passes section 8's town plays before its broke one, to have ordered all it would (MED2: three on its path). */
     static final int MIXED_SITE_PASSES = 6;
 
+    /** EssentialWorksCheck.highways()'s town: through traffic far past its highways, a Paved Road on site, the cash to buy the highway. */
     static void mixedSite(Path root) {
         out.println("--- 8. a highway and a street on site: the through traffic's line is the highway's ---");
         Game g = EssentialWorksCheck.town(root, "sw1-highways");
