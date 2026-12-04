@@ -38,6 +38,35 @@ public final class EdgeBench {
         });
     }
 
+    /** The months of byHand()'s chart; its second band starts BAND_LATE before the last, too near the edge for its name. */
+    public static final int BY_HAND_MONTHS = 120, BAND_LATE = 3;
+
+    /**
+     * A big chart made by hand, `width` wide, over months 1 to BY_HAND_MONTHS shown whole, and drawn once: one line, a recession band
+     * mid-plot (room for its name) and one starting BAND_LATE months before the end (none), the basket's mark at the last month and a
+     * decision's flag there, its words `words` - each word at the right edge, where the city's pages need not put one. Read as
+     * charts() reads a chart on show.
+     */
+    public static Chart byHand(double width, String words) throws Exception {
+        return ChartBench.fx(() -> {
+            int n = BY_HAND_MONTHS;
+            TimeChart c = new TimeChart("edgebench:byhand", null, new ham.citybuildersim.ChartModel(), new java.util.HashSet<>(), true);
+            List<ham.citybuildersim.YearBook.Band> bands = List.of(new ham.citybuildersim.YearBook.Band(n / 2, n / 2 + 10, -2, n / 2 + 4, null),
+                    new ham.citybuildersim.YearBook.Band(n - BAND_LATE, n, -1, n - 1, null));
+            List<ham.citybuildersim.ChartModel.Flag> flags = List.of(new ham.citybuildersim.ChartModel.Flag(n,
+                    List.of(new ham.citybuildersim.DecisionLog.Entry(n, "FUND", words))));
+            c.setData(ChartBench.months(n), List.of(ChartBench.ruled("a", "percent", Palette.MONEY, ChartBench.ramp(n, 2, 3))), null, null,
+                    false, false, null, bands, List.of(), flags, List.of(new ham.citybuildersim.ChartModel.Mark(n, "basket")), "");
+            c.window().setExact(1, n);
+            c.setSize(width, 300);
+            c.draw();
+            double[] e = c.plotEdges();
+            List<Word> out = new ArrayList<>();
+            for (TimeChart.Drawn d : c.drawnWords()) out.add(new Word(d.what(), d.text(), d.whole(), d.at(), d.x(), d.y(), d.w(), d.h()));
+            return new Chart(c.chartKey(), e[0], e[1], e[2], e[3], e[4], out);
+        });
+    }
+
     /** The placement the charts draw by, for the check's own flags: {drawn, mirrored, x} each (TimeChart.placeFlagWords()). */
     public static double[][] placeFlagWords(double[] xs, double[] ws, double left, double right, double r) {
         TimeChart.FlagPlace[] p = TimeChart.placeFlagWords(xs, ws, left, right, r);

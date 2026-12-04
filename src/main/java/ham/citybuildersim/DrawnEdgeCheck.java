@@ -27,7 +27,9 @@ import java.util.Random;
  *
  *   1. THE PLACEMENT (TimeChart.placeFlagWords, pure, at the chart's own dials): a flag's words to its right where they fit,
  *      to the pixel; turned to its left at the plot's edge, and taking their room from the flag before; bare where neither side
- *      holds them whole; and over many lanes, no drawn word past the plot, over another or over a flag's stem.
+ *      holds them whole; and over many lanes, no drawn word past the plot, over another or over a flag's stem. And a big chart
+ *      drawn by hand at three widths (ui.EdgeBench.byHand()), a band starting, the basket's mark and a flag standing at its right
+ *      edge: the band's name left off, the mark's word turned to its line's left, the flag's words turned whole or the flag bare.
  *   2. THE CHARTS IN THE WINDOW: the young town and a city of millions, at 1920 x 1080 and 1536 x 864, a decision of the fund's
  *      and one of the bank's in the latest months, so a flag stands at the right edge of the fund's WHAT IT IS WORTH and Bank
  *      History's ITS RATES with words that would pass it: those words drawn whole and turned to its left where the room there
@@ -66,6 +68,7 @@ public final class DrawnEdgeCheck {
         }
         try {
             placement();
+            byHand();
             for (String city : List.of("the young town", "a city of millions")) window(city);
             out.println("--- 2. the case caused: an edge flag's words turned whole on the fund's chart and the bank's ---");
             check("the fund's chart showed its edge flag's words turned whole at least once (" + turnedFund + ")", turnedFund > 0);
@@ -143,6 +146,58 @@ public final class DrawnEdgeCheck {
     }
 
     static String row(double[] p) { return String.format(Locale.ROOT, "{drawn %s, turned %s, x %.1f}", p[0] == 1, p[1] == 1, p[2]); }
+
+    /* ----- 1. a chart drawn by hand ----- */
+
+    /** The words of the fixture's flag: the bank's purchase UX22's pictures found cut ("Bought $3.22B..."). */
+    static final String HAND_FLAG = "Bought $3.22B of the bank's preferred shares";
+
+    /**
+     * A big chart drawn by hand at three widths (ui.EdgeBench.byHand()): the mark and the flag at the last month, and a band starting
+     * BAND_LATE months before it, each word too wide to stand to its right there - the condition caused, for the city's pages need
+     * not put a mark or a band at the edge.
+     */
+    static void byHand() throws Exception {
+        out.println("--- 1. a chart drawn by hand: a band's name, the basket's mark and a flag at the plot's right edge ---");
+        double[] d = EdgeBench.flagDials();
+        double pad = d[0], off = d[3];
+        for (double width : new double[] {760, 420, 260}) {
+            EdgeBench.Chart c = EdgeBench.byHand(width, HAND_FLAG);
+            String at = (int) width + " px wide: ";
+            EdgeBench.Word band = null, mark = null, flag = null;
+            int bands = 0;
+            List<String> outside = new ArrayList<>();
+            for (EdgeBench.Word wd : c.words()) {
+                if (wd.what().equals("band")) { bands++; band = wd; }
+                if (wd.what().equals("mark")) mark = wd;
+                if (wd.what().equals("flag")) flag = wd;
+                if (wd.text().isEmpty()) continue;
+                boolean in = wd.x() >= c.left() + pad - PX && wd.x() + wd.w() <= c.right() - pad + PX
+                        && wd.x() + wd.w() <= c.width() + PX && wd.y() >= -PX && wd.y() + wd.h() <= c.height() + PX;
+                if (!in) outside.add(String.format(Locale.ROOT, "%s \"%s\" [%.1f, %.1f] in plot [%.1f, %.1f] of %.0f", wd.what(), wd.text(), wd.x(), wd.x() + wd.w(), c.left(), c.right(), c.width()));
+            }
+            for (EdgeBench.Word wd : c.words()) out.printf(Locale.ROOT, "  %s%s \"%s\" at %.1f drawn [%.1f, %.1f] of plot [%.1f, %.1f]%n",
+                    at, wd.what(), wd.text(), wd.at(), wd.x(), wd.text().isEmpty() ? wd.x() : wd.x() + wd.w(), c.left(), c.right());
+            boolean fixture = band != null && mark != null && flag != null
+                    && mark.at() + 4 + mark.w() > c.right() - pad && flag.at() + off * c.r() + flag.w() > c.right() - pad;
+            check(at + "fixture: the mid-plot band names itself, and the basket's mark and a flag stand at the right edge, their words too wide to its right",
+                    fixture, "band " + band + ", mark " + mark + ", flag " + flag);
+            if (!fixture) continue;
+            // The months' width read off the mid band's start and the mark's line; the late band starts BAND_LATE + .5 months before the line.
+            double perMonth = (mark.at() - band.at()) / (EdgeBench.BY_HAND_MONTHS - EdgeBench.BY_HAND_MONTHS / 2 + .5);
+            double late = mark.at() - (EdgeBench.BAND_LATE + .5) * perMonth;
+            check(at + "fixture: ...and the late band starts where its name would pass the edge", late + 4 + band.w() > c.right() - pad,
+                    String.format(Locale.ROOT, "starts %.1f, its name %.1f wide", late, band.w()));
+            check(at + "the late band's name is left off; the mid-plot one's drawn whole", bands == 1 && band.text().equals(band.whole()), bands + " band names");
+            check(at + "the mark's word drawn whole, turned to its line's left", mark.text().equals("basket") && mark.x() + mark.w() <= mark.at() - 4 + PX,
+                    String.format(Locale.ROOT, "[%.1f, %.1f], line %.1f", mark.x(), mark.x() + mark.w(), mark.at()));
+            boolean room = flag.at() - off * c.r() - flag.w() >= c.left() + pad;
+            check(at + (room ? "the flag's words drawn whole, turned to end WORDS_OFF before its stem" : "the flag bare, for neither side holds its words"),
+                    room ? flag.text().equals(HAND_FLAG) && Math.abs(flag.x() + flag.w() - (flag.at() - off * c.r())) <= PX : flag.text().isEmpty(),
+                    String.format(Locale.ROOT, "\"%s\" [%.1f, %.1f], stem %.1f", flag.text(), flag.x(), flag.x() + flag.w(), flag.at()));
+            check(at + "every word drawn lies inside the plot, EDGE_PAD in, and its canvas", outside.isEmpty(), outside.toString());
+        }
+    }
 
     /* ===== 2 and 3: in the window ===== */
 
