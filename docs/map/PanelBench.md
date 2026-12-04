@@ -12,7 +12,7 @@
 
 **Uses:** [FrameBench](FrameBench.md) (62), [PeopleScreen](PeopleScreen.md) (52), [PagePictures](PagePictures.md) (50), [Money](Money.md) (23), [ServicesScreen](ServicesScreen.md) (22), [CityNeeds](CityNeeds.md) (12), [InfrastructureScreen](InfrastructureScreen.md) (11), [LandScreen](LandScreen.md) (11), [DebtStatistics](DebtStatistics.md) (9), [Palette](Palette.md) (8), [FamilyStructure](FamilyStructure.md) (8), [PanelPieces](PanelPieces.md) (6), [Kept](Kept.md) (5), [CareType](CareType.md) (5), [AdultStage](AdultStage.md) (5), [HouseholdAccounts](HouseholdAccounts.md) (5), [PayTier](PayTier.md) (5), [LandMap](LandMap.md) (4), [Pieces](Pieces.md) (3), [HouseholdDebtPanel](HouseholdDebtPanel.md) (3), [LandParcel](LandParcel.md) (3), [Game](Game.md) (2), [TimeChart](TimeChart.md) (2), [BuildScreen](BuildScreen.md) (2), [AgeBand](AgeBand.md) (2), [Household](Household.md) (2), [SankeyPane](SankeyPane.md) (2), [Frame](Frame.md) (1), [BuildAdvice](BuildAdvice.md) (1), [SummaryScreen](SummaryScreen.md) (1)... and 5 more
 
-**Used by (1):** [PanelPagesCheck](PanelPagesCheck.md)
+**Used by (2):** [DrawnEdgeCheck](DrawnEdgeCheck.md), [PanelPagesCheck](PanelPagesCheck.md)
 
 ## Sections
 
