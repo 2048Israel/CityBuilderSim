@@ -25,6 +25,10 @@ of what a screen draws) and read-only getters; no save change.
   Slice 10 (542d47c5b): Rankings a panel; Rankings.neighbours and Rankings.gap moved into the model (RankingsCheck
   section 23; RankingsCheck and FrameCheck green). Slice 11 (84c271d84): Construction one page, Pull down a sub-page,
   BuildingsStacks.payers(); new ConstructionPageCheck 152 OK, FrameCheck and ConstructionControlCheck green.
+- Slice 12 (87daff5f1): Alerts, grouped, the order a choice, Letters and History tabs, the mail chip opening Letters;
+  CHECK 4; AlertsCheck 411 OK (now a display harness), InboxCheck 90, FrameCheck 170, NeedsBarCheck green (its Food
+  red was FrameBench.opensAs reading Frame.NARROW alone: it reads Frame.narrowPage() now). The dropped-down inbox
+  list stays in the code (KeptBench's third panel and FollowBench use it; no click opens it) until the KeptCheck slice.
 - Left for the end: KeptBench/KeptCheck still open the old tax, research and promise page names, and KeptCheck stops
   at History's gone filter box (11 NEW reds and an NPE, so its construction part is unverified); PagePictures still
   loops OpeningPolicies.PAGES (kept as {"The page"} with a no-op open); PolicyScreen's frame banner (~line 120)
@@ -70,3 +74,15 @@ of what a screen draws) and read-only getters; no save change.
   back; the list is whole (no "all ›" cut). The old tab names land: Timeline on the list, Demolish on Pull down.
 - ★ The queue gauge runs to max(knee + BuildersShort.HALF_MONTHS, 1.2 × the farthest of the knee, the foreign
   crews' threshold and the queue); "their order" is the group's head, not repeated on each row.
+- CHECK 4 (a figure heading an alert that its sentence is not about): five kinds printed the figure their steps are in
+  beside a line about another. `Alerts.Reading` gains a `headline` (what `figure()` prints; "" for the value in its
+  unit), set from getters, never read by a month: HIGHWAYS the share of through traffic on highways
+  (`getThroughServed()`), PENSIONS and BUDGET the money short a month, DOLLAR_DEBT the debt owed, MONEY_LEAVING
+  stopped by a fall the fall its reason names (`CapitalFlows.stopFall()`, read back from the saved reason's own words,
+  whose two halves are now one constant pair: no save change, and the reason's text is the same). AlertsCheck 14
+  holds value, holds, bad and the steps unchanged.
+- CHECK 5's mail chip already counted `Inbox.unreadLetters()`: its 2 was two settled letters not yet opened.
+- ★ Alerts' groups are `Alerts.Group` (people, services, the ground, the money, the business, then the game's), one per
+  kind by `Alerts.groupOf`, the mockup's heads, not the 31 pages; three `Alerts.Page` values join the enum's end for
+  the heads' links (SERVICES, INFRASTRUCTURE, SECTORS; no page is saved by its ordinal). The History sentence sits
+  under the time line, above the bar's card, as the mockup draws it.
