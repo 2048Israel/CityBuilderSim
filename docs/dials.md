@@ -2,7 +2,7 @@
 
 Generated 2026-12-04 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**8,229 constants in 769 files.**
+**8,237 constants in 769 files.**
 
 ## model (3344 constants)
 
@@ -4956,7 +4956,7 @@ Generated 2026-12-04 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 77 | `WoodProducts.PAPER_MILL` | `137` | The Paper Mill's (0.7.140): 5,500 t of paper a month from 5,775 t of pulp and 850,000 litres of fuel oil. |
 | 80 | `WoodProducts.PELLET_MILL` | `138` | The Wood Pellet Mill's (0.7.140): 6,000 t of pellets a month from 13,200 m3 of residues. |
 
-## interface (1751 constants)
+## interface (1755 constants)
 
 ### AlertRow.java ([map](map/AlertRow.md))
 
@@ -5076,26 +5076,29 @@ Generated 2026-12-04 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 58 | `BottomConsole.SIDE` | `16, ABOVE = 12` | Space beside the panel and zoom, and between the shell and a card. |
 | 60 | `BottomConsole.CARD_HEIGHT` | `474` | Cards take their content's height, up to this much, leaving the map around a short list. |
 | 62 | `BottomConsole.TILE` | `32, TILE_WIDTH = 70` | A quick-build tile's square, and the width the tile takes with its name: one size for every tile (UX27). |
-| 64 | `BottomConsole.NAME_TALL` | `23` | A tile's name: two lines of 9.5 px, whole (twoLines drops a generic last word before it would cut one). |
-| 66 | `BottomConsole.BUTTON_TALL` | `20, BUTTON_ICON = 13` | Every console button is this tall, and its icon this size: one size, one shape, one icon style (UX27). |
-| 68 | `BottomConsole.CAPTION_TALL` | `12, CHOOSER = 16` | A wing's caption line, where the wing's chooser stands at CHOOSER square. |
-| 73 | `BottomConsole.FIGURE_TALL` | `34` | A figure's block, and its lines' baselines in it: the caption, the figure, its note (UX27). |
-| 74 | `BottomConsole.FIGURE_LINES` | `{ 7, 21, 31.5 }` |  |
-| 76 | `BottomConsole.GAUGE_TALL` | `56` | ...and a gauge's: the caption, the gauge's foot, the figure, its note. |
-| 77 | `BottomConsole.GAUGE_LINES` | `{ 7, 31, 43.5, 54 }` |  |
-| 79 | `BottomConsole.CELL_PAD` | `18, FIRST_PAD = 8` | A figure's cell: its words' width and this much padding and hairline beside them, the first only its right padding. |
-| 81 | `BottomConsole.BUYBACK_MIN_WIDTH` | `240` | The buyback door appears when the money wing has this much width. |
-| 83 | `BottomConsole.ROLLOVER_MIN_WIDTH` | `340` | The rollover door appears when the money wing has this much width. |
-| 85 | `BottomConsole.INFLATION_SPAN` | `.10` | The inflation gauge spans this many rate points on either side of the player's target. |
-| 87 | `BottomConsole.UNEMPLOYMENT_MAX` | `.30` | The unemployment gauge reaches its full arc at this share of the labour force. |
-| 89 | `BottomConsole.RATE_MAX` | `.15` | The borrowing and policy-rate gauges reach their full arcs at this yearly rate. |
-| 92 | `BottomConsole.LOOK` | `"console.look"` |  |
-| 94 | `BottomConsole.BARE` | `"console.bare"` | A button bare at rest (a fold icon): its icon, not its pointer's ground, is what must keep PAD clear. |
-| 96 | `BottomConsole.LINE` | `.42` | The border's opacity: the accent's line along the shell and around a card, a quiet one. |
-| 648 | `BottomConsole.JOINS` | `Set.of("&", "and", "of", "for", "with", "-", "+", "/")` | The words a shortened name does not end on. |
-| 665 | `BottomConsole.GENERIC` | `Set.of("Centre", "Center", "Station", "Plant", "Service", "Services", "Office", "Facili...` | The words a building's name can lose and still be read as the same kind: what it is, not what sort of building it is. |
-| 979 | `BottomConsole.CHOOSE` | `"Choose this wing and its figures"` | The chooser's words, which its tip and its accessible text say. |
-| 982 | `BottomConsole.CLOSE` | `"Close onto the map"` | A card's close, which its tip and its accessible text say. |
+| 64 | `BottomConsole.MORE_WIDTH` | `TILE_WIDTH - 16` | More ›'s tile, narrower than a pick's: its name is one short word. |
+| 66 | `BottomConsole.DIVIDER_SIDE` | `8` | The divider between the advice and YOUR LAST: a hairline with this much room either side, so the row gives it 1 + 2 x this. |
+| 68 | `BottomConsole.NAME_TALL` | `23` | A tile's name: two lines of 9.5 px, whole (twoLines drops a generic last word before it would cut one). |
+| 70 | `BottomConsole.BUTTON_TALL` | `20, BUTTON_ICON = 13` | Every console button is this tall, and its icon this size: one size, one shape, one icon style (UX27). |
+| 72 | `BottomConsole.CAPTION_TALL` | `12, CHOOSER = 16` | A wing's caption line, where the wing's chooser stands at CHOOSER square. |
+| 77 | `BottomConsole.FIGURE_TALL` | `34` | A figure's block, and its lines' baselines in it: the caption, the figure, its note (UX27). |
+| 78 | `BottomConsole.FIGURE_LINES` | `{ 7, 21, 31.5 }` |  |
+| 80 | `BottomConsole.GAUGE_TALL` | `56` | ...and a gauge's: the caption, the gauge's foot, the figure, its note. |
+| 81 | `BottomConsole.GAUGE_LINES` | `{ 7, 31, 43.5, 54 }` |  |
+| 83 | `BottomConsole.CELL_PAD` | `18, FIRST_PAD = 8` | A figure's cell: its words' width and this much padding and hairline beside them, the first only its right padding. |
+| 85 | `BottomConsole.BUYBACK_MIN_WIDTH` | `240` | The buyback door appears when the money wing has this much width. |
+| 87 | `BottomConsole.ROLLOVER_MIN_WIDTH` | `340` | The rollover door appears when the money wing has this much width. |
+| 89 | `BottomConsole.INFLATION_SPAN` | `.10` | The inflation gauge spans this many rate points on either side of the player's target. |
+| 91 | `BottomConsole.UNEMPLOYMENT_MAX` | `.30` | The unemployment gauge reaches its full arc at this share of the labour force. |
+| 93 | `BottomConsole.RATE_MAX` | `.15` | The borrowing and policy-rate gauges reach their full arcs at this yearly rate. |
+| 96 | `BottomConsole.LOOK` | `"console.look"` |  |
+| 98 | `BottomConsole.BARE` | `"console.bare"` | A button bare at rest (a fold icon): its icon, not its pointer's ground, is what must keep PAD clear. |
+| 100 | `BottomConsole.LINE` | `.42` | The border's opacity: the accent's line along the shell and around a card, a quiet one. |
+| 574 | `BottomConsole.ADVICE_HEAD` | `"THE ADVICE", LAST_HEAD = "YOUR LAST"` | The two groups' captions. |
+| 765 | `BottomConsole.JOINS` | `Set.of("&", "and", "of", "for", "with", "-", "+", "/")` | The words a shortened name does not end on. |
+| 782 | `BottomConsole.GENERIC` | `Set.of("Centre", "Center", "Station", "Plant", "Service", "Services", "Office", "Facili...` | The words a building's name can lose and still be read as the same kind: what it is, not what sort of building it is. |
+| 1096 | `BottomConsole.CHOOSE` | `"Choose this wing and its figures"` | The chooser's words, which its tip and its accessible text say. |
+| 1099 | `BottomConsole.CLOSE` | `"Close onto the map"` | A card's close, which its tip and its accessible text say. |
 
 ### Branding.java ([map](map/Branding.md))
 
@@ -5248,7 +5251,8 @@ Generated 2026-12-04 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 105 | `EdgeBench.CROWN` | `BottomConsole.CROWN` | The console's shell's height unfolded (BottomConsole.CROWN): what the toasts stand over where it reaches them. |
+| 42 | `EdgeBench.BY_HAND_MONTHS` | `120, BAND_LATE = 3` | The months of byHand()'s chart; its second band starts BAND_LATE before the last, too near the edge for its name. |
+| 134 | `EdgeBench.CROWN` | `BottomConsole.CROWN` | The console's shell's height unfolded (BottomConsole.CROWN): what the toasts stand over where it reaches them. |
 
 ### FinanceFigures.java ([map](map/FinanceFigures.md))
 
@@ -6960,14 +6964,14 @@ Generated 2026-12-04 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 133 | `TimeChart.SMALL_PANE_GAP` | `14` | The gap between two panes on a small chart, which titles none: room for the tick words, centred on their ticks, at the foot of one pane and the head of the next (6 let the central bank's "$0" and "... |
 | 136 | `TimeChart.FIRST_PANE_WEIGHT` | `2` | The first pane's height against each other pane's: it carries both axes and, on City History, the layers. |
 | 139 | `TimeChart.MIN_PANE_H` | `12` | The least height a pane keeps while the gaps between panes can make room for it. |
-| 686 | `TimeChart.FRAMED` | `30` | What a main chart's frame takes of its width beside the plot: its padding and its border, both sides. |
-| 1054 | `TimeChart.INDEX_ON_TIP` | `"Every line is 100 at the window's first recorded month, to compare shapes; " + "a line...` | The index switch's tooltip while it is on. |
-| 1058 | `TimeChart.INDEX_OFF_TIP` | `"Rebases every line to 100 at the window's start, to compare their shapes."` | The index switch's tooltip while it is off. |
-| 1541 | `TimeChart.INDEXED` | `"100 at the start"` | The unit every indexed line shares. |
-| 1934 | `TimeChart.MARK_REACH` | `5` | How near a mark the pointer must be, in pixels, for the card to say it (0.7.45). |
-| 2196 | `TimeChart.TICK_CHARS` | `9` | The most characters a gridline's words have beside the plot: AXIS_W less its gap, at the axis's face. |
-| 2725 | `TimeChart.CARD_DECISIONS` | `10` | At most this many decisions are listed on a flag's card; the rest are counted. |
-| 2921 | `TimeChart.MEASURE` | `new javafx.scene.text.Text()` | One Text node, reused to measure a string's width in a font (textWidth()). |
+| 694 | `TimeChart.FRAMED` | `30` | What a main chart's frame takes of its width beside the plot: its padding and its border, both sides. |
+| 1062 | `TimeChart.INDEX_ON_TIP` | `"Every line is 100 at the window's first recorded month, to compare shapes; " + "a line...` | The index switch's tooltip while it is on. |
+| 1066 | `TimeChart.INDEX_OFF_TIP` | `"Rebases every line to 100 at the window's start, to compare their shapes."` | The index switch's tooltip while it is off. |
+| 1549 | `TimeChart.INDEXED` | `"100 at the start"` | The unit every indexed line shares. |
+| 1942 | `TimeChart.MARK_REACH` | `5` | How near a mark the pointer must be, in pixels, for the card to say it (0.7.45). |
+| 2218 | `TimeChart.TICK_CHARS` | `9` | The most characters a gridline's words have beside the plot: AXIS_W less its gap, at the axis's face. |
+| 2747 | `TimeChart.CARD_DECISIONS` | `10` | At most this many decisions are listed on a flag's card; the rest are counted. |
+| 2943 | `TimeChart.MEASURE` | `new javafx.scene.text.Text()` | One Text node, reused to measure a string's width in a font (textWidth()). |
 
 ### TradeScreen.java ([map](map/TradeScreen.md))
 
@@ -7097,20 +7101,20 @@ Generated 2026-12-04 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 4480 | `UserInterface.PAGE_FOOT` | `24` | Room left under the end of every scrolled page: a margin, since nothing floats over the stage's foot (0.7.21; it was 90, the dome's 74 and a margin). |
 | 4482 | `UserInterface.PAGE_FOOT_ROOM` | `new javafx.geometry.Insets(0, 0, PAGE_FOOT, 0)` | One bottom margin for every kept scrolling page; the dimensions follow PAGE_FOOT. |
 | 4552 | `UserInterface.SCROLLED_CHROME` | `"scrolled.chrome"` | The key in a scroller's properties for the chrome its height is bound to (scrolled()). |
-| 5381 | `UserInterface.PANEL_TEXT` | `256` | How wide the construction panel's lines wrap: the panel less its padding. |
-| 5540 | `UserInterface.RAIL_WIDTH` | `Palette.RAIL` | The rail's width: an icon over its name, as the mockups draw it (0.7.21; it was 46). |
-| 5543 | `UserInterface.RAIL_BUTTON` | `54` | A rail button's height, and the least it may shrink to on a short window. |
-| 5544 | `UserInterface.RAIL_BUTTON_MIN` | `40` |  |
-| 5547 | `UserInterface.RAIL_ICON` | `20` | How big a rail icon is drawn: its 24-unit grid at 20 pixels. |
-| 6011 | `UserInterface.INBOX_WIDTH` | `530` | See refreshInbox: sized to the notice bodies, not to the corner. |
-| 6468 | `UserInterface.TOAST_SECONDS` | `8` | How long a toast stays before it fades, in seconds. |
-| 6471 | `UserInterface.TOAST_MAX` | `3` | How many toasts at once. |
-| 6474 | `UserInterface.TOAST_WIDTH` | `340` | How wide a toast's text wraps. |
-| 6477 | `UserInterface.TOAST_RIGHT` | `Frame.GUTTER + 8, TOAST_FOOT = 16` | The toasts' corner: this far in from the stage's right edge, left of the map's zoom in the gutter (UX2), and this far up from its foot. |
-| 6480 | `UserInterface.DISMISSED_SECONDS` | `6` | How long "Dismissed" stays, with its Undo, in seconds. |
-| 6483 | `UserInterface.TOAST_LOOK` | `"-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6;" + " -fx-borde...` | A toast's look: the panels' ground and edge, quiet beside the marks. |
-| 6515 | `UserInterface.TOAST_LIFE` | `"cbs.toast.life"` | The property a toast carries its timer under, for the bench that runs it to its end (FrameBench.toastLeaves). |
-| 6747 | `UserInterface.SPEED_MIN_WIDTH` | `34` | The least the reading is wide, in pixels: the width it held before UP7, so that at pace it sits where it did. |
+| 5383 | `UserInterface.PANEL_TEXT` | `256` | How wide the construction panel's lines wrap: the panel less its padding. |
+| 5542 | `UserInterface.RAIL_WIDTH` | `Palette.RAIL` | The rail's width: an icon over its name, as the mockups draw it (0.7.21; it was 46). |
+| 5545 | `UserInterface.RAIL_BUTTON` | `54` | A rail button's height, and the least it may shrink to on a short window. |
+| 5546 | `UserInterface.RAIL_BUTTON_MIN` | `40` |  |
+| 5549 | `UserInterface.RAIL_ICON` | `20` | How big a rail icon is drawn: its 24-unit grid at 20 pixels. |
+| 6013 | `UserInterface.INBOX_WIDTH` | `530` | See refreshInbox: sized to the notice bodies, not to the corner. |
+| 6470 | `UserInterface.TOAST_SECONDS` | `8` | How long a toast stays before it fades, in seconds. |
+| 6473 | `UserInterface.TOAST_MAX` | `3` | How many toasts at once. |
+| 6476 | `UserInterface.TOAST_WIDTH` | `340` | How wide a toast's text wraps. |
+| 6479 | `UserInterface.TOAST_RIGHT` | `Frame.GUTTER + 8, TOAST_FOOT = 16` | The toasts' corner: this far in from the stage's right edge, left of the map's zoom in the gutter (UX2), and this far up from its foot. |
+| 6482 | `UserInterface.DISMISSED_SECONDS` | `6` | How long "Dismissed" stays, with its Undo, in seconds. |
+| 6485 | `UserInterface.TOAST_LOOK` | `"-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 6;" + " -fx-borde...` | A toast's look: the panels' ground and edge, quiet beside the marks. |
+| 6517 | `UserInterface.TOAST_LIFE` | `"cbs.toast.life"` | The property a toast carries its timer under, for the bench that runs it to its end (FrameBench.toastLeaves). |
+| 6749 | `UserInterface.SPEED_MIN_WIDTH` | `34` | The least the reading is wide, in pixels: the width it held before UP7, so that at pace it sits where it did. |
 
 ### VaultTable.java ([map](map/VaultTable.md))
 
@@ -7159,7 +7163,7 @@ Generated 2026-12-04 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 772 | `ZoningScreen.RESERVE_INFO` | `"A farmland reserve, as BC's Agricultural Land Reserve, Oregon's exclusive farm-use " +...` | THE FARMLAND RESERVE's (i) (RG1). |
 | 1042 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (2834 constants)
+## harnesses (2838 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -8036,11 +8040,15 @@ Generated 2026-12-04 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 45 | `DrawnEdgeCheck.out` | `System.out` |  |
-| 56 | `DrawnEdgeCheck.PX` | `.5` | Two drawn edges are the same to this (px): a text box's rounding against the canvas's. |
-| 59 | `DrawnEdgeCheck.BANK_FAILED` | `"The bank failed, and the city took it over"` | The bank-failed toast's words (Inbox's "resolved" notice), the one UX22's pictures found over the console. |
-| 153 | `DrawnEdgeCheck.WINDOWS` | `PanelPagesCheck.WINDOWS` | The two windows: the study's and the laptop's (PanelPagesCheck's). |
-| 223 | `DrawnEdgeCheck.SPACE` | `4` | Months played before each of the fixture's decisions, so the latest flag stands clear of the one before where the plot is wide enough. |
+| 52 | `DrawnEdgeCheck.out` | `System.out` |  |
+| 63 | `DrawnEdgeCheck.PX` | `.5` | Two drawn edges are the same to this (px): a text box's rounding against the canvas's. |
+| 66 | `DrawnEdgeCheck.BANK_FAILED` | `"The bank failed, and the city took it over"` | The bank-failed toast's words (Inbox's "resolved" notice), the one UX22's pictures found over the console. |
+| 158 | `DrawnEdgeCheck.HAND_FLAG` | `"Bought $3.22B of the bank's preferred shares"` | The words of the fixture's flag: the bank's purchase UX22's pictures found cut ("Bought $3.22B..."). |
+| 213 | `DrawnEdgeCheck.WINDOWS` | `PanelPagesCheck.WINDOWS` | The two windows: the study's and the laptop's (PanelPagesCheck's). |
+| 240 | `DrawnEdgeCheck.WING_WINDOWS` | `{ WINDOWS [ 0 ], WINDOWS [ 1 ], { 1920, 1200 }, { 1536, 960 } }` | The console's wings' windows: the two of every section, and two at 16:10 - 1920 x 1200, and 1536 x 960, Jerus's own (his 1928 city's picture is 1916 x 1197 at Windows' 125%: the rail 93 px for 77, ... |
+| 299 | `DrawnEdgeCheck.SPACE` | `4` | Months played before each of the fixture's decisions, so the latest flag stands clear of the one before where the plot is wide enough. |
+| 443 | `DrawnEdgeCheck.JERUS_LAST` | `List.of("Gravel Road", "Paved Road", "Diesel Station")` | YOUR LAST as Jerus's 1928 city had it, beside an empty advice, when its More and chooser slid over the money wing. |
+| 446 | `DrawnEdgeCheck.MANY` | `9` | How many of the city's standing kinds are given as YOUR LAST for its most: more than a wing holds at any window here. |
 
 ### DriverlessTruckCheck.java ([map](map/DriverlessTruckCheck.md))
 

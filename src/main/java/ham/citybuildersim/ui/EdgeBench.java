@@ -181,6 +181,154 @@ public final class EdgeBench {
         });
     }
 
+    /* ----- the console's wings (UXE1; Jerus's 1928 city, 2026-12-04) ----- */
+
+    /** Quick build in the left wing (or the right) and the city's paper in the other, the console drawn again (the player's wing chooser). */
+    public static void quickOn(FrameBench b, boolean left) throws Exception {
+        b.act(() -> {
+            b.ui().prefs.setConsoleWing(left, ham.citybuildersim.GamePrefs.ConsoleWing.QUICK_BUILD);
+            b.ui().prefs.setConsoleWing(!left, ham.citybuildersim.GamePrefs.ConsoleWing.DEBT);
+            b.ui().frame.console.draw();
+        });
+    }
+
+    /** Quick build with these kinds as the advice's picks and as YOUR LAST (null: the city's own), drawn again (BottomConsole.quickAs()). */
+    public static void quickAs(FrameBench b, List<String> advice, List<String> last) throws Exception {
+        b.act(() -> b.ui().frame.console.quickAs(kinds(b, advice), kinds(b, last)));
+    }
+
+    private static List<ham.citybuildersim.BuildingsTemplate> kinds(FrameBench b, List<String> names) {
+        if (names == null) return null;
+        List<ham.citybuildersim.BuildingsTemplate> out = new ArrayList<>();
+        for (String name : names) out.add(b.ui().game.getBuildingManager().getTemplateByName(name));
+        return out;
+    }
+
+    /** The player's kinds (not a sector's) that Build has a tile for in this city, in the templates' order: what quick build can show. */
+    public static List<String> tiledKinds(FrameBench b) throws Exception {
+        return b.read(() -> {
+            ham.citybuildersim.Game g = b.ui().game;
+            List<ham.citybuildersim.CityNeeds.Need> needs = ham.citybuildersim.CityNeeds.measure(g, SummaryScreen.WORDS);
+            java.util.Map<String, BuildTiles.Page> pages = new java.util.HashMap<>();
+            List<String> out = new ArrayList<>();
+            for (ham.citybuildersim.BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
+                if (t.isOwnedBySector()) continue;
+                ham.citybuildersim.BuildAdvice.Category c = ham.citybuildersim.BuildAdvice.categoryOf(t);
+                if (pages.computeIfAbsent(c.name(), k -> BuildTiles.of(g, c, needs)).tile(t.getName()) != null) out.add(t.getName());
+            }
+            return out;
+        });
+    }
+
+    /** What quick build's wing shows: {the advice's tiles, YOUR LAST's tiles} (BottomConsole.quickShown()). */
+    public static int[] quickShown(FrameBench b) throws Exception { return b.read(() -> b.ui().frame.console.quickShown()); }
+
+    /** The two wings' boxes in the window, the left's then the right's, while the console is unfolded. */
+    public static List<double[]> wings(FrameBench b) throws Exception {
+        return b.read(() -> {
+            List<double[]> out = new ArrayList<>();
+            for (Node w : b.ui().frame.console.wings.getChildren()) out.add(FrameBench.box(w));
+            return out;
+        });
+    }
+
+    /**
+     * What the console's wings hold that stands where it must not, each a line, none when clean: a word, an icon or a control
+     * past its own wing's left or right edge, or an icon or control over words that are not its own. An icon is an SVGPath; a
+     * control a node a click answers or that wears the console's look (a tile's square, a door, a chooser). A control's own words
+     * are those inside the outermost control it stands in (a tile's name and count, a door's words); the wing itself, which a click
+     * opens, is none. Up and down, the wing's 12 px caption line holds its 16 px chooser by design (UX27): the shell holds those
+     * PAD clear (BottomConsole.pastInset(), ConsoleBench).
+     */
+    public static List<String> wingFaults(FrameBench b) throws Exception {
+        return b.read(() -> {
+            List<String> out = new ArrayList<>();
+            BottomConsole c = b.ui().frame.console;
+            if (!PagePictures.shown(c.wings)) return out;
+            List<Node> words = new ArrayList<>(), controls = new ArrayList<>();
+            java.util.Map<Node, Node> wingOf = new java.util.HashMap<>();
+            List<Node> wings = c.wings.getChildren();
+            for (int i = 0; i < wings.size(); i++) {
+                Node wing = wings.get(i);
+                String side = i == 0 ? "the left wing" : "the right wing";
+                javafx.geometry.Bounds w = wing.localToScene(wing.getLayoutBounds());
+                FrameBench.walk(wing, n -> {
+                    if (n == wing || !PagePictures.shown(n)) return;
+                    boolean word = n instanceof javafx.scene.text.Text t && t.getText() != null && !t.getText().isBlank();
+                    boolean control = n instanceof javafx.scene.shape.SVGPath || n.getOnMouseClicked() != null
+                            || n.getProperties().containsKey(BottomConsole.LOOK);
+                    if (!word && !control) return;
+                    (word ? words : controls).add(n);
+                    wingOf.put(n, wing);
+                    javafx.geometry.Bounds s = word ? ink((javafx.scene.text.Text) n) : n.localToScene(n.getLayoutBounds());
+                    if (s.getMinX() < w.getMinX() - .5 || s.getMaxX() > w.getMaxX() + .5) {
+                        out.add(side + ": " + named(n) + " " + at(s) + " past the wing " + at(w));
+                    }
+                });
+            }
+            for (Node k : controls) {
+                Node own = k;
+                for (Node p = k.getParent(); p != null && p != wingOf.get(k); p = p.getParent()) {
+                    if (p.getOnMouseClicked() != null || p.getProperties().containsKey(BottomConsole.LOOK)) own = p;
+                }
+                javafx.geometry.Bounds kb = k.localToScene(k.getLayoutBounds());
+                for (Node t : words) {
+                    if (inside(t, own)) continue;
+                    javafx.geometry.Bounds tb = ink((javafx.scene.text.Text) t);
+                    double dx = Math.min(kb.getMaxX(), tb.getMaxX()) - Math.max(kb.getMinX(), tb.getMinX());
+                    double dy = Math.min(kb.getMaxY(), tb.getMaxY()) - Math.max(kb.getMinY(), tb.getMinY());
+                    if (dx > .5 && dy > .5) out.add(named(k) + " " + at(kb) + " over " + named(t) + " " + at(tb));
+                }
+            }
+            return out;
+        });
+    }
+
+    /**
+     * A word's ink in the scene: its glyphs' box (VISUAL bounds), not its line's (LOGICAL, the font's ascent and descent beside
+     * them): a chooser 16 px tall on a 12 px caption line reaches the line box of the figure's caption under it, never its letters.
+     */
+    private static javafx.geometry.Bounds ink(javafx.scene.text.Text t) {
+        javafx.scene.text.Text m = new javafx.scene.text.Text(t.getText());
+        m.setFont(t.getFont());
+        m.setTextOrigin(t.getTextOrigin());
+        m.setWrappingWidth(t.getWrappingWidth());
+        m.setTextAlignment(t.getTextAlignment());
+        m.setLineSpacing(t.getLineSpacing());
+        m.setX(t.getX());
+        m.setY(t.getY());
+        m.setBoundsType(javafx.scene.text.TextBoundsType.VISUAL);
+        return t.localToScene(m.getLayoutBounds());
+    }
+
+    /** Whether n stands in (or is) the node `in`. */
+    private static boolean inside(Node n, Node in) {
+        for (Node at = n; at != null; at = at.getParent()) if (at == in) return true;
+        return false;
+    }
+
+    /** A node as a fault names it: a word by its words, a control by what it says to a reader, else its kind. */
+    private static String named(Node n) {
+        if (n instanceof javafx.scene.text.Text t) return "\"" + t.getText().replace('\n', ' ') + "\"";
+        for (Node at = n; at != null; at = at.getParent()) if (at.getAccessibleText() != null) return (at == n ? "" : n.getClass().getSimpleName() + " of ") + at.getAccessibleText();
+        return n.getClass().getSimpleName();
+    }
+
+    private static String at(javafx.geometry.Bounds s) {
+        return String.format(java.util.Locale.ROOT, "[%.0f, %.0f, %.0f x %.0f]", s.getMinX(), s.getMinY(), s.getWidth(), s.getHeight());
+    }
+
+    /** The window as it stands, written to `file` as a PNG (PagePictures.png()). */
+    public static void picture(FrameBench b, java.io.File file) throws Exception {
+        b.read(() -> {
+            javafx.scene.Scene sc = b.ui().toastStack.getScene();
+            sc.getRoot().applyCss();
+            sc.getRoot().layout();
+            PagePictures.png(sc.snapshot(null), file);
+            return null;
+        });
+    }
+
     /** Whether a node stands in a scroller, which shows only part of what it holds. */
     private static boolean scrolled(Node n) {
         for (Node p = n.getParent(); p != null; p = p.getParent()) if (p instanceof javafx.scene.control.ScrollPane) return true;

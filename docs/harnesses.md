@@ -131,7 +131,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [EarthSite](map/EarthSite.md) | BridgeCheck, CopperRefiningCheck, DeterminismCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapHooksCheck, NewGameCheck, PartnersCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, SlopeCheck |
 | [EarthTerrain](map/EarthTerrain.md) | BridgeCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, GatewayCheck, GlobeCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandCheck, LandmassCheck, MapCheck, MapWaitCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, SlopeCheck |
 | [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HeldQuotesCheck, HoldersCheck, HomeMarketCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, PanelPagesCheck, ParkingCheck, PassThroughCheck, PlaytestFixCheck, PolicyPreviewCheck, PopulationCheck, PowerDrawCheck, PrizeCheck, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
-| [EdgeBench](map/EdgeBench.md) | DrawnEdgeCheck |
+| [EdgeBench](map/EdgeBench.md) | BorrowScreenCheck, DrawnEdgeCheck |
 | [Education](map/Education.md) | AutoBuildCheck, BuildAdviceCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, FoundingSchoolsCheck, LongPlaytest, PanelPagesCheck, PriceLevelCheck, SchoolingLadderCheck, SchoolingPageCheck, Village1900Check |
 | [EducationType](map/EducationType.md) | AlertsCheck, AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, DiscoveryCheck, DrawnEdgeCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, FoundingSchoolsCheck, KeptCheck, LongPlaytest, NeedsBarCheck, NewUnitCheck, OutsideCheck, PanelPagesCheck, PriceLevelCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, Village1900Check |
 | [Equipment](map/Equipment.md) | BooksPanelCheck, ConstructionControlCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, KeptCheck, LicenceFeesCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, ScaleCheck |
@@ -3493,22 +3493,22 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 - **L573 6. what is not to be had**
 - **L621 7. where they stand**
   - L623 the ticket is out: Esc closes it, and the map is as it was
-  - L625 ...closed, the toasts back down
-  - L628 its mark closes it
-  - L631 the menu hides it
-  - L633 ...and back on the map it is there again
-  - L635 the bare map (Cinematic) hides it
-  - L637 ...and it is there again after
-  - L639 a page opened over the map closes it
-  - L641 ...for good
-  - L645 the construction panel open, the ticket stands clear of it and in the stage
-- **L656 8. a draw in the same month sets nothing again**
-- **L688 9. another city starts with nothing asked**
-  - L692 fixture: a bill is asked for abroad, on the ticket
-  - L696 a replay's other month of it: the ask and the ticket stand, and the quote on it is Game's own
-  - L700 another city: nothing asked, at home, a ten-year bond, not callable, spent, at the tail's cap, and the ticket closed
-  - L702 ...and More as the player left it
-- **L704 10. the press at speed**
+  - L627 ...closed, the toasts back down to the console's lift, CROWN where it reaches their corner, else none (
+  - L631 its mark closes it
+  - L634 the menu hides it
+  - L636 ...and back on the map it is there again
+  - L638 the bare map (Cinematic) hides it
+  - L640 ...and it is there again after
+  - L642 a page opened over the map closes it
+  - L644 ...for good
+  - L648 the construction panel open, the ticket stands clear of it and in the stage
+- **L659 8. a draw in the same month sets nothing again**
+- **L691 9. another city starts with nothing asked**
+  - L695 fixture: a bill is asked for abroad, on the ticket
+  - L699 a replay's other month of it: the ask and the ticket stand, and the quote on it is Game's own
+  - L703 another city: nothing asked, at home, a ten-year bond, not callable, spent, at the tail's cap, and the ticket closed
+  - L705 ...and More as the player left it
+- **L707 10. the press at speed**
 
 ## BrandingCheck.java - 13 labelled assertions
 
@@ -11005,23 +11005,24 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L70 2. the case caused: an edge flag's words turned whole on the fund's chart and the bank's**
-  - L71 the fund's chart showed its edge flag's words turned whole at least once (
-  - L72 the bank's chart showed its edge flag's words turned whole at least once (
-- **L86 1. the placement: words whole inside the plot, turned at its edge, bare where neither side holds them**
-  - L91 a flag mid-plot: its words to its right, WORDS_OFF from its stem
-  - L95 words that end EDGE_PAD inside the right edge stay to its right
-  - L97 ...a pixel further right, they turn to its left, ending WORDS_OFF before its stem
-  - L99 a flag at the plot's right edge: its words turned to its left, whole
-  - L101 the latest turned left takes its room from the flag before, whose words turn too, clear of them
-  - L105 crowded at the edge: the latest bare, its pennant turned in, for neither side holds it whole
-  - L107 ...and the flag before keeps its words whole, turned to its left
-  - L109 a plot too narrow either side: the flag bare, never cut
-  - L139 over
-  - L140 ...no drawn word passes the plot's edges by EDGE_PAD
-  - L141 ...none lies over another
-  - L142 ...none lies over a flag's stem
-  - L202 fixture: the city has millions of people (
+- **L78 2. the case caused: an edge flag's words turned whole on the fund's chart and the bank's**
+  - L79 the fund's chart showed its edge flag's words turned whole at least once (
+  - L80 the bank's chart showed its edge flag's words turned whole at least once (
+- **L94 1. the placement: words whole inside the plot, turned at its edge, bare where neither side holds them**
+  - L99 a flag mid-plot: its words to its right, WORDS_OFF from its stem
+  - L103 words that end EDGE_PAD inside the right edge stay to its right
+  - L105 ...a pixel further right, they turn to its left, ending WORDS_OFF before its stem
+  - L107 a flag at the plot's right edge: its words turned to its left, whole
+  - L109 the latest turned left takes its room from the flag before, whose words turn too, clear of them
+  - L113 crowded at the edge: the latest bare, its pennant turned in, for neither side holds it whole
+  - L115 ...and the flag before keeps its words whole, turned to its left
+  - L117 a plot too narrow either side: the flag bare, never cut
+  - L147 over
+  - L148 ...no drawn word passes the plot's edges by EDGE_PAD
+  - L149 ...none lies over another
+  - L150 ...none lies over a flag's stem
+- **L166 1. a chart drawn by hand: a band's name, the basket's mark and a flag at the plot's right edge**
+  - L278 fixture: the city has millions of people (
 
 ## DriverlessTruckCheck.java - 66 labelled assertions
 

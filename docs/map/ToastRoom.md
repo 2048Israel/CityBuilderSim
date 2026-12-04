@@ -56,7 +56,7 @@
 | 83 | 3 | `public double room()` | What the page's foot gives now: the toasts' height and the corner's, or nothing while no toast is on show. |
 | 88 | 4 | `void beside(BooleanSupplier beside)` | Where the page may stand beside the toasts (UX9): asked at every fit; moved() is called as the answer changes. |
 | 94 | 3 | `void moved()` | The page went from the panel to the wide sheet or back: fitted once what is in flight has finished. |
-| 99 | 8 | `double wanted()` | What it should give: the stack's height (asked, not measured) and the margin under it, or nothing - nothing too while the page stands beside them. |
+| 99 | 8 | `double wanted()` | What it should give: the stack's height (asked, not measured), the margin under it and its lift (UXE1: UserInterface.toastsOver()), or nothing - nothing too while the page stands beside them. |
 | 109 | 5 | `private void ask()` | A toast came or went, or the stack was shown, hidden or moved: fit once, when what is in flight has finished. |
 | 119 | 21 | `public void fit()` | Give the page the room the toasts want, and say where the page will be (the pixel it is at, as a fraction of the new length). |
 

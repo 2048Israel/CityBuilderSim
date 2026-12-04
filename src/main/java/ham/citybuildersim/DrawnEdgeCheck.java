@@ -40,6 +40,11 @@ import java.util.Random;
  *      window, and the toasts are lifted only where the console reaches their corner.
  *   4. THE SHARED FRAME, in the same cities, windows and places: no word of the strip, the rail, the needs bar, the alerts' row,
  *      the console or the toasts drawn cut (a control's own ellipsis) or past the window.
+ *   5. THE CONSOLE'S WINGS (Jerus's 1928 city, 2026-12-04: the advice empty and three of YOUR LAST, at 16:10, put quick build's
+ *      More and its chooser over the money wing's "MONEY AND DEBT" and its 130.6%): the same cities at those windows and at
+ *      1920 x 1200 and 1536 x 960, on the map and beside the panel, quick build in either wing, the advice empty and the city's
+ *      own, YOUR LAST none, his three and more than a wing holds: every word, icon and control inside its own wing, and no icon or
+ *      control over words not its own.
  */
 public final class DrawnEdgeCheck {
     private DrawnEdgeCheck() { }
@@ -216,7 +221,23 @@ public final class DrawnEdgeCheck {
             charts(at);
             toast(at);
         }
+        threeLast = 0;
+        for (double[] w : WING_WINDOWS) {
+            b.frame.size(w[0], w[1]);
+            wings(city + " at " + String.format(Locale.ROOT, "%.0f x %.0f", w[0], w[1]));
+        }
+        out.println("--- 5. the case caused: YOUR LAST's three whole beside the advice: " + city + " ---");
+        check(city + ": fixture: YOUR LAST's three stood whole in some window (" + threeLast + " of " + 8 * WING_WINDOWS.length + "; a narrow wing holds fewer)", threeLast > 0);
     }
+
+    /** How many of section 5's cases in the city's windows showed YOUR LAST's three whole: where the room holds them, the case caused. */
+    static int threeLast;
+
+    /**
+     * The console's wings' windows: the two of every section, and two at 16:10 - 1920 x 1200, and 1536 x 960, Jerus's own
+     * (his 1928 city's picture is 1916 x 1197 at Windows' 125%: the rail 93 px for 77, the shell 1093 for 874).
+     */
+    static final double[][] WING_WINDOWS = {WINDOWS[0], WINDOWS[1], {1920, 1200}, {1536, 960}};
 
     /** The playtest's young town in a window of its own. */
     static void fresh() throws Exception {
@@ -414,6 +435,81 @@ public final class DrawnEdgeCheck {
         }
         check(where + ": no toast meets the console's shell" + (card != null ? " or its card" : ""), clearOf, detail);
         check(where + ": every toast stands inside the stage (the window right of the rail)", inside, detail);
+    }
+
+    /* ----- 5. the console's wings ----- */
+
+    /** YOUR LAST as Jerus's 1928 city had it, beside an empty advice, when its More and chooser slid over the money wing. */
+    static final List<String> JERUS_LAST = List.of("Gravel Road", "Paved Road", "Diesel Station");
+
+    /** How many of the city's standing kinds are given as YOUR LAST for its most: more than a wing holds at any window here. */
+    static final int MANY = 9;
+
+    /**
+     * Section 5: the console unfolded on the map and beside the panel, quick build in the left wing and in the right, as the city
+     * has it and with the advice empty and the city's own, YOUR LAST 0, Jerus's three and its most: every word, icon and control
+     * inside its own wing, none over words not its own (ui.EdgeBench.wingFaults()); under -Ddrawnedge.pictures=DIR, Jerus's case
+     * at 16:10 written there.
+     */
+    static void wings(String at) throws Exception {
+        out.println("--- 5. the console's wings: every word, icon and control inside its own wing, none over words not its own: " + at + " ---");
+        // The kinds Build has a tile for here: Jerus's three where the town can build them, made three with its own; three more
+        // for the advice; and YOUR LAST's most, more than any wing holds. None shared, so no pick of one is dropped for the other.
+        List<String> kinds = EdgeBench.tiledKinds(b.frame);
+        List<String> three = new ArrayList<>();
+        for (String k : JERUS_LAST) if (kinds.contains(k)) three.add(k);
+        for (String k : kinds) if (three.size() < 3 && !three.contains(k)) three.add(k);
+        List<String> rest = new ArrayList<>(kinds);
+        rest.removeAll(three);
+        List<String> advice = rest.subList(0, Math.min(3, rest.size()));
+        List<String> many = new ArrayList<>(three);
+        for (String k : rest) if (many.size() < MANY && !advice.contains(k)) many.add(k);
+        check(at + ": fixture: Build has tiles for " + (MANY + 3) + " of the city's kinds (" + kinds.size() + "), YOUR LAST's three " + three,
+                kinds.size() >= MANY + 3 && three.size() == 3 && advice.size() == 3 && many.size() == MANY);
+        int bareAdvice = 0, fullAdvice = 0, trimmed = 0;
+        for (boolean panel : List.of(false, true)) {
+            if (panel) b.open("finances-the-city-s-fund-portfolio");
+            else b.frame.open("ground", null, null);
+            if (EdgeBench.consoleFolded(b.frame)) EdgeBench.consoleFold(b.frame);
+            for (boolean left : List.of(true, false)) {
+                EdgeBench.quickOn(b.frame, left);
+                String place = at + (panel ? ", beside the panel" : ", on the map") + ", quick build " + (left ? "left" : "right");
+                EdgeBench.quickAs(b.frame, null, null);
+                wingCase(place + ", as the city has it");
+                for (List<String> given : List.of(List.<String>of(), advice)) for (List<String> last : List.of(List.<String>of(), three, many)) {
+                    EdgeBench.quickAs(b.frame, given, last);
+                    int[] shown = wingCase(place + ", the advice " + (given.isEmpty() ? "empty" : "three") + ", YOUR LAST given " + last.size());
+                    if (given.isEmpty() && shown[0] == 0) bareAdvice++;
+                    if (!given.isEmpty() && shown[0] == 3) fullAdvice++;
+                    if (last == three && shown[1] == 3) threeLast++;
+                    if (last == many && shown[1] < many.size()) trimmed++;
+                }
+            }
+        }
+        check(at + ": fixture: the advice empty showed none of its tiles in every case (" + bareAdvice + " of 12)", bareAdvice == 12);
+        check(at + ": fixture: the advice's three stood whole somewhere (" + fullAdvice + " of 12)", fullAdvice > 0);
+        check(at + ": fixture: YOUR LAST given " + MANY + " was cut to the wing's room in every case (" + trimmed + " of 8)", trimmed == 8);
+        String pictures = System.getProperty("drawnedge.pictures");
+        if (pictures != null && at.startsWith("the young town") && b.frame.window()[1] * 16 == b.frame.window()[0] * 10) {
+            b.frame.open("ground", null, null);
+            EdgeBench.quickOn(b.frame, true);
+            EdgeBench.quickAs(b.frame, List.of(), three);
+            double[] w = b.frame.window();
+            java.io.File file = new java.io.File(pictures, String.format(Locale.ROOT, "console-advice-empty-last-three-%.0fx%.0f.png", w[0], w[1]));
+            EdgeBench.picture(b.frame, file);
+            out.println("picture: " + file + " (" + java.util.Arrays.toString(EdgeBench.quickShown(b.frame)) + " advised, last)");
+        }
+        EdgeBench.quickAs(b.frame, null, null);
+        EdgeBench.quickOn(b.frame, true);
+    }
+
+    /** One case of section 5: what quick build shows, and the wings' faults, none. */
+    static int[] wingCase(String where) throws Exception {
+        int[] shown = EdgeBench.quickShown(b.frame);
+        List<String> faults = EdgeBench.wingFaults(b.frame);
+        check(where + " (" + shown[0] + " advised, " + shown[1] + " last shown): all inside its own wing, none over words",
+                faults.isEmpty(), faults.subList(0, Math.min(4, faults.size())) + (faults.size() > 4 ? " and " + (faults.size() - 4) + " more" : ""));
+        return shown;
     }
 
     static boolean overlap(double[] a, double[] z) {
