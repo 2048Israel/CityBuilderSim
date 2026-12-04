@@ -14,6 +14,7 @@ import ham.citybuildersim.Markets;
 import ham.citybuildersim.PriceLevel;
 import ham.citybuildersim.Sector;
 import ham.citybuildersim.Sectors;
+import ham.citybuildersim.Shipper;
 import ham.citybuildersim.Traffic;
 
 import java.util.ArrayList;
@@ -562,11 +563,15 @@ public final class Freight extends Sector {
         double homeOfferMonth = 0, quayOfferMonth = 0, homeRailedMonth = 0, quayRailedMonth = 0, cityBillMonth = 0;
         double cityQuote = -1;
         // ...and each sector's city-leg tonnes for Haulage (FR2), at the same railway shares: the railed part of what crossed is a quarter truck.
-        Map<Sector, Double> legsOf = new LinkedHashMap<>();
+        Map<Shipper, Double> legsOf = new LinkedHashMap<>();
         // ...and each sector's sea tonnes by kind of cargo for the Ports division (FR3): landed and shipped, at the berths' share in force.
-        Map<Sector, double[]> seaOf = new LinkedHashMap<>();
-        for (Sector s : sectors.all()) {
-            if (s == this) continue;
+        Map<Shipper, double[]> seaOf = new LinkedHashMap<>();
+        // ...THE SHIPPERS: the sectors, in their order, and after them the power plants' fuel row (PFR1), billed at the same shares in the same breath.
+        List<Shipper> shippers = new ArrayList<>(sectors.all().size() + 1);
+        for (Sector s : sectors.all()) if (s != this) shippers.add(s);
+        Shipper plants = plantsFuel();
+        if (plants != null) shippers.add(plants);
+        for (Shipper s : shippers) {
             double bill = 0, legs = 0;
             double[] sea = null;
             for (Good g : Good.values()) {
@@ -1359,6 +1364,23 @@ public final class Freight extends Sector {
 
     /** The Ports division: the crews of the city's berths, who bill the handling and pay the city its dues (FR3). */
     public PortDivision portDivision() { return portDivision; }
+
+    /** The power plants' fuel as a shipper (PFR1): the utility's row, which the haul bills after the sectors' own and Haulage strikes the trade's shares and the need from; null with no game. */
+    Shipper plantsFuel() {
+        ham.citybuildersim.UtilitiesHandler utility = utility();
+        return utility == null ? null : utility.fuelRow();
+    }
+
+    /** The units of a good the plants burned in the month last struck (PFR1), which Haulage weighs the plants' legs from; 0 with no game. */
+    double plantsBurned(Good g) {
+        ham.citybuildersim.UtilitiesHandler utility = utility();
+        return utility == null || g == null ? 0 : utility.getFuelBurned(g);
+    }
+
+    private ham.citybuildersim.UtilitiesHandler utility() {
+        ham.citybuildersim.ServicesManager services = game == null ? null : game.getServicesManager();
+        return services == null ? null : services.getUtilitiesHandler();
+    }
 
     /** The game this sector plays in, for the division's rate and dial; null in a bare fixture. */
     Game gameOf() { return game; }

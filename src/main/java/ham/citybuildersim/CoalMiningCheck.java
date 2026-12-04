@@ -232,6 +232,8 @@ public class CoalMiningCheck {
 
     /** ...the tonnes of seam a tonne of coal takes: 95% of the seam recovered at the surface, 80% by a longwall (the study's 3.1; spec 2.4). */
     static final double SURFACE_DIG = 1 / .95, UNDERGROUND_DIG = 1 / .80;
+    /** The distribution substations section 8's town grows its wires by (5 MW each, ASH1): its load is past the founding 10 MW, and its own coal plant serves only what the wires carry (PFR1). */
+    static final int SERVING_SUBSTATIONS = 2;
 
     /** ...the surface mine's diesel, litres a month (the study's 3.3), and its price in the study's runs, D$ thousands a litre (its 1.5). */
     static final double STUDY_DIESEL_LITRES = 230_000, STUDY_DIESEL = .0006 * PriceLevel.FACTOR;
@@ -605,22 +607,28 @@ public class CoalMiningCheck {
         CoalMining coal = g.getSectors().coalMining();
         BuildingManager b = g.getBuildingManager();
         LandManager land = g.getLandManager();
+        // PFR1: the town's wires grown to carry its load, and two months for its coal plant to be staffed and dispatched: on the founding 10 MW the town was
+        // short, its power priced at the cap (227 times the tariff), and the thermal, sold abroad, refused a run whose power cost more than its export (PWF1).
         quietly(() -> {
             b.addStack(b.getTemplate(CoalMining.SURFACE_MINE), 1, true);
             b.addStack(b.getTemplate(CoalMining.UNDERGROUND_MINE), 1, true);
             b.addStack(b.getTemplate(CoalMining.PREPARATION_PLANT), 1, true);
-            g.simulateMonths(1);
+            b.addStack(b.getTemplate(Substations.DISTRIBUTION_ID), SERVING_SUBSTATIONS, true);
+            g.simulateMonths(2);
         });
         double eBefore = land.getExtracted(Resource.COAL);
         quietly(() -> g.simulateMonths(1));
         Sector.Output th = coal.outputRow(Good.THERMAL_COAL), ck = coal.outputRow(Good.COKING_COAL);
         double dug = land.getExtracted(Resource.COAL) - eBefore;
         CoalMining.Flow lift = coal.lift();
-        report("fixture: a surface mine, a longwall and a plant standing, a month on: the sector made both coals",
+        UtilitiesHandler.Book served = g.getServicesManager().getUtilitiesHandler().getStruckBook();
+        report("fixture: a surface mine, a longwall and a plant standing, the town's wires grown by " + SERVING_SUBSTATIONS + " distribution substations, a month on"
+                        + " from a served grid: the sector made both coals",
                 th != null && ck != null && ck.capacity == 137_500 && th.capacity == 150_000 && th.planned + th.exportBound > 0
-                        && ck.planned + ck.exportBound > 0,
-                th == null || ck == null ? "no rows" : String.format("thermal %,.0f made, coking %,.0f; %,.0f t of seam dug",
-                        th.planned + th.exportBound, ck.planned + ck.exportBound, dug));
+                        && ck.planned + ck.exportBound > 0 && served.ratio == 1 && served.fuelledKwh > 0,
+                th == null || ck == null ? "no rows" : String.format("thermal %,.0f made, coking %,.0f; %,.0f t of seam dug; the struck book served %.3f of its kWh,"
+                        + " the industry price %.1f times the founding tariff", th.planned + th.exportBound, ck.planned + ck.exportBound, dug, served.ratio,
+                        coal.powerPriceFor(b.getTemplate(CoalMining.SURFACE_MINE)) / UtilitiesHandler.FOUNDING_TARIFF));
         report("...each coal's month - made for home, from the line abroad, and idled - the lift's flow at the month's rate",
                 Math.abs(th.planned + th.exportBound + th.idled - lift.thermal()) < 1e-6 && Math.abs(ck.planned + ck.exportBound + ck.idled - lift.coking()) < 1e-6,
                 String.format("rate %.4f: %,.0f t raw washed, %,.0f t thermal dug", coal.getOperatingRate(), lift.washed(), lift.surface()));

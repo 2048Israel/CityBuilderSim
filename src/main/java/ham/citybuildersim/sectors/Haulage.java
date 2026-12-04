@@ -9,6 +9,8 @@ import ham.citybuildersim.JobType;
 import ham.citybuildersim.Markets;
 import ham.citybuildersim.Sector;
 import ham.citybuildersim.Sectors;
+import ham.citybuildersim.Shipper;
+import ham.citybuildersim.Trade;
 import ham.citybuildersim.Traffic;
 
 import java.util.ArrayList;
@@ -113,6 +115,9 @@ public final class Haulage {
     /** What a bill is called on the shipper's input line. "Haulage" was the railway's until FR2; the railway's is "Rail freight" now. */
     public static final String BILLED_AS = "Haulage";
 
+    /** What the power plants' legs past the trucks in force are billed as (PFR1, REV-PFR1 P2): carriers hired from outside the city, paid abroad at the month's quote, never Freight's. */
+    public static final String OUTSIDE_AS = ham.citybuildersim.UtilitiesHandler.OUTSIDE_HAULAGE;
+
     private final Freight freight;
 
     /** The price of a tonne's city leg in force, in the city's money (D$ a tonne): a money figure, which a reform scales. Meaningful only when quoteKnown. */
@@ -171,6 +176,9 @@ public final class Haulage {
     /** ...and what the plant on site will ask when it stands, struck with it (nameplateNeedOnSite()): what the fleet is bought toward besides. */
     private double needOnSite;
 
+    /** ...and the part of the need that is the power plants' fuel (PFR1; nameplateNeed()), struck with it: the legs of the fuel the plants burned in the month last struck, under Trade.CITY in the deal. */
+    private double plantsNeed;
+
     /**
      * THE DEAL (FR8; deal()): each sector's own share of its need, struck with
      * the city's at the haul, by sector key, in the sectors' order: every
@@ -211,6 +219,8 @@ public final class Haulage {
 
     /* The month billed, for the screens and the checks. Not saved but dieselLitres. */
     private double tonnes, carried, bill, diesel, dieselImported, dieselLitres, dieselLitresImported, worn, allowed, tightness;
+    /** The month's power plants' legs past the trucks in force, hired outside the city, and what they were billed for it (PFR1, REV-PFR1 P2): not in carried or the bill. */
+    private double outsideTonnes, outsideBill;
 
     Haulage(Freight freight) {
         this.freight = freight;
@@ -234,7 +244,7 @@ public final class Haulage {
      * shares are those in force while the tonnes moved, each clamped to 0..1.
      * railShare is the railway's share of this good's crossing tonnes.
      */
-    public static double legTonnes(Sector s, Good g, double railShare, double seaShare, double homeShare, double quayShare) {
+    public static double legTonnes(Shipper s, Good g, double railShare, double seaShare, double homeShare, double quayShare) {
         if (s == null || g == null || g.traffic() != Traffic.BULK) return 0;
         double rail = unit(railShare), sea = unit(seaShare), home = unit(homeShare), quay = unit(quayShare);
         return g.tonnesPerUnit() * (s.unitsBoughtLocal(g) * (1 - InfrastructureManager.RAIL_ROAD_RELIEF * home)
@@ -243,7 +253,7 @@ public final class Haulage {
     }
 
     /** The legs with the railway at the boundary alone (FR2): no home share and no port yard, to the bit what it was before FR6. */
-    public static double legTonnes(Sector s, Good g, double railShare) {
+    public static double legTonnes(Shipper s, Good g, double railShare) {
         return legTonnes(s, g, railShare, 0, 0, 0);
     }
 
@@ -372,7 +382,31 @@ public final class Haulage {
             double u = legsAtNameplate(s, t);
             if (bySector != null) bySector.put(s.key(), clean(u));
         }
+        // ...AND THE POWER PLANTS' LEGS (PFR1), after the sectors' own, so a city whose plants burned no hauled fuel sums to the bit as before.
+        double plants = plantsLegs(t);
+        if (bySector != null && plants > 0) bySector.put(Trade.CITY, plants);
         return Double.isFinite(t[0]) ? Math.max(0, t[0]) : 0;
+    }
+
+    /**
+     * The power plants' legs (PFR1): the fuel the utility burned in the month last struck (the struck book's, UtilitiesHandler.getFuelBurned():
+     * what the haul has just billed the legs of), good by good, at its tonnes a unit and the leg a received tonne weighs (inWeight()), each
+     * term added to `total[0]` as it is met when a total is given. NOT AT NAMEPLATE: a works is sized at nameplate because its run follows the
+     * trucks it is dealt (FR2's floor loop), while a plant's dispatch reads no truck, and a peaker's nameplate would buy trucks for fuel it
+     * never burns. The plants on site are not in needOnSite.
+     */
+    private double plantsLegs(double[] total) {
+        double u = 0;
+        for (Good g : Good.values()) {
+            if (g == Good.VANS || g == Good.TRUCKS || g.traffic() != Traffic.BULK) continue;
+            double burned = freight.plantsBurned(g);
+            if (!(burned > 0) || !Double.isFinite(burned)) continue;
+            double term = burned * g.tonnesPerUnit() * inWeight(g);
+            if (!(term > 0) || !Double.isFinite(term)) continue;
+            if (total != null) total[0] += term;
+            u += term;
+        }
+        return u;
     }
 
     /** One sector's legs at nameplate, adding each good's term to `total[0]` as it is met when a total is given. */
@@ -423,21 +457,27 @@ public final class Haulage {
         int n = Good.values().length;
         double[] ex = new double[n], im = new double[n], home = new double[n];
         if (sectors != null) {
-            for (Sector s : sectors.all()) {
-                for (Good g : Good.values()) {
-                    if (g.traffic() != Traffic.BULK) continue;
-                    int i = g.ordinal();
-                    ex[i] += Math.max(0, s.unitsExported(g));
-                    im[i] += Math.max(0, s.unitsImported(g));
-                    home[i] += Math.max(0, s.unitsBoughtLocal(g));
-                }
-            }
+            for (Sector s : sectors.all()) tallyTrade(s, ex, im, home);
+            // ...and the power plants' fuel row (PFR1), after the sectors': the coal a mine sells them is bought at home, no longer counted as shipped.
+            Shipper plants = freight.plantsFuel();
+            if (plants != null) tallyTrade(plants, ex, im, home);
         }
         for (Good g : Good.values()) {
             int i = g.ordinal();
             traded[i] = ex[i] + home[i] > 0 || im[i] + home[i] > 0;
             exportShares[i] = ex[i] + home[i] > 0 ? unit(ex[i] / (ex[i] + home[i])) : g.exportable() ? 1 : 0;
             importShares[i] = im[i] + home[i] > 0 ? unit(im[i] / (im[i] + home[i])) : g.importable() ? 1 : 0;
+        }
+    }
+
+    /** One shipper's month added to each BULK good's units shipped abroad, landed from abroad and bought at home. */
+    private static void tallyTrade(Shipper s, double[] ex, double[] im, double[] home) {
+        for (Good g : Good.values()) {
+            if (g.traffic() != Traffic.BULK) continue;
+            int i = g.ordinal();
+            ex[i] += Math.max(0, s.unitsExported(g));
+            im[i] += Math.max(0, s.unitsImported(g));
+            home[i] += Math.max(0, s.unitsBoughtLocal(g));
         }
     }
 
@@ -475,27 +515,49 @@ public final class Haulage {
      * at its share, and if the sectors' carried together pass what the trucks
      * could carry, every one is scaled by the same figure to fit.
      *
+     * THE POWER PLANTS' FUEL IS FIRM (PFR1; REV-PFR1 items 2, P2, P3): its row
+     * (Trade.CITY) is taken at a share of 1 whatever it was dealt, carried
+     * first, and the sectors fitted to the room it leaves. Its legs past the
+     * trucks in force, which a plant's dispatch burns all the same, are hired
+     * from outside the city, as a plant short of carriers hires them: billed to
+     * the utility at the month's quote as OUTSIDE_AS, paid abroad, and in
+     * neither carried nor the bill (getOutsideTonnes(), getOutsideBill()).
+     *
      * @param legs each sector's city-leg tonnes of the month, in the order of the loop that summed them
      */
-    void billMonth(Map<Sector, Double> legs) {
+    void billMonth(Map<? extends Shipper, Double> legs) {
         tonnes = carried = bill = diesel = dieselImported = dieselLitres = dieselLitresImported = worn = 0;
+        outsideTonnes = outsideBill = 0;
         truckTonnes = teamTonnes = teams = teamCapacity = feed = feedImported = feedTonnes = feedTonnesImported = 0;
         // The fleet the month was carried by: held now, before the month's wear (closeMonth()).
         capacityInForce = trucks() * tonnesATruck();
         for (double t : legs.values()) tonnes += t;
-        // ...a city carried wholly by teams (the horse form at 1) needs no trucks to bill the month.
-        final double h = horseShare;
-        if (!(tonnes > 0) || !(capacityInForce > 0 || h >= 1)) return;
+        // ...a city carried wholly by teams (the horse form at 1) needs no trucks to bill the month, and nor do the power plants' legs,
+        // which a fleet of none leaves wholly to outside carriers (REV-PFR1 P2). Below the whole horse form a city with no trucks carries
+        // nothing on its own (the early return, as before PFR1), so with the plants' legs in it the teams are not hired either: h reads 0
+        // and the plants' legs go outside, every sector billed nothing whether or not the plants have legs (REV-PFR1's second look, a).
+        boolean firmLegs = false;
+        for (Map.Entry<? extends Shipper, Double> e : legs.entrySet()) firmLegs |= Trade.CITY.equals(e.getKey().key()) && e.getValue() > 0;
+        boolean ownCarriers = capacityInForce > 0 || horseShare >= 1;
+        if (!(tonnes > 0) || !(ownCarriers || firmLegs)) return;
+        final double h = ownCarriers ? horseShare : 0;
 
-        // Each sector's carried is its legs at its own share (FR8), the sum never more than the trucks could carry.
+        // Each sector's carried is its legs at its own share (FR8), the sum never more than the trucks could carry: the power plants' first
+        // and whole (PFR1), as far as the trucks reach, and the sectors' fitted to the room they leave.
         // With the horse form on, the trucks carry (1 - h) of a sector's legs at the share the fleet was dealt it, and the teams carry h of them whole.
         double[] mine = new double[legs.size()], theirs = h > 0 ? new double[legs.size()] : null;
-        double sum = 0, teamSum = 0;
+        boolean[] firm = new boolean[legs.size()];
+        double sum = 0, teamSum = 0, firmSum = 0;
         int i = 0;
-        for (Map.Entry<Sector, Double> e : legs.entrySet()) {
-            double c = h > 0 ? (1 - h) * e.getValue() * truckShareOf(e.getKey().key()) : e.getValue() * getShare(e.getKey());
+        for (Map.Entry<? extends Shipper, Double> e : legs.entrySet()) {
+            // ...the power plants' row is firm (PFR1, deal()): served first, at a share of 1 whatever its key was dealt (REV-PFR1 P3: in the
+            // first haul after the plants start burning hauled fuel, or after a save from before PFR1, "city" has no share and shareOf() reads the newest).
+            firm[i] = Trade.CITY.equals(e.getKey().key());
+            double c = firm[i] ? (h > 0 ? (1 - h) * e.getValue() : e.getValue())
+                    : h > 0 ? (1 - h) * e.getValue() * truckShareOf(e.getKey().key()) : e.getValue() * shareOf(e.getKey().key());
             mine[i] = c > 0 && Double.isFinite(c) ? c : 0;
             sum += mine[i];
+            if (firm[i]) firmSum += mine[i];
             if (h > 0) {
                 double t = h * e.getValue();
                 theirs[i] = t > 0 && Double.isFinite(t) ? t : 0;
@@ -504,8 +566,14 @@ public final class Haulage {
             i++;
         }
         if (!(sum > 0) && !(teamSum > 0)) return;
-        double fit = sum > capacityInForce ? capacityInForce / sum : 1;
-        truckTonnes = sum * fit;
+        // THE PLANTS' FUEL PAST THE TRUCKS (REV-PFR1 P2): the trucks carry the plants' legs as far as they reach and no sector any, and the rest
+        // is hired from outside the city, as a plant short of carriers hires them, billed at the month's quote and paid abroad (OUTSIDE_AS).
+        double firmFit = firmSum > capacityInForce ? Math.max(0, capacityInForce / firmSum) : 1;
+        // ...and none left when the plants alone fill the trucks: capacity less firmSum x firmFit is no room but rounding (1.1e-16 on the gate box), which
+        // carried a sector's dust (REV-PFR1, the dry run's mends).
+        double rest = sum - firmSum, roomLeft = firmSum > capacityInForce ? 0 : Math.max(0, capacityInForce - firmSum * firmFit);
+        double fit = !(sum > capacityInForce) ? 1 : rest > 0 ? Math.min(1, roomLeft / rest) : 1;
+        truckTonnes = fit == 1 && firmFit == 1 ? sum : firmSum * firmFit + rest * fit;
         teamTonnes = teamSum;
         carried = truckTonnes + teamTonnes;
         if (h > 0) {
@@ -516,9 +584,16 @@ public final class Haulage {
 
         double price = getQuote();
         i = 0;
-        for (Map.Entry<Sector, Double> e : legs.entrySet()) {
-            double amount = (h > 0 ? mine[i] * fit + theirs[i] : mine[i] * fit) * price;
+        for (Map.Entry<? extends Shipper, Double> e : legs.entrySet()) {
+            double f = firm[i] ? firmFit : fit;
+            double amount = (h > 0 ? mine[i] * f + theirs[i] : mine[i] * f) * price;
+            double outT = firm[i] && firmFit < 1 ? mine[i] * (1 - firmFit) : 0, out = outT * price;
             i++;
+            if (out > 0 && Double.isFinite(out)) {
+                e.getKey().billForService(null, OUTSIDE_AS, out);
+                outsideTonnes += outT;
+                outsideBill += out;
+            }
             if (!(amount > 0) || !Double.isFinite(amount)) continue;
             e.getKey().billForService(freight.key(), BILLED_AS, amount);
             bill += amount;
@@ -594,6 +669,7 @@ public final class Haulage {
         strikeTrade(sectors);
         Map<String, Double> needBy = new LinkedHashMap<>();
         need = nameplateNeed(sectors, needBy);
+        plantsNeed = needBy.getOrDefault(Trade.CITY, 0.0);
         needOnSite = nameplateNeedOnSite(sectors);
         // ...the trucks' part of it: (1 - h) of it with the horse form on, the teams being hired for the rest (truckPart()).
         double truckNeed = truckPart(need);
@@ -695,6 +771,16 @@ public final class Haulage {
      *      growth was served whole), so Sector.getHaulageRatio() stands aside.
      *      What it was dealt, its share of its need, is next haul's standing.
      *
+     * THE POWER PLANTS' FUEL IS SERVED FIRST, WHOLE (PFR1; REV-PFR1 item 2):
+     * their legs, under Trade.CITY, come off the top of the fleet at a literal
+     * 1 and the sectors are dealt, as above, the room they leave; the standing
+     * and newest shares are the sectors'. A plant's dispatch reads no truck, so
+     * fuel the fleet did not carry would still be burned, and nobody would carry
+     * or pay for it: dealt like a works (this deal's first draft) the plants,
+     * the largest standing demand of a coal town, took the whole shortfall and
+     * the works kept a literal 1. A real plant's fuel contract is firm, served
+     * first and paid in full (billMonth() carries their row whole).
+     *
      * A SECTOR THAT ASKS NOTHING IS DEALT A LITERAL 1, and has no standing
      * demand. Its plant at the haul asked the trucks for nothing (a mine
      * selling all its ore at home: the buyer's leg is the buyer's), and a works
@@ -717,12 +803,14 @@ public final class Haulage {
             newestShare = 1;
             standingShare = 1;
         } else {
+            // THE POWER PLANTS FIRST, WHOLE (PFR1, REV-PFR1 item 2): their legs come off the top of the fleet at a literal 1, and the sectors are dealt the room left.
+            double plants = clean(needBy.getOrDefault(Trade.CITY, 0.0));
             // The standing demand of each sector that asks, in the sectors' order: what it was dealt, no more than it asks.
             Map<String, Double> wants = new LinkedHashMap<>();
             double standingTotal = 0, growth = 0;
             for (Map.Entry<String, Double> e : needBy.entrySet()) {
                 double asks = e.getValue();
-                if (!(asks > 0)) continue;
+                if (!(asks > 0) || Trade.CITY.equals(e.getKey())) continue;
                 double st = Math.min(asks, clean(standing.getOrDefault(e.getKey(), 0.0)));
                 wants.put(e.getKey(), st);
                 standingTotal += st;
@@ -732,7 +820,7 @@ public final class Haulage {
             List<String> bySize = new ArrayList<>(wants.keySet());
             bySize.sort((a, b) -> Double.compare(wants.get(a), wants.get(b)));
             Map<String, Double> served = new LinkedHashMap<>();
-            double room = capacity, servedTotal = 0;
+            double room = Math.max(0, capacity - plants), servedTotal = 0;
             boolean whole = true;
             for (String key : bySize) {
                 double st = wants.get(key), got = Math.min(st, room);
@@ -747,6 +835,11 @@ public final class Haulage {
                 double asks = e.getValue();
                 if (!(asks > 0)) {
                     shares.put(e.getKey(), 1.0);
+                    continue;
+                }
+                if (Trade.CITY.equals(e.getKey())) {   // ...the plants' whole, served before any sector
+                    shares.put(e.getKey(), 1.0);
+                    dealt.put(e.getKey(), asks);
                     continue;
                 }
                 double st = wants.get(e.getKey()), got = served.get(e.getKey()), grows = asks - st;
@@ -1232,12 +1325,19 @@ public final class Haulage {
 
     /** ...and the legs at nameplate of the works on site, struck with it: what trucksAsked() adds. */
     public double getNeedOnSite()      { return needOnSite; }
+
+    /** The part of getNeed() that is the power plants' fuel (PFR1): the legs of what the utility burned in the month last struck, at the haul that struck the need; 0 with none. */
+    public double plantsNeed()         { return plantsNeed; }
     public double getCapacityInForce() { return capacityInForce; }
 
     /* the month billed */
     public double getTonnes()          { return tonnes; }
     public double getCarried()         { return carried; }
     public double getBill()            { return bill; }
+    /** The month's power plants' legs past the trucks in force, carried by hired outside carriers (PFR1, REV-PFR1 P2), in tonnes. */
+    public double getOutsideTonnes()   { return outsideTonnes; }
+    /** ...and what the utility was billed for them, at the month's quote, paid abroad (OUTSIDE_AS): not Freight's, not in getBill(). */
+    public double getOutsideBill()     { return outsideBill; }
     public double getDiesel()          { return diesel; }
     public double getDieselImported()  { return dieselImported; }
 
@@ -1431,6 +1531,7 @@ public final class Haulage {
         extras.put("haul.capacity", capacityInForce);
         extras.put("haul.need", need);
         extras.put("haul.needOnSite", needOnSite);
+        if (plantsNeed > 0) extras.put("haul.plantsNeed", plantsNeed);   // only a city whose plants burned hauled fuel (PFR1): every other save is what it was
         extras.put("haul.trucksKnown", trucksKnown ? 1.0 : 0.0);
         extras.put("haul.tonnes", tonnes);
         extras.put("haul.carried", carried);
@@ -1482,6 +1583,7 @@ public final class Haulage {
         capacityInForce = extras.getOrDefault("haul.capacity", 0.0);
         need = extras.getOrDefault("haul.need", 0.0);
         needOnSite = extras.getOrDefault("haul.needOnSite", 0.0);
+        plantsNeed = extras.getOrDefault("haul.plantsNeed", 0.0);
         trucksKnown = extras.getOrDefault("haul.trucksKnown", 0.0) > 0;
         tonnes = extras.getOrDefault("haul.tonnes", 0.0);
         carried = extras.getOrDefault("haul.carried", 0.0);
@@ -1533,7 +1635,7 @@ public final class Haulage {
         steadyQuote = 0;
         steadyKnown = false;
         fleetOwed = 0;
-        capacityInForce = need = needOnSite = 0;
+        capacityInForce = need = needOnSite = plantsNeed = 0;
         share = 1;
         newestShare = standingShare = 1;
         sectorShare.clear();
