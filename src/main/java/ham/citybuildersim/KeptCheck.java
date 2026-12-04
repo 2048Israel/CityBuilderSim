@@ -4938,6 +4938,15 @@ public class KeptCheck {
      * give banks room for the treasury's paper; the Fed took Treasuries out of the leverage ratio in April 2020 for the same
      * reason. It stays eased for the rest of the section, which nothing follows.
      *
+     * ...AND WHERE THE FLOOR LEAVES IT NONE, THE CITY BUYS ITS PREFERRED (MED2, 2026-12-04). On MED2's path the bank stood under
+     * even the floor at the panel's entry: equity 1.19e18 against a weighted book of 4.93e19 at month 6133 on the gate box (2.4%,
+     * the floor 4%), 1.39e18 against 4.86e19 at 6132 on the laptop, so the eased minimum read no room either. A bank under its
+     * minimum asks the city for preferred (Bank's A STANDING BANK UNDER ITS MINIMUM ASKS FOR PREFERRED, TARP's term sheet), and
+     * in this city no player answers, so the offer waits. The city buys it, as the Bank tab's button does
+     * (Game.acceptPreferredOffer()): up to 3% of the book, Tier 1 capital, and the bank bids again. The treasury is given the
+     * price first, since the funding page would raise it on the paper this bank cannot yet bid for, and so ends with the cash
+     * it had, which sellPaper()'s asks are sized by.
+     *
      * @param sales how many sales follow at sellPaper()'s ask, which the bank's room must cover on its own
      * @return the capital minimum it eased from, for a section that others follow to put back (section 71, MED2)
      */
@@ -4953,8 +4962,24 @@ public class KeptCheck {
             System.out.println("  " + at + ", month " + g.getMonth() + ": the bank's room for the city's paper " + before
                     + " at a capital minimum of " + was + ", " + after + " at " + rules.get(dial) + "; equity " + bank.equity()
                     + ", weighted book " + bank.getWeightedBook() + "; " + sales + " sales at sellPaper()'s ask need " + need);
+            String preferred = "";
+            if (after < need) {
+                boolean pending = g.isPreferredOfferPending();
+                double size = g.preferredOfferSize(), cash = g.getCash();
+                boolean bought = false;
+                if (pending && size > 0) {
+                    g.setCashForTest(cash + size);
+                    bought = g.acceptPreferredOffer();
+                    if (!bought) g.setCashForTest(cash);
+                }
+                after = g.auctionBidders().bankRoomFace();
+                preferred = ", the floor leaving it none, its preferred " + (bought ? "bought" : pending ? "refused" : "not on offer");
+                System.out.println("  " + at + ": the bank under even the floor; its offer " + (pending ? "waits" : "does not wait") + ", "
+                        + size + " of preferred" + (bought ? " bought: equity " + bank.equity() + ", the room " + after
+                        + ", the treasury's cash " + g.getCash() + " as before " + cash : ""));
+            }
             check("fixture: the capital minimum eased to its floor through the bank rules pane's setter, the bank's room covers the "
-                    + sales + " sales " + at, rules.get(dial) == dial.min && after >= need);
+                    + sales + " sales " + at + preferred, rules.get(dial) == dial.min && after >= need);
             return was;
         });
     }
