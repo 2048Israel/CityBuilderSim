@@ -29,11 +29,17 @@ of what a screen draws) and read-only getters; no save change.
   CHECK 4; AlertsCheck 411 OK (now a display harness), InboxCheck 90, FrameCheck 170, NeedsBarCheck green (its Food
   red was FrameBench.opensAs reading Frame.NARROW alone: it reads Frame.narrowPage() now). The dropped-down inbox
   list stays in the code (KeptBench's third panel and FollowBench use it; no click opens it) until the KeptCheck slice.
+- Slice 13 (1556cff8f): the city: the marks, the ambers' chip, a mark's card in place, the strip's words and feet, the
+  Building chip's queue; CHECK 5. AlertsCheck 511 OK, FrameCheck 174, NeedsBarCheck 189, ConstructionPageCheck 153.
+  The session restarted at about 18:30 with the slice's two hung AlertsCheck JVMs from 17:05 and 17:27 still up:
+  ended by their own pids. Merged main at 0.9.277 (UXE1; 92a6d5e39: AllChecks' lists and CLAUDE.md's ui count, 108).
 - Left for the end: KeptBench/KeptCheck still open the old tax, research and promise page names, and KeptCheck stops
   at History's gone filter box (11 NEW reds and an NPE, so its construction part is unverified); PagePictures still
   loops OpeningPolicies.PAGES (kept as {"The page"} with a no-op open); PolicyScreen's frame banner (~line 120)
   still describes the old tabs and strip.
-- Next: the city and Alerts; the map card (after UX22 lands: it changes MapCards, MapLit, UserInterface, Pieces,
+- Next: the KeptCheck slice (KeptBench and KeptCheck to every redrawn page: History's picker and pins now the
+  chart's, Policy's old page names, Construction, Alerts' inbox list to Letters; then the dead members go), UiSteadyCheck;
+  the map card (after UX22 lands: it changes MapCards, MapLit, UserInterface, Pieces,
   KeptCheck, and brings PageDock and CentralDials; then Money's three pages leave for CentralDials, Who pays,
   Promises' pages and Construction's Pull down dock by PageDock).
 
@@ -86,3 +92,21 @@ of what a screen draws) and read-only getters; no save change.
   kind by `Alerts.groupOf`, the mockup's heads, not the 31 pages; three `Alerts.Page` values join the enum's end for
   the heads' links (SERVICES, INFRASTRUCTURE, SECTORS; no page is saved by its ordinal). The History sentence sits
   under the time line, above the bar's card, as the mockup draws it.
+- CHECK 5 (a), the strip's trust 29% beside the alert's 30%: one getter (`getCredibility()`) written two ways, the
+  strip's `Money.trust` flooring it and the alert's share words rounding it. Both floor now (`Alerts.trustWords`, which
+  `Money.trust` calls), so a trust of 49.6% never reads "50%" beside a line that says it is under half.
+- CHECK 5 (b), a place label under the alert marks: `MapView`'s trade-arrow names and the nations' labels sat about
+  56 px down, inside the row's band; they stand below `MapView.ROW_BAND_PX` now.
+- ★ Every red alert is a mark with its figure, with no "+N". Where the row is short of room the ambers' chip drops its
+  names first, then the reds go compact (the figure alone on the alert's colour, the title in the tooltip and the card):
+  16 reds beside the panel at 1536 x 864 fit that way. The ambers' short names ("the highway", "idle", "owed") are
+  `AlertRow.shortName`'s, the mockup's words.
+- ★ A mark's card opens on a click and closes on a second click, Esc (through `Frame.escape`) or a click on the map;
+  the hover card went (a tooltip with the title); a right click still puts a mark away, as before.
+- ★ The Building chip says the queue ("· 14 mo") and Construction's QUEUE and its gauge's marker read the same
+  `BuildingManager.monthsQueued()` (what the price of a point and the foreign crews' threshold are priced by;
+  "stalled" where `foreignTradeOn()` is false). The page's old figure, everything owed on site over the output at every
+  post, counted the foreign crews' book, so it read apart from the price's. The chip's months keep a least width
+  ("· 99 mo") so the strip's right end does not move with a digit.
+- ★ The strip's foot under a figure an open alert is about is 2 px always taken (clear where none is), so the strip's
+  height never moves; the treasury's state word is the first alert about it, red before amber.
