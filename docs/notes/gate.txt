@@ -1,8 +1,8 @@
-# gate of Merge batch/KFS1: kept and Sankey premises that a moved city leaves uncaused, found by HCT1's dry run: (a) the bond book's cross-month size (KeptCheck pageReshapedCaused, about lines 1773-1809, which compares a prior month's size with the next month's opened page; Choice(...,true) at 4861 has baseline=null); (b) the chart's automatic pane history, in the doors to the debt card and to the forces card (TimeChart keeps apartKeys, and ChartModel's split/rejoin hysteresis lets a redraw keep a series apart that a fresh page joins); (c) SankeyCheck 283-309, the young town's both-signs fixture counts ForeignAccounts.balance() over 24 played months and requires deficit and surplus without causing a surplus, observing 6 deficit and 0 surplus months. Cause each premise and each balance sign with a fixture, keeping every closure, width and band law hard. For (b), make the pane choice one a fresh page reproduces, or state the law a redraw keeps; every assertion stays hard. Claude, interface and harness only, 0.9.273
+# gate of Merge batch/MED2: health: today's causes (MED1 ★1). Heart disease, stroke, cancer, diabetes and kidney failure as named shares of today's base by band, at Canada's 2024 rates, each with its history factor; the elders' fitted to the life tables of 1921, 1951 and 1981. Today's pneumonia, children's diarrhoea and TB named past 1980 (R6-G-K ★2). Booked, saved and on the Services table. An ensemble, 0.9.274
 # date: 2026-12-04
 # earth-2.bin: named
-# nightly: 2026-12-03 03:48 0.9.260 56ac9503d 4,000 months: RED, exit 1 in 666 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-03-56ac9503d-3SMYLcza
-# suite: 285 harnesses run in 2838s: 272 passed, 13 failed
+# nightly: 2026-12-04 03:08 0.9.273 e6f327d91 4,000 months: RED, exit 1 in 551 s: FAIL a building on the map moved 1 time(s), months 1002-1002; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-04-e6f327d91-j5KUvMgz
+# suite: 292 harnesses run in 3014s: 277 passed, 15 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -16,18 +16,21 @@ RoadCheck | exit 1
 RoadCheck | the move follows the card's paving or new-build action and records the actual count              FAIL
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
+ForeignDebtCheck | exit 1
+ForeignDebtCheck | fixture: the history since founding is more than twice the twin's month, so booking it shows FAIL
+ForeignDebtCheck | 1 FAILED
 MonetaryCheck | exit 1
 MonetaryCheck | the original common headline basket at observed grocery floors retains at least the effect bound FAIL
 MonetaryCheck | 1 FAILED
 DenominationCheck | exit 1
-DenominationCheck | a decade on, as many people live there, to the person          FAIL
-DenominationCheck | a decade on, output is the same                                FAIL  10.4504172028 != 10.3871269313  (0.00609 apart)
-DenominationCheck | a decade on, and so is its year's                              FAIL  130.8367408632 != 133.3479122761  (0.0188 apart)
-DenominationCheck | a decade on, rent is the same                                  FAIL  0.0001458649 != 0.0001458734  (5.79e-05 apart)
-DenominationCheck | a decade on, the price level is the same                       FAIL  1.2990126074 != 1.2991611233  (0.000114 apart)
-DenominationCheck | a decade on, the currency is the same                          FAIL  0.0065692560 != 0.0065786542  (0.00143 apart)
-DenominationCheck | a decade on, the treasury is the same                          FAIL  800.1185956128 != 801.3594550518  (0.00155 apart)
-DenominationCheck | a decade on, the bank is the same                              FAIL  169.6008807392 != 171.9473703028  (0.0136 apart)
+DenominationCheck | a decade on, output is the same                                FAIL  6.2956495687 != 6.2956494959  (1.16e-08 apart)
+DenominationCheck | a decade on, and so is its year's                              FAIL  83.9727133592 != 83.9727124906  (1.03e-08 apart)
+DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000917905 != 0.0000917905  (1.81e-08 apart)
+DenominationCheck | a decade on, the price level is the same                       FAIL  1.0112891439 != 1.0112891360  (7.82e-09 apart)
+DenominationCheck | a decade on, the currency is the same                          FAIL  0.0078698549 != 0.0078698549  (4.49e-09 apart)
+DenominationCheck | a decade on, the treasury is the same                          FAIL  411.3887375963 != 411.3887409383  (8.12e-09 apart)
+DenominationCheck | a decade on, the shops' till is the same                       FAIL  0.0564739685 != 0.0564739388  (3.93e-08 apart)
+DenominationCheck | a decade on, the bank is the same                              FAIL  127.7198107061 != 127.7198090041  (1.33e-08 apart)
 DenominationCheck | 8 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
@@ -35,23 +38,21 @@ RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
-DeathRecordCheck | exit 1
-DeathRecordCheck | fixture: the wave is over within the two years: after its widest, a month with no more out of work than its twin has FAIL
-DeathRecordCheck | 1 FAILED
+CausesOfDeathCheck | exit 1
+CausesOfDeathCheck | 1981: babies die within 800% of the life table's 2.00 per 1,000 (+930.4%)      FAIL
+CausesOfDeathCheck | 1 FAILED
 OilCheck | exit 1
-OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  8,193 L past them: "the city could staff 33% of a Filling Station now and 79% with a year's arrivals; it wants 80%"
+OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  8,315 L past them: "the city could staff 33% of a Filling Station now and 80% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED
-LongPlaytest | exit 1
-LongPlaytest | FAIL a building on the map moved                        1 time(s), months 602-602
-GroundSkipCheck | exit 1
-GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 18 month(s) FAIL
-GroundSkipCheck | 1 FAILED
-MoneyPagesCheck | exit 1
-MoneyPagesCheck | ...its currency on a peg, a month on, trade/Partners wide: nothing past its side, cut short or over other words                  FAIL  1: [cut short: "$376,361,..." of "$376,361,067,238"]
-MoneyPagesCheck | ...its currency on a peg, a month on, trade/Partners/year wide: nothing past its side, cut short or over other words             FAIL  1: [cut short: "$376,361,..." of "$376,361,067,238"]
-MoneyPagesCheck | ...its currency on a peg, a month on, trade/Partners/all wide: nothing past its side, cut short or over other words              FAIL  1: [cut short: "$376,361,..." of "$376,361,067,238"]
-MoneyPagesCheck | ...and in a band, trade/Partners/year wide: nothing past its side, cut short or over other words                                 FAIL  1: [cut short: "$601,602,..." of "$601,602,999,970"]
-MoneyPagesCheck | MoneyPagesCheck: 4 FAILED
 CopperRefiningCheck | exit 1
-CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  16 Rod Mills, 4.4 minutes
-CopperRefiningCheck | 1 FAILED
+CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
+CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 5.6 minutes; its output: /tmp/citybuildersim-tmp/1615150/copperrefiningcheck-rodmills5437052701696137276/seed1.log
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  2 Rod Mills, 5.6 minutes
+CopperRefiningCheck | 3 FAILED
+LongPlaytest | exit 1
+LongPlaytest | FAIL industry stands farther out than the homes         1 time(s), months 2400-2400
+GroundSkipCheck | exit 1
+GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 41 month(s) FAIL
+GroundSkipCheck | 1 FAILED
+IssueCapCheck | exit 1
+IssueCapCheck | fixture: on the town's bidders, some such sale has the households' bid read in face cost more than the share FAIL

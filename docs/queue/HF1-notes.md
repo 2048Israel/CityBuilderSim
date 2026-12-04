@@ -191,8 +191,9 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
   (`outOfWorkCredited()`); and a working cell bids for a home on its earners' net wages and its table's EI (REV-HF1 P1).
 - **EducationCheck.** The revenue total's sum takes the last three of `getTotalRevenue()`'s lines (capital gains tax,
   dividend tax, unclaimed receipts). On HF1's path the month read has some of them; the sum is the same mend WN3 made.
-- **SaveFileCheck.** FRW1 plays on a month at a time, `FRW1_MONTHS` at most, to a month whose rent weights carry the
-  subtraction's dust: that is about one month in two, m25 on HF1's path, m21 on main's. Section 12 sets the
+- **SaveFileCheck.** FRW1 plays on a month at a time to a month whose rent weights carry the subtraction's dust: that
+  is about one month in two, m25 on HF1's path. MED2 made the same mend on main (0.9.274, `FRW1_DUST_MONTHS`), so
+  since that merge HF1 keeps main's and its own `FRW1_MONTHS` and `carriesDust()` are gone. Section 12 sets the
   households' purse by hand before the issue (`HoldersCheck.setSpare`): on HF1's path the cells sat at their cushions
   at the settle. plots-later holds every sector for its six months and orders a House at month 7, so the one site is
   the orders' own. It was the landlords' Duplex, finished by month 7 on HF1's path.
@@ -246,9 +247,8 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
 - REV-HF1's four mended (above); the touched harnesses (DeathRecord, HouseholdMemory, Outside, Ashbourne,
   HouseholdStage) green on the laptop. P1 moves the trace, so the whole suite has not yet read it: the ALL dry run is
   the pick (the orchestrator, 06:28), on the box after SW3, MTI1 and OBK1, on "HF1 dry go".
-- Stopped 12-04 03:10 for the laptop's 05:00 restart, nothing running: branch at the commit after de0e514dc, main
-  0.9.273 merged, `--fast` green; HF1's six (DeathRecord, HouseholdMemory, Outside, Ashbourne, HouseholdStage,
-  SaveFile) green on 0.9.272 merged. Waiting on "HF1 80 go" (after LE1 ships).
+- 12-04 06:30, after the laptop's restart: main 0.9.274 (MED2) merged; HF1's six (DeathRecord, HouseholdMemory,
+  Outside, Ashbourne, HouseholdStage, SaveFile) green on it. Waiting on "HF1 80 go" (after LE1 ships).
 - NEXT: mail "HF1 mends at <commit>"; the reviewer's SHIP on the delta is the go for the 80 against
   docs/ensemble/0.9.267.md (the orchestrator, 13:18: the newest, SW3's; before it 0.9.266.md and 0.9.255.md, not
   the brief's 0.9.247.md), in the box's queue of 80s (the orchestrator, 12-04 02:35: each batch's 80, dry run and gate on the main it ships
