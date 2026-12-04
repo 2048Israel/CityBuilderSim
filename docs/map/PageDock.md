@@ -1,4 +1,4 @@
-# PageDock.java - 103 lines · 7 methods · 1 constants · interface
+# PageDock.java - 199 lines · 12 methods · 4 constants · interface
 
 `ham/citybuildersim/ui/PageDock.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
@@ -9,43 +9,67 @@
 > <p>WHY. A line's page and its close ticket were two pages, and the fund's rules a tab: what a page acts on was a click
 > away from what it shows. Docked beside the panel, the card and the list stay in sight together, on the map's side
 > the panel leaves empty. Borrow's quote had the only dock, its own; this is the same place for every other page, beside
-> it (a page is never Borrow and another at once), so Frame keeps the borrow dock as it was.
+> it (a page is never Borrow and another at once), so Frame keeps the borrow dock as it was. The room is the window's,
+> though: at the laptop's 1536 x 864 the fund's rules card is taller than the room between the alert row and the bottom
+> console, which stands over the dock's column, so a card that only grew would be squeezed (a note cut to one line) or
+> run under the console with its buttons out of reach. The dock scrolls.
 > 
 > <p>HOW. A page drawn in the panel calls {@link #show(String, List)} with its cards, each drawn inside a Kept scope
 > keyed by the page and the card ({@code Kept.scope(page + "/" + i, ...)}), so the clock's redraw sets the month on
 > the nodes on show and a card's scroll never moves; a page with nothing to dock calls {@link #hide()}. Frame.place()
-> shows the box only while the screen that docked it is the one on show, in the panel. Wide, a page draws the same
+> shows the scroller only while the screen that docked it is the one on show, in the panel. Wide, a page draws the same
 > cards in its own column and docks nothing.
+> 
+> <p>The cards stand in {@link #box}, a VBox that is as wide as the quote and as tall as its cards need; the stage holds
+> {@link #scroller}, a transparent ScrollPane around it (fit to width, no horizontal bar, the vertical one as needed, in
+> {@link #BAR} of room at the cards' right so the cards keep their width with it on). The scroller is as tall as the cards,
+> or as the room from its top margin to the console's top ({@link BottomConsole#ABOVE} between; the stage's foot while the
+> console is not on show), whichever is less: never taller than its cards, so the map under it stays clickable, and never
+> under the console. Its height is read at the layout pass, and the room is told of at its three changes (the stage's
+> height, the console put on or away, the console folded), each only when it is not the room the scroller was laid for.
+> The scroll stays at its pixel through a redraw (Kept.Places holds it: the run changes with the cards, and a vvalue is a
+> fraction of the run), and goes back to the top when another page docks.
 
-**Uses:** [Kept](Kept.md) (5), [Pieces](Pieces.md) (3), [UserInterface](UserInterface.md) (2), [AlertRow](AlertRow.md) (2), [BorrowScreen](BorrowScreen.md) (1), [Frame](Frame.md) (1)
+**Uses:** [Kept](Kept.md) (7), [BottomConsole](BottomConsole.md) (6), [Pieces](Pieces.md) (3), [AlertRow](AlertRow.md) (2), [UserInterface](UserInterface.md) (2), [BorrowScreen](BorrowScreen.md) (1), [Frame](Frame.md) (1)
 
-**Used by (5):** [BankScreen](BankScreen.md), [FinancesBench](FinancesBench.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [FundScreen](FundScreen.md)
+**Used by (6):** [BankScreen](BankScreen.md), [FinancesBench](FinancesBench.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [FundScreen](FundScreen.md), [MoneyBench](MoneyBench.md)
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 32 | `PageDock.WIDTH` | `BorrowScreen.QUOTE_WIDTH` | The dock's width: the borrow quote's, so the two docks are one column over the map. |
+| 46 | `PageDock.WIDTH` | `BorrowScreen.QUOTE_WIDTH` | The dock's width: the borrow quote's, so the two docks are one column over the map. |
+| 49 | `PageDock.BAR` | `16` | The room the scroller keeps at the cards' right for its vertical bar, so the cards are as wide with the bar as without. |
+| 52 | `PageDock.FOOT` | `12` | The gap between the dock and the stage's foot where no console stands there. |
+| 55 | `PageDock.TOP` | `AlertRow.TOP + AlertRow.MARK + 10` | The dock's top margin: under the alert row. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 35 | `final VBox box` | The cards, one under another. |
-| 38 | `final Kept.Pool pool` | Their kept nodes, between redraws. |
-| 40 | `private final UserInterface ui` |  |
-| 43 | `private String screen, page` | The screen whose page docked the cards (UserInterface.currentScreen), and the page's own key; null with none. |
+| 58 | `final VBox box` | The cards, one under another. |
+| 61 | `final ScrollPane scroller` | What the stage holds: the cards in a transparent scroller, as tall as they are or as the room allows. |
+| 64 | `final Kept.Pool pool` | Their kept nodes, between redraws. |
+| 66 | `private final UserInterface ui` |  |
+| 69 | `private String screen, page` | The screen whose page docked the cards (UserInterface.currentScreen), and the page's own key; null with none. |
+| 72 | `private String shownKey` | The screen and page last docked, kept through the page's own hide() and show() at a redraw; null once a placing finds nothing docked. |
+| 75 | `private double fitted` | The room the scroller was last laid for (NaN: none yet). |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 29 | 75 | **type** `final class PageDock` | A page's docked cards (UX22, docs/queue/UX22.md; docs/studies/ux19/c/README.md, "the docked card"): over the map at the panel's right while a page of Finances, the Bank or Trade is in the panel, as Borrow's quote is (... |
-| 45 | 10 | `PageDock(UserInterface ui)` |  |
-| 60 | 14 | `void show(String page, List<Supplier<Node>> cards)` | Docks a page's cards: `page` names the page (the Kept scopes' key, so another page's cards are never reused for this one), and each supplier draws one card. |
-| 76 | 5 | `void hide()` | Nothing docked: the page on show has no card beside the panel. |
-| 83 | 1 | `String page()` | The page whose cards are docked, or null: what a check reads. |
-| 86 | 3 | `boolean showing()` | Whether the cards are on show: a page docked them, its screen is on show, and it is drawn in the panel. |
-| 91 | 3 | `void place()` | Shows the box, or not: at the frame's every placing and at each show() and hide(). |
-| 96 | 7 | `void forget()` | A new city: nothing kept, nothing docked. |
+| 43 | 157 | **type** `final class PageDock` | A page's docked cards (UX22, docs/queue/UX22.md; docs/studies/ux19/c/README.md, "the docked card"): over the map at the panel's right while a page of Finances, the Bank or Trade is in the panel, as Borrow's quote is (... |
+| 77 | 23 | `PageDock(UserInterface ui)` |  |
+| 105 | 6 | `void standOn(Region stage)` | Told the stage that holds the scroller (UserInterface, where the stage is built): the room changes with the stage's height, with the console put on or away, and with it folded (BottomConsole.fold() sets the knob's acc... |
+| 113 | 4 | `double room()` | The room for the scroller: under its top margin, over the console's top and the gap above it (the stage's foot with no console). |
+| 119 | 5 | `private double foot()` | How much of the stage's foot is taken: the gap, or the console's shell and its knob and the gap above them. |
+| 126 | 6 | `private void fit()` | The scroller laid again where the room is not the one it was laid for. |
+| 137 | 26 | `void show(String page, List<Supplier<Node>> cards)` | Docks a page's cards: `page` names the page (the Kept scopes' key, so another page's cards are never reused for this one), and each supplier draws one card. |
+| 165 | 5 | `void hide()` | Nothing docked: the page on show has no card beside the panel. |
+| 172 | 1 | `String page()` | The page whose cards are docked, or null: what a check reads. |
+| 175 | 3 | `boolean showing()` | Whether the cards are on show: a page docked them, its screen is on show, and it is drawn in the panel. |
+| 180 | 4 | `void place()` | Shows the scroller, or not: at the frame's every placing, and at each show() and hide(). |
+| 185 | 4 | `private void lay()` |  |
+| 191 | 8 | `void forget()` | A new city: nothing kept, nothing docked. |
 

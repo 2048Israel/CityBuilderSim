@@ -10,7 +10,7 @@
 
 **Uses:** [Kept](Kept.md) (112), [Palette](Palette.md) (88), [Icons](Icons.md) (24), [BuildAdvice](BuildAdvice.md) (16), [Money](Money.md) (14), [Frame](Frame.md) (7), [TimeChart](TimeChart.md) (7), [Pieces](Pieces.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (6), [BuildTiles](BuildTiles.md) (5), [Game](Game.md) (5), [BuildPanel](BuildPanel.md) (5), [Debt](Debt.md) (4), [MapBuildings](MapBuildings.md) (4), [UserInterface](UserInterface.md) (3), [CityNeeds](CityNeeds.md) (3), [FinancesScreen](FinancesScreen.md) (3), [CityCalendar](CityCalendar.md) (3), [BookDesk](BookDesk.md) (3), [CapChips](CapChips.md) (2), [BuildScreen](BuildScreen.md) (2), [BuildingLook](BuildingLook.md) (2), [FinanceFigures](FinanceFigures.md) (2), [SummaryScreen](SummaryScreen.md) (1), [BuildCard](BuildCard.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [BuildingType](BuildingType.md) (1), [FinanceSheets](FinanceSheets.md) (1), [InflationLinkedBond](InflationLinkedBond.md) (1)
 
-**Used by (3):** [ConsoleBench](ConsoleBench.md), [Frame](Frame.md), [PagePictures](PagePictures.md)
+**Used by (5):** [ConsoleBench](ConsoleBench.md), [FinancesBench](FinancesBench.md), [Frame](Frame.md), [PageDock](PageDock.md), [PagePictures](PagePictures.md)
 
 ## Sections
 

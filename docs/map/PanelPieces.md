@@ -1,4 +1,4 @@
-# PanelPieces.java - 442 lines · 27 methods · 17 constants · interface
+# PanelPieces.java - 476 lines · 28 methods · 17 constants · interface
 
 `ham/citybuildersim/ui/PanelPieces.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
@@ -15,7 +15,7 @@
 > the same view of the model. The narrow form keeps every figure: what is a table of many columns is
 > {@link #openWide a line and "Open wide"}, which opens the same page over the map.
 
-**Uses:** [Palette](Palette.md) (62), [Kept](Kept.md) (55), [Pieces](Pieces.md) (9), [UserInterface](UserInterface.md) (4), [ServicesScreen](ServicesScreen.md) (2), [Icons](Icons.md) (2), [Frame](Frame.md) (1), [BorrowScreen](BorrowScreen.md) (1)
+**Uses:** [Palette](Palette.md) (68), [Kept](Kept.md) (60), [Pieces](Pieces.md) (10), [UserInterface](UserInterface.md) (4), [ServicesScreen](ServicesScreen.md) (2), [Icons](Icons.md) (2), [Frame](Frame.md) (1), [BorrowScreen](BorrowScreen.md) (1)
 
 **Used by (26):** [BankPanel](BankPanel.md), [BankScreen](BankScreen.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [InfrastructureScreen](InfrastructureScreen.md), [LandScreen](LandScreen.md), [MoneyBench](MoneyBench.md), [PanelBench](PanelBench.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [SankeyPane](SankeyPane.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [StatementView](StatementView.md), [TradePanel](TradePanel.md), [TradeScreen](TradeScreen.md), [VaultTable](VaultTable.md)
 
@@ -55,7 +55,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 33 | 410 | **type** `final class PanelPieces` | The shapes a page drawn in the panel is made of (batch UX9, mockup 1): its tabs, its figures in one row, its cards as rows with a ring, the one "Build for it" button, and the line that stands for a long table until Wide. |
+| 33 | 444 | **type** `final class PanelPieces` | The shapes a page drawn in the panel is made of (batch UX9, mockup 1): its tabs, its figures in one row, its cards as rows with a ring, the one "Build for it" button, and the line that stands for a long table until Wide. |
 | 59 | 1 | `private PanelPieces()` |  |
 
 ### THE PAGE: a head that stays, and a body that scrolls under it (lines 61-115)
@@ -97,7 +97,7 @@
 | 294 | 5 | `static VBox level(VBox row)` | A row of a section whose rows stand level: at least {@link #ROW} high, its words in the middle of it. |
 | 304 | 3 | `static HBox buildFor(Runnable go)` | The one build button (UX9, brief 4): "Build for it", in the building pink, opening Build at its category. |
 
-### THE LINE FOR A LONG TABLE, and a page with nothing on it (lines 311-442)
+### THE LINE FOR A LONG TABLE, and a page with nothing on it (lines 311-476)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -109,4 +109,5 @@
 | 385 | 15 | `static HBox lead(String name, String figure, String tone)` | The first line of a statement in the panel, the one it comes to: the heading's size in the head's colour, with no rule over it. |
 | 402 | 11 | `static Region cards(boolean narrow, int across, List<? extends Node> cards)` | Cards in a grid of `across` on the wide page, and one under another in the panel. |
 | 419 | 23 | `static VBox dockCard(String svg, String tone, String title, Node right, boolean docked, Node...body)` | A docked card (UX22; docs/studies/ux19/c/lib/set.css, ".dock"): its head - the icon, the title in capitals and anything at its right - over a rule, then its body. |
+| 448 | 28 | `static VBox dockCardWrapping(String svg, String tone, String title, Node right, boolean docked, Node...body)` | dockCard() with a title that wraps (UX22, slice 13), for a card named by what it is about: a bond is named by its issuer's name and number, which is wider than the dock's head in the longer sectors. |
 

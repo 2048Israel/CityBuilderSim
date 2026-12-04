@@ -1,4 +1,4 @@
-# FinancesPanelCheck.java - 1,394 lines · 52 methods · 13 constants · harnesses
+# FinancesPanelCheck.java - 1,422 lines · 52 methods · 13 constants · harnesses
 
 `ham/citybuildersim/FinancesPanelCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      stands in the page's own column.
 > ... (7 more lines in the source)
 
-**Uses:** [FinancesBench](FinancesBench.md) (93), [Money](Money.md) (51), [FundView](FundView.md) (33), [FollowBench](FollowBench.md) (17), [BookDesk](BookDesk.md) (13), [TreasuryFund](TreasuryFund.md) (13), [Debt](Debt.md) (10), [LongTermBond](LongTermBond.md) (9), [CityCalendar](CityCalendar.md) (8), [BondMarket](BondMarket.md) (5), [Game](Game.md) (4), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [Sectors](Sectors.md) (4), [Rollover](Rollover.md) (4), [FrameBench](FrameBench.md) (3), [CorporateBond](CorporateBond.md) (3), [DebtManager](DebtManager.md) (3), [CityBalance](CityBalance.md) (3), [Buyback](Buyback.md) (3), [OrderBook](OrderBook.md) (2), [NationalAccounts](NationalAccounts.md) (2), [InflationLinkedBond](InflationLinkedBond.md) (2), [CityNeeds](CityNeeds.md) (2), [HistorySave](HistorySave.md) (1), [Ladder](Ladder.md) (1)
+**Uses:** [FinancesBench](FinancesBench.md) (95), [Money](Money.md) (51), [FundView](FundView.md) (33), [FollowBench](FollowBench.md) (17), [TreasuryFund](TreasuryFund.md) (14), [BookDesk](BookDesk.md) (13), [Debt](Debt.md) (10), [LongTermBond](LongTermBond.md) (9), [CityCalendar](CityCalendar.md) (8), [BondMarket](BondMarket.md) (5), [Game](Game.md) (4), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [Sectors](Sectors.md) (4), [Rollover](Rollover.md) (4), [FrameBench](FrameBench.md) (3), [CorporateBond](CorporateBond.md) (3), [DebtManager](DebtManager.md) (3), [CityBalance](CityBalance.md) (3), [Buyback](Buyback.md) (3), [OrderBook](OrderBook.md) (2), [NationalAccounts](NationalAccounts.md) (2), [InflationLinkedBond](InflationLinkedBond.md) (2), [CityNeeds](CityNeeds.md) (2), [HistorySave](HistorySave.md) (1), [Ladder](Ladder.md) (1)
 
 ## Sections
 
@@ -119,7 +119,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 85 | 1310 | **type** `public class FinancesPanelCheck` | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it stands over, every table adds up to its totals row, and what the fund... |
+| 85 | 1338 | **type** `public class FinancesPanelCheck` | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it stands over, every table adds up to its totals row, and what the fund... |
 | 90 | 1 | `static void check(String label, boolean ok)` |  |
 | 92 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 100 | 1 | `static boolean same(double a, double b)` |  |
@@ -250,11 +250,11 @@
 | 1102 | 1 | `static void cash(double amount) throws Exception` |  |
 | 1104 | 122 | `static void book() throws Exception` |  |
 
-### 16: THE CITY'S FUND IS ONE PAGE, ITS RULES DOCKED (UX22) (lines 1227-1394)
+### 16: THE CITY'S FUND IS ONE PAGE, ITS RULES DOCKED (UX22) (lines 1227-1422)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1237 | 1 | `static TreasuryFund.WithdrawalRule rule() throws Exception` |  |
 | 1239 | 1 | `static void setRule(TreasuryFund.WithdrawalRule rule) throws Exception` |  |
-| 1241 | 153 | `static void oneFund() throws Exception` |  |
+| 1241 | 181 | `static void oneFund() throws Exception` |  |
 
