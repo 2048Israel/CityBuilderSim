@@ -622,7 +622,10 @@ public class BorrowScreenCheck {
         stands(String.format("%.0fx%.0f", win[0], win[1]));
         check("the ticket is out: Esc closes it, and the map is as it was", b.ticketOut());
         b.frame.key(KeyCode.ESCAPE);
-        check("...closed, the toasts back down", !b.ticketOut() && b.ticketBox() == null && b.toastsLifted() == 0 && "ground".equals(b.frame.mode()));
+        // Back down to what stands under their corner with the ticket closed: the console where it reaches it (UXE1), else the foot.
+        double lift = b.consoleLift();
+        check("...closed, the toasts back down to the console's lift, CROWN where it reaches their corner, else none (" + lift + ")", !b.ticketOut() && b.ticketBox() == null
+                && (lift == 0 || lift == ham.citybuildersim.ui.EdgeBench.CROWN) && b.toastsLifted() == lift && "ground".equals(b.frame.mode()));
         b.open(On.TICKET);
         b.closeTicket();
         check("its mark closes it", !b.ticketOut() && b.ticketBox() == null);

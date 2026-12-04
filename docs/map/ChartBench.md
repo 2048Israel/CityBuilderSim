@@ -15,7 +15,7 @@
 
 **Uses:** [TimeChart](TimeChart.md) (70), [HistoryScreen](HistoryScreen.md) (38), [Palette](Palette.md) (22), [ChartModel](ChartModel.md) (15), [CityCalendar](CityCalendar.md) (4), [Kept](Kept.md) (3), [FollowBench](FollowBench.md) (1)
 
-**Used by (2):** [ChartCheck](ChartCheck.md), [HistoryCheck](HistoryCheck.md)
+**Used by (3):** [ChartCheck](ChartCheck.md), [EdgeBench](EdgeBench.md), [HistoryCheck](HistoryCheck.md)
 
 ## Sections
 
