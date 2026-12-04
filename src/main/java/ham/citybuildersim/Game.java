@@ -17371,9 +17371,10 @@ public class Game {
      * head. A cell outside the families is its adult, and the children who
      * came with an out-of-work parent or a student are apportioned across
      * the three child bands the way the family model counted them; an
-     * orphan household is one child of its band, and pays nothing.
+     * orphan household is one child of its band, and pays nothing. Package-private (MED2): HealthCheck weighs who
+     * was turned away by the same heads.
      */
-    private double careHeads(Household c, CareType care) {
+    double careHeads(Household c, CareType care) {
         if (c.shape() != null) {
             double places = 0;
             for (AgeBand band : AgeBand.values()) {
