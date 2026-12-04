@@ -429,6 +429,35 @@ worktree, `--here`), six came back red:
   - PLT1 would count a same-level parting in the same series within a month
     as rounding. `target/ma2plc` holds the trace. REV-MA2 (12-04) has PLT1
     standing as main's.
+- **PriceLevelCheck on the merge of 0.9.274: the played city's line went
+  green, and the town's real series went red (PLT1's second way, its rows
+  restated).** MED2 moved the path again. The played city's twins no longer
+  part in 120 months. On ScaleCheck's town (section 9), the twins part at
+  month 55, with 4 same-level pairs and 8 across, and are compared through
+  month 54. There, "every real series equal within 1.0E-9" reads 8.2e-9 in
+  `mkt.MEAT.exported`, the reload's line with it.
+  - The two tests read a real series by different measures. `onset()`'s
+    `parting()` takes the gap against the series' running peak (1e-9 of the
+    largest month so far). `theTwin` takes it against the month's own value
+    (`gap()`).
+  - Meat's exports are a lumpy series. They were 2,144.56 at month 53 and
+    127.84 at month 54, and the twins are 1.05e-6 apart at 54. That is
+    inside the onset's 2.1e-6, so no parting is read there, and it is 8.2e-9
+    of the month, so the comparison fails. Month 47 already reads 1.3e-9
+    (96.53, against a peak of 907.94).
+  - It is the rounding's. Today's town run at a price level of 1+1e-12, and
+    again at 1-1e-12, differs from today's by the same amounts as the town
+    at the factor: 1.3e-9 at month 47, 8.2e-9 at 54, 1.1e-8 at 55
+    (`target/ma2plc2`, the children run alone on the laptop, which matches
+    the box's run to the digit).
+  - Main 0.9.274 parts the town at month 103 and reads 3.8e-13, on the box
+    and the laptop alike (`ma2-control`). MA2's other twins read as main's:
+    1e-13 to 1e-12, the held trucks 1.3e-12 at the 1900 founding.
+  - So PLT1's row is restated to both ways: the onset and the comparison
+    judged by one measure. The played city's row is dropped, since it no
+    longer fires, and three rows name the town's lines. The go's merge will
+    move the path again, so PriceLevelCheck runs again on that merge, and
+    the rows are restated to whatever it shows.
 - **CopperRefiningCheck, "the playtest's seed 1 finishes in 28 minutes" (a
   known-reds row naming FS8).** Section 11's seed-1 audit, 2,026 s in all on
   the laptop, the child guard's twin of main's own row "timed out after
