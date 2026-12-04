@@ -5052,14 +5052,16 @@ public class UserInterface extends Application {
      */
     void toastsOver(double tall) {
         if (toastStack == null) return;
-        javafx.geometry.Insets m = new javafx.geometry.Insets(0, TOAST_RIGHT, TOAST_FOOT + tall, 0);
-        if (!m.equals(StackPane.getMargin(toastStack))) StackPane.setMargin(toastStack, m);
+        // A lift, not a margin (UXE1): set from inside a layout pass (BottomConsole.lay()), a margin's request for the stage's layout
+        // stopped at its parent, laying out too, and the toasts stood where they were until something else asked (UiSteadyCheck's
+        // 005-build-overview); asked again after the pass, the stage laid out all it holds once more, an open console card with it
+        // (ConsoleBench's bill card). A translation is drawn in the same pulse and lays nothing out.
+        if (toastStack.getTranslateY() != -tall) toastStack.setTranslateY(-tall);
     }
 
-    /** How far over the stage's foot the toasts stand lifted (BorrowBench). */
+    /** How far over the stage's foot the toasts stand lifted (BorrowBench, ToastRoom). */
     double toastsLifted() {
-        javafx.geometry.Insets m = toastStack == null ? null : StackPane.getMargin(toastStack);
-        return m == null ? 0 : m.getBottom() - TOAST_FOOT;
+        return toastStack == null ? 0 : -toastStack.getTranslateY();
     }
 
     /** The construction panel and its tab, shown as the player left them - and none of it on the menus - and the frame. */

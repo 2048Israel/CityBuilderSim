@@ -95,14 +95,14 @@ public final class ToastRoom {
         ask();
     }
 
-    /** What it should give: the stack's height (asked, not measured) and the margin under it, or nothing - nothing too while the page stands beside them. */
+    /** What it should give: the stack's height (asked, not measured), the margin under it and its lift (UXE1: UserInterface.toastsOver()), or nothing - nothing too while the page stands beside them. */
     double wanted() {
         if (beside.getAsBoolean()) return 0;
         if (stack.getParent() == null || !stack.isVisible() || stack.getChildren().isEmpty()) return 0;
         Insets corner = StackPane.getMargin(stack);
         // A toast just added has not been styled yet (the pulse does it), and unstyled it has neither its padding nor its font.
         stack.applyCss();
-        return Math.ceil(stack.prefHeight(-1)) + (corner == null ? 0 : corner.getBottom());
+        return Math.ceil(stack.prefHeight(-1)) + (corner == null ? 0 : corner.getBottom()) - stack.getTranslateY();
     }
 
     /** A toast came or went, or the stack was shown, hidden or moved: fit once, when what is in flight has finished. */

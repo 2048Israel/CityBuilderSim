@@ -131,6 +131,9 @@ public final class BorrowTicket {
     /** How tall the console stands under the toasts' corner, where it reaches it (UXE1; BottomConsole.lay()): 0 where it stands beside them. */
     private double underToasts;
 
+    /** The console's height under the toasts' corner as BottomConsole.lay() last gave it (BorrowBench). */
+    double underToasts() { return underToasts; }
+
     /** The console's height under the toasts' corner, `tall` pixels of it, or 0 where it stands clear of them (UXE1). */
     void consoleUnderToasts(double tall) {
         if (tall == underToasts) return;
