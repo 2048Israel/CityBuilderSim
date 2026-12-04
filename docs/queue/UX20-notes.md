@@ -590,13 +590,14 @@ the two alarms can stand); The economy "with its N folds open" (the page has no 
 | economyPath: two crumbs drawn, the last no door, Back to the Sectors list, the door again lands | F1 no crumb; F2 a door on the crumb; F3 the key "sector" | yes |
 | PanelPagesCheck: Health's THE BILL the gross, the net by sign under it | P1: the old `-getNetCost()` | yes |
 | PanelPagesCheck: the idle alarm's door "Schools" lands where it mends | P2: the door to Education's Overview | yes |
-| `ux20Held`: "...and the page equals a page built new at each month" (Government's three pages and The economy, shut or open) | G7 a figure cached statically (inert: the built-new page read the same cache); G9 a figure keeps its first words | no (G9 turned only the flow-zoomed line red) |
+| `ux20Held`: "...and the page equals a page built new at each month" (Government's three pages and The economy, shut or open) | G7 a figure cached statically (inert: the built-new page read the same cache); G9 a figure keeps its first words; H-K3 `k3stale` a figure per page keeps the words it first had (Overview's balance, Revenue's and Spending's lead, The economy's year) | yes: G9 red on all 14 (H-K2 read the label line, and the FAIL stands at the end of the message's last line); H-K3 red on each page alone, both forms, shut and open, the other pages "0 differ", clean fails=0 |
 | "Sectors' The economy page in the panel" (cityInThePanel, 49) | not run: its mutant needs the whole panel section | not shown (green in the full run) |
 
 The gaps, as H-K2-mutations.md names them:
-- `ux20Held`'s "...and the page equals a page built new at each month" on Government's three pages and The economy is not shown red: G9
-  left it green and why was not found. The same form (`againstNewHeld`) was red on Health's Overview before H-K1's mend. Left for the next
-  harness slice.
+- (Closed by H-K3.) `ux20Held`'s "...and the page equals a page built new at each month" was thought green under G9: it was red on all 14
+  lines; the label is printed before a multi-line message and FAIL ends the message. It compares the kept redraw with a page built new in the
+  same month (`againstNewHeld`, a new `Kept.Pool`), so it catches state a redraw keeps in a node (words, a style) and not state outside the
+  nodes both pages read (G7). A stale style alone was not mutated.
 - The panel sweep's The economy (cityInThePanel, 49) is not mutated.
 - Section 48's `pageShows` is not made for The economy wide. Its last fixture ("one figure made wrong on the kept page ($136M / $222M)
   parts its signature from the new page's") is green on the signature and red on the picture: the spoilt figure is the hero's year
