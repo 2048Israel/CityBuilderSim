@@ -446,6 +446,9 @@ public final class WaterStaffCheck {
         check("THE GRID'S LINE IS SAID ONCE IN EACH (" + once + ")", once == stepped);
     }
 
+    /** The most funded passes section 8's town plays before its broke one, to have ordered all it would (MED2: three on its path). */
+    static final int MIXED_SITE_PASSES = 6;
+
     /** EssentialWorksCheck.highways()'s town: through traffic far past its highways, a Paved Road on site, the cash to buy the highway. */
     static void mixedSite(Path root) {
         out.println("--- 8. a highway and a street on site: the through traffic's line is the highway's ---");
@@ -460,7 +463,15 @@ public final class WaterStaffCheck {
         EssentialWorksCheck.quietly(() -> g.buildStack(street, 1, false));
         AutoBuilder auto = g.getAutoBuilder();
         auto.setOn(true, null);
-        pass(g);
+        // THE FUNDED PASSES RUN UNTIL ONE ORDERS NOTHING (MED2, 2026-12-04). Each highway ordered opens behind the one before, and the
+        // forecast the next pass reads is the one at that later opening, so on MED2's town the first pass ordered 4 Elevated Highways
+        // (its card read 3 at 747 months), the second one more (the card's date 2,056 months with 4 on site), and the third nothing.
+        // Main's town ordered all it would in one. The broke pass below is to find the highways on site covering the traffic.
+        for (int funded = 0; funded < MIXED_SITE_PASSES; funded++) {
+            int before = auto.log().size();
+            pass(g);
+            if (auto.log().size() == before) break;
+        }
         long highwaysOnSite = bm.getStack(highway) == null ? 0 : bm.getStack(highway).getUnderConstruction();
         // The street a point of work from done, so it opens before the highway.
         BuildingsStacks streets = bm.getStack(street);

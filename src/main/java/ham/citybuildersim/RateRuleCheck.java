@@ -1124,14 +1124,16 @@ public class RateRuleCheck {
 
         // REV-ASH2 P1-1: the same save loaded into a game already playing (loadGame() on an initialised game reads the save into the
         // managers it has, no rebuild), its autopilot on and a shadow of its own.
+        // MED2: the played city's dial can stand at STALE_SHADOW itself (0.12 on MED2's path), so the shadow the game holds is
+        // ELSEWHERE then: a shadow of its own, apart from the dial, is the fixture's to cause, whichever dial the city saved.
+        double own = bits(savedDial, STALE_SHADOW) ? ELSEWHERE : STALE_SHADOW;
         Game warm = new Game(old);
         quietly(() -> warm.loadGameSave(SLOT));
-        // the fixture causes the shadow apart: STALE_SHADOW, or ELSEWHERE where the loaded dial stands on it (MA2's path lands the dial on 0.12)
-        double stale = bits(STALE_SHADOW, warm.getDebtManager().getPolicyRate()) ? ELSEWHERE : STALE_SHADOW;
-        warm.getDebtManager().setRuleShadow(stale);
+        warm.getDebtManager().setRuleShadow(own);
         DebtManager playing = warm.getDebtManager();
         check("fixture: a game already playing, the autopilot on, holds a shadow of its own apart from the dial",
-                playing.isAutopilot() && bits(playing.heldRuleShadow(), stale) && !bits(stale, playing.getPolicyRate()));
+                playing.isAutopilot() && bits(playing.heldRuleShadow(), own) && !bits(own, playing.getPolicyRate()),
+                String.format("held %.6f, the dial %.6f", playing.heldRuleShadow(), playing.getPolicyRate()));
         quietly(() -> warm.loadGame(SLOT));
         DebtManager w = warm.getDebtManager();
         check("fixture: loadGame() on the initialised game kept its managers: the same DebtManager read the save", w == playing);

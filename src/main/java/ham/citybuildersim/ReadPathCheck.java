@@ -1600,7 +1600,13 @@ public class ReadPathCheck {
         causeBook.getLastDeaths(); causeBook.getTbSick(); causeBook.getState();
         for (CausesOfDeath.Cause cause : CausesOfDeath.Cause.values()) {
             causeBook.getLastDeaths(cause); causeBook.getYearDeaths(cause); causeBook.getTotalDeaths(cause);
+            // MED2: today's causes, named shares of the base
+            causeBook.getLastExcessDeaths(cause); CausesOfDeath.namedToday(cause); CausesOfDeath.ratePer100k1900(cause);
+            for (AgeBand b : AgeBand.values()) { causeBook.getLastNamed(cause, b); CausesOfDeath.todayShare(cause, b); CausesOfDeath.todayHistory(cause, b, g.getMonth()); }
         }
+        causeBook.getLastExcessDeaths(); causeBook.getLastRest();
+        for (AgeBand b : AgeBand.values()) { causeBook.getLastRest(b); causeBook.getLastBase(b); CausesOfDeath.baseFactor(b, g.getMonth(), null); }
+        CausesOfDeath.baseDeaths(pyramid);
         g.getHealth().getInfluenzaRate();
         g.getHealth().getSickRateWithoutInfluenza();
         g.getSickness().getAcuteShares();

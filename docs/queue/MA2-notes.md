@@ -503,6 +503,10 @@ worktree, `--here`), six came back red:
   `STALE_SHADOW`, or `ELSEWHERE` (.08) where the loaded dial stands on it.
   What the section proves, that the load leaves the shadow at the loaded
   dial and not the one held, is unchanged.
+  - Superseded by main. 0.9.274 (MED2, 09f073a50) made the same restatement
+    on its own path: `own` is `ELSEWHERE` where the saved dial stands on
+    `STALE_SHADOW`. The merge takes main's RateRuleCheck whole, so MA2 has
+    no diff in it.
 - **KeptCheck, two new lines on the laptop.**
   - "fixture: the capital minimum eased to its floor ... covers the 6
     sales" is red on main 0.9.271's laptop control too. These are the

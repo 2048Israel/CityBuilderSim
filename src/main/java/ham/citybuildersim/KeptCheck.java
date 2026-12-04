@@ -4941,10 +4941,20 @@ public class KeptCheck {
      * give banks room for the treasury's paper; the Fed took Treasuries out of the leverage ratio in April 2020 for the same
      * reason. It stays eased for the rest of the section, which nothing follows.
      *
+     * ...AND WHERE THE FLOOR LEAVES IT NONE, THE CITY BUYS ITS PREFERRED (MED2, 2026-12-04). On MED2's path the bank stood under
+     * even the floor at the panel's entry: equity 1.19e18 against a weighted book of 4.93e19 at month 6133 on the gate box (2.4%,
+     * the floor 4%), 1.39e18 against 4.86e19 at 6132 on the laptop, so the eased minimum read no room either. A bank under its
+     * minimum asks the city for preferred (Bank's A STANDING BANK UNDER ITS MINIMUM ASKS FOR PREFERRED, TARP's term sheet), and
+     * in this city no player answers, so the offer waits. The city buys it, as the Bank tab's button does
+     * (Game.acceptPreferredOffer()): up to 3% of the book, Tier 1 capital, and the bank bids again. The treasury is given the
+     * price first, since the funding page would raise it on the paper this bank cannot yet bid for, and so ends with the cash
+     * it had, which sellPaper()'s asks are sized by.
+     *
      * @param sales how many sales follow at sellPaper()'s ask, which the bank's room must cover on its own
+     * @return the capital minimum it eased from, for a section that others follow to put back (section 71, MED2)
      */
-    static void roomForThePanelsPaper(Game g, String at, int sales) throws Exception {
-        fx(() -> {
+    static double roomForThePanelsPaper(Game g, String at, int sales) throws Exception {
+        return fx(() -> {
             Bank bank = g.getBank();
             BankRules rules = bank.rules();
             BankRules.Dial dial = BankRules.Dial.CAPITAL_MINIMUM;
@@ -4955,9 +4965,25 @@ public class KeptCheck {
             System.out.println("  " + at + ", month " + g.getMonth() + ": the bank's room for the city's paper " + before
                     + " at a capital minimum of " + was + ", " + after + " at " + rules.get(dial) + "; equity " + bank.equity()
                     + ", weighted book " + bank.getWeightedBook() + "; " + sales + " sales at sellPaper()'s ask need " + need);
+            String preferred = "";
+            if (after < need) {
+                boolean pending = g.isPreferredOfferPending();
+                double size = g.preferredOfferSize(), cash = g.getCash();
+                boolean bought = false;
+                if (pending && size > 0) {
+                    g.setCashForTest(cash + size);
+                    bought = g.acceptPreferredOffer();
+                    if (!bought) g.setCashForTest(cash);
+                }
+                after = g.auctionBidders().bankRoomFace();
+                preferred = ", the floor leaving it none, its preferred " + (bought ? "bought" : pending ? "refused" : "not on offer");
+                System.out.println("  " + at + ": the bank under even the floor; its offer " + (pending ? "waits" : "does not wait") + ", "
+                        + size + " of preferred" + (bought ? " bought: equity " + bank.equity() + ", the room " + after
+                        + ", the treasury's cash " + g.getCash() + " as before " + cash : ""));
+            }
             check("fixture: the capital minimum eased to its floor through the bank rules pane's setter, the bank's room covers the "
-                    + sales + " sales " + at, rules.get(dial) == dial.min && after >= need);
-            return null;
+                    + sales + " sales " + at + preferred, rules.get(dial) == dial.min && after >= need);
+            return was;
         });
     }
 
@@ -8001,7 +8027,22 @@ public class KeptCheck {
         int owed = fx(() -> bench.financesPieces().size());
         if (owed < PAPER.length) {
             System.out.println("  the city owes " + owed + " pieces of paper; selling one of every kind");
-            sellPaper(g, bench);
+            /*
+             * ...WITH ROOM AT THE BANK (MED2, 2026-12-03), as the panel's sections give it (roomForThePanelsPaper()'s WHY). On MED2's
+             * path the gate box's city reached this sale at month 2990 with the world panicking and the bank's room at face 0: the
+             * Note and the callable Term sold, and the households' spare in one issue (2.71e9 at a quarter, 6.77e8) fell short of
+             * the smallest issue (7.38e8), so the other four were refused as tiny (isTinySale()). The capital minimum is eased to its
+             * floor through the bank rules pane's setter for the six sales and their settling month, and put back after: the Trade,
+             * the World and Policy sections follow on this city.
+             */
+            double minimum = roomForThePanelsPaper(g, "before section 71's paper", PAPER.length);
+            try {
+                sellPaper(g, bench);
+            } finally {
+                fx(() -> { g.getBank().rules().set(BankRules.Dial.CAPITAL_MINIMUM, minimum); return null; });
+            }
+            check("section 71's paper sold, the capital minimum is put back where the city had it (" + minimum + ")",
+                    fx(() -> g.getBank().rules().get(BankRules.Dial.CAPITAL_MINIMUM)) == minimum);
         }
         // KS1: the fold needs a live line throughout its choices, even when the market refused all six sales.
         fx(() -> {
