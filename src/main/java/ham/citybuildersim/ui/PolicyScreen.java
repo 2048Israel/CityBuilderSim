@@ -1517,8 +1517,9 @@ final class PolicyScreen {
         return new Tile(WAGES, Icons.STAFF, WAGES, moneyFull(floor), "the floor, a month",
                 pct0(view.floorOverGoing()) + " of what unskilled work goes for, " + moneyFull(view.goingRate()) + binds,
                 pinned == 0 ? "no band is pinned to the floor" : pinned + (pinned == 1 ? " band is" : " bands are") + " pinned to it",
-                new Gauge(zones, FloorView.GAUGE_TOP, apartNames(ticks, FloorView.GAUGE_TOP), "under " + pct0(FloorView.NEVER_UNDER) + ": never",
-                        pct0(FloorView.NEVER_UNDER) + "–" + pct0(FloorView.ALWAYS_OVER) + ": in a glut", "over " + pct0(FloorView.ALWAYS_OVER) + ": always"), 0, null);
+                // The three ends are the shortest words that name their zone: at the panel's width a half-column tile holds about 37 letters of them, and the zones' own words are on the track's tooltips.
+                new Gauge(zones, FloorView.GAUGE_TOP, apartNames(ticks, FloorView.GAUGE_TOP), "<" + pct0(FloorView.NEVER_UNDER) + ": never",
+                        pct0(FloorView.NEVER_UNDER) + "–" + pct0(FloorView.ALWAYS_OVER) + ": glut", ">" + pct0(FloorView.ALWAYS_OVER) + ": always"), 0, null);
     }
 
     /** CREDIT: the minimum the rule that binds the bank asks, where the bank stands against it, and the rule's own range with the floor and the bank marked. */

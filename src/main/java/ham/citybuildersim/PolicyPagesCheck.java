@@ -43,7 +43,7 @@ import java.util.Set;
  *
  *   2. IT FITS. Every Policy page (the hub, each area's pages, each old door's) at 1920 x 1080 and at the laptop's 1536 x 864, in the
  *      young town and in the city of millions (MoneyPagesCheck's, once): nothing stands past the page's side, no label is cut short
- *      or lies over another (MoneyBench's own measure), and the page's scroll is at its top after a door, from a page scrolled down.
+ *      or lies over another (MoneyBench's own measure), the hub is in the panel (mockup 1 is the panel), and the page's scroll is at its top after a door, from a page scrolled down.
  *
  *   3. THE HUB. needs(): the crises before the rest, bad before amber; every row's figure is the getter's (the hunger rate for Food,
  *      the seniors for Pensions, the sectors shut out of borrowing for Credit's one row, the researchers at work for Research),
@@ -378,7 +378,7 @@ public class PolicyPagesCheck {
                 String mode = b.frame.mode();
                 List<String> f = b.faults();
                 check(city + ", " + name(page) + ": on show (" + mode + "), nothing past its side, cut short or over other words",
-                        at.equals(b.at()) && ("wide".equals(mode) || "panel".equals(mode)) && f.isEmpty(), b.at() + " " + f.size() + ": " + f.subList(0, Math.min(SHOWN, f.size())));
+                        at.equals(b.at()) && (page[0] == null ? "panel".equals(mode) : "wide".equals(mode) || "panel".equals(mode)) && f.isEmpty(), b.at() + " " + f.size() + ": " + f.subList(0, Math.min(SHOWN, f.size())));
                 double[] s = b.pageScroll();
                 check(city + ", " + name(page) + ": its scroll is at its top after the door" + (away ? " (the page before was scrolled down)" : ""), s == null || s[0] < 1,
                         s == null ? "" : "at " + s[0] + " of " + s[1] + "; scrollers " + b.scrollers());
@@ -743,6 +743,8 @@ public class PolicyPagesCheck {
             List<RowView> opened = b.payerRows();
             check(city + " at " + (int) w[0] + ", Taxes > Who pays with a payer's own rate open: nothing cut, and the rate is open", f.isEmpty() && !opened.isEmpty() && opened.get(0).open(),
                     f.size() + ": " + f.subList(0, Math.min(SHOWN, f.size())) + " rows " + opened.size() + " at " + b.at() + " words " + b.words());
+            // The row stays open in the screen's memory (what a player opened stays open), so it is shut again: the next window's press opens it, as this one did.
+            if (!opened.isEmpty() && opened.get(0).open()) b.press(rows.get(0).name());
             b.open("Taxes", null);
             b.press("Unlink, set each ›");
             f = b.faults();
@@ -946,8 +948,8 @@ public class PolicyPagesCheck {
             check(city + ": ...its rows (" + rows.size() + ") carry the wage bands' Icons.ofTax(wage) or each sector's Icons.ofSector", ok, rows.isEmpty() ? "no rows" : rows.get(0).toString());
             check(city + ": ...and the line under says a row opens its own rate", words.stream().anyMatch(w -> w.startsWith("A row opens its own rate: a ")));
         }
-        b.press("Sales");
-        check(city + ": the switch changes the tax on the page", "Sales".equals(b.whoTax()) && "Taxes/Who pays".equals(b.at()), b.at() + " " + b.whoTax());
+        boolean pressed = b.pressChip("Sales");
+        check(city + ": the switch changes the tax on the page", pressed && "Sales".equals(b.whoTax()) && "Taxes/Who pays".equals(b.at()), pressed + " " + b.at() + " " + b.whoTax());
         refundCaused(city);
     }
 

@@ -164,6 +164,9 @@ public final class PolicyBench {
     /** A decision of the hub's latest, or any other words that are a door, pressed: the nearest node at or above the words with a click of its own. */
     public void press(String words) throws Exception { frame.pageButton(words); }
 
+    /** A chip of a strip (Who pays' switch of the four taxes) pressed as its button is: it hears the action, not a click on the node, so press() does not find it. False with none of those words. */
+    public boolean pressChip(String words) throws Exception { return money.pageChip(words); }
+
     private Node tileNode(String area) {
         PolicyScreen.Tile want = null;
         for (PolicyScreen.Tile t : frame.ui.policyScreen.tiles()) if (t.area().equals(area)) want = t;
@@ -317,7 +320,8 @@ public final class PolicyBench {
         return FollowBench.fx(() -> {
             List<RowView> out = new ArrayList<>();
             FrameBench.walk(frame.ui.frame.sheet, n -> {
-                if (!(n instanceof HBox row) || row.getMinHeight() != 40 || !PagePictures.shown(row)) return;
+                // The path line is 40 high too (Frame.PATH_HEIGHT) and says four words and more: it is not a payer.
+                if (!(n instanceof HBox row) || row == frame.ui.frame.pathLine || row.getMinHeight() != 40 || !PagePictures.shown(row)) return;
                 List<String> said = labelsOf(row);
                 String[] icon = {null};
                 FrameBench.walk(row, m -> {

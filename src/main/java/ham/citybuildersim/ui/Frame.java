@@ -113,9 +113,9 @@ final class Frame {
         return "showFinanceMenu".equals(ui.currentScreen) && ui.financesScreen != null && "Borrow".equals(ui.financesScreen.financeArea);
     }
 
-    /** Whether the page on show is one of Policy's areas' (PolicyScreen.AREAS), drawn in the panel (UX23): the hub, and Money and Zoning (PolicyScreen.OLD_DOORS), stay wide until what draws them lands. The area is read where a door's old name lands (homeOf). */
+    /** Whether the page on show is Policy's hub or one of its areas' (PolicyScreen.AREAS), drawn in the panel (UX23): Money and Zoning (PolicyScreen.OLD_DOORS) stay wide until what draws them lands. The area is read where a door's old name lands (homeOf); the hub has none. */
     boolean policyPanel() {
-        if (!"showPolicyMenu".equals(ui.currentScreen) || ui.policyScreen == null || ui.policyScreen.policyArea == null) return false;
+        if (!"showPolicyMenu".equals(ui.currentScreen) || ui.policyScreen == null) return false;
         String area = PolicyScreen.homeOf(ui.policyScreen.policyArea, ui.policyScreen.policyPage)[0];
         return !java.util.Arrays.asList(PolicyScreen.OLD_DOORS).contains(area);
     }
