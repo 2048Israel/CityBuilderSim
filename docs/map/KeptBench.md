@@ -1,6 +1,6 @@
 # KeptBench.java - 6,945 lines · 707 methods · 16 constants · interface
 
-`ham/citybuildersim/ui/KeptBench.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/KeptBench.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > The game's kept screens on scenes of their own, without a stage, for KeptCheck and KeptTimingCheck.
 > Each Page draws the real screen code from its retained pool or an empty pool. The methods below
@@ -15,7 +15,7 @@
 
 **Uses:** [Kept](Kept.md) (163), [Pieces](Pieces.md) (67), [FinancesScreen](FinancesScreen.md) (49), [Game](Game.md) (43), [Palette](Palette.md) (39), [FundScreen](FundScreen.md) (37), [BuildingsTemplate](BuildingsTemplate.md) (32), [TimeChart](TimeChart.md) (30), [BuildScreen](BuildScreen.md) (30), [SectorScreen](SectorScreen.md) (28), [RankingsScreen](RankingsScreen.md) (23), [BuildAdvice](BuildAdvice.md) (22), [UserInterface](UserInterface.md) (20), [TradeScreen](TradeScreen.md) (20), [FreightView](FreightView.md) (17), [Auction](Auction.md) (15), [Rankings](Rankings.md) (15), [ResearchScreen](ResearchScreen.md) (13), [PolicyScreen](PolicyScreen.md) (12), [Buyback](Buyback.md) (12), [PeopleScreen](PeopleScreen.md) (11), [BuildPanel](BuildPanel.md) (11), [HistoryScreen](HistoryScreen.md) (10), [BankScreen](BankScreen.md) (10), [GovernmentScreen](GovernmentScreen.md) (10), [PartnersView](PartnersView.md) (9), [WorldMeasures](WorldMeasures.md) (9), [Borrowing](Borrowing.md) (8), [PartnersPage](PartnersPage.md) (8), [ServicesScreen](ServicesScreen.md) (6)... and 56 more
 
-**Used by (12):** [BorrowBench](BorrowBench.md), [CurrencyCheck](CurrencyCheck.md), [FormatsCheck](FormatsCheck.md), [KeptCheck](KeptCheck.md), [KeptTimingCheck](KeptTimingCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PagePictures](PagePictures.md), [SankeyPaneSections](SankeyPaneSections.md), [ShortSellingCheck](ShortSellingCheck.md), [StepsCheck](StepsCheck.md)
+**Used by (13):** [BorrowBench](BorrowBench.md), [ConsoleBench](ConsoleBench.md), [CurrencyCheck](CurrencyCheck.md), [FormatsCheck](FormatsCheck.md), [KeptCheck](KeptCheck.md), [KeptTimingCheck](KeptTimingCheck.md), [MoneyPagesCheck](MoneyPagesCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PagePictures](PagePictures.md), [SankeyPaneSections](SankeyPaneSections.md), [ShortSellingCheck](ShortSellingCheck.md), [StepsCheck](StepsCheck.md)
 
 ## Sections
 

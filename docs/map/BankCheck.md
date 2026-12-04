@@ -1,6 +1,6 @@
 # BankCheck.java - 5,204 lines · 37 methods · 25 constants · harnesses
 
-`ham/citybuildersim/BankCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BankCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > The commercial bank, and the families it discharges.
 > 
