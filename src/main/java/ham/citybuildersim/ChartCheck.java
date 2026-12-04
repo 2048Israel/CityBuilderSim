@@ -100,7 +100,8 @@ import java.util.Locale;
  *      drawn flat on the screen's axis takes a pane of its own, in the
  *      screen's words; a flat or dashed threshold stays beside its line; the
  *      screen's two sides stay its two; a split line keeps its pane until
- *      OWN_PANE_REJOIN; the panes of a small chart end inside its plot.
+ *      OWN_PANE_REJOIN, in a chart made new for its key too, as the chart the
+ *      player left (KFS1); the panes of a small chart end inside its plot.
  *
  * Every fixture causes its condition.
  */
@@ -1234,6 +1235,10 @@ public class ChartCheck {
         assertTrue("as months land, a line split off under the third keeps its pane between the third and OWN_PANE_REJOIN, and rejoins past it: "
                         + java.util.Arrays.toString(landing),
                 landing[0] == 2 && landing[1] == 2 && landing[2] == 1);
+        int[] madeNew = ham.citybuildersim.ui.ChartBench.screenShareMadeNew(s * .9, (s + r) / 2);
+        assertTrue("a chart made new for the same key, its line split off under the third and now between the third and OWN_PANE_REJOIN, "
+                        + "keeps its pane, as the chart the player left; a chart of a key never laid joins it: " + java.util.Arrays.toString(madeNew),
+                madeNew[0] == 2 && madeNew[1] == 2 && madeNew[2] == 1);
         Object[] small = ham.citybuildersim.ui.ChartBench.smallWithManyPanes();
         assertTrue("eight panes on a small chart 110 pixels tall all end inside its plot (" + small[0] + " panes)",
                 (int) small[0] == 8 && (boolean) small[1]);

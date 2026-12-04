@@ -21,7 +21,7 @@
 
 **Uses:** [Research](Research.md) (3), [ResearchCatalog](ResearchCatalog.md) (1)
 
-**Used by (5):** [CausesOfDeath](CausesOfDeath.md), [Game](Game.md), [MedicineCheck](MedicineCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [Sickness](Sickness.md)
+**Used by (6):** [CausesOfDeath](CausesOfDeath.md), [CausesOfDeathCheck](CausesOfDeathCheck.md), [Game](Game.md), [MedicineCheck](MedicineCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [Sickness](Sickness.md)
 
 ## Constants
 

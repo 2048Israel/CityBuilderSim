@@ -458,17 +458,27 @@ public class PanelPagesCheck {
         for (CausesOfDeath.Cause c : CausesOfDeath.Cause.values()) {
             check("wide: the table " + (era.contains(c) ? "lists " : "leaves out ") + c.label(), b.words().contains(c.label()) == era.contains(c));
         }
+        // MED2 review, P2: the notes follow the model - TB's sick while its 1900 excess can kill, and no "down" note in 1909
+        check("wide: the TB sick show while TB kills above today's level, and the diseases of 1900 are not down",
+                CausesOfDeath.killsAboveToday(CausesOfDeath.Cause.TB, month) && b.says("Sick of TB a year or more")
+                        && !causes.diseasesOf1900Down(month) && !b.says(PanelBench.diseasesGone()));
         b.frame.key(KeyCode.ESCAPE);
         int late = month + 12 * (2100 - CityCalendar.yearOf(month));
-        check("the rule: at 2100, with nobody dead of them, no cause belongs", new CausesOfDeath().belonging(late).isEmpty()
-                && !CausesOfDeath.canKill(CausesOfDeath.Cause.TYPHOID, late) && CausesOfDeath.canKill(CausesOfDeath.Cause.TYPHOID, month));
+        // MED2: today's causes, and the pneumonia, TB and children's diarrhoea of today, are named in the base in every year, so they always belong.
+        List<CausesOfDeath.Cause> named = new java.util.ArrayList<>();
+        for (CausesOfDeath.Cause c : CausesOfDeath.Cause.values()) if (CausesOfDeath.namedToday(c)) named.add(c);
+        check("the rule: at 2100, with nobody dead of them, only the causes named today belong", new CausesOfDeath().belonging(late).equals(named)
+                && !CausesOfDeath.canKill(CausesOfDeath.Cause.TYPHOID, late) && CausesOfDeath.canKill(CausesOfDeath.Cause.TYPHOID, month), named.toString());
         double[][] rates = new double[CausesOfDeath.Cause.values().length][AgeBand.values().length];
         double[] dead = new double[AgeBand.values().length];
         rates[CausesOfDeath.Cause.INFLUENZA.ordinal()][AgeBand.ADULT.ordinal()] = 1;
-        dead[AgeBand.ADULT.ordinal()] = 3;
+        // MED2: more than any cause's year, so the influenza is the first killer whatever the base named this year
+        double most = 0;
+        for (CausesOfDeath.Cause c : CausesOfDeath.Cause.values()) most = Math.max(most, causes.getYearDeaths(c));
+        dead[AgeBand.ADULT.ordinal()] = 3 + Math.ceil(most);
         FollowBench.fx(() -> { causes.book(month, rates, dead); return null; });
         b.frame.redraw();
-        check("fixture: three die of the influenza in 1909, and it belongs to the year", causes.belonging(month).contains(CausesOfDeath.Cause.INFLUENZA)
+        check("fixture: three or more die of the influenza in 1909, more than of any cause this year, and it belongs to the year", causes.belonging(month).contains(CausesOfDeath.Cause.INFLUENZA)
                 && causes.killers().get(0) == CausesOfDeath.Cause.INFLUENZA, causes.killers().toString());
         check("overview: the line names the cause that killed, and counts the table's causes", b.says(CausesOfDeath.Cause.INFLUENZA.label())
                 && b.says(causes.belonging(month).size() + " causes in a table of"));
