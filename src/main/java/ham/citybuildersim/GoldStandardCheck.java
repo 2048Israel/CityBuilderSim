@@ -1215,6 +1215,7 @@ public class GoldStandardCheck {
         for (int month = 0; month < 2; month++) {
             double openingHeld = cb.getAdvancesToBank(), openingDeferred = cb.getWindowDeferred();
             double openingDue = cb.getWindowInterestDue(), openingForeign = bank.getForeignWholesale(), base = cb.m0();
+            double openingForeignRate = bank.getForeignFundingRate();   // BFW1: the rate the stock is locked at as the month opens
             quietly(g::toggleNextMonth);
             double windowRate = Math.max(0, g.getDebtManager().getPolicyRate()) + bank.rules().get(BankRules.Dial.WINDOW_SPREAD);
             double expected = openingHeld * windowRate / 12
@@ -1231,7 +1232,7 @@ public class GoldStandardCheck {
             out.printf("   played m%d: H %.12g, deferred %.12g, opening due %.12g, invoice %.12g, collected %.12g, closing due %.12g, audit %+.12g%n",
                     g.getMonth(), openingHeld, openingDeferred, openingDue, invoice, collected, cb.getWindowInterestDue(), audit.residual);
             assertTrue("the played invoice uses actual carried stocks and is booked on both banks once", Math.abs(invoice - expected) <= MoneyAudit.CENT && invoice == bank.getWindowFundingCost());
-            close("the foreign bill uses its own actual carried stock", bank.getForeignFundingCost(), openingForeign * bank.getForeignFundingRate() / 12, 1e-9);
+            close("the foreign bill uses its own actual carried stock at its locked rate", bank.getForeignFundingCost(), openingForeign * openingForeignRate / 12, 1e-9);
             close("the receivable changes by the actual invoice less collection", cb.getWindowInterestDue() - openingDue, invoice - collected, MoneyAudit.CENT);
             close("both banks report the same unpaid claim", bank.getWindowInterestDue(), cb.getWindowInterestDue(), 0);
             if (cb.getWindowInterestDue() > 0) assertTrue("positive played arrears are visible and the bank's displayed liabilities foot", BankRulesCheck.dueLiabilityRowsFoot(bank));
@@ -1276,7 +1277,10 @@ public class GoldStandardCheck {
         double held = cb.getAdvancesToBank(), deferred = cb.getWindowDeferred();
         double pool = bank.getCash() + held + bank.getForeignWholesale(), base = cb.m0();
         bank.fundToCover(policy, deferred, held);
-        close("the accrued window bill prices all 80 actual held dollars once", bank.getWindowFundingCost(), held * rate / 12, 1e-12);
+        // BWP1: the 50 past the active 30 is past due, and OC10 4.2 adds its increment once, on that principal alone.
+        close("the accrued window bill prices all 80 actual held dollars once, and the 50 past due their increment",
+                bank.getWindowFundingCost(), held * rate / 12 + (held - 30) * CentralBank.WINDOW_ARREARS_PENALTY / 12, 1e-12);
+        close("the increment is the past-due principal's alone", bank.getWindowPastDueCost(), (held - 30) * CentralBank.WINDOW_ARREARS_PENALTY / 12, 1e-12);
         close("the old balance past the active 30 is a subset, not a second bill", bank.getWindowOwedCost(), (held - 30) * rate / 12, 1e-12);
         same("no foreign stock invents an extra expense in this pure-window case", bank.getForeignFundingCost(), 0);
         cb.payInterestOnReserves(bank.getPlacementIncome());
