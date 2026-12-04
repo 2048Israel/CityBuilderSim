@@ -1262,21 +1262,31 @@ public final class KeptBench {
         });
     }
 
-    /** The land office's funding page for these plots (Game.landNeedsFunding() holds for them). */
+    /** The land office with these plots' funding unfolded, as showLandFunding() states it (Game.landNeedsFunding() holds for them): in their row for one plot, under THE BEST OFFERS for several. */
     public Page landFunding(List<Integer> ids) {
         LandScreen s = ui.landScreen;
-        return new Page("the funding page", "showLandFunding", () -> s.pool, pool -> {
+        return new Page("the land office with its funding unfolded", "showLandMenu", () -> s.pool, pool -> {
+            // What showLandFunding() and showLandMenu() work out before the draw.
             s.ensureMap();
-            return timed(pool, () -> s.drawFunding(ids));
+            s.stageFunding(ids);
+            s.noteShelf();
+            s.chooseSide();
+            LandScreen.Next next = s.next();
+            return timed(pool, () -> s.drawOffice(next));
         }, s::forget);
     }
 
-    /** The page for when the city fell short: `bought` of `asked` plots, the loan `paper` taken (null: the vault's dollars). */
+    /** The land office with a buy that fell short said, as showFellShort() states it: `bought` of `asked` plots, the loan `paper` taken (null: the vault's dollars), as the red line under THE BEST OFFERS. */
     public Page landFellShort(String paper, int bought, int asked) {
         LandScreen s = ui.landScreen;
-        return new Page(paper == null ? "the fell-short page (the vault's dollars)" : "the fell-short page (a " + paper + ")", "showLandFellShort", () -> s.pool, pool -> {
+        return new Page(paper == null ? "the land office with a short buy said (the vault's dollars)" : "the land office with a short buy said (a " + paper + ")", "showLandMenu", () -> s.pool, pool -> {
+            // What showFellShort() and showLandMenu() work out before the draw.
             s.ensureMap();
-            return timed(pool, () -> s.drawFellShort(paper, bought, asked));
+            s.stageFellShort(List.of(), paper, bought, asked);
+            s.noteShelf();
+            s.chooseSide();
+            LandScreen.Next next = s.next();
+            return timed(pool, () -> s.drawOffice(next));
         }, s::forget);
     }
 

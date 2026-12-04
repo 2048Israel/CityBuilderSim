@@ -68,7 +68,7 @@ import static ham.citybuildersim.ui.Pieces.*;
  * spec-land-0726.md.
  *
  * What it says is worked out in methods that make no node (strip(),
- * groundFigures(), cityLine(), sideChips(), sideRows(), margin(), and the
+ * groundFigures(), cityLine(), sideChips(), onShow(), margin(), and the
  * rest), so a probe without the toolkit can read every word on a played
  * city; the drawing methods lay those out. Since 0.7.137 (batch M6) it also
  * words and draws the expanded map's card for buying from the map (THE CARD
@@ -1048,11 +1048,19 @@ final class LandScreen {
     static final int ROW_DEPOSIT_CHARS = 17;
 
     /**
-     * A side's six places, 1 to 6: its offers, and a place waiting for room as its one muted line. Their sites by type come
-     * from the map's worker (MapView.rowTypes(), MWT2): until they do, each typed deposit's tooltip says READING_TYPES, and the
-     * answer draws the office again. No row reads the Earth's file here.
+     * The rows a draw of the office puts on show: a side's six places, 1 to 6 - its offers, and a place waiting for room as its one
+     * muted line - and the best offer's row (null with none). Their sites by type come from the map's worker (MapView.rowTypes(),
+     * MWT2): until they do, each typed deposit's tooltip says READING_TYPES, and the answer draws the office again. No row reads
+     * the Earth's file here.
      */
-    List<Row> sideRows(int side) {
+    private record OnShow(List<Row> side, Row best) { }
+
+    /**
+     * The rows on show, their sites by type asked of the map's worker as ONE read (MWT2): MapView.rowTypes() keeps one answer, keyed
+     * by the offers asked, so two reads in one draw - the shown side's and the best offer's side's - would replace each other's answer
+     * and the office would never settle. The best offer, when it stands on another side, is asked beside the shown side's own offers.
+     */
+    private OnShow onShow(int side, LandParcel best) {
         LandMarket market = ui.game.getLandManager().getMarket();
         LandParcel office = officeBest(), richest = market.richest(Resource.IRON);
         List<LandParcel> offers = new ArrayList<>();
@@ -1060,13 +1068,22 @@ final class LandScreen {
             LandParcel p = market.offerIn(side, at);
             if (p != null) offers.add(p);
         }
+        int onSide = offers.size();
+        LandParcel apart = null;
+        if (best != null && best.getSide() != side) {
+            for (LandParcel p : market.offersOn(best.getSide())) if (p.getId() == best.getId()) apart = p;
+            if (apart != null) offers.add(apart);
+        }
         List<java.util.Map<Resource, long[]>> types = offers.isEmpty() ? List.of() : mapView().rowTypes(offers);
         List<Row> out = new ArrayList<>();
         for (int at = 0, i = 0; at < LandMarket.OFFERS_A_SIDE; at++) {
             LandParcel p = market.offerIn(side, at);
             out.add(p != null ? row(p, office, richest, types == null ? null : types.get(i++)) : emptyRow(side, at));
         }
-        return out;
+        Row bestRow = null;
+        if (apart != null) bestRow = row(apart, office, richest, types == null ? null : types.get(onSide));
+        else if (best != null) for (Row r : out) if (r.parcel() != null && r.parcel().getId() == best.getId()) bestRow = r;
+        return new OnShow(out, bestRow);
     }
 
     /** A place waiting for room: its number, EMPTY_PLACE, and a tooltip naming it. */
@@ -1138,7 +1155,7 @@ final class LandScreen {
     }
 
     /**
-     * One offer's row. Its sites by type are the map's worker's complete answer (MWT2), the office's (sideRows()) or the
+     * One offer's row. Its sites by type are the map's worker's complete answer (MWT2), the office's (onShow()) or the
      * map card's (mapCard()), or null while that answer is read: then the tooltip says READING_TYPES. The row has no
      * reading of its own, so no redraw can fall back to the Earth's file on the screen's thread.
      */
@@ -1636,12 +1653,13 @@ final class LandScreen {
         kids.add(Kept.scope("pay", this::panelPay));
         boolean turned = pricesTurned();
         LandParcel best = officeBest();
-        Row bestRow = best == null ? null : rowFor(best);
+        OnShow shown = onShow(side, best);
+        Row bestRow = shown.best();
         if (bestRow != null) kids.add(Kept.scope("best card", () -> bestCard(bestRow, turned)));
         kids.add(Kept.scope("best", () -> bestOffers(next)));
         kids.add(Kept.scope("sides head", () -> PanelPieces.heading("BY SIDE", null, BY_SIDE_HINT)));
         kids.add(Kept.scope("sides", this::panelSides));
-        kids.add(Kept.scope("offers", () -> panelOffers(sideRows(side), turned)));
+        kids.add(Kept.scope("offers", () -> panelOffers(shown.side(), turned)));
         kids.add(Kept.scope("map door", this::mapDoor));
         kids.add(Kept.scope("strip", () -> PanelPieces.figures(panelStrip())));
         kids.add(Kept.scope("worth", this::panelWorth));
@@ -1650,12 +1668,6 @@ final class LandScreen {
             if (landmasses != null) kids.add(landmasses);
         });
         kids.add(Kept.scope("details", this::panelDetails));
-    }
-
-    /** The office's best offer as its row, or null when it is not on the market. */
-    private Row rowFor(LandParcel p) {
-        for (Row r : sideRows(p.getSide())) if (r.parcel() != null && r.parcel().getId() == p.getId()) return r;
-        return null;
     }
 
     /**
@@ -2820,11 +2832,7 @@ final class LandScreen {
             showLandMenu();
             return;
         }
-        if (!ids.equals(fundingIds)) startFunding();
-        fundingIds = List.copyOf(ids);
-        fellShort = null;
-        zoningTab = false;
-        pointAt(ids);
+        stageFunding(ids);
         if (map != null && map.landTools()) {
             map.plainGround();
             ui.frame.place();
@@ -2832,13 +2840,13 @@ final class LandScreen {
         showLandMenu();
     }
 
-    /** The office drawn with the funding of these plots unfolded (what KeptBench runs kept and built new: the funding page it drew is the office's now). */
-    void drawFunding(List<Integer> ids) {
+    /** What showLandFunding() states before the office is drawn: these plots' funding unfolded, in their row for one plot (KeptBench draws the office from the same state). */
+    void stageFunding(List<Integer> ids) {
+        if (!ids.equals(fundingIds)) startFunding();
         fundingIds = List.copyOf(ids);
         fellShort = null;
+        zoningTab = false;
         pointAt(ids);
-        chooseSide();
-        drawOffice(next());
     }
 
     /**
@@ -3103,11 +3111,16 @@ final class LandScreen {
 
     /** A buy of these plots fell short: said as the red line of the plot's own row when it is one, else under THE BEST OFFERS. */
     private void fellShortOn(List<Integer> ids, String paper, int bought, int asked) {
+        stageFellShort(ids, paper, bought, asked);
+        showLandMenu();
+    }
+
+    /** What the door for a short buy states before the office is drawn: the red line said, on the plot's row for one plot (KeptBench draws the office from the same state). */
+    void stageFellShort(List<Integer> ids, String paper, int bought, int asked) {
         fundingIds = null;
         fellShort = new FellShort(paper, bought, asked, List.copyOf(ids), ui.game.getMonth());
         zoningTab = false;
         pointAt(ids);
-        showLandMenu();
     }
 
     /** One plot's side and place picked, so that its row is on the page: its funding and what it fell short with are said there. */
@@ -3117,17 +3130,6 @@ final class LandScreen {
         if (p == null) return;
         side = p.getSide();
         place = p.getPlace();
-    }
-
-    /**
-     * The office drawn with a buy that fell short said (what KeptBench runs kept and built new: the "Not bought" page it drew is the office's now). `paper` is the loan
-     * taken ("20-year bond", "6-month bill", "dollar bond"), "the overdraft" (UX16) or null for the vault's dollars with the rest converted; `bought` of `asked` plots were bought.
-     */
-    void drawFellShort(String paper, int bought, int asked) {
-        fundingIds = null;
-        fellShort = new FellShort(paper, bought, asked, List.of(), ui.game.getMonth());
-        chooseSide();
-        drawOffice(next());
     }
 
     /** What the city fell short with, as the red card says it (fellShortCard(paper, bought, asked)): the line a plot's row, or THE BEST OFFERS, says. */
