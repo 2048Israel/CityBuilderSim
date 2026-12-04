@@ -273,7 +273,7 @@ public class HomeRailCheck {
     /** One month run with its bill worked out first: the plan, then what the haul in the month billed and burned. */
     static final class Month {
         Plan plan;
-        double lines, haulageBilled, railRevenue, homeRailed, quayRailed, homeBill, cityLitres, fuelLitres, hauled;
+        double lines, plantsLine, haulageBilled, railRevenue, homeRailed, quayRailed, homeBill, cityLitres, fuelLitres, hauled;
         double worstMiss;
         String worstWhere = "";
         double constructionExcess;
@@ -306,6 +306,10 @@ public class HomeRailCheck {
                 m.worstWhere = String.format("%s billed %.9f against %.9f", s.key(), got, want);
             }
         }
+        // ...and the power plants' fuel, a shipper since PFR1 with no sector: its row is drawn at the month's top, so it is not planned above, but its
+        // "Rail freight" line is among what the railway billed.
+        m.plantsLine = HaulageCheck.plantsLine(city, "Rail freight");
+        m.lines += m.plantsLine;
         m.haulageBilled = fr.getHaulageBilled();
         m.railRevenue = fr.otherRevenueParts().getOrDefault("Rail freight billed", 0.0);
         m.homeRailed = fr.getHomeRailed();
@@ -556,24 +560,30 @@ public class HomeRailCheck {
             boolean withYard = city == yard;
             Freight f = city.getSectors().freight();
             double h0 = f.getHomeShare(), q0 = f.getQuayShare();
-            double relieved = 0, home = 0, trucksHome = 0;
-            for (Sector s : city.getSectors().all()) {
-                if (s == f) continue;
+            double relieved = 0, plantsRelieved = 0, plantsHome = 0, home = 0, trucksHome = 0;
+            // ...every shipper's rows: the sectors' and the power plants' fuel row (PFR1), whose coal bought at home the railway relieves too.
+            java.util.List<Shipper> shippers = new java.util.ArrayList<>();
+            for (Sector s : city.getSectors().all()) if (s != f) shippers.add(s);
+            shippers.add(HaulageCheck.plants(city));
+            for (Shipper s : shippers) {
                 for (Good g : Good.values()) {
                     if (g.traffic() != Traffic.BULK) continue;
                     double rail0 = f.railShareInForce(g), sea = f.seaShareInForce(g);
-                    relieved += Haulage.legTonnes(s, g, rail0, sea, 0, 0) - Haulage.legTonnes(s, g, rail0, sea, h0, q0);
+                    double off = Haulage.legTonnes(s, g, rail0, sea, 0, 0) - Haulage.legTonnes(s, g, rail0, sea, h0, q0);
+                    relieved += off;
+                    if (!(s instanceof Sector)) plantsRelieved += off;
                     double bu = s.unitsBoughtLocal(g) * g.tonnesPerUnit();
                     home += bu;
+                    if (!(s instanceof Sector)) plantsHome += bu;
                     trucksHome += bu * (1 - RELIEF * h0);
                 }
             }
             HaulageCheck.haul(city);
             double railed = f.getHomeRailed() + f.getQuayRailed();
-            report((withYard ? "with a port yard" : "with sidings and a depot") + ", the tonnes taken off the trucks' legs are the tonnes the railway carries",
-                    relieved > 0 && h0 > 0 && (!withYard || q0 > 0) && near(relieved, railed, 1e-9),
-                    String.format("%,.0f t relieved against %,.0f t railed (home %,.0f, quay %,.0f); home share %.4f, quay share %.4f",
-                            relieved, railed, f.getHomeRailed(), f.getQuayRailed(), h0, q0));
+            report((withYard ? "with a port yard" : "with sidings and a depot") + ", the tonnes taken off the trucks' legs are the tonnes the railway carries, the power plants' among them where they have any (their coal bought at home, or landed at a yard)",
+                    relieved > 0 && (plantsRelieved > 0 || !withYard && plantsHome == 0) && h0 > 0 && (!withYard || q0 > 0) && near(relieved, railed, 1e-9),
+                    String.format("%,.0f t relieved against %,.0f t railed (home %,.0f, quay %,.0f); home share %.4f, quay share %.4f; the plants' %,.1f t (%,.1f t bought at home)",
+                            relieved, railed, f.getHomeRailed(), f.getQuayRailed(), h0, q0, plantsRelieved, plantsHome));
             report("...and the home tonnes are the railway's and the trucks' together, none paid twice and none left out",
                     home > 0 && near(f.getHomeRailed() + trucksHome, home, 1e-9) && f.getHomeRailed() <= f.getHomeOffered() * (1 + 1e-12),
                     String.format("%,.0f t railed + %,.0f t by truck = %,.0f t bought at home", f.getHomeRailed(), trucksHome, home));
@@ -692,9 +702,9 @@ public class HomeRailCheck {
                     p.h > 0 && p.homeTonnes > 0 && (!yardCity || (p.q > 0 && p.quayTonnes > 0)) && m.worstMiss <= 1e-9,
                     String.format("home share %.4f, quay share %.4f: %,.0f t railed at home, %,.0f t on the quay; worst miss %.2e %s",
                             p.h, p.q, p.homeTonnes, p.quayTonnes, m.worstMiss, m.worstWhere));
-            report("...the lines come to Freight's rail revenue (boundary and city), to the cent",
-                    m.lines > 0 && near(m.lines, m.haulageBilled, 1e-9) && near(m.lines, m.railRevenue, 1e-9),
-                    String.format("lines %,.6fk, rail freight billed %,.6fk, other revenue part %,.6fk", m.lines, m.haulageBilled, m.railRevenue));
+            report("...the lines come to Freight's rail revenue (boundary and city), to the cent, the power plants' line among them",
+                    m.lines > 0 && m.plantsLine > 0 && near(m.lines, m.haulageBilled, 1e-9) && near(m.lines, m.railRevenue, 1e-9),
+                    String.format("lines %,.6fk, rail freight billed %,.6fk, other revenue part %,.6fk; the plants %,.6fk", m.lines, m.haulageBilled, m.railRevenue, m.plantsLine));
             double tonnes = m.homeRailed + m.quayRailed;
             report("...the city part is the railed city tonnes x the railway's quote x Haulage's, both read before the haul",
                     tonnes > 0 && near(m.homeBill, tonnes * p.rq * p.hq, 1e-9) && m.homeBill <= m.haulageBilled * (1 + 1e-12)

@@ -1145,7 +1145,7 @@ public final class Refining extends Sector {
      * @param wellsCrude  tonnes a month of the wells' crude the refiners can buy
      * @param crudeLocal  a tonne of it: crude's local price
      * @param crudeImport a tonne imported, landed and hauled: crude's net import price
-     * @param perTonne    what else a tonne of the run costs that the run moves: the vans' diesel
+     * @param perTonne    what else a tonne of the run costs that the run moves: the vans' diesel and the units' power past their standing draw (PWF1)
      */
     public record RunPrices(double[] home, double[] away, double[] take, double lubricantsHome,
                             double wellsCrude, double crudeLocal, double crudeImport, double perTonne) { }
@@ -1234,7 +1234,7 @@ public final class Refining extends Sector {
         return v - crudeCostAt(at, p) - p.perTonne();
     }
 
-    /** This month's prices for the run (THE RUN), read after the clearing: petrol and diesel's net import price and the city's take of each on the trend (BusinessInvestment.forecast()), every product's net export price, the lubricants the city takes, the wells' crude and crude's two prices, and the vans' diesel a tonne of nameplate. */
+    /** This month's prices for the run (THE RUN), read after the clearing: petrol and diesel's net import price and the city's take of each on the trend (BusinessInvestment.forecast()), every product's net export price, the lubricants the city takes, the wells' crude and crude's two prices, and the vans' diesel and the units' power past their standing draw (PWF1) a tonne of nameplate. */
     public RunPrices runPrices() {
         int n = Good.values().length;
         double[] home = new double[n], away = new double[n], take = new double[n];
@@ -1261,9 +1261,13 @@ public final class Refining extends Sector {
         GoodsMarket diesel = markets == null ? null : markets.get(Good.DIESEL);
         double nameplate = getInputAtCapacity(Good.CRUDE), dieselPrice = diesel == null ? 0 : diesel.getLocalPrice();
         double vans = nameplate > 0 && Double.isFinite(dieselPrice) ? vansNeeded() * DIESEL_LITRES_A_VAN_MONTH * dieselPrice / nameplate : 0;
+        // ...and the units' power past their standing draw (PWF1): every building's draw follows the run (runsALine()), so each one standing counts, at the struck book's prices.
+        // A works that makes power past its draw gives a credit, which this keeps; the whole a tonne is clamped to no less than nothing, as the vans' was alone.
+        double power = nameplate > 0 && buildings != null ? buildings.totalBySector(key(), t -> runPowerCost(t)) / nameplate : 0;
+        double perTonne = vans + (Double.isFinite(power) ? power : 0);
         return new RunPrices(home, away, take, Double.isFinite(lubricants) ? Math.max(0, lubricants) : 0,
                 Double.isFinite(lifted) ? Math.max(0, lifted) : 0, Double.isFinite(local) ? local : 0,
-                Double.isFinite(imported) ? imported : 0, Double.isFinite(vans) ? Math.max(0, vans) : 0);
+                Double.isFinite(imported) ? imported : 0, Double.isFinite(perTonne) ? Math.max(0, perTonne) : 0);
     }
 
     /** The run's verdict this month (runRule() on the campus at nameplate and runPrices()): what the month's end moves the run toward. */
