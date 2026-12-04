@@ -1,8 +1,8 @@
-# gate of Merge batch/UX27: after UX18: the bottom console polished to UX14's mock-01, with liberty to improve (Jerus, 12-03: "needs a polish, and clean buttons"; "yes match the mockup but with liberty to improve it or match how the game actually operates"), 0.9.271
+# gate of Merge batch/PFR1: the power plants' coal and oil move no freight: Game.buyPowerFuel() draws the utility's fuel through Markets.draw() with no buyer's row, so no haul is paid, carried or counted in the fleet's capacity, and the planner prices coal at the mine (REV-PW1's low, left by PW1-R: freight for the city's own draws is a new money flow, the utility paying a haul with its audit lines and the delivered price of fuel, a mechanic rather than a low), 0.9.272
 # date: 2026-12-04
 # earth-2.bin: named
 # nightly: 2026-12-03 03:48 0.9.260 56ac9503d 4,000 months: RED, exit 1 in 666 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-03-56ac9503d-3SMYLcza
-# suite: 282 harnesses run in 2434s: 268 passed, 14 failed
+# suite: 287 harnesses run in 2730s: 272 passed, 15 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -16,9 +16,6 @@ RoadCheck | exit 1
 RoadCheck | the move follows the card's paving or new-build action and records the actual count              FAIL
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
-AutoBuildCheck | exit 1
-AutoBuildCheck | fixture: ...and it placed orders in those months (0)                                                           FAIL
-AutoBuildCheck | 1 FAILED
 MonetaryCheck | exit 1
 MonetaryCheck | the original common headline basket at observed grocery floors retains at least the effect bound FAIL
 MonetaryCheck | 1 FAILED
@@ -44,6 +41,11 @@ DeathRecordCheck | 1 FAILED
 OilCheck | exit 1
 OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  8,193 L past them: "the city could staff 33% of a Filling Station now and 79% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  16 Rod Mills, 4.4 minutes
+CopperRefiningCheck | 1 FAILED
+LongPlaytest | exit 1
+LongPlaytest | FAIL a building on the map moved                        1 time(s), months 602-602
 GroundSkipCheck | exit 1
 GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 18 month(s) FAIL
 GroundSkipCheck | 1 FAILED
@@ -61,7 +63,3 @@ KeptCheck | bond 3505's book, its levels opened adds to the page (344 lines, the
 KeptCheck | a door to the debt card: the redraw and the next equal a page built new  FAIL
 KeptCheck | a door to the forces card: the redraw and the next equal a page built new FAIL
 KeptCheck | 3 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 6.1 minutes; its output: /tmp/citybuildersim-tmp/2254745/copperrefiningcheck-rodmills8406910135814163674/seed1.log
-CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  49 Rod Mills, 6.1 minutes
-CopperRefiningCheck | 2 FAILED

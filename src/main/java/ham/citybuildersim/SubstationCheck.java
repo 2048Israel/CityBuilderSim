@@ -377,7 +377,7 @@ public final class SubstationCheck {
 
     record WireFinding(long districts, double peak, double cents, double energyCents,
                        double ratio, double dieselBid, double cokingHome,
-                       double thermalMargin, double cokingMargin, Substations.Costs costs, boolean literals, double coalMade) { }
+                       double thermalMargin, double cokingMargin, Substations.Costs costs, boolean literals, double coalMade, double cokingMade) { }
 
     /** Current stock and both real dispatch snapshots, for a fixture that loses its intended condition. */
     static String gridReading(Game g) {
@@ -418,8 +418,15 @@ public final class SubstationCheck {
         check("PW5-F1: a whole underused district costs more per kWh than main's flat wires; its capital is not prorated to the load",
                 right.cents > main.cents && near(three.costs.capital(), 3 * right.costs.capital())
                         && three.peak < CARRY && three.cents > right.cents);
-        check("PW5-F1: three unnecessary districts price the coal mines out of their home market; flat wires restore the same-stock chain",
-                three.thermalMargin < 0 && three.cokingMargin < 0 && three.dieselBid == 0 && three.coalMade == 0 && right.coalMade > 0
+        // PFR1: the towns' first dispatch runs on a plant not yet staffed, so their third month's power is at the cap. On main the thermal was lifted in it,
+        // for the lime kiln's home demand, and that stock covered the fourth, where the finding is read: the mines ordered and made nothing there by the stock,
+        // not the wires. The run's power a cost of the coal (PWF1), the capped month's lift is refused, and the kiln's thermal is lifted in the fourth instead,
+        // whatever its margin (a home demand runs, CPB1). From the fifth the three districts' load has grown and the margins are positive on main too, so
+        // no month holds the old conjunction; what the wires price out is the coking coal: neither made nor bought at home, where one district's sells.
+        check("PW5-F1: three unnecessary districts price the coal mines out of their home market: both coals cost more than they sell for at home and abroad, and"
+                        + " the coking coal is neither made nor bought at home where one district's is; flat wires restore the same-stock chain",
+                three.thermalMargin < 0 && three.cokingMargin < 0 && three.cokingMade == 0 && three.cokingHome == 0
+                        && right.coalMade > 0 && right.cokingMade > 0 && right.cokingHome > 0
                         && flatThree.thermalMargin > 0 && flatThree.cokingMargin > 0
                         && flatThree.dieselBid > 0 && flatThree.cokingHome > 0);
 
@@ -489,7 +496,7 @@ public final class SubstationCheck {
                 diesel == null ? 0 : diesel.needed(), diesel == null ? 0 : diesel.received(), bid, home,
                 coke == null ? 0 : coke.made(), coke == null ? 0 : coke.captive());
         return new WireFinding(g.getBuildingManager().getQuantity(Substations.ID), peak, cents, b.energyPrice * dollars * 100,
-                b.ratio, bid, home, local[0], local[1], c, g.isOnLiterals(), madeOf(cm, Good.THERMAL_COAL) + madeOf(cm, Good.COKING_COAL));
+                b.ratio, bid, home, local[0], local[1], c, g.isOnLiterals(), madeOf(cm, Good.THERMAL_COAL) + madeOf(cm, Good.COKING_COAL), madeOf(cm, Good.COKING_COAL));
     }
 
     static void historicalTownFinding() {

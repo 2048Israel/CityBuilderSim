@@ -202,6 +202,11 @@ public class PowerPriceCheck {
         return null;
     }
 
+    /** What the haul of a unit of a fuel costs the plants of a city (PFR1), city money: its tonnes at Haulage's leg price of a received tonne, as the works are weighed. */
+    static double haulOf(City c, Good fuel) {
+        return fuel.tonnesPerUnit() * c.g.getSectors().freight().haulage().legPrice().in(fuel);
+    }
+
     /** Runs one month of a city and keeps what the harness reads: the strike's book and the sectors' draws before, the statements and the fuel's money after. */
     static Step run(City c) {
         Game g = c.g;
@@ -542,7 +547,9 @@ public class PowerPriceCheck {
         base.u.updateEnergyRatio();
         shock.u.updateEnergyRatio();
         PowerDispatch.Row now = coalRow(base.u);
-        final double p0 = now == null ? 0 : (now.marginal - plant.getVariableUpkeep() / 1e6 * PriceLevel.FACTOR * base.g.getMarkets().getExchangeRate()) / plant.fuelPerKwh();
+        // PFR1: a row's marginal prices the fuel DELIVERED, so the haul of a unit (the plants' freight, UtilitiesHandler.setFuelFreight()) is backed out of it as well.
+        final double p0 = now == null ? 0 : (now.marginal - plant.getVariableUpkeep() / 1e6 * PriceLevel.FACTOR * base.g.getMarkets().getExchangeRate()) / plant.fuelPerKwh()
+                - haulOf(base, Good.THERMAL_COAL);
         check("fixture: the coal's price in force is positive, and the two copies' dispatch agree on it", p0 > 0 && near(coalRow(shock.u).marginal, now == null ? 0 : now.marginal, 1e-12), f(p0));
         base.g.getServicesManager().setFuelPrice(good -> p0);
         shock.g.getServicesManager().setFuelPrice(good -> SHOCK * p0);
@@ -581,11 +588,16 @@ public class PowerPriceCheck {
                 coalRow(base.u) != null && near(coalRow(base.u).upkeepPerKwh, plant.getVariableUpkeep() / 1e6 * PriceLevel.FACTOR, 1e-12),
                 (coalRow(base.u) == null ? "no row" : f(coalRow(base.u).upkeepPerKwh)) + " against " + f(plant.getVariableUpkeep() / 1e6 * PriceLevel.FACTOR));
         double upkeep = plant.getVariableUpkeep() / 1e6 * PriceLevel.FACTOR * base.g.getMarkets().getExchangeRate();
-        double wantBase = p0 * plant.fuelPerKwh() + upkeep, wantShock = SHOCK * p0 * plant.fuelPerKwh() + upkeep;
+        // PFR1: the fuel is priced delivered, the price it was told (at the mine) and the haul of a unit, each city's own: the leg price of a received tonne
+        // at Haulage's steady quote, as the works are weighed (UtilitiesHandler.setFuelFreight()).
+        double haulBase = haulOf(base, Good.THERMAL_COAL), haulShock = haulOf(shock, Good.THERMAL_COAL);
+        double wantBase = (p0 + haulBase) * plant.fuelPerKwh() + upkeep, wantShock = (SHOCK * p0 + haulShock) * plant.fuelPerKwh() + upkeep;
+        check("the coal's haul a unit is positive in both cities (PFR1): the fuel is priced delivered", haulBase > 0 && haulShock > 0,
+                f(haulBase) + " and " + f(haulShock));
         PowerDispatch.Row again = coalRow(base.u), againShock = coalRow(shock.u);
-        check("dispatched again, the coal row's marginal is the price it was told x the fuel a kWh plus the upkeep at the exchange rate, to 1e-12",
+        check("dispatched again, the coal row's marginal is the price it was told plus the haul of a unit, x the fuel a kWh, plus the upkeep at the exchange rate, to 1e-12",
                 again != null && near(again.marginal, wantBase, 1e-12), (again == null ? "no row" : f(again.marginal)) + " against " + f(wantBase));
-        check("...and the shocked city's is SHOCK times the coal's part of it, to 1e-12: the shock reaches the fuel and not the upkeep",
+        check("...and the shocked city's has SHOCK times the coal's price at the mine, to 1e-12: the shock reaches the fuel and not its haul or the upkeep",
                 againShock != null && near(againShock.marginal, wantShock, 1e-12), (againShock == null ? "no row" : f(againShock.marginal)) + " against " + f(wantShock));
         sectionEnd();
     }
@@ -598,9 +610,13 @@ public class PowerPriceCheck {
         double fuelBill = st.fuelLocal + st.fuelImported + st.upkeep;
         check("fixture: a month with coal bought: the fuel bill is positive", fuelBill > 0 && c.u.getFuelBill() == fuelBill, f(fuelBill));
         // ...and since PW1-W plus the water works' power, which the water's books buy of the power's (WaterPowerCheck 3 holds the transfer).
-        double want = st.revenue - st.payroll - st.bought - fuelBill + st.waterPower;
+        // ...and since PFR1 the plants' fuel pays its freight (the haul billed the utility as a shipper, UtilitiesHandler.getFuelFreight()), a cost of the electricity
+        // beside the fuel itself: the fuel bill is the fuel and the upkeep, the freight its haul.
+        double freight = c.u.getFuelFreight();
+        double want = st.revenue - st.payroll - st.bought - fuelBill - freight + st.waterPower;
         check("fixture: the town's water works drew power the water's books paid for", st.waterPower > 0, f(st.waterPower));
-        check("the electricity income is revenue less payroll less the power bought less the fuel bill, and the water works' power sold to the water's books, to 1e-9",
+        check("fixture: the coal the plants burned was hauled, and the utility paid the freight of it (PFR1)", freight > 0 && freight < fuelBill, f(freight) + " against a fuel bill of " + f(fuelBill));
+        check("the electricity income is revenue less payroll less the power bought less the fuel bill less its freight, and the water works' power sold to the water's books, to 1e-9",
                 near(st.income, want, 1e-9) || Math.abs(st.income - want) <= 1e-9 * st.revenue, f(st.income) + " against " + f(want));
         check("the revenue is what the sectors' statements charged for electricity", near(st.revenue, st.charges, 1e-12), f(st.revenue) + " against " + f(st.charges));
         check("the services' net the treasury takes is the electricity income and the water income, to 1e-9",
