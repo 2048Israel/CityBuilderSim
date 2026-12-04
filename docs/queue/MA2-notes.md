@@ -364,6 +364,10 @@ worktree, `--here`), six came back red:
   passed on the month. Restated: the fixture plays on from the fourth month
   until the cars pass the bays by a car (at most MOST_MONTHS); main stops at
   m23 as before, to the bit, and MA2 at m32 (129.1 against 128).
+  Superseded by main: 0.9.270 (HCT1) brought main's own restatement of the
+  section (21d80fa51: the raw and the funded need counted apart, the full
+  pool's scarcity caused on funded copies, the played city untouched), so
+  the merge takes main's ParkingCheck whole and MA2's play-on is gone.
 - **CopperRefiningCheck, "the playtest's seed 1 finishes in 28 minutes" (a
   known-reds row naming FS8).** Section 11's seed-1 audit, 2,026 s in all on
   the laptop, the child guard's twin of main's own row "timed out after
@@ -390,7 +394,9 @@ worktree, `--here`), six came back red:
   evicted by the settle, moved by Unemployment at the same month's
   demographics, LEAVE_WHEN_BROKE of them out of the city and the rest
   unhoused, never more than were struck, and the cell's households gone with
-  them (94.6 on MA2, 68.8 on main, both in the fixture's second month;
+  them (since 0.9.270 on HCT1's own figures: its split at LEAVE_WHEN_BROKE
+  and its people law stand, MA2 adds the strike, the bound and the cell)
+  (94.6 on MA2, 68.8 on main, both in the fixture's second month;
   main 1,589 checks green, MA2's only reds section 29's three). Section 29's
   three "ledger.titles has 17 rows against 16" are main's closing dust: lots
   12 and 16 (one title, 160/L, 132 tiny asks each) sell out on MA2's path;
