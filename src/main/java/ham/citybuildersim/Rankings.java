@@ -675,6 +675,34 @@ public final class Rankings {
         return out;
     }
 
+    /**
+     * The places either side of the city on a board (UX23, the rank card): the nearest above with a better rank and the nearest below with a
+     * worse one (a tie shares a rank, and is neither); null for none, and both null when the city is off the board. Pure.
+     */
+    public static Row[] neighbours(Table t) {
+        Row above = null, below = null;
+        if (t.you() < 0) return new Row[] {null, null};
+        Row me = t.rows().get(t.you());
+        for (int i = t.you() - 1; i >= 0; i--) {
+            if (t.rows().get(i).rank() < me.rank()) {
+                above = t.rows().get(i);
+                break;
+            }
+        }
+        for (int i = t.you() + 1; i < t.rows().size(); i++) {
+            if (t.rows().get(i).rank() > me.rank()) {
+                below = t.rows().get(i);
+                break;
+            }
+        }
+        return new Row[] {above, below};
+    }
+
+    /** What it takes to pass the place above (UX23, the rank card): the distance between the two shown figures, in the measure's own unit. Pure. */
+    public static double gap(Row above, Row me) {
+        return Math.abs(above.shown() - me.shown());
+    }
+
     /** Your size: the places with people within YOUR_SIZE_FACTOR times the city's, either way, and the city; empty when the city is off the board or its people are not known. */
     public static List<Row> yourSize(Table t) {
         List<Row> out = new ArrayList<>();
