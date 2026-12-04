@@ -1,6 +1,6 @@
 # UserInterface.java - 7,449 lines · 254 methods · 51 constants · interface
 
-`ham/citybuildersim/ui/UserInterface.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/UserInterface.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > The window: the stage and its theme, the header - the clock and the speed,
 > the money block, five headline tiles, the rating and the inbox - the rail

@@ -1,6 +1,6 @@
 # GovernmentPanel.java - 240 lines · 10 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/GovernmentPanel.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/GovernmentPanel.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > The Government tab drawn in the panel beside the map (UX10, mockup 4): the five figures, the four pages' chips, and
 > the page in one column, each of its cards the wide page's own at the panel's width.
