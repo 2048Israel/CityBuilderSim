@@ -23,8 +23,11 @@ import java.util.List;
  */
 public final class FinancesBench {
 
-    /** How far past the sheet's side a node may lie (px): the layout's rounding. */
+    /** How far past the sheet's side a node may lie (px): the layout's rounding. Words have INSET instead. */
     public static final double SIDE_PX = 1.0;
+
+    /** Words stand at least this far inside the sheet's side (px), MoneyBench's (REV-UX22 4, Jerus 12-04: "some words are right on the edge, and sometimes outside, which is unprofessional"). */
+    public static final double INSET = MoneyBench.INSET;
 
     /** How far two words' boxes may share each way (px): a line's leading and the rounding. */
     public static final double OVERLAP_PX = 3.0;
@@ -129,8 +132,9 @@ public final class FinancesBench {
     private static void side(Node n, Bounds sheet, List<String> out) {
         Bounds b = n.localToScene(n.getLayoutBounds());
         if (b.getWidth() <= 0 || b.getHeight() <= 0) return;
-        if (b.getMaxX() > sheet.getMaxX() + SIDE_PX || b.getMinX() < sheet.getMinX() - SIDE_PX) {
-            out.add(String.format("past the side: %s from %.0f to %.0f in a sheet %.0f to %.0f", name(n), b.getMinX(), b.getMaxX(), sheet.getMinX(), sheet.getMaxX()));
+        double in = n instanceof Text ? INSET : -SIDE_PX;
+        if (b.getMaxX() > sheet.getMaxX() - in || b.getMinX() < sheet.getMinX() + in) {
+            out.add(String.format((n instanceof Text ? "words at the side" : "past the side") + ": %s from %.0f to %.0f in a sheet %.0f to %.0f", name(n), b.getMinX(), b.getMaxX(), sheet.getMinX(), sheet.getMaxX()));
         }
     }
 

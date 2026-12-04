@@ -44,7 +44,8 @@ Order: the model, the save, then the screens (contract 4).
    PartnerTrade's monthCells, and the Saves section names all three fields; (3) KeptCheck's paper room sells its
    shares through `Game.capitaliseBank()` (Equity.offer) by `capitaliseBankForTest`, not a bare injectCapital;
    (4) MoneyBench's guards: words at least INSET (3 px) inside the page's and the dock's side, other ink EDGE 0
-   past it, neighbouring columns' ink COLUMN_GAP (6 px) apart; (5) the floor buys through `Game.payForReserves()`,
+   past it, neighbouring columns' ink COLUMN_GAP (6 px) apart, and FinancesBench's words the same INSET (the Finances
+   pages had the same pixel's allowance; FinancesPanelCheck green on it); (5) the floor buys through `Game.payForReserves()`,
    the exchange Buy's money path without its decision line, and notes each month's buy in the game log only;
    (6) no mend, as the review said.
 
@@ -376,6 +377,8 @@ classes ahead of the tree's; logs target/ux22/mut-*.txt), on the mended tree:
   in from the page's side (at least 3)", which the old guard (a pixel past the side) passed.
 - MoneyPagesCheck 16, the columns' gap (REV-UX22 4): the Partners table's hgap 0: both columns checks red at both
   sizes, "column 1 stands 0 px from column 2", which the old guard (half a pixel over) passed.
+- FinancesPanelCheck, the words' inset on the Finances pages: the same `PanelPieces.BODY` mutation: 46 of its fits
+  lines red, "words at the side: "WHAT YOU CAN DO" from 78 to 178 in a sheet 76 to 636" (SIDE_PX's pixel passed it).
 
 ## Pictures (ui.PagePictures, on scratch)
 
@@ -420,7 +423,9 @@ month's cells compared since REV-UX22 2, with a fixture line that there are some
   `Game.payForReserves()` (private, the money half of `buyForeignCurrency()`, which keeps its decision line and log
   note unchanged); `Game.capitaliseBankForTest()` (package-private, the model's own share offer for a fixture).
 - `ui/MoneyBench` (MoneyPagesCheck's alone): `EDGE` 1 to 0, and `INSET`, `COLUMN_GAP`, `LANDING` (the door's landing
-  kept its old pixel under its own name), `pastSide`, `inkOf` (REV-UX22 4).
+  kept its old pixel under its own name), `pastSide`, `inkOf` (REV-UX22 4); `ui/FinancesBench.INSET` (MoneyBench's),
+  read by its `side` for words, SIDE_PX the rest's. PanelBench (Policy's, Government's) is not this batch's and keeps
+  its pixel.
 - One line each: `Frame.path()`'s Bank crumbs (the bond market's; "Bank" opens the commercial bank), the rail's bank
   icon (`UserInterface`: the commercial bank).
 
