@@ -1260,7 +1260,7 @@ public class PanelPagesCheck {
         return b.frame.crumbs().contains("Spending");
     }
 
-    /* ===== 10. Infrastructure > Freight, Ports (slice B2) ===== */
+    /* ===== 10. Infrastructure > Freight, Ports (slice B2; UX21 S6b: one Freight page and the Ports) ===== */
 
     static final String I_FREIGHT = "infrastructure-freight", I_PORTS = "infrastructure-ports";
 
@@ -1288,66 +1288,139 @@ public class PanelPagesCheck {
         });
     }
 
+    /** The kinds of berth the city knows a template of (the kinds ROOM FOR MORE offers a choice for), in the page's order, each with the first template of it. */
+    static java.util.Map<Ports.Cargo, BuildingsTemplate> berthTemplates() {
+        java.util.Map<Ports.Cargo, BuildingsTemplate> out = new java.util.LinkedHashMap<>();
+        for (Ports.Cargo kind : List.of(Ports.Cargo.GENERAL, Ports.Cargo.DRY_BULK, Ports.Cargo.CONTAINER, Ports.Cargo.LIQUID)) {
+            for (BuildingsTemplate t : BuildAdvice.templatesOf(BuildAdvice.category(BuildAdvice.ROADS), g.getBuildingManager())) {
+                if (t.isPort() && t.berthCargo() == kind) { out.putIfAbsent(kind, t); }
+            }
+        }
+        return out;
+    }
+
+    /** The Ports page's words on a berth: the ring's calls line, the tiles' and choices' figures, each the model's (FreightView.PortsPage, Ports). */
+    static void portsWords(String form, FreightView.PortsPage p, boolean wide) throws Exception {
+        List<String> words = b.words();
+        int calls = p.calls();
+        check(form + ": the ring says the calls, " + calls, b.says(calls <= 0 ? "no ship called in the month" : String.format("%,d %s called", calls, calls == 1 ? "ship" : "ships")), words.toString());
+        int n = berthTemplates().size();
+        long builds = b.buildButtons().stream().filter(PanelBench.buildFor()::equals).count();
+        check(form + ": ROOM FOR MORE is a choice for each kind the city knows a berth of (" + n + "), each with its Build; the wide head has one more",
+                builds == n + (wide ? 1 : 0) && (n == 0 || b.says("ROOM FOR MORE")), builds + " / " + b.buildButtons());
+    }
+
     static void freightAndPorts() throws Exception {
-        out.println("--- 10. Infrastructure > Freight, Ports ---");
+        out.println("--- 10. Infrastructure > Freight, Ports: the one Freight page and the Ports ---");
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         BuildingManager bm = g.getBuildingManager();
+        EconomyManager econ = g.getEconomyManager();
+        ham.citybuildersim.sectors.Freight rail = g.getSectors().freight();
 
-        // FREIGHT, All: a table of the goods the city can move in its era, its heading clear above the first row.
+        // FREIGHT: the goods the city can move in its era; the model's dearest is the market's own, whoever draws it.
         java.util.Set<Good> inPlay = FreightView.inPlay(g);
-        List<Good> listed = new ArrayList<>(), left = new ArrayList<>();
-        for (Good good : Good.values()) {
-            if (!good.traded() || !good.exportable() || !good.importable()) continue;
-            (inPlay.contains(good) ? listed : left).add(good);
-        }
-        check("fixture: the town has goods it can move (" + listed.size() + ") and goods the model leaves out of its era (" + left.size() + ")", !listed.isEmpty() && !left.isEmpty(),
-                left.toString());
+        List<Good> listed = FreightView.movable(g), left = new ArrayList<>();
+        for (Good good : Good.values()) if (good.traded() && good.exportable() && good.importable() && !inPlay.contains(good)) left.add(good);
+        check("fixture: the town has goods it can move (" + listed.size() + ") and goods the model leaves out of its era (" + left.size() + ")", !listed.isEmpty() && !left.isEmpty(), left.toString());
         long bulk = listed.stream().filter(x -> x.traffic() == Traffic.BULK).count(), goods = listed.size() - bulk;
+        double dearest = FreightView.dearestShare(g), want = 0, maxBulk = 0;
+        for (Good good : listed) {
+            GoodsMarket m = g.getMarkets().get(good);
+            double share = (m.netImportPrice() - m.netExportPrice()) / m.importPrice();
+            want = Math.max(want, share);
+            if (good.traffic() == Traffic.BULK) maxBulk = Math.max(maxBulk, share);
+        }
+        check("fixture: the model's dearest good to move adds " + percent(dearest) + ", the market's own delivered gap over its import price", dearest > 0 && Math.abs(dearest - want) < 1e-12, dearest + " / " + want);
+        FreightView.View view = FreightView.of(g);
+        double truck = rail.getTruckBill(), home = rail.getHaulageBilled(), abroad = rail.getPaidAbroad(), kept = rail.getKept(), longHaul = view.legs().longHaul();
+        SectorsView.Row freightRow = null;
+        for (SectorsView.Row r : SectorsView.rows(g)) if (r.sector() == rail) freightRow = r;
+        double keptMonth = freightRow.kept();
+        String carrierKept = Money.signedTight(Math.abs(keptMonth), keptMonth < 0), word = BuildCard.sectorInvestors(g, rail).word();
+        FreightView.HaulagePage haul = view.haulage();
+        check("fixture: no depot stands (" + haul.depots() + ") and no track is laid (" + rail.trackTonnes() + ")", haul.depots() <= 0 && rail.trackTonnes() <= 0);
+        ham.citybuildersim.sectors.Freight.FirstStation first = FreightView.firstStation(rail);
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? "freight wide" : "freight";
             b.open(I_FREIGHT);
             if (wide) b.wide();
             List<String> words = b.words();
+            // The lead: what moving adds to the dearest good, with the tonnes that crossed.
+            check(form + ": the lead says moving adds up to " + percent(dearest) + " to what a good costs, once", once("Moving it adds up to " + percent(dearest) + " to what a good costs"), words.toString());
+            check(form + ": ...and the tonnes that crossed: " + String.format("%,.0f t", longHaul), longHaul > 0 ? b.says(String.format("%,.0f t a month cross the edge", longHaul)) : b.says("No tonne crossed the edge last month."));
+            // The month's bill, as one bar: paid abroad, kept, billed at home.
+            if (truck > 0 && Double.isFinite(abroad) && Double.isFinite(kept)) {
+                check(form + ": the bill is its three parts, each the model's: paid abroad " + Money.money(abroad) + ", kept " + Money.money(kept) + ", billed at home " + Money.money(home),
+                        once("THE MONTH'S BILL") && b.says(Money.money(truck) + " if all by lorry") && words.contains("paid abroad " + Money.money(abroad)) && words.contains("kept " + Money.money(kept))
+                                && words.contains("billed at home " + Money.money(home)) && b.pictures() >= 1, words.toString());
+            } else {
+                check(form + ": the bill says nothing crossed, or what a save before the split cannot split", truck <= 0 ? b.says("Nothing crossed the boundary last month.") : b.says("paid abroad or kept"), words.toString());
+            }
+            // The dearest goods, bulk first: the first rows in the panel, every good wide, the heading above them.
             long shownBulk = listed.stream().filter(x -> x.traffic() == Traffic.BULK && words.contains(x.label())).count();
             long shownGoods = listed.stream().filter(x -> x.traffic() != Traffic.BULK && words.contains(x.label())).count();
-            check(form + ": the table lists " + (wide ? "every good the city can move (" + listed.size() + ")" : "the first rows of each group, " + Math.min(4, bulk) + " + " + Math.min(4, goods)),
-                    wide ? shownBulk == bulk && shownGoods == goods : shownBulk == Math.min(4, bulk) && shownGoods == Math.min(4, goods), shownBulk + " bulk, " + shownGoods + " goods of " + bulk + " + " + goods);
+            check(form + ": the dearest goods list " + (wide ? "every good the city can move (" + listed.size() + ")" : "the first rows of each group, " + Math.min(5, bulk) + " + " + Math.min(3, goods)),
+                    wide ? shownBulk == bulk && shownGoods == goods : shownBulk == Math.min(5, bulk) && shownGoods == Math.min(3, goods), shownBulk + " bulk, " + shownGoods + " goods of " + bulk + " + " + goods);
             check(form + ": no good the model leaves out of the era is listed", left.stream().noneMatch(x -> words.contains(x.label())), words.toString());
-            double head = b.downPage(PanelBench.bandHead()), first = b.downPage("Bulk goods"), last = b.downPage("Goods ·");
-            check(form + ": the heading stands above the first row (" + Math.round(head) + " px over the group line at " + Math.round(first) + ")", head >= 0 && first > head && last > first);
-            check(form + ": the division strip is " + PanelBench.divisions() + " with the Ports said once, as the tab", PanelBench.divisions().equals(List.of("All", "Haulage", "Rail"))
-                    && b.says("DIVISION") && java.util.Collections.frequency(words, "Ports") == 1, words.toString());
+            String bulkHead = "BULK · RAIL COULD TAKE IT · " + bulk + (bulk == 1 ? " GOOD" : " GOODS");
+            int at = words.indexOf(bulkHead);
+            Good firstBulk = null;
+            if (at >= 0 && at + 1 < words.size()) for (Good good : listed) if (good.label().equals(words.get(at + 1))) firstBulk = good;
+            check(form + ": the bulk goods come first, the group says " + bulk + ", and the first row is a dearest one (" + percent(maxBulk) + ")",
+                    bulk == 0 || (firstBulk != null && Math.abs((g.getMarkets().get(firstBulk).netImportPrice() - g.getMarkets().get(firstBulk).netExportPrice()) / g.getMarkets().get(firstBulk).importPrice() - maxBulk) < 1e-12), words.toString());
+            check(form + ": the goods' group says " + goods, goods == 0 || b.says("GOODS · " + goods), words.toString());
+            double head = b.downPage(PanelBench.bandHead()), billAt = b.downPage("THE MONTH'S BILL"), carrierAt = b.downPage("Freight · the city's carrier");
+            check(form + ": the heading stands once between the bill and the carrier (" + Math.round(billAt) + " < " + Math.round(head) + " < " + Math.round(carrierAt) + ")",
+                    once(PanelBench.bandHead()) && billAt >= 0 && head > billAt && carrierAt > head && b.downPage("BULK ·") > head);
+            check(form + ": \"" + listed.size() + " goods in all\" is said once, and the panel with rows left has \"" + PanelBench.openWide() + "\" for the rest",
+                    once(listed.size() + " goods in all") && (wide || listed.size() <= 8 || b.says(PanelBench.openWide())) && (!wide || !b.says(PanelBench.openWide())), words.toString());
+            check(form + ": the division strip is gone: no \"DIVISION\", no Haulage or Rail chip, and the Ports said once, as the tab", !b.says("DIVISION") && PanelBench.divisions().equals(List.of("All", "Haulage", "Rail"))
+                    && java.util.Collections.frequency(words, "Ports") == 1 && java.util.Collections.frequency(words, "Haulage") == 0, words.toString());
+            // The Freight sector as the city's carrier: its kept, what it took, its dues, what holds it, its investors' word.
+            check(form + ": the carrier card says what Freight kept (" + carrierKept + "), took (" + Money.money(g.getSectorBooks().get(rail).revenue()) + ") and pays the city in port dues (" + Money.money(econ.getPortDues()) + ")",
+                    once("Freight · the city's carrier") && words.contains(carrierKept) && b.says("kept, a month") && b.says("took, a month") && words.contains(Money.money(g.getSectorBooks().get(rail).revenue()))
+                            && b.says("pays the city in port dues") && words.contains(Money.money(econ.getPortDues())), words.toString());
+            check(form + ": ...what holds its plant, worded as the throttles: " + (freightRow.gate() >= 0 ? SectorFlow.THROTTLES[freightRow.gate()] + " " + percent(freightRow.gateRatio()) : "nothing"),
+                    freightRow.standing() <= 0 ? b.says("nothing of its own stands yet")
+                            : b.says(Money.people(freightRow.workers()) + " workers · running at " + percent(freightRow.runsAt())) && (freightRow.gate() < 0 ? !b.says("held by") : b.says("held by " + SectorFlow.THROTTLES[freightRow.gate()] + " " + percent(freightRow.gateRatio()))),
+                    words.toString());
+            check(form + ": ...its investors' word, the model's: " + (word.isEmpty() ? "none" : "\"" + word + "\""), word.isEmpty() || words.contains(word), words.toString());
+            check(form + ": ...and three ways into its pages", words.contains("The month ›") && words.contains("The books ›") && words.contains("Investors ›"), words.toString());
+            // The trucks and the railway: a door each; with nothing built, the one line.
+            boolean noTrucks = haul.depots() <= 0 && haul.trucks() <= 0 && haul.legTonnes() <= 0;
+            String trucksSays = String.format("%,.0f trucks, room for %,.0f · carried %,.0f t of the city leg's %,.0f t", haul.trucks(), haul.depotRoom(), haul.carried(), haul.legTonnes())
+                    + (haul.depots() <= 0 ? " · " + PanelBench.noDepot() : "");
+            check(form + ": the trucks' line says " + (noTrucks ? "no depot and no truck" : trucksSays) + ", the model's, with a door to Haulage",
+                    once("The city's trucks") && (noTrucks ? b.says("no truck is owned") : b.says(trucksSays)) && words.contains("Haulage ›"), words.toString());
+            String railSays = first != null ? String.format("the freight is %,.0f t a month from a first station (it wants %,.0f t)", first.carry(), first.wants()) : PanelBench.noTrack();
+            check(form + ": the railway says " + (first != null ? "the freight is " + String.format("%,.0f t", first.carry()) + " a month from a first station, it wants " + String.format("%,.0f t", first.wants()) : "no line is laid") + ", with a door to Rail",
+                    once("A railway for the bulk") && b.says(railSays) && words.contains("Rail ›"), words.toString());
+            check(form + ": no cost line: Freight is a business, not the city's spending", !b.says("cost the city") && !b.says("Spending"), words.toString());
             held(form);
             build(form);
             if (wide) b.frame.key(KeyCode.ESCAPE);
         }
 
-        // ...and the Ports page has no division strip.
-        b.open(I_PORTS);
-        check("ports: no division strip", !b.says("DIVISION"), b.words().toString());
-
-        // HAULAGE and RAIL with nothing built: one line and the one build button, no chart of zeros.
-        FreightView.HaulagePage haul = FreightView.of(g).haulage();
-        check("fixture: no depot stands (" + haul.depots() + "; " + Math.round(haul.legTonnes()) + " t of city leg is why Haulage is a page and not one line)", haul.depots() <= 0);
-        ham.citybuildersim.sectors.Freight rail = g.getSectors().freight();
-        check("fixture: no track laid (" + rail.trackTonnes() + ")", rail.trackTonnes() <= 0);
-        for (String division : List.of("Haulage", "Rail")) {
-            boolean haulage = "Haulage".equals(division);
-            String line = haulage ? PanelBench.noDepot() : PanelBench.noTrack();
-            for (boolean wide : new boolean[] {false, true}) {
-                String form = division + (wide ? " wide" : "");
-                b.openDivision(division);
-                if (wide) b.wide();
-                check(form + ": no " + (haulage ? "depot" : "track") + " is exactly ONE line and the one build button, no bar of zeros",
-                        once(line) && (haulage ? !b.says("room for 0 trucks") : b.pictures() == 0 || rail.getTruckBill() > 0)
-                                && !b.buildButtons().isEmpty() && b.buildButtons().stream().allMatch(PanelBench.buildFor()::equals) && (wide || b.buildButtons().size() == 1),
-                        b.words().toString() + b.buildButtons());
-                held(form);
-                if (wide) b.frame.key(KeyCode.ESCAPE);
-            }
+        // The doors: the carrier's three go to the Freight sector's pages, the trucks' and the railway's to its divisions.
+        for (String door : List.of("The month ›", "The books ›", "Investors ›", "Haulage ›", "Rail ›")) {
+            b.open(I_FREIGHT);
+            b.frame.pageButton(door);
+            List<String> crumbs = b.frame.crumbs();
+            out.println("    door " + door + " opens " + crumbs);
+            check("the door \"" + door + "\" opens the Freight sector: " + crumbs, crumbs.stream().anyMatch(c -> c.contains("Freight")) && crumbs.stream().noneMatch(c -> c.equals("Infrastructure")), crumbs.toString());
         }
 
-        // UX17: HAULAGE short is the Freight circle's verdict, amber at least; the chip and the share were amber beside a red circle.
+        // The division doors: whatever a caller asks for, the one Freight page; the Ports their own.
+        for (String division : List.of("All", "Haulage", "Rail")) {
+            b.openDivision(division);
+            check("openDivision(" + division + ") lands on the one Freight page: the lead, the bill and the dearest, no strip", b.says("to what a good costs") || b.says("No good has a cost of moving it"), b.words().toString());
+            check("...with the carrier's card, the trucks and the railway on it", once("Freight · the city's carrier") && once("The city's trucks") && once("A railway for the bulk") && !b.says("DIVISION"), b.words().toString());
+        }
+        check("open(\"The railway\") is the Freight page", "Freight".equals(b.openInfrastructure("The railway")) && once("A railway for the bulk"), b.words().toString());
+        b.openDivision("Ports");
+        check("openDivision(Ports) lands on the Ports page", once(PanelBench.noTerminal()), b.words().toString());
+
+        // UX17: the trucks short are the Freight circle's verdict, amber at least; the share and the count were amber beside a red circle.
         ham.citybuildersim.sectors.Haulage haulier = rail.haulage();
         double[] was = {haulField("need", Double.NaN), haulField("share", Double.NaN), haulField("horseShare", Double.NaN)};
         haulField("need", Math.max(was[0], 50_000));
@@ -1358,11 +1431,11 @@ public class PanelPagesCheck {
             b.frame.redraw();
             CityNeeds.Need carried = CityNeeds.freight(g);
             freightLevels.add(carried.verdictLevel());
-            b.openDivision("Haulage");
+            b.open(I_FREIGHT);
             FreightView.HaulagePage page = FreightView.of(g).haulage();
             String reach = "its trucks reach " + percent(page.share()) + " of the city leg", shortBy = String.format("%,.1f trucks short", page.shortBy());
             check("fixture: the trucks reach " + percent(share) + " of the city leg, " + shortBy, Math.abs(haulier.getShare() - share) < 1e-9 && page.shortBy() > 0);
-            check("haulage at " + percent(share) + ": the share and the trucks short are the Freight circle's colour (level " + carried.verdictLevel() + ")",
+            check("freight at " + percent(share) + ": the share and the trucks short are the Freight circle's colour (level " + carried.verdictLevel() + ")",
                     String.valueOf(b.styleOf(reach)).contains(toneOf(carried.verdictLevel())) && String.valueOf(b.styleOf(shortBy)).contains(toneOf(carried.verdictLevel())),
                     b.styleOf(reach) + " / " + b.styleOf(shortBy));
         }
@@ -1372,19 +1445,28 @@ public class PanelPagesCheck {
         haulField("horseShare", was[2]);
         b.frame.redraw();
 
-        // PORTS with no terminal: one line, no berth rows, no table, the build button.
+        // A depot stands: the trucks' line says the fleet, its room and what it carried, as FreightView.HaulagePage has them.
+        BuildingsTemplate depot = bm.getTemplateByName("Truck Depot");
+        stand(depot, 1);
+        b.open(I_FREIGHT);
+        FreightView.HaulagePage h = FreightView.of(g).haulage();
+        check("fixture: a Truck Depot stands (" + h.depots() + ")", h.depots() > 0);
+        check("freight with a depot: the trucks' line says " + String.format("%,.0f trucks, room for %,.0f · carried %,.0f t of the city leg's %,.0f t", h.trucks(), h.depotRoom(), h.carried(), h.legTonnes()),
+                b.says(String.format("%,.0f trucks, room for %,.0f · carried %,.0f t of the city leg's %,.0f t", h.trucks(), h.depotRoom(), h.carried(), h.legTonnes())) && !b.says("no truck is owned"), b.words().toString());
+
+        // PORTS with no terminal: one line, no berth rows, no ring, no flow, the build button.
         check("fixture: no sea terminal stands", FreightView.of(g).ports().berths() <= 0);
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? "ports wide" : "ports";
             b.open(I_PORTS);
             if (wide) b.wide();
-            check(form + ": no terminal is exactly ONE line and the one build button, no bars, no berth rows, no table", once(PanelBench.noTerminal()) && b.pictures() == 0
-                    && !b.says("no berth") && !b.says("Handling and dues") && !b.says("BERTHS") && !b.buildButtons().isEmpty()
+            check(form + ": no terminal is exactly ONE line and the one build button, no bars, no ring, no flow, no tiles", once(PanelBench.noTerminal()) && b.pictures() == 0
+                    && !b.says("THE MONEY AS IT FLOWS") && !b.says("ITS BERTHS") && !b.says("ROOM FOR MORE") && !b.buildButtons().isEmpty()
                     && b.buildButtons().stream().allMatch(PanelBench.buildFor()::equals) && (wide || b.buildButtons().size() == 1), b.words().toString() + b.buildButtons());
             if (wide) b.frame.key(KeyCode.ESCAPE);
         }
 
-        // A first terminal on site: its kind is listed with no berth and what is on site, nothing billed is drawn; and a month's tonnes with no berth (the last one gone) have the page.
+        // A first terminal on site: its kind is a tile with what is on site, nothing billed is drawn; and a month's tonnes with no berth (the last one gone) have the page.
         BuildingsTemplate quay = bm.getTemplateByName("Bulk Terminal");
         FollowBench.fx(() -> { bm.addStack(quay, 1, false); return null; });
         b.frame.redraw();
@@ -1394,10 +1476,12 @@ public class PanelPagesCheck {
             String form = "ports with a first terminal on site" + (wide ? " wide" : "");
             b.open(I_PORTS);
             if (wide) b.wide();
-            String on = String.format("no berth · %,.0f t more on site", site.onSite());
-            check(form + ": the kind says \"" + on + "\", the page's line says it too, and no line says every tonne goes by lorry", saying(on) == 1
-                    && b.says(String.format("%,.0f t a month on site", site.onSite())) && !b.says(PanelBench.noTerminal()), b.words().toString());
-            check(form + ": no table of what was never billed", !b.says("Handling and dues") && !b.says("The ships that called"), b.words().toString());
+            check(form + ": the ring says no berth stands and " + String.format("%,.0f t a month on site", site.onSite()) + ", and the kind's tile says " + String.format("%,.0f t on site", site.onSite()),
+                    b.says("No berth stands") && saying(String.format("No sea terminal stands yet · %,.0f t a month on site", site.onSite())) == 1
+                            && saying(String.format("%,.0f t on site", site.onSite())) == 1 && !b.says(PanelBench.noTerminal()), b.words().toString());
+            check(form + ": the four kinds are tiles, none lit, and no kind is full", b.says("General cargo") && b.says("Dry bulk") && b.says("Containers") && b.says("Liquid bulk")
+                    && !b.words().contains(PanelBench.fullWord()), b.words().toString());
+            portsWords(form, site, wide);
             held(form);
             build(form);
             if (wide) b.frame.key(KeyCode.ESCAPE);
@@ -1410,7 +1494,7 @@ public class PanelPagesCheck {
             String form = "ports with the last month's tonnes and no berth" + (wide ? " wide" : "");
             b.open(I_PORTS);
             if (wide) b.wide();
-            check(form + ": the kind's row and the table say the 5,000 t", b.words().contains(gone.label()) && saying("5,000 t handled") == 1 && b.says("Handling and dues") && !b.says(PanelBench.noTerminal()), b.words().toString());
+            check(form + ": the ring says the 5,000 t, and the page is not the no-terminal line", saying("5,000 t were handled in the month") == 1 && b.words().contains(gone.label()) && !b.says(PanelBench.noTerminal()), b.words().toString());
             held(form);
             if (wide) b.frame.key(KeyCode.ESCAPE);
         }
@@ -1428,29 +1512,53 @@ public class PanelPagesCheck {
             berthTonnes(served, room * (full ? 1.004 : 0.4));
             FreightView.PortsPage p = FreightView.of(g).ports();
             FreightView.Berth berth = p.of(served);
+            double dues = econ.getPortDues(), upkeep = econ.getPortUpkeep(), net = dues - upkeep;
             check("fixture: the " + served.label() + " berths are " + (full ? "over their room (" + Math.round(berth.tonnes()) + " t of " + Math.round(berth.capacity()) + ")" : "at 40% of it"), berth.full() == full);
             for (boolean wide : new boolean[] {false, true}) {
                 String form = (full ? "ports full" : "ports with room") + (wide ? " wide" : "");
                 b.open(I_PORTS);
                 if (wide) b.wide();
                 List<String> words = b.words();
-                String name = b.styleOf(served.label()), word = b.styleOf(PanelBench.fullWord());
-                check(form + ": the kind's name is " + (full ? "in the warning's tone and says \"" + PanelBench.fullWord() + "\"" : "calm and no berth says full"),
-                        full ? name != null && name.contains(Palette.WARN) && word != null && word.contains(Palette.WARN) && b.says("berths full")
-                                : name != null && !name.contains(Palette.WARN) && !words.contains(PanelBench.fullWord()) && !b.says("berths full"), name + " / " + word);
+                String name = b.styleOf(served.label()), word2 = b.styleOf(PanelBench.fullWord());
+                check(form + ": the kind's tile is " + (full ? "in the warning's tone and says \"" + PanelBench.fullWord() + "\"" : "calm and no berth says full"),
+                        full ? name != null && name.contains(Palette.WARN) && word2 != null && word2.contains(Palette.WARN) && b.says("berths full")
+                                : name != null && !name.contains(Palette.WARN) && !words.contains(PanelBench.fullWord()) && !b.says("berths full"), name + " / " + word2);
+                check(form + ": the tile says its berths and use, " + String.format("%,d · %s", berth.berths(), percent(berth.use())) + ", and the ring the berths' use " + percent(p.use()),
+                        words.contains(String.format("%,d · %s", berth.berths(), percent(berth.use()))) && java.util.Collections.frequency(words, percent(p.use())) >= 2, words.toString());
                 String tonnes = String.format("%,.0f t", berth.tonnes());
-                check(form + ": the tonnes, " + tonnes + ", are said in the bar's words and the table", words.stream().filter(w -> w.contains(tonnes)).count() >= 2, words.toString());
-                boolean others = false;
-                for (FreightView.Berth other : p.kinds()) if (!other.listed() && words.contains(other.kind().label())) others = true;
-                check(form + ": a kind with no berth and no tonne is not listed", !others && !b.says("no berth"), words.toString());
-                check(form + ": handling billed and dues to the city are two figures with a label each", words.contains(wide ? "handling billed" : "HANDLING BILLED")
-                        && words.contains(wide ? "dues to the city" : "DUES TO THE CITY")
-                        && words.stream().noneMatch(w -> w.toLowerCase().contains("handling billed") && w.toLowerCase().contains("dues to the city")), words.toString());
+                check(form + ": the ring says the tonnes, " + tonnes + ", against the room, " + String.format("%,.0f t", p.capacity()),
+                        saying(tonnes + " put across it this month, of the " + String.format("%,.0f t", p.capacity()) + " a month it has room for") == 1, words.toString());
+                // The money as it flows: three cells, each the model's, and the doors.
+                check(form + ": the money flows from the shippers' handling " + Money.money(p.handlingBilled()) + " to the dues " + Money.money(dues) + " to what the city keeps " + Money.signedTight(Math.abs(net), net < 0),
+                        once("THE MONEY AS IT FLOWS") && words.contains("the shippers pay Freight") && words.contains(Money.money(p.handlingBilled())) && words.contains("for handling")
+                                && words.contains("Freight pays the city") && words.contains(Money.money(dues)) && words.contains(String.format("in dues, at %.2f×", p.dial()))
+                                && words.contains("the city keeps") && words.contains(Money.signedTight(Math.abs(net), net < 0)) && words.contains("after " + Money.money(upkeep) + " upkeep")
+                                && words.stream().noneMatch(w -> w.contains("for handling") && w.contains("in dues")), words.toString());
+                check(form + ": ...with a door to Policy's port dues and to Freight's books", words.contains("Port dues ›") && words.contains("Freight's books ›"), words.toString());
+                // ROOM FOR MORE: a choice for the kind the city has, with the room one more adds, from the template's own tonnes.
+                BuildingsTemplate t = berthTemplates().get(served);
+                if (t != null) {
+                    check(form + ": ...a choice for another " + served.label() + " berth, " + String.format("%,.0f t a month", Ports.berthMonth(t)) + " more room",
+                            b.says("Another ") && b.says(String.format("%,.0f t a month more room", Ports.berthMonth(t))) && (full ? b.says("berths are full: ships wait") : b.says("not yet full")), words.toString());
+                }
+                portsWords(form, p, wide);
+                check(form + ": the cost line is ONE line: the dues " + Money.money(dues) + " less the upkeep " + Money.money(upkeep), once("What the ports cost the city")
+                        && b.says("dues " + Money.money(dues) + " paid to the city, less the ports' upkeep " + Money.money(upkeep)), words.toString());
                 held(form);
                 build(form);
                 if (wide) b.frame.key(KeyCode.ESCAPE);
             }
         }
+        // The doors of the flow: Policy's port dues, and Freight's books.
+        berthTonnes(served, room * .4);
+        for (String door : List.of("Port dues ›", "Freight's books ›")) {
+            b.open(I_PORTS);
+            b.frame.pageButton(door);
+            List<String> crumbs = b.frame.crumbs();
+            out.println("    door " + door + " opens " + crumbs);
+            check("the door \"" + door + "\" leaves Infrastructure: " + crumbs, crumbs.stream().noneMatch(c -> c.equals("Infrastructure")) && !crumbs.isEmpty(), crumbs.toString());
+        }
+        berthTonnes(served, 0);
     }
 
     /* ===== 11. People ===== */

@@ -323,7 +323,7 @@ public final class FreightView {
      * the stations leave uncarried and the tonnes it wants for it to be worth laying; null with a station standing or on site, or
      * none in its catalogue. The very figures the investors' word "no station yet" says (Freight.firstStationGap()).
      */
-    static Freight.FirstStation firstStation(Freight fr) {
+    public static Freight.FirstStation firstStation(Freight fr) {
         return fr.firstStationGap();
     }
 
@@ -532,6 +532,34 @@ public final class FreightView {
             if (m != null && (fin(m.getImported()) > 0 || fin(m.getExported()) > 0)) out.add(g);
         }
         return out;
+    }
+
+    /**
+     * The goods whose cost of moving the Freight page weighs (UX21): those the city can both buy and sell, move in its era (inPlay()) and
+     * that have an import price - the goods of its table, in the goods' order.
+     */
+    public static List<Good> movable(Game game) {
+        List<Good> out = new ArrayList<>();
+        java.util.Set<Good> inPlay = inPlay(game);
+        for (Good g : Good.values()) {
+            if (!g.traded() || !g.exportable() || !g.importable() || !inPlay.contains(g)) continue;
+            GoodsMarket m = game.getMarkets().get(g);
+            if (m != null && m.importPrice() > 0) out.add(g);
+        }
+        return out;
+    }
+
+    /** What moving a good adds to its price (UX21): the gap between what it comes in for and what it goes out for, delivered, as a share of its import price; 0 with no import price. */
+    public static double movingShare(GoodsMarket m) {
+        double imp = m.importPrice();
+        return imp > 0 ? (m.netImportPrice() - m.netExportPrice()) / imp : 0;
+    }
+
+    /** The most moving adds to any good's price (UX21): the dearest of movable(), by movingShare(); 0 with no good to weigh. The Freight page's lead says "adds up to" this. */
+    public static double dearestShare(Game game) {
+        double dearest = 0;
+        for (Good g : movable(game)) dearest = Math.max(dearest, movingShare(game.getMarkets().get(g)));
+        return dearest;
     }
 
     /** A finite figure: NaN and infinity read 0, so no page ever draws or divides by one. */
