@@ -21,10 +21,16 @@ sentence, PHB1, MTW1, PLT1 standing, and KFS1's row dropped.
   PLT1's line and SaveFileCheck is HF1's. Nothing else was red in the 36
   logs done.
 - KeptCheck on the 0.9.273 merge, run in the control worktree, draws the
-  central bank History page the same 3 of 3. Its one red so far is the
-  laptop's GC-retention fixture, red on main's laptop control too.
-- Left to do: the pick's remaining harnesses after the boot, ChartCheck on
-  the 0.9.273 merge, then mail "MA2 80 ready". The 80 waits for the
+  central bank History page the same 3 of 3. Its one red is the laptop's
+  GC-retention fixture, red on main's laptop control too.
+  - The JVM ended silently at line 9,687 of the log, in the bond pages,
+    with no summary line. Main's control ran to line 9,766 ("4 FAILED").
+    The cause is unknown; it was not ended by MA2.
+  - ChartCheck, run after it on the same tree, passed in full.
+- Left to do after the boot:
+  - KeptCheck again on the merge, whole.
+  - The pick's remaining harnesses.
+  - Then mail "MA2 80 ready". The 80 waits for the
   orchestrator's go (MED2, EDU3, LE1, HF1, DK1, CBAC1, then MA2).
 
 ## The question: why the prototype lets fabricated steel go
