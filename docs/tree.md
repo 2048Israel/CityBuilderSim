@@ -1379,7 +1379,24 @@ audits 24 default Random cities for 120 months apiece.
 
 `MoneyDatesCheck.java` (R0f; OP1): founded cities cross Canada's two gold episodes with Money the player's from the first month, a player who leaves gold staying off it, and the Bank of Canada's date passing as data; exhausted reserves remain off gold after JSON and the next month.
 
-`BankRules.java` (CBK3) owns the nine saved banking settings used by the bank,
+`LargeExposures.java` (LE1) is the commercial bank's borrowers and connected
+groups: each industry's debt to the bank owed by its four largest firms, sized
+by the Census's CR4 split by Zipf's law, and the rest of its firms, with four
+vertical groups one company controls; `grant()` is asked before a loan, an
+interim loan or the bank's bond bid, `book()` told as it enters the book, against
+`BankRules.Dial.LARGE_EXPOSURE` (off; Basel's 25% of Tier 1 its reference).
+`LargeExposureCheck.java` causes repeated tickets, a linked pair, every
+instrument and the sovereign's exemption, each door's refusal, the save and the
+audited months with the limit binding.
+
+`WholesaleFundingCheck.java` (BFW1 and BWP1) causes the bank's own wholesale
+spread widening as its capital thins, the twelve-month ladder's locked rate
+through opening, roll, new money and repayment, a market closed to an insolvent
+bank and one in resolution with the window asked for the rest, the gross pool
+conserved through each, the past-due increment on overdue window principal, the
+saves, and 120 audited months of a city carrying foreign wholesale.
+
+`BankRules.java` (CBK3) owns the saved banking settings used by the bank,
 business lender and mortgage order tests. `ui/BankRulesPane.java` draws that
 same model through Kept and Ladder on Policy and the central bank page.
 `BankRulesCheck.java` causes collateral and stable-funding limits, tighter
