@@ -6437,7 +6437,7 @@ public class KeptCheck {
             b.financesCap(true, 0);
             return null;
         }));
-        spots.add(new Spot("the central bank's Money page", fx(() -> bench.central("the central bank's Money page", "Money")), b -> null));
+        spots.add(new Spot("the central bank's Its books page", fx(() -> bench.central("the central bank's Its books page", "Its books")), b -> null));
         spots.add(new Spot("the bond market", fx(() -> bench.central("the Bank's bond market", null)), b -> null));
         List<Integer> bonds = fx(bench::bondIdsLasting);
         if (!bonds.isEmpty()) {

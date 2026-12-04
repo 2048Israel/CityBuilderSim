@@ -77,6 +77,12 @@ import java.util.List;
  *      page's column, Inflation & trust no page and its door landing on the card; the dials' verdict, the market's path, the regime as the model's (staged, then applied, as Policy's),
  *      and currency reform previewing Game.afterReform() of every figure at every factor and confirming through reformCurrency().
  *
+ *  14. THE CENTRAL BANK'S BOOKS ARE ONE PAGE, PICTURE | STATEMENT (UX22): Income, Balance sheet and Money are Its books, in the panel and wide; an old name and each figure that was a door
+ *      to one of the three lands on it at its part, and each jump chip lands on its part and lights; the Picture holds the old pages' ratios and the money's cards; the Statement draws
+ *      CentralBankStatements.income, sheet and money, every row the statement keeps drawn and found by its row id with today's figure as the view writes it, and with "lines at nothing"
+ *      open every row of each; each statement is against the comparison its model carries, headed as the model has it and equal to its rows' then; the switch keeps its choice through a
+ *      redraw. It holds what section 1 and sections 4, 5 and 10 asserted of the pages Income, Balance sheet and Money before they were one.
+ *
  * {@code -Dmoney.only=3,5} runs the named sections alone.
  */
 public class MoneyPagesCheck {
@@ -147,6 +153,7 @@ public class MoneyPagesCheck {
         if (runs(11)) overviewAndLending();
         if (runs(12)) books();
         if (runs(13)) centralOverviewAndDials();
+        if (runs(14)) centralBooks();
         if (runs(8)) {
             trade();
             found(MONTHS);
@@ -218,16 +225,17 @@ public class MoneyPagesCheck {
         check("Holdings with nothing held says so in one line, with the dial's door",
                 words.contains("It holds none of the city's paper, and has never bought any.") && words.stream().anyMatch(w -> w.startsWith("Its share of the term paper")), words.toString());
         check("...and no line of it is $0", words.stream().noneMatch("$0"::equals), words.toString());
-        // The income statement: a central bank that has earned and paid nothing.
+        // The income statement, on Its books' Statement (UX22, where the sheet and the money are statements too, so it is the income's own title that is looked for): a central bank that has earned and paid nothing.
         double[] was = cb.toSaveArray();
         Runnable back = put(cb, new double[was.length]);
-        b.open(MoneyBench.INCOME);
+        b.open(MoneyBench.STATEMENT);
         words = b.pageWords();   // under the switch: the head and the switch name "The central bank" themselves (UX22)
+        String incomeTitle = b.centralTable(0).title();
         check("fixture: it has earned and paid nothing", cb.getStruckProfit() == 0 && cb.getLossCarried() == 0 && cb.getRemittedLifetime() == 0);
-        check("an income of nothing is one line and no statement", words.contains("Nothing earned or paid yet.") && !words.contains("The central bank"), words.toString());
+        check("an income of nothing is one line and no statement", words.contains("Nothing earned or paid yet.") && !words.contains(incomeTitle), words.toString());
         change(back);
-        b.open(MoneyBench.INCOME);
-        check("...and one with a month to it is the statement", b.pageWords().contains("The central bank"), b.pageWords().toString());
+        b.open(MoneyBench.STATEMENT);
+        check("...and one with a month to it is the statement", b.pageWords().contains(incomeTitle), b.pageWords().toString());
         check("...and the dials are there all the same", lands(MoneyBench.RATE));
     }
 
@@ -612,8 +620,8 @@ public class MoneyPagesCheck {
                 if (wide) b.panel();
             }
         }
-        for (String[] old : new String[][] {{"Overview", "Overview"}, {"Policy", null}, {"Income statement", null}, {"Balance sheet", "Balance sheet"}, {"Money made", null}, {"Reserves", null},
-                {"Holdings", "Holdings"}, {"Trust", null}, {"History", "History"}, {"Its books", "Income"}}) {
+        for (String[] old : new String[][] {{"Overview", "Overview"}, {"Policy", null}, {"Income statement", null}, {"Balance sheet", "Its books"}, {"Money made", null}, {"Reserves", null},
+                {"Holdings", "Holdings"}, {"Trust", null}, {"History", "History"}, {"Its books", "Its books"}, {"Income", "Its books"}, {"Money", "Its books"}}) {
             b.openCentral(old[0]);
             String at = b.bankAt();
             check("a door to \"" + old[0] + "\" lands on a page there is" + (old[1] == null ? "" : ", its own"), KeptBench.centralPages().contains(at.substring("central/".length()))
@@ -625,7 +633,7 @@ public class MoneyPagesCheck {
             check("the " + a[0].replace("alert: ", "alerts' link to ") + " lands on " + a[1], a[1].equals(b.bankAt()), b.bankAt());
         }
         // The figures at the top of every page of the central bank are doors: the rate's is the dial's.
-        b.open("central/Balance sheet");
+        b.open(MoneyBench.BOOKS_PAGE);
         b.frame.pageButton("POLICY RATE");
         check("the rate's figure opens its dial", MoneyBench.DIALS.equals(b.bankAt()) && b.dialInView(MoneyBench.RATE), b.bankAt());
     }
@@ -670,7 +678,7 @@ public class MoneyPagesCheck {
         Runnable back = put(cb, poor);
         String red = Danger.equity(cb);
         check("fixture: the central bank owes more than it holds", cb.equity() < 0);
-        shown("an equity under nothing", "central/Balance sheet", "Equity", MoneyBench.BAD);
+        shown("an equity under nothing", MoneyBench.BOOKS_PAGE, "Equity", MoneyBench.BAD);
         shown("...and on every other page", "central/The dials", "Equity", MoneyBench.BAD);
         change(back);
         back = put(cb, rich);
@@ -850,8 +858,11 @@ public class MoneyPagesCheck {
             all.add(bench.central("the Bank's bond market", null));
             all.add(bench.bank());
             for (String p : KeptBench.bankPages()) all.add(bench.bank("the Bank's " + p, "in", p, false));
+            // The central bank's Its books is drawn in both views (UX22): a central page leaves the switch where the page before it had it, so the Picture
+            // comes right after the Bank's pages (each set to its Picture) and the Statement after the Bank's Its books as a statement.
+            all.add(bench.central("the central bank's Its books", "Its books"));
             all.add(bench.bank("the Bank's Its books as a statement", "in", "Its books", true));
-            for (String p : KeptBench.centralPages()) all.add(bench.central("the central bank's " + p, p));
+            for (String p : KeptBench.centralPages()) all.add(bench.central("the central bank's " + p + (p.equals("Its books") ? " as a statement" : ""), p));
             for (String p : KeptBench.tradePages()) all.add(bench.trade("Trade's " + p, p));
             List<Integer> partners = bench.tradePartners(1);
             if (!partners.isEmpty()) all.add(bench.tradeNation("a partner's page", partners.get(0)));
@@ -986,7 +997,7 @@ public class MoneyPagesCheck {
             // Finances' hub: its line says where Money and the bond market went, and its two doors land there.
             b.hub();
             check("Finances' hub says Money and the bond market are on the Bank now" + form, b.words().contains("Money and the bond market are on the Bank now"));
-            check("...its Money door lands on the central bank's Money page" + form, b.press("Bank › The central bank › Money") && "central/Money".equals(b.bankAt()), b.bankAt());
+            check("...its Money door lands on the central bank's Its books, at its Money part" + form, b.press("Bank › The central bank › Money") && MoneyBench.BOOKS_PAGE.equals(b.bankAt()) && MoneyBench.CB_MONEY_PART.equals(b.centralPartLit()) && b.partInView(MoneyBench.CB_MONEY_PART), b.bankAt() + " " + b.centralPartLit() + " " + b.partInView(MoneyBench.CB_MONEY_PART));
             b.hub();
             check("...and its bond market door on the bond market" + form, b.press("Bank › The bond market") && "bonds".equals(b.bankAt()), b.bankAt());
             if (wide) b.panel();
@@ -1084,7 +1095,7 @@ public class MoneyPagesCheck {
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? ", wide" : ", in the panel";
             String money = "the central bank's Money" + form;
-            b.open("central/Money");
+            b.open(MoneyBench.BOOKS_PAGE);
             if (wide) b.wide();
             check(money + ": M2 is written as the model's figure is", MoneyBench.money(g.getM2()).equals(b.figure("M2: what the public holds")), b.figure("M2: what the public holds"));
             check(money + ": M0 is written as the model's figure is", MoneyBench.money(cb.m0()).equals(b.figure("M0")), b.figure("M0"));
@@ -1792,7 +1803,7 @@ public class MoneyPagesCheck {
             check("...M0 made and destroyed are the money statement's own" + form, says(money, "Made", "Destroyed", MoneyBench.moved(t.now(CentralBankStatements.M_MADE)),
                     MoneyBench.moved(t.now(CentralBankStatements.M_DESTROYED)),
                     "Since founding: printed for the treasury " + MoneyBench.money(cb.getPrintedLifetime()) + ", remitted to it " + MoneyBench.money(cb.getRemittedLifetime()) + "."), money.toString());
-            check("...and the Money page itself stays, as a page of the central bank" + form, KeptBench.centralPages().contains("Money") && b.pages().contains("central/Money"));
+            check("...and the Money page itself stays, as the Money part of the central bank's Its books, one page of it" + form, KeptBench.centralPages().contains("Its books") && !KeptBench.centralPages().contains("Money") && b.pages().contains(MoneyBench.BOOKS_PAGE) && b.pages().contains(MoneyBench.STATEMENT));
             if (wide) b.panel();
         }
 
@@ -1893,6 +1904,180 @@ public class MoneyPagesCheck {
                 && Math.abs(g.getCash() - Game.afterReform(cash, factor)) < 1e-6 * Math.max(1, Math.abs(cash)) && b.staged("reform") == null, g.getDenomination().getUnit() + ", " + g.getCash());
         // The reform and the regime changed the city: the next section starts from another.
         found(MONTHS);
+    }
+
+    /* ===== 14. the central bank's books: one page, Picture | Statement (UX22) ===== */
+
+    /**
+     * Income, Balance sheet and Money are one page of the central bank, Its books, with the switch Picture | Statement (UX22, mockup 17 of study UX19C): an old
+     * name of the three, and each figure at the top that was a door to one, lands on Its books, and each jump chip lands on its part and lights; the Picture holds
+     * what the three pages drew over their statements (the ratios, the money's cards); the Statement draws the three CentralBankStatements tables, every row the
+     * statement keeps found by its row id with today's figure as the view writes it, and with "lines at nothing" open every row of each, each statement against the
+     * comparison its model carries, headed as the model has it and equal to its rows' then; the switch keeps its choice through the clock's redraw.
+     */
+    static void centralBooks() throws Exception {
+        out.println("--- 14: the central bank's books are one page, Picture | Statement (UX22) ---");
+        CentralBank cb = g.getCentralBank();
+        if (!b.inPanel()) b.panel();
+        List<String> pages = b.pages();
+        check("Its books is one page of the central bank, in both views, and Income, Balance sheet and Money are none", pages.contains(MoneyBench.BOOKS_PAGE) && pages.contains(MoneyBench.STATEMENT)
+                && pages.stream().noneMatch(p -> p.equals("central/Income") || p.equals("central/Balance sheet") || p.equals("central/Money")), pages.toString());
+        check("fixture: the central bank has a month behind it, so its income and its money have a last month on file", cb.knowsLastMonth(), String.valueOf(cb.knowsLastMonth()));
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            b.panel();
+            b.open(MoneyBench.BOOKS_PAGE);
+            if (wide) b.wide();
+            centralLands(wide, form);
+            centralPicture(cb, wide, form);
+            b.panel();
+            b.open(MoneyBench.STATEMENT);
+            if (wide) b.wide();
+            centralStatements(wide, form);
+        }
+        b.panel();
+        centralKept();
+        month();
+    }
+
+    /** Each old name lands on Its books, and each figure that was a door to one of the three lands on its part; each jump chip does too and lights. */
+    static void centralLands(boolean wide, String form) throws Exception {
+        String[] old = {"Income", "Balance sheet", "Money"};
+        String[] parts = {MoneyBench.CB_PROFIT_PART, MoneyBench.CB_SHEET_PART, MoneyBench.CB_MONEY_PART};
+        for (int i = 0; i < old.length; i++) {
+            b.openCentral(old[i]);
+            check("a door by the old name \"" + old[i] + "\" lands on Its books, whose part it is" + form, MoneyBench.BOOKS_PAGE.equals(b.bankAt()) && parts[i].equals(MoneyBench.cbPartOf(old[i]))
+                    && "Its books".equals(MoneyBench.cbPageOf(old[i])), b.bankAt() + " " + MoneyBench.cbPartOf(old[i]));
+        }
+        String[][] doors = {{"ITS MONTH", parts[0]}, {"EQUITY", parts[1]}, {"M0", parts[2]}};
+        for (String[] d : doors) {
+            b.open("central/Overview");
+            if (wide) b.wide();
+            boolean pressed = b.press(d[0]);   // by its start: wide, a figure's label has the door's chevron after it
+            check("the figure " + d[0] + " lands on Its books at its part, lit" + form, pressed && MoneyBench.BOOKS_PAGE.equals(b.bankAt()) && d[1].equals(b.centralPartLit()) && b.partInView(d[1]),
+                    b.bankAt() + " " + b.centralPartLit() + " " + b.partInView(d[1]));
+        }
+        b.open(MoneyBench.BOOKS_PAGE);
+        if (wide) b.wide();
+        for (int i = 0; i < parts.length; i++) {
+            String word = MoneyBench.CB_PICTURE_JUMPS.get(i);
+            check("the chip \"" + word + "\" jumps to its part and lights" + form, b.pageChip(word) && b.partInView(parts[i]) && parts[i].equals(b.centralPartLit()),
+                    parts[i] + " " + b.partInView(parts[i]) + " " + b.centralPartLit());
+        }
+    }
+
+    /** The Picture: what the three pages drew over their statements - their ratios, and the money's cards - and no statement. */
+    static void centralPicture(CentralBank cb, boolean wide, String form) throws Exception {
+        b.open(MoneyBench.BOOKS_PAGE);
+        if (wide) b.wide();
+        List<String> words = b.words();
+        check("the Picture is on show, with its jump chips and its three parts, and no statement row" + form, !b.statementView() && words.containsAll(MoneyBench.CB_PICTURE_JUMPS)
+                && words.contains("ITS PROFIT") && words.contains("ITS SHEET") && words.contains("MONEY MADE AND DESTROYED") && b.rowIds().isEmpty(), words.toString());
+        // The ratios are the old pages' own; in the panel a ratio of nothing is left out, as it was.
+        Object[][] ratios = {{"Return on its assets", cb.getStruckProfit()}, {"Equity, of its assets", cb.equity()}, {"Made, of the M0 it opened with", cb.getIssued()},
+            {"Destroyed, of the M0 it opened with", cb.getRetired()}, {"M0 moved by", cb.getM0Moved()}, {"Reserves, of M0", cb.getReserves()}};
+        String missing = "";
+        for (Object[] r : ratios) {
+            boolean there = wide || !Money.nothing((double) r[1]);
+            if (there != words.contains((String) r[0])) missing += (missing.isEmpty() ? "" : "; ") + r[0] + (there ? " is not drawn" : " is drawn of nothing");
+        }
+        check("the old pages' ratios are on the Picture, each of what the model holds" + form, missing.isEmpty(), missing);
+        check("the money's cards are on the Picture: M0 in its parts, M2 against M0, what the public holds, since founding" + form, words.contains("M0 IN ITS PARTS") && words.contains("M2 AGAINST M0")
+                && words.contains("WHAT THE PUBLIC HOLDS - M2") && words.contains("SINCE FOUNDING"), words.toString());
+        check("...with M2 and M0 as the model has them" + form, MoneyBench.money(g.getM2()).equals(b.figure("M2: what the public holds")) && MoneyBench.money(cb.m0()).equals(b.figure("M0")),
+                b.figure("M2: what the public holds") + " " + b.figure("M0"));
+    }
+
+    /** The Statement: the three statements, each row the statement keeps drawn with today's figure, each against its comparison, and the lines at nothing. */
+    static void centralStatements(boolean wide, String form) throws Exception {
+        b.open(MoneyBench.STATEMENT);
+        if (wide) b.wide();
+        List<String> said = b.words();
+        check("the Statement is on show, with the statements' own jump chips" + form, b.statementView() && said.containsAll(MoneyBench.CB_STATEMENT_JUMPS), said.toString());
+        // Each statement always draws the one comparison its model carries: last month's income, a year ago's sheet, last month's money.
+        List<String> heads = new ArrayList<>();
+        for (int i = 0; i + 1 < said.size(); i++) {
+            if (said.get(i).equals("this month") && (said.get(i + 1).equals(MoneyBench.LAST_MONTH) || said.get(i + 1).equals(MoneyBench.A_YEAR_AGO))) heads.add(said.get(i + 1));
+        }
+        check("the comparison columns are headed \"" + MoneyBench.LAST_MONTH + "\" for the income, \"" + MoneyBench.A_YEAR_AGO + "\" for the sheet and \"" + MoneyBench.LAST_MONTH
+                + "\" for the money, in that order" + form, heads.equals(List.of(MoneyBench.LAST_MONTH, MoneyBench.A_YEAR_AGO, MoneyBench.LAST_MONTH)), heads + " " + said);
+        check("...each with its change where the page has the toolbar's, wide, and not in the panel" + form, said.contains("change") == wide, said.toString());
+        String[] names = {"the income statement against last month", "the sheet against a year ago", "the money made and destroyed against last month"};
+        List<String> drawn = b.rowIds();
+        for (int which = 0; which < 3; which++) {
+            SectorStatements.Table t = b.centralTable(which);
+            String what = names[which] + form;
+            List<String> kept = b.centralRows(which, false), every = b.centralRows(which, true);
+            check("fixture: " + what + " keeps rows, and leaves some at nothing off", !kept.isEmpty() && kept.size() < every.size(), kept.size() + " of " + every.size());
+            check(what + ": every row the statement keeps is drawn, found by its id", drawn.containsAll(kept), missing(kept, drawn));
+            check("...and no row it leaves at nothing is" + form, every.stream().filter(id -> !kept.contains(id)).noneMatch(drawn::contains), String.valueOf(drawn));
+            int wrong = 0, wrongThen = 0, wrongChange = 0;
+            String first = "", firstThen = "", firstChange = "";
+            for (String id : kept) {
+                SectorStatements.Row r = t.row(id);
+                List<String> row = b.rowWords(id);
+                int at = row.indexOf(r.label());
+                if (r.kind() == SectorStatements.Kind.HEAD) continue;
+                String now = MoneyBench.figure(t, r.now());
+                if (!(at >= 0 && at + 1 < row.size() && row.get(at + 1).equals(now))) { wrong++; first = id + " " + row + " now " + now; }
+                // The comparison column, always there: the row's then as the view writes it (not known reads as the view's dash).
+                double then = t.thenKnown() ? r.then() : Double.NaN;
+                String thenSaid = MoneyBench.figure(t, then);
+                if (!(at >= 0 && at + 2 < row.size() && row.get(at + 2).equals(thenSaid))) { wrongThen++; firstThen = id + " " + row + " then " + thenSaid; }
+                if (wide && Double.isFinite(then) && Double.isFinite(r.now())) {
+                    String move = MoneyBench.figure(t, r.now() - then);
+                    if (!(at >= 0 && at + 3 < row.size() && row.get(at + 3).equals(move))) { wrongChange++; firstChange = id + " " + row + " change " + move; }
+                }
+            }
+            check("...each with today's figure as the view writes it: " + what, wrong == 0, wrong + " wrong, " + first);
+            check("...and its comparison column equal to the row's then as the view writes it: " + what, wrongThen == 0, wrongThen + " wrong, " + firstThen);
+            if (wide) check("...and its change, now less then: " + what, wrongChange == 0, wrongChange + " wrong, " + firstChange);
+        }
+        // The lines at nothing: closed they are off, open every row of the three tables is drawn, and dimmed where it is at nothing.
+        check("the lines at nothing are closed by default" + form, MoneyBench.CB_NILS.stream().noneMatch(k -> openNil(k)));
+        check("the three folds are pressed" + form, b.pressButton("lines at nothing", 0) && b.pressButton("lines at nothing", 1) && b.pressButton("lines at nothing", 2)
+                && MoneyBench.CB_NILS.stream().allMatch(k -> openNil(k)));
+        List<String> all = b.rowIds();
+        for (int which = 0; which < 3; which++) {
+            List<String> every = b.centralRows(which, true), kept = b.centralRows(which, false);
+            String what = names[which] + form;
+            check("with lines at nothing open, every row of " + what + " is drawn, found by its id", all.containsAll(every), missing(every, all));
+            String badDim = "";
+            for (String id : every) {
+                List<String> row = b.rowWords(id);
+                boolean left = !kept.contains(id);
+                if (row.isEmpty() || !row.get(0).equals(left ? String.valueOf(MoneyBench.AT_NOTHING) : "1.0")) badDim += (badDim.isEmpty() ? "" : "; ") + id + (left ? " left " : " kept ") + row;
+            }
+            check("...the ones it leaves off are dimmed, and the others are not: " + what, badDim.isEmpty(), badDim);
+        }
+        check("pressed again they close, and the rows at nothing go" + form, b.pressButton("lines at nothing", 0) && b.pressButton("lines at nothing", 1) && b.pressButton("lines at nothing", 2)
+                && MoneyBench.CB_NILS.stream().noneMatch(k -> openNil(k)) && b.rowIds().size() < all.size(), b.rowIds().size() + " against " + all.size());
+    }
+
+    /** Whether one of the central bank's statements' "lines at nothing" is open. */
+    static boolean openNil(String key) {
+        try {
+            return b.centralNilOpen(key);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** The switch and the jump chips keep their choice through the clock's redraw, and a switch back draws the Picture again. */
+    static void centralKept() throws Exception {
+        b.open(MoneyBench.BOOKS_PAGE);
+        check("fixture: the switch is on the Picture", !b.statementView());
+        b.pickView(true);
+        check("the switch is pressed: the Statement", b.statementView() && MoneyBench.BOOKS_PAGE.equals(b.bankAt()) && !b.rowIds().isEmpty());
+        b.pressButton("lines at nothing", 0);
+        month();
+        check("a month's redraw keeps the switch on the Statement and the fold open", b.statementView() && b.centralNilOpen(MoneyBench.CB_NILS.get(0)) && MoneyBench.BOOKS_PAGE.equals(b.bankAt()),
+                b.statementView() + " " + b.centralNilOpen(MoneyBench.CB_NILS.get(0)));
+        b.pickView(false);
+        check("...and pressing Picture draws the Picture again", !b.statementView() && b.rowIds().isEmpty() && b.words().contains("ITS PROFIT"));
+        b.pageChip("The sheet");
+        month();
+        check("a month's redraw keeps the part last jumped to lit", MoneyBench.CB_SHEET_PART.equals(b.centralPartLit()));
     }
 
     /* ===== 9. what the bank lent on the families' homes (HO1) ===== */

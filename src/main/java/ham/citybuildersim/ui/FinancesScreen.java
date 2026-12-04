@@ -1408,7 +1408,7 @@ final class FinancesScreen {
         words.setStyle(Palette.words(Palette.SIZE_LABEL + 1, Palette.TEXT_MUTED));
         words.setMinWidth(Region.USE_PREF_SIZE);
         line.getChildren().addAll(words,
-                Kept.scope("money", () -> doorPill("Bank › The central bank › Money", Icons.BANKNOTE, Palette.ACCENT, () -> ui.bankScreen.openCentral(CentralBankScreen.MONEY))),
+                Kept.scope("money", () -> doorPill("Bank › The central bank › Money", Icons.BANKNOTE, Palette.ACCENT, () -> ui.bankScreen.central.openBooks(CentralBankScreen.MONEY_PART))),
                 Kept.scope("bonds", () -> doorPill("Bank › The bond market", Icons.CANDLES, Palette.ACCENT, ui.bankScreen::openBonds)));
         return line;
     }

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -76,8 +77,8 @@ final class CentralBankScreen {
        door to its dials; the pages as chips, Overview first; its six figures.
        ===================================================================== */
 
-    /** The pages, one by one: the three of its books are INCOME, SHEET and MONEY. */
-    static final String OVERVIEW = "Overview", DIALS = "The dials",
+    /** The pages, one by one; INCOME, SHEET and MONEY are the old pages of its books, which are parts of BOOKS now (UX22) and still names a door opens. */
+    static final String OVERVIEW = "Overview", DIALS = "The dials", BOOKS = "Its books",
             INCOME = "Income", SHEET = "Balance sheet", MONEY = "Money", HOLDINGS = "Holdings", HISTORY = "History";
 
     /**
@@ -90,11 +91,24 @@ final class CentralBankScreen {
     static final String OVERVIEW_DOCK = "central-overview";
 
     /** Every page, in the strip's order: the Overview first. */
-    static final String[] PAGES = {OVERVIEW, DIALS, INCOME, SHEET, MONEY, HOLDINGS, HISTORY};
+    static final String[] PAGES = {OVERVIEW, DIALS, BOOKS, HOLDINGS, HISTORY};
 
-    /** The books' chip, and the three pages behind it, which are its tabs. */
-    static final String BOOKS = "Its books";
-    static final String[] BOOK_PAGES = {INCOME, SHEET, MONEY};
+    /*
+     * Its books (UX22, mockup 17) is one page, Picture | Statement, each of its three parts - what it earned, what it holds and owes, the money
+     * it made and destroyed - a place a jump chip, and an old name of the three pages, lands on.
+     */
+
+    /** The scroll targets of Its books' three parts, in the page's order. */
+    static final String PROFIT_PART = "#books-profit", SHEET_PART = "#books-sheet", MONEY_PART = "#books-money";
+    static final String[] PARTS = {PROFIT_PART, SHEET_PART, MONEY_PART};
+
+    /** The jump chips' words over the Picture and over the Statement (mockup 17: "Profit or loss", "Financial position", "Money"), and each one's icon. */
+    static final String[] PICTURE_JUMPS = {"Profit", "The sheet", MONEY};
+    static final String[] STATEMENT_JUMPS = {"Profit or loss", "Financial position", MONEY};
+    static final String[] JUMP_ICONS = {Icons.COIN, Icons.FINANCES, Icons.BANKNOTE};
+
+    /** The keys of the three statements' "lines at nothing", in the screen's open set: closed until the player opens them, kept through a redraw. */
+    static final String NIL_INCOME = "cbooks:nil:income", NIL_SHEET = "cbooks:nil:sheet", NIL_MONEY = "cbooks:nil:money";
 
     /** Each page's (i), in PAGES' order. */
     static final String[] PAGE_INFO = {
@@ -104,13 +118,11 @@ final class CentralBankScreen {
         "Every dial it sets, one control each: the policy rate with its rule and the market's path, the target, how the currency is set "
                 + "and a reform of it. The policy rate and the currency are proposed and then applied, and the rest apply at once. What each "
                 + "does is drawn under it before it is set.",
-        "Its profit or loss for the month, line by line - the interest and gains it earned, the interest it paid on "
-                + "reserves, and what the month's strike did with the profit - this month against last.",
-        "What it owns, what it owes - M0, every dollar it has made and not taken back - and its equity, as the month "
-                + "closed against a year ago.",
-        "Every dollar it made and every dollar it took back in the month, from M0 as the month opened to M0 as it closed; M0 in "
-                + "its parts against M2, what the public holds; the vault and the gold when it has any; and what it has made and "
-                + "destroyed since founding.",
+        "Its books on one page, as a picture or as statements. Its profit or loss for the month - the interest and gains it earned, the interest it "
+                + "paid on reserves, and what the month's strike did with the profit - against last month; what it owns and owes - M0, every dollar it has "
+                + "made and not taken back - and its equity, as the month closed against a year ago; and every dollar it made and every dollar it took "
+                + "back in the month, from M0 as the month opened to M0 as it closed, with M0 in its parts against M2, what the public holds, the vault and "
+                + "the gold when it has any, and what it has made and destroyed since founding.",
         "The city's paper it holds, by when each piece matures, at face and at market; what it bought and sold, and what its "
                 + "holdings take off the long rates.",
         "Its money, its reserves, what it advanced the treasury and remitted to it, the policy rate, what people expected and "
@@ -123,23 +135,34 @@ final class CentralBankScreen {
     /** What the player has opened on a statement - a line's note - by key, so a redraw on the clock leaves it open (BankScreen.openLines'). */
     final Set<String> openLines = new HashSet<>();
 
+    /** The part of Its books last landed on (UX22): the jump chip that is lit, kept through a redraw. */
+    String booksPart = PROFIT_PART;
+
     /** A page's (i) by its name. */
     static String pageInfo(String page) {
         for (int i = 0; i < PAGES.length; i++) if (PAGES[i].equals(page)) return PAGE_INFO[i];
         return PAGE_INFO[0];
     }
 
-    /** Whether a page is one of its books. */
-    static boolean isBook(String page) {
-        for (String b : BOOK_PAGES) if (b.equals(page)) return true;
-        return false;
-    }
+    /** Whether a page is its books: the one page that has the switch Picture | Statement. */
+    static boolean isBook(String page) { return BOOKS.equals(page); }
 
-    /** The page a chip or a door's name opens: itself, the first of the books for their chip, the Overview for a name there is none of. */
+    /** The page a chip or a door's name opens: itself, Its books for the three pages it was (Income, Balance sheet, Money), the Overview for a name there is none of. */
     static String pageNamed(String name) {
-        if (BOOKS.equals(name)) return INCOME;
+        if (partOf(name) != null) return BOOKS;
         for (String p : PAGES) if (p.equals(name)) return p;
         return OVERVIEW;
+    }
+
+    /** The part of Its books an old page's name lands on, or null for a name that is not one of the three. */
+    static String partOf(String name) {
+        return INCOME.equals(name) ? PROFIT_PART : SHEET.equals(name) ? SHEET_PART : MONEY.equals(name) ? MONEY_PART : null;
+    }
+
+    /** Its books at one of its parts, as a door or a jump chip lands there: the chip lit, the part scrolled to (the first at the page's top). */
+    void openBooks(String part) {
+        booksPart = part;
+        bank.openCentral(BOOKS, PROFIT_PART.equals(part) ? null : part);
     }
 
     /** Whether it holds, or has ever traded, the city's paper: Holdings is a chip only then. */
@@ -188,14 +211,21 @@ final class CentralBankScreen {
     /** The chips, the one of the page open lit; without their icons in the panel, where they are one row. */
     Node strip() {
         List<String> names = chips();
-        if (ui.narrowNow()) return chipStrip(names.toArray(new String[0]), null, isBook(page) ? BOOKS : page, Palette.SIZE_LABEL, bank::openCentral);
+        if (ui.narrowNow()) return chipStrip(names.toArray(new String[0]), null, page, Palette.SIZE_LABEL, bank::openCentral);
         String[] icons = new String[names.size()];
         for (int i = 0; i < icons.length; i++) icons[i] = iconOf(names.get(i));
-        return chipStrip(names.toArray(new String[0]), icons, isBook(page) ? BOOKS : page, Palette.SIZE_LABEL, bank::openCentral);
+        // Wide, the switch Picture | Statement is at the strip's right end as the commercial bank's is (BankScreen); in the panel it is the tabs under the chips (bookTabs()).
+        return StatementView.stripWithSwitch(chipStrip(names.toArray(new String[0]), icons, page, Palette.SIZE_LABEL, bank::openCentral),
+                StatementView.PICTURE, isBook(page) ? ui.sectorScreen.statementView : null, bank::pickView);
     }
 
-    /** The books' three pages as tabs; null on any other page. */
-    Node bookTabs() { return isBook(page) ? Kept.scope("books", () -> PanelPieces.tabs(BOOK_PAGES, page, bank::openCentral)) : null; }
+    /** In the panel, the switch of Its books as tabs under the chips (as the commercial bank's are); null wide and on any other page. */
+    Node bookTabs() {
+        if (!isBook(page) || !ui.narrowNow()) return null;
+        return Kept.scope("books", () -> PanelPieces.tabs(new String[] {StatementView.PICTURE, StatementView.STATEMENT},
+                ui.sectorScreen.statementView ? StatementView.STATEMENT : StatementView.PICTURE,
+                name -> bank.pickView(StatementView.STATEMENT.equals(name))));
+    }
 
     /** Its six figures, each a door to the page that takes it apart, at the top of every page: the ones in danger in the danger's colour. */
     List<PanelPieces.Figure> figures() {
@@ -210,11 +240,11 @@ final class CentralBankScreen {
         String holds = market.isTied() ? "tied to " + PolicyScreen.tieOwner(ui.game.getForeignAccounts()) : market.isAutopilot() ? "the rule holds it" : "you hold it";
         return List.of(
                 PanelPieces.Figure.of("M0", m(cb.m0()), Danger.NONE, mv(cb.getM0Moved()) + " this month")
-                        .to("Every dollar it has made and not taken back.", () -> bank.openCentral(MONEY)),
+                        .to("Every dollar it has made and not taken back.", () -> openBooks(MONEY_PART)),
                 PanelPieces.Figure.of("Equity", m(cb.equity()), Danger.equity(cb), assets > 0 ? share1(cb.equity() / assets) + " of what it holds" : "it holds nothing")
-                        .to("What it holds, less the money it has made and not taken back.", () -> bank.openCentral(SHEET)),
+                        .to("What it holds, less the money it has made and not taken back.", () -> openBooks(SHEET_PART)),
                 PanelPieces.Figure.of("Its month", m(profit), Danger.centralProfit(profit), month)
-                        .to("What it earned less what it paid this month; a profit goes to the treasury once a loss carried is made good.", () -> bank.openCentral(INCOME)),
+                        .to("What it earned less what it paid this month; a profit goes to the treasury once a loss carried is made good.", () -> openBooks(PROFIT_PART)),
                 PanelPieces.Figure.of("Policy rate", pct2(market.getPolicyRate()), Danger.NONE, holds)
                         .to("The rate it sets.", () -> bank.openCentral(DIALS, CentralDials.RATE)),
                 PanelPieces.Figure.of("Inflation", known ? ratePct(px.inflation()) : "—", Danger.inflation(px, target), "aims at " + DebtManager.targetWords(target))
@@ -246,9 +276,7 @@ final class CentralBankScreen {
         boolean narrow = ui.narrowNow();
         switch (page) {
             case DIALS     -> dials.page(p, narrow);
-            case INCOME    -> incomePage(p);
-            case SHEET     -> sheetPage(p);
-            case MONEY     -> moneyPage(p, narrow);
+            case BOOKS     -> booksPage(p, narrow);
             case HOLDINGS  -> holdingsPage(p, narrow);
             case HISTORY   -> historyPage(p, narrow);
             default        -> overviewPage(p, narrow);
@@ -501,11 +529,11 @@ final class CentralBankScreen {
                                 + "M0 is every dollar the central bank has made and not taken back; a central bank is not closed by owing more than it holds - it makes "
                                 + "the money it owes - but what is missing is money it can never take back.", equity),
                 Kept.scope("holds", () -> doorLine(Icons.BANK, "It holds", holds.isEmpty() ? "nothing yet" : String.join(" · ", holds), m(assets), null,
-                        () -> bank.openCentral(SHEET))),
+                        () -> openBooks(SHEET_PART))),
                 Kept.scope("owes", () -> doorLine(Icons.BANKNOTE, "It owes: M0", owes.isEmpty() ? "nothing yet" : String.join(" · ", owes), m(cb.m0()), null,
-                        () -> bank.openCentral(MONEY))),
+                        () -> openBooks(MONEY_PART))),
                 Kept.scope("month", () -> doorLine(Icons.COIN, "Its month", month.isEmpty() ? "nothing earned or paid" : String.join(" · ", month), mv(profit),
-                        Danger.centralProfit(profit), () -> bank.openCentral(INCOME))));
+                        Danger.centralProfit(profit), () -> openBooks(PROFIT_PART))));
     }
 
     /** WHAT IT SETS: six cells, each the dial's setting and a word, opening The dials at that dial; what it lends the city sits against its ceiling (Danger.advances). */
@@ -587,21 +615,30 @@ final class CentralBankScreen {
                 Kept.scope("destroyed", () -> cardLine("Destroyed", mv(t.now(CentralBankStatements.M_DESTROYED)), null)),
                 muted("Since founding: printed for the treasury " + m(cb.getPrintedLifetime()) + ", remitted to it " + m(cb.getRemittedLifetime()) + "."));
         return PanelPieces.dockCard(Icons.BANKNOTE, Palette.MONEY, "MONEY",
-                Kept.scope("door", () -> door("Its money, in full", Palette.ACCENT, () -> bank.openCentral(MONEY))), docked, figures, held, made);
+                Kept.scope("door", () -> door("Its money, in full", Palette.ACCENT, () -> openBooks(MONEY_PART))), docked, figures, held, made);
     }
 
     /* =====================================================================
-       ITS STATEMENTS (CBK1, 2026-11-26)
+       ITS BOOKS (CBK1, 2026-11-26; one page, Picture | Statement, UX22:
+       mockup 17 of study UX19C)
 
-       The income statement, the balance sheet and the money made and
-       destroyed, each a CentralBankStatements table drawn as the commercial
-       bank's are (BankScreen.statementBlock(), UX22): the card of the
-       statement with its toolbar, the ratios beside it, and a caption where
-       a column is not yet known. Each bottom line is the bank's own figure;
-       CentralBankStatementCheck holds the sums. A statement with nothing on
-       it, this month or last, is one line (UX12).
+       Income, Balance sheet and Money were three pages; they are the three
+       parts of one page now, each a place a jump chip, and the old name of the
+       page, lands on. The switch (a field of the sector screens', one choice
+       with theirs) names the view. The Statement is the three
+       CentralBankStatements tables as the commercial bank's are drawn
+       (BankScreen.statementBlock(), UX22): the card of the statement with its
+       toolbar, every line, subtotal and total of today's, each statement
+       against the comparison its model carries - the income against last
+       month, the sheet against a year ago, the money made and destroyed
+       against last month - and the change, in Wide the share; lines at nothing
+       are left off as StatementView.nil() leaves them and shown dimmed behind
+       the statement's "lines at nothing". Its ratios are beside it. The Picture
+       is what each of the three pages drew over its statement: the ratios of
+       each, and the money's cards. Each bottom line is the bank's own figure;
+       CentralBankStatementCheck holds the sums. A statement with nothing on it,
+       this month or last, is one line (UX12), in either view.
        ===================================================================== */
-
     /** Whether a statement's row has something on it, in either column. */
     private static boolean either(SectorStatements.Table t, String row) {
         SectorStatements.Row r = t.row(row);
@@ -613,66 +650,193 @@ final class CentralBankScreen {
         return either(t, CentralBankStatements.I_INCOME) || either(t, CentralBankStatements.I_EXPENSE) || either(t, CentralBankStatements.I_PROFIT);
     }
 
-    /** The income statement, formal, this month against last, its ratios beside it; one line with nothing earned or paid. */
-    private void incomePage(VBox p) {
-        CentralBank cb = ui.game.getCentralBank();
-        SectorStatements.Table t = CentralBankStatements.income(cb, ui.game.getForeignAccounts().getVaultInterest());
-        if (!earnsOrPays(t)) {
-            boolean ever = something(cb.getLossCarried()) || something(cb.getRemittedLifetime()) || something(cb.getRemittanceDue());
-            List<Node> rows = new ArrayList<>();
-            money(rows, "A loss still carried, made good from profit first", cb.getLossCarried(), Palette.WARN);
-            money(rows, "The vault's interest, which stays in the vault", t.now(CentralBankStatements.I_VAULT_INTEREST), null);
-            money(rows, "Remitted to the treasury since founding", cb.getRemittedLifetime(), null);
-            p.getChildren().add(Kept.scope("nothing", () -> {
-                VBox c = folded(ever ? "Nothing earned or paid, this month or last." : "Nothing earned or paid yet.", null, null);
-                if (!rows.isEmpty()) c.getChildren().add(Kept.scope("rows", () -> card(rows.toArray(new Node[0]))));
-                return c;
-            }));
-            return;
-        }
-        p.getChildren().add(statement(t, "cb:income", "this month", "last month", "of income",
-                t.now(CentralBankStatements.I_INCOME), t.row(CentralBankStatements.I_INCOME).then(),
-                "For the month of " + CityCalendar.format(ui.game.getMonth()), CentralBankScreen::incomeSaid,
-                incomeRatios(cb, t)));
-        if (!cb.knowsLastMonth()) {
-            p.getChildren().add(Kept.scope("last month caption", () -> SectorScreen.caption("Last month is kept from the "
-                    + "second month the central bank has filed, so it reads — until then.", Palette.TEXT_MUTED)));
-        }
-    }
-
-    /** The balance sheet, formal, this month against a year ago, its ratios beside it; one line while it holds and owes nothing. */
-    private void sheetPage(VBox p) {
+    /**
+     * Its books, in the view the switch names (UX22, mockup 17): the jump chips, then the three parts, each the Picture's or the Statement's. The part
+     * is a Kept scope keyed by the view it draws, so the one view never hands its node to the other's, and the jump chips and the old names of the three
+     * pages land on the part's node.
+     */
+    private void booksPage(VBox p, boolean narrow) {
         CentralBank cb = ui.game.getCentralBank();
         DebtManager ledger = ui.game.getDebtManager();
-        SectorStatements.Table t = CentralBankStatements.sheet(cb, ledger.centralBankMarketValue(), ledger.centralBankMarkGain());
-        if (!either(t, CentralBankStatements.S_ASSETS) && !either(t, CentralBankStatements.S_LIABILITIES)) {
-            p.getChildren().add(Kept.scope("nothing", () -> folded("It holds nothing and owes nothing.", null, null)));
-            return;
-        }
-        p.getChildren().add(statement(t, "cb:sheet", "this month", "a year ago", "of assets",
-                t.now(CentralBankStatements.S_ASSETS), t.row(CentralBankStatements.S_ASSETS).then(),
-                "As " + CityCalendar.format(ui.game.getMonth()) + " closed", CentralBankScreen::sheetSaid,
-                sheetRatios(cb, ledger)));
-        if (!cb.knowsYearAgo()) {
-            p.getChildren().add(Kept.scope("year caption", () -> SectorScreen.caption("A year ago is kept from the first month "
-                    + "played in this build, so it reads — until the city has lived a year of them.", Palette.TEXT_MUTED)));
-        }
+        boolean statement = ui.sectorScreen.statementView;
+        p.getChildren().add(Kept.scope("jump", this::jumpRow));
+        VBox profit = Kept.scope(statement ? "statement:profit" : "picture:profit", () -> statement ? profitStatement(cb) : profitPicture(cb));
+        VBox sheet = Kept.scope(statement ? "statement:sheet" : "picture:sheet", () -> statement ? sheetStatement(cb, ledger) : sheetPicture(cb, ledger));
+        VBox money = Kept.scope(statement ? "statement:money" : "picture:money", () -> statement ? moneyStatement(cb) : moneyPicture(cb, ledger, narrow));
+        bank.target(PROFIT_PART, profit);
+        bank.target(SHEET_PART, sheet);
+        bank.target(MONEY_PART, money);
+        p.getChildren().addAll(profit, sheet, money);
     }
 
-    /** A statement as BankScreen draws its own: the title block, the toolbar and the table in a card, the ratios beside it. */
-    private Node statement(SectorStatements.Table t, String key, String nowWord, String thenWord, String shareWord,
-                           double base, double baseThen, String period, java.util.function.Function<String, String> info,
-                           Node ratios) {
+    /** The chips that jump to each part - Profit, The sheet, Money (Profit or loss and Financial position over the Statement) - the one last landed on lit. */
+    private VBox jumpRow() {
+        String[] words = ui.sectorScreen.statementView ? STATEMENT_JUMPS : PICTURE_JUMPS;
+        int lit = java.util.Arrays.asList(PARTS).indexOf(booksPart);
+        return Kept.column(Palette.GAP_TIGHT, chipStrip(words, JUMP_ICONS, words[Math.max(0, lit)], Palette.SIZE_LABEL,
+                name -> openBooks(PARTS[java.util.Arrays.asList(words).indexOf(name)])));
+    }
+
+    /** The income statement as its page passes it: what it earned and paid, the vault's interest beside it. */
+    private SectorStatements.Table incomeTable(CentralBank cb) {
+        return CentralBankStatements.income(cb, ui.game.getForeignAccounts().getVaultInterest());
+    }
+
+    /** The balance sheet as its page passes it: the paper at the market's price, and the mark between that and face. */
+    private SectorStatements.Table sheetTable(CentralBank cb, DebtManager ledger) {
+        return CentralBankStatements.sheet(cb, ledger.centralBankMarketValue(), ledger.centralBankMarkGain());
+    }
+
+    /** Whether it holds something or owes something, this month or a year ago: with neither its sheet is a line of words. */
+    private static boolean holdsOrOwes(SectorStatements.Table t) {
+        return either(t, CentralBankStatements.S_ASSETS) || either(t, CentralBankStatements.S_LIABILITIES);
+    }
+
+    /** Whether it made or destroyed any money, this month or last: with none its money is a line of words. */
+    private static boolean madeOrDestroyed(SectorStatements.Table t) {
+        return either(t, CentralBankStatements.M_MADE) || either(t, CentralBankStatements.M_DESTROYED) || either(t, CentralBankStatements.M_REST);
+    }
+
+    /** What the income statement is when nothing was earned or paid: one line, and the few figures there still are (a loss carried, the vault's interest, what it remitted). */
+    private VBox nothingEarned(CentralBank cb, SectorStatements.Table t) {
+        boolean ever = something(cb.getLossCarried()) || something(cb.getRemittedLifetime()) || something(cb.getRemittanceDue());
+        List<Node> rows = new ArrayList<>();
+        money(rows, "A loss still carried, made good from profit first", cb.getLossCarried(), Palette.WARN);
+        money(rows, "The vault's interest, which stays in the vault", t.now(CentralBankStatements.I_VAULT_INTEREST), null);
+        money(rows, "Remitted to the treasury since founding", cb.getRemittedLifetime(), null);
+        VBox c = folded(ever ? "Nothing earned or paid, this month or last." : "Nothing earned or paid yet.", null, null);
+        if (!rows.isEmpty()) c.getChildren().add(Kept.scope("rows", () -> card(rows.toArray(new Node[0]))));
+        return c;
+    }
+
+    /* ----- the Picture: what each of the three pages drew over its statement ----- */
+
+    /** Its profit, the Picture's first part: its ratios; one line with nothing earned or paid. */
+    private VBox profitPicture(CentralBank cb) {
+        SectorStatements.Table t = incomeTable(cb);
+        VBox part = Kept.column(Palette.GAP, cardHead(Icons.COIN, Palette.MONEY, "ITS PROFIT",
+                "What it earned and paid this month, read as ratios; the statement of it is under Statement.", null));
+        if (!earnsOrPays(t)) part.getChildren().add(Kept.scope("nothing", () -> nothingEarned(cb, t)));
+        else part.getChildren().add(Kept.scope("ratios", () -> incomeRatios(cb, t)));
+        return part;
+    }
+
+    /** Its sheet, the Picture's second part: its ratios; one line while it holds and owes nothing. */
+    private VBox sheetPicture(CentralBank cb, DebtManager ledger) {
+        VBox part = Kept.column(Palette.GAP, cardHead(Icons.FINANCES, Palette.MONEY, "ITS SHEET",
+                "What it holds and owes as the month closed, read as ratios; the statement of it is under Statement.", null));
+        if (!holdsOrOwes(sheetTable(cb, ledger))) part.getChildren().add(Kept.scope("nothing", () -> folded("It holds nothing and owes nothing.", null, null)));
+        else part.getChildren().add(Kept.scope("ratios", () -> sheetRatios(cb, ledger)));
+        return part;
+    }
+
+    /** Its money, the Picture's third part: its ratios, then the cards - M0 in its parts, M2 against M0, what the public holds, M2 and M0 as a chart, the vault's and the gold's once they have something, and since founding. */
+    private VBox moneyPicture(CentralBank cb, DebtManager ledger, boolean narrow) {
+        VBox part = Kept.column(Palette.GAP, cardHead(Icons.BANKNOTE, Palette.MONEY, "MONEY MADE AND DESTROYED",
+                "What it made and took back this month, read as ratios, and where M0 stands; the statement of it is under Statement.", null));
+        if (!madeOrDestroyed(CentralBankStatements.money(cb))) {
+            part.getChildren().add(Kept.scope("nothing", () -> folded("No money made or destroyed, this month or last.", null, null)));
+        } else {
+            part.getChildren().add(Kept.scope("ratios", () -> moneyRatios(cb)));
+        }
+        List<VBox> cards = new ArrayList<>();
+        cards.add(Kept.scope("parts", () -> partsCard(cb)));
+        cards.add(Kept.scope("m2", () -> againstM2Card(cb)));
+        cards.add(Kept.scope("public", () -> publicCard(cb)));
+        // Finances' Money page had M2 and M0 as a chart (UX22: it is drawn here, as History's is); a city too young to have a history draws none.
+        if (hasHistory()) {
+            HistorySave h = ui.game.getHistorySave();
+            chart(cards, "m2 chart", "M2 AND M0", h, new String[] {"m2", "m0"}, new String[] {"M2", "M0"}, new String[] {Palette.ACCENT, Palette.PEOPLE}, "money", narrow);
+        }
+        if (something(cb.getVault()) || something(cb.getDollarsBoughtLifetime()) || something(cb.vaultSpent())) {
+            cards.add(Kept.parkedScope("vault", () -> vaultCard(cb, ledger)));
+        }
+        if (something(cb.getGoldMintedLifetime()) || something(cb.getGoldRedeemedLifetime()) || something(cb.getGoldRedeemDue())) {
+            cards.add(Kept.parkedScope("gold", () -> goldCard(cb)));
+        }
+        cards.add(Kept.scope("founding", () -> madeSinceFoundingCard(cb)));
+        part.getChildren().add(Kept.scope("cards", () -> PanelPieces.cards(narrow, 2, cards)));
+        return part;
+    }
+
+    /* ----- the Statement: the three CentralBankStatements tables, each against the comparison its model carries ----- */
+
+    /** The income statement, against last month, its ratios beside it; one line with nothing earned or paid. */
+    private VBox profitStatement(CentralBank cb) {
+        SectorStatements.Table t = incomeTable(cb);
+        VBox part = Kept.column(Palette.GAP);
+        if (!earnsOrPays(t)) {
+            part.getChildren().add(Kept.scope("nothing", () -> nothingEarned(cb, t)));
+        } else {
+            part.getChildren().add(Kept.scope("block", () -> statementBlock(t, "cb:income", NIL_INCOME, BankScreen.LAST_MONTH, "of income", CentralBankStatements.I_INCOME,
+                    "For the month of " + CityCalendar.format(ui.game.getMonth()), CentralBankScreen::incomeSaid, incomeRatios(cb, t),
+                    cb.knowsLastMonth() ? null : "Last month is kept from the second month the central bank has filed, so it reads — until then.")));
+        }
+        return part;
+    }
+
+    /** The balance sheet, against a year ago, its ratios beside it; one line while it holds and owes nothing. */
+    private VBox sheetStatement(CentralBank cb, DebtManager ledger) {
+        SectorStatements.Table t = sheetTable(cb, ledger);
+        VBox part = Kept.column(Palette.GAP);
+        if (!holdsOrOwes(t)) {
+            part.getChildren().add(Kept.scope("nothing", () -> folded("It holds nothing and owes nothing.", null, null)));
+        } else {
+            part.getChildren().add(Kept.scope("block", () -> statementBlock(t, "cb:sheet", NIL_SHEET, BankScreen.A_YEAR_AGO, "of assets", CentralBankStatements.S_ASSETS,
+                    "As " + CityCalendar.format(ui.game.getMonth()) + " closed", CentralBankScreen::sheetSaid, sheetRatios(cb, ledger),
+                    cb.knowsYearAgo() ? null : "A year ago is kept from the first month played in this build, so it reads — until the city has lived a year of them.")));
+        }
+        return part;
+    }
+
+    /** The money made and destroyed, against last month as money(cb) has it, its ratios beside it; one line with none made or destroyed. */
+    private VBox moneyStatement(CentralBank cb) {
+        SectorStatements.Table t = CentralBankStatements.money(cb);
+        VBox part = Kept.column(Palette.GAP);
+        if (!madeOrDestroyed(t)) {
+            part.getChildren().add(Kept.scope("nothing", () -> folded("No money made or destroyed, this month or last.", null, null)));
+        } else {
+            part.getChildren().add(Kept.scope("block", () -> statementBlock(t, "cb:money", NIL_MONEY, BankScreen.LAST_MONTH, "of money made", CentralBankStatements.M_MADE,
+                    "For the month of " + CityCalendar.format(ui.game.getMonth()), CentralBankScreen::moneySaid, moneyRatios(cb),
+                    cb.knowsLastMonth() ? null : "Last month is kept from the second month the central bank has filed, so it reads — until then.")));
+        }
+        return part;
+    }
+
+    /**
+     * A statement as the commercial bank's Statement draws its own (BankScreen.statementBlock()): the title block, the toolbar (the change and the
+     * share, Wide) and the table in a card, under it "lines at nothing" - how many the statement leaves off, and the way to show them dimmed in their
+     * places - and the ratios beside it. It always draws the one comparison its model carries, headed as the model has it.
+     */
+    private VBox statementBlock(SectorStatements.Table t, String key, String nilKey, String thenWord, String shareWord, String baseRow,
+                                String period, java.util.function.Function<String, String> info, Node ratios, String caption) {
         SectorScreen sectors = ui.sectorScreen;
         Formats.Unit unit = SectorStatements.unit(t);
-        // In the panel (UX12, as the sectors' are) this column and the last alone: the change and the share are the wide statement's.
         boolean narrow = StatementView.narrow();
-        StatementView.Columns c = narrow ? new StatementView.Columns(true, false, false, shareWord) : sectors.columns(shareWord);
-        VBox table = StatementView.table(t, key, nowWord, thenWord, c, base, baseThen, openLines, null, info, ui::redraw);
+        StatementView.Columns c = sectors.columns(shareWord);
+        boolean showNil = openLines.contains(nilKey);
+        VBox table = StatementView.table(t, key, "this month", thenWord, c, t.now(baseRow), t.row(baseRow).then(), openLines, null, info, ui::redraw, showNil);
         VBox card = StatementView.card(StatementView.titleBlock("The central bank", t.title(), period, unit),
                 narrow ? null : StatementView.toolbar(c, () -> { sectors.showChange = !sectors.showChange; ui.redraw(); },
                         () -> { sectors.showShare = !sectors.showShare; ui.redraw(); }, null, null), table);
-        return StatementView.beside(card, ratios);
+        int nil = StatementView.nilCount(t, c);
+        if (nil > 0) card.getChildren().add(Kept.scope("nil", () -> nilButton(nilKey, nil, showNil)));
+        VBox block = Kept.column(Palette.GAP, StatementView.beside(card, ratios));
+        if (caption != null) block.getChildren().add(Kept.scope("caption", () -> SectorScreen.caption(caption, Palette.TEXT_MUTED)));
+        return block;
+    }
+
+    /** A statement's "lines at nothing": how many it leaves off, and the press that shows them dimmed in their places (and puts them away again). */
+    private Button nilButton(String key, int count, boolean open) {
+        Button b = Kept.of(Button.class, Button::new);
+        b.setText("lines at nothing " + count + (open ? "  ▾" : "  ▸"));
+        b.setStyle(Palette.words(Palette.SIZE_LABEL, open ? Palette.TEXT_HEAD : Palette.TEXT_LABEL) + " -fx-background-color: transparent;"
+                + " -fx-padding: 2 0 2 0; -fx-cursor: hand;");
+        Kept.give(b.onActionProperty(), e -> {
+            if (!openLines.remove(key)) openLines.add(key);
+            bank.showBankMenu();
+        });
+        return b;
     }
 
     /** A part over its whole as a share, "—" with no whole. */
@@ -953,51 +1117,15 @@ final class CentralBankScreen {
     }
 
     /* =====================================================================
-       MONEY (CBK1, 2026-11-26; with the statement of it since UX12)
+       MONEY'S CARDS (CBK1, 2026-11-26; the statement of it since UX12; Its books' Picture since UX22)
 
        How much money has the central bank made, in what parts, and how much
-       of it does the public hold? The month's making and destroying as a
-       statement; M0 as reserves and currency against M2 and its multiple; the
+       of it does the public hold? M0 as reserves and currency against M2 and its multiple; the
        vault and the gold, each only once it has something; and what it has
-       made, destroyed, printed for the treasury and remitted since founding.
+       made, destroyed, printed for the treasury and remitted since founding: the cards of the Money part's Picture.
        UX22 moved Finances' Money page here: what the public holds as a bar of M2's parts, and M2 and M0 as a chart.
        Every figure a getter; the multiple is CentralBankStatements.m2OverM0().
        ===================================================================== */
-
-    /** The Money page: the statement of what it made and destroyed (a line with nothing on it), then the cards, the vault's and the gold's only once they have something. */
-    private void moneyPage(VBox p, boolean narrow) {
-        CentralBank cb = ui.game.getCentralBank();
-        DebtManager ledger = ui.game.getDebtManager();
-        SectorStatements.Table t = CentralBankStatements.money(cb);
-        if (!either(t, CentralBankStatements.M_MADE) && !either(t, CentralBankStatements.M_DESTROYED) && !either(t, CentralBankStatements.M_REST)) {
-            p.getChildren().add(Kept.scope("nothing", () -> folded("No money made or destroyed, this month or last.", null, null)));
-        } else {
-            p.getChildren().add(Kept.scope("statement", () -> statement(t, "cb:money", "this month", "last month", "of money made",
-                    t.now(CentralBankStatements.M_MADE), t.row(CentralBankStatements.M_MADE).then(),
-                    "For the month of " + CityCalendar.format(ui.game.getMonth()), CentralBankScreen::moneySaid, moneyRatios(cb))));
-            if (!cb.knowsLastMonth()) {
-                p.getChildren().add(Kept.scope("last month caption", () -> SectorScreen.caption("Last month is kept from the "
-                        + "second month the central bank has filed, so it reads — until then.", Palette.TEXT_MUTED)));
-            }
-        }
-        List<VBox> cards = new ArrayList<>();
-        cards.add(Kept.scope("parts", () -> partsCard(cb)));
-        cards.add(Kept.scope("m2", () -> againstM2Card(cb)));
-        cards.add(Kept.scope("public", () -> publicCard(cb)));
-        // Finances' Money page had M2 and M0 as a chart (UX22: it is drawn here, as History's is); a city too young to have a history draws none.
-        if (hasHistory()) {
-            HistorySave h = ui.game.getHistorySave();
-            chart(cards, "m2 chart", "M2 AND M0", h, new String[] {"m2", "m0"}, new String[] {"M2", "M0"}, new String[] {Palette.ACCENT, Palette.PEOPLE}, "money", narrow);
-        }
-        if (something(cb.getVault()) || something(cb.getDollarsBoughtLifetime()) || something(cb.vaultSpent())) {
-            cards.add(Kept.parkedScope("vault", () -> vaultCard(cb, ledger)));
-        }
-        if (something(cb.getGoldMintedLifetime()) || something(cb.getGoldRedeemedLifetime()) || something(cb.getGoldRedeemDue())) {
-            cards.add(Kept.parkedScope("gold", () -> goldCard(cb)));
-        }
-        cards.add(Kept.scope("founding", () -> madeSinceFoundingCard(cb)));
-        p.getChildren().add(Kept.scope("cards", () -> PanelPieces.cards(narrow, 2, cards)));
-    }
 
     /** M2 over M0 as "3.4 times", to two places under one ("0.02 times"); "—" with no M0. */
     private static String timesWords(double times) {

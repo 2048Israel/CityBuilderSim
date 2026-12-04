@@ -798,6 +798,12 @@ final class BankScreen {
 
     /** ...scrolled to a card on it: a dial's, for a door that names one (UX12). */
     void openCentral(String page, String target) {
+        // An old page's name (Income, Balance sheet, Money) is a part of Its books (UX22): opened by its name, it lands on that part.
+        String part = CentralBankScreen.partOf(page);
+        if (part != null && target == null) {
+            central.openBooks(part);
+            return;
+        }
         side = CENTRAL;
         central.page = CentralBankScreen.pageNamed(page);
         scrollTarget = target;

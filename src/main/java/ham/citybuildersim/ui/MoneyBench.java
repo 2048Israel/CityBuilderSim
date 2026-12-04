@@ -44,9 +44,9 @@ public final class MoneyBench {
     /** The colours of danger, and of none. */
     public static final String BAD = Palette.BAD, WARN = Palette.WARN, GOOD = Palette.GOOD, NONE = Danger.NONE;
 
-    /** The pages of the dials, of nothing held and of nothing earned. */
+    /** The pages of the dials, of nothing held, its books (the Picture; STATEMENT is the same page in the Statement view) and its history. */
     public static final String DIALS = "central/" + CentralBankScreen.DIALS, HOLDS = "central/" + CentralBankScreen.HOLDINGS,
-            INCOME = "central/" + CentralBankScreen.INCOME, HISTORY = "central/" + CentralBankScreen.HISTORY;
+            BOOKS_PAGE = "central/" + CentralBankScreen.BOOKS, STATEMENT = BOOKS_PAGE + "/statement", HISTORY = "central/" + CentralBankScreen.HISTORY;
 
     public final FrameBench frame;
     private final Game g;
@@ -62,6 +62,7 @@ public final class MoneyBench {
         for (String p : BankScreen.BANK_PAGE_NAMES) out.add("bank/" + p);
         out.add("bank/" + BankScreen.BOOKS + "/statement");
         for (String p : CentralBankScreen.PAGES) out.add("central/" + p);
+        out.add(STATEMENT);
         for (String p : TradeScreen.PAGES) out.add("trade/" + p);
         out.add("trade/nation");
         return out;
@@ -94,7 +95,10 @@ public final class MoneyBench {
                     else if (BankScreen.OVERVIEW.equals(at[1])) frame.ui.bankScreen.openOverview();
                     else frame.ui.bankScreen.openPage(at[1]);
                 }
-                case "central" -> frame.ui.bankScreen.openCentral(at[1]);
+                case "central" -> {
+                    frame.ui.sectorScreen.statementView = at.length == 3;
+                    frame.ui.bankScreen.openCentral(at[1]);
+                }
                 default -> {
                     TradeScreen s = frame.ui.tradeScreen;
                     String state = at.length == 3 ? at[2] : "";
@@ -626,6 +630,50 @@ public final class MoneyBench {
             ham.citybuildersim.Bank bank = g.getBank();
             ham.citybuildersim.SectorStatements.Table t = income ? ham.citybuildersim.SectorStatements.bankIncome(bank)
                     : ham.citybuildersim.SectorStatements.bankSheet(bank);
+            StatementView.Columns c = new StatementView.Columns(true, false, false, null);
+            ham.citybuildersim.Formats.Unit unit = ham.citybuildersim.SectorStatements.unit(t);
+            List<String> out = new ArrayList<>();
+            for (ham.citybuildersim.SectorStatements.Row r : t.rows()) {
+                if (all || r.shown() && !StatementView.nil(r, t, c, unit)) out.add(r.id());
+            }
+            return out;
+        });
+    }
+
+    /* ----- the central bank's Its books, Picture | Statement (UX22) ----- */
+
+    /** Its books' three parts as the jump chips land on them, the words of the chips over the Picture and over the Statement, and the keys of the three "lines at nothing". */
+    public static final String CB_PROFIT_PART = CentralBankScreen.PROFIT_PART, CB_SHEET_PART = CentralBankScreen.SHEET_PART, CB_MONEY_PART = CentralBankScreen.MONEY_PART;
+    public static final List<String> CB_PICTURE_JUMPS = List.of(CentralBankScreen.PICTURE_JUMPS), CB_STATEMENT_JUMPS = List.of(CentralBankScreen.STATEMENT_JUMPS);
+    public static final List<String> CB_NILS = List.of(CentralBankScreen.NIL_INCOME, CentralBankScreen.NIL_SHEET, CentralBankScreen.NIL_MONEY);
+
+    /** The page an old name of the central bank's (Income, Balance sheet, Money) is on, and the part of Its books a door by that name lands on (null for a name that is none of the three). */
+    public static String cbPageOf(String name) { return CentralBankScreen.pageNamed(name); }
+    public static String cbPartOf(String name) { return CentralBankScreen.partOf(name); }
+
+    /** Which part of the central bank's Its books the jump chips have lit. */
+    public String centralPartLit() throws Exception { return FollowBench.fx(() -> frame.ui.bankScreen.central.booksPart); }
+
+    /** Whether one of the central bank's statements' "lines at nothing" is open (its key in the screen's open set). */
+    public boolean centralNilOpen(String key) throws Exception { return FollowBench.fx(() -> frame.ui.bankScreen.central.openLines.contains(key)); }
+
+    /** One of the central bank's three statements - 0 its income, 1 its sheet, 2 its money - as its page passes it to the view. */
+    public ham.citybuildersim.SectorStatements.Table centralTable(int which) throws Exception {
+        return FollowBench.fx(() -> {
+            ham.citybuildersim.CentralBank cb = g.getCentralBank();
+            return which == 0 ? ham.citybuildersim.CentralBankStatements.income(cb, g.getForeignAccounts().getVaultInterest())
+                    : which == 1 ? ham.citybuildersim.CentralBankStatements.sheet(cb, g.getDebtManager().centralBankMarketValue(), g.getDebtManager().centralBankMarkGain())
+                    : ham.citybuildersim.CentralBankStatements.money(cb);
+        });
+    }
+
+    /**
+     * The id of every row of one of the central bank's statements (0 income, 1 sheet, 2 money) that the statement keeps - StatementView.nil() reads each
+     * against the comparison column the statement always has - or, with `all`, of every row of the table.
+     */
+    public List<String> centralRows(int which, boolean all) throws Exception {
+        ham.citybuildersim.SectorStatements.Table t = centralTable(which);
+        return FollowBench.fx(() -> {
             StatementView.Columns c = new StatementView.Columns(true, false, false, null);
             ham.citybuildersim.Formats.Unit unit = ham.citybuildersim.SectorStatements.unit(t);
             List<String> out = new ArrayList<>();
