@@ -1,6 +1,6 @@
 # The harnesses
 
-Generated 2026-12-03 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-04 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
 **297 harness files, 36,723 labelled assertions.** AllChecks runs 297 of them.
 
@@ -6864,49 +6864,49 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L800 a bank believed as little as Argentina's in 2020 adds Argentina's nine points the first month of lending its 7.4%
   - L805 from a new city's trust, three months of Ghana's 7.2% add over half of FINANCING_PREMIUM: expectations moved within one to three months
   - L808 ...and a year of it leaves less than a quarter of the trust it had above KMIN: unanchored within a year
-  - L822 the month's expected inflation of a bank that lent nothing is the anchored figure, to the bit
-  - L824 ...and of one that lent the unanchored share, the anchored figure and the premium, to the bit
-  - L827 ...which is the more, by more than the premium alone where inflation runs over the target
-  - L829 ...and the month's fall in credibility is in its step
-  - L840 fixture: the twins' currency floats (the fixture's pin is not saved) and their rate is held by hand
-  - L876 fixture: nothing of the term paper fell due in the twins' year, and the treasury sold new paper between the presses every month in both
-  - L878 the twin whose share is nothing lent nothing at auction, owes nothing and adds no premium
-  - L880 the twin whose share is all of it took at auction all the face the market bought
-  - L881 ...its lending stock turned every month: a twelfth forgotten and the month's auction purchases added, to the bit
-  - L882 ...it has lent past the unanchored share of a year's GDP
-  - L883 ...so it is believed less
-  - L884 ...expects more inflation, the premium in it
-  - L885 ...with the same policy rate, so its real rate gap is the narrower
-  - L887 ...and its currency is the weaker: more D$ to the US$
-  - L903 stopped, it buys nothing at auction and its stock falls a twelfth a month, to the bit
-  - L904 ...and the month after it is under the anchored share of a year's GDP, it adds no premium
-  - L906 ...and its credibility climbs back no faster than GAIN_MONTHS allows
-- **L950 7. defaults and saves: the rules before CBK2 by default, every rule and figure back from a save, and a save from before CBK2 as it was**
-  - L954 a new city's pace is Auto, its book shrinks by runoff and sales, its share is nothing and the law is off
-  - L957 ...so it reads no pace, sells, bids nothing at auction and is allowed no direct purchase
-  - L960 a share set with the law off bids nothing
-  - L962 ...and under the law it is the share
-  - L965 the two switches are one or the other, never between
-  - L970 the fixture, saved at the defaults, loads at them
-  - L972 ...where the step is Auto's to the bit and the runoff has no cap, the rules before CBK2
-  - L986 fixture: every rule is off its default, and under the law it took a share of the market's face at auction this month
-  - L995 every rule comes back from a save to the bit
-  - L996 ...the auction's purchases and par since founding, and the lending stock
-  - L999 ...the month's auction lines
-  - L1002 ...and the premium and credibility
-  - L1007 ...and the saved city and the one it was saved from play their next month to the bit
-  - L1012 an Expectations' premium comes back from its array to the bit, the array SAVE_SLOTS long
-  - L1017 ...and an array from before CBK2, BEFORE_CBK2_SLOTS long, reads no premium
-  - L1027 fixture: the save carries the rules, the premium and the bank's array with CBK2's lines and three slots
-  - L1030 fixture: the bank's array is laid out as read here - its line count where CBK1 put it, its sheets' count after the two line blocks
-  - L1032 fixture: CBK2's two lines are the last of the enum, so a build before it wrote every line before them
-  - L1040 fixture: the bank's array is CBK1's width, four lines and three slots short
-  - L1046 a save from before CBK2 reads the rules before it: Auto, runoff and sales, no share, the law off
-  - L1049 ...a bank that never bought at auction and has lent nothing lately, and no premium
-  - L1052 ...its bank, every slot of it, the same save's with them to the bit
-  - L1053 ...and everything else as the same save with them
-  - L1056 ...and it plays its next month to the bit as the same save with them
-  - L1063 the old array read as if its line blocks were the new width is another bank, so the proof above would see a loader that misread it
+  - L823 the month's expected inflation of a bank that lent nothing is the anchored figure, to the bit
+  - L826 ...and of one that lent the unanchored share, the anchored figure and the premium, to the bit
+  - L829 ...which is the more, by more than the premium alone where inflation runs over the target
+  - L831 ...and the month's fall in credibility is in its step
+  - L842 fixture: the twins' currency floats (the fixture's pin is not saved) and their rate is held by hand
+  - L878 fixture: nothing of the term paper fell due in the twins' year, and the treasury sold new paper between the presses every month in both
+  - L880 the twin whose share is nothing lent nothing at auction, owes nothing and adds no premium
+  - L882 the twin whose share is all of it took at auction all the face the market bought
+  - L883 ...its lending stock turned every month: a twelfth forgotten and the month's auction purchases added, to the bit
+  - L884 ...it has lent past the unanchored share of a year's GDP
+  - L885 ...so it is believed less
+  - L886 ...expects more inflation, the premium in it
+  - L887 ...with the same policy rate, so its real rate gap is the narrower
+  - L889 ...and its currency is the weaker: more D$ to the US$
+  - L905 stopped, it buys nothing at auction and its stock falls a twelfth a month, to the bit
+  - L906 ...and the month after it is under the anchored share of a year's GDP, it adds no premium
+  - L908 ...and its credibility climbs back no faster than GAIN_MONTHS allows
+- **L952 7. defaults and saves: the rules before CBK2 by default, every rule and figure back from a save, and a save from before CBK2 as it was**
+  - L956 a new city's pace is Auto, its book shrinks by runoff and sales, its share is nothing and the law is off
+  - L959 ...so it reads no pace, sells, bids nothing at auction and is allowed no direct purchase
+  - L962 a share set with the law off bids nothing
+  - L964 ...and under the law it is the share
+  - L967 the two switches are one or the other, never between
+  - L972 the fixture, saved at the defaults, loads at them
+  - L974 ...where the step is Auto's to the bit and the runoff has no cap, the rules before CBK2
+  - L988 fixture: every rule is off its default, and under the law it took a share of the market's face at auction this month
+  - L997 every rule comes back from a save to the bit
+  - L998 ...the auction's purchases and par since founding, and the lending stock
+  - L1001 ...the month's auction lines
+  - L1004 ...and the premium and credibility
+  - L1009 ...and the saved city and the one it was saved from play their next month to the bit
+  - L1014 an Expectations' premium comes back from its array to the bit, the array SAVE_SLOTS long
+  - L1019 ...and an array from before CBK2, BEFORE_CBK2_SLOTS long, reads no premium
+  - L1034 fixture: the save carries the rules, the premium and the bank's array with CBK2's lines and three slots
+  - L1037 fixture: the bank's array is laid out as read here - its line count where CBK1 put it, its sheets' count after the two line blocks
+  - L1039 fixture: CBK2's two lines are the last of the enum, so a build before it wrote every line before them
+  - L1047 fixture: the bank's array is CBK1's width, four lines and three slots short
+  - L1053 a save from before CBK2 reads the rules before it: Auto, runoff and sales, no share, the law off
+  - L1056 ...a bank that never bought at auction and has lent nothing lately, and no premium
+  - L1059 ...its bank, every slot of it, the same save's with them to the bit
+  - L1060 ...and everything else as the same save with them
+  - L1063 ...and it plays its next month to the bit as the same save with them
+  - L1070 the old array read as if its line blocks were the new width is another bank, so the proof above would see a loader that misread it
 
 ## CentralBankStatementCheck.java - 29 labelled assertions
 
@@ -37331,38 +37331,38 @@ _(no printed sections or labelled assertions found)_
   - L1120 ...its shadow is the loaded dial
   - L1121 ...the core has no year of its own, so the rule reads the headline's: ruleInflation() equals inflation() to the bit
   - L1123 ...and the headline's year is the saved city's, the array's ring intact
-  - L1131 fixture: a game already playing, the autopilot on, holds a shadow of its own apart from the dial
-  - L1135 fixture: loadGame() on the initialised game kept its managers: the same DebtManager read the save
-  - L1136 loaded into it, the save from before ASH2 leaves the shadow the loaded dial, not the one the game held (heldRuleShadow() NaN)
-  - L1143 fixture (the finding, caused): the old rule would jump this save's dial in its first month by more than twice the bound
-  - L1145 its first month moves the dial no more than the bound
-  - L1147 ...and the warm load's first month is the cold load's to the bit: the dial and the shadow
-  - L1149 ...the core has begun its year, and the rule still reads the headline's until it has one
-  - L1159 a bare index restored from its whole array has the core's year, level and rate to the bit
-  - L1163 fixture: the array less CORE_TAIL restores as a based index with a headline year of its own
-  - L1165 a bare index restored from its array less CORE_TAIL has no core rate, and ruleInflation() equals inflation() to the bit
-  - L1177 ...and after WINDOW months more it still has none, reading the headline each month
-  - L1178 ...and after WINDOW + 1 months more fed it has one
-  - L1179 ...and that core's year is the steady path's
-  - L1254 fixture: the rule held the dial once there was a year of prices, and the miss stood over the tolerance in most of its months
-  - L1256 at Standard, while the rule holds the dial, holding the target on its path is the rule's shadow, to the bit, every month (it closes from neutral)
-  - L1257 at Loose, the path is the Standard advice closed by the share of the way its shadow has come toward its own, every month
-  - L1259 the proof can fail: main's measure, the smoothed dial against the Standard rule's whole advice, takes trust the rule's own rate keeps
-  - L1261 measured on the rule's path, the smoothed dial keeps the trust the rule's own rate keeps: it loses under a LEAN_SHARE of what main's measure takes
-  - L1263 a looser rule still leans less: at Loose on its path, the lean averages under the Standard's and credibility ends under it
-  - L1299 at
-  - L1300 ...and its credibility after the year is at least the Standard's
-  - L1302 Very strict's first month (REV-ASH2's case): its path stands over neutral and its lean is whole
-  - L1319 fixture: with the rule on the dial and its shadow at neutral, the path stands apart from the whole advice
-  - L1320 the city not letting the rule hold the dial (a peg, gold, a band's currency aim): the path is holdingRate() itself, to the bit
-  - L1321 the player's hand on the dial: the path is holdingRate() itself, to the bit
-  - L1333 fixture: the town's hand put the dial at neutral, at Standard under the lowest target, and handed it back: the rule holds it, the advice over it by more than...
-  - L1352 fixture: the miss was fought in every one of those months: the town's inflation stayed over the target
-  - L1353 the town's lean each month is struck against the rule's path (DebtManager.holdingPath() at the core), to the bit, every month
-  - L1354 fixture (the call can fail): in most of those months the lean against the whole advice would have been another
-  - L1365 every month the town played has a money audit
-  - L1366 ...and each one's residual is within MoneyAudit.tolerance(CENT, moved)
-  - L1367 every month the reloaded towns played has an audit, and each one's residual is within the tolerance too
+  - L1133 fixture: a game already playing, the autopilot on, holds a shadow of its own apart from the dial
+  - L1137 fixture: loadGame() on the initialised game kept its managers: the same DebtManager read the save
+  - L1138 loaded into it, the save from before ASH2 leaves the shadow the loaded dial, not the one the game held (heldRuleShadow() NaN)
+  - L1145 fixture (the finding, caused): the old rule would jump this save's dial in its first month by more than twice the bound
+  - L1147 its first month moves the dial no more than the bound
+  - L1149 ...and the warm load's first month is the cold load's to the bit: the dial and the shadow
+  - L1151 ...the core has begun its year, and the rule still reads the headline's until it has one
+  - L1161 a bare index restored from its whole array has the core's year, level and rate to the bit
+  - L1165 fixture: the array less CORE_TAIL restores as a based index with a headline year of its own
+  - L1167 a bare index restored from its array less CORE_TAIL has no core rate, and ruleInflation() equals inflation() to the bit
+  - L1179 ...and after WINDOW months more it still has none, reading the headline each month
+  - L1180 ...and after WINDOW + 1 months more fed it has one
+  - L1181 ...and that core's year is the steady path's
+  - L1256 fixture: the rule held the dial once there was a year of prices, and the miss stood over the tolerance in most of its months
+  - L1258 at Standard, while the rule holds the dial, holding the target on its path is the rule's shadow, to the bit, every month (it closes from neutral)
+  - L1259 at Loose, the path is the Standard advice closed by the share of the way its shadow has come toward its own, every month
+  - L1261 the proof can fail: main's measure, the smoothed dial against the Standard rule's whole advice, takes trust the rule's own rate keeps
+  - L1263 measured on the rule's path, the smoothed dial keeps the trust the rule's own rate keeps: it loses under a LEAN_SHARE of what main's measure takes
+  - L1265 a looser rule still leans less: at Loose on its path, the lean averages under the Standard's and credibility ends under it
+  - L1301 at
+  - L1302 ...and its credibility after the year is at least the Standard's
+  - L1304 Very strict's first month (REV-ASH2's case): its path stands over neutral and its lean is whole
+  - L1321 fixture: with the rule on the dial and its shadow at neutral, the path stands apart from the whole advice
+  - L1322 the city not letting the rule hold the dial (a peg, gold, a band's currency aim): the path is holdingRate() itself, to the bit
+  - L1323 the player's hand on the dial: the path is holdingRate() itself, to the bit
+  - L1335 fixture: the town's hand put the dial at neutral, at Standard under the lowest target, and handed it back: the rule holds it, the advice over it by more than...
+  - L1354 fixture: the miss was fought in every one of those months: the town's inflation stayed over the target
+  - L1355 the town's lean each month is struck against the rule's path (DebtManager.holdingPath() at the core), to the bit, every month
+  - L1356 fixture (the call can fail): in most of those months the lean against the whole advice would have been another
+  - L1367 every month the town played has a money audit
+  - L1368 ...and each one's residual is within MoneyAudit.tolerance(CENT, moved)
+  - L1369 every month the reloaded towns played has an audit, and each one's residual is within the tolerance too
 
 ## ReadPathCheck.java - 59 labelled assertions
 

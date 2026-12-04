@@ -1126,10 +1126,12 @@ public class RateRuleCheck {
         // managers it has, no rebuild), its autopilot on and a shadow of its own.
         Game warm = new Game(old);
         quietly(() -> warm.loadGameSave(SLOT));
-        warm.getDebtManager().setRuleShadow(STALE_SHADOW);
+        // the fixture causes the shadow apart: STALE_SHADOW, or ELSEWHERE where the loaded dial stands on it (MA2's path lands the dial on 0.12)
+        double stale = bits(STALE_SHADOW, warm.getDebtManager().getPolicyRate()) ? ELSEWHERE : STALE_SHADOW;
+        warm.getDebtManager().setRuleShadow(stale);
         DebtManager playing = warm.getDebtManager();
         check("fixture: a game already playing, the autopilot on, holds a shadow of its own apart from the dial",
-                playing.isAutopilot() && bits(playing.heldRuleShadow(), STALE_SHADOW) && !bits(STALE_SHADOW, playing.getPolicyRate()));
+                playing.isAutopilot() && bits(playing.heldRuleShadow(), stale) && !bits(stale, playing.getPolicyRate()));
         quietly(() -> warm.loadGame(SLOT));
         DebtManager w = warm.getDebtManager();
         check("fixture: loadGame() on the initialised game kept its managers: the same DebtManager read the save", w == playing);

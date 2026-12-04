@@ -446,7 +446,37 @@ worktree, `--here`), six came back red:
   dropped Expectations' last slot, which was the premium; the stance is
   last now, so it trims the array to the eight slots a build before CBK2
   wrote (`BEFORE_CBK2_SLOTS`): the same premise, the save CBK2 was read
-  against.
+  against. The picked run on the merged tree found three more lines.
+  - Two rebuild the month's expected inflation to the bit as the anchor's
+    formula before MA2. Policy and neutral are both 3%, but last month's
+    expectation is not the target, so a stance builds. Both now take off
+    `STANCE_RESPONSE` times the stance, in the code's own order.
+  - The third is the save twin: "plays its next month to the bit as the
+    same save with them". The save from before CBK2 has no stance and reads
+    none (ExpectationsCheck 9). The save with CBK2's state had a live
+    stance, so the two parted the next month. That save is now read with
+    no stance, as a save from before CBK2 is: its last slot is zeroed
+    through `restore`, and every CBK2 slot is still compared.
+- **RateRuleCheck, "fixture: a game already playing, the autopilot on, holds
+  a shadow of its own apart from the dial" (restated).** On MA2's path the
+  saved city's dial lands on 0.12 one month after the fixture's hand-over
+  (dial 0.120000, shadow 0.119357). The fixture's stale shadow was the
+  constant `STALE_SHADOW`, .12, so it could not stand apart from the dial.
+  The fixture now causes its condition on any path: the stale shadow is
+  `STALE_SHADOW`, or `ELSEWHERE` (.08) where the loaded dial stands on it.
+  What the section proves, that the load leaves the shadow at the loaded
+  dial and not the one held, is unchanged.
+- **KeptCheck, two new lines on the laptop.**
+  - "fixture: the capital minimum eased to its floor ... covers the 6
+    sales" is red on main 0.9.271's laptop control too. These are the
+    box-tuned paper fixtures.
+  - "the kept page and the new page are the same picture at 3 months"
+    (section 105, the central bank's History page) is a known-reds row
+    naming KFS1. At month 2204 the kept page differs from a fresh page in
+    15,900 pixels inside one chart card, with the text signature equal.
+    The page's one two-series chart is M2 AND M0, and its other six charts
+    draw one series each. So this is KFS1's (b), the chart's split and
+    rejoin hysteresis. Main's laptop control draws the page the same 3 of 3.
 
 ★ 5. **MonetaryCheck: law 6 green by the mend; after the merge of 0.9.270,
 RTS1's three green and the timing line RTS1's by name.**
