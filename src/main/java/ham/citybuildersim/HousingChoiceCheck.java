@@ -192,7 +192,518 @@ public final class HousingChoiceCheck {
         near("...nor does a sitter past the census line",HousingChoice.clear(List.of(seven),List.of(home),held,8,true,Set.of(grown)).kept(),0);
     }
 
+    /** A paid door's subtraction residue must not change the free host places' rationing. */
+    static void emergencyRounding() {
+        System.out.println("--- a rounding residue is nobody in an emergency (HCT1) ---");
+        try {
+            Game game=new Game(GameFiles.scratch("hct1-emergency-rounding"));
+            double gap=0;
+            for(double occupied:new double[]{1,Math.nextDown(1.0),1-4*FamilyModel.packingRounding(1)}) {
+                var host=o("host",1,2,40,1,0,false,10);
+                var full=new HousingChoice.Offer(new HousingInventory.Key(900,"full"),1,4,1,70,1,0,false,10,0);
+                var demands=List.of(d("host",1,1,0,0,10),d("resident",occupied,4,0,0,10),
+                        d("poor",1,1,0,0,0),d("funded",1,1,0,0,10));
+                var leases=List.of(new HousingChoice.Lease("host",host.key(),1,10),
+                        new HousingChoice.Lease("resident",full.key(),occupied,10*occupied));
+                var placed=doubleGuests(game,demands,List.of(host,full),leases,3+occupied);
+                if(1-occupied<=FamilyModel.packingRounding(1)) {
+                    gap=Math.max(gap,Math.abs(count(placed,"poor",null)-.25));
+                    gap=Math.max(gap,Math.abs(count(placed,"funded",null)-.25));
+                    near("free guests retain one household between them",placed.leases().stream().filter(l->l.cell().equals("poor")||l.cell().equals("funded")).mapToDouble(HousingChoice.Lease::households).sum(),1);
+                    near("a paid residue creates no extra rent",placed.leases().stream().mapToDouble(HousingChoice.Lease::bill).sum(),10+10*occupied);
+                } else check("a vacant share beyond packing rounding remains a real paid offer",
+                        placed.leases().stream().filter(l->l.cell().equals("funded")).mapToDouble(HousingChoice.Lease::bill).sum()>0);
+                check("emergency rounding keeps the resident's household and rent to the bit",
+                        placed.leases().stream().filter(l->l.cell().equals("resident")).anyMatch(l->l.households()==occupied&&l.bill()==10*occupied));
+                check("emergency leases never consume more doors than stand",count(placed,null,null)<=2);
+                near("every guest is placed or remains counted",placed.leases().stream().mapToDouble(HousingChoice.Lease::households).sum()+placed.unplaced(),3+occupied);
+            }
+            near("one ULP of a paid door cannot change either free guest's share",gap,0);
+            double cityStock=Math.scalb(1d,20),cityOccupied=Math.nextDown(cityStock);
+            var cityHome=new HousingChoice.Offer(new HousingInventory.Key(900,"city-full"),cityStock,4,1,70,1,0,false,10,0);
+            var cityClaim=new HousingChoice.Lease("city-resident",cityHome.key(),cityOccupied,10*cityOccupied);
+            var cityDemands=List.of(d("city-resident",cityOccupied,4,0,0,10),d("city-guest",4,1,0,0,10));
+            var cityResult=doubleGuests(game,cityDemands,List.of(cityHome),List.of(cityClaim),cityOccupied+4);
+            check("a metropolis's positive paid vacancy is inside its original stock's packing bound",
+                    cityStock>cityOccupied&&cityStock-cityOccupied<=FamilyModel.packingRounding(cityStock));
+            check("a paid stock residue creates exactly no new guest lease",cityResult.leases().stream().noneMatch(l->l.cell().equals("city-guest")));
+            check("the scaled incumbent keeps its household and rent bits",cityResult.leases().stream()
+                    .anyMatch(l->l.cell().equals("city-resident")&&l.households()==cityOccupied&&l.bill()==10*cityOccupied));
+            var host=o("host",1,2,40,1,0,false,10);
+            var lease=List.of(new HousingChoice.Lease("host",host.key(),1,10));
+            var original=List.of(d("host",1,1,0,0,10),d("family",1,1,0,0,0),d("rival",1,1,0,1,0));
+            var before=doubleGuests(game,original,List.of(host),lease,3);
+            double dust=FamilyModel.packingRounding(3)/4,real=4*FamilyModel.packingRounding(3);
+            double guestGap=0;boolean realGuest=false,dustNone=true;
+            for(int i=0;i<48;i++) {
+                String key="a-dust-"+i;
+                for(double n:new double[]{dust,real}) {
+                    var guests=new ArrayList<>(original);guests.add(d(key,n,1,0,0,0));
+                    var after=doubleGuests(game,guests,List.of(host),lease,3+n);
+                    if(n==dust) {
+                        guestGap=Math.max(guestGap,Math.abs(count(after,"family",null)-count(before,"family",null)));
+                        dustNone&=count(after,key,null)==0;
+                    } else realGuest|=count(after,key,null)>0;
+                }
+            }
+            check("a census residue is no new guest in any later doubling",dustNone);
+            near("a residual guest's key cannot reorder the real waiting cells",guestGap,0);
+            check("a guest beyond the original census's packing bound is retained",realGuest);
+        } catch(ReflectiveOperationException e) {throw new AssertionError(e);}
+    }
+
+    /** Allocated flow is real even when an equivalent pool's share is below census residue resolution. */
+    static void emergencySharingCommit() {
+        System.out.println("--- accepted sharing flow keeps its host funding and saved provenance (HCT1 P1) ---");
+        try {
+            for(boolean reverse:new boolean[]{false,true}) {
+                Game game=new Game(GameFiles.scratch("hct1-sharing-commit-"+reverse));
+                double room=Math.scalb(1d,-32),part=room/2,each=(1024-room)/2;
+                var families=game.getFamilies();families.setSeekers(each,each);
+                String student=game.getHouseholdBalance().cells().stream().filter(c->c instanceof StudentHousehold).findFirst().orElseThrow().key();
+                String unemployed=game.getHouseholdBalance().cells().stream().filter(c->c instanceof UnemployedHousehold u
+                        &&u.status()==UnemployedHousehold.Status.OFF_EI).findFirst().orElseThrow().key();
+                var home=o("sharing-commit-host",room,6,70,1,0,false,10);
+                var demands=new ArrayList<>(List.of(d("host",room,1,0,0,10),d(student,each,1,0,0,0),d(unemployed,each,1,0,0,0)));
+                if(reverse)Collections.reverse(demands);
+                double source=demands.stream().mapToDouble(HousingChoice.Demand::count).sum();
+                check("fixture: real host room is above the source bound but each equal allocated share is below it",
+                        source==1024&&room>FamilyModel.packingRounding(source/5)&&part>0&&part<=FamilyModel.packingRounding(source/5));
+                // The initial paid host book is valid before the emergency phase; the two real seeker cells are unplaced.
+                var initial=new HousingMarket.State();var c=new HousingMarket.ClassState();
+                c.recipe=home.key().recipe();c.dwelling=home.key().dwelling();c.capacity=home.capacity();c.available=true;
+                c.ask=10;c.homes=c.occupied=c.demand=room;initial.classes=List.of(c);initial.demand=List.copyOf(demands);
+                initial.leases=List.of(new HousingChoice.Lease("host",home.key(),room,10*room));
+                initial.suitable=room;initial.noSuitable=initial.unplaced=source-room;
+                var market=new HousingMarket();market.restore(initial);
+                var offers=HousingMarket.class.getDeclaredField("offers");offers.setAccessible(true);offers.set(market,List.of(home));
+                var phase=HousingMarket.class.getDeclaredMethod("emergencySharing",Game.class,double.class);
+                phase.setAccessible(true);phase.invoke(market,game,source);
+                var result=market.result();
+                // Publish the phase's unchanged leases and strike their occupancy exactly as clear() does before saving.
+                var leases=HousingMarket.class.getDeclaredField("leases");leases.setAccessible(true);leases.set(market,result.leases());
+                market.strikePriceDemand(List.of(home));
+                double occupied=result.leases().stream().mapToDouble(HousingChoice.Lease::count).sum();
+                double funded=result.leases().stream().mapToDouble(l->l.funding().doors()).sum();
+                double sponsored=result.leases().stream().mapToDouble(l->l.funding().sponsored()).sum();
+                // HCC.near's 1e-8 floor would hide this caused violation. Use the existing bound at the actual book's size.
+                double rounding=FamilyModel.packingRounding(room);
+                check("accepted sharing never debits a funded host without its guest lease",Math.abs(occupied-funded)<=rounding);
+                check("hosted records exactly the sponsored households actually committed",Math.abs(market.hosted()-sponsored)<=rounding);
+                check("both equivalent pools keep their positive allocated household shares",List.of(student,unemployed).stream().allMatch(key->
+                        result.leases().stream().filter(l->l.cell().equals(key+"#sharing")).mapToDouble(HousingChoice.Lease::households).sum()==part));
+                check("only the two accepted five-person groups move the real seeker census",
+                        families.getSeekersSharing(FamilyModel.Seeker.STUDENT)==5*part
+                        &&families.getSeekersSharing(FamilyModel.Seeker.UNEMPLOYED)==5*part);
+                check("the actual occupied host stock and original bill stay exact",occupied==room
+                        &&result.leases().stream().mapToDouble(HousingChoice.Lease::bill).sum()==10*room);
+                check("no temporary pool remains in the final contract book",result.leases().stream().noneMatch(l->l.cell().endsWith("#pool")));
+                var json=new com.google.gson.Gson();String saved=json.toJson(market.forSave());
+                boolean restored=true;String refusal="";
+                try {var copy=new HousingMarket();copy.restore(json.fromJson(saved,HousingMarket.State.class));restored=saved.equals(json.toJson(copy.forSave()));}
+                catch(IllegalArgumentException expected){restored=false;refusal=" ("+expected.getMessage()+")";}
+                check("the actual emergency phase output passes unchanged save guards and round-trips exactly"+refusal,restored);
+            }
+        } catch(ReflectiveOperationException e) {throw new AssertionError(e);}
+    }
+
+    /** Runs the sharing phase from a validated book and publishes its unchanged output by clear()'s own steps. */
+    static HousingMarket sharingPhase(Game game,List<HousingChoice.Demand> demands,List<HousingChoice.Offer> offers,
+                                      List<HousingChoice.Lease> leases) throws ReflectiveOperationException {
+        var state=new HousingMarket.State();state.demand=List.copyOf(demands);state.leases=List.copyOf(leases);
+        for(var o:offers){var c=new HousingMarket.ClassState();c.recipe=o.key().recipe();c.dwelling=o.key().dwelling();
+            c.capacity=o.capacity();c.available=true;c.ask=o.rent();c.homes=o.count();
+            c.occupied=c.demand=leases.stream().filter(l->l.home().equals(o.key())).mapToDouble(HousingChoice.Lease::count).sum();state.classes.add(c);}
+        double source=demands.stream().mapToDouble(HousingChoice.Demand::count).sum();
+        state.suitable=leases.stream().mapToDouble(HousingChoice.Lease::households).sum();state.noSuitable=state.unplaced=source-state.suitable;
+        var market=new HousingMarket();market.restore(state);
+        var field=HousingMarket.class.getDeclaredField("offers");field.setAccessible(true);field.set(market,offers);
+        var method=HousingMarket.class.getDeclaredMethod("emergencySharing",Game.class,double.class);method.setAccessible(true);method.invoke(market,game,source);
+        field=HousingMarket.class.getDeclaredField("leases");field.setAccessible(true);field.set(market,market.result().leases());market.strikePriceDemand(offers);
+        return market;
+    }
+
+    static void sharingBook(String label,HousingMarket market,List<HousingChoice.Offer> offers) {
+        var leases=market.result().leases();
+        for(var o:offers){double physical=leases.stream().filter(l->l.home().equals(o.key())).mapToDouble(HousingChoice.Lease::count).sum();
+            double funded=leases.stream().filter(l->l.home().equals(o.key())).mapToDouble(l->l.funding().doors()).sum();
+            check(label+": the actual physical shares stay within "+o.key().dwelling(),physical<=o.count());
+            check(label+": the actual funding reconciles at stock precision for "+o.key().dwelling(),Math.abs(physical-funded)<=FamilyModel.packingRounding(o.count()));}
+        double sponsored=leases.stream().mapToDouble(l->l.funding().sponsored()).sum();
+        check(label+": hosting and sponsored contracts agree exactly",market.hosted()==sponsored);
+        check(label+": no temporary pool is saved",leases.stream().noneMatch(l->l.cell().endsWith("#pool")));
+        var json=new com.google.gson.Gson();String saved=json.toJson(market.forSave());boolean restored=true;String refusal="";
+        try{var copy=new HousingMarket();copy.restore(json.fromJson(saved,HousingMarket.State.class));restored=saved.equals(json.toJson(copy.forSave()));}
+        catch(IllegalArgumentException expected){restored=false;refusal=" ("+expected.getMessage()+")";}
+        check(label+": unchanged strict save guards and JSON round-trip accept the actual book"+refusal,restored);
+    }
+
+    /** The existing census clamp is exercised within its own tolerance, before normal hosts or guest donations are committed. */
+    static void emergencySharingControls() {
+        System.out.println("--- accepted normal hosts, clipped guests and mixed sharing contracts (HCT1 P1 controls) ---");
+        try {
+            for(boolean normalHost:new boolean[]{true,false}) {
+                Game game=new Game(GameFiles.scratch("hct1-sharing-clipped-"+normalHost));
+                String student=game.getHouseholdBalance().cells().stream().filter(c->c instanceof StudentHousehold).findFirst().orElseThrow().key();
+                String poor=game.getHouseholdBalance().cells().stream().filter(c->c instanceof UnemployedHousehold u
+                        &&u.status()==UnemployedHousehold.Status.OFF_EI).findFirst().orElseThrow().key();
+                // The sharing cap proposes one group; its five-person move is only one ULP above the real availability.
+                double singles=5/FamilyModel.MAX_SHARING,requested=singles*FamilyModel.MAX_SHARING/5;
+                double available=Math.nextDown(5d),accepted=available/5;
+                check("fixture: the one-group move clips within the existing availability bound without an overshoot exception",
+                        requested==1&&5*requested>available&&5*requested<=available+FamilyModel.packingRounding(available)&&accepted<requested);
+                game.getFamilies().setSeekers(normalHost?512:0,available);
+                var home=o("clipped-host",1,normalHost?12:6,100,1,0,false,10);
+                var demands=new ArrayList<>(List.of(d(student,singles,1,0,0,normalHost?10:0)));
+                if(normalHost)demands.add(d(poor,512,1,0,0,0));else demands.add(d("existing-host",1,1,0,0,10));
+                List<HousingChoice.Lease> held=normalHost?List.of():List.of(new HousingChoice.Lease("existing-host",home.key(),1,10));
+                var market=sharingPhase(game,demands,List.of(home),held);var leases=market.result().leases();
+                check("the clipped source moves exactly its available people",game.getFamilies().getSeekersSharing(FamilyModel.Seeker.STUDENT)==available);
+                check("the clipped pool retains exactly its accepted households",leases.stream().filter(l->l.cell().equals(student+"#sharing")).mapToDouble(HousingChoice.Lease::households).sum()==accepted);
+                if(normalHost){
+                    check("the proposed normal host funds only its accepted normal lease",leases.stream().filter(l->l.cell().equals(student+"#sharing")).mapToDouble(l->l.funding().full()).sum()==accepted);
+                    check("the poorer pool receives exactly the accepted proposed host's room",leases.stream().filter(l->l.cell().equals(poor+"#sharing")).mapToDouble(l->l.funding().sponsored()).sum()==accepted);
+                    check("the hosted poorer pool moves only the people its accepted room holds",game.getFamilies().getSeekersSharing(FamilyModel.Seeker.UNEMPLOYED)==5*accepted);
+                } else check("the original host gives up only the accepted clipped guest's half share",leases.stream().filter(l->l.cell().equals("existing-host")).mapToDouble(HousingChoice.Lease::count).sum()==1-accepted/2);
+                check("clipping preserves the exact funded physical occupancy",market.occupied()==(normalHost?accepted:1)
+                        &&market.occupied()==leases.stream().mapToDouble(l->l.funding().doors()).sum());
+                sharingBook(normalHost?"clipped proposed host":"clipped hosted guest",market,List.of(home));
+            }
+            Game game=new Game(GameFiles.scratch("hct1-sharing-mixed"));double available=Math.nextDown(15d);game.getFamilies().setSeekers(0,available);
+            String student=game.getHouseholdBalance().cells().stream().filter(c->c instanceof StudentHousehold).findFirst().orElseThrow().key();
+            var paid=o("mixed-paid",1,12,70,1,0,false,10);var host=o("mixed-host",1,12,70,1,0,false,10);
+            var market=sharingPhase(game,List.of(d("existing-host",1,1,0,0,10),d(student,15/FamilyModel.MAX_SHARING,1,0,0,10)),List.of(paid,host),
+                    List.of(new HousingChoice.Lease("existing-host",host.key(),1,10)));
+            var leases=market.result().leases();var shifts=market.forSave().sharing;double groups=available/5,guests=groups-1;
+            check("fixture: the same pool has both a paid normal contract and a sponsored contract",
+                    leases.stream().filter(l->l.cell().equals(student+"#sharing")).mapToDouble(l->l.funding().full()).sum()==1
+                    &&leases.stream().filter(l->l.cell().equals(student+"#sharing")).mapToDouble(l->l.funding().sponsored()).sum()==guests);
+            check("fixture: the mixed pool's remaining two groups clip within the existing availability bound",
+                    10>available-5&&10<=available-5+FamilyModel.packingRounding(available-5)&&guests<2);
+            check("the mixed pool has one final transfer carrying both actual stages",shifts.size()==1&&shifts.getFirst().groups()==groups
+                    &&shifts.getFirst().sourceCount()==15/FamilyModel.MAX_SHARING&&shifts.getFirst().targetCount()==0);
+            check("the mixed pool moves each person once",game.getFamilies().getSeekersSharing(FamilyModel.Seeker.STUDENT)==available);
+            check("the mixed pool updates its final count and pooled budget once",market.forSave().demand.stream()
+                    .anyMatch(d->d.key().equals(student+"#sharing")&&d.count()==groups&&d.budget()==50));
+            check("the mixed pool preserves exact physical stock and original plus new bills",market.occupied()==2&&market.receipts()==20);
+            sharingBook("mixed normal and hosted pool",market,List.of(paid,host));
+        } catch(ReflectiveOperationException e) {throw new AssertionError(e);}
+    }
+
+    static HousingChoice.Result doubleGuests(Game game,List<HousingChoice.Demand> demands,List<HousingChoice.Offer> offers,
+                                             List<HousingChoice.Lease> leases,double source) throws ReflectiveOperationException {
+        var market=new HousingMarket();
+        double doors=leases.stream().mapToDouble(HousingChoice.Lease::count).sum();
+        double housed=leases.stream().mapToDouble(HousingChoice.Lease::households).sum();
+        double waiting=demands.stream().mapToDouble(HousingChoice.Demand::count).sum()-housed;
+        for(var entry:Map.<String,Object>of("demand",demands,"offers",offers,
+                "result",new HousingChoice.Result(leases,0,doors,housed-doors,0,0,waiting)).entrySet()) {
+            var field=HousingMarket.class.getDeclaredField(entry.getKey());field.setAccessible(true);field.set(market,entry.getValue());
+        }
+        var method=HousingMarket.class.getDeclaredMethod("emergencyDoubling",Game.class,double.class);
+        method.setAccessible(true);method.invoke(market,game,source);
+        return market.result();
+    }
+
+    static void groupingBoundaries() {
+        System.out.println("--- grouping money never crosses a hard budget boundary (HCT1) ---");
+        double budget=.64363697222816;
+        var good=o("within",1,2,40,1,0,false,Math.nextDown(budget));
+        var dear=o("beyond",1,2,40,1,0,false,Math.nextUp(budget));
+        var result=clear(List.of(d("buyer",1,1,0,0,budget)),List.of(good,dear));
+        near("an adjacent affordable ask keeps its full eligible demand",count(result,"buyer","within"),1);
+        check("an adjacent unaffordable ask is never funded",count(result,null,"beyond")==0);
+        result=clear(List.of(d("low",1,1,0,0,budget),d("high",1,1,0,0,Math.nextUp(budget))),List.of(dear));
+        check("an adjacent budget below the ask gets no lease",count(result,"low",null)==0);
+        near("the adjacent budget that can pay keeps the home",count(result,"high",null),1);
+
+        double bridgeGap=0,worstExtreme=0;boolean budgetPreferences=true,bridgeCaused=true,extremeCaused=true,preferencesCaused=true;
+        for(int month=0;month<48;month++){
+            var buyer=d("buyer",1,1,0,0,1);
+            var first=o("first",1,1,50,1,0,false,.5);
+            var last=o("last",1,1,50,1,0,false,.500000000003);
+            var bridge=o("bridge",Math.ulp(1d),1,50,1,0,false,.5000000000015);
+            double firstScore=HousingChoice.score(buyer,first),lastScore=HousingChoice.score(buyer,last),bridgeScore=HousingChoice.score(buyer,bridge);
+            double arithmetic=FamilyModel.packingRounding(2*HousingChoice.BUDGET_WEIGHT);
+            bridgeCaused&=firstScore-lastScore>arithmetic&&firstScore-bridgeScore<arithmetic&&bridgeScore-lastScore<arithmetic;
+            var endpoints=HousingChoice.clear(List.of(buyer),List.of(first,last),List.of(),month);
+            var bridged=HousingChoice.clear(List.of(buyer),List.of(first,bridge,last),List.of(),month);
+            bridgeGap=Math.max(bridgeGap,Math.abs(count(endpoints,"buyer","first")-count(bridged,"buyer","first")));
+            var extreme=o("extreme",1,1,Double.MIN_VALUE,1,0,false,.5);
+            extremeCaused&=Double.isFinite(firstScore)&&HousingChoice.score(buyer,extreme)==Double.NEGATIVE_INFINITY;
+            var finite=HousingChoice.clear(List.of(buyer),List.of(first,extreme),List.of(),month);
+            worstExtreme=Math.max(worstExtreme,count(finite,"buyer","extreme"));
+            var low=d("low",1,1,0,0,1);var high=d("high",1,1,0,0,10);
+            var free=o("free",1,1,50,1,0,false,0);var premium=o("premium",1,1,50,1.1,0,false,1);
+            preferencesCaused&=HousingChoice.affordable(low,premium)&&HousingChoice.score(low,free)>HousingChoice.score(low,premium)
+                    &&HousingChoice.score(high,premium)>HousingChoice.score(high,free);
+            var preferences=HousingChoice.clear(List.of(low,high),List.of(free,premium),List.of(),month);
+            budgetPreferences&=count(preferences,"low","free")==1&&count(preferences,"high","premium")==1;
+        }
+        check("bridge endpoints differ beyond the arithmetic bound while each adjacent gap is inside",bridgeCaused);
+        check("a negligible bridge cannot erase the endpoints' strict preference",bridgeGap<=FamilyModel.packingRounding(1));
+        check("the accepted tiny area actually causes a nonfinite penalty",extremeCaused);
+        check("an infinite area penalty never ties a finite alternative",worstExtreme==0);
+        check("both budgets can pay but actually prefer different homes",preferencesCaused);
+        check("different budget sensitivities retain their different preferred homes",budgetPreferences);
+    }
+
+    static HousingChoice.Result hostBook(Game game,int key,double tiny,boolean unfitAlternative) throws ReflectiveOperationException {
+        var a=new HousingChoice.Offer(new HousingInventory.Key(900,"host-a-"+key),1,6,2,70,1,0,false,10,0);
+        var b=new HousingChoice.Offer(new HousingInventory.Key(900,"host-b-"+key),1,6,2,70,1,100,false,10,0);
+        var other=new HousingChoice.Offer(new HousingInventory.Key(900,"aaa-other"),1,6,2,70,1,0,false,10,0);
+        var cells=List.of(d("host-a",1,1,0,0,10),d("host-b",1,1,0,0,10),
+                d("resident",1-tiny,unfitAlternative?5:6,0,0,10),d("tiny-host",tiny,1,0,0,10),d("guest",1,2,0,0,0));
+        var leases=new ArrayList<>(List.of(new HousingChoice.Lease("host-a",a.key(),1,10),
+                new HousingChoice.Lease("host-b",b.key(),1,10),new HousingChoice.Lease("resident",other.key(),1-tiny,10*(1-tiny))));
+        if(tiny>0)leases.add(new HousingChoice.Lease("tiny-host",other.key(),tiny,10*tiny));
+        return doubleGuests(game,cells,List.of(a,b,other),leases,4);
+    }
+
+    static void hostRoomRounding() {
+        System.out.println("--- host-room dust and incompatible alternatives confer no priority (HCT1) ---");
+        try {
+            Game game=new Game(GameFiles.scratch("hct1-host-room-rounding"));
+            double tiny=FamilyModel.packingRounding(4)/64,dustGap=0,alternativeGap=0;
+            boolean noDustGuest=true,keptClaim=true;
+            for(int i=0;i<48;i++) {
+                var before=hostBook(game,i,0,false);
+                var after=hostBook(game,i,tiny,false);
+                var unfit=hostBook(game,i,0,true);
+                dustGap=Math.max(dustGap,Math.abs(count(before,"guest","host-a-"+i)-count(after,"guest","host-a-"+i)));
+                alternativeGap=Math.max(alternativeGap,Math.abs(count(before,"guest","host-a-"+i)-count(unfit,"guest","host-a-"+i)));
+                noDustGuest&=count(after,"guest","aaa-other")==0;
+                keptClaim&=after.leases().stream().anyMatch(l->l.cell().equals("tiny-host")&&l.households()==tiny&&l.bill()==10*tiny);
+                check("host-room completion stays within the three actual doors",count(after,null,null)<=3);
+                near("all four households remain in the host-room book",after.leases().stream().mapToDouble(HousingChoice.Lease::households).sum()+after.unplaced(),4);
+            }
+            check("a census-sized host residue shelters no new guest",noDustGuest);
+            check("the small host keeps its existing household and rent to the bit",keptClaim);
+            near("host dust cannot reorder the real alternatives",dustGap,0);
+            near("an incompatible host cannot rename the real alternatives",alternativeGap,0);
+        } catch(ReflectiveOperationException e) {throw new AssertionError(e);}
+    }
+
+    static void residualOutcomes(){
+        System.out.println("--- a vacant-door residue changes no unplaced household's reason (HCT1) ---");
+        double stock=Math.scalb(1.0,20),rounding=FamilyModel.packingRounding(stock);
+        for(boolean real:new boolean[]{false,true}){
+            double occupied=real?stock-4*rounding:Math.nextDown(stock),vacant=stock-occupied;
+            check("fixture: "+(real?"resolved vacancy exceeds":"vacancy residue is within")+" original-stock packing",vacant>0&&(real?vacant>rounding:vacant<=rounding));
+            var home=o("outcome-stock",stock,1,40,1,0,false,1);
+            var demands=List.of(d("funded",occupied,1,0,0,1),d("unplaced",10,1,0,0,0));
+            var cleared=HousingChoice.clear(demands,List.of(home),List.of(),7,false);
+            var summary=HousingChoice.summarize(demands,List.of(home),cleared.leases(),0,occupied,0,Map.of());
+            for(var entry:Map.of("clearing",cleared,"summary",summary).entrySet()){
+                var result=entry.getValue();String label=entry.getKey()+" "+(real?"resolved vacancy":"vacancy residue");
+                check(label+" preserves the funded household and actual bill exactly",result.leases().size()==1&&result.leases().getFirst().households()==occupied&&result.leases().getFirst().count()==occupied&&result.leases().getFirst().bill()==occupied);
+                check(label+" preserves all ten unplaced households",result.unplaced()==10&&result.unaffordable()+result.noSuitable()==10);
+                check(label+" gives the actual unplaced reason",result.unaffordable()==(real?10:0)&&result.noSuitable()==(real?0:10));
+            }
+        }
+    }
+    static void normalResiduals(){
+        System.out.println("--- a normal residual is nobody in the clearing graph (HCT1) ---");
+        var a=d("real-a",1,2,0,0,10);var b=d("real-b",1,2,0,1,10);
+        var free=o("one-free-door",1,2,40,1,0,false,0);
+        double tiny=FamilyModel.packingRounding(a.count()+b.count())/64;
+        check("fixture: the extra is positive and below the full normal census packing bound",tiny>0&&tiny<FamilyModel.packingRounding(a.count()+b.count()));
+        var base=HousingChoice.clear(List.of(a,b),List.of(free),List.of(),7,false);
+        var sitter=d("sitter",tiny,2,0,2,10);var occupied=o("occupied-door",tiny,2,40,1,0,false,10);
+        var claim=new HousingChoice.Lease(sitter.key(),occupied.key(),tiny,10*tiny);
+        var keptBase=HousingChoice.clear(List.of(a,b,sitter),List.of(free,occupied),List.of(claim),7,false);
+        boolean same=true,kept=true,books=true;double largest=0;
+        for(int i=0;i<48;i++){
+            var residual=d("00-normal-residual-"+i,tiny,a.size(),a.children(),a.tier(),a.budget());
+            var after=HousingChoice.clear(List.of(residual,a,b),List.of(free),List.of(),7,false);
+            var afterClaim=HousingChoice.clear(List.of(residual,a,b,sitter),List.of(free,occupied),List.of(claim),7,false);
+            for(String cell:List.of(a.key(),b.key())){
+                double before=count(base,cell,null),now=count(after,cell,null);
+                largest=Math.max(largest,Math.abs(before-now));
+                same&=Double.doubleToLongBits(before)==Double.doubleToLongBits(now);
+                same&=Double.doubleToLongBits(count(keptBase,cell,null))==Double.doubleToLongBits(count(afterClaim,cell,null));
+            }
+            kept&=afterClaim.leases().stream().anyMatch(l->l.cell().equals(sitter.key())&&l.households()==tiny&&l.bill()==10*tiny);
+            double source=a.count()+b.count()+tiny;
+            double accounted=after.leases().stream().mapToDouble(HousingChoice.Lease::households).sum()+after.unplaced();
+            books&=Math.abs(source-accounted)<=FamilyModel.packingRounding(source);
+        }
+        System.out.println("   48 normal residual names; largest real served change "+largest);
+        check("a normal residual key cannot change either real group's served household bits",same);
+        check("an existing positive tiny claim keeps its household and rent bits",kept);
+        check("the normal clearing still accounts for the original census",books);
+        double boundary=.64363697222816;
+        var cheap=o("paid-a",1,2,40,1,0,false,Math.nextDown(boundary));
+        var dear=o("paid-b",1,2,40,1,0,false,Math.nextUp(boundary));
+        var buyer=d("real-buyer",1,1,0,0,10);
+        double paidTiny=FamilyModel.packingRounding(buyer.count())/64;
+        var paidBase=HousingChoice.clear(List.of(buyer),List.of(cheap,dear),List.of(),7,false);
+        near("fixture: the funded buyer shares equivalent paid offers before the ghost",count(paidBase,buyer.key(),"paid-a"),.5);
+        double paidGap=0;boolean paidBooks=true;
+        for(int i=0;i<48;i++){
+            var ghost=d("00-budget-ghost-"+i,paidTiny,1,0,0,boundary);
+            var paid=HousingChoice.clear(List.of(ghost,buyer),List.of(cheap,dear),List.of(),7,false);
+            for(String home:List.of("paid-a","paid-b"))paidGap=Math.max(paidGap,Math.abs(count(paidBase,buyer.key(),home)-count(paid,buyer.key(),home)));
+            double source=buyer.count()+paidTiny;
+            double accounted=paid.leases().stream().mapToDouble(HousingChoice.Lease::households).sum()+paid.unplaced();
+            paidBooks&=Math.abs(source-accounted)<=FamilyModel.packingRounding(source);
+        }
+        System.out.println("   48 below-census budget ghosts; largest real paid-offer change "+paidGap);
+        near("a below-census budget ghost cannot partition the real buyer's equivalent paid offers",paidGap,0);
+        check("the paid-offer census still accounts for its positive ghost input",paidBooks);
+    }
+
+
+    private static HousingMarket nativeMarket(Game g){return g.getSectors().realEstate().housingMarket();}
+    private static void nativeCount(String label,double actual,double expected){
+        check(label+" ("+actual+", expected "+expected+")",Double.isFinite(actual)&&Double.isFinite(expected)
+                &&Math.abs(actual-expected)<=FamilyModel.packingRounding(Math.max(Math.abs(actual),Math.abs(expected))));
+    }
+    private static void nativeMoney(String label,double actual,double expected){
+        check(label+" ("+actual+", expected "+expected+")",Double.isFinite(actual)&&Double.isFinite(expected)&&Math.abs(actual-expected)<=MoneyAudit.tolerance(Math.max(Math.abs(actual),Math.abs(expected))));
+    }
+    private static void nativeBuild(Game g,String name,long quantity){
+        var template=LongPlaytest.template(g,name);var stack=g.getBuildingManager().getStack(template);long before=stack==null?0:stack.getUnderConstruction();
+        check("native paid order succeeds: "+quantity+" "+name,LongPlaytest.build(g,name,quantity));
+        stack=g.getBuildingManager().getStack(template);check("native order enters the work queue: "+name,stack!=null&&stack.getUnderConstruction()-before==quantity);
+    }
+    private static void nativeConstruction(Game g,String label){
+        long completed=0;for(var event:g.getBuildLog().all())if(event.building.equals("House"))completed+=event.quantity;
+        var stack=g.getBuildingManager().getStack(g.getBuildingManager().getTemplateByName("House"));
+        System.out.println("   "+label+" construction: absolute month="+g.getMonth()+", elapsed="+(g.getMonth()-Game.FOUNDING_MONTH)
+                +", completed House="+completed+", standing House="+stack.getQuantity()+", House sites="+stack.getUnderConstruction());
+    }
+    private static void nativeBook(Game g,String label){
+        nativeConstruction(g,label);
+        var market=nativeMarket(g);var state=market.forSave();var inventory=g.getBuildingManager().getHousingInventory();
+        Set<HousingInventory.Key> standing=new HashSet<>();for(var stock:inventory.stock())standing.add(stock.key());
+        check(label+": native clearing has the complete catalogue",state.month==g.getMonth()&&state.classes.size()==HousingRecipe.MAX_CLASSES);
+        double total=0,placed=0,sponsored=0,stock=0,occupied=0,fundedDoors=0;
+        Map<String,HousingChoice.Demand> census=new HashMap<>();for(var d:state.demand){census.put(d.key(),d);total+=d.count();}
+        for(var c:state.classes){
+            var key=new HousingInventory.Key(c.recipe,c.dwelling);double physical=0,funded=0,bills=0;
+            for(var l:state.leases)if(l.home().equals(key)){physical+=l.count();funded+=l.funding().doors();bills+=l.bill();}
+            stock+=c.homes;occupied+=physical;fundedDoors+=funded;
+            if(standing.contains(key))check(label+": physical RE stock bounds "+key,c.occupied<=c.homes&&c.homes<=inventory.owned(key,HousingInventory.Owner.REAL_ESTATE));
+            else check(label+": an unbuilt class has no occupied, funded or billed stock "+key,c.homes==0&&c.occupied==0&&physical==0&&funded==0&&bills==0);
+            nativeCount(label+": class occupancy equals actual leases "+key,c.occupied,physical);
+            nativeCount(label+": hosts retain exactly funded occupancy "+key,physical,funded);
+            for(var l:state.leases)if(l.home().equals(key))nativeMoney(label+": contract bill follows its funding "+l.cell(),l.bill(),funded>0?l.funding().doors()*bills/funded:0);
+        }
+        for(var l:state.leases){
+            placed+=l.households();sponsored+=l.funding().sponsored();
+            nativeCount(label+": contract households retain their funding "+l.cell(),l.households(),l.funding().households());
+            check(label+": lease has a real census cell "+l.cell(),census.containsKey(l.cell())&&!l.cell().endsWith("#pool"));
+        }
+        for(var d:state.demand){double n=state.leases.stream().filter(l->l.cell().equals(d.key())).mapToDouble(HousingChoice.Lease::households).sum();
+            check(label+": placements stay inside the cell census "+d.key(),n<=d.count()+FamilyModel.packingRounding(d.count()));}
+        nativeCount(label+": placed and unplaced close the actual census",placed+state.unplaced,total);
+        nativeCount(label+": hosted households equal sponsored contracts",state.hosted,sponsored);
+        nativeMoney(label+": the landlord bills only actual lease receipts",market.receipts(),g.getSectors().realEstate().getRentIncome());
+        System.out.println("   "+label+" snapshot: absolute month="+g.getMonth()+", elapsed="+(g.getMonth()-Game.FOUNDING_MONTH)
+                +", stock="+stock+", occupied doors="+occupied+", funded doors="+fundedDoors+", census="+total+", placed="+placed
+                +", sponsored="+sponsored+", receipts="+market.receipts()+", current sharing="+state.sharing);
+        for(var flow:state.sharing){
+            var source=census.get(flow.source());var target=census.get(flow.target());
+            check(label+": recorded sharing has its source and target census",source!=null&&target!=null);
+            if(source!=null&&target!=null){
+                nativeCount(label+": five singles leave per accepted group",source.count(),flow.sourceCount()-5*flow.groups());
+                nativeCount(label+": each accepted group enters its target",target.count(),flow.targetCount()+flow.groups());
+                nativeCount(label+": sharing conserves actual people",source.count()+5*target.count(),flow.sourceCount()+5*flow.targetCount());
+                var cell=g.getHouseholdBalance().cellByKey(flow.source());
+                check(label+": native sharing source is a real working single",cell instanceof WorkingHousehold w&&w.shape()==FamilyStructure.SINGLE_ADULT);
+                if(cell instanceof WorkingHousehold w){
+                    nativeCount(label+": family singles census commits the transfer",g.getFamilies().get(w.shape(),w.tier(),w.stage()),source.count());
+                    nativeCount(label+": family shared census commits the transfer",g.getFamilies().get(FamilyStructure.SHARED_ADULTS,w.tier(),w.stage()),target.count());
+                }
+            }
+        }
+    }
+    private static void nativeAudits(Game g,String label){
+        var pools=g.getLastMoneyAudit();var households=g.getLastHouseholdsAudit();
+        check(label+": both audits belong to the played month",pools!=null&&households!=null&&pools.month==g.getMonth()&&households.month==g.getMonth());
+        if(pools!=null&&households!=null){
+            check(label+": all money pools conserve",Math.abs(pools.residual)<=MoneyAudit.tolerance(Math.abs(pools.before)+Math.abs(pools.after)+pools.inflows+pools.outflows));
+            check(label+": household money conserves",Math.abs(households.residual)<=MoneyAudit.tolerance(households.moved()+Math.abs(households.before)+Math.abs(households.after)));
+        }
+        nativeMoney(label+": no cash moves after the audit",g.getPostAuditDrift(),0);
+    }
+    private static void nativeArray(String label,double[] a,double[] b){
+        boolean same=a.length==b.length;
+        for(int i=0;same&&i<a.length;i++)same=Double.isFinite(a[i])&&Double.isFinite(b[i])
+                &&Math.abs(a[i]-b[i])<=Math.min(.01,FamilyModel.packingRounding(Math.max(Math.abs(a[i]),Math.abs(b[i]))));
+        check(label,same);
+    }
+    private static void nativePersisted(Game live,Game loaded,String label){
+        var json=new com.google.gson.Gson();var a=live.getHouseholdBalance();var b=loaded.getHouseholdBalance();
+        check(label+": persisted contracts, asks, actual sharing and hosting match exactly",json.toJson(nativeMarket(live).forSave()).equals(json.toJson(nativeMarket(loaded).forSave())));
+        check(label+": native titles match exactly",json.toJson(live.getBuildingManager().getHousingInventory().forSave()).equals(json.toJson(loaded.getBuildingManager().getHousingInventory().forSave())));
+        check(label+": persisted home positions match exactly",json.toJson(a.homePositionsForSave()).equals(json.toJson(b.homePositionsForSave())));
+        nativeArray(label+": persisted family census matches",live.getFamilies().toSaveArray(),loaded.getFamilies().toSaveArray());
+        nativeArray(label+": persisted population census matches",live.getCohorts().toSaveArray(),loaded.getCohorts().toSaveArray());
+        nativeArray(label+": persisted household balances match",a.toSaveArray(),b.toSaveArray());
+        nativeArray(label+": saved per-cell stocks and afterFixed match",a.toCellSaveArray(),b.toCellSaveArray());
+    }
+    /** Native production cause nearest the exact boundary control; the old class may also pass this city. */
+    private static void nativeContinuation(){
+        System.out.println("--- a paid catalogue town commits sponsored sharing, native save and three more months (HCT1) ---");
+        java.io.PrintStream report=System.out;
+        try(var quiet=new java.io.PrintStream(java.io.OutputStream.nullOutputStream())){
+            // Only game narration is quiet; labeled assertions remain on the harness's report stream.
+            Founding founding=Founding.named("HCT1 Native",Founding.Preset.WEALTHY,WorldEconomy.DEFAULT_MEAN_INFLATION).withUnfitted(false);
+            GameFiles files=GameFiles.scratch("hct1-native-continuation");Game live=new Game(files,founding);
+            System.setOut(quiet);live.newGame(founding);live.getAutoBuilder().setCashAnyway(true,live.getDecisions());live.getAutoBuilder().setOn(true,live.getDecisions());System.setOut(report);
+            nativeBuild(live,"House",12);nativeBuild(live,"Convenience Store",3);nativeBuild(live,"Mixed Farm",2);
+            long completed=0;
+            System.setOut(quiet);int before=live.getMonth();int ran=live.simulateMonths(1);System.setOut(report);
+            check("native bootstrap advances a full production month",ran==1&&live.getMonth()==before+1);
+            for(var event:live.getBuildLog().all())if(event.month==live.getMonth()&&event.building.equals("House"))completed+=event.quantity;
+            nativeBook(live,"native first clearing month "+live.getMonth());nativeAudits(live,"native first clearing month "+live.getMonth());
+            var house=live.getBuildingManager().getTemplateByName("House");var stack=live.getBuildingManager().getStack(house);
+            check("native first clearing has five actually completed paid houses and seven real House sites",live.getMonth()-Game.FOUNDING_MONTH==1&&completed==5&&stack.getQuantity()==5&&stack.getUnderConstruction()==7);
+            var state=nativeMarket(live).forSave();check("native city caused current recorded five-person sharing",state.month==live.getMonth()&&!state.sharing.isEmpty());
+            double acceptedSponsored=0;
+            for(var flow:state.sharing){
+                var target=state.leases.stream().filter(l->l.cell().equals(flow.target())).toList();double groups=target.stream().mapToDouble(HousingChoice.Lease::households).sum();
+                System.out.println("   native shared target acceptance: "+flow+", accepted target households="+groups+", contracts="+target);
+                check("new native shared target starts empty: "+flow.target(),flow.targetCount()==0&&flow.groups()>0);
+                check("recorded native groups are the exact target contracts: "+flow.target(),groups==flow.groups());
+                for(var lease:target){check("new shared target has its own exact sponsored funding and zero bill: "+lease.cell(),lease.bill()==0&&lease.funding().full()==0&&lease.funding().half()==0
+                            &&lease.funding().sponsored()==lease.households()&&lease.count()==lease.households()/2);acceptedSponsored+=lease.funding().sponsored();}
+            }
+            System.out.println("   native new-target acceptance: sharing entries="+state.sharing.size()+", sponsored target households="+acceptedSponsored);
+            check("native acceptance is caused in new shared target cells, beyond aggregate sponsorship (groups "+acceptedSponsored+")",acceptedSponsored>0);
+            System.setOut(quiet);var saved=live.saveGame(10,"HCT1 native sponsored sharing");Game loaded=new Game(files);loaded.loadGameSave(10);System.setOut(report);
+            check("whole native scratch slot-ten save succeeds",saved.whole());
+            check("native catalogue-aware load accepts the actual city",loaded.getLoadFailure()==null&&loaded.getMonth()==live.getMonth());
+            nativeBook(loaded,"native loaded month "+loaded.getMonth());nativePersisted(live,loaded,"native immediate load month "+live.getMonth());
+            // The ordinary next player stage is identical on both; no unsaved settled bill is reconstructed on load.
+            nativeBuild(live,"House",20);nativeBuild(loaded,"House",20);
+            for(int i=0;i<3;i++){
+                System.setOut(quiet);int liveBefore=live.getMonth(),loadedBefore=loaded.getMonth();int liveRan=live.simulateMonths(1),loadedRan=loaded.simulateMonths(1);System.setOut(report);
+                check("live and loaded cities each settle native month "+(Game.FOUNDING_MONTH+i+2),liveRan==1&&loadedRan==1&&live.getMonth()==liveBefore+1&&loaded.getMonth()==loadedBefore+1&&live.getMonth()-Game.FOUNDING_MONTH==i+2);
+                nativeBook(live,"native live month "+live.getMonth());nativeBook(loaded,"native loaded month "+loaded.getMonth());nativeAudits(live,"native live month "+live.getMonth());nativeAudits(loaded,"native loaded month "+loaded.getMonth());
+                nativePersisted(live,loaded,"native next settled month "+live.getMonth());
+                var a=live.getHouseholdBalance();var b=loaded.getHouseholdBalance();String month=" in month "+live.getMonth();
+                for(var cell:a.cells())nativeMoney("both settled cities bill the same owner cell "+cell.key()+month,a.ownerBillOf(cell.key()),b.ownerBillOf(cell.key()));
+                nativeMoney("both settled cities record the same owner bills"+month,a.homeBillsBilled(),b.homeBillsBilled());
+                nativeMoney("both settled cities pay the same owner bills"+month,a.homeBillsPaid(),b.homeBillsPaid());
+                nativeMoney("both settled cities leave the same unpaid owner bills"+month,a.homeBillsUnpaid(),b.homeBillsUnpaid());
+                nativeMoney("settled live owner bills close"+month,a.homeBillsBilled(),a.homeBillsPaid()+a.homeBillsUnpaid());
+                nativeMoney("settled loaded owner bills close"+month,b.homeBillsBilled(),b.homeBillsPaid()+b.homeBillsUnpaid());
+            }
+        }catch(RuntimeException failure){System.setOut(report);check("native production continuation completes: "+failure,false);}
+        finally{System.setOut(report);}
+    }
+
     public static void main(String[] args){
+        normalResiduals();
+        residualOutcomes();
+        emergencyRounding();
+        emergencySharingCommit();
+        emergencySharingControls();
+        hostRoomRounding();
+        groupingBoundaries();
         tenureFollowsThePeople();
         mixedContracts();
         paidExcessContracts();
@@ -282,6 +793,7 @@ public final class HousingChoiceCheck {
                 List.of(new HousingChoice.Lease("staying",occupied.key(),Math.nextDown(100.0),Math.nextDown(100.0)*10)),7);
         check("an incumbent's one-ULP remainder creates no extra normal mover",r.suitable()==1);
         check("rounding residual eligibility never invents an incumbent or a door",count(r,"staying",null)<=100&&count(r,null,null)<=101);
+        nativeContinuation();
         System.out.println(fails==0?"HousingChoiceCheck: ALL PASSED":fails+" FAILED");if(fails>0)System.exit(1);
     }
 }

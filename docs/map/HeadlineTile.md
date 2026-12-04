@@ -1,6 +1,6 @@
 # HeadlineTile.java - 149 lines · 11 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/HeadlineTile.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/HeadlineTile.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > One figure's inside in the strip (UX2; a tile of three rows with a sparkline from 0.7.24 until then): the label in its
 > area's colour on the top row with its (i), and under it the figure with its change line beside it, the longest of its
