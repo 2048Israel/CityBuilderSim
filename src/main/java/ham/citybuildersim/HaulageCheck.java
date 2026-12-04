@@ -214,12 +214,19 @@ public class HaulageCheck {
 
     /**
      * The month about to be billed, worked out from the model's own getters before the haul runs. `own` is each sector's share in
-     * force (Haulage.getShare(Sector)), `share` the city's, `fit` the one figure the sectors' carried are scaled by when together they
-     * pass what the trucks could carry (1 when they do not), and `lowest` the least any sector with legs is billed at (0 with no legs).
+     * force (Haulage.getShare(Sector)), `share` the city's, `fit` the one figure the sectors' carried are scaled by when with the power plants' (carried
+     * whole, first) they pass what the trucks could carry (1 when they do not), and `lowest` the least any sector with legs is billed at (0 with no legs).
      */
     static final class Pred {
         final Map<Sector, Double> legs = new LinkedHashMap<>(), own = new LinkedHashMap<>();
         double tonnes, capacity, quote, share, fit = 1, lowest;
+        /**
+         * THE POWER PLANTS' FUEL (PFR1), a shipper beside the sectors with no Sector of its own: the shares the cargo moves at (the weights of its row's
+         * legs, read again after a month, whose top draws the row anew), its legs as the row stands now, the share its key (Trade.CITY) was dealt, and the sectors' own
+         * tonnes (`sectorTonnes`, `tonnes` less the plants'), which a save carries to the bit where the plants' row, drawn at the top of each month, does not cross it.
+         */
+        final double[] rail = new double[Good.values().length], sea = new double[Good.values().length];
+        double home, quay, plants, plantsOwn, sectorTonnes;
 
         /** The share of its legs the sector is billed at: its own share in force, scaled to the trucks' capacity. */
         double f(Sector s) { return own.getOrDefault(s, 0.0) * fit; }
@@ -247,19 +254,56 @@ public class HaulageCheck {
                 p.tonnes += t;
             }
         }
+        for (Good g : Good.values()) {
+            p.rail[g.ordinal()] = fr.railShareInForce(g);
+            p.sea[g.ordinal()] = fr.seaShareInForce(g);
+        }
+        p.home = fr.getHomeShare();
+        p.quay = fr.getQuayShare();
+        // ...and the power plants' fuel (PFR1): the utility's row is a shipper, its legs in the haul and its share dealt under Trade.CITY.
+        p.plants = plantsLegs(game, p);
+        // ...at a share of 1, whatever its key was dealt (REV-PFR1 P3: the firm row; before its first deal "city" reads the newest share).
+        p.plantsOwn = 1;
+        p.sectorTonnes = p.tonnes;
+        p.tonnes += p.plants;
         p.capacity = h.trucks() * T;
         p.quote = h.getQuote();
         p.share = h.getShare();
-        double carried = 0;
+        // ...THE PLANTS ARE CARRIED WHOLE, FIRST (PFR1; REV-PFR1 item 2): the sectors' carried is scaled to the room the plants' leaves.
+        double plantsCarried = p.plants * p.plantsOwn, carried = 0;
         for (Map.Entry<Sector, Double> e : p.legs.entrySet()) {
             double own = h.getShare(e.getKey());
             p.own.put(e.getKey(), own);
             carried += e.getValue() * own;
         }
-        if (carried > p.capacity) p.fit = Math.max(0, p.capacity / carried);
-        p.lowest = p.legs.isEmpty() ? 0 : 1;
+        if (plantsCarried + carried > p.capacity) p.fit = carried > 0 ? Math.max(0, Math.min(1, (p.capacity - plantsCarried) / carried)) : 1;
+        p.lowest = p.legs.isEmpty() && !(p.plants > 0) ? 0 : 1;
         for (Sector s : p.legs.keySet()) p.lowest = Math.min(p.lowest, p.f(s));
+        if (p.plants > 0) p.lowest = Math.min(p.lowest, p.plantsOwn * plantsFit(p.plants, p.capacity));
         return p;
+    }
+
+    /**
+     * The part of the power plants' legs the trucks carry (REV-PFR1 P2): all of them when the trucks reach, else what the trucks could
+     * carry over the legs; the rest is hired outside the city (Haulage.OUTSIDE_AS) and no sector is carried at all.
+     */
+    static double plantsFit(double plantsLegs, double capacity) {
+        return plantsLegs > capacity ? Math.max(0, capacity / plantsLegs) : 1;
+    }
+
+    /** The utility's fuel row (PFR1): the power plants as a shipper, whose legs the haul bills beside the sectors' and whose key in the deal is Trade.CITY. */
+    static UtilitiesHandler.FuelRow plants(Game game) { return game.getServicesManager().getUtilitiesHandler().fuelRow(); }
+
+    /** What the haul billed the power plants' fuel under one name (PFR1): "Haulage", "Rail freight" or "Port handling", city money, the month's. */
+    static double plantsLine(Game game, String what) {
+        return game.getServicesManager().getUtilitiesHandler().getFuelFreightBy().getOrDefault(what, 0.0);
+    }
+
+    /** The legs of the plants' fuel row as it stands, good by good, at the shares a prediction read (PFR1): what the haul bills them, once the month has drawn the row. */
+    static double plantsLegs(Game game, Pred p) {
+        double t = 0;
+        for (Good g : Good.values()) t += Haulage.legTonnes(plants(game), g, p.rail[g.ordinal()], p.sea[g.ordinal()], p.home, p.quay);
+        return t;
     }
 
     static double line(Sector s) { return s.otherInputParts().getOrDefault(Haulage.BILLED_AS, 0.0); }
@@ -305,6 +349,24 @@ public class HaulageCheck {
                 worst = Math.max(worst, got);
             }
         }
+        // ...AND THE POWER PLANTS' FUEL (PFR1), a shipper too: its legs are the utility's row after the month (the month's top draws it, just before
+        // the haul), at the shares the prediction read; its share the one its key was dealt; its line the utility's. Billed WHOLE, at a 1 of its
+        // share whatever part the sectors are (REV-PFR1 item 2: carried first), and its line is in the sum the cap is held to; past the trucks, the
+        // trucks' capacity of them and the rest on the outside carriers' line (REV-PFR1 P2), at the same quote.
+        double plantsGot = plantsLine(game, Haulage.BILLED_AS), plantsLegs = plantsLegs(game, p), plantsOut = plantsLine(game, Haulage.OUTSIDE_AS);
+        lines += plantsGot;
+        if (plantsGot > 0) billed++;
+        if (plantsLegs > 0 && p.quote > 0 && p.plantsOwn > 0) {
+            double whole = plantsFit(plantsLegs, p.capacity);
+            double f = plantsGot / (plantsLegs * p.quote * p.plantsOwn), out = plantsOut / (plantsLegs * p.quote);
+            double miss = Math.max(Math.abs(f - whole), Math.abs(out - (1 - whole)));
+            if (miss > worst) worstWhere = String.format("the plants billed at %.9f of their share %.9f against %.9f, outside %.9f against %.9f (%.6f for %,.0f t of legs at %.8f)",
+                    f, p.plantsOwn, whole, out, 1 - whole, plantsGot, plantsLegs, p.quote);
+            worst = Math.max(worst, miss);
+        } else if (plantsGot > 1e-12) {
+            worstWhere = String.format("the plants billed %.6f with no legs, or no share, in their row", plantsGot);
+            worst = Math.max(worst, plantsGot);
+        }
         if (!Double.isNaN(fit)) {
             boolean uncapped = near(fit, 1, 1e-9);
             boolean capped = fit < 1 && near(lines, p.capacity * p.quote, 1e-9);
@@ -339,7 +401,8 @@ public class HaulageCheck {
     static double sum(Game game) {
         double t = 0;
         for (Sector s : game.getSectors().all()) if (!(s instanceof Freight)) t += line(s);
-        return t;
+        // ...and the power plants' (PFR1): the utility is billed its fuel's legs in the same haul, a shipper with no sector.
+        return t + plantsLine(game, Haulage.BILLED_AS);
     }
 
     /** The GOODS tonnes a sector's standing plant moves, in and out, worked out from its capacities (no captive good in these cities). */
@@ -391,7 +454,7 @@ public class HaulageCheck {
     }
 
     /**
-     * A good's shares of the city's trade, from the sectors' own month: the units shipped abroad over those and the units bought at
+     * A good's shares of the city's trade, from the sectors' own month and the power plants' fuel row (PFR1): the units shipped abroad over those and the units bought at
      * home, and the units landed over those and the units bought at home - or, with nothing traded, 1 for a good the world buys (sells)
      * and 0 for one it does not. {import share, export share}. Haulage strikes them at each haul from these rows (FR2 review), so they
      * are the ones in force right after a haul run by hand, and the ones the next haul will strike between two months.
@@ -403,6 +466,10 @@ public class HaulageCheck {
             im += Math.max(0, s.unitsImported(g));
             home += Math.max(0, s.unitsBoughtLocal(g));
         }
+        // ...and the power plants' fuel (PFR1), a shipper whose row Haulage tallies after the sectors': the coal a mine sells them is bought at home, no longer counted as shipped.
+        ex += Math.max(0, plants(game).unitsExported(g));
+        im += Math.max(0, plants(game).unitsImported(g));
+        home += Math.max(0, plants(game).unitsBoughtLocal(g));
         double exp = ex + home > 0 ? Math.max(0, Math.min(1, ex / (ex + home))) : g.exportable() ? 1 : 0;
         double imp = im + home > 0 ? Math.max(0, Math.min(1, im / (im + home))) : g.importable() ? 1 : 0;
         return new double[] { imp, exp };
@@ -411,7 +478,7 @@ public class HaulageCheck {
     /**
      * The city-leg tonnes the plant standing asks for at nameplate, from the brief's weights (the FR2 review): every sector's but
      * Freight's BULK inputs at capacity x tpu x (1 - RELIEF x rail x import share), plus its BULK outputs at capacity x tpu x export
-     * share x (1 - RELIEF x rail). The cities here make and use no captive good, so nothing is taken off for one.
+     * share x (1 - RELIEF x rail). The cities here make and use no captive good, so nothing is taken off for one. The power plants' fuel is in it too (PFR1; plantsNeed()).
      */
     static double nameplate(Game game, boolean railed) {
         Freight fr = game.getSectors().freight();
@@ -426,6 +493,22 @@ public class HaulageCheck {
                 if (g == Good.VANS || g == Good.TRUCKS || g.traffic() != Traffic.BULK) continue;
                 t += s.getCapacity(g) * g.tonnesPerUnit() * tradeShares(game, g)[1] * (1 - RELIEF * (railed ? fr.railShareInForce(g) : 0));
             }
+        }
+        return t + plantsNeed(game, railed);
+    }
+
+    /**
+     * ...AND THE POWER PLANTS' FUEL (PFR1), a shipper with no works, in the need beside the sectors': NOT at nameplate (a plant's dispatch reads no
+     * truck, and a peaker's nameplate would buy trucks for fuel it never burns) but the fuel the struck book burned in the month last struck, each
+     * BULK good received at the same weight as a works' input: tonnes a unit x (1 - RELIEF x rail x import share).
+     */
+    static double plantsNeed(Game game, boolean railed) {
+        Freight fr = game.getSectors().freight();
+        double t = 0;
+        for (Good g : Good.values()) {
+            if (g == Good.VANS || g == Good.TRUCKS || g.traffic() != Traffic.BULK) continue;
+            t += game.getServicesManager().getUtilitiesHandler().getFuelBurned(g) * g.tonnesPerUnit()
+                    * (1 - RELIEF * (railed ? fr.railShareInForce(g) : 0) * tradeShares(game, g)[0]);
         }
         return t;
     }
@@ -461,6 +544,8 @@ public class HaulageCheck {
         int months = 0, short_ = 0, enough = 0, capped = 0, sectorsBilled = 0;
         double worst = 0;
         boolean everyMonth = true, sumsToTheCent = true, goodsFree = true;
+        // ...the power plants' "Haulage" lines over the months (PFR1): a shipper beside the sectors, so the part of the bill the sectors' lines do not hold.
+        double plantsBilled = 0;
         long goodsCrossed = 0;
         double homeTonnes = 0, coalTonnes = 0, pelletTonnes = 0, oreImpTonnes = 0, fBefore = 0, quoteBefore = 0, soldLocalTonnes = 0;
         double mineBill = Double.NaN, mineExports = Double.NaN, plantWant = 0, plantGot = 0;
@@ -517,6 +602,7 @@ public class HaulageCheck {
             if (p.fit < 1) capped++;
             sumsToTheCent &= near(sum(a), h.getBill(), 1e-9)
                     && near(h.getBill(), fr.otherRevenueParts().getOrDefault("Haulage billed", 0.0), 1e-9);
+            plantsBilled += plantsLine(a, Haulage.BILLED_AS);
             if (m == 15) {
                 plantGot = line(plant);
                 mineBill = line(mine);
@@ -542,6 +628,8 @@ public class HaulageCheck {
         report("Freight's \"Haulage billed\" is the shippers' lines to the cent, and the bill is in its other revenue",
                 sumsToTheCent && h.getBill() > 0 && near(fr.statement().otherRevenue, h.getBill() + fr.otherRevenueParts().getOrDefault("Rail freight billed", 0.0), 1e-9),
                 String.format("billed %,.6fk, shippers' lines %,.6fk, %s", h.getBill(), sum(a), fr.otherRevenueParts()));
+        report("...and the power plants' fuel is among those shippers (PFR1): the utility was billed a \"Haulage\" line in the months compared",
+                plantsBilled > 0, String.format("%,.6fk over %d months, the last month's %,.6fk of %,.6fk", plantsBilled, months, plantsLine(a, Haulage.BILLED_AS), h.getBill()));
         report("...and the bill is what the trucks carried: the carried share of the legs, within the trucks' capacity",
                 h.getTonnes() > 0 && h.getCarried() > 0 && h.getCarried() <= h.getCapacityInForce() * (1 + 1e-12)
                         && h.getCarried() <= h.getTonnes() * (1 + 1e-12),
@@ -564,10 +652,22 @@ public class HaulageCheck {
         for (Sector s : a.getSectors().all()) {
             legsBack &= same(pLive.legs.getOrDefault(s, 0.0), pBack.legs.getOrDefault(back.getSectors().byKey(s.key()), 0.0));
         }
+        // THE PLANTS' ROW DOES NOT CROSS A SAVE (PFR1; Game.buyPowerFuel()): the fuel is drawn at the top of each month in the breath of the haul that bills it, so the
+        // legs the sectors' rows hold are the live city's to the bit (their tonnes, sectorTonnes), the plants' row of the loaded city is empty until the month's top
+        // draws it, and what of them is saved is the need (Haulage.plantsNeed(), the same figure in getNeed()) and the share dealt under Trade.CITY.
         report("the loaded city carries the month's units bought at home, landed and shipped: its legs are the live city's",
-                legsBack && same(pLive.tonnes, pBack.tonnes) && same(pLive.quote, pBack.quote) && same(pLive.share, pBack.share)
+                legsBack && same(pLive.sectorTonnes, pBack.sectorTonnes) && same(pLive.quote, pBack.quote) && same(pLive.share, pBack.share)
                         && same(h.trucks(), hBack.trucks()) && same(h.getNeed(), hBack.getNeed()),
-                String.format("%,.0f t of legs, quote %.6f, share %.6f, %,.2f trucks", pLive.tonnes, pLive.quote, pLive.share, hBack.trucks()));
+                String.format("%,.0f t of legs, quote %.6f, share %.6f, %,.2f trucks", pLive.sectorTonnes, pLive.quote, pLive.share, hBack.trucks()));
+        report("...and the power plants' part (PFR1): the live city's row holds legs, the loaded city's is empty, and the need and the share dealt the plants are saved",
+                pLive.plants > 0 && pBack.plants == 0 && h.plantsNeed() > 0 && same(h.plantsNeed(), hBack.plantsNeed())
+                        && same(h.shareOf(Trade.CITY), hBack.shareOf(Trade.CITY)) && same(h.getStanding(Trade.CITY), hBack.getStanding(Trade.CITY)),
+                String.format("legs %,.3f t live and %,.3f t loaded, need %,.3f t and %,.3f t", pLive.plants, pBack.plants, h.plantsNeed(), hBack.plantsNeed()));
+        // ...and the freight the plants paid at the last haul is saved with the fuel bill (PowerState.fuelFreight, fuelFreightBy; REV-PFR1 item 3).
+        UtilitiesHandler uLive = a.getServicesManager().getUtilitiesHandler(), uBack = back.getServicesManager().getUtilitiesHandler();
+        report("...and the freight the power plants paid at the last haul, in all and line by line, is the live city's (PFR1)",
+                uLive.getFuelFreight() > 0 && same(uLive.getFuelFreight(), uBack.getFuelFreight()) && uLive.getFuelFreightBy().equals(uBack.getFuelFreightBy()),
+                String.format("%.9fk live, %.9fk loaded; %s v %s", uLive.getFuelFreight(), uBack.getFuelFreight(), uLive.getFuelFreightBy(), uBack.getFuelFreightBy()));
         // WHAT THE NEED AND THE LEG PRICE ARE WEIGHED WITH: the shares of each good the city imported and exported, struck at the
         // last haul from the sectors' month and saved with Haulage; read through the leg price they weight.
         StringBuilder shares = new StringBuilder();
@@ -601,6 +701,11 @@ public class HaulageCheck {
         report("the next haul bills every sector the same \"Haulage\" line as the live city's, to the bit",
                 linesSame && h.getBill() > 0 && same(h.getBill(), hBack.getBill()),
                 diff.length() > 0 ? diff.toString() : String.format("%,.6fk billed by both", h.getBill()));
+        // THE PLANTS TOO (REV-PFR1 item 3): the month's top draws the fuel the plants burned into both cities' rows, and the haul bills it at the saved share.
+        report("...and bills the power plants the same freight as the live city's, to the bit, in all and line by line, for fuel the trucks carried (PFR1)",
+                plantsLine(a, Haulage.BILLED_AS) > 0 && uLive.getFuelFreight() > 0 && same(uLive.getFuelFreight(), uBack.getFuelFreight())
+                        && uLive.getFuelFreightBy().equals(uBack.getFuelFreightBy()) && same(plantsLine(a, Haulage.BILLED_AS), plantsLine(back, Haulage.BILLED_AS)),
+                String.format("%.9fk live, %.9fk loaded; %s v %s", uLive.getFuelFreight(), uBack.getFuelFreight(), uLive.getFuelFreightBy(), uBack.getFuelFreightBy()));
         StringBuilder unlike = new StringBuilder();
         if (!same(h.getQuote(), hBack.getQuote())) unlike.append(String.format("quote %.8f v %.8f; ", h.getQuote(), hBack.getQuote()));
         if (!same(h.getTonnes(), hBack.getTonnes())) unlike.append(String.format("tonnes %,.1f v %,.1f; ", h.getTonnes(), hBack.getTonnes()));
@@ -764,6 +869,8 @@ public class HaulageCheck {
         double need = h.getNeed();
         assertTrue("fixture: Haulage has a nameplate need to read the share against, and strikes the same one at every haul by hand",
                 need > 0 && near(need, nameplate(a, true), 1e-9) && same(h.getShare(), 1));
+        assertTrue("fixture: the power plants' fuel is a part of that need (PFR1): the check's own term for it is positive and is Haulage.plantsNeed(), to 1e-9",
+                plantsNeed(a, true) > 0 && near(plantsNeed(a, true), h.plantsNeed(), 1e-9));
         double enoughTrucks = need / T;
         while (enoughTrucks * T < need) enoughTrucks = Math.nextUp(enoughTrucks);
 
@@ -837,11 +944,14 @@ public class HaulageCheck {
         // THE SHOP IS CAUSED SHORT: the trucks gone (a fleet of none carries nothing, so no sector has a standing demand), the half
         // fleet that follows is every sector's growth alike and is shared pro rata. Struck over the .9 fleet above, the half fleet
         // would have served the smaller standing demands whole and cut only the largest (11), and the shop might not be cut at all.
+        // ...the power plants' fuel off the top of it first and whole (PFR1, REV-PFR1 item 2), so the sectors' pro rata share is the room it leaves over their growth.
         strike(a, 0);
         strike(a, enoughTrucks * .5);
         haulRatio = Sector.MIN_VAN_RATE + (1 - Sector.MIN_VAN_RATE) * h.getShare(retail);
+        double sectorsShare = (h.getCapacityInForce() - h.plantsNeed()) / (h.getNeed() - h.plantsNeed());
         report("...with vans to spare and the trucks half short it runs at the trucks' ratio, the lesser",
-                same(retail.getVanRatio(), 1) && near(h.getShare(), .5, 1e-6) && near(h.getShare(retail), .5, 1e-6)
+                same(retail.getVanRatio(), 1) && near(h.getShare(), .5, 1e-6) && h.plantsNeed() > 0 && near(h.getShare(retail), sectorsShare, 1e-6)
+                        && near(h.getShare(retail), h.getNewestShare(), 1e-12) && same(h.shareOf(Trade.CITY), 1)
                         && retail.getHaulageRatio() < 1 && near(retail.getHaulageRatio(), haulRatio, 1e-12)
                         && same(retail.getFreightRatio(), retail.getHaulageRatio()),
                 String.format("vans %.4f, trucks %.4f (its share %.4f of the city's %.4f) -> %.4f", retail.getVanRatio(), retail.getHaulageRatio(),
@@ -863,12 +973,15 @@ public class HaulageCheck {
         // ---- the need: the plant standing at nameplate, struck at each haul, not last month's legs ----
         // (The shares that weight it are struck at the haul from the sectors' rows, which a haul run by hand leaves as they are:
         // the brief's sum over the rows now is the need the haul strikes, and nameplateNeed() afterwards agrees.)
-        double indep = nameplate(g, true);
+        double indep = nameplate(g, true), plantsIndep = plantsNeed(g, true);
         haul(g);
         double np = h.nameplateNeed(g.getSectors());
         report("the need a haul strikes is the plant standing at nameplate: getNeed() is nameplateNeed(), the brief's weighted sum",
                 np > 0 && near(indep, np, 1e-9) && near(h.getNeed(), np, 1e-9) && same(h.trucksNeeded(), h.getNeed() / T),
                 String.format("need %,.0f t (nameplateNeed %,.0f, the brief's sum %,.0f) = %.2f trucks", h.getNeed(), np, indep, h.trucksNeeded()));
+        report("...and the power plants' fuel is a part of it (PFR1): the fuel the struck book burned at the leg a received tonne weighs, positive, and Haulage.plantsNeed()",
+                plantsIndep > 0 && near(plantsIndep, h.plantsNeed(), 1e-9) && plantsIndep < indep,
+                String.format("%,.3f t of %,.0f t", plantsIndep, indep));
         report("...and not last month's legs: the legs billed are what the plant ran, the need what it stands for",
                 h.getTonnes() > 0 && Math.abs(h.getNeed() - h.getTonnes()) > 1e-6 * np,
                 String.format("%,.0f t of legs billed against a need of %,.0f t", h.getTonnes(), h.getNeed()));
@@ -982,6 +1095,9 @@ public class HaulageCheck {
                         && near(1 + ph.getTightness() * (Freight.MAX_SCARCITY_MULTIPLE - 1), 1 + .5 * (Freight.MAX_SCARCITY_MULTIPLE - 1), 1e-9),
                 String.format("tightness %.9f, scarcity %.6f (MAX %.1f)", ph.getTightness(),
                         1 + ph.getTightness() * (Freight.MAX_SCARCITY_MULTIPLE - 1), Freight.MAX_SCARCITY_MULTIPLE));
+        report("...the power plants' fuel is a part of the need the half fleet is half of (PFR1): positive, and Haulage.plantsNeed()",
+                plantsNeed(pg, true) > 0 && near(plantsNeed(pg, true), ph.plantsNeed(), 1e-9) && plantsNeed(pg, true) < nameplate,
+                String.format("%,.3f t of %,.0f t", plantsNeed(pg, true), nameplate));
         report("...and the quote is the old one plus REPRICE_SPEED of the way to allowed / capacity x scarcity",
                 near(ph.getQuote(), old + (target - old) * Freight.REPRICE_SPEED, 1e-12) && ph.getAllowed() > 0 && target > old,
                 String.format("%.8f -> %.8f (target %.8f, allowed %,.4fk over %,.0f t capacity)", old, ph.getQuote(), target, ph.getAllowed(), ph.getCapacityInForce()));
@@ -1006,12 +1122,66 @@ public class HaulageCheck {
         pf.setPantry(Good.TRUCKS, nameplate / T * .0001);
         offTheBooks(ph);
         old = ph.getQuote();
+        // ...the haul's lines before it, to read this haul's alone (a haul run by hand adds to the month's rows).
+        UtilitiesHandler pu = pg.getServicesManager().getUtilitiesHandler();
+        Map<String, Double> byBefore = new HashMap<>(pu.getFuelFreightBy());
+        double plantsBefore = plantsLine(pg, Haulage.BILLED_AS), outBefore = plantsLine(pg, Haulage.OUTSIDE_AS), sectorsBefore = sum(pg) - plantsBefore;
+        double fuelBefore = pu.getFuelFreight(), abroadBefore = pu.getFuelFreightAbroad();
+        Pred pp = predict(pg);
         haul(pg);
         double scarce = 1 + ph.getTightness() * (Freight.MAX_SCARCITY_MULTIPLE - 1);
         double stepScarce = old + (ph.getAllowed() / ph.getCapacityInForce() * scarce - old) * Freight.REPRICE_SPEED;
         report("...and trucks almost none are the dearest: tightness near one, the scarcity near MAX_SCARCITY_MULTIPLE",
                 ph.getTightness() > .99 && scarce > Freight.MAX_SCARCITY_MULTIPLE - .01 && ph.getCarried() > 0 && near(ph.getQuote(), stepScarce, 1e-12),
                 String.format("tightness %.6f, scarcity %.4f, quote %.8f", ph.getTightness(), scarce, ph.getQuote()));
+
+        // THE PLANTS' FUEL PAST THE TRUCKS (REV-PFR1 P2): the near-empty fleet is far short of the plants' legs alone. The trucks carry what they can,
+        // all of it the plants' and no sector's; the rest is hired from outside the city, billed to the plants at the same quote and paid abroad.
+        double plantsDelta = plantsLine(pg, Haulage.BILLED_AS) - plantsBefore, outDelta = plantsLine(pg, Haulage.OUTSIDE_AS) - outBefore;
+        double sectorsDelta = sum(pg) - plantsLine(pg, Haulage.BILLED_AS) - sectorsBefore;
+        double linesDelta = 0;
+        for (Map.Entry<String, Double> e : pu.getFuelFreightBy().entrySet()) linesDelta += e.getValue() - byBefore.getOrDefault(e.getKey(), 0.0);
+        report("the plants' fuel alone past a near-empty fleet (REV-PFR1 P2): the trucks carry their capacity, not a tonne past it, all of it the plants'",
+                same(ph.getHorseShare(), 0) && ph.getCapacityInForce() > 0 && pp.plants > ph.getCapacityInForce() * 2
+                        && near(ph.getCarried(), ph.getCapacityInForce(), 1e-12) && ph.getCarried() <= ph.getCapacityInForce() * (1 + 1e-12),
+                String.format("%,.6f t carried of %,.6f t capacity; the plants' legs %,.3f t", ph.getCarried(), ph.getCapacityInForce(), pp.plants));
+        report("...no sector is billed for the trucks, and the plants are billed the capacity at the quote the haul ran at: Haulage's whole bill (the month books it to Freight)",
+                pp.sectorTonnes > 0 && Math.abs(sectorsDelta) <= 1e-12 * Math.max(1, plantsDelta) && plantsDelta > 0 && near(plantsDelta, ph.getCapacityInForce() * old, 1e-9)
+                        && near(ph.getBill(), plantsDelta, 1e-9),
+                String.format("sectors %.12fk (legs %,.0f t), plants %,.6fk = %,.6f t x %.8f, bill %,.6fk",
+                        sectorsDelta, pp.sectorTonnes, plantsDelta, ph.getCapacityInForce(), old, ph.getBill()));
+        report("...the rest of the plants' legs hired outside: Haulage's outside tonnes and bill, the plants' \"" + Haulage.OUTSIDE_AS + "\" line, and the utility's part paid abroad",
+                ph.getOutsideTonnes() > 0 && near(ph.getCapacityInForce() + ph.getOutsideTonnes(), pp.plants, 1e-9)
+                        && near(ph.getOutsideBill(), ph.getOutsideTonnes() * old, 1e-9) && near(outDelta, ph.getOutsideBill(), 1e-9)
+                        && near(pu.getFuelFreightAbroad() - abroadBefore, outDelta, 1e-9),
+                String.format("%,.3f t outside + %,.6f t trucked against %,.3f t of legs; billed %,.6fk, line %,.6fk, abroad %,.6fk",
+                        ph.getOutsideTonnes(), ph.getCapacityInForce(), pp.plants, ph.getOutsideBill(), outDelta, pu.getFuelFreightAbroad() - abroadBefore));
+        report("...money closed: the plants pay their whole legs at the quote, trucked or not, and their freight moved by their lines and nothing else",
+                near(plantsDelta + outDelta, pp.plants * old, 1e-9) && near(pu.getFuelFreight() - fuelBefore, linesDelta, 1e-9) && linesDelta >= plantsDelta + outDelta - 1e-9,
+                String.format("Haulage %,.6fk + outside %,.6fk against %,.3f t x %.8f = %,.6fk; freight %,.6fk, its lines %,.6fk",
+                        plantsDelta, outDelta, pp.plants, old, pp.plants * old, pu.getFuelFreight() - fuelBefore, linesDelta));
+
+        // NO TRUCKS, HALF THE HORSE FORM, AND THE PLANTS' LEGS (REV-PFR1's second look, a): below the whole horse form a city with no trucks carries
+        // nothing on its own, the teams included, so the plants' legs let the haul bill them outside and change nothing for any sector.
+        pf.setPantry(Good.TRUCKS, 0);
+        ph.setHorseShare(.5);
+        offTheBooks(ph);
+        old = ph.getQuote();
+        plantsBefore = plantsLine(pg, Haulage.BILLED_AS);
+        outBefore = plantsLine(pg, Haulage.OUTSIDE_AS);
+        sectorsBefore = sum(pg) - plantsBefore;
+        pp = predict(pg);
+        haul(pg);
+        plantsDelta = plantsLine(pg, Haulage.BILLED_AS) - plantsBefore;
+        outDelta = plantsLine(pg, Haulage.OUTSIDE_AS) - outBefore;
+        sectorsDelta = sum(pg) - plantsLine(pg, Haulage.BILLED_AS) - sectorsBefore;
+        report("no trucks below the whole horse form: no team is hired and no sector billed, the plants' legs there or not, and the plants' legs go wholly outside",
+                same(ph.getHorseShare(), .5) && same(ph.getCapacityInForce(), 0) && pp.plants > 0 && pp.sectorTonnes > 0
+                        && same(ph.getCarried(), 0) && same(ph.getBill(), 0) && same(sectorsDelta, 0) && same(plantsDelta, 0)
+                        && near(ph.getOutsideTonnes(), pp.plants, 1e-9) && near(outDelta, pp.plants * old, 1e-9),
+                String.format("carried %s t, bill %s, sectors %s, plants on Haulage %s; outside %,.3f t of %,.3f t, %,.6fk against %,.6fk",
+                        ph.getCarried(), ph.getBill(), sectorsDelta, plantsDelta, ph.getOutsideTonnes(), pp.plants, outDelta, pp.plants * old));
+        ph.setHorseShare(0);
     }
 
     /** The first fleet is given once, at the nameplate need, free; a city that is known to have run out is not given another. */
@@ -1093,10 +1263,15 @@ public class HaulageCheck {
                 String.format("worst miss %.2e (%s), %,.0f t of legs against %,.0f unrailed, %,.4fk billed", c[0], worstWhere, p.legs.get(plant), unrailed, line(plant)));
         double railBilled = 0;
         for (Sector s : b.getSectors().all()) railBilled += s.otherInputParts().getOrDefault("Rail freight", 0.0);
+        // ...and the power plants' (PFR1): the railway bills their fuel's railed part on the same line, and the haul its trucks' part on "Haulage".
+        railBilled += plantsLine(b, "Rail freight");
         report("...and the railway's own bill is a separate line, \"Rail freight\", so the two are not mistaken for each other",
                 railBilled > 0 && near(railBilled, fr.getHaulageBilled(), 1e-9) && h.getBill() > 0 && near(sum(b), h.getBill(), 1e-9)
                         && near(fr.statement().otherRevenue, railBilled + h.getBill(), 1e-9),
                 String.format("rail %,.4fk, trucks %,.4fk", railBilled, h.getBill()));
+        report("...and the power plants' fuel is in those lines (PFR1): the utility was billed a \"Haulage\" line this month, a part of the trucks' bill",
+                plantsLine(b, Haulage.BILLED_AS) > 0 && plantsLine(b, Haulage.BILLED_AS) < h.getBill(),
+                String.format("%,.4fk of %,.4fk, rail %,.4fk", plantsLine(b, Haulage.BILLED_AS), h.getBill(), plantsLine(b, "Rail freight")));
 
         // ---- the sea ----
         Game c2 = played("haulagecheck-sea", 14);
@@ -1264,6 +1439,9 @@ public class HaulageCheck {
                 fr.railShareInForce(Good.IRON) > 0 && near(h.getNeed(), h.nameplateNeed(b.getSectors()), 1e-12)
                         && near(h.getNeed(), railedNeed, 1e-9) && railedNeed < unrailedNeed,
                 String.format("need %,.0f t railed against %,.0f t on roads alone (r %.3f)", h.getNeed(), unrailedNeed, fr.railShareInForce(Good.IRON)));
+        report("...and the power plants' fuel is a part of it (PFR1): positive, and Haulage.plantsNeed()",
+                plantsNeed(b, true) > 0 && near(plantsNeed(b, true), h.plantsNeed(), 1e-9) && plantsNeed(b, true) < railedNeed,
+                String.format("%,.3f t of %,.0f t", plantsNeed(b, true), railedNeed));
         SpreadPlanner.Values v = SpreadPlanner.values(markets);
         Haulage.LegPrice p = h.legPrice();
         // The steady quote (the rule on the trucks worn), which a planner weighs a works at since the review: the quote charged
@@ -1363,7 +1541,7 @@ public class HaulageCheck {
     /**
      * A played city whose trucks suffice, every sector with legs dealt a literal 1 and its standing demand noted: the town whose fleet
      * is full, before anything lands. A fleet of three times the need strikes it (the rows do not move between hauls by hand, so the
-     * need is the same at every haul), and `standing` is what each sector was dealt at that haul, `standingTotal` their sum.
+     * need is the same at every haul), and `standing` is what each sector was dealt at that haul, `standingTotal` their sum and the power plants' (`plants`, PFR1).
      */
     static final class Town {
         final GameFiles files;
@@ -1371,6 +1549,8 @@ public class HaulageCheck {
         final Freight fr;
         final Haulage h;
         final Map<String, Double> standing = new LinkedHashMap<>();
+        /** The power plants' standing demand (PFR1), under Trade.CITY in the deal and apart from `standing`, which is the sectors': in `standingTotal` all the same. */
+        double plants;
         double standingTotal;
 
         Town(String label) { this(label, false); }
@@ -1406,6 +1586,9 @@ public class HaulageCheck {
                     standingTotal += st;
                 }
             }
+            // ...and the power plants' fuel (PFR1), dealt under Trade.CITY like a sector: what the fleet must cover to carry everyone what it was carried.
+            plants = h.getStanding(Trade.CITY);
+            standingTotal += plants;
         }
     }
 
@@ -1507,8 +1690,12 @@ public class HaulageCheck {
             }
             someShort |= e.getValue() < 1;
         }
+        // THE POWER PLANTS ARE DEALT TOO (PFR1): their fuel's legs are in the need, so Trade.CITY has a share and a standing demand in the deal and in the save.
+        assertTrue("fixture: the power plants' fuel was carried in this town, so Trade.CITY was dealt a share and a standing demand, and both are in the save",
+                t.plants > 0 && h.sectorShares().containsKey(Trade.CITY) && same(h.getStanding(Trade.CITY), t.plants)
+                        && ex.containsKey("haul.share." + Trade.CITY) && ex.containsKey("haul.standing." + Trade.CITY));
         report("the deal is saved: a share for every sector but Freight, a dealt tonnage for every one dealt any, the newest share and the standing share",
-                keysHold && someShort && withRoom >= 4 && h.sectorShares().size() == g.getSectors().all().size() - 1
+                keysHold && someShort && withRoom >= 4 && h.sectorShares().size() == g.getSectors().all().size() - 1 + 1   // ...and the plants' key
                         && shareKeys == h.sectorShares().size() && standingKeys == withRoom,
                 String.format("%d sectors dealt, %d share keys and %d standing keys, one of them short", h.sectorShares().size(), shareKeys, standingKeys));
         Game fresh = base(GameFiles.scratch("haulagecheck-deal-fresh"));
@@ -1567,7 +1754,8 @@ public class HaulageCheck {
         }
         report("with the fleet at the whole of the new need or more, every sector is dealt a literal 1 and its whole need is carried",
                 dealt >= 3 && allOne && same(h2.getShare(), 1) && same(h2.getNewestShare(), 1) && same(h2.getStandingShare(), 1)
-                        && h2.sectorShares().size() == g2.getSectors().all().size() - 1
+                        && t2.plants > 0 && h2.sectorShares().containsKey(Trade.CITY) && same(h2.shareOf(Trade.CITY), 1)   // ...the power plants' (PFR1), dealt a whole 1 too
+                        && h2.sectorShares().size() == g2.getSectors().all().size() - 1 + 1
                         && h2.sectorShares().values().stream().allMatch(v -> same(v, 1)),
                 String.format("%d sectors dealt, %,.0f t of trucks over a need of %,.0f t", dealt, h2.getCapacityInForce(), h2.getNeed()));
         report("...and none is slowed: every sector's haulage ratio is a literal 1, the giant's too",
@@ -1650,10 +1838,14 @@ public class HaulageCheck {
         strike(g4, trucksFor(t4.standingTotal - shortBy));
         double cover = h4.getCapacityInForce(), shortfall = t4.standingTotal - cover;
         Sector bigSector = g4.getSectors().byKey(biggest);
-        report("a fleet short of what the sectors were carried is a standing shortfall: the standing share is the fleet over their standing demand",
-                h4.getStandingShare() < 1 && near(h4.getStandingShare(), cover / t4.standingTotal, 1e-9) && h4.getShare() < 1
+        // THE POWER PLANTS' FUEL COMES OFF THE TOP, WHOLE (PFR1; REV-PFR1 item 2): the sectors are dealt the room it leaves, so the standing share is the sectors' alone.
+        double plantsTop = h4.plantsNeed(), sectorsStanding = t4.standingTotal - t4.plants;
+        report("a fleet short of what the sectors were carried is a standing shortfall: the standing share is the room the power plants' fuel leaves over the sectors' standing demand",
+                h4.getStandingShare() < 1 && plantsTop > 0 && near(plantsTop, t4.plants, 1e-9)
+                        && near(h4.getStandingShare(), (cover - plantsTop) / sectorsStanding, 1e-9) && h4.getShare() < 1
                         && near(shortfall, shortBy, 1e-6) && same(h4.getNewestShare(), 0),
-                String.format("%,.0f t of trucks over %,.0f t standing -> %.6f (the city's share %.6f)", cover, t4.standingTotal, h4.getStandingShare(), h4.getShare()));
+                String.format("%,.0f t of trucks less the plants' %,.0f t over %,.0f t standing -> %.6f (the city's share %.6f)", cover, plantsTop, sectorsStanding,
+                        h4.getStandingShare(), h4.getShare()));
         boolean smallerWhole = true;
         StringBuilder small = new StringBuilder();
         for (String key : t4.standing.keySet()) {
@@ -1662,8 +1854,10 @@ public class HaulageCheck {
             smallerWhole &= same(h4.getShare(s), 1) && same(s.getHaulageRatio(), 1);
             small.append(String.format("%s %s; ", key, h4.getShare(s)));
         }
-        report("...the smallest standing demands are served first and whole: every sector but the largest keeps a literal 1 and runs at one",
-                smallerWhole && t4.standing.size() >= 3, small.toString());
+        // ...the power plants' (PFR1) keeps its literal 1 whatever its size, served before any sector: no sector's haulage ratio to read, its share is.
+        small.append(String.format("%s %s; ", Trade.CITY, h4.shareOf(Trade.CITY)));
+        report("...the power plants' fuel first and whole, then the smallest standing demands first and whole: the plants and every sector but the largest keep a literal 1 and run at one",
+                smallerWhole && t4.standing.size() >= 3 && t4.plants > 0 && same(h4.shareOf(Trade.CITY), 1) && same(h4.getStanding(Trade.CITY), plantsTop), small.toString());
         double cut = (biggestStanding - shortfall) / h4.nameplateNeed(bigSector);
         report("...and the largest is cut by the whole shortfall: its share is what it was carried less the shortfall, over what it asks",
                 h4.getShare(bigSector) < 1 && near(h4.getShare(bigSector), cut, 1e-9) && near(h4.getStanding(biggest), biggestStanding - shortfall, 1e-9)
