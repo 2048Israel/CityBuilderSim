@@ -62,7 +62,8 @@ Shared code, each changed method named (the brief: "change no shared method's me
     city built most), then **fitted to the wing**: the advice's tiles as many as fit with its words where they fit too, then
     YOUR LAST's in what is left, a tile before its words. Main counted tiles alone (`(room - TILE_WIDTH - 17) / TILE_WIDTH`) and
     never the captions' words, so "THE ADVICE · nothing to suggest" and three of YOUR LAST put More and its chooser past the wing,
-    over the money wing's caption and its DEBT / GDP (Jerus's picture; section 4's m5 measures 41 px past at 1536 x 864).
+    over the money wing's caption and its DEBT / GDP (Jerus's picture; section 4's m5, his case at 1536 x 864: More and its
+    chooser 40 px past the wing beside the panel, 14 on the map).
   - `group()` (changed): a group with no tiles and words ("THE ADVICE", nothing to suggest) says them under its caption, broken
     into lines no wider than the caption (`underCaption`), where main put them on its line; no width is set on the label.
   - `readBuilds()` (changed: the fixture's advice in place of the city's); `moreTile()` and `divider()` (changed: the dials).
@@ -111,3 +112,137 @@ Shared code, each changed method named (the brief: "change no shared method's me
    every managed node climbs past it; only the console's unmanaged boxes were left behind, so they ask through the box. The
    frame itself is unchanged.
 
+## 4. The checks
+
+**DrawnEdgeCheck** (new; in `AllChecks` and `DISPLAY`), its sections from the brief:
+
+1. **The placement**, pure, at the chart's own dials (`TimeChart.placeFlagWords` through `EdgeBench`): words to the right to the
+   pixel, the threshold from both sides, turned at the edge, the room taken from the flag before, crowded (the latest bare, the one
+   before whole), a plot too narrow; and 400 seeded lanes: no drawn word past the plot, over another or over a stem, the turned and
+   bare cases both caused. **A chart drawn by hand** (`EdgeBench.byHand`) at 760, 420 and 260 px: a band starting three months
+   from the end, the basket's mark and a flag at the last month, each word too wide to stand to its right there (the condition
+   caused; the city's pages need not put a mark or a band at the edge): the late band's name left off and the mid-plot one drawn,
+   the mark's word turned, the flag's words turned whole (bare at 260), every word inside the plot.
+2. **The charts in the window**: the young town and a city of millions (PanelPagesCheck's inflation), at 1920 x 1080 and
+   1536 x 864; a decision of the fund's and of the bank's recorded in the game's own words, so a flag stands at the right edge of
+   the fund's WHAT IT IS WORTH and Bank History's ITS RATES with words that would pass it, each page beside the map and laid wide:
+   the words turned whole where the room on the left holds them, else the flag bare; every word every chart on show drew inside
+   its plot and canvas, and whole. The turned case is caused on both charts.
+3. **The toast**: the bank-failed toast up, on the map, with the quick card open, beside the fund's page and folded: the shell
+   reaches the corner where it must (a premise), the toasts stand lifted CROWN over it, none meets the shell or the card, each
+   inside the stage; folded, the console stands clear and nothing is lifted. At 1920: on the map the shell [423, 970, 1106 x 110]
+   against the corner from 1528, lifted 110; the quick card [1300, 810, 560 x 130], lifted 270; beside the panel [703, 970,
+   1106 x 110], lifted 110. At 1536: [346, 754, 876 x 110] against 1144; the card [916, 594, 560 x 130], 270; [652, 754, 824 x 110].
+4. **The shared frame** (`EdgeBench.frameCuts`): no word of the strip, the rail, the needs bar, the alerts' row, the console or the
+   toasts cut by an ellipsis or emptied, none past the window (a scroller's excepted), in the same cities, windows and places.
+5. **The console's wings** (the orchestrator's addition, from Jerus's 1928 city): the same cities at 1920 x 1080, 1536 x 864,
+   1920 x 1200 and 1536 x 960 (his own window: 1916 x 1197 at 125%), on the map and beside the fund's page, quick build in the
+   left wing and in the right, as the city has it and with the advice given empty or as three of the city's tiled kinds
+   (`EdgeBench.quickAs`), YOUR LAST given none, his three (Gravel Road, Paved Road and Diesel Station where the city's Build
+   tiles them, else the next tiled kind) and nine: no word, icon or control past its own wing, no word cut, and no icon or
+   control over words not its own (a word by its ink, a control by its box; a control's own words, a tile's name, are its).
+   Premises: the empty advice shows none of its tiles (12 of 12 a window), its three stand whole somewhere, nine are cut to the
+   room in every case (8 of 8), and the three of YOUR LAST stand whole in some window of each city (8 of 32: the 1920 windows).
+   His case shows the empty advice and three of YOUR LAST at 1920 x 1080 and 1920 x 1200, two at 1536 x 864 and 1536 x 960 (★7).
+
+**Each assertion shown red by mutation**, each reverted after: m1 to m4 by `./batch-check.sh DrawnEdgeCheck` on the gate box
+before the console was the batch's (logs `target/uxe1/m1..m4-DrawnEdgeCheck.log`), m5 to m9 the whole check on the laptop while
+the box held a dry run (`target/uxe1/mutate.sh`, logs `target/uxe1/m5..m9.log`):
+
+| mutation | red lines | what went red |
+|---|---|---|
+| m1: `placeFlagWords` puts every word to the right; a toast 120 px wide, unwrapped | 57 | every placement line of section 1 (695 words past, 4,194 overlaps, 2,330 over a stem in the 400 lanes); the hand chart's flag at all three widths; every window page's turned/bare and inside lines; the frame's "The bank fail..." cut |
+| m2: main's own `drawFlags` (right, `fit()` to `plotRight + AXIS_W`) | 55 | main's words back: "Bough…" past the hand chart's plot, "Paid $1.0M…", "Bought $1.0M of t…"; every page's "whole, none cut" and inside lines |
+| m3: main's mark (always right), main's band bound, no lift over the console | 24 | the late band named (2 names) at 760 and 420; the mark at [750.5, 784.0] past [64, 746]; lifted 0 over CROWN; the toast over the shell at 1536 everywhere and at 1920 beside the panel |
+| m4: the lift always the console's height; the toasts' corner 120 px past the stage | 24 | every toast past the stage, and past the window in the frame; folded, lifted 44 |
+| m5: quick build's fit undone (the row's width never weighed against the wing) | 54 | More and its chooser past the wing and over the money wing's words wherever the advice is empty and YOUR LAST holds more than the room; his case at 1536 x 864 14 px past on the map, 40 beside the panel (19 cases at each 1536 window, 8 at each 1920) |
+| m6: the money wing's chooser moved over its caption | 224 | every case: "Choose this wing and its figures" over "MONEY AND DEBT" and "no city paper ›" |
+| m7: the empty advice's words back on its caption's line (the fit still reckons them under) | 48 | YOUR LAST's tiles and More past the wing where the advice is empty (16 cases at each 1536 window, 8 at each 1920) |
+| m8: `wings` alone a plain HBox | 0 | none: `foldIcons`, made the same way, asks through the box at the same resize, and the box's pass lays the wings out too. Hence m8b |
+| m8b: the box's request taken out of `inShell` (both boxes as on main) | 108 | after a resize every word of both wings 0 x 0 at its wing's corner ("" for "YOUR LAST", "Rollover"): 28 cases at 1536 x 864, 38 at 1920 x 1200, 42 at 1536 x 960; none at 1920 x 1080, the first window, laid fresh |
+| m9: the caption's width set on the empty advice's label (the first draft) | 96 | `Kept` hands that label to the advice's next draw: "· all three ..." for "· all three ≈ $5.14M", cut |
+
+**The rest**, on the merge of 0.9.275 (`cd69b09ee`):
+
+- `UiSteadyCheck`, `BorrowScreenCheck`, `ToastCheck`, `FrameCheck`, `PanelPagesCheck`, `MoneyPagesCheck`,
+  `FinancesPanelCheck`, `KeptCheck` and `DrawnEdgeCheck` (416 OK): all OK (`./batch-check.sh` exit 0), on the laptop one at a
+  time, UX22's dry run having taken the box as they began. `KeptCheck` holds; UiSteadyCheck has no red.
+- `--fast`: compile, maps, Stale (0 firm) and the tree green.
+- **Timing.** No `KeptTimingCheck` budget raised, none of its dials touched. `--timing` on the laptop is load noise, so no
+  verdict from it; instead an A/B, the timing driver compiled against main's classes (A) and the branch's (B), one JVM at a
+  time, the kept month's median of 9:
+  - every section, before the console's fit: within each other's spread but City History, 2.9 ms dearer on B while the chart
+    measured each word as it drew it; measured when read, the warm pairs A 22.4 and 24.3 ms, B 21.6 and 24.2.
+  - the chrome after the console's fit and `inShell`, both on 0.9.275, run B A B A: the chrome's month A 4.3 and 4.2 ms, B 3.2
+    and 4.3; the whole chrome's A 10.3 and 9.7, B 10.2 and 9.3.
+  - Build's pages (the console stands under them), two rounds on 0.9.275, B A B A then A B Bx Bx B A, Bx the branch
+    without `inShell`'s request: the Build Overview A 18.1, 17.4, 16.9, 17.1 ms, B 22.0, 18.8, 16.9, 17.1, Bx 15.8, 20.8;
+    Healthcare with a card open A 13.8, 15.4, 22.2, 15.7, B 19.6, 17.1, 16.6, 20.4, Bx 19.8, 19.9; Industry (two sections) and
+    the construction page even or lower on B. The first round leaned to B on the first two; the second did not, and Bx reads
+    as B: the laptop's spread (A's own Healthcare runs 13.8 to 22.2). The gate's `KeptTimingCheck` on the box is the verdict.
+- **The pick**: `sh tools/pick.sh origin/main HEAD` says ALL (`AllChecks` changed); review needed - threading:
+  `ui/UserInterface.java` (UI-wide).
+
+## 5. The pictures
+
+`ui.PagePictures playtest 2400 1 OUT finances bank-commercial-history`, at 1920 x 1080 and 1536 x 864: before on a spare worktree
+at main `30f6d8a1c`, after on this branch's classes at `59bc1147b` (the charts unchanged since). In `docs/studies/uxe1/`, cropped
+to the chart:
+
+| picture | before | after |
+|---|---|---|
+| `fund-worth-*.png`, the fund's WHAT IT IS WORTH beside the map | three flags, the latest's "2" at the plot's very edge | the oldest's words whole, turned to its left; the other two bare (★2) |
+| `fund-worth-wide-*.png`, its flag lane laid wide | "Bou…", and "Bougl" chopped at the canvas past the plot | the oldest's words whole, turned; the rest bare |
+| `bank-rates-*.png`, Bank History's ITS RATES | the flags bare, the "2" | the oldest's words whole, turned; the "2" kept |
+
+At 1536 the panel is as wide as at 1920 and the crops are the same pixels (their checksums match), so one pair stands for both.
+No picture holds a toast (none is up at the playtest's month): the toasts' evidence is the check's measured boxes (sections 1, 4).
+
+**The console** (the orchestrator's addition; Jerus is shown the first): in `docs/studies/uxe1/`,
+- `console-advice-empty-last-three-1920x1200.png` (and its `-crop.png`): **his case after the mend**, the young town at
+  1920 x 1200 on the map, quick build left, the advice empty and three of YOUR LAST, by `DrawnEdgeCheck
+  -Ddrawnedge.pictures=DIR`. "nothing to / suggest" under THE ADVICE, the divider, YOUR LAST's three, More with its chooser, all
+  inside the left wing; the money wing untouched. The young town tiles no Diesel Station, so his third is the next tiled kind
+  (Coal Power Plant). The before is his own screenshot of the 1928 city (1916 x 1197).
+- `console-advice-empty-last-three-1536x960-crop.png`: the same at his own window (125%): two of the three (★7).
+- `console-after-resize-before.png`: main's console at 1536 x 864 after the window shrank from 1920 x 1080, its wings unlaid,
+  every word 0 x 0 and the icons in the wings' corners (section 1). After the mend the same steps draw the 1536 pictures above.
+
+## 6. The sweep: other words at an edge
+
+Mended, being shared: the chart's flags, mark and bands (every chart), the toasts, quick build's row and the wings after a resize
+in the console. The rest, each one screen's, named and not
+mended (the screen's own lane is beside this batch: UX22 has Finances, UX23 Rankings); the sweep's reading, the first three seen:
+
+- `ui/ResearchScreen.java:1112`: a research line's words (`p.ahead()`, "+1.5y") drawn at its dot's right, unbounded: past the plot
+  where the dot stands at its right edge.
+- `ui/RankingsScreen.java:1641` and `:1643`: the first and last rank ("#12") beside their dots, unbounded at both edges (UX23's).
+- `ui/FinancesScreen.java:4398`: the time axis's words centred on their tick in a 56 px box; the last can stand about 5 px past
+  the plot's right edge (UX22's).
+- Unsure, from code alone: `ui/IslandChip.java:36-46` (y never clamped), `ui/NeedsBar.java:169-177` (words in its fixed 112 px),
+  `ui/MapCards.java:466-468` and `:510-512` (the legend's row and title), `ui/MapView.java:5201-5206` (the trade arrows' names),
+  `ui/LandMap.java:1151`, `ui/Pieces.java:3022-3025`, `ui/SankeyPane.java:515-523` (its 160 px heads). DrawnEdgeCheck's section 4
+  found nothing cut in the shared frame (the needs bar with it) at either size in either city.
+- The benches' own rule: `ui/FinancesBench.java:95` counts a word cut only by "…", never JavaFX's own "..."
+  (`Labeled.getEllipsisString()`); `ui/BorrowBench.java:146` only by "...". Each misses the other's; `ui/PanelBench.java:126`
+  takes both and an emptied text, as `EdgeBench.frameCuts()` does.
+
+Queued as UXE2 (the ship file's row lands at the end of Queued, before "### UI"; the orchestrator places it).
+
+## 7. For the manual
+
+(The manual is not this batch's; for whoever writes its next edition.)
+
+- **Charts, the decisions' flags**: a flag's words stand to its right, or, near the chart's right edge, turned to its left with
+  the flag's pennant pointing to them. Where neither side has room the flag stands bare; point at it (or click it) for its card,
+  which says every decision in it. Words are never cut.
+- **Charts, the basket's mark and a recession's name**: both stand inside the chart; the mark's word turns to its line's left at
+  the edge, and a recession starting too near the edge for its name leaves it to its card.
+- **Notices (toasts)** stand at the bottom right, and above the bottom console wherever it reaches that corner (above its open
+  card too); folded, the console stands clear of them.
+- **The bottom console, quick build**: the advice's picks, then your last orders, as many as the wing holds; More opens the rest
+  on Build. With nothing to suggest, THE ADVICE says so under its name.
+
+## 8. Left for Jerus
+
+Nothing to decide. The calls in section 3 stand unless he overturns them.
