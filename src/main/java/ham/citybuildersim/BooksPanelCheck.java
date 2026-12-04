@@ -35,8 +35,11 @@ import java.util.regex.Pattern;
  *   3. A DEFICIT IS NEVER GREEN, nor a month's surplus in a year that was a deficit: every balance and level NEEDS YOU
  *      has, and a city that stops taxing.
  *   4. GDP FROM ANYWHERE: the top strip's GDP opens Government's Output, whose figure it is.
- *   5. ONE BUSINESS: its investors' banner once on every page, its Investors page opened by its tab alone, what it owns
- *      its total assets, and no pill with nothing in it - with a plant and without one.
+ *   5. ONE BUSINESS (UX21): three pages by their tabs, The month, The books and Investors; today's five page names stay doors (Operations
+ *      lands on The month, Income, Balance sheet and Cash & debt on The books at their statement); the investors' status line is on
+ *      Investors alone; the head says its family, the group "as on Build" and the Build door; four figures - KEPT, MARGIN, CASH in days,
+ *      OWES with the rate - in the model's words; The month has the six gates as tiles, the binding one lit, and a row for each building
+ *      the business owns; what it owns its total assets, and no pill with nothing in it - with a plant and without one.
  *   6. IT FITS: in the panel nothing past the page or its card, no words cut, no words over words, on every page of the
  *      two tabs, every business's, its statements' and Freight's divisions', folded and with every fold open.
  *   7. ...and WIDE, where the audit found them: Investors with a piece to fit (the pill was over VALUE ADDED), and Cash &
@@ -826,28 +829,61 @@ public class BooksPanelCheck {
 
     /* ============================== 5. one business ============================== */
 
+    /** Today's five page names, which stay doors, and where each lands: the page of the three, and the statement of The books it lands at (null for none). */
+    static final String[][] DOORS = {{"Operations", "The month", null}, {"Income", "The books", "Income"}, {"Balance sheet", "The books", "Balance sheet"},
+            {"Cash & debt", "The books", "Cash & debt"}, {"Investors", "Investors", null}};
+
     static void oneBusiness() throws Exception {
         if (!runs(5)) return;
-        out.println("--- 5. one business: its banner once, Investors by its tab, what it owns, no empty pill ---");
-        String twice = "", doors = "", pills = "", owns = "", views = "";
+        out.println("--- 5. one business: three pages by their tabs, today's five names as doors, the status line on Investors alone, the four figures the model's ---");
+        List<String> tabs = BooksBench.sectorPageNames();
+        check("a business has three pages: The month, The books and Investors", tabs.equals(List.of("The month", "The books", "Investors")), tabs.toString());
+        check("...and The books draws the three statements, today's names for them", BooksBench.sectorStatements().equals(List.of("Income", "Balance sheet", "Cash & debt")),
+                BooksBench.sectorStatements().toString());
+        String opens = "", mapped = "", banners = "", doors = "", pills = "", owns = "", figures = "", heads = "", month = "", books = "", views = "";
         int pages = 0, seen = 0;
+        Sector sample = null, binder = null;
         for (Sector s : g.getSectors().all()) {
-            for (String p : PAGES) {
-                b.sector(s.key(), p, false);
+            SectorBooks.SectorMonth now = g.getSectorBooks().get(s), then = g.getSectorBooks().previous(s);
+            // Each tab opens its page, from another page of the same business.
+            for (String tab : tabs) {
+                b.sector(s.key(), tab.equals(tabs.get(0)) ? tabs.get(2) : tabs.get(0), false);
+                b.press(tab);
+                if (!b.showing().equals("showSectorMenu|" + tab)) opens += " " + s.key() + " " + tab + " " + b.showing();
+            }
+            for (String[] d : DOORS) {
+                b.sector(s.key(), d[0], false);
                 pages++;
-                int banners = b.all("sectors.investors").size();
-                if (banners != 1) twice += " " + s.key() + " " + p + " " + banners;
+                String shown = b.showing();
+                if (!shown.equals("showSectorMenu|" + d[1]) || (d[2] != null && !d[2].equals(b.booksAt()))) mapped += " " + s.key() + " " + d[0] + " " + shown + " " + b.booksAt();
+                // ...the investors' status line is Investors', and one banner there.
+                int said = b.all("sectors.investors").size();
+                if (said != (d[1].equals(tabs.get(2)) ? 1 : 0)) banners += " " + s.key() + " " + d[0] + " " + said;
                 // ...the tab's own words are "Investors", and a second node saying so is a second door.
                 List<String> ways = b.doorsSaying("Investors");
-                if (ways.size() != 1) doors += " " + s.key() + " " + p + " " + ways;
+                if (ways.size() != 1) doors += " " + s.key() + " " + d[0] + " " + ways;
                 int empty = b.emptyPills();
-                if (empty > 0) pills += " " + s.key() + " " + p + " " + empty;
+                if (empty > 0) pills += " " + s.key() + " " + d[0] + " " + empty;
+                figures += figuresOf(s, now, then, d[0]);
+                if (d[1].equals(tabs.get(1)) && !now.isEmpty()) books += booksOf(s, d[2]);
+                if (d[1].equals(tabs.get(0))) {
+                    heads += headOf(s);
+                    month += monthOf(s);
+                }
             }
-            SectorBooks.SectorMonth now = g.getSectorBooks().get(s);
+            if (binder == null && othersLeast(s) > .02 && !buildingsOf(s).isEmpty()) binder = s;
+            if (sample == null && !SectorFlow.plant(s).none() && !Double.isFinite(SectorFlow.plant(s).let()) && !buildingsOf(s).isEmpty() && !now.isEmpty()) sample = s;
             double owned = b.owned(s);
             if (Math.abs(owned - now.totalAssets()) > OWNED_OFF + SAME * Math.abs(now.totalAssets())) owns += " " + s.key() + " " + owned + " for " + now.totalAssets();
         }
-        check("its investors' banner is drawn once on every page (" + pages + ")", pages > 0 && twice.isEmpty(), twice);
+        check("each tab opens its page (" + tabs.size() * g.getSectors().all().size() + ")", opens.isEmpty(), opens);
+        check("today's five names are doors: Operations lands on The month, Income, Balance sheet and Cash & debt on The books at their statement, Investors on itself (" + pages + ")",
+                pages > 0 && mapped.isEmpty(), mapped);
+        check("the investors' status line is drawn once, on Investors, and on no other page (" + pages + ")", banners.isEmpty(), banners);
+        check("the head says who it is: its name, its family, \"as on Build\" under a swatch, and the Build door", heads.isEmpty(), heads);
+        check("the four figures are KEPT, MARGIN, CASH and OWES, in the model's words, and RUNNING AT is not among them", figures.isEmpty(), figures);
+        check("The month has the six gates as tiles, the binding one marked, a row for each building it owns, in order", month.isEmpty(), month);
+        check("The books draws the three statements, the one a door landed at first", books.isEmpty(), books);
         // ...in the Statement view too, wide and beside the map; and of a business with nothing recorded, which says one line and no card.
         for (Sector s : g.getSectors().all()) {
             for (String p : List.of("Income", "Investors")) {
@@ -855,8 +891,8 @@ public class BooksPanelCheck {
                 for (boolean wide : new boolean[] {false, true}) {
                     if (wide) b.wide();
                     seen++;
-                    int banners = b.all("sectors.investors").size();
-                    if (banners != 1) views += " " + s.key() + " " + p + (wide ? " wide " : " ") + banners;
+                    int said = b.all("sectors.investors").size();
+                    if (said != (p.equals("Investors") ? 1 : 0)) views += " " + s.key() + " " + p + (wide ? " wide " : " ") + said;
                 }
                 b.panel();
             }
@@ -875,16 +911,142 @@ public class BooksPanelCheck {
                 b.sector(retail.key(), p, false);
                 if (wide) b.wide();
                 boolean said = b.words().stream().anyMatch(w -> w.contains("Nothing recorded yet"));
-                int banners = b.all("sectors.investors").size();
-                if (!said || banners != 1) empty += " " + p + (wide ? " wide " : " ") + said + " " + banners;
+                int one = b.all("sectors.investors").size();
+                if (!said || one != (p.equals("Investors") ? 1 : 0)) empty += " " + p + (wide ? " wide " : " ") + said + " " + one;
             }
             b.panel();
         }
         swap(retail.key(), was);
-        check("a business with nothing recorded has its investors' banner on every page, in the panel and wide", empty.isEmpty(), empty);
+        check("a business with nothing recorded says so on every page, its investors' banner on Investors alone, in the panel and wide", empty.isEmpty(), empty);
         check("Investors is reached by its tab, and by no second door", doors.isEmpty(), doors);
         check("no pill holds a dash and nothing else", pills.isEmpty(), pills);
         check("what a business owns, line by line, is its total assets", owns.isEmpty(), owns);
+        check("fixture: a business with a plant and a building to draw the month on (" + (sample == null ? "none" : sample.key()) + ")", sample != null);
+        if (sample == null) return;
+        // ...wide: the same head, figures, tiles and rows, and the figures are doors to their statement.
+        b.sector(sample.key(), "Operations", false);
+        b.wide();
+        SectorBooks.SectorMonth sNow = g.getSectorBooks().get(sample), sThen = g.getSectorBooks().previous(sample);
+        String wideFaults = headOf(sample) + figuresOf(sample, sNow, sThen, "Operations wide") + monthOf(sample);
+        check(sample.label() + ": the same on the wide page", wideFaults.isEmpty(), wideFaults);
+        b.panel();
+        b.sector(sample.key(), "Operations", false);
+        check("a figure is a door: KEPT opens The books at Income", b.press("KEPT") && b.showing().equals("showSectorMenu|The books") && "Income".equals(b.booksAt()), b.showing() + " " + b.booksAt());
+        b.sector(sample.key(), "Operations", false);
+        check("...CASH at Cash & debt", b.press("CASH") && b.showing().equals("showSectorMenu|The books") && "Cash & debt".equals(b.booksAt()), b.showing() + " " + b.booksAt());
+        // ...and the gate that binds is lit: the road let down to half the least of the plant's other gates, on a plant that stands (the ratio is put back).
+        check("fixture: a plant whose other five gates are all open enough to let the road be the least (" + (binder == null ? "none" : binder.key()) + ")", binder != null);
+        if (binder == null) return;
+        Sector sector = binder;
+        double road = sector.getRoadRatio();
+        final double down = othersLeast(sector) / 2;
+        FollowBench.fx(() -> { sector.setRoadRatio(down); return null; });
+        try {
+            SectorFlow.Plant held = SectorFlow.plant(sector);
+            b.sector(sector.key(), "Operations", false);
+            List<String> ids = idsOf("sector.hold.");
+            boolean roads = held.lowest() == 3 && ids.contains("sector.hold.roads.binds") && ids.stream().filter(i -> i.endsWith(".binds")).count() == 1;
+            check("fixture: with the road let down below every other gate the roads bind, and their tile alone is lit", roads, held.lowest() + " " + ids);
+            check("...and the line under the tiles says it and its door", BooksBench.holdsWords(sector).startsWith("Roads bind")
+                    && String.valueOf(b.at("sector.holds")).contains(BooksBench.holdsWords(sector)), b.at("sector.holds"));
+            List<String> words = b.words();
+            int flow = -1, holds = -1, builds = -1;
+            for (int i = 0; i < words.size(); i++) {
+                if (flow < 0 && words.get(i).startsWith("WHAT GOES IN")) flow = i;
+                if (holds < 0 && words.get(i).equals("WHAT HOLDS THE PLANT")) holds = i;
+                if (builds < 0 && words.get(i).equals("ITS BUILDINGS")) builds = i;
+            }
+            check("...the month's flow, then what holds the plant, then its buildings", flow >= 0 && holds > flow && builds > holds, flow + " " + holds + " " + builds);
+            check("...and the Roads door opens Infrastructure's Roads", b.press("Roads ›") && "Roads".equals(b.infrastructurePage()), b.infrastructurePage());
+        } finally {
+            FollowBench.fx(() -> { sector.setRoadRatio(road); return null; });
+        }
+        b.sector(sector.key(), "Operations", false);
+        b.click("sector.building");
+        check("a row of ITS BUILDINGS opens Build", !b.showing().startsWith("showSectorMenu"), b.showing());
+    }
+
+    /** The least of a plant's gates other than the roads' (the road is the fourth of the six); 0 for a business with no plant standing, and for the landlords, whose ring is their homes let. */
+    static double othersLeast(Sector s) {
+        SectorFlow.Plant p = SectorFlow.plant(s);
+        if (p.none() || Double.isFinite(p.let())) return 0;
+        double least = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < p.ratios().length; i++) if (i != 3) least = Math.min(least, p.ratios()[i]);
+        return least;
+    }
+
+    /** The building templates a business owns, as the model says it (Sectors.ownerOf()), in the catalogue's order. */
+    static List<BuildingsTemplate> buildingsOf(Sector s) {
+        List<BuildingsTemplate> mine = new ArrayList<>();
+        for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) if (g.getSectors().ownerOf(t) == s) mine.add(t);
+        return mine;
+    }
+
+    /** What is wrong with the four figures on the page on show for a business, in the getters' words (empty when nothing is). */
+    static String figuresOf(Sector s, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, String page) throws Exception {
+        String f = b.at("sector.figures");
+        if (f == null) return " " + s.key() + " " + page + ": no figures";
+        BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
+        List<String> want = List.of(BooksBench.sectorMoney(now.netIncome()), BooksBench.keptNote(now, then), BooksBench.marginWords(now.margin()), BooksBench.marginNote(),
+                BooksBench.sectorMoney(now.cash()), BooksBench.cashNote(now), BooksBench.owesFigure(now),
+                BooksBench.owesNote(credit.isBorrowingBlocked(s.key()), credit.getBlockedMonths(s.key()), credit.getRate(s.key())));
+        String lost = "";
+        for (String w : want) if (!f.contains(w)) lost += " \"" + w + "\"";
+        for (String label : List.of("KEPT", "MARGIN", "CASH", "OWES")) if (!f.contains(label)) lost += " " + label;
+        for (String gone : List.of("RUNNING AT", "HANDED OVER")) if (f.contains(gone)) lost += " (still says " + gone + ")";
+        if (Pattern.compile("\\bLET\\b").matcher(f).find()) lost += " (still says LET)";
+        return lost.isEmpty() ? "" : " " + s.key() + " " + page + ":" + lost + " in " + f;
+    }
+
+    /** What is wrong with a business's head on the page on show: its name, its family where it has one, the group "as on Build" and the Build door. */
+    static String headOf(Sector s) throws Exception {
+        String cat = BuildCard.categoryOf(g, s), group = BuildCard.groupOf(g, s);
+        boolean family = cat != null && !cat.equalsIgnoreCase(s.label());
+        String on = group != null ? group : cat, name = b.at("sector.name"), kin = b.at("sector.family"), who = b.at("sector.who");
+        String bad = "";
+        if (name == null || !name.contains(s.label())) bad += " its name " + name;
+        if (family != (kin != null) || (family && !kin.contains(cat))) bad += " its family " + kin + " for " + cat;
+        if (who == null || (on != null && !who.contains(on + ", as on Build"))) bad += " who it is " + who + " for " + on;
+        if (cat != null && b.words().stream().noneMatch(w -> w.contains("Build · " + cat))) bad += " no Build door to " + cat;
+        return bad.isEmpty() ? "" : " " + s.key() + ":" + bad;
+    }
+
+    /** What is wrong with The month's six tiles and its building rows on the page on show for a business. */
+    static String monthOf(Sector s) throws Exception {
+        SectorFlow.Plant p = SectorFlow.plant(s);
+        List<String> want = new ArrayList<>();
+        if (!p.none() && !Double.isFinite(p.let())) {
+            int low = p.lowest();
+            boolean binds = low >= 0 && p.ratios()[low] < SectorsView.GATE_SAID;
+            for (int i = 0; i < SectorFlow.THROTTLES.length; i++) want.add("sector.hold." + SectorFlow.THROTTLES[i] + (binds && i == low ? ".binds" : ""));
+        }
+        String bad = "";
+        List<String> have = idsOf("sector.hold.");
+        if (!have.equals(want)) bad += " tiles " + have + " for " + want;
+        if (!want.isEmpty() && !String.valueOf(b.at("sector.holds")).contains(BooksBench.holdsWords(s))) bad += " line " + b.at("sector.holds");
+        List<BuildingsTemplate> mine = buildingsOf(s);
+        List<String> rows = new ArrayList<>();
+        for (String line : b.all("sector.building")) if (line.startsWith("sector.building | ")) rows.add(line);
+        if (rows.size() != mine.size()) bad += " rows " + rows.size() + " for " + mine.size();
+        else for (int i = 0; i < mine.size(); i++) {
+            BuildingsTemplate t = mine.get(i);
+            BuildingsStacks stack = g.getBuildingManager().getStack(t);
+            String count = BooksBench.buildingCount(g.getBuildingManager().getQuantity(t.getId()), stack == null ? 0 : stack.getUnderConstruction());
+            String added = b.valueAddedWords(t);
+            if (!rows.get(i).contains(t.getName()) || !rows.get(i).contains(count) || (added != null && !rows.get(i).contains(added))
+                    || (added == null && rows.get(i).contains("value added"))) bad += " row " + rows.get(i) + " for " + t.getName() + " " + count + " " + added;
+        }
+        return bad.isEmpty() ? "" : " " + s.key() + ":" + bad;
+    }
+
+    /** What is wrong with The books on the page on show: the three statements' parts in their order, the one a door landed at first. */
+    static String booksOf(Sector s, String landed) throws Exception {
+        List<String> order = new ArrayList<>(BooksBench.sectorStatements());
+        if (landed != null) { order.remove(landed); order.add(0, landed); }
+        List<String> want = new ArrayList<>();
+        for (String o : order) want.add("sector.books." + o);
+        List<String> have = idsOf("sector.books.");
+        return have.equals(want) ? "" : " " + s.key() + " " + landed + ": " + have + " for " + want;
     }
 
     /* ============================== 6. it fits ============================== */

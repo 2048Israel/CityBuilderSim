@@ -402,6 +402,35 @@ public final class BooksBench {
     /** The chain's views as their chips say them: the switch is drawn only with two or more of them. */
     public static List<String> chainViews() { return List.of(SectorScreen.CHAIN_VIEWS); }
 
+    /** A business's three pages as the strip says them: The month, The books, Investors (UX21). */
+    public static List<String> sectorPageNames() { return List.of(SectorScreen.SECTOR_PAGES); }
+
+    /** The books' three statements in the order The books draws them, which today's page names "Income", "Balance sheet" and "Cash & debt" are doors to. */
+    public static List<String> sectorStatements() { return List.of(SectorScreen.STATEMENTS); }
+
+    /** The statement a door landed The books at (null when none did). */
+    public String booksAt() throws Exception { return FollowBench.fx(() -> ui.sectorScreen.booksAt); }
+
+    /** The words of a business's frame figures as the screen says them: KEPT's note, MARGIN's figure and note, CASH's note, OWES' figure and note. */
+    public static String keptNote(ham.citybuildersim.SectorBooks.SectorMonth now, ham.citybuildersim.SectorBooks.SectorMonth then) { return SectorScreen.keptNote(now, then); }
+    public static String marginWords(double share) { return SectorScreen.marginWords(share); }
+    public static String marginNote() { return SectorScreen.MARGIN_NOTE; }
+    public static String cashNote(ham.citybuildersim.SectorBooks.SectorMonth now) { return SectorScreen.cashNote(now); }
+    public static String owesFigure(ham.citybuildersim.SectorBooks.SectorMonth now) { return SectorScreen.owesFigure(now); }
+    public static String owesNote(boolean blocked, int blockedMonths, double rate) { return SectorScreen.owesWords(blocked, blockedMonths, rate); }
+
+    /** The line under WHAT HOLDS THE PLANT's tiles for a business: which gate binds and what it costs the plant, or that none does. */
+    public static String holdsWords(ham.citybuildersim.Sector s) { return SectorScreen.holdsWords(ham.citybuildersim.SectorFlow.plant(s)); }
+
+    /** What ITS BUILDINGS' row says of how many stand and are on site. */
+    public static String buildingCount(long standing, long onSite) { return SectorScreen.buildingCount(standing, onSite); }
+
+    /** A building's value added a month as its row says it, or null where the row says none. */
+    public String valueAddedWords(ham.citybuildersim.BuildingsTemplate t) throws Exception {
+        double va = FollowBench.fx(() -> ui.sectorScreen.valueAddedOf(t));
+        return Double.isFinite(va) ? "value added " + SectorScreen.m(va) + "/mo" : null;
+    }
+
     /** The business whose books are open (its key), or null on the list. */
     public String sectorOpen() throws Exception {
         return FollowBench.fx(() -> ui.sectorScreen.openSector == null ? null : ui.sectorScreen.openSector.key());

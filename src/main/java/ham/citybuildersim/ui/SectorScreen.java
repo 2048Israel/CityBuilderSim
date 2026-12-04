@@ -68,6 +68,7 @@ final class SectorScreen {
         topPage = TOP_PAGES[1];
         listOrder = SectorsView.Order.FAMILY;
         chainView = CHAIN_VIEWS[0];
+        booksAt = null;
         drawnAt.clear();
         flowCamera.fit();
     }
@@ -112,16 +113,46 @@ final class SectorScreen {
 
     /** Which sector's books are open, or null for the list. */
     Sector openSector = null;
-    /** The page a business opens on, and falls back to for a page it does not know. */
-    static final String SECTOR_HOME   = "Operations";
+    /** The page a business opens on, and falls back to for a page it does not know: its month (UX21). */
+    static final String SECTOR_HOME   = "The month";
     String sectorPage = SECTOR_HOME;
 
-    /** The five pages, in the strip's order: the names other screens open a business's books by. */
-    static final String[] SECTOR_PAGES =
-            {"Operations", "Income", "Balance sheet", "Cash & debt", "Investors"};
+    /** The three pages, in the strip's order: The month, The books (the three statements, interim: its Picture and Statement are the next slice's) and Investors. */
+    static final String[] SECTOR_PAGES = {"The month", "The books", "Investors"};
 
-    /** Each page's icon on its chip (0.7.30): the plant, the coin, the ledger, the bank, the investors. */
-    static final String[] PAGE_ICONS = {Icons.INDUSTRY, Icons.COIN, Icons.FINANCES, Icons.BANK, Icons.SECTOR};
+    /** The books' page and the investors', by the names the strip and the doors use. */
+    static final String BOOKS = SECTOR_PAGES[1], INVESTORS = SECTOR_PAGES[2];
+
+    /** Each page's icon on its chip: the plant, the ledger, the investors. */
+    static final String[] PAGE_ICONS = {Icons.INDUSTRY, Icons.FINANCES, Icons.SECTOR};
+
+    /** Today's page name for The month, which stays a door and is never drawn (UX21). */
+    static final String OLD_MONTH = "Operations";
+
+    /** The books' three statements, in the order The books draws them; the old page names "Income", "Balance sheet" and "Cash & debt" are doors to their part. */
+    static final String[] STATEMENTS = {"Income", "Balance sheet", "Cash & debt"};
+
+    /** Which statement of The books a door landed at, or null when none did: kept while the game runs, never saved (leaveCity() puts it back). */
+    String booksAt = null;
+
+    /**
+     * The one place a page name becomes a page (UX21): a name of the three pages is itself; "Operations" is The month; "Income", "Balance sheet" and
+     * "Cash & debt" are The books, with `booksAt` naming the statement they landed at; any other name falls back to the home page.
+     */
+    void land(String name) {
+        if (OLD_MONTH.equals(name)) {
+            sectorPage = SECTOR_HOME;
+            return;
+        }
+        for (String statement : STATEMENTS) {
+            if (!statement.equals(name)) continue;
+            sectorPage = BOOKS;
+            booksAt = statement;
+            return;
+        }
+        sectorPage = SECTOR_HOME;
+        for (String p : SECTOR_PAGES) if (p.equals(name)) sectorPage = p;
+    }
 
     /** Which "details" folds are open - kept while the game runs, not saved (0.7.30). */
     final java.util.Set<String> detailsOpen = new java.util.HashSet<>();
@@ -132,8 +163,8 @@ final class SectorScreen {
     /** The month each view was last drawn at: its figures count up and its ring sweeps once a month, not on every redraw. */
     private final java.util.Map<String, Integer> drawnAt = new java.util.HashMap<>();
 
-    /** How much of the stage a business's fixed frame takes above its page's scroller - the head, the five figures, the investors' line, the pages, and their gaps - until the frame is laid out and its own height is read (0.7.30; frameOver()). */
-    static final double FRAME_CHROME = 276;
+    /** How much of the stage a business's fixed frame takes above its page's scroller - the head with who it is, the four figures, the pages, and their gaps (the investors' line is Investors' alone since UX21) - until the frame is laid out and its own height is read (0.7.30; frameOver()). */
+    static final double FRAME_CHROME = 250;
 
     /** ...and the list's: its head, its three tabs and its four figures (0.7.30; UX21). */
     static final double LIST_CHROME = 232;
@@ -153,14 +184,14 @@ final class SectorScreen {
     /** Open one business's books from somewhere else in the game. */
     void openSectorBooks(Sector sector, String page) {
         openSector = sector;
-        sectorPage = page;
+        land(page);
         ui.innerScrollAt.remove("showSectorMenu:body");
         showSectorMenu();
     }
 
-    /** One of the open business's pages, at its top. */
+    /** One of the open business's pages, at its top; one of today's five names lands where land() says. */
     void open(String page) {
-        sectorPage = page;
+        land(page);
         ui.innerScrollAt.remove("showSectorMenu:body");
         showSectorMenu();
     }
@@ -1124,15 +1155,20 @@ final class SectorScreen {
     }
 
     /* =====================================================================
-       ONE BUSINESS, FIVE PAGES
+       ONE BUSINESS, THREE PAGES
 
-       THE FRAME STAYS PUT (0.7.30, Infrastructure's shape): "Sectors ›" and
-       the business's name with its icon, its five figures - KEPT, MARGIN,
-       CASH, OWES and RUNNING AT, each a door to the page that explains it -
-       its investors' line, and the five pages as chips with their icons. Only
-       the page under them scrolls. The page names are the ones other screens
-       open by: "Investors" from a build card, NEEDS YOU, the Land office and
-       the inbox, "Income" from Infrastructure's railway.
+       THE FRAME STAYS PUT (0.7.30, Infrastructure's shape; UX21): "Sectors ›"
+       and the business's name with its icon and its family, under it the
+       swatch in Build's colour for the group its buildings are under and what
+       the business is, its four figures - KEPT, MARGIN, CASH in the days of
+       its costs it lasts and OWES with what borrowing would cost it, each a
+       door to the page that explains it - and the three pages as chips with
+       their icons: The month, The books and Investors. Only the page under
+       them scrolls. The investors' status line is Investors' alone. Today's
+       five page names stay doors, never drawn: land() sends "Operations" to
+       The month and "Income", "Balance sheet" and "Cash & debt" to The books
+       at that statement (booksAt); "Investors" from a build card, NEEDS YOU,
+       the Land office and the inbox stays itself.
        ===================================================================== */
 
     void drawSectorScreen() {
@@ -1140,7 +1176,8 @@ final class SectorScreen {
         Sector sector = openSector;
         boolean known = false;
         for (String p : SECTOR_PAGES) known |= p.equals(sectorPage);
-        if (!known) sectorPage = SECTOR_HOME;
+        // ...a page named by one of today's five (a bench that set sectorPage itself, say) lands where land() says; any other name is the home page.
+        if (!known) land(sectorPage);
         SectorBooks books = ui.game.getSectorBooks();
         SectorBooks.SectorMonth now = books.get(sector);
         SectorBooks.SectorMonth then = books.previous(sector);
@@ -1148,7 +1185,6 @@ final class SectorScreen {
         // (UserInterface.COUNT_UP_TOP) sets its figures at once (KP4).
         boolean animate = freshMonth(sector.key() + "|" + sectorPage) && ui.countsUp();
         BuildCard.SectorInvestors si = BuildCard.sectorInvestors(ui.game, sector);
-        SectorFlow.Plant plant = SectorFlow.plant(sector);
 
         // Kept (KP4): the whole page - its frame, its scroller and its page - is a scope keyed by the business, the page and the
         // view, so another business, another page or the Summary/Statement switch shares no node with the last, and opens at
@@ -1166,7 +1202,7 @@ final class SectorScreen {
             });
 
             if (narrow) {
-                panel.business(sector, now, then, plant, si, page, animate);
+                panel.business(sector, now, then, si, page, animate);
                 return;
             }
             // The pages, and at the strip's right end the switch (0.7.74, board SectorFrame).
@@ -1175,16 +1211,19 @@ final class SectorScreen {
                     SECTOR_HOME.equals(sectorPage) ? null : statementView, this::pickView));
 
             VBox frame = Kept.column(Palette.GAP, Kept.scope("head", () -> sectorHead(sector)),
-                    Kept.scope("vitals", () -> sectorVitals(sector, now, then, plant, animate)));
-            // Investors' summary says its own word at its head: the banner is drawn once (UX10).
-            if (!saysItself(now)) frame.getChildren().add(Kept.scope("investors", () -> investorsLine(si, animate, 22)));
+                    Kept.scope("vitals", () -> sectorVitals(sector, now, then, animate)));
+            // The investors' status line is Investors' alone; Investors' summary says its own word at its head: the banner is drawn once (UX10).
+            if (INVESTORS.equals(sectorPage) && !saysItself(now)) frame.getChildren().add(Kept.scope("investors", () -> investorsLine(si, animate, 22)));
             frame.getChildren().add(strip);
             frameOver(frame, page, FRAME_CHROME);
         });
     }
 
     /** Whether the page on show has its investors' word in itself, the decision card at its head: Investors' summary, of a business with a month recorded (its statement draws no card, and a page with nothing recorded draws one line). */
-    boolean saysItself(SectorBooks.SectorMonth now) { return "Investors".equals(sectorPage) && !statementView && !now.isEmpty(); }
+    boolean saysItself(SectorBooks.SectorMonth now) { return INVESTORS.equals(sectorPage) && !statementView && !now.isEmpty(); }
+
+    /** Whether the investors' status line is drawn on this page at all (UX21): on Investors alone, by the page itself or by the frame over it. */
+    boolean showsInvestorsLine() { return INVESTORS.equals(sectorPage); }
 
     /** The open business's page, on the column it is drawn in. */
     private VBox pageOf(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, BuildCard.SectorInvestors si, boolean animate,
@@ -1194,147 +1233,213 @@ final class SectorScreen {
             p.getChildren().add(Kept.scope("empty", () ->
                     alertLine(Icons.ALERT, Palette.WARN, "Nothing recorded yet", NOTHING_YET_SECTOR, null)));
         } else {
-            // Summary or Statement (0.7.74, D1): Operations has no statement.
+            // Summary or Statement (0.7.74, D1): The month has no statement.
             switch (sectorPage) {
-                case "Income" -> {
-                    if (statementView) incomeStatementView(p, sector, now, then);
-                    else incomePage(p, sector, now, then, animate);
-                }
-                case "Balance sheet" -> {
-                    if (statementView) balanceStatementView(p, sector, now, then);
-                    else balancePage(p, sector, now, then);
-                }
-                case "Cash & debt" -> {
-                    if (statementView) cashStatementView(p, sector, now, then);
-                    else cashAndDebtPage(p, sector, now, then);
-                }
+                case "The books" -> booksPage(p, sector, now, then, animate);
                 case "Investors" -> {
                     if (statementView) investorStatementView(p, sector, now, then, si);
                     else investorPage(p, sector, now, si, animate);
                 }
-                default -> operationsPage(p, sector, animate);
+                default -> monthPage(p, sector, animate);
             }
         }
         return p;
     }
 
-    /** The head: "Sectors ›" - the way back - the business's icon and name, its blurb behind an (i), and a door to its buildings on Build. */
-    HBox sectorHead(Sector sector) {
+    /**
+     * THE BOOKS, interim (UX21; the next slice draws its Picture and its Statement here): today's three pages one under another, in the order
+     * Income, Balance sheet, Cash & debt, each by its own method in the view `statementView` names, each under a Kept scope of its own. A door
+     * that landed at one of them (booksAt) has it drawn first, the others after it in their order; any other way in has them in theirs.
+     */
+    void booksPage(VBox p, Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean animate) {
+        List<String> order = new ArrayList<>(List.of(STATEMENTS));
+        if (booksAt != null && order.remove(booksAt)) order.add(0, booksAt);
+        for (String statement : order) {
+            p.getChildren().add(Kept.scope("books:" + statement, () -> {
+                // ...a column in the page's own room: the page round them (widePage()'s padding) is drawn once.
+                VBox part = Kept.column(StatementView.narrow() ? PanelPieces.GAP : Palette.GAP_LOOSE);
+                part.setFillWidth(true);
+                part.setId("sector.books." + statement);
+                switch (statement) {
+                    case "Income" -> {
+                        if (statementView) incomeStatementView(part, sector, now, then);
+                        else incomePage(part, sector, now, then, animate);
+                    }
+                    case "Balance sheet" -> {
+                        if (statementView) balanceStatementView(part, sector, now, then);
+                        else balancePage(part, sector, now, then);
+                    }
+                    default -> {
+                        if (statementView) cashStatementView(part, sector, now, then);
+                        else cashAndDebtPage(part, sector, now, then);
+                    }
+                }
+                return part;
+            }));
+        }
+    }
+
+    /** The Build words the business's family is told in: its category ("Industry"), or null with no buildings of its own (BuildCard.categoryOf). */
+    String familyOf(Sector sector) {
+        String cat = BuildCard.categoryOf(ui.game, sector);
+        return cat == null || cat.equalsIgnoreCase(sector.label()) ? null : cat;
+    }
+
+    /** The name the swatch line gives the business's group "as on Build": its group ("Food"), else its category, else nothing. */
+    String groupOn(Sector sector) {
+        String group = BuildCard.groupOf(ui.game, sector);
+        return group != null ? group : BuildCard.categoryOf(ui.game, sector);
+    }
+
+    /** The business's icon, name and family on one line, after "Sectors ›" and its separator when `crumb` (the wide frame's; the panel has its own way back). */
+    private HBox titleOf(Sector sector, boolean crumb) {
+        HBox titled = Kept.row(10);
+        if (crumb) {
+            Region swatch = Kept.region();
+            swatch.setMinSize(10, 10);
+            Pieces.prefSize(swatch, 10, 10);
+            swatch.setMaxSize(10, 10);
+            swatch.setStyle("-fx-background-color: " + Palette.BUSINESS + "; -fx-background-radius: 3;");
+            Label back = Kept.label("Sectors", swatch);
+            back.setStyle(Palette.strong(Palette.SIZE_TITLE, Palette.TEXT_MUTED) + " -fx-padding: 8 0 2 0; -fx-cursor: hand;");
+            back.setMinWidth(Region.USE_PREF_SIZE);
+            back.setGraphicTextGap(10);
+            Kept.give(back.onMouseClickedProperty(), e -> backToList());
+            Kept.tip(back, "All the sectors", 1000);
+            Label sep = Kept.label("›");
+            sep.setStyle(Palette.words(Palette.SIZE_TITLE, Palette.TEXT_MUTED) + " -fx-padding: 8 0 2 0;");
+            titled.getChildren().addAll(back, sep);
+        }
+        Label name = Kept.label(sector.label());
+        name.setStyle(Palette.strong(crumb ? Palette.SIZE_TITLE : Palette.SIZE_HEADING, Palette.TEXT_HEAD) + (crumb ? " -fx-padding: 8 0 2 0;" : ""));
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        name.setId("sector.name");
+        javafx.scene.Node square = iconSquare(Icons.ofSector(sector), Palette.BUSINESS, crumb ? 30 : 28, crumb ? 16 : 15);
+        if (crumb) hMargin(square, new javafx.geometry.Insets(6, 0, 0, 0));
+        titled.getChildren().addAll(square, name);
+        // The family, the Build category's words, after the name in a softer voice; a business whose category is its own name says none.
+        String family = familyOf(sector);
+        if (family != null) titled.getChildren().add(Kept.scope("family", () -> {
+            Label f = Kept.label("· " + family);
+            f.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_MUTED) + (crumb ? " -fx-padding: 10 0 2 0;" : ""));
+            f.setMinWidth(Region.USE_PREF_SIZE);
+            f.setId("sector.family");
+            return f;
+        }));
+        titled.setAlignment(Pos.CENTER_LEFT);
+        return titled;
+    }
+
+    /**
+     * Who it is, under the name (UX19 mockup 4): a swatch in Build's colour and the group its buildings are under, "Food, as on Build", and
+     * what the business is, the blurb today's (i) held. Beside the map (`narrow`) the blurb stays behind an (i), the panel being short of height.
+     */
+    private HBox whoLine(Sector sector, boolean narrow) {
         Region swatch = Kept.region();
         swatch.setMinSize(10, 10);
         Pieces.prefSize(swatch, 10, 10);
         swatch.setMaxSize(10, 10);
-        swatch.setStyle("-fx-background-color: " + Palette.BUSINESS + "; -fx-background-radius: 3;");
-        Label crumb = Kept.label("Sectors", swatch);
-        crumb.setStyle(Palette.strong(Palette.SIZE_TITLE, Palette.TEXT_MUTED) + " -fx-padding: 8 0 2 0; -fx-cursor: hand;");
-        crumb.setMinWidth(Region.USE_PREF_SIZE);
-        crumb.setGraphicTextGap(10);
-        Kept.give(crumb.onMouseClickedProperty(), e -> backToList());
-        Kept.tip(crumb, "All the sectors", 1000);
-        Label sep = Kept.label("›");
-        sep.setStyle(Palette.words(Palette.SIZE_TITLE, Palette.TEXT_MUTED) + " -fx-padding: 8 0 2 0;");
-        Label name = Kept.label(sector.label());
-        name.setStyle(Palette.strong(Palette.SIZE_TITLE, Palette.TEXT_HEAD) + " -fx-padding: 8 0 2 0;");
-        name.setMinWidth(Region.USE_PREF_SIZE);
-        javafx.scene.Node square = iconSquare(Icons.ofSector(sector), Palette.BUSINESS, 30, 16);
-        hMargin(square, new javafx.geometry.Insets(6, 0, 0, 0));
-        javafx.scene.Node dot = infoButton((sector.blurb() == null || sector.blurb().isBlank() ? sector.label() : sector.blurb())
-                + "\n\nIts buildings are on Build, under " + groupWords(sector) + ".", false);
-        hMargin(dot, new javafx.geometry.Insets(6, 0, 0, 0));
-        HBox titled = Kept.row(10, crumb, sep, square, name, dot);
-        titled.setAlignment(Pos.CENTER_LEFT);
+        swatch.setStyle("-fx-background-color: " + BuildScreen.INVESTOR_DOT + "; -fx-background-radius: 2;");
+        String group = groupOn(sector);
+        String blurb = sector.blurb() == null || sector.blurb().isBlank() ? sector.label() : sector.blurb();
+        String build = group == null ? "Its buildings are not on Build" : group + ", as on Build";
+        Label who = Kept.label(narrow ? build : build + " · " + blurb, swatch);
+        who.setGraphicTextGap(6);
+        who.setWrapText(true);
+        who.setMinWidth(0);
+        who.setMaxWidth(Double.MAX_VALUE);
+        who.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
+        who.setId("sector.who");
+        HBox line = Kept.row(Palette.GAP_TIGHT, who);
+        HBox.setHgrow(who, Priority.ALWAYS);
+        if (narrow) line.getChildren().add(Kept.scope("blurb", () -> infoButton(blurb + "\n\nIts buildings are on Build, under " + groupWords(sector) + ".", false)));
+        line.setAlignment(Pos.CENTER_LEFT);
+        return line;
+    }
+
+    /** The head: "Sectors ›" - the way back - the business's icon, name and family, a door to its buildings on Build, and under them who it is (UX21). */
+    VBox sectorHead(Sector sector) {
         Region gap = Kept.region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox head = Kept.row(Palette.GAP_LOOSE, titled, gap);
+        HBox top = Kept.row(Palette.GAP_LOOSE, titleOf(sector, true), gap);
         String cat = BuildCard.categoryOf(ui.game, sector);
-        if (cat != null) head.getChildren().add(Kept.scope("build door", () ->
+        if (cat != null) top.getChildren().add(Kept.scope("build door", () ->
                 doorPill("Build · " + cat, Icons.BUILD, Palette.BUILDING, () -> ui.buildScreen.openCategory(cat))));
-        head.setAlignment(Pos.CENTER_LEFT);
-        head.setMaxWidth(Double.MAX_VALUE);
+        top.setAlignment(Pos.CENTER_LEFT);
+        top.setMaxWidth(Double.MAX_VALUE);
+        VBox head = Kept.column(2, top, Kept.scope("who", () -> whoLine(sector, false)));
         head.setStyle("-fx-padding: 0 0 4 0;");
         return head;
     }
 
+    /** The head beside the map (UX21): the same who it is, without the way back the panel's own title carries. */
+    VBox panelHead(Sector sector) {
+        VBox head = Kept.column(4, titleOf(sector, false), Kept.scope("who", () -> whoLine(sector, true)));
+        return head;
+    }
+
+    /** CASH's note: the days of its costs the cash lasts (SectorStatements.daysOfCash), or the overdraft; "in its own account" where it spends nothing to measure by. */
+    static String cashNote(SectorBooks.SectorMonth now) {
+        if (now.cash() < 0) return "overdrawn — it is borrowing";
+        double days = SectorStatements.daysOfCash(now);
+        return Double.isFinite(days) ? String.format("%,.0f days of its costs", days) : "in its own account";
+    }
+
+    /** OWES' figure: what it owes in loans and bonds, or "nothing". */
+    static String owesFigure(SectorBooks.SectorMonth now) { return now.bondsPayable() > 0 ? m(now.bondsPayable()) : "nothing"; }
+
+    /** OWES' note: the ban, or what new borrowing would cost it a year (BusinessDebtManager.getRate), said as the Cash & debt page says the rate. */
+    static String owesWords(boolean blocked, int blockedMonths, double rate) {
+        if (blocked) return "cannot borrow — " + blockedMonths + " months left";
+        return String.format("it may borrow at %.2f%%", unsigned0(rate * 100, 2));
+    }
+
+    /** KEPT's note: "after tax" until there is a last month, then what it moved on it. */
+    static String keptNote(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
+        double move = now.netIncome() - then.netIncome();
+        return then.isEmpty() ? "after tax"
+                : Math.abs(toDollars(move)) < .5 ? "no change on last month"
+                : String.format("%s%s on last month", move >= 0 ? "+" : "−", m(Math.abs(move)));
+    }
+
+    /** MARGIN's note. */
+    static final String MARGIN_NOTE = "of what it takes";
+
     /**
-     * The five figures: KEPT with its move, MARGIN, CASH, OWES - "owes
-     * nothing" when it owes nothing, the rate and leverage when it owes
-     * something (B8) - and RUNNING AT with the throttle that cuts it most,
-     * or the homes let for the landlords, or "no plant standing". Each is a
-     * door to the page that explains it.
+     * The four figures (UX21): KEPT with its move, MARGIN, CASH in the days of its costs it lasts, OWES with what borrowing would cost it. Each is
+     * a door to the page that explains it. RUNNING AT is The month's plant now.
      */
-    HBox sectorVitals(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then,
-                      SectorFlow.Plant plant, boolean animate) {
+    HBox sectorVitals(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean animate) {
 
         double move = now.netIncome() - then.netIncome();
         BusinessDebtManager credit = ui.game.getEconomyManager().getBusinessDebtManager();
         boolean blocked = credit.isBorrowingBlocked(sector.key());
 
-        VBox kept = kpi("KEPT", m(now.netIncome()),
-                then.isEmpty() ? "after tax"
-                        : Math.abs(toDollars(move)) < .5 ? "no change on last month"
-                        : String.format("%s%s on last month", move >= 0 ? "+" : "−", m(Math.abs(move))),
+        VBox kept = kpi("KEPT", m(now.netIncome()), keptNote(now, then),
                 now.netIncome() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
                 then.isEmpty() || Math.abs(toDollars(move)) < .5 ? Palette.TEXT_MUTED : move > 0 ? Palette.GOOD : Palette.BAD, null,
                 "Income: what it kept, and where the rest went", () -> open("Income"));
         if (animate && !then.isEmpty()) countUp(figureOf(kept), then.netIncome(), now.netIncome(), SectorScreen::m);
         else stopCounting(figureOf(kept));
 
-        VBox margin = kpi("MARGIN", marginWords(now.margin()), "of every dollar taken",
+        VBox margin = kpi("MARGIN", marginWords(now.margin()), MARGIN_NOTE,
                 now.margin() < 0 ? Palette.BAD : now.margin() < .05 ? Palette.WARN : Palette.GOOD, null,
                 "Income: the statement and its ratios", () -> open("Income"));
-        VBox cash = kpi("CASH", m(now.cash()),
-                now.cash() < 0 ? "overdrawn — it is borrowing" : "in its own account",
+        VBox cash = kpi("CASH", m(now.cash()), cashNote(now),
                 now.cash() < 0 ? Palette.BAD : Palette.TEXT_HEAD, null,
                 "Cash & debt: where the cash went", () -> open("Cash & debt"));
-        VBox owes = kpi("OWES", m(now.bondsPayable()),
-                owesWords(blocked, credit.getBlockedMonths(sector.key()), now),
+        VBox owes = kpi("OWES", owesFigure(now), owesWords(blocked, credit.getBlockedMonths(sector.key()), credit.getRate(sector.key())),
                 blocked ? Palette.BAD : now.leverage() > .6 ? Palette.WARN : Palette.TEXT_HEAD, null,
                 "Cash & debt: what it borrows on", () -> open("Cash & debt"));
-        String[] run = sector instanceof Retail shops ? handedCell(shops, plant) : runningCell(plant);
-        String runTone = plant.none() ? Palette.TEXT_MUTED
-                : sector instanceof Retail shops ? handedTone(shops) : Palette.TEXT_HEAD;
-        VBox running = kpi(run[0], run[1], run[2], runTone, null,
-                "Operations: the plant, and what holds it back", () -> open("Operations"));
-        return vitalsBar(kept, margin, cash, owes, running);
-    }
-
-    /**
-     * The grocers' fifth figure (0.7.45; the UI spec's D8), {label, figure,
-     * note}: the share of the baskets asked for at the price that the shops
-     * handed over (Retail.getHouseholdShare()) - for groceries the outcome, as
-     * LET is for the landlords; the operating rate is one cause of it, and the
-     * throttle that cuts the shops most is named under it.
-     */
-    static String[] handedCell(Retail shops, SectorFlow.Plant plant) {
-        if (plant.none()) return new String[] { "HANDED OVER", "—", "no shops standing" };
-        if (!shops.isSaleCounted()) return new String[] { "HANDED OVER", "—", "not counted yet: a month has to run after a load" };
-        int low = plant.lowest();
-        return new String[] { "HANDED OVER", BuildScreen.pct(shops.getHouseholdShare()),
-                "of the baskets asked for" + (plant.ratios()[low] < .995
-                        ? " · " + SectorFlow.THROTTLES[low] + " cut most, " + BuildScreen.pct(plant.ratios()[low]) : "") };
+        HBox bar = vitalsBar(kept, margin, cash, owes);
+        bar.setId("sector.figures");
+        return bar;
     }
 
     /** ...its verdict: what went unhanded, on GOING SHORT's own lines (the UI spec's D10) - one hunger rule, not a second. */
     static String handedTone(Retail shops) {
         if (!shops.isSaleCounted() || SectorFlow.plant(shops).none()) return Palette.TEXT_HEAD;
         return PeopleScreen.goingShortTone(1 - shops.getHouseholdShare());
-    }
-
-    /** OWES's note: the ban, "owes nothing" when it owes nothing (B8: it quoted a rate on no debt), or its rate and leverage. */
-    static String owesWords(boolean blocked, int blockedMonths, SectorBooks.SectorMonth now) {
-        if (blocked) return "cannot borrow — " + blockedMonths + " months left";
-        if (!(now.bondsPayable() > 0)) return "owes nothing";
-        return String.format("at %.2f%%, leverage %.2f", unsigned0(now.rate() * 100, 2), unsigned0(now.leverage(), 2));
-    }
-
-    /** The frame's fifth figure, {label, figure, note}: what it runs at and what cuts it most; the landlords' homes let; or no plant. */
-    static String[] runningCell(SectorFlow.Plant plant) {
-        if (plant.none()) return new String[] { "RUNNING AT", "—", "no plant standing" };
-        if (Double.isFinite(plant.let())) return new String[] { "LET", BuildScreen.pct(plant.let()), "of the homes it owns" };
-        int low = plant.lowest();
-        return new String[] { "RUNNING AT", BuildScreen.pct(plant.rate()),
-                plant.ratios()[low] < .995 ? "most cut by " + SectorFlow.THROTTLES[low] + ", " + BuildScreen.pct(plant.ratios()[low])
-                        : "of what its plants could make" };
     }
 
     /* ----------------------------- the screen's own pieces ----------------------------- */
@@ -1922,7 +2027,7 @@ final class SectorScreen {
     /** A shipper's input line: its Income page, the Statement view, the cost of sales opened. */
     void openInputLine(Sector shipper) {
         openSector = shipper;
-        sectorPage = "Income";
+        land("Income");
         openNote(shipper, INCOME, 3);
     }
 
@@ -4944,7 +5049,11 @@ final class SectorScreen {
             + "is not changing fast the two agree; a row's money is not its units times today's price. Right after a "
             + "city is loaded the units are not counted until a month runs: they are not saved.";
 
-    void operationsPage(VBox page, Sector sector, boolean animate) {
+    /**
+     * THE MONTH (UX21; was Operations, which stays a door to it): the pictures first, then the month as one flow, what holds the plant,
+     * its buildings, and the rest of what the page has always drawn.
+     */
+    void monthPage(VBox page, Sector sector, boolean animate) {
         // Kept (KP4): every panel is a scope of its own, so one that comes or goes (the refinery's picture, a fold, a division's
         // cards) shifts no node of another; the page itself is a scope keyed by the business, so no other business's panel is
         // ever handed to this one.
@@ -4966,6 +5075,13 @@ final class SectorScreen {
         }
         SectorFlow.Flow flow = SectorFlow.of(ui.game, sector);
         page.getChildren().add(Kept.scope("flow", () -> flowCard(sector, flow, animate)));
+        // ...WHAT HOLDS THE PLANT: the six throttles as tiles, the binding one lit (UX21); a business with nothing standing, and the landlords (whose
+        // ring is their homes let, with no throttles), draw none.
+        SectorFlow.Plant plant = flow.plant();
+        if (!plant.none() && !Double.isFinite(plant.let())) page.getChildren().add(Kept.scope("holds", () -> holdsCard(plant)));
+        // ...and ITS BUILDINGS: a row for each of the templates it owns.
+        List<BuildingsTemplate> mine = buildingsOf(sector);
+        if (!mine.isEmpty()) page.getChildren().add(Kept.scope("buildings", () -> buildingsCard(sector, mine)));
         // ...and how its tonnes move, under the flow card (FR4): OPERATIONS · HOW ITS TONNES MOVE.
         page.getChildren().addAll(Kept.scope("tonnes", () -> tonnesPanels(sector)));
         // The new price model, read (0.7.45): the grocers' shelf, the kitchens' and the counters' margin.
@@ -4982,6 +5098,147 @@ final class SectorScreen {
         page.getChildren().add(Kept.scope("every line", () -> details(sector.key() + ":every",
                 "every line, as the page listed them before 0.7.30", detailsOpen, ui::redraw,
                 () -> Kept.scope("inside", () -> everyLine(sector)))));
+    }
+
+    /* ----- THE MONTH · WHAT HOLDS THE PLANT, AND ITS BUILDINGS (UX21) -----
+       The six throttles the plant is run at (SectorFlow.THROTTLES, the plant's ratios()) as six tiles: the gate's icon, the share it lets
+       through, its word and a small bar; the one that cuts most (lowest(), where it is under SectorsView.GATE_SAID) lit amber, with a line
+       under the tiles saying what it costs the plant and the door that relieves it - the same door the list's alarm opens (gateDoor()). The
+       staffing figure, the posts filled of the posts, is at the head's right. Under it one row for each building template the sector owns
+       (Sectors.ownerOf()): how many stand and are on site, and its value added a month where the model has one (BuildCard.valueAdded(),
+       the makers' and the offices'); a row opens its card on Build. Nothing is worked out here. */
+
+    /** The (i) of WHAT HOLDS THE PLANT. */
+    static final String HOLDS_INFO = "The six things a plant is run at: its posts filled, the power, the water, the road, health and its freight. "
+            + "They multiply: the plant makes what they leave of what it could. The one that lets least through is lit, and its door is the "
+            + "way to relieve it. Hover a tile for the rate the plant has run at after it.";
+
+    /** What the gate that binds says, by THROTTLES' index: "Roads bind: ..." - its first word and its verb, and what its ratio is the share of. */
+    private static final String[][] BINDS = {
+            {"Staffing binds", "its posts are %s filled"},
+            {"Power binds", "the grid gives it %s of the power it needs"},
+            {"Water binds", "the mains give it %s of the water it needs"},
+            {"Roads bind", "the roads let %s of its trips through"},
+            {"Health binds", "its people's health lets %s of the work through"},
+            {"Freight binds", "the freight lets %s of its goods through"}};
+
+    /** The line under the tiles: which gate binds and what it does to the plant, or that none does. */
+    static String holdsWords(SectorFlow.Plant p) {
+        int low = p.lowest();
+        if (low < 0 || !(p.ratios()[low] < SectorsView.GATE_SAID)) return "Nothing holds the plant back: it runs at " + BuildScreen.pct(p.rate()) + " of what it could make.";
+        return BINDS[low][0] + ": the plant makes " + BuildScreen.pct(p.rate()) + " of what it could, and "
+                + String.format(BINDS[low][1], BuildScreen.pct(p.ratios()[low])) + ".";
+    }
+
+    /** WHAT HOLDS THE PLANT: six tiles, the binding one lit, the line that says it and its door; the staffing figure at the head's right. */
+    VBox holdsCard(SectorFlow.Plant p) {
+        int low = p.lowest();
+        boolean binds = low >= 0 && p.ratios()[low] < SectorsView.GATE_SAID;
+        boolean narrow = StatementView.narrow();
+        Node posts = p.posts() > 0 ? Kept.scope("posts", () -> caption(String.format("posts %,.0f of %,d filled", p.workers(), p.posts()), Palette.TEXT_MUTED)) : null;
+        GridPane tiles = equalColumns(narrow ? 3 : SectorFlow.THROTTLES.length, 8);
+        tiles.setVgap(8);
+        int across = narrow ? 3 : SectorFlow.THROTTLES.length;
+        for (int i = 0; i < SectorFlow.THROTTLES.length; i++) {
+            final int at = i;
+            tiles.add(Kept.scope("gate:" + SectorFlow.THROTTLES[i], () -> gateTile(p, at, binds && at == low, narrow)), i % across, i / across);
+        }
+        VBox card = card(head("WHAT HOLDS THE PLANT", HOLDS_INFO, posts), tiles);
+        // The line and its door, side by side: the words wrap, the door keeps its size.
+        Door door = binds ? gateDoor(low) : null;
+        Label words = Kept.scope("words", () -> {
+            Label l = caption(holdsWords(p), binds ? Palette.TEXT_BODY : Palette.TEXT_MUTED);
+            l.setWrapText(true);
+            l.setMinWidth(0);
+            l.setMaxWidth(Double.MAX_VALUE);
+            l.setId("sector.holds");
+            return l;
+        });
+        HBox line = Kept.row(Palette.GAP, words);
+        HBox.setHgrow(words, Priority.ALWAYS);
+        if (door != null) line.getChildren().add(Kept.scope("door", () -> stepChip(door.words() + " ›", door.go(), false)));
+        line.setAlignment(Pos.CENTER_LEFT);
+        card.getChildren().add(line);
+        return card;
+    }
+
+    /** One gate as a tile: its icon, the share it lets through, its word and a small bar; lit amber when it is the one that binds. */
+    private VBox gateTile(SectorFlow.Plant p, int at, boolean lit, boolean narrow) {
+        double r = p.ratios()[at];
+        String tone = lit ? Palette.WARN : Palette.TEXT_HEAD;
+        Label pct = figure(BuildScreen.pct(r), Palette.SIZE_BODY + 2, tone);
+        Label word = caption(SectorFlow.THROTTLES[at], lit ? Palette.WARN : Palette.TEXT_LABEL);
+        VBox tile = Kept.column(3, centred(icon(GATE_ICONS[at], lit ? Palette.WARN : Palette.TEXT_LABEL, 16)), centred(pct), centred(word),
+                centred(bar(r, lit ? Palette.WARN : Palette.BUSINESS, narrow ? 56 : 80, 5)));
+        tile.setAlignment(Pos.CENTER);
+        tile.setMinWidth(0);
+        tile.setId("sector.hold." + SectorFlow.THROTTLES[at] + (lit ? ".binds" : ""));
+        tile.setStyle("-fx-padding: 8 4 8 4; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + (lit ? Palette.WARN : Palette.EDGE)
+                + "; -fx-background-color: " + (lit ? tint(Palette.WARN, .12) : Palette.PANEL) + ";");
+        Kept.tip(tile, SectorFlow.THROTTLES[at] + " lets " + BuildScreen.pct(r) + " through; the plant runs at " + BuildScreen.pct(p.cascade()[at])
+                + " after it.", 300);
+        return tile;
+    }
+
+    /** The building templates the sector owns, in the catalogue's order (Sectors.ownerOf(), not the city's own). */
+    List<BuildingsTemplate> buildingsOf(Sector sector) {
+        List<BuildingsTemplate> out = new ArrayList<>();
+        for (BuildingsTemplate t : ui.game.getBuildingManager().getTemplates()) if (ui.game.getSectors().ownerOf(t) == sector) out.add(t);
+        return out;
+    }
+
+    /** A building's value added a month where the model has one (a maker's or an office's: BuildCard.valueAdded()), else NaN. */
+    double valueAddedOf(BuildingsTemplate t) {
+        BuildCard.Kind kind = BuildCard.kindOf(t);
+        return kind == BuildCard.Kind.MAKER || kind == BuildCard.Kind.OFFICE ? BuildCard.valueAdded(ui.game, t) : Double.NaN;
+    }
+
+    /** ITS BUILDINGS: a row each - its name, how many stand and are on site, its value added a month where there is one - and a row opens its card on Build. */
+    VBox buildingsCard(Sector sector, List<BuildingsTemplate> mine) {
+        VBox rows = Kept.column(2);
+        for (BuildingsTemplate t : mine) rows.getChildren().add(Kept.scope("building:" + t.getName(), () -> buildingRow(sector, t)));
+        return card(head("ITS BUILDINGS", "One row for each building the business owns: how many stand and how many are on site, and what one adds "
+                + "to the city's output a month at today's prices where it makes something. A row opens its card on Build.",
+                StatementView.narrow() ? null : hint("a row opens its card on Build")), rows);
+    }
+
+    /** One building: its icon and name, how many stand (and on site), and its value added a month. */
+    private HBox buildingRow(Sector sector, BuildingsTemplate t) {
+        BuildingManager bm = ui.game.getBuildingManager();
+        long standing = bm.getQuantity(t.getId());
+        BuildingsStacks stack = bm.getStack(t);
+        long onSite = stack == null ? 0 : stack.getUnderConstruction();
+        double va = valueAddedOf(t);
+        Label name = Kept.label(t.getName());
+        name.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_BODY));
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        Label count = Kept.label(buildingCount(standing, onSite));
+        count.setStyle(Palette.words(Palette.SIZE_CAPTION, onSite > 0 ? Palette.BUILDING : standing > 0 ? Palette.TEXT_LABEL : Palette.TEXT_MUTED));
+        count.setMinWidth(Region.USE_PREF_SIZE);
+        HBox row = Kept.row(Palette.GAP, iconSquare(Icons.ofSector(sector), Palette.BUSINESS, 22, 12), name, count, spring());
+        if (Double.isFinite(va)) {
+            row.getChildren().add(Kept.scope("added", () -> {
+                Label added = figure("value added " + m(va) + "/mo", Palette.SIZE_CAPTION + 1, va > 0 ? Palette.TEXT_HEAD : Palette.TEXT_MUTED);
+                added.setId("sector.building.added");
+                return added;
+            }));
+        }
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setMaxWidth(Double.MAX_VALUE);
+        row.setId("sector.building");
+        row.setStyle("-fx-padding: 5 4 5 4; -fx-cursor: hand;");
+        BuildAdvice.Category cat = BuildAdvice.categoryOf(t.getCategory());
+        Kept.give(row.onMouseClickedProperty(), e -> {
+            if (cat != null) ui.buildScreen.openOnBuilding(cat.name(), t.getName());
+        });
+        Kept.tip(row, t.getName() + " on Build", 500);
+        return row;
+    }
+
+    /** How many of a building stand and are on site, as a row says it: "3 standing", "none", "2 standing · 1 on site". */
+    static String buildingCount(long standing, long onSite) {
+        String has = standing > 0 ? String.format("%,d standing", standing) : onSite > 0 ? "" : "none";
+        return onSite > 0 ? (has.isEmpty() ? "" : has + " · ") + String.format("%,d on site", onSite) : has;
     }
 
     /* ----- OPERATIONS · HOW ITS TONNES MOVE (FR4, 2026-10-20) -----
@@ -7678,15 +7935,11 @@ final class SectorScreen {
         return Formats.INSTANCE.units(n, g);
     }
 
-    /** The plant's ring and its words, beside the cascade in the panel (UX10). */
-    static final double PLANT_RING = 170;
-
     /**
      * THE PLANT: how many stand and are on site; a ring of the rate it runs
-     * at, sweeping up on a new month; the six throttles as a cascade, each its
-     * ratio on a bar and the running product after it, the thinnest amber;
-     * and its posts filled. The landlords' ring is their homes let, with no
-     * cascade; with nothing standing the ring is empty and says so.
+     * at, sweeping up on a new month. The six throttles it multiplies, and its
+     * posts filled, are WHAT HOLDS THE PLANT's since UX21. The landlords' ring
+     * is their homes let; with nothing standing the ring is empty and says so.
      */
     VBox plantCard(Sector sector, SectorFlow.Flow flow, boolean animate) {
         SectorFlow.Plant p = flow.plant();
@@ -7729,26 +7982,11 @@ final class SectorScreen {
                 List<Node> out = new ArrayList<>();
                 Region r = ring(p.rate(), Palette.BUSINESS, 96, 10, BuildScreen.pct(p.rate()), 20);
                 Node turned = animate ? sweep(r) : r;
-                if (StatementView.narrow()) {
-                    out.add(Kept.scope("beside", () -> {
-                        VBox round = Kept.column(4, centred(turned), centred(caption("of what its plants could make", Palette.TEXT_LABEL)));
-                        round.setMinWidth(PLANT_RING);
-                        round.setAlignment(Pos.CENTER);
-                        HBox both = Kept.row(Palette.GAP_LOOSE, round, cascade(p));
-                        both.setAlignment(Pos.CENTER_LEFT);
-                        return both;
-                    }));
-                    return out;
-                }
+                // The six throttles and the posts are WHAT HOLDS THE PLANT's now (UX21): the ring stays.
                 out.add(centred(turned));
                 out.add(centred(caption("of what its plants could make", Palette.TEXT_LABEL)));
-                out.add(cascade(p));
                 return out;
             }));
-            if (p.posts() > 0) {
-                card.getChildren().add(Kept.scope("posts", () ->
-                        caption(String.format("posts %,.0f of %,d filled", p.workers(), p.posts()), Palette.TEXT_MUTED)));
-            }
         }
         boolean narrow = StatementView.narrow();
         card.setMinWidth(narrow ? 0 : 260);
@@ -7767,34 +8005,6 @@ final class SectorScreen {
             h.setAlignment(Pos.CENTER);
             return h;
         });
-    }
-
-    /** The throttle cascade: each of the six, its ratio on a bar, and the rate after it - the thinnest drawn amber. */
-    static GridPane cascade(SectorFlow.Plant p) {
-        GridPane g = Kept.grid();
-        g.setHgap(8);
-        g.setVgap(3);
-        int low = p.lowest();
-        for (int i = 0; i < SectorFlow.THROTTLES.length; i++) {
-            final int at = i;
-            final double r = p.ratios()[i];
-            // Kept (KP4): a scope a throttle, by its name.
-            Kept.scope(SectorFlow.THROTTLES[i], () -> {
-                Label name = Kept.label(SectorFlow.THROTTLES[at]);
-                name.setMinWidth(50);
-                name.setStyle(Palette.words(Palette.SIZE_CAPTION, at == low && r < .995 ? Palette.WARN : Palette.TEXT_LABEL));
-                Label ratio = figure(BuildScreen.pct(r), Palette.SIZE_CAPTION, Palette.TEXT_HEAD);
-                ratio.setMinWidth(34);
-                ratio.setAlignment(Pos.CENTER_RIGHT);
-                Label after = figure("→ " + BuildScreen.pct(p.cascade()[at]), Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
-                g.add(name, 0, at);
-                g.add(bar(r, at == low && r < .995 ? Palette.WARN : Palette.BUSINESS, 110, 6), 1, at);
-                g.add(ratio, 2, at);
-                g.add(after, 3, at);
-            });
-        }
-        Kept.tip(g, "The six multiply in this order: each row's arrow is the rate after it, and the last is the rate the plant runs at.", 1000);
-        return g;
     }
 
     /** WHAT COMES OUT: each good made against what it could make - sold here, shipped, into stock, idled - its price and cost; and work billed. */

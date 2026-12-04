@@ -113,20 +113,14 @@ final class SectorPanel {
         return row;
     }
 
-    /** What a business kept against last month's. */
-    private static String moveWords(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
-        double move = now.netIncome() - then.netIncome();
-        return then.isEmpty() ? "" : Math.abs(toDollars(move)) < .5 ? "no change" : (move > 0 ? "▲ " : "▼ ") + SectorScreen.m(Math.abs(move));
-    }
-
     /* =====================================================================
-       A BUSINESS: its figures, its five pages, and the page on show
+       A BUSINESS: who it is, its four figures, its three pages, and the page on show
        ===================================================================== */
 
     /** The open business's page in its scroller, under what stays. */
-    void business(Sector x, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, SectorFlow.Plant plant, BuildCard.SectorInvestors si, VBox page, boolean animate) {
-        // Its investors' word at the page's head, on every page but the one that says it itself.
-        boolean says = !s.saysItself(now);
+    void business(Sector x, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, BuildCard.SectorInvestors si, VBox page, boolean animate) {
+        // Its investors' word at the page's head: on Investors alone (UX21), and not where the page says it itself.
+        boolean says = s.showsInvestorsLine() && !s.saysItself(now);
         VBox column = Kept.scope("column", () -> {
             VBox c = PanelPieces.column();
             if (says) c.getChildren().add(Kept.scope("investors", () -> s.investorsLine(si, animate, 22)));
@@ -135,34 +129,34 @@ final class SectorPanel {
         });
         ScrollPane body = PanelPieces.body(s.ui, column);
         s.body = body;
-        VBox head = Kept.scope("head", () -> PanelPieces.head(Kept.scope("strip", () -> PanelPieces.tabs(SectorScreen.SECTOR_PAGES, s.sectorPage, s::open)),
-                Kept.scope("vitals", () -> figures(x, now, then, plant)), Kept.scope("tools", () -> tools(x))));
+        VBox head = Kept.scope("head", () -> PanelPieces.head(Kept.scope("who", () -> s.panelHead(x)),
+                Kept.scope("strip", () -> PanelPieces.tabs(SectorScreen.SECTOR_PAGES, s.sectorPage, s::open)),
+                Kept.scope("vitals", () -> figures(x, now, then)), Kept.scope("tools", () -> tools(x))));
         s.ui.setPage(Kept.scope("panel", () -> PanelPieces.page(head, body)));
     }
 
-    /** The five figures of a business: the wide strip's own. */
-    private Region figures(Sector x, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, SectorFlow.Plant plant) {
+    /** The four figures of a business: the wide strip's own, in the same words (SectorScreen's keptNote, cashNote, owesFigure and owesWords). */
+    private Region figures(Sector x, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
         BusinessDebtManager credit = s.ui.game.getEconomyManager().getBusinessDebtManager();
         boolean blocked = credit.isBorrowingBlocked(x.key());
-        String[] run = x instanceof Retail shops ? SectorScreen.handedCell(shops, plant) : SectorScreen.runningCell(plant);
-        String runTone = plant.none() ? Palette.TEXT_MUTED : x instanceof Retail shops ? SectorScreen.handedTone(shops) : Palette.TEXT_HEAD;
-        return PanelPieces.figures(List.of(
-                new PanelPieces.Figure("KEPT", SectorScreen.m(now.netIncome()), now.netIncome() < 0 ? Palette.BAD : Palette.TEXT_HEAD, "after tax",
-                        moveWords(now, then), "Income: what it kept, and where the rest went", () -> s.open("Income")),
+        javafx.scene.layout.GridPane grid = PanelPieces.figures(List.of(
+                new PanelPieces.Figure("KEPT", SectorScreen.m(now.netIncome()), now.netIncome() < 0 ? Palette.BAD : Palette.TEXT_HEAD, SectorScreen.keptNote(now, then),
+                        null, "Income: what it kept, and where the rest went", () -> s.open("Income")),
                 PanelPieces.Figure.of("MARGIN", SectorScreen.marginWords(now.margin()),
-                        now.margin() < 0 ? Palette.BAD : now.margin() < .05 ? Palette.WARN : Palette.GOOD, "of what it takes")
+                        now.margin() < 0 ? Palette.BAD : now.margin() < .05 ? Palette.WARN : Palette.GOOD, SectorScreen.MARGIN_NOTE)
                         .to("Income: the statement and its ratios", () -> s.open("Income")),
-                PanelPieces.Figure.of("CASH", SectorScreen.m(now.cash()), now.cash() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
-                        now.cash() < 0 ? "overdrawn" : "in its account").to("Cash & debt: where the cash went", () -> s.open("Cash & debt")),
-                PanelPieces.Figure.of("OWES", SectorScreen.m(now.bondsPayable()), blocked ? Palette.BAD : now.leverage() > .6 ? Palette.WARN : Palette.TEXT_HEAD,
-                        SectorScreen.owesWords(blocked, credit.getBlockedMonths(x.key()), now)).to("Cash & debt: what it borrows on", () -> s.open("Cash & debt")),
-                PanelPieces.Figure.of(run[0], run[1], runTone, run[2]).to("Operations: the plant, and what holds it back", () -> s.open("Operations"))));
+                PanelPieces.Figure.of("CASH", SectorScreen.m(now.cash()), now.cash() < 0 ? Palette.BAD : Palette.TEXT_HEAD, SectorScreen.cashNote(now))
+                        .to("Cash & debt: where the cash went", () -> s.open("Cash & debt")),
+                PanelPieces.Figure.of("OWES", SectorScreen.owesFigure(now), blocked ? Palette.BAD : now.leverage() > .6 ? Palette.WARN : Palette.TEXT_HEAD,
+                        SectorScreen.owesWords(blocked, credit.getBlockedMonths(x.key()), credit.getRate(x.key())))
+                        .to("Cash & debt: what it borrows on", () -> s.open("Cash & debt"))));
+        grid.setId("sector.figures");
+        return grid;
     }
 
-    /** Under the pages: what the business is, behind the (i), its buildings' door, and on a page with a statement the Summary and Statement switch. */
+    /** Under the pages: the door to its buildings on Build, and on a page with a statement the Summary and Statement switch (the blurb is under the name now). */
     private HBox tools(Sector x) {
-        HBox row = Kept.row(Palette.GAP, Pieces.infoButton((x.blurb() == null || x.blurb().isBlank() ? x.label() : x.blurb())
-                + "\n\nIts buildings are on Build, under " + s.groupWords(x) + ".", false));
+        HBox row = Kept.row(Palette.GAP);
         String cat = BuildCard.categoryOf(s.ui.game, x);
         if (cat != null) row.getChildren().add(Kept.scope("build door", () -> Pieces.door("Build · " + cat, Palette.BUILDING, () -> s.ui.buildScreen.openCategory(cat))));
         row.getChildren().add(SectorScreen.spring());
@@ -170,6 +164,7 @@ final class SectorPanel {
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }
+
 
     /* =====================================================================
        THE BALANCE SHEET: what it owns against what it owes and its owners' part
