@@ -517,7 +517,9 @@ fixtures mended by causing their condition, and one is a strike moved.
    613,777 kW), past them on MED2's growing town. The fixture stands the
    wires for the card's own date and reads the card again. **For main:**
    where the wires bind, the card does not show the wires the pass orders
-   with its plant; the law holds where the wires stand.
+   with its plant; the law holds where the wires stand. It is in PW11's
+   brief (`docs/queue/PW9-G-notes.md`, "For PW11"), with a `PowerWiresCheck`
+   line of its own; main's, not a known red.
 2. **`EssentialWorksCheck`, "pending capacity covers the shortage before its
    quoted deadline (ORDERED, 54 Small Steam Station)".** Not a late plant.
    At the town's month 40 on MED2's path, Streets were 19% served and the
@@ -540,7 +542,9 @@ fixtures mended by causing their condition, and one is a strike moved.
    read 3 at 747 months), the second 1 more (the card's date 2,056 months),
    and the third none; main's first pass ordered all it would. The fixture
    plays funded passes until one orders nothing (`MIXED_SITE_PASSES`), then
-   the broke pass.
+   the broke pass. A line of its own, "the last funded pass ordered
+   nothing", is a later nicety: today the fixture line's "nothing more
+   ordered" holds it on the broke pass.
 4. **`SaveFileCheck`, FRW1.** On MED2's month 23 the rent halves subtracted
    exactly, where main's month 23 and MED2's own 21 each carried an ulp. The
    village now plays a month at a time until one carries the dust
@@ -559,7 +563,7 @@ fixtures mended by causing their condition, and one is a strike moved.
    A block stood just before the save (the first try) made the reloaded
    city part from the live one in the second month, by 1e-17 in a common
    account's cash. That is an instant build no player can make; it was not
-   chased.
+   chased here: HMR1, queued in the ship file, names the reproducer.
 6. **`KeptCheck`, "the capital minimum eased to its floor ... the bank's room
    covers the sales".** At the box's m6133 the bank's equity (1.19e18) was
    2.4% of its weighted book (4.93e19), under even the floor, so the floor
@@ -572,8 +576,10 @@ fixtures mended by causing their condition, and one is a strike moved.
    to the copies' first month. The single elders of the lowest pay
    (`ELDER_ALONE:UNSKILLED`, 1,233 households) took 230 H55 homes and 988
    T100 in the copy, and 1,213 and 5 in its K-times copy. That happened
-   inside `HousingChoice.clear` (their budget per household 0.7% apart, the
-   counts 8e-6). The emergency steps then placed the out of work off EI
+   inside `HousingChoice.clear`: the cell's housing budget per household
+   was 0.7% apart between the copy and its K-times copy (0.005565 against
+   0.005528), its counts over K 8e-6 apart (1,232.847 against 1,232.856).
+   The emergency steps then placed the out of work off EI
    after them: after lodging and overcrowding, T100 7,283 and D90 3,308
    against 5,433 and 5,158. This is EDU2's whole-cell flip (HTI1), which
    parts the copies at four of twelve strikes on main.
