@@ -75,3 +75,34 @@ UX22 changes StatementView, Icons, Pieces, KeptCheck, SankeyCheck: merge each as
   two keys alternated and never settled. Mended: one key a draw (LandScreen.onShow). MapWaitCheck 326/0, MapCheck and
   PanelPagesCheck green. KeptBench's two land Pages draw the office through the doors' state.
 - Merged origin/main 0.9.275 (EDU3) at 2fa48ea95, clean.
+- S4a 80c829b2d: Sectors' three tabs (TOP_PAGES The economy / The list / The chain; the rail lands on The list) and the list
+  in both forms from SectorsView (alarms once on top, sort chips by SectorsView.Order, rows, bare sectors folded by why);
+  old cards, sparklines and Show more gone; SectorsView.Row.move()/moved()/moveTone() (the row's move was worked out in the
+  screen). ★ The economy chip is a door to Government › Output until UX20 lands. ★ Gate doors: staff → People, power and
+  water → Build › Utilities, roads → Infrastructure › Roads, health → Build › Healthcare, freight → Infrastructure › Freight.
+  BooksPanelCheck section 1 rewritten; SectorsViewCheck 74/0; UiSteadyCheck OK.
+- S4b 848b2130e: The chain: the four figures (KEPT, LOSING, BOUGHT ABROAD, SOLD ABROAD), By stage (one scale for every bar),
+  where the chain breaks. ChainView.Break.abroadShare/allAbroad (dial ALL_ABROAD .995), bareReasons. ★ CHAIN_VIEWS is
+  {"By stage"} and its switch is drawn only with two views: UX26 puts Picture first. ★ A break's figure is what is paid
+  abroad; its line the maker's first gate, then its investors' word. ChainViewCheck 6-7; BooksPanelCheck's chain(); all OK.
+  Mockup 6's map call-outs at the town's edge are MapView's (not this batch's file): not built.
+- S5a ad9d122d7: a sector's three pages; today's five names doors through SectorScreen.land() (booksAt names the statement
+  landed at); the head says who it is; four figures (CASH its days, SectorStatements.daysOfCash; OWES the rate,
+  BusinessDebtManager.getRate); the status line on Investors alone; The month = Operations renamed, with What holds the
+  plant (six tiles, the binding one lit with its door) and Its buildings (value added where BuildCard.valueAdded has it).
+  ★ Landlords draw no gates card (their ring is homes let). The books drew the three old statements until S5b.
+  BooksPanelCheck section 5 rewritten; UiSteadyCheck, NewGameCheck OK.
+- S5c fa3a4daca: Investors to mockup 9 (word as head with Construction › = Build's construction page ★; buildings by first
+  gate in both forms; four shareholder figures; the share as a ladder, the order book folded behind it; who holds it as one
+  bar). The share's figures were worked out in the screen: now SectorBooks.ShareFigures/shareFigures; Equity.boughtBackShare.
+  The mockup's queue pips under the word are not drawn.
+- S8a b3a40eee2 (cut at its turn limit, finished by a fresh slice): KeptCheck's Zoning sections on the Land office's door
+  (KeptBench.landZoning*, beside the policy ones), the infra folds that went, the landmasses box, sections 108-112 (Sectors'
+  tabs, a sector's pages, Infrastructure's modes, the Land office's tabs). The run found real Kept faults, mended: the
+  Sectors icons' cursor set outside Kept.give (every kept page parted from a fresh one), Transit's swatch setPrefSize each
+  draw, and the list's folds weighing 91 buildings a draw. ★ The folds weigh each bare sector's best building once a month
+  (SectorsView.bestOfMonth, held for the game and month): a player's move mid-month shows in the folds from the next month,
+  as the list's other figures are the month's; the sector's own Investors page weighs live. SectorsViewCheck section 8
+  holds it to the bare reading and shows it weighed afresh a month on. Section 80's hover moved from the old zone rows (now
+  chips) to the ground page's vitals doors. KeptCheck ALL OK.
+- S5b waits for UX22 (its StatementView.viewSwitch("Picture", ...) and ROW_ID): The books' Picture and Statement.
