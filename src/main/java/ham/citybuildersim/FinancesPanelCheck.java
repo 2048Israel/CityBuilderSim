@@ -1375,6 +1375,34 @@ public class FinancesPanelCheck {
             fits("the city's fund" + form);
         }
 
+        // The rules at the laptop's size (UX22, PageDock): the card is taller than the room between the alert row and the bottom console, which
+        // stands over the dock's column, so the dock scrolls in the room it has: no word squeezed to one line and cut, no button under the console.
+        out.println("\n--- 16: the docked rules at the laptop's size, in the panel ---");
+        b.frame.size(WINDOWS[1][0], WINDOWS[1][1]);
+        setRule(TreasuryFund.WithdrawalRule.SHARE_OF_WORTH);
+        b.fundSearchClear();
+        on(ONE_FUND, false);
+        double top = b.consoleTop();
+        double[] window = b.dockWindow();
+        check("fixture: the rules are docked and the console stands over the dock's column, at 1536 x 864", FinancesBench.FUND_DOCK.equals(b.docked()) && !Double.isNaN(top), b.docked() + ", console's top " + top);
+        check("fixture: the rules card is taller than the room above the console, so the dock has to scroll (" + Math.round(window[2]) + " px of cards in " + Math.round(window[3]) + ")",
+                window[2] > window[3], window[2] + " of cards in " + window[3]);
+        check("the dock's window is the room, not the cards' own height: it ends above the console, with its gap between", window[1] <= top - FinancesBench.CONSOLE_ABOVE + 1,
+                "the window ends at " + window[1] + ", the console's top is " + top);
+        check("...and is no taller than the room it has", Math.abs((window[1] - window[0]) - Math.min(window[2], window[3])) <= 1, (window[1] - window[0]) + " against " + Math.min(window[2], window[3]));
+        List<String> cut = b.dockFaults();
+        check("the docked rules card has every word whole at 1536 x 864: nothing cut, over other words or past the dock's side", cut.isEmpty(), cut.toString());
+        check("PAY IN, DRAW OUT's Pay in button is reachable: scrolled to, it lies inside the dock's window and above the console's top", b.dockReach("Pay in") == null, String.valueOf(b.dockReach("Pay in")));
+        check("...and its Draw out button", b.dockReach("Draw out") == null, String.valueOf(b.dockReach("Draw out")));
+        b.scrollDock(.6);
+        double held = b.dockOffset();
+        quietly(() -> { b.frame.month(); return null; });
+        check("the dock's scroll holds through a month's redraw: the pixel it stood at", held > 0 && Math.abs(b.dockOffset() - held) <= 1, held + " px before, " + b.dockOffset() + " after");
+        on("finances", false);
+        on(ONE_FUND, false);
+        check("...and goes back to the top when the page is docked again after another", b.dockScrolled() == 0, String.valueOf(b.dockScrolled()));
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+
         // The four old pages' names, as a door asks for them: the one page, scrolled to the part, the rules' dock open.
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? ", laid wide" : ", in the panel";

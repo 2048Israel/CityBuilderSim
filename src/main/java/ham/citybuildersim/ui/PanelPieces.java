@@ -439,4 +439,38 @@ final class PanelPieces {
                 + (docked ? " -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 18, 0, 0, 4);" : ""));
         return card;
     }
+
+    /**
+     * dockCard() with a title that wraps (UX22, slice 13), for a card named by what it is about: a bond is named by its issuer's name and
+     * number, which is wider than the dock's head in the longer sectors. The title keeps the capitals' look and gives up its room
+     * to the icon and what is at the right, and the head grows a line instead of the card growing past its dock.
+     */
+    static VBox dockCardWrapping(String svg, String tone, String title, Node right, boolean docked, Node... body) {
+        HBox head = Kept.row(8);
+        head.getChildren().add(Pieces.icon(svg, tone, 14));
+        Label name = Kept.label(title);
+        name.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD));
+        name.setWrapText(true);
+        name.setMinWidth(0);
+        HBox.setHgrow(name, Priority.SOMETIMES);
+        head.getChildren().add(name);
+        if (right != null) {
+            Region gap = Kept.region();
+            HBox.setHgrow(gap, Priority.ALWAYS);
+            head.getChildren().addAll(gap, right);
+        }
+        head.setAlignment(Pos.CENTER_LEFT);
+        head.setMinHeight(38);
+        head.setStyle("-fx-padding: 0 14 0 14; -fx-border-color: " + Palette.EDGE + "; -fx-border-width: 0 0 1 0;");
+        VBox inner = Kept.column(10);
+        inner.setFillWidth(true);
+        inner.getChildren().addAll(body);
+        inner.setStyle("-fx-padding: 10 14 12 14;");
+        VBox card = Kept.column(0, head, inner);
+        card.setFillWidth(true);
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setStyle("-fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: " + Palette.EDGE + ";"
+                + (docked ? " -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 18, 0, 0, 4);" : ""));
+        return card;
+    }
 }

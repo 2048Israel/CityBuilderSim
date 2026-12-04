@@ -86,7 +86,7 @@ public final class FinancesBench {
        WHAT A PAGE MUST NOT DO
        ===================================================================== */
 
-    /** The faults of the page on show, each a line: past the sheet's side, words cut, words over words, type too small. */
+    /** The faults of the page on show, each a line: past the sheet's side, words cut, words over words, type too small; in the panel, the cut, the overlaps and the side of the cards docked beside it too. */
     public List<String> faults() throws Exception {
         return frame.read(() -> {
             List<String> out = new ArrayList<>();
@@ -113,6 +113,8 @@ public final class FinancesBench {
                 else if (size < LEAST_PARAGRAPH - 0.01 && lines >= PARAGRAPH_LINES) out.add(String.format("%.0f px paragraph of %d lines: \"%s\"", size, lines, brief(t)));
             }
             overlaps(words, out);
+            // The cards docked beside the panel are the page's own, though the stage holds them (PageDock): swept as the page is.
+            if (frame.ui.frame.dock.showing()) dockInto(frame.ui.frame.dock, out);
             return out;
         });
     }
@@ -746,6 +748,141 @@ public final class FinancesBench {
             boolean[] has = {false};
             if (frame.ui.frame.dock.showing()) FrameBench.walk(frame.ui.frame.dock.box, n -> { if (n instanceof Labeled l && l.getText() != null && l.getText().contains(part)) has[0] = true; });
             return has[0];
+        });
+    }
+
+    /* ----- the dock's scroller (UX22: PageDock scrolls where the cards are taller than the room above the console) ----- */
+
+    /** The scene laid out before the dock is read: the scroller's height is worked out by the layout pass, as the page's scroll is (laidOut()). */
+    private static void laidOut(PageDock dock) {
+        if (dock.scroller.getScene() == null) return;
+        dock.scroller.getScene().getRoot().applyCss();
+        dock.scroller.getScene().getRoot().layout();
+    }
+
+    /** Whether a control draws less than its words: its own ellipsis ("..." where none is set, not "…"), or nothing at all where not even that fits. */
+    private static boolean cut(Labeled l, Text drawn) {
+        String t = drawn.getText();
+        return !t.equals(l.getText()) && (t.isEmpty() || t.endsWith(l.getEllipsisString()) || t.endsWith("…"));
+    }
+
+    /**
+     * What is wrong with the cards docked beside the panel, added to `out`: words cut, words over words, and ink past the dock's side
+     * (its scroller's). A word scrolled out of the scroller's own window is no fault, as for the page's scroller (seen()).
+     */
+    private static void dockInto(PageDock dock, List<String> out) {
+        laidOut(dock);
+        Bounds view = dock.scroller.localToScene(dock.scroller.getLayoutBounds());
+        List<Text> words = new ArrayList<>();
+        FrameBench.walk(dock.box, n -> {
+            if (!PagePictures.shown(n)) return;
+            if (n instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) {
+                Text t = inner(l);
+                if (t == null) return;
+                words.add(t);
+                if (cut(l, t)) out.add("cut in the dock: \"" + t.getText() + "\" for \"" + l.getText() + "\", " + chain(l));
+            } else if (n instanceof Text t && !t.getText().isEmpty() && !(t.getParent() instanceof Labeled)) {
+                words.add(t);
+            }
+            if ((n instanceof Text || n instanceof Shape || n instanceof Labeled) && !(n.getParent() instanceof ScrollPane)) side(n, view, out);
+        });
+        overlaps(words, out);
+    }
+
+    /** Where a node stands: its width and the classes and widths of the nodes it is in, nearest first (a fault's address in the dock). */
+    private static String chain(Node n) {
+        StringBuilder s = new StringBuilder(String.format("%.0f px wide in", n.getLayoutBounds().getWidth()));
+        int k = 0;
+        for (Node at = n.getParent(); at != null && k < 6; at = at.getParent(), k++) s.append(' ').append(at.getClass().getSimpleName()).append(String.format("(%.0f)", at.getLayoutBounds().getWidth()));
+        return s.toString();
+    }
+
+    /** What is wrong with the cards docked beside the panel now: words cut, words over words, ink past the dock's side. */
+    public List<String> dockFaults() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            if (frame.ui.frame.dock.showing()) dockInto(frame.ui.frame.dock, out);
+            return out;
+        });
+    }
+
+    /**
+     * The dock scrolled to a button (the one whose words start so) and read: null where the button lies whole in the dock's window and above the
+     * console's top (scene bounds), else what is wrong. The scroll is put back to the top after.
+     */
+    public String dockReach(String words) throws Exception {
+        return frame.read(() -> {
+            PageDock dock = frame.ui.frame.dock;
+            if (!dock.showing()) return "no card docked";
+            laidOut(dock);
+            Node[] at = {null};
+            FrameBench.walk(dock.box, n -> {
+                if (at[0] != null || !(n instanceof Pieces.ActionButton) || !PagePictures.shown(n)) return;
+                FrameBench.walk(n, k -> { if (at[0] == null && k instanceof Labeled l && l.getText() != null && l.getText().startsWith(words)) at[0] = n; });
+            });
+            if (at[0] == null) return "no button \"" + words + "\" in the dock";
+            ScrollPane sp = dock.scroller;
+            double high = dock.box.getLayoutBounds().getHeight(), window = sp.getViewportBounds().getHeight();
+            Bounds in = at[0].localToScene(at[0].getLayoutBounds());
+            double from = in.getMinY() - dock.box.localToScene(dock.box.getLayoutBounds()).getMinY();
+            sp.setVvalue(high > window ? Math.max(0, Math.min(1, (from + in.getHeight() / 2 - window / 2) / (high - window))) : 0);
+            laidOut(dock);
+            Bounds b = at[0].localToScene(at[0].getLayoutBounds()), view = sp.localToScene(sp.getLayoutBounds());
+            double top = consoleTopNow();
+            sp.setVvalue(0);
+            String where = String.format("\"%s\" from %.0f to %.0f, the dock's window %.0f to %.0f, the console's top %.0f", words, b.getMinY(), b.getMaxY(), view.getMinY(), view.getMaxY(), top);
+            if (b.getMinY() < view.getMinY() - 1 || b.getMaxY() > view.getMaxY() + 1) return "not inside the dock's window: " + where;
+            if (b.getMaxY() > top + 1) return "under the console: " + where;
+            return null;
+        });
+    }
+
+    /** The scene y of the console's top where it is on show (its shell's), else the window's foot: where no dock may reach. */
+    private double consoleTopNow() {
+        BottomConsole console = frame.ui.frame.console;
+        if (!console.box.isVisible()) return frame.ui.frame.sheet.getScene().getHeight();
+        return console.shell.localToScene(console.shell.getLayoutBounds()).getMinY();
+    }
+
+    /** The console's top in the scene (see consoleTopNow()); NaN while no console is on show. */
+    public double consoleTop() throws Exception {
+        return frame.read(() -> frame.ui.frame.console.box.isVisible() ? consoleTopNow() : Double.NaN);
+    }
+
+    /** Where the dock's scroller stands, 0 at the top to 1 at the foot; NaN with nothing docked. */
+    public double dockScrolled() throws Exception {
+        return frame.read(() -> frame.ui.frame.dock.showing() ? frame.ui.frame.dock.scroller.getVvalue() : Double.NaN);
+    }
+
+    /** How far down the dock's cards its window stands (px): its vvalue is a fraction of the run, so the pixel is what a redraw must not move; NaN with nothing docked. */
+    public double dockOffset() throws Exception {
+        return frame.read(() -> {
+            PageDock dock = frame.ui.frame.dock;
+            if (!dock.showing()) return Double.NaN;
+            laidOut(dock);
+            return dock.scroller.getVvalue() * Math.max(0, dock.box.getLayoutBounds().getHeight() - dock.scroller.getViewportBounds().getHeight());
+        });
+    }
+
+    /** The dock's scroller put at this share of the way down (as the wheel would), and laid. */
+    public void scrollDock(double share) throws Exception {
+        frame.act(() -> {
+            PageDock dock = frame.ui.frame.dock;
+            dock.scroller.setVvalue(share);
+            laidOut(dock);
+        });
+    }
+
+    /** How far the console's shell and knob stand over the dock's foot at least: the gap between them (BottomConsole.ABOVE). */
+    public static final double CONSOLE_ABOVE = BottomConsole.ABOVE;
+
+    /** The dock's window's top and foot in the scene, and the cards' own height: a window of the room or of the cards, whichever is less. */
+    public double[] dockWindow() throws Exception {
+        return frame.read(() -> {
+            PageDock dock = frame.ui.frame.dock;
+            laidOut(dock);
+            Bounds view = dock.scroller.localToScene(dock.scroller.getLayoutBounds());
+            return new double[] {view.getMinY(), view.getMaxY(), dock.box.getLayoutBounds().getHeight(), dock.room()};
         });
     }
 

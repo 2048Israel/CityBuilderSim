@@ -283,7 +283,7 @@ public final class MoneyBench {
         return i < 0 ? "" : s.substring(i + 14, s.indexOf(';', i) < 0 ? s.length() : s.indexOf(';', i)).strip();
     }
 
-    /** What is wrong with the page in the width it has: what stands past its side, words cut short, words over words. */
+    /** What is wrong with the page in the width it has: what stands past its side, words cut short, words over words; in the panel, the same of the cards docked beside it. */
     public List<String> faults() throws Exception {
         return FollowBench.fx(() -> {
             List<String> out = new ArrayList<>();
@@ -312,8 +312,19 @@ public final class MoneyBench {
                 }
             });
             over(texts, out);
+            // The cards docked beside the panel are the page's own, though the stage holds them: swept as the page is (UX22, the dock scrolls).
+            if (frame.ui.frame.dock.showing()) dockInto(out);
             return out;
         });
+    }
+
+    /** Where a node stands in the dock, for a fault's line: its sides and the dock's, and the classes and widths of the nodes it is in, nearest first. */
+    private static String at(Node n, Bounds side) {
+        Bounds b = n.localToScene(n.getLayoutBounds());
+        StringBuilder s = new StringBuilder(String.format(" (%.0f to %.0f, the dock %.0f to %.0f, in", b.getMinX(), b.getMaxX(), side.getMinX(), side.getMaxX()));
+        int k = 0;
+        for (Node up = n.getParent(); up != null && k < 6; up = up.getParent(), k++) s.append(' ').append(up.getClass().getSimpleName()).append(String.format("(%.0f)", up.getLayoutBounds().getWidth()));
+        return s.append(')').toString();
     }
 
     /** Which words lie over others. */
@@ -594,27 +605,40 @@ public final class MoneyBench {
     public List<String> dockFaults() throws Exception {
         return FollowBench.fx(() -> {
             List<String> out = new ArrayList<>();
-            VBox box = frame.ui.frame.dock.box;
-            box.applyCss();
-            box.layout();
-            Bounds side = box.localToScene(box.getLayoutBounds());
-            List<Text> texts = new ArrayList<>();
-            every(box, n -> {
-                if (n instanceof Text t && t.getText() != null && !t.getText().isBlank()) texts.add(t);
-                boolean ink = n instanceof Text || n instanceof Shape s && (s.getFill() != null || s.getStroke() != null) || n instanceof javafx.scene.canvas.Canvas;
-                if (!ink || clipped(n) || side.getWidth() <= 0) return;
-                Bounds b = n.localToScene(n.getLayoutBounds());
-                if (b.getWidth() > 0 && (b.getMaxX() > side.getMaxX() + EDGE || b.getMinX() < side.getMinX() - EDGE)) out.add("past the dock: " + name(n));
-            });
-            every(box, n -> {
-                if (!(n instanceof Label l) || l.getText() == null || l.getText().isBlank()) return;
-                for (Node c : l.getChildrenUnmodifiable()) {
-                    if (c instanceof Text t && !flat(t.getText()).equals(flat(l.getText()))) out.add("cut short: \"" + t.getText() + "\" of \"" + l.getText() + "\"");
-                }
-            });
-            over(texts, out);
+            dockInto(out);
             return out;
         });
+    }
+
+    /**
+     * The faults of the docked cards, added to `out`: the dock's side is its scroller's, and a word scrolled out of the scroller's own
+     * window (the dock scrolls where the cards are taller than the room above the console) is none, as a word of the page under its own scroller.
+     */
+    private void dockInto(List<String> out) {
+        PageDock dock = frame.ui.frame.dock;
+        VBox box = dock.box;
+        Node root = dock.scroller.getScene() == null ? dock.scroller : dock.scroller.getScene().getRoot();
+        root.applyCss();
+        if (root instanceof Parent p) p.layout();
+        Bounds side = dock.scroller.localToScene(dock.scroller.getLayoutBounds());
+        List<Text> texts = new ArrayList<>();
+        every(box, n -> {
+            if (n instanceof Text t && t.getText() != null && !t.getText().isBlank()) {
+                Bounds at = t.localToScene(t.getLayoutBounds());
+                if (at.getMaxY() >= side.getMinY() && at.getMinY() <= side.getMaxY()) texts.add(t);
+            }
+            boolean ink = n instanceof Text || n instanceof Shape s && (s.getFill() != null || s.getStroke() != null) || n instanceof javafx.scene.canvas.Canvas;
+            if (!ink || clipped(n) || side.getWidth() <= 0) return;
+            Bounds b = n.localToScene(n.getLayoutBounds());
+            if (b.getWidth() > 0 && (b.getMaxX() > side.getMaxX() + EDGE || b.getMinX() < side.getMinX() - EDGE)) out.add("past the dock: " + name(n) + at(n, side));
+        });
+        every(box, n -> {
+            if (!(n instanceof Label l) || l.getText() == null || l.getText().isBlank()) return;
+            for (Node c : l.getChildrenUnmodifiable()) {
+                if (c instanceof Text t && !flat(t.getText()).equals(flat(l.getText()))) out.add("cut short in the dock: \"" + t.getText() + "\" of \"" + l.getText() + "\"");
+            }
+        });
+        over(texts, out);
     }
 
     /** A gauge's key line as the page says it: the minimum, the target and the top of its band. */

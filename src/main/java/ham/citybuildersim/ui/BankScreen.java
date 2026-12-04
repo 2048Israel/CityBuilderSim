@@ -5523,9 +5523,11 @@ final class BankScreen {
         Kept.scope("resolutions", () -> {
             for (int i = all.size() - 1; i >= 0 && i >= all.size() - 5; i--) {
                 TreasuryFund.Resolution r = all.get(i);
-                out.add(cardLine(CityCalendar.format(r.month()),
-                        String.format("%s paid (%s from cash, %s advanced) · owners lost %s",
-                                m(r.paid()), m(r.fromCash()), m(r.advanced()), m(r.ownersLost())), Palette.TEXT_MUTED));
+                String what = String.format("%s paid (%s from cash, %s advanced) · owners lost %s",
+                        m(r.paid()), m(r.fromCash()), m(r.advanced()), m(r.ownersLost()));
+                // Narrow, the sentence is a line of its own under the month, wrapping: beside it, it is wider than the dock's card and pushes the card's head out of the dock.
+                out.add(narrow ? Kept.column(1, words(CityCalendar.format(r.month()), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL), words(what, Palette.SIZE_LABEL, Palette.TEXT_MUTED))
+                        : cardLine(CityCalendar.format(r.month()), what, Palette.TEXT_MUTED));
             }
         });
         if (all.size() > 5) out.add(Kept.scope("earlier", () ->

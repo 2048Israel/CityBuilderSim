@@ -4702,9 +4702,12 @@ final class FinancesScreen {
                 box.getChildren().add(Kept.scope("face over", () -> muted("Only " + d(offerable) + " is on offer; that is what the ticket asks for.")));
             }
             box.getChildren().add(caption("THE MOST TO PAY, FOR EACH 100 OF FACE", null));
-            HBox maxRow = Kept.row(Palette.GAP, closeBox(2, "no limit · type 98.5", redraw), words("Enter sets it", Palette.SIZE_CAPTION, Palette.TEXT_MUTED),
-                    stepChip("no limit", () -> setCloseBox(2, "", redraw), true));
-            maxRow.setAlignment(Pos.CENTER_LEFT);
+            // The box and its words are one piece of a flow with the chip, as the face's row is: the three in a row of the dock's width
+            // squeezed the chip to "no li..." (the sweep reads the dock since slice 13).
+            javafx.scene.layout.FlowPane maxRow = Kept.flow(Palette.GAP, 6);
+            HBox maxBox = Kept.row(Palette.GAP, closeBox(2, "no limit · type 98.5", redraw), words("Enter sets it", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+            maxBox.setAlignment(Pos.CENTER_LEFT);
+            maxRow.getChildren().addAll(maxBox, stepChip("no limit", () -> setCloseBox(2, "", redraw), true));
             box.getChildren().add(maxRow);
             if (maxUnread) {
                 box.getChildren().add(Kept.scope("max unread", () -> words("“" + closeMaxText.trim() + "” is not a price: dollars for each 100 of face, "
@@ -7029,13 +7032,13 @@ final class FinancesScreen {
         HBox right = Kept.row(8, Kept.scope("info", () -> infoButton(defaults, true)), shut);
         right.setAlignment(Pos.CENTER_LEFT);
         Sector sector = g.getSectors().byKey(b.issuer());
-        return PanelPieces.dockCard(Icons.ofSector(sector), Palette.BUSINESS, FinanceSheets.bondName(b).toUpperCase(java.util.Locale.ROOT), right, docked,
+        return PanelPieces.dockCardWrapping(Icons.ofSector(sector), Palette.BUSINESS, FinanceSheets.bondName(b).toUpperCase(java.util.Locale.ROOT), right, docked,
                 Kept.scope("figures", () -> PanelPieces.figures(cells)),
                 Kept.scope("facts", () -> Kept.column(6,
                         cardLine("Coupon", pct2(b.coupon()) + " a year, paid monthly", null),
                         cardLine("Sold", CityCalendar.format(b.issueMonth()), null),
                         cardLine("Matures", CityCalendar.format(b.maturityMonth()) + " (" + CityCalendar.until(month, b.maturityMonth()) + ")", null))),
-                Kept.scope("depth", () -> Kept.column(6, caption("DEPTH", DEPTH_INFO), depthChart(book, b, month))),
+                Kept.scope("depth", () -> Kept.column(6, caption("DEPTH", DEPTH_INFO), depthChart(book, b, month, docked))),
                 Kept.scope("holders", () -> Kept.column(6, caption("WHO HOLDS IT", null),
                         holdersBar(new double[] {b.households(), b.bank(), b.companiesTotal(), b.world(), b.city()}, 10, true))));
     }
@@ -7208,8 +7211,11 @@ final class FinancesScreen {
         return card;
     }
 
+    /** The room for a depth row's bars on each side of its price (px) in the dock: the card's width less its two paddings (14), the price (70) and the two gaps (6). */
+    static final double DEPTH_DOCKED = Math.floor((PageDock.WIDTH - 2 * 14 - 70 - 2 * 6) / 2);
+
     /** The book's depth: a row a price level, the asks over the bids, best nearest the middle; bids drawn leftward, asks rightward, face as length. */
-    Node depthChart(OrderBook book, CorporateBond b, int month) {
+    Node depthChart(OrderBook book, CorporateBond b, int month, boolean docked) {
         List<OrderBook.Level> bids = book.levels(OrderBook.Side.BUY), asks = book.levels(OrderBook.Side.SELL);
         int shown = 10;
         double most = 0;
@@ -7224,22 +7230,22 @@ final class FinancesScreen {
         // (a level is the Nth best of its side, whatever its price is this month)
         for (int i = 0; i < askRows.size(); i++) {
             OrderBook.Level l = askRows.get(i);
-            rows.getChildren().add(Kept.scope("ask:" + i, () -> depthRow(l, false, widest, b, month)));
+            rows.getChildren().add(Kept.scope("ask:" + i, () -> depthRow(l, false, widest, b, month, docked)));
         }
         if (asks.isEmpty()) rows.getChildren().add(Kept.scope("noAsks", () -> muted("nobody is selling")));
         if (bids.isEmpty()) rows.getChildren().add(Kept.scope("noBids", () -> muted("nobody is bidding")));
         for (int i = 0; i < Math.min(shown, bids.size()); i++) {
             OrderBook.Level l = bids.get(i);
             final int at = i;
-            rows.getChildren().add(Kept.scope("bid:" + at, () -> depthRow(l, true, widest, b, month)));
+            rows.getChildren().add(Kept.scope("bid:" + at, () -> depthRow(l, true, widest, b, month, docked)));
         }
         rows.getChildren().add(Kept.scope("key", () -> keyRow(keySwatch(Palette.MONEY, "bids"), keySwatch(Palette.BUSINESS_LIGHT, "asks"))));
         return rows;
     }
 
     /** One price level of the depth chart. */
-    Node depthRow(OrderBook.Level l, boolean bid, double most, CorporateBond b, int month) {
-        double side = narrow() ? 180 : 200;
+    Node depthRow(OrderBook.Level l, boolean bid, double most, CorporateBond b, int month, boolean docked) {
+        double side = docked ? DEPTH_DOCKED : narrow() ? 180 : 200;
         double w = most > 0 ? Math.max(2, l.quantity() / most * side) : 2;
         Region bar = Kept.region();
         bar.setMinSize(w, 12);

@@ -6,6 +6,7 @@ import java.util.function.Supplier;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -18,21 +19,46 @@ import javafx.scene.layout.VBox;
  * <p>WHY. A line's page and its close ticket were two pages, and the fund's rules a tab: what a page acts on was a click
  * away from what it shows. Docked beside the panel, the card and the list stay in sight together, on the map's side
  * the panel leaves empty. Borrow's quote had the only dock, its own; this is the same place for every other page, beside
- * it (a page is never Borrow and another at once), so Frame keeps the borrow dock as it was.
+ * it (a page is never Borrow and another at once), so Frame keeps the borrow dock as it was. The room is the window's,
+ * though: at the laptop's 1536 x 864 the fund's rules card is taller than the room between the alert row and the bottom
+ * console, which stands over the dock's column, so a card that only grew would be squeezed (a note cut to one line) or
+ * run under the console with its buttons out of reach. The dock scrolls.
  *
  * <p>HOW. A page drawn in the panel calls {@link #show(String, List)} with its cards, each drawn inside a Kept scope
  * keyed by the page and the card ({@code Kept.scope(page + "/" + i, ...)}), so the clock's redraw sets the month on
  * the nodes on show and a card's scroll never moves; a page with nothing to dock calls {@link #hide()}. Frame.place()
- * shows the box only while the screen that docked it is the one on show, in the panel. Wide, a page draws the same
+ * shows the scroller only while the screen that docked it is the one on show, in the panel. Wide, a page draws the same
  * cards in its own column and docks nothing.
+ *
+ * <p>The cards stand in {@link #box}, a VBox that is as wide as the quote and as tall as its cards need; the stage holds
+ * {@link #scroller}, a transparent ScrollPane around it (fit to width, no horizontal bar, the vertical one as needed, in
+ * {@link #BAR} of room at the cards' right so the cards keep their width with it on). The scroller is as tall as the cards,
+ * or as the room from its top margin to the console's top ({@link BottomConsole#ABOVE} between; the stage's foot while the
+ * console is not on show), whichever is less: never taller than its cards, so the map under it stays clickable, and never
+ * under the console. Its height is read at the layout pass, and the room is told of at its three changes (the stage's
+ * height, the console put on or away, the console folded), each only when it is not the room the scroller was laid for.
+ * The scroll stays at its pixel through a redraw (Kept.Places holds it: the run changes with the cards, and a vvalue is a
+ * fraction of the run), and goes back to the top when another page docks.
  */
 final class PageDock {
 
     /** The dock's width: the borrow quote's, so the two docks are one column over the map. */
     static final double WIDTH = BorrowScreen.QUOTE_WIDTH;
 
+    /** The room the scroller keeps at the cards' right for its vertical bar, so the cards are as wide with the bar as without. */
+    static final double BAR = 16;
+
+    /** The gap between the dock and the stage's foot where no console stands there. */
+    static final double FOOT = 12;
+
+    /** The dock's top margin: under the alert row. */
+    static final double TOP = AlertRow.TOP + AlertRow.MARK + 10;
+
     /** The cards, one under another. */
     final VBox box = new VBox(10);
+
+    /** What the stage holds: the cards in a transparent scroller, as tall as they are or as the room allows. */
+    final ScrollPane scroller;
 
     /** Their kept nodes, between redraws. */
     final Kept.Pool pool = new Kept.Pool();
@@ -42,15 +68,66 @@ final class PageDock {
     /** The screen whose page docked the cards (UserInterface.currentScreen), and the page's own key; null with none. */
     private String screen, page;
 
+    /** The screen and page last docked, kept through the page's own hide() and show() at a redraw; null once a placing finds nothing docked. */
+    private String shownKey;
+
+    /** The room the scroller was last laid for (NaN: none yet). */
+    private double fitted = Double.NaN;
+
     PageDock(UserInterface ui) {
         this.ui = ui;
         box.setMinSize(0, 0);
         box.setPrefWidth(WIDTH);
         box.setMaxSize(WIDTH, Region.USE_PREF_SIZE);
         box.setPickOnBounds(false);
-        StackPane.setAlignment(box, Pos.TOP_LEFT);
-        StackPane.setMargin(box, new Insets(AlertRow.TOP + AlertRow.MARK + 10, 0, 12, Frame.PANEL_WIDTH + 12));
-        Pieces.showIf(box, false);
+        scroller = new ScrollPane(box) {
+            @Override protected double computePrefHeight(double width) {
+                return Math.min(box.prefHeight(WIDTH), room());
+            }
+        };
+        scroller.setFitToWidth(true);
+        scroller.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroller.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scroller.setMinSize(0, 0);
+        scroller.setPrefWidth(WIDTH + BAR);
+        scroller.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        scroller.setPickOnBounds(false);
+        scroller.setStyle("-fx-background-color: transparent; -fx-background: transparent; -fx-padding: 0;");
+        StackPane.setAlignment(scroller, Pos.TOP_LEFT);
+        StackPane.setMargin(scroller, new Insets(TOP, 0, FOOT, Frame.PANEL_WIDTH + 12));
+        Pieces.showIf(scroller, false);
+    }
+
+    /**
+     * Told the stage that holds the scroller (UserInterface, where the stage is built): the room changes with the stage's height,
+     * with the console put on or away, and with it folded (BottomConsole.fold() sets the knob's accessible text, then places).
+     */
+    void standOn(Region stage) {
+        stage.heightProperty().addListener((o, was, is) -> fit());
+        BottomConsole console = ui.frame.console;
+        console.box.visibleProperty().addListener((o, was, is) -> fit());
+        console.knob.accessibleTextProperty().addListener((o, was, is) -> fit());
+    }
+
+    /** The room for the scroller: under its top margin, over the console's top and the gap above it (the stage's foot with no console). */
+    double room() {
+        double high = scroller.getParent() instanceof Region stage ? stage.getHeight() : 0;
+        return Math.max(0, high - TOP - foot());
+    }
+
+    /** How much of the stage's foot is taken: the gap, or the console's shell and its knob and the gap above them. */
+    private double foot() {
+        BottomConsole console = ui.frame == null ? null : ui.frame.console;
+        if (console == null || !console.box.isVisible()) return FOOT;
+        return (console.folded ? BottomConsole.FOLD_TALL : BottomConsole.CROWN + BottomConsole.KNOB / 2) + BottomConsole.ABOVE;
+    }
+
+    /** The scroller laid again where the room is not the one it was laid for. */
+    private void fit() {
+        double room = room();
+        if (room == fitted) return;
+        fitted = room;
+        scroller.requestLayout();
     }
 
     /**
@@ -60,6 +137,15 @@ final class PageDock {
     void show(String page, List<Supplier<Node>> cards) {
         this.screen = ui.currentScreen;
         this.page = page;
+        // Another page's cards start at their top; the same page's, drawn again, stay at the pixel they were scrolled to (Kept.Places:
+        // a vvalue is a fraction of the run, and the run is what a month's redraw changes).
+        String key = screen + "|" + page;
+        boolean another = !key.equals(shownKey);
+        if (another) {
+            shownKey = key;
+            scroller.setVvalue(0);
+        }
+        Kept.Places held = another || scroller.getScene() == null ? null : Kept.Places.of(scroller, null);
         Kept.draw(pool, () -> {
             List<Node> want = new ArrayList<>();
             for (int i = 0; i < cards.size(); i++) {
@@ -69,14 +155,17 @@ final class PageDock {
             }
             Kept.set(box.getChildren(), want);
         });
-        place();
+        // The cards may have grown or shrunk: the scroller is as tall as they are, so it is asked again at the next layout.
+        scroller.requestLayout();
+        lay();
+        if (held != null) held.hold(scroller.getScene());
     }
 
     /** Nothing docked: the page on show has no card beside the panel. */
     void hide() {
         screen = null;
         page = null;
-        place();
+        lay();
     }
 
     /** The page whose cards are docked, or null: what a check reads. */
@@ -87,9 +176,15 @@ final class PageDock {
         return page() != null && ui.frame != null && ui.frame.inPanel() && !box.getChildren().isEmpty();
     }
 
-    /** Shows the box, or not: at the frame's every placing and at each show() and hide(). */
+    /** Shows the scroller, or not: at the frame's every placing, and at each show() and hide(). A placing that finds nothing docked ends the page's hold on the scroll. */
     void place() {
-        Pieces.showIf(box, showing() && (ui.frame == null || !ui.frame.borrowing() && !ui.frame.filming()));
+        if (page == null) shownKey = null;
+        lay();
+    }
+
+    private void lay() {
+        Pieces.showIf(scroller, showing() && (ui.frame == null || !ui.frame.borrowing() && !ui.frame.filming()));
+        fit();
     }
 
     /** A new city: nothing kept, nothing docked. */
@@ -98,6 +193,7 @@ final class PageDock {
         box.getChildren().clear();
         screen = null;
         page = null;
-        Pieces.showIf(box, false);
+        shownKey = null;
+        Pieces.showIf(scroller, false);
     }
 }

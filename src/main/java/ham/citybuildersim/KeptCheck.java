@@ -4784,6 +4784,13 @@ public class KeptCheck {
                             && Math.abs(g.getCash() - cash - paid) <= tolerance
                             && Math.abs(d.getSettleDue() - due.getOrDefault(d, 0.0) - paid) <= tolerance
                             && d.unsettledFace() >= sale.getFace();
+                    if (!funded) {
+                        // UX22: which of the conditions did not hold, so a red at a month only the gate box reaches says why.
+                        System.out.println("  unfunded " + what + ": how " + sale.getHow() + ", face " + sale.getFace() + ", paid " + paid
+                                + ", auctions " + auctions + " to " + g.getDebtManager().auctionSales() + ", cash moved " + (g.getCash() - cash)
+                                + ", settle due moved " + (d.getSettleDue() - due.getOrDefault(d, 0.0)) + ", unsettled face " + d.unsettledFace()
+                                + ", a line already in the books " + due.containsKey(d));
+                    }
                     check("fixture: " + what + " sold through the model, its proceeds fund the treasury and its buyers owe the settle", funded);
                     System.out.println("  sold " + what + (fill ? " at Fill it" : "") + ": " + pieceWords(d));
                     return funded ? d : null;
