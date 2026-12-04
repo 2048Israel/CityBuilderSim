@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.ResearchCatalog.Entry;
 import ham.citybuildersim.sectors.Retail;
 import ham.citybuildersim.ui.FollowBench;
 import ham.citybuildersim.ui.FrameBench;
@@ -16,6 +17,7 @@ import ham.citybuildersim.ui.PolicyBench.TileView;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -87,6 +89,16 @@ import java.util.Set;
  *      and the premiums leave the zeros and become a node, what they raised past the pensions named. The EI dial says "now" (today's claimants
  *      at today's cheque) and the cover and the row say "last month's books" (Checks to settle 6).
  *
+ *   8. RESEARCH (the seventh slice). One page, Policy > Research, where there were three (Overview, Funding and Found: each old name lands on
+ *      it), in the panel at both windows in both cities with nothing cut. The ALARM is on it exactly when the model's condition holds
+ *      (nobody at work on a problem: ResearchView.overview().working() under a half, the hub's research row's own test) and offers both ways
+ *      in - "A school" (Build > Education, the door the hub's row has beside it) and "Post a prize" - CAUSED from both sides: the young town
+ *      with nobody at research, then a Medical School, a medicine grant and months played. Field by field, each with its icon: the problems in
+ *      reach are the model's (Research.openProblems(), ResearchView's count), each named for what it touches with no code in the words, then
+ *      the prize and the grant ONE line each with the model's dial; the grant is shut, with "until a school hosts the field" under it, for a
+ *      field no school hosts (ResearchView.Funding.roomPosts() the test) and open for one a school hosts; the timeline's lanes are exactly the
+ *      fields with finds - CAUSED: a find in a field that had none.
+ *
  * {@code -Dpolicy.only=1,3} runs the named sections alone.
  */
 public class PolicyPagesCheck {
@@ -116,11 +128,11 @@ public class PolicyPagesCheck {
     static final List<String> FIVE = List.of("Taxes", "Wages", "Credit", "Promises", "Research");
 
     /**
-     * The areas whose pages are not yet redrawn for the panel (UX23 puts every area of the five in it): a later slice of the batch redraws
-     * each and takes its area out of this list. Section 2 measures these in the wide sheet (the path line's Wide), where they fit as they
-     * did; the pages redrawn - Taxes - are measured in the panel, which is where they are.
+     * The areas whose pages are not yet redrawn for the panel (UX23 puts every area of the five in it): a slice of the batch redraws
+     * each and takes its area out of this list (Research was the last: none is left). Section 2 measures one that is in the list in the wide
+     * sheet (the path line's Wide), where it fits as it did; the pages redrawn are measured in the panel, which is where they are.
      */
-    static final Set<String> NOT_YET_REDRAWN = Set.of("Research");
+    static final Set<String> NOT_YET_REDRAWN = Set.of();
 
     /** The areas that have no tile and are reachable only by their old doors until the batches that draw them elsewhere land. */
     static final List<String> OLD_DOORS = List.of("Money", "Zoning");
@@ -214,6 +226,10 @@ public class PolicyPagesCheck {
         if (runs(7)) {
             young();
             promises();
+        }
+        if (runs(8)) {
+            young();
+            research();
         }
         if (b != null) {
             b.frame.shut();
@@ -328,7 +344,7 @@ public class PolicyPagesCheck {
                 String[] home = PolicyBench.homeOf(area, page);
                 boolean moved = area.equals(MOVED_FROM[0]) && page.equals(MOVED_FROM[1]);
                 String[] tax = "Taxes".equals(area) ? TAX_HOMES.get(page) : null;
-                String expected = moved ? MOVED_TO[0] + "/" + MOVED_TO[1] : tax != null ? "Taxes/" + tax[0] : area + "/" + page;
+                String expected = moved ? MOVED_TO[0] + "/" + MOVED_TO[1] : tax != null ? "Taxes/" + tax[0] : "Research".equals(area) ? "Research/Research" : area + "/" + page;
                 b.openHub();
                 String landed = land(() -> b.open(area, page));
                 List<String> words;
@@ -1619,5 +1635,235 @@ public class PolicyPagesCheck {
         });
         b.open("Promises", "Promises");
         b.pressChip("By whom");
+    }
+
+    /* ===== 8. Research ===== */
+
+    /** The icon each field wears on its card: the icons that exist (none is new). */
+    static final Map<ResearchCatalog.Field, String> FIELD_ICONS = Map.of(ResearchCatalog.Field.ENGINEERING, Icons.GEAR, ResearchCatalog.Field.MEDICINE, Icons.HEALTH,
+            ResearchCatalog.Field.BUSINESS, Icons.OFFICES, ResearchCatalog.Field.LAW, Icons.GOVERNMENT);
+
+    /** What a study's code looks like anywhere in the page's words: letters and a number ("M4", "PE12", "Q16") or a letter in brackets. */
+    static final java.util.regex.Pattern ANY_CODE = java.util.regex.Pattern.compile("\\b[A-Z]{1,2}\\d{1,3}\\b|\\(\\p{Upper}\\)");
+
+    /** A parenthesis of research.json's notes that names a study's code: the words the page shows have it left out. */
+    static final java.util.regex.Pattern CODE_NOTE = java.util.regex.Pattern.compile("\\s*\\([^()]*\\b[A-Z]{1,2}\\d+\\b[^()]*\\)");
+
+    /** What a shut grant says under its dial, in the brief's words. */
+    static final String SHUT_WHY = "until a school hosts the field";
+
+    /** The month's find the lane is caused by: insulin, a medicine entry that history dates in 1922 (the young town has no medicine find). */
+    static final String MEDICINE_FIND = "PM2";
+
+    /** The town of one name for each city the page is drawn in: the young town is founded the default way, the 1900 town the way research is for. */
+    static final String YOUNG = "the young town", MILLIONS = "a city of millions", T1900 = "the town founded the 1900 way";
+
+    static void research() throws Exception {
+        int was = asserted;
+        section(8, "Research");
+        check("Research is ONE page, Policy > Research: the three tabs are gone from the area's pages", PolicyBench.pagesOf("Research").equals(List.of("Research")),
+                PolicyBench.pagesOf("Research").toString());
+        check("fixture: the young town is founded the default way: every discovery known, none in reach", !g.foundedUnfitted() && ResearchView.overview(g).inReach() == 0);
+        fitsResearch(YOUNG);
+        researchPage(YOUNG);
+        oldNames(YOUNG);
+        grow();
+        fitsResearch(MILLIONS);
+        researchPage(MILLIONS);
+        oldNames(MILLIONS);
+        foundResearch();
+        check("fixture: the 1900 town is founded the 1900 way, so problems are in reach (" + ResearchView.overview(g).inReach() + ")", g.foundedUnfitted() && ResearchView.overview(g).inReach() > 0);
+        fitsResearch(T1900);
+        researchPage(T1900);
+        oldNames(T1900);
+        researchCaused();
+        out.printf("  section 8: %d assertions%n", asserted - was);
+    }
+
+    /** The town the page is about when research has something to find: ResearchViewCheck's 1900 town, in a window of its own (the next section founds the young town again). */
+    static void foundResearch() throws Exception {
+        if (b != null) b.frame.shut();
+        quietly(() -> {
+            g = ResearchViewCheck.researchTown();
+            b = new PolicyBench(g);
+        });
+        grown = true;
+        out.printf("the town founded the 1900 way at month %d, %d people%n", g.getMonth(), (long) g.getCohorts().total());
+    }
+
+    /** The page in the panel at both windows: nothing past its side, cut short or over other words. */
+    static void fitsResearch(String city) throws Exception {
+        for (String page : PolicyBench.pagesOf("Research")) fitsPanel(city, "Research", page);
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+    }
+
+    /** Each old name of the area's pages lands on the one page, Policy > Research. */
+    static void oldNames(String city) throws Exception {
+        for (String old : new String[] {"Overview", "Funding", "Found"}) {
+            b.openHub();
+            String landed = land(() -> b.open("Research", old));
+            List<String> crumbs = b.frame.crumbs();
+            check(city + ", Research > " + old + ": the old name lands on the one page, Policy > Research", "Research/Research".equals(landed) && crumbs.equals(List.of("Policy", "Research")),
+                    landed + " " + crumbs);
+        }
+        b.open("Research", "Research");
+    }
+
+    /** The card of a field on the page on show, or null where it is not drawn. */
+    static PolicyBench.FieldCard cardOf(String field) throws Exception {
+        return b.researchPage().fields().stream().filter(c -> c.field().equals(field)).findFirst().orElse(null);
+    }
+
+    /** What a field's problem touches as the page words it: research.json's text with a study's code left out. */
+    static String touchesShown(Entry e) {
+        return e.touches() == null ? "" : CODE_NOTE.matcher(e.touches().trim()).replaceAll("").trim();
+    }
+
+    /** The page as drawn against the model, the city as it stands: the alarm, the ways in, each field's problems and levers, the lanes. */
+    static void researchPage(String city) throws Exception {
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+        b.open("Research", "Research");
+        ResearchView.Overview ov = ResearchView.overview(g);
+        PolicyBench.ResearchPageView page = b.researchPage();
+        List<String> words = b.words();
+        boolean researching = g.foundedUnfitted();
+        boolean nobody = ov.working() < .5;
+        boolean hubRow = b.needs().stream().anyMatch(n -> "Research".equals(n.area()));
+        out.printf("    %s: %s at research, %d problems in reach, rooms %s%n", city, Money.people(ov.working()), ov.inReach(),
+                Arrays.stream(ResearchCatalog.Field.values()).map(f -> f.name().charAt(0) + "=" + ResearchView.funding(g, f).roomPosts()).toList());
+        check(city + ": the alarm is on the page exactly when the model says nobody is at research (" + Money.people(ov.working()) + " at work), and so is the hub's row",
+                page.alarm() == nobody && hubRow == nobody, "alarm " + page.alarm() + ", hub row " + hubRow + ", working " + ov.working());
+        check(city + ": prose is one line at most: nothing on the page wraps", b.wrappedWords().isEmpty(), b.wrappedWords().toString());
+        boolean prizeLines = page.fields().stream().anyMatch(f -> !f.levers().isEmpty());
+        if (nobody) {
+            List<String> ways = page.ways().stream().map(PolicyBench.Way::words).toList();
+            PolicyBench.Way school = page.ways().stream().filter(w -> "A school".equals(w.words())).findFirst().orElse(null);
+            String hub = b.needsLink("Research");
+            check(city + ": the alarm offers a school - Build > Education, the door the hub's row has beside it (" + hub + ")",
+                    school != null && hub != null && hub.equals("A school -> " + school.door()) && "Build/Education".equals(school.door()), ways + " " + hub);
+            check(city + ": ...and a prize wherever a prize line is drawn (" + prizeLines + ")", prizeLines == ways.contains("Post a prize") && ways.size() == (prizeLines ? 2 : 1), ways.toString());
+            String viaSchool = land(() -> b.press("A school"));
+            PolicyBench.NeedView need = b.needs().stream().filter(n -> "Research".equals(n.area())).findFirst().orElse(null);
+            check(city + ": pressing the alarm's \"A school\" opens Build (" + viaSchool + ")", viaSchool.startsWith("(") && !viaSchool.startsWith("(showPolicyMenu"), viaSchool);
+            if (need != null && need.row()) {
+                b.openHub();
+                String viaHub = land(() -> b.press("A school"));
+                check(city + ": ...where the hub's row (a crisis, so it has its button) goes (" + viaHub + ")", viaSchool.equals(viaHub), viaSchool + " against " + viaHub);
+            }
+            b.open("Research", "Research");
+            if (prizeLines) {
+                String viaPrize = land(() -> b.press("Post a prize"));
+                check(city + ": pressing \"Post a prize\" stays on the page, at the prize line", "Research/Research".equals(viaPrize), viaPrize);
+            }
+        } else {
+            check(city + ": no alarm, so no way in is offered", page.ways().isEmpty(), page.ways().toString());
+        }
+        List<String> order = Arrays.stream(ResearchCatalog.Field.values()).map(Enum::name).toList();
+        if (researching) {
+            check(city + ": a card for each of the four fields, in the model's order", page.fields().stream().map(PolicyBench.FieldCard::field).toList().equals(order),
+                    page.fields().stream().map(PolicyBench.FieldCard::field).toList().toString());
+        } else {
+            check(city + ": founded the default way, nothing to find: no problem on the page and a card only where a lever is set",
+                    page.fields().stream().allMatch(c -> c.problems().isEmpty()) && page.fields().size() <= order.size(), page.fields().toString());
+        }
+        for (ResearchView.FieldReach r : ov.fields()) {
+            ResearchCatalog.Field f = r.field();
+            ResearchView.Funding fu = ResearchView.funding(g, f);
+            PolicyBench.FieldCard card = page.fields().stream().filter(c -> c.field().equals(f.name())).findFirst().orElse(null);
+            String at = city + ", " + f + ": ";
+            List<Entry> open = researching ? g.getResearch().openProblems(f, g.getMonth()) : List.of();
+            boolean levers = r.inReach() > 0 || fu.grant() > 0 || fu.prize() > 0;
+            if (card == null) {
+                check(at + "a card is drawn", !researching && !levers);
+                continue;
+            }
+            check(at + "its icon is " + FIELD_ICONS.get(f).substring(0, 12) + "...", FIELD_ICONS.get(f).equals(card.icon()), String.valueOf(card.icon()));
+            check(at + "it says its schools (" + r.schoolsWords() + ") and how many are in reach (" + r.inReach() + ")", card.words().stream().anyMatch(s -> s.startsWith(r.schoolsWords()))
+                    && card.words().contains(r.inReach() > 0 ? r.inReach() + " in reach" : "none in reach"), card.words().toString());
+            List<String> codes = open.stream().map(Entry::code).toList();
+            check(at + "its problems in reach are ResearchView's (" + r.inReach() + "): the model's open problems in order, no others",
+                    r.inReach() == open.size() && card.problems().stream().map(PolicyBench.ProblemView::code).toList().equals(codes), card.problems().stream().map(PolicyBench.ProblemView::code).toList() + " against " + codes);
+            boolean named = true;
+            for (Entry e : open) {
+                PolicyBench.ProblemView row = card.problems().stream().filter(p -> p.code().equals(e.code())).findFirst().orElse(null);
+                String touched = touchesShown(e);
+                named &= row != null && row.words().contains(e.name()) && (touched.isEmpty() || row.words().contains(touched));
+            }
+            for (String t : r.touches()) named &= card.words().contains(CODE_NOTE.matcher(t).replaceAll("").trim());
+            check(at + "each problem is named, and for what it touches (research.json's words), in its own row", named, card.problems().toString());
+            if (!levers) {
+                check(at + "nothing in reach and nothing set: one row, no problem and no lever", card.levers().isEmpty() && card.problems().isEmpty());
+                continue;
+            }
+            String prizeKey = "researchPrize:" + f.name(), grantKey = "researchGrant:" + f.name();
+            check(at + "the prize and the grant are ONE line each, the prize first", card.levers().stream().map(PolicyBench.LeverLine::key).toList().equals(List.of(prizeKey, grantKey)),
+                    card.levers().stream().map(PolicyBench.LeverLine::key).toList().toString());
+            ResearchView.Dial gd = ResearchView.grantDial(fu), pd = ResearchView.prizeDial(fu);
+            LeverView gl = b.lever(grantKey), pl = b.lever(prizeKey);
+            check(at + "their dials are the model's: the grant from " + Money.money(gd.min()) + " to " + Money.money(gd.max()) + " at " + Money.money(fu.grant()) + ", the prize to "
+                    + Money.money(pd.max()) + " at " + Money.money(fu.prize()), gl != null && pl != null && gl.min() == gd.min() && gl.max() == gd.max() && gl.step() == gd.step()
+                    && gl.current() == fu.grant() && pl.min() == pd.min() && pl.max() == pd.max() && pl.step() == pd.step() && pl.current() == fu.prize(), gl + " " + pl);
+            boolean hosted = fu.roomPosts() > 0;
+            PolicyBench.LeverLine prize = card.levers().get(0), grant = card.levers().get(1);
+            check(at + "the grant is " + (hosted ? "open (a school hosts the field: room for " + fu.roomPosts() + " posts)" : "shut (no school hosts the field)") + ", the prize never shut",
+                    grant.shut() == !hosted && !prize.shut(), "grant shut " + grant.shut() + ", prize shut " + prize.shut() + ", room " + fu.roomPosts());
+            boolean why = card.words().stream().anyMatch(s -> s.contains(SHUT_WHY));
+            check(at + "a shut grant says why (" + SHUT_WHY + ") under it, an open one does not", why == !hosted, card.words().toString());
+        }
+        List<ResearchView.Discovery> timeline = ResearchView.timeline(g);
+        List<String> lanes = new ArrayList<>();
+        for (ResearchCatalog.Field f : ResearchCatalog.Field.values()) if (timeline.stream().anyMatch(d -> d.field() == f)) lanes.add(f.name());
+        check(city + ": the timeline's lanes are exactly the fields with finds " + lanes, page.lanes().equals(lanes), page.lanes().toString());
+        check(city + ": no code in the page's words", words.stream().noneMatch(w -> ANY_CODE.matcher(w).find()), words.stream().filter(w -> ANY_CODE.matcher(w).find()).toList().toString());
+    }
+
+    /**
+     * CAUSED, both sides, on the town founded the 1900 way (its founding faculty host engineering and medicine, no school hosts business or law): a grant set in a field no
+     * school hosts is drawn shut with its why, and a school built for the field opens the same line; nobody at research and the alarm up, then a grant on engineering's
+     * room and months played and somebody is at work - the alarm gone, and the hub's row with it; a find in a field that had none draws its lane, and taking it away takes it.
+     */
+    static void researchCaused() throws Exception {
+        ResearchCatalog.Field business = ResearchCatalog.Field.BUSINESS, engineering = ResearchCatalog.Field.ENGINEERING;
+        ResearchView.Overview none = ResearchView.overview(g);
+        List<Boolean> hosted = Arrays.stream(ResearchCatalog.Field.values()).map(f -> ResearchView.funding(g, f).roomPosts() > 0).toList();
+        check("fixture: the 1900 town has nobody at research (" + Money.people(none.working()) + ") and fields hosted and not " + hosted, none.working() < .5 && hosted.contains(true) && !hosted.get(2));
+        check("the alarm is up on the 1900 town, and the hub's row with it", b.researchPage().alarm() && b.needs().stream().anyMatch(n -> "Research".equals(n.area())));
+        Research research = g.getResearch();
+        double[] wages = g.getPopulationManager().getWagesPerType().clone();
+        change(() -> research.setGrant(business, 2.5 * Research.postCost(business, wages)));
+        b.open("Research", "Research");
+        PolicyBench.FieldCard shut = cardOf("BUSINESS");
+        check("CAUSED: a business grant is set where no school hosts the field (room " + ResearchView.funding(g, business).roomPosts() + "): its line is drawn, shut, with its why",
+                shut != null && shut.levers().size() == 2 && shut.levers().get(1).shut() && shut.words().stream().anyMatch(s -> s.contains(SHUT_WHY)), String.valueOf(shut));
+        researchPage("the 1900 town with a business grant and no school");
+        quietly(() -> change(() -> {
+            g.buildStack(g.getBuildingManager().getTemplateByName("Business School"), 1, true);
+            MaterialsCheck.handWorkers(g);
+        }));
+        b.open("Research", "Research");
+        PolicyBench.FieldCard open = cardOf("BUSINESS");
+        check("CAUSED: a Business School stands (room for " + ResearchView.funding(g, business).roomPosts() + " posts): the same grant line is open and says no why",
+                ResearchView.funding(g, business).roomPosts() > 0 && open != null && open.levers().size() == 2 && !open.levers().get(1).shut()
+                        && open.words().stream().noneMatch(s -> s.contains(SHUT_WHY)), String.valueOf(open));
+        researchPage("the 1900 town with a business grant and a Business School");
+        change(() -> research.setGrant(engineering, 2.5 * Research.postCost(engineering, wages)));
+        for (int i = 0; i < 3; i++) {
+            quietly(() -> change(() -> MaterialsCheck.handWorkers(g)));
+            month();
+        }
+        ResearchView.Overview some = ResearchView.overview(g);
+        out.printf("    the grants have been in force three months: %s at research, engineering %s%n", Money.people(some.working()), Money.people(some.fields().get(0).working()));
+        check("fixture: somebody is at work on a problem now (" + Money.people(some.working()) + "), so the model has no research row", some.working() >= .5);
+        researchPage("the 1900 town with researchers at work");
+        Map<String, Integer> kept = Map.copyOf(research.foundHere());
+        check("fixture: no find in medicine yet, so no lane for it", ResearchView.timeline(g).stream().noneMatch(d -> d.field() == ResearchCatalog.Field.MEDICINE));
+        change(() -> ResearchViewCheck.setFinds(g, Map.of(MEDICINE_FIND, g.getMonth() - 1)));
+        check("fixture: the find stands (" + ResearchView.timeline(g).stream().filter(d -> d.field() == ResearchCatalog.Field.MEDICINE).count() + " in medicine)",
+                ResearchView.timeline(g).stream().anyMatch(d -> d.field() == ResearchCatalog.Field.MEDICINE));
+        researchPage("the 1900 town with a find in medicine");
+        check("the medicine lane is drawn now", b.researchPage().lanes().contains("MEDICINE"), b.researchPage().lanes().toString());
+        change(() -> ResearchViewCheck.setFinds(g, kept));
+        researchPage("the 1900 town with the find taken away");
+        check("...and gone with it", !b.researchPage().lanes().contains("MEDICINE"), b.researchPage().lanes().toString());
     }
 }

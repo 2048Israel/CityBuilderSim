@@ -535,6 +535,87 @@ public final class PolicyBench {
         });
     }
 
+    /* ----- Research (UX23): the one page as it draws it ----- */
+
+    /** One problem in reach as drawn: its code and every word on its row (its name, and what it touches under it). */
+    public record ProblemView(String code, List<String> words) { }
+
+    /** One lever's line as drawn: the key it is staged under, every word on it, and whether its dial is shut (disabled, greyed). */
+    public record LeverLine(String key, List<String> words, boolean shut) { }
+
+    /** One field's card as drawn: its field, the path of its icon, every word on it, its problems and its lever lines, in order. */
+    public record FieldCard(String field, String icon, List<String> words, List<ProblemView> problems, List<LeverLine> levers) { }
+
+    /** The alarm's ways in as drawn: the pill's words and where it goes ("Build/Education", or "prize" for the scroll to the first prize line). */
+    public record Way(String words, String door) { }
+
+    /** The page as drawn: whether the alarm is on it, its ways in, the field cards top to bottom and the timeline's lanes (the fields), top to bottom. */
+    public record ResearchPageView(boolean alarm, List<Way> ways, List<FieldCard> fields, List<String> lanes) { }
+
+    /** The Research page on show, read from the nodes the screen marked (ResearchScreen's FIELD_OF and the others). */
+    public ResearchPageView researchPage() throws Exception {
+        return FollowBench.fx(() -> {
+            boolean[] alarm = {false};
+            List<Way> ways = new ArrayList<>();
+            List<FieldCard> fields = new ArrayList<>();
+            List<String> lanes = new ArrayList<>();
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (!PagePictures.shown(n)) return;
+                java.util.Map<Object, Object> props = n.getProperties();
+                if (props.get(ResearchScreen.ALARM_OF) != null) alarm[0] = true;
+                if (props.get(ResearchScreen.WAY_OF) != null) {
+                    List<String> said = labelsOf(n);
+                    ways.add(new Way(said.isEmpty() ? "" : said.get(0), (String) props.get(ResearchScreen.WAY_OF)));
+                }
+                if (props.get(ResearchScreen.LANE_OF) != null) lanes.add((String) props.get(ResearchScreen.LANE_OF));
+                if (props.get(ResearchScreen.FIELD_OF) != null) fields.add(fieldCard(n, (String) props.get(ResearchScreen.FIELD_OF)));
+            });
+            return new ResearchPageView(alarm[0], ways, fields, lanes);
+        });
+    }
+
+    private static FieldCard fieldCard(Node card, String field) {
+        String[] icon = {null};
+        List<ProblemView> problems = new ArrayList<>();
+        List<LeverLine> levers = new ArrayList<>();
+        FrameBench.walk(card, m -> {
+            if (!PagePictures.shown(m)) return;
+            if (icon[0] == null && m instanceof javafx.scene.shape.SVGPath path) icon[0] = path.getContent();
+            Object problem = m.getProperties().get(ResearchScreen.PROBLEM_OF), lever = m.getProperties().get(ResearchScreen.LEVER_OF);
+            if (problem != null) problems.add(new ProblemView((String) problem, labelsOf(m)));
+            if (lever != null) {
+                boolean[] shut = {false};
+                FrameBench.walk(m, k -> shut[0] |= k instanceof javafx.scene.control.Slider && k.isDisable());
+                levers.add(new LeverLine((String) lever, labelsOf(m), shut[0]));
+            }
+        });
+        return new FieldCard(field, icon[0], labelsOf(card), problems, levers);
+    }
+
+    /** The words on the page that take more than one line: a label that wraps whose height is over a line and a half of its own font's (the muted prose under a figure is one line at most). */
+    public List<String> wrappedWords() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (!(n instanceof javafx.scene.control.Label l) || !l.isWrapText() || l.getText() == null || l.getText().isBlank() || !PagePictures.shown(n)) return;
+                javafx.scene.text.Text one = new javafx.scene.text.Text("Ag");
+                one.setFont(l.getFont());
+                if (l.getHeight() - l.getInsets().getTop() - l.getInsets().getBottom() > 1.5 * one.getLayoutBounds().getHeight()) out.add(l.getText());
+            });
+            return out;
+        });
+    }
+
+    /** What the hub's row of this area has beside it as its second way in: its words and its door ("A school" and "Build/Education"), or null where it has none. */
+    public String needsLink(String area) throws Exception {
+        return FollowBench.fx(() -> {
+            for (PolicyScreen.Need n : frame.ui.policyScreen.needs()) {
+                if (area.equals(n.area()) && n.also() != null) return n.also().words() + " -> " + n.also().door().area() + "/" + n.also().door().page();
+            }
+            return null;
+        });
+    }
+
     /* ----- the pulses ----- */
 
     private void act(Runnable r) throws Exception {

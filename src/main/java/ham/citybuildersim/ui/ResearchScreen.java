@@ -93,6 +93,16 @@ final class ResearchScreen {
     static final String FIELDS_INFO = "Each field's problems in reach - the discoveries its researchers could make now, each named for what it touches - "
             + "then the prize and the grant of the field. A field with nothing in reach is one row. ";
 
+    /**
+     * What the page's nodes carry in their properties, for the bench that reads the page as the player sees it (PolicyBench.researchPage()): a field's card its
+     * field, a problem's row its code, a lever's line its key, the alarm itself, a way in its door ("Build/Education", or "prize"), a timeline lane its field.
+     */
+    static final String FIELD_OF = "research.field", PROBLEM_OF = "research.problem", LEVER_OF = "research.lever", ALARM_OF = "research.alarm",
+            WAY_OF = "research.way", LANE_OF = "research.lane";
+
+    /** The way in the alarm's school pill takes: Build's education, the door the hub's research row has beside it (PolicyScreen.needs()). */
+    static final PolicyScreen.Door SCHOOL_DOOR = new PolicyScreen.Door(PolicyScreen.BUILD, BuildAdvice.EDUCATION);
+
     /** The least a person at work is: the test PolicyScreen.needs() makes for its research row, and the page's alarm with it (nobody is at work on a problem in any field). */
     static boolean nobodyAtResearch(ResearchView.Overview ov) {
         return ov.working() < .5;
@@ -174,15 +184,25 @@ final class ResearchScreen {
         Label why = PolicyScreen.muted(hosted ? "nobody is funded: a grant posts researchers, a prize brings labs"
                 : "no school hosts research: a grant buys nothing, a prize brings labs");
         HBox ways = Kept.row(6);
-        ways.getChildren().add(Kept.scope("school", () -> doorPill("A school", Icons.SCHOOLHOUSE, Palette.BUILDING,
-                () -> policy.go(new PolicyScreen.Door(PolicyScreen.BUILD, BuildAdvice.EDUCATION)))));
-        if (levers) ways.getChildren().add(Kept.scope("prize", () -> doorPill("Post a prize", Icons.COIN, Palette.MONEY, () -> scrollTo(prizeLine))));
+        ways.getChildren().add(Kept.scope("school", () -> {
+            HBox pill = doorPill("A school", Icons.SCHOOLHOUSE, Palette.BUILDING, () -> policy.go(SCHOOL_DOOR));
+            pill.getProperties().put(WAY_OF, SCHOOL_DOOR.area() + "/" + SCHOOL_DOOR.page());
+            return pill;
+        }));
+        if (levers) {
+            ways.getChildren().add(Kept.scope("prize", () -> {
+                HBox pill = doorPill("Post a prize", Icons.COIN, Palette.MONEY, () -> scrollTo(prizeLine));
+                pill.getProperties().put(WAY_OF, "prize");
+                return pill;
+            }));
+        }
         VBox text = Kept.column(4, said, why, ways);
         text.setMinWidth(0);
         HBox.setHgrow(text, Priority.ALWAYS);
         HBox row = Kept.row(10, Kept.scope("icon", () -> iconSquare(Icons.FLASK, tone, 30, 16)), text);
         row.setAlignment(Pos.TOP_LEFT);
         row.setMaxWidth(Double.MAX_VALUE);
+        row.getProperties().put(ALARM_OF, Boolean.TRUE);
         row.setStyle("-fx-padding: 8 12 8 12; -fx-background-color: " + Palette.RAISED + ";"
                 + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + " " + Palette.EDGE + " "
                 + Palette.EDGE + " " + tone + "; -fx-border-width: 1 1 1 3;");
@@ -203,19 +223,19 @@ final class ResearchScreen {
 
     /** What a city founded the default way says: nothing is in reach and nothing is found, and a grant's posts, if one is set, have nothing to work on. */
     VBox defaultCard(ResearchView.Overview ov) {
+        // One line each (the long account of how many were known goes to the card's (i)): prose under a figure is one line at most.
         VBox card = PolicyScreen.card(
-                PolicyScreen.cardHead(Icons.FLASK, Palette.DISCOVERY, "NOTHING TO RESEARCH", null, null),
-                PolicyScreen.words("This city was " + ResearchView.foundedKnowingWords(ui.game) + ", so no problem is in reach and nothing is "
-                        + "found here.", Palette.SIZE_BODY + 1, Palette.TEXT_LABEL),
-                PolicyScreen.muted("A grant still buys research posts, but their researchers have nothing to work on: this page fills in a city founded "
-                        + "the 1900 way."));
+                PolicyScreen.cardHead(Icons.FLASK, Palette.DISCOVERY, "NOTHING TO RESEARCH", "This city was " + ResearchView.foundedKnowingWords(ui.game)
+                        + ", so no problem is in reach and nothing is found here. A grant still buys research posts, but their researchers have nothing "
+                        + "to work on: this page fills in a city founded the 1900 way.", null),
+                PolicyScreen.words("Every discovery is known from the start: nothing is in reach, nothing is found here.", Palette.SIZE_BODY + 1, Palette.TEXT_LABEL),
+                PolicyScreen.muted("A grant still buys posts, with nothing for them to work on."));
         // ...the posts claimed only where a grant bought some (R3b's review): a University with no grant gives its faculty's own research, which costs nothing.
         if (ov.researchers() > 0) {
-            card.getChildren().add(Kept.scope("posts", () -> PolicyScreen.words(ov.posts() > 0
-                    ? researchersWords(ov.researchers()) + " at work, the schools' own staff and the " + ov.posts() + (ov.posts() == 1 ? " post" : " posts")
-                            + " a grant bought, " + people(ov.idle()) + " of them idle; the posts cost " + money(ov.researchBill()) + " a month."
-                    : researchersWords(ov.researchers()) + " at work, the schools' own staff in the time they keep for research, " + people(ov.idle())
-                            + " of them idle: no grant pays for it, so it costs nothing.", Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD)));
+            card.getChildren().add(Kept.scope("posts", () -> PolicyScreen.muted(ov.posts() > 0
+                    ? researchersWords(ov.researchers()) + " at work, " + people(ov.idle()) + " idle · the " + ov.posts() + (ov.posts() == 1 ? " post costs " : " posts cost ")
+                            + money(ov.researchBill()) + " a month"
+                    : researchersWords(ov.researchers()) + " at work, " + people(ov.idle()) + " idle · the schools' own staff, at no cost")));
         }
         return card;
     }
@@ -255,6 +275,7 @@ final class ResearchScreen {
         VBox card = Kept.column(8, head);
         card.setMaxWidth(Double.MAX_VALUE);
         card.setStyle(PolicyScreen.cardStyle(Palette.EDGE));
+        card.getProperties().put(FIELD_OF, f.name());
 
         List<Entry> problems = researching ? g.getResearch().openProblems(f, g.getMonth()) : List.of();
         for (Entry e : problems) card.getChildren().add(Kept.scope("problem:" + e.code(), () -> problemRow(e)));
@@ -272,8 +293,8 @@ final class ResearchScreen {
         if (!Double.isNaN(fu.labThreshold())) prizeLadder.marks(new double[] {fu.labThreshold()}, new String[] {"labs come at " + money(fu.labThreshold())});
         // Each dial is built in a scope of its own: the room mark and the lab mark come and go, and a Row for the mark's lane made for one dial must not
         // become another node's at the next draw.
-        HBox prizeRow = leverLine("Prize, a find", Kept.scope("prize dial", () -> prizeLadder.wide(LEVER_W).build()));
-        HBox grantRow = leverLine("Grant, a month", Kept.scope("grant dial", () -> grantLadder.wide(LEVER_W).build()));
+        HBox prizeRow = leverLine(prizeKey(f), "Prize, a find", Kept.scope("prize dial", () -> prizeLadder.wide(LEVER_W).build()));
+        HBox grantRow = leverLine(grantKey(f), "Grant, a month", Kept.scope("grant dial", () -> grantLadder.wide(LEVER_W).build()));
         if (prizeLine == null) prizeLine = prizeRow;
         card.getChildren().add(prizeRow);
         if (Double.isNaN(fu.labThreshold())) card.getChildren().add(Kept.scope("prize says", () -> PolicyScreen.muted(prizeSub(fu, researching))));
@@ -282,26 +303,37 @@ final class ResearchScreen {
         return card;
     }
 
+    /** A note of the catalogue's that names a study's code in a parenthesis ("(as the first study's M4)", "(a new good, Q16)"): a code is not for the player. */
+    private static final java.util.regex.Pattern CODE_NOTE = java.util.regex.Pattern.compile("\\s*\\([^()]*\\b[A-Z]{1,2}\\d+\\b[^()]*\\)");
+
+    /** What a problem touches as research.json words it, a parenthesis that names a study's code left out; empty where it names nothing. */
+    static String touchesWords(String touches) {
+        return touches == null ? "" : CODE_NOTE.matcher(touches.trim()).replaceAll("").trim();
+    }
+
     /** One problem in reach: its icon, its name, and what it touches under it (research.json's words for it; none where it names nothing). */
     HBox problemRow(Entry e) {
         Label name = PolicyScreen.words(e.name(), Palette.SIZE_BODY, Palette.TEXT_HEAD);
         VBox text = Kept.column(0, name);
-        if (e.touches() != null && !e.touches().isBlank()) text.getChildren().add(Kept.scope("touches", () -> PolicyScreen.muted(e.touches().trim())));
+        String touches = touchesWords(e.touches());
+        if (!touches.isEmpty()) text.getChildren().add(Kept.scope("touches", () -> PolicyScreen.muted(touches)));
         text.setMinWidth(0);
         HBox.setHgrow(text, Priority.ALWAYS);
         HBox row = Kept.row(8, Kept.scope("icon", () -> iconSquare(Icons.FLASK, Palette.DISCOVERY, 22, 12)), text);
         row.setAlignment(Pos.CENTER_LEFT);
+        row.getProperties().put(PROBLEM_OF, e.code());
         return row;
     }
 
-    /** A lever's line: its name in a cell of its own and, beside it, its dial. */
-    HBox leverLine(String name, Node dial) {
+    /** A lever's line: its name in a cell of its own and, beside it, its dial (the key it is staged under, for the bench). */
+    HBox leverLine(String key, String name, Node dial) {
         Label label = PolicyScreen.words(name, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL, " -fx-padding: 8 0 0 0;");
         label.setMinWidth(LEVER_NAME_W);
         label.setPrefWidth(LEVER_NAME_W);
         label.setMaxWidth(LEVER_NAME_W);
         HBox line = Kept.row(8, label, dial);
         line.setAlignment(Pos.TOP_LEFT);
+        line.getProperties().put(LEVER_OF, key);
         return line;
     }
 
@@ -632,6 +664,7 @@ final class ResearchScreen {
         school.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         VBox box = Kept.column(1, name, school);
         box.getProperties().put(PLACE, new Place(Kind.LABEL, lane, 0, 0, null, false, null, null, false));
+        box.getProperties().put(LANE_OF, f.name());
         return box;
     }
 
