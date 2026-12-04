@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UXE1-VNB2Gukm -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — UXE1, no word at or past a drawn edge — 2026-12-04, ready, see docs/queue/UXE1-notes.md

@@ -202,6 +202,9 @@ the box held a dry run (`target/uxe1/mutate.sh`, logs `target/uxe1/m5..m9.log`):
   from where the shell stands against the toasts' corner, as `BorrowTicket.over` is set from the ticket's own place, and the
   next city's first layout sets it again. Restated to that (`NewGameCheck.SHOWN`, beside `over`), not reset on another city.
   MapHooksCheck all OK on the mend, on the laptop (the box held HF1's ensemble); the dry run is its red without it.
+- **The dry run again** at `4eeb65b70` (`/home/jerus/cbs/runs/cbs-gate-UXE1-VNB2Gukm`, the suite 2,792 s): green, known red
+  only (exit 3: AutoBuildCheck, GroundSkipCheck, HousingDoorCheck, MonetaryCheck, OilCheck, OrderDoorCheck, PlanCheck,
+  PowerPlanCheck, RailDrawCheck, RoadCheck, ScaleCheck, each main's by `docs/notes/gate.txt` and `known-reds.txt`).
 
 ## 5. The pictures
 
