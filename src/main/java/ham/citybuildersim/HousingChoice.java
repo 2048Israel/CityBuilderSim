@@ -144,11 +144,13 @@ public final class HousingChoice {
             }}
         for(int i=0;i<h;i++){double sum=Arrays.stream(x[i]).sum();need[i]=Math.max(0,ds.get(i).count()-sum);
             if(need[i]<=FamilyModel.packingRounding(ds.get(i).count()))need[i]=0;}
+        boolean[] available=new boolean[t];
+        for(int j=0;j<t;j++)available[j]=free[j]>FamilyModel.packingRounding(os.get(j).count());
         double poor=0,noSuitable=0,left=0; List<Lease> leases=new ArrayList<>();
         for(int i=0;i<h;i++){
             left+=need[i]; boolean compatible=false,canPay=false;
             for(int j=0;j<t;j++){
-                if(free[j]>0&&suitable(ds.get(i),os.get(j),false)){compatible=true;canPay|=affordable(ds.get(i),os.get(j));}
+                if(available[j]&&suitable(ds.get(i),os.get(j),false)){compatible=true;canPay|=affordable(ds.get(i),os.get(j));}
                 if(x[i][j]>0)leases.add(new Lease(ds.get(i).key(),os.get(j).key(),x[i][j],x[i][j]*os.get(j).rent()));
             }
             if(compatible&&!canPay)poor+=need[i];else noSuitable+=need[i];
@@ -197,7 +199,7 @@ public final class HousingChoice {
         }
         List<Demand> rest=new ArrayList<>();for(var d:demands){double n=Math.max(0,d.count()-placed.getOrDefault(d.key(),0.0));
             if(n>FamilyModel.packingRounding(d.count()))rest.add(new Demand(d.key(),n,d.size(),d.children(),d.retired(),d.tier(),d.young(),d.budget()));}
-        List<Offer> free=new ArrayList<>();for(var o:offers)free.add(new Offer(o.key(),Math.max(0,o.count()-used.getOrDefault(o.key(),0.0)),o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.rent(),o.recurring()));
+        List<Offer> free=new ArrayList<>();for(var o:offers)free.add(new Offer(o.key(),residual(o.count()-used.getOrDefault(o.key(),0.0),o.count()),o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.rent(),o.recurring()));
         var next=clear(rest,free,List.of(),month,emergency);
         var down=moveDown(cells,homes,offers,kept,next.leases(),sitting,month);
         List<Lease> all=new ArrayList<>(down.kept());all.addAll(next.leases());
@@ -268,7 +270,12 @@ public final class HousingChoice {
         return new Down(out,vacated,vacatedExtra,doors,extra);
     }
 
-    private record DemandSignature(int size,int children,boolean retired,int tier,boolean young,double budget) { }
+    /** Preference arrays are built once before pooling; -1 denotes an unavailable edge. */
+    private record PreferenceKey(int[] ranks) {
+        @Override public boolean equals(Object other){return other instanceof PreferenceKey p&&Arrays.equals(ranks,p.ranks);}
+        @Override public int hashCode(){return Arrays.hashCode(ranks);}
+    }
+    private record DemandSignature(int size,int children,boolean retired,int tier,boolean young,PreferenceKey preferences) { }
     record Completion(List<Lease> leases,double moved) { }
     private record ContractKey(String cell,HousingInventory.Key home) { }
     static List<Lease> coalesce(List<Lease> leases){
@@ -294,7 +301,7 @@ public final class HousingChoice {
             double resources=Math.max(0,d.budget()*d.count()-costs.getOrDefault(d.key(),0.0));
             extra.add(new Demand(d.key(),e.getValue(),d.size(),d.children(),d.retired(),d.tier(),d.young(),Math.min(d.budget(),resources/e.getValue())));
         }
-        List<Offer> free=new ArrayList<>();for(var o:offers)free.add(new Offer(o.key(),Math.max(0,o.count()-used.getOrDefault(o.key(),0.0)),o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.rent(),o.recurring()));
+        List<Offer> free=new ArrayList<>();for(var o:offers)free.add(new Offer(o.key(),residual(o.count()-used.getOrDefault(o.key(),0.0),o.count()),o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.rent(),o.recurring()));
         var placed=clear(extra,free,List.of(),month,false);
         // Only NEW additions round down against the running old+new book. Old claims
         // are never scaled to make an allocation fit; larger excess remains an error.
@@ -339,26 +346,74 @@ public final class HousingChoice {
     public static Result summarize(List<Demand> demand,List<Offer> offers,List<Lease> leases,double kept,double normal,double crowded,
                                    Map<String,Double> remainingBudgets){
         Map<HousingInventory.Key,Double> used=new HashMap<>();for(var l:leases)used.merge(l.home(),l.count(),Double::sum);
+        // The subtraction can leave a residue: it is no available door, just as in allocation.
+        List<Offer> available=offers.stream().filter(o->o.count()-used.getOrDefault(o.key(),0.0)>FamilyModel.packingRounding(o.count())).toList();
         double poor=0,shortage=0,left=0;
         for(var d:demand){double taken=leases.stream().filter(l->l.cell().equals(d.key())).mapToDouble(Lease::households).sum();
             double missing=Math.max(0,d.count()-taken);if(missing<=FamilyModel.packingRounding(d.count()))continue;
             Demand budget=new Demand(d.key(),d.count(),d.size(),d.children(),d.retired(),d.tier(),d.young(),remainingBudgets.getOrDefault(d.key(),d.budget()));
             boolean compatible=false,affordable=false;
-            for(var o:offers)if(o.count()>used.getOrDefault(o.key(),0.0)&&suitable(budget,o,false)){compatible=true;affordable|=affordable(budget,o);}
+            for(var o:available)if(suitable(budget,o,false)){compatible=true;affordable|=affordable(budget,o);}
             left+=missing;if(compatible&&!affordable)poor+=missing;else shortage+=missing;
         }
         double source=demand.stream().mapToDouble(Demand::count).sum();
         if(left<=FamilyModel.packingRounding(source))left=poor=shortage=0;
         return new Result(List.copyOf(leases),kept,normal,crowded,poor,shortage,left);
     }
-    private record OfferSignature(int capacity,int bedrooms,double area,double quality,double garden,boolean stepFree,double rent,double recurring,int people) { }
+    private record OfferSignature(int capacity,int bedrooms,double area,double quality,double garden,boolean stepFree,int people,PreferenceKey preferences) { }
+    /** Physical attributes and the complete eligible preference order define a group's actual choices. */
+    private record Grouping(List<Demand> ds,List<Offer> os,int[][] preferences,int[] activeRows) {
+        boolean demandActive(int i){return preferences[i]!=null;}
+        int preference(int i,int j){return preferences[i][j];}
+        DemandSignature demand(int i){
+            Demand d=ds.get(i);
+            return new DemandSignature(d.size(),d.children(),d.retired(),d.tier(),d.young(),new PreferenceKey(preferences[i]));
+        }
+        OfferSignature offer(int j){
+            Offer o=os.get(j);int[] column=new int[activeRows.length];
+            for(int i=0;i<activeRows.length;i++)column[i]=preferences[activeRows[i]][j];
+            return new OfferSignature(o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.people(),new PreferenceKey(column));
+        }
+    }
+    /** Ordinal utility, including ties and exact affordability, is independent of a nominal money key. */
+    private static Grouping grouping(List<Demand> ds,List<Offer> os,double[] demand,double[] supply,boolean emergency){
+        double rounding=FamilyModel.packingRounding(ds.stream().mapToDouble(Demand::count).sum());
+        int active=0;for(double n:demand)if(n>rounding)active++;
+        int[][] preferences=new int[ds.size()][];int[] activeRows=new int[active];int next=0;
+        double[] scores=new double[os.size()],roundingErrors=new double[os.size()];List<Integer> order=new ArrayList<>();
+        for(int i=0;i<ds.size();i++){
+            if(demand[i]<=rounding)continue;
+            activeRows[next++]=i;preferences[i]=new int[os.size()];Arrays.fill(preferences[i],-1);
+            order.clear();Demand d=ds.get(i);
+            for(int j=0;j<os.size();j++)if(supply[j]>0&&suitable(d,os.get(j),emergency)&&affordable(d,os.get(j))){
+                Offer o=os.get(j);scores[j]=score(d,o);
+                // Currency changes only the final cost/budget subtraction. Bound its operands,
+                // including cancellation, rather than interpreting a last-bit utility residue as a preference.
+                double cost=BUDGET_WEIGHT*(d.budget()>0?(o.rent()+o.recurring())/d.budget():0);
+                roundingErrors[j]=FamilyModel.packingRounding(Math.abs(scores[j])+cost);
+                order.add(j);
+            }
+            order.sort(Comparator.<Integer>comparingDouble(j->scores[j]).reversed());
+            int rank=0,anchor=order.isEmpty()?-1:order.getFirst();
+            for(int k=0;k<order.size();k++){
+                int j=order.get(k);
+                if(k>0&&Double.compare(scores[anchor],scores[j])!=0){
+                    // Bound the whole class, so a bridge cannot chain distinct preferences into a tie.
+                    if(!Double.isFinite(scores[anchor])||!Double.isFinite(scores[j])
+                            ||scores[anchor]-scores[j]>roundingErrors[anchor]+roundingErrors[j]){rank++;anchor=j;}
+                }
+                preferences[i][j]=rank;
+            }
+        }
+        return new Grouping(ds,os,preferences,activeRows);
+    }
     /** A subtraction residue is measured against its original source, before it can create a graph node. */
     private static double residual(double left,double source){return left<=FamilyModel.packingRounding(source)?0:Math.max(0,left);}
     private static double allocate(List<Demand> ds,List<Offer> os,double[] need,double[] free,double[][] x,int month,boolean emergency){
         Map<DemandSignature,List<Integer>> dg=new LinkedHashMap<>(); Map<OfferSignature,List<Integer>> og=new LinkedHashMap<>();
-        boolean freeOffers=true;for(int j=0;j<os.size();j++)if(free[j]>0&&os.get(j).rent()+os.get(j).recurring()>0)freeOffers=false;
-        for(int i=0;i<ds.size();i++)if(need[i]>0){Demand d=ds.get(i);dg.computeIfAbsent(new DemandSignature(d.size(),d.children(),d.retired(),d.tier(),d.young(),freeOffers?0:d.budget()),k->new ArrayList<>()).add(i);}
-        for(int j=0;j<os.size();j++)if(free[j]>0){Offer o=os.get(j);og.computeIfAbsent(new OfferSignature(o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.rent(),o.recurring(),o.people()),k->new ArrayList<>()).add(j);}
+        var grouping=grouping(ds,os,need,free,emergency);
+        for(int i=0;i<ds.size();i++)if(grouping.demandActive(i)){dg.computeIfAbsent(grouping.demand(i),k->new ArrayList<>()).add(i);}
+        for(int j=0;j<os.size();j++)if(free[j]>0){og.computeIfAbsent(grouping.offer(j),k->new ArrayList<>()).add(j);}
         List<List<Integer>> hs=new ArrayList<>(dg.values()),ts=new ArrayList<>(og.values());
         // Stable keys, rotated monthly, decide only incomparable residual ties.
         hs.sort(Comparator.comparingLong(g->rotatedKey(ds.get(g.getFirst()).key(),month)));
@@ -367,8 +422,8 @@ public final class HousingChoice {
         for(int a=0;a<hn;a++){for(int i:hs.get(a))nh[a]+=need[i];edge(graph,0,1+a,nh[a]);}
         for(int b=0;b<tn;b++){for(int j:ts.get(b))nt[b]+=free[j];edge(graph,1+hn+b,sink,nt[b]);}
         for(int a=0;a<hn;a++){
-            Demand d=ds.get(hs.get(a).getFirst()); List<Integer> rank=new ArrayList<>();for(int b=0;b<tn;b++)rank.add(b);
-            rank.sort(Comparator.<Integer>comparingDouble(b->score(d,os.get(ts.get(b).getFirst()))).reversed()
+            int representative=hs.get(a).getFirst();Demand d=ds.get(representative); List<Integer> rank=new ArrayList<>();for(int b=0;b<tn;b++)rank.add(b);
+            rank.sort(Comparator.<Integer>comparingInt(b->grouping.preference(representative,ts.get(b).getFirst()))
                     .thenComparingLong(b->rotatedKey(os.get(ts.get(b).getFirst()).key().toString(),month)));
             for(int b:rank){Offer o=os.get(ts.get(b).getFirst());if(suitable(d,o,emergency)&&affordable(d,o))links[a][b]=edge(graph,1+a,1+hn+b,Math.min(nh[a],nt[b]));}
         }
@@ -398,15 +453,14 @@ public final class HousingChoice {
         if(Arrays.stream(need).sum()<=1e-12||Arrays.stream(free).sum()<=1e-12)return 0;
         double[] originalH=new double[ds.size()],originalT=new double[os.size()];
         for(int i=0;i<ds.size();i++)originalH[i]=residual(ds.get(i).count()-Arrays.stream(retained[i]).sum(),ds.get(i).count());
-        boolean freeOffers=true;
         for(int j=0;j<os.size();j++){
             double kept=0;for(int i=0;i<ds.size();i++)kept+=retained[i][j];
             originalT[j]=residual(os.get(j).count()-kept,os.get(j).count());
-            if(originalT[j]>0&&os.get(j).rent()+os.get(j).recurring()>0)freeOffers=false;
         }
         Map<DemandSignature,List<Integer>> dg=new LinkedHashMap<>();Map<OfferSignature,List<Integer>> og=new LinkedHashMap<>();
-        for(int i=0;i<ds.size();i++)if(originalH[i]>0){Demand d=ds.get(i);dg.computeIfAbsent(new DemandSignature(d.size(),d.children(),d.retired(),d.tier(),d.young(),freeOffers?0:d.budget()),k->new ArrayList<>()).add(i);}
-        for(int j=0;j<os.size();j++)if(originalT[j]>0){Offer o=os.get(j);og.computeIfAbsent(new OfferSignature(o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.rent(),o.recurring(),o.people()),k->new ArrayList<>()).add(j);}
+        var grouping=grouping(ds,os,originalH,originalT,true);
+        for(int i=0;i<ds.size();i++)if(grouping.demandActive(i)){dg.computeIfAbsent(grouping.demand(i),k->new ArrayList<>()).add(i);}
+        for(int j=0;j<os.size();j++)if(originalT[j]>0){og.computeIfAbsent(grouping.offer(j),k->new ArrayList<>()).add(j);}
         List<List<Integer>> hs=new ArrayList<>(dg.values()),ts=new ArrayList<>(og.values());
         hs.sort(Comparator.comparingLong(g->rotatedKey(ds.get(g.getFirst()).key(),month)));
         int hn=hs.size(),tn=ts.size(),sink=hn+tn+1;List<List<Edge>> graph=new ArrayList<>();for(int n=0;n<=sink;n++)graph.add(new ArrayList<>());
@@ -414,8 +468,8 @@ public final class HousingChoice {
         for(int a=0;a<hn;a++){double left=0;for(int i:hs.get(a)){nh[a]+=originalH[i];left+=need[i];}edge(graph,0,1+a,left);}
         for(int b=0;b<tn;b++){double left=0;for(int j:ts.get(b)){nt[b]+=originalT[j];left+=free[j];}edge(graph,1+hn+b,sink,left);}
         for(int a=0;a<hn;a++){
-            Demand d=ds.get(hs.get(a).getFirst());List<Integer> rank=new ArrayList<>();for(int b=0;b<tn;b++)rank.add(b);
-            rank.sort(Comparator.<Integer>comparingDouble(b->score(d,os.get(ts.get(b).getFirst()))).reversed()
+            int representative=hs.get(a).getFirst();Demand d=ds.get(representative);List<Integer> rank=new ArrayList<>();for(int b=0;b<tn;b++)rank.add(b);
+            rank.sort(Comparator.<Integer>comparingInt(b->grouping.preference(representative,ts.get(b).getFirst()))
                     .thenComparingLong(b->rotatedKey(os.get(ts.get(b).getFirst()).key().toString(),month)));
             for(int b:rank){Offer o=os.get(ts.get(b).getFirst());if(!suitable(d,o,true)||!affordable(d,o))continue;
                 Edge e=costEdge(graph,1+a,1+hn+b,Math.min(nh[a],nt[b]),suitable(d,o,false)?-1:0);links[a][b]=e;

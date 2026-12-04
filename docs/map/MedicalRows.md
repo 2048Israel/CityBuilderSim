@@ -1,6 +1,6 @@
 # MedicalRows.java - 64 lines · 5 methods · 2 constants · model
 
-`ham/citybuildersim/MedicalRows.java` - generated 2026-12-02 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MedicalRows.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > Which of the research catalogue's medical rows (M, PM) a city knows in a
 > month, and how far ahead of the world it found each (R2f).
@@ -21,7 +21,7 @@
 
 **Uses:** [Research](Research.md) (3), [ResearchCatalog](ResearchCatalog.md) (1)
 
-**Used by (6):** [CausesOfDeath](CausesOfDeath.md), [CausesOfDeathCheck](CausesOfDeathCheck.md), [Game](Game.md), [MedicineCheck](MedicineCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [Sickness](Sickness.md)
+**Used by (5):** [CausesOfDeath](CausesOfDeath.md), [Game](Game.md), [MedicineCheck](MedicineCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [Sickness](Sickness.md)
 
 ## Constants
 

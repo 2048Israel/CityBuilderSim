@@ -1,6 +1,6 @@
 # StudentHousehold.java - 63 lines · 11 methods · 1 constants · model
 
-`ham/citybuildersim/StudentHousehold.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/StudentHousehold.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > Full-time students, as one ledger.
 > 
@@ -29,7 +29,7 @@
 
 **Uses:** [Household](Household.md) (1), [PayTier](PayTier.md) (1)
 
-**Used by (10):** [EducationCheck](EducationCheck.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [Offending](Offending.md), [OutsideCheck](OutsideCheck.md), [PolicyOpenCheck](PolicyOpenCheck.md)
+**Used by (11):** [EducationCheck](EducationCheck.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [Offending](Offending.md), [OutsideCheck](OutsideCheck.md), [PolicyOpenCheck](PolicyOpenCheck.md)
 
 ## Constants
 
