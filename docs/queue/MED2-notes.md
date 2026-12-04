@@ -394,6 +394,12 @@ The manual is not this batch's. For whoever writes its health page next:
     against 28 in both SHOCK and HIGH.
   - The 80 has no deaths-by-band measure, so the life tables' error (section
     2) is still LTC1's.
+- **Where it stopped (2026-12-04 04:12, before the laptop's 05:00 restart).**
+  The dry run on 75eadaed3 (0.9.273 merged) is box run
+  cbs-gate-MED2-os4yNAa9, its suite started 03:42. After the boot: read its
+  verdict; known red only puts its gate-run line on the ship file and drops
+  the provisional marker in its own commit, then "MED2 ready"; a NEW red is
+  named by its cause.
 - **The dry run's five reds** (box run cbs-gate-MED2-Y7Jv1KFN, ab0c6efde
   on 0.9.269, 2026-12-03). Each is a played-city fixture that MED2's path no
   longer causes: the causes of 1900 move the founding, so every played city
