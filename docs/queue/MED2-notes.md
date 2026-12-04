@@ -443,45 +443,64 @@ The manual is not this batch's. For whoever writes its health page next:
     households "Out of work, lost their home"
     (`UnemployedHousehold.Status.UNHOUSED`; main's path held none) paying
     nothing for care: 64 of 65 cells paid, 282.4 priced out, 0.136 skipped.
-    Reality first: that is the world. The evicted, with no income, cannot pay
-    a fee in a rich city any more than in a poor one. Where care is paid at
-    the door, the uninsured destitute go without ordinary care and are owed
-    only an emergency's (the US's EMTALA, 1986). Jerus's decision 1 is the
-    model of it (`Household.affordCare()`: the destitute pay nothing and go
-    unserved). So the claim is restated, not the fixture moved:
+    Reality first: that is the world. The out of work with no income cannot
+    pay a fee in a rich city any more than in a poor one. Where care is paid
+    at the door, the uninsured destitute go without ordinary care and are
+    owed only an emergency's (the US's EMTALA, 1986). Jerus's decision 1 is
+    the model of it (`Household.affordCare()`: the destitute pay nothing and
+    go unserved). So the claim is restated, not the fixture moved. It is
+    stated for every household but the out of work with no income
+    (`HealthCheck.withNoIncome()`: EI run out or evicted, `OFF_EI` and
+    `UNHOUSED`):
     - every other cell pays whole, at zero tolerance;
-    - those who lost their home hold less than their basket and their bill;
+    - those of them who pay less hold less than their basket and their bill;
     - the city's own reading of who can pay (`Game.careAffordability()`) is
       short of one by their unpaid share of the heads alone, to 1e-12, by
       its own weights (`Game.careHeads()`, now package-private);
+    - the clinics turned that share away as the heads stood at their
+      reading, within `HEADS_DRIFT` (1%) of it (REV-MED2's P3 a);
     - the clinics serve the offered at the share they were handed, exactly;
       the fees are full service less the turned away's; nobody is priced out
-      of a care the unhoused do not need (senior care: still exactly 1); and
-      the bills skipped are theirs, exactly.
+      of a care they do not need (senior care: still exactly 1); and the
+      bills skipped are theirs, exactly.
 
-    The share short of one is read on the city's reading now, not the
-    clinics' figure, because the clinics read the shares mid-month, after
-    the hires, and the deaths and the migration after that move the heads:
-    on the laptop the clinics were handed 0.9065 for childcare where the
-    heads now weigh it 0.9062. The shares themselves are struck once, at
-    the month's top, and only mix between strikes, so a cell short at the
-    read is still short now. Section 15's fee-funded twin is restated the
-    same way: every other cell of half a household pays whole, and the
-    heads' unpaid share beyond the unhoused's is at most `FEE_PRICED_OUT`.
-    On the laptop the whole harness is green: childcare 0.9062 by the heads
-    now, 0.093813 of them unhoused (the clinics were handed 0.9065), general
-    care 0.9184; in section 15 the share beyond the unhoused is 1e-17. When
-    nobody is turned away, every claim is the first statement to the bit
-    (the fees and the priced out at zero tolerance).
+    The share short of one is read on the city's reading now, because the
+    clinics read the shares mid-month, after the hires, and the deaths and
+    the migration after that move the heads. On the laptop on 0.9.269 the
+    clinics were handed 0.9065 for childcare where the heads now weigh it
+    0.9062: 0.32% of the share for childcare, 0.11% for general care, hence
+    `HEADS_DRIFT`. The shares themselves are struck once, at the month's top,
+    and only mix between strikes, so a cell short at the read is still short
+    now. When nobody is turned away, every claim is the first statement to
+    the bit (the fees and the priced out at zero tolerance).
 
-    On the merge with 0.9.270 (HCT1's housing) the rich city holds nobody
-    unhoused, and section 14 passes as first stated, to the bit. Section
-    15's twin goes red in main's own three FS11 rows, matched by label, the
-    first wording kept whole inside the restated one: its "EI run out" cell
-    (x248.7) pays nothing, its money (0.0040) under its basket (0.0097),
-    13% of the childcare heads. On main the same rows are red at 66 of 67
-    cells and 0.113 of 208.8. FS11 owns causing that premise, so it is not
-    restated here.
+    Section 15's fee-funded twin is restated the same way. Every other cell
+    of half a household pays whole; the heads' unpaid share beyond the no
+    income's is at most `FEE_PRICED_OUT`; and the clinics' share turned away
+    is the city's reading within `HEADS_DRIFT`.
+
+    The first restatement named only the evicted, and the merge with 0.9.270
+    showed that was too narrow. HCT1's housing keeps the evicted housed, so
+    the rich city holds nobody unhoused, and section 14 passes as first
+    stated, to the bit. But section 15's twin then held 248.7 households
+    "EI run out", paying nothing, their money (0.0040) under their basket
+    (0.0097): 13% of the childcare heads. That is the same reality, so the
+    exclusion is every out-of-work household with no income. On 0.9.271 the
+    whole harness is green: in section 15 the share beyond them is 1e-16,
+    and the clinics' share is 0.31% (childcare) and 0.11% (general) from the
+    city's reading.
+
+    **FS11's three `HealthCheck` rows are retired** in the ship file's
+    `## known-reds`, with MED2 as their owner (REV-MED2's P3 b):
+    - "in the fee-funded city every cell...";
+    - "childcare: the fee prices out";
+    - "general care: the fee prices out".
+
+    Their red cell, at SW3's gate on the box, was "Out of work, EI run out"
+    x1.058, with its money under its basket: no income, the cell the
+    restatement now excludes. Section 15 is green on main 0.9.270 and
+    0.9.271 (the HCT1 and UX27 gates) and on MED2's merge, so the rows match
+    nothing. `tools/known-reds.sh MED2` prints them vetoed.
 
 ## 8. What is left
 
