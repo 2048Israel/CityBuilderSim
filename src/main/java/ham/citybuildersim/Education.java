@@ -79,6 +79,21 @@ public class Education {
     /** Both HS2 adult stages may study; their remaining working lives differ. */
     public void setStudyStages(PopulationCohorts stages) { studyStages = stages; }
 
+    /**
+     * The share of a basic stage's age who would go this month (EDU3), live and never saved: Game binds it beside the study finance, to
+     * SchoolAttendance.at() in a city founded the 1900 way and to one in every other. Unbound (a harness's schools) it is one.
+     */
+    private transient java.util.function.ToDoubleFunction<EducationType> attendanceOf;
+
+    /** Game binds the year's attendance when it constructs Education (buildWorld(), which a load keeps). */
+    public void setAttendance(java.util.function.ToDoubleFunction<EducationType> of) { attendanceOf = of; }
+
+    /** The share of a basic stage's age who would take a seat this month, 0 to 1: one for an adult course, and one unbound. */
+    public double attendance(EducationType type) {
+        if (type == null || !type.isBasic() || attendanceOf == null) return 1;
+        return clamp(attendanceOf.applyAsDouble(type));
+    }
+
     /** The same pure comparison the ladder page draws, for one adult stage. */
     public SchoolingLadder.View schoolingLadder(LabourMarket market, AdultStage stage) {
         return SchoolingLadder.of(market, this, studyTax,
@@ -293,13 +308,15 @@ public class Education {
        who do and not all who are enrolled. A part-time student works, and
        the four-year institutions' postgraduates are the professional schools'.
 
-       1900 HAS NO HIGH SCHOOL OF ITS OWN HERE, ALTHOUGH ONE IN TEN OF ITS TEENS
-       WENT TO ONE (10.2%, NCES Digest 2022, table 201.20). The model fills a
-       basic stage's seats with whoever is the age (cover()) and gives them the
-       diploma, so a handful of seats would teach every teen of a village of two
-       hundred, where one in ten went. Until a stage teaches a share of its age
-       (EDU3), all of 1900's learn their trade at work or not at all, which is
-       what ArrivalMix.tradeShareAt()'s apprentices are.
+       1900 HAS ITS HIGH SCHOOL SINCE EDU3, ONE IN TEN OF ITS TEENS HAVING GONE
+       (10.2%, NCES Digest 2022, table 201.20). Until EDU3 the model filled a
+       basic stage's seats with whoever was the age (cover()), so a handful of
+       seats taught every teen of a village of two hundred, and 1900's town had
+       none. A basic stage now teaches the share of its age the year sends
+       (SchoolAttendance, read through attendance()), so the seats for 1900's
+       10.2% teach a tenth of the teens and the rest learn their trade at work
+       or not at all, which is what ArrivalMix.tradeShareAt()'s apprentices are
+       (PopulationManager.apprentice() counts those the school taught first).
 
        NO PROFESSIONAL SCHOOL: a town of twelve hundred has none in either
        year; a doctor there arrived with the licence (worldLicenceShare()).
@@ -320,14 +337,20 @@ public class Education {
     /** Of today's people, the share studying full time for a first degree at a four-year institution: 2.37%, 7,856,529 of 331.9 million (NCES Digest 2022, table 303.60, fall 2021; of 13,977,255 enrolled, 2,909,295 study part time and 3,211,431 are postgraduates). */
     public static final double FOUNDING_UNIVERSITY = .0237;
 
-    /** Of 1900's elementary children, the share at school: 71.9% of those aged 5-17 were enrolled in 1899-1900 (NCES Digest 2007, table 32), at 248,279 common schools (table 83). */
-    public static final double FOUNDING_ELEMENTARY_1900 = .719;
+    /**
+     * Of 1900's elementary children, the share at school, seated as today's town seats all of them (FOUNDING_ELEMENTARY): 71.9% of those
+     * aged 5-17 were enrolled in the public schools in 1899-1900 (NCES Digest 2007, table 32, and 2022's 201.10), at 248,279 common schools
+     * (table 83), over 2019-20's 94.9% (SchoolAttendance.COMMON_TODAY): .758. The series counts the public schools alone, so its ratio to
+     * today's is the share at school, as SchoolAttendance reads it (EDU3, REV-EDU3: EDU2's 71.9% itself opened the common school at
+     * .949 of those who would go, under the summary's .95, where today's opens at one).
+     */
+    public static final double FOUNDING_ELEMENTARY_1900 = .719 / SchoolAttendance.COMMON_TODAY * FOUNDING_ELEMENTARY;
 
-    /** Of 1900's children of the middle grades, the share at school: the same 71.9%, the common school's upper grades teaching them (a junior high of its own came in 1909). */
-    public static final double FOUNDING_MIDDLE_1900 = .719;
+    /** Of 1900's children of the middle grades, the share at school: the same, the common school's upper grades teaching them (a junior high of its own came in 1909). */
+    public static final double FOUNDING_MIDDLE_1900 = .719 / SchoolAttendance.COMMON_TODAY * FOUNDING_MIDDLE;
 
-    /** Of 1900's teens, the share with a high school place: none until a stage teaches a share of its age (EDU3), one in ten having gone (10.2%, NCES Digest 2022, table 201.20). */
-    public static final double FOUNDING_HIGH_1900 = 0;
+    /** Of 1900's teens, the share at high school: 10.2%, 630 thousand of the 6,152 thousand aged 14-17 in 1899-1900 (NCES Digest 2022, table 201.20), taught since a stage teaches the year's share of its age (EDU3, SchoolAttendance). */
+    public static final double FOUNDING_HIGH_1900 = .102;
 
     /** Of 1900's people, the share with a college place in their town: none; the country's 977 colleges were one for 78,000 people (NCES Digest 2007, table 178). */
     public static final double FOUNDING_COLLEGE_1900 = 0;
@@ -426,6 +449,20 @@ public class Education {
     private final double[] licences = new double[JobType.values().length];
     private final double[] coverage = new double[EducationType.values().length];
     private final double[] enrolled = new double[EducationType.values().length];
+    /*
+     * THE BASIC STAGES' AGES THIS MONTH (EDU3): each stage's heads of its age, and of them the ones who would go at the year's attendance;
+     * enrolled[] is who was taught. A month's figures, never saved: NaN until a month has run since the founding or a load, as
+     * getNewDiplomas() is. The taught, the unseated and those the year does not send are the age, to the person (getUnseated(),
+     * getNotAttending()).
+     */
+    private final double[] ageHeads = nanOfEachType();
+    private final double[] attending = nanOfEachType();
+
+    private static double[] nanOfEachType() {
+        double[] a = new double[EducationType.values().length];
+        java.util.Arrays.fill(a, Double.NaN);
+        return a;
+    }
 
     private double tuitionCollected;
     private double citySubsidyPaid;
@@ -543,6 +580,8 @@ public class Education {
         finished = 0;
         diplomasThisMonth = 0;
         java.util.Arrays.fill(enrolled, 0);
+        java.util.Arrays.fill(ageHeads, Double.NaN);
+        java.util.Arrays.fill(attending, Double.NaN);
         tuitionCollected = 0;
         citySubsidyPaid = 0;
         java.util.Arrays.fill(feesOf, 0);
@@ -584,12 +623,23 @@ public class Education {
         double children = pyramid.get(AgeBand.CHILD);
         double teens = pyramid.get(AgeBand.TEEN);
 
+        /*
+         * WHO WOULD GO (EDU3): each stage's age times the year's attendance, and the seats are struck on them. One in a city founded the
+         * default way, so every figure below is the one it always was, to the bit (a figure times 1.0 is itself).
+         */
+        for (EducationType type : EducationType.values()) {
+            if (!type.isBasic()) continue;
+            ageHeads[type.ordinal()] = ageOfStage(type, children, teens);
+            attending[type.ordinal()] = ageHeads[type.ordinal()] * attendance(type);
+        }
+        double attendHigh = attendance(EducationType.HIGH);
+
         coverage[EducationType.ELEMENTARY.ordinal()] =
-                cover(places[EducationType.ELEMENTARY.ordinal()], children * ELEMENTARY_SHARE);
+                cover(places[EducationType.ELEMENTARY.ordinal()], attending[EducationType.ELEMENTARY.ordinal()]);
         coverage[EducationType.MIDDLE.ordinal()] =
-                cover(places[EducationType.MIDDLE.ordinal()], children * (1 - ELEMENTARY_SHARE));
+                cover(places[EducationType.MIDDLE.ordinal()], attending[EducationType.MIDDLE.ordinal()]);
         coverage[EducationType.HIGH.ordinal()] =
-                cover(places[EducationType.HIGH.ordinal()], teens);
+                cover(places[EducationType.HIGH.ordinal()], attending[EducationType.HIGH.ordinal()]);
 
         /*
          * THE MINIMUM, not the average and not the product.
@@ -611,7 +661,7 @@ public class Education {
          * teens there are and how long they stay, and a second copy of that
          * clock in here is a second thing to keep in step with it.
          */
-        double newDiplomas = diplomas(teens, basic, affordability(EducationType.HIGH, market, WageBand.NONE));
+        double newDiplomas = diplomas(teens, attendHigh * basic, affordability(EducationType.HIGH, market, WageBand.NONE));
         diplomasThisMonth = newDiplomas;
 
         /*
@@ -638,11 +688,11 @@ public class Education {
          * bug in the reporting, and is the harder of the two to find.
          */
         enrolled[EducationType.ELEMENTARY.ordinal()] = Math.min(
-                places[EducationType.ELEMENTARY.ordinal()], children * ELEMENTARY_SHARE);
+                places[EducationType.ELEMENTARY.ordinal()], attending[EducationType.ELEMENTARY.ordinal()]);
         enrolled[EducationType.MIDDLE.ordinal()] = Math.min(
-                places[EducationType.MIDDLE.ordinal()], children * (1 - ELEMENTARY_SHARE));
+                places[EducationType.MIDDLE.ordinal()], attending[EducationType.MIDDLE.ordinal()]);
         enrolled[EducationType.HIGH.ordinal()] =
-                Math.min(places[EducationType.HIGH.ordinal()], teens * basic);
+                Math.min(places[EducationType.HIGH.ordinal()], attending[EducationType.HIGH.ordinal()] * basic);
 
         charge(EducationType.ELEMENTARY, enrolled[EducationType.ELEMENTARY.ordinal()]);
         charge(EducationType.MIDDLE, enrolled[EducationType.MIDDLE.ordinal()]);
@@ -667,7 +717,7 @@ public class Education {
         refreshStudying();
     }
 
-    /** The school leavers' diplomas a month: the teens ageing out, at the ladder's coverage, who could afford the high school's fees. */
+    /** The school leavers' diplomas a month: the teens ageing out, at the share of them the ladder taught (the year's attendance times its coverage since EDU3), who could afford the high school's fees. */
     static double diplomas(double teens, double basic, double afford) {
         double leavingSchool = teens / (double) AgeBand.TEEN.spanMonths();
         return leavingSchool * basic * afford;
@@ -682,7 +732,7 @@ public class Education {
      */
     public double schoolLeavers(PopulationCohorts pyramid, LabourMarket market) {
         if (pyramid == null) return 0;
-        return diplomas(pyramid.get(AgeBand.TEEN), basicCoverage(), affordability(EducationType.HIGH, market, WageBand.NONE));
+        return diplomas(pyramid.get(AgeBand.TEEN), attendance(EducationType.HIGH) * basicCoverage(), affordability(EducationType.HIGH, market, WageBand.NONE));
     }
 
     /** Recounts who is in a lecture theatre, by the band they came from. */
@@ -901,6 +951,35 @@ public class Education {
         return n;
     }
 
+    /* ----- the basic stages' ages (EDU3): this month's, NaN until a month has run since the founding or a load ----- */
+
+    /** A basic stage's heads of its age this month: the elementary years' share of the children, the middle years', or the teens. */
+    public double getAgeHeads(EducationType type) { return type.isBasic() ? ageHeads[type.ordinal()] : 0; }
+
+    /** ...of them, the ones the year sends: the age times attendance(). */
+    public double getAttending(EducationType type) { return type.isBasic() ? attending[type.ordinal()] : 0; }
+
+    /** ...of the ones the year sends, those with no seat (the high school's include those an earlier stage's seats held back). */
+    public double getUnseated(EducationType type) { return type.isBasic() ? attending[type.ordinal()] - enrolled[type.ordinal()] : 0; }
+
+    /** ...and those the year does not send: the age less the ones who would go. Taught, unseated and these are the age. */
+    public double getNotAttending(EducationType type) { return type.isBasic() ? ageHeads[type.ordinal()] - attending[type.ordinal()] : 0; }
+
+    /** The heads of a basic stage's age in this pyramid, as advanceMonth() splits the children: the one split, so BuildAdvice and the month cannot disagree. */
+    static double ageOfStage(EducationType type, double children, double teens) {
+        return switch (type) {
+            case ELEMENTARY -> children * ELEMENTARY_SHARE;
+            case MIDDLE -> children * (1 - ELEMENTARY_SHARE);
+            case HIGH -> teens;
+            default -> 0;
+        };
+    }
+
+    /** The heads a basic stage would seat in this pyramid at this month's attendance (EDU3): what the build advice sizes a school for. */
+    public double basicNeed(EducationType type, PopulationCohorts pyramid) {
+        if (pyramid == null || type == null || !type.isBasic()) return 0;
+        return ageOfStage(type, pyramid.get(AgeBand.CHILD), pyramid.get(AgeBand.TEEN)) * attendance(type);
+    }
     public double getTuitionSubsidy() { return tuitionSubsidy; }
 
     public void setTuitionSubsidy(double value) {
@@ -1146,6 +1225,8 @@ public class Education {
         payroll = 0; upkeep = 0; citySubsidyPaid = 0; tuitionCollected = 0;
         finished = 0;
         diplomasThisMonth = Double.NaN;
+        java.util.Arrays.fill(ageHeads, Double.NaN);
+        java.util.Arrays.fill(attending, Double.NaN);
         java.util.Arrays.fill(coverage, 0);
         java.util.Arrays.fill(enrolled, 0);
         java.util.Arrays.fill(costOf, 0);
