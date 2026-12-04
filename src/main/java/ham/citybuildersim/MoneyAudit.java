@@ -1375,6 +1375,11 @@ public final class MoneyAudit {
         // mines is a pool paying a pool (the treasury to Coal Mining's till), not listed.
         out += debit.apply("- utilities FuelImports", utilities.getFuelImported(), Scope.TRADE);
         out += debit.apply("- utilities PlantUpkeep", utilities.getUpkeepPaid(), Scope.TRADE);
+        // ...and the haul of the plants' fuel (PFR1): the utility's freight, billed by Freight.haul() on its fuel row, a pool paying a pool (the
+        // treasury, through the utility's income, to Freight's till, banked at the strike): noted, not summed, as the coal bought of the mines is not listed.
+        note.accept("chk - utilities Freight", utilities.getFuelFreight() - utilities.getFuelFreightAbroad());
+        // ...but the plants' legs past the city's trucks (REV-PFR1 P2), hired from outside carriers, are a service bought abroad like the upkeep: TRADE.
+        out += debit.apply("- utilities OutsideHaulage", utilities.getFuelFreightAbroad(), Scope.TRADE);
         // ...and the licences the city's own patented works paid abroad (R2c-P), at the strike: TRADE, so ForeignAccounts takes it the same month.
         if (g.getPublicIpPaid() != 0) out += debit.apply("- city IP charges", g.getPublicIpPaid(), Scope.TRADE);
         /*

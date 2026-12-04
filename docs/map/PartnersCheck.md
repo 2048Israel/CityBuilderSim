@@ -42,7 +42,7 @@
 
 **Uses:** [PartnersView](PartnersView.md) (51), [WorldMarket](WorldMarket.md) (30), [Game](Game.md) (22), [Good](Good.md) (18), [TradeFoot](TradeFoot.md) (17), [ForeignAccounts](ForeignAccounts.md) (17), [VaultView](VaultView.md) (11), [PartnerTrade](PartnerTrade.md) (10), [Nations](Nations.md) (9), [LandNationsCheck](LandNationsCheck.md) (9), [NationsMap](NationsMap.md) (7), [WorldData](WorldData.md) (6), [LongPlaytest](LongPlaytest.md) (5), [Founding](Founding.md) (2), [PolicyRates](PolicyRates.md) (2), [GameFiles](GameFiles.md) (2), [EarthProj](EarthProj.md) (2), [LandSellers](LandSellers.md) (2), [LandFactors](LandFactors.md) (2), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [DebtManager](DebtManager.md) (2), [HistorySave](HistorySave.md) (2), [EarthSite](EarthSite.md) (2), [RealDollarCheck](RealDollarCheck.md) (1), [GoodsMarket](GoodsMarket.md) (1), [Sectors](Sectors.md) (1)
 
-**Used by (1):** [LongPlaytest](LongPlaytest.md)
+**Used by (2):** [LongPlaytest](LongPlaytest.md), [PlantFreightCheck](PlantFreightCheck.md)
 
 ## Sections
 

@@ -29,7 +29,7 @@
 
 **Uses:** [Palette](Palette.md) (176), [ChartModel](ChartModel.md) (122), [Kept](Kept.md) (78), [YearBook](YearBook.md) (39), [CityCalendar](CityCalendar.md) (21), [HistoryScreen](HistoryScreen.md) (16), [DecisionLog](DecisionLog.md) (6), [Pieces](Pieces.md) (3), [Formats](Formats.md) (2), [ResearchView](ResearchView.md) (2), [UserInterface](UserInterface.md) (1), [GameLog](GameLog.md) (1)
 
-**Used by (18):** [AlertsScreen](AlertsScreen.md), [BankScreen](BankScreen.md), [CentralBankScreen](CentralBankScreen.md), [ChartBench](ChartBench.md), [ChartFitBench](ChartFitBench.md), [FinancesBench](FinancesBench.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [GovernmentScreen](GovernmentScreen.md), [HistoryScreen](HistoryScreen.md), [KeptBench](KeptBench.md), [PanelBench](PanelBench.md), [Pieces](Pieces.md), [PolicyScreen](PolicyScreen.md), [ResearchScreen](ResearchScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md)
+**Used by (19):** [AlertsScreen](AlertsScreen.md), [BankScreen](BankScreen.md), [BottomConsole](BottomConsole.md), [CentralBankScreen](CentralBankScreen.md), [ChartBench](ChartBench.md), [ChartFitBench](ChartFitBench.md), [FinancesBench](FinancesBench.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [GovernmentScreen](GovernmentScreen.md), [HistoryScreen](HistoryScreen.md), [KeptBench](KeptBench.md), [PanelBench](PanelBench.md), [Pieces](Pieces.md), [PolicyScreen](PolicyScreen.md), [ResearchScreen](ResearchScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md)
 
 ## Sections
 
