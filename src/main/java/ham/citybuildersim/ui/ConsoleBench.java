@@ -9,6 +9,7 @@ import java.io.PrintStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -23,6 +24,7 @@ import javafx.scene.control.Labeled;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.StackPane;
 import javafx.scene.shape.SVGPath;
 
 /**
@@ -60,6 +62,8 @@ public final class ConsoleBench {
             if (!present) return checks.fails;
             beforePicture(bench);
             section(checks, "console layout", () -> layout(bench, checks));
+            section(checks, "console doors", () -> doors(bench, checks));
+            section(checks, "console inset", () -> inset(bench, checks));
             section(checks, "console figures", () -> figures(game, bench, checks));
             section(checks, "console actions", () -> actions(game, bench, checks));
         } finally {
@@ -145,6 +149,15 @@ public final class ConsoleBench {
         click(bench, () -> control(root.get(), text));
     }
 
+    /** An icon button is found as a reader of the screen finds it, by the words it is named with (UX27: the chooser, a card's close). */
+    private static Node named(Node root, String words) {
+        return nodes(root).stream().filter(n -> words.equals(n.getAccessibleText()) && actionable(n) && PagePictures.shown(n)).findFirst().orElse(null);
+    }
+
+    private static void pressNamed(FrameBench bench, Supplier<Node> root, String words) throws Exception {
+        click(bench, () -> named(root.get(), words));
+    }
+
     private static void enter(FrameBench bench, Supplier<TextField> field, String text) throws Exception {
         bench.read(() -> {
             TextField box = Objects.requireNonNull(field.get(), "the entry is on show");
@@ -222,6 +235,150 @@ public final class ConsoleBench {
                         && bench.read(() -> console(bench).pool.lastMade() == 0));
     }
 
+    /* ----- UX27: the doors drawn to UX14's mock-01 ----- */
+
+    /** The doors are one size on one line, clear of the window's foot, and answer the pointer and the press, then rest again. */
+    private static void doors(FrameBench bench, Checks checks) throws Exception {
+        checks.out.println("--- 6b. the console's doors: one size on one line, clear of the window's foot, answering the pointer ---");
+        for (int width : List.of(1920, 1536)) {
+            bench.size(width, width == 1920 ? 1080 : 864);
+            bench.open("ground", null, null);
+            settle(bench);
+            checks.that(width + ": Borrow, Buy back and Rollover stand " + (int) BottomConsole.BUTTON_TALL + " px tall on one line",
+                    bench.read(() -> {
+                        List<double[]> boxes = new ArrayList<>();
+                        for (String text : List.of("Borrow", "Buy back", "Rollover")) {
+                            Node door = control(console(bench).wings, text);
+                            if (door == null) return false;
+                            boxes.add(FrameBench.box(door));
+                        }
+                        return boxes.stream().allMatch(b -> Math.abs(b[3] - BottomConsole.BUTTON_TALL) < .5
+                                && Math.abs(b[1] - boxes.getFirst()[1]) < .5);
+                    }));
+            checks.that(width + ": the quick-build tiles are " + (int) BottomConsole.TILE + " px squares on one line",
+                    bench.read(() -> {
+                        List<double[]> boxes = squares(console(bench)).stream().map(FrameBench::box).toList();
+                        return boxes.size() >= 2 && boxes.stream().allMatch(b -> Math.abs(b[2] - BottomConsole.TILE) < .5
+                                && Math.abs(b[3] - BottomConsole.TILE) < .5 && Math.abs(b[1] - boxes.getFirst()[1]) < .5);
+                    }));
+            checks.that(width + ": nothing in either wing stands within " + (int) BottomConsole.PAD + " px of the window's foot or outside the shell",
+                    bench.read(() -> {
+                        BottomConsole c = console(bench);
+                        double foot = c.box.getScene().getHeight() - BottomConsole.PAD;
+                        double[] shell = FrameBench.box(c.shell);
+                        return nodes(c.wings).stream().filter(PagePictures::shown).map(FrameBench::box)
+                                .allMatch(b -> b[1] + b[3] <= foot + .5 && within(b, shell));
+                    }));
+        }
+        bench.size(1920, 1080);
+        bench.open("ground", null, null);
+        settle(bench);
+        checks.that("Borrow, Buy back, a tile, the chooser and the knob each look different under the pointer and pressed, and rest again",
+                bench.read(() -> {
+                    BottomConsole c = console(bench);
+                    Node borrow = control(c.wings, "Borrow"), buyBack = control(c.wings, "Buy back"), chooser = named(c.wings, BottomConsole.CHOOSE);
+                    StackPane square = squares(c).getFirst();
+                    return answers(borrow, borrow) && answers(buyBack, buyBack) && answers(square.getParent(), square)
+                            && answers(chooser, chooser) && answers(c.knob, c.knob);
+                }));
+        double[] view = bench.view();
+        for (int icon : List.of(0, 1)) {
+            click(bench, () -> console(bench).knob);
+            click(bench, () -> console(bench).foldIcons.getChildren().get(icon));
+            checks.that("folded, the " + (icon == 0 ? "build" : "money") + " icon unfolds the console with the map in place",
+                    same(view, bench.view()) && bench.read(() -> !console(bench).folded && console(bench).wings.isVisible()));
+        }
+    }
+
+    /**
+     * No word or door within PAD of an edge (Jerus, 2026-12-03: "some words are right on the edge, and sometimes outside, which is
+     * unprofessional"): at 1920 and the laptop's 1536, the wings as they open, folded, each card, and the other wings on both sides;
+     * the check is shown red by a label pushed past the inset, and every building's name fits a tile whole or shortened on purpose.
+     */
+    private static void inset(FrameBench bench, Checks checks) throws Exception {
+        checks.out.println("--- 6c. nothing in the console within " + (int) BottomConsole.PAD + " px of an edge ---");
+        for (int width : List.of(1920, 1536)) {
+            bench.size(width, width == 1920 ? 1080 : 864);
+            bench.open("ground", null, null);
+            settle(bench);
+            clean(bench, checks, width + ", the wings as they open");
+            if (width == 1920) {
+                checks.that("a door's words pushed " + (int) BottomConsole.PAD + " px down onto the foot are found past the inset, and found clean again",
+                        bench.read(() -> pushed(console(bench), "Borrow", BottomConsole.PAD)));
+                checks.that("a caption pushed " + (int) BottomConsole.PAD + " px up into the crown's edge is found past the inset, and found clean again",
+                        bench.read(() -> pushed(console(bench), "THE ADVICE", -BottomConsole.PAD)));
+            }
+            click(bench, () -> console(bench).knob);
+            clean(bench, checks, width + ", folded");
+            click(bench, () -> console(bench).knob);
+            for (String card : List.of("debt", "rollover", "buyback", "settings-left", "settings-right", "lenses")) {
+                bench.read(() -> { console(bench).open(card); return null; });
+                settle(bench);
+                clean(bench, checks, width + ", the " + card + " card");
+                bench.read(() -> { console(bench).open(null); return null; });
+            }
+            for (ConsoleWing[] pair : List.of(new ConsoleWing[] {ConsoleWing.GAUGES, ConsoleWing.LENSES},
+                    new ConsoleWing[] {ConsoleWing.DEBT, ConsoleWing.QUICK_BUILD}, new ConsoleWing[] {ConsoleWing.LENSES, ConsoleWing.GAUGES})) {
+                bench.read(() -> { bench.ui().prefs.setConsoleWing(true, pair[0]); bench.ui().prefs.setConsoleWing(false, pair[1]); return null; });
+                bench.redraw();
+                settle(bench);
+                clean(bench, checks, width + ", " + BottomConsole.title(pair[0]).toLowerCase(Locale.ROOT) + " left and "
+                        + BottomConsole.title(pair[1]).toLowerCase(Locale.ROOT) + " right");
+            }
+            bench.read(() -> { bench.ui().prefs.setConsoleWing(true, ConsoleWing.QUICK_BUILD); bench.ui().prefs.setConsoleWing(false, ConsoleWing.DEBT); return null; });
+            bench.redraw();
+            settle(bench);
+        }
+        bench.size(1920, 1080);
+        bench.open("ground", null, null);
+        settle(bench);
+        List<String> cut = bench.read(() -> bench.ui().game.getBuildingManager().getTemplates().stream().map(BuildingsTemplate::getName)
+                .filter(n -> !BottomConsole.nameWhole(n, BottomConsole.TILE_WIDTH - 6)).toList());
+        checks.that("every building's name fits a tile's two lines whole or shortened on purpose, none cut with an ellipsis" + (cut.isEmpty() ? "" : ": " + cut), cut.isEmpty());
+    }
+
+    private static void clean(FrameBench bench, Checks checks, String what) throws Exception {
+        List<String> past = bench.read(() -> console(bench).pastInset());
+        checks.that(what + ": no word or door within " + (int) BottomConsole.PAD + " px of an edge"
+                + (past.isEmpty() ? "" : " (" + past.size() + ": " + String.join("; ", past.subList(0, Math.min(4, past.size()))) + ")"), past.isEmpty());
+    }
+
+    /** The check finds the label with these words once it is moved by dy, and nothing once it is back. */
+    private static boolean pushed(BottomConsole c, String words, double dy) {
+        Labeled label = nodes(c.wings).stream().filter(n -> n instanceof Labeled l && words.equals(l.getText()) && PagePictures.shown(n))
+                .map(Labeled.class::cast).findFirst().orElse(null);
+        if (label == null || !c.pastInset().isEmpty()) return false;
+        label.setTranslateY(dy);
+        boolean found = c.pastInset().stream().anyMatch(p -> p.startsWith("\"" + words));
+        label.setTranslateY(0);
+        return found && c.pastInset().isEmpty();
+    }
+
+    /** The quick-build tiles' squares, as the left wing shows them: each carries its building's look. */
+    private static List<StackPane> squares(BottomConsole c) {
+        return nodes(c.wings.getChildren().getFirst()).stream().filter(n -> n instanceof StackPane && PagePictures.shown(n)
+                && n.getProperties().get(BottomConsole.LOOK) instanceof String).map(StackPane.class::cast).toList();
+    }
+
+    /** A control's look at rest, under the pointer and pressed, read off the node its dress paints; then at rest again. */
+    private static boolean answers(Node hand, Node painted) throws ReflectiveOperationException {
+        if (hand == null || painted == null) return false;
+        String rest = painted.getStyle();
+        KeptBench.hover(hand, true);
+        String over = painted.getStyle();
+        pressed(hand, true);
+        String down = painted.getStyle();
+        pressed(hand, false);
+        KeptBench.hover(hand, false);
+        return !rest.equals(over) && !down.equals(over) && !down.equals(rest) && rest.equals(painted.getStyle());
+    }
+
+    private static void pressed(Node n, boolean on) throws ReflectiveOperationException {
+        Method m = Node.class.getDeclaredMethod("setPressed", boolean.class);
+        m.setAccessible(true);
+        m.invoke(n, on);
+    }
+
     private static boolean laptopFigures(BottomConsole console) {
         Node wing = console.wings.getChildren().get(1);
         double[] bounds = FrameBench.box(wing);
@@ -274,8 +431,8 @@ public final class ConsoleBench {
         bench.read(() -> { console(bench).open(null); return null; });
         settle(bench);
         List<ConsoleFigure> originalFigures = bench.read(() -> bench.ui().prefs.getConsoleFigures(false));
-        press(bench, () -> console(bench).wings.getChildren().get(1), "⋯");
-        press(bench, () -> console(bench).card, "✓ " + BottomConsole.reading(game, ConsoleFigure.RATING, null).label());
+        pressNamed(bench, () -> console(bench).wings.getChildren().get(1), BottomConsole.CHOOSE);
+        press(bench, () -> console(bench).card, BottomConsole.reading(game, ConsoleFigure.RATING, null).label());
         checks.that("the actual figure picker removes RATING and a settings reload agrees", bench.read(() -> {
             List<ConsoleFigure> picked = bench.ui().prefs.getConsoleFigures(false);
             return !picked.contains(ConsoleFigure.RATING) && GamePrefs.load(game.getGameFiles()).getConsoleFigures(false).equals(picked);
@@ -292,19 +449,19 @@ public final class ConsoleBench {
             console(bench).draw();
             return null;
         });
-        press(bench, () -> console(bench).card, "×");
-        press(bench, () -> console(bench).wings.getChildren().getFirst(), "⋯");
+        pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
+        pressNamed(bench, () -> console(bench).wings.getChildren().getFirst(), BottomConsole.CHOOSE);
         press(bench, () -> console(bench).card, BottomConsole.title(ConsoleWing.GAUGES));
         checks.that("the wing's chooser selects C's gauges", bench.read(() -> bench.ui().prefs.getConsoleWing(true) == ConsoleWing.GAUGES
                 && nodes(console(bench).wings.getChildren().getFirst()).stream().anyMatch(BottomConsole.Gauge.class::isInstance)));
-        press(bench, () -> console(bench).card, "×");
+        pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
         fresh(bench, checks, "C's gauges");
         picture(bench, "-gauges");
-        press(bench, () -> console(bench).wings.getChildren().getFirst(), "⋯");
+        pressNamed(bench, () -> console(bench).wings.getChildren().getFirst(), BottomConsole.CHOOSE);
         press(bench, () -> console(bench).card, BottomConsole.title(ConsoleWing.LENSES));
         checks.that("choosing B immediately puts quick build beside zoom, without waiting for a month",
                 bench.read(() -> PagePictures.shown(bench.ui().frame.zoom.getChildren().get(4))));
-        press(bench, () -> console(bench).card, "×");
+        pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
         press(bench, () -> console(bench).wings.getChildren().getFirst(), "Water");
         checks.that("B's lenses use the map's public lit set on the ground", bench.read(() -> bench.ui().prefs.getConsoleWing(true) == ConsoleWing.LENSES
                 && bench.ui().frame.cards.lit() != null && "Water".equals(bench.ui().frame.cards.lit().title())) && "ground".equals(bench.mode()));
@@ -312,12 +469,12 @@ public final class ConsoleBench {
         click(bench, () -> nodes(bench.ui().frame.zoom).stream().filter(n -> n.getOnMouseClicked() != null
                 && Kept.tipOf(n) != null && "Quick build".equals(Kept.tipOf(n).getText())).findFirst().orElse(null));
         checks.that("B's quick-build door opens its own titled palette beside zoom", bench.read(() -> console(bench).showingCard()
-                && words(console(bench).card).containsAll(List.of("QUICK BUILD", "More ›"))));
+                && words(console(bench).card).containsAll(List.of("Quick build", "More ›"))));
         picture(bench, "-quick-popup");
-        press(bench, () -> console(bench).card, "×");
-        press(bench, () -> console(bench).wings.getChildren().getFirst(), "⋯");
+        pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
+        pressNamed(bench, () -> console(bench).wings.getChildren().getFirst(), BottomConsole.CHOOSE);
         press(bench, () -> console(bench).card, BottomConsole.title(ConsoleWing.QUICK_BUILD));
-        press(bench, () -> console(bench).card, "×");
+        pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
         bench.read(() -> { bench.ui().frame.cards.putOut(); return null; });
         settle(bench);
     }
@@ -399,6 +556,14 @@ public final class ConsoleBench {
         }
     }
 
+    /** Whether a piece of the debt card headed {@code head} reads {@code lines} in this order after its head, as its cells
+     *  read them (each a caption, its figure and its note), within the piece's own dozen and a half texts. */
+    private static boolean pieceReads(List<String> shown, String head, List<String> lines) {
+        for (int i = 0; i < shown.size(); i++)
+            if (shown.get(i).equals(head) && Collections.indexOfSubList(shown.subList(i, Math.min(shown.size(), i + 18)), lines) >= 0) return true;
+        return false;
+    }
+
     private static List<String> words(Node root) {
         List<String> words = new ArrayList<>();
         FrameBench.walk(root, n -> { if (n instanceof Labeled l && PagePictures.shown(n) && l.getText() != null) words.add(l.getText()); });
@@ -441,8 +606,8 @@ public final class ConsoleBench {
         click(bench, () -> nodes(bench.ui().frame.zoom).stream().filter(n -> n.getOnMouseClicked() != null
                 && Kept.tipOf(n) != null && Kept.tipOf(n).getText().startsWith("Map lenses")).findFirst().orElse(null));
         checks.that("the lens door on a wide page brings the map and list forward", "ground".equals(bench.mode())
-                && bench.read(() -> console(bench).showingCard() && words(console(bench).card).contains("MAP LENSES")));
-        press(bench, () -> console(bench).card, "×");
+                && bench.read(() -> console(bench).showingCard() && words(console(bench).card).contains("Map lenses")));
+        pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
         bench.open("ground", null, null);
         Rollover.Mode originalMode = game.getRolloverMode();
         press(bench, () -> console(bench).wings, "Rollover");
@@ -471,13 +636,13 @@ public final class ConsoleBench {
             settle(bench);
         }
         picture(bench, "-rollover");
-        press(bench, () -> console(bench).card, "×");
+        pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
         checks.that("closing the rollover returns to the same map", "ground".equals(bench.mode()) && !bench.read(() -> console(bench).showingCard()));
         click(bench, () -> nodes(bench.ui().frame.zoom).stream().filter(n -> n.getOnMouseClicked() != null
                 && Kept.tipOf(n) != null && Kept.tipOf(n).getText().startsWith("Map lenses")).findFirst().orElse(null));
         checks.that("the zoom's lens button opens the short lens list", bench.read(() -> words(console(bench).card).containsAll(List.of("Power and wires", "Water", "Freight", "Land and zoning", "Districts"))));
         picture(bench, "-lens-list");
-        press(bench, () -> console(bench).card, "×");
+        pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
     }
 
     /** The two real controls order one on identical played towns; no funded quote or building law is copied here. */
@@ -677,14 +842,15 @@ public final class ConsoleBench {
                 checks.that("the populated debt card shows this piece's coupon, issue yield, face and due date from the book", bench.read(() -> {
                     BookDesk.Line line = BookDesk.line(city.getDebtManager(), paper);
                     List<String> shown = words(console(bench).card);
-                    return shown.contains(FinancesScreen.kindNoun(line.debt()) + " · " + CityCalendar.formatShort(line.debt().getMaturityMonth()))
-                            && shown.contains("Coupon " + FinanceSheets.coupon(line) + " · issue yield " + Money.pct2(line.bookedRate())
-                                    + (line.debt() instanceof InflationLinkedBond ? " real" : "") + " · left " + Money.money(line.face())
-                                    + " · " + CityCalendar.until(city.getMonth(), line.debt().getMaturityMonth()));
+                    return pieceReads(shown, FinancesScreen.kindNoun(line.debt()) + " · " + CityCalendar.formatShort(line.debt().getMaturityMonth()),
+                            List.of("COUPON", FinanceSheets.coupon(line), "issue yield " + Money.pct2(line.bookedRate())
+                                    + (line.debt() instanceof InflationLinkedBond ? " real" : ""), "LEFT", Money.money(line.face()),
+                                    CityCalendar.until(city.getMonth(), line.debt().getMaturityMonth())));
                 }));
                 checks.that("the populated debt card shows the book's monthly coupon and gain if closed now", bench.read(() -> {
                     BookDesk.Line line = BookDesk.line(city.getDebtManager(), paper);
-                    return words(console(bench).card).contains("Coupon " + Money.money(line.coupon()) + " / month · if closed now " + Money.signed(line.ifClosedNow(), false));
+                    return pieceReads(words(console(bench).card), FinancesScreen.kindNoun(line.debt()) + " · " + CityCalendar.formatShort(line.debt().getMaturityMonth()),
+                            List.of("A MONTH", Money.money(line.coupon()), "its coupon", "IF CLOSED NOW", Money.signed(line.ifClosedNow(), false), "booked against the cash"));
                 }));
                 fresh(bench, checks, "the populated debt card after a real partial buyback");
                 picture(bench, "-debt-card");
@@ -692,7 +858,7 @@ public final class ConsoleBench {
                 checks.that("Buy back on the debt-card piece selects that exact paper over the map", "ground".equals(bench.mode())
                         && bench.read(() -> bench.ui().financesScreen.closing == paper && console(bench).showingCard()
                                 && bench.ui().financesScreen.closeFaceText.isBlank() && bench.ui().financesScreen.closeMaxText.isBlank()));
-                press(bench, () -> console(bench).card, "×");
+                pressNamed(bench, () -> console(bench).card, BottomConsole.CLOSE);
                 checks.that("closing the buyback leaves the map on show", "ground".equals(bench.mode()) && !bench.read(() -> console(bench).showingCard()));
             }
             bench.month();
@@ -750,11 +916,12 @@ public final class ConsoleBench {
             checks.that("the display fixture has a bill with no coupon and a positive effective issue yield", bill != null
                     && bill.getMonthlyCoupon() == 0 && bill.getEffectiveRate() > 0);
             click(bench, () -> console(bench).wings.getChildren().get(1));
-            checks.that("the bill reads Coupon discount and its issue yield, never a generic Rate 0%", bench.read(() -> {
+            checks.that("the bill's COUPON reads discount over its issue yield, never a generic Rate 0%", bench.read(() -> {
                 BookDesk.Line line = BookDesk.line(city.getDebtManager(), bill);
                 List<String> shown = words(console(bench).card);
-                return line.couponRate() == 0 && line.bookedRate() == bill.getEffectiveRate()
-                        && shown.stream().anyMatch(text -> text.startsWith("Coupon discount · issue yield " + Money.pct2(line.bookedRate())))
+                return line.couponRate() == 0 && line.bookedRate() == bill.getEffectiveRate() && "discount".equals(FinanceSheets.coupon(line))
+                        && pieceReads(shown, FinancesScreen.kindNoun(bill) + " · " + CityCalendar.formatShort(bill.getMaturityMonth()),
+                                List.of("COUPON", "discount", "issue yield " + Money.pct2(line.bookedRate())))
                         && shown.stream().noneMatch(text -> text.startsWith("Rate "));
             }));
             fresh(bench, checks, "the zero-coupon bill's debt card");

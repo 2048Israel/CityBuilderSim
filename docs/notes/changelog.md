@@ -18,6 +18,30 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.271 — UX27, the bottom console drawn to its mockup — 2026-12-03, ready, see docs/queue/UX27-notes.md
+The bottom console is drawn to UX14's mockup inside its same crowned shell, with a thin line of the accent along its crown.
+Nothing in it stands within 8 px of an edge, at full HD and at the laptop's size: no word, door or tile name near the crown,
+the foot or a card's side, and a tile's long name drops a generic last word ("Small Childcare") rather than being cut. Its
+doors are framed buttons of one size with icons: Borrow in the money blue, Buy back and "Rollover: same structure" plain, each
+lit under the pointer and darker pressed. Quick build has two labelled groups, THE ADVICE ("all three ≈ $X", Build Overview's
+own total) and YOUR LAST (your orders, else the city's sites, else what it has built most), as framed tiles with counts and
+two-line names. The money wing is a row of five figures with sub-lines, RATED in the top strip's colours. The knob is round,
+the wing's chooser a sliders button beside it, and folded, the cap carries the build and money icons either side of the knob.
+Interface only: every figure is the getter it read before, and every Build still goes through placeRun.
+
+### 0.9.270 — HCT1, homes keep their served order through a currency reform — 2026-12-03, ready, see docs/queue/HCT1-notes.md
+Both matching passes group households and homes by their eligible choices and
+preference order to rounding, retaining exact affordability and actual bills.
+Emergency housing measures subtraction residues against their original stock
+and census; a rounding residue creates no new household, group or host room.
+Temporary rooms keep the identity of their actual home and host kind. Caused
+denomination, budget, household, door and rental conservation checks cover the
+boundaries; the twelve HCT1 world-city denomination findings are retired.
+Hosts give up space only for accepted groups. A paid catalogue town saves,
+loads and carries its reconciled housing book through three more months.
+Bills and cash drift use the priced money bound. The eighty-city ensemble
+passes all ten hard criteria against 0.9.267; informational scores are 22/26.
+
 ### 0.9.269 — UX16, buying on credit: how the gap is paid, and for how long — 2026-12-03, ready, see docs/queue/UX16-notes.md
 Every "on credit" button opens a funding page. On Build and in the land office it now offers three ways
 to pay the gap: a bond of 5, 10, 20 or 30 years, a bill of 3, 6 or 12 months, each with a term dropdown,
