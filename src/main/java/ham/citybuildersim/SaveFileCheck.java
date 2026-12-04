@@ -5417,6 +5417,9 @@ public class SaveFileCheck {
                 old.getLoadFailure() == null && old.getMonth() == live.getMonth() && old.getHouseholdBalance().getLastParkingBilled() == 0);
     }
 
+    /** The most months FRW1's village plays on past its four billings for one whose rent halves carry subtraction dust (MED2: m23 carried none on its path). */
+    static final int FRW1_DUST_MONTHS = 12;
+
     /**
      * FRW1: the independently accumulated rent weights need not subtract exactly.
      * Since RES3, a native played city uses the typed match, and both loaders
@@ -5447,6 +5450,12 @@ public class SaveFileCheck {
         FamilyModel families = live.getFamilies();
         // The probe village ends at m19; four fixed native billings cause the observed m23 one-ulp carry.
         quietly(() -> live.simulateMonths(4));
+        // THE DUST IS PLAYED FOR, NOT ASSUMED AT A MONTH (MED2, 2026-12-04): which billing carries the last bit is the path's. On MED2's
+        // m23 the halves subtracted exactly (969.50696873990550 - 47.583310718874124 = 921.92365802103130, the family half to the bit),
+        // where main's m23 and MED2's own m21 before it each carried an ulp. So the village plays on, a month at a time, until one does.
+        for (int more = 0; more < FRW1_DUST_MONTHS
+                && Double.compare(families.rentWeight() - families.studioRentWeight(), families.familyRentWeight()) == 0; more++)
+            quietly(() -> live.simulateMonths(1));
         double total = families.rentWeight(), studio = families.studioRentWeight(), family = families.familyRentWeight();
         System.out.printf("   FRW1 m%d: total %.17g [%016x], studio %.17g [%016x], family %.17g [%016x], total-studio %.17g [%016x]%n",
                 live.getMonth(), total, Double.doubleToRawLongBits(total), studio, Double.doubleToRawLongBits(studio),
