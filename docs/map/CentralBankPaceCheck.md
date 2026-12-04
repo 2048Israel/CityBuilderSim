@@ -1,6 +1,6 @@
 # CentralBankPaceCheck.java - 1,086 lines · 37 methods · 21 constants · harnesses
 
-`ham/citybuildersim/CentralBankPaceCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CentralBankPaceCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > Proves the central bank's pace on its holdings and its auction share (CBK2): the pace dial both ways, the runoff's caps,
 > sales at market with the gain or loss realised, the auction share at the auction's price and inside the dial, the money
