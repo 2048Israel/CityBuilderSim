@@ -140,6 +140,22 @@ final class TradeScreen {
     /** The pages as the strip lists them. */
     static final String[] PAGES = {OVERVIEW, GOODS, PARTNERS, VAULT};
 
+    /**
+     * A page's name as the strip, the head and the crumbs write it: the vault's names the city's own money (Money.ours(), "The vault
+     * and the kr" where the money is the Krona), the rest as they are. WHY (UX22's dry run, MoneyWordsCheck 2): VAULT is the page's
+     * key as well, and as words it wrote "$" in every city.
+     */
+    static String pageWords(String page) { return VAULT.equals(page) ? "The vault and the " + Money.ours() : page; }
+
+    /** ...and back: the page a strip's words name (the words themselves where none does). */
+    static String pageOfWords(String words) {
+        for (String p : PAGES) if (pageWords(p).equals(words)) return p;
+        return words;
+    }
+
+    /** The money's cell's head, on the Overview and the vault page: "THE $", "THE kr" (pageWords()' WHY). */
+    static String moneyHead() { return "THE " + Money.ours(); }
+
     /** ...and each one's icon: the tiles, the lorry, the flag, the vault. */
     static final String[] PAGE_ICONS = {Icons.OVERVIEW, Icons.LORRY, Icons.FLAG, Icons.VAULT};
 
@@ -357,7 +373,8 @@ final class TradeScreen {
                 return p;
             });
             FlowPane strip = Kept.scope("strip",
-                    () -> chipStrip(PAGES, PAGE_ICONS, tradePage, Palette.SIZE_LABEL, this::open));
+                    () -> chipStrip(java.util.Arrays.stream(PAGES).map(TradeScreen::pageWords).toArray(String[]::new), PAGE_ICONS,
+                            pageWords(tradePage), Palette.SIZE_LABEL, w -> open(pageOfWords(w))));
             VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::head), strip);
             frameOver(frame, page);
         });
@@ -461,7 +478,7 @@ final class TradeScreen {
     static final String LEAD_INFO = "What the city sells, what it buys, and what it owes in somebody else's money. "
             + "The Overview leads with the three readings that decide whether a shock is survivable, then what it traded this "
             + "month: the month across the edge, what each holds of the other and the goods, bought and sold. The three "
-            + "pages behind it - what we trade, the partners, the vault and the $ - take each one apart.";
+            + "pages behind it - what we trade, the partners, the vault and the currency - take each one apart.";
 
     /** Each page's (i), in PAGES' order after the Overview: what it holds (the landing's row blurbs until 0.7.35). */
     static final String[] PAGE_INFO = {
@@ -489,7 +506,7 @@ final class TradeScreen {
     HBox head() {
         HBox years = doorPill("Over the years", Icons.REPORTS, Palette.ACCENT, this::overTheYears);
         if (OVERVIEW.equals(tradePage)) return pageHead("Trade & the world", Palette.BUSINESS, null, null, LEAD_INFO, years);
-        return pageHead("Trade", Palette.BUSINESS, this::openOverview, tradePage, pageInfo(tradePage), years);
+        return pageHead("Trade", Palette.BUSINESS, this::openOverview, pageWords(tradePage), pageInfo(tradePage), years);
     }
 
     /** City History, on the open page's own lines. */
@@ -553,9 +570,9 @@ final class TradeScreen {
     /** THE $ (UX22; THE CURRENCY until then): the rate, and how far it is from parity in the parity rule's colour (D8). */
     private Cell dollarCell() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
-        return new Cell("THE $", perUsd(fx.getRate()), parityWords(fx),
+        return new Cell(moneyHead(), perUsd(fx.getRate()), parityWords(fx),
                 fx.isPinned() ? Palette.TEXT_HEAD : parityTone(ForeignAccounts.parityLevel(fx.deviationFromParity())),
-                "The $: the rate, its chart and the forces on it").narrow(Money.write(fxRate(fx.getRate())), parityWords(fx));
+                "The " + Money.ours() + ": the rate, its chart and the forces on it").narrow(Money.write(fxRate(fx.getRate())), parityWords(fx));
     }
 
     /**
@@ -1050,7 +1067,7 @@ final class TradeScreen {
         grid.add(Kept.scope("partners", () -> doorTile(Icons.FLAG, PARTNERS, nations + (nations == 1 ? " nation" : " nations"), Palette.TEXT_HEAD,
                 "where the next kilo goes", () -> open(PARTNERS))), 2, 0);
         grid.add(Kept.scope("vault", () -> doorTile(Icons.VAULT, "The vault", usd(fx.getReservesUsd()),
-                buying ? coverTone(ForeignAccounts.coverLevel(fx.importCover())) : Palette.TEXT_HEAD, "and the $: " + parityWords(fx), () -> open(VAULT))), 3, 0);
+                buying ? coverTone(ForeignAccounts.coverLevel(fx.importCover())) : Palette.TEXT_HEAD, "and the " + Money.ours() + ": " + parityWords(fx), () -> open(VAULT))), 3, 0);
         return grid;
     }
 

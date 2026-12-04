@@ -52,6 +52,16 @@ Order: the model, the save, then the screens (contract 4).
    (target/ux22/bc-mends2.txt); KeptCheck before the merge, here, its one red the laptop's DeskCurve (above); on the
    laptop's months the eased floor gives the paper its room, so the share sale is the box's to show. REV-UX22 gave
    SHIP at d345fb3bd (14:03); its P3, FinancesBench's SIDE_PX 1 to 0, done after, FinancesPanelCheck all OK.
+7. The dry run at e00866ae3 (box run cbs-gate-UX22-dXzeO4ut, 15:46) red on two NEW, both this batch's:
+   - MoneyWordsCheck 2: Trade's money heads wrote "$" in a Krona city ("The vault and the $", "THE $", "The $: the rate,
+     ...", "and the $: ..."). Mended: `TradeScreen.pageWords()` and `moneyHead()` write `Money.ours()` (the game's own
+     "whatever the " + ours() precedent), VAULT stays the page's key (the strip, the head, Frame's crumbs read the
+     words); the (i)'s prose says "the vault and the currency". MoneyWordsCheck all OK here (target/ux22/bc-words.txt);
+     MoneyPagesCheck all OK (bc-words2.txt).
+   - KeptCheck "before the line choices": the paper room on 0.9.275's months, the city's numbers grown to 1e17: MED2's
+     preferred refused and Equity.offer's world declined the bank (its dividend test), the households alone 2.0e15.
+     A refusal with the price added means a treasury overdrawn, so `cash + size` fell short: the fixture gives the
+     price on top of no less than nothing and puts the cash back after, printing the cash and its room.
 
 ## Calls (★ a design choice)
 

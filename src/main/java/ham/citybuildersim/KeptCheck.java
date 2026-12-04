@@ -5023,16 +5023,20 @@ public class KeptCheck {
                 boolean pending = g.isPreferredOfferPending();
                 double size = g.preferredOfferSize(), cash = g.getCash();
                 boolean bought = false;
+                double room = Double.NaN;
                 if (pending && size > 0) {
-                    g.setCashForTest(cash + size);
+                    // UX22 (its dry run on 0.9.275): the price on top of no less than nothing; cash + size left a treasury
+                    // that was overdrawn short of it, and the purchase was refused. Put back after, as the cash was.
+                    g.setCashForTest(Math.max(0, cash) + size);
+                    room = g.discretionaryRoom();
                     bought = g.acceptPreferredOffer();
-                    if (!bought) g.setCashForTest(cash);
+                    g.setCashForTest(cash);
                 }
                 after = g.auctionBidders().bankRoomFace();
                 preferred = ", the floor leaving it none, its preferred " + (bought ? "bought" : pending ? "refused" : "not on offer");
                 System.out.println("  " + at + ": the bank under even the floor; its offer " + (pending ? "waits" : "does not wait") + ", "
-                        + size + " of preferred" + (bought ? " bought: equity " + bank.equity() + ", the room " + after
-                        + ", the treasury's cash " + g.getCash() + " as before " + cash : ""));
+                        + size + " of preferred" + (bought ? " bought: equity " + bank.equity() + ", the room " + after : "")
+                        + "; the treasury's cash " + cash + ", its room to pay " + room + " with the price given it");
             }
             // UX22: what the room still lacks, new shares offered through the model's own path (Game.capitaliseBank(), REV-UX22 3).
             // The room is (equity / minimum - weighted book) / RISK_CITY less the bank's pending bids: the equity that covers the

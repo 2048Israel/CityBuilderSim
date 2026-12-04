@@ -1055,7 +1055,7 @@ public final class MoneyBench {
             ham.citybuildersim.ForeignAccounts fx = g.getForeignAccounts();
             TradeScreen t = frame.ui.tradeScreen;
             return List.of(new String[] {"SOLD ABROAD", t.d(fx.getExports())}, new String[] {"BOUGHT ABROAD", t.d(fx.tradeImports())},
-                    new String[] {"THE MONTH", t.signedD(fx.balance())}, new String[] {"THE $", Money.write(Money.fxRate(fx.getRate()))});
+                    new String[] {"THE MONTH", t.signedD(fx.balance())}, new String[] {TradeScreen.moneyHead(), Money.write(Money.fxRate(fx.getRate()))});
         });
     }
 
@@ -1065,7 +1065,7 @@ public final class MoneyBench {
             ham.citybuildersim.ForeignAccounts fx = g.getForeignAccounts();
             TradeScreen t = frame.ui.tradeScreen;
             return List.of(new String[] {"THE VAULT", Money.usd(fx.getReservesUsd())}, new String[] {"IMPORTS", t.d(fx.monthlyImports())},
-                    new String[] {"THE $", Money.write(Money.fxRate(fx.getRate()))}, new String[] {"CAN LEAVE", t.d(g.getCapitalFlows().getStock())});
+                    new String[] {TradeScreen.moneyHead(), Money.write(Money.fxRate(fx.getRate()))}, new String[] {"CAN LEAVE", t.d(g.getCapitalFlows().getStock())});
         });
     }
 

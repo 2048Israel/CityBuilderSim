@@ -656,7 +656,7 @@ final class Frame {
                 TradeScreen s = ui.tradeScreen;
                 String page = s.tradePage;
                 p.add(new Crumb("Trade", "trade|" + TradeScreen.TRADE_HOME, s::openOverview));
-                if (page != null && !TradeScreen.TRADE_HOME.equals(page)) p.add(new Crumb(page, "trade|" + page, () -> s.open(page)));
+                if (page != null && !TradeScreen.TRADE_HOME.equals(page)) p.add(new Crumb(TradeScreen.pageWords(page), "trade|" + page, () -> s.open(page)));
             }
             case "policy" -> {
                 PolicyScreen s = ui.policyScreen;
