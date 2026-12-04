@@ -168,6 +168,17 @@ public final class DecisionLog {
         return out;
     }
 
+    /**
+     * The last {@code n} decisions, newest first (a copy, so the caller may keep it): what a screen that shows the latest few
+     * reads instead of walking {@link #entries()} from the end itself (UX23, the Policy hub's latest three). Fewer when the log
+     * holds fewer; empty for an {@code n} of 0 or less. Read-only: it changes nothing.
+     */
+    public List<Entry> latest(int n) {
+        List<Entry> out = new ArrayList<>();
+        for (int i = entries.size() - 1; i >= 0 && out.size() < n; i--) out.add(entries.get(i));
+        return out;
+    }
+
     /** The newest decision, or null. */
     public Entry last() { return entries.isEmpty() ? null : entries.get(entries.size() - 1); }
 
