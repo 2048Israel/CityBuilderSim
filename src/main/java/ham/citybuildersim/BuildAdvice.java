@@ -953,19 +953,15 @@ public final class BuildAdvice {
 
     /**
      * The people a school serves at `p`'s demand (0.7.51): a basic stage's
-     * children or teens times p.scale(); above the ladder the students the
+     * children or teens who would go this year (Education.basicNeed(): the
+     * age times the year's attendance in a 1900 city since EDU3, the whole
+     * age in every other) times p.scale(); above the ladder the students the
      * city would get and hire by then (CityNeeds.wanted(), its posts grown
      * by p.k()) with p's slack on top. At NOW it is today's: what NEEDS YOU
      * and the ring read.
      */
     static double schoolNeed(Game game, EducationType type, Ahead p) {
-        if (type.isBasic()) {
-            PopulationCohorts c = game.getCohorts();
-            double children = c.get(AgeBand.CHILD);
-            double need = type == EducationType.ELEMENTARY ? children * Education.ELEMENTARY_SHARE
-                    : type == EducationType.MIDDLE ? children * (1 - Education.ELEMENTARY_SHARE) : c.get(AgeBand.TEEN);
-            return p.scale() * need;
-        }
+        if (type.isBasic()) return p.scale() * game.getEducation().basicNeed(type, game.getCohorts());
         return CityNeeds.wanted(game, type, p.months(), p.k()) * (1 + p.slack());
     }
 
