@@ -13,29 +13,30 @@ the review's two P2s (HomeMarketCheck 26's eviction, Reality's berth).
 REV-MA2 gave the stance SHIP on 12-04, with five P2s, all done: the dial's
 sentence, PHB1, MTW1, PLT1 standing, and KFS1's row dropped.
 
-**Where it stopped (12-04 04:20, the laptop's restart at 05:00).**
-- Main 0.9.272 and 0.9.273 are merged (ad27c6595). The pick of 57 runs on
-  the 0.9.272 merge, the model unchanged by KFS1.
-- The pick reached KeptCheck. MonetaryCheck reads as at 0.9.270, to the
-  bit: law 6 at 3.104, and only MTW1's timing line red. PriceLevelCheck is
-  PLT1's line and SaveFileCheck is HF1's. Nothing else was red in the 36
-  logs done.
-- KeptCheck on the 0.9.273 merge, run in the control worktree, draws the
-  central bank History page the same 3 of 3. Its one red is the laptop's
-  GC-retention fixture, red on main's laptop control too.
-  - The JVM ended silently at line 9,687 of the log, in the bond pages,
-    with no summary line. Main's control ran to line 9,766 ("4 FAILED").
-    The cause is unknown; it was not ended by MA2.
-  - The pick's own KeptCheck, on the 0.9.272 merge, died at the same place,
-    line 9,686: "Terminating due to java.lang.OutOfMemoryError: Java heap
-    space". Main 0.9.271's control ran past that point. This is a real red
-    to diagnose after the boot: is it MA2's city or main's 0.9.272?
-  - ChartCheck, run after it on the same tree, passed in full.
-- Left to do after the boot:
-  - KeptCheck again on the merge, whole.
-  - The pick's remaining harnesses.
-  - Then mail "MA2 80 ready". The 80 waits for the
-  orchestrator's go (MED2, EDU3, LE1, HF1, DK1, CBAC1, then MA2).
+**Where it stands (12-04 07:55, after the laptop's restart).**
+- Main 0.9.274 (MED2) is merged (671cae5c2). MonetaryCheck,
+  PriceLevelCheck, CentralBankPaceCheck, HomeMarketCheck and
+  ExpectationsCheck ran on the box. MonetaryCheck shows only MTW1's
+  timing line, and HomeMarketCheck reads 0 failed (MED2's own
+  restatement of sections 28-29). PriceLevelCheck went red the second
+  way PLT1 names (below); with its rows restated it is exit 3.
+- KeptCheck's heap. The pick's KeptCheck on the 0.9.272 merge died in
+  section 60's bond pages ("OutOfMemoryError: Java heap space").
+  - The controls before the restart had run standalone, on the default
+    heap of 8 GB. The suite starts KeptCheck with `-Xmx2048m
+    -XX:+ExitOnOutOfMemoryError -XX:SoftRefLRUPolicyMSPerMB=0`
+    (`AllChecks.command`), so they were not controls for that red.
+  - On the 0.9.274 merge, under the suite's flags, both trees read ALL OK
+    in full: MA2's KeptCheck (9,800 lines, 11 lasting lines in the panel)
+    and main's (`ma2-control`, 9,794 lines, 14).
+  - On the default heap both trees read the same one red, the
+    soft-reference fixture. That fixture needs the suite's
+    `SoftRefLRUPolicyMSPerMB=0`.
+  - The OOM does not come back on the current tree. 0.9.273's KFS1 (the
+    chart's own-pane memory) came between the two runs.
+- Next: "MA2 80 ready" mailed. The 80 waits for the orchestrator's go
+  (MED2, EDU3, LE1, HF1, DK1, CBAC1, then MA2). On the go's merge,
+  PriceLevelCheck runs again and its rows are restated.
 
 ## The question: why the prototype lets fabricated steel go
 
