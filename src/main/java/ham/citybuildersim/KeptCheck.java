@@ -4777,8 +4777,10 @@ public class KeptCheck {
                     if (d.getSales().size() <= sales.getOrDefault(d, 0)) continue;
                     Debt.Sale sale = d.getSales().get(d.getSales().size() - 1);
                     double paid = sale.getProceeds();
-                    // Subtracting a small sale from a large treasury can lose its last bits.
-                    double tolerance = Math.max(1e-9, Math.ulp(cash) * 2);
+                    // Subtracting a small sale from a large treasury can lose its last bits: those of the larger of the two, since a sale
+                    // can carry the cash past a power of two (UX22: 6.89e9 to 2.68e10 at month 2899, one ulp 9.5e-7 before and 3.8e-6 after,
+                    // and the move read 3e-6 under the proceeds).
+                    double tolerance = Math.max(1e-9, Math.ulp(Math.max(Math.abs(cash), Math.abs(g.getCash()))) * 2);
                     boolean funded = Debt.AUCTION.equals(sale.getHow()) && sale.getFace() > 0 && paid > 0
                             && g.getDebtManager().auctionSales() == auctions + 1
                             && Math.abs(g.getCash() - cash - paid) <= tolerance

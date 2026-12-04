@@ -23,13 +23,16 @@ Order: the model, the save, then the screens (contract 4).
    Trade slice; once HCT1 ships, merge it and take its four MoneyPagesCheck rows naming UX22 out of
    docs/notes/known-reds.txt. And no text clipped, on the edge or outside its box on any page this batch redraws, at
    1920x1080 and the laptop's size (Jerus, 12-03).
-5. Where it stands (2026-12-04 03:15, before the laptop's 05:00 restart): slices 1-13 built and committed, main
-   0.9.272 merged. Open: the final UI guards on 47ddcc745 (target/ux22/bc-final3.txt: KeptCheck, UiSteadyCheck,
-   FrameCheck, MoneyPagesCheck, FinancesPanelCheck, BorrowScreenCheck); KeptCheck's one red there before the dock
-   (a callable Term 20 sold at month 2899 failed "its proceeds fund the treasury...", the fixture now prints which
-   condition); FinancesBench's cut rule reads "..." since 03:12 (FinancesPanelCheck run apart:
-   target/ux22/fpc-cut.txt); the after pictures retaken on the final classes (target/ux22/pics-after.txt, scratch
-   C:/Users/Jerus/AppData/Local/Temp/ux22-pics); then --timing, the mends-at mail.
+5. Where it stands (2026-12-04 03:50, before the laptop's 05:00 restart): slices 1-13 built and committed, main
+   0.9.272 merged. The final UI guards on 47ddcc745 (target/ux22/bc-final3.txt): UiSteadyCheck, FrameCheck,
+   MoneyPagesCheck, FinancesPanelCheck and BorrowScreenCheck green; KeptCheck's one red (with its "5 of 6") was the
+   callable Term 20 sold at month 2899: its diagnostic read every condition true but the cash, which moved
+   1.9928124057533577E10 for proceeds of 1.992812405753358E10, 3e-6 short, where the allowance was two ulps of the
+   cash before (6.89e9) and the sum landed at 2.68e10, past two powers of two. Mended: the allowance is two ulps of
+   the larger of the two (a rounding allowance, not a loosening). FinancesBench's cut rule (reads "...") and
+   SheetTable.groupsHigh came after bc-final3; FinancesPanelCheck ran green on them apart (target/ux22/fpc-cut2.txt).
+   The after pictures are retaken on the final classes and reviewed (the Pictures section). Stopped here for the
+   restart; after it: KeptCheck rerun, --fast, the maps, the mends-at mail.
 
 ## Calls (★ a design choice)
 
@@ -322,6 +325,20 @@ FinancesPanelCheck 16's dock at 1536x864 (slice 13): with the scroller as tall a
 ends at 852 against the console's top at 754; Pay in at 753-793 and Draw out at 799-839 under the console).
 FinancesBench's full cut rule (mine): red on SheetTable's cut group name ("A GROUP NOT WRITTE...", section 10) before
 `groupsHigh`, green after; the old rule was green on the same cut.
+
+## Pictures (ui.PagePictures, on scratch)
+
+- Before: main 647a9d894 in a spare worktree (C:/Users/Jerus/AppData/Local/Temp/ux22-kept), the young town and the
+  big city, 83 pictures each (`before-young`, `before-big`). After: the final classes, 55 each (the merged pages show
+  fewer), at 1920x1080 and at 1536x864 (`-Dpictures.width/height`): `after-young`, `after-young-1536`, `after-big`,
+  `after-big-1536`, all under C:/Users/Jerus/AppData/Local/Temp/ux22-pics; the scripts are target/ux22/pics.sh and
+  pics-after.sh, which read committed % before each JVM and keep its pid.
+- Reviewed every after picture at both sizes: every word on the pages this batch redraws whole and inside its box;
+  the dock's cards reach above the console at 1536 (slice 13 came out of this review). Two found, neither this
+  batch's, reported in the mends-at mail and not mended here: TimeChart's flag labels cut at the chart's right edge
+  ("Bough...", "ba" on the fund's WHAT IT IS WORTH, pictures 069 and 164; "Bought $3.22B...", "E", "$" on the Bank's
+  History ITS RATES, 170), the shared chart's (UX23-C's lane); and the toast "The bank failed, and the city took it
+  over" standing over the bottom console's figures (064-067), the toast's place, not a page's.
 
 ## Saves
 
