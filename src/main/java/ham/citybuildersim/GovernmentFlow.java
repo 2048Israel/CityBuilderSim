@@ -36,6 +36,53 @@ public final class GovernmentFlow {
     /** The doors a tap opens: the screen's own words for its two pages. */
     public static final String REVENUE_DOOR = "Revenue", SPENDING_DOOR = "Spending";
 
+    /** A node's door as the screen is told it: the page and the line's name ("Revenue:Business tax"), so a tap opens the line's own row. */
+    public static String door(String page, String line) { return page + ":" + line; }
+
+    /** The page a door names. */
+    public static String pageOf(String door) {
+        int at = door.indexOf(':');
+        return at < 0 ? door : door.substring(0, at);
+    }
+
+    /** ...and the line on it, or null for a door that names only the page. */
+    public static String lineOf(String door) {
+        int at = door.indexOf(':');
+        return at < 0 ? null : door.substring(at + 1);
+    }
+
+    /**
+     * The words a long line is drawn under (the panel's labels are 120 px wide, a name and its figure; a name over one line is cut): a
+     * line not here is drawn as BudgetLines names it. The tap on a node says the whole name.
+     */
+    private static final java.util.Map<String, String> SHORT = java.util.Map.ofEntries(
+            java.util.Map.entry("Pension contributions", "Contributions"),
+            java.util.Map.entry("Student loan interest", "Loan interest"),
+            java.util.Map.entry("Central bank remittance", "Central bank"),
+            java.util.Map.entry("Mortgage insurance premiums", "Mortgage premiums"),
+            java.util.Map.entry("Transfer from the fund", "Fund transfer"),
+            java.util.Map.entry("Crude sold from the reserve", "Crude sold"),
+            java.util.Map.entry("Unclaimed estates and receipts", "Unclaimed estates"),
+            java.util.Map.entry("Police and prisons", "Police, prisons"),
+            java.util.Map.entry("Interest on the city's paper", "Interest on paper"),
+            java.util.Map.entry("Interest to the central bank", "Bank interest"),
+            java.util.Map.entry("Mortgage insurance claims", "Mortgage claims"),
+            java.util.Map.entry("Arrears paid down", "Arrears paid"),
+            java.util.Map.entry("Crude for the reserve", "Crude for reserve"),
+            java.util.Map.entry("Inflation uplift on linked bonds", "Inflation uplift"),
+            java.util.Map.entry(BudgetLines.RETIRED_GAIN, "Buyback gain"),
+            java.util.Map.entry(BudgetLines.EXCHANGE_GAIN, "Exchange gain"),
+            java.util.Map.entry(BudgetLines.CUSTODY_GAIN, "Own paper gain"));
+
+    /** What a line is drawn as. */
+    private static String shown(String name) { return SHORT.getOrDefault(name, name); }
+
+    /** What a node says under the pointer: the whole name where it is drawn short, then what else there is to say. */
+    private static String said(String name, String more) {
+        if (shown(name).equals(name)) return more;
+        return more == null ? name : name + " · " + more;
+    }
+
     /** The tones the lines take in turn, in and out. */
     private static final String[] IN_TONES = {"MONEY", "MONEY_LIGHT", "MONEY_DARK"};
     private static final String[] OUT_TONES = {"MONEY_OUT", "MONEY_OUT_LIGHT", "MONEY_OUT_DARK"};
@@ -47,20 +94,20 @@ public final class GovernmentFlow {
         int in = 0, out = 0;
         for (BudgetLines.Line l : BudgetLines.revenue(na)) {
             if (l.amount() > 0) {
-                b.node(IN + l.name(), l.name(), 0, IN_TONES[in++ % IN_TONES.length], Sankey.Icon.COIN, REVENUE_DOOR, false,
-                        l.tax() ? "a tax" : "not a tax");
+                b.node(IN + l.name(), shown(l.name()), 0, IN_TONES[in++ % IN_TONES.length], Sankey.Icon.COIN, door(REVENUE_DOOR, l.name()), false,
+                        said(l.name(), l.tax() ? "a tax" : "not a tax"));
                 b.flow(IN + l.name(), TAKEN, l.amount());
             } else if (l.amount() < 0) {
-                b.node(OUT + l.name(), l.name() + ", refunded", 2, OUT_TONES[out++ % OUT_TONES.length], Sankey.Icon.COIN, REVENUE_DOOR, false, null);
+                b.node(OUT + l.name(), shown(l.name()) + ", refunded", 2, OUT_TONES[out++ % OUT_TONES.length], Sankey.Icon.COIN, door(REVENUE_DOOR, l.name()), false, said(l.name(), null));
                 b.flow(TAKEN, OUT + l.name(), -l.amount());
             }
         }
         for (BudgetLines.Line l : BudgetLines.spending(na)) {
             if (l.amount() > 0) {
-                b.node(OUT + l.name(), l.name(), 2, OUT_TONES[out++ % OUT_TONES.length], Sankey.Icon.COIN, SPENDING_DOOR, false, null);
+                b.node(OUT + l.name(), shown(l.name()), 2, OUT_TONES[out++ % OUT_TONES.length], Sankey.Icon.COIN, door(SPENDING_DOOR, l.name()), false, said(l.name(), null));
                 b.flow(TAKEN, OUT + l.name(), l.amount());
             } else if (l.amount() < 0) {
-                b.node(IN + l.name(), l.name() + ", returned", 0, IN_TONES[in++ % IN_TONES.length], Sankey.Icon.COIN, SPENDING_DOOR, false, null);
+                b.node(IN + l.name(), shown(l.name()) + ", returned", 0, IN_TONES[in++ % IN_TONES.length], Sankey.Icon.COIN, door(SPENDING_DOOR, l.name()), false, said(l.name(), null));
                 b.flow(IN + l.name(), TAKEN, -l.amount());
             }
         }
@@ -69,23 +116,23 @@ public final class GovernmentFlow {
         List<BudgetLines.Line> gains = BudgetLines.gains(na);
         boolean alone = na.getTotalRevenue() - na.getTotalExpenses() >= 0;
         for (BudgetLines.Line g : gains) alone &= g.amount() >= 0;
-        Sankey.Node surplus = new Sankey.Node(SURPLUS, SURPLUS, 2, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "what the month kept");
-        Sankey.Node deficit = new Sankey.Node(DEFICIT, DEFICIT, 0, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "borrowed, or paid from the treasury");
+        Sankey.Node surplus = new Sankey.Node(SURPLUS, "Surplus", 2, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "what the month kept");
+        Sankey.Node deficit = new Sankey.Node(DEFICIT, "Deficit", 0, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "borrowed, or paid from the treasury");
         if (alone) {
             b.close(TAKEN, deficit, surplus);
             for (BudgetLines.Line g : gains) {
                 if (!(g.amount() > 0)) continue;
                 b.node(surplus);
-                b.node(GAIN + g.name(), g.name(), 1, "ORE", Sankey.Icon.COIN, null, false, "no cash: booked, paid by nobody");
+                b.node(GAIN + g.name(), shown(g.name()), 1, "ORE", Sankey.Icon.COIN, null, false, said(g.name(), "no cash: booked, paid by nobody"));
                 b.flow(GAIN + g.name(), SURPLUS, g.amount());
             }
         } else {
             for (BudgetLines.Line g : gains) {
                 if (g.amount() > 0) {
-                    b.node(GAIN + g.name(), g.name(), 0, "ORE", Sankey.Icon.COIN, null, false, "no cash: booked, paid by nobody");
+                    b.node(GAIN + g.name(), shown(g.name()), 0, "ORE", Sankey.Icon.COIN, null, false, said(g.name(), "no cash: booked, paid by nobody"));
                     b.flow(GAIN + g.name(), TAKEN, g.amount());
                 } else if (g.amount() < 0) {
-                    b.node(GAIN + g.name(), g.name(), 2, "ORE", Sankey.Icon.COIN, null, false, "no cash: booked, paid by nobody");
+                    b.node(GAIN + g.name(), shown(g.name()), 2, "ORE", Sankey.Icon.COIN, null, false, said(g.name(), "no cash: booked, paid by nobody"));
                     b.flow(TAKEN, GAIN + g.name(), -g.amount());
                 }
             }
