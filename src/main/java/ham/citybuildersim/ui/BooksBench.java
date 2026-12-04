@@ -294,6 +294,35 @@ public final class BooksBench {
     /** ...and as the Sectors page writes it. */
     public static String sectorMoney(double v) { return SectorScreen.m(v); }
 
+    /** A building's second line on Investors: what it adds and what its investors reckon, as the page says it. */
+    public String addsWords(ham.citybuildersim.BuildingsTemplate t, ham.citybuildersim.BuildCard.Investors inv) throws Exception {
+        return FollowBench.fx(() -> ui.sectorScreen.addsWords(t, inv));
+    }
+
+    /** The words of a building's first failed gate, as Build says them and Investors' row repeats them. */
+    public String gateWords(ham.citybuildersim.BuildCard.Gate gate) throws Exception {
+        return FollowBench.fx(() -> ui.buildScreen.gateWords(gate));
+    }
+
+    /** A share's figure in words by its kind ("$", "x", "%", "n", "M"), as the investor report and the page's four figures say it. */
+    public static String shareWords(double v, String kind) { return SectorScreen.shareWords(v, kind); }
+
+    /** A share's price as the ladder and the report write it. */
+    public static String unitPrice(double thousands) { return Money.unitPrice(thousands); }
+
+    /** The words under the ladder: what the share returns, yields and had bought back. */
+    public static String returnsWords(double expectedReturn, double yield, double boughtBack) { return SectorScreen.returnsWords(expectedReturn, yield, boughtBack); }
+
+    /** The ladder's marks as the screen drew them (name and price, NaN where the book has none), in the order it draws them; empty with none on the page. */
+    public List<String> ladderMarks() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            Node n = find(sheet(), "sector.ladder");
+            if (n instanceof SectorScreen.ShareLadder l) for (SectorScreen.ShareLadder.Mark m : l.marks()) out.add(m.name() + "=" + m.at());
+            return out;
+        });
+    }
+
     /** Revenue's lines or Spending's as the page lists them, whole: a name and what it came to. */
     public java.util.Map<String, Double> lines(String page) {
         var na = g.getEconomyManager().getNationalAccounts();

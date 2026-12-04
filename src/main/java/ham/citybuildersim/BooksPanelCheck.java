@@ -40,6 +40,9 @@ import java.util.regex.Pattern;
  *      Investors alone; the head says its family, the group "as on Build" and the Build door; four figures - KEPT, MARGIN, CASH in days,
  *      OWES with the rate - in the model's words; The month has the six gates as tiles, the binding one lit, and a row for each building
  *      the business owns; what it owns its total assets, and no pill with nothing in it - with a plant and without one.
+ *      Investors (S5c): the word at its head with its Construction door, a row for each building with its gate in both forms, four figures
+ *      for shareholders the record's (SectorBooks.shareFigures()), the share as a ladder of five marks the register's and the exchange's,
+ *      who holds it as a key that comes to the whole, and Order book opening the rows and the history in place.
  *   6. IT FITS: in the panel nothing past the page or its card, no words cut, no words over words, on every page of the
  *      two tabs, every business's, its statements' and Freight's divisions', folded and with every fold open.
  *   7. ...and WIDE, where the audit found them: Investors with a piece to fit (the pill was over VALUE ADDED), and Cash &
@@ -100,6 +103,7 @@ public class BooksPanelCheck {
             theTone();
             gdp();
             oneBusiness();
+            investors();
             itFits();
             wide();
             aDraw();
@@ -964,6 +968,206 @@ public class BooksPanelCheck {
         b.sector(sector.key(), "Operations", false);
         b.click("sector.building");
         check("a row of ITS BUILDINGS opens Build", !b.showing().startsWith("showSectorMenu"), b.showing());
+    }
+
+    /* ============================== 5. Investors (S5c) ============================== */
+
+    /**
+     * Investors, in the panel and wide, for every business with a month on its books: the word at the page's head with its Construction door, a row
+     * for each of BuildCard.sectorBuildings() with its gate in both forms, the four figures the record's (which is the raw getters' arithmetic),
+     * the ladder's marks the register's and the exchange's, and who holds it as a key that comes to the whole. A business with no share counted
+     * (the young town's: a company not listed, or none that has traded) draws neither the four figures nor the ladder, and says so.
+     */
+    static void investors() throws Exception {
+        if (!runs(5)) return;
+        out.println("--- 5. Investors: the word at its head, the buildings with their gates in both forms, the four figures the record's, the ladder's marks the getters' ---");
+        Exchange market = g.getExchange();
+        Equity register = g.getEquity();
+        BuildingManager bm = g.getBuildingManager();
+        String record = "", head = "", rows = "", figs = "", ladder = "", held = "", twice = "", gone = "", fits = "";
+        int pages = 0, listed = 0, five = 0, fewer = 0, none = 0, builds = 0;
+        Sector folded = null;
+        // ...a book with a bid, an ask and a trade at once, which this town's has not: the first empty book is given a trade and an order a side, taken off again after.
+        OrderBook.Clearing anyone = new OrderBook.Clearing() {
+            @Override public double capacity(String who, OrderBook.Side side, double price) { return Double.MAX_VALUE; }
+            @Override public void settle(String buyer, String seller, double quantity, double price) { }
+        };
+        Sector laddered = null;
+        OrderBook rung = null;
+        for (Sector s : g.getSectors().all()) {
+            int c = Equity.indexOf(s.key());
+            if (laddered != null || c < 0 || register.getShares(c) <= 0 || g.getSectorBooks().get(s).isEmpty()) continue;
+            OrderBook book = market.bookOf(c);
+            double at = market.fair(c);
+            if (!book.bids().isEmpty() || !book.asks().isEmpty() || !(at > 0)) continue;
+            final Sector chosen = s;
+            FollowBench.fx(() -> {
+                book.submit("a seller", OrderBook.Side.SELL, at, 1, g.getMonth(), anyone);
+                book.submit("a buyer", OrderBook.Side.BUY, at, 1, g.getMonth(), anyone);
+                book.submit("fixture bid", OrderBook.Side.BUY, at * .97, 1, g.getMonth(), anyone);
+                book.submit("fixture ask", OrderBook.Side.SELL, at * 1.03, 1, g.getMonth(), anyone);
+                return chosen;
+            });
+            laddered = s;
+            rung = book;
+        }
+        for (Sector s : g.getSectors().all()) {
+            SectorBooks.SectorMonth now = g.getSectorBooks().get(s);
+            if (now.isEmpty()) continue;
+            int company = Equity.indexOf(s.key());
+            SectorBooks.Shares sh = g.getSectorBooks().shares(s.key());
+            SectorBooks.ShareFigures f = SectorBooks.shareFigures(sh, now);
+            boolean shares = f != null && company >= 0;
+            boolean ladders = company >= 0 && register.getShares(company) > 0;
+            // ...the record against the raw getters' own arithmetic.
+            if (f != null) {
+                double eps = now.netIncome() / sh.shares(), book = now.equity() / sh.shares();
+                boolean same = f.shares() == sh.shares() && f.price() == sh.price() && f.fair() == sh.fair() && near(f.earnings(), eps) && near(f.dividend(), sh.dividend() / sh.shares())
+                        && near(f.book(), book) && near(f.marketValue(), sh.outstanding() * sh.price())
+                        && near(f.payout(), now.netIncome() > 0 ? now.dividendsPaid() / now.netIncome() : Double.NaN)
+                        && near(f.priceToEarnings(), eps > 0 ? sh.price() / (eps * 12) : Double.NaN) && near(f.priceToBook(), book > 0 ? sh.price() / book : Double.NaN)
+                        && near(f.yield(), sh.price() > 0 ? sh.dividendYear() / sh.price() : Double.NaN);
+                if (!same) record += " " + s.key() + " " + f;
+            }
+            if (!shares) none++;
+            else listed++;
+            List<BuildCard.Investors> weighed = BuildCard.sectorBuildings(g, s);
+            List<BuildingsTemplate> mine = new ArrayList<>();
+            List<BuildCard.Investors> shown = new ArrayList<>();
+            for (BuildCard.Investors inv : weighed) {
+                for (BuildingsTemplate t : bm.getTemplates()) if (t.getName().equals(inv.building())) { mine.add(t); shown.add(inv); break; }
+            }
+            for (boolean wide : new boolean[] {false, true}) {
+                b.sector(s.key(), "Investors", false);
+                if (wide) b.wide();
+                pages++;
+                String form = " " + s.key() + (wide ? " wide" : " panel");
+                List<String> words = b.words();
+                // The word first, with its door, then the buildings, then the four figures, then the share.
+                String said = b.at("sectors.investors");
+                String first = said == null ? null : said.split(" \\| ")[0];
+                int word = first == null ? -1 : words.indexOf(first);
+                int buildingsAt = indexStarting(words, "ITS BUILDINGS, AND THE FIRST GATE EACH MEETS"), figuresAt = indexStarting(words, "EARNINGS A SHARE"),
+                        shareAt = indexStarting(words, "ITS SHARE");
+                boolean door = said != null && said.contains("Construction") && b.at("sector.construction") != null;
+                boolean ordered = word >= 0 && word < buildingsAt && (!shares || buildingsAt < figuresAt && figuresAt < shareAt) && (shares || figuresAt < 0)
+                        && (ladders ? buildingsAt < shareAt : shareAt < 0);
+                if (!door || !ordered) head += form + " word " + word + " door " + door + " buildings " + buildingsAt + " figures " + figuresAt + " share " + shareAt;
+                if (words.stream().anyMatch(w -> w.equals("ITS OWNERS") || w.equals("FOR ITS SHAREHOLDERS")) || words.stream().filter(w -> w.startsWith("ITS SHARE")).count() > (ladders ? 1 : 0)) {
+                    twice += form;
+                }
+                // A row for each building, its gate in the words of the build card, in both forms.
+                List<String> got = b.all("sector.invest.row"), gates = b.all("sector.invest.gate");
+                builds += shown.size();
+                if (got.size() != shown.size() || gates.size() != shown.size()) rows += form + " " + got.size() + " rows and " + gates.size() + " gates for " + shown.size();
+                else {
+                    for (int i = 0; i < shown.size(); i++) {
+                        BuildCard.Investors inv = shown.get(i);
+                        BuildingsTemplate t = mine.get(i);
+                        String gate = inv.own() == null ? "every gate" : b.gateWords(inv.own());
+                        String row = got.get(i);
+                        if (!row.contains(t.getName()) || !row.contains(gate) || !row.contains(b.addsWords(t, inv)) || !row.contains(BooksBench.buildingCount(bm.getQuantity(t.getId()), inv.onSite()))
+                                || !gates.get(i).contains(gate)) {
+                            rows += form + " " + t.getName() + " [" + gate + "] in " + row;
+                        }
+                    }
+                }
+                // The four figures, the record's in the screen's words.
+                String strip = b.at("sector.shares.figures");
+                if (shares) {
+                    List<String> want = List.of("EARNINGS A SHARE", BooksBench.shareWords(f.earnings(), "$"), "DIVIDEND A SHARE", BooksBench.shareWords(f.dividend(), "$"),
+                            "the month; " + BooksBench.sectorMoney(sh.dividend()) + " in all", "PRICE, EARNINGS", BooksBench.shareWords(f.priceToEarnings(), "x"),
+                            "PRICE, BOOK", BooksBench.shareWords(f.priceToBook(), "x"), "book " + BooksBench.shareWords(f.book(), "$") + " a share");
+                    String lost = "";
+                    if (strip == null) lost = " none drawn";
+                    else for (String w : want) if (!strip.contains(w)) lost += " \"" + w + "\"";
+                    if (!lost.isEmpty()) figs += form + ":" + lost + " in " + strip;
+                } else if (strip != null) figs += form + " drawn for a share not counted: " + strip;
+                // The ladder: the five marks, each with the getter's figure; a mark the book has not is not drawn.
+                String rungs = b.at("sector.ladder");
+                if (ladders) {
+                    double price = market.price(company);
+                    double[] at = { market.bestBid(company) > 0 ? market.bestBid(company) : Double.NaN, market.bestAsk(company) > 0 ? market.bestAsk(company) : Double.NaN, price,
+                            market.hasTraded(company) ? market.bookOf(company).lastPrice() : Double.NaN, market.fair(company) };
+                    String[] name = { "bid", "ask", "quote", "last", "fair value" };
+                    List<String> marks = b.ladderMarks();
+                    String lost = marks.size() == 5 ? "" : " " + marks.size() + " marks";
+                    int drawn = 0;
+                    for (int i = 0; rungs != null && i < 5; i++) {
+                        boolean on = Double.isFinite(at[i]);
+                        boolean says = rungs.contains(name[i] + " " + BooksBench.unitPrice(at[i]));
+                        if (on) drawn++;
+                        if (on != says) lost += " " + name[i] + (on ? " missing" : " drawn for none");
+                        if (marks.size() == 5 && !marks.get(i).equals(name[i] + "=" + at[i])) lost += " mark " + marks.get(i);
+                    }
+                    if (rungs == null) lost += " no ladder";
+                    String returns = b.at("sector.share.returns");
+                    String wantReturns = BooksBench.returnsWords(market.expectedReturn(company, price), market.yieldAt(register, company, price), register.boughtBackShare(company));
+                    if (!wantReturns.equals(returns)) lost += " returns " + returns + " for " + wantReturns;
+                    if (!wide) { if (drawn == 5) five++; else fewer++; }
+                    if (!lost.isEmpty()) ladder += form + ":" + lost + " in " + rungs;
+                    // ...who holds it, as one bar's key that comes to the whole.
+                    String key = b.at("sector.share.held");
+                    double sum = 0;
+                    int parts = 0;
+                    if (key != null) {
+                        java.util.regex.Matcher m = Pattern.compile("(\\d+(?:\\.\\d+)?)%").matcher(key);
+                        while (m.find()) { sum += Double.parseDouble(m.group(1)); parts++; }
+                    }
+                    if (parts != 3 || Math.abs(sum - 100) > 1.5 || key == null || !key.contains("households") || !key.contains("abroad") || !key.contains("desk")) held += form + " " + parts + " parts " + sum + " in " + key;
+                    if (folded == null && wide == false) folded = s;
+                } else if (rungs != null || b.at("sector.share.held") != null) gone += form + " ladder drawn with no shares";
+                // ...the page with a bid, an ask and a trade on it fits, folded and with its folds open: nothing past the page, no words over words.
+                if (s == laddered) {
+                    List<String> shut = b.faults();
+                    b.openFolds(FOLDS);
+                    List<String> open = b.faults();
+                    if (b.words().stream().anyMatch(w -> w.contains("Order book ▾"))) b.press("Order book");
+                    if (!shut.isEmpty() || !open.isEmpty()) fits += form + " " + shut.subList(0, Math.min(FAULTS_SHOWN, shut.size())) + " open " + open.subList(0, Math.min(FAULTS_SHOWN, open.size()));
+                }
+                if (wide) b.panel();
+            }
+        }
+        final OrderBook given = rung;
+        if (given != null) FollowBench.fx(() -> { given.withdraw("fixture bid"); given.withdraw("fixture ask"); return null; });
+        check("fixture: businesses with a month on their books (" + pages / 2 + "), their shares counted for " + listed + " and not for " + none, pages > 0);
+        check("fixture: a share whose book has a bid, an ask and a trade at once draws all five marks (" + (laddered == null ? "no empty book to give them" : laddered.key()) + ")",
+                laddered == null || five > 0, five + " with all five");
+        check("the record is the raw getters' arithmetic: earnings, dividend, payout, book, price to earnings, price to book, yield, market value (" + listed + ")", record.isEmpty(), record);
+        check("the investors' word is the page's head with its Construction door, then the buildings, the four figures, the share (" + pages + ")", head.isEmpty(), head);
+        check("a row for each building the investors weigh (" + builds + "), its name, how many stand, what it adds and its gate in the build card's words, in both forms", rows.isEmpty(), rows);
+        check("the four figures are the record's, in the words the screen says them in; a share not counted draws none (" + listed + " of " + (listed + none) + ")", figs.isEmpty(), figs);
+        check("the ladder has its five marks, each the register's and the exchange's own figure, and the return, yield and buy-back line (" + five + " with all five, " + fewer + " with fewer)", ladder.isEmpty(), ladder);
+        check("who holds it is one key of three parts that comes to the whole", held.isEmpty(), held);
+        check("the page with all five marks on its ladder fits in the panel and wide, folded and with its folds open", fits.isEmpty(), fits);
+        check("its owners' card and the old shareholders' card are not drawn a second time; no ladder without shares", twice.isEmpty() && gone.isEmpty(), twice + gone);
+        out.println("  (this fixture: " + five + " ladders with all five marks, " + fewer + " with a mark the book has not: the young town's books rest no orders, so the one it was given is " + (laddered == null ? "none" : laddered.key()) + ")");
+        if (folded == null) return;
+        // The fold: Order book opens the order book's rows and the share's history in place, in both forms, and closes again.
+        String fold = "";
+        for (boolean wide : new boolean[] {false, true}) {
+            b.sector(folded.key(), "Investors", false);
+            if (wide) b.wide();
+            boolean opened = b.press("Order book");
+            List<String> words = b.words();
+            boolean book = words.stream().anyMatch(w -> w.contains("bid, best first") || w.contains("nobody is bidding")) && words.stream().anyMatch(w -> w.contains("ask, best first") || w.contains("nobody is selling"))
+                    && words.stream().anyMatch(w -> w.equals("QUOTE")) && words.stream().anyMatch(w -> w.contains("Order book ▾"));
+            boolean closed = b.press("Order book") && b.words().stream().noneMatch(w -> w.equals("QUOTE") || w.contains("best first"));
+            if (!opened || !book || !closed) fold += " " + folded.key() + (wide ? " wide " : " panel ") + opened + " " + book + " " + closed;
+            if (wide) b.panel();
+        }
+        check("Order book opens the strip of figures, the order book and the history in place, and closes again (" + folded.key() + ")", fold.isEmpty(), fold);
+        b.sector(folded.key(), "Investors", false);
+        check("the Construction door opens Build's construction page", b.press("Construction") && b.showing().startsWith("showConstruction"), b.showing());
+    }
+
+    /** Two figures are the same to rounding, or both nothing (NaN). */
+    static boolean near(double a, double c) { return Double.isNaN(a) ? Double.isNaN(c) : Math.abs(a - c) <= SAME * (1 + Math.abs(c)); }
+
+    /** The first line of words that starts so, or -1. */
+    static int indexStarting(List<String> words, String start) {
+        for (int i = 0; i < words.size(); i++) if (words.get(i).startsWith(start)) return i;
+        return -1;
     }
 
     /** The least of a plant's gates other than the roads' (the road is the fourth of the six); 0 for a business with no plant standing, and for the landlords, whose ring is their homes let. */
