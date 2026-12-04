@@ -1066,6 +1066,19 @@ public final class ChartModel {
         /** Whether a group of the picker is open; `otherwise` for one the player has not touched. */
         public boolean groupOpen(String group, boolean otherwise) { return groupsOpen.getOrDefault(group, otherwise); }
         public void openGroup(String group, boolean open) { groupsOpen.put(group, open); }
+
+        /*
+         * KFS1: the own-pane rule's memory, here and not on the chart's node. A line it put in a pane of its own
+         * rejoins an axis only at OWN_PANE_REJOIN; held on the node, a chart made new for the key (the page built new,
+         * the screen come back to) started with none and joined a line between the third and OWN_PANE_REJOIN that the
+         * chart the player left held apart: HCT1's city drew the debt card's and the forces card's chips "own" kept and
+         * "left" built new. Held here, the chart made new lays its panes as the chart the player left; a small chart
+         * and its full-size twin each keep their own (a big chart lays without the lines the legend hides).
+         */
+        private final java.util.Set<String> apart = new java.util.HashSet<>(), apartMain = new java.util.HashSet<>();
+
+        /** The lines the own-pane rule last put in a pane of their own on this key's small chart, or (`main`) its big one (City History's, a full-size twin), by key. */
+        public java.util.Set<String> apart(boolean main) { return main ? apartMain : apart; }
     }
 
     /** Every chart's setup this session, by its key. */
@@ -1082,10 +1095,15 @@ public final class ChartModel {
     /**
      * Another city opened (HistoryScreen.leaveCity()): every chart's window back on its range, as City
      * History's own is - a window typed for one city's years means nothing in another's. The lines, the
-     * panes, the index and the picker stay: they are the player's, for the session.
+     * panes, the index and the picker stay: they are the player's, for the session. The own-pane rule's memory
+     * goes (KFS1): it was laid on the other city's months, so the new city's charts lay as at the session's start.
      */
     public static void windowsBackOnRange() {
-        for (Setup s : SESSION.values()) s.window().reset();
+        for (Setup s : SESSION.values()) {
+            s.window().reset();
+            s.apart(false).clear();
+            s.apart(true).clear();
+        }
     }
 
     /** A fresh window: no data yet; the first setData() opens it on DEFAULT_RANGE. */

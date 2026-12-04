@@ -27,7 +27,8 @@ import java.util.Locale;
  *      drawn at MIN_PX and counted by hairline(); the labels of a column stand apart and inside the height.
  *
  *   3. EVERY WIDTH SUMS TO THE FIGURES IT SPLITS, within a cent, on the playtest's young town month by month, on its city
- *      of millions, and on a month with a deficit: the river's sold abroad is getExports(), bought abroad tradeImports(), its
+ *      of millions, and on a month with a deficit and one with a surplus, each caused by the policy rate under the world's and
+ *      over it (KFS1): the river's sold abroad is getExports(), bought abroad tradeImports(), its
  *      closing band |balance()|, and THE MONTH foots; every sector's Operations has its inputs sum to inputsMoney(), its
  *      outputs to revenueMoney(), each band its row's moneyHome or moneyAbroad, and the plant foots; refused() and foot()
  *      are empty for every Sankey drawn, at the panel's width and Wide's.
@@ -274,7 +275,7 @@ public class SankeyCheck {
     static Game city;
 
     static void cities() throws Exception {
-        out.println("--- 3. every width sums to the figures it splits, on both cities and on a month with a deficit ---");
+        out.println("--- 3. every width sums to the figures it splits, on both cities and on months with a deficit and a surplus ---");
         GameFiles files = GameFiles.scratch("sankeycheck");
         PrintStream real = System.out;
         System.setOut(QUIET);
@@ -286,9 +287,25 @@ public class SankeyCheck {
         }
         city = g;
         Tally young = new Tally();
-        int deficits = 0, surpluses = 0;
+        int deficits = 0, surpluses = 0, deficitsUnder = 0, surplusesOver = 0;
         int start = g.getMonth();
+        /*
+         * KFS1: each sign caused, through the policy rate a player sets. The town's own months were all deficits on HCT1's
+         * city (6 and 0), the surplus left to chance. The first half the rate sits at its floor, under the world's: savers
+         * send theirs abroad and nothing is drawn in, a deficit. The second it pays over the world by CapitalFlows.MAX_SPREAD:
+         * hot money arrives (LongPlaytest's "a city paying over the world"), a surplus. The rate goes back after.
+         */
+        DebtManager dm = g.getDebtManager();
+        double rateBefore = dm.getPolicyRate();
+        dm.setPolicyRate(DebtManager.MIN_POLICY_RATE);
+        boolean over = false;
+        double arrivedBefore = Double.NaN;
         while (g.getMonth() < start + MONTHS) {
+            if (!over && g.getMonth() >= start + MONTHS / 2) {
+                over = true;
+                arrivedBefore = g.getCapitalFlows().getLifetimeArrived();
+                dm.setPolicyRate(Math.min(DebtManager.MAX_POLICY_RATE, dm.worldRate() + dm.countryPremium() + CapitalFlows.MAX_SPREAD));
+            }
             System.setOut(QUIET);
             try {
                 LongPlaytest.probePlay(g, g.getMonth() + 1);
@@ -298,15 +315,22 @@ public class SankeyCheck {
             double balance = g.getForeignAccounts().balance();
             if (balance < -CENT) deficits++;
             if (balance > CENT) surpluses++;
+            if (balance < -CENT && !over) deficitsUnder++;
+            if (balance > CENT && over) surplusesOver++;
             river(g, young);
             operations(g, young);
         }
+        double arrived = g.getCapitalFlows().getLifetimeArrived() - arrivedBefore;
+        dm.setPolicyRate(rateBefore);
         out.printf("the playtest's young town, months %d to %d: %d months with a deficit, %d with a surplus, %d Sankeys%n",
                 start + 1, g.getMonth(), deficits, surpluses, young.sankeys);
         young.report("the young town, every month");
 
         check("the young town ran months with a deficit and months with a surplus, each its side's closing band (" + deficits + " and "
                 + surpluses + ")", deficits > 0 && surpluses > 0);
+        check("...the deficit caused: a month with one while its rate sat under the world's (" + deficitsUnder + ")", deficitsUnder > 0);
+        check(String.format("...the surplus caused: paying over the world drew hot money in ($%,.0fk) and a month closed in surplus (%d)",
+                arrived * 1000, surplusesOver), arrived > 0 && surplusesOver > 0);
 
         // The city of millions (MoneyPagesCheck's): every stack MoneyPagesCheck.TIMES as many, and a month.
         System.setOut(QUIET);
