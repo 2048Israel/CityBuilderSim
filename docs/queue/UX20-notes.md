@@ -696,6 +696,7 @@ home fuel and the bays it charged and did not print; nothing in the month reads 
 
 ## Checks
 
+- DrawnEdgeCheck (UXE1's, 0.9.277) green after its merge (0d14a3ddf).
 - KeptCheck on the gate box at 1e042a477: all OK (section 59's hub "(0 differ)"). Before the hub's mend, the box's one
   red was section 59 (below); main's KeptCheck on the box at 30f6d8a1c is all OK (the control).
 - On the laptop, KeptCheck's "the kept page and the new page are the same picture at 3 months, to SHADE_LEVELS" is red at
