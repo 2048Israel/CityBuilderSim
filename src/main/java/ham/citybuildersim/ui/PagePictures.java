@@ -113,9 +113,10 @@ public final class PagePictures {
                 else if (!c.equals("Overview")) ui.buildScreen.openCategory(c);
             }));
         }
-        for (String t : new String[] {"Sites", "Timeline", "Demolish"}) {
-            out.add(new Page("construction-" + slug(t), () -> { ui.pressRail("build"); ui.constructionScreen.showTab(t); }));
-        }
+        // (UX23) Construction is one page in the panel (020), wide (021), and its Pull down (022): Sites and Timeline are the one list, Demolish is Pull down.
+        out.add(new Page("construction", () -> { ui.pressRail("build"); ui.constructionScreen.showTab(ConstructionScreen.LIST); }));
+        out.add(new Page("construction-wide", () -> { ui.pressRail("build"); ui.constructionScreen.showTab(ConstructionScreen.LIST); ui.frame.widen(true); }));
+        out.add(new Page("construction-pull-down", () -> { ui.pressRail("build"); ui.constructionScreen.showTab(ConstructionScreen.PULL_DOWN); }));
         // (UX16) Build's funding page for a run the town is short for, at the default terms, and with the bond's dropdown unfolded on the bond at 10 years and the bill moved to 12 months.
         out.add(new Page("build-funding", () -> buildFunding(ui, g, GapFunding.defaultTerm(GapFunding.Way.BILL), GapFunding.defaultTerm(GapFunding.Way.BOND), null)));
         out.add(new Page("build-funding-term", () -> buildFunding(ui, g, 12, 10, GapFunding.Way.BOND)));

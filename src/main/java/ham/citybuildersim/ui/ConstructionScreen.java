@@ -2,6 +2,7 @@ package ham.citybuildersim.ui;
 
 import ham.citybuildersim.*;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -20,11 +21,10 @@ import static ham.citybuildersim.ui.Money.*;
 import static ham.citybuildersim.ui.Pieces.*;
 
 /**
- * The construction page (0.7.22): the builders' gauge, every site with its
- * order, its crews, its time and its money and the player's hand on it -
- * priority, rush, cancel, restart - a timeline of when each finishes, and
- * the Demolish tab, where the city's buildings come down and a business's
- * or a landlord's are bought out first.
+ * The construction page (0.7.22; one page in the panel since UX23): the builders in four figures, the queue on a
+ * gauge of its own, every site once in one list with its order, its crews, its finish on a time line the sites
+ * share and its money, and the player's hand on it - priority, rush, foreign crews, cancel, restart - and Pull
+ * down, where the city's buildings come down and a business's or a landlord's are bought out first.
  *
  * WHY. Jerus, on the play-through of 0.7.19: "whats getting built and all,
  * and what you already are building, and like not just a blue loading
@@ -46,7 +46,10 @@ import static ham.citybuildersim.ui.Pieces.*;
  * beside it at the same priority
  * (BuildingManager, THE BUILDERS' OWN DEPOTS FIRST): the plan's line says
  * that instead, and a depot of the city's own heads its order with the
- * death care.
+ * death care. UX23 (mockup 10): the page went into the panel; Sites and Timeline, which drew
+ * the same sites twice, are one list with each site's finish a bar on one time line; Demolish is
+ * Pull down, a level of its own that the head opens (the map card's Pull down is a later slice's).
+ * The old names still land: "Timeline" on the list, "Demolish" on Pull down (homeOf()).
  *
  * Reached from the right panel's "Open" and from Build's head; a build
  * card's "N on site", or a site's name on the right panel, opens it at that
@@ -58,39 +61,55 @@ final class ConstructionScreen {
     /** The screen's name, for clearMenu() and the rail (the Build tab owns it). */
     static final String SCREEN = "showConstruction";
 
+    /** The page's two levels (UX23): the list of sites, which is the page, and Pull down; the old tab names are homeOf()'s. */
+    static final String LIST = "Sites", PULL_DOWN = "Pull down";
+
+    /** Where a name of the page's old tabs lands (UX23): Demolish on Pull down, and Timeline, Sites and any other on the list. */
+    static String homeOf(String tab) {
+        return "Demolish".equals(tab) || PULL_DOWN.equals(tab) ? PULL_DOWN : LIST;
+    }
+
+    /** What the page's nodes carry for a bench to read them by (Node.getProperties()): a row's site and its group, a group's head, a payer's tag, a finish bar's months, a mark's months. */
+    static final String ROW = "construction.row", GROUP = "construction.group", HEAD = "construction.head", TAG = "construction.tag",
+            FINISH = "construction.finish", AXIS = "construction.axis", MARK = "construction.mark", MARK_MONTHS = "construction.mark.months",
+            BAR = "construction.bar", NAME = "construction.name";
+
     private final UserInterface ui;
 
     ConstructionScreen(UserInterface ui) { this.ui = ui; }
 
-    /** The open tab - Sites, Timeline or Demolish - kept for the session. */
-    String tab = "Sites";
+    /** The open level - Sites (the list) or Pull down - kept for the session; the old names Timeline and Demolish are read as homeOf() reads them. */
+    String tab = LIST;
 
     /** The site the page was opened at from a build card or the right panel's site name, drawn raised until another tab is opened. */
     String focus;
 
-    /* The Demolish tab's staging: what is picked - a template's name, or a shell's - and how many. */
+    /* Pull down's staging: what is picked - a template's name, or a shell's - and how many. */
     String pick;
     boolean pickShell;
     long count = 1;
     String filter = "";
 
-    /** The page, on the tab it was left on. */
-    void show() { draw(); }
+    /** The page, on the level it was left on. */
+    void show() {
+        tab = homeOf(tab);
+        draw();
+    }
 
     /** ...at one site, from a build card's "N on site" or a site's name on the right panel. */
     void showSite(String key) {
         focus = key;
-        tab = "Sites";
+        tab = LIST;
         draw();
     }
 
     void showTab(String which) {
-        tab = which;
+        tab = homeOf(which);
         focus = null;
         draw();
     }
 
-    /** The Construction tab's kept nodes (Kept; study UP4, KP3): the page is drawn over them on each redraw, each tab in a scope of its own. */
+    /** The Construction tab's kept nodes (Kept; study UP4, KP3): the page is drawn over them on each redraw, each level in a scope of its own. */
     final Kept.Pool pool = new Kept.Pool();
 
     /** A new city or a load: nothing of the last city's page is kept. */
@@ -116,10 +135,12 @@ final class ConstructionScreen {
 
     /**
      * The page itself, put in the window through setPage(): what keepMenu runs as a kept draw from the pool, and what
-     * KeptBench runs kept and built new for KeptCheck, on the tab the screen is on (Sites, Timeline or Demolish).
-     * Each tab is a scope of its own, so nothing of one is handed to another; a site's row is a scope keyed by the site.
+     * KeptBench runs kept and built new for KeptCheck, on the level the screen is on (the list or Pull down; an old
+     * tab's name is read as homeOf() says). Each level is a scope of its own, so nothing of one is handed to another;
+     * a site's row is a scope keyed by the site. The same page is drawn in the panel and, with the path line's Wide, wide.
      */
     void drawPage() {
+        tab = homeOf(tab);
         Kept.scope(SCREEN, () -> {
             VBox page = Kept.column(Palette.GAP_LOOSE);
             page.setAlignment(Pos.TOP_LEFT);
@@ -129,114 +150,56 @@ final class ConstructionScreen {
                 page.maxWidthProperty().bind(ui.menuScroller.widthProperty().subtract(24));
                 page.prefWidthProperty().bind(ui.menuScroller.widthProperty().subtract(24));
             }
-            page.getChildren().add(Kept.scope("head", () -> head()));
             page.getChildren().addAll(Kept.scope(tab, () -> {
-                switch (tab) {
-                    case "Timeline":
-                        return List.<Node>of(Kept.scope("gauge", this::gauge), Kept.scope("timeline", this::timeline));
-                    case "Demolish":
-                        return List.<Node>of(Kept.scope("demolish", this::demolish));
-                    default:
-                        return List.<Node>of(Kept.scope("gauge", this::gauge), Kept.scope("sites", this::sites));
-                }
+                if (PULL_DOWN.equals(tab)) return List.<Node>of(Kept.scope("pull down", this::pullDown));
+                return List.<Node>of(Kept.scope("builders", this::builders), Kept.scope("queue", this::queue), Kept.scope("sites", this::sites));
             }));
             ui.setPage(page);
         });
     }
 
     /* =====================================================================
-       THE HEAD: the title with the building area's swatch, the three tabs,
-       and the way back to Build.
+       THE BUILDERS: what they do a month, everything owed on site, the
+       queue that makes in months, and what a point costs - four figures
+       (UX23); the queue is drawn on its own gauge below.
        ===================================================================== */
 
-    private HBox head() {
-        Label title = ui.pageTitle("CONSTRUCTION");
-        HBox tabs = Kept.row(4);
-        tabs.setAlignment(Pos.CENTER_LEFT);
-        for (String name : new String[] { "Sites", "Timeline", "Demolish" }) {
-            boolean on = name.equals(tab);
-            Button b = Kept.of(Button.class, Button::new);
-            b.setText(name);
-            b.setStyle(Palette.words(Palette.SIZE_BODY, on ? Palette.TEXT_HEAD : Palette.TEXT_LABEL)
-                    + " -fx-background-color: " + (on ? Palette.PINNED : "transparent") + ";"
-                    + " -fx-background-radius: " + Palette.RADIUS + ";"
-                    + " -fx-border-color: " + (on ? Palette.BUILDING : "transparent") + ";"
-                    + " -fx-border-width: 0 0 2 0; -fx-padding: 6 12 6 12; -fx-cursor: hand;");
-            Kept.give(b.onActionProperty(), e -> showTab(name));
-            tabs.getChildren().add(b);
-        }
-        Region gap = Kept.region();
-        HBox.setHgrow(gap, Priority.ALWAYS);
-        Label back = stepChip("‹ Build", () -> ui.buildScreen.showBuildMenu(), true);
-        HBox head = Kept.row(18, title, tabs, gap, back);
-        head.setAlignment(Pos.CENTER_LEFT);
-        head.setMaxWidth(Double.MAX_VALUE);
-        return head;
-    }
-
-    /* =====================================================================
-       THE BUILDERS' GAUGE: what they do a month, everything owed on site,
-       the queue that makes in months against the knee where the price of a
-       point starts to rise (FC1; BA1, the landlords' twelve before it), and the
-       material - and the bar that draws the queue.
-       ===================================================================== */
-
-    private VBox gauge() {
+    private VBox builders() {
         Game g = ui.game;
         BuildingManager bm = g.getBuildingManager();
         int output = g.getBuildingOutput();
-        double atEveryPost = g.getBuildingOutputAtEveryPost();
         double owed = bm.pointsOwedOnSite();
         int sites = 0; long buildings = 0;
         for (BuildingsStacks s : bm.getStacksUnderConstruction()) { sites++; buildings += s.getUnderConstruction(); }
         for (ConstructionControl.Demolition d : bm.getControl().demolitions()) { sites++; buildings += d.buildings; }
-        double queue = atEveryPost > 0 ? owed / atEveryPost : Double.NaN;
-        // The knee of the price of a point (BuildersShort.KNEE_MONTHS): past it every order pays a premium, and the builders expand.
-        double limit = BuildersShort.KNEE_MONTHS;
-        double theirs = g.getBusinessInvestment().monthsOfWorkOnSite(Sectors.REAL_ESTATE, atEveryPost);
-
-        // Kept (KP3): each cell of the bar is a scope of its own (limitCell() makes its nodes in the scope it is called in).
-        final long siteCount = sites, buildingCount = buildings;
-        VBox builders = Kept.scope("builders", () -> limitCell("BUILDERS", String.format("%,d pts", output), "a month, after the repairs",
-                Palette.TEXT_HEAD));
-        VBox onSite = Kept.scope("owed", () -> limitCell("OWED ON SITE", String.format("%,.0f pts", owed),
-                String.format("across %d site%s, %,d building%s", siteCount, siteCount == 1 ? "" : "s",
-                        buildingCount, buildingCount == 1 ? "" : "s"), Palette.TEXT_HEAD));
-        VBox months = Kept.scope("queue", () -> limitCell("QUEUE", Double.isNaN(queue) ? "stalled" : String.format("≈ %.1f months", queue),
-                "at today's crews",
-                Double.isNaN(queue) ? Palette.BAD : queue > limit ? Palette.WARN : Palette.TEXT_HEAD));
-        VBox material = Kept.scope("material", () -> limitCell("MATERIAL", String.format("%,d in the yard", bm.getConstructionMaterials()),
-                "the rest bought as they build; the world's at " + money(bm.getConstructionMaterialPrice())
-                        + " a unit", Palette.TEXT_HEAD));
-        // The price of a point (FC1): the premium the queue at home's months set (FC2: the foreign crews' book is not in it).
+        double queue = queueMonths(g);
         long premiumPct = Math.round(bm.scarcityPremium() * 100);
-        VBox price = Kept.scope("price", () -> limitCell("PRICE OF A POINT",
-                premiumPct > 0 ? String.format("+%d%%", premiumPct) : "no premium",
-                "the queue at home's months set it", premiumPct > 0 ? Palette.WARN : Palette.TEXT_HEAD));
-        // ...and the foreign crews' offer beside it (FC2): their excess now and the months past which the queue is theirs,
-        // in Palette.WARN while an order placed now sends work abroad; "not on offer" with no trade on (the founding's first month).
         BuildingManager.ForeignTerms terms = bm.foreignTerms();
-        boolean abroadNow = terms != null && terms.monthsQueued() > terms.thresholdMonths();
-        VBox foreignCell = Kept.scope("foreign", () -> limitCell("FOREIGN CREWS",
-                terms == null ? "not on offer" : String.format("+%d%%", Math.round(terms.share() * 100)),
-                terms == null ? "no builders' month yet" : String.format("a point, for the queue past %.1f months", terms.thresholdMonths()),
-                abroadNow ? Palette.WARN : Palette.TEXT_HEAD));
-        HBox cells = vitalsBar(builders, onSite, months, material, price, foreignCell);
+        List<PanelPieces.Figure> figures = List.of(
+                PanelPieces.Figure.of("BUILDERS", String.format("%,d", output), Palette.TEXT_HEAD, "points a month, after the repairs"),
+                PanelPieces.Figure.of("OWED ON SITE", String.format("%,.0f", owed), Palette.TEXT_HEAD,
+                        String.format("points, %d site%s, %,d building%s", sites, sites == 1 ? "" : "s", buildings, buildings == 1 ? "" : "s")),
+                PanelPieces.Figure.of("THE QUEUE", Double.isNaN(queue) ? "stalled" : String.format("≈ %.1f mo", queue),
+                        Double.isNaN(queue) ? Palette.BAD : queue > BuildersShort.KNEE_MONTHS ? Palette.WARN : Palette.TEXT_HEAD, "at today's crews"),
+                PanelPieces.Figure.of("A POINT COSTS", premiumPct > 0 ? String.format("+%d%%", premiumPct) : "no premium",
+                        premiumPct > 0 ? Palette.WARN : Palette.TEXT_HEAD,
+                        terms == null ? "no foreign crews on offer" : String.format("foreign crews +%d%%", Math.round(terms.share() * 100))));
+        javafx.scene.layout.GridPane strip = PanelPieces.figures(figures);
+        HBox headLine = Kept.row(Palette.GAP, sectionCaption("THE BUILDERS"), infoButton(queueInfo(g), false));
+        headLine.setAlignment(Pos.CENTER_LEFT);
+        return Kept.column(4, headLine, strip);
+    }
 
-        // The bar: the queue up to where the premium is half its ceiling, a mark at the knee.
-        double span = limit + BuildersShort.HALF_MONTHS;
-        SegmentBar bar = segmentBar(List.of(Segment.of(Double.isNaN(queue) ? 1 : Math.min(1, queue / span),
-                        Double.isNaN(queue) || queue > limit ? Palette.WARN : Palette.BUILDING)), 1,
-                List.of(new Tick(limit / span, Palette.TEXT_LABEL, 2, null, null)), 0, BAR_BAND);
-        Label zero = caption("0");
-        Label mark = caption(String.format("%.0f months: the price of a point rises past it%s", limit,
-                Double.isNaN(theirs) ? "" : String.format(" (the landlords' sites ≈ %.1f)", theirs)));
-        Label end = caption(String.format("%.0f months", span));
-        Region a = Kept.region(), b = Kept.region();
-        HBox.setHgrow(a, Priority.ALWAYS);
-        HBox.setHgrow(b, Priority.ALWAYS);
-        HBox scale = Kept.row(0, zero, a, mark, b, end);
-        HBox whole = Kept.row(Palette.GAP, infoButton(
+    /** The queue in months: everything owed on site over what the crews would do a month with every post filled, NaN for none. */
+    private static double queueMonths(Game g) {
+        double atEveryPost = g.getBuildingOutputAtEveryPost();
+        return atEveryPost > 0 ? g.getBuildingManager().pointsOwedOnSite() / atEveryPost : Double.NaN;
+    }
+
+    /** What the queue's (i) says. */
+    private static String queueInfo(Game g) {
+        double limit = BuildersShort.KNEE_MONTHS;
+        return
                 "The queue is everything owed on site over what the builders' crews would do a month with every "
                 + "post filled, after the repairs - the reading every order's wait is quoted at. Past "
                 + (int) limit + " months of it the price of a point rises, and the builders build themselves "
@@ -244,19 +207,59 @@ final class ConstructionScreen {
                 + "price and the interest on its wait, and stops ordering when they do not pay. "
                 + "The yard's material is free to the city's orders; the crews buy the rest as they build, from "
                 + "what they salvaged, then the plant, then the world - so no site in this model is ever short "
-                + "of it.\n\n" + BuildScreen.buildersShortInfo(g.getCurrency()), false));
-        VBox box = Kept.column(6, cells, bar, scale);
+                + "of it.\n\n" + BuildScreen.buildersShortInfo(g.getCurrency());
+    }
+
+    /* =====================================================================
+       THE QUEUE: its own gauge - one bar from nothing, the queue now marked
+       on it, and the two months that matter ticked: past the first a point's
+       price rises (BuildersShort.KNEE_MONTHS), past the second the foreign
+       crews come in (ForeignTerms.thresholdMonths()).
+       ===================================================================== */
+
+    /** How far past the farther of its two ticks and the queue the gauge's bar runs, as a multiple of it: so neither tick nor the queue sits on the bar's end. */
+    static final double GAUGE_PAST = 1.2;
+
+    /** The months the gauge's bar runs to: the knee and the half-premium months as the page always drew it, or past the farther tick and the queue if they reach beyond. */
+    static double gaugeEnd(double queue, double knee, double foreign) {
+        double farthest = Math.max(knee, Double.isNaN(foreign) ? 0 : foreign);
+        if (!Double.isNaN(queue) && queue > farthest) farthest = queue;
+        return Math.max(knee + BuildersShort.HALF_MONTHS, farthest * GAUGE_PAST);
+    }
+
+    private VBox queue() {
+        Game g = ui.game;
+        BuildingManager bm = g.getBuildingManager();
+        double atEveryPost = g.getBuildingOutputAtEveryPost();
+        double queue = queueMonths(g);
+        double knee = BuildersShort.KNEE_MONTHS;
+        BuildingManager.ForeignTerms terms = bm.foreignTerms();
+        double foreign = terms == null ? Double.NaN : terms.thresholdMonths();
+        double theirs = g.getBusinessInvestment().monthsOfWorkOnSite(Sectors.REAL_ESTATE, atEveryPost);
+        double end = gaugeEnd(queue, knee, foreign);
+        boolean abroadNow = terms != null && terms.monthsQueued() > terms.thresholdMonths();
+
+        Gauge gauge = Kept.of(Gauge.class, Gauge::new);
+        gauge.set(queue, end, knee, foreign, Double.isNaN(queue) ? Palette.BAD : queue > knee ? Palette.WARN : Palette.BUILDING,
+                Double.isNaN(queue) ? "stalled" : String.format("%.1f now", queue), String.format("%.0f mo: a point's price rises", knee),
+                Double.isNaN(foreign) ? "" : String.format("%.0f: foreign crews", foreign), String.format("%.0f", end));
+
+        // The yard and the landlords' sites' months, under the bar (the gauge's mark line, as it was).
+        Label yard = caption(String.format("In the yard: %,d units of material; the rest is bought as they build, at the world's %s a unit.%s",
+                bm.getConstructionMaterials(), money(bm.getConstructionMaterialPrice()),
+                Double.isNaN(theirs) ? "" : String.format(" The landlords' sites alone come to about %.1f months.", theirs)));
+        VBox box = Kept.column(6, gauge, yard);
         // ...and, once a foreign contractor has built anything for the city, what it built, what it was paid and what is still its own (FC1).
         var contractor = g.getSectors().construction();
         double builtAbroad = contractor.getForeignPointsThisMonth(), book = contractor.getForeignBook();
-        boolean foreign = abroadNow;
-        if (foreign || builtAbroad > 0 || book > 0) {
+        boolean foreignNow = abroadNow;
+        if (foreignNow || builtAbroad > 0 || book > 0) {
             box.getChildren().add(Kept.scope("abroad", () -> {
                 // ...and (REV-FC2) the share the points still theirs were handed at, which each is billed at: its payer's quote.
                 Label abroad = Kept.label(String.format("FOREIGN CREWS: %,.0f pts built last month, %s paid abroad; %,.0f pts handed them this month, %,.0f pts still theirs%s%s",
                         builtAbroad, money(contractor.getForeignBillThisMonth()), contractor.getHandedAbroadThisMonth(), book,
                         book > 0 ? String.format(" at +%d%% a point", Math.round(contractor.getForeignBookShare() * 100)) : "",
-                        foreign ? " - taking the queue past the threshold" : book > 0 ? " - finishing what it took" : ""));
+                        foreignNow ? " - taking the queue past the threshold" : book > 0 ? " - finishing what it took" : ""));
                 abroad.setWrapText(true);
                 abroad.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.WARN));
                 return abroad;
@@ -278,9 +281,8 @@ final class ConstructionScreen {
         }
         box.setStyle("-fx-padding: 10 12 10 12;" + Palette.block(Palette.PANEL, Palette.EDGE));
         box.setMaxWidth(Double.MAX_VALUE);
-        HBox headLine = Kept.row(Palette.GAP, sectionCaption("THE BUILDERS"), whole);
-        headLine.setAlignment(Pos.CENTER_LEFT);
-        return Kept.column(4, headLine, box);
+        Label title = sectionCaption("THE QUEUE");
+        return Kept.column(4, title, box);
     }
 
     /**
@@ -292,20 +294,143 @@ final class ConstructionScreen {
      */
     private static final double BAR_BAND = 10;
 
+    /**
+     * The queue's gauge: one bar from 0, the queue marked now on it and two ticks - where a point's price starts to rise, and where
+     * the foreign crews come in (none when there is no foreign trade). Its labels sit on two rows under the bar, each put on the first
+     * row it does not touch another on. A picture of the game's own, made once through Kept.of() and told its figures by set(); its
+     * parts are its own, made with new, never through Kept (Kept's pool is the page's).
+     */
+    private static final class Gauge extends Pane {
+        private static final double TOP = 18, ROW = 14, GAP_BELOW = 6, APART = 6;
+        private final Region zone = new Region(), track = new Region(), fill = new Region(), knee = new Region(), foreign = new Region(), now = new Region();
+        private final Label nowSays = new Label(), zero = new Label(), end = new Label(), kneeSays = new Label(), foreignSays = new Label();
+        private double queue = Double.NaN, span = 1, kneeAt = 0, foreignAt = Double.NaN;
+
+        Gauge() {
+            for (Label l : List.of(nowSays, zero, end, kneeSays, foreignSays)) {
+                l.setStyle(Palette.figureRegular(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
+                l.setMinWidth(Region.USE_PREF_SIZE);
+            }
+            nowSays.setStyle(Palette.figureRegular(Palette.SIZE_CAPTION, Palette.TEXT_HEAD));
+            track.setStyle("-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 3;");
+            zone.setStyle("-fx-background-color: " + tint(Palette.BAD, .22) + "; -fx-background-radius: 3;");
+            knee.setStyle("-fx-background-color: " + Palette.TEXT_LABEL + ";");
+            foreign.setStyle("-fx-background-color: " + Palette.BAD + ";");
+            now.setStyle("-fx-background-color: " + Palette.TEXT_HEAD + ";");
+            knee.getProperties().put(MARK, "knee");
+            foreign.getProperties().put(MARK, "foreign");
+            now.getProperties().put(MARK, "now");
+            getChildren().addAll(track, zone, fill, knee, foreign, now, nowSays, zero, end, kneeSays, foreignSays);
+            zero.setText("0");
+            double h = TOP + BAR_BAND + GAP_BELOW + 2 * ROW;
+            setMinHeight(h);
+            setPrefHeight(h);
+            setMaxHeight(h);
+        }
+
+        /** The gauge's figures: the queue in months (NaN: stalled), the bar's end, the knee and the foreign crews' months (NaN: none), the fill's colour and the words. */
+        void set(double queue, double span, double kneeAt, double foreignAt, String colour, String nowWords, String kneeWords, String foreignWords, String endWords) {
+            this.queue = queue;
+            this.span = span;
+            this.kneeAt = kneeAt;
+            this.foreignAt = foreignAt;
+            getProperties().put(AXIS, span);
+            knee.getProperties().put(MARK_MONTHS, kneeAt);
+            foreign.getProperties().put(MARK_MONTHS, foreignAt);
+            now.getProperties().put(MARK_MONTHS, queue);
+            boolean hasForeign = !Double.isNaN(foreignAt), hasNow = !Double.isNaN(queue);
+            foreign.setVisible(hasForeign);
+            zone.setVisible(hasForeign);
+            foreignSays.setVisible(hasForeign);
+            now.setVisible(hasNow);
+            nowSays.setVisible(hasNow);
+            fill.setStyle("-fx-background-color: " + colour + "; -fx-background-radius: 3;");
+            nowSays.setText(hasNow ? nowWords : "");
+            kneeSays.setText(kneeWords);
+            foreignSays.setText(hasForeign ? foreignWords : "");
+            end.setText(endWords);
+            requestLayout();
+        }
+
+        @Override protected double computePrefWidth(double height) { return 400; }
+
+        private double at(double months, double w) { return Math.max(0, Math.min(w, w * months / span)); }
+
+        @Override protected void layoutChildren() {
+            double w = getWidth();
+            track.resizeRelocate(0, TOP, w, BAR_BAND);
+            double fa = Double.isNaN(foreignAt) ? w : at(foreignAt, w);
+            zone.resizeRelocate(fa, TOP, w - fa, BAR_BAND);
+            fill.resizeRelocate(0, TOP, Double.isNaN(queue) ? w : at(queue, w), BAR_BAND);
+            knee.resizeRelocate(Math.round(at(kneeAt, w)) - 1, TOP - 3, 2, BAR_BAND + 6);
+            if (!Double.isNaN(foreignAt)) foreign.resizeRelocate(Math.round(at(foreignAt, w)) - 1, TOP - 3, 2, BAR_BAND + 6);
+            if (!Double.isNaN(queue)) {
+                double x = Math.round(at(queue, w));
+                now.resizeRelocate(x - 1, TOP - 5, 3, BAR_BAND + 10);
+                double nw = nowSays.prefWidth(-1);
+                nowSays.resizeRelocate(Math.max(0, Math.min(w - nw, x - nw / 2)), 0, nw, ROW);
+            }
+            double[] rowEnd = {-1e9, -1e9};
+            below(zero, 0, rowEnd);
+            below(kneeSays, at(kneeAt, w), rowEnd);
+            if (!Double.isNaN(foreignAt)) below(foreignSays, at(foreignAt, w), rowEnd);
+            below(end, w, rowEnd);
+        }
+
+        /** A label under the bar, from x on (the bar's end: ending at it), on the first row it clears the last label of. */
+        private void below(Label l, double x, double[] rowEnd) {
+            double w = getWidth(), lw = l.prefWidth(-1);
+            double left = Math.max(0, Math.min(w - lw, l == end ? w - lw : x));
+            int row = left >= rowEnd[0] + APART ? 0 : 1;
+            rowEnd[row] = left + lw;
+            l.resizeRelocate(left, TOP + BAR_BAND + GAP_BELOW + row * ROW, lw, ROW);
+        }
+    }
+
     /* =====================================================================
        THE SITES
 
-       One row a site: the city's own first, in the order its crews serve
-       them, with the arrows that reorder them; then every other owner's,
-       shared by the crews' rule; then the stopped shells. Each row: what it
-       is and who ordered it, how far along, this month's crews, the time
-       left at today's queue, what was paid and what the builders still owe
-       on it, its status, and what the player can do to it.
+       One row a site, each once, in two groups: the city's own first, in the
+       order its crews serve them, with the arrows that reorder them; then
+       every other owner's, shared by the crews' rule; then the stopped
+       shells. Each row: what it is and who ordered it, how far along, this
+       month's crews, its finish as a bar on one time line that every row
+       shares, what was paid and what the builders still owe on it, and what
+       the player can do to it.
        ===================================================================== */
 
-    /** The columns, by width: the order, the building, its progress, crews and time, money, status and the hand. */
-    private static final double COL_RANK = 34, COL_PROGRESS = 140, COL_CREWS = 100, COL_MONEY = 104,
-            COL_STATUS = 168;
+    /** The widths, in pixels: a site's finish bar on the shared time line, its money, and the building's icon. */
+    private static final double FINISH_W = 150, MONEY_W = 92, ICON = 32;
+
+    /** The longest the time line runs, in months: fifty years; a site later than that runs off its end. */
+    static final double TIMELINE_MAX = 600;
+
+    /** Whether a site is the city's by who pays for it (BuildingsStacks.payers()): a demolition, or every payer the City (and one with no contract counts as its own, as its tag always said). */
+    static boolean citysByPayers(BuildingManager bm, String key) {
+        if (bm.getControl().demolitionOf(key) != null) return true;
+        BuildingsStacks s = bm.stackOfKey(key);
+        if (s == null) return false;
+        for (String p : s.payers()) if (!"City".equals(p)) return false;
+        return true;
+    }
+
+    /** The sites' groups as the page lists them: the city's in the order its crews serve them, then its own that only the foreign crews are on, then the others. */
+    record Groups(List<String> ordered, List<String> abroad, List<String> others) {
+        List<String> city() {
+            List<String> all = new ArrayList<>(ordered);
+            all.addAll(abroad);
+            return all;
+        }
+    }
+
+    static Groups groupsOf(BuildingManager bm) {
+        List<String> ordered = bm.cityOrder(), abroad = new ArrayList<>(), others = new ArrayList<>();
+        for (String key : bm.siteKeysOnSite()) {
+            if (ordered.contains(key)) continue;
+            (citysByPayers(bm, key) ? abroad : others).add(key);
+        }
+        return new Groups(ordered, abroad, others);
+    }
 
     private VBox sites() {
         Game g = ui.game;
@@ -315,7 +440,15 @@ final class ConstructionScreen {
         BuildingManager.Plan plan = bm.plan(output);
         // ...and the month's plan as the advance takes it, for the months left (Game.sitesPlan(), sitePaceMonths()), struck once for every row.
         BuildingManager.Plan pace = g.sitesPlan();
-        double atEveryPost = g.getBuildingOutputAtEveryPost();
+        Groups groups = groupsOf(bm);
+
+        // The one time line: it runs to the longest site, rounded up to a year, and no further than TIMELINE_MAX.
+        double longest = 0;
+        for (String key : bm.siteKeysOnSite()) {
+            double m = g.sitePaceMonths(key, pace);
+            if (!Double.isNaN(m) && m < 1e6) longest = Math.max(longest, m);
+        }
+        double axis = Math.min(TIMELINE_MAX, Math.max(12, Math.ceil(longest / 12) * 12));
 
         VBox table = Kept.column(0);
         table.setStyle(Palette.block(Palette.PANEL, Palette.EDGE));
@@ -339,25 +472,38 @@ final class ConstructionScreen {
                 return first;
             }));
         }
-        table.getChildren().add(Kept.scope("header", this::headerRow));
+        boolean any = !bm.siteKeysOnSite().isEmpty();
+        if (any) table.getChildren().add(Kept.scope("header", () -> headerRow(axis)));
 
         // A row is a scope keyed by its site's key (stable while the site stands), never its place in the list.
-        List<String> cityOrder = bm.cityOrder();
-        int rank = 0;
-        for (String key : cityOrder) {
-            final int at = ++rank;
-            table.getChildren().add(Kept.scope("site:" + key, () -> siteRow(key, at, cityOrder.size(), plan, pace, output, atEveryPost)));
+        List<String> city = groups.city();
+        if (!city.isEmpty()) {
+            table.getChildren().add(Kept.scope("head city", () -> groupHead("THE CITY'S OWN · IN ORDER", "city")));
+            int rank = 0;
+            for (String key : groups.ordered()) {
+                final int at = ++rank;
+                table.getChildren().add(Kept.scope("site:" + key, () -> siteRow(key, at, groups.ordered().size(), true, plan, pace, output, axis)));
+            }
+            for (String key : groups.abroad()) {
+                table.getChildren().add(Kept.scope("site:" + key, () -> siteRow(key, 0, 0, true, plan, pace, output, axis)));
+            }
         }
-        for (String key : bm.siteKeysOnSite()) {
-            if (cityOrder.contains(key)) continue;
-            table.getChildren().add(Kept.scope("site:" + key, () -> siteRow(key, 0, 0, plan, pace, output, atEveryPost)));
+        if (!groups.others().isEmpty()) {
+            table.getChildren().add(Kept.scope("head theirs", () -> groupHead("INVESTORS' AND LANDLORDS' · THEIR ORDER", "theirs")));
+            for (String key : groups.others()) {
+                table.getChildren().add(Kept.scope("site:" + key, () -> siteRow(key, 0, 0, false, plan, pace, output, axis)));
+            }
         }
-        for (ConstructionControl.Shell shell : control.shells()) {
-            table.getChildren().add(Kept.scope("shell:" + shell.templateId, () -> shellRow(shell)));
+        if (!control.shells().isEmpty()) {
+            table.getChildren().add(Kept.scope("head shells", () -> groupHead("STOPPED SHELLS", "shells")));
+            for (ConstructionControl.Shell shell : control.shells()) {
+                table.getChildren().add(Kept.scope("shell:" + shell.templateId, () -> shellRow(shell)));
+            }
         }
-        if (bm.siteKeysOnSite().isEmpty() && control.shells().isEmpty()) {
+        if (!any && control.shells().isEmpty()) {
             table.getChildren().add(Kept.scope("none", () -> {
-                Label none = Kept.label("Nothing on site. Order from Build, or demolish from the Demolish tab.");
+                Label none = Kept.label("Nothing on site. Order from Build, or pull one down with Pull down.");
+                none.setWrapText(true);
                 none.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_MUTED) + " -fx-padding: 14 12 14 12;");
                 return none;
             }));
@@ -365,17 +511,40 @@ final class ConstructionScreen {
         return table;
     }
 
-    /** The table's top: its caption, a line on the crews' order, the (i) and, once an order is set, the way back to the crews' rule. */
-    private HBox sitesTop(Game g, ConstructionControl control) {
+    /** A group's head: its words, and the kind the bench reads it by. */
+    private Label groupHead(String text, String kind) {
+        Label l = Kept.label(text);
+        l.setWrapText(false);
+        l.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_LABEL) + " -fx-padding: 8 12 2 12;");
+        l.getProperties().put(HEAD, kind);
+        return l;
+    }
+
+    /** The table's top: its caption, the (i) and, once an order is set, the way back to the crews' rule; a line on the crews' order under. */
+    private VBox sitesTop(Game g, ConstructionControl control) {
         Label caption = sectionCaption("SITES");
         Label says = Kept.label(control.isPrioritySet()
                 ? "The city's sites take its share of the crews in your order."
                 : "Crews are shared by what each building can use. Order the city's own to serve them first.");
         says.setWrapText(true);
         says.setMinWidth(0);
-        says.setMaxWidth(420);
         says.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-        HBox top = Kept.row(Palette.GAP, caption, says, infoButton(
+        HBox line = Kept.row(Palette.GAP, caption, infoButton(crewsInfo(), true));
+        line.setAlignment(Pos.CENTER_LEFT);
+        Region fill = Kept.region();
+        HBox.setHgrow(fill, Priority.ALWAYS);
+        line.getChildren().add(fill);
+        if (control.isPrioritySet()) {
+            line.getChildren().add(Kept.scope("reset", () -> stepChip("Back to the crews' rule", () -> { g.resetSiteOrder(); draw(); }, true)));
+        }
+        VBox top = Kept.column(2, line, says);
+        top.setStyle("-fx-padding: 10 12 6 12;");
+        return top;
+    }
+
+    /** What the sites' (i) says. */
+    private static String crewsInfo() {
+        return
                 "THE CREWS. Every site's share of the builders' month is the crew each of its buildings can use - "
                 + "a bigger building a bigger crew, less than in proportion (Bromilow's law) - and no site takes "
                 + "more than it still owes. That stays the rule for everyone.\n\n"
@@ -408,87 +577,215 @@ final class ConstructionScreen {
                 + "CANCEL. Termination for convenience (FAR 52.249-2): this month's work is done and billed, "
                 + "and what the city prepaid that is not earned comes back - the work not done, the material "
                 + "not drawn, and the tax on both. The half-built shell keeps its work and its ground until you "
-                + "restart it at today's quote or demolish it.", true));
-        top.setAlignment(Pos.CENTER_LEFT);
-        Region fill = Kept.region();
-        HBox.setHgrow(fill, Priority.ALWAYS);
-        top.getChildren().add(fill);
-        if (control.isPrioritySet()) {
-            top.getChildren().add(Kept.scope("reset", () -> stepChip("Back to the crews' rule", () -> { g.resetSiteOrder(); draw(); }, true)));
-        }
-        top.setStyle("-fx-padding: 10 12 6 12;");
-        return top;
+                + "restart it at today's quote or demolish it.";
     }
 
-    private HBox headerRow() {
-        HBox row = Kept.row(Palette.GAP,
-                cell(head(""), COL_RANK),
-                grow(head("BUILDING")),
-                cell(head("PROGRESS"), COL_PROGRESS),
-                cell(head("CREWS · TIME LEFT"), COL_CREWS),
-                cell(head("PAID · OWED"), COL_MONEY),
-                cell(head("STATUS"), COL_STATUS));
+    /** The header over the rows: the years of the shared time line over the finish bars, and what the money column is. */
+    private HBox headerRow(double axis) {
+        Years years = Kept.of(Years.class, Years::new);
+        years.set(axis);
+        Label paid = head("PAID · OWED");
+        paid.setMinWidth(MONEY_W);
+        paid.setAlignment(Pos.CENTER_RIGHT);
+        Region fill = Kept.region();
+        HBox.setHgrow(fill, Priority.ALWAYS);
+        HBox row = Kept.row(Palette.GAP, fill, years, cell(paid, MONEY_W));
+        row.setAlignment(Pos.CENTER_LEFT);
         row.setStyle("-fx-padding: 2 12 4 12;");
         return row;
     }
 
+    /** The marks of the time line, in years, for an axis of this many months: now, then every year (every 2, 5, 10 or 20 once the line is long) so that no more than five are written. */
+    static int[] marksOf(double axis) {
+        int years = Math.max(1, (int) Math.round(axis / 12));
+        int every = years <= 4 ? 1 : years <= 8 ? 2 : years <= 20 ? 5 : years <= 40 ? 10 : 20;
+        int[] marks = new int[years / every + 1];
+        for (int i = 0; i < marks.length; i++) marks[i] = i * every;
+        return marks;
+    }
+
     /**
-     * One site on site: a stack or a demolition. `rank` is its place in the city's order, 0 for another owner's.
+     * The years written over the finish bars: now, +1 yr, +2 yr... at the months the bars below are drawn to. A picture of the game's own
+     * (Kept.of(), told its axis by set()); its parts are its own, made with new.
+     */
+    private static final class Years extends Pane {
+        private final List<Label> labels = new ArrayList<>();
+        private double axis = 12;
+
+        Years() {
+            setMinWidth(FINISH_W);
+            setPrefWidth(FINISH_W);
+            setMaxWidth(FINISH_W);
+            setMinHeight(14);
+            setPrefHeight(14);
+            setMaxHeight(14);
+        }
+
+        void set(double axis) {
+            this.axis = axis;
+            getProperties().put(AXIS, axis);
+            int[] marks = marksOf(axis);
+            if (marks.length != labels.size()) {
+                getChildren().clear();
+                labels.clear();
+                for (int i = 0; i < marks.length; i++) {
+                    Label l = new Label();
+                    l.setStyle(Palette.figureRegular(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+                    l.setMinWidth(Region.USE_PREF_SIZE);
+                    labels.add(l);
+                }
+                getChildren().addAll(labels);
+            }
+            for (int i = 0; i < marks.length; i++) {
+                labels.get(i).setText(marks[i] == 0 ? "now" : "+" + marks[i] + " yr");
+                labels.get(i).getProperties().put(MARK_MONTHS, marks[i] * 12.0);
+            }
+            requestLayout();
+        }
+
+        @Override protected void layoutChildren() {
+            double w = getWidth();
+            for (Label l : labels) {
+                double months = (Double) l.getProperties().get(MARK_MONTHS);
+                double lw = l.prefWidth(-1), x = w * months / axis;
+                l.resizeRelocate(Math.max(0, Math.min(w - lw, x - lw / 2)), 0, lw, 14);
+            }
+        }
+    }
+
+    /**
+     * One site's finish: a bar from now to when it finishes at today's queue, on the axis every site's bar shares, with a hairline at each
+     * year; the city's in its blue and everybody else's in the business violet; a stalled site has no bar. A picture of the game's own
+     * (Kept.of(), told its months by set()); its parts are its own, made with new.
+     */
+    private static final class Finish extends Pane {
+        private final Region bar = new Region();
+        private final Label end = new Label();
+        private final List<Region> ticks = new ArrayList<>();
+        private double months = Double.NaN, axis = 12;
+
+        Finish() {
+            setMinWidth(FINISH_W);
+            setPrefWidth(FINISH_W);
+            setMaxWidth(FINISH_W);
+            setMinHeight(18);
+            setPrefHeight(18);
+            setMaxHeight(18);
+            end.setMinWidth(Region.USE_PREF_SIZE);
+            getChildren().addAll(bar, end);
+            getProperties().put(BAR, bar);
+        }
+
+        void set(double months, double axis, String colour) {
+            this.months = months;
+            this.axis = axis;
+            getProperties().put(FINISH, months);
+            getProperties().put(AXIS, axis);
+            int[] marks = marksOf(axis);
+            while (ticks.size() < marks.length) {
+                Region r = new Region();
+                r.setStyle("-fx-background-color: " + Palette.HAIRLINE + ";");
+                ticks.add(r);
+                getChildren().add(0, r);
+            }
+            while (ticks.size() > marks.length) getChildren().remove(ticks.remove(ticks.size() - 1));
+            for (int i = 0; i < marks.length; i++) ticks.get(i).getProperties().put(MARK_MONTHS, marks[i] * 12.0);
+            bar.setStyle("-fx-background-color: " + colour + "; -fx-opacity: 0.85; -fx-background-radius: 4;");
+            end.setText(Double.isNaN(months) ? "stalled" : months > axis ? monthsWait(months) + " ›" : monthsWait(months));
+            requestLayout();
+        }
+
+        @Override protected void layoutChildren() {
+            double w = getWidth(), h = getHeight();
+            for (Region t : ticks) t.resizeRelocate(Math.min(w - 1, Math.round(w * (Double) t.getProperties().get(MARK_MONTHS) / axis)), 0, 1, h);
+            double len = Double.isNaN(months) ? 0 : Math.max(2, w * Math.min(1, months / axis));
+            bar.resizeRelocate(0, 3, len, h - 6);
+            bar.setVisible(!Double.isNaN(months));
+            double lw = end.prefWidth(-1);
+            boolean inside = len >= lw + 10;
+            end.setStyle(Palette.figureRegular(Palette.SIZE_CAPTION, inside ? Palette.TEXT_HEAD : Palette.TEXT_LABEL));
+            end.resizeRelocate(Math.max(0, Math.min(w - lw, inside ? len - lw - 4 : len + 4)), 2, lw, h - 4);
+        }
+    }
+
+    /** A place in a list, as the order says it: 1st, 2nd, 3rd, 4th, 11th, 21st. */
+    static String ordinal(int n) {
+        int last = n % 10, two = n % 100;
+        String suffix = two >= 11 && two <= 13 ? "th" : last == 1 ? "st" : last == 2 ? "nd" : last == 3 ? "rd" : "th";
+        return n + suffix;
+    }
+
+    /** A building's icon in its tile: the building's own, or the crane's where the model has none for it. */
+    private static StackPane iconTile(BuildingsTemplate t) {
+        String svg = t == null ? Icons.CRANE : BuildingLook.icon(t), colour = t == null ? Palette.TEXT_LABEL : BuildingLook.colour(t);
+        StackPane tile = Kept.stack(Pieces.icon(svg, colour, 18));
+        tile.setMinSize(ICON, ICON);
+        tile.setPrefSize(ICON, ICON);
+        tile.setMaxSize(ICON, ICON);
+        tile.setStyle("-fx-background-color: " + tint(colour, .14) + "; -fx-background-radius: 8;");
+        return tile;
+    }
+
+    /**
+     * One site on site: a stack or a demolition. `rank` is its place in the city's order, 0 for a site with none (the other owners', and
+     * the city's own that only the foreign crews are on); `city` whether it is in the city's group, which is who pays (BuildingsStacks.payers()).
      * Kept (KP3): the row is drawn in the scope its caller keys by the site, each cell in a scope of its own and each
      * part that comes and goes (an arrow's number, the payers, the overtime line, the hand's buttons) in one of its own.
      */
-    private Node siteRow(String key, int rank, int ranks, BuildingManager.Plan plan, BuildingManager.Plan pace, double output, double atEveryPost) {
+    private Node siteRow(String key, int rank, int ranks, boolean city, BuildingManager.Plan plan, BuildingManager.Plan pace, double output, double axis) {
         Game g = ui.game;
         BuildingManager bm = g.getBuildingManager();
         ConstructionControl control = bm.getControl();
         ConstructionControl.Demolition demolition = control.demolitionOf(key);
         BuildingsStacks stack = demolition == null ? bm.stackOfKey(key) : null;
         boolean mine = rank > 0;
+        String colour = city ? Palette.MONEY : Palette.BUSINESS;
+        BuildingsTemplate template = demolition != null ? bm.getTemplateByName(demolition.building) : stack == null ? null : stack.getBuilding();
 
-        // ---- the order: the arrows on the city's own ----
-        VBox order = Kept.scope("order", () -> {
-            VBox box = Kept.column(0);
-            box.setAlignment(Pos.CENTER);
-            if (mine) {
-                // While the dead wait their care heads the order (0.7.129), and a
-                // depot of the city's beside it (0.7.130): an arrow moves a site
-                // within its group, never across the line between them.
-                int dead = bm.cityOrderFirst();
-                int top = rank > dead ? dead + 1 : 1, bottom = rank > dead ? ranks : dead;
-                box.getChildren().addAll(
-                        arrow("▲", rank > top, () -> { g.moveSite(key, -1); draw(); }),
-                        figureLabel(String.valueOf(rank), Palette.TEXT_LABEL),
-                        arrow("▼", rank < bottom, () -> { g.moveSite(key, 1); draw(); }));
-            }
-            return box;
-        });
-
-        // ---- what it is, and who ordered it ----
+        // ---- what it is, who ordered it, and the order the city's own are served in ----
         VBox what = Kept.scope("what", () -> {
             String name = bm.nameOfSite(key);
             Label title = Kept.label(name);
             title.setWrapText(true);
+            title.setMinWidth(0);
             title.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
-            HBox who = Kept.row(6);
+            title.getProperties().put(NAME, name);
+            FlowPane who = Kept.flow(6, 2);
             who.setAlignment(Pos.CENTER_LEFT);
+            List<Node> tags = new ArrayList<>();
             if (demolition != null) {
-                who.getChildren().add(Kept.scope("city", () -> chip("City", Palette.MONEY)));
+                tags.add(Kept.scope("city", () -> tag("City", Palette.MONEY)));
                 if (!"City".equals(demolition.from) && !"Shell".equals(demolition.from)) {
-                    who.getChildren().add(Kept.scope("bought", () -> caption("bought from " + payerLabel(g, demolition.from))));
+                    tags.add(Kept.scope("bought", () -> caption("bought from " + payerLabel(g, demolition.from))));
                 }
             } else if (stack != null) {
-                List<String> payers = new ArrayList<>();
-                for (BuildingsStacks.Contract c : stack.getContracts()) payers.add(c.payer);
+                // Every payer of the site, at home and abroad (BuildingsStacks.payers(): UX23, CHECK 2), the City where none is on the books.
+                List<String> payers = new ArrayList<>(stack.payers());
                 if (payers.isEmpty()) payers.add("City");
                 for (int i = 0; i < payers.size(); i++) {
                     String p = payers.get(i);
-                    who.getChildren().add(Kept.scope("payer " + i, () -> chip(payerLabel(g, p), "City".equals(p) ? Palette.MONEY : Palette.BUSINESS)));
+                    tags.add(Kept.scope("payer " + i, () -> tag(payerLabel(g, p), "City".equals(p) ? Palette.MONEY : Palette.BUSINESS)));
                 }
             }
+            if (mine) {
+                tags.add(Kept.scope("order", () -> {
+                    // While the dead wait their care heads the order (0.7.129), and a
+                    // depot of the city's beside it (0.7.130): an arrow moves a site
+                    // within its group, never across the line between them.
+                    int dead = bm.cityOrderFirst();
+                    int top = rank > dead ? dead + 1 : 1, bottom = rank > dead ? ranks : dead;
+                    HBox order = Kept.row(3, arrow("▲", rank > top, () -> { g.moveSite(key, -1); draw(); }),
+                            figureLabel(ordinal(rank), Palette.TEXT_LABEL),
+                            arrow("▼", rank < bottom, () -> { g.moveSite(key, 1); draw(); }));
+                    order.setAlignment(Pos.CENTER_LEFT);
+                    return order;
+                }));
+            }
+            Kept.set(who.getChildren(), tags);
             return Kept.column(2, title, who);
         });
 
-        // ---- progress: done of total, and the work ----
+        // ---- progress: done of total, the work, and this month's crews ----
         long done, total;
         double fraction;
         String doneWord;
@@ -506,45 +803,30 @@ final class ConstructionScreen {
             fraction = total > 0 && p > 0 ? Math.max(0, (done * p + stack.getConstructionProgress()) / (total * p)) : 0;
             doneWord = "built";
         }
+        double share = plan.shareOf(key), work = plan.workOf(key);
+        ConstructionControl.Overtime overtime = plan.overtimeOf(key);
+        String crewsText = output > 0 ? String.format("crews %.1f%%", share / output * 100) : "no crews";
         VBox progressBox = Kept.scope("progress", () -> {
-            Label count = Kept.label(String.format("%,d of %,d %s", done, total, doneWord));
-            count.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
-            Label pct = figureLabel(String.format("%.0f%%", fraction * 100), Palette.TEXT_LABEL);
-            Region spread = Kept.region();
-            HBox.setHgrow(spread, Priority.ALWAYS);
-            HBox countLine = Kept.row(4, count, spread, pct);
+            Label count = Kept.label(String.format("%,d of %,d %s · %.0f%% · %s", done, total, doneWord, fraction * 100, crewsText));
+            count.setWrapText(true);
+            count.setMinWidth(0);
+            count.setStyle(Palette.words(Palette.SIZE_CAPTION, share > 0 ? Palette.TEXT_LABEL : Palette.WARN));
             SegmentBar progress = segmentBar(List.of(Segment.of(fraction, Palette.BUILDING)), 1, null, 0, BAR_BAND);
             progress.setPrefHeight(12);
             progress.setMinHeight(12);
-            return Kept.column(3, countLine, progress);
+            return Kept.column(3, count, progress);
         });
 
-        // ---- this month's crews, and the time left ----
-        double share = plan.shareOf(key), work = plan.workOf(key);
-        ConstructionControl.Overtime overtime = plan.overtimeOf(key);
-        String crewsText = output > 0 ? String.format("%.1f%% of crews", share / output * 100) : "no crews";
+        // ---- the finish on the shared time line ----
         // The one months-left every screen reads (Game.sitePaceMonths(), ASH1: the
         // site's pace at the month's plan, the rule's wait where it gives none):
         // the right panel, a build card and the Needs-you line give this site the
         // same months; a site the order starves says so in its status.
         double months = g.sitePaceMonths(key, pace);
-        String left = demolition != null && demolition.closing ? "closes, then " + monthsWait(months)
-                : monthsWait(months);
-        VBox crewsBox = Kept.scope("crews", () -> {
-            Label crews = figureLabel(crewsText, share > 0 ? Palette.TEXT_BODY : Palette.WARN);
-            Label time = figureLabel(left, Palette.TEXT_BODY);
-            VBox box = Kept.column(2, crews, time);
-            if (overtime != null && share > 0) {
-                box.getChildren().add(Kept.scope("overtime", () -> {
-                    double more = (work / share - 1) * 100;
-                    // caption() sets its style on every draw, so the tired crews' amber below is set on both sides of its condition.
-                    Label extra = caption(more >= 0 ? String.format("+%.0f%% on overtime", more)
-                            : String.format("%.0f%% on overtime: tired crews", more));
-                    if (more < 0) extra.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.WARN));
-                    return extra;
-                }));
-            }
-            return box;
+        Finish finish = Kept.scope("finish", () -> {
+            Finish f = Kept.of(Finish.class, Finish::new);
+            f.set(months, axis, colour);
+            return f;
         });
 
         // ---- paid and owed ----
@@ -558,9 +840,11 @@ final class ConstructionScreen {
             owedMoney = stack.getContractValue();
         }
         VBox moneyBox = Kept.scope("money", () -> {
-            Label paidLabel = figureLabel(Double.isNaN(paid) ? "—" : money(paid), Palette.TEXT_LABEL);
+            Label paidLabel = figureLabel(Double.isNaN(paid) ? "—" : money(paid), Palette.TEXT_HEAD);
             Label owedLabel = figureLabel(money(owedMoney) + " owed", Palette.TEXT_MUTED);
-            return Kept.column(2, paidLabel, owedLabel);
+            VBox box = Kept.column(2, paidLabel, owedLabel);
+            box.setAlignment(Pos.CENTER_RIGHT);
+            return box;
         });
 
         // ---- the status, and the hand ----
@@ -579,23 +863,20 @@ final class ConstructionScreen {
         else if (g.siteLeft(key, pace).progress() != Game.SiteProgress.BUILDING && pace.owedOf(key) > 0) { status = "waiting for crews"; tone = Palette.WARN; }
         else if (demolition != null) { status = "demolishing"; tone = Palette.GOOD; }
         else { status = "building"; tone = Palette.GOOD; }
-        VBox statusBox = Kept.scope("status", () -> {
-            VBox box = Kept.column(4);
-            box.getChildren().add(chip(status, tone));
-            // A flow, not a row (FC2b): Rush, Foreign crews and Cancel are wider together than the column, and the last wraps under the others.
-            FlowPane hand = Kept.flow(4, 4);
+        boolean said = !"building".equals(status) && !"demolishing".equals(status);
+        VBox hand = Kept.scope("hand", () -> {
+            VBox box = Kept.column(3);
+            // A flow, not a row (FC2b): the status, Rush, Foreign crews and Cancel are wider together than the row, and the last wraps under the others.
+            FlowPane buttons = Kept.flow(6, 4);
+            buttons.setAlignment(Pos.CENTER_LEFT);
+            List<Node> kids = new ArrayList<>();
+            if (said) kids.add(Kept.scope("status", () -> chip(status, tone)));
             if (mine) {
                 if (rushed) {
-                    double[] next = g.rushPreview(key);
-                    hand.getChildren().add(Kept.scope("stop rush", () -> action("Stop rush", Palette.TEXT_BODY, () -> { g.rushSite(key, false); draw(); })));
-                    box.getChildren().add(Kept.scope("rush numbers", () -> {
-                        Label numbers = caption(String.format("next: ×%.2f the work, +%s", next[1], money(next[2])));
-                        if (next[1] < 1) numbers.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.WARN));
-                        return numbers;
-                    }));
+                    kids.add(Kept.scope("stop rush", () -> action("Stop rush", Palette.TEXT_BODY, () -> { g.rushSite(key, false); draw(); })));
                 } else if (plan.owedOf(key) > share) {
                     double[] next = g.rushPreview(key);
-                    hand.getChildren().add(Kept.scope("rush", () -> {
+                    kids.add(Kept.scope("rush", () -> {
                         Button rush = action("Rush", Palette.TEXT_BODY, () -> { g.rushSite(key, true); draw(); });
                         tip(rush, String.format("Overtime, month %.0f: %.2f times a month's work for %.3f times the crews' "
                                 + "wages - about %s more this month. From the third month a month on overtime does less "
@@ -604,7 +885,7 @@ final class ConstructionScreen {
                     }));
                 }
                 if (handable) {
-                    hand.getChildren().add(Kept.scope("abroad", () -> {
+                    kids.add(Kept.scope("abroad", () -> {
                         Button foreign = action("Foreign crews", Palette.TEXT_BODY, () -> confirmAbroad(key));
                         tip(foreign, abroadTip(abroadCard));
                         return foreign;
@@ -612,47 +893,74 @@ final class ConstructionScreen {
                 }
                 if (demolition == null) {
                     if (control.isCancelling(key)) {
-                        hand.getChildren().add(Kept.scope("keep", () -> action("Keep", Palette.TEXT_BODY, () -> { g.cancelSite(key, false); draw(); })));
+                        kids.add(Kept.scope("keep", () -> action("Keep", Palette.TEXT_BODY, () -> { g.cancelSite(key, false); draw(); })));
                     } else if (g.isPavingSite(key)) {
                         // A Paved Road site that paves gravel roads is not stopped (0.7.70; ConstructionControl, F).
-                        hand.getChildren().add(Kept.scope("paving", () -> {
+                        kids.add(Kept.scope("paving", () -> {
                             Label paving = caption(String.format(PAVING_WORDS, g.pavingNow()));
                             tip(paving, PAVING_TIP);
                             return paving;
                         }));
                     } else {
-                        hand.getChildren().add(Kept.scope("cancel", () -> action("Cancel", Palette.BAD, () -> confirmCancel(key))));
+                        kids.add(Kept.scope("cancel", () -> action("Cancel", Palette.BAD, () -> confirmCancel(key))));
                     }
                 }
-            } else if (demolition == null && (abroad == null || !"City".equals(abroad.payer))) {
-                // The city's own site handed abroad is no one's order to speak of: the crews' line below says whose it is now.
-                hand.getChildren().add(Kept.scope("theirs", () -> caption("their order")));
             }
-            box.getChildren().add(hand);
+            Kept.set(buttons.getChildren(), kids);
+            box.getChildren().add(buttons);
+            if (rushed && mine) {
+                double[] next = g.rushPreview(key);
+                box.getChildren().add(Kept.scope("rush numbers", () -> {
+                    Label numbers = caption(String.format("next: ×%.2f the work, +%s", next[1], money(next[2])));
+                    if (next[1] < 1) numbers.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.WARN));
+                    return numbers;
+                }));
+            }
+            if (overtime != null && share > 0) {
+                box.getChildren().add(Kept.scope("overtime", () -> {
+                    double more = (work / share - 1) * 100;
+                    // caption() sets its style on every draw, so the tired crews' amber below is set on both sides of its condition.
+                    Label extra = caption(more >= 0 ? String.format("+%.0f%% on overtime", more)
+                            : String.format("%.0f%% on overtime: tired crews", more));
+                    if (more < 0) extra.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.WARN));
+                    return extra;
+                }));
+            }
             if (handable) {
                 box.getChildren().add(Kept.scope("abroad numbers", () -> caption(String.format("abroad: %s, %s, %s interest saved",
                         plusMoney(abroadCard.extra()), soonerWords(abroadCard.monthsSaved()), money(abroadCard.interestSaved())))));
             }
             if (abroad != null) {
-                // Under the hand rather than in it: the hand is a column's width, and a line this long beside "their order" would squeeze both.
                 box.getChildren().add(Kept.scope("crews", () -> caption(String.format("foreign crews: %,.0f of %,.0f points left at %,.0f a month, %s; paid %s",
                         abroad.owed, abroad.points, abroad.pace, wholeMonths(abroad.monthsLeft()), money(abroad.paid)))));
             }
             return box;
         });
 
-        HBox row = Kept.row(Palette.GAP,
-                cell(order, COL_RANK),
-                grow(what),
-                cell(progressBox, COL_PROGRESS),
-                cell(crewsBox, COL_CREWS),
-                cell(moneyBox, COL_MONEY),
-                cell(statusBox, COL_STATUS));
-        row.setAlignment(Pos.CENTER_LEFT);
+        Node icon = Kept.scope("icon", () -> iconTile(template));
+        VBox main = Kept.column(4, what, progressBox);
+        main.setMinWidth(0);
+        HBox.setHgrow(main, Priority.ALWAYS);
+        HBox top = Kept.row(Palette.GAP, icon, main, cell(finish, FINISH_W), cell(moneyBox, MONEY_W));
+        top.setAlignment(Pos.TOP_LEFT);
+        VBox row = Kept.column(5, top);
+        if (hand.getChildren().size() > 1 || !((FlowPane) hand.getChildren().get(0)).getChildren().isEmpty()) {
+            VBox.setMargin(hand, new Insets(0, 0, 0, ICON + Palette.GAP));
+            row.getChildren().add(hand);
+        }
         boolean focused = key.equals(focus);
         row.setStyle("-fx-padding: 8 12 8 12; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 1 0 0 0;"
                 + (focused ? " -fx-background-color: " + Palette.RAISED + ";" : ""));
+        row.getProperties().put(ROW, key);
+        row.getProperties().put(GROUP, city ? "city" : "theirs");
         return row;
+    }
+
+    /** A payer's tag: its words in the group's colour, and the words the bench reads it by. */
+    private Label tag(String words, String colour) {
+        Label l = chip(words, colour);
+        l.getProperties().put(TAG, words);
+        return l;
     }
 
     /** A stopped shell: what it holds, and Restart or Demolish. */
@@ -664,10 +972,15 @@ final class ConstructionScreen {
 
         VBox what = Kept.scope("what", () -> {
             Label title = Kept.label(shell.building);
-            title.setWrapText(false);
+            title.setWrapText(true);
+            title.setMinWidth(0);
             title.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_LABEL));
-            return Kept.column(2, title, Kept.row(6, chip("City", Palette.MONEY),
-                    caption(String.format("%,d half-built, stopped", shell.buildings))));
+            title.getProperties().put(NAME, shell.building);
+            FlowPane who = Kept.flow(6, 2);
+            who.setAlignment(Pos.CENTER_LEFT);
+            Kept.set(who.getChildren(), List.<Node>of(Kept.scope("city", () -> tag("City", Palette.MONEY)),
+                    Kept.scope("half", () -> caption(String.format("%,d half-built, stopped", shell.buildings)))));
+            return Kept.column(2, title, who);
         });
         VBox progressBox = Kept.scope("progress", () -> {
             Label count = Kept.label(String.format("stopped at %.0f%%", fraction * 100));
@@ -677,15 +990,19 @@ final class ConstructionScreen {
             bar.setMinHeight(12);
             return Kept.column(3, count, bar);
         });
-        VBox crewsBox = Kept.scope("crews", () -> Kept.column(2, figureLabel("no crews", Palette.TEXT_MUTED), figureLabel("—", Palette.TEXT_MUTED)));
-        VBox moneyBox = Kept.scope("money", () -> Kept.column(2, figureLabel(money(shell.refunded) + " back", Palette.TEXT_LABEL),
-                caption("holds its ground")));
+        VBox finishBox = Kept.scope("finish", () -> Kept.column(2, chip("stopped", Palette.TEXT_MUTED), caption("no finish until restarted")));
+        VBox moneyBox = Kept.scope("money", () -> {
+            VBox box = Kept.column(2, figureLabel(money(shell.refunded) + " back", Palette.TEXT_LABEL), caption("holds its ground"));
+            box.setAlignment(Pos.CENTER_RIGHT);
+            return box;
+        });
         Game.BuildQuote restart = g.quoteRestart(shell);
         Game.DemolitionQuote down = g.quoteShellDemolition(shell);
-        VBox statusBox = Kept.scope("status", () -> {
-            HBox hand = Kept.row(4);
+        VBox hand = Kept.scope("hand", () -> {
+            FlowPane buttons = Kept.flow(6, 4);
+            List<Node> kids = new ArrayList<>();
             if (restart != null) {
-                hand.getChildren().add(Kept.scope("restart", () -> {
+                kids.add(Kept.scope("restart", () -> {
                     // Asks first, with the money in it, as a cancel and a demolition do
                     // (after the docs pass: it spent the quote at a click).
                     Button again = action("Restart", Palette.TEXT_BODY, () -> confirmRestart(shell));
@@ -696,205 +1013,49 @@ final class ConstructionScreen {
                 }));
             }
             if (down != null) {
-                hand.getChildren().add(Kept.scope("demolish", () -> action("Demolish", Palette.BAD, () -> confirmShellDemolition(shell))));
+                kids.add(Kept.scope("demolish", () -> action("Demolish", Palette.BAD, () -> confirmShellDemolition(shell))));
             }
-            return Kept.column(4, chip("stopped", Palette.TEXT_MUTED), hand);
+            Kept.set(buttons.getChildren(), kids);
+            return Kept.column(3, buttons);
         });
-        HBox row = Kept.row(Palette.GAP, cell(Kept.column(0), COL_RANK), grow(what), cell(progressBox, COL_PROGRESS),
-                cell(crewsBox, COL_CREWS), cell(moneyBox, COL_MONEY), cell(statusBox, COL_STATUS));
-        row.setAlignment(Pos.CENTER_LEFT);
+        Node icon = Kept.scope("icon", () -> iconTile(t));
+        VBox main = Kept.column(4, what, progressBox);
+        main.setMinWidth(0);
+        HBox.setHgrow(main, Priority.ALWAYS);
+        HBox top = Kept.row(Palette.GAP, icon, main, cell(finishBox, FINISH_W), cell(moneyBox, MONEY_W));
+        top.setAlignment(Pos.TOP_LEFT);
+        VBox row = Kept.column(5, top);
+        if (!((FlowPane) hand.getChildren().get(0)).getChildren().isEmpty()) {
+            VBox.setMargin(hand, new Insets(0, 0, 0, ICON + Palette.GAP));
+            row.getChildren().add(hand);
+        }
         row.setStyle("-fx-padding: 8 12 8 12; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 1 0 0 0;");
+        row.getProperties().put(ROW, "shell:" + shell.templateId);
+        row.getProperties().put(GROUP, "shells");
         return row;
     }
 
     /* =====================================================================
-       THE TIMELINE: a bar a site, from now to when it finishes at today's
-       queue, the city's in its blue and everybody else's in the business
-       violet; a stopped shell has no finish to draw.
-       ===================================================================== */
-
-    private VBox timeline() {
-        Game g = ui.game;
-        BuildingManager bm = g.getBuildingManager();
-        double atEveryPost = g.getBuildingOutputAtEveryPost();
-        List<String> keys = new ArrayList<>(bm.cityOrder());
-        for (String k : bm.siteKeysOnSite()) if (!keys.contains(k)) keys.add(k);
-        List<String> names = new ArrayList<>();
-        List<Double> months = new ArrayList<>();
-        List<String> colours = new ArrayList<>();
-        double longest = 0;
-        BuildingManager.Plan pace = g.sitesPlan();
-        for (String k : keys) {
-            double m = g.sitePaceMonths(k, pace);
-            names.add(bm.nameOfSite(k));
-            months.add(m);
-            colours.add(bm.isCitySite(k) ? Palette.MONEY : Palette.BUSINESS);
-            if (!Double.isNaN(m) && m < 1e6) longest = Math.max(longest, m);
-        }
-        double axis = Math.min(TIMELINE_MAX, Math.max(12, Math.ceil(longest / 12) * 12));
-
-        Label caption = sectionCaption("WHEN EACH FINISHES");
-        HBox key = Kept.row(Palette.GAP_LOOSE, keySwatch(Palette.MONEY, "the city"),
-                keySwatch(Palette.BUSINESS, "investors and landlords"));
-        Region gap = Kept.region();
-        HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox top = Kept.row(Palette.GAP, caption, infoButton("Each bar runs from now to when the site's last "
-                + "building finishes at today's queue: this month's crews, held steady - orders placed later "
-                + "take crews from it, and a site finishing frees crews for the rest. The city's sites with an "
-                + "order set are timed in that order; a rushed one at each month's overtime.", false), gap, key);
-        top.setAlignment(Pos.CENTER_LEFT);
-
-        VBox box = Kept.column(6, top);
-        box.setStyle("-fx-padding: 10 12 12 12;" + Palette.block(Palette.PANEL, Palette.EDGE));
-        // Kept (KP3): what comes and goes is a scope of its own; the bars are a picture, told their figures.
-        if (keys.isEmpty()) {
-            box.getChildren().add(Kept.scope("nothing", () -> caption("Nothing on site.")));
-        } else {
-            box.getChildren().add(Kept.scope("bars", () -> {
-                Timeline bars = Kept.of(Timeline.class, Timeline::new);
-                bars.set(names, months, colours, axis);
-                return bars;
-            }));
-        }
-        if (!bm.getControl().shells().isEmpty()) {
-            box.getChildren().add(Kept.scope("shells", () -> caption(bm.getControl().shells().size() + " stopped shell(s): no finish until restarted.")));
-        }
-        return box;
-    }
-
-    /** The longest the timeline's axis runs, in months: fifty years; a site later than that runs off its end. */
-    static final double TIMELINE_MAX = 600;
-
-    /**
-     * The bars, laid out to the width they are given. Kept (KP3): a picture of the game's own, made once through
-     * Kept.of() and told its figures by set(), which keeps its parts while the number of ticks and of sites holds
-     * (the common month: the sites the same, their months moved) and builds them afresh when either changes. Its
-     * parts are its own, made with new, never through Kept (Kept's pool is the page's).
-     */
-    private static final class Timeline extends Pane {
-        /** The names' column, a row, and the band the years are labelled in above the bars, in pixels. */
-        private static final double NAME = 210, ROW = 26, TOP = 18;
-        private List<Double> months = List.of();
-        private double axis = 12;
-        private final List<Region> bars = new ArrayList<>();
-        private final List<Label> names = new ArrayList<>(), ends = new ArrayList<>();
-        private final List<Region> ticks = new ArrayList<>();
-        private final List<Label> tickNames = new ArrayList<>();
-        /** How many ticks and how many sites the parts were made for at the last set(); -1 before the first. */
-        private int tickCount = -1, siteCount = -1;
-
-        Timeline() { }
-
-        /** The sites drawn now: their names, months to finish (NaN: stalled), bar colours, and the axis' length in months. */
-        void set(List<String> siteNames, List<Double> months, List<String> colours, double axis) {
-            boolean moved = this.axis != axis || !months.equals(this.months);
-            this.months = months;
-            this.axis = axis;
-            int years = (int) Math.round(axis / 12);
-            int every = years <= 6 ? 1 : years <= 15 ? 2 : years <= 30 ? 5 : 10;
-            int wantTicks = years / every + 1;
-            if (wantTicks != tickCount || siteNames.size() != siteCount) {
-                tickCount = wantTicks;
-                siteCount = siteNames.size();
-                build();
-            }
-            int t = 0;
-            for (int y = 0; y <= years; y += every, t++) {
-                tickNames.get(t).setText(y == 0 ? "now" : "+" + y + " yr");
-                Object was = tickNames.get(t).getUserData();
-                double at = (double) y * 12;
-                if (!(was instanceof Double d) || d != at) {
-                    tickNames.get(t).setUserData(at);
-                    moved = true;
-                }
-            }
-            for (int i = 0; i < siteNames.size(); i++) {
-                names.get(i).setText(siteNames.get(i));
-                bars.get(i).setStyle("-fx-background-color: " + colours.get(i) + "; -fx-opacity: 0.85;"
-                        + " -fx-background-radius: 4;");
-                double m = months.get(i);
-                ends.get(i).setText(Double.isNaN(m) ? "stalled" : m > axis ? monthsWait(m) + " ›" : monthsWait(m));
-            }
-            double h = TOP + ROW * siteNames.size() + 6;
-            setMinHeight(h);
-            setPrefHeight(h);
-            if (moved) requestLayout();
-        }
-
-        /** The parts for tickCount ticks and siteCount sites: their text and colours are set() at once after. */
-        private void build() {
-            getChildren().clear();
-            bars.clear();
-            names.clear();
-            ends.clear();
-            ticks.clear();
-            tickNames.clear();
-            for (int t = 0; t < tickCount; t++) {
-                Region tick = new Region();
-                tick.setStyle("-fx-background-color: " + Palette.HAIRLINE + ";");
-                ticks.add(tick);
-                Label n = new Label();
-                n.setStyle(Palette.figureRegular(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
-                tickNames.add(n);
-            }
-            getChildren().addAll(ticks);
-            getChildren().addAll(tickNames);
-            for (int i = 0; i < siteCount; i++) {
-                Label name = new Label();
-                name.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_BODY));
-                name.setMaxWidth(NAME - 10);
-                Region bar = new Region();
-                Label end = new Label();
-                end.setStyle(Palette.figureRegular(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
-                names.add(name);
-                bars.add(bar);
-                ends.add(end);
-            }
-            getChildren().addAll(names);
-            getChildren().addAll(bars);
-            getChildren().addAll(ends);
-        }
-
-        @Override protected double computePrefWidth(double height) { return 600; }
-
-        @Override protected void layoutChildren() {
-            double w = getWidth();
-            double x0 = NAME, span = Math.max(40, w - NAME - 90);
-            double bottom = TOP + ROW * names.size();
-            for (int i = 0; i < ticks.size(); i++) {
-                double m = (Double) tickNames.get(i).getUserData();
-                double x = x0 + span * m / axis;
-                ticks.get(i).resizeRelocate(Math.round(x), TOP - 2, 1, bottom - TOP + 2);
-                Label n = tickNames.get(i);
-                double nw = n.prefWidth(-1);
-                n.resizeRelocate(x - nw / 2, 0, nw, 14);
-            }
-            for (int i = 0; i < names.size(); i++) {
-                double y = TOP + ROW * i + 4;
-                Label name = names.get(i);
-                name.resizeRelocate(0, y, NAME - 10, 18);
-                double m = months.get(i);
-                double len = Double.isNaN(m) ? 0 : span * Math.min(1, m / axis);
-                bars.get(i).resizeRelocate(x0, y, Math.max(2, len), 18);
-                Label end = ends.get(i);
-                end.resizeRelocate(x0 + len + 6, y + 1, end.prefWidth(-1), 16);
-            }
-        }
-    }
-
-    /* =====================================================================
-       DEMOLISH: the city's buildings by type, the stopped shells, and the
-       businesses' and landlords' for a buy-out; pick one, set the number,
-       and the staging card says what it would do - the tax dial's pattern:
-       nothing happens until "Demolish N", and Discard puts it back.
+       PULL DOWN: the city's buildings by kind, the businesses' and the
+       landlords' for a buy-out, and the stopped shells; pick one, set the
+       number, and the staging card says what it would do - the tax dial's
+       pattern: nothing happens until "Demolish N", and Discard puts it back.
+       (Construction > Pull down; the map card's Pull down is a later slice's.)
        ===================================================================== */
 
     /** The picker's list of rows as the last draw made it, which the find box refills in place as it is typed in. */
     private VBox pickerList;
 
-    private HBox demolish() {
+    private VBox pullDown() {
         Game g = ui.game;
         BuildingManager bm = g.getBuildingManager();
+
+        // A pick that has gone (the building came down, the shell was restarted) is let go.
+        BuildingsTemplate t = pick == null ? null : bm.getTemplateByName(pick);
+        ConstructionControl.Shell shell = pickShell && t != null ? bm.getControl().shellOf(t.getId()) : null;
+        if (t == null || (pickShell && shell == null) || (!pickShell && g.demolishable(t) <= 0)) pick = null;
+        // Picked, the staging card is the page: with its money, Demolish and Discard, which puts the list back.
+        if (pick != null) return Kept.column(Palette.GAP, Kept.scope("staging", this::stagingCard));
 
         // ---- the picker ----
         // Kept (KP3): the box is the one the last draw made, its text set only where it differs and never while it has the
@@ -914,78 +1075,79 @@ final class ConstructionScreen {
             });
         }
         fillPicker(list);
-        javafx.scene.control.ScrollPane scroller = Kept.of(javafx.scene.control.ScrollPane.class,
-                javafx.scene.control.ScrollPane::new);
-        if (scroller.getContent() != list) scroller.setContent(list);
-        scroller.setFitToWidth(true);
-        scroller.setPrefHeight(460);
-        scroller.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
-        VBox picker = Kept.column(6, Kept.scope("picker caption", () -> sectionCaption("WHAT TO PULL DOWN")), find, scroller);
-        picker.setPrefWidth(290);
-        picker.setMinWidth(250);
-        picker.setStyle("-fx-padding: 10 10 10 10;" + Palette.block(Palette.PANEL, Palette.EDGE));
-
-        // ---- the staging card ----
-        VBox stage = Kept.scope("staging", this::stagingCard);
-        HBox.setHgrow(stage, Priority.ALWAYS);
-        HBox both = Kept.row(Palette.GAP_LOOSE, picker, stage);
-        both.setMaxWidth(Double.MAX_VALUE);
-        return both;
+        list.setStyle("-fx-padding: 4 8 8 8;" + Palette.block(Palette.PANEL, Palette.EDGE));
+        VBox page = Kept.column(Palette.GAP,
+                Kept.scope("pick line", () -> PanelPieces.sentence("Pick it on the map, or find it here", Palette.TEXT_LABEL)),
+                Kept.scope("rules", this::rulesLine), find, list);
+        return page;
     }
 
-    /** The picker's rows: the city's buildings, the shells, then the businesses' and the landlords'. */
+    /** The picker's rows: the city's own by kind, most first, then the businesses' and the landlords' for a buy-out, then the shells. */
     private void fillPicker(VBox list) {
         Game g = ui.game;
         BuildingManager bm = g.getBuildingManager();
         list.getChildren().clear();
         String f = filter == null ? "" : filter.trim().toLowerCase();
-        List<Node> city = new ArrayList<>(), theirs = new ArrayList<>(), shells = new ArrayList<>();
+        List<BuildingsTemplate> city = new ArrayList<>(), theirs = new ArrayList<>();
         for (BuildingsTemplate t : bm.getTemplates()) {
             if (t == null) continue;
             long n = g.demolishable(t);
             if (n <= 0 || (!f.isEmpty() && !t.getName().toLowerCase().contains(f))) continue;
-            if (g.isCitysToDemolish(t)) city.add(pickRow(t.getName(), n, false));
-            else if (g.isBuyOutable(t)) theirs.add(pickRow(t.getName(), n, false));
+            if (g.isCitysToDemolish(t)) city.add(t);
+            else if (g.isBuyOutable(t)) theirs.add(t);
         }
+        // By count, the most first; kinds of a count by name.
+        Comparator<BuildingsTemplate> byCount = Comparator.<BuildingsTemplate>comparingLong(g::demolishable).reversed().thenComparing(BuildingsTemplate::getName);
+        city.sort(byCount);
+        theirs.sort(byCount);
+        List<ConstructionControl.Shell> shells = new ArrayList<>();
         for (ConstructionControl.Shell s : bm.getControl().shells()) {
             if (!f.isEmpty() && !s.building.toLowerCase().contains(f)) continue;
-            shells.add(pickRow(s.building, s.buildings, true));
+            shells.add(s);
         }
         // Kept (KP3): the headings and the "none standing" lines are scopes of their own, a row one keyed by its building (pickRow()).
-        list.getChildren().add(Kept.scope("city head", () -> listHead("THE CITY'S BUILDINGS")));
+        list.getChildren().add(Kept.scope("city head", () -> listHead(String.format("THE CITY'S OWN · %d KIND%s", city.size(), city.size() == 1 ? "" : "S"), "city")));
         if (city.isEmpty()) list.getChildren().add(Kept.scope("city none", () -> caption("none standing")));
-        list.getChildren().addAll(city);
-        if (!shells.isEmpty()) {
-            list.getChildren().add(Kept.scope("shells head", () -> listHead("STOPPED SHELLS")));
-            list.getChildren().addAll(shells);
-        }
-        list.getChildren().add(Kept.scope("theirs head", () -> listHead("BUSINESSES' AND LANDLORDS' - BUY OUT FIRST")));
+        for (BuildingsTemplate t : city) list.getChildren().add(pickRow(t, g.demolishable(t), false));
+        list.getChildren().add(Kept.scope("theirs head", () -> listHead("BUSINESSES' AND LANDLORDS' · BOUGHT OUT FIRST", "theirs")));
         if (theirs.isEmpty()) list.getChildren().add(Kept.scope("theirs none", () -> caption("none standing")));
-        list.getChildren().addAll(theirs);
+        for (BuildingsTemplate t : theirs) list.getChildren().add(pickRow(t, g.demolishable(t), false));
+        if (!shells.isEmpty()) {
+            list.getChildren().add(Kept.scope("shells head", () -> listHead("STOPPED SHELLS", "shells")));
+            for (ConstructionControl.Shell s : shells) list.getChildren().add(pickRow(bm.getTemplate(s.templateId), s.buildings, true, s.building));
+        }
     }
 
-    private Label listHead(String text) {
+    private Label listHead(String text, String kind) {
         Label l = Kept.label(text);
         l.setWrapText(false);
         l.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_LABEL) + " -fx-padding: 8 0 2 2;");
+        l.getProperties().put(HEAD, kind);
         return l;
     }
 
-    private Node pickRow(String name, long n, boolean shell) {
+    private Node pickRow(BuildingsTemplate t, long n, boolean shell) { return pickRow(t, n, shell, t.getName()); }
+
+    private Node pickRow(BuildingsTemplate t, long n, boolean shell, String name) {
         // Kept (KP3): a row is a scope keyed by its building (a shell's apart from the standing buildings').
         return Kept.scope((shell ? "shell:" : "building:") + name, () -> {
             boolean on = name.equals(pick) && shell == pickShell;
+            Node icon = Kept.scope("icon", () -> {
+                String svg = t == null ? Icons.CRANE : BuildingLook.icon(t), colour = t == null ? Palette.TEXT_LABEL : BuildingLook.colour(t);
+                return Pieces.icon(svg, colour, 16);
+            });
             Label label = Kept.label(name);
             label.setWrapText(false);
             label.setStyle(Palette.words(Palette.SIZE_BODY, on ? Palette.TEXT_HEAD : Palette.TEXT_LABEL));
             Region gap = Kept.region();
             HBox.setHgrow(gap, Priority.ALWAYS);
             Label howMany = figureLabel(String.format("%,d", n), Palette.TEXT_MUTED);
-            HBox row = Kept.row(6, label, gap, howMany);
+            HBox row = Kept.row(8, icon, label, gap, howMany);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setStyle("-fx-padding: 6 8 6 8; -fx-cursor: hand; -fx-background-radius: " + Palette.RADIUS + ";"
                     + (on ? " -fx-background-color: " + Palette.PINNED + "; -fx-border-color: " + Palette.BUILDING
                             + "; -fx-border-width: 0 0 0 3;" : ""));
+            row.getProperties().put(ROW, (shell ? "shell:" : "building:") + name);
             Kept.give(row.onMouseClickedProperty(), e -> {
                 pick = name;
                 pickShell = shell;
@@ -1002,19 +1164,10 @@ final class ConstructionScreen {
         VBox card = Kept.column(Palette.GAP);
         card.setStyle("-fx-padding: 14 16 14 16;" + Palette.block(Palette.PANEL, Palette.EDGE));
         card.setMaxWidth(Double.MAX_VALUE);
-        BuildingsTemplate t = pick == null ? null : bm.getTemplateByName(pick);
-        ConstructionControl.Shell shell = pickShell && t != null ? bm.getControl().shellOf(t.getId()) : null;
+        BuildingsTemplate t = bm.getTemplateByName(pick);
+        ConstructionControl.Shell shell = pickShell ? bm.getControl().shellOf(t.getId()) : null;
         // Kept (KP3): what the card says depends on what is picked, and each state is a scope of its own, so a pick
-        // that is let go (the building came down) or made hands nothing of the old card to the new one.
-        if (t == null || (pickShell && shell == null) || (!pickShell && g.demolishable(t) <= 0)) {
-            pick = null;
-            card.getChildren().addAll(Kept.scope("nothing picked", () -> {
-                Label none = Kept.label("Pick a building on the left.");
-                none.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_MUTED));
-                return List.<Node>of(sectionCaption("WHAT IT WOULD DO"), none, rulesLine());
-            }));
-            return card;
-        }
+        // that is made hands nothing of the old card to the new one.
         card.getChildren().addAll(Kept.scope("picked", () -> pickedParts(t, shell)));
         return card;
     }
@@ -1133,10 +1286,12 @@ final class ConstructionScreen {
             Label sure = caption(total > g.getCash()
                     ? "The treasury is short of " + money(total - g.getCash()) + "."
                     : "Nothing happens until you press it.");
-            HBox buttons = Kept.row(Palette.GAP, go, discard, sure);
+            // The words under the buttons, not beside them: the panel is no wider than the two buttons and the line together.
+            HBox buttons = Kept.row(Palette.GAP, go, discard);
             buttons.setAlignment(Pos.CENTER_LEFT);
-            VBox.setMargin(buttons, new Insets(8, 0, 0, 0));
-            return buttons;
+            VBox box = Kept.column(4, buttons, sure);
+            VBox.setMargin(box, new Insets(8, 0, 0, 0));
+            return box;
         }));
         out.add(Kept.scope("rules", this::rulesLine));
         return out;

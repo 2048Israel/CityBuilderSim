@@ -64,10 +64,10 @@ final class Frame {
     /** A zoom button's side: the gutter less 6 px either side. */
     static final double ZOOM_BUTTON = 32;
 
-    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3), Build's Overview and categories (UX7), Sectors and Government (UX10), People, Services, Infrastructure and the Land office (UX9), Finances (UX11), the Bank and Trade (UX12); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
+    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3), Build's Overview and categories (UX7), Sectors and Government (UX10), People, Services, Infrastructure and the Land office (UX9), Finances (UX11), the Bank and Trade (UX12), Rankings and Construction (UX23); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
     static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN, BuildScreen.SCREEN, "showSectorMenu", "showGovernmentMenu",
             "showPopulationInfoMenu", "showHouseholdMenu", "showServicesStatsMenu", "showInfrastructureMenu", "showLandMenu", "showLandFunding",
-            "showLandFellShort", "showFinanceMenu", "showBankMenu", "showForeignMenu", "showRankingsMenu");
+            "showLandFellShort", "showFinanceMenu", "showBankMenu", "showForeignMenu", "showRankingsMenu", ConstructionScreen.SCREEN);
 
     private final UserInterface ui;
 
@@ -565,7 +565,8 @@ final class Frame {
                 p.add(new Crumb("Build", "build|" + BuildScreen.BUILD_HOME, b::showOverview));
                 if (ConstructionScreen.SCREEN.equals(screen)) {
                     ConstructionScreen c = ui.constructionScreen;
-                    String first = "Sites", tab = c.tab;
+                    // The list is the page (UX23); "Pull down" is its one level, and the old names Timeline and Demolish land on them.
+                    String first = ConstructionScreen.LIST, tab = ConstructionScreen.homeOf(c.tab);
                     p.add(new Crumb("Construction", "construction|" + first, () -> c.showTab(first)));
                     if (!first.equals(tab)) p.add(new Crumb(tab, "construction|" + tab, () -> c.showTab(tab)));
                 } else {
@@ -720,6 +721,11 @@ final class Frame {
             return g;
         });
         kids.add(gap);
+        // (UX23) Construction's head: Pull down, the list of what may come down, beside Wide; on its own page it is the crumb.
+        if (ConstructionScreen.SCREEN.equals(screen) && !ConstructionScreen.PULL_DOWN.equals(ConstructionScreen.homeOf(ui.constructionScreen.tab))) {
+            kids.add(Kept.scope("pulldown", () -> button(Icons.HAMMER, ConstructionScreen.PULL_DOWN, "The buildings that may come down, by kind",
+                    () -> ui.constructionScreen.showTab(ConstructionScreen.PULL_DOWN))));
+        }
         if (panel) {
             kids.add(Kept.scope("wide", () -> button(Icons.EXPAND, "Wide", "The page over the whole map", () -> widen(true))));
         } else if (narrowPage) {

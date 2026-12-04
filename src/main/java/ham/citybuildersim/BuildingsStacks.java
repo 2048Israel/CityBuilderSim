@@ -239,6 +239,19 @@ public class BuildingsStacks {
     public boolean hasAbroad() { return !abroadContracts.isEmpty(); }
 
     /**
+     * Every payer with work on this site, each once, in the order the orders were placed: those with a contract at home first,
+     * then those whose work is all with the foreign crews (UX23, CHECK 2: a payer's whole contract moves to getAbroadContracts()
+     * when all its points are handed over, so getContracts() alone names nobody for a site handed wholly abroad). Read-only: who the
+     * page tags, groups and colours a site by. isCitysOwn() is still what the player may reorder.
+     */
+    public java.util.List<String> payers() {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        for (Contract c : contracts.values()) out.add(c.payer);
+        for (Contract c : abroadContracts.values()) out.add(c.payer);
+        return java.util.List.copyOf(out);
+    }
+
+    /**
      * Hands {@code points} of a payer's work at home to the foreign crews (FC2b): of its home contract, the share those points
      * are of the payer's own points of the site (its share of what is owed, homePointsShare()) moves - value, units, allowance
      * and points alike - from the contracts the city's crews' rule earns to the ones the foreign crews' part does, merged into
