@@ -176,6 +176,9 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
   closed town ends the two years a few out of work above its twin (152 against 146; on the old bid the wave ended in
   month 15). A region that loses jobs for good comes back over years (Blanchard and Katz 1992), so the wave's end is
   printed, not required, and the one-orphan bound holds in every month of the two years, in the wave and after it.
+  Main has the same line red since 12-03 (`docs/notes/gate.txt`, and `known-reds.txt` under FS11: "no recovery
+  after its global widest"); on HF1 the line is printed, so that red is not HF1's to carry: DeathRecordCheck is green
+  on HF1 with 0.9.270 merged.
 - **HouseholdMemoryCheck.** Section 3's replica builds the people left over the memory's way (`placePoolFirst()`).
   Since ORB1 the young place their children while their adults last, so in that month the young offer none; the
   figure is printed, and the offer is caused in a second fixture, a month short of young adults (REV-HF1 P4), where
