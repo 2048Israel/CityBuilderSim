@@ -315,6 +315,15 @@ public final class FreightView {
                 fin(fr.getHaulageBilled()), fin(fr.getFuelBill()), quote);
     }
 
+    /**
+     * The railway's first station while it has none (UX21), for the screens: the station it would order first, the tonnes a month
+     * the stations leave uncarried and the tonnes it wants for it to be worth laying; null with a station standing or on site, or
+     * none in its catalogue. The very figures the investors' word "no station yet" says (Freight.firstStationGap()).
+     */
+    static Freight.FirstStation firstStation(Freight fr) {
+        return fr.firstStationGap();
+    }
+
     static PortsPage portsPage(Game game, Freight fr, Ports ports, BuildingManager buildings) {
         PortDivision pd = fr.portDivision();
         double[] capacity = Ports.berths(buildings), onSite = Ports.berthsOnSite(buildings);
