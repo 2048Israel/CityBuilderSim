@@ -73,7 +73,8 @@ The details:
   `ChartBench.screenShareMadeNew`. A keyed chart splits a line off under the
   third. A chart made new for the key, with the line now between the third and
   OWN_PANE_REJOIN, keeps the pane. A chart of a key never laid joins it:
-  `[2, 2, 1]`. Main's tree would give `[2, 1, 1]`.
+  `[2, 2, 1]`. Shown red by mutation: with main's `TimeChart` put back, the same
+  fixture gives `[2, 1, 1]` and the assertion FAILs.
 
 **(c) The Sankey's two signs: SankeyCheck, "the young town ran months with a deficit and months with a
 surplus"** (6 and 0). Section 3 counted `ForeignAccounts.balance()` over 24
@@ -105,7 +106,8 @@ money. Reordered, every sample in each half has its half's sign.
 ## The trace: unchanged, by the compiled classes
 
 There is no model change. Main's classes (`target/main-control`, a detached
-worktree at `ca6bf1842`) and the branch's were compiled from source and
+worktree at `ca6bf1842`) and the branch's (`213d0e911`, every source change; since
+then only the notes, the known reds and a merge of UX27) were compiled from source and
 compared with `diff -rq`. 25 class files differ:
 
 - the harnesses: KeptCheck and its nested classes, SankeyCheck and
