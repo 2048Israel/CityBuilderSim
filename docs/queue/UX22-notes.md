@@ -181,6 +181,39 @@ Order: the model, the save, then the screens (contract 4).
   land on Its books; the Balance sheet opens open Its books; the hub's Money door checks Its books with its Money part
   in view; "the Money page itself stays" says Money is a part of Its books; section 7 gained Its books' Picture and
   Statement (the kept pages' count matches `pages()`).
+- ★ **Trade** (slice 10): `PAGES` is Overview, What we trade, Partners, The vault and the $; `pageOf` and `partOf` send
+  The month, The currency and The reserves to the page and card that hold the figure now (the alerts' "Buy reserves",
+  money that can leave and the dollar debt land on the exchange's, leave's and debt's cards on the vault page;
+  AlertsScreen, BankScreen, PolicyScreen, SummaryScreen and FinancesScreen keep their calls). The overview: the three
+  gauges the verdict (red when two are, today's readings and colours), four figures (sold, bought, the month, the $),
+  the month as steps with the capital in a line (the river's toggle kept), what each holds of the other, the goods as
+  bars, four doors (the month's to its statement wide), the partners docked (`trade-overview`; wide a column card; a
+  partner's flag is `Icons.FLAG`: the model has no nations' flags). The vault and the $: the verdict, four figures,
+  the cover on the 3- and 6-month lines with the exchange's steps, Buy reserves and the floor's chip; the rate on both
+  scales with the 25% and 50% lines (only parity's bands coloured, as B19), "how it is set: The dials" to
+  `CentralDials.CURRENCY`; the ten years through `TimeChart.kept`; whose it is and what the vault is in; under them
+  everything the two pages had. The floor docked (`trade-vault`; wide a column card): off, 3 or 6 months, 0.5%, 1% or
+  2%, staged and kept by "Keep the floor" through `game.setVaultFloor`, with `vaultFloorWouldBuy()`, the order as it
+  stands, bought this month and since the city began. The crumb still says "Trade" (Frame's).
+- ★ **Partners fits its figures** (slice 10, the orchestrator's 12-03 piece; slice 11 the panel): shared, added
+  beside `grid` and `gridCell` (unchanged): `Pieces.fittedGrid` and `Pieces.fitCell`, columns as wide as their widest
+  figure and a name column never narrower than its longest word; `PartnersPage`'s fixed `strip`/`stripRows` gone. HCT1's
+  four MoneyPagesCheck rows naming UX22 green and out of known-reds. The panel's figures are 42 px at the city's short
+  money, so MoneyPagesCheck 16 forces a 21-character figure into the first row at 1920x1080 and 1536x864 and asserts no
+  column runs over its neighbour (red with the old 76 px columns put back).
+- ★ **What we trade** (slice 11): the goods by partner as a Sankey (`TradeFlow.byPartner`), the chip Month | This year
+  (`byPartnerMonth`; a key `GOODS_MONTH` in `openLines`, kept through a redraw: NewGameCheck lists screens' fields),
+  Month with its line that the partners' sums and the balance of payments' do not foot yet and the goods to the edge
+  below as before; a nation's node opens Partners; the month's river beside (wide, `riverBeside(r, w)` new: `river()`
+  draws only at the panel's or Wide's width) and under (the panel). Nations' names cut to their label box with the full
+  name in the tip; the closing bands "Sold past bought" and "Bought past sold"; the panel's column heads one word.
+  Left out: the mockup's "Over the years ›" chip; by good | by business stays in the hero card.
+- **Assertions moved and retired** (slices 10-11): MoneyPagesCheck 8's five figures are the overview's four (THE
+  CURRENCY is THE $), the vault page's four in 15; the page chips' assertions wide only, the panel's doors in 15; the
+  partner presses on the overview use the dock in the panel; `RESERVES`, `THE_RATE` and `MONTH` name the new pages;
+  KeptCheck's Trade pages by name, "six pages" four, the river on the overview. Retired: KeptCheck's count-up views on
+  What we trade and The month (the strip's SOLD and BOUGHT count on the overview only now; The month is no page).
+  MoneyPagesCheck 2 also runs `trade/What we trade/month`.
 - **Kept's reds on the new pages** (slice 4k and mine; KeptCheck on the laptop, main's own run there the control,
   all OK): the hub's blocks had a bar's region and a row's spring in one scope, so a block that changed form between
   months handed the spring the bar's style (each form its own scope now); `Game.cityBalance()` read the fund before
