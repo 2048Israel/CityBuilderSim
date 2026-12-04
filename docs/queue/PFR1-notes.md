@@ -262,7 +262,8 @@ of their own, are uncaused premises the run cost exposes; restate them to a real
 real-world reading (Check reality): a works does not run on power at the cap when its goods cannot pay for it.
 
 - **PlantFreightCheck** (1): "no sector" was an exact zero; the room the capped plants leave rounds to 1.1e-16
-  on the box. To the cent (`TO_THE_CENT`).
+  on the box. To the cent (`TO_THE_CENT`) at d723ee0f0; since REV-PFR1's SHIP the model is mended instead and the
+  exact zero restored (below).
 - **PowerPlantsCheck** (1): REV-PFR1 P2 books the plants' outside haulage in services (`Game.tradeByGood`); the
   services line is now the upkeep and the outside haulage.
 - **PowerDrawCheck** (36). Its fixtures billed power at 1 a kW-month, about 3,900 times `FOUNDING_TARIFF`; at 1
@@ -306,6 +307,40 @@ the worn fleet, so a solvent works' settled activity overstates its make by the 
 at four tenths, its purse whole: activity 0.4 against 0.39867 made, `PfrProbe3` on scratch). Read the ratio the make
 ran at. Main's since PL1; PFR1 only uncovered it by restating the fixture's price.
 
+## REV-PFR1's SHIP on the dry run's mends (d723ee0f0)
+
+SHIP, with one P2 and three P3s, all taken:
+- **P2, PowerDrawCheck's `midMonth()`**: its fixture line now asserts the served book (`getStruckBook().ratio == 1`),
+  not only prints it. 426 ok.
+- **P3, the cap's dust, mended in the model**: `Haulage.billMonth()` took the room the capped plants leave as
+  capacity less firmSum x firmFit, which is rounding (1.1e-16 on the box) and carried each sector that much. The
+  room is now 0 when the plants alone pass the trucks; PlantFreightCheck is back to `sectors == 0`, exactly (48 ok,
+  HaulageCheck green). PWF1's cap, this batch's code. The trace cannot move: the changed
+  expression is reached only when the plants pass the trucks, and LongPlaytest's default 1900 founding, played on
+  the laptop with the old line and a print on that branch, never reached it in its 2,400 months (no print; the same
+  one m602 move its only red). So the default trace is bit for bit as before and the 80 stands. On a seed that
+  does cap the plants, a sector was carried about 1e-16 of its legs before and nothing now, which can move a
+  later figure only through rounding.
+- **P3, the known-red row**: the red line is `a building on the map moved` padded, `1 time(s), months 602-602`; it
+  names no building (the worst-month line under it does: one Water Treatment Plant carried into district (-1,0)),
+  and `KnownReds` reads only the red line. The row's part is the whole line, count and months with it, the narrowest
+  it carries: a second move, or one in another month, prints NEW. docs/queue/BMV1.md gains the default 1900
+  founding at d723ee0f0 as its shorter reproduction (602 months against 1,204, about 900 boxes against 21,709).
+- **P3, notes and records**: the changelog block says PW5-F1's thermal "made nothing" left the law; VBB1's row says to
+  drop `staffInDebt()` when it mends, so the solvent mine becomes the check. The 77.8 times split (`PfrProbe11` on
+  scratch, HydrogenSteelCheck section 4's served city, its second month, each per kWh over the losses, in times the
+  tariff): industry 77.81 = the coal plant's energy 66.52 (fuel 59.26, the haul 0.26, upkeep 7.00) + the wires
+  11.29. No outside haulage: Haulage carried the plants' 4,711 t itself, the utility's freight abroad 0. So the fuel
+  is 76% of the price, the wires 15%, upkeep 9% and the haul 0.3%; the haul is 0.4% of the delivered coal (0.000249
+  a unit on 0.05675). In the capped first month (311 times) the haul was 0.9%.
+
+Check reality: the haul does not dominate, so nothing is restated. Transport is about 41% of coal delivered to US
+power plants (EIA), but that average is long rail hauls from distant basins; a mine-mouth plant pays next to nothing
+for transport, and the city's haul is a truck leg inside the city, which is that case. Coal the city imports already
+carries the world's freight in its price (`Good.baseFreight()`, 12.5% of thermal coal's import price), so neither
+end is a long haul. A city that hauls its coal hundreds of kilometres by rail is not modelled. That is a finding for
+the todo, not this batch's.
+
 ## Where it stands
 
 Mends at 2df53ef05 mailed 2026-12-03 01:33; REV-PFR1 found no defect to hold the gate (01:45) and asked items 2-5,
@@ -315,7 +350,9 @@ mended at 0477fe583; SHIP on it with P3 and P2, both taken, mailed at b673f82ff 
 ("The checks", above), recorded as docs/ensemble/PFR1.md; A1, R2, K2 and H2 kept as info. The dry run went red
 (above): six harnesses mended, LongPlaytest named under BMV1, VBB1 queued. Next: "PFR1 mends at", REV-PFR1's
 delta look at the restated fixtures, then a new dry run after MED2's gate, the gate-run line, the marker dropped,
-and ready.
+and ready. REV-PFR1 gave the mends SHIP with one P2 and three P3s, all taken at f0a0af880 and the commit after
+it ("REV-PFR1's SHIP on the dry run's mends", above). Next: "PFR1 dry run?", a new ALL dry run after MED2's dry run
+and gate, the gate-run line, the marker dropped, and ready.
 
 ## For the manual
 
