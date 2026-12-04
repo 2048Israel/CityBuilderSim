@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — KFS1, Kept and Sankey premises a moved city leaves uncaused — 2026-12-03, ready, see docs/queue/KFS1-notes.md
 A chart keeps the lines it put in panes of their own in its session setup, by key, beside its window and the player's
