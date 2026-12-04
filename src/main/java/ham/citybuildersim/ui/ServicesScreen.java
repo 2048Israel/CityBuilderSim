@@ -5300,13 +5300,14 @@ final class ServicesScreen {
                 upkeepAbroad != 0 ? Kept.scope("upkeep abroad", () -> bookRow("Plant upkeep, paid abroad", -upkeepAbroad, null)) : null,
                 sTotal("Net income, outside the city", tightMoney(toDollars(powerOut)), null),
                 waterPower != 0 ? Kept.scope("sold to the water", () -> bookRow("Internal transfer: sold to the water works", waterPower, Palette.TEXT_MUTED)) : null,
+                // The transfer's own note, under its line: one sentence of its own, so the tariff's note stays two lines in the wide sheet (PanelPagesCheck 7).
+                waterPower != 0 ? Kept.scope("transfer note", () -> sNote("The water works' power, which the water's books pay: in neither book's outside income, and "
+                        + tightMoney(0) + " in the treasury.")) : null,
                 sNote(String.format("%s billed at the month's market price, %s a kW for shops and offices, "
                         + "%s for heavy industry. The other %s is the homes and the city's own "
                         + "buildings, which is real load and no outside revenue.",
                         power(uh.getBilledElectricityDraw()), cash(uh.getPricePerWatt()), cash(uh.getIndustryPricePerWatt()),
-                        power(uh.getUnbilledElectricityDraw()))
-                        + (waterPower != 0 ? " The one sale among them is the water works' power, which the water's books pay: an internal transfer, in neither book's "
-                        + "outside income and " + tightMoney(0) + " in the treasury." : "")),
+                        power(uh.getUnbilledElectricityDraw()))),
                 sHead("Water"),
                 bookRow("Sales to business", waterSales, null),
                 bookRow("Wages", -waterPay, null),
