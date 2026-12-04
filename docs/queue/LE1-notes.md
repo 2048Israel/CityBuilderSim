@@ -13,7 +13,7 @@ Three rows, in order, each caused on main first:
 
 Design calls are marked ★.
 
-**Where it stopped (2026-12-04 03:2x, before the laptop's 05:00 restart):** the build, REV-LE1's six and
+**Where it stood (2026-12-04 03:2x, before the laptop's 05:00 restart; the 80 has since passed, below):** the build, REV-LE1's six and
 its P3 are done, and REV-LE1 gave SHIP. The branch is current with main 0.9.273 at `6143ca380`, pushed.
 Next is the 80, on the orchestrator's go, after MED2 and EDU3 ship (merge origin/main first). After it
 come the dry run, the gate-run line, known-reds and the figures below, then the marker drop, ready
@@ -448,5 +448,34 @@ six reds. Mutant B held M2 and M4 and gave seven reds:
 
 ## Figures for the record
 
-- The 80 against `docs/ensemble/0.9.274.md`, the newest since MED2 brought it with 0.9.274 (was 0.9.255, 0.9.266, then 0.9.267): (in the queue of 80s).
+- **The 80 (2026-12-04, on the box, label LE1, 38b76d0e6 on main 0.9.275, 80 of 80 runs): PASS, hard
+  10/10.** M1 and F1 pass in all five policies: no month the money audit failed, and no LongPlaytest
+  finding. It is committed as `docs/ensemble/LE1.md`.
+  - **Scored against `docs/ensemble/0.9.275.md`,** EDU3's 80, which is the newest baseline and is on
+    the main LE1 ships onto. The go named 0.9.274.md, the newest when it was written. Criteria passed:
+    21/25.
+  - **The people are level with the base:**
+
+    | policy | LE1's final population | base's | ratio |
+    |---|---|---|---|
+    | AUTO2 | 5,207,562 | 5,524,618 | 0.94 |
+    | ZERO_SLACK | 3,506,902 | 3,823,542 | 0.92 |
+    | ZERO_HOT | 5,840 | 5,722 | 1.02 |
+    | SHOCK | 78,424 | 68,704 | 1.14 |
+    | HIGH | 29,562 | 28,693 | 1.03 |
+
+    T1 is 16/16 at m758 against m747. Every ratio is within 1.5x, so by "Reading a lag" there is no lag
+    to read and none was hunted.
+  - **Four info verdicts changed:**
+    - AUTO2 A3 went PASS -> FAIL. One seed's deflation spell from m240 ran 19 months against the
+      criterion's < 12; the median is 1 [0 to 19], against the base's 0 [0 to 9].
+    - SHOCK K2 went PASS -> FAIL. Inflation over m720-840 was 3.05% against the 3.00% line; the base
+      had 2.80%, and the gap to the twin is 0.23% against 0.26%.
+    - A1 and three T2s went FAIL -> PASS.
+  - **For the record, rescored against `0.9.274.md` (MED2's):** still PASS, hard 10/10, 19/25 passed.
+    - ZERO_HOT's and HIGH's T2 fail there: 5,840 against 12,286, and 29,562 against 42,230.
+    - Those two steps are EDU3's, not LE1's. EDU3's own 0.9.275.md has 5,722 and 28,693 on the same
+      tree LE1 ships onto, and LE1 is level with them (above).
+    - The mains' history of ZERO_HOT people: 10,547, 12,122, 10,480, 9,728 and 12,286, from 0.9.266 to
+      0.9.274.
 - The dry run: (on the orchestrator's go).
