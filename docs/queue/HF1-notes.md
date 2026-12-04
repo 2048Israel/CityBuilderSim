@@ -248,8 +248,8 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
   the pick (the orchestrator, 06:28), on the box after SW3, MTI1 and OBK1, on "HF1 dry go".
 - NEXT: mail "HF1 mends at <commit>"; the reviewer's SHIP on the delta is the go for the 80 against
   docs/ensemble/0.9.267.md (the orchestrator, 13:18: the newest, SW3's; before it 0.9.266.md and 0.9.255.md, not
-  the brief's 0.9.247.md), in the box's queue of 80s after HCT1, MED2, EDU3, PFR1 and LE1, on "HF1 80 go"; then
-  "HF1 dry go".
+  the brief's 0.9.247.md), in the box's queue of 80s (the orchestrator, 12-04 02:35: each batch's 80, dry run and gate on the main it ships
+  onto, in turn: MED2, EDU3, LE1, then HF1), on "HF1 80 go", origin/main merged first; then "HF1 dry go".
 
 ## Checks
 
