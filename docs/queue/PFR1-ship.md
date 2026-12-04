@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-PFR1-WNEP5HNm -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — PFR1, the power plants' fuel pays its freight, and the order floors count power (with PWF1) — 2026-12-03, ready, see docs/queue/PFR1-notes.md
