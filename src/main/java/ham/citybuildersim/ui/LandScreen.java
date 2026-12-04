@@ -89,21 +89,25 @@ final class LandScreen {
        THE LAND OFFICE (0.7.26)
 
        The question is "have I room for the city to grow, and which ground
-       should I buy?", and the page answers it top down (since 0.7.61):
+       should I buy?", and the page answers it top down (UX21 S7b, mockup 13;
+       one page for both forms, the panel's column, with the map at its
+       left in the wide form):
 
-         the head        - "Land office", its (i), the pay toggle with a line
-                           under it, and the way back to Build;
-         THE HERO ROW    - the map at the left, 600 x 400 (MapView), and at
-                           the right THE CITY, the sides as chips and the
-                           chosen side's six places as rows (THE CITY AND ITS
-                           SIDES);
-         THE BEST N      - the Buy-the-best-N control, then THE GROUND: four
-                           cells (the ground free, who is waiting, what the
-                           world asks, what investors pay) and the ground as
-                           a bar: free now solid, then the best N offers as
-                           numbered ghosts, on a scale of the two together so
-                           the bar always reads - at "everything owned" the
-                           free ground of a built-over city is a hair;
+         the head        - "Land office", the tabs (Buy ground, Zoning), the
+                           four figures (the ground free first, with the
+                           houses it has room for; the city; the cheapest
+                           dry ground; what pays) and, under them, who
+                           waits on ground;
+         THE BEST BUY    - the best offer as a card of its own, with its Buy;
+         THE BEST OFFERS - the Buy-the-best-N control and the ground they add
+                           as a bar: free now solid, then the best N as
+                           numbered ghosts, on a scale of the two together;
+         BY SIDE         - the four sides as chips, the chosen side's plots
+                           as rows under them, cheapest first, the best one
+                           green; a plot short of the money unfolds its
+                           funding in its own row (the best N's, under THE
+                           BEST OFFERS), and a buy that fell short is its
+                           red line;
          WHAT THE GROUND IS WORTH - the margin, the ground on top of the
                            build, the ore and oil, who is waiting;
          details         - the world's price of ground over the city's life.
@@ -159,9 +163,6 @@ final class LandScreen {
     private int shownMonth = -1;
     private double shownRate = Double.NaN, shownWorldUsd = Double.NaN;
 
-    /** The waiting card as last drawn, for the strip's click to scroll to. */
-    private Region waitingCard;
-
     /** The map, the small view's and Expand's (MapView); made the first time the office is drawn, as the toolkit is up by then. */
     private MapView map;
 
@@ -179,6 +180,9 @@ final class LandScreen {
     void forget() {
         pool.forget();
         leaveZoning();
+        fundingIds = null;
+        fellShort = null;
+        fundingShown = false;
         side = -1;
         place = -1;
         if (map != null) map.forget();
@@ -201,6 +205,21 @@ final class LandScreen {
     /** Which paper card's term dropdown is unfolded on the funding page (UX16): the bill's or the bond's, null for neither. */
     GapFunding.Way landTermOpen;
 
+    /**
+     * The plots whose funding is unfolded on the page (UX21 S7b: the funding was a page of its own), or null for none: one plot's under its row,
+     * several (the best N, the map's picks) under THE BEST OFFERS. The offers, the terms and the button are the funding page's, in the row.
+     */
+    List<Integer> fundingIds;
+
+    /** What a funded buy that came back short said (UX21 S7b: the Not bought page): the paper, how many of how many, the plots asked (none from a door that was given none) and the month it was said in. */
+    record FellShort(String paper, int bought, int asked, List<Integer> ids, int month) { }
+
+    /** The short buy the page still says - on that plot's row, or under THE BEST OFFERS - until the next buy or the month turns, or null. */
+    FellShort fellShort;
+
+    /** Whether the last draw had a funding unfolded or a short buy said: what the map comes back from (MapView.back(), which the funding page told so). */
+    private boolean fundingShown;
+
     /** A funding page started afresh (UX16): today's two terms and no dropdown unfolded - what a new press opens it at, and a new city. */
     void startFunding() {
         landBillMonths = GapFunding.defaultTerm(GapFunding.Way.BILL);
@@ -212,6 +231,8 @@ final class LandScreen {
     void leaveCity() {
         nextCount = 5;
         startFunding();
+        fundingIds = null;
+        fellShort = null;
         leaveZoning();
     }
 
@@ -304,10 +325,11 @@ final class LandScreen {
     void showLandMenu() {
         // The month's pop is for a page being watched as it turns, as the clock's is: arriving, nothing pops.
         if (!"showLandMenu".equals(ui.currentScreen)) shownMonth = -1;
-        // Back from the funding page, or from what it fell short with (0.7.137, B5): the map it was opened from comes back.
-        boolean fromFunding = "showLandFunding".equals(ui.currentScreen) || "showLandFellShort".equals(ui.currentScreen);
+        // Back from a funding unfolded in a row, or from what it fell short with (0.7.137, B5; UX21 S7b: the office's own now): the map it was opened from comes
+        // back once the page no longer says either - not while it still does (a term picked, a month landing), which the funding page drew itself again for.
+        boolean fromFunding = fundingShown;
+        settleFunding();
         noteShelf();
-        waitingCard = null;
         chooseSide();
         Next next = next();
         ensureMap();
@@ -320,7 +342,14 @@ final class LandScreen {
         shownMonth = ui.game.getMonth();
         shownRate = ui.game.getForeignAccounts().getRate();
         shownWorldUsd = ui.game.getLandManager().getGroundUsdPerSqFt();
-        if (map != null) map.back(fromFunding);
+        fundingShown = fundingIds != null || fellShort != null;
+        if (map != null && !fundingShown) map.back(fromFunding);
+    }
+
+    /** What has been settled since the last draw goes: a funding the cash or the vault has caught up with, a short buy said in a month that has turned. */
+    private void settleFunding() {
+        if (fellShort != null && fellShort.month() != ui.game.getMonth()) fellShort = null;
+        if (fundingIds != null && !ui.game.landNeedsFunding(fundingIds)) fundingIds = null;
     }
 
     /**
@@ -499,26 +528,27 @@ final class LandScreen {
         }
     }
 
-    /** The wide office: the head, the hero row with the map in it, the best N, the ground, what it is worth and the details. */
+    /**
+     * The wide office (UX21 S7b): the head with the pay toggle, the two tabs, and the one page of Buy ground - the panel's, at its own width
+     * (PanelPieces.column()) - with the office's small map at its left, as the hero had it. One page method (buyBody()) draws both forms.
+     */
     private void drawWideOffice(Next next) {
         VBox page = widePage();
         page.getChildren().add(Kept.scope("head", () -> head(null)));
         page.getChildren().add(Kept.scope("tabs", this::officeTabs));
-        page.getChildren().add(Kept.scope("hero", this::hero));
-        String receipt = ui.game.getLastLandReceipt();
-        if (receipt != null && !receipt.isEmpty()) page.getChildren().add(Kept.scope("receipt", () -> receiptLine(receipt)));
-        page.getChildren().add(Kept.scope("best head", () -> sectionHead(BEST_HEAD, offerInfo(), nextPlots(next))));
-        page.getChildren().add(Kept.scope("ground", () -> groundPanel(next)));
-        // The city's ground by landmass (ET5), once it owns ground on a second: nothing for a city on one.
-        Kept.scope("landmasses", () -> {
-            VBox landmasses = landmassesTable();
-            if (landmasses != null) {
-                page.getChildren().addAll(sectionHead(LandmassView.TABLE_TITLE, hint(LandmassView.TABLE_HINT)), landmasses);
-            }
-        });
-        page.getChildren().add(Kept.scope("worth head", () -> sectionHead("WHAT THE GROUND IS WORTH", hint("to the city, today"))));
-        page.getChildren().add(Kept.scope("worth", this::worthCards));
-        page.getChildren().add(Kept.scope("details", this::details));
+        page.getChildren().add(Kept.scope("hero", () -> {
+            ensureMap();
+            map.refresh(side, place);
+            VBox column = PanelPieces.column();
+            column.getChildren().add(Kept.scope("figures", () -> PanelPieces.figures(panelFigures())));
+            column.getChildren().add(Kept.scope("alarm", this::waitsLine));
+            buyBody(column, next);
+            // Kept (KP2): the map is the screen's own, made once; the row holds that same node on every draw.
+            HBox row = Kept.row(HERO_GAP, map.smallNode(), column);
+            row.setAlignment(Pos.TOP_LEFT);
+            row.setMinHeight(HERO_H);
+            return row;
+        }));
         ui.setPage(page);
     }
 
@@ -575,10 +605,22 @@ final class LandScreen {
 
     /** "room for 1,209 houses", or "" when there is no House to count in. */
     String room(double sqFt) {
+        String houses = houses(sqFt);
+        return houses.isEmpty() ? "" : "room for " + houses;
+    }
+
+    /** The houses the ground has room for, a number: "1,209", or "" when there is no House to count in. */
+    String houseCount(double sqFt) {
+        double house = houseSqFt();
+        return house <= 0 ? "" : formatter.format(Math.floor(sqFt / house));
+    }
+
+    /** The houses the ground has room for in words: "1,209 houses", or "" when there is no House to count in. */
+    String houses(double sqFt) {
         double house = houseSqFt();
         if (house <= 0) return "";
         double n = Math.floor(sqFt / house);
-        return "room for " + formatter.format(n) + (n == 1 ? " house" : " houses");
+        return formatter.format(n) + (n == 1 ? " house" : " houses");
     }
 
     /** Some plots, as the office's notes say them: "The plot", "5 plots". */
@@ -611,7 +653,7 @@ final class LandScreen {
                     "vault holds " + usd(fx.getReservesUsd()) + " (" + money(fx.getReserves()) + ")",
                     String.format("Land is priced in US dollars. Paying from the vault spends its "
                             + "dollars and moves no cash; it holds %s (%s at today's rate), and a plot "
-                            + "dearer than that opens the funding page: dollars borrowed abroad into the vault, or what the "
+                            + "dearer than that unfolds its funding: dollars borrowed abroad into the vault, or what the "
                             + "vault holds with the rest converted from cash.",
                             usdFull(fx.getReservesUsd()), moneyFull(fx.getReserves())) };
         }
@@ -813,14 +855,11 @@ final class LandScreen {
                         : new Pieces.Press(Pieces.Look.CREDIT, "Buy the best " + n + " on credit", null),
                 !funding ? (nextCount == 1 ? "Buys the best offer, as its own row's Buy would."
                                 : "Buys the best " + nextCount + " offers, each as its own row's Buy would.")
-                        : vault ? "The vault is short of them: opens the funding page - dollars borrowed abroad,"
+                        : vault ? "The vault is short of them: unfolds the funding - dollars borrowed abroad,"
                                 + " or the vault's dollars with the rest converted from cash."
-                        : "The cash is short of them: opens the funding page - a loan sized to the gap.",
+                        : "The cash is short of them: unfolds the funding - a loan sized to the gap.",
                 funding);
     }
-
-    /** The section's head over THE GROUND: the best N, from every side. */
-    static final String BEST_HEAD = "THE BEST OFFERS · cheapest dry ground first, from every side";
 
     /**
      * The section's (i): the twenty-four offers, six a side, place by place;
@@ -993,6 +1032,9 @@ final class LandScreen {
                List<DepositWords> deposits, String more, String price, String priceTone, String perKm2, TagWords tag,
                String button, String buttonTip, boolean funding, String tip, String gap) { }
 
+    /** The tag of the office's best offer. */
+    static final String BEST_VALUE = "BEST VALUE";
+
     /** The tag of an offer that is mostly sea and has nothing better to be tagged for: the panel's one line for them (UX9). */
     static final String MOSTLY_SEA = "MOSTLY SEA";
 
@@ -1112,7 +1154,7 @@ final class LandScreen {
         String more = deposits.size() > shown ? "+" + (deposits.size() - shown) : "";
         // ISLAND comes first (ET5): an offer that is mostly ground no port links would otherwise be BEST VALUE and hide that it buys no room.
         TagWords tag = LandmassView.islandTagged(p) ? new TagWords(LandmassView.ISLAND_TAG, Palette.WARN)
-                : office != null && office.getId() == p.getId() ? new TagWords("BEST VALUE", Palette.GOOD)
+                : office != null && office.getId() == p.getId() ? new TagWords(BEST_VALUE, Palette.GOOD)
                 : isNew(p) ? new TagWords("NEW", Palette.BUILDING)
                 : richest != null && richest.getId() == p.getId() ? new TagWords("MOST ORE", Palette.ORE)
                 : p.isMostlySea() ? new TagWords(MOSTLY_SEA, Palette.TEXT_MUTED) : null;
@@ -1140,9 +1182,9 @@ final class LandScreen {
                 vault ? listedUsd : todayHere, g.canAffordParcel(p) ? Palette.TEXT_HEAD : Palette.BAD, perDryKm2(p), tag,
                 funding ? FUND_IT : "Buy",
                 !funding ? "Buy " + p.where()
-                        : vault ? "Buy — the vault is short\nOpens the funding page: dollars borrowed abroad, or the "
+                        : vault ? "Buy — the vault is short\nUnfolds the funding: dollars borrowed abroad, or the "
                                 + "vault's dollars with the rest converted from cash."
-                        : "Buy — borrow for it\nOpens the funding page: a loan sized to the gap.",
+                        : "Buy — borrow for it\nUnfolds the funding: a loan sized to the gap.",
                 funding, tip.toString(), gap);
     }
 
@@ -1434,115 +1476,6 @@ final class LandScreen {
 
     /* ----------------------------- THE GROUND ----------------------------- */
 
-    /**
-     * THE GROUND: the strip and the big figures, then the bar and its scale -
-     * one panel, the shape of Construction's builders' gauge. The bar is
-     * redrawn with the stepper, so − and + move the ghosts and the numbers.
-     */
-    VBox groundPanel(Next next) {
-        Cell[] cells = strip();
-        VBox[] drawn = new VBox[cells.length];
-        for (int i = 0; i < cells.length; i++) {
-            Cell c = cells[i];
-            // Kept (KP2): a scope a cell, by its label (the four are fixed); the waiting door's click reads waitingCard when it fires.
-            final int at = i;
-            drawn[i] = Kept.scope(c.label(), () -> at == 1
-                    ? limitCell(c.label(), c.value(), c.note(), c.tone(), "Who is waiting, and on what: the card below",
-                            () -> { if (waitingCard != null) scrollTo(waitingCard); })
-                    : limitCell(c.label(), c.value(), c.note(), c.tone()));
-        }
-        HBox cellsBar = vitalsBar(drawn);
-        boolean turned = shownMonth >= 0 && shownMonth != ui.game.getMonth();
-        if (turned && ui.game.getLandManager().getGroundUsdPerSqFt() != shownWorldUsd
-                && drawn[2].getChildren().size() > 1 && drawn[2].getChildren().get(1) instanceof Region figure) {
-            UserInterface.popPip(figure);
-        }
-
-        String[] f = groundFigures(next);
-        Label big = Kept.label(f[0]);
-        big.setStyle(Palette.figure(Palette.SIZE_LEAD, Palette.TEXT_HEAD));
-        big.setWrapText(true);
-        Label room = Kept.label(f[1]);
-        room.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        room.setWrapText(true);
-        VBox figures = Kept.column(1, big, room);
-        // Kept (KP2): what comes and goes with the city - the best N's remainder, the relief and the office's
-        // lines, the landmasses no port links - is a scope each, so the lines after it keep their own nodes.
-        if (!f[2].isEmpty()) {
-            Kept.scope("after", () -> {
-                Label after = Kept.label(f[2]);
-                after.setStyle(Palette.figure(Palette.SIZE_SECTION, Palette.BUILDING));
-                after.setWrapText(true);
-                Label afterRoom = Kept.label(f[3]);
-                afterRoom.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-                afterRoom.setWrapText(true);
-                Pieces.vMargin(after, new javafx.geometry.Insets(4, 0, 0, 0));
-                figures.getChildren().addAll(after, afterRoom);
-            });
-        }
-        List<String> relieved = new ArrayList<>(reliefLines());
-        relieved.addAll(officeLines());
-        Kept.scope("relief", () -> {
-            for (String line : relieved) {
-                Label relief = Kept.label(line);
-                relief.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-                relief.setWrapText(true);
-                Pieces.vMargin(relief, new javafx.geometry.Insets(4, 0, 0, 0));
-                figures.getChildren().add(relief);
-            }
-        });
-        // ...and a line for each landmass no port links (ET5), amber: owned, free, and no room for anyone but a port.
-        Kept.scope("islands", () -> {
-            for (String line : LandmassView.unlinkedLines(ui.game.getLandManager())) {
-                Label island = Kept.label(line);
-                island.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.WARN));
-                island.setWrapText(true);
-                Pieces.vMargin(island, new javafx.geometry.Insets(4, 0, 0, 0));
-                figures.getChildren().add(island);
-            }
-        });
-        figures.setMinWidth(0);
-        figures.setAlignment(Pos.CENTER_LEFT);
-        HBox.setHgrow(figures, Priority.ALWAYS);
-        HBox top = Kept.row(Palette.GAP_SECTION, cellsBar, figures);
-        top.setAlignment(Pos.CENTER_LEFT);
-
-        double scale = groundScale(next);
-        List<LandParcel> best = nextShelf(next);
-        SegmentBar bar = segmentBar(groundSegments(next, i -> () -> {
-            if (i < best.size()) picked(best.get(i).getSide(), best.get(i).getPlace());
-        }, bestNumbered(next, scale, WIDE_BAR)), scale, groundTicks(), 0, 18, Palette.SIZE_LABEL);
-        if (Double.isFinite(freeBeforeBuying)) bar.animateFirst(freeBeforeBuying, 300);
-
-        Label zero = Kept.label("0");
-        zero.setStyle(Palette.figure(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        // Kept (KP2): each swatch of the key that comes and goes is a scope of its own.
-        HBox key = Kept.row(Palette.GAP_LOOSE, Kept.scope("free now", () -> keySwatch(Palette.BUILDING, "free now", false, Palette.SIZE_LABEL)));
-        key.setAlignment(Pos.CENTER);
-        if (ui.game.getLandManager().getUnlinkedFreeSqFt() > 0) {
-            key.getChildren().add(Kept.scope("unlinked", () -> ghostSwatch(Palette.WARN, LandmassView.SEGMENT_KEY)));
-        }
-        if (!next.ids().isEmpty()) {
-            key.getChildren().add(Kept.scope("best", () -> ghostSwatch(Palette.BUILDING_LIGHT,
-                    next.n() == 1 ? "the best offer" : "the best " + next.n() + ", cheapest dry ground first")));
-            boolean ore = false;
-            for (LandParcel p : nextShelf(next)) ore |= p.hasIron();
-            if (ore) key.getChildren().add(Kept.scope("ore", () -> keySwatch(Palette.ORE, "ore under it", false, Palette.SIZE_LABEL)));
-        }
-        Label end = Kept.label(LandManager.areaWords(scale));
-        end.setStyle(Palette.figure(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        Region a = Kept.region(), b = Kept.region();
-        HBox.setHgrow(a, Priority.ALWAYS);
-        HBox.setHgrow(b, Priority.ALWAYS);
-        HBox scaleRow = Kept.row(0, zero, a, key, b, end);
-        scaleRow.setAlignment(Pos.CENTER_LEFT);
-
-        VBox panel = Kept.column(8, top, bar, scaleRow);
-        panel.setStyle("-fx-padding: 10 12 10 12;" + Palette.block(Palette.PANEL, Palette.EDGE));
-        panel.setMaxWidth(Double.MAX_VALUE);
-        return panel;
-    }
-
     /** A key's swatch for a ghost: tinted and outlined as the ghost is drawn. */
     static HBox ghostSwatch(String colour, String name) {
         return ghostSwatch(colour, name, Palette.SIZE_LABEL);
@@ -1616,53 +1549,6 @@ final class LandScreen {
         t.add(linked, 4, row + 1);
     }
 
-    /** The page brought to a card: the menu's scroller set so it sits near the top. */
-    private void scrollTo(javafx.scene.Node target) {
-        javafx.scene.control.ScrollPane scroller = ui.menuScroller;
-        if (scroller == null || target == null || target.getScene() == null) return;
-        javafx.scene.Node content = scroller.getContent();
-        if (content == null) return;
-        javafx.geometry.Bounds at = content.sceneToLocal(target.localToScene(target.getBoundsInLocal()));
-        double span = content.getBoundsInLocal().getHeight() - scroller.getViewportBounds().getHeight();
-        if (at == null || span <= 0) return;
-        scroller.setVvalue(Math.max(0, Math.min(1, (at.getMinY() - 12) / span)));
-    }
-
-    /* ----------------------------- BUY THE BEST N (0.7.13; "the next N" until 0.7.61) -----------------------------
-     *
-     * Jerus: "add a button to buy multiple, so for example buy the next 5
-     * land options, and then also debt popup appears if not enough". The
-     * first N offers in the office's order (Game.nextLandParcels()), their
-     * price together in the money the toggle pays in with the other money
-     * beside it, and a button that buys them each as its own row's button
-     * would (Game.buyLandParcels()) - or, short, opens the same funding page,
-     * sized to the whole gap. N starts at five and runs from one to what is
-     * listed. Since 0.7.61 at the right of THE BEST OFFERS, over the bar
-     * whose ghosts are the N it buys (each a click to pick on the map).
-     * ---------------------------------------------------------------------------------------------------------------- */
-    HBox nextPlots(Next next) {
-        Label total = Kept.label(next.total());
-        total.setStyle(Palette.figure(Palette.SIZE_SECTION, next.totalTone()));
-        total.setMinWidth(Region.USE_PREF_SIZE);
-        Label other = Kept.label(next.other());
-        other.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        other.setMinWidth(Region.USE_PREF_SIZE);
-
-        // Pieces' action button, inline (0.7.34); with nothing listed it is not drawn.
-        List<Integer> ids = next.ids();
-        Pieces.ActionButton buy = actionButton(Icons.LAND, Palette.BUILDING, ACTION_INLINE, next.button(),
-                () -> buyOrFund(ids));
-        buy.setMinWidth(Region.USE_PREF_SIZE);
-        showIf(buy, !ids.isEmpty());
-        Kept.tip(buy, next.buttonTip(), 250);
-
-        HBox row = Kept.row(6, Kept.scope("stepper", () -> bestStepper(next)), total, other, buy);
-        Pieces.hMargin(total, new javafx.geometry.Insets(0, 0, 0, 8));
-        Pieces.hMargin(buy, new javafx.geometry.Insets(0, 0, 0, 6));
-        row.setAlignment(Pos.CENTER_RIGHT);
-        return row;
-    }
-
     /** This month's receipt, under ON OFFER: a pink tick and the receipt, wrapped rather than cut. */
     HBox receiptLine(String receipt) {
         Label words = Kept.label(receipt);
@@ -1686,6 +1572,7 @@ final class LandScreen {
      * it away, and showLandMenu() brings it back when the page is done.
      */
     void buyOrFund(List<Integer> ids) {
+        fellShort = null;
         if (ui.game.landNeedsFunding(ids)) {
             // A new press (UX16): the funding page opens at today's two terms, even from the funding page itself (the map's card beside it).
             startFunding();
@@ -1699,6 +1586,8 @@ final class LandScreen {
 
     /** What a purchase is measured against when the page is drawn after it. */
     void rememberBeforeBuying() {
+        // A buy begins: what the last short one said is stale (UX21 S7b).
+        fellShort = null;
         freeBeforeBuying = ui.game.getLandManager().getAvailableSqFt();
         depositsBeforeBuying = ui.game.getLandManager().getIronDeposits();
     }
@@ -1718,32 +1607,146 @@ final class LandScreen {
     /** The width of a panel row's ground bar, px. */
     static final double PANEL_BAR = 96;
 
-    /** The panel form: PanelPieces' head (the figures, the alarm) over a body that scrolls. */
+    /** The panel form: PanelPieces' head (the tabs, the four figures, the waiting line) over a body that scrolls. */
     private void drawPanelOffice(Next next) {
         // The map stays on the ground beside the page (Frame.place()); it is told the side and the pick, as the hero tells it, and never moved.
         mapView().refresh(side, place);
         javafx.scene.layout.GridPane figures = Kept.scope("figures", () -> PanelPieces.figures(panelFigures()));
-        String alarm = alarmWords();
-        javafx.scene.Node alarmNode = alarm == null ? null : Kept.scope("alarm", () -> PanelPieces.sentence(alarm, waitingTone()));
+        javafx.scene.Node waits = Kept.scope("alarm", this::waitsLine);
         VBox column = PanelPieces.column();
+        buyBody(column, next);
+        javafx.scene.control.ScrollPane scroller = PanelPieces.body(ui, column);
+        ui.setPage(PanelPieces.page(PanelPieces.head(Kept.scope("tabs", this::officeTabs), figures, waits), scroller));
+    }
+
+    /** The words over the sides' chips: the cheapest dry ground a km² on each, and what a plot short of the treasury does. */
+    static final String BY_SIDE_HINT = "each side's cheapest dry km² · a plot short of the treasury funds it";
+
+    /**
+     * THE PAGE of Buy ground, both forms' (UX21 S7b, mockup 13): in the column of the panel, which the wide form draws at its own width beside the map.
+     * Top to bottom: the receipt and the pay toggle, the best buy as a card of its own with its Buy, THE BEST OFFERS (the stepper, the button and
+     * the ground they add as a bar), the four sides as chips with the chosen side's plots as rows under them, cheapest first, the best in green,
+     * a plot short of the money unfolding its funding in its row; the map door, then what the ground is worth, the ore and oil, the landmasses and
+     * the details. The funding and a buy that fell short are this page's (they were two pages), a row's or - for several plots - the best offers'.
+     */
+    private void buyBody(VBox column, Next next) {
+        List<javafx.scene.Node> kids = column.getChildren();
         String receipt = ui.game.getLastLandReceipt();
-        if (receipt != null && !receipt.isEmpty()) column.getChildren().add(Kept.scope("receipt", () -> receiptLine(receipt)));
-        column.getChildren().add(Kept.scope("pay", this::panelPay));
-        column.getChildren().add(Kept.scope("sides", this::panelSides));
+        if (receipt != null && !receipt.isEmpty()) kids.add(Kept.scope("receipt", () -> receiptLine(receipt)));
+        kids.add(Kept.scope("pay", this::panelPay));
         boolean turned = pricesTurned();
-        column.getChildren().add(Kept.scope("offers", () -> panelOffers(sideRows(side), turned)));
-        column.getChildren().add(Kept.scope("map door", this::mapDoor));
-        column.getChildren().add(Kept.scope("best", () -> panelBest(next)));
-        column.getChildren().add(Kept.scope("ground", () -> panelGround(next)));
-        column.getChildren().add(Kept.scope("strip", () -> PanelPieces.figures(panelStrip())));
-        column.getChildren().add(Kept.scope("worth", this::panelWorth));
+        LandParcel best = officeBest();
+        Row bestRow = best == null ? null : rowFor(best);
+        if (bestRow != null) kids.add(Kept.scope("best card", () -> bestCard(bestRow, turned)));
+        kids.add(Kept.scope("best", () -> bestOffers(next)));
+        kids.add(Kept.scope("sides head", () -> PanelPieces.heading("BY SIDE", null, BY_SIDE_HINT)));
+        kids.add(Kept.scope("sides", this::panelSides));
+        kids.add(Kept.scope("offers", () -> panelOffers(sideRows(side), turned)));
+        kids.add(Kept.scope("map door", this::mapDoor));
+        kids.add(Kept.scope("strip", () -> PanelPieces.figures(panelStrip())));
+        kids.add(Kept.scope("worth", this::panelWorth));
         Kept.scope("landmasses", () -> {
             VBox landmasses = panelLandmasses();
-            if (landmasses != null) column.getChildren().add(landmasses);
+            if (landmasses != null) kids.add(landmasses);
         });
-        column.getChildren().add(Kept.scope("details", this::panelDetails));
-        javafx.scene.control.ScrollPane scroller = PanelPieces.body(ui, column);
-        ui.setPage(PanelPieces.page(PanelPieces.head(Kept.scope("tabs", this::officeTabs), figures, alarmNode), scroller));
+        kids.add(Kept.scope("details", this::panelDetails));
+    }
+
+    /** The office's best offer as its row, or null when it is not on the market. */
+    private Row rowFor(LandParcel p) {
+        for (Row r : sideRows(p.getSide())) if (r.parcel() != null && r.parcel().getId() == p.getId()) return r;
+        return null;
+    }
+
+    /**
+     * The best buy first (UX21 S7b): the office's BEST VALUE plot as a card of its own - its place and side, its size, its ground's shares and its price a
+     * dry km² - with its price and its one pill, Buy (Fund it › where the money is short: the funding opens in that plot's row). A click on it picks the plot.
+     */
+    private HBox bestCard(Row r, boolean turned) {
+        LandParcel p = r.parcel();
+        Label title = Kept.label("Plot " + r.place() + ", the " + CityLand.sideName(p.getSide()).toLowerCase(java.util.Locale.ROOT),
+                icon(Icons.LAND, Palette.GOOD, 16));
+        title.setGraphicTextGap(8);
+        title.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
+        title.setMinWidth(Region.USE_PREF_SIZE);
+        HBox top = Kept.row(8, title, Kept.scope("tag", () -> tag10("BEST VALUE", Palette.GOOD)));
+        top.setAlignment(Pos.CENTER_LEFT);
+        Label facts = PanelPieces.note(r.km2() + " · " + shareWords(r) + " · " + (NO_DRY.equals(r.perKm2()) ? r.perKm2() : r.perKm2() + " a dry km²"), Palette.TEXT_LABEL);
+        HistoryScreen.tip(facts, r.sizeTip());
+        VBox left = Kept.column(3, top, facts);
+        left.setMinWidth(0);
+        HBox.setHgrow(left, Priority.ALWAYS);
+        Label price = Kept.label(r.price());
+        price.setStyle(Palette.figure(Palette.SIZE_HEADING, r.priceTone()));
+        price.setMinWidth(Region.USE_PREF_SIZE);
+        if (turned) UserInterface.popPip(price);
+        Label gap = Kept.label(r.gap());
+        gap.setStyle(Palette.figureRegular(Palette.SIZE_LABEL, r.priceTone().equals(Palette.BAD) ? Palette.BAD : Palette.WARN));
+        gap.setMinWidth(Region.USE_PREF_SIZE);
+        Pieces.showIf(gap, !r.gap().isEmpty());
+        VBox right = Kept.column(4, price, gap, buyPill(r, true));
+        right.setAlignment(Pos.CENTER_RIGHT);
+        right.setMinWidth(Region.USE_PREF_SIZE);
+        HBox card = Kept.row(10, left, right);
+        card.setAlignment(Pos.CENTER_LEFT);
+        card.setMaxWidth(Double.MAX_VALUE);
+        String rest = "-fx-padding: 10 12 10 12; -fx-background-radius: 8; -fx-border-radius: 8; -fx-cursor: hand; -fx-border-width: 1; -fx-background-color: "
+                + Palette.RAISED + "; -fx-border-color: " + Palette.GOOD + ";";
+        String lit = rest + " -fx-background-color: " + Palette.PINNED + ";";
+        card.setStyle(card.isHover() ? lit : rest);
+        Kept.give(card.onMouseEnteredProperty(), e -> {
+            card.setStyle(lit);
+            mapView().light(p.getSide(), p.getPlace());
+        });
+        Kept.give(card.onMouseExitedProperty(), e -> {
+            card.setStyle(rest);
+            mapView().light(-1, -1);
+        });
+        Kept.give(card.onMouseClickedProperty(), e -> {
+            side = p.getSide();
+            place = p.getPlace();
+            showLandMenu();
+        });
+        Kept.tip(card, r.tip(), 400);
+        return card;
+    }
+
+    /**
+     * THE BEST OFFERS as one card (UX21 S7b): the stepper and its button, the ground they add as a bar - the free ground solid, the best N as ghosts,
+     * what is free now and what is after them over it - and, when it is the best offers' that is short, the funding or what fell short, unfolded under.
+     */
+    VBox bestOffers(Next next) {
+        List<javafx.scene.Node> parts = new ArrayList<>();
+        parts.add(panelBest(next));
+        if (!next.ids().isEmpty()) parts.add(Kept.scope("added", () -> groundAdded(next)));
+        if (fundingIds != null && underBest(fundingIds)) parts.add(Kept.scope("funding", () -> fundingBlock(fundingIds)));
+        if (fellShort != null && underBest(fellShort.ids())) parts.add(Kept.scope("short", () -> fellShortCard(fellShort)));
+        return ServicesScreen.card(parts.toArray(new javafx.scene.Node[0]));
+    }
+
+    /** Whether these plots' funding (or short buy) is said under THE BEST OFFERS: not one plot whose row is on the page - several, none, or a plot on the side not shown. */
+    private boolean underBest(List<Integer> ids) {
+        if (ids.size() != 1) return true;
+        LandParcel p = ui.game.getLandManager().getMarket().find(ids.get(0));
+        return p == null || p.getSide() != side;
+    }
+
+    /**
+     * The line on top of the page: who waits for room (alarmWords()) in the ground's own tone and, when no sector waits, one line of good news with what the
+     * best offers would do for the room - "No sector waits on ground. The best 5 would take the room from 151 houses to 344."
+     */
+    private javafx.scene.Node waitsLine() {
+        String alarm = alarmWords();
+        if (alarm != null) return PanelPieces.sentence(alarm, waitingTone());
+        Next next = next();
+        String words = "No sector waits on ground.";
+        if (!next.ids().isEmpty() && houseSqFt() > 0) {
+            double after = ui.game.getLandManager().getAvailableSqFt();
+            for (LandParcel p : nextShelf(next)) after += LandmassView.roomSqFt(p);
+            words += " The best " + (next.n() == 1 ? "offer" : String.valueOf(next.n())) + " would take the room from "
+                    + houses(ui.game.getLandManager().getAvailableSqFt()) + " to " + houseCount(after) + ".";
+        }
+        return PanelPieces.sentence(words, Palette.GOOD);
     }
 
     /** The month moved the rate: a row's price in local money pops, as a card's did (0.7.26). */
@@ -1767,11 +1770,17 @@ final class LandScreen {
         PanelPieces.Figure pays = g.isLandPaidFromVault()
                 ? PanelPieces.Figure.of("VAULT", usd(fx.getReservesUsd()), Palette.TEXT_HEAD, "pays, " + money(fx.getReserves()) + " at today's rate")
                 : PanelPieces.Figure.of("TREASURY", money(g.getCash()), Palette.TEXT_HEAD, "pays, converted at today's rate");
+        // UX21 S7b (mockup 13): the ground free first, with the houses it has room for; then the city, the cheapest dry ground and what pays.
+        String room = room(g.getLandManager().getAvailableSqFt());
+        // The room is the note (a tile's 10 px note is two lines at most); how much of the ground is built on is the tile's hover.
+        PanelPieces.Figure freeTile = PanelPieces.Figure.of("GROUND FREE", free.value(), free.tone(), room.isEmpty() ? free.note() : room);
+        if (!room.isEmpty()) freeTile = freeTile.to(free.note(), null);
         return List.of(
+                freeTile,
                 PanelPieces.Figure.of("CITY", cityKm2(), Palette.TEXT_HEAD, cityParts()).to(worldLine(), null),
-                PanelPieces.Figure.of("GROUND FREE", free.value(), free.tone(), free.note()),
-                PanelPieces.Figure.of("OFFERS", String.valueOf(listed), Palette.TEXT_HEAD,
-                        cheapest == null ? "none with dry ground" : "from " + perDryKm2(cheapest) + " a dry km²"),
+                PanelPieces.Figure.of("THE CHEAPEST", cheapest == null ? "none" : perDryKm2(cheapest), Palette.TEXT_HEAD,
+                        cheapest == null ? "no plot has dry ground" : "a dry km², the " + CityLand.sideName(cheapest.getSide()).toLowerCase(java.util.Locale.ROOT)
+                                + " · of " + listed + (listed == 1 ? " plot" : " plots") + " offered"),
                 pays);
     }
 
@@ -1841,17 +1850,25 @@ final class LandScreen {
         VBox box = Kept.column(6);
         box.setFillWidth(true);
         List<Row> sea = new ArrayList<>(), waiting = new ArrayList<>();
-        for (Row r : rows) {
+        // UX21 S7b: cheapest first (the plot's own price); a place waiting for room has none and goes to its line.
+        List<Row> cheapestFirst = new ArrayList<>(rows);
+        cheapestFirst.sort(java.util.Comparator.comparingDouble(r -> r.parcel() == null ? Double.MAX_VALUE : r.parcel().getPriceUsd()));
+        for (Row r : cheapestFirst) {
             if (r.parcel() == null) {
                 waiting.add(r);
                 continue;
             }
+            int id = r.parcel().getId();
             boolean picked = r.parcel().getPlace() == place && r.parcel().getSide() == side;
-            if (!picked && r.tag() != null && MOSTLY_SEA.equals(r.tag().text())) {
+            boolean funded = isOnly(fundingIds, id), short1 = fellShort != null && isOnly(fellShort.ids(), id);
+            if (!picked && !funded && !short1 && r.tag() != null && MOSTLY_SEA.equals(r.tag().text())) {
                 sea.add(r);
                 continue;
             }
-            box.getChildren().add(Kept.scope(r.parcel().getId(), () -> panelRow(r, turned)));
+            box.getChildren().add(Kept.scope(id, () -> panelRow(r, turned)));
+            // The funding is unfolded in the plot's own row, and what a buy short of money said is its red line (UX21 S7b: both were pages).
+            if (funded) box.getChildren().add(Kept.scope("funding " + id, () -> fundingBlock(fundingIds)));
+            if (short1) box.getChildren().add(Kept.scope("short " + id, () -> fellShortCard(fellShort)));
         }
         if (!sea.isEmpty()) box.getChildren().add(Kept.scope("sea", () -> seaLine(sea)));
         if (!waiting.isEmpty()) box.getChildren().add(Kept.scope("waiting", () -> waitingLine(waiting)));
@@ -1900,8 +1917,10 @@ final class LandScreen {
     HBox panelRow(Row r, boolean turned) {
         LandParcel p = r.parcel();
         boolean picked = p.getPlace() == place && p.getSide() == side;
+        // The office's best is green (UX21 S7b), as it is on the best card; the plot picked is the building pink over it.
+        boolean best = r.tag() != null && BEST_VALUE.equals(r.tag().text());
         Label number = Kept.label(r.place());
-        number.setStyle(Palette.figure(Palette.SIZE_HEADING, picked ? Palette.BUILDING : Palette.TEXT_LABEL));
+        number.setStyle(Palette.figure(Palette.SIZE_HEADING, picked ? Palette.BUILDING : best ? Palette.GOOD : Palette.TEXT_LABEL));
         number.setMinWidth(Region.USE_PREF_SIZE);
         Label size = Kept.label(r.km2());
         size.setStyle(Palette.figure(Palette.SIZE_BODY, Palette.TEXT_HEAD));
@@ -1943,7 +1962,7 @@ final class LandScreen {
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMaxWidth(Double.MAX_VALUE);
         String rest = "-fx-padding: 8 10 8 10; -fx-background-radius: 8; -fx-border-radius: 8; -fx-cursor: hand; -fx-background-color: "
-                + Palette.RAISED + "; -fx-border-width: " + (picked ? 2 : 1) + "; -fx-border-color: " + (picked ? Palette.BUILDING : Palette.EDGE) + ";";
+                + Palette.RAISED + "; -fx-border-width: " + (picked ? 2 : 1) + "; -fx-border-color: " + (picked ? Palette.BUILDING : best ? Palette.GOOD : Palette.EDGE) + ";";
         String lit = rest + " -fx-background-color: " + Palette.PINNED + ";";
         // Kept (KP2, rule 6): a row under a still pointer stays hovered across a draw and is not entered again.
         row.setStyle(row.isHover() ? lit : rest);
@@ -1961,6 +1980,11 @@ final class LandScreen {
         });
         Kept.tip(row, r.tip(), 400);
         return row;
+    }
+
+    /** Whether these plots are this one alone. */
+    private static boolean isOnly(List<Integer> ids, int id) {
+        return ids != null && ids.size() == 1 && ids.get(0) == id;
     }
 
     /** The offers that are mostly sea, together: how many and the cheapest's price, each one's figures on the tooltip. */
@@ -2021,9 +2045,6 @@ final class LandScreen {
 
     /** The width a best-offer segment of the ground bar needs to carry its number, px: two digits at label size and the 4 px the bar keeps either side. */
     static final double NUMBER_FITS = 22;
-
-    /** The width the wide page's ground bar is drawn at, about: the page's less its room and the panel's padding, for deciding whether the numbers fit. */
-    static final double WIDE_BAR = PAGE_WIDE - 100;
 
     /** One button of the best-N stepper: bordered, STEP_SIDE high, its words in the head's colour while it may be pressed; a press sets the count to `to` and draws again. */
     private Button stepButton(String words, boolean on, String tip, int to) {
@@ -2135,23 +2156,37 @@ final class LandScreen {
      * then the bar at the card's width - the free ground solid, the best N as ghosts, numbered when they all fit - its tick named under it, its scale
      * and its key.
      */
-    VBox panelGround(Next next) {
+    VBox groundAdded(Next next) {
         String[] f = groundFigures(next);
+        // UX21 S7b: the ground free now and what the best N leave, the two ends of the bar, side by side over it (mockup 13); the model's own words.
         Label big = Kept.label(f[0]);
-        big.setStyle(Palette.figure(Palette.SIZE_SECTION, Palette.TEXT_HEAD));
+        big.setStyle(Palette.figure(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
         big.setWrapText(true);
-        VBox words = Kept.column(1, big);
-        if (!f[1].isEmpty()) words.getChildren().add(Kept.scope("room", () -> PanelPieces.note(f[1], Palette.TEXT_MUTED)));
+        big.setMinHeight(Region.USE_PREF_SIZE);
+        VBox now = Kept.column(1, big);
+        now.setMinWidth(0);
+        if (!f[1].isEmpty()) now.getChildren().add(Kept.scope("room", () -> PanelPieces.note(f[1], Palette.TEXT_MUTED)));
+        VBox then = Kept.column(1);
+        then.setMinWidth(0);
+        then.setAlignment(Pos.TOP_RIGHT);
         if (!f[2].isEmpty()) {
             Kept.scope("after", () -> {
                 Label after = Kept.label(f[2]);
                 after.setStyle(Palette.figure(Palette.SIZE_HEADING, Palette.BUILDING));
                 after.setWrapText(true);
                 after.setMinHeight(Region.USE_PREF_SIZE);
-                Pieces.vMargin(after, new javafx.geometry.Insets(4, 0, 0, 0));
-                words.getChildren().addAll(after, PanelPieces.note(f[3], Palette.TEXT_MUTED));
+                after.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
+                Label room = PanelPieces.note(f[3], Palette.TEXT_MUTED);
+                then.getChildren().addAll(after, room);
             });
         }
+        HBox captions = Kept.row(Palette.GAP, now, then);
+        captions.setAlignment(Pos.TOP_LEFT);
+        HBox.setHgrow(now, Priority.ALWAYS);
+        HBox.setHgrow(then, Priority.ALWAYS);
+        now.setPrefWidth(0);
+        then.setPrefWidth(0);
+        VBox words = Kept.column(0);
         List<String> relieved = new ArrayList<>(reliefLines());
         relieved.addAll(officeLines());
         Kept.scope("relief", () -> { for (String line : relieved) words.getChildren().add(groundLine(line, Palette.TEXT_MUTED)); });
@@ -2187,7 +2222,7 @@ final class LandScreen {
             if (ore) swatches.add(Kept.scope("ore", () -> keySwatch(Palette.ORE, "ore under it", false, Palette.SIZE_LABEL)));
         }
         Kept.set(key.getChildren(), swatches);
-        return ServicesScreen.card(words, bar, ends, key);
+        return Kept.column(6, bar, ends, captions, key, words);
     }
 
     /** The ground bar's key for the best N: the offer, or "the best 5, cheapest dry ground first" (both forms'). */
@@ -2260,61 +2295,18 @@ final class LandScreen {
         return box;
     }
 
-    /* ----------------------------- THE HERO ROW (0.7.61) -----------------------------
+    /* ----------------------------- THE WIDE FORM'S MAP (0.7.61; UX21 S7b) -----------------------------
      *
-     * The map at the left, 600 x 400 (MapView: a click on it picks a side, or
-     * an offer, and Expand lays it over the window), and at the right, in
-     * what the content area leaves at 1,389 x 868 (CITY_PANEL, 657 px), THE
-     * CITY's two lines, the sides as chips and the chosen side's six places
-     * as ROW_H rows (ten lanes until 0.7.67): hovering one lights its offer
-     * on the map, a click picks it, Buy buys it - or, short, Fund opens the
-     * funding page sized to it, as a card's Buy did.
-     *
-     * WHAT A ROW STOPPED SAYING: the 0.7.26 card's value bar against the
-     * going rate and its words ("44% under the going rate"). Rows of 28 px
-     * have no room for them; the price a dry km2 in its own column is the
-     * same comparison read down a side, and BEST VALUE marks the best of all
-     * twenty-four.
+     * The wide office keeps its small map at the left, 600 x 400 (MapView: a click on it picks a side, or an offer, and Expand lays it over the
+     * window), and the page of Buy ground - the panel's, one page method - at its right. The wide table of rows, THE CITY's block beside the map
+     * and the wide cards went with it: the page's rows are the panel's.
      * ---------------------------------------------------------------------------------- */
 
-    /** The map's width and the hero row's height (spec-land 2.8). */
-    static final double MAP_W = MapView.SMALL_W, HERO_H = MapView.SMALL_H;
+    /** The hero row's height: the map's (spec-land 2.8). */
+    static final double HERO_H = MapView.SMALL_H;
 
-    /** The gap between the map and THE CITY... */
+    /** The gap between the map and the page. */
     static final double HERO_GAP = 16;
-
-    /** ...and THE CITY's width: what the content area's 1,273 px leave at 1,389 x 868 (spec-land 2.8's 657). */
-    static final double CITY_PANEL = 657;
-
-    /** A row's height: 32 px (28 in spec-land 2.8 until a short row had a second line under its price, UX9), six of them, their heads and THE CITY's inside HERO_H. */
-    static final double ROW_H = 32;
-
-    /**
-     * The rows' columns, in pixels: the place (#), size, ground and water, deposits, price, a dry km2, tag, button - with the gaps,
-     * CITY_PANEL. The price's holds "short " and the dearest figure under it (a sign of Currency.MAX_SIGN_LENGTH, 14 characters of
-     * the 10 px mono, 84 px) and the dry km2's NO_DRY (78 px): the ground bar's column paid for both (UX9's review).
-     */
-    static final double[] ROW_COLUMNS = { 24, 74, 56, 158, 90, 80, 76, 58 };
-
-    /** The gap between a row's columns. */
-    static final double ROW_GAP = 4;
-
-    /** The rows' column names. */
-    static final String[] ROW_HEADS = { "#", "size", "ground", "deposits", "price", "a dry km²", "", "" };
-
-    HBox hero() {
-        ensureMap();
-        map.refresh(side, place);
-        VBox city = cityPanel();
-        city.setPrefWidth(CITY_PANEL);
-        city.setMinWidth(0);
-        HBox.setHgrow(city, Priority.ALWAYS);
-        // Kept (KP2): the map is the screen's own, made once; the row holds that same node on every draw.
-        HBox row = Kept.row(HERO_GAP, map.smallNode(), city);
-        row.setAlignment(Pos.TOP_LEFT);
-        row.setMinHeight(HERO_H);
-        return row;
-    }
 
     /**
      * The map, made the first time it is asked for. showLandMenu() asks before the kept draw begins, and a
@@ -2351,152 +2343,6 @@ final class LandScreen {
         this.side = side;
         this.place = place;
         showLandMenu();
-    }
-
-    /** THE CITY, its sides, and the chosen side's offers. */
-    VBox cityPanel() {
-        Label title = Kept.label("THE CITY");
-        title.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
-        Label size = Kept.label(cityLine());
-        size.setStyle(Palette.figure(Palette.SIZE_SECTION, Palette.TEXT_HEAD));
-        Label world = Kept.label(worldLine());
-        world.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        VBox head = Kept.column(1, title, size, world);
-        // The month moved the rate: a row's price in local money pops, as a card's did (0.7.26).
-        boolean turned = shownMonth >= 0 && shownMonth != ui.game.getMonth() && ui.game.getForeignAccounts().getRate() != shownRate
-                && !ui.game.isLandPaidFromVault();
-        // Kept (KP2): the sides and the places are a scope each; a place is a scope of its own inside (rowsNode()).
-        VBox panel = Kept.column(6, head, Kept.scope("sides", this::sideChipsNode),
-                Kept.scope("places", () -> rowsNode(sideRows(side), turned)));
-        panel.setMaxHeight(HERO_H);
-        return panel;
-    }
-
-    /** The four sides as Pieces' chips, each its cheapest dry ground a km2 after its name - and its count when it lists fewer than six - and BEST VALUE on the best's side. */
-    javafx.scene.layout.FlowPane sideChipsNode() {
-        List<SideChip> chips = sideChips();
-        String[] labels = new String[chips.size()];
-        String current = null;
-        for (int i = 0; i < labels.length; i++) {
-            labels[i] = chips.get(i).label();
-            if (chips.get(i).side() == side) current = labels[i];
-        }
-        // Kept (KP2): a scope a side chip's graphic, by its side (0 to 3), so BEST VALUE moving from one chip to
-        // another takes its tag and nothing else with it; handed to chipStrip, which puts it where the chip is
-        // made, so a kept chip is not stripped of it and given it back every draw.
-        javafx.scene.Node[] graphics = new javafx.scene.Node[chips.size()];
-        for (int i = 0; i < graphics.length; i++) {
-            SideChip c = chips.get(i);
-            graphics[i] = Kept.scope(c.side(), () -> {
-                Label best = Kept.label(c.best());
-                best.setStyle(Palette.figureRegular(Palette.SIZE_LABEL, c.side() == side ? Palette.TEXT_HEAD : Palette.TEXT_MUTED));
-                HBox g = Kept.row(5, best);
-                g.setAlignment(Pos.CENTER_LEFT);
-                if (c.bestValue()) g.getChildren().add(tag10("BEST VALUE", Palette.GOOD));
-                return g;
-            });
-        }
-        javafx.scene.layout.FlowPane strip = chipStrip(labels, graphics, 7, current, Palette.SIZE_LABEL, label -> {
-            for (SideChip c : chips) if (c.label().equals(label)) side = c.side();
-            place = -1;
-            showLandMenu();
-        });
-        strip.setAlignment(Pos.CENTER_LEFT);
-        strip.setPrefWrapLength(CITY_PANEL);
-        for (int i = 0; i < chips.size() && i < strip.getChildren().size(); i++) {
-            if (!(strip.getChildren().get(i) instanceof Button b)) continue;
-            b.setContentDisplay(javafx.scene.control.ContentDisplay.RIGHT);
-            Kept.tip(b, chips.get(i).tip(), 250);
-        }
-        return strip;
-    }
-
-    /** The rows: the column names, then the side's six places, 1 to 6; `turned`, their local prices pop. */
-    VBox rowsNode(List<Row> rows, boolean turned) {
-        HBox heads = Kept.scope("heads", () -> {
-            HBox h = Kept.row(ROW_GAP);
-            for (int c = 0; c < ROW_HEADS.length; c++) {
-                h.getChildren().add(column(gridCell(ROW_HEADS[c], Palette.TEXT_LABEL, Palette.SIZE_LABEL, c != 2 && c != 3), c));
-            }
-            h.setStyle("-fx-padding: 0 6 1 6;");
-            return h;
-        });
-        VBox box = Kept.column(0, heads);
-        // Kept (KP2): a scope a place, by its offer's id - or, a place waiting for room, by its number.
-        for (Row r : rows) {
-            box.getChildren().add(Kept.scope(r.parcel() != null ? (Object) r.parcel().getId() : "empty " + r.place(),
-                    () -> rowNode(r, turned)));
-        }
-        return box;
-    }
-
-    /** A cell held to its column's width. */
-    private static Region column(Region cell, int c) {
-        cell.setMinWidth(ROW_COLUMNS[c]);
-        cell.setPrefWidth(ROW_COLUMNS[c]);
-        cell.setMaxWidth(ROW_COLUMNS[c]);
-        return cell;
-    }
-
-    /** One offer's row: hover lights it on the map, a click picks it, its button buys it or opens the funding page; a place waiting for room, its muted line. */
-    HBox rowNode(Row r, boolean turned) {
-        LandParcel p = r.parcel();
-        if (p == null) return emptyRowNode(r);
-        boolean picked = p.getPlace() == place && p.getSide() == side;
-        // Kept (KP2): the ground bar's parts, the deposits and the tag are a scope each, so a row whose ground
-        // has one more part, or no tag, does not slide its other nodes onto each other's.
-        HBox bar = Kept.scope("ground", () -> groundBar(r, ROW_COLUMNS[2] - 6));
-        HBox deposits = depositsNode(r);
-        Region tagCell = Kept.scope("tag", () -> r.tag() == null ? Kept.region() : tag10(r.tag().text(), r.tag().colour()));
-        HBox tagBox = Kept.row(0, tagCell);
-        tagBox.setAlignment(Pos.CENTER_LEFT);
-        Button buy = buyPill(r, false);
-        // A price red for want of money says by how much, in the column (UX9): the reason is on the row, not behind the button.
-        Label price = gridCell(r.price(), r.priceTone(), Palette.SIZE_BODY, true);
-        if (turned) UserInterface.popPip(price);
-        Label priceGap = Kept.label(r.gap());
-        priceGap.setStyle(Palette.figureRegular(Palette.SIZE_LABEL, r.priceTone().equals(Palette.BAD) ? Palette.BAD : Palette.WARN));
-        VBox priceBox = Kept.column(0, price, priceGap);
-        priceBox.setAlignment(Pos.CENTER_RIGHT);
-        Pieces.showIf(priceGap, !r.gap().isEmpty());
-        Label sizeCell = gridCell(r.km2(), Palette.TEXT_HEAD, Palette.SIZE_BODY, true);
-        HistoryScreen.tip(sizeCell, r.sizeTip());
-        HBox barCell = Kept.row(0, bar);
-        barCell.setAlignment(Pos.CENTER_LEFT);
-        HBox row = Kept.row(ROW_GAP,
-                column(gridCell(r.place(), Palette.TEXT_MUTED, Palette.SIZE_LABEL, true), 0),
-                column(sizeCell, 1),
-                column(barCell, 2),
-                column(deposits, 3),
-                column(priceBox, 4),
-                column(gridCell(r.perKm2(), Palette.TEXT_MUTED, Palette.SIZE_LABEL, true), 5),
-                column(tagBox, 6),
-                column(buy, 7));
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.setMinHeight(ROW_H);
-        row.setPrefHeight(ROW_H);
-        row.setMaxHeight(ROW_H);
-        String rest = "-fx-padding: 0 6 0 6; -fx-background-radius: 4;"
-                + (picked ? " -fx-background-color: " + Palette.RAISED + "; -fx-border-color: " + Palette.BUILDING
-                        + "; -fx-border-width: 0 0 0 2;" : "");
-        String rested = rest + " -fx-cursor: hand;";
-        String lit = rest + " -fx-cursor: hand; -fx-background-color: " + Palette.CONTROL + ";";
-        // Kept (KP2, rule 6): a row under a still pointer stays hovered across a draw and is not entered again.
-        row.setStyle(row.isHover() ? lit : rested);
-        Kept.give(row.onMouseEnteredProperty(), e -> {
-            row.setStyle(lit);
-            map.light(p.getSide(), p.getPlace());
-        });
-        Kept.give(row.onMouseExitedProperty(), e -> {
-            row.setStyle(rested);
-            map.light(-1, -1);
-        });
-        Kept.give(row.onMouseClickedProperty(), e -> {
-            place = p.getPlace();
-            showLandMenu();
-        });
-        Kept.tip(row, r.tip(), 400);
-        return row;
     }
 
     /** An offer's ground as a bar of its dry, fresh and sea shares at their colours, `width` px across (a row's, in either form). */
@@ -2577,34 +2423,7 @@ final class LandScreen {
         return buy;
     }
 
-    /** A place waiting for room (spec-grid 2.5): its number, then EMPTY_PLACE across the rest of the row, muted. */
-    HBox emptyRowNode(Row r) {
-        Label words = Kept.label(EMPTY_PLACE);
-        words.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_MUTED));
-        HBox row = Kept.row(ROW_GAP, column(gridCell(r.place(), Palette.TEXT_MUTED, Palette.SIZE_LABEL, true), 0), words);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.setMinHeight(ROW_H);
-        row.setPrefHeight(ROW_H);
-        row.setMaxHeight(ROW_H);
-        row.setStyle("-fx-padding: 0 6 0 6;");
-        HistoryScreen.tip(row, r.tip());
-        return row;
-    }
-
     /* ----------------------------- WHAT THE GROUND IS WORTH ----------------------------- */
-
-    /** The four cards, a quarter of the page each. */
-    javafx.scene.layout.GridPane worthCards() {
-        javafx.scene.layout.GridPane grid = equalColumns(4, TILE_GAP);
-        // Kept (KP2): a card is a scope, so a line that appears on one does not slide the others' nodes.
-        grid.add(Kept.scope("margin", this::marginCard), 0, 0);
-        grid.add(Kept.scope("on top", this::onTopCard), 1, 0);
-        grid.add(Kept.scope("ore", this::oreCard), 2, 0);
-        Region waiting = Kept.scope("waiting", this::waitingCard);
-        waitingCard = waiting;
-        grid.add(waiting, 3, 0);
-        return grid;
-    }
 
     /** A worth card's frame: its icon square, its name and its (i), then what it says. */
     VBox worthCard(String svg, String colour, String name, String info, javafx.scene.Node... body) {
@@ -2823,27 +2642,6 @@ final class LandScreen {
         return toggle;
     }
 
-    /** "details ▸": the world's price of ground over the city's life, and what the city has paid for it. */
-    VBox details() {
-        VBox box = Kept.column(4, detailsToggle());
-        if (!detailsOpen) return box;
-        // Kept (KP2): what the fold opens is a scope of its own, so closing it lets its nodes go and nothing else moves.
-        Kept.scope("open", () -> {
-            HistorySave h = ui.game.getHistorySave();
-            box.getChildren().add(sectionHead("THE WORLD'S PRICE OF GROUND", DETAILS_INFO, null));
-            box.getChildren().add(trendChart(h.getMonth(),
-                    new String[] { "The world's price of ground" },
-                    new double[][] { h.aligned("landPrice") },
-                    new String[] { Palette.BUILDING },
-                    v -> dollars(v) + "/m²"));
-            Label spent = Kept.label(spentLine());
-            spent.setWrapText(true);
-            spent.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_BODY));
-            box.getChildren().add(spent);
-        });
-        return box;
-    }
-
     /* =====================================================================
        WHEN THE CITY IS SHORT (0.7.13), the land office's own page since 0.7.26
 
@@ -3009,41 +2807,51 @@ final class LandScreen {
         return out;
     }
 
+    /**
+     * The door to a funding (UX21 S7b: it was a page of its own, "Land office › Funding"): the office with the funding of these plots unfolded - in the row of
+     * the plot, or under THE BEST OFFERS for several - and the map's tools put away as the funding page put them (MapView.toFunding()). The map's card, Build's
+     * land shortcut, the walk's pictures and buyOrFund() come in by it. A new press starts at today's two terms; asked again for the same plots - a term picked,
+     * the month landing - it keeps them.
+     */
     void showLandFunding(List<Integer> ids) {
-        // Nothing to fund - the cash or the vault has caught up since the page was opened.
+        // Nothing to fund - the cash or the vault has caught up since it was opened.
         if (!ui.game.landNeedsFunding(ids)) {
+            fundingIds = null;
             showLandMenu();
             return;
         }
-        // Coming from another screen is a new press (the office's Buy, the map's card, the Build tab's land shortcut): the page starts at today's
-        // two terms (UX16). Drawn again from itself - a month landing, a term picked - it is the page as it stands, and keeps them.
-        if (!"showLandFunding".equals(ui.currentScreen)) startFunding();
-        // Kept (KP2): drawn over last time's nodes on a redraw (a month landing), as the office is.
-        ui.keepMenu("showLandFunding", () -> showLandFunding(ids), pool, () -> drawFunding(ids));
+        if (!ids.equals(fundingIds)) startFunding();
+        fundingIds = List.copyOf(ids);
+        fellShort = null;
+        zoningTab = false;
+        pointAt(ids);
+        if (map != null && map.landTools()) {
+            map.plainGround();
+            ui.frame.place();
+        }
+        showLandMenu();
     }
 
-    /**
-     * The funding page itself, put in the window through setPage(): what keepMenu runs as a kept draw
-     * from the pool, and what KeptBench runs kept and built new for KeptCheck. `ids` are the plots to
-     * fund (the ones that need funding, as landNeedsFunding() says, or the page is the office's).
-     */
+    /** The office drawn with the funding of these plots unfolded (what KeptBench runs kept and built new: the funding page it drew is the office's now). */
     void drawFunding(List<Integer> ids) {
-        // UX9: the two forms each in a scope of their own: the panel's, when the page is drawn beside the map (Frame.NARROW), and today's.
-        Kept.scope("showLandFunding", () -> {
-            if (ui.narrowNow()) Kept.scope("panel", () -> drawPanelFunding(ids));
-            else Kept.scope("wide", () -> drawWideFunding(ids));
-        });
+        fundingIds = List.copyOf(ids);
+        fellShort = null;
+        pointAt(ids);
+        chooseSide();
+        drawOffice(next());
     }
 
     /**
-     * The funding page in the panel (UX9, D2): no title head - the path line has its crumbs and Back - the summary at the panel's width,
-     * the ways to pay stacked as cards (a loan's card as the wide page's, every line of it) and Cancel.
+     * The funding of these plots as it unfolds on the page (UX21 S7b; the funding page's parts, moved in with the model's calls as they were): what they cost
+     * against what the city holds as one bar, the ways to pay as cards - each loan with its term's dropdown on the cash path, the overdraft, or from the vault
+     * the dollar loans and the top-up - what is not paper under them, and Cancel, which folds it. Each is a scope of its own, so a term picked keeps the cards.
      */
-    private void drawPanelFunding(List<Integer> ids) {
+    private VBox fundingBlock(List<Integer> ids) {
         Game game = ui.game;
         boolean vaultPays = game.isLandPaidFromVault();
         Funding f = funding(ids);
-        VBox column = PanelPieces.column();
+        VBox column = Kept.column(PanelPieces.GAP);
+        column.setFillWidth(true);
         column.getChildren().add(Kept.scope("summary", () -> fundingSummary(f)));
         column.getChildren().add(Kept.scope("ways head", () -> PanelPieces.heading(
                 vaultPays ? "WAYS TO PAY" : "WAYS TO PAY IT", null, "each books exactly the quote on its card, then buys")));
@@ -3064,9 +2872,13 @@ final class LandScreen {
         if (!vaultPays) column.getChildren().add(Kept.scope("more", () -> fundingMore(ids, true)));
         Button cancel = Kept.of(Button.class, Button::new);
         cancel.setText("Cancel");
-        Kept.give(cancel.onActionProperty(), e -> showLandMenu());
+        Kept.give(cancel.onActionProperty(), e -> {
+            fundingIds = null;
+            showLandMenu();
+        });
         column.getChildren().add(cancel);
-        ui.setPage(PanelPieces.page(PanelPieces.body(ui, column)));
+        column.setStyle("-fx-padding: 4 0 4 12; -fx-border-color: " + Palette.BUILDING + "; -fx-border-width: 0 0 0 2;");
+        return column;
     }
 
     /** One loan of the funding page as its card: the offer's words and figures, its button, and the red line where the auction sold too little; a cash paper's card carries its term's dropdown under its name (UX16). */
@@ -3178,57 +2990,6 @@ final class LandScreen {
         return card;
     }
 
-    /** The funding page wide: the head, the summary, the loans side by side and Cancel. */
-    private void drawWideFunding(List<Integer> ids) {
-        Game game = ui.game;
-        boolean vaultPays = game.isLandPaidFromVault();
-
-        VBox page = widePage();
-        page.getChildren().add(Kept.scope("head", () -> head("Funding")));
-
-        Funding f = funding(ids);
-        VBox summary = Kept.scope("summary", () -> fundingSummary(f));
-        page.getChildren().addAll(summary, Kept.scope("ways head", () -> sectionHead(
-                vaultPays ? "WAYS TO PAY" : "WAYS TO PAY IT",
-                hint("each books exactly the quote on its card, then buys"))));
-
-        // The offers: a scope a loan - a cash paper by its way, so a term picked keeps the card's nodes (UX16); a dollar loan by its name - and one each for the cards beside them.
-        javafx.scene.layout.GridPane offers = Kept.scope("offers", () -> {
-            javafx.scene.layout.GridPane grid = equalColumns(3, TILE_GAP);
-            List<Offer> loans = offers(ids);
-            for (int i = 0; i < loans.size(); i++) {
-                Offer o = loans.get(i);
-                grid.add(Kept.scope(cardKey(o), () -> loanCard(o, ids)), i, 0);
-            }
-            if (!vaultPays) {
-                // The third card on the cash path (UX16): the overdraft, as far as the central bank advances.
-                GapFunding.Quote overdraft = overdraft(ids);
-                grid.add(Kept.scope(GapFunding.Way.OVERDRAFT, () -> overdraftCard(ids, overdraft)), loans.size(), 0);
-            }
-            if (vaultPays) {
-                if (!game.foreignWindowOpen()) {
-                    grid.add(Kept.scope("shut", this::shutCard), 0, 0, 2, 1);
-                }
-
-                /* ...and the third way, a choice and never the default. */
-                if (game.landTopUpCovers(ids)) {
-                    grid.add(Kept.scope("top up", () -> topUpCard(ids)), 2, 0);
-                } else if (!game.foreignWindowOpen()) {
-                    grid.add(Kept.scope("not even cash", this::notEvenCashCard), 2, 0);
-                }
-            }
-            return grid;
-        });
-        page.getChildren().add(offers);
-        if (!vaultPays) page.getChildren().add(Kept.scope("more", () -> fundingMore(ids, false)));
-
-        Button cancel = Kept.of(Button.class, Button::new);
-        cancel.setText("Cancel");
-        Kept.give(cancel.onActionProperty(), e -> showLandMenu());
-        page.getChildren().add(cancel);
-        ui.setPage(page);
-    }
-
     /** The funding page's summary: what the plots cost, what the city holds and by how much it falls short, the held and the gap as one bar across the width. */
     VBox fundingSummary(Funding f) {
         Label shortChip = tag("short by " + f.gapMoney(), Palette.BAD);
@@ -3315,10 +3076,8 @@ final class LandScreen {
         }
         freeBeforeBuying = Double.NaN;
         depositsBeforeBuying = -1;
-        // Kept (KP2) under its own screen name. A month landing draws it again (UX9): it went to the office instead, and the red card
-        // that says what was not bought was gone before it was read.
-        final int asked = ids.size();
-        showFellShort(paper, bought, asked);
+        // UX21 S7b: said on the plot's row, or under THE BEST OFFERS, and kept until the next buy or the month turns, as its page was.
+        fellShortOn(ids, paper, bought, ids.size());
     }
 
     /**
@@ -3331,45 +3090,47 @@ final class LandScreen {
         drawAfterBuying(ids, GapFunding.name(GapFunding.Way.OVERDRAFT, 0), bought);
     }
 
-    /** The page for when the city fell short, kept as the funding page is: what buyOnTheLoan() opens, and the walk's pictures and checks. */
+    /**
+     * The door for a buy that fell short (UX21 S7b: it was the "Not bought" page; the walk's pictures and checks still open it): it sets what the office says -
+     * `bought` of `asked` plots, `paper` taken, nothing more spent - and shows the office, which says it as a red line under THE BEST OFFERS (a buy of one
+     * plot said it on that plot's row) until the next buy or the month turns.
+     */
     void showFellShort(String paper, int bought, int asked) {
-        ui.keepMenu("showLandFellShort", () -> showFellShort(paper, bought, asked), pool, () -> drawFellShort(paper, bought, asked));
+        fellShortOn(List.of(), paper, bought, asked);
+    }
+
+    /** A buy of these plots fell short: said as the red line of the plot's own row when it is one, else under THE BEST OFFERS. */
+    private void fellShortOn(List<Integer> ids, String paper, int bought, int asked) {
+        fundingIds = null;
+        fellShort = new FellShort(paper, bought, asked, List.copyOf(ids), ui.game.getMonth());
+        zoningTab = false;
+        pointAt(ids);
+        showLandMenu();
+    }
+
+    /** One plot's side and place picked, so that its row is on the page: its funding and what it fell short with are said there. */
+    private void pointAt(List<Integer> ids) {
+        if (ids.size() != 1) return;
+        LandParcel p = ui.game.getLandManager().getMarket().find(ids.get(0));
+        if (p == null) return;
+        side = p.getSide();
+        place = p.getPlace();
     }
 
     /**
-     * The page for when the city fell short, put in the window through setPage(): what keepMenu runs as a
-     * kept draw, and what KeptBench runs kept and built new. `paper` is the loan taken ("20-year bond", "6-month bill",
-     * "dollar bond"), "the overdraft" (UX16) or null for the vault's dollars with the rest converted; `bought` of `asked` plots were bought.
+     * The office drawn with a buy that fell short said (what KeptBench runs kept and built new: the "Not bought" page it drew is the office's now). `paper` is the loan
+     * taken ("20-year bond", "6-month bill", "dollar bond"), "the overdraft" (UX16) or null for the vault's dollars with the rest converted; `bought` of `asked` plots were bought.
      */
     void drawFellShort(String paper, int bought, int asked) {
-        // UX9: the panel's form beside the map, and today's page, each in a scope of its own.
-        Kept.scope("showLandFellShort", () -> {
-            if (ui.narrowNow()) Kept.scope("panel", () -> drawPanelFellShort(paper, bought, asked));
-            else Kept.scope("wide", () -> drawWideFellShort(paper, bought, asked));
-        });
+        fundingIds = null;
+        fellShort = new FellShort(paper, bought, asked, List.of(), ui.game.getMonth());
+        chooseSide();
+        drawOffice(next());
     }
 
-    /** The fell-short page wide: the head, the red card and the way back. */
-    private void drawWideFellShort(String paper, int bought, int asked) {
-        VBox page = widePage();
-        page.getChildren().add(Kept.scope("head", () -> head("Not bought")));
-        VBox card = Kept.scope("card", () -> fellShortCard(paper, bought, asked));
-        Button back = Kept.of(Button.class, Button::new);
-        back.setText("Back to the land office");
-        Kept.give(back.onActionProperty(), e -> showLandMenu());
-        page.getChildren().addAll(card, back);
-        ui.setPage(page);
-    }
-
-    /** The fell-short page in the panel: no title head (the path line has the crumbs and Back), the card and the way back. */
-    private void drawPanelFellShort(String paper, int bought, int asked) {
-        VBox column = PanelPieces.column();
-        column.getChildren().add(Kept.scope("card", () -> fellShortCard(paper, bought, asked)));
-        Button back = Kept.of(Button.class, Button::new);
-        back.setText("Back to the land office");
-        Kept.give(back.onActionProperty(), e -> showLandMenu());
-        column.getChildren().add(back);
-        ui.setPage(PanelPieces.page(PanelPieces.body(ui, column)));
+    /** What the city fell short with, as the red card says it (fellShortCard(paper, bought, asked)): the line a plot's row, or THE BEST OFFERS, says. */
+    private VBox fellShortCard(FellShort f) {
+        return fellShortCard(f.paper(), f.bought(), f.asked());
     }
 
     /** What the city fell short with, as the red card says it: the paper issued, how many plots were bought of those asked, and that nothing more was spent. */

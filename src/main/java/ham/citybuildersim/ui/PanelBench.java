@@ -1342,6 +1342,25 @@ public final class PanelBench {
     /** The words of the one pill when the money is short. */
     public static String fundIt() { return LandScreen.FUND_IT; }
 
+    /** A buy that fell short, said by the door the "Not bought" page had (UX21 S7b: it shows the office, with the red line, on the ground). */
+    public void landShort(String paper, int bought, int asked) throws Exception {
+        frame.act(() -> { frame.ui.frame.showGround(); frame.ui.landScreen.showFellShort(paper, bought, asked); });
+    }
+
+    /** What the office still says of a short buy, and whether it says a funding is unfolded: {a short buy, a funding}. */
+    public boolean[] landSays() throws Exception {
+        return frame.read(() -> new boolean[] { frame.ui.landScreen.fellShort != null, frame.ui.landScreen.fundingIds != null });
+    }
+
+    /** The office let go of the short buy and the funding it was saying (the next buy or the month's turn does it), and drawn again. */
+    public void landSettled() throws Exception {
+        frame.act(() -> {
+            frame.ui.landScreen.fellShort = null;
+            frame.ui.landScreen.fundingIds = null;
+            frame.ui.landScreen.showLandMenu();
+        });
+    }
+
     /**
      * A click on the free ground of an offer, on the map beside the panel (MapView.clickOnPlot()): of the plots in its box the first whose
      * owner is that offer (LandMap.pick()). True when the map took it as the pick of that offer.
