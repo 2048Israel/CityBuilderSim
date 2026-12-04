@@ -600,9 +600,10 @@ public class MedicineCheck {
         double factor = CausesOfDeath.ahead(Cause.TB, with.getMonth(), with.medicalRows());
         check("PM1 found at month 1 brings milk's step on TB forward: the factor in the month played is below 1", factor < 1, String.valueOf(factor));
         check("fixture: the twins played the same month", other.getMonth() == with.getMonth(), other.getMonth() + " and " + with.getMonth());
-        double base = bookOther.getLastDeaths(Cause.TB);
-        check("fixture: the twin without the find booked TB dead", base > 0, String.valueOf(base));
-        nearRel("the found twin's TB dead over the other's is CausesOfDeath.ahead() for the month", bookWith.getLastDeaths(Cause.TB) / base, factor, 1e-6);
+        // MED2: a cause's dead are its excess over today's level (R0b's fourth risk, which the step brings forward) and today's level named in the base
+        double base = bookOther.getLastExcessDeaths(Cause.TB);
+        check("fixture: the twin without the find booked TB dead above today's level", base > 0, String.valueOf(base));
+        nearRel("the found twin's TB excess over the other's is CausesOfDeath.ahead() for the month", bookWith.getLastExcessDeaths(Cause.TB) / base, factor, 1e-6);
 
         /* M8 is a building */
         BuildingsTemplate residence = old.getBuildingManager().getTemplateByName("Assisted Living Residence");
