@@ -1,6 +1,6 @@
 # Manufacturing.java - 440 lines · 22 methods · 4 constants · sectors
 
-`ham/citybuildersim/sectors/Manufacturing.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/sectors/Manufacturing.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > What the city makes out of its own steel, and ships.
 > 

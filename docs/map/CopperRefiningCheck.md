@@ -1,6 +1,6 @@
-# CopperRefiningCheck.java - 1,485 lines · 31 methods · 25 constants · harnesses
+# CopperRefiningCheck.java - 1,489 lines · 31 methods · 25 constants · harnesses
 
-`ham/citybuildersim/CopperRefiningCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CopperRefiningCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > Copper Refining, checked (0.7.133, batch I8; docs/studies/spec-materials.md
 > 2.1, 2.7, 2.9, 2.12, 4 and 5's I8 row; the study's -
@@ -64,7 +64,7 @@
 > 
 > ... (59 more lines in the source)
 
-**Uses:** [Good](Good.md) (242), [CopperRefining](CopperRefining.md) (52), [Sector](Sector.md) (47), [OldMetal](OldMetal.md) (31), [Game](Game.md) (29), [Sectors](Sectors.md) (26), [BuildingManager](BuildingManager.md) (26), [SpreadPlanner](SpreadPlanner.md) (18), [LongPlaytest](LongPlaytest.md) (17), [BuildingsTemplate](BuildingsTemplate.md) (16), [GoodsMarket](GoodsMarket.md) (13), [CopperMiningCheck](CopperMiningCheck.md) (12), [MaterialsCheck](MaterialsCheck.md) (10), [Manufacturing](Manufacturing.md) (8), [CopperMining](CopperMining.md) (8), [ProcessingSector](ProcessingSector.md) (6), [JobType](JobType.md) (6), [BusinessInvestment](BusinessInvestment.md) (4), [Nations](Nations.md) (4), [PriceLevelCheck](PriceLevelCheck.md) (3), [Trade](Trade.md) (3), [WorldData](WorldData.md) (3), [BuildingType](BuildingType.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [HeavyIndustry](HeavyIndustry.md) (2), [PriceLevel](PriceLevel.md) (2), [MoneyAudit](MoneyAudit.md) (2), [NationalAccounts](NationalAccounts.md) (2), [Resource](Resource.md) (2), [Markets](Markets.md) (1)... and 11 more
+**Uses:** [Good](Good.md) (243), [CopperRefining](CopperRefining.md) (52), [Sector](Sector.md) (47), [OldMetal](OldMetal.md) (31), [Game](Game.md) (29), [Sectors](Sectors.md) (26), [BuildingManager](BuildingManager.md) (26), [SpreadPlanner](SpreadPlanner.md) (18), [LongPlaytest](LongPlaytest.md) (17), [BuildingsTemplate](BuildingsTemplate.md) (16), [GoodsMarket](GoodsMarket.md) (13), [CopperMiningCheck](CopperMiningCheck.md) (12), [MaterialsCheck](MaterialsCheck.md) (10), [Manufacturing](Manufacturing.md) (8), [CopperMining](CopperMining.md) (8), [ProcessingSector](ProcessingSector.md) (6), [JobType](JobType.md) (6), [BusinessInvestment](BusinessInvestment.md) (4), [Nations](Nations.md) (4), [PriceLevelCheck](PriceLevelCheck.md) (3), [Trade](Trade.md) (3), [WorldData](WorldData.md) (3), [BuildingType](BuildingType.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [HeavyIndustry](HeavyIndustry.md) (2), [PriceLevel](PriceLevel.md) (2), [MoneyAudit](MoneyAudit.md) (2), [NationalAccounts](NationalAccounts.md) (2), [Resource](Resource.md) (2), [Markets](Markets.md) (1)... and 12 more
 
 **Used by (1):** [MaterialsCheck](MaterialsCheck.md)
 
@@ -81,8 +81,8 @@
 | 625 | 7. the wire works' estimate |
 | 653 | 8. a works buys inputs only for what it makes |
 | 801 | 9. a works making a flow good orders no input for exports that sell under it |
-| 1199 | 10. a mine and a smelter on the world market (CU2) |
-| 1409 | 11. seed 1's Rod Mills, played (CU2) |
+| 1203 | 10. a mine and a smelter on the world market (CU2) |
+| 1413 | 11. seed 1's Rod Mills, played (CU2) |
 
 ## Constants
 
@@ -103,32 +103,32 @@
 | 261 | `CopperRefiningCheck.STUDY_SCRAP_A` | `- 0.02, STUDY_SCRAP_A_ROUNDING =.005` | The scrap refinery's case A as the study states it (its 4.4: "imported scrap just breaks even (case A, -0.02%)"), and that figure's rounding. |
 | 264 | `CopperRefiningCheck.STUDY_ROUNDING` | `.05` | The study's rounding: its returns to a tenth of a point. |
 | 346 | `CopperRefiningCheck.ACID_A_TONNE` | `.9` | The acid a smelter makes a tonne of concentrate: 0.9 t (the study's 4.1, [K27]). |
-| 1115 | `CopperRefiningCheck.RUN_MONTHS` | `1000` | The months the Rotterdam run plays. |
-| 1202 | `CopperRefiningCheck.WORLD_YEARS` | `40` | The years section 10 plays: four of the charge's large peaks (Nations.CHARGE_YEARS apart) and a year over, about what a minute of the section holds. |
-| 1205 | `CopperRefiningCheck.PEAKS_HELD` | `3` | The large peaks of the charge the years played must hold: three, so the cycle is seen more than once. |
-| 1208 | `CopperRefiningCheck.LAG_SLACK` | `.01` | How far a month's cathode sold may part from the month before's made, a share of it, for section 10 (a) to read a year's sales against the inputs of the months before them. |
-| 1211 | `CopperRefiningCheck.CYCLE_SEEN` | `.95` | The least correlation of the smelter's margin over cathode with the treatment part over cathode, over the solves played: .98 measured (.9818 over the 41 solves of 1900-1940, 2026-11-16), this a little below it. |
-| 1214 | `CopperRefiningCheck.RANGE_KEPT` | `.5` | The share of the treatment part's range the margin's range must keep: half, so the market does not damp the swing away (1.28 of it measured, over the same 41 solves). |
-| 1412 | `CopperRefiningCheck.PLAYED` | `! "false".equalsIgnoreCase(System.getProperty("copperRefining.played"))` | Whether section 11 plays: -DcopperRefining.played=false skips it while section 10 is iterated on; the suite never sets it. |
-| 1415 | `CopperRefiningCheck.ROD_CHILD_MINUTES` | `28` | The minutes the child may take before it is ended and the section fails: the 12 to 14 the playtest took under the suite's load, doubled. |
-| 1418 | `CopperRefiningCheck.ROD_MILLS_STANDING` | `1` | The Rod Mills seed 1's 2,400 months may leave standing: one, as the study's chained seed 1 stood one, losing; main's 363 fails it (spec-world-prices.md 5). |
-| 1421 | `CopperRefiningCheck.WORKS_LINE` | `"copper works at the end:"` | The playtest's own line of the copper works it ended with. |
+| 1119 | `CopperRefiningCheck.RUN_MONTHS` | `1000` | The months the Rotterdam run plays. |
+| 1206 | `CopperRefiningCheck.WORLD_YEARS` | `40` | The years section 10 plays: four of the charge's large peaks (Nations.CHARGE_YEARS apart) and a year over, about what a minute of the section holds. |
+| 1209 | `CopperRefiningCheck.PEAKS_HELD` | `3` | The large peaks of the charge the years played must hold: three, so the cycle is seen more than once. |
+| 1212 | `CopperRefiningCheck.LAG_SLACK` | `.01` | How far a month's cathode sold may part from the month before's made, a share of it, for section 10 (a) to read a year's sales against the inputs of the months before them. |
+| 1215 | `CopperRefiningCheck.CYCLE_SEEN` | `.95` | The least correlation of the smelter's margin over cathode with the treatment part over cathode, over the solves played: .98 measured (.9818 over the 41 solves of 1900-1940, 2026-11-16), this a little below it. |
+| 1218 | `CopperRefiningCheck.RANGE_KEPT` | `.5` | The share of the treatment part's range the margin's range must keep: half, so the market does not damp the swing away (1.28 of it measured, over the same 41 solves). |
+| 1416 | `CopperRefiningCheck.PLAYED` | `! "false".equalsIgnoreCase(System.getProperty("copperRefining.played"))` | Whether section 11 plays: -DcopperRefining.played=false skips it while section 10 is iterated on; the suite never sets it. |
+| 1419 | `CopperRefiningCheck.ROD_CHILD_MINUTES` | `28` | The minutes the child may take before it is ended and the section fails: the 12 to 14 the playtest took under the suite's load, doubled. |
+| 1422 | `CopperRefiningCheck.ROD_MILLS_STANDING` | `1` | The Rod Mills seed 1's 2,400 months may leave standing: one, as the study's chained seed 1 stood one, losing; main's 363 fails it (spec-world-prices.md 5). |
+| 1425 | `CopperRefiningCheck.WORKS_LINE` | `"copper works at the end:"` | The playtest's own line of the copper works it ended with. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
 | 136 | `static int fails` |  |
-| 1083 | `int months, cutMonths, firstCut` |  |
-| 1084 | `final java.util.EnumSet<Good> goods` |  |
-| 1085 | `final java.util.TreeSet<String> sectors` |  |
-| 1086 | `double units` |  |
+| 1087 | `int months, cutMonths, firstCut` |  |
+| 1088 | `final java.util.EnumSet<Good> goods` |  |
+| 1089 | `final java.util.TreeSet<String> sectors` |  |
+| 1090 | `double units` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 134 | 1352 | **type** `public class CopperRefiningCheck` | Copper Refining, checked (0.7.133, batch I8; docs/studies/spec-materials.md 2.1, 2.7, 2.9, 2.12, 4 and 5's I8 row; the study's - materials-chains-research.md - 1.2, 4, 7 and 10's Q11 and Q12): copper's processing indu... |
+| 134 | 1356 | **type** `public class CopperRefiningCheck` | Copper Refining, checked (0.7.133, batch I8; docs/studies/spec-materials.md 2.1, 2.7, 2.9, 2.12, 4 and 5's I8 row; the study's - materials-chains-research.md - 1.2, 4, 7 and 10's Q11 and Q12): copper's processing indu... |
 | 142 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 147 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 152 | 5 | `static void quietly(Runnable r)` |  |
@@ -187,7 +187,7 @@
 | 681 | 3 | `static boolean near(double a, double b)` | Whether a number is within a relative hair of another (a month's figures are sums of products). |
 | 685 | 115 | `static void idleWorks()` |  |
 
-### 9. a works making a flow good orders no input for exports that sell under it (lines 801-1198)
+### 9. a works making a flow good orders no input for exports that sell under it (lines 801-1202)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -196,24 +196,24 @@
 | 818 | 3 | `static boolean close(double a, double b)` | Whether a figure made at one moment of the month is another's, to what the month's vans add to the rate between them: the flow goods are made at the top of the market pass and the inputs ordered as each good clears, a... |
 | 823 | 5 | `static double monthRate(Sector s, Good in)` | The operating rate a month ran at, read off an input's row (needed = the need at the nameplate times the rate the month cleared at): the rate itself moves at the month's end. |
 | 830 | 10 | `static void booksLine(String label, Game g, CopperRefining cr)` | The books of the month before, as section 8 (d) reads them: the month's GDP plus the rest of the imports is not below C + G. |
-| 841 | 228 | `static void flowGoods()` |  |
-| 1071 | 9 | `static void netExportAt(GoodsMarket m, Good g, double net)` | Sets a good's world export price, its import price as the literal, so its net export price is `net` (the net price rises with the export price: bisection) (FL1). |
-| 1082 | 31 | **type** `static final class Cuts` | The Rotterdam run's tally of a flow order's cuts (9 (f)). |
-| 1089 | 23 | `void month(Game g)` _(in CopperRefiningCheck.Cuts)_ | Counts the month just played: an exportable traded flow good is cut where its row idled units (the order's cut is all it idles), and the month's GDP. |
-| 1118 | 6 | `static void play(Game g, int months, Cuts cuts)` | Plays months one at a time, each counted (LongPlaytest.run(g, 1) is the same month as a run of many). |
-| 1126 | 72 | `static void rotterdam()` | (f) how often the rule fires in a real run: a Rotterdam city played as LandmassCheck 13 plays it, each month counted. |
+| 841 | 232 | `static void flowGoods()` |  |
+| 1075 | 9 | `static void netExportAt(GoodsMarket m, Good g, double net)` | Sets a good's world export price, its import price as the literal, so its net export price is `net` (the net price rises with the export price: bisection) (FL1). |
+| 1086 | 31 | **type** `static final class Cuts` | The Rotterdam run's tally of a flow order's cuts (9 (f)). |
+| 1093 | 23 | `void month(Game g)` _(in CopperRefiningCheck.Cuts)_ | Counts the month just played: an exportable traded flow good is cut where its row idled units (the order's cut is all it idles), and the month's GDP. |
+| 1122 | 6 | `static void play(Game g, int months, Cuts cuts)` | Plays months one at a time, each counted (LongPlaytest.run(g, 1) is the same month as a run of many). |
+| 1130 | 72 | `static void rotterdam()` | (f) how often the rule fires in a real run: a Rotterdam city played as LandmassCheck 13 plays it, each month counted. |
 
-### 10. a mine and a smelter on the world market (CU2) (lines 1199-1408)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1217 | 17 | `static double correlation(double[] a, double[] b)` | Pearson's correlation of two series; NaN where either does not vary. |
-| 1236 | 8 | `static double range(double[] a)` | The largest less the smallest of a series. |
-| 1249 | 159 | `static void mineOnTheWorld()` | 10. |
-
-### 11. seed 1's Rod Mills, played (CU2) (lines 1409-1485)
+### 10. a mine and a smelter on the world market (CU2) (lines 1203-1412)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1427 | 58 | `static void rodMillsPlayed() throws Exception` | 11. |
+| 1221 | 17 | `static double correlation(double[] a, double[] b)` | Pearson's correlation of two series; NaN where either does not vary. |
+| 1240 | 8 | `static double range(double[] a)` | The largest less the smallest of a series. |
+| 1253 | 159 | `static void mineOnTheWorld()` | 10. |
+
+### 11. seed 1's Rod Mills, played (CU2) (lines 1413-1489)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1431 | 58 | `static void rodMillsPlayed() throws Exception` | 11. |
 

@@ -408,8 +408,10 @@ public class PowerPlantsCheck {
             Sectors.GoodTrade gt = trade.goods().get(good);
             double utility = gt == null ? 0 : gt.buyers().getOrDefault(Sectors.UTILITY, 0.0);
             double services = trade.services().getOrDefault(Sectors.UTILITY, 0.0);
-            check(plant + ": the national accounts book it once: the Trade tab's " + good + " carries the utility's import, and its services only the upkeep",
-                    near(utility, imported, 1e-9) && near(services, u.getUpkeepPaid(), 1e-9), f(utility) + " under the good, " + f(services) + " in services");
+            // REV-PFR1 P2: the plants' fuel the city's trucks cannot carry goes by outside carriers, paid abroad - a service bought, booked beside the upkeep.
+            check(plant + ": the national accounts book it once: the Trade tab's " + good + " carries the utility's import, and its services the upkeep and the outside haulage",
+                    near(utility, imported, 1e-9) && near(services, u.getUpkeepPaid() + u.getFuelFreightAbroad(), 1e-9),
+                    f(utility) + " under the good, " + f(services) + " in services against " + f(u.getUpkeepPaid()) + " upkeep and " + f(u.getFuelFreightAbroad()) + " outside haulage");
         }
         int open = 0;
         double worst = 0;

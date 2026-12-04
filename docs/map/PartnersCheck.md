@@ -1,6 +1,6 @@
 # PartnersCheck.java - 1,040 lines · 25 methods · 7 constants · harnesses
 
-`ham/citybuildersim/PartnersCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PartnersCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > The model the Trade screen's Partners board, a nation's page and The reserves read (batch WN6, "Nations: the screens"; docs/studies/spec-nations.md 8,
 > boards 2 and 3, 9, D29): each good's curve at the city's site (WorldMarket.Curve), the partners table and a nation's page (PartnersView), and the
@@ -42,7 +42,7 @@
 
 **Uses:** [PartnersView](PartnersView.md) (51), [WorldMarket](WorldMarket.md) (30), [Game](Game.md) (22), [Good](Good.md) (18), [TradeFoot](TradeFoot.md) (17), [ForeignAccounts](ForeignAccounts.md) (17), [VaultView](VaultView.md) (11), [PartnerTrade](PartnerTrade.md) (10), [Nations](Nations.md) (9), [LandNationsCheck](LandNationsCheck.md) (9), [NationsMap](NationsMap.md) (7), [WorldData](WorldData.md) (6), [LongPlaytest](LongPlaytest.md) (5), [Founding](Founding.md) (2), [PolicyRates](PolicyRates.md) (2), [GameFiles](GameFiles.md) (2), [EarthProj](EarthProj.md) (2), [LandSellers](LandSellers.md) (2), [LandFactors](LandFactors.md) (2), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [DebtManager](DebtManager.md) (2), [HistorySave](HistorySave.md) (2), [EarthSite](EarthSite.md) (2), [RealDollarCheck](RealDollarCheck.md) (1), [GoodsMarket](GoodsMarket.md) (1), [Sectors](Sectors.md) (1)
 
-**Used by (1):** [LongPlaytest](LongPlaytest.md)
+**Used by (2):** [LongPlaytest](LongPlaytest.md), [PlantFreightCheck](PlantFreightCheck.md)
 
 ## Sections
 

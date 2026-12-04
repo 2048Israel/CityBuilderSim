@@ -58,7 +58,7 @@ public class AllChecks {
         "UiSteadyCheck", "NeedsBarCheck", "TownGridCheck", "PowerWiresCheck", "CentralBankPaceCheck", "HungerCheck", "AshbourneCheck",
         "RateRuleCheck", "AshbourneMendsCheck", "FrameCheck", "IssueCapCheck", "OpeningPoliciesCheck", "MapHooksCheck",
         "HeldQuotesCheck", "BooksPanelCheck", "PanelPagesCheck",
-        "MoneyPagesCheck", "SankeyCheck", "SchoolAttendanceCheck"
+        "MoneyPagesCheck", "SankeyCheck", "SchoolAttendanceCheck", "PlantFreightCheck", "PowerFloorCheck"
     };
 
     /** How many harnesses a soft, logged run runs at once (SP1); memory, not the cores, bounds it. */

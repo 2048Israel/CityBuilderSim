@@ -1,6 +1,6 @@
-# TradeFoot.java - 103 lines · 3 methods · 0 constants · model
+# TradeFoot.java - 104 lines · 3 methods · 0 constants · model
 
-`ham/citybuildersim/TradeFoot.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/TradeFoot.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > The partners' month against the balance of payments' month, and the bridge between them, each side to the cent
 > (batch TPF1, built in MTI1, 2026-12-02): what PartnerTrade counts that ForeignAccounts does not, and the reverse.
@@ -17,7 +17,8 @@
 > $103,641,385,051.</li>
 > <li><b>Services.</b> The accounts count what the city sold and bought abroad that has no good behind it: the
 > business services' and the builders' foreign crews, a works' consumables, the licences (Sector.bookImportedService(),
-> bookExportedService()), and the city's own: the power plants' upkeep paid abroad and the licences its own works pay
+> bookExportedService()), and the city's own: the power plants' upkeep paid abroad, the outside carriers hired for their fuel past
+> the trucks (PFR1, Haulage.OUTSIDE_AS), and the licences its own works pay
 > (MoneyAudit's TRADE lines no sector books). No nation is named for them, so the partners have none. They were $3.97B
 > of the month's imports at 2,406.</li>
 > <li><b>Not a difference: the city's own goods.</b> The utility's coal (Game.buyPowerFuel()) and the households' cars
@@ -46,15 +47,15 @@
 
 **Uses:** [Sector](Sector.md) (7), [Game](Game.md) (1), [PartnerTrade](PartnerTrade.md) (1), [ForeignAccounts](ForeignAccounts.md) (1), [Statement](Statement.md) (1), [StrategicReserve](StrategicReserve.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1)
 
-**Used by (2):** [LongPlaytest](LongPlaytest.md), [PartnersCheck](PartnersCheck.md)
+**Used by (3):** [LongPlaytest](LongPlaytest.md), [PartnersCheck](PartnersCheck.md), [PlantFreightCheck](PlantFreightCheck.md)
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 46 | 58 | **type** `public record TradeFoot(int month, Side sold, Side bought)` | The partners' month against the balance of payments' month, and the bridge between them, each side to the cent (batch TPF1, built in MTI1, 2026-12-02): what PartnerTrade counts that ForeignAccounts does not, and the r... |
-| 59 | 8 | **type** `public record Side(double partners, double afterTheStrike, double lastMonthsLate, double services, double i...` | One side of the city's trade with the world, thousands of the city's money: the partners' month, the bridge's three terms, what both count alike, and the accounts' month. |
-| 62 | 1 | `public double gap()` _(in TradeFoot.Side)_ | What the bridge leaves over, accounts less the partners through the three terms; nothing when it holds. |
-| 65 | 1 | `public double goods()` _(in TradeFoot.Side)_ | The goods the accounts' month holds: the partners' month moved to the accounts' window. |
-| 69 | 34 | `public static TradeFoot of(Game g)` | The city's two months and the bridge, or null with no partner record (no world market) or no accounts. |
+| 47 | 58 | **type** `public record TradeFoot(int month, Side sold, Side bought)` | The partners' month against the balance of payments' month, and the bridge between them, each side to the cent (batch TPF1, built in MTI1, 2026-12-02): what PartnerTrade counts that ForeignAccounts does not, and the r... |
+| 60 | 8 | **type** `public record Side(double partners, double afterTheStrike, double lastMonthsLate, double services, double i...` | One side of the city's trade with the world, thousands of the city's money: the partners' month, the bridge's three terms, what both count alike, and the accounts' month. |
+| 63 | 1 | `public double gap()` _(in TradeFoot.Side)_ | What the bridge leaves over, accounts less the partners through the three terms; nothing when it holds. |
+| 66 | 1 | `public double goods()` _(in TradeFoot.Side)_ | The goods the accounts' month holds: the partners' month moved to the accounts' window. |
+| 70 | 34 | `public static TradeFoot of(Game g)` | The city's two months and the bridge, or null with no partner record (no world market) or no accounts. |
 

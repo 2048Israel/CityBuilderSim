@@ -1,6 +1,6 @@
 # PowerDraw.java - 147 lines · 4 methods · 19 constants · model
 
-`ham/citybuildersim/PowerDraw.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PowerDraw.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > The power a building draws when it runs short of full (PL1, 2026-11-30): a
 > standing share of its draw that is there whatever it makes, and the rest in
@@ -51,7 +51,7 @@
 
 **Uses:** [Sectors](Sectors.md) (21), [BuildingsTemplate](BuildingsTemplate.md) (2), [BuildingType](BuildingType.md) (1)
 
-**Used by (7):** [BuildingsTemplate](BuildingsTemplate.md), [MaterialsCheck](MaterialsCheck.md), [NewUnit](NewUnit.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [Sector](Sector.md), [SpreadPlanner](SpreadPlanner.md)
+**Used by (9):** [BuildingsTemplate](BuildingsTemplate.md), [CopperRefiningCheck](CopperRefiningCheck.md), [MaterialsCheck](MaterialsCheck.md), [NewUnit](NewUnit.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerFloorCheck](PowerFloorCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [Sector](Sector.md), [SpreadPlanner](SpreadPlanner.md)
 
 ## Constants
 

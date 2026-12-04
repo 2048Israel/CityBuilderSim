@@ -349,12 +349,18 @@ public class RailCheck {
             paidOut += s.otherInputParts().getOrDefault("Rail freight", 0.0);
             trucksPaid += s.otherInputParts().getOrDefault(ham.citybuildersim.sectors.Haulage.BILLED_AS, 0.0);
         }
-        report("every dollar the railway billed is on a shipper's cost line",
-                billed > 0 && near(billed, paidOut, 1e-9),
-                String.format("billed %,.2fk, charged %,.2fk", billed, paidOut));
-        report("...and every dollar its trucks billed (FR2), on the shippers' Haulage line",
-                near(trucksBilled, trucksPaid, 1e-9),
-                String.format("billed %,.2fk, charged %,.2fk", trucksBilled, trucksPaid));
+        // ...and the power plants' fuel, a shipper since PFR1 (the utility's row, no sector of its own): its lines are the utility's, and in this city the
+        // plants burn hauled coal, so each is above 0 and the footing cannot pass on an empty line (REV-PFR1's second look, c).
+        java.util.Map<String, Double> plantsBy = game.getServicesManager().getUtilitiesHandler().getFuelFreightBy();
+        double plantsRail = plantsBy.getOrDefault("Rail freight", 0.0), plantsTrucks = plantsBy.getOrDefault(ham.citybuildersim.sectors.Haulage.BILLED_AS, 0.0);
+        paidOut += plantsRail;
+        trucksPaid += plantsTrucks;
+        report("every dollar the railway billed is on a shipper's cost line, the power plants' among them",
+                billed > 0 && plantsRail > 0 && near(billed, paidOut, 1e-9),
+                String.format("billed %,.2fk, charged %,.2fk (the plants %,.4fk)", billed, paidOut, plantsRail));
+        report("...and every dollar its trucks billed (FR2), on the shippers' Haulage line, the power plants' among them",
+                plantsTrucks > 0 && near(trucksBilled, trucksPaid, 1e-9),
+                String.format("billed %,.2fk, charged %,.2fk (the plants %,.4fk)", trucksBilled, trucksPaid, plantsTrucks));
 
         report("...and the shippers' opened cost line still adds to the closed one",
                 allInputsAddUp(game),
