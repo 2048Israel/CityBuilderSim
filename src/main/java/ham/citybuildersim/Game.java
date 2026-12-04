@@ -590,6 +590,9 @@ public class Game {
         households = new HouseholdAccounts();
         bank.reset();
         economyManager.getBusinessDebtManager().setRules(bank.rules());
+        // ...and its borrowers (LE1): the ledger reads each industry's exposure across the bank's instruments, and the lenders ask it first.
+        bank.largeExposures().setExposure(this::bankExposureOf);
+        economyManager.getBusinessDebtManager().setLargeExposures(bank.largeExposures());
         // The D$'s market swing is a path of the city's own: one world seed, one path
         // (XR1; the nations study's D9). A load puts the save's seed back over this.
         foreign.setMarketSeed(marketSeedFor(founding.getWorldSeed()));
@@ -5475,6 +5478,17 @@ public class Game {
         bank.setConcentration(bankExposures());
     }
 
+    /**
+     * What the bank is owed by an industry's firms across its instruments (LE1;
+     * the concentration below reads the same two parts): its uninsured loans -
+     * term, interim and any uninsured mortgage - and the industry's bonds it
+     * holds, at cost. An insured mortgage is the treasury's guarantee, an
+     * exposure to the sovereign (Basel LEX30.14), and not the industry's.
+     */
+    double bankExposureOf(String sector) {
+        return Math.max(0, economyManager.getBusinessDebtManager().getUninsuredPrincipal(sector)) + bondMarket.bankCost(sector);
+    }
+
     /** Every sector's exposure as the bank's concentration reads it. */
     private java.util.Map<String, Bank.Exposure> bankExposures() {
         BusinessDebtManager credit = economyManager.getBusinessDebtManager();
@@ -7553,7 +7567,8 @@ public class Game {
         boolean[] door = { false, false };   // the lender said no; the build borrowed
         Investor asking = lenderWatched(payer, door);
         boolean capitalBefore = credit.wasRefusedForCapital(decision.sector),
-                projectCapitalBefore = credit.wasProjectRefusedForCapital(decision.sector);
+                projectCapitalBefore = credit.wasProjectRefusedForCapital(decision.sector),
+                limitBefore = credit.wasProjectRefusedForLimit(decision.sector);
         long tried = quantity;
         // ...each count asked every gate once more just before it is bought, so no trim can skip one (passesItsGates()).
         boolean unchecked = !passesItsGates(decision, cash, perUnitProfit, quantity);
@@ -7578,6 +7593,7 @@ public class Game {
         }
         if (built && quantity < tried) {
             credit.takeBackCapitalRefusal(decision.sector, capitalBefore, true, projectCapitalBefore);
+            credit.takeBackLimitRefusal(decision.sector, limitBefore);
             trimmed = projectDoorTrimmed(doorNo, decision.quantity, door[1]);
         }
         if (built) {
@@ -7633,6 +7649,11 @@ public class Game {
                     : String.format("Holding: the bank is rebuilding its capital and lets a borrower's"
                             + " debt grow %.2f%% this month - %s would need more credit than that",
                             credit.getCapitalGrowth() * 100, decision.template.getName()));
+        } else if (BusinessDebtManager.MORTGAGE_LARGE_EXPOSURE.equals(no)) {
+            // THE LARGE-EXPOSURE LIMIT SAID NO (REV-LE1): even one building's loan is more than the industry's firms
+            // have room for under it. Not the land's, so not filed as land (it fell to the land's line before).
+            lastInvestment.put(slot, String.format("Holding: the bank is at its large-exposure limit for the industry's"
+                    + " largest firms - %s would need more credit than they have room for", decision.template.getName()));
         } else {
             // The plan cleared every test and the build still did not happen,
             // which now has exactly one cause: the land went between planning
@@ -8493,19 +8514,24 @@ public class Game {
         if (credit.isBorrowingBlocked(sector)) return BusinessDebtManager.MORTGAGE_BANNED;
         if (credit.wasRefusedAtDefaultPoint(sector)) return BusinessDebtManager.MORTGAGE_PAST_DEFAULT_POINT;
         if (credit.wasProjectRefusedForCapital(sector)) return BusinessDebtManager.MORTGAGE_CAPITAL;
+        if (credit.wasProjectRefusedForLimit(sector)) return BusinessDebtManager.MORTGAGE_LARGE_EXPOSURE;
         return BusinessDebtManager.MORTGAGE_PAST_DEFAULT_POINT;   // the line the loan would cross
     }
 
-    /** Whether the lender's no lets half the order be asked again (REV-FB15): a ban, as a banned sector builds what its till buys, and the bank's capital rule; never the default point or a shut bank. */
+    /** Whether the lender's no lets half the order be asked again (REV-FB15): a ban, as a banned sector builds what its till buys, the bank's capital rule, and the large-exposure limit, which a smaller loan the firms have room for passes (REV-LE1); never the default point or a shut bank. */
     private static boolean halfMayPass(String refusal) {
-        return BusinessDebtManager.MORTGAGE_BANNED.equals(refusal) || BusinessDebtManager.MORTGAGE_CAPITAL.equals(refusal);
+        return BusinessDebtManager.MORTGAGE_BANNED.equals(refusal) || BusinessDebtManager.MORTGAGE_CAPITAL.equals(refusal)
+                || BusinessDebtManager.MORTGAGE_LARGE_EXPOSURE.equals(refusal);
     }
 
-    /** The advisor's words for a project's order the door cut down (HN1-B): for the bank's capital, on a smaller loan or bought outright, or for a ban, bought outright. */
+    /** The advisor's words for a project's order the door cut down (HN1-B): for the bank's capital or its large-exposure limit (REV-LE1), on a smaller loan or bought outright, or for a ban, bought outright. */
     private static String projectDoorTrimmed(String refusal, long asked, boolean borrowed) {
-        if (borrowed) return String.format(" (trimmed from %,d - the bank is short of capital for more)", asked);
+        boolean limit = BusinessDebtManager.MORTGAGE_LARGE_EXPOSURE.equals(refusal);
+        if (borrowed) return String.format(" (trimmed from %,d - %s)", asked,
+                limit ? "the bank is at its large-exposure limit for more" : "the bank is short of capital for more");
         return String.format(" (trimmed from %,d - %s, so what its own funds buy outright)", asked,
-                BusinessDebtManager.MORTGAGE_BANNED.equals(refusal) ? "it may not borrow" : "the bank is short of capital for a loan");
+                BusinessDebtManager.MORTGAGE_BANNED.equals(refusal) ? "it may not borrow"
+                        : limit ? "the bank is at its large-exposure limit for a loan" : "the bank is short of capital for a loan");
     }
 
     /**
@@ -18994,6 +19020,7 @@ public class Game {
         dataSave.setBankCash(bank.getCash());
         dataSave.setBankFunding(bank.fundingToSave());
         dataSave.setBankRules(bank.rules().toSave());
+        dataSave.setLargeExposures(bank.largeExposures().toSave());
         dataSave.setCreditRules(bank.credit().toSave());
         // ...and its desk's inventory as it carries it, at the last step's mark (FL1): the quote can have moved since.
         dataSave.setBankSecurities(bank.getSecurities());
@@ -23028,6 +23055,7 @@ public class Game {
             bank.setProfitLastMonth(loaded.getBankProfitLastMonth());
             bank.setDepositRate(loaded.getBankDepositRate());
             bank.rules().restore(loaded.getBankRules());
+            bank.largeExposures().restore(loaded.getLargeExposures());
             // HO4: a save from before the lending rules has none, and reads every rule at its default (CreditRules.restore()).
             bank.credit().restore(loaded.getCreditRules());
             bank.restoreFunding(loaded.getBankFunding());
