@@ -192,7 +192,21 @@ queued as FDR1 in the ship file and not built here.
   ReadPathCheck ResearchViewCheck SankeyCheck SaveFileCheck StepsCheck
   TimingCheck ToastCheck UiSteadyCheck). Review line: "not needed - no money,
   saves or threading in the diff". The pick is not ALL, so no dry run is owed.
-  On the gate box: PENDING.
+  Every picked harness is green (exit 0, or 3 on main's known reds alone).
+  Dry runs and ensembles back to back displaced the whole pick on the box
+  four times, so it ran as sets:
+  - On the gate box: KeptCheck, SankeyCheck and ChartCheck, exit 0, above.
+  - On the laptop, from a detached worktree at `ef9222b4e`: the other
+    nineteen, with BridgeMapCheck by substring. Exit 3: only MoneyPagesCheck's
+    four Partners lines, UX22's known reds. MapCheck's seven timing
+    assertions are soft.
+  - LongPlaytest, green, and BankCheck with CentralBankCheck and
+    YoungBankCheck by substring, green, on the laptop at `7accc7ad5`, which
+    has the same source. All of these commits carry every source change and
+    UX27's merge.
+    LongPlaytest and BankCheck do not use the played-city fixtures that are
+    tuned to the box.
+  - `./batch-check.sh --fast` is green.
 
 ## For the manual
 
