@@ -1,4 +1,4 @@
-# DrawnEdgeCheck.java - 529 lines · 23 methods · 9 constants · harnesses
+# DrawnEdgeCheck.java - 535 lines · 23 methods · 9 constants · harnesses
 
 `ham/citybuildersim/DrawnEdgeCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
@@ -18,7 +18,8 @@
 >      to the pixel; turned to its left at the plot's edge, and taking their room from the flag before; bare where neither side
 >      holds them whole; and over many lanes, no drawn word past the plot, over another or over a flag's stem. And a big chart
 >      drawn by hand at three widths (ui.EdgeBench.byHand()), a band starting, the basket's mark and a flag standing at its right
->      edge: the band's name left off, the mark's word turned to its line's left, the flag's words turned whole or the flag bare.
+>      edge: the band's name left off, the mark's word turned to its line's left, the flag's words turned whole or the flag bare;
+>      and the pointer at its turned pennant's tip finds the flag.
 >   2. THE CHARTS IN THE WINDOW: the young town and a city of millions, at 1920 x 1080 and 1536 x 864, a decision of the fund's
 >      and one of the bank's in the latest months, so a flag stands at the right edge of the fund's WHAT IT IS WORTH and Bank
 >      History's ITS RATES with words that would pass it: those words drawn whole and turned to its left where the room there
@@ -35,101 +36,101 @@
 >      own, YOUR LAST none, his three and more than a wing holds: every word, icon and control inside its own wing, no word cut,
 >      and no icon or control over words not its own.
 
-**Uses:** [EdgeBench](EdgeBench.md) (67), [PanelPagesCheck](PanelPagesCheck.md) (5), [FollowBench](FollowBench.md) (5), [DecisionLog](DecisionLog.md) (3), [PanelBench](PanelBench.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [BuildingType](BuildingType.md) (2), [PopulationCohorts](PopulationCohorts.md) (2), [Notice](Notice.md) (2), [FrameBench](FrameBench.md) (1), [Game](Game.md) (1), [LongPlaytest](LongPlaytest.md) (1), [Money](Money.md) (1), [BuildingManager](BuildingManager.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [CareType](CareType.md) (1), [EducationType](EducationType.md) (1), [SafetyType](SafetyType.md) (1)
+**Uses:** [EdgeBench](EdgeBench.md) (68), [PanelPagesCheck](PanelPagesCheck.md) (5), [FollowBench](FollowBench.md) (5), [DecisionLog](DecisionLog.md) (3), [PanelBench](PanelBench.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [BuildingType](BuildingType.md) (2), [PopulationCohorts](PopulationCohorts.md) (2), [Notice](Notice.md) (2), [FrameBench](FrameBench.md) (1), [Game](Game.md) (1), [LongPlaytest](LongPlaytest.md) (1), [Money](Money.md) (1), [BuildingManager](BuildingManager.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [CareType](CareType.md) (1), [EducationType](EducationType.md) (1), [SafetyType](SafetyType.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 91 | 1. the placement, pure |
-| 155 | · 1. a chart drawn by hand |
-| 207 | 2 and 3: in the window |
-| 296 | · 2. the charts |
-| 383 | · 3. the toast |
-| 440 | · 5. the console's wings |
+| 92 | 1. the placement, pure |
+| 156 | · 1. a chart drawn by hand |
+| 213 | 2 and 3: in the window |
+| 302 | · 2. the charts |
+| 389 | · 3. the toast |
+| 446 | · 5. the console's wings |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 52 | `DrawnEdgeCheck.out` | `System.out` |  |
-| 63 | `DrawnEdgeCheck.PX` | `.5` | Two drawn edges are the same to this (px): a text box's rounding against the canvas's. |
-| 66 | `DrawnEdgeCheck.BANK_FAILED` | `"The bank failed, and the city took it over"` | The bank-failed toast's words (Inbox's "resolved" notice), the one UX22's pictures found over the console. |
-| 158 | `DrawnEdgeCheck.HAND_FLAG` | `"Bought $3.22B of the bank's preferred shares"` | The words of the fixture's flag: the bank's purchase UX22's pictures found cut ("Bought $3.22B..."). |
-| 213 | `DrawnEdgeCheck.WINDOWS` | `PanelPagesCheck.WINDOWS` | The two windows: the study's and the laptop's (PanelPagesCheck's). |
-| 240 | `DrawnEdgeCheck.WING_WINDOWS` | `{ WINDOWS [ 0 ], WINDOWS [ 1 ], { 1920, 1200 }, { 1536, 960 } }` | The console's wings' windows: the two of every section, and two at 16:10 - 1920 x 1200, and 1536 x 960, Jerus's own (his 1928 city's picture is 1916 x 1197 at Windows' 125%: the rail 93 px for 77, the shell 1093 for 8... |
-| 299 | `DrawnEdgeCheck.SPACE` | `4` | Months played before each of the fixture's decisions, so the latest flag stands clear of the one before where the plot is wide enough. |
-| 443 | `DrawnEdgeCheck.JERUS_LAST` | `List.of("Gravel Road", "Paved Road", "Diesel Station")` | YOUR LAST as Jerus's 1928 city had it, beside an empty advice, when its More and chooser slid over the money wing. |
-| 446 | `DrawnEdgeCheck.MANY` | `9` | How many of the city's standing kinds are given as YOUR LAST for its most: more than a wing holds at any window here. |
+| 53 | `DrawnEdgeCheck.out` | `System.out` |  |
+| 64 | `DrawnEdgeCheck.PX` | `.5` | Two drawn edges are the same to this (px): a text box's rounding against the canvas's. |
+| 67 | `DrawnEdgeCheck.BANK_FAILED` | `"The bank failed, and the city took it over"` | The bank-failed toast's words (Inbox's "resolved" notice), the one UX22's pictures found over the console. |
+| 159 | `DrawnEdgeCheck.HAND_FLAG` | `"Bought $3.22B of the bank's preferred shares"` | The words of the fixture's flag: the bank's purchase UX22's pictures found cut ("Bought $3.22B..."). |
+| 219 | `DrawnEdgeCheck.WINDOWS` | `PanelPagesCheck.WINDOWS` | The two windows: the study's and the laptop's (PanelPagesCheck's). |
+| 246 | `DrawnEdgeCheck.WING_WINDOWS` | `{ WINDOWS [ 0 ], WINDOWS [ 1 ], { 1920, 1200 }, { 1536, 960 } }` | The console's wings' windows: the two of every section, and two at 16:10 - 1920 x 1200, and 1536 x 960, Jerus's own (his 1928 city's picture is 1916 x 1197 at Windows' 125%: the rail 93 px for 77, the shell 1093 for 8... |
+| 305 | `DrawnEdgeCheck.SPACE` | `4` | Months played before each of the fixture's decisions, so the latest flag stands clear of the one before where the plot is wide enough. |
+| 449 | `DrawnEdgeCheck.JERUS_LAST` | `List.of("Gravel Road", "Paved Road", "Diesel Station")` | YOUR LAST as Jerus's 1928 city had it, beside an empty advice, when its More and chooser slid over the money wing. |
+| 452 | `DrawnEdgeCheck.MANY` | `9` | How many of the city's standing kinds are given as YOUR LAST for its most: more than a wing holds at any window here. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 53 | `static int fails` |  |
-| 209 | `static Game g` |  |
-| 210 | `static PanelBench b` |  |
-| 234 | `static int threeLast` | How many of section 5's cases in the city's windows showed YOUR LAST's three whole: where the room holds them, the case caused. |
-| 302 | `static int turnedFund, turnedBank` | How many charts, the fund's and the bank's, showed their edge flag's words whole and turned to its left: the case the fixture must cause. |
-| 522 | `static int faultPictures` | Under -Ddrawnedge.pictures, how many of section 5's faulty cases are pictured (the first six). |
+| 54 | `static int fails` |  |
+| 215 | `static Game g` |  |
+| 216 | `static PanelBench b` |  |
+| 240 | `static int threeLast` | How many of section 5's cases in the city's windows showed YOUR LAST's three whole: where the room holds them, the case caused. |
+| 308 | `static int turnedFund, turnedBank` | How many charts, the fund's and the bank's, showed their edge flag's words whole and turned to its left: the case the fixture must cause. |
+| 528 | `static int faultPictures` | Under -Ddrawnedge.pictures, how many of section 5's faulty cases are pictured (the first six). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 49 | 481 | **type** `public final class DrawnEdgeCheck` | No word at or past a drawn edge (UXE1): every word a chart draws on its plot - a flag's, a mark's, a band's name - lies whole inside the plot, and a toast never covers the bottom console. |
-| 50 | 1 | `private DrawnEdgeCheck()` |  |
-| 55 | 1 | `static void check(String label, boolean ok)` |  |
-| 57 | 4 | `static void check(String label, boolean ok, String detail)` |  |
-| 68 | 22 | `public static void main(String[] args) throws Exception` |  |
+| 50 | 486 | **type** `public final class DrawnEdgeCheck` | No word at or past a drawn edge (UXE1): every word a chart draws on its plot - a flag's, a mark's, a band's name - lies whole inside the plot, and a toast never covers the bottom console. |
+| 51 | 1 | `private DrawnEdgeCheck()` |  |
+| 56 | 1 | `static void check(String label, boolean ok)` |  |
+| 58 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 69 | 22 | `public static void main(String[] args) throws Exception` |  |
 
-### 1. the placement, pure (lines 91-154)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 93 | 59 | `static void placement()` |  |
-| 153 | 1 | `static String row(double[] p)` |  |
-
-### 1. a chart drawn by hand (lines 155-206)
+### 1. the placement, pure (lines 92-155)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 165 | 41 | `static void byHand() throws Exception` | A big chart drawn by hand at three widths (ui.EdgeBench.byHand()): the mark and the flag at the last month, and a band starting BAND_LATE months before it, each word too wide to stand to its right there - the conditio... |
+| 94 | 59 | `static void placement()` |  |
+| 154 | 1 | `static String row(double[] p)` |  |
 
-### 2 and 3: in the window (lines 207-295)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 215 | 17 | `static void window(String city) throws Exception` |  |
-| 243 | 17 | `static void fresh() throws Exception` | The playtest's young town in a window of its own. |
-| 262 | 18 | `static void millions() throws Exception` | The young town's buildings and people PanelPagesCheck.TIMES over, and EACH of the city's own buildings besides: the long figures of a city of millions (PanelPagesCheck's). |
-| 281 | 1 | **type** `interface Step` |  |
-| 281 | 1 | `void run() throws Exception` _(in DrawnEdgeCheck.Step)_ |  |
-| 284 | 9 | `static void quiet(Step s) throws Exception` | A step whose report to the console is kept out of the check's. |
-| 294 | 1 | `static void month() throws Exception` |  |
-
-### 2. the charts (lines 296-382)
+### 1. a chart drawn by hand (lines 156-212)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 304 | 23 | `static void charts(String at) throws Exception` |  |
-| 333 | 49 | `static void page(String where, String key) throws Exception` | The page on show: a chart keyed `key` has a decision's flag at its right edge whose words would pass it drawn to its right; they are drawn whole and turned to its left where the room there holds them, else the flag st... |
+| 166 | 46 | `static void byHand() throws Exception` | A big chart drawn by hand at three widths (ui.EdgeBench.byHand()): the mark and the flag at the last month, and a band starting BAND_LATE months before it, each word too wide to stand to its right there - the conditio... |
 
-### 3. the toast (lines 383-439)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 385 | 24 | `static void toast(String at) throws Exception` |  |
-| 411 | 4 | `static void frameWords(String where) throws Exception` | 4. |
-| 417 | 1 | `static Notice bankFailed()` | The bank-failed notice as Inbox raises it this month ("resolved"). |
-| 420 | 19 | `static void clear(String where, boolean reaches) throws Exception` | The toasts up against the console as it stands: none meets its shell or its card, each in the window; `reaches` asserts the console reaches their corner. |
-
-### 5. the console's wings (lines 440-529)
+### 2 and 3: in the window (lines 213-301)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 454 | 51 | `static void wings(String at) throws Exception` | Section 5: the console unfolded on the map and beside the panel, quick build in the left wing and in the right, as the city has it and with the advice empty and three of its kinds, YOUR LAST 0, Jerus's three and nine:... |
-| 507 | 13 | `static int[] wingCase(String where) throws Exception` | One case of section 5: what quick build shows, and the wings' faults, none. |
-| 524 | 3 | `static boolean overlap(double[] a, double[] z)` |  |
-| 528 | 1 | `static String box(double[] r)` |  |
+| 221 | 17 | `static void window(String city) throws Exception` |  |
+| 249 | 17 | `static void fresh() throws Exception` | The playtest's young town in a window of its own. |
+| 268 | 18 | `static void millions() throws Exception` | The young town's buildings and people PanelPagesCheck.TIMES over, and EACH of the city's own buildings besides: the long figures of a city of millions (PanelPagesCheck's). |
+| 287 | 1 | **type** `interface Step` |  |
+| 287 | 1 | `void run() throws Exception` _(in DrawnEdgeCheck.Step)_ |  |
+| 290 | 9 | `static void quiet(Step s) throws Exception` | A step whose report to the console is kept out of the check's. |
+| 300 | 1 | `static void month() throws Exception` |  |
+
+### 2. the charts (lines 302-388)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 310 | 23 | `static void charts(String at) throws Exception` |  |
+| 339 | 49 | `static void page(String where, String key) throws Exception` | The page on show: a chart keyed `key` has a decision's flag at its right edge whose words would pass it drawn to its right; they are drawn whole and turned to its left where the room there holds them, else the flag st... |
+
+### 3. the toast (lines 389-445)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 391 | 24 | `static void toast(String at) throws Exception` |  |
+| 417 | 4 | `static void frameWords(String where) throws Exception` | 4. |
+| 423 | 1 | `static Notice bankFailed()` | The bank-failed notice as Inbox raises it this month ("resolved"). |
+| 426 | 19 | `static void clear(String where, boolean reaches) throws Exception` | The toasts up against the console as it stands: none meets its shell or its card, each in the window; `reaches` asserts the console reaches their corner. |
+
+### 5. the console's wings (lines 446-535)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 460 | 51 | `static void wings(String at) throws Exception` | Section 5: the console unfolded on the map and beside the panel, quick build in the left wing and in the right, as the city has it and with the advice empty and three of its kinds, YOUR LAST 0, Jerus's three and nine:... |
+| 513 | 13 | `static int[] wingCase(String where) throws Exception` | One case of section 5: what quick build shows, and the wings' faults, none. |
+| 530 | 3 | `static boolean overlap(double[] a, double[] z)` |  |
+| 534 | 1 | `static String box(double[] r)` |  |
 

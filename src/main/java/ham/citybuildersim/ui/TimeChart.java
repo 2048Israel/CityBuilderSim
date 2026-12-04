@@ -297,6 +297,8 @@ final class TimeChart extends VBox {
     private final List<Said> drawn = new ArrayList<>();
     /** A word as a frame drew it: at its baseline y, in its font; a bare flag's in none, its box its whole words' width `w` there. */
     private record Said(String what, String text, String whole, double at, double x, double y, double w, Font f) { }
+    /** The months of the flags whose pennant the last frame turned to the left (drawFlags()): the hover reaches their tips (itemAt()). */
+    private final java.util.Set<Integer> turnedFlags = new java.util.HashSet<>();
     /** The mark's word's width in the font it was last measured in: the word never changes, so it is measured once per font. */
     private Font markFont;
     private double markWidth;
@@ -1991,6 +1993,16 @@ final class TimeChart extends VBox {
         return List.copyOf(out);
     }
 
+    /** Whether the last frame turned the pennant of the flag at `month` to the left (UXE1; DrawnEdgeCheck through ui.EdgeBench). */
+    boolean flagTurned(int month) { return turnedFlags.contains(month); }
+
+    /** What the pointer at the tip of the pennant of the flag at `month` finds, as the hover does: that cluster's month, else -1. */
+    int foundAtPennantTip(int month) {
+        double r = flagRow() / FLAG_ROW, x = Math.floor(xOf(month)) + .5;
+        double tip = turnedFlags.contains(month) ? x - PENNANT * r : x + PENNANT * r;
+        return itemAt(tip, flagsTop() + 3 + 4 * r) instanceof ChartModel.Cluster c ? c.month() : -1;
+    }
+
     /** The last frame's plot, its left and right edges, the canvas it is drawn on, and its flag lane's scale: {left, right, canvas width, canvas height, r}. */
     double[] plotEdges() { return new double[] {plotLeft, plotRight, plot.getWidth(), plot.getHeight(), flagRow() / FLAG_ROW}; }
 
@@ -2354,9 +2366,11 @@ final class TimeChart extends VBox {
             ws[k] = says[k].isEmpty() ? 0 : textWidth(says[k], c.count() > 1 ? mono : sans);
         }
         FlagPlace[] at = placeFlagWords(xs, ws, plotLeft, plotRight, r);
+        turnedFlags.clear();
         for (int k = 0; k < cs.size(); k++) {
             ChartModel.Cluster c = cs.get(k);
             double x = xs[k];
+            if (at[k].mirrored()) turnedFlags.add(c.month());
             String kind = c.flags().get(0).entries().get(0).kind();
             Color ink = Color.web(flagColour(kind));
             boolean on = lit instanceof ChartModel.Cluster lc && lc.month() == c.month();
@@ -2580,10 +2594,12 @@ final class TimeChart extends VBox {
         double f0 = flagsTop();
         if (y >= f0 && y <= f0 + flagRow()) {
             ChartModel.Cluster best = null;
-            double bestD = FLAG_GAP;
+            double bestD = FLAG_GAP, r = flagRow() / FLAG_ROW;
             for (ChartModel.Cluster c : clusters()) {
                 double d = x - xOf(c.month());
-                if (d >= -6 && d < bestD) { best = c; bestD = d; }
+                // A pennant turned to the left reaches as far that way as its tip, and a little past it (UXE1).
+                double from = turnedFlags.contains(c.month()) ? -(PENNANT * r) - 2 : -6;
+                if (d >= from && d < bestD) { best = c; bestD = d; }
             }
             return best;
         }

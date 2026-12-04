@@ -5261,7 +5261,7 @@ Generated 2026-12-04 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 42 | `EdgeBench.BY_HAND_MONTHS` | `120, BAND_LATE = 3` | The months of byHand()'s chart; its second band starts BAND_LATE before the last, too near the edge for its name. |
-| 134 | `EdgeBench.CROWN` | `BottomConsole.CROWN` | The console's shell's height unfolded (BottomConsole.CROWN): what the toasts stand over where it reaches them. |
+| 151 | `EdgeBench.CROWN` | `BottomConsole.CROWN` | The console's shell's height unfolded (BottomConsole.CROWN): what the toasts stand over where it reaches them. |
 
 ### FinanceFigures.java ([map](map/FinanceFigures.md))
 
@@ -6973,14 +6973,14 @@ Generated 2026-12-04 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 133 | `TimeChart.SMALL_PANE_GAP` | `14` | The gap between two panes on a small chart, which titles none: room for the tick words, centred on their ticks, at the foot of one pane and the head of the next (6 let the central bank's "$0" and "... |
 | 136 | `TimeChart.FIRST_PANE_WEIGHT` | `2` | The first pane's height against each other pane's: it carries both axes and, on City History, the layers. |
 | 139 | `TimeChart.MIN_PANE_H` | `12` | The least height a pane keeps while the gaps between panes can make room for it. |
-| 694 | `TimeChart.FRAMED` | `30` | What a main chart's frame takes of its width beside the plot: its padding and its border, both sides. |
-| 1062 | `TimeChart.INDEX_ON_TIP` | `"Every line is 100 at the window's first recorded month, to compare shapes; " + "a line...` | The index switch's tooltip while it is on. |
-| 1066 | `TimeChart.INDEX_OFF_TIP` | `"Rebases every line to 100 at the window's start, to compare their shapes."` | The index switch's tooltip while it is off. |
-| 1549 | `TimeChart.INDEXED` | `"100 at the start"` | The unit every indexed line shares. |
-| 1942 | `TimeChart.MARK_REACH` | `5` | How near a mark the pointer must be, in pixels, for the card to say it (0.7.45). |
-| 2218 | `TimeChart.TICK_CHARS` | `9` | The most characters a gridline's words have beside the plot: AXIS_W less its gap, at the axis's face. |
-| 2747 | `TimeChart.CARD_DECISIONS` | `10` | At most this many decisions are listed on a flag's card; the rest are counted. |
-| 2943 | `TimeChart.MEASURE` | `new javafx.scene.text.Text()` | One Text node, reused to measure a string's width in a font (textWidth()). |
+| 696 | `TimeChart.FRAMED` | `30` | What a main chart's frame takes of its width beside the plot: its padding and its border, both sides. |
+| 1064 | `TimeChart.INDEX_ON_TIP` | `"Every line is 100 at the window's first recorded month, to compare shapes; " + "a line...` | The index switch's tooltip while it is on. |
+| 1068 | `TimeChart.INDEX_OFF_TIP` | `"Rebases every line to 100 at the window's start, to compare their shapes."` | The index switch's tooltip while it is off. |
+| 1551 | `TimeChart.INDEXED` | `"100 at the start"` | The unit every indexed line shares. |
+| 1944 | `TimeChart.MARK_REACH` | `5` | How near a mark the pointer must be, in pixels, for the card to say it (0.7.45). |
+| 2230 | `TimeChart.TICK_CHARS` | `9` | The most characters a gridline's words have beside the plot: AXIS_W less its gap, at the axis's face. |
+| 2763 | `TimeChart.CARD_DECISIONS` | `10` | At most this many decisions are listed on a flag's card; the rest are counted. |
+| 2959 | `TimeChart.MEASURE` | `new javafx.scene.text.Text()` | One Text node, reused to measure a string's width in a font (textWidth()). |
 
 ### TradeScreen.java ([map](map/TradeScreen.md))
 
@@ -8049,15 +8049,15 @@ Generated 2026-12-04 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 52 | `DrawnEdgeCheck.out` | `System.out` |  |
-| 63 | `DrawnEdgeCheck.PX` | `.5` | Two drawn edges are the same to this (px): a text box's rounding against the canvas's. |
-| 66 | `DrawnEdgeCheck.BANK_FAILED` | `"The bank failed, and the city took it over"` | The bank-failed toast's words (Inbox's "resolved" notice), the one UX22's pictures found over the console. |
-| 158 | `DrawnEdgeCheck.HAND_FLAG` | `"Bought $3.22B of the bank's preferred shares"` | The words of the fixture's flag: the bank's purchase UX22's pictures found cut ("Bought $3.22B..."). |
-| 213 | `DrawnEdgeCheck.WINDOWS` | `PanelPagesCheck.WINDOWS` | The two windows: the study's and the laptop's (PanelPagesCheck's). |
-| 240 | `DrawnEdgeCheck.WING_WINDOWS` | `{ WINDOWS [ 0 ], WINDOWS [ 1 ], { 1920, 1200 }, { 1536, 960 } }` | The console's wings' windows: the two of every section, and two at 16:10 - 1920 x 1200, and 1536 x 960, Jerus's own (his 1928 city's picture is 1916 x 1197 at Windows' 125%: the rail 93 px for 77, ... |
-| 299 | `DrawnEdgeCheck.SPACE` | `4` | Months played before each of the fixture's decisions, so the latest flag stands clear of the one before where the plot is wide enough. |
-| 443 | `DrawnEdgeCheck.JERUS_LAST` | `List.of("Gravel Road", "Paved Road", "Diesel Station")` | YOUR LAST as Jerus's 1928 city had it, beside an empty advice, when its More and chooser slid over the money wing. |
-| 446 | `DrawnEdgeCheck.MANY` | `9` | How many of the city's standing kinds are given as YOUR LAST for its most: more than a wing holds at any window here. |
+| 53 | `DrawnEdgeCheck.out` | `System.out` |  |
+| 64 | `DrawnEdgeCheck.PX` | `.5` | Two drawn edges are the same to this (px): a text box's rounding against the canvas's. |
+| 67 | `DrawnEdgeCheck.BANK_FAILED` | `"The bank failed, and the city took it over"` | The bank-failed toast's words (Inbox's "resolved" notice), the one UX22's pictures found over the console. |
+| 159 | `DrawnEdgeCheck.HAND_FLAG` | `"Bought $3.22B of the bank's preferred shares"` | The words of the fixture's flag: the bank's purchase UX22's pictures found cut ("Bought $3.22B..."). |
+| 219 | `DrawnEdgeCheck.WINDOWS` | `PanelPagesCheck.WINDOWS` | The two windows: the study's and the laptop's (PanelPagesCheck's). |
+| 246 | `DrawnEdgeCheck.WING_WINDOWS` | `{ WINDOWS [ 0 ], WINDOWS [ 1 ], { 1920, 1200 }, { 1536, 960 } }` | The console's wings' windows: the two of every section, and two at 16:10 - 1920 x 1200, and 1536 x 960, Jerus's own (his 1928 city's picture is 1916 x 1197 at Windows' 125%: the rail 93 px for 77, ... |
+| 305 | `DrawnEdgeCheck.SPACE` | `4` | Months played before each of the fixture's decisions, so the latest flag stands clear of the one before where the plot is wide enough. |
+| 449 | `DrawnEdgeCheck.JERUS_LAST` | `List.of("Gravel Road", "Paved Road", "Diesel Station")` | YOUR LAST as Jerus's 1928 city had it, beside an empty advice, when its More and chooser slid over the money wing. |
+| 452 | `DrawnEdgeCheck.MANY` | `9` | How many of the city's standing kinds are given as YOUR LAST for its most: more than a wing holds at any window here. |
 
 ### DriverlessTruckCheck.java ([map](map/DriverlessTruckCheck.md))
 

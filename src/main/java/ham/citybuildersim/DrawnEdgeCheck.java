@@ -29,7 +29,8 @@ import java.util.Random;
  *      to the pixel; turned to its left at the plot's edge, and taking their room from the flag before; bare where neither side
  *      holds them whole; and over many lanes, no drawn word past the plot, over another or over a flag's stem. And a big chart
  *      drawn by hand at three widths (ui.EdgeBench.byHand()), a band starting, the basket's mark and a flag standing at its right
- *      edge: the band's name left off, the mark's word turned to its line's left, the flag's words turned whole or the flag bare.
+ *      edge: the band's name left off, the mark's word turned to its line's left, the flag's words turned whole or the flag bare;
+ *      and the pointer at its turned pennant's tip finds the flag.
  *   2. THE CHARTS IN THE WINDOW: the young town and a city of millions, at 1920 x 1080 and 1536 x 864, a decision of the fund's
  *      and one of the bank's in the latest months, so a flag stands at the right edge of the fund's WHAT IT IS WORTH and Bank
  *      History's ITS RATES with words that would pass it: those words drawn whole and turned to its left where the room there
@@ -201,6 +202,11 @@ public final class DrawnEdgeCheck {
                     room ? flag.text().equals(HAND_FLAG) && Math.abs(flag.x() + flag.w() - (flag.at() - off * c.r())) <= PX : flag.text().isEmpty(),
                     String.format(Locale.ROOT, "\"%s\" [%.1f, %.1f], stem %.1f", flag.text(), flag.x(), flag.x() + flag.w(), flag.at()));
             check(at + "every word drawn lies inside the plot, EDGE_PAD in, and its canvas", outside.isEmpty(), outside.toString());
+            // The pointer at a turned pennant's tip (the review's N1): the card is the flag's words where it stands bare.
+            int[] tip = EdgeBench.byHandTip(width, HAND_FLAG);
+            check(at + "fixture: the flag's pennant turned to its left, to its words or, bare, in from the edge", tip[1] == 1, "not turned");
+            check(at + "...and the pointer at the pennant's tip finds the flag, as at its stem", tip[2] == tip[0],
+                    "found " + (tip[2] < 0 ? "nothing" : "month " + tip[2]) + ", the flag at month " + tip[0]);
         }
     }
 

@@ -47,8 +47,12 @@ Shared code, each changed method named (the brief: "change no shared method's me
     A frame keeps each word as drawn (its baseline and font) and `drawnWords()` measures it when read, so the check costs a
     frame nothing; the mark's word's width is measured once per font (section 4, the timing A/B).
   - Dials `EDGE_PAD` 4, `FLAG_WORDS_GAP` 8, `PENNANT` 10 and `WORDS_OFF` 13 (the last two main's literals, named).
-  - Not changed: `fit()` (still the index words', the pane titles' and the episodes' names, each inside its own box), the hit test
-    (`itemAt`), the time row and the strip (both clamped already).
+  - `itemAt` (changed, REV-UXE1's N1): the pointer finds a flag whose pennant the last frame turned to the left from the
+    pennant's tip (`PENNANT` and 2 px left of the stem), where main reached 6 px left of the stem and hovering the tip found
+    nothing; every other reach as on main. `drawFlags` keeps the turned flags' months (`turnedFlags`, new); `flagTurned()` and
+    `foundAtPennantTip()` (new, package-private) read them for `ui.EdgeBench`.
+  - Not changed: `fit()` (still the index words', the pane titles' and the episodes' names, each inside its own box), the time
+    row and the strip (both clamped already).
 - **`ui.UserInterface`**: `TOAST_RIGHT` and `TOAST_FOOT` (new dials: main's literals `Frame.GUTTER + 8` and 16, named);
   `toastsOver` (changed: the lift is now a translation of the toast stack, not its margin; same meaning, see ★5);
   `toastsLifted` (changed: reads the translation).
@@ -74,7 +78,8 @@ Shared code, each changed method named (the brief: "change no shared method's me
 - **`ui.BottomConsole`**, after a resize: `wings` and `foldIcons` made by `inShell()` (new): an HBox whose request for layout
   asks the console's box as well, a managed node whose request climbs to the window (section 1). The box's pass lays the shell
   out as before; a draw that changes nothing asks nothing.
-- **New**: `ui.EdgeBench` (the drawn words and the toasts read in the window, a chart drawn by hand, and the console's wings:
+- **New**: `ui.EdgeBench` (the drawn words and the toasts read in the window, a chart drawn by hand and its pennant's tip
+  (`byHandTip`), and the console's wings:
   `wingFaults`, `quickOn`, `quickAs`, `tiledKinds`, `picture`; `cutOf`, frameCuts()' rule for a cut word, shared by both),
   `DrawnEdgeCheck` (in `AllChecks` and `DISPLAY`), `ui.BorrowBench.consoleLift()`.
 - `CLAUDE.md`: "the interface is 103 files" made 104 (Stale's firm count; `EdgeBench`).
@@ -122,7 +127,8 @@ Shared code, each changed method named (the brief: "change no shared method's me
    bare cases both caused. **A chart drawn by hand** (`EdgeBench.byHand`) at 760, 420 and 260 px: a band starting three months
    from the end, the basket's mark and a flag at the last month, each word too wide to stand to its right there (the condition
    caused; the city's pages need not put a mark or a band at the edge): the late band's name left off and the mid-plot one drawn,
-   the mark's word turned, the flag's words turned whole (bare at 260), every word inside the plot.
+   the mark's word turned, the flag's words turned whole (bare at 260), every word inside the plot; and the flag's pennant turned
+   at each width (a premise), the pointer at its tip finds the flag (REV-UXE1's N1).
 2. **The charts in the window**: the young town and a city of millions (PanelPagesCheck's inflation), at 1920 x 1080 and
    1536 x 864; a decision of the fund's and of the bank's recorded in the game's own words, so a flag stands at the right edge of
    the fund's WHAT IT IS WORTH and Bank History's ITS RATES with words that would pass it, each page beside the map and laid wide:
@@ -161,6 +167,7 @@ the box held a dry run (`target/uxe1/mutate.sh`, logs `target/uxe1/m5..m9.log`):
 | m8: `wings` alone a plain HBox | 0 | none: `foldIcons`, made the same way, asks through the box at the same resize, and the box's pass lays the wings out too. Hence m8b |
 | m8b: the box's request taken out of `inShell` (both boxes as on main) | 108 | after a resize every word of both wings 0 x 0 at its wing's corner ("" for "YOUR LAST", "Rollover"): 28 cases at 1536 x 864, 38 at 1920 x 1200, 42 at 1536 x 960; none at 1920 x 1080, the first window, laid fresh |
 | m9: the caption's width set on the empty advice's label (the first draft) | 96 | `Kept` hands that label to the advice's next draw: "· all three ..." for "· all three ≈ $5.14M", cut |
+| m10: `itemAt`'s reach main's, 6 px left of every stem (section 1's hand chart alone, a scratch driver calling `DrawnEdgeCheck.byHand()`) | 3 | the pointer at the turned pennant's tip finds nothing, at 760, 420 and 260 px |
 
 **The rest**, on the merge of 0.9.275 (`cd69b09ee`):
 
@@ -180,6 +187,9 @@ the box held a dry run (`target/uxe1/mutate.sh`, logs `target/uxe1/m5..m9.log`):
     Healthcare with a card open A 13.8, 15.4, 22.2, 15.7, B 19.6, 17.1, 16.6, 20.4, Bx 19.8, 19.9; Industry (two sections) and
     the construction page even or lower on B. The first round leaned to B on the first two; the second did not, and Bx reads
     as B: the laptop's spread (A's own Healthcare runs 13.8 to 22.2). The gate's `KeptTimingCheck` on the box is the verdict.
+  - REV-UXE1's N2: `inShell` makes each month's change in a wing mark the console's box, the stage's pane and the root as
+    needing layout, where main's request stopped at the shell. No change made for it: the A/Bs above find no cost, and the
+    gate's `KeptTimingCheck` on the box settles it.
 - **The pick**: `sh tools/pick.sh origin/main HEAD` says ALL (`AllChecks` changed); review needed - threading:
   `ui/UserInterface.java` (UI-wide).
 

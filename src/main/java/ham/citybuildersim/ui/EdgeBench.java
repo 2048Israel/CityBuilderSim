@@ -49,22 +49,39 @@ public final class EdgeBench {
      */
     public static Chart byHand(double width, String words) throws Exception {
         return ChartBench.fx(() -> {
-            int n = BY_HAND_MONTHS;
-            TimeChart c = new TimeChart("edgebench:byhand", null, new ham.citybuildersim.ChartModel(), new java.util.HashSet<>(), true);
-            List<ham.citybuildersim.YearBook.Band> bands = List.of(new ham.citybuildersim.YearBook.Band(n / 2, n / 2 + 10, -2, n / 2 + 4, null),
-                    new ham.citybuildersim.YearBook.Band(n - BAND_LATE, n, -1, n - 1, null));
-            List<ham.citybuildersim.ChartModel.Flag> flags = List.of(new ham.citybuildersim.ChartModel.Flag(n,
-                    List.of(new ham.citybuildersim.DecisionLog.Entry(n, "FUND", words))));
-            c.setData(ChartBench.months(n), List.of(ChartBench.ruled("a", "percent", Palette.MONEY, ChartBench.ramp(n, 2, 3))), null, null,
-                    false, false, null, bands, List.of(), flags, List.of(new ham.citybuildersim.ChartModel.Mark(n, "basket")), "");
-            c.window().setExact(1, n);
-            c.setSize(width, 300);
-            c.draw();
+            TimeChart c = handChart(width, words);
             double[] e = c.plotEdges();
             List<Word> out = new ArrayList<>();
             for (TimeChart.Drawn d : c.drawnWords()) out.add(new Word(d.what(), d.text(), d.whole(), d.at(), d.x(), d.y(), d.w(), d.h()));
             return new Chart(c.chartKey(), e[0], e[1], e[2], e[3], e[4], out);
         });
+    }
+
+    /**
+     * byHand()'s chart drawn, and its flag's pennant read as the pointer finds it (UXE1, the review's N1): {the flag's month, 1 if its
+     * pennant is turned to the left, the month the pointer at the pennant's tip finds or -1}.
+     */
+    public static int[] byHandTip(double width, String words) throws Exception {
+        return ChartBench.fx(() -> {
+            TimeChart c = handChart(width, words);
+            return new int[] {BY_HAND_MONTHS, c.flagTurned(BY_HAND_MONTHS) ? 1 : 0, c.foundAtPennantTip(BY_HAND_MONTHS)};
+        });
+    }
+
+    /** byHand()'s chart, made and drawn once, on the FX thread. */
+    private static TimeChart handChart(double width, String words) {
+        int n = BY_HAND_MONTHS;
+        TimeChart c = new TimeChart("edgebench:byhand", null, new ham.citybuildersim.ChartModel(), new java.util.HashSet<>(), true);
+        List<ham.citybuildersim.YearBook.Band> bands = List.of(new ham.citybuildersim.YearBook.Band(n / 2, n / 2 + 10, -2, n / 2 + 4, null),
+                new ham.citybuildersim.YearBook.Band(n - BAND_LATE, n, -1, n - 1, null));
+        List<ham.citybuildersim.ChartModel.Flag> flags = List.of(new ham.citybuildersim.ChartModel.Flag(n,
+                List.of(new ham.citybuildersim.DecisionLog.Entry(n, "FUND", words))));
+        c.setData(ChartBench.months(n), List.of(ChartBench.ruled("a", "percent", Palette.MONEY, ChartBench.ramp(n, 2, 3))), null, null,
+                false, false, null, bands, List.of(), flags, List.of(new ham.citybuildersim.ChartModel.Mark(n, "basket")), "");
+        c.window().setExact(1, n);
+        c.setSize(width, 300);
+        c.draw();
+        return c;
     }
 
     /** The placement the charts draw by, for the check's own flags: {drawn, mirrored, x} each (TimeChart.placeFlagWords()). */

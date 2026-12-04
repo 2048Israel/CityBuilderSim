@@ -11006,24 +11006,24 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L78 2. the case caused: an edge flag's words turned whole on the fund's chart and the bank's**
-  - L79 the fund's chart showed its edge flag's words turned whole at least once (
-  - L80 the bank's chart showed its edge flag's words turned whole at least once (
-- **L94 1. the placement: words whole inside the plot, turned at its edge, bare where neither side holds them**
-  - L99 a flag mid-plot: its words to its right, WORDS_OFF from its stem
-  - L103 words that end EDGE_PAD inside the right edge stay to its right
-  - L105 ...a pixel further right, they turn to its left, ending WORDS_OFF before its stem
-  - L107 a flag at the plot's right edge: its words turned to its left, whole
-  - L109 the latest turned left takes its room from the flag before, whose words turn too, clear of them
-  - L113 crowded at the edge: the latest bare, its pennant turned in, for neither side holds it whole
-  - L115 ...and the flag before keeps its words whole, turned to its left
-  - L117 a plot too narrow either side: the flag bare, never cut
-  - L147 over
-  - L148 ...no drawn word passes the plot's edges by EDGE_PAD
-  - L149 ...none lies over another
-  - L150 ...none lies over a flag's stem
-- **L166 1. a chart drawn by hand: a band's name, the basket's mark and a flag at the plot's right edge**
-  - L278 fixture: the city has millions of people (
+- **L79 2. the case caused: an edge flag's words turned whole on the fund's chart and the bank's**
+  - L80 the fund's chart showed its edge flag's words turned whole at least once (
+  - L81 the bank's chart showed its edge flag's words turned whole at least once (
+- **L95 1. the placement: words whole inside the plot, turned at its edge, bare where neither side holds them**
+  - L100 a flag mid-plot: its words to its right, WORDS_OFF from its stem
+  - L104 words that end EDGE_PAD inside the right edge stay to its right
+  - L106 ...a pixel further right, they turn to its left, ending WORDS_OFF before its stem
+  - L108 a flag at the plot's right edge: its words turned to its left, whole
+  - L110 the latest turned left takes its room from the flag before, whose words turn too, clear of them
+  - L114 crowded at the edge: the latest bare, its pennant turned in, for neither side holds it whole
+  - L116 ...and the flag before keeps its words whole, turned to its left
+  - L118 a plot too narrow either side: the flag bare, never cut
+  - L148 over
+  - L149 ...no drawn word passes the plot's edges by EDGE_PAD
+  - L150 ...none lies over another
+  - L151 ...none lies over a flag's stem
+- **L167 1. a chart drawn by hand: a band's name, the basket's mark and a flag at the plot's right edge**
+  - L284 fixture: the city has millions of people (
 
 ## DriverlessTruckCheck.java - 66 labelled assertions
 
