@@ -504,6 +504,14 @@ The manual is not this batch's. For whoever writes its health page next:
 
 ## 8. What is left
 
+- **CFW1, queued (REV-MED2's model gap, Jerus's call on decision 1):** a
+  care-fee waiver for households with no income (EI run out, or evicted).
+  The game gives the hungry assistance and vouchers, but no cover for care:
+  `Household.affordCare()` charges what fits after eating, so they go
+  without ordinary care, which is section 7's `HealthCheck` carve-out. Most
+  real systems pair fees with means-tested cover (Medicaid; social
+  assistance on a free public system). If it is built, `HealthCheck`
+  asserts the waiver in place of the carve-out.
 - **LTC1, queued:** the default city's deaths against the life tables. The
   elders over the 1921 table (the care swing and 1900's pneumonia, +38% before
   MED2). The 1981 elders, whose error the city's elder care moves from main to
