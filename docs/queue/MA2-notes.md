@@ -373,6 +373,26 @@ worktree, `--here`), six came back red:
   section (21d80fa51: the raw and the funded need counted apart, the full
   pool's scarcity caused on funded copies, the played city untouched), so
   the merge takes main's ParkingCheck whole and MA2's play-on is gone.
+- **PriceLevelCheck, "--twin-played: the twins part only where rounding parts
+  two cities of one level" (a known-reds row naming a new PLT1, queued).**
+  It went red on the merge of 0.9.270: the twins parted at month 85 with no
+  same-level pair apart and two pairs across the levels. FS2's rule reads
+  that as the factor's.
+  - The check's own trace (`-Dcbs.pw5.traceFixtures`) shows the parting is
+    the exchange rate, `rate`, a real series. It is 0.980262827319 at the
+    founding's level against 0.980262828698 at today's. The gap is 1.38e-9,
+    which is 1.03e-9 of its scale (1.338) against a tolerance of 1e-9.
+  - The founding-level cities sit within 2.5e-12 of each other. Two of
+    today's nudged pairs part on the same series at month 86, and every law
+    compared through month 84 holds.
+  - That is FS2's own class, a chaotic fork that three nudges a level make
+    rare, not impossible ("same-level pairs as often as across").
+  - Main 0.9.271, run on the laptop, parts at month 73 with 3 same-level
+    pairs and 13 across.
+  - Nothing of MA2's reads the money's level: the stance is in rates, and
+    the hold is in logs of the chain's own cost.
+  - PLT1 would count a same-level parting in the same series within a month
+    as rounding. `target/ma2plc` holds the trace.
 - **CopperRefiningCheck, "the playtest's seed 1 finishes in 28 minutes" (a
   known-reds row naming FS8).** Section 11's seed-1 audit, 2,026 s in all on
   the laptop, the child guard's twin of main's own row "timed out after
