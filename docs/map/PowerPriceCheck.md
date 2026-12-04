@@ -1,4 +1,4 @@
-# PowerPriceCheck.java - 747 lines · 31 methods · 9 constants · harnesses
+# PowerPriceCheck.java - 763 lines · 32 methods · 9 constants · harnesses
 
 `ham/citybuildersim/PowerPriceCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
@@ -40,27 +40,27 @@
 > (UtilitiesHandler.BASE_GRID_KW, a fuelled row at marginal 0) and a town it covers clears at nothing, so the homes' draw is raised
 > as MoneyCheck does, and the fixture asserts the coal row did burn before a section reads a price.
 
-**Uses:** [PowerDispatch](PowerDispatch.md) (32), [UtilitiesHandler](UtilitiesHandler.md) (22), [Game](Game.md) (20), [Sectors](Sectors.md) (20), [Good](Good.md) (9), [MoneyAudit](MoneyAudit.md) (7), [Sector](Sector.md) (6), [GameFiles](GameFiles.md) (4), [Resource](Resource.md) (4), [Substations](Substations.md) (4), [PriceLevel](PriceLevel.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [Founding](Founding.md) (2), [LandManager](LandManager.md) (2), [BuildingManager](BuildingManager.md) (2), [Trade](Trade.md) (2), [CityCalendar](CityCalendar.md) (2), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (1)
+**Uses:** [PowerDispatch](PowerDispatch.md) (32), [UtilitiesHandler](UtilitiesHandler.md) (22), [Game](Game.md) (20), [Sectors](Sectors.md) (20), [Good](Good.md) (13), [MoneyAudit](MoneyAudit.md) (7), [Sector](Sector.md) (6), [GameFiles](GameFiles.md) (4), [Resource](Resource.md) (4), [Substations](Substations.md) (4), [PriceLevel](PriceLevel.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [Founding](Founding.md) (2), [LandManager](LandManager.md) (2), [BuildingManager](BuildingManager.md) (2), [Trade](Trade.md) (2), [CityCalendar](CityCalendar.md) (2), [HistoricalLicenceCheck](HistoricalLicenceCheck.md) (1)
 
-**Used by (6):** [HistoryCheck](HistoryCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerViewCheck](PowerViewCheck.md), [SaveFileCheck](SaveFileCheck.md), [SubstationCheck](SubstationCheck.md), [WaterPowerCheck](WaterPowerCheck.md)
+**Used by (7):** [HistoryCheck](HistoryCheck.md), [PlantFreightCheck](PlantFreightCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerViewCheck](PowerViewCheck.md), [SaveFileCheck](SaveFileCheck.md), [SubstationCheck](SubstationCheck.md), [WaterPowerCheck](WaterPowerCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 103 | THE FIXTURES |
-| 263 | · the old save, for SaveFileCheck (REV-PW1c) |
-| 316 | · the struck book through a save, for SaveFileCheck (PW1-R) |
-| 361 | MAIN |
-| 383 | · the fixture, before any section |
-| 398 | · 1 |
-| 451 | · 2 |
-| 489 | · 3 |
-| 527 | · 4 |
-| 593 | · 5 |
-| 621 | · 6 |
-| 655 | · 7 |
-| 717 | · 8 |
+| 268 | · the old save, for SaveFileCheck (REV-PW1c) |
+| 321 | · the struck book through a save, for SaveFileCheck (PW1-R) |
+| 366 | MAIN |
+| 388 | · the fixture, before any section |
+| 403 | · 1 |
+| 456 | · 2 |
+| 494 | · 3 |
+| 532 | · 4 |
+| 605 | · 5 |
+| 637 | · 6 |
+| 671 | · 7 |
+| 733 | · 8 |
 
 ## Constants
 
@@ -100,7 +100,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 50 | 698 | **type** `public class PowerPriceCheck` | The month's power at the market's price, through the game's own month (PW1, 2026-11-11; Jerus's Q1: "Market price"): the struck book's prices, what each class is billed at them, the coal the plants burn bought from th... |
+| 50 | 714 | **type** `public class PowerPriceCheck` | The month's power at the market's price, through the game's own month (PW1, 2026-11-11; Jerus's Q1: "Market price"): the struck book's prices, what each class is billed at them, the coal the plants burn bought from th... |
 | 73 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 79 | 1 | `static void check(String label, boolean ok)` |  |
 | 82 | 3 | `static boolean near(double a, double b, double tol)` | Whether two figures agree to tol of the larger. |
@@ -109,7 +109,7 @@
 | 93 | 3 | `static void sectionEnd()` |  |
 | 97 | 5 | `static void quietly(Runnable work)` |  |
 
-### THE FIXTURES (lines 103-262)
+### THE FIXTURES (lines 103-267)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -120,83 +120,84 @@
 | 154 | 33 | `static City town(String label, boolean mine, double ask)` | A town: founded, the Wealthy preset's cash and ground, homes, shops, a coal plant, water and roads (MaterialsCheck.town()'s list), standing at once (buildStack(..., noConstruction): LongPlaytest.build() orders real co... |
 | 189 | 10 | `static double[] cityDraw(Game g, Good good)` | What the city drew of a good from the market this month, by the draw log the clearing kept with the month's fills: {units local, units imported, cost local, cost imported}. |
 | 200 | 4 | `static PowerDispatch.Row coalRow(UtilitiesHandler u)` |  |
-| 206 | 43 | `static Step run(City c)` | Runs one month of a city and keeps what the harness reads: the strike's book and the sectors' draws before, the statements and the fuel's money after. |
-| 250 | 4 | `static City play(City c, int months)` |  |
-| 256 | 6 | `static double unitOf(Game g)` | The unit the city's money constants are struck at: Game.restrikeMoneyConstants()'s own, the denomination's unit over the struck level. |
+| 206 | 3 | `static double haulOf(City c, Good fuel)` | What the haul of a unit of a fuel costs the plants of a city (PFR1), city money: its tonnes at Haulage's leg price of a received tonne, as the works are weighed. |
+| 211 | 43 | `static Step run(City c)` | Runs one month of a city and keeps what the harness reads: the strike's book and the sectors' draws before, the statements and the fuel's money after. |
+| 255 | 4 | `static City play(City c, int months)` |  |
+| 261 | 6 | `static double unitOf(Game g)` | The unit the city's money constants are struck at: Game.restrikeMoneyConstants()'s own, the denomination's unit over the struck level. |
 
-### the old save, for SaveFileCheck (REV-PW1c) (lines 263-315)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 273 | 42 | `static boolean saveChecks() throws Exception` | A save from before PW1 (format 58, no powerBooks) of a city short of power loads with the ratio its load dispatched in its book, as the load handed the sectors before PW1, not the founding book's 1, and its first mont... |
-
-### the struck book through a save, for SaveFileCheck (PW1-R) (lines 316-360)
+### the old save, for SaveFileCheck (REV-PW1c) (lines 268-320)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 325 | 35 | `static boolean bookChecks() throws Exception` | A saved city that holds a struck book reads it back field for field (REV-PW1's third follow-up: the only round trip was in memory, PowerDispatchCheck 10, so the Gson read-back of Book was unchecked), through the save'... |
+| 278 | 42 | `static boolean saveChecks() throws Exception` | A save from before PW1 (format 58, no powerBooks) of a city short of power loads with the ratio its load dispatched in its book, as the load handed the sectors before PW1, not the founding book's 1, and its first mont... |
 
-### MAIN (lines 361-382)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 365 | 17 | `public static void main(String[] args) throws Exception` |  |
-
-### the fixture, before any section (lines 383-397)
+### the struck book through a save, for SaveFileCheck (PW1-R) (lines 321-365)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 385 | 12 | `static void fixture(City c)` |  |
+| 330 | 35 | `static boolean bookChecks() throws Exception` | A saved city that holds a struck book reads it back field for field (REV-PW1's third follow-up: the only round trip was in memory, PowerDispatchCheck 10, so the Gson read-back of Book was unchecked), through the save'... |
 
-### 1 (lines 398-450)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 401 | 9 | `static double energyPriceOf(UtilitiesHandler.Book b)` | The energy price recomputed from the book's own half-blocks: the prices weighted by the energy each served, over the energy served, over (1 - losses). |
-| 411 | 23 | `static void pricesOfBook(String who, Game g, UtilitiesHandler.Book b)` |  |
-| 435 | 15 | `static void struckPrice(City c)` |  |
-
-### 2 (lines 451-488)
+### MAIN (lines 366-387)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 453 | 35 | `static void classBills(City c)` |  |
+| 370 | 17 | `public static void main(String[] args) throws Exception` |  |
 
-### 3 (lines 489-526)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 491 | 35 | `static void shortCity()` |  |
-
-### 4 (lines 527-592)
+### the fixture, before any section (lines 388-402)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 529 | 63 | `static void fuelShock()` |  |
+| 390 | 12 | `static void fixture(City c)` |  |
 
-### 5 (lines 593-620)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 595 | 25 | `static void margin(City c)` |  |
-
-### 6 (lines 621-654)
+### 1 (lines 403-455)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 623 | 31 | `static void fuelMoney(City c)` |  |
+| 406 | 9 | `static double energyPriceOf(UtilitiesHandler.Book b)` | The energy price recomputed from the book's own half-blocks: the prices weighted by the energy each served, over the energy served, over (1 - losses). |
+| 416 | 23 | `static void pricesOfBook(String who, Game g, UtilitiesHandler.Book b)` |  |
+| 440 | 15 | `static void struckPrice(City c)` |  |
 
-### 7 (lines 655-716)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 658 | 3 | `static double dispatchedSeason(City c, UtilitiesHandler.Book b)` | The season the book's dispatch ran at, read off the game's own calendar: SEASON at the dispatch's calendar month and the city's latitude; NaN for a book with no dispatch. |
-| 663 | 9 | `static Step struckIn(City c, int monthOfYear)` | The first statement struck at a book whose dispatch ran in that calendar month and burned coal, played on through the town's own calendar if none has been yet; null if a year brings none. |
-| 680 | 36 | `static void seasonBills(City c)` | PW1-R (REV-PW1's first follow-up): the dispatch serves draw x season x the month's hours, the fuel is bought on those kWh, and the bill was draw x ratio x the price a kW of the year's mean: July billed 16% under, Marc... |
-
-### 8 (lines 717-747)
+### 2 (lines 456-493)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 719 | 28 | `static void auditCloses(City c)` |  |
+| 458 | 35 | `static void classBills(City c)` |  |
+
+### 3 (lines 494-531)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 496 | 35 | `static void shortCity()` |  |
+
+### 4 (lines 532-604)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 534 | 70 | `static void fuelShock()` |  |
+
+### 5 (lines 605-636)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 607 | 29 | `static void margin(City c)` |  |
+
+### 6 (lines 637-670)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 639 | 31 | `static void fuelMoney(City c)` |  |
+
+### 7 (lines 671-732)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 674 | 3 | `static double dispatchedSeason(City c, UtilitiesHandler.Book b)` | The season the book's dispatch ran at, read off the game's own calendar: SEASON at the dispatch's calendar month and the city's latitude; NaN for a book with no dispatch. |
+| 679 | 9 | `static Step struckIn(City c, int monthOfYear)` | The first statement struck at a book whose dispatch ran in that calendar month and burned coal, played on through the town's own calendar if none has been yet; null if a year brings none. |
+| 696 | 36 | `static void seasonBills(City c)` | PW1-R (REV-PW1's first follow-up): the dispatch serves draw x season x the month's hours, the fuel is bought on those kWh, and the bill was draw x ratio x the price a kW of the year's mean: July billed 16% under, Marc... |
+
+### 8 (lines 733-763)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 735 | 28 | `static void auditCloses(City c)` |  |
 

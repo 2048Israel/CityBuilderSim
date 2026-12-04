@@ -51,7 +51,7 @@
 
 **Uses:** [Sectors](Sectors.md) (21), [BuildingsTemplate](BuildingsTemplate.md) (2), [BuildingType](BuildingType.md) (1)
 
-**Used by (7):** [BuildingsTemplate](BuildingsTemplate.md), [MaterialsCheck](MaterialsCheck.md), [NewUnit](NewUnit.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [Sector](Sector.md), [SpreadPlanner](SpreadPlanner.md)
+**Used by (9):** [BuildingsTemplate](BuildingsTemplate.md), [CopperRefiningCheck](CopperRefiningCheck.md), [MaterialsCheck](MaterialsCheck.md), [NewUnit](NewUnit.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerFloorCheck](PowerFloorCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [Sector](Sector.md), [SpreadPlanner](SpreadPlanner.md)
 
 ## Constants
 

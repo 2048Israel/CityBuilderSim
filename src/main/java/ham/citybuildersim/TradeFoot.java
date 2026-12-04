@@ -16,7 +16,8 @@ package ham.citybuildersim;
  * $103,641,385,051.</li>
  * <li><b>Services.</b> The accounts count what the city sold and bought abroad that has no good behind it: the
  * business services' and the builders' foreign crews, a works' consumables, the licences (Sector.bookImportedService(),
- * bookExportedService()), and the city's own: the power plants' upkeep paid abroad and the licences its own works pay
+ * bookExportedService()), and the city's own: the power plants' upkeep paid abroad, the outside carriers hired for their fuel past
+ * the trucks (PFR1, Haulage.OUTSIDE_AS), and the licences its own works pay
  * (MoneyAudit's TRADE lines no sector books). No nation is named for them, so the partners have none. They were $3.97B
  * of the month's imports at 2,406.</li>
  * <li><b>Not a difference: the city's own goods.</b> The utility's coal (Game.buyPowerFuel()) and the households' cars
@@ -91,7 +92,7 @@ public record TradeFoot(int month, Side sold, Side bought) {
         StrategicReserve reserve = g.getReserve();
         UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
         double bothBought = u.getFuelImported() + g.getHouseholdCarImports();
-        svcBought += u.getUpkeepPaid() + g.getPublicIpPaid() + g.getHouseholdFuelImports();
+        svcBought += u.getUpkeepPaid() + u.getFuelFreightAbroad() + g.getPublicIpPaid() + g.getHouseholdFuelImports();   // ...the plants' outside haulage among them (PFR1)
         double laterSold = pendSold + reserve.getSoldAbroad(), laterBought = pendBought + reserve.getBoughtAbroad();
         // What the sectors traded this month before their strike is the partners' month less what comes later and what both count alike.
         Side sold = new Side(ptSold, laterSold, booksSold - (ptSold - laterSold) + reserve.getSettledExports(), svcSold, 0,

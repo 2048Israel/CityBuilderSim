@@ -981,11 +981,15 @@ public class CopperRefiningCheck {
         double inputs = 0;
         for (Good in : sm.goodsUsed().keySet()) if (in.traded()) inputs += sm.uses(in) * k.getMarkets().get(in).landedPrice();
         double acidValue = Good.ACID.exportable() && Double.isFinite(acidMarket.netExportPrice()) ? acidMarket.netExportPrice() : acidMarket.getLocalPrice();
-        double byHand = Math.max(0, inputs - sm.makes(Good.ACID) * acidValue) / sm.makes(Good.ANODE);
-        report("...and a tonne of anode costs the smelter's inputs at what they cost here less its acid at what that nets abroad, over its anode, from"
-                        + " the template's own figures",
-                byHand > 0 && near(kr.flowCostPerUnit(Good.ANODE), byHand),
-                String.format("D$%.4f by hand, D$%.4f by the sector", byHand, kr.flowCostPerUnit(Good.ANODE)));
+        // ...and the power its run draws past the standing share (PWF1, docs/queue/PWF1.md): a smelter's marginal cost includes the electricity a
+        // tonne takes, so the floor counts it, at the struck industry price and the sector's electric share; the smelter makes no power of its own.
+        double runPower = (1 - PowerDraw.standing(sm)) * sm.drawAt(1) * kr.getElectricShare() * kr.powerPriceFor(sm);
+        double byHand = Math.max(0, inputs + runPower - sm.makes(Good.ACID) * acidValue) / sm.makes(Good.ANODE);
+        report("...and a tonne of anode costs the smelter's inputs at what they cost here and the power its run draws past its standing share at the"
+                        + " struck price (PWF1), less its acid at what that nets abroad, over its anode, from the template's own figures",
+                byHand > 0 && runPower > 0 && sm.genAt(1) == 0 && near(kr.flowCostPerUnit(Good.ANODE), byHand),
+                String.format("D$%.4f by hand (the run's power D$%.4f a tonne), D$%.4f by the sector", byHand, runPower / sm.makes(Good.ANODE),
+                        kr.flowCostPerUnit(Good.ANODE)));
 
         // (g) the by-product: a smelter beside a leach plant (section 4's fixture), anode sold under what its concentrate costs less its acid.
         Game bg = CopperMiningCheck.copperTown("copperrefiningcheck-flowbyproduct", 0);
