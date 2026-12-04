@@ -28,9 +28,9 @@ import ham.citybuildersim.ResearchCatalog.Field;
  *      founding's cash, vault, debt, ground, posts and workers are the same: they cost what the founding doctor costs, nothing. Through both doors.
  *   2. ONE SET FOR EACH FOUNDING ENDOWMENT: K of them, K sets, as the care and the police are.
  *   3. A SCHOOL BUILT ADDS TO THEM: its own seats at its own staffing beside the founding's, which no staffing discounts; pulled down, they are left.
- *   4. THE PLACES TEACH: pupils at each stage the year had, today's diplomas, and today's students at the college and the university; their fees
- *      reach the treasury, the schools cost it nothing, and the money audit closes every month. A 1900 village's young learn their trades at work
- *      as they did. The twin teaches nobody.
+ *   4. THE PLACES TEACH: pupils at each stage the year had, diplomas (1900's at the year's share of its teens since EDU3), and today's students
+ *      at the college and the university; their fees reach the treasury, the schools cost it nothing, and the money audit closes every month.
+ *      A 1900 village's young learn their trades at work as they did, less those its high school gave the diploma. The twin teaches nobody.
  *   5. THE FACULTY RESEARCH, AND A GRANT BUYS THE POSTS THEY HAVE ROOM FOR: the researchers are the faculty's share of the staff; the posts are
  *      jobs of the city's, filled and paid as any, two in each field the faculty are in and none in the rest. The twin's grant buys nothing. A city
  *      founded on today's discoveries has nothing for them to find.
@@ -185,10 +185,12 @@ public class FoundingSchoolsCheck {
                 check(city + "the places at every level are its year's dials', whole whatever the staffing, and none at a professional school",
                         places(g, the1900Way, 1) && Arrays.stream(EducationType.values()).filter(EducationType::isProfessional).allMatch(t -> bm.foundingPlaces(t) == 0),
                         Arrays.toString(bm.getBuiltEducationPlaces()));
-                check(city + (the1900Way ? "the common school's two stages have some, and there is no high school, no college and no university" : "every level from elementary to university has some"),
-                        bm.foundingPlaces(EducationType.ELEMENTARY) >= 1 && bm.foundingPlaces(EducationType.MIDDLE) >= 1
-                        && (the1900Way ? bm.foundingPlaces(EducationType.HIGH) == 0 && bm.foundingPlaces(EducationType.COLLEGE) == 0 && bm.foundingPlaces(EducationType.UNIVERSITY) == 0
-                                       : bm.foundingPlaces(EducationType.HIGH) >= 1 && bm.foundingPlaces(EducationType.COLLEGE) >= 1 && bm.foundingPlaces(EducationType.UNIVERSITY) >= 1));
+                // EDU3: 1900's town has its high school, one in ten of its teens having gone (FOUNDING_HIGH_1900), since a stage teaches the year's
+                // share of its age (SchoolAttendance); until EDU3 the year had none here, the seats teaching every teen of the age.
+                check(city + (the1900Way ? "the common school's two stages and the high school have some, and there is no college and no university" : "every level from elementary to university has some"),
+                        bm.foundingPlaces(EducationType.ELEMENTARY) >= 1 && bm.foundingPlaces(EducationType.MIDDLE) >= 1 && bm.foundingPlaces(EducationType.HIGH) >= 1
+                        && (the1900Way ? bm.foundingPlaces(EducationType.COLLEGE) == 0 && bm.foundingPlaces(EducationType.UNIVERSITY) == 0
+                                       : bm.foundingPlaces(EducationType.COLLEGE) >= 1 && bm.foundingPlaces(EducationType.UNIVERSITY) >= 1));
                 EnumMap<Field, Double> faculty = g.foundingFaculty();
                 double science = the1900Way ? Education.FOUNDING_SCIENCE_1900 : Education.FOUNDING_SCIENCE, policy = the1900Way ? Education.FOUNDING_POLICY_1900 : Education.FOUNDING_POLICY;
                 check(city + "the faculty are the dials' scientists and policy staff by field, and only a few",
@@ -275,7 +277,8 @@ public class FoundingSchoolsCheck {
             t.audited &= audited(g);
             t.diplomas += ed.getNewDiplomas();
             t.apprentices += g.getPopulationManager().getLastApprentices();
-            t.apprenticesDue += g.getCohorts().getPromoted(AgeBand.TEEN) * ArrivalMix.tradeShareAt(g.getMonth());
+            // PopulationManager.apprentice()'s law: those who came of age at the year's trade share, less those the high school gave the diploma (EDU3: 1900's has one).
+            t.apprenticesDue += Math.max(0, g.getCohorts().getPromoted(AgeBand.TEEN) * ArrivalMix.tradeShareAt(g.getMonth()) - Math.max(0, ed.getNewDiplomas()));
             t.fees += ed.getFees();
             t.cost += ed.getGrossCost();
             for (EducationType type : EducationType.values()) {
@@ -285,7 +288,7 @@ public class FoundingSchoolsCheck {
                 if (type == EducationType.COLLEGE) t.college += in;
                 else if (type == EducationType.UNIVERSITY) t.university += in;
                 else if (type.isProfessional()) t.professional += in;
-                else if (m >= VILLAGE_MONTHS && !(the1900Way && type == EducationType.HIGH)) t.some &= in > 0;
+                else if (m >= VILLAGE_MONTHS) t.some &= in > 0;
             }
         }
         return t;
@@ -298,8 +301,8 @@ public class FoundingSchoolsCheck {
             Taught with = taught("taught" + the1900Way, the1900Way, true), without = taught("untaught" + the1900Way, the1900Way, false);
             check(city + "fixture: both villages have people and no school the city built", with.g.getPopulationManager().getPopulation() > 0
                     && without.g.getPopulationManager().getPopulation() > 0 && schoolsStanding(with.g) == 0 && schoolsStanding(without.g) == 0);
-            check(city + "from month " + (VILLAGE_MONTHS + 1) + (the1900Way ? " there are pupils at elementary and middle school, and, with no high school, no diploma of theirs"
-                    : " there are pupils at elementary, middle and high school, and diplomas"), with.some && (the1900Way ? with.diplomas == 0 : with.diplomas > 0),
+            check(city + "from month " + (VILLAGE_MONTHS + 1) + " there are pupils at elementary, middle and high school, and diplomas"
+                    + (the1900Way ? ", the year's share of the teens (EDU3; SchoolAttendanceCheck has the share)" : ""), with.some && with.diplomas > 0,
                     String.format("%.2f diplomas in %d months", with.diplomas, TAUGHT_MONTHS));
             check(city + (the1900Way ? "and no student at a college or a university, there being none" : "and students at the college and the university"),
                     (the1900Way ? with.college + with.university == 0 : with.college > 0 && with.university > 0) && with.professional == 0,
@@ -307,7 +310,7 @@ public class FoundingSchoolsCheck {
             check(city + "nobody is taught without a place", with.inSeats);
             check(city + "their fees are the treasury's and the schools cost it nothing", with.fees > 0 && with.cost == 0, String.format("fees %.1f", with.fees));
             check(city + "the money audit closes every month, with them and without", with.audited && without.audited);
-            if (the1900Way) check(city + "fixture and law: its young are apprenticed, every one the year's trade share asks for, as the twin's are",
+            if (the1900Way) check(city + "fixture and law: its young are apprenticed, every one the year's trade share asks for less those its high school gave the diploma, as the twin's are",
                     with.apprentices > 0 && near(with.apprentices, with.apprenticesDue) && near(without.apprentices, without.apprenticesDue),
                     String.format("%.4f of %.4f, and %.4f of %.4f", with.apprentices, with.apprenticesDue, without.apprentices, without.apprenticesDue));
             check(city + "the twin teaches nobody", without.diplomas == 0 && without.college + without.university + without.professional == 0 && without.fees == 0);
