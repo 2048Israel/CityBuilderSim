@@ -83,6 +83,11 @@ import java.util.List;
  *      open every row of each; each statement is against the comparison its model carries, headed as the model has it and equal to its rows' then; the switch keeps its choice through a
  *      redraw. It holds what section 1 and sections 4, 5 and 10 asserted of the pages Income, Balance sheet and Money before they were one.
  *
+ *  16. WHAT WE TRADE, BY PARTNER (UX22): the page draws a SankeyPane whose Sankey is TradeFlow.byPartner of the partners' snapshot (every node, its place, its figure, every band), the month's river beside it
+ *      in the panel and wide, the chip Month | This year switching it to TradeFlow.byPartnerMonth and back and keeping its choice through a month's redraw, a nation's node pressed
+ *      opening Partners, the month's line saying the partners' month does not foot to the balance of payments yet, no name wrapping to cut its figure, today's figures still on the page; and
+ *      Partners' panel table, on a city whose figures are written wide, with no figure column narrower than its widest figure (on the table and on a nation's goods).
+ *
  * {@code -Dmoney.only=3,5} runs the named sections alone.
  */
 public class MoneyPagesCheck {
@@ -155,6 +160,7 @@ public class MoneyPagesCheck {
         if (runs(13)) centralOverviewAndDials();
         if (runs(14)) centralBooks();
         if (runs(15)) tradeOverviewAndVault();
+        if (runs(16)) tradeByPartner();
         if (runs(8)) {
             trade();
             found(MONTHS);
@@ -2447,6 +2453,100 @@ public class MoneyPagesCheck {
             if (!(wide ? says.contains(f[1].replace("−", "")) || says.startsWith(f[1]) : f[1].equals(says))) return false;
         }
         return true;
+    }
+
+    /* ===== 16. what we trade, by partner (UX22) ===== */
+
+    /** What the panel's Partners table held each figure column to before it fitted them (PartnersPage's 76 px): a figure wider than this is what it cut. */
+    static final double HELD_BEFORE = 76;
+
+    /** A figure wider than HELD_BEFORE in the table's font: what the city's short way of writing money never gives it, put into a cell to see the columns grow. */
+    static final String WIDE_FIGURE = "D$376,361,067,238,000";
+
+    /** Two Sankeys are the same flow: the same nodes in the same places with the same figures and doors, and the same bands (the drawn one's labels may be shortened). */
+    static boolean sameFlow(Sankey got, Sankey want) {
+        if (got == null || got.nodes().size() != want.nodes().size() || !got.links().equals(want.links())) return false;
+        for (Sankey.Node n : want.nodes()) {
+            Sankey.Node o = got.node(n.key());
+            if (o == null || o.column() != n.column() || !java.util.Objects.equals(o.door(), n.door()) || !same(got.value(n.key()), want.value(n.key()))) return false;
+        }
+        return true;
+    }
+
+    static void tradeByPartner() throws Exception {
+        for (boolean wide : new boolean[] {false, true}) {
+            // Each form on the same town: a month's redraw below moves it, and a month in January is a year of one month.
+            found(MONTHS);
+            String form = wide ? ", wide" : ", in the panel";
+            out.println("--- 16: what we trade, by partner (UX22)" + form + " ---");
+            PartnerTrade.Snapshot snap = g.getPartnerTrade();
+            Sankey year = TradeFlow.byPartner(snap), month = TradeFlow.byPartnerMonth(snap);
+            check("fixture: the town has traded with nations this year and in the month last counted, and the two are not the same drawing" + form,
+                    snap != null && !year.empty() && !month.empty() && !sameFlow(year, month), snap == null ? "no snapshot" : year.nodes().size() + " nodes, " + month.nodes().size() + " in the month");
+            Sankey river = TradeRiver.of(g.getForeignAccounts(), g.getTradeByGood());
+            b.open(MoneyBench.GOODS);
+            if (wide) b.wide();
+            List<Sankey> drawn = b.sankeys(false);
+            check("What we trade draws two Sankeys, the goods by partner and the month's river beside it" + form, drawn.size() == 2, String.valueOf(drawn.size()));
+            check("the goods by partner is TradeFlow.byPartner of the partners' snapshot: every node in its place with its figure, and every band" + form,
+                    !drawn.isEmpty() && sameFlow(drawn.get(0), year), drawn.isEmpty() ? "none" : drawn.get(0).nodes().size() + " nodes against " + year.nodes().size());
+            check("...the river beside it is the one the month draws, TradeRiver.of the month's accounts" + form, drawn.size() > 1 && sameFlow(drawn.get(1), river));
+            check("...both are painted" + form, b.sankeyParts(false) > 0);
+            check("...no name wraps to a second line, which would cut the figure under it" + form, b.sankeyWraps().isEmpty(), b.sankeyWraps().toString());
+            whole("What we trade by partner" + form);
+            List<String> words = b.words();
+            check("the chip is Month | This year, with This year on, and the year's foot says what it counts" + form, !b.tradeMonth() && words.contains("Month") && words.contains("This year")
+                    && words.stream().anyMatch(w -> w.startsWith("Bought ") && w.contains(" this year so far")), words.toString());
+            check("today's figures stay on the page: the month's goods as bars, the ten years and the record since founding" + form,
+                    words.contains("WHAT WE TRADE THIS MONTH") && words.contains("THE LAST TEN YEARS") && words.contains("SINCE FOUNDING"), words.toString());
+
+            // The month: the partners' month on its own sums, said so.
+            check("the chip's Month is pressed" + form, b.pageChip("Month") && b.tradeMonth());
+            List<Sankey> then = b.sankeys(false);
+            check("Month draws TradeFlow.byPartnerMonth, and the river beside it is as it was" + form, then.size() == 2 && sameFlow(then.get(0), month) && sameFlow(then.get(1), river), String.valueOf(then.size()));
+            check("...a line under it says the partners' month is held to its own sums and does not foot to the balance of payments yet" + form,
+                    b.words().stream().anyMatch(w -> w.startsWith("By partner the month comes to ") && w.contains("do not foot yet")), b.words().toString());
+            check("...and the goods to the edge, off the businesses' own books, are still the bars on the page" + form, b.words().contains("WHAT WE TRADE THIS MONTH"));
+            check("...no name wraps in the month's drawing" + form, b.sankeyWraps().isEmpty(), b.sankeyWraps().toString());
+            whole("What we trade by partner, the month" + form);
+            month();
+            check("a month's redraw keeps the chip on Month, and draws the month it has struck" + form, b.tradeMonth() && sameFlow(b.sankeys(false).get(0), TradeFlow.byPartnerMonth(g.getPartnerTrade())));
+            check("This year is pressed, and the year's drawing comes back" + form, b.pageChip("This year") && !b.tradeMonth() && sameFlow(b.sankeys(false).get(0), TradeFlow.byPartner(g.getPartnerTrade())));
+
+            // A nation's node opens Partners.
+            Sankey now = b.sankeys(false).get(0);
+            Sankey.Node nation = null;
+            for (Sankey.Node n : now.nodes()) if (nation == null && TradeFlow.PARTNERS_DOOR.equals(n.door())) nation = n;
+            check("a nation's node pressed opens Partners" + form, nation != null && b.tapSankey(nation.key()) && MoneyBench.PARTNERS.equals(b.tradeAt()), nation == null ? "no nation node" : b.tradeAt());
+            if (wide) b.panel();
+        }
+
+        // Partners' panel table, on the city of millions on a peg, as section 2 builds it - where the figures are the widest the city writes.
+        found(MONTHS);
+        out.println("--- 16: Partners' panel table is as wide as its widest figure (UX22) ---");
+        quietly(() -> b.frame.change(() -> {
+            BuildingManager bm = g.getBuildingManager();
+            for (BuildingsStacks stack : List.copyOf(bm.getStacksView())) bm.addStack(stack.getBuilding(), stack.getQuantity() * (TIMES - 1), true);
+        }));
+        quietly(() -> b.frame.change(() -> g.setCurrencyRegime(ForeignAccounts.Regime.PEG)));
+        month();
+        for (double[] w : WINDOWS) {
+            String size = String.format(" at %.0f x %.0f", w[0], w[1]);
+            b.frame.size(w[0], w[1]);
+            b.open("trade/Partners/all");
+            check("fixture: the table is the panel's, with nations in it" + size, b.inPanel() && b.partnersFigureWidth("nation") > 0, b.inPanel() + " " + b.partnersFigureWidth("nation"));
+            check("no figure column of the table is narrower than its widest figure: none runs over its neighbour or ends away from its column's edge" + size,
+                    b.partnersColumnFaults("nation").isEmpty(), b.partnersColumnFaults("nation").toString());
+            List<String> grown = b.partnersColumnFaultsWith("nation", WIDE_FIGURE, HELD_BEFORE);
+            check("what the fit is worth: with a figure of " + WIDE_FIGURE.length() + " characters in its first row, past the " + HELD_BEFORE + " px the columns were held to, the figure columns grow to it and none runs over its neighbour" + size, grown.isEmpty(), grown.toString());
+            whole("Partners' panel table" + size);
+            b.open("trade/nation");
+            check("a nation's page: its goods table, in the panel, has no column narrower than its widest figure either" + size,
+                    b.partnersFigureWidth("good") > 0 && b.partnersColumnFaults("good").isEmpty(), b.partnersFigureWidth("good") + " " + b.partnersColumnFaults("good"));
+            whole("A nation's page" + size);
+        }
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+        found(MONTHS);
     }
 
     /** How many of a line's parts "a (b)" have b the same as a: a figure said twice. */

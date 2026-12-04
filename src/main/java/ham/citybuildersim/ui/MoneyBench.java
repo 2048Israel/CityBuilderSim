@@ -17,6 +17,7 @@ import javafx.scene.control.Slider;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Shape;
 import javafx.scene.text.Text;
@@ -73,6 +74,7 @@ public final class MoneyBench {
         List<String> out = new ArrayList<>(pages());
         out.add("trade/" + TradeScreen.OVERVIEW + "/river");
         out.add("trade/" + TradeScreen.GOODS + "/business");
+        out.add("trade/" + TradeScreen.GOODS + "/month");
         out.add("trade/" + TradeScreen.GOODS + "/all");
         out.add("trade/" + TradeScreen.PARTNERS + "/year");
         out.add("trade/" + TradeScreen.PARTNERS + "/all");
@@ -105,6 +107,8 @@ public final class MoneyBench {
                     String state = at.length == 3 ? at[2] : "";
                     s.showRiver = "river".equals(state);
                     s.byBusiness = "business".equals(state);
+                    if ("month".equals(state)) s.openLines.add(TradeScreen.GOODS_MONTH);
+                    else s.openLines.remove(TradeScreen.GOODS_MONTH);
                     for (String key : List.of("goods:all", "band:all", "partners:all")) {
                         if ("all".equals(state)) s.openLines.add(key);
                         else s.openLines.remove(key);
@@ -1130,6 +1134,122 @@ public final class MoneyBench {
             List<String> faults = new ArrayList<>();
             over(texts, faults);
             return faults;
+        });
+    }
+
+
+    /* ----- What we trade, by partner (UX22, mockup 19) ----- */
+
+    /** What we trade's Sankey draws the month (the chip's Month) rather than the year. */
+    public boolean tradeMonth() throws Exception { return FollowBench.fx(() -> frame.ui.tradeScreen.openLines.contains(TradeScreen.GOODS_MONTH)); }
+
+    /** The panel's Partners table: the grid whose first heading is `first` ("nation" on the table, "good" on a nation's page) and whose second is "we sold it"; null with none. */
+    private GridPane partnersTable(String first) {
+        GridPane[] found = {null};
+        every(frame.ui.frame.sheet, n -> {
+            if (found[0] != null || !(n instanceof GridPane g)) return;
+            boolean head = false, figures = false;
+            for (Node c : g.getChildren()) {
+                if (c instanceof Label l && GridPane.getRowIndex(c) != null && GridPane.getRowIndex(c) == 0) {
+                    head |= first.equals(l.getText());
+                    figures |= "we sold it".equals(l.getText());
+                }
+            }
+            if (head && figures) found[0] = g;
+        });
+        return found[0];
+    }
+
+    /** The widest figure of the panel's Partners table, px: what its figure columns must be at the least (the cells' own widths, as laid out). */
+    public double partnersFigureWidth(String first) throws Exception {
+        return FollowBench.fx(() -> {
+            GridPane g = partnersTable(first);
+            double widest = 0;
+            if (g != null) for (Node c : g.getChildren()) {
+                if (c instanceof Label l && GridPane.getColumnIndex(c) != null && GridPane.getColumnIndex(c) > 0 && GridPane.getRowIndex(c) != null && GridPane.getRowIndex(c) > 0) widest = Math.max(widest, l.prefWidth(-1));
+            }
+            return widest;
+        });
+    }
+
+    /**
+     * What is wrong with the columns of the panel's Partners table (the grid under the head `first`): a cell standing over the one beside it in its row, or a
+     * figure whose right edge is not its column's (a column narrower than its widest figure puts the figure over its neighbour or pushes it out of line).
+     */
+    public List<String> partnersColumnFaults(String first) throws Exception {
+        return FollowBench.fx(() -> columnFaults(first));
+    }
+
+    /**
+     * ...with the first figure of the table's first row written in `words` for the length of the call, and the table laid out again: what the fit is worth (a fault too if the words are not wider than `wider` px).
+     * The city's money is written short (a figure is "D$376.4B"), so no real figure outgrows the 76 px the columns were held to; this one does.
+     */
+    public List<String> partnersColumnFaultsWith(String first, String words, double wider) throws Exception {
+        return FollowBench.fx(() -> {
+            GridPane g = partnersTable(first);
+            Label cell = null;
+            if (g != null) for (Node c : g.getChildren()) {
+                if (cell == null && c instanceof Label l && GridPane.getRowIndex(c) != null && GridPane.getRowIndex(c) == 1 && GridPane.getColumnIndex(c) != null && GridPane.getColumnIndex(c) == 1) cell = l;
+            }
+            if (cell == null) return List.of("no figure in the table's first row");
+            String was = cell.getText();
+            cell.setText(words);
+            relayout();
+            List<String> out = columnFaults(first);
+            if (cell.prefWidth(-1) <= wider) out.add("the figure is " + Math.round(cell.prefWidth(-1)) + " px, not wider than " + Math.round(wider));
+            cell.setText(was);
+            relayout();
+            return out;
+        });
+    }
+
+    private void relayout() {
+        Parent root = (Parent) frame.ui.frame.sheet;
+        root.applyCss();
+        root.layout();
+    }
+
+    private List<String> columnFaults(String first) {
+        {
+            List<String> out = new ArrayList<>();
+            GridPane g = partnersTable(first);
+            if (g == null) {
+                out.add("no table with the head \"" + first + "\"");
+                return out;
+            }
+            java.util.Map<Integer, java.util.Map<Integer, Bounds>> at = new java.util.TreeMap<>();
+            for (Node c : g.getChildren()) {
+                if (!(c instanceof Label l) || l.getText() == null || GridPane.getRowIndex(c) == null || GridPane.getColumnIndex(c) == null) continue;
+                at.computeIfAbsent(GridPane.getRowIndex(c), k -> new java.util.TreeMap<>()).put(GridPane.getColumnIndex(c), l.localToScene(l.getLayoutBounds()));
+            }
+            java.util.Map<Integer, Double> edge = new java.util.TreeMap<>();
+            for (java.util.Map.Entry<Integer, java.util.Map<Integer, Bounds>> row : at.entrySet()) {
+                java.util.Map<Integer, Bounds> cells = row.getValue();
+                for (java.util.Map.Entry<Integer, Bounds> cell : cells.entrySet()) {
+                    Bounds next = cells.get(cell.getKey() + 1);
+                    if (next != null && cell.getValue().getMaxX() > next.getMinX() + .5) out.add("row " + row.getKey() + ": column " + cell.getKey() + " runs over column " + (cell.getKey() + 1));
+                    if (cell.getKey() > 0) {
+                        double right = edge.computeIfAbsent(cell.getKey(), k -> cell.getValue().getMaxX());
+                        if (Math.abs(cell.getValue().getMaxX() - right) > 1.5) out.add("row " + row.getKey() + ": column " + cell.getKey() + " ends " + Math.round(cell.getValue().getMaxX() - right) + " px from its column's edge");
+                    }
+                }
+            }
+            return out;
+        }
+    }
+
+    /** The names on the page's Sankeys that wrap to a second line (SankeyPane's label box is two lines, a name over a figure: a wrapped name cuts the figure under it). */
+    public List<String> sankeyWraps() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            every(frame.ui.frame.sheet, n -> {
+                if (!(n instanceof SankeyPane pane)) return;
+                every(pane, t -> {
+                    if (!(t instanceof VBox tag) || tag.getChildren().size() != 2 || !(tag.getChildren().get(0) instanceof Label name) || !(tag.getChildren().get(1) instanceof Label figure)) return;
+                    if (name.getText() != null && name.getHeight() > 1.5 * figure.getHeight()) out.add(name.getText());
+                });
+            });
+            return out;
         });
     }
 

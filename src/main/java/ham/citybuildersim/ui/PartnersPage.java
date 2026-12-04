@@ -240,23 +240,44 @@ final class PartnersPage {
         return table;
     }
 
-    /** The width of the panel's table's three figure columns. */
-    private static final double PANEL_FIGURE = 76;
+    /**
+     * The panel's tables' columns (UX22, Jerus 12-03: no column narrower than its widest figure): the first takes what the figures leave and is
+     * never narrower than the longest word of its names, so a name wraps and is not cut; each of `figures` is as wide as its widest figure, a
+     * width of no one's choosing - the 76 px these were cut "$376,361,067,238" to fit.
+     */
+    private static void fitColumns(GridPane table, int figures, double longestWord) {
+        javafx.scene.layout.ColumnConstraints name = new javafx.scene.layout.ColumnConstraints();
+        name.setHgrow(Priority.ALWAYS);
+        name.setMinWidth(longestWord);
+        Kept.columns(table).add(name);
+        for (int i = 0; i < figures; i++) {
+            javafx.scene.layout.ColumnConstraints figure = new javafx.scene.layout.ColumnConstraints();
+            figure.setHalignment(javafx.geometry.HPos.RIGHT);
+            Kept.columns(table).add(figure);
+        }
+    }
+
+    /** The widest single word among these names, in the face a nation's name is written in, so the name's column can be held to it. */
+    private static double longestWord(List<String> names) {
+        javafx.scene.text.Font face = Palette.Fonts.sansFont(Palette.SIZE_LABEL + 1);
+        double most = 0;
+        for (String n : names) {
+            for (String w : n.split("\\s+")) most = Math.max(most, TimeChart.textWidth(w, face));
+        }
+        return Math.ceil(most) + 2;
+    }
 
     /** The table in the panel (UX12): the nation (a door), what we sold it, what we bought, and the balance of the two. */
     private GridPane panelTable(List<PartnersView.Row> rows) {
         GridPane table = Kept.grid();
         table.setHgap(8);
         table.setVgap(6);
-        javafx.scene.layout.ColumnConstraints name = new javafx.scene.layout.ColumnConstraints();
-        name.setHgrow(Priority.ALWAYS);
-        name.setMinWidth(0);
-        Kept.columns(table).add(name);
-        for (int i = 0; i < 3; i++) Kept.columns(table).add(new javafx.scene.layout.ColumnConstraints(PANEL_FIGURE, PANEL_FIGURE, PANEL_FIGURE));
+        fitColumns(table, 3, longestWord(rows.stream().map(PartnersView.Row::name).toList()));
         String[] heads = {"nation", "we sold it", "we bought", "balance"};
         for (int i = 0; i < heads.length; i++) {
             Label head = Kept.label(heads[i]);
             head.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+            if (i > 0) head.setMinWidth(Region.USE_PREF_SIZE);
             GridPane.setHalignment(head, i == 0 ? javafx.geometry.HPos.LEFT : javafx.geometry.HPos.RIGHT);
             table.add(head, i, 0);
         }
@@ -1035,15 +1056,12 @@ final class PartnersPage {
         GridPane table = Kept.grid();
         table.setHgap(8);
         table.setVgap(6);
-        javafx.scene.layout.ColumnConstraints name = new javafx.scene.layout.ColumnConstraints();
-        name.setHgrow(Priority.ALWAYS);
-        name.setMinWidth(0);
-        Kept.columns(table).add(name);
-        for (int i = 0; i < 2; i++) Kept.columns(table).add(new javafx.scene.layout.ColumnConstraints(PANEL_FIGURE + 10, PANEL_FIGURE + 10, PANEL_FIGURE + 10));
+        fitColumns(table, 2, longestWord(cells.stream().map(cell -> cell.good().label()).toList()));
         String[] heads = {"good", "we sold it", "we bought"};
         for (int i = 0; i < heads.length; i++) {
             Label head = Kept.label(heads[i]);
             head.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+            if (i > 0) head.setMinWidth(Region.USE_PREF_SIZE);
             GridPane.setHalignment(head, i == 0 ? javafx.geometry.HPos.LEFT : javafx.geometry.HPos.RIGHT);
             table.add(head, i, 0);
         }

@@ -109,6 +109,7 @@ final class TradeScreen {
         partners.leaveCity();
         vault.leaveCity();
         riverCamera.fit();
+        partnerCamera.fit();
     }
 
     /* =====================================================================
@@ -2020,6 +2021,15 @@ final class TradeScreen {
        ===================================================================== */
 
     void goodsPage(VBox page, boolean fresh) {
+        // UX22 (mockup 19): the goods by partner lead, the month's river beside them in the wide page and under them in the panel.
+        VBox byPartner = Kept.scope("by partner", this::byPartnerCard), across = Kept.scope("month across", this::monthAcrossCard);
+        if (ui.narrowNow()) {
+            page.getChildren().add(PanelPieces.cards(true, 1, List.of(byPartner, across)));
+        } else {
+            HBox beside = Kept.row(TILE_GAP, byPartner, across);
+            beside.setAlignment(Pos.TOP_LEFT);
+            page.getChildren().add(beside);
+        }
         // Kept (KP6): each section a scope of its own.
         VBox hero = Kept.scope("hero", () -> goodsHero(fresh));
         targets.put(GOODS_CARD, hero);
@@ -2093,6 +2103,167 @@ final class TradeScreen {
     private String goodsHint() {
         return byBusiness ? "a row a business: tap one for its books"
                 : "a row a good, largest side first: tap one for who sold it, who bought it and what the world pays";
+    }
+
+    /* ----- the goods by partner, and the month beside them (UX22, mockup 19) ----- */
+
+    /**
+     * The goods-by-partner Sankey draws the month rather than the year while this key is in openLines (the fold keys' own home, so a redraw on the
+     * clock and the page's leaving and coming back keep it); the year is the default, as the mockup has it.
+     */
+    static final String GOODS_MONTH = "goods:month";
+
+    /** The goods-by-partner Sankey's width in the wide page (mockup 19's 742 px), and its least height: five columns of labels need room. */
+    static final double PARTNERS_WIDE = 742, PARTNERS_TALL = 470;
+
+    /** What a card spends around the drawing it holds: its padding (12 a side) and its edge, so the river beside the goods takes what is left of the page. */
+    static final double CARD_AROUND = 26;
+
+    /** The column heads over the partners' Sankey in the panel, where its five columns stand about 50 px apart and TradeFlow.HEADS run over each other. */
+    static final List<String> PANEL_HEADS = List.of("FROM", "BOUGHT", "CITY", "SOLD", "TO");
+
+    /** What a name's label gives up out of the room its column leaves it: the halo's padding and the pane's own margin, so the name is one line and the figure under it is not cut. */
+    static final double LABEL_SLACK = 12;
+
+    /** Where the goods-by-partner Sankey is looked at from (the view's, kept while the game runs, never saved): back to fit when the span changes. */
+    final SankeyPane.Camera partnerCamera = new SankeyPane.Camera();
+
+    /** THE GOODS ACROSS THE EDGE, BY PARTNER: PartnerTrade's year (or its month) as TradeFlow's Sankey, nations to goods to the city and back out, a nation a door to Partners. */
+    VBox byPartnerCard() {
+        boolean narrow = ui.narrowNow();
+        boolean month = openLines.contains(GOODS_MONTH);
+        PartnerTrade.Snapshot snap = ui.game.getPartnerTrade();
+        PartnersView.Table sums = snap == null ? null : PartnersView.table(ui.game, month ? PartnersView.Span.MONTH : PartnersView.Span.YEAR);
+        FlowPane pick = Kept.scope("span", () -> chipStrip(new String[] {"Month", "This year"}, month ? "Month" : "This year", Palette.SIZE_LABEL, name -> {
+            if ("Month".equals(name)) openLines.add(GOODS_MONTH); else openLines.remove(GOODS_MONTH);
+            partnerCamera.fit();
+            showForeignMenu();
+        }));
+        pick.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
+        pick.setPrefWrapLength(180);
+        Label when = quiet((month ? "the month last counted" : "this year, " + (sums == null ? "so far" : sums.year() + " so far")) + " · to scale");
+        // UX12: in the panel the title has its line and the chip is under it.
+        HBox right = narrow ? Kept.row(Palette.GAP, pick, when) : Kept.row(Palette.GAP, when, pick);
+        right.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
+        VBox c = narrow ? card(cardHead(Icons.GLOBE, Palette.BUSINESS, "GOODS ACROSS THE EDGE, BY PARTNER", BY_PARTNER_INFO, null), right)
+                : card(cardHead(Icons.GLOBE, Palette.BUSINESS, "GOODS ACROSS THE EDGE, BY PARTNER", BY_PARTNER_INFO, right));
+        Sankey flow = sums == null ? null : month ? TradeFlow.byPartnerMonth(snap) : TradeFlow.byPartner(snap);
+        if (flow == null || flow.empty()) {
+            String none = sums == null ? "The world market is not built yet, so there are no partners to name."
+                    : month ? "Nothing crossed the city's edge to a nation in the month last counted." : "Nothing has crossed the city's edge to a nation yet this year.";
+            c.getChildren().add(Kept.scope("nothing", () -> said(none, null)));
+            return c;
+        }
+        double width = narrow ? SankeyPane.PANEL : PARTNERS_WIDE;
+        Sankey drawn = shortened(flow, width);
+        // Kept: the year's drawing and the month's are scopes of their own, so the chip never hands one's node to the other.
+        c.getChildren().add(Kept.scope(month ? "month's sankey" : "year's sankey", () -> SankeyPane.of(drawn, width, PARTNERS_TALL, this::partnerDoor,
+                partnerCamera.on(month ? "month" : "year"))));
+        ForeignAccounts fx = ui.game.getForeignAccounts();
+        String foot = byPartnerFoot(sums, month, fx);
+        c.getChildren().add(Kept.scope(month ? "month's foot" : "year's foot", () -> muted(foot)));
+        c.setMinWidth(narrow ? 0 : width + CARD_AROUND);
+        c.setMaxWidth(narrow ? Double.MAX_VALUE : width + CARD_AROUND);
+        return c;
+    }
+
+    /** The card's (i): what the Sankey shows and where the year's cells come from. */
+    static final String BY_PARTNER_INFO = "What the city bought abroad and sold abroad, good by good and nation by nation. The goods flow left to right: "
+            + "from the nations it bought from, as the goods it bought, into the city, out as the goods it sold, to the nations it sold to. "
+            + "Every ribbon is one good with one nation, as the trade tally keeps them; the city foots with one closing band, sold past "
+            + "what it bought or bought past what it sold. The six largest goods bought and the four largest sold are named, the rest are "
+            + "one node a side. Services bought have no good, so no partner, and are not here. A nation is a door to Partners.";
+
+    /**
+     * The line under the drawing. The year: how many nations and how much. The month: the partners' month is held to its own sums, not to the
+     * balance of payments' - the two do not foot yet (TradeFlow's javadoc, THE MONTH) - so it says both, and where the goods to the edge are.
+     */
+    private String byPartnerFoot(PartnersView.Table sums, boolean month, ForeignAccounts fx) {
+        PartnersView.Totals t = sums.totals();
+        String nationsIn = t.nationsBoughtFrom() + (t.nationsBoughtFrom() == 1 ? " nation" : " nations");
+        String nationsOut = t.nationsSoldTo() + (t.nationsSoldTo() == 1 ? " nation" : " nations");
+        if (!month) {
+            return "Bought " + d(t.bought()) + " from " + nationsIn + ", sold " + d(t.sold()) + " to " + nationsOut + " this year so far, good by good and "
+                    + "nation by nation. Services bought have no good, so no partner, and are not here.";
+        }
+        return "By partner the month comes to " + d(t.sold()) + " sold and " + d(t.bought()) + " bought (to " + nationsOut + ", from " + nationsIn
+                + "), each trade at the price it was struck at. The balance of payments counts " + d(fx.getExports()) + " sold and " + d(fx.tradeImports())
+                + " bought, services among it. The two do not foot yet, so each is drawn to its own sums; the goods to the edge, off the businesses' own books, "
+                + "are the bars below.";
+    }
+
+    /** A node of the goods-by-partner Sankey tapped: a nation opens Partners. */
+    private void partnerDoor(String door) {
+        if (TradeFlow.PARTNERS_DOOR.equals(door)) open(PARTNERS);
+    }
+
+    /**
+     * The partners' Sankey with each name held to the room its label has: SankeyPane's label box is a name over a figure and two lines tall, so a
+     * name that wraps cuts the figure under it. A long name is cut with an ellipsis at the room it has, the two closing bands get short names, and
+     * the full name goes first in the node's tip (BankScreen.shortened does so for the sheet). In the panel the column heads are one word each. Only labels and heads change, never a key, a band or a figure.
+     */
+    static Sankey shortened(Sankey flow, double width) {
+        Sankey.Style st = flow.style().sizedAs(width >= SankeyPane.WIDE ? Sankey.Style.WIDE : Sankey.Style.PANEL);
+        Map<String, String> brief = Map.of(TradeFlow.SOLD_PAST, "Sold past bought", TradeFlow.BOUGHT_PAST, "Bought past sold");
+        javafx.scene.text.Font font = Palette.Fonts.sansFont(Palette.SIZE_CAPTION);
+        int last = flow.columns() - 1;
+        List<Sankey.Node> nodes = new ArrayList<>();
+        boolean narrow = width < PARTNERS_WIDE;
+        boolean changed = narrow;
+        for (Sankey.Node n : flow.nodes()) {
+            double room = (n.column() == 0 || n.column() == last ? st.side() : st.labelWidth()) - LABEL_SLACK;
+            String name = brief.getOrDefault(n.key(), n.label());
+            if (TimeChart.textWidth(name, font) > room) {
+                String cut = TimeChart.fit(name, room, font);
+                if (!cut.isEmpty()) name = cut;
+            }
+            if (name.equals(n.label())) {
+                nodes.add(n);
+                continue;
+            }
+            changed = true;
+            nodes.add(new Sankey.Node(n.key(), name, n.column(), n.tone(), n.icon(), n.door(), n.closing(), n.note() == null ? n.label() : n.label() + ": " + n.note()));
+        }
+        return changed ? new Sankey(flow.unit(), nodes, flow.links(), flow.refused(), narrow ? flow.style().withHeads(PANEL_HEADS) : flow.style()) : flow;
+    }
+
+    /** THE MONTH ACROSS THE EDGE beside the goods: UX24's river as the Overview draws it, at the width the page leaves it wide. */
+    VBox monthAcrossCard() {
+        boolean narrow = ui.narrowNow();
+        ForeignAccounts fx = ui.game.getForeignAccounts();
+        String as = CityCalendar.format(ui.game.getMonth());
+        VBox c = card(cardHead(Icons.COIN, Palette.MONEY, "THE MONTH ACROSS THE EDGE", MONTH_INFO, narrow ? null : quiet(as)));
+        if (narrow) c.getChildren().add(Kept.scope("month", () -> muted(as)));
+        if (!fx.isMonthCounted()) {
+            c.getChildren().add(Kept.scope("not counted", () -> said("Not counted yet: the balance of payments is struck when a month ends, and none "
+                    + "has ended since the city was founded or loaded from a save before 0.7.46.", NOT_SAVED_INFO)));
+            return c;
+        }
+        Sankey r = TradeRiver.of(fx, ui.game.getTradeByGood());
+        if (r.empty()) {
+            c.getChildren().add(Kept.scope("nothing crossed", () -> said("Nothing crossed the city's edge this month.", NOTHING_CROSSED)));
+            return c;
+        }
+        // The page's own river in the panel; wide, the same river at the width the goods leave it.
+        double wide = SankeyPane.WIDE - (PARTNERS_WIDE + CARD_AROUND) - TILE_GAP - CARD_AROUND;
+        c.getChildren().add(Kept.scope("river", () -> narrow ? river(r, true) : riverBeside(r, wide)));
+        String own = "sold " + d(fx.getExports()) + " · bought " + d(fx.tradeImports()) + " · the month " + signedD(fx.balance()) + ": the balance of payments' own figures.";
+        c.getChildren().add(Kept.scope("figures", () -> muted(own)));
+        if (!narrow) {
+            c.setMinWidth(wide + CARD_AROUND);
+            c.setMaxWidth(wide + CARD_AROUND);
+        }
+        return c;
+    }
+
+    /** The river at a width of its own (river() draws the panel's or Wide's): the same Sankey, camera and door. */
+    private VBox riverBeside(Sankey r, double w) {
+        SankeyPane pane = SankeyPane.of(r, w, SankeyPane.TALL, door -> {
+            if (TradeRiver.GOODS_DOOR.equals(door)) open(GOODS);
+        }, riverCamera.on("river"));
+        VBox box = Kept.column(4, pane, noteLine("Band width is money; the two sides balance.", RIVER_INFO, w));
+        box.setMaxWidth(w);
+        return box;
     }
 
     /** THE LAST TEN YEARS: History's exports and imports abroad on one small chart, and the last twelve months in figures. */
