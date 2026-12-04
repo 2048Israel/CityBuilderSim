@@ -106,11 +106,18 @@ final class Frame {
     final Set<String> narrow = new HashSet<>(NARROW);
 
     /** Whether the page on show has a narrow form: its screen is one of {@link #narrow}, or it is Finances on Borrow (UX15). */
-    boolean narrowPage() { return narrow.contains(ui.currentScreen) || borrowing(); }
+    boolean narrowPage() { return narrow.contains(ui.currentScreen) || borrowing() || policyPanel(); }
 
     /** Whether the page on show is the borrow screen. */
     boolean borrowing() {
         return "showFinanceMenu".equals(ui.currentScreen) && ui.financesScreen != null && "Borrow".equals(ui.financesScreen.financeArea);
+    }
+
+    /** Whether the page on show is one of Policy's areas' (PolicyScreen.AREAS), drawn in the panel (UX23): the hub, and Money and Zoning (PolicyScreen.OLD_DOORS), stay wide until what draws them lands. The area is read where a door's old name lands (homeOf). */
+    boolean policyPanel() {
+        if (!"showPolicyMenu".equals(ui.currentScreen) || ui.policyScreen == null || ui.policyScreen.policyArea == null) return false;
+        String area = PolicyScreen.homeOf(ui.policyScreen.policyArea, ui.policyScreen.policyPage)[0];
+        return !java.util.Arrays.asList(PolicyScreen.OLD_DOORS).contains(area);
     }
 
     /** Whether the page on show is drawn in the panel, so in its narrow form: the sheet is laid before the page is drawn. A page with both forms asks through UserInterface.narrowNow() (UX10). */

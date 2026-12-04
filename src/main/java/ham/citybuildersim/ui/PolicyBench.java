@@ -42,6 +42,9 @@ public final class PolicyBench {
 
     /* ----- what the screen lists ----- */
 
+    /** The four taxes' names, profit to property. */
+    public static final List<String> TAX_NAMES = List.of(PolicyScreen.TAX_NAMES);
+
     /** The areas the hub has a tile and the head a chip for, in order. */
     public static List<String> areas() { return List.of(PolicyScreen.AREAS); }
 
@@ -257,6 +260,93 @@ public final class PolicyBench {
             javafx.event.Event.fireEvent(button, FrameBench.mouse(button, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
             javafx.event.Event.fireEvent(button, FrameBench.mouse(button, javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
             javafx.event.Event.fireEvent(button, FrameBench.mouse(button, javafx.scene.input.MouseEvent.MOUSE_CLICKED, false));
+        });
+    }
+
+    /* ----- Taxes (UX23): its dials and Who pays' rows, as the page draws them ----- */
+
+    /** One dial of the page as the screen's Lever has it, with how the page reads its ends and its value, and what is staged on it (NaN: nothing). */
+    public record LeverView(String key, String name, double min, double max, double step, double current, String readMin, String readMax,
+                            String readCurrent, double staged) { }
+
+    /** One of Who pays' rows as the page draws it: its icon's path, its name, what it is taxed on, its figure, its chip, and whether its own rate is open under it. */
+    public record RowView(String icon, String name, String base, String figure, String chip, boolean open) { }
+
+    /** The dial of this key on the page (null when it is not drawn). */
+    public LeverView lever(String key) throws Exception {
+        return FollowBench.fx(() -> {
+            PolicyScreen s = frame.ui.policyScreen;
+            PolicyScreen.Lever l = s.policyLevers.get(key);
+            if (l == null) return null;
+            Double staged = s.policyStaged.get(key);
+            return new LeverView(l.key(), l.name(), l.min(), l.max(), l.step(), l.current(), l.read().apply(l.min()), l.read().apply(l.max()),
+                    l.read().apply(l.current()), staged == null ? Double.NaN : staged);
+        });
+    }
+
+    /** The keys of every dial the page registered. */
+    public List<String> leverKeys() throws Exception { return FollowBench.fx(() -> new ArrayList<>(frame.ui.policyScreen.policyLevers.keySet())); }
+
+    /** What the tray lists as staged, in the order moved. */
+    public List<String> trayWords() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            for (PolicyScreen.TrayItem t : frame.ui.policyScreen.trayItems()) out.add(t.words());
+            return out;
+        });
+    }
+
+    /** A dial of this key staged at this value, and the page drawn with its tray. */
+    public void stageAt(String key, double value) throws Exception {
+        act(() -> {
+            frame.ui.policyScreen.stage(key, value);
+            frame.ui.redraw();
+        });
+    }
+
+    /** The tax Who pays shows. */
+    public String whoTax() throws Exception { return FollowBench.fx(() -> frame.ui.policyScreen.whoTax); }
+
+    /** Whether the three income rates are shown a dial each. */
+    public boolean unlinked() throws Exception {
+        return FollowBench.fx(() -> frame.ui.policyScreen.openLines.contains(PolicyScreen.UNLINKED) || frame.ui.policyScreen.policy().incomeRatesSplit());
+    }
+
+    /** Who pays' rows, top to bottom: the payers, then the refunds (the rows whose chip says "refund"). */
+    public List<RowView> payerRows() throws Exception {
+        return FollowBench.fx(() -> {
+            List<RowView> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (!(n instanceof HBox row) || row.getMinHeight() != 40 || !PagePictures.shown(row)) return;
+                List<String> said = labelsOf(row);
+                String[] icon = {null};
+                FrameBench.walk(row, m -> {
+                    if (icon[0] == null && m instanceof javafx.scene.shape.SVGPath path) icon[0] = path.getContent();
+                });
+                if (said.size() < 4) return;
+                boolean open = said.size() > 4 && "▾".equals(said.get(4));
+                out.add(new RowView(icon[0], said.get(0), said.get(1), said.get(2), said.get(3), open));
+            });
+            return out;
+        });
+    }
+
+    /** The path of the icon beside these words: the first icon on the label itself (a chip's graphic) or in the nearest rows round it. */
+    public String iconBeside(String words) throws Exception {
+        return FollowBench.fx(() -> {
+            String[] at = {null};
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (at[0] != null || !(n instanceof Labeled l) || !words.equals(l.getText()) || !PagePictures.shown(n)) return;
+                Node up = l;
+                for (int i = 0; i < 4 && up != null && at[0] == null; i++, up = up.getParent()) {
+                    String[] found = {null};
+                    FrameBench.walk(up, m -> {
+                        if (found[0] == null && m instanceof javafx.scene.shape.SVGPath path && PagePictures.shown(m)) found[0] = path.getContent();
+                    });
+                    at[0] = found[0];
+                }
+            });
+            return at[0];
         });
     }
 
