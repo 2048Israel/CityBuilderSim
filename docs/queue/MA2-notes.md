@@ -53,6 +53,9 @@ sentence, PHB1, MTW1, PLT1 standing, and KFS1's row dropped.
     month 47, where the trace's first 1.3e-9 stood, and is compared
     through month 46 (worst 6.9e-11).
   - MonetaryCheck shows MTW1's line only. The check gives exit 3.
+- Main 0.9.277 (UXE1, the interface only) is merged (05d87510f). MA2
+  lengthens one help paragraph on the Policy screen (the stance's
+  sentence), so UXE1's new DrawnEdgeCheck ran on the laptop: all OK.
 
 ## The question: why the prototype lets fabricated steel go
 
