@@ -2109,6 +2109,118 @@ public final class KeptBench {
         fold(ui.servicesScreen.detailsOpen, key, open);
     }
 
+    /* ----- UX20 (H-K1): Services' tabs, the parts of a page, its folds' toggles and After school's switch ----- */
+
+    /** The page every system's books sheet is (Services' "Books"), a page no tab lists: the door "The books, wide" opens it. */
+    public static String servicesBooks() {
+        return ServicesScreen.BOOKS;
+    }
+
+    /**
+     * One of Services' four system tabs as the page drew it: its chip, its name, its worst figure and its dot, with what the model says the
+     * figure and the dot are now (ServicesScreen.areaWorstFigure() over CityNeeds.measure(): the row CityNeeds.figure() writes, and that row's verdict).
+     */
+    public record Tab(String area, Node chip, Label name, Label figure, Node dot, String words, boolean dotShowsLevel) { }
+
+    /** The tabs of the strip the page has drawn, one per system in the strip's order; a tab the page does not show is left out. */
+    public List<Tab> servicesTabs() {
+        List<ham.citybuildersim.CityNeeds.Need> all = ham.citybuildersim.CityNeeds.measure(ui.game, SummaryScreen.WORDS);
+        List<Tab> out = new ArrayList<>();
+        for (ServicesScreen.ServiceArea a : ServicesScreen.serviceAreas()) {
+            Tab[] found = {null};
+            each(column, n -> {
+                if (found[0] != null || !(n instanceof Label name) || !a.name().equals(name.getText())) return;
+                // The tab's top row is [icon, name, dot], over the figure in a two-row column inside the chip.
+                if (!(name.getParent() instanceof HBox top) || top.getChildren().size() < 3 || !(top.getParent() instanceof VBox stack)
+                        || stack.getChildren().size() != 2 || stack.getChildren().get(0) != top
+                        || !(stack.getChildren().get(1) instanceof Label figure) || stack.getParent() == null) return;
+                Node dot = top.getChildren().get(2);
+                ServicesScreen.Worst worst = ServicesScreen.areaWorstFigure(a.name(), all);
+                boolean level = dot.getStyle() != null && dot.getStyle().contains("-fx-background-color: " + BuildScreen.verdict(worst.level()));
+                found[0] = new Tab(a.name(), stack.getParent(), name, figure, dot, worst.words(), level);
+            });
+            if (found[0] != null) out.add(found[0]);
+        }
+        return out;
+    }
+
+    /** The scroller of the Services page as drawn (the outermost one in the page), or null when there is none. */
+    public ScrollPane servicesScroller() {
+        ScrollPane[] found = {null};
+        each(column, n -> {
+            if (found[0] == null && n instanceof ScrollPane sp) found[0] = sp;
+        });
+        return found[0];
+    }
+
+    /**
+     * The page's parts by name, in the page's order: each child of the page's box (what the scroller holds, under its padding), named by its
+     * class and the first words on it with no figure in them (a group's title, a card's caption), a second of one name "#2". A part
+     * with no such words (a row of figures) is named by the titled part it follows, so a row that comes and goes does not rename the
+     * ones after it. A part the page does not hold is absent, so a part that went missing is a part the harness did not find.
+     */
+    public java.util.Map<String, Node> servicesParts() {
+        java.util.Map<String, Node> out = new java.util.LinkedHashMap<>();
+        ScrollPane sc = servicesScroller();
+        if (sc == null || !(sc.getContent() instanceof javafx.scene.Parent content) || content.getChildrenUnmodifiable().isEmpty()
+                || !(content.getChildrenUnmodifiable().get(0) instanceof Pane page)) return out;
+        java.util.Map<String, Integer> seen = new java.util.HashMap<>();
+        String after = "the top";
+        for (Node part : page.getChildren()) {
+            String[] title = {""};
+            each(part, n -> {
+                if (title[0].isEmpty() && n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()
+                        && l.getText().chars().noneMatch(c -> Character.isDigit(c) || c == '%')) title[0] = l.getText();
+            });
+            String name = part.getClass().getSimpleName() + ": " + (title[0].isEmpty() ? "(after " + after + ")" : title[0]);
+            if (!title[0].isEmpty()) after = name;
+            int k = seen.merge(name, 1, Integer::sum);
+            out.put(k == 1 ? name : name + " #" + k, part);
+        }
+        return out;
+    }
+
+    /** Every fold's toggle on the page (the line a click opens or closes), in the page's order. */
+    public List<Labeled> foldToggles() {
+        List<Labeled> out = new ArrayList<>();
+        each(column, n -> {
+            if (n instanceof Labeled l && l.getText() != null && (l.getText().startsWith("details ▸") || l.getText().startsWith("details ▾"))) out.add(l);
+        });
+        return out;
+    }
+
+    /** Whether a fold's toggle says it is open. */
+    public static boolean foldOpen(Labeled toggle) {
+        return toggle.getText().startsWith("details ▾");
+    }
+
+    /** The two chips of After school's switch of the adult's working life (Young adults, Established adults), as the page draws them. */
+    public List<javafx.scene.control.Button> afterSchoolSwitch() {
+        return chips(ham.citybuildersim.AdultStage.YOUNG.getLabel(), ham.citybuildersim.AdultStage.ESTABLISHED.getLabel());
+    }
+
+    /** After school's switch put on a stage as a click on its chip would (the screen's field; the next draw shows it). */
+    public void afterSchoolStage(ham.citybuildersim.AdultStage stage) {
+        try {
+            java.lang.reflect.Field f = ServicesScreen.class.getDeclaredField("schoolingStage");
+            f.setAccessible(true);
+            f.set(ui.servicesScreen, stage);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("After school's stage field: " + e);
+        }
+    }
+
+    /** The stage After school's switch is on, as the screen holds it. */
+    public ham.citybuildersim.AdultStage afterSchoolStage() {
+        try {
+            java.lang.reflect.Field f = ServicesScreen.class.getDeclaredField("schoolingStage");
+            f.setAccessible(true);
+            return (ham.citybuildersim.AdultStage) f.get(ui.servicesScreen);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("After school's stage field: " + e);
+        }
+    }
+
     /** The land office's side (0 north to 3 west) picked, as its chip or the map would: no place on it yet. */
     public void landSide(int side) {
         ui.landScreen.side = side;

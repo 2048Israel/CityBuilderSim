@@ -1974,7 +1974,8 @@ final class ServicesScreen {
         Kept.set(runs.getChildren(), List.of(textRun(w.buys(), 14, w.warns() ? w.tone() : Palette.TEXT_HEAD, true),
                 textRun(w.buysWords() + "  ", Palette.SIZE_BODY, Palette.TEXT_LABEL, false),
                 textRun("(" + w.range() + ")", Palette.SIZE_LABEL, Palette.TEXT_MUTED, false)));
-        return PanelPieces.ringRow(ring, w.icon(), Palette.PEOPLE, w.name(), w.info(), short_ ? buildFor(w.measure()) : null,
+        // The Build door is a node of its own scope: a care that is short one month and met the next must not hand its pill's nodes to the name row (the kept page showed a row in a pill's frame).
+        return PanelPieces.ringRow(ring, w.icon(), Palette.PEOPLE, w.name(), w.info(), short_ ? Kept.scope("build", () -> buildFor(w.measure())) : null,
                 () -> open("Health", w.page()), w.name() + ": click for its page.", runs, PanelPieces.note(w.caption(), Palette.TEXT_LABEL));
     }
 
@@ -2207,7 +2208,7 @@ final class ServicesScreen {
             VBox rows = Kept.column(10, groundRow("Burial plots",
                     supplyBar(0, plots, used, w.warns() ? w.tone() : Palette.PEOPLE, null, null, people(used) + " plots used of " + people(plots), cardWide(), 8),
                     people(plots), people(Healthcare.plotsRemaining(plots, used)) + " free · " + flowText(service.getBurials()) + " buried a month · "
-                            + pct(service.getPlotUtilisation()) + " full", w.warns() ? buildFor(w.measure()) : null));
+                            + pct(service.getPlotUtilisation()) + " full", w.warns() ? Kept.scope("build", () -> buildFor(w.measure())) : null));
             rows.getChildren().add(Kept.scope(none ? "no crematoria" : "crematoria", () -> none
                     ? PanelPieces.note("No crematorium is staffed, and nobody was cremated this month.", Palette.TEXT_LABEL)
                     : groundRow("Crematoria", supplyBar(0, ovens, service.getCremations(), Palette.PEOPLE, null, null,
@@ -4030,7 +4031,7 @@ final class ServicesScreen {
         if (noPrison()) {
             boolean door = crime.getNotHeld() >= .5;
             page.getChildren().add(Kept.scope("nothing", () -> card(PanelPieces.sentence(noPrisonWords(), Palette.TEXT_LABEL),
-                    door ? buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS)) : null)));
+                    door ? Kept.scope("build", () -> buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS))) : null)));
             return;
         }
         double built = bm.getSafetyCapacity(SafetyType.PRISON), w = narrow() ? PanelPieces.CARD_WIDE : 0;
