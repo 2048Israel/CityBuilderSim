@@ -36,8 +36,10 @@ import static ham.citybuildersim.ui.Pieces.chipStrip;
 import static ham.citybuildersim.ui.Pieces.divergingBars;
 import static ham.citybuildersim.ui.Pieces.door;
 
+import static ham.citybuildersim.ui.Pieces.fitCell;
 import static ham.citybuildersim.ui.Pieces.gridCell;
 import static ham.citybuildersim.ui.Pieces.gridHead;
+import static ham.citybuildersim.ui.Pieces.infoButton;
 import static ham.citybuildersim.ui.Pieces.mirrorRows;
 import static ham.citybuildersim.ui.Pieces.rightAfterFirst;
 import static ham.citybuildersim.ui.Pieces.sectionHead;
@@ -200,7 +202,7 @@ final class PartnersPage {
                 : new double[] {26, 170, 84, 84, 58, 78, 62, 150, 84};
         javafx.geometry.HPos[] align = rightAfterFirst(widths.length);
         align[1] = javafx.geometry.HPos.LEFT;
-        GridPane table = Pieces.grid(widths, align);
+        GridPane table = Pieces.fittedGrid(widths, align);
         table.setHgap(10);
         table.setVgap(5);
         List<String> head = new ArrayList<>(List.of("", "nation", "we sold it", "we bought", "its money", Money.ours() + " a unit", "policy rate", "the haul, out · in",
@@ -217,19 +219,19 @@ final class PartnersPage {
             // new one in the ranking) leave alone; and by whether the land columns are there, since a row's cells are of that many.
             Kept.scope("nation:" + r.nation() + (land ? "/land" : ""), () -> {
                 int col = 0;
-                table.add(gridCell(String.valueOf(r.rank()), Palette.TEXT_MUTED, Palette.SIZE_LABEL, true), col++, line);
+                table.add(fitCell(String.valueOf(r.rank()), Palette.TEXT_MUTED, Palette.SIZE_LABEL, true), col++, line);
                 table.add(nationLink(r.name(), r.nation()), col++, line);
-                table.add(gridCell(r.sold() > 0 ? trade.d(r.sold()) : "–", r.sold() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_MUTED, Palette.SIZE_LABEL, true), col++, line);
-                table.add(gridCell(r.bought() > 0 ? trade.d(r.bought()) : "–", r.bought() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_MUTED, Palette.SIZE_LABEL, true), col++, line);
-                table.add(gridCell(r.mark().isEmpty() ? "–" : r.mark(), Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
-                table.add(gridCell(Double.isFinite(r.dollarsPerUnit()) ? Money.write(fxRate(r.dollarsPerUnit())) : "–", Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
-                table.add(gridCell(Double.isFinite(r.policyRate()) ? ratePct(r.policyRate()) : "·", Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
-                table.add(gridCell(tonnes(r.tonnesOut()) + " · " + tonnes(r.tonnesIn()), Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
-                table.add(gridCell(Double.isFinite(r.distanceKm()) ? String.format("%,.0f km", r.distanceKm()) : "–", Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
+                table.add(fitCell(r.sold() > 0 ? trade.d(r.sold()) : "–", r.sold() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_MUTED, Palette.SIZE_LABEL, true), col++, line);
+                table.add(fitCell(r.bought() > 0 ? trade.d(r.bought()) : "–", r.bought() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_MUTED, Palette.SIZE_LABEL, true), col++, line);
+                table.add(fitCell(r.mark().isEmpty() ? "–" : r.mark(), Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
+                table.add(fitCell(Double.isFinite(r.dollarsPerUnit()) ? Money.write(fxRate(r.dollarsPerUnit())) : "–", Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
+                table.add(fitCell(Double.isFinite(r.policyRate()) ? ratePct(r.policyRate()) : "·", Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
+                table.add(fitCell(tonnes(r.tonnesOut()) + " · " + tonnes(r.tonnesIn()), Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
+                table.add(fitCell(Double.isFinite(r.distanceKm()) ? String.format("%,.0f km", r.distanceKm()) : "–", Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
                 if (land) {
-                    table.add(gridCell(Double.isFinite(r.landFactor()) ? String.format("%.2f×", r.landFactor()) + markWords(r.landMark()) : "–",
+                    table.add(fitCell(Double.isFinite(r.landFactor()) ? String.format("%.2f×", r.landFactor()) + markWords(r.landMark()) : "–",
                             Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
-                    table.add(gridCell(r.landKm2() > 0 ? String.format("%.2f km² · ", r.landKm2()) + NationsMap.usd(r.landUsd()) : "–",
+                    table.add(fitCell(r.landKm2() > 0 ? String.format("%.2f km² · ", r.landKm2()) + NationsMap.usd(r.landUsd()) : "–",
                             r.landKm2() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_MUTED, Palette.SIZE_LABEL, true), col++, line);
                 }
             });
@@ -754,86 +756,121 @@ final class PartnersPage {
     }
 
     /* =====================================================================
-       THE OVERVIEW'S STRIP
+       OUR PARTNERS, DOCKED (UX22, mockup 14; the Overview's strip of five door cards until then)
+
+       The month's five biggest partners, a flag each and what was sold it and bought from it, with where the next kilo of the good
+       the city sold most would go. Beside the panel (TradeScreen docks it, PageDock) or a card of the wide Overview's own column.
+       WHY. The strip took a row of the Overview, in the panel five lines under the goods; docked, the partners stay in sight beside
+       the figures they explain. A figure is a label that is never cut: the column it stands in is as wide as it, and the name beside
+       it wraps instead.
        ===================================================================== */
 
     static final String STRIP_INFO = "The five nations the city traded most with in the month last counted, sold and bought together. Tap one "
             + "for its page, or the door for all of them.";
 
-    /** OUR PARTNERS THIS MONTH: the top five of the month's table as small door cards, and a door to the page; null where there is no table or no partner. */
-    Node strip() {
+    /** Whether the month's table has a partner to show. */
+    boolean dockShows() {
+        PartnersView.Table table = PartnersView.table(game(), PartnersView.Span.MONTH);
+        return table != null && !table.rows().isEmpty();
+    }
+
+    /**
+     * OUR PARTNERS THIS MONTH as a docked card (`docked`) or a card of the wide page's column: the top five of the month's table, each a
+     * flag (the page's own), its name and how far it is and what its money is, and the two figures at the right; under them where the
+     * next kilo of the good sold most would go. Null where there is no partner.
+     */
+    VBox dockCard(boolean docked) {
         PartnersView.Table table = PartnersView.table(game(), PartnersView.Span.MONTH);
         if (table == null || table.rows().isEmpty()) return null;
-        if (ui.narrowNow()) return stripRows(table);
-        List<Node> cards = new ArrayList<>();
-        for (PartnersView.Row r : table.rows().subList(0, Math.min(5, table.rows().size()))) {
-            // Kept (KP6): a card a nation, a scope keyed by it, which the nations that come into the five and leave it leave alone.
-            cards.add(Kept.scope("partner:" + r.nation(), () -> {
-                Label name = Kept.label(r.name());
-                name.setStyle(Palette.strong(Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD));
-                name.setMinWidth(0);
-                return doorCard(() -> open(r.nation()), name,
-                        muted("sold " + (r.sold() > 0 ? trade.d(r.sold()) : "–") + " · bought " + (r.bought() > 0 ? trade.d(r.bought()) : "–")),
-                        muted("its money " + (r.mark().isEmpty() ? "–" : r.mark())
-                                + (Double.isFinite(r.dollarsPerUnit()) ? " · 1 = " + Money.write(fxRate(r.dollarsPerUnit())) : "")));
-            }));
-        }
-        VBox box = Kept.column(Palette.GAP, sectionHead("OUR PARTNERS THIS MONTH", STRIP_INFO,
-                door("All the partners", Palette.ACCENT, () -> trade.open(TradeScreen.PARTNERS))), row(cards.toArray(new Node[0])));
-        return box;
-    }
-
-    /** The width of the sold and the bought columns of the panel's partner rows. */
-    private static final double FIGURE_COLUMN = 84;
-
-    /** OUR PARTNERS THIS MONTH in the panel (UX12): one card of five rows, the nation's name a door, what was sold it and bought from it; its money is the nation's page's. */
-    private Node stripRows(PartnersView.Table table) {
-        VBox rows = Kept.column(2, Kept.scope("heads", () -> partnerLine(null, "sold", "bought", null, null)));
+        List<Node> body = new ArrayList<>();
         for (PartnersView.Row r : table.rows().subList(0, Math.min(5, table.rows().size()))) {
             // Kept (KP6): a row a nation, a scope keyed by it, which the nations that come into the five and leave it leave alone.
-            rows.getChildren().add(Kept.scope("partner:" + r.nation(), () -> partnerLine(r.name(), r.sold() > 0 ? trade.d(r.sold()) : "–",
-                    r.bought() > 0 ? trade.d(r.bought()) : "–", () -> open(r.nation()),
-                    "its money " + (r.mark().isEmpty() ? "–" : r.mark())
-                            + (Double.isFinite(r.dollarsPerUnit()) ? " · 1 = " + Money.write(fxRate(r.dollarsPerUnit())) : ""))));
+            body.add(Kept.scope("partner:" + r.nation(), () -> dockRow(r)));
         }
-        return Kept.column(Palette.GAP, sectionHead("OUR PARTNERS THIS MONTH", STRIP_INFO,
-                door("All the partners", Palette.ACCENT, () -> trade.open(TradeScreen.PARTNERS))), card(rows));
+        String next = nextKilo();
+        if (next != null) body.add(Kept.scope("next", () -> {
+            Label l = Kept.label(next);
+            l.setWrapText(true);
+            l.setMinWidth(0);
+            l.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_LABEL) + " -fx-padding: 6 0 0 0; -fx-border-color: " + Palette.EDGE + "; -fx-border-width: 1 0 0 0;");
+            return l;
+        }));
+        Node door = Kept.scope("all", () -> door("All the partners", Palette.ACCENT, () -> trade.open(TradeScreen.PARTNERS)));
+        body.add(door);
+        return PanelPieces.dockCard(Icons.FLAG, Palette.BUSINESS, "OUR PARTNERS THIS MONTH", Kept.scope("info", () -> infoButton(STRIP_INFO, true)), docked,
+                body.toArray(new Node[0]));
     }
 
-    /** A partner's row: its name (a door when `go` is not null), then the two figures in columns of their own; the head row has the words and no door. */
-    private static HBox partnerLine(String name, String sold, String bought, Runnable go, String tip) {
-        Label n = Kept.label(name == null ? "" : name);
-        n.setStyle(name == null ? Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED) : Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
-        n.setMinWidth(0);
-        n.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(n, Priority.ALWAYS);
-        HBox row = Kept.row(Palette.GAP, n, column(sold, name == null), column(bought, name == null));
-        row.setAlignment(Pos.CENTER_LEFT);
-        String rest = "-fx-padding: 4 6 4 6; -fx-background-radius: 4;";
-        if (go == null) {
-            row.setStyle(rest);
-            Kept.give(row.cursorProperty(), null);
-            Kept.give(row.onMouseClickedProperty(), null);
-            return row;
-        }
-        String over = rest + " -fx-background-color: " + Palette.CONTROL + ";";
-        row.setStyle(row.isHover() ? over : rest);
+    /** One partner of the card: its flag, its name (a door to its page) over how far and its money, and what was sold it over what was bought from it. */
+    private Node dockRow(PartnersView.Row r) {
+        Label name = Kept.label(r.name());
+        name.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
+        name.setWrapText(true);
+        name.setMinWidth(0);
+        String far = Double.isFinite(r.distanceKm()) ? String.format("%,.0f km", r.distanceKm()) + " · " : "";
+        Label small = Kept.label(far + "its money " + (r.mark().isEmpty() ? "–" : r.mark())
+                + (Double.isFinite(r.dollarsPerUnit()) ? " · 1 = " + Money.write(fxRate(r.dollarsPerUnit())) : ""));
+        small.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        small.setWrapText(true);
+        small.setMinWidth(0);
+        VBox who = Kept.column(1, name, small);
+        who.setMinWidth(0);
+        HBox.setHgrow(who, Priority.ALWAYS);
+        VBox money = Kept.column(1);
+        if (r.sold() > 0) money.getChildren().add(Kept.scope("sold", () -> figureLine("sold " + trade.d(r.sold()), Palette.GOOD)));
+        if (r.bought() > 0) money.getChildren().add(Kept.scope("bought", () -> figureLine("bought " + trade.d(r.bought()), Palette.TEXT_HEAD)));
+        money.setAlignment(Pos.TOP_RIGHT);
+        money.setMinWidth(Region.USE_PREF_SIZE);
+        HBox row = Kept.row(Palette.GAP, Pieces.icon(Icons.FLAG, Palette.BUSINESS, 16), who, money);
+        row.setAlignment(Pos.TOP_LEFT);
         Kept.give(row.cursorProperty(), javafx.scene.Cursor.HAND);
-        Kept.give(row.onMouseEnteredProperty(), e -> row.setStyle(over));
-        Kept.give(row.onMouseExitedProperty(), e -> row.setStyle(rest));
-        Kept.give(row.onMouseClickedProperty(), e -> go.run());
-        Kept.tip(row, tip, 300);
+        Kept.give(row.onMouseClickedProperty(), e -> open(r.nation()));
         return row;
     }
 
-    private static Label column(String words, boolean head) {
+    /** A figure of a partner's row: never cut, never wrapped. */
+    private static Label figureLine(String words, String tone) {
         Label l = Kept.label(words);
-        l.setStyle(head ? Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED) : Palette.figure(Palette.SIZE_BODY, Palette.TEXT_BODY));
-        l.setMinWidth(FIGURE_COLUMN);
-        l.setPrefWidth(FIGURE_COLUMN);
-        l.setMaxWidth(FIGURE_COLUMN);
+        l.setStyle(Palette.figure(Palette.SIZE_LABEL + 1, tone));
+        l.setMinWidth(Region.USE_PREF_SIZE);
         l.setAlignment(Pos.CENTER_RIGHT);
         return l;
+    }
+
+    /**
+     * Where the next kilo of the good the city sold most would go: who takes it now and who joins next as it sells more, from the
+     * good's board (PartnersView.good: its curve of buyers). Null where nothing was sold abroad.
+     */
+    private String nextKilo() {
+        PartnersView.Goods goods = PartnersView.goods(game());
+        if (goods.sold().isEmpty()) return null;
+        Good g = goods.sold().get(0);
+        PartnersView.GoodBoard board = PartnersView.good(game(), g);
+        if (board == null || !(board.exportUnits() > 0) || board.curve().sinks().isEmpty()) return null;
+        Nations nations = game().getNations();
+        WorldMarket.Curve curve = board.curve();
+        double x = board.exportUnits();
+        List<PartnersView.Part> taking = PartnersView.buyers(curve, x);
+        if (taking.isEmpty()) return null;
+        List<String> takers = new ArrayList<>();
+        for (PartnersView.Part p : taking.subList(0, Math.min(3, taking.size()))) takers.add(nations.name(p.nation()));
+        String nets = trade.unitD(board.inCityMoney(curve.levelAt(x).level()));
+        StringBuilder s = new StringBuilder(g.label()).append(taking.size() == 1 ? " goes all to " : " goes to ").append(listed(takers, ", ", " and "))
+                .append(taking.size() > 3 ? " and " + (taking.size() - 3) + " more" : "").append(", at ").append(nets).append(" a ").append(g.unit()).append('.');
+        List<WorldMarket.Curve.Sink> after = curve.nextBuyers(x, 3);
+        if (!after.isEmpty()) {
+            List<String> names = new ArrayList<>();
+            for (WorldMarket.Curve.Sink sink : after) names.add(nations.name(sink.buyer()));
+            s.append(" Next to buy: ").append(names.size() == 1 ? names.get(0) : names.get(0) + ", then " + listed(names.subList(1, names.size()), ", ", " and "))
+                    .append(", as we sell more.");
+        }
+        return s.toString();
+    }
+
+    /** "A", "A and B", "A, B and C". */
+    private static String listed(List<String> names, String comma, String and) {
+        if (names.size() == 1) return names.get(0);
+        return String.join(comma, names.subList(0, names.size() - 1)) + and + names.get(names.size() - 1);
     }
 
     /** "to 38 nations" / "from 24 nations" for the five figures' notes, or null where the month's table has none. */

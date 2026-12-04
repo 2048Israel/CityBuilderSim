@@ -66,7 +66,7 @@
 
 **Uses:** [Palette](Palette.md) (733), [Bank](Bank.md) (452), [Kept](Kept.md) (352), [Icons](Icons.md) (97), [PanelPieces](PanelPieces.md) (71), [Formats](Formats.md) (40), [BusinessDebtManager](BusinessDebtManager.md) (29), [SectorStatements](SectorStatements.md) (26), [Equity](Equity.md) (26), [Exchange](Exchange.md) (25), [TimeChart](TimeChart.md) (20), [SectorScreen](SectorScreen.md) (16), [Danger](Danger.md) (14), [Ladder](Ladder.md) (14), [HistorySave](HistorySave.md) (13), [CityCalendar](CityCalendar.md) (12), [StatementView](StatementView.md) (11), [Sectors](Sectors.md) (11), [Pieces](Pieces.md) (10), [CityNeeds](CityNeeds.md) (10), [Game](Game.md) (9), [Sankey](Sankey.md) (8), [CentralBankScreen](CentralBankScreen.md) (7), [SankeyPane](SankeyPane.md) (7), [BuildScreen](BuildScreen.md) (7), [Mortgage](Mortgage.md) (7), [ChartModel](ChartModel.md) (6), [TreasuryFund](TreasuryFund.md) (6), [UserInterface](UserInterface.md) (5), [OrderBook](OrderBook.md) (5)... and 27 more
 
-**Used by (11):** [BankPanel](BankPanel.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [ResearchScreen](ResearchScreen.md), [SectorScreen](SectorScreen.md), [SheetTable](SheetTable.md), [UserInterface](UserInterface.md)
+**Used by (12):** [BankPanel](BankPanel.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [ResearchScreen](ResearchScreen.md), [SectorScreen](SectorScreen.md), [SheetTable](SheetTable.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

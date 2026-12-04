@@ -16,7 +16,7 @@
 > today's figures. Off by default, a new city's and an older save's (a save with no "vaultFloor" key), so the
 > month runs as it did before UX22.
 
-**Used by (3):** [Game](Game.md), [SaveFileCheck](SaveFileCheck.md), [VaultMoneysCheck](VaultMoneysCheck.md)
+**Used by (6):** [Game](Game.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [SaveFileCheck](SaveFileCheck.md), [TradeScreen](TradeScreen.md), [VaultMoneysCheck](VaultMoneysCheck.md)
 
 ## Constants
 

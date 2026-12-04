@@ -8246,7 +8246,7 @@ public class KeptCheck {
         for (String p : names) {
             // (The Partners table ranks the nations by what they traded: a month that moves one into or out of it makes its row, and with a few
             // partners left that is much of the page; its share is printed, and not asserted.)
-            boolean ranked = p.equals(names.get(3));
+            boolean ranked = p.equals(names.get(2));
             List<String> keys = new ArrayList<>(KeptBench.tradeFolds(p));
             if (panel) keys.retainAll(TRADE_FOLDS_IN_PANEL);
             if (panel && keys.isEmpty()) continue;
@@ -8364,8 +8364,8 @@ public class KeptCheck {
             }
             pageReshapedCaused(g, bench, tab, 74, pick);
             pageReshapedCaused(g, bench, tab, 74, tradeFoldWalk(names, true));
-            pageReshapedCaused(g, bench, tab, 74, tradeToggles(names.get(1), names.get(2), true));
-            List<Choice> table = tradeTable(names.get(3), partners, goods, true);
+            pageReshapedCaused(g, bench, tab, 74, tradeToggles(names.get(0), names.get(1), true));
+            List<Choice> table = tradeTable(names.get(2), partners, goods, true);
             if (!partners.isEmpty()) {
                 table.add(choice("nation " + partners.get(0) + "'s page again", tradeNationOn(partners.get(0))));
                 table.add(choice("...wide", b -> { b.narrow(false); return null; }));
@@ -8373,7 +8373,7 @@ public class KeptCheck {
                 table.add(choice("back to the table", tradeNationOn(0)));
             }
             pageReshapedCaused(g, bench, tab, 74, asActing(table));
-            pageReshapedCaused(g, bench, tab, 74, tradeVault(g, names.get(5)));
+            pageReshapedCaused(g, bench, tab, 74, tradeVault(g, names.get(3)));
 
             List<KeptBench.Page> bank = new ArrayList<>(List.of(fx(() -> bench.bank("the Bank's Overview in the panel", null, null, false))));
             for (String p : KeptBench.bankPages()) bank.add(fx(() -> bench.bank("the Bank's " + p + " page in the panel", "pages", p, false)));
@@ -8418,9 +8418,9 @@ public class KeptCheck {
             return null;
         });
         List<String> names = KeptBench.tradePages();
-        check("the tab has its six pages (" + names.size() + ")", names.size() == 6);
-        final String overviewName = names.get(0), monthName = names.get(1), goodsName = names.get(2), partnersName = names.get(3),
-                currencyName = names.get(4), reservesName = names.get(5);
+        check("the tab has its four pages (UX22; six until then) (" + names.size() + ")", names.size() == 4);
+        final String overviewName = names.get(0), monthName = names.get(0), goodsName = names.get(1), partnersName = names.get(2),
+                currencyName = names.get(3), reservesName = names.get(3);
         List<Integer> partners = fx(() -> bench.tradePartners(3));
         List<Good> goods = fx(bench::tradeGoods);
         ForeignAccounts.Mix mix = g.getForeignAccounts().getReserveMix();
@@ -9270,8 +9270,8 @@ public class KeptCheck {
         for (double speed : ladder) if (speed <= top) countingRungs++;
         System.out.printf("  the ladder has %d rungs, %d of them at or under COUNT_UP_TOP (%.0fx)%n", ladder.length, countingRungs, top);
         List<String> names = KeptBench.tradePages();
-        String[][] views = {{names.get(0), "bars", "the Overview's SOLD and BOUGHT counts and its bars' growth"},
-                {names.get(2), "bars", "What we trade's counts and its bars' growth"}, {names.get(1), "", "the Month page's SOLD and BOUGHT counts"}};
+        // UX22: the strip that stood over every page is the Overview's four figures, so SOLD and BOUGHT count on the Overview alone; What we trade's counts and the Month page's went with it.
+        String[][] views = {{names.get(0), "bars", "the Overview's SOLD and BOUGHT counts and its bars' growth"}};
         for (String[] view : views) {
             StringBuilder wrong = new StringBuilder();
             fx(() -> {
@@ -9343,10 +9343,10 @@ public class KeptCheck {
         int slow = 0;
         while (ladder[slow] > top) slow++;
         final int slowRung = slow;
-        String unchanged = fx(() -> tradeRung(g, bench, names.get(1), false, slowRung, false, true, false));
+        String unchanged = fx(() -> tradeRung(g, bench, names.get(0), false, slowRung, false, true, false));
         if (unchanged != null) System.out.println("  unchanged Month figures: " + unchanged);
         check("equal SOLD and BOUGHT saved-month words start no count at a slow clock", unchanged == null);
-        unchanged = fx(() -> tradeRung(g, bench, names.get(1), false, ladder.length - 1, true, true, false));
+        unchanged = fx(() -> tradeRung(g, bench, names.get(0), false, ladder.length - 1, true, true, false));
         if (unchanged != null) System.out.println("  unchanged Month figures, paused: " + unchanged);
         check("equal SOLD and BOUGHT saved-month words start no count at a paused clock", unchanged == null);
 
@@ -9413,7 +9413,7 @@ public class KeptCheck {
         KeptBench.Page govOverview = fx(bench::government);
         KeptBench.Page govRevenue = fx(() -> bench.government("the Government Revenue page", "Revenue"));
         KeptBench.Page tradeOverview = fx(bench::trade);
-        KeptBench.Page tradeGoods = fx(() -> bench.trade("the Trade tab's " + trade.get(2) + " page", trade.get(2)));
+        KeptBench.Page tradeGoods = fx(() -> bench.trade("the Trade tab's " + trade.get(1) + " page", trade.get(1)));
         KeptBench.Page hub = fx(bench::policy);
         KeptBench.Page profit = fx(() -> bench.policy("Policy, Taxes' Profit page", "Taxes", "Profit"));
         KeptBench.Page schools = fx(() -> bench.policy("Policy, Promises' Schools page", "Promises", "Schools"));
@@ -9421,7 +9421,7 @@ public class KeptCheck {
         hoverKP6(g, bench, found, "the Government Overview", govOverview, none, "door", "limitCell", "ringKeyRow", "bridgeRow");
         hoverKP6(g, bench, found, "the Government Revenue page", govRevenue, none, "rankRow");
         hoverKP6(g, bench, found, "the Trade Overview", tradeOverview, none, "doorCard", "mirrorGround", "limitCell");
-        hoverKP6(g, bench, found, "the Trade tab's " + trade.get(2) + " page", tradeGoods, none, "mirrorGround");
+        hoverKP6(g, bench, found, "the Trade tab's " + trade.get(1) + " page", tradeGoods, none, "mirrorGround");
         hoverKP6(g, bench, found, "the Policy hub", hub, none, "doorCard", "limitCell");
         hoverKP6(g, bench, found, "Policy's Taxes › Profit page", profit, none, "policyRow");
         hoverKP6(g, bench, found, "Policy's Promises › Schools page", schools, none, "policyRow");
@@ -9450,11 +9450,11 @@ public class KeptCheck {
         }
         List<String> trade = KeptBench.tradePages();
         for (String p : trade) where.add(new Where("Trade", "the Trade tab's " + p + " page", fx(() -> bench.trade("the Trade tab's " + p + " page", p)), b -> null));
-        where.add(new Where("Trade", "the Trade tab's " + trade.get(1) + " page as the river", fx(() -> bench.trade("the river", trade.get(1))),
+        where.add(new Where("Trade", "the Trade tab's " + trade.get(0) + " page as the river", fx(() -> bench.trade("the river", trade.get(0))),
                 b -> { b.tradeRiver(true); return null; }));
-        where.add(new Where("Trade", "the Trade tab's " + trade.get(2) + " page by business", fx(() -> bench.trade("by business", trade.get(2))),
+        where.add(new Where("Trade", "the Trade tab's " + trade.get(1) + " page by business", fx(() -> bench.trade("by business", trade.get(1))),
                 b -> { b.tradeByBusiness(true); return null; }));
-        where.add(new Where("Trade", "the Trade tab's " + trade.get(3) + " page", fx(() -> bench.trade("the Partners table of the year", trade.get(3))),
+        where.add(new Where("Trade", "the Trade tab's " + trade.get(2) + " page", fx(() -> bench.trade("the Partners table of the year", trade.get(2))),
                 b -> { b.tradeSpan(true); return null; }));
         where.add(new Where("Policy", "the Policy hub", fx(bench::policy), b -> null));
         for (String[] ap : new String[][] {{"Taxes", "Profit"}, {"Money", "The policy rate"}, {"Promises", "Schools"}, {"Zoning", "The ground"}}) {

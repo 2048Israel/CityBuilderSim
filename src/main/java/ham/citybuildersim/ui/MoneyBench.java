@@ -71,13 +71,14 @@ public final class MoneyBench {
     /** ...and what a page of Trade is with a choice made on it: the river, by business, every line of a table, the year, an ask, a sale, a nation nothing was traded with. */
     public List<String> states() {
         List<String> out = new ArrayList<>(pages());
-        out.add("trade/" + TradeScreen.MONTH + "/river");
+        out.add("trade/" + TradeScreen.OVERVIEW + "/river");
         out.add("trade/" + TradeScreen.GOODS + "/business");
         out.add("trade/" + TradeScreen.GOODS + "/all");
         out.add("trade/" + TradeScreen.PARTNERS + "/year");
         out.add("trade/" + TradeScreen.PARTNERS + "/all");
-        out.add("trade/" + TradeScreen.RESERVES + "/ask");
-        out.add("trade/" + TradeScreen.RESERVES + "/sell");
+        out.add("trade/" + TradeScreen.VAULT + "/ask");
+        out.add("trade/" + TradeScreen.VAULT + "/sell");
+        out.add("trade/" + TradeScreen.VAULT + "/floor");
         out.add("trade/nation/nothing");
         return out;
     }
@@ -109,6 +110,8 @@ public final class MoneyBench {
                         else s.openLines.remove(key);
                     }
                     s.partners.span = "year".equals(state) ? ham.citybuildersim.PartnersView.Span.YEAR : ham.citybuildersim.PartnersView.Span.MONTH;
+                    s.floorOpen = "floor".equals(state);
+                    if (s.floorOpen) { s.floorMonths = 0; s.floorShare = ham.citybuildersim.VaultFloor.DEFAULT_SHARE; }
                     s.tradeBuying = !"sell".equals(state);
                     s.tradeMoney = null;
                     s.tradeExchange = "ask".equals(state) ? Math.max(0, g.getCash()) / 3 : "sell".equals(state) ? g.getForeignAccounts().sellableReserves() / 3 : 0;
@@ -1004,16 +1007,85 @@ public final class MoneyBench {
         if (!pageChip(buy ? "Buy \u2014 cash into the vault" : "Sell \u2014 the vault into cash")) throw new IllegalStateException("no toggle");
     }
 
-    /** What Trade's five figures say in the panel, as the model has them. */
+    /** What the Overview's four figures say in the panel, as the model has them (UX22; five over every page until then). */
     public List<String[]> tradeFigures() throws Exception {
         return FollowBench.fx(() -> {
             ham.citybuildersim.ForeignAccounts fx = g.getForeignAccounts();
             TradeScreen t = frame.ui.tradeScreen;
             return List.of(new String[] {"SOLD ABROAD", t.d(fx.getExports())}, new String[] {"BOUGHT ABROAD", t.d(fx.tradeImports())},
-                    new String[] {"THE MONTH", t.signedD(fx.balance())}, new String[] {"THE CURRENCY", Money.write(Money.fxRate(fx.getRate()))},
-                    new String[] {"IN THE VAULT", Money.usd(fx.getReservesUsd())});
+                    new String[] {"THE MONTH", t.signedD(fx.balance())}, new String[] {"THE $", Money.write(Money.fxRate(fx.getRate()))});
         });
     }
+
+    /** ...and the vault page's four (UX22): what it holds, what it must pay for, the $, what can leave. */
+    public List<String[]> vaultFigures() throws Exception {
+        return FollowBench.fx(() -> {
+            ham.citybuildersim.ForeignAccounts fx = g.getForeignAccounts();
+            TradeScreen t = frame.ui.tradeScreen;
+            return List.of(new String[] {"THE VAULT", Money.usd(fx.getReservesUsd())}, new String[] {"IMPORTS", t.d(fx.monthlyImports())},
+                    new String[] {"THE $", Money.write(Money.fxRate(fx.getRate()))}, new String[] {"CAN LEAVE", t.d(g.getCapitalFlows().getStock())});
+        });
+    }
+
+    /** A button or chip of the cards docked beside the panel pressed, by the start of its words; false with none. */
+    public boolean pressDocked(String starts) throws Exception { return pressIn(() -> frame.ui.frame.dock.box, starts); }
+
+    /** The verdict as the screen words it: its headline, its tag and its colour ("" for none). */
+    public String[] verdictWords() throws Exception {
+        return FollowBench.fx(() -> {
+            TradeScreen.Verdict v = frame.ui.tradeScreen.verdict(TradeScreen.VAULT.equals(frame.ui.tradeScreen.tradePage));
+            return new String[] {v.head(), v.tag(), v.tone() == null ? "" : v.tone()};
+        });
+    }
+
+    /** The three gauges of Trade's verdict as the screen reads them, cover first: {reading, verdict word, colour} each (UX22). */
+    public List<String[]> gauges() throws Exception {
+        return FollowBench.fx(() -> {
+            TradeScreen t = frame.ui.tradeScreen;
+            List<String[]> out = new ArrayList<>();
+            for (TradeScreen.Gauge x : List.of(t.cover(), t.backing(), t.parity())) {
+                out.add(new String[] {x.reading(), x.chip() == null ? "" : x.chip(), x.chipTone() == null ? "" : x.chipTone()});
+            }
+            return out;
+        });
+    }
+
+    /** Local money as Trade writes it, plain and signed ("$76.0B", "+$76.0B"). */
+    public String tradeD(double thousands) throws Exception { return FollowBench.fx(() -> frame.ui.tradeScreen.d(thousands)); }
+    public String tradeSigned(double thousands) throws Exception { return FollowBench.fx(() -> frame.ui.tradeScreen.signedD(thousands)); }
+
+    /**
+     * A button or chip of the floor under the vault pressed, by the start of its words: on the card docked beside the panel, or on the
+     * card of the wide page's column (the one that holds "Keep the floor"); false with none.
+     */
+    public boolean pressFloor(String starts) throws Exception {
+        boolean[] done = {false};
+        // A chip of the card is a Button (chipStrip) and fires; the buttons that are regions are pressed as a click on them is.
+        act(() -> every(floorCard(), n -> {
+            if (!done[0] && n instanceof Button k && k.getText() != null && k.getText().startsWith(starts)) {
+                done[0] = true;
+                k.fire();
+            }
+        }));
+        return done[0] || pressIn(this::floorCard, starts);
+    }
+
+    /** The card of the floor under the vault: the one docked beside the panel, or the wide page's own (the card that holds "Keep the floor"). */
+    private Node floorCard() {
+        if (frame.ui.frame.dock.showing()) return frame.ui.frame.dock.box;
+        Node[] head = {null};
+        every(frame.ui.frame.sheet, n -> { if (head[0] == null && n instanceof Labeled l && "A FLOOR UNDER THE VAULT".equals(l.getText())) head[0] = l; });
+        for (Node up = head[0]; up != null; up = up.getParent()) {
+            boolean[] has = {false};
+            every(up, n -> { if (n instanceof Labeled l && l.getText() != null && l.getText().startsWith("Keep the floor")) has[0] = true; });
+            if (has[0]) return up;
+        }
+        return frame.ui.frame.sheet;
+    }
+
+    /** Trade's cards and docks, as the vault page and the Overview key them. */
+    public static final String RATE_CARD = TradeScreen.RATE_CARD, FLOOR_DOCK = TradeScreen.FLOOR_DOCK, TRADE_DOCK = TradeScreen.OVERVIEW_DOCK,
+            STATEMENT_CARD = TradeScreen.STATEMENT_CARD, CURRENCY_DIAL = CentralDials.CURRENCY;
 
     /** A nation's figures as the strip has them, {label, figure}, of the map card's rows; and a row to give it. */
     public static List<String[]> nationFigures(List<ham.citybuildersim.NationsMap.Row> rows) {
@@ -1109,8 +1181,8 @@ public final class MoneyBench {
     public static double falling() { return UserInterface.STRIP_DEFLATION_ALARM; }
     public static String hand(boolean rules) { return rules ? CentralDials.RULES : CentralDials.YOURS; }
     public static final String EXCHANGE = TradeScreen.EXCHANGE_CARD, COVER = TradeScreen.COVER, LEAVE = TradeScreen.LEAVE, DEBT = TradeScreen.DEBT,
-            MONTH = "trade/" + TradeScreen.MONTH, GOODS = "trade/" + TradeScreen.GOODS, PARTNERS = "trade/" + TradeScreen.PARTNERS,
-            THE_RATE = "trade/" + TradeScreen.CURRENCY, RESERVES = "trade/" + TradeScreen.RESERVES;
+            MONTH = "trade/" + TradeScreen.OVERVIEW, GOODS = "trade/" + TradeScreen.GOODS, PARTNERS = "trade/" + TradeScreen.PARTNERS,
+            THE_RATE = "trade/" + TradeScreen.VAULT, RESERVES = "trade/" + TradeScreen.VAULT, VAULT = "trade/" + TradeScreen.VAULT;
     public static String you() { return CentralDials.YOU; }
     public static String rule() { return CentralDials.RULE; }
 

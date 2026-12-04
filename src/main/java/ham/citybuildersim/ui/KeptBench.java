@@ -4457,9 +4457,9 @@ public final class KeptBench {
         return out;
     }
 
-    /** Trade's Month page on the river, as Trade's chip and the river's chip would open it: at fit. */
+    /** Trade's Overview with its month card on the river (UX22: The month is the Overview's card), as the card's chip would open it: at fit. */
     public Page tradeRiverPage(String name) {
-        Page p = trade(name, TradeScreen.MONTH);
+        Page p = trade(name, TradeScreen.OVERVIEW);
         Runnable home = p.home;
         return new Page(name, p.screen, p.pool, p.draw, () -> {
             home.run();
@@ -4816,7 +4816,7 @@ public final class KeptBench {
         });
     }
 
-    /** The six pages, in the strip's order. */
+    /** The four pages, in the strip's order (UX22; six until then). */
     public static List<String> tradePages() {
         return List.of(TradeScreen.PAGES);
     }
@@ -4824,11 +4824,10 @@ public final class KeptBench {
     /** The keys of the "details" folds and "more" lines a page of the tab has, outermost first (a fold inside a fold needs the one it is in open). */
     public static List<String> tradeFolds(String page) {
         return switch (page) {
-            case TradeScreen.MONTH    -> List.of("month:ledger");
+            case TradeScreen.OVERVIEW -> List.of("month:ledger");
             case TradeScreen.GOODS    -> List.of("goods:all", "goods:prices", "goods:band", "band:all");
             case TradeScreen.PARTNERS -> List.of("partners:all", "partners:goods");
-            case TradeScreen.CURRENCY -> List.of("currency:rule");
-            case TradeScreen.RESERVES -> List.of("reserves:eight", "reserves:claims");
+            case TradeScreen.VAULT    -> List.of("currency:rule", "reserves:eight", "reserves:claims");
             default                   -> List.of();
         };
     }

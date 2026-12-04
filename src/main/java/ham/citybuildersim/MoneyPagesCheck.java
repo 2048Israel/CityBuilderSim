@@ -154,6 +154,7 @@ public class MoneyPagesCheck {
         if (runs(12)) books();
         if (runs(13)) centralOverviewAndDials();
         if (runs(14)) centralBooks();
+        if (runs(15)) tradeOverviewAndVault();
         if (runs(8)) {
             trade();
             found(MONTHS);
@@ -2143,9 +2144,8 @@ public class MoneyPagesCheck {
 
     /* ===== 8. Trade's figures and its doors ===== */
 
-    /** Where each of the five figures leads. */
-    static final String[][] FIVE = {{"SOLD ABROAD", MoneyBench.GOODS}, {"BOUGHT ABROAD", MoneyBench.GOODS}, {"THE MONTH", MoneyBench.MONTH}, {"THE CURRENCY", MoneyBench.THE_RATE},
-            {"IN THE VAULT", MoneyBench.RESERVES}};
+    /** Where each of the Overview's four figures leads (UX22: five stood over every page until then, THE CURRENCY and IN THE VAULT among them). */
+    static final String[][] FIVE = {{"SOLD ABROAD", MoneyBench.GOODS}, {"BOUGHT ABROAD", MoneyBench.GOODS}, {"THE MONTH", MoneyBench.MONTH}, {"THE $", MoneyBench.VAULT}};
 
     /** What each "Open wide" of the two tabs opens on the wide page: its page, how its line starts, and how the fold's own line starts when it is open ("" where the table is under no fold); # is the count the line starts with. */
     static final String[][] WIDE = {
@@ -2162,12 +2162,12 @@ public class MoneyPagesCheck {
         ForeignAccounts fx = g.getForeignAccounts();
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? ", wide" : ", in the panel";
-            out.println("--- 8. Trade's five figures, and the pages they open" + form + " ---");
+            out.println("--- 8. Trade's four figures, and the pages they open" + form + " ---");
             check("fixture: the month is counted, with something sold and bought", fx.isMonthCounted() && fx.getExports() > 0 && fx.tradeImports() > 0);
             List<String[]> five = b.tradeFigures();
             for (int i = 0; i < FIVE.length; i++) {
                 String[] f = five.get(i);
-                for (String page : new String[] {"trade/Overview", MoneyBench.RESERVES}) {
+                for (String page : new String[] {"trade/Overview"}) {
                     b.open(page);
                     if (wide) b.wide();
                     String says = b.figure(f[0]);
@@ -2180,14 +2180,15 @@ public class MoneyPagesCheck {
             out.println("--- 8. its chips and its partners" + form + " ---");
             b.open("trade/Overview");
             if (wide) b.wide();
-            for (String page : KeptBench.tradePages()) check("the chip \"" + page + "\" opens its page", b.pageChip(page) && ("trade/" + page).equals(b.tradeAt()), b.tradeAt());
+            // UX22: the panel has the Overview's four doors in place of the strip (15 presses them); wide, the strip's four chips are still the pages.
+            if (wide) for (String page : KeptBench.tradePages()) check("the chip \"" + page + "\" opens its page", b.pageChip(page) && ("trade/" + page).equals(b.tradeAt()), b.tradeAt());
             int first = b.partner();
             String named = g.getNations().name(first);
             for (String page : new String[] {"trade/Overview", MoneyBench.PARTNERS}) {
                 for (String back : new String[] {"‹ All partners", "All partners"}) {
                     b.open(page);
                     if (wide) b.wide();
-                    boolean pressed = b.press(named);
+                    boolean pressed = !wide && "trade/Overview".equals(page) ? b.pressDocked(named) : b.press(named);
                     check(named + " on " + page + form + " opens its page", pressed && ("trade/nation:" + first).equals(b.tradeAt()) && b.inPanel() == !wide, b.tradeAt());
                     check("...and \"" + back + "\" the table", b.press(back) && MoneyBench.PARTNERS.equals(b.tradeAt()), b.tradeAt());
                     if (wide) b.panel();
@@ -2195,7 +2196,7 @@ public class MoneyPagesCheck {
             }
             b.open("trade/Overview");
             if (wide) b.wide();
-            check("\"All the partners\" opens the table", b.press("All the partners") && MoneyBench.PARTNERS.equals(b.tradeAt()), b.tradeAt());
+            check("\"All the partners\" opens the table", (wide ? b.press("All the partners") : b.pressDocked("All the partners")) && MoneyBench.PARTNERS.equals(b.tradeAt()), b.tradeAt());
             out.println("--- 8. its gauges and \"Buy reserves\" land on their cards" + form + " ---");
             double held = fx.getReserves();
             change(() -> vault(fx.monthlyImports() * ForeignAccounts.THIN_COVER / 2));
@@ -2315,6 +2316,137 @@ public class MoneyPagesCheck {
         b.open(MoneyBench.RESERVES);
         String owedLine = b.words().stream().filter(w -> w.startsWith("Owed, with none of it in the vault")).findFirst().orElse("");
         check("...and the dollars owed are said once, with no bracket of themselves", owedLine.contains("US$") && repeats(owedLine) == 0, owedLine);
+    }
+
+    /* ===== 15. Trade's overview and the vault and the $ (UX22) ===== */
+
+    /** A button of the floor card pressed where the form has it: docked beside the panel, or in the wide page's column. */
+    static boolean floor(String starts) throws Exception { return b.pressFloor(starts); }
+
+    static void tradeOverviewAndVault() throws Exception {
+        found(MONTHS);
+        ForeignAccounts fx = g.getForeignAccounts();
+        CapitalFlows hot = g.getCapitalFlows();
+        VaultFloor order = g.getVaultFloor();
+        double held = fx.getReserves();
+        int six = VaultFloor.MONTHS_CHOICES[2];
+        double least = VaultFloor.SHARE_CHOICES[0];
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            out.println("--- 15: Trade's overview and the vault and the $ (UX22)" + form + " ---");
+            change(() -> {
+                vault(fx.monthlyImports() * ForeignAccounts.THIN_COVER / 2);
+                g.setVaultFloor(0, VaultFloor.DEFAULT_SHARE);
+            });
+            check("fixture: the town imports, its vault would last under " + ForeignAccounts.THIN_COVER + " months and the treasury has cash (cover "
+                    + String.format("%.2f", fx.importCover()) + ")", fx.monthlyImports() > 0 && fx.importCover() < ForeignAccounts.THIN_COVER && g.getCash() > 0);
+
+            // The verdict: the three gauges, each the model's figure and colour; the card red when two are.
+            b.open("trade/Overview");
+            if (wide) b.wide();
+            List<String[]> gauges = b.gauges();
+            int cover = ForeignAccounts.coverLevel(fx.importCover());
+            check("the cover gauge is red under " + ForeignAccounts.THIN_COVER + " months, as the model's coverLevel reads it" + form,
+                    cover == 2 && MoneyBench.BAD.equals(gauges.get(0)[2]) && b.words().contains(gauges.get(0)[0]), gauges.get(0)[2] + " " + gauges.get(0)[0]);
+            boolean parked = hot.getStock() > 0;
+            double backing = parked ? fx.getReserves() / hot.getStock() : 0;
+            String backTone = !parked ? "" : backing < CapitalFlows.PANIC_BACKING ? MoneyBench.BAD : backing < 1 ? MoneyBench.WARN : MoneyBench.GOOD;
+            check("the backing gauge is " + (parked ? "the colour of " + String.format("%.0f%%", backing * 100) + " backed" : "not measured with nothing parked") + form,
+                    backTone.equals(gauges.get(1)[2]) && (!parked || b.words().contains(gauges.get(1)[0])), gauges.get(1)[2] + " " + gauges.get(1)[0]);
+            int parity = fx.isPinned() ? -1 : ForeignAccounts.parityLevel(fx.deviationFromParity());
+            check("the parity gauge is red past " + ForeignAccounts.PARITY_FAR * 100 + "%, amber past " + ForeignAccounts.PARITY_WATCH * 100 + "%, as the model's parityLevel reads it" + form,
+                    MoneyBench.BAD.equals(gauges.get(2)[2]) == (parity == 2) && MoneyBench.WARN.equals(gauges.get(2)[2]) == (parity == 1) && b.words().contains(gauges.get(2)[0]),
+                    gauges.get(2)[2] + " " + gauges.get(2)[0]);
+            int red = (cover == 2 ? 1 : 0) + (parked && backing < CapitalFlows.PANIC_BACKING ? 1 : 0) + (parity == 2 ? 1 : 0);
+            String[] verdict = b.verdictWords();
+            check("the verdict's card is red when two of the three are (" + red + " red)" + form, (red >= 2) == MoneyBench.BAD.equals(verdict[2]), String.join(" | ", verdict));
+            check("...and its tag counts them", red == 0 || verdict[1].equals(red + " of 3 red"), verdict[1]);
+            check("...and each gauge opens its card on the vault page" + form, b.press("IMPORT COVER") && MoneyBench.VAULT.equals(b.tradeAt()) && b.tradeInView(MoneyBench.COVER), b.tradeAt());
+            if (wide) b.panel();
+
+            // The four doors land on their pages (The month on its statement, wide).
+            for (String[] d : new String[][] {{"each good, who sold", MoneyBench.GOODS, "What we trade"}, {"where the next kilo", MoneyBench.PARTNERS, "Partners"}, {"and the $: ", MoneyBench.VAULT, "The vault"}, {"the statement, and what each holds", MoneyBench.MONTH, "The month"}}) {
+                b.open("trade/Overview");
+                if (wide) b.wide();
+                boolean pressed = b.press(d[0]);
+                boolean statement = d[2].equals("The month");
+                check("the Overview's door \"" + d[2] + "\" (its line \"" + d[0] + "\") lands on " + d[1] + (statement ? ", wide, with the statement open" : "") + form,
+                        pressed && d[1].equals(b.tradeAt()) && (!statement || !b.inPanel() && b.words().stream().anyMatch(w -> w.startsWith("details ▾  the balance of payments"))), b.tradeAt());
+                b.panel();
+            }
+
+            // The partners: docked in the panel, a card of the column wide.
+            b.open("trade/Overview");
+            if (wide) b.wide();
+            if (!wide) {
+                String first = g.getNations().name(b.partner());
+                check("the partners are docked in the panel, the first of them (" + first + ") on the card with its sold and bought",
+                        MoneyBench.TRADE_DOCK.equals(b.docked()) && b.dockedWords().contains(first)
+                                && b.dockedWords().stream().anyMatch(w -> w.startsWith("sold ") || w.startsWith("bought ")), b.docked() + " " + b.dockedWords());
+                check("...and none of the dock's words is cut or over another", b.dockFaults().isEmpty(), b.dockFaults().toString());
+            } else {
+                check("wide the partners are a card of the page's column and nothing is docked", b.docked() == null && b.words().contains("OUR PARTNERS THIS MONTH"), String.valueOf(b.docked()));
+            }
+
+            // The vault page: the cover's lines at the model's constants, the exchange's steps, the rate's lines, the door to the dials, the years, whose it is.
+            b.open(MoneyBench.VAULT);
+            if (wide) b.wide();
+            List<String> words = b.words();
+            check("on the vault page the cover's lines stand at THIN_COVER and COMFORTABLE_COVER" + form,
+                    words.contains(String.format("%.0f months", ForeignAccounts.THIN_COVER)) && words.contains(String.format("%.0f months", ForeignAccounts.COMFORTABLE_COVER))
+                            && words.stream().anyMatch(w -> w.endsWith(String.format("lines at %.0f and %.0f months", ForeignAccounts.THIN_COVER, ForeignAccounts.COMFORTABLE_COVER))), words.toString());
+            check("...with the exchange's own steps to each: " + b.tradeSigned(fx.toCover(ForeignAccounts.THIN_COVER)) + " and " + b.tradeSigned(fx.toCover(ForeignAccounts.COMFORTABLE_COVER)) + form,
+                    words.contains(String.format("to %.0f months  %s", ForeignAccounts.THIN_COVER, b.tradeSigned(fx.toCover(ForeignAccounts.THIN_COVER))))
+                            && words.contains(String.format("to %.0f months  %s", ForeignAccounts.COMFORTABLE_COVER, b.tradeSigned(fx.toCover(ForeignAccounts.COMFORTABLE_COVER)))), words.toString());
+            check("the rate's lines stand at PARITY_WATCH and PARITY_FAR" + form,
+                    words.stream().anyMatch(w -> w.endsWith(String.format("lines at %.0f%% and %.0f%%", ForeignAccounts.PARITY_WATCH * 100, ForeignAccounts.PARITY_FAR * 100))), words.toString());
+            check("the vault page's four figures are the model's" + form, figuresAre(b.vaultFigures(), wide));
+            check("the ten years and whose it is are on the page" + form, words.contains("THE RATE OVER TIME") && words.contains("WHOSE IT IS"), words.toString());
+            check("\"how it is set: The dials\" opens the central bank's dials on the currency's row" + form,
+                    b.press("how it is set") && MoneyBench.DIALS.equals(b.bankAt()) && b.dialInView(MoneyBench.CURRENCY_DIAL), b.bankAt());
+            if (wide) b.panel();
+
+            // The floor under the vault.
+            b.open(MoneyBench.VAULT);
+            if (wide) b.wide();
+            check("the cover's chip says the order is off" + form, !order.isOn() && b.words().contains("Keep a floor") && b.words().contains("off"), b.words().toString());
+            check("...pressed, it opens the floor" + form, b.press("Keep a floor") && (wide ? b.words().contains("A FLOOR UNDER THE VAULT") : MoneyBench.FLOOR_DOCK.equals(b.docked())), String.valueOf(b.docked()));
+            List<String> card = wide ? b.words() : b.dockedWords();
+            check("with the order off the floor says off and would buy nothing: the getter says " + g.vaultFloorWouldBuy() + form,
+                    g.vaultFloorWouldBuy() == 0 && card.contains("off") && card.contains(b.tradeD(0)), card.toString());
+            boolean set = floor(six + " months") && floor(String.format("%.1f%%", least * 100)) && floor("Keep the floor");
+            check("set from the card to " + six + " months at the least share (" + least + "), it sets the model's order" + form,
+                    set && order.getMonths() == six && order.getShare() == least && order.isOn(), order.getMonths() + " " + order.getShare());
+            double would = g.vaultFloorWouldBuy();
+            card = wide ? b.words() : b.dockedWords();
+            check("fixture: the order would buy something (" + would + ")", would > 0);
+            check("the card's \"this month it would buy\" is the getter's, as the screen writes money (" + b.tradeD(would) + ")" + form, card.contains(b.tradeD(would)), card.toString());
+            month();
+            b.open(MoneyBench.VAULT);
+            if (wide) b.wide();
+            // Opening the page shuts the floor (MoneyBench.open): the chip opens it again, on the order as it stands.
+            b.press("Keep a floor");
+            double bought = order.getBoughtThisMonth();
+            card = wide ? b.words() : b.dockedWords();
+            check("after a month the card's \"bought this month\" is the getter's (" + b.tradeD(bought) + ")" + form, bought > 0 && card.contains(b.tradeD(bought)), card.toString());
+            check("...and \"since the city began\" is getBoughtLife (" + b.tradeD(order.getBoughtLife()) + ")", card.contains(b.tradeD(order.getBoughtLife())), card.toString());
+            if (!wide) check("the dock's words are none of them cut or over another", b.dockFaults().isEmpty(), b.dockFaults().toString());
+            floor("Cancel");
+            change(() -> {
+                vault(held);
+                g.setVaultFloor(0, VaultFloor.DEFAULT_SHARE);
+            });
+            if (wide) b.panel();
+        }
+    }
+
+    /** The vault page's four figures stand on it, each the model's. */
+    static boolean figuresAre(List<String[]> four, boolean wide) throws Exception {
+        for (String[] f : four) {
+            String says = b.figure(f[0]);
+            if (!(wide ? says.contains(f[1].replace("−", "")) || says.startsWith(f[1]) : f[1].equals(says))) return false;
+        }
+        return true;
     }
 
     /** How many of a line's parts "a (b)" have b the same as a: a figure said twice. */

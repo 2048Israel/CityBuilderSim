@@ -27,7 +27,7 @@
 
 **Uses:** [Kept](Kept.md) (63), [Palette](Palette.md) (45), [DebtManager](DebtManager.md) (43), [PolicyScreen](PolicyScreen.md) (27), [Icons](Icons.md) (19), [PanelPieces](PanelPieces.md) (14), [ForeignAccounts](ForeignAccounts.md) (14), [Danger](Danger.md) (11), [Pieces](Pieces.md) (10), [HoldingsRules](HoldingsRules.md) (10), [Ladder](Ladder.md) (9), [Levers](Levers.md) (8), [Game](Game.md) (7), [Money](Money.md) (6), [Denomination](Denomination.md) (5), [PriceIndex](PriceIndex.md) (4), [FinancesScreen](FinancesScreen.md) (4), [CentralBank](CentralBank.md) (4), [BankRules](BankRules.md) (4), [BankScreen](BankScreen.md) (3), [CentralBankScreen](CentralBankScreen.md) (3), [UserInterface](UserInterface.md) (2), [Formats](Formats.md) (2), [YieldCurve](YieldCurve.md) (1), [GameLog](GameLog.md) (1), [Expectations](Expectations.md) (1), [PolicyPreview](PolicyPreview.md) (1), [CentralBankStatements](CentralBankStatements.md) (1), [HoldingsRulesPane](HoldingsRulesPane.md) (1)
 
-**Used by (3):** [BankScreen](BankScreen.md), [CentralBankScreen](CentralBankScreen.md), [MoneyBench](MoneyBench.md)
+**Used by (4):** [BankScreen](BankScreen.md), [CentralBankScreen](CentralBankScreen.md), [MoneyBench](MoneyBench.md), [TradeScreen](TradeScreen.md)
 
 ## Sections
 
