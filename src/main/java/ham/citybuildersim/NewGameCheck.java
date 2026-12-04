@@ -1807,11 +1807,9 @@ public class NewGameCheck {
         Object build = read(ui, "buildScreen"), sector = read(ui, "sectorScreen"), finances = read(ui, "financesScreen");
         @SuppressWarnings("unchecked") Map<String, Object> dialled = (Map<String, Object>) read(build, "orderQty");
         @SuppressWarnings("unchecked") Map<String, Object> staged = (Map<String, Object>) read(read(ui, "policyScreen"), "policyStaged");
-        @SuppressWarnings("unchecked") Map<String, Object> flags = (Map<String, Object>) read(read(ui, "policyScreen"), "flagSeen");
         @SuppressWarnings("unchecked") java.util.Set<String> news = (java.util.Set<String>) read(read(ui, "servicesScreen"), "seen");
         dialled.put("House", 9L);
         staged.put("sales", .5);
-        flags.put("flag", 1);
         news.add("news");
         put(build, "fundCap", Auction.Cap.FILL);
         put(finances, "borrowCap", Auction.Cap.FILL);
