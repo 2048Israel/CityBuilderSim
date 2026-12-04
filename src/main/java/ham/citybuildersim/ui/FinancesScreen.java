@@ -1365,6 +1365,10 @@ final class FinancesScreen {
 
     void hubPage(VBox page, List<CityNeeds.Need> all) {
         // Kept (KP5): each card is a scope of its own, keyed by what it is, so what one makes shifts none of the others' nodes.
+        // The rollover is made first, and laid out last (UX20, F3): its plan prices the debt market on the month's cash (Game.rolloverPlan()), and a month moves the
+        // cash after the market was last priced, so the doors' "Borrow at home" (the 10-year fair yield) read ahead of it showed the month's first draw 9.66%
+        // where the draw after it, and a page built new, showed 9.71%. Drawn in the order it is read in, every figure on the page is the same market's.
+        VBox rollover = Kept.scope("rollover", () -> rolloverCard());
         // The way on first (UX11): the doors stood at the foot, under the ladder and the settings, cut off until the page was scrolled.
         page.getChildren().add(Kept.scope("doors", () -> narrow() ? panel.doors() : areaCards()));
         VBox ladder = Kept.scope("ladder", this::ladderCard);
@@ -1372,7 +1376,7 @@ final class FinancesScreen {
         page.getChildren().add(ladder);
         VBox rescue = Kept.scope("rescue", this::rescueCard);
         targets.put(RESCUE, rescue);
-        page.getChildren().add(two(Kept.scope("rollover", () -> rolloverCard()), rescue));
+        page.getChildren().add(two(rollover, rescue));
     }
 
     /* ------------------------------ when it falls due ------------------------------ */
