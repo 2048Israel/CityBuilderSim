@@ -432,6 +432,13 @@ adds its line here, not in `CLAUDE.md`.
                                    school built beside them, what they teach and charge, the faculty's
                                    posts, the save and an older one, and the first university not listed
                                    for them
+        SchoolAttendance.java      who goes to school by year (EDU3, 2026-12-02; docs/queue/EDU3-notes.md):
+                                   the share of a basic stage's age who would take a seat, in a city
+                                   founded the 1900 way, from NCES's Digest (tables 201.20 and 201.10), the
+                                   year's ratio over today's held at one; Education strikes its seats on it
+        SchoolAttendanceCheck.java the two series against their tables, today's city's schools to the bit,
+                                   1900's high school teaching a tenth of its teens, those taught and not
+                                   conserving by age, the advice's need, and the share through a save
         Equipment.java             a piece of equipment a template carries (R1, 2026-11-05; research-design
                                    2.1-2.2): its id, since (a year, or a catalogue code: since R2 known
                                    from its entry's month in research.json),
