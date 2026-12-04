@@ -23,6 +23,13 @@ Order: the model, the save, then the screens (contract 4).
    Trade slice; once HCT1 ships, merge it and take its four MoneyPagesCheck rows naming UX22 out of
    docs/notes/known-reds.txt. And no text clipped, on the edge or outside its box on any page this batch redraws, at
    1920x1080 and the laptop's size (Jerus, 12-03).
+5. Where it stands (2026-12-04 03:15, before the laptop's 05:00 restart): slices 1-13 built and committed, main
+   0.9.272 merged. Open: the final UI guards on 47ddcc745 (target/ux22/bc-final3.txt: KeptCheck, UiSteadyCheck,
+   FrameCheck, MoneyPagesCheck, FinancesPanelCheck, BorrowScreenCheck); KeptCheck's one red there before the dock
+   (a callable Term 20 sold at month 2899 failed "its proceeds fund the treasury...", the fixture now prints which
+   condition); FinancesBench's cut rule reads "..." since 03:12 (FinancesPanelCheck run apart:
+   target/ux22/fpc-cut.txt); the after pictures retaken on the final classes (target/ux22/pics-after.txt, scratch
+   C:/Users/Jerus/AppData/Local/Temp/ux22-pics); then --timing, the mends-at mail.
 
 ## Calls (★ a design choice)
 
@@ -252,6 +259,18 @@ Order: the model, the save, then the screens (contract 4).
   its floor is made to raise capital; where the floor leaves room (main's months) nothing is sold. The check is as
   hard (the room covers the sales).
 
+- **★ The dock scrolls, and the sweeps read it** (slice 13, found by the pictures): at 1536x864 the fund's rules card
+  docked in the panel (069) was taller than the room above the bottom console, which stands over the dock's column
+  at both sizes: the VBox squeezed THE WITHDRAWAL's note to one line cut short and PAY IN, DRAW OUT's buttons fell
+  under the console. FinancesBench's and MoneyBench's sweeps walked the panel, never the dock, so no check saw it.
+  PageDock holds its cards in a transparent scroller as tall as they are or as the room between the alert row and the
+  console's top (its fold and absence read), the scroll held at its pixel through a redraw and at the top for another
+  page; both sweeps read the docked cards (words scrolled out of the dock's own viewport are no fault). The sweep then
+  found three docked cards cut, mended: the book ticket's "no limit" chip (squeezed to "no li...": a flow, as the
+  face's row is), the Bank's rescue record (wider than the dock: two lines narrow), a bond's book (474 px in a 392 px
+  dock: `PanelPieces.dockCardWrapping`, depth rows at the dock's width, `FinancesScreen.DEPTH_DOCKED`). The panel's
+  own rule for a cut word reads "…" only, JavaFX's ellipsis string is "...": the dock's rule reads the label's
+  `getEllipsisString()`; the panel's rule is left as it is (not this batch's).
 ## The trace at the defaults
 
 - **Byte-identical.** `LongPlaytest` (2,405 months) with `-Dplaytest.trace` on main's base (49d6b1684) and on the
@@ -292,6 +311,8 @@ once, one run a harness), then put back:
   "the card's "this month it would buy" is the getter's..." red. 16: This year drawing the month: "the goods by
   partner is TradeFlow.byPartner of the partners' snapshot..." red (15 nodes against 16). The Partners fit: red with
   the old 76 px columns put back (slice 11).
+FinancesPanelCheck 16's dock at 1536x864 (slice 13): with the scroller as tall as its cards, four red (the window
+ends at 852 against the console's top at 754; Pay in at 753-793 and Draw out at 799-839 under the console).
 
 ## Saves
 
@@ -303,8 +324,9 @@ a save and an old save's default.
 
 ## Shared pieces (added beside; none changed for a page alone)
 
-- `ui/PageDock.java` (new), `Frame.dock` (placed and forgotten with the frame), `UserInterface`'s stage child
-  `frame.dock.box`, `PanelPieces.dockCard(...)`: the one dock beside the panel every redrawn page uses.
+- `ui/PageDock.java` (new; since slice 13 its cards in a scroller), `Frame.dock` (placed and forgotten with the frame), `UserInterface`'s stage child
+  `frame.dock.scroller`, `PanelPieces.dockCard(...)` and `dockCardWrapping(...)` beside it (a title that wraps): the one
+  dock beside the panel every redrawn page uses.
 - `ui/Icons`: 17 new icons (Lucide 1.84.0's outlines, but CEILING, ARROW_IN and ARROW_OUT drawn here); `ofGood` each
   good its own.
 - `ui/StatementView`: `viewSwitch`, `stripWithSwitch` taking the first word, `PICTURE`, `AT_NOTHING`, `ROW_ID`,

@@ -99,7 +99,8 @@ public final class FinancesBench {
                     Text t = inner(l);
                     if (t == null) return;
                     words.add(t);
-                    if (!t.getText().equals(l.getText()) && t.getText().endsWith("…")) out.add("cut: \"" + t.getText() + "\" for \"" + l.getText() + "\"");
+                    // UX22: the label's own ellipsis, "..." where none is set (the game sets none); "…" alone missed every cut word.
+                    if (cut(l, t)) out.add("cut: \"" + t.getText() + "\" for \"" + l.getText() + "\"");
                 } else if (n instanceof Text t && !t.getText().isEmpty() && !(t.getParent() instanceof Labeled)) {
                     words.add(t);
                 }
