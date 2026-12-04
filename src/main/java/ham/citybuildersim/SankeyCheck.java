@@ -287,24 +287,24 @@ public class SankeyCheck {
         }
         city = g;
         Tally young = new Tally();
-        int deficits = 0, surpluses = 0, deficitsUnder = 0, surplusesOver = 0;
+        int deficits = 0, surpluses = 0, surplusesOver = 0, deficitsUnder = 0;
         int start = g.getMonth();
         /*
          * KFS1: each sign caused, through the policy rate a player sets. The town's own months were all deficits on HCT1's
-         * city (6 and 0), the surplus left to chance. The first half the rate sits at its floor, under the world's: savers
-         * send theirs abroad and nothing is drawn in, a deficit. The second it pays over the world by CapitalFlows.MAX_SPREAD:
-         * hot money arrives (LongPlaytest's "a city paying over the world"), a surplus. The rate goes back after.
+         * city (6 and 0), the surplus left to chance. The first half the city pays over the world by CapitalFlows.MAX_SPREAD:
+         * hot money arrives (LongPlaytest's "a city paying over the world"), a surplus. The second the rate falls to its
+         * floor, under the world's: that money leaves, and savers send theirs abroad, a deficit. The rate goes back after.
          */
         DebtManager dm = g.getDebtManager();
-        double rateBefore = dm.getPolicyRate();
-        dm.setPolicyRate(DebtManager.MIN_POLICY_RATE);
-        boolean over = false;
-        double arrivedBefore = Double.NaN;
+        CapitalFlows flows = g.getCapitalFlows();
+        double rateBefore = dm.getPolicyRate(), arrivedBefore = flows.getLifetimeArrived(), departedBefore = Double.NaN;
+        dm.setPolicyRate(Math.min(DebtManager.MAX_POLICY_RATE, dm.worldRate() + dm.countryPremium() + CapitalFlows.MAX_SPREAD));
+        boolean under = false;
         while (g.getMonth() < start + MONTHS) {
-            if (!over && g.getMonth() >= start + MONTHS / 2) {
-                over = true;
-                arrivedBefore = g.getCapitalFlows().getLifetimeArrived();
-                dm.setPolicyRate(Math.min(DebtManager.MAX_POLICY_RATE, dm.worldRate() + dm.countryPremium() + CapitalFlows.MAX_SPREAD));
+            if (!under && g.getMonth() >= start + MONTHS / 2) {
+                under = true;
+                departedBefore = flows.getLifetimeDeparted();
+                dm.setPolicyRate(DebtManager.MIN_POLICY_RATE);
             }
             System.setOut(QUIET);
             try {
@@ -315,12 +315,12 @@ public class SankeyCheck {
             double balance = g.getForeignAccounts().balance();
             if (balance < -CENT) deficits++;
             if (balance > CENT) surpluses++;
-            if (balance < -CENT && !over) deficitsUnder++;
-            if (balance > CENT && over) surplusesOver++;
+            if (balance > CENT && !under) surplusesOver++;
+            if (balance < -CENT && under) deficitsUnder++;
             river(g, young);
             operations(g, young);
         }
-        double arrived = g.getCapitalFlows().getLifetimeArrived() - arrivedBefore;
+        double arrived = flows.getLifetimeArrived() - arrivedBefore, departed = flows.getLifetimeDeparted() - departedBefore;
         dm.setPolicyRate(rateBefore);
         out.printf("the playtest's young town, months %d to %d: %d months with a deficit, %d with a surplus, %d Sankeys%n",
                 start + 1, g.getMonth(), deficits, surpluses, young.sankeys);
@@ -328,9 +328,10 @@ public class SankeyCheck {
 
         check("the young town ran months with a deficit and months with a surplus, each its side's closing band (" + deficits + " and "
                 + surpluses + ")", deficits > 0 && surpluses > 0);
-        check("...the deficit caused: a month with one while its rate sat under the world's (" + deficitsUnder + ")", deficitsUnder > 0);
         check(String.format("...the surplus caused: paying over the world drew hot money in ($%,.0fk) and a month closed in surplus (%d)",
                 arrived * 1000, surplusesOver), arrived > 0 && surplusesOver > 0);
+        check(String.format("...the deficit caused: the rate at its floor, that money left ($%,.0fk) and a month closed in deficit (%d)",
+                departed * 1000, deficitsUnder), departed > 0 && deficitsUnder > 0);
 
         // The city of millions (MoneyPagesCheck's): every stack MoneyPagesCheck.TIMES as many, and a month.
         System.setOut(QUIET);
