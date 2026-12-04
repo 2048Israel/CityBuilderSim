@@ -504,6 +504,24 @@ public final class PolicyPreview {
         return g.getUnemployment().benefitsAt(benefitRate) + em.getStudentGrants() - em.premiumAt(premiumRate);
     }
 
+    /**
+     * What the promises the opening sets would cost the treasury a month under a policy, every dial of it together (UX23, Checks to
+     * settle 1): the pension's gap, EI past its premiums (promises()' rule, at the rate and premium of the policy) and the food
+     * vouchers at the last sale. A dial staged alone is not this: the contribution is what covers the pension that another dial
+     * sets, so each is read under the policy with the whole staged set on it. Read-only.
+     */
+    public static double promisesCostUnder(Game g, TaxPolicy p) {
+        EconomyManager em = g.getEconomyManager();
+        return pensionGapUnder(g, p) + Math.max(0, g.getUnemployment().benefitsAt(p.getEiBenefitRate()) - em.premiumAt(p.getEiPremiumRate()))
+                + foodAssistanceAt(g, p.getFoodAssistance());
+    }
+
+    /** ...and what the pension contribution and the EI premium raise for them off the wage bill under it. Read-only. */
+    public static double promisesRaisedUnder(Game g, TaxPolicy p) {
+        EconomyManager em = g.getEconomyManager();
+        return em.contributionsAt(p.getContributionRate()) + em.premiumAt(p.getEiPremiumRate());
+    }
+
     /** The pension's gap under a policy: the pensions at its rate less the contributions at its rate off the wage bill - getPensionShortfall()'s rule (M3, M4). */
     public static double pensionGapUnder(Game g, TaxPolicy p) {
         EconomyManager em = g.getEconomyManager();
