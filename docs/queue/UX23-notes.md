@@ -8,7 +8,11 @@ of what a screen draws) and read-only getters; no save change.
 
 - Slice 1 (d5ca3802e): PromisesFlow + PromisesFlowCheck (44 OK on five fixtures), SalesTaxLedger.totalRefunded /
   totalPaidIn, DecisionLog.latest(n), Icons.ofTax, research.json's E-fertiliser line without "Q11".
-- Next: Policy's hub and its five areas (the bench and PolicyPagesCheck), then Taxes, Wages and Credit; Promises,
+- Slice 2 (83ccca95e): the hub (needs(), tiles(), the latest three decisions; HistoryScreen.openAtMonth), five areas, homeOf. Slice 3
+  (9b3c9eff8): PolicyPagesCheck + ui.PolicyBench (doors, fit, hub). Slice 4 (a52584c0f, in progress): Frame.policyPanel(),
+  Taxes one page, Who pays a sub-page; left: a Who pays row press lands on the hub, the hub overflows the panel by 73 px,
+  section 4 not yet green, PolicyCheck not run, KeptBench still names the old tax pages.
+- Next: Wages and Credit; Promises,
   Research and the opening; History and Rankings; Construction; the city and Alerts; the map card (after UX22 lands:
   it changes MapCards, MapLit, UserInterface, Pieces, KeptCheck, and brings PageDock and CentralDials).
 
@@ -21,3 +25,10 @@ of what a screen draws) and read-only getters; no save change.
 - ★ A source that raised more than its promise cost (tuition against a school cost of $0, a premium past the pensions)
   pays the promise's cost; the rest is `pastCost()`, the treasury's revenue, named and not drawn.
 - research.json's E10 "requires" text keeps "(a new good, Q16)": no screen prints `requires` (ResearchCheck alone reads it).
+- ★ Policy goes into the panel through `Frame.policyPanel()`, a predicate beside Finances' `borrowing()` in
+  `narrowPage()`, not through `Frame.NARROW`: the old doors' pages (Money until UX22 lands, Zoning until UX21) stay
+  wide and unchanged, as today, since they have no narrow form and are leaving.
+- ★ Who pays is a sub-page of Taxes (Policy › Taxes › Who pays) built as one Node; it docks beside the panel once
+  UX22's PageDock is on main.
+- ★ The research row of "what needs a decision" is red when something is in reach and nobody works at it, amber
+  (the quiet line) when nothing is: a young town would otherwise open on a red row it cannot answer.
