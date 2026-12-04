@@ -1209,6 +1209,20 @@ public final class KeptBench {
         });
     }
 
+    /** Infrastructure's tab opened on one of its four modes (UX21 S8a): as infrastructure(), but its home is `mode` ("Roads", "Transit", "Freight" or "Ports"). */
+    public Page infrastructureAt(String mode) {
+        InfrastructureScreen s = ui.infrastructureScreen;
+        return new Page("Infrastructure's " + mode + " mode", "showInfrastructureMenu", () -> s.pool, pool -> {
+            List<ham.citybuildersim.CityNeeds.Need> all = ham.citybuildersim.CityNeeds.measure(ui.game, SummaryScreen.WORDS);
+            return timed(pool, () -> s.drawPage(all));
+        }, () -> {
+            s.infraPage = mode;
+            s.freightDivision = "All";
+            s.detailsOpen.clear();
+            s.forget();
+        });
+    }
+
     /** Services' tab: the sub-page `serviceArea` and `servicePage` name, over its fold state. */
     public Page services() {
         ServicesScreen s = ui.servicesScreen;
@@ -1288,6 +1302,68 @@ public final class KeptBench {
             LandScreen.Next next = s.next();
             return timed(pool, () -> s.drawOffice(next));
         }, s::forget);
+    }
+
+    /** landZoning(page) under a name of the harness's own (UX21 S8a): the ground and a zone's page are two pages of the one tab, and the harness's lines say which. */
+    public Page landZoning(String name, String page) {
+        LandScreen s = ui.landScreen;
+        return new Page(name, "showLandMenu", () -> s.pool, pool -> {
+            // What showLandMenu() works out before its draw.
+            s.ensureMap();
+            s.noteShelf();
+            s.chooseSide();
+            LandScreen.Next next = s.next();
+            s.zoningAt(page);
+            return timed(pool, () -> s.drawOffice(next));
+        }, () -> {
+            s.forget();
+            s.nextCount = 5;
+            s.detailsOpen = false;
+        });
+    }
+
+    /**
+     * The land office's Zoning tab on whatever page it stands at (UX21 S8a): landZoning(page) draws the page it was made for, so a choice cannot
+     * move it; this one's draw leaves the page to the hands (landZoningOpen, landZoningLine, the policy proposal), so a reshaping section walks
+     * the ground, a zone's page and its picker through one Page. It opens on the ground with nothing unfolded and nothing staged.
+     */
+    public Page landZoningTab() {
+        LandScreen s = ui.landScreen;
+        return new Page("the land office's Zoning tab", "showLandMenu", () -> s.pool, pool -> {
+            // What showLandMenu() works out before its draw.
+            s.ensureMap();
+            s.noteShelf();
+            s.chooseSide();
+            LandScreen.Next next = s.next();
+            return timed(pool, () -> s.drawOffice(next));
+        }, () -> {
+            s.forget();
+            s.nextCount = 5;
+            s.detailsOpen = false;
+            s.zoningAt(null);
+            ui.policyScreen.dropProposal();
+        });
+    }
+
+    /** The Zoning tab put on a page, as its door would (null: the ground; a zone's, "zone:Agriculture"), a proposal about another page dropped; the next draw shows it. */
+    public void landZoningOpen(String page) {
+        ui.landScreen.zoningAt(page);
+        ui.policyScreen.dropProposal();
+    }
+
+    /** The office on its Buy ground tab again, as the tab chip would leave it (the Zoning tab's page and lines stay as they are); the next draw shows it. */
+    public void landBuyTab() {
+        ui.landScreen.zoningTab = false;
+    }
+
+    /** A line of the Zoning tab (its sector picker, "zoning:pick") unfolded or folded, as a click on it would. */
+    public void landZoningLine(String key, boolean open) {
+        fold(ui.landScreen.zoningLines, key, open);
+    }
+
+    /** The funding dropdown of one way ("bond" or "bill") unfolded on the office's funding, or none (null): the term a row's card is quoting. */
+    public void landTermOpen(String way) {
+        ui.landScreen.landTermOpen = way == null ? null : ham.citybuildersim.GapFunding.Way.valueOf(way.toUpperCase(java.util.Locale.ROOT));
     }
 
     /** A page drawn kept from its screen's own pool (an arrival from another screen forgets it first, as keepMenu does): the draw's own milliseconds. */
@@ -2222,6 +2298,11 @@ public final class KeptBench {
     public boolean landReceipt() {
         String r = ui.game.getLastLandReceipt();
         return r != null && !r.isEmpty();
+    }
+
+    /** Whether the city owns no ore and no oil: the office draws one line, "Ore and oil: none owned", where it would draw the Ore card (UX9). */
+    public boolean landOreEmpty() {
+        return ui.landScreen.oreEmpty();
     }
 
     /** Whether the city owns ground on a second landmass, so that the office lists its ground by landmass (a table kept since KP4: SectorScreen.oilTable, whose rows are scopes). */
@@ -3295,6 +3376,9 @@ public final class KeptBench {
                 case "chartCardHead" -> n instanceof Label && n.getParent() instanceof Pieces.CardHead h && h.name == n;
                 case "landRow" -> n instanceof Pane && style.contains("-fx-padding: 0 6 0 6; -fx-background-radius: 4");
                 case "oreCard" -> n instanceof Pane && Kept.tipOf(n) != null && Kept.tipOf(n).getText().startsWith("Mines are built under Build");
+                // UX21 S8a: the Buy ground tab's offer row (UX21 S7b drew it as a card of its own, "landRow"'s style gone).
+                case "landOffer" -> n instanceof HBox && n.getOnMouseClicked() != null
+                        && style.contains("-fx-padding: 8 10 8 10; -fx-background-radius: 8") && style.contains("-fx-cursor: hand");
                 case "doorCard" -> n instanceof VBox && n.getOnMouseClicked() != null && style.contains("-fx-background-radius: 8")
                         && style.contains("-fx-cursor: hand");
                 case "jobTile" -> n instanceof VBox && n.getOnMouseClicked() != null && style.contains("-fx-border-width: 3 1 1 1");
@@ -4360,6 +4444,42 @@ public final class KeptBench {
     /** The list sorted by what the businesses run at (the old open line for the businesses with nothing built: UX21 folds them by why) or by family. */
     public void sectorsNothing(boolean open) {
         ui.sectorScreen.listOrder = open ? ham.citybuildersim.SectorsView.Order.RUNS : ham.citybuildersim.SectorsView.Order.FAMILY;
+    }
+
+    /** The Sectors tab's three top pages by the words on their tabs (UX21 S8a): The economy, The list, The chain. */
+    public static List<String> sectorsTops() {
+        return List.of(SectorScreen.TOP_PAGES);
+    }
+
+    /** The list's three orders by the words on their chips (UX21 S8a): By family, By what it kept, By what it runs at. */
+    public static List<String> sectorsOrders() {
+        return List.of(SectorScreen.ORDER_WORDS);
+    }
+
+    /** The chain's views by the words on their chips (UX21 S8a). */
+    public static List<String> sectorsChainViews() {
+        return List.of(SectorScreen.CHAIN_VIEWS);
+    }
+
+    /** The order book behind the Investors page's ITS SHARE card (UX21 S5c: "Order book ▸") of a business unfolded or folded, as a click on its switch would; a business with no shares has none. */
+    public void sectorsShareBook(String key, boolean open) {
+        fold(ui.sectorScreen.detailsOpen, "share:" + ham.citybuildersim.Equity.indexOf(key), open);
+    }
+
+    /** The screen on a top page (by its tab's words), no business open, as a tab would put it; the next draw shows it. */
+    public void sectorsTop(String top) {
+        ui.sectorScreen.openSector = null;
+        ui.sectorScreen.topPage = top;
+    }
+
+    /** The list in one of its orders (by the words on its chip: sectorsOrders()), as the chip would sort it. */
+    public void sectorsOrder(String word) {
+        ui.sectorScreen.listOrder = ham.citybuildersim.SectorsView.Order.values()[Math.max(0, sectorsOrders().indexOf(word))];
+    }
+
+    /** The chain on one of its views (by the words on its chip: sectorsChainViews()). */
+    public void sectorsChainView(String view) {
+        ui.sectorScreen.chainView = view;
     }
 
     /** Freight's Operations page on one of its divisions, by the words on its chip. */

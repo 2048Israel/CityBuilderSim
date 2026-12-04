@@ -754,7 +754,7 @@ final class SectorScreen {
     private Node sectorIcon(Sector x, double box, double size, String tone, String id) {
         Region icon = iconSquare(Icons.ofSector(x), tone, box, size);
         icon.setId(id);
-        icon.setCursor(javafx.scene.Cursor.HAND);
+        Kept.give(icon.cursorProperty(), javafx.scene.Cursor.HAND);
         Kept.tip(icon, x.label(), 300);
         Kept.give(icon.onMouseClickedProperty(), e -> openSectorBooks(x, SECTOR_HOME));
         return icon;

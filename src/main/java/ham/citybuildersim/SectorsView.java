@@ -321,7 +321,7 @@ public final class SectorsView {
         Map<String, BuildCard.GateKind> kinds = new LinkedHashMap<>();
         for (Row r : sorted(rows, Order.FAMILY)) {
             if (r.standing() != 0 || r.onSite() != 0) continue;
-            BuildCard.Investors best = bestBuilding(game, r.sector());
+            BuildCard.Investors best = bestOfMonth(game, r.sector());
             BuildCard.GateKind kind = gateOf(best);
             String reason = reasonOf(best);
             by.computeIfAbsent(reason, k -> new ArrayList<>()).add(r.sector());
@@ -342,6 +342,30 @@ public final class SectorsView {
     static String reasonOf(BuildCard.Investors best) {
         BuildCard.GateKind kind = gateOf(best);
         return best == null ? NO_BUILDING : kind == null ? NOTHING_STOPS : GATE_HEADS[kind.ordinal()];
+    }
+
+    /** The best buildings the month has weighed: for one game, in one month, each sector's (null for a sector with none), so a redraw of the list weighs none (KT2). */
+    private static final class MonthsBest {
+        final java.lang.ref.WeakReference<Game> game;
+        final int month;
+        final Map<Sector, BuildCard.Investors> by = new java.util.HashMap<>();
+
+        MonthsBest(Game game) {
+            this.game = new java.lang.ref.WeakReference<>(game);
+            this.month = game.getMonth();
+        }
+    }
+
+    private static MonthsBest monthsBest;
+
+    /**
+     * The sector's best building (bestBuilding()) as the month first weighed it, held for the game and the month and dropped when either moves:
+     * the list draws its folds on every redraw, and each weighing is a building's whole investors' line, 91 of them for the sectors with nothing standing.
+     */
+    static synchronized BuildCard.Investors bestOfMonth(Game game, Sector sector) {
+        if (monthsBest == null || monthsBest.game.get() != game || monthsBest.month != game.getMonth()) monthsBest = new MonthsBest(game);
+        if (!monthsBest.by.containsKey(sector)) monthsBest.by.put(sector, bestBuilding(game, sector));
+        return monthsBest.by.get(sector);
     }
 
     /** The sector's own market building the investors' estimate favours most, with its line; null with none. */

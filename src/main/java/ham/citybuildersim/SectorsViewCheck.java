@@ -72,6 +72,7 @@ public class SectorsViewCheck {
                 System.setOut(real);
             }
             sections(new City("the city of millions", g, SectorsView.rows(g)));
+            held(g, real);
         } catch (Throwable t) {
             t.printStackTrace(out);
             fails++;
@@ -390,6 +391,41 @@ public class SectorsViewCheck {
             check(c.name() + ": each fold's kind is the gate of its sectors' best building, and its reason that gate's head", kinds, seen);
             check(c.name() + ": one fold for each reason, the largest first, its sectors in the market order", distinct && ordered && market, folds.size() + " folds");
         }
+    }
+
+    /* =====================================================================
+       8. THE FOLDS' WEIGHING, HELD FOR THE MONTH (KeptCheck: a draw of the list weighs no building)
+       ===================================================================== */
+
+    /** The month's best buildings are held: a second reading in the month is the first's, and a month on drops them for the bare reading. */
+    static void held(Game g, PrintStream real) {
+        head("--- 8. the folds' best buildings are weighed once a month: held within it, weighed afresh the next, each the bare reading ---");
+        List<Sector> bare = new ArrayList<>();
+        for (SectorsView.Row r : SectorsView.rows(g)) if (r.standing() == 0 && r.onSite() == 0) bare.add(r.sector());
+        Map<Sector, BuildCard.Investors> first = new LinkedHashMap<>();
+        boolean same = true, bareFirst = true;
+        for (Sector s : bare) first.put(s, SectorsView.bestOfMonth(g, s));
+        for (Sector s : bare) {
+            same &= SectorsView.bestOfMonth(g, s) == first.get(s);
+            bareFirst &= SectorsView.reasonOf(first.get(s)).equals(SectorsView.reasonOf(SectorsView.bestBuilding(g, s)));
+        }
+        check("a second reading in the month hands back the very building the first weighed, for each of the " + bare.size() + " bare sectors", same && !bare.isEmpty(), "");
+        check("...and each held building says the reason the bare reading says", bareFirst, "");
+        System.setOut(QUIET);
+        try {
+            LongPlaytest.probePlay(g, g.getMonth() + 1);
+        } finally {
+            System.setOut(real);
+        }
+        boolean afresh = true, bareAfter = true;
+        int weighed = 0;
+        for (Sector s : bare) {
+            BuildCard.Investors now = SectorsView.bestOfMonth(g, s);
+            if (first.get(s) != null) { afresh &= now != first.get(s); weighed++; }
+            bareAfter &= SectorsView.reasonOf(now).equals(SectorsView.reasonOf(SectorsView.bestBuilding(g, s)));
+        }
+        check("a month on, each of the " + weighed + " with a building is weighed afresh, not the last month's", afresh && weighed > 0, "");
+        check("...and says the reason the bare reading says that month", bareAfter, "");
     }
 
     /* =====================================================================

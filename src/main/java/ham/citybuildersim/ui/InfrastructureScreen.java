@@ -1197,7 +1197,7 @@ final class InfrastructureScreen {
         HBox.setHgrow(gap, Priority.ALWAYS);
         Region swatch = Kept.region();
         swatch.setMinSize(10, 10);
-        swatch.setPrefSize(10, 10);
+        Pieces.prefSize(swatch, 10, 10);
         swatch.setMaxSize(10, 10);
         swatch.setStyle("-fx-background-color: " + colour + "; -fx-background-radius: 2;");
         HBox row = Kept.row(8, swatch, n, gap, f);
