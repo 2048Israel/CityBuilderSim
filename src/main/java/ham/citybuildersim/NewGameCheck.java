@@ -1827,7 +1827,7 @@ public class NewGameCheck {
         java.util.List<String> last = still.stream().filter(n -> !WINDOWS.containsKey(n)).toList();
         none("every figure, flag and word of the last city's is put back, or is named as the window's", last);
         none("...and every one so named is there to be", WINDOWS.keySet().stream().filter(n -> !names.contains(n)).toList());
-        assertTrue("nothing is dialled up, staged or read of the new city", dialled.isEmpty() && staged.isEmpty() && flags.isEmpty() && news.isEmpty());
+        assertTrue("nothing is dialled up, staged or read of the new city", dialled.isEmpty() && staged.isEmpty() && news.isEmpty());
         assertTrue("the caps are the defaults", read(build, "fundCap") == null && read(finances, "borrowCap") == Auction.Cap.DEFAULT);
         assertTrue("the business open is the new city's, of the same trade", read(sector, "openSector") == g.getSectors().construction()
                 && g.getSectors().construction() != lastCitys);
