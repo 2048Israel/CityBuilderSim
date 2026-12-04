@@ -18531,57 +18531,57 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1571 the buildings' upkeep is the same at a dear fee as at the founding fee, in founding money
   - L1574 ...and the service still costs money to run
 - **L1577 14. the unchanged case, at zero tolerance**
-- **L1599 the unchanged case, at zero tolerance**
-  - L1625 in a city that can pay, every household but those who have lost their home paid its whole care bill
-  - L1626 ...and those who have, with no income, pay only what fits after eating, their money under their basket and their bill:
-  - L1641 ...and the served are the offered, exactly
-  - L1642 ...and nobody was priced out of it
-  - L1649 ...and the served are the offered at the share the clinics were handed, exactly
-  - L1655 ...and the fees charged are the fees at full service less the turned away's
-  - L1657 ...and the households were billed exactly what the city collected a month ago, as before
-  - L1659 ...and nobody was priced out but from the care the households who lost their home need
-  - L1661 ...and no bill was skipped but theirs, exactly
-- **L1663 15. the premium**
-- **L1671 the premium**
-  - L1679 the premium raises exactly the rate times the wage bill
-  - L1681 fixture: which is money
-  - L1682 ...on the same base as the EI premium
-  - L1684 ...and it is on the government's revenue list
-  - L1687 ...inside the revenue total
-  - L1691 ...and reaches the treasury's cash, penny for penny
-  - L1699 the households' statement shows the premium the city collected a month ago
-  - L1705 ...and the rows add back up to it
-  - L1706 ...off the wages, so the retired pay none
-  - L1708 ...and it comes off take-home, like the EI premium
-  - L1714 the money audit saw it as a household-to-treasury flow
-  - L1752 
-  - L1757 ...and the insured city priced nobody out
-  - L1768 in the fee-funded city every cell of half a household or more pays its whole care bill, but those who have lost their home (section 14, MED2)
-  - L1770 ...and each cell that does not has its money under its basket and its bill:
-  - L1779 the insured city charged no treatment fee
-  - L1780 ...and the fee-funded one did
-  - L1781 the insured city's wage earners paid a premium
-  - L1783 ...and the fee-funded city's paid none
-  - L1784 the gross cost is the same either way: a ward is paid for whether or not its patients are
-- **L1787 16. both dials survive a save, and a reform**
-  - L1797 the fee scale came back
-  - L1798 ...and the premium
-  - L1799 ...and the service charges at the reloaded scale
-  - L1800 ...and the full-service bill the next strike reads came back
-  - L1808 a save from before the dials is still read
-  - L1809 ...at the founding fee
-  - L1810 ...with no premium
-  - L1813 ...and so is the service's state from before the full-service bill
-  - L1815 ...which reads the bill it charged as the bill at full service
-  - L1817 ...and a coverage of 1 until a month strikes it
-  - L1822 ...and the state from before the coverages were kept
-  - L1823 ...which reads the full bill at 1x it carried
-  - L1824 the reloaded service kept the coverage the month read
-  - L1826 ...which is the figure the sick rate read, not the beds
-  - L1833 a currency reform leaves the fee scale alone
-  - L1834 ...and the premium
-  - L1838 ...and the service's scale
-  - L1839 ...while its fees move with the money
+- **L1603 the unchanged case, at zero tolerance**
+  - L1629 in a city that can pay, every household but the out of work with no income paid its whole care bill
+  - L1630 ...and those of them who paid less could not pay: they pay what fits after eating, their money under their basket and their bill:
+  - L1646 ...and the served are the offered, exactly
+  - L1647 ...and nobody was priced out of it
+  - L1656 ...and the served are the offered at the share the clinics were handed, exactly
+  - L1662 ...and the fees charged are the fees at full service less the turned away's
+  - L1664 ...and the households were billed exactly what the city collected a month ago, as before
+  - L1666 ...and nobody was priced out but from the care the out of work with no income need
+  - L1668 ...and no bill was skipped but theirs, exactly
+- **L1670 15. the premium**
+- **L1678 the premium**
+  - L1686 the premium raises exactly the rate times the wage bill
+  - L1688 fixture: which is money
+  - L1689 ...on the same base as the EI premium
+  - L1691 ...and it is on the government's revenue list
+  - L1694 ...inside the revenue total
+  - L1698 ...and reaches the treasury's cash, penny for penny
+  - L1706 the households' statement shows the premium the city collected a month ago
+  - L1712 ...and the rows add back up to it
+  - L1713 ...off the wages, so the retired pay none
+  - L1715 ...and it comes off take-home, like the EI premium
+  - L1721 the money audit saw it as a household-to-treasury flow
+  - L1759 
+  - L1764 ...and the insured city priced nobody out
+  - L1775 in the fee-funded city every cell of half a household or more pays its whole care bill, but the out of work with no income (section 14, MED2)
+  - L1777 ...and each cell that does not has its money under its basket and its bill:
+  - L1789 the insured city charged no treatment fee
+  - L1790 ...and the fee-funded one did
+  - L1791 the insured city's wage earners paid a premium
+  - L1793 ...and the fee-funded city's paid none
+  - L1794 the gross cost is the same either way: a ward is paid for whether or not its patients are
+- **L1797 16. both dials survive a save, and a reform**
+  - L1807 the fee scale came back
+  - L1808 ...and the premium
+  - L1809 ...and the service charges at the reloaded scale
+  - L1810 ...and the full-service bill the next strike reads came back
+  - L1818 a save from before the dials is still read
+  - L1819 ...at the founding fee
+  - L1820 ...with no premium
+  - L1823 ...and so is the service's state from before the full-service bill
+  - L1825 ...which reads the bill it charged as the bill at full service
+  - L1827 ...and a coverage of 1 until a month strikes it
+  - L1832 ...and the state from before the coverages were kept
+  - L1833 ...which reads the full bill at 1x it carried
+  - L1834 the reloaded service kept the coverage the month read
+  - L1836 ...which is the figure the sick rate read, not the beds
+  - L1843 a currency reform leaves the fee scale alone
+  - L1844 ...and the premium
+  - L1848 ...and the service's scale
+  - L1849 ...while its fees move with the money
 
 ## HeldQuotesCheck.java - 76 labelled assertions
 
