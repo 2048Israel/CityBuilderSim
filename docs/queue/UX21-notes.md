@@ -48,3 +48,20 @@ UX22 changes StatementView, Icons, Pieces, KeptCheck, SankeyCheck: merge each as
   SectorFlow.In.imported's javadoc and InvestCheck ~2318: a builder draws a site's whole book of material in one month,
   and Materials' investors read that book as a rate over the months they plan on (BusinessInvestment.forecastTerms()); the
   word names the book since MTI1. Nothing for this batch.
+- S6a 1f8233ee4 (two slices: the first stopped at its step limit, a fresh one finished): Infrastructure's frame, Roads,
+  Transit. PanelPagesCheck all OK, UiSteadyCheck all OK (box). Getters: InfrastructureManager.getTransitBinding() (which
+  ceiling binds: the screen had compared three getters) and getRiderShare() (main's screen divided two getters).
+  ★ No traffic lens toggle on Roads: the console has no traffic lens (BottomConsole's lenses are Power, Water, Freight,
+  Land, Districts and the needs'; roads are not drawn buildings, MapBuildings.need() null), and MapView is not this batch's.
+  A slice's toggle that drew nothing was removed. Pending UX21-L.
+- S6b 1294a086c: Freight one page with the carrier card; Ports' ring, money, four berth kinds, room for more.
+  PanelPagesCheck 1335 OK (section 10: 135), UiSteadyCheck 894 OK. Getters: FreightView.movable, movingShare,
+  dearestShare, PortsPage.use(); FreightView.firstStation public (both Roads and Freight read it).
+- S7a 84d75839e: the Land office's two tabs; Zoning moved in. ★ A host seam in ZoningScreen (its file): Policy's host is
+  today's calls exactly; the office's host has its own ZoningScreen instance that stages on Policy's one proposal
+  (policyStaged, the one tray) and redraws the office (PolicyScreen.propose() redraws Policy, so the office's ladder
+  re-binds its stage step to the same Levers.snapped/moved and PolicyScreen.bounded/changesAtCurrent, then its own
+  redraw). PolicyScreen untouched: Policy › Zoning still draws (the new ground page) until UX23 drops the area and
+  points its door and its hub flag at `ui.landScreen.openZoning(page)`. Build's "zoned" door opens the office now.
+  ★ The forest law's two dials sit on the ground page's card (lawDialsCard(), the same staging); "Zone ground for an
+  industry" unfolds the existing picker (ZoningView suggests no industry). ZoningViewCheck 104 OK (section 11 new).
