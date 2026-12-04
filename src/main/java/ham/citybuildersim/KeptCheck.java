@@ -4939,9 +4939,10 @@ public class KeptCheck {
      * reason. It stays eased for the rest of the section, which nothing follows.
      *
      * @param sales how many sales follow at sellPaper()'s ask, which the bank's room must cover on its own
+     * @return the capital minimum it eased from, for a section that others follow to put back (section 71, MED2)
      */
-    static void roomForThePanelsPaper(Game g, String at, int sales) throws Exception {
-        fx(() -> {
+    static double roomForThePanelsPaper(Game g, String at, int sales) throws Exception {
+        return fx(() -> {
             Bank bank = g.getBank();
             BankRules rules = bank.rules();
             BankRules.Dial dial = BankRules.Dial.CAPITAL_MINIMUM;
@@ -4954,7 +4955,7 @@ public class KeptCheck {
                     + ", weighted book " + bank.getWeightedBook() + "; " + sales + " sales at sellPaper()'s ask need " + need);
             check("fixture: the capital minimum eased to its floor through the bank rules pane's setter, the bank's room covers the "
                     + sales + " sales " + at, rules.get(dial) == dial.min && after >= need);
-            return null;
+            return was;
         });
     }
 
@@ -7998,7 +7999,22 @@ public class KeptCheck {
         int owed = fx(() -> bench.financesPieces().size());
         if (owed < PAPER.length) {
             System.out.println("  the city owes " + owed + " pieces of paper; selling one of every kind");
-            sellPaper(g, bench);
+            /*
+             * ...WITH ROOM AT THE BANK (MED2, 2026-12-03), as the panel's sections give it (roomForThePanelsPaper()'s WHY). On MED2's
+             * path the gate box's city reached this sale at month 2990 with the world panicking and the bank's room at face 0: the
+             * Note and the callable Term sold, and the households' spare in one issue (2.71e9 at a quarter, 6.77e8) fell short of
+             * the smallest issue (7.38e8), so the other four were refused as tiny (isTinySale()). The capital minimum is eased to its
+             * floor through the bank rules pane's setter for the six sales and their settling month, and put back after: the Trade,
+             * the World and Policy sections follow on this city.
+             */
+            double minimum = roomForThePanelsPaper(g, "before section 71's paper", PAPER.length);
+            try {
+                sellPaper(g, bench);
+            } finally {
+                fx(() -> { g.getBank().rules().set(BankRules.Dial.CAPITAL_MINIMUM, minimum); return null; });
+            }
+            check("section 71's paper sold, the capital minimum is put back where the city had it (" + minimum + ")",
+                    fx(() -> g.getBank().rules().get(BankRules.Dial.CAPITAL_MINIMUM)) == minimum);
         }
         // KS1: the fold needs a live line throughout its choices, even when the market refused all six sales.
         fx(() -> {
