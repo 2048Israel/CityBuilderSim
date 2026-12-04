@@ -381,6 +381,107 @@ The manual is not this batch's. For whoever writes its health page next:
     against 28 in both SHOCK and HIGH.
   - The 80 has no deaths-by-band measure, so the life tables' error (section
     2) is still LTC1's.
+- **The dry run's five reds** (box run cbs-gate-MED2-Y7Jv1KFN, ab0c6efde
+  on 0.9.269, 2026-12-03). Each is a played-city fixture that MED2's path no
+  longer causes: the causes of 1900 move the founding, so every played city
+  differs from main's. Each is mended to cause its condition, and every claim
+  is as hard as before.
+  - **`RateRuleCheck`, the warm load.** The played city saved its dial at
+    0.12, which is `STALE_SHADOW` itself, so the shadow held could not be
+    told from the dial. The fixture now holds a shadow of its own:
+    `ELSEWHERE` when the saved dial is `STALE_SHADOW`. Its claim is
+    unchanged (09f073a50). On the laptop: held 0.08, the dial 0.12.
+  - **`ParkingCheck` section 13.** At the fourth month the households' cars
+    were 122 against 128 lettable bays, so there was no shortage. The section
+    first carried MA2's own mend to the line (b28a8a843 on batch/MA2, applied
+    whole), which plays on from the fourth month until the cars pass the
+    bays by a car, at most `MOST_MONTHS`: on the laptop 10 months, 133.7
+    against 128, the whole harness green. Then main's HCT1 (0.9.270,
+    21d80fa51) rewrote the same premise: the raw bay need, funded or priced
+    out or with no bay, past the lettable at the fourth month, with new
+    claims on budget exclusion. The merge takes main's section whole, so
+    MED2 carries main's version and MA2 meets main's at its own merge, not
+    a third. On MED2's path, on the merge, main's premise is caused at the
+    fourth month (a raw need of 403.5 against 128, 281.4 priced out), and
+    the whole harness is green.
+  - **`CreditCrunchCheck` section 4.** At m270 the town is glutted: 587
+    households against main's 1,273, on 800 homes. The tenants bid 0.708 a
+    door for one block and 0.493 over six, on a carry of 0.660. So even at the
+    floor the lender passed only the till's one block (-0.167 a month), and the
+    door never asked the bank. The order's tenants are now given what the
+    played crunch gives its own (`fundTheTenants()`): a month's take-home to
+    every household, the month played. This runs until the lender's own test
+    at `RATE_FLOOR` passes more than the till buys, `TENANT_MONTHS` at most.
+    The test is read on a twin loaded from the city's save, with the vacant
+    doors retired and the yard emptied. The first try funded after the
+    retirement, but a month played then writes the doors off the landlords'
+    books and puts them past their default point, so the next slice was no
+    longer short of capital. On the laptop: 11 months, to m281, the lender
+    passing 2 of the 6; the whole harness green. On the merge with 0.9.270
+    the twin's lender passes 6 of the 6 at m270 with no month given, and the
+    whole harness is green.
+  - **`KeptCheck` section 71.** At m2990 the world was panicking and the
+    bank's room at face was 0. The Note and the callable Term sold; the
+    households' spare went into one issue, under the smallest issue; the
+    other four were refused as tiny. The section now eases the capital
+    minimum (`roomForThePanelsPaper()`, as the panels' paper sections
+    already do) for its six sales and their settling month. It puts the
+    minimum back after, checked exactly, because the Trade, World and Policy
+    sections follow on this city. On the laptop, before the merge, all six
+    sold at m2990 (the box's month) and the minimum went back to 0.08. On
+    the merge with 0.9.270 the city owes one piece at m2992, the bank's room
+    is already ample at 0.08, and all six sell.
+
+    The laptop's other KeptCheck reds on the merge are not section 71's, and
+    the box decides them. Two are the reserves' claims chart, whose
+    left/own chip differs: TimeChart's automatic pane history, kept against
+    a fresh chart, the mechanism of main's KFS1 rows. They were green before
+    the merge. Six are HT1-H's panel paper at m6132, with the bank under even
+    the floor's capital; those fixtures are box-tuned, and the laptop's city
+    runs to other months than the box's.
+  - **`HealthCheck` sections 14 and 15.** The "rich city" held 169
+    households "Out of work, lost their home"
+    (`UnemployedHousehold.Status.UNHOUSED`; main's path held none) paying
+    nothing for care: 64 of 65 cells paid, 282.4 priced out, 0.136 skipped.
+    Reality first: that is the world. The evicted, with no income, cannot pay
+    a fee in a rich city any more than in a poor one. Where care is paid at
+    the door, the uninsured destitute go without ordinary care and are owed
+    only an emergency's (the US's EMTALA, 1986). Jerus's decision 1 is the
+    model of it (`Household.affordCare()`: the destitute pay nothing and go
+    unserved). So the claim is restated, not the fixture moved:
+    - every other cell pays whole, at zero tolerance;
+    - those who lost their home hold less than their basket and their bill;
+    - the city's own reading of who can pay (`Game.careAffordability()`) is
+      short of one by their unpaid share of the heads alone, to 1e-12, by
+      its own weights (`Game.careHeads()`, now package-private);
+    - the clinics serve the offered at the share they were handed, exactly;
+      the fees are full service less the turned away's; nobody is priced out
+      of a care the unhoused do not need (senior care: still exactly 1); and
+      the bills skipped are theirs, exactly.
+
+    The share short of one is read on the city's reading now, not the
+    clinics' figure, because the clinics read the shares mid-month, after
+    the hires, and the deaths and the migration after that move the heads:
+    on the laptop the clinics were handed 0.9065 for childcare where the
+    heads now weigh it 0.9062. The shares themselves are struck once, at
+    the month's top, and only mix between strikes, so a cell short at the
+    read is still short now. Section 15's fee-funded twin is restated the
+    same way: every other cell of half a household pays whole, and the
+    heads' unpaid share beyond the unhoused's is at most `FEE_PRICED_OUT`.
+    On the laptop the whole harness is green: childcare 0.9062 by the heads
+    now, 0.093813 of them unhoused (the clinics were handed 0.9065), general
+    care 0.9184; in section 15 the share beyond the unhoused is 1e-17. When
+    nobody is turned away, every claim is the first statement to the bit
+    (the fees and the priced out at zero tolerance).
+
+    On the merge with 0.9.270 (HCT1's housing) the rich city holds nobody
+    unhoused, and section 14 passes as first stated, to the bit. Section
+    15's twin goes red in main's own three FS11 rows, matched by label, the
+    first wording kept whole inside the restated one: its "EI run out" cell
+    (x248.7) pays nothing, its money (0.0040) under its basket (0.0097),
+    13% of the childcare heads. On main the same rows are red at 66 of 67
+    cells and 0.113 of 208.8. FS11 owns causing that premise, so it is not
+    restated here.
 
 ## 8. What is left
 
