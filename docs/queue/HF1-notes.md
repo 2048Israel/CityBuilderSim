@@ -246,6 +246,9 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
 - REV-HF1's four mended (above); the touched harnesses (DeathRecord, HouseholdMemory, Outside, Ashbourne,
   HouseholdStage) green on the laptop. P1 moves the trace, so the whole suite has not yet read it: the ALL dry run is
   the pick (the orchestrator, 06:28), on the box after SW3, MTI1 and OBK1, on "HF1 dry go".
+- Stopped 12-04 03:10 for the laptop's 05:00 restart, nothing running: branch at the commit after de0e514dc, main
+  0.9.273 merged, `--fast` green; HF1's six (DeathRecord, HouseholdMemory, Outside, Ashbourne, HouseholdStage,
+  SaveFile) green on 0.9.272 merged. Waiting on "HF1 80 go" (after LE1 ships).
 - NEXT: mail "HF1 mends at <commit>"; the reviewer's SHIP on the delta is the go for the 80 against
   docs/ensemble/0.9.267.md (the orchestrator, 13:18: the newest, SW3's; before it 0.9.266.md and 0.9.255.md, not
   the brief's 0.9.247.md), in the box's queue of 80s (the orchestrator, 12-04 02:35: each batch's 80, dry run and gate on the main it ships
