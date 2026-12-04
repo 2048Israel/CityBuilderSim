@@ -62,6 +62,11 @@ Order: the model, the save, then the screens (contract 4).
      preferred refused and Equity.offer's world declined the bank (its dividend test), the households alone 2.0e15.
      A refusal with the price added means a treasury overdrawn, so `cash + size` fell short: the fixture gives the
      price on top of no less than nothing and puts the cash back after, printing the cash and its room.
+   - Merged 0.9.276 (LE1, 015bfefde): LE1's section 60 calls the same helper, so sections 60 and 71, the panel's entry
+     and the line choices all take the share route and the cash fix (REV-LE1: whichever lands second moves both).
+     KeptCheck and FrameCheck all OK on it here (target/ux22/bc-box276.txt; the box held by UXE1 and HF1), the DeskCurve
+     green on these months too. "W held on the map pans it" was red here once before the merge, UX4's noted flake
+     (another window holding the focus), green on the box's dry run and here after.
 
 ## Calls (★ a design choice)
 
