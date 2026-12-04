@@ -13,6 +13,12 @@ Three rows, in order, each caused on main first:
 
 Design calls are marked ★.
 
+**Where it stopped (2026-12-04 03:2x, before the laptop's 05:00 restart):** the build, REV-LE1's six and
+its P3 are done, and REV-LE1 gave SHIP. The branch is current with main 0.9.273 at `6143ca380`, pushed.
+Next is the 80, on the orchestrator's go, after MED2 and EDU3 ship (merge origin/main first). After it
+come the dry run, the gate-run line, known-reds and the figures below, then the marker drop, ready
+and the bus state.
+
 ## LE1: borrowers before the limit
 
 ### Cause on main
