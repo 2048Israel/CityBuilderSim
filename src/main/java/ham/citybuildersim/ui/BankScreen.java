@@ -118,10 +118,11 @@ final class BankScreen {
         pool.forget();
     }
 
-    /** Another city opened (UserInterface.leaveTheLastCity()): no month of it has been drawn, and the charts are back on their range. */
+    /** Another city opened (UserInterface.leaveTheLastCity()): no month of it has been drawn, the charts are back on their range and the sheet's Sankey at fit. */
     void leaveCity() {
         drawnMonth = Integer.MIN_VALUE;
         historyWindow.reset();
+        sheetCamera.fit();
         // Lending's choices (UX22) belong to the city left: the map is not lit by its stages in the next one, and its worst borrower is the one docked.
         creditLit = false;
         borrowerPicked = null;
@@ -1755,7 +1756,7 @@ final class BankScreen {
     private HBox watchLine(Cell c, Runnable go) {
         Region dot = Kept.region();
         dot.setMinSize(8, 8);
-        dot.setPrefSize(8, 8);
+        Pieces.prefSize(dot, 8, 8);     // Region.setPrefSize requests layout even for equal dimensions: a kept dot is sized only when it changes
         dot.setMaxSize(8, 8);
         dot.setStyle("-fx-background-color: " + c.tone() + "; -fx-background-radius: 4;");
         String label = c.label().charAt(0) + c.label().substring(1).toLowerCase(java.util.Locale.ROOT);

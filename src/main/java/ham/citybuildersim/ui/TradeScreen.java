@@ -110,6 +110,10 @@ final class TradeScreen {
         vault.leaveCity();
         riverCamera.fit();
         partnerCamera.fit();
+        // The floor's staged order (UX22) was read off the last city's: the card is shut and its choices are the defaults until the new city's order is staged.
+        floorOpen = false;
+        floorMonths = 0;
+        floorShare = VaultFloor.DEFAULT_SHARE;
     }
 
     /* =====================================================================
@@ -831,6 +835,16 @@ final class TradeScreen {
         return Kept.scope(key, () -> details(key, caption, openLines, this::showForeignMenu, inside));
     }
 
+    /**
+     * A card placed by itself in the page's column: its own height again. row() stretches each of its cards to the tallest, and a
+     * kept card that stood in a row (the Overview's month card with the river off) keeps that stretch when the river puts it in a
+     * column of its own, where a page built new has none (UX22).
+     */
+    static <R extends Region> R alone(R card) {
+        if (card.getMaxHeight() != Region.USE_COMPUTED_SIZE) card.setMaxHeight(Region.USE_COMPUTED_SIZE);
+        return card;
+    }
+
     /** Cards side by side in equal columns, each as tall as the tallest. */
     static GridPane row(Node... cards) {
         GridPane g = equalColumns(cards.length, TILE_GAP);
@@ -916,12 +930,12 @@ final class TradeScreen {
             VBox who = dock ? Kept.scope("partners", () -> partners.dockCard(false)) : null;
             // The river is as wide as the page asks: its card has a row to itself, the rest follow.
             if (showRiver) {
-                page.getChildren().add(month);
+                page.getChildren().add(alone(month));
                 page.getChildren().add(row(holdings, trade));
-                if (who != null) page.getChildren().add(who);
+                if (who != null) page.getChildren().add(alone(who));
             } else {
                 page.getChildren().add(row(month, holdings));
-                page.getChildren().add(who == null ? trade : row(trade, who));
+                page.getChildren().add(who == null ? alone(trade) : row(trade, who));
             }
         }
         page.getChildren().add(Kept.scope("doors", this::doorsRow));

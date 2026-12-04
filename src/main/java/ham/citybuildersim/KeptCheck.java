@@ -4667,6 +4667,20 @@ public class KeptCheck {
                     on.showBank(); on.settle();
                     return null;
                 });
+                // UX22: Its books' waterfall has a step for every line of the month that is not nil, and the late desk loss of an under close is one, so
+                // the page is not as long after an adequate close as after an under one, offer or no offer. The viewport that sits between the page with the
+                // card and the page without it is derived from this month's page: the card's own height and the gap it leaves in the column.
+                double[] derived = fx(() -> {
+                    double with = content.getLayoutBounds().getHeight();
+                    double gone = card.getLayoutBounds().getHeight()
+                            + (card.getParent() instanceof javafx.scene.layout.VBox column ? column.getSpacing() : 0);
+                    var sp = on.pageScroller();
+                    double viewport = with - gone / 2 + sp.getInsets().getTop() + sp.getInsets().getBottom();
+                    sp.setMinHeight(viewport); sp.setPrefHeight(viewport); sp.setMaxHeight(viewport);
+                    on.settle();
+                    return new double[] {with, gone, viewport};
+                });
+                System.out.printf("106 close %d: the page with the card %.1f px, the card and its gap %.1f px, the derived viewport %.1f px%n", close, derived[0], derived[1], derived[2]);
                 Bank bank = waiting.getBank();
                 check("106 fixture close " + close + ": native raw equity really crosses " + (adequate ? "above" : "under") + " minimum",
                         bank.equity() > 0 && (adequate ? bank.equity() > bank.minimumEquity() : bank.equity() < bank.minimumEquity()));
@@ -9230,6 +9244,13 @@ public class KeptCheck {
                         bad.append("a figure reads \"").append(figures.get(i).getText()).append("\" after its count, not \"").append(words[i][1]).append("\"; ");
                     }
                 }
+                if (!changed) {
+                    // UX22: equal words on the Overview: only its bars grew, and once they are grown the page is the page a month's figures draw,
+                    // as the Month page it replaced was at once.
+                    KeptBench.Page p = bench.trade("the page", page);
+                    String d = againstNewAsIs(bench, p);
+                    if (d != null) bad.append("not the page built new once the bars are grown: ").append(d.replace('\n', ' ')).append("; ");
+                }
             }
             return bad.length() == 0 ? null : "at " + (paused ? "a paused clock" : KeptBench.speedLadder()[at] + "x") + " on " + page + ": " + bad;
         }
@@ -9340,13 +9361,14 @@ public class KeptCheck {
         }
 
         // Equal displayed endpoints must not start a count even at a slow or paused clock; stagnant trade is legitimate.
+        // UX22: the Overview these words are read on has the goods' bars too, which grow on every month's first draw whatever the words say (the Month page this read had none), so the bars are expected to grow and the figures are not.
         int slow = 0;
         while (ladder[slow] > top) slow++;
         final int slowRung = slow;
-        String unchanged = fx(() -> tradeRung(g, bench, names.get(0), false, slowRung, false, true, false));
+        String unchanged = fx(() -> tradeRung(g, bench, names.get(0), true, slowRung, false, true, false));
         if (unchanged != null) System.out.println("  unchanged Month figures: " + unchanged);
         check("equal SOLD and BOUGHT saved-month words start no count at a slow clock", unchanged == null);
-        unchanged = fx(() -> tradeRung(g, bench, names.get(0), false, ladder.length - 1, true, true, false));
+        unchanged = fx(() -> tradeRung(g, bench, names.get(0), true, ladder.length - 1, true, true, false));
         if (unchanged != null) System.out.println("  unchanged Month figures, paused: " + unchanged);
         check("equal SOLD and BOUGHT saved-month words start no count at a paused clock", unchanged == null);
 
