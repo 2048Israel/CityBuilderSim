@@ -89,6 +89,9 @@ matrix's two views.
 
 UX21 receives The economy as Sectors' first tab (`SectorScreen.TOP_PAGES`); UX23 the ladder in Education › After school.
 
+- `FinancesScreen.hubPage`: the rollover card is made before the doors (1e042a477, below). UX22 redraws Finances: keep
+  the rollover's plan read before any figure the debt market prices, until MKT1 prices the month's end.
+
 ## ★ Findings and calls
 
 - ★ Mockup 9's "−$8k" is the surplus less the remittance and the exchange gain; mockup 10 also lists the fees as
@@ -140,6 +143,14 @@ UX21 receives The economy as Sectors' first tab (`SectorScreen.TOP_PAGES`); UX23
   the getter first (a later batch).
 - ★ The Infrastructure line's door opens Infrastructure › Roads.
 - ★ The flow lists revenue in `BudgetLines`' order, not by size.
+- ★ The Finances hub makes its rollover card first and lays it out last (`FinancesScreen.hubPage`, 1e042a477). The
+  rollover's plan prices the debt market (`Game.rolloverPlan()` -> `quoteTBill()` -> `priceTheDebtMarket()`) on the
+  month's cash, and a month moves the cash after the market was last priced: at KeptCheck's month 6097 (the city's cash
+  first below nothing) the doors' "Borrow at home" read 9.66% ahead of it and 9.71% after, on the same page. Main never
+  showed it because its section 59 window began at month 6139; UX20's longer sections moved the window over 6097. Interface
+  only: a draw prices the market where it priced it before, in the order the page reads it.
+- Latent, main's, queued as MKT1: drawing a page prices the debt market, so a draw changes the model (a strike added in
+  the wrong place moved the city's path in the trial above). The month should end priced, and a page only read.
 - CHECK, for a later batch, not ours: BooksPanelCheck's section 6 run alone once showed Real Estate's Investors statement
   "$0.00000000000000048" cut short (a near-zero figure formatted in full). Not seen in the full run.
 
@@ -596,11 +607,41 @@ The gaps, as H-K2-mutations.md names them:
 
 ## The trace
 
-(the proof that the one model change leaves the playtest trace byte-identical)
+The default `LongPlaytest`, traced (`-Dplaytest.trace`, both data files named, `-Xmx4g`, one JVM at a time, on the
+laptop), on main as UX20 last merged it (30f6d8a1c, 0.9.274) and on UX20 at 7e756c132. All eight files are
+byte-identical, so no ensemble is owed:
+
+| file | main 30f6d8a1c | UX20 7e756c132 |
+|---|---|---|
+| t-month.csv | 9f3a3a4610a347370f9ad2bfef26c763 | 9f3a3a4610a347370f9ad2bfef26c763 |
+| t-borrow.csv | 7616420e056dccfb847882378b654e5f | 7616420e056dccfb847882378b654e5f |
+| t-house.csv | 4fe0e03f42a726cb93f683c61becd7c3 | 4fe0e03f42a726cb93f683c61becd7c3 |
+| t-pop.csv | 6f751f4eb5b40e3b5aefcc18a9e409d5 | 6f751f4eb5b40e3b5aefcc18a9e409d5 |
+| t-bank.csv | 40e11de13167035098092b5590b18205 | 40e11de13167035098092b5590b18205 |
+| t-bonds.csv | 65606a3762f24e0d6d0540db90ff24bd | 65606a3762f24e0d6d0540db90ff24bd |
+| t-build.csv | 1f588c86848571960765500b0a1e048d | 1f588c86848571960765500b0a1e048d |
+| t-labour.csv | 2024a23474fef56984929cc8f9756a1f | 2024a23474fef56984929cc8f9756a1f |
+
+Both runs exit 1 on the same one line, main's own ("industry stands farther out than the homes 1 time(s), months
+2400-2400"); the logs differ in 6 of 808 lines, all run times, clock stamps and identity hashes. The one commit
+after 7e756c132 that touches src (1e042a477) is the Finances hub's order of cards, interface only, which the
+playtest never draws. The fee parts change no figure: `statementFor` splits `fees` into its parts and adds the
+home fuel and the bays it charged and did not print; nothing in the month reads a statement.
 
 ## Checks
 
-(to fold at the end: the mutation tables in target/ux20/H-A1-mutations.md, H-A2-..., B-, C-, D-; PanelPagesCheck section 5's "a full ground with the ovens at 90% says both" on People, red since A1's alarms, moves in slice B)
+- KeptCheck on the gate box at 1e042a477: all OK (section 59's hub "(0 differ)"). Before the hub's mend, the box's one
+  red was section 59 (below); main's KeptCheck on the box at 30f6d8a1c is all OK (the control).
+- On the laptop, KeptCheck's "the kept page and the new page are the same picture at 3 months, to SHADE_LEVELS" is red at
+  sections 70 (Government's Overview, 2 and 4 pixels) and 83 (Household money, 192 and 301 pixels), signatures equal, and
+  "Government in the panel, Spending: ...the scroll is where it was put" once (3.3 px at month 6341). None of the three is
+  red on the box, with or without a mend (three box runs, target/ux20/F2-*). The pixels are the flows' pictograms: Prism
+  keeps a small stroked shape's mask from where it was first drawn and moves it by whole pixels, and a month moves the
+  Sankey's tags by a fraction of one, so a kept pictogram is a shade off a new one on the laptop's renderer. A mend that
+  changed the path every other month to force a new mask was tried and not taken: it beats the renderer, not a fault.
+- FrameCheck, BooksPanelCheck, PanelPagesCheck, GovernmentViewCheck, SankeyCheck (one known line, KFS1's young town),
+  HouseholdCheck and CrimeCheck green at their slices' runs; the whole suite at the end (below).
+- No KeptTimingCheck budget is raised: the batch does not touch KeptTimingCheck.
 
 ## For the manual
 
