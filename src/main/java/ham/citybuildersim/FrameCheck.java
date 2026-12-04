@@ -796,9 +796,9 @@ public class FrameCheck {
         List<double[]> boxes = b.markBoxes();
         boolean inRow = !boxes.isEmpty();
         for (double[] m : boxes) {
-            inRow &= m != null && near(m[2], FrameBench.markSide(), PX) && near(m[3], FrameBench.markSide(), PX) && near(m[1], stripFoot + FrameBench.rowTop(), PX);
+            inRow &= m != null && m[2] >= FrameBench.markWidth() - PX && near(m[3], FrameBench.markSide(), PX) && near(m[1], stripFoot + FrameBench.rowTop(), PX);
         }
-        check("the marks are " + (int) FrameBench.markSide() + " px squares in a row under the strip, the first beside the rail (" + (boxes.isEmpty() ? "none" : box(boxes.get(0))) + ")",
+        check("the marks are " + (int) FrameBench.markSide() + " px tall and at least " + (int) FrameBench.markWidth() + " wide, in a row under the strip, the first beside the rail (" + (boxes.isEmpty() ? "none" : box(boxes.get(0))) + ")",
                 inRow && near(boxes.get(0)[0], railRight + FrameBench.rowLeft(), PX));
         int firstWarns = say.size();
         for (int i = say.size() - 1; i >= 0; i--) if (say.get(i).contains(" warns ")) firstWarns = i;
@@ -809,34 +809,47 @@ public class FrameCheck {
         b.redraw();
         check("an unchanged redraw leaves every mark and all it holds as they were", look.equals(b.markLook()) && !look.isEmpty());
         int still = 0, moved = 0, lost = 0;
-        javafx.scene.Node land = b.marks().get(kinds(b.marksSay()).indexOf("LAND"));
         for (int m = 0; m < ROW_MONTHS || (still == 0 && m < ROW_MONTHS + ROW_WAIT); m++) {
-            List<String> said = b.marksSay();
+            List<String> said = b.marksSay(), chipSaid = b.chipSays();
             List<javafx.scene.Node> nodes = b.marks();
             List<String> before = b.markLook();
             month(b);
-            int at = kinds(b.marksSay()).indexOf("LAND");
-            if (at < 0 || b.marks().get(at) != land) lost++;
-            if (!said.equals(b.marksSay())) continue;
+            List<String> nowSays = b.marksSay();
+            List<javafx.scene.Node> after = b.marks();
+            // Every red that stands before and after the month is the same node (a scope a kind, never a place in the row).
+            for (String kind : kinds(said)) {
+                int was = kinds(said).indexOf(kind), now = kinds(nowSays).indexOf(kind);
+                if (now >= 0 && after.get(now) != nodes.get(was)) lost++;
+            }
+            if (!said.equals(nowSays) || !chipSaid.equals(b.chipSays())) continue;
             still++;
-            if (!nodes.equals(b.marks()) || !before.equals(b.markLook())) moved++;
+            if (!nodes.equals(after) || !before.equals(b.markLook())) moved++;
         }
-        check("a month that changes no alert changes no mark: the same nodes, their look and their place (" + still + " such months, " + moved + " moved)", still > 0 && moved == 0);
+        check("a month that changes no alert changes no node of the row (the marks and the chip): the same nodes, their look and their place; a figure's words are the month's (" + still + " such months, " + moved + " moved)", still > 0 && moved == 0);
         check("...and a mark that stays keeps its node through months that change others (" + lost + " lost it)", lost == 0);
+        // The months may have taken the ground's alert back (it is a mark while it is red, in the chip while it is amber, gone when it clears): cause it again for the clicks.
+        quietly(() -> b.change(() -> AlertsCheck.cause(g, Alerts.Kind.LAND)));
+        check("fixture: the ground's alert is a red mark again for the clicks (" + b.marksSay() + ")", kinds(b.marksSay()).contains("LAND"));
 
-        out.println("  hover, left and right");
-        b.pointAt(Alerts.Kind.LAND, true);
+        out.println("  click, the card in place, and right");
+        b.mark(Alerts.Kind.LAND, true);
         List<String> tip = b.tipWords();
-        check("the pointer on a mark brings its card out: its title, its line and the two clicks (" + tip + ")",
-                tip != null && tip.size() >= 4 && tip.stream().anyMatch(s -> s.toLowerCase().contains("left click opens") && s.contains("right click dismisses")));
+        check("a click on a mark opens its card in place, on the map: its title, its line, since when, the page and Dismiss (" + tip + ")",
+                tip != null && tip.size() >= 5 && tip.stream().anyMatch(s -> s.startsWith("Open since")) && tip.contains("Dismiss") && "ground".equals(b.mode())
+                        && b.cardKind() == Alerts.Kind.LAND);
         double[] card = b.tipBox();
         check("...inside the window under the row (" + box(card) + ")",
                 card != null && card[0] >= railRight - PX && card[0] + card[2] <= win[0] + PX && card[1] >= stripFoot + FrameBench.rowTop() + FrameBench.markSide() - PX);
         b.redraw();
         check("...a redraw leaves it out with the same words", tip != null && tip.equals(b.tipWords()));
-        b.pointAt(Alerts.Kind.LAND, false);
-        check("...and it goes with the pointer", b.tipWords() == null);
-
+        b.mark(Alerts.Kind.LAND, true);
+        check("...a second click puts it away", b.tipWords() == null && b.cardKind() == null);
+        b.mark(Alerts.Kind.LAND, true);
+        b.key(KeyCode.ESCAPE);
+        check("...Esc puts it away and the map stays (" + b.mode() + ")", b.tipWords() == null && "ground".equals(b.mode()));
+        b.mark(Alerts.Kind.LAND, true);
+        b.pressMap();
+        check("...a press on the map puts it away", b.tipWords() == null && b.cardKind() == null);
         int open = b.openAlerts();
         b.mark(Alerts.Kind.LAND, false);
         List<List<String>> toasts = b.toasts();
@@ -850,9 +863,10 @@ public class FrameCheck {
                 && b.toasts().stream().noneMatch(t -> t.contains("Undo")));
 
         b.mark(Alerts.Kind.LAND, true);
+        check("the card's title opens the alert's own view", b.pressCard(""));
         double[] sheet = b.sheetBox();
         List<String> crumbs = b.crumbs(), page = b.pageWords();
-        check("the left click opens it in the panel beside the rail, " + (int) FrameBench.panelWidth() + " px, the map in view (" + b.mode() + ", " + box(sheet) + ")",
+        check("...in the panel beside the rail, " + (int) FrameBench.panelWidth() + " px, the map in view (" + b.mode() + ", " + box(sheet) + ")",
                 "panel".equals(b.mode()) && sheet != null && near(sheet[2], FrameBench.panelWidth(), PX) && !b.dimmed());
         check("...at Alerts > its title (" + crumbs + ")", crumbs.size() == 2 && "Alerts".equals(crumbs.get(0)) && !crumbs.get(1).isEmpty());
         check("...with what is happening, its two years, what to do and how to put it away", page.contains("WHAT IS HAPPENING") && page.contains("WHAT TO DO")
@@ -875,21 +889,25 @@ public class FrameCheck {
         }));
         int all = b.openAlerts();
         List<String> marks = b.marksSay();
-        check("fixture: more alerts than the row shows (" + all + " open)", all > Alerts.SHOWN);
-        check("eight marks and one for the rest (" + marks.size() + " and " + (b.marks().size() - marks.size()) + ")", marks.size() == Alerts.SHOWN && b.marks().size() == Alerts.SHOWN + 1);
-        b.foldMark();
-        long dismiss = b.pageWords().stream().filter("×"::equals).count();   // UX23: a row has a cross that dismisses, no chip of words
-        check("the +N mark opens the whole list in the panel (" + dismiss + " rows of " + all + ")", "panel".equals(b.mode()) && dismiss == all);
+        List<String> chip = b.chipSays();
+        check("fixture: more alerts than the old row showed (" + all + " open)", all > Alerts.SHOWN);
+        check("every red is a mark and the ambers are one chip, no +N (" + marks.size() + " marks, " + chip.size() + " ambers, " + b.marks().size() + " in the row)",
+                marks.size() + chip.size() == all && b.marks().size() == marks.size() + (chip.isEmpty() ? 0 : 1));
+        if (!chip.isEmpty()) {
+            b.chipMark();
+            long dismiss = b.pageWords().stream().filter("×"::equals).count();   // UX23: a row has a cross that dismisses, no chip of words
+            check("the chip opens Alerts on its watch list in the panel (" + dismiss + " rows of " + chip.size() + " ambers)", "panel".equals(b.mode()) && dismiss == chip.size());
+        }
         b.rail("finances");
         b.pathButton("Wide");   // UX11: Finances opens in the panel
         double[] path = b.pathBox();
         boolean inPath = path != null && !b.markBoxes().isEmpty();
         double lastRight = 0;
         for (double[] m : b.markBoxes()) {
-            inPath &= m != null && near(m[2], FrameBench.wideMarkSide(), PX) && m[1] >= path[1] - PX && m[1] + m[3] <= path[1] + path[3] + PX && m[0] + m[2] <= path[0] + path[2] + PX;
+            inPath &= m != null && near(m[3], FrameBench.wideMarkSide(), PX) && m[1] >= path[1] - PX && m[1] + m[3] <= path[1] + path[3] + PX && m[0] + m[2] <= path[0] + path[2] + PX;
             if (m != null) lastRight = Math.max(lastRight, m[0] + m[2]);
         }
-        check("a wide page has the row in its path line, " + (int) FrameBench.wideMarkSide() + " px marks short of the line's buttons (to " + (int) lastRight + ")",
+        check("a wide page has the row in its path line, " + (int) FrameBench.wideMarkSide() + " px tall marks short of the line's buttons (to " + (int) lastRight + ")",
                 "wide".equals(b.mode()) && inPath);
         b.open("main-menu", null, null);
         check("the game menu has no row", b.markBoxes().stream().allMatch(m -> m == null));

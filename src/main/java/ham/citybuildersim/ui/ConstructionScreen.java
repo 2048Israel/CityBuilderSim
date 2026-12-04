@@ -190,18 +190,32 @@ final class ConstructionScreen {
         return Kept.column(4, headLine, strip);
     }
 
-    /** The queue in months: everything owed on site over what the crews would do a month with every post filled, NaN for none. */
-    private static double queueMonths(Game g) {
-        double atEveryPost = g.getBuildingOutputAtEveryPost();
-        return atEveryPost > 0 ? g.getBuildingManager().pointsOwedOnSite() / atEveryPost : Double.NaN;
+    /**
+     * The queue in months: the model's months queued at home (BuildingManager.monthsQueued(), what the price of a point and the foreign crews'
+     * threshold are priced by), which the Building chip says too; NaN, "stalled", where the builders have no month or no crews
+     * (BuildingManager.foreignTradeOn() false) or the getter is not finite. It was the screen's own division, everything owed on site over
+     * the output at every post, which counted what the foreign crews have booked and so read apart from the price's (UX23).
+     */
+    static double queueMonths(Game g) {
+        BuildingManager bm = g.getBuildingManager();
+        double months = bm.foreignTradeOn() ? bm.monthsQueued() : Double.NaN;
+        return Double.isFinite(months) ? months : Double.NaN;
+    }
+
+    /** The Building chip's words for the queue, "14 mo": a whole month from ten, a tenth under; "" where nothing is queued or the builders are stalled (the page says so). */
+    static String queueWords(Game g) {
+        double months = queueMonths(g);
+        if (!(months >= .05)) return "";
+        return months >= 10 ? String.format("%,.0f mo", months) : String.format("%.1f mo", months);
     }
 
     /** What the queue's (i) says. */
     private static String queueInfo(Game g) {
         double limit = BuildersShort.KNEE_MONTHS;
         return
-                "The queue is everything owed on site over what the builders' crews would do a month with every "
-                + "post filled, after the repairs - the reading every order's wait is quoted at. Past "
+                "The queue is the work owed on site at home (what foreign crews have taken is not in it) over what the "
+                + "builders' crews would do a month with every post filled, after the repairs - the reading every "
+                + "order's wait is quoted at, and the one the Building chip says. Past "
                 + (int) limit + " months of it the price of a point rises, and the builders build themselves "
                 + "another depot. No business is held to one order or to months of the queue: each weighs that "
                 + "price and the interest on its wait, and stops ordering when they do not pay. "

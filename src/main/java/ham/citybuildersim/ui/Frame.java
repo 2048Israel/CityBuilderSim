@@ -388,11 +388,11 @@ final class Frame {
         return true;
     }
 
-    /** Whether Esc is the frame's now: it folds the wide sheet, steps the panel up, closes the borrow ticket (UX15), or takes the land office's map head away. */
+    /** Whether Esc is the frame's now: it puts a mark's card away (UX23), folds the wide sheet, steps the panel up, closes the borrow ticket (UX15), or takes the land office's map head away. */
     boolean escapeTakes() {
         String screen = ui.currentScreen;
         if (UserInterface.isGameMenu(screen)) return false;
-        if (mode == WIDE || mode == PANEL || ticket.showing() || console.showingCard()) return true;
+        if (mode == WIDE || mode == PANEL || ticket.showing() || console.showingCard() || alerts.cardOpen()) return true;
         MapView map = ui.game == null ? null : ui.landScreen.mapView();
         return map != null && map.landTools();
     }
@@ -405,7 +405,9 @@ final class Frame {
      */
     boolean escape() {
         if (!escapeTakes()) return false;
-        if (console.escape()) {
+        if (alerts.cardOpen()) {
+            alerts.unpoint();   // a mark's card (UX23) goes first, the page and map keep their place
+        } else if (console.escape()) {
             // The page and map keep their place while the console's card closes.
         } else if (ticket.showing()) {
             ticket.close();

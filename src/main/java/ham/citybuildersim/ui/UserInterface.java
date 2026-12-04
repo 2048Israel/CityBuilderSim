@@ -2186,10 +2186,22 @@ public class UserInterface extends Application {
      * @param tip    what the tooltip says, short; the long text is `more`
      * @param more   the (i)'s popover, or null for a tile with none
      * @param keys   the lines City History draws when the tile is clicked
+     * @param foot   the colour of the 2 px foot an open alert about the tile's figure gives it (UX23; HeadlineTile.footOf), "" for none
      */
     record Headline(String label, String area, String value, String valueTone,
                             String[] change, String changeTone,
-                            String tip, String more, String[] keys) { }
+                            String tip, String more, String[] keys, String foot) {
+
+        Headline(String label, String area, String value, String valueTone, String[] change, String changeTone,
+                 String tip, String more, String[] keys) {
+            this(label, area, value, valueTone, change, changeTone, tip, more, keys, "");
+        }
+
+        /** The same tile with the foot an alert gives it. */
+        Headline footed(String colour) {
+            return new Headline(label, area, value, valueTone, change, changeTone, tip, more, keys, colour);
+        }
+    }
 
     /**
      * A change line, longest wording first: the tile shows the longest that
@@ -2277,12 +2289,12 @@ public class UserInterface extends Application {
             gdpLine = words("flat, real, 12 mo", "flat, real", "flat");
         } else {
             String arrow = grew > 0 ? "▲" : "▼";
-            gdpLine = words(arrow + " " + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", "") + " real, 12 mo",
-                    arrow + " " + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", "") + " real",
-                    arrow + " " + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", ""));
+            // "a year" is the line's first words (UX23), not the figure's: a figure is never cut, and the strip is as wide as the window at 1536.
+            String real = Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", "");
+            gdpLine = words("a year \u00b7 " + arrow + " " + real + " real", arrow + " " + real + " real", arrow + " " + real);
             gdpTone = grew > 0 ? Palette.GOOD : Palette.BAD;
         }
-        out.add(new Headline(GDP, Palette.BUSINESS, money(annualGdp(na)) + " / yr", Palette.TEXT_HEAD,
+        out.add(new Headline(GDP, Palette.BUSINESS, money(annualGdp(na)), Palette.TEXT_HEAD,
                 gdpLine, gdpTone,
                 String.format("What the city made in a year: the last twelve months of output%s.%n"
                         + "Under it, real growth: the last twelve months against the twelve before,"
@@ -2304,7 +2316,7 @@ public class UserInterface extends Application {
         if (prices.hasRate()) {
             double inflation = prices.inflation();
             double off = inflation - target;
-            inflValue = Formats.INSTANCE.percentage(unsigned0(inflation * 100, 1) / 100, "%.1f%%") + " / yr";
+            inflValue = Formats.INSTANCE.percentage(unsigned0(inflation * 100, 1) / 100, "%.1f%%");
             String side = off > 0 ? "over" : "under";
             inflLine = Math.abs(off) < .0005
                     ? words("on the " + DebtManager.targetWords(target) + " target", "on target")
@@ -2337,7 +2349,7 @@ public class UserInterface extends Application {
          * on next month. "N points over the target" is in the tooltip.
          */
         out.add(new Headline("INFLATION", Palette.MONEY, inflValue,
-                prices.hasRate() ? inflTone : Palette.TEXT_HEAD, anchorLine(game), anchorTone(game),
+                prices.hasRate() ? inflTone : Palette.TEXT_HEAD, yearly(prices.hasRate(), anchorLine(game)), anchorTone(game),
                 inflationTip(game, prices.hasRate() ? inflLine[0] : null),
                 inflationMore(game),
                 new String[] {"inflation", "priceIndex"}));
@@ -2347,8 +2359,8 @@ public class UserInterface extends Application {
         long unfilled = 0;
         for (long v : pm.getJobVacancy()) unfilled += Math.max(0, v);
         String workTone = PeopleScreen.outOfWorkTone(jobless);
-        String[] workLine = jobless > PeopleScreen.OUT_OF_WORK_FAR ? words("far too many idle", "too many idle", "idle")
-                : jobless > PeopleScreen.OUT_OF_WORK_HIGH ? words("high")
+        // The line says how many people (UX23: the number out of work, in place of "high" and "far too many idle": the figure's colour says how bad).
+        String[] workLine = jobless > PeopleScreen.OUT_OF_WORK_HIGH ? words(people(pm.getUnemployed()) + " people", people(pm.getUnemployed()))
                 : jobless < PeopleScreen.OUT_OF_WORK_SHORT
                         ? (unfilled > 0 ? words("jobs going unfilled", "jobs unfilled", "unfilled")
                                         : words("nobody spare", "none spare"))
@@ -2393,6 +2405,11 @@ public class UserInterface extends Application {
                         pct2(market.getRate())),
                 moneyWhy(market, fx),
                 new String[] {"policyRate", "fxRate"}));
+        // An open alert about a tile's figure gives it a foot in the alert's colour (UX23): the five in the order they were made.
+        HeadlineTile.Tile[] about = {HeadlineTile.Tile.POPULATION, HeadlineTile.Tile.GDP, HeadlineTile.Tile.INFLATION,
+                HeadlineTile.Tile.OUT_OF_WORK, HeadlineTile.Tile.POLICY_RATE};
+        Alerts.View alerts = game.getAlerts().view(game);
+        for (int i = 0; i < about.length; i++) out.set(i, out.get(i).footed(HeadlineTile.footOf(alerts, about[i])));
         return out;
     }
 
@@ -2487,8 +2504,20 @@ public class UserInterface extends Application {
                 + (Money.nothing(income) ? Palette.TEXT_MUTED : income > 0 ? Palette.GOOD : Palette.BAD) + ";");
         month.setMinWidth(Region.USE_PREF_SIZE);
 
+        // An open alert about the treasury gives it its state word, "hoarding", in the alert's colour, and a foot of it (UX23).
+        Alerts.View alerts = game.getAlerts().view(game);
+        String foot = HeadlineTile.footOf(alerts, HeadlineTile.Tile.TREASURY), state = HeadlineTile.stateOf(alerts, HeadlineTile.Tile.TREASURY);
+        List<javafx.scene.Node> beside = new ArrayList<>(List.of(figure, month));
+        if (!state.isEmpty()) {
+            Label said = Kept.label("· " + state);
+            said.setStyle(Fonts.sansSemiBold() + " -fx-font-size: " + TILE_CHANGE + "px; -fx-text-fill: " + foot + ";");
+            said.setMinWidth(Region.USE_PREF_SIZE);
+            beside.add(said);
+        }
+
         // Two rows in the strip (UX2): the label, then the cash with the month's earnings beside it, as the tiles have it.
-        HBox cashRow = Kept.row(TILE_GAP, figure, month);
+        HBox cashRow = Kept.row(TILE_GAP);
+        Kept.set(cashRow.getChildren(), beside);
         cashRow.setAlignment(Pos.BASELINE_LEFT);
         VBox words = Kept.column(-1, labelRow, cashRow);
         words.setAlignment(Pos.CENTER_LEFT);
@@ -2497,12 +2526,13 @@ public class UserInterface extends Application {
         HBox block = Kept.row(10, coin, words);
         block.setAlignment(Pos.CENTER_LEFT);
         block.setMinWidth(Region.USE_PREF_SIZE);
-        String rest = "-fx-padding: 1 14 1 10; -fx-background-color: " + Palette.RAISED + ";"
-                + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 1; -fx-cursor: hand;";
+        String rest = "-fx-padding: 1 14 " + (foot.isEmpty() ? 1 : 0) + " 10; -fx-background-color: " + Palette.RAISED + ";"
+                + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 1 1 " + (foot.isEmpty() ? 1 : 3) + " 1; -fx-cursor: hand;";
         // The look the pointer calls for (a kept block is not entered afresh when it is drawn again under the pointer).
-        block.setStyle(rest + " -fx-border-color: " + (block.isHover() ? Palette.MONEY : Palette.EDGE) + ";");
-        Kept.give(block.onMouseEnteredProperty(), e -> block.setStyle(rest + " -fx-border-color: " + Palette.MONEY + ";"));
-        Kept.give(block.onMouseExitedProperty(), e -> block.setStyle(rest + " -fx-border-color: " + Palette.EDGE + ";"));
+        block.setStyle(rest + " -fx-border-color: " + HeadlineTile.edge(block.isHover() ? Palette.MONEY : Palette.EDGE, foot) + ";");
+        Kept.give(block.onMouseEnteredProperty(), e -> block.setStyle(rest + " -fx-border-color: " + HeadlineTile.edge(Palette.MONEY, foot) + ";"));
+        Kept.give(block.onMouseExitedProperty(), e -> block.setStyle(rest + " -fx-border-color: " + HeadlineTile.edge(Palette.EDGE, foot) + ";"));
+        block.getProperties().put(HeadlineTile.FOOT, foot);
         Kept.tip(block, String.format("The city's cash%s.%n"
                         + "Under it: what the month EARNED, at today's tax rates - not the budget's surplus, nor the change in the cash%s.%n"
                         + "Click for Finances.",
@@ -2579,12 +2609,14 @@ public class UserInterface extends Application {
             javafx.scene.Node info = t.more() == null ? null : Kept.scope("info", () -> infoButton(t.more(), false));
             tile.set(t, info);
             // 3 and 10 (UX2; 6 and 10 from 0.7.24, 8 and 12 until then): two rows in the 52 px strip.
-            String rest = "-fx-padding: 3 10 3 10; -fx-background-color: " + Palette.RAISED + ";"
-                    + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 1; -fx-cursor: hand;";
+            // A foot in an alert's colour (UX23) is 2 px more of the bottom edge, taken from the padding: the tile keeps its height.
+            String rest = "-fx-padding: 3 10 " + (t.foot().isEmpty() ? 3 : 1) + " 10; -fx-background-color: " + Palette.RAISED + ";"
+                    + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 1 1 " + (t.foot().isEmpty() ? 1 : 3) + " 1; -fx-cursor: hand;";
             // The look the pointer calls for: a kept tile is not entered afresh when it is drawn again under the pointer.
-            tile.setStyle(rest + " -fx-border-color: " + (tile.isHover() ? t.area() : Palette.EDGE) + ";");
-            Kept.give(tile.onMouseEnteredProperty(), e -> tile.setStyle(rest + " -fx-border-color: " + t.area() + ";"));
-            Kept.give(tile.onMouseExitedProperty(), e -> tile.setStyle(rest + " -fx-border-color: " + Palette.EDGE + ";"));
+            tile.setStyle(rest + " -fx-border-color: " + HeadlineTile.edge(tile.isHover() ? t.area() : Palette.EDGE, t.foot()) + ";");
+            Kept.give(tile.onMouseEnteredProperty(), e -> tile.setStyle(rest + " -fx-border-color: " + HeadlineTile.edge(t.area(), t.foot()) + ";"));
+            Kept.give(tile.onMouseExitedProperty(), e -> tile.setStyle(rest + " -fx-border-color: " + HeadlineTile.edge(Palette.EDGE, t.foot()) + ";"));
+            tile.getProperties().put(HeadlineTile.FOOT, t.foot());
             // The line opens the tooltip (UX2): a row too narrow for every line leaves some out (HeadlineRow), and its words are here.
             Kept.tip(tile, t.change().length == 0 ? t.tip() : t.change()[0] + "\n" + t.tip(), 300);
             Kept.give(tile.onMouseClickedProperty(), e -> openHeadline(t));
@@ -2955,10 +2987,19 @@ public class UserInterface extends Application {
         String expect = rate1(e.getExpectedInflation());
         String trust = trust(e.getCredibility());
         if (!g.getPriceIndex().isBased()) {
-            return words("expect " + expect + " (the target) · trust " + trust, "exp " + expect + " · " + trust,
+            return words("expected " + expect + " (the target) · trust " + trust, "exp " + expect + " · " + trust,
                     "exp " + expect);
         }
-        return words("expect " + expect + " · trust " + trust, "exp " + expect + " · " + trust, "exp " + expect);
+        return words("expected " + expect + " · trust " + trust, "exp " + expect + " · " + trust, "exp " + expect);
+    }
+
+    /** "a year" ahead of the longest wording where the rate is a year's (UX23): said in the line, which gives way when the strip is tight, not in the figure, which never does. */
+    private static String[] yearly(boolean rate, String[] line) {
+        if (!rate || line.length == 0) return line;
+        String[] out = new String[line.length + 1];
+        out[0] = "a year \u00b7 " + line[0];
+        System.arraycopy(line, 0, out, 1, line.length);
+        return out;
     }
 
     /** ...its tone: NEEDS YOU's PRICES row - plain at rest, amber in a month trust fell, red when it fell under half. */
@@ -5106,6 +5147,9 @@ public class UserInterface extends Application {
         Kept.draw(tabPool, () -> drawConstructionTab(inCity, open));
     }
 
+    /** The least width of the Building chip's months, "\u00b7 99 mo" at 11 px mono, so a month that changes a digit moves nothing at the strip's right. */
+    static final double MONTHS_LEAST = 52;
+
     private void drawConstructionTab(boolean inCity, boolean open) {
         showIf(constructionTab, inCity);
         // A chip in the strip since UX2 (the stage's right-edge tab, 44 wide, until then): lit while the panel is open.
@@ -5128,7 +5172,17 @@ public class UserInterface extends Application {
         count.setMinSize(20, 18);
         count.setAlignment(Pos.CENTER);
 
-        Kept.set(constructionTab.getChildren(), List.of(Pieces.icon(Icons.CRANE, Palette.BUILDING, 16), words, count));
+        // ...and the queue in months beside it, "· 14 mo" (UX23): the model's months queued at home, which Construction's own QUEUE reads too; nothing queued, nothing said.
+        String queued = ConstructionScreen.queueWords(game);
+        List<javafx.scene.Node> chipKids = new ArrayList<>(List.of(Pieces.icon(Icons.CRANE, Palette.BUILDING, 16), words, count));
+        if (!queued.isEmpty()) {
+            Label months = Kept.label("· " + queued);
+            months.setStyle(Fonts.monoSemiBold() + " -fx-font-size: 11px; -fx-text-fill: " + Palette.TEXT_LABEL + ";");
+            // A month changes the figure's digits, and the strip's right end must not move with them (UX23): its least width is that of "\u00b7 99 mo" in this face.
+            months.setMinWidth(MONTHS_LEAST);
+            chipKids.add(months);
+        }
+        Kept.set(constructionTab.getChildren(), chipKids);
         Kept.tip(constructionTab, sites == 0 ? "Under construction: nothing on site. Click to " + (open ? "fold the panel." : "open the panel.")
                 : "Under construction: " + sites + " site" + (sites == 1 ? "" : "s") + ". Click to "
                         + (open ? "fold the panel." : "open the panel."), 300);

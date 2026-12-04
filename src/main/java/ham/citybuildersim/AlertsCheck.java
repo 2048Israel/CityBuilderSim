@@ -1438,6 +1438,8 @@ public class AlertsCheck {
             foundCity(14, grown);
             openList(label);
             lettersAndHistory(label);
+            cityMarks(label);
+            cityStrip(label);
         }
         if (bench != null) bench.frame.shut();
     }
@@ -1641,5 +1643,294 @@ public class AlertsCheck {
             bench.pressBar(key);
         }
         bench.open(AlertsBench.OPEN);
+    }
+    /* =====================================================================
+       19. THE CITY'S ALERT MARKS, THE CHIP OF AMBERS AND THE CARD (UX23, mockup 11)
+       20. THE STRIP SAYS ITS LINES IN WORDS, AND AN OPEN ALERT'S FIGURE WEARS ITS COLOUR
+       ===================================================================== */
+
+    /** The kinds the strip's feet are checked on: caused where they do not hold, whatever else the city has. */
+    static final List<Alerts.Kind> ABOUT_THE_STRIP = List.of(Alerts.Kind.WEALTH, Alerts.Kind.OUT_OF_WORK, Alerts.Kind.OUTPUT, Alerts.Kind.PRICES, Alerts.Kind.TREASURY);
+
+    /** The tile each kind is about, as this check holds it apart from the ui's own map: the names are HeadlineTile.Tile's. */
+    static final Map<Alerts.Kind, String> TILE_OF = Map.ofEntries(
+            Map.entry(Alerts.Kind.TREASURY, "TREASURY"), Map.entry(Alerts.Kind.BUDGET, "TREASURY"), Map.entry(Alerts.Kind.WEALTH, "TREASURY"),
+            Map.entry(Alerts.Kind.POPULATION, "POPULATION"), Map.entry(Alerts.Kind.OUTPUT, "GDP"),
+            Map.entry(Alerts.Kind.PRICES, "INFLATION"), Map.entry(Alerts.Kind.DEFLATION, "INFLATION"),
+            Map.entry(Alerts.Kind.OUT_OF_WORK, "OUT_OF_WORK"),
+            Map.entry(Alerts.Kind.BORROWING, "POLICY_RATE"), Map.entry(Alerts.Kind.MONEY_LEAVING, "POLICY_RATE"));
+
+    /** The strip's six, in the order it draws them. */
+    static final List<String> STRIP = List.of("TREASURY", "POPULATION", "GDP", "INFLATION", "OUT_OF_WORK", "POLICY_RATE");
+
+    static void causeTiles() throws Exception {
+        quietlyDo(() -> bench.frame.change(() -> {
+            for (Alerts.Kind k : ABOUT_THE_STRIP) {
+                if (city.getAlerts().view(city).of(k) != null) continue;
+                try {
+                    cause(city, k);
+                } catch (RuntimeException e) {
+                    // not this city's
+                }
+            }
+        }));
+    }
+
+    /** The reds as the row should stand: the needs' order by group, and inside a group the one the row took last first. */
+    static List<Alerts.Alert> expectedReds(Alerts.View view) {
+        List<Alerts.Alert> reds = new ArrayList<>();
+        for (Alerts.Group g : Alerts.Group.values()) {
+            List<Alerts.Alert> in = new ArrayList<>();
+            for (Alerts.Alert a : view.row()) if (a.isBad() && Alerts.groupOf(a.kind()) == g) in.add(a);
+            in.sort((a, b) -> Integer.compare(b.standing().shown(), a.standing().shown()));
+            reds.addAll(in);
+        }
+        return reds;
+    }
+
+    static boolean grownCity(String label) { return label.contains("millions"); }
+
+    static boolean meet(double[] a, double[] b) {
+        return a != null && b != null && a[0] < b[0] + b[2] - .5 && b[0] < a[0] + a[2] - .5 && a[1] < b[1] + b[3] - .5 && b[1] < a[1] + a[3] - .5;
+    }
+
+    static List<String> kindsOf(List<String> says) {
+        List<String> out = new ArrayList<>();
+        for (String s : says) out.add(s.substring(0, s.indexOf(' ')));
+        return out;
+    }
+
+    static void cityMarks(String label) throws Exception {
+        out.println("\n--- 19. the city's alert marks, the chip of ambers and the card: " + label + " ---");
+        bench.size(1920, 1080);
+        bench.frame.open("ground", null, null);
+        causeTiles();
+        Alerts.View view = city.getAlerts().view(city);
+        List<Alerts.Alert> reds = expectedReds(view);
+        List<String> want = new ArrayList<>();
+        for (Alerts.Alert a : reds) want.add(a.kind() + " bad " + a.count());
+        List<String> say = bench.frame.marksSay();
+        report("fixture: the city has red alerts and ambers to show", reds.size() >= 2 && view.ambers() >= 1, reds.size() + " reds, " + view.ambers() + " ambers");
+        report("every red alert is a mark, once, in the needs' order, the newest first inside a group", say.equals(want) && reds.size() == view.reds(), say + " against " + want);
+        boolean grouped = true;
+        for (int i = 1; i < reds.size(); i++) {
+            Alerts.Group before = Alerts.groupOf(reds.get(i - 1).kind()), now = Alerts.groupOf(reds.get(i).kind());
+            grouped &= before.ordinal() < now.ordinal() || before == now && reds.get(i - 1).standing().shown() >= reds.get(i).standing().shown();
+        }
+        report("...which is the groups' order, then newest first (" + reds.size() + " marks)", grouped, "");
+        List<AlertsBench.Mark> drawn = bench.marksDrawn();
+        boolean figures = true, under = true, apart = true;
+        StringBuilder wrong = new StringBuilder();
+        for (int i = 0; i < reds.size(); i++) {
+            String figure = reds.get(i).reading().figure();
+            AlertsBench.Mark m = drawn.get(i);
+            figures &= figure.isEmpty() || m.words().contains(figure);
+            boolean ok = figure.isEmpty() || m.icon() != null && m.figure() != null && m.figure()[1] >= m.icon()[1] + m.icon()[3] - 1;
+            under &= ok;
+            if (!ok || !figure.isEmpty() && !m.words().contains(figure)) wrong.append(reds.get(i).kind()).append(" \"").append(figure).append("\" ").append(m.words()).append("; ");
+            apart &= i == 0 || !meet(drawn.get(i - 1).box(), m.box());
+        }
+        report("each mark carries its figure() under its icon", figures && under, wrong.toString());
+        boolean gaps = true;
+        for (int i = 1; i < reds.size(); i++) {
+            double[] a = drawn.get(i - 1).box(), b = drawn.get(i).box();
+            boolean same = Alerts.groupOf(reds.get(i - 1).kind()) == Alerts.groupOf(reds.get(i).kind());
+            double gap = b[0] - (a[0] + a[2]);
+            gaps &= Math.abs(gap - (same ? FrameBench.rowGap() : FrameBench.groupGap())) <= 1.5;
+        }
+        report("...a small gap between the marks of a group and a larger one between groups", gaps && apart, "");
+        report("no \"+N\": nothing on the row says one", drawn.stream().noneMatch(m -> m.words().stream().anyMatch(w -> w.startsWith("+"))), drawn.toString().length() + " chars");
+
+        // The ambers: one chip, "N to watch", over their short names.
+        List<String> ambers = new ArrayList<>();
+        for (Alerts.Alert a : view.row()) if (!a.isBad()) ambers.add(a.kind().name());
+        List<String> chipKinds = kindsOf(bench.frame.chipSays());
+        List<String> names = bench.frame.chipNames();
+        AlertsBench.Chip chip = bench.chipDrawn();
+        AlertsBench.Mark last = drawn.get(drawn.size() - 1);
+        report("the ambers are one chip after the reds that names every amber and only the ambers", chipKinds.equals(ambers) && drawn.size() == reds.size() + 1
+                && last.words().contains(String.valueOf(ambers.size())) && last.words().contains("to watch"), chipKinds + " against " + ambers);
+        report("...over their short names, one each", names.size() == ambers.size() && names.stream().noneMatch(String::isBlank) && chip != null
+                && chip.names().equals(String.join(", ", names)), names.toString());
+        bench.frame.chipMark();
+        report("...and it opens Alerts on its watch list, the ambers only", bench.shown() && AlertsBench.OPEN.equals(bench.tab()) && "amber".equals(bench.tone()), bench.tab() + " " + bench.tone());
+        bench.frame.open("ground", null, null);
+
+        // A mark's card.
+        Alerts.Alert a = reds.get(0);
+        Alerts.Standing s = a.standing();
+        String page = a.reading().pages().isEmpty() ? "" : a.reading().pages().get(0).label() + " \u203a";
+        bench.frame.mark(a.kind(), true);
+        List<String> tip = bench.frame.tipWords();
+        String since = "Open since " + CityCalendar.format(s.opened()) + (s.shown() > s.opened() ? ", back since " + CityCalendar.format(s.shown()) : "")
+                + " \u00b7 " + AlertsBench.span(city.getMonth() - s.opened());
+        report("a mark's click opens its card in place: its figure and title, its line, since when, the page that answers it and Dismiss",
+                tip != null && "ground".equals(bench.frame.mode()) && tip.contains(a.title()) && (a.reading().figure().isEmpty() || tip.contains(a.reading().figure()))
+                        && tip.contains(a.line()) && tip.contains(since) && (page.isEmpty() || tip.contains(page)) && tip.contains("Dismiss"), String.valueOf(tip));
+        bench.frame.mark(a.kind(), true);
+        report("a second click closes it", bench.frame.tipWords() == null && bench.frame.cardKind() == null, "");
+        bench.frame.mark(a.kind(), true);
+        bench.frame.key(javafx.scene.input.KeyCode.ESCAPE);
+        boolean esc = bench.frame.tipWords() == null;
+        bench.frame.mark(a.kind(), true);
+        bench.frame.pressMap();
+        report("Esc closes it, and so does a click on the map", esc && bench.frame.tipWords() == null, "");
+        bench.frame.mark(a.kind(), true);
+        bench.frame.pressCard(a.title());
+        report("the card's title opens the one-alert view on Alerts, and the card goes", a.kind().name().equals(bench.kind()) && bench.shown() && bench.frame.cardKind() == null, bench.kind());
+        bench.frame.open("ground", null, null);
+        if (!page.isEmpty()) {
+            String before = bench.screen();
+            bench.frame.mark(a.kind(), true);
+            boolean pressed = bench.frame.pressCard(page);
+            report("the page button lands on the alert's page, and the card goes", pressed && bench.frame.cardKind() == null
+                    && (!before.equals(bench.screen()) || !"ground".equals(bench.frame.mode())), before + " -> " + bench.screen() + " " + bench.frame.mode());
+            bench.frame.open("ground", null, null);
+        }
+        // Fit: the room between the panel's edge and the needs bar, at both windows, on the map and with the panel out.
+        for (double[] size : WINDOWS) {
+            bench.size(size[0], size[1]);
+            for (boolean panel : new boolean[] {false, true}) {
+                bench.frame.open("ground", null, null);
+                if (panel) bench.open(AlertsBench.OPEN);
+                double[] needs = bench.needsBox();
+                List<AlertsBench.Mark> row = bench.marksDrawn();
+                boolean fits = !row.isEmpty(), inside = true, cuts = false, words = true;
+                double right = 0;
+                for (int i = 0; i < row.size(); i++) {
+                    AlertsBench.Mark m = row.get(i);
+                    fits &= m.box() != null;
+                    if (m.box() == null) continue;
+                    right = Math.max(right, m.box()[0] + m.box()[2]);
+                    cuts |= m.cut();
+                    if (i > 0 && row.get(i - 1).box() != null) inside &= !meet(row.get(i - 1).box(), m.box());
+                    if (m.icon() != null && m.figure() != null) words &= !meet(m.icon(), m.figure()) && m.figure()[0] >= m.box()[0] - .5 && m.figure()[0] + m.figure()[2] <= m.box()[0] + m.box()[2] + .5;
+                }
+                // Short of room the reds go compact, the figure alone on the alert's colour, each as narrow as its figure, the gaps the marks' own; whole otherwise.
+                boolean compact = bench.compact(), alone = true;
+                for (int i = 0; i < reds.size() && i < row.size(); i++) {
+                    AlertsBench.Mark m = row.get(i);
+                    String figure = reds.get(i).reading().figure();
+                    if (m.box() == null) continue;
+                    if (compact) {
+                        alone &= Math.abs(m.box()[3] - FrameBench.compactMarkSide()) <= 1 && (figure.isEmpty() || m.icon() == null && m.words().contains(figure));
+                        if (i > 0 && row.get(i - 1).box() != null) alone &= Math.abs(m.box()[0] - (row.get(i - 1).box()[0] + row.get(i - 1).box()[2]) - FrameBench.rowGap()) <= 1.5;
+                    } else {
+                        alone &= Math.abs(m.box()[3] - FrameBench.markSide()) <= 1;
+                    }
+                }
+                String where = (int) size[0] + "x" + (int) size[1] + (panel ? " with the panel" : " on the map") + ", " + label + (compact ? ", compact" : ", whole");
+                report("the marks fit the room at " + where + ": " + reds.size() + " marks and the chip end at " + (int) right + ", the needs bar starts at " + (needs == null ? -1 : (int) needs[0]),
+                        fits && inside && !cuts && (needs == null || right <= needs[0] + .5), "");
+                report("...the marks are " + (compact ? "the figure alone, as narrow as it, the gaps down to the marks' own" : "whole") + (grownCity(label) ? "" : ", and the young town's four stay whole"), alone && (grownCity(label) || !compact), "");
+                report("...no mark cut, no words over words, the chip's names given way first (" + (bench.chipDrawn() == null ? "no chip" : bench.chipDrawn().ellipsis() ? "cut" : "whole") + ")", words && !cuts, "");
+            }
+        }
+        bench.size(1920, 1080);
+        bench.frame.open("ground", null, null);
+
+        // CHECK 5(b): a place label on the map does not meet a mark.
+        for (double top : new double[] {0, 20, FrameBench.rowTop(), FrameBench.rowTop() + FrameBench.markSide(), 56, 72}) {
+            boolean ok = AlertsBench.clearOfRow(top) >= FrameBench.rowTop() + FrameBench.markSide() && AlertsBench.clearOfRow(top + 400) == top + 400;
+            assertTrue("a label whose top is " + (int) top + " stands under the row's band (" + AlertsBench.clearOfRow(top) + "), and one far below it stays", ok);
+        }
+        List<double[]> labels = bench.placeLabels();
+        boolean clear = true;
+        for (double[] l : labels) for (AlertsBench.Mark m : bench.marksDrawn()) clear &= !meet(l, m.box());
+        report("no place label of the map (" + labels.size() + " drawn) meets a mark or the chip", clear, "");
+        bench.frame.mark(a.kind(), false);   // right click: put away
+        Alerts.View after = city.getAlerts().view(city);
+        Alerts.Alert gone = after.of(a.kind());
+        report("a right click puts the alert away by the model's rule, and its mark goes", gone != null && gone.standing().isDismissed() && after.row().stream().noneMatch(x -> x.kind() == a.kind())
+                && !kindsOf(bench.frame.marksSay()).contains(a.kind().name()), "");
+        bench.frame.undoToast();
+        bench.frame.mark(a.kind(), true);
+        bench.frame.pressCard("Dismiss");
+        after = city.getAlerts().view(city);
+        gone = after.of(a.kind());
+        report("the card's Dismiss does the same: away by the model's rule, the mark gone and the card with it", gone != null && gone.standing().isDismissed()
+                && after.row().stream().noneMatch(x -> x.kind() == a.kind()) && !kindsOf(bench.frame.marksSay()).contains(a.kind().name()) && bench.frame.tipWords() == null, "");
+        bench.frame.undoToast();
+        bench.frame.open("ground", null, null);
+    }
+
+    static void cityStrip(String label) throws Exception {
+        out.println("\n--- 20. the strip's figures say their lines, an open alert's figure wears its colour, the chips: " + label + " ---");
+        bench.size(1920, 1080);
+        bench.frame.open("ground", null, null);
+        causeTiles();
+        Alerts.View view = city.getAlerts().view(city);
+        List<String[]> figs = bench.frame.figures();
+        List<String> feet = bench.frame.feet();
+        List<String> head = new ArrayList<>();
+        for (String[] f : figs) head.add(f[0].split(" \\| ")[0]);
+        report("the strip has its six figures in order", figs.size() == 6 && feet.size() == 6 && head.get(0).equals("TREASURY") && head.get(1).equals("POPULATION")
+                && head.get(2).equals("GDP") && head.get(3).equals("INFLATION") && head.get(4).equals("OUT OF WORK") && head.get(5).startsWith("POLICY RATE"), head.toString());
+        String treasury = figs.get(0)[0], population = figs.get(1)[0], gdp = figs.get(2)[0], inflation = figs.get(3)[0], work = figs.get(4)[0], rate = figs.get(5)[0];
+        // The first alert about the treasury on the row, red before amber, names its state: a wealth band's by its title ("hoarding"), the cash's "low", the budget's "in deficit".
+        String state = "";
+        for (Alerts.Alert x : view.row()) {
+            if (!"TREASURY".equals(TILE_OF.get(x.kind()))) continue;
+            state = x.kind() == Alerts.Kind.WEALTH ? x.title().substring(x.title().indexOf(": ") + 2).toLowerCase() : x.kind() == Alerts.Kind.TREASURY ? "low" : "in deficit";
+            break;
+        }
+        report("the treasury's change is \"a month\", and its state word stands beside it where an alert is open about it (" + (state.isEmpty() ? "none open" : state) + ")",
+                treasury.contains(" a month") && (state.isEmpty() || treasury.contains("\u00b7 " + state)), treasury);
+        double net = city.getMigration().getLastArrivals() - city.getMigration().getLastDepartures() + city.getCohorts().getLastBirths() - city.getCohorts().getLastDeaths();
+        long whole = Math.round(Math.abs(net));
+        String move = whole == 0 ? "no change this month" : (net > 0 ? "\u25b2 " : "\u25bc ") + ham.citybuildersim.ui.Money.people(whole) + " this month";
+        report("population says \"N this month\" from the migration's and the cohorts' getters (" + move + ")", population.contains(move), population);
+        // "a year" heads the line, which gives way where the strip is tight (a figure never does): the tooltip's first line is the longest wording.
+        String gdpTip = figs.get(2)[2] == null ? "" : figs.get(2)[2];
+        report("GDP says \"a year\", and \"N% real\" once two years are recorded", gdpTip.startsWith("a year") && !gdp.contains("/ yr") && !gdpTip.contains("/ yr")
+                && (city.getEconomyManager().getNationalAccounts().getMonthsRecorded() < 24 || gdpTip.split("\\n")[0].contains("% real")), gdp + " / " + gdpTip.split("\\n")[0]);
+        double credibility = city.getExpectations().getCredibility();
+        String trust = Alerts.trustWords(credibility);
+        // The line's longest wording heads the tooltip, whatever the row had the room to draw (a young city's strip draws "exp 2.0%").
+        String inflationTip = figs.get(3)[2] == null ? "" : figs.get(3)[2];
+        report("inflation says \"a year\", \"expected N%\" and \"trust N%\", the expectation's and the credibility's getters", (!city.getPriceIndex().hasRate() || inflationTip.startsWith("a year \u00b7 "))
+                && inflationTip.contains("expected " + ham.citybuildersim.ui.Money.rate1(city.getExpectations().getExpectedInflation())) && inflationTip.contains("trust " + trust), inflation + " / " + inflationTip.split("\n")[0]);
+        Alerts.Alert prices = view.of(Alerts.Kind.PRICES);
+        report("CHECK 5(a): the strip's trust and the alert's figure are the same string (" + trust + ")", prices != null && prices.reading().figure().equals(trust)
+                && inflationTip.contains("trust " + prices.reading().figure()), prices == null ? "no alert" : prices.reading().figure() + " against " + inflationTip.split("\n")[0]);
+        report("...and it is the floored whole per cent, not words()'s rounding, where they differ", Alerts.trustWords(.296).equals("29%") && Alerts.trustWords(.30).equals("30%")
+                && ham.citybuildersim.ui.Money.trust(.296).equals(Alerts.trustWords(.296)), "");
+        boolean idle = view.of(Alerts.Kind.OUT_OF_WORK) != null;
+        report("out of work says the number out of work, \"N people\", in place of \"high\"", !idle || work.contains(ham.citybuildersim.ui.Money.people(city.getPopulationManager().getUnemployed()) + " people")
+                && !work.contains("| high") && !work.contains("far too many idle"), work);
+        report("the policy rate has the currency's price beside it", rate.contains(" per "), rate);
+
+        // The map of tiles, asserted against this check's own list; then the feet from it and the model's row.
+        boolean sameMap = AlertsBench.tiled().equals(TILE_OF.keySet());
+        for (Alerts.Kind k : Alerts.Kind.values()) sameMap &= AlertsBench.tileOf(k).equals(TILE_OF.getOrDefault(k, ""));
+        report("the strip's one static map (kind to tile) is the one this check holds, " + TILE_OF.size() + " kinds on six tiles", sameMap, AlertsBench.tiled().toString());
+        boolean feetRight = true, someFoot = false, someBare = false;
+        StringBuilder wrongFeet = new StringBuilder();
+        for (int i = 0; i < STRIP.size(); i++) {
+            String expected = "";
+            for (Alerts.Alert x : view.row()) {
+                if (!STRIP.get(i).equals(TILE_OF.get(x.kind()))) continue;
+                if (x.isBad()) expected = AlertsBench.footRed();
+                else if (expected.isEmpty()) expected = AlertsBench.footAmber();
+            }
+            feetRight &= feet.get(i).equals(expected);
+            someFoot |= !expected.isEmpty();
+            someBare |= expected.isEmpty();
+            if (!feet.get(i).equals(expected)) wrongFeet.append(STRIP.get(i)).append(" has '").append(feet.get(i)).append("' not '").append(expected).append("'; ");
+        }
+        report("each tile's foot is the colour of the open alert about it (red over amber), and none where none is open", feetRight && someFoot, feet + " " + wrongFeet);
+        report("fixture: a tile with an alert and one without", someFoot && someBare, "");
+
+        // The chips: the mail chip counts the letters not yet read; the Building chip says the queue in months.
+        int unread = city.getInbox().unreadLetters();
+        report("the mail chip is the letters not yet read (" + unread + ")", bench.chip().equals(unread == 0 ? "" : String.valueOf(unread)), bench.chip());
+        bench.queueUp(14);
+        double queued = city.getBuildingManager().monthsQueued();
+        boolean on = city.getBuildingManager().foreignTradeOn() && Double.isFinite(queued) && queued >= .05;
+        String months = on ? "\u00b7 " + (queued >= 10 ? String.format("%,.0f mo", queued) : String.format("%.1f mo", queued)) : "";
+        List<String> building = bench.buildingChip();
+        report("the Building chip says the queue in months beside the site count, BuildingManager.monthsQueued()'s (" + (months.isEmpty() ? "none queued" : months) + ")",
+                (on ? building.contains(months) : building.stream().noneMatch(w -> w.startsWith("\u00b7"))) && building.get(0).equals("Building"), building.toString());
+        assertTrue("fixture: orders put on site gave the chip a queue to say", on);
     }
 }

@@ -478,8 +478,7 @@ public class ConstructionPageCheck {
             long buildings = 0;
             for (BuildingsStacks s : bm.getStacksUnderConstruction()) { sites++; buildings += s.getUnderConstruction(); }
             for (ConstructionControl.Demolition d : bm.getControl().demolitions()) { sites++; buildings += d.buildings; }
-            double atEveryPost = g.getBuildingOutputAtEveryPost();
-            double queue = atEveryPost > 0 ? bm.pointsOwedOnSite() / atEveryPost : Double.NaN;
+            double queue = queueOf(bm);
             BuildingManager.ForeignTerms terms = bm.foreignTerms();
             return new Object[] {g.getBuildingOutput(), bm.pointsOwedOnSite(), sites, buildings, queue, Math.round(bm.scarcityPremium() * 100), terms,
                     bm.getConstructionMaterials(), bm.getConstructionMaterialPrice()};
@@ -583,6 +582,16 @@ public class ConstructionPageCheck {
         out.printf("  section 3 in %s: %d red%n", city, fails - was);
     }
 
+    /**
+     * The queue the page's QUEUE and the Building chip say (UX23): the model's months queued at home, BuildingManager.monthsQueued(), NaN
+     * ("stalled") where the builders have no month or no crews (foreignTradeOn() false) or the getter is not finite. It was owed on site over the
+     * output at every post, which counted the foreign crews' book and read apart from the months the price of a point is made by.
+     */
+    static double queueOf(BuildingManager bm) {
+        double months = bm.foreignTradeOn() ? bm.monthsQueued() : Double.NaN;
+        return Double.isFinite(months) ? months : Double.NaN;
+    }
+
     /** Orders put on site by the model's own bookkeeping until the queue is past this many months: how far it got. */
     static Object[] pump(double months) throws Exception {
         return FollowBench.fx(() -> {
@@ -590,13 +599,13 @@ public class ConstructionPageCheck {
             BuildingsTemplate t = bm.getTemplateByName("Gravel Road");
             double atEveryPost = g.getBuildingOutputAtEveryPost();
             int rounds = 0;
-            while (atEveryPost > 0 && bm.pointsOwedOnSite() / atEveryPost <= months && rounds++ < 40) {
-                long more = Math.max(1, (long) Math.ceil((months * atEveryPost - bm.pointsOwedOnSite()) / Math.max(1, t.getConstructionPoints())));
+            while (bm.foreignTradeOn() && queueOf(bm) <= months && rounds++ < 40) {
+                long more = Math.max(1, (long) Math.ceil((months - queueOf(bm)) * atEveryPost / Math.max(1, t.getConstructionPoints())));
                 bm.addStack(t, more, false);
                 bm.bookContract(t, "City", 1, more * t.getCashCost(), 0, 0);
                 bm.noteContractPoints(t, "City", more * t.getConstructionPoints());
             }
-            return new Object[] {atEveryPost > 0 ? bm.pointsOwedOnSite() / atEveryPost : Double.NaN, rounds};
+            return new Object[] {queueOf(bm), rounds};
         });
     }
 

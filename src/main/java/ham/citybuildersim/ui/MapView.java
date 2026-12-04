@@ -5171,12 +5171,32 @@ final class MapView {
         gc.setLineWidth(width);
     }
 
+    /** How far down the map the alert row's band runs: a label's top is kept below it (AlertRow's marks stand over the map there, with the figure under each icon), held with no alert up too, as MapCards.TOP is. */
+    static final double ROW_BAND_PX = AlertRow.TOP + AlertRow.MARK + AlertRow.GAP;
+
+    /** A label's top, pushed down out of the alert row's band where it stands in it (UX23, CHECK 5: "Mozambique" under the marks); as it was where it clears the band. */
+    static double clearOfRow(double top) { return Math.max(top, ROW_BAND_PX); }
+
+    /** The boxes of the labels the last draw wrote, {x, y, width, height} in the window: the trade arrows' names and the nations' marks'. For a check. */
+    List<double[]> placeLabelBoxes() {
+        javafx.geometry.Bounds at = canvas.localToScene(canvas.getBoundsInLocal());
+        List<double[]> all = new ArrayList<>();
+        for (List<double[]> boxes : List.of(arrowLabelBoxes, markLabelBoxes)) {
+            for (double[] b : boxes) all.add(new double[] {b[0] + at.getMinX(), b[1] + at.getMinY(), b[2], b[3]});
+        }
+        return all;
+    }
+
+    private final List<double[]> arrowLabelBoxes = new ArrayList<>(), markLabelBoxes = new ArrayList<>();
+    private final Map<String, Double> arrowWidths = widths();
+
     /**
      * A generated world's partners as arrows at the edge of its map (WN3, the study 6.4): the biggest TradeLanes.ARROWS_MAX over the floor, each at
      * the edge on its bearing from the stand-in place the feed names - a violet arrow pointing out for what we sell and a sand one pointing in for
      * what we buy, side by side, widths by money - with the nation's name where the feed gives it. On the expanded map only.
      */
     private void tradeArrows(GraphicsContext gc) {
+        arrowLabelBoxes.clear();
         if (!expanded || ui.prefs == null || !ui.prefs.isTradeRoutesOnMap()) return;
         TradeLanes.Arrows a = arrowsNow();
         if (a == null || a.count() == 0) return;
@@ -5199,6 +5219,10 @@ final class MapView {
             String name = feed.nameOf(a.nation(k));
             if (name == null || name.isEmpty()) continue;
             double lx = a.x(k) - a.dirX(k) * (ARROW_LEN_PX + 8 + name.length() * 2.5), ly = a.y(k) - a.dirY(k) * (ARROW_LEN_PX + 8);
+            // A name at the top edge stood under the alert marks (UX23, CHECK 5): it stands under the row's band instead, still on its arrow's side.
+            ly = clearOfRow(ly - LABEL_NAME_PX / 2) + LABEL_NAME_PX / 2;
+            arrowLabelBoxes.add(new double[] {lx - widthOf(name, Palette.Fonts.sansStrongFont(LABEL_NAME_PX), arrowWidths) / 2, ly - LABEL_NAME_PX / 2,
+                    widthOf(name, Palette.Fonts.sansStrongFont(LABEL_NAME_PX), arrowWidths), LABEL_NAME_PX});
             gc.setLineWidth(HALO_PX);
             gc.setStroke(colour(NationsMap.DOT_EDGE_ARGB, HALO_ALPHA));
             gc.strokeText(name, lx, ly);
@@ -5271,6 +5295,7 @@ final class MapView {
 
     /** The dots (NationsMap.DOT_ARGB at DOT_ALPHA, edged), then the labels of those that fit: the name as the board's .lbl and the figures as its .lbl2, centred, each on its halo. */
     private void drawMarks(GraphicsContext gc, List<NationsMap.Mark> list) {
+        markLabelBoxes.clear();
         if (list.isEmpty()) return;
         double width = gc.getLineWidth();
         Color fill = colour(NationsMap.DOT_ARGB, NationsMap.DOT_ALPHA), edge = colour(NationsMap.DOT_EDGE_ARGB);
@@ -5290,15 +5315,20 @@ final class MapView {
         gc.setFill(Color.web(Palette.TEXT));
         for (NationsMap.Mark m : list) {
             if (!m.labelled()) continue;
-            gc.strokeText(m.name(), m.lx(), m.ly());
-            gc.fillText(m.name(), m.lx(), m.ly());
+            // Under the alert row's band, not under its marks (UX23, CHECK 5): the name and its figures move down together.
+            double drop = clearOfRow(m.ly() - LABEL_NAME_PX) + LABEL_NAME_PX - m.ly();
+            gc.strokeText(m.name(), m.lx(), m.ly() + drop);
+            gc.fillText(m.name(), m.lx(), m.ly() + drop);
+            double wide = widthOf(m.name(), nameFont, nameWidths);
+            markLabelBoxes.add(new double[] {m.lx() - wide / 2, m.ly() + drop - LABEL_NAME_PX, wide, LABEL_NAME_PX + NationsMap.LABEL_LINE_PX});
         }
         gc.setFont(figuresFont);
         gc.setFill(Color.web(Palette.TEXT_LABEL));
         for (NationsMap.Mark m : list) {
             if (!m.labelled()) continue;
-            gc.strokeText(m.figures(), m.lx(), m.ly() + NationsMap.LABEL_LINE_PX);
-            gc.fillText(m.figures(), m.lx(), m.ly() + NationsMap.LABEL_LINE_PX);
+            double drop = clearOfRow(m.ly() - LABEL_NAME_PX) + LABEL_NAME_PX - m.ly();
+            gc.strokeText(m.figures(), m.lx(), m.ly() + drop + NationsMap.LABEL_LINE_PX);
+            gc.fillText(m.figures(), m.lx(), m.ly() + drop + NationsMap.LABEL_LINE_PX);
         }
         gc.setLineJoin(javafx.scene.shape.StrokeLineJoin.MITER);
         gc.setLineWidth(width);

@@ -225,6 +225,108 @@ public final class AlertsBench {
         return done[0];
     }
 
+    /* ----- the city's alert row and strip (UX23) ----- */
+
+    /** A mark as drawn: the words it says, its box and its icon's and its figure's boxes (null where it has none), and whether any of its words is cut. */
+    public record Mark(List<String> words, double[] box, double[] icon, double[] figure, boolean cut) { }
+
+    /** Every child of the row as drawn, the marks first and the chip of ambers last. */
+    public List<Mark> marksDrawn() throws Exception {
+        return frame.read(() -> {
+            List<Mark> out = new ArrayList<>();
+            for (Node n : frame.ui.frame.alerts.row.getChildren()) {
+                List<String> words = new ArrayList<>();
+                boolean[] cut = {false};
+                FrameBench.walk(n, k -> {
+                    if (k instanceof Labeled l && l.getText() != null && !l.getText().isBlank() && PagePictures.shown(k)) {
+                        words.add(l.getText());
+                        if (l.getWidth() < l.prefWidth(-1) - .5 && l.getTextOverrun() != javafx.scene.control.OverrunStyle.ELLIPSIS) cut[0] = true;
+                    }
+                });
+                double[] icon = null, figure = null;
+                if (n instanceof Pane p && !p.getChildren().isEmpty() && p.getChildren().get(0) instanceof Pane inside && !inside.getChildren().isEmpty()) {
+                    icon = FrameBench.box(inside.getChildren().get(0));
+                    if (inside.getChildren().size() > 1) figure = FrameBench.box(inside.getChildren().get(1));
+                }
+                out.add(new Mark(words, FrameBench.box(n), icon, figure, cut[0]));
+            }
+            return out;
+        });
+    }
+
+    /** The chip's names label as drawn: its text, its box, and whether the room cut it short (an ellipsis); null with no chip. */
+    public record Chip(String names, double[] box, boolean ellipsis) { }
+
+    public Chip chipDrawn() throws Exception {
+        return frame.read(() -> {
+            if (frame.ui.frame.alerts.ambers().isEmpty() || frame.ui.frame.alerts.row.getChildren().isEmpty()) return null;
+            Node chip = frame.ui.frame.alerts.row.getChildren().get(frame.ui.frame.alerts.row.getChildren().size() - 1);
+            Labeled[] last = {null};
+            FrameBench.walk(chip, k -> { if (k instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) last[0] = l; });
+            return new Chip(last[0].getText(), FrameBench.box(chip), last[0].getWidth() < last[0].prefWidth(-1) - .5);
+        });
+    }
+
+    /** Whether the row is drawn compact now: the reds' figures alone, where the marks whole would not fit. */
+    public boolean compact() throws Exception { return frame.read(() -> frame.ui.frame.alerts.compact()); }
+
+    /** The needs bar's box, where it stands over the map. */
+    public double[] needsBox() throws Exception { return frame.read(() -> FrameBench.box(frame.ui.frame.needs.box)); }
+
+    /** The screen on show, by its name. */
+    public String screen() throws Exception { return FollowBench.fx(() -> String.valueOf(frame.ui.currentScreen)); }
+
+    /** The tile the model's table says an alert's kind is about, by its name; "" for none (HeadlineTile.ABOUT). */
+    public static String tileOf(ham.citybuildersim.Alerts.Kind kind) {
+        HeadlineTile.Tile t = HeadlineTile.ABOUT.get(kind);
+        return t == null ? "" : t.name();
+    }
+
+    /** The kinds the map names, for the check to hold against its own list. */
+    public static java.util.Set<ham.citybuildersim.Alerts.Kind> tiled() { return HeadlineTile.ABOUT.keySet(); }
+
+    /** The colours a foot comes in. */
+    public static String footRed() { return Palette.BAD; }
+    public static String footAmber() { return Palette.WARN; }
+
+    /** The Building chip's words, in order ("Building", the count, "· 14 mo"). */
+    public List<String> buildingChip() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.constructionTab, k -> { if (k instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) out.add(l.getText()); });
+            return out;
+        });
+    }
+
+    /** What the Building chip says of its queue, as the screen prints it, for a game. */
+    public static String queueWords(Game g) { return ConstructionScreen.queueWords(g); }
+
+    /** The boxes of the place labels the map's last draw wrote (the trade arrows' names, the nations'), in the window; empty with no map or none drawn. */
+    public List<double[]> placeLabels() throws Exception {
+        return frame.read(() -> {
+            MapView map = frame.ui.game == null ? null : frame.ui.landScreen.mapView();
+            return map == null ? List.<double[]>of() : map.placeLabelBoxes();
+        });
+    }
+
+    /** Where a label's top may stand over the map: MapView's rule for the alert row's band (a top above the band is pushed down to it). */
+    public static double clearOfRow(double top) { return MapView.clearOfRow(top); }
+
+    /** Orders put on site until the queue stands about this many months at home (the builders' own bookkeeping, as ConstructionPageCheck's pump does). */
+    public void queueUp(double months) throws Exception {
+        frame.change(() -> {
+            ham.citybuildersim.BuildingManager bm = frame.ui.game.getBuildingManager();
+            ham.citybuildersim.BuildingsTemplate t = bm.getTemplateByName("Gravel Road");
+            double atEveryPost = frame.ui.game.getBuildingOutputAtEveryPost();
+            for (int rounds = 0; rounds < 40 && bm.foreignTradeOn() && bm.monthsQueued() <= months; rounds++) {
+                long more = Math.max(1, (long) Math.ceil((months - bm.monthsQueued()) * atEveryPost / Math.max(1, t.getConstructionPoints())));
+                bm.addStack(t, more, false);
+                bm.bookContract(t, "City", 1, more * t.getCashCost(), 0, 0);
+                bm.noteContractPoints(t, "City", more * t.getConstructionPoints());
+            }
+        });
+    }
+
     /** The first box of the page that takes a click and holds a label starting so. */
     private Node boxOf(String starts) {
         Node[] at = {null};

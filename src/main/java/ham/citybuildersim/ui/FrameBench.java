@@ -251,6 +251,17 @@ public final class FrameBench {
         });
     }
 
+    /** The strip's six feet, in the order figures() lists them: the colour of the 2 px foot an open alert gives the figure, "" for none (UX23). */
+    public List<String> feet() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            walk(ui.header, n -> {
+                if (n instanceof HeadlineTile || isMoneyBlock(n)) out.add(String.valueOf(n.getProperties().getOrDefault(HeadlineTile.FOOT, "")));
+            });
+            return out;
+        });
+    }
+
     /** The money block: a box in the strip with TREASURY on it and a click of its own. */
     private static boolean isMoneyBlock(Node n) {
         if (!(n instanceof javafx.scene.layout.HBox) || n.getOnMouseClicked() == null) return false;
@@ -845,13 +856,17 @@ public final class FrameBench {
 
     /* ----- the alert row (UX3) ----- */
 
-    /** The row's dials, for the harness to assert against: a mark's side, its side in the wide sheet's path line, the row's drop under the strip and its gap from what is left of it. */
+    /** The row's dials, for the harness to assert against: a mark's height (the row's band), its least width, its height in the wide sheet's path line, the row's drop under the strip and its gap from what is left of it. */
     public static double markSide() { return AlertRow.MARK; }
+    public static double markWidth() { return AlertRow.MARK_WIDTH; }
     public static double wideMarkSide() { return AlertRow.WIDE_MARK; }
+    public static double compactMarkSide() { return AlertRow.COMPACT_MARK; }
     public static double rowTop() { return AlertRow.TOP; }
     public static double rowLeft() { return AlertRow.LEFT; }
+    public static double groupGap() { return AlertRow.GROUP_GAP; }
+    public static double rowGap() { return AlertRow.GAP; }
 
-    /** The row's marks, first to last, the "+N" last where there is one: the same objects from one draw to the next. */
+    /** The row's marks, first to last, the chip of ambers last where there is one: the same objects from one draw to the next. */
     public List<Node> marks() throws Exception { return read(() -> new ArrayList<>(ui.frame.alerts.row.getChildren())); }
 
     /** Each mark's box in the window, or null for one that is not shown. */
@@ -863,15 +878,26 @@ public final class FrameBench {
         });
     }
 
-    /** What the marks stand for, first to last: the kind, whether it is red, how many it counts (the "+N" mark is not in it). */
+    /** What the marks stand for, first to last: the kind, whether it is red, how many it counts (the chip of ambers is not in it). */
     public List<String> marksSay() throws Exception {
         return read(() -> {
             List<String> out = new ArrayList<>();
-            Alerts.View v = ui.frame.alerts.view();
-            if (v != null) for (Alerts.Alert a : v.marks()) out.add(a.kind() + (a.isBad() ? " bad " : " warns ") + a.count());
+            for (Alerts.Alert a : ui.frame.alerts.reds()) out.add(a.kind() + " bad " + a.count());
             return out;
         });
     }
+
+    /** The alerts the chip stands for, by kind and tone, in the row's order. */
+    public List<String> chipSays() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            for (Alerts.Alert a : ui.frame.alerts.ambers()) out.add(a.kind() + (a.isBad() ? " bad " : " warns ") + a.count());
+            return out;
+        });
+    }
+
+    /** The names the chip lists, as it lists them. */
+    public List<String> chipNames() throws Exception { return read(() -> ui.frame.alerts.names()); }
 
     /** How many alerts are open and not put away. */
     public int openAlerts() throws Exception { return read(() -> ui.frame.alerts.view() == null ? 0 : ui.frame.alerts.view().row().size()); }
@@ -880,41 +906,56 @@ public final class FrameBench {
     public List<String> markLook() throws Exception {
         return read(() -> {
             List<String> out = new ArrayList<>();
-            walk(ui.frame.alerts.row, n -> out.add(System.identityHashCode(n) + " " + n.getStyle() + (n instanceof Labeled l ? " " + l.getText() : "")
-                    + " " + n.getLayoutX() + "," + n.getLayoutY()));
+            // A figure's words are the month's (the alert's figure moves with its measure), so they are not in the look: its nodes, styles and places are.
+            walk(ui.frame.alerts.row, n -> out.add(System.identityHashCode(n) + " " + n.getStyle() + " " + n.getLayoutX() + "," + n.getLayoutY()));
             return out;
         });
     }
 
     /** The mark of a kind, by its place in the row. */
     private Node markOf(Alerts.Kind kind) {
-        List<Alerts.Alert> marks = ui.frame.alerts.view().marks();
+        List<Alerts.Alert> marks = ui.frame.alerts.reds();
         for (int i = 0; i < marks.size(); i++) if (marks.get(i).kind() == kind) return ui.frame.alerts.row.getChildren().get(i);
         throw new IllegalArgumentException("no mark for " + kind);
     }
 
-    /** A kind's mark clicked: opened (left) or put away (right). */
+    /** A kind's mark clicked: its card opens (left) or it is put away (right). */
     public void mark(Alerts.Kind kind, boolean left) throws Exception { act(() -> click(markOf(kind), left)); }
 
-    /** The "+N" mark clicked. */
-    public void foldMark() throws Exception {
+    /** The kind whose card is open, or null. */
+    public Alerts.Kind cardKind() throws Exception { return read(() -> ui.frame.alerts.opened()); }
+
+    /** The chip of ambers clicked. */
+    public void chipMark() throws Exception {
         act(() -> click(ui.frame.alerts.row.getChildren().get(ui.frame.alerts.row.getChildren().size() - 1), true));
     }
 
-    /** The pointer comes onto a kind's mark, or leaves it. */
-    public void pointAt(Alerts.Kind kind, boolean on) throws Exception {
+    /** A press on the map, where no mark and no card is: the card goes. */
+    public void pressMap() throws Exception {
         act(() -> {
-            Node n = markOf(kind);
-            if (on) n.getOnMouseEntered().handle(mouse(n, MouseEvent.MOUSE_ENTERED, false));
-            else n.getOnMouseExited().handle(mouse(n, MouseEvent.MOUSE_EXITED, false));
+            Node ground = ui.frame.ground;
+            Event.fireEvent(ground, mouse(ground, MouseEvent.MOUSE_PRESSED, true));
         });
     }
 
-    /** The card under the pointer: its words in order, or null while none is out. */
+    /** The card a mark opened: its words in order, or null while none is out. */
     public List<String> tipWords() throws Exception { return read(() -> PagePictures.shown(ui.frame.alerts.tip) ? words(ui.frame.alerts.tip) : null); }
 
     /** The card's box, or null while none is out. */
     public double[] tipBox() throws Exception { return read(() -> box(ui.frame.alerts.tip)); }
+
+    /** A label of the card, pressed itself (its title, a button): false with none that starts so. */
+    public boolean pressCard(String starts) throws Exception {
+        boolean[] done = {false};
+        act(() -> walk(ui.frame.alerts.tip, n -> {
+            if (!done[0] && n instanceof Labeled l && l.getText() != null && l.getText().startsWith(starts) && n.getOnMouseClicked() != null) {
+                done[0] = true;
+                click(n);
+            }
+        }));
+        return done[0];
+    }
+
 
     /** The page's words, in order. */
     public List<String> pageWords() throws Exception { return read(() -> words(ui.frame.sheet)); }

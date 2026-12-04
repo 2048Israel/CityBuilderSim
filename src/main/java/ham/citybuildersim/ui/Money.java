@@ -351,6 +351,6 @@ public final class Money {
     }
 
     /** How far the city believes the bank, a whole per cent (Expectations.getCredibility()): "82%" - floored, so a trust under CityNeeds.TRUST_RED never reads as half. */
-    public static String trust(double credibility) { return String.format("%.0f%%", Math.floor(credibility * 100 + 1e-9)); }
+    public static String trust(double credibility) { return ham.citybuildersim.Alerts.trustWords(credibility); }
 
 }

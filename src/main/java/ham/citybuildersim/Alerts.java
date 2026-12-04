@@ -359,6 +359,13 @@ public final class Alerts {
         }
     }
 
+    /**
+     * How far the city believes the bank, a whole per cent, floored so a trust under CityNeeds.TRUST_RED never reads as half: "29%" for 29.6%.
+     * The one way trust is written (the strip, Policy, the central bank's page and this alert's figure: ui.Money.trust is this), where the
+     * alert's figure was words(SHARE), which rounds, and read 30% beside the strip's 29% (UX23, CHECK 5).
+     */
+    public static String trustWords(double credibility) { return String.format("%.0f%%", Math.floor(credibility * 100 + 1e-9)); }
+
     /** A figure in a kind's unit. */
     public static String words(Unit unit, double v) {
         if (!Double.isFinite(v)) return "—";
@@ -702,6 +709,8 @@ public final class Alerts {
             if (prices != null) {
                 row(Kind.PRICES, prices, finite(prices.value()), new double[] {1, CityNeeds.TRUST_RED, .25, .10}, false, Unit.SHARE, "Trust in the central bank is falling",
                         Page.MONEY);
+                // The strip's trust and this figure are one string (CHECK 5): trust is floored everywhere it is written (trustWords), where words() rounded it.
+                if (Double.isFinite(prices.value())) headed(Kind.PRICES, trustWords(prices.value()));
             }
             PriceIndex index = game.getPriceIndex();
             double rate = index.hasRate() ? finite(index.inflation()) : Double.NaN;
