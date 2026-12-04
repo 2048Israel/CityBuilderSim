@@ -50,6 +50,10 @@ import java.util.Map;
  * over every series the history keeps. A series it cannot reach, or a search
  * that misses a label, is a series no chart can show, and nothing says so.
  *
+ * And since UX23, a seventh (section 9): City History is one page - the topics down the side, each a preset that fills the chart's
+ * picker, the chart the keyed "history" TimeChart. A topic that put the wrong lines on the chart, a line the player added that a
+ * topic took away, a picker that lost a series or a door that landed on nothing would look like a page all the same.
+ *
  * FS17: sections 1, 2, 2b and 2c are identities over whatever was played and stay so. What sections 2d, 2e and 2f read off a played city
  * is caused now: the bank's fees, loss record and sheet on one fixture bank (a founding with a loan written to Retail, its capital record
  * put by hand to no bad year and then to the worst one, its fee taken as the settle takes it - the "lent" city, scratch files), and the
@@ -738,6 +742,8 @@ public class HistoryCheck {
 
         everyChartsPicker();
 
+        thePage(city);
+
         cleanUp(root);
         System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -819,6 +825,354 @@ public class HistoryCheck {
         int added = Integer.parseInt(lost.remove(0));
         assertTrue("a series from every group, added from its row to every preset's chart, is drawn after a month, the preset's own too ("
                 + added + " added): lost " + lost, added >= presets.size() && lost.isEmpty());
+    }
+
+    /* ============ 9. City History's page (UX23, mockup 8) ============
+     *
+     * One page: the sixteen topics down the side in their groups, each a preset that fills the chart's
+     * picker (a topic REPLACES the preset's lines and KEEPS the lines the player added from the picker),
+     * the chart the keyed "history" TimeChart with UX23-C's controls, the decisions still on the page.
+     * Driven through KeptBench's public hands and the page's own nodes, pressed as a player presses them
+     * (a click fired on a topic's row, a series' row in the open picker, a chip's cross); the page's state
+     * is read off the screen by reflection, since the screen is the package's own. Skipped where the
+     * JavaFX toolkit cannot start.
+     */
+
+    /** The toolkit's thread: FollowBench's one. */
+    static <T> T fx(java.util.concurrent.Callable<T> c) throws Exception {
+        return ham.citybuildersim.ui.FollowBench.fx(c);
+    }
+
+    static java.lang.reflect.Field fieldOf(Class<?> k, String name) throws Exception {
+        for (; k != null; k = k.getSuperclass()) {
+            try { return k.getDeclaredField(name); } catch (NoSuchFieldException next) { }
+        }
+        throw new NoSuchFieldException(name);
+    }
+
+    /** A field of an object the package keeps to itself. */
+    static Object read(Object on, String name) throws Exception {
+        java.lang.reflect.Field f = fieldOf(on.getClass(), name);
+        f.setAccessible(true);
+        return f.get(on);
+    }
+
+    /** A static field of a class the package keeps to itself. */
+    static Object readStatic(String type, String name) throws Exception {
+        java.lang.reflect.Field f = fieldOf(Class.forName(type), name);
+        f.setAccessible(true);
+        return f.get(null);
+    }
+
+    /** A method of an object by its name and how many arguments it takes (pass an array as one argument by casting it to Object). */
+    static Object call(Object on, String name, Object... args) throws Exception {
+        for (Class<?> k = on.getClass(); k != null; k = k.getSuperclass()) {
+            for (java.lang.reflect.Method m : k.getDeclaredMethods()) {
+                if (m.getName().equals(name) && m.getParameterCount() == args.length) {
+                    m.setAccessible(true);
+                    return m.invoke(on, args);
+                }
+            }
+        }
+        throw new NoSuchMethodException(name);
+    }
+
+    /** Every node under these, themselves included, once each: a scroller's content too. */
+    static List<javafx.scene.Node> nodesUnder(List<? extends javafx.scene.Node> roots) {
+        java.util.Map<javafx.scene.Node, Boolean> seen = new java.util.IdentityHashMap<>();
+        java.util.ArrayDeque<javafx.scene.Node> todo = new java.util.ArrayDeque<>(roots);
+        List<javafx.scene.Node> out = new java.util.ArrayList<>();
+        while (!todo.isEmpty()) {
+            javafx.scene.Node n = todo.poll();
+            if (seen.put(n, true) != null) continue;
+            out.add(n);
+            if (n instanceof javafx.scene.control.ScrollPane sp && sp.getContent() != null) todo.add(sp.getContent());
+            if (n instanceof javafx.scene.Parent p) todo.addAll(p.getChildrenUnmodifiable());
+        }
+        return out;
+    }
+
+    static List<javafx.scene.control.Label> labelsUnder(List<? extends javafx.scene.Node> roots) {
+        List<javafx.scene.control.Label> out = new java.util.ArrayList<>();
+        for (javafx.scene.Node n : nodesUnder(roots)) if (n instanceof javafx.scene.control.Label l && l.getText() != null) out.add(l);
+        return out;
+    }
+
+    /** A click on a node, as the pointer makes one: it bubbles up to the row or chip that holds the handler. */
+    static void click(javafx.scene.Node target) {
+        javafx.event.Event.fireEvent(target, new javafx.scene.input.MouseEvent(javafx.scene.input.MouseEvent.MOUSE_CLICKED, 5, 5, 5, 5,
+                javafx.scene.input.MouseButton.PRIMARY, 1, false, false, false, false, false, false, false, false, false, true, null));
+    }
+
+    /** The page's topics column: the box that holds the heading "WHAT HAPPENED", which every column of topics ends with. */
+    static javafx.scene.Parent topicsColumn(ham.citybuildersim.ui.KeptBench bench) {
+        for (javafx.scene.control.Label l : labelsUnder(bench.historyTop())) {
+            if ("WHAT HAPPENED".equals(l.getText())) return l.getParent();
+        }
+        return null;
+    }
+
+    /** A topic's label in the topics column (null where there is none, or two). */
+    static javafx.scene.control.Label topicLabel(ham.citybuildersim.ui.KeptBench bench, String name) {
+        javafx.scene.Parent column = topicsColumn(bench);
+        if (column == null) return null;
+        javafx.scene.control.Label found = null;
+        for (javafx.scene.control.Label l : labelsUnder(List.of(column))) {
+            if (name.equals(l.getText())) { if (found != null) return null; found = l; }
+        }
+        return found;
+    }
+
+    /** How many labels on the whole page say exactly this. */
+    static int onThePage(ham.citybuildersim.ui.KeptBench bench, String words) {
+        int n = 0;
+        for (javafx.scene.control.Label l : labelsUnder(bench.historyTop())) if (words.equals(l.getText())) n++;
+        return n;
+    }
+
+    /** Whether a topic's row is drawn lit: the accent along its edge. */
+    static boolean lit(javafx.scene.control.Label topic) {
+        return topic != null && topic.getParent() != null
+                && topic.getParent().getStyle().contains("-fx-border-color: " + ham.citybuildersim.ui.Palette.ACCENT + ";");
+    }
+
+    /** What the screen has on the chart, in order. */
+    @SuppressWarnings("unchecked")
+    static List<String> picked(Object screen) throws Exception {
+        return new java.util.ArrayList<>((java.util.Collection<String>) read(screen, "historyPicked"));
+    }
+
+    @SuppressWarnings("unchecked")
+    static List<String> added(Object screen) throws Exception {
+        return new java.util.ArrayList<>((java.util.Collection<String>) read(screen, "historyAdded"));
+    }
+
+    /** The words the big chart's legend says, chip by chip. */
+    static List<String> legendWords(ham.citybuildersim.ui.KeptBench bench) {
+        List<String> out = new java.util.ArrayList<>();
+        for (javafx.scene.control.Label l : labelsUnder(bench.historyLegend())) out.add(l.getText());
+        return out;
+    }
+
+    /** The lines of keys not drawn on the chart's legend (a key's label starts a legend chip's words), "label (key)" each. */
+    static List<String> notDrawn(ham.citybuildersim.ui.KeptBench bench, List<String> keys, java.util.Map<String, String> labelOf) {
+        List<String> legend = legendWords(bench), out = new java.util.ArrayList<>();
+        for (String k : keys) {
+            String label = labelOf.get(k);
+            if (label == null || legend.stream().noneMatch(w -> w.startsWith(label))) out.add(k);
+        }
+        return out;
+    }
+
+    /** A series' row in the big chart's open picker, or null. */
+    static javafx.scene.Node pickerRow(ham.citybuildersim.ui.KeptBench bench, String key) {
+        for (javafx.scene.Node n : bench.historyPickerNodes()) if (key.equals(n.getUserData())) return n;
+        return null;
+    }
+
+    static void settle(ham.citybuildersim.ui.KeptBench bench) throws Exception {
+        bench.passes();
+    }
+
+    static void thePage(Game city) throws Exception {
+        System.out.println("--- 9. City History's page: topics fill the chart, a line added stays, the picker is the chart's, every door lands on a topic ---");
+        String down = ham.citybuildersim.ui.ChartBench.start();
+        if (down != null) {
+            System.out.println("   skipped: the JavaFX toolkit cannot start here (" + down + ")");
+            return;
+        }
+        ham.citybuildersim.ui.KeptBench bench = fx(() -> new ham.citybuildersim.ui.KeptBench(city));
+        Object screen = read(read(bench, "ui"), "historyScreen");
+        fx(() -> { bench.showHistory(); settle(bench); return null; });
+
+        // The model's own lists: the presets, each series' label and group, the topics' groups.
+        List<List<String>> presets = ham.citybuildersim.ui.ChartBench.presets();
+        List<String> traceKeys = ham.citybuildersim.ui.ChartBench.traceKeys(), traceLabels = ham.citybuildersim.ui.ChartBench.traceLabels();
+        java.util.Map<String, String> labelOf = new java.util.HashMap<>(), groupOf = new java.util.HashMap<>();
+        for (int i = 0; i < traceKeys.size(); i++) labelOf.put(traceKeys.get(i), traceLabels.get(i));
+        for (java.util.Map.Entry<String, List<String>> g : ham.citybuildersim.ui.ChartBench.groups().entrySet()) {
+            for (String k : g.getValue()) groupOf.put(k, g.getKey());
+        }
+        List<String> names = new java.util.ArrayList<>();
+        for (List<String> p : presets) names.add(p.get(0));
+        List<String> grouped = new java.util.ArrayList<>();
+        for (Object g : (List<?>) readStatic("ham.citybuildersim.ui.HistoryScreen", "TOPIC_GROUPS")) {
+            @SuppressWarnings("unchecked") List<String> in = (List<String>) call(g, "topics");
+            grouped.addAll(in);
+        }
+        assertTrue("every preset is in exactly one of the topics' groups, and the groups name nothing else (" + grouped.size() + " of " + names.size() + ")",
+                grouped.size() == names.size() && new java.util.TreeSet<>(grouped).equals(new java.util.TreeSet<>(names)));
+
+        // The page: each topic one row (a preset row above the chart would say it twice), no pins, no folded picker, one chart.
+        List<String> notOnce = new java.util.ArrayList<>();
+        for (String n : names) if (fx(() -> onThePage(bench, n)) != 1 || fx(() -> topicLabel(bench, n)) == null) notOnce.add(n);
+        assertTrue("each of the " + names.size() + " topics is one row on the page, in the topics' column: not once " + notOnce, notOnce.isEmpty());
+        assertTrue("the page draws one chart, no pinned pair", fx(() -> bench.historyCharts().size()) == 1);
+        assertTrue("...no \"pin\" on a card, no folded picker (\"PICK WHAT TO DRAW\") under it",
+                fx(() -> onThePage(bench, "pin") + onThePage(bench, "pinned") + onThePage(bench, "PICK WHAT TO DRAW")) == 0);
+
+        // Each topic pressed puts exactly its preset's lines on the chart, and is the one lit.
+        List<String> wrong = new java.util.ArrayList<>();
+        for (int i = 0; i < presets.size(); i++) {
+            String name = presets.get(i).get(0);
+            List<String> keys = presets.get(i).subList(1, presets.get(i).size());
+            int at = i;
+            fx(() -> { click(topicLabel(bench, name)); settle(bench); return null; });
+            List<String> on = picked(screen);
+            List<String> undrawn = fx(() -> notDrawn(bench, keys, labelOf));
+            boolean oneLit = fx(() -> {
+                int n = 0;
+                for (String other : names) if (lit(topicLabel(bench, other))) n++;
+                return n == 1 && lit(topicLabel(bench, name));
+            });
+            if (!on.equals(keys) || !added(screen).isEmpty() || !undrawn.isEmpty() || (int) call(screen, "litTopic") != at || !oneLit) {
+                wrong.add(name + ": picks " + on.size() + " of " + keys.size() + ", undrawn " + undrawn + ", lit " + call(screen, "litTopic") + ", its row lit alone " + oneLit);
+            }
+        }
+        assertTrue("pressing a topic puts exactly its preset's lines on the chart (drawn on its legend), none of the last topic's, and lights it alone ("
+                + (presets.size() - wrong.size()) + " of " + presets.size() + "): " + wrong, wrong.isEmpty());
+
+        // A line added from the picker, from a group the topic does not touch, stays when another topic is pressed; one taken off by its chip's cross is gone.
+        List<String> lost = new java.util.ArrayList<>();
+        int added = 0;
+        for (int i = 0; i < presets.size(); i++) {
+            String name = presets.get(i).get(0), next = presets.get((i + 1) % presets.size()).get(0);
+            List<String> keys = presets.get(i).subList(1, presets.get(i).size());
+            List<String> nextKeys = presets.get((i + 1) % presets.size()).subList(1, presets.get((i + 1) % presets.size()).size());
+            java.util.Set<String> groups = new java.util.HashSet<>();
+            for (String k : keys) groups.add(groupOf.get(k));
+            String put = null;
+            for (String k : traceKeys) if (!keys.contains(k) && !nextKeys.contains(k) && !groups.contains(groupOf.get(k))) { put = k; break; }
+            if (put == null) { lost.add(name + ": no series of another group to add"); continue; }
+            String line = put;
+            fx(() -> { click(topicLabel(bench, name)); settle(bench); bench.historyPicker(true, labelOf.get(line)); return null; });
+            javafx.scene.Node row = fx(() -> pickerRow(bench, line));
+            if (row == null) { lost.add(name + ": " + put + " has no row in the open picker"); continue; }
+            fx(() -> { click(row); settle(bench); return null; });
+            added++;
+            List<String> expect = new java.util.ArrayList<>(keys);
+            expect.add(put);
+            boolean put1 = picked(screen).equals(expect) && added(screen).equals(List.of(line)) && (int) call(screen, "litTopic") == i;
+            fx(() -> { click(topicLabel(bench, next)); settle(bench); return null; });
+            List<String> afterNext = new java.util.ArrayList<>(nextKeys);
+            afterNext.add(put);
+            boolean stays = picked(screen).equals(afterNext) && added(screen).equals(List.of(line))
+                    && (int) call(screen, "litTopic") == (i + 1) % presets.size() && fx(() -> notDrawn(bench, List.of(line), labelOf)).isEmpty();
+            // its chip's cross: the line is gone, and a topic pressed again does not bring it back
+            boolean crossed = fx(() -> {
+                for (javafx.scene.Node chip : bench.historyLegend()) {
+                    List<javafx.scene.control.Label> in = labelsUnder(List.of(chip));
+                    boolean this_ = in.stream().anyMatch(l -> l.getText().startsWith(labelOf.get(line)));
+                    for (javafx.scene.control.Label l : in) if (this_ && "×".equals(l.getText())) { click(l); settle(bench); return true; }
+                }
+                return false;
+            });
+            boolean gone = crossed && picked(screen).equals(nextKeys) && added(screen).isEmpty();
+            fx(() -> { click(topicLabel(bench, name)); settle(bench); return null; });
+            boolean notBack = picked(screen).equals(keys) && added(screen).isEmpty();
+            if (!put1 || !stays || !gone || !notBack) {
+                lost.add(name + " + " + put + ": on " + put1 + ", stays on " + next + " " + stays + ", its cross took it off " + gone + ", not back " + notBack);
+            }
+        }
+        assertTrue("a line added from the picker (another group each time) is on the chart with the topic's lines, stays through the next topic, "
+                + "goes with its chip's cross, and stays gone (" + added + " added): " + lost, added == presets.size() && lost.isEmpty());
+
+        // The picker on this page's chart is the chart's own, over every series, and its search finds each by its label.
+        List<String> unreached = fx(() -> {
+            List<String> out = new java.util.ArrayList<>();
+            for (int i = 0; i < traceKeys.size(); i++) {
+                bench.historyPicker(true, traceLabels.get(i));
+                if (!bench.historyPickerRows().contains(traceKeys.get(i))) out.add(traceKeys.get(i));
+            }
+            bench.historyPicker(true, "");
+            return out;
+        });
+        assertTrue("on the page's chart, each of the " + traceKeys.size() + " labels typed into its open picker shows that series' row: unreached " + unreached, unreached.isEmpty());
+
+        // The page and its open picker are kept across a month: the picker open, its filter, the lines and the topic's row the same objects.
+        fx(() -> { click(topicLabel(bench, "The budget")); settle(bench); bench.historyPicker(true, "price"); return null; });
+        String mine = "hunger";   // a series of Groceries' group, none of The budget's
+        fx(() -> { bench.historyPicker(true, labelOf.get(mine)); return null; });
+        javafx.scene.Node mineRow = fx(() -> pickerRow(bench, mine));
+        fx(() -> { if (mineRow != null) click(mineRow); settle(bench); bench.historyPicker(true, "price"); return null; });
+        Object[] before = fx(() -> new Object[] {picked(screen), added(screen), bench.historyPickerShown(), bench.historyPickerTyped(),
+                bench.historyPickerRows(), bench.historyPickerNodes(), topicLabel(bench, "The budget"), lit(topicLabel(bench, "The budget")), legendWords(bench)});
+        quietly(() -> city.simulateMonths(1));
+        fx(() -> { bench.showHistory(); settle(bench); return null; });
+        Object[] after = fx(() -> new Object[] {picked(screen), added(screen), bench.historyPickerShown(), bench.historyPickerTyped(),
+                bench.historyPickerRows(), bench.historyPickerNodes(), topicLabel(bench, "The budget"), lit(topicLabel(bench, "The budget")), legendWords(bench)});
+        assertTrue("fixture: before the month the picker is open on \"price\", the budget's lines and one of the player's (" + mine + ") are on the chart",
+                Boolean.TRUE.equals(before[2]) && "price".equals(before[3]) && ((List<?>) before[0]).contains(mine) && ((List<?>) before[1]).equals(List.of(mine))
+                        && Boolean.TRUE.equals(before[7]));
+        assertTrue("a month played: the picker is still open, its filter as typed, its rows the same series and the same nodes",
+                Boolean.TRUE.equals(after[2]) && before[3].equals(after[3]) && before[4].equals(after[4]) && before[5].equals(after[5]));
+        assertTrue("...the lines unchanged (the topic's and the player's), the topic's row the same node and still lit, the legend as it was",
+                before[0].equals(after[0]) && before[1].equals(after[1]) && before[6] == after[6] && Boolean.TRUE.equals(after[7]) && before[8].equals(after[8]));
+        fx(() -> { bench.historyPicker(false, ""); return null; });
+
+        // Every old door lands on the page with its lines, and a door that is a topic's own lines lights that topic.
+        String[][] doors = {
+            {"population"}, {"gdp"}, {"inflation", "priceIndex"}, {"unemployment"}, {"policyRate", "fxRate"},   // UserInterface's header tiles
+            {"bankPrime", "policyRate"},                                                    // BankScreen
+            {"debt", "interestRate"},                                                       // FinancesScreen
+            {"revenue", "surplus"},                                                         // GovernmentScreen, GovernmentPanel, PolicyScreen
+            {"realGdp"},                                                                    // GovernmentScreen's Output (HistoryScreen.LAYERED)
+            {"roadRatio"},                                                                  // InfrastructureScreen
+            {"fxRate", "fxParity"}, {"reservesUsd", "foreignDebtUsd"},                      // TradeScreen's four
+            {"currentAccount", "tradeBalance"}, {"exportsAbroad", "importsAbroad"}};
+        List<String> off = new java.util.ArrayList<>();
+        for (String[] keys : doors) {
+            fx(() -> { click(topicLabel(bench, "Crime")); settle(bench); return null; });
+            fx(() -> { bench.historyPicker(true, labelOf.get("hunger") == null ? "" : labelOf.get("hunger")); return null; });
+            javafx.scene.Node row = fx(() -> pickerRow(bench, "hunger"));
+            fx(() -> { if (row != null) click(row); settle(bench); return null; });
+            fx(() -> { call(screen, "openOn", (Object) keys); settle(bench); return null; });
+            List<String> want = List.of(keys);
+            boolean known = traceKeys.containsAll(want);
+            if (!known || !picked(screen).equals(want) || !added(screen).isEmpty() || !fx(() -> notDrawn(bench, want, labelOf)).isEmpty()
+                    || fx(() -> topicsColumn(bench)) == null) {
+                off.add(String.join("+", keys) + ": known " + known + ", picks " + picked(screen) + ", added " + added(screen));
+            }
+        }
+        fx(() -> { bench.historyPicker(false, ""); return null; });
+        assertTrue("every door's lines (" + doors.length + " sets, today's callers') open on the page with exactly those lines drawn, the player's own gone, the topics beside them: " + off, off.isEmpty());
+        List<String> dark = new java.util.ArrayList<>();
+        for (int i = 0; i < presets.size(); i++) {
+            String name = presets.get(i).get(0);
+            String[] keys = presets.get(i).subList(1, presets.get(i).size()).toArray(new String[0]);
+            int at = i;
+            fx(() -> { call(screen, "openOn", (Object) keys); settle(bench); return null; });
+            if (!picked(screen).equals(List.of(keys)) || (int) call(screen, "litTopic") != at || !fx(() -> lit(topicLabel(bench, name)))) dark.add(name);
+        }
+        assertTrue("a door that opens a topic's own lines lands with that topic lit (" + (presets.size() - dark.size()) + " of " + presets.size() + "): " + dark, dark.isEmpty());
+        List<String> before2 = picked(screen);
+        List<Integer> axis = city.getHistorySave().getMonth();
+        int mid = axis.get(axis.size() / 2);
+        fx(() -> { call(screen, "openAtMonth", mid); settle(bench); return null; });
+        int[] window = fx(bench::historyWindow);
+        assertTrue("Policy's door to a month (openAtMonth) keeps the lines and puts the month inside the chart's window (" + window[0] + " to " + window[1] + " holds " + mid + ")",
+                picked(screen).equals(before2) && window[0] <= mid && mid <= window[1]);
+
+        // The decisions stay on History: the topics' door to them and to the hard times say how many, as the log and the year book hold.
+        // ...with decisions made (the log held none; three made now, as the month's own would be), and the page drawn again as a month would.
+        city.getDecisions().record(DecisionLog.CONSTRUCTION, "HistoryCheck's first decision");
+        city.getDecisions().record(DecisionLog.CONSTRUCTION, "HistoryCheck's second decision");
+        city.getDecisions().record(DecisionLog.CONSTRUCTION, "HistoryCheck's third decision");
+        fx(() -> { bench.showHistory(); settle(bench); return null; });
+        int decided = city.getDecisions().size(), hard = ChartModel.episodes(city.getHistorySave()).size();
+        assertTrue("fixture: the log holds the three decisions made, and its count is not the hard times' (so a swapped pair of counts is seen)", decided >= 3 && decided != hard);
+        List<String> counts = fx(() -> {
+            List<String> out = new java.util.ArrayList<>();
+            for (String door : new String[] {"Your decisions", "Hard times"}) {
+                javafx.scene.control.Label l = topicLabel(bench, door);
+                if (l == null || l.getParent() == null) { out.add(door + ": no row"); continue; }
+                List<javafx.scene.control.Label> in = labelsUnder(List.of(l.getParent()));
+                out.add(in.get(in.size() - 1).getText());
+            }
+            return out;
+        });
+        assertTrue("the topics' doors to what happened carry the log's " + decided + " decisions and the year book's " + hard + " hard times: " + counts,
+                counts.equals(List.of(String.format("%,d", decided), String.format("%,d", hard))));
     }
 
     /** Four fixed native months expose the first observation; no synthetic history, aging, or search for a passing month. */
