@@ -145,6 +145,13 @@ DK1): no desk-limit dust lot in that fixture, so DK1 moves nothing there. Its
 reds part in HCT1's housing clearing (known-reds.txt's HCT1 rows); the decade
 is now 1.4e-9 to 9.7e-9 apart on today's path, `gate.txt`'s 1.4e-7 to 9.5e-6
 being an older main's.
+Again on 0.9.270 (HCT1's served order merged, 12-03, on the laptop): DK1's
+tree is red on HCT2's eight decade lines only (output .0488 apart, the price
+level .0129, the bank .00731), and the same run with main's `Exchange`
+compiled first on the classpath prints byte for byte the same log. So DK1
+moves nothing in that fixture, and HCT2's residual is not the desk's dust:
+the class DK1 resolves closed HN1's path, not main's (logs
+`target/dk1/denom-270.txt`, `denom-270-main.txt`).
 
 `./batch-check.sh --fast` on the merged tree (MSB1, UX14): green; the maps
 regenerated for Exchange, ExchangeCheck and their uses.
