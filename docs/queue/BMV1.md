@@ -46,3 +46,8 @@ is the same in both months, so THE MOVES finds no lawful cause. That is 602 mont
 district of 900 boxes against 21,709, and the default founding: the shorter case for the fixture.
 The laptop gives the same two lines on the same code (PFR1's trace probe, 2026-12-04, about 36 minutes), so
 either machine reproduces it.
+
+The nightly of 2026-12-04 (0.9.273 `e6f327d91`, 4,000 months on the box, 551 s) is red on the same
+line at another month: `FAIL a building on the map moved 1 time(s), months 1002-1002`. KFS1 changes
+no model code, so this is the same path as 0.9.272's. Its timing dir is
+`/home/jerus/.cbs-timing/gatebox/2026-12-04-e6f327d91-j5KUvMgz`; the worst-month line names the building.
