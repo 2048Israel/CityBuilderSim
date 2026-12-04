@@ -18,6 +18,20 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.274 — MED2, health: today's causes — 2026-12-02, ready, see docs/queue/MED2-notes.md
+Heart disease, stroke, cancer, diabetes and kidney failure are named shares of each age band's deaths of age, at Canada's
+2024 rates. Pneumonia, TB and children's diarrhoea are named at today's level past 1980. Each cause carries its history,
+so the adults' deaths of age run at 2.3 times today's in 1951 and the seniors' at 2.1, and every band's at today's from 2024.
+Babies' and children's causes are names only. The elders' heart disease and stroke are fitted to Statistics Canada's 1921,
+1951 and 1981 life tables; each fit is the floor, today's level, held to 2024. On 0.9.267 the elders stand +41%, -10% and
++36% over the three tables. Against a control with today's history off on the same main, MED2 moves the 1981 elders by
++42 points on 0.9.258 (from -3.1%) and by -28 on 0.9.267 (from +63.9%). Between those mains the control moved 67 points and
+MED2 2, so that error is the default city's elder care, not pneumonia (at today's level by 1980) and not MED2's own base
+factor of 1.10; queued (LTC1). In every month the named causes and the rest sum to the base by band (CausesOfDeathCheck,
+and the playtest's audit). The Services table lists the five with their 1900 rates; its notes follow the model: the TB
+sick while TB's 1900 excess kills, and from 1980 the diseases of 1900 down to today's level. An old save keeps its seven
+causes.
+
 ### 0.9.273 — KFS1, Kept and Sankey premises a moved city leaves uncaused — 2026-12-03, ready, see docs/queue/KFS1-notes.md
 A chart keeps the lines it put in panes of their own in its session setup, by key, beside its window and the player's
 places, so a page built new, a screen come back to or the chart opened full size lays its panes as the chart the player

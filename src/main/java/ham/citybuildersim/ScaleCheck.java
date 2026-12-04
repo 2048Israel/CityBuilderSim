@@ -131,8 +131,17 @@ public class ScaleCheck {
     /** Jerus's two plans, in people: the copies whose sectors are free (section 6). */
     static final double[] FREE_PEOPLE = { 5e9, 1e10 };
 
-    /** The 1900 town's age, in months, when section 10 copies it (EDU2): of twelve strikes from 96 to 150 the copies part at 120, 132, 144 and 150 (a whole cell of households takes another class of home in the one; two of the four inside the laws) and not at the other eight (HTI1); 138 tracks the closest, people to 4.4e-5 and prices to 2.0e-5. */
-    static final int HISTORICAL_FIXTURE_MONTHS = 138;
+    /**
+     * The 1900 town's age, in months, when section 10 copies it (EDU2): of twelve strikes from 96 to 150 the copies part at 120, 132,
+     * 144 and 150 (a whole cell of households takes another class of home in the one; two of the four inside the laws) and not at the
+     * other eight (HTI1); 138 tracked the closest, people to 4.4e-5 and prices to 2.0e-5. MED2 (2026-12-04) names the base's dead by
+     * their history, a factor on each band's rates that moves the town's path: of thirteen strikes from 96 to 150 its copies part at
+     * 114, 136, 138, 142 and 144 and not at the other eight. At 138 the single elders of the lowest pay (1,233 households) took 230
+     * H55 homes and 988 T100 in the copy and 1,213 and 5 in its K-times copy, in the copies' first clearing (HousingChoice.clear),
+     * and the emergency steps placed the out of work off EI after them; savings parted by 3.2e-2 against TRACK_SAVINGS and prices by 5.6e-3 against TRACK_PRICES.
+     * 102 tracks the closest, people to 2.3e-5 and prices to 1.3e-5.
+     */
+    static final int HISTORICAL_FIXTURE_MONTHS = 102;
 
     /** The least age section 6's town is copied at: QB1's quoted-borrowing town, grown by then to million-building interest decisions; since FS2 the copy is struck at the first month from it with the premises, not at it. */
     static final int FREE_FIXTURE_MONTHS = 225;
@@ -662,7 +671,7 @@ public class ScaleCheck {
                 LongPlaytest.build(g, "Construction Depot", 1);
                 // STRUCK WHERE NO CELL OF HOUSEHOLDS FLIPS (EDU2): at month 120 the small copy and its K-times copy had whole cells take
                 // different classes in month 122 (1,159 of one wanted against 2,009), and the 1900 laws compared two homes markets
-                // instead of two scales. Month 138's do not.
+                // instead of two scales. Month 138's did not, until MED2's history of the causes moved the town's path; month 102's do not.
                 g.simulateMonths(HISTORICAL_FIXTURE_MONTHS - g.getMonth());
                 g.saveGame(10, "scalecheck 1900");
             });
