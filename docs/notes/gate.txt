@@ -1,8 +1,8 @@
-# gate of Merge batch/EDU3: attendance by year, the next step of EDU2: a basic stage teaches a share of its age, by the year's enrolment rate, as `ArrivalMix.tradeShareAt()` has the apprentices by year, so 1900's town has its high school and one in ten of its teens the diploma; today a high school or college a 1900 city builds teaches every teen it can seat, 0.9.275
+# gate of Merge batch/LE1: identify borrowers and connected groups before exposing a large-exposure limit, 0.9.276
 # date: 2026-12-04
 # earth-2.bin: named
 # nightly: 2026-12-04 03:08 0.9.273 e6f327d91 4,000 months: RED, exit 1 in 551 s: FAIL a building on the map moved 1 time(s), months 1002-1002; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-04-e6f327d91-j5KUvMgz
-# suite: 294 harnesses run in 2868s: 281 passed, 13 failed
+# suite: 293 harnesses run in 2822s: 282 passed, 11 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -16,22 +16,15 @@ RoadCheck | exit 1
 RoadCheck | the move follows the card's paving or new-build action and records the actual count              FAIL
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
-ForeignDebtCheck | exit 1
-ForeignDebtCheck | fixture: the history since founding is more than twice the twin's month, so booking it shows FAIL
-ForeignDebtCheck | 1 FAILED
+AutoBuildCheck | exit 1
+AutoBuildCheck | fixture: ...and it placed orders in those months (0)                                                           FAIL
+AutoBuildCheck | 1 FAILED
 MonetaryCheck | exit 1
 MonetaryCheck | the original common headline basket at observed grocery floors retains at least the effect bound FAIL
 MonetaryCheck | 1 FAILED
-DenominationCheck | exit 1
-DenominationCheck | a decade on, output is the same                                FAIL  6.2956495687 != 6.2956494959  (1.16e-08 apart)
-DenominationCheck | a decade on, and so is its year's                              FAIL  83.9727133592 != 83.9727124906  (1.03e-08 apart)
-DenominationCheck | a decade on, rent is the same                                  FAIL  0.0000917905 != 0.0000917905  (1.81e-08 apart)
-DenominationCheck | a decade on, the price level is the same                       FAIL  1.0112891439 != 1.0112891360  (7.82e-09 apart)
-DenominationCheck | a decade on, the currency is the same                          FAIL  0.0078698549 != 0.0078698549  (4.49e-09 apart)
-DenominationCheck | a decade on, the treasury is the same                          FAIL  411.3887375963 != 411.3887409383  (8.12e-09 apart)
-DenominationCheck | a decade on, the shops' till is the same                       FAIL  0.0564739685 != 0.0564739388  (3.93e-08 apart)
-DenominationCheck | a decade on, the bank is the same                              FAIL  127.7198107061 != 127.7198090041  (1.33e-08 apart)
-DenominationCheck | 8 FAILED
+ScaleCheck | exit 1
+ScaleCheck | ...savings: the copy is K times the city's within 0.0160 in all 6 months (worst 2.22e-02) FAIL
+ScaleCheck | 1 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
 RailDrawCheck | 1 FAILED
@@ -41,12 +34,6 @@ PlanCheck | 1 FAILED
 OilCheck | exit 1
 OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  8,315 L past them: "the city could staff 33% of a Filling Station now and 80% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
-CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 3.8 minutes; its output: /tmp/citybuildersim-tmp/713289/copperrefiningcheck-rodmills360999272372673741/seed1.log
-CopperRefiningCheck | 2 FAILED
 GroundSkipCheck | exit 1
-GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 41 month(s) FAIL
+GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 47 month(s) FAIL
 GroundSkipCheck | 1 FAILED
-IssueCapCheck | exit 1
-IssueCapCheck | fixture: on the town's bidders, some such sale has the households' bid read in face cost more than the share FAIL

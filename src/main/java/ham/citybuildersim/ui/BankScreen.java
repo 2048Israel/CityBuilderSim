@@ -1532,7 +1532,7 @@ final class BankScreen {
                         points(bank.windowSpread()), bank.windowShare() * 100) : "";
         String wholesale = bank.foreignShare() > 0
                 ? String.format(", and foreign term funding priced at %s on its %.0f%% share",
-                        ratePerYear(bank.getForeignFundingRate()), bank.foreignShare() * 100) : "";
+                        ratePerYear(bank.wholesaleOffer()), bank.foreignShare() * 100) : "";
         out.add(Rung.of(Icons.BANK, Palette.LADDER[1], "What a loan's money costs it",
                         List.of(ghost(Math.max(0, l.policy()), Palette.LADDER[1], "the policy rate\n" + ratePerYear(l.policy())),
                                 seg(Math.max(0, l.transferOverPolicy()), Palette.LADDER[1],
@@ -2566,7 +2566,7 @@ final class BankScreen {
     static final List<SheetPart> OWES = List.of(
             new SheetPart(Bank.Sheet.DEPOSIT_FUNDING, "Net funding outside settled wholesale", Palette.LADDER[1], false),
             new SheetPart(Bank.Sheet.WINDOW, "Borrowed at the central bank's window", Palette.MONEY_DARK, false),
-            new SheetPart(Bank.Sheet.WHOLESALE_ABROAD, "Wholesale borrowing abroad", Palette.MONEY_DARK, false),
+            new SheetPart(Bank.Sheet.WHOLESALE_ABROAD, "Term wholesale borrowing abroad", Palette.MONEY_DARK, false),
             new SheetPart(Bank.Sheet.FOREIGN_DEPOSITS, "Deposits from abroad", Palette.RAMP_REST, false),
             new SheetPart(Bank.Sheet.DESK_SHORT, "Shares the desk has sold short", Palette.RAMP_REST, true),
             new SheetPart(Bank.Sheet.UNEARNED_DISCOUNT, "The discount on the city's paper, not yet earned",
@@ -3061,7 +3061,7 @@ final class BankScreen {
                 Bank.Sheet.DEPOSIT_FUNDING, known, said(sheetSaid(bank, Bank.Sheet.DEPOSIT_FUNDING)), unit));
         column.getChildren().add(sheetLine(bank, "Borrowed at the central bank's window", Bank.Sheet.WINDOW, known,
                 said(sheetSaid(bank, Bank.Sheet.WINDOW)), unit));
-        column.getChildren().add(sheetLine(bank, "Wholesale borrowing abroad", Bank.Sheet.WHOLESALE_ABROAD, known,
+        column.getChildren().add(sheetLine(bank, "Term wholesale borrowing abroad", Bank.Sheet.WHOLESALE_ABROAD, known,
                 said(sheetSaid(bank, Bank.Sheet.WHOLESALE_ABROAD)), unit));
         column.getChildren().add(sheetLine(bank, "Deposits from abroad", Bank.Sheet.FOREIGN_DEPOSITS, known,
                 said(sheetSaid(bank, Bank.Sheet.FOREIGN_DEPOSITS)), unit));

@@ -623,9 +623,10 @@ public class BankCheck {
                 priced.capitalCharge(dial, term, Bank.RISK_BUSINESS) * 100, priced.prime(dial) * 100,
                 priced.windowShare());
         assertTrue("fixture: part of its money is the window's", priced.windowShare() > 0 && priced.windowShare() < 1);
-        close("the funds-transfer price: deposits, window and foreign money, with one loan-term premium",
+        // BFW1: the foreign part is what new term money costs it today, the quote and its own spread (wholesaleOffer()).
+        close("the funds-transfer price: deposits, window and foreign money at today's offer, with one loan-term premium",
                 ftp, dial + CentralBank.WINDOW_PENALTY * priced.windowShare()
-                        + (priced.getForeignFundingRate() - DebtManager.termPremium(Bank.WHOLESALE_TERM_MONTHS) - dial)
+                        + (priced.wholesaleOffer() - DebtManager.termPremium(Bank.WHOLESALE_TERM_MONTHS) - dial)
                         * priced.foreignShare() + DebtManager.termPremium(term), 1e-15);
         close("the window share counts only the secured overnight tranche",
                 priced.windowShare(), Math.min(priced.wholesaleFunding(), pricedWindow.getAdvancesToBank()) / priced.borrowings(), 1e-12);
