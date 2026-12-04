@@ -1,6 +1,6 @@
-# Game.java - 24,742 lines · 1127 methods · 37 constants · model
+# Game.java - 24,743 lines · 1127 methods · 37 constants · model
 
-`ham/citybuildersim/Game.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Game.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > (no class header - the file explains itself in its section banners)
 
@@ -87,31 +87,31 @@
 | 17294 | · the owner line's ensemble columns (BO1-S): no argument, so -Densemble.extra reads them by name |
 | 17308 | WHO IS AT RISK OF OFFENDING (2026-09-11) - its own class since 2026-09-18: Offending.java. |
 | 17321 | THE READINGS THE MONTH TAKES OF THE CITY |
-| 17702 | · the price of a place (2026-09-21) |
-| 17845 | THE ANCHOR (0.7.42): what the city expects prices to do, and the |
-| 17872 | · what the price index is handed (0.7.43; PriceIndex, WHAT IS IN THE BASKET) |
-| 18018 | WHAT THE CITY EATS - its own class since 2026-09-18: CityBasket.java. |
-| 18063 | THE WORLD, THE BANK, AND THE FIELDS THE MONTH KEEPS |
-| 18499 | the save system |
-| 18569 | THE AUTOSAVE OFF THE CLOCK (UP1, 2026-10-22) |
-| 18662 | THE PLAYER'S SAVE OFF THE CLOCK (UP6, 2026-11-06) |
-| 19187 | THE RECORDING (TR1, 2026-10-31) |
-| 19599 | PAYING THE WORLD BACK |
-| 19776 | THE HOLDERS ARE PAID (0.7.1) |
-| 19902 | · the desk, for the households |
-| 20027 | · THE HOUSEHOLDS TAKE THEIR SHARE (0.7.1) |
-| 20213 | THE HOLDINGS DIAL, AT THE TOP OF THE MONTH (0.7.1) |
-| 20577 | · THE CENTRAL BANK ROLLS ITS OWN, AT ISSUE (0.7.15, round 2) |
-| 20902 | · a buyback's holders outside the pools |
-| 20930 | WHAT THE TREASURY ACTUALLY DID |
-| 21178 | · FROM EARNED TO THE BUDGET (0.7.31) |
-| 21335 | THE CENTRAL BANK AND THE TREASURY (0.7.0) |
-| 21630 | BUYING YOUR OWN DEBT BACK |
-| 21939 | · the call (CD4, spec-city-debt.md section 6.4; D22, D23, D24) |
-| 22081 | WHY LAND IS NOT IN THE RENT FLOOR |
-| 22170 | THE FOUNDING MONTH (HBS1, 2026-11-29) |
-| 22527 | · · the three the monthly path sets and this did not |
-| 24436 | THE CURRENCY REFORM |
+| 17703 | · the price of a place (2026-09-21) |
+| 17846 | THE ANCHOR (0.7.42): what the city expects prices to do, and the |
+| 17873 | · what the price index is handed (0.7.43; PriceIndex, WHAT IS IN THE BASKET) |
+| 18019 | WHAT THE CITY EATS - its own class since 2026-09-18: CityBasket.java. |
+| 18064 | THE WORLD, THE BANK, AND THE FIELDS THE MONTH KEEPS |
+| 18500 | the save system |
+| 18570 | THE AUTOSAVE OFF THE CLOCK (UP1, 2026-10-22) |
+| 18663 | THE PLAYER'S SAVE OFF THE CLOCK (UP6, 2026-11-06) |
+| 19188 | THE RECORDING (TR1, 2026-10-31) |
+| 19600 | PAYING THE WORLD BACK |
+| 19777 | THE HOLDERS ARE PAID (0.7.1) |
+| 19903 | · the desk, for the households |
+| 20028 | · THE HOUSEHOLDS TAKE THEIR SHARE (0.7.1) |
+| 20214 | THE HOLDINGS DIAL, AT THE TOP OF THE MONTH (0.7.1) |
+| 20578 | · THE CENTRAL BANK ROLLS ITS OWN, AT ISSUE (0.7.15, round 2) |
+| 20903 | · a buyback's holders outside the pools |
+| 20931 | WHAT THE TREASURY ACTUALLY DID |
+| 21179 | · FROM EARNED TO THE BUDGET (0.7.31) |
+| 21336 | THE CENTRAL BANK AND THE TREASURY (0.7.0) |
+| 21631 | BUYING YOUR OWN DEBT BACK |
+| 21940 | · the call (CD4, spec-city-debt.md section 6.4; D22, D23, D24) |
+| 22082 | WHY LAND IS NOT IN THE RENT FLOOR |
+| 22171 | THE FOUNDING MONTH (HBS1, 2026-11-29) |
+| 22528 | · · the three the monthly path sets and this did not |
+| 24437 | THE CURRENCY REFORM |
 
 ## Enum constants
 
@@ -171,12 +171,12 @@
 | 16122 | `Game.FIXED_ISSUE_COST` | `12 * PriceLevel.FACTOR` | Bond counsel, rating and printing. |
 | 16133 | `Game.UNDERWRITING_SPREAD` | `.0075` | Underwriter's spread, as a fraction of face: 0.75%, inside the 0.5-1% gross spread investment-grade issues pay (Melnik & Nissim, 2003). |
 | 16173 | `Game.MINIMUM_ISSUE_FLOOR` | `50 * PriceLevel.FACTOR` | The floor under minimumIssueSize(), in thousands: $50k, so a brand new city can still borrow. |
-| 18086 | `Game.SHORTFALL_DUST` | `1e-9` | A shortfall smaller than this share of an order's cost is rounding, not a want of cash: buildFor() borrows nothing for it. |
-| 18506 | `Game.AUTOSAVE_MONTHS` | `12` | How many months between autosaves. |
-| 19202 | `Game.RECORD_BACKLOG` | `6` | The most recording writes the writer may be behind by (months and histories not yet on disk): the clock then records nothing that month, and a skip waits. |
-| 19205 | `Game.RECORDING_NAME` | `"Recording"` | The name a recorded month's save carries in its header (the slot name a save has): the same whether the month was filled for the recording or shared with the autosave's. |
-| 19208 | `Game.RECORD_WAIT_MS` | `30_000` | The longest a skip waits for the writer to get inside RECORD_BACKLOG, in milliseconds, before it records nothing that month: a writer that cannot write must not hold the skip for ever. |
-| 20340 | `Game.HoldingsPlan.NONE` | `new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double [ 0 ], new do...` | A step that moves nothing. |
+| 18087 | `Game.SHORTFALL_DUST` | `1e-9` | A shortfall smaller than this share of an order's cost is rounding, not a want of cash: buildFor() borrows nothing for it. |
+| 18507 | `Game.AUTOSAVE_MONTHS` | `12` | How many months between autosaves. |
+| 19203 | `Game.RECORD_BACKLOG` | `6` | The most recording writes the writer may be behind by (months and histories not yet on disk): the clock then records nothing that month, and a skip waits. |
+| 19206 | `Game.RECORDING_NAME` | `"Recording"` | The name a recorded month's save carries in its header (the slot name a save has): the same whether the month was filled for the recording or shared with the autosave's. |
+| 19209 | `Game.RECORD_WAIT_MS` | `30_000` | The longest a skip waits for the writer to get inside RECORD_BACKLOG, in milliseconds, before it records nothing that month: a writer that cannot write must not hold the skip for ever. |
+| 20341 | `Game.HoldingsPlan.NONE` | `new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double [ 0 ], new do...` | A step that moves nothing. |
 
 ## Fields (state)
 
@@ -370,124 +370,124 @@
 | 16645 | `private Health health` | How much of the workforce is off sick. |
 | 16653 | `private Healthcare healthcare` | The health SERVICE - its payroll, its fees, and its cemeteries. |
 | 17313 | `private Offending offending` | Who is at risk of offending, and the thefts; runs in the crime step of the month. |
-| 17459 | `private TimeSkipReport skipReport` | What happened during the last fast-forward. |
-| 17466 | `private HouseholdAccounts households` | The residents' own books. |
-| 17475 | `private HouseholdBalance householdBalance` | What the households have saved and what they owe. |
-| 17485 | `private Unemployment unemployment` | THE PEOPLE OUTSIDE THE FAMILIES (2026-09-11). |
-| 17489 | `private Sickness sickness` | Who has been sick how long, and who it kills. |
-| 17493 | `private CausesOfDeath causesOfDeath` | What people die of: the causes of 1900 and how history takes them away (R0b). |
-| 17515 | `private Crime crime` | Crime, the police and the prisons (2026-09-11). |
-| 17519 | `private double lastOrphanDeaths, lastUnhousedDeaths` | Last month's dead who were orphans, and who had no home. |
-| 17683 | `private double studentLoansLent, studentLoansRepaid, studentLoansWrittenOff` | Student loans the treasury lent and was repaid this month, and wrote off with graduates who left. |
-| 17689 | `private double studentLoanInterest` | Interest the graduates paid the treasury on their loans this month (2026-09-21): revenue, beside the principal above. |
-| 17766 | `private ForeignAccounts foreign` | The city's account with the rest of the world. |
-| 17776 | `private CapitalFlows hotMoney` | Hot money, and the run on it. |
-| 17782 | `private OutwardInvestment outward` | The city's own savings abroad, the mirror of the crowd above. |
-| 17789 | `private Equity equity` | Who owns the city's companies. |
-| 17793 | `private Exchange exchange` | Where the shares change hands, with the bank as the dealer. |
-| 17801 | `private BondMarket bondMarket` | The businesses' bonds and the order book each trades on (0.7.12): who issued what, who holds it, and the rule each participant trades by. |
-| 17802 | `private EstateCustody estateCustody` |  |
-| 17813 | `private TreasuryFund fund` | The city's fund (0.7.14): its cash, its dial and its rescue setting, the bank's preferred offer, its rescues and the player's orders. |
-| 17821 | `private final BondMarket.Readings bondReadings` | What the bond market reads of the city, read live. |
-| 17843 | `private PriceIndex priceIndex` | What a month costs a household, against founding. |
-| 17861 | `private Expectations expectations` |  |
-| 18024 | `private Consumption consumption` |  |
-| 18025 | `private boolean consumptionLoaded` |  |
-| 18055 | `private CityBasket cityBasket` | The basket per head, struck from the household statements each time the shops ask. |
-| 18073 | `private WorldEconomy world` | The rest of the world, which has its own inflation. |
-| 18082 | `private double[] rateHistory` | The rate a year ago, for spotting a run. |
-| 18083 | `private int rateHistoryFilled` |  |
-| 18193 | `private Bank bank` | The city's commercial bank - every loan in it, and every default. |
-| 18209 | `private CentralBank centralBank` | The central bank - the balance sheet money is made on (0.7.0). |
-| 18257 | `private double cityCapitalSpending` | What the CITY spent on buildings this month - its own capital budget. |
-| 18270 | `private double monthlyMaterialImports` | Construction materials bought in from outside this month, in units. |
-| 18284 | `private double monthlyMaterialImportBill` | The same imports in MONEY, at the price each was charged at. |
-| 18302 | `private double carriedRentWeight` | What a save carried about next month's shopping and rent. |
-| 18305 | `private double carriedOccupiedHomes` | Doors let, as the save recorded them. |
-| 18307 | `private double carriedStudioWeight` | ...and the studio half of it. |
-| 18309 | `private double carriedFamilyWeight` | The exact family half already saved in Real Estate's sector extras. |
-| 18310 | `private double carriedRetailCapacity` |  |
-| 18311 | `private double carriedRetailWant` |  |
-| 18314 | `private double cityInterestPaid` | Interest the city paid this month, accumulated by InterestExpense(). |
-| 18315 | `private java.util.Map<String, String> lastInvestment` |  |
-| 18318 | `private java.util.Map<String, Double> sectorInvested` | What each sector spent on buildings this month, less what it sold back. |
-| 18372 | `private double lastAdultMortality` | This month's adult death rate with the clinics applied. |
-| 18508 | `private int monthsSinceAutosave` |  |
-| 18605 | `private java.util.concurrent.ConcurrentLinkedQueue<Written> savesWritten` | Results the writer's thread has finished, waiting for the FX thread to take them: see reportSaves(). |
-| 18610 | `private java.util.function.LongSupplier saveClock` | The clock the floor is measured on (nanoseconds); checks give a city their own. |
-| 18614 | `private long lastAutosaveAt` | When the last autosave was asked for, on saveClock; meaningless until autosavedYet. |
-| 18617 | `private boolean autosavedYet` |  |
-| 18686 | `private final java.util.concurrent.atomic.AtomicInteger playerSavesInWriter` | The player's Saves handed to the writer and not yet reported back by it. |
-| 19211 | `private String recordingId` | The recording's id, which names its folder under recordings/; null in a city that never recorded. |
-| 19213 | `private boolean recording` | Whether "Record this city" is on. |
-| 19215 | `private boolean recordedSinceLoad` | False from a load or from switching on until the first month is written: that write drops the months past it (the rewind) and takes the history with it. |
-| 19218 | `private boolean replayCopy` | True for the throwaway copy a replay shows (markReplayCopy): it never records and never writes the player's folder. |
-| 19221 | `private boolean skipping` | True while simulateMonths() runs its months: the recorder then waits for the writer rather than skipping a month. |
-| 19223 | `private long recordingStartedAt` | When the recording was started, in epoch milliseconds (its meta); 0 in a city loaded from a save, whose meta is on disk already. |
-| 19226 | `private final java.util.Set<Path> recordingsWaiting` | The files the recorder has handed the writer that are not yet written, by target: a task replaced while it waited is counted once, and its replacement removes it. |
-| 19228 | `private final Object recordingRoom` |  |
-| 19230 | `private int monthsNotRecorded` | Months the clock did not record because the writer was behind, since the city was built or loaded. |
-| 19232 | `private boolean inUnrecordedRun` | True while the clock is in a run of unrecorded months: the first of a run prints one line. |
-| 19235 | `private volatile long lastRecordNanos` | What the last recorded month cost the FX thread: the fill, the snapshot and the hand-over, in nanoseconds. |
-| 19248 | `private int recordingTimeline` | The recording's timeline: a load or switching on starts the next (TR2's review: a task of the one before cannot end this one). |
-| 19252 | `private final java.util.Set<Integer> brokenTimelines` | The timelines whose first write could not clear the old months: added on the writer's thread (Recording.monthTask), read by every recording task as it writes (submitRecording) and by recordForReplay(), which then ends... |
-| 19263 | `private int recordedFromAutosave` |  |
-| 19430 | `private final Game owner` |  |
-| 19431 | `private final CityMap map` |  |
-| 19467 | `private String skipFailure` | Why the last fast-forward stopped early, or null. |
-| 19470 | `private boolean ranThrough` | The skip's completion guard (UP6b), shared by every autosave; only a new or loaded city restores it after failure. |
-| 19486 | `private GameFiles.Result lastSaveResult` | What the last write attempt did. |
-| 19622 | `private double foreignDebtRaisedThisMonth` |  |
-| 19623 | `private double foreignPrincipalRepaidThisMonth` |  |
-| 19624 | `private double foreignInterestPaidThisMonth` |  |
-| 19712 | `private double cityDebtRaisedThisMonth` | WHAT THE CITY HAS SOLD ITS BANK AND THE BANK HAS NOT YET PAID FOR. |
-| 19732 | `private double cityDiscountThisMonth` | Face value less cash paid, on everything the city issued this month. |
-| 19733 | `private double cityPrincipalRepaidThisMonth` |  |
-| 19747 | `private double cityDebtRaisedForBank` | What the treasury raised, as it stood when the month began. |
-| 19748 | `private double cityDiscountForBank` |  |
-| 19751 | `private double legacyDiscountDue` | A 0.7.0 save's discount on paper saved between its issue and its settle, booked whole at the settle as that save's bank would have. |
-| 19768 | `private double cityPaperSettled` | What the bank handed the treasury for its paper at this month's settle. |
-| 19774 | `private double bankPrincipalRepaidThisMonth` |  |
-| 19812 | `private double couponsToHouseholds, principalToHouseholds, householdsBoughtPaper` | Coupons and principal paid to the households on their paper, and what they paid for it at issue - this month's, for MoneyAudit. |
-| 19821 | `private double couponsToFirms, principalToFirms, firmsBoughtPaper` | ...and the businesses' (CD2, slice 4): the same three figures, for the playtest and the harness. |
-| 19831 | `private double couponsToWorld, principalToWorld, worldBoughtPaper, paperBoughtFromWorld` | ...and the world's (CD2, slice 5), which are declared: its coupon (an income debit) and its principal (a financial outflow) leave the pools for abroad, what it paid at the settle (worldBoughtPaper) is a financial infl... |
-| 20046 | `java.util.function.Consumer<Boolean> settleProbeForTest` | A harness's look at the households either side of their share of the settle (HoldersCheck): false before, true after. |
-| 20049 | `boolean restrikeOffForTest` | HoldersCheck's twin (BK1): true books no re-strike, as main did, so the harness can hold the two cities' figures side by side. |
-| 20676 | `private double centralBankTender` | What the central bank rolls of its own this month: struck at the press (rollMaturities()), taken in the window (rollCentralBankAtIssue()). |
-| 20679 | `private double centralBankRanOff` | ...and what of its own falling due runs off past its dial instead (CBK2), struck at the same press and read once by the holdings step, which counts it against a pace the player set. |
-| 20682 | `private java.util.List<ParAlone> centralBankAlone` | ...and, with none of the city's term paper sold to add it on to, its par alone, quoted at the press: one issue per paper. |
-| 20915 | `private double buybackToHouseholdsUnsettled, buybackAbroadUnsettled` | What a buyback between two presses paid the households and the world (the holders of a dollar bond among them), carried in the treasury's pool until the next month declares it leaving (MoneyAudit.pools()) - the shape ... |
-| 20917 | `private double buybackToHouseholds, buybackAbroad` | ...and declared this month. |
-| 20973 | `private double treasuryOpening` |  |
-| 20974 | `private double treasuryClosing` |  |
-| 20975 | `private double treasuryRaised` |  |
-| 20976 | `private double treasuryRepaid` |  |
-| 20977 | `private double treasurySurplus` |  |
-| 20978 | `private boolean treasuryRecorded` |  |
-| 20997 | `private double treasuryRaisedSoFar` | What the treasury has raised by issuing paper since the last strike, in local money - the bridge's own counter, press to press. |
-| 21009 | `private double retiredGainSoFar` | The gain (below nothing, a loss) on paper the treasury has retired since the last strike, in local money - the carrying value less the price paid, counted as each buyback happens (repurchaseDebt()), press to press lik... |
-| 21020 | `private double treasuryNotCash` | The part of the month's budget balance that is not cash (CD3): the discount amortised, which the budget charges and the treasury never pays, less the gain on paper retired, which the budget books and the treasury neve... |
-| 21023 | `private TreasuryJournal treasuryJournal` | The named non-budget movements, this month and last. |
-| 21292 | `private double[] loadedGovernmentMonth` | The government's month as the save carried it, waiting for the rebuild. |
-| 21295 | `private MoneyAudit.Result lastMoneyAudit` | Last month's money-conservation residual. |
-| 21298 | `private MoneyAudit.Households lastHouseholdsAudit` | Last month's households' identity, struck beside the pools' (HL1, 2026-11-11). |
-| 21306 | `private double postAuditDrift` | How much moved after the audit struck, which must be nothing. |
-| 21307 | `private String postAuditDriftPool` |  |
-| 21308 | `private double postAuditDriftWorst` |  |
-| 21373 | `private java.util.Map<String, Double> arrears` | What the treasury owes and has not paid, by line and by whom it is owed - "LINE" or "LINE:sector" - in thousands. |
-| 21376 | `private double arrearsRefusedThisMonth, arrearsPaidThisMonth` | This month's arrears: refused and booked, and paid down. |
-| 21379 | `private double arrearsRefusedLifetime, arrearsPaidLifetime` | Refused and paid down since founding, for the playtest's record. |
-| 21387 | `private java.util.Map<String, Double> arrearsPaidTo` | This month's arrears paid down, by the sector whose till they reached (0.7.55): what its statement's arrears line reads (SectorBooks, arrearsPaid), struck at the settle and read when the month is recorded, both inside... |
-| 22079 | `private long pendingWorkforce` | Set by loadGame() from the save, consumed by the next rebuildSimulationState(). |
-| 24388 | `private boolean bankAllowanceToOpen` | True between reading a save from before 0.7.8 and the end of its load: its bank's allowance is set up there. |
-| 24440 | `private Denomination denomination` |  |
-| 24735 | `private boolean forcedReform` |  |
+| 17460 | `private TimeSkipReport skipReport` | What happened during the last fast-forward. |
+| 17467 | `private HouseholdAccounts households` | The residents' own books. |
+| 17476 | `private HouseholdBalance householdBalance` | What the households have saved and what they owe. |
+| 17486 | `private Unemployment unemployment` | THE PEOPLE OUTSIDE THE FAMILIES (2026-09-11). |
+| 17490 | `private Sickness sickness` | Who has been sick how long, and who it kills. |
+| 17494 | `private CausesOfDeath causesOfDeath` | What people die of: the causes of 1900 and how history takes them away (R0b). |
+| 17516 | `private Crime crime` | Crime, the police and the prisons (2026-09-11). |
+| 17520 | `private double lastOrphanDeaths, lastUnhousedDeaths` | Last month's dead who were orphans, and who had no home. |
+| 17684 | `private double studentLoansLent, studentLoansRepaid, studentLoansWrittenOff` | Student loans the treasury lent and was repaid this month, and wrote off with graduates who left. |
+| 17690 | `private double studentLoanInterest` | Interest the graduates paid the treasury on their loans this month (2026-09-21): revenue, beside the principal above. |
+| 17767 | `private ForeignAccounts foreign` | The city's account with the rest of the world. |
+| 17777 | `private CapitalFlows hotMoney` | Hot money, and the run on it. |
+| 17783 | `private OutwardInvestment outward` | The city's own savings abroad, the mirror of the crowd above. |
+| 17790 | `private Equity equity` | Who owns the city's companies. |
+| 17794 | `private Exchange exchange` | Where the shares change hands, with the bank as the dealer. |
+| 17802 | `private BondMarket bondMarket` | The businesses' bonds and the order book each trades on (0.7.12): who issued what, who holds it, and the rule each participant trades by. |
+| 17803 | `private EstateCustody estateCustody` |  |
+| 17814 | `private TreasuryFund fund` | The city's fund (0.7.14): its cash, its dial and its rescue setting, the bank's preferred offer, its rescues and the player's orders. |
+| 17822 | `private final BondMarket.Readings bondReadings` | What the bond market reads of the city, read live. |
+| 17844 | `private PriceIndex priceIndex` | What a month costs a household, against founding. |
+| 17862 | `private Expectations expectations` |  |
+| 18025 | `private Consumption consumption` |  |
+| 18026 | `private boolean consumptionLoaded` |  |
+| 18056 | `private CityBasket cityBasket` | The basket per head, struck from the household statements each time the shops ask. |
+| 18074 | `private WorldEconomy world` | The rest of the world, which has its own inflation. |
+| 18083 | `private double[] rateHistory` | The rate a year ago, for spotting a run. |
+| 18084 | `private int rateHistoryFilled` |  |
+| 18194 | `private Bank bank` | The city's commercial bank - every loan in it, and every default. |
+| 18210 | `private CentralBank centralBank` | The central bank - the balance sheet money is made on (0.7.0). |
+| 18258 | `private double cityCapitalSpending` | What the CITY spent on buildings this month - its own capital budget. |
+| 18271 | `private double monthlyMaterialImports` | Construction materials bought in from outside this month, in units. |
+| 18285 | `private double monthlyMaterialImportBill` | The same imports in MONEY, at the price each was charged at. |
+| 18303 | `private double carriedRentWeight` | What a save carried about next month's shopping and rent. |
+| 18306 | `private double carriedOccupiedHomes` | Doors let, as the save recorded them. |
+| 18308 | `private double carriedStudioWeight` | ...and the studio half of it. |
+| 18310 | `private double carriedFamilyWeight` | The exact family half already saved in Real Estate's sector extras. |
+| 18311 | `private double carriedRetailCapacity` |  |
+| 18312 | `private double carriedRetailWant` |  |
+| 18315 | `private double cityInterestPaid` | Interest the city paid this month, accumulated by InterestExpense(). |
+| 18316 | `private java.util.Map<String, String> lastInvestment` |  |
+| 18319 | `private java.util.Map<String, Double> sectorInvested` | What each sector spent on buildings this month, less what it sold back. |
+| 18373 | `private double lastAdultMortality` | This month's adult death rate with the clinics applied. |
+| 18509 | `private int monthsSinceAutosave` |  |
+| 18606 | `private java.util.concurrent.ConcurrentLinkedQueue<Written> savesWritten` | Results the writer's thread has finished, waiting for the FX thread to take them: see reportSaves(). |
+| 18611 | `private java.util.function.LongSupplier saveClock` | The clock the floor is measured on (nanoseconds); checks give a city their own. |
+| 18615 | `private long lastAutosaveAt` | When the last autosave was asked for, on saveClock; meaningless until autosavedYet. |
+| 18618 | `private boolean autosavedYet` |  |
+| 18687 | `private final java.util.concurrent.atomic.AtomicInteger playerSavesInWriter` | The player's Saves handed to the writer and not yet reported back by it. |
+| 19212 | `private String recordingId` | The recording's id, which names its folder under recordings/; null in a city that never recorded. |
+| 19214 | `private boolean recording` | Whether "Record this city" is on. |
+| 19216 | `private boolean recordedSinceLoad` | False from a load or from switching on until the first month is written: that write drops the months past it (the rewind) and takes the history with it. |
+| 19219 | `private boolean replayCopy` | True for the throwaway copy a replay shows (markReplayCopy): it never records and never writes the player's folder. |
+| 19222 | `private boolean skipping` | True while simulateMonths() runs its months: the recorder then waits for the writer rather than skipping a month. |
+| 19224 | `private long recordingStartedAt` | When the recording was started, in epoch milliseconds (its meta); 0 in a city loaded from a save, whose meta is on disk already. |
+| 19227 | `private final java.util.Set<Path> recordingsWaiting` | The files the recorder has handed the writer that are not yet written, by target: a task replaced while it waited is counted once, and its replacement removes it. |
+| 19229 | `private final Object recordingRoom` |  |
+| 19231 | `private int monthsNotRecorded` | Months the clock did not record because the writer was behind, since the city was built or loaded. |
+| 19233 | `private boolean inUnrecordedRun` | True while the clock is in a run of unrecorded months: the first of a run prints one line. |
+| 19236 | `private volatile long lastRecordNanos` | What the last recorded month cost the FX thread: the fill, the snapshot and the hand-over, in nanoseconds. |
+| 19249 | `private int recordingTimeline` | The recording's timeline: a load or switching on starts the next (TR2's review: a task of the one before cannot end this one). |
+| 19253 | `private final java.util.Set<Integer> brokenTimelines` | The timelines whose first write could not clear the old months: added on the writer's thread (Recording.monthTask), read by every recording task as it writes (submitRecording) and by recordForReplay(), which then ends... |
+| 19264 | `private int recordedFromAutosave` |  |
+| 19431 | `private final Game owner` |  |
+| 19432 | `private final CityMap map` |  |
+| 19468 | `private String skipFailure` | Why the last fast-forward stopped early, or null. |
+| 19471 | `private boolean ranThrough` | The skip's completion guard (UP6b), shared by every autosave; only a new or loaded city restores it after failure. |
+| 19487 | `private GameFiles.Result lastSaveResult` | What the last write attempt did. |
+| 19623 | `private double foreignDebtRaisedThisMonth` |  |
+| 19624 | `private double foreignPrincipalRepaidThisMonth` |  |
+| 19625 | `private double foreignInterestPaidThisMonth` |  |
+| 19713 | `private double cityDebtRaisedThisMonth` | WHAT THE CITY HAS SOLD ITS BANK AND THE BANK HAS NOT YET PAID FOR. |
+| 19733 | `private double cityDiscountThisMonth` | Face value less cash paid, on everything the city issued this month. |
+| 19734 | `private double cityPrincipalRepaidThisMonth` |  |
+| 19748 | `private double cityDebtRaisedForBank` | What the treasury raised, as it stood when the month began. |
+| 19749 | `private double cityDiscountForBank` |  |
+| 19752 | `private double legacyDiscountDue` | A 0.7.0 save's discount on paper saved between its issue and its settle, booked whole at the settle as that save's bank would have. |
+| 19769 | `private double cityPaperSettled` | What the bank handed the treasury for its paper at this month's settle. |
+| 19775 | `private double bankPrincipalRepaidThisMonth` |  |
+| 19813 | `private double couponsToHouseholds, principalToHouseholds, householdsBoughtPaper` | Coupons and principal paid to the households on their paper, and what they paid for it at issue - this month's, for MoneyAudit. |
+| 19822 | `private double couponsToFirms, principalToFirms, firmsBoughtPaper` | ...and the businesses' (CD2, slice 4): the same three figures, for the playtest and the harness. |
+| 19832 | `private double couponsToWorld, principalToWorld, worldBoughtPaper, paperBoughtFromWorld` | ...and the world's (CD2, slice 5), which are declared: its coupon (an income debit) and its principal (a financial outflow) leave the pools for abroad, what it paid at the settle (worldBoughtPaper) is a financial infl... |
+| 20047 | `java.util.function.Consumer<Boolean> settleProbeForTest` | A harness's look at the households either side of their share of the settle (HoldersCheck): false before, true after. |
+| 20050 | `boolean restrikeOffForTest` | HoldersCheck's twin (BK1): true books no re-strike, as main did, so the harness can hold the two cities' figures side by side. |
+| 20677 | `private double centralBankTender` | What the central bank rolls of its own this month: struck at the press (rollMaturities()), taken in the window (rollCentralBankAtIssue()). |
+| 20680 | `private double centralBankRanOff` | ...and what of its own falling due runs off past its dial instead (CBK2), struck at the same press and read once by the holdings step, which counts it against a pace the player set. |
+| 20683 | `private java.util.List<ParAlone> centralBankAlone` | ...and, with none of the city's term paper sold to add it on to, its par alone, quoted at the press: one issue per paper. |
+| 20916 | `private double buybackToHouseholdsUnsettled, buybackAbroadUnsettled` | What a buyback between two presses paid the households and the world (the holders of a dollar bond among them), carried in the treasury's pool until the next month declares it leaving (MoneyAudit.pools()) - the shape ... |
+| 20918 | `private double buybackToHouseholds, buybackAbroad` | ...and declared this month. |
+| 20974 | `private double treasuryOpening` |  |
+| 20975 | `private double treasuryClosing` |  |
+| 20976 | `private double treasuryRaised` |  |
+| 20977 | `private double treasuryRepaid` |  |
+| 20978 | `private double treasurySurplus` |  |
+| 20979 | `private boolean treasuryRecorded` |  |
+| 20998 | `private double treasuryRaisedSoFar` | What the treasury has raised by issuing paper since the last strike, in local money - the bridge's own counter, press to press. |
+| 21010 | `private double retiredGainSoFar` | The gain (below nothing, a loss) on paper the treasury has retired since the last strike, in local money - the carrying value less the price paid, counted as each buyback happens (repurchaseDebt()), press to press lik... |
+| 21021 | `private double treasuryNotCash` | The part of the month's budget balance that is not cash (CD3): the discount amortised, which the budget charges and the treasury never pays, less the gain on paper retired, which the budget books and the treasury neve... |
+| 21024 | `private TreasuryJournal treasuryJournal` | The named non-budget movements, this month and last. |
+| 21293 | `private double[] loadedGovernmentMonth` | The government's month as the save carried it, waiting for the rebuild. |
+| 21296 | `private MoneyAudit.Result lastMoneyAudit` | Last month's money-conservation residual. |
+| 21299 | `private MoneyAudit.Households lastHouseholdsAudit` | Last month's households' identity, struck beside the pools' (HL1, 2026-11-11). |
+| 21307 | `private double postAuditDrift` | How much moved after the audit struck, which must be nothing. |
+| 21308 | `private String postAuditDriftPool` |  |
+| 21309 | `private double postAuditDriftWorst` |  |
+| 21374 | `private java.util.Map<String, Double> arrears` | What the treasury owes and has not paid, by line and by whom it is owed - "LINE" or "LINE:sector" - in thousands. |
+| 21377 | `private double arrearsRefusedThisMonth, arrearsPaidThisMonth` | This month's arrears: refused and booked, and paid down. |
+| 21380 | `private double arrearsRefusedLifetime, arrearsPaidLifetime` | Refused and paid down since founding, for the playtest's record. |
+| 21388 | `private java.util.Map<String, Double> arrearsPaidTo` | This month's arrears paid down, by the sector whose till they reached (0.7.55): what its statement's arrears line reads (SectorBooks, arrearsPaid), struck at the settle and read when the month is recorded, both inside... |
+| 22080 | `private long pendingWorkforce` | Set by loadGame() from the save, consumed by the next rebuildSimulationState(). |
+| 24389 | `private boolean bankAllowanceToOpen` | True between reading a save from before 0.7.8 and the end of its load: its bank's allowance is set up there. |
+| 24441 | `private Denomination denomination` |  |
+| 24736 | `private boolean forcedReform` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20 | 24718 | **type** `public class Game` |  |
+| 20 | 24719 | **type** `public class Game` |  |
 | 72 | 1 | `public DecisionLog getDecisions()` | The player's decisions, oldest first (0.7.23): what the chart's flags are drawn from. |
 | 83 | 1 | `public AutoBuilder getAutoBuilder()` | Automatic building (0.7.73): its settings, its log and its last pass. |
 | 95 | 1 | `public StrategicReserve getReserve()` | The city's strategic reserve (0.7.85). |
@@ -1704,410 +1704,410 @@
 | 17316 | 1 | `public Offending getOffending()` | The offenders' sort, for the harnesses that read past the getter below. |
 | 17319 | 1 | `public double unhousedShareOfCity()` | The share of the city with no home: the unhoused, and the orphans. |
 
-### THE READINGS THE MONTH TAKES OF THE CITY (lines 17321-17701)
+### THE READINGS THE MONTH TAKES OF THE CITY (lines 17321-17702)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 17337 | 5 | `private double careCoverage(CareType care, double[] fill)` | How much of the people who need a kind of care the city can actually give. |
 | 17356 | 11 | `public double careAffordability(CareType care)` | Of the people a kind of care would serve, the share who live in a household that can pay its fee (2026-09-19). |
-| 17376 | 22 | `private double careHeads(Household c, CareType care)` | The places one household of a cell needs of a kind of care: its shape's members in the bands the care serves, at the care's places per head. |
-| 17418 | 15 | `private double burialShare()` | The share of the dead whose families would choose a plot over an urn. |
-| 17444 | 9 | `public void recordCompletions(java.util.List<BuildingManager.Completion> finished)` | Files the month's finished buildings. |
-| 17454 | 3 | `public BuildLog getBuildLog()` |  |
-| 17461 | 3 | `public TimeSkipReport getSkipReport()` |  |
-| 17486 | 1 | `public Unemployment getUnemployment()` |  |
-| 17490 | 1 | `public Sickness getSickness()` |  |
-| 17494 | 1 | `public CausesOfDeath getCausesOfDeath()` |  |
-| 17505 | 4 | `public void holdCausesOfDeathOff()` | Today's deaths, as before R0b: no cause of 1900 kills, the swing stays whole and the influenza takes nobody off work. |
-| 17516 | 1 | `public Crime getCrime()` |  |
-| 17520 | 1 | `public double getLastOrphanDeaths()` |  |
-| 17521 | 1 | `public double getLastUnhousedDeaths()` |  |
-| 17524 | 26 | `private void wireTheHouseholds()` | What the households' books read of the city, live: said of the new books, after forgetTheCity(). |
-| 17552 | 16 | `private double outsideHouseholds(Household c)` | How many households are in a cell the family matrix does not hold. |
-| 17578 | 7 | `private double outsideDependantsOf(Household c)` | Dependants in one household of a cell the family matrix does not hold. |
-| 17587 | 13 | `private double rentShareOf(Household c)` | The share of a door's rent one household of a cell pays: see HouseholdBalance.setRentShares(). |
-| 17602 | 6 | `private double housingCellCount(Household c)` | The existing stage/shape/tier census, shared by typed housing and its actual bills. |
-| 17610 | 38 | `private void clearTypedHousing()` | Once after the raw census; read-only rebuilds never quote or clear. |
-| 17656 | 9 | `private double housedShareOf(Household c)` | How much of a cell has a home, for the bank's account fee (0.7.7): all of a household that has one - alone or sharing - and none of the orphans, the prisoners or the unhoused. |
-| 17667 | 14 | `private double[] rowDoors()` | The doors each row of the household books pays rent on. |
-| 17684 | 1 | `public double getStudentLoansLent()` |  |
-| 17685 | 1 | `public double getStudentLoansRepaid()` |  |
-| 17686 | 1 | `public double getStudentLoansWrittenOff()` |  |
-| 17690 | 1 | `public double getStudentLoanInterest()` |  |
-| 17693 | 5 | `private double unskilledWage()` | What an unskilled post pays a month, today: EI's cap and the grant are struck against it. |
-| 17700 | 1 | `public double getUnskilledWage()` | The same wage, for the Schools page to name what a share of it is. |
+| 17377 | 22 | `double careHeads(Household c, CareType care)` | The places one household of a cell needs of a kind of care: its shape's members in the bands the care serves, at the care's places per head. |
+| 17419 | 15 | `private double burialShare()` | The share of the dead whose families would choose a plot over an urn. |
+| 17445 | 9 | `public void recordCompletions(java.util.List<BuildingManager.Completion> finished)` | Files the month's finished buildings. |
+| 17455 | 3 | `public BuildLog getBuildLog()` |  |
+| 17462 | 3 | `public TimeSkipReport getSkipReport()` |  |
+| 17487 | 1 | `public Unemployment getUnemployment()` |  |
+| 17491 | 1 | `public Sickness getSickness()` |  |
+| 17495 | 1 | `public CausesOfDeath getCausesOfDeath()` |  |
+| 17506 | 4 | `public void holdCausesOfDeathOff()` | Today's deaths, as before R0b: no cause of 1900 kills, the swing stays whole and the influenza takes nobody off work. |
+| 17517 | 1 | `public Crime getCrime()` |  |
+| 17521 | 1 | `public double getLastOrphanDeaths()` |  |
+| 17522 | 1 | `public double getLastUnhousedDeaths()` |  |
+| 17525 | 26 | `private void wireTheHouseholds()` | What the households' books read of the city, live: said of the new books, after forgetTheCity(). |
+| 17553 | 16 | `private double outsideHouseholds(Household c)` | How many households are in a cell the family matrix does not hold. |
+| 17579 | 7 | `private double outsideDependantsOf(Household c)` | Dependants in one household of a cell the family matrix does not hold. |
+| 17588 | 13 | `private double rentShareOf(Household c)` | The share of a door's rent one household of a cell pays: see HouseholdBalance.setRentShares(). |
+| 17603 | 6 | `private double housingCellCount(Household c)` | The existing stage/shape/tier census, shared by typed housing and its actual bills. |
+| 17611 | 38 | `private void clearTypedHousing()` | Once after the raw census; read-only rebuilds never quote or clear. |
+| 17657 | 9 | `private double housedShareOf(Household c)` | How much of a cell has a home, for the bank's account fee (0.7.7): all of a household that has one - alone or sharing - and none of the orphans, the prisoners or the unhoused. |
+| 17668 | 14 | `private double[] rowDoors()` | The doors each row of the household books pays rent on. |
+| 17685 | 1 | `public double getStudentLoansLent()` |  |
+| 17686 | 1 | `public double getStudentLoansRepaid()` |  |
+| 17687 | 1 | `public double getStudentLoansWrittenOff()` |  |
+| 17691 | 1 | `public double getStudentLoanInterest()` |  |
+| 17694 | 5 | `private double unskilledWage()` | What an unskilled post pays a month, today: EI's cap and the grant are struck against it. |
+| 17701 | 1 | `public double getUnskilledWage()` | The same wage, for the Schools page to name what a share of it is. |
 
-### the price of a place (2026-09-21) (lines 17702-17844)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 17719 | 4 | `public double studentGrantBill()` | The month's grant bill under the city's basis and amount. |
-| 17725 | 7 | `public double studentGrantBillUnder(TaxPolicy.GrantBasis basis, double amount)` | ...and under any basis and amount, for a preview: the same rule, the same four figures. |
-| 17734 | 4 | `public double grantPerStudentUnder(TaxPolicy.GrantBasis basis, double amount)` | What that comes to per student - the bill over this month's students, or nothing with none. |
-| 17746 | 15 | `public double grantAmountAs(TaxPolicy.GrantBasis basis)` | Today's grant per student, re-expressed as an amount under another basis: the number the Schools page starts the amount dial at when a basis is picked, so picking one changes nothing until the amount is moved. |
-| 17790 | 1 | `public Equity getEquity()` |  |
-| 17794 | 1 | `public Exchange getExchange()` |  |
-| 17803 | 1 | `public EstateCustody getEstateCustody()` |  |
-| 17804 | 1 | `public BondMarket getBondMarket()` |  |
-| 17814 | 1 | `public TreasuryFund getFund()` |  |
-| 17817 | 1 | `BondMarket.Readings bondReadings()` | The readings the bond market is attached to, for a harness (CurveCheck, CD1). |
-| 17834 | 1 | `public OutwardInvestment getOutwardInvestment()` |  |
-
-### THE ANCHOR (0.7.42): what the city expects prices to do, and the (lines 17845-17871)
+### the price of a place (2026-09-21) (lines 17703-17845)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 17864 | 1 | `public Expectations getExpectations()` | Expected inflation, credibility and the expected price level. |
-| 17867 | 1 | `public double getExpectedInflation()` | What the city expects inflation to be, a fraction a year. |
-| 17870 | 1 | `public double getCredibility()` | How far the city believes the central bank, Expectations.KMIN to KMAX. |
+| 17720 | 4 | `public double studentGrantBill()` | The month's grant bill under the city's basis and amount. |
+| 17726 | 7 | `public double studentGrantBillUnder(TaxPolicy.GrantBasis basis, double amount)` | ...and under any basis and amount, for a preview: the same rule, the same four figures. |
+| 17735 | 4 | `public double grantPerStudentUnder(TaxPolicy.GrantBasis basis, double amount)` | What that comes to per student - the bill over this month's students, or nothing with none. |
+| 17747 | 15 | `public double grantAmountAs(TaxPolicy.GrantBasis basis)` | Today's grant per student, re-expressed as an amount under another basis: the number the Schools page starts the amount dial at when a basis is picked, so picking one changes nothing until the amount is moved. |
+| 17791 | 1 | `public Equity getEquity()` |  |
+| 17795 | 1 | `public Exchange getExchange()` |  |
+| 17804 | 1 | `public EstateCustody getEstateCustody()` |  |
+| 17805 | 1 | `public BondMarket getBondMarket()` |  |
+| 17815 | 1 | `public TreasuryFund getFund()` |  |
+| 17818 | 1 | `BondMarket.Readings bondReadings()` | The readings the bond market is attached to, for a harness (CurveCheck, CD1). |
+| 17835 | 1 | `public OutwardInvestment getOutwardInvestment()` |  |
 
-### what the price index is handed (0.7.43; PriceIndex, WHAT IS IN THE BASKET) (lines 17872-18017)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 17875 | 35 | `double[] indexPrices()` | Each component's price this month, in PriceIndex's order: the shelf, the average rent paid, a meal, a luxury piece; the services' price is struck by the index from the fees. |
-| 17912 | 14 | `double[] indexSpends()` | Current completed acquisitions: groceries and billed rent, meals/luxury from actual purchases, plus transport; services retain their existing household billed-fee convention. |
-| 17933 | 14 | `double[] indexFees()` | ...each fee line's price: the clinic's fee for a general visit at the player's scale, a seat's tuition (the adult kinds' fees averaged - a price, so a shift in who studies what is not inflation), the fare a ride is ch... |
-| 17949 | 8 | `double[] indexFeeSpends()` | ...and what the households paid on each fee line, off their books. |
-| 17986 | 24 | `void restrikeMoneyConstants()` | Every money constant that prices something, struck at the expected price level: founding / unit x Expectations.getStruckLevel(), the level the last month ended on. |
-| 18012 | 5 | `private void handOnExpectations()` | ...and what the month hands on from the anchor that is not a constant: the investors' expected inflation (0 before the basket is based) and - since 0.7.43 - the drift every sticky seller's price carries (Retail.sticky... |
-
-### WHAT THE CITY EATS - its own class since 2026-09-18: CityBasket.java. (lines 18018-18062)
+### THE ANCHOR (0.7.42): what the city expects prices to do, and the (lines 17846-17872)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 18028 | 4 | `public Consumption getConsumption()` | Loaded on first ask, so a caller never gets an empty model by arriving early. |
-| 18038 | 3 | `public Consumption.YearPoint basketYear()` | The household's basket of this month (R0e; research-1900 5.4 item 5): the year's figures in a city founded the 1900 way, null in every other city and in a 1900 one from the last knot's January on, where the basket is ... |
-| 18047 | 6 | `private void basketHearsTheYear()` | The homes' lamp and stove shares of the year (R0e): in a city founded the 1900 way HomeFuel's two shares are the year's (0 and 0 once the year is today's), set at the founding, at the top of every month and after a lo... |
-| 18058 | 1 | `public CityBasket getCityBasket()` | The basket's maker, for the harnesses that read past the getter below. |
-| 18061 | 1 | `public java.util.Map<Good, Double> cityBasketPerHead()` | Kilograms of each of the thirteen in ONE person-month, averaged over the city by headcount. |
+| 17865 | 1 | `public Expectations getExpectations()` | Expected inflation, credibility and the expected price level. |
+| 17868 | 1 | `public double getExpectedInflation()` | What the city expects inflation to be, a fraction a year. |
+| 17871 | 1 | `public double getCredibility()` | How far the city believes the central bank, Expectations.KMIN to KMAX. |
 
-### THE WORLD, THE BANK, AND THE FIELDS THE MONTH KEEPS (lines 18063-18498)
+### what the price index is handed (0.7.43; PriceIndex, WHAT IS IN THE BASKET) (lines 17873-18018)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 18075 | 1 | `public WorldEconomy getWorldEconomy()` |  |
-| 18077 | 1 | `public PriceIndex getPriceIndex()` |  |
-| 18079 | 1 | `public CapitalFlows getCapitalFlows()` |  |
-| 18096 | 6 | `double[] rateHistoryToSave()` | The ring and how full it is, for the save (XR1, found by AutoBuildCheck's reload twin): a FLOW, twelve months of rates the state a month ended in cannot give back. |
-| 18104 | 7 | `private void restoreRateHistory(double[] saved)` | ...and back: an array of any other length (an older save) leaves the ring empty, as it always loaded. |
-| 18113 | 6 | `public double yearlyDepreciation()` | How far the currency has fallen over the last year, as a share. |
-| 18120 | 1 | `public ForeignAccounts getForeignAccounts()` |  |
-| 18131 | 11 | `public Sectors.TradeByGood getTradeByGood()` | The month across the city's edge, good by good (0.7.35): the businesses' struck statements split by good, an import with no good behind it by the sector that bought it, the households' cars among the cars bought and, ... |
-| 18153 | 3 | `public double getOwnReserves()` | What is left of the vault once everything owed against it is taken off: the dollar paper outstanding and the foreign money parked in the bank, both claims on the one pot (0.7.35; the Trade tab's own subtraction until ... |
-| 18158 | 5 | `public double getSharesHeldAbroad()` | The city's shares in foreign hands, at each company's price - its last trade, or its fair value before one (0.7.35; the Trade tab's own sum until then). |
-| 18172 | 3 | `public double getHeldAbroadPrivately()` | The businesses' and the households' paper abroad, at today's rate: what is held abroad outside the vault. |
-| 18177 | 3 | `public double getHeldAbroad()` | ...and the vault with it: everything the city holds abroad. |
-| 18182 | 4 | `public double getHeldHereByTheWorld()` | What the world holds here: the city's shares at their price, the businesses' bonds at face, the foreign money parked in the bank, the city's own paper it bought at the auction (CD2, slice 5; at face) and the city's do... |
-| 18194 | 1 | `public Bank getBank()` |  |
-| 18197 | 1 | `public long getBankBranchesStanding()` | Commercial Banks standing now, counted from the buildings: a founded city has one before its first month opens it (bank.getBranches() is 0 until the month runs). |
-| 18210 | 1 | `public CentralBank getCentralBank()` |  |
-| 18224 | 4 | `public double getM2()` | M2: what the public holds - the bank's deposits, the households', the sectors' and the world's, plus currency, which is none. |
-| 18230 | 1 | `public double getHouseholdDeposits()` | What the households have banked - their savings, which are their deposits. |
-| 18237 | 5 | `public double getSectorDeposits()` | What the businesses have banked: each sector's cash, counted only when in credit (an overdraft is a loan, not a negative deposit), and the parking pools' trust accounts (REV-RES4 4), which are bank deposits held for t... |
-| 18244 | 3 | `public HistorySave getHistorySave()` | For tests and for the graph screen. |
-| 18248 | 3 | `public DemolitionLog getDemolitionLog()` |  |
-| 18252 | 3 | `public HouseholdAccounts getHouseholds()` |  |
-| 18321 | 3 | `public double getInvestedThisMonth(String sector)` |  |
-| 18325 | 3 | `public EconomyManager getEconomyManager()` |  |
-| 18328 | 3 | `public PopulationManager getPopulationManager()` |  |
-| 18332 | 1 | `public LabourMarket getLabourMarket()` |  |
-| 18333 | 1 | `public WantedPosts getWantedPosts()` |  |
-| 18334 | 1 | `public Education getEducation()` |  |
-| 18350 | 20 | `public void repriceLabour()` | Re-prices labour, then hands the new wages to everyone who pays them. |
-| 18384 | 42 | `private void applyMigrationSkills()` | Moves the workforce's skill mix by who arrived and who left. |
-| 18427 | 6 | `private static double[] scaled(double[] values, double by)` |  |
-| 18445 | 49 | `public void recordMonth()` | Files this month in the graph history. |
-| 18495 | 1 | `public Inbox getInbox()` |  |
-| 18497 | 1 | `public Alerts getAlerts()` | The alert row's model (UX3). |
-| 18498 | 1 | `public SectorBooks getSectorBooks()` |  |
+| 17876 | 35 | `double[] indexPrices()` | Each component's price this month, in PriceIndex's order: the shelf, the average rent paid, a meal, a luxury piece; the services' price is struck by the index from the fees. |
+| 17913 | 14 | `double[] indexSpends()` | Current completed acquisitions: groceries and billed rent, meals/luxury from actual purchases, plus transport; services retain their existing household billed-fee convention. |
+| 17934 | 14 | `double[] indexFees()` | ...each fee line's price: the clinic's fee for a general visit at the player's scale, a seat's tuition (the adult kinds' fees averaged - a price, so a shift in who studies what is not inflation), the fare a ride is ch... |
+| 17950 | 8 | `double[] indexFeeSpends()` | ...and what the households paid on each fee line, off their books. |
+| 17987 | 24 | `void restrikeMoneyConstants()` | Every money constant that prices something, struck at the expected price level: founding / unit x Expectations.getStruckLevel(), the level the last month ended on. |
+| 18013 | 5 | `private void handOnExpectations()` | ...and what the month hands on from the anchor that is not a constant: the investors' expected inflation (0 before the basket is based) and - since 0.7.43 - the drift every sticky seller's price carries (Retail.sticky... |
 
-### the save system (lines 18499-18568)
+### WHAT THE CITY EATS - its own class since 2026-09-18: CityBasket.java. (lines 18019-18063)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 18510 | 3 | `public int getMonthsUntilAutosave()` |  |
-| 18515 | 4 | `public String autosaveStatus()` | What the failure page, inbox and Quit say about the one autosave guard (UP6b). |
-| 18541 | 3 | `public void autosave(String reason)` | Writes the autosave slot, if there is a city to write and no skip has left a partial month. |
-| 18546 | 22 | `private SaveWriter.Job autosaveJob(String reason)` | The autosave, returning its job (null before a city is initialised or after a broken skip) so the month that autosaves can hand its fill to the recording (TR2). |
+| 18029 | 4 | `public Consumption getConsumption()` | Loaded on first ask, so a caller never gets an empty model by arriving early. |
+| 18039 | 3 | `public Consumption.YearPoint basketYear()` | The household's basket of this month (R0e; research-1900 5.4 item 5): the year's figures in a city founded the 1900 way, null in every other city and in a 1900 one from the last knot's January on, where the basket is ... |
+| 18048 | 6 | `private void basketHearsTheYear()` | The homes' lamp and stove shares of the year (R0e): in a city founded the 1900 way HomeFuel's two shares are the year's (0 and 0 once the year is today's), set at the founding, at the top of every month and after a lo... |
+| 18059 | 1 | `public CityBasket getCityBasket()` | The basket's maker, for the harnesses that read past the getter below. |
+| 18062 | 1 | `public java.util.Map<Good, Double> cityBasketPerHead()` | Kilograms of each of the thirteen in ONE person-month, averaged over the city by headcount. |
 
-### THE AUTOSAVE OFF THE CLOCK (UP1, 2026-10-22) (lines 18569-18661)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 18602 | 1 | **type** `private record Written(int slot, int month, GameFiles.Result result)` | A result the writer finished, with its slot and snapshot's month (UP6b): the report may arrive in a later month. |
-| 18619 | 3 | `void useSaveClockForChecks(java.util.function.LongSupplier nanos)` |  |
-| 18628 | 13 | `private void reportSaves()` | Takes what the writer has finished onto the calling thread: each result becomes the last save result, and a failed one is said as an autosave has always said it. |
-| 18647 | 4 | `public void awaitSaves()` | Waits for the save writer, then reports what it wrote. |
-| 18657 | 4 | `public void save(int slot, String slotName)` | Saves to a slot, now, on the calling thread: the live objects, after any background write has finished. |
-
-### THE PLAYER'S SAVE OFF THE CLOCK (UP6, 2026-11-06) (lines 18662-19186)
+### THE WORLD, THE BANK, AND THE FIELDS THE MONTH KEEPS (lines 18064-18499)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 18696 | 19 | `public void saveInBackground(int slot, String slotName, java.util.function.Consumer<GameFiles.Result> done)` | Saves to a numbered slot without holding the caller (UP6): filled now, on the calling thread, written on the writer's. |
-| 18721 | 3 | `SaveWriter.Job prepareSaveForChecks(int slot, String slotName)` | For SaveSlotCheck (UP1): the save filled as an autosave fills it, the snapshot taken and nothing written, so a check can read what the writer thread would be handed. |
-| 18726 | 3 | `DataSave liveSaveForChecks()` | For SaveSlotCheck (UP1): the persistent save the setters fill, to measure what a snapshot shares with it. |
-| 18737 | 11 | `private SaveWriter.Job prepareSave(int slot, String slotName, boolean snapshot)` | Fills the save from the city as it stands, asks the map for its bytes and stamps it; everything save() did before it wrote anything. |
-| 18755 | 431 | `private byte[] fillSave(String slotName)` | Fills the save from the city as it stands, asks the map for its bytes and stamps it (TR1: split out of prepareSave(), so the recording fills the same save and snapshots it without the history). |
+| 18076 | 1 | `public WorldEconomy getWorldEconomy()` |  |
+| 18078 | 1 | `public PriceIndex getPriceIndex()` |  |
+| 18080 | 1 | `public CapitalFlows getCapitalFlows()` |  |
+| 18097 | 6 | `double[] rateHistoryToSave()` | The ring and how full it is, for the save (XR1, found by AutoBuildCheck's reload twin): a FLOW, twelve months of rates the state a month ended in cannot give back. |
+| 18105 | 7 | `private void restoreRateHistory(double[] saved)` | ...and back: an array of any other length (an older save) leaves the ring empty, as it always loaded. |
+| 18114 | 6 | `public double yearlyDepreciation()` | How far the currency has fallen over the last year, as a share. |
+| 18121 | 1 | `public ForeignAccounts getForeignAccounts()` |  |
+| 18132 | 11 | `public Sectors.TradeByGood getTradeByGood()` | The month across the city's edge, good by good (0.7.35): the businesses' struck statements split by good, an import with no good behind it by the sector that bought it, the households' cars among the cars bought and, ... |
+| 18154 | 3 | `public double getOwnReserves()` | What is left of the vault once everything owed against it is taken off: the dollar paper outstanding and the foreign money parked in the bank, both claims on the one pot (0.7.35; the Trade tab's own subtraction until ... |
+| 18159 | 5 | `public double getSharesHeldAbroad()` | The city's shares in foreign hands, at each company's price - its last trade, or its fair value before one (0.7.35; the Trade tab's own sum until then). |
+| 18173 | 3 | `public double getHeldAbroadPrivately()` | The businesses' and the households' paper abroad, at today's rate: what is held abroad outside the vault. |
+| 18178 | 3 | `public double getHeldAbroad()` | ...and the vault with it: everything the city holds abroad. |
+| 18183 | 4 | `public double getHeldHereByTheWorld()` | What the world holds here: the city's shares at their price, the businesses' bonds at face, the foreign money parked in the bank, the city's own paper it bought at the auction (CD2, slice 5; at face) and the city's do... |
+| 18195 | 1 | `public Bank getBank()` |  |
+| 18198 | 1 | `public long getBankBranchesStanding()` | Commercial Banks standing now, counted from the buildings: a founded city has one before its first month opens it (bank.getBranches() is 0 until the month runs). |
+| 18211 | 1 | `public CentralBank getCentralBank()` |  |
+| 18225 | 4 | `public double getM2()` | M2: what the public holds - the bank's deposits, the households', the sectors' and the world's, plus currency, which is none. |
+| 18231 | 1 | `public double getHouseholdDeposits()` | What the households have banked - their savings, which are their deposits. |
+| 18238 | 5 | `public double getSectorDeposits()` | What the businesses have banked: each sector's cash, counted only when in credit (an overdraft is a loan, not a negative deposit), and the parking pools' trust accounts (REV-RES4 4), which are bank deposits held for t... |
+| 18245 | 3 | `public HistorySave getHistorySave()` | For tests and for the graph screen. |
+| 18249 | 3 | `public DemolitionLog getDemolitionLog()` |  |
+| 18253 | 3 | `public HouseholdAccounts getHouseholds()` |  |
+| 18322 | 3 | `public double getInvestedThisMonth(String sector)` |  |
+| 18326 | 3 | `public EconomyManager getEconomyManager()` |  |
+| 18329 | 3 | `public PopulationManager getPopulationManager()` |  |
+| 18333 | 1 | `public LabourMarket getLabourMarket()` |  |
+| 18334 | 1 | `public WantedPosts getWantedPosts()` |  |
+| 18335 | 1 | `public Education getEducation()` |  |
+| 18351 | 20 | `public void repriceLabour()` | Re-prices labour, then hands the new wages to everyone who pays them. |
+| 18385 | 42 | `private void applyMigrationSkills()` | Moves the workforce's skill mix by who arrived and who left. |
+| 18428 | 6 | `private static double[] scaled(double[] values, double by)` |  |
+| 18446 | 49 | `public void recordMonth()` | Files this month in the graph history. |
+| 18496 | 1 | `public Inbox getInbox()` |  |
+| 18498 | 1 | `public Alerts getAlerts()` | The alert row's model (UX3). |
+| 18499 | 1 | `public SectorBooks getSectorBooks()` |  |
 
-### THE RECORDING (TR1, 2026-10-31) (lines 19187-19598)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 19237 | 1 | `public boolean isRecording()` |  |
-| 19239 | 1 | `public String getRecordingId()` |  |
-| 19242 | 3 | `public Path recordingFolder()` | The recording's folder, or null in a city with no id (or one that is not the shape Recording.newId writes: a hand-edited save cannot point outside recordings/). |
-| 19255 | 1 | `public int getMonthsNotRecorded()` | Months the clock left out of the recording because the writer was behind (RECORD_BACKLOG). |
-| 19258 | 1 | `long lastRecordNanos()` | For ReplayCheck: the FX-thread cost of the last recorded month, in nanoseconds. |
-| 19261 | 1 | `int recordedFromAutosave()` | For ReplayCheck: how many months the recording took from the autosave's fill instead of making a second one (TR2). |
-| 19269 | 21 | `public void setRecording(boolean on)` | Switches "Record this city" on or off. |
-| 19292 | 4 | `private Recording.Meta recordingMeta()` | The meta of the recording being written: who the city is, and what wrote it. |
-| 19302 | 19 | `private void submitRecording(int timeline, SaveWriter.Task task)` | Hands the writer a recording file of {@code timeline} and counts it until it is written (a failure is printed there). |
-| 19323 | 16 | `private boolean awaitRecordingRoom()` | Waits, at most RECORD_WAIT_MS, for the writer to get inside RECORD_BACKLOG; true when it has. |
-| 19349 | 48 | `private void recordForReplay(SaveWriter.Job autosaved)` | Keeps the month that has just ended, when "Record this city" is on (called by nextMonth(), after the autosave: the counter and every month-end record agree). |
-| 19399 | 4 | `private void recordHistoryFrom(SaveWriter.Job job)` | The autosave's history, handed to the recording from the snapshot the save made (autosave()); only once a month of this timeline is on disk. |
-| 19405 | 4 | `public void markReplayCopy()` | Makes this game the replay's throwaway copy: recording off, and never on again. |
-| 19410 | 1 | `public boolean isReplayCopy()` |  |
-| 19417 | 10 | `public boolean replayMap(byte[] sidecar, int month)` | Replay's quick step: the map of a recorded month read from its sidecar and put in place of the city's, nothing else moved. |
-| 19429 | 9 | **type** `public static final class ReplayMap` | A prepared replay map and its owning copy (CM2): never transferable to another Game or the normal game. |
-| 19433 | 4 | `private ReplayMap(Game owner, CityMap map)` _(in Game.ReplayMap)_ |  |
-| 19440 | 3 | `public ReplayMap keepReplayMap()` | Keeps the map with its lazy sea, rail and land pictures already handed over, on the replay's calling thread. |
-| 19445 | 7 | `public boolean replayMap(ReplayMap prepared)` | Puts back this copy's prepared map without decoding or rebuilding its pictures (CM2's loaded move, FX thread only). |
-| 19454 | 6 | `public void replayHistory(HistorySave h)` | Replay's history: a parsed history put in place of the copy's, as loadHistory() does with the file's, and the partner trade's years with it. |
-| 19472 | 5 | `public String takeSkipFailure()` |  |
-| 19488 | 1 | `public GameFiles.Result getLastSaveResult()` |  |
-| 19490 | 1 | `public GameFiles getGameFiles()` |  |
-| 19509 | 17 | `public GameFiles.Result[][] writeBooks()` | Writes the run out as plain text, one row a year and one row a decade, and each book's two tables again as CSV beside it (0.7.16). |
-| 19537 | 18 | `public void sendBuildingSave()` | EVERY ID TO THE HIGHEST, NOT AS MANY AS THERE ARE (FR3, 2026-10-19). |
-| 19558 | 17 | `public void loadBuildings()` |  |
-| 19589 | 9 | `public void subtractCash(double amount)` | calculations |
-
-### PAYING THE WORLD BACK (lines 19599-19775)
+### the save system (lines 18500-18569)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 19626 | 1 | `double getForeignDebtRaisedThisMonth()` |  |
-| 19627 | 1 | `public double getForeignPrincipalRepaidThisMonth()` |  |
-| 19628 | 1 | `public double getForeignInterestPaidThisMonth()` |  |
-| 19635 | 5 | `public void repayForeignPrincipal(double usd)` | A slice of USD principal, repaid. |
-| 19646 | 8 | `public double localPer(String money)` | Local money per unit of one of the eight (CD8): the D$'s rate to the US$ for the US$ - the vault's, the figure every dollar path has always read - and that times the money's US$ per unit (the vault's cross rate, the d... |
-| 19656 | 9 | `public void repayForeignPrincipal(double own, String money)` | A slice of principal repaid, in the money it is written in (CD8: the US$ goes through the one-argument form, as it always did). |
-| 19682 | 5 | `public void payForeignInterest(double usd)` | A USD coupon. |
-| 19689 | 9 | `public void payForeignInterest(double own, String money)` | A coupon, likewise, in the money it is written in (CD8: the US$ goes through the one-argument form, as it always did). |
-| 19760 | 1 | `public double getCityPaperUnsettled()` | What the bank owes the treasury for paper it has taken and not yet settled: sold between the presses and not yet paid for at the bottom of a month. |
-| 19769 | 1 | `public double getCityPaperSettled()` |  |
-| 19770 | 1 | `double getCityDebtRaisedThisMonth()` |  |
-| 19771 | 1 | `public double getCityPrincipalRepaidThisMonth()` |  |
-| 19773 | 1 | `public double getBankPrincipalRepaidThisMonth()` | ...of which the commercial bank's share, which is what it takes at the settle (0.7.1). |
+| 18511 | 3 | `public int getMonthsUntilAutosave()` |  |
+| 18516 | 4 | `public String autosaveStatus()` | What the failure page, inbox and Quit say about the one autosave guard (UP6b). |
+| 18542 | 3 | `public void autosave(String reason)` | Writes the autosave slot, if there is a city to write and no skip has left a partial month. |
+| 18547 | 22 | `private SaveWriter.Job autosaveJob(String reason)` | The autosave, returning its job (null before a city is initialised or after a broken skip) so the month that autosaves can hand its fill to the recording (TR2). |
 
-### THE HOLDERS ARE PAID (0.7.1) (lines 19776-19901)
+### THE AUTOSAVE OFF THE CLOCK (UP1, 2026-10-22) (lines 18570-18662)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 19833 | 1 | `public double getCouponsToHouseholds()` |  |
-| 19834 | 1 | `public double getPrincipalToHouseholds()` |  |
-| 19835 | 1 | `public double getHouseholdsBoughtPaper()` |  |
-| 19836 | 1 | `public double getCouponsToFirms()` |  |
-| 19837 | 1 | `public double getPrincipalToFirms()` |  |
-| 19838 | 1 | `public double getFirmsBoughtPaper()` |  |
-| 19839 | 1 | `public double getCouponsToWorld()` |  |
-| 19840 | 1 | `public double getPrincipalToWorld()` |  |
-| 19841 | 1 | `public double getWorldBoughtPaper()` |  |
-| 19842 | 1 | `public double getPaperBoughtFromWorld()` |  |
-| 19853 | 7 | `private double[] holderShares(Debt paper, double owed)` | Of a payment on this paper, the households', the central bank's and (CD2, slice 4) the businesses' and (slice 5) the world's shares, struck before it: each holder's principal over what is outstanding, times the payment. |
-| 19862 | 16 | `public void payDomesticCoupon(Debt paper, double owed)` | A coupon on the city's own paper, split by holder. |
-| 19880 | 21 | `public void payDomesticPrincipal(Debt paper, double owed)` | Principal on the city's own paper, split by holder: the bank's through subtractCash(), the rest paid now and taken off their holdings. |
+| 18603 | 1 | **type** `private record Written(int slot, int month, GameFiles.Result result)` | A result the writer finished, with its slot and snapshot's month (UP6b): the report may arrive in a later month. |
+| 18620 | 3 | `void useSaveClockForChecks(java.util.function.LongSupplier nanos)` |  |
+| 18629 | 13 | `private void reportSaves()` | Takes what the writer has finished onto the calling thread: each result becomes the last save result, and a failed one is said as an autosave has always said it. |
+| 18648 | 4 | `public void awaitSaves()` | Waits for the save writer, then reports what it wrote. |
+| 18658 | 4 | `public void save(int slot, String slotName)` | Saves to a slot, now, on the calling thread: the live objects, after any background write has finished. |
 
-### the desk, for the households (lines 19902-20026)
+### THE PLAYER'S SAVE OFF THE CLOCK (UP6, 2026-11-06) (lines 18663-19187)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 19912 | 28 | `private void desksBuysHouseholdPaper(double face, double cash, double heldBefore)` | THE BANK BUYS THE HOUSEHOLDS' PAPER (0.7.1), for the waterfall, the spread gone, or a household on its way out of the city: the fraction face / heldBefore for this much cash, off each line's household face, onto the b... |
-| 19949 | 26 | `private void desksBuysFirmPaper(double face, double cash)` | THE BANK BUYS THE BUSINESSES' PAPER (CD2, slice 4), for the spread gone, a sector that borrows, or one that wants the money: this much face for this much cash, off every piece's businesses' share pro rata, onto the ba... |
-| 19989 | 24 | `private double desksBuysWorldPaper(double face)` | THE BANK BUYS THE WORLD'S PAPER (CD2, slice 5), when the hot money leaves and takes it with it (worldPaperLeavesWithTheMoney()): this much face, off every piece's world share pro rata, onto the bank's book with the un... |
-| 20022 | 4 | `private void worldPaperLeavesWithTheMoney(double stockBefore)` | ...AND THE PAPER LEAVES WITH THE MONEY (CD2, slice 5, D7). |
+| 18697 | 19 | `public void saveInBackground(int slot, String slotName, java.util.function.Consumer<GameFiles.Result> done)` | Saves to a numbered slot without holding the caller (UP6): filled now, on the calling thread, written on the writer's. |
+| 18722 | 3 | `SaveWriter.Job prepareSaveForChecks(int slot, String slotName)` | For SaveSlotCheck (UP1): the save filled as an autosave fills it, the snapshot taken and nothing written, so a check can read what the writer thread would be handed. |
+| 18727 | 3 | `DataSave liveSaveForChecks()` | For SaveSlotCheck (UP1): the persistent save the setters fill, to measure what a snapshot shares with it. |
+| 18738 | 11 | `private SaveWriter.Job prepareSave(int slot, String slotName, boolean snapshot)` | Fills the save from the city as it stands, asks the map for its bytes and stamps it; everything save() did before it wrote anything. |
+| 18756 | 431 | `private byte[] fillSave(String slotName)` | Fills the save from the city as it stands, asks the map for its bytes and stamps it (TR1: split out of prepareSave(), so the recording fills the same save and snapshots it without the history). |
 
-### THE HOUSEHOLDS TAKE THEIR SHARE (0.7.1) (lines 20027-20212)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 20051 | 42 | `private double householdsTakeTheirShare()` |  |
-| 20103 | 8 | `private void restrikeBankDiscount(double unearnedBefore, double faceBefore, double bankPaid)` | BK1: books the bank's gain or loss from a line's pooled discount re-blending (Bank.restrikeDiscount()): what its paper gained in face since the snapshot, less what it paid for it, less what its unearned discount rose ... |
-| 20124 | 8 | `private void restrikeBankDiscountCarried(double carriedBefore, double bookBefore)` | BD1: books the bank's gain or loss from a line's discount moving the book's figure outside the settle (Bank.restrikeCarriedDiscount()): a reopening at a premium, or the desk handing the bank the whole line's discount ... |
-| 20149 | 34 | `private double firmsTakeTheirShare(java.util.List<Debt> settling)` | THE BUSINESSES TAKE THEIR SHARE (CD2, slice 4, D33), at the same settle and from the same allotment (Debt.allotFirmsCash(), the auction's fill for them at the clearing yield). |
-| 20200 | 12 | `private double worldTakesItsShare(java.util.List<Debt> settling)` | THE WORLD TAKES ITS SHARE (CD2, slice 5, D7; star 2), at the same settle and from the same allotment (Debt.allotWorldCash(), the auction's fill for the world at the clearing yield - CapitalFlows' rule, the stock it wo... |
-
-### THE HOLDINGS DIAL, AT THE TOP OF THE MONTH (0.7.1) (lines 20213-20576)
+### THE RECORDING (TR1, 2026-10-31) (lines 19188-19599)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20285 | 41 | `private void openMarketOperation()` |  |
-| 20336 | 15 | **type** `public record HoldingsPlan(double move, double face, double price, double unearned, double weight, java.uti...` | WHAT THE HOLDINGS DIAL WOULD MOVE (ASH3, Jerus's Ashbourne finding 13): the decision of openMarketOperation(), struck apart from its trade so the Bank's side of it can be read before the press as the press books it. |
-| 20343 | 1 | `public boolean isEmpty()` _(in Game.HoldingsPlan)_ | True when the dial moves nothing at the press. |
-| 20346 | 1 | `public boolean centralBankBuys()` _(in Game.HoldingsPlan)_ | True when the central bank is the buyer: the bank gives the paper up. |
-| 20349 | 1 | `public boolean movesTheBank()` _(in Game.HoldingsPlan)_ | True when some face changes hands with the commercial bank. |
-| 20357 | 13 | `public HoldingsPlan holdingsPlan()` | What the dial would do at the next press, read now: the plan openMarketOperation() executes, on the book as it stands. |
-| 20372 | 58 | `private HoldingsPlan holdingsPlan(double ranOff)` | The step given what ran off past the dial at this press: pure, and the whole of openMarketOperation()'s deciding. |
-| 20436 | 1 | `public double bankGainOnHoldingsMove()` | What the dial's move at the next press books to the commercial bank, struck now: its gain on the face it gives up to the central bank (negative: its loss, the paper being worth less than the book carries it at), or wh... |
-| 20439 | 5 | `public double bankGainOnHoldingsMove(HoldingsPlan plan)` | ...on a plan already read. |
-| 20446 | 1 | `public double bankRatioAfterHoldingsMove()` | Its capital on the measure the Bank tab shows (Bank.bindingRatio()) once the dial's move at the next press is booked and the book re-weighed; as it stands where the dial moves nothing of the bank's. |
-| 20449 | 6 | `public double bankRatioAfterHoldingsMove(HoldingsPlan plan)` | ...on a plan already read. |
-| 20465 | 28 | `private double buyPaperFromHouseholds(double wanted)` | The rest of a purchase the bank could not fill, from the households' term paper (0.7.15; see THE HOLDINGS DIAL, AT THE TOP OF THE MONTH): pro rata across the pieces they hold that are settled and pay no principal this... |
-| 20506 | 28 | `private double buyPaperFromFirms(double wanted)` | The rest of a purchase the bank and the households could not fill, from the businesses' term paper (CD2, slice 4): the households' path with the businesses' share in its place - pro rata across the pieces they hold th... |
-| 20548 | 28 | `private double buyPaperFromWorld(double wanted)` | The rest of a purchase the others could not fill, from the world (CD2, slice 5): the businesses' path with the world's share in its place - pro rata across the pieces it holds that are settled and pay no principal thi... |
+| 19238 | 1 | `public boolean isRecording()` |  |
+| 19240 | 1 | `public String getRecordingId()` |  |
+| 19243 | 3 | `public Path recordingFolder()` | The recording's folder, or null in a city with no id (or one that is not the shape Recording.newId writes: a hand-edited save cannot point outside recordings/). |
+| 19256 | 1 | `public int getMonthsNotRecorded()` | Months the clock left out of the recording because the writer was behind (RECORD_BACKLOG). |
+| 19259 | 1 | `long lastRecordNanos()` | For ReplayCheck: the FX-thread cost of the last recorded month, in nanoseconds. |
+| 19262 | 1 | `int recordedFromAutosave()` | For ReplayCheck: how many months the recording took from the autosave's fill instead of making a second one (TR2). |
+| 19270 | 21 | `public void setRecording(boolean on)` | Switches "Record this city" on or off. |
+| 19293 | 4 | `private Recording.Meta recordingMeta()` | The meta of the recording being written: who the city is, and what wrote it. |
+| 19303 | 19 | `private void submitRecording(int timeline, SaveWriter.Task task)` | Hands the writer a recording file of {@code timeline} and counts it until it is written (a failure is printed there). |
+| 19324 | 16 | `private boolean awaitRecordingRoom()` | Waits, at most RECORD_WAIT_MS, for the writer to get inside RECORD_BACKLOG; true when it has. |
+| 19350 | 48 | `private void recordForReplay(SaveWriter.Job autosaved)` | Keeps the month that has just ended, when "Record this city" is on (called by nextMonth(), after the autosave: the counter and every month-end record agree). |
+| 19400 | 4 | `private void recordHistoryFrom(SaveWriter.Job job)` | The autosave's history, handed to the recording from the snapshot the save made (autosave()); only once a month of this timeline is on disk. |
+| 19406 | 4 | `public void markReplayCopy()` | Makes this game the replay's throwaway copy: recording off, and never on again. |
+| 19411 | 1 | `public boolean isReplayCopy()` |  |
+| 19418 | 10 | `public boolean replayMap(byte[] sidecar, int month)` | Replay's quick step: the map of a recorded month read from its sidecar and put in place of the city's, nothing else moved. |
+| 19430 | 9 | **type** `public static final class ReplayMap` | A prepared replay map and its owning copy (CM2): never transferable to another Game or the normal game. |
+| 19434 | 4 | `private ReplayMap(Game owner, CityMap map)` _(in Game.ReplayMap)_ |  |
+| 19441 | 3 | `public ReplayMap keepReplayMap()` | Keeps the map with its lazy sea, rail and land pictures already handed over, on the replay's calling thread. |
+| 19446 | 7 | `public boolean replayMap(ReplayMap prepared)` | Puts back this copy's prepared map without decoding or rebuilding its pictures (CM2's loaded move, FX thread only). |
+| 19455 | 6 | `public void replayHistory(HistorySave h)` | Replay's history: a parsed history put in place of the copy's, as loadHistory() does with the file's, and the partner trade's years with it. |
+| 19473 | 5 | `public String takeSkipFailure()` |  |
+| 19489 | 1 | `public GameFiles.Result getLastSaveResult()` |  |
+| 19491 | 1 | `public GameFiles getGameFiles()` |  |
+| 19510 | 17 | `public GameFiles.Result[][] writeBooks()` | Writes the run out as plain text, one row a year and one row a decade, and each book's two tables again as CSV beside it (0.7.16). |
+| 19538 | 18 | `public void sendBuildingSave()` | EVERY ID TO THE HIGHEST, NOT AS MANY AS THERE ARE (FR3, 2026-10-19). |
+| 19559 | 17 | `public void loadBuildings()` |  |
+| 19590 | 9 | `public void subtractCash(double amount)` | calculations |
 
-### THE CENTRAL BANK ROLLS ITS OWN, AT ISSUE (0.7.15, round 2) (lines 20577-20901)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 20685 | 1 | **type** `private record ParAlone(RollsInto into, double par, DebtQuote quote)` | Its par alone in one paper, on the terms of the rollover's quote for it. |
-| 20688 | 5 | `private static double centralBankShareOf(Debt paper, double principal)` | Its share of a payment of this much principal on this paper: the principal times what it holds over what is outstanding - the split the payment makes (holderShares()). |
-| 20695 | 6 | `public double centralBankParFallingDue()` | The central bank's par in what falls due next month, whether it rolls it or not. |
-| 20707 | 5 | `public double centralBankOverItsDial()` | How far the central bank's holding is over its dial: what it holds past the dial's share of the term paper, or nothing within the holdings step's own tolerance (openMarketOperation()). |
-| 20719 | 4 | `private double centralBankRolls(double par)` | Of this much par of its own falling due, what it rolls at issue: all of it, less what it holds over its dial - and since CBK2 no more of that than the runoff's cap (CentralBank.runoffCap(): the pace, under runoff only... |
-| 20725 | 4 | `private boolean termPaperSoldBetweenPresses()` | True if any of the city's own term paper has been sold between the presses and not yet settled: what the central bank's par is added on to. |
-| 20738 | 23 | `private void strikeParAlone()` | At the press, with nothing to add its par on to: the paper each maturing piece it holds part of rolls into in the same structure (rollsInto(), at home), its par in each, priced at the rollover's quote for that paper a... |
-| 20769 | 103 | `private void rollCentralBankAtIssue()` | THE CENTRAL BANK'S ADD-ON, inside the month's window: the par struck at the press, added on to the city's term paper sold between the presses, pro rata to its face, each at its issue's price on each unit of face; or i... |
-| 20884 | 17 | `private double auctionShareTake(double wanted, double rolled)` | THE AUCTION SHARE INSIDE THE CAP (CBK2). |
-
-### a buyback's holders outside the pools (lines 20902-20929)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 20920 | 3 | `public double getBuybackUnsettled()` | What the treasury has paid out of the pools for a buyback and the audit has not yet seen leave. |
-| 20925 | 1 | `public double getBuybackToHouseholdsUnsettled()` | ...and the households' part of it, which the press has already credited to their savings (MoneyAudit.householdsHeld(), HL1). |
-| 20927 | 1 | `public double getBuybackToHouseholds()` |  |
-| 20928 | 1 | `public double getBuybackAbroad()` |  |
-
-### WHAT THE TREASURY ACTUALLY DID (lines 20930-21177)
+### PAYING THE WORLD BACK (lines 19600-19776)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 21026 | 3 | `private void receiveUnclaimedCash(double amount)` | Actual unclaimed property or issuer cash; no receivable/mark credits this sink (HT1). |
-| 21031 | 4 | `private void receiveInvestmentTax(String line, double amount)` | The household has paid this cash already, from a fill or its dividend (HT1). |
-| 21041 | 5 | `void receiveHomeMarketCash(String line, double amount)` | HO1: cash the owners and their market pay the treasury (the property tax, at a closing the land transfer tax and the insurer's premium, a forced sale's property tax), named in the journal (TreasuryJournal's home lines... |
-| 21048 | 5 | `double payHomeClaims(double amount)` | ...and what its insurance pays the bank on the owners' insured loans: a promise, as the landlords' claims are, journalled for the budget's line. |
-| 21055 | 6 | `private void strikeHomeLines()` | The budget's home lines, from what the journal recorded since the last strike, press to press: the cash the bridge measures and no other (HO1). |
-| 21063 | 19 | `private void takeTreasuryMonth()` |  |
-| 21084 | 1 | `public boolean hasTreasuryMonth()` | True once a month has closed. |
-| 21086 | 1 | `public double getTreasuryOpening()` |  |
-| 21087 | 1 | `public double getTreasuryClosing()` |  |
-| 21088 | 1 | `public double getTreasuryRaised()` |  |
-| 21089 | 1 | `public double getTreasuryRepaid()` |  |
-| 21090 | 1 | `public double getTreasurySurplus()` |  |
-| 21093 | 1 | `public double getTreasuryNotCash()` | What the balance charged or booked that the cash did not (CD3, CD7): the discount amortised, less the gain on paper retired and the exchange gain on the foreign debt. |
-| 21104 | 1 | `public double getTreasuryCashSurplus()` | The part of last month's surplus that moved cash (SG1): the balance and the bridge's not-cash row, which is the bridge's own identity (surplus + not cash + raised - repaid + the rest = the cash's change). |
-| 21107 | 1 | `public double getTreasuryChange()` | What the balance actually did, which is the figure a player watches. |
-| 21117 | 3 | `public double getNetPosition()` | The city's net position (0.7.32, the Finances tab's THE BALANCE): its cash - below nothing when it is overdrawn - less the paper it owes and what its central bank has advanced it. |
-| 21127 | 3 | `public double getNetPositionAtCarrying()` | The same net position with the paper at what the books carry it at (CD3, spec-city-debt.md 5.4): its face less the discount not yet worn off, plus any premium. |
-| 21149 | 4 | `public double getTreasuryUnexplained()` | Everything the three named flows do not explain - the whole of the bridge's last row, "Everything else the treasury did". |
-| 21161 | 3 | `public java.util.List<TreasuryJournal.Entry> getTreasuryJournal()` | Last month's journal: the non-budget movements by name, in the order they happened, signed as the treasury sees them. |
-| 21166 | 1 | `public TreasuryJournal getTreasuryJournalBook()` | The journal itself, for the harnesses that read past the getter above. |
-| 21174 | 3 | `public double getTreasuryResidual()` | What the journal does not explain: the residual after the three named rows AND the journal's lines. |
+| 19627 | 1 | `double getForeignDebtRaisedThisMonth()` |  |
+| 19628 | 1 | `public double getForeignPrincipalRepaidThisMonth()` |  |
+| 19629 | 1 | `public double getForeignInterestPaidThisMonth()` |  |
+| 19636 | 5 | `public void repayForeignPrincipal(double usd)` | A slice of USD principal, repaid. |
+| 19647 | 8 | `public double localPer(String money)` | Local money per unit of one of the eight (CD8): the D$'s rate to the US$ for the US$ - the vault's, the figure every dollar path has always read - and that times the money's US$ per unit (the vault's cross rate, the d... |
+| 19657 | 9 | `public void repayForeignPrincipal(double own, String money)` | A slice of principal repaid, in the money it is written in (CD8: the US$ goes through the one-argument form, as it always did). |
+| 19683 | 5 | `public void payForeignInterest(double usd)` | A USD coupon. |
+| 19690 | 9 | `public void payForeignInterest(double own, String money)` | A coupon, likewise, in the money it is written in (CD8: the US$ goes through the one-argument form, as it always did). |
+| 19761 | 1 | `public double getCityPaperUnsettled()` | What the bank owes the treasury for paper it has taken and not yet settled: sold between the presses and not yet paid for at the bottom of a month. |
+| 19770 | 1 | `public double getCityPaperSettled()` |  |
+| 19771 | 1 | `double getCityDebtRaisedThisMonth()` |  |
+| 19772 | 1 | `public double getCityPrincipalRepaidThisMonth()` |  |
+| 19774 | 1 | `public double getBankPrincipalRepaidThisMonth()` | ...of which the commercial bank's share, which is what it takes at the settle (0.7.1). |
 
-### FROM EARNED TO THE BUDGET (0.7.31) (lines 21178-21334)
+### THE HOLDERS ARE PAID (0.7.1) (lines 19777-19902)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 21216 | 41 | `public java.util.List<TreasuryJournal.Entry> getEarnedToBudget()` | The steps from EARNED to the budget's balance, in the Government bridge's order, signed as they move EARNED (+ adds, - takes away); every line, at nothing too. |
-| 21259 | 5 | `public double getEarnedResidual()` | What the steps leave between EARNED and the budget: the dials moved since the month was struck, and nothing in a month nobody moved one. |
-| 21265 | 7 | `double[] treasuryMonthToSave()` |  |
-| 21273 | 10 | `void restoreTreasuryMonth(double[] saved)` |  |
-| 21311 | 1 | `public double getPostAuditDrift()` | Money that moved after the audit struck. |
-| 21314 | 1 | `public String getPostAuditDriftPool()` | Which pool moved most after the strike, for naming the culprit. |
-| 21316 | 1 | `public double getPostAuditDriftWorst()` |  |
-| 21317 | 1 | `public MoneyAudit.Result getLastMoneyAudit()` |  |
-| 21318 | 1 | `public MoneyAudit.Households getLastHouseholdsAudit()` |  |
-| 21319 | 4 | `public void InterestExpense(double amount)` |  |
-| 21324 | 3 | `public DebtManager getDebtManager()` |  |
-| 21329 | 4 | `public void printEndOfTurn()` |  |
+| 19834 | 1 | `public double getCouponsToHouseholds()` |  |
+| 19835 | 1 | `public double getPrincipalToHouseholds()` |  |
+| 19836 | 1 | `public double getHouseholdsBoughtPaper()` |  |
+| 19837 | 1 | `public double getCouponsToFirms()` |  |
+| 19838 | 1 | `public double getPrincipalToFirms()` |  |
+| 19839 | 1 | `public double getFirmsBoughtPaper()` |  |
+| 19840 | 1 | `public double getCouponsToWorld()` |  |
+| 19841 | 1 | `public double getPrincipalToWorld()` |  |
+| 19842 | 1 | `public double getWorldBoughtPaper()` |  |
+| 19843 | 1 | `public double getPaperBoughtFromWorld()` |  |
+| 19854 | 7 | `private double[] holderShares(Debt paper, double owed)` | Of a payment on this paper, the households', the central bank's and (CD2, slice 4) the businesses' and (slice 5) the world's shares, struck before it: each holder's principal over what is outstanding, times the payment. |
+| 19863 | 16 | `public void payDomesticCoupon(Debt paper, double owed)` | A coupon on the city's own paper, split by holder. |
+| 19881 | 21 | `public void payDomesticPrincipal(Debt paper, double owed)` | Principal on the city's own paper, split by holder: the bank's through subtractCash(), the rest paid now and taken off their holdings. |
 
-### THE CENTRAL BANK AND THE TREASURY (0.7.0) (lines 21335-21629)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 21403 | 50 | `private void settleTreasury()` | The treasury's month with its central bank, first thing - inside the audit's window, so every dollar made or destroyed here is one the month declares. |
-| 21465 | 3 | `public double treasuryPays(TreasuryLine line, double amount)` | EVERY PAYMENT THE TREASURY MAKES, through one door (0.7.0). |
-| 21470 | 9 | `double treasuryPays(TreasuryLine line, double amount, String payee)` | ...and with whom a refusal is owed to - a sector's key, or null. |
-| 21481 | 5 | `private void oweArrears(TreasuryLine line, String payee, double refused)` | Books what a discretionary line refused as owed on its key, and in the month's and the lifetime's refused counters: the one place arrears are made (treasuryPays(); owePrizes() in a month the books did not close). |
-| 21495 | 4 | `public double discretionaryRoom()` | What the treasury may spend on something that is not a promise, now. |
-| 21507 | 19 | `private void payDownArrears()` | Pays down what is owed, oldest first, out of cash above zero. |
-| 21535 | 15 | `private double payStudentGrants(double bill)` | The month's student grants, arrears first. |
-| 21560 | 6 | `private double payEiBenefits()` | The month's EI, struck again on the pool the month opens with at the dial as the player left it (Unemployment.restrikeBenefits()) and paid in full - a promise - at the top of the month, where the out of work are credi... |
-| 21567 | 3 | `private static String arrearsKey(TreasuryLine line, String payee)` |  |
-| 21571 | 8 | `private static TreasuryLine arrearsLine(String key)` |  |
-| 21581 | 8 | `private Sector arrearsPayee(String key)` | Whose till an arrear is owed to: the named sector, or the builders for the construction lines. |
-| 21591 | 1 | `public boolean hasArrears()` | True while anything is owed and unpaid. |
-| 21594 | 5 | `public double getArrearsTotal()` | Everything owed and unpaid. |
-| 21601 | 8 | `public java.util.Map<TreasuryLine, Double> getArrearsByLine()` | Owed and unpaid, by line - the Government tab's list, in TreasuryLine's order. |
-| 21611 | 10 | `public double getArrearsOwedTo(String sectorKey)` | Owed and unpaid to one sector's till (0.7.55): every line payDownArrears() would pay it, by the payee it would pay. |
-| 21623 | 1 | `public double getArrearsPaidTo(String sectorKey)` | What the treasury paid this sector's till of its arrears this month (0.7.55) - its statement's arrears line. |
-| 21625 | 1 | `public double getArrearsRefusedThisMonth()` |  |
-| 21626 | 1 | `public double getArrearsPaidThisMonth()` |  |
-| 21627 | 1 | `public double getArrearsRefusedLifetime()` |  |
-| 21628 | 1 | `public double getArrearsPaidLifetime()` |  |
-
-### BUYING YOUR OWN DEBT BACK (lines 21630-21938)
+### the desk, for the households (lines 19903-20027)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 21647 | 6 | `public double fairValueOf(Debt debt)` | What one piece is worth to somebody who does not care to hold it, right now: at the curve's rate for the months it has left (0.7.1) - DebtManager.marketValue(), the same curve it was issued on. |
-| 21659 | 5 | `public BookDesk bookDesk()` | THE DEBT DESK (CD6): the book page's figures, a line a piece (BookDesk). |
-| 21666 | 5 | `public BookDesk.Line bookLine(Debt debt)` | ...and one line of it, for a line's page (CD6): the market struck once, as bookDesk() strikes it, and the line read (BookDesk.line()). |
-| 21682 | 3 | `public double quoteRepurchase(Debt debt)` | What clearing the whole of one piece that can be cleared would cost right now (CD4): the reverse auction's price for everything its holders offer, the central bank's face excepted (D18), at any price - the sum of the ... |
-| 21694 | 3 | `public double repurchaseGain(Debt debt)` | What the city would book as a gain (positive) or loss (negative) from clearing what quoteRepurchase() clears: the carrying value of that face less the price (CD3) - what the books hold it at against what buying it bac... |
-| 21699 | 5 | `public double buybackOfferable(Debt debt)` | The face of a piece its holders can offer: the principal less the central bank's, which does not sell (D18); a dollar piece's all of it, the world's alone (D26). |
-| 21728 | 6 | `public Buyback.Result quoteBuyback(Debt debt, double face, double maxPer100)` | THE REVERSE AUCTION, QUOTED (CD4, spec-city-debt.md section 6.2): what buying back this much face of one piece, at no more than this per 100, would take and cost, struck once on the market as it stands - nothing is mo... |
-| 21740 | 27 | `public Buyback.Result quoteBuybackAtRest(Debt debt, double face, double maxPer100)` | The same CD4 quote on the market already struck, without repricing it (GV1). |
-| 21774 | 4 | `public double bankBuybackGain(Debt debt, Buyback.Result q)` | What this buyback would book to the commercial bank, struck from its quote before it is paid (ASH3, Jerus's Ashbourne finding 13): the bank's price for the face it sells, less what its book carries that face at - the ... |
-| 21780 | 4 | `public double bankRatioAfterBuyback(Debt debt, Buyback.Result q)` | The commercial bank's capital on the measure its tab shows (Bank.bindingRatio()) once the buyback is paid and the book re-weighed at the next press; as it stands where it sells nothing. |
-| 21792 | 7 | `public Buyback.HonestLine honestLine(Debt debt, Buyback.Result q)` | THE HONEST LINE (CD6, spec-city-debt.md section 6.3), struck from a quote: a buyback's gain is real on the statement, but the cash to pay for it costs today's rate. |
-| 21801 | 3 | `private static boolean takesTheWholePiece(double taken, double principal)` | True when this much face is the whole of a piece's principal: all of it but the dust that slices of a holding leave. |
-| 21830 | 98 | `public Buyback.Result buyBack(Debt debt, double face, double maxPer100)` | Buys one bond back, in whole or in part, and takes what it bought off the books: the reverse auction of quoteBuyback(), struck and paid. |
-| 21935 | 3 | `public double repurchaseDebt(Debt debt)` | Buys back everything the holders offer of one bond, at any price: the thin form of buyBack() the buttons before CD4 knew. |
+| 19913 | 28 | `private void desksBuysHouseholdPaper(double face, double cash, double heldBefore)` | THE BANK BUYS THE HOUSEHOLDS' PAPER (0.7.1), for the waterfall, the spread gone, or a household on its way out of the city: the fraction face / heldBefore for this much cash, off each line's household face, onto the b... |
+| 19950 | 26 | `private void desksBuysFirmPaper(double face, double cash)` | THE BANK BUYS THE BUSINESSES' PAPER (CD2, slice 4), for the spread gone, a sector that borrows, or one that wants the money: this much face for this much cash, off every piece's businesses' share pro rata, onto the ba... |
+| 19990 | 24 | `private double desksBuysWorldPaper(double face)` | THE BANK BUYS THE WORLD'S PAPER (CD2, slice 5), when the hot money leaves and takes it with it (worldPaperLeavesWithTheMoney()): this much face, off every piece's world share pro rata, onto the bank's book with the un... |
+| 20023 | 4 | `private void worldPaperLeavesWithTheMoney(double stockBefore)` | ...AND THE PAPER LEAVES WITH THE MONEY (CD2, slice 5, D7). |
 
-### the call (CD4, spec-city-debt.md section 6.4; D22, D23, D24) (lines 21939-22080)
+### THE HOUSEHOLDS TAKE THEIR SHARE (0.7.1) (lines 20028-20213)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 21952 | 3 | `public double rateVolatility()` | The volatility of the city's own short rate, a year (D23): the standard deviation of the monthly changes of History's "interestRate" series over the last CallTree.VOL_MONTHS, times the square root of twelve, never und... |
-| 21963 | 7 | `public boolean canCall(Debt debt)` | True when this piece can be called now: a callable bond of the city's own, on the books, whose first call month has come (LongTermBond .isCallableNow()) and which has nothing unsettled - a line sold last month has buy... |
-| 21972 | 3 | `public double callCost(Debt debt)` | What calling this piece costs: its outstanding principal, 100 per 100 (CallTree.CALL_PRICE), paid to every holder, the central bank's too. |
-| 21982 | 3 | `public double callGain(Debt debt)` | What calling the line books as a gain (a loss below nothing) against its carrying value (CD6): what it is carried at less callCost() - the figure callLine() adds to the month's gain on debt retired (NationalAccounts.g... |
-| 21993 | 5 | `public double callSaving(Debt debt)` | The present value a call would save (D24): the line's remaining payments at today's curve, as a bond that cannot be called, less what the call pays and less what selling the paper again costs - the auction's fee (issu... |
-| 22005 | 4 | `public boolean worthCalling(Debt debt)` | True when calling this callable line is worth it (D24): the saving (callSaving()) passes CallTree.WORTH_CALLING of the face, 3%. |
-| 22032 | 40 | `public double callLine(Debt debt)` | Calls one line whole at 100 (CD4): every holder is paid its face - the bank, the households, the businesses, the world and the central bank, which has no say in it (a call is the paper's own term, not a sale a holder ... |
+| 20052 | 42 | `private double householdsTakeTheirShare()` |  |
+| 20104 | 8 | `private void restrikeBankDiscount(double unearnedBefore, double faceBefore, double bankPaid)` | BK1: books the bank's gain or loss from a line's pooled discount re-blending (Bank.restrikeDiscount()): what its paper gained in face since the snapshot, less what it paid for it, less what its unearned discount rose ... |
+| 20125 | 8 | `private void restrikeBankDiscountCarried(double carriedBefore, double bookBefore)` | BD1: books the bank's gain or loss from a line's discount moving the book's figure outside the settle (Bank.restrikeCarriedDiscount()): a reopening at a premium, or the desk handing the bank the whole line's discount ... |
+| 20150 | 34 | `private double firmsTakeTheirShare(java.util.List<Debt> settling)` | THE BUSINESSES TAKE THEIR SHARE (CD2, slice 4, D33), at the same settle and from the same allotment (Debt.allotFirmsCash(), the auction's fill for them at the clearing yield). |
+| 20201 | 12 | `private double worldTakesItsShare(java.util.List<Debt> settling)` | THE WORLD TAKES ITS SHARE (CD2, slice 5, D7; star 2), at the same settle and from the same allotment (Debt.allotWorldCash(), the auction's fill for the world at the clearing yield - CapitalFlows' rule, the stock it wo... |
 
-### WHY LAND IS NOT IN THE RENT FLOOR (lines 22081-22169)
+### THE HOLDINGS DIAL, AT THE TOP OF THE MONTH (0.7.1) (lines 20214-20577)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 22149 | 20 | `public double marginalHousingCost()` | What it costs to supply one more person of dwelling capacity, today. |
+| 20286 | 41 | `private void openMarketOperation()` |  |
+| 20337 | 15 | **type** `public record HoldingsPlan(double move, double face, double price, double unearned, double weight, java.uti...` | WHAT THE HOLDINGS DIAL WOULD MOVE (ASH3, Jerus's Ashbourne finding 13): the decision of openMarketOperation(), struck apart from its trade so the Bank's side of it can be read before the press as the press books it. |
+| 20344 | 1 | `public boolean isEmpty()` _(in Game.HoldingsPlan)_ | True when the dial moves nothing at the press. |
+| 20347 | 1 | `public boolean centralBankBuys()` _(in Game.HoldingsPlan)_ | True when the central bank is the buyer: the bank gives the paper up. |
+| 20350 | 1 | `public boolean movesTheBank()` _(in Game.HoldingsPlan)_ | True when some face changes hands with the commercial bank. |
+| 20358 | 13 | `public HoldingsPlan holdingsPlan()` | What the dial would do at the next press, read now: the plan openMarketOperation() executes, on the book as it stands. |
+| 20373 | 58 | `private HoldingsPlan holdingsPlan(double ranOff)` | The step given what ran off past the dial at this press: pure, and the whole of openMarketOperation()'s deciding. |
+| 20437 | 1 | `public double bankGainOnHoldingsMove()` | What the dial's move at the next press books to the commercial bank, struck now: its gain on the face it gives up to the central bank (negative: its loss, the paper being worth less than the book carries it at), or wh... |
+| 20440 | 5 | `public double bankGainOnHoldingsMove(HoldingsPlan plan)` | ...on a plan already read. |
+| 20447 | 1 | `public double bankRatioAfterHoldingsMove()` | Its capital on the measure the Bank tab shows (Bank.bindingRatio()) once the dial's move at the next press is booked and the book re-weighed; as it stands where the dial moves nothing of the bank's. |
+| 20450 | 6 | `public double bankRatioAfterHoldingsMove(HoldingsPlan plan)` | ...on a plan already read. |
+| 20466 | 28 | `private double buyPaperFromHouseholds(double wanted)` | The rest of a purchase the bank could not fill, from the households' term paper (0.7.15; see THE HOLDINGS DIAL, AT THE TOP OF THE MONTH): pro rata across the pieces they hold that are settled and pay no principal this... |
+| 20507 | 28 | `private double buyPaperFromFirms(double wanted)` | The rest of a purchase the bank and the households could not fill, from the businesses' term paper (CD2, slice 4): the households' path with the businesses' share in its place - pro rata across the pieces they hold th... |
+| 20549 | 28 | `private double buyPaperFromWorld(double wanted)` | The rest of a purchase the others could not fill, from the world (CD2, slice 5): the businesses' path with the world's share in its place - pro rata across the pieces it holds that are settled and pay no principal thi... |
 
-### THE FOUNDING MONTH (HBS1, 2026-11-29) (lines 22170-24435)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 22191 | 19 | `private void keepTheFoundingState()` |  |
-| 22211 | 354 | `private void rebuildSimulationState()` |  |
-| 22629 | 31 | `private static String refusal(int slot, DataSave loaded)` | Why a save would not load, or null when it would: the three refusals below, each logged, its file untouched. |
-| 22670 | 21 | `private String refusalBeforeRebuild(int slot)` | Why loadGameSave() must not rebuild the world for this slot, or null when it may (FW1, 0.8.37). |
-| 22693 | 16 | `public void loadGame(int slot)` | Load game |
-| 22717 | 22 | `private void readTheMap(int slot, Long stamp)` | THE CITY MAP, READ BACK (0.7.60): from the slot's sidecar when the save's stamp is its stamp and it was drawn on this land in this month (CityMap.readSidecar()); a save that had a map whose sidecar is missing or stale... |
-| 22749 | 11 | `private void restoreOilPools(DataSave loaded)` | THE TWO OIL POOLS ON A LOAD (0.7.93, batch O10b; LandManager's THE TWO OIL POOLS): once the land is in place, the offshore pool's E as saved - or, on a save from before SAVE_FORMAT 35, the one pool's E charged to the ... |
-| 22761 | 35 | `private void restoreLandOnTheWorld(DataSave loaded, double owned)` |  |
-| 22798 | 1577 | `private void readTheSave(int slot)` | The load itself; see loadGame(). |
-| 24382 | 4 | `void seedFundLedger()` | THE FUND'S COST BASIS FOR A SAVE FROM BEFORE IT (0.7.39; the project's spec-fund-0739.md, 3.5): each market lot and bond at its market value this month, flagged as such, the rescue lot exact from the counters, one TRA... |
-| 24391 | 44 | `public void loadHistory(int slot)` |  |
-
-### THE CURRENCY REFORM (lines 24436-24742)
+### THE CENTRAL BANK ROLLS ITS OWN, AT ISSUE (0.7.15, round 2) (lines 20578-20902)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24446 | 18 | `private void seedMoneyConstants(double unit)` | Seeds every money constant struck in founding dollars at a unit: the load path's list since the reform. |
-| 24465 | 1 | `public Denomination getDenomination()` |  |
-| 24468 | 3 | `public boolean canReformCurrency()` | Whether the reform button should be showing. |
-| 24499 | 220 | `public boolean reformCurrency(double factor)` | Lops zeros off the currency: one new dollar for `factor` old ones. |
-| 24730 | 4 | `boolean reformCurrencyForTest(double factor)` | The reform without the player's eligibility gates (price level and dated Bank of Canada), for a harness. |
+| 20686 | 1 | **type** `private record ParAlone(RollsInto into, double par, DebtQuote quote)` | Its par alone in one paper, on the terms of the rollover's quote for it. |
+| 20689 | 5 | `private static double centralBankShareOf(Debt paper, double principal)` | Its share of a payment of this much principal on this paper: the principal times what it holds over what is outstanding - the split the payment makes (holderShares()). |
+| 20696 | 6 | `public double centralBankParFallingDue()` | The central bank's par in what falls due next month, whether it rolls it or not. |
+| 20708 | 5 | `public double centralBankOverItsDial()` | How far the central bank's holding is over its dial: what it holds past the dial's share of the term paper, or nothing within the holdings step's own tolerance (openMarketOperation()). |
+| 20720 | 4 | `private double centralBankRolls(double par)` | Of this much par of its own falling due, what it rolls at issue: all of it, less what it holds over its dial - and since CBK2 no more of that than the runoff's cap (CentralBank.runoffCap(): the pace, under runoff only... |
+| 20726 | 4 | `private boolean termPaperSoldBetweenPresses()` | True if any of the city's own term paper has been sold between the presses and not yet settled: what the central bank's par is added on to. |
+| 20739 | 23 | `private void strikeParAlone()` | At the press, with nothing to add its par on to: the paper each maturing piece it holds part of rolls into in the same structure (rollsInto(), at home), its par in each, priced at the rollover's quote for that paper a... |
+| 20770 | 103 | `private void rollCentralBankAtIssue()` | THE CENTRAL BANK'S ADD-ON, inside the month's window: the par struck at the press, added on to the city's term paper sold between the presses, pro rata to its face, each at its issue's price on each unit of face; or i... |
+| 20885 | 17 | `private double auctionShareTake(double wanted, double rolled)` | THE AUCTION SHARE INSIDE THE CAP (CBK2). |
+
+### a buyback's holders outside the pools (lines 20903-20930)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 20921 | 3 | `public double getBuybackUnsettled()` | What the treasury has paid out of the pools for a buyback and the audit has not yet seen leave. |
+| 20926 | 1 | `public double getBuybackToHouseholdsUnsettled()` | ...and the households' part of it, which the press has already credited to their savings (MoneyAudit.householdsHeld(), HL1). |
+| 20928 | 1 | `public double getBuybackToHouseholds()` |  |
+| 20929 | 1 | `public double getBuybackAbroad()` |  |
+
+### WHAT THE TREASURY ACTUALLY DID (lines 20931-21178)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 21027 | 3 | `private void receiveUnclaimedCash(double amount)` | Actual unclaimed property or issuer cash; no receivable/mark credits this sink (HT1). |
+| 21032 | 4 | `private void receiveInvestmentTax(String line, double amount)` | The household has paid this cash already, from a fill or its dividend (HT1). |
+| 21042 | 5 | `void receiveHomeMarketCash(String line, double amount)` | HO1: cash the owners and their market pay the treasury (the property tax, at a closing the land transfer tax and the insurer's premium, a forced sale's property tax), named in the journal (TreasuryJournal's home lines... |
+| 21049 | 5 | `double payHomeClaims(double amount)` | ...and what its insurance pays the bank on the owners' insured loans: a promise, as the landlords' claims are, journalled for the budget's line. |
+| 21056 | 6 | `private void strikeHomeLines()` | The budget's home lines, from what the journal recorded since the last strike, press to press: the cash the bridge measures and no other (HO1). |
+| 21064 | 19 | `private void takeTreasuryMonth()` |  |
+| 21085 | 1 | `public boolean hasTreasuryMonth()` | True once a month has closed. |
+| 21087 | 1 | `public double getTreasuryOpening()` |  |
+| 21088 | 1 | `public double getTreasuryClosing()` |  |
+| 21089 | 1 | `public double getTreasuryRaised()` |  |
+| 21090 | 1 | `public double getTreasuryRepaid()` |  |
+| 21091 | 1 | `public double getTreasurySurplus()` |  |
+| 21094 | 1 | `public double getTreasuryNotCash()` | What the balance charged or booked that the cash did not (CD3, CD7): the discount amortised, less the gain on paper retired and the exchange gain on the foreign debt. |
+| 21105 | 1 | `public double getTreasuryCashSurplus()` | The part of last month's surplus that moved cash (SG1): the balance and the bridge's not-cash row, which is the bridge's own identity (surplus + not cash + raised - repaid + the rest = the cash's change). |
+| 21108 | 1 | `public double getTreasuryChange()` | What the balance actually did, which is the figure a player watches. |
+| 21118 | 3 | `public double getNetPosition()` | The city's net position (0.7.32, the Finances tab's THE BALANCE): its cash - below nothing when it is overdrawn - less the paper it owes and what its central bank has advanced it. |
+| 21128 | 3 | `public double getNetPositionAtCarrying()` | The same net position with the paper at what the books carry it at (CD3, spec-city-debt.md 5.4): its face less the discount not yet worn off, plus any premium. |
+| 21150 | 4 | `public double getTreasuryUnexplained()` | Everything the three named flows do not explain - the whole of the bridge's last row, "Everything else the treasury did". |
+| 21162 | 3 | `public java.util.List<TreasuryJournal.Entry> getTreasuryJournal()` | Last month's journal: the non-budget movements by name, in the order they happened, signed as the treasury sees them. |
+| 21167 | 1 | `public TreasuryJournal getTreasuryJournalBook()` | The journal itself, for the harnesses that read past the getter above. |
+| 21175 | 3 | `public double getTreasuryResidual()` | What the journal does not explain: the residual after the three named rows AND the journal's lines. |
+
+### FROM EARNED TO THE BUDGET (0.7.31) (lines 21179-21335)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 21217 | 41 | `public java.util.List<TreasuryJournal.Entry> getEarnedToBudget()` | The steps from EARNED to the budget's balance, in the Government bridge's order, signed as they move EARNED (+ adds, - takes away); every line, at nothing too. |
+| 21260 | 5 | `public double getEarnedResidual()` | What the steps leave between EARNED and the budget: the dials moved since the month was struck, and nothing in a month nobody moved one. |
+| 21266 | 7 | `double[] treasuryMonthToSave()` |  |
+| 21274 | 10 | `void restoreTreasuryMonth(double[] saved)` |  |
+| 21312 | 1 | `public double getPostAuditDrift()` | Money that moved after the audit struck. |
+| 21315 | 1 | `public String getPostAuditDriftPool()` | Which pool moved most after the strike, for naming the culprit. |
+| 21317 | 1 | `public double getPostAuditDriftWorst()` |  |
+| 21318 | 1 | `public MoneyAudit.Result getLastMoneyAudit()` |  |
+| 21319 | 1 | `public MoneyAudit.Households getLastHouseholdsAudit()` |  |
+| 21320 | 4 | `public void InterestExpense(double amount)` |  |
+| 21325 | 3 | `public DebtManager getDebtManager()` |  |
+| 21330 | 4 | `public void printEndOfTurn()` |  |
+
+### THE CENTRAL BANK AND THE TREASURY (0.7.0) (lines 21336-21630)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 21404 | 50 | `private void settleTreasury()` | The treasury's month with its central bank, first thing - inside the audit's window, so every dollar made or destroyed here is one the month declares. |
+| 21466 | 3 | `public double treasuryPays(TreasuryLine line, double amount)` | EVERY PAYMENT THE TREASURY MAKES, through one door (0.7.0). |
+| 21471 | 9 | `double treasuryPays(TreasuryLine line, double amount, String payee)` | ...and with whom a refusal is owed to - a sector's key, or null. |
+| 21482 | 5 | `private void oweArrears(TreasuryLine line, String payee, double refused)` | Books what a discretionary line refused as owed on its key, and in the month's and the lifetime's refused counters: the one place arrears are made (treasuryPays(); owePrizes() in a month the books did not close). |
+| 21496 | 4 | `public double discretionaryRoom()` | What the treasury may spend on something that is not a promise, now. |
+| 21508 | 19 | `private void payDownArrears()` | Pays down what is owed, oldest first, out of cash above zero. |
+| 21536 | 15 | `private double payStudentGrants(double bill)` | The month's student grants, arrears first. |
+| 21561 | 6 | `private double payEiBenefits()` | The month's EI, struck again on the pool the month opens with at the dial as the player left it (Unemployment.restrikeBenefits()) and paid in full - a promise - at the top of the month, where the out of work are credi... |
+| 21568 | 3 | `private static String arrearsKey(TreasuryLine line, String payee)` |  |
+| 21572 | 8 | `private static TreasuryLine arrearsLine(String key)` |  |
+| 21582 | 8 | `private Sector arrearsPayee(String key)` | Whose till an arrear is owed to: the named sector, or the builders for the construction lines. |
+| 21592 | 1 | `public boolean hasArrears()` | True while anything is owed and unpaid. |
+| 21595 | 5 | `public double getArrearsTotal()` | Everything owed and unpaid. |
+| 21602 | 8 | `public java.util.Map<TreasuryLine, Double> getArrearsByLine()` | Owed and unpaid, by line - the Government tab's list, in TreasuryLine's order. |
+| 21612 | 10 | `public double getArrearsOwedTo(String sectorKey)` | Owed and unpaid to one sector's till (0.7.55): every line payDownArrears() would pay it, by the payee it would pay. |
+| 21624 | 1 | `public double getArrearsPaidTo(String sectorKey)` | What the treasury paid this sector's till of its arrears this month (0.7.55) - its statement's arrears line. |
+| 21626 | 1 | `public double getArrearsRefusedThisMonth()` |  |
+| 21627 | 1 | `public double getArrearsPaidThisMonth()` |  |
+| 21628 | 1 | `public double getArrearsRefusedLifetime()` |  |
+| 21629 | 1 | `public double getArrearsPaidLifetime()` |  |
+
+### BUYING YOUR OWN DEBT BACK (lines 21631-21939)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 21648 | 6 | `public double fairValueOf(Debt debt)` | What one piece is worth to somebody who does not care to hold it, right now: at the curve's rate for the months it has left (0.7.1) - DebtManager.marketValue(), the same curve it was issued on. |
+| 21660 | 5 | `public BookDesk bookDesk()` | THE DEBT DESK (CD6): the book page's figures, a line a piece (BookDesk). |
+| 21667 | 5 | `public BookDesk.Line bookLine(Debt debt)` | ...and one line of it, for a line's page (CD6): the market struck once, as bookDesk() strikes it, and the line read (BookDesk.line()). |
+| 21683 | 3 | `public double quoteRepurchase(Debt debt)` | What clearing the whole of one piece that can be cleared would cost right now (CD4): the reverse auction's price for everything its holders offer, the central bank's face excepted (D18), at any price - the sum of the ... |
+| 21695 | 3 | `public double repurchaseGain(Debt debt)` | What the city would book as a gain (positive) or loss (negative) from clearing what quoteRepurchase() clears: the carrying value of that face less the price (CD3) - what the books hold it at against what buying it bac... |
+| 21700 | 5 | `public double buybackOfferable(Debt debt)` | The face of a piece its holders can offer: the principal less the central bank's, which does not sell (D18); a dollar piece's all of it, the world's alone (D26). |
+| 21729 | 6 | `public Buyback.Result quoteBuyback(Debt debt, double face, double maxPer100)` | THE REVERSE AUCTION, QUOTED (CD4, spec-city-debt.md section 6.2): what buying back this much face of one piece, at no more than this per 100, would take and cost, struck once on the market as it stands - nothing is mo... |
+| 21741 | 27 | `public Buyback.Result quoteBuybackAtRest(Debt debt, double face, double maxPer100)` | The same CD4 quote on the market already struck, without repricing it (GV1). |
+| 21775 | 4 | `public double bankBuybackGain(Debt debt, Buyback.Result q)` | What this buyback would book to the commercial bank, struck from its quote before it is paid (ASH3, Jerus's Ashbourne finding 13): the bank's price for the face it sells, less what its book carries that face at - the ... |
+| 21781 | 4 | `public double bankRatioAfterBuyback(Debt debt, Buyback.Result q)` | The commercial bank's capital on the measure its tab shows (Bank.bindingRatio()) once the buyback is paid and the book re-weighed at the next press; as it stands where it sells nothing. |
+| 21793 | 7 | `public Buyback.HonestLine honestLine(Debt debt, Buyback.Result q)` | THE HONEST LINE (CD6, spec-city-debt.md section 6.3), struck from a quote: a buyback's gain is real on the statement, but the cash to pay for it costs today's rate. |
+| 21802 | 3 | `private static boolean takesTheWholePiece(double taken, double principal)` | True when this much face is the whole of a piece's principal: all of it but the dust that slices of a holding leave. |
+| 21831 | 98 | `public Buyback.Result buyBack(Debt debt, double face, double maxPer100)` | Buys one bond back, in whole or in part, and takes what it bought off the books: the reverse auction of quoteBuyback(), struck and paid. |
+| 21936 | 3 | `public double repurchaseDebt(Debt debt)` | Buys back everything the holders offer of one bond, at any price: the thin form of buyBack() the buttons before CD4 knew. |
+
+### the call (CD4, spec-city-debt.md section 6.4; D22, D23, D24) (lines 21940-22081)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 21953 | 3 | `public double rateVolatility()` | The volatility of the city's own short rate, a year (D23): the standard deviation of the monthly changes of History's "interestRate" series over the last CallTree.VOL_MONTHS, times the square root of twelve, never und... |
+| 21964 | 7 | `public boolean canCall(Debt debt)` | True when this piece can be called now: a callable bond of the city's own, on the books, whose first call month has come (LongTermBond .isCallableNow()) and which has nothing unsettled - a line sold last month has buy... |
+| 21973 | 3 | `public double callCost(Debt debt)` | What calling this piece costs: its outstanding principal, 100 per 100 (CallTree.CALL_PRICE), paid to every holder, the central bank's too. |
+| 21983 | 3 | `public double callGain(Debt debt)` | What calling the line books as a gain (a loss below nothing) against its carrying value (CD6): what it is carried at less callCost() - the figure callLine() adds to the month's gain on debt retired (NationalAccounts.g... |
+| 21994 | 5 | `public double callSaving(Debt debt)` | The present value a call would save (D24): the line's remaining payments at today's curve, as a bond that cannot be called, less what the call pays and less what selling the paper again costs - the auction's fee (issu... |
+| 22006 | 4 | `public boolean worthCalling(Debt debt)` | True when calling this callable line is worth it (D24): the saving (callSaving()) passes CallTree.WORTH_CALLING of the face, 3%. |
+| 22033 | 40 | `public double callLine(Debt debt)` | Calls one line whole at 100 (CD4): every holder is paid its face - the bank, the households, the businesses, the world and the central bank, which has no say in it (a call is the paper's own term, not a sale a holder ... |
+
+### WHY LAND IS NOT IN THE RENT FLOOR (lines 22082-22170)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 22150 | 20 | `public double marginalHousingCost()` | What it costs to supply one more person of dwelling capacity, today. |
+
+### THE FOUNDING MONTH (HBS1, 2026-11-29) (lines 22171-24436)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 22192 | 19 | `private void keepTheFoundingState()` |  |
+| 22212 | 354 | `private void rebuildSimulationState()` |  |
+| 22630 | 31 | `private static String refusal(int slot, DataSave loaded)` | Why a save would not load, or null when it would: the three refusals below, each logged, its file untouched. |
+| 22671 | 21 | `private String refusalBeforeRebuild(int slot)` | Why loadGameSave() must not rebuild the world for this slot, or null when it may (FW1, 0.8.37). |
+| 22694 | 16 | `public void loadGame(int slot)` | Load game |
+| 22718 | 22 | `private void readTheMap(int slot, Long stamp)` | THE CITY MAP, READ BACK (0.7.60): from the slot's sidecar when the save's stamp is its stamp and it was drawn on this land in this month (CityMap.readSidecar()); a save that had a map whose sidecar is missing or stale... |
+| 22750 | 11 | `private void restoreOilPools(DataSave loaded)` | THE TWO OIL POOLS ON A LOAD (0.7.93, batch O10b; LandManager's THE TWO OIL POOLS): once the land is in place, the offshore pool's E as saved - or, on a save from before SAVE_FORMAT 35, the one pool's E charged to the ... |
+| 22762 | 35 | `private void restoreLandOnTheWorld(DataSave loaded, double owned)` |  |
+| 22799 | 1577 | `private void readTheSave(int slot)` | The load itself; see loadGame(). |
+| 24383 | 4 | `void seedFundLedger()` | THE FUND'S COST BASIS FOR A SAVE FROM BEFORE IT (0.7.39; the project's spec-fund-0739.md, 3.5): each market lot and bond at its market value this month, flagged as such, the rescue lot exact from the counters, one TRA... |
+| 24392 | 44 | `public void loadHistory(int slot)` |  |
+
+### THE CURRENCY REFORM (lines 24437-24743)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 24447 | 18 | `private void seedMoneyConstants(double unit)` | Seeds every money constant struck in founding dollars at a unit: the load path's list since the reform. |
+| 24466 | 1 | `public Denomination getDenomination()` |  |
+| 24469 | 3 | `public boolean canReformCurrency()` | Whether the reform button should be showing. |
+| 24500 | 220 | `public boolean reformCurrency(double factor)` | Lops zeros off the currency: one new dollar for `factor` old ones. |
+| 24731 | 4 | `boolean reformCurrencyForTest(double factor)` | The reform without the player's eligibility gates (price level and dated Bank of Canada), for a harness. |
 
