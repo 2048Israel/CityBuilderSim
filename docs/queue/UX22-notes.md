@@ -271,6 +271,13 @@ Order: the model, the save, then the screens (contract 4).
   dock: `PanelPieces.dockCardWrapping`, depth rows at the dock's width, `FinancesScreen.DEPTH_DOCKED`). The panel's
   own rule for a cut word reads "…" only, JavaFX's ellipsis string is "...": the dock's rule reads the label's
   `getEllipsisString()`; the panel's rule is left as it is (not this batch's).
+- **★ FinancesBench reads a cut word as JavaFX writes it** (mine): its sweep took a word as cut only where it ended
+  in "…", and the game sets no ellipsis string, so every label JavaFX cut ended "..." and passed: FinancesPanelCheck's
+  "fits" never saw a cut word. It reads the label's own ellipsis now (`FinancesBench.cut`). Red at once on section 10's
+  table of a group not written for ("A GROUP NOT WRITTE..." over its one 130 px column); mended in SheetTable (drawn
+  by Finances' screens alone): a group's name wider than its columns wraps, and the row of groups' headings is as tall
+  as the tallest wrapped name (`SheetTable.groupsHigh`, measured before the first column's head and the groups' are
+  drawn, so the two stay one height). With both, FinancesPanelCheck is all OK.
 ## The trace at the defaults
 
 - **Byte-identical.** `LongPlaytest` (2,405 months) with `-Dplaytest.trace` on main's base (49d6b1684) and on the
@@ -332,6 +339,8 @@ a save and an old save's default.
 - `ui/StatementView`: `viewSwitch`, `stripWithSwitch` taking the first word, `PICTURE`, `AT_NOTHING`, `ROW_ID`,
   `nilCount`, `table(..., showNil)` (the sector pages draw as before; SectorStatementCheck unchanged and green).
 - `ui/Pieces`: `fittedGrid`, `fitCell` beside `grid` and `gridCell` (unchanged).
+- `ui/SheetTable.groupsHigh` (a group name wider than its columns wraps; drawn by Finances alone) and
+  `FinancesBench.cut` read by its sweep.
 - `MapBuildings.Lit`'s fourth component `tone` (a three-argument constructor keeps every caller), `inTone(...)`;
   `MapLit.tint()`; `MapCards.pageSet()`'s case "bank" and `legendKids`' tone lines.
 - `ui/CentralDials.scaled()` and `Mark` (a key-named `Pieces.scaleRows`).
