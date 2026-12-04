@@ -1290,8 +1290,8 @@ public class PowerDrawCheck {
         out.printf("the hydrogen works: activity %.6f, the saving %,.1f kW, load %,.1f; the struck book served %.3f of its kWh, the industry price %.1f times the founding tariff%n",
                 heavy.powerActivity(works.getBuilding()), g.getServicesManager().getElectrolyserSaving(), grid(g).getConsumption(), grid(g).getStruckBook().ratio,
                 heavy.powerPriceFor(works.getBuilding()) / UtilitiesHandler.FOUNDING_TARIFF);
-        check("fixture: in mid-month a works is ordered and one's electrolysers are being fitted, the rest saving", why[0] == null
-                && heavy.getElectrolyserUnitsSaved() > 0 && heavy.powerActivity(works.getBuilding()) < 1, why[0]);
+        check("fixture: in mid-month a works is ordered and one's electrolysers are being fitted, the rest saving, on a grid that served the month", why[0] == null
+                && heavy.getElectrolyserUnitsSaved() > 0 && heavy.powerActivity(works.getBuilding()) < 1 && grid(g).getStruckBook().ratio == 1, why[0]);
         reload(g, "in mid-month, the hydrogen works");
 
         // ...FittingCheck's village, on the world's prices as a saved city plays, its builders standing and two of its bakeries lacking the drive.

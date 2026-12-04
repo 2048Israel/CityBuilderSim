@@ -463,9 +463,9 @@ public class PlantFreightCheck {
         check("fixture: no horse form, the plants bought coal at home, and the plants' legs this haul pass the fleet it ran on by half again, the sectors having legs too",
                 h.getHorseShare() == 0 && c.last().localUnits > 0 && fleet > 0 && m.plantsLegs > fleet * 1.5 && m.sectorsLegs > 0,
                 f(m.plantsLegs) + " t against " + f(fleet) + " t");
-        // "No sector" to the cent: the room the capped plants leave is capacity less firmSum x firmFit, which rounds to dust (1.1e-16 on the gate box).
+        // "No sector", exactly: the plants alone over the trucks leave no room (Haulage.billMonth()), not capacity less firmSum x firmFit, its rounding.
         check("the trucks carry what they could and no more, all of it the plants': carried is the fleet, no sector is billed Haulage, the plants the fleet at the tonne's price, and Freight books that as its Haulage",
-                near(m.carried, fleet, 1e-12) && Math.abs(sectors) <= TO_THE_CENT && plantsLine > 0 && near(plantsLine, fleet * price, TO_THE_CENT) && near(h.getBill(), plantsLine, TO_THE_CENT)
+                near(m.carried, fleet, 1e-12) && sectors == 0 && plantsLine > 0 && near(plantsLine, fleet * price, TO_THE_CENT) && near(h.getBill(), plantsLine, TO_THE_CENT)
                         && near(fr.otherRevenueParts().getOrDefault("Haulage billed", 0.0), h.getBill(), TO_THE_CENT),
                 f(m.carried) + " t of " + f(fleet) + "; sectors " + f(sectors) + ", plants " + f(plantsLine) + " against " + f(fleet * price) + ", Freight's Haulage " + f(fr.otherRevenueParts().getOrDefault("Haulage billed", 0.0)));
         check("...the rest of the plants' legs is hired outside at the same price: Haulage's outside tonnes and bill, the plants' \"" + Haulage.OUTSIDE_AS + "\" line, the utility's part paid abroad",

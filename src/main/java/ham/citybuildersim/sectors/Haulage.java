@@ -569,7 +569,9 @@ public final class Haulage {
         // THE PLANTS' FUEL PAST THE TRUCKS (REV-PFR1 P2): the trucks carry the plants' legs as far as they reach and no sector any, and the rest
         // is hired from outside the city, as a plant short of carriers hires them, billed at the month's quote and paid abroad (OUTSIDE_AS).
         double firmFit = firmSum > capacityInForce ? Math.max(0, capacityInForce / firmSum) : 1;
-        double rest = sum - firmSum, roomLeft = Math.max(0, capacityInForce - firmSum * firmFit);
+        // ...and none left when the plants alone fill the trucks: capacity less firmSum x firmFit is no room but rounding (1.1e-16 on the gate box), which
+        // carried a sector's dust (REV-PFR1, the dry run's mends).
+        double rest = sum - firmSum, roomLeft = firmSum > capacityInForce ? 0 : Math.max(0, capacityInForce - firmSum * firmFit);
         double fit = !(sum > capacityInForce) ? 1 : rest > 0 ? Math.min(1, roomLeft / rest) : 1;
         truckTonnes = fit == 1 && firmFit == 1 ? sum : firmSum * firmFit + rest * fit;
         teamTonnes = teamSum;

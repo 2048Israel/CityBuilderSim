@@ -1,6 +1,6 @@
 # The harnesses
 
-Generated 2026-12-03 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-04 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
 **299 harness files, 36,791 labelled assertions.** AllChecks runs 299 of them.
 
@@ -35396,7 +35396,7 @@ _(no printed sections or labelled assertions found)_
   - L1246 fixture: a city in its founding month, a mine standing and a works on site
   - L1248 in the founding month, every building reads whole, live and loaded
   - L1262 in the founding month, the loaded city's first month is billed the draw it opened on, to the bit
-  - L1293 fixture: in mid-month a works is ordered and one's electrolysers are being fitted, the rest saving
+  - L1293 fixture: in mid-month a works is ordered and one's electrolysers are being fitted, the rest saving, on a grid that served the month
   - L1319 fixture: in mid-month a works is ordered, a bakery bought out to be pulled down and another being fitted
 
 ## PowerFloorCheck.java - 15 labelled assertions
