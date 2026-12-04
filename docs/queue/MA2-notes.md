@@ -326,8 +326,8 @@ worktree, `--here`), six came back red:
   m194; `target/ma2le1`). Restated: three bonds of 1,200, not 400
   (`CITY_WEIGHT_BORROW`): caused at m50 on main (7.4 bought, 0.150 apart) and
   m102 on MA2 (34.4, 0.198), and the section passes on both trees.
-- **MonetaryCheck, ten lines (seven green by the stance, three RTS1's by name;
-  ★ call 5).** Before the mend, a helper's probe
+- **MonetaryCheck, ten lines (seven green by the stance, three by the merge
+  of 0.9.270; the timing line RTS1's by name; ★ call 5).** Before the mend, a helper's probe
   through the harness's own `heldRun` reproduced both logs to the bit and
   held the goods one by one: the window's inflation is 12.46% unheld, 7.62%
   with the six held and 7.60% with fabricated steel alone (machinery alone
@@ -352,6 +352,11 @@ worktree, `--here`), six came back red:
   2.409 at the floors, (a), (b) and every (c) green, and the original town at
   +0.50 (+0.43 at the floors), so its observed-headline line is green too;
   three lines stay under RTS1 (★ call 5), and main's known paid-rent line.
+  Merged with 0.9.270 (HCT1's served order moves the playtest) the pooled
+  line reads 3.104 at the floors (observed 1.519; main 0.9.271 on the same
+  laptop 1.257, observed -1.285), (a), (b) and every (c) green, town 21 at
+  +0.19 at the floors; RTS1's three lines and main's paid-rent line are
+  green, and the one red is the whole-window timing line (★ call 5).
 - **ParkingCheck, section 13's fixture (mended).** "the households' cars pass
   the pool's lettable bays" read the fourth month (m23): 317 cars funded
   against 128 bays on main, 122 on MA2. The bay's ask is the same in both
@@ -423,7 +428,8 @@ worktree, `--here`), six came back red:
   wrote (`BEFORE_CBK2_SLOTS`): the same premise, the save CBK2 was read
   against.
 
-★ 5. **MonetaryCheck: law 6 green by the mend, RTS1's three by name.**
+★ 5. **MonetaryCheck: law 6 green by the mend; after the merge of 0.9.270,
+RTS1's three green and the timing line RTS1's by name.**
 - **Before the mend.** Ten lines were red. The trace (above) confirms what
   this call first said from a judgement: main's 2.17 rode on a phantom
   plant's wage bid that fabricated steel's floor fed, at up to twice its
@@ -447,6 +453,27 @@ worktree, `--here`), six came back red:
     carries a smaller response, and the ask-rent twin of main's known
     paid-rent line (0.03870 at 3% against 0.03726 at 10%, 92 starts against
     60).
+- **After the merge of 0.9.270.** All three are green, and their rows came
+  out. The pooled line is 3.104 at the floors, and the original town clears
+  the basket line's bound. The third line asserts only under the bound, so
+  it no longer runs.
+  - One line went red: "a month's delay leaves the multi-town inflation
+    estimate inside the timing bound", at 1.193 against 0.750. Main reads
+    it observed, and a verified grocery shortage in the window's last
+    month carries it on both trees, so it is RTS1's class.
+  - On MA2 it is the 20% rate. Its Jan-Dec windows read +1.10, +0.45 and
+    +2.13; 14 verified premia carry +3.02 of the third (seed 16 on time,
+    m84: demand 765 against a handover of 640). At the floors the third
+    reads −0.90 and the whole window about +0.22, on either reading.
+  - Main 0.9.271, run on the laptop as the control, reads 0.604 by the same
+    class: its 40% rate's third window is −2.33 observed and −0.08 at the
+    floors, over 49 verified premia. It is green by 0.15.
+  - The line's annual twin already reads verified-only, and it is green on
+    both trees.
+  - The 20% rate's first window is +1.10 with no premium. That is MA2's
+    (main's most is 0.14), and it sits inside the annual bound of 2.0.
+  - The line passes by a row naming RTS1: a red caused outside the batch,
+    of a known class (`docs/contract.md`, the gate's rule 3).
 - **What the review asked in reality's terms.** A 37-point hike now moves
   each town's expected inflation by 1.9-2.8 points (it moved 0.12). The
   shelf passes about 0.95 of each of those points. Rents still carry most
