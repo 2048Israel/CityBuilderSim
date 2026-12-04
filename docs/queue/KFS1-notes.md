@@ -162,8 +162,27 @@ queued as FDR1 in the ship file and not built here.
 - SankeyCheck, here: green. Months 20 to 45: 4 with a deficit, 3 with a
   surplus. Paying over the world drew $355,516k in, and 3 months closed in
   surplus. At the floor $328,094k left, and 4 months closed in deficit.
-- Main control on the gate box (KeptCheck, SankeyCheck, ChartCheck at
-  `ca6bf1842`): PENDING.
+- Main's control on the gate box (KeptCheck, SankeyCheck, ChartCheck at
+  `ca6bf1842`, 0.9.270, from a detached worktree; exit 3, known reds only)
+  reproduces all four with HCT1's figures:
+  - "bond 3505's book, its levels opened adds to the page (344 lines, then
+    317)" FAIL. Bond 3506 passes at 289 then 317.
+  - The two doors' "the redraw and the next equal a page built new" FAIL.
+  - "the young town ran months with a deficit and months with a surplus ...
+    (6 and 0)" FAIL.
+  - Nothing else: KeptCheck's last line is "3 FAILED", and ChartCheck is
+    green.
+- The branch on the gate box (the same three harnesses at `ef9222b4e`,
+  main 0.9.271 merged): exit 0, every assertion green, KeptCheck whole.
+  - Bond 3505's book reads 300 lines closed in the same month, then 317
+    open. The book itself shrank from 344 to 300 over the month, which is the
+    cross-month premise the old comparison borrowed. Bond 3506 reads 300 then
+    317.
+  - Both doors are OK.
+  - Sankey: 4 deficits and 3 surpluses, with the same figures as the laptop.
+  - Logs: `target/kfs1-KeptCheck-box.log` and `target/kfs1-SankeyCheck-box.log`,
+    not committed.
+- The four KFS1 rows are taken out of `docs/notes/known-reds.txt`.
 - The pick, `sh tools/pick.sh origin/main HEAD`: 24 harnesses (BankCheck
   BorrowScreenCheck ChartCheck ChartFitCheck ForeignDebtCheck FrameCheck
   HistoryCheck HousingChoiceCheck KeptCheck KeptTimingCheck LongPlaytest
