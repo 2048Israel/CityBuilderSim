@@ -34,7 +34,8 @@ Order: the model, the save, then the screens (contract 4).
    The after pictures are retaken on the final classes and reviewed (the Pictures section). Stopped here for the
    restart. 04:25: the six UI guards all OK on f0f9b6cd4 (target/ux22/bc-final4.txt; KeptCheck's callable Term 20 sale
    OK), --fast green, the maps committed; mends-at mailed, the stranger's review next (after the restart): merge
-   origin/main 0.9.273 (KFS1) before its mends. The two left are UXE1's (c0c688ce8).
+   origin/main before its mends: 0.9.274 (KFS1, MED2) merged 06:18 (c41f2758d), the guards on it running
+   (target/ux22/bc-merge274.txt). The two left are UXE1's (c0c688ce8).
 
 ## Calls (★ a design choice)
 
@@ -262,7 +263,10 @@ Order: the model, the save, then the screens (contract 4).
   its own months (6287: 2.7%). Mend: where easing to the floor leaves the room short, the bank sells new shares abroad
   for what it lacks (`Bank.injectCapital(0, x)`, the world's money, read by the balance of payments), as a bank under
   its floor is made to raise capital; where the floor leaves room (main's months) nothing is sold. The check is as
-  hard (the room covers the sales).
+  hard (the room covers the sales). Main 0.9.274 (MED2) mended the same fixture its own way: under even the floor the
+  city buys the preferred the bank asks for (`Game.acceptPreferredOffer()`). The merge keeps both, MED2's first (the
+  game's own path, the Bank tab's button), and the shares abroad only for what the preferred leaves short or where
+  none is on offer; MED2's check label and its preferred suffix unchanged.
 
 - **★ The dock scrolls, and the sweeps read it** (slice 13, found by the pictures): at 1536x864 the fund's rules card
   docked in the panel (069) was taller than the room above the bottom console, which stands over the dock's column
@@ -293,7 +297,9 @@ Order: the model, the save, then the screens (contract 4).
   pick is the check.
 - **Since the proof** the batch's commits touched the model only in `Game.cityBalance()` (struck before it reads the
   fund; a getter of this batch, read by Finances' hub and FinancesPanelCheck alone) and `MapBuildings` (the map's tint;
-  nothing in the model reads it): the trace stands.
+  nothing in the model reads it): the trace stands. The merges of main since (0.9.272, 0.9.274 with MED2's health)
+  conflicted in KeptCheck and the generated docs alone, and brought no change of this batch's to the model: the two
+  model changes still do not run at the defaults.
 
 ## The guards, red by mutation
 
