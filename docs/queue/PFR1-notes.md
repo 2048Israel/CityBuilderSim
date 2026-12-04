@@ -253,14 +253,69 @@ in it. Only Game.java was touched on both sides, in hunks far apart, and only ge
 on the laptop: PowerPriceCheck 95, PlantFreightCheck 48, PowerWiresCheck (393 months' audits to the cent) and
 EssentialWorksCheck all green; PowerPlanCheck's one red is main's, gate.txt's exact line (the whole-order Diesel 73).
 
+## The dry run (3a1791af0, the box, cbs-gate-PFR1-hTXI4qkJ) and its mends
+
+It stopped on 57 unnamed lines in seven harnesses. With `Sector.runPowerCost()` returning 0 (on scratch, not the
+tree) PowerDrawCheck's, CoalMiningCheck's, HydrogenSteelCheck's and SubstationCheck's go green: PWF1's run cost.
+The orchestrator's ruling (2026-12-03): fixtures that price power at 227 to 3,900 times the tariff, with no plant
+of their own, are uncaused premises the run cost exposes; restate them to a real tariff, every law kept hard. The
+real-world reading (Check reality): a works does not run on power at the cap when its goods cannot pay for it.
+
+- **PlantFreightCheck** (1): "no sector" was an exact zero; the room the capped plants leave rounds to 1.1e-16
+  on the box. To the cent (`TO_THE_CENT`).
+- **PowerPlantsCheck** (1): REV-PFR1 P2 books the plants' outside haulage in services (`Game.tradeByGood`); the
+  services line is now the upkeep and the outside haulage.
+- **PowerDrawCheck** (36). Its fixtures billed power at 1 a kW-month, about 3,900 times `FOUNDING_TARIFF`; at 1
+  the Iron Mine's run cost 12.6 times its iron's export, so nothing ran. `PRICE = UtilitiesHandler.FOUNDING_TARIFF`,
+  the bills asserted times it. Section 2's mine: at the old price its purse went into debt and its vans were not bought
+  back (a month's 1/300 worn). At the tariff it stays whole and buys them back after the make, and the settled activity
+  reads the bought-back fleet while the make used the worn one (0.4 against 0.39867 made). `staffInDebt()` keeps the
+  purse in debt (`IN_DEBT`), the premise the laws were written on: four tenths reads 0.397344 made, fleet 0.993361,
+  main's figures. The gap is main's (PL1's order), queued as VBB1. 5d's grocer keeps the price of 1: its premise is a
+  bill that leaves the till short, and a grocer's order is not a run PWF1 prices. `midMonth()`'s electrolyser city was
+  short on the founding 10 MW of wires, its power at the cap, and its three hydrogen works idle (main: activity
+  0.016032, a 1,082.1 kW saving). With 30 more Coal Power Plants (`MID_MONTH_PLANTS`), 4 Substations and a third month
+  it is served at 36.9 times the tariff: activity 0.003065, a 206.9 kW saving. 426 ok.
+- **HydrogenSteelCheck** (2): section 4's played city had a 483 MW works on 10 MW of wires, its power at the cap
+  (227 times), and steel's run cost of 0.317 a tonne against 0.186 net abroad refused the steel. With 14 more Coal
+  Power Plants (`SERVING_PLANTS`), 2 Substations and three months it is served (ratio 1) at 77.8 times (a coal
+  plant's marginal in the 1900 city thrown to FE4): steel made, pellets captive. The fixture line asserts the
+  served book. 13 ok.
+- **CoalMiningCheck** (1): section 8's coal town's load is past the founding 10 MW, with its own coal plant behind
+  the wires: 227 times the tariff, and thermal's run cost of 0.00367 against 0.000643 abroad. Two distribution
+  substations (ASH1's 5 MW) and a month more: served at 2.1 times, 17,504 t of thermal and 16,046 t of coking made.
+  42 ok.
+- **SubstationCheck** (1), PW5-F1's three-district town. Its first dispatch runs on a plant not yet staffed, so the
+  third month is at the cap. On main the lime kiln's thermal was lifted in it, and that stock covered the fourth,
+  where the finding is read: "ordered and made nothing" held by the stock. PWF1 refuses the capped month's lift (the
+  kiln refuses its own run too), so the thermal is lifted in the fourth (15,836 t, a 24,282 diesel bid), whatever its
+  margin (a home demand runs, CPB1). From the fifth the margins are positive on main too (thermal +5.9e-5, coking
+  +2.0e-4), so no month holds the old conjunction. Restated to what the wires price out: both margins negative (PFR1
+  -1.38e-4 and -7.35e-4; main -5.4e-5 and -2.4e-4), the coking coal neither made nor bought at home where one
+  district's is (5,418 t), and flat wires restore the chain; `WireFinding` gains `cokingMade`. The only law whose
+  text moved. 33 ok.
+- **LongPlaytest** (1, and its exit): "a building on the map moved", m602, district (-1,0): 1 Water Treatment Plant,
+  drawn 1->1, counted 0->0. The box is carried in (the district's plan counts none), the district's carry log is the
+  same both months, and no run or mine was born there: THE MOVES' unexplained move, the class BMV1 holds on main (a
+  Pulp Mill, today's founding, m1204). PFR1 touches no map, plan or watch code (CityMap, DistrictPlan, CityRuns and
+  LongPlaytest unchanged; its diff is the fuel's haul, Haulage and the run cost). Its economy moves the playtest's
+  path, and on that path the packing moved a standing box. Named under BMV1.
+
+VBB1, queued: `settleActivity()` reads the vans' freight ratio after the month's buy-back while the make ran on
+the worn fleet, so a solvent works' settled activity overstates its make by the fleet's wear (PowerDrawCheck's mine
+at four tenths, its purse whole: activity 0.4 against 0.39867 made, `PfrProbe3` on scratch). Read the ratio the make
+ran at. Main's since PL1; PFR1 only uncovered it by restating the fixture's price.
+
 ## Where it stands
 
 Mends at 2df53ef05 mailed 2026-12-03 01:33; REV-PFR1 found no defect to hold the gate (01:45) and asked items 2-5,
 mended at 0477fe583; SHIP on it with P3 and P2, both taken, mailed at b673f82ff (03:09); SHIP on the cap
 (03:14) with three P3s, done here. The 80 ran on the go (21:22) on 067837c1a, against docs/ensemble/0.9.267.md
 (SW3's, as the orchestrator set; HCT1 has since brought 0.9.270.md): PASS, hard 10/10, the lag within 1.5x
-("The checks", above), recorded as docs/ensemble/PFR1.md. Next: "PFR1 dry run?" (pick ALL), then drop the
-marker and mail ready.
+("The checks", above), recorded as docs/ensemble/PFR1.md; A1, R2, K2 and H2 kept as info. The dry run went red
+(above): six harnesses mended, LongPlaytest named under BMV1, VBB1 queued. Next: "PFR1 mends at", REV-PFR1's
+delta look at the restated fixtures, then a new dry run after MED2's gate, the gate-run line, the marker dropped,
+and ready.
 
 ## For the manual
 

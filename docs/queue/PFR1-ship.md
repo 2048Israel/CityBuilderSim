@@ -13,3 +13,7 @@ in `flowCostPerUnit()`, so the buffer gate, the export bound and the forecast se
 barrel. New PlantFreightCheck and PowerFloorCheck; HaulageCheck, PowerPriceCheck, FreightViewCheck, the three rail and
 port sums and CopperRefiningCheck restated to the plants' haul and the run's power. No save format bump.
 <!-- PWF1's Queued row goes out by the orchestrator's records push, as KBQ1's and FPA1's did for KPZ1. -->
+## queued
+| VBB1 | `settleActivity()` reads the vans' freight ratio after the month's buy-back while the make ran on the worn fleet, so a solvent works' settled activity overstates its make by the wear (PowerDrawCheck's mine at four tenths, its purse whole: 0.4 against 0.39867 made); read the ratio the make ran at | docs/queue/PFR1-notes.md, "The dry run" |
+## known-reds
+LongPlaytest | a building on the map moved | BMV1 | 2026-12-03 | THE MOVES' unexplained move, BMV1's class on main: at m602 one Water Treatment Plant carried into district (-1,0) (drawn 1->1, counted 0->0) moved with the district's carry log the same and no run or mine born there; PFR1 changes no map, plan or watch code, its economy moves the playtest's path (PFR1-notes.md, "The dry run")
