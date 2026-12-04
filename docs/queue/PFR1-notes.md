@@ -150,6 +150,15 @@ Two rows: PFR1 (`docs/queue/PW1-R-notes.md` section 4, the lows' item 4) and PWF
   1-10 green; 11 red only on `ROD_CHILD_MINUTES` (28): the laptop held at 85% committed for an hour, and the PC takes
   1,647 s for that child unloaded (LP-G1-notes, GB6). This tree's own seed 1 to m2400 ran clean (exit 0, "All checks
   passed"), so the box's dry run judges section 11.
+- The 80 (the box, 2026-12-03 evening, on 067837c1a = 0.9.271 merged; `docs/ensemble/PFR1.md`, scored against
+  `docs/ensemble/0.9.267.md` as the orchestrator set; 29.7 min): exit 0, batch verdict PASS, hard 10/10 (M1 0 and F1
+  0/16 in all five policies), criteria 23/26. Four info verdicts changed: AUTO2 A1 PASS -> FAIL (median 2.86% against
+  2.85%, 11 of 16 in band against 12), HIGH R2 PASS -> FAIL (unemployment over the twin 0.36 points against 0.52, the
+  line 0.50), SHOCK K2 FAIL -> PASS, ZERO_HOT H2 VACUOUS -> PASS. T1 16/16 at m656 against m642, one seed at m1,883.
+  The lag rule (tools/ensemble/README.md): AUTO2's median people over the base's, its own 16 runs against SW3's on
+  the box, 0.73x / 0.85x / 1.04x / 0.83x / 0.88x at m480 / 600 / 720 / 960 / 1,200 (Welch's t on the logs -1.9, -2.2,
+  -1.6, -1.4, -1.1); final 0.94x. Every gap is within 1.5x, so it says nothing and no control is owed. A lean behind
+  is the direction the change points (the plants now pay their fuel's haul, and the price of power carries it).
 
 ## The review (REV-PFR1, on 2df53ef05) and its mends
 
@@ -248,10 +257,10 @@ EssentialWorksCheck all green; PowerPlanCheck's one red is main's, gate.txt's ex
 
 Mends at 2df53ef05 mailed 2026-12-03 01:33; REV-PFR1 found no defect to hold the gate (01:45) and asked items 2-5,
 mended at 0477fe583; SHIP on it with P3 and P2, both taken, mailed at b673f82ff (03:09); SHIP on the cap
-(03:14) with three P3s, done here. Next: mail "PFR1 80?" and wait for the go (the box is crowded: probably late
-morning); then merge origin/main, the 80 on the box against docs/ensemble/0.9.267.md (SW3's, the newest
-since 0.9.267; it was 0.9.255.md, then 0.9.266.md), docs/ensemble/PFR1.md and the "Named run" from it; then
-"PFR1 dry run?" (pick ALL); then drop the marker and mail ready.
+(03:14) with three P3s, done here. The 80 ran on the go (21:22) on 067837c1a, against docs/ensemble/0.9.267.md
+(SW3's, as the orchestrator set; HCT1 has since brought 0.9.270.md): PASS, hard 10/10, the lag within 1.5x
+("The checks", above), recorded as docs/ensemble/PFR1.md. Next: "PFR1 dry run?" (pick ALL), then drop the
+marker and mail ready.
 
 ## For the manual
 
