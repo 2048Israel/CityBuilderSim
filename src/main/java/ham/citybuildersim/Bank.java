@@ -74,6 +74,10 @@ public class Bank {
 
     private final BankRules rules = new BankRules();
     public BankRules rules() { return rules; }
+    /** Its borrowers and connected groups, and the large-exposure limit held against its Tier 1 capital, its equity with the city's preferred (LE1). */
+    private final LargeExposures largeExposures = new LargeExposures(this::equity, () -> rules.get(BankRules.Dial.LARGE_EXPOSURE),
+            () -> this.branches > 0);
+    public LargeExposures largeExposures() { return largeExposures; }
     /** The city's rules for lending to households (HO4): the card's cap and minimum, the home loan's stress test, GDS, TDS, down payment and amortization. Saved beside the rules. */
     private final CreditRules credit = new CreditRules();
     public CreditRules credit() { return credit; }
@@ -367,6 +371,8 @@ public class Bank {
 
     /** The part on the actual advance still held past the active tranche, saved with the month's statement lines. */
     private double windowOwedCost;
+    /** BWP1: the past-due increment on the window principal owed past its tranche, inside windowFundingCost. */
+    private double windowPastDueCost;
 
     /**
      * WHAT ITS SPARE CASH EARNS: THE POLICY RATE, AT THE CENTRAL BANK (0.7.0).
@@ -895,7 +901,7 @@ public class Bank {
      */
     public double fundsTransferPrice(double policyAnnual, int months) {
         return Math.max(0, policyAnnual) + rules.get(BankRules.Dial.WINDOW_SPREAD) * windowShare()
-                + (foreignFundingRate - DebtManager.termPremium(WHOLESALE_TERM_MONTHS)
+                + (wholesaleOffer() - DebtManager.termPremium(WHOLESALE_TERM_MONTHS)
                     - Math.max(0, policyAnnual)) * lastForeignShare
                 + DebtManager.termPremium(months);
     }
@@ -1575,7 +1581,7 @@ public class Bank {
         repaidByHouseholds = 0;
         homeLent = homeRepaid = homeInterest = 0;
         fundingCost = 0;
-        windowOwedCost = 0;
+        windowOwedCost = windowPastDueCost = 0;
         placementIncome = 0;
         insuranceClaims = 0;
         depositInterestToHouseholds = 0;
@@ -1588,7 +1594,8 @@ public class Bank {
         markChange = 0;
         paperGains = 0;
         discountRestruck = 0;
-        foreignWholesaleIn = foreignWholesaleOut = foreignFundingCost = windowFundingCost = 0;
+        foreignWholesaleIn = foreignWholesaleOut = foreignFundingCost = windowFundingCost = wholesaleRefused = 0;
+        foreignMaturing = foreignWholesale / WHOLESALE_TERM_MONTHS;   // BFW1: the twelfth of the ladder falling due this month
         paperBoughtFromHouseholds = 0;
         paperBoughtFromFirms = 0;
         paperSoldToCentralBank = paperBoughtFromCentralBank = 0;
@@ -3738,6 +3745,8 @@ public class Bank {
     public static final double WINDOW_COLLATERAL_SHARE = 1;
     /** Replacement wholesale funding has a one-year term, qualifying as stable funding under NSFR. */
     public static final int WHOLESALE_TERM_MONTHS = 12;
+    /** What foreign lenders add to the bank's term quote for each point its capital ratio stands under its target: 1.05 points a point, the IMF's measure of how much a bank's funding cost falls per point of regulatory capital (Schmitz, Sigmund and Valderrama, WP/17/116). */
+    public static final double WHOLESALE_CAPITAL_SPREAD = 1.05;
 
     /** Basel NSFR required stable funding for ordinary performing long loans. */
     public static final double LOAN_STABLE_SHARE = .85;
@@ -3764,7 +3773,12 @@ public class Bank {
 
     private double foreignWholesale, foreignWholesaleIn, foreignWholesaleOut;
     private double foreignFundingCost, windowFundingCost;
-    private double foreignFundingRate = DebtManager.WORLD_BASE_RATE;
+    /** BFW1: the rate the stock is locked at, its tranches' average, and the market's quote for new term money before the bank's own spread. */
+    private double foreignFundingRate = DebtManager.WORLD_BASE_RATE, foreignQuote = DebtManager.WORLD_BASE_RATE;
+    /** BFW1: the twelfth of the stock falling due this month, set at its start and rolled or repaid at its first settle; never saved, as no month ends with it owed. */
+    private double foreignMaturing;
+    /** BFW1: the new money a closed market refused this month. */
+    private double wholesaleRefused;
     private double lastForeignShare;
 
     private java.util.function.DoubleSupplier governmentCollateral;
@@ -3786,7 +3800,8 @@ public class Bank {
     public double windowFunding() {
         if (!(branches > 0)) return 0;
         double need = wholesaleFunding();
-        double termRequired = Math.max(0, requiredStableFunding() - coreStableFunding());
+        // BFW1: a closed market's term funding is the stock it already holds, so the window, against its collateral, is asked for the rest.
+        double termRequired = wholesaleMarketOpen() ? Math.max(0, requiredStableFunding() - coreStableFunding()) : foreignWholesale;
         double requested = Math.max(0, need - Math.max(Math.max(0, securities), termRequired));
         // A zero request needs no collateral price; do not walk the government's
         // whole book for a cash-rich bank. NaN requests still reach the original minimum.
@@ -3818,14 +3833,65 @@ public class Bank {
     public double getForeignWholesaleIn() { return foreignWholesaleIn; }
     public double getForeignWholesaleOut() { return foreignWholesaleOut; }
     public double getForeignFundingCost() { return foreignFundingCost; }
+    /** The rate the foreign stock is locked at: its tranches' average, each struck at the offer of the month it was lent or rolled (BFW1). */
     public double getForeignFundingRate() { return foreignFundingRate; }
+    /** The foreign lenders' quote for new term money before the bank's own spread: the sovereign's local-money term rate (BFW1). */
+    public double getForeignQuote() { return foreignQuote; }
+    /** The new money a closed market refused this month: what the bank asked of it while insolvent or in resolution (BFW1). */
+    public double getWholesaleRefused() { return wholesaleRefused; }
     public double foreignShare() { return lastForeignShare; }
     public double getWindowFundingCost() { return Math.max(0, fundingCost - foreignFundingCost); }
 
+    /*
+     * THE BANK'S OWN CREDIT, AND A MARKET THAT CLOSES (BFW1, 2026-12-02).
+     *
+     * Foreign lenders quote the sovereign's term rate in local money and add the bank's own spread, which widens as its capital
+     * thins under its target: WHOLESALE_CAPITAL_SPREAD a point, none at or over target, the whole target's worth at no capital.
+     * Measured on main (LE1's notes): a bank at 0.4% capital against a 10.5% target paid the sovereign's 7.00%, exactly as one over it.
+     *
+     * TERM, NOT MONTHLY REPRICING. The money is lent for WHOLESALE_TERM_MONTHS in a ladder: a twelfth falls due each month (set at
+     * startMonth()) and is rolled at the month's offer, new money is lent at it, and a repayment takes the falling tranche first and
+     * the rest pro rata, leaving the locked average where it was. Real banks' wholesale funding runs three to five years on average
+     * (Bank of England); the model keeps the one-year term its NSFR reading already assumes.
+     *
+     * CLOSED WHILE INSOLVENT OR IN RESOLUTION (isInsolvent()). No lender adds money to a bank that owes more than it owns: the stock
+     * may fall as the bank repays it and never rises, and the falling tranche is held over at its own rate, the stay a resolution
+     * authority imposes (FSB Key Attributes 4.3). Nothing owed is erased and its interest is still charged. The window is asked for
+     * what the market refuses (windowFunding()), against its collateral and no further; past that the bank has no lender, and the
+     * part stays in its net position, the sheet's net funding line, until the resolution's capital or its book's run-off repays it.
+     * WHY: on main the market lent a bank in resolution whatever it asked, 50 more to a bank 126 short in LE1's probe.
+     */
+
+    /** True while foreign lenders will add money: a bank with branches that is neither insolvent nor in resolution. */
+    public boolean wholesaleMarketOpen() { return branches > 0 && !isInsolvent(); }
+
+    /** What foreign lenders add to the sovereign's term quote for this bank's own credit: none at or over its capital target. */
+    public double wholesaleSpread() {
+        double weighted = getWeightedBook(), target = capitalTarget();
+        if (!(branches > 0) || !(weighted > 0) || !(target > 0)) return 0;
+        return WHOLESALE_CAPITAL_SPREAD * Math.min(target, Math.max(0, target - equity() / weighted));
+    }
+
+    /** The annual rate new term money costs it this month: the quote and its own spread. */
+    public double wholesaleOffer() { return foreignQuote + wholesaleSpread(); }
+
     /** Refinance the residual abroad; net cash already carries the borrowing, so only its gross pool moves. */
     public void settleForeignFunding(double window) {
+        double old = foreignWholesale;
         double target = branches > 0 ? Math.max(0, wholesaleFunding() - Math.max(0, window)) : 0;
-        double moved = target - foreignWholesale;
+        boolean open = wholesaleMarketOpen();
+        if (!open && target > old) {
+            wholesaleRefused += target - old;
+            target = old;
+        }
+        double maturing = Math.min(Math.max(0, foreignMaturing), old);
+        foreignMaturing = 0;
+        // The tranches kept at their locked rate; whatever is new or rolled is struck at the month's offer.
+        double kept = open ? Math.min(old - maturing, target) : Math.min(old, target);
+        double fresh = target - kept;
+        if (fresh > 0) foreignFundingRate = kept > 0 ? (kept * foreignFundingRate + fresh * wholesaleOffer()) / target : wholesaleOffer();
+        else if (target == 0 && open) foreignFundingRate = wholesaleOffer();
+        double moved = target - old;
         foreignWholesaleIn += Math.max(0, moved);
         foreignWholesaleOut += Math.max(0, -moved);
         foreignWholesale = target;
@@ -3834,25 +3900,29 @@ public class Bank {
     /** Stocks and flows kept together so loading cannot reconstruct a month's financing. */
     public double[] fundingToSave() {
         return new double[]{foreignWholesale, foreignWholesaleIn, foreignWholesaleOut,
-                foreignFundingCost, windowFundingCost, foreignFundingRate, lastForeignShare};
+                foreignFundingCost, windowFundingCost, foreignFundingRate, lastForeignShare, foreignQuote, wholesaleRefused};
     }
 
+    /** ...and read back. A save before BFW1 repriced the whole stock at each month's quote, so its saved rate is both the stock's and the quote. */
     public void restoreFunding(double[] saved) {
         foreignWholesale = foreignWholesaleIn = foreignWholesaleOut = 0;
         foreignFundingCost = windowFundingCost = lastForeignShare = 0;
-        foreignFundingRate = DebtManager.WORLD_BASE_RATE;
+        foreignMaturing = wholesaleRefused = 0;
+        foreignFundingRate = foreignQuote = DebtManager.WORLD_BASE_RATE;
         if (saved == null) return;
         if (saved.length > 0) foreignWholesale = Math.max(0, saved[0]);
         if (saved.length > 1) foreignWholesaleIn = Math.max(0, saved[1]);
         if (saved.length > 2) foreignWholesaleOut = Math.max(0, saved[2]);
         if (saved.length > 3) foreignFundingCost = Math.max(0, saved[3]);
         if (saved.length > 4) windowFundingCost = Math.max(0, saved[4]);
-        if (saved.length > 5) foreignFundingRate = Math.max(0, saved[5]);
+        if (saved.length > 5) foreignFundingRate = foreignQuote = Math.max(0, saved[5]);
         if (saved.length > 6) lastForeignShare = Math.max(0, Math.min(1, saved[6]));
+        if (saved.length > 7) foreignQuote = Math.max(0, saved[7]);
+        if (saved.length > 8) wholesaleRefused = Math.max(0, saved[8]);
     }
 
-    /** Foreign lenders' term quote in local money, including the city's credit spread. */
-    public void setForeignFundingRate(double annual) { foreignFundingRate = Math.max(0, annual); }
+    /** Foreign lenders' term quote in local money, including the city's credit spread; the bank's own is added at the settle (wholesaleOffer()). */
+    public void setForeignFundingRate(double annual) { foreignQuote = Math.max(0, annual); }
 
     /**
      * The weighted annual price of its external funding: the collateralised
@@ -3888,7 +3958,7 @@ public class Bank {
      * was charged as 160. Nothing is owed past the tranche wherever the reserves took the repayment, and the charge is what it was.
      */
     public void fundToCover(double policyAnnual, double windowDeferred, double windowHeld) {
-        windowOwedCost = 0;
+        windowOwedCost = windowPastDueCost = 0;
 
         /*
          * WITH NO BRANCHES THERE IS NO BANK, and nothing to charge.
@@ -3937,7 +4007,7 @@ public class Bank {
          * runs - so moving it above the depositors changes no arithmetic.
          */
         // CBK3: the window's actual secured tranche pays policy plus its
-        // spread; foreign term funding pays its independent local-money quote.
+        // spread; foreign term funding pays the rate its ladder is locked at (BFW1).
         double policy = Math.max(0, policyAnnual);
         double wholesaleNow = wholesaleFunding();
         double held = Math.max(0, windowHeld), foreign = Math.max(0, foreignWholesale);
@@ -3945,9 +4015,12 @@ public class Bank {
         double activeWindow = Math.min(wholesaleNow, held);
         double owedPast = Math.min(Math.max(0, windowDeferred), Math.max(0, held - activeWindow));
         windowOwedCost = owedPast * windowRate / 12;
+        // BWP1: that principal is past due, and OC10 4.2's 500bp over the applicable rate falls on any unpaid repayment amount,
+        // principal included (2.1). The increment alone is added here: `held` below already bears each principal dollar's base rate once.
+        windowPastDueCost = owedPast * CentralBank.WINDOW_ARREARS_PENALTY / 12;
         // Only the opening unpaid receivable bears the past-due rate; today's new invoice is not charged twice.
         // OC10 4.2 prices unpaid repayment amounts (including interest) at the applicable loan rate plus 500bp.
-        windowFundingCost = held * windowRate / 12
+        windowFundingCost = held * windowRate / 12 + windowPastDueCost
                 + getWindowInterestDue() * (windowRate + CentralBank.WINDOW_ARREARS_PENALTY) / 12;
         foreignFundingCost = foreign * foreignFundingRate / 12;
         fundingCost = windowFundingCost + foreignFundingCost;
@@ -4172,6 +4245,8 @@ public class Bank {
     public double getFundingCost() { return fundingCost; }
     /** ...of which on the advance the last settle left owed past the tranche, the central bank's reserves short of its repayment. */
     public double getWindowOwedCost() { return windowOwedCost; }
+    /** The month's past-due increment on that principal, OC10 4.2's 500bp, billed with the window's interest (BWP1). */
+    public double getWindowPastDueCost() { return windowPastDueCost; }
     /** What its reserves earned at the central bank this month, at the policy rate. See placementIncome. */
     public double getPlacementIncome() { return placementIncome; }
 
@@ -5672,6 +5747,10 @@ public class Bank {
      * a sector is many firms - the premise its partial defaults are built on
      * (BusinessDebtManager.defaultProbability()) - and Basel's rule is for a
      * firm or a group tied by control, not an industry.
+     * It stays the default. LE1 (2026-12-02) offers the limit as a dial,
+     * BankRules.Dial.LARGE_EXPOSURE, held against firms and the groups that
+     * control them rather than an industry: LargeExposures, an industry's
+     * debt owed by its firms as the Census measures their sizes.
      */
 
     /* ------------------------------- the save ------------------------------- */
@@ -5826,12 +5905,14 @@ public class Bank {
                 // BK1's: the bank's share of a reopened line's discount, re-struck.
                 discountRestruck, windowOwedCost,
                 // HO1's: the home mortgages' month.
-                homeLent, homeRepaid, homeInterest, homeWrittenOff };
+                homeLent, homeRepaid, homeInterest, homeWrittenOff,
+                // BWP1's: the past-due increment on the window's principal.
+                windowPastDueCost };
     }
 
     /** ...and back. Nothing on an older save, whose Profit page reads zero for a month as it always did. */
     public void restoreMonthLines(double[] v) {
-        windowOwedCost = 0;
+        windowOwedCost = windowPastDueCost = 0;
         homeLent = homeRepaid = homeInterest = homeWrittenOff = 0;
         if (v == null || v.length < 44) return;
         int i = 0;
@@ -5874,7 +5955,9 @@ public class Bank {
         homeLent = v.length > i ? v[i++] : 0;
         homeRepaid = v.length > i ? v[i++] : 0;
         homeInterest = v.length > i ? v[i++] : 0;
-        homeWrittenOff = v.length > i ? v[i] : 0;
+        homeWrittenOff = v.length > i ? v[i++] : 0;
+        // ...and BWP1's; an older save's window charged no increment on its principal.
+        windowPastDueCost = v.length > i ? v[i] : 0;
     }
 
     /* ------------------------------- reading ------------------------------- */
@@ -6334,6 +6417,7 @@ public class Bank {
 
     public void reset() {
         settledWindow = governmentCollateral = windowInterestDue = null;
+        largeExposures.reset();
         rules.reset();
         credit.reset();
         restoreFunding(null);
@@ -6455,6 +6539,8 @@ public class Bank {
         foreignWholesale *= scale;
         foreignWholesaleIn *= scale;
         foreignWholesaleOut *= scale;
+        foreignMaturing *= scale;
+        wholesaleRefused *= scale;
         foreignFundingCost *= scale;
         windowFundingCost *= scale;
         cash              *= scale;
@@ -6520,6 +6606,7 @@ public class Bank {
         homeRepaid        *= scale;
         fundingCost       *= scale;
         windowOwedCost    *= scale;
+        windowPastDueCost *= scale;
         placementIncome   *= scale;
         openingEquity     *= scale;
         hotMoneyIn        *= scale;
