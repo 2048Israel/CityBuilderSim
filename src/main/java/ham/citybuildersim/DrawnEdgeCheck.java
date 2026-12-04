@@ -236,6 +236,9 @@ public final class DrawnEdgeCheck {
         month();
         b.open("finances-the-city-s-fund-portfolio");
         page(at + ", the fund's portfolio", "fund");
+        b.wide();
+        page(at + ", the fund's portfolio wide", "fund");
+        b.frame.key(javafx.scene.input.KeyCode.ESCAPE);
         for (int i = 0; i < SPACE; i++) month();
         FollowBench.fx(() -> { d.record(DecisionLog.BANK, "Bought " + d.amount(size) + " of the bank's preferred shares"); return null; });
         month();
