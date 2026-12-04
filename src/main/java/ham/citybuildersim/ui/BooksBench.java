@@ -71,6 +71,16 @@ public final class BooksBench {
         act(() -> { ui.pressRail("sector"); ui.sectorScreen.backToList(); });
     }
 
+    /** Sectors' first chip, The economy, as the chip opens it (UX20: it was Government's Output page). */
+    public void economy() throws Exception {
+        act(() -> { ui.pressRail("sector"); ui.sectorScreen.openEconomy(); });
+    }
+
+    /** A Finances page, as its chip opens it (UX20: it has the debt-against-output door to The economy). */
+    public void finances(String area, String page) throws Exception {
+        act(() -> { ui.pressRail("finances"); ui.financesScreen.open(area, page, null); });
+    }
+
     /** One business's page, as a click on its row and a chip would open it, in a view. */
     public void sector(String key, String page, boolean statement) throws Exception {
         act(() -> {
@@ -115,9 +125,10 @@ public final class BooksBench {
     /** Whether the page on show is drawn in the panel. */
     public boolean inPanel() throws Exception { return FollowBench.fx(() -> ui.narrowNow()); }
 
-    /** The screen on show, and the page of it: "showGovernmentMenu|Output". */
+    /** The screen on show, and the page of it: "showGovernmentMenu|Revenue", "showSectorMenu|The economy" (a business's: its page's name). */
     public String showing() throws Exception {
         return FollowBench.fx(() -> ui.currentScreen + "|" + ("showGovernmentMenu".equals(ui.currentScreen) ? ui.governmentScreen.govPage
+                : "showSectorMenu".equals(ui.currentScreen) && ui.sectorScreen.openSector == null && ui.sectorScreen.economy ? SectorScreen.TOP_PAGES[0]
                 : "showSectorMenu".equals(ui.currentScreen) && ui.sectorScreen.openSector != null ? ui.sectorScreen.sectorPage : ""));
     }
 
@@ -286,6 +297,12 @@ public final class BooksBench {
 
     /** An amount too small for a line of its own. */
     public static boolean nothing(double v) { return Money.nothing(v); }
+
+    /** Government's tab's pages, in the strip's order (UX20: Output left for Sectors' The economy). */
+    public static List<String> govPages() { return List.of(GovernmentScreen.GOV_PAGES); }
+
+    /** The share of a month's output that is construction put up, from which The economy says the town is mostly building. */
+    public static final double CONSTRUCTION_HEAVY = EconomyPage.CONSTRUCTION_HEAVY;
 
     /** Money as the Government page writes it, and with its sign. */
     public static String money(double v) { return GovernmentScreen.m(v); }

@@ -23,8 +23,8 @@ import javafx.scene.layout.VBox;
  *
  * <p>WHY HERE. Only one of the four parts, the government's, is the government's: the rest is what the shops sell, what the builders
  * put up and what is bought abroad, which is the sectors' business. Government keeps the tax take against GDP (its own pages). Every
- * figure is a getter of {@link NationalAccounts} (or the year book's real growth the header's tile reads), formatted; the one sum
- * is the imports, where the model has three lines and no total (getNetExports() is its own minus of the three).
+ * figure is a getter of {@link NationalAccounts} (or the year book's real growth the header's tile reads), formatted, the
+ * imports' total too (getTotalImports(), the three lines the rows draw).
  *
  * <p>Drawn by SectorScreen in two forms from the same sections - the panel's column, and the wide page under its frame - each node
  * through Kept, so the clock's redraw hands back last month's nodes.
@@ -299,7 +299,7 @@ final class EconomyPage {
                 PanelPieces.Tile.of(Icons.GOVERNMENT, "Government", GovernmentScreen.m(na.getGovernment()), Palette.TEXT_HEAD, "its own services, at cost")
                         .to(GOVERNMENT_INFO, n -> s.ui.governmentScreen.open("Spending", null)),
                 PanelPieces.Tile.of(Icons.TRADE, "Net exports", GovernmentScreen.s(net), net < 0 ? Palette.WARN : Palette.TEXT_HEAD,
-                        "exports " + GovernmentScreen.m(exports) + ", imports " + GovernmentScreen.m(importsOf(na)))
+                        "exports " + GovernmentScreen.m(exports) + ", imports " + GovernmentScreen.m(na.getTotalImports()))
                         .to(TRADE_INFO, n -> s.ui.tradeScreen.openOverview()));
         VBox column = Kept.column(6);
         column.setId("sectors.economy.tiles");
@@ -310,11 +310,6 @@ final class EconomyPage {
             column.getChildren().add(Kept.scope("bottom", () -> PanelPieces.tiles(four.subList(2, 4))));
         }
         return column;
-    }
-
-    /** What the city bought abroad: the shops' food, the builders' materials and everyone else's - the model has the three lines and no total, as getNetExports() works it out from them. */
-    private static double importsOf(NationalAccounts na) {
-        return na.getImportsFood() + na.getImportsMaterials() + na.getImportsRawMaterial();
     }
 
     /* =====================================================================
@@ -343,7 +338,7 @@ final class EconomyPage {
         }
         VBox card = GovernmentScreen.card(Pieces.scaleRows(rows, scale, List.of(), 150, 64, 8));
         card.setId("sectors.economy.imports");
-        return Kept.column(6, PanelPieces.groupHead(Icons.TRADE, Palette.BUSINESS, "Who buys abroad", GovernmentScreen.m(importsOf(na)) + " of imports", null), card);
+        return Kept.column(6, PanelPieces.groupHead(Icons.TRADE, Palette.BUSINESS, "Who buys abroad", GovernmentScreen.m(na.getTotalImports()) + " of imports", null), card);
     }
 
     /* =====================================================================
