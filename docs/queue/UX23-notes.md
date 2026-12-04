@@ -15,8 +15,18 @@ of what a screen draws) and read-only getters; no save change.
 - Slice 4b (990dabe2c): Taxes finished, the hub in the panel. Slice 5 (8a2ea35cf): Wages and Credit; the ladder an old door
   (wide) until UX20. Slice 6 (d79fa7ba5): Promises (by whom, The money as PromisesFlow's Sankey); PolicyPagesCheck 863
   assertions, the only reds Money › The policy rate's words over words (main's drawing, a page that leaves with UX22).
-- Next: Research and the opening; History and Rankings; Construction; the city and Alerts; the map card (after UX22 lands:
-  it changes MapCards, MapLit, UserInterface, Pieces, KeptCheck, and brings PageDock and CentralDials).
+- Slice 7 + 7b (a80c0b435 cut off by the 11:54 restart, d559ba625): Research one page; PolicyPagesCheck section 8 (1,107
+  assertions, the same 4 known reds). Slice 8 (b570aaf01): the opening one page, one preview of everything staged
+  (CHECK 1 reproduced red on a 3-month city: the contribution card said the treasury pays $0, the pension card $176,
+  together $104, cover 41%; headlines 0.00% and 0% against dials staged at 6.25% and 100%; the step read right on
+  main's code, 0.28% not reproduced); OpeningPoliciesCheck 358 OK. Merged main at 0.9.275 (EDU3; Education.java and
+  AllChecks.HARNESSES both sides kept). NewGameCheck no longer pokes the gone PolicyScreen.flagSeen.
+- Left for the end: KeptBench/KeptCheck still open the old tax, research and promise page names; PagePictures still
+  loops OpeningPolicies.PAGES (kept as {"The page"} with a no-op open); PolicyScreen's frame banner (~line 120)
+  still describes the old tabs and strip.
+- Next: History and Rankings; Construction; the city and Alerts; the map card (after UX22 lands: it changes MapCards,
+  MapLit, UserInterface, Pieces, KeptCheck, and brings PageDock and CentralDials; then Money's three pages leave for
+  CentralDials, Who pays and Promises' pages dock by PageDock).
 
 ## The calls (★ a design choice)
 
@@ -34,3 +44,11 @@ of what a screen draws) and read-only getters; no save change.
   UX22's PageDock is on main.
 - ★ The research row of "what needs a decision" is red when something is in reach and nobody works at it, amber
   (the quiet line) when nothing is: a young town would otherwise open on a red row it cannot answer.
+- ★ The hub's needs rows keep no "NEW the month first seen" marker (mockup 1 draws none): `PolicyScreen.flagSeen` went
+  with the flag cards, and NewGameCheck's reset fixture no longer pokes it (the field is gone, so nothing is left to reset).
+- ★ Credit draws the bank rules (BankRules' nine dials, each on a track with the bank's ratio ticked and its own target
+  grey) and HO4's seven borrowers' rules; the holdings rules stay the central bank's (CentralDials draws them), and LP1's
+  retention row is LP1's to add when it ships (LP1-R).
+- ★ The opening's Esc starts the city as it stands (Skip's place); the sector chips show twelve and "+ N more".
+- PolicyPreview gains `promisesCostUnder(g, p)` and `promisesRaisedUnder(g, p)`, read-only: the opening's head is a sum
+  under a whole staged policy, so it is the model's, not the screen's.
