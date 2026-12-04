@@ -66,6 +66,8 @@
 
 **Uses:** [PanelBench](PanelBench.md) (137), [CityNeeds](CityNeeds.md) (73), [Money](Money.md) (48), [Palette](Palette.md) (45), [EducationType](EducationType.md) (34), [CareType](CareType.md) (27), [FollowBench](FollowBench.md) (24), [CausesOfDeath](CausesOfDeath.md) (24), [BuildingsTemplate](BuildingsTemplate.md) (18), [FreightView](FreightView.md) (18), [BuildAdvice](BuildAdvice.md) (17), [Alerts](Alerts.md) (12), [SafetyType](SafetyType.md) (11), [LandParcel](LandParcel.md) (11), [Healthcare](Healthcare.md) (10), [BuildingManager](BuildingManager.md) (6), [AgeBand](AgeBand.md) (6), [Crime](Crime.md) (6), [LandManager](LandManager.md) (6), [CityLand](CityLand.md) (6), [TaxPolicy](TaxPolicy.md) (5), [FrameBench](FrameBench.md) (4), [PopulationCohorts](PopulationCohorts.md) (4), [Ports](Ports.md) (4), [Good](Good.md) (4), [HouseholdAccounts](HouseholdAccounts.md) (4), [PayTier](PayTier.md) (4), [Game](Game.md) (3), [GameFiles](GameFiles.md) (3), [BuildingType](BuildingType.md) (3)... and 22 more
 
+**Used by (1):** [DrawnEdgeCheck](DrawnEdgeCheck.md)
+
 ## Sections
 
 | line | section |

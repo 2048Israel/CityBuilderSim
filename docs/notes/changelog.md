@@ -18,6 +18,21 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.277 — UXE1, no word at or past a drawn edge — 2026-12-04, ready, see docs/queue/UXE1-notes.md
+Jerus, 12-03: "some words are right on the edge, and sometimes outside". Every chart's decision flags now place their words
+whole inside the plot: to the flag's right where they fit, turned to its left near the right edge with the pennant, else the
+flag stands bare and its card says them; never cut (UX22's pictures: "Bough...", "Bought $3.22B..."). The basket's mark word
+and a recession's name likewise. The toasts stand above the bottom console wherever it reaches their corner, and above its open
+card (the bank-failed toast lay over the console's figures). Quick build's row in the console fits its wing: the advice's tiles,
+then YOUR LAST's, as many as the wing holds, an empty group's words under its caption (Jerus's 1928 city: More and its chooser
+stood over the money wing's "MONEY AND DEBT" and its figures), and its wings are laid out again after the window is resized
+(on 0.9.274 a shrunk window left them blank, icons piled in a corner, while nothing else changed). DrawnEdgeCheck asserts all
+of it at 1920 x 1080 and 1536 x 864, the console's wings at 1920 x 1200 and 1536 x 960 too, in the young town and a city of
+millions and on a chart drawn by hand, each assertion shown red by mutation. Interface only.
+
+### 0.9.276 — LE1, the commercial bank's three: connected groups before the large-exposure limit, its own wholesale credit risk, overdue window principal (with BFW1 and BWP1) — 2026-12-02, ready, see docs/queue/LE1-notes.md
+The bank now knows its borrowers. Each industry's debt is owed by its four largest firms, sized from the Census's CR4 by Zipf's law, and by the rest. Four companies that control two industries' leaders count as one counterparty, and so do the four food manufacturers that Industry and Food Processing both read from NAICS 311 (`LargeExposures`). A new saved dial, `BankRules.Dial.LARGE_EXPOSURE` (off; Basel's 25% of Tier 1 its reference; the city's paper and insured mortgages exempt), resizes or refuses the shortfall loan, the project, the interim loan and the bond desk's take before anybody spends. One firm at its limit leaves its industry's other firms their room; an order of buildings the limit refuses is halved to what fits; a bank with no branches is outside the limit; and the bond desk bids an issuer's bonds together and asks the room again at the fill (REV-LE1). Foreign wholesale money is a twelve-month ladder with a locked rate, a twelfth rolled each month (BFW1). It is priced at the sovereign's quote plus the bank's own spread, 1.05 points a point of capital under target (IMF WP/17/116). It is closed to an insolvent bank or one in resolution: the stock is held and never grows, and the window is asked for the rest against its collateral. Window principal past its due tranche pays OC10 4.2's 500bp increment, once (BWP1). New harnesses: `LargeExposureCheck` and `WholesaleFundingCheck`; four bank harnesses restated to the new law. The fix that a loaded city's bank weighs the city's paper as the running city left it (`Bank.HeldBooks` carries `cityWeighted`) is LE1's, but it reached main first with LQ2 at 0.9.266.
+
 ### 0.9.275 — EDU3, attendance by year, and TG1's guard on the students' grant — 2026-12-02, ready, see docs/queue/EDU3-notes.md
 A school in a city founded the 1900 way teaches the share of its age who went that year (`SchoolAttendance`, NCES's Digest of
 Education Statistics 2022, tables 201.20 and 201.10, the year's ratio over today's): in 1900 three children in four at the
