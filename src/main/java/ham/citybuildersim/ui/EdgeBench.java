@@ -84,16 +84,17 @@ public final class EdgeBench {
     /** The console folded or unfolded, as its knob does. */
     public static void consoleFold(FrameBench b) throws Exception { b.act(() -> b.ui().frame.console.fold()); }
 
-    /** The window's stage: its size {w, h}. */
+    /** The stage the toasts stand in (the window's middle, right of the rail and under the strip): its box in the window {x, y, w, h}. */
     public static double[] stage(FrameBench b) throws Exception {
-        return b.read(() -> new double[] {stagePane(b).getWidth(), stagePane(b).getHeight()});
+        return b.read(() -> FrameBench.box(stagePane(b)));
     }
 
     /** The toasts' corner in the window: its left edge's x (the widest toast's) and its right edge's (UserInterface.TOAST_WIDTH, TOAST_RIGHT). */
     public static double[] toastColumn(FrameBench b) throws Exception {
         return b.read(() -> {
-            double w = stagePane(b).getWidth();
-            return new double[] {w - UserInterface.TOAST_RIGHT - UserInterface.TOAST_WIDTH, w - UserInterface.TOAST_RIGHT};
+            double[] s = FrameBench.box(stagePane(b));
+            double right = s[0] + s[2] - UserInterface.TOAST_RIGHT;
+            return new double[] {right - UserInterface.TOAST_WIDTH, right};
         });
     }
 
@@ -111,5 +112,49 @@ public final class EdgeBench {
             if (t.getProperties().get(UserInterface.TOAST_LIFE) instanceof javafx.animation.Animation life) life.stop();
             b.ui().toastStack.getChildren().setAll(t);
         });
+    }
+
+    /**
+     * The words cut in the frame every screen shares - the strip, the rail, the needs bar, the alerts' row, the console and the
+     * toasts - each a line: a control drawing less than its words (its own ellipsis, or nothing where not even that fits; PanelBench's
+     * rule for a page), or words standing past the window's edge (but in a scroller, whose words go out of sight by design). The
+     * page itself is PanelBench.faults()'s.
+     */
+    public static List<String> frameCuts(FrameBench b) throws Exception {
+        return b.read(() -> {
+            List<String> out = new ArrayList<>();
+            UserInterface ui = b.ui();
+            javafx.geometry.Bounds window = ui.toastStack.getScene().getRoot().getLayoutBounds();
+            Node[] parts = {ui.header, ui.tabRail, ui.frame.needs.box, ui.frame.alerts.row, ui.frame.console.box, ui.toastStack};
+            String[] names = {"the strip", "the rail", "the needs bar", "the alerts' row", "the console", "the toasts"};
+            for (int i = 0; i < parts.length; i++) {
+                String part = names[i];
+                if (parts[i] == null || !PagePictures.shown(parts[i])) continue;
+                FrameBench.walk(parts[i], n -> {
+                    if (!PagePictures.shown(n)) return;
+                    if (n instanceof javafx.scene.control.Labeled l && l.getText() != null && !l.getText().isEmpty()) {
+                        javafx.scene.text.Text t = null;
+                        for (Node k : l.getChildrenUnmodifiable()) if (k instanceof javafx.scene.text.Text x) t = x;
+                        if (t != null && !t.getText().equals(l.getText())
+                                && (t.getText().isEmpty() || t.getText().endsWith(l.getEllipsisString()) || t.getText().endsWith("…"))) {
+                            out.add(part + ": cut: \"" + t.getText() + "\" for \"" + l.getText() + "\"");
+                        }
+                    }
+                    if (n instanceof javafx.scene.text.Text t && !t.getText().isEmpty() && !scrolled(t)) {
+                        javafx.geometry.Bounds s = t.localToScene(t.getLayoutBounds());
+                        if (s.getMinX() < window.getMinX() - .5 || s.getMaxX() > window.getMaxX() + .5 || s.getMaxY() > window.getMaxY() + .5) {
+                            out.add(String.format(java.util.Locale.ROOT, "%s: past the window: \"%s\" [%.0f, %.0f] to %.0f", part, t.getText(), s.getMinX(), s.getMaxX(), s.getMaxY()));
+                        }
+                    }
+                });
+            }
+            return out;
+        });
+    }
+
+    /** Whether a node stands in a scroller, which shows only part of what it holds. */
+    private static boolean scrolled(Node n) {
+        for (Node p = n.getParent(); p != null; p = p.getParent()) if (p instanceof javafx.scene.control.ScrollPane) return true;
+        return false;
     }
 }

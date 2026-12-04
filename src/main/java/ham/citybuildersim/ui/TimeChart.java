@@ -286,7 +286,8 @@ final class TimeChart extends VBox {
 
     /**
      * A word the last frame drew on the plot or its lanes (UXE1): what it belongs to ("flag", "mark", "band"), the words drawn
-     * ("" for a flag drawn bare) and the whole they say, the x of its flag's stem, mark or band, and its box on the canvas.
+     * ("" for a flag drawn bare) and the whole they say, the x of its flag's stem, mark or band, and its box on the canvas (a bare
+     * flag's: at its stem, its whole words' width, no height).
      */
     record Drawn(String what, String text, String whole, double at, double x, double y, double w, double h) { }
     /** The last frame's words, cleared at each paint: what DrawnEdgeCheck reads (ui.EdgeBench), never what the chart draws from. */
@@ -2352,7 +2353,7 @@ final class TimeChart extends VBox {
             double tip = at[k].mirrored() ? x - PENNANT * r : x + PENNANT * r;
             g.fillPolygon(new double[] {x, tip, x}, new double[] {y0 + 3, y0 + 3 + 4 * r, y0 + 3 + 8 * r}, 3);
             if (!at[k].drawn()) {
-                drawn.add(new Drawn("flag", "", says[k], x, x, base, 0, 0));
+                drawn.add(new Drawn("flag", "", says[k], x, x, base, ws[k], 0));     // bare: its whole words' width, none drawn
                 continue;
             }
             Font f = c.count() > 1 ? mono : sans;
