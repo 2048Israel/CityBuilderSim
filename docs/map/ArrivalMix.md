@@ -39,7 +39,7 @@
 
 **Uses:** [WageBand](WageBand.md) (11), [CityCalendar](CityCalendar.md) (1)
 
-**Used by (10):** [ArrivalMixCheck](ArrivalMixCheck.md), [BasketYearCheck](BasketYearCheck.md), [Consumption](Consumption.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [Game](Game.md), [Migration](Migration.md), [Recipes](Recipes.md), [Sector](Sector.md), [StaffingDrawCheck](StaffingDrawCheck.md), [Village1900Check](Village1900Check.md)
+**Used by (12):** [ArrivalMixCheck](ArrivalMixCheck.md), [BasketYearCheck](BasketYearCheck.md), [Consumption](Consumption.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [Game](Game.md), [Migration](Migration.md), [Recipes](Recipes.md), [SchoolAttendance](SchoolAttendance.md), [SchoolAttendanceCheck](SchoolAttendanceCheck.md), [Sector](Sector.md), [StaffingDrawCheck](StaffingDrawCheck.md), [Village1900Check](Village1900Check.md)
 
 ## Sections
 
