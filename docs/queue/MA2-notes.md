@@ -26,6 +26,10 @@ sentence, PHB1, MTW1, PLT1 standing, and KFS1's row dropped.
   - The JVM ended silently at line 9,687 of the log, in the bond pages,
     with no summary line. Main's control ran to line 9,766 ("4 FAILED").
     The cause is unknown; it was not ended by MA2.
+  - The pick's own KeptCheck, on the 0.9.272 merge, died at the same place,
+    line 9,686: "Terminating due to java.lang.OutOfMemoryError: Java heap
+    space". Main 0.9.271's control ran past that point. This is a real red
+    to diagnose after the boot: is it MA2's city or main's 0.9.272?
   - ChartCheck, run after it on the same tree, passed in full.
 - Left to do after the boot:
   - KeptCheck again on the merge, whole.
