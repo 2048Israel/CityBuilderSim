@@ -239,3 +239,7 @@ likely cause is EDU3's own subject: from 1900 to 1950 the town graduates at the 
 while every works still staffs to today's bands, so a skilled works clears Sector's .80 order gate later, as
 Village1900Check's bakery showed at its knife-edge. The era's lower graduation is the history. What the era's works asked
 of their staff is not modelled; that is a question for the design, not a defect here.
+
+**Where it stopped** (2026-12-04, before the laptop's 05:00 restart): at d9fb15f2a, main 0.9.273 merged, nothing running.
+The 80 is to be redone on the new main (PFR1 and MED2 move the playtest and ship first): when MED2 ships, merge that main,
+then wait for "EDU3 80 go", run it against `docs/ensemble/0.9.267.md`, and read the lag as above. Then the dry run, then the gate.
