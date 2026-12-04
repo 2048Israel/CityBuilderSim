@@ -248,8 +248,8 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
 - REV-HF1's four mended (above); the touched harnesses (DeathRecord, HouseholdMemory, Outside, Ashbourne,
   HouseholdStage) green on the laptop. P1 moves the trace, so the whole suite has not yet read it: the ALL dry run is
   the pick (the orchestrator, 06:28), on the box after SW3, MTI1 and OBK1, on "HF1 dry go".
-- 12-04 06:30, after the laptop's restart: main 0.9.274 (MED2) merged; HF1's six (DeathRecord, HouseholdMemory,
-  Outside, Ashbourne, HouseholdStage, SaveFile) green on it. Waiting on "HF1 80 go" (after LE1 ships).
+- 12-04 13:20: main 0.9.275 (EDU3) merged; HF1's six (DeathRecord, HouseholdMemory, Outside, Ashbourne,
+  HouseholdStage, SaveFile) and EducationCheck green on it. Waiting on "HF1 80 go" (after LE1 ships).
 - NEXT: REV-HF1 gave SHIP (12-03). The 80 against docs/ensemble/0.9.274.md (the orchestrator, 12-04 12:08: the
   newest, MED2's), on "HF1 80 go" with origin/main merged first: each batch's 80, dry run and gate on the main it
   ships onto, in turn, EDU3's gate, then LE1, then HF1. Then the ALL dry run, which is the pick.

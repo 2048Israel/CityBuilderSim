@@ -1,4 +1,4 @@
-# HouseholdAccounts.java - 1,504 lines · 114 methods · 13 constants · model
+# HouseholdAccounts.java - 1,533 lines · 115 methods · 13 constants · model
 
 `ham/citybuildersim/HouseholdAccounts.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
@@ -48,9 +48,9 @@
 > runs a deficit and the richest banks almost everything, and both are artefacts
 > of a missing budget constraint rather than results. The screen says so.
 
-**Uses:** [Household](Household.md) (21), [PayTier](PayTier.md) (15), [FamilyModel](FamilyModel.md) (8), [Statement](Statement.md) (6), [FamilyStructure](FamilyStructure.md) (6), [AgeBand](AgeBand.md) (2), [SocialSecurity](SocialSecurity.md) (1), [AdultStage](AdultStage.md) (1)
+**Uses:** [Household](Household.md) (21), [PayTier](PayTier.md) (16), [FamilyModel](FamilyModel.md) (8), [Statement](Statement.md) (6), [FamilyStructure](FamilyStructure.md) (6), [AgeBand](AgeBand.md) (2), [SocialSecurity](SocialSecurity.md) (1), [AdultStage](AdultStage.md) (1)
 
-**Used by (27):** [BankCheck](BankCheck.md), [FloorView](FloorView.md), [Forms1900Check](Forms1900Check.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [HealthCheck](HealthCheck.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HousingCheck](HousingCheck.md), [HousingMarketCheck](HousingMarketCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [OilCheck](OilCheck.md), [OutsideCheck](OutsideCheck.md), [OwnerCheck](OwnerCheck.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [Recipes](Recipes.md), [SaveFileCheck](SaveFileCheck.md), [ShadowBasket](ShadowBasket.md)
+**Used by (28):** [BankCheck](BankCheck.md), [EducationCheck](EducationCheck.md), [FloorView](FloorView.md), [Forms1900Check](Forms1900Check.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [HealthCheck](HealthCheck.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HousingCheck](HousingCheck.md), [HousingMarketCheck](HousingMarketCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [OilCheck](OilCheck.md), [OutsideCheck](OutsideCheck.md), [OwnerCheck](OwnerCheck.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [PolicyPreview](PolicyPreview.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [Recipes](Recipes.md), [SaveFileCheck](SaveFileCheck.md), [ShadowBasket](ShadowBasket.md)
 
 ## Sections
 
@@ -65,8 +65,8 @@
 | 508 | · per head |
 | 537 | THE SAME STATEMENT, PER PAY TIER |
 | 598 | WHO PAID FOR CARE, AND WHO WAS TURNED AWAY (2026-09-19) |
-| 897 | ONE HOUSEHOLD OF A GIVEN SHAPE, AT A GIVEN TIER |
-| 1146 | THE MONTH'S STATEMENT, CARRIED |
+| 926 | ONE HOUSEHOLD OF A GIVEN SHAPE, AT A GIVEN TIER |
+| 1175 | THE MONTH'S STATEMENT, CARRIED |
 
 ## Constants
 
@@ -80,11 +80,11 @@
 | 562 | `HouseholdAccounts.OWNERS` | `Household.OWNER_ROW` | ...and the owner families, one two-adult household a company that has listed (BO1). |
 | 563 | `HouseholdAccounts.ROWS` | `Household.ROWS` |  |
 | 566 | `HouseholdAccounts.ROWS_BEFORE_OUTSIDE` | `RETIRED + 1` | The rows a save from before 2026-09-11 carries: the tiers and the retired. |
-| 1207 | `HouseholdAccounts.STATE_SCALARS` | `19, STATE_ROWS = 20` | Scalars and row arrays in the statement's state since 0.7.49. |
-| 1210 | `HouseholdAccounts.SCALARS_BEFORE_FUEL` | `18, ROWS_BEFORE_FUEL = 19` | ...and the shape before the households' fuel was a line on it (0.7.7 to 0.7.48). |
-| 1213 | `HouseholdAccounts.SCALARS_BEFORE_ACCOUNT_FEES` | `17, ROWS_BEFORE_ACCOUNT_FEES = 18` | ...and the shape before the bank's account fee was a line on it (0.7.7). |
-| 1216 | `HouseholdAccounts.SCALARS_BEFORE_HEALTH` | `16, ROWS_BEFORE_HEALTH = 15` | ...and the shape before the health premium was a line on it (2026-09-19). |
-| 1219 | `HouseholdAccounts.SCALARS_BEFORE_FARES` | `15, ROWS_BEFORE_FARES = 14` | ...and the shape before the transit fare was a line on it (2026-09-16). |
+| 1236 | `HouseholdAccounts.STATE_SCALARS` | `19, STATE_ROWS = 20` | Scalars and row arrays in the statement's state since 0.7.49. |
+| 1239 | `HouseholdAccounts.SCALARS_BEFORE_FUEL` | `18, ROWS_BEFORE_FUEL = 19` | ...and the shape before the households' fuel was a line on it (0.7.7 to 0.7.48). |
+| 1242 | `HouseholdAccounts.SCALARS_BEFORE_ACCOUNT_FEES` | `17, ROWS_BEFORE_ACCOUNT_FEES = 18` | ...and the shape before the bank's account fee was a line on it (0.7.7). |
+| 1245 | `HouseholdAccounts.SCALARS_BEFORE_HEALTH` | `16, ROWS_BEFORE_HEALTH = 15` | ...and the shape before the health premium was a line on it (2026-09-19). |
+| 1248 | `HouseholdAccounts.SCALARS_BEFORE_FARES` | `15, ROWS_BEFORE_FARES = 14` | ...and the shape before the transit fare was a line on it (2026-09-16). |
 
 ## Fields (state)
 
@@ -144,13 +144,13 @@
 | 623 | `private double careBilled, careFull` | The treatment fees the households were billed - Healthcare.getTreatmentFees() - and the same at full service. |
 | 626 | `private final double[] rowCareBilled` | ...and each by row: the billed over the heads who paid, the full over every head. |
 | 627 | `private final double[] rowCareFull` |  |
-| 1042 | `private double pensionPerSenior` | What one pensioner receives, as the policy currently sets it. |
+| 1071 | `private double pensionPerSenior` | What one pensioner receives, as the policy currently sets it. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 50 | 1455 | **type** `public class HouseholdAccounts` | The city's residents, treated as one household. |
+| 50 | 1484 | **type** `public class HouseholdAccounts` | The city's residents, treated as one household. |
 
 ### this month (lines 52-175)
 
@@ -255,7 +255,7 @@
 | 573 | 1 | `public void setTypedRents(java.util.function.IntToDoubleFunction rents)` |  |
 | 576 | 1 | `public void setTypedParking(java.util.function.IntToDoubleFunction parking)` |  |
 
-### WHO PAID FOR CARE, AND WHO WAS TURNED AWAY (2026-09-19) (lines 598-896)
+### WHO PAID FOR CARE, AND WHO WAS TURNED AWAY (2026-09-19) (lines 598-925)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -266,59 +266,60 @@
 | 655 | 1 | `public double getRowCareFull(int row)` | The treatment fees this row would have been billed had every one of its people paid. |
 | 681 | 4 | `public void updateByTier(double[] wagesPerTier, double[] taxPerTier, double[] peoplePerRow, double[] housePerRow)` | Splits the month across the tiers. |
 | 693 | 6 | `public void updateByTier(double[] wagesPerTier, double[] taxPerTier, double[] peoplePerRow, double[] housePerRow, double[] spen...` | HouseholdBalance - who could AFFORD to shop, not who was hungry. |
-| 704 | 192 | `public void updateByTier(double[] wagesPerTier, double[] taxPerTier, double[] peoplePerRow, double[] housePerRow, double[] spen...` | null for one door a household, as before |
+| 704 | 193 | `public void updateByTier(double[] wagesPerTier, double[] taxPerTier, double[] peoplePerRow, double[] housePerRow, double[] spen...` | null for one door a household, as before |
+| 907 | 18 | `private void strayWages()` | WAGES GO TO A ROW THE CENSUS COUNTS (TG2, EDU3, 2026-12-02; REV-EDU3). |
 
-### ONE HOUSEHOLD OF A GIVEN SHAPE, AT A GIVEN TIER (lines 897-1145)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 914 | 3 | **type** `public record Statement(double households, double people, double income, double tax, double rent, double fe...` | One household's month. |
-| 919 | 6 | `public double rentPerHousehold()` | Rent one let home pays, whoever lives in it. |
-| 926 | 1 | `public double getRowDoors(int row)` |  |
-| 929 | 3 | `public double costOfLivingAlone()` | What living alone costs a person a month: a home's rent, a basket and the fees (livingAlonePressure()'s figure, and the one the floor's job cover, PolicyPreview.floorJobCover(), is set against). |
-| 953 | 23 | `public double[] livingAlonePressure(FamilyModel families)` | How badly a single adult in each tier cannot afford to live alone, 0-1. |
-| 978 | 5 | `public double feesPerHead()` | Healthcare, tuition and the fares, per person over the whole city: the living-alone pressure's figure. |
-| 997 | 5 | `public double careAndSchoolPerHead()` | The clinic's and the schools' fees, per person: feesPerHead() without the fares. |
-| 1004 | 5 | `public double faresPerHead()` | The fares, per person over the whole city: the rest of feesPerHead(). |
-| 1011 | 4 | `public double interestPerHousehold(PayTier tier)` | What one household of the tier pays in interest on what it owes: its row's interest per household. |
-| 1017 | 4 | `public double accountFeePerHousehold(PayTier tier)` | ...and in the bank's account fee: its row's fees per household. |
-| 1030 | 10 | `public double wagePerEarner(FamilyModel families, PayTier tier)` | What one earner of the tier is paid this month: the tier's wage bill over its earners, every family shape's earners counted (0.7.27, out of statementFor(), which calls it). |
-| 1043 | 1 | `public void setPensionPerSenior(double value)` |  |
-| 1044 | 1 | `public double getPensionPerSenior()` |  |
-| 1047 | 5 | `public double shoppingPerHead()` | The weekly shop, per person, which is how retail demand is counted. |
-| 1061 | 14 | `public double[] seekerPressure(double[] households)` | How badly one of each group living outside the families cannot afford a door of their own, 0-1 - livingAlonePressure()'s arithmetic on what they live on: EI for the out of work (nothing past the twelfth month), the gr... |
-| 1082 | 47 | `public Statement statementFor(FamilyModel families, FamilyStructure shape, PayTier tier)` | What one household of this shape and tier earns, pays and keeps. |
-| 1131 | 5 | `public Statement statementFor(FamilyModel families, FamilyStructure shape, PayTier tier, AdultStage stage)` | One adult stage's households on the same per-household statement (HS3); reading it changes no books. |
-| 1137 | 1 | `public double getRowWages(int row)` |  |
-| 1138 | 1 | `public double getRowTax(int row)` |  |
-| 1139 | 1 | `public double getRowRent(int row)` |  |
-| 1140 | 1 | `public double getRowShopping(int row)` |  |
-| 1141 | 1 | `public double getRowFares(int row)` |  |
-| 1142 | 1 | `public double getRowPeople(int row)` |  |
-| 1143 | 1 | `public double getRowHouseholds(int row)` |  |
-| 1144 | 1 | `public int getRowCount()` |  |
-
-### THE MONTH'S STATEMENT, CARRIED (lines 1146-1504)
+### ONE HOUSEHOLD OF A GIVEN SHAPE, AT A GIVEN TIER (lines 926-1174)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1172 | 33 | `public double[] getStatementState()` |  |
-| 1226 | 7 | `private static boolean statementShape(int length, int rows)` | True when a statement this long is one of the shapes from the fare's onward with this many rows in each row array: today's rows, or a save's from before the owner families had one (BO1). |
-| 1240 | 130 | `public boolean restoreStatement(double[] in)` | Puts a saved statement back, exactly as it was written. |
-| 1372 | 8 | `private static double[] padOlder(double[] rows)` | A row array from an older caller, padded to today's rows; anything else as it came. |
-| 1381 | 1 | `public double getRowContributions(int row)` |  |
-| 1382 | 1 | `public double getRowPensions(int row)` |  |
-| 1383 | 1 | `public double getRowHealthcare(int row)` |  |
-| 1384 | 1 | `public double getRowTuition(int row)` |  |
-| 1385 | 1 | `public double getRowInterest(int row)` |  |
-| 1386 | 1 | `public double getRowEiPremiums(int row)` |  |
-| 1388 | 1 | `public double getRowHealthPremiums(int row)` | The health premium this row's wages carried (2026-09-19). |
-| 1390 | 1 | `public double getRowBenefits(int row)` | EI for the out of work (on a tier row, the EI of those at its families' tables, HF1), the grant for the students; zero for every other row. |
-| 1392 | 4 | `public double getRowDisposable(int row)` |  |
-| 1397 | 4 | `public double getRowSpending(int row)` |  |
-| 1402 | 3 | `public double getRowSaving(int row)` |  |
-| 1407 | 4 | `public double getRowSavingRate(int row)` | Saving as a share of take-home. |
-| 1412 | 9 | `public String getRowLabel(int row)` |  |
-| 1422 | 53 | `public void reset()` |  |
-| 1477 | 26 | `public void redenominate(double scale)` | The households' income statement, in the new unit. |
+| 943 | 3 | **type** `public record Statement(double households, double people, double income, double tax, double rent, double fe...` | One household's month. |
+| 948 | 6 | `public double rentPerHousehold()` | Rent one let home pays, whoever lives in it. |
+| 955 | 1 | `public double getRowDoors(int row)` |  |
+| 958 | 3 | `public double costOfLivingAlone()` | What living alone costs a person a month: a home's rent, a basket and the fees (livingAlonePressure()'s figure, and the one the floor's job cover, PolicyPreview.floorJobCover(), is set against). |
+| 982 | 23 | `public double[] livingAlonePressure(FamilyModel families)` | How badly a single adult in each tier cannot afford to live alone, 0-1. |
+| 1007 | 5 | `public double feesPerHead()` | Healthcare, tuition and the fares, per person over the whole city: the living-alone pressure's figure. |
+| 1026 | 5 | `public double careAndSchoolPerHead()` | The clinic's and the schools' fees, per person: feesPerHead() without the fares. |
+| 1033 | 5 | `public double faresPerHead()` | The fares, per person over the whole city: the rest of feesPerHead(). |
+| 1040 | 4 | `public double interestPerHousehold(PayTier tier)` | What one household of the tier pays in interest on what it owes: its row's interest per household. |
+| 1046 | 4 | `public double accountFeePerHousehold(PayTier tier)` | ...and in the bank's account fee: its row's fees per household. |
+| 1059 | 10 | `public double wagePerEarner(FamilyModel families, PayTier tier)` | What one earner of the tier is paid this month: the tier's wage bill over its earners, every family shape's earners counted (0.7.27, out of statementFor(), which calls it). |
+| 1072 | 1 | `public void setPensionPerSenior(double value)` |  |
+| 1073 | 1 | `public double getPensionPerSenior()` |  |
+| 1076 | 5 | `public double shoppingPerHead()` | The weekly shop, per person, which is how retail demand is counted. |
+| 1090 | 14 | `public double[] seekerPressure(double[] households)` | How badly one of each group living outside the families cannot afford a door of their own, 0-1 - livingAlonePressure()'s arithmetic on what they live on: EI for the out of work (nothing past the twelfth month), the gr... |
+| 1111 | 47 | `public Statement statementFor(FamilyModel families, FamilyStructure shape, PayTier tier)` | What one household of this shape and tier earns, pays and keeps. |
+| 1160 | 5 | `public Statement statementFor(FamilyModel families, FamilyStructure shape, PayTier tier, AdultStage stage)` | One adult stage's households on the same per-household statement (HS3); reading it changes no books. |
+| 1166 | 1 | `public double getRowWages(int row)` |  |
+| 1167 | 1 | `public double getRowTax(int row)` |  |
+| 1168 | 1 | `public double getRowRent(int row)` |  |
+| 1169 | 1 | `public double getRowShopping(int row)` |  |
+| 1170 | 1 | `public double getRowFares(int row)` |  |
+| 1171 | 1 | `public double getRowPeople(int row)` |  |
+| 1172 | 1 | `public double getRowHouseholds(int row)` |  |
+| 1173 | 1 | `public int getRowCount()` |  |
+
+### THE MONTH'S STATEMENT, CARRIED (lines 1175-1533)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1201 | 33 | `public double[] getStatementState()` |  |
+| 1255 | 7 | `private static boolean statementShape(int length, int rows)` | True when a statement this long is one of the shapes from the fare's onward with this many rows in each row array: today's rows, or a save's from before the owner families had one (BO1). |
+| 1269 | 130 | `public boolean restoreStatement(double[] in)` | Puts a saved statement back, exactly as it was written. |
+| 1401 | 8 | `private static double[] padOlder(double[] rows)` | A row array from an older caller, padded to today's rows; anything else as it came. |
+| 1410 | 1 | `public double getRowContributions(int row)` |  |
+| 1411 | 1 | `public double getRowPensions(int row)` |  |
+| 1412 | 1 | `public double getRowHealthcare(int row)` |  |
+| 1413 | 1 | `public double getRowTuition(int row)` |  |
+| 1414 | 1 | `public double getRowInterest(int row)` |  |
+| 1415 | 1 | `public double getRowEiPremiums(int row)` |  |
+| 1417 | 1 | `public double getRowHealthPremiums(int row)` | The health premium this row's wages carried (2026-09-19). |
+| 1419 | 1 | `public double getRowBenefits(int row)` | EI for the out of work (on a tier row, the EI of those at its families' tables, HF1), the grant for the students; zero for every other row. |
+| 1421 | 4 | `public double getRowDisposable(int row)` |  |
+| 1426 | 4 | `public double getRowSpending(int row)` |  |
+| 1431 | 3 | `public double getRowSaving(int row)` |  |
+| 1436 | 4 | `public double getRowSavingRate(int row)` | Saving as a share of take-home. |
+| 1441 | 9 | `public String getRowLabel(int row)` |  |
+| 1451 | 53 | `public void reset()` |  |
+| 1506 | 26 | `public void redenominate(double scale)` | The households' income statement, in the new unit. |
 
