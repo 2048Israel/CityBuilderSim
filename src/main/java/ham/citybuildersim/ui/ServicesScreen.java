@@ -1132,12 +1132,17 @@ final class ServicesScreen {
             case PNEUMONIA  -> "general care; sulfa from 1937";
             case CHILDBIRTH -> "a doctor at the birth; sulfa, penicillin";
             case INFLUENZA  -> "nothing then: it passed";
+            case HEART      -> "less smoking; coronary care from 1962";
+            case STROKE     -> "blood-pressure drugs from the 1960s";
+            case CANCER     -> "less smoking; the Pap test from 1948";
+            case DIABETES   -> "insulin from 1922";
+            case KIDNEY     -> "blood-pressure care; dialysis";
         };
     }
 
-    /** The section: its heading, and the table of the seven causes in a card. */
+    /** The section: its heading, and the table of the causes in a card (the seven of 1900, today's five since MED2). */
     void causesOfDeathSection(VBox page) {
-        // Kept (KP2): the heading and the card each a scope; the table's seven rows always seven, so in one.
+        // Kept (KP2): the heading and the card each a scope; the table's rows are the era's causes, so in one.
         page.getChildren().add(Kept.scope("causes head",
                 () -> sectionHead("WHAT PEOPLE DIE OF", CAUSES_OF_DEATH_INFO, hint("the last twelve months"))));
         page.getChildren().add(Kept.scope("causes", () -> card(causesOfDeathTable(), causesOfDeathNotes())));
@@ -1189,7 +1194,8 @@ final class ServicesScreen {
         } else if (cause == CausesOfDeath.Cause.INFLUENZA) {
             then = String.format("%.1f%% of the people, 1918-20", CausesOfDeath.INFLUENZA_DEATHS * 100);
         } else {
-            then = String.format("1900: %,.1f", CausesOfDeath.RATE_1900[cause.ordinal()]);
+            // MED2: today's causes' 1900 rate is the model's own, each band's share of today's base at its 1900 factor.
+            then = String.format("1900: %,.1f", CausesOfDeath.ratePer100k1900(cause));
         }
         VBox name = Kept.column(0, gridCell(cause.label(), tone, Palette.SIZE_LABEL, false),
                 words(lowers(cause), Palette.SIZE_LABEL, Palette.TEXT_MUTED));
@@ -1199,13 +1205,13 @@ final class ServicesScreen {
         table.add(gridCell(then, Palette.TEXT_MUTED, Palette.SIZE_LABEL, true), 3, row);
     }
 
-    /** Under the table: the TB sick, and, when nobody died of any of them, that the diseases of 1900 are gone. */
+    /** Under the table: the TB sick while TB kills above today's level, and, once none of 1900's does, that they are down. */
     VBox causesOfDeathNotes() {
         CausesOfDeath causes = ui.game.getCausesOfDeath();
         double tb = causes.getTbSick();
         VBox notes = Kept.column(4);
-        // UX9: the TB sick are a figure of TB's, so they show while TB belongs to the era.
-        if (causes.belonging(ui.game.getMonth()).contains(CausesOfDeath.Cause.TB)) {
+        // UX9: the TB sick are a figure of TB's 1900 excess (MED2: today's TB has none), so they show while it can kill or any are sick.
+        if (tbSickShown()) {
             notes.getChildren().add(Kept.scope("tb", () -> words("Sick of TB a year or more: " + people(tb)
                     + (Math.round(tb) == 1 ? " person." : " people."), Palette.SIZE_LABEL, Palette.TEXT_LABEL)));
         }
@@ -1216,14 +1222,15 @@ final class ServicesScreen {
         return notes;
     }
 
-    /**
-     * Whether the diseases of 1900 are gone: nobody died of any in the last
-     * twelve months, and history has taken each of them to nought (it does by
-     * 1980; the influenza is a set of months, not a path). So a quiet year
-     * before 1980 (or a city in its first month) never says the diseases are gone.
-     */
+    /** Whether the diseases of 1900 are down to today's level, as the model says (CausesOfDeath.diseasesOf1900Down). */
     boolean diseasesGone() {
-        return ui.game.getCausesOfDeath().belonging(ui.game.getMonth()).isEmpty();
+        return ui.game.getCausesOfDeath().diseasesOf1900Down(ui.game.getMonth());
+    }
+
+    /** Whether the TB sick show: while TB's 1900 excess can kill, or a person is sick of it (MED2). */
+    boolean tbSickShown() {
+        CausesOfDeath causes = ui.game.getCausesOfDeath();
+        return CausesOfDeath.killsAboveToday(CausesOfDeath.Cause.TB, ui.game.getMonth()) || Math.round(causes.getTbSick()) >= 1;
     }
 
     /** The births of the last twelve months, from the history's series; 0 when none are kept. */
@@ -2224,12 +2231,11 @@ final class ServicesScreen {
 
     /**
      * What people die of, in the panel (UX9): the causes with a death in the last twelve months and their counts, the
-     * largest first, and what the table is; the table itself is Wide's. With no cause of the era left, one line says so.
+     * largest first, and what the table is; the table itself is Wide's. The era is never empty: today's causes always belong (MED2).
      */
     VBox causesOfDeathLine() {
         CausesOfDeath causes = ui.game.getCausesOfDeath();
         List<CausesOfDeath.Cause> era = causes.belonging(ui.game.getMonth());
-        if (era.isEmpty()) return PanelPieces.nothing(DISEASES_GONE);
         StringBuilder said = new StringBuilder();
         for (CausesOfDeath.Cause c : causes.killers()) {
             if (said.length() > 0) said.append(" · ");
@@ -2237,7 +2243,7 @@ final class ServicesScreen {
         }
         String line = said.length() == 0 ? "Nobody died of them in the last twelve months." : said.toString();
         String table = era.size() + (era.size() == 1 ? " cause" : " causes") + " in a table of " + CAUSES_WIDTHS.length + " columns"
-                + (era.contains(CausesOfDeath.Cause.TB) ? " · sick of TB a year or more: " + people(causes.getTbSick()) : "");
+                + (tbSickShown() ? " · sick of TB a year or more: " + people(causes.getTbSick()) : "");
         return card(PanelPieces.openWide(ui, line, table));
     }
 
@@ -2271,8 +2277,18 @@ final class ServicesScreen {
     /** What a ground with no plot free says under its figure and beside its ring. */
     static final String GROUND_FULL_WORDS = "every plot is taken";
 
-    /** What the wide page says where the diseases of 1900 are gone, and the panel's one line. */
-    static final String DISEASES_GONE = "The diseases of 1900 are gone; people die of age, illness and violence.";
+    /** What the wide page says where the diseases of 1900 are down to today's level, and which of them still kill (MED2). */
+    static final String DISEASES_GONE = diseasesDownWords();
+
+    /* the words of DISEASES_GONE from the model: the causes of 1900 that today's base still names */
+    private static String diseasesDownWords() {
+        List<String> still = new ArrayList<>();
+        for (CausesOfDeath.Cause c : CausesOfDeath.of1900StillKilling()) still.add(c.label());
+        if (still.isEmpty()) return "The diseases of 1900 are gone.";
+        int n = still.size();
+        String list = n == 1 ? still.get(0) : String.join(", ", still.subList(0, n - 1)) + " and " + still.get(n - 1);
+        return "The diseases of 1900 are down to today's level; of them, " + list + (n == 1 ? " still kills." : " still kill.");
+    }
 
     /** The columns of the causes' table: its widths. */
     private static final double[] CAUSES_WIDTHS = {300, 64, 150, 215};

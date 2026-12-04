@@ -2475,8 +2475,16 @@ public class SaveFileCheck {
             same("...the dead of " + cause.label() + " last month", bookBack.getLastDeaths(cause), bookKept.getLastDeaths(cause));
             same("...and in the last twelve months", bookBack.getYearDeaths(cause), bookKept.getYearDeaths(cause));
             same("...and since the city began", bookBack.getTotalDeaths(cause), bookKept.getTotalDeaths(cause));
+            // MED2: the base's dead it named, band by band, and the fourth risk's excess
+            same("...of whom the fourth risk's excess", bookBack.getLastExcessDeaths(cause), bookKept.getLastExcessDeaths(cause));
+            for (AgeBand b : AgeBand.values()) same("...and the " + b.getLabel().toLowerCase() + " of the base it named", bookBack.getLastNamed(cause, b), bookKept.getLastNamed(cause, b));
+        }
+        for (AgeBand b : AgeBand.values()) {
+            same("the " + b.getLabel().toLowerCase() + " of the base dead of the rest (MED2)", bookBack.getLastRest(b), bookKept.getLastRest(b));
+            same("...and the base itself", bookBack.getLastBase(b), bookKept.getLastBase(b));
         }
         assertTrue("fixture: the causes' book holds the month's dead", bookKept.getLastDeaths() > 0);
+        assertTrue("fixture: ...and named some of the base's (MED2)", bookKept.getLastNamed(CausesOfDeath.Cause.HEART, AgeBand.ADULT) > 0);
         same("...the people sick of TB", bookBack.getTbSick(), bookKept.getTbSick());
         same("the people off sick with the influenza", back.getHealth().getInfluenzaRate(), full.getHealth().getInfluenzaRate());
         double causes = died.getLastDeathsOfAge() + died.getLastKilled() + died.getLastAgedOut()
@@ -5409,6 +5417,9 @@ public class SaveFileCheck {
                 old.getLoadFailure() == null && old.getMonth() == live.getMonth() && old.getHouseholdBalance().getLastParkingBilled() == 0);
     }
 
+    /** The most months FRW1's village plays on past its four billings for one whose rent halves carry subtraction dust (MED2: m23 carried none on its path). */
+    static final int FRW1_DUST_MONTHS = 12;
+
     /**
      * FRW1: the independently accumulated rent weights need not subtract exactly.
      * Since RES3, a native played city uses the typed match, and both loaders
@@ -5439,6 +5450,12 @@ public class SaveFileCheck {
         FamilyModel families = live.getFamilies();
         // The probe village ends at m19; four fixed native billings cause the observed m23 one-ulp carry.
         quietly(() -> live.simulateMonths(4));
+        // THE DUST IS PLAYED FOR, NOT ASSUMED AT A MONTH (MED2, 2026-12-04): which billing carries the last bit is the path's. On MED2's
+        // m23 the halves subtracted exactly (969.50696873990550 - 47.583310718874124 = 921.92365802103130, the family half to the bit),
+        // where main's m23 and MED2's own m21 before it each carried an ulp. So the village plays on, a month at a time, until one does.
+        for (int more = 0; more < FRW1_DUST_MONTHS
+                && Double.compare(families.rentWeight() - families.studioRentWeight(), families.familyRentWeight()) == 0; more++)
+            quietly(() -> live.simulateMonths(1));
         double total = families.rentWeight(), studio = families.studioRentWeight(), family = families.familyRentWeight();
         System.out.printf("   FRW1 m%d: total %.17g [%016x], studio %.17g [%016x], family %.17g [%016x], total-studio %.17g [%016x]%n",
                 live.getMonth(), total, Double.doubleToRawLongBits(total), studio, Double.doubleToRawLongBits(studio),

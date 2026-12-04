@@ -377,6 +377,36 @@ Historical mortality and hospital stays (Statistics Canada)
           are the game's calculations, not Statistics Canada's estimates of those missing observations.
   Source: https://www150.statcan.gc.ca/n1/pub/11-516-x/sectionb/4147437-eng.htm (read 2026-12-02).
 
+Today's causes of death and their history (Statistics Canada)
+  Credit: Adapted from Statistics Canada, Tables 13-10-0394-01 (leading causes of death, by age group, 2024),
+          13-10-0392-01 (deaths and age-specific mortality rates by selected grouped causes, 2000-2024),
+          13-10-0933-01 (leading causes of death, 2021 age standard, 2000-2024) and 13-10-0800-01
+          (selected grouped causes, 2011 age standard, 2000-2023); "Changes in causes of death, 1950 to 2012"
+          (11-630-X); D. Nagnur, Longevity and Historical Life Tables 1921-1981 (Abridged): Canada and the
+          Provinces (89-506), 1986, Appendix D.
+          This does not constitute an endorsement by Statistics Canada of this product.
+  Licence: Statistics Canada Open Licence, https://www.statcan.gc.ca/en/terms-conditions/open-licence
+  Changed: CausesOfDeath names heart disease, stroke, cancer, diabetes, kidney failure and today's pneumonia,
+          TB and children's diarrhoea as shares of each age band's deaths at Canada's 2024 rates; adult rates
+          are the game's averages over its 18-70 band. The history factors chain the published ratios onto
+          each other and onto the US shapes below, interpolated between years; the elders' share of heart
+          disease's and stroke's fall is fitted by the game to the 1921, 1951 and 1981 life tables.
+  Sources: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1310039401
+          https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1310039201
+          https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1310093301
+          https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1310080001
+          https://www150.statcan.gc.ca/n1/pub/11-630-x/11-630-x2016003-eng.htm
+          https://publications.gc.ca/collections/collection_2016/statcan/CS89-506-1986.pdf (read 2026-12-02).
+
+Historical causes of death in the United States (National Center for Health Statistics)
+  Credit: Source: NCHS, Mortality Trends 1900-2018, age-adjusted death rates for selected major causes
+          (data.cdc.gov 6rkc-nb2q); HIST290, deaths and death rates by cause, 1900-1939.
+  Licence: US government work, public domain (https://www.usa.gov/government-works).
+  Changed: CausesOfDeath takes the shape of heart disease's, stroke's, cancer's and diabetes's rates before
+          1950 (before 2000 for stroke) from these series, chained onto Canada's; no endorsement is implied.
+  Sources: https://data.cdc.gov/d/6rkc-nb2q
+          https://www.cdc.gov/nchs/data/dvs/hist290_0039.pdf (read 2026-12-02).
+
 Euro reference rates (European Central Bank)
   Credit: Source: ECB, euro foreign exchange reference rates, 1999-2026.
   Terms: https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html

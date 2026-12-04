@@ -1,4 +1,4 @@
-# RateRuleCheck.java - 1,371 lines · 53 methods · 39 constants · harnesses
+# RateRuleCheck.java - 1,375 lines · 53 methods · 39 constants · harnesses
 
 `ham/citybuildersim/RateRuleCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
@@ -77,8 +77,8 @@
 | 564 | 3. every strictness |
 | 606 | 4. the hand-over, the first rate, the game |
 | 964 | 5. the save |
-| 1182 | 6. the lean on the rule's path (ASH2-H) |
-| 1359 | 7. the money audit |
+| 1186 | 6. the lean on the rule's path (ASH2-H) |
+| 1363 | 7. the money audit |
 
 ## Constants
 
@@ -119,10 +119,10 @@
 | 726 | `RateRuleCheck.STRUCK_NOW` | `STEADY +.03` | The struck figures the path's part strikes: inflation over the target, so the rule's path moves, expected to settle on it. |
 | 812 | `RateRuleCheck.MEAL_RISE` | `1.004, SHELF_RISE = 1.003, FLAT_RENT = 100, FLAT_LUXURY = 50, MEAL_BASE = 20,...` | Fixture: rent and luxury held flat, meals dearer a month, groceries from the month after the basing at their own rise. |
 | 813 | `RateRuleCheck.RENT_SPEND` | `3000, LUXURY_SPEND = 400, MEAL_SPEND = 800, SHELF_SPEND = 1500` |  |
-| 1185 | `RateRuleCheck.LEAN_PACE` | `.06` | Fixture: the pace of the sustained miss: a year's prices up this much while the bare rules hold STEADY, four points over. |
-| 1188 | `RateRuleCheck.LEAN_SHARE` | `.1` | The most of the trust main's measure takes from the smoothed rule's dial that the measure on the rule's path may take: a tenth. |
-| 1191 | `RateRuleCheck.LEAN_MONTHS` | `12` | Months the town is played with the rule closing from the neutral rate on a target under its inflation. |
-| 1194 | `RateRuleCheck.LEAN_YEAR` | `12` | Fixture: the months of the stricter rules' miss from neutral: a year. |
+| 1189 | `RateRuleCheck.LEAN_PACE` | `.06` | Fixture: the pace of the sustained miss: a year's prices up this much while the bare rules hold STEADY, four points over. |
+| 1192 | `RateRuleCheck.LEAN_SHARE` | `.1` | The most of the trust main's measure takes from the smoothed rule's dial that the measure on the rule's path may take: a tenth. |
+| 1195 | `RateRuleCheck.LEAN_MONTHS` | `12` | Months the town is played with the rule closing from the neutral rate on a target under its inflation. |
+| 1198 | `RateRuleCheck.LEAN_YEAR` | `12` | Fixture: the months of the stricter rules' miss from neutral: a year. |
 
 ## Fields (state)
 
@@ -150,7 +150,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 79 | 1293 | **type** `public class RateRuleCheck` | The rate rule smooths through the world's shadow and steps, and reads the core: less food, energy and the city's own fees (ASH2). |
+| 79 | 1297 | **type** `public class RateRuleCheck` | The rate rule smooths through the world's shadow and steps, and reads the core: less food, energy and the city's own fees (ASH2). |
 | 85 | 1 | `static void check(String label, boolean ok)` |  |
 | 87 | 6 | `static void check(String label, boolean ok, String detail)` |  |
 | 95 | 3 | `static void near(String label, double actual, double expected, double tol)` | A figure against the harness's own, to an absolute tolerance. |
@@ -226,7 +226,7 @@
 | 820 | 47 | `static void theCoreAcrossAJoinAndARebase()` | A basket based without groceries (rent, a luxury and meals bought) with every core price held flat: the groceries come a month after the basing, join the basket a year later (PriceIndex.WEIGHT_MONTHS), and the basket ... |
 | 869 | 94 | `static void theTownPlayed()` | The town the sections 4 and 5 play: stood up as CentralBankCheck's towns are, on a scratch folder, and played to a year of prices. |
 
-### 5. the save (lines 964-1181)
+### 5. the save (lines 964-1185)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -236,20 +236,20 @@
 | 1049 | 7 | `static Game savedAndLoaded(String label) throws Exception` | The town saved to the slot as it stands and loaded on a fresh game on the same files. |
 | 1063 | 28 | `static void theHandChangedAndSaved() throws Exception` | REV-ASH2's second look: who holds the dial, changed in the town with no month and no strike between, and across a save and reload. |
 | 1093 | 8 | `static GameFiles copiedTo(String label) throws java.io.IOException` | The slot's files copied to another scratch folder, so a case can rewrite them without touching the save. |
-| 1103 | 48 | `static void anOldSave() throws Exception` | A save from before ASH2: no shadow, the price index's array without the core's tail. |
-| 1153 | 28 | `static void theBareIndexSaved()` | A bare index restored from its array, whole and less CORE_TAIL. |
+| 1103 | 52 | `static void anOldSave() throws Exception` | A save from before ASH2: no shadow, the price index's array without the core's tail. |
+| 1157 | 28 | `static void theBareIndexSaved()` | A bare index restored from its array, whole and less CORE_TAIL. |
 
-### 6. the lean on the rule's path (ASH2-H) (lines 1182-1358)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1197 | 6 | `static double leanOf(double smoothed, double target, double policy, double neutral, double rule)` | The lean as Expectations.takeMonth() strikes it, written out: how far from neutral toward `rule` the rate stands when the advice fights the miss. |
-| 1205 | 5 | `static Bare missing(DebtManager.Strictness s)` | A bare index on the LEAN_PACE path with the rule taking the dial from the neutral rate at its first rate, the city letting it hold the dial once there is a year of prices (as Game's rule source does). |
-| 1211 | 147 | `static void sectionSix()` |  |
-
-### 7. the money audit (lines 1359-1371)
+### 6. the lean on the rule's path (ASH2-H) (lines 1186-1362)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1361 | 10 | `static void sectionSeven()` |  |
+| 1201 | 6 | `static double leanOf(double smoothed, double target, double policy, double neutral, double rule)` | The lean as Expectations.takeMonth() strikes it, written out: how far from neutral toward `rule` the rate stands when the advice fights the miss. |
+| 1209 | 5 | `static Bare missing(DebtManager.Strictness s)` | A bare index on the LEAN_PACE path with the rule taking the dial from the neutral rate at its first rate, the city letting it hold the dial once there is a year of prices (as Game's rule source does). |
+| 1215 | 147 | `static void sectionSix()` |  |
+
+### 7. the money audit (lines 1363-1375)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1365 | 10 | `static void sectionSeven()` |  |
 

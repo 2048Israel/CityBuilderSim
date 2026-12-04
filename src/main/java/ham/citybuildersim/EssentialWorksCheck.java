@@ -104,15 +104,19 @@ public final class EssentialWorksCheck {
 
     /** These cases isolate another essential order; physical wires cover even its longest forecast. */
     static void serveGrid(Game g) {
+        serveGrid(g, BuildAdvice.opening(g, BuildAdvice.LIFE_MONTHS, g.getAutoBuilder().getSlack()), "the isolated order's entire forecast");
+    }
+
+    /** ...the wires standing for the grid's forecast at `at`, and the builders kept: `forecast` names that date in the fixture's line. */
+    static void serveGrid(Game g, BuildAdvice.Ahead at, String forecast) {
         BuildAdvice.Measure grid = BuildAdvice.Measure.of(BuildAdvice.Kind.GRID);
-        BuildAdvice.Ahead at = BuildAdvice.opening(g, BuildAdvice.LIFE_MONTHS, g.getAutoBuilder().getSlack());
         double site = Math.max(1, g.getBuildingOutputAtEveryPost());
         SubstationCheck.wiresFor(g, BuildAdvice.supplyDemand(g, grid, Map.of(), at)[1]);
         // Wires need repairs as well as posts. Preserve the builders this isolated ordering case already had.
         BuildingManager b = g.getBuildingManager();
         for (int n = 0; n < 64 && g.getBuildingOutputAtEveryPost() < site; n++)
             b.addStack(b.getTemplateByName("Construction Depot"), 1, true);
-        check("fixture: standing substations carry the isolated order's entire forecast",
+        check("fixture: standing substations carry " + forecast,
                 BuildAdvice.maintained(g, grid, Map.of(), at));
         check("fixture: the wired town retains its construction output after the substations' repairs",
                 g.getBuildingOutputAtEveryPost() >= site);
@@ -869,6 +873,21 @@ public final class EssentialWorksCheck {
         var all = CityNeeds.measure(g, CityNeeds.PLAIN);
         BuildAdvice.Suggestion card = BuildAdvice.suggest(g, all).stream()
                 .filter(s -> s.measure().equals(power)).findFirst().orElse(null);
+        // THE WIRES STAND FOR THE CARD'S OWN DATE (MED2, 2026-12-04). serveGrid() stands the wires for the grid's forecast at LIFE_MONTHS;
+        // the plant the card offers opens past it, and the population trend raises the forecast between the two. On MED2's town the
+        // trend's growth was 1.088 at month 240 and 1.204 at the card's date, 555: 613,777 kW asked of the 600,000 the wires stood for.
+        // The wires' law (AutoBuilder, THE WIRES WITH THE POWER, PW9-G) then put three Distribution Substations on the crews before the
+        // plant, and the plan the pass valued was the card's behind them: order $258M against the card's $255M, opening at 600.3 months
+        // against 546.4. This section isolates the power order, so the wires stand for the card's own date and the card is read again;
+        // a plant its wires bind is PowerWiresCheck's. More wires keep the builders (serveGrid()'s depots), so the card opens no later.
+        BuildAdvice.Measure wires = BuildAdvice.Measure.of(BuildAdvice.Kind.GRID);
+        if (card != null) {
+            serveGrid(g, card.ahead(), "the power card's own date");
+            all = CityNeeds.measure(g, CityNeeds.PLAIN);
+            card = BuildAdvice.suggest(g, all).stream().filter(s -> s.measure().equals(power)).findFirst().orElse(null);
+        }
+        check("fixture: the wires stand for the power card's date, read again (" + (card == null ? "no card" : Math.round(card.ahead().months()) + " months")
+                        + "), so its plant takes none with it", card != null && BuildAdvice.maintained(g, wires, Map.of(), card.ahead()));
         check("fixture: the power card leads the automatic remit and its full order is fundable",
                 card != null && AutoBuilder.remit(g, all).get(0).equals(power)
                         && g.quoteBuild(card.template(), card.count()).total < AutoBuilder.spendable(g)
@@ -1318,8 +1337,34 @@ public final class EssentialWorksCheck {
         g.getLandManager().setOwnedSqFt(g.getLandManager().getAllocatedSqFt() + LandManager.SQ_FT_PER_KM2 * 1_000);
         quietly(() -> g.buildStack(bm.getTemplateByName("Construction Depot"), PENDING_DEPOTS, true));
         BuildAdvice.Measure power = BuildAdvice.Measure.of(BuildAdvice.Kind.POWER);
+        // POWER ALONE IS SHORT (MED2, 2026-12-04). The town this section opens on had Streets 19% served and the Power grid 6% at its
+        // month 40 on MED2's path, both ranked ahead of power, so the pass ordered 10 Gravel Roads and 59 Distribution Substations before
+        // the plants; their work took the builders ahead of the diesels (the first opening from 3 months to 12), and the planner, reading
+        // the diesels late, ordered 54 Small Steam Stations. Main's pass at that month ordered the oil plant alone. The other essentials
+        // stand served before the draw is raised (serveOtherEssentials() updates the services, which reads the draw afresh), the wires
+        // stand for the raised draw, and the depots make up the repairs of what was stood, as serveGrid() does. The streets stand as
+        // Paved Roads, whose repairs are flat (BuildingsTemplate.repairsPerYearAt()), so the depots see all of them now: as Gravel Roads,
+        // the first the essentials' helper finds, their repairs rose with the traffic to 1,719 points at the last pass against 1,277.
+        double siteBefore = Math.max(1, g.getBuildingOutputAtEveryPost());
+        BuildAdvice.Measure streets = BuildAdvice.Measure.of(BuildAdvice.Kind.ROADS);
+        BuildingsTemplate paved = bm.getTemplateByName("Paved Road");
+        long pavedRoads = BuildAdvice.maintained(g, streets, Map.of(), BuildAdvice.NOW) ? 0
+                : BuildAdvice.count(g, streets, Map.of(), Map.of(paved, 1L), BuildAdvice.NOW, BuildAdvice.MOST, true)[0];
+        if (pavedRoads > 0) quietly(() -> g.buildStack(paved, pavedRoads, true));
+        boolean othersServed = serveOtherEssentials(g, power);
         UtilitiesHandler utilities = g.getServicesManager().getUtilitiesHandler();
         utilities.setWattsConsumption(utilities.getProduction() * 1.2);
+        BuildAdvice.Measure gridNow = BuildAdvice.Measure.of(BuildAdvice.Kind.GRID);
+        if (!BuildAdvice.maintained(g, gridNow, Map.of(), BuildAdvice.NOW))
+            SubstationCheck.wiresFor(g, BuildAdvice.supplyDemand(g, gridNow, Map.of(), BuildAdvice.NOW)[1]);
+        for (int n = 0; n < 64 && g.getBuildingOutputAtEveryPost() < siteBefore; n++)
+            bm.addStack(bm.getTemplateByName("Construction Depot"), 1, true);
+        check("fixture: every essential service but Power has its operating capacity at the raised draw, so the pass's work is power's alone",
+                othersServed && AutoBuilder.remit(g, CityNeeds.measure(g, CityNeeds.PLAIN)).stream()
+                        .filter(m -> !m.equals(power) && AutoBuilder.essential(m))
+                        .allMatch(m -> BuildAdvice.maintained(g, m, Map.of(), BuildAdvice.NOW)));
+        check("fixture: ...and the town keeps its construction output after the repairs of what was stood",
+                g.getBuildingOutputAtEveryPost() >= siteBefore);
         check("fixture: the wires' law is held off for this section (AutoBuilder.wiresOffForTest, main())", AutoBuilder.wiresOffForTest);
         // ...Diesel Stations pending twice what covers it (PW1 queued a hundred Wind Farms' firm kW): the advice's own count for this
         // shortage at the builder's slack (BuildAdvice.count()), twice over, so the pending site covers each candidate's later
@@ -1429,7 +1474,8 @@ public final class EssentialWorksCheck {
         loaded.autoBuildProbeForTest = null;
         check("fixture: later priority work kept operating power short throughout the original deadline", stayedShort[0]);
         check(String.format("fixture: the %d depots' builders make %d points a month at the last pass against the repairs' %.0f, a site output of %d",
-                        PENDING_DEPOTS, g.getConstructionOutputAtEveryPost(), g.getMaintenancePoints(), g.getBuildingOutputAtEveryPost()),
+                        bm.getQuantity(bm.getTemplateByName("Construction Depot").getId()), g.getConstructionOutputAtEveryPost(), g.getMaintenancePoints(),
+                        g.getBuildingOutputAtEveryPost()),
                 g.getConstructionOutputAtEveryPost() > g.getMaintenancePoints() && g.getBuildingOutputAtEveryPost() > 0);
         check("fixture: the later priority work finished nothing, so the repairs left the builders a site output at the last pass",
                 bm.getStack(later).getQuantity() == 0 && bm.getStack(later).getUnderConstruction() == 1
