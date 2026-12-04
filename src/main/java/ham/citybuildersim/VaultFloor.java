@@ -10,8 +10,9 @@ package ham.citybuildersim;
  * month's order may take from the treasury, so the floor is reached over months, never in one draining buy.
  *
  * The rule is buy(), struck each month beside step 57 of docs/month-order.md (Game.buyToTheFloor(), after
- * Game.settleTheEdge() has paid for the band's or the peg's dollars) through Game.buyForeignCurrency(), the path
- * the exchange's Buy takes; the dock's "this month it would buy" is Game.vaultFloorWouldBuy(), the same rule on
+ * Game.settleTheEdge() has paid for the band's or the peg's dollars) through Game.payForReserves(), the money path
+ * the exchange's Buy takes without Buy's decision line (the order is the decision, logged when set); the dock's "this
+ * month it would buy" is Game.vaultFloorWouldBuy(), the same rule on
  * today's figures. Off by default, a new city's and an older save's (a save with no "vaultFloor" key), so the
  * month runs as it did before UX22.
  */
@@ -79,6 +80,16 @@ public final class VaultFloor {
     /** What the step bought. */
     void noteBought(double local) {
         if (local > 0) { boughtThisMonth += local; boughtLife += local; }
+    }
+
+    /**
+     * A currency reform (Game.reformCurrency()): what it bought is local money, so it is in the new money as everything else
+     * is; the months and the share are not money. WHY (REV-UX22 1): left out, the dock's "Bought since the city began" added
+     * the old money to the new after a reform.
+     */
+    void redenominate(double scale) {
+        boughtThisMonth *= scale;
+        boughtLife *= scale;
     }
 
     /** The order and its two figures, for DataSave: {months, share, bought this month, bought since the city began}. */

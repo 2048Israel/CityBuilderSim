@@ -5047,6 +5047,9 @@ public class Game {
         return home + abroad;
     }
 
+    /** capitaliseBank() for a harness (KeptCheck's panel paper, UX22, REV-UX22 3): the bank's new shares offered as the model offers them, the households first and the world for the rest. */
+    double capitaliseBankForTest(double wanted) { return capitaliseBank(wanted); }
+
     /**
      * What the bank's profit is taxed at: a Commercial Bank is a commercial
      * building, so retail's rate. One place, because the tax charged at the
@@ -6337,16 +6340,29 @@ public class Game {
      * one-argument purchase does. The logs name the money.
      */
     public double buyForeignCurrency(double amount, String code) {
-        double spend = Math.max(0, Math.min(amount, cash));
+        double spend = payForReserves(amount, code);
         if (spend <= 0) return 0;
-        treasuryPays(TreasuryLine.RESERVE_PURCHASES, spend);
-        treasuryJournal.record("Bought reserves", -spend);
-        foreign.buyReserves(spend, code);
         int k = ForeignAccounts.moneyIndex(code);
         String what = k < 0 ? null : ForeignAccounts.MONEY_PLURAL[k];
         decisions.record(DecisionLog.CURRENCY, what != null ? "Bought " + what + " for " + decisions.amount(spend)
                 : "Bought reserves for " + decisions.amount(spend) + foreign.getReserveMix().inWords);
         GameLog.note(String.format("The city bought %s of %s.", cityK("%,.0fk", spend), what != null ? what : "foreign currency"));
+        return spend;
+    }
+
+    /**
+     * The purchase itself, without the player's logs: the treasury pays what it can (its reserve purchases), the journal
+     * records it, and the vault takes it by the mix or into the named money. The exchange's Buy writes its decision on top
+     * (buyForeignCurrency()); the floor under the vault's standing order does not (buyToTheFloor(), REV-UX22 5).
+     *
+     * @return what was bought, which is nothing the treasury cannot pay for
+     */
+    private double payForReserves(double amount, String code) {
+        double spend = Math.max(0, Math.min(amount, cash));
+        if (spend <= 0) return 0;
+        treasuryPays(TreasuryLine.RESERVE_PURCHASES, spend);
+        treasuryJournal.record("Bought reserves", -spend);
+        foreign.buyReserves(spend, code);
         return spend;
     }
 
@@ -17848,8 +17864,9 @@ public class Game {
     /* ===== THE FLOOR UNDER THE VAULT (UX22, docs/queue/UX22.md; mockup 15) =====
        A standing order to keep N months of imports in reserves (VaultFloor): each month, beside step 57, after
        settleTheEdge(), the treasury buys what the vault lacks of the floor, held to a share of its cash, through
-       buyForeignCurrency() - the exchange's Buy, on TreasuryLine.RESERVE_PURCHASES, the journal and the audit's
-       "- treasury BoughtReserves". Off by default and in an older save, when the step does nothing. */
+       payForReserves() - the money path of the exchange's Buy, on TreasuryLine.RESERVE_PURCHASES, the journal and the audit's
+       "- treasury BoughtReserves", without Buy's decision line (REV-UX22 5). Off by default and in an older save, when the
+       step does nothing. */
 
     private VaultFloor vaultFloor = new VaultFloor();
     /** The floor's order and its figures. */
@@ -17873,12 +17890,21 @@ public class Game {
         }
     }
 
-    /** The step: what the floor lacks, bought through the exchange's own path; nothing with the order off. Package-private for VaultMoneysCheck, which strikes it on a known city between months. */
+    /**
+     * The step: what the floor lacks, bought through the exchange's own purchase (payForReserves(), the money path of Buy);
+     * nothing with the order off. Package-private for VaultMoneysCheck, which strikes it on a known city between months.
+     * WHY (REV-UX22 5): through buyForeignCurrency() each month's buy wrote "Bought reserves for..." into the player's decision
+     * log, which a standing order should not fill: the order is the decision, recorded once when it is set (setVaultFloor()),
+     * and its month's purchase is one line of the game's log.
+     */
     void buyToTheFloor() {
         vaultFloor.startMonth();
         if (!vaultFloor.isOn()) return;
         double want = vaultFloorWouldBuy();
-        if (want > 0) vaultFloor.noteBought(buyForeignCurrency(want));
+        if (want <= 0) return;
+        double bought = payForReserves(want, null);
+        vaultFloor.noteBought(bought);
+        if (bought > 0) GameLog.note(String.format("The floor under the vault bought %s of foreign currency.", cityK("%,.0fk", bought)));
     }
 
     /** The readings the bond market is attached to, for a harness (CurveCheck, CD1). */
@@ -24679,6 +24705,8 @@ public class Game {
         bondMarket.redenominate(scale);
         // ...and the city's fund (0.7.14): its cash, its record and its orders.
         fund.redenominate(scale);
+        // ...and what the floor under the vault bought, this month and since the city began (UX22, REV-UX22 1).
+        vaultFloor.redenominate(scale);
         // ...and the strategic reserve's book and its month's trades (0.7.85).
         reserve.redenominate(scale);
         oldMetal.scale(scale);

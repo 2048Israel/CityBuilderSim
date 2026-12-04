@@ -6019,6 +6019,9 @@ public class SaveFileCheck {
             if (market == null || record == null || snap == null) return;
             assertTrue("fixture: the city traded with the world's nations this month or this year (so the round trip has something to carry): " + snap.monthTotal(),
                     snap.monthTotal() > 0 || !snap.yearCells().isEmpty() || !record.history().get(0).cells().isEmpty());
+            // UX22 (REV-UX22 2): the month's (good, nation) cells are the record's third saved list, This month's rows on Trade's Partners.
+            assertTrue("fixture: the month's cells by good and nation are on file, so the round trip carries them (" + snap.monthCells().size() + ")",
+                    !snap.monthCells().isEmpty());
             // FS17: ...and the trade it carries is the one the order caused: the materials bought past the yard, by nation, in the year that turned.
             boolean materialsFromTheWorld = false;
             for (PartnerTrade.Cell cell : record.history().get(0).cells()) materialsFromTheWorld |= cell.good() == Good.MATERIALS && cell.unitsIn() > 0;
@@ -6192,9 +6195,10 @@ public class SaveFileCheck {
             assertEquals("...the trade by partner, the month and the year to date, as it was", gson.toJson(backRecord.toState()), gson.toJson(record.toState()));
             assertEquals("...the finished years in the history", gson.toJson(backRecord.history()), gson.toJson(record.history()));
             PartnerTrade.Snapshot backSnap = loaded.getPartnerTrade();
-            assertTrue("...so the map's feed is last month's trade at once: its month, its lanes and its year to date",
+            assertTrue("...so the map's feed is last month's trade at once: its month, its lanes, its month's cells and its year to date",
                     backSnap != null && backSnap.month() == snap.month() && java.util.Arrays.equals(backSnap.exportsByNation(), snap.exportsByNation())
                             && java.util.Arrays.equals(backSnap.importsByNation(), snap.importsByNation()) && backSnap.yearCells().equals(snap.yearCells())
+                            && backSnap.monthCells().equals(snap.monthCells())
                             && Double.compare(backSnap.standInLat(), snap.standInLat()) == 0 && Double.compare(backSnap.standInLon(), snap.standInLon()) == 0
                             && java.util.Objects.equals(backSnap.nameOf(1), snap.nameOf(1)));
             boolean sameBand = true;

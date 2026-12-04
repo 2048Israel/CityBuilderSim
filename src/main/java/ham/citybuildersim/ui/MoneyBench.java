@@ -35,8 +35,21 @@ public final class MoneyBench {
     /** Words may lie over others by this much before it is a fault (px): a line's own leading, which holds no ink. */
     private static final double OVER_WIDE = 2, OVER_TALL = 4;
 
-    /** A node may stand this far past the page's side (px): a layout's rounding. */
-    private static final double EDGE = 1;
+    /** Ink (a stroke, a fill, a canvas) may stand this far past the page's or the dock's side (px): none (REV-UX22 4; it was 1, a layout's rounding). */
+    static final double EDGE = 0;
+
+    /**
+     * Words stand at least this far inside the page's or the dock's side (px). WHY (REV-UX22 4, Jerus 12-04: "some words are right
+     * on the edge, and sometimes outside, which is unprofessional"): at EDGE's old pixel a word flush to the side, or one pixel past
+     * it, passed; a few pixels in is the least a page's margin gives.
+     */
+    static final double INSET = 3;
+
+    /** Neighbouring columns' words stand at least this far apart (px), their ink measured (REV-UX22 4): touching, or half a pixel over, passed before. */
+    static final double COLUMN_GAP = 6;
+
+    /** A door's card may land this far above the view's top and still be in view (px): a layout's rounding of a scroll, not ink. */
+    private static final double LANDING = 1;
 
     /** The dials' cards, by the key a door names. */
     public static final String RATE = CentralDials.RATE, TARGET = CentralDials.TARGET, STRICT = CentralDials.STRICT, HOLDINGS = CentralDials.HOLDINGS,
@@ -202,7 +215,7 @@ public final class MoneyBench {
     private static boolean inView(Node card, ScrollPane sp) {
         if (card == null || sp == null || card.getScene() == null) return false;
         Bounds c = card.localToScene(card.getLayoutBounds()), v = sp.localToScene(sp.getLayoutBounds());
-        return c.getMinY() >= v.getMinY() - EDGE && c.getMinY() < v.getMaxY();
+        return c.getMinY() >= v.getMinY() - LANDING && c.getMinY() < v.getMaxY();
     }
 
     /** The nodes that write these words on the page, in order. */
@@ -301,8 +314,9 @@ public final class MoneyBench {
                 boolean ink = n instanceof Text || n instanceof Shape s && (s.getFill() != null || s.getStroke() != null) || n instanceof javafx.scene.canvas.Canvas;
                 if (!ink || clipped(n)) return;
                 Bounds b = n.localToScene(n.getLayoutBounds());
-                if (b.getWidth() > 0 && (b.getMaxX() > right + EDGE || b.getMinX() < left - EDGE)) {
-                    out.add("past the page by " + Math.round(Math.max(b.getMaxX() - right, left - b.getMinX())) + ": " + name(n));
+                if (b.getWidth() > 0 && pastSide(n, b, left, right)) {
+                    double margin = Math.min(right - b.getMaxX(), b.getMinX() - left);
+                    out.add((n instanceof Text ? "words " + Math.round(margin) + " px in from the page's side (at least " + Math.round(INSET) + "): " : "past the page by " + Math.round(-margin) + ": ") + name(n));
                 }
             });
             every(root, n -> {
@@ -630,7 +644,7 @@ public final class MoneyBench {
             boolean ink = n instanceof Text || n instanceof Shape s && (s.getFill() != null || s.getStroke() != null) || n instanceof javafx.scene.canvas.Canvas;
             if (!ink || clipped(n) || side.getWidth() <= 0) return;
             Bounds b = n.localToScene(n.getLayoutBounds());
-            if (b.getWidth() > 0 && (b.getMaxX() > side.getMaxX() + EDGE || b.getMinX() < side.getMinX() - EDGE)) out.add("past the dock: " + name(n) + at(n, side));
+            if (b.getWidth() > 0 && pastSide(n, b, side.getMinX(), side.getMaxX())) out.add("past the dock: " + name(n) + at(n, side));
         });
         every(box, n -> {
             if (!(n instanceof Label l) || l.getText() == null || l.getText().isBlank()) return;
@@ -1241,17 +1255,18 @@ public final class MoneyBench {
                 out.add("no table with the head \"" + first + "\"");
                 return out;
             }
-            java.util.Map<Integer, java.util.Map<Integer, Bounds>> at = new java.util.TreeMap<>();
+            java.util.Map<Integer, java.util.Map<Integer, Bounds>> at = new java.util.TreeMap<>(), ink = new java.util.TreeMap<>();
             for (Node c : g.getChildren()) {
                 if (!(c instanceof Label l) || l.getText() == null || GridPane.getRowIndex(c) == null || GridPane.getColumnIndex(c) == null) continue;
                 at.computeIfAbsent(GridPane.getRowIndex(c), k -> new java.util.TreeMap<>()).put(GridPane.getColumnIndex(c), l.localToScene(l.getLayoutBounds()));
+                ink.computeIfAbsent(GridPane.getRowIndex(c), k -> new java.util.TreeMap<>()).put(GridPane.getColumnIndex(c), inkOf(l));
             }
             java.util.Map<Integer, Double> edge = new java.util.TreeMap<>();
             for (java.util.Map.Entry<Integer, java.util.Map<Integer, Bounds>> row : at.entrySet()) {
                 java.util.Map<Integer, Bounds> cells = row.getValue();
                 for (java.util.Map.Entry<Integer, Bounds> cell : cells.entrySet()) {
-                    Bounds next = cells.get(cell.getKey() + 1);
-                    if (next != null && cell.getValue().getMaxX() > next.getMinX() + .5) out.add("row " + row.getKey() + ": column " + cell.getKey() + " runs over column " + (cell.getKey() + 1));
+                    Bounds mine = ink.get(row.getKey()).get(cell.getKey()), next = ink.get(row.getKey()).get(cell.getKey() + 1);
+                    if (next != null && next.getMinX() - mine.getMaxX() < COLUMN_GAP) out.add("row " + row.getKey() + ": column " + cell.getKey() + (mine.getMaxX() > next.getMinX() ? " runs over" : " stands " + Math.round(next.getMinX() - mine.getMaxX()) + " px from") + " column " + (cell.getKey() + 1));
                     if (cell.getKey() > 0) {
                         double right = edge.computeIfAbsent(cell.getKey(), k -> cell.getValue().getMaxX());
                         if (Math.abs(cell.getValue().getMaxX() - right) > 1.5) out.add("row " + row.getKey() + ": column " + cell.getKey() + " ends " + Math.round(cell.getValue().getMaxX() - right) + " px from its column's edge");
@@ -1260,6 +1275,12 @@ public final class MoneyBench {
             }
             return out;
         }
+    }
+
+    /** Where a label's words are drawn, in the scene: its skin's Text, or the label itself before it has one. */
+    private static Bounds inkOf(Label l) {
+        for (Node c : l.getChildrenUnmodifiable()) if (c instanceof Text t && t.getText() != null && !t.getText().isEmpty()) return t.localToScene(t.getLayoutBounds());
+        return l.localToScene(l.getLayoutBounds());
     }
 
     /** The names on the page's Sankeys that wrap to a second line (SankeyPane's label box is two lines, a name over a figure: a wrapped name cuts the figure under it). */
@@ -1422,6 +1443,12 @@ public final class MoneyBench {
         see.accept(n);
         if (n instanceof ScrollBar) return;
         if (n instanceof Parent p) for (Node c : List.copyOf(p.getChildrenUnmodifiable())) every(c, see);
+    }
+
+    /** A node's ink, at `b` in the scene, past a side (left, right): words nearer it than INSET, other ink past it by more than EDGE. */
+    static boolean pastSide(Node n, Bounds b, double left, double right) {
+        double in = n instanceof Text ? INSET : -EDGE;
+        return b.getMaxX() > right - in || b.getMinX() < left + in;
     }
 
     /** Whether something under the page's scroller clips a node (a chart's window). */

@@ -39,6 +39,14 @@ Order: the model, the save, then the screens (contract 4).
    the box at 1706adac4 (target/ux22/bc-box274c.txt), MoneyPagesCheck all OK there (bc-box274.txt); UiSteadyCheck,
    FrameCheck, FinancesPanelCheck, BorrowScreenCheck, SankeyCheck, SaveFileCheck, ChartCheck OK here (bc-merge274.txt).
    The two left are UXE1's (c0c688ce8).
+6. REV-UX22's HOLD at 940a0cc22 (12:07), mended on cc09a330d: (1) a reform scales the floor's two figures
+   (`VaultFloor.redenominate`, beside the fund's), VaultMoneysCheck's line; (2) SaveFileCheck's round trip compares
+   PartnerTrade's monthCells, and the Saves section names all three fields; (3) KeptCheck's paper room sells its
+   shares through `Game.capitaliseBank()` (Equity.offer) by `capitaliseBankForTest`, not a bare injectCapital;
+   (4) MoneyBench's guards: words at least INSET (3 px) inside the page's and the dock's side, other ink EDGE 0
+   past it, neighbouring columns' ink COLUMN_GAP (6 px) apart; (5) the floor buys through `Game.payForReserves()`,
+   the exchange Buy's money path without its decision line, and notes each month's buy in the game log only;
+   (6) no mend, as the review said.
 
 ## Calls (★ a design choice)
 
@@ -354,6 +362,20 @@ MoneyPagesCheck 14's central bank's month (after the merge of 0.9.274): its youn
 made nothing in its last two months, so the Statement drew each statement as its line of words and 30 of 14's lines
 were red (target/checks/MoneyPagesCheck.log of bc-merge274); the fixture now causes the month (the treasury emptied,
 advanced and repaid, CentralBankStatementCheck's), asserted as a fixture line, and 14 is green (target/ux22/mpc14.txt).
+REV-UX22's mends, each against a mutation compiled to scratch (C:/Users/Jerus/AppData/Local/Temp/ux22-mut, its
+classes ahead of the tree's; logs target/ux22/mut-*.txt), on the mended tree:
+
+- VaultMoneysCheck, the reform (REV-UX22 1): `Game.reformCurrency()` without `vaultFloor.redenominate(scale)`: "a
+  reform puts what the order bought this month in the new money" and "...and what it bought since the city began"
+  red (14.5 against 1.45).
+- VaultMoneysCheck, the decision log (REV-UX22 5): `buyToTheFloor` buying through `buyForeignCurrency`: "...and wrote
+  nothing in the player's decision log" red (1 entries, then 2).
+- SaveFileCheck, the month's cells (REV-UX22 2): `PartnerTrade.restore` skipping `monthCells`: "...its month's cells
+  and its year to date" red, beside the byte-for-byte lines that were red on it before.
+- MoneyPagesCheck 2, the words' inset (REV-UX22 4): `PanelPieces.BODY` with no left room: every page red, "words 2 px
+  in from the page's side (at least 3)", which the old guard (a pixel past the side) passed.
+- MoneyPagesCheck 16, the columns' gap (REV-UX22 4): the Partners table's hgap 0: both columns checks red at both
+  sizes, "column 1 stands 0 px from column 2", which the old guard (half a pixel over) passed.
 
 ## Pictures (ui.PagePictures, on scratch)
 
@@ -371,11 +393,13 @@ advanced and repaid, CentralBankStatementCheck's), asserted as a fixture line, a
 
 ## Saves
 
-Two saved fields, both new keys: the fund's withdrawal rule (`TreasuryFund`'s save) and the floor under the vault
-(`DataSave` `vaultFloor`: the months, the share, bought this month and since the city began). The old-saves rule
-(`docs/contract.md` 1): an old save (format 68, no key) reads today's rule (A share of its worth) and the floor off,
-which is what it played under, so nothing reads wrongly and there is no format bump. SaveFileCheck proves both across
-a save and an old save's default.
+Three saved fields, all new keys: the fund's withdrawal rule (`TreasuryFund`'s save), the floor under the vault
+(`DataSave` `vaultFloor`: the months, the share, bought this month and since the city began), and the month's trade
+by good and nation (`PartnerTrade.State.monthCells`, what What we trade's river draws on its Month chip, `TradeFlow.byPartnerMonth()`). The old-saves
+rule (`docs/contract.md` 1): an old save (format 68, no key) reads null for each, so today's rule (A share of its
+worth), the floor off, and no month's cells until the next month trades, which is what it played under or rebuilds
+in a month, so nothing reads wrongly and there is no format bump. SaveFileCheck proves all three across a save (the
+month's cells compared since REV-UX22 2, with a fixture line that there are some) and an old save's default.
 
 ## Shared pieces (added beside; none changed for a page alone)
 
@@ -392,6 +416,11 @@ a save and an old save's default.
 - `MapBuildings.Lit`'s fourth component `tone` (a three-argument constructor keeps every caller), `inTone(...)`;
   `MapLit.tint()`; `MapCards.pageSet()`'s case "bank" and `legendKids`' tone lines.
 - `ui/CentralDials.scaled()` and `Mark` (a key-named `Pieces.scaleRows`).
+- The model, beside what was: `VaultFloor.redenominate` (called by `Game.reformCurrency()` beside the fund's);
+  `Game.payForReserves()` (private, the money half of `buyForeignCurrency()`, which keeps its decision line and log
+  note unchanged); `Game.capitaliseBankForTest()` (package-private, the model's own share offer for a fixture).
+- `ui/MoneyBench` (MoneyPagesCheck's alone): `EDGE` 1 to 0, and `INSET`, `COLUMN_GAP`, `LANDING` (the door's landing
+  kept its old pixel under its own name), `pastSide`, `inkOf` (REV-UX22 4).
 - One line each: `Frame.path()`'s Bank crumbs (the bond market's; "Bank" opens the commercial bank), the rail's bank
   icon (`UserInterface`: the commercial bank).
 

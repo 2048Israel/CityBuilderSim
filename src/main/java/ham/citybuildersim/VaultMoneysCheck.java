@@ -788,8 +788,12 @@ public class VaultMoneysCheck {
         assertTrue("fixture: the order is six months at the least share, and what it lacks is past the share (" + String.format("%,.0f > %,.0f", lacks, least * cash) + ")",
                 g.getVaultFloor().getMonths() == six && g.getVaultFloor().getShare() == least && lacks > least * cash);
         same("the getter is the rule on today's figures: the share of the cash", want, least * cash);
+        int decided = g.getDecisions().size();
         g.buyToTheFloor();
         same("the step bought what the getter said", g.getVaultFloor().getBoughtThisMonth(), want);
+        // REV-UX22 5: the order is the player's decision, recorded once when set; what it buys each month is not one.
+        assertTrue("...and wrote nothing in the player's decision log: the order was the decision (" + decided + " entries, then "
+                + g.getDecisions().size() + ")", g.getDecisions().size() == decided);
         same("...the treasury paid it", g.getCash(), cash - want);
         near("...and the vault took it at the rate", fx.getReservesUsd() - usd, want / rate, 1e-12);
 
@@ -841,6 +845,16 @@ public class VaultMoneysCheck {
         assertTrue("played with the order standing, it bought in the month (the treasury's reserve purchases)", bought
                 && g.getVaultFloor().getBoughtLife() > life0);
         assertTrue("...and every month's audit closed", audited);
+
+        // A reform with the order standing (REV-UX22 1): what it bought is local money, so it is in the new money, as the treasury is.
+        g.buyToTheFloor();
+        double factor = Denomination.FACTORS[0], month0 = g.getVaultFloor().getBoughtThisMonth(), life1 = g.getVaultFloor().getBoughtLife();
+        assertTrue("fixture: the order bought this month and before, and the city reforms its currency " + String.format("%,.0f", factor) + " to 1",
+                month0 > 0 && life1 > month0 && g.reformCurrencyForTest(factor));
+        same("a reform puts what the order bought this month in the new money (Game.afterReform())", g.getVaultFloor().getBoughtThisMonth(),
+                Game.afterReform(month0, factor));
+        same("...and what it bought since the city began, so the dock never adds the old money to the new", g.getVaultFloor().getBoughtLife(),
+                Game.afterReform(life1, factor));
         g.setVaultFloor(0, least);
         assertTrue("taken off, the order stands no more", !g.getVaultFloor().isOn() && g.vaultFloorWouldBuy() == 0);
         WorldMoneysCheck.play(g);

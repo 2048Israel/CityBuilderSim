@@ -4993,9 +4993,11 @@ public class KeptCheck {
      * price first, since the funding page would raise it on the paper this bank cannot yet bid for, and so ends with the cash
      * it had, which sellPaper()'s asks are sized by.
      *
-     * <p>UX22: and where the preferred leaves it short, or none is on offer, the bank sells new shares abroad for what the
-     * room still lacks (Bank.injectCapital(0, x), the world's money: the balance of payments reads it), as a bank under its
-     * floor is made to raise capital (in 2008 Barclays sold its new shares to Qatar's and Abu Dhabi's funds). WHY: UX22 made
+     * <p>UX22: and where the preferred leaves it short, or none is on offer, the bank sells new shares for what the room
+     * still lacks, through the model's own offer (Game.capitaliseBank(): Equity.offer, the households first out of their
+     * savings and the world for the rest, then Bank.injectCapital(home, abroad), so the shares are issued and the balance of
+     * payments reads the world's part), as a bank under its floor is made to raise capital (in 2008 Barclays sold its new
+     * shares to Qatar's and Abu Dhabi's funds). WHY: UX22 made
      * the central bank's Income, Balance sheet and Money one page, Inflation &amp; trust a card and Trade's six pages four, so
      * the sections that walk the Bank's and Trade's pages play a month a page fewer, and the panel is entered at another
      * month: at 5711 on the laptop on 0.9.272 where main's was 6129, the bank stood on 1.3% of its weighted book, 0 of room
@@ -5032,21 +5034,23 @@ public class KeptCheck {
                         + size + " of preferred" + (bought ? " bought: equity " + bank.equity() + ", the room " + after
                         + ", the treasury's cash " + g.getCash() + " as before " + cash : ""));
             }
-            // UX22: what the room still lacks, new shares sold abroad. The room is (equity / minimum - weighted book) / RISK_CITY
-            // less the bank's pending bids: the equity that covers the need, read again after each sale, since the pending bids
-            // are not the fixture's to read.
+            // UX22: what the room still lacks, new shares offered through the model's own path (Game.capitaliseBank(), REV-UX22 3).
+            // The room is (equity / minimum - weighted book) / RISK_CITY less the bank's pending bids: the equity that covers the
+            // need, read again after each offer, since the pending bids are not the fixture's to read. An offer that raises
+            // nothing ends it: the world would not fund this bank, and the check says so.
             double sold = 0;
             for (int i = 0; i < 3 && after < need && !bank.isInsolvent(); i++) {
                 double lacks = after > 0
                         ? bank.capitalMinimum() * Bank.RISK_CITY * (need - after)
                         : bank.capitalMinimum() * (bank.getWeightedBook() + Bank.RISK_CITY * need) - bank.equity();
-                double shares = Math.max(0, lacks) * 1.01 + 1;
-                bank.injectCapital(0, shares);
-                sold += shares;
+                double raised = g.capitaliseBankForTest(Math.max(0, lacks) * 1.01 + 1);
+                if (!(raised > 0)) break;
+                sold += raised;
                 after = g.auctionBidders().bankRoomFace();
             }
             if (sold > 0) {
-                System.out.println("  " + at + ": " + sold + " of new shares sold abroad: equity " + bank.equity() + ", the room " + after);
+                System.out.println("  " + at + ": " + sold + " of new shares sold (Equity.offer: the households first, the world for the rest): equity "
+                        + bank.equity() + ", the room " + after);
             }
             check("fixture: the capital minimum eased to its floor through the bank rules pane's setter, the bank's room covers the "
                     + sales + " sales " + at + preferred, rules.get(dial) == dial.min && after >= need);
