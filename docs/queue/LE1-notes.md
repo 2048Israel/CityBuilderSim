@@ -568,4 +568,8 @@ six reds. Mutant B held M2 and M4 and gave seven reds:
       tree LE1 ships onto, and LE1 is level with them (above).
     - The mains' history of ZERO_HOT people: 10,547, 12,122, 10,480, 9,728 and 12,286, from 0.9.266 to
       0.9.274.
-- The dry run: (on the orchestrator's go).
+- The dry run: the first, cbs-gate-LE1-D4iIcRl0, had two NEW reds, KeptCheck 60 and PriceLevelCheck 9, caused and
+  restated (Checks restated, above). The second, cbs-gate-LE1-4JT5tXDh on the box, tools at abf1ed68b on main fe96429e9,
+  exit 0: the suite in 2,845 s, known red only (AutoBuildCheck, GroundSkipCheck, HousingDoorCheck, MonetaryCheck,
+  OilCheck, OrderDoorCheck, PlanCheck, PowerPlanCheck, RailDrawCheck, RoadCheck, ScaleCheck), no unnamed line; it would
+  tag 0.9.276 with two Queued rows added (BRF1, BSF1).
