@@ -91,7 +91,7 @@
 | 113 | `Expectations.KMAX` | `.95` | The most anyone believes it: a twentieth of expected inflation is always recent experience. |
 | 116 | `Expectations.KSEED` | `.80` | Where a new city, and a save from before the anchor, starts: a bank believed more than not, with something to earn. |
 | 119 | `Expectations.EXPECTED_FLOOR` | `-.01` | The least inflation anybody expects, a fraction a year: the floor under the deflation attractor (minus one per cent). |
-| 122 | `Expectations.STANCE_RESPONSE` | `.05` | The share of the stance, the real-rate gap held, taken off expected inflation (MA2): a twentieth of a point a point, the IS-Phillips channel's pull (Ball 1997, about 0.4 a year a point) at an expectations-only size. |
+| 122 | `Expectations.STANCE_RESPONSE` | `.05` | The share of the stance, the real-rate gap held, taken off expected inflation (MA2): a twentieth of a point a point, calibrated to Jerus's one point (the least of the prototypes' steps, none, .05 and .10, that passes ... |
 | 125 | `Expectations.STANCE_MONTHS` | `12` | Months a real-rate gap takes to build into the stance, as an exponential average: a twelfth of the gap a month, as a rate's pull on demand reaches prices over about a year. |
 | 284 | `Expectations.FINANCING_ANCHORED` | `.03` | What the bank may lend the treasury at auction a year, as a share of GDP, and cost nothing in trust: three per cent, Indonesia 2020 (anchored) and the IMF's line under which a financed deficit showed no link to inflat... |
 | 286 | `Expectations.FINANCING_UNANCHORED` | `.07` | ...and where it costs its full: seven per cent a year, Argentina 2020's 7.4% and Ghana 2022's 7.2%, both unanchored within a year. |

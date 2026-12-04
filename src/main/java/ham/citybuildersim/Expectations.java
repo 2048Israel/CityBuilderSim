@@ -118,7 +118,7 @@ public class Expectations {
     /** The least inflation anybody expects, a fraction a year: the floor under the deflation attractor (minus one per cent). */
     public static final double EXPECTED_FLOOR = -.01;
 
-    /** The share of the stance, the real-rate gap held, taken off expected inflation (MA2): a twentieth of a point a point, the IS-Phillips channel's pull (Ball 1997, about 0.4 a year a point) at an expectations-only size. */
+    /** The share of the stance, the real-rate gap held, taken off expected inflation (MA2): a twentieth of a point a point, calibrated to Jerus's one point (the least of the prototypes' steps, none, .05 and .10, that passes law 6, MonetaryCheck's pooled disinflation from 3% to 40%), not a cited size, and under the literature's ceiling (Ball 1997; Romer and Romer through Coibion 2012: 0.4-0.6 a year a point); the 80 is its judge. */
     public static final double STANCE_RESPONSE = .05;
 
     /** Months a real-rate gap takes to build into the stance, as an exponential average: a twelfth of the gap a month, as a rate's pull on demand reaches prices over about a year. */

@@ -138,6 +138,10 @@ reflection, MA2's log reproduced line for line; main is b04a86979.
   prime is 41% and the shop is "unpaid" from m28 in both trees. At 3% it
   bids on main in 23 months (pay factor 2.5-3.3, latent posts to 129, the
   last at m48), on MA2 in 20 (1.56-1.86, the last at m44).
+  - A plant that never stands must not price the wage. That is main's
+    defect, queued as PHB1 in the ship file (REV-MA2's P2, 12-04). MA2
+    keeps the bid as main has it, because the stance carries law 6 without
+    it.
   - m34-49: main's 3% arm starts 85 doors against 43 at 40%; its rent falls
     7.7%, to 0.9225 at m49, the slackest of the four arms.
   - m52-84: it starts no door while its households grow 67% (178.6 to
@@ -210,7 +214,12 @@ Three prototypes, on MA2's sixteen towns and on main (`trace.md`, sections
   inflation.
 
 ★ 7. **Its size: the IS-Phillips channel at an expectations-only share.**
-- The literature:
+- **Calibrated, not cited (REV-MA2's P2, 12-04).** STANCE_RESPONSE is set
+  to Jerus's one point: .05 is the least of the prototypes' steps (none,
+  .05 and .10) that passes law 6. It sits under the literature's ceiling
+  below. No paper gives .05; the 80 judges it. The dial's sentence says the
+  same.
+- The literature, the ceiling:
   - Ball (1997): a point of real-rate gap held lowers inflation about 0.4 a
     year, and more after.
   - Romer and Romer, through Coibion (2012): 0.4-0.6 a year a point.
@@ -327,7 +336,7 @@ worktree, `--here`), six came back red:
   (`CITY_WEIGHT_BORROW`): caused at m50 on main (7.4 bought, 0.150 apart) and
   m102 on MA2 (34.4, 0.198), and the section passes on both trees.
 - **MonetaryCheck, ten lines (seven green by the stance, three by the merge
-  of 0.9.270; the timing line RTS1's by name; ★ call 5).** Before the mend, a helper's probe
+  of 0.9.270; the timing line by name under a new MTW1; ★ call 5).** Before the mend, a helper's probe
   through the harness's own `heldRun` reproduced both logs to the bit and
   held the goods one by one: the window's inflation is 12.46% unheld, 7.62%
   with the six held and 7.60% with fabricated steel alone (machinery alone
@@ -392,7 +401,8 @@ worktree, `--here`), six came back red:
   - Nothing of MA2's reads the money's level: the stance is in rates, and
     the hold is in logs of the chain's own cost.
   - PLT1 would count a same-level parting in the same series within a month
-    as rounding. `target/ma2plc` holds the trace.
+    as rounding. `target/ma2plc` holds the trace. REV-MA2 (12-04) has PLT1
+    standing as main's.
 - **CopperRefiningCheck, "the playtest's seed 1 finishes in 28 minutes" (a
   known-reds row naming FS8).** Section 11's seed-1 audit, 2,026 s in all on
   the laptop, the child guard's twin of main's own row "timed out after
@@ -480,7 +490,7 @@ worktree, `--here`), six came back red:
     rejoin hysteresis. Main's laptop control draws the page the same 3 of 3.
 
 ★ 5. **MonetaryCheck: law 6 green by the mend; after the merge of 0.9.270,
-RTS1's three green and the timing line RTS1's by name.**
+RTS1's three green and the timing line under a new MTW1.**
 - **Before the mend.** Ten lines were red. The trace (above) confirms what
   this call first said from a judgement: main's 2.17 rode on a phantom
   plant's wage bid that fabricated steel's floor fed, at up to twice its
@@ -511,7 +521,7 @@ RTS1's three green and the timing line RTS1's by name.**
   - One line went red: "a month's delay leaves the multi-town inflation
     estimate inside the timing bound", at 1.193 against 0.750. Main reads
     it observed, and a verified grocery shortage in the window's last
-    month carries it on both trees, so it is RTS1's class.
+    month carries it on both trees, a real shortage, the class RTS1 reads elsewhere.
   - On MA2 it is the 20% rate. Its Jan-Dec windows read +1.10, +0.45 and
     +2.13; 14 verified premia carry +3.02 of the third (seed 16 on time,
     m84: demand 765 against a handover of 640). At the floors the third
@@ -523,8 +533,18 @@ RTS1's three green and the timing line RTS1's by name.**
     both trees.
   - The 20% rate's first window is +1.10 with no premium. That is MA2's
     (main's most is 0.14), and it sits inside the annual bound of 2.0.
-  - The line passes by a row naming RTS1: a red caused outside the batch,
-    of a known class (`docs/contract.md`, the gate's rule 3).
+  - The line passes by a row naming a new queued MTW1. It is a red caused
+    outside the batch (`docs/contract.md`, the gate's rule 3), and the fix
+    is filed, not made here (REV-MA2's P2, 12-04).
+  - RTS1's row covers the rents' sign and the basket, and does not name
+    this line. A real grocery shortage does raise the CPI, so the mend is
+    for the line to read verified premia, as its annual twin does.
+  - That is not the twin's reading applied unchanged. `annualTimingLaw`
+    reconstructs each January-to-December window on that year's own basket,
+    to 1e-12. The whole window chains three basket years, so its endpoints
+    need the chain's reconstruction, which is new code in MonetaryCheck,
+    the harness that judges law 6.
+  - MTW1 keeps TIMING_LIMIT where it is.
 - **What the review asked in reality's terms.** A 37-point hike now moves
   each town's expected inflation by 1.9-2.8 points (it moved 0.12). The
   shelf passes about 0.95 of each of those points. Rents still carry most
