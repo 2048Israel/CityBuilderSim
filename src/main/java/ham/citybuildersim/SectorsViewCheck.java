@@ -1,0 +1,447 @@
+package ham.citybuildersim;
+
+import java.io.OutputStream;
+import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+
+/**
+ * The Sectors list's model, checked (UX21): SectorsView's rows are the getters' figures, its three orders are permutations
+ * in their orders, the gate it says once is the one the most standing rows name, the cause it says once the word kind the
+ * most sectors share, each sector with nothing standing is in one fold by the gate its best building meets, the shares of
+ * what was kept sum to one, and the strip's four figures are the rows' sums.
+ *
+ * WHY. SectorsView decides what the list says once and when - a gate held by two plants or by twenty, a cause shared by
+ * two sectors or by four - and the screen only draws it, so the thresholds are held here from both sides, on rows made by
+ * hand, and what it reads off a city is held to the model's own getters, on the playtest's young town and on the city of
+ * millions (SankeyCheck's second city).
+ */
+public class SectorsViewCheck {
+
+    static int fails = 0;
+    static final PrintStream out = System.out;
+    static final PrintStream QUIET = new PrintStream(OutputStream.nullOutputStream());
+
+    /** The playtest's young town, as LongPlaytest.probeTodayCity founds it, is played this many months more before it is read. */
+    static final int MONTHS = 3;
+
+    /** Two figures that are one sum worked in two ways differ by a billionth at most. */
+    static final double NEAR = 1e-9;
+
+    static void check(String label, boolean ok, Object seen) {
+        if (!ok) fails++;
+        String s = seen == null ? "" : seen.toString();
+        out.printf("%-100s %s%s%n", label, ok ? "OK" : "FAIL", s.isEmpty() ? "" : "  (" + (s.length() > 600 ? s.substring(0, 600) + "..." : s) + ")");
+    }
+
+    /** One city and its rows, as SectorsView reads them. */
+    record City(String name, Game game, List<SectorsView.Row> rows) { }
+
+    static boolean same(double a, double b) { return Double.compare(a, b) == 0; }
+
+    public static void main(String[] args) throws Exception {
+        Locale.setDefault(Locale.CANADA);
+        try {
+            GameFiles files = GameFiles.scratch("sectorsView");
+            PrintStream real = System.out;
+            Game g;
+            System.setOut(QUIET);
+            try {
+                g = LongPlaytest.probeTodayCity(files, null);
+                LongPlaytest.probePlay(g, g.getMonth() + MONTHS);
+            } finally {
+                System.setOut(real);
+            }
+            sections(new City("the young town", g, SectorsView.rows(g)));
+            // The city of millions (SankeyCheck's, MoneyPagesCheck's): the same town with every stack TIMES as many, and a month on.
+            System.setOut(QUIET);
+            try {
+                BuildingManager bm = g.getBuildingManager();
+                for (BuildingsStacks stack : List.copyOf(bm.getStacksView())) bm.addStack(stack.getBuilding(), stack.getQuantity() * (MoneyPagesCheck.TIMES - 1), true);
+                LongPlaytest.probePlay(g, g.getMonth() + 1);
+            } finally {
+                System.setOut(real);
+            }
+            sections(new City("the city of millions", g, SectorsView.rows(g)));
+        } catch (Throwable t) {
+            t.printStackTrace(out);
+            fails++;
+        }
+        out.println(fails == 0 ? "SectorsViewCheck: all OK" : "SectorsViewCheck: " + fails + " FAILED");
+        System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /** Every section on the city as it stands now: the rows are a snapshot of the game, so a city is read before it is played on. */
+    static void sections(City city) {
+        List<City> cities = List.of(city);
+        every(cities);
+        orders(cities);
+        gateHeldMost(cities);
+        sharedCause(cities);
+        folds(cities);
+        shares(cities);
+        figures(cities);
+    }
+
+    /** The headings already printed: a section runs once for each city and says its heading once. */
+    static final Set<String> HEADED = new HashSet<>();
+
+    static void head(String heading) {
+        if (HEADED.add(heading)) out.println(heading);
+    }
+
+    static List<String> keys(List<SectorsView.Row> rows) {
+        List<String> k = new ArrayList<>();
+        for (SectorsView.Row r : rows) k.add(r.sector().key());
+        return k;
+    }
+
+    /* =====================================================================
+       1. EVERY SECTOR ONE ROW, ITS FIGURES THE GETTERS'
+       ===================================================================== */
+
+    static void every(List<City> cities) {
+        head("--- 1. every sector is one row, once, and its figures are the model's getters' ---");
+        for (City c : cities) {
+            Game g = c.game();
+            SectorBooks books = g.getSectorBooks();
+            List<SectorsView.Row> rows = c.rows();
+            check(c.name() + ": a row for each of the " + Sectors.KEYS.length + " keys of Sectors.KEYS, each once",
+                    rows.size() == Sectors.KEYS.length && new HashSet<>(keys(rows)).equals(new HashSet<>(Arrays.asList(Sectors.KEYS))), keys(rows).size() + " rows");
+            List<String> market = new ArrayList<>();
+            for (Sector s : SectorsView.marketOrder(g)) market.add(s.key());
+            check(c.name() + ": the rows come in the market order", keys(rows).equals(market), market);
+            int off = 0;
+            StringBuilder said = new StringBuilder();
+            boolean someStanding = false, someNot = false;
+            for (SectorsView.Row r : rows) {
+                Sector s = r.sector();
+                SectorFlow.Plant p = SectorFlow.plant(s);
+                int low = p.lowest();
+                int gate = low >= 0 && p.ratios()[low] < SectorsView.GATE_SAID ? low : -1;
+                boolean ok = same(r.runsAt(), p.rate()) && same(r.let(), p.let()) && r.gate() == gate
+                        && r.standing() == p.standing() && r.onSite() == p.onSite() && same(r.workers(), p.workers())
+                        && same(r.kept(), books.get(s).netIncome()) && same(r.keptBefore(), books.previous(s).netIncome())
+                        && r.compared() == books.hasComparatives()
+                        && java.util.Objects.equals(r.family(), BuildCard.categoryOf(g, s)) && java.util.Objects.equals(r.group(), BuildCard.groupOf(g, s))
+                        && (r.gate() < 0 || same(r.gateRatio(), p.ratios()[r.gate()]) && r.gateRatio() < SectorsView.GATE_SAID)
+                        && (low < 0 ? Double.isNaN(r.gateRatio()) : same(r.gateRatio(), p.ratios()[low]))
+                        && (r.news() == null || r.news().equals(SectorsView.LOSING) || r.news().equals(SectorsView.REFUSED))
+                        && (r.kept() < 0) == SectorsView.LOSING.equals(r.news());
+                if (!ok) { off++; said.append(s.label()).append(' '); }
+                someStanding |= r.standing() > 0;
+                someNot |= r.standing() == 0;
+            }
+            check(c.name() + ": each row's runsAt, let, gate, workers, standing, on site, kept, kept before, compared, family, group and news are the getters'",
+                    off == 0, off == 0 ? "" : off + " off: " + said);
+            check(c.name() + ": the fixture has sectors with a plant standing and sectors without (" + rows.size() + " rows)", someStanding && someNot, "");
+            int gates = 0;
+            for (SectorsView.Row r : rows) if (r.gate() >= 0) gates++;
+            out.println("   " + c.name() + ": " + gates + " of " + rows.size() + " rows name a gate under " + SectorsView.GATE_SAID);
+        }
+    }
+
+    /* =====================================================================
+       2. THE THREE ORDERS
+       ===================================================================== */
+
+    static void orders(List<City> cities) {
+        head("--- 2. the three orders: each a permutation of the rows, each in its order ---");
+        for (City c : cities) {
+            List<SectorsView.Row> rows = c.rows();
+            List<SectorsView.Row> shuffled = new ArrayList<>(rows);
+            Collections.shuffle(shuffled, new Random(21));
+            for (SectorsView.Order o : SectorsView.Order.values()) {
+                for (List<SectorsView.Row> input : List.of(rows, shuffled)) {
+                    List<SectorsView.Row> got = SectorsView.sorted(input, o);
+                    check(c.name() + ": " + o + (input == rows ? "" : " of the rows shuffled") + " is a permutation of the " + rows.size() + " rows",
+                            got.size() == rows.size() && new HashSet<>(keys(got)).equals(new HashSet<>(keys(rows))) && got.size() == new HashSet<>(got).size(), "");
+                }
+            }
+            List<String> market = new ArrayList<>();
+            for (Sector s : SectorsView.marketOrder(c.game())) market.add(s.key());
+            check(c.name() + ": FAMILY is the market order, whatever order it is given", keys(SectorsView.sorted(rows, SectorsView.Order.FAMILY)).equals(market)
+                    && keys(SectorsView.sorted(shuffled, SectorsView.Order.FAMILY)).equals(market), market);
+
+            List<SectorsView.Row> kept = SectorsView.sorted(shuffled, SectorsView.Order.KEPT);
+            boolean down = true, tiesInMarket = true;
+            for (int i = 1; i < kept.size(); i++) {
+                down &= kept.get(i - 1).kept() >= kept.get(i).kept();
+                if (kept.get(i - 1).kept() == kept.get(i).kept()) tiesInMarket &= market.indexOf(kept.get(i - 1).sector().key()) < market.indexOf(kept.get(i).sector().key());
+            }
+            check(c.name() + ": KEPT is the biggest first, never rising, ties in the market order", down && tiesInMarket,
+                    kept.stream().map(r -> r.sector().label() + " " + Math.round(r.kept())).toList());
+
+            List<SectorsView.Row> runs = SectorsView.sorted(shuffled, SectorsView.Order.RUNS);
+            boolean up = true, noneLast = true, seenNone = false;
+            for (int i = 0; i < runs.size(); i++) {
+                SectorsView.Row r = runs.get(i);
+                if (r.standing() <= 0) seenNone = true;
+                else noneLast &= !seenNone;
+                if (i > 0 && runs.get(i - 1).standing() > 0 && r.standing() > 0) up &= runs.get(i - 1).runsAt() <= r.runsAt();
+            }
+            check(c.name() + ": RUNS is the lowest first, never falling, and what has nothing standing comes last", up && noneLast,
+                    runs.stream().filter(r -> r.standing() > 0).map(r -> r.sector().label() + " " + Math.round(100 * r.runsAt()) + "%").toList());
+        }
+    }
+
+    /* =====================================================================
+       3. THE GATE HELD MOST
+       ===================================================================== */
+
+    /** A row made by hand: a sector, what stands, the gate it names and its ratio; nothing else is read by heldMost(). */
+    static SectorsView.Row row(Sector s, long standing, int gate, double ratio) {
+        return new SectorsView.Row(s, "Industry", "Food mills", standing > 0 ? .5 : Double.NaN, Double.NaN, gate, ratio, 0, standing, 0, 0, 0, false, Double.NaN, null);
+    }
+
+    static void gateHeldMost(List<City> cities) {
+        head("--- 3. the gate held most: the throttle the most standing rows name, strictly, and at least HELD_LEAST of them ---");
+        for (City c : cities) {
+            List<SectorsView.Row> rows = c.rows();
+            int[] held = new int[SectorFlow.THROTTLES.length];
+            for (SectorsView.Row r : rows) if (r.standing() > 0 && r.gate() >= 0) held[r.gate()]++;
+            int top = 0;
+            for (int k = 1; k < held.length; k++) if (held[k] > held[top]) top = k;
+            int others = 0;
+            for (int k = 0; k < held.length; k++) if (k != top) others = Math.max(others, held[k]);
+            boolean said = held[top] > others && held[top] >= SectorsView.HELD_LEAST;
+            SectorsView.Gate got = SectorsView.heldMost(rows);
+            String counts = "";
+            for (int k = 0; k < held.length; k++) counts += (k == 0 ? "" : ", ") + SectorFlow.THROTTLES[k] + " " + held[k];
+            if (said) {
+                double lowest = Double.POSITIVE_INFINITY;
+                List<Sector> mine = new ArrayList<>();
+                for (SectorsView.Row r : rows) if (r.standing() > 0 && r.gate() == top) { lowest = Math.min(lowest, r.gateRatio()); mine.add(r.sector()); }
+                check(c.name() + ": the gate held most is " + SectorFlow.THROTTLES[top] + ", the gate of " + held[top] + " plants",
+                        got != null && got.throttle() == top && got.name().equals(SectorFlow.THROTTLES[top]) && same(got.ratio(), lowest) && got.sectors().equals(mine),
+                        got == null ? "none said; gates: " + counts : got.name() + " " + Math.round(100 * got.ratio()) + "% over " + got.sectors().size() + " sectors; gates: " + counts);
+            } else {
+                check(c.name() + ": no gate is held by strictly more plants than any other, and at least " + SectorsView.HELD_LEAST + ": none is said",
+                        got == null, (got == null ? "none said" : got.name()) + "; gates: " + counts);
+            }
+        }
+        // each side of the thresholds, on rows made by hand
+        if (!HEADED.add("hand-made rows, the gate")) return;   // the thresholds are the model's, not the city's: once
+        List<Sector> all = cities.get(0).game().getSectors().all();
+        int least = SectorsView.HELD_LEAST;
+        if (all.size() < 2 * least + 2) { check("the city has sectors enough to make the hand-made rows", false, all.size()); return; }
+        int a = 1, b = 3;   // two throttles of SectorFlow.THROTTLES
+        List<SectorsView.Row> few = new ArrayList<>(), exact = new ArrayList<>(), tie = new ArrayList<>(), over = new ArrayList<>(), idle = new ArrayList<>(), noGate = new ArrayList<>();
+        for (int i = 0; i < least - 1; i++) few.add(row(all.get(i), 1, a, .5));
+        for (int i = 0; i < least; i++) exact.add(row(all.get(i), 1, a, .5 - .01 * i));
+        tie.addAll(exact);
+        for (int i = 0; i < least; i++) tie.add(row(all.get(least + i), 1, b, .4));
+        over.addAll(tie);
+        over.add(row(all.get(2 * least), 1, a, .3));
+        for (int i = 0; i < least; i++) idle.add(row(all.get(i), 0, a, .5));
+        for (int i = 0; i < least; i++) noGate.add(row(all.get(i), 1, -1, 1));
+        check("HELD_LEAST - 1 (" + (least - 1) + ") plants held by a gate: none is said", SectorsView.heldMost(few) == null, "");
+        SectorsView.Gate g = SectorsView.heldMost(exact);
+        check("HELD_LEAST (" + least + ") plants held by a gate: it is said, its ratio the lowest of them",
+                g != null && g.throttle() == a && g.sectors().size() == least && same(g.ratio(), .5 - .01 * (least - 1)), g == null ? "none" : g.name() + " " + g.ratio());
+        check("two gates held by HELD_LEAST plants each: a tie, none is said", SectorsView.heldMost(tie) == null, "");
+        g = SectorsView.heldMost(over);
+        check("one more plant on one of the two: it is said, with the " + (least + 1) + " it holds", g != null && g.throttle() == a && g.sectors().size() == least + 1 && same(g.ratio(), .3), g == null ? "none" : g.name());
+        check("HELD_LEAST rows with a gate and nothing standing: none is said", SectorsView.heldMost(idle) == null, "");
+        check("HELD_LEAST rows standing with no gate (-1): none is said", SectorsView.heldMost(noGate) == null, "");
+        check("no rows: none is said", SectorsView.heldMost(List.of()) == null, "");
+    }
+
+    /* =====================================================================
+       4. THE SHARED CAUSE
+       ===================================================================== */
+
+    static BuildCard.SectorInvestors said(Sector s, BuildCard.WordKind kind, String word) {
+        return new BuildCard.SectorInvestors(s, word, kind, false, false, 0, 0, false);
+    }
+
+    /** The kinds that are no cause to say once, as the list's alarm is defined: there is enough, no word yet, none of the kinds, a building going up, a sale. */
+    static final Set<BuildCard.WordKind> NO_CAUSE = Set.of(BuildCard.WordKind.ENOUGH, BuildCard.WordKind.NONE, BuildCard.WordKind.OTHER,
+            BuildCard.WordKind.BUILDING, BuildCard.WordKind.SELLING);
+
+    static void sharedCause(List<City> cities) {
+        head("--- 4. the shared cause: the word kind the most sectors share, at least CAUSE_LEAST ---");
+        for (City c : cities) {
+            Map<BuildCard.WordKind, List<Sector>> by = new EnumMap<>(BuildCard.WordKind.class);
+            Map<BuildCard.WordKind, Integer> count = new EnumMap<>(BuildCard.WordKind.class);
+            for (SectorsView.Row r : c.rows()) {
+                BuildCard.WordKind k = BuildCard.sectorInvestors(c.game(), r.sector()).kind();
+                count.merge(k, 1, Integer::sum);
+                if (!NO_CAUSE.contains(k)) by.computeIfAbsent(k, x -> new ArrayList<>()).add(r.sector());
+            }
+            int most = 0;
+            for (var e : by.entrySet()) most = Math.max(most, e.getValue().size());
+            SectorsView.Cause got = SectorsView.sharedCause(c.game(), c.rows());
+            if (most >= SectorsView.CAUSE_LEAST) {
+                check(c.name() + ": the cause is the kind " + (got == null ? "?" : got.kind()) + ", said of the " + most + " sectors that share it",
+                        got != null && by.get(got.kind()).equals(got.sectors()) && got.sectors().size() == most && !got.word().isEmpty(),
+                        got == null ? "none said; kinds: " + count : got.kind() + ": \"" + got.word() + "\" of " + got.sectors().size() + "; kinds: " + count);
+            } else {
+                check(c.name() + ": no kind is shared by " + SectorsView.CAUSE_LEAST + " sectors that is a cause: none is said", got == null, "kinds: " + count);
+            }
+        }
+        if (!HEADED.add("hand-made words, the cause")) return;
+        List<Sector> all = cities.get(0).game().getSectors().all();
+        int least = SectorsView.CAUSE_LEAST;
+        if (all.size() < 2 * least + 3) { check("the city has sectors enough to make the hand-made words", false, all.size()); return; }
+        BuildCard.WordKind credit = BuildCard.WordKind.CREDIT, money = BuildCard.WordKind.MONEY, land = BuildCard.WordKind.LAND;
+        List<BuildCard.SectorInvestors> few = new ArrayList<>(), exact = new ArrayList<>(), unlike = new ArrayList<>(), tie = new ArrayList<>(), over = new ArrayList<>();
+        for (int i = 0; i < least - 1; i++) few.add(said(all.get(i), credit, "the bank is short of capital"));
+        for (int i = 0; i < least; i++) exact.add(said(all.get(i), credit, "the bank is short of capital"));
+        for (int i = 0; i < least; i++) unlike.add(said(all.get(i), credit, "the bank is short of capital " + i));
+        tie.addAll(exact);
+        for (int i = 0; i < least; i++) tie.add(said(all.get(least + i), land, "no land"));
+        over.addAll(tie);
+        over.add(said(all.get(2 * least), land, "no land"));
+        check("CAUSE_LEAST - 1 (" + (least - 1) + ") sectors with one kind of word: none is said", SectorsView.sharedCause(few) == null, "");
+        SectorsView.Cause got = SectorsView.sharedCause(exact);
+        check("CAUSE_LEAST (" + least + ") sectors with one kind and one word: it is said, in that word",
+                got != null && got.kind() == credit && got.sectors().size() == least && got.word().equals("the bank is short of capital"), got == null ? "none" : got.word());
+        got = SectorsView.sharedCause(unlike);
+        check("...their words unlike: the kind's own word, SectorsView.kindWord()", got != null && got.word().equals(SectorsView.kindWord(credit)), got == null ? "none" : got.word());
+        got = SectorsView.sharedCause(tie);
+        check("two kinds shared by CAUSE_LEAST sectors each: the earlier kind of BuildCard.WordKind is said (" + land + " before " + credit + ")",
+                got != null && got.kind() == land, got == null ? "none" : got.kind());
+        got = SectorsView.sharedCause(over);
+        check("one sector more on one of the two kinds: that kind is said", got != null && got.kind() == land && got.sectors().size() == least + 1, got == null ? "none" : got.kind());
+        for (BuildCard.WordKind k : NO_CAUSE) {
+            List<BuildCard.SectorInvestors> none = new ArrayList<>();
+            for (int i = 0; i < 2 * least + 1; i++) none.add(said(all.get(i), k, "w"));
+            check("a kind that is no cause (" + k + ") said of " + none.size() + " sectors: none is said", SectorsView.sharedCause(none) == null, "");
+        }
+        List<BuildCard.SectorInvestors> mixed = new ArrayList<>();
+        mixed.add(said(all.get(0), credit, "a"));
+        mixed.add(said(all.get(1), money, "b"));
+        check("one of each of two kinds: none is said while CAUSE_LEAST is " + least, least > 1 ? SectorsView.sharedCause(mixed) == null : SectorsView.sharedCause(mixed) != null, "");
+        check("no words: none is said", SectorsView.sharedCause(List.<BuildCard.SectorInvestors>of()) == null, "");
+    }
+
+    /* =====================================================================
+       5. NOTHING STANDING, FOLDED BY WHY
+       ===================================================================== */
+
+    /** The sector's own market building the investors' estimate favours most (the first of equals), or null with none: the fold's best building, worked here from the catalogue. */
+    static BuildCard.Investors best(Game g, Sector s) {
+        BuildCard.Investors best = null;
+        for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
+            if (BuildCard.ownerOf(g, t) != s || BuildCard.citys(t)) continue;
+            BuildCard.Investors inv = BuildCard.investors(g, t);
+            if (best == null || inv.estimate() > best.estimate() || Double.isNaN(best.estimate()) && !Double.isNaN(inv.estimate())) best = inv;
+        }
+        return best;
+    }
+
+    static void folds(List<City> cities) {
+        head("--- 5. the sectors with nothing standing, folded by the gate their best building meets ---");
+        for (City c : cities) {
+            Game g = c.game();
+            List<SectorsView.Fold> folds = SectorsView.folds(g, c.rows());
+            Map<String, Integer> in = new LinkedHashMap<>();
+            for (SectorsView.Fold f : folds) for (Sector s : f.sectors()) in.merge(s.key(), 1, Integer::sum);
+            Set<String> bare = new HashSet<>(), planted = new HashSet<>();
+            for (SectorsView.Row r : c.rows()) (r.standing() == 0 && r.onSite() == 0 ? bare : planted).add(r.sector().key());
+            check(c.name() + ": each of the " + bare.size() + " sectors with nothing standing is in exactly one fold", in.keySet().equals(bare) && in.values().stream().allMatch(n -> n == 1), in);
+            boolean none = true;
+            for (String k : planted) none &= !in.containsKey(k);
+            check(c.name() + ": none of the " + planted.size() + " with a plant standing or on site is in any", none, "");
+            boolean kinds = true, ordered = true, distinct = true, market = true;
+            Set<String> reasons = new HashSet<>();
+            List<String> marketKeys = new ArrayList<>();
+            for (Sector s : SectorsView.marketOrder(g)) marketKeys.add(s.key());
+            StringBuilder seen = new StringBuilder();
+            for (int i = 0; i < folds.size(); i++) {
+                SectorsView.Fold f = folds.get(i);
+                distinct &= reasons.add(f.reason());
+                if (i > 0) ordered &= folds.get(i - 1).sectors().size() >= f.sectors().size();
+                int last = -1;
+                for (Sector s : f.sectors()) {
+                    BuildCard.Investors b = best(g, s);
+                    BuildCard.GateKind kind = b == null || b.own() == null ? null : b.own().kind();
+                    String reason = b == null ? SectorsView.NO_BUILDING : kind == null ? SectorsView.NOTHING_STOPS : SectorsView.GATE_HEADS[kind.ordinal()];
+                    kinds &= kind == f.kind() && reason.equals(f.reason());
+                    int at = marketKeys.indexOf(s.key());
+                    market &= at > last;
+                    last = at;
+                }
+                seen.append(i == 0 ? "" : "; ").append(f.reason()).append(' ').append(f.sectors().size()).append(" (").append(f.kind()).append("): ")
+                        .append(f.sectors().stream().map(Sector::label).toList());
+            }
+            check(c.name() + ": each fold's kind is the gate of its sectors' best building, and its reason that gate's head", kinds, seen);
+            check(c.name() + ": one fold for each reason, the largest first, its sectors in the market order", distinct && ordered && market, folds.size() + " folds");
+        }
+    }
+
+    /* =====================================================================
+       6. THE SHARES
+       ===================================================================== */
+
+    static void shares(List<City> cities) {
+        head("--- 6. the shares of the positive kept sum to one ---");
+        for (City c : cities) {
+            double positive = 0, sum = 0;
+            boolean each = true;
+            for (SectorsView.Row r : c.rows()) if (r.kept() > 0) positive += r.kept();
+            for (SectorsView.Row r : c.rows()) {
+                if (positive > 0) each &= same(r.share(), r.kept() / positive);
+                else each &= Double.isNaN(r.share());
+                if (r.kept() > 0 && positive > 0) sum += r.share();
+            }
+            if (positive > 0) {
+                check(c.name() + ": the shares of the positive kept sum to 1 (within " + NEAR + ")", Math.abs(sum - 1) <= NEAR && each, "sum " + sum);
+            } else {
+                check(c.name() + ": nothing kept is positive, so every share is NaN", each, "");
+            }
+            // the fixture must cause the positive side: rows() reads a game, so a city where nothing was kept cannot be made here
+            check(c.name() + ": the fixture kept something positive, so its shares are numbers", positive > 0, "positive kept " + positive);
+        }
+    }
+
+    /* =====================================================================
+       7. THE STRIP'S FOUR FIGURES
+       ===================================================================== */
+
+    static void figures(List<City> cities) {
+        head("--- 7. SectorsView.figures is the old listFigures: its sums are the rows' ---");
+        for (City c : cities) {
+            Game g = c.game();
+            SectorBooks books = g.getSectorBooks();
+            List<Sector> order = SectorsView.marketOrder(g);
+            SectorsView.Figures f = SectorsView.figures(books, order);
+            double kept = 0, before = 0, workers = 0;
+            long posts = 0;
+            List<SectorsView.Row> losing = new ArrayList<>();
+            boolean standingWithPosts = false;
+            for (SectorsView.Row r : c.rows()) {
+                kept += r.kept();
+                before += r.keptBefore();
+                workers += r.workers();
+                posts += SectorFlow.plant(r.sector()).posts();
+                if (r.kept() < 0 && r.kept() * 1000 <= -.5) losing.add(r);
+                standingWithPosts |= r.standing() > 0 && SectorFlow.plant(r.sector()).posts() > 0;
+            }
+            losing.sort((a, b) -> Double.compare(a.kept(), b.kept()));
+            List<Sector> losers = new ArrayList<>();
+            for (SectorsView.Row r : losing) losers.add(r.sector());
+            check(c.name() + ": kept is the sum of the rows' kept, and last month's the sum of theirs", Math.abs(f.kept() - kept) <= NEAR * Math.max(1, Math.abs(kept))
+                    && Math.abs(f.before() - before) <= NEAR * Math.max(1, Math.abs(before)) && f.compared() == c.rows().get(0).compared(),
+                    "kept " + f.kept() + ", before " + f.before());
+            check(c.name() + ": the workers and the posts are the sums of the rows'", Math.abs(f.workers() - workers) <= NEAR * Math.max(1, workers) && f.posts() == posts,
+                    f.workers() + " of " + f.posts() + " posts");
+            check(c.name() + ": the sectors losing are the rows that lost, the worst first", f.losing().equals(losers), losers.stream().map(Sector::label).toList());
+            check(c.name() + ": the range runs where a plant with posts stands, and is said empty where none does",
+                    standingWithPosts == !f.throttles().equals("no plant standing") && standingWithPosts == !f.range().equals("—"), f.range() + " / " + f.throttles());
+            double move = f.kept() - f.before();
+            String tone = !f.compared() || Math.abs(move * 1000) < .5 ? SectorsView.TONE_MUTED : move > 0 ? SectorsView.TONE_GOOD : SectorsView.TONE_BAD;
+            check(c.name() + ": the move's tone is its sign's (muted, good or bad)", f.moveTone().equals(tone), f.moved() + " " + f.moveTone());
+        }
+    }
+}

@@ -313,11 +313,7 @@ final class SectorScreen {
 
     /** The sectors in Build's market order: by the group their own buildings are under (BuildCard.groupRank()), then as Sectors lists them. */
     List<Sector> marketOrder() {
-        List<Sector> all = new ArrayList<>(ui.game.getSectors().all());
-        java.util.Map<Sector, Integer> rank = new java.util.HashMap<>();
-        for (Sector s : all) rank.put(s, BuildCard.groupRank(BuildCard.groupOf(ui.game, s)));
-        all.sort((a, b) -> Integer.compare(rank.get(a), rank.get(b)));
-        return all;
+        return SectorsView.marketOrder(ui.game);
     }
 
     /**
@@ -328,11 +324,11 @@ final class SectorScreen {
      * to the Build category that relieves the thinnest (D13).
      */
     HBox listVitals(SectorBooks books, List<Sector> order, boolean animate) {
-        ListFigures l = listFigures(books, order);
+        SectorsView.Figures l = SectorsView.figures(books, order);
 
         // KEPT, counted up from last month's on a new month.
         VBox keptCell = kpi("KEPT", m(l.kept()) + "/mo", l.moved(), l.kept() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
-                l.moveTone(), l.keptInfo(), null, null);
+                moveColour(l.moveTone()), l.keptInfo(), null, null);
         if (animate && l.compared()) countUp(figureOf(keptCell), l.before(), l.kept(), v -> m(v) + "/mo");
         else stopCounting(figureOf(keptCell));
 
@@ -349,86 +345,6 @@ final class SectorScreen {
                 category == null ? null : "Build › " + category + ": the thinnest throttle",
                 category == null ? null : () -> ui.buildScreen.openCategory(category));
         return vitalsBar(keptCell, losingCell, workCell, runCell);
-    }
-
-    /**
-     * The list's four figures as words, off the books and the sectors' plants
-     * - a pure read, for the strip and the probes: what they kept and their
-     * move, the sectors losing and the words naming them, the workers and
-     * posts, the range they run at, the city's throttles under 100% with
-     * their ranges, and the Build category the strip's door opens (D13).
-     */
-    record ListFigures(double kept, double before, boolean compared, String moved, String moveTone, String keptInfo,
-                       List<Sector> losing, String losers, String losingInfo, double workers, long posts,
-                       String range, String throttles, String door) { }
-
-    static ListFigures listFigures(SectorBooks books, List<Sector> order) {
-        double total = 0, before = 0, workers = 0;
-        long posts = 0;
-        List<Sector> losing = new ArrayList<>();
-        for (Sector s : order) {
-            SectorBooks.SectorMonth now = books.get(s), then = books.previous(s);
-            total += now.netIncome();
-            before += then.netIncome();
-            workers += s.getWorkers();
-            posts += s.getPostsOffered();
-            if (now.netIncome() < 0 && toDollars(now.netIncome()) <= -.5) losing.add(s);
-        }
-        losing.sort((a, b) -> Double.compare(books.get(a).netIncome(), books.get(b).netIncome()));
-        double move = total - before;
-        boolean compared = books.hasComparatives();
-        String moved = !compared ? "after tax"
-                : Math.abs(toDollars(move)) < .5 ? "no change on last month"
-                : (move > 0 ? "+" : "−") + m(Math.abs(move)) + " on last month";
-        String moveTone = !compared || Math.abs(toDollars(move)) < .5 ? Palette.TEXT_MUTED : move > 0 ? Palette.GOOD : Palette.BAD;
-        String keptInfo = compared ? String.format("Last month %s. Business tax is charged on each company's own profit and "
-                + "never refunded on a loss, so a city where half the sectors lose money still collects "
-                + "from the other half.", m(before)) : null;
-        StringBuilder all = new StringBuilder();
-        for (Sector s : losing) {
-            if (all.length() > 0) all.append("\n");
-            all.append(s.label()).append("  ").append(m(books.get(s).netIncome()));
-        }
-        String named = losing.isEmpty() ? "every business made money"
-                : losing.size() == 1 ? losing.get(0).label() + " " + m(books.get(losing.get(0)).netIncome())
-                : losing.get(0).label() + " " + m(books.get(losing.get(0)).netIncome()) + ", "
-                  + losing.get(1).label() + " " + m(books.get(losing.get(1)).netIncome())
-                  + (losing.size() > 2 ? " and " + (losing.size() - 2) + " more" : "");
-
-        double lo = Double.NaN, hi = Double.NaN;
-        double[] thin = { Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN };
-        double[] thick = { Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN, Double.NaN };
-        for (Sector s : order) {
-            SectorFlow.Plant p = SectorFlow.plant(s);
-            if (p.none() || p.posts() <= 0) continue;
-            lo = Double.isNaN(lo) ? p.rate() : Math.min(lo, p.rate());
-            hi = Double.isNaN(hi) ? p.rate() : Math.max(hi, p.rate());
-            for (int k = 1; k < thin.length; k++) {
-                double r = p.ratios()[k];
-                thin[k] = Double.isNaN(thin[k]) ? r : Math.min(thin[k], r);
-                thick[k] = Double.isNaN(thick[k]) ? r : Math.max(thick[k], r);
-            }
-        }
-        StringBuilder throttles = new StringBuilder();
-        for (int k = 1; k < thin.length; k++) {
-            if (!(thin[k] < .995)) continue;
-            if (throttles.length() > 0) throttles.append(" · ");
-            String a = BuildScreen.pct(thin[k]), b = BuildScreen.pct(thick[k]);
-            throttles.append(SectorFlow.THROTTLES[k]).append(' ').append(a.equals(b) ? a : a.replace("%", "") + "–" + b);
-        }
-        // D13: the door goes to the Build category that relieves the thinnest of power, the road and health.
-        String go = null;
-        double least = Double.POSITIVE_INFINITY;
-        String[][] doors = { { "1", "Utilities" }, { "3", BuildAdvice.ROADS }, { "4", "Healthcare" } };
-        for (String[] d : doors) {
-            double r = thin[Integer.parseInt(d[0])];
-            if (Double.isFinite(r) && r < least && r < .995) { least = r; go = d[1]; }
-        }
-        String range = Double.isNaN(lo) ? "—" : BuildScreen.pct(lo).equals(BuildScreen.pct(hi)) ? BuildScreen.pct(lo)
-                : BuildScreen.pct(lo).replace("%", "") + "–" + BuildScreen.pct(hi);
-        String says = Double.isNaN(lo) ? "no plant standing" : throttles.length() == 0 ? "nothing in the city cuts it" : throttles.toString();
-        return new ListFigures(total, before, compared, moved, moveTone, keptInfo, losing, named,
-                losing.isEmpty() ? null : "Losing money this month, after tax:\n" + all, workers, posts, range, says, go);
     }
 
     /** RUNNING AT's (i). */
@@ -533,7 +449,7 @@ final class SectorScreen {
         // A save from before 0.7.43 carries the old sale's want, not the baskets asked for: nothing to say until a month runs.
         if (!shops.isSaleCounted()) return "the sale is not counted yet: a month has to run after a load";
         return "handed over " + BuildScreen.pct(shops.getHouseholdShare()) + " of what was asked"
-                + (plant.ratios()[low] < .995 ? " · " + SectorFlow.THROTTLES[low] + " " + BuildScreen.pct(plant.ratios()[low]) : "");
+                + (plant.ratios()[low] < SectorsView.GATE_SAID ? " · " + SectorFlow.THROTTLES[low] + " " + BuildScreen.pct(plant.ratios()[low]) : "");
     }
 
     /** A card's plant in words: "running at 39% · roads 64%" - the throttle that cuts it most, when one is under 100% - or the homes let, or "no plant standing". */
@@ -542,7 +458,7 @@ final class SectorScreen {
         if (Double.isFinite(plant.let())) return BuildScreen.pct(plant.let()) + " of its homes let";
         int low = plant.lowest();
         return "running at " + BuildScreen.pct(plant.rate())
-                + (plant.ratios()[low] < .995 ? " · " + SectorFlow.THROTTLES[low] + " " + BuildScreen.pct(plant.ratios()[low]) : "");
+                + (plant.ratios()[low] < SectorsView.GATE_SAID ? " · " + SectorFlow.THROTTLES[low] + " " + BuildScreen.pct(plant.ratios()[low]) : "");
     }
 
     /** "Industry · food mills": the Build category and the group a sector's own buildings are under, once when they are one. */
@@ -758,20 +674,7 @@ final class SectorScreen {
 
     /** ...and its word, before the sector's. */
     static String kindWord(BuildCard.WordKind k) {
-        switch (k) {
-            case BUILDING: return "building";
-            case SELLING:  return "selling";
-            case LAND:     return "land";
-            case STAFF:    return "staff";
-            case LICENCE:  return "licence";
-            case ORE:      return "ore";
-            case SUPPLY:   return "supply";
-            case CREDIT:   return "credit";
-            case MONEY:    return "money";
-            case ENOUGH:   return "enough";
-            case NONE:     return "no word yet";
-            default:       return "holding";
-        }
+        return SectorsView.kindWord(k);
     }
 
     /** The words after the kind: what is on site of theirs, the build card's "nothing recorded" before a month has run, or the word with "Holding: " gone. */
@@ -3701,7 +3604,7 @@ final class SectorScreen {
     static final double GATE_NAME = 200, GATE_MARK = 44, GATE_FIGURE = 96, GATE_PAYBACK = 84, GATE_PAYS = 210;
 
     /** The gates' heads, in BuildCard.GateKind's order: the sixth, since 0.7.122, the interest on its whole cost, and the seventh (I13-L) the mortgage lender's test - a column only where a building of the sector is a landlord's home. */
-    static final String[] GATE_HEADS = { "ore", "licence", "staff", "land", "pays", "interest", "lender" };
+    static final String[] GATE_HEADS = SectorsView.GATE_HEADS;
 
     /** Every building it owns at every gate (R4): one row each, and what it means under it. */
     VBox everyGate(Sector sector) {
@@ -7721,6 +7624,13 @@ final class SectorScreen {
         HBox row = infoLine(shown, whole, true, Palette.SIZE_CAPTION, Palette.TEXT_MUTED, STATEMENT - 16);
         row.setStyle("-fx-padding: 0 0 6 14;");
         return row;
+    }
+
+    /** The colour of the list's KEPT move: SectorsView's tone, the name of the Palette area it is coloured from. */
+    static String moveColour(String tone) {
+        if (SectorsView.TONE_GOOD.equals(tone)) return Palette.GOOD;
+        if (SectorsView.TONE_BAD.equals(tone)) return Palette.BAD;
+        return Palette.TEXT_MUTED;
     }
 
     /** The palette colour a sector's line asked for, or none. */

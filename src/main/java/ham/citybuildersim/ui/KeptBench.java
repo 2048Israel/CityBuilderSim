@@ -4514,7 +4514,7 @@ public final class KeptBench {
     public String[][] sectorsWords(String key) {
         ham.citybuildersim.SectorBooks books = ui.game.getSectorBooks();
         List<ham.citybuildersim.Sector> order = ui.sectorScreen.marketOrder();
-        SectorScreen.ListFigures l = SectorScreen.listFigures(books, order);
+        ham.citybuildersim.SectorsView.Figures l = ham.citybuildersim.SectorsView.figures(books, order);
         List<String[]> out = new ArrayList<>();
         out.add(new String[]{SectorScreen.m(l.before()) + "/mo", SectorScreen.m(l.kept()) + "/mo"});
         if (key == null) {

@@ -5,6 +5,7 @@ import ham.citybuildersim.BusinessDebtManager;
 import ham.citybuildersim.Sector;
 import ham.citybuildersim.SectorBooks;
 import ham.citybuildersim.SectorFlow;
+import ham.citybuildersim.SectorsView;
 import ham.citybuildersim.sectors.Retail;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -30,7 +31,7 @@ import static ham.citybuildersim.ui.Money.toDollars;
  * come first, the worst of them at the top and in red; those with nothing standing are one line; and the reason is a
  * line of its own at reading size. A business's head is the frame's path line, its figures stand in one strip, and its
  * investors' word is at the head of the page that scrolls, on every page but Investors, which says it itself. Every
- * figure is the wide pages' own ({@link SectorScreen#listFigures}, {@link SectorBooks}, {@link SectorFlow}).
+ * figure is the wide pages' own ({@link SectorsView#figures}, {@link SectorBooks}, {@link SectorFlow}).
  */
 final class SectorPanel {
 
@@ -56,7 +57,7 @@ final class SectorPanel {
     /** The businesses as the list ranks them: those losing money, the worst first; the rest that stand, in Build's market order; and those with nothing standing. */
     record Ranked(List<Sector> losing, List<Sector> rest, List<Sector> nothing) {
         static Ranked of(SectorBooks books, List<Sector> order) {
-            List<Sector> losing = SectorScreen.listFigures(books, order).losing();
+            List<Sector> losing = SectorsView.figures(books, order).losing();
             List<Sector> rest = new ArrayList<>(), nothing = new ArrayList<>();
             for (Sector x : order) {
                 if (losing.contains(x)) continue;
@@ -102,7 +103,7 @@ final class SectorPanel {
 
     /** The list's four figures: the wide strip's own. */
     private Region listFigures(SectorBooks books, List<Sector> order) {
-        SectorScreen.ListFigures l = SectorScreen.listFigures(books, order);
+        SectorsView.Figures l = SectorsView.figures(books, order);
         String category = l.door();
         return PanelPieces.figures(List.of(
                 new PanelPieces.Figure("KEPT", SectorScreen.m(l.kept()), l.kept() < 0 ? Palette.BAD : Palette.TEXT_HEAD,

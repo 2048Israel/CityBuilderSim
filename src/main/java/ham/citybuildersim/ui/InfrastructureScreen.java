@@ -129,7 +129,7 @@ final class InfrastructureScreen {
             {"Roads", "Transit", "Freight", "Ports", BOOKS};
 
     /** Each page's icon on its chip (0.7.29; FR4; UX9): the road, the bus, the lorry, the ship and the books. */
-    static final String[] INFRA_ICONS = {Icons.ROADS, Icons.BUS, Icons.LORRY, Icons.TANKER, Icons.BOOKS};
+    static final String[] INFRA_ICONS = {Icons.ROADS, Icons.BUS, Icons.LORRY, Icons.ANCHOR, Icons.BOOKS};
 
     /** The freight business's divisions, in the strip's order (FR4; spec-freight-and-infrastructure 6; UX9: the Ports are the Ports tab and no longer a chip here): All is today's Freight page, Haulage the trucks, Rail the railway. */
     static final String[] DIVISIONS = {"All", "Haulage", "Rail"};
