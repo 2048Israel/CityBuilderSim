@@ -320,6 +320,8 @@ once, one run a harness), then put back:
   the old 76 px columns put back (slice 11).
 FinancesPanelCheck 16's dock at 1536x864 (slice 13): with the scroller as tall as its cards, four red (the window
 ends at 852 against the console's top at 754; Pay in at 753-793 and Draw out at 799-839 under the console).
+FinancesBench's full cut rule (mine): red on SheetTable's cut group name ("A GROUP NOT WRITTE...", section 10) before
+`groupsHigh`, green after; the old rule was green on the same cut.
 
 ## Saves
 
