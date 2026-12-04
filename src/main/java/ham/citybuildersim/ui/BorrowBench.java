@@ -157,6 +157,9 @@ public final class BorrowBench {
     /** How far the toasts stand lifted over the stage's foot. */
     public double toastsLifted() throws Exception { return fx(() -> ui.toastsLifted()); }
 
+    /** How far the console lifts the toasts where it reaches their corner (0 where it does not; UXE1): what they stand over with the ticket closed. */
+    public double consoleLift() throws Exception { return fx(() -> ui.frame.ticket.underToasts()); }
+
     /* ----- the hand ----- */
 
     /** What carries these words pressed as the mouse presses it: the node on the surface that says them and has a hand, or stands on one - the last, as the amount names its money too. */
