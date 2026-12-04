@@ -34,8 +34,11 @@ Order: the model, the save, then the screens (contract 4).
    The after pictures are retaken on the final classes and reviewed (the Pictures section). Stopped here for the
    restart. 04:25: the six UI guards all OK on f0f9b6cd4 (target/ux22/bc-final4.txt; KeptCheck's callable Term 20 sale
    OK), --fast green, the maps committed; mends-at mailed, the stranger's review next (after the restart): merge
-   origin/main before its mends: 0.9.274 (KFS1, MED2) merged 06:18 (c41f2758d), the guards on it running
-   (target/ux22/bc-merge274.txt). The two left are UXE1's (c0c688ce8).
+   origin/main before its mends: 0.9.274 (KFS1, MED2) merged 06:18 (c41f2758d). On it: MoneyPagesCheck 14 red (the
+   young town's central bank idle) and KeptCheck 64's ladder red on the box, both mended (Calls); KeptCheck all OK on
+   the box at 1706adac4 (target/ux22/bc-box274c.txt), MoneyPagesCheck all OK there (bc-box274.txt); UiSteadyCheck,
+   FrameCheck, FinancesPanelCheck, BorrowScreenCheck, SankeyCheck, SaveFileCheck, ChartCheck OK here (bc-merge274.txt).
+   The two left are UXE1's (c0c688ce8).
 
 ## Calls (★ a design choice)
 
@@ -272,7 +275,8 @@ Order: the model, the save, then the screens (contract 4).
   Close it now's ticket (`closeOf(live)`) without Close it now's month hand, the most to pay typed in the odd months,
   which is there because the ladder's offers can stand still for months. On the gate box's months they did, all six,
   while the curve moved in all six: drawn in none, the page equal to one built new each month, and "a month whose
-  figures moved draws it again" read 0 of 6. The ladder's watch now carries `LADDER_MONTHS` on whichever spot sees it.
+  figures moved draws it again" read 0 of 6. The ladder's watch now carries `LADDER_MONTHS` on whichever spot sees it:
+  on the box 3 of 6 months drew it, on the laptop 5 of 6.
 - **The DeskCurve on The book, still on the laptop** (KeptCheck 64, the merged tree on the laptop only): the desk's
   figures (the curve at 12 and 120 months, the book's worth) stood to the bit for the six months watched, so the
   fixture line "moved in 0 of the 6 months" was red; on the gate box's months they moved and it is green. The curve
