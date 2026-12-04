@@ -19,6 +19,35 @@ Slice A (People, Household money):
   its books as its month's flow (`HouseholdFlow.of`), "The statement" one click away with all seven fee parts;
   a tier's head opens the tier's flow (`HouseholdFlow.ofTier`).
 
+Slices B and C (Services; from their commits, 7db982a43, 31a266823, bba4a0248):
+- **Services' tabs** carry their worst figure and a dot.
+- **Health** (mockups 4, 5): the overview is the sick rate and what drives it, the short cares as alarms, the four cares as
+  cards, the bill the last line with "The books, wide"; the care pages to mockup 5. The Books tab goes; its sheet opens by the door.
+- **Education** (mockup 6): Overview, Schools and After school. The qualification ladder moves here from Policy › Wages with College,
+  University and the professions. Each step says its own seat price and who pays it, the posts as People › Work counts them, the
+  openings named, the bill and the net by sign. The Books tab goes.
+- **Utilities** (mockup 7): Overview, Power and Water; power's sale to the water works is one internal transfer line in each book,
+  netting to $0 together. **Safety** (mockup 8): one page, with the forecast of one more station (`Crime.oneMoreStation`). Their Books
+  tabs go.
+
+Slice D (Government, Sectors):
+- **Government** (mockups 9, 10, 14; D1, 42d11a760): the Overview's month is `GovernmentFlow`'s Sankey in place of the two bars, drawn
+  without the non-tax lines; a broke-to-hoarding scale; earned, surplus and banked in one line (the bridge's steps in the fold "the
+  bridge, line by line"); the central bank one line (`GovernmentScreen.centralLine`: what it is owed of its ceiling, the arrears) with
+  a door to the Bank. Revenue: each tax's rate in its row, what is not a tax apart after the taxes. Spending: its alarm,
+  Infrastructure's cost as a line, the debt as a statement (owed, the coupons paid in cash, the discount or premium wearing off, the
+  budget's interest). Both lists are `BudgetLines`'.
+- **Sectors › The economy** (mockup 12; D2, a021c32b2; `ui/EconomyPage.java`): Output leaves Government for Sectors' first tab. The
+  year's output on top; the construction and trade alarms; the month as one bar with GDP as a tick, and four tiles (consumption,
+  investment, government, net exports); the imports by who buys them; the rolling-year chart moved as it stands
+  (`TimeChart.kept("sectors:economy")`, Wide only; the panel a line to Wide and History). `GOV_PAGES` is the three. Every Output door
+  opens The economy: the top strip's GDP (`UserInterface.openHeadline`), Finances' debt-against-output cell, Government's "Against the
+  economy" card.
+
+Polish (P1, dfcf67280): Health's head bill is the gross (`Healthcare.getGrossCost()`) with the net by sign under it, as Education's (its
+tile and books by sign too). Household money Wide's statement notes are 10 px outside the flow. Then 2a4a13bbf: that note's style is set
+once, so a kept redraw sets none.
+
 ## The model's read-only getters (no figure, no month changed)
 
 - `Crime.oneMoreStation(stationOfficers)`, a `Forecast` record: coverage and crimes now and with one station.
@@ -29,6 +58,36 @@ Slice A (People, Household money):
 - `GovernmentView.withoutNonTax()`: the taxes less the expenses.
 - `BudgetLines` (new): Revenue's and Spending's lines by name, which taxes are taxes, the gains.
 - `HouseholdFlow`, `GovernmentFlow` (new): the two Sankeys, pure.
+
+## Shared pieces
+
+Added beside what was there, for any lane that needs them; no shared method draws or reads otherwise. The bench lists that changed
+with their own pages are in the last paragraph.
+- `ui/Icons`: `RIGHT`, `PERSON`, `COUPLE`; `ofShape(FamilyStructure)`, `ofTier(PayTier)`, `ofSchool(EducationType)`.
+- `ui/Palette`: `MONEY_OUT`, `MONEY_OUT_LIGHT`, `MONEY_OUT_DARK` (orange, the spending side of every flow).
+- `ui/SankeyPane`: `of(s, width, height, open, icon)` and `of(s, width, height, open, camera, icon)`, the icon a
+  `Function<Sankey.Node, String>` (an SVG path) drawn on the band's label (`TAG_ICON`); the old `of(...)` passes null and draws as before.
+- `ui/Frame`: the crumb "The economy", key "sector|economy", no door (while no business is open and `SectorScreen.economy`).
+- `ui/PanelPieces` (package): `groupHead(svg, colour, title, hint, right)`, `Tile` and `tiles(List<Tile>)`,
+  `alarm(svg, tone, figure, words, why, door)`, `iconChip(text, colour, svg)`, `allWell(words)`.
+- `ui/PanelBench` readers: `alarms()` (`AlarmFacts`), `matrixRows()`, `matrixHeads()` (`MatrixRow`, `MatrixHead`), `pressMatrix`,
+  `coverView`, `homesShapes`, `iconsBeside`, `tipNear`, `pressStarting`, `servicesAt`, `policyAt`, `openServices`, `litNow`,
+  `legendWords`, `costWords`, `leastTypeOutsideFlow`, `booksTypeWide`, `foldPeople`, `hasFlow`, `inPanel`, `picturesBelow`,
+  `peopleWorkOpen`; statics `overviewPage`, `coverWords`, `matrixShapeName`, `washOf`, `coverViewName`, `leftViewName`, `flowHalf`,
+  `statementHalf`, `pct`, `times`, `wouldComeRows`, `policyWagePages`.
+- `ui/KeptBench` readers: `servicesTabs()` (`Tab`), `servicesScroller`, `servicesParts`, `servicesBooks`, `foldToggles`, `foldOpen`,
+  `afterSchoolSwitch`, `afterSchoolStage` (get and set), `economy(name)` (a `Page`, panel and wide), `governmentAllFolds`,
+  `shownScroller`, `shownParts`, `shownCharts`, `governmentFlowFit`, `PEOPLE_GROUPS`, `peopleParts`, `householdMatrix()` (`GridCell`),
+  `householdMatrixByName`, `chips`, `householdSwitch`, `booksSwitch`, `lit`, `householdCoverView`, `householdStatementHalf`,
+  `householdBooksHalf`, `householdTiers`, `householdBooks`, `nodesUnder`; statics `leftViewName`, `coverViewName`, `flowHalf`,
+  `statementHalf`.
+- `ui/BooksBench`: `economy()`, `finances(area, page)`, `govPages()`, `CONSTRUCTION_HEAVY`; `showing()` names "The economy".
+
+Changed with their pages, not added: `PanelBench.TierFacts`, `tiers()` and `gridWide()` are removed with Household money's table;
+`KeptBench.PEOPLE_FOLDS` is People's seven `today-*` folds; `KeptBench.governmentFolds()` has no "output"; `householdView(s)` are the
+matrix's two views.
+
+UX21 receives The economy as Sectors' first tab (`SectorScreen.TOP_PAGES`); UX23 the ladder in Education › After school.
 
 ## ★ Findings and calls
 
@@ -68,6 +127,21 @@ Slice A (People, Household money):
     transfer is added to power and taken off water) but stood on both books' sides; it is now one internal
     transfer line in each, netting to $0 in "both together".
 - Home fuel is 0 in every played city today (R0c is not saved), so the big city's statement gap was parking.
+- ★ The construction alarm stands when construction is half of the month's GDP or more (`EconomyPage.CONSTRUCTION_HEAVY = .5`,
+  EconomyPage.java:35, used at :225). Mockup 12 gives no threshold.
+- The panel's Economy draws no chart: a line with doors to Wide and History (mockup 12's note 4). Wide draws the rolling-year chart as
+  it stood on Output.
+- ★ Sectors' rows are "The economy" first and "The businesses" second (`SectorScreen.TOP_PAGES`); the list of businesses is still the
+  tab's default page.
+- ★ The import rows name the goods in the row's name ("The builders' materials", "The shops' food", EconomyPage.java:325-328), since
+  ScaleRow's tag sits after the bar.
+- ★ Health's bill is printed with a minus, as Crime's; Education's is printed positive.
+- Revenue's fuel duty, port dues, capital gains tax and dividend tax show no rate: `TaxPolicy` has no getter for them. The rate needs
+  the getter first (a later batch).
+- ★ The Infrastructure line's door opens Infrastructure › Roads.
+- ★ The flow lists revenue in `BudgetLines`' order, not by size.
+- CHECK, for a later batch, not ours: BooksPanelCheck's section 6 run alone once showed Real Estate's Investors statement
+  "$0.00000000000000048" cut short (a near-zero figure formatted in full). Not seen in the full run.
 
 ## Retired and moved assertions
 
@@ -271,6 +345,255 @@ and `PanelBench.perFamily()` (L969, no caller) read it and `NewGameCheck` L1735 
 slice's files. KeptBench no longer writes it. The next slice that may touch PanelBench and NewGameCheck can delete the field, its comment (stale:
 "whether the per-tier table shows one family or the whole city") and those two reads.
 
+### KeptCheck, Services (harness H-K1)
+
+Old lines are KeptCheck.java at b476897b3 (before the slice). Each row is the same assertion on the new page, or retired where its subject is gone.
+
+| old line | old label | disposition | reason | new label |
+|---:|---|---|---|---|
+| 1887-1895 | "Health, X: the fold health:K opened / closed" (`SERVICES_FOLDS`, Health's five pages) | kept, widened | the five pages and their statement folds stand; the fee folds they now carry (health:fee:general, CHILDCARE, SENIOR, death) are added to each row | "Health, General care: the fold health:fee:general opened" and so on, same sentence |
+| 1891 | "Education, Basic ladder: the fold education:ladder opened / closed" | moved | the basic ladder is Schools' (`ServicesScreen.homeOf`); `servicesFoldStands` still asks `noBasicStands()` | "Education, Schools: the fold education:ladder opened / closed" |
+| 1891-1892 | "Education, College / University / Professions: the fold education:COLLEGE / UNIVERSITY / professions ..." | moved | the three are After school's; its one fold is `education:courses` ("each course: why that many and not more") | "Education, After school: the fold education:courses opened / closed" |
+| 1893 | "Utilities, Overview: the fold utilities:power / utilities:water opened / closed" | moved | the statements are on Power's and Water's own pages (the Overview is the one picture and the bill); Power also has the dispatch fold | "Utilities, Power: the fold utilities:power / utilities:dispatch ...", "Utilities, Water: the fold utilities:water ..." |
+| 1894 | "Safety, Overview: the fold safety:causes ..." | kept | Safety is one page; the reasons table still folds on it | same |
+| 1894 | "Safety, Police / Prisons: the fold safety:police / safety:prisons ..." | moved | both are the Overview (`homeOf`); `servicesFoldStands` still asks `noPrison()` | "Safety, Overview: the fold safety:police / safety:prisons opened / closed" |
+| (from `KeptBench.servicesPages()`) | the page choices "Education, Basic ladder / College / University / Professions / Books", "Utilities, Books", "Safety, Police / Prisons / Books", "Health, Books" (section 27, cityInThePanel, the hover sweep L2618, the nothingSet sweep L11328) | moved | the list reads the new pages by itself; each Books tab went with "The books, wide" (a hidden page), held by the new `ux20Services` | "Education, Schools", "Education, After school", "Utilities, Power", "Utilities, Water"; "Services wide, Health, Books" and the same for Education, Utilities and Safety |
+| 10365-10369 | section 101: "each kind of school that hosts research and stands has its research posts line ..." and "...and no other card has one ..." | retired | the redone Education has no "Research posts" line on any card: its posts are the ladder's and People › Work's, its schools' figure "openings for graduates" (`ServicesScreen.postsWords`) | none (the `schools` fixture line it read went with it) |
+| 10370 | "Services, Education in the town (the schools' research posts)" (`nothingSet`) | moved | the page (Education's Overview) stands; only the label named the research posts | "Services, Education in the town (the Overview)" |
+| 10371 | "Services, Education in the town" (`monthsAgainstNew`) | kept | the page stands | same |
+
+The slice mended one red in the page, not in the assertion: B1's "Health, Overview: the redraw and the next equal a page built new".
+`ServicesScreen.careCard()` built the "Build for it" pill in the card's own scope ahead of the name row, so in a month the care was met
+the name row took the pill's Row, still dressed as the pill (13 px taller). Kept hands nodes back by their order in a scope. A conditional
+door is now a scope of its own (`Kept.scope("build", ...)`): in `careCard()`, the burial ground's door (Death care) and the no-prison
+card's (Safety). target/ux20/K1's HkAll: 0 of 96 pages differ after it (panel and Wide, the books sheets too, three months).
+
+### BooksPanelCheck (slices D1, D2; harness H-D)
+
+Old lines are BooksPanelCheck.java at a021c32b2. D1 left 5 reds by design and D2 10 (target/ux20/D1-books.md, D2-books.md); H-D rewrote
+the 15 and retired 1. None loosened: each asks the page for the model's figure where the page now says it.
+
+| old line | old label | disposition | reason | new label |
+|---:|---|---|---|---|
+| 349 | ...the gain on its own paper a step of it | moved | the bridge's lines left the card for the fold "the bridge, line by line" (shut); the counts line keeps EARNED, SURPLUS, BANKED and the three largest steps as chips. The check opens the fold, reads the step (still -CUSTODY) and shuts it | "...the gain on its own paper a step of it, in the bridge's fold" |
+| 450 (x2) | Revenue / Spending: the Overview's ring says so | moved | the two rings are gone (ids gov.ring.* with them); THE BUDGET, THIS MONTH's key says "$X taken in", "$Y paid out" | "Revenue / Spending: the Overview's head says so" |
+| 452 (x2) | Revenue / Spending: and its bar (Taken in / Paid out for $X) | moved | the two bars are gone; THE MONTH, AS A FLOW's head says "$X in, $Y out", the accounts' totals | "Revenue / Spending: and its flow card's head" |
+| 404 (x4) | the output's CONSUMPTION / INVESTMENT / GOVERNMENT / NET EXPORTS is the accounts' | moved | no gov.part.* card: the four are tiles of sectors.economy.tiles (m() of the getter; s() for net exports, a true minus) | "The economy's Consumption / Investment / Government / Net exports tile is the accounts'" |
+| 407 | the page's figure is GDP | moved | no gov.gdp: sectors.economy.figures "THIS MONTH \| $X" and sectors.economy.year "$X this month" | "the page's figure is GDP: this month's, in the year's line and the figures" |
+| 416 | the bar's key has the four parts | moved | sectors.economy.bar: names in lower case, m() of each, no plus sign | same label |
+| 417 | what is past the bar's mark is the parts below nothing; no part is below nothing, and the bar has no mark | moved | "GDP $x ends at the mark: $y past it" is now the key's "the tick: GDP, $x" and the line "The bar runs $y past the $x: ..."; both only while a part is below nothing | same labels |
+| 518 | a click on the top strip's GDP opens Government's Output | moved | it opens Sectors › The economy; `BooksBench.showing()` says "showSectorMenu\|The economy" | "...opens Sectors' The economy" |
+| 520 | ...which says the month's GDP | moved | sectors.economy.figures and .year, not gov.gdp | same label |
+| 524 | ...and from Government's own Overview | moved | it lands on The economy | same label |
+| 79 (section 6) | "Government's Output fits" and "...with its N folds open fits" | retired | GOV_PAGES' copy named "Output", which opens the Overview now, so both passed on the wrong page | The economy's own fit checks, panel and wide; "the pages walked are the tab's own three" (GOV_PAGES = `BooksBench.govPages()`) |
+
+Added beside them: section 4's doors to The economy from Government's AGAINST THE ECONOMY and from Finances' debt against output (wide).
+Unchanged and passing on The economy: 406 "the four parts are GDP" (model getters only) and 519 "...beside the map". By design and never
+red: the central bank's box is one line (`centralLine()`); its "Printed this month / since founding / Repaid this month" rows and the
+arrears by line left with it.
+
+### GovernmentViewCheck and SankeyCheck (harness H-D)
+
+Nothing moved or retired. GovernmentViewCheck section 6 (`withoutNonTax()`) and SankeyCheck section 3's government flow
+(`GovernmentFlow.of`, on both cities and a deficit month) are new.
+
+### KeptCheck, Government and The economy (harness H-K2)
+
+Old places are KeptBench.java and KeptCheck.java at dfcf67280.
+
+| old place | old label | disposition | reason | new label or place |
+|---|---|---|---|---|
+| `KeptBench.governmentFolds()` | the fold "output" (Output's "how many months are recorded") | retired | the fold left with the page; the months recorded are in The economy's hero when the year is annualised, and nothing folds | the list is the six folds the three pages hold; `governmentAllFolds()` adds "bridge lines" (the Overview's "the bridge, line by line") for the new sections |
+| KeptCheck.governmentChoices 8065-8069 | `here = (f.equals("output") && p.equals("Output")) \|\| ...` | retired | the key and the page are gone; the term was dead | the other two terms (Overview's treasury, Spending's debt) as they were |
+| KeptCheck.governmentChoices | "Output page", "Output: fold treasury / debt / output / bridge:0 / bridge:1 / claims / ways back opened" and "closed", "Output: every fold and line open / closed" | retired | `governmentPages()` is Overview, Revenue and Spending; the loop makes no Output choice | the three pages' choices unchanged; Output's figures are The economy's, held by the new `ux20Government` |
+| the same loop | "Overview / Revenue / Spending: fold output opened / closed" | retired | "output" is not in `governmentFolds()` | none (no page has the fold) |
+| cityInThePanel | "the Government Output page in the panel" (`pageKeptCaused(..., 49)`) | moved | the page is The economy | "Sectors' The economy page in the panel" (same sweep, same 49) |
+| loops of `governmentPages()` (8493, 8507, 8518, 8585, 9856, 9948) | one choice or section per page | kept | three pages now, from the list | unchanged |
+| kp6Government (section 71), the deficit fixture | "the central bank's printing and the arrears owed cause the cards they are meant to (CENTRAL BANK lines N, OWED AND UNPAID lines N)" | moved | the Overview says both in one line, `centralLine()` ("Central bank · owes $X of a $Y ceiling (N months of revenue) · $Z owed and unpaid"), drawn where `showsCentralBank()`; the markers are "Central bank · owes" and "owed and unpaid", the condition the same | "...cause the line they are meant to (central bank lines N, owed and unpaid lines N)" |
+| kp6Hover (section 80) | "the Government Overview: a ringKeyRow was found on the page of this city, to put the pointer on" | retired | the rings and their key rows (`Pieces.ringKey`) are gone: the month is a SankeyPane | none |
+| kp6Hover (section 80) | "the Government Overview: a bridgeRow was found on the page of this city, ..." | moved | the bridge's rows are inside the fold "the bridge, line by line" (key "bridge lines"), shut as the page opens; the look is taken with it open | same label; `hoverKP6(..., bridgeOpen, "bridgeRow")` |
+
+Added, not moves: KeptCheck.sectors section 47, "Sectors' The economy page" (`pageKeptCaused(..., 47)`); `ux20Government`, `ux20Held`,
+`ux20Flow`, `ux20Chart`; FrameCheck section 5's `economyPath` (Government's door "The economy", two crumbs, the last no door, Back to the
+Sectors list). H-K2 moved or retired nothing in FrameCheck. Section 48's `pageShows` was not added for The economy (see Mutations).
+
+### Restated by hand (P1, dfcf67280, and after H-K2)
+
+| file:line | old label | new label | why |
+|---|---|---|---|
+| PanelPagesCheck:475 (section 5) | "overview: the head's THE BILL is the net the books say, in the sign they say it (Healthcare.getNetCost(), ...)" | "overview: the head's THE BILL is what health costs the city as spending (Healthcare.getGrossCost(), ...), as Education's and Safety's" | P1 made Health's head bill the gross, as Education's |
+| PanelPagesCheck:478 (section 5, new) | none | "overview: ...and under it the net by its sign (Healthcare.getNetCost(), "...")" | the net stays on the page under the bill, worded by its sign, so the old line's figure is still asserted |
+| PanelPagesCheck:2114 (section 11, panel and wide) | "people: the idle alarm's door "Schools" lands where it mends", landing on Education's Overview (`PanelBench.overviewPage()`) | same label, landing on Education › Schools (`EDUCATION_PAGES[1][1]`) | slice B2 sent the door to Schools; the idle alarm first stood in the check's city at 0.9.272, so the old landing had not been run against B2's door |
+| FrameCheck:772 (section 12) | "a scroll the player makes between months is theirs", at `SCROLLED + SCROLLED / 2` (360 px) | same label, at `SCROLLED / 2` (120 px) | People (mockup 1) is about 680 px shorter; its run at the laptop window is 311 px, so a scroll to 360 px stops at the foot (311.2 px) and the foot rule carries it on a month (379.2 px): target/ux20/F1/probe-run.txt. Main and the base are green at 360. The new place is still the player's own, not the foot |
+
+## Mutations
+
+Each new or rewritten assertion was shown red by a scratch edit: a copy of the source compiled into a scratch directory put first on the
+class path, the tree never edited (H-A1 edited in place and put the files back with `cp`, `cmp` byte for byte). Drivers and logs are in
+target/ux20/ (H-*-mutations.md name them). "yes": red under the mutation.
+
+### H-A1: PanelPagesCheck 11 and 12 (People, Household money)
+
+| assertion | mutation | red |
+|---|---|---|
+| people: the head's HOUSEHOLDS is FamilyModel.totalHouseholds() | headCard: `totalHouseholds() + 1` | yes |
+| people: the idle alarm's door "Schools" lands where it mends | alarmDoor: "schools" opens Health | yes |
+| people: the group WHO LIVES HERE is headed by its icon | whoGroup headed by Icons.HOMES | yes |
+| people: the care line says the four rings Services says; Childcare's ring is the model's | careLine: childcare's figure is General care's | yes |
+| people: "light the homes on the map" lights exactly the buildings with a housing recipe | lightHomes takes those with none | yes |
+| people: the EI dial's door opens Policy › Promises › Out of work | the door opens Promises › Health | yes |
+| icons: every FamilyStructure has an icon from Icons.ofShape | ofShape(SINGLE_ADULT) empty | yes |
+| household money: the head's GOING SHORT is getHungerRate(); the five figures in order | GOING SHORT ends in "!" | yes |
+| household money: every tier with earners is a column headed by Icons.ofTier, its name and wage | tierHead's icon Icons.POPULATION | yes |
+| household money: the two bands' cells are the month left over; in Months of cover, monthsOfCover(..., stage) | familyCell + 1; cover taken with no stage; NEVER_SHORT "never" | yes (each) |
+| household money: the retired row, the "every household" foot, each outside tile are the model's | retiredCell, footCell, outsideTile + 1 | yes (each) |
+| household money: a click on a tier's head opens that tier's flow (HouseholdFlow.ofTier) | the click opens the next tier | yes |
+| household money: "The statement" says every line of statementFor() and feePartsFor() | "Healthcare and school fees" + 1 | yes |
+| people: the alarms stand worst first and the page draws the worst three | the sort reversed | no on the young town (every alarm amber); yes on the 1900 city, where the assertion now runs (HA1-mut2.txt) |
+
+Not shown red: "stays Months of cover across a month" (not mutated: it would need a hook in the clock's redraw); the foot row's "never $0
+under a tier with no earners" (this town has no such tier; true to the model, it goes red on a city whose retired came from a tier nobody
+earns in now); "Nothing needs you here" (no fixture city is free of every alarm).
+
+### H-A2: SankeyCheck 3 (the household flows), KeptCheck ux20Kept
+
+| assertion | mutation | red |
+|---|---|---|
+| household flow: the fees node is fees(), its seven parts feePartsFor()'s; foot() empty | HouseholdFlow.of: the fuel part 0 | yes |
+| tier flow: the fees node is the row's seven parts; it ends in the row's disposable and vouchers less spending and the four parts | ofTier: home fuel + 1; pensions + 1 | yes |
+| refused() empty; every tone a Palette colour (so common()'s laws run on these flows) | the wages-to-tax band negative; a tone "NOPE" | yes |
+| every household's flow ends in statementFor().left(); the flows drawn for the city's cells and tiers | left() + 1; the left-over node keyed "kept" | yes |
+| People: the head card, the six groups, the alarm rows the same nodes every month; the page has its head, alarms and six groups | scopes keyed by the month; WORK titled "Jobs" | yes |
+| Household money: the matrix's grid children the same nodes; it stays on Months of cover, its chips the same buttons | a new Label each draw; coverView reset on a month; the head's scope keyed by the month | yes |
+| the books: the flow pane the same pane, the card the same node, the switch held on The statement | the pane's and the books' scope keyed by the month; statementView reset | yes |
+| the zoom put by hand held, the camera never reset, and as put back on The flow | the camera reset every draw; on a new month | yes |
+| the figures are the new month's: the page and the statement equal a page built new | matrixCell keeps its first text; the total alternates "!" | yes |
+| the switches light what is put (Left over, Months of cover, The flow, The statement) | each switch always lights one side | yes |
+
+Not shown red: the layout law on its own (the same common() call as the tone law, which went red); the parking part (0 in every cell of both
+cities; the fuel part was used); the premises ("fixture: ... a family cell and a tier", "with cells that say something", "the card and a
+SankeyPane are on the page"), red only when the page has nothing.
+
+### H-B: PanelPagesCheck 5 and 6 (Health, Education), SchoolingPageCheck
+
+| assertion | mutation | red |
+|---|---|---|
+| Health's head: OFF SICK, BURIAL GROUND, THE BILL, BACK IN FEES the model's | H1-H4 | yes |
+| a care is an alarm with its Build exactly while short | H5: an alarm while enough | yes |
+| the bill is the last line, its wages, buildings and fees the books' | H6 (with a fixture where wages and buildings differ) | yes |
+| the four care pages' heads are the model's | H7-H10 | yes |
+| "The books, wide" opens the sheet wide; its lines; the old door Health › Books lands there | H11 hiddenPage() false; H12 no widening | yes |
+| people: a full ground with the ovens at 90%: the care line and the alarms | P1: the filling alarm's figure at half | yes |
+| each step its own seat's price; the household's and the city's shares | E1, E2 | yes |
+| College's posts are People › Work's; "openings for graduates", never posts | E3, E4 | yes |
+| the money line's gross bill, tuition and net by sign; the sheet's net worded by sign; the tuition back the households' share | E5, E6, E7 | yes |
+| the old doors College / University / Professions land on After school | E8 | yes |
+| the heads' companions (Education, After school) and After school's big figure | E9, E10, E14 | yes |
+| a Build for each school somebody would come to, none where nobody would; the university says nobody would come | E11, E12 | yes |
+| a short stage named in the head's sentence | E13 | yes |
+| the strips: Health's five pages, Education's three, no Books tab | C1, C2 | yes |
+| UNBURIED; schools that cost nothing; the rungs' facts; a built college "built"; the unbuilt list | C3-C7 | yes |
+| Policy › Wages has no "The ladder", After school has it | C8, C9 | yes |
+| the pages' own doors; every word fits, panel and wide, both windows | D1 homeOf falls to the overview; D2 the big figure at 300 px | yes |
+| SchoolingPageCheck: two runs, left + cost = paid, the end figure afterCost, the scale the longest pay | R1, R4 | yes |
+| SchoolingPageCheck: the posts People › Work's, the verdict on the ladder's standing posts; Wages without the ladder | R2, R3, R5 | yes |
+
+Not shown red: "after school: each school that stands nowhere and nobody would come to says it is not built, once" in the panel (E12 turned
+the sentence off; the wide copy went red, the panel label did not); the per-window `inPanel()` half of pagesFit's door label (no screen
+mutation opens a page wide by itself).
+
+### H-C: PanelPagesCheck 7 and 8 (Utilities, Safety), CrimeCheck
+
+| assertion | mutation | red |
+|---|---|---|
+| Utilities' head: POWER DELIVERED, UNSERVED (and red), THEY EARN, WATER, POWER (not green over a short power); the sentence's delivered share | U1-U5, U22, U23, U24 | yes |
+| Power's and Water's heads (PLANTS, MADE, ASKED); what power earns; water's wages | U6-U9 (U9 with a fixture where wages differ) | yes |
+| the strip's three pages, no Books tab; the old door Utilities › Books; the sheet opens wide; "Sales to business"; no word of the road | U17-U19, U21, U25 | yes |
+| each book leads with its outside figure; the transfer one line in each book, $0 together; no transfer line without a sale | U10-U16 | yes |
+| Safety's head: the crimes in the warning tone, POLICE COVER, TAKEN OFF, IN PRISON; the officers on shift one number | S1-S5, S24 | yes |
+| the police group's line and chips; what it did; no prison said once, in the alarm | S7, S8, S9, S12 | yes |
+| the forecast's words are Crime.oneMoreStation()'s; the chip once beside a Build | S10a, S10b, S11 | yes |
+| the bill line; nothing spent one line; the founding constabulary in the police group; THE BILL with a station paid | S13, S14, S21, S6 | yes |
+| the books' costs; what crime took | S16, S17, S15n | yes |
+| Safety's strip one page; the old door Safety › Prisons lands on the Overview | S18, S19 | yes |
+| CrimeCheck: the coverage and the crimes, now and with one more station; no forecast for a city nobody lives in | Ka-Kd | yes |
+
+H-C-mutations.md names no assertion left unshown.
+
+### H-K1: KeptCheck ux20Services, ux20Tabs, ux20ServicesPage, ux20AfterSchool
+
+| assertion | mutation | red |
+|---|---|---|
+| each tab's chip, name, worst figure and dot the same nodes every month | M1, M10, M11: new nodes for Kept's | yes |
+| each tab's figure says the new month's worst | M2: words cached from the first draw | yes |
+| each part of Health's Overview the same node every month | M3: a group's scope keyed by the month | yes |
+| the scroll where it was put; some page scrolled and was held | M4: `setVvalue(0)` after the page is set | yes |
+| the fold toggles the same nodes, and stay open | M5 (open in even months only), M6 (a new Label) | yes |
+| After school's switch lights the stage put and holds it | M7: the stage reset each draw | yes |
+| each books sheet's parts the same nodes | M8: the sheet's scope keyed by the month | yes (all four sheets) |
+
+Not shown red: "...and the page equals a page built new at each month" was not mutated in the narrowed run. The same assertion
+(`againstNewHeld`) was red on Health's Overview before the mend above and is green after it.
+
+### H-D: BooksPanelCheck 2, 4 and 6; SankeyCheck 3 (the government flow); GovernmentViewCheck 6
+
+| assertion | mutation | red |
+|---|---|---|
+| Revenue / Spending: the Overview's head and the flow card's head say the totals | the head's and the flow head's figure + 1 | yes |
+| the gain on its own paper a step of it, in the bridge's fold | the custody step's sign | yes |
+| the flow closes on Surplus and its figure; the gains join by name | "Surplus" to "Kept"; "Exchange gain" to "Exch gain" | yes |
+| EARNED, the budget tile, BANKED from opening to closing | each + 1; the opening for the closing | yes |
+| each tax with a dial has its rate in its row, no non-tax has one | the property tax reads the profit rate; a non-tax row given a rate | yes |
+| the taxes first, the non-taxes apart; together what was taken in; their heads | the order inverted; notTaxes() skips "Land sold"; the heads + 100 | yes |
+| Spending's lines are BudgetLines'; a row for each with something; the empty ones one line | the first figure + 1; every row + 1; the separator | yes |
+| Infrastructure's cost is EconomyManager's | + 1 | yes |
+| THE DEBT: what is owed; the cash coupons; the wearing off only when something; the interest and what it comes to | owed + 100 (+ 1 hid in the rounding); coupons + 1; `if (true)`; the interest + 1 on the page and in NationalAccounts | yes |
+| The economy's four tiles and each tile's parts are the accounts'; the four parts are GDP | a tile's getter wrong; the shops read rent; NationalAccounts' gdp + 1 | yes |
+| the page's figure is GDP; the year a year of output | THIS MONTH + 1; the year x 2 | yes |
+| the bar's key; what is past the mark | s() for m(); the tick's key never added | yes |
+| who buys abroad: the three imports, the biggest first, the head their sum | the builders read food; the sort not reversed; the head + 1 | yes |
+| the alarms stand by their conditions | `>=` to `>`, `<` to `<=`, the building alarm's figure reads GDP | yes |
+| the doors to The economy: the top strip's GDP, Government's Overview, AGAINST THE ECONOMY, Finances' debt (wide) | openHeadline to the list; the door to Revenue; Finances' door to the list | yes |
+| the pages walked are the tab's own three | GOV_PAGES gains "Output" | yes |
+| Sectors' The economy fits, panel and wide | HERO_FIGURES_PANEL 220 to 900; HERO_FIGURES_WIDE 560 to 3000 | yes |
+| SankeyCheck: refused() and foot() empty; each band its line's figure; it comes to getBalance(); SURPLUS or DEFICIT closes it; each door a GOV_PAGES page | the closing removed, swapped or not negated; revenue in column 2; bands x 1.1; doors "Output" | yes |
+| GovernmentViewCheck 6: withoutNonTax() the taxes less the spending; it differs from the balance by the non-tax lines and the gains; below nothing in a month of no tax | returns getBalance(); its absolute value; notTaxes() skips "Land sold" | yes |
+
+Not mutated: the three fixture premises (a month that kept money with gains; taxes with a rate and lines that are not taxes; the four ways
+the two alarms can stand); The economy "with its N folds open" (the page has no fold); the deficit month's flow to scale in Palette's tones
+(common()'s law). CHART_WIDE at 3000 alone is no fault the fit check sees: the chart's Canvas is clipped by its card.
+
+### H-K2: KeptCheck ux20Government, ux20Held, ux20Flow, ux20Chart; FrameCheck economyPath; PanelPagesCheck's two P1 restatements
+
+| assertion | mutation | red |
+|---|---|---|
+| Overview: the zoom put by hand held, the camera not reset; the page zoomed equals a page built new | G1: a new Camera each draw | yes |
+| each part of the Overview the same node; the flow's SankeyPane the same pane, the only one | G2, G3: the cards' scopes keyed by the month | yes |
+| the scroll where it was put, wide and panel; some page scrolled and was held | G4, G5: `setVvalue(0)` | yes |
+| the fold toggles the same nodes, and stay open | G6 (a new Label), G8 (open every other draw) | yes |
+| The economy wide: the chart the same TimeChart, card and width | E1: the chart's key keyed by the month | yes |
+| The economy: each part the same node | E2: the tiles' scope keyed by the month | yes |
+| The economy: the scroll held | E3: `setVvalue(0)` | yes wide; no in the panel (the page fits the window there: no scroll to lose) |
+| The economy in the panel draws no chart | E4: the chart in the panel too | yes |
+| "Sectors' The economy page": nine in ten of its nodes handed back each month (`pageKeptCaused(..., 47)`) | E6: the page's scope keyed by the month | yes |
+| economyPath: two crumbs drawn, the last no door, Back to the Sectors list, the door again lands | F1 no crumb; F2 a door on the crumb; F3 the key "sector" | yes |
+| PanelPagesCheck: Health's THE BILL the gross, the net by sign under it | P1: the old `-getNetCost()` | yes |
+| PanelPagesCheck: the idle alarm's door "Schools" lands where it mends | P2: the door to Education's Overview | yes |
+| `ux20Held`: "...and the page equals a page built new at each month" (Government's three pages and The economy, shut or open) | G7 a figure cached statically (inert: the built-new page read the same cache); G9 a figure keeps its first words | no (G9 turned only the flow-zoomed line red) |
+| "Sectors' The economy page in the panel" (cityInThePanel, 49) | not run: its mutant needs the whole panel section | not shown (green in the full run) |
+
+The gaps, as H-K2-mutations.md names them:
+- `ux20Held`'s "...and the page equals a page built new at each month" on Government's three pages and The economy is not shown red: G9
+  left it green and why was not found. The same form (`againstNewHeld`) was red on Health's Overview before H-K1's mend. Left for the next
+  harness slice.
+- The panel sweep's The economy (cityInThePanel, 49) is not mutated.
+- Section 48's `pageShows` is not made for The economy wide. Its last fixture ("one figure made wrong on the kept page ($136M / $222M)
+  parts its signature from the new page's") is green on the signature and red on the picture: the spoilt figure is the hero's year
+  figure, a visible label, and the two pages' pixels stay the same to SHADE_LEVELS. Not a redraw fault (the kept page equals a page built
+  new at each month, in signature and in pixels at 3 months); the cause was not found.
+- E6's narrowed run also showed "a materials industry's picture (Wood Products): each month keeps nine in ten of the parts it had (168 of
+  190)" red. Not The economy's, green in the full run: a narrowed-city effect, not looked into.
+
 ## The trace
 
 (the proof that the one model change leaves the playtest trace byte-identical)
@@ -281,4 +604,18 @@ slice's files. KeptBench no longer writes it. The next slice that may touch Pane
 
 ## For the manual
 
-(not this batch's: what the manual's People, Household money, Services and Government pages should say)
+Not this batch's. For the next edition, what a reader of the manual will find moved:
+- Output is Sectors › The economy, the tab's first row. The top strip's GDP, Finances' debt against output and Government's "Against the
+  economy" open it. The rolling-year chart is Wide's; the panel has a line to Wide and History.
+- The ladder is Education › After school, with College, University and the professions; Policy › Wages has no The ladder.
+- Government's Overview is the month as a flow, with earned, surplus and banked in one line and the central bank one line to the Bank.
+  Revenue has each tax's rate in its row and the non-taxes apart; Spending its alarm, Infrastructure's cost and the debt as a statement.
+- People: one head, the worst alarms with their doors, six groups, the care in one line, "light the homes on the map".
+- Household money: the matrix (household shapes by pay tier, the left over on one scale), the switch to Months of cover, a cell's month
+  as a flow with "The statement" one click away, a tier's head its tier's flow.
+- Health: the overview's short cares as alarms and the four cares as cards; the bill the gross with the net under it; the books by "The
+  books, wide", no Books tab.
+- Education: Overview, Schools and After school; each step its seat price and who pays it.
+- Utilities: Overview, Power and Water; the sale to the water works an internal transfer, $0 together.
+- Safety: one page, the forecast of one more station beside its Build.
+- Services' tabs carry their worst figure and a dot.

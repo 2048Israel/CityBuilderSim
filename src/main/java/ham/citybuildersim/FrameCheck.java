@@ -764,13 +764,15 @@ public class FrameCheck {
                 + " of the clock's months, the window " + (int) HEAD_PX + " px shorter (" + view(lost0) + " px high, then " + view(lost1) + ")", dropped);
         check("a press whose release is lost does not stop the month keeping the place (" + px(lost0) + ", then " + px(lost1) + ")",
                 dropped && near(lost1[0], lost0[0], STILL_PX));
-        b.scrollTo(SCROLLED + SCROLLED / 2);
+        // UX20: People (mockup 1) is a page about 680 px shorter, its run 311 px at this window, so the player's own place is
+        // half the kept one (120 px, not 360 px past its foot): a place of theirs, not the foot the foot rule carries along.
+        b.scrollTo(SCROLLED / 2);
         double[] moved = b.scroll();
         quietly(() -> b.month());
         quietly(() -> b.month());
         double[] later = b.scroll();
         check("a scroll the player makes between months is theirs: " + px(moved) + ", " + px(later) + " two months on",
-                moved != null && later != null && near(moved[0], SCROLLED + SCROLLED / 2, SCROLL_PX) && near(later[0], moved[0], STILL_PX));
+                moved != null && later != null && near(moved[0], SCROLLED / 2, SCROLL_PX) && near(later[0], moved[0], STILL_PX));
         b.scrollTo(Double.MAX_VALUE);
         double[] foot0 = b.scroll();
         quietly(() -> b.monthGrowing(GROW_PX));
