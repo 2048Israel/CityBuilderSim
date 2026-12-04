@@ -717,7 +717,13 @@ public class TaxPolicy {
      *   TUITION_SHARE  amount x what the whole student body is charged at
      *                  today's price, before the subsidy: each student's own
      *                  course fee, so a medical student is granted more than
-     *                  a college one.
+     *                  a college one; and, as the surplus's pool, nothing with
+     *                  no student counted (TG1, 2026-12-02: in the month of a
+     *                  college's first intake the body is charged after the
+     *                  census rebuilt the families, so the grant paid the
+     *                  students' row with nobody in it, and HouseholdBalance
+     *                  booked it as UnsettledIncome: LongPlaytest's industrial
+     *                  city, m137, 0.48).
      *
      * @param students           full-time students this month
      * @param unskilledWage      what an unskilled post pays a month, today
@@ -737,7 +743,7 @@ public class TaxPolicy {
         switch (basis) {
             case FIXED:         return students * amount * Math.max(0, priceIndex);
             case SURPLUS_SHARE: return students > 0 ? amount * Math.max(0, lastSurplus) : 0;
-            case TUITION_SHARE: return amount * Math.max(0, studentBodyTuition);
+            case TUITION_SHARE: return students > 0 ? amount * Math.max(0, studentBodyTuition) : 0;
             default:            return students * amount * unskilledWage;
         }
     }
