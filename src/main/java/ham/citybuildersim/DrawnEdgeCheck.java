@@ -1,0 +1,321 @@
+package ham.citybuildersim;
+
+import ham.citybuildersim.ui.EdgeBench;
+import ham.citybuildersim.ui.FollowBench;
+import ham.citybuildersim.ui.FrameBench;
+import ham.citybuildersim.ui.PanelBench;
+import java.io.OutputStream;
+import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+
+/**
+ * No word at or past a drawn edge (UXE1): every word a chart draws on its plot - a flag's, a mark's, a band's name - lies whole
+ * inside the plot, and a toast never covers the bottom console.
+ *
+ * WHY (UXE1, 2026-12-04). Jerus, 2026-12-03, on UX27's console: "loving it, just some words are right on the edge, and
+ * sometimes outside, which is unprofessional". UX22's pictures found two more, outside its own pages: ui.TimeChart's flag words
+ * cut at the chart's right edge (the fund's WHAT IT IS WORTH "Bough...", Bank History's ITS RATES "Bought $3.22B..." and a "$"
+ * past the plot, the basket mark's word as "ba"), on every chart, for the last flag's room ran on into the right axis's gutter
+ * and past the canvas where no axis stands; and the toast "The bank failed, and the city took it over" over the console's
+ * figures, for the toasts stood lifted over the borrow ticket alone, never over the console under it.
+ *
+ * WHAT THIS HAS TO PROVE:
+ *
+ *   1. THE PLACEMENT (TimeChart.placeFlagWords, pure, at the chart's own dials): a flag's words to its right where they fit,
+ *      to the pixel; turned to its left at the plot's edge, and taking their room from the flag before; bare where neither side
+ *      holds them whole; and over many lanes, no drawn word past the plot, over another or over a flag's stem.
+ *   2. THE CHARTS IN THE WINDOW: the young town and a city of millions, at 1920 x 1080 and 1536 x 864, a decision of the fund's
+ *      and one of the bank's in the latest months, so a flag stands at the right edge of the fund's WHAT IT IS WORTH and Bank
+ *      History's ITS RATES with words that would pass it: those words drawn whole, and every word every chart on show drew
+ *      inside its plot and its canvas.
+ *   3. THE TOAST: the same cities and windows, the bank-failed toast up, on the plain map and beside the panel, the console
+ *      unfolded, folded, and with its card open by the zoom: no toast meets the console's shell or card, each stands in the
+ *      window, and the toasts are lifted only where the console reaches their corner.
+ */
+public final class DrawnEdgeCheck {
+    private DrawnEdgeCheck() { }
+
+    static final PrintStream out = System.out;
+    static int fails;
+
+    static void check(String label, boolean ok) { check(label, ok, ""); }
+
+    static void check(String label, boolean ok, String detail) {
+        if (!ok) fails++;
+        out.printf("%-120s %s%s%n", label, ok ? "OK" : "FAIL", ok || detail.isEmpty() ? "" : "  " + detail);
+    }
+
+    /** Two drawn edges are the same to this (px): a text box's rounding against the canvas's. */
+    static final double PX = .5;
+
+    /** The bank-failed toast's words (Inbox's "resolved" notice), the one UX22's pictures found over the console. */
+    static final String BANK_FAILED = "The bank failed, and the city took it over";
+
+    public static void main(String[] args) throws Exception {
+        String cannot = FrameBench.startJavaFx();
+        if (cannot != null) {
+            out.println("DrawnEdgeCheck: skipped, JavaFX cannot start here (" + cannot + ")");
+            System.exit(0);
+        }
+        try {
+            placement();
+            for (String city : List.of("the young town", "a city of millions")) window(city);
+        } catch (Throwable t) {
+            t.printStackTrace(out);
+            fails++;
+        } finally {
+            if (b != null) b.frame.shut();
+        }
+        out.println(fails == 0 ? "DrawnEdgeCheck: all OK" : "DrawnEdgeCheck: " + fails + " FAILED");
+        System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /* ===== 1. the placement, pure ===== */
+
+    static void placement() {
+        out.println("--- 1. the placement: words whole inside the plot, turned at its edge, bare where neither side holds them ---");
+        double[] d = EdgeBench.flagDials();
+        double pad = d[0], gap = d[1], pennant = d[2], off = d[3];
+        double left = 64, right = 700, r = 1, w = 100;
+        double[][] p = EdgeBench.placeFlagWords(new double[] {300}, new double[] {w}, left, right, r);
+        check("a flag mid-plot: its words to its right, WORDS_OFF from its stem", p[0][0] == 1 && p[0][1] == 0 && p[0][2] == 300 + off * r, row(p[0]));
+        // The threshold from both sides: the words end EDGE_PAD inside the plot's right edge, or they turn.
+        double last = right - pad - w - off * r;
+        p = EdgeBench.placeFlagWords(new double[] {last}, new double[] {w}, left, right, r);
+        check("words that end EDGE_PAD inside the right edge stay to its right", p[0][0] == 1 && p[0][1] == 0, row(p[0]));
+        p = EdgeBench.placeFlagWords(new double[] {last + 1}, new double[] {w}, left, right, r);
+        check("...a pixel further right, they turn to its left, ending WORDS_OFF before its stem", p[0][0] == 1 && p[0][1] == 1 && p[0][2] + w == last + 1 - off * r, row(p[0]));
+        p = EdgeBench.placeFlagWords(new double[] {right}, new double[] {w}, left, right, r);
+        check("a flag at the plot's right edge: its words turned to its left, whole", p[0][0] == 1 && p[0][1] == 1 && p[0][2] + w == right - off * r, row(p[0]));
+        p = EdgeBench.placeFlagWords(new double[] {400, right}, new double[] {200, 150}, left, right, r);
+        check("the latest turned left takes its room from the flag before, whose words turn too, clear of them",
+                p[1][1] == 1 && p[1][2] == right - off * r - 150 && p[0][0] == 1 && p[0][1] == 1 && p[0][2] + 200 == 400 - off * r,
+                row(p[0]) + " " + row(p[1]));
+        p = EdgeBench.placeFlagWords(new double[] {600, right}, new double[] {150, 150}, left, right, r);
+        check("crowded at the edge: the latest bare, its pennant turned in, for neither side holds it whole",
+                p[1][0] == 0 && p[1][1] == 1 && right - off * r - 150 < 600 + pennant * r + gap, row(p[1]));
+        check("...and the flag before keeps its words whole, turned to its left", p[0][0] == 1 && p[0][1] == 1 && p[0][2] + 150 == 600 - off * r, row(p[0]));
+        p = EdgeBench.placeFlagWords(new double[] {left + 20}, new double[] {w}, left, left + 120, r);
+        check("a plot too narrow either side: the flag bare, never cut", p[0][0] == 0, row(p[0]));
+        // Many lanes: nothing drawn past the plot, over other words, or over a stem.
+        Random rnd = new Random(20261204L);
+        int lanes = 400, past = 0, overlaps = 0, stems = 0, drawn = 0, turned = 0, bare = 0;
+        for (int t = 0; t < lanes; t++) {
+            // Flags at least FLAG_GAP (16 px) apart, as ChartModel.clusters() leaves them, the last often at the right edge.
+            List<Double> at = new ArrayList<>();
+            double sr = rnd.nextBoolean() ? 1 : .75;
+            for (double x = left + rnd.nextDouble() * 40; x <= right && at.size() < 8; x += 16 + rnd.nextDouble() * 160) at.add(x);
+            if (rnd.nextBoolean() && at.get(at.size() - 1) < right - 16) at.add(right);
+            int n = at.size();
+            double[] xs = new double[n], ws = new double[n];
+            for (int k = 0; k < n; k++) {
+                xs[k] = at.get(k);
+                ws[k] = 8 + rnd.nextDouble() * 220;
+            }
+            double[][] q = EdgeBench.placeFlagWords(xs, ws, left, right, sr);
+            for (int k = 0; k < n; k++) {
+                if (q[k][0] == 0) { bare++; continue; }
+                drawn++;
+                if (q[k][1] == 1) turned++;
+                double a = q[k][2], z = a + ws[k];
+                if (a < left + pad - 1e-9 || z > right - pad + 1e-9) past++;
+                for (int j = 0; j < n; j++) {
+                    if (xs[j] > a && xs[j] < z) stems++;
+                    if (j != k && q[j][0] == 1 && a < q[j][2] + ws[j] && q[j][2] < z) overlaps++;
+                }
+            }
+        }
+        out.printf(Locale.ROOT, "%d lanes: %d words drawn, %d of them turned left, %d flags bare%n", lanes, drawn, turned, bare);
+        check("over " + lanes + " lanes some words are turned and some flags bare (the cases are caused)", turned > 0 && bare > 0, turned + " turned, " + bare + " bare");
+        check("...no drawn word passes the plot's edges by EDGE_PAD", past == 0, past + " past");
+        check("...none lies over another", overlaps == 0, overlaps + " overlaps");
+        check("...none lies over a flag's stem", stems == 0, stems + " over a stem");
+    }
+
+    static String row(double[] p) { return String.format(Locale.ROOT, "{drawn %s, turned %s, x %.1f}", p[0] == 1, p[1] == 1, p[2]); }
+
+    /* ===== 2 and 3: in the window ===== */
+
+    static Game g;
+    static PanelBench b;
+
+    /** The two windows: the study's and the laptop's (PanelPagesCheck's). */
+    static final double[][] WINDOWS = PanelPagesCheck.WINDOWS;
+
+    static void window(String city) throws Exception {
+        fresh();
+        if (city.startsWith("a city of millions")) millions();
+        for (double[] w : WINDOWS) {
+            b.frame.size(w[0], w[1]);
+            String at = city + " at " + String.format(Locale.ROOT, "%.0f x %.0f", w[0], w[1]);
+            charts(at);
+            toast(at);
+        }
+    }
+
+    /** The playtest's young town in a window of its own. */
+    static void fresh() throws Exception {
+        if (b != null) b.frame.shut();
+        GameFiles files = GameFiles.scratch("drawnedgecheck");
+        GamePrefs prefs = GamePrefs.load(files);
+        prefs.setFullScreen(false);
+        prefs.setConstructionOpen(false);
+        prefs.save(files);
+        quiet(() -> {
+            g = FollowBench.fx(() -> LongPlaytest.probeTodayCity(files, null));
+            b = new PanelBench(g);
+        });
+        month();
+        month();
+    }
+
+    /** The young town's buildings and people PanelPagesCheck.TIMES over, and EACH of the city's own buildings besides: the long figures of a city of millions (PanelPagesCheck's). */
+    static void millions() throws Exception {
+        FollowBench.fx(() -> {
+            BuildingManager bm = g.getBuildingManager();
+            for (BuildingsStacks stack : List.copyOf(bm.getStacksView())) bm.addStack(stack.getBuilding(), stack.getQuantity() * (PanelPagesCheck.TIMES - 1), true);
+            for (BuildingsTemplate t : bm.getTemplates()) {
+                if (t.getCare() != CareType.NONE || t.getTeaches() != EducationType.NONE || t.getSafety() != SafetyType.NONE
+                        || t.getCategory() == BuildingType.INFRASTRUCTURE || t.getCategory() == BuildingType.PORTS) bm.addStack(t, PanelPagesCheck.EACH, true);
+            }
+            PopulationCohorts people = g.getCohorts();
+            double[] saved = people.toSaveArray();
+            for (int i = 0; i < saved.length; i++) saved[i] *= PanelPagesCheck.TIMES;
+            people.restore(PopulationCohorts.saveBands(), saved);
+            return null;
+        });
+        month();
+        month();
+        check("fixture: the city has millions of people (" + (long) g.getCohorts().total() + ")", g.getCohorts().total() >= PanelPagesCheck.MILLIONS);
+    }
+
+    interface Step { void run() throws Exception; }
+
+    /** A step whose report to the console is kept out of the check's. */
+    static void quiet(Step s) throws Exception {
+        PrintStream real = System.out;
+        System.setOut(new PrintStream(OutputStream.nullOutputStream()));
+        try {
+            s.run();
+        } finally {
+            System.setOut(real);
+        }
+    }
+
+    static void month() throws Exception { quiet(() -> b.frame.month()); }
+
+    /* ----- 2. the charts ----- */
+
+    static void charts(String at) throws Exception {
+        out.println("--- 2. the charts' words whole inside their plots: " + at + " ---");
+        DecisionLog d = g.getDecisions();
+        // The game's own words for the two decisions (Game.fundPayIn, Game.acceptPreferredOffer), at the city's own scale.
+        double size = Math.max(1000, Math.abs(g.getCash()) * .05);
+        FollowBench.fx(() -> { d.record(DecisionLog.FUND, "Paid " + d.amount(size) + " into the fund"); return null; });
+        month();
+        b.open("finances-the-city-s-fund-portfolio");
+        page(at + ", the fund's portfolio", "fund");
+        FollowBench.fx(() -> { d.record(DecisionLog.BANK, "Bought " + d.amount(size) + " of the bank's preferred shares"); return null; });
+        month();
+        b.open("bank-commercial-history");
+        page(at + ", Bank History", "bank");
+        b.wide();
+        page(at + ", Bank History wide", "bank");
+        b.frame.key(javafx.scene.input.KeyCode.ESCAPE);
+    }
+
+    /** The page on show: a chart keyed `key` has a flag at its right edge whose words would pass it, drawn whole; every chart's every word inside. */
+    static void page(String where, String key) throws Exception {
+        List<EdgeBench.Chart> cs = EdgeBench.charts(b.frame);
+        double[] dl = EdgeBench.flagDials();
+        double pad = dl[0], off = dl[3];
+        int words = 0, flags = 0, bare = 0;
+        List<String> outside = new ArrayList<>(), cut = new ArrayList<>();
+        EdgeBench.Word edge = null;
+        String edgeChart = null;
+        for (EdgeBench.Chart c : cs) {
+            for (EdgeBench.Word wd : c.words()) {
+                if ("flag".equals(wd.what())) {
+                    flags++;
+                    if (wd.text().isEmpty()) { bare++; continue; }
+                    if (!wd.text().equals(wd.whole())) cut.add(c.key() + ": \"" + wd.text() + "\" of \"" + wd.whole() + "\"");
+                    // At the edge: drawn to its right, these words would pass the plot's (the condition, caused).
+                    if (c.key().contains(key) && wd.whole().length() > 3 && wd.at() + off * c.r() + wd.w() > c.right() - pad
+                            && (edge == null || wd.at() > edge.at())) { edge = wd; edgeChart = c.key(); }
+                }
+                words++;
+                boolean in = wd.x() >= c.left() + pad - PX && wd.x() + wd.w() <= c.right() - pad + PX
+                        && wd.x() + wd.w() <= c.width() + PX && wd.y() >= -PX && wd.y() + wd.h() <= c.height() + PX;
+                if (!in) outside.add(String.format(Locale.ROOT, "%s %s \"%s\" [%.1f, %.1f] in plot [%.1f, %.1f] of %.0f", c.key(), wd.what(), wd.text(), wd.x(), wd.x() + wd.w(), c.left(), c.right(), c.width()));
+            }
+        }
+        out.printf(Locale.ROOT, "%s: %d charts, %d words drawn, %d flags (%d bare)%n", where, cs.size(), words, flags, bare);
+        check(where + ": fixture: a chart of the " + key + "'s has a decision's flag at its right edge, its words wider than the room to its right",
+                edge != null, cs.stream().map(EdgeBench.Chart::key).toList().toString());
+        if (edge != null) {
+            EdgeBench.Word e = edge;
+            check(where + ": ...its words drawn whole (\"" + e.whole() + "\" on " + edgeChart + "), turned to the flag's left",
+                    e.text().equals(e.whole()) && e.x() + e.w() <= e.at(), String.format(Locale.ROOT, "\"%s\" at [%.1f, %.1f], stem %.1f", e.text(), e.x(), e.x() + e.w(), e.at()));
+        }
+        check(where + ": every word every chart on show drew lies inside its plot, EDGE_PAD in, and its canvas", outside.isEmpty(), outside.toString());
+        check(where + ": every flag's words drawn are its whole words, none cut", cut.isEmpty(), cut.toString());
+    }
+
+    /* ----- 3. the toast ----- */
+
+    static void toast(String at) throws Exception {
+        out.println("--- 3. the toast clear of the console: " + at + " ---");
+        b.frame.open("ground", null, null);
+        if (EdgeBench.consoleFolded(b.frame)) EdgeBench.consoleFold(b.frame);
+        EdgeBench.raise(b.frame, bankFailed());
+        clear(at + ", on the map", false);
+        EdgeBench.consoleOpen(b.frame, "quick");
+        EdgeBench.raise(b.frame, bankFailed());
+        clear(at + ", the console's quick card open by the zoom", false);
+        EdgeBench.consoleOpen(b.frame, null);
+        b.open("finances-the-city-s-fund-portfolio");
+        EdgeBench.raise(b.frame, bankFailed());
+        clear(at + ", beside the panel", true);
+        b.frame.open("ground", null, null);
+        EdgeBench.consoleFold(b.frame);
+        EdgeBench.raise(b.frame, bankFailed());
+        double[] shell = EdgeBench.console(b.frame), column = EdgeBench.toastColumn(b.frame);
+        check(at + ", folded: the console stands clear of the toasts' corner, and the toasts keep the foot (lifted 0)",
+                shell != null && shell[0] + shell[2] <= column[0] && EdgeBench.toastsLifted(b.frame) == 0,
+                "shell " + box(shell) + ", corner from " + column[0] + ", lifted " + EdgeBench.toastsLifted(b.frame));
+        EdgeBench.consoleFold(b.frame);
+    }
+
+    /** The bank-failed notice as Inbox raises it this month ("resolved"). */
+    static Notice bankFailed() { return new Notice("resolved", BANK_FAILED, List.of("The city took the failed bank over."), g.getMonth()); }
+
+    /** The toasts up against the console as it stands: none meets its shell or its card, each in the window; `reaches` asserts the console reaches their corner. */
+    static void clear(String where, boolean reaches) throws Exception {
+        List<double[]> ts = EdgeBench.toasts(b.frame);
+        double[] shell = EdgeBench.console(b.frame), card = EdgeBench.consoleCard(b.frame), stage = EdgeBench.stage(b.frame);
+        double[] column = EdgeBench.toastColumn(b.frame);
+        boolean meets = shell != null && shell[0] + shell[2] > column[0];
+        out.printf(Locale.ROOT, "%s: %d toasts, shell %s, card %s, corner from %.0f, lifted %.0f%n", where, ts.size(), box(shell), box(card), column[0], EdgeBench.toastsLifted(b.frame));
+        check(where + ": fixture: the toast is up and the console on show", !ts.isEmpty() && shell != null, ts.size() + " toasts, shell " + box(shell));
+        if (reaches) check(where + ": fixture: the console's shell reaches the toasts' corner (under them, unlifted)", meets, box(shell) + " against " + column[0]);
+        if (meets && card == null) check(where + ": ...and the toasts stand lifted the console's CROWN over the foot", EdgeBench.toastsLifted(b.frame) == EdgeBench.CROWN, "lifted " + EdgeBench.toastsLifted(b.frame));
+        boolean clearOf = true, inside = true;
+        String detail = "";
+        for (double[] t : ts) {
+            if (shell != null && overlap(t, shell)) { clearOf = false; detail += " toast " + box(t) + " over the shell " + box(shell); }
+            if (card != null && overlap(t, card)) { clearOf = false; detail += " toast " + box(t) + " over the card " + box(card); }
+            if (t[0] < -PX || t[1] < -PX || t[0] + t[2] > stage[0] + PX || t[1] + t[3] > stage[1] + PX) { inside = false; detail += " toast " + box(t) + " past the window"; }
+        }
+        check(where + ": no toast meets the console's shell" + (card != null ? " or its card" : ""), clearOf, detail);
+        check(where + ": every toast stands inside the window", inside, detail);
+    }
+
+    static boolean overlap(double[] a, double[] z) {
+        return a[0] < z[0] + z[2] && z[0] < a[0] + a[2] && a[1] < z[1] + z[3] && z[1] < a[1] + a[3];
+    }
+
+    static String box(double[] r) { return r == null ? "none" : String.format(Locale.ROOT, "[%.0f, %.0f, %.0f x %.0f]", r[0], r[1], r[2], r[3]); }
+}

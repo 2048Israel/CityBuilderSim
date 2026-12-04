@@ -197,6 +197,7 @@ final class BottomConsole {
         if (!on) surface = null;
         if (on) draw();
         frame.ticket.standOver(on ? (folded ? FOLD_TALL : CROWN + KNOB / 2) : 0);
+        if (!on) frame.ticket.consoleUnderToasts(0);
         box.requestLayout();
     }
 
@@ -227,14 +228,20 @@ final class BottomConsole {
         available = Math.max(0, (width - INSET * 2 - SEAM * 2) / 2);
         wings.resizeRelocate(INSET, WING_TOP, Math.max(0, width - INSET * 2), WING_TALL);
         if (Math.abs(lastWidth - width) > .5) { lastWidth = width; draw(); }
+        // The toasts' corner, at the stage's bottom right (UserInterface): they stand over the shell, and over an open card, that reaches it (UXE1).
+        double corner = box.getWidth() - UserInterface.TOAST_RIGHT - UserInterface.TOAST_WIDTH;
+        double under = x + width > corner ? tall : 0;
         if (surface != null) {
             double cw = Math.min(560, Math.max(220, free));
             double ch = Math.min(CARD_HEIGHT, Math.min(card.prefHeight(cw), Math.max(100, y - KNOB / 2 - ABOVE - 68)));
             boolean byZoom = surface.equals("lenses") || surface.equals("quick");
             double cx = byZoom ? box.getWidth() - Frame.GUTTER - construction - SIDE - cw
                     : surface.endsWith("left") ? x : Math.min(x + width - cw, box.getWidth() - Frame.GUTTER - SIDE - cw);
-            card.resizeRelocate(Math.max(left + SIDE, cx), Math.max(60, y - KNOB / 2 - ABOVE - ch), cw, ch);
+            double cardX = Math.max(left + SIDE, cx), cardY = Math.max(60, y - KNOB / 2 - ABOVE - ch);
+            card.resizeRelocate(cardX, cardY, cw, ch);
+            if (cardX + cw > corner) under = Math.max(under, box.getHeight() - cardY);
         }
+        frame.ticket.consoleUnderToasts(under);
     }
 
     /** The band's outline (UX14's mock-01): straight sides, round shoulders END tall, and a shallow arc up to the crown. */

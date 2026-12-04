@@ -128,8 +128,18 @@ public final class BorrowTicket {
     /** Its box in the window while it is out, or null: the tag of a kind being placed stands clear of it (UX7). */
     javafx.geometry.Bounds covers() { return showing() ? box.localToScene(box.getLayoutBounds()) : null; }
 
-    /** The toasts stand over it while it is out. */
-    private void toasts() { ui.toastsOver(showing() ? box.getHeight() + FOOT + over - SIDE : 0); }
+    /** How tall the console stands under the toasts' corner, where it reaches it (UXE1; BottomConsole.lay()): 0 where it stands beside them. */
+    private double underToasts;
+
+    /** The console's height under the toasts' corner, `tall` pixels of it, or 0 where it stands clear of them (UXE1). */
+    void consoleUnderToasts(double tall) {
+        if (tall == underToasts) return;
+        underToasts = tall;
+        toasts();
+    }
+
+    /** The toasts stand over it while it is out, and over the console where it reaches their corner while it is not (UXE1). */
+    private void toasts() { ui.toastsOver(showing() ? box.getHeight() + FOOT + over - SIDE : underToasts); }
 
     /**
      * Laid with the rest of the frame at every draw (Frame.place()): `map` is whether the plain map is on show, `page` whether a page is over

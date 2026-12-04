@@ -808,7 +808,7 @@ public class UserInterface extends Application {
         this.toastStack.setPickOnBounds(false);
         StackPane.setAlignment(toastStack, Pos.BOTTOM_RIGHT);
         // Left of the map's zoom since UX2, which stands in the gutter at the stage's bottom right (Frame).
-        StackPane.setMargin(toastStack, new javafx.geometry.Insets(0, Frame.GUTTER + 8, 16, 0));
+        StackPane.setMargin(toastStack, new javafx.geometry.Insets(0, TOAST_RIGHT, TOAST_FOOT, 0));
         this.stagePane.getChildren().add(toastStack);
         // The card under a mark the pointer is on (UX3), over all of it.
         this.stagePane.getChildren().add(frame.alerts.tip);
@@ -5046,17 +5046,20 @@ public class UserInterface extends Application {
         financesScreen.open("Borrow", "At home", null);
     }
 
-    /** The toasts stand over what lies at the stage's foot, `tall` pixels of it: the borrow ticket while it is out; nothing for none. */
+    /**
+     * The toasts stand over what lies at the stage's foot, `tall` pixels of it: the borrow ticket while it is out, the bottom console
+     * where it reaches their corner (UXE1); nothing for none.
+     */
     void toastsOver(double tall) {
         if (toastStack == null) return;
-        javafx.geometry.Insets m = new javafx.geometry.Insets(0, Frame.GUTTER + 8, 16 + tall, 0);
+        javafx.geometry.Insets m = new javafx.geometry.Insets(0, TOAST_RIGHT, TOAST_FOOT + tall, 0);
         if (!m.equals(StackPane.getMargin(toastStack))) StackPane.setMargin(toastStack, m);
     }
 
     /** How far over the stage's foot the toasts stand lifted (BorrowBench). */
     double toastsLifted() {
         javafx.geometry.Insets m = toastStack == null ? null : StackPane.getMargin(toastStack);
-        return m == null ? 0 : m.getBottom() - 16;
+        return m == null ? 0 : m.getBottom() - TOAST_FOOT;
     }
 
     /** The construction panel and its tab, shown as the player left them - and none of it on the menus - and the frame. */
@@ -6469,6 +6472,9 @@ public class UserInterface extends Application {
 
     /** How wide a toast's text wraps. */
     static final double TOAST_WIDTH = 340;
+
+    /** The toasts' corner: this far in from the stage's right edge, left of the map's zoom in the gutter (UX2), and this far up from its foot. */
+    static final double TOAST_RIGHT = Frame.GUTTER + 8, TOAST_FOOT = 16;
 
     /** How long "Dismissed" stays, with its Undo, in seconds. */
     static final double DISMISSED_SECONDS = 6;
