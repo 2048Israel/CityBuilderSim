@@ -174,6 +174,8 @@ the box held a dry run (`target/uxe1/mutate.sh`, logs `target/uxe1/m5..m9.log`):
 - `UiSteadyCheck`, `BorrowScreenCheck`, `ToastCheck`, `FrameCheck`, `PanelPagesCheck`, `MoneyPagesCheck`,
   `FinancesPanelCheck`, `KeptCheck` and `DrawnEdgeCheck` (416 OK): all OK (`./batch-check.sh` exit 0), on the laptop one at a
   time, UX22's dry run having taken the box as they began. `KeptCheck` holds; UiSteadyCheck has no red.
+- After REV-UXE1's SHIP, N1 built and 0.9.276 merged (`024a5f9e4`): `DrawnEdgeCheck` (422 OK, the six lines of the pennant's
+  tip added) and `ChartCheck` all OK, on the laptop (the box held HF1's ensemble).
 - `--fast`: compile, maps, Stale (0 firm) and the tree green.
 - **Timing.** No `KeptTimingCheck` budget raised, none of its dials touched. `--timing` on the laptop is load noise, so no
   verdict from it; instead an A/B, the timing driver compiled against main's classes (A) and the branch's (B), one JVM at a
