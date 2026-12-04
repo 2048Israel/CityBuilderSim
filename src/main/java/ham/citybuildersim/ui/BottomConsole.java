@@ -113,9 +113,9 @@ final class BottomConsole {
     /** The border along the crowned edge, a faint band inside it, and the shell's own shape that keeps the band inside (UX27). */
     private final SVGPath edge = new SVGPath(), rim = new SVGPath(), rimClip = new SVGPath();
     private final Region seam = new Region();
-    final HBox wings = new HBox(SEAM * 2);
+    final HBox wings = inShell(SEAM * 2);
     /** Folded, the two wings' icons either side of the knob; a click on either unfolds the console, as the knob's does. */
-    final HBox foldIcons = new HBox(KNOB + 20);
+    final HBox foldIcons = inShell(KNOB + 20);
     final StackPane knob = new StackPane();
     final VBox card = new VBox(8), body = new VBox(8);
     final ScrollPane scroll = new ScrollPane(body);
@@ -208,6 +208,23 @@ final class BottomConsole {
         frame.ticket.standOver(on ? (folded ? FOLD_TALL : CROWN + KNOB / 2) : 0);
         if (!on) frame.ticket.consoleUnderToasts(0);
         box.requestLayout();
+    }
+
+    /**
+     * A box the shell holds unmanaged, placed by lay(), whose request for layout asks the console's box as well (UXE1). WHY: an
+     * unmanaged node's request climbs only while the parents above it are clean, and a window's resize leaves the stage's pane
+     * asking for a pass no pulse reaches (JavaFX forces that request on it when its own children move, in its parent's pass; a
+     * managed node's request climbs on regardless). So the wings stood unlaid after a resize, their words 0 x 0 and their icons
+     * in the wing's corner, until something managed asked (DrawnEdgeCheck section 5). The box is managed: its request reaches the
+     * window, and its pass lays the shell out.
+     */
+    private HBox inShell(double spacing) {
+        return new HBox(spacing) {
+            @Override public void requestLayout() {
+                super.requestLayout();
+                if (box != null) box.requestLayout();
+            }
+        };
     }
 
     private void lay() {
@@ -611,23 +628,52 @@ final class BottomConsole {
     }
 
     /**
-     * A group's width as group() lays it: the wider of its tiles and its caption line, which stands `from` in, after the chooser
-     * and its 4 px margin where it leads, with 4 px between its pieces: the caption (9 px semibold) and its words (9.5 px).
+     * A group's width as group() lays it: the widest of its tiles, its caption line, which stands `from` in, after the chooser
+     * and its 4 px margin where it leads, with 4 px between its pieces: the caption (9 px semibold) and its words (9.5 px), and,
+     * with no tiles, its words' lines under the caption (underCaption()).
      */
     static double groupWidth(boolean leads, double from, String name, String sub, int tiles) {
-        double head = from + (leads ? CHOOSER + 4 + 4 : 0) + captionWidth(name)
-                + (sub == null || tiles == 0 ? 0 : 4 + Math.ceil(TimeChart.textWidth(sub, Palette.Fonts.sansFont(9.5))));
-        return Math.max(head, tiles * TILE_WIDTH);
+        double lead = from + (leads ? CHOOSER + 4 + 4 : 0);
+        double head = lead + captionWidth(name) + (sub == null || tiles == 0 ? 0 : 4 + wordsWidth(sub));
+        double under = sub == null || tiles > 0 ? 0 : lead + linesWidth(underCaption(sub, captionWidth(name)));
+        return Math.max(Math.max(head, under), tiles * TILE_WIDTH);
     }
 
     /** A caption's width as caption() draws it (9 px semibold). */
     static double captionWidth(String name) { return Math.ceil(TimeChart.textWidth(name, Palette.Fonts.sansStrongFont(9))); }
 
+    /** Words' width as a group's words draw them (9.5 px). */
+    static double wordsWidth(String words) { return Math.ceil(TimeChart.textWidth(words, Palette.Fonts.sansFont(9.5))); }
+
+    /** The widest of these lines (9.5 px). */
+    static double linesWidth(String lines) {
+        double w = 0;
+        for (String line : lines.split("\n")) w = Math.max(w, wordsWidth(line));
+        return w;
+    }
+
+    /** A group's words where it has no tiles, without their "· ", broken into lines no wider than this (a word wider stands alone). */
+    static String underCaption(String sub, double width) {
+        String words = sub.startsWith("· ") ? sub.substring(2) : sub;
+        StringBuilder out = new StringBuilder();
+        String line = "";
+        for (String word : words.split(" ")) {
+            String tried = line.isEmpty() ? word : line + " " + word;
+            if (!line.isEmpty() && wordsWidth(tried) > width) {
+                out.append(out.isEmpty() ? "" : "\n").append(line);
+                line = word;
+            } else {
+                line = tried;
+            }
+        }
+        return out.append(out.isEmpty() ? "" : "\n").append(line).toString();
+    }
+
     /**
      * A group of tiles under its caption: "THE ADVICE · all three ≈ $3.4T", the caption from in from the group's start (over its
      * first square's edge, or HEAD_EASE under the left wing's shoulder), and on the right wing the chooser before it (lead, or null);
      * its words (sub) left off where null. A group with no tiles says its words under its caption, where its tiles would stand,
-     * wrapped to the caption's width (UXE1: on one line "THE ADVICE · nothing to suggest" took the room of two of YOUR LAST's).
+     * broken into lines as wide as the caption (UXE1: on one line "THE ADVICE · nothing to suggest" took the room of two of YOUR LAST's).
      */
     private static VBox group(Node lead, double from, String name, String sub, String tone, List<Node> members) {
         boolean under = members.isEmpty() && sub != null;
@@ -639,11 +685,8 @@ final class BottomConsole {
         Pieces.vMargin(head, new javafx.geometry.Insets(0, 0, 0, from));
         Node body;
         if (under) {
-            double w = captionWidth(name);
-            Label said = words(sub.startsWith("· ") ? sub.substring(2) : sub, 9.5, Palette.TEXT_MUTED);
-            said.setMinWidth(w);
-            said.setPrefWidth(w);
-            said.setMaxWidth(w);
+            // Its lines broken here, not by a width set on the label: a kept label keeps a width into its next draw's role (UXE1).
+            Label said = words(underCaption(sub, captionWidth(name)), 9.5, Palette.TEXT_MUTED);
             Pieces.vMargin(said, new javafx.geometry.Insets(0, 0, 0, from + (lead != null ? CHOOSER + 4 + 4 : 0)));
             body = said;
         } else {

@@ -42,9 +42,9 @@ import java.util.Random;
  *      the console or the toasts drawn cut (a control's own ellipsis) or past the window.
  *   5. THE CONSOLE'S WINGS (Jerus's 1928 city, 2026-12-04: the advice empty and three of YOUR LAST, at 16:10, put quick build's
  *      More and its chooser over the money wing's "MONEY AND DEBT" and its 130.6%): the same cities at those windows and at
- *      1920 x 1200 and 1536 x 960, on the map and beside the panel, quick build in either wing, the advice empty and the city's
- *      own, YOUR LAST none, his three and more than a wing holds: every word, icon and control inside its own wing, and no icon or
- *      control over words not its own.
+ *      1920 x 1200 and 1536 x 960, on the map and beside the panel, quick build in either wing, the advice empty, three and the city's
+ *      own, YOUR LAST none, his three and more than a wing holds: every word, icon and control inside its own wing, no word cut,
+ *      and no icon or control over words not its own.
  */
 public final class DrawnEdgeCheck {
     private DrawnEdgeCheck() { }
@@ -447,12 +447,12 @@ public final class DrawnEdgeCheck {
 
     /**
      * Section 5: the console unfolded on the map and beside the panel, quick build in the left wing and in the right, as the city
-     * has it and with the advice empty and the city's own, YOUR LAST 0, Jerus's three and its most: every word, icon and control
-     * inside its own wing, none over words not its own (ui.EdgeBench.wingFaults()); under -Ddrawnedge.pictures=DIR, Jerus's case
+     * has it and with the advice empty and three of its kinds, YOUR LAST 0, Jerus's three and nine: every word, icon and control
+     * inside its own wing, none cut, none over words not its own (ui.EdgeBench.wingFaults()); under -Ddrawnedge.pictures=DIR, Jerus's case
      * at 16:10 written there.
      */
     static void wings(String at) throws Exception {
-        out.println("--- 5. the console's wings: every word, icon and control inside its own wing, none over words not its own: " + at + " ---");
+        out.println("--- 5. the console's wings: every word, icon and control inside its own wing, none cut, none over words not its own: " + at + " ---");
         // The kinds Build has a tile for here: Jerus's three where the town can build them, made three with its own; three more
         // for the advice; and YOUR LAST's most, more than any wing holds. None shared, so no pick of one is dropped for the other.
         List<String> kinds = EdgeBench.tiledKinds(b.frame);
@@ -507,10 +507,19 @@ public final class DrawnEdgeCheck {
     static int[] wingCase(String where) throws Exception {
         int[] shown = EdgeBench.quickShown(b.frame);
         List<String> faults = EdgeBench.wingFaults(b.frame);
-        check(where + " (" + shown[0] + " advised, " + shown[1] + " last shown): all inside its own wing, none over words",
+        check(where + " (" + shown[0] + " advised, " + shown[1] + " last shown): all inside its own wing, none cut, none over words",
                 faults.isEmpty(), faults.subList(0, Math.min(4, faults.size())) + (faults.size() > 4 ? " and " + (faults.size() - 4) + " more" : ""));
+        String pictures = System.getProperty("drawnedge.pictures");
+        if (pictures != null && !faults.isEmpty() && faultPictures < 6) {
+            java.io.File file = new java.io.File(pictures, "console-fault-" + (++faultPictures) + ".png");
+            EdgeBench.picture(b.frame, file);
+            out.println("picture: " + file + " for " + where + ": " + faults);
+        }
         return shown;
     }
+
+    /** Under -Ddrawnedge.pictures, how many of section 5's faulty cases are pictured (the first six). */
+    static int faultPictures;
 
     static boolean overlap(double[] a, double[] z) {
         return a[0] < z[0] + z[2] && z[0] < a[0] + a[2] && a[1] < z[1] + z[3] && z[1] < a[1] + a[3];

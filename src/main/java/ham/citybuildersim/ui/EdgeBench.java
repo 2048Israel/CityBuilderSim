@@ -161,14 +161,8 @@ public final class EdgeBench {
                 if (parts[i] == null || !PagePictures.shown(parts[i])) continue;
                 FrameBench.walk(parts[i], n -> {
                     if (!PagePictures.shown(n)) return;
-                    if (n instanceof javafx.scene.control.Labeled l && l.getText() != null && !l.getText().isEmpty()) {
-                        javafx.scene.text.Text t = null;
-                        for (Node k : l.getChildrenUnmodifiable()) if (k instanceof javafx.scene.text.Text x) t = x;
-                        if (t != null && !t.getText().equals(l.getText())
-                                && (t.getText().isEmpty() || t.getText().endsWith(l.getEllipsisString()) || t.getText().endsWith("…"))) {
-                            out.add(part + ": cut: \"" + t.getText() + "\" for \"" + l.getText() + "\"");
-                        }
-                    }
+                    String cut = cutOf(n);
+                    if (cut != null) out.add(part + ": cut: \"" + cut + "\" for \"" + ((javafx.scene.control.Labeled) n).getText() + "\"");
                     if (n instanceof javafx.scene.text.Text t && !t.getText().isEmpty() && !scrolled(t)) {
                         javafx.geometry.Bounds s = t.localToScene(t.getLayoutBounds());
                         if (s.getMinX() < window.getMinX() - .5 || s.getMaxX() > window.getMaxX() + .5 || s.getMaxY() > window.getMaxY() + .5) {
@@ -179,6 +173,15 @@ public final class EdgeBench {
             }
             return out;
         });
+    }
+
+    /** A control's words as drawn where they are less than its own (its ellipsis, or nothing where not even that fits), else null. */
+    static String cutOf(Node n) {
+        if (!(n instanceof javafx.scene.control.Labeled l) || l.getText() == null || l.getText().isEmpty()) return null;
+        javafx.scene.text.Text t = null;
+        for (Node k : l.getChildrenUnmodifiable()) if (k instanceof javafx.scene.text.Text x) t = x;
+        return t != null && !t.getText().equals(l.getText())
+                && (t.getText().isEmpty() || t.getText().endsWith(l.getEllipsisString()) || t.getText().endsWith("…")) ? t.getText() : null;
     }
 
     /* ----- the console's wings (UXE1; Jerus's 1928 city, 2026-12-04) ----- */
@@ -234,11 +237,12 @@ public final class EdgeBench {
 
     /**
      * What the console's wings hold that stands where it must not, each a line, none when clean: a word, an icon or a control
-     * past its own wing's left or right edge, or an icon or control over words that are not its own. An icon is an SVGPath; a
-     * control a node a click answers or that wears the console's look (a tile's square, a door, a chooser). A control's own words
-     * are those inside the outermost control it stands in (a tile's name and count, a door's words); the wing itself, which a click
-     * opens, is none. Up and down, the wing's 12 px caption line holds its 16 px chooser by design (UX27): the shell holds those
-     * PAD clear (BottomConsole.pastInset(), ConsoleBench).
+     * past its own wing's left or right edge, an icon or control over words that are not its own, or words cut (cutOf(), as in
+     * frameCuts(): a row too wide for its wing squeezes a caption to its ellipsis before anything passes the edge). An icon is an
+     * SVGPath; a control a node a click answers or that wears the console's look (a tile's square, a door, a chooser). A control's
+     * own words are those inside the outermost control it stands in (a tile's name and count, a door's words); the wing itself,
+     * which a click opens, is none. Up and down, the wing's 12 px caption line holds its 16 px chooser by design (UX27): the shell
+     * holds those PAD clear (BottomConsole.pastInset(), ConsoleBench).
      */
     public static List<String> wingFaults(FrameBench b) throws Exception {
         return b.read(() -> {
@@ -254,6 +258,8 @@ public final class EdgeBench {
                 javafx.geometry.Bounds w = wing.localToScene(wing.getLayoutBounds());
                 FrameBench.walk(wing, n -> {
                     if (n == wing || !PagePictures.shown(n)) return;
+                    String cut = cutOf(n);
+                    if (cut != null) out.add(side + ": cut: \"" + cut + "\" for \"" + ((javafx.scene.control.Labeled) n).getText() + "\" " + at(n.localToScene(n.getLayoutBounds())));
                     boolean word = n instanceof javafx.scene.text.Text t && t.getText() != null && !t.getText().isBlank();
                     boolean control = n instanceof javafx.scene.shape.SVGPath || n.getOnMouseClicked() != null
                             || n.getProperties().containsKey(BottomConsole.LOOK);

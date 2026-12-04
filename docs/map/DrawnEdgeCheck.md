@@ -1,4 +1,4 @@
-# DrawnEdgeCheck.java - 520 lines · 23 methods · 9 constants · harnesses
+# DrawnEdgeCheck.java - 529 lines · 23 methods · 9 constants · harnesses
 
 `ham/citybuildersim/DrawnEdgeCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
@@ -31,11 +31,11 @@
 >      the console or the toasts drawn cut (a control's own ellipsis) or past the window.
 >   5. THE CONSOLE'S WINGS (Jerus's 1928 city, 2026-12-04: the advice empty and three of YOUR LAST, at 16:10, put quick build's
 >      More and its chooser over the money wing's "MONEY AND DEBT" and its 130.6%): the same cities at those windows and at
->      1920 x 1200 and 1536 x 960, on the map and beside the panel, quick build in either wing, the advice empty and the city's
->      own, YOUR LAST none, his three and more than a wing holds: every word, icon and control inside its own wing, and no icon or
->      control over words not its own.
+>      1920 x 1200 and 1536 x 960, on the map and beside the panel, quick build in either wing, the advice empty, three and the city's
+>      own, YOUR LAST none, his three and more than a wing holds: every word, icon and control inside its own wing, no word cut,
+>      and no icon or control over words not its own.
 
-**Uses:** [EdgeBench](EdgeBench.md) (66), [PanelPagesCheck](PanelPagesCheck.md) (5), [FollowBench](FollowBench.md) (5), [DecisionLog](DecisionLog.md) (3), [PanelBench](PanelBench.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [BuildingType](BuildingType.md) (2), [PopulationCohorts](PopulationCohorts.md) (2), [Notice](Notice.md) (2), [FrameBench](FrameBench.md) (1), [Game](Game.md) (1), [LongPlaytest](LongPlaytest.md) (1), [Money](Money.md) (1), [BuildingManager](BuildingManager.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [CareType](CareType.md) (1), [EducationType](EducationType.md) (1), [SafetyType](SafetyType.md) (1)
+**Uses:** [EdgeBench](EdgeBench.md) (67), [PanelPagesCheck](PanelPagesCheck.md) (5), [FollowBench](FollowBench.md) (5), [DecisionLog](DecisionLog.md) (3), [PanelBench](PanelBench.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [BuildingType](BuildingType.md) (2), [PopulationCohorts](PopulationCohorts.md) (2), [Notice](Notice.md) (2), [FrameBench](FrameBench.md) (1), [Game](Game.md) (1), [LongPlaytest](LongPlaytest.md) (1), [Money](Money.md) (1), [BuildingManager](BuildingManager.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [CareType](CareType.md) (1), [EducationType](EducationType.md) (1), [SafetyType](SafetyType.md) (1)
 
 ## Sections
 
@@ -71,12 +71,13 @@
 | 210 | `static PanelBench b` |  |
 | 234 | `static int threeLast` | How many of section 5's cases in the city's windows showed YOUR LAST's three whole: where the room holds them, the case caused. |
 | 302 | `static int turnedFund, turnedBank` | How many charts, the fund's and the bank's, showed their edge flag's words whole and turned to its left: the case the fixture must cause. |
+| 522 | `static int faultPictures` | Under -Ddrawnedge.pictures, how many of section 5's faulty cases are pictured (the first six). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 49 | 472 | **type** `public final class DrawnEdgeCheck` | No word at or past a drawn edge (UXE1): every word a chart draws on its plot - a flag's, a mark's, a band's name - lies whole inside the plot, and a toast never covers the bottom console. |
+| 49 | 481 | **type** `public final class DrawnEdgeCheck` | No word at or past a drawn edge (UXE1): every word a chart draws on its plot - a flag's, a mark's, a band's name - lies whole inside the plot, and a toast never covers the bottom console. |
 | 50 | 1 | `private DrawnEdgeCheck()` |  |
 | 55 | 1 | `static void check(String label, boolean ok)` |  |
 | 57 | 4 | `static void check(String label, boolean ok, String detail)` |  |
@@ -123,12 +124,12 @@
 | 417 | 1 | `static Notice bankFailed()` | The bank-failed notice as Inbox raises it this month ("resolved"). |
 | 420 | 19 | `static void clear(String where, boolean reaches) throws Exception` | The toasts up against the console as it stands: none meets its shell or its card, each in the window; `reaches` asserts the console reaches their corner. |
 
-### 5. the console's wings (lines 440-520)
+### 5. the console's wings (lines 440-529)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 454 | 51 | `static void wings(String at) throws Exception` | Section 5: the console unfolded on the map and beside the panel, quick build in the left wing and in the right, as the city has it and with the advice empty and the city's own, YOUR LAST 0, Jerus's three and its most:... |
-| 507 | 7 | `static int[] wingCase(String where) throws Exception` | One case of section 5: what quick build shows, and the wings' faults, none. |
-| 515 | 3 | `static boolean overlap(double[] a, double[] z)` |  |
-| 519 | 1 | `static String box(double[] r)` |  |
+| 454 | 51 | `static void wings(String at) throws Exception` | Section 5: the console unfolded on the map and beside the panel, quick build in the left wing and in the right, as the city has it and with the advice empty and three of its kinds, YOUR LAST 0, Jerus's three and nine:... |
+| 507 | 13 | `static int[] wingCase(String where) throws Exception` | One case of section 5: what quick build shows, and the wings' faults, none. |
+| 524 | 3 | `static boolean overlap(double[] a, double[] z)` |  |
+| 528 | 1 | `static String box(double[] r)` |  |
 

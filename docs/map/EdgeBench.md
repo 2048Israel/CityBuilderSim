@@ -1,4 +1,4 @@
-# EdgeBench.java - 337 lines · 30 methods · 2 constants · interface
+# EdgeBench.java - 343 lines · 31 methods · 2 constants · interface
 
 `ham/citybuildersim/ui/EdgeBench.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
@@ -16,7 +16,7 @@
 
 | line | section |
 |---:|---|
-| 184 | · the console's wings (UXE1; Jerus's 1928 city, 2026-12-04) |
+| 187 | · the console's wings (UXE1; Jerus's 1928 city, 2026-12-04) |
 
 ## Constants
 
@@ -29,7 +29,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 14 | 324 | **type** `public final class EdgeBench` | The drawn edges read in the real window, for DrawnEdgeCheck (UXE1): every chart on show, its words as its last frame drew them against its plot, and the toasts against the bottom console. |
+| 14 | 330 | **type** `public final class EdgeBench` | The drawn edges read in the real window, for DrawnEdgeCheck (UXE1): every chart on show, its words as its last frame drew them against its plot, and the toasts against the bottom console. |
 | 15 | 1 | `private EdgeBench()` |  |
 | 18 | 1 | `private static javafx.scene.layout.Region stagePane(FrameBench b)` | The stage the toasts and the console stand in: the toasts' own parent (UserInterface's stagePane). |
 | 21 | 1 | **type** `public record Word(String what, String text, String whole, double at, double x, double y, double w, double h)` | One word a chart drew: what it belongs to ("flag", "mark", "band"), the words drawn ("" for a bare flag) and the whole, its stem's x, and its box on the canvas. |
@@ -48,23 +48,24 @@
 | 122 | 7 | `public static double[] toastColumn(FrameBench b) throws Exception` | The toasts' corner in the window: its left edge's x (the widest toast's) and its right edge's (UserInterface.TOAST_WIDTH, TOAST_RIGHT). |
 | 131 | 1 | `public static double toastsLifted(FrameBench b) throws Exception` | How far over the stage's foot the toasts stand lifted (UserInterface.toastsLifted()). |
 | 137 | 8 | `public static void raise(FrameBench b, ham.citybuildersim.Notice notice) throws Exception` | The stack cleared and one toast up as a notice's is, kept: its notice taken off it (a redraw leaves it) and its fade stopped (the check outlasts TOAST_SECONDS). |
-| 152 | 31 | `public static List<String> frameCuts(FrameBench b) throws Exception` | The words cut in the frame every screen shares - the strip, the rail, the needs bar, the alerts' row, the console and the toasts - each a line: a control drawing less than its words (its own ellipsis, or nothing where... |
+| 152 | 25 | `public static List<String> frameCuts(FrameBench b) throws Exception` | The words cut in the frame every screen shares - the strip, the rail, the needs bar, the alerts' row, the console and the toasts - each a line: a control drawing less than its words (its own ellipsis, or nothing where... |
+| 179 | 7 | `static String cutOf(Node n)` | A control's words as drawn where they are less than its own (its ellipsis, or nothing where not even that fits), else null. |
 
-### the console's wings (UXE1; Jerus's 1928 city, 2026-12-04) (lines 184-337)
+### the console's wings (UXE1; Jerus's 1928 city, 2026-12-04) (lines 187-343)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 187 | 7 | `public static void quickOn(FrameBench b, boolean left) throws Exception` | Quick build in the left wing (or the right) and the city's paper in the other, the console drawn again (the player's wing chooser). |
-| 196 | 3 | `public static void quickAs(FrameBench b, List<String> advice, List<String> last) throws Exception` | Quick build with these kinds as the advice's picks and as YOUR LAST (null: the city's own), drawn again (BottomConsole.quickAs()). |
-| 200 | 6 | `private static List<ham.citybuildersim.BuildingsTemplate> kinds(FrameBench b, List<String> names)` |  |
-| 208 | 14 | `public static List<String> tiledKinds(FrameBench b) throws Exception` | The player's kinds (not a sector's) that Build has a tile for in this city, in the templates' order: what quick build can show. |
-| 224 | 1 | `public static int[] quickShown(FrameBench b) throws Exception` | What quick build's wing shows: {the advice's tiles, YOUR LAST's tiles} (BottomConsole.quickShown()). |
-| 227 | 7 | `public static List<double[]> wings(FrameBench b) throws Exception` | The two wings' boxes in the window, the left's then the right's, while the console is unfolded. |
-| 243 | 43 | `public static List<String> wingFaults(FrameBench b) throws Exception` | What the console's wings hold that stands where it must not, each a line, none when clean: a word, an icon or a control past its own wing's left or right edge, or an icon or control over words that are not its own. |
-| 291 | 12 | `private static javafx.geometry.Bounds ink(javafx.scene.text.Text t)` | A word's ink in the scene: its glyphs' box (VISUAL bounds), not its line's (LOGICAL, the font's ascent and descent beside them): a chooser 16 px tall on a 12 px caption line reaches the line box of the figure's captio... |
-| 305 | 4 | `private static boolean inside(Node n, Node in)` | Whether n stands in (or is) the node `in`. |
-| 311 | 5 | `private static String named(Node n)` | A node as a fault names it: a word by its words, a control by what it says to a reader, else its kind. |
-| 317 | 3 | `private static String at(javafx.geometry.Bounds s)` |  |
-| 322 | 9 | `public static void picture(FrameBench b, java.io.File file) throws Exception` | The window as it stands, written to `file` as a PNG (PagePictures.png()). |
-| 333 | 4 | `private static boolean scrolled(Node n)` | Whether a node stands in a scroller, which shows only part of what it holds. |
+| 190 | 7 | `public static void quickOn(FrameBench b, boolean left) throws Exception` | Quick build in the left wing (or the right) and the city's paper in the other, the console drawn again (the player's wing chooser). |
+| 199 | 3 | `public static void quickAs(FrameBench b, List<String> advice, List<String> last) throws Exception` | Quick build with these kinds as the advice's picks and as YOUR LAST (null: the city's own), drawn again (BottomConsole.quickAs()). |
+| 203 | 6 | `private static List<ham.citybuildersim.BuildingsTemplate> kinds(FrameBench b, List<String> names)` |  |
+| 211 | 14 | `public static List<String> tiledKinds(FrameBench b) throws Exception` | The player's kinds (not a sector's) that Build has a tile for in this city, in the templates' order: what quick build can show. |
+| 227 | 1 | `public static int[] quickShown(FrameBench b) throws Exception` | What quick build's wing shows: {the advice's tiles, YOUR LAST's tiles} (BottomConsole.quickShown()). |
+| 230 | 7 | `public static List<double[]> wings(FrameBench b) throws Exception` | The two wings' boxes in the window, the left's then the right's, while the console is unfolded. |
+| 247 | 45 | `public static List<String> wingFaults(FrameBench b) throws Exception` | What the console's wings hold that stands where it must not, each a line, none when clean: a word, an icon or a control past its own wing's left or right edge, an icon or control over words that are not its own, or wo... |
+| 297 | 12 | `private static javafx.geometry.Bounds ink(javafx.scene.text.Text t)` | A word's ink in the scene: its glyphs' box (VISUAL bounds), not its line's (LOGICAL, the font's ascent and descent beside them): a chooser 16 px tall on a 12 px caption line reaches the line box of the figure's captio... |
+| 311 | 4 | `private static boolean inside(Node n, Node in)` | Whether n stands in (or is) the node `in`. |
+| 317 | 5 | `private static String named(Node n)` | A node as a fault names it: a word by its words, a control by what it says to a reader, else its kind. |
+| 323 | 3 | `private static String at(javafx.geometry.Bounds s)` |  |
+| 328 | 9 | `public static void picture(FrameBench b, java.io.File file) throws Exception` | The window as it stands, written to `file` as a PNG (PagePictures.png()). |
+| 339 | 4 | `private static boolean scrolled(Node n)` | Whether a node stands in a scroller, which shows only part of what it holds. |
 
