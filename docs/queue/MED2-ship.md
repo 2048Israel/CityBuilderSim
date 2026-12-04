@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-MED2-os4yNAa9 -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — MED2, health: today's causes — 2026-12-02, ready, see docs/queue/MED2-notes.md
 Heart disease, stroke, cancer, diabetes and kidney failure are named shares of each age band's deaths of age, at Canada's
