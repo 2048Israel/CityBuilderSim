@@ -376,6 +376,19 @@ The manual is not this batch's. For whoever writes its health page next:
   - **One info verdict changed:** HIGH R2 PASS to FAIL. Unemployment over the
     twin is a median +0.25 points against the base's +0.52, where the
     threshold is +0.50. It is info only and stops nothing.
+- **Redone on 0.9.273 (2026-12-04).** HCT1 (0.9.270) and PFR1 (0.9.272)
+  both moved the playtest, and the second to ship redoes its ensemble on the
+  new main (contract 4). Label MED2b, on the gate box, the classes of
+  d0677fa10 (0.9.273 merged), 80 of 80, 247.3 min, against
+  `docs/ensemble/0.9.267.md`: batch verdict PASS, hard criteria 10/10, M1 0
+  months and F1 0/16 in every policy. `docs/ensemble/MED2.md` is this run's.
+  - T1 is m656 [521 to 1,956] against m642 [508 to 747]. Main's own 0.9.272
+    reads m656 [601 to 1,883]: the slow seed is main's, and the AUTO2
+    median (1.02x) says nothing. AUTO2's final people are 6,157,532
+    against 6,639,468 (93%).
+  - Three info verdicts changed, the same three as on main's 0.9.272:
+    ZERO_HOT H2 VACUOUS to PASS, SHOCK K2 FAIL to PASS, and HIGH R2 PASS
+    to FAIL (+0.23 points against +0.50).
   - Bank failures (info) run higher in every policy: 55 against 36 in
     AUTO2, 46 against 31 in ZERO_SLACK, 26 against 19 in ZERO_HOT, and 37
     against 28 in both SHOCK and HIGH.
