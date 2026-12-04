@@ -267,6 +267,19 @@ Order: the model, the save, then the screens (contract 4).
   city buys the preferred the bank asks for (`Game.acceptPreferredOffer()`). The merge keeps both, MED2's first (the
   game's own path, the Bank tab's button), and the shares abroad only for what the preferred leaves short or where
   none is on offer; MED2's check label and its preferred suffix unchanged.
+- **The ladder's watch carries its hand** (KeptCheck 64, after the merge of 0.9.274): a line's page opens its ticket
+  since UX22 (`openedTicket(lineOf(piece))`), so the census sees the BuybackLadder there too, and its watch opens
+  Close it now's ticket (`closeOf(live)`) without Close it now's month hand, the most to pay typed in the odd months,
+  which is there because the ladder's offers can stand still for months. On the gate box's months they did, all six,
+  while the curve moved in all six: drawn in none, the page equal to one built new each month, and "a month whose
+  figures moved draws it again" read 0 of 6. The ladder's watch now carries `LADDER_MONTHS` on whichever spot sees it.
+- **The DeskCurve on The book, still on the laptop** (KeptCheck 64, the merged tree on the laptop only): the desk's
+  figures (the curve at 12 and 120 months, the book's worth) stood to the bit for the six months watched, so the
+  fixture line "moved in 0 of the 6 months" was red; on the gate box's months they moved and it is green. The curve
+  is the dial's expected path and the shape, so a city that holds its dial holds it: most likely the laptop's months,
+  not the page. The watch now prints the figures where none moved: m2439 to m2444 read 16.66% and 11.27% and a book
+  worth 9.95 million, each the same to the bit (target/checks/KeptCheck.log of bc-box274b). Not mended: a hand
+  that moves the curve would move the played city for every section after 64.
 
 - **★ The dock scrolls, and the sweeps read it** (slice 13, found by the pictures): at 1536x864 the fund's rules card
   docked in the panel (069) was taller than the room above the bottom console, which stands over the dock's column
