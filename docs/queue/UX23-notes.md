@@ -18,19 +18,19 @@ of what a screen draws) and read-only getters; no save change.
 - Next: Research and the opening; History and Rankings; Construction; the city and Alerts; the map card (after UX22 lands:
   it changes MapCards, MapLit, UserInterface, Pieces, KeptCheck, and brings PageDock and CentralDials).
 
-## The calls (â a design choice)
+## The calls (★ a design choice)
 
 - What a payslip loses is `TaxPolicy.payslipShare(null)` (the wage tax and the three premiums, 0.7.36): already one
   getter, so none added; the mail chip's count is `Inbox.unreadLetters()` (UX3): already there.
-- â PromisesFlow's Students promise is the schools' staff and buildings plus the students' grants (PolicyPreview.Promises
+- ★ PromisesFlow's Students promise is the schools' staff and buildings plus the students' grants (PolicyPreview.Promises
   counts the grants a students' cost): a second treasury band, so the head is what the six promises cost.
-- â A source that raised more than its promise cost (tuition against a school cost of $0, a premium past the pensions)
+- ★ A source that raised more than its promise cost (tuition against a school cost of $0, a premium past the pensions)
   pays the promise's cost; the rest is `pastCost()`, the treasury's revenue, named and not drawn.
 - research.json's E10 "requires" text keeps "(a new good, Q16)": no screen prints `requires` (ResearchCheck alone reads it).
-- â Policy goes into the panel through `Frame.policyPanel()`, a predicate beside Finances' `borrowing()` in
+- ★ Policy goes into the panel through `Frame.policyPanel()`, a predicate beside Finances' `borrowing()` in
   `narrowPage()`, not through `Frame.NARROW`: the old doors' pages (Money until UX22 lands, Zoning until UX21) stay
   wide and unchanged, as today, since they have no narrow form and are leaving.
-- â Who pays is a sub-page of Taxes (Policy âº Taxes âº Who pays) built as one Node; it docks beside the panel once
+- ★ Who pays is a sub-page of Taxes (Policy › Taxes › Who pays) built as one Node; it docks beside the panel once
   UX22's PageDock is on main.
-- â The research row of "what needs a decision" is red when something is in reach and nobody works at it, amber
+- ★ The research row of "what needs a decision" is red when something is in reach and nobody works at it, amber
   (the quiet line) when nothing is: a young town would otherwise open on a red row it cannot answer.
