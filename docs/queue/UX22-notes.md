@@ -164,6 +164,23 @@ Order: the model, the save, then the screens (contract 4).
   `Mark`, a key-named variant of `Pieces.scaleRows` (its rule names overlapped for rates a point apart, caught by
   "nothing past its side, cut short or over other words"): the marks are named in a key under the scale. MoneyPagesCheck
   13 new (re-founds the city at its start and end: the reform changes it); no assertion moved or retired.
+- ★ **The central bank's books** (slice 9): `PAGES` is Overview, The dials, Its books, Holdings, History; Income,
+  Balance sheet and Money are three parts of Its books under jump chips ("Profit", "The sheet", "Money" over the
+  Picture; "Profit or loss", "Financial position", "Money" over the Statement), and their old names, opened by a door
+  or by name, land on their part (`openBooks(part)`; `BankScreen.openCentral` sends an old name there). The switch
+  shares the sector screens' `statementView` field (wide in the strip, in the panel the tabs under the chips).
+  Picture: each page's ratios and Money's cards (its parts, M2 against M0, what the public holds, the chart, the vault,
+  gold, since founding). Statement: the three tables as slice 7 draws them, each against its model's comparison, the
+  ratios beside each (not docked, as slice 7), a statement of nothing one line as before. "Every row" shown red by hand
+  (the view skipping the three tables' totals: `missing [cb.profit, cb.kept]`, `missing [cbs.assets,
+  cbs.liabilities, cbs.claims]`; put back). KNC1's assertion moved with Money to `the central bank's Its books`, as
+  hard. KeptCheck's and KeptTimingCheck's Money spots open Its books in whatever view the switch holds
+  (`KeptBench.central()` cannot pin one; MoneyPagesCheck 7's kept pages hold Its books in both).
+- **Assertions moved** (slice 9): MoneyPagesCheck 1's "income of nothing is one line" looks for the income's own title
+  on Its books' Statement (the page also holds the sheet's title); the old-name doors (Balance sheet, Income, Money)
+  land on Its books; the Balance sheet opens open Its books; the hub's Money door checks Its books with its Money part
+  in view; "the Money page itself stays" says Money is a part of Its books; section 7 gained Its books' Picture and
+  Statement (the kept pages' count matches `pages()`).
 - **Kept's reds on the new pages** (slice 4k and mine; KeptCheck on the laptop, main's own run there the control,
   all OK): the hub's blocks had a bar's region and a row's spring in one scope, so a block that changed form between
   months handed the spring the bar's style (each form its own scope now); `Game.cityBalance()` read the fund before
