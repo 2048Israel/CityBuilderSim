@@ -47,7 +47,10 @@ Order: the model, the save, then the screens (contract 4).
    past it, neighbouring columns' ink COLUMN_GAP (6 px) apart, and FinancesBench's words the same INSET (the Finances
    pages had the same pixel's allowance; FinancesPanelCheck green on it); (5) the floor buys through `Game.payForReserves()`,
    the exchange Buy's money path without its decision line, and notes each month's buy in the game log only;
-   (6) no mend, as the review said.
+   (6) no mend, as the review said. Merged 0.9.275 (EDU3) after (f9efbd939). On the merged tree, here (the box held by
+   LE1): VaultMoneysCheck, SaveFileCheck, MoneyPagesCheck, FinancesPanelCheck, UiSteadyCheck all OK
+   (target/ux22/bc-mends2.txt); KeptCheck before the merge, here, its one red the laptop's DeskCurve (above); on the
+   laptop's months the eased floor gives the paper its room, so the share sale is the box's to show.
 
 ## Calls (★ a design choice)
 
