@@ -1,4 +1,4 @@
-# HydrogenSteelCheck.java - 511 lines · 22 methods · 5 constants · harnesses
+# HydrogenSteelCheck.java - 524 lines · 22 methods · 8 constants · harnesses
 
 `ham/citybuildersim/HydrogenSteelCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -39,7 +39,7 @@
 > is known; the works and the plant are placed by hand where a section is about them; the labour is handed (MaterialsCheck.handWorkers()) as the plan fixtures
 > of the materials chains hand it, because the plan under test is the planner's own, not a labour market's.
 
-**Uses:** [Good](Good.md) (76), [HeavyIndustry](HeavyIndustry.md) (45), [Game](Game.md) (25), [SpreadPlanner](SpreadPlanner.md) (18), [BuildingManager](BuildingManager.md) (16), [MaterialsCheck](MaterialsCheck.md) (14), [Sector](Sector.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (11), [Sectors](Sectors.md) (8), [CityCalendar](CityCalendar.md) (6), [BusinessInvestment](BusinessInvestment.md) (4), [Markets](Markets.md) (4), [MoneyAudit](MoneyAudit.md) (4), [ResearchCatalog](ResearchCatalog.md) (3), [ResearchCheck](ResearchCheck.md) (3), [Founding](Founding.md) (2), [HydroSites](HydroSites.md) (2), [GoodsMarket](GoodsMarket.md) (2), [LicenceFees](LicenceFees.md) (2), [GameFiles](GameFiles.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [Trade](Trade.md) (1), [Statement](Statement.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1)
+**Uses:** [Good](Good.md) (76), [HeavyIndustry](HeavyIndustry.md) (45), [Game](Game.md) (25), [SpreadPlanner](SpreadPlanner.md) (18), [BuildingManager](BuildingManager.md) (16), [MaterialsCheck](MaterialsCheck.md) (14), [Sector](Sector.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (11), [Sectors](Sectors.md) (8), [CityCalendar](CityCalendar.md) (6), [BusinessInvestment](BusinessInvestment.md) (4), [Markets](Markets.md) (4), [MoneyAudit](MoneyAudit.md) (4), [ResearchCatalog](ResearchCatalog.md) (3), [ResearchCheck](ResearchCheck.md) (3), [UtilitiesHandler](UtilitiesHandler.md) (3), [Founding](Founding.md) (2), [HydroSites](HydroSites.md) (2), [GoodsMarket](GoodsMarket.md) (2), [LicenceFees](LicenceFees.md) (2), [GameFiles](GameFiles.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [Trade](Trade.md) (1), [Substations](Substations.md) (1), [Statement](Statement.md) (1)
 
 **Used by (1):** [ElectrolyserCheck](ElectrolyserCheck.md)
 
@@ -47,12 +47,12 @@
 
 | line | section |
 |---:|---|
-| 133 | 1. the row |
-| 167 | 2. known by the research |
-| 216 | 3. where it pays, and where it does not |
-| 322 | 4. captive pellets |
-| 412 | 5. nothing moves without the works |
-| 461 | 6. a played count |
+| 139 | 1. the row |
+| 173 | 2. known by the research |
+| 222 | 3. where it pays, and where it does not |
+| 328 | 4. captive pellets |
+| 425 | 5. nothing moves without the works |
+| 474 | 6. a played count |
 
 ## Constants
 
@@ -63,6 +63,9 @@
 | 87 | `HydrogenSteelCheck.PELLET_FE` | `.65` | The iron the row's pellets carry, 65% Fe: the row's own comment (1 / 0.65 t of pellets a tonne of steel); the model keeps no constant for it. |
 | 89 | `HydrogenSteelCheck.PLAYED_MONTHS` | `24` | The months section 6 plays from FE4's: two years. |
 | 91 | `HydrogenSteelCheck.PLANTS` | `2` | The Pelletising Plants section 3 and 4 stand: enough for the works' pellets twice over at nameplate. |
+| 93 | `HydrogenSteelCheck.SERVING_PLANTS` | `14` | The Coal Power Plants section 4's played city adds to the town's six, for the plants its staffing fills to serve the works' draw (PFR1). |
+| 95 | `HydrogenSteelCheck.SERVING_SUBSTATIONS` | `2` | The district Substations section 4's played city stands (100 MW each), for the wires to carry the works' draw past the founding 10 MW (PFR1). |
+| 97 | `HydrogenSteelCheck.SERVED_MONTHS` | `3` | The months section 4 plays: the first dispatch runs on plants not yet staffed, so the grid serves the city from the second, struck into the third's tariff. |
 
 ## Fields (state)
 
@@ -74,58 +77,58 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 50 | 462 | **type** `public class HydrogenSteelCheck` | The Hydrogen Steel Works, checked (R6b, FE4: hydrogen-reduced iron, Boden, Sweden, projected June 2028): the near-future row that makes steel from pellets and the grid's power alone, no coke, no limestone, no scrap, i... |
+| 50 | 475 | **type** `public class HydrogenSteelCheck` | The Hydrogen Steel Works, checked (R6b, FE4: hydrogen-reduced iron, Boden, Sweden, projected June 2028): the near-future row that makes steel from pellets and the grid's power alone, no coke, no limestone, no scrap, i... |
 | 58 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 63 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 68 | 5 | `static void quietly(Runnable r)` |  |
 | 74 | 11 | `public static void main(String[] args) throws Exception` |  |
-| 94 | 1 | `static int fe4()` | FE4's month in the game's count, from the catalogue. |
-| 97 | 3 | `static void at(Game g, int month)` | The clock set at a month (ResearchCheck.atMonth()), its checked exception the harness's own. |
-| 106 | 1 | `static Game town1900(String label)` | A city founded the 1900 way with its clock at FE4's month before its works are built, so that the whole catalogue is known: the Wealthy preset's cash and ground, houses, shops, enough power and water for the works (a ... |
-| 109 | 17 | `static Game town(String label, boolean atFe4)` | ...or, with `atFe4` false, left at its founding month with its own research having found FE4 and the two it needs (E4, PE1): the second way a 1900 city comes to know the row, in an economy not thrown 128 years. |
-| 128 | 4 | `static long held(BuildingManager b, BuildingsTemplate t)` | The standing and the ordered of a template: what is built plus what is under construction. |
+| 100 | 1 | `static int fe4()` | FE4's month in the game's count, from the catalogue. |
+| 103 | 3 | `static void at(Game g, int month)` | The clock set at a month (ResearchCheck.atMonth()), its checked exception the harness's own. |
+| 112 | 1 | `static Game town1900(String label)` | A city founded the 1900 way with its clock at FE4's month before its works are built, so that the whole catalogue is known: the Wealthy preset's cash and ground, houses, shops, enough power and water for the works (a ... |
+| 115 | 17 | `static Game town(String label, boolean atFe4)` | ...or, with `atFe4` false, left at its founding month with its own research having found FE4 and the two it needs (E4, PE1): the second way a 1900 city comes to know the row, in an economy not thrown 128 years. |
+| 134 | 4 | `static long held(BuildingManager b, BuildingsTemplate t)` | The standing and the ordered of a template: what is built plus what is under construction. |
 
-### 1. the row (lines 133-166)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 135 | 31 | `static void theRow()` |  |
-
-### 2. known by the research (lines 167-215)
+### 1. the row (lines 139-172)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 170 | 4 | `static boolean weighed(HeavyIndustry heavy, Game g, BuildingsTemplate t)` | Whether a template is among the candidates a sector's planner weighs. |
-| 175 | 40 | `static void knownByTheResearch()` |  |
+| 141 | 31 | `static void theRow()` |  |
 
-### 3. where it pays, and where it does not (lines 216-321)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 219 | 3 | **type** `record Figure(SpreadPlanner.Candidate c, double hurdle, double tariff)` | What the planner reads of 154 in a city: its candidate, the hurdle on its whole cost at Heavy Industry's own gate, and the tariff the planner bills its power at. |
-| 220 | 1 | `boolean clears()` _(in HydrogenSteelCheck.Figure)_ |  |
-| 223 | 7 | `static Figure figure(Game g)` |  |
-| 238 | 11 | `static Game paysTown(String label, double tariff, boolean importsSteel)` | A city for section 3: the 1900 town at FE4's month, its labour handed, the grid billing `tariff` (NaN: the model's own, the utility's) and, with `importsSteel`, the city's fabricators having bought the works' whole na... |
-| 251 | 6 | `static String ranked(List<SpreadPlanner.Candidate> all)` | The candidates the planner ranks, best earnings on the whole cost first, as text. |
-| 258 | 63 | `static void wherePays()` |  |
-
-### 4. captive pellets (lines 322-411)
+### 2. known by the research (lines 173-221)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 324 | 87 | `static void capturedPellets()` |  |
+| 176 | 4 | `static boolean weighed(HeavyIndustry heavy, Game g, BuildingsTemplate t)` | Whether a template is among the candidates a sector's planner weighs. |
+| 181 | 40 | `static void knownByTheResearch()` |  |
 
-### 5. nothing moves without the works (lines 412-460)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 414 | 46 | `static void nothingMoves()` |  |
-
-### 6. a played count (lines 461-511)
+### 3. where it pays, and where it does not (lines 222-327)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 464 | 5 | `static double dearest(Game g)` | The dearest of Heavy Industry's candidates' whole cost: what the sector's till is topped to when its money gate is set aside. |
-| 471 | 15 | `static long played(Game g, boolean freed)` | The 154s held (built and ordered) after the played months, with the money gate its own or set aside (RefineryCheck's lever: ON_ITS_BORROWING and the dearest cost in the till). |
-| 487 | 24 | `static void aPlayedCount()` |  |
+| 225 | 3 | **type** `record Figure(SpreadPlanner.Candidate c, double hurdle, double tariff)` | What the planner reads of 154 in a city: its candidate, the hurdle on its whole cost at Heavy Industry's own gate, and the tariff the planner bills its power at. |
+| 226 | 1 | `boolean clears()` _(in HydrogenSteelCheck.Figure)_ |  |
+| 229 | 7 | `static Figure figure(Game g)` |  |
+| 244 | 11 | `static Game paysTown(String label, double tariff, boolean importsSteel)` | A city for section 3: the 1900 town at FE4's month, its labour handed, the grid billing `tariff` (NaN: the model's own, the utility's) and, with `importsSteel`, the city's fabricators having bought the works' whole na... |
+| 257 | 6 | `static String ranked(List<SpreadPlanner.Candidate> all)` | The candidates the planner ranks, best earnings on the whole cost first, as text. |
+| 264 | 63 | `static void wherePays()` |  |
+
+### 4. captive pellets (lines 328-424)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 330 | 94 | `static void capturedPellets()` |  |
+
+### 5. nothing moves without the works (lines 425-473)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 427 | 46 | `static void nothingMoves()` |  |
+
+### 6. a played count (lines 474-524)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 477 | 5 | `static double dearest(Game g)` | The dearest of Heavy Industry's candidates' whole cost: what the sector's till is topped to when its money gate is set aside. |
+| 484 | 15 | `static long played(Game g, boolean freed)` | The 154s held (built and ordered) after the played months, with the money gate its own or set aside (RefineryCheck's lever: ON_ITS_BORROWING and the dearest cost in the till). |
+| 500 | 24 | `static void aPlayedCount()` |  |
 

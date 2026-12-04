@@ -1,4 +1,4 @@
-# Refining.java - 2,050 lines · 121 methods · 19 constants · sectors
+# Refining.java - 2,054 lines · 121 methods · 19 constants · sectors
 
 `ham/citybuildersim/sectors/Refining.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -48,7 +48,7 @@
 
 **Uses:** [Good](Good.md) (118), [RefineryFlow](RefineryFlow.md) (68), [SpreadPlanner](SpreadPlanner.md) (57), [BuildingsTemplate](BuildingsTemplate.md) (42), [BusinessInvestment](BusinessInvestment.md) (18), [Deposit](Deposit.md) (15), [GoodsMarket](GoodsMarket.md) (12), [Sector](Sector.md) (8), [NewUnit](NewUnit.md) (6), [Ports](Ports.md) (6), [Game](Game.md) (5), [Currency](Currency.md) (4), [Sectors](Sectors.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [Oil](Oil.md) (3), [Formats](Formats.md) (2), [BuildingType](BuildingType.md) (1), [Trade](Trade.md) (1), [LandManager](LandManager.md) (1)
 
-**Used by (28):** [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingVisual](BuildingVisual.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [LicenceFees](LicenceFees.md), [LicenceFeesCheck](LicenceFeesCheck.md), [LongPlaytest](LongPlaytest.md), [OilCheck](OilCheck.md), [OilView](OilView.md), [OilViewCheck](OilViewCheck.md), [PortCheck](PortCheck.md), [Ports](Ports.md), [PowerDrawCheck](PowerDrawCheck.md), [ReadPathCheck](ReadPathCheck.md), [RecipeChanges](RecipeChanges.md), [RefineryCheck](RefineryCheck.md), [RefineryFlow](RefineryFlow.md), [RefineryView](RefineryView.md), [RefineryViewCheck](RefineryViewCheck.md), [ResearchCheck](ResearchCheck.md), [SectorScreen](SectorScreen.md), [Sectors](Sectors.md), [SpreadPlanner](SpreadPlanner.md), [StrategicReserve](StrategicReserve.md)
+**Used by (29):** [BuildAdviceCheck](BuildAdviceCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingVisual](BuildingVisual.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [LicenceFees](LicenceFees.md), [LicenceFeesCheck](LicenceFeesCheck.md), [LongPlaytest](LongPlaytest.md), [OilCheck](OilCheck.md), [OilView](OilView.md), [OilViewCheck](OilViewCheck.md), [PortCheck](PortCheck.md), [Ports](Ports.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerFloorCheck](PowerFloorCheck.md), [ReadPathCheck](ReadPathCheck.md), [RecipeChanges](RecipeChanges.md), [RefineryCheck](RefineryCheck.md), [RefineryFlow](RefineryFlow.md), [RefineryView](RefineryView.md), [RefineryViewCheck](RefineryViewCheck.md), [ResearchCheck](ResearchCheck.md), [SectorScreen](SectorScreen.md), [Sectors](Sectors.md), [SpreadPlanner](SpreadPlanner.md), [StrategicReserve](StrategicReserve.md)
 
 ## Sections
 
@@ -62,9 +62,9 @@
 | 699 | THE WORLD'S DEMAND FOR LUBRICANTS (0.7.103, batch P4; Jerus's A9, |
 | 798 | THE TANK FARM (0.7.85, batch O8; spec-oil 2.8, the research's 4.5) |
 | 1047 | THE RUN (0.7.105, batch P6; Jerus's A2 (b), 2026-10-10, on the |
-| 1299 | · the run in words (THE RUN): the refiners' page, the refinery's picture and the oil page |
-| 1354 | THE SPREAD PLANNER (0.7.82, batch O5; spec-oil 2.4) |
-| 1998 | · idle, then shed |
+| 1303 | · the run in words (THE RUN): the refiners' page, the refinery's picture and the oil page |
+| 1358 | THE SPREAD PLANNER (0.7.82, batch O5; spec-oil 2.4) |
+| 2002 | · idle, then shed |
 
 ## Enum constants
 
@@ -98,8 +98,8 @@
 | 837 | `Refining.CRUDE_COVER_MONTHS` | `1` | Months of the crude units' run kept on hand in a Tank Farm's room (★ spec-oil 2.8): one, a month's run. |
 | 879 | `Refining.CARGO_KEPT_FREE` | `ham.citybuildersim.Ports.Ship.MR.tonnes()` | Tonnes of a farm's room kept free for the next cargo (R2): an MR's, the smallest tanker's (Ports.Ship.MR). |
 | 1099 | `Refining.RUN_PACE` | `BusinessInvestment.MAX_RETIREMENT_FRACTION` | The most of nameplate the crude units' run moves in a month (★ the brief's example, not measured): BusinessInvestment.MAX_RETIREMENT_FRACTION, the quarter the spare-capacity rule sheds at most. |
-| 1419 | `Refining.PACKAGE_MOST_UNITS` | `12` | The most conversion units a crude unit is weighed with: the prototype's twelve rounds (spread.py, its package) - more than one of each of the seven kinds. |
-| 1422 | `Refining.KIND_NAMES` |  | Each kind's name, in Kind's order: what the idle months are saved by. |
+| 1423 | `Refining.PACKAGE_MOST_UNITS` | `12` | The most conversion units a crude unit is weighed with: the prototype's twelve rounds (spread.py, its package) - more than one of each of the seven kinds. |
+| 1426 | `Refining.KIND_NAMES` |  | Each kind's name, in Kind's order: what the idle months are saved by. |
 
 ## Fields (state)
 
@@ -118,13 +118,13 @@
 | 1011 | `private double wholeCrudeFill` | The crude it would have bought this month with its power whole (PL1): its order at that rate, as far as its purse went round it; what the rate is held to then. |
 | 1102 | `private double runShare` | The share of the crude units' nameplate they run this month (THE RUN): 1 until the rule moves it. |
 | 1105 | `private final List<Double> runHistory` | The shares the last months ran at, the oldest first, at most SpreadPlanner.IDLE_MONTHS of them: what the spare is read off. |
-| 1430 | `private final SpreadPlanner planner` | The refiners' spread planner: their money gate and their kinds' idle months. |
+| 1434 | `private final SpreadPlanner planner` | The refiners' spread planner: their money gate and their kinds' idle months. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 68 | 1983 | **type** `public final class Refining extends Sector` | The refinery. |
+| 68 | 1987 | **type** `public final class Refining extends Sector` | The refinery. |
 
 ### THE SLATE (0.7.76, batch O1; spec-oil 2.2 and 2.3) (lines 70-270)
 
@@ -223,7 +223,7 @@
 | 1030 | 3 | `public static double crudeAfterRun(double onHand, double fill, double run)` | What is left on hand after the month's run (pure): what it had and the fill, less the run, never below nothing. |
 | 1040 | 6 | `public double getOperatingRate()` | The plant's rate times the run (THE RUN, 0.7.105: runShare()) - and, once crude has cleared with a store kept, no more than the crude will run (crudeRunCap()). |
 
-### THE RUN (0.7.105, batch P6; Jerus's A2 (b), 2026-10-10, on the (lines 1047-1298)
+### THE RUN (0.7.105, batch P6; Jerus's A2 (b), 2026-10-10, on the (lines 1047-1302)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -240,71 +240,71 @@
 | 1207 | 4 | `private static double stepAt(List<double[]> steps, double tonnes)` | The step at `tonnes` (the first there, in steps' order). |
 | 1213 | 3 | `static double crudeCostAt(double at, RunPrices p)` | A tonne's crude at the `at`-th tonne of the run: the wells' while they last, then the world's. |
 | 1218 | 18 | `static double marginAt(double at, double[] q, RunPrices p)` | A tonne's margin at the `at`-th tonne of the run: its products (`q`, a tonne's, by Good's ordinal) at what they fetch there, less its crude and its other cost. |
-| 1238 | 30 | `public RunPrices runPrices()` | This month's prices for the run (THE RUN), read after the clearing: petrol and diesel's net import price and the city's take of each on the trend (BusinessInvestment.forecast()), every product's net export price, the ... |
-| 1270 | 3 | `public RunVerdict runVerdict()` | The run's verdict this month (runRule() on the campus at nameplate and runPrices()): what the month's end moves the run toward. |
-| 1275 | 4 | `public static double paced(double share, double toward)` | The share the run moves to from `share` toward `toward` (pure): at most RUN_PACE either way, within nothing and nameplate. |
-| 1287 | 11 | `private void strikeRun()` | The month's end for the run: the share it ran at kept (at most IDLE_MONTHS of them), and next month's struck toward the verdict at the pace. |
+| 1238 | 34 | `public RunPrices runPrices()` | This month's prices for the run (THE RUN), read after the clearing: petrol and diesel's net import price and the city's take of each on the trend (BusinessInvestment.forecast()), every product's net export price, the ... |
+| 1274 | 3 | `public RunVerdict runVerdict()` | The run's verdict this month (runRule() on the campus at nameplate and runPrices()): what the month's end moves the run toward. |
+| 1279 | 4 | `public static double paced(double share, double toward)` | The share the run moves to from `share` toward `toward` (pure): at most RUN_PACE either way, within nothing and nameplate. |
+| 1291 | 11 | `private void strikeRun()` | The month's end for the run: the share it ran at kept (at most IDLE_MONTHS of them), and next month's struck toward the verdict at the pace. |
 
-### the run in words (THE RUN): the refiners' page, the refinery's picture and the oil page (lines 1299-1353)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1302 | 4 | `static String marginWords(double share)` | A margin, a share of the crude's cost, in words: "loses 1.7%", "earns 2.3%". |
-| 1313 | 19 | `public static String runWords(RunVerdict v, double share)` | Why the crude units run what they run, in a sentence or two (THE RUN): where the run stops and what the barrels either side of it earn - and, while the run is still moving there, the share it is heading for. |
-| 1334 | 11 | `public static String runShortWords(RunVerdict v)` | ...in a few words, for a table's cell: "every barrel pays", "first barrel loses 1.7%", "past the city's petrol, loses 0.7%". |
-| 1347 | 6 | `public double runUsed()` | The most of nameplate the run used over the last IDLE_MONTHS months; NaN until it has run that long (THE RUN: what the spare is read off). |
-
-### THE SPREAD PLANNER (0.7.82, batch O5; spec-oil 2.4) (lines 1354-1997)
+### the run in words (THE RUN): the refiners' page, the refinery's picture and the oil page (lines 1303-1357)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1423 | 5 | `static { ... }` |  |
-| 1433 | 1 | `public SpreadPlanner planner()` | The refiners' spread planner (a probe sets its money gate for the counterfactual). |
-| 1445 | 11 | `public double[] cityValues()` | Each product at the city's own price at the margin (SpreadPlanner. |
-| 1458 | 7 | `public double[] awayValues()` | Each product's net export price, by Good's ordinal (0 for one the world will not take): what a litre past the city's imports fetches (R1). |
-| 1467 | 8 | `public double importsOf(Good g)` | Litres a month of a product the city imports on the trend past what its refinery makes at nameplate and has coming (R1; the Outlook's room, one product); never below nothing. |
-| 1502 | 5 | `static double worth(Outlook o, double[] delta)` | Petrol and diesel past the city's imports at the net export price (R1, pure): what `delta` (litres by Good's ordinal, a change in the products) is worth at the outlook's values, less, for each of the two, the litres p... |
-| 1509 | 9 | `static double pastImports(Outlook o, double[] delta)` | ...the part of it lost past the city's imports: petrol and diesel past what it imports, at their value less their net export price; nothing in the prototype's frame. |
-| 1520 | 3 | `static double runWith(Outlook o, RefineryFlow.Flow f)` | The share of nameplate the run would take with the campus `f` standing (R1, THE RUN): runRule()'s, or the whole with no run in the outlook (the prototype's frame). |
-| 1547 | 31 | **type** `public record Outlook(double[] feed, double crude, double[] mix, double[] values, double room, double spare...` | What the planner reads of the city (spec-oil 2.4). |
-| 1552 | 6 | `public Outlook(double[] feed, double crude, double[] mix, double[] values, double room, double spareCrude, double[] spareMix, d...` _(in Refining.Outlook)_ | A modern-process outlook, the original constructor used by pure fixtures. |
-| 1560 | 4 | `public Outlook(double[] feed, double crude, double[] mix, double[] values, double room, double spareCrude, double[] spareMix, d...` _(in Refining.Outlook)_ | ...in the prototype's frame (spec-oil 2.4): no cap on lubricants. |
-| 1566 | 5 | `public Outlook(double[] feed, double crude, double[] mix, double[] values, double room, double spareCrude, double[] spareMix, d...` _(in Refining.Outlook)_ | ...in the prototype's frame with the lubricants capped (0.7.103): every litre at `values`, no run. |
-| 1572 | 5 | `private static double[] endless()` _(in Refining.Outlook)_ |  |
-| 1580 | 20 | `public Outlook outlook(BusinessInvestment plans)` | This month's outlook, as plan() reads it. |
-| 1609 | 10 | `double[] wellsGradesAhead()` | The grades the wells lift next: their month's potential laid along the city's oil from what has been lifted (LandManager.oilRuns()); MEDIUM with no wells. |
-| 1626 | 17 | `public static double[] gradesAhead(double[][] runs, double from, double tonnes)` | The grades of the city's oil from `from` to `from + tonnes` tonnes, as it is worked out (pure): each run's part of it ({end, grade's ordinal}, LandManager.oilRuns()), past the last run MEDIUM, as a mix in Deposit.Grad... |
-| 1645 | 10 | `static double[] blend(double[] a, double wa, double[] b, double wb)` | Two runs' mixes as one: `a` over `wa` tonnes and `b` over `wb`, each grade's share of the two; MEDIUM_MIX for none. |
-| 1657 | 7 | `public static double spareFeed(RefineryFlow.Flow f, RefineryFlow.Kind k)` | The feed a kind of unit would find spare in a flow (the prototype's): its stream's; the coker's the residue and the heavy residue; a hydrocracker's no more gas oil than the spare hydrogen treats. |
-| 1666 | 4 | `static String feedWords(RefineryFlow.Kind k)` | What a kind's feed is called in a refusal: its stream, and a hydrocracker's the hydrogen with it. |
-| 1677 | 9 | `public static List<SpreadPlanner.Candidate> appraise(Outlook o, List<BuildingsTemplate> templates, SpreadPlanner.City city)` | Every building of the refiners' weighed at the gates, in `templates`' order (pure in its arguments): each conversion unit on its spread, each crude unit as a package. |
-| 1688 | 3 | `public static SpreadPlanner.Candidate unitEstimate(Outlook o, RefineryFlow.Flow flow, BuildingsTemplate t, SpreadPlanner.City c...` | One conversion unit weighed at an outlook (pure): unitEstimate()'s, its lubricants capped at the outlook's, and since 0.7.105 (R1) its petrol and diesel past the city's imports at the net export price, at the run the ... |
-| 1693 | 3 | `public static SpreadPlanner.Candidate unitEstimate(RefineryFlow.Flow flow, BuildingsTemplate t, SpreadPlanner.City city)` | One conversion unit weighed (pure): its spread on the feed it would find spare in `flow`, at most its own, at the rate less its costs; its feed gate FEED_GATE of one. |
-| 1698 | 4 | `public static SpreadPlanner.Candidate unitEstimate(RefineryFlow.Flow flow, BuildingsTemplate t, SpreadPlanner.City city, double...` | ...a lube unit on no more gas oil than makes the lubricants the world and the city's `lubricantsHome` would still take (0.7.103; lubricantsRoom()). |
-| 1704 | 4 | `private static SpreadPlanner.Candidate unitEstimate(RefineryFlow.Flow flow, BuildingsTemplate t, SpreadPlanner.City city, doubl...` | ...and with an outlook (0.7.105, R1), past the city's imports at the net export price and at the run with it standing; none, as before. |
-| 1710 | 30 | `private static SpreadPlanner.Candidate unitEstimate(RefineryFlow.Flow flow, NewUnit own, SpreadPlanner.City city, double lubric...` | ...for one new building already resolved (QN1): its own posts, draw and water in its running costs; its kind and feed are its template's. |
-| 1742 | 3 | `static double[] madeOf(RefineryFlow.Kind k, double litres)` | What `litres` of a kind's feed make with nothing downstream, by Good's ordinal (RefineryFlow.madeAlone()). |
-| 1747 | 5 | `static double[] madeOf(RefineryFlow.Kind k, double litres, double crackerPetrol)` | Products at the actual thermal or catalytic process, including the export discount. |
-| 1764 | 4 | `public static SpreadPlanner.Candidate packageEstimate(Outlook o, RefineryFlow.Flow before, BuildingsTemplate t, List<BuildingsT...` | One crude unit weighed as a package (pure; spec-oil 2.4, rule 6 and the package): a candidate only while the city's petrol and diesel short on the trend come to FEED_GATE of what it would make of them, or the wells' s... |
-| 1770 | 61 | `public static SpreadPlanner.Candidate packageEstimate(Outlook o, RefineryFlow.Flow before, NewUnit unit, List<BuildingsTemplate...` | ...for one new building already resolved (QN1): its own crude and running costs; the units its cuts would feed are the templates'. |
-| 1833 | 6 | `private static double bestGross(RefineryFlow.Flow f, BuildingsTemplate u, Outlook o)` | A unit's gross in a package round: its spread on the feed it would find spare in `f`, at most its own, its lubricants capped at the outlook's (packageEstimate()). |
-| 1841 | 7 | `static int sizeOf(BuildingsTemplate t, List<BuildingsTemplate> templates)` | A crude unit's size among the crude units of `templates`: 0 for the one taking the least crude, and so on. |
-| 1850 | 7 | `static BuildingsTemplate unitOfSize(RefineryFlow.Kind k, int size, List<BuildingsTemplate> templates)` | A kind's unit of a size: its templates by feed, the smallest first, the one at `size` (its largest past them); null for a kind with none. |
-| 1859 | 3 | `static String a(String name)` | "a Small Coker", "an Oil Refinery". |
-| 1864 | 11 | `static String named(SpreadPlanner.Candidate c)` | A candidate named, with the units it was weighed with: "an Oil Refinery with a Small Lube Plant and a Small Coker behind it". |
-| 1884 | 45 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` | Whether to build, and what (THE SPREAD PLANNER): of the refiners' buildings that pass the gates, the one that earns most on its cost, no crude unit while one is on site; with none, ground if ground was all that stood ... |
-| 1956 | 8 | `long crudeUnitsOnSite()` | The crude units on site, anyone's order (R3). |
-| 1966 | 3 | `public SpreadPlanner.Candidate appraise(BuildingsTemplate t, BusinessInvestment plans)` | One building of the refiners' weighed now (THE SPREAD PLANNER), at this month's outlook and the game's gates. |
-| 1971 | 8 | `public SpreadPlanner.Candidate appraise(NewUnit own, BusinessInvestment plans)` | ...for one new building already resolved (QN1): its own crude and running costs weighed at the same outlook. |
-| 1988 | 9 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What one more building of the refiners' would earn its owner a month (THE SPREAD PLANNER): a conversion unit's earnings on the feed it would find, and a crude unit's share of its package's earnings by cost - what Game... |
+| 1306 | 4 | `static String marginWords(double share)` | A margin, a share of the crude's cost, in words: "loses 1.7%", "earns 2.3%". |
+| 1317 | 19 | `public static String runWords(RunVerdict v, double share)` | Why the crude units run what they run, in a sentence or two (THE RUN): where the run stops and what the barrels either side of it earn - and, while the run is still moving there, the share it is heading for. |
+| 1338 | 11 | `public static String runShortWords(RunVerdict v)` | ...in a few words, for a table's cell: "every barrel pays", "first barrel loses 1.7%", "past the city's petrol, loses 0.7%". |
+| 1351 | 6 | `public double runUsed()` | The most of nameplate the run used over the last IDLE_MONTHS months; NaN until it has run that long (THE RUN: what the spare is read off). |
 
-### idle, then shed (lines 1998-2050)
+### THE SPREAD PLANNER (0.7.82, batch O5; spec-oil 2.4) (lines 1358-2001)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2001 | 9 | `private void noteIdleUnits()` | The month's end for the units: each kind standing counted idle (no feed in the month's flow) or working. |
-| 2012 | 8 | `public double idleFeed()` | Litres a month the kinds idle long enough to shed would take: their units standing. |
-| 2022 | 1 | `public int idleMonths(RefineryFlow.Kind k)` | Months a kind of unit has stood idle running (extras idleMonths.<KIND>). |
-| 2026 | 5 | `public boolean mayRetire(BuildingsTemplate t)` | A conversion unit only once its kind has stood idle long enough; a crude unit only while no kind has (THE SPREAD PLANNER); a Tank Farm never (it makes nothing either rule could measure, and neither sold one). |
-| 2044 | 6 | `public double[] retirementDemandAndCapacity(Game game)` | The spare-capacity rule's measure: {0, the idle kinds' feed} while a kind stands idle long enough to shed - and otherwise, since 0.7.105 (THE RUN), {what the run used, the crude units' nameplate} in tonnes once the ru... |
+| 1427 | 5 | `static { ... }` |  |
+| 1437 | 1 | `public SpreadPlanner planner()` | The refiners' spread planner (a probe sets its money gate for the counterfactual). |
+| 1449 | 11 | `public double[] cityValues()` | Each product at the city's own price at the margin (SpreadPlanner. |
+| 1462 | 7 | `public double[] awayValues()` | Each product's net export price, by Good's ordinal (0 for one the world will not take): what a litre past the city's imports fetches (R1). |
+| 1471 | 8 | `public double importsOf(Good g)` | Litres a month of a product the city imports on the trend past what its refinery makes at nameplate and has coming (R1; the Outlook's room, one product); never below nothing. |
+| 1506 | 5 | `static double worth(Outlook o, double[] delta)` | Petrol and diesel past the city's imports at the net export price (R1, pure): what `delta` (litres by Good's ordinal, a change in the products) is worth at the outlook's values, less, for each of the two, the litres p... |
+| 1513 | 9 | `static double pastImports(Outlook o, double[] delta)` | ...the part of it lost past the city's imports: petrol and diesel past what it imports, at their value less their net export price; nothing in the prototype's frame. |
+| 1524 | 3 | `static double runWith(Outlook o, RefineryFlow.Flow f)` | The share of nameplate the run would take with the campus `f` standing (R1, THE RUN): runRule()'s, or the whole with no run in the outlook (the prototype's frame). |
+| 1551 | 31 | **type** `public record Outlook(double[] feed, double crude, double[] mix, double[] values, double room, double spare...` | What the planner reads of the city (spec-oil 2.4). |
+| 1556 | 6 | `public Outlook(double[] feed, double crude, double[] mix, double[] values, double room, double spareCrude, double[] spareMix, d...` _(in Refining.Outlook)_ | A modern-process outlook, the original constructor used by pure fixtures. |
+| 1564 | 4 | `public Outlook(double[] feed, double crude, double[] mix, double[] values, double room, double spareCrude, double[] spareMix, d...` _(in Refining.Outlook)_ | ...in the prototype's frame (spec-oil 2.4): no cap on lubricants. |
+| 1570 | 5 | `public Outlook(double[] feed, double crude, double[] mix, double[] values, double room, double spareCrude, double[] spareMix, d...` _(in Refining.Outlook)_ | ...in the prototype's frame with the lubricants capped (0.7.103): every litre at `values`, no run. |
+| 1576 | 5 | `private static double[] endless()` _(in Refining.Outlook)_ |  |
+| 1584 | 20 | `public Outlook outlook(BusinessInvestment plans)` | This month's outlook, as plan() reads it. |
+| 1613 | 10 | `double[] wellsGradesAhead()` | The grades the wells lift next: their month's potential laid along the city's oil from what has been lifted (LandManager.oilRuns()); MEDIUM with no wells. |
+| 1630 | 17 | `public static double[] gradesAhead(double[][] runs, double from, double tonnes)` | The grades of the city's oil from `from` to `from + tonnes` tonnes, as it is worked out (pure): each run's part of it ({end, grade's ordinal}, LandManager.oilRuns()), past the last run MEDIUM, as a mix in Deposit.Grad... |
+| 1649 | 10 | `static double[] blend(double[] a, double wa, double[] b, double wb)` | Two runs' mixes as one: `a` over `wa` tonnes and `b` over `wb`, each grade's share of the two; MEDIUM_MIX for none. |
+| 1661 | 7 | `public static double spareFeed(RefineryFlow.Flow f, RefineryFlow.Kind k)` | The feed a kind of unit would find spare in a flow (the prototype's): its stream's; the coker's the residue and the heavy residue; a hydrocracker's no more gas oil than the spare hydrogen treats. |
+| 1670 | 4 | `static String feedWords(RefineryFlow.Kind k)` | What a kind's feed is called in a refusal: its stream, and a hydrocracker's the hydrogen with it. |
+| 1681 | 9 | `public static List<SpreadPlanner.Candidate> appraise(Outlook o, List<BuildingsTemplate> templates, SpreadPlanner.City city)` | Every building of the refiners' weighed at the gates, in `templates`' order (pure in its arguments): each conversion unit on its spread, each crude unit as a package. |
+| 1692 | 3 | `public static SpreadPlanner.Candidate unitEstimate(Outlook o, RefineryFlow.Flow flow, BuildingsTemplate t, SpreadPlanner.City c...` | One conversion unit weighed at an outlook (pure): unitEstimate()'s, its lubricants capped at the outlook's, and since 0.7.105 (R1) its petrol and diesel past the city's imports at the net export price, at the run the ... |
+| 1697 | 3 | `public static SpreadPlanner.Candidate unitEstimate(RefineryFlow.Flow flow, BuildingsTemplate t, SpreadPlanner.City city)` | One conversion unit weighed (pure): its spread on the feed it would find spare in `flow`, at most its own, at the rate less its costs; its feed gate FEED_GATE of one. |
+| 1702 | 4 | `public static SpreadPlanner.Candidate unitEstimate(RefineryFlow.Flow flow, BuildingsTemplate t, SpreadPlanner.City city, double...` | ...a lube unit on no more gas oil than makes the lubricants the world and the city's `lubricantsHome` would still take (0.7.103; lubricantsRoom()). |
+| 1708 | 4 | `private static SpreadPlanner.Candidate unitEstimate(RefineryFlow.Flow flow, BuildingsTemplate t, SpreadPlanner.City city, doubl...` | ...and with an outlook (0.7.105, R1), past the city's imports at the net export price and at the run with it standing; none, as before. |
+| 1714 | 30 | `private static SpreadPlanner.Candidate unitEstimate(RefineryFlow.Flow flow, NewUnit own, SpreadPlanner.City city, double lubric...` | ...for one new building already resolved (QN1): its own posts, draw and water in its running costs; its kind and feed are its template's. |
+| 1746 | 3 | `static double[] madeOf(RefineryFlow.Kind k, double litres)` | What `litres` of a kind's feed make with nothing downstream, by Good's ordinal (RefineryFlow.madeAlone()). |
+| 1751 | 5 | `static double[] madeOf(RefineryFlow.Kind k, double litres, double crackerPetrol)` | Products at the actual thermal or catalytic process, including the export discount. |
+| 1768 | 4 | `public static SpreadPlanner.Candidate packageEstimate(Outlook o, RefineryFlow.Flow before, BuildingsTemplate t, List<BuildingsT...` | One crude unit weighed as a package (pure; spec-oil 2.4, rule 6 and the package): a candidate only while the city's petrol and diesel short on the trend come to FEED_GATE of what it would make of them, or the wells' s... |
+| 1774 | 61 | `public static SpreadPlanner.Candidate packageEstimate(Outlook o, RefineryFlow.Flow before, NewUnit unit, List<BuildingsTemplate...` | ...for one new building already resolved (QN1): its own crude and running costs; the units its cuts would feed are the templates'. |
+| 1837 | 6 | `private static double bestGross(RefineryFlow.Flow f, BuildingsTemplate u, Outlook o)` | A unit's gross in a package round: its spread on the feed it would find spare in `f`, at most its own, its lubricants capped at the outlook's (packageEstimate()). |
+| 1845 | 7 | `static int sizeOf(BuildingsTemplate t, List<BuildingsTemplate> templates)` | A crude unit's size among the crude units of `templates`: 0 for the one taking the least crude, and so on. |
+| 1854 | 7 | `static BuildingsTemplate unitOfSize(RefineryFlow.Kind k, int size, List<BuildingsTemplate> templates)` | A kind's unit of a size: its templates by feed, the smallest first, the one at `size` (its largest past them); null for a kind with none. |
+| 1863 | 3 | `static String a(String name)` | "a Small Coker", "an Oil Refinery". |
+| 1868 | 11 | `static String named(SpreadPlanner.Candidate c)` | A candidate named, with the units it was weighed with: "an Oil Refinery with a Small Lube Plant and a Small Coker behind it". |
+| 1888 | 45 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` | Whether to build, and what (THE SPREAD PLANNER): of the refiners' buildings that pass the gates, the one that earns most on its cost, no crude unit while one is on site; with none, ground if ground was all that stood ... |
+| 1960 | 8 | `long crudeUnitsOnSite()` | The crude units on site, anyone's order (R3). |
+| 1970 | 3 | `public SpreadPlanner.Candidate appraise(BuildingsTemplate t, BusinessInvestment plans)` | One building of the refiners' weighed now (THE SPREAD PLANNER), at this month's outlook and the game's gates. |
+| 1975 | 8 | `public SpreadPlanner.Candidate appraise(NewUnit own, BusinessInvestment plans)` | ...for one new building already resolved (QN1): its own crude and running costs weighed at the same outlook. |
+| 1992 | 9 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What one more building of the refiners' would earn its owner a month (THE SPREAD PLANNER): a conversion unit's earnings on the feed it would find, and a crude unit's share of its package's earnings by cost - what Game... |
+
+### idle, then shed (lines 2002-2054)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2005 | 9 | `private void noteIdleUnits()` | The month's end for the units: each kind standing counted idle (no feed in the month's flow) or working. |
+| 2016 | 8 | `public double idleFeed()` | Litres a month the kinds idle long enough to shed would take: their units standing. |
+| 2026 | 1 | `public int idleMonths(RefineryFlow.Kind k)` | Months a kind of unit has stood idle running (extras idleMonths.<KIND>). |
+| 2030 | 5 | `public boolean mayRetire(BuildingsTemplate t)` | A conversion unit only once its kind has stood idle long enough; a crude unit only while no kind has (THE SPREAD PLANNER); a Tank Farm never (it makes nothing either rule could measure, and neither sold one). |
+| 2048 | 6 | `public double[] retirementDemandAndCapacity(Game game)` | The spare-capacity rule's measure: {0, the idle kinds' feed} while a kind stands idle long enough to shed - and otherwise, since 0.7.105 (THE RUN), {what the run used, the crude units' nameplate} in tonnes once the ru... |
 

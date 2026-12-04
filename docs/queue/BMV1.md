@@ -30,3 +30,19 @@ the check misses a lawful cause (as it did for the runs, MF1, and the carry's lo
 
 `LongPlaytest -Dplaytest.founded=today` with no such line, and a fixture of the district's
 month red before it. Nothing in the model reads the map: no money may move.
+
+## A shorter reproduction (PFR1, 2026-12-03)
+
+The default 1900 founding on `batch/PFR1` at `d723ee0f0`, on the gate box (PFR1's dry run,
+`cbs-gate-PFR1-hTXI4qkJ`, ran `3a1791af0`; `d723ee0f0` changes harnesses only, so the same path).
+Main's 1900 run is green; PFR1's economy moves the path, and PFR1 touches no map, plan or watch code:
+
+    FAIL a building on the map moved                        1 time(s), months 602-602
+          worst, month 602: district (-1,0), m601 to m602: 1 of its 900 boxes moved:
+          1 x Water Treatment Plant (drawn 1->1, counted 0->0)
+
+The box is carried in: the district's own plan counts no Water Treatment Plant, and its carry log
+is the same in both months, so THE MOVES finds no lawful cause. That is 602 months against 1,204, a
+district of 900 boxes against 21,709, and the default founding: the shorter case for the fixture.
+The laptop gives the same two lines on the same code (PFR1's trace probe, 2026-12-04, about 36 minutes), so
+either machine reproduces it.

@@ -89,6 +89,12 @@ public class HydrogenSteelCheck {
     static final int PLAYED_MONTHS = 24;
     /** The Pelletising Plants section 3 and 4 stand: enough for the works' pellets twice over at nameplate. */
     static final int PLANTS = 2;
+    /** The Coal Power Plants section 4's played city adds to the town's six, for the plants its staffing fills to serve the works' draw (PFR1). */
+    static final int SERVING_PLANTS = 14;
+    /** The district Substations section 4's played city stands (100 MW each), for the wires to carry the works' draw past the founding 10 MW (PFR1). */
+    static final int SERVING_SUBSTATIONS = 2;
+    /** The months section 4 plays: the first dispatch runs on plants not yet staffed, so the grid serves the city from the second, struck into the third's tariff. */
+    static final int SERVED_MONTHS = 3;
 
     /** FE4's month in the game's count, from the catalogue. */
     static int fe4() { return ResearchCatalog.get().entry("FE4").worldMonth(); }
@@ -359,16 +365,19 @@ public class HydrogenSteelCheck {
                 made2 < need2 && w2.outputRow(Good.PELLETS).captive == made2 && w2.outputRow(Good.PELLETS).produced == 0
                         && w2.bid(Good.PELLETS) == need2 - made2, String.format("%,.0f t made, %,.0f t needed, %,.0f t bid for", made2, need2, w2.bid(Good.PELLETS)));
 
-        // in a played 1900 city at FE4's month
+        // in a played 1900 city at FE4's month, its grid built to serve the works (PFR1: a works of 483 MW on the founding 10 MW of wires is a city short
+        // of power, priced at the cap; the run's power is a cost of its steel (PWF1), and at the cap the steel is refused, as a real works would refuse it)
         Game g = town1900("hydrogensteelcheck-captive");
         BuildingManager gb = g.getBuildingManager();
         BuildingsTemplate gp = gb.getTemplate(HeavyIndustry.PELLETISING_PLANT), gw = gb.getTemplate(HeavyIndustry.HYDROGEN_WORKS);
         quietly(() -> {
             gb.addStack(gp, PLANTS, true);
             gb.addStack(gw, 1, true);
+            gb.addStack(gb.getTemplateByName("Coal Power Plant"), SERVING_PLANTS, true);
+            gb.addStack(gb.getTemplate(Substations.ID), SERVING_SUBSTATIONS, true);
         });
         HeavyIndustry heavy = g.getSectors().heavyIndustry();
-        for (int m = 0; m < 2; m++) {
+        for (int m = 0; m < SERVED_MONTHS; m++) {
             MaterialsCheck.handWorkers(g);
             quietly(() -> g.simulateMonths(1));
         }
@@ -376,9 +385,13 @@ public class HydrogenSteelCheck {
         Sector.Output po = heavy.outputRow(Good.PELLETS);
         Sector.Input pi = heavy.inputRow(Good.PELLETS);
         double rateNow = heavy.getOperatingRate();
-        report("fixture: a 1900 city at FE4's month with " + PLANTS + " Pelletising Plants and a Hydrogen Steel Works placed by hand, two months played",
-                gb.getQuantity(HeavyIndustry.HYDROGEN_WORKS) == 1 && gb.getQuantity(HeavyIndustry.PELLETISING_PLANT) == PLANTS && po != null && pi != null,
-                String.format("rate %.3f (grid %.3f, water %.3f)", rateNow, heavy.getEnergyRatio(), heavy.getWaterRatio()));
+        UtilitiesHandler.Book served = g.getServicesManager().getUtilitiesHandler().getStruckBook();
+        report("fixture: a 1900 city at FE4's month with " + PLANTS + " Pelletising Plants and a Hydrogen Steel Works placed by hand, and the " + SERVING_PLANTS
+                        + " Coal Power Plants and " + SERVING_SUBSTATIONS + " Substations its grid needs, " + SERVED_MONTHS + " months played: the month's tariff struck from a served grid",
+                gb.getQuantity(HeavyIndustry.HYDROGEN_WORKS) == 1 && gb.getQuantity(HeavyIndustry.PELLETISING_PLANT) == PLANTS && po != null && pi != null
+                        && served.ratio == 1 && served.fuelledKwh > 0,
+                String.format("rate %.3f (grid %.3f, water %.3f); the struck book served %.3f of its kWh, the industry price %.1f times the founding tariff",
+                        rateNow, heavy.getEnergyRatio(), heavy.getWaterRatio(), served.ratio, heavy.powerPriceFor(gw) / UtilitiesHandler.FOUNDING_TARIFF));
         if (po == null || pi == null) return;
         out.printf("    pellets: %,.0f t the works' need at the rate, %,.0f t of it from the plants first, %,.0f t to the market, %,.0f t bid for, %,.0f t imported%n",
                 pi.needed, po.captive, po.produced, pi.bid, pi.imported);

@@ -236,8 +236,14 @@ public final class FreightView {
         public double onSite() { return kinds.stream().mapToDouble(Berth::onSite).sum(); }
     }
 
-    /** A shipper billed in the month: what each division charged it (Haulage's, the railway's, the quay's handling) and the sum. */
+    /** A shipper billed in the month: what each division charged it (Haulage's, the railway's, the quay's handling) and the sum; `sector` is its sector's key, or PLANTS for the power plants' fuel. */
     public record Shipper(String sector, double haulage, double rail, double handling, double total) { }
+
+    /**
+     * The shipper row of the power plants' fuel (PFR1; UtilitiesHandler.getFuelFreightBy()): the haul bills it beside the sectors, so the
+     * list foots to the divisions' bills. No sector's key, so a page shows these words and opens no sector.
+     */
+    public static final String PLANTS = "Power plants";
 
     /** The whole of it: the legs, the three pages, the shippers billed (largest bill first) and the three divisions' bills together. */
     public record View(Legs legs, HaulagePage haulage, RailPage rail, PortsPage ports, List<Shipper> shippers, double billed) { }
@@ -347,7 +353,7 @@ public final class FreightView {
         return new PortsPage(kinds, berths, fin(cap), tonnes, fin(pd.getHandlingBilled()), fin(pd.getDuesPaid()), dial, calls);
     }
 
-    /** The shippers billed, largest bill first (the sector order breaking ties): each sector's three lines of the month, those with nothing billed left out. */
+    /** The shippers billed, largest bill first (the sector order breaking ties): each sector's three lines of the month and the power plants' fuel's (PFR1), those with nothing billed left out. */
     static List<Shipper> shippers(Game game, Freight fr) {
         List<Shipper> out = new ArrayList<>();
         for (Sector s : game.getSectors().all()) {
@@ -359,6 +365,16 @@ public final class FreightView {
             double handling = fin(in.getOrDefault(PortDivision.BILLED_AS, 0.0));
             double total = haulage + rail + handling;
             if (total > 0) out.add(new Shipper(s.key(), haulage, rail, handling, total));
+        }
+        // ...and the power plants' fuel (PFR1), billed in the same haul off the utility's row (UtilitiesHandler.FuelRow), by the same three lines.
+        ham.citybuildersim.ServicesManager services = game.getServicesManager();
+        java.util.Map<String, Double> plants = services == null || services.getUtilitiesHandler() == null ? null : services.getUtilitiesHandler().getFuelFreightBy();
+        if (plants != null) {
+            double haulage = fin(plants.getOrDefault(Haulage.BILLED_AS, 0.0));
+            double rail = fin(plants.getOrDefault(RAIL_BILLED_AS, 0.0));
+            double handling = fin(plants.getOrDefault(PortDivision.BILLED_AS, 0.0));
+            double total = haulage + rail + handling;
+            if (total > 0) out.add(new Shipper(PLANTS, haulage, rail, handling, total));
         }
         out.sort(Comparator.comparingDouble(Shipper::total).reversed());
         return out;
