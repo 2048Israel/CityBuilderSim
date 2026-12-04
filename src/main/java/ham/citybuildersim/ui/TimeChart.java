@@ -1554,13 +1554,15 @@ final class TimeChart extends VBox {
         String[] units = new String[on.size()];
         double[] moved = new double[on.size()];
         boolean[] apart = new boolean[on.size()];
+        // The lines the rule last put in a pane of their own, kept in the key's setup (KFS1, ChartModel.Setup.apart()): a chart made new lays as the one left.
+        java.util.Set<String> remembered = setup.apart(main);
         ChartModel.Place[] places = new ChartModel.Place[on.size()];
         for (int j = 0; j < on.size(); j++) {
             int k = on.get(j);
             Line l = lines.get(k);
             units[j] = unitOf(k);
             moved[j] = mv[k];
-            apart[j] = apartKeys.contains(l.key());
+            apart[j] = remembered.contains(l.key());
             ChartModel.Place p = setup.place(l.key());
             if (p == ChartModel.Place.AUTO && screensOwn(l)) {
                 int s = l.side() == 1 ? 1 : 0;
@@ -1584,16 +1586,14 @@ final class TimeChart extends VBox {
         boolean changed = !java.util.Arrays.equals(now, lays) || !java.util.Arrays.equals(rebased, rebasedLast);
         lays = now;
         moves = mv;
-        apartKeys = nowApart;
+        remembered.clear();
+        remembered.addAll(nowApart);
         rebasedLast = rebased;
         return changed;
     }
 
     /** A screen's own line, which the rule lays against the side it was handed: not one of City History's or the picker's, and not while the index rebases every line. */
     private boolean screensOwn(Line l) { return !l.ruled() && !setup.index(); }
-
-    /** The lines the rule last put in a pane of their own, by key: each rejoins an axis only at OWN_PANE_REJOIN (ChartModel.shares()). */
-    private java.util.Set<String> apartKeys = new java.util.HashSet<>();
 
     /** Which lines the index rebased when last laid: a line whose base falls to zero or below as the window moves has its chip say so. */
     private boolean[] rebasedLast = new boolean[0];
