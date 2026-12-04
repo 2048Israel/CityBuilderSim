@@ -354,6 +354,81 @@ public final class PolicyBench {
         });
     }
 
+
+    /* ----- Wages and Credit (UX23): the lines and the sliders as the page draws them ----- */
+
+    /** Whether the page reached by these names is an old door's, drawn wide (PolicyScreen.oldDoorPage). */
+    public static boolean oldDoorPage(String area, String page) { return PolicyScreen.oldDoorPage(area, page); }
+
+    /** One mark of a line: its value, the colour it is drawn in, its name, and where it stands (the centre of its tick as laid out). */
+    public record MarkView(double at, String colour, String name, double x) { }
+
+    /** One zone of a line: its ends as values and as laid out (left and right edge). */
+    public record ZoneView(double from, double to, String name, double left, double right) { }
+
+    /** A line as drawn: whose it is ("floor" or the bank rule's name), its scale, its width, the knob (value and where it stands), its marks and zones, and whether its track is amber. */
+    public record LineView(String id, double min, double max, double width, double knob, double knobX, List<MarkView> marks, List<ZoneView> zones, boolean amber) {
+        /** Where a value stands across this line's width, as the line's scale puts it. */
+        public double expectX(double v) {
+            double f = max > min ? Math.max(0, Math.min(1, (v - min) / (max - min))) : 0;
+            return PolicyScreen.Line.INSET + f * (width - 2 * PolicyScreen.Line.INSET);
+        }
+    }
+
+    /** Every line the page shows. */
+    public List<LineView> lines() throws Exception {
+        return FollowBench.fx(() -> {
+            List<LineView> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (!(n instanceof PolicyScreen.Line l) || !PagePictures.shown(n)) return;
+                List<MarkView> marks = new ArrayList<>();
+                for (int i = 0; i < l.marks().size(); i++) marks.add(new MarkView(l.marks().get(i).at(), l.marks().get(i).colour(), l.marks().get(i).name(), l.tickX(i)));
+                List<ZoneView> zones = new ArrayList<>();
+                for (int i = 0; i < l.zones().size(); i++) {
+                    double[] x = l.zoneX(i);
+                    zones.add(new ZoneView(l.zones().get(i).from(), l.zones().get(i).to(), l.zones().get(i).name(), x[0], x[1]));
+                }
+                out.add(new LineView(String.valueOf(l.getProperties().get(l.getProperties().containsKey("rule") ? "rule" : "line")), l.min(), l.max(), l.getWidth(),
+                        l.knob(), l.knobX(), marks, zones, l.amber()));
+            });
+            return out;
+        });
+    }
+
+    /** One slider of the page: its ends, its step, where it stands and the reading beside it. */
+    public record SliderView(double min, double max, double step, double value, String reading) { }
+
+    /** Every slider the page shows, in the order the page draws them. */
+    public List<SliderView> sliders() throws Exception {
+        return FollowBench.fx(() -> {
+            List<SliderView> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (!(n instanceof javafx.scene.control.Slider s) || !PagePictures.shown(n)) return;
+                Object reading = s.getProperties().get("kept.reading");
+                out.add(new SliderView(s.getMin(), s.getMax(), s.getBlockIncrement(), s.getValue(), reading instanceof javafx.scene.control.Label l ? l.getText() : ""));
+            });
+            return out;
+        });
+    }
+
+    /** A dial of the page staged at a value by its key, as the floor's Ladder does it (the floor keeps its own Apply), and the page drawn. */
+    public void stageFloor(double value) throws Exception {
+        act(() -> {
+            frame.ui.policyScreen.stage("floor", value);
+            frame.ui.redraw();
+        });
+    }
+
+    /** Whether something is staged under the key. */
+    public boolean staged(String key) throws Exception { return FollowBench.fx(() -> frame.ui.policyScreen.isStaged(key)); }
+
+    /** The staged floor taken out again. */
+    public void unstageFloor() throws Exception {
+        act(() -> {
+            frame.ui.policyScreen.unstage("floor");
+            frame.ui.redraw();
+        });
+    }
     /* ----- History, as a decision's door opens it ----- */
 
     /** Whether History is the screen on show. */

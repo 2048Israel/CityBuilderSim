@@ -113,11 +113,9 @@ final class Frame {
         return "showFinanceMenu".equals(ui.currentScreen) && ui.financesScreen != null && "Borrow".equals(ui.financesScreen.financeArea);
     }
 
-    /** Whether the page on show is Policy's hub or one of its areas' (PolicyScreen.AREAS), drawn in the panel (UX23): Money and Zoning (PolicyScreen.OLD_DOORS) stay wide until what draws them lands. The area is read where a door's old name lands (homeOf); the hub has none. */
+    /** Whether the page on show is Policy's hub or a page of one of its areas (PolicyScreen.AREAS), drawn in the panel (UX23): an old door's page (Money and Zoning, PolicyScreen.OLD_DOORS, and Wages' ladder) stays wide, as today, until what draws it lands (PolicyScreen.oldDoorPage). */
     boolean policyPanel() {
-        if (!"showPolicyMenu".equals(ui.currentScreen) || ui.policyScreen == null) return false;
-        String area = PolicyScreen.homeOf(ui.policyScreen.policyArea, ui.policyScreen.policyPage)[0];
-        return !java.util.Arrays.asList(PolicyScreen.OLD_DOORS).contains(area);
+        return "showPolicyMenu".equals(ui.currentScreen) && ui.policyScreen != null && !ui.policyScreen.oldDoorPage();
     }
 
     /** Whether the page on show is drawn in the panel, so in its narrow form: the sheet is laid before the page is drawn. A page with both forms asks through UserInterface.narrowNow() (UX10). */
@@ -663,7 +661,7 @@ final class Frame {
                 p.add(new Crumb("Policy", "policy", s::openHub));
                 if (area != null) {
                     p.add(new Crumb(area, "policy|" + area, () -> s.open(area, null)));
-                    if (page != null && !PolicyScreen.POLICY_HOME.equals(page)) {
+                    if (page != null && !PolicyScreen.POLICY_HOME.equals(page) && !PolicyScreen.firstPage(area, page)) {
                         String words = page.startsWith("zone:") ? s.zoning.nameOf(page.substring(5)) : page;
                         p.add(new Crumb(words, "policy|" + area + "|" + page, () -> s.open(area, page)));
                     }

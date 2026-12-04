@@ -62,6 +62,20 @@ import java.util.Set;
  *      exactly the sectors in refund, every tax carrying Icons.ofTax's path and every sector Icons.ofSector's; each old name (Everything,
  *      Profit, Sales, Wage, Property, Fuel, Port dues) lands on its home.
  *
+ *   5. WAGES (the third slice). The floor's one page in the panel at both windows in both cities with nothing cut: who the floor reaches
+ *      first (FloorView.nearTotal() and nearShare()), the floor as a knob on ONE line of the wages that judge it - each mark (one adult's
+ *      cost, where it starts to bind, the unskilled wage, the going rate, the average) at its getter's value on the line's scale to the pixel,
+ *      the knob at the floor and held at the line's end past it, the zones the model's thresholds - the floor's dial ONE slider with the
+ *      model's ends, a two-hundredth step and today's-money reading, staged until its Apply; what it pays for, the nations and the tie.
+ *      The ladder leaves: Wages > The ladder is an old-door page (PolicyScreen.oldDoorPage), reached by open(Wages, The ladder) and the
+ *      floor's line to it.
+ *
+ *   6. CREDIT (the third slice). Money's Bank rules, redrawn in the panel at both windows in both cities: where the bank stands (Bank's
+ *      getters) and the rule that binds it; each BankRules dial and each CreditRules dial one slider with the dial's own ends, step and
+ *      reading; capital's and leverage's tracks with the bank today (green) and its own target (grey) at their getters' values on the
+ *      dial's scale; only the binding rule's track amber - CAUSED from both sides on the city of millions: move the laws and the amber
+ *      follows Bank.leverageBinds(); Money > Bank rules lands on it.
+ *
  * {@code -Dpolicy.only=1,3} runs the named sections alone.
  */
 public class PolicyPagesCheck {
@@ -95,7 +109,7 @@ public class PolicyPagesCheck {
      * each and takes its area out of this list. Section 2 measures these in the wide sheet (the path line's Wide), where they fit as they
      * did; the pages redrawn - Taxes - are measured in the panel, which is where they are.
      */
-    static final Set<String> NOT_YET_REDRAWN = Set.of("Wages", "Credit", "Promises", "Research");
+    static final Set<String> NOT_YET_REDRAWN = Set.of("Promises", "Research");
 
     /** The areas that have no tile and are reachable only by their old doors until the batches that draw them elsewhere land. */
     static final List<String> OLD_DOORS = List.of("Money", "Zoning");
@@ -177,6 +191,14 @@ public class PolicyPagesCheck {
         if (runs(4)) {
             young();
             taxes();
+        }
+        if (runs(5)) {
+            young();
+            wages();
+        }
+        if (runs(6)) {
+            young();
+            credit();
         }
         if (b != null) {
             b.frame.shut();
@@ -373,7 +395,7 @@ public class PolicyPagesCheck {
                 if (page[0] == null) b.openHub();
                 else b.open(page[0], page[1]);
                 String at = page[0] == null ? "hub" : page[0] + "/" + page[1];
-                boolean held = page[0] != null && NOT_YET_REDRAWN.contains(page[0]) && !"wide".equals(b.frame.mode());
+                boolean held = page[0] != null && (NOT_YET_REDRAWN.contains(page[0]) || "Wages".equals(page[0]) && "The ladder".equals(page[1])) && !"wide".equals(b.frame.mode());
                 if (held) b.frame.pathButton("Wide");
                 String mode = b.frame.mode();
                 List<String> f = b.faults();
@@ -874,6 +896,253 @@ public class PolicyPagesCheck {
         check(city + ": the port dues page has the port dues dial", b.lever("portDues") != null, b.leverKeys().toString());
     }
 
+
+    /* ===== 5. Wages ===== */
+
+    /** The city grown to millions (section 2's and 4's): the buildings multiplied and a month played. */
+    static void grow() throws Exception {
+        grown = false;
+        quietly(() -> b.frame.change(() -> {
+            BuildingManager bm = g.getBuildingManager();
+            for (BuildingsStacks stack : List.copyOf(bm.getStacksView())) bm.addStack(stack.getBuilding(), stack.getQuantity() * (MoneyPagesCheck.TIMES - 1), true);
+        }));
+        grown = true;
+        month();
+        out.printf("the city of millions at month %d: %,d people%n", g.getMonth(), (long) g.getCohorts().total());
+    }
+
+    /** Wages' floor and Credit's page in the panel at both windows, nothing past its side, cut short or over other words. */
+    static void fitsPanel(String city, String area, String page) throws Exception {
+        for (double[] w : WINDOWS) {
+            b.frame.size(w[0], w[1]);
+            b.open(area, page);
+            String mode = b.frame.mode();
+            List<String> f = b.faults();
+            check(city + " at " + (int) w[0] + ", " + area + " > " + page + ": in the panel, nothing past its side, cut short or over other words",
+                    "panel".equals(mode) && f.isEmpty(), mode + " " + f.size() + ": " + f.subList(0, Math.min(SHOWN, f.size())));
+        }
+    }
+
+    static void wages() throws Exception {
+        int was = asserted;
+        section(5, "Wages");
+        fitsPanel("the young town", "Wages", "The floor");
+        wagesPage("the young town");
+        grow();
+        fitsPanel("a city of millions", "Wages", "The floor");
+        wagesPage("a city of millions");
+        oldDoors();
+        out.printf("  section 5: %d assertions%n", asserted - was);
+    }
+
+    /** The ladder leaves Wages' page and is an old door's, Money's Bank rules are Credit's, and Money's other pages are old doors still. */
+    static void oldDoors() throws Exception {
+        check("the ladder is an old-door page (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage): Wages > The ladder, Money > The policy rate and Zoning's pages are; Wages > The floor, Credit, Taxes and Money > Bank rules are not",
+                PolicyBench.oldDoorPage("Wages", "The ladder") && PolicyBench.oldDoorPage("Money", "The policy rate") && PolicyBench.oldDoorPage("Zoning", "The ground")
+                        && !PolicyBench.oldDoorPage("Wages", "The floor") && !PolicyBench.oldDoorPage("Credit", "Bank rules") && !PolicyBench.oldDoorPage("Taxes", null)
+                        && !PolicyBench.oldDoorPage("Money", "Bank rules"));
+        b.open("Wages", "The ladder");
+        check("open(Wages, The ladder) lands on the ladder, reached by no tab of the floor's page", "Wages/The ladder".equals(b.at()) && !b.words().isEmpty(), b.at());
+        b.open("Money", "Bank rules");
+        check("open(Money, Bank rules) lands on Credit's page", "Credit/Bank rules".equals(b.at()), b.at());
+    }
+
+    /** One slider of the page with these ends and this step, its reading and value. */
+    static PolicyBench.SliderView sliderOf(List<PolicyBench.SliderView> all, double min, double max, double step, double value) {
+        for (PolicyBench.SliderView s : all) if (near(s.min(), min) && near(s.max(), max) && near(s.step(), step) && near(s.value(), value)) return s;
+        return null;
+    }
+
+    static PolicyBench.LineView lineOf(List<PolicyBench.LineView> lines, String id) {
+        for (PolicyBench.LineView l : lines) if (id.equals(l.id())) return l;
+        return null;
+    }
+
+    /** A mark of a line read against its getter: its value, and its tick where the line's scale puts it (to a pixel). */
+    static boolean markIs(PolicyBench.LineView line, String starts, double value) {
+        for (PolicyBench.MarkView m : line.marks()) {
+            if (m.name().startsWith(starts)) return near(m.at(), value) && Math.abs(m.x() - line.expectX(value)) <= 1.01;
+        }
+        return false;
+    }
+
+    static void wagesPage(String city) throws Exception {
+        LabourMarket market = g.getLabourMarket();
+        double floor = market.getMinimumWage();
+        b.open("Wages", "The floor");
+        check(city + ": Wages opens on its one page, The floor", "Wages/The floor".equals(b.at()), b.at());
+        FloorView view = FloorView.of(g, floor);
+        List<String> words = b.words();
+
+        // (1) Who the floor reaches first: FloorView's figures.
+        check(city + ": THE FLOOR, OF THE GOING RATE and PAID THE FLOOR are FloorView's", words.contains("THE FLOOR") && words.contains(Money.moneyFull(view.floor()))
+                && words.contains("OF THE GOING RATE") && words.contains(Formats.INSTANCE.pct(view.floorOverGoing())) && words.contains("PAID THE FLOOR") && words.contains(Money.people(view.paidTotal())),
+                Money.moneyFull(view.floor()) + " " + Formats.INSTANCE.pct(view.floorOverGoing()));
+        check(city + ": who sits within " + Money.pct2(LabourMarket.NEAR_FLOOR) + " above the floor is FloorView.nearTotal() (" + Money.people(view.nearTotal()) + ") and nearShare() (" + Formats.INSTANCE.pct(view.nearShare()) + ")",
+                words.contains(Money.people(view.nearTotal())) && words.stream().anyMatch(w -> w.contains(Formats.INSTANCE.pct(view.nearShare()) + " of the workforce sits within")),
+                words.toString());
+
+        // (2) The line: each mark where its getter puts it on the line's scale, the knob at the floor, the zones the model's thresholds.
+        List<PolicyBench.LineView> lines = b.lines();
+        PolicyBench.LineView line = lineOf(lines, "floor");
+        check(city + ": Wages draws one line, the floor's", line != null && lines.size() == 1, lines.size() + "");
+        if (line != null) {
+            double binds = FloorView.NEVER_UNDER * view.goingRate(), always = FloorView.ALWAYS_OVER * view.goingRate();
+            check(city + ": the line's marks are one adult's cost (" + Money.moneyFull(view.costSum()) + "), where the floor starts to bind (" + Money.pct2(FloorView.NEVER_UNDER) + " of the going rate), the unskilled wage, the going rate and the average, each at its getter's value on the line's scale",
+                    markIs(line, "adult alone", view.costSum()) && markIs(line, "binds from", binds) && markIs(line, "unskilled", view.unskilledWage())
+                            && markIs(line, "going rate", view.goingRate()) && markIs(line, "average", view.averageWage()) && line.marks().size() == 5,
+                    line.marks().toString() + " scale " + line.min() + " to " + line.max() + " at " + line.width());
+            boolean inside = line.min() == 0;
+            for (PolicyBench.MarkView m : line.marks()) inside &= m.at() <= line.max();
+            check(city + ": ...the scale starts at nothing and holds every mark", inside && line.max() > view.averageWage(), line.min() + " " + line.max());
+            check(city + ": the knob is at the floor (" + Money.moneyFull(view.floor()) + ") on that scale", near(line.knob(), view.floor()) && Math.abs(line.knobX() - line.expectX(view.floor())) <= 1.01,
+                    line.knob() + " at " + line.knobX() + " expected " + line.expectX(view.floor()));
+            List<PolicyBench.ZoneView> z = line.zones();
+            check(city + ": the three zones are the model's: never under " + Money.pct2(FloorView.NEVER_UNDER) + " of the going rate, a glut to " + Money.pct2(FloorView.ALWAYS_OVER) + ", always over it, each ending where the next begins",
+                    z.size() == 3 && near(z.get(0).to(), binds) && near(z.get(1).from(), binds) && near(z.get(1).to(), always) && near(z.get(2).from(), always)
+                            && Math.abs(z.get(0).right() - line.expectX(binds)) <= 1.01 && Math.abs(z.get(1).right() - line.expectX(always)) <= 1.01 && Math.abs(z.get(0).right() - z.get(1).left()) <= 1.01,
+                    z.toString());
+        }
+
+        // The floor's dial: one control, the Lever's ends, step and reading; staged it shows the staged value and the model keeps the floor until Apply.
+        double min = market.getMinSettable(), max = market.getMaxSettable(), step = (max - min) / 200;
+        List<PolicyBench.SliderView> sliders = b.sliders();
+        PolicyBench.SliderView dial = sliderOf(sliders, min, max, step, floor);
+        check(city + ": the floor is ONE slider (" + sliders.size() + " on the page), its ends the model's settable range, its step a two-hundredth of it, its reading today's money",
+                dial != null && sliders.size() == 1 && dial.reading().equals(Money.moneyFull(market.cashAt(floor))), sliders.toString() + " " + Money.moneyFull(market.cashAt(floor)));
+        double to = Math.min(max, floor + 12 * step);
+        b.stageFloor(to);
+        FloorView staged = FloorView.of(g, to);
+        sliders = b.sliders();
+        dial = sliderOf(sliders, min, max, step, to);
+        check(city + ": staged, the dial holds " + Money.moneyFull(staged.staged()) + " and the model still has " + Money.moneyFull(market.cashMinimumWage()), dial != null && dial.reading().equals(Money.moneyFull(staged.staged()))
+                && near(market.getMinimumWage(), floor) && b.staged("floor"), sliders.toString());
+        line = lineOf(b.lines(), "floor");
+        check(city + ": ...and the knob moves with it to the staged floor on the same scale", line != null && near(line.knob(), staged.staged()) && Math.abs(line.knobX() - line.expectX(staged.staged())) <= 1.01,
+                line == null ? "no line" : line.knob() + " at " + line.knobX());
+        check(city + ": ...the page offers \"Set the floor to " + Money.moneyFull(staged.staged()) + "\"", b.words().contains("Set the floor to " + Money.moneyFull(staged.staged())), b.words().toString());
+        b.pressAction("Set the floor to " + Money.moneyFull(staged.staged()));
+        check(city + ": ...applied, the model has the floor and nothing is staged", near(market.getMinimumWage(), to) && !b.staged("floor"), market.getMinimumWage() + " " + b.staged("floor"));
+        // A floor past the line's end is held at its end, and the line's marks do not move.
+        FloorView top = FloorView.of(g, max);
+        double before = lineOf(b.lines(), "floor").max();
+        b.stageFloor(max);
+        line = lineOf(b.lines(), "floor");
+        check(city + ": a floor staged at the dial's top (" + Money.moneyFull(top.staged()) + ") is held at the line's end, and the line's scale and marks stay where they were",
+                line != null && line.knob() > line.max() && Math.abs(line.knobX() - line.expectX(line.max())) <= 1.01 && near(line.max(), before),
+                line == null ? "no line" : line.knob() + " " + line.max() + " at " + line.knobX());
+        b.unstageFloor();
+        change(() -> market.setMinimumWage(floor));
+
+        // (3) What it pays for, (4) the nations, (5) the tie.
+        FloorView pay = FloorView.of(g, market.getMinimumWage());
+        words = b.words();
+        check(city + ": WHAT A FULL-TIME MINIMUM JOB PAYS FOR is FloorView's (take-home " + Money.moneyFull(pay.takeHome()) + ", against " + Money.moneyFull(pay.costSum()) + "), covering " + Formats.INSTANCE.pct(pay.cover()),
+                words.contains("WHAT A FULL-TIME MINIMUM JOB PAYS FOR") && words.stream().anyMatch(w -> w.startsWith("Take-home " + Money.moneyFull(pay.takeHome()))) && words.contains("Covers " + Formats.INSTANCE.pct(pay.cover()) + "."),
+                words.toString());
+        check(city + ": AGAINST THE AVERAGE WAGE, the nations, is under it, at " + Formats.INSTANCE.pct(pay.floorOverAverage()), words.contains("AGAINST THE AVERAGE WAGE · " + Formats.INSTANCE.pct(pay.floorOverAverage())));
+        check(city + ": the tie is three choices, one in force", words.contains("TIE IT TO") && words.stream().filter("in force"::equals).count() == 1, words.toString());
+        check(city + ": the ladder is a line with a door to its old page", words.contains("The ladder ›") && "Wages/The ladder".equals(land(() -> b.press("The ladder ›"))), b.at());
+        b.open("Wages", "The floor");
+    }
+
+    /* ===== 6. Credit ===== */
+
+    static void credit() throws Exception {
+        int was = asserted;
+        section(6, "Credit");
+        fitsPanel("the young town", "Credit", "Bank rules");
+        creditPage("the young town");
+        grow();
+        fitsPanel("a city of millions", "Credit", "Bank rules");
+        creditPage("a city of millions");
+        bindingCaused();
+        out.printf("  section 6: %d assertions%n", asserted - was);
+    }
+
+    /** The dial's Ladder on the page: its ends, step and reading the dial's, standing where the model has the rule. */
+    static void dialOnPage(String city, String name, double min, double max, double step, double value, String reading) throws Exception {
+        PolicyBench.SliderView s = sliderOf(b.sliders(), min, max, step, value);
+        check(city + ": " + name + " is one slider with the dial's ends, step and reading (" + reading + ")", s != null && s.reading().equals(reading), s == null ? "none at " + value : s.reading());
+    }
+
+    static void creditPage(String city) throws Exception {
+        Bank bank = g.getBank();
+        BankRules rules = bank.rules();
+        b.open("Credit", "Bank rules");
+        check(city + ": Credit opens on its page, Bank rules", "Credit/Bank rules".equals(b.at()), b.at());
+        List<String> words = b.words();
+        check(city + ": no old heading is drawn (the old Bank rules page is gone, and the holdings' rules are on the central bank's dials)",
+                words.stream().noneMatch(w -> w.startsWith("BANKING RULES") || w.startsWith("THE HOLDINGS' RULES") || w.startsWith("LENDING TO HOUSEHOLDS")), words.toString());
+
+        // Where the bank stands, and the rule that binds it: Bank's getters.
+        boolean lev = bank.leverageBinds();
+        check(city + ": where the bank stands is Bank's: its book " + Money.money(bank.exposure()) + ", its equity " + Money.money(bank.equity()) + ", capital against the " + Money.pct2(bank.capitalMinimum()) + " minimum",
+                words.contains("THE BANK'S BOOK") && words.contains(Money.money(bank.exposure())) && words.contains("its equity " + Money.money(bank.equity()))
+                        && words.contains("against the " + Money.pct2(bank.capitalMinimum()) + " minimum"), words.toString());
+        check(city + ": the rule that binds is named with Bank.bindingRatio() (" + Money.pct2(bank.bindingRatio()) + "), " + (lev ? "leverage" : "capital"),
+                words.contains((lev ? "leverage" : "capital") + " is what holds lending back") && words.contains(Money.pct2(bank.bindingRatio())) || bank.bindingRatio() > 1e6, words.toString());
+
+        // Each rule: one slider with the BankRules dial's ends, step and reading.
+        for (BankRules.Dial d : BankRules.Dial.values()) dialOnPage(city, d.label, d.min, d.max, d.step, rules.get(d), BankRules.reading(d, rules.get(d)));
+        CreditRules credit = bank.credit();
+        for (CreditRules.Dial d : CreditRules.Dial.values()) dialOnPage(city, d.label, d.min, d.max, d.step, credit.get(d), CreditRules.reading(d, credit.get(d)));
+        check(city + ": every dial is exactly one control: " + (BankRules.Dial.values().length + CreditRules.Dial.values().length) + " sliders, no more",
+                b.sliders().size() == BankRules.Dial.values().length + CreditRules.Dial.values().length, b.sliders().size() + "");
+
+        // The tracks: the bank today green, its own target grey, each at its getter's value on the dial's own scale; only the binding rule amber.
+        List<PolicyBench.LineView> lines = b.lines();
+        String[][] tracks = {{"CAPITAL_MINIMUM", "capital"}, {"LEVERAGE_MINIMUM", "leverage"}};
+        for (String[] t : tracks) {
+            BankRules.Dial d = BankRules.Dial.valueOf(t[0]);
+            PolicyBench.LineView line = lineOf(lines, t[0]);
+            double now = t[1].equals("capital") ? bank.capitalRatio() : bank.leverageRatio();
+            double target = t[1].equals("capital") ? bank.capitalTarget() : bank.leverageTarget();
+            boolean ok = line != null && near(line.min(), d.min) && near(line.max(), d.max);
+            if (ok) {
+                // A figure past the dial's end is held at it: the line says so with a "›".
+                for (PolicyBench.MarkView m : line.marks()) {
+                    boolean bankTick = m.name().startsWith("the bank");
+                    double want = bankTick ? now : target;
+                    ok &= near(m.at(), want) && Math.abs(m.x() - line.expectX(want)) <= 1.01 && m.colour().equals(bankTick ? ham.citybuildersim.ui.Palette.GOOD : ham.citybuildersim.ui.Palette.TEXT_MUTED);
+                }
+                ok &= line.marks().size() == (now < 1e6 ? 2 : 1);
+            }
+            check(city + ": " + d.label + "'s track has the bank today (" + Money.pct2(now) + ", green) and its own target (" + Money.pct2(target) + ", grey) at their getters' values on the dial's scale",
+                    ok, line == null ? "no track" : line.marks().toString());
+        }
+        String binding = lev ? "LEVERAGE_MINIMUM" : "CAPITAL_MINIMUM";
+        List<String> amber = new ArrayList<>();
+        for (PolicyBench.LineView l : lines) if (l.amber()) amber.add(l.id());
+        check(city + ": exactly the binding rule's track is amber: " + binding + " (Bank.bindingMinimum() " + Money.pct2(bank.bindingMinimum()) + " is its law's value)",
+                amber.equals(List.of(binding)) && near(bank.bindingMinimum(), rules.get(BankRules.Dial.valueOf(binding))) && words.stream().filter("binds"::equals).count() == 1, amber + " " + words.stream().filter("binds"::equals).count());
+    }
+
+    /** CAUSED from both sides: move the laws on the scratch city and the amber follows Bank's own answer; a minimum far under the bank does nothing. */
+    static void bindingCaused() throws Exception {
+        Bank bank = g.getBank();
+        BankRules rules = bank.rules();
+        if (!(bank.exposure() > 0 && bank.getWeightedBook() > 0)) {
+            check("fixture: the city of millions has a bank with a book (a rule binds only against one)", false, bank.exposure() + " " + bank.getWeightedBook());
+            return;
+        }
+        double capital = rules.get(BankRules.Dial.CAPITAL_MINIMUM), leverage = rules.get(BankRules.Dial.LEVERAGE_MINIMUM);
+        // The leverage law as low as it goes and the capital law as high: capital binds, and only its track is amber.
+        change(() -> { rules.set(BankRules.Dial.LEVERAGE_MINIMUM, BankRules.Dial.LEVERAGE_MINIMUM.min); rules.set(BankRules.Dial.CAPITAL_MINIMUM, BankRules.Dial.CAPITAL_MINIMUM.max); });
+        b.open("Credit", "Bank rules");
+        List<String> amber = new ArrayList<>();
+        for (PolicyBench.LineView l : b.lines()) if (l.amber()) amber.add(l.id());
+        check("the leverage floor at its lowest and the capital minimum at its highest: capital binds (" + !bank.leverageBinds() + ") and only its track is amber", !bank.leverageBinds() && amber.equals(List.of("CAPITAL_MINIMUM"))
+                && near(bank.bindingMinimum(), BankRules.Dial.CAPITAL_MINIMUM.max), amber + " " + bank.bindingMinimum());
+        // ...and the other way: leverage at its highest, capital at its lowest: the amber moves to leverage.
+        change(() -> { rules.set(BankRules.Dial.LEVERAGE_MINIMUM, BankRules.Dial.LEVERAGE_MINIMUM.max); rules.set(BankRules.Dial.CAPITAL_MINIMUM, BankRules.Dial.CAPITAL_MINIMUM.min); });
+        b.open("Credit", "Bank rules");
+        amber = new ArrayList<>();
+        for (PolicyBench.LineView l : b.lines()) if (l.amber()) amber.add(l.id());
+        check("the other way, the leverage floor at its highest and the capital minimum at its lowest: leverage binds (" + bank.leverageBinds() + ") and the amber moves to its track", bank.leverageBinds() && amber.equals(List.of("LEVERAGE_MINIMUM"))
+                && near(bank.bindingMinimum(), BankRules.Dial.LEVERAGE_MINIMUM.max), amber + " " + bank.bindingMinimum());
+        change(() -> { rules.set(BankRules.Dial.LEVERAGE_MINIMUM, leverage); rules.set(BankRules.Dial.CAPITAL_MINIMUM, capital); });
+    }
     /** Who pays on each tax. */
     static void whoPays(String city) throws Exception {
         TaxPolicy policy = policy();

@@ -176,6 +176,27 @@ final class PolicyScreen {
      * way back. The old pages' names, Everything, Profit, Sales, Wage, Property, Fuel and Port dues, land by homeOf().
      */
     static final String[] POLICY_TAX_PAGES = {POLICY_HOME, "Who pays", "Fuel duty", "Port dues", "Capital gains"};
+    /**
+     * Wages' two pages (UX23): the floor, redrawn for the panel, and the qualification ladder, which sets nothing but says whether a course is
+     * worth taking and goes to Education (UX20): until it lands the ladder is an OLD-DOOR PAGE, drawn wide as it was and reached only by
+     * open(WAGES, LADDER_PAGE) - the floor's page offers it in a line.
+     */
+    static final String FLOOR_PAGE = "The floor", LADDER_PAGE = "The ladder";
+
+    /** Whether the page open is drawn in the panel (UX23): Taxes, Wages' floor and Credit are; Money, Zoning and the ladder are old doors, and Promises and Research wait for their slices. */
+    boolean redrawn() {
+        return TAXES.equals(policyArea) || CREDIT.equals(policyArea) || WAGES.equals(policyArea) && !oldDoorPage();
+    }
+
+    /** Whether the page open is an old door's (UX23), drawn in the wide sheet: Money's and Zoning's pages and Wages' ladder. Frame.policyPanel() asks it. */
+    boolean oldDoorPage() { return oldDoorPage(policyArea, policyPage); }
+
+    /** ...and any area and page, by the name they are reached by (homeOf's answer). */
+    static boolean oldDoorPage(String area, String page) {
+        String[] home = homeOf(area, page);
+        return java.util.Arrays.asList(OLD_DOORS).contains(home[0]) || WAGES.equals(home[0]) && LADDER_PAGE.equals(home[1]);
+    }
+
     static final String[] POLICY_WAGE_PAGES    = {"The floor", "The ladder"};
     private AdultStage schoolingStage = AdultStage.YOUNG;
     /** Money's middle page (XR2): how the D$ is held - its regime, the peg or the band, who pays at the strong edge, what the dial aims at. */
@@ -211,6 +232,12 @@ final class PolicyScreen {
 
     /** How tall the staged tray is taken to be until it is laid out. */
     static final double TRAY_CHROME = 90;
+
+    /** Whether a page is its area's own page, the one its tile opens, in an area of {@link #AREAS} (UX23): the path line ends at the area ("Policy › Wages"), as an area is one page now; a sub-page ("Policy › Taxes › Who pays") and an old door's page keep their crumb. */
+    static boolean firstPage(String area, String page) {
+        String[] pages = pagesOf(area);
+        return java.util.Arrays.asList(AREAS).contains(area) && pages.length > 0 && pages[0].equals(page);
+    }
 
     /** The pages of an area, in their tabs' order. */
     static String[] pagesOf(String area) {
@@ -290,8 +317,8 @@ final class PolicyScreen {
                 } else {
                     switch (policyArea) {
                         case WAGES -> {
-                            if ("The ladder".equals(policyPage)) schoolingPage(p);
-                            else floorPage(p);
+                            if (LADDER_PAGE.equals(policyPage)) schoolingPage(p);
+                            else wagesPage(p);
                         }
                         case MONEY -> {
                             if ("Currency reform".equals(policyPage)) reformPage(p);
@@ -330,12 +357,12 @@ final class PolicyScreen {
             // A strip of one tab does nothing; Zoning adds a tab per zone.
             if (ZONING.equals(policyArea)) {
                 frame.getChildren().add(Kept.scope("tabs", () -> zoning.tabs()));
-            } else if (pages.length > 1 && !TAXES.equals(policyArea)) {
+            } else if (pages.length > 1 && !redrawn()) {
                 frame.getChildren().add(Kept.scope("tabs",
                         () -> chipStrip(pages, iconsOf(policyArea), policyPage, Palette.SIZE_LABEL, this::openPage)));
             }
             // The hub has no strip of four (UX23): its tiles are the way in; the pages below it keep theirs until their own slices.
-            if (policyArea != null && !TAXES.equals(policyArea)) {
+            if (policyArea != null && !redrawn()) {
                 frame.getChildren().add(Kept.scope("vitals", () -> ZONING.equals(policyArea) ? zoning.vitals() : RESEARCH.equals(policyArea) && !ResearchScreen.FOUND.equals(policyPage) ? research.vitals() : vitals()));
             }
             // ...the tray last, after the page, since it names the dials the page registered.
@@ -1782,16 +1809,139 @@ final class PolicyScreen {
         return line;
     }
 
-    /**
-     * CREDIT's page (UX23): what Money's Bank rules page drew, moved and not copied - the banking rules, the central bank's rules for its
-     * holdings (CBK2) and the rules for lending to households (HO4). A later slice redraws it (mockup 5); until then it is today's drawing.
-     */
+    /* =====================================================================
+       CREDIT (UX23, mockup 5): where the bank stands and the rule that binds it; each bank rule on a track (the law's knob, the bank today a
+       green tick, its own target a grey one, the binding rule's track amber); the window; the borrowers' rules, a row each. Money's Bank rules
+       moved here and are not copied: the central bank's holdings rules are on Bank > Central bank > The dials (CentralDials).
+       ===================================================================== */
+
+    /** The bank rules drawn on a track, in the order the page shows them: the bank's own, then the window's (the page's two groups). */
+    static final BankRules.Dial[] ON_THE_BANK = {BankRules.Dial.CAPITAL_MINIMUM, BankRules.Dial.COUNTERCYCLICAL, BankRules.Dial.LEVERAGE_MINIMUM,
+            BankRules.Dial.RESERVE_REQUIREMENT};
+    static final BankRules.Dial[] THE_WINDOW = {BankRules.Dial.WINDOW_SPREAD, BankRules.Dial.WINDOW_LIMIT};
+    /** ...and the rules that bear on borrowers, which are BankRules' too: the mortgage's debt to income and loan to cost, and business credit. */
+    static final BankRules.Dial[] ON_BORROWERS = {BankRules.Dial.MORTGAGE_DTI, BankRules.Dial.MORTGAGE_LTC, BankRules.Dial.BUSINESS_LTA};
+
+    /** The colours of a track's ticks: the bank today, and its own target. */
+    static final String TICK_BANK = Palette.GOOD, TICK_TARGET = Palette.TEXT_MUTED;
+
+    /** The icon of each bank rule's row. */
+    static String ruleIcon(BankRules.Dial dial) {
+        return switch (dial) {
+            case WINDOW_SPREAD, WINDOW_LIMIT -> Icons.SAFE;
+            case MORTGAGE_LTC, MORTGAGE_DTI -> Icons.HOMES;
+            case BUSINESS_LTA -> Icons.SECTOR;
+            default -> Icons.BANK;
+        };
+    }
+
     void creditPage(VBox p) {
-        p.getChildren().add(BankRulesPane.build(ui.game, this::showPolicyMenu));
-        // CBK2: the central bank's rules for its holdings, beside the banking rules.
-        p.getChildren().add(Kept.scope("holdings rules", () -> HoldingsRulesPane.build(ui.game, this::showPolicyMenu)));
-        // HO4: the rules for lending to households, the card's and the home loan's.
-        p.getChildren().add(Kept.scope("credit rules", () -> CreditRulesPane.build(ui.game, this::showPolicyMenu)));
+        Bank bank = ui.game.getBank();
+        p.getChildren().add(Kept.scope("stands", () -> bankStands(bank)));
+        p.getChildren().add(Kept.scope("binds", () -> bindingAlarm(bank)));
+        p.getChildren().add(Kept.scope("head:bank", () -> sectionHead("ON THE BANK", quiet("set at once · green is where the bank stands"))));
+        for (BankRules.Dial d : ON_THE_BANK) p.getChildren().add(Kept.scope("rule:" + d.name(), () -> ruleRow(bank, d)));
+        p.getChildren().add(Kept.scope("head:window", () -> sectionHead("THE WINDOW", quiet("overnight borrowing from the central bank, on collateral"))));
+        for (BankRules.Dial d : THE_WINDOW) p.getChildren().add(Kept.scope("rule:" + d.name(), () -> ruleRow(bank, d)));
+        p.getChildren().add(Kept.scope("head:borrowers", () -> sectionHead("ON BORROWERS", quiet("households' cards and mortgages, and business credit"))));
+        for (BankRules.Dial d : ON_BORROWERS) p.getChildren().add(Kept.scope("rule:" + d.name(), () -> ruleRow(bank, d)));
+        CreditRules credit = bank.credit();
+        for (CreditRules.Dial d : CreditRules.Dial.values()) {
+            p.getChildren().add(Kept.scope("lending:" + d.name(), () -> lendingRow(credit, d)));
+            if (d == CreditRules.Dial.CARD_MINIMUM) p.getChildren().add(Kept.scope("cardLine", () -> muted(CreditRulesPane.cardLine(ui.game))));
+            if (d == CreditRules.Dial.AMORTIZATION) p.getChildren().add(Kept.scope("homeLine", () -> muted(CreditRulesPane.homeLine(ui.game))));
+        }
+    }
+
+    /** WHERE THE BANK STANDS: its book and equity, its capital on the risk-weighted book against its minimum, and its leverage (Bank's getters). */
+    HBox bankStands(Bank bank) {
+        return statRow(
+                Kept.scope("book", () -> stat("THE BANK'S BOOK", money(bank.exposure()), Palette.TEXT_HEAD, "its equity " + money(bank.equity()))),
+                Kept.scope("capital", () -> stat("CAPITAL, RISK-WEIGHTED", ratioWords(bank.capitalRatio()), Palette.TEXT_HEAD,
+                        "against the " + pct2(bank.capitalMinimum()) + " minimum")),
+                Kept.scope("leverage", () -> stat("LEVERAGE", ratioWords(bank.leverageRatio()), bank.leverageBinds() ? Palette.WARN : Palette.TEXT_HEAD,
+                        bank.leverageBinds() ? "binds: its own target " + pct2(bank.leverageTarget()) : "against the " + pct2(bank.leverageMinimum()) + " floor")));
+    }
+
+    /** A ratio the bank reports, as words: a dash while it has nothing on its books (Bank answers an unbounded one). */
+    static String ratioWords(double ratio) { return ratio < 1e6 ? pct2(ratio) : "–"; }
+
+    /** THE RULE THAT BINDS: the ratio on the measure that binds (Bank.bindingRatio()), its minimum and its target, in words. */
+    HBox bindingAlarm(Bank bank) {
+        boolean lev = bank.leverageBinds();
+        Label big = figure(ratioWords(bank.bindingRatio()), Palette.SIZE_LEAD, Palette.WARN);
+        Label what = words((lev ? "leverage" : "capital") + " is what holds lending back", Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
+        HBox said = Kept.row(Palette.GAP, big, what);
+        said.setAlignment(Pos.BASELINE_LEFT);
+        Label how = muted("equity " + money(bank.equity()) + " on " + (lev ? money(bank.exposure()) + ", whatever it weighs: the floor is " : money(bank.getWeightedBook())
+                + " of risk-weighted book: the minimum is ") + pct2(bank.bindingMinimum()) + ", the bank keeps " + pct2(bank.bindingTarget()) + " (its own target).");
+        VBox text = Kept.column(2, said, how);
+        text.setMinWidth(0);
+        HBox.setHgrow(text, Priority.ALWAYS);
+        HBox row = Kept.row(10, Kept.scope("icon", () -> iconSquare(Icons.BANK, Palette.WARN, 30, 16)), text);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-padding: 8 12 8 12; -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: "
+                + Palette.EDGE + " " + Palette.EDGE + " " + Palette.EDGE + " " + Palette.WARN + "; -fx-border-width: 1 1 1 3;");
+        return row;
+    }
+
+    /** Whether this rule is the one that binds the bank today (Bank.leverageBinds(): the leverage floor, else the capital minimum). */
+    static boolean binds(Bank bank, BankRules.Dial d) {
+        return d == BankRules.Dial.LEVERAGE_MINIMUM ? bank.leverageBinds() : d == BankRules.Dial.CAPITAL_MINIMUM && !bank.leverageBinds();
+    }
+
+    /** The ticks of a rule's track: the bank today and its own target, where Bank reads a figure for the rule (capital and leverage); none for the rest. */
+    static List<Line.Mark> ruleMarks(Bank bank, BankRules.Dial d) {
+        List<Line.Mark> marks = new ArrayList<>();
+        double now = Double.NaN, target = Double.NaN;
+        if (d == BankRules.Dial.CAPITAL_MINIMUM) { now = bank.capitalRatio(); target = bank.capitalTarget(); }
+        if (d == BankRules.Dial.LEVERAGE_MINIMUM) { now = bank.leverageRatio(); target = bank.leverageTarget(); }
+        if (now < 1e6) marks.add(new Line.Mark(now, TICK_BANK, "the bank " + pct2(now)));
+        if (!Double.isNaN(target)) marks.add(new Line.Mark(target, TICK_TARGET, "its target " + pct2(target)));
+        return marks;
+    }
+
+    /** One bank rule: its name and what it does, its Ladder (the law's knob: the dial's ends, step and reading), its track with the bank's ticks, amber if it binds. */
+    VBox ruleRow(Bank bank, BankRules.Dial d) {
+        boolean binds = binds(bank, d);
+        Ladder ladder = BankRulesPane.ladder(bank.rules(), d, this::showPolicyMenu, PANEL_DIAL);
+        double slider = Math.max(60, PANEL_DIAL - Ladder.READING - 2 * Ladder.BUTTON - 3 * Ladder.GAP);
+        List<Line.Mark> marks = ruleMarks(bank, d);
+        List<Node> rows = new ArrayList<>();
+        rows.add(ruleHead(ruleIcon(d), d.label, d.explanation, binds ? "binds" : null));
+        rows.add(ladder.build());
+        if (!marks.isEmpty() || binds) {
+            Line line = Kept.of(Line.class, Line::new);
+            line.getProperties().put("rule", d.name());
+            line.set(d.min, d.max, List.of(), marks, Double.NaN, "", binds, slider);
+            HBox lane = Kept.row(0, line);
+            lane.setPadding(new javafx.geometry.Insets(0, 0, 0, Ladder.BUTTON + Ladder.GAP));
+            rows.add(lane);
+        }
+        VBox c = cardBody(rows.toArray(new Node[0]));
+        c.setStyle(cardStyle(binds ? Palette.WARN : Palette.EDGE));
+        return c;
+    }
+
+    /** One of the borrowers' rules (HO4's CreditRules): its name and what it does, and its Ladder, set at once. */
+    VBox lendingRow(CreditRules rules, CreditRules.Dial d) {
+        VBox c = cardBody(ruleHead(lendingIcon(d), d.label, d.explanation, null), CreditRulesPane.ladder(rules, d, this::showPolicyMenu, PANEL_DIAL).build());
+        c.setStyle(cardStyle(Palette.EDGE));
+        return c;
+    }
+
+    /** The borrowers' rules' icons: the card's, then the home loan's. */
+    static String lendingIcon(CreditRules.Dial d) {
+        return d == CreditRules.Dial.CARD_RATE_CAP || d == CreditRules.Dial.CARD_MINIMUM ? Icons.BANKNOTE : Icons.HOMES;
+    }
+
+    /** A rule's head: its icon, its name, a chip when it binds, and what it does in a line under. */
+    private Node ruleHead(String icon, String name, String says, String chip) {
+        Label n = words(name, Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD);
+        HBox top = Kept.row(Palette.GAP, Kept.scope("icon", () -> iconSquare(icon, chip == null ? Palette.MONEY : Palette.WARN, 24, 13)), n);
+        if (chip != null) top.getChildren().add(Kept.scope("chip", () -> chip(chip, Palette.WARN)));
+        top.setAlignment(Pos.CENTER_LEFT);
+        return Kept.column(2, top, muted(says));
     }
 
     /** P2: what the hub says when nothing is binding. */
@@ -3221,47 +3371,260 @@ final class PolicyScreen {
     /** The formats that write a number that may not be one as a dash. */
     private static final Formats FORMAT = Formats.INSTANCE;
 
-    void floorPage(VBox page) {
+    /* =====================================================================
+       THE LINE (UX23): one scale with its zones, its marks and a knob, drawn for Wages' floor and for each of Credit's bank rules.
+       ===================================================================== */
+
+    /** How much room the wage line keeps past its furthest mark, as a multiple of it: the marks stay in the line whatever floor is staged, and a floor past it is held at its end. */
+    static final double LINE_ROOM = 1.12;
+
+    /** How far a line's names sit from each other along the line before one goes a row down, in pixels, and how many rows of names a line holds at most. */
+    static final double LINE_NAME_GAP = 6;
+    static final int LINE_ROWS = 3;
+
+    /**
+     * A line of a scale (UX23): a band of coloured zones (each named over it), ticks (each named under it, the names kept apart by rows), and
+     * a knob at a value. A tick off the scale is held at its end and its name says so with a "›". It draws what it is told and computes none of
+     * it: every position is a value of the model on the scale it is given, which the check reads back (tickX, knobX, zoneX).
+     */
+    static final class Line extends javafx.scene.layout.Pane {
+        record Zone(double from, double to, String colour, String name) { }
+        record Mark(double at, String colour, String name) { }
+
+        /** Half the slider's thumb, as Ladder's marks take it: the scale starts and ends this far in. */
+        static final double INSET = Ladder.Marks.INSET;
+        private static final double ROW = 13, BAND = 12, KNOB = 18;
+
+        private double min, max = 1, knob = Double.NaN;
+        private List<Zone> zones = List.of();
+        private List<Mark> marks = List.of();
+        private String knobName = "", track = Palette.CONTROL, signature = "";
+        private boolean amber;
+        private final List<Region> zoneBars = new ArrayList<>(), ticks = new ArrayList<>();
+        private final List<Label> zoneNames = new ArrayList<>(), names = new ArrayList<>();
+        private Region knobDot, band;
+        private Label knobLabel;
+
+        Line() { }
+
+        /** What the line shows now: the scale, the zones, the marks, the knob (NaN: none) and its name, whether the track is amber, and the width (NaN: as wide as it is given). */
+        void set(double min, double max, List<Zone> zones, List<Mark> marks, double knob, String knobName, boolean amber, double width) {
+            this.min = min;
+            this.max = max;
+            this.zones = List.copyOf(zones);
+            this.marks = List.copyOf(marks);
+            this.knob = knob;
+            this.amber = amber;
+            String sig = zones.size() + "|" + marks.size() + "|" + !Double.isNaN(knob) + "|" + amber;
+            for (Zone z : zones) sig += "|" + z.colour() + z.name();
+            for (Mark m : marks) sig += "|" + m.colour();
+            boolean built = !sig.equals(signature);
+            if (built) {
+                signature = sig;
+                zoneBars.clear(); zoneNames.clear(); ticks.clear(); names.clear();
+                band = new Region();
+                band.setStyle("-fx-background-color: " + (amber ? Palette.WARN + "55" : Palette.CONTROL) + "; -fx-background-radius: 3;");
+                List<Node> all = new ArrayList<>();
+                all.add(band);
+                for (Zone z : zones) {
+                    Region bar = new Region();
+                    bar.setStyle("-fx-background-color: " + z.colour() + ";");
+                    Label n = new Label();
+                    n.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+                    zoneBars.add(bar);
+                    zoneNames.add(n);
+                    all.add(bar);
+                    all.add(n);
+                }
+                for (Mark m : marks) {
+                    Region t = new Region();
+                    t.setStyle("-fx-background-color: " + m.colour() + ";");
+                    Label n = new Label();
+                    n.setStyle(Palette.words(Palette.SIZE_CAPTION, m.colour()));
+                    ticks.add(t);
+                    names.add(n);
+                    all.add(t);
+                    all.add(n);
+                }
+                knobDot = null;
+                knobLabel = null;
+                if (!Double.isNaN(knob)) {
+                    knobDot = new Region();
+                    knobDot.setStyle("-fx-background-color: " + Palette.ACCENT + "; -fx-background-radius: 9; -fx-border-color: " + Palette.TEXT_HEAD + "; -fx-border-radius: 9;");
+                    knobLabel = new Label();
+                    knobLabel.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_HEAD));
+                    all.add(knobDot);
+                    all.add(knobLabel);
+                }
+                getChildren().setAll(all);
+            }
+            for (int i = 0; i < zones.size(); i++) zoneNames.get(i).setText(zones.get(i).name());
+            for (int i = 0; i < marks.size(); i++) names.get(i).setText(marks.get(i).name() + (marks.get(i).at() > max ? " ›" : ""));
+            if (knobLabel != null) knobLabel.setText(knobName + (knob > max ? " ›" : ""));
+            this.knobName = knobName;
+            if (!Double.isNaN(width)) {
+                setMinWidth(width);
+                setPrefWidth(width);
+                setMaxWidth(width);
+            }
+            requestLayout();
+        }
+
+        List<Mark> marks() { return marks; }
+        List<Zone> zones() { return zones; }
+        double min() { return min; }
+        double max() { return max; }
+        double knob() { return knob; }
+        boolean amber() { return amber; }
+
+        /** Where a value stands across a width: held at the ends of the scale. */
+        double x(double v, double w) {
+            double span = max - min;
+            double f = span > 0 ? Math.max(0, Math.min(1, (v - min) / span)) : 0;
+            return INSET + f * Math.max(0, w - 2 * INSET);
+        }
+
+        /** The centre of tick i as laid out (NaN before a layout), and of the knob, and the edges of zone i as laid out. */
+        double tickX(int i) { return ticks.get(i).getLayoutX() + ticks.get(i).getWidth() / 2; }
+        double knobX() { return knobDot == null ? Double.NaN : knobDot.getLayoutX() + knobDot.getWidth() / 2; }
+        double[] zoneX(int i) { Region z = zoneBars.get(i); return new double[] {z.getLayoutX(), z.getLayoutX() + z.getWidth()}; }
+
+        private double top() { return (knobLabel != null ? ROW : 0) + (zones.isEmpty() ? 0 : ROW); }
+
+        private int[] rows(double w) {
+            int[] row = new int[marks.size()];
+            double[] end = new double[LINE_ROWS];
+            java.util.Arrays.fill(end, -1e9);
+            for (int i = 0; i < marks.size(); i++) {
+                double nw = names.get(i).prefWidth(-1);
+                double left = Math.max(0, Math.min(w - nw, x(marks.get(i).at(), w) - nw / 2));
+                int r = 0;
+                while (r < LINE_ROWS - 1 && left < end[r] + LINE_NAME_GAP) r++;
+                end[r] = left + nw;
+                row[i] = r;
+            }
+            return row;
+        }
+
+        @Override protected double computePrefHeight(double width) {
+            double w = width > 0 ? width : getPrefWidth() > 0 ? getPrefWidth() : 400;
+            int most = 0;
+            for (int r : rows(w)) most = Math.max(most, r + 1);
+            return top() + BAND + 8 + most * ROW + 2;
+        }
+
+        @Override protected double computeMinHeight(double width) { return computePrefHeight(width); }
+
+        @Override protected void layoutChildren() {
+            double w = getWidth(), top = top();
+            if (band == null) return;
+            band.resizeRelocate(x(min, w), top + 2, Math.max(0, x(max, w) - x(min, w)), BAND - 4);
+            double bandTop = top, mid = top + BAND / 2;
+            for (int i = 0; i < zones.size(); i++) {
+                Zone z = zones.get(i);
+                double a = x(z.from(), w), b = x(z.to(), w);
+                zoneBars.get(i).resizeRelocate(a, bandTop, Math.max(0, b - a), BAND);
+                Label n = zoneNames.get(i);
+                n.resizeRelocate(a + 3, (knobLabel != null ? ROW : 0), Math.max(0, b - a - 3), ROW);
+                n.setMaxWidth(Math.max(0, b - a - 3));
+            }
+            int[] row = rows(w);
+            for (int i = 0; i < marks.size(); i++) {
+                double tx = x(marks.get(i).at(), w);
+                ticks.get(i).resizeRelocate(Math.round(tx) - 1, bandTop - 2, 2, BAND + 4);
+                Label n = names.get(i);
+                double nw = n.prefWidth(-1);
+                n.resizeRelocate(Math.max(0, Math.min(w - nw, tx - nw / 2)), bandTop + BAND + 3 + row[i] * ROW, nw, n.prefHeight(-1));
+            }
+            if (knobDot != null) {
+                double kx = x(knob, w);
+                knobDot.resizeRelocate(kx - KNOB / 2, mid - KNOB / 2, KNOB, KNOB);
+                double nw = knobLabel.prefWidth(-1);
+                knobLabel.resizeRelocate(Math.max(0, Math.min(w - nw, kx - nw / 2)), 0, nw, ROW);
+            }
+        }
+    }
+
+    /* =====================================================================
+       WAGES, redrawn for the panel (UX23, mockup 4), top to bottom: who the floor reaches first; the floor as a knob on one line of the wages
+       that judge it; what it pays for, one bar; the nations, smaller; the tie, three choices; and a line to the ladder, an old door until
+       Education draws it. Every figure FloorView's.
+       ===================================================================== */
+
+    /** The three zones' names on the wage line, as the going-rate gauge named them. */
+    static final String LINE_NEVER = "never binds", LINE_GLUT = "binds in a glut", LINE_ALWAYS = "binds when hands are short";
+
+    void wagesPage(VBox page) {
         LabourMarket market = ui.game.getLabourMarket();
-        PopulationManager people = ui.game.getPopulationManager();
         double floor = market.getMinimumWage();
         double want = staged("floor", floor);
         boolean moved = isStaged("floor");
-        // Every figure the page draws is the view's (FloorView): the floor in force, and the one staged.
         FloorView view = FloorView.of(ui.game, want);
-
-        String says = floorSays(market, people);
-        String joined = view.joinedWords(Money::moneyFull);
-
-        // The dial's column (its card, and under it what the study measured when the floor it shows is over the going rate) beside the two gauges.
-        VBox dial = Kept.column(TILE_GAP, Kept.scope("floor", () -> floorCard(market, floor, view)));
-        if (view.stagedZone() == FloorView.Zone.ALWAYS) dial.getChildren().add(Kept.scope("aboveNote", () -> muted(ABOVE_GOING_NOTE)));
-        VBox gauges = Kept.column(TILE_GAP, Kept.scope("going", () -> goingGaugeCard(view, moved)),
-                Kept.scope("average", () -> averageGaugeCard(view, moved)));
-        page.getChildren().add(floorRow(dial, gauges));
-        page.getChildren().add(row(Kept.scope("jobPays", () -> jobPaysCard(view)), Kept.scope("near", () -> nearCard(view)),
-                Kept.scope("tie", () -> tieCard(market, view))));
-        page.getChildren().add(sectionHead("THE WAGE LADDER", FLOOR_INFO, quiet(moved
-                ? "the ghost: where the floor as staged takes a wage, once it has walked there (about a year)" : "what every job pays, against the floor in today's money")));
-        VBox ladder = card(wageLadder(market, view, moved), noteLine(firstWords(says), says, 1100));
-        if (joined != null) ladder.getChildren().add(Kept.scope("joined", () -> muted(joined)));
+        page.getChildren().add(Kept.scope("reach", () -> reachHead(market, view)));
+        page.getChildren().add(Kept.scope("floor", () -> floorCard(market, floor, view, moved)));
+        page.getChildren().add(Kept.scope("jobPays", () -> jobPaysCard(view)));
+        page.getChildren().add(Kept.scope("average", () -> averageGaugeCard(view, moved)));
+        page.getChildren().add(Kept.scope("tie", () -> tieCard(market, view)));
+        HBox ladder = Kept.row(8, Kept.scope("icon", () -> iconSquare(Icons.EDUCATION, Palette.TEXT_MUTED, 20, 11)),
+                words("What every course pays against its cost, the ladder, goes to Education.", Palette.SIZE_LABEL, Palette.TEXT_MUTED),
+                Kept.scope("door", () -> link("The ladder ›", () -> open(WAGES, LADDER_PAGE))));
+        ladder.setAlignment(Pos.CENTER_LEFT);
         page.getChildren().add(ladder);
-        VBox payroll = Kept.scope("payroll", this::cityPayrollCard);
-        payroll.setMaxWidth(STATEMENT);
-        page.getChildren().add(payroll);
-        page.getChildren().add(fold("floor:table", "the ladder as a table, in today's money", () -> floorTable(market, view, moved)));
     }
 
-    /** The dial's column beside the gauges' column: the dial's a share of the width and never under its least, the gauges' the rest. */
-    static HBox floorRow(Region dial, Region gauges) {
-        HBox both = Kept.row(TILE_GAP, dial, gauges);
-        splitWidth(dial, both, FLOOR_DIAL_SHARE);
-        splitWidth(gauges, both, 1 - FLOOR_DIAL_SHARE);
-        dial.setMinWidth(FLOOR_DIAL_LEAST);
-        gauges.setMinWidth(0);
-        HBox.setHgrow(gauges, Priority.ALWAYS);
-        both.setFillHeight(true);
-        return both;
+    /** WHO THE FLOOR REACHES FIRST: the floor, its share of the going rate and who is paid it, then who sits within NEAR_FLOOR above it (FloorView's). */
+    VBox reachHead(LabourMarket market, FloorView view) {
+        String zone = switch (view.floorZone()) {
+            case NEVER -> LINE_NEVER;
+            case GLUT -> LINE_GLUT;
+            case ALWAYS -> LINE_ALWAYS;
+        };
+        boolean nobody = Math.round(view.paidTotal()) < 1;
+        HBox tiles = statRow(
+                Kept.scope("floor", () -> stat("THE FLOOR", moneyFull(view.floor()), Palette.TEXT_HEAD, "a month · " + moneyFull(market.getMinimumWage()) + " at founding prices")),
+                Kept.scope("going", () -> stat("OF THE GOING RATE", FORMAT.pct(view.floorOverGoing()), Palette.TEXT_HEAD, zone)),
+                Kept.scope("paid", () -> stat("PAID THE FLOOR", people(view.paidTotal()), nobody ? Palette.TEXT_MUTED : Palette.WARN,
+                        nobody ? "nobody: unskilled work goes for " + moneyFull(view.unskilledWage()) : "workers, " + FORMAT.pct(view.paidShare()) + " of the workforce")));
+        Label big = figure(people(view.nearTotal()), Palette.SIZE_LEAD, Palette.WARN);
+        Label what = words("are paid within " + pct0(LabourMarket.NEAR_FLOOR) + " above the floor", Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
+        HBox said = Kept.row(Palette.GAP, big, what);
+        said.setAlignment(Pos.BASELINE_LEFT);
+        String share = FORMAT.pct(view.nearShare()) + " of the workforce";
+        Label how = muted((nobody ? "Nobody is paid it, but " : people(view.paidTotal()) + " are paid it, and ") + share + " sits within "
+                + pct0(LabourMarket.NEAR_FLOOR) + " above it: a floor raised past what they are paid reaches them first.");
+        VBox text = Kept.column(2, said, how);
+        text.setMinWidth(0);
+        HBox.setHgrow(text, Priority.ALWAYS);
+        HBox near = Kept.row(10, Kept.scope("icon", () -> iconSquare(Icons.POPULATION, Palette.WARN, 30, 16)), text);
+        near.setAlignment(Pos.CENTER_LEFT);
+        near.setStyle("-fx-padding: 8 12 8 12; -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: "
+                + Palette.EDGE + " " + Palette.EDGE + " " + Palette.EDGE + " " + Palette.WARN + "; -fx-border-width: 1 1 1 3;");
+        return Kept.column(Palette.GAP, tiles, near);
+    }
+
+    /**
+     * THE WAGE LINE: every wage that judges the floor on one scale, in today's money: one adult's cost, where the floor starts to bind
+     * (NEVER_UNDER of the going rate), the unskilled wage, the going rate and the average, over three zones (the model's: never, in a glut,
+     * always); the knob is the floor, the staged one while there is one. Nothing but FloorView's figures and its two thresholds.
+     */
+    Line wageLine(FloorView view, boolean moved) {
+        double binds = FloorView.NEVER_UNDER * view.goingRate(), always = FloorView.ALWAYS_OVER * view.goingRate();
+        List<Line.Mark> marks = new ArrayList<>();
+        marks.add(new Line.Mark(view.costSum(), Palette.TEXT_MUTED, "adult alone " + moneyFull(view.costSum())));
+        marks.add(new Line.Mark(binds, Palette.WARN, "binds from " + moneyFull(binds)));
+        marks.add(new Line.Mark(view.unskilledWage(), Palette.GOOD, "unskilled " + moneyFull(view.unskilledWage())));
+        marks.add(new Line.Mark(view.goingRate(), Palette.ACCENT_LIGHT, "going rate " + moneyFull(view.goingRate())));
+        if (view.averageWage() > 0 && Double.isFinite(view.averageWage())) marks.add(new Line.Mark(view.averageWage(), Palette.PEOPLE, "average " + moneyFull(view.averageWage())));
+        double far = always;
+        for (Line.Mark m : marks) far = Math.max(far, m.at());
+        double top = far * LINE_ROOM;
+        List<Line.Zone> zones = List.of(new Line.Zone(0, binds, Palette.CONTROL, LINE_NEVER), new Line.Zone(binds, always, Palette.HOVER, LINE_GLUT),
+                new Line.Zone(always, top, Palette.WARN + "33", LINE_ALWAYS));
+        double knob = moved ? view.staged() : view.floor();
+        Line line = Kept.of(Line.class, Line::new);
+        line.getProperties().put("line", "floor");
+        line.set(0, top, zones, marks, knob, "the floor " + moneyFull(knob), false, Double.NaN);
+        return line;
     }
 
     /** A sentence's first letter in capitals. */
@@ -3298,44 +3661,6 @@ final class PolicyScreen {
         return out;
     }
 
-    /** The three zones named under the gauge against the going rate, each across the stretch of the bar it names. */
-    static GridPane zoneNames() {
-        double[] share = {FloorView.NEVER_UNDER, FloorView.ALWAYS_OVER - FloorView.NEVER_UNDER, FloorView.GAUGE_TOP - FloorView.ALWAYS_OVER};
-        String[] words = {ZONE_NEVER_WORDS, ZONE_GLUT_WORDS, ZONE_ALWAYS_WORDS};
-        GridPane names = Kept.grid();
-        names.setMaxWidth(Double.MAX_VALUE);
-        for (int i = 0; i < words.length; i++) {
-            javafx.scene.layout.ColumnConstraints c = new javafx.scene.layout.ColumnConstraints();
-            c.setPercentWidth(100 * share[i] / FloorView.GAUGE_TOP);
-            c.setHgrow(Priority.ALWAYS);
-            c.setFillWidth(true);
-            Kept.columns(names).add(c);
-            Label zone = words(words[i], Palette.SIZE_CAPTION, Palette.TEXT_MUTED,
-                    " -fx-border-color: transparent transparent transparent " + Palette.EDGE + "; -fx-border-width: 0 0 0 1; -fx-padding: 0 4 0 4;");
-            names.add(zone, i, 0);
-        }
-        return names;
-    }
-
-    /** AGAINST WHAT UNSKILLED WORK GOES FOR: a bar from nothing to FloorView.GAUGE_TOP of the going rate in its three zones, the floor, what the unskilled job is paid and the staged floor on it. */
-    VBox goingGaugeCard(FloorView view, boolean moved) {
-        List<Segment> zones = List.of(
-                new Segment(FloorView.NEVER_UNDER, Palette.CONTROL, false, null, null, ZONE_NEVER_WORDS, null),
-                new Segment(FloorView.ALWAYS_OVER - FloorView.NEVER_UNDER, Palette.HOVER, false, null, null, ZONE_GLUT_WORDS, null),
-                new Segment(FloorView.GAUGE_TOP - FloorView.ALWAYS_OVER, Palette.WARN + "33", false, null, null, ZONE_ALWAYS_WORDS, null));
-        List<Tick> ticks = new ArrayList<>();
-        ticks.add(new Tick(view.floorOverGoing(), Palette.TEXT_HEAD, 3, FORMAT.pct(view.floorOverGoing()),
-                "The floor: " + moneyFull(view.floor()) + " a month, " + FORMAT.pct(view.floorOverGoing()) + " of the going rate"));
-        if (moved) ticks.add(new Tick(view.stagedOverGoing(), Palette.ACCENT, 3, FORMAT.pct(view.stagedOverGoing()),
-                "The floor as staged: " + moneyFull(view.staged()) + " a month, " + FORMAT.pct(view.stagedOverGoing()) + " of the going rate"));
-        ticks.add(new Tick(view.unskilledOverGoing(), Palette.TEXT_MUTED, 1, "paid " + moneyFull(view.unskilledWage()),
-                "The unskilled job is paid " + moneyFull(view.unskilledWage()) + " a month, " + FORMAT.pct(view.unskilledOverGoing()) + " of the going rate"));
-        return card(cardHead(Icons.STAFF, Palette.MONEY, "AGAINST WHAT UNSKILLED WORK GOES FOR · " + FORMAT.pct(view.floorOverGoing()), GOING_INFO, null),
-                segmentBar(zones, FloorView.GAUGE_TOP, apartNames(ticks, FloorView.GAUGE_TOP), 0, 18),
-                zoneNames(),
-                muted("The going rate (" + moneyFull(view.goingRate()) + ") is what an unskilled post pays where there are exactly enough workers for it."));
-    }
-
     /** AGAINST THE AVERAGE WAGE: a bar from nothing to the larger of 1 and the floor's shares, the middle band of the world file's nations striped, the lowest, Canada and the highest on it, and the floor and the staged floor. */
     VBox averageGaugeCard(FloorView view, boolean moved) {
         double top = 1;
@@ -3369,7 +3694,7 @@ final class PolicyScreen {
                     n.name() + ": a minimum wage of " + pct0(n.kaitz()) + " of its average wage"));
         }
         VBox c = card(cardHead(Icons.POPULATION, Palette.PEOPLE, "AGAINST THE AVERAGE WAGE · " + FORMAT.pct(view.floorOverAverage()), AVERAGE_INFO, null),
-                segmentBar(parts, top, apartNames(ticks, top), 0, 18));
+                segmentBar(parts, top, apartNames(ticks, top), 0, 10));
         if (low != null) {
             c.getChildren().add(Kept.scope("striped", () -> muted("Striped: " + view.nationsInBand() + " of the " + view.nations().size()
                     + " nations in the world file, " + pct0(low.kaitz()) + "–" + pct0(high.kaitz()) + " (the OECD's figures)"
@@ -3425,31 +3750,20 @@ final class PolicyScreen {
         why.setMaxWidth(Double.MAX_VALUE);
         HBox cover0 = Kept.row(Palette.GAP, covered, why);
         cover0.setAlignment(Pos.TOP_LEFT);
-        return card(cardHead(Icons.BANKNOTE, Palette.MONEY, "WHAT A FULL-TIME MINIMUM JOB PAYS FOR", JOB_PAYS_INFO, null),
+        VBox pays = cardBody(cardHead(Icons.BANKNOTE, Palette.MONEY, "WHAT A FULL-TIME MINIMUM JOB PAYS FOR", JOB_PAYS_INFO, null),
                 words("Take-home " + moneyFull(view.takeHome()) + " a month (" + share1(view.payslipShare()) + " off the payslip) against one adult living alone, "
                         + moneyFull(view.costSum()) + ":", Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL),
                 segmentBar(parts, scale, ticks, 0, 18),
                 flowOf(12, 2, key.toArray(new Node[0])),
                 cover0);
+        // Under the line the card turns red (UX23): the floor job does not cover one adult living alone.
+        pays.setStyle(cardStyle(cover < 1 ? Palette.BAD : Palette.EDGE));
+        return pays;
     }
 
     /** A count of posts and its share of the posts filled: "33,744 · 95%". */
     static String countShare(double count, double share) {
         return people(count) + " · " + FORMAT.pct(share);
-    }
-
-    /** WHO IS NEAR IT: the posts paid the floor, those within NEAR_FLOOR over it, by wage band, and everyone else. */
-    VBox nearCard(FloorView view) {
-        VBox c = card(cardHead(Icons.POPULATION, Palette.PEOPLE, "WHO IS NEAR IT", NEAR_INFO, null),
-                cardLine("Paid the minimum", countShare(view.paidTotal(), view.paidShare()), null),
-                cardLine("Within " + pct0(LabourMarket.NEAR_FLOOR) + " above it", countShare(view.nearTotal(), view.nearShare()), null));
-        for (WageBand band : WageBand.values()) {
-            double n = view.atOrNear(band);
-            if (Math.round(n) < 1) continue;
-            c.getChildren().add(Kept.scope("band:" + band.name(), () -> cardLine("   " + band.label() + " posts", people(n), Palette.TEXT_MUTED)));
-        }
-        c.getChildren().add(cardLine("Everyone else", countShare(view.everyoneElse(), view.everyoneElseShare()), null));
-        return c;
     }
 
     /** What the tie is called on its chip: the average wage's with the share choosing it holds. */
@@ -3524,54 +3838,6 @@ final class PolicyScreen {
         return bar;
     }
 
-    /**
-     * The eleven jobs under their bands on one scale, the floor a rule across them. A job the staged floor moves has its ghost bar at the wage's
-     * target at the staged floor and says "target now → target staged"; one it does not move has no ghost and says its wage alone; a faint mark at
-     * a job's target at the floor in force, where that is not the wage, is the wage's own walk, apart from the ghost; a job with no posts is greyed
-     * and says so. A band's chip says whether it is pinned (LabourMarket.isPinned(), as the model has it) and, pinned, whether it is paid the floor itself (isPaidTheFloor()) or the market's bottom over it.
-     */
-    Node wageLadder(LabourMarket market, FloorView view, boolean moved) {
-        PopulationManager people = ui.game.getPopulationManager();
-        double cash = view.floor(), cashThen = view.staged();
-        List<ScaleRow> rows = new ArrayList<>();
-        double scale = Math.max(cash, cashThen);
-        for (WageBand band : WageBand.values()) {
-            boolean pinned = market.isPinned(band);
-            double surplus = people.surplusInBand(band);
-            String chip = pinned && surplus > 0 ? "pinned · " + people(surplus) + " spare"
-                    : pinned ? (market.isPaidTheFloor(band) ? "at the floor" : "at the market's bottom")
-                    : "has room" + (surplus > 0 ? " · " + people(surplus) + " spare" : "");
-            rows.add(ScaleRow.of(band.label(), null, List.of()).strong()
-                    .tag(chip, pinned && surplus > 0 ? Palette.WARN : Palette.TEXT_LABEL));
-            for (JobType job : JobType.values()) {
-                if (WageBand.of(job) != band) continue;
-                FloorView.JobRow j = view.job(job);
-                String name = ui.buildScreen.jobLabel(job);
-                scale = Math.max(scale, Math.max(Math.max(j.wage(), j.targetNow()), j.moved() ? j.targetStaged() : 0));
-                if (j.noPosts()) {
-                    // No posts, no one paid it: a faint bar for the wage it would carry, and the words in place of a figure.
-                    rows.add(ScaleRow.of(name, FloorView.NO_POSTS_WORDS, List.of(Run.of(0, j.wage(), Palette.CONTROL_EDGE)
-                            .tip(name + " has no posts here; its wage would be " + moneyFull(j.wage()) + " a month"))));
-                    continue;
-                }
-                List<Run> runs = new ArrayList<>();
-                runs.add(Run.of(0, j.wage(), Palette.MONEY).tip(name + " is paid " + moneyFull(j.wage()) + " a month"));
-                if (j.moved()) runs.add(Run.of(0, j.targetStaged(), Palette.ACCENT).outlined()
-                        .tip("once wages have walked there: " + moneyFull(j.targetStaged()) + " a month"));
-                List<Tick> walk = Math.abs(j.targetNow() - j.wage()) > WALK_SHOWN * j.wage()
-                        ? List.of(new Tick(j.targetNow(), Palette.TEXT_MUTED, 1, null,
-                                "where the wage is walking with no change made: " + moneyFull(j.targetNow()) + " a month"))
-                        : List.of();
-                rows.add(ScaleRow.of(name, j.moved() ? moneyFull(j.targetNow()) + " → " + moneyFull(j.targetStaged()) : moneyFull(j.wage()), runs).marks(walk));
-            }
-        }
-        List<Rule> rules = new ArrayList<>();
-        rules.add(new Rule(cash, Palette.TEXT_HEAD, false, "the floor " + moneyFull(cash),
-                "The floor in today's money: " + floorTieWords(market) + ".", null));
-        if (moved) rules.add(new Rule(cashThen, Palette.ACCENT, true, "staged " + moneyFull(cashThen), "The floor as staged, in today's money.", null));
-        return scaleRows(rows, scale * 1.05, rules, 220, 170, 12);
-    }
-
     /* ===================================================================
        WAGES - the qualification ladder (WG3, including WS2)
        =================================================================== */
@@ -3640,7 +3906,7 @@ final class PolicyScreen {
     }
 
     /** THE MINIMUM WAGE on its dial card: read in today's money, set in founding money (D6); the tie and who is paid it under the reading, the preview of the floor's own move beside the dial. */
-    VBox floorCard(LabourMarket market, double floor, FloorView view) {
+    VBox floorCard(LabourMarket market, double floor, FloorView view, boolean moved) {
         double min = market.getMinSettable(), max = market.getMaxSettable(), step = (max - min) / 200;
         DoubleFunction<String> today = v -> moneyFull(market.cashAt(v));
         Ladder ladder = ownLadder("floor", floor, min, max, step, today).stepReads(v -> today.apply(v) + " a month");
@@ -3651,6 +3917,7 @@ final class PolicyScreen {
                 + String.format("%+.0f%%", market.getMinimumWageAdjustment() * 100) + " nudge make it "
                 + moneyFull(market.cashMinimumWage()) + ". One step is a two-hundredth of the dial's range.";
         List<Node> extras = new ArrayList<>();
+        extras.add(Kept.scope("line", () -> wageLine(view, moved)));
         extras.add(Kept.scope("holds", () -> words(view.holdsWords(Money::moneyFull), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
         if (view.tie() == LabourMarket.FloorTie.AVERAGE_WAGE) {
             extras.add(Kept.scope("moves", () -> muted("The dial moves the share: at " + moneyFull(view.staged()) + " the floor is "
@@ -3660,7 +3927,7 @@ final class PolicyScreen {
                 moneyFull(market.cashMinimumWage()) + " a month", sentence(floorTieWords(market)) + ".",
                 extras, ladder, want, floorEffects(), "Once wages have walked there, about a year.", FLOOR_CAVEAT,
                 applyFoot("floor", "Set the floor to " + moneyFull(market.cashAt(want)), () -> ui.game.setMinimumWage(want))),
-                380, true);
+                PANEL_DIAL, true);
     }
 
     /** The floor's effects at any value of its thumb (pure: the probe reads them): the floor's own move only, each from FloorView at that value. */
@@ -3680,38 +3947,6 @@ final class PolicyScreen {
                     Effect.of("The city's own payroll", payroll, PolicyPreview.cityPayrollAt(ui.game, v), PolicyScreen::amount)
                             .delta(PolicyScreen::moneyMove).info("The teachers, the doctors and nurses and the researchers in the posts its research grants buy."));
         };
-    }
-
-    /** What the city itself pays (W4), neutral (B14: a payroll is not bad news by being one). */
-    VBox cityPayrollCard() {
-        Education schools = ui.game.getEducation();
-        Healthcare hospitals = ui.game.getHealthcare();
-        return card(cardHead(Icons.GOVERNMENT, Palette.MONEY, "WHAT THE CITY ITSELF PAYS",
-                        "The teachers, doctors and nurses, and the researchers in the posts its research grants buy, on the city's own payroll. They are paid "
-                        + "above the floor, so it reaches their pay only where it is over it: then the floor is a bill the treasury pays as well as one it sets.", null),
-                cardLine("Teachers", money(schools.getPayroll()), null),
-                cardLine("Doctors and nurses", money(hospitals.getPayroll()), null),
-                cardLine("Researchers in the research posts", money(ui.game.getEconomyManager().getResearchPayroll()), null),
-                cardLine("Its own payroll", money(PolicyPreview.cityPayroll(ui.game)), Palette.TEXT_HEAD));
-    }
-
-    /** The ladder as a table (W2), behind "details", in today's money: each job's multiple of the going rate (LabourMarket.ratio()), what it is paid, and, for a job the staged floor moves, where it heads at it (blank for one it does not). */
-    Node floorTable(LabourMarket market, FloorView view, boolean moved) {
-        GridPane ladder = grid(new double[] {220, 100, 120, 120},
-                new javafx.geometry.HPos[] {javafx.geometry.HPos.LEFT, javafx.geometry.HPos.RIGHT,
-                        javafx.geometry.HPos.RIGHT, javafx.geometry.HPos.RIGHT});
-        gridHead(ladder, "", "multiple", "paid", moved ? "heads for" : "");
-        int line = 1;
-        for (JobType job : JobType.values()) {
-            final int at = line++;
-            Kept.scope("row:" + job.name(), () -> {
-                ladder.add(gridCell(ui.buildScreen.jobLabel(job), Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, at);
-                ladder.add(gridCell(String.format("%.2fx", market.ratio(job)), Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 1, at);
-                ladder.add(gridCell(moneyFull(view.job(job).wage()), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), 2, at);
-                if (moved && view.job(job).moved()) ladder.add(Kept.scope("heads", () -> gridCell(moneyFull(view.job(job).targetStaged()), Palette.ACCENT, Palette.SIZE_CAPTION, true)), 3, at);
-            });
-        }
-        return column(ladder);
     }
 
     /* =====================================================================
