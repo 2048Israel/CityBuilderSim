@@ -178,6 +178,7 @@ final class LandScreen {
     /** A new city or a load: nothing on its shelf is new to the player, nothing has just been bought, and nothing of the last city's page is kept. */
     void forget() {
         pool.forget();
+        leaveZoning();
         side = -1;
         place = -1;
         if (map != null) map.forget();
@@ -211,6 +212,93 @@ final class LandScreen {
     void leaveCity() {
         nextCount = 5;
         startFunding();
+        leaveZoning();
+    }
+
+    /* ----------------------------- THE OFFICE'S TWO TABS (UX21 S7a) -----------------------------
+     *
+     * "Buy ground", today's office, and "Zoning", moved in from Policy: zoning holds ground and the law keeps forest, both the city's ground, so
+     * one office has them. The strip of the two is at the head of the office in both forms; showLandMenu() lands on the tab last open (kept while
+     * the game runs, never saved, forgotten with the rest of the office's state). The Zoning tab is ZoningScreen's pages (study UX19 set B,
+     * mockup 14) on this screen's host: the one proposal is Policy's, so the tray shows what is staged anywhere, and each tab is its own scope.
+     * ------------------------------------------------------------------------------------------ */
+
+    /** The office's two tabs: the ground to buy, and Zoning. */
+    static final String[] TABS = {"Buy ground", "Zoning"};
+
+    /** ...and their icons: the land, the plot. */
+    static final String[] TAB_ICONS = {Icons.LAND, Icons.ZONING};
+
+    /** Whether the Zoning tab is the one open. */
+    boolean zoningTab = false;
+
+    /** The page open on the Zoning tab: a zone's ("zone:Agriculture"), or null for the ground (the forest law is on it here). */
+    String zoningPage = null;
+
+    /** The lines unfolded on the Zoning tab: its sector picker. */
+    final java.util.Set<String> zoningLines = new java.util.HashSet<>();
+
+    /** Policy's Zoning pages, made for this screen the first time they are drawn. */
+    private ZoningScreen zoningScreen;
+
+    /** What Zoning's pages ask of the screen they are drawn on: the page open, a door, a redraw, the unfolded lines. */
+    private final ZoningScreen.Host zoningHost = new ZoningScreen.Host() {
+        @Override public String page() { return zoningPage == null ? ZoningScreen.THE_GROUND : zoningPage; }
+        @Override public void open(String page) { openZoning(page); }
+        @Override public void redraw() { showLandMenu(); }
+        @Override public java.util.Set<String> openLines() { return zoningLines; }
+    };
+
+    /** Zoning's pages as this tab draws them. */
+    ZoningScreen zoning() {
+        if (zoningScreen == null) zoningScreen = new ZoningScreen(ui.policyScreen, ui, zoningHost);
+        return zoningScreen;
+    }
+
+    /** A new city or a load: the office opens on the ground to buy, Zoning's pages at its ground with nothing unfolded. */
+    private void leaveZoning() {
+        zoningTab = false;
+        zoningPage = null;
+        zoningLines.clear();
+    }
+
+    /** The Zoning tab put on a page, nothing drawn: a zone's, or null for the ground (the forest law's page too, which is on it here). */
+    void zoningAt(String page) {
+        String sector = ZoningScreen.sectorOf(page);
+        zoningTab = true;
+        zoningPage = sector != null && ui.game.getSectors().byKey(sector) != null ? page : null;
+    }
+
+    /** Zoning's page `page` (null: the ground) at its top; a proposal is about the page it was made on, so it goes. Every door into zoning opens here. */
+    void openZoning(String page) {
+        zoningAt(page);
+        ui.policyScreen.dropProposal();
+        ui.innerScrollAt.remove("showLandMenu:body");
+        showLandMenu();
+    }
+
+    /** The ground to buy, at its top. */
+    void openBuyGround() {
+        zoningTab = false;
+        ui.policyScreen.dropProposal();
+        ui.innerScrollAt.remove("showLandMenu:body");
+        showLandMenu();
+    }
+
+    /** The Zoning tab's head in words: "Land office", "Zoning" and, on a zone's page, the zone's name. */
+    List<String> zoningPath() {
+        List<String> path = new ArrayList<>(List.of("Land office", "Zoning"));
+        String sector = ZoningScreen.sectorOf(zoningPage);
+        if (sector != null) path.add(zoning().nameOf(sector));
+        return path;
+    }
+
+    /** The strip of the office's two tabs, the open one lit: at the head of both tabs, in both forms. */
+    private javafx.scene.layout.FlowPane officeTabs() {
+        return chipStrip(TABS, TAB_ICONS, TABS[zoningTab ? 1 : 0], Palette.SIZE_LABEL, name -> {
+            if (TABS[1].equals(name)) openZoning(zoningTab ? null : zoningPage);
+            else if (zoningTab) openBuyGround();
+        });
     }
 
     void showLandMenu() {
@@ -246,16 +334,176 @@ final class LandScreen {
     void drawOffice(Next next) {
         // UX9: the two forms each in a scope of their own, from the same view of the model: the panel's, with the real map beside it
         // (D1: the figures, the pay toggle, the sides and the offers; D2: the best N, the ground, what it is worth), and today's page.
+        // UX21 S7a: the Zoning tab is a scope of its own in each form, so neither tab hands the other a node.
         Kept.scope("showLandMenu", () -> {
-            if (ui.narrowNow()) Kept.scope("panel", () -> drawPanelOffice(next));
+            if (zoningTab) {
+                if (ui.narrowNow()) Kept.scope("panel/zoning", this::drawPanelZoning);
+                else Kept.scope("zoning", this::drawWideZoning);
+            } else if (ui.narrowNow()) Kept.scope("panel", () -> drawPanelOffice(next));
             else Kept.scope("wide", () -> drawWideOffice(next));
         });
+    }
+
+    /** The scope of the Zoning tab's page: a page of its own, so another opens at its top with a scroller of its own. */
+    private String zoningKey() { return zoningPage == null ? ZoningScreen.THE_GROUND : zoningPage; }
+
+    /** The Zoning tab, wide: Zoning's page in the frame Policy's has - the head, the two tabs and the four figures fixed over a scroller, the tray under it. */
+    private void drawWideZoning() {
+        ZoningScreen z = zoning();
+        // Redrawn from scratch every pass, so the register of what is on screen is too (PolicyScreen.drawPage()): a lever from the page before is not one to apply.
+        ui.policyScreen.policyLevers.clear();
+        Kept.scope(zoningKey(), () -> {
+            VBox page = Kept.scope("page", () -> {
+                VBox p = widePage();
+                z.page(p);
+                return p;
+            });
+            VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::zoningHead));
+            frame.getChildren().add(Kept.scope("tabs", this::officeTabs));
+            frame.getChildren().add(Kept.scope("vitals", z::vitals));
+            // ...the tray last, after the page, since it names the dials the page registered.
+            Region tray = Kept.scope("tray", z::tray);
+            zoningFrame(frame, page, tray);
+        });
+    }
+
+    /** The Zoning tab in the panel: the two tabs, the four figures and, on a zone's page, the way back over a body that scrolls; the tray under it. */
+    private void drawPanelZoning() {
+        ZoningScreen z = zoning();
+        ui.policyScreen.policyLevers.clear();
+        Kept.scope(zoningKey(), () -> {
+            VBox column = PanelPieces.column();
+            z.page(column);
+            javafx.scene.Node tabs = Kept.scope("tabs", this::officeTabs);
+            javafx.scene.layout.GridPane figures = Kept.scope("figures", () -> PanelPieces.figures(z.figures()));
+            javafx.scene.Node crumb = zoningPage == null ? null : Kept.scope("crumb", this::zoningCrumb);
+            javafx.scene.control.ScrollPane scroller = PanelPieces.body(ui, column);
+            Region tray = Kept.scope("tray", z::tray);
+            List<javafx.scene.Node> kids = new ArrayList<>(List.of(PanelPieces.head(tabs, figures, crumb), scroller));
+            if (tray != null) kids.add(tray);
+            ui.setPage(PanelPieces.page(kids.toArray(new javafx.scene.Node[0])));
+        });
+    }
+
+    /** "Land office › Zoning" (and "› Agriculture" on a zone's page) with the title a way back to the ground to buy, and "‹ Land office" at the right. */
+    private HBox zoningHead() {
+        List<String> path = zoningPath();
+        Label title = doorTitle(path.get(0));
+        Kept.give(title.onMouseClickedProperty(), e -> openBuyGround());
+        HBox titled = Kept.row(10, title);
+        titled.setAlignment(Pos.CENTER_LEFT);
+        String sepStyle = Palette.words(Palette.SIZE_TITLE, Palette.TEXT_MUTED) + " -fx-padding: 8 0 2 0;";
+        Label sep = Kept.label("›");
+        sep.setStyle(sepStyle);
+        titled.getChildren().add(sep);
+        if (path.size() == 2) {
+            Label where = Kept.scope("where", () -> {
+                Label w = Kept.label(path.get(1));
+                w.setStyle(Palette.strong(Palette.SIZE_TITLE, Palette.TEXT_HEAD) + " -fx-padding: 8 0 2 0;");
+                return w;
+            });
+            titled.getChildren().add(where);
+        } else {
+            // Kept (KP2b), as ZoningScreen.head(): the way back is a label of its own with its hand, and the zone's name follows it.
+            Label back = Kept.scope("back", () -> {
+                Label w = Kept.label(path.get(1));
+                w.setStyle(Palette.strong(Palette.SIZE_TITLE, Palette.TEXT_HEAD) + " -fx-padding: 8 0 2 0; -fx-cursor: hand;");
+                w.setMinWidth(Region.USE_PREF_SIZE);
+                return w;
+            });
+            Kept.give(back.onMouseClickedProperty(), e -> openZoning(null));
+            titled.getChildren().add(back);
+            titled.getChildren().addAll(Kept.scope("zone", () -> {
+                Label sep2 = Kept.label("›");
+                sep2.setStyle(sepStyle);
+                Label last = Kept.label(path.get(2));
+                last.setStyle(Palette.strong(Palette.SIZE_TITLE, Palette.TEXT_HEAD) + " -fx-padding: 8 0 2 0;");
+                last.setMinWidth(Region.USE_PREF_SIZE);
+                return List.<javafx.scene.Node>of(sep2, last);
+            }));
+        }
+        javafx.scene.Node info = infoButton(ZoningScreen.AREA_INFO, false);
+        Pieces.hMargin(info, new javafx.geometry.Insets(6, 0, 0, 0));
+        titled.getChildren().add(info);
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox head = Kept.row(Palette.GAP_LOOSE, titled, gap, stepChip("‹ Land office", this::openBuyGround, true));
+        head.setAlignment(Pos.CENTER_LEFT);
+        head.setMaxWidth(Double.MAX_VALUE);
+        head.setStyle("-fx-padding: 0 0 4 0;");
+        return head;
+    }
+
+    /** The panel's way back on a zone's page: "‹ Zoning" and the zone's name (the frame's own crumb says "Land office"). */
+    private HBox zoningCrumb() {
+        List<String> path = zoningPath();
+        Label name = Kept.label(path.get(path.size() - 1));
+        name.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
+        HBox row = Kept.row(8, stepChip("‹ " + path.get(1), () -> openZoning(null), true), name);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /** The keys in a kept scroller's properties for the frame its height is bound to, the tray on show and its height, and in a kept page's for the scroller its width is bound to (zoningFrame()). */
+    private static final String BOUND_TO_FRAME = "land.frame", BOUND_TO_SCROLLER = "land.scroller",
+            TRAY_NODE = "land.tray", TRAY_HEIGHT = "land.trayHeight";
+
+    /** Stands in the scroller's properties for "no tray" (a properties map takes no null). */
+    private static final Object NO_TRAY = new Object();
+
+    /**
+     * The fixed frame over a scrolling page and, when one is given, the tray under it: PolicyScreen.frameOver()'s, the page as tall as what is
+     * left between them. Kept (KP6): the bindings are made once per scroller, since a kept page is handed back each draw with the scroller and
+     * frame it is already bound to; the tray comes and goes, so the scroller's height reads the latest tray's height through a property of its own.
+     */
+    private void zoningFrame(VBox frame, VBox page, Region tray) {
+        frame.setMaxWidth(PAGE_WIDE);
+        frame.setFillWidth(true);
+        frame.setPadding(Pieces.FRAME_ROOM);
+        final javafx.scene.control.ScrollPane scroller = ui.scrolled(page, PolicyScreen.FRAME_CHROME);
+        javafx.beans.property.DoubleProperty trayHeight;
+        if (scroller.getProperties().get(BOUND_TO_FRAME) != frame) {
+            final javafx.beans.property.DoubleProperty height = new javafx.beans.property.SimpleDoubleProperty(-1);
+            trayHeight = height;
+            scroller.getProperties().put(TRAY_HEIGHT, height);
+            scroller.getProperties().remove(TRAY_NODE);
+            scroller.prefHeightProperty().unbind();
+            scroller.prefHeightProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
+                    () -> Math.max(220, ui.menuScroller.getHeight()
+                            - (frame.getHeight() > 0 ? frame.getHeight() + PolicyScreen.STAGE_REST : PolicyScreen.FRAME_CHROME)
+                            - (height.get() < 0 ? 0 : (height.get() > 0 ? height.get() : PolicyScreen.TRAY_CHROME) + 10)),
+                    ui.menuScroller.heightProperty(), frame.heightProperty(), height));
+            scroller.getProperties().put(BOUND_TO_FRAME, frame);
+        } else {
+            trayHeight = (javafx.beans.property.DoubleProperty) scroller.getProperties().get(TRAY_HEIGHT);
+        }
+        Object shown = tray == null ? NO_TRAY : tray;
+        if (scroller.getProperties().get(TRAY_NODE) != shown) {
+            trayHeight.unbind();
+            if (tray == null) trayHeight.set(-1);
+            else trayHeight.bind(tray.heightProperty());
+            scroller.getProperties().put(TRAY_NODE, shown);
+        }
+        if (page.getProperties().get(BOUND_TO_SCROLLER) != scroller) {
+            page.prefWidthProperty().unbind();
+            page.prefWidthProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
+                    () -> Math.min(PAGE_WIDE, Math.max(320, scroller.getViewportBounds().getWidth())),
+                    scroller.viewportBoundsProperty()));
+            page.getProperties().put(BOUND_TO_SCROLLER, scroller);
+        }
+        if (tray != null) {
+            tray.setMaxWidth(PAGE_WIDE);
+            ui.setPage(frame, scroller, tray);
+        } else {
+            ui.setPage(frame, scroller);
+        }
     }
 
     /** The wide office: the head, the hero row with the map in it, the best N, the ground, what it is worth and the details. */
     private void drawWideOffice(Next next) {
         VBox page = widePage();
         page.getChildren().add(Kept.scope("head", () -> head(null)));
+        page.getChildren().add(Kept.scope("tabs", this::officeTabs));
         page.getChildren().add(Kept.scope("hero", this::hero));
         String receipt = ui.game.getLastLandReceipt();
         if (receipt != null && !receipt.isEmpty()) page.getChildren().add(Kept.scope("receipt", () -> receiptLine(receipt)));
@@ -1495,7 +1743,7 @@ final class LandScreen {
         });
         column.getChildren().add(Kept.scope("details", this::panelDetails));
         javafx.scene.control.ScrollPane scroller = PanelPieces.body(ui, column);
-        ui.setPage(PanelPieces.page(PanelPieces.head(figures, alarmNode), scroller));
+        ui.setPage(PanelPieces.page(PanelPieces.head(Kept.scope("tabs", this::officeTabs), figures, alarmNode), scroller));
     }
 
     /** The month moved the rate: a row's price in local money pops, as a card's did (0.7.26). */

@@ -1282,6 +1282,11 @@ public final class PanelBench {
     /** Whether the Ore card has nothing to say (no ore, no oil owned): the panel gives it one line. */
     public boolean oreEmpty() throws Exception { return frame.read(() -> frame.ui.landScreen.oreEmpty()); }
 
+    /** The Land office's Zoning tab opened by the screen's own door (openZoning(page): null the ground, "zone:Agriculture" a zone's page), as the build screen's zoned line opens it. */
+    public void landZoning(String page) throws Exception {
+        frame.act(() -> frame.ui.landScreen.openZoning(page));
+    }
+
     /** The funding page for the best `n` opened (the office itself where the city can pay them); the plots' ids. */
     public List<Integer> funding(int n) throws Exception {
         List<Integer> ids = frame.read(() -> frame.ui.game.nextLandParcels(n));

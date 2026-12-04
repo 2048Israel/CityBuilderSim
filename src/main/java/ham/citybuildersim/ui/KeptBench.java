@@ -1241,6 +1241,27 @@ public final class KeptBench {
         });
     }
 
+    /**
+     * The land office's Zoning tab at a page (UX21 S7a): null for the ground, or a zone's ("zone:Agriculture"). The proposal is Policy's, as
+     * on the screen; the page is drawn as the tab draws it, in the form the interface is in.
+     */
+    public Page landZoning(String page) {
+        LandScreen s = ui.landScreen;
+        return new Page("the land office's zoning", "showLandMenu", () -> s.pool, pool -> {
+            // What showLandMenu() works out before its draw.
+            s.ensureMap();
+            s.noteShelf();
+            s.chooseSide();
+            LandScreen.Next next = s.next();
+            s.zoningAt(page);
+            return timed(pool, () -> s.drawOffice(next));
+        }, () -> {
+            s.forget();
+            s.nextCount = 5;
+            s.detailsOpen = false;
+        });
+    }
+
     /** The land office's funding page for these plots (Game.landNeedsFunding() holds for them). */
     public Page landFunding(List<Integer> ids) {
         LandScreen s = ui.landScreen;
