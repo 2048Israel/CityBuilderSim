@@ -3075,46 +3075,6 @@ final class PolicyScreen {
         return scaleRows(rows, scale * 1.05, rules, 220, 170, 12);
     }
 
-    /* ===================================================================
-       WAGES - the qualification ladder's inputs (WG3, including WS2); its page is Services' After school (UX20)
-       =================================================================== */
-
-    /** The translated zero and common scale let a negative after-cost value extend left without changing Pieces. */
-    record SchoolingBars(double zero, double scale, List<ScaleRow> rows) { }
-
-    /** Pure drawing inputs, shared with SchoolingProbe: no course arithmetic belongs in a screen. */
-    static SchoolingBars schoolingBars(SchoolingLadder.View view, PopulationManager people) {
-        double least = 0, most = 0;
-        for (SchoolingLadder.Row row : view.rows()) {
-            least = Math.min(least, row.afterCost());
-            most = Math.max(most, Math.max(row.paid(), Math.max(row.afterCost(), row.target())));
-        }
-        double zero = -least;
-        List<ScaleRow> bars = new ArrayList<>();
-        for (SchoolingLadder.Row row : view.rows()) {
-            long posts = SchoolingLadder.posts(row, people);
-            SchoolingLadder.Verdict verdict = view.verdict(row.qualification(), posts);
-            String tone = posts <= 0 ? Palette.CONTROL_EDGE : Palette.MONEY;
-            String afterTone = row.afterCost() < 0 ? Palette.WARN : Palette.GOOD;
-            List<Run> runs = List.of(
-                    Run.of(zero, row.paid(), tone).tip("Paid now: " + moneyFull(row.paid()) + " a month"),
-                    Run.of(zero + Math.min(0, row.afterCost()), Math.abs(row.afterCost()), afterTone).outlined()
-                            .tip("After cost: " + moneyFull(row.afterCost()) + " a level month"));
-            List<Tick> walk = Math.abs(row.target() - row.paid()) > WALK_SHOWN * row.paid()
-                    ? List.of(new Tick(zero + row.target(), Palette.TEXT_MUTED, 1, null,
-                            "Where this job's wage is walking: " + moneyFull(row.target()) + "; no policy change staged"))
-                    : List.of();
-            bars.add(ScaleRow.of(row.label(), moneyFull(row.paid()) + " / " + moneyFull(row.afterCost()), runs)
-                    .marks(walk));
-            String cost = row.months() == 0 ? "no course" : row.months() + " months · family fees " + money(row.fees())
-                    + " · wages forgone " + money(row.forgone());
-            bars.add(ScaleRow.caption(people(posts) + " posts · "
-                    + people(SchoolingLadder.holders(row, people)) + " holders · "
-                    + cost + " · " + verdict.words(), null));
-        }
-        return new SchoolingBars(zero, Math.max(most - least, 1e-6) * 1.05, List.copyOf(bars));
-    }
-
     /** THE MINIMUM WAGE on its dial card: read in today's money, set in founding money (D6); the tie and who is paid it under the reading, the preview of the floor's own move beside the dial. */
     VBox floorCard(LabourMarket market, double floor, FloorView view) {
         double min = market.getMinSettable(), max = market.getMaxSettable(), step = (max - min) / 200;

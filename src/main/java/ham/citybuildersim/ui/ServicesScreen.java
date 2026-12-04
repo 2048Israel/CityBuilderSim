@@ -2764,7 +2764,7 @@ final class ServicesScreen {
     }
 
     /** The most rows the overview's group draws: the rest are one line. */
-    private static final int WOULD_COME_ROWS = 4;
+    static final int WOULD_COME_ROWS = 4;
 
     /** One school not built as a row (mockup 6): its icon, name and length, a bar of who would come against the most wanted, the figure, and its Build. */
     private HBox wouldComeRow(EducationType t, double most) {
@@ -2875,9 +2875,35 @@ final class ServicesScreen {
      * a band's staffable posts (PopulationManager.staffablePostsByBand(): the licensed posts added, capped at the holders) in the band's
      * row, and a licence's own posts (getJobs()) in its row, as that page's profession table has them.
      */
-    private double postsOf(SchoolingLadder.Row row) {
-        PopulationManager pm = ui.game.getPopulationManager();
+    private static double postsOf(SchoolingLadder.Row row, PopulationManager pm) {
         return row.qualification().isProfessional() ? pm.getJobs()[row.job().ordinal()] : pm.staffablePostsByBand()[WageBand.of(row.job()).ordinal()];
+    }
+
+    /**
+     * What one step of the qualification ladder draws, worked out without drawing it (SchoolingProbe reads it, as it read Policy's bars):
+     * the bar's two runs (what is left of the pay after the course, what the course costs of it), the figure at the bar's end, the
+     * caption under it and the verdict in the caption's last line. {@code openings} is the unbuilt school's "N openings for graduates", or null.
+     */
+    record RungFacts(double left, double cost, double after, String line, SchoolingLadder.Verdict verdict) { }
+
+    static RungFacts rungFacts(SchoolingLadder.Row row, SchoolingLadder.View view, PopulationManager pm, String openings) {
+        double left = Math.max(0, row.afterCost());
+        double cost = Math.max(0, row.paid() - left);
+        double posts = postsOf(row, pm), holders = SchoolingLadder.holders(row, pm);
+        // The verdict is the model's own, struck on the ladder's own standing posts (SchoolingLadder.posts(): licensed jobs are no prospect of a degree).
+        SchoolingLadder.Verdict verdict = view.verdict(row.qualification(), SchoolingLadder.posts(row, pm));
+        String course = row.months() == 0 ? "no course" : row.months() + " months · fees " + money(row.fees()) + " · wages forgone " + money(row.forgone());
+        String line = "pays " + money(row.paid()) + " · " + course + " · " + people(posts) + (Math.round(posts) == 1 ? " post" : " posts") + " · "
+                + people(holders) + (Math.round(holders) == 1 ? " holder" : " holders")
+                + (openings == null ? "" : " · " + openings);
+        return new RungFacts(left, cost, row.afterCost(), line, verdict);
+    }
+
+    /** The ladder's common scale: the most any step pays a month, so every bar is drawn on one. */
+    static double rungScale(SchoolingLadder.View view) {
+        double most = 1e-6;
+        for (SchoolingLadder.Row row : view.rows()) most = Math.max(most, row.paid());
+        return most;
     }
 
     /** The tone a verdict of the ladder is said in: no posts red, a step under or far above the one below amber, the rest the quiet grey. */
@@ -2919,9 +2945,7 @@ final class ServicesScreen {
         }));
         HBox right = Kept.row(6, Kept.scope("info", () -> Pieces.infoButton(QUALIFICATION_INFO, false)), switcher);
         right.setAlignment(Pos.CENTER_RIGHT);
-        double most = 1e-6;
-        for (SchoolingLadder.Row row : view.rows()) most = Math.max(most, row.paid());
-        final double scale = most;
+        final double scale = rungScale(view);
         VBox c = card();
         c.getChildren().add(PanelPieces.groupHead(Icons.CAP_CROSS, Palette.PEOPLE, "The ladder of qualifications", null, right));
         for (SchoolingLadder.Row row : view.rows()) c.getChildren().add(Kept.scope(row.qualification(), () -> rung(row, view, scale, all)));
@@ -2943,8 +2967,8 @@ final class ServicesScreen {
     private VBox rung(SchoolingLadder.Row row, SchoolingLadder.View view, double scale, List<CityNeeds.Need> all) {
         EducationType t = row.qualification();
         PopulationManager pm = ui.game.getPopulationManager();
-        double left = Math.max(0, row.afterCost());
-        double cost = Math.max(0, row.paid() - left);
+        RungFacts facts = rungFacts(row, view, pm, t.isAdult() && unbuilt(t) && wouldAnyoneCome(t) ? postsWords(t) : null);
+        double left = facts.left(), cost = facts.cost();
         SegmentBar bar = segmentBar(List.of(
                 new Segment(left, Palette.MONEY, false, null, null, "what it pays a month after the course's cost: " + moneyFull(row.afterCost()), null),
                 new Segment(cost, Palette.MONEY_OUT, false, null, null, "what the course costs of it: " + moneyFull(cost), null)), scale, List.of(), 0, 10);
@@ -2962,14 +2986,8 @@ final class ServicesScreen {
         HBox top = Kept.row(8, Pieces.icon(Icons.ofSchool(t), Palette.PEOPLE, 15), name, bar, after);
         top.setAlignment(Pos.CENTER_LEFT);
 
-        double posts = postsOf(row), holders = SchoolingLadder.holders(row, pm);
-        // The verdict is the model's own, struck on the ladder's own standing posts (SchoolingLadder.posts(): licensed jobs are no prospect of a degree).
-        SchoolingLadder.Verdict verdict = view.verdict(t, SchoolingLadder.posts(row, pm));
-        String course = row.months() == 0 ? "no course" : row.months() + " months · fees " + money(row.fees()) + " · wages forgone " + money(row.forgone());
-        String line = "pays " + money(row.paid()) + " · " + course + " · " + people(posts) + (Math.round(posts) == 1 ? " post" : " posts") + " · "
-                + people(holders) + (Math.round(holders) == 1 ? " holder" : " holders")
-                + (t.isAdult() && unbuilt(t) && wouldAnyoneCome(t) ? " · " + postsWords(t) : "");
-        VBox left_ = Kept.column(3, top, PanelPieces.note(line, Palette.TEXT_LABEL),
+        SchoolingLadder.Verdict verdict = facts.verdict();
+        VBox left_ = Kept.column(3, top, PanelPieces.note(facts.line(), Palette.TEXT_LABEL),
                 Kept.scope("verdict", () -> PanelPieces.note(verdict.words(), verdictTone(verdict))));
         left_.setMinWidth(0);
         HBox.setHgrow(left_, Priority.ALWAYS);

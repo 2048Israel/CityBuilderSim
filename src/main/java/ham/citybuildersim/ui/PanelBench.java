@@ -1609,4 +1609,53 @@ public final class PanelBench {
             return has[0];
         });
     }
+
+    /* =====================================================================
+       UX20, slice H-B: Services > Health and Education's new pages
+       ===================================================================== */
+
+    /** Whether the page on show is drawn in the panel (and not laid wide). */
+    public boolean inPanel() throws Exception { return frame.read(() -> frame.ui.narrowNow()); }
+
+    /** A share as Services writes it ("86%"), and a factor ("x0.0262"). */
+    public static String pct(double share) { return ServicesScreen.pct(share); }
+
+    public static String times(double factor) { return ServicesScreen.times(factor); }
+
+    /** A system's page opened by the door a link's code uses (ServicesScreen.open): a page name of today, or an old one that has gone to a new home. */
+    public void openServices(String area, String page) throws Exception {
+        frame.act(() -> { frame.ui.frame.showGround(); frame.ui.servicesScreen.open(area, page); });
+    }
+
+    /** The most unbuilt schools the Education overview's group draws as rows (the rest are one line). */
+    public static int wouldComeRows() { return ServicesScreen.WOULD_COME_ROWS; }
+
+    /** The pages of Policy > Wages. */
+    public static List<String> policyWagePages() { return List.of(PolicyScreen.POLICY_WAGE_PAGES); }
+
+    /** How many charts, rings and bars the page on show draws below the first label that reads exactly this (the sheet's figures row, above its tabs, draws its own); -1 with no such label. */
+    public int picturesBelow(String label) throws Exception {
+        double top = downPage(label);
+        if (top < 0) return -1;
+        return frame.read(() -> {
+            int[] n = {0};
+            Node sheet = frame.ui.frame.sheet;
+            double base = sheet.localToScene(sheet.getLayoutBounds()).getMinY();
+            FrameBench.walk(frame.ui.rootMenu, k -> {
+                if (!PagePictures.shown(k)) return;
+                String c = k.getClass().getSimpleName();
+                boolean picture = k instanceof javafx.scene.canvas.Canvas || k instanceof TimeChart || c.equals("SegmentBar") || c.equals("CauseBar") || c.equals("Sparkline");
+                if (picture && k.localToScene(k.getLayoutBounds()).getMinY() - base > top) n[0]++;
+            });
+            return n[0];
+        });
+    }
+
+    /** The posts open to a band as People > Work's ladder has them (PeopleScreen.ladder(): the rung's open), or -1. */
+    public double peopleWorkOpen(ham.citybuildersim.WageBand band) throws Exception {
+        return frame.read(() -> {
+            for (PeopleScreen.Rung r : frame.ui.peopleScreen.ladder()) if (r.band() == band) return r.open();
+            return -1.0;
+        });
+    }
 }

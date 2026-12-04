@@ -34,17 +34,24 @@ import java.util.List;
  *
  *   4. A MONTH LANDS on every page of the four in the panel, and the page still fits.
  *
- *   5. SERVICES > HEALTH (slice A1): the figures row holds the served share of the least served care, a care at 1% is in it
- *      in the bad tone and again in its page's first card; a full cemetery is a warning in the card, the figure and the
- *      page's words, red only while somebody lies unburied, and with the ovens near full both notices are said; the causes table lists exactly the causes the model says belong to the era (a death of one that does
- *      not belong brings it in); the books page shows its statement's lines with no click, the chart above them; and a
- *      system with nothing spent shows one line and no picture.
+ *   5. SERVICES > HEALTH (slice A1, rewritten for UX20's mockups 4 and 5 by H-B): each page is opened by its screen's own door and fits, in both
+ *      windows, in the panel and wide; each page's head says the model's own figures (the getter in each label: the sick rate, the least served
+ *      care, the ground, the bill, what fees give back; Sickness', Healthcare's); a care at 1% is the head's big figure in the bad tone and the
+ *      Health tab's worst figure; a full cemetery is a warning in the card, the head, the alarm and the notices, red only while somebody lies
+ *      unburied, and with the ovens near full both facts are said (People says them by its worst three alarms and its care line); the causes
+ *      table lists exactly the causes the model says belong to the era; Health has no Books tab: its sheet is opened wide by the overview's
+ *      last line, "The books, wide" (and by the old door Health > Books), with the chart above the statement's lines and no click; and a
+ *      system with nothing spent shows one line and no picture below the sheet's tabs.
  *
- *   6. SERVICES > EDUCATION (slice A2): a city with only its founding schools (EDU2) never says no school stands, nor that a share of no
- *      cost came back; a city with no school at all says "no school stands" in its first figure, in the
- *      bad tone, and in one line on the ladder and the books page, with no chart; "held up by" is said only while a stage is
- *      short and names it; the served ring of a school reads the model's served share; a course where nobody would come has
- *      no build button; the seat's price stands once on Professions; the books' lines are on the page with no click.
+ *   6. SERVICES > EDUCATION (slice A2, rewritten for UX20's mockup 6 by H-B): each page (Overview, Schools, After school) is opened by its
+ *      own door and fits; the old doors (Basic ladder, College, University, Professions, Books) open their new homes and Policy > Wages has
+ *      no "The ladder"; each step of the basic ladder is its own seat's price (Education.feeFor()) split households and city by the subsidy's
+ *      dial; After school's posts are People > Work's and its "openings for graduates" are CityNeeds.hires(); the bill is getGrossCost(), the
+ *      tuition getFees() and the net's word follows its sign, in the money line and on the sheet, whose "tuition back" bar holds only the
+ *      households' share; a city with only its founding schools (EDU2) never says no school stands, nor that a share of no cost came back; a
+ *      city with no school at all says "no school stands" in the head, in the bad tone, and in one line on Schools and the sheet, with no
+ *      chart; "held up by" is said only while a stage is short and names it; a school somebody would come to has its Build and one nobody
+ *      would says so; the sheet's lines are there with no click.
  *
  *   7. SERVICES > UTILITIES (slice A3): the road is Infrastructure's - with the streets listed short the Utilities dot is the power's
  *      and water's own and no word of the road is on its pages; a dispatch that left load unserved is one story, the ring the smaller of
@@ -181,9 +188,9 @@ public class PanelPagesCheck {
             fresh();
             education();
             fresh();
-            utilities();
+            guarded("7. Utilities", PanelPagesCheck::utilities);
             fresh();
-            safety();
+            guarded("8. Safety", PanelPagesCheck::safety);
         }
         if (holds("infrastructure")) {
             fresh();
@@ -202,6 +209,21 @@ public class PanelPagesCheck {
             land();
         }
         otherCities();
+    }
+
+    interface Section { void run() throws Exception; }
+
+    /**
+     * UX20 H-C rewrites this: Utilities' and Safety's sections still open the Books tabs and the Police and Prisons pages that are gone, and
+     * stop on the first. A section that stops says so and the run goes on; it counts as a failure, so the run cannot end "all OK" before H-C.
+     */
+    static void guarded(String what, Section section) {
+        try {
+            section.run();
+        } catch (Throwable t) {
+            fails++;
+            out.println("UX20 H-C rewrites this: section " + what + " stopped: " + t);
+        }
     }
 
     /** The playtest's young town in a window of its own: each part of the check has its fixtures on a city no other part has moved. */
@@ -352,10 +374,13 @@ public class PanelPagesCheck {
         check(what + ": every build button says \"" + PanelBench.buildFor() + "\"", other.isEmpty(), other.toString());
     }
 
-    /* ===== 5. Services > Health ===== */
+    /* ===== 5. Services > Health (UX20: mockups 4 and 5; Health has no Books tab, its sheet is the overview's last line) ===== */
 
     static final String OVERVIEW = "services-health-overview", GENERAL = "services-health-general-care",
-            CHILDCARE = "services-health-childcare", DEATH = "services-health-death-care", BOOKS = "services-health-books";
+            CHILDCARE = "services-health-childcare", SENIOR = "services-health-senior-care", DEATH = "services-health-death-care";
+
+    /** Health's pages: the walk's name and the page the system's own strip names. */
+    static final String[][] HEALTH_PAGES = {{OVERVIEW, "Overview"}, {GENERAL, "General care"}, {CHILDCARE, "Childcare"}, {SENIOR, "Senior care"}, {DEATH, "Death care"}};
 
     static List<CityNeeds.Need> needs() throws Exception {
         return FollowBench.fx(() -> CityNeeds.measure(g, CityNeeds.PLAIN));
@@ -402,22 +427,114 @@ public class PanelPagesCheck {
         careMonth(hc, hc.getPayroll(), hc.getUpkeep(), new double[CareType.values().length], null, 0);
     }
 
+    /** Money as Services writes it in a head or a line: thousands of the model's, in dollars. */
+    static String dollars(double thousands) { return Money.tightMoney(Money.toDollars(thousands)); }
+
+    /** A flow as Services writes it ("under 1", "3"). */
+    static String flow(double v) { return ham.citybuildersim.ui.Pieces.flowText(v); }
+
+    /** The ground as Services words it (Healthcare.plotsRemaining(), getBurials(), monthsOfPlotsLeft()): a figure for the head's BURIAL GROUND and Death care's big figure. */
+    static String groundFigure() {
+        Healthcare hc = g.getHealthcare();
+        double plots = g.getBuildingManager().getCareCapacity(CareType.BURIAL);
+        double months = hc.monthsOfPlotsLeft(plots);
+        if (plots <= 0) return "no ground";
+        if (Healthcare.plotsRemaining(plots, hc.getPlotsUsed()) < .5) return "full";
+        if (!(hc.getBurials() > 0) || months > 1e9) return "not in use";
+        return months >= 1200 ? "100+ years" : String.format("%,.0f mo", months);
+    }
+
+    /** A system's pages, each opened by its screen's own door, in both windows, in the panel and Wide: each is the page the strip names and every word of it fits (MoneyPagesCheck's fits). */
+    static void pagesFit(String area, String[][] pages) throws Exception {
+        for (double[] w : WINDOWS) {
+            b.frame.size(w[0], w[1]);
+            String at = String.format("%.0f x %.0f", w[0], w[1]);
+            for (String[] p : pages) {
+                b.open(p[0]);
+                String[] now = b.servicesAt();
+                check(area + " > " + p[1] + ": the screen's own door opens it, in the panel at " + at, now[1].equals(area) && now[2].equals(p[1]) && b.inPanel(), java.util.Arrays.toString(now));
+                held(area + " > " + p[1] + " in the panel at " + at);
+                b.wide();
+                held(area + " > " + p[1] + " wide at " + at);
+                b.frame.key(KeyCode.ESCAPE);
+            }
+        }
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+    }
+
+    /** A system's books sheet by its own door: its overview's last line, "The books, wide", pressed; the sheet opens wide. */
+    static void booksOf(String overview) throws Exception {
+        b.open(overview);
+        b.pressStarting("The books, wide");
+    }
+
     static void health() throws Exception {
         out.println("--- 5. Services > Health ---");
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         Healthcare hc = g.getHealthcare();
         CausesOfDeath causes = g.getCausesOfDeath();
+        Sickness sick = g.getSickness();
         int cares = CareType.values().length;
         double[] none = new double[cares], able = new double[cares];
         java.util.Arrays.fill(able, 1);
         String bad = Palette.BAD, warn = Palette.WARN;
 
-        // The figures row holds the served share of the least served care, before the page's sections.
+        // Every page is opened by its own door and fits, in both windows, in the panel and Wide.
+        pagesFit("Health", HEALTH_PAGES);
+
+        // Each page's head says the model's own figures, each by its getter.
         b.open(OVERVIEW);
-        CityNeeds.Need least = CityNeeds.least(needs(), n -> n.kind() == CityNeeds.Kind.CARE);
-        String served = least.met().figure();
-        check("overview: the figures row holds the served share of the least served care (" + served + ")",
-                b.figureWords().contains("LEAST SERVED") && b.figureWords().contains(served), b.figureWords().toString());
+        List<String> words = b.words();
+        check("overview: the head's OFF SICK is the sick rate (Health.getSickRate())", String.format("%.1f%%", g.getHealth().getSickRate() * 100).equals(after(words, "OFF SICK")), String.valueOf(after(words, "OFF SICK")));
+        check("overview: the head's BURIAL GROUND is the ground in months (Healthcare.monthsOfPlotsLeft(), " + groundFigure() + ")", groundFigure().equals(after(words, "BURIAL GROUND")), String.valueOf(after(words, "BURIAL GROUND")));
+        check("overview: the head's THE BILL is the net the books say, in the sign they say it (Healthcare.getNetCost(), " + dollars(-hc.getNetCost()) + ")",
+                dollars(-hc.getNetCost()).equals(after(words, "THE BILL")), String.valueOf(after(words, "THE BILL")));
+        check("overview: the head's BACK IN FEES is the share of the cost fees cover (Healthcare.getCostRecovery(), " + PanelBench.pct(hc.getCostRecovery()) + ") and its note the fees (Healthcare.getFees(), " + dollars(hc.getFees()) + ")",
+                PanelBench.pct(hc.getCostRecovery()).equals(after(words, "BACK IN FEES")) && words.indexOf("BACK IN FEES") >= 0 && dollars(hc.getFees()).equals(words.get(words.indexOf("BACK IN FEES") + 2)), String.valueOf(after(words, "BACK IN FEES")));
+        for (CareType care : new CareType[] {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
+            boolean shortOf = !CityNeeds.least(needs(), n -> n.kind() == CityNeeds.Kind.CARE && n.care() == care).met().enough();
+            String who = care == CareType.CHILDCARE ? "of the children who need childcare get it" : care == CareType.SENIOR ? "of the seniors who need care get it" : "of the people who need a doctor get one";
+            check("overview: " + care.getLabel() + " is an alarm with its Build exactly while the model says it is short (CityNeeds' served verdict, " + (shortOf ? "short" : "enough") + ")", b.says(who) == shortOf, words.toString());
+        }
+        // The bill's line says the books' own wages and buildings: a month of care with a payroll and an upkeep that differ, and no fee back.
+        careMonth(hc, 7, 3, none, null, 0);
+        b.open(OVERVIEW);
+        words = b.words();
+        check("fixture: the month's wages and buildings differ and no fee came back", hc.getPayroll() > 0 && hc.getUpkeep() > 0 && hc.getPayroll() != hc.getUpkeep() && hc.getFees() <= 0,
+                hc.getPayroll() + " " + hc.getUpkeep() + " " + hc.getFees());
+        check("overview: the bill is the last line, its wages, buildings and fees the books' (Healthcare.getPayroll(), getUpkeep(), getFees()), and \"The books, wide\" is its door",
+                b.says(dollars(hc.getPayroll()) + " wages, " + dollars(hc.getUpkeep()) + " buildings, " + dollars(hc.getFees()) + " back in fees (" + PanelBench.pct(hc.getCostRecovery()) + ")")
+                && b.downPage("The books, wide") > b.downPage("WHAT PEOPLE DIE OF") && b.downPage("The books, wide") > b.downPage("THE FOUR KINDS OF CARE"), words.toString());
+        b.open(GENERAL);
+        words = b.words();
+        String generalRing = CityNeeds.least(needs(), n -> n.kind() == CityNeeds.Kind.CARE && n.care() == CareType.GENERAL).met().figure();
+        check("general care: the head's ring is the served share the model gives (" + generalRing + ") and its companions are Sickness' own: SICK peopleSick(), GOT BETTER getLastRecovery(), ILL TWO MONTHS peoplePastTwoMonths(), DIED OF IT getLastDeaths()",
+                generalRing.equals(after(words, "GENERAL CARE")) && Money.people(sick.peopleSick(g.getCohorts())).equals(after(words, "SICK"))
+                && PanelBench.pct(sick.getLastRecovery()).equals(after(words, "GOT BETTER")) && Money.people(sick.peoplePastTwoMonths(g.getCohorts())).equals(after(words, "ILL TWO MONTHS"))
+                && flow(sick.getLastDeaths()).equals(after(words, "DIED OF IT")), words.toString());
+        check("general care: its fee is the model's (Healthcare.feeNow(GENERAL), " + Money.cash(hc.feeNow(CareType.GENERAL)) + " a visit), under a fold", b.says("fees · " + Money.cash(hc.feeNow(CareType.GENERAL)) + " a visit"), words.toString());
+        double childCover = hc.getCoverage(CareType.CHILDCARE), seniorCover = hc.getCoverage(CareType.SENIOR);
+        b.open(CHILDCARE);
+        words = b.words();
+        check("childcare: the head's companions are the model's: INFANT DEATHS Healthcare.mortalityFactor(BABY), BIRTHS Healthcare.birthFactor(), A PLACE'S FEE Healthcare.feeNow(CHILDCARE)",
+                PanelBench.times(Healthcare.mortalityFactor(AgeBand.BABY, childCover, .5, 0)).equals(after(words, "INFANT DEATHS"))
+                && PanelBench.times(Healthcare.birthFactor(childCover)).equals(after(words, "BIRTHS")) && Money.cash(hc.feeNow(CareType.CHILDCARE)).equals(after(words, "A PLACE'S FEE")), words.toString());
+        b.open(SENIOR);
+        words = b.words();
+        check("senior care: the head's companions are the model's: SENIOR DEATHS Healthcare.mortalityFactor(SENIOR), HOMES' DRAW Migration.seniorCarePull()",
+                PanelBench.times(Healthcare.mortalityFactor(AgeBand.SENIOR, 0, .5, seniorCover)).equals(after(words, "SENIOR DEATHS"))
+                && String.format("%+.1f%%", (Migration.seniorCarePull(seniorCover) - 1) * 100).equals(after(words, "HOMES' DRAW")), words.toString());
+        b.open(DEATH);
+        words = b.words();
+        check("death care: the head's big figure is the ground (" + groundFigure() + "), its companions Healthcare.getCremationUtilisation() and getFuneralFees()",
+                groundFigure().equals(after(words, "DEATH CARE")) && PanelBench.pct(hc.getCremationUtilisation()).equals(after(words, "CREMATORIA"))
+                && dollars(hc.getFuneralFees()).equals(after(words, "FUNERAL FEES")), words.toString());
+
+        // The head's LEAST SERVED companion holds the served share of the least served care, before the page's sections.
+        b.open(OVERVIEW);
+        String served = CityNeeds.least(needs(), n -> n.kind() == CityNeeds.Kind.CARE).met().figure();
+        check("overview: the head's LEAST SERVED companion holds the served share of the least served care (" + served + ", CityNeeds.least(): the verdict's figure)",
+                served.equals(after(b.words(), "LEAST SERVED")), String.valueOf(after(b.words(), "LEAST SERVED")));
         check("...and it is first on the page, above the sick rate's bar", b.downPage("LEAST SERVED") >= 0
                 && b.downPage("LEAST SERVED") < b.downPage("WHERE THE SICK RATE COMES FROM"));
         for (CareType care : new CareType[] {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
@@ -425,7 +542,7 @@ public class PanelPagesCheck {
             check("overview: " + care.getLabel() + "'s card says what the model serves (" + ring + ")", b.words().contains(ring));
         }
 
-        // A care at 1% is the page's figure: in the figures row in its tone, and again in the page's first card.
+        // A care at 1% is the page's figure: the head's big figure in its tone, and the Health tab's worst figure.
         double need = CareType.CHILDCARE.populationServed(g.getCohorts());
         double[] offered = none.clone(), pays = able.clone();
         offered[CareType.CHILDCARE.ordinal()] = need;
@@ -436,15 +553,16 @@ public class PanelPagesCheck {
         check("fixture: childcare's fee turns nearly everybody away, and it is the least served, in the bad tone",
                 thin.care() == CareType.CHILDCARE && thin.met().share() < .05 && thin.met().level() == 2, thin.toString());
         b.open(CHILDCARE);
-        String style = b.figureStyle(one);
-        check("childcare: its " + one + " is in the figures row, in the bad tone", b.figureWords().contains(one) && style != null && style.contains(bad), String.valueOf(style));
-        check("...and the page's first card says it again", java.util.Collections.frequency(b.words(), one) >= 2, b.words().toString());
+        List<String> styles = b.stylesOf(one);
+        check("childcare: its " + one + " is the head's big figure, in the bad tone", one.equals(after(b.words(), "CHILDCARE")) && !styles.isEmpty() && styles.get(0).contains(bad), styles.toString());
+        check("...and the Health tab says it again, as the worst figure (\"" + one + " · short\")", b.words().stream().anyMatch(w -> w.startsWith(one) && w.endsWith("short")), b.words().toString());
         check("...and no page line says there are enough places while the ring is short", !b.says("enough places for everyone"));
         String turned = Money.people(hc.getPricedOut(CareType.CHILDCARE)) + " of them priced out";
-        check("...and the funnel's short line says how many the fee turned away (" + turned + "), not that many places", saying(turned) == 1
-                && b.words().stream().noneMatch(w -> w.startsWith("short by ") && w.endsWith(" places")), b.words().toString());
+        check("...and the funnel's short line says how many the fee turned away (" + turned + ", Healthcare.getPricedOut(CHILDCARE))", saying(turned) == 1, b.words().toString());
+        check("...and the chip says the places it is short of, with the page's Build", b.words().stream().anyMatch(w -> w.startsWith("short by ") && w.endsWith(" places"))
+                && java.util.Collections.frequency(b.buildButtons(), PanelBench.buildFor()) >= 1, b.buildButtons().toString());
         b.open(OVERVIEW);
-        check("overview: the thinnest care is in the figures row in the bad tone too", b.figureStyle(one) != null && b.figureStyle(one).contains(bad));
+        check("overview: the thinnest care is the head's LEAST SERVED companion, in the bad tone too", one.equals(after(b.words(), "LEAST SERVED")) && b.styleOf(one) != null && b.styleOf(one).contains(bad));
 
         // The causes of death: exactly the causes that belong to the era, in the table (wide) and its line (panel).
         int month = g.getMonth();
@@ -473,16 +591,30 @@ public class PanelPagesCheck {
         check("wide: the table lists it now", b.words().contains(CausesOfDeath.Cause.INFLUENZA.label()));
         b.frame.key(KeyCode.ESCAPE);
 
-        // The books: the chart, then the statement's lines with no click.
-        b.open(BOOKS);
-        for (String line : List.of("Treatment fees", "Funeral fees", "Fees collected", "Wages", "Buildings", "Gross cost", "Fees back", "Net cost to the city")) {
-            check("books: the statement says \"" + line + "\" with no click", b.words().contains(line));
+        // The books: today's sheet, kept as it was, opened wide by the overview's last line (Health has no Books tab), the chart then the statement's lines.
+        booksOf(OVERVIEW);
+        String[] sheet = b.servicesAt();
+        check("books: \"The books, wide\" opens Health's Books sheet, and wide", sheet[1].equals("Health") && sheet[2].equals("Books") && !b.inPanel(), java.util.Arrays.toString(sheet));
+        for (String line : List.of("What care charges for", "Treatment fees", "Funeral fees", "Fees collected", "What it costs", "Wages", "Buildings", "Gross cost", "Fees back", "Net cost to the city",
+                "Which kind of care the money goes on")) {
+            check("books wide: the statement says \"" + line + "\" with no click", b.words().stream().anyMatch(w -> w.equalsIgnoreCase(line)));
         }
+        check("books wide: Treatment fees, Funeral fees and Fees collected are the model's (Healthcare.getTreatmentFees(), getFuneralFees(), getFees())",
+                b.words().contains(dollars(hc.getTreatmentFees())) && b.words().contains(dollars(hc.getFuneralFees())) && b.words().contains(dollars(hc.getFees())), b.words().toString());
         check("...the chart is above the statement, and nothing hides behind \"details\"", b.pictures() > 0 && b.downPage("it costs") < b.downPage("Wages")
                 && !b.says("details"));
-        b.wide();
         check("books wide: the statement's lines are there too", b.words().contains("Gross cost") && b.words().contains("Net cost to the city") && !b.says("details"));
-        b.frame.key(KeyCode.ESCAPE);
+        held("books wide (Health)");
+        b.frame.size(WINDOWS[1][0], WINDOWS[1][1]);
+        held("books wide (Health) at " + WINDOWS[1][0] + " x " + WINDOWS[1][1]);
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+        // ...and the old doors, a page named Books and the strip's, open the same sheet.
+        b.open(OVERVIEW);
+        b.openServices("Health", "Books");
+        check("the old door Health > Books lands on the Books sheet", b.servicesAt()[1].equals("Health") && b.servicesAt()[2].equals("Books") && b.says("Gross cost"), java.util.Arrays.toString(b.servicesAt()));
+        b.open(OVERVIEW);
+        check("Health's strip has no Books tab: its pages are the five", b.pages("services").stream().filter(p -> p.startsWith("services-health-")).count() == HEALTH_PAGES.length
+                && b.pages("services").stream().noneMatch(p -> p.equals("services-health-books")));
 
         // A full cemetery: every plot taken, then a quiet month with nobody buried, so no months of ground are counted.
         double plots = g.getBuildingManager().getCareCapacity(CareType.BURIAL);
@@ -498,27 +630,47 @@ public class PanelPagesCheck {
         check("the card: its ring is the dead dealt with, whole, says full in the warning tone, and the words say every plot is taken", b.groundFull() && deathRingFull(card)
                 && card.tone().equals(warn) && card.buys().equals("full") && card.buysWords().contains(PanelBench.groundFullWords()), card.toString());
         b.open(OVERVIEW);
-        check("overview: the death care card says full in its ring, its words and the figures row, not the dead dealt with", java.util.Collections.frequency(b.words(), "full") >= 3 && b.says(PanelBench.groundFullWords()), String.valueOf(java.util.Collections.frequency(b.words(), "full")));
-        check("...and the figures row's GROUND LEFT is full, in the warning tone", b.figureWords().contains("full") && b.figureStyle("full") != null && b.figureStyle("full").contains(warn));
+        check("overview: the death care card, the ground alarm and the head's BURIAL GROUND say full, not the dead dealt with", java.util.Collections.frequency(b.words(), "full") >= 3 && b.says(PanelBench.groundFullWords()), String.valueOf(java.util.Collections.frequency(b.words(), "full")));
+        check("...and the head's BURIAL GROUND is full, in the warning tone", "full".equals(after(b.words(), "BURIAL GROUND")) && b.styleOf("full") != null && b.styleOf("full").contains(warn));
         b.open(DEATH);
-        check("death care: the ring, the figure and the notice say the ground is full", java.util.Collections.frequency(b.words(), "full") >= 3 && b.says(PanelBench.groundFullWords())
-                && b.says("the ground is full") && b.figureStyle("full") != null && b.figureStyle("full").contains(warn));
+        check("death care: the head's figure and the notice say the ground is full", java.util.Collections.frequency(b.words(), "full") >= 1 && saysAny("every burial plot is taken")
+                && b.says("the ground is full") && "full".equals(after(b.words(), "DEATH CARE")) && b.styleOf("full") != null && b.styleOf("full").contains(warn), b.words().toString());
         b.wide();
         check("death care wide: the ground's figure and notice say it too", b.words().contains("full") && b.says("the ground is full"));
         b.frame.key(KeyCode.ESCAPE);
 
-        // ...and the ovens near full under it: both words, the ground's and the ovens', on every page that has the notices.
+        // ...and the ovens near full under it: both words, the ground's and the ovens', on every Health page that has the notices.
         ovens(hc, Healthcare.STRAINED);
         check("fixture: the ground is full and the ovens take all of the dead at " + Math.round(hc.getCremationUtilisation() * 100) + "%", b.groundFull() && hc.isStrained() && hc.getDeathCareRatio() == 1);
-        for (String page : List.of(OVERVIEW, DEATH, "people")) {
+        for (String page : List.of(OVERVIEW, DEATH)) {
             b.open(page);
             for (boolean wide : new boolean[] {false, true}) {
                 if (wide) b.wide();
+                // The overview's one ground alarm says both facts in its own words (every plot taken, the crematoria's use); Death care keeps its two notices.
                 check(page + (wide ? " wide" : "") + ": a full ground with the ovens at 90% says both, the ground is full and death care is filling up",
-                        saysAny("the ground is full") && saysAny("death care is filling up"), b.words().toString());
+                        page.equals(OVERVIEW) ? saysAny("every burial plot is taken") && saysAny("the crematoria at " + PanelBench.pct(hc.getCremationUtilisation()).toLowerCase())
+                        : saysAny("the ground is full") && saysAny("death care is filling up"), b.words().toString());
                 held(page + (wide ? " wide" : "") + " with a full ground and the ovens near full");
                 if (wide) b.frame.key(KeyCode.ESCAPE);
             }
+        }
+        // People says it by its worst three alarms and its one care line (UX20: People's alarms are the three worst, and the care line says "death full").
+        for (boolean wide : new boolean[] {false, true}) {
+            b.open("people");
+            if (wide) b.wide();
+            List<PanelBench.AlarmFacts> al = b.alarms();
+            int groundAt = -1, fillingAt = -1;
+            for (int i = 0; i < al.size(); i++) {
+                if (al.get(i).kind().equals("ground")) groundAt = i;
+                if (al.get(i).kind().equals("filling")) fillingAt = i;
+            }
+            String form = "people" + (wide ? " wide" : "");
+            check(form + ": a full ground with the ovens at 90%: the care line says death full, and each of the ground's and the ovens' alarms is drawn exactly while it is among the worst three (the ground is " + (groundAt + 1) + ", filling up " + (fillingAt + 1) + " of " + al.size() + ")",
+                    groundAt >= 0 && fillingAt >= 0 && b.says("death " + b.careRings().get(3)[1]) && b.careRings().get(3)[1].equals("full")
+                    && b.says(al.get(groundAt).line()) == (groundAt < 3) && b.says(al.get(fillingAt).line()) == (fillingAt < 3)
+                    && al.get(groundAt).line().contains("the ground is full") && al.get(fillingAt).figure().equals(PanelBench.pct(hc.getCremationUtilisation())), al.toString());
+            held(form + " with a full ground and the ovens near full");
+            if (wide) b.frame.key(KeyCode.ESCAPE);
         }
         // ...and past full: somebody lies unburied, and the same ground is red.
         ovens(hc, 2);
@@ -526,12 +678,15 @@ public class PanelPagesCheck {
         card = b.deathCard();
         check("...the ground's colour is red while not all of the dead are dealt with, and so is the card's ring, the share dealt with", b.groundFullTone().equals(bad) && card.tone().equals(bad)
                 && Math.abs(card.arc() - hc.getDeathCareRatio()) < 1e-9 && !card.ring().equals("full") && card.warns(), card.toString());
+        b.open(OVERVIEW);
+        check("overview: somebody lies unburied, so the head's UNBURIED is the model's count (Healthcare.getUnburied(), " + Money.people(hc.getUnburied()) + ") in the bad tone, and no BURIAL GROUND companion",
+                Money.people(hc.getUnburied()).equals(after(b.words(), "UNBURIED")) && b.styleOf(Money.people(hc.getUnburied())) != null && b.styleOf(Money.people(hc.getUnburied())).contains(bad)
+                && !b.words().contains("BURIAL GROUND"), b.words().toString());
         quietGround(hc);
 
         // Nothing spent and nothing back: one line, no chart.
         careMonth(hc, 0, 0, none, null, 0);
         check("fixture: Health spends nothing and takes nothing", hc.getGrossCost() <= 0 && hc.getFees() <= 0);
-        b.open(BOOKS);
         // ...said as it is: that no care building stands while none does, and that the month cost nothing once one does.
         for (boolean built : new boolean[] {false, true}) {
             if (built) {
@@ -542,20 +697,82 @@ public class PanelPagesCheck {
             }
             check("fixture: " + (built ? "a care building stands" : "no care building stands") + " and nothing is spent", standing(t -> t.getCare() != CareType.NONE) == built && hc.getGrossCost() <= 0);
             String line = built ? PanelBench.nothingSpent() : PanelBench.noCareBooks(), other = built ? PanelBench.noCareBooks() : PanelBench.nothingSpent();
-            b.open(BOOKS);
+            b.open(OVERVIEW);
+            check("overview: the bill is ONE line (\"" + line + "\"), and no other", java.util.Collections.frequency(b.words(), line) == 1 && !b.says(other), b.words().toString());
+            booksOf(OVERVIEW);
             check("books: nothing spent is ONE line (\"" + line + "\"), and no picture", java.util.Collections.frequency(b.words(), line) == 1 && !b.says(other)
-                    && b.pictures() == 0 && !b.says("Gross cost") && !b.says("it costs"), b.words().toString());
-            b.wide();
-            check("books wide: the same one line, and no chart of costs", java.util.Collections.frequency(b.words(), line) == 1 && !b.says("it costs"));
+                    && b.picturesBelow("Overview") == 0 && !b.says("Gross cost") && !b.says("it costs"), String.valueOf(b.picturesBelow("Overview")));
+            check("books wide: the same one line, and no chart of costs", java.util.Collections.frequency(b.words(), line) == 1 && !b.says("it costs") && !b.inPanel());
             b.frame.key(KeyCode.ESCAPE);
         }
     }
 
-    /* ===== 6. Services > Education ===== */
+    /* ===== 6. Services > Education (UX20: mockup 6; Education has no Books tab, its sheet is the overview's last line) ===== */
 
-    static final String E_OVERVIEW = "services-education-overview", E_LADDER = "services-education-basic-ladder",
-            E_COLLEGE = "services-education-college", E_UNIVERSITY = "services-education-university",
-            E_PROFESSIONS = "services-education-professions", E_BOOKS = "services-education-books";
+    static final String E_OVERVIEW = "services-education-overview", E_SCHOOLS = "services-education-schools", E_AFTER = "services-education-after-school";
+
+    /** Education's pages: the walk's name and the page the system's own strip names. */
+    static final String[][] EDUCATION_PAGES = {{E_OVERVIEW, "Overview"}, {E_SCHOOLS, "Schools"}, {E_AFTER, "After school"}};
+
+    /** The words of a stage's step on the ladder from its name: who it teaches, out of how many, its seat's price, what that is, who pays it (seven words with the name). */
+    static List<String> stepOf(List<String> words, EducationType stage) {
+        int i = words.indexOf(stage.getLabel());
+        return i < 0 ? List.of() : words.subList(i, Math.min(words.size(), i + 7));
+    }
+
+    /** A school of the adult courses the city has none of (no seat, nobody in class), and whether somebody would come to one built today. */
+    static List<EducationType> unbuiltCourses(boolean wouldCome) {
+        List<EducationType> out = new ArrayList<>();
+        for (EducationType t : EducationType.values()) {
+            if (!t.isAdult() || g.getBuildingManager().getBuiltEducationPlaces()[t.ordinal()] > 0 || g.getEducation().getEnrolled(t) > 0) continue;
+            if ((CityNeeds.wouldCome(g, t) >= .5) == wouldCome) out.add(t);
+        }
+        return out;
+    }
+
+    /** The adult courses the city has built (a seat, or somebody in class). */
+    static int coursesBuilt() {
+        int n = 0;
+        for (EducationType t : EducationType.values()) {
+            if (t.isAdult() && (g.getBuildingManager().getBuiltEducationPlaces()[t.ordinal()] > 0 || g.getEducation().getEnrolled(t) > 0)) n++;
+        }
+        return n;
+    }
+
+    /** The posts a step of the qualification ladder says, the figure People > Work shows: the band's open posts, a licence's own posts. */
+    static double peopleWorkPosts(SchoolingLadder.Row row) throws Exception {
+        return row.qualification().isProfessional() ? g.getPopulationManager().getJobs()[row.job().ordinal()] : b.peopleWorkOpen(WageBand.of(row.job()));
+    }
+
+    /** After school's lines, one to a step of the ladder, in the ladder's order ("pays $190 · 60 months · fees ... · 117 posts · 125 holders"). */
+    static List<String> stepLines() throws Exception {
+        return b.words().stream().filter(w -> w.startsWith("pays ")).toList();
+    }
+
+    /** The month's books put as the model's own restore takes them: payroll, upkeep, what the city forgave and the tuition collected, in thousands; the pipeline left as it stands. */
+    static void books(Education ed, double payroll, double upkeep, double forgave, double tuition) throws Exception {
+        double[] state = ed.getState().clone();
+        int at = 1 + ed.getEverGraduated().length;
+        for (EducationType t : EducationType.values()) at += ed.cohortsInFlight(t).length;
+        state[at] = payroll;
+        state[at + 1] = upkeep;
+        state[at + 2] = forgave;
+        state[at + 3] = tuition;
+        FollowBench.fx(() -> { ed.restore(state); return null; });
+        b.frame.redraw();
+    }
+
+    /** The words from the first that reads exactly this up to the first that reads exactly that, in the page's own order (the legend of a bar stands under its figure). */
+    static List<String> inOrder(List<String> words, String from, String to) {
+        int a = words.indexOf(from), z = words.indexOf(to);
+        return a < 0 || z < a ? List.of() : words.subList(a, z);
+    }
+
+    /** The word the net of the schools gets by its sign. */
+    static String netWord(double net) {
+        double d = Money.toDollars(net);
+        return d >= 1 ? "net cost" : d <= -1 ? "net surplus" : "net nothing";
+    }
 
     /** Every school of this kind (any, with null) the city can build, from the model's own list of buildings. */
     static List<BuildingsTemplate> schools(EducationType only) {
@@ -614,9 +831,75 @@ public class PanelPagesCheck {
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         BuildingManager bm = g.getBuildingManager();
         Education ed = g.getEducation();
+        PopulationManager pm = g.getPopulationManager();
         String build = PanelBench.buildFor(), bad = Palette.BAD;
         EducationType[] stages = {EducationType.ELEMENTARY, EducationType.MIDDLE, EducationType.HIGH};
         EducationType[] pros = {EducationType.MEDICAL, EducationType.LAW, EducationType.BUSINESS, EducationType.ENGINEERING};
+
+        // Every page is opened by its own door and fits, in both windows, in the panel and Wide; the old pages' doors open their new homes.
+        pagesFit("Education", EDUCATION_PAGES);
+        for (String[] door : new String[][] {{"Basic ladder", "Schools"}, {"College", "After school"}, {"University", "After school"}, {"Professions", "After school"}}) {
+            b.openServices("Education", door[0]);
+            check("the old door Education > " + door[0] + " lands on " + door[1], b.servicesAt()[1].equals("Education") && b.servicesAt()[2].equals(door[1]), java.util.Arrays.toString(b.servicesAt()));
+        }
+        b.openServices("Education", "Books");
+        check("the old door Education > Books lands on the Books sheet", b.servicesAt()[1].equals("Education") && b.servicesAt()[2].equals("Books") && b.says("Gross cost"), java.util.Arrays.toString(b.servicesAt()));
+        b.open(E_OVERVIEW);
+        check("Education's strip is its three pages: no Books tab and none of Basic ladder, College, University or Professions", b.pages("services").stream().filter(p -> p.startsWith("services-education-")).toList()
+                .equals(List.of(E_OVERVIEW, E_SCHOOLS, E_AFTER)), b.pages("services").toString());
+        b.open(E_AFTER);
+        check("Policy > Wages has no \"The ladder\" page, and After school has the ladder", !PanelBench.policyWagePages().contains("The ladder") && b.says("THE LADDER OF QUALIFICATIONS"), PanelBench.policyWagePages().toString());
+
+        // The overview's head and the ladder's steps say the model's own figures; each step is priced as its own seat.
+        b.open(E_OVERVIEW);
+        List<String> words = b.words();
+        double diplomas = ed.getNewDiplomas();
+        check("overview: the head's big figure is the basic ladder served (Education.basicCoverage(), " + CityNeeds.servedPct(ed.basicCoverage()) + ")",
+                CityNeeds.servedPct(ed.basicCoverage()).equals(after(words, "THE BASIC LADDER")), String.valueOf(after(words, "THE BASIC LADDER")));
+        check("overview: the head's companions are the model's: DIPLOMAS Education.getNewDiplomas(), ADULTS IN CLASS getStudying(), NEW LICENCES getLicences(), TUITION IN getFees()",
+                (Double.isFinite(diplomas) ? flow(diplomas) : "—").equals(after(words, "DIPLOMAS"))
+                && Money.people(java.util.Arrays.stream(ed.getStudying()).sum()).equals(after(words, "ADULTS IN CLASS"))
+                && (Double.isFinite(diplomas) ? flow(java.util.Arrays.stream(ed.getLicences()).sum()) : "—").equals(after(words, "NEW LICENCES"))
+                && ((ed.getFees() > 0 ? "+" : "") + dollars(ed.getFees())).equals(after(words, "TUITION IN")), words.toString());
+        check("fixture: the three stages have prices of their own, and the dial is neither all nor nothing", ed.feeFor(EducationType.HIGH) != ed.feeFor(EducationType.ELEMENTARY)
+                && ed.getTuitionSubsidy() > 0 && ed.getTuitionSubsidy() < 1, ed.feeFor(EducationType.HIGH) + " " + ed.feeFor(EducationType.ELEMENTARY));
+        for (EducationType stage : stages) {
+            List<String> step = stepOf(words, stage);
+            check("overview: " + stage.getLabel() + "'s step has its own seat's price (Education.feeFor(" + stage + "), " + Money.cash(ed.feeFor(stage)) + "), the household's share (outOfPocket(), "
+                    + Money.cash(ed.outOfPocket(stage)) + ") and the city's, the subsidy's dial (getTuitionSubsidy(), " + PanelBench.pct(ed.getTuitionSubsidy()) + ")",
+                    step.size() == 7 && step.get(3).equals(Money.cash(ed.feeFor(stage))) && step.get(5).equals("the household pays " + Money.cash(ed.outOfPocket(stage)))
+                    && step.get(6).equals("the city pays " + PanelBench.pct(ed.getTuitionSubsidy())), step.toString());
+            check("overview: " + stage.getLabel() + "'s seat split is the dial's: the household's share and the city's make the price (Education.outOfPocket() = feeFor() x (1 - getTuitionSubsidy()))",
+                    Math.abs(ed.outOfPocket(stage) - ed.feeFor(stage) * (1 - ed.getTuitionSubsidy())) < 1e-9);
+        }
+        check("overview: the high school's price is not every step's (each step is its own seat)", !stepOf(words, EducationType.ELEMENTARY).get(3).equals(stepOf(words, EducationType.HIGH).get(3)), words.toString());
+        double dial = ed.getTuitionSubsidy();
+        FollowBench.fx(() -> { ed.setTuitionSubsidy(.25); return null; });
+        b.frame.redraw();
+        List<String> moved = b.words();
+        check("fixture: the subsidy is moved to a quarter, and every step says the city pays it and the household the rest",
+                stages.length == java.util.Arrays.stream(stages).filter(s -> stepOf(moved, s).size() == 7 && stepOf(moved, s).get(6).equals("the city pays " + PanelBench.pct(.25))
+                        && stepOf(moved, s).get(5).equals("the household pays " + Money.cash(ed.outOfPocket(s)))).count(), moved.toString());
+        FollowBench.fx(() -> { ed.setTuitionSubsidy(dial); return null; });
+        b.frame.redraw();
+        b.open(E_AFTER);
+        words = b.words();
+        int builtNow = coursesBuilt(), adults = (int) java.util.Arrays.stream(EducationType.values()).filter(EducationType::isAdult).count();
+        check("after school: the head's big figure counts the schools above the ladder that stand (" + builtNow + " of " + adults + ")", (builtNow == 0 ? "none" : String.valueOf(builtNow)).equals(after(words, "AFTER SCHOOL")), String.valueOf(after(words, "AFTER SCHOOL")));
+        check("after school: the head's companions are the model's: DIPLOMA-HOLDERS Education.eligibleFor(COLLEGE), SEAT SUBSIDY getTuitionSubsidy()",
+                Money.people(ed.eligibleFor(EducationType.COLLEGE, pm)).equals(after(words, "DIPLOMA-HOLDERS")) && PanelBench.pct(ed.getTuitionSubsidy()).equals(after(words, "SEAT SUBSIDY")), words.toString());
+        SchoolingLadder.View view = ed.schoolingLadder(g.getLabourMarket(), AdultStage.YOUNG);
+        List<String> lines = stepLines();
+        check("fixture: After school has one line to each step of the ladder (" + view.rows().size() + ")", lines.size() == view.rows().size(), lines.toString());
+        for (int i = 0; i < view.rows().size() && i < lines.size(); i++) {
+            SchoolingLadder.Row row = view.rows().get(i);
+            double posts = peopleWorkPosts(row);
+            String said = Money.people(posts) + (Math.round(posts) == 1 ? " post" : " posts");
+            check("after school: " + row.label() + "'s posts are People > Work's (" + (row.qualification().isProfessional() ? "PopulationManager.getJobs(), the profession table's" : "PopulationManager.staffablePostsByBand(), the skill ladder's open")
+                    + ", " + said + "), its fees the model's (SchoolingLadder.Row.fees(), " + Money.money(row.fees()) + ")", lines.get(i).contains(" · " + said + " · ")
+                    && (row.months() == 0 || lines.get(i).contains("fees " + Money.money(row.fees()))), lines.get(i));
+        }
+        check("after school: no step says \"posts for graduates\" for what a school's graduates would fill", !b.says("posts for graduates"));
 
         // The founding schools alone (EDU2): every school the city built demolished by the model's own means, and a month for it to measure what is left.
         retire(null);
@@ -628,11 +911,16 @@ public class PanelPagesCheck {
         check("founding schools: no word says that no school stands, and each stage is a row with who it teaches",
                 !b.figureWords().contains(PanelBench.noSchool()) && !b.says("no school stands") && saying("taught ") == stages.length, b.words().toString());
         check("...and the bill's figure, tuition on schools that cost nothing, is never a share come back", ed.getFees() > 0 && !b.says("back in tuition"), b.figureWords().toString());
-        b.open(E_BOOKS);
+        check("...and the overview's money line says what those schools cost: nothing, the tuition billed and what the city forgave (Education.getFees(), getSubsidy())",
+                b.says("The founding schools cost nothing. Tuition billed ") && b.says("households paid " + dollars(ed.getFees()) + ", the city forgave " + dollars(ed.getSubsidy())), b.words().toString());
+        booksOf(E_OVERVIEW);
         check("founding schools: the books never say that no school stands, nor that a share of no cost came back, and say what those schools cost the city",
-                !b.says("school stands;") && !b.says("comes back in tuition") && b.says("the founding schools cost it nothing"), b.words().toString());
+                !b.says("school stands;") && !b.says("comes back in tuition") && b.says("the founding schools cost it nothing") && b.servicesAt()[2].equals("Books") && !b.inPanel(), b.words().toString());
+        check("...and the sheet's net is a surplus here, worded so (Education.getNetCost() < 0: tuition on schools that cost nothing)", ed.getNetCost() < 0 && b.words().contains("Net surplus to the city") && !b.words().contains("Net cost to the city"), b.words().toString());
+        b.open(E_OVERVIEW);
         b.wide();
-        check("...nor wide", !b.says("school stands;") && !b.says("comes back in tuition") && b.says("the founding schools cost it nothing"), b.words().toString());
+        b.pressStarting("The books, wide");
+        check("...nor from Wide's own overview", !b.says("school stands;") && !b.says("comes back in tuition") && b.says("the founding schools cost it nothing"), b.words().toString());
         b.frame.key(KeyCode.ESCAPE);
 
         // No school standing: a city with no founding school and nobody in class (the save from before both: Education.restore()'s short shape).
@@ -648,26 +936,31 @@ public class PanelPagesCheck {
                 && alertHolds(Alerts.Kind.SCHOOLS), "built " + java.util.Arrays.toString(bm.getBuiltEducationPlaces()));
         b.open(E_OVERVIEW);
         String served = CityNeeds.servedPct(ed.basicCoverage());
-        check("no school: the first figure's note says \"" + PanelBench.noSchool() + "\", the ladder in the bad tone",
-                b.figureWords().contains(PanelBench.noSchool()) && b.figureStyle(served) != null && b.figureStyle(served).contains(bad), b.figureWords().toString());
-        check("...and it is the first thing on the page, above the ladder's rows", b.downPage(PanelBench.noSchool()) >= 0 && b.downPage(PanelBench.noSchool()) < b.downPage("THE BASIC LADDER"));
+        check("no school: the head's big figure is the ladder served (" + served + "), in the bad tone, and its sentence says \"" + b.noLadder() + "\"",
+                served.equals(after(b.words(), "THE BASIC LADDER")) && b.styleOf(served) != null && b.styleOf(served).contains(bad) && b.says(b.noLadder()), b.words().toString());
+        check("...and it is the first thing on the page, above the ladder's group", b.downPage(b.noLadder()) >= 0 && b.downPage(b.noLadder()) < b.downPage("THE LADDER"));
         check("...and no stage of the ladder is a ring of 0%", !b.says("taught 0"), b.words().toString());
-        b.open(E_LADDER);
-        check("ladder: no school is one line, with no bar of a stage", saying(b.noLadder()) == 1 && b.pictures() == 0 && !b.says("to teach") && !b.says("seats ·"), b.words().toString());
+        b.open(E_SCHOOLS);
+        check("schools: no school is one line, with no bar of a stage", saying(b.noLadder()) == 1 && b.pictures() == 0 && !b.says("to teach") && !b.says("seats ·"), b.words().toString());
         b.wide();
-        check("ladder wide: the same one line, no empty track, and the first figure says no school stands", saying(b.noLadder()) == 1 && !b.says("to teach") && b.says(PanelBench.noSchool()));
+        check("schools wide: the same one line, no empty track, and the line says no school stands", saying(b.noLadder()) == 1 && !b.says("to teach") && saysAny(PanelBench.noSchool().toLowerCase()));
         b.frame.key(KeyCode.ESCAPE);
-        b.open(E_BOOKS);
-        check("books: no school and nothing spent is ONE line, and no picture", saying(PanelBench.noSchoolBooks()) == 1 && b.pictures() == 0
+        booksOf(E_OVERVIEW);
+        check("books: no school and nothing spent is ONE line, and no picture (below the sheet's tabs: the figures row above them draws its own)", saying(PanelBench.noSchoolBooks()) == 1 && b.picturesBelow("Overview") == 0
                 && !b.says("Gross cost") && !b.says("they cost"), b.words().toString());
-        b.wide();
-        check("books wide: the same one line, and no chart of costs", saying(PanelBench.noSchoolBooks()) == 1 && !b.says("they cost") && !b.says("Gross cost"));
+        check("books wide: the same one line, and no chart of costs", saying(PanelBench.noSchoolBooks()) == 1 && !b.says("they cost") && !b.says("Gross cost") && !b.inPanel());
         b.frame.key(KeyCode.ESCAPE);
+        b.open(E_OVERVIEW);
+        check("overview: the money line is that one line (\"" + PanelBench.noSchoolBooks() + "\")", saying(PanelBench.noSchoolBooks()) == 1, b.words().toString());
         // ...and the founding schools before a month has billed anybody at them: nothing spent and nothing billed is one line, and it is true of them.
         bm.setFoundingSchools(FoundingSchools.TODAY);
         b.frame.redraw();
-        check("books: the founding schools with nothing billed yet are ONE line that says what they cost, not that no school stands",
-                saying(PanelBench.foundingBooks()) == 1 && saying(PanelBench.noSchoolBooks()) == 0 && b.pictures() == 0, b.words().toString());
+        check("overview: the founding schools with nothing billed yet are ONE line that says what they cost, not that no school stands",
+                saying(PanelBench.foundingBooks()) == 1 && saying(PanelBench.noSchoolBooks()) == 0, b.words().toString());
+        booksOf(E_OVERVIEW);
+        check("books: the founding schools with nothing billed yet are ONE line that says what they cost, not that no school stands, and no picture (below the sheet's tabs: the figures row above them draws its own)",
+                saying(PanelBench.foundingBooks()) == 1 && saying(PanelBench.noSchoolBooks()) == 0 && b.picturesBelow("Overview") == 0, b.words().toString());
+        b.frame.key(KeyCode.ESCAPE);
         bm.setFoundingSchools(FoundingSchools.NONE);
 
         // The three stages built, so every stage is served; no school above them, and a college would be full where a university would not.
@@ -687,76 +980,115 @@ public class PanelPagesCheck {
         for (EducationType t : stages) {
             check("overview: " + t.getLabel() + "'s ring says what the model serves (" + served(t) + ")", b.words().contains(served(t)));
         }
-        int doors = 3, courses = 0;
-        for (EducationType t : EducationType.values()) if (t.isAdult() && CityNeeds.wouldCome(g, t) >= .5) courses++;
-        check("overview: a build button for each stage and each school somebody would come to (" + (doors + courses) + "), none where nobody would",
-                java.util.Collections.frequency(b.buildButtons(), build) == doors + courses && b.says("nobody would come"), b.buildButtons().toString());
-        b.open(E_LADDER);
-        check("ladder: every stage is served, so it does not say it is held up", !b.says("held up by"));
+        List<EducationType> wanted = unbuiltCourses(true), nobody = unbuiltCourses(false);
+        int rows = Math.min(PanelBench.wouldComeRows(), wanted.size());
+        check("overview: a build button for each school somebody would come to (" + rows + " of " + wanted.size() + ", the most the group draws is " + PanelBench.wouldComeRows() + "), none for a stage that is served and none where nobody would",
+                java.util.Collections.frequency(b.buildButtons(), build) == rows && wanted.contains(EducationType.COLLEGE), b.buildButtons().toString());
+        List<String> groupWords = b.words();
+        check("...and each school nobody would come to is in the group's one line, as \"nobody\"", nobody.stream().allMatch(t -> groupWords.stream().anyMatch(w -> w.contains(t.getLabel() + " nobody"))), groupWords.toString());
+        b.open(E_SCHOOLS);
+        check("schools: every stage is served, so it does not say it is held up", !b.says("held up by"));
         b.wide();
-        check("ladder wide: nor does the wide page", !b.says("held up by") && !b.says("the narrowest stage"));
-        check("ladder wide: ...and its table marks no stage, the narrowest neither (amber whatever it served, until UX17)", ladderTone(ed.basicBottleneck()).contains(Palette.TEXT_BODY),
+        check("schools wide: nor does the wide page", !b.says("held up by") && !b.says("the narrowest stage"));
+        check("schools wide: ...and its table marks no stage, the narrowest neither (amber whatever it served, until UX17)", ladderTone(ed.basicBottleneck()).contains(Palette.TEXT_BODY),
                 ladderTone(ed.basicBottleneck()));
         b.frame.key(KeyCode.ESCAPE);
 
-        // A course where nobody would come: the sentence first, and no build button beside "teaches nobody".
-        b.open(E_COLLEGE);
-        check("college: somebody would come, so it has its build button, and the seat's price is in the first card, above the sentence",
-                java.util.Collections.frequency(b.buildButtons(), build) == 1 && b.downPage("a seat") >= 0 && b.downPage("a seat") < b.downPage("The city has not built one"),
-                b.buildButtons() + " " + b.downPage("a seat") + " " + b.downPage("The city has not built one"));
-        int collegeHeads = heads(E_COLLEGE);
-        b.open(E_UNIVERSITY);
-        check("university: nobody would come, so it says so first and has no build button",
-                b.buildButtons().isEmpty() && b.downPage("would teach nobody") >= 0 && b.downPage("would teach nobody") < b.downPage("The city has not built one"),
-                b.buildButtons() + " " + b.downPage("would teach nobody"));
+        // The courses above the ladder are rungs of After school: a course somebody would come to says how many and has its Build, one nobody would says so and has none.
+        b.open(E_AFTER);
+        SchoolingLadder.Row collegeRow = ed.schoolingLadder(g.getLabourMarket(), AdultStage.YOUNG).row(EducationType.COLLEGE);
+        double openings = CityNeeds.hires(g, EducationType.COLLEGE, 1);
+        String openingsWords = Money.people(openings) + (Math.round(openings) == 1 ? " opening for graduates" : " openings for graduates");
+        check("after school: the college somebody would come to has its Build and says how many would come (CityNeeds.wouldCome(), " + Money.people(CityNeeds.wouldCome(g, EducationType.COLLEGE)) + ") and its seat's price (SchoolingLadder.Row.fees(), " + Money.money(collegeRow.fees()) + ")",
+                java.util.Collections.frequency(b.buildButtons(), build) == wanted.size() && b.says(Money.people(CityNeeds.wouldCome(g, EducationType.COLLEGE)) + " would come")
+                && b.says("fees " + Money.money(collegeRow.fees())), b.buildButtons() + " " + b.words());
+        check("after school: the college's graduates are \"" + openingsWords + "\" (CityNeeds.hires()), never posts", b.says(" · " + openingsWords) && !b.says(Money.people(openings) + " posts for"), b.words().toString());
+        List<String> universityRung = b.wordsBetween("University", "Medical school");
+        check("after school: the university, which nobody would come to, says so and has no Build in its rung", universityRung.contains("not built · nobody would come") && !universityRung.contains(build), universityRung.toString());
+        check("after school: each school that stands nowhere and nobody would come to says it is not built, once (" + nobody.size() + ", the ones above the ladder the model has none of)",
+                saying("not built") == nobody.size() && nobody.containsAll(java.util.Arrays.asList(pros)) && !b.says("The city has not built one"), String.valueOf(saying("not built")));
+        check("after school: the seat's price stands once to a step with a course", stepLines().stream().filter(w -> w.contains(" · fees ")).count() == (int) ed.schoolingLadder(g.getLabourMarket(), AdultStage.YOUNG).rows().stream().filter(r -> r.months() > 0).count(), stepLines().toString());
         b.wide();
-        check("university wide: no build button in the card, only the head's own (the college's card has its door beside it)", b.buildButtons().size() == 1 && b.says("would teach nobody") && collegeHeads == 2, b.buildButtons().toString());
+        check("after school wide: the same rungs, the college's Build and the university's none (and the page's own head Build besides)", java.util.Collections.frequency(b.buildButtons(), build) == wanted.size() + 1 && b.says("not built · nobody would come")
+                && saying("not built") == nobody.size() && !b.says("The city has not built one"), b.buildButtons().toString());
         b.frame.key(KeyCode.ESCAPE);
 
-        // The professions: the seat's price and what the gauges are stand once, and "not built" once to a school.
-        String gauges = PanelBench.gaugesWords().substring(0, 40);
-        b.open(E_PROFESSIONS);
-        check("professions: the seat's price stands once", saying("a seat ") == 1, String.valueOf(saying("a seat ")));
-        check("...and so does what the gauges are, and each of the four says it is not built once", saying(gauges) == 1
-                && saying("not built") == pros.length && !b.says("The city has not built one"), saying(gauges) + " " + saying("not built"));
-        b.wide();
-        check("professions wide: the seat's price stands once, and what the gauges are", saying("a seat ") == 1 && saying(gauges) == 1, saying("a seat ") + " " + saying(gauges));
-        check("...and each school says it is not built once, not again in a sentence", saying("not built") == pros.length && !b.says("The city has not built one"), String.valueOf(saying("not built")));
-        b.frame.key(KeyCode.ESCAPE);
-
-        // The books: the statement's lines are on the page with no click, the chart above them.
-        b.open(E_BOOKS);
-        for (String line : List.of("What tuition raises", "Billed in tuition", "Teachers", "Buildings", "Gross cost", "Tuition collected", "Net cost to the city", "Which schools the money goes on")) {
-            check("books: the statement says \"" + line + "\" with no click", b.words().stream().anyMatch(w -> w.equalsIgnoreCase(line)));
+        // The books: today's sheet, wide, by the overview's last line; the statement's lines are on it with no click, the chart above them.
+        booksOf(E_OVERVIEW);
+        String netLabel = ed.getNetCost() > 0 ? "Net cost to the city" : "Net surplus to the city";
+        for (String line : List.of("What tuition raises", "Billed in tuition", "Households paid", "The city forgave", "What it costs", "Teachers", "Buildings", "Gross cost", "Tuition collected", netLabel, "Which schools the money goes on")) {
+            check("books wide: the statement says \"" + line + "\" with no click", b.words().stream().anyMatch(w -> w.equalsIgnoreCase(line)));
         }
+        check("books wide: Gross cost, Tuition collected and the net are the model's (Education.getGrossCost(), getFees(), getNetCost())",
+                b.words().contains(dollars(-ed.getGrossCost())) && b.words().contains(dollars(ed.getFees())) && b.words().contains(dollars(-ed.getNetCost())), b.words().toString());
         check("...the chart is above the statement, and nothing hides behind \"details\"", b.pictures() > 0 && b.downPage("they cost") < b.downPage("Gross cost") && !b.says("details"));
-        b.wide();
-        check("books wide: the statement's lines are there too", b.words().contains("Gross cost") && b.words().contains("Net cost to the city") && !b.says("details"));
+        check("books wide: the statement's lines are there too", b.words().contains("Gross cost") && b.words().contains(netLabel) && !b.says("details"));
+        check("fixture: the city forgave some of the tuition, and the sheet is wide", ed.getSubsidy() > 0 && !b.inPanel(), String.valueOf(ed.getSubsidy()));
+        List<String> back = inOrder(b.words(), "tuition back", ed.getNetCost() > 0 ? "net cost to the city a month" : "net surplus to the city a month");
+        check("books wide: the \"tuition back\" bar holds only the households' share (Education.getFees(), " + dollars(ed.getFees()) + ", never getFees() + getSubsidy() = " + dollars(ed.getFees() + ed.getSubsidy()) + ")",
+                dollars(ed.getFees()).equals(after(b.words(), "tuition back")) && back.contains("households paid") && !back.contains(dollars(ed.getFees() + ed.getSubsidy()))
+                && back.stream().noneMatch(w -> w.toLowerCase().contains("forgave") || w.equalsIgnoreCase("the city")), back.toString() + " " + after(b.words(), "tuition back"));
+        held("books wide (Education)");
+        b.frame.size(WINDOWS[1][0], WINDOWS[1][1]);
+        held("books wide (Education) at " + WINDOWS[1][0] + " x " + WINDOWS[1][1]);
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         b.frame.key(KeyCode.ESCAPE);
 
-        // A college built: its card is a ring row, and the ring says what the model serves.
+        // The money by its sign: the bill is Education.getGrossCost(), the tuition getFees(), and the net is a cost or a surplus as it is one.
+        // The month's books put as the model's own restore takes them (a cost that tuition does not meet; tuition that is more than the cost), the pipeline as it stands.
+        java.util.Set<String> signs = new java.util.HashSet<>();
+        for (double[] bk : new double[][] {{10, 5, 3, 1}, {1, .5, 3, 5}}) {
+            books(ed, bk[0], bk[1], bk[2], bk[3]);
+            double net = ed.getNetCost();
+            String word = netWord(net);
+            signs.add(word);
+            b.open(E_OVERVIEW);
+            check("overview: with the books at a bill of " + dollars(ed.getGrossCost()) + " and tuition of " + dollars(ed.getFees()) + ", the money line says the bill (Education.getGrossCost()), the tuition in (getFees()) and the net by its sign (" + word + ")",
+                    b.says("The bill " + dollars(ed.getGrossCost()) + ": teachers " + dollars(ed.getPayroll()) + ", buildings " + dollars(ed.getUpkeep()) + ". Tuition in " + dollars(ed.getFees()))
+                    && b.says(word + " " + Money.tightMoney(Math.abs(Money.toDollars(net))) + " a month") && !b.says(word.equals("net cost") ? "net surplus" : "net cost"), b.words().toString());
+            check("overview: ...and the money group's own figure is the net in the money's sign (Education.getNetCost(), " + (net > 0 ? "" : "+") + dollars(-net) + ")", b.says((net > 0 ? "" : "+") + dollars(-net) + " a month"), b.words().toString());
+            booksOf(E_OVERVIEW);
+            String sheetNet = net > 0 ? "Net cost to the city" : "Net surplus to the city";
+            check("books wide: with those books the sheet's net is worded by its sign (" + sheetNet + ") and not the other", b.words().contains(sheetNet)
+                    && !b.words().contains(net > 0 ? "Net surplus to the city" : "Net cost to the city"), b.words().toString());
+            List<String> bar = inOrder(b.words(), "tuition back", net > 0 ? "net cost to the city a month" : "net surplus to the city a month");
+            check("books wide: ...and its bar says \"" + (net > 0 ? "net cost" : "net surplus") + " to the city a month\" by that sign, the tuition back being only the households' share (Education.getFees())",
+                    dollars(ed.getFees()).equals(after(b.words(), "tuition back")) && bar.contains("households paid"), bar.toString());
+            b.frame.key(KeyCode.ESCAPE);
+        }
+        check("fixture: both signs were met, a net cost and a net surplus", signs.contains("net cost") && signs.contains("net surplus"), signs.toString());
+        month();
+        b.frame.redraw();
+
+        // A college built: its rung says built (it was a row of "would come"), and the overview no longer lists it.
         raise(EducationType.COLLEGE, 1);
         month();
         b.frame.redraw();
-        String collegeRing = served(EducationType.COLLEGE);
         b.open(E_OVERVIEW);
         check("fixture: a college stands", bm.getBuiltEducationPlaces()[EducationType.COLLEGE.ordinal()] > 0);
-        check("overview: the college's ring says what the model serves of it (" + collegeRing + "), and it is no longer a row of \"not built\"",
-                b.words().contains(collegeRing) && saying("not built") == 5, b.words().toString());
+        check("overview: the college is no row of the unbuilt schools any more, and the one line of those nobody would come to does not name it",
+                !b.words().contains(EducationType.COLLEGE.getLabel()) && b.words().stream().noneMatch(w -> w.contains(EducationType.COLLEGE.getLabel() + " ")), b.words().toString());
+        b.open(E_AFTER);
+        List<String> collegeRung = b.wordsBetween("College", "University");
+        check("after school: a college that stands says built, with no Build and no \"would come\"", collegeRung.contains("built") && !collegeRung.contains(build) && collegeRung.stream().noneMatch(w -> w.endsWith("would come")), collegeRung.toString());
+        check("after school: the schools nobody built and nobody would come to are the model's (" + unbuiltCourses(false).size() + ") and each says not built once", saying("not built") == unbuiltCourses(false).size(), String.valueOf(saying("not built")));
 
-        // One stage gone: the ladder is held up by it, and the strip and the ladder's heading say which.
+        // One stage gone: the ladder is held up by it, and the head, the alarm and the stages' heading say which.
         retire(EducationType.HIGH);
         check("fixture: the high schools are gone, and the narrowest stage is the high school, short",
                 ed.basicCoverage() < 1 && ed.basicBottleneck() == EducationType.HIGH, ed.basicCoverage() + " " + ed.basicBottleneck());
         String held = "held up by " + EducationType.HIGH.getLabel().toLowerCase();
         b.open(E_OVERVIEW);
-        check("overview: a stage is short, so the strip says what holds the ladder up, naming it", b.figureWords().stream().anyMatch(w -> w.contains(held)), b.figureWords().toString());
-        b.open(E_LADDER);
-        check("ladder: ...and so does the page's heading", b.says(held), b.words().toString());
+        check("overview: a stage is short, so the head's sentence names the stage that holds the ladder up",
+                b.words().stream().anyMatch(w -> w.startsWith(EducationType.HIGH.getLabel() + " ") && w.contains("The ladder is as wide as its narrowest stage")), b.words().toString());
+        check("overview: ...and the alarm names it, in its seats against who it has to teach, with its Build", b.says("in " + EducationType.HIGH.getLabel().toLowerCase() + ", for ")
+                && java.util.Collections.frequency(b.buildButtons(), build) >= 1, b.words().toString());
+        b.open(E_SCHOOLS);
+        check("schools: ...and the stages' heading says it (\"" + held + "\")", b.says(held), b.words().toString());
         b.wide();
-        check("ladder wide: ...and the wide page", b.says(held));
+        check("schools wide: ...and the wide page", b.says(held));
         CityNeeds.Served stageMet = CityNeeds.verdict(CityNeeds.Kind.BASIC_SCHOOLS, CareType.NONE, ed.getCoverage(ed.basicBottleneck()));
-        check("ladder wide: ...and its table has the narrowest stage in its verdict's colour, the schools' circle's (" + stageMet + ")", stageMet.level() == 2
+        check("schools wide: ...and its table has the narrowest stage in its verdict's colour, the schools' circle's (" + stageMet + ")", stageMet.level() == 2
                 && ladderTone(ed.basicBottleneck()).contains(toneOf(stageMet.level())) && rowOf(CityNeeds.Kind.BASIC_SCHOOLS).verdictLevel() == stageMet.level(), ladderTone(ed.basicBottleneck()));
         b.frame.key(KeyCode.ESCAPE);
     }
