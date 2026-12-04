@@ -91,8 +91,8 @@ public final class FrameBench {
     /** How the sheet is laid: "ground", "wide", "panel" or "menu" (Frame.modeName()). */
     public String mode() throws Exception { return read(() -> ui.frame.modeName()); }
 
-    /** How a page with this one's form opens: "panel" where it has a narrow form, else "wide". */
-    public String opensAs() throws Exception { return read(() -> ui.frame.narrow.contains(ui.currentScreen) ? "panel" : "wide"); }
+    /** How a page with this one's form opens: "panel" where it has a narrow form, else "wide": the frame's own rule (Frame.narrowPage), which since UX23 also takes Policy's areas into the panel (Frame.policyPanel). */
+    public String opensAs() throws Exception { return read(() -> ui.frame.narrowPage() ? "panel" : "wide"); }
 
     /** The window's size, as the stage has it. */
     public double[] window() throws Exception { return read(() -> new double[] {stage.getScene().getWidth(), stage.getScene().getHeight()}); }

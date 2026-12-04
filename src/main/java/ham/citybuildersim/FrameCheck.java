@@ -878,7 +878,7 @@ public class FrameCheck {
         check("fixture: more alerts than the row shows (" + all + " open)", all > Alerts.SHOWN);
         check("eight marks and one for the rest (" + marks.size() + " and " + (b.marks().size() - marks.size()) + ")", marks.size() == Alerts.SHOWN && b.marks().size() == Alerts.SHOWN + 1);
         b.foldMark();
-        long dismiss = b.pageWords().stream().filter("Dismiss"::equals).count();
+        long dismiss = b.pageWords().stream().filter("×"::equals).count();   // UX23: a row has a cross that dismisses, no chip of words
         check("the +N mark opens the whole list in the panel (" + dismiss + " rows of " + all + ")", "panel".equals(b.mode()) && dismiss == all);
         b.rail("finances");
         b.pathButton("Wide");   // UX11: Finances opens in the panel

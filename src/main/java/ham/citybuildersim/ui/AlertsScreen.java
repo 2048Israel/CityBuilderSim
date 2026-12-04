@@ -6,6 +6,7 @@ import ham.citybuildersim.ChartModel;
 import ham.citybuildersim.CityCalendar;
 import ham.citybuildersim.Inbox;
 import ham.citybuildersim.LandmassView;
+import ham.citybuildersim.Notice;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -17,6 +18,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 
@@ -33,19 +35,49 @@ import static ham.citybuildersim.ui.Pieces.sectionHead;
  *
  * <p>It opens in the panel beside the map (Frame.NARROW), and draws nothing of its own making: the figure, the steps, the
  * words, the months and the pages that mend it are {@link Alerts}', the history the inbox's.
+ *
+ * <p>UX23 (mockups 13 and 14) folds the inbox in. The head is three figures (TO ACT ON and TO WATCH press to filter the list
+ * to their colour, THE OLDEST); the tabs are Open, Letters, Dismissed and History. Open is grouped by the page that answers each
+ * alert ({@link Alerts.Group}), or by age, or the worst first, the choice kept for the session; a row opens in place. Letters are
+ * the inbox's list as it was (UserInterface.noticeRow()). History is the record as a time line, a bar to an alert, from the month
+ * it opened (Inbox.AlertStory) to now or to the month it settled. Every count on it is the model's: Alerts.View's and the Inbox's.
  */
 final class AlertsScreen {
 
     /** Its screen's name. */
     static final String SCREEN = "showAlerts";
 
-    static final String ALL = "All open", DISMISSED = "Dismissed", HISTORY = "History";
+    static final String ALL = "All open", LETTERS = "Letters", DISMISSED = "Dismissed", HISTORY = "History";
 
     /** The page's column: the panel's width less its margins; wide, the same column. */
     static final double WIDE = Frame.PANEL_WIDTH - 36;
 
-    /** How many settled and open stories the history lists. */
+    /** How many recorded alerts the history draws a bar for: the newest of them. */
     static final int STORIES = 60;
+
+    /** How long an open alert has stood, in months, to be called long-standing in the sentence the record earns: a decade. */
+    static final int LONG_STANDING = 120;
+
+    /** The time line's width in px: its bars run from the line's start to now across it. */
+    static final double TRACK = 290;
+
+    /** How the Open list is ordered (UX23): by the page that answers it, the oldest first, or the worst first. */
+    enum Order {
+        PAGE("By page"), AGE("By age"), WORST("Worst");
+
+        final String label;
+
+        Order(String label) { this.label = label; }
+    }
+
+    /** How far back History draws, in months, 0 for from the first alert in the record. */
+    enum Range {
+        FIRST(0), FIFTY(600), TEN(120);
+
+        final int months;
+
+        Range(int months) { this.months = months; }
+    }
 
     private final UserInterface ui;
     final Kept.Pool pool = new Kept.Pool();
@@ -53,6 +85,17 @@ final class AlertsScreen {
     /** The alert open, or null for a list; and the list's tab. */
     private Alerts.Kind kind;
     private String tab = ALL;
+
+    /** The order the Open list is in: kept for the session, whatever the city. */
+    Order order = Order.PAGE;
+
+    /** The colour the Open list is filtered to: true for red, false for amber, null for both. */
+    Boolean red;
+
+    /** The row opened in place on the Open list, or null; the range History draws and the bar it has open. */
+    Alerts.Kind unfolded;
+    Range range = Range.FIRST;
+    String picked = "";
 
     AlertsScreen(UserInterface ui) { this.ui = ui; }
 
@@ -75,7 +118,26 @@ final class AlertsScreen {
     }
 
     /** Every open alert: the "+N" mark's, and the path's "Alerts". */
-    void openList() { openTab(ALL); }
+    void openList() {
+        red = null;
+        openTab(ALL);
+    }
+
+    /** The Open tab filtered to the ambers: what the city's chip of them opens (UX23). */
+    void openWatch() {
+        red = false;
+        unfolded = null;
+        openTab(ALL);
+    }
+
+    /** The letters, as the strip's envelope opens them. */
+    void openLetters() { openTab(LETTERS); }
+
+    /** One letter unfolded on Letters, read, as a toast's press opens it. */
+    void openLetter(String key) {
+        ui.inboxExpanded = key;
+        openTab(LETTERS);
+    }
 
     void openTab(String name) {
         if (kind != null || !name.equals(tab)) toTop();
@@ -104,6 +166,11 @@ final class AlertsScreen {
     void forget() {
         kind = null;
         tab = ALL;
+        red = null;
+        unfolded = null;
+
+        picked = "";
+        range = Range.FIRST;
         pool.forget();
     }
 
@@ -121,31 +188,67 @@ final class AlertsScreen {
         page.setMaxWidth(WIDE);
         page.setFillWidth(true);
         Alerts.Kind one = kind;
+        if (one == null && ALL.equals(tab)) page.getChildren().add(Kept.scope("head:open", () -> openHead(view)));
+        if (one == null && HISTORY.equals(tab)) page.getChildren().add(Kept.scope("head:history", () -> historyHead(view)));
         page.getChildren().add(Kept.scope("tabs", () -> tabs(view)));
+        if (one == null && (ALL.equals(tab) || HISTORY.equals(tab))) page.getChildren().add(Kept.scope("choice", () -> choice()));
         String key = one != null ? "alert:" + one : "list:" + tab;
         page.getChildren().add(Kept.scope(key, () -> {
             VBox body = Kept.column(Palette.GAP);
             if (one != null) alert(body, view.of(one));
             else if (DISMISSED.equals(tab)) dismissed(body, view);
-            else if (HISTORY.equals(tab)) history(body);
+            else if (HISTORY.equals(tab)) history(body, view);
+            else if (LETTERS.equals(tab)) letters(body);
             else open(body, view);
             return body;
         }));
         ui.setPage(page);
     }
 
-    /** The page's own chips: the alert open, then the three lists. */
+    /** The page's own chips: the alert open, then the four lists. */
     private Node tabs(Alerts.View view) {
         HBox row = Kept.row(6);
         row.setAlignment(Pos.CENTER_LEFT);
         List<Node> kids = new ArrayList<>();
         if (kind != null) kids.add(Kept.scope("this", () -> chip("This alert", true, () -> { })));
-        int open = view.row().size(), away = view.dismissed().size();
-        kids.add(Kept.scope(ALL, () -> chip(ALL + (open == 0 ? "" : " · " + open), kind == null && ALL.equals(tab), () -> openTab(ALL))));
+        int open = view.row().size(), away = view.dismissed().size(), unread = ui.game.getInbox().unreadLetters();
+        kids.add(Kept.scope(ALL, () -> chip("Open" + (open == 0 ? "" : " · " + open), kind == null && ALL.equals(tab), () -> openTab(ALL))));
+        kids.add(Kept.scope(LETTERS, () -> chip(LETTERS + (unread == 0 ? "" : " · " + unread), kind == null && LETTERS.equals(tab), () -> openTab(LETTERS))));
         kids.add(Kept.scope(DISMISSED, () -> chip(DISMISSED + (away == 0 ? "" : " · " + away), kind == null && DISMISSED.equals(tab), () -> openTab(DISMISSED))));
         kids.add(Kept.scope(HISTORY, () -> chip(HISTORY, kind == null && HISTORY.equals(tab), () -> openTab(HISTORY))));
         Kept.set(row.getChildren(), kids);
         return row;
+    }
+
+    /** The choice under the tabs: the Open list's order, or how far back History draws. */
+    private Node choice() {
+        HBox row = Kept.row(6);
+        row.setAlignment(Pos.CENTER_RIGHT);
+        List<Node> kids = new ArrayList<>();
+        if (HISTORY.equals(tab)) {
+            int first = ui.game.getInbox().firstOpened();
+            kids.add(Kept.scope("from", () -> words("from", Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED))));
+            kids.add(Kept.scope(Range.FIRST, () -> chip(first < 0 ? "the first" : String.valueOf(CityCalendar.yearOf(first)), range == Range.FIRST, () -> setRange(Range.FIRST))));
+            kids.add(Kept.scope(Range.FIFTY, () -> chip("50 years", range == Range.FIFTY, () -> setRange(Range.FIFTY))));
+            kids.add(Kept.scope(Range.TEN, () -> chip("10 years", range == Range.TEN, () -> setRange(Range.TEN))));
+        } else {
+            kids.add(Kept.scope("order", () -> words("order", Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED))));
+            for (Order o : Order.values()) kids.add(Kept.scope(o, () -> chip(o.label, order == o, () -> setOrder(o))));
+        }
+        for (Node n : kids) if (n instanceof Label l) l.setWrapText(false);
+        Kept.set(row.getChildren(), kids);
+        return row;
+    }
+
+    private void setOrder(Order o) {
+        order = o;
+        show();
+    }
+
+    private void setRange(Range r) {
+        range = r;
+        picked = "";
+        show();
     }
 
     private static Label chip(String words, boolean on, Runnable go) {
@@ -381,15 +484,208 @@ final class AlertsScreen {
        THE LISTS
        ===================================================================== */
 
+    /* ----- the Open list's head: how many need acting on, how many to watch, and the oldest ----- */
+
+    /** Three figures: the reds (pressed, the list is the reds), the ambers (the same) and the longest standing. */
+    private Node openHead(Alerts.View view) {
+        GridPane grid = Pieces.equalColumns(3, 8);
+        int reds = view.reds(), ambers = view.ambers(), now = ui.game.getMonth();
+        Alerts.Alert oldest = view.oldest();
+        grid.add(Kept.scope("act", () -> headTile("TO ACT ON", String.valueOf(reds), Palette.BAD, "red: the city fails someone", Boolean.TRUE.equals(red), () -> filter(true))), 0, 0);
+        grid.add(Kept.scope("watch", () -> headTile("TO WATCH", String.valueOf(ambers), Palette.WARN, "amber: a line is near", Boolean.FALSE.equals(red), () -> filter(false))), 1, 0);
+        grid.add(Kept.scope("oldest", () -> headTile("THE OLDEST", oldest == null ? "—" : years(now - oldest.opened()), Palette.TEXT_HEAD,
+                oldest == null ? "nothing is open" : oldest.title() + ", since " + CityCalendar.yearOf(oldest.opened()), false, null)), 2, 0);
+        return grid;
+    }
+
+    /** A colour pressed filters the list to it; pressed again, it is both. */
+    private void filter(boolean wantsRed) {
+        red = Boolean.valueOf(wantsRed).equals(red) ? null : wantsRed;
+        unfolded = null;
+        show();
+    }
+
+    private static Node headTile(String name, String value, String colour, String said, boolean on, Runnable go) {
+        Label n = words(name, Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
+        Label v = words(value, Palette.figure(Palette.SIZE_SECTION, colour));
+        Label s = words(said, Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        VBox box = Kept.column(3, n, v, s);
+        box.setMaxWidth(Double.MAX_VALUE);
+        String rest = "-fx-padding: 8 10 8 10; -fx-background-color: " + (on ? Palette.PINNED : Palette.RAISED) + "; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-width: 1;"
+                + (go == null ? "" : " -fx-cursor: hand;");
+        box.setStyle(rest + " -fx-border-color: " + (on ? Palette.ACCENT : go != null && box.isHover() ? Palette.TEXT_LABEL : Palette.EDGE) + ";");
+        if (go != null) {
+            Kept.give(box.onMouseEnteredProperty(), e -> box.setStyle(rest + " -fx-border-color: " + (on ? Palette.ACCENT : Palette.TEXT_LABEL) + ";"));
+            Kept.give(box.onMouseExitedProperty(), e -> box.setStyle(rest + " -fx-border-color: " + (on ? Palette.ACCENT : Palette.EDGE) + ";"));
+            Kept.give(box.onMouseClickedProperty(), e -> {
+                if (e.getButton() == MouseButton.PRIMARY) go.run();
+            });
+        }
+        return box;
+    }
+
+    /** "200 years", "9 months": how long, in the one unit that reads at a glance. */
+    static String years(int months) {
+        if (months < 1) return "this month";
+        if (months < 12) return months == 1 ? "1 month" : months + " months";
+        return months / 12 == 1 ? "1 year" : months / 12 + " years";
+    }
+
+    /** "17 years 9 months": how long it ran. */
+    static String span(int months) {
+        if (months < 12) return years(months);
+        return years(months) + (months % 12 == 0 ? "" : months % 12 == 1 ? " 1 month" : " " + months % 12 + " months");
+    }
+
+    /* ----- the Open list: grouped by the page that answers it, by age, or the worst first ----- */
+
     private void open(VBox body, Alerts.View view) {
         if (view.row().isEmpty()) {
             body.getChildren().add(Kept.scope("none", () -> hint("Nothing the game warns of holds now"
                     + (view.dismissed().isEmpty() ? "." : ", but for what you have dismissed."))));
             return;
         }
-        for (Alerts.Alert a : view.row()) {
-            body.getChildren().add(Kept.scope(a.kind(), () -> entry(a, AlertRow.since(a), "Dismiss", () -> ui.dismissAlert(a.kind()))));
+        boolean any = false;
+        if (order == Order.PAGE) {
+            for (Alerts.Cluster c : view.groups()) {
+                List<Alerts.Alert> shown = tone(c.alerts());
+                if (shown.isEmpty()) continue;
+                any = true;
+                body.getChildren().add(Kept.scope("group:" + c.group(), () -> group(c, shown)));
+            }
+        } else {
+            List<Alerts.Alert> shown = tone(order == Order.AGE ? view.byAge() : view.worstFirst());
+            any = !shown.isEmpty();
+            for (Alerts.Alert a : shown) body.getChildren().add(Kept.scope(a.kind(), () -> row(a)));
         }
+        if (!any) body.getChildren().add(Kept.scope("none", () -> hint("No " + (Boolean.TRUE.equals(red) ? "red" : "amber") + " alert holds now. Press the figure above again for them all.")));
+    }
+
+    /** The alerts the colour chosen lets through, in the order they came. */
+    private List<Alerts.Alert> tone(List<Alerts.Alert> all) {
+        if (red == null) return all;
+        List<Alerts.Alert> out = new ArrayList<>();
+        for (Alerts.Alert a : all) if (a.isBad() == red) out.add(a);
+        return out;
+    }
+
+    private Node group(Alerts.Cluster c, List<Alerts.Alert> shown) {
+        VBox box = Kept.column(3);
+        box.getChildren().add(Kept.scope("head", () -> groupHead(c)));
+        for (Alerts.Alert a : shown) box.getChildren().add(Kept.scope(a.kind(), () -> row(a)));
+        return box;
+    }
+
+    /** A group's head: its icon, its name, how many are red and amber, and the link to the page that answers them. */
+    private Node groupHead(Alerts.Cluster c) {
+        Alerts.Page home = c.group().home();
+        Label name = words(c.group().label(), Palette.strong(12, Palette.TEXT_HEAD));
+        name.setWrapText(false);
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        String counts = (c.reds() > 0 ? c.reds() + " red" : "") + (c.reds() > 0 && c.ambers() > 0 ? " · " : "") + (c.ambers() > 0 ? c.ambers() + " amber" : "");
+        Label said = words(counts, Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        said.setWrapText(false);
+        said.setMinWidth(Region.USE_PREF_SIZE);
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        Label link = words(c.group().label() + " ›", Palette.words(11, Palette.ACCENT));
+        link.setWrapText(false);
+        link.setMinWidth(Region.USE_PREF_SIZE);
+        link.setStyle(Palette.words(11, Palette.ACCENT) + " -fx-cursor: hand;");
+        Kept.give(link.onMouseClickedProperty(), e -> go(home, c.alerts().get(0).kind()));
+        HBox row = Kept.row(6, icon(iconOf(home), Palette.TEXT_LABEL, 14), name, said, gap, link);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-padding: 8 4 2 4;");
+        return row;
+    }
+
+    /** The width the figure has on a row: "14.7 years" and "−$50.0k" in the figure's own face. */
+    private static final double FIGURE = 84;
+
+    /**
+     * One open alert: its icon, its figure in its colour, its title and line, since when, and a cross that puts it away. The row
+     * opens in place on a press, with the page that answers it and Dismiss; the title opens the alert's own view.
+     */
+    private Node row(Alerts.Alert a) {
+        boolean open = a.kind() == unfolded;
+        String colour = a.isBad() ? Palette.BAD : Palette.WARN;
+        Label figure = Kept.label(a.reading().figure());
+        figure.setMinWidth(FIGURE);
+        figure.setPrefWidth(FIGURE);
+        figure.setMaxWidth(FIGURE);
+        figure.setAlignment(Pos.TOP_RIGHT);
+        figure.setStyle(Palette.figure(13, colour));
+        Label title = words(a.title() + (a.count() > 1 ? "  ×" + a.count() : ""), Palette.strong(13, Palette.TEXT_HEAD));
+        Kept.give(title.onMouseClickedProperty(), e -> {
+            if (e.getButton() != MouseButton.PRIMARY) return;
+            e.consume();
+            open(a.kind());
+        });
+        Label line = words(a.line(), Palette.words(12, Palette.TEXT_LABEL));
+        VBox text = Kept.column(1, title, line);
+        HBox.setHgrow(text, Priority.ALWAYS);
+        text.setMinWidth(0);
+        Label since = words("since", Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_SPENT));
+        Label year = words(String.valueOf(CityCalendar.yearOf(a.opened())), Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        for (Label l : new Label[] {since, year}) {
+            l.setWrapText(false);
+            l.setMinWidth(Region.USE_PREF_SIZE);
+        }
+        VBox when = Kept.column(0, since, year);
+        when.setAlignment(Pos.TOP_RIGHT);
+        when.setMinWidth(Region.USE_PREF_SIZE);
+        Label cross = Kept.label("×");
+        cross.setMinWidth(Region.USE_PREF_SIZE);
+        cross.setStyle(Palette.words(15, Palette.TEXT_SPENT) + " -fx-cursor: hand; -fx-padding: 0 2 0 2;");
+        Kept.tip(cross, "Dismiss until it worsens", 600);
+        Kept.give(cross.onMouseClickedProperty(), e -> {
+            if (e.getButton() != MouseButton.PRIMARY) return;
+            e.consume();
+            ui.dismissAlert(a.kind());
+        });
+        HBox head = Kept.row(8, Pieces.iconSquare(AlertRow.icon(a.kind()), a.isBad() ? Palette.BAD_SOFT : Palette.WARN, 28, 15), figure, text, when, cross);
+        head.setAlignment(Pos.TOP_LEFT);
+        VBox card = Kept.column(6, head);
+        if (open) card.getChildren().add(Kept.scope("more", () -> more(a)));
+        String rest = "-fx-padding: 8 10 8 10; -fx-background-color: " + (open ? Palette.PINNED : Palette.RAISED) + "; -fx-background-radius: 8; -fx-border-radius: 8;"
+                + " -fx-border-width: 1; -fx-cursor: hand;";
+        String edge = open ? Palette.ACCENT : Palette.EDGE;
+        card.setStyle(rest + " -fx-border-color: " + (!open && card.isHover() ? Palette.TEXT_LABEL : edge) + ";");
+        Kept.give(card.onMouseEnteredProperty(), e -> card.setStyle(rest + " -fx-border-color: " + (open ? Palette.ACCENT : Palette.TEXT_LABEL) + ";"));
+        Kept.give(card.onMouseExitedProperty(), e -> card.setStyle(rest + " -fx-border-color: " + edge + ";"));
+        Kept.give(card.onMouseClickedProperty(), e -> {
+            if (e.getButton() != MouseButton.PRIMARY) return;
+            unfolded = open ? null : a.kind();
+            show();
+        });
+        return card;
+    }
+
+    /** What a row opens to: since when and what it says, then the page that answers it and Dismiss. */
+    private Node more(Alerts.Alert a) {
+        VBox box = Kept.column(6);
+        box.getChildren().add(Kept.scope("said", () -> words(AlertRow.since(a) + " · " + a.kind().means(), Palette.words(12, Palette.TEXT_LABEL))));
+        HBox buttons = Kept.row(6);
+        buttons.setAlignment(Pos.CENTER_LEFT);
+        List<Node> kids = new ArrayList<>();
+        if (!a.reading().pages().isEmpty()) {
+            Alerts.Page p = a.reading().pages().get(0);
+            kids.add(Kept.scope("page", () -> button(p.label() + " ›", () -> go(p, a.kind()))));
+        }
+        kids.add(Kept.scope("dismiss", () -> button("Dismiss", () -> ui.dismissAlert(a.kind()))));
+        Kept.set(buttons.getChildren(), kids);
+        box.getChildren().add(buttons);
+        return box;
+    }
+
+    /** A chip that does its one thing and does not press the row under it. */
+    private static Label button(String words, Runnable go) {
+        Label l = chip(words, false, go);
+        Kept.give(l.onMouseClickedProperty(), e -> {
+            e.consume();
+            go.run();
+        });
+        return l;
     }
 
     private void dismissed(VBox body, Alerts.View view) {
@@ -435,43 +731,200 @@ final class AlertsScreen {
         return row;
     }
 
-    private void history(VBox body) {
-        List<Inbox.AlertStory> stories = ui.game.getInbox().storiesNewestFirst();
-        if (stories.isEmpty()) {
+    /* ----- Letters: the notices no alert tells, as the inbox listed them ----- */
+
+    private void letters(VBox body) {
+        Inbox inbox = ui.game.getInbox();
+        List<Notice> letters = inbox.lettersNewestFirst();
+        if (letters.isEmpty()) {
+            body.getChildren().add(Kept.scope("none", () -> hint(inbox.recorded() == 0 ? "Nothing has gone wrong yet." : "No letters.")));
+            return;
+        }
+        for (Notice notice : letters) body.getChildren().add(Kept.scope("notice:" + notice.getKey(), () -> ui.noticeRow(notice)));
+    }
+
+    /* ----- History: the record as a time line, one bar to an alert ----- */
+
+    /** Three figures of the record: how many alerts it holds, how many are still open and how many settled this year. */
+    private Node historyHead(Alerts.View view) {
+        Inbox inbox = ui.game.getInbox();
+        int now = ui.game.getMonth(), first = inbox.firstOpened(), settled = inbox.settledSince(yearOpened(now));
+        GridPane grid = Pieces.equalColumns(3, 8);
+        grid.add(Kept.scope("record", () -> headTile("IN THE RECORD", String.valueOf(inbox.recorded()), Palette.TEXT_HEAD,
+                first < 0 ? "no alert has opened yet" : "alerts since " + CityCalendar.yearOf(first), false, null)), 0, 0);
+        grid.add(Kept.scope("open", () -> headTile("STILL OPEN", String.valueOf(view.open()), view.openReds() > 0 ? Palette.BAD : Palette.WARN,
+                view.openReds() + " red · " + view.openAmbers() + " amber", false, null)), 1, 0);
+        grid.add(Kept.scope("settled", () -> headTile("SETTLED", String.valueOf(settled), Palette.GOOD, "this year", false, null)), 2, 0);
+        return grid;
+    }
+
+    /** The month this year opened in: the first of its twelve. */
+    static int yearOpened(int month) {
+        return month - (CityCalendar.monthOfYear(month) - 1);
+    }
+
+    private void history(VBox body, Alerts.View view) {
+        Inbox inbox = ui.game.getInbox();
+        List<Inbox.AlertStory> shown = shown(inbox);
+        if (shown.isEmpty()) {
             body.getChildren().add(Kept.scope("none", () -> hint("No alert has opened yet.")));
             return;
         }
-        for (int i = 0; i < Math.min(STORIES, stories.size()); i++) {
-            Inbox.AlertStory s = stories.get(i);
-            body.getChildren().add(Kept.scope(s.kind() + "@" + s.month(0) + "#" + i, () -> storyRow(s, () -> {
-                for (Alerts.Kind k : Alerts.Kind.values()) if (k.name().equals(s.kind())) open(k);
-            })));
+        int now = ui.game.getMonth(), start = start(inbox, now);
+        body.getChildren().add(Kept.scope("bars", () -> bars(shown, view, start, now)));
+        body.getChildren().add(Kept.scope("sentence", () -> {
+            VBox card = card();
+            card.getChildren().add(Kept.scope("said", () -> words(record(view), Palette.words(12, Palette.TEXT_LABEL))));
+            return card;
+        }));
+        for (Inbox.AlertStory s : shown) {
+            if (!storyKey(s).equals(picked)) continue;
+            body.getChildren().add(Kept.scope("card", () -> storyCard(s)));
         }
     }
 
-    /** One story in a list - the inbox's too: the alert, and its lines, the newest last. */
-    static VBox storyRow(Inbox.AlertStory s, Runnable go) {
-        Label title = words(s.title(), Palette.strong(12, s.isSettled() ? Palette.TEXT_LABEL : Palette.TEXT_HEAD));
-        Label lines = words(storyWords(s), Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        VBox row = Kept.column(2, title, lines);
-        row.setStyle("-fx-padding: 6 8 6 10; -fx-border-color: " + (s.isSettled() ? Palette.EDGE : Palette.WARN)
-                + "; -fx-border-width: 0 0 0 2; -fx-cursor: hand;");
-        Kept.give(row.onMouseClickedProperty(), e -> go.run());
+    /** The month the time line starts at: the first alert's, or as far back as the range goes. */
+    int start(Inbox inbox, int now) {
+        int first = inbox.firstOpened();
+        return range == Range.FIRST ? first : Math.max(first, now - range.months);
+    }
+
+    /** The stories the line draws: the newest STORIES of those open or settled since its start, the oldest-opened first. */
+    List<Inbox.AlertStory> shown(Inbox inbox) {
+        int start = start(inbox, ui.game.getMonth());
+        List<Inbox.AlertStory> out = new ArrayList<>();
+        for (Inbox.AlertStory s : inbox.storiesNewestFirst()) {
+            if (out.size() >= STORIES) break;
+            if (s.size() == 0 || s.isSettled() && s.settled() < start) continue;
+            out.add(s);
+        }
+        out.sort(Comparator.comparingInt(Inbox.AlertStory::opened));
+        return out;
+    }
+
+    static String storyKey(Inbox.AlertStory s) { return s.kind() + "@" + s.opened(); }
+
+    /** The one sentence the record earns, from the inbox's own counts: how many have stood a decade unsettled, and how many settled this year. */
+    String record(Alerts.View view) {
+        Inbox inbox = ui.game.getInbox();
+        int now = ui.game.getMonth(), old = inbox.openBefore(now - LONG_STANDING), settled = inbox.settledSince(yearOpened(now));
+        String open = view.open() == 0 ? "Nothing is open now."
+                : old == 0 ? "None of the open alerts has stood a decade."
+                : old + (old == 1 ? " open alert opened" : " open alerts opened") + " over a decade ago and " + (old == 1 ? "has" : "have") + " never settled.";
+        String year = settled == 0 ? "Nothing has settled this year." : settled + " settled this year.";
+        return open + " " + year;
+    }
+
+    private Node bars(List<Inbox.AlertStory> shown, Alerts.View view, int start, int now) {
+        VBox box = Kept.column(2);
+        for (Inbox.AlertStory s : shown) box.getChildren().add(Kept.scope(storyKey(s), () -> bar(s, view, start, now)));
+        box.getChildren().add(Kept.scope("axis", () -> axis(start, now)));
+        return box;
+    }
+
+    /** The title column's width: what the time line leaves of the page. */
+    private static final double TITLES = WIDE - TRACK - 8 - 12;
+
+    /** One recorded alert: its title and a bar from the month it opened to now, or to the month it settled (grey, with a tick at its end). */
+    private Node bar(Inbox.AlertStory s, Alerts.View view, int start, int now) {
+        Alerts.Kind k = kindOf(s.kind());
+        Alerts.Alert live = k == null || s.isSettled() ? null : view.of(k);
+        String colour = s.isSettled() ? Palette.TEXT_SPENT : live != null && live.isBad() ? Palette.BAD : Palette.WARN;
+        Label title = words(s.title(), Palette.words(12, s.isSettled() ? Palette.TEXT_LABEL : Palette.TEXT_HEAD));
+        title.setMinWidth(TITLES);
+        title.setPrefWidth(TITLES);
+        title.setMaxWidth(TITLES);
+        int from = Math.max(s.opened(), start), end = s.isSettled() ? s.settled() : now;
+        double span = Math.max(1, now - start), x = (from - start) / span * TRACK, w = Math.max(3, (end - from) / span * TRACK);
+        Region fill = Kept.region();
+        fill.setLayoutX(Math.min(x, TRACK - 3));
+        fill.setLayoutY(3);
+        Pieces.prefSize(fill, Math.min(w, TRACK - Math.min(x, TRACK - 3)), 8);
+        fill.setStyle("-fx-background-color: " + colour + "; -fx-background-radius: 2;");
+        List<Node> kids = new ArrayList<>();
+        kids.add(fill);
+        if (s.isSettled()) {
+            kids.add(Kept.scope("tick", () -> {
+                Region tick = Kept.region();
+                tick.setLayoutX(Math.min(TRACK - 2, x + w - 1));
+                tick.setLayoutY(0);
+                Pieces.prefSize(tick, 2, 14);
+                tick.setStyle("-fx-background-color: " + Palette.TEXT_HEAD + ";");
+                return tick;
+            }));
+        }
+        javafx.scene.layout.Pane track = Kept.plain();
+        Kept.set(track.getChildren(), kids);
+        Pieces.prefSize(track, TRACK, 14);
+        boolean on = storyKey(s).equals(picked);
+        HBox row = Kept.row(8, title, track);
+        row.setId("bar:" + storyKey(s));
+        row.setAlignment(Pos.CENTER_LEFT);
+        String rest = "-fx-padding: 3 6 3 6; -fx-background-radius: 5; -fx-border-radius: 5; -fx-border-width: 1; -fx-cursor: hand; -fx-background-color: "
+                + (on ? Palette.PINNED : "transparent") + ";";
+        row.setStyle(rest + " -fx-border-color: " + (on ? Palette.ACCENT : row.isHover() ? Palette.EDGE : "transparent") + ";");
+        Kept.give(row.onMouseEnteredProperty(), e -> row.setStyle(rest + " -fx-border-color: " + (on ? Palette.ACCENT : Palette.EDGE) + ";"));
+        Kept.give(row.onMouseExitedProperty(), e -> row.setStyle(rest + " -fx-border-color: " + (on ? Palette.ACCENT : "transparent") + ";"));
+        Kept.give(row.onMouseClickedProperty(), e -> {
+            if (e.getButton() != MouseButton.PRIMARY) return;
+            picked = on ? "" : storyKey(s);
+            show();
+        });
         return row;
     }
 
-    /** "opened Mar 1907 · dismissed May 1907 · settled Jan 1908", the first and the last five of a long one. */
-    static String storyWords(Inbox.AlertStory s) {
-        StringBuilder out = new StringBuilder();
-        for (int i = 0; i < s.size(); i++) {
-            if (s.size() > 6 && i > 0 && i < s.size() - 5) {
-                if (i == 1) out.append(" · …");
-                continue;
+    /** Five years under the line, from its start to now. */
+    private static Node axis(int start, int now) {
+        HBox row = Kept.row(0);
+        Region pad = Kept.region();
+        Pieces.prefSize(pad, TITLES + 8 + 6, 1);
+        List<Node> kids = new ArrayList<>();
+        kids.add(pad);
+        for (int i = 0; i <= 4; i++) {
+            int at = start + (int) Math.round((now - start) * i / 4.0);
+            Label l = Kept.label(String.valueOf(CityCalendar.yearOf(at)));
+            l.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_SPENT));
+            l.setMinWidth(Region.USE_PREF_SIZE);
+            kids.add(l);
+            if (i < 4) {
+                Region gap = Kept.region();
+                HBox.setHgrow(gap, Priority.ALWAYS);
+                kids.add(gap);
             }
-            if (i > 0) out.append(" · ");
-            out.append(s.said(i)).append(' ').append(CityCalendar.format(s.month(i)));
         }
-        return out.toString();
+        Kept.set(row.getChildren(), kids);
+        return row;
+    }
+
+    /** The bar pressed: its alert, when it opened and settled, how long it ran, and the page that answers it. */
+    private Node storyCard(Inbox.AlertStory s) {
+        int now = ui.game.getMonth();
+        VBox card = card();
+        card.getChildren().add(Kept.scope("title", () -> words(s.title(), Palette.strong(13, Palette.TEXT_HEAD))));
+        String ran = s.isSettled() ? "opened " + CityCalendar.format(s.opened()) + " · settled " + CityCalendar.format(s.settled()) + " · ran " + span(s.settled() - s.opened())
+                : "opened " + CityCalendar.format(s.opened()) + " · still open, " + span(now - s.opened());
+        card.getChildren().add(Kept.scope("ran", () -> words(ran, Palette.words(12, Palette.TEXT_LABEL))));
+        Alerts.Kind k = kindOf(s.kind());
+        if (k != null) {
+            Alerts.Page p = pageOf(k);
+            card.getChildren().add(Kept.scope("page", () -> {
+                HBox row = Kept.row(6, button(p.label() + " ›", () -> go(p, k)));
+                row.setAlignment(Pos.CENTER_LEFT);
+                return row;
+            }));
+        }
+        return card;
+    }
+
+    /** The page that answers a kind: the first its reading names, or its group's where the reading names none. */
+    private Alerts.Page pageOf(Alerts.Kind k) {
+        for (Alerts.Reading r : Alerts.measure(ui.game)) if (r.kind() == k && !r.pages().isEmpty()) return r.pages().get(0);
+        return Alerts.groupOf(k).home();
+    }
+
+    private static Alerts.Kind kindOf(String name) {
+        for (Alerts.Kind k : Alerts.Kind.values()) if (k.name().equals(name)) return k;
+        return null;
     }
 
     /* =====================================================================
@@ -499,6 +952,9 @@ final class AlertsScreen {
             case REPORTS -> Icons.REPORTS;
             case RESERVES, LEAVING, DOLLAR_DEBT -> Icons.TRADE;
             case SAVES -> Icons.SAVE;
+            case SERVICES -> Icons.SERVICES;
+            case INFRASTRUCTURE -> Icons.INFRASTRUCTURE;
+            case SECTORS -> Icons.SECTOR;
         };
     }
 
@@ -546,6 +1002,9 @@ final class AlertsScreen {
             case LEAVING -> ui.tradeScreen.open(TradeScreen.RESERVES, TradeScreen.LEAVE);
             case DOLLAR_DEBT -> ui.tradeScreen.open(TradeScreen.CURRENCY, TradeScreen.DEBT);
             case SAVES -> ui.showSavingMenu();
+            case SERVICES -> ui.servicesScreen.openPage();
+            case INFRASTRUCTURE -> ui.infrastructureScreen.showInfrastructureMenu();
+            case SECTORS -> ui.sectorScreen.showSectorMenu();
         }
     }
 
@@ -558,6 +1017,31 @@ final class AlertsScreen {
             return;
         }
         ui.landScreen.showLandMenu();
+    }
+
+    /** One story in a list - the dropped-down inbox's, which KeptBench still draws (UX23): the alert, and its lines, the newest last. */
+    static VBox storyRow(Inbox.AlertStory s, Runnable go) {
+        Label title = words(s.title(), Palette.strong(12, s.isSettled() ? Palette.TEXT_LABEL : Palette.TEXT_HEAD));
+        Label lines = words(storyWords(s), Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        VBox row = Kept.column(2, title, lines);
+        row.setStyle("-fx-padding: 6 8 6 10; -fx-border-color: " + (s.isSettled() ? Palette.EDGE : Palette.WARN)
+                + "; -fx-border-width: 0 0 0 2; -fx-cursor: hand;");
+        Kept.give(row.onMouseClickedProperty(), e -> go.run());
+        return row;
+    }
+
+    /** "opened Mar 1907 · dismissed May 1907 · settled Jan 1908", the first and the last five of a long one. */
+    static String storyWords(Inbox.AlertStory s) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < s.size(); i++) {
+            if (s.size() > 6 && i > 0 && i < s.size() - 5) {
+                if (i == 1) out.append(" · …");
+                continue;
+            }
+            if (i > 0) out.append(" · ");
+            out.append(s.said(i)).append(' ').append(CityCalendar.format(s.month(i)));
+        }
+        return out.toString();
     }
 
     /* ----- pieces ----- */

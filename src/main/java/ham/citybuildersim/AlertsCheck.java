@@ -1,5 +1,8 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.ui.AlertsBench;
+import ham.citybuildersim.ui.FrameBench;
+
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.lang.reflect.Field;
@@ -136,6 +139,10 @@ public class AlertsCheck {
         gaps();
         theAdviceIsTheNeeds();
         oneVerdict();
+        figures();
+        groups();
+        recordCounts();
+        drawn();
 
         out.println(fails == 0 ? "\nOK" : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -1218,5 +1225,421 @@ public class AlertsCheck {
         set(g, "month", 36);
         List<Object> lived = get(g.getEconomyManager().getNationalAccounts(), "history");
         while (lived.size() < 36) lived.add(lived.get(0));
+    }
+
+    /* =====================================================================
+       14. THE FIGURE THAT HEADS AN ALERT IS THE ONE ITS LINE IS ABOUT (UX23, CHECK 4)
+       ===================================================================== */
+
+    static void figures() {
+        out.println("\n--- 14. the figure that heads an alert is the one its line is about ---");
+        Formats f = Formats.INSTANCE;
+
+        Game roads = founded("check4-highways");
+        Alerts.Reading h = cause(roads, Alerts.Kind.HIGHWAYS);
+        double through = roads.getInfrastructureManager().getThroughServed();
+        report("HIGHWAYS: the figure is the share of through trips on highways, the words its line opens with",
+                h.figure().equals(CityNeeds.servedPct(Math.min(1, through))) && h.line().startsWith(h.figure()) && !h.figure().equals(Alerts.words(h.unit(), h.value())), h.figure() + " | " + h.line());
+        assertTrue("   and what a month reads is the fill it was: its value and steps are the fill's, whatever is printed", h.unit() == Alerts.Unit.TIMES && h.holds() && h.step() >= 1);
+
+        Game pensions = founded("check4-pensions");
+        Alerts.Reading p = cause(pensions, Alerts.Kind.PENSIONS);
+        double gap = pensions.getEconomyManager().getPensionShortfall();
+        report("PENSIONS: the figure is what is short a month, in money, the words its line opens with",
+                p.figure().equals(Alerts.words(Alerts.Unit.MONEY, gap)) && p.line().startsWith(p.figure()) && p.unit() == Alerts.Unit.SHARE, p.figure() + " | " + p.line());
+
+        Game budget = founded("check4-budget");
+        Alerts.Reading b = cause(budget, Alerts.Kind.BUDGET);
+        double balance = budget.getEconomyManager().getNationalAccounts().getBalance();
+        report("BUDGET: the figure is what the budget is short a month, in money, the words its line opens with",
+                b.figure().equals(Alerts.words(Alerts.Unit.MONEY, -balance)) && b.line().startsWith(b.figure()) && b.unit() == Alerts.Unit.SHARE, b.figure() + " | " + b.line());
+
+        Game owes = founded("check4-debt");
+        Alerts.Reading d = cause(owes, Alerts.Kind.DOLLAR_DEBT);
+        report("DOLLAR_DEBT: the figure is what is owed, the sum its line opens with, not the share the reserves hold of it",
+                d.figure().equals(f.sum(owes.getForeignAccounts().getForeignDebt())) && d.line().startsWith(d.figure()) && d.unit() == Alerts.Unit.SHARE
+                        && Math.abs(d.value() - owes.getForeignAccounts().getReserves() / owes.getForeignAccounts().getForeignDebt()) < 1e-9, d.figure() + " | " + d.line());
+
+        Game abroad = founded("check4-leaving");
+        Alerts.Reading thin = cause(abroad, Alerts.Kind.MONEY_LEAVING);
+        CapitalFlows hot = abroad.getCapitalFlows();
+        set(hot, "panicUntil", abroad.getMonth() + 5);
+        set(hot, "lastMonth", abroad.getMonth());
+        set(hot, "panicReason", "the currency fell 29% in a year, and only 0% of the money that can leave is backed by reserves");
+        Alerts.Reading ran = of(abroad, Alerts.Kind.MONEY_LEAVING);
+        report("MONEY_LEAVING stopped by the currency's fall: the figure is that fall, which its line says", ran.figure().equals("29%") && Math.abs(hot.stopFall() - .29) < 1e-9
+                && ran.line().contains("fell " + ran.figure()), ran.figure() + " | " + ran.line());
+        report("   the backing it was is still its value, and its steps, red and standing are as they were",
+                ran.value() == thin.value() && Arrays.equals(ran.steps(), thin.steps()) && ran.bad() == thin.bad() && ran.holds() && ran.unit() == thin.unit(),
+                ran.value() + " against " + thin.value());
+        set(hot, "panicReason", "the city defaulted abroad, and only 0% of the money that can leave is backed by reserves");
+        Alerts.Reading defaulted = of(abroad, Alerts.Kind.MONEY_LEAVING);
+        assertTrue("   stopped by anything else it has no fall to name, and prints the backing as before", Double.isNaN(hot.stopFall())
+                && defaulted.figure().equals(Alerts.words(defaulted.unit(), defaulted.value())));
+
+        Alerts.Reading plain = water(.3);
+        assertTrue("every other kind prints its value in its unit", plain.figure().equals(Alerts.words(plain.unit(), plain.value())) && plain.headline().isEmpty());
+    }
+
+    /* =====================================================================
+       15. THE GROUPS AND THE THREE ORDERS (UX23)
+       ===================================================================== */
+
+    static void groups() {
+        out.println("\n--- 15. the open alerts by the page that answers them, by age and worst first ---");
+        Game g = town("orders", 5);
+        quietly(() -> {
+            for (Alerts.Kind k : List.of(Alerts.Kind.POWER, Alerts.Kind.DEAD, Alerts.Kind.CELLS, Alerts.Kind.DOLLAR_DEBT, Alerts.Kind.IMPORT_COVER)) {
+                try {
+                    cause(g, k);
+                } catch (RuntimeException e) {
+                    // a kind this city cannot be put into is not this section's
+                }
+                g.simulateMonths(1);
+            }
+        });
+        Alerts.View view = g.getAlerts().view(g);
+        report("there are alerts of more than one colour and group to put in order", view.row().size() >= 4 && view.groups().size() >= 2, view.row().size() + " alerts, " + view.groups().size() + " groups");
+        List<Alerts.Group> order = new ArrayList<>();
+        int seen = 0;
+        boolean inside = true, ordered = true;
+        for (Alerts.Cluster c : view.groups()) {
+            order.add(c.group());
+            seen += c.alerts().size();
+            for (Alerts.Alert a : c.alerts()) inside &= Alerts.groupOf(a.kind()) == c.group();
+            List<Alerts.Alert> asRow = new ArrayList<>(view.row());
+            asRow.removeIf(a -> Alerts.groupOf(a.kind()) != c.group());
+            ordered &= asRow.equals(c.alerts());
+        }
+        assertTrue("every alert of the row is in a group once, the group its kind is in", seen == view.row().size() && inside);
+        assertTrue("the groups are in the needs' order, people, services, the ground, the money, the business, the game", order.equals(order.stream().sorted().toList()));
+        assertTrue("within a group the alerts keep the row's order: red before amber, the newest first", ordered);
+        assertTrue("a group's red and amber are counted by the model", view.groups().stream().allMatch(c -> c.reds() + c.ambers() == c.alerts().size()
+                && c.reds() == c.alerts().stream().filter(Alerts.Alert::isBad).count()));
+        List<Alerts.Alert> age = view.byAge();
+        boolean aged = age.size() == view.row().size() && new ArrayList<>(age).containsAll(view.row());
+        for (int i = 1; i < age.size(); i++) aged &= age.get(i - 1).opened() <= age.get(i).opened();
+        assertTrue("by age: every alert once, the oldest first", aged);
+        List<Alerts.Alert> worst = view.worstFirst();
+        boolean worse = worst.size() == view.row().size() && new ArrayList<>(worst).containsAll(view.row());
+        for (int i = 1; i < worst.size(); i++) {
+            Alerts.Alert a = worst.get(i - 1), z = worst.get(i);
+            worse &= a.isBad() || !z.isBad();
+            if (a.isBad() == z.isBad()) worse &= a.reading().step() >= z.reading().step();
+        }
+        assertTrue("worst: red before amber, then by how many steps past", worse);
+        Alerts.Alert oldest = view.oldest();
+        assertTrue("the oldest is the one that opened first, and the reds and ambers are the row's", oldest != null && view.row().stream().allMatch(a -> a.opened() >= oldest.opened())
+                && view.reds() + view.ambers() == view.row().size() && view.open() == view.row().size() + view.dismissed().size()
+                && view.openReds() + view.openAmbers() == view.open());
+        Set<Alerts.Group> homes = EnumSet.noneOf(Alerts.Group.class);
+        for (Alerts.Kind k : Alerts.Kind.values()) homes.add(Alerts.groupOf(k));
+        assertTrue("every group has a kind, and a page to link to", homes.size() == Alerts.Group.values().length && Arrays.stream(Alerts.Group.values()).allMatch(x -> x.home() != null));
+    }
+
+    /* =====================================================================
+       16. THE RECORD'S COUNTS: the inbox's, so no screen counts them (UX23)
+       ===================================================================== */
+
+    static void recordCounts() {
+        out.println("\n--- 16. the record of alerts: counts the inbox gives ---");
+        Inbox inbox = new Inbox();
+        assertTrue("an empty record has none, and no first month", inbox.recorded() == 0 && inbox.stillOpen() == 0 && inbox.firstOpened() == -1);
+        inbox.tellAlert("POWER", "Power is short", 10, Inbox.AlertStory.OPENED);
+        inbox.tellAlert("WATER", "Water is tight", 20, Inbox.AlertStory.OPENED);
+        inbox.tellAlert("DEAD", "The dead wait", 24, Inbox.AlertStory.OPENED);
+        inbox.tellAlert("WATER", "Water is tight", 30, Inbox.AlertStory.SETTLED);
+        inbox.tellAlert("DEAD", "The dead wait", 40, Inbox.AlertStory.DISMISSED);
+        assertTrue("three in the record, two still open, the first opened in month 10", inbox.recorded() == 3 && inbox.stillOpen() == 2 && inbox.firstOpened() == 10);
+        Inbox.AlertStory water = inbox.story("WATER");
+        assertTrue("a story's opened and settled months are its first line's and its last", water.opened() == 20 && water.settled() == 30 && inbox.story("POWER").settled() == -1);
+        assertTrue("settled since a month counts those whose settling is at or after it", inbox.settledSince(30) == 1 && inbox.settledSince(31) == 0 && inbox.settledSince(0) == 1);
+        assertTrue("open before a month counts the open ones that opened before it, never the settled", inbox.openBefore(11) == 1 && inbox.openBefore(25) == 2 && inbox.openBefore(10) == 0 && inbox.openBefore(1000) == 2);
+    }
+
+    /* =====================================================================
+       17 and 18. THE DRAWN PAGE: the open list, the letters, the history and the mail chip (UX23)
+       ===================================================================== */
+
+    static final double[][] WINDOWS = {{1920, 1080}, {1536, 864}};
+
+    /** Work that may throw what the toolkit's bench throws. */
+    interface Work { void run() throws Exception; }
+
+    /** What the model prints while a month is played is kept out of the check's. */
+    static void quietlyDo(Work work) throws Exception {
+        PrintStream real = System.out;
+        System.setOut(quiet);
+        try {
+            work.run();
+        } finally {
+            System.setOut(real);
+        }
+    }
+    static AlertsBench bench;
+    static Game city;
+
+    static void foundCity(int months, boolean grown) throws Exception {
+        if (bench != null) bench.frame.shut();
+        GameFiles files = GameFiles.scratch("alertscheck-drawn");
+        GamePrefs prefs = GamePrefs.load(files);
+        prefs.setFullScreen(false);
+        prefs.save(files);
+        quietlyDo(() -> {
+            city = ham.citybuildersim.ui.FollowBench.fx(() -> LongPlaytest.probeTodayCity(files, null));
+            ham.citybuildersim.ui.FollowBench.fx(() -> {
+                LongPlaytest.probePlay(city, months);
+                return null;
+            });
+            bench = new AlertsBench(city);
+            if (grown) {
+                bench.frame.change(() -> {
+                    BuildingManager bm = city.getBuildingManager();
+                    for (BuildingsStacks stack : List.copyOf(bm.getStacksView())) bm.addStack(stack.getBuilding(), stack.getQuantity() * (MoneyPagesCheck.TIMES - 1), true);
+                });
+            }
+            // Enough alerts to group: caused, a month to record them, and caused again, since the month puts right what it can.
+            causeMore();
+            bench.month();
+            causeMore();
+        });
+    }
+
+    /** The kinds this page is checked on, caused where they do not hold. */
+    static void causeMore() throws Exception {
+        bench.frame.change(() -> {
+            for (Alerts.Kind k : List.of(Alerts.Kind.POWER, Alerts.Kind.WATER, Alerts.Kind.DEAD, Alerts.Kind.CELLS, Alerts.Kind.DOLLAR_DEBT, Alerts.Kind.TREASURY,
+                    Alerts.Kind.IMPORT_COVER, Alerts.Kind.STREETS, Alerts.Kind.HOMES)) {
+                if (city.getAlerts().view(city).of(k) != null) continue;
+                try {
+                    cause(city, k);
+                } catch (RuntimeException e) {
+                    // not this city's
+                }
+            }
+        });
+    }
+
+    /** What the open list says of one alert: its title, and "  ×n" where several of its kind hold. */
+    static String titleOf(Alerts.Alert a) { return a.title() + (a.count() > 1 ? "  ×" + a.count() : ""); }
+
+    static int at(List<String> words, String exact) { return words.indexOf(exact); }
+
+    static long times(List<String> words, String exact) { return words.stream().filter(exact::equals).count(); }
+
+    static void drawn() throws Exception {
+        String cannot = FrameBench.startJavaFx();
+        if (cannot != null) {
+            out.println("\nAlertsCheck: the drawn sections skipped, JavaFX cannot start here (" + cannot + ")");
+            return;
+        }
+        for (boolean grown : new boolean[] {false, true}) {
+            String label = grown ? "a city of millions" : "the young town";
+            foundCity(14, grown);
+            openList(label);
+            lettersAndHistory(label);
+        }
+        if (bench != null) bench.frame.shut();
+    }
+
+    static void openList(String label) throws Exception {
+        out.println("\n--- 17. the open list drawn: " + label + " ---");
+        bench.open(AlertsBench.OPEN);
+        Alerts.View view = city.getAlerts().view(city);
+        List<String> words = bench.words();
+        report("the page is Alerts on its Open tab, with alerts to show", bench.shown() && AlertsBench.OPEN.equals(bench.tab()) && view.row().size() >= 3, view.row().size() + " open");
+        // Every open alert once, under its group, the groups in order.
+        boolean once = true, under = true, headsInOrder = true;
+        int lastHead = -1;
+        StringBuilder wrong = new StringBuilder();
+        List<Alerts.Cluster> clusters = view.groups();
+        for (int c = 0; c < clusters.size(); c++) {
+            Alerts.Cluster cl = clusters.get(c);
+            int head = at(words, cl.group().label());
+            int next = c + 1 < clusters.size() ? at(words, clusters.get(c + 1).group().label()) : words.size();
+            headsInOrder &= head > lastHead && times(words, cl.group().label()) == 1;
+            lastHead = head;
+            String counts = (cl.reds() > 0 ? cl.reds() + " red" : "") + (cl.reds() > 0 && cl.ambers() > 0 ? " · " : "") + (cl.ambers() > 0 ? cl.ambers() + " amber" : "");
+            under &= words.contains(counts) && words.contains(cl.group().label() + " ›");
+            for (Alerts.Alert a : cl.alerts()) {
+                int i = at(words, titleOf(a));
+                once &= times(words, titleOf(a)) == 1;
+                boolean placed = i > head && i < next;
+                under &= placed;
+                if (!placed || times(words, titleOf(a)) != 1) wrong.append(titleOf(a)).append(" @").append(i).append(" in ").append(cl.group()).append(" [").append(head).append(',').append(next).append("]; ");
+            }
+        }
+        report("every open alert is on the page once, under the head of the group its page is, with the head's counts and its link", once && under && headsInOrder, wrong.toString());
+        int ra = at(words, "TO ACT ON"), rw = at(words, "TO WATCH"), ro = at(words, "THE OLDEST");
+        Alerts.Alert oldest = view.oldest();
+        report("the head: TO ACT ON the reds, TO WATCH the ambers, THE OLDEST how long the oldest has stood with its title and year",
+                ra >= 0 && words.get(ra + 1).equals(String.valueOf(view.reds())) && words.get(rw + 1).equals(String.valueOf(view.ambers()))
+                        && words.get(ro + 1).equals(AlertsBench.years(city.getMonth() - oldest.opened()))
+                        && words.get(ro + 2).equals(oldest.title() + ", since " + CityCalendar.yearOf(oldest.opened())), ra + " " + rw + " " + ro);
+        // The two figures filter, and a second press clears.
+        boolean reds = view.reds() > 0, ambers = view.ambers() > 0;
+        bench.pressBox("TO ACT ON");
+        List<String> redOnly = bench.words();
+        boolean filtered = "red".equals(bench.tone());
+        for (Alerts.Alert a : view.row()) filtered &= a.isBad() == (times(redOnly, titleOf(a)) == 1) && times(redOnly, titleOf(a)) <= 1;
+        bench.pressBox("TO ACT ON");
+        report("TO ACT ON pressed filters the list to the reds, and pressed again to all", reds && filtered && "both".equals(bench.tone()), bench.tone());
+        bench.pressBox("TO WATCH");
+        List<String> amberOnly = bench.words();
+        boolean watchOnly = "amber".equals(bench.tone());
+        for (Alerts.Alert a : view.row()) watchOnly &= a.isBad() != (times(amberOnly, titleOf(a)) == 1);
+        report("TO WATCH pressed filters it to the ambers", ambers && watchOnly, bench.tone());
+        bench.pressBox("TO WATCH");
+        bench.open(AlertsBench.HISTORY);
+        bench.openWatch();
+        boolean watch = AlertsBench.OPEN.equals(bench.tab()) && "amber".equals(bench.tone());
+        for (Alerts.Alert a : view.row()) watch &= a.isBad() != (times(bench.words(), titleOf(a)) == 1);
+        report("openWatch opens the page on the Open tab filtered to the ambers", watch, bench.tone());
+        bench.open(AlertsBench.OPEN);
+        bench.pressBox("TO WATCH");
+        // The order, three ways, and kept for the session.
+        Alerts.Alert first = view.row().get(0);
+        for (String[] choice : new String[][] {{"By age", "AGE"}, {"Worst", "WORST"}, {"By page", "PAGE"}}) {
+            bench.pressWords(choice[0]);
+            List<String> w = bench.words();
+            List<Alerts.Alert> expected = choice[1].equals("AGE") ? view.byAge() : choice[1].equals("WORST") ? view.worstFirst() : view.row();
+            boolean sameOrder = choice[1].equals(bench.order());
+            int last = -1;
+            if (!choice[1].equals("PAGE")) {
+                for (Alerts.Alert a : expected) {
+                    int i = at(w, titleOf(a));
+                    sameOrder &= i > last && times(w, titleOf(a)) == 1;
+                    last = i;
+                }
+                for (Alerts.Cluster cl : view.groups()) sameOrder &= !w.contains(cl.group().label() + " ›");
+            } else {
+                for (Alerts.Cluster cl : view.groups()) sameOrder &= w.contains(cl.group().label() + " ›");
+            }
+            report("the order " + choice[0] + ": the alerts in the model's order" + (choice[1].equals("PAGE") ? ", under their heads" : ", no groups"), sameOrder, bench.order());
+        }
+        bench.pressWords("By age");
+        bench.open(AlertsBench.HISTORY);
+        bench.open(AlertsBench.OPEN);
+        assertTrue("the order chosen is kept for the session", "AGE".equals(bench.order()));
+        bench.pressWords("By page");
+        // A row opens in place, a second press closes it; the title opens the alert's own view; the cross dismisses.
+        report("a row pressed opens in place, with its page and Dismiss", bench.pressBox(titleOf(first)) && first.kind().name().equals(bench.unfolded())
+                && bench.words().contains("Dismiss") && bench.words().stream().anyMatch(t -> t.startsWith("Open since")), bench.unfolded());
+        bench.pressBox(titleOf(first));
+        report("a second press closes it", bench.unfolded().isEmpty() && !bench.words().contains("Dismiss"), bench.unfolded());
+        bench.pressWords(titleOf(first));
+        report("the row's title opens the alert's own view", first.kind().name().equals(bench.kind()), bench.kind());
+        bench.open(AlertsBench.OPEN);
+        bench.pressCross(titleOf(first));
+        Alerts.View after = city.getAlerts().view(city);
+        report("the cross puts the alert away: off the row, dismissed, off the page", after.of(first.kind()) != null && after.of(first.kind()).standing().isDismissed()
+                && times(bench.words(), titleOf(first)) == 0, "" + after.of(first.kind()));
+        quietlyDo(() -> bench.frame.change(() -> city.getAlerts().undo(city, first.kind())));
+        // Fit, at both windows.
+        for (double[] size : WINDOWS) {
+            bench.size(size[0], size[1]);
+            bench.open(AlertsBench.OPEN);
+            bench.pressBox(titleOf(city.getAlerts().view(city).row().get(0)));
+            List<String> faults = bench.faults();
+            report("fit at " + (int) size[0] + "x" + (int) size[1] + ", " + label + ": nothing past the panel, no words cut short or over words", faults.isEmpty(),
+                    faults.subList(0, Math.min(4, faults.size())).toString());
+        }
+        // A month keeps the nodes and the scroll.
+        bench.open(AlertsBench.OPEN);
+        List<Alerts.Alert> rows = city.getAlerts().view(city).row();
+        List<Object> nodes = new ArrayList<>();
+        for (Alerts.Alert a : rows) nodes.add(bench.nodeOf(titleOf(a)));
+        double[] at = bench.scroll();
+        double put = at == null ? 0 : Math.min(at[1] / 2, 400);
+        if (at != null && at[1] > 0) bench.scrollTo(put);
+        double[] stood = bench.scroll();
+        int[] keeps = bench.monthKeeps();
+        List<Alerts.Alert> then = city.getAlerts().view(city).row();
+        int stayed = 0;
+        boolean same = true;
+        for (int i = 0; i < rows.size(); i++) {
+            Alerts.Kind kind = rows.get(i).kind();
+            Object now = bench.nodeOf(titleOf(rows.get(i)));
+            if (now == null || nodes.get(i) == null || then.stream().noneMatch(a -> a.kind() == kind)) continue;
+            stayed++;
+            same &= now == nodes.get(i);
+        }
+        report("a month passing keeps each row that is still open: the same node, drawn again", stayed > 0 && same, stayed + " rows stayed; " + keeps[1] + " of " + keeps[0] + " nodes of the page");
+        double[] scrolled = bench.scroll();
+        if (at != null && at[1] > 0 && stood != null && scrolled != null && scrolled[1] >= stood[0]) {
+            report("...and where the page was scrolled to (" + String.format("%.0f", stood[0]) + " px before, " + String.format("%.0f", scrolled[0]) + " after)", Math.abs(scrolled[0] - stood[0]) <= 2, String.valueOf(scrolled[0]));
+        } else {
+            out.println("  (the page is no taller than its window here: no scroll to keep)");
+        }
+    }
+
+    static void lettersAndHistory(String label) throws Exception {
+        out.println("\n--- 18. the letters, the history and the mail chip drawn: " + label + " ---");
+        Inbox inbox = city.getInbox();
+        quietlyDo(() -> bench.frame.change(() -> {
+            inbox.all().add(new Notice("demolished", "A demolition is done", List.of("It is done."), city.getMonth()));
+            inbox.all().add(new Notice("resolved", "The bank is rescued", List.of("It is open again."), city.getMonth()));
+        }));
+        int unread = inbox.unreadLetters();
+        report("the mail chip counts the letters not yet read", unread >= 2 && bench.chip().equals(String.valueOf(unread)), bench.chip() + " against " + unread);
+        bench.pressChip();
+        List<String> words = bench.words();
+        boolean only = bench.shown() && AlertsBench.LETTERS.equals(bench.tab());
+        for (Notice n : inbox.lettersNewestFirst()) only &= words.stream().filter(t -> t.endsWith(n.getTitle())).count() == 1;
+        for (Alerts.Alert a : city.getAlerts().view(city).row()) only &= times(words, titleOf(a)) == 0;
+        report("the chip opens Alerts on Letters: the letters and only the letters, each once", only, words.size() + " words");
+        Notice one = inbox.lettersNewestFirst().get(0);
+        int before = inbox.unreadLetters();
+        bench.pressBox("[!]  " + one.getTitle());
+        report("a letter opened is read, its body shown, and the chip counts one fewer", one.isRead() && bench.words().contains(one.getBody().get(0))
+                && inbox.unreadLetters() == before - 1 && bench.chip().equals(inbox.unreadLetters() == 0 ? "" : String.valueOf(inbox.unreadLetters())), bench.chip());
+        // History.
+        bench.open(AlertsBench.HISTORY);
+        Alerts.View view = city.getAlerts().view(city);
+        words = bench.words();
+        int now = city.getMonth(), r = at(words, "IN THE RECORD"), s = at(words, "STILL OPEN"), d = at(words, "SETTLED");
+        report("the head: in the record, still open with its reds and ambers, settled this year", r >= 0 && words.get(r + 1).equals(String.valueOf(inbox.recorded()))
+                && words.get(s + 1).equals(String.valueOf(view.open())) && words.get(s + 2).equals(view.openReds() + " red · " + view.openAmbers() + " amber")
+                && words.get(d + 1).equals(String.valueOf(inbox.settledSince(AlertsBench.yearOpened(now)))), r + " " + s + " " + d);
+        for (String range : new String[] {"50 years", "10 years", "the first"}) {
+            if (!range.equals("the first")) bench.pressWords(range);
+            else bench.pressWords(String.valueOf(CityCalendar.yearOf(inbox.firstOpened())));
+            int start = bench.start();
+            boolean right = true;
+            StringBuilder wrong = new StringBuilder();
+            for (String key : bench.barKeys()) {
+                Inbox.AlertStory story = null;
+                for (Inbox.AlertStory c : inbox.stories()) if ((c.kind() + "@" + c.opened()).equals(key)) story = c;
+                double span = Math.max(1, now - start), x = (Math.max(story.opened(), start) - start) / span * AlertsBench.track();
+                double right_ = ((story.isSettled() ? story.settled() : now) - start) / span * AlertsBench.track();
+                AlertsBench.Bar bar = bench.bar(key);
+                boolean ok = bar != null && Math.abs(bar.x() - Math.min(x, AlertsBench.track() - 3)) <= 2 && Math.abs(bar.x() + bar.width() - Math.max(right_, x + 3)) <= 3
+                        && (story.isSettled() ? bar.tick() >= 0 && "grey".equals(bar.tone()) : bar.tick() < 0 && !"grey".equals(bar.tone()));
+                right &= ok;
+                if (!ok) wrong.append(story.title()).append(' ').append(bar).append(" expected x ").append(x).append(" to ").append(right_).append("; ");
+            }
+            report("History from " + range + ": each bar runs from the month its alert opened to now or to the month it settled", right && !bench.barKeys().isEmpty(), wrong.toString());
+        }
+        words = bench.words();
+        int old = inbox.openBefore(now - AlertsBench.longStanding());
+        report("one sentence the record earns, from the inbox's counts", words.stream().anyMatch(t -> old == 0 ? t.contains("None of the open alerts has stood a decade") || t.contains("Nothing is open")
+                : t.contains(old + (old == 1 ? " open alert opened" : " open alerts opened"))), "" + old);
+        String key = bench.barKeys().get(bench.barKeys().size() - 1);
+        Inbox.AlertStory last = null;
+        for (Inbox.AlertStory c : inbox.stories()) if ((c.kind() + "@" + c.opened()).equals(key)) last = c;
+        bench.pressBar(key);
+        String ran = last.isSettled() ? "opened " + CityCalendar.format(last.opened()) + " · settled " + CityCalendar.format(last.settled()) + " · ran " + AlertsBench.span(last.settled() - last.opened())
+                : "opened " + CityCalendar.format(last.opened()) + " · still open, " + AlertsBench.span(now - last.opened());
+        report("a bar pressed opens its card under the line: title, opened, settled and how long it ran", key.equals(bench.picked()) && bench.words().contains(ran), bench.picked());
+        bench.pressBar(key);
+        assertTrue("...and pressed again closes it", bench.picked().isEmpty());
+        for (double[] size : WINDOWS) {
+            bench.size(size[0], size[1]);
+            bench.pressBar(key);
+            List<String> faults = bench.faults();
+            report("fit at " + (int) size[0] + "x" + (int) size[1] + ", " + label + ": History with a bar open has no faults", faults.isEmpty(), faults.subList(0, Math.min(4, faults.size())).toString());
+            bench.pressBar(key);
+        }
+        bench.open(AlertsBench.OPEN);
     }
 }

@@ -2051,7 +2051,7 @@ public class UserInterface extends Application {
     private int clockAt = -1;
 
     /** Where the inbox's envelope is drawn in the header, so a notice read elsewhere can redraw its count. */
-    private StackPane inboxHolder;
+    StackPane inboxHolder;
 
     /**
      * The construction panel's box, empty and styled.
@@ -6125,7 +6125,8 @@ public class UserInterface extends Application {
      * AT REST IT IS AN ENVELOPE WITH A COUNT (rule 1 above), at the header's
      * right since 0.7.21: the mockups' button, the unread count as a badge on
      * its corner - red while something urgent is unread, grey otherwise. A
-     * click drops the list down at the stage's top right, or puts it away.
+     * click opens Alerts on its Letters tab (UX23); the list that used to drop down under it is that tab's, drawn by noticeRow() there,
+     * and what is left of the corner's list is KeptBench's third panel, which no click of a player's opens.
      */
     void refreshInboxButton() {
         if (inboxHolder == null || game.getInbox() == null) return;
@@ -6158,8 +6159,10 @@ public class UserInterface extends Application {
         envelope.setMinSize(40, 40);
         Pieces.prefSize(envelope, 40, 40);
         envelope.setMaxSize(40, 40);
-        envelope.setStyle("-fx-background-color: " + (inboxOpen ? Palette.PINNED : Palette.RAISED) + ";"
-                + " -fx-background-radius: 8; -fx-border-color: " + (inboxOpen ? Palette.ACCENT : Palette.EDGE) + ";"
+        // On while the letters are the page on show (UX23): the envelope opens Alerts on its Letters tab.
+        boolean lettersOn = AlertsScreen.SCREEN.equals(currentScreen) && alertsScreen.kind() == null && AlertsScreen.LETTERS.equals(alertsScreen.tab());
+        envelope.setStyle("-fx-background-color: " + (lettersOn ? Palette.PINNED : Palette.RAISED) + ";"
+                + " -fx-background-radius: 8; -fx-border-color: " + (lettersOn ? Palette.ACCENT : Palette.EDGE) + ";"
                 + " -fx-border-radius: 8; -fx-cursor: hand;");
         if (unread > 0) {
             // The count comes and goes: a scope of its own.
@@ -6179,11 +6182,10 @@ public class UserInterface extends Application {
         }
         Kept.give(envelope.onMouseClickedProperty(), e -> {
             mapAwayFromHeader();
-            inboxOpen = !inboxOpen;
-            refreshInbox();
+            alertsScreen.openLetters();
         });
-        Kept.tip(envelope, letters == 0 ? "The inbox: no letters"
-                : "The inbox: " + letters + (letters == 1 ? " letter" : " letters") + (unread > 0 ? ", " + unread + " unread" : ""), 1000);
+        Kept.tip(envelope, letters == 0 ? "Letters: none"
+                : "Letters: " + letters + (letters == 1 ? " letter" : " letters") + (unread > 0 ? ", " + unread + " unread" : ""), 1000);
         Kept.set(inboxHolder.getChildren(), List.of(envelope));
     }
 
@@ -6200,7 +6202,7 @@ public class UserInterface extends Application {
      * dismiss - and dismiss is now what closing the inbox means, while pay and
      * manage are both on the screen the button opens.
      */
-    private VBox noticeRow(Notice notice) {
+    VBox noticeRow(Notice notice) {
 
         boolean open = notice.getKey().equals(inboxExpanded);
         boolean done = notice.isResolved();
@@ -6226,6 +6228,8 @@ public class UserInterface extends Application {
             game.getInbox().markRead(notice, game.getMonth());
             inboxExpanded = open ? "" : notice.getKey();
             refreshInbox();
+            // Drawn on the Letters tab too (UX23): the page it is on draws the letter again, unfolded or folded.
+            if (AlertsScreen.SCREEN.equals(currentScreen)) alertsScreen.show();
         });
 
         VBox row = Kept.column(0, head);
@@ -6274,7 +6278,7 @@ public class UserInterface extends Application {
         refreshInbox();
     }
 
-    private String dealLabel(String key) {
+    String dealLabel(String key) {
         // The ground no port links (ET5): one notice for each landmass, "island:" and its id, so no exact key names it.
         if (LandmassView.noticeId(key) >= 0) {
             int island = LandmassView.noticeId(key);
@@ -6305,7 +6309,7 @@ public class UserInterface extends Application {
      * isPrivateInvestmentLandLocked() both go quiet once acknowledged, which is
      * what resolves the notice next month.
      */
-    private void deal(Notice notice) {
+    void deal(Notice notice) {
         inboxOpen = false;
         // The ground no port links (ET5): the port card, with that landmass chosen for the terminal's next order - or, where the
         // city owns no shore on it and a terminal cannot stand there yet, the Land office, where the sea in front of it is bought.
@@ -6521,8 +6525,7 @@ public class UserInterface extends Application {
             toastLifetimes.remove(life);
             toastStack.getChildren().remove(toast);
             game.getInbox().markRead(notice, game.getMonth());
-            inboxExpanded = notice.getKey();
-            inboxOpen = true;
+            alertsScreen.openLetter(notice.getKey());
             refreshInbox();
         });
         return toast;

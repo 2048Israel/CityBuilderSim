@@ -417,7 +417,7 @@ public class CapitalFlows {
         if (defaulted) {
             shock = "the city defaulted abroad";
         } else if (yearlyRateMove > PANIC_DEPRECIATION) {
-            shock = String.format("the currency fell %.0f%% in a year", yearlyRateMove * 100);
+            shock = FELL_BEFORE + String.format("%.0f", yearlyRateMove * 100) + FELL_AFTER;
         } else if (bankStressed) {
             shock = "the bank stopped lending";
         }
@@ -734,6 +734,25 @@ public class CapitalFlows {
 
     public boolean isStopped()      { return panicUntil >= 0 && lastMonth <= panicUntil; }
     public String  getStopReason()  { return panicReason; }
+
+    /** The words a run's reason says of the currency's fall: the one place they are written, and the one place they are read back (stopFall()). */
+    private static final String FELL_BEFORE = "the currency fell ", FELL_AFTER = "% in a year";
+
+    /**
+     * The fall in the currency the stop's reason names, as a share (0.29 for "the currency fell 29% in a year"), or not a number where the
+     * run was something else: a default, or the bank that stopped lending. Read back from the reason itself, so it is the number the reason
+     * prints and survives a save, and no month reads it (UX23, CHECK 4: the Alerts page heads the stop by it).
+     */
+    public double stopFall() {
+        int at = panicReason == null ? -1 : panicReason.indexOf(FELL_BEFORE);
+        int end = at < 0 ? -1 : panicReason.indexOf(FELL_AFTER, at);
+        if (end < 0) return Double.NaN;
+        try {
+            return Double.parseDouble(panicReason.substring(at + FELL_BEFORE.length(), end)) / 100;
+        } catch (NumberFormatException e) {
+            return Double.NaN;
+        }
+    }
     public int     getStopsSuffered() { return stopsSuffered; }
 
     /** The most that was ever here, and the widest the gap ever got. */

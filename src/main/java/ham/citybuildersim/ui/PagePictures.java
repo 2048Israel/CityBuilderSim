@@ -100,7 +100,9 @@ public final class PagePictures {
         out.add(new Page("city", () -> ui.frame.showGround()));
         out.add(new Page("city-alert", () -> { ui.frame.showGround(); ui.alertsScreen.openFirst(); }));
         out.add(new Page("city-alerts", () -> { ui.frame.showGround(); ui.alertsScreen.openList(); }));
-        out.add(new Page("city-inbox", () -> { ui.frame.showGround(); ui.inboxOpen = true; ui.redraw(); }));
+        // (UX23) the inbox is the Alerts page's Letters tab and its History: pictured where they are.
+        out.add(new Page("city-inbox", () -> { ui.frame.showGround(); ui.alertsScreen.openLetters(); }));
+        out.add(new Page("city-alerts-history", () -> { ui.frame.showGround(); ui.alertsScreen.openTab(AlertsScreen.HISTORY); }));
         out.add(new Page("map", () -> { ui.inboxOpen = false; ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); }));
 
         // -Dpictures.pick=NAME (UX18): the category of that kind opened with its tile picked, its card at the foot (BuildScreen.openOnBuilding()); unset, no tile is picked.
