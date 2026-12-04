@@ -22,7 +22,7 @@ import static ham.citybuildersim.ui.Levers.*;
  * The government tab: where the city's money came from and went, the road
  * from what it EARNED through the budget's SURPLUS to what the cash BANKED,
  * who pays every line and where each is decided, what the city owes and has
- * promised, and what its economy makes - four pages under five figures.
+ * promised, and what its economy makes - three pages under five figures (Output, what the city makes, moved to Sectors' The economy: UX20).
  *
  * WHY, and why it looks like this (0.7.31). Split out of UserInterface on
  * 2026-09-18 with its banners verbatim, it was a 560 px statement column
@@ -78,8 +78,8 @@ final class GovernmentScreen {
          Spending  what does it spend on, and what is it committed to? The
                    same, then the debt, the services that charge for
                    themselves and the pensions as three cards.
-         Output    how big is the economy, what is it made of, and is it
-                   growing? History's GDP layers, the four parts, the growth.
+         (Output, how big is the economy, what is it made of and is it
+         growing, left in UX20 for Sectors' The economy: EconomyPage.)
 
        EVERYTHING IS ALSO A SHARE OF ANNUAL GDP, because that is the only unit
        in which a budget can be compared with anything - another city, another
@@ -93,12 +93,12 @@ final class GovernmentScreen {
        blue's most of all), the rings' sand and the ordinary text colours.
        ===================================================================== */
 
-    /** The tab's four pages, in the strip's order; the first is the one it starts on, and falls back to for a page it does not know. */
+    /** The tab's three pages, in the strip's order; the first is the one it starts on, and falls back to for a page it does not know (Output left for Sectors' The economy, UX20). */
     static final String[] GOV_PAGES =
-            {"Overview", "Revenue", "Spending", "Output"};
+            {"Overview", "Revenue", "Spending"};
 
     /** Each page's icon on its chip (0.7.31). */
-    static final String[] GOV_ICONS = {Icons.OVERVIEW, Icons.COIN, Icons.FINANCES, Icons.REPORTS};
+    static final String[] GOV_ICONS = {Icons.OVERVIEW, Icons.COIN, Icons.FINANCES};
 
     String govPage = "Overview";
 
@@ -186,7 +186,7 @@ final class GovernmentScreen {
         List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
         targets.clear();
 
-        // In the panel (UX10) the same four pages in a form of their own, from the same figures; a scope of its own, so neither form takes the other's nodes.
+        // In the panel (UX10) the same three pages in a form of their own, from the same figures; a scope of its own, so neither form takes the other's nodes.
         if (ui.narrowNow()) {
             Kept.scope("panel/" + govPage, () -> panel.draw(em, na, all));
             return;
@@ -201,7 +201,6 @@ final class GovernmentScreen {
                 switch (govPage) {
                     case "Revenue"  -> revenuePage(p, em, na);
                     case "Spending" -> spendingPage(p, em, na, all);
-                    case "Output"   -> outputPage(p, na);
                     default         -> overviewPage(p, em, na, all);
                 }
                 return p;
@@ -1623,7 +1622,7 @@ final class GovernmentScreen {
     VBox economyCard(NationalAccounts na) {
         double annual = annualGdp(na);
         VBox card = card(cardHead(Icons.REPORTS, Palette.MONEY, "AGAINST THE ECONOMY", ECONOMY_INFO,
-                door("Output", Palette.ACCENT, () -> open("Output", null))));
+                door("The economy", Palette.ACCENT, () -> ui.sectorScreen.openEconomy())));
         card.setId("gov.economy");
         if (annual <= 0) {
             card.getChildren().add(Kept.scope("no year", () -> words(NO_YEAR, Palette.SIZE_LABEL + 1, Palette.TEXT_MUTED)));
@@ -2796,261 +2795,4 @@ final class GovernmentScreen {
             + "the gap widens with the dependency ratio rather than with anything you set. NEEDS YOU lists it only "
             + "when the budget is in deficit too - an unfunded promise the city is paying is not news; one it cannot "
             + "pay is.";
-
-    /* =====================================================================
-       THE OUTPUT (0.7.31)
-
-       The question: how big is the economy, what is it made of, and is it
-       growing? History's GDP in layers leads - a rolling year in founding
-       money, the header's real growth beside it - then the four parts as
-       cards with this month's nominal figures, this month's bar, and the
-       growth as five readings with no verdict tone: the header's GDP tile
-       owns the verdict (D12).
-       ===================================================================== */
-
-    void outputPage(VBox page, NationalAccounts na) {
-        // Kept (KP6): each section is a scope of its own, keyed by what it is.
-        page.getChildren().add(Kept.scope("hero", () -> outputHero(na)));
-
-        boolean narrow = ui.narrowNow();
-        int across = narrow ? 2 : 4;
-        javafx.scene.layout.GridPane four = equalColumns(across, TILE_GAP);
-        VBox[] cards = {Kept.scope("consumption", () -> consumptionCard(na)), Kept.scope("investment", () -> investmentCard(na)),
-                Kept.scope("government", () -> governmentCard(na)), Kept.scope("trade", () -> tradeCard(na))};
-        for (int i = 0; i < cards.length; i++) {
-            javafx.scene.layout.GridPane.setFillHeight(cards[i], true);
-            four.add(cards[i], i % across, i / across);
-        }
-        page.getChildren().add(four);
-
-        /*
-         * A STACKED BAR, NOT A RING, and the reason is arithmetic rather than
-         * taste: net exports can be negative, and a ring cannot draw a wedge
-         * that subtracts. The parts that add stand end to end, the mark is
-         * where GDP ends, and a part below nothing is what lies past the mark
-         * (UX10: it was drawn as one more part that added, so the bar's length
-         * was more than the GDP over it). Net exports in the muted ink, not
-         * green or red (B4).
-         */
-        OutputBar whole = OutputBar.of(na);
-        List<Segment> parts = new ArrayList<>();
-        for (int i = 0; i < whole.names().length; i++) {
-            double v = whole.values()[i];
-            parts.add(new Segment(Math.max(0, v), whole.colours()[i], false, null, null, whole.names()[i] + "\n" + s(v), null));
-        }
-        List<Tick> mark = whole.less() > 0 ? List.of(new Tick(whole.gdp(), Palette.TEXT_HEAD, 2, null, "GDP\n" + m(whole.gdp()))) : List.of();
-        page.getChildren().add(Kept.scope("one bar", () -> {
-            javafx.scene.layout.FlowPane key = Kept.flow(14, 2);
-            for (int i = 0; i < whole.names().length; i++) key.getChildren().add(keySwatch(whole.colours()[i], whole.names()[i] + " " + s(whole.values()[i])));
-            VBox bar = Kept.column(4, caption("THIS MONTH, AS ONE BAR", null), segmentBar(parts, 0, mark, 0, 14), key);
-            bar.setId("gov.bar");
-            if (whole.less() > 0) bar.getChildren().add(Kept.scope("less", () ->
-                    words("GDP " + m(whole.gdp()) + " ends at the mark: " + m(whole.less()) + " past it came from abroad or out of stock",
-                            Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
-            return bar;
-        }));
-
-        page.getChildren().add(Kept.scope("growth", () -> narrow ? panel.growth(na) : growthStrip(na)));
-        page.getChildren().add(Kept.scope("fold output", () -> details("output", "how many months are recorded", open, ui::redraw,
-                () -> column(statementLine("Months recorded", people(na.getMonthsRecorded())),
-                        statementNote(na.getMonthsRecorded() >= 12
-                                ? "A year or more, so the annual figures are measured."
-                                : String.format("Fewer than twelve, so the annual figure is %d months scaled up "
-                                        + "rather than a year measured.", na.getMonthsRecorded()))))));
-    }
-
-    /** The month's output as one bar: its four parts, what the parts that add come to, what the ones below nothing take off, and GDP, which is the one less the other. */
-    record OutputBar(String[] names, double[] values, String[] colours, double adds, double less, double gdp) {
-        static OutputBar of(NationalAccounts na) {
-            double[] v = {na.getConsumption(), na.getInvestment(), na.getGovernment(), na.getNetExports()};
-            double adds = 0, less = 0;
-            for (double x : v) if (x >= 0) adds += x; else less -= x;
-            return new OutputBar(new String[] {"Consumption", "Investment", "Government", "Net exports"}, v,
-                    new String[] {Palette.GDP_LAYERS[0], Palette.GDP_LAYERS[1], Palette.GDP_LAYERS[2], Palette.TEXT_MUTED}, adds, less, na.getGdp());
-        }
-    }
-
-    /** The layers' caption's (i). */
-    static final String LAYERS_INFO = "What GDP is made of over the years, as City History draws it in layers: "
-            + "consumption, investment and government stacked, each a rolling year in founding money, and the line "
-            + "real GDP - the gap between the stack and the line is net exports, negative below it. The cards "
-            + "under it are this month's, in today's money.";
-
-    /** WHAT THE CITY MAKES: History's layers chart at the left, this month's GDP, the year, a head and the real growth at the right. */
-    Region outputHero(NationalAccounts na) {
-        boolean narrow = ui.narrowNow();
-        double chartWide = narrow ? PanelPieces.CARD_WIDE : 880;
-        HistorySave h = ui.game.getHistorySave();
-        HistoryScreen.Trace trace = ui.historyScreen.traceFor(HistoryScreen.LAYERED);
-        String unit = trace.unit();
-        TimeChart.Stack stack = ui.historyScreen.gdpStack(h, unit);
-        // Kept (KP6): made once in its scope, told its data and its size at every draw (BankScreen.chart()'s way).
-        TimeChart chart = TimeChart.kept("government:output", ui.historyScreen, null, null, false);
-        chart.setData(h.getMonth(),
-                List.of(new TimeChart.Line(HistoryScreen.LAYERED, trace.label(), HistoryScreen.LAYERED_LINE, 0,
-                        ui.historyScreen.historyValues(h, HistoryScreen.LAYERED),
-                        v -> HistoryScreen.plotScale(unit, v), v -> ui.historyScreen.fmtUnit(unit, v), "")),
-                HistoryScreen.axisFor(unit), null, false, false, stack, List.of(), List.of(), List.of(),
-                "from the end of the first year");
-        chart.setSize(chartWide, narrow ? 190 : 220);
-        VBox left = Kept.column(4, caption("WHAT THE CITY MAKES · a rolling year, in founding money", LAYERS_INFO), chart,
-                Kept.scope("layers key", () -> ui.historyScreen.layersKey(stack.layers(), chartWide)));
-        left.setMinWidth(0);
-        HBox.setHgrow(left, Priority.ALWAYS);
-
-        double annual = annualGdp(na);
-        long heads = ui.game.getPopulationManager().getPopulation();
-        double[] growth = YearBook.realGrowth(h);
-        double grew = growth.length == 0 ? Double.NaN : growth[growth.length - 1];
-        VBox right = Kept.column(6,
-                words("GDP this month", Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL),
-                figure(m(na.getGdp()), 28, Palette.TEXT_HEAD),
-                words((gdpEstimated(na) ? "a year, annualised " : "a year ") + m(annual)
-                        + (heads > 0 && annual > 0 ? " · " + moneyFull(annual / heads) + " a head" : ""),
-                        Palette.SIZE_BODY + 1, Palette.TEXT_LABEL),
-                words(realGrowthWords(na.getMonthsRecorded(), grew), Palette.SIZE_BODY + 1, Palette.TEXT_LABEL),
-                door("Over the years", Palette.ACCENT, () -> ui.historyScreen.openOn(HistoryScreen.LAYERED)));
-        right.setId("gov.gdp");
-        // In the panel (UX10) the figures stand over the picture, the tab's answer first.
-        if (narrow) return Kept.scope("stacked", () -> card(right, left));
-        right.setMinWidth(240);
-        right.setPrefWidth(280);
-        right.setMaxWidth(280);
-
-        HBox card = Kept.row(24, left, right);
-        card.setAlignment(Pos.TOP_LEFT);
-        card.setMaxWidth(Double.MAX_VALUE);
-        card.setStyle("-fx-padding: 14 16 14 16; -fx-background-color: " + Palette.RAISED + ";"
-                + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";");
-        return card;
-    }
-
-    /** The header GDP tile's real growth, in its words (UserInterface's tile), without its verdict colour - that is the tile's. */
-    static String realGrowthWords(int recorded, double grew) {
-        if (recorded < 12) return "real growth from the second year";
-        if (Double.isNaN(grew)) return "real growth from month 24";
-        if (Math.abs(grew) < .0005) return "flat, real, 12 mo";
-        return (grew > 0 ? "▲ " : "▼ ") + Formats.INSTANCE.change(grew, 0, "%.1f%%").replaceFirst("^-", "") + " real, 12 mo";
-    }
-
-    /** One of the four parts' cards: its name, its figure, and its lines. */
-    static VBox partCard(String name, String colour, String amount, String info, Node... lines) {
-        Region swatch = Kept.region();
-        swatch.setMinSize(10, 10);
-        Pieces.prefSize(swatch, 10, 10);
-        swatch.setMaxSize(10, 10);
-        swatch.setStyle("-fx-background-color: " + colour + "; -fx-background-radius: 3;");
-        HBox head = Kept.row(6, swatch, caption(name, info));
-        head.setAlignment(Pos.CENTER_LEFT);
-        VBox card = card(head, figure(amount, 22, Palette.TEXT_HEAD));
-        card.setId("gov.part." + name);
-        for (Node n : lines) if (n != null) card.getChildren().add(n);
-        return card;
-    }
-
-    VBox consumptionCard(NationalAccounts na) {
-        return partCard("CONSUMPTION", Palette.GDP_LAYERS[0], m(na.getConsumption()), null,
-                cardLine("goods bought in shops", m(na.getConsumptionGoods()), null),
-                cardLine("rent paid", m(na.getConsumptionHousing()), null));
-    }
-
-    /** P34: stock built up. */
-    static final String STOCK_INFO = "Stock built up is output that has been made and not yet sold, so it counts "
-            + "the month it was produced rather than the month it clears.";
-
-    VBox investmentCard(NationalAccounts na) {
-        VBox card = partCard("INVESTMENT", Palette.GDP_LAYERS[1], m(na.getInvestment()), STOCK_INFO,
-                cardLine("construction put up", m(na.getInvestmentConstruction()), null),
-                cardLine("change in stock", s(na.getInvestmentInventories()), null));
-        if (na.getInvestmentValuables() != 0) {
-            card.getChildren().add(cardLine("new gold acquired by the mint", m(na.getInvestmentValuables()), null));
-        }
-        return card;
-    }
-
-    /** P35, rewritten (B5): what G is, as the model counts it. */
-    static final String GOVERNMENT_INFO = "Services with no market price, valued at cost: the utilities' staff, "
-            + "care, the schools, police and prisons, and the buses' and trains' staff and upkeep. The fees and fares "
-            + "are transfers, not a second lot of output. Land trading is not output.";
-
-    VBox governmentCard(NationalAccounts na) {
-        return partCard("GOVERNMENT", Palette.GDP_LAYERS[2], m(na.getGovernment()), GOVERNMENT_INFO,
-                words("the city's own services, at cost", Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
-    }
-
-    /**
-     * NET EXPORTS: what was sold abroad against what was bought, as two bars
-     * on one scale - exports in the business violet, imports in its darker
-     * step in three parts - with the parts named for what they are (B5:
-     * "Steel exported" was every sector's exports, "Scrap imported" every
-     * sector's imports but the shops' food and the builders' materials). Since HL1 (2026-11-11) the rest also
-     * leaves out what Business Services buys abroad for the bank: the bank's output is in no term of GDP.
-     */
-    VBox tradeCard(NationalAccounts na) {
-        double exports = na.getExports();
-        double food = na.getImportsFood(), materials = na.getImportsMaterials(), rest = na.getImportsRawMaterial();
-        double imports = food + materials + rest;
-        double scale = Math.max(Math.max(exports, imports), 1e-9);
-        List<ScaleRow> rows = List.of(
-                ScaleRow.of("exports", m(exports), List.of(Run.of(0, exports, Palette.BUSINESS)
-                        .tip("Exports (every sector)\n" + m(exports)))),
-                ScaleRow.of("imports", m(imports), List.of(
-                        Run.of(0, food, Palette.BUSINESS_DARK).tip("Imports: food (the shops)\n" + m(food)),
-                        Run.of(food, materials, tint(Palette.BUSINESS_DARK, .7))
-                                .tip("Imports: building materials (the builders)\n" + m(materials)),
-                        Run.of(food + materials, rest, tint(Palette.BUSINESS_DARK, .45))
-                                .tip("Imports: everyone else's\n" + m(rest)))));
-        return partCard("NET EXPORTS", Palette.TEXT_MUTED, s(na.getNetExports()), null,
-                scaleRows(rows, scale, List.of(), 56, 64, 8),
-                words("exports: every sector's · imports: food " + m(food) + " (the shops) · building materials "
-                        + m(materials) + " (the builders) · everyone else's " + m(rest),
-                        Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-    }
-
-    /** P37, on the strip's month on month. */
-    static final String MOM_INFO = "Month-on-month annualised is one month multiplied up - compounded, so a city "
-            + "growing 2% a month is growing 27% a year - and it swings hard on a city this size. The year-on-year "
-            + "figure is the one to steer by.";
-
-    /** P36's point, on the strip's year on year: nominal, where the header's tile is real. */
-    static final String YOY_INFO = "This month's output against the same month a year ago, in today's money - "
-            + "nominal, so a rise in prices reads as growth. The header's GDP tile reads the real figure, prices "
-            + "taken out, over a rolling year.";
-
-    /** The growth strip: five readings, no verdict tone (B4: MoM and YoY were coloured on thresholds of the screen's own). */
-    HBox growthStrip(NationalAccounts na) {
-        double annual = annualGdp(na);
-        long heads = ui.game.getPopulationManager().getPopulation();
-        int recorded = na.getMonthsRecorded();
-        // Kept (KP6): a cell a scope keyed by its place.
-        VBox year = Kept.scope("year", () -> limitCell(gdpEstimated(na) ? "GDP, ANNUALISED" : "ANNUAL GDP", m(annual),
-                gdpEstimated(na) ? recorded + " months scaled up" : "the last twelve months", Palette.TEXT_HEAD));
-        VBox trend = Kept.scope("trend", () -> limitCell("TREND", m(na.getTrendGdp()), "a month, twelve-month average", Palette.TEXT_HEAD));
-        VBox head = Kept.scope("head", () -> limitCell("PER HEAD", heads > 0 ? moneyFull(annual / heads) : "—", "a year", Palette.TEXT_HEAD));
-        VBox yoy = Kept.scope("yoy", () -> {
-            VBox cell = limitCell("YEAR ON YEAR", recorded >= 13 ? minus(Formats.INSTANCE.change(na.getYearOnYearGrowth(), 0, "%+.1f%%"))
-                    : "—", recorded >= 13 ? "nominal, this month on a year ago" : "needs " + (13 - recorded) + " more months",
-                    Palette.TEXT_HEAD);
-            withInfo(cell, YOY_INFO);
-            return cell;
-        });
-        VBox mom = Kept.scope("mom", () -> {
-            VBox cell = limitCell("MONTH ON MONTH", minus(Formats.INSTANCE.change(na.getMonthlyGrowthAnnualised(), 0, "%+.0f%%")),
-                    "annualised", Palette.TEXT_HEAD);
-            withInfo(cell, MOM_INFO);
-            return cell;
-        });
-        HBox strip = vitalsBar(year, trend, head, yoy, mom);
-        strip.setMaxWidth(Double.MAX_VALUE);
-        return strip;
-    }
-
-    /** A limit cell's note with an (i) after it. */
-    static void withInfo(VBox cell, String info) {
-        Node note = cell.getChildren().get(cell.getChildren().size() - 1);
-        cell.getChildren().remove(note);
-        HBox row = Kept.row(4, note, infoButton(info, true));
-        row.setAlignment(Pos.CENTER_LEFT);
-        cell.getChildren().add(row);
-    }
 }

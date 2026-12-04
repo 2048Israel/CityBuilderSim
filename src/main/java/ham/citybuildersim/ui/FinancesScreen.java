@@ -2690,7 +2690,7 @@ final class FinancesScreen {
         cells.add(rateCell("THE FLOOR", pct2(floor), "the dial, or what the bank's money costs it, whichever is higher",
                 door("Policy rate", Palette.ACCENT, () -> openPolicy("Money", "The policy rate")), Palette.MONEY_DARK), 0, 0);
         cells.add(rateCell("DEBT AGAINST A YEAR OF OUTPUT", pts(gdp), gdp <= 0 ? "nothing owed" : "grow, or owe less",
-                door("Output", Palette.ACCENT, () -> ui.governmentScreen.open("Output", null)), Palette.MONEY), 1, 0);
+                door("The economy", Palette.ACCENT, () -> ui.sectorScreen.openEconomy()), Palette.MONEY), 1, 0);
         cells.add(rateCell("DEBT AGAINST A YEAR OF TAX", pts(rev), rev <= 0 ? "nothing owed" : "tax more, or owe less",
                 door("Taxes", Palette.ACCENT, () -> openPolicy("Taxes", PolicyScreen.POLICY_HOME)), Palette.MONEY_LIGHT), 2, 0);
         card.getChildren().add(cells);

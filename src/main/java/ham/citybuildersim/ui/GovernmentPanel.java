@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Government tab drawn in the panel beside the map (UX10, mockup 4): the five figures, the four pages' chips, and
+ * The Government tab drawn in the panel beside the map (UX10, mockup 4): the five figures, the three pages' chips, and
  * the page in one column, each of its cards the wide page's own at the panel's width.
  *
  * <p>WHY. The tab was drawn 1,480 px wide: two rings with the balance between them, a bridge of three tiles and two
@@ -53,7 +53,6 @@ final class GovernmentPanel {
             switch (gov.govPage) {
                 case "Revenue"  -> gov.revenuePage(c, em, na);
                 case "Spending" -> gov.spendingPage(c, em, na, all);
-                case "Output"   -> gov.outputPage(c, na);
                 default         -> overview(c, em, na, all);
             }
             c.getChildren().add(Kept.scope("doors", this::doors));
@@ -222,24 +221,5 @@ final class GovernmentPanel {
             if (under2 != null) out.add(under2);
         }
         return out;
-    }
-
-    /* ----- the growth ----- */
-
-    /** The growth's five readings, the wide strip's own, each with its words behind it. */
-    Region growth(NationalAccounts na) {
-        double annual = Pieces.annualGdp(na);
-        long heads = gov.ui.game.getPopulationManager().getPopulation();
-        int recorded = na.getMonthsRecorded();
-        boolean estimated = Pieces.gdpEstimated(na);
-        return PanelPieces.figures(List.of(
-                PanelPieces.Figure.of(estimated ? "ANNUALISED" : "ANNUAL GDP", GovernmentScreen.m(annual), Palette.TEXT_HEAD,
-                        estimated ? recorded + " months scaled up" : "the last twelve months"),
-                PanelPieces.Figure.of("TREND", GovernmentScreen.m(na.getTrendGdp()), Palette.TEXT_HEAD, "a month, twelve-month average"),
-                PanelPieces.Figure.of("PER HEAD", heads > 0 ? Money.moneyFull(annual / heads) : "—", Palette.TEXT_HEAD, "a year"),
-                PanelPieces.Figure.of("A YEAR AGO", recorded >= 13 ? GovernmentScreen.minus(Formats.INSTANCE.change(na.getYearOnYearGrowth(), 0, "%+.1f%%")) : "—",
-                        Palette.TEXT_HEAD, recorded >= 13 ? "nominal, on that month" : "needs " + (13 - recorded) + " more months").to(GovernmentScreen.YOY_INFO, null),
-                PanelPieces.Figure.of("A MONTH AGO", GovernmentScreen.minus(Formats.INSTANCE.change(na.getMonthlyGrowthAnnualised(), 0, "%+.0f%%")),
-                        Palette.TEXT_HEAD, "annualised").to(GovernmentScreen.MOM_INFO, null)));
     }
 }
