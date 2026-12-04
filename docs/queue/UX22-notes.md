@@ -333,6 +333,10 @@ FinancesPanelCheck 16's dock at 1536x864 (slice 13): with the scroller as tall a
 ends at 852 against the console's top at 754; Pay in at 753-793 and Draw out at 799-839 under the console).
 FinancesBench's full cut rule (mine): red on SheetTable's cut group name ("A GROUP NOT WRITTE...", section 10) before
 `groupsHigh`, green after; the old rule was green on the same cut.
+MoneyPagesCheck 14's central bank's month (after the merge of 0.9.274): its young town's central bank earned and
+made nothing in its last two months, so the Statement drew each statement as its line of words and 30 of 14's lines
+were red (target/checks/MoneyPagesCheck.log of bc-merge274); the fixture now causes the month (the treasury emptied,
+advanced and repaid, CentralBankStatementCheck's), asserted as a fixture line, and 14 is green (target/ux22/mpc14.txt).
 
 ## Pictures (ui.PagePictures, on scratch)
 

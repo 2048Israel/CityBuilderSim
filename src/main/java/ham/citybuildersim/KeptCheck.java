@@ -6421,6 +6421,9 @@ public class KeptCheck {
     /** The most to pay typed on Close it now in the odd months of the watch, by turns (Spot's month hand). */
     static final String[] MOST_TO_PAY = { "98.5", "101.5" };
 
+    /** Close it now's month hand: the most to pay typed in the odd months, left in the even (the ladder's offers can stand still for months). */
+    static final MonthHand LADDER_MONTHS = (b, m) -> { if (m % 2 == 1) b.financesTyped(2, MOST_TO_PAY[m / 2 % 2]); };
+
     /** The piece of paper on the books that falls due last: the one a line's page and Close it now are drawn on (null when the city has none). */
     static Debt longestPiece(KeptBench bench) throws Exception {
         Debt best = null;
@@ -6477,7 +6480,7 @@ public class KeptCheck {
             // player types a most to pay in the odd months and leaves it in the even ones: months that move what it draws, and months
             // that move only what it does not (the books' carrying value of the face taken), which must draw nothing.
             spots.add(new Spot("Close it now", fx(() -> bench.finances("Close it now", "The book", "Every piece")), openedTicket(closeOf(piece)),
-                    (b, m) -> { if (m % 2 == 1) b.financesTyped(2, MOST_TO_PAY[m / 2 % 2]); }));
+                    LADDER_MONTHS));
         }
         // Borrow at home's ladder is censused and watched on Borrow's own city (KS1's borrowCity), its bidders caused. WHY (RES3, dry run 2,
         // 2026-11-26): the page's second Columns is the ladder this would build, drawn only while the quote is not empty, and on the played
@@ -6577,8 +6580,13 @@ public class KeptCheck {
                     Debt live = paperLasting(g, bench, "64's " + kind + " watch");
                     check("fixture: the paper for the " + kind + " watch lasts beyond PICTURE_MONTHS",
                             live != null && live.getMaturityMonth() > g.getMonth() + PICTURE_MONTHS);
+                    // UX22: the ladder's watch opens Close it now's ticket on whichever spot it is seen, so it carries Close it now's hand.
+                    // WHY: a line's page opens its ticket since UX22 (openedTicket), so the census sees the ladder there too, and on the
+                    // gate box's months (0.9.274 merged) its offers stood still for the six months watched while the curve moved in all six:
+                    // drawn in none, as it should be, and "a month whose figures moved draws it again" read 0 of 6.
                     if (live != null) spot = new Spot(spot.label(), spot.page(),
-                            openedTicket(kind.equals("PathChart") ? lineOf(live) : closeOf(live)), spot.month());
+                            openedTicket(kind.equals("PathChart") ? lineOf(live) : closeOf(live)),
+                            kind.equals("BuybackLadder") ? LADDER_MONTHS : spot.month());
                 }
                 if (spot.own() == null) {
                     pictureKept(g, bench, spot, kind);
