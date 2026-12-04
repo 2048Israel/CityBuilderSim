@@ -400,6 +400,12 @@ The manual is not this batch's. For whoever writes its health page next:
   verdict; known red only puts its gate-run line on the ship file and drops
   the provisional marker in its own commit, then "MED2 ready"; a NEW red is
   named by its cause.
+- **The dry run on 0.9.273 (2026-12-04).** Box run cbs-gate-MED2-os4yNAa9 on
+  75eadaed3: the suite in 3,035 s, exit 3, known red only (CausesOfDeathCheck,
+  CopperRefiningCheck, DenominationCheck, ForeignDebtCheck, GroundSkipCheck,
+  HousingDoorCheck, IssueCapCheck, LongPlaytest, MonetaryCheck, OilCheck,
+  OrderDoorCheck, PlanCheck, PowerPlanCheck, RailDrawCheck, RoadCheck), the
+  tree as it was, gate exit 0.
 - **The dry run's five reds** (box run cbs-gate-MED2-Y7Jv1KFN, ab0c6efde
   on 0.9.269, 2026-12-03). Each is a played-city fixture that MED2's path no
   longer causes: the causes of 1900 move the founding, so every played city

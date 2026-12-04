@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-MED2-os4yNAa9 -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — MED2, health: today's causes — 2026-12-02, ready, see docs/queue/MED2-notes.md
