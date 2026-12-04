@@ -83,6 +83,8 @@ Shared code, each changed method named (the brief: "change no shared method's me
   `wingFaults`, `quickOn`, `quickAs`, `tiledKinds`, `picture`; `cutOf`, frameCuts()' rule for a cut word, shared by both),
   `DrawnEdgeCheck` (in `AllChecks` and `DISPLAY`), `ui.BorrowBench.consoleLift()`.
 - `CLAUDE.md`: "the interface is 103 files" made 104 (Stale's firm count; `EdgeBench`).
+- `NewGameCheck.SHOWN`: `BorrowTicket.underToasts` named "the window itself, its layers and how it is laid", beside
+  `BorrowTicket.over` (the dry run's red, section 4).
 
 ## 3. The calls (★)
 
@@ -194,6 +196,12 @@ the box held a dry run (`target/uxe1/mutate.sh`, logs `target/uxe1/m5..m9.log`):
     gate's `KeptTimingCheck` on the box settles it.
 - **The pick**: `sh tools/pick.sh origin/main HEAD` says ALL (`AllChecks` changed); review needed - threading:
   `ui/UserInterface.java` (UI-wide).
+- **The dry run** at `f1f11d734` (`/home/jerus/cbs/runs/cbs-gate-UXE1-ahHjyAIo`, the suite 2,786 s): one NEW red, this
+  batch's own. MapHooksCheck section 10 found `BorrowTicket.underToasts`, the field this batch added, still holding its value
+  after another city opened, and not named as the window's. It is the window's: the console's `lay()` sets it at each layout
+  from where the shell stands against the toasts' corner, as `BorrowTicket.over` is set from the ticket's own place, and the
+  next city's first layout sets it again. Restated to that (`NewGameCheck.SHOWN`, beside `over`), not reset on another city.
+  MapHooksCheck all OK on the mend, on the laptop (the box held HF1's ensemble); the dry run is its red without it.
 
 ## 5. The pictures
 
