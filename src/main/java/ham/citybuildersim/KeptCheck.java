@@ -6639,6 +6639,8 @@ public class KeptCheck {
             return bench.pictures(kind).size();
         });
         int repainted = 0, wasted = 0, quiet = 0, differ = 0, figuresMoved = 0;
+        // UX22: what the desk's figures read each month, printed where none moved, so a still desk says which figure stood.
+        StringBuilder deskSeen = new StringBuilder();
         long kept = 0, had = 0;
         String firstDiffer = null, whyLoud = null;
         for (int m = 1; m <= PICTURE_MONTHS; m++) {
@@ -6708,6 +6710,7 @@ public class KeptCheck {
                 return new Object[]{held, before.size(), drew, waste, still, d, why, !java.util.Arrays.equals(figuresWere, deskFigures(g))};
             });
             if ((boolean) r[7]) figuresMoved++;
+            if (DESK_KINDS.contains(kind)) deskSeen.append(" m").append(fx(g::getMonth)).append(' ').append(java.util.Arrays.toString(fx(() -> deskFigures(g))));
             kept += (int) r[0];
             had += (int) r[1];
             if ((int) r[2] > 0) repainted++;
@@ -6725,6 +6728,7 @@ public class KeptCheck {
         if (whyLoud != null) System.out.println("  a redraw in the same month was not quiet: " + whyLoud);
         check(what + ": each month's redraw hands back nine in ten of the pictures it had, or more (" + kept + " of " + had + ")", kept * 10 >= had * 9);
         if (DESK_KINDS.contains(kind)) {
+            if (figuresMoved == 0) System.out.println("  the desk's figures (the curve at 12 and 120 months, the book's worth), month by month:" + deskSeen);
             // WG1-R: the figures are the model's, and the fixture causes that they move: a picture that draws nothing in a month the model's figures did not
             // move is right, and the line below it would blame the picture for a desk with nothing to do (0 of 6 months, said of the default floor at 0.9.83).
             check("fixture: the figures " + what + " draws moved in " + figuresMoved + " of the " + PICTURE_MONTHS + " months watched (the curve at 12 and 120 months, the book's worth today)",
