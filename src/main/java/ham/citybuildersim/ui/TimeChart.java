@@ -290,8 +290,16 @@ final class TimeChart extends VBox {
      * flag's: at its stem, its whole words' width, no height).
      */
     record Drawn(String what, String text, String whole, double at, double x, double y, double w, double h) { }
-    /** The last frame's words, cleared at each paint: what DrawnEdgeCheck reads (ui.EdgeBench), never what the chart draws from. */
-    private final List<Drawn> drawn = new ArrayList<>();
+    /**
+     * The last frame's words, cleared at each paint: what DrawnEdgeCheck reads (ui.EdgeBench), never what the chart draws from. Kept
+     * as drawn, at the baseline in the font, and measured only when read (drawnWords()): a frame pays nothing for the check.
+     */
+    private final List<Said> drawn = new ArrayList<>();
+    /** A word as a frame drew it: at its baseline y, in its font; a bare flag's in none, its box its whole words' width `w` there. */
+    private record Said(String what, String text, String whole, double at, double x, double y, double w, Font f) { }
+    /** The mark's word's width in the font it was last measured in: the word never changes, so it is measured once per font. */
+    private Font markFont;
+    private double markWidth;
 
     /* ------------------------- how it is laid (UX23-C) ------------------------- */
 
@@ -1950,7 +1958,11 @@ final class TimeChart extends VBox {
             g.setFill(Color.web(near ? Palette.TEXT_2 : Palette.TEXT_MUTED));
             // Its word to the line's right, or turned to its left where the plot's edge is nearer than the word (UXE1: "ba").
             String word = "basket";
-            double w = textWidth(word, g.getFont());
+            if (!g.getFont().equals(markFont)) {
+                markFont = g.getFont();
+                markWidth = textWidth(word, markFont);
+            }
+            double w = markWidth;
             double wx = x + 4 + w <= plotRight - EDGE_PAD ? x + 4 : x - 4 - w;
             if (wx < plotLeft + EDGE_PAD) continue;
             g.fillText(word, wx, top + 12);
@@ -1958,16 +1970,26 @@ final class TimeChart extends VBox {
         }
     }
 
-    /** A word this frame drew at baseline (x, y), left-aligned, for drawnWords(). */
+    /** A word this frame drew at baseline (x, y), left-aligned, in `f`, for drawnWords(). */
     private void drawn(String what, String word, double at, double x, double y, Font f) {
-        MEASURE.setFont(f);
-        MEASURE.setText(word);
-        javafx.geometry.Bounds b = MEASURE.getLayoutBounds();
-        drawn.add(new Drawn(what, word, word, at, x, y + b.getMinY(), b.getWidth(), b.getHeight()));
+        drawn.add(new Said(what, word, word, at, x, y, 0, f));
     }
 
-    /** The words the last frame drew on the plot and its lanes (UXE1; DrawnEdgeCheck through ui.EdgeBench). */
-    List<Drawn> drawnWords() { return List.copyOf(drawn); }
+    /** The words the last frame drew on the plot and its lanes, each its box measured now (UXE1; DrawnEdgeCheck through ui.EdgeBench). */
+    List<Drawn> drawnWords() {
+        List<Drawn> out = new ArrayList<>(drawn.size());
+        for (Said s : drawn) {
+            if (s.f() == null) {
+                out.add(new Drawn(s.what(), s.text(), s.whole(), s.at(), s.x(), s.y(), s.w(), 0));
+                continue;
+            }
+            MEASURE.setFont(s.f());
+            MEASURE.setText(s.text());
+            javafx.geometry.Bounds b = MEASURE.getLayoutBounds();
+            out.add(new Drawn(s.what(), s.text(), s.whole(), s.at(), s.x(), s.y() + b.getMinY(), b.getWidth(), b.getHeight()));
+        }
+        return List.copyOf(out);
+    }
 
     /** The last frame's plot, its left and right edges, the canvas it is drawn on, and its flag lane's scale: {left, right, canvas width, canvas height, r}. */
     double[] plotEdges() { return new double[] {plotLeft, plotRight, plot.getWidth(), plot.getHeight(), flagRow() / FLAG_ROW}; }
@@ -2353,7 +2375,7 @@ final class TimeChart extends VBox {
             double tip = at[k].mirrored() ? x - PENNANT * r : x + PENNANT * r;
             g.fillPolygon(new double[] {x, tip, x}, new double[] {y0 + 3, y0 + 3 + 4 * r, y0 + 3 + 8 * r}, 3);
             if (!at[k].drawn()) {
-                drawn.add(new Drawn("flag", "", says[k], x, x, base, ws[k], 0));     // bare: its whole words' width, none drawn
+                drawn.add(new Said("flag", "", says[k], x, x, base, ws[k], null));   // bare: its whole words' width, none drawn
                 continue;
             }
             Font f = c.count() > 1 ? mono : sans;
