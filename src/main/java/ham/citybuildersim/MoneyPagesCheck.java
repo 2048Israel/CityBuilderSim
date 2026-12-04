@@ -1930,6 +1930,22 @@ public class MoneyPagesCheck {
         check("Its books is one page of the central bank, in both views, and Income, Balance sheet and Money are none", pages.contains(MoneyBench.BOOKS_PAGE) && pages.contains(MoneyBench.STATEMENT)
                 && pages.stream().noneMatch(p -> p.equals("central/Income") || p.equals("central/Balance sheet") || p.equals("central/Money")), pages.toString());
         check("fixture: the central bank has a month behind it, so its income and its money have a last month on file", cb.knowsLastMonth(), String.valueOf(cb.knowsLastMonth()));
+        // The Statement draws the income and the money only where the central bank earned or paid, and made or destroyed money, this month or
+        // last; where it did neither each is a line of words (section 1 asserts it). The young town of main 0.9.274 (MED2) did neither in its
+        // last two months but hold the vault, and the statements went undrawn. So the fixture causes both, as CentralBankStatementCheck's does:
+        // the treasury is emptied, half the central bank's ceiling short, and that month the bank advances it what it lacks (money made); the
+        // next its cash is put back, and the advance is repaid with its interest (money destroyed, and income). Section 15 founds its own town.
+        double emptied = Math.max(1_000, .5 * cb.ceiling());
+        change(() -> g.setCashForTest(-emptied));
+        month();
+        double advanced = cb.getAdvancedToTreasury();
+        change(() -> g.setCashForTest(g.getCash() + 1.5 * cb.getAdvancesToTreasury()));
+        month();
+        SectorStatements.Table income = CentralBankStatements.income(cb, 0), money = CentralBankStatements.money(cb);
+        check("fixture: the treasury, emptied, was advanced what it lacked and, its cash put back, repaid: the central bank earned this month or last,"
+                + " and made and destroyed money", advanced > 0 && cb.getRepaidByTreasury() > 0 && either(income, CentralBankStatements.I_INCOME)
+                && either(money, CentralBankStatements.M_MADE) && either(money, CentralBankStatements.M_DESTROYED),
+                "advanced " + advanced + ", repaid " + cb.getRepaidByTreasury() + ", interest " + cb.getAdvancesInterest() + ", at month " + g.getMonth());
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? ", wide" : ", in the panel";
             b.panel();
@@ -1945,6 +1961,12 @@ public class MoneyPagesCheck {
         b.panel();
         centralKept();
         month();
+    }
+
+    /** Whether a statement's row has something on it, in either column, as the central bank's page reads it (CentralBankScreen.either()). */
+    static boolean either(SectorStatements.Table t, String row) {
+        SectorStatements.Row r = t.row(row);
+        return r != null && (ham.citybuildersim.ui.Money.something(r.now()) || ham.citybuildersim.ui.Money.something(r.then()));
     }
 
     /** Each old name lands on Its books, and each figure that was a door to one of the three lands on its part; each jump chip does too and lights. */
