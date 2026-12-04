@@ -1,8 +1,8 @@
-# gate of Merge batch/PFR1: the power plants' coal and oil move no freight: Game.buyPowerFuel() draws the utility's fuel through Markets.draw() with no buyer's row, so no haul is paid, carried or counted in the fleet's capacity, and the planner prices coal at the mine (REV-PW1's low, left by PW1-R: freight for the city's own draws is a new money flow, the utility paying a haul with its audit lines and the delivered price of fuel, a mechanic rather than a low), 0.9.272
+# gate of Merge batch/KFS1: kept and Sankey premises that a moved city leaves uncaused, found by HCT1's dry run: (a) the bond book's cross-month size (KeptCheck pageReshapedCaused, about lines 1773-1809, which compares a prior month's size with the next month's opened page; Choice(...,true) at 4861 has baseline=null); (b) the chart's automatic pane history, in the doors to the debt card and to the forces card (TimeChart keeps apartKeys, and ChartModel's split/rejoin hysteresis lets a redraw keep a series apart that a fresh page joins); (c) SankeyCheck 283-309, the young town's both-signs fixture counts ForeignAccounts.balance() over 24 played months and requires deficit and surplus without causing a surplus, observing 6 deficit and 0 surplus months. Cause each premise and each balance sign with a fixture, keeping every closure, width and band law hard. For (b), make the pane choice one a fresh page reproduces, or state the law a redraw keeps; every assertion stays hard. Claude, interface and harness only, 0.9.273
 # date: 2026-12-04
 # earth-2.bin: named
 # nightly: 2026-12-03 03:48 0.9.260 56ac9503d 4,000 months: RED, exit 1 in 666 s: FAIL industry stands farther out than the homes 1 time(s), months 4000-4000; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-03-56ac9503d-3SMYLcza
-# suite: 287 harnesses run in 2730s: 272 passed, 15 failed
+# suite: 285 harnesses run in 2838s: 272 passed, 13 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -41,9 +41,6 @@ DeathRecordCheck | 1 FAILED
 OilCheck | exit 1
 OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  8,193 L past them: "the city could staff 33% of a Filling Station now and 79% with a year's arrivals; it wants 80%"
 OilCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  16 Rod Mills, 4.4 minutes
-CopperRefiningCheck | 1 FAILED
 LongPlaytest | exit 1
 LongPlaytest | FAIL a building on the map moved                        1 time(s), months 602-602
 GroundSkipCheck | exit 1
@@ -55,11 +52,6 @@ MoneyPagesCheck | ...its currency on a peg, a month on, trade/Partners/year wide
 MoneyPagesCheck | ...its currency on a peg, a month on, trade/Partners/all wide: nothing past its side, cut short or over other words              FAIL  1: [cut short: "$376,361,..." of "$376,361,067,238"]
 MoneyPagesCheck | ...and in a band, trade/Partners/year wide: nothing past its side, cut short or over other words                                 FAIL  1: [cut short: "$601,602,..." of "$601,602,999,970"]
 MoneyPagesCheck | MoneyPagesCheck: 4 FAILED
-SankeyCheck | exit 1
-SankeyCheck | the young town ran months with a deficit and months with a surplus, each its side's closing band (6 and 0)     FAIL
-SankeyCheck | SankeyCheck: 1 FAILED
-KeptCheck | exit 3
-KeptCheck | bond 3505's book, its levels opened adds to the page (344 lines, then 317) FAIL
-KeptCheck | a door to the debt card: the redraw and the next equal a page built new  FAIL
-KeptCheck | a door to the forces card: the redraw and the next equal a page built new FAIL
-KeptCheck | 3 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  16 Rod Mills, 4.4 minutes
+CopperRefiningCheck | 1 FAILED

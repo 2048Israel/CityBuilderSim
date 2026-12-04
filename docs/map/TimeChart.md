@@ -159,7 +159,6 @@
 | 771 | `private VBox twinPane` |  |
 | 773 | `private String title` | What the small chart's page calls it, for its twin's toolbar. |
 | 993 | `private boolean fromEdited, toEdited` | Whether the player has typed in the From box, or the To box, since what was typed there was last taken or put back. |
-| 1596 | `private java.util.Set<String> apartKeys` | The lines the rule last put in a pane of their own, by key: each rejoins an axis only at OWN_PANE_REJOIN (ChartModel.shares()). |
 | 1599 | `private boolean[] rebasedLast` | Which lines the index rebased when last laid: a line whose base falls to zero or below as the window moves has its chip say so. |
 | 1626 | `String indexWritten` | What a small chart last wrote on its plot of the index (null: nothing; ChartCheck). |
 | 1756 | `private boolean faultLogged` | Whether this chart has written a fault to the log: once a chart, so a fault on every frame is one entry (0.7.50). |
@@ -333,8 +332,8 @@
 | 1490 | 5 | `private void indexFrame()` | Each line rebased to 100 at the window's start, while the index is on. |
 | 1497 | 13 | `private double move(int k)` | How far line k moves inside the window - its high less its low, in its axis's units - or NaN for nothing recorded there. |
 | 1515 | 3 | `private String unitOf(int k)` | What a line is measured in, for the rule: "100 at the start" for a line the index rebases, the unit a picked or City History line carries, else the screen's axis it was handed (its side). |
-| 1534 | 57 | `private boolean layFrame()` | The own-pane rule run on the shown lines as the window stands (UX23-C, ChartModel.lay()): true when where they are drawn, or which of them the index rebases, changed. |
-| 1593 | 1 | `private boolean screensOwn(Line l)` | A screen's own line, which the rule lays against the side it was handed: not one of City History's or the picker's, and not while the index rebases every line. |
+| 1534 | 60 | `private boolean layFrame()` | The own-pane rule run on the shown lines as the window stands (UX23-C, ChartModel.lay()): true when where they are drawn, or which of them the index rebases, changed. |
+| 1596 | 1 | `private boolean screensOwn(Line l)` | A screen's own line, which the rule lays against the side it was handed: not one of City History's or the picker's, and not while the index rebases every line. |
 | 1602 | 1 | `ChartModel.Lay[] lays()` | The lays as last drawn (ChartCheck); null before the first. |
 | 1605 | 1 | `int paneCount()` | How many panes the last frame drew (ChartCheck). |
 | 1608 | 1 | `Axis axisOf(int pane, int side)` | The words a pane's side is read in, as the last frame drew it (ChartCheck: a screen's line in a pane of its own reads in the screen's words). |
