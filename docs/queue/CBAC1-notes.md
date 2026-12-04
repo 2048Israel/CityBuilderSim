@@ -17,6 +17,11 @@ On the merged tree the harnesses on the files both sides changed (CentralBank, G
 GapFundingCheck, FundingPageCheck, MoneyPagesCheck, FloatLinkCheck, NewGameCheck, CurrencyRegimeCheck, SaveFileCheck,
 HoldersCheck, NeutralRateCheck, BondPremiumCheck; box) are green but MoneyPagesCheck, red only on main's registered line
 (the central bank's Money, 160 of 258); the gate runs the rest.
+Since: merged 0.9.270 (HCT1) and 0.9.272 (PFR1 with PWF1, UX27), generated docs only, `--fast` exit 0 (`5ee157fb7`); 0.9.273
+(KFS1, interface and checks) not yet. **Stopped at 03:15 12-04 for the laptop's 05:00 restart, nothing running:** waiting for
+"CBAC1 80 go" (sixth of the box's 80s); at the go, merge origin/main first, then the 80 with
+`JAVA_OPTS=-Densemble.extra=neutral=getDebtManager.getNeutralEstimate` and `BASELINE=docs/ensemble/0.9.267.md`, counted by
+`target/cbac1/neutral80.py` (not committed: the median and months at either bound, the floor share and spell, yoy off the floor).
 Next: the 80 on the go against `docs/ensemble/0.9.267.md`, then "dry run?". QUEUE.md: ship.sh retires CBAC1's row; ASH2-N's row
 is the orchestrator's.
 
