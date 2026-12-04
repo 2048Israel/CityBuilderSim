@@ -396,6 +396,48 @@ six reds. Mutant B held M2 and M4 and gave seven reds:
    prints `wholesaleOffer()`, the rate `fundsTransferPrice()` prices at. The two balance-sheet rows
    read "Term wholesale borrowing abroad". This is label text and a getter; no screen was redrawn.
 
+## REV-LE1's second look (SHIP at 9c5107ca0, 2026-12-04)
+
+- **(a) The bank at section 60's sale, LE1's against main's (P3).** Section 60 now prints the bank
+  as the path brings it there, before anything is eased. On the box:
+  - **Main** (fe96429e9 with that print alone, the control): month 2383.
+    - Equity 5.15e9 over a weighted book of 3.48e10: 14.8%, against a minimum of 8% and a target
+      of 16.5%.
+    - Room for the city's paper 1.5e11; deposits 3.97e10; a foreign stock of nothing (0.011).
+    - Last month's profit −1.9e8.
+  - **LE1** (9c5107ca0 with the print): month 2380.
+    - Equity 9.44e8 over 3.73e10: 2.5%. Room 0.
+    - Deposits 1.73e9, and a foreign stock of 4.07e10, 23 times the deposits.
+    - The stock is locked at 12.2%. The quote is 4.8% and the spread 14.7 points, so the offer
+      on the twelfth rolled each month is 19.5%.
+    - The month's foreign cost is 3.85e8, against 1.63e8 at the quote alone. The window's
+      past-due cost is 0.
+    - Last month's profit −1.6e8.
+  - The helper's line a moment later reads the weighted book at 4.44e10. That is main's Pillar 2
+    add-on: `getConcentrationWeighted()` is the add-on over the minimum, so easing 8% to 4% doubles
+    it (5.6e8 of add-on, 7.05e9 more weight). It isn't LE1's.
+- ★ **The spread bites on a material stock: a solvency-funding loop, queued as BSF1.**
+  - The stock's cost above the quote, about 2.2e8 a month, is more than the bank's whole monthly
+    loss (1.6e8), on 9.4e8 of equity. The loss lowers the ratio, which raises the spread, and the
+    ladder carries it into the stock a twelfth a month.
+  - BFW1's 1.05 points a point (IMF WP/17/116) is a marginal estimate around ordinary capital
+    ratios. Here it is read 14 points under target. A real bank there is out of the market, or
+    under the supervisor's prompt corrective action. Under FDICIA (12 U.S.C. 1831o), 2% tangible
+    equity is critically undercapitalised, with receivership within 90 days.
+  - The deposits moved too: main's bank holds 3.97e10 at that point and LE1's 1.73e9, the rest
+    replaced from abroad. Tracing why is BSF1's as well.
+  - Not mended here. No check is red on it, and the 80 is level. The law that ends the loop is a
+    design call: growth limits under the minimum, resolution at a floor, or a market that closes
+    below a ratio.
+- **(b) PLT1:** main (fe96429e9) has no PLT1 rows in `docs/notes/known-reds.txt` or
+  `docs/notes/gate.txt`. The rows are MA2's, not shipped, and MA2 lands after LE1 and drops its own.
+  LE1's restated onset (`parting()` by `theTwin()`'s measure) is PLT1's mend at its source. MA2's
+  row names the town's twins failing "every real series equal" at month 54 (meat's exports,
+  8.2e-9), inside the onset's 1e-9 of their peak: the same two measures.
+- **(c) Dropped** by the orchestrator's change of order (15:54). LE1 goes first, and UX22, landing
+  second, moves section 60 and section 71's shared helper to its `capitaliseBank` route when it
+  merges LE1. Section 60 calls the shared `roomForThePanelsPaper()`, so the move is in one place.
+
 ## Checks restated to the new law
 
 - **`BankRulesCheck`:**
@@ -474,6 +516,8 @@ six reds. Mutant B held M2 and M4 and gave seven reds:
   for the rest. It decides whether the city, as resolution authority, lends that part against the
   estate, or the deposits are stayed. Neither was measured on a default city: in 24 Random cities
   over 120 months no bank was in resolution.
+- **Queued, BSF1:** the solvency-funding loop of a bank far under its minimum, funded abroad at
+  BFW1's spread (REV-LE1's second look, above).
 - **Main's known red seen on the way:** MonetaryCheck's "that higher-rate supply shortage raises the
   same class's actual paid rent per door later" (RTS1, `docs/notes/known-reds.txt`).
 

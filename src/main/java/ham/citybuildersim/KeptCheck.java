@@ -4887,6 +4887,20 @@ public class KeptCheck {
          * eased, through the bank rules pane's setter, only where the room at the city's own minimum does not cover the six sales,
          * and it is put back after their settling month, as section 71 does.
          */
+        // ...and the bank as the path brings it there, for the record (REV-LE1's P3): its capital against main's, and what BFW1's
+        // spread costs it on the foreign stock it carries
+        fx(() -> {
+            Bank bank = g.getBank();
+            double weighted = bank.getWeightedBook(), stock = bank.getForeignWholesale();
+            System.out.println(String.format(java.util.Locale.ROOT, "   the bank at section 60's sale, month %d: equity %.4g over a weighted book of %.4g (%.4f; minimum %.4f,"
+                    + " target %.4f), room for the city's paper %.4g; wholesale spread %.4f on a quote of %.4f, foreign stock %.4g (%.3f of deposits %.4g)"
+                    + " locked at %.4f, its month's cost %.4g (%.4g at the quote alone); the window's past-due cost %.4g;"
+                    + " last month's profit %.4g", g.getMonth(), bank.equity(), weighted, weighted > 0 ? bank.equity() / weighted : Double.NaN,
+                    bank.capitalMinimum(), bank.capitalTarget(), g.auctionBidders().bankRoomFace(), bank.wholesaleSpread(), bank.getForeignQuote(),
+                    stock, bank.getDeposits() > 0 ? stock / bank.getDeposits() : Double.NaN, bank.getDeposits(), bank.getForeignFundingRate(),
+                    bank.getForeignFundingCost(), stock * bank.getForeignQuote() / 12, bank.getWindowPastDueCost(), bank.getProfitLastMonth()));
+            return null;
+        });
         double sixSales = fx(() -> PAPER.length * Math.max(g.minimumIssueSize() * 3, g.getCash() / 40));
         Double eased60 = fx(() -> g.auctionBidders().bankRoomFace()) < sixSales
                 ? roomForThePanelsPaper(g, "before section 60's book", PAPER.length) : null;
