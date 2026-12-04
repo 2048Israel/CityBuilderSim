@@ -2,6 +2,7 @@ package ham.citybuildersim.ui;
 
 import ham.citybuildersim.BuildCard;
 import ham.citybuildersim.BusinessDebtManager;
+import ham.citybuildersim.ChainView;
 import ham.citybuildersim.Sector;
 import ham.citybuildersim.SectorBooks;
 import ham.citybuildersim.SectorFlow;
@@ -56,8 +57,10 @@ final class SectorPanel {
         s.ui.setPage(Kept.scope("panel", () -> PanelPieces.page(head, body)));
     }
 
-    /** The chain's tab: the three tabs over its page (a placeholder until the chain is drawn). */
+    /** The chain's tab: the three tabs and its four figures over its page (SectorScreen.chainBody()) in the panel's column. */
     void chain() {
+        SectorBooks books = s.ui.game.getSectorBooks();
+        List<Sector> order = s.marketOrder();
         VBox column = Kept.scope("page", () -> {
             VBox c = PanelPieces.column();
             c.getChildren().add(Kept.scope("body", s::chainBody));
@@ -65,8 +68,30 @@ final class SectorPanel {
         });
         ScrollPane body = PanelPieces.body(s.ui, column);
         s.body = body;
-        VBox head = Kept.scope("head", () -> PanelPieces.head(Kept.scope("chips", s::topChips)));
+        VBox head = Kept.scope("head", () -> PanelPieces.head(Kept.scope("chips", s::topChips),
+                Kept.scope("figures", () -> chainFigures(books, order))));
         s.ui.setPage(Kept.scope("panel", () -> PanelPieces.page(head, body)));
+    }
+
+    /** The chain's four figures: the list's KEPT and LOSING, and what is bought and sold abroad (the wide strip's own). */
+    private Region chainFigures(SectorBooks books, List<Sector> order) {
+        SectorsView.Figures l = SectorsView.figures(books, order);
+        ChainView.Chain chain = ChainView.of(s.ui.game);
+        return PanelPieces.figures(List.of(keptFigure(l), losingFigure(l, order.size()),
+                new PanelPieces.Figure("BOUGHT ABROAD", SectorScreen.abroadWords(chain.bought()), Palette.TEXT_HEAD, SectorScreen.boughtNote(chain), null, SectorScreen.BOUGHT_INFO, null),
+                new PanelPieces.Figure("SOLD ABROAD", SectorScreen.abroadWords(chain.sold()), Palette.TEXT_HEAD, SectorScreen.soldNote(chain), null, SectorScreen.SOLD_INFO, null)));
+    }
+
+    /** KEPT, the list's first figure and the chain's. */
+    private static PanelPieces.Figure keptFigure(SectorsView.Figures l) {
+        return new PanelPieces.Figure("KEPT", SectorScreen.m(l.kept()), l.kept() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
+                "a month, after tax", l.compared() ? l.moved() : null, l.keptInfo(), null);
+    }
+
+    /** LOSING, the list's second figure and the chain's. */
+    private static PanelPieces.Figure losingFigure(SectorsView.Figures l, int of) {
+        return new PanelPieces.Figure("LOSING", String.valueOf(l.losing().size()), l.losing().isEmpty() ? Palette.TEXT_HEAD : Palette.BAD,
+                "of " + of + " sectors", null, l.losing().isEmpty() ? l.losers() : l.losingInfo(), null);
     }
 
     /** The list's four figures: the wide strip's own. */
@@ -74,10 +99,7 @@ final class SectorPanel {
         SectorsView.Figures l = SectorsView.figures(books, order);
         String category = l.door();
         return PanelPieces.figures(List.of(
-                new PanelPieces.Figure("KEPT", SectorScreen.m(l.kept()), l.kept() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
-                        "a month, after tax", l.compared() ? l.moved() : null, l.keptInfo(), null),
-                new PanelPieces.Figure("LOSING", String.valueOf(l.losing().size()), l.losing().isEmpty() ? Palette.TEXT_HEAD : Palette.BAD,
-                        "of " + order.size() + " sectors", null, l.losing().isEmpty() ? l.losers() : l.losingInfo(), null),
+                keptFigure(l), losingFigure(l, order.size()),
                 PanelPieces.Figure.of("WORKERS", Money.people(Math.round(l.workers())), Palette.TEXT_HEAD, String.format("of %,d posts", l.posts())),
                 new PanelPieces.Figure("RUNNING AT", l.range(), Palette.TEXT_HEAD, l.throttles(), null, SectorScreen.RUNNING_INFO
                         + (category == null ? "" : "\n\nBuild › " + category + ": the thinnest throttle"),

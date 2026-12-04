@@ -74,6 +74,7 @@ public class ChainViewCheck {
                 System.setOut(real);
             }
             sections(new City("the city of millions", g, ChainView.of(g)));
+            check("fixture: some stage of some city has bare sectors of two reasons (" + twoReasons + " of the stages)", twoReasons > 0, "");
         } catch (Throwable t) {
             t.printStackTrace(out);
             fails++;
@@ -90,7 +91,12 @@ public class ChainViewCheck {
         totals(cities);
         breaks(cities);
         shares(cities);
+        allAbroad(cities);
+        reasons(cities);
     }
+
+    /** How many stages, over the cities read so far, have bare sectors of two reasons or more: the fixture the reasons are held on. */
+    static int twoReasons = 0;
 
     /** The headings already printed: a section runs once for each city and says its heading once. */
     static final Set<String> HEADED = new HashSet<>();
@@ -367,5 +373,73 @@ public class ChainViewCheck {
         check("a side of nothing in the city and 5 abroad is all abroad", new ChainView.Side(0, 5).abroadShare() == 1, "");
         check("a side of 5 in the city and nothing abroad is none abroad", new ChainView.Side(5, 0).abroadShare() == 0, "");
         check("a side of nothing and nothing has a total of 0 and its share is NaN", new ChainView.Side(0, 0).total() == 0 && Double.isNaN(new ChainView.Side(0, 0).abroadShare()), "");
+    }
+
+    /* =====================================================================
+       6. A BREAK'S ABROAD SHARE, AND WHERE IT IS ALL ABROAD
+       ===================================================================== */
+
+    static ChainView.Break broke(double abroad, double total) {
+        return new ChainView.Break(Good.values()[0], "a good", abroad, total, null, null, "", "");
+    }
+
+    static void allAbroad(List<City> cities) {
+        head("--- 6. a break's abroadShare is abroad over total (NaN with none), and it is all abroad where it rounds to 100% ---");
+        for (City c : cities) {
+            boolean share = true, all = true;
+            StringBuilder bad = new StringBuilder();
+            int whole = 0;
+            for (ChainView.Break b : c.chain().breaks()) {
+                boolean rounds = Math.round(b.abroadShare() * 100) >= 100;
+                share &= near(b.abroadShare(), b.abroad() / b.total()) && b.abroadShare() > 0 && b.abroadShare() <= 1;
+                all &= b.allAbroad() == rounds;
+                if (b.allAbroad()) whole++;
+                if (!(near(b.abroadShare(), b.abroad() / b.total()) && b.allAbroad() == rounds)) bad.append(b.name()).append(' ').append(b.abroadShare()).append(' ');
+            }
+            check(c.name() + ": each of the " + c.chain().breaks().size() + " breaks' abroadShare is its abroad over its total, in (0,1]", share, bad);
+            check(c.name() + ": a break is allAbroad exactly where its share rounds to 100% (" + whole + " of them)", all, bad);
+        }
+        if (!HEADED.add("hand-made breaks, the share")) return;   // arithmetic, not the city's: once
+        check("a break of 3 abroad in 4 is three quarters abroad and not all abroad", near(broke(3, 4).abroadShare(), .75) && !broke(3, 4).allAbroad(), "");
+        check("a break with all of it abroad is all abroad", broke(5, 5).abroadShare() == 1 && broke(5, 5).allAbroad(), "");
+        check("a break of 995 abroad in 1,000 is the dial's edge (" + ChainView.ALL_ABROAD + "): all abroad", near(broke(995, 1000).abroadShare(), ChainView.ALL_ABROAD) && broke(995, 1000).allAbroad(), "");
+        check("a break of 994 abroad in 1,000 is 99% and not all abroad", !broke(994, 1000).allAbroad() && Math.round(broke(994, 1000).abroadShare() * 100) == 99, "");
+        check("a break with nothing paid has a share of NaN and is not all abroad", Double.isNaN(broke(0, 0).abroadShare()) && !broke(0, 0).allAbroad(), "");
+    }
+
+    /* =====================================================================
+       7. WHY A STAGE'S BARE SECTORS ARE BARE
+       ===================================================================== */
+
+    static void reasons(List<City> cities) {
+        head("--- 7. a stage's bare reasons: each once, the most shared first, the reason of each bare sector's best building ---");
+        for (City c : cities) {
+            Game g = c.game();
+            boolean once = true, covers = true, down = true;
+            StringBuilder bad = new StringBuilder(), seen = new StringBuilder();
+            for (ChainView.Stage st : ChainView.Stage.values()) {
+                Map<String, Integer> per = new LinkedHashMap<>();
+                for (Sector s : ChainView.bare(c.chain(), st)) {
+                    BuildCard.Investors best = SectorsViewCheck.best(g, s);
+                    BuildCard.GateKind kind = best == null || best.own() == null ? null : best.own().kind();
+                    per.merge(best == null ? SectorsView.NO_BUILDING : kind == null ? SectorsView.NOTHING_STOPS : SectorsView.GATE_HEADS[kind.ordinal()], 1, Integer::sum);
+                }
+                List<String> got = ChainView.bareReasons(g, c.chain(), st);
+                once &= new HashSet<>(got).size() == got.size();
+                covers &= new HashSet<>(got).equals(per.keySet());
+                for (int i = 1; i < got.size(); i++) down &= per.get(got.get(i - 1)) >= per.get(got.get(i));
+                if (per.size() >= 2) twoReasons++;
+                if (!(new HashSet<>(got).equals(per.keySet()) && new HashSet<>(got).size() == got.size())) bad.append(st).append(' ').append(got).append(" for ").append(per).append("; ");
+                seen.append(st).append(' ').append(ChainView.bare(c.chain(), st).size()).append(" bare: ").append(got).append("; ");
+            }
+            check(c.name() + ": each stage's bare reasons are each said once, and are exactly the reasons its bare sectors' best buildings give", once && covers, bad);
+            check(c.name() + ": ...the most shared first", down, "");
+            out.println("   " + c.name() + ": " + seen);
+        }
+        if (!HEADED.add("hand-made reasons")) return;
+        check("a, b, b, c, a, b is b, a, c: the most shared first, a null skipped", ChainView.mostShared(Arrays.asList("a", "b", "b", null, "c", "a", "b")).equals(List.of("b", "a", "c")), ChainView.mostShared(Arrays.asList("a", "b", "b", null, "c", "a", "b")));
+        check("two reasons shared alike come in the order they first came", ChainView.mostShared(List.of("y", "x", "y", "x")).equals(List.of("y", "x")), ChainView.mostShared(List.of("y", "x", "y", "x")));
+        check("one reason said once is the one", ChainView.mostShared(List.of("staff")).equals(List.of("staff")), "");
+        check("no bare sectors, no reasons", ChainView.mostShared(List.of()).isEmpty(), "");
     }
 }

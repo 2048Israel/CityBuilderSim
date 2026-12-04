@@ -386,6 +386,22 @@ public final class BooksBench {
 
     public static List<String> sectorSorts() { return List.of(SectorScreen.ORDER_WORDS); }
 
+    /** The tone of a figure that is nothing (a side of the chain that is $0), as the screens write it. */
+    public static final String SPENT = Palette.TEXT_SPENT;
+
+    /** How many bars of segments (Pieces.segmentBar) stand under the node with an id: a side of the chain with something has one, and one with nothing has none. */
+    public int barsIn(String id) throws Exception {
+        return FollowBench.fx(() -> {
+            int[] n = new int[1];
+            Node at = find(sheet(), id);
+            if (at != null) every(at, c -> { if (c instanceof Pieces.SegmentBar) n[0]++; });
+            return n[0];
+        });
+    }
+
+    /** The chain's views as their chips say them: the switch is drawn only with two or more of them. */
+    public static List<String> chainViews() { return List.of(SectorScreen.CHAIN_VIEWS); }
+
     /** The business whose books are open (its key), or null on the list. */
     public String sectorOpen() throws Exception {
         return FollowBench.fx(() -> ui.sectorScreen.openSector == null ? null : ui.sectorScreen.openSector.key());

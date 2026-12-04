@@ -67,6 +67,7 @@ final class SectorScreen {
         fitRefusedMonth = -1;
         topPage = TOP_PAGES[1];
         listOrder = SectorsView.Order.FAMILY;
+        chainView = CHAIN_VIEWS[0];
         drawnAt.clear();
         flowCamera.fit();
     }
@@ -137,8 +138,8 @@ final class SectorScreen {
     /** ...and the list's: its head, its three tabs and its four figures (0.7.30; UX21). */
     static final double LIST_CHROME = 232;
 
-    /** ...and the chain's: its head and its three tabs (UX21). */
-    static final double CHAIN_CHROME = 110;
+    /** ...and the chain's: its head, its three tabs and its four figures (UX21). */
+    static final double CHAIN_CHROME = 232;
 
     /** What the menu spends around the frame and the page: its padding over and under them and the gap between, and the four pixels of slack its height is held to (UserInterface's rootMenu) - so the page is what is left under the frame as laid out (0.7.30). */
     static final double STAGE_REST = 36;
@@ -326,19 +327,306 @@ final class SectorScreen {
         frameOver(frame, page, LIST_CHROME);
     }
 
-    /** The chain tab, wide: its head and tabs over its page (a placeholder until the chain is drawn). */
+    /** The chain tab, wide: its head, its tabs and its four figures over its page. */
     void chainScreen() {
+        SectorBooks books = ui.game.getSectorBooks();
+        List<Sector> order = marketOrder();
+        boolean animate = freshMonth("chain") && ui.countsUp();
+
         VBox page = widePage();
         page.getChildren().add(Kept.scope("body", this::chainBody));
         HBox head = Kept.scope("head", () -> pageHead("Sector economy", Palette.BUSINESS));
-        VBox frame = Kept.column(Palette.GAP, head, Kept.scope("chips", this::topChips));
+        VBox frame = Kept.column(Palette.GAP, head, Kept.scope("chips", this::topChips),
+                Kept.scope("vitals", () -> chainVitals(books, order, animate)));
         frameOver(frame, page, CHAIN_CHROME);
     }
 
-    /** The chain's page in either form: its head and one line. */
+    /** The chain's four figures, wide: what the businesses kept and who lost (the list's two), and how much of what they buy and what they sell is abroad. */
+    HBox chainVitals(SectorBooks books, List<Sector> order, boolean animate) {
+        SectorsView.Figures l = SectorsView.figures(books, order);
+        ChainView.Chain chain = ChainView.of(ui.game);
+        return vitalsBar(keptCell(l, animate), losingCell(l, order.size()),
+                kpi("BOUGHT ABROAD", abroadWords(chain.bought()), boughtNote(chain), Palette.TEXT_HEAD, BOUGHT_INFO, null, null),
+                kpi("SOLD ABROAD", abroadWords(chain.sold()), soldNote(chain), Palette.TEXT_HEAD, SOLD_INFO, null, null));
+    }
+
+    /** BOUGHT ABROAD's and SOLD ABROAD's figure: the share that goes abroad as a whole percent, a dash before anything is bought or sold. */
+    static String abroadWords(ChainView.Side side) {
+        double share = side.abroadShare();
+        return Double.isFinite(share) ? BuildScreen.pct(share) : "\u2013";
+    }
+
+    /** What is under BOUGHT ABROAD: the sum abroad of the sum bought. */
+    static String boughtNote(ChainView.Chain chain) {
+        return m(chain.bought().abroad()) + " of the " + m(chain.bought().total()) + "\nthey buy a month";
+    }
+
+    /** ...and under SOLD ABROAD. */
+    static String soldNote(ChainView.Chain chain) {
+        return m(chain.sold().abroad()) + " of " + m(chain.sold().total()) + "\nthey sell a month";
+    }
+
+    /** BOUGHT ABROAD's (i). */
+    static final String BOUGHT_INFO = "Everything the city's businesses bought this month, goods and services alike, and how much of it was bought "
+            + "abroad: the rest was bought from another business in the city. Under it the sum abroad of the whole sum.";
+
+    /** SOLD ABROAD's (i). */
+    static final String SOLD_INFO = "Everything the city's businesses sold this month, goods and work alike, and how much of it was sold abroad: "
+            + "the rest was bought in the city, by its households, its businesses and its government. Under it the sum abroad of the whole sum.";
+
+    /** What the chain's head says of itself, behind its (i). */
+    static final String CHAIN_INFO = "Every sector in its place in the chain, from the ground to the shops: to the left what it bought in a month, "
+            + "to the right what it sold, each bar split teal for what stayed in the city and grey for what was bought or sold abroad, and every "
+            + "bar on the one scale (the largest sum on the page). A press on a row opens the sector's books. The sectors with nothing standing "
+            + "are icons on their stage's line, with how many and why.\n\nUnder it, each good the town buys abroad that a sector here would "
+            + "make, and that sector's own reason for not making it.";
+
+    /** The chain's views, as chips drawn only when there are two or more: By stage today. A later batch (UX26) puts "Picture" first, and the tab then opens on it. */
+    static final String[] CHAIN_VIEWS = {"By stage"};
+
+    /** Which of CHAIN_VIEWS is open - kept while the game runs, never saved (leaveCity() puts it back on the first). */
+    String chainView = CHAIN_VIEWS[0];
+
+    /** The width and height of the bar of a chain row (px), the width of the middle where the sector stands, and the two tones of a bar. */
+    static final double CHAIN_BAR_WIDE = 84, CHAIN_BAR_HIGH = 6, CHAIN_MID_WIDE = 168;
+    static final String CITY_TONE = Palette.PEOPLE, ABROAD_TONE = Palette.TEXT_LABEL;
+
+    /** The Icons mark of each stage of the chain, in ChainView.Stage's order. */
+    static final String[] STAGE_ICONS = {Icons.FARMS, Icons.INDUSTRY, Icons.GEAR, Icons.SHOPS};
+
+    /**
+     * The chain's page in either form (the panel's column or the wide page's width): the gate that holds most of the plants and the
+     * word the investors share, said once on top as the list says them; the views' chips where there are two or more; the open view
+     * (By stage: each sector in its stage, what it bought to the left and what it sold to the right); and where the chain breaks. Every
+     * figure is ChainView's and SectorsView's. With no month recorded it says so, and draws no row.
+     */
     VBox chainBody() {
-        return Kept.column(Palette.GAP, Kept.scope("chainHead", () -> head("THE CHAIN", null, null)),
-                Kept.scope("chainLine", () -> caption("Which sector feeds which, from the ground to the shop: this page is drawn in the next step.", Palette.TEXT_LABEL)));
+        ChainView.Chain chain = ChainView.of(ui.game);
+        List<SectorsView.Row> rows = SectorsView.rows(ui.game);
+        SectorsView.Gate gate = SectorsView.heldMost(rows);
+        SectorsView.Cause cause = SectorsView.sharedCause(ui.game, rows);
+
+        VBox body = Kept.column(Palette.GAP);
+        boolean empty = ui.game.getSectorBooks().isEmpty();
+        if (empty) body.getChildren().add(Kept.scope("empty", this::nothingYet));
+        body.getChildren().addAll(alarms(gate, cause));
+        if (empty) return body;
+        if (CHAIN_VIEWS.length >= 2) body.getChildren().add(Kept.scope("views", this::chainViews));
+        body.getChildren().add(Kept.scope("view/" + chainView, () -> byStage(chain, rows)));
+        body.getChildren().add(Kept.scope("breaks", () -> breaksOf(chain)));
+        return body;
+    }
+
+    /** The chain's views as chips, the open one picked. */
+    private HBox chainViews() {
+        HBox chips = Kept.row(6);
+        for (String name : CHAIN_VIEWS) {
+            chips.getChildren().add(Kept.scope("view:" + name, () -> stepChip(name, () -> {
+                chainView = name;
+                ui.innerScrollAt.remove("showSectorMenu:body");
+                showSectorMenu();
+            }, false, name.equals(chainView), null, Palette.SIZE_LABEL)));
+        }
+        chips.setAlignment(Pos.CENTER_LEFT);
+        return chips;
+    }
+
+    /** The page's frame: a raised card under its own padding. */
+    private static void raise(VBox box) {
+        box.setStyle("-fx-padding: 10 14 10 14; -fx-background-color: " + Palette.RAISED
+                + "; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";");
+    }
+
+    /**
+     * By stage: each stage of the chain, from the ground to the shops, a line for it (its icons for the sectors with nothing standing,
+     * how many and why) and a row for each sector with something standing - what it bought to its left, its name and what it kept and
+     * ran at in the middle, what it sold to its right, each bar split city and abroad and every bar on the one scale.
+     */
+    private VBox byStage(ChainView.Chain chain, List<SectorsView.Row> rows) {
+        Map<Sector, SectorsView.Row> rowOf = new java.util.HashMap<>();
+        for (SectorsView.Row r : rows) rowOf.put(r.sector(), r);
+        double scale = 0;
+        for (ChainView.Link l : chain.links()) if (l.standing()) scale = Math.max(scale, Math.max(l.bought().total(), l.sold().total()));
+        final double most = scale;
+
+        HBox legend = Kept.row(10, Kept.scope("a month", () -> caption("a month", Palette.TEXT_MUTED)),
+                Kept.scope("city", () -> keyPart(CITY_TONE, "in the city", "")), Kept.scope("abroad", () -> keyPart(ABROAD_TONE, "abroad", "")));
+        legend.setAlignment(Pos.CENTER_LEFT);
+        VBox box = Kept.column(0, Kept.scope("head", () -> head("THE CHAIN, FROM THE GROUND TO THE SHOPS", CHAIN_INFO, legend)),
+                Kept.scope("sides", () -> chainCells(Kept.scope("bought", () -> sideHead("\u2190 WHAT IT BOUGHT")),
+                        Kept.region(), Kept.scope("sold", () -> sideHead("WHAT IT SOLD \u2192")))));
+        for (ChainView.Stage st : ChainView.Stage.values()) {
+            box.getChildren().add(Kept.scope("stage/" + st, () -> stageOf(chain, st, rowOf, most)));
+        }
+        raise(box);
+        return box;
+    }
+
+    /** What a side of the chain's rows is headed in: a caption that stays the width of its words, so it stands beside the middle. */
+    private static Label sideHead(String words) {
+        Label l = caption(words, Palette.TEXT_MUTED);
+        l.setMaxWidth(Region.USE_PREF_SIZE);
+        return l;
+    }
+
+    /** One stage: its line, then a row for each of its sectors with something standing. */
+    private VBox stageOf(ChainView.Chain chain, ChainView.Stage st, Map<Sector, SectorsView.Row> rowOf, double scale) {
+        VBox box = Kept.column(0, Kept.scope("line", () -> stageLine(chain, st)));
+        for (ChainView.Link l : ChainView.inStage(chain, st)) {
+            if (l.standing()) box.getChildren().add(Kept.scope(l.sector().key(), () -> chainRow(l, rowOf.get(l.sector()), scale)));
+        }
+        return box;
+    }
+
+    /** A stage's line: its icon and name, and to the right an icon for each of its sectors with nothing standing, how many and the first two reasons. */
+    private HBox stageLine(ChainView.Chain chain, ChainView.Stage st) {
+        Label name = Kept.label(st.label().toUpperCase(java.util.Locale.ROOT));
+        name.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        HBox line = Kept.row(8, Kept.scope("icon", () -> icon(STAGE_ICONS[st.ordinal()], Palette.TEXT_LABEL, 13)), name);
+        List<Sector> bare = ChainView.bare(chain, st);
+        if (!bare.isEmpty()) {
+            List<String> reasons = ChainView.bareReasons(ui.game, chain, st);
+            Label why = Kept.scope("why", () -> {
+                Label l = Kept.label(bare.size() + ": " + String.join(", ", reasons.subList(0, Math.min(2, reasons.size()))));
+                l.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+                l.setMinWidth(Region.USE_PREF_SIZE);
+                l.setId("chain.why." + st);
+                return l;
+            });
+            HBox icons = Kept.scope("bare", () -> {
+                List<Node> kids = new ArrayList<>();
+                for (Sector x : bare) kids.add(Kept.scope(x.key(), () -> sectorIcon(x, 20, 11, Palette.TEXT_LABEL, "chain.bare." + x.key())));
+                HBox row = Kept.row(3);
+                Kept.set(row.getChildren(), kids);
+                row.setAlignment(Pos.CENTER_LEFT);
+                return row;
+            });
+            line.getChildren().addAll(spring(), icons, why);
+        }
+        line.setAlignment(Pos.CENTER_LEFT);
+        line.setStyle("-fx-padding: 10 4 4 4;");
+        line.setId("chain.stage." + st);
+        return line;
+    }
+
+    /** A row of the chain's three cells: what was bought, the sector in the middle, what was sold - the two outer cells share what the middle leaves. */
+    private HBox chainCells(Node bought, Node mid, Node sold) {
+        HBox left = Kept.row(8, bought), right = Kept.row(8, sold);
+        left.setAlignment(Pos.CENTER_RIGHT);
+        right.setAlignment(Pos.CENTER_LEFT);
+        for (HBox side : new HBox[] {left, right}) {
+            side.setMinWidth(0);
+            side.setPrefWidth(0);
+            HBox.setHgrow(side, Priority.ALWAYS);
+        }
+        if (mid instanceof Region r) {
+            r.setMinWidth(CHAIN_MID_WIDE);
+            r.setPrefWidth(CHAIN_MID_WIDE);
+            r.setMaxWidth(CHAIN_MID_WIDE);
+        }
+        HBox row = Kept.row(10, left, mid, right);
+        row.setAlignment(Pos.CENTER);
+        return row;
+    }
+
+    /** What one side of a link was: its sum and, where it was anything, its bar split city and abroad on the page's scale. */
+    private HBox sideOf(ChainView.Side side, double scale, String key, boolean bought) {
+        boolean any = side.total() > 0;
+        Label sum = Kept.label(m(side.total()));
+        sum.setMinWidth(Region.USE_PREF_SIZE);
+        sum.setStyle(Palette.figure(Palette.SIZE_BODY, any ? Palette.TEXT_BODY : Palette.TEXT_SPENT));
+        sum.setId((bought ? "chain.bought." : "chain.sold.") + key);
+        List<Node> kids = new ArrayList<>();
+        kids.add(sum);
+        if (any && scale > 0) kids.add(Kept.scope("bar", () -> {
+            List<Segment> parts = List.of(Segment.of(side.city(), CITY_TONE), Segment.of(side.abroad(), ABROAD_TONE));
+            return segmentBar(parts, scale, null, CHAIN_BAR_WIDE, CHAIN_BAR_HIGH);
+        }));
+        if (!bought) java.util.Collections.reverse(kids);
+        HBox cell = Kept.row(8);
+        Kept.set(cell.getChildren(), kids);
+        cell.setAlignment(bought ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
+        cell.setId("chain.side." + (bought ? "bought." : "sold.") + key);
+        return cell;
+    }
+
+    /**
+     * One sector with something standing: what it bought (its sum, then its bar), its icon, name and what it kept and ran at, what it sold
+     * (its bar, then its sum). The whole row opens the sector's books; Freight's opens Infrastructure's Freight page.
+     */
+    private HBox chainRow(ChainView.Link l, SectorsView.Row r, double scale) {
+        Sector x = l.sector();
+        boolean loses = toDollars(r.kept()) <= -.5;
+        Label name = Kept.label(x.label());
+        name.setMinWidth(0);
+        name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
+        Kept.tip(name, x.blurb() == null || x.blurb().isBlank() ? x.label() : x.blurb(), 300);
+        Label kept = Kept.label("kept " + m(r.kept()) + (r.standing() > 0 ? " \u00b7 " + BuildScreen.pct(runsFill(r)) : ""));
+        kept.setMinWidth(0);
+        kept.setStyle(Palette.words(Palette.SIZE_CAPTION, loses ? Palette.BAD : Palette.TEXT_MUTED));
+        kept.setId("chain.kept." + x.key());
+        VBox names = Kept.column(1, name, kept);
+        names.setMinWidth(0);
+        HBox.setHgrow(names, Priority.ALWAYS);
+        HBox mid = Kept.row(8, iconSquare(Icons.ofSector(x), loses ? Palette.BAD : Palette.BUSINESS, 24, 14), names);
+        mid.setAlignment(Pos.CENTER_LEFT);
+
+        HBox row = chainCells(Kept.scope("bought", () -> sideOf(l.bought(), scale, x.key(), true)), mid,
+                Kept.scope("sold", () -> sideOf(l.sold(), scale, x.key(), false)));
+        row.setId("chain.row." + x.key());
+        opens(row, opener(x), "-fx-padding: 5 4 5 4; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 1 0 0 0;");
+        return row;
+    }
+
+    /** Where a press on a sector goes: its books, or Infrastructure's Freight page for Freight. */
+    private Runnable opener(Sector x) {
+        return x == ui.game.getSectors().freight() ? () -> ui.infrastructureScreen.open("Freight") : () -> openSectorBooks(x, SECTOR_HOME);
+    }
+
+    /**
+     * Where the chain breaks: each good the town buys abroad that a sector here makes, the most paid abroad first - the maker's icon, the
+     * good with what is paid abroad and its share, the gate the maker's best building meets first in its own words and the investors', and the
+     * maker's name, a door to its page.
+     */
+    private VBox breaksOf(ChainView.Chain chain) {
+        Label what = Kept.label("bought abroad, and the sector here that would make it");
+        what.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        VBox box = Kept.column(0, Kept.scope("head", () -> head("WHERE THE CHAIN BREAKS", null, what)));
+        if (chain.breaks().isEmpty()) {
+            box.getChildren().add(Kept.scope("none", () -> caption("The town buys abroad nothing a sector here makes.", Palette.TEXT_MUTED, " -fx-padding: 6 2 2 2;")));
+        }
+        for (ChainView.Break b : chain.breaks()) box.getChildren().add(Kept.scope(b.good().name(), () -> breakRow(b)));
+        raise(box);
+        return box;
+    }
+
+    private HBox breakRow(ChainView.Break b) {
+        Sector x = b.maker();
+        String share = b.allAbroad() ? "all abroad" : BuildScreen.pct(b.abroadShare()) + " abroad";
+        Label good = Kept.label(b.name() + " \u00b7 " + m(b.abroad()) + " a month, " + share);
+        good.setWrapText(true);
+        good.setMinWidth(0);
+        good.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
+        good.setId("chain.good." + b.good().name());
+        String word = b.word() == null ? "" : b.word().startsWith("Holding: ") ? b.word().substring("Holding: ".length()) : b.word();
+        Label why = Kept.label(b.gateWord() + (word.isBlank() ? "" : " \u00b7 " + word));
+        why.setWrapText(true);
+        why.setMinWidth(0);
+        why.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        why.setId("chain.gate." + b.good().name());
+        VBox says = Kept.column(2, good, why);
+        says.setMinWidth(0);
+        HBox.setHgrow(says, Priority.ALWAYS);
+        Label maker = Kept.label(x.label() + " \u203a");
+        maker.setMinWidth(Region.USE_PREF_SIZE);
+        maker.setStyle(Palette.words(Palette.SIZE_BODY, Palette.ACCENT));
+        maker.setId("chain.maker." + b.good().name());
+        HBox row = Kept.row(10, iconSquare(Icons.ofSector(x), Palette.BUSINESS, 28, 15), says, maker);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setId("chain.break." + b.good().name());
+        opens(row, opener(x), "-fx-padding: 7 4 7 4; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 1 0 0 0;");
+        return row;
     }
 
     /**
@@ -355,14 +643,25 @@ final class SectorScreen {
         for (SectorsView.Row r : SectorsView.sorted(rows, listOrder)) if (r.standing() > 0 || r.onSite() > 0) shown.add(r);
 
         VBox body = Kept.column(Palette.GAP);
-        if (ui.game.getSectorBooks().isEmpty()) body.getChildren().add(Kept.scope("empty", () ->
-                alertLine(Icons.ALERT, Palette.WARN, "Nothing recorded yet", NOTHING_YET_LIST, null)));
-        if (gate != null) body.getChildren().add(Kept.scope("gate", () -> gateAlarm(gate)));
-        if (cause != null) body.getChildren().add(Kept.scope("cause", () -> causeAlarm(cause)));
+        if (ui.game.getSectorBooks().isEmpty()) body.getChildren().add(Kept.scope("empty", this::nothingYet));
+        body.getChildren().addAll(alarms(gate, cause));
         body.getChildren().add(Kept.scope("sort", this::sortLine));
         body.getChildren().add(Kept.scope("rows", () -> rowsOf(shown, gate)));
         if (!folds.isEmpty()) body.getChildren().add(Kept.scope("folds", () -> foldsOf(folds)));
         return body;
+    }
+
+    /** The empty books' line, the list's and the chain's: nothing recorded yet. */
+    private HBox nothingYet() {
+        return alertLine(Icons.ALERT, Palette.WARN, "Nothing recorded yet", NOTHING_YET_LIST, null);
+    }
+
+    /** The two lines the list and the chain say on top, each only where there is one: the gate that holds most of the plants, and the word the investors share. */
+    private List<Node> alarms(SectorsView.Gate gate, SectorsView.Cause cause) {
+        List<Node> out = new ArrayList<>();
+        if (gate != null) out.add(Kept.scope("gate", () -> gateAlarm(gate)));
+        if (cause != null) out.add(Kept.scope("cause", () -> causeAlarm(cause)));
+        return out;
     }
 
     /** The gate that holds most of the plants, said once: "roads 43% · under 6 sectors", and the way to relieve it. */
@@ -524,8 +823,7 @@ final class SectorScreen {
         top.setAlignment(Pos.TOP_LEFT);
         VBox row = Kept.column(0, top);
         row.setId("sectors.row." + x.key());
-        Runnable go = x == ui.game.getSectors().freight() ? () -> ui.infrastructureScreen.open("Freight") : () -> openSectorBooks(x, SECTOR_HOME);
-        opens(row, go, "-fx-padding: 8 10 8 8; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 1 0 0 0;");
+        opens(row, opener(x), "-fx-padding: 8 10 8 8; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 1 0 0 0;");
         return row;
     }
 
@@ -606,16 +904,7 @@ final class SectorScreen {
      */
     HBox listVitals(SectorBooks books, List<Sector> order, boolean animate) {
         SectorsView.Figures l = SectorsView.figures(books, order);
-
-        // KEPT, counted up from last month's on a new month.
-        VBox keptCell = kpi("KEPT", m(l.kept()) + "/mo", l.moved(), l.kept() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
-                moveColour(l.moveTone()), l.keptInfo(), null, null);
-        if (animate && l.compared()) countUp(figureOf(keptCell), l.before(), l.kept(), v -> m(v) + "/mo");
-        else stopCounting(figureOf(keptCell));
-
-        // LOSING: the two that lose most, and the rest behind the (i).
-        VBox losingCell = kpi("LOSING", l.losing().size() + " of " + order.size(), l.losers(),
-                l.losing().isEmpty() ? Palette.TEXT_HEAD : Palette.BAD, l.losingInfo(), null, null);
+        VBox keptCell = keptCell(l, animate), losingCell = losingCell(l, order.size());
 
         VBox workCell = kpi("WORKERS", people(l.workers()), String.format("of %,d posts", l.posts()), Palette.TEXT_HEAD,
                 null, null, null);
@@ -626,6 +915,21 @@ final class SectorScreen {
                 category == null ? null : "Build › " + category + ": the thinnest throttle",
                 category == null ? null : () -> ui.buildScreen.openCategory(category));
         return vitalsBar(keptCell, losingCell, workCell, runCell);
+    }
+
+    /** KEPT, counted up from last month's on a new month: the list's first figure and the chain's. */
+    private VBox keptCell(SectorsView.Figures l, boolean animate) {
+        VBox keptCell = kpi("KEPT", m(l.kept()) + "/mo", l.moved(), l.kept() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
+                moveColour(l.moveTone()), l.keptInfo(), null, null);
+        if (animate && l.compared()) countUp(figureOf(keptCell), l.before(), l.kept(), v -> m(v) + "/mo");
+        else stopCounting(figureOf(keptCell));
+        return keptCell;
+    }
+
+    /** LOSING: the two that lose most, and the rest behind the (i): the list's second figure and the chain's. */
+    private VBox losingCell(SectorsView.Figures l, int of) {
+        return kpi("LOSING", l.losing().size() + " of " + of, l.losers(),
+                l.losing().isEmpty() ? Palette.TEXT_HEAD : Palette.BAD, l.losingInfo(), null, null);
     }
 
     /** RUNNING AT's (i). */

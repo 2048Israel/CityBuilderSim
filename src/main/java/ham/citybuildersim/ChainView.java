@@ -87,7 +87,19 @@ public final class ChainView {
      * @param word     the maker's investors' word this month (BuildCard.sectorInvestors().word())
      */
     public record Break(Good good, String name, double abroad, double total, Sector maker, BuildCard.GateKind gate,
-                        String gateWord, String word) { }
+                        String gateWord, String word) {
+        /**
+         * What share of what the businesses paid for the good went abroad, 0 to 1; NaN with a total of 0. The screen says it
+         * as a whole percent ("95% abroad"), and says "all abroad" where {@link #allAbroad()}.
+         */
+        public double abroadShare() { return total == 0 ? Double.NaN : abroad / total; }
+
+        /** Whether the share rounds to 100% as a whole percent, the one case the screen says "all abroad" in: abroadShare() at ALL_ABROAD or over. */
+        public boolean allAbroad() { return abroadShare() >= ALL_ABROAD; }
+    }
+
+    /** The share of a good bought abroad from which the chain says "all abroad" and not "100% abroad": the least that rounds to 100% as a whole percent. */
+    public static final double ALL_ABROAD = .995;
 
     /**
      * The chain.
@@ -170,6 +182,26 @@ public final class ChainView {
     public static List<Sector> bare(Chain c, Stage st) {
         List<Sector> out = new ArrayList<>();
         for (Link l : c.links()) if (l.stage() == st && !l.standing()) out.add(l.sector());
+        return out;
+    }
+
+    /**
+     * Why the stage's bare sectors (bare()) stand bare: the reason of each, read as SectorsView.reasonOf(SectorsView.bestBuilding())
+     * says it for the list's folds, the most shared first and each once (reasons shared by as many in the order the sectors come in
+     * the market order); a null reason is skipped. The stage's line says its count and the first one or two of these.
+     */
+    public static List<String> bareReasons(Game game, Chain c, Stage st) {
+        List<String> reasons = new ArrayList<>();
+        for (Sector s : bare(c, st)) reasons.add(SectorsView.reasonOf(SectorsView.bestBuilding(game, s)));
+        return mostShared(reasons);
+    }
+
+    /** Each reason once (a null one skipped), the one said most often first and a tie in the order its first came. */
+    static List<String> mostShared(List<String> reasons) {
+        Map<String, Integer> count = new LinkedHashMap<>();
+        for (String r : reasons) if (r != null) count.merge(r, 1, Integer::sum);
+        List<String> out = new ArrayList<>(count.keySet());
+        out.sort((a, b) -> Integer.compare(count.get(b), count.get(a)));
         return out;
     }
 }
