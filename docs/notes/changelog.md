@@ -18,6 +18,19 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.270 — HCT1, homes keep their served order through a currency reform — 2026-12-03, ready, see docs/queue/HCT1-notes.md
+Both matching passes group households and homes by their eligible choices and
+preference order to rounding, retaining exact affordability and actual bills.
+Emergency housing measures subtraction residues against their original stock
+and census; a rounding residue creates no new household, group or host room.
+Temporary rooms keep the identity of their actual home and host kind. Caused
+denomination, budget, household, door and rental conservation checks cover the
+boundaries; the twelve HCT1 world-city denomination findings are retired.
+Hosts give up space only for accepted groups. A paid catalogue town saves,
+loads and carries its reconciled housing book through three more months.
+Bills and cash drift use the priced money bound. The eighty-city ensemble
+passes all ten hard criteria against 0.9.267; informational scores are 22/26.
+
 ### 0.9.269 — UX16, buying on credit: how the gap is paid, and for how long — 2026-12-03, ready, see docs/queue/UX16-notes.md
 Every "on credit" button opens a funding page. On Build and in the land office it now offers three ways
 to pay the gap: a bond of 5, 10, 20 or 30 years, a bill of 3, 6 or 12 months, each with a term dropdown,
