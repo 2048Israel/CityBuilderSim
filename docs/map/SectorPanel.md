@@ -13,7 +13,7 @@
 > investors' word is at the head of the page that scrolls, on every page but Investors, which says it itself. Every
 > figure is the wide pages' own ({@link SectorScreen#listFigures}, {@link SectorBooks}, {@link SectorFlow}).
 
-**Uses:** [Palette](Palette.md) (85), [Kept](Kept.md) (66), [SectorScreen](SectorScreen.md) (49), [PanelPieces](PanelPieces.md) (25), [Sector](Sector.md) (21), [SectorBooks](SectorBooks.md) (17), [BuildCard](BuildCard.md) (9), [Pieces](Pieces.md) (8), [SectorFlow](SectorFlow.md) (6), [Icons](Icons.md) (4), [Money](Money.md) (4), [Retail](Retail.md) (2), [HistorySave](HistorySave.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1), [StatementView](StatementView.md) (1)
+**Uses:** [Palette](Palette.md) (85), [Kept](Kept.md) (67), [SectorScreen](SectorScreen.md) (49), [PanelPieces](PanelPieces.md) (25), [Sector](Sector.md) (21), [SectorBooks](SectorBooks.md) (17), [BuildCard](BuildCard.md) (9), [Pieces](Pieces.md) (8), [SectorFlow](SectorFlow.md) (6), [Icons](Icons.md) (4), [Money](Money.md) (4), [Retail](Retail.md) (2), [HistorySave](HistorySave.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1), [StatementView](StatementView.md) (1)
 
 **Used by (3):** [BooksBench](BooksBench.md), [KeptBench](KeptBench.md), [SectorScreen](SectorScreen.md)
 

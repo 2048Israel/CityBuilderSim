@@ -643,6 +643,11 @@ home fuel and the bays it charged and did not print; nothing in the month reads 
 - FrameCheck, BooksPanelCheck, PanelPagesCheck, GovernmentViewCheck, SankeyCheck (one known line, KFS1's young town),
   HouseholdCheck and CrimeCheck green at their slices' runs; the whole suite at the end (below).
 - No KeptTimingCheck budget is raised: the batch does not touch KeptTimingCheck.
+- The pick is ALL (`HouseholdBalance.java`, 59 readers). The suite ran as twelve named sets on the gate box at c78482136
+  (0.9.275 merged; target/ux20/sets): sets 1-3 green (BankCheck, CentralBankCheck, YoungBankCheck; then six more,
+  UiSteadyCheck, BooksPanelCheck and CapitalGainsCheck among them). Sets 4-12 waited from 15:57 behind LE1's gate, HF1's
+  ensemble and UXE1's dry run; the orchestrator took them off (17:39: "let the dry run be the suite"). `--fast` green at
+  the 0.9.276 merge, Stale 0 firm.
 
 ## For the manual
 

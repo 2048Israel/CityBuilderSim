@@ -53,7 +53,7 @@
 
 **Uses:** [MoneyBench](MoneyBench.md) (215), [ForeignAccounts](ForeignAccounts.md) (36), [DebtManager](DebtManager.md) (32), [Danger](Danger.md) (29), [HoldingsRules](HoldingsRules.md) (16), [KeptBench](KeptBench.md) (13), [FollowBench](FollowBench.md) (10), [CentralBank](CentralBank.md) (9), [Bank](Bank.md) (9), [KeptCheck](KeptCheck.md) (8), [Expectations](Expectations.md) (5), [PartnerTrade](PartnerTrade.md) (5), [PartnersView](PartnersView.md) (5), [NationsMap](NationsMap.md) (5), [RendererBench](RendererBench.md) (4), [BankRules](BankRules.md) (4), [PriceIndex](PriceIndex.md) (4), [LongPlaytest](LongPlaytest.md) (3), [CapitalFlows](CapitalFlows.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [CityNeeds](CityNeeds.md) (2), [DebtMoneysCheck](DebtMoneysCheck.md) (2), [Game](Game.md) (1), [FrameBench](FrameBench.md) (1), [Notice](Notice.md) (1), [BuildingManager](BuildingManager.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [Nations](Nations.md) (1), [Good](Good.md) (1)
 
-**Used by (1):** [SankeyCheck](SankeyCheck.md)
+**Used by (2):** [GovernmentViewCheck](GovernmentViewCheck.md), [SankeyCheck](SankeyCheck.md)
 
 ## Sections
 

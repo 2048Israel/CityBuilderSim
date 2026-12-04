@@ -19,7 +19,7 @@
 
 **Uses:** [EducationType](EducationType.md) (31), [JobType](JobType.md) (9), [WageBand](WageBand.md) (7), [AdultStage](AdultStage.md) (5), [PopulationManager](PopulationManager.md) (4), [LabourMarket](LabourMarket.md) (3), [Education](Education.md) (2), [TaxPolicy](TaxPolicy.md) (1)
 
-**Used by (7):** [BuildAdviceCheck](BuildAdviceCheck.md), [Education](Education.md), [EducationCheck](EducationCheck.md), [PolicyScreen](PolicyScreen.md), [SchoolingLadderCheck](SchoolingLadderCheck.md), [SchoolingPageCheck](SchoolingPageCheck.md), [SchoolingProbe](SchoolingProbe.md)
+**Used by (8):** [BuildAdviceCheck](BuildAdviceCheck.md), [Education](Education.md), [EducationCheck](EducationCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [SchoolingLadderCheck](SchoolingLadderCheck.md), [SchoolingPageCheck](SchoolingPageCheck.md), [SchoolingProbe](SchoolingProbe.md), [ServicesScreen](ServicesScreen.md)
 
 ## Enum constants
 
