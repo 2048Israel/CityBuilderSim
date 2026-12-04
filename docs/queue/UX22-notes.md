@@ -148,6 +148,22 @@ Order: the model, the save, then the screens (contract 4).
   WIDE lost Profit's and Balance sheet's rows and gained `bank/Its books/statement` and `bank/Its books` "the order
   book". Retired: Profit's and Balance sheet's "Open wide" rows (the Statement is the panel's own). KeptCheck,
   KeptTimingCheck and MoneyWordsCheck spots moved to the one page.
+- ★ **The central bank** (slice 8): the Overview's verdict is inflation against the target on one scale with the
+  policy rate (`Danger.inflation`), with the trust gauge and every figure Inflation & trust had; Inflation & trust is
+  no page, its doors (`openInflation()`) land on the card. Four figures; the sheet and the month in three lines, its
+  equity in `Danger.equity`; six cells of what it sets, "Lends the city" the advances against their ceiling
+  (`Danger.advances`); Holdings a door only once it holds paper (MoneyPagesCheck 1's "no chip with nothing held"
+  stands); Money docked (`central-overview`; wide a card of the column), the Money page kept. The dials: jump chips, a
+  verdict on the gap between the dial and its rule, the dials; the market's path (`expectCard()`, moved out of
+  FinancesScreen, its static helpers left there) docked (`central-dials`; wide a column card), four bars and the old
+  lines; the currency's five ways staged and applied as Policy's; the reform a row with its confirm
+  (`reformCurrency`, staged under Policy's "reform" key) and a preview through `Game.afterReform` of the shelf price,
+  rent, the minimum wage, the cash and the US$ rate (GDP has no getter there: not shown). The tied rate's door lands
+  on the dials' currency row; the currency card's own door stays on Policy, "Its peg, band or par, on Policy", since
+  the peg's, band's and par's cards are Policy's (UX19D moves them). Shared, added beside: `CentralDials.scaled()` and
+  `Mark`, a key-named variant of `Pieces.scaleRows` (its rule names overlapped for rates a point apart, caught by
+  "nothing past its side, cut short or over other words"): the marks are named in a key under the scale. MoneyPagesCheck
+  13 new (re-founds the city at its start and end: the reform changes it); no assertion moved or retired.
 - **Kept's reds on the new pages** (slice 4k and mine; KeptCheck on the laptop, main's own run there the control,
   all OK): the hub's blocks had a bar's region and a row's spring in one scope, so a block that changed form between
   months handed the spring the bar's style (each form its own scope now); `Game.cityBalance()` read the fund before
