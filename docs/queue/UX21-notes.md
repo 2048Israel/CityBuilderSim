@@ -65,3 +65,13 @@ UX22 changes StatementView, Icons, Pieces, KeptCheck, SankeyCheck: merge each as
   points its door and its hub flag at `ui.landScreen.openZoning(page)`. Build's "zoned" door opens the office now.
   ★ The forest law's two dials sit on the ground page's card (lawDialsCard(), the same staging); "Zone ground for an
   industry" unfolds the existing picker (ZoningView suggests no industry). ZoningViewCheck 104 OK (section 11 new).
+- S7b 1dc4eefeb (cut by the 11:54 restart, finished by a fresh slice): Buy ground, one page both forms; the funding and
+  Not bought pages go (doors kept). PanelPagesCheck 1354/0, MapCheck green with sections 14/14b unchanged, UiSteadyCheck OK.
+- S7c 82c045cad: the benches read the unfolded funding; a real bug caught by FundingPageCheck: after an overdraft buy of
+  every plot the bought plots price at 0 and landNeedsFunding stayed true, so the funding never folded: the office folds it
+  once every plot is bought. GapFundingCheck 164/0, FundingPageCheck 262/0.
+- S7d 811679d5a: MapWaitCheck red 9 on S7b (log kept: target/mapwait-red-82c045cad.log, lines 360-397): the office asked
+  MapView.rowTypes (one answer, keyed by the offers asked) twice a draw, the best card's side and the shown side, so the
+  two keys alternated and never settled. Mended: one key a draw (LandScreen.onShow). MapWaitCheck 326/0, MapCheck and
+  PanelPagesCheck green. KeptBench's two land Pages draw the office through the doors' state.
+- Merged origin/main 0.9.275 (EDU3) at 2fa48ea95, clean.
