@@ -1,4 +1,4 @@
-# PlantFreightCheck.java - 489 lines · 19 methods · 5 constants · harnesses
+# PlantFreightCheck.java - 490 lines · 19 methods · 5 constants · harnesses
 
 `ham/citybuildersim/PlantFreightCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
@@ -77,7 +77,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 43 | 447 | **type** `public class PlantFreightCheck` | The power plants' fuel pays its freight, through the game's own month (PFR1, 2026-12-02): the coal and oil the utility burns were drawn from the market with no buyer's row (Game.buyPowerFuel()), so no haul was paid, c... |
+| 43 | 448 | **type** `public class PlantFreightCheck` | The power plants' fuel pays its freight, through the game's own month (PFR1, 2026-12-02): the coal and oil the utility burns were drawn from the market with no buyer's row (Game.buyPowerFuel()), so no haul was paid, c... |
 | 53 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 59 | 1 | `static void check(String label, boolean ok)` |  |
 | 62 | 3 | `static boolean near(double a, double b, double tol)` | Whether two figures agree to tol of the larger. |
@@ -138,9 +138,9 @@
 | 356 | 6 | `static double legsOf(Game g, Shipper s)` | A sector's city-leg tonnes of the rows it holds now, at the shares in force: what the next haul bills it. |
 | 363 | 75 | `static void firstAndWhole()` |  |
 
-### 7 (lines 439-489)
+### 7 (lines 439-490)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 444 | 45 | `static void pastTheTrucks()` |  |
+| 444 | 46 | `static void pastTheTrucks()` |  |
 

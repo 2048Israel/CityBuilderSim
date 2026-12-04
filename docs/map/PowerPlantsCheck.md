@@ -1,6 +1,6 @@
-# PowerPlantsCheck.java - 672 lines · 23 methods · 16 constants · harnesses
+# PowerPlantsCheck.java - 674 lines · 23 methods · 16 constants · harnesses
 
-`ham/citybuildersim/PowerPlantsCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PowerPlantsCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > The power plants and their fuels (PW2, 2026-11-23; spec-electricity 2.3 and 2.5): the Oil-Fired Plant, the Diesel Station, the
 > Oil-Fired Turbine, the Biomass Plant and the Solar Farm, and the Coal Power Plant and the Wind Farm refigured, each burning its fuel
@@ -43,10 +43,10 @@
 | 233 | 1. THE ROWS ARE THE STUDY'S |
 | 287 | 2. THE SUN RUNS AT ITS HOURS |
 | 348 | 3. EACH FUEL IS BOUGHT FROM A REAL SELLER AND PAID ONCE |
-| 426 | 4. THE COOLING GATE |
-| 509 | 5. THE BUILD-TIME FLOOR |
-| 584 | 6. EACH ROW FROM ITS YEAR |
-| 651 | 7. THE SUN IN A SAVE |
+| 428 | 4. THE COOLING GATE |
+| 511 | 5. THE BUILD-TIME FLOOR |
+| 586 | 6. EACH ROW FROM ITS YEAR |
+| 653 | 7. THE SUN IN A SAVE |
 
 ## Constants
 
@@ -80,7 +80,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 44 | 629 | **type** `public class PowerPlantsCheck` | The power plants and their fuels (PW2, 2026-11-23; spec-electricity 2.3 and 2.5): the Oil-Fired Plant, the Diesel Station, the Oil-Fired Turbine, the Biomass Plant and the Solar Farm, and the Coal Power Plant and the ... |
+| 44 | 631 | **type** `public class PowerPlantsCheck` | The power plants and their fuels (PW2, 2026-11-23; spec-electricity 2.3 and 2.5): the Oil-Fired Plant, the Diesel Station, the Oil-Fired Turbine, the Biomass Plant and the Solar Farm, and the Coal Power Plant and the ... |
 | 78 | 2 | **type** `record Study(String name, double usdPerKw, double nameplateKw, double runs, int months, boolean cooling, Go...` | One row of spec-electricity 2.3, as the study prints it. |
 | 102 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 108 | 1 | `static void check(String label, boolean ok)` |  |
@@ -114,35 +114,35 @@
 |---:|---:|---|---|
 | 291 | 56 | `static void sun()` |  |
 
-### 3. EACH FUEL IS BOUGHT FROM A REAL SELLER AND PAID ONCE (lines 348-425)
+### 3. EACH FUEL IS BOUGHT FROM A REAL SELLER AND PAID ONCE (lines 348-427)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 352 | 73 | `static void fuels()` |  |
+| 352 | 75 | `static void fuels()` |  |
 
-### 4. THE COOLING GATE (lines 426-508)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 436 | 15 | `static void shortOfPower(Game g)` | A city short of power with its wires standing, ready for the automatic builder's pass (EssentialWorksCheck.scarceCash()'s levers, with cash to spare): its homes draw past the founding grid, the substations its forecas... |
-| 452 | 8 | `static AutoBuilder.Step powerStep(Game g)` |  |
-| 461 | 47 | `static void cooling()` |  |
-
-### 5. THE BUILD-TIME FLOOR (lines 509-583)
+### 4. THE COOLING GATE (lines 428-510)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 513 | 70 | `static void floor()` |  |
+| 438 | 15 | `static void shortOfPower(Game g)` | A city short of power with its wires standing, ready for the automatic builder's pass (EssentialWorksCheck.scarceCash()'s levers, with cash to spare): its homes draw past the founding grid, the substations its forecas... |
+| 454 | 8 | `static AutoBuilder.Step powerStep(Game g)` |  |
+| 463 | 47 | `static void cooling()` |  |
 
-### 6. EACH ROW FROM ITS YEAR (lines 584-650)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 588 | 62 | `static void years()` |  |
-
-### 7. THE SUN IN A SAVE (lines 651-672)
+### 5. THE BUILD-TIME FLOOR (lines 511-585)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 655 | 17 | `static void save()` |  |
+| 515 | 70 | `static void floor()` |  |
+
+### 6. EACH ROW FROM ITS YEAR (lines 586-652)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 590 | 62 | `static void years()` |  |
+
+### 7. THE SUN IN A SAVE (lines 653-674)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 657 | 17 | `static void save()` |  |
 

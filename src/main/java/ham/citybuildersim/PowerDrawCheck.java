@@ -61,6 +61,14 @@ public class PowerDrawCheck {
     /** The scratch folder's slot a city is saved in: never 1 to 9. */
     static final int SLOT = 10;
 
+    /**
+     * The price of a kW a month the fixture strikes on a sector, the game's own founding tariff (PFR1). WHY: it was 1, about 3,900 times that
+     * tariff, which no decision read until PWF1 put the run's power in flowCostPerUnit(); at 1 an Iron Mine's run cost 12.6 times its iron's
+     * export price, so the order rule rightly idled every works here. A works stops for power that costs more than its product is worth,
+     * as one does; these fixtures are about the draw, not that.
+     */
+    static final double PRICE = UtilitiesHandler.FOUNDING_TARIFF;
+
     static void check(String label, boolean ok, String shown) {
         if (ok) passes++;
         else fails++;
@@ -98,8 +106,27 @@ public class PowerDrawCheck {
         s.setWaterRatio(1);
         s.setRoadRatio(1);
         s.setHealthRatio(1);
-        s.setPricePerWatt(1);
+        s.setPricePerWatt(PRICE);
         s.setPowerSeason(1);
+    }
+
+    /** What section 2's mine is left holding each month: in debt, as the bill at the old fixture price of 1 a kW-month left it (PFR1). */
+    static final double IN_DEBT = -1_000;
+    /** The Coal Power Plants midMonth()'s city adds to the town's six, for a grid that serves its three hydrogen works (PFR1). */
+    static final int MID_MONTH_PLANTS = 30;
+    /** The district Substations midMonth()'s city stands (100 MW each), for the wires to carry past the founding 10 MW (PFR1). */
+    static final int MID_MONTH_SUBSTATIONS = 4;
+
+    /**
+     * staff(), and the sector's purse put in debt (PFR1). WHY: at 1 a kW-month the Iron Mine's bill (600 a month on 44 of iron) emptied its purse, so
+     * its vans wore a month's 1/300 and were not bought back, and section 2's laws were proved on that worn fleet ("its lorries' wear in it"). At the
+     * founding tariff (PRICE) the purse stays whole and buys the vans back after the month's make, and the settled activity reads the fleet as bought
+     * back while the make used it worn: 0.4 against 0.39867 made, a gap in PL1's order that is main's, queued apart (see docs/queue/PFR1-notes.md).
+     * The debt keeps the fixture the one the laws were written on.
+     */
+    static void staffInDebt(Game g, Sector s, double share) {
+        staff(g, s, share);
+        s.setCash(IN_DEBT);
     }
 
     /** The market pass, which settles the month's activity, then the draws and the load it is billed and dispatched on (Game.nextMonth()'s order). */
@@ -213,9 +240,9 @@ public class PowerDrawCheck {
         Mining mine = g.getSectors().mining();
         BuildingsTemplate t = g.getBuildingManager().getTemplate(Mining.IRON_MINE);
         double nameplate = t.powerBought();
-        staff(g, mine, 1);
+        staffInDebt(g, mine, 1);
         month(g);
-        staff(g, mine, 1);
+        staffInDebt(g, mine, 1);
         double made = mine.outputRow(Good.IRON).produced, cap = mine.getCapacity(Good.IRON);
         double load = grid(g).getConsumption(), billed = grid(g).getBilledElectricityDraw(), bill = mine.getElectricityCost();
         double others = load - mine.getGridDraw();
@@ -223,12 +250,12 @@ public class PowerDrawCheck {
         check("premise: one Iron Mine fully staffed made its whole nameplate, and draws", near(made, cap) && cap > 0 && nameplate > 0);
         same("a full works' activity is whole", mine.powerActivity(t), 1);
         same("...and it draws what it drew before PL1, to the bit", mine.getGridDraw(), nameplate);
-        same("...billed for it at its price", bill, nameplate);
+        near("...billed for it at its price", bill, nameplate * PRICE);
         double standing = PowerDraw.METAL_MINE;
 
-        staff(g, mine, 0);
+        staffInDebt(g, mine, 0);
         month(g);
-        staff(g, mine, 0);
+        staffInDebt(g, mine, 0);
         out.printf("no hands: made %,.1f t; draw %,.3f kW; load %,.3f; bill %,.3f%n", mine.outputRow(Good.IRON).produced, mine.getGridDraw(),
                 grid(g).getConsumption(), mine.getElectricityCost());
         check("premise: no hands, nothing made, the mine standing", mine.outputRow(Good.IRON).produced == 0 && mine.getCapacity(Good.IRON) == cap);
@@ -236,12 +263,12 @@ public class PowerDrawCheck {
         near("...the city's load is down by the difference", load - grid(g).getConsumption(), nameplate * (1 - standing));
         near("...nobody else's draw moved", grid(g).getConsumption() - mine.getGridDraw(), others);
         near("...the draw invoiced too", billed - grid(g).getBilledElectricityDraw(), nameplate * (1 - standing));
-        near("...and its bill by the same", bill - mine.getElectricityCost(), nameplate * (1 - standing));
+        near("...and its bill by the same", bill - mine.getElectricityCost(), nameplate * (1 - standing) * PRICE);
         near("...the forecast's load as well: nobody plans a plant for a works with no hands", grid(g).getPlannedConsumption(), grid(g).getConsumption());
 
-        staff(g, mine, .4);
+        staffInDebt(g, mine, .4);
         month(g);
-        staff(g, mine, .4);
+        staffInDebt(g, mine, .4);
         double part = mine.outputRow(Good.IRON).produced / cap;
         out.printf("four tenths of its hands: made %.6f of nameplate, its fleet at %.6f%n", part, mine.getFreightRatio());
         check("premise: at four tenths of its hands it made part of its month, its lorries' wear in it", part > .3 && part <= .4);
@@ -252,20 +279,20 @@ public class PowerDrawCheck {
         // ...its hands back, and the ground gone.
         LandManager land = g.getLandManager();
         land.restoreSites(Resource.IRON, 1, .25 * cap);
-        staff(g, mine, 1);
+        staffInDebt(g, mine, 1);
         month(g);
-        staff(g, mine, 1);
+        staffInDebt(g, mine, 1);
         double dug = mine.outputRow(Good.IRON).produced;
         out.printf("a quarter of a month in the field: dug %,.1f t, activity %.9f%n", dug, mine.powerActivity(t));
         check("premise: the field held a quarter of the month's ask and gave it all", near(dug, .25 * cap));
         near("a mine whose field gave a quarter of the ask draws the standing share and a quarter of the rest", mine.getGridDraw(),
                 nameplate * (standing + (1 - standing) * .25));
         month(g);
-        staff(g, mine, 1);
+        staffInDebt(g, mine, 1);
         check("premise: the field worked out, the mine still fully staffed", mine.outputRow(Good.IRON).produced == 0 && mine.getAverageFill() == 1);
         near("on a worked-out field it draws its standing share, staffed or not", mine.getGridDraw(), nameplate * standing);
         near("...the load by the difference", load - grid(g).getConsumption(), nameplate * (1 - standing));
-        near("...the bill too", bill - mine.getElectricityCost(), nameplate * (1 - standing));
+        near("...the bill too", bill - mine.getElectricityCost(), nameplate * (1 - standing) * PRICE);
     }
 
     /* ============================ 3. no inputs ============================ */
@@ -285,11 +312,11 @@ public class PowerDrawCheck {
                 cr.getGridDraw(), nameplate);
         check("premise: a fully staffed refinery whose anode costs more than its cathode fetches orders none and makes none", made == 0 && nameplate > 0);
         near("it draws its standing share", cr.getGridDraw(), nameplate * standing);
-        near("...its bill the same", cr.getElectricityCost(), nameplate * standing);
+        near("...its bill the same", cr.getElectricityCost(), nameplate * standing * PRICE);
         same("the activity a forecast plans for is the run its hands and its city allow", cr.plannedActivity(t), PowerDraw.activity(rate(cr)));
         near("...so the planned load is over the load by what the order took off it", grid(g).getPlannedConsumption() - grid(g).getConsumption(),
                 t.powerBought(cr.plannedActivity(t)) - t.powerBought(cr.powerActivity(t)));
-        near("...and the bill a unit is costed at is the run's, not the idle month's", cr.getElectricityCostAtRun(), t.powerBought(cr.plannedActivity(t)));
+        near("...and the bill a unit is costed at is the run's, not the idle month's", cr.getElectricityCostAtRun(), t.powerBought(cr.plannedActivity(t)) * PRICE);
 
         // ...the same works on an anode worth running for, and a home demand it makes part of its rate for.
         Game h = CopperBufferCheck.fixture("powerdraw-part", 11, 9);
@@ -460,10 +487,10 @@ public class PowerDrawCheck {
         out.printf("at .3 of its power: made %,.1f of %,.1f t; activity %.6f; load %,.3f%n", made, cap, mine.powerActivity(t), grid(g).getConsumption());
         check("premise: a mine on three tenths of its power made three tenths", near(made, .3 * cap));
         same("...it asks the grid for a whole month's power all the same", mine.getGridDraw(), t.powerBought());
-        mine.setPricePerWatt(1);
+        mine.setPricePerWatt(PRICE);
         mine.setPowerSeason(1);
         mine.setEnergyRatio(.3);
-        near("...and is billed for the three tenths it was served, once", mine.getElectricityCost(), .3 * t.powerBought());
+        near("...and is billed for the three tenths it was served, once", mine.getElectricityCost(), .3 * t.powerBought() * PRICE);
         check("premise: its bill is a bill", cost >= 0);
     }
 
@@ -559,7 +586,7 @@ public class PowerDrawCheck {
         near("...one whose plant makes more than its draw sells what its plant made past its request", makers.powerSold(big),
                 Math.max(0, big.getGen() * makers.powerActivity(big) * cut - big.drawAt(makers.powerActivity(big))));
         double bill = makers.getElectricityCost();
-        near("...the sector's bill its net request at the ratio it was served", bill, settled(b, makers) * makers.getEnergyRatio() * makers.getPowerSeason() * 1);
+        near("...the sector's bill its net request at the ratio it was served", bill, settled(b, makers) * makers.getEnergyRatio() * makers.getPowerSeason() * PRICE);
         held(b, "the bakeries' brownout");
     }
 
@@ -868,6 +895,7 @@ public class PowerDrawCheck {
             for (int m = 0; m < SupplierCreditCheck.WARM_AT_MOST && !(shops.expectedBaskets() > 0); m++) PublicLicenceCheck.months(g, 1);
             for (Sector s : g.getSectors().all()) s.setEnergyRatio(.05);
             staff(g, shops, 1);
+            shops.setPricePerWatt(1);   // PFR1: 5d's premise is a bill that leaves the till short, at the old fixture price; the grocer's orders are not a run PWF1 prices
             shops.setEnergyRatio(.05);
             // ...the shelf empty, so the sale sells nothing and the orders are the whole of it; nobody lending; a till short of the orders by half of what its suppliers will wait for.
             shops.setStoreInventory(0);
@@ -1243,19 +1271,25 @@ public class PowerDrawCheck {
         BuildingsStacks works = ElectrolyserCheck.works(g);
         HeavyIndustry heavy = g.getSectors().heavyIndustry();
         quietly(() -> {
+            // PFR1: the grid the works need. On the founding 10 MW of wires the city was short, its power at the cap, and the works, their run's power
+            // a cost of their steel (PWF1), stood idle: no activity to settle and nothing saved. Served, the month's tariff is a coal plant's.
+            g.getBuildingManager().addStack(template(g, "Coal Power Plant"), MID_MONTH_PLANTS, true);
+            g.getBuildingManager().addStack(g.getBuildingManager().getTemplate(Substations.ID), MID_MONTH_SUBSTATIONS, true);
             works.setUnfitted(ElectrolyserCheck.PIECE, 2);
             g.getEquipmentForms().apply(g);
         });
         MaterialsCheck.handWorkers(g);
-        PublicLicenceCheck.months(g, 2);
+        // ...and a month more: the first dispatch runs on plants not yet staffed, so the grid serves the city from the second, struck into the third's tariff.
+        PublicLicenceCheck.months(g, 3);
         heavy.setCash(1e9);
         String[] why = new String[1];
         quietly(() -> {
             g.buildStack(g.getBuildingManager().getTemplate(HeavyIndustry.SCRAP_YARD), 1, false);
             why[0] = g.fit(g.getSectorInvestor(heavy.key()), works, ElectrolyserCheck.piece(g));
         });
-        out.printf("the hydrogen works: activity %.6f, the saving %,.1f kW, load %,.1f%n", heavy.powerActivity(works.getBuilding()),
-                g.getServicesManager().getElectrolyserSaving(), grid(g).getConsumption());
+        out.printf("the hydrogen works: activity %.6f, the saving %,.1f kW, load %,.1f; the struck book served %.3f of its kWh, the industry price %.1f times the founding tariff%n",
+                heavy.powerActivity(works.getBuilding()), g.getServicesManager().getElectrolyserSaving(), grid(g).getConsumption(), grid(g).getStruckBook().ratio,
+                heavy.powerPriceFor(works.getBuilding()) / UtilitiesHandler.FOUNDING_TARIFF);
         check("fixture: in mid-month a works is ordered and one's electrolysers are being fitted, the rest saving", why[0] == null
                 && heavy.getElectrolyserUnitsSaved() > 0 && heavy.powerActivity(works.getBuilding()) < 1, why[0]);
         reload(g, "in mid-month, the hydrogen works");

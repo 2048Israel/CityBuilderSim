@@ -1,6 +1,6 @@
 # Substations.java - 80 lines · 8 methods · 7 constants · model
 
-`ham/citybuildersim/Substations.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Substations.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
 
 > The city's wires: the district Substation (100 MW) and the small distribution substation (5 MW), and their own costs in the power bill.
 > WHY. PW1 charged a flat 5.94 cents a kWh for wires that nothing built or maintained.
@@ -11,7 +11,7 @@
 
 **Uses:** [PowerDispatch](PowerDispatch.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (4), [JobType](JobType.md) (2), [Game](Game.md) (1), [BuildingManager](BuildingManager.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1)
 
-**Used by (24):** [AlertsCheck](AlertsCheck.md), [AutoBuilder](AutoBuilder.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [ElectrolyserCheck](ElectrolyserCheck.md), [Game](Game.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [LongPlaytest](LongPlaytest.md), [MapBuildings](MapBuildings.md), [MaterialsCheck](MaterialsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerPriceCheck](PowerPriceCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [ScaleCheck](ScaleCheck.md), [ServicesManager](ServicesManager.md), [SubstationCheck](SubstationCheck.md), [TownGridCheck](TownGridCheck.md), [UtilitiesHandler](UtilitiesHandler.md)
+**Used by (27):** [AlertsCheck](AlertsCheck.md), [AutoBuilder](AutoBuilder.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [CoalMiningCheck](CoalMiningCheck.md), [ElectrolyserCheck](ElectrolyserCheck.md), [Game](Game.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [LongPlaytest](LongPlaytest.md), [MapBuildings](MapBuildings.md), [MaterialsCheck](MaterialsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [PowerPriceCheck](PowerPriceCheck.md), [PowerWiresCheck](PowerWiresCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [ScaleCheck](ScaleCheck.md), [ServicesManager](ServicesManager.md), [SubstationCheck](SubstationCheck.md), [TownGridCheck](TownGridCheck.md), [UtilitiesHandler](UtilitiesHandler.md)
 
 ## Constants
 

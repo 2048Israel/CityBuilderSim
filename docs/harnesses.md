@@ -422,7 +422,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [StrategicReserve](map/StrategicReserve.md) | BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, OilCheck, OilViewCheck, ReadPathCheck, SaveFileCheck |
 | [StreetCurves](map/StreetCurves.md) | MapCheck, PlanCheck |
 | [StudentHousehold](map/StudentHousehold.md) | EducationCheck, HouseholdCheck, HousingChoiceCheck, HousingMarketCheck, OutsideCheck, PolicyOpenCheck |
-| [Substations](map/Substations.md) | AlertsCheck, BuildAdviceCheck, BuildingDataCheck, ElectrolyserCheck, HistoricalLicenceCheck, LongPlaytest, MaterialsCheck, NewUnitCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, ScaleCheck, SubstationCheck, TownGridCheck |
+| [Substations](map/Substations.md) | AlertsCheck, BuildAdviceCheck, BuildingDataCheck, CoalMiningCheck, ElectrolyserCheck, HistoricalLicenceCheck, HydrogenSteelCheck, LongPlaytest, MaterialsCheck, NewUnitCheck, PowerDrawCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, ScaleCheck, SubstationCheck, TownGridCheck |
 | [SummaryScreen](map/SummaryScreen.md) | **none** |
 | [SupplierCredit](map/SupplierCredit.md) | BondCheck, PowerDrawCheck, SupplierCreditCheck |
 | [TaxPolicy](map/TaxPolicy.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BooksPanelCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, CapitalGainsCheck, CarCheck, ChartCheck, ConstructionControlCheck, ConstructionTrapCheck, CrimeCheck, DebtExchangeCheck, DenominationCheck, EducationCheck, ExchangeCheck, ExpectationsCheck, FoodProcessingCheck, ForeignChoiceCheck, Forms1900Check, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, HealthCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HousingMarketCheck, InfrastructureCheck, InvestCheck, KeptCheck, LandlordPortCheck, LongPlaytest, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OpeningPoliciesCheck, OutsideCheck, PanelPagesCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PortCheck, PriceLevelCheck, ReadPathCheck, ReplayCheck, SaveFileCheck, SchoolingLadderCheck, SchoolingPageCheck, TradeCostCheck, TreasuryCheck, WageLadderCheck, ZoningCheck, ZoningViewCheck |
@@ -7333,53 +7333,53 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L186 Resource.COAL is sold as thermal coal - both its types, washing being the sector's flow - at 1/200 of its export
   - L198 ...so an offer's coal is in its price: a site's 6.5 Mt at US$0.25 a tonne, about US$1.6M (to the US$5k rounding)
   - L201 the two coals are the goods batch I4 brought, at the study's 3.2 prices (thermal 75/50, coking 225/180), stockable
-- **L249 3. the four rows at parity: the study's 3.3, and its four cases worked from its own figures, to its rounding**
-  - L265 the
-  - L275 ...its ground
-  - L281 its consumables are the study's running cost less its wages, power, water and diesel (at the study's D$0.60 a litre)
-  - L308 ...its four cases are the study's arithmetic to its rounding:
-  - L318 the surface mine burns the study's 230,000 L, the large one the same a tonne, the longwall and the plant none
-  - L327 the study's 3.4: a surface mine returns 3.3% a month exporting, a large one 3.6% (its \"3.3-3.6%\")
-  - L330 ...a longwall alone 0.8%, its raw coal sold as thermal
-  - L336 ...with the plant the pair 2.4% - the plant fed whole, two longwalls' 500,000 t (one longwall's 250,000 reads 2.2%)
-  - L340 ...and the plant alone 19%, because washing is where coking coal is made
-- **L358 4. a longwall alone sells its raw coal as thermal, tonne for tonne; with a plant, coking coal**
-  - L364 an Underground Coal Mine standing alone: the sector's nameplate 250,000 t of thermal coal and no coking (getCapacity())
-  - L369 ...a plant on site counts as supply the planner sees: the flow with it less the flow without, never below nothing
-  - L374 ...and standing, it washes the longwall's 250,000 t: 137,500 t of coking coal and 50,000 of thermal
-  - L378 ...a surface mine's coal is thermal whatever stands beside it, and no plant washes it
-- **L388 5. coal's types at I1's shares and E3's odds, and each mine on the field that fits it**
-  - L397 coal's fields on the default world are thermal at TYPE_SHARES' 85% and coking 15%, within two points (I1's draw)
-  - L402 on Earth coking leans on the ground (E3): odds three times as long in a fold belt, half on a shield, the rest at
-  - L416 fixture: a town founded on a coking field, three thermal sites by fiat (the first type)
-  - L418 a surface mine fits a thermal site, and three of them the three; a large one, four sites of one field, does not
-  - L420 ...a longwall fits only the coking sites, as many as there are, and the plant needs no site but coal in the ground
-  - L424 on four thermal sites of one piece the large mine fits, one and not two
-- **L488 6. the dig by type: the month's coal is the lift, each type's ground gives it up at its dig, W exact**
-  - L501 fixture: a surface mine and a longwall standing, no plant; the month's lift each one's nameplate at the sector's rate
-  - L504 ...what the market is priced on and the month makes: the lift's flow, the raw sold as thermal
-  - L512 at the month's end each type's ground gives up its coal at its dig: the thermal 1/.95 t a tonne, the coking 1/.80
-  - L515 ...E rising by the seam taken out, and W by type to the tonne
-  - L523 with 30,000 t of thermal seam left the surface mine digs what it holds, 30,000 x .95 t of coal; the longwall its whole ask
-  - L528 ...and once the thermal is out the surface mine digs nothing and is spare, and only it may be sold
-- **L537 7. the plan: a preparation plant beside the coking mines first, then the best mine that fits**
-  - L547 fixture: a longwall standing, its 250,000 t of raw coal unwashed: a plant would add 137,500 t of coking coal and take
-  - L556 ...its estimate the flow's increment: the coking coal at the makers' rule, less the thermal at what it was selling for,
-  - L560 ...and the plan orders the plant, before any mine
-  - L568 with the plant on site nothing is unwashed, so no second plant is ordered for it, and the sector is not held to one order in flight (BA1)
-  - L592 with the plant standing and room in its wash, the mines' rule: the best earnings on the whole cost of those that fit
-  - L596 ...a second longwall's raw coal is washed in the plant's spare 250,000 t: it adds coking coal, not thermal
-- **L603 8. a played month: the coal is the lift's, the ground gives it up, the audit closes**
-  - L619 fixture: a surface mine, a longwall and a plant standing, a month on: the sector made both coals
-  - L624 ...each coal's month - made for home, from the line abroad, and idled - the lift's flow at the month's rate
-  - L627 ...and the ground gave up the seam for it, the thermal at 1/.95 a tonne and the raw at 1/.80; W by type exact
-  - L631 the month's money audit closes
-- **L639 9. worked-out mines count in raw nameplate, not the thermal output left after washing**
-  - L650 fixture: coking and thermal ground remain, so no mine is spare before exhaustion (washed=
-  - L662 the worked-out mines add up to the measure in raw tonnes (washed=
-  - L667 the rule sells the most-held mine and the share its constants allow (washed=
-  - L670 a wash plant is not a worked-out mine (washed=
-  - L671 the thermal type still has coal and its mines may not be sold
+- **L251 3. the four rows at parity: the study's 3.3, and its four cases worked from its own figures, to its rounding**
+  - L267 the
+  - L277 ...its ground
+  - L283 its consumables are the study's running cost less its wages, power, water and diesel (at the study's D$0.60 a litre)
+  - L310 ...its four cases are the study's arithmetic to its rounding:
+  - L320 the surface mine burns the study's 230,000 L, the large one the same a tonne, the longwall and the plant none
+  - L329 the study's 3.4: a surface mine returns 3.3% a month exporting, a large one 3.6% (its \"3.3-3.6%\")
+  - L332 ...a longwall alone 0.8%, its raw coal sold as thermal
+  - L338 ...with the plant the pair 2.4% - the plant fed whole, two longwalls' 500,000 t (one longwall's 250,000 reads 2.2%)
+  - L342 ...and the plant alone 19%, because washing is where coking coal is made
+- **L360 4. a longwall alone sells its raw coal as thermal, tonne for tonne; with a plant, coking coal**
+  - L366 an Underground Coal Mine standing alone: the sector's nameplate 250,000 t of thermal coal and no coking (getCapacity())
+  - L371 ...a plant on site counts as supply the planner sees: the flow with it less the flow without, never below nothing
+  - L376 ...and standing, it washes the longwall's 250,000 t: 137,500 t of coking coal and 50,000 of thermal
+  - L380 ...a surface mine's coal is thermal whatever stands beside it, and no plant washes it
+- **L390 5. coal's types at I1's shares and E3's odds, and each mine on the field that fits it**
+  - L399 coal's fields on the default world are thermal at TYPE_SHARES' 85% and coking 15%, within two points (I1's draw)
+  - L404 on Earth coking leans on the ground (E3): odds three times as long in a fold belt, half on a shield, the rest at
+  - L418 fixture: a town founded on a coking field, three thermal sites by fiat (the first type)
+  - L420 a surface mine fits a thermal site, and three of them the three; a large one, four sites of one field, does not
+  - L422 ...a longwall fits only the coking sites, as many as there are, and the plant needs no site but coal in the ground
+  - L426 on four thermal sites of one piece the large mine fits, one and not two
+- **L490 6. the dig by type: the month's coal is the lift, each type's ground gives it up at its dig, W exact**
+  - L503 fixture: a surface mine and a longwall standing, no plant; the month's lift each one's nameplate at the sector's rate
+  - L506 ...what the market is priced on and the month makes: the lift's flow, the raw sold as thermal
+  - L514 at the month's end each type's ground gives up its coal at its dig: the thermal 1/.95 t a tonne, the coking 1/.80
+  - L517 ...E rising by the seam taken out, and W by type to the tonne
+  - L525 with 30,000 t of thermal seam left the surface mine digs what it holds, 30,000 x .95 t of coal; the longwall its whole ask
+  - L530 ...and once the thermal is out the surface mine digs nothing and is spare, and only it may be sold
+- **L539 7. the plan: a preparation plant beside the coking mines first, then the best mine that fits**
+  - L549 fixture: a longwall standing, its 250,000 t of raw coal unwashed: a plant would add 137,500 t of coking coal and take
+  - L558 ...its estimate the flow's increment: the coking coal at the makers' rule, less the thermal at what it was selling for,
+  - L562 ...and the plan orders the plant, before any mine
+  - L570 with the plant on site nothing is unwashed, so no second plant is ordered for it, and the sector is not held to one order in flight (BA1)
+  - L594 with the plant standing and room in its wash, the mines' rule: the best earnings on the whole cost of those that fit
+  - L598 ...a second longwall's raw coal is washed in the plant's spare 250,000 t: it adds coking coal, not thermal
+- **L605 8. a played month: the coal is the lift's, the ground gives it up, the audit closes**
+  - L625 fixture: a surface mine, a longwall and a plant standing, the town's wires grown by
+  - L632 ...each coal's month - made for home, from the line abroad, and idled - the lift's flow at the month's rate
+  - L635 ...and the ground gave up the seam for it, the thermal at 1/.95 a tonne and the raw at 1/.80; W by type exact
+  - L639 the month's money audit closes
+- **L647 9. worked-out mines count in raw nameplate, not the thermal output left after washing**
+  - L658 fixture: coking and thermal ground remain, so no mine is spare before exhaustion (washed=
+  - L670 the worked-out mines add up to the measure in raw tonnes (washed=
+  - L675 the rule sells the most-held mine and the share its constants allow (washed=
+  - L678 a wash plant is not a worked-out mine (washed=
+  - L679 the thermal type still has coal and its mines may not be sold
 
 ## ConstructionControlCheck.java - 193 labelled assertions
 
@@ -22973,51 +22973,51 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      HydroSites.KWH_PER_UNIT kWh) to within a unit's rounding, takes no coke, coking or thermal coal, limestone, lime, pig iron, scrap or ore, is dated "FE4"
 > ...
 
-- **L136 1. the row: steel from pellets at 1 / 0.65 and HYDROGEN_MWH_A_TONNE of power a tonne, no coke, dated FE4, Heavy Industry uses pellets**
-  - L140 fixture: the Hydrogen Steel Works (154) is in the catalogue, in Heavy Industry
-  - L144 it makes steel and nothing else
-  - L146 it takes pellets at 1 / 0.65 a tonne of its steel, to within a tonne's rounding
-  - L150 it draws HYDROGEN_MWH_A_TONNE a tonne of steel in the game's units (HydroSites.KWH_PER_UNIT kWh a unit), to within a unit's rounding
-  - L157 it takes no coke, coking coal, thermal coal, limestone, lime, pig iron, scrap or ore: pellets are the only good it uses
-  - L159 it is dated by FE4, a near-future row (a city founded today's way never knows it)
-  - L162 Heavy Industry uses pellets as well as makes them, so its pellets are captive (a good it both makes and uses)
-- **L176 2. known by the research: a 1900 city from FE4's month, or when its research finds FE4, and not before; a city founded today's way never**
-  - L182 fixture: a city founded the 1900 way, FE4 dated
-  - L190 the 1900 city does not know it, nor list it among Heavy Industry's candidates, nor weigh it, the month before FE4's (and refuses an order for it)
-  - L192 ...and knows it, lists it and weighs it at FE4's month, the Blast Furnace and the Large Mini-Mill among them throughout
-  - L200 a 1900 city whose research finds FE4 knows it from the month it finds it, long before FE4's own month
-  - L208 a city founded today's way, its clock a year past FE4's month, does not know it, lists it for no sector, weighs it not, and refuses the order
-- **L259 3. where it pays, and where it does not: cities that differ only in the price of the grid's power (and, once, in whether the city imports...**
-  - L273 fixture: the planner bills 154's power by its draw less FE4's licence: its earnings fall as the tariff rises, by the draw x (1 - LicenceFees.SHARE) a unit of it
-  - L277 the cheaper city: the model's own tariff, the city's fabricators having imported the works' whole output of steel, no month played - 154 is weighed,
-  - L290 in the dearer city they do not: the planner refuses it at the money, and for nothing else
-  - L293 the two cities differ by the power and nothing else: the same cost, the same hurdle, and earnings apart by exactly the power the planner bills at the two prices
-  - L296 ...and the break-even is where they meet: the cheaper city's earnings are the hurdle plus its saving on the break-even, the dearer's the hurdle less its cost...
-  - L305 in the cheaper city the planner's own rule ranks 154 first of Heavy Industry's works that pass every gate, and the plan orders it
-  - L311 ...and in the dearer one 154 is not among the works that pass, and the plan does not order it
-  - L316 what it replaces decides it too: on the model's own power in a city that imports no steel, so that what 154 makes would be exported, it does not clear
-- **L325 4. captive pellets: the pelletising plants' pellets to the hydrogen works first, only the rest bought or sold**
-  - L338 fixture: Iron & Steel's real rows, the Pelletising Plants (twice over) and one Hydrogen Steel Works, the pellets captive and the plant's the larger
-  - L342 a month's flow: the works' need is the captive figure, taken off what the plant makes; the market is bid nothing for it and sees the rest
-  - L346 ...no purchase booked for the pellets the works took: none bought, only the rest sold
-  - L358 ...and three works over one plant: all the plant's pellets are the works', none to the market, and the market is bid for the rest
-  - L379 fixture: a 1900 city at FE4's month with
-  - L385 a played month makes steel: Iron & Steel's steel is made, with the works standing
-  - L386 the works' pellets are the plants' first: the captive figure covers what the works need so far as the plants make it, and the sector bids only for the
-  - L391 ...and the pellets the works took cost it nothing at the market: what it bought is the rest,
-  - L400 the works' power is drawn at the template's figure: Iron & Steel's whole draw is its buildings' net draw, the plants' and the works' own, and the works'
-  - L405 ...billed at the ratio the grid delivered, the season its book was dispatched at and the tariff: the sector's electricity is the kWh served (PW1-R), its draw...
-  - L409 the month's money audit closes
-- **L415 5. nothing moves without the works: no 154, so no pellets are captive and the plants' pellets all go to the market as before**
-  - L426 fixture: two Pelletising Plants and no Hydrogen Steel Works; Heavy Industry's pellets are captive in law and need none
-  - L432 the captive figure is exactly 0 and the market is bid nothing for pellets
-  - L434 the plants' pellets all go to the market: what the sector makes of them is what a sector that only makes them makes, to the bit
-  - L440 ...sold and booked the same: the units shipped, and no pellets bought
-  - L453 a played 1900 city at FE4's month with the plants and no works: the sector's captive pellets are exactly 0 and the market is bid nothing for them
-  - L458 ...and the month's audit closes
-- **L488 6. a played count: two years from FE4's month with the planner free - the 154s ordered, and none in a city founded today's way**
-  - L499 the
-  - L508 a city founded today's way, played the same months from FE4's with the gate set aside, orders and builds no 154, and its audit closes
+- **L142 1. the row: steel from pellets at 1 / 0.65 and HYDROGEN_MWH_A_TONNE of power a tonne, no coke, dated FE4, Heavy Industry uses pellets**
+  - L146 fixture: the Hydrogen Steel Works (154) is in the catalogue, in Heavy Industry
+  - L150 it makes steel and nothing else
+  - L152 it takes pellets at 1 / 0.65 a tonne of its steel, to within a tonne's rounding
+  - L156 it draws HYDROGEN_MWH_A_TONNE a tonne of steel in the game's units (HydroSites.KWH_PER_UNIT kWh a unit), to within a unit's rounding
+  - L163 it takes no coke, coking coal, thermal coal, limestone, lime, pig iron, scrap or ore: pellets are the only good it uses
+  - L165 it is dated by FE4, a near-future row (a city founded today's way never knows it)
+  - L168 Heavy Industry uses pellets as well as makes them, so its pellets are captive (a good it both makes and uses)
+- **L182 2. known by the research: a 1900 city from FE4's month, or when its research finds FE4, and not before; a city founded today's way never**
+  - L188 fixture: a city founded the 1900 way, FE4 dated
+  - L196 the 1900 city does not know it, nor list it among Heavy Industry's candidates, nor weigh it, the month before FE4's (and refuses an order for it)
+  - L198 ...and knows it, lists it and weighs it at FE4's month, the Blast Furnace and the Large Mini-Mill among them throughout
+  - L206 a 1900 city whose research finds FE4 knows it from the month it finds it, long before FE4's own month
+  - L214 a city founded today's way, its clock a year past FE4's month, does not know it, lists it for no sector, weighs it not, and refuses the order
+- **L265 3. where it pays, and where it does not: cities that differ only in the price of the grid's power (and, once, in whether the city imports...**
+  - L279 fixture: the planner bills 154's power by its draw less FE4's licence: its earnings fall as the tariff rises, by the draw x (1 - LicenceFees.SHARE) a unit of it
+  - L283 the cheaper city: the model's own tariff, the city's fabricators having imported the works' whole output of steel, no month played - 154 is weighed,
+  - L296 in the dearer city they do not: the planner refuses it at the money, and for nothing else
+  - L299 the two cities differ by the power and nothing else: the same cost, the same hurdle, and earnings apart by exactly the power the planner bills at the two prices
+  - L302 ...and the break-even is where they meet: the cheaper city's earnings are the hurdle plus its saving on the break-even, the dearer's the hurdle less its cost...
+  - L311 in the cheaper city the planner's own rule ranks 154 first of Heavy Industry's works that pass every gate, and the plan orders it
+  - L317 ...and in the dearer one 154 is not among the works that pass, and the plan does not order it
+  - L322 what it replaces decides it too: on the model's own power in a city that imports no steel, so that what 154 makes would be exported, it does not clear
+- **L331 4. captive pellets: the pelletising plants' pellets to the hydrogen works first, only the rest bought or sold**
+  - L344 fixture: Iron & Steel's real rows, the Pelletising Plants (twice over) and one Hydrogen Steel Works, the pellets captive and the plant's the larger
+  - L348 a month's flow: the works' need is the captive figure, taken off what the plant makes; the market is bid nothing for it and sees the rest
+  - L352 ...no purchase booked for the pellets the works took: none bought, only the rest sold
+  - L364 ...and three works over one plant: all the plant's pellets are the works', none to the market, and the market is bid for the rest
+  - L389 fixture: a 1900 city at FE4's month with
+  - L398 a played month makes steel: Iron & Steel's steel is made, with the works standing
+  - L399 the works' pellets are the plants' first: the captive figure covers what the works need so far as the plants make it, and the sector bids only for the
+  - L404 ...and the pellets the works took cost it nothing at the market: what it bought is the rest,
+  - L413 the works' power is drawn at the template's figure: Iron & Steel's whole draw is its buildings' net draw, the plants' and the works' own, and the works'
+  - L418 ...billed at the ratio the grid delivered, the season its book was dispatched at and the tariff: the sector's electricity is the kWh served (PW1-R), its draw...
+  - L422 the month's money audit closes
+- **L428 5. nothing moves without the works: no 154, so no pellets are captive and the plants' pellets all go to the market as before**
+  - L439 fixture: two Pelletising Plants and no Hydrogen Steel Works; Heavy Industry's pellets are captive in law and need none
+  - L445 the captive figure is exactly 0 and the market is bid nothing for pellets
+  - L447 the plants' pellets all go to the market: what the sector makes of them is what a sector that only makes them makes, to the bit
+  - L453 ...sold and booked the same: the units shipped, and no pellets bought
+  - L466 a played 1900 city at FE4's month with the plants and no works: the sector's captive pellets are exactly 0 and the market is bid nothing for them
+  - L471 ...and the month's audit closes
+- **L501 6. a played count: two years from FE4's month with the planner free - the 154s ordered, and none in a city founded today's way**
+  - L512 the
+  - L521 a city founded today's way, played the same months from FE4's with the gate set aside, orders and builds no 154, and its audit closes
 
 ## InboxCheck.java - 72 labelled assertions
 
@@ -34167,11 +34167,11 @@ _(no printed sections or labelled assertions found)_
   - L430 the money conserves: Haulage's bill is the sectors' lines and the plants' line, the utility paid its lines, and the month's audit closes
   - L445 7. a fleet short of the plants' fuel alone carries what it can of it and no sector's, and the rest is hired outside and paid abroad
   - L463 fixture: no horse form, the plants bought coal at home, and the plants' legs this haul pass the fleet it ran on by half again, the sectors having legs too
-  - L466 the trucks carry what they could and no more, all of it the plants': carried is the fleet, no sector is billed Haulage, the plants the fleet at the tonne's p...
-  - L470 ...the rest of the plants' legs is hired outside at the same price: Haulage's outside tonnes and bill, the plants' \"
-  - L474 ...so the plants pay their whole legs at the tonne's price, trucked or not, and their freight is their lines
-  - L477 the money conserves: the audit notes the freight paid at home, debits the outside haulage in TRADE, and the month closes
-  - L485 ...and the trade record bridges to the accounts that month, the outside haulage among the services bought abroad (TradeFoot)
+  - L467 the trucks carry what they could and no more, all of it the plants': carried is the fleet, no sector is billed Haulage, the plants the fleet at the tonne's p...
+  - L471 ...the rest of the plants' legs is hired outside at the same price: Haulage's outside tonnes and bill, the plants' \"
+  - L475 ...so the plants pay their whole legs at the tonne's price, trucked or not, and their freight is their lines
+  - L478 the money conserves: the audit notes the freight paid at home, debits the outside haulage in TRADE, and the month closes
+  - L486 ...and the trade record bridges to the accounts that month, the outside haulage among the services bought abroad (TradeFoot)
 
 ## PlaytestFixCheck.java - 27 labelled assertions
 
@@ -35241,163 +35241,163 @@ _(no printed sections or labelled assertions found)_
 >   2. one works staffed then idle - no hands, then no ground: its draw falls
 > ...
 
-- **L168 1. the dials and the formula: full to the bit what it drew, idle its standing share, between in proportion**
-  - L190 every building has a standing share over 0 and up to 1, over
-  - L191 at full activity every one draws, makes, buys and sells what it did, to the bit, and an activity that is no number is full
-  - L192 idle, every one draws its standing share of it, and one under 0 is idle
-  - L193 at half, half way between the two
-  - L194 at any activity what it buys less what it sells is its draw less what it makes, and it never draws more than its whole
-  - L195 what no sector owns - a home the city holds, a school, a station, a plant - keeps its whole draw, idle or not
-- **L211 2. one works staffed then idle - no hands, then no ground: its draw falls to the standing share, the load and the bill with it**
-  - L223 premise: one Iron Mine fully staffed made its whole nameplate, and draws
-  - L224 a full works' activity is whole
-  - L225 ...and it draws what it drew before PL1, to the bit
-  - L226 ...billed for it at its price
-  - L234 premise: no hands, nothing made, the mine standing
-  - L235 with no hands its draw is its standing share
-  - L236 ...the city's load is down by the difference
-  - L237 ...nobody else's draw moved
-  - L238 ...the draw invoiced too
-  - L239 ...and its bill by the same
-  - L240 ...the forecast's load as well: nobody plans a plant for a works with no hands
-  - L247 premise: at four tenths of its hands it made part of its month, its lorries' wear in it
-  - L248 ...its activity is what it made of its nameplate
-  - L249 ...and it draws the standing share and that of the rest
-  - L250 ...the load the same
-  - L260 premise: the field held a quarter of the month's ask and gave it all
-  - L261 a mine whose field gave a quarter of the ask draws the standing share and a quarter of the rest
-  - L265 premise: the field worked out, the mine still fully staffed
-  - L266 on a worked-out field it draws its standing share, staffed or not
-  - L267 ...the load by the difference
-  - L268 ...the bill too
-- **L274 3. a works whose month ordered no inputs draws its standing share, and the forecast keeps it running**
-  - L286 premise: a fully staffed refinery whose anode costs more than its cathode fetches orders none and makes none
-  - L287 it draws its standing share
-  - L288 ...its bill the same
-  - L289 the activity a forecast plans for is the run its hands and its city allow
-  - L290 ...so the planned load is over the load by what the order took off it
-  - L292 ...and the bill a unit is costed at is the run's, not the idle month's
-  - L305 premise: the month's order cut the run to part of it
-  - L306 ordered in part, its activity is what it made of its nameplate
-  - L307 ...and it draws the standing share and that of the rest
-- **L319 3b. a refinery's buildings and a coal preparation plant run as their sector's line does**
-  - L332 premise: the refinery ran part of its month, the cracker standing
-  - L333 the crude unit's activity is the refinery's run
-  - L334 ...the cracker's is the share of its feed the run gave it
-  - L335 ...and the two draw the standing share and that of the rest
-  - L337 ...its products' bill the month's as it ran
-  - L340 premise: no hands
-  - L341 with no hands the whole refinery draws its standing share
-  - L343 ...which is the refineries' of the crude unit's and the cracker's
-  - L362 premise: one longwall's raw coal fills part of the plant's wash
-  - L363 the plant's activity is the share of its wash the raw coal it was ordered filled
-  - L365 ...and it draws the standing share and that of the rest
-- **L372 3c. a works' surplus and its share at high voltage are of the same activity, and a works short of its feed draws for what came**
-  - L381 premise: the bakeries make more than they draw, and ran part of their month
-  - L382 their own plant follows the run and so does what they sell: its making less the draw, both at the activity
-  - L384 ...and the grid is sold the same
-  - L399 premise: a sector with both, whose share at the activities is not its nameplate's
-  - L400 the share it takes at high voltage is its high voltage works' of the draw as it ran
-  - L415 premise: the yard's feed held it under its hands
-  - L416 a yard short of old steel draws for the share it made
-  - L417 ...the standing share and that of the rest
-- **L424 4. a building with nothing to make draws for its staffing**
-  - L437 a shop with
-  - L438 ...planned the same
-  - L439 ...and draws the standing share and that of the rest
-  - L444 a home keeps its whole draw
-  - L445 premise: the homes draw
-- **L451 5. a brownout lowers no load: the power's own ratio is not in the activity**
-  - L461 premise: a mine on three tenths of its power made three tenths
-  - L462 ...it asks the grid for a whole month's power all the same
-  - L466 ...and is billed for the three tenths it was served, once
-  - L467 premise: its bill is a bill
-- **L494 5b. a works' own plant generates what its run makes: a brownout cuts it, and not what the works asks for**
-  - L504 premise: the ovens, the furnace and the shop ran, and the brownout cut them
-  - L506 what Iron & Steel's own plant made is its gas at the coke, the iron and the steel it made
-  - L508 ...and so at whole power
-  - L517 each works asks for the draw it would have had with the power whole
-  - L518 ...the sector's draw before its own plant's is the same
-  - L522 the grid is sold what each works' gas made past its own request
-  - L523 ...less than at whole power
-  - L524 what its works sell less what they buy is what they made less what they drew
-  - L531 premise: the power back, the furnace ran its whole month again
-  - L532 the power back, what the plant made is its gas at that month's run
-  - L544 premise: on steam in part, the same brownout left them more of their run
-  - L545 a plant on steam in part makes its own power of what it made too
-  - L556 premise: the small bakeries make part of their draw and ran part of their month
-  - L557 a works whose plant makes part of its draw buys its request past what its plant made
-  - L559 ...one whose plant makes more than its draw sells what its plant made past its request
-  - L562 ...the sector's bill its net request at the ratio it was served
-- **L606 5c. a brownout raises no request: a works on part of its demand or part of its feed asks for what it would with the power whole**
-  - L615 premise: whole, the demand held it under its hands;
-  - L617 it asks for what it would with the power whole
-  - L618 ...and is planned for the same
-  - L626 premise: a second month with all the old steel it takes, the yard asks for more
-  - L631 premise: the yard's feed held it, whole;
-  - L633 a yard short of old steel asks for what it would with the power whole
-  - L634 ...and is planned for the same
-  - L636 ...and a second month with all it takes, for what it would whole
-  - L652 premise: the second month's demand asks for another run than the first's
-  - L653 in a second month it asks for that month's
-  - L665 premise: at
-  - L667 a mine whose field gave a quarter asks for the quarter, at that as at the whole
-  - L669 ...and took out of the ground what it dug and no more
-  - L673 ...and a second month, for what the first left there
-  - L705 premise: each runs
-  - L706 ...
-  - L777 a scrap refinery on
-  - L812 premise: whole,
-  - L816 ...and is planned for the same
-  - L821 premise: the ground and the feed are short whole, and more than a tenth of the power asks for
-  - L823 premise: at a tenth of their power the crude units bought too little for their whole run, and whole enough
-  - L824 premise: their purse holds them, whole, under it
-  - L826 two crude units on what their purse buys ask at
-- **L856 5d. what a brownout's grocer could pay for with the power whole is read and nothing opened: its suppliers' credit is the clearing's**
-  - L904 premise: the markets read every sector's budget at the whole power, its power short, and one town's were left unread
-  - L906 premise: unread, its till covers some of its stock, and its suppliers wait for the rest, which is less than they would
-  - L908 premise: with the power whole they would wait for more, and its bill would leave it no till
-  - L909 the suppliers will wait for what they would with the reading unread, to the bit
-  - L910 ...and lend it as much
-  - L911 ...each of them
-  - L914 and the two cities' saves are the same, every figure of every sector (but the time they were written)
-  - L916 the strike owes as much
-  - L917 ...and leaves as much in its till
-- **L923 6. the forecast reads the planned load, never under the load**
-  - L930 premise: the refinery stands idle by order, so the planned load is over the load
-  - L931 the load is the bare sum at the settled activities
-  - L932 ...and the planned load the bare sum at the planned ones
-  - L941 the power the city is advised to build for is the planned load's
-  - L947 ...and the wires' too
-- **L953 7. the electrolysers' saving is of what the works makes: in proportion to its run, and none of an idle works' draw**
-  - L968 premise: every works fitted, they save some of their draw
-  - L969 premise: ...which the load is under the buildings' by
-  - L974 premise: the works run part of their month
-  - L975 in part, they save that part of it: so much a kilogram of hydrogen made
-  - L976 ...the utility is told as the activity is settled
-  - L977 ...so the load is under the buildings' by that and no more
-  - L978 ...and the sector's own draw is its buildings' less it
-  - L983 premise: idle, the works' activity is none
-  - L984 idle, they make no hydrogen and save nothing
-  - L985 ...the utility is told so
-  - L986 ...so the load is the buildings' own
-  - L987 ...and the sector draws the whole standing share of its buildings', the lights and the fans as they were
-  - L996 premise: the month's activity is not the whole of it
-- **L1060 8. played months: every held figure is the bare reading at the activity settled, the bill is the load's, the audit closes**
-- **L1086 9. a save and a reload, to the bit; a save from before PL1 draws whole**
-  - L1102 fixture: a town with an idle mine saved in its scratch folder's slot
-  - L1118 fixture: the save's activities taken out of it,
-  - L1119 a save from before PL1 draws whole until its first month settles it
-  - L1135 ...every sector's draw, what it sells, its share at high voltage and the bill a unit is costed at, the nameplate's to the bit, as before PL1
-  - L1136 ...the draw the utility invoices it, the nameplates'
-  - L1137 ...and the planned load is the load
-  - L1153 ...its first month is billed that, to the bit: what it would have been billed before PL1
-  - L1154 ...and after it, its standing share
-  - L1218 fixture: a city in its founding month, a mine standing and a works on site
-  - L1220 in the founding month, every building reads whole, live and loaded
-  - L1234 in the founding month, the loaded city's first month is billed the draw it opened on, to the bit
-  - L1259 fixture: in mid-month a works is ordered and one's electrolysers are being fitted, the rest saving
-  - L1285 fixture: in mid-month a works is ordered, a bakery bought out to be pulled down and another being fitted
+- **L195 1. the dials and the formula: full to the bit what it drew, idle its standing share, between in proportion**
+  - L217 every building has a standing share over 0 and up to 1, over
+  - L218 at full activity every one draws, makes, buys and sells what it did, to the bit, and an activity that is no number is full
+  - L219 idle, every one draws its standing share of it, and one under 0 is idle
+  - L220 at half, half way between the two
+  - L221 at any activity what it buys less what it sells is its draw less what it makes, and it never draws more than its whole
+  - L222 what no sector owns - a home the city holds, a school, a station, a plant - keeps its whole draw, idle or not
+- **L238 2. one works staffed then idle - no hands, then no ground: its draw falls to the standing share, the load and the bill with it**
+  - L250 premise: one Iron Mine fully staffed made its whole nameplate, and draws
+  - L251 a full works' activity is whole
+  - L252 ...and it draws what it drew before PL1, to the bit
+  - L253 ...billed for it at its price
+  - L261 premise: no hands, nothing made, the mine standing
+  - L262 with no hands its draw is its standing share
+  - L263 ...the city's load is down by the difference
+  - L264 ...nobody else's draw moved
+  - L265 ...the draw invoiced too
+  - L266 ...and its bill by the same
+  - L267 ...the forecast's load as well: nobody plans a plant for a works with no hands
+  - L274 premise: at four tenths of its hands it made part of its month, its lorries' wear in it
+  - L275 ...its activity is what it made of its nameplate
+  - L276 ...and it draws the standing share and that of the rest
+  - L277 ...the load the same
+  - L287 premise: the field held a quarter of the month's ask and gave it all
+  - L288 a mine whose field gave a quarter of the ask draws the standing share and a quarter of the rest
+  - L292 premise: the field worked out, the mine still fully staffed
+  - L293 on a worked-out field it draws its standing share, staffed or not
+  - L294 ...the load by the difference
+  - L295 ...the bill too
+- **L301 3. a works whose month ordered no inputs draws its standing share, and the forecast keeps it running**
+  - L313 premise: a fully staffed refinery whose anode costs more than its cathode fetches orders none and makes none
+  - L314 it draws its standing share
+  - L315 ...its bill the same
+  - L316 the activity a forecast plans for is the run its hands and its city allow
+  - L317 ...so the planned load is over the load by what the order took off it
+  - L319 ...and the bill a unit is costed at is the run's, not the idle month's
+  - L332 premise: the month's order cut the run to part of it
+  - L333 ordered in part, its activity is what it made of its nameplate
+  - L334 ...and it draws the standing share and that of the rest
+- **L346 3b. a refinery's buildings and a coal preparation plant run as their sector's line does**
+  - L359 premise: the refinery ran part of its month, the cracker standing
+  - L360 the crude unit's activity is the refinery's run
+  - L361 ...the cracker's is the share of its feed the run gave it
+  - L362 ...and the two draw the standing share and that of the rest
+  - L364 ...its products' bill the month's as it ran
+  - L367 premise: no hands
+  - L368 with no hands the whole refinery draws its standing share
+  - L370 ...which is the refineries' of the crude unit's and the cracker's
+  - L389 premise: one longwall's raw coal fills part of the plant's wash
+  - L390 the plant's activity is the share of its wash the raw coal it was ordered filled
+  - L392 ...and it draws the standing share and that of the rest
+- **L399 3c. a works' surplus and its share at high voltage are of the same activity, and a works short of its feed draws for what came**
+  - L408 premise: the bakeries make more than they draw, and ran part of their month
+  - L409 their own plant follows the run and so does what they sell: its making less the draw, both at the activity
+  - L411 ...and the grid is sold the same
+  - L426 premise: a sector with both, whose share at the activities is not its nameplate's
+  - L427 the share it takes at high voltage is its high voltage works' of the draw as it ran
+  - L442 premise: the yard's feed held it under its hands
+  - L443 a yard short of old steel draws for the share it made
+  - L444 ...the standing share and that of the rest
+- **L451 4. a building with nothing to make draws for its staffing**
+  - L464 a shop with
+  - L465 ...planned the same
+  - L466 ...and draws the standing share and that of the rest
+  - L471 a home keeps its whole draw
+  - L472 premise: the homes draw
+- **L478 5. a brownout lowers no load: the power's own ratio is not in the activity**
+  - L488 premise: a mine on three tenths of its power made three tenths
+  - L489 ...it asks the grid for a whole month's power all the same
+  - L493 ...and is billed for the three tenths it was served, once
+  - L494 premise: its bill is a bill
+- **L521 5b. a works' own plant generates what its run makes: a brownout cuts it, and not what the works asks for**
+  - L531 premise: the ovens, the furnace and the shop ran, and the brownout cut them
+  - L533 what Iron & Steel's own plant made is its gas at the coke, the iron and the steel it made
+  - L535 ...and so at whole power
+  - L544 each works asks for the draw it would have had with the power whole
+  - L545 ...the sector's draw before its own plant's is the same
+  - L549 the grid is sold what each works' gas made past its own request
+  - L550 ...less than at whole power
+  - L551 what its works sell less what they buy is what they made less what they drew
+  - L558 premise: the power back, the furnace ran its whole month again
+  - L559 the power back, what the plant made is its gas at that month's run
+  - L571 premise: on steam in part, the same brownout left them more of their run
+  - L572 a plant on steam in part makes its own power of what it made too
+  - L583 premise: the small bakeries make part of their draw and ran part of their month
+  - L584 a works whose plant makes part of its draw buys its request past what its plant made
+  - L586 ...one whose plant makes more than its draw sells what its plant made past its request
+  - L589 ...the sector's bill its net request at the ratio it was served
+- **L633 5c. a brownout raises no request: a works on part of its demand or part of its feed asks for what it would with the power whole**
+  - L642 premise: whole, the demand held it under its hands;
+  - L644 it asks for what it would with the power whole
+  - L645 ...and is planned for the same
+  - L653 premise: a second month with all the old steel it takes, the yard asks for more
+  - L658 premise: the yard's feed held it, whole;
+  - L660 a yard short of old steel asks for what it would with the power whole
+  - L661 ...and is planned for the same
+  - L663 ...and a second month with all it takes, for what it would whole
+  - L679 premise: the second month's demand asks for another run than the first's
+  - L680 in a second month it asks for that month's
+  - L692 premise: at
+  - L694 a mine whose field gave a quarter asks for the quarter, at that as at the whole
+  - L696 ...and took out of the ground what it dug and no more
+  - L700 ...and a second month, for what the first left there
+  - L732 premise: each runs
+  - L733 ...
+  - L804 a scrap refinery on
+  - L839 premise: whole,
+  - L843 ...and is planned for the same
+  - L848 premise: the ground and the feed are short whole, and more than a tenth of the power asks for
+  - L850 premise: at a tenth of their power the crude units bought too little for their whole run, and whole enough
+  - L851 premise: their purse holds them, whole, under it
+  - L853 two crude units on what their purse buys ask at
+- **L883 5d. what a brownout's grocer could pay for with the power whole is read and nothing opened: its suppliers' credit is the clearing's**
+  - L932 premise: the markets read every sector's budget at the whole power, its power short, and one town's were left unread
+  - L934 premise: unread, its till covers some of its stock, and its suppliers wait for the rest, which is less than they would
+  - L936 premise: with the power whole they would wait for more, and its bill would leave it no till
+  - L937 the suppliers will wait for what they would with the reading unread, to the bit
+  - L938 ...and lend it as much
+  - L939 ...each of them
+  - L942 and the two cities' saves are the same, every figure of every sector (but the time they were written)
+  - L944 the strike owes as much
+  - L945 ...and leaves as much in its till
+- **L951 6. the forecast reads the planned load, never under the load**
+  - L958 premise: the refinery stands idle by order, so the planned load is over the load
+  - L959 the load is the bare sum at the settled activities
+  - L960 ...and the planned load the bare sum at the planned ones
+  - L969 the power the city is advised to build for is the planned load's
+  - L975 ...and the wires' too
+- **L981 7. the electrolysers' saving is of what the works makes: in proportion to its run, and none of an idle works' draw**
+  - L996 premise: every works fitted, they save some of their draw
+  - L997 premise: ...which the load is under the buildings' by
+  - L1002 premise: the works run part of their month
+  - L1003 in part, they save that part of it: so much a kilogram of hydrogen made
+  - L1004 ...the utility is told as the activity is settled
+  - L1005 ...so the load is under the buildings' by that and no more
+  - L1006 ...and the sector's own draw is its buildings' less it
+  - L1011 premise: idle, the works' activity is none
+  - L1012 idle, they make no hydrogen and save nothing
+  - L1013 ...the utility is told so
+  - L1014 ...so the load is the buildings' own
+  - L1015 ...and the sector draws the whole standing share of its buildings', the lights and the fans as they were
+  - L1024 premise: the month's activity is not the whole of it
+- **L1088 8. played months: every held figure is the bare reading at the activity settled, the bill is the load's, the audit closes**
+- **L1114 9. a save and a reload, to the bit; a save from before PL1 draws whole**
+  - L1130 fixture: a town with an idle mine saved in its scratch folder's slot
+  - L1146 fixture: the save's activities taken out of it,
+  - L1147 a save from before PL1 draws whole until its first month settles it
+  - L1163 ...every sector's draw, what it sells, its share at high voltage and the bill a unit is costed at, the nameplate's to the bit, as before PL1
+  - L1164 ...the draw the utility invoices it, the nameplates'
+  - L1165 ...and the planned load is the load
+  - L1181 ...its first month is billed that, to the bit: what it would have been billed before PL1
+  - L1182 ...and after it, its standing share
+  - L1246 fixture: a city in its founding month, a mine standing and a works on site
+  - L1248 in the founding month, every building reads whole, live and loaded
+  - L1262 in the founding month, the loaded city's first month is billed the draw it opened on, to the bit
+  - L1293 fixture: in mid-month a works is ordered and one's electrolysers are being fitted, the rest saving
+  - L1319 fixture: in mid-month a works is ordered, a bakery bought out to be pulled down and another being fitted
 
 ## PowerFloorCheck.java - 15 labelled assertions
 
@@ -35603,51 +35603,51 @@ _(no printed sections or labelled assertions found)_
   - L358 on the same diesel the Oil-Fired Turbine's marginal cost is below the Diesel Station's: its heat rate is the lower
   - L366 ...a draw of half the turbine's nameplate is the turbine's alone: the station, listed first, runs nothing
   - L368 ...a draw past it runs the station, and only in half-blocks where the turbine is at its nameplate
-  - L421 the money audit closes in every month of every town (
-  - L462 4. the cooling gate, both sides
-  - L464 fixture: a city founded where its rings hold no sea, lake or river, and one that owns fresh water
-  - L473 the dry city: an order for a
-  - L477 ...the advice values it at nothing there
-  - L478 the wet city: the same order is not refused for water, the card has no NO_WATER, and the advice values it
-  - L487 in the dry city exactly the steam plants want water: coal, oil, biomass and small steam; the rest stand without it
-  - L490 ...and the card's verdict for a diesel station there is not NO_WATER
-  - L500 fixture: both cities are short of power and the automatic builder weighs it, and the dry one owns no water before or after
-  - L503 the automatic builder in the dry city orders no plant that wants water
-  - L504 ...in the wet city it orders a steam plant, one the city knows
-  - L514 5. the build-time floor, both sides
-  - L518 fixture: the diesel station has months to build (
-  - L520 an order's wait with crews to spare is its months exactly (the floor), the water plant's under a month (the crews' own)
-  - L523 ...and the build quote waits at least its months
-  - L532 with crews to spare a site's share is its points over its months, the cap; the water plant's is all it owes
-  - L537 ...with crews short of the cap the floor does not bind: the share is the crews' rule's, under the cap
-  - L540 one month with crews to spare stands the water plant and not the diesel station
-  - L543 after
-  - L546 ...and in its
-  - L549 an order whose ground owes ten times its points still waits its months exactly with crews to spare
-  - L556 fixture: the second station's site owes its preparation, as progress below nothing
-  - L558 ...its first month's share is all the preparation and its points over its months: the preparation is not capped
-  - L561 ...after
-  - L563 ...and in its
-  - L573 fixture: a third station is on site alone, owing more than its cap
-  - L576 past the output at which its weight's share is its cap (
-  - L579 ...and short of it the weight's own share, to the bit
-  - L589 6. each row from its year (Q2), both sides
-  - L600 every ELECTRICITY row is known from the month its since opens and not the month before
-  - L604 a 1900 city (month
-  - L606 ...its build menu's power is the same list, and an order for a diesel station is refused NOT_KNOWN
-  - L614 fixture: the city played to the month before 1910 (month
-  - L620 ...in January 1910 it is known and in the build menu
-  - L621 ...and its order passes the year: it is not refused NOT_KNOWN
-  - L624 PW9's last new-order year is inclusive: December 1914 offered, January 1915 closed, including research-aware reads
-  - L630 fixture: December 1914 offers small steam now, and its one-month-ahead menu already closes
-  - L635 the final offered month accepts both a standing fixture order and an ordinary pending order
-  - L638 January 1915 removes the row from new-order menus and refuses a funded direct order
-  - L642 ending new orders preserves the catalogue id, the standing station, its dispatch row and the previously ordered site
-  - L656 7. the sun in a save (the old-saves rule)
-  - L663 a book's solar energy is written and read back to the bit
-  - L666 a book saved before PW2 has no solarKwh and reads none: an old city had no sun, so no format bump is owed
-  - L667 a book's copy keeps its sun (the month's book and the struck one)
-  - L668 the row kinds keep their order, SOLAR appended: a saved kind is read by its name
+  - L423 the money audit closes in every month of every town (
+  - L464 4. the cooling gate, both sides
+  - L466 fixture: a city founded where its rings hold no sea, lake or river, and one that owns fresh water
+  - L475 the dry city: an order for a
+  - L479 ...the advice values it at nothing there
+  - L480 the wet city: the same order is not refused for water, the card has no NO_WATER, and the advice values it
+  - L489 in the dry city exactly the steam plants want water: coal, oil, biomass and small steam; the rest stand without it
+  - L492 ...and the card's verdict for a diesel station there is not NO_WATER
+  - L502 fixture: both cities are short of power and the automatic builder weighs it, and the dry one owns no water before or after
+  - L505 the automatic builder in the dry city orders no plant that wants water
+  - L506 ...in the wet city it orders a steam plant, one the city knows
+  - L516 5. the build-time floor, both sides
+  - L520 fixture: the diesel station has months to build (
+  - L522 an order's wait with crews to spare is its months exactly (the floor), the water plant's under a month (the crews' own)
+  - L525 ...and the build quote waits at least its months
+  - L534 with crews to spare a site's share is its points over its months, the cap; the water plant's is all it owes
+  - L539 ...with crews short of the cap the floor does not bind: the share is the crews' rule's, under the cap
+  - L542 one month with crews to spare stands the water plant and not the diesel station
+  - L545 after
+  - L548 ...and in its
+  - L551 an order whose ground owes ten times its points still waits its months exactly with crews to spare
+  - L558 fixture: the second station's site owes its preparation, as progress below nothing
+  - L560 ...its first month's share is all the preparation and its points over its months: the preparation is not capped
+  - L563 ...after
+  - L565 ...and in its
+  - L575 fixture: a third station is on site alone, owing more than its cap
+  - L578 past the output at which its weight's share is its cap (
+  - L581 ...and short of it the weight's own share, to the bit
+  - L591 6. each row from its year (Q2), both sides
+  - L602 every ELECTRICITY row is known from the month its since opens and not the month before
+  - L606 a 1900 city (month
+  - L608 ...its build menu's power is the same list, and an order for a diesel station is refused NOT_KNOWN
+  - L616 fixture: the city played to the month before 1910 (month
+  - L622 ...in January 1910 it is known and in the build menu
+  - L623 ...and its order passes the year: it is not refused NOT_KNOWN
+  - L626 PW9's last new-order year is inclusive: December 1914 offered, January 1915 closed, including research-aware reads
+  - L632 fixture: December 1914 offers small steam now, and its one-month-ahead menu already closes
+  - L637 the final offered month accepts both a standing fixture order and an ordinary pending order
+  - L640 January 1915 removes the row from new-order menus and refuses a funded direct order
+  - L644 ending new orders preserves the catalogue id, the standing station, its dispatch row and the previously ordered site
+  - L658 7. the sun in a save (the old-saves rule)
+  - L665 a book's solar energy is written and read back to the bit
+  - L668 a book saved before PW2 has no solarKwh and reads none: an old city had no sun, so no format bump is owed
+  - L669 a book's copy keeps its sun (the month's book and the struck one)
+  - L670 the row kinds keep their order, SOLAR appended: a saved kind is read by its name
 
 ## PowerPriceCheck.java - 78 labelled assertions
 
@@ -42096,11 +42096,11 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L404 PW5-F1: low-utilization wires and the honest works fixture**
   - L415 PW5-F1: the ordinary works fixture uses one district and native world quotes, with its original coal chain working
   - L418 PW5-F1: a whole underused district costs more per kWh than main's flat wires; its capital is not prorated to the load
-  - L421 PW5-F1: three unnecessary districts price the coal mines out of their home market; flat wires restore the same-stock chain
-  - L443 PW5-F1: RailCheck's m37 squeeze is missing carry and VOLL, not a whole-substation charge; physical wires restore supply and trade
-  - L505 the shared historical town's measured peak fits its free founding wires and GRID needs no district
-  - L514 PW5-F1: the explicitly priced district adds the study's whole 110 repair points and a wires price to a town below its carry
-  - L523 the money audit's hand-built bond town carries its billed and closing peaks after its full warmup
+  - L426 PW5-F1: three unnecessary districts price the coal mines out of their home market: both coals cost more than they sell for at home and abroad, and
+  - L450 PW5-F1: RailCheck's m37 squeeze is missing carry and VOLL, not a whole-substation charge; physical wires restore supply and trade
+  - L512 the shared historical town's measured peak fits its free founding wires and GRID needs no district
+  - L521 PW5-F1: the explicitly priced district adds the study's whole 110 repair points and a wires price to a town below its carry
+  - L530 the money audit's hand-built bond town carries its billed and closing peaks after its full warmup
 
 ## SulphideLeachCheck.java - 32 labelled assertions
 
