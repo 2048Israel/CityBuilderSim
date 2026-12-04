@@ -213,7 +213,7 @@ main's to the bit by construction. TG1 moves money only in the month after a col
 grant; TG2 only in a month a tier's row is empty and paid, or the grant is owed with no student. Baseline:
 `docs/ensemble/0.9.267.md`, the newest since SW3 (merged, with its model; 0.9.255.md, then 0.9.266.md, until then).
 
-**The 80** (2026-12-04, on the box at ed8e52093, the branch on 0.9.271, so with HCT1; `docs/ensemble/EDU3.md`):
+**The 80** (2026-12-04, on the box at ed8e52093, the branch on 0.9.271, so with HCT1; its baseline replaced by the 80 below):
 batch PASS, hard 10/10 (M1 0 and F1 0/16 in every policy), 19/26. Info verdicts changed: AUTO2 A1 FAIL (inflation
 2.92% from m240, 10/16 in band, against 2.85%), A3 FAIL (a deflation spell to 13 months in one seed), HIGH R2 and R3 FAIL,
 ZERO_HOT T2 FAIL (5,850 at m402 against 12,122; mains' history 10,480 to 14,697), H2 VACUOUS to PASS. AUTO2's final people
@@ -240,6 +240,27 @@ while every works still staffs to today's bands, so a skilled works clears Secto
 Village1900Check's bakery showed at its knife-edge. The era's lower graduation is the history. What the era's works asked
 of their staff is not modelled; that is a question for the design, not a defect here.
 
-**Where it stopped** (2026-12-04, before the laptop's 05:00 restart): at d9fb15f2a, main 0.9.273 merged, nothing running.
+**The 80 redone on 0.9.274** (2026-12-04, the orchestrator's go: PFR1 and MED2 move the playtest and shipped first; on the
+box at fd5428442, EDU3 with main 0.9.274; `docs/ensemble/EDU3.md` is this one): batch PASS, hard 10/10 (M1 0 and F1 0/16 in
+every policy), 19/25. Info verdicts changed: AUTO2 A1 FAIL, HIGH R2 FAIL, ZERO_HOT, SHOCK and HIGH T2 FAIL, SHOCK K2 FAIL to
+PASS. AUTO2's final people 5,524,618 against 6,639,468, T1 m747 against m642. The stalled seed (377,655 at m2400) and the
+low SHOCK and HIGH minimums are main's: MED2's own 80 (MED2b, 0.9.274) has 256,917, 4,686 and 4,344. Against that 80,
+geometric means .70/.50/.42/.46/.55/.55/.60/.79/.98 at m282/402/480/600/720/960/1200/1800/2400; MED2b against 0.9.267
+reads .82 to .90 with no t past 1.1. Past 2x, so the same control: AUTO2, seeds 16 to 31, to m1200, EDU3 at fd5428442
+and main at e89cb7aed. Thirty-two against thirty-two, EDU3 over main 0.9.274:
+
+| month | 12 | 162 | 282 | 402 | 480 | 600 | 720 | 960 | 1200 |
+|---|---|---|---|---|---|---|---|---|---|
+| geometric mean | 1.00 | .98 | .79 | .57 | .48 | .49 | .59 | .57 | .58 |
+| Welch's t, logs | 0.0 | -0.3 | -3.8 | -7.2 | -7.1 | -5.0 | -2.9 | -2.7 | -2.2 |
+| seeds 16-31 | 1.00 | 1.10 | .88 | .64 | .56 | .52 | .64 | .60 | .56 |
+
+Real again, and larger than on 0.9.271: 2.07x at m480 and 2.04x at m600 (about 1940 to 1950), 1.7x still at m720 to m1200
+(t -2.2 to -2.9, past the draw now), level by m2400 (.98 in seeds 0 to 15, t -0.1). The founding is the same (m12, sd .03),
+and both blocks show it. On 0.9.271 the peak was 1.76x and the lag gone by m720, so PFR1 or MED2 deepens it. Both are period
+mechanics too: the plants' fuel shipped, and today's causes of death with each one's history factor. No mechanism is hunted
+here; whether one is owed at the 2x peak is the orchestrator's call.
+
+**Where it stopped** (2026-12-04, before the laptop's 05:00 restart; done since, above): at d9fb15f2a, main 0.9.273 merged, nothing running.
 The 80 is to be redone on the new main (PFR1 and MED2 move the playtest and ship first): when MED2 ships, merge that main,
 then wait for "EDU3 80 go", run it against `docs/ensemble/0.9.267.md`, and read the lag as above. Then the dry run, then the gate.
