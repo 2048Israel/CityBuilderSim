@@ -10,6 +10,22 @@ REV-MA2 gave HOLD the same day, and the orchestrator folded MTR1 into MA2:
 the trace of fabricated steel into the village's inflation and the mend of
 the rate's transmission (the stance, ★ 6-9) are this batch's, and so are
 the review's two P2s (HomeMarketCheck 26's eviction, Reality's berth).
+REV-MA2 gave the stance SHIP on 12-04, with five P2s, all done: the dial's
+sentence, PHB1, MTW1, PLT1 standing, and KFS1's row dropped.
+
+**Where it stopped (12-04 04:20, the laptop's restart at 05:00).**
+- Main 0.9.272 and 0.9.273 are merged (ad27c6595). The pick of 57 runs on
+  the 0.9.272 merge, the model unchanged by KFS1.
+- The pick reached KeptCheck. MonetaryCheck reads as at 0.9.270, to the
+  bit: law 6 at 3.104, and only MTW1's timing line red. PriceLevelCheck is
+  PLT1's line and SaveFileCheck is HF1's. Nothing else was red in the 36
+  logs done.
+- KeptCheck on the 0.9.273 merge, run in the control worktree, draws the
+  central bank History page the same 3 of 3. Its one red so far is the
+  laptop's GC-retention fixture, red on main's laptop control too.
+- Left to do: the pick's remaining harnesses after the boot, ChartCheck on
+  the 0.9.273 merge, then mail "MA2 80 ready". The 80 waits for the
+  orchestrator's go (MED2, EDU3, LE1, HF1, DK1, CBAC1, then MA2).
 
 ## The question: why the prototype lets fabricated steel go
 
