@@ -32,7 +32,8 @@ Order: the model, the save, then the screens (contract 4).
    the larger of the two (a rounding allowance, not a loosening). FinancesBench's cut rule (reads "...") and
    SheetTable.groupsHigh came after bc-final3; FinancesPanelCheck ran green on them apart (target/ux22/fpc-cut2.txt).
    The after pictures are retaken on the final classes and reviewed (the Pictures section). Stopped here for the
-   restart; after it: KeptCheck rerun, --fast, the maps, the mends-at mail.
+   restart. 04:25: the six UI guards all OK on f0f9b6cd4 (target/ux22/bc-final4.txt; KeptCheck's callable Term 20 sale
+   OK), --fast green, the maps committed; mends-at mailed, the stranger's review next.
 
 ## Calls (★ a design choice)
 
