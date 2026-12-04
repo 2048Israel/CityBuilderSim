@@ -211,3 +211,9 @@ DK1's, and not a defect without a minimum lot, which is a design question.
 - A first `--pick` run on the laptop was stopped by its own PIDs when the HN1
   path showed the first resolution short; the checks above are of the final
   model.
+- Where DK1 stood at the laptop's restart (12-04 05:00): built, checked and
+  pushed; merged up to 0.9.273 (KFS1), ExchangeCheck green on 0.9.272 and the
+  fast check on 0.9.273. Waiting for "DK1 80 go" (fifth in the 80s' order); on
+  it, merge origin/main, then the 80 against the newest baseline on the box.
+  Then, on the go, the marker dropped and "DK1 ready". No dry run: the pick is
+  23, not ALL.
