@@ -482,8 +482,10 @@ worktree, `--here`), six came back red:
     sales" is red on main 0.9.271's laptop control too. These are the
     box-tuned paper fixtures.
   - "the kept page and the new page are the same picture at 3 months"
-    (section 105, the central bank's History page) is a known-reds row
-    naming KFS1. At month 2204 the kept page differs from a fresh page in
+    (section 105, the central bank's History page) was a known-reds row
+    naming KFS1, dropped when 0.9.273 shipped KFS1. ChartModel.Setup now
+    keeps each chart's own-pane keys, so the premise is caused on main. At
+    month 2204 the kept page differed from a fresh page in
     15,900 pixels inside one chart card, with the text signature equal.
     The page's one two-series chart is M2 AND M0, and its other six charts
     draw one series each. So this is KFS1's (b), the chart's split and

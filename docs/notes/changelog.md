@@ -18,6 +18,16 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.273 — KFS1, Kept and Sankey premises a moved city leaves uncaused — 2026-12-03, ready, see docs/queue/KFS1-notes.md
+A chart keeps the lines it put in panes of their own in its session setup, by key, beside its window and the player's
+places, so a page built new, a screen come back to or the chart opened full size lays its panes as the chart the player
+left: on HCT1's city the debt and forces cards' doors drew a line "own" kept and "left" built new. Another city opened
+clears that memory. KeptCheck's bond book measures its closed size in the month its levels open (it had 344 lines the
+month before, 317 open); SankeyCheck causes both balance signs through the policy rate, over the world's (hot money in,
+a surplus) and at its floor (it leaves, a deficit). The four KFS1 known reds are retired. Harnesses and the chart only;
+the playtest's trace is unchanged. Found in passing and queued as FDR1: a loan taken abroad between presses never
+reaches the month's financial account.
+
 ### 0.9.272 — PFR1, the power plants' fuel pays its freight, and the order floors count power (with PWF1) — 2026-12-03, ready, see docs/queue/PFR1-notes.md
 The plants' coal and oil reached them through `Markets.draw()` with no buyer's row, so no haul was billed or carried
 for them: in month 9 of a city burning its own mine's coal, 4,106 t moved free. They are now a shipper (`Shipper`,
