@@ -1,8 +1,8 @@
-# gate of Merge batch/LE1: identify borrowers and connected groups before exposing a large-exposure limit, 0.9.276
+# gate of Merge batch/UXE1: no word at or past a drawn edge (Jerus, 12-03: "some words are right on the edge, and sometimes outside"): TimeChart's flag labels cut at the chart's right edge, on every chart, and the bank-failed toast over the bottom console, both found by UX22's pictures; each asserted inside its box. Claude, interface only, 0.9.277
 # date: 2026-12-04
 # earth-2.bin: named
 # nightly: 2026-12-04 03:08 0.9.273 e6f327d91 4,000 months: RED, exit 1 in 551 s: FAIL a building on the map moved 1 time(s), months 1002-1002; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-04-e6f327d91-j5KUvMgz
-# suite: 293 harnesses run in 2822s: 282 passed, 11 failed
+# suite: 288 harnesses run in 2768s: 277 passed, 11 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
