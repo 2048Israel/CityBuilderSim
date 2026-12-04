@@ -2,7 +2,8 @@
 
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
 star 4). Builder: one Opus session, 2026-12-02. The ensemble's baseline is
-`docs/ensemble/0.9.274.md` (MED2's, the orchestrator's 12-04 mail; before it 0.9.267, then
+`docs/ensemble/0.9.276.md` (LE1's, the orchestrator's 12-04 16:51 mail; before it
+0.9.274, 0.9.267, then
 0.9.255, not 0.9.247). A stranger's review, REV-MA2, was ordered 12-03 on
 the ten MonetaryCheck rows, the restated fixtures and star call 5; the 80 runs
 on the box after its SHIP, on the orchestrator's go, in the heavy slot's turn.
@@ -35,17 +36,23 @@ sentence, PHB1, MTW1, PLT1 standing, and KFS1's row dropped.
   - The OOM does not come back on the current tree. 0.9.273's KFS1 (the
     chart's own-pane memory) came between the two runs.
 - Next: "MA2 80 ready" mailed. The 80 waits for the orchestrator's go
-  (after EDU3's gate: LE1, HF1, DK1, CBAC1, then MA2, each 80, dry run and
-  gate on the main it ships onto), against 0.9.274.md. On the go's merge,
-  PriceLevelCheck runs again and its rows are restated.
+  (HF1, DK1, CBAC1, then MA2, each 80, dry run and gate on the main it
+  ships onto), against 0.9.276.md. On the go's merge, PriceLevelCheck and
+  MonetaryCheck run again.
 - Main 0.9.275 (EDU3 with TG1) is merged (7ff1ba1d2). On the laptop,
   PriceLevelCheck and MonetaryCheck give exit 3: the town reads the same
   8.2e-9, and EDU3 moved only the 1900 twin.
-- On the merge of LE1 (the orchestrator, 12-04 15:03): LE1 restates
-  PriceLevelCheck 9's onset to read by the comparison's own measure, which
-  is PLT1's way (b) mended at source (REV-LE1). Delete PLT1's three
-  known-reds rows and rerun PriceLevelCheck on that merge. PLT1's queued
-  row keeps only what LE1 leaves open, way (a), or goes if LE1 covers it.
+- Main 0.9.276 (LE1 with BFW1 and BWP1) is merged (1935ed06b). LE1 changed
+  PriceLevelCheck's onset so it reads a real series by `gap()`, the
+  comparison's own measure, which is PLT1's way (b) mended at source
+  (REV-LE1, the orchestrator's 12-04 15:03 mail).
+  - PLT1's three known-reds rows are out (b9d4dee63). Its queued row keeps
+    way (a), a fork a month wide with no same-level pair apart, which LE1
+    leaves open: `rate` at 1.38e-9 parts by `gap()` too.
+  - On the laptop, PriceLevelCheck passes in full. The town now parts at
+    month 47, where the trace's first 1.3e-9 stood, and is compared
+    through month 46 (worst 6.9e-11).
+  - MonetaryCheck shows MTW1's line only. The check gives exit 3.
 
 ## The question: why the prototype lets fabricated steel go
 
@@ -286,7 +293,7 @@ is strict.** The playtest's city to m605 with the autopilot, one draw each:
   does.
 - The people counts part at any change (WON_MONTHS 36 had moved them to
   10,700 and 6,984).
-- The 80 against 0.9.274 (MED2's baseline, since 12-04) is the judge.
+- The 80 against 0.9.276 (LE1's baseline, since 12-04 16:51) is the judge.
 
 ★ 9. **Saved as the anchor's tenth slot, with no format bump.** A save from
 before MA2 reads no stance. It builds from the load at a twelfth of the gap
