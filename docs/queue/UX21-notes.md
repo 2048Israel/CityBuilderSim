@@ -27,3 +27,24 @@ UX22 changes StatementView, Icons, Pieces, KeptCheck, SankeyCheck: merge each as
 ## Calls taken
 
 ## For the manual
+
+## Progress (kept current)
+
+- S1 2d87f3c29: icons + SectorsView. RED ON MAIN (BuildingDataCheck's new section run on today's Icons): eight sectors wore
+  `Icons.SECTOR` (Coal Mining, Quarrying, Cement & Concrete, Copper Mining, Copper Refining, Forestry, Wood Products, Gold
+  Mining), 28 pairs clashing; green after. SectorsViewCheck 72/0. Young town: the gate held most is roads 43% over 6 plants
+  (the brief said 7; one month on); the shared cause ORE, 7 sectors; folds staff 12, ore 6, licence 1.
+- S2 2cec8f7a2: ChainView. ChainViewCheck 41/0. Young town: bought abroad 84.1% of $21.4k, sold abroad 7.2% of $74.5k
+  (the brief's 81% of $98.4k and 21% of $331k were the study's town, another month); 13 breaks, building materials first.
+  ★ Luxury shops and restaurants stand with the shops and services (the brief's "Build's market family"; mockup 6 too).
+  ★ Oil and Refining (0.7.62, before ExtractionSector and ProcessingSector existed, 0.7.126) stand at the ground and in the
+  works, as their bases would put them: an oil well is primary extraction. Industry (food mills) stays a maker by the brief's
+  rule, though mockup 6 draws it under works.
+- S3 fee0309bc: SectorStatements.sankey + SankeyCheck section 6 (113/0); Freight.firstStationGap()/FreightView.firstStation()
+  (FreightViewCheck 135/0, InvestCheck 373/0). The statement has no rent row (no business pays rent): no landlords node.
+  Interest and borrowing costs are cost rows inside PROFIT: they go to "its lenders". The profit drawn is PROFIT;
+  sankeyFoot() = RESULT - PROFIT = outsideTotal(now) in every sector-month seen.
+- CHECK to settle (Materials' investors count 12 units a month while Construction imports 57): settled by MTI1 (0.9.263),
+  SectorFlow.In.imported's javadoc and InvestCheck ~2318: a builder draws a site's whole book of material in one month,
+  and Materials' investors read that book as a rate over the months they plan on (BusinessInvestment.forecastTerms()); the
+  word names the book since MTI1. Nothing for this batch.
