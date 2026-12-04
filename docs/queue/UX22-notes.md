@@ -237,3 +237,72 @@ Order: the model, the save, then the screens (contract 4).
   labour) the same byte for byte (`cmp`; bank's md5 97118f4c...), the reports the same but for the clock. The
   fund's rule stands at A share of its worth and the floor off at the defaults, so neither runs. So no ensemble: the
   pick is the check.
+
+## The guards, red by mutation
+
+Each new guard was run against a mutation of what it guards, in a scratch worktree at 0d611116f (all mutations at
+once, one run a harness), then put back:
+
+- FundCheck, What it earns: `TreasuryFund.dueOn` paying half the income: "between months what it owes is the
+  month's income" red.
+- VaultMoneysCheck 13: `VaultFloor.buy` buying the whole gap past the share: "...and never past the share of the
+  cash" and four more red.
+- SaveFileCheck: `VaultFloor.restore` not reading `boughtLife`, the fund not restoring its rule: "the fund's rule
+  crosses a save" and "...and the floor's order and what it bought" red.
+- SankeyCheck 6 and 7: a held-asset band at 0.9 of its row in `BankSheetFlow`, a bought good's ribbon at 0.9 in
+  `TradeFlow`: "every band is its row's figure, by the row's id..." and "every ribbon is a cell of PartnerTrade's..."
+  red, with the foots.
+- FinancesPanelCheck 13: the owes total drawn at 1.01: "owing past all it owns...: the owes-total block says..." red,
+  panel and wide. 14: the door's landing anchored on the wrong card: "...and lands on the #rate card" red; but a
+  mapping of "Home & abroad" to the rate card stayed green, since the check asked the screen's own `positionCard`
+  which card it meant - restated: the check pins each old name's card ("the screen sends "Home & abroad" to the
+  #holders card"), shown red by the same mutation. 15: the ticket's share a point off: "the ticket's "what the cash
+  pays" says Game.bookCashCovers()..." red. 16: the rule switch setting A share of its worth for both names:
+  "pressing What it earns sets the model's rule" and seven more red.
+- MoneyPagesCheck 10: the bond market's cell opening the commercial bank: "pressing the bond market shows it" red.
+  11: the borrowers best first: "...the worst first: stage 2, then shut out, then the most leveraged" red. 12 and 14:
+  the statements' every row, red by hand in their slices. 13: the reform's preview the figure itself: "...read
+  Game.afterReform() of the model's own at 10 to 1" red at every factor. 15: the floor's dock at twice the getter:
+  "the card's "this month it would buy" is the getter's..." red. 16: This year drawing the month: "the goods by
+  partner is TradeFlow.byPartner of the partners' snapshot..." red (15 nodes against 16). The Partners fit: red with
+  the old 76 px columns put back (slice 11).
+
+## Saves
+
+Two saved fields, both new keys: the fund's withdrawal rule (`TreasuryFund`'s save) and the floor under the vault
+(`DataSave` `vaultFloor`: the months, the share, bought this month and since the city began). The old-saves rule
+(`docs/contract.md` 1): an old save (format 68, no key) reads today's rule (A share of its worth) and the floor off,
+which is what it played under, so nothing reads wrongly and there is no format bump. SaveFileCheck proves both across
+a save and an old save's default.
+
+## Shared pieces (added beside; none changed for a page alone)
+
+- `ui/PageDock.java` (new), `Frame.dock` (placed and forgotten with the frame), `UserInterface`'s stage child
+  `frame.dock.box`, `PanelPieces.dockCard(...)`: the one dock beside the panel every redrawn page uses.
+- `ui/Icons`: 17 new icons (Lucide 1.84.0's outlines, but CEILING, ARROW_IN and ARROW_OUT drawn here); `ofGood` each
+  good its own.
+- `ui/StatementView`: `viewSwitch`, `stripWithSwitch` taking the first word, `PICTURE`, `AT_NOTHING`, `ROW_ID`,
+  `nilCount`, `table(..., showNil)` (the sector pages draw as before; SectorStatementCheck unchanged and green).
+- `ui/Pieces`: `fittedGrid`, `fitCell` beside `grid` and `gridCell` (unchanged).
+- `MapBuildings.Lit`'s fourth component `tone` (a three-argument constructor keeps every caller), `inTone(...)`;
+  `MapLit.tint()`; `MapCards.pageSet()`'s case "bank" and `legendKids`' tone lines.
+- `ui/CentralDials.scaled()` and `Mark` (a key-named `Pieces.scaleRows`).
+- One line each: `Frame.path()`'s Bank crumbs (the bond market's; "Bank" opens the commercial bank), the rail's bank
+  icon (`UserInterface`: the commercial bank).
+
+## For the manual (not this batch's to publish)
+
+- Finances opens on the city's balance sheet: what it owns against what it owes, by line or by holder, the debt
+  service band on the model's lines, four doors, the standing orders. The position, the book and the fund are one page
+  each; old page names land on their part. A line's ticket docks beside the panel and says what the cash pays.
+- The city's fund has a withdrawal rule: A share of its worth (as before) or What it earns (the month's dividends and
+  coupons, paid the next month, never sold for).
+- The Bank has a switch of three places: the commercial bank, the central bank, the bond market (moved from Finances,
+  with Money gone to the central bank's Money). The commercial bank: the verdict on its capital, what to watch,
+  Lending's borrowers worst first with their leverage, a map tint by credit stage, Its books as Picture | Statement.
+- The central bank: inflation against the target as its verdict, Inflation & trust its card, Its books as Picture |
+  Statement, and The dials as one home: the rate and its rule, the market's path, the currency's five ways and its
+  reform with a preview of what a figure would read.
+- Trade: the three gauges a shock is judged on, The vault and the $ as one page, What we trade as a Sankey by partner
+  (Month | This year), and a standing order: the floor under the vault, keeping 3 or 6 months of imports, spending at
+  most 0.5%, 1% or 2% of the treasury's cash a month.

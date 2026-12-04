@@ -1059,8 +1059,13 @@ public class FinancesPanelCheck {
             }
 
             // Each old page's name, opened from outside, is the one page scrolled to the card it named.
+            // The card each old name names is pinned here, the page's own tab that became it, not read off the screen's mapping (a
+            // mutation that sent "Home & abroad" to the rate card stayed green while the check asked the screen which card it meant).
+            java.util.Map<String, String> named = java.util.Map.of("Debt service", "#service", "Home & abroad", "#holders", "Your rate", "#rate");
             for (String old : FinancesBench.POSITION_OLD_PAGES) {
-                String card = FinancesBench.cardOfOldPage(old);
+                String card = named.get(old);
+                check("the screen sends \"" + old + "\" to " + (card == null ? "the page's top" : "the " + card + " card") + form,
+                        java.util.Objects.equals(card, FinancesBench.cardOfOldPage(old)), String.valueOf(FinancesBench.cardOfOldPage(old)));
                 b.openFromOutside(FinancesBench.POSITION, old, wide);
                 check("a door that names \"" + old + "\" opens the one page" + form, b.at().equals(ON_POSITION), b.at());
                 check("...and " + (card == null ? "it stays at the top" : "lands on the " + card + " card"), card == null ? b.scrolled() == 0 : inView(card),
