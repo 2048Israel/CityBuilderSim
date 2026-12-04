@@ -441,6 +441,11 @@ public final class CreditCrunchCheck {
     static void fundTheTenants(Game g) {
         if (qualifiedYet || g.getMonth() <= FROM || tenantMonths >= TENANT_MONTHS) return;
         tenantMonths++;
+        giveTakeHome(g);
+    }
+
+    /** Every household given a month's take-home: how fundTheTenants() and section 4's order (MED2) fund the tenants. */
+    static void giveTakeHome(Game g) {
         for (Household c : g.getHouseholdBalance().cells())
             if (c.households() > 0 && c.disposable() > 0) g.getHouseholdBalance().receiveCash(c.key(), c.households() * c.disposable());
     }
@@ -449,6 +454,7 @@ public final class CreditCrunchCheck {
         PrintStream quiet = new PrintStream(new OutputStream() { @Override public void write(int b) { } });
         System.setProperty("playtest.seed", Integer.toString(SEED));
         GameFiles files = GameFiles.scratch("creditcrunch");
+        crunchFiles = files;
         final Game g;
         PrintStream was = LongPlaytest.out;
         LongPlaytest.out = quiet;
@@ -627,6 +633,61 @@ public final class CreditCrunchCheck {
     /** The most bank offers the owners make before the landlords ask (ASH3), each with their whole offering budget: each leaves about three quarters of it, so 24 bring a budget down by a thousand times. */
     static final int BANK_OFFERS = 24;
 
+    /** How many of ORDER the lender's own test passes at RATE_FLOOR on a till of TILL blocks, the insured rate put back after (MED2). */
+    static long passesAtTheFloor(Game g, BuildingsTemplate block) throws Exception {
+        BusinessDebtManager desk = g.getEconomyManager().getBusinessDebtManager();
+        double rate = desk.getInsuredMortgageRate();
+        desk.setInsuredMortgageRate(RATE_FLOOR);
+        try {
+            return lenderPasses(g, block, TILL * door(g, block, 1));
+        } finally {
+            desk.setInsuredMortgageRate(rate);
+        }
+    }
+
+    /** The played crunch's scratch files, where section 4 saves the city its twin is loaded from (MED2). */
+    static GameFiles crunchFiles;
+    /** The scratch slot of the twin's save. */
+    static final int TWIN_SLOT = 1;
+
+    /**
+     * What passesAtTheFloor() reads on a twin of the city (MED2): saved, loaded, its vacant doors retired, its yard emptied and
+     * its land refreshed as section 4 does before the order, so the city itself is left as it was.
+     */
+    static long passesOnATwin(Game g, BuildingsTemplate block) throws Exception {
+        PrintStream shown = System.out;
+        PrintStream quiet = new PrintStream(new OutputStream() { @Override public void write(int b) { } });
+        System.setOut(quiet);
+        try {
+            g.saveGame(TWIN_SLOT, "CreditCrunchCheck's twin");
+            Game twin = new Game(crunchFiles);
+            twin.loadGameSave(TWIN_SLOT);
+            retireVacant(twin);
+            twin.getBuildingManager().setConstructionMaterials(0);
+            java.lang.reflect.Method refreshLand = Game.class.getDeclaredMethod("refreshLand");
+            refreshLand.setAccessible(true);
+            refreshLand.invoke(twin);
+            return passesAtTheFloor(twin, LongPlaytest.template(twin, block.getName()));
+        } finally {
+            System.setOut(shown);
+        }
+    }
+
+    /** Every home the landlords may retire, retired, its ground released: the doors it removed (section 4's replacement demand). */
+    static long retireVacant(Game g) {
+        long doors = 0;
+        for(BuildingsTemplate t:g.getBuildingManager().getTemplatesBySector(RE)){
+            if(t.getHousingRecipe()==null)continue;
+            var stack=g.getBuildingManager().getStack(t);if(stack==null)continue;
+            long n=stack.getQuantity();
+            while(n>0&&!g.getBuildingManager().getHousingInventory().mayRemove(stack,n))n--;
+            long removed=g.getBuildingManager().retire(t,n);
+            doors+=removed*t.getDwellings();
+            g.getLandManager().release(removed*t.getLandSqFt(),t.getSector(),Game.groundUse(t));
+        }
+        return doors;
+    }
+
     /** The till and the dollars abroad of the landlords, what the order's own funds are read from (section 4). */
     static double held(EconomyManager em) { return em.getSectorCash(RE) + em.getForeignAssets(RE); }
 
@@ -664,16 +725,35 @@ public final class CreditCrunchCheck {
         // Cause actual replacement demand for this hand order. Standing homes
         // and funded sites otherwise reserve its prospective tenants first;
         // a vacancy cannot supply the lender with fictitious occupied proceeds.
-        long replacementDoors=0;
-        for(BuildingsTemplate t:g.getBuildingManager().getTemplatesBySector(RE)){
-            if(t.getHousingRecipe()==null)continue;
-            var stack=g.getBuildingManager().getStack(t);if(stack==null)continue;
-            long n=stack.getQuantity();
-            while(n>0&&!g.getBuildingManager().getHousingInventory().mayRemove(stack,n))n--;
-            long removed=g.getBuildingManager().retire(t,n);
-            replacementDoors+=removed*t.getDwellings();
-            g.getLandManager().release(removed*t.getLandSqFt(),t.getSector(),Game.groundUse(t));
+        /*
+         * ...AND TENANTS WHO BID ITS CARRY (MED2, 2026-12-03). The doors retired below give the order its tenants; what they bid
+         * is theirs. On main's seed 13 at TO a block's rent read 0.861 a month over its carry. On MED2's path (the causes of 1900
+         * kill more of the 1900 town: 587 households at TO where main's held 1,273) the landlords' forecast wanted 5 blocks
+         * after the retirement, but its tenants bid 0.708 a door for one block and 0.493 over six, on a carry of 0.660: the
+         * second block lost money at any rate, and the lender passed the till's one at the floor (-0.167 a month). What the
+         * played crunch gives its tenants (fundTheTenants(), REV-HO1's second look) is given here: a month's take-home to every
+         * household and the month played (a household's bid is struck at the month's clearing), until the lender's own test
+         * at RATE_FLOOR passes more than the till buys outright, TENANT_MONTHS times at most. Read on a twin of the city, loaded
+         * from its save, with the vacant doors retired and the yard emptied as below: a month played after the retirement
+         * writes the doors off the landlords' books and puts them past their default point, which no order of this section
+         * may be (one funded month after it did on MED2's path: the next slice no longer short of capital).
+         */
+        int funded = 0;
+        long twinPasses = passesOnATwin(g, block);
+        while (funded < TENANT_MONTHS && twinPasses <= 1) {
+            giveTakeHome(g);
+            holdInBand(g);
+            PrintStream was = LongPlaytest.out, shown = System.out;
+            PrintStream quiet = new PrintStream(new OutputStream() { @Override public void write(int b) { } });
+            LongPlaytest.out = quiet;
+            System.setOut(quiet);
+            try { LongPlaytest.runPlayer(g, 1); } finally { System.setOut(shown); LongPlaytest.out = was; }
+            funded++;
+            twinPasses = passesOnATwin(g, block);
         }
+        out.printf(Locale.ROOT, "   the order's tenants: %d month(s) of take-home given, to m%d; on the city's twin at %.4f the lender passes %d of the %d"
+                + " on a till of %.1f blocks%n", funded, g.getMonth(), RATE_FLOOR, twinPasses, ORDER, TILL);
+        long replacementDoors = retireVacant(g);
         check("fixture: the hand order has actual replacement demand from removed homes",replacementDoors>=ORDER*block.getDwellings());
         int plots = 0;
         while (!ground(g, block, ORDER) && plots < MAX_PLOTS && g.buyLandBlock()) plots++;

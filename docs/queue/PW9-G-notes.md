@@ -424,6 +424,21 @@ Each median moved less than its seeds' spread. The others hold their verdicts: A
 2.83% [1.86% to 3.59%] against 2.88% (PASS, 12 of 16 in band); AUTO2 A2, the longest spell of inflation over 10%, 13
 months as the baseline's (FAIL, as it was).
 
+## For PW11: the card's valuation where the wires bind (REV-MED2, 2026-12-04)
+
+Where the wires bind, the power card and the pass part. On MED2's
+`EssentialWorksCheck` town (0.9.271), `adviceParity`'s card showed the plant at
+$255M, opening at 546.4 months. The pass, under this batch's law, stepped 3
+Distribution Substations ahead of it and recorded $258M to $259M, opening at
+600.3. A plant's grid connection is part of its cost and its wait, so the card
+should show the wires its plant takes with it.
+
+That is PW11's, with a line of its own in `PowerWiresCheck`: where the wires
+bind, the automatic path records the whole-plan valuation the card displays,
+wires included. `EssentialWorksCheck`'s law holds today only because its
+fixture stands the wires for the card's own date (MED2's `serveGrid(g, at,
+forecast)`). It is main's, and not a known red: no harness asserts it yet.
+
 ## For the manual
 
 - The automatic builder orders the wires with the plants. A power station whose load the grid would not carry when it
