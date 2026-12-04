@@ -422,7 +422,8 @@ worktree, `--here`), six came back red:
   them (since 0.9.270 on HCT1's own figures: its split at LEAVE_WHEN_BROKE
   and its people law stand, MA2 adds the strike, the bound and the cell)
   (94.6 on MA2, 68.8 on main, both in the fixture's second month;
-  main 1,589 checks green, MA2's only reds section 29's three). Section 29's
+  main 1,589 checks green, MA2's only reds section 29's three; merged with
+  0.9.270, 172.9 households to none, 1,603 checks, the same three red). Section 29's
   three "ledger.titles has 17 rows against 16" are main's closing dust: lots
   12 and 16 (one title, 160/L, 132 tiny asks each) sell out on MA2's path;
   the aggregate close sums the 264 quantities and transfers once, 3.8e-22
