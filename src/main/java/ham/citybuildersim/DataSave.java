@@ -2855,6 +2855,9 @@ public class DataSave implements Cloneable {
      * month - what a city died of last month and over the year cannot be
      * reconstructed from the people who are alive now. Null in a save from
      * before, which CausesOfDeath takes as a city with nobody dead of them.
+     * Since MED2 the twelve causes, then last month's excess, the base's named
+     * dead by band, the rest and the base; a save with the seven alone is read
+     * as it was (CausesOfDeath.restore()).
      */
     private double[] causesOfDeath;
 
