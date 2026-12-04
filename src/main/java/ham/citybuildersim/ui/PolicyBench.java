@@ -1,0 +1,306 @@
+package ham.citybuildersim.ui;
+
+import ham.citybuildersim.ChartModel;
+import ham.citybuildersim.Game;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import javafx.scene.Node;
+import javafx.scene.control.Labeled;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+
+/**
+ * Policy in the game's own window, for PolicyPagesCheck: each page opened by the screen's own door, a hub tile or a link pressed as a
+ * player's hand presses it, what the hub says of the city (its needs and its tiles) as the screen's pure methods give it, and what
+ * does not fit on a page in the width it has.
+ *
+ * <p>WHY. A page fails by being cut, and a figure by saying what the model does not hold: neither throws, and KeptBench, which
+ * compares a page with itself, sees neither. The measure of a page is MoneyBench's (its faults(), which this bench holds and does
+ * not change), and the window is its FrameBench's, so a Policy page is measured as the Bank's and Trade's are. Every method here
+ * is one more door or one more reading of the same window; a later slice that draws another page adds its own.
+ */
+public final class PolicyBench {
+
+    /** One thing the hub puts to the player, as PolicyScreen.needs() says it: the screen's own record, copied out of the package. */
+    public record NeedView(String tone, String figure, String sentence, String line, String area, String dial, String doorArea, String doorPage, boolean row) { }
+
+    /** One area's tile, as PolicyScreen.tiles() says it. */
+    public record TileView(String area, String title, String figure, String unit, String line, String more, int badge, String badgeTone) { }
+
+    /** The Bank's bench, held for its measure of a page (faults(), words()): its window is this bench's. */
+    public final MoneyBench money;
+    public final FrameBench frame;
+    private final Game g;
+
+    public PolicyBench(Game g) throws Exception {
+        this.g = g;
+        money = new MoneyBench(g);
+        frame = money.frame;
+    }
+
+    /* ----- what the screen lists ----- */
+
+    /** The areas the hub has a tile and the head a chip for, in order. */
+    public static List<String> areas() { return List.of(PolicyScreen.AREAS); }
+
+    /** The areas reachable only by their old doors. */
+    public static List<String> oldDoors() { return List.of(PolicyScreen.OLD_DOORS); }
+
+    /** The pages of an area, in their tabs' order. */
+    public static List<String> pagesOf(String area) { return List.of(PolicyScreen.pagesOf(area)); }
+
+    /** Where an old name lands: the area and page, as open() asks. */
+    public static String[] homeOf(String area, String page) { return PolicyScreen.homeOf(area, page); }
+
+    /* ----- where the window stands ----- */
+
+    /** Where Policy stands: "hub", "Taxes/Profit", or the screen on show in brackets when it is not Policy's. */
+    public String at() throws Exception {
+        return FollowBench.fx(() -> {
+            PolicyScreen s = frame.ui.policyScreen;
+            if (!"showPolicyMenu".equals(frame.ui.currentScreen)) return "(" + frame.ui.currentScreen + ")";
+            return s.policyArea == null ? "hub" : s.policyArea + "/" + s.policyPage;
+        });
+    }
+
+    /** Every word on the page, in order. */
+    public List<String> words() throws Exception { return money.words(); }
+
+    /** What is wrong with the page in the width it has: what stands past its side, words cut short, words over words (MoneyBench's own measure). */
+    public List<String> faults() throws Exception { return money.faults(); }
+
+    /** ...the same with the page's first long words held to a letter's width: what the fault finder must see. */
+    public List<String> faultsNarrowed() throws Exception { return money.faultsNarrowed(); }
+
+    /** Every scroll pane on show in the window, the sheet's first: its size, its run and where it stands (what a failing scroll says of itself). */
+    public List<String> scrollers() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            javafx.scene.control.ScrollPane sheet = frame.ui.menuScroller;
+            if (sheet != null) out.add(String.format("sheet %.0f x %.0f run %.1f at %.1f", sheet.getWidth(), sheet.getHeight(), Frame.run(sheet), Frame.scrollPx(sheet)));
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (n instanceof javafx.scene.control.ScrollPane sp && sp != sheet && PagePictures.shown(sp)) {
+                    out.add(String.format("%.0f x %.0f run %.1f at %.1f", sp.getWidth(), sp.getHeight(), Frame.run(sp), Frame.scrollPx(sp)));
+                }
+            });
+            return out;
+        });
+    }
+
+    /**
+     * The page's own scroller: the largest scroll pane in the sheet's content, {place in pixels from its top, its run, its window's height}; null with none.
+     * The sheet's own scroller is not it: a toast's room under the page can give the sheet a run of its own (FrameBench.scroll() reads that one).
+     */
+    public double[] pageScroll() throws Exception {
+        return FollowBench.fx(() -> {
+            javafx.scene.control.ScrollPane sp = pageScroller();
+            return sp == null ? null : new double[] {Frame.scrollPx(sp), Frame.run(sp), sp.getViewportBounds().getHeight()};
+        });
+    }
+
+    /** The page's own scroller put at this many pixels from its top. */
+    public void pageScrollTo(double px) throws Exception {
+        act(() -> {
+            javafx.scene.control.ScrollPane sp = pageScroller();
+            double run = sp == null ? 0 : Frame.run(sp);
+            if (run > 0) sp.setVvalue(sp.getVmin() + Math.min(1, px / run) * (sp.getVmax() - sp.getVmin()));
+        });
+    }
+
+    private javafx.scene.control.ScrollPane pageScroller() {
+        javafx.scene.control.ScrollPane sheet = frame.ui.menuScroller;
+        if (sheet == null || sheet.getContent() == null) return null;
+        javafx.scene.control.ScrollPane[] best = {null};
+        double[] area = {0};
+        FrameBench.walk(sheet.getContent(), n -> {
+            if (n instanceof javafx.scene.control.ScrollPane sp && PagePictures.shown(sp) && sp.getWidth() * sp.getHeight() > area[0]) {
+                area[0] = sp.getWidth() * sp.getHeight();
+                best[0] = sp;
+            }
+        });
+        return best[0];
+    }
+
+    /* ----- doors ----- */
+
+    /** An area and page opened by the screen's own hand, as every door on the tab opens one (the page null: the area's first). */
+    public void open(String area, String page) throws Exception {
+        act(() -> {
+            frame.ui.frame.file();
+            frame.ui.policyScreen.open(area, page);
+        });
+    }
+
+    /** The hub, at its top. */
+    public void openHub() throws Exception {
+        act(() -> {
+            frame.ui.frame.file();
+            frame.ui.policyScreen.openHub();
+        });
+    }
+
+    /** A hub tile pressed: the whole card is the door, so the press goes to the card that holds the area's title and its figure. */
+    public void pressTile(String area) throws Exception {
+        act(() -> {
+            Node tile = tileNode(area);
+            if (tile == null) throw new IllegalArgumentException("no tile for " + area + " on the page");
+            FrameBench.click(tile);
+        });
+    }
+
+    /** The words a tile of the hub says, in order. */
+    public List<String> tileWords(String area) throws Exception {
+        return FollowBench.fx(() -> {
+            Node tile = tileNode(area);
+            return tile == null ? List.<String>of() : labelsOf(tile);
+        });
+    }
+
+    /** A decision of the hub's latest, or any other words that are a door, pressed: the nearest node at or above the words with a click of its own. */
+    public void press(String words) throws Exception { frame.pageButton(words); }
+
+    private Node tileNode(String area) {
+        PolicyScreen.Tile want = null;
+        for (PolicyScreen.Tile t : frame.ui.policyScreen.tiles()) if (t.area().equals(area)) want = t;
+        if (want == null) return null;
+        List<String> says = List.of(want.title(), want.figure());
+        Node[] at = {null};
+        FrameBench.walk(frame.ui.frame.sheet, n -> {
+            if (at[0] == null && n instanceof VBox v && v.getOnMouseClicked() != null && PagePictures.shown(v) && labelsOf(v).containsAll(says)) at[0] = v;
+        });
+        return at[0];
+    }
+
+    private static List<String> labelsOf(Node under) {
+        List<String> out = new ArrayList<>();
+        FrameBench.walk(under, n -> {
+            if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank() && PagePictures.shown(n)) out.add(l.getText());
+        });
+        return out;
+    }
+
+    /* ----- the hub as the screen reads it ----- */
+
+    /** What needs a decision, bad first, as the screen's pure needs() lists it. */
+    public List<NeedView> needs() throws Exception {
+        return FollowBench.fx(() -> {
+            List<NeedView> out = new ArrayList<>();
+            for (PolicyScreen.Need n : frame.ui.policyScreen.needs()) {
+                out.add(new NeedView(n.tone(), n.figure(), n.sentence(), n.line(), n.area(), n.dial(), n.door().area(), n.door().page(), n.row()));
+            }
+            return out;
+        });
+    }
+
+    /** The five tiles, with each one's badge, as the screen's pure tiles() gives them. */
+    public List<TileView> tiles() throws Exception {
+        return FollowBench.fx(() -> {
+            List<TileView> out = new ArrayList<>();
+            for (PolicyScreen.Tile t : frame.ui.policyScreen.tiles()) {
+                out.add(new TileView(t.area(), t.title(), t.figure(), t.unit(), t.line(), t.more(), t.badge(), t.badgeTone()));
+            }
+            return out;
+        });
+    }
+
+    /** The latest decisions as the hub's card draws them, top to bottom, each as its month's words, a space and its label: "m15 Profit tax to 16%". */
+    public List<String> decisionsOnPage() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (!(n instanceof HBox row) || row.getOnMouseClicked() == null || !PagePictures.shown(row)) return;
+                List<String> said = labelsOf(row);
+                if (said.size() == 2 && said.get(0).matches("m[\\d,]+")) out.add(said.get(0) + " " + said.get(1));
+            });
+            return out;
+        });
+    }
+
+    /* ----- a dial staged and applied, as the tray's Apply does it ----- */
+
+    /** The dial of this name on the page staged this many of its own steps from where it stands (held inside its ends), and the page drawn with its tray; whether it moved. */
+    public boolean stage(String dial, int steps) throws Exception {
+        boolean[] moved = {false};
+        act(() -> {
+            PolicyScreen s = frame.ui.policyScreen;
+            for (PolicyScreen.Lever lever : List.copyOf(s.policyLevers.values())) {
+                if (!dial.equals(lever.name())) continue;
+                double to = Math.max(lever.min(), Math.min(lever.max(), lever.current() + steps * lever.step()));
+                if (Math.abs(to - lever.current()) > 1e-12) {
+                    s.stage(lever.key(), to);
+                    moved[0] = true;
+                }
+            }
+            frame.ui.redraw();
+        });
+        return moved[0];
+    }
+
+    /** The tray's Apply pressed: the button that says "Apply it" (one change staged) or "Apply all N". */
+    public void apply(int staged) throws Exception { pressAction(staged == 1 ? "Apply it" : "Apply all " + staged); }
+
+    /**
+     * An action button (Pieces.ActionButton) pressed as a hand presses it: the press, the release and the click through the scene. The
+     * button hears the click by a handler of its own, not by a click on the node, so FrameBench.pageButton does not find it.
+     */
+    public void pressAction(String words) throws Exception {
+        act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (at[0] == null && n instanceof Labeled l && words.equals(l.getText()) && PagePictures.shown(n)) at[0] = l;
+            });
+            Node button = at[0];
+            while (button != null && !(button instanceof Pieces.ActionButton)) button = button.getParent();
+            if (button == null) throw new IllegalArgumentException("no action button " + words);
+            javafx.event.Event.fireEvent(button, FrameBench.mouse(button, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+            javafx.event.Event.fireEvent(button, FrameBench.mouse(button, javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
+            javafx.event.Event.fireEvent(button, FrameBench.mouse(button, javafx.scene.input.MouseEvent.MOUSE_CLICKED, false));
+        });
+    }
+
+    /* ----- History, as a decision's door opens it ----- */
+
+    /** Whether History is the screen on show. */
+    public boolean historyShowing() throws Exception { return FollowBench.fx(() -> frame.ui.isShowing("showHistoryMenu")); }
+
+    /** The first and last month History's big chart shows. */
+    public int[] historyWindow() throws Exception {
+        return FollowBench.fx(() -> {
+            ChartModel w = frame.ui.historyScreen.chartWindow;
+            return new int[] {w.firstMonthShown(), w.lastMonthShown()};
+        });
+    }
+
+    /** History's big chart put to show these months, as a hand's range does, so that a door that opens it at a month has a window to move. */
+    public void historyWindowTo(int first, int last) throws Exception {
+        FollowBench.fx(() -> {
+            ChartModel w = frame.ui.historyScreen.chartWindow;
+            List<Integer> axis = g.getHistorySave().getMonth();
+            w.setData(axis.get(0), axis.get(axis.size() - 1));
+            w.setExact(first, last);
+            return null;
+        });
+    }
+
+    /* ----- the pulses ----- */
+
+    private void act(Runnable r) throws Exception {
+        FollowBench.fx(() -> {
+            r.run();
+            return null;
+        });
+        for (int i = 0; i < 3; i++) {
+            Thread.sleep(30);
+            FollowBench.fx(() -> {
+                javafx.scene.Scene sc = frame.ui.frame.sheet.getScene();
+                if (sc != null) {
+                    sc.getRoot().applyCss();
+                    sc.getRoot().layout();
+                }
+                return null;
+            });
+        }
+    }
+}
