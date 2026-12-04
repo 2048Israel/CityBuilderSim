@@ -21,12 +21,17 @@ of what a screen draws) and read-only getters; no save change.
   together $104, cover 41%; headlines 0.00% and 0% against dials staged at 6.25% and 100%; the step read right on
   main's code, 0.28% not reproduced); OpeningPoliciesCheck 358 OK. Merged main at 0.9.275 (EDU3; Education.java and
   AllChecks.HARNESSES both sides kept). NewGameCheck no longer pokes the gone PolicyScreen.flagSeen.
-- Left for the end: KeptBench/KeptCheck still open the old tax, research and promise page names; PagePictures still
+- Slice 9 (46e5db508): History one page, the topics grouped down the side as presets (HistoryCheck section 9, 1,792 OK).
+  Slice 10 (542d47c5b): Rankings a panel; Rankings.neighbours and Rankings.gap moved into the model (RankingsCheck
+  section 23; RankingsCheck and FrameCheck green). Slice 11 (84c271d84): Construction one page, Pull down a sub-page,
+  BuildingsStacks.payers(); new ConstructionPageCheck 152 OK, FrameCheck and ConstructionControlCheck green.
+- Left for the end: KeptBench/KeptCheck still open the old tax, research and promise page names, and KeptCheck stops
+  at History's gone filter box (11 NEW reds and an NPE, so its construction part is unverified); PagePictures still
   loops OpeningPolicies.PAGES (kept as {"The page"} with a no-op open); PolicyScreen's frame banner (~line 120)
   still describes the old tabs and strip.
-- Next: History and Rankings; Construction; the city and Alerts; the map card (after UX22 lands: it changes MapCards,
-  MapLit, UserInterface, Pieces, KeptCheck, and brings PageDock and CentralDials; then Money's three pages leave for
-  CentralDials, Who pays and Promises' pages dock by PageDock).
+- Next: the city and Alerts; the map card (after UX22 lands: it changes MapCards, MapLit, UserInterface, Pieces,
+  KeptCheck, and brings PageDock and CentralDials; then Money's three pages leave for CentralDials, Who pays,
+  Promises' pages and Construction's Pull down dock by PageDock).
 
 ## The calls (★ a design choice)
 
@@ -52,3 +57,16 @@ of what a screen draws) and read-only getters; no save change.
 - ★ The opening's Esc starts the city as it stands (Skip's place); the sector chips show twelve and "+ N more".
 - PolicyPreview gains `promisesCostUnder(g, p)` and `promisesRaisedUnder(g, p)`, read-only: the opening's head is a sum
   under a whole staged policy, so it is the model's, not the screen's.
+- Rankings' gap to the place above and the places either side were screen helpers: they are `Rankings.gap(above, me)`
+  and `Rankings.neighbours(table)` now, and RankingsCheck holds them to the arithmetic they replace.
+- CHECK 2 (whose is the Construction Materials Plant?): a sector's site handed wholly to the foreign crews has every
+  contract in `getAbroadContracts()` and none at home, so the tag's fallback named it the City's while
+  `isCitysOwn()` (false with no home contract) drew it purple and "their order". Probed: a Retail site handed wholly
+  abroad printed contracts [], abroad [Retail], the old tag [City]. `BuildingsStacks.payers()` (home then abroad,
+  each once, read-only) is what the tag, the group and the colour read; `isCitySite()` keeps what the player may
+  reorder. ★ The city's own site with the foreign crews alone ends the city's group, tagged City, no arrows.
+- ★ Construction's Pull down is a sub-page (Build › Construction › Pull down) with its button on the path line
+  beside Wide until UX22's PageDock; a pick replaces the list with today's staging card, Discard brings the list
+  back; the list is whole (no "all ›" cut). The old tab names land: Timeline on the list, Demolish on Pull down.
+- ★ The queue gauge runs to max(knee + BuildersShort.HALF_MONTHS, 1.2 × the farthest of the knee, the foreign
+  crews' threshold and the queue); "their order" is the group's head, not repeated on each row.
