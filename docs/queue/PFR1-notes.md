@@ -351,8 +351,9 @@ mended at 0477fe583; SHIP on it with P3 and P2, both taken, mailed at b673f82ff 
 (above): six harnesses mended, LongPlaytest named under BMV1, VBB1 queued. Next: "PFR1 mends at", REV-PFR1's
 delta look at the restated fixtures, then a new dry run after MED2's gate, the gate-run line, the marker dropped,
 and ready. REV-PFR1 gave the mends SHIP with one P2 and three P3s, all taken at f0a0af880 and the commit after
-it ("REV-PFR1's SHIP on the dry run's mends", above). Next: "PFR1 dry run?", a new ALL dry run after MED2's dry run
-and gate, the gate-run line, the marker dropped, and ready.
+it ("REV-PFR1's SHIP on the dry run's mends", above). The new ALL dry run on 64dc4b035 (the box's cbs-gate-PFR1-WNEP5HNm,
+2026-12-04, the suite 2,753 s) is green: known red only, LongPlaytest's the m602 row, no unnamed line. The gate-run
+line is first in the ship file and the marker dropped.
 
 ## For the manual
 
