@@ -4858,7 +4858,10 @@ public class KeptCheck {
         for (int i = 0; i < Math.min(2, bonds.size()); i++) {
             final int id = bonds.get(i);
             market.add(choice("bond " + id + "'s book", b -> { b.financesBondBook(id); return null; }));
-            market.add(new Choice("bond " + id + "'s book, its levels opened", b -> { b.financesFold("bond:levels", true); return null; }, true));
+            // KFS1: the book closed and measured in the month its levels open, so it adds to the page it was this month, not last month's
+            // (a played month moves the book's own lines: HCT1's city had bond 3505's at 344 the month before and 317 with its levels open).
+            market.add(new Choice("bond " + id + "'s book, its levels opened", b -> { b.financesFold("bond:levels", true); return null; }, true, false,
+                    b -> { b.financesFold("bond:levels", false); return null; }));
             market.add(choice("...and closed", b -> { b.financesFold("bond:levels", false); return null; }));
         }
         pageReshapedCaused(g, bench, tab, 60, market);
