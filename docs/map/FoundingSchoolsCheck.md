@@ -1,4 +1,4 @@
-# FoundingSchoolsCheck.java - 435 lines · 27 methods · 4 constants · harnesses
+# FoundingSchoolsCheck.java - 438 lines · 27 methods · 4 constants · harnesses
 
 `ham/citybuildersim/FoundingSchoolsCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
@@ -14,9 +14,9 @@
 >      founding's cash, vault, debt, ground, posts and workers are the same: they cost what the founding doctor costs, nothing. Through both doors.
 >   2. ONE SET FOR EACH FOUNDING ENDOWMENT: K of them, K sets, as the care and the police are.
 >   3. A SCHOOL BUILT ADDS TO THEM: its own seats at its own staffing beside the founding's, which no staffing discounts; pulled down, they are left.
->   4. THE PLACES TEACH: pupils at each stage the year had, today's diplomas, and today's students at the college and the university; their fees
->      reach the treasury, the schools cost it nothing, and the money audit closes every month. A 1900 village's young learn their trades at work
->      as they did. The twin teaches nobody.
+>   4. THE PLACES TEACH: pupils at each stage the year had, diplomas (1900's at the year's share of its teens since EDU3), and today's students
+>      at the college and the university; their fees reach the treasury, the schools cost it nothing, and the money audit closes every month.
+>      A 1900 village's young learn their trades at work as they did, less those its high school gave the diploma. The twin teaches nobody.
 >   5. THE FACULTY RESEARCH, AND A GRANT BUYS THE POSTS THEY HAVE ROOM FOR: the researchers are the faculty's share of the staff; the posts are
 >      jobs of the city's, filled and paid as any, two in each field the faculty are in and none in the rest. The twin's grant buys nothing. A city
 >      founded on today's discoveries has nothing for them to find.
@@ -25,7 +25,9 @@
 >   7. NO SCHOOL IS LISTED FOR THEIR SAKE: with only the founding's places a university is listed at a first school's share and not before, and
 >      with a school of its kind standing, at a class's worth.
 
-**Uses:** [Game](Game.md) (34), [EducationType](EducationType.md) (28), [Education](Education.md) (20), [Founding](Founding.md) (18), [FoundingSchools](FoundingSchools.md) (11), [CityNeeds](CityNeeds.md) (10), [Research](Research.md) (8), [LongPlaytest](LongPlaytest.md) (7), [JobType](JobType.md) (3), [AgeBand](AgeBand.md) (3), [BuildingManager](BuildingManager.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [DeterminismCheck](DeterminismCheck.md) (3), [WorldEconomy](WorldEconomy.md) (2), [PopulationCohorts](PopulationCohorts.md) (2), [EducationCheck](EducationCheck.md) (2), [GameFiles](GameFiles.md) (1), [MoneyAudit](MoneyAudit.md) (1), [Healthcare](Healthcare.md) (1), [ArrivalMix](ArrivalMix.md) (1), [ResearchView](ResearchView.md) (1)
+**Uses:** [Game](Game.md) (34), [EducationType](EducationType.md) (26), [Education](Education.md) (20), [Founding](Founding.md) (18), [FoundingSchools](FoundingSchools.md) (11), [CityNeeds](CityNeeds.md) (10), [Research](Research.md) (8), [LongPlaytest](LongPlaytest.md) (7), [JobType](JobType.md) (3), [AgeBand](AgeBand.md) (3), [BuildingManager](BuildingManager.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [DeterminismCheck](DeterminismCheck.md) (3), [WorldEconomy](WorldEconomy.md) (2), [PopulationCohorts](PopulationCohorts.md) (2), [EducationCheck](EducationCheck.md) (2), [GameFiles](GameFiles.md) (1), [MoneyAudit](MoneyAudit.md) (1), [Healthcare](Healthcare.md) (1), [ArrivalMix](ArrivalMix.md) (1), [ResearchView](ResearchView.md) (1)
+
+**Used by (1):** [SchoolAttendanceCheck](SchoolAttendanceCheck.md)
 
 ## Sections
 
@@ -33,12 +35,12 @@
 |---:|---|
 | 87 | · the fixtures |
 | 172 | · 1 |
-| 218 | · 2 |
-| 237 | · 3 |
-| 258 | · 4 |
-| 317 | · 5 |
-| 356 | · 6 |
-| 416 | · 7 |
+| 220 | · 2 |
+| 239 | · 3 |
+| 260 | · 4 |
+| 320 | · 5 |
+| 359 | · 6 |
+| 419 | · 7 |
 
 ## Constants
 
@@ -54,15 +56,15 @@
 | line | field | says |
 |---:|---|---|
 | 44 | `static int fails` |  |
-| 262 | `double diplomas, fees, cost, college, university, professional, apprentices, apprenticesDue` |  |
-| 263 | `boolean audited` |  |
-| 264 | `Game g` |  |
+| 264 | `double diplomas, fees, cost, college, university, professional, apprentices, apprenticesDue` |  |
+| 265 | `boolean audited` |  |
+| 266 | `Game g` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 42 | 394 | **type** `public class FoundingSchoolsCheck` | The founding schools (EDU2, 2026-11-30): a founded city holds school places at every level its year had, and a few of a research faculty. |
+| 42 | 397 | **type** `public class FoundingSchoolsCheck` | The founding schools (EDU2, 2026-11-30): a founded city holds school places at every level its year had, and a few of a research faculty. |
 | 54 | 1 | `static void check(String label, boolean ok)` |  |
 | 56 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 61 | 5 | `static void quietly(Runnable work)` |  |
@@ -83,52 +85,52 @@
 | 157 | 7 | `static int schoolsStanding(Game g)` |  |
 | 165 | 6 | `static Map<Field, Integer> postsWithRoom(Game g)` |  |
 
-### 1 (lines 172-217)
+### 1 (lines 172-219)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 174 | 43 | `static void eachPreset()` |  |
+| 174 | 45 | `static void eachPreset()` |  |
 
-### 2 (lines 218-236)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 220 | 16 | `static void eachEndowment()` |  |
-
-### 3 (lines 237-257)
+### 2 (lines 220-238)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 239 | 18 | `static void aSchoolAdds()` |  |
+| 222 | 16 | `static void eachEndowment()` |  |
 
-### 4 (lines 258-316)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 261 | 5 | **type** `static class Taught` | What a village's schools did over its months. |
-| 267 | 26 | `static Taught taught(String label, boolean the1900Way, boolean schools)` |  |
-| 294 | 22 | `static void theyTeach()` |  |
-
-### 5 (lines 317-355)
+### 3 (lines 239-259)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 319 | 3 | `static void grants(Game g)` |  |
-| 323 | 32 | `static void theyResearch()` |  |
+| 241 | 18 | `static void aSchoolAdds()` |  |
 
-### 6 (lines 356-415)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 358 | 5 | `static Game loaded(Game g)` |  |
-| 364 | 3 | `static void save(Game g)` |  |
-| 368 | 8 | `static List<String> months(Game g, int n)` |  |
-| 377 | 33 | `static void saved() throws Exception` |  |
-| 411 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
-
-### 7 (lines 416-435)
+### 4 (lines 260-319)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 418 | 17 | `static void listed()` |  |
+| 263 | 5 | **type** `static class Taught` | What a village's schools did over its months. |
+| 269 | 27 | `static Taught taught(String label, boolean the1900Way, boolean schools)` |  |
+| 297 | 22 | `static void theyTeach()` |  |
+
+### 5 (lines 320-358)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 322 | 3 | `static void grants(Game g)` |  |
+| 326 | 32 | `static void theyResearch()` |  |
+
+### 6 (lines 359-418)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 361 | 5 | `static Game loaded(Game g)` |  |
+| 367 | 3 | `static void save(Game g)` |  |
+| 371 | 8 | `static List<String> months(Game g, int n)` |  |
+| 380 | 33 | `static void saved() throws Exception` |  |
+| 414 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
+
+### 7 (lines 419-438)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 421 | 17 | `static void listed()` |  |
 

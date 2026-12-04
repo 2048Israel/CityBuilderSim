@@ -842,6 +842,7 @@ public class HouseholdAccounts {
             for (int r = 0; r < ROWS; r++) rowHomeFuel[r] = homeFuel * rowDoors[r] / doors;
         }
 
+        strayWages();
         /*
          * Contributions follow WAGES, not people - it is a slice off a payslip,
          * so a tier that earns nothing contributes nothing. The pension goes
@@ -863,6 +864,34 @@ public class HouseholdAccounts {
         rowPensions[RETIRED] = pensions;
         rowBenefits[UNEMPLOYED] = eiBenefits;
         rowBenefits[STUDENTS] = studentGrants;
+    }
+
+    /**
+     * WAGES GO TO A ROW THE CENSUS COUNTS (TG2, EDU3, 2026-12-02; REV-EDU3). A tier's wages are struck on the live fill and its row's households
+     * on the census before it, and graduates re-clear the labour market after the census, so a post can be filled in a tier the census left
+     * with no household: its wages were handed to a row with no cell to take them, and HouseholdBalance booked them as UnsettledIncome
+     * (LongPlaytest's 1900 city on EDU3's course, m414: one UNIV_SCIENCE post, the PROFESSIONAL row's 0.35). The worker is a household the
+     * census counted in another row, so the tier's wages and their tax go to the tiers that hold households, by their people, as tuition
+     * goes by headcount with no student row; the payslip's slices (contributions and premiums) follow the wages after this. Nothing moves
+     * while every tier paid holds a household, so a month without the lag is the arithmetic it always was, to the bit.
+     */
+    private void strayWages() {
+        int tiers = Math.min(PayTier.values().length, ROWS);
+        double wages = 0, tax = 0, people = 0;
+        for (int r = 0; r < tiers; r++) {
+            if (rowHouseholds[r] > 0) people += rowPeople[r];
+            else { wages += rowWages[r]; tax += rowTax[r]; }
+        }
+        if ((wages == 0 && tax == 0) || !(people > 0)) return;
+        for (int r = 0; r < tiers; r++) {
+            if (rowHouseholds[r] > 0) {
+                rowWages[r] += wages * rowPeople[r] / people;
+                rowTax[r] += tax * rowPeople[r] / people;
+            } else {
+                rowWages[r] = 0;
+                rowTax[r] = 0;
+            }
+        }
     }
 
     /* =====================================================================
