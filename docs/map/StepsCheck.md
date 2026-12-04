@@ -1,6 +1,6 @@
-# StepsCheck.java - 380 lines · 11 methods · 0 constants · harnesses
+# StepsCheck.java - 382 lines · 11 methods · 0 constants · harnesses
 
-`ham/citybuildersim/StepsCheck.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/StepsCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > Magnitude controls follow the figure and bond lots follow the month's money.
 > 
@@ -32,7 +32,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 31 | 350 | **type** `public final class StepsCheck` | Magnitude controls follow the figure and bond lots follow the month's money. |
+| 31 | 352 | **type** `public final class StepsCheck` | Magnitude controls follow the figure and bond lots follow the month's money. |
 | 35 | 4 | `static void check(String label, boolean ok)` |  |
 | 40 | 4 | `static void close(String label, double actual, double expected)` |  |
 | 45 | 3 | `static void steps(String label, double value, double least, double...expected)` |  |
@@ -43,5 +43,5 @@
 | 75 | 4 | `static boolean goes(Game g, BuildTiles.Tile t)` | Whether a run of five of a kind is placed at once: its ground, its licences and the cash are there. |
 | 81 | 134 | `static void hiddenOrders(Game game) throws Exception` | Section 5: Build's page in the panel, its families folded and its filters pressed as a player presses them. |
 | 216 | 6 | `static<T> T quiet(java.util.concurrent.Callable<T> call) throws Exception` |  |
-| 223 | 157 | `public static void main(String[] args) throws Exception` |  |
+| 223 | 159 | `public static void main(String[] args) throws Exception` |  |
 

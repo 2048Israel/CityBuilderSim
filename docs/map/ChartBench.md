@@ -1,6 +1,6 @@
 # ChartBench.java - 623 lines · 45 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/ChartBench.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/ChartBench.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > The time chart as ChartCheck and HistoryCheck drive it (UX23-C): a TimeChart made and handed its
 > lines on the FX thread, then done to as the player does - a window typed or dragged as a span on

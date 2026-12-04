@@ -1,6 +1,6 @@
 # GameVersion.java - 8,534 lines · 6 methods · 4 constants · model
 
-`ham/citybuildersim/GameVersion.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GameVersion.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > What build this is, and what shape its saves are.
 > 

@@ -1,6 +1,6 @@
 # TradeRiver.java - 104 lines · 5 methods · 4 constants · model
 
-`ham/citybuildersim/TradeRiver.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/TradeRiver.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > Trade's river as a Sankey (UX24, docs/queue/UX24.md 3): the month across the city's edge in three
 > stages, what came in, THE MONTH, what went out, every band a figure ForeignAccounts keeps.
@@ -24,7 +24,7 @@
 
 **Uses:** [Sankey](Sankey.md) (18), [Sectors](Sectors.md) (4), [ForeignAccounts](ForeignAccounts.md) (1), [Formats](Formats.md) (1)
 
-**Used by (3):** [MoneyBench](MoneyBench.md), [SankeyCheck](SankeyCheck.md), [TradeScreen](TradeScreen.md)
+**Used by (4):** [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [SankeyCheck](SankeyCheck.md), [TradeScreen](TradeScreen.md)
 
 ## Constants
 

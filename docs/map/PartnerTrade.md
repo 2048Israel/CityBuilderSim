@@ -1,6 +1,6 @@
 # PartnerTrade.java - 621 lines · 44 methods · 2 constants · model
 
-`ham/citybuildersim/PartnerTrade.java` - generated 2026-12-03 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PartnerTrade.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
 > The city's trade by partner: what it sold to each nation and bought of each this month and so far this year, by good, and every finished year's
 > table (batch WN3; docs/studies/spec-nations.md 6 and 8).
@@ -42,7 +42,7 @@
 
 **Uses:** [Good](Good.md) (18), [TradeLanes](TradeLanes.md) (4), [Ports](Ports.md) (4), [PriceLevel](PriceLevel.md) (1), [WorldMarket](WorldMarket.md) (1), [Nations](Nations.md) (1)
 
-**Used by (22):** [CallPartners](CallPartners.md), [DataSave](DataSave.md), [DenominationCheck](DenominationCheck.md), [Game](Game.md), [HistorySave](HistorySave.md), [InvestCheck](InvestCheck.md), [LongPlaytest](LongPlaytest.md), [MapView](MapView.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PartnerCallsCheck](PartnerCallsCheck.md), [PartnersCheck](PartnersCheck.md), [PartnersPage](PartnersPage.md), [PartnersView](PartnersView.md), [ReadPathCheck](ReadPathCheck.md), [RealDollarCheck](RealDollarCheck.md), [ReplayCheck](ReplayCheck.md), [SankeyCheck](SankeyCheck.md), [SaveFileCheck](SaveFileCheck.md), [TradeFlow](TradeFlow.md), [TradeFoot](TradeFoot.md), [VaultMoneysCheck](VaultMoneysCheck.md), [WorldMoneysCheck](WorldMoneysCheck.md)
+**Used by (23):** [CallPartners](CallPartners.md), [DataSave](DataSave.md), [DenominationCheck](DenominationCheck.md), [Game](Game.md), [HistorySave](HistorySave.md), [InvestCheck](InvestCheck.md), [LongPlaytest](LongPlaytest.md), [MapView](MapView.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PartnerCallsCheck](PartnerCallsCheck.md), [PartnersCheck](PartnersCheck.md), [PartnersPage](PartnersPage.md), [PartnersView](PartnersView.md), [ReadPathCheck](ReadPathCheck.md), [RealDollarCheck](RealDollarCheck.md), [ReplayCheck](ReplayCheck.md), [SankeyCheck](SankeyCheck.md), [SaveFileCheck](SaveFileCheck.md), [TradeFlow](TradeFlow.md), [TradeFoot](TradeFoot.md), [TradeScreen](TradeScreen.md), [VaultMoneysCheck](VaultMoneysCheck.md), [WorldMoneysCheck](WorldMoneysCheck.md)
 
 ## Sections
 
