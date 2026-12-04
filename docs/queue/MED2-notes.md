@@ -502,6 +502,93 @@ The manual is not this batch's. For whoever writes its health page next:
     0.9.271 (the HCT1 and UX27 gates) and on MED2's merge, so the rows match
     nothing. `tools/known-reds.sh MED2` prints them vetoed.
 
+**The dry run on 0.9.271 (2026-12-04): its NEW reds, each traced.** The
+ALL dry run (box, `cbs-gate-MED2-992oclU3`) had 31 NEW lines in eight
+harnesses. Every one reproduced on the laptop. Two are rows, five are
+fixtures mended by causing their condition, and one is a strike moved.
+
+1. **`EssentialWorksCheck`, "the automatic path records the exact whole-plan
+   valuation displayed by the card".** Not MED2's code: main's PW9-G wires
+   law (`AutoBuilder`, THE WIRES WITH THE POWER) stepped 3 Distribution
+   Substations ahead of the plant, the wires being short at its date, so the
+   record ($258M to $259M, opening 600.3) parted from the card ($255M,
+   546.4). `serveGrid()` stood the wires for the grid at `LIFE_MONTHS`
+   (growth 1.088: 557,066 kW of 600,000); the card's date is 555 (1.204:
+   613,777 kW), past them on MED2's growing town. The fixture stands the
+   wires for the card's own date and reads the card again. **For main:**
+   where the wires bind, the card does not show the wires the pass orders
+   with its plant; the law holds where the wires stand.
+2. **`EssentialWorksCheck`, "pending capacity covers the shortage before its
+   quoted deadline (ORDERED, 54 Small Steam Station)".** Not a late plant.
+   At the town's month 40 on MED2's path, Streets were 19% served and the
+   Power grid 6%, both ranked ahead of power. The pass ordered 10 Gravel
+   Roads and 59 Substations first; their work moved the diesels' first
+   opening from 3 months to 12, and the planner, reading them late, ordered
+   the steam stations. Main's pass at that month ordered the oil plant alone.
+   The fixture now stands the other essentials served before the draw is
+   raised (`serveOtherEssentials()` updates the services, which reads the
+   draw afresh: called after it, power was no longer short). The streets
+   stand as Paved Roads, whose repairs are flat; as Gravel Roads, the
+   helper's first pick, their repairs rose with the traffic to 1,719 points
+   against 1,277 at the last pass. Then the wires for the raised draw, and
+   depots for the repairs of what was stood. The pass holds (AHEAD), the oil
+   plant is ordered first, and FC2's site output at the last pass is 284.
+   The line counts the depots standing, not `PENDING_DEPOTS`.
+3. **`WaterStaffCheck` section 8.** Each highway ordered opens behind the
+   one before, so the next pass reads the forecast at a later date. On
+   MED2's town the first funded pass ordered 4 Elevated Highways (the card
+   read 3 at 747 months), the second 1 more (the card's date 2,056 months),
+   and the third none; main's first pass ordered all it would. The fixture
+   plays funded passes until one orders nothing (`MIXED_SITE_PASSES`), then
+   the broke pass.
+4. **`SaveFileCheck`, FRW1.** On MED2's month 23 the rent halves subtracted
+   exactly, where main's month 23 and MED2's own 21 each carried an ulp. The
+   village now plays a month at a time until one carries the dust
+   (`FRW1_DUST_MONTHS`).
+5. **`HomeMarketCheck` sections 28 and 29.** On MED2's path the owner
+   village let every class to within a fraction of a home: Real Estate's
+   vacancies were 0.17 in the freehold class at month 25, and 0.29, 0.25
+   and 0.43 in the common ones at month 31. Section 28's pick found no
+   vacant home and the harness stopped on its null, so sections 29 on never
+   ran on MED2. Section 29's `costCity` wants three vacant homes in each of
+   two classes and found none either. The two sections' village stands one
+   more block of Low-Rise Apartments at its founding (`VACANT_BLOCKS`):
+   28.6 freehold vacant at month 25, 17.1 common at month 31; 1,599 checks
+   green.
+
+   A block stood just before the save (the first try) made the reloaded
+   city part from the live one in the second month, by 1e-17 in a common
+   account's cash. That is an instant build no player can make; it was not
+   chased.
+6. **`KeptCheck`, "the capital minimum eased to its floor ... the bank's room
+   covers the sales".** At the box's m6133 the bank's equity (1.19e18) was
+   2.4% of its weighted book (4.93e19), under even the floor, so the floor
+   left it no auction room (the laptop: m6132, 1.39e18 against 4.86e19). The
+   bank had a preferred offer waiting, which a city with no player never
+   answers. Where the floor leaves no room, the fixture now buys the
+   preferred on offer, with cash for its size.
+7. **`ScaleCheck` section 10, the TRACK laws** (savings 3.18e-2 against
+   `TRACK_SAVINGS` 0.016 at month 6, prices 5.6e-3 against 0.004). Traced
+   to the copies' first month. The single elders of the lowest pay
+   (`ELDER_ALONE:UNSKILLED`, 1,233 households) took 230 H55 homes and 988
+   T100 in the copy, and 1,213 and 5 in its K-times copy. That happened
+   inside `HousingChoice.clear` (their budget per household 0.7% apart, the
+   counts 8e-6). The emergency steps then placed the out of work off EI
+   after them: after lodging and overcrowding, T100 7,283 and D90 3,308
+   against 5,433 and 5,158. This is EDU2's whole-cell flip (HTI1), which
+   parts the copies at four of twelve strikes on main.
+
+   MED2's part is a factor on each band's death rates, with no whole unit
+   in it, which moves the 1900 town's path. Of thirteen strikes from 96 to
+   150, MED2's copies part at 114, 136, 138, 142 and 144, and not at the
+   other eight. The strike is 102, which tracks the closest: people to
+   2.3e-5 and prices to 1.3e-5 (main's 138: 4.4e-5 and 2.0e-5).
+8. **Rows**, in the ship file's `## known-reds`:
+   - `CausesOfDeathCheck` "1981: babies die within 800%", under LTC1. The
+     control was over the bound before MED2 (+854% on 0.9.267).
+   - `DenominationCheck` "a decade on, the shops' till is the same", under
+     HCT2. The decade's drift, like its seven rows.
+
 ## 8. What is left
 
 - **CFW1, queued (REV-MED2's model gap, Jerus's call on decision 1):** a
