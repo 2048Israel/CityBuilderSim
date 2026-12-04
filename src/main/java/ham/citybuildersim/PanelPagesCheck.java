@@ -472,8 +472,11 @@ public class PanelPagesCheck {
         List<String> words = b.words();
         check("overview: the head's OFF SICK is the sick rate (Health.getSickRate())", String.format("%.1f%%", g.getHealth().getSickRate() * 100).equals(after(words, "OFF SICK")), String.valueOf(after(words, "OFF SICK")));
         check("overview: the head's BURIAL GROUND is the ground in months (Healthcare.monthsOfPlotsLeft(), " + groundFigure() + ")", groundFigure().equals(after(words, "BURIAL GROUND")), String.valueOf(after(words, "BURIAL GROUND")));
-        check("overview: the head's THE BILL is the net the books say, in the sign they say it (Healthcare.getNetCost(), " + dollars(-hc.getNetCost()) + ")",
-                dollars(-hc.getNetCost()).equals(after(words, "THE BILL")), String.valueOf(after(words, "THE BILL")));
+        check("overview: the head's THE BILL is what health costs the city as spending (Healthcare.getGrossCost(), " + dollars(-hc.getGrossCost()) + "), as Education's and Safety's",
+                dollars(-hc.getGrossCost()).equals(after(words, "THE BILL")), String.valueOf(after(words, "THE BILL")));
+        String healthNet = Money.toDollars(Math.abs(hc.getNetCost())) >= 1 ? netWord(hc.getNetCost()) + " " + dollars(Math.abs(hc.getNetCost())) + " a month" : "net nothing a month";
+        check("overview: ...and under it the net by its sign (Healthcare.getNetCost(), \"" + healthNet + "\")",
+                words.indexOf("THE BILL") >= 0 && healthNet.equals(words.get(words.indexOf("THE BILL") + 2)), words.indexOf("THE BILL") < 0 ? "no THE BILL" : String.valueOf(words.get(words.indexOf("THE BILL") + 2)));
         check("overview: the head's BACK IN FEES is the share of the cost fees cover (Healthcare.getCostRecovery(), " + PanelBench.pct(hc.getCostRecovery()) + ") and its note the fees (Healthcare.getFees(), " + dollars(hc.getFees()) + ")",
                 PanelBench.pct(hc.getCostRecovery()).equals(after(words, "BACK IN FEES")) && words.indexOf("BACK IN FEES") >= 0 && dollars(hc.getFees()).equals(words.get(words.indexOf("BACK IN FEES") + 2)), String.valueOf(after(words, "BACK IN FEES")));
         for (CareType care : new CareType[] {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
@@ -2102,7 +2105,7 @@ public class PanelPagesCheck {
                 boolean lands = door(form, wide, door, () -> {
                     try {
                         return switch (a.door()) {
-                            case "schools" -> "Education".equals(b.servicesAt()[1]) && PanelBench.overviewPage().equals(b.servicesAt()[2]);
+                            case "schools" -> "Education".equals(b.servicesAt()[1]) && EDUCATION_PAGES[1][1].equals(b.servicesAt()[2]);
                             case "death" -> "Health".equals(b.servicesAt()[1]) && "Death care".equals(b.servicesAt()[2]);
                             case "health" -> "Health".equals(b.servicesAt()[1]) && PanelBench.overviewPage().equals(b.servicesAt()[2]);
                             default -> a.door().startsWith("who:") ? b.openKey().startsWith("OUT:") : !before.equals(b.frame.screen());

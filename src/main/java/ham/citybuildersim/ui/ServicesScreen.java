@@ -953,7 +953,7 @@ final class ServicesScreen {
                     groundFull() ? groundFullTone() : tone(plots), "Death care", () -> open("Health", "Death care"), null, null));
         }
 
-        out.add(new Kpi("THE BILL", tightMoney(toDollars(-service.getNetCost())) + "/mo",
+        out.add(new Kpi(service.getNetCost() > 0 ? "NET COST" : "NET SURPLUS", tightMoney(toDollars(-service.getNetCost())) + "/mo",
                 tightMoney(toDollars(service.getFees())) + " back in fees", Palette.TEXT_HEAD,
                 "Health's overview, the bill", () -> open("Health", OVERVIEW), "healthBill", Money::money));
         return out;
@@ -1861,7 +1861,8 @@ final class ServicesScreen {
         } else {
             beside.add(new Companion("Burial ground", groundWords(), groundFull() ? groundFullTone() : Palette.TEXT_HEAD, groundFull() ? "" : groundNote()));
         }
-        beside.add(new Companion("The bill", tightMoney(toDollars(-service.getNetCost())), "a month"));
+        // UX20 P1: the bill is the gross (Healthcare.getGrossCost(), as Crime's head says it) and its note the net worded by its sign, as Education's money line.
+        beside.add(new Companion("The bill", tightMoney(toDollars(-service.getGrossCost())), Palette.MONEY_OUT, netPhrase(service.getNetCost())));
         beside.add(new Companion("Back in fees", pct(service.getCostRecovery()), tightMoney(toDollars(service.getFees()))));
         return healthHead(Icons.HEALTH, "Off sick", String.format("%.1f%%", sick * 100), tone, "of the workforce", says, beside);
     }
@@ -2000,7 +2001,7 @@ final class ServicesScreen {
             }
             boolean living = top == CareType.GENERAL || top == CareType.CHILDCARE || top == CareType.SENIOR;
             words = tightMoney(toDollars(service.getPayroll())) + " wages, " + tightMoney(toDollars(service.getUpkeep())) + " buildings, "
-                    + tightMoney(toDollars(service.getFees())) + " back in fees (" + pct(service.getCostRecovery()) + ")."
+                    + tightMoney(toDollars(service.getFees())) + " back in fees (" + pct(service.getCostRecovery()) + "): " + netPhrase(service.getNetCost()) + "."
                     + (top == null ? "" : " " + top.getLabel() + " takes " + tightMoney(toDollars(most)) + " of it"
                             + (living ? ", at " + careMet(top, all).figure() + " served" : "") + ".");
         }
@@ -2013,7 +2014,7 @@ final class ServicesScreen {
                 Pieces.doorPill("The books, wide", Icons.EXPAND, Palette.ACCENT, this::openHealthBooks));
         line.setAlignment(Pos.CENTER_LEFT);
         return Kept.column(6, PanelPieces.groupHead(Icons.BANKNOTE, Palette.MONEY_OUT, "The bill",
-                tightMoney(toDollars(-service.getNetCost())) + " a month", null), card(line));
+                tightMoney(toDollars(-service.getGrossCost())) + " a month", null), card(line));
     }
 
     /* ------------------------------ general care ------------------------------ */
@@ -4169,7 +4170,7 @@ final class ServicesScreen {
                 "fees back",
                 List.of(new Slice("treatment fees", service.getTreatmentFees(), Palette.PEOPLE),
                         new Slice("funeral fees", service.getFuneralFees(), Palette.PEOPLE_LIGHT)),
-                bottomLine(tightMoney(toDollars(-service.getNetCost())), "net cost to the city a month",
+                bottomLine(tightMoney(toDollars(-service.getNetCost())), service.getNetCost() > 0 ? "net cost to the city a month" : "net surplus to the city a month",
                         pct(service.getCostRecovery()) + " comes back in fees", Palette.TEXT_HEAD))));
         page.getChildren().add(Kept.scope("priced out", () -> infoLine(service.getPricedOutTotal() >= PRICED_OUT_SHOWN
                         ? people(service.getPricedOutTotal()) + " priced out of care this month"
@@ -4259,7 +4260,7 @@ final class ServicesScreen {
         column.getChildren().add(bookRow("Buildings", -service.getUpkeep(), null));
         column.getChildren().add(sTotal("Gross cost", tightMoney(toDollars(-service.getGrossCost())), null));
         column.getChildren().add(bookRow("Fees back", service.getFees(), null));
-        column.getChildren().add(sTotal("Net cost to the city", tightMoney(toDollars(-service.getNetCost())), null));
+        column.getChildren().add(sTotal(service.getNetCost() > 0 ? "Net cost to the city" : "Net surplus to the city", tightMoney(toDollars(-service.getNetCost())), null));
         column.getChildren().add(sNote(String.format(
                 "Fees cover %.0f%% of it. A hospital is not trying to make money — what "
                 + "the rest buys is on the four pages behind this one, in deaths avoided "

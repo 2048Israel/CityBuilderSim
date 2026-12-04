@@ -5614,7 +5614,12 @@ final class PeopleScreen {
      */
     private Label note(String text) {
         return Kept.scope("note", () -> {
-            if (!narrow()) return statementNote(text);
+            if (!narrow()) {
+                // UX20 P1: Wide's note keeps Statement's width but is label size (10 px, the books' floor outside the flow), not Statement's 9 px caption.
+                Label wide = statementNote(text);
+                wide.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED) + " -fx-padding: 0 0 6 14;");
+                return wide;
+            }
             // In the panel (UX9) the note is body size and wraps at the books' width: Statement's is a caption, and 3 lines of one is a paragraph.
             Label l = Kept.label(text);
             l.setWrapText(true);
