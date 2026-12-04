@@ -1734,7 +1734,7 @@ public class NewGameCheck {
                 "HistoryScreen.historyLog", "HistoryScreen.historySeeded", "InfrastructureScreen.freightDivision", "LandScreen.detailsOpen", "HouseholdDebtPanel.adult",
                 "HouseholdDebtPanel.annual", "HouseholdDebtPanel.stage", "HouseholdDebtPanel.tier", "PeopleScreen.householdPerFamily", "PeopleScreen.yearView",
                 "PolicyScreen.schoolingStage", "RankingsScreen.aroundYou", "RankingsScreen.atAge", "RankingsScreen.browseAll", "RankingsScreen.drawer",
-                "RankingsScreen.filter", "RankingsScreen.measure", "SectorScreen.freightDivision", "SectorScreen.sectorsExpanded", "SectorScreen.showChange",
+                "RankingsScreen.filter", "RankingsScreen.measure", "SectorScreen.freightDivision", "SectorScreen.showChange",
                 "SectorScreen.showShare", "SectorScreen.statementView", "TradeScreen.byBusiness", "PartnersPage.good", "PartnersPage.span", "TradeScreen.showRiver");
         windows("the window itself: its speed, its boxes, its frame and the pointer", "UserInterface.speedIndex", "UserInterface.inboxOpen", "UserInterface.chartFullOwner",
                 "UserInterface.chartFullTop", "UserInterface.cinematic", "UserInterface.cinematicKeepsChrome", "UserInterface.cityOpen", "UserInterface.clockHeld", "UserInterface.correcting",

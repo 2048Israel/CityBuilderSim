@@ -89,7 +89,7 @@ public final class SectorsView {
         boolean compared = books.hasComparatives();
         String moved = !compared ? "after tax"
                 : Math.abs(toDollars(move)) < .5 ? "no change on last month"
-                : (move > 0 ? "+" : "−") + m(Math.abs(move)) + " on last month";
+                : (move > 0 ? "+" : "â") + m(Math.abs(move)) + " on last month";
         String moveTone = !compared || Math.abs(toDollars(move)) < .5 ? TONE_MUTED : move > 0 ? TONE_GOOD : TONE_BAD;
         String keptInfo = compared ? String.format("Last month %s. Business tax is charged on each company's own profit and "
                 + "never refunded on a loss, so a city where half the sectors lose money still collects "
@@ -122,9 +122,9 @@ public final class SectorsView {
         StringBuilder throttles = new StringBuilder();
         for (int k = 1; k < thin.length; k++) {
             if (!(thin[k] < GATE_SAID)) continue;
-            if (throttles.length() > 0) throttles.append(" · ");
+            if (throttles.length() > 0) throttles.append(" Â· ");
             String a = pct(thin[k]), b = pct(thick[k]);
-            throttles.append(SectorFlow.THROTTLES[k]).append(' ').append(a.equals(b) ? a : a.replace("%", "") + "–" + b);
+            throttles.append(SectorFlow.THROTTLES[k]).append(' ').append(a.equals(b) ? a : a.replace("%", "") + "â" + b);
         }
         // D13: the door goes to the Build category that relieves the thinnest of power, the road and health.
         String go = null;
@@ -134,8 +134,8 @@ public final class SectorsView {
             double r = thin[Integer.parseInt(d[0])];
             if (Double.isFinite(r) && r < least && r < GATE_SAID) { least = r; go = d[1]; }
         }
-        String range = Double.isNaN(lo) ? "—" : pct(lo).equals(pct(hi)) ? pct(lo)
-                : pct(lo).replace("%", "") + "–" + pct(hi);
+        String range = Double.isNaN(lo) ? "â" : pct(lo).equals(pct(hi)) ? pct(lo)
+                : pct(lo).replace("%", "") + "â" + pct(hi);
         String says = Double.isNaN(lo) ? "no plant standing" : throttles.length() == 0 ? "nothing in the city cuts it" : throttles.toString();
         return new Figures(total, before, compared, moved, moveTone, keptInfo, losing, named,
                 losing.isEmpty() ? null : "Losing money this month, after tax:\n" + all, workers, posts, range, says, go);
@@ -160,7 +160,22 @@ public final class SectorsView {
      */
     public record Row(Sector sector, String family, String group, double runsAt, double let, int gate, double gateRatio,
                       double workers, long standing, long onSite, double kept, double keptBefore, boolean compared,
-                      double share, String news) { }
+                      double share, String news) {
+        /** What it kept against last month's, in thousands; 0 before a month to compare. */
+        public double move() { return compared ? kept - keptBefore : 0; }
+
+        /** The move as the row says it: "+$1.8k", "−$630", "no change"; nothing before a month to compare. */
+        public String moved() {
+            double move = move();
+            return !compared ? "" : Math.abs(toDollars(move)) < .5 ? "no change" : (move > 0 ? "+" : "−") + m(Math.abs(move));
+        }
+
+        /** ...its tone, by Palette field name: no move is no news ("+$0" read green, 0.7.21). */
+        public String moveTone() {
+            double move = move();
+            return !compared || Math.abs(toDollars(move)) < .5 ? TONE_MUTED : move < 0 ? TONE_BAD : TONE_GOOD;
+        }
+    }
 
     /** The sectors in Build's market order: by the group their own buildings are under (BuildCard.groupRank()), then as Sectors lists them. */
     public static List<Sector> marketOrder(Game game) {

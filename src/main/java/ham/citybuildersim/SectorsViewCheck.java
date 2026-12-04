@@ -143,6 +143,18 @@ public class SectorsViewCheck {
             }
             check(c.name() + ": each row's runsAt, let, gate, workers, standing, on site, kept, kept before, compared, family, group and news are the getters'",
                     off == 0, off == 0 ? "" : off + " off: " + said);
+            int moves = 0, offMove = 0;
+            for (SectorsView.Row r : rows) {
+                double move = books.get(r.sector()).netIncome() - books.previous(r.sector()).netIncome();
+                boolean still = Math.abs(move * 1000) < .5;
+                boolean ok = !r.compared() ? r.moved().isEmpty() && SectorsView.TONE_MUTED.equals(r.moveTone())
+                        : same(r.move(), move) && (still ? r.moved().equals("no change") && SectorsView.TONE_MUTED.equals(r.moveTone())
+                        : r.moved().startsWith(move > 0 ? "+" : "−") && (move > 0 ? SectorsView.TONE_GOOD : SectorsView.TONE_BAD).equals(r.moveTone()));
+                if (!ok) offMove++;
+                if (r.compared() && !still) moves++;
+            }
+            check(c.name() + ": each row's move on last month is its books' two months apart, its sign and tone the move's, no change and muted under half a dollar (" + moves + " moved)",
+                    offMove == 0, offMove + " off");
             check(c.name() + ": the fixture has sectors with a plant standing and sectors without (" + rows.size() + " rows)", someStanding && someNot, "");
             int gates = 0;
             for (SectorsView.Row r : rows) if (r.gate() >= 0) gates++;

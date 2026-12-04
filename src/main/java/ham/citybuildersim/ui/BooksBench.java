@@ -80,9 +80,9 @@ public final class BooksBench {
         });
     }
 
-    /** The Sectors list's "with nothing built" line opened or folded. */
-    public void sectorsMore(boolean more) throws Exception {
-        act(() -> { ui.sectorScreen.sectorsExpanded = more; ui.redraw(); });
+    /** The Sectors list sorted so: what a click on one of its three sort chips does. */
+    public void sectorsOrder(ham.citybuildersim.SectorsView.Order order) throws Exception {
+        act(() -> { ui.sectorScreen.listOrder = order; ui.redraw(); });
     }
 
     /** Freight's Operations page on one of its divisions, by the words on its chip. */
@@ -367,20 +367,32 @@ public final class BooksBench {
         return out;
     }
 
-    /** The businesses with a row of their own (losing first), and those folded: their keys. */
-    public List<List<String>> ranked() {
-        SectorPanel.Ranked r = SectorPanel.Ranked.of(g.getSectorBooks(), ui.sectorScreen.marketOrder());
-        List<List<String>> out = new ArrayList<>();
-        for (List<ham.citybuildersim.Sector> l : List.of(r.losing(), r.rest(), r.nothing())) {
-            List<String> keys = new ArrayList<>();
-            for (ham.citybuildersim.Sector s : l) keys.add(s.key());
-            out.add(keys);
-        }
-        return out;
+    /** The ids (starting so) of the nodes shown under the one with an id, in the order drawn: the icons in a fold, say. */
+    public List<String> idsIn(String id, String prefix) throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            Node at = find(sheet(), id);
+            if (at != null) every(at, n -> { if (n.getId() != null && n.getId().startsWith(prefix)) out.add(n.getId()); });
+            return out;
+        });
     }
 
-    /** What the list's fold line says of so many. */
-    public static String nothingWords(int count, double kept) { return SectorPanel.nothingWords(count, kept); }
+
+    /** The tab of Sectors on show, as the chips leave it: "The list" or "The chain". */
+    public String sectorsTab() throws Exception { return FollowBench.fx(() -> ui.sectorScreen.topPage); }
+
+    /** Sectors' three tabs and the list's three sorts, as their chips say them. */
+    public static List<String> sectorTabs() { return List.of(SectorScreen.TOP_PAGES); }
+
+    public static List<String> sectorSorts() { return List.of(SectorScreen.ORDER_WORDS); }
+
+    /** The business whose books are open (its key), or null on the list. */
+    public String sectorOpen() throws Exception {
+        return FollowBench.fx(() -> ui.sectorScreen.openSector == null ? null : ui.sectorScreen.openSector.key());
+    }
+
+    /** The page Infrastructure is on: where the Freight row's door goes. */
+    public String infrastructurePage() throws Exception { return FollowBench.fx(() -> ui.infrastructureScreen.infraPage); }
 
     /** How many pills on the page hold a dash and nothing else. */
     public int emptyPills() throws Exception {

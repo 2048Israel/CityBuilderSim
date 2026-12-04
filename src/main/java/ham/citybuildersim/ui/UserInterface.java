@@ -5874,7 +5874,9 @@ public class UserInterface extends Application {
             // came back to Residential every time. The rail still lands at the top.
             case "build":      break;
             case "sector":     sectorScreen.openSector  = null;
-                               sectorScreen.sectorPage  = SectorScreen.SECTOR_HOME;    break;
+                               sectorScreen.sectorPage  = SectorScreen.SECTOR_HOME;
+                               sectorScreen.topPage     = SectorScreen.TOP_PAGES[1];  // the rail lands on The list, the chain behind its tab (UX21)
+                               break;
             case "finances":   financesScreen.financeArea = null;
                                financesScreen.financePage = FinancesScreen.FINANCE_HOME;   break;
             case "bank":       bankScreen.bankArea    = null;

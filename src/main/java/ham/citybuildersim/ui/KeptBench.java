@@ -3304,7 +3304,7 @@ public final class KeptBench {
                 case "buildCategory" -> n.getProperties().containsKey(BuildPanel.CATEGORY);
                 case "buildFamily" -> n.getProperties().containsKey(BuildPanel.FAMILY);
                 case "sectorCard" -> n instanceof VBox && n.getOnMouseClicked() != null
-                        && style.contains("-fx-padding: 12; -fx-cursor: hand; -fx-background-color: " + Palette.RAISED);
+                        && n.getId() != null && n.getId().startsWith("sectors.row.");
                 // KP5: the Bank's door cards (BankScreen.doorCard), a rung's name on the rate ladder (a door with " ›", in a row of the ladder),
                 // Finances' area cards and the hub's rows of the book, and since UX11 a row of a wide table that opens (the bond market's issues, the fund's holdings).
                 case "bankCard" -> n instanceof VBox && n.getOnMouseClicked() != null
@@ -4321,7 +4321,8 @@ public final class KeptBench {
         SectorScreen s = ui.sectorScreen;
         return new Page(name, "showSectorMenu", () -> s.pool, pool -> timed(pool, s::drawPage), () -> {
             s.forget();
-            s.sectorsExpanded = false;
+            s.listOrder = ham.citybuildersim.SectorsView.Order.FAMILY;
+            s.topPage = SectorScreen.TOP_PAGES[1];
             s.detailsOpen.clear();
             for (ham.citybuildersim.Sector each : ui.game.getSectors().all()) s.linesOpen(each).clear();
             s.showChange = true;
@@ -4351,15 +4352,14 @@ public final class KeptBench {
         s.statementView = statement;
     }
 
-    /** The list's cards open to their second row (Show more) or folded to the first (Show less). */
+    /** The list sorted by what the businesses kept (the old Show more: UX21 took the card's second row away) or by family (Show less). */
     public void sectorsMore(boolean more) {
-        ui.sectorScreen.sectorsExpanded = more;
+        ui.sectorScreen.listOrder = more ? ham.citybuildersim.SectorsView.Order.KEPT : ham.citybuildersim.SectorsView.Order.FAMILY;
     }
 
-    /** The panel's list with its line for the businesses with nothing built open or folded (UX10). */
+    /** The list sorted by what the businesses run at (the old open line for the businesses with nothing built: UX21 folds them by why) or by family. */
     public void sectorsNothing(boolean open) {
-        if (open) ui.sectorScreen.detailsOpen.add(SectorPanel.NOTHING);
-        else ui.sectorScreen.detailsOpen.remove(SectorPanel.NOTHING);
+        ui.sectorScreen.listOrder = open ? ham.citybuildersim.SectorsView.Order.RUNS : ham.citybuildersim.SectorsView.Order.FAMILY;
     }
 
     /** Freight's Operations page on one of its divisions, by the words on its chip. */

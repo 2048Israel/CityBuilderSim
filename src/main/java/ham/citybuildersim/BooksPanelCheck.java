@@ -23,8 +23,9 @@ import java.util.regex.Pattern;
  * WHAT THIS HAS TO PROVE, on the playtest's young town in the real window (ui.BooksBench), and from 2 on the same town
  * with a building stocked in every business that had none, fourteen months later:
  *
- *   1. THE LIST: a row a business, those losing money first and the worst of them at the top, in red; the rest in Build's
- *      market order; those with nothing standing on one line that opens; what a plant runs at in the size a player reads;
+ *   1. THE LIST (UX21): three tabs; the gate that holds most of the plants and the investors' shared word each said once and on
+ *      no row; a row a business with something standing or on site, its figures the model's, in the three orders; the rest folded by
+ *      why, each an icon that opens its books; what a plant runs at in the size a player reads;
  *      and KEPT the sum of every business's.
  *   2. THE GOVERNMENT'S HEADLINES ARE THEIR ROWS': Revenue's and Spending's headline, the total under their rows, the
  *      ring's centre and the Overview's bar are getTotalRevenue() and getTotalExpenses() and the rows' sum, and a
@@ -159,10 +160,8 @@ public class BooksPanelCheck {
         if (!runs(1)) return;
         out.println("--- 1, the same town stocked: every business with a building has a row ---");
         b.sectors();
-        rows("stocked");
-        redOf("stocked");
-        check("stocked: the line for those with nothing built is drawn only while there are some",
-                (b.at("sectors.nothing") == null) == b.ranked().get(2).isEmpty(), b.at("sectors.nothing"));
+        list("stocked");
+        orders("stocked");
     }
 
     static NationalAccounts na() { return g.getEconomyManager().getNationalAccounts(); }
@@ -171,46 +170,201 @@ public class BooksPanelCheck {
 
     static void theList() throws Exception {
         if (!runs(1)) return;
-        out.println("--- 1. the list: a row a business, the losing first and in red, nothing built on one line, the reason at reading size ---");
+        out.println("--- 1. the list: three tabs, the gate and the shared word said once, a row a business with something standing, the rest folded by why ---");
         b.sectors();
-        check("the list opens in the panel", b.inPanel() && b.showing().startsWith("showSectorMenu"), b.showing());
-        List<List<String>> ranked = b.ranked();
-        check("fixture: businesses losing money, businesses that are not, and businesses with nothing built",
-                ranked.get(0).size() >= 2 && ranked.get(1).size() >= 2 && ranked.get(2).size() >= 2, ranked.toString());
-        rows("as it stands");
-        redOf("as it stands");
-        List<String> bare = ranked.get(2);
-        String standing = "";
-        for (String k : bare) if (g.getSectors().byKey(k).buildingsStanding() > 0) standing += " " + k;
-        check("no business with a building standing is folded", standing.isEmpty(), standing);
-        check("the businesses with nothing built are one line that counts them, and says what they kept",
-                b.at("sectors.nothing") != null && b.at("sectors.nothing").endsWith(BooksBench.nothingWords(bare.size(), keptBy(bare))), b.at("sectors.nothing"));
-        check("...in no words at nothing", !BooksBench.nothingWords(2, 0).contains("kept"), BooksBench.nothingWords(2, 0));
-        // One of them given the month of a business that kept something: what is folded is in KEPT, so it is said on the line.
-        String earner = ranked.get(1).get(0);
-        for (String k : ranked.get(1)) if (g.getSectorBooks().get(k).netIncome() > g.getSectorBooks().get(earner).netIncome()) earner = k;
-        SectorBooks.SectorMonth lent = g.getSectorBooks().get(earner), was = swap(bare.get(0), lent);
-        b.redraw();
-        check("...and a folded business that kept " + BooksBench.sectorMoney(lent.netIncome()) + " is in the line's figure, as it is in KEPT",
-                lent.netIncome() > 0 && b.at("sectors.nothing").endsWith(BooksBench.nothingWords(bare.size(), keptBy(bare))) && b.at("sectors.nothing").contains(" · kept "),
-                b.at("sectors.nothing"));
-        rows("one of the folded earning");
-        swap(bare.get(0), was);
-        b.redraw();
-        check("...and none of them is a row until it is opened", b.all("sectors.bare.").isEmpty());
-        b.click("sectors.nothing");
-        check("...which a click on it opens, a line each", b.all("sectors.bare.").size() == bare.size(), b.all("sectors.bare.").size() + " lines");
-        check("...and the list with it open still fits", b.faults().isEmpty(), faults());
-        b.click("sectors.nothing");
-        check("...and a click folds it again", b.all("sectors.bare.").isEmpty());
-        check("one business is \"1 sector\"", BooksBench.nothingWords(1, 0).startsWith("1 sector "), BooksBench.nothingWords(1, 0));
+        check("the list opens in the panel on The list", b.inPanel() && b.showing().startsWith("showSectorMenu") && BooksBench.sectorTabs().get(1).equals(b.sectorsTab()),
+                b.showing() + " on " + b.sectorsTab());
+        list("as it stands");
+        orders("as it stands");
+        tabs();
+        b.sectors();
+        b.wide();
+        check("wide: the same rows, and the three tabs over them", rowKeys().equals(keysOf(shown(SectorsView.Order.FAMILY))) && b.words().containsAll(BooksBench.sectorTabs()),
+                rowKeys() + " for " + keysOf(shown(SectorsView.Order.FAMILY)));
+        b.panel();
     }
 
-    /** What these kept, summed. */
-    static double keptBy(List<String> keys) {
+    /** The sectors with something standing or on site are the list's rows; the model's reading of the books, in an order. */
+    static List<SectorsView.Row> shown(SectorsView.Order order) {
+        List<SectorsView.Row> out = new ArrayList<>();
+        for (SectorsView.Row r : SectorsView.sorted(SectorsView.rows(g), order)) if (aRow(r)) out.add(r);
+        return out;
+    }
+
+    static boolean aRow(SectorsView.Row r) { return r.standing() > 0 || r.onSite() > 0; }
+
+    static List<String> keysOf(List<SectorsView.Row> rows) {
+        List<String> keys = new ArrayList<>();
+        for (SectorsView.Row r : rows) keys.add(r.sector().key());
+        return keys;
+    }
+
+    /** The keys of the rows drawn, in the order drawn. */
+    static List<String> rowKeys() throws Exception {
+        List<String> drawn = new ArrayList<>();
+        for (String row : b.all("sectors.row.")) drawn.add(row.substring("sectors.row.".length(), row.indexOf(" | ")));
+        return drawn;
+    }
+
+    static String pct(double share) { return Formats.INSTANCE.percentage(share, "%.0f%%"); }
+
+    /** What a row says it runs at, from the row's own getters: the grocers' handed over, a landlord's homes let, a plant's rate, or what is on site with nothing standing. */
+    static String runsOf(SectorsView.Row r) {
+        if (r.standing() <= 0) return r.onSite() + " on site";
+        if (r.sector() instanceof ham.citybuildersim.sectors.Retail shops) return "handed over " + pct(shops.getHouseholdShare()) + " of what was asked";
+        return Double.isFinite(r.let()) ? pct(r.let()) + " of its homes let" : "running at " + pct(r.runsAt());
+    }
+
+    /** What a row says it moved on last month (the model counts in thousands). */
+    static String moveOf(SectorsView.Row r) {
+        double move = r.kept() - r.keptBefore();
+        return !r.compared() ? "" : Math.abs(move * 1000) < .5 ? "no change" : (move > 0 ? "+" : "−") + BooksBench.sectorMoney(Math.abs(move));
+    }
+
+    /** The list as drawn is SectorsView's: rows with their figures, the gate and the word said once, the rest folded by why. */
+    static void list(String when) throws Exception {
+        List<SectorsView.Row> all = SectorsView.rows(g), rows = shown(SectorsView.Order.FAMILY), bare = new ArrayList<>();
+        for (SectorsView.Row r : all) if (!aRow(r)) bare.add(r);
+        check(when + ": fixture: sectors with something standing, and sectors with nothing", rows.size() >= 2 && bare.size() >= 2, rows.size() + " and " + bare.size());
+        check(when + ": a row a business with something standing or on site, by family", rowKeys().equals(keysOf(rows)), rowKeys() + " for " + keysOf(rows));
+
+        SectorsView.Gate gate = SectorsView.heldMost(all);
+        String wrong = "";
+        for (SectorsView.Row r : rows) {
+            String k = r.sector().key();
+            if (!BooksBench.sectorMoney(r.kept()).equals(b.at("sectors.kept." + k))) wrong += " " + k + " kept " + b.at("sectors.kept." + k);
+            if (!String.format("%,.0f", r.workers()).equals(b.at("sectors.workers." + k))) wrong += " " + k + " workers " + b.at("sectors.workers." + k);
+            if (!runsOf(r).equals(b.at("sectors.runs." + k))) wrong += " " + k + " runs " + b.at("sectors.runs." + k) + " for " + runsOf(r);
+            String move = b.at("sectors.move." + k);
+            if (!moveOf(r).equals(move == null ? "" : move)) wrong += " " + k + " move " + move + " for " + moveOf(r);
+            String says = r.standing() > 0 && r.gate() >= 0 && (gate == null || r.gate() != gate.throttle())
+                    ? "· " + SectorFlow.THROTTLES[r.gate()] + " " + pct(r.gateRatio()) : null;
+            if (!java.util.Objects.equals(says, b.at("sectors.gate." + k))) wrong += " " + k + " gate " + b.at("sectors.gate." + k) + " for " + says;
+            if (!java.util.Objects.equals(r.news(), b.at("sectors.news." + k))) wrong += " " + k + " news " + b.at("sectors.news." + k) + " for " + r.news();
+        }
+        check(when + ": a row's runs at, workers, kept, move, its own gate and its news are the row's", wrong.isEmpty(), wrong);
+        check(when + ": fixture: a row that moved and a row with news", rows.stream().anyMatch(r -> !moveOf(r).isEmpty()) && rows.stream().anyMatch(r -> r.news() != null),
+                rows.stream().filter(r -> r.news() != null).count() + " with news");
+
+        String red = "", small = "";
+        for (SectorsView.Row r : rows) {
+            String k = r.sector().key();
+            String style = b.styleOf("sectors.kept." + k, b.at("sectors.kept." + k));
+            if (style == null || style.contains(BooksBench.BAD) != (r.kept() * 1000 <= -.5)) red += " " + k;
+            if (b.sizeOf(b.at("sectors.runs." + k)) < BooksBench.READING) small += " " + k;
+        }
+        check(when + ": what a business lost is red, and what one kept is not", red.isEmpty(), red);
+        check(when + ": what a plant runs at is in the size a player reads", small.isEmpty(), small);
         double sum = 0;
-        for (String k : keys) sum += g.getSectorBooks().get(k).netIncome();
-        return sum;
+        for (SectorsView.Row r : all) sum += r.kept();
+        check(when + ": KEPT is what every business kept, summed", BooksBench.sectorMoney(sum).equals(after("KEPT")), after("KEPT") + " for " + BooksBench.sectorMoney(sum));
+
+        // The gate that holds most of the plants is said once, on top, and on no row.
+        List<String> words = b.words();
+        if (gate == null) {
+            check(when + ": no gate holds most of the plants, so none is said on top", b.at("sectors.gate") == null, b.at("sectors.gate"));
+        } else {
+            String top = gate.name() + " " + pct(gate.ratio()) + " · under " + gate.sectors().size() + " sectors";
+            check(when + ": the gate that holds most is said on top, once: " + top, b.at("sectors.gate") != null && b.at("sectors.gate").startsWith(top)
+                    && words.stream().filter(w -> w.equals(top)).count() == 1, b.at("sectors.gate"));
+            check(when + ": ...and on no row", words.stream().noneMatch(w -> w.startsWith("· " + gate.name() + " ")), gate.name());
+        }
+        check(when + ": fixture: a gate holds most of the plants", gate != null, String.valueOf(gate));
+        // ...and the investors' shared word.
+        SectorsView.Cause cause = SectorsView.sharedCause(g, all);
+        if (cause == null) {
+            check(when + ": no word is shared, so none is said on top", b.at("sectors.cause") == null, b.at("sectors.cause"));
+        } else {
+            String top = cause.word() + " · " + cause.sectors().size() + " sectors";
+            List<String> keys = new ArrayList<>();
+            for (Sector s : cause.sectors()) keys.add("sectors.cause." + s.key());
+            check(when + ": the shared word is said on top, once, with its sectors' icons: " + top, b.at("sectors.cause") != null && b.at("sectors.cause").startsWith(top)
+                    && words.stream().filter(w -> w.equals(top)).count() == 1 && b.idsIn("sectors.cause", "sectors.cause.").equals(keys), b.at("sectors.cause"));
+            boolean onRow = false;
+            for (String row : b.all("sectors.row.")) for (String part : row.split(" \\| ")) onRow |= part.equals(cause.word());
+            check(when + ": ...and on no row", !onRow, cause.word());
+        }
+        check(when + ": fixture: the investors share a word", cause != null, String.valueOf(cause));
+
+        // Nothing standing: one line a reason, each bare sector in exactly one, each icon a door to its sector's page.
+        List<SectorsView.Fold> folds = SectorsView.folds(g, all);
+        List<String> shownFolds = new ArrayList<>(), should = new ArrayList<>(), keysBare = new ArrayList<>();
+        for (SectorsView.Fold f : folds) {
+            for (Sector s : f.sectors()) should.add("sectors.bare." + s.key());
+            shownFolds.addAll(b.idsIn("sectors.fold." + f.reason(), "sectors.bare."));
+            String line = b.at("sectors.fold." + f.reason());
+            check(when + ": the fold \"" + f.reason() + "\" says its reason and its " + f.sectors().size(), line != null && line.startsWith(f.reason() + " | " + f.sectors().size()), line);
+        }
+        for (SectorsView.Row r : bare) keysBare.add("sectors.bare." + r.sector().key());
+        List<String> everyBare = new ArrayList<>();
+        for (String row : b.all("sectors.bare.")) everyBare.add(row.substring(0, row.indexOf(" | ")));
+        java.util.Collections.sort(everyBare);
+        java.util.Collections.sort(keysBare);
+        check(when + ": every bare sector is in exactly one fold, and a fold's icons are its sectors", shownFolds.equals(should) && everyBare.equals(keysBare),
+                shownFolds + " for " + should);
+        check(when + ": the rows and the folded are every business", rows.size() + bare.size() == g.getSectors().all().size(), rows.size() + " + " + bare.size());
+        check(when + ": no business with something standing is folded", bare.stream().allMatch(r -> r.standing() == 0 && r.onSite() == 0));
+        if (!bare.isEmpty()) {
+            Sector s = bare.get(0).sector();
+            b.click("sectors.bare." + s.key());
+            check(when + ": an icon in a fold opens its sector's books", s.key().equals(b.sectorOpen()), String.valueOf(b.sectorOpen()));
+            b.sectors();
+        }
+        if (!rows.isEmpty()) {
+            Sector s = rows.get(0).sector();
+            if (s != g.getSectors().freight()) {
+                b.click("sectors.row." + s.key());
+                check(when + ": a row opens its sector's books", s.key().equals(b.sectorOpen()), String.valueOf(b.sectorOpen()));
+                b.sectors();
+            }
+        }
+        String freight = "sectors.row." + g.getSectors().freight().key();
+        if (b.at(freight) != null) {
+            b.click(freight);
+            check(when + ": the Freight row opens Infrastructure's Freight page", b.showing().startsWith("showInfrastructureMenu") && "Freight".equals(b.infrastructurePage()),
+                    b.showing() + " on " + b.infrastructurePage());
+            b.sectors();
+        }
+    }
+
+    /** The three sorts: the rows in the order the model sorts them, Build's families as heads only by family. */
+    static void orders(String when) throws Exception {
+        List<String> family = null;
+        int differ = 0;
+        for (SectorsView.Order o : SectorsView.Order.values()) {
+            b.sectorsOrder(o);
+            List<String> should = keysOf(shown(o)), heads = new ArrayList<>(), want = new ArrayList<>();
+            check(when + ": sorted " + o + ", the rows are the model's order", rowKeys().equals(should), rowKeys() + " for " + should);
+            for (String h : b.all("sectors.family.")) heads.add(h.substring("sectors.family.".length(), h.indexOf(" | ")));
+            String last = null;
+            for (SectorsView.Row r : shown(o)) {
+                String fam = r.family() == null ? "Other" : r.family();
+                if (!fam.equals(last)) want.add(fam);
+                last = fam;
+            }
+            check(when + ": sorted " + o + ", " + (o == SectorsView.Order.FAMILY ? "the rows stand under Build's families" : "there are no family heads"),
+                    o == SectorsView.Order.FAMILY ? heads.equals(want) && !heads.isEmpty() : heads.isEmpty(), heads + " for " + want);
+            if (o == SectorsView.Order.FAMILY) family = should;
+            else if (!should.equals(family)) differ++;
+        }
+        check(when + ": the other two orders change the rows' order", differ == 2, differ + " of 2");
+        List<String> words = b.words();
+        check(when + ": the three sorts are chips", words.containsAll(BooksBench.sectorSorts()), words.toString());
+        for (SectorsView.Order o : SectorsView.Order.values()) {
+            check(when + ": a click on \"" + BooksBench.sectorSorts().get(o.ordinal()) + "\" sorts so", b.press(BooksBench.sectorSorts().get(o.ordinal()))
+                    && rowKeys().equals(keysOf(shown(o))), rowKeys().toString());
+        }
+        b.sectorsOrder(SectorsView.Order.FAMILY);
+    }
+
+    /** The three tabs: the economy a door to Government's Output, the chain a page of its own, the list back. */
+    static void tabs() throws Exception {
+        List<String> tabs = BooksBench.sectorTabs();
+        check("the three tabs are chips at the head of the list", b.words().containsAll(tabs), b.words().toString());
+        check("The chain opens its page, the three tabs still over it", b.press(tabs.get(2)) && tabs.get(2).equals(b.sectorsTab()) && b.words().contains("THE CHAIN")
+                && b.words().containsAll(tabs) && b.all("sectors.row.").isEmpty(), b.sectorsTab());
+        check("...and The list is back under its tab", b.press(tabs.get(1)) && tabs.get(1).equals(b.sectorsTab()) && !b.all("sectors.row.").isEmpty(), b.sectorsTab());
+        check("The economy is a door to Government's Output", b.press(tabs.get(0)) && b.showing().equals("showGovernmentMenu|Output"), b.showing());
     }
 
     /** A business's month put in another's place (null takes it away, as a business with nothing recorded), and the month that stood there. */
@@ -238,61 +392,6 @@ public class BooksPanelCheck {
         f.setAccessible(true);
         List<Double> series = (List<Double>) f.get(g.getHistorySave());
         return FollowBench.fx(() -> series.set(series.size() - 1, gain));
-    }
-
-    /** The rows drawn are the ranking's, each with its figure, and the strip's figure is their sum. */
-    static void rows(String when) throws Exception {
-        List<List<String>> ranked = b.ranked();
-        List<String> should = new ArrayList<>();
-        for (List<String> l : ranked.subList(0, 2)) for (String k : l) should.add(k);
-        List<String> drawn = new ArrayList<>();
-        for (String row : b.all("sectors.row.")) drawn.add(row.substring("sectors.row.".length(), row.indexOf(" | ")));
-        check(when + ": a row a business, in the ranking's order", drawn.equals(should), drawn + " for " + should);
-        check(when + ": the rows and the folded are every business",
-                drawn.size() + ranked.get(2).size() == g.getSectors().all().size(), drawn.size() + " + " + ranked.get(2).size());
-        double last = Double.NEGATIVE_INFINITY, sum = 0;
-        boolean worstFirst = true;
-        for (String k : ranked.get(0)) {
-            double kept = g.getSectorBooks().get(k).netIncome();
-            worstFirst &= kept >= last && kept < 0;
-            last = kept;
-        }
-        check(when + ": the losing are in front, the worst of them at the top", worstFirst);
-        boolean market = true;
-        List<String> order = b.marketOrder();
-        for (int i = 1; i < ranked.get(1).size(); i++) market &= order.indexOf(ranked.get(1).get(i - 1)) < order.indexOf(ranked.get(1).get(i));
-        check(when + ": the rest keep Build's market order", market);
-        String wrong = "";
-        for (String k : should) {
-            String words = BooksBench.sectorMoney(g.getSectorBooks().get(k).netIncome()) + "/mo";
-            if (!words.equals(b.at("sectors.kept." + k))) wrong += " " + k + ": " + b.at("sectors.kept." + k) + " for " + words;
-        }
-        check(when + ": a row's figure is what the business kept", wrong.isEmpty(), wrong);
-        for (Sector s : g.getSectors().all()) sum += g.getSectorBooks().get(s).netIncome();
-        check(when + ": KEPT is what every business kept, summed", BooksBench.sectorMoney(sum).equals(after("KEPT")), after("KEPT") + " for " + BooksBench.sectorMoney(sum));
-    }
-
-    /** Red where it lost and only there; the reason at the size a player reads. */
-    static void redOf(String when) throws Exception {
-        List<List<String>> ranked = b.ranked();
-        String wrong = "";
-        for (int at = 0; at < 2; at++) {
-            for (String k : ranked.get(at)) {
-                String style = b.styleOf("sectors.kept." + k, b.at("sectors.kept." + k));
-                if (style == null || style.contains(BooksBench.BAD) != (at == 0)) wrong += " " + k;
-            }
-        }
-        check(when + ": what a business lost is red, and what one kept is not", wrong.isEmpty(), wrong);
-        String small = "";
-        int reasons = 0;
-        for (String row : b.all("sectors.row.")) {
-            for (String words : row.split(" \\| ")) {
-                if (!words.contains("workers") && !words.startsWith("· ")) continue;
-                reasons++;
-                if (b.sizeOf(words) < BooksBench.READING) small += " \"" + words + "\" at " + b.sizeOf(words);
-            }
-        }
-        check("what a plant runs at, and what cuts it, are in the size a player reads (" + reasons + " lines)", reasons > 0 && small.isEmpty(), small);
     }
 
     /** The figure under a caption on the page: the next words after it. */
@@ -600,9 +699,14 @@ public class BooksPanelCheck {
         }
         b.sectors();
         fits("the list");
-        b.sectorsMore(true);
-        fits("the list, Show more");
-        b.sectorsMore(false);
+        for (SectorsView.Order o : SectorsView.Order.values()) {
+            b.sectorsOrder(o);
+            fits("the list, sorted " + o);
+        }
+        b.sectorsOrder(SectorsView.Order.FAMILY);
+        b.press(BooksBench.sectorTabs().get(2));
+        fits("the chain");
+        b.press(BooksBench.sectorTabs().get(1));
         for (Sector s : g.getSectors().all()) {
             String bad = "";
             int pages = 0, folds = 0;
