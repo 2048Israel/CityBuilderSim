@@ -164,6 +164,8 @@ final class PolicyScreen {
         // Promises' six pages are sub-pages of its one list now, under the names they had (Pensions, Out of work, Food, Health, Schools, Subsidies):
         // each lands on its sub-page, the hub's doors ("Promises", "Food") and the old doors with them, and the area's own door on the list.
         if (PROMISES.equals(area) && page != null && !java.util.Arrays.asList(POLICY_PROMISE_PAGES).contains(page)) return new String[] {PROMISES, PROMISES_HOME};
+        // Research's three pages (Overview, Funding, Found) are its one page now (UX23), whatever a door names: it lands there, at its top.
+        if (RESEARCH.equals(area) && page != null && !ResearchScreen.HOME.equals(page)) return new String[] {RESEARCH, ResearchScreen.HOME};
         return new String[] {area, page};
     }
 
@@ -188,7 +190,7 @@ final class PolicyScreen {
 
     /** Whether the page open is drawn in the panel (UX23): Taxes, Wages' floor, Credit and Promises are; Money, Zoning and the ladder are old doors, and Research waits for its slice. */
     boolean redrawn() {
-        return TAXES.equals(policyArea) || CREDIT.equals(policyArea) || PROMISES.equals(policyArea) || WAGES.equals(policyArea) && !oldDoorPage();
+        return TAXES.equals(policyArea) || CREDIT.equals(policyArea) || PROMISES.equals(policyArea) || RESEARCH.equals(policyArea) || WAGES.equals(policyArea) && !oldDoorPage();
     }
 
     /** Whether the page open is an old door's (UX23), drawn in the wide sheet: Money's and Zoning's pages and Wages' ladder. Frame.policyPanel() asks it. */
@@ -369,7 +371,7 @@ final class PolicyScreen {
             }
             // The hub has no strip of four (UX23): its tiles are the way in; the pages below it keep theirs until their own slices.
             if (policyArea != null && !redrawn()) {
-                frame.getChildren().add(Kept.scope("vitals", () -> ZONING.equals(policyArea) ? zoning.vitals() : RESEARCH.equals(policyArea) && !ResearchScreen.FOUND.equals(policyPage) ? research.vitals() : vitals()));
+                frame.getChildren().add(Kept.scope("vitals", () -> ZONING.equals(policyArea) ? zoning.vitals() : vitals()));
             }
             // ...the tray last, after the page, since it names the dials the page registered.
             Region tray = Kept.scope("tray", () -> ZONING.equals(policyArea) ? zoning.tray() : tray());
@@ -888,7 +890,7 @@ final class PolicyScreen {
      */
     Region tray() {
         if (policyStaged.isEmpty()) return null;
-        boolean researchGrants = RESEARCH.equals(policyArea) && ResearchScreen.FUNDING.equals(policyPage);
+        boolean researchGrants = RESEARCH.equals(policyArea);
         boolean batches = TAXES.equals(policyArea) || (PROMISES.equals(policyArea) && "Schools".equals(policyPage)) || researchGrants;
         if (!batches) return null;
         List<Node> chips = new ArrayList<>();
