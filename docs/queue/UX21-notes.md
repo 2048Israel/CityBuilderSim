@@ -96,6 +96,24 @@ Every ★ in Progress. Each is listed here once:
 - The Land office's Zoning stages on Policy's one proposal. The forest law's two dials sit on the ground page.
 - No traffic lens toggle on Roads.
 
+## Pictures
+
+By `ui.PagePictures playtest 115 0` (the young town, month 120) and `playtest 2400 1` (the big city, month 2,406,
+1 June 2100), prefixes sectors, infrastructure, land and policy-zoning, on main 0.9.279 (1612482c0, from a spare worktree
+with its own PagePictures) and on the branch at 1b16c7698 (0.9.279 merged, the last of the interface): the same two
+cities, figure for figure. The whole walk is in `%TEMP%/ux21-pics` (34 pages before and 36 after per city: the five
+business pages are now three, The chain is new under Sectors, and the Land office gains Zoning, in the panel and Wide).
+Four pairs are kept in docs/queue/UX21/:
+- `list-wide-big-before.png` / `-after.png`: Sectors' The list, Wide. The head is KEPT, LOSING (4 of 25, named), WORKERS
+  and RUNNING AT, with the throttles under it. The power and ore alarms have their doors. Then the families in market
+  order: each row says what the sector did and its pace bar, with workers and what it kept on the right.
+- `income-wide-big-before.png` / `books-wide-big-after.png`: Manufacturing's Income, before, and The books, after. The
+  switch reads Picture | Statement. Where the money went runs from what it sold to who got it. What it owns and whose
+  it is is one bar each. Then where the cash went.
+- `roads-wide-young-before.png` / `-after.png`: Infrastructure's Roads, Wide, one of the four modes.
+- `policy-zoning-young-before.png` / `land-zoning-wide-young-after.png`: Policy › Zoning's ground, before; the Land
+  office's Zoning tab, after. Policy › Zoning still draws until UX23 drops it.
+
 ## For the manual
 
 Not this batch's to edit (the manual changes at a milestone or at Jerus's word); what its pages now say:
