@@ -82,7 +82,8 @@ Interface only: no model class, no save, no dial of the model.
 
 ## The checks
 
-The box held HF1's and GCL1's dry runs all morning, so these ran on the laptop, one at a time (timing soft there).
+The box held HF1's and GCL1's dry runs, NRD1's gate, DK1's dry run and HF1's ensemble all day, so these ran on the
+laptop, one at a time (timing soft there); the hard timing is the gate's.
 
 - The pick (`sh tools/pick.sh origin/main HEAD`): MapCheck MapHooksCheck NewGameCheck TimingCheck, 4 of 305; review not
   needed (no money, saves or threading in the diff).
@@ -107,9 +108,16 @@ The box held HF1's and GCL1's dry runs all morning, so these ran on the laptop, 
 - KeptCheck on the laptop: 3 reds, none of this batch's pages. Two are the HT1-H paper fixtures (the bank rules pane's
   floor, the six papers), box-tuned and red on main on the laptop; the third is section 83, Household money's kept page
   against a page built new, 200 to 327 pixels apart in its column at 2 of 3 months (the page's own column; nothing of
-  this batch draws there). TO FILL: the box's verdict.
+  this batch draws there). These are main's on the laptop: NRD1's control, main 0.9.280 (`e6b876934`, this branch's
+  base) run with `--here KeptCheck` on the laptop, has "3 FAILED", the same picture and the two paper fixtures
+  (NRD1-notes, The checks). After merging main 0.9.281 the same three lines again, word for word, and none other.
 - Stale: one firm finding (CLAUDE.md's count of the interface's files, 106, now 107 with MapLenses): fixed. 0 firm since.
-- TimingCheck (KeptTimingCheck with it), the box: TO FILL.
+- After merging main 0.9.281 (NRD1): `--fast` green; KeptCheck the three lines above; PrizeCheck "all 283 ok" (NRD1's
+  row retired); MapHooksCheck all OK, 252; TimingCheck (KeptTimingCheck with it) green, soft on the laptop.
+- Timing on the laptop: the pick's MapCheck read nine timing lines soft, among them 18's month of map work at 5B, 67.2
+  ms median against 19, with the full redraw it is measured against at 131.0 in the same run: the laptop's load.
+  18 draws no MapView or lens; the lens's streets are one boolean read with the lens out (★9). No budget
+  raised; the box was never free for `--timing`, so the gate's run is the hard verdict.
 
 ## Pictures
 
