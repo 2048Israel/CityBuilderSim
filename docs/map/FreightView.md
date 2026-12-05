@@ -1,6 +1,6 @@
 # FreightView.java - 529 lines · 30 methods · 2 constants · model
 
-`ham/citybuildersim/FreightView.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FreightView.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The Freight sector's divisions as the screens draw them (batch FR4;
 > docs/studies/spec-freight-and-infrastructure.md 6): the city's freight this

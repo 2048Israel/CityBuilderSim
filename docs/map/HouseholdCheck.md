@@ -1,6 +1,6 @@
 # HouseholdCheck.java - 2,004 lines · 20 methods · 11 constants · harnesses
 
-`ham/citybuildersim/HouseholdCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HouseholdCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > Verifies the residents' books and the demolition log.
 > 

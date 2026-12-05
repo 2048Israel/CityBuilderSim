@@ -148,8 +148,17 @@ public final class MapBuildings {
     /**
      * A set of buildings a page asks the map to light: what it is of, and its kinds, the most standing first - every kind the
      * map draws, the ones with none standing too, so that a count that moves from nothing lights without the set asked again.
+     *
+     * <p>`tone` (UX22) is the colour a page lights its set in, a Palette colour, or null for the colours of the kinds' owners, which is every set
+     * but the map by credit stage (BankScreen's Lending).
      */
-    public record Lit(String key, String title, List<Kind> kinds) {
+    public record Lit(String key, String title, List<Kind> kinds, String tone) {
+
+        /** A set in its owners' colours, as every set was before UX22. */
+        public Lit(String key, String title, List<Kind> kinds) { this(key, title, kinds, null); }
+
+        /** The same kinds in a tone of the page's. */
+        public Lit toned(String tone) { return new Lit(key, title, kinds, tone); }
 
         /** The types lit, by id. */
         public boolean[] types() {
@@ -188,6 +197,15 @@ public final class MapBuildings {
         if (kinds.isEmpty()) return null;
         kinds.sort(Comparator.comparingLong(Kind::standing).reversed().thenComparingInt(k -> k.template().getId()));
         return new Lit(key, title, List.copyOf(kinds));
+    }
+
+    /** The works of some sectors (as works() has each), lit in a tone of the page's (UX22: the map by credit stage lights the borrowers in stage 2 amber); null where none has a kind the map draws. */
+    public static Lit inTone(Game game, String key, String title, String tone, java.util.Set<String> sectors) {
+        Lit set = of(game, key, title, t -> {
+            String owner = t.isOwnedBySector() ? t.getSector() : t.getOperator();
+            return owner != null && sectors.contains(owner);
+        });
+        return set == null ? null : set.toned(tone);
     }
 
     /** A sector's works: the kinds it owns, and the city's it works (Freight's sea terminals). */

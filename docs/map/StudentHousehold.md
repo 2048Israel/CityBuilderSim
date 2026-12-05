@@ -1,6 +1,6 @@
 # StudentHousehold.java - 63 lines · 11 methods · 1 constants · model
 
-`ham/citybuildersim/StudentHousehold.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/StudentHousehold.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > Full-time students, as one ledger.
 > 

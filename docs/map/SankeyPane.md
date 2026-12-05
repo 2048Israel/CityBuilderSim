@@ -1,6 +1,6 @@
 # SankeyPane.java - 660 lines · 38 methods · 14 constants · interface
 
-`ham/citybuildersim/ui/SankeyPane.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/SankeyPane.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The one Sankey drawer (UX24, docs/queue/UX24.md 2): a laid-out {@link Sankey} drawn through Kept, with a camera that zooms
 > and pans. Trade's river and a sector's Operations are drawn on it, and every flow a later screen adds (the Bank's sheet,
@@ -26,7 +26,7 @@
 
 **Uses:** [Sankey](Sankey.md) (48), [Kept](Kept.md) (32), [Palette](Palette.md) (30), [Formats](Formats.md) (2), [SectorScreen](SectorScreen.md) (2), [PanelPieces](PanelPieces.md) (1), [Pieces](Pieces.md) (1), [Money](Money.md) (1)
 
-**Used by (10):** [GovernmentScreen](GovernmentScreen.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [MoneyBench](MoneyBench.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [SankeyCheck](SankeyCheck.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorScreen](SectorScreen.md), [TradeScreen](TradeScreen.md)
+**Used by (11):** [BankScreen](BankScreen.md), [GovernmentScreen](GovernmentScreen.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [MoneyBench](MoneyBench.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [SankeyCheck](SankeyCheck.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorScreen](SectorScreen.md), [TradeScreen](TradeScreen.md)
 
 ## Sections
 

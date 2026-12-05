@@ -1,6 +1,6 @@
 # HistoryScreen.java - 3,498 lines · 132 methods · 28 constants · interface
 
-`ham/citybuildersim/ui/HistoryScreen.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/HistoryScreen.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > City History: the city as a shape over time.
 > 

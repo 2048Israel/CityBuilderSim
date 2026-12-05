@@ -391,6 +391,8 @@ public class Game {
         alerts = new Alerts();
         // ...and automatic building, off at its defaults (0.7.73).
         autoBuilder = new AutoBuilder();
+        // ...and the floor under the vault, off (UX22).
+        vaultFloor = new VaultFloor();
         sectorBooks = new SectorBooks();
         /*
          * ...AND THE HEALTH SERVICE AND THE SICK RATE (2026-09-19). Neither was
@@ -5983,6 +5985,19 @@ public class Game {
         }
     }
 
+    /** The fund's withdrawal rule (UX22): the share of its worth (the dial above) or what it earns. */
+    public TreasuryFund.WithdrawalRule getFundWithdrawalRule() { return fund.getWithdrawalRule(); }
+    /** ...set by the player (Finances > The city's fund, its docked rules), and recorded. */
+    public void setFundWithdrawalRule(TreasuryFund.WithdrawalRule rule) {
+        TreasuryFund.WithdrawalRule was = fund.getWithdrawalRule();
+        fund.setWithdrawalRule(rule);
+        if (was != fund.getWithdrawalRule()) {
+            decisions.record(DecisionLog.FUND, fund.paysWhatItEarns()
+                    ? "Fund pays the treasury what it earns: its dividends and coupons"
+                    : "Fund pays the treasury a share of its worth, " + DecisionLog.pct2(fund.getWithdrawal()) + " a month");
+        }
+    }
+
     /** The treasury's setting for a failed bank. */
     public TreasuryFund.RescueMode getRescueMode()          { return fund.getRescueMode(); }
     public void setRescueMode(TreasuryFund.RescueMode mode) {
@@ -6342,16 +6357,29 @@ public class Game {
      * one-argument purchase does. The logs name the money.
      */
     public double buyForeignCurrency(double amount, String code) {
-        double spend = Math.max(0, Math.min(amount, cash));
+        double spend = payForReserves(amount, code);
         if (spend <= 0) return 0;
-        treasuryPays(TreasuryLine.RESERVE_PURCHASES, spend);
-        treasuryJournal.record("Bought reserves", -spend);
-        foreign.buyReserves(spend, code);
         int k = ForeignAccounts.moneyIndex(code);
         String what = k < 0 ? null : ForeignAccounts.MONEY_PLURAL[k];
         decisions.record(DecisionLog.CURRENCY, what != null ? "Bought " + what + " for " + decisions.amount(spend)
                 : "Bought reserves for " + decisions.amount(spend) + foreign.getReserveMix().inWords);
         GameLog.note(String.format("The city bought %s of %s.", cityK("%,.0fk", spend), what != null ? what : "foreign currency"));
+        return spend;
+    }
+
+    /**
+     * The purchase itself, without the player's logs: the treasury pays what it can (its reserve purchases), the journal
+     * records it, and the vault takes it by the mix or into the named money. The exchange's Buy writes its decision on top
+     * (buyForeignCurrency()); the floor under the vault's standing order does not (buyToTheFloor(), REV-UX22 5).
+     *
+     * @return what was bought, which is nothing the treasury cannot pay for
+     */
+    private double payForReserves(double amount, String code) {
+        double spend = Math.max(0, Math.min(amount, cash));
+        if (spend <= 0) return 0;
+        treasuryPays(TreasuryLine.RESERVE_PURCHASES, spend);
+        treasuryJournal.record("Bought reserves", -spend);
+        foreign.buyReserves(spend, code);
         return spend;
     }
 
@@ -14880,6 +14908,8 @@ public class Game {
         // ...and the dollars the vault took at the strong edge of a band or a
         // peg at the last reprice are paid for here, by their payer (XR2).
         settleTheEdge();
+        // ...and the floor under the vault (UX22), a standing order off by default: after the edge's dollars, so it buys only what they left short.
+        buyToTheFloor();
         // ...and the D$ the gold the mint paid out at the last reprice took back are retired, M0 down with the gold (FB14).
         centralBank.settleGoldRedeemed();
 
@@ -17860,6 +17890,52 @@ public class Game {
     private TreasuryFund fund = new TreasuryFund();
     public TreasuryFund getFund() { return fund; }
 
+    /* ===== THE FLOOR UNDER THE VAULT (UX22, docs/queue/UX22.md; mockup 15) =====
+       A standing order to keep N months of imports in reserves (VaultFloor): each month, beside step 57, after
+       settleTheEdge(), the treasury buys what the vault lacks of the floor, held to a share of its cash, through
+       payForReserves() - the money path of the exchange's Buy, on TreasuryLine.RESERVE_PURCHASES, the journal and the audit's
+       "- treasury BoughtReserves", without Buy's decision line (REV-UX22 5). Off by default and in an older save, when the
+       step does nothing. */
+
+    private VaultFloor vaultFloor = new VaultFloor();
+    /** The floor's order and its figures. */
+    public VaultFloor getVaultFloor() { return vaultFloor; }
+
+    /** What the floor's order would buy this month on today's figures (the dock's "this month it would buy"): VaultFloor.buy() on the order, the trailing imports, the vault at today's rate and the treasury's cash - the step's own rule. */
+    public double vaultFloorWouldBuy() {
+        return VaultFloor.buy(vaultFloor.getMonths(), vaultFloor.getShare(), foreign.monthlyImports(), foreign.getReserves(), cash);
+    }
+
+    /** ...set by the player (Trade > The vault and the $, the floor's dock): months off, 3 or 6, a share of the cash a month; recorded. */
+    public void setVaultFloor(int months, double share) {
+        int was = vaultFloor.getMonths();
+        double wasShare = vaultFloor.getShare();
+        vaultFloor.set(months, share);
+        if (was != vaultFloor.getMonths() || (vaultFloor.isOn() && wasShare != vaultFloor.getShare())) {
+            decisions.record(DecisionLog.CURRENCY, vaultFloor.isOn()
+                    ? "A floor under the vault: " + vaultFloor.getMonths() + " months of imports, at most "
+                            + DecisionLog.pct2(vaultFloor.getShare()) + " of the cash a month"
+                    : "The floor under the vault taken off");
+        }
+    }
+
+    /**
+     * The step: what the floor lacks, bought through the exchange's own purchase (payForReserves(), the money path of Buy);
+     * nothing with the order off. Package-private for VaultMoneysCheck, which strikes it on a known city between months.
+     * WHY (REV-UX22 5): through buyForeignCurrency() each month's buy wrote "Bought reserves for..." into the player's decision
+     * log, which a standing order should not fill: the order is the decision, recorded once when it is set (setVaultFloor()),
+     * and its month's purchase is one line of the game's log.
+     */
+    void buyToTheFloor() {
+        vaultFloor.startMonth();
+        if (!vaultFloor.isOn()) return;
+        double want = vaultFloorWouldBuy();
+        if (want <= 0) return;
+        double bought = payForReserves(want, null);
+        vaultFloor.noteBought(bought);
+        if (bought > 0) GameLog.note(String.format("The floor under the vault bought %s of foreign currency.", cityK("%,.0fk", bought)));
+    }
+
     /** The readings the bond market is attached to, for a harness (CurveCheck, CD1). */
     BondMarket.Readings bondReadings() { return bondReadings; }
 
@@ -18992,6 +19068,7 @@ public class Game {
         dataSave.setTreasuryArrears(arrears.keySet().toArray(new String[0]),
                 arrears.values().stream().mapToDouble(Double::doubleValue).toArray());
         dataSave.setForeignStanding(debtManager.foreignStandingToSave());
+        dataSave.setVaultFloor(vaultFloor.toSaveArray());
         dataSave.setCapitalFlows(hotMoney.toSaveArray());
         dataSave.setCapitalFlowsStopReason(hotMoney.getStopReason());   // ...and the stop's words, which the array cannot hold (FW6)
         dataSave.setOutwardInvestment(outward.toSaveArray());
@@ -21712,6 +21789,21 @@ public class Game {
         return BookDesk.of(debtManager);
     }
 
+    /**
+     * The city's balance sheet (UX22, Finances' hub): the treasury and the fund against the book as carried, on the desk as bookDesk() strikes it.
+     * The market is struck before the fund is read, since the fund holds the city's paper at the strike: read the other way round, the first
+     * reading of a month said the fund at last month's strike and every reading after at this month's (KeptCheck 59 and 60 found it).
+     */
+    public CityBalance cityBalance() {
+        BookDesk desk = bookDesk();
+        return CityBalance.of(cash, fundValue(), desk);
+    }
+
+    /** What the cash pays of closing one line now at the holders' asks (UX22, the book's ticket): BookDesk.cashCovers() on the whole offerable face, quoted at rest. */
+    public double bookCashCovers(Debt debt) {
+        return BookDesk.cashCovers(cash, quoteBuybackAtRest(debt, buybackOfferable(debt), Double.NaN));
+    }
+
     /** ...and one line of it, for a line's page (CD6): the market struck once, as bookDesk() strikes it, and the line read (BookDesk.line()). */
     public BookDesk.Line bookLine(Debt debt) {
         priceTheDebtMarket();
@@ -23064,6 +23156,7 @@ public class Game {
             debtManager.setExchangeRate(foreign.getRate());
             debtManager.setTrade(foreign.monthlyExports(), foreign.importCover());
             debtManager.restoreForeignStanding(loaded.getForeignStanding());
+            vaultFloor.restore(loaded.getVaultFloor());   // UX22: an older save has none, the order off
             priceIndex.restore(loaded.getPriceIndex());
             world.restore(loaded.getWorldEconomy());
             /*
@@ -24521,6 +24614,17 @@ public class Game {
     }
 
     /**
+     * The reform's preview (UX22, the dials' reform row): what a figure in the city's money would read after reformCurrency(factor),
+     * struck as the reform strikes it (times 1 / factor), so the dials do not divide; the figure itself for a factor that is not a
+     * positive number. A ratio, a rate or a foreign price is not this figure's: the reform leaves them.
+     */
+    public static double afterReform(double figure, double factor) {
+        if (!Double.isFinite(factor) || !(factor > 0)) return figure;
+        double scale = 1.0 / factor;
+        return figure * scale;
+    }
+
+    /**
      * Lops zeros off the currency: one new dollar for `factor` old ones.
      *
      * A CHANGE OF UNITS AND NOTHING ELSE. Every nominal quantity in the city -
@@ -24634,6 +24738,8 @@ public class Game {
         bondMarket.redenominate(scale);
         // ...and the city's fund (0.7.14): its cash, its record and its orders.
         fund.redenominate(scale);
+        // ...and what the floor under the vault bought, this month and since the city began (UX22, REV-UX22 1).
+        vaultFloor.redenominate(scale);
         // ...and the strategic reserve's book and its month's trades (0.7.85).
         reserve.redenominate(scale);
         oldMetal.scale(scale);

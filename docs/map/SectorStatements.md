@@ -1,6 +1,6 @@
 # SectorStatements.java - 1,095 lines · 67 methods · 21 constants · model
 
-`ham/citybuildersim/SectorStatements.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorStatements.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > A business's month as formal statements (0.7.74): the income statement
 > classified down through gross and operating profit, the balance sheet in
@@ -34,7 +34,7 @@
 
 **Uses:** [Bank](Bank.md) (106), [SectorBooks](SectorBooks.md) (35), [Debt](Debt.md) (10), [BusinessDebtManager](BusinessDebtManager.md) (8), [Equity](Equity.md) (3), [Formats](Formats.md) (2), [LandManager](LandManager.md) (2)
 
-**Used by (25):** [BankRulesCheck](BankRulesCheck.md), [BankScreen](BankScreen.md), [BusinessServices](BusinessServices.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralBankStatementCheck](CentralBankStatementCheck.md), [CentralBankStatements](CentralBankStatements.md), [Construction](Construction.md), [Freight](Freight.md), [HomeMarketCheck](HomeMarketCheck.md), [KeptBench](KeptBench.md), [LandClassCheck](LandClassCheck.md), [LandClassRenders](LandClassRenders.md), [LandClassView](LandClassView.md), [LuxuryRetail](LuxuryRetail.md), [RealEstate](RealEstate.md), [ReloadCheck](ReloadCheck.md), [Restaurants](Restaurants.md), [Retail](Retail.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [StatementView](StatementView.md)
+**Used by (29):** [BankRulesCheck](BankRulesCheck.md), [BankScreen](BankScreen.md), [BankSheetFlow](BankSheetFlow.md), [BusinessServices](BusinessServices.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralBankStatementCheck](CentralBankStatementCheck.md), [CentralBankStatements](CentralBankStatements.md), [Construction](Construction.md), [Freight](Freight.md), [HomeMarketCheck](HomeMarketCheck.md), [KeptBench](KeptBench.md), [LandClassCheck](LandClassCheck.md), [LandClassRenders](LandClassRenders.md), [LandClassView](LandClassView.md), [LuxuryRetail](LuxuryRetail.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [RealEstate](RealEstate.md), [ReloadCheck](ReloadCheck.md), [Restaurants](Restaurants.md), [Retail](Retail.md), [SankeyCheck](SankeyCheck.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [StatementView](StatementView.md)
 
 ## Sections
 

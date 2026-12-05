@@ -1,6 +1,6 @@
 # TimeChart.java - 2,983 lines · 182 methods · 32 constants · interface
 
-`ham/citybuildersim/ui/TimeChart.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/TimeChart.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > A chart of months (0.7.23): lines over a window the player drags, wheels
 > and ranges through, years on its axis, recessions named on their bands,
@@ -29,7 +29,7 @@
 
 **Uses:** [Palette](Palette.md) (175), [ChartModel](ChartModel.md) (124), [Kept](Kept.md) (78), [YearBook](YearBook.md) (39), [CityCalendar](CityCalendar.md) (21), [HistoryScreen](HistoryScreen.md) (16), [DecisionLog](DecisionLog.md) (6), [Pieces](Pieces.md) (3), [Formats](Formats.md) (2), [ResearchView](ResearchView.md) (2), [UserInterface](UserInterface.md) (1), [GameLog](GameLog.md) (1)
 
-**Used by (20):** [AlertsScreen](AlertsScreen.md), [BankScreen](BankScreen.md), [BottomConsole](BottomConsole.md), [CentralBankScreen](CentralBankScreen.md), [ChartBench](ChartBench.md), [ChartFitBench](ChartFitBench.md), [EconomyPage](EconomyPage.md), [EdgeBench](EdgeBench.md), [FinancesBench](FinancesBench.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [HistoryScreen](HistoryScreen.md), [KeptBench](KeptBench.md), [PanelBench](PanelBench.md), [Pieces](Pieces.md), [PolicyScreen](PolicyScreen.md), [ResearchScreen](ResearchScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md)
+**Used by (21):** [AlertsScreen](AlertsScreen.md), [BankScreen](BankScreen.md), [BottomConsole](BottomConsole.md), [CentralBankScreen](CentralBankScreen.md), [ChartBench](ChartBench.md), [ChartFitBench](ChartFitBench.md), [EconomyPage](EconomyPage.md), [EdgeBench](EdgeBench.md), [FinancesBench](FinancesBench.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [HistoryScreen](HistoryScreen.md), [KeptBench](KeptBench.md), [PanelBench](PanelBench.md), [PartnersPage](PartnersPage.md), [Pieces](Pieces.md), [PolicyScreen](PolicyScreen.md), [ResearchScreen](ResearchScreen.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md)
 
 ## Sections
 

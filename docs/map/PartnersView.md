@@ -1,6 +1,6 @@
 # PartnersView.java - 315 lines · 16 methods · 0 constants · model
 
-`ham/citybuildersim/PartnersView.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PartnersView.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The Partners board's and a nation's page's figures (WN6; docs/studies/spec-nations.md 8, boards 2 and 3, D29): the table of who the city trades with, by
 > nation, for the month or the year so far, and one nation's full page. A pure model of what a screen draws, built from the game's public getters alone
@@ -17,7 +17,7 @@
 
 **Uses:** [WorldMarket](WorldMarket.md) (12), [PartnerTrade](PartnerTrade.md) (10), [Good](Good.md) (10), [Nations](Nations.md) (9), [Game](Game.md) (6), [NationsMap](NationsMap.md) (5), [ForeignAccounts](ForeignAccounts.md) (4), [WorldData](WorldData.md) (2), [Sectors](Sectors.md) (2), [WorldMoneys](WorldMoneys.md) (1), [PolicyRates](PolicyRates.md) (1), [LandFactors](LandFactors.md) (1), [LandSellers](LandSellers.md) (1), [EarthProj](EarthProj.md) (1), [GoodsMarket](GoodsMarket.md) (1)
 
-**Used by (5):** [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PartnersCheck](PartnersCheck.md), [PartnersPage](PartnersPage.md)
+**Used by (6):** [KeptBench](KeptBench.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PartnersCheck](PartnersCheck.md), [PartnersPage](PartnersPage.md), [TradeScreen](TradeScreen.md)
 
 ## Sections
 

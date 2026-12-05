@@ -1,6 +1,6 @@
 # HouseholdFlow.java - 123 lines · 6 methods · 5 constants · model
 
-`ham/citybuildersim/HouseholdFlow.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/HouseholdFlow.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > A household's month as a Sankey (UX20, docs/queue/UX20.md 8, study UX19A mockup 13): the wages, and a pension
 > where the household has one, into the tax and the take-home; the take-home into the rent, the shopping basket,

@@ -1,6 +1,6 @@
 # BottomConsole.java - 1,281 lines · 76 methods · 35 constants · interface
 
-`ham/citybuildersim/ui/BottomConsole.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BottomConsole.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The map's crowned bottom console (UX14): two independent wings and one fold handle.
 > WHY. Building and the city's paper were journeys through a page. These are second doors to the same tiles,
@@ -10,7 +10,7 @@
 
 **Uses:** [Kept](Kept.md) (112), [Palette](Palette.md) (90), [Icons](Icons.md) (24), [BuildAdvice](BuildAdvice.md) (16), [BuildingsTemplate](BuildingsTemplate.md) (16), [Money](Money.md) (14), [TimeChart](TimeChart.md) (9), [Frame](Frame.md) (7), [BuildTiles](BuildTiles.md) (7), [Pieces](Pieces.md) (7), [UserInterface](UserInterface.md) (5), [Game](Game.md) (5), [BuildPanel](BuildPanel.md) (5), [Debt](Debt.md) (4), [MapBuildings](MapBuildings.md) (4), [CityNeeds](CityNeeds.md) (3), [FinancesScreen](FinancesScreen.md) (3), [CityCalendar](CityCalendar.md) (3), [BookDesk](BookDesk.md) (3), [CapChips](CapChips.md) (2), [BuildScreen](BuildScreen.md) (2), [BuildingLook](BuildingLook.md) (2), [FinanceFigures](FinanceFigures.md) (2), [SummaryScreen](SummaryScreen.md) (1), [BuildCard](BuildCard.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [BuildingType](BuildingType.md) (1), [FinanceSheets](FinanceSheets.md) (1), [InflationLinkedBond](InflationLinkedBond.md) (1)
 
-**Used by (4):** [ConsoleBench](ConsoleBench.md), [EdgeBench](EdgeBench.md), [Frame](Frame.md), [PagePictures](PagePictures.md)
+**Used by (6):** [ConsoleBench](ConsoleBench.md), [EdgeBench](EdgeBench.md), [FinancesBench](FinancesBench.md), [Frame](Frame.md), [PageDock](PageDock.md), [PagePictures](PagePictures.md)
 
 ## Sections
 

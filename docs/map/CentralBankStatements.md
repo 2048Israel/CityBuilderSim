@@ -1,6 +1,6 @@
 # CentralBankStatements.java - 294 lines · 14 methods · 6 constants · model
 
-`ham/citybuildersim/CentralBankStatements.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CentralBankStatements.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The central bank's month as formal statements (CBK1): its income statement down to the profit and what the strike did
 > with it, its balance sheet against a year ago, and the money it made and destroyed from M0 as the month opened to M0 as
@@ -21,7 +21,7 @@
 
 **Uses:** [CentralBank](CentralBank.md) (101), [SectorStatements](SectorStatements.md) (11), [DebtManager](DebtManager.md) (3)
 
-**Used by (4):** [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralBankStatementCheck](CentralBankStatementCheck.md), [CentralDials](CentralDials.md)
+**Used by (6):** [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralBankStatementCheck](CentralBankStatementCheck.md), [CentralDials](CentralDials.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md)
 
 ## Sections
 
