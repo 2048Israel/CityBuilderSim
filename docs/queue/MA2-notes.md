@@ -20,9 +20,12 @@ short look gave SHIP on 5b80cef22 (12-05 11:26), no P1 or P2: PrizeCheck
 **Finishing handoff (12-05, MA2cx, Codex GPT-6.1-Sol).** Main through
 102e9d5de (0.9.284, HF1; UXM1 before it) is merged in eab77d947. The conflicts
 were generated indexes only, resolved by regeneration. REV-MA2's
-SHIP on 5b80cef22 stands. Rerun fast and the named checks before pushing
-and mailing `MA2 80? <commit>` with the pick. The 80 waits for the
-orchestrator's go after UX25's dry run and gate. Its comparison is now
+SHIP on 5b80cef22 stands; the reviewed model code is unchanged. Fast and
+the eleven named checks have finished. MonetaryCheck's town-21 `(c)` and
+PriceLevelCheck's played-twin onset remain open; the approved whole-prefix
+monetary probe is next, followed by the scoped price-level diagnostic.
+Do not request the 80 until those are settled. The 80 waits for the
+orchestrator's go after UX25's gate. Its comparison is now
 0.9.284: HF1's families effect belongs to the baseline, not to MA2.
 
 The finishing helper MA2-inspect compared the merged tree with 102e9d5de:
@@ -146,6 +149,28 @@ CentralBankPaceCheck passed on the box (157 emitted OK labels; exit 0,
 suite green) after the box became free, so the runner returned to normal
 batch-check routing. PrizeCheck also exited 0 at 17:59. DrawnEdgeCheck is
 the final named check still running before the approved monetary probe.
+
+**Seven-check final report (MA2-checks, 18:06; all finished 18:05:31).**
+The helper inspected all outputs, stderr and boxed harness logs; no
+exception/OOM and no whole-harness skip. Emitted assertion counts include
+nested fixtures, not just top-level labels:
+
+| Check | Result | Evidence |
+|---|---|---|
+| SaveFileCheck | 2,257 pass, 0 fail; both final summaries green | `target/checks/SaveFileCheck.txt` |
+| HomeMarketCheck | 1,603 checks, 0 failed | `target/checks/HomeMarketCheck.txt` |
+| MonetaryCheck | 768 pass, 3 fail; exit 1 | `target/checks/MonetaryCheck.txt`; RTS1, MTW1, new town 21 |
+| PriceLevelCheck | 85,959 pass, 1 fail; exit 1 | `target/checks/PriceLevelCheck.txt`; onset at 71, equalities after 70 not reached |
+| CentralBankPaceCheck | 157 pass, 0 fail; exit 0 | `target/checks/CentralBankPaceCheck.log` |
+| PrizeCheck | all 283 pass; exit 0 | `target/checks/PrizeCheck.log`; section 20 lab stake not reached, OBSERVED path line |
+| DrawnEdgeCheck | 421 pass, 0 fail; exit 0 | `target/checks/DrawnEdgeCheck.log`; Monocle started, 309 seconds |
+
+The first four used the explicit laptop override, last three normal
+batch-check on the free box. Both local runner and independent exit
+monitor have completed; the output helper has finished, with no JVMs or
+edits of its own. The completion marker is not an all-green verdict.
+All source, seeds, bounds and conservation/save assertions remain as
+reviewed. The provisional marker stays; no 80 request has been sent.
 
 **Earlier handoff (12-04 07:55, after the laptop's restart).**
 - Main 0.9.274 (MED2) is merged (671cae5c2). MonetaryCheck,
