@@ -420,6 +420,19 @@ KeptCheck, below check-box's five-second trip threshold. Stopped only its captur
 then invalidated only that stale timing entry (backup `target/ux25-check-times-before.tsv`). The restarted
 call explicitly says **UX25's check runs on gatebox**; no harness, routing script or check law was changed.
 
+That box run passed (**501.5 s, exit 0** in the copied `times.tsv`, Monocle started), but retrieval failed:
+`tar: ./KeptCheck.log: Cannot open: File exists`. The earlier laptop JVM had detached from its Git Bash shell
+and survived the shell-tree stop, holding the old log open. The transport wrapper therefore fell back locally;
+stopping that call produced an incomplete-log failure, not an assertion red. Captured the detached launchers'
+PIDs, start times and KeptCheck arguments in `target/ux25-detached-kept-processes.json`, then ended only those
+exact launcher trees (**27936**, original 18:30 call; **27352**, 18:43 fallback). The remote temporary run had
+already been cleaned up, so its full log could not be recovered. No partial log is offered as final proof.
+
+A further retry again found the one-second estimate and was stopped, including its identified detached JVM
+launcher **18356** (18:46 call). Archived the now-unlocked partial logs, then invalidated the timing entry
+inside Git Bash immediately before the clean named call. Its wrapper `target/ux25-hf1-kept-clean.txt`
+confirms the box route. These retries alter no source, assertion, routing script or exemption.
+
 Final `./batch-check.sh --fast` on the unchanged restored code: compile OK (**4 s**), maps regenerated,
 Stale **0 firm findings**; `target/ux25-hf1-final-fast.txt`. Pick against main `102e9d5de`: **ALL 306**,
 review line **not needed - no money, saves or threading in the diff**. The orchestrator nevertheless
