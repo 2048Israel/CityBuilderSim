@@ -93,7 +93,7 @@ final class SectorPanel {
         });
         ScrollPane body = PanelPieces.body(s.ui, column);
         s.body = body;
-        VBox head = Kept.scope("head", () -> PanelPieces.head(Kept.scope("figures", () -> listFigures(books, order)), Kept.scope("tools", this::listTools)));
+        VBox head = Kept.scope("head", () -> PanelPieces.head(Kept.scope("figures", () -> listFigures(books, order)), Kept.scope("strip", s::topStrip), Kept.scope("tools", this::listTools)));
         s.ui.setPage(Kept.scope("panel", () -> PanelPieces.page(head, body)));
     }
 

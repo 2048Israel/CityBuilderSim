@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The Government tab drawn in the panel beside the map (UX10, mockup 4): the five figures, the four pages' chips, and
+ * The Government tab drawn in the panel beside the map (UX10, mockup 4): the five figures, the three pages' chips, and
  * the page in one column, each of its cards the wide page's own at the panel's width.
  *
  * <p>WHY. The tab was drawn 1,480 px wide: two rings with the balance between them, a bridge of three tiles and two
@@ -37,6 +37,9 @@ final class GovernmentPanel {
     /** How many steps a column of the bridge shows before the rest fold: the wide page's. */
     private static final int BRIDGE_FOLD = 5;
 
+    /** How much room a tax's rate takes at the foot of its row, before its door (UX20). */
+    static final double ROW_RATE = 56;
+
     private final GovernmentScreen gov;
 
     GovernmentPanel(GovernmentScreen gov) {
@@ -50,7 +53,6 @@ final class GovernmentPanel {
             switch (gov.govPage) {
                 case "Revenue"  -> gov.revenuePage(c, em, na);
                 case "Spending" -> gov.spendingPage(c, em, na, all);
-                case "Output"   -> gov.outputPage(c, na);
                 default         -> overview(c, em, na, all);
             }
             c.getChildren().add(Kept.scope("doors", this::doors));
@@ -85,15 +87,9 @@ final class GovernmentPanel {
         return row;
     }
 
-    /** The Overview: the balance and its two rings, the walk from EARNED to BANKED, the central bank, the year against the economy, and what the government holds. */
+    /** The Overview: the screen's own, at the panel's width (UX20: the head, the alarm, the three counts, the month as a flow, the central bank's line, the year against the economy). */
     private void overview(VBox page, EconomyManager em, NationalAccounts na, List<CityNeeds.Need> all) {
-        page.getChildren().add(Kept.scope("budget", () -> gov.budgetCard(em, na, all)));
-        VBox bridge = Kept.scope("bridge", () -> gov.bridgeCard(na));
-        gov.targets.put(GovernmentScreen.BRIDGE, bridge);
-        page.getChildren().add(bridge);
-        if (gov.showsCentralBank()) page.getChildren().add(Kept.parkedScope("central bank", () -> gov.centralBankCard(gov.ui.game.getCentralBank())));
-        page.getChildren().add(Kept.scope("economy", () -> gov.economyCard(na)));
-        page.getChildren().add(Kept.scope("wealth", gov::wealthCard));
+        gov.overviewPage(page, em, na, all);
     }
 
     /* ----- the bridge, walked downward ----- */
@@ -110,7 +106,7 @@ final class GovernmentPanel {
                 if (i > 0) {
                     List<BridgeStep> col = at - 1 < steps.size() ? steps.get(at - 1) : List.of();
                     walk.getChildren().add(Kept.scope("column " + (at - 1), () -> Pieces.bridgeColumn(col, scale, GovernmentScreen::s, Palette.MONEY,
-                            Palette.MONEY_DARK, BRIDGE_FOLD, gov.open, "bridge:" + (at - 1), gov.ui::redraw)));
+                            Palette.MONEY_OUT, BRIDGE_FOLD, gov.open, "bridge:" + (at - 1), gov.ui::redraw)));
                 }
                 walk.getChildren().add(Kept.scope("anchor " + i, () -> anchor(anchors.get(at))));
             }
@@ -179,11 +175,19 @@ final class GovernmentPanel {
             l.setStyle(Palette.figure(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
             return l;
         }), Kept.scope("doors", () -> {
-            HBox doors = Kept.row(0);
+            // A tax's rate (UX20, mockup 10) stands before its door, in every row of Revenue's lists so the bars compare.
+            boolean rated = r.figures().size() > 3;
+            HBox doors = Kept.row(6);
+            if (rated) doors.getChildren().add(Kept.scope("rate", () -> {
+                Label rate = Kept.label(r.figures().get(3));
+                rate.setStyle(Palette.figure(Palette.SIZE_LABEL, Palette.TEXT_HEAD));
+                rate.setMinWidth(Region.USE_PREF_SIZE);
+                return rate;
+            }));
             if (r.door() != null) doors.getChildren().add(Kept.scope("door", () -> Pieces.door(r.doorWords(), Palette.ACCENT, r.door())));
             doors.setAlignment(Pos.CENTER_RIGHT);
-            doors.setMinWidth(ROW_DOOR);
-            doors.setPrefWidth(ROW_DOOR);
+            doors.setMinWidth(ROW_DOOR + (rated ? ROW_RATE : 0));
+            doors.setPrefWidth(ROW_DOOR + (rated ? ROW_RATE : 0));
             return doors;
         }));
         under.setAlignment(Pos.CENTER_LEFT);
@@ -217,24 +221,5 @@ final class GovernmentPanel {
             if (under2 != null) out.add(under2);
         }
         return out;
-    }
-
-    /* ----- the growth ----- */
-
-    /** The growth's five readings, the wide strip's own, each with its words behind it. */
-    Region growth(NationalAccounts na) {
-        double annual = Pieces.annualGdp(na);
-        long heads = gov.ui.game.getPopulationManager().getPopulation();
-        int recorded = na.getMonthsRecorded();
-        boolean estimated = Pieces.gdpEstimated(na);
-        return PanelPieces.figures(List.of(
-                PanelPieces.Figure.of(estimated ? "ANNUALISED" : "ANNUAL GDP", GovernmentScreen.m(annual), Palette.TEXT_HEAD,
-                        estimated ? recorded + " months scaled up" : "the last twelve months"),
-                PanelPieces.Figure.of("TREND", GovernmentScreen.m(na.getTrendGdp()), Palette.TEXT_HEAD, "a month, twelve-month average"),
-                PanelPieces.Figure.of("PER HEAD", heads > 0 ? Money.moneyFull(annual / heads) : "—", Palette.TEXT_HEAD, "a year"),
-                PanelPieces.Figure.of("A YEAR AGO", recorded >= 13 ? GovernmentScreen.minus(Formats.INSTANCE.change(na.getYearOnYearGrowth(), 0, "%+.1f%%")) : "—",
-                        Palette.TEXT_HEAD, recorded >= 13 ? "nominal, on that month" : "needs " + (13 - recorded) + " more months").to(GovernmentScreen.YOY_INFO, null),
-                PanelPieces.Figure.of("A MONTH AGO", GovernmentScreen.minus(Formats.INSTANCE.change(na.getMonthlyGrowthAnnualised(), 0, "%+.0f%%")),
-                        Palette.TEXT_HEAD, "annualised").to(GovernmentScreen.MOM_INFO, null)));
     }
 }

@@ -27,7 +27,7 @@
 
 **Uses:** [Palette](Palette.md) (445), [Kept](Kept.md) (249), [PanelPieces](PanelPieces.md) (106), [InfrastructureManager](InfrastructureManager.md) (64), [Traffic](Traffic.md) (39), [CityNeeds](CityNeeds.md) (38), [ServicesScreen](ServicesScreen.md) (35), [BuildAdvice](BuildAdvice.md) (32), [Icons](Icons.md) (24), [Freight](Freight.md) (24), [FreightView](FreightView.md) (24), [Pieces](Pieces.md) (18), [TaxPolicy](TaxPolicy.md) (13), [BuildScreen](BuildScreen.md) (9), [EconomyManager](EconomyManager.md) (9), [Sector](Sector.md) (9), [Ports](Ports.md) (7), [Haulage](Haulage.md) (6), [Money](Money.md) (5), [Good](Good.md) (5), [MiniMapFrame](MiniMapFrame.md) (4), [CareType](CareType.md) (3), [PolicyScreen](PolicyScreen.md) (3), [UserInterface](UserInterface.md) (2), [GoodsMarket](GoodsMarket.md) (2), [SummaryScreen](SummaryScreen.md) (1), [Ladder](Ladder.md) (1), [Levers](Levers.md) (1), [HouseholdAccounts](HouseholdAccounts.md) (1), [PayTier](PayTier.md) (1)... and 3 more
 
-**Used by (5):** [Frame](Frame.md), [KeptBench](KeptBench.md), [PagePictures](PagePictures.md), [PanelBench](PanelBench.md), [UserInterface](UserInterface.md)
+**Used by (6):** [Frame](Frame.md), [GovernmentScreen](GovernmentScreen.md), [KeptBench](KeptBench.md), [PagePictures](PagePictures.md), [PanelBench](PanelBench.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

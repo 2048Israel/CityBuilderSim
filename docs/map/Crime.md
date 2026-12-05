@@ -1,4 +1,4 @@
-# Crime.java - 525 lines · 61 methods · 18 constants · model
+# Crime.java - 542 lines · 62 methods · 18 constants · model
 
 `ham/citybuildersim/Crime.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
 
@@ -79,7 +79,7 @@
 | 270 | · lifetime |
 | 274 | · the month |
 | 367 | · reading |
-| 460 | · saving |
+| 477 | · saving |
 
 ## Enum constants
 
@@ -114,7 +114,7 @@
 | 119 | `Crime.SENTENCE_MONTHS` | `6` | Months a sentence lasts. |
 | 156 | `Crime.CAUSES` | `Cause.values().length` |  |
 | 227 | `Crime.K` | `strikeK()` | Crimes a month per point of pressure. |
-| 462 | `Crime.STATE_LENGTH` | `SENTENCE_MONTHS + 5 + CAUSES + 13 + 2 + 5` |  |
+| 479 | `Crime.STATE_LENGTH` | `SENTENCE_MONTHS + 5 + CAUSES + 13 + 2 + 5` |  |
 
 ## Fields (state)
 
@@ -137,7 +137,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 66 | 460 | **type** `public class Crime` | Crime, the police who deter and catch it, and the prisons that hold who they catch. |
+| 66 | 477 | **type** `public class Crime` | Crime, the police who deter and catch it, and the prisons that hold who they catch. |
 
 ### the dials (lines 68-120)
 
@@ -178,7 +178,7 @@
 | 355 | 5 | `public void recordStolen(double fromHouseholds, double fromBusinesses)` | What the thieves actually got - which is less than getTheftWanted() when the households or the businesses had less than that to take. |
 | 362 | 4 | `public void setCosts(double payroll, double upkeep)` | What the police and the prisons cost this month. |
 
-### reading (lines 367-459)
+### reading (lines 367-476)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -195,38 +195,40 @@
 | 392 | 3 | `public double getCrimes(Cause c)` | ...of which this many from one cause, by its share of the pressure. |
 | 401 | 6 | `public double crimesAt(double otherCoverage)` | What this month's reasons would have made at another coverage: the groups the same, the part the police are missing moved, and what the police leave of it. |
 | 409 | 1 | `public double crimesWithoutPolice()` | ...and with no police at all, for how much the police are taking off. |
-| 411 | 1 | `public double getViolent()` |  |
-| 412 | 1 | `public double getProperty()` |  |
-| 413 | 1 | `public double getKilled()` |  |
-| 416 | 1 | `public double getInjuredShare()` | The share of the city off work this month with an injury. |
-| 419 | 1 | `public double getTheftWanted()` | What the month's thefts would take if there were money to take. |
-| 420 | 1 | `public double getStolenFromHouseholds()` |  |
-| 421 | 1 | `public double getStolenFromBusinesses()` |  |
-| 422 | 1 | `public double getStolen()` |  |
-| 424 | 1 | `public double getCaught()` |  |
-| 425 | 1 | `public double getAdmitted()` |  |
-| 426 | 1 | `public double getNotHeld()` |  |
-| 427 | 1 | `public double getReleased()` |  |
-| 428 | 1 | `public double getReleasedEarly()` |  |
-| 431 | 3 | `public double getRatePer100k()` | Crimes a year per 100,000 people, at this month's pace. |
-| 436 | 3 | `public double getRateVsCanada()` | The rate against Canada's: 1 is Canada. |
-| 441 | 3 | `public double getOfficersPer100k()` | Officers per 100,000 people. |
-| 446 | 3 | `public double getPrisonersPer100k()` | Prisoners per 100,000 people. |
-| 450 | 1 | `public double getPayroll()` |  |
-| 451 | 1 | `public double getUpkeep()` |  |
-| 452 | 1 | `public double getGrossCost()` |  |
-| 454 | 1 | `public double getEverCrimes()` |  |
-| 455 | 1 | `public double getEverKilled()` |  |
-| 456 | 1 | `public double getEverStolen()` |  |
-| 457 | 1 | `public double getEverAdmitted()` |  |
-| 458 | 1 | `public double getEverNotHeld()` |  |
+| 412 | 1 | **type** `public record Forecast(double coverageNow, double coverageWith, double crimesNow, double crimesWith)` | What one more station would buy: the coverage and the month's crimes now, and with its officers on the beat (UX20). |
+| 422 | 5 | `public Forecast oneMoreStation(double stationOfficers)` | One more station's forecast (UX20, docs/queue/UX20.md 7): this month's coverage and crimes, and both again with {@code stationOfficers} more staffed officers, at this month's reasons (crimesAt()). |
+| 428 | 1 | `public double getViolent()` |  |
+| 429 | 1 | `public double getProperty()` |  |
+| 430 | 1 | `public double getKilled()` |  |
+| 433 | 1 | `public double getInjuredShare()` | The share of the city off work this month with an injury. |
+| 436 | 1 | `public double getTheftWanted()` | What the month's thefts would take if there were money to take. |
+| 437 | 1 | `public double getStolenFromHouseholds()` |  |
+| 438 | 1 | `public double getStolenFromBusinesses()` |  |
+| 439 | 1 | `public double getStolen()` |  |
+| 441 | 1 | `public double getCaught()` |  |
+| 442 | 1 | `public double getAdmitted()` |  |
+| 443 | 1 | `public double getNotHeld()` |  |
+| 444 | 1 | `public double getReleased()` |  |
+| 445 | 1 | `public double getReleasedEarly()` |  |
+| 448 | 3 | `public double getRatePer100k()` | Crimes a year per 100,000 people, at this month's pace. |
+| 453 | 3 | `public double getRateVsCanada()` | The rate against Canada's: 1 is Canada. |
+| 458 | 3 | `public double getOfficersPer100k()` | Officers per 100,000 people. |
+| 463 | 3 | `public double getPrisonersPer100k()` | Prisoners per 100,000 people. |
+| 467 | 1 | `public double getPayroll()` |  |
+| 468 | 1 | `public double getUpkeep()` |  |
+| 469 | 1 | `public double getGrossCost()` |  |
+| 471 | 1 | `public double getEverCrimes()` |  |
+| 472 | 1 | `public double getEverKilled()` |  |
+| 473 | 1 | `public double getEverStolen()` |  |
+| 474 | 1 | `public double getEverAdmitted()` |  |
+| 475 | 1 | `public double getEverNotHeld()` |  |
 
-### saving (lines 460-525)
+### saving (lines 477-542)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 469 | 17 | `public double[] getState()` | The ring, and the month as it was struck - the migration pull, the killings and the injuries next month read are this month's figures, and a flow cannot be rebuilt from the state a month ended in. |
-| 488 | 17 | `public boolean restore(double[] saved)` |  |
-| 506 | 9 | `public void reset()` |  |
-| 517 | 8 | `public void redenominate(double scale)` | Money in the new unit. |
+| 486 | 17 | `public double[] getState()` | The ring, and the month as it was struck - the migration pull, the killings and the injuries next month read are this month's figures, and a flow cannot be rebuilt from the state a month ended in. |
+| 505 | 17 | `public boolean restore(double[] saved)` |  |
+| 523 | 9 | `public void reset()` |  |
+| 534 | 8 | `public void redenominate(double scale)` | Money in the new unit. |
 
