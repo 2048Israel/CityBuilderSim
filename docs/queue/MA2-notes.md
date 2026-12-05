@@ -80,16 +80,72 @@ The direct launcher's ExitCode field was lost after WaitForExit/Refresh:
 these two verdicts come from the complete assertion summaries, not from
 the blank exit fields. A separate process-handle monitor now captures
 subsequent exits in `target/ma2cx-exits.progress`. The helper is checking
-the provenance of a data-file warning in SaveFileCheck's child output.
+the provenance of a data-file warning in SaveFileCheck's output.
 
-At 17:34 MA2-checks reported a new MonetaryCheck red while the harness
-continued: `the original common headline basket at observed grocery floors
-retains at least the effect bound`. This is not the recorded MTW1 timing
-line. The helper is tracing HF1's mend, the current metrics and the prior
-MA2 review, with reality checked before any proposed change to a law.
-No threshold, fixture, model or check has been changed; the 80 request
-waits for the reading. The publication paragraph no longer claims all
-MonetaryCheck rate laws pass while this result is unresolved.
+At 17:34 MA2-checks reported MonetaryCheck's `the original common headline
+basket at observed grocery floors retains at least the effect bound` as a
+new red. At 17:38 its comparison with main's records corrected that:
+`docs/notes/known-reds.txt` already names the exact label under RTS1 and
+`docs/notes/gate.txt` preserves its FAIL. No duplicate branch exemption is
+needed. The current common-basket effect is -0.403858 points observed,
++0.508101 at grocery floors against the unchanged 1-point bound; verified
+scarcity contributes +0.911959 points (physical shortage months 82-84).
+The helper is finishing the scoped reading and the remaining check outputs.
+No threshold, fixture, model or check has been changed. The publication
+paragraph describes ExpectationsCheck's coverage without claiming every
+MonetaryCheck assertion passes.
+
+At 17:39 the helper resolved SaveFileCheck's data warning: WN3's `wm-none`
+fixture deliberately clears `cbs.world` in the same JVM, proves literal
+prices/no world/no partners, then restores the original property in
+`finally`. The main harness used the explicitly named world data before
+that fixture; there is no missing-data run or skip.
+
+MonetaryCheck finished with three failed assertions (exit 1 captured by
+the process-handle monitor): RTS1's original common-basket floor effect
++0.508101 points (main's record), MTW1's whole-window timing 1.295707
+against .750 (branch's recorded class), and a genuinely new `(c)` town-21
+contrary effect at the grocery floors (-0.0737 points common basket,
+-0.4041 own basket). HF1's notes read +0.1165 for its town after the
+shortage-under-cap mend. The pooled common-basket floor effect remains
++2.130125 against the 1-point bound, and the shortage/target/settling
+guards pass. The helper is tracing the new town-21 residual; no assertion
+or model change or new exception has been made. The 80 remains unstarted.
+
+The 17:44 trace reading narrows town 21: low 3% common-floor inflation is
+5.072738%, high 40% is 5.146457% (-.073718 points); expected inflation falls
+2.510020% to .521571% and native service growth 2.437505% to .502965%.
+The expectation channel is live. The floor removes retail scarcity but
+retains each run's supplier invoices/local-import mix and opening-price
+maximum, so the residual needs a contribution decomposition, not a stance
+retuning. The orchestrator approved a whole-prefix controlled probe on
+main 0.9.284 and MA2 at 17:49 (mail 20261205-174924-076-orchestrator-46b7),
+after the seven finish, one JVM and committed memory <=80%. It explicitly
+forbids restating `(c)` or adding an exception before its answer to the
+cause report. If the cause is MA2's own, mend it; the 80 waits either way.
+
+PriceLevelCheck reported `--twin-played: the twins part only where rounding
+parts two cities of one level (month71:0 same-level pairs and1 across)`
+while still running (17:51). This resembles queued PLT1 way (a), not the
+LE1-repaired comparison measure. The helper is checking classification;
+no known-red row has been added for this result.
+
+PriceLevelCheck finished at 17:56 (exit 1): one FAIL, the played twin onset
+at month 71, and one partial skip of equalities after month 70; its other
+three twin variants complete without parting. The current output does not
+name the first-across series or prove a same-series same-level fork at 72,
+so the old PLT1 evidence at 85/86 is insufficient to exempt this result.
+The raw child files were deleted by TempDirs at the end. The scoped
+diagnostic is eight sequential `PriceLevelCheck --twin-played` children
+with `cbs.priceLevel.months=72`, today's/model's factor each at the
+model's four NUDGES; retain stdout outside TempDirs and compare all live
+S rows with the existing comparison rules. No full harness rerun is needed
+to identify the month-71 key and month-72 controls. This remains open.
+
+CentralBankPaceCheck passed on the box (157 emitted OK labels; exit 0,
+suite green) after the box became free, so the runner returned to normal
+batch-check routing. PrizeCheck also exited 0 at 17:59. DrawnEdgeCheck is
+the final named check still running before the approved monetary probe.
 
 **Earlier handoff (12-04 07:55, after the laptop's restart).**
 - Main 0.9.274 (MED2) is merged (671cae5c2). MonetaryCheck,
