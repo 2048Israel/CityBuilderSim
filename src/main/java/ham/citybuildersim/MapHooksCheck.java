@@ -72,7 +72,8 @@ import java.util.Set;
  *      eases in, each click is in the view it was made in, to the last digit, and opens its building with no card logged;
  *      a Follow joined again mid-month has the log's card.
  *
- *  13. THE GLOBE HIDES THE CARD, whose building it does not draw, and the plane shows it again (REV-UX5).
+ *  13. THE GLOBE HIDES THE CARD, whose building it does not draw, and the plane shows it again (REV-UX5); and (UXM1) a notch
+ *      inside the handoff, where the globe's picture is laid over the plane, the traffic lens's streets are laid after it, over it.
  *
  *  14. NOTHING IS PLACED ON THE MAP, AND LAND IS STILL BOUGHT FROM IT (UX18; UX7's placing, which this section proved until then,
  *      is gone: Jerus, 2026-12-02, "get rid of it and remove the option to place it on the map"). Build's card has one way to order,
@@ -100,7 +101,8 @@ import java.util.Set;
  *  20. THE TRAFFIC LENS (UXM1, mockup 5): the console's Traffic and Roads' "Traffic on the map" tint every street in view, near and
  *      far, in the colour of the model's word for the streets' one flow (the model keeps the city's, not a street's), with a key of
  *      its getters' words inside the map's free part; a month keeps it; Traffic again, the switch again, None and another city put
- *      it out, and the picture is the one before.
+ *      it out, and the picture is the one before; far out, a district whose plan is let go is tinted from its far picture's paved
+ *      streets.
  *
  *  21. THE CHAIN'S CALL-OUTS (UXM1, mockup 6): The chain in the panel has what comes in and what goes out at the town's edge,
  *      ChainView's lines, inside the map's free part and clear of each other; the new month's a month on; none beside the list,
@@ -159,6 +161,12 @@ public class MapHooksCheck {
 
     /** The place on Earth section 13's city is founded at. */
     static final String EARTH_SPOT = "Medellin";
+
+    /** How far inside the handoff section 13 looks at the traffic lens, in notches of the wheel: 0.1, where the globe's picture is laid over the plane at 90% (GlobeFrame.crossfade()). */
+    static final double SWAP_DEPTH = 0.1;
+
+    /** Where section 20's far picture has its paved band across (its band down at half of it) and its highway's, in plots: 96 and 200, on whole pixels of DistrictPicture.PLOTS_A_PIXEL. */
+    static final int PAVED_AT = 96, HIGHWAY_AT = 200;
 
     /** Frames drawn with nothing moved, the most months waited for a map whose plots have moved, and the houses opened in each for one whose tile has. */
     static final int STILL_FRAMES = 5, MONTHS_MOVED = 3, MONTHS_BUILT = 6, HOMES_BUILT = 40;
@@ -1095,12 +1103,28 @@ public class MapHooksCheck {
         b.lookAt(view[0], view[1], 0.5);
         b.drawn();
         check("far out, the districts' streets still tinted (level " + b.level() + ")", b.trafficOn() && b.streetsTinted() > 0, String.valueOf(b.streetsTinted()));
-        int[][] far = b.picture();
-        b.consoleLens("None");
+        int[][] far = b.stillPicture();
+        double[] farKey = b.trafficKeyBox();
+        String farTone = b.streetsTone();
+        b.traffic(false);
         b.drawn();
-        int seen = MapBench.differing(far, b.picture(), MapBench.SEEN);
-        check("...and seen: " + seen + " pixels plainly another colour than the same view without it", seen > 0);
-        b.consoleLens("Traffic");
+        int[][] bare = b.stillPicture();
+        int seen = far == null || bare == null || farTone == null ? -1 : MapBench.toned(far, bare, farTone, farKey);
+        check("...and seen: " + seen + " pixels laid in its tone, a third of the way or more, against the same view without it, its key left out", seen > 0);
+        // Where a district's plan is let go (a map keeps CityMap.PLANS_KEPT, fewer than the far view's pictures) the lens reads its far
+        // picture: a district's picture of a paved band across and one down, and a highway's band, has the paved blocks tinted and no other.
+        byte[] plots = new byte[World.DISTRICT * World.DISTRICT];
+        for (int i = 0; i < DistrictPicture.PLOTS_A_PIXEL; i++) for (int k = 0; k < World.DISTRICT; k++) plots[(HIGHWAY_AT + i) * World.DISTRICT + k] = DistrictPicture.HIGHWAY;
+        for (int i = 0; i < DistrictPicture.PLOTS_A_PIXEL; i++) for (int k = 0; k < World.DISTRICT; k++) {
+            plots[(PAVED_AT + i) * World.DISTRICT + k] = DistrictPicture.PAVED;
+            plots[k * World.DISTRICT + PAVED_AT / 2 + i] = DistrictPicture.PAVED;      // across the highway's band too: paved there
+        }
+        DistrictPicture pic = DistrictPicture.of(plots, 1, 1, 0, 0);
+        int coarse = 4 * DistrictPicture.PLOTS_A_PIXEL, across = DistrictPicture.SIDE, down = DistrictPicture.SIDE / 4;
+        int fine = MapBench.pictureStreets(pic, DistrictPicture.PLOTS_A_PIXEL), wide = MapBench.pictureStreets(pic, coarse);
+        check("far out, a district whose plan is let go is tinted from its far picture: its paved blocks, " + fine + " at 8 plots a pixel and "
+                + wide + " at 32, and not its highway's", fine == 2 * across - 1 && wide == 2 * down - 1, (2 * across - 1) + " and " + (2 * down - 1) + " wanted");
+        b.traffic(true);
         b.drawn();
         b.lookAt(view[0], view[1], view[2]);
         b.frame.anotherCity();
@@ -1777,6 +1801,21 @@ public class MapHooksCheck {
         if (view != null) b.lookAt(view[0], view[1], view[2]);
         b.frame.mapIdle(IDLE_MS);
         check("...and back on the plane it is, with its building", b.cardBox() != null && at != null && b.boxOf(at) != null && inside(b.cardBox(), b.frame.groundBox()));
+        // (UXM1) A notch inside the handoff the globe's picture is laid over the plane (MapView's swap): the lens's streets go over it.
+        // This town is a street pixel or two at that scale, too few to read by their pixels: the frame's own order is read, and
+        // section 20 sees the streets far out by their pixels.
+        if (view != null) {
+            b.traffic(true);
+            b.lookAt(view[0], view[1], Math.pow(GlobeFrame.ZOOM_STEP, SWAP_DEPTH) / GlobeFrame.HANDOFF_PLOTS);
+            b.stillPicture();
+            double[] near = b.view();
+            double laid = near == null ? 0 : GlobeFrame.crossfade(World.PLOT_M / 1000 / near[2]);
+            int tinted = b.streetsTinted();
+            check("a notch inside the handoff, the globe's picture laid over the plane at " + Math.round(laid * 100) + "%: the traffic lens's streets ("
+                    + tinted + " districts) are laid after it, over it", laid > 0 && tinted > 0 && b.streetsOverSwap());
+            b.traffic(false);
+            b.drawn();
+        }
         b.frame.shut();
     }
 

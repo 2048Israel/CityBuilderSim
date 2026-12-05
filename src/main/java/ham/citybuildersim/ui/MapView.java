@@ -741,6 +741,7 @@ final class MapView {
         resetGlobe();
         side = place = litSide = litPlace = overSide = overPlace = -1;
         lenses.forget();        // (UXM1) the traffic lens and the call-outs are the last city's
+        layer = swapLayer = streetsLayer = 0;
         fittedFor = Long.MIN_VALUE;
         // The island hatch is keyed on the books' version, which restarts at every load (ET5): another city's key can equal this one's.
         // ...and so are the globe's numbers, the picked ground's shapes and the box's preview on the land's, which the same ground founded again reads (NGR1).
@@ -1317,6 +1318,7 @@ final class MapView {
     private void drawView() {
         labelCall = null;
         hitTol = -1;
+        layer = swapLayer = streetsLayer = 0;      // (UXM1) the layers this frame lays, in their order
         if (drawLoading()) return;      // (CM1) a replay's move being loaded: the words alone
         if (onGlobe()) {
             drawGlobe();
@@ -1331,14 +1333,16 @@ final class MapView {
         boatsLive = false;
         trucksStand = 0;
         aimLabel(f);
+        // (UXM1) Where the globe's picture is laid over the plane (the swap below), the lens's streets go over it, or it hides them.
+        boolean swapOver = expanded && globe != null && tiles != null && globe.crossfade() > 0;
         if (tiles != null) {
             int level = f.level();
             if (level == MapFrame.FAR) {
                 drawNodes(gc, f);
-                lensStreets(gc, f);
+                if (!swapOver) lensStreets(gc, f);
             } else {
                 drawTiles(gc, f, level);
-                lensStreets(gc, f);     // (UXM1) the traffic lens's streets, over the ground and under what moves on it
+                if (!swapOver) lensStreets(gc, f);     // (UXM1) the traffic lens's streets, over the ground and under what moves on it
                 harbourYards(gc, f);
                 harbourQuay(gc, f);
                 boats(gc, f, level);
@@ -1355,8 +1359,10 @@ final class MapView {
                 gc.setGlobalAlpha(a);
                 drawGlobeImage(gc);
                 gc.setGlobalAlpha(1);
+                swapLayer = ++layer;
             }
         }
+        if (swapOver) lensStreets(gc, f);
         planeBorders(gc, f);
         worldLines(gc, f);
         overlays(gc, f);
@@ -1433,6 +1439,12 @@ final class MapView {
     /** The traffic lens and the call-outs, and what the last frame drew of them (the console, Roads, the checks). */
     MapLenses lenses() { return lenses; }
 
+    /** The layers the last frame laid, counted in their order: the swap's globe picture, the lens's streets (0 for not laid). */
+    private int layer, swapLayer, streetsLayer;
+
+    /** Whether the last frame laid the swap's globe picture and the traffic lens's streets after it, over it (the checks'). */
+    boolean streetsOverSwap() { return swapLayer > 0 && streetsLayer > swapLayer; }
+
     /** The traffic lens on or off (the console's Traffic, Roads' "Traffic on the map"). */
     void traffic(boolean on) {
         if (lenses.traffic(on)) requestDraw();
@@ -1448,6 +1460,7 @@ final class MapView {
     private void lensStreets(GraphicsContext gc, MapFrame f) {
         if (!expanded || landTools) return;
         lenses.streets(gc, f, shownMap, ui.game);
+        if (lenses.traffic()) streetsLayer = ++layer;
         if (lenses.owed()) requestDraw();
     }
 

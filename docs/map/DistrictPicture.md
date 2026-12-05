@@ -43,7 +43,7 @@
 
 **Uses:** [BuildingVisual](BuildingVisual.md) (34), [World](World.md) (11), [DistrictPlan](DistrictPlan.md) (9), [TileRaster](TileRaster.md) (4), [CityMap](CityMap.md) (1)
 
-**Used by (3):** [CityMap](CityMap.md), [MapCheck](MapCheck.md), [MapTiles](MapTiles.md)
+**Used by (6):** [CityMap](CityMap.md), [MapBench](MapBench.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MapLenses](MapLenses.md), [MapTiles](MapTiles.md)
 
 ## Sections
 

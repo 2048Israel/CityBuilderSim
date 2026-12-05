@@ -39,16 +39,27 @@ Interface only: no model class, no save, no dial of the model.
   for every street: the model keeps the city's, not a street's"). A street-by-street lens needs a model figure first:
   for Jerus, not queued.
 - ★5 The streets tinted are the plan's surfaced streets (gravel, paved, the seams, under a highway); tracks (no road
-  bought) and the highways themselves are not, the highways running at free flow by the model's construction. Keep.
+  bought) and the highways themselves are not, the highways running at free flow by the model's construction. Over the
+  ground and under the boats, trains and lorries; but a notch inside the handoff, where the globe's picture is laid over
+  the plane (MapView's swap, GlobeFrame.crossfade()), over that picture, or it hides them (MapHooksCheck 13). Keep.
+- ★5b FAR OUT, THE FAR VIEW'S GRAIN. The lens plans nothing: it reads a district's plan where the map keeps it current.
+  A map keeps CityMap.PLANS_KEPT (64) plans and the far view draws PICTURES_KEPT (128) district pictures, and an edge
+  district's plan waits on its band's packing, which a picture does not draw: the big city's whole view had its pictures
+  and no plan the lens could read, and its first two pictures showed no street. Where the plan is let go the lens reads
+  the district's far picture (DistrictPicture, 8 plots a pixel, each pixel one plot of its 64 picked by a hash): its
+  PAVED pixels, a sample of the paved streets in proportion, as the far view itself draws them, its gravel ground as
+  there. Planning on the FX thread to draw every street would cost a frame its budget. Keep.
 - ★6 The key and the call-outs are drawn on the map's canvas, not as nodes: no scene graph, no Kept rules, no other
   batch's file; MapLenses records what the last frame drew for the checks. Keep.
 - ★7 Traffic sits in the console's card of all the lenses, not in the wing's five (the wing is one height; a sixth
   button would wrap past it); Roads' chip is the near door. Keep, or Jerus moves it to the wing.
 - ★8 The lens is a view, not saved (as a lit set is not): no save change, no SaveFileCheck owed; another city puts it out.
-- ★9 Cheap: a district's street picture (256x256, one pixel a plot) is made once a plan, at most MADE_A_FRAME (4) a
-  frame, the next frame asked while any is owed, and drawn as one image a district; nothing per pointer move (a row's
-  enter and exit relight the map once, MapLit.set() keeps a set of the same kinds, and MapHooksCheck 18 counts no frame
-  while the pointer moves on a row).
+- ★9 Cheap: a district's street picture (one pixel a plot near; farther out its plots pooled in blocks of 2, 4, 8... so a
+  pixel is never under LEAST_PX, the block a street's where any plot of it is one, drawn unsmoothed: a one-plot street
+  scaled under a pixel and smoothed would fade into the ground) is made once a plan (or far picture) and pooling, at most MADE_A_FRAME
+  (4) a frame, the last pooling's standing in across a zoom's step, the next frame asked while any is owed, and drawn as
+  one image a district; nothing per pointer move (a row's enter and exit relight the map once, MapLit.set() keeps a set
+  of the same kinds, and MapHooksCheck 18 counts no frame while the pointer moves on a row).
 
 ## Files, and the shared ones by name
 
@@ -58,17 +69,66 @@ Interface only: no model class, no save, no dial of the model.
   "UXM1: the row under the pointer lights its buildings on the map".
 - MapCards (UX23's file), three edits beside: pageSet()'s "sector" case asks the row under the pointer first; relight()
   (new); toneLines()'s words are the credit legend only for the bank's set, else the row's.
-- MapView: the lens field and four small methods in a section of their own; two lines in drawView, one in forget().
+- MapView: the lens field and five small methods in a section of their own (streetsOverSwap() the checks': the layers
+  a frame lays, counted); in drawView the streets (after the swap's globe picture where one is laid) and the key; two
+  lines in forget().
 - BottomConsole: place()'s last lines tell the map its free part; trafficOn()/traffic(); Traffic in the card of all
   lenses; None puts the lens out too.
 - InfrastructureScreen: Roads' one line and its chip, trafficSwitch().
 - MapBench (shared bench): a section of its own (the pointer through the scene's mouse handling, rows, the lens's and
-  the call-outs' records) and two pictures; PagePictures: the two pages after the opening policies, so that no other
-  page's number moves. MapHooksCheck: sections 18-21, beside.
+  the call-outs' records, a still picture and the share of the way to a tone) and two pictures; PagePictures: the two
+  pages after the opening policies, so that no other page's number moves. MapHooksCheck: sections 18-21 and one line
+  at the end of 13, beside.
 
 ## The checks
 
-(filled in below as they run)
+The box held HF1's and GCL1's dry runs all morning, so these ran on the laptop, one at a time (timing soft there).
+
+- The pick (`sh tools/pick.sh origin/main HEAD`): MapCheck MapHooksCheck NewGameCheck TimingCheck, 4 of 305; review not
+  needed (no money, saves or threading in the diff).
+- MapCheck (BridgeMapCheck with it), MapWaitCheck, NewGameCheck, PanelPagesCheck, DrawnEdgeCheck, MapHooksCheck: all OK.
+- UiSteadyCheck: all OK, 191 pages (the two new pictures among them): none moves, rebuilds, grows or loses its place.
+- MapHooksCheck, sections 18-21 (new) and 13's new last line: all OK, 252 OK.
+  Each was red before its fix as it was built: 19's second row pointed at with the first row's place after a reveal
+  scrolled the page (each row is now found just before it is pointed at); 20's None that did not redraw the page, so Roads' switch still showed on.
+- The far view, found by the big city's pictures (★5, ★5b), each red by mutation first:
+  - 20 "far out ... seen": the pictures with the lens on and off are taken once the map holds still (two running the
+    same, MapBench.stillPicture()), and only the lens is put out, its key left out of the count: the first form, by
+    None and at once, counted 200,484 pixels, most of them nodes still coming in, and passed with the lens doing
+    nothing. Read as the share of the way each pixel moved to the tone (MapBench.toned(), a third or more): a green
+    tint over grass moves no channel by 80. 117 pixels now, the young town far out.
+  - 20 "a district whose plan is let go is tinted from its far picture": a picture of a paved band across, one down
+    and a highway's band, through DistrictPicture.of(): its 63 paved pixels at 8 plots a pixel, 15 blocks at 32, the
+    highway's none. Red before the lens read pictures (it drew nothing there).
+  - 13 "a notch inside the handoff ... laid after it, over it": the Earth town is a street pixel or two at that scale,
+    too few to read by pixels (one pixel moved a tenth of the way, on the image's edge), so the frame's order is read
+    (MapView numbers the layers it lays). Red with the fix mutated off (the streets drawn before the swap), green with
+    it. Its first form, by pixels, passed under the mutation: dropped.
+- KeptCheck on the laptop: 3 reds, none of this batch's pages. Two are the HT1-H paper fixtures (the bank rules pane's
+  floor, the six papers), box-tuned and red on main on the laptop; the third is section 83, Household money's kept page
+  against a page built new, 200 to 327 pixels apart in its column at 2 of 3 months (the page's own column; nothing of
+  this batch draws there). TO FILL: the box's verdict.
+- Stale: one firm finding (CLAUDE.md's count of the interface's files, 106, now 107 with MapLenses): fixed. 0 firm since.
+- TimingCheck (KeptTimingCheck with it), the box: TO FILL.
+
+## Pictures
+
+In docs/queue/UXM1/. By `ui.PagePictures playtest 115 0` (the young town, month 120) and `playtest 2400 1` (the big
+city, month 2,406), the before on main at e6b876934 (a spare worktree, its own PagePictures) and the after on the
+branch. PagePictures has two new pages, `map-traffic` (Roads, the lens on) and `map-list-hover` (the list, the pointer
+on the first losing sector with works, or the largest).
+
+- `roads-young-before.png` / `traffic-young-after.png`: Roads in the panel; after, the town's streets green (100% flow,
+  clear) and the key at the map's foot, its third line the grain.
+- `traffic-big-after.png`: the big city's whole view, 93% flow, congested, red. Its districts' plans are let go there, so
+  the lens tints their far pictures' paved pixels (★5b): the grey street dots of the far view turn red, at its grain. The
+  two takes before showed no street at all.
+- `list-big-before.png` / `list-hover-big-after.png`: The list; after, the pointer on Retail, losing $10.7B a month: its
+  districts red on the map (far out, the districts that hold its works tinted, as a page's lit set is there), the
+  legend's line the loss.
+- `chain-young-before.png` / `chain-young-after.png`: The chain; after, "In from abroad $33.7k a month" at the town's
+  west (crops, fruit, drinks, and 11 more a sector here would make) and "Out to the world $44.3k a month" under it
+  (Industry), the figures the page's BOUGHT ABROAD and SOLD ABROAD.
 
 ## The trace
 

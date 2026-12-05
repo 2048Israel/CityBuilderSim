@@ -747,6 +747,21 @@ public final class MapBench {
 
     /** The traffic lens: whether it is on, and what the last frame drew of it: the districts whose streets it tinted, their colour, the key's lines and box {x, y, w, h}. */
     public boolean trafficOn() throws Exception { return fx(() -> map().lenses().traffic()); }
+    /** The traffic lens put on or out alone (BottomConsole.traffic(), what its Traffic and Roads' switch call), nothing else the console shows moved. */
+    public void traffic(boolean on) throws Exception { act(() -> ui.frame.console.traffic(on)); }
+    /** Whether the last frame laid the swap's globe picture over the plane and the traffic lens's streets after it, over it. */
+    public boolean streetsOverSwap() throws Exception { return fx(() -> map().streetsOverSwap()); }
+    /** Of the districts the last frame tinted, those from their far pictures, their plans let go. */
+    public int streetsFromPictures() throws Exception { return fx(() -> map().lenses().fromPictures()); }
+
+    /** The pixels the lens tints of a district's far picture at a pooling, PLOTS_A_PIXEL or more (MapLenses.picture()): what it draws where the plan is let go. */
+    public static int pictureStreets(ham.citybuildersim.DistrictPicture pic, int pool) {
+        WritableImage img = MapLenses.picture(pic, 0xffffffff, pool);
+        if (img == null) return 0;
+        int n = 0;
+        for (int y = 0; y < (int) img.getHeight(); y++) for (int x = 0; x < (int) img.getWidth(); x++) if (img.getPixelReader().getArgb(x, y) != 0) n++;
+        return n;
+    }
     public int streetsTinted() throws Exception { return fx(() -> map().lenses().districtsTinted()); }
     public String streetsTone() throws Exception { return fx(() -> map().lenses().tone()); }
     public List<String> trafficKey() throws Exception { return fx(() -> map().lenses().keyLines()); }
@@ -766,6 +781,36 @@ public final class MapBench {
         return n;
     }
 
+    /** How far toward the lens's tone a pixel must have moved to count as laid in it: half the streets' alpha, 0.31 - a street drawn under the swap's globe picture at 90% moves 0.06 of the way, one over it 0.62. */
+    public static final double TONED = MapLenses.STREET_ALPHA / 2;
+
+    /** How far a pixel's channel must lie from the tone for the share it moved to be read: 32 of 255. */
+    static final int TONE_ROOM = 32;
+
+    /**
+     * The pixels the lens laid its tone over: of a picture with it on and one with it off (stillPicture()), those that moved
+     * TONED or more of the way from the bare pixel to the tone, on the channel where the tone lies farthest from it (TONE_ROOM
+     * or more), outside a box of the canvas, {x, y, w, h} (its key; null for none). A tint green over grass moves no channel
+     * far, so a count of channels SEEN apart misses it; the share it moved does not.
+     */
+    public static int toned(int[][] on, int[][] off, String tone, double[] skip) {
+        javafx.scene.paint.Color c = javafx.scene.paint.Color.web(tone);
+        int[] t = { (int) Math.round(c.getBlue() * 255), (int) Math.round(c.getGreen() * 255), (int) Math.round(c.getRed() * 255) };
+        int n = 0, w = on[0][0];
+        for (int i = 0; i < Math.min(on[1].length, off[1].length); i++) {
+            if (skip != null && i % w >= skip[0] && i % w < skip[0] + skip[2] && i / w >= skip[1] && i / w < skip[1] + skip[3]) continue;
+            int p = on[1][i], q = off[1][i], far = 0, k = -1;
+            for (int ch = 0; ch < 3; ch++) {
+                int room = Math.abs(t[ch] - (q >> (8 * ch) & 0xff));
+                if (room > far) { far = room; k = ch; }
+            }
+            if (far < TONE_ROOM) continue;
+            double moved = ((p >> (8 * k) & 0xff) - (q >> (8 * k) & 0xff)) / (double) (t[k] - (q >> (8 * k) & 0xff));
+            if (moved >= TONED) n++;
+        }
+        return n;
+    }
+
     /** What the traffic lens says of a city, from its getters alone: the key's lines, and the streets' colour. */
     public static List<String> trafficKeyOf(Game g) { return MapLenses.keyLinesOf(g.getInfrastructureManager()); }
     public static String trafficToneOf(Game g) { return MapLenses.toneOf(g.getInfrastructureManager()); }
@@ -777,6 +822,22 @@ public final class MapBench {
             settle();
             if (!fx(() -> map().lenses().owed())) return;
         }
+    }
+
+    /** How many pictures stillPicture() takes at most, waiting for two running to be the same: 20. */
+    static final int STILL_TRIES = 20;
+
+    /** The canvas once it holds still: drawn(), the map's pump stopped, and pictures taken until two running are the very same (what came in from the worker - the far nodes, the globe's picture at its own resolution - in), STILL_TRIES at most; null when it never held. */
+    public int[][] stillPicture() throws Exception {
+        int[][] last = null;
+        for (int i = 0; i < STILL_TRIES; i++) {
+            drawn();
+            frame.mapIdle(WORK_WAIT_MS);
+            int[][] now = picture();
+            if (last != null && differing(last, now, 1) == 0) return now;
+            last = now;
+        }
+        return null;
     }
 
     /** The console's card of all the lenses opened, its button with these words pressed ("Traffic", "None"), and the card shut. */

@@ -2,6 +2,7 @@ package ham.citybuildersim.ui;
 
 import ham.citybuildersim.ChainView;
 import ham.citybuildersim.CityMap;
+import ham.citybuildersim.DistrictPicture;
 import ham.citybuildersim.DistrictPlan;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.InfrastructureManager;
@@ -34,7 +35,7 @@ import javafx.scene.text.Text;
  * so: a street-by-street picture, as mockup 5 drew it, would be a figure the model does not have.
  *
  * <p>CHEAP. A district's streets are read once a plan of it (CityMap.Drawn's street codes, of a district already planned:
- * nothing is planned here) into a picture in the lens's colour, its plots pooled farther out so that a street keeps a pixel,
+ * nothing is planned here; where its plan is let go, its far picture's paved streets, DistrictPicture, the far view's grain) into a picture in the lens's colour, its plots pooled farther out so that a street keeps a pixel,
  * a few a frame, and kept while the plan, the colour and the pooling stand; a frame draws one picture a district in view.
  * The call-outs' figures are ChainView's, read once a month. Nothing here is drawn per pointer move: the lens and the call-outs change with a month, a page or the view. All of it is
  * the FX thread's, as the map is.
@@ -49,8 +50,8 @@ final class MapLenses {
 
     /**
      * The fewest screen pixels a street picture's pixel is drawn at: 1. Farther out, plots are pooled in blocks of 2, 4, 8...
-     * a pixel the street's where any plot of its block is one, and drawn unsmoothed: a one-plot street smoothed under a pixel
-     * faded into the ground (the big city's whole view, 12-05).
+     * a pixel the street's where any plot of its block is one, and drawn unsmoothed: a one-plot street scaled under a pixel
+     * and smoothed would fade into the ground.
      */
     static final double LEAST_PX = 1;
 
@@ -73,8 +74,8 @@ final class MapLenses {
 
     private boolean traffic;
 
-    /** A district's streets as a picture, for the plan it was read from, in the colour and the pooling it was made in; null for a plan with no street. */
-    private record Streets(CityMap.Drawn plan, WritableImage picture, int argb, int pool) { }
+    /** A district's streets as a picture, for what it was read from (its plan, a CityMap.Drawn, or where that is let go its far picture, a DistrictPicture), in the colour and the pooling it was made in; null for none with a street. */
+    private record Streets(Object from, WritableImage picture, int argb, int pool) { }
 
     private final Map<CityMap.District, Streets> streets = new HashMap<>();
 
@@ -92,7 +93,7 @@ final class MapLenses {
     private int chainMonth = Integer.MIN_VALUE;
 
     /** What the last frame drew (the checks'): the districts tinted and their colour, the key's lines and box, each call-out's lines and box, and the town's box. */
-    private int districtsTinted;
+    private int districtsTinted, fromPictures;
     private String tone;
     private List<String> keyLines = List.of(), inLines = List.of(), outLines = List.of();
     private double[] keyBox, inBox, outBox, townBox;
@@ -144,6 +145,7 @@ final class MapLenses {
         chainGame = null;
         chainMonth = Integer.MIN_VALUE;
         districtsTinted = 0;
+        fromPictures = 0;
         tone = null;
         keyLines = inLines = outLines = List.of();
         keyBox = inBox = outBox = townBox = null;
@@ -154,6 +156,8 @@ final class MapLenses {
     boolean owed() { return owed; }
 
     int districtsTinted() { return districtsTinted; }
+    /** ...of them, how many from their far pictures, their plans let go. */
+    int fromPictures() { return fromPictures; }
     String tone() { return tone; }
     List<String> keyLines() { return keyLines; }
     List<String> inLines() { return inLines; }
@@ -213,13 +217,29 @@ final class MapLenses {
         return out;
     }
 
+    /** A district's far picture's paved streets as a picture (its plan let go): a pixel a block of `pool` plots square, PLOTS_A_PIXEL or more, the street's where any of the picture's pixels in it is PAVED; null with none. The picture's pixel is one plot of its 64 picked by a hash, so this is a sample of the paved streets, at the grain the far view draws them; its gravel is ground, as there. */
+    static WritableImage picture(DistrictPicture pic, int argb, int pool) {
+        int n = CityMap.DISTRICT / pool, per = pool / DistrictPicture.PLOTS_A_PIXEL;
+        int[] px = new int[n * n];
+        boolean any = false;
+        for (int y = 0; y < DistrictPicture.SIDE; y++) for (int x = 0; x < DistrictPicture.SIDE; x++) {
+            if (pic.code(x, y) != DistrictPicture.PAVED) continue;
+            px[y / per * n + x / per] = argb;
+            any = true;
+        }
+        if (!any) return null;
+        WritableImage out = new WritableImage(n, n);
+        out.getPixelWriter().setPixels(0, 0, n, n, PixelFormat.getIntArgbInstance(), px, 0, n);
+        return out;
+    }
+
     private static int argb(Color c) {
         return 0xff000000 | (int) Math.round(c.getRed() * 255) << 16 | (int) Math.round(c.getGreen() * 255) << 8 | (int) Math.round(c.getBlue() * 255);
     }
 
-    /** The streets of every district planned that is in view, over the ground and under what moves on it. */
+    /** The streets of every district in view, from its plan or, that let go, its far picture, over the ground and under what moves on it. */
     void streets(GraphicsContext gc, MapFrame f, CityMap map, Game game) {
-        districtsTinted = 0;
+        districtsTinted = fromPictures = 0;
         owed = false;
         if (!traffic || map == null || game == null) {
             tone = null;
@@ -240,17 +260,21 @@ final class MapLenses {
         for (CityMap.District d : map.districts()) {
             long[] from = map.originOf(d);
             if (from[0] >= x1 || from[1] >= y1 || from[0] + CityMap.DISTRICT <= x0 || from[1] + CityMap.DISTRICT <= y0) continue;
-            // A district not drawn yet is the painter's to plan: lit when its own tiles are.
-            if (!map.planned(d)) continue;
-            CityMap.Drawn plan = map.drawn(d);
+            // Its plan where it is kept and current; nothing is planned here. Far out a map keeps fewer plans (CityMap.PLANS_KEPT)
+            // than the far view draws pictures (PICTURES_KEPT), and an edge district's plan waits on its band's packing, which a
+            // picture does not draw: there its picture's paved streets, at the far view's own grain (the big city's whole view, 12-05).
+            Object read = map.planned(d) ? map.drawn(d) : map.pictureIfCurrent(d);
+            if (read == null) continue;
+            int pooled = read instanceof DistrictPicture ? Math.max(pool, DistrictPicture.PLOTS_A_PIXEL) : pool;
             Streets s = streets.get(d);
-            if (s == null || s.plan() != plan || s.argb() != colour || s.pool() != pool) {
+            if (s == null || s.from() != read || s.argb() != colour || s.pool() != pooled) {
                 if (made >= MADE_A_FRAME) {
                     owed = true;
                     // Across a zoom's step, the picture of the last pooling stands in until its own is made.
-                    if (s == null || s.plan() != plan || s.argb() != colour) continue;
+                    if (s == null || s.from() != read || s.argb() != colour) continue;
                 } else {
-                    s = new Streets(plan, picture(plan, colour, pool), colour, pool);
+                    WritableImage img = read instanceof CityMap.Drawn plan ? picture(plan, colour, pooled) : picture((DistrictPicture) read, colour, pooled);
+                    s = new Streets(read, img, colour, pooled);
                     streets.put(d, s);
                     made++;
                 }
@@ -260,6 +284,7 @@ final class MapLenses {
             if (box == null) continue;
             gc.drawImage(s.picture(), box[0], box[1], box[2] - box[0], box[3] - box[1]);
             districtsTinted++;
+            if (s.from() instanceof DistrictPicture) fromPictures++;
         }
         gc.setGlobalAlpha(1);
         gc.setImageSmoothing(smoothWas);
