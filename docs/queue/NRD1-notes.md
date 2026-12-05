@@ -146,3 +146,36 @@ and UX22's pages, still unmeasured on the box).
   judged nightly on main (docs/contract.md 4). If the box puts the one page over 92 ms, that is UX22's page cost, for a
   queued row with the figures; the budget is not raised.
 
+
+## 4. The checks
+
+- `./batch-check.sh --pick` on the laptop before UX21's merge (the box held UX21's dry run): 21 of 303 harnesses,
+  exit 4 on KeptCheck alone, four lines: three paper fixtures (section 71's paper, "the books hold one piece of every
+  kind of paper PAPER names", "the city's books hold a piece of paper") and "the kept page and the new page are the
+  same picture at 3 months, to SHADE_LEVELS (2)". The other 20 green, LongPlaytest's 2,400 months among them.
+  The control, main 0.9.280 (`e6b876934`), ran on the laptop at the same time (`--here KeptCheck` in a scratch
+  worktree): "3 FAILED", the picture and two paper fixtures (the paper fixtures are box-tuned, red on main on the
+  laptop). The two logs differ only in times and scratch paths, so KeptCheck's laptop reds are main's.
+- After merging main (0.9.280, UX21): `--here KeptCheck PrizeCheck CapitalFlowCheck`. KeptCheck: the control's three
+  lines. PrizeCheck: "all 283 ok" (its one SKIPPED line, as on 0.9.273). CapitalFlowCheck: "All checks passed".
+- `known-reds.sh NRD1`: UX21's PrizeCheck row (game code throws ... Invalid housing quantity) names NRD1 and is marked
+  `!`, retired at NRD1's gate.
+
+**No 80.** The mend acts only in a month whose offered spread or GDP is not finite; in a finite month `priced` is true
+and the stock moves by the same expression as before. The default trace cannot move, and the 2,400-month playtest
+in the pick is green. KeptTimingCheck's changes are a harness's.
+
+**Review.** The pick's line says "not needed" (CapitalFlows is not on its money list), but the brief owes a stranger's
+review: CapitalFlows is the city's hot money, which reaches the bank's sheet, and a check is restated (KeptTimingCheck
+section 68).
+
+**Logs** (laptop, `target/` of the worktree, not committed): `target/bisect/PrizeCheck-<commit>.txt` (the bisect),
+`target/bisect/CapitalFlowCheck-mutation.log`, `target/bisect/KeptTimingCheck-{main,NRD1}-hard.log`,
+`target/bisect/save-probe.txt` (the curve book's paths), `target/bisect/play-2008-*.txt` (the laptop's playtests),
+`target/pick1.txt` and `target/checks/`.
+
+## For the manual
+
+Nothing a player sees changes. If the manual says how foreign hot money comes and goes, one sentence could be added:
+"A month whose books cannot be struck moves no hot money in or out; the stock stands until the next." The manual
+itself is not this batch's.
