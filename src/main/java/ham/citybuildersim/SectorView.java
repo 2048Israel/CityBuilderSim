@@ -235,7 +235,7 @@ public final class SectorView {
      * @param standing    its buildings standing
      * @param onSite      ...and on site
      * @param feeds       what it took in, in the flow's order and then the recipe's goods the month bought none of; empty in goods after a load
-     * @param works       its kinds of works; in goods every kind with a recipe, built or not
+     * @param works       its kinds of works: each standing or being built (a draw weighs only what it shows, KT2), or the one block of a sector with no template
      * @param products    what it made or sold, as the feeds are ordered; empty in goods after a load
      * @param closing     the closing bands of every works and good
      * @param power       its works' power, as IndustryView reads it
@@ -469,8 +469,8 @@ public final class SectorView {
         for (BuildingsTemplate t : templates) {
             long n = b.getQuantity(t.getId());
             long coming = t.getId() < building.length ? building[t.getId()] : 0;
-            boolean recipe = !t.goodsUsed().isEmpty() || !t.goodsMade().isEmpty();
-            if (n <= 0 && coming <= 0 && !(goods && recipe)) continue;
+            // ...only a kind that stands or is being built: the picture draws no other, and a draw weighs only what it shows (KT2; REV-UX25).
+            if (n <= 0 && coming <= 0) continue;
             if (!forecast) {
                 homes = BuildCard.homes(game, sector);
                 forecast = true;
@@ -623,11 +623,14 @@ public final class SectorView {
         double home = in == null ? 0 : n(in.fromCity()), landed = in == null ? 0 : n(in.imported());
         double homeMoney = in == null ? 0 : in.moneyHome(), abroad = in == null ? 0 : in.moneyAbroad();
         List<Part> parts = new ArrayList<>();
+        // The city's units the parts carry: fromCity, or the record where it holds more (Markets, SELLER SIDE ONLY; REV-UX25).
+        double city = home;
         if (captive > 0) parts.add(new Part(Origin.CAPTIVE, null, captive));
         if (counted) {
             List<Part> sellers = IndustryView.parties(markets, g, sector.key(), false);
             double named = 0;
             for (Part p : sellers) named += p.units();
+            city = Math.max(home, named);
             parts.addAll(sellers);
             if (home - named > REST * Math.max(1, home)) parts.add(new Part(Origin.HOME, null, home - named));
             else if (sellers.isEmpty() && homeMoney > CENT) parts.add(new Part(Origin.HOME, null, 0));
@@ -637,10 +640,10 @@ public final class SectorView {
             if (abroad > CENT) parts.add(new Part(Origin.WORLD, null, abroad));
         }
         if (goods && counted) {
-            double bought = captive + home + landed;
+            double bought = captive + city + landed;
             double fleet = 0;
-            if (g == Good.DIESEL) fleet = Math.min(sector.getFleetDieselLitres(), home + landed);
-            else if (g == Good.VANS || g == Good.TRUCKS) fleet = home + landed;
+            if (g == Good.DIESEL) fleet = Math.min(sector.getFleetDieselLitres(), city + landed);
+            else if (g == Good.VANS || g == Good.TRUCKS) fleet = city + landed;
             if (fleet > 0) {
                 String label = g == Good.DIESEL ? "Lorries' diesel" : "Fleet: " + g.label();
                 closing.add(new Band(label, tonnes(g, fleet), Kind.FLEET, false, g, null));
