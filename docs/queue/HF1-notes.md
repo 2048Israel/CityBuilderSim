@@ -482,9 +482,23 @@ for the people run the other way: 0.66 to 0.93 of the base's on 0.9.282 and 0.68
   under RTS1 in the ship file, carrying HF1's land-bound path for RTS1. Town 21's cause was found on the box (a shortage
   under the cap from month 82), and (c) and (d) count it (38a674c49). The 2.7x city is named above. Main 0.9.281 (NRD1)
   was merged with --fast green (fd66e36dc, maps b089530c5).
-- NEXT: REV-HF1's last look (sent 11:25), then dry run 3 after DK1's gate on its SHIP, unnamed.txt
-  read in full. Then the gate-run line, the marker dropped last, and "HF1
-  ready at". The ready mail says that main's DeathRecordCheck known-red rows (gate.txt's wave line, known-reds' FS11)
+- 12-05 12:17: REV-HF1 SHIP on e6cd96e3d. Its two P3s were taken (a89336db1). DK1 (0.9.282) moved the playtest, so a
+  new 80 ran: PASS against 0.9.282 (above, 479f18b84). Main 0.9.283 (UXM1, interface only) was merged with --fast green
+  (11882764a). PrizeCheck is all 283 ok on HF1 with NRD1's mend.
+- 12-05 13:05: dry run 3 (11882764a, main 86e6984b5; /home/jerus/cbs/runs/cbs-gate-HF1-nvo6MHx9; the suite took
+  3,214 s) is RED on one NEW harness, KeptCheck, with 3 lines. I read unnamed.txt in full: it holds these alone. Not
+  mended, by Jerus's word at 13:47 (Codex until the 00:00 reset; a Codex session takes the mends):
+  - "Retail, Investors: the redraw and the next equal a page built new" and "Freight, Investors: ..." (log lines 1277
+    and 1296). A hidden, empty Label in IBM Plex Mono SmBld (visibility=false, at line 210 and line 216 of the
+    signature) is kept at 0.0x13.0 where the page built new has it at 0.0x0.0, repeated twice: "a kept fault". It is
+    the same class as the ladder fault mended above (a hidden node keeping its old bounds), on another of the Investors
+    page's hidden labels. Other sectors' Investors pages are green.
+  - "the land office with a short buy said (a bond) opened in the panel: the redraw and the next equal a page built new"
+    (log line 7007). The kept label "THE MONEY IS IN, THE LAND IS NOT" carries -fx-wrap-text=true and
+    -fx-max-width=530 (468 px wide), and the one built new has neither (173x15). This is the Land office, UX21's and
+    UXM1's interface, new on main this day. Whether main reds here too is not read.
+- NEXT: a Codex session mends KeptCheck's three, then dry run 4, unnamed.txt read in full. Then the gate-run line,
+  the marker dropped last, and "HF1 ready at". The ready mail says that main's DeathRecordCheck known-red rows (gate.txt's wave line, known-reds' FS11)
   go stale when HF1 ships, since HF1 restates that fixture, and gives the NRD1 PrizeCheck note.
 
 ## Checks
