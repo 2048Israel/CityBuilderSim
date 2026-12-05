@@ -249,9 +249,22 @@ public class MonetaryCheck {
                                     java.util.List<java.util.List<AnnualTiming>> annualObservations,
                                     java.util.List<java.util.List<AnnualTiming>> lateObservations) { }
 
-    /** A grocery shortage this month: the shelf's target at the shortage mark-up's cap, or the sale clearing past it (Retail.clearsPastTheCap()). */
+    /**
+     * A grocery shortage this month: the sale clearing over the shelf's floor, so that its target stands more than SHELF_SETTLING
+     * over it (Retail.getScarcityMultiple(), the target over the floor), or clearing past the cap (Retail.clearsPastTheCap()).
+     *
+     * SHORT UNDER THE CAP (HF1, 2026-12-05). Until HF1 a month was short only with the target at CLEARING_CAP or the sale past
+     * it: (d) asked that a shelf more than SHELF_SETTLING over its floor show a shortage, and the measure took only the ones at
+     * the cap. On HF1's path town 21 at 40% runs short from month 82 at 1.37 to 1.42 times its floor (the gate box, the whole
+     * check in order: its clearing price 0.0127 to 0.0132 against a cap of 0.01394, from 0.000186 to month 81) and closes 10.9%
+     * over it, a shortage the shelf priced short of the cap, and (c) and (d) read none. A clearing price over the floor is
+     * demand past what the shops hold at it, which is a shortage at any mark-up; the margin is (d)'s own. Beside it, the line
+     * it replaces:
+     *
+     *     return shops.clearsPastTheCap() || shops.getScarcityMultiple() >= ham.citybuildersim.sectors.Retail.CLEARING_CAP;
+     */
     static boolean shortOfGroceries(ham.citybuildersim.sectors.Retail shops) {
-        return shops.clearsPastTheCap() || shops.getScarcityMultiple() >= ham.citybuildersim.sectors.Retail.CLEARING_CAP;
+        return shops.clearsPastTheCap() || shops.getScarcityMultiple() > 1 + SHELF_SETTLING;
     }
 
     static int fails = 0;
