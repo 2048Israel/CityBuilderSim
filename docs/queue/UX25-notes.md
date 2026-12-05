@@ -337,7 +337,16 @@ All four mutations are restored, with the source diff for `SectorView.java` clea
   `target/ux25-final-SectorPictureCheck-harness.log`.
 - The new report lines in `SectorPictureCheck.java`: P1 feeds 647 and products 653; P3 visible kinds 663 and
   store gap 689; P2 observed balance/coverage 1038 and geometry 1042.
+- Full `KeptCheck` on the gate box: **ALL OK**, 7,813 OK lines, 610 s, exit 0. Section 47 keeps the list at
+  zero weighings and forecasts; landlords' The month weighs its eight shown kinds on one forecast, Investors
+  fourteen on one forecast. Its redraw, reuse and unchanged-draw checks all pass. Monocle started and no display
+  checks skipped. Log: `target/ux25-final-KeptCheck-harness.log`. The laptop's earlier 48/60/83 reds do not occur.
+- Final `./batch-check.sh --fast`: compile OK (3 s), maps regenerated, **Stale 0 firm findings**, exit 0.
+  Log: `target/ux25-final-fast.txt`. The box reservation was released immediately after the final named checks,
+  for HF1's dry run as the orchestrator instructed.
 - Latest main comparison: origin/main is still 86e6984b5, the branch's merge-base; no new source merge is due.
 - `sh tools/pick.sh origin/main HEAD`: **ALL 306 harnesses** (AllChecks changed); review line: **not needed —
   no money, saves or threading in the diff**. The explicitly requested REV-UX25 delta review is still owed.
   No `--pick` run, dry run, or ensemble has been started.
+- The trace proof above stands: these mends change the pure view and its guard only. The provisional marker
+  remains for REV-UX25's delta look; the ALL dry run still waits for SHIP and the orchestrator's slot.
