@@ -5733,6 +5733,19 @@ public class KeptCheck {
      * price first, since the funding page would raise it on the paper this bank cannot yet bid for, and so ends with the cash
      * it had, which sellPaper()'s asks are sized by.
      *
+     * <p>UX22: and where the preferred leaves it short, or none is on offer, the bank sells new shares for what the room
+     * still lacks, through the model's own offer (Game.capitaliseBank(): Equity.offer, the households first out of their
+     * savings and the world for the rest, then Bank.injectCapital(home, abroad), so the shares are issued and the balance of
+     * payments reads the world's part), as a bank under its floor is made to raise capital (in 2008 Barclays sold its new
+     * shares to Qatar's and Abu Dhabi's funds). WHY: UX22 made
+     * the central bank's Income, Balance sheet and Money one page, Inflation &amp; trust a card and Trade's six pages four, so
+     * the sections that walk the Bank's and Trade's pages play a month a page fewer, and the panel is entered at another
+     * month: at 5711 on the laptop on 0.9.272 where main's was 6129, the bank stood on 1.3% of its weighted book, 0 of room
+     * at the 4% floor (before MED2's preferred). Where the floor or the preferred leaves room, nothing is sold. Every caller
+     * takes this one route: sections 60 (LE1's), 71, the panel's entry (its six and its longest Term and Linked), and the line choices (REV-LE1: whichever landed second
+     * moved both). The preferred's price is given on a cash of no less than nothing (UX22's dry run on 0.9.275: an overdrawn
+     * treasury given only cash + size was refused), the cash put back after, and both printed.
+     *
      * @param sales how many sales follow at sellPaper()'s ask, which the bank's room must cover on its own
      * @return the capital minimum it eased from, for a section that others follow to put back (section 71, MED2)
      */
@@ -5753,16 +5766,38 @@ public class KeptCheck {
                 boolean pending = g.isPreferredOfferPending();
                 double size = g.preferredOfferSize(), cash = g.getCash();
                 boolean bought = false;
+                double room = Double.NaN;
                 if (pending && size > 0) {
-                    g.setCashForTest(cash + size);
+                    // UX22 (its dry run on 0.9.275): the price on top of no less than nothing; cash + size left a treasury
+                    // that was overdrawn short of it, and the purchase was refused. Put back after, as the cash was.
+                    g.setCashForTest(Math.max(0, cash) + size);
+                    room = g.discretionaryRoom();
                     bought = g.acceptPreferredOffer();
-                    if (!bought) g.setCashForTest(cash);
+                    g.setCashForTest(cash);
                 }
                 after = g.auctionBidders().bankRoomFace();
                 preferred = ", the floor leaving it none, its preferred " + (bought ? "bought" : pending ? "refused" : "not on offer");
                 System.out.println("  " + at + ": the bank under even the floor; its offer " + (pending ? "waits" : "does not wait") + ", "
-                        + size + " of preferred" + (bought ? " bought: equity " + bank.equity() + ", the room " + after
-                        + ", the treasury's cash " + g.getCash() + " as before " + cash : ""));
+                        + size + " of preferred" + (bought ? " bought: equity " + bank.equity() + ", the room " + after : "")
+                        + "; the treasury's cash " + cash + ", its room to pay " + room + " with the price given it");
+            }
+            // UX22: what the room still lacks, new shares offered through the model's own path (Game.capitaliseBank(), REV-UX22 3).
+            // The room is (equity / minimum - weighted book) / RISK_CITY less the bank's pending bids: the equity that covers the
+            // need, read again after each offer, since the pending bids are not the fixture's to read. An offer that raises
+            // nothing ends it: the world would not fund this bank, and the check says so.
+            double sold = 0;
+            for (int i = 0; i < 3 && after < need && !bank.isInsolvent(); i++) {
+                double lacks = after > 0
+                        ? bank.capitalMinimum() * Bank.RISK_CITY * (need - after)
+                        : bank.capitalMinimum() * (bank.getWeightedBook() + Bank.RISK_CITY * need) - bank.equity();
+                double raised = g.capitaliseBankForTest(Math.max(0, lacks) * 1.01 + 1);
+                if (!(raised > 0)) break;
+                sold += raised;
+                after = g.auctionBidders().bankRoomFace();
+            }
+            if (sold > 0) {
+                System.out.println("  " + at + ": " + sold + " of new shares sold (Equity.offer: the households first, the world for the rest): equity "
+                        + bank.equity() + ", the room " + after);
             }
             check("fixture: the capital minimum eased to its floor through the bank rules pane's setter, the bank's room covers the "
                     + sales + " sales " + at + preferred, rules.get(dial) == dial.min && after >= need);
@@ -5786,13 +5821,19 @@ public class KeptCheck {
         try {
             System.out.println("  panel entry: native PAPER and longest noncallable Term/Linked seeds at month " + g.getMonth());
             roomForThePanelsPaper(g, "at the panel's entry", PAPER.length + 2);
-            sellPaper(g, bench);
             int termYears = java.util.Arrays.stream(LongTermBond.MATURITIES).max().orElseThrow();
             int linkedYears = java.util.Arrays.stream(InflationLinkedBond.MATURITIES).max().orElseThrow();
+            // The longest Term and Linked are sold at the entry, in the month its room was read for (PAPER.length + 2 sales),
+            // before sellPaper()'s settle plays one. UX22's second dry run on 0.9.277 and UX20's first: a month on, the room read
+            // nothing and both were refused (UX20's city at month 6062: the bank's equity 3.08e16, 7.34e17 at the entry, under
+            // the floor even with its preferred bought and new shares offered).
             Debt panelTerm = sellPiece(g, bench, new String[] {"Term", Integer.toString(termYears), ""},
                     fx(() -> g.minimumIssueSize() * 3));
             Debt panelLinked = sellPiece(g, bench, new String[] {"Linked", Integer.toString(linkedYears), ""},
                     fx(() -> g.minimumIssueSize() * 3));
+            check("fixture: the panel's longest native noncallable Term " + termYears + " and Linked " + linkedYears
+                    + " are sold at the entry, inside the room it read for them, neither refused", panelTerm != null && panelLinked != null);
+            sellPaper(g, bench);
             fx(() -> {
                 month(g);
                 double termHeld = panelTerm == null ? 0 : java.util.Arrays.stream(Debt.Holder.values()).mapToDouble(panelTerm::heldBy).sum();

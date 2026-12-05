@@ -182,6 +182,8 @@ final class PeopleScreen {
         openCell = "";
         shownCell = "";
         revealOpened = false;
+        // ...and the books' flow is looked at whole again, as Sectors' and Trade's are (NewGameCheck 19).
+        booksCamera.fit();
     }
 
     void showPopulationInfoMenu() {

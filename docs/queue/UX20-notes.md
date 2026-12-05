@@ -464,6 +464,8 @@ Sectors list). H-K2 moved or retired nothing in FrameCheck. Section 48's `pageSh
 | PanelPagesCheck:478 (section 5, new) | none | "overview: ...and under it the net by its sign (Healthcare.getNetCost(), "...")" | the net stays on the page under the bill, worded by its sign, so the old line's figure is still asserted |
 | PanelPagesCheck:2114 (section 11, panel and wide) | "people: the idle alarm's door "Schools" lands where it mends", landing on Education's Overview (`PanelBench.overviewPage()`) | same label, landing on Education › Schools (`EDUCATION_PAGES[1][1]`) | slice B2 sent the door to Schools; the idle alarm first stood in the check's city at 0.9.272, so the old landing had not been run against B2's door |
 | FrameCheck:772 (section 12) | "a scroll the player makes between months is theirs", at `SCROLLED + SCROLLED / 2` (360 px) | same label, at `SCROLLED / 2` (120 px) | People (mockup 1) is about 680 px shorter; its run at the laptop window is 311 px, so a scroll to 360 px stops at the foot (311.2 px) and the foot rule carries it on a month (379.2 px): target/ux20/F1/probe-run.txt. Main and the base are green at 360. The new place is still the player's own, not the foot |
+| MoneyWordsCheck:562 (section 3, both stages; dry run 1) | "the page names Young adults" (and Established adults): the word "Young adults · 18-34" | "the page names Young adults, its band headed YOUNG ADULTS beside 18-34": one row of the page holds both labels | the matrix heads a stage's band in capitals with its ages beside it (`PeopleScreen.bandHead`, mockup 3), no longer one label; the name and its ages are still asserted together, in one row |
+| MoneyWordsCheck:577 (section 3; dry run 1) | "both former tiers are named on the page": each `RetiredHousehold.label()` ("..., formerly College") a word | "both former tiers are named on the page, each its own retired cell": a word that opens with each label and a line break (the cell's tip, `PeopleScreen.otherTip`), and both tiers' column heads (`HouseholdAccounts.getRowLabel`) | main gave each former tier a row named by that label; the matrix gives the shape one row and each former tier the cell in its own column. The label is still on the page, now at the head of its cell's tip, and the column it sits in is named too |
 
 ## Mutations
 
@@ -684,6 +686,9 @@ Mutations (target/ux20/M/mut-*.txt, one run, all six at once; the mended tree's 
 The delta look's nit (SHIP at 7815f369a, 19:23): `homesInView()` measures `homesAt` itself, so a wrong group behind both
 the door and the field would pass. The rent door's line now also asserts the group's head, `PanelBench.homesTitle()`
 (the first words under `homesAt`), is "Homes and households"; green on the narrowed run (target/ux20/M/nit-green-ppc.txt).
+Red by mutation (target/ux20/M/nit-mut-ppc.txt): `homesAt` and `workAt` swapped in both draws, so the door scrolls to the
+work group and the field measures it. Before the nit the line passed (the group sat in view, 212 px down at the page's
+foot); now the rent door's line is red in the panel and Wide, "headed WORK", and nothing else in the run is.
 
 The played city's foot check stayed green under the last: its cells print the saving and the left over a household
 alike (the four that part them, fuel, fares, home fuel and bays, are none there or round away in the cell's figure; not
@@ -693,6 +698,42 @@ Checks at 03532cb70 (`batch-check.sh HouseholdCheck PanelPagesCheck SankeyCheck 
 laptop, the box held by HF1's ensemble and UXE1's dry run): all green but KeptCheck's one laptop line, section 83's
 pixels (197 and 341 pixels in 982,322 to 1131,479, the flow's pictograms; 192 and 301 before the mends, the renderer
 artefact under Checks below). Section 70 and the Spending scroll were green this time on the laptop.
+
+## Dry run 1 (727501580, red) and its mends
+
+`sh tools/gate.sh UX20 --dry-run` on the box, run /home/jerus/cbs/runs/cbs-gate-UX20-O4w6061h: three harnesses red, none
+of them named in my named runs (pick.sh did not reach NewGameCheck or MoneyWordsCheck from this diff).
+
+- **NewGameCheck 19** ("every figure, flag and word of the last city's is put back, or is named as the window's"): the
+  two flows UX20 added kept their cameras (`Camera.x`, `y`, `zoom`) into another city, and People's two new switches,
+  `coverView` (left over or months of cover) and `statementView` (the books' flow or statement), were neither put back
+  nor named. "...and every one so named is there to be": `PolicyScreen.schoolingStage` is `ServicesScreen`'s since
+  Schooling moved to Services. Mended as main's flows are: `GovernmentScreen.leaveCity()` (new, called from
+  `leaveTheLastCity()` beside Sectors') fits `flowCamera`, `PeopleScreen.leaveCity()` fits `booksCamera`, as
+  `SectorScreen` and `TradeScreen` fit theirs. The two switches are named in `WINDOWS` beside `PeopleScreen.yearView`
+  ("what a view shows ... as the player set it"), as `SectorScreen.statementView` is: a player's view choice, kept from
+  one visit to the next by design (their javadocs say so). The moved name follows the field. Red before the mends, the
+  dry run itself; no assertion changed.
+- **MoneyWordsCheck 3**: two lines restated, in the by-hand table above (the stage band heads, the former tiers' cells).
+  Red by mutation (target/ux20/MW/mut.txt, a scratch copy of PeopleScreen compiled first on the classpath): the stage
+  band's ages blank and the retired cell's tip opening with the shape's name only made exactly those three lines red
+  (both stages and the former tiers), nothing else.
+- **KeptCheck's five HT1-H paper lines** (the panel's longest Term 50 and Linked 30 refused, so never settled and never
+  live): not main's. Main's KeptCheck on the box at 6f98e56b6 is green (the control, 512 s: the panel entered at month
+  6131). This tree's city enters it at 6061 (UX22's at 5708): the page count moves the shared city's months. The entry's
+  room covered its eight sales (`PAPER.length + 2`: the six and the longest two), but the longest two were sold a month
+  on, after `sellPaper()`'s settle had played, and by then the bank's equity was 3.08e16 (7.34e17 at the entry, a weighted
+  book of 6.65e18), room 0. UX22's mend for the same five (46b205f06, the room read again before the longest two) was taken
+  first, then its whole room method and `Game.capitaliseBankForTest()` byte for byte (1f9408e9a, new shares sold through
+  `Game.capitaliseBank()`): still red here (preferred bought to 2.30e17, the world took 2.2e14 of shares, room 0).
+  **The mend, by the orchestrator's word:** the longest Term and Linked are sold at the entry, inside the room it already
+  read for them, before `sellPaper()` and its settle month; the second room read is dropped. A new line asserts what the
+  fixture is for, "fixture: the panel's longest native noncallable Term 50 and Linked 30 are sold at the entry, inside the
+  room it read for them, neither refused". Green on the box (target/ux20/M/kept-green-KeptCheck.log, 0 FAIL, entry at
+  6061). Red by mutation, the old order put back (`sellPaper()` first) on the same tree: the new line and the five
+  (target/ux20/M/kept-mut-KeptCheck.log, "no sale of Term 50 ... Nothing issued"), so the order is the fix, not luck.
+  UX22's room method and test hook stay as taken (its caller list corrected: the entry's six and its longest two), so
+  UX22 takes these same lines. No figure of the model changes (a harness hook and a harness's order).
 
 ## The trace
 

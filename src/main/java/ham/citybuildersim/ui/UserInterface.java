@@ -3924,6 +3924,7 @@ public class UserInterface extends Application {
         buildScreen.leaveCity();
         constructionScreen.leaveCity();
         sectorScreen.leaveCity();
+        governmentScreen.leaveCity();
         bankScreen.leaveCity();
         financesScreen.leaveCity();
         tradeScreen.leaveCity();

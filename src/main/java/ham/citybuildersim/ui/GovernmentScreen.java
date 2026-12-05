@@ -57,6 +57,11 @@ final class GovernmentScreen {
         pool.forget();
     }
 
+    /** Another city opened (UserInterface.leaveTheLastCity()): the month's flow is looked at whole again, as Sectors' and Trade's are. */
+    void leaveCity() {
+        flowCamera.fit();
+    }
+
     /* =====================================================================
        THE GOVERNMENT.
 
