@@ -5037,7 +5037,7 @@ public class KeptCheck {
      * the sections that walk the Bank's and Trade's pages play a month a page fewer, and the panel is entered at another
      * month: at 5711 on the laptop on 0.9.272 where main's was 6129, the bank stood on 1.3% of its weighted book, 0 of room
      * at the 4% floor (before MED2's preferred). Where the floor or the preferred leaves room, nothing is sold. Every caller
-     * takes this one route: sections 60 (LE1's), 71, the panel's entry and the line choices (REV-LE1: whichever landed second
+     * takes this one route: sections 60 (LE1's), 71, the panel's entry, its longest Term and Linked a month on, and the line choices (REV-LE1: whichever landed second
      * moved both). The preferred's price is given on a cash of no less than nothing (UX22's dry run on 0.9.275: an overdrawn
      * treasury given only cash + size was refused), the cash put back after, and both printed.
      *
@@ -5119,6 +5119,9 @@ public class KeptCheck {
             sellPaper(g, bench);
             int termYears = java.util.Arrays.stream(LongTermBond.MATURITIES).max().orElseThrow();
             int linkedYears = java.util.Arrays.stream(InflationLinkedBond.MATURITIES).max().orElseThrow();
+            // UX22's second dry run on 0.9.277: the entry's room (6.1e18 at the floor, month 5708 on the gate box) read
+            // nothing a month on, when sellPaper()'s settle had played, and both were refused; so the room is read again here.
+            roomForThePanelsPaper(g, "before the panel's longest Term and Linked", 2);
             Debt panelTerm = sellPiece(g, bench, new String[] {"Term", Integer.toString(termYears), ""},
                     fx(() -> g.minimumIssueSize() * 3));
             Debt panelLinked = sellPiece(g, bench, new String[] {"Linked", Integer.toString(linkedYears), ""},
