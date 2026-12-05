@@ -280,6 +280,9 @@ narrows what a goods maker's The month weighs; 47 counts only the landlords), th
 
 The Paused work above is finished by the checks below. The two view mends are a8f2486b8; the added guard is
 cb682dd60, `SectorPictureCheck` sections 3 and 6. No simulation, save, shared screen method, or UX26 banner changed.
+One read-only foreground helper checked the P2 fixture and reported the run logs in short reports; the installed
+`cbs-bus start` returned usage, so the available subagent tool supplied that helper. The builder kept the diff,
+decisions, checks, records and commits.
 
 - **P3, kinds weighed (:473).** Section 3 measures `BuildCard.weighings` around a fresh `SectorView.of` and holds
   the increase to the templated works listed, each built or on site. Both cities have eleven unbuilt goods kinds,
@@ -312,5 +315,10 @@ cb682dd60, `SectorPictureCheck` sections 3 and 6. No simulation, save, shared sc
   exactly the two new half-boughtLocal fixture lines fail. Young, Fabricated steel: 307.06 in / 224.08 out;
   big, Crops: 244.24 in / 227.28 out. Home parts still hold the record; the store accounting is what fails.
   All other new checks stay green. Kept in `target/ux25-p3-store-harness.log`.
+- **P1:** where HOME and WORLD are both present, `partMoney` returns WORLD money plus 1 and shares HOME money
+  minus 1. Thus every total still holds. The named run exits 4 with exactly three origin-line failures:
+  young products, big feeds, big products, each HOME -1 / WORLD +1. Both cities' feed/product total-money checks,
+  P2 and both P3 checks stay green. The laptop ran it one at a time under the script's 57% admission because
+  UX26 reserved the box. Kept in `target/ux25-p1-origin-harness.log`.
 
 Remaining mutation and final-check evidence follows before the provisional ship is pushed.
