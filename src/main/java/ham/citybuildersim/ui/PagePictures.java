@@ -145,6 +145,15 @@ public final class PagePictures {
         out.add(new Page("sectors-economy", () -> { ui.pressRail("sector"); ui.sectorScreen.openEconomy(); }));
         // (UX21) ...and its third, the chain.
         out.add(new Page("sectors-chain", () -> { ui.pressRail("sector"); ui.sectorScreen.openTop(SectorScreen.TOP_PAGES[2]); }));
+        out.add(new Page("sectors-chain-abroad", () -> {
+            ui.pressRail("sector"); ui.sectorScreen.chainView = "Picture";
+            ui.sectorScreen.chainState.onlyAbroad = true;
+            ui.sectorScreen.openTop(SectorScreen.TOP_PAGES[2]);
+        }));
+        out.add(new Page("sectors-chain-by-stage", () -> {
+            ui.pressRail("sector"); ui.sectorScreen.chainView = "By stage";
+            ui.sectorScreen.openTop(SectorScreen.TOP_PAGES[2]);
+        }));
         Sector books = booksSector(g);
         if (books != null) {
             for (String p : SectorScreen.SECTOR_PAGES) {

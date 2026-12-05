@@ -27,6 +27,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Collection;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -53,6 +55,39 @@ import java.util.function.Consumer;
  * works out nothing.
  */
 public final class SankeyPane extends Pane {
+
+    /** Extra marks beside a node, drawn in the drawer's kept paint scope. Equality is the paint stamp. */
+    public interface NodePainter { List<Node> paint(Sankey.Node node, Sankey.Box box); }
+
+    private NodePainter nodePainter, paintedNodePainter;
+    private Set<Sankey.Link> selected;
+    private Consumer<Sankey.Link> linkHover;
+    private java.util.function.Function<Sankey.Link, String> linkTip;
+    private Consumer<Sankey.Layout> layoutChanged;
+    private final Map<String, List<Node>> nodeMarks = new HashMap<>();
+    private final Map<Sankey.Link, Label> linkLabels = new HashMap<>();
+
+    /** Lights these exact links and their ends; null restores the ordinary pointer light. */
+    public void lit(Collection<Sankey.Link> links) { selected = links == null ? null : Set.copyOf(links); refreshLight(); }
+    public void onLink(Consumer<Sankey.Link> hover) { linkHover = hover; }
+    public void linkTip(java.util.function.Function<Sankey.Link, String> tip) { linkTip = tip; }
+    public void onLayout(Consumer<Sankey.Layout> changed) { layoutChanged = changed; }
+
+    /** The normal camera and drawer, with a sector's works and tank painted by its caller (UX26). */
+    public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, NodePainter paint) {
+        return of(s, width, height, open, null, null, paint);
+    }
+
+    public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera,
+                                java.util.function.Function<Sankey.Node, String> icon, NodePainter paint) {
+        SankeyPane p = Kept.of(SankeyPane.class, SankeyPane::new);
+        p.open = open;
+        p.icon = icon;
+        p.nodePainter = paint;
+        if (camera != null) p.camera = camera;
+        p.set(s, width, height);
+        return p;
+    }
 
     /* ================================================================
        THE SIZES
@@ -274,6 +309,7 @@ public final class SankeyPane extends Pane {
         SankeyPane p = Kept.of(SankeyPane.class, SankeyPane::new);
         p.open = open;
         p.icon = null;
+        p.nodePainter = null;
         if (camera != null) p.camera = camera;
         p.set(s, width, height);
         return p;
@@ -297,6 +333,7 @@ public final class SankeyPane extends Pane {
         p.open = open;
         p.icon = icon;
         if (camera != null) p.camera = camera;
+        p.nodePainter = null;
         p.set(s, width, height);
         return p;
     }
@@ -422,13 +459,14 @@ public final class SankeyPane extends Pane {
         double laidW = width * camera.zoom, laidH = height * camera.zoom;
         Sankey.Layout L = painted != null && laidW == paintedW && laidH == paintedH && sankey.equals(paintedSankey) ? painted : sankey.layout(laidW, laidH);
         Map<String, String> icons = iconsOf();
-        if (!(L.equals(painted) && sankey.equals(paintedSankey) && icons.equals(paintedIcons))) {
+        if (!(L.equals(painted) && sankey.equals(paintedSankey) && icons.equals(paintedIcons) && java.util.Objects.equals(nodePainter, paintedNodePainter))) {
             Sankey.Layout atFit = camera.zoom == 1 ? L : sankey.layout(width, height);
             painted = L;
             paintedW = laidW;
             paintedH = laidH;
             paintedSankey = sankey;
             paintedIcons = icons;
+            paintedNodePainter = nodePainter;
             fitted = atFit;
             List<Node> shown = new ArrayList<>(), words = new ArrayList<>(), small = new ArrayList<>();
             // A node under the pointer keeps its light across a repaint (a pointer that has not moved sends no mouse-entered).
@@ -439,14 +477,61 @@ public final class SankeyPane extends Pane {
             lit = hover;
             Kept.draw(shapes, () -> {
                 ribbonsPainted.clear();
+                nodeMarks.clear();
+                linkLabels.clear();
                 Kept.scope("ribbons", () -> {
                     for (Sankey.Ribbon r : L.ribbons()) shown.add(band(r));
                 });
                 Kept.scope("boxes", () -> {
-                    for (Sankey.Box b : L.boxes()) shown.add(box(b));
+                    for (Sankey.Box b : L.boxes()) {
+                        List<Node> marks = new ArrayList<>();
+                        marks.add(box(b));
+                        if (nodePainter != null) {
+                            List<Node> extra = Kept.scope(b.key(), () -> nodePainter.paint(sankey.node(b.key()), b));
+                            for (Node mark : extra) if (!mark.isMouseTransparent()) {
+                                Kept.give(mark.onMouseEnteredProperty(), e -> light(b.key()));
+                                Kept.give(mark.onMouseExitedProperty(), e -> light((String) null));
+                                Kept.give(mark.onMouseClickedProperty(), e -> {
+                                    if (e.getButton() != MouseButton.PRIMARY || !e.isStillSincePress()) return;
+                                    if (e.getClickCount() == 2) focus(b.key());
+                                    else if (open != null && sankey.node(b.key()).door() != null) open.accept(sankey.node(b.key()).door());
+                                });
+                            }
+                            marks.addAll(extra);
+                        }
+                        nodeMarks.put(b.key(), marks);
+                        shown.addAll(marks);
+                    }
                 });
                 Kept.scope("labels", () -> {
-                    for (Sankey.Tag t : L.tags()) shown.add(tag(t));
+                    for (Sankey.Tag t : L.tags()) {
+                        Node tag = tag(t);
+                        shown.add(tag);
+                        nodeMarks.get(t.key()).add(tag);
+                    }
+                });
+                if (nodePainter != null) Kept.scope("ribbon-labels", () -> {
+                    List<javafx.geometry.Bounds> occupied = new ArrayList<>();
+                    for (Sankey.Tag tag : L.tags()) occupied.add(new javafx.geometry.BoundingBox(
+                            tag.x() - (tag.side() == Sankey.Side.LEFT ? tag.width() : tag.side() == Sankey.Side.CENTER ? tag.width() / 2 : 0),
+                            tag.y(), tag.width(), sankey.style().labelTall()));
+                    List<Sankey.Ribbon> largest = new ArrayList<>(L.ribbons());
+                    largest.sort(java.util.Comparator.comparingDouble((Sankey.Ribbon r) -> r.link().amount()).reversed());
+                    for (Sankey.Ribbon r : largest) {
+                        if (r.link().note() == null || r.x2() <= r.x1()) continue;
+                        double x = (r.x1() + r.x2()) / 2 - 85, y = (r.a0() + r.b0()) / 2;
+                        javafx.geometry.Bounds bounds = new javafx.geometry.BoundingBox(x, y, 170, 28);
+                        if (occupied.stream().anyMatch(b -> b.intersects(bounds))) continue;
+                        occupied.add(bounds);
+                        Label label = Kept.label(r.link().note());
+                        label.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL) + ";-fx-background-color:" + Palette.RAISED + ";");
+                        label.setMaxWidth(170);
+                        label.setWrapText(true);
+                        label.resizeRelocate(x, y, 170, 28);
+                        label.setMouseTransparent(true);
+                        shown.add(label);
+                        linkLabels.put(r.link(), label);
+                    }
                 });
                 Kept.scope("heads", () -> {
                     for (Sankey.Head h : L.heads()) if (!h.words().isEmpty()) words.add(head(h));
@@ -474,6 +559,8 @@ public final class SankeyPane extends Pane {
             overview.resizeRelocate(width - OVERVIEW_WIDE - 6, 6, OVERVIEW_WIDE, height * k);
         }
         place();
+        refreshLight();
+        if (layoutChanged != null) layoutChanged.accept(painted);
     }
 
     /** A band: the one painter, in its outer node's colour (a source's on the left, a use's on the right), hatched abroad, outlined when it closes. */
@@ -485,10 +572,29 @@ public final class SankeyPane extends Pane {
         Path p = ribbon(r.x1(), r.a0(), r.a1(), r.x2(), r.b0(), r.b1(), closing ? Palette.TEXT_LABEL : c, closing ? Palette.TEXT_LABEL : c,
                 closing ? 1 : RIBBON_ALPHA, closing || l.kind() == Sankey.Kind.ABROAD, closing);
         ribbonsPainted.put(l, p);
+        p.setUserData(l);
+        if (r.x2() <= r.x1()) {
+            // Real returns use a lane at the foot; both attachments keep the one dollar scale.
+            double lane = paintedH - 8, t = r.thickness(), x1 = r.x1(), x2 = r.x2();
+            p.getElements().setAll(new MoveTo(x1, r.a0()),
+                    new CubicCurveTo(x1 + 24, r.a0(), x1 + 24, lane - t, x1, lane - t), new LineTo(x2, lane - t),
+                    new CubicCurveTo(x2 - 24, lane - t, x2 - 24, r.b0(), x2, r.b0()), new LineTo(x2, r.b1()),
+                    new CubicCurveTo(x2 - 24, r.b1(), x2 - 24, lane, x2, lane), new LineTo(x1, lane),
+                    new CubicCurveTo(x1 + 24, lane, x1 + 24, r.a1(), x1, r.a1()), new ClosePath());
+        }
+        Kept.give(p.onMouseEnteredProperty(), e -> {
+            if (linkHover != null) linkHover.accept(l);
+            if (linkTip != null) Kept.tip(p, linkTip.apply(l), TIP_MILLIS);
+        });
+        Kept.give(p.onMouseExitedProperty(), e -> { if (linkHover != null) linkHover.accept(null); });
         Kept.give(p.mouseTransparentProperty(), false);
         Kept.give(p.opacityProperty(), light(l));
-        Kept.tip(p, a.label() + " → " + b.label() + ": " + figure(l.amount()) + ", " + Formats.INSTANCE.pct(sankey.share(l)) + " of "
+        Kept.tip(p, l.note() != null ? l.note() : a.label() + " → " + b.label() + ": " + figure(l.amount()) + ", " + Formats.INSTANCE.pct(sankey.share(l)) + " of "
                 + a.label().toLowerCase(), TIP_MILLIS);
+        if (l.key() != null && l.key().startsWith("UNRECORDED:")) {
+            p.setStroke(Color.web(c));
+            p.getStrokeDashArray().setAll(4.0, 3.0);
+        }
         return p;
     }
 
@@ -507,7 +613,7 @@ public final class SankeyPane extends Pane {
             r.setStroke(Color.web(Palette.TEXT_LABEL));
             r.getStrokeDashArray().setAll(3.0, 2.0);
         } else {
-            r.setFill(Color.web(colour(n)));
+            r.setFill(n.icon() == Sankey.Icon.GLOBE ? SectorScreen.hatch(colour(n), 1) : Color.web(colour(n)));
             r.setStroke(null);
             r.getStrokeDashArray().setAll();
         }
@@ -582,10 +688,21 @@ public final class SankeyPane extends Pane {
     /** The bands' light: the node under the pointer lifts its own and dims the rest. */
     private void light(String key) {
         lit = key;
+        refreshLight();
+    }
+
+    private void refreshLight() {
         for (Map.Entry<Sankey.Link, Path> e : ribbonsPainted.entrySet()) e.getValue().setOpacity(light(e.getKey()));
+        for (Map.Entry<Sankey.Link, Label> e : linkLabels.entrySet()) e.getValue().setOpacity(light(e.getKey()));
+        for (Map.Entry<String, List<Node>> e : nodeMarks.entrySet()) {
+            boolean litNode = selected != null ? selected.stream().anyMatch(l -> l.from().equals(e.getKey()) || l.to().equals(e.getKey()))
+                    : lit == null || sankey.links().stream().anyMatch(l -> (l.from().equals(lit) || l.to().equals(lit)) && (l.from().equals(e.getKey()) || l.to().equals(e.getKey())));
+            for (Node node : e.getValue()) node.setOpacity(litNode ? LIT : DIM);
+        }
     }
 
     private double light(Sankey.Link l) {
+        if (selected != null) return selected.contains(l) ? LIT : DIM;
         if (lit == null) return LIT;
         return l.from().equals(lit) || l.to().equals(lit) ? LIT : DIM;
     }

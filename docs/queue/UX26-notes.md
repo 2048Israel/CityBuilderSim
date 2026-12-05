@@ -1,0 +1,144 @@
+# UX26 — The chain's Picture
+
+Base: batch/UX25 at 1d26b8d20; main comparison 86e6984b5 (0.9.283).
+The explicit UX25 dependency exception applies: do not merge main until UX25 ships.
+
+## Findings and decisions
+
+- Main has only `By stage`, no `ChainView.picture`, Picture chip, or Only abroad.
+  Main's exact check-young fixture is `probeTodayCity` plus `probePlay(initial + 3)`;
+  initial month 19, measured month 27 (the play loop overshoots its target).
+  Its record has 50 fills / 48 seller–buyer–good edges, imports 20.815959531822k,
+  exports 5.604951566652k.
+- The required big fixture is `probeCity`, `probePlay(2400)`, one `toggleNextMonth`:
+  initial 19, loop stops 2405, measured 2406; 80 fills / 47 record edges,
+  imports 204900150.541942k, exports 595114578.920405k. All money is in model thousands.
+- ★ Keep UX21's `Chain` summary constructor/accessors, adding the Picture snapshot to
+  the same record. Keep the four business stage ordinals. `businessStages()` names
+  the same four stages for By stage and its original check; the picture also has
+  abroad and final buyers. No stage premise was dropped.
+- Source discrepancy: the existing Sankey builder refuses same-column and backward
+  links. Freight and real goods trades need those links. Orchestrator approved an
+  opt-in `Builder.returns()`, retaining the default refusal. The same layout and
+  drawer attach returns at the same money width and route them along its foot.
+- Source discrepancy: RefineryView has no ending stock and its conversion units
+  aggregate template kinds; Unit.run is litres, not a fraction. Orchestrator mail
+  20261205-135812-117 explicitly authorizes an additive `SectorView.structure` at
+  the end of its file and a public View getter where needed. UX26 adds only that
+  new banner to SectorView, plus `RefineryView.runOf`. UX25's finisher must retain
+  these additions; no pre-existing SectorView method is changed.
+- ★ The diagram retains distinct same-money links between the same parties: the
+  optional Sankey.Link key/note identify the good and carry its own unit tooltip.
+  Existing four-argument links retain their equality and drawing.
+- ★ `Figures.bought` counts purchases, excluding ADDED closing bands. Those bands
+  explain the difference between sales and purchases; counting them as purchases
+  would make the Imported share misdescribe its denominator.
+- ★ City reserve sales use a separate source endpoint from the city's final buying,
+  since a reserve is a seller as well as the final buyer and is not a sector.
+- ★ Named work sold abroad has its own final endpoint, explicitly labelled as the
+  books' work. It is not a goods-market fill and must not inflate the Sold abroad
+  bar, whose total the guard holds to the goods sale record. Only abroad lights
+  exactly the record's IMPORT/EXPORT edges, as specified.
+- The UI's extra shared additions are SankeyPane's node painter, exact-link lighting,
+  link tooltip/hover and layout callback; Frame's chain crumbs; SectorPanel's chain
+  tiles; PagePictures' abroad and By stage variants. Existing shared methods keep
+  their default behavior. No Kept/Pieces method or timing budget is changed.
+
+## Checks and evidence
+
+- Initial `--fast`: green, compile/maps/Stale, no source edits yet.
+- Baseline helper UX26-baseline on its own detached worktree of main, scratch only;
+  PID and committed-memory logs in its `target/UX26-baseline/jvm-pids.log`.
+- Main before pictures from `ui.PagePictures.pages` and `shoot`:
+  `../cl-UX26-baseline/target/UX26-baseline/young/050-sectors-chain.png`,
+  `../cl-UX26-baseline/target/UX26-baseline/big/050-sectors-chain.png`.
+- Build iterations caught a wrong Hairline accessor and an old Operations constant;
+  both were corrected before checks. These were compile errors, not model findings.
+- First ChainPictureCheck on the reserved box: new red, two endpoint-foot assertions;
+  all trade, named-output, width, stage, path, reload and kept-camera assertions green.
+  Model reads were 22.8 ms young / 29.9 ms big on that run.
+- The helper traced the endpoint red: Sankey.foot correctly includes any node with
+  both ins and outs, even a final buyer. Negative material escalation is real returned
+  work. ★ It gets a separate source endpoint, as abroad and the city reserve do,
+  retaining the complete signed row. Freight's unnamed remainder uses UX25's existing
+  cent threshold: a -2.55e-11k summation residue is not an unnamed refund. The harness
+  and Sankey's conservation rule were not weakened.
+- The helper also found a fixture defect: LongPlaytest.probeStop is static and the
+  young probe advances the big one's advisor cadence. The check resets that fixture
+  counter before each city, explicitly, so each matches a standalone PagePictures
+  process. This changes no player or simulation code and makes the brief's precise
+  fixture the one checked. The first big result was therefore not the baseline city;
+  it is diagnostic evidence only, superseded by the isolated fixture run.
+- Second ChainPictureCheck: **green**, box 154 s including its compile, 0 firm Stale
+  findings. The isolated big fixture is month 2406, 92 diagram edges; imports
+  327244301.04065794k, exports 681985936.5932232k. These differ from main 86e6984b5:
+  this dependency branch is still on 0.9.281 and lacks DK1. Before/after pictures on
+  one main and the final trace proof must follow UX25's ship and the required merge.
+  The five exact steel-path edges all fired (steel landed at Manufacturing,
+  fabricated steel to Automotive and abroad, cars to households and abroad).
+  The check now also asserts actual dimming, a changed month with equal data painting
+  nothing, and the loaded pane's structure/notice. The final fit-bounds assertion
+  and page title were added after this run and await the final named rerun.
+- The baseline helper completed the official default trace on main 86e6984b5:
+  eight CSVs at `../cl-UX26-baseline/target/UX26-baseline/trace/default-*`, aggregate
+  SHA256 `df0a8437be3c3367c3bb199abd4e3d05ed5f4aeb925da4122eb74a60f404dd40`.
+  Exit 1 is its existing CL7 industry-distance finding, already queued and named on
+  main. Exact commands and individual hashes are beside the CSVs. This is not yet
+  UX26's unchanged-trace proof: its dependency base must first catch up to that main.
+- Scheduling: the initial box reservation was taken too early and for too long.
+  Orchestrator mail 20261205-151349-984 released it and directs **no further
+  reservation without its go**. Remaining named checks use shared slots after
+  UX25's final checks and HF1's dry run/gate. No builder helper/JVM remains running
+  from the baseline session.
+- Latest `--fast` (UX26-fast6): **green**, compile 97 s, regenerated maps, 0 firm
+  Stale findings; LF and `git diff --check` clean. This includes the fit bounds,
+  raw sector keys, constructor compatibility and the named-work-abroad endpoint.
+- Source/trace provenance helper UX26-proof: the only simulation delta from the
+  dependency base to main 86e6984b5 is DK1's `Exchange.java` (bfa05311f).
+  Retained UX25 `target/trace/{main,branch}-*.csv` pairs are byte-equal and are
+  source-equivalent before evidence for 1d26b8d20, not a run of that exact commit.
+  They cannot be used after DK1/main is merged. The newer main baseline above is
+  appropriate only if subsequent main changes leave the default trace unchanged.
+
+## Checkpoint and work still required
+
+This is a building checkpoint, **not mends or ready**; no ship file is written yet.
+The orchestrator's queue and the unshipped UX25 prerequisite block final verification.
+All helper sessions and builder jobs are ended at this checkpoint.
+
+1. After UX25 ships, fetch and merge origin/main (the dependency exception forbids
+   doing that early). Preserve the additive SectorView banner and resolve only the
+   batch's own UI hunks.
+2. After UX25/HF1's ordered use of the box, run the final named harnesses through
+   the shared slots, with no reservation unless authorized: ChainPictureCheck,
+   KeptCheck, SankeyCheck, SectorPictureCheck, ChainViewCheck, UiSteadyCheck and
+   KeptTimingCheck. One name a call; retain each log before the next overwrites it.
+   The final ChainPictureCheck rerun is owed after the last small API/title mends.
+3. Prove the new refinery fraction getter red by mutation: the check has a 62.5%
+   rate and 30% conversion-share fixture (18.75% expected), with
+   `-Dchain.picture.structureOnly=true` for its short named run. Restore the getter
+   and rerun green; do not change the assertion or any budget.
+4. Capture final fit and Only abroad pictures on both cities with ui.PagePictures,
+   before and after on the *same merged main*. The target-only baseline Capture
+   caller is retained in the baseline worktree. Include a reflective missing-picture
+   API/chip assertion in the before caller to retain an explicit red on main.
+   Inspect the images, and measure the real big-city page, not only the model.
+5. Run the final default trace and byte-compare all eight CSVs to a baseline of the
+   same main; refresh the baseline if HF1 or another batch changes the simulation.
+   `-Dplaytest.trace=target/checks/UX26-default` keeps the CSVs in a named box run's
+   copied logs. UI/view changes alone owe no ensemble; demonstrate the equality.
+6. Final --fast, notes/ship file (publisher retires UX26's row), pick and provisional
+   marker, push and mail `UX26 mends at ...`, then end for the stranger's review.
+   The pick is ALL because the new root harness is registered in AllChecks; do not
+   run --pick. Ask for the dry-run go only after review and the required integration.
+
+## For the manual
+
+Sectors > The chain opens the combined Picture in Wide. Imported, Exported and The
+balance describe the month's goods sale record, with the balance-of-payments measure
+named separately under the pointer. Only abroad lights imports and exports. A good
+lights its recipe path, a sector its own trades; each sector opens The month. The
+existing camera zooms, pans and fits; works bars and stocks remain available under
+the pointer. After a load the structure remains and trades appear after one month.
+The camera and Only abroad are session state, never saved. By stage and the breaks
+remain available.

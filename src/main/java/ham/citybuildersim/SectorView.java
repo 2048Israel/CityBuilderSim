@@ -865,4 +865,46 @@ public final class SectorView {
         if (!Double.isFinite(units)) return "—";
         return String.format("%,.0f %s", units, unitOf(g, units));
     }
+
+    /* ================================================================
+       THE CHAIN'S STRUCTURE (UX26; additive to UX25's individual views)
+       ================================================================ */
+
+    /** The works and ending tank a combined picture reads, also before a month has run. */
+    public record Structure(List<Works> works, Tank tank) { }
+
+    /**
+     * Every sector's structure, through its own View. RefineryView's runOf supplies a fraction for each
+     * template; its grouped conversion units remain unchanged. The ending stock is the sector's public
+     * stock getter, valued at its public stock price, just as the individual View's tank is.
+     */
+    public static Structure structure(Game game, Sector sector) {
+        View own = of(game, sector);
+        if (own != null) return new Structure(own.works(), own.tank());
+        List<Works> works = new ArrayList<>();
+        if (IndustryView.covers(sector)) {
+            IndustryView.View v = IndustryView.of(game, sector);
+            for (IndustryView.Unit u : v.units()) {
+                works.add(new Works(u.template(), u.standing(), u.onSite(), u.run(), Map.of(), Map.of(), null,
+                        u.gate() == null ? null : u.gate().toString()));
+            }
+        } else {
+            RefineryView.View v = RefineryView.of(game);
+            for (BuildingsTemplate t : game.getBuildingManager().getTemplatesBySector(sector.key())) {
+                BuildingsStacks stack = game.getBuildingManager().getStack(t);
+                long standing = game.getBuildingManager().getQuantity(t.getId());
+                long site = stack == null ? 0 : stack.getUnderConstruction();
+                String binds = null;
+                for (RefineryView.Unit u : v.units()) if (u.kind() == t.refineryUnit() && u.gate() != null && u.gate().failed() != null)
+                    binds = u.gate().failed().toString();
+                works.add(new Works(t, standing, site, RefineryView.runOf(v, t), Map.of(), Map.of(), null, binds));
+            }
+        }
+        List<Held> held = new ArrayList<>();
+        for (Good good : sector.goodsMade()) {
+            double units = sector.getStock(good);
+            if (units > 0) held.add(new Held(good, units, units * sector.stockPrice(good)));
+        }
+        return new Structure(List.copyOf(works), new Tank(List.copyOf(held)));
+    }
 }

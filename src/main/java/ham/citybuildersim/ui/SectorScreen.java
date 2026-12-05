@@ -70,6 +70,7 @@ final class SectorScreen {
         topPage = TOP_PAGES[1];
         listOrder = SectorsView.Order.FAMILY;
         chainView = CHAIN_VIEWS[0];
+        chainState.reset();
         booksAt = null;
         booksScroll = null;
         booksLanded = null;
@@ -233,6 +234,10 @@ final class SectorScreen {
             return;
         }
         topPage = chip;
+        if (TOP_PAGES[2].equals(chip) && "Picture".equals(chainView)) {
+            chainState.camera.fit();
+            if (ui.frame != null) ui.frame.widen(true);
+        }
         backToList();
     }
 
@@ -407,19 +412,20 @@ final class SectorScreen {
 
         VBox page = widePage();
         page.getChildren().add(Kept.scope("body", this::chainBody));
-        HBox head = Kept.scope("head", () -> pageHead("Sector economy", Palette.BUSINESS));
+        HBox head = Kept.scope("head", () -> pageHead("Picture".equals(chainView) ? "The chain's picture" : "The chain", Palette.BUSINESS));
         VBox frame = Kept.column(Palette.GAP, head, Kept.scope("strip", this::topStrip),
                 Kept.scope("vitals", () -> chainVitals(books, order, animate)));
         frameOver(frame, page, CHAIN_CHROME);
     }
 
-    /** The chain's four figures, wide: what the businesses kept and who lost (the list's two), and how much of what they buy and what they sell is abroad. */
+    /** The chain's three sale-record figures, in both views. */
     HBox chainVitals(SectorBooks books, List<Sector> order, boolean animate) {
-        SectorsView.Figures l = SectorsView.figures(books, order);
-        ChainView.Chain chain = ChainView.of(ui.game);
-        return vitalsBar(keptCell(l, animate), losingCell(l, order.size()),
-                kpi("BOUGHT ABROAD", abroadWords(chain.bought()), boughtNote(chain), Palette.TEXT_HEAD, BOUGHT_INFO, null, null),
-                kpi("SOLD ABROAD", abroadWords(chain.sold()), soldNote(chain), Palette.TEXT_HEAD, SOLD_INFO, null, null));
+        ChainView.Chain chain = ChainView.picture(ui.game);
+        ChainView.Figures f = chain.figures();
+        return vitalsBar(
+                kpi("IMPORTED", chain.recorded() ? m(f.imported()) : "—", f.importedNote(), Palette.TEXT_HEAD, f.measure(), null, null),
+                kpi("EXPORTED", chain.recorded() ? m(f.exported()) : "—", f.exportedNote(), Palette.TEXT_HEAD, f.measure(), null, null),
+                kpi("THE BALANCE", chain.recorded() ? m(f.balance()) : "—", "sold abroad less bought", Palette.TEXT_HEAD, f.measure(), null, null));
     }
 
     /** BOUGHT ABROAD's and SOLD ABROAD's figure: the share that goes abroad as a whole percent, a dash before anything is bought or sold. */
@@ -453,8 +459,9 @@ final class SectorScreen {
             + "are icons on their stage's line, with how many and why.\n\nUnder it, each good the town buys abroad that a sector here would "
             + "make, and that sector's own reason for not making it.";
 
-    /** The chain's views, as chips drawn only when there are two or more: By stage today. A later batch (UX26) puts "Picture" first, and the tab then opens on it. */
-    static final String[] CHAIN_VIEWS = {"By stage"};
+    /** The combined Picture opens first (UX26); UX21's By stage stays beside it. */
+    static final String[] CHAIN_VIEWS = {"Picture", "By stage"};
+    final ChainPane.State chainState = new ChainPane.State();
 
     /** Which of CHAIN_VIEWS is open - kept while the game runs, never saved (leaveCity() puts it back on the first). */
     String chainView = CHAIN_VIEWS[0];
@@ -479,11 +486,19 @@ final class SectorScreen {
         SectorsView.Cause cause = SectorsView.sharedCause(ui.game, rows);
 
         VBox body = Kept.column(Palette.GAP);
+        body.getChildren().add(Kept.scope("views", this::chainViews));
+        if ("Picture".equals(chainView)) {
+            ChainView.Chain picture = ChainView.picture(ui.game);
+            body.getChildren().add(Kept.scope("picture", () -> ChainPane.of(picture, PAGE_WIDE - 60, 430,
+                    chainState, key -> openSectorBooks(ui.game.getSectors().byKey(key), SECTOR_HOME),
+                    key -> Icons.ofSector(ui.game.getSectors().byKey(key)))));
+            body.getChildren().add(Kept.scope("breaks", () -> breaksOf(chain)));
+            return body;
+        }
         boolean empty = ui.game.getSectorBooks().isEmpty();
         if (empty) body.getChildren().add(Kept.scope("empty", this::nothingYet));
         body.getChildren().addAll(alarms(gate, cause));
         if (empty) return body;
-        if (CHAIN_VIEWS.length >= 2) body.getChildren().add(Kept.scope("views", this::chainViews));
         body.getChildren().add(Kept.scope("view/" + chainView, () -> byStage(chain, rows)));
         body.getChildren().add(Kept.scope("breaks", () -> breaksOf(chain)));
         return body;
@@ -495,6 +510,10 @@ final class SectorScreen {
         for (String name : CHAIN_VIEWS) {
             chips.getChildren().add(Kept.scope("view:" + name, () -> stepChip(name, () -> {
                 chainView = name;
+                if ("Picture".equals(name)) {
+                    chainState.camera.fit();
+                    if (ui.frame != null) ui.frame.widen(true);
+                }
                 ui.innerScrollAt.remove("showSectorMenu:body");
                 showSectorMenu();
             }, false, name.equals(chainView), null, Palette.SIZE_LABEL)));
@@ -527,7 +546,7 @@ final class SectorScreen {
         VBox box = Kept.column(0, Kept.scope("head", () -> head("THE CHAIN, FROM THE GROUND TO THE SHOPS", CHAIN_INFO, legend)),
                 Kept.scope("sides", () -> chainCells(Kept.scope("bought", () -> sideHead("\u2190 WHAT IT BOUGHT")),
                         Kept.region(), Kept.scope("sold", () -> sideHead("WHAT IT SOLD \u2192")))));
-        for (ChainView.Stage st : ChainView.Stage.values()) {
+        for (ChainView.Stage st : ChainView.businessStages()) {
             box.getChildren().add(Kept.scope("stage/" + st, () -> stageOf(chain, st, rowOf, most)));
         }
         raise(box);

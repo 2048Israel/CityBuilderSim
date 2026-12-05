@@ -126,11 +126,11 @@ public class ChainViewCheck {
 
             Map<String, Integer> in = new LinkedHashMap<>();
             int sum = 0;
-            for (ChainView.Stage st : ChainView.Stage.values()) {
+            for (ChainView.Stage st : ChainView.businessStages()) {
                 for (ChainView.Link l : ChainView.inStage(c.chain(), st)) in.merge(l.sector().key(), 1, Integer::sum);
                 sum += ChainView.inStage(c.chain(), st).size();
             }
-            check(c.name() + ": the " + ChainView.Stage.values().length + " stages' links are the " + links.size() + " links, each sector in exactly one",
+            check(c.name() + ": the " + ChainView.businessStages().size() + " stages' links are the " + links.size() + " links, each sector in exactly one",
                     sum == links.size() && in.size() == Sectors.KEYS.length && in.values().stream().allMatch(n -> n == 1), in.size() + " sectors in " + sum + " places");
 
             // what each sector is, as the model says it: its class and its Build category, and the stage the rule gives it
@@ -168,12 +168,12 @@ public class ChainViewCheck {
             boolean allReal = !cats.toString().contains("NOT A CATEGORY");
             check(c.name() + ": every name in SERVICE_CATEGORIES is a Build category", allReal, cats);
             StringBuilder empty = new StringBuilder();
-            for (ChainView.Stage st : ChainView.Stage.values()) if (ChainView.inStage(c.chain(), st).isEmpty()) empty.append(st).append(' ');
+            for (ChainView.Stage st : ChainView.businessStages()) if (ChainView.inStage(c.chain(), st).isEmpty()) empty.append(st).append(' ');
             check(c.name() + ": the fixture has a sector in each of the four stages", empty.length() == 0, empty.length() == 0 ? "" : "empty: " + empty);
 
             boolean bareOk = true, standingOk = true;
             StringBuilder bareSeen = new StringBuilder();
-            for (ChainView.Stage st : ChainView.Stage.values()) {
+            for (ChainView.Stage st : ChainView.businessStages()) {
                 List<Sector> bare = ChainView.bare(c.chain(), st);
                 List<Sector> expected = new ArrayList<>();
                 for (ChainView.Link l : ChainView.inStage(c.chain(), st)) if (SectorFlow.plant(l.sector()).standing() <= 0) expected.add(l.sector());
@@ -182,7 +182,7 @@ public class ChainViewCheck {
                 bareSeen.append(st).append(' ').append(bare.size()).append(" of ").append(ChainView.inStage(c.chain(), st).size()).append("; ");
             }
             check(c.name() + ": a link stands where its plant has buildings finished, and bare() is the stage's sectors with none, in order", bareOk && standingOk, bareSeen);
-            for (ChainView.Stage st : ChainView.Stage.values()) {
+            for (ChainView.Stage st : ChainView.businessStages()) {
                 StringBuilder names = new StringBuilder();
                 for (ChainView.Link l : ChainView.inStage(c.chain(), st)) names.append(names.length() == 0 ? "" : ", ").append(l.sector().label()).append(l.standing() ? "" : " (bare)");
                 out.println("   " + c.name() + ": " + st + " (" + st.label() + "): " + names);
@@ -417,7 +417,7 @@ public class ChainViewCheck {
             Game g = c.game();
             boolean once = true, covers = true, down = true;
             StringBuilder bad = new StringBuilder(), seen = new StringBuilder();
-            for (ChainView.Stage st : ChainView.Stage.values()) {
+            for (ChainView.Stage st : ChainView.businessStages()) {
                 Map<String, Integer> per = new LinkedHashMap<>();
                 for (Sector s : ChainView.bare(c.chain(), st)) {
                     BuildCard.Investors best = SectorsViewCheck.best(g, s);

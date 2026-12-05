@@ -34,7 +34,11 @@ import java.util.Map;
  * <p>Pure: built from figures handed in; reads nothing and changes nothing. Records compare by value,
  * so a pane told the same Sankey twice paints nothing.
  */
-public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused> refused, Style style) {
+public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused> refused, Style style, boolean showEmpty) {
+
+    public Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused> refused, Style style) {
+        this(unit, nodes, links, refused, style, false);
+    }
 
     /* ================================================================
        THE PARTS
@@ -78,7 +82,9 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
     }
 
     /** A band from one node to another, in a later column; its amount in the Sankey's unit. */
-    public record Link(String from, String to, double amount, Kind kind) { }
+    public record Link(String from, String to, double amount, Kind kind, String key, String note) {
+        public Link(String from, String to, double amount, Kind kind) { this(from, to, amount, kind, null, null); }
+    }
 
     /** A band not drawn, and why: a negative, a figure that is not one, an end that is no node, or a link that does not run forward. */
     public record Refused(Link link, String why) { }
@@ -101,7 +107,7 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
 
     /** The same flow drawn to another style (the panel's label room, or Wide's). */
     public Sankey withStyle(Style s) {
-        return new Sankey(unit, nodes, links, refused, s);
+        return new Sankey(unit, nodes, links, refused, s, showEmpty);
     }
 
     /** The node of this key, or null. */
@@ -181,6 +187,7 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
 
     /** Whether a node has a band drawn to or from it. */
     public boolean drawn(String key) {
+        if (showEmpty && node(key) != null) return true;
         for (Link l : links) if (l.from().equals(key) || l.to().equals(key)) return true;
         return false;
     }
@@ -200,6 +207,13 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
         private final List<Link> links = new ArrayList<>();
         private final List<Refused> refused = new ArrayList<>();
         private Style style = Style.PANEL;
+        private boolean returns, showEmpty;
+
+        /** Opt in to genuine trades within a stage or back to an earlier one (UX26). The default still refuses them. */
+        public Builder returns() { returns = true; return this; }
+
+        /** Draw the structure even where no money flowed, including the month after a load (UX26). */
+        public Builder showEmpty() { showEmpty = true; return this; }
 
         Builder(Unit unit) { this.unit = unit; }
 
@@ -226,10 +240,14 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
 
         /** A band: drawn when positive, nothing when zero, refused when negative or not a number. Its ends are checked at build(). */
         public Builder link(String from, String to, double amount, Kind kind) {
-            Link l = new Link(from, to, amount, kind);
-            if (amount == 0) return this;
-            if (!Double.isFinite(amount)) refused.add(new Refused(l, "not a figure"));
-            else if (amount < 0) refused.add(new Refused(l, "negative"));
+            return link(new Link(from, to, amount, kind));
+        }
+
+        /** A named link, preserving separate goods that share both ends and the same money. */
+        public Builder link(Link l) {
+            if (l.amount() == 0) return this;
+            if (!Double.isFinite(l.amount())) refused.add(new Refused(l, "not a figure"));
+            else if (l.amount() < 0) refused.add(new Refused(l, "negative"));
             else links.add(l);
             return this;
         }
@@ -270,10 +288,10 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
             for (Link l : links) {
                 Node a = nodes.get(l.from()), b = nodes.get(l.to());
                 if (a == null || b == null) refused.add(new Refused(l, "no node " + (a == null ? l.from() : l.to())));
-                else if (b.column() <= a.column()) refused.add(new Refused(l, "runs back"));
+                else if (!returns && b.column() <= a.column()) refused.add(new Refused(l, "runs back"));
                 else kept.add(l);
             }
-            return new Sankey(unit, new ArrayList<>(nodes.values()), kept, refused, style);
+            return new Sankey(unit, new ArrayList<>(nodes.values()), kept, refused, style, showEmpty);
         }
     }
 
@@ -515,7 +533,7 @@ public record Sankey(Unit unit, List<Node> nodes, List<Link> links, List<Refused
                 if (l.to().equals(n.key())) in += thickness(l.amount(), scale);
                 if (l.from().equals(n.key())) out += thickness(l.amount(), scale);
             }
-            tall.put(n.key(), Math.max(in, out));
+            tall.put(n.key(), Math.max(showEmpty ? style.labelTall() : 0, Math.max(in, out)));
         }
     }
 
