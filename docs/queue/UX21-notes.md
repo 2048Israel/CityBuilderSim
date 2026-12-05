@@ -328,3 +328,6 @@ Not this batch's to edit (the manual changes at a milestone or at Jerus's word);
   changed between the dry runs (only MoneyWordsCheck's walk, 4 lines); the first passed it (all OK, 17 sections), and
   alone on the box at 32b2fc950 it passed again in 226 s. MoneyWordsCheck green in the suite; PrizeCheck passed by its
   known-reds row; every other red in gate.txt.
+- The third dry run at dd7252307 (box, /home/jerus/cbs/runs/cbs-gate-UX21-CC0V9GxU, the code of 32b2fc950 and the notes):
+  green, exit 0. MapHooksCheck passed in the suite; the second run's GCLocker line and its alone run (226 s, all OK) stand
+  above. The ship file's first line names this run.
