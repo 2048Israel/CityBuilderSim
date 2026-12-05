@@ -144,3 +144,30 @@ Calls marked ★ are the builder's, taken where the brief left it open or where 
 - `SankeyCheck`: the lines that read `SectorFlow.sankey` (`operations()`, `band()`, four report checks) went with it;
   sections 4-5 (`SankeyPaneSections`) moved from a sector's Operations Sankey to its The books Picture Sankey (the busiest
   by links), every assertion kept.
+
+## For the manual (not this batch's to publish)
+
+- **A business's The month opens on its picture**, for every business that had none (all but the refinery and the ten
+  materials industries, Gold Mining now among them). Left to right: who sold it what (each business by name, "Bought
+  abroad", "Its own works", "Out of its store", and "No seller recorded" where the books paid for something no seller is
+  on the month's record for), each kind of building filled to the share of its nameplate it ran at (amber where staff,
+  power, water, roads, a well or freight held it back; one more of it as the build card would weigh it), what it holds
+  under its roof (a shop, a kitchen, an office, a building site, a depot), and who took what it made.
+- **Two measures.** Factories, farms, food plants, car plants and oil are drawn in tonnes: what a recipe adds (a bottling
+  plant's water) or loses (a press's oil cake) is a band of its own, as is what went into or came out of the store, the
+  fuel and vehicles bought for the fleet, and what was made past the recipe or not made at all (a well past its best).
+  Shops, restaurants, offices, landlords, builders and Freight are drawn in money: what they bought, what they sold, and
+  the value they added split into the income statement's rows (wages, interest, depreciation, profit).
+- **After loading a save** the money picture draws the books' figures with no split by seller or buyer, and says so; the
+  tonnes picture waits for a month to run.
+- **The camera** is the Sankeys': the wheel zooms at the pointer, a drag pans, -, + and Fit under it. A click on a
+  seller or a buyer opens that business. The money Sankey that stood on The month is gone: the picture took its place
+  (the books' own Picture Sankey stays on The books).
+
+## The trace at the defaults
+
+- **Byte-identical.** `LongPlaytest` (2,405 months) with `-Dplaytest.trace`, `--here` on the laptop, on main 58fc408b7
+  (0.9.280, a spare worktree) and on this branch at 04cdc938e (main merged), 2026-12-05: all eight files the same byte
+  for byte (`cmp`: bank, bonds, build, house, labour, month, pop 2,405 lines each, borrow 32; bank's md5 eb2c75586d95...),
+  both runs green. So no ensemble is owed. Since the proof the batch touched `SectorView` (a pure view no month reads)
+  and `KeptCheck`: the trace stands.
