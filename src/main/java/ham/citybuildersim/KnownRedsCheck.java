@@ -11,6 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.zip.DataFormatException;
+import java.util.zip.Deflater;
+import java.util.zip.Inflater;
 
 /**
  * The harness for AllChecks' known reds, time limit and resource admission.
@@ -66,6 +69,9 @@ public class KnownRedsCheck {
 
     /** What the out-of-memory fixture's thread prints when it outlives its error: the hang to come. */
     static final String OUTLIVED = "the thread outlived its error";
+
+    /** The out-of-memory fixture's argument that keeps four threads in JNI critical regions while it leaks (GCL1). */
+    static final String CRITICAL = "critical";
 
     /**
      * A miniature harness for a child JVM: one assertion that fails, a passing
@@ -308,10 +314,23 @@ public class KnownRedsCheck {
                 && quiet(() -> KnownReds.judge(kept, parts, kept.getParent().resolve("rejudged"), true)) == 3);
     }
 
-    /** A known red, then a heap run out on a thread that outlives its error, main already gone: 2026-11-30's FX thread. */
+    /** A known red, then a heap run out on a thread that outlives its error, main already gone: 2026-11-30's FX thread. Given CRITICAL, four threads hold JNI critical regions all the while, as the renderer does (GCL1). */
     public static class MemoryFixture {
         public static void main(String[] args) {
             System.out.printf("%-70s %s%n", KNOWN_LABEL, "FAIL");
+            for (int t = 0; args.length > 0 && args[0].equals(CRITICAL) && t < 4; t++)
+                Thread.ofPlatform().daemon().start(() -> {   // Inflater holds its arrays through GetPrimitiveArrayCritical, as Pisces holds the frame
+                    byte[] out = new byte[256 << 10], packed = new byte[1 << 10];
+                    Deflater zeros = new Deflater(1);
+                    zeros.setInput(out);
+                    zeros.finish();
+                    for (int length = zeros.deflate(packed); ; ) {
+                        Inflater in = new Inflater();
+                        in.setInput(packed, 0, length);
+                        try { in.inflate(out); } catch (DataFormatException e) { return; }
+                        in.end();
+                    }
+                });
             new Thread(() -> {
                 List<byte[]> held = new ArrayList<>();
                 try { while (true) held.add(new byte[1 << 20]); }
@@ -346,6 +365,17 @@ public class KnownRedsCheck {
         check("the known assertion covers neither the error nor the exit", AllChecks.newCount(AllChecks.redLines(NAME, code, printed), parts) == 2);
         Judged shell = judge(tmp.resolve("memory"), suiteLog(new Run(code, printed), parts), record);
         check("the shell's judge names it NEW, the error in its lines", shell.exit() == 4 && shell.output().contains("OutOfMemoryError"));
+        String retries = "-XX:GCLockerRetryAllocationCount=" + AllChecks.GCLOCKER_RETRIES;
+        check("on JDK 21 a harness waits out JNI critical regions " + AllChecks.GCLOCKER_RETRIES + " times, the option unlocked before it (GCL1)",
+                Runtime.version().feature() >= 22 || List.of("MapHooksCheck", "BuildingDataCheck").stream().map(n -> AllChecks.command("java", "cp", n, true))
+                        .allMatch(c -> c.contains(retries) && c.indexOf("-XX:+UnlockDiagnosticVMOptions") >= 0 && c.indexOf("-XX:+UnlockDiagnosticVMOptions") < c.indexOf(retries)));
+        Path critical = tmp.resolve("memory-critical.log");
+        int busy = AllChecks.waitForHarness(child("MemoryFixture", List.of(heap, "-Xlog:gc+alloc=trace"), CRITICAL).redirectOutput(critical.toFile()).start(), MEMORY_SECONDS, critical);
+        System.out.println("    the leak waited on those regions " + Files.readAllLines(critical).stream().filter(l -> l.contains("Stall until clear")).count()
+                + " times (G1's trace; 29 runs in 30 stalled, GCL1)");
+        check("...and a heap that really runs out, four threads in JNI critical regions all the while, still ends the child within " + MEMORY_SECONDS + " s",
+                busy == 3 && !Files.readString(critical).contains(OUTLIVED)
+                        && AllChecks.failingLines(critical).stream().anyMatch(l -> l.contains("java.lang.OutOfMemoryError: Java heap space")));
     }
 
     /** A fixture of this class as AllChecks starts a harness; the options come after AllChecks' own, where the last one wins. */
