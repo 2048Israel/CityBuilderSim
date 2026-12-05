@@ -51,3 +51,30 @@ The nightly of 2026-12-04 (0.9.273 `e6f327d91`, 4,000 months on the box, 551 s) 
 line at another month: `FAIL a building on the map moved 1 time(s), months 1002-1002`. KFS1 changes
 no model code, so this is the same path as 0.9.272's. Its timing dir is
 `/home/jerus/.cbs-timing/gatebox/2026-12-04-e6f327d91-j5KUvMgz`; the worst-month line names the building.
+
+## The largest case, and a lead (NRD1, 2026-12-05)
+
+The nightly of 2026-12-05 (0.9.279 `1612482c0`, 4,000 months on the box, 629 s) is red on the same line:
+
+    FAIL a building on the map moved                        1 time(s), months 2002-2002
+          worst, month 2002: district (-4,3), m2001 to m2002: 952 of its 15055 boxes moved: 66 x Convenience Store
+          (drawn 192->192, counted 168->168), 15 x Large Childcare Centre (drawn 23->23, counted 19->19), 46 x Walk-in
+          Clinic (drawn 57->57, counted 52->52), 9 x Home Care Service (drawn 10->10, counted 10->10)
+    ...the spill's moves in 1 of the 48 month pair(s): m2001 to m2002 213
+
+952 boxes of one district at once, the most visible case yet. NRD1 surveyed every night on the box
+(`~/.cbs-timing/gatebox/*/nightly.log`): the move is on 6 of the 15 nights from 11-20, among them 0.9.273's (m1002) and
+0.9.279's (m2002); the table is in `docs/queue/NRD1-notes.md`, item 2.
+
+**A lead: a window's first month pair.** A layout window starting at s plans s+1 to s+13 and compares the 12 pairs. The
+pair (s+1, s+2) is in 6 of the 8 cases known: m2001-m2002 and m1001-m1002 (the windows after m2000 and m1000), the
+12-01 night's m3988-m3989 (after m3987), the 11-29 night's m3001-m3002 among its six, PFR1's m601-m602 (a 2,400-month
+run: after m600), and the brief's m1203-m1204 (2,405 months: after m1202). By chance it would be about one in twelve.
+So look first at what differs between a window's first snapshot and its second: the months before a window are played
+through `skipWatchingGround` without the watch, and the first snapshot is the first plan after them.
+
+**Reproduce on the box.** The playtest's city depends on the machine: the laptop's run of `1612482c0` parts from the
+box's at m1102 by a last digit (`Physical relief 97182.4` against `97182.3`), so this case reproduces only on the box.
+There, `-Dplaytest.months=2013` puts a window right after m2000, as the 4,000-month run has, in about half its time:
+from a checkout on a branch of its own, `bash tools/check-box.sh LongPlaytest` with `-Dplaytest.months=2013` in
+JDK_JAVA_OPTIONS (it runs on the box or answers 9, never on the laptop), after `tools/check-box.sh --reserve <label>`.

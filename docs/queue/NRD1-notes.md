@@ -63,3 +63,68 @@ nothing (NRD1)", header item 6.
 - With the mend: CapitalFlowCheck all passed; PrizeCheck "all 283 ok", the same 283 and the same one SKIPPED line as
   0.9.273 and EDU3 had.
 
+## 2. LongPlaytest's layout watch at m2002: BMV1's class, not a new red - left to BMV1
+
+The brief takes the move for new on 0.9.279 and DM5's (0.9.174) for the watch's last red. The box's nights say otherwise
+(`~/.cbs-timing/gatebox/*/nightly.log`, "FAIL a building on the map moved" and its worst-month line):
+
+| night | commit | the move |
+|---|---|---|
+| 11-21 | 4f1056f11 | m3992, district (-6,4): 1 Fabrication Works (DM5's) |
+| 11-26 | 3bf83d20e | 3 times, m3005-3011; worst m3006, (-7,-3): 2 boxes |
+| 11-29 | 7b41beaba | 6 times, m3002-3998; worst m3994, (-11,-7): 7 boxes |
+| 12-01 | f29334077 | 3 times, m3989-3991; worst m3989, (-7,-2): 13 boxes |
+| 12-04 | **e6f327d91 (0.9.273, the six merges' base)** | m1002, (-1,0): 26 boxes of four works |
+| 12-05 | 1612482c0 (0.9.279) | m2002, (-4,3): 952 boxes of four services |
+
+Nine other nights from 11-20 have none. So the move is red on 0.9.273 itself, before any of the six merges, and on 6 of
+the last 15 nights in a different district, month and kind each time. It is THE MOVES' unexplained move, the class
+queued as **BMV1** (QUEUE.md; `docs/notes/known-reds.txt` names BMV1 for it since 12-03, PFR1's m602 case; `gate.txt`
+records the 12-04 night red on it). No merge brought it; each merge that moves the playtest's path (MED2, EDU3, LE1)
+deals the city again, and the fault shows where it falls. ★ NRD1 builds none of another row's work: the m2002 case is
+added to BMV1's brief as its largest and most visible case, with what this batch learnt (below).
+
+**Not real behaviour** (check reality first): a standing building does not move to another street in a real city;
+CL3's law is "a building stays where it was put", and 952 boxes of four kinds moved while each kind's count held (drawn
+192->192, counted 168->168 for the Convenience Stores) in a district outside the spill. The bank's lowest leverage
+(0.42%) at m2002 is the same month by chance: the 12-04 move at m1002 came with no bank event, and the map reads no
+money. So the watch is right and stays as it is.
+
+**The playtest's city depends on the machine.** A 2,008-month run of 1612482c0 on this laptop agrees byte for byte with
+the box's 4,000-month run to m1101 and parts at m1102 by a last digit (`power choice m1102 ... Physical relief
+97182.3/month` on the box, `97182.4` here); the first different decision is m1153. By m2002 the laptop's city has its
+lowest leverage at m77 (2.94%) and no move. Nothing that reads the run's length (TARGET_MONTHS, the layout windows)
+touches the model (a helper read `layoutSnapshot`, `layoutKeepOldWorks`, `skipWatchingGround`, BIG_CITY_MONTHS). So a
+nightly's map case reproduces only on the box; a 2,013-month run there puts a window right after m2000 as the 4,000-month
+run has.
+
+## 3. The hard timing's INCOMPLETE: KeptTimingCheck threw in section 68 (UX22) - mended
+
+The orchestrator's third item: the same night's hard timing said "KeptTimingCheck: FAIL: timed out after 1740 s, in
+--- 68: what the kept month on Borrow at home ...". It was no slowdown. The box's `check.log` for the night has the
+line above it: `Exception in thread "main" java.lang.IndexOutOfBoundsException: Index 1 out of bounds for length 1`.
+Reproduced on the laptop (`./batch-check.sh --timing --here KeptTimingCheck`): `KeptTimingCheck.moneyCost`
+(KeptTimingCheck.java:606) right after "the fund, nodes a page makes: the fund's Portfolio 2,917". Section 68 costed
+`fundPages.get(1)` and `get(2)`, the fund's Search and Activity; **UX22** made the city's fund one page
+(`FundScreen.PAGES`, `{"Portfolio", "Search", "Activity", "Rules & cash"}` on 0.9.273, `{"Portfolio"}` on 0.9.279, the
+four old names landing on it). Soft timing skips the whole harness, so no gate ran it; only the nightly's hard run does.
+The night of 12-04 (0.9.273) ran all 34 of its assertions. After the throw, the JavaFX toolkit's thread held the JVM
+until AllChecks timed it out at 1,740 s, so the night lost the sections after 68 (81 and 90: UXE1's console, UX20's
+and UX22's pages, still unmeasured on the box).
+
+**The mend** (KeptTimingCheck only, no model):
+- Section 68 costs every page of the fund within KEPT_FUND_MS (one since UX22, its Search and Activity parts on it, set
+  up as before: `fundSearch("", "All")`, `fundActivity("All", ACTIVITY_MONTHS)`), so the heaviest page is costed by
+  construction whatever its pages become. The old check "the fund's heaviest page is Search or Activity, the two
+  costed" is restated as "every page of the fund is costed, its heaviest among them (N page(s), the heaviest ...)". ★
+  Restated, not weakened: its law (the budget covers the fund's heaviest page) holds; the two pages it named are gone.
+  The header (item 68) and the section's javadoc say so. KEPT_FUND_MS unchanged (92 ms).
+- `main` catches what a section throws, prints it as the JVM would (`Exception in thread "main" ...`), ends the toolkit
+  and exits 1: a red at once, not a 29-minute hang. ★ Only this harness; the other display harnesses keep theirs
+  (AllChecks' timeout still ends them).
+- Laptop run of the mended harness, hard: it reaches section 90 and its end; 26 FAILED, every one a `..._MS` budget
+  line (this laptop under a dozen builders runs about 5x the box: Borrow at home 32.5 ms here, 6.23 on the box that
+  night), 42 OK. The fund's one page: kept 173.7 ms, built new 405.0 ms here. Its box figure is tonight's: speed is
+  judged nightly on main (docs/contract.md 4). If the box puts the one page over 92 ms, that is UX22's page cost, for a
+  queued row with the figures; the budget is not raised.
+
