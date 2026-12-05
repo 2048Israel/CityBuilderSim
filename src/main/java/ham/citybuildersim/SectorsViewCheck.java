@@ -49,6 +49,11 @@ public class SectorsViewCheck {
 
     static boolean same(double a, double b) { return Double.compare(a, b) == 0; }
 
+    /** Whether words hold no character a UTF-8 text read through Latin-1 leaves: a C1 control (U+0080 to U+009F), an Â or an â (its lead bytes). */
+    static boolean readsWhole(String words) {
+        return words.chars().noneMatch(ch -> ch >= 0x80 && ch <= 0x9F || ch == 'Â' || ch == 'â');
+    }
+
     public static void main(String[] args) throws Exception {
         Locale.setDefault(Locale.CANADA);
         try {
@@ -552,7 +557,7 @@ public class SectorsViewCheck {
        ===================================================================== */
 
     static void figures(List<City> cities) {
-        head("--- 7. SectorsView.figures is the old listFigures: its sums are the rows' ---");
+        head("--- 7. SectorsView.figures is the old listFigures: its sums are the rows', its words in their own characters ---");
         for (City c : cities) {
             Game g = c.game();
             SectorBooks books = g.getSectorBooks();
@@ -581,6 +586,13 @@ public class SectorsViewCheck {
             check(c.name() + ": the sectors losing are the rows that lost, the worst first", f.losing().equals(losers), losers.stream().map(Sector::label).toList());
             check(c.name() + ": the range runs where a plant with posts stands, and is said empty where none does",
                     standingWithPosts == !f.throttles().equals("no plant standing") && standingWithPosts == !f.range().equals("—"), f.range() + " / " + f.throttles());
+            // The words carry their own characters: S4a wrote the dashes, the minus and the dot as UTF-8 read back through Latin-1
+            // ("82â\u0080\u009390%" on the list's RUNNING AT, " Â· " between throttles), and every check above compared them with themselves.
+            check(c.name() + ": the range reads lo–hi% (an en dash), one share, or — where none stands; the throttles a · between them and the move a minus;"
+                            + " no character read through another code page",
+                    f.range().matches("\\d+–\\d+%|\\d+%|—") && f.throttles().matches("no plant standing|[^·]+( · [^·]+)*")
+                            && f.moved().matches("after tax|no change on last month|[+−].+ on last month") && readsWhole(f.range() + f.throttles() + f.moved()),
+                    f.range() + " / " + f.throttles() + " / " + f.moved());
             double move = f.kept() - f.before();
             String tone = !f.compared() || Math.abs(move * 1000) < .5 ? SectorsView.TONE_MUTED : move > 0 ? SectorsView.TONE_GOOD : SectorsView.TONE_BAD;
             check(c.name() + ": the move's tone is its sign's (muted, good or bad)", f.moveTone().equals(tone), f.moved() + " " + f.moveTone());

@@ -89,7 +89,7 @@ public final class SectorsView {
         boolean compared = books.hasComparatives();
         String moved = !compared ? "after tax"
                 : Math.abs(toDollars(move)) < .5 ? "no change on last month"
-                : (move > 0 ? "+" : "â") + m(Math.abs(move)) + " on last month";
+                : (move > 0 ? "+" : "−") + m(Math.abs(move)) + " on last month";
         String moveTone = !compared || Math.abs(toDollars(move)) < .5 ? TONE_MUTED : move > 0 ? TONE_GOOD : TONE_BAD;
         String keptInfo = compared ? String.format("Last month %s. Business tax is charged on each company's own profit and "
                 + "never refunded on a loss, so a city where half the sectors lose money still collects "
@@ -122,9 +122,9 @@ public final class SectorsView {
         StringBuilder throttles = new StringBuilder();
         for (int k = 1; k < thin.length; k++) {
             if (!(thin[k] < GATE_SAID)) continue;
-            if (throttles.length() > 0) throttles.append(" Â· ");
+            if (throttles.length() > 0) throttles.append(" · ");
             String a = pct(thin[k]), b = pct(thick[k]);
-            throttles.append(SectorFlow.THROTTLES[k]).append(' ').append(a.equals(b) ? a : a.replace("%", "") + "â" + b);
+            throttles.append(SectorFlow.THROTTLES[k]).append(' ').append(a.equals(b) ? a : a.replace("%", "") + "–" + b);
         }
         // D13: the door goes to the Build category that relieves the thinnest of power, the road and health.
         String go = null;
@@ -134,8 +134,8 @@ public final class SectorsView {
             double r = thin[Integer.parseInt(d[0])];
             if (Double.isFinite(r) && r < least && r < GATE_SAID) { least = r; go = d[1]; }
         }
-        String range = Double.isNaN(lo) ? "â" : pct(lo).equals(pct(hi)) ? pct(lo)
-                : pct(lo).replace("%", "") + "â" + pct(hi);
+        String range = Double.isNaN(lo) ? "—" : pct(lo).equals(pct(hi)) ? pct(lo)
+                : pct(lo).replace("%", "") + "–" + pct(hi);
         String says = Double.isNaN(lo) ? "no plant standing" : throttles.length() == 0 ? "nothing in the city cuts it" : throttles.toString();
         return new Figures(total, before, compared, moved, moveTone, keptInfo, losing, named,
                 losing.isEmpty() ? null : "Losing money this month, after tax:\n" + all, workers, posts, range, says, go);
