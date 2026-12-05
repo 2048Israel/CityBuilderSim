@@ -147,6 +147,9 @@ gate's verdict logic moves.
     lines that share the fixture (5 FAILED);
   - the count at `Integer.MAX_VALUE`: all green, the leak out of memory after 500 waits (section 4).
 - On the box: the flag and its unlock on its own JDK (section 1), the probe before and after (section 2).
+- The dry run on the box (`/home/jerus/cbs/runs/cbs-gate-GCL1-fLzIzCas`, main e6b876934): exit 0 in 2,697 s, known red
+  only (the 11 harnesses UX21's gate had, PrizeCheck green this time), and no `Retried waiting for GCLocker` in any
+  harness's log.
 
 ## 6. Line count (one in, one out)
 
