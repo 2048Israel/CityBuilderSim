@@ -72,8 +72,11 @@ Order: the model, the save, then the screens (contract 4).
 8. The second dry run at d58dfdad8 (box run cbs-gate-UX22-ApkglL85, 19:00) red on three NEW, two this batch's to mend:
    - KeptCheck, 5 lines: the panel's longest Term 50 and Linked 30 refused at month 5709 (the bank's room 0), where
      the entry's call had read 6.1e18 at the floor a month before, at 5708; the six PAPER sales and their settle came
-     between. Mended: the helper is called again right before the two ("before the panel's longest Term and Linked",
-     2 sales), so every sale the panel makes is preceded by its own reading of the room.
+     between. Mended at 546964f44 by a second read of the room before the two (all OK on the laptop, whose bank stood
+     well over the floor there); UX20's city (entry at 6061) showed the second read could not hold, the bank's equity
+     falling a month after the sales, so UX20 sells the two at the entry, inside the room it reads for PAPER.length + 2,
+     before sellPaper()'s settle, and drops the second read (green on the box, red with the old order put back). The
+     merge of 0.9.278 takes UX20's lines over UX22's; roomForThePanelsPaper is main's byte for byte.
    - MoneyPagesCheck 2, 8 lines: LE1's new sheet line "Term wholesale borrowing abroad" (BFW1) cut short beside its
      band in the sheet's Sankey ("Term wholesale borrowing ..."), on every city that borrowed abroad, the panel and
      wide. The tag's box is SankeyPane's 28 px (labelTall()), one line of name over its figure; the name is 138 px at
@@ -82,6 +85,16 @@ Order: the model, the save, then the screens (contract 4).
      The red reproduced on the laptop at d58dfdad8 (the same 8 lines), section 2 all OK after (target/ux22/mp2-after.log).
    - MapHooksCheck: JDK 21's spurious GCLocker OOM; the same tree alone on the box all 213 OK (bc-277.txt). The
      orchestrator: no known-reds row, the next dry run takes it, mailed if it recurs.
+   - Merged 0.9.278 (UX20, 06e42387e). KeptCheck: UX20's panel entry (above). FinancesScreen.hubPage: UX22's sheet kept,
+     and UX20's F3 carried onto it: the rollover's plan prices the debt market (Game.rolloverPlan()), so the card that
+     draws it, the standing orders' (docked or laid wide), is made first and laid out last. Icons: both sides' icons,
+     RIGHT (both had chevron-right) once. PanelPieces: UX22's dock cards and UX20's groups, both. FrameCheck's item 5
+     both paths. CLAUDE.md's interface count 105 to 106 (UX20's EconomyPage). KeptCheck, MoneyPagesCheck, DrawnEdgeCheck
+     and PanelPagesCheck after it on the box (target/ux22/bc-278.txt): all OK but one KeptCheck line, UX20's H-K2
+     "Government in the panel, Spending: ...the scroll is where it was put" (month 5898: 194.0 px to 197.0 px). UX20's
+     page meets month 5898 on this tree's path; UX22 changes nothing it draws (GovernmentScreen, SankeyPane, Kept
+     untouched; PanelPieces and Pieces additions only; PageDock shows only for the screen that docked it), and
+     Government is not this batch's. Asked the orchestrator for its queued fix id or its judgment.
 
 ## Calls (★ a design choice)
 
