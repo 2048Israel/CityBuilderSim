@@ -344,37 +344,82 @@ public final class SectorsView {
         return best == null ? NO_BUILDING : kind == null ? NOTHING_STOPS : GATE_HEADS[kind.ordinal()];
     }
 
-    /** The best buildings the month has weighed: for one game, in one month, each sector's (null for a sector with none), so a redraw of the list weighs none (KT2). */
+    /**
+     * A sector's best building as it was weighed, with the free ground and the deposit its gates read then. The player can move
+     * either within the month (a plot bought, ground rezoned, an order that takes ground, a parcel with ore), and when one moves the
+     * held weighing is no longer its building's (REV-UX21). Null template and investors for a sector with no building of its own.
+     */
+    private record Held(BuildingsTemplate template, BuildCard.Investors best, double ground, boolean deposit) {
+
+        /** Whether the ground and the deposit its building's gates read are still what they were when it was weighed. */
+        boolean stands(Game game) {
+            return template == null || Double.compare(ground, game.freeGroundFor(template)) == 0 && deposit == depositFor(game, template);
+        }
+    }
+
+    /** Whether the building's deposit gate would pass today: false for a building with no deposit to dig (its gate is Mark.NONE). */
+    private static boolean depositFor(Game game, BuildingsTemplate t) {
+        return Game.siteOf(t) != null && game.hasDepositFor(t, 1);
+    }
+
+    /**
+     * The best buildings weighed for one city in one month (KT2: a redraw of the list weighs none). Keyed on the city's Sectors,
+     * which a load makes new (buildWorld() builds a fresh EconomyManager) where the Game is loaded in place. Held strongly: the one
+     * city last drawn, let go at the next read of another city, sectors or month.
+     */
     private static final class MonthsBest {
-        final java.lang.ref.WeakReference<Game> game;
+        final Sectors sectors;
         final int month;
-        final Map<Sector, BuildCard.Investors> by = new java.util.HashMap<>();
+        final Map<Sector, Held> by = new java.util.HashMap<>();
 
         MonthsBest(Game game) {
-            this.game = new java.lang.ref.WeakReference<>(game);
+            this.sectors = game.getSectors();
             this.month = game.getMonth();
+        }
+
+        boolean isFor(Game game) {
+            return sectors == game.getSectors() && month == game.getMonth();
         }
     }
 
     private static MonthsBest monthsBest;
 
     /**
-     * The sector's best building (bestBuilding()) as the month first weighed it, held for the game and the month and dropped when either moves:
-     * the list draws its folds on every redraw, and each weighing is a building's whole investors' line, 91 of them for the sectors with nothing standing.
+     * The sector's best building (bestBuilding()) as the month first weighed it. It is held for the city, its sectors and the month,
+     * and weighed afresh when its own free ground or deposit moves (Held.stands()). The list draws its folds on every redraw, and each
+     * weighing is a building's whole investors' line: 91 of them for the sectors with nothing standing. Any other move in the month
+     * (a policy put in place, say) shows in the folds from the next month, as the list's other figures do; a sector's own Investors
+     * page weighs live.
      */
     static synchronized BuildCard.Investors bestOfMonth(Game game, Sector sector) {
-        if (monthsBest == null || monthsBest.game.get() != game || monthsBest.month != game.getMonth()) monthsBest = new MonthsBest(game);
-        if (!monthsBest.by.containsKey(sector)) monthsBest.by.put(sector, bestBuilding(game, sector));
-        return monthsBest.by.get(sector);
+        if (monthsBest == null || !monthsBest.isFor(game)) monthsBest = new MonthsBest(game);
+        Held held = monthsBest.by.get(sector);
+        if (held == null || !held.stands(game)) {
+            Best b = best(game, sector);
+            held = b == null ? new Held(null, null, Double.NaN, false)
+                    : new Held(b.template(), b.investors(), game.freeGroundFor(b.template()), depositFor(game, b.template()));
+            monthsBest.by.put(sector, held);
+        }
+        return held.best();
     }
 
     /** The sector's own market building the investors' estimate favours most, with its line; null with none. */
     static BuildCard.Investors bestBuilding(Game game, Sector sector) {
-        BuildCard.Investors best = null;
+        Best b = best(game, sector);
+        return b == null ? null : b.investors();
+    }
+
+    /** A best building's template and its investors' line. */
+    private record Best(BuildingsTemplate template, BuildCard.Investors investors) { }
+
+    /** ...the first of the highest estimate in the catalogue's order, a number over NaN, each building weighed once; null with none. */
+    private static Best best(Game game, Sector sector) {
+        Best best = null;
         for (BuildingsTemplate t : game.getBuildingManager().getTemplates()) {
             if (BuildCard.ownerOf(game, t) != sector || BuildCard.citys(t)) continue;
             BuildCard.Investors inv = BuildCard.investors(game, t);
-            if (best == null || inv.estimate() > best.estimate() || Double.isNaN(best.estimate()) && !Double.isNaN(inv.estimate())) best = inv;
+            double was = best == null ? Double.NaN : best.investors().estimate();
+            if (best == null || inv.estimate() > was || Double.isNaN(was) && !Double.isNaN(inv.estimate())) best = new Best(t, inv);
         }
         return best;
     }

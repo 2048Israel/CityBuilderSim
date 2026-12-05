@@ -1234,7 +1234,7 @@ public class PanelPagesCheck {
         month();
         b.frame.redraw();
         double dues = econ.getPortDues(), portUp = econ.getPortUpkeep(), roadUp = econ.getRoadUpkeep(), sum = econ.getInfrastructureNet();
-        check("fixture: a terminal stands and costs an upkeep (" + portUp + ")", portUp > 0);
+        check("fixture: a terminal stands and costs an upkeep (" + portUp + "), and the transit bill is " + econ.getTransitBill(), portUp > 0 && econ.getTransitBill() > 0);
         check("the model's sum is its parts: fares + dues - roads - transit - ports", Math.abs(sum - (econ.getTransitFares() + dues - roadUp - econ.getTransitBill() - portUp)) < 1e-6, sum + "");
         FreightView.PortsPage ports = FreightView.of(g).ports();
         b.open(I_PORTS);

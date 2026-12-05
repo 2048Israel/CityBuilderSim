@@ -338,9 +338,9 @@ final class InfrastructureScreen {
         chips.add(new ModeChip("Roads", INFRA_ICONS[0], pct(roads.getThroughputRatio()),
                 "flow · " + CityNeeds.servedPct(served.share()) + " " + CityNeeds.SERVED, BuildScreen.servedTone(served)));
 
-        double riders = roads.getTransitRiders(), commuters = roads.getLoad(Traffic.COMMUTERS);
+        double riders = roads.getTransitRiders();
         chips.add(riders > 0
-                ? new ModeChip("Transit", INFRA_ICONS[1], people(riders), pct(commuters > 0 ? riders / commuters : 0) + " of commuters ride", Palette.TEXT_HEAD)
+                ? new ModeChip("Transit", INFRA_ICONS[1], people(riders), pct(roads.getRiderShare()) + " of commuters ride", Palette.TEXT_HEAD)
                 : new ModeChip("Transit", INFRA_ICONS[1], "none", "nobody rides", Palette.TEXT_MUTED));
 
         FreightView.Legs legs = freight.legs();

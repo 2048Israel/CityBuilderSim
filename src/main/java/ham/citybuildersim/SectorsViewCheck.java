@@ -18,7 +18,8 @@ import java.util.Set;
  * The Sectors list's model, checked (UX21): SectorsView's rows are the getters' figures, its three orders are permutations
  * in their orders, the gate it says once is the one the most standing rows name, the cause it says once the word kind the
  * most sectors share, each sector with nothing standing is in one fold by the gate its best building meets, the shares of
- * what was kept sum to one, and the strip's four figures are the rows' sums.
+ * what was kept sum to one, the strip's four figures are the rows' sums, and the folds' best buildings, held for the
+ * month, are weighed afresh a month on and when a rezone or a buy moves the ground their gates read.
  *
  * WHY. SectorsView decides what the list says once and when - a gate held by two plants or by twenty, a cause shared by
  * two sectors or by four - and the screen only draws it, so the thresholds are held here from both sides, on rows made by
@@ -73,6 +74,7 @@ public class SectorsViewCheck {
             }
             sections(new City("the city of millions", g, SectorsView.rows(g)));
             held(g, real);
+            moves(g, real);
         } catch (Throwable t) {
             t.printStackTrace(out);
             fails++;
@@ -426,6 +428,98 @@ public class SectorsViewCheck {
         }
         check("a month on, each of the " + weighed + " with a building is weighed afresh, not the last month's", afresh && weighed > 0, "");
         check("...and says the reason the bare reading says that month", bareAfter, "");
+    }
+
+    /* =====================================================================
+       9. A REZONE OR A BUY WITHIN THE MONTH (REV-UX21)
+       ===================================================================== */
+
+    /**
+     * The held building is weighed afresh when the ground its gates read moves within the month: a rezone that takes its ground
+     * makes it meet the land gate, and a buy that gives the ground back lifts that gate, both in the month the held reading was
+     * taken (the buy first where the building already meets the land); each time the held reading says what the bare reading
+     * (bestBuilding()) says. Any sector's: the held weighing is the list's folds' and The chain's, whose breaks name standing
+     * makers too, and in the city of millions every bare sector's meets staff, ore or a licence first (its labour spread over many
+     * times the stacks; Retail's Commercial Bank is the one found).
+     * WHY (REV-UX21): held by the month alone, the folds kept the old word after a buy until the month turned, while The chain
+     * and the Build card said the new one.
+     */
+    static void moves(Game g, PrintStream real) {
+        head("--- 9. a rezone or a buy within the month: the held building is weighed afresh, and says what the bare reading says ---");
+        String land = SectorsView.GATE_HEADS[BuildCard.GateKind.LAND.ordinal()];
+        LandManager ground = g.getLandManager();
+        Sector x = null, other = null;
+        BuildingsTemplate t = null;
+        StringBuilder seen = new StringBuilder();
+        for (Sector s : g.getSectors().all()) {
+            BuildCard.Investors b = SectorsView.bestBuilding(g, s);
+            BuildingsTemplate bt = b == null ? null : g.getBuildingManager().getTemplateByName(b.building());
+            BuildCard.GateKind k = SectorsView.gateOf(b);
+            seen.append(seen.length() == 0 ? "" : "; ").append(s.label()).append(": ").append(b == null ? "-" : b.building()).append(' ').append(k);
+            if (x == null && bt != null && bt.getLandSqFt() > 0 && !Ports.isPort(bt) && ground.reserveKeyOf(bt) == null
+                    && g.getZoning().zone(ground.groundKeyOf(bt)) == null && (k == null || k.ordinal() >= BuildCard.GateKind.LAND.ordinal())) {
+                x = s;
+                t = bt;
+            }
+        }
+        // ...and a sector with nothing standing, its ground not the building's, to zone for: a zone holds its size less what its sector uses.
+        if (x != null) {
+            for (SectorsView.Row r : SectorsView.rows(g)) {
+                if (r.standing() == 0 && r.onSite() == 0 && r.sector() != x && !r.sector().key().equals(ground.groundKeyOf(t))
+                        && g.getZoning().zone(r.sector().key()) == null) {
+                    other = r.sector();
+                    break;
+                }
+            }
+        }
+        check("fixture: a sector whose best building needs ground and meets no gate before the land's ("
+                + (t == null ? "none" : x.label() + "'s " + t.getName()) + "), and a bare sector to zone for (" + (other == null ? "none" : other.label()) + ")",
+                x != null && other != null, "");
+        if (x == null) out.println("  each sector's best building and its first gate: " + seen);
+        if (x == null || other == null) return;
+
+        int month = g.getMonth();
+        double need = t.getLandSqFt();
+        SectorsView.bestOfMonth(g, x);
+        boolean buyFirst = g.freeGroundFor(t) < need;
+        if (buyFirst) buy(g, x, t, need, month, land, real);
+        String heldBefore = SectorsView.reasonOf(SectorsView.bestOfMonth(g, x));
+        double freeBefore = g.freeGroundFor(t), km2 = LandManager.km2(Math.max(0, freeBefore - need / 2));
+        g.setZone(other.key(), Zoning.Size.KM2, km2, 1);
+        double freeZoned = g.freeGroundFor(t);
+        check(String.format(Locale.ROOT, "fixture: zoning %.4f km² for %s leaves %s %,.0f sq ft of the %,.0f it needs (%,.0f before), in the same month",
+                km2, other.label(), t.getName(), freeZoned, need, freeBefore), freeZoned < need && g.getMonth() == month, "");
+        String bareZoned = SectorsView.reasonOf(SectorsView.bestBuilding(g, x)), heldZoned = SectorsView.reasonOf(SectorsView.bestOfMonth(g, x));
+        check("...where the bare reading says it meets the " + land + " (" + bareZoned + "; held before the rezone: " + heldBefore + ")",
+                bareZoned.equals(land) && !heldBefore.equals(land), "");
+        check("after the rezone the held reading is weighed afresh and says the same (" + heldZoned + ")", heldZoned.equals(bareZoned), "");
+        if (!buyFirst) buy(g, x, t, need, month, land, real);
+    }
+
+    /** Buys the largest plots on offer, in the month, until the building has the ground it needs, then holds the held reading to the bare one. */
+    static void buy(Game g, Sector x, BuildingsTemplate t, double need, int month, String land, PrintStream real) {
+        LandManager ground = g.getLandManager();
+        String heldBefore = SectorsView.reasonOf(SectorsView.bestOfMonth(g, x));
+        double freeBefore = g.freeGroundFor(t);
+        int bought = 0;
+        System.setOut(QUIET);
+        try {
+            for (int i = 0; i < 40 && g.freeGroundFor(t) < need; i++) {
+                LandParcel biggest = null;
+                for (LandParcel p : ground.getMarket().getListing()) if (biggest == null || p.getSizeSqFt() > biggest.getSizeSqFt()) biggest = p;
+                if (biggest == null || !(ground.buyParcel(biggest.getId(), 1e12, g.getPopulationManager().getPopulation()) > 0)) break;
+                bought++;
+            }
+        } finally {
+            System.setOut(real);
+        }
+        double freeBought = g.freeGroundFor(t);
+        check(String.format(Locale.ROOT, "fixture: buying %d plots gives %s %,.0f sq ft of the %,.0f it needs (%,.0f before), in the same month",
+                bought, t.getName(), freeBought, need, freeBefore), bought > 0 && freeBought >= need && g.getMonth() == month, "");
+        String bareBought = SectorsView.reasonOf(SectorsView.bestBuilding(g, x)), heldBought = SectorsView.reasonOf(SectorsView.bestOfMonth(g, x));
+        check("...where the bare reading no longer says the " + land + " (" + bareBought + "; held before the buy: " + heldBefore + ")",
+                !bareBought.equals(land) && heldBefore.equals(land), "");
+        check("after the buy the held reading is weighed afresh and says the same (" + heldBought + ")", heldBought.equals(bareBought), "");
     }
 
     /* =====================================================================

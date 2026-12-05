@@ -82,7 +82,7 @@ public final class ChainView {
      * @param abroad   what every sector's In rows of it paid abroad this month
      * @param total    what they paid for it, at home and abroad
      * @param maker    the sector here that makes it: of those whose own templates put it out, the first in Sectors.KEYS order
-     * @param gate     the first gate the maker's best building meets (SectorsView.bestBuilding()); null where it meets none, or there is no building
+     * @param gate     the first gate the maker's best building meets (SectorsView.bestOfMonth(): the weighing the list's folds hold); null where it meets none, or there is no building
      * @param gateWord ...that gate's head in the investors' words (SectorsView.reasonOf())
      * @param word     the maker's investors' word this month (BuildCard.sectorInvestors().word())
      */
@@ -145,7 +145,7 @@ public final class ChainView {
             if (!(e.getValue().abroad() > 0)) continue;
             Sector maker = makers.get(e.getKey());
             if (maker == null) continue;
-            BuildCard.Investors building = best.computeIfAbsent(maker, m -> SectorsView.bestBuilding(game, m));
+            BuildCard.Investors building = best.computeIfAbsent(maker, m -> SectorsView.bestOfMonth(game, m));
             breaks.add(new Break(e.getKey(), e.getKey().label(), e.getValue().abroad(), e.getValue().total(), maker,
                     SectorsView.gateOf(building), SectorsView.reasonOf(building), BuildCard.sectorInvestors(game, maker).word()));
         }
@@ -186,13 +186,13 @@ public final class ChainView {
     }
 
     /**
-     * Why the stage's bare sectors (bare()) stand bare: the reason of each, read as SectorsView.reasonOf(SectorsView.bestBuilding())
+     * Why the stage's bare sectors (bare()) stand bare: the reason of each, read as SectorsView.reasonOf(SectorsView.bestOfMonth())
      * says it for the list's folds, the most shared first and each once (reasons shared by as many in the order the sectors come in
      * the market order); a null reason is skipped. The stage's line says its count and the first one or two of these.
      */
     public static List<String> bareReasons(Game game, Chain c, Stage st) {
         List<String> reasons = new ArrayList<>();
-        for (Sector s : bare(c, st)) reasons.add(SectorsView.reasonOf(SectorsView.bestBuilding(game, s)));
+        for (Sector s : bare(c, st)) reasons.add(SectorsView.reasonOf(SectorsView.bestOfMonth(game, s)));
         return mostShared(reasons);
     }
 
