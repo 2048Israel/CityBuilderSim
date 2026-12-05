@@ -23,8 +23,9 @@ were generated indexes only, resolved by regeneration. REV-MA2's
 SHIP on 5b80cef22 stands; the reviewed model code is unchanged. Fast and
 the eleven named checks have finished. MonetaryCheck's town-21 `(c)` is
 classified under RTS1 by the orchestrator after the reproduced floor/window
-probe. The scoped price-level
-diagnostic is now running to classify the played-twin onset.
+probe. Eight scoped price-level captures reproduce a transient VANS
+demand/import gap, without the old PLT1 next-month fork; demand-origin
+and existing-audit capture is now running before classification.
 Do not request the 80 until those are settled. The 80 waits for the
 orchestrator's go after UX25's gate. Its comparison is now
 0.9.284: HF1's families effect belongs to the baseline, not to MA2.
@@ -234,6 +235,42 @@ The orchestrator will copy that sentence into RTS1's row at its next records
 push. It also authorized the same treatment under PLT1 if the scoped
 diagnostic proves that class; if the cause is MA2's own, mend it. PriceLevel
 is now the only unresolved named-check result before `MA2 80?`.
+
+**PriceLevel scoped result (MA2-plt1, 18:50).** Eight original
+`--twin-played` children through 72, at the model FACTOR/NUDGES products,
+all exit 0. The retained digests have 947 S rows, 611 live, samples 0-72.
+A target-only comparator calls the existing `Child.read`, `onset`,
+`parting`, `gap`, `prefix` and `theTwin`, with the original rules and trace.
+It reproduces onset [71, 0 same-level, 1 across]. The unique across pair
+is today-n1 (`1+1e-12`) against factor-n3 (`FACTOR*(1+1e-13)`).
+
+Both first keys are real `mkt.VANS.demand` and `mkt.VANS.imported`:
+.17949075287573940 vs .17949075267500950 at 71, pointwise gap
+1.1183300627136083e-9 > unchanged 1e-9 tolerance. The printed running scale
+.49012293871457980 is not the denominator for these real rows. At 72 every
+same-key same-level control (12 pairs/key, 24 total) is bit-identical at
+.50208948275124130, gap 0. This does **not** establish the earlier PLT1
+rate/next-month-fork cause; no exception has been added from the label.
+
+All 28 full-live pairs pass through 70; `theTwin(prefix70)` passes 947
+series/71 samples and all exact counts, worst real 1.5e-12 and nominal
+8.4e-13, including history money. Existing child F/S output does not expose
+the invoked LongPlaytest audits, whose output is a sink, so these captures
+alone do not independently certify conservation. Next is the originating
+VANS demand/import arithmetic and actual existing audit output for this
+one across pair, preserving the same prefix, source and comparison rules.
+The five-line reading was mailed at 18:53
+(20261205-185352-567-MA2-826a). MA2-vans now owns the released diagnostic
+checkout and single lane; dispatch OS/counter was 52.7%. The prior helper
+and all its JVMs have finished.
+
+Evidence: `C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/ma2cx-plt1/target/plt1/`,
+including `compare.stdout.txt`, `first-across.tsv`,
+`same-key-same-level-controls.tsv`, `same-key-values.tsv`,
+`all-live-pairs.tsv` and `comparator-traces.txt`, plus guarded command/PID/
+handle/exit logs and completed snapshots. No tracked/production file,
+fixture, bound, conservation or save assertion was changed. Main is still
+102e9d5de (fetch at 18:50); baseline remains 0.9.284. The 80 is unstarted.
 
 **Earlier handoff (12-04 07:55, after the laptop's restart).**
 - Main 0.9.274 (MED2) is merged (671cae5c2). MonetaryCheck,
