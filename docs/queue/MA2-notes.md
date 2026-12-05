@@ -18,12 +18,31 @@ short look gave SHIP on 5b80cef22 (12-05 11:26), no P1 or P2: PrizeCheck
 12 restated honestly, its mutation bites, and PLT1's rows rightly out.
 
 **Finishing handoff (12-05, MA2cx, Codex GPT-6.1-Sol).** Main through
-102e9d5de (0.9.284, HF1; UXM1 before it) is being merged. The conflicts
-are generated indexes only; regenerate them after compilation. REV-MA2's
+102e9d5de (0.9.284, HF1; UXM1 before it) is merged in eab77d947. The conflicts
+were generated indexes only, resolved by regeneration. REV-MA2's
 SHIP on 5b80cef22 stands. Rerun fast and the named checks before pushing
 and mailing `MA2 80? <commit>` with the pick. The 80 waits for the
 orchestrator's go after UX25's dry run and gate. Its comparison is now
 0.9.284: HF1's families effect belongs to the baseline, not to MA2.
+
+The finishing helper MA2-inspect compared the merged tree with 102e9d5de:
+nine Java files differ; Game, Bank and HouseholdBalance match main. MA2's
+reviewed model code is unchanged since 5b80cef22, and SaveFileCheck inherited
+main's mends. The committed pick now names 60 harnesses, review needed for
+money (Expectations); no separate dry run is owed. The gate runs that pick
+fresh on the main it merges onto. The finishing brief calls for fast and
+MA2's named checks before the 80 request. Logs are kept under
+`target/ma2cx-checks/`, with the sequential run's PIDs and results in
+`target/ma2cx-named.pid` and `target/ma2cx-named.progress`.
+
+At 16:55, fast (exit 0, no firm Stale findings), WorldMarketCheck,
+ManufacturingCheck, CarCheck and ExpectationsCheck are green (exit 0).
+SaveFileCheck is waiting, not failed: the launcher reports UX25's dry run
+on the box and a gate/dry run on the laptop, so it waits for either. The
+remaining checks and the 80 have not run; the 80 still needs the go.
+The orchestrator was mailed this resource block at 16:56. The publication
+paragraph now includes the already-reviewed stance and its saved slot,
+correcting its pre-MTR1 claim that nothing is saved.
 
 **Earlier handoff (12-04 07:55, after the laptop's restart).**
 - Main 0.9.274 (MED2) is merged (671cae5c2). MonetaryCheck,
@@ -343,7 +362,7 @@ is strict.** The playtest's city to m605 with the autopilot, one draw each:
   does.
 - The people counts part at any change (WON_MONTHS 36 had moved them to
   10,700 and 6,984).
-- The 80 against 0.9.282 (DK1's baseline, since 12-05 11:40) is the judge.
+- The 80 against 0.9.284 (HF1's baseline, MA2cx's finishing brief) is the judge.
 
 ★ 9. **Saved as the anchor's tenth slot, with no format bump.** A save from
 before MA2 reads no stance. It builds from the load at a twelfth of the gap
