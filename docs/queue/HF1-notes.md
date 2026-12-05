@@ -284,7 +284,9 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
 - 12-04 19:10: the verdict was recorded by the orchestrator ("nothing owed by 'Reading a lag'"), and main 0.9.277
   (UXE1, interface only) was merged with --fast green (e3675f7e0).
 - 12-05 00:10: main 0.9.278 (UX20, interface only, trace identical) was merged with --fast green (0a69976d4).
-- NEXT: on "HF1 DRY GO" (after UX22's third dry run and UX21, the orchestrator 23:56), the ALL dry run, which is the pick, on the main it ships
+- 12-05 01:30: main 0.9.279 (UX22, interface only; its vault floor is a keyed DataSave field, no clash with the
+  FamilyModel tail) was merged, and SaveFileCheck is green on it (8115fa27e).
+- NEXT: on "HF1 DRY GO" (after UX21, the orchestrator 01:15), the ALL dry run, which is the pick, on the main it ships
   onto (merge again first if main moved). Then the gate-run line, the marker dropped last, and "HF1 ready at".
   The ready mail says that main's DeathRecordCheck known-red rows (gate.txt's wave line, known-reds' FS11) go stale
   when HF1 ships, since HF1 restates that fixture.
