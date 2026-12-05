@@ -780,6 +780,37 @@ public class OutsideCheck {
             assertTrue("...so the families at those tables bid less than a full wage for every grown-up", paidBid < wageBid);
             check("a working cell bids for a home on its earners' net wages and its table's EI, not a wage for every grown-up (relative, the worst cell)",
                     worstBid, 0, 1e-9);
+            /*
+             * ...AND HOUSEHOLD MONEY DRAWS WHAT THEY ARE PAID (HF1, 2026-12-05). HouseholdFlow.of drew a household's wages as a wage
+             * for every earner and its pension band as the income less that, so a family with an adult out of work at its table drew
+             * a negative pension, refused, and a flow that missed its left over (SankeyCheck, HF1's second dry run: COUPLE at
+             * UNSKILLED, -8.06e-4). The flow and the statement's lines read statementFor()'s own three (incomePartsFor()).
+             */
+            double worstFlow = 0, worstLeft = 0, eiDrawn = 0, cellsWithEi = 0, worstSum = 0;
+            int refused = 0;
+            for (FamilyStructure shape : FamilyStructure.values()) {
+                for (PayTier tier : PayTier.values()) {
+                    if (shape.isRetired() || f.get(shape, tier) <= 0 || f.outOfWorkAtTable(shape) <= 0) continue;
+                    HouseholdAccounts.Statement s = books.statementFor(f, shape, tier);
+                    HouseholdAccounts.IncomeParts in = books.incomePartsFor(f, shape, tier);
+                    if (in.benefit() <= 0) continue;
+                    cellsWithEi++;
+                    Sankey flow = HouseholdFlow.of(books, f, shape, tier);
+                    refused += flow.refused().size() + flow.foot().size();
+                    worstFlow = Math.max(worstFlow, Math.max(Math.abs(flow.out(HouseholdFlow.BENEFITS) - in.benefit()),
+                            Math.max(Math.abs(flow.out(HouseholdFlow.WAGES) - in.wages()), Math.abs(flow.out(HouseholdFlow.PENSION) - in.pension()))));
+                    worstLeft = Math.max(worstLeft, Math.abs(HouseholdFlow.left(flow) - s.left()));
+                    worstSum = Math.max(worstSum, Math.abs(in.total() - s.income()));
+                    eiDrawn += f.get(shape, tier) * flow.out(HouseholdFlow.BENEFITS);
+                }
+            }
+            System.out.printf("   %,.0f shape-and-tier cells with EI at their tables; their flows draw %,.4f of it a month in all%n", cellsWithEi, eiDrawn);
+            assertTrue("fixture: some families with an adult out of work at their table are paid EI in their statement", cellsWithEi > 0);
+            check("a family's statement takes in its earners' wages, its table's EI and its pensions, no more (the worst cell)", worstSum, 0, 0);
+            assertTrue("Household money's flow of each refuses no band and foots at every node (" + refused + " refused or not footing)", refused == 0);
+            check("...draws its wages, its table's EI and its pensions as the statement's three, each a band of its own (the worst cell)",
+                    worstFlow, 0, 1e-9);
+            check("...and ends in the statement's left over (the worst cell)", worstLeft, 0, 1e-5);
             MoneyAudit.Result r = g.getLastMoneyAudit();
             assertTrue("and both months pass the money audit",
                     closed.relative() < 1e-6 && r.relative() < 1e-6);

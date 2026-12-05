@@ -1125,14 +1125,10 @@ public class HouseholdAccounts {
                 ? (rowTax[tier.ordinal()] + rowContributions[tier.ordinal()])
                         / rowWages[tier.ordinal()] : 0;
 
-        // An out-of-work adult at the table is no earner, and brings the benefit (HF1): the row's EI per one of them.
-        double atTable = families == null ? 0 : families.outOfWorkAtTable(shape);
-        double wages = shape.earners() * (1 - atTable) * wagePerEarner;
-        double benefit = atTableByTier[tier.ordinal()] > 0
-                ? shape.earners() * atTable * rowBenefits[tier.ordinal()] / atTableByTier[tier.ordinal()] : 0;
-        double pension = (shape.membersOf(AgeBand.SENIOR)
-                + shape.membersOf(AgeBand.ELDER)) * pensionPerSenior;
-        double income = wages + pension + benefit;
+        // An out-of-work adult at the table is no earner, and brings the benefit (HF1): incomePartsFor()'s three.
+        IncomeParts in = incomeParts(families, shape, tier, wagePerEarner);
+        double wages = in.wages();
+        double income = in.total();
         double tax = wages * taxRate;
         double rentDue = rentPerHousehold();
 
@@ -1156,6 +1152,36 @@ public class HouseholdAccounts {
 
         return new Statement(homes, people, income, tax, rentDue, feesDue, shop,
                 income - tax - rentDue - feesDue - shop);
+    }
+
+    /**
+     * What one household of a shape at a tier brings in, by kind (HF1): its earners' wages, the benefit of the
+     * out-of-work adults at its table, and its pensions. statementFor()'s income is {@link #total()} and its tax is
+     * the wages' share alone. All in the game's thousands.
+     *
+     * <p>WHY. Since HF1 an out-of-work adult at a family's table earns no wage and brings the tier's EI, and the
+     * flow (HouseholdFlow.of) and the statement's lines worked the wages out as every earner's wage, the rest of
+     * the income a pension: a family with an adult out of work drew a negative pension band, refused, and a flow
+     * that missed its left over (SankeyCheck, HF1's dry run, 2026-12-05). They read the three here.
+     */
+    public record IncomeParts(double wages, double benefit, double pension) {
+        /** The three together, in statementFor()'s order: its income to the bit. */
+        public double total() { return wages + pension + benefit; }
+    }
+
+    /** One household's income by kind, for a shape at a tier: statementFor()'s own three. Changes nothing. */
+    public IncomeParts incomePartsFor(FamilyModel families, FamilyStructure shape, PayTier tier) {
+        return incomeParts(families, shape, tier, wagePerEarner(families, tier));
+    }
+
+    private IncomeParts incomeParts(FamilyModel families, FamilyStructure shape, PayTier tier, double wagePerEarner) {
+        double atTable = families == null ? 0 : families.outOfWorkAtTable(shape);
+        double wages = shape.earners() * (1 - atTable) * wagePerEarner;
+        double benefit = atTableByTier[tier.ordinal()] > 0
+                ? shape.earners() * atTable * rowBenefits[tier.ordinal()] / atTableByTier[tier.ordinal()] : 0;
+        double pension = (shape.membersOf(AgeBand.SENIOR)
+                + shape.membersOf(AgeBand.ELDER)) * pensionPerSenior;
+        return new IncomeParts(wages, benefit, pension);
     }
 
     /** One adult stage's households on the same per-household statement (HS3); reading it changes no books. */
