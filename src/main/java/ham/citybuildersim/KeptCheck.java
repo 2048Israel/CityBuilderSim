@@ -1886,9 +1886,11 @@ public class KeptCheck {
      * did (the Books page's PICTURE_MONTHS), and Sectors' three pages of a business 19 fewer than its five. WHY: the sections after them are
      * tuned on the gate box to the months the city reaches there, and UX21's first box run on 0.9.279 reached the Government tab 25 months
      * early (2822 for 2847), where the bank's room stayed nothing through its preferred and its new shares and section 71's paper went red.
-     * handOn() plays them at the end of each, so every later section reads the city it was tuned on.
+     * handOn() plays them at the end of each, so every later section reads the city it was tuned on. The same in the panel's Sectors
+     * sections: two business pages fewer at MONTHS (25) each, and 28 fewer from the list's reshape choices, 78 in all, where the second
+     * box run found section 92's paper gone at month 5466.
      */
-    static final int UX21_INFRA_HAND_ON = 6, UX21_SECTORS_HAND_ON = 19;
+    static final int UX21_INFRA_HAND_ON = 6, UX21_SECTORS_HAND_ON = 19, UX21_PANEL_HAND_ON = 78;
 
     /** The months a redrawn block hands the city on short, played (quietly, as every section plays one) so the next block starts where it was tuned. */
     static void handOn(Game g, int months, String block) throws Exception {
@@ -8898,6 +8900,7 @@ public class KeptCheck {
             lists.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
             lists.add(choice("the list again", b -> { b.sectorsOpen(null, ops, false); return null; }));
             pageReshapedCaused(g, bench, list, 49, lists);
+            handOn(g, UX21_PANEL_HAND_ON, "Sectors in the panel");
 
             KeptBench.Page tab = fx(bench::government);
             List<Choice> acts = new ArrayList<>(governmentChoices(false));

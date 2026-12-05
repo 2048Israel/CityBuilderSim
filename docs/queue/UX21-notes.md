@@ -276,5 +276,8 @@ Not this batch's to edit (the manual changes at a milestone or at Jerus's word);
   - KeptCheck, 2 reds (section 71's paper, the bank under even the floor at month 2822). Main's gate (UX22's, on the box)
     passed them at 2847. Every block from Bank (KP5) to the UX10 panel ran 25 months early: Infrastructure's run 6 (the
     Books page's PICTURE_MONTHS) and Sectors' 19, mine both. `KeptCheck.handOn` plays `UX21_INFRA_HAND_ON` and
-    `UX21_SECTORS_HAND_ON` at the end of each, so the later blocks read the city they were tuned on. The panel block runs 78
-    short too (50 of it two business pages fewer), and nothing after it went red on the box: left as it is.
+    `UX21_SECTORS_HAND_ON` at the end of each, so the later blocks read the city they were tuned on. The second box run
+    (with those) found Infrastructure handing on at 944 and Sectors at 1762, main's months, and one red left: section 92's
+    paper at month 5466 ("the city's books hold a piece of paper ... 0"). The panel's Sectors block ran 78 short (4071 to
+    4423, main 4071 to 4501: 50 of it two business pages fewer at MONTHS 25, 28 the list's fewer reshape choices);
+    `UX21_PANEL_HAND_ON` plays them after its list section.
