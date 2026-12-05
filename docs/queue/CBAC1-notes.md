@@ -23,11 +23,20 @@ manager's .0307640802. The helper traced it to omitted evidence: Game reads the 
 ruleMonth, but the bare replay had a zero gap. The replay now captures that same pre-month trend and unemployment, reads them
 before ruleMonth, and additionally requires the resulting trend and gap to match to the bit. The original dial, shadow, neutral,
 path and conservation assertions remain. Omitting the labour snapshot is the red fixture above. SaveFileCheck's first borrowed
-fixture exposed uninitialized harness streams and was corrected; its rerun and the remaining named checks are in progress.
+fixture exposed uninitialized harness streams and was corrected; the full rerun passes (280 seconds locally).
+
+The final short checks (one named harness per batch-check call) are complete: **NeutralRateCheck, CurrencyCheck, RateRuleCheck,
+SaveFileCheck, PolicyPreviewCheck, HomeMarketCheck, CentralBankCostCheck, BondPremiumCheck, HoldersCheck,
+CentralBankStatementCheck and CentralBankPaceCheck exit 0**. **ScaleCheck exits 3**, only the already registered HL2 line,
+`...savings: the copy is K times the city's within 0.0160 in all 6 months`, worst 0.0222; no new red. Its keys/own-discount checks
+remain unchanged. Logs are under `target/cbac1/finish/NAME.txt` and `NAME-suite.txt`. Calls used the box when admitted and the
+laptop under the memory guard otherwise; the checks paused while HF1's dry run occupied the machines. CentralBankCheck and
+LongPlaytest are queued for the box only, never the laptop. All mutation jobs and the read-only helper have finished.
 
 ### Reading the gated probe against the real law (the delta review's evidence)
 
-The read-only helper independently counted the saved AUTO2 seed 0 CSV: m240-2400, 2,161 observations, median neutral **5.535%
+The read-only helper independently counted the saved AUTO2 seed 0 CSV (the 9351a2d7e model; subsequent changes are harnesses,
+records and model comments, with the same executable mechanism): m240-2400, 2,161 observations, median neutral **5.535%
 nominal / 3.535% real**, ceiling **195 (9.02%)**, floor **0**, longest ceiling spell **39 months**. Of the ceiling months, **122**
 have tight labour, **73** are inside the band, **none** have slack labour. The headline's A1 is **2.66%**, its mean outside the
 zero-rate floor **2.76%**, with **no** zero-rate months. This is one seed's evidence, not the 80's verdict.
