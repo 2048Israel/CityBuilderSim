@@ -573,12 +573,12 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 323 | `CapitalFlows.CARRY_MAX_SHARE` | `.90` | ...and never quite all of it, because a bank at its limit lends to nobody. |
 | 326 | `CapitalFlows.CARRY_BORROW_SPEED` | `.06` | How fast the book fills, and empties. |
 | 327 | `CapitalFlows.CARRY_REPAY_SPEED` | `.20` |  |
-| 685 | `CapitalFlows.RISK_OFF_HOT_UNWIND` | `.05` | The share of the hot money's stock that runs home in a month of a risk-off of size one, scaled by the risk-off's level as it fades: a size-one risk-off takes about a fifth of the stock over the yea... |
-| 688 | `CapitalFlows.RISK_OFF_CARRY_UNWIND` | `.50` | The share of the carry book repaid in a month of a risk-off of size one, scaled by the level (est.: the yen carry of July 2024, at a risk-off smaller than one, was mostly gone in six weeks). |
-| 695 | `CapitalFlows.RISK_OFF_FELT` | `.05` | The risk-off level under which money no longer runs home, nor is a month of one counted (getRiskOffMonths()) or logged (est.: WorldMoneys.riskOff() fades by half in three months and never reaches 0... |
-| 756 | `CapitalFlows.PEAK_STOCK_SLOT` | `24` | Saved slot of the most that was ever here (FB3, FW6-C). |
-| 758 | `CapitalFlows.PEAK_SPREAD_SLOT` | `25` | Saved slot of the widest the gap ever got (FB3, FW6-C). |
-| 760 | `CapitalFlows.SAVE_SLOTS` | `PEAK_SPREAD_SLOT + 1` | Exact length of toSaveArray(), through the peaks. |
+| 697 | `CapitalFlows.RISK_OFF_HOT_UNWIND` | `.05` | The share of the hot money's stock that runs home in a month of a risk-off of size one, scaled by the risk-off's level as it fades: a size-one risk-off takes about a fifth of the stock over the yea... |
+| 700 | `CapitalFlows.RISK_OFF_CARRY_UNWIND` | `.50` | The share of the carry book repaid in a month of a risk-off of size one, scaled by the level (est.: the yen carry of July 2024, at a risk-off smaller than one, was mostly gone in six weeks). |
+| 707 | `CapitalFlows.RISK_OFF_FELT` | `.05` | The risk-off level under which money no longer runs home, nor is a month of one counted (getRiskOffMonths()) or logged (est.: WorldMoneys.riskOff() fades by half in three months and never reaches 0... |
+| 768 | `CapitalFlows.PEAK_STOCK_SLOT` | `24` | Saved slot of the most that was ever here (FB3, FW6-C). |
+| 770 | `CapitalFlows.PEAK_SPREAD_SLOT` | `25` | Saved slot of the widest the gap ever got (FB3, FW6-C). |
+| 772 | `CapitalFlows.SAVE_SLOTS` | `PEAK_SPREAD_SLOT + 1` | Exact length of toSaveArray(), through the peaks. |
 
 ### CareType.java ([map](map/CareType.md))
 
@@ -1950,7 +1950,7 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 7372 | `GameVersion.VERSION` | `"0.9.280"` | Bump on release. |
+| 7372 | `GameVersion.VERSION` | `"0.9.281"` | Bump on release. |
 | 8403 | `GameVersion.SAVE_FORMAT` | `68` | CRL2: removing the unlicensed world-reserve preset changes Mix's saved ordinals: old WORLD_MIX would become CHOSEN and old CHOSEN would become ALL_USD. |
 | 8474 | `GameVersion.OLDEST_LOADABLE_FORMAT` | `68` | The oldest save format this build loads: a batch that bumps SAVE_FORMAT because an older save would load wrongly raises this to the new format in the same batch, so that save is refused cleanly (is... |
 | 8482 | `GameVersion.NAME` | `"Civic Ledger"` | The game's name, on the title screen and in the window's title (BR1, 2026-10-27: Jerus chose Civic Ledger, the name itch.io and the releases already wore). |
@@ -7892,8 +7892,8 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 863 | `CapitalFlowCheck.AUDITED_MONTHS` | `10 * CapitalFlows.PANIC_MONTHS` | The months the hot city is played with an audit each: ten panic windows (PANIC_MONTHS), so the money arrives, runs home in a stop and comes back over the audit. |
-| 866 | `CapitalFlowCheck.LOAN_BY_HAND` | `100` | The claim written by hand on the builders in each coupon twin (FC2, 2026-11-23), D$100k: a tenth of the till the twins are topped up with, so the builders owe the bank and send no dollars abroad. |
+| 924 | `CapitalFlowCheck.AUDITED_MONTHS` | `10 * CapitalFlows.PANIC_MONTHS` | The months the hot city is played with an audit each: ten panic windows (PANIC_MONTHS), so the money arrives, runs home in a stop and comes back over the audit. |
+| 927 | `CapitalFlowCheck.LOAN_BY_HAND` | `100` | The claim written by hand on the builders in each coupon twin (FC2, 2026-11-23), D$100k: a tenth of the till the twins are topped up with, so the builders owe the bank and send no dollars abroad. |
 
 ### CapitalGainsCheck.java ([map](map/CapitalGainsCheck.md))
 
@@ -9522,10 +9522,10 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 189 | `KeptTimingCheck.KEPT_POLICY_MS` | `10` | The budget for the kept Policy month - its draw, then the pulse's CSS and layout - on the hub and on the pages heavy with dials (Taxes' Profit page and the policy rate's), the largest of them being... |
 | 197 | `KeptTimingCheck.KEPT_HOUSEHOLD_MS` | `8` | The budget for the kept Household money month - its draw, then the pulse's CSS and layout - on the page as it opens and with the first family cell's books open (the larger of the two being the figu... |
 | 205 | `KeptTimingCheck.KEPT_RANKINGS_MS` | `7` | The budget for the kept Rankings month - its draw, then the pulse's CSS and layout - on the tab as it opens and with every measure unfolded (Browse all: a line a measure; the larger of the two bein... |
-| 256 | `KeptTimingCheck.WARM_MONTHS` | `KeptCheck.MONTHS` | The months a page is drawn, untimed, before its rounds are timed: KeptCheck's MONTHS, the months its correctness section drew the page across, kept and then built new to compare, before the cost wa... |
-| 259 | `KeptTimingCheck.SAMPLES` | `9, FUND_SAMPLES = 5` | The months timed, kept and then built new, whose medians are a line's figures; the fund's two list pages', FUND_SAMPLES. |
-| 262 | `KeptTimingCheck.FRESH_HELD` | `3` | The most of a section's pages built new that may still be held when it ends: the last one drawn, and what the toolkit keeps of it. |
-| 265 | `KeptTimingCheck.HELD_SECONDS` | `5` | How long the count waits for those pages to be let go (seconds; patience, not a budget: no figure is judged by it): a figure still counting up or a bar still growing holds its page to its end (Sect... |
+| 266 | `KeptTimingCheck.WARM_MONTHS` | `KeptCheck.MONTHS` | The months a page is drawn, untimed, before its rounds are timed: KeptCheck's MONTHS, the months its correctness section drew the page across, kept and then built new to compare, before the cost wa... |
+| 269 | `KeptTimingCheck.SAMPLES` | `9, FUND_SAMPLES = 5` | The months timed, kept and then built new, whose medians are a line's figures; the fund's two list pages', FUND_SAMPLES. |
+| 272 | `KeptTimingCheck.FRESH_HELD` | `3` | The most of a section's pages built new that may still be held when it ends: the last one drawn, and what the toolkit keeps of it. |
+| 275 | `KeptTimingCheck.HELD_SECONDS` | `5` | How long the count waits for those pages to be let go (seconds; patience, not a budget: no figure is judged by it): a figure still counting up or a bar still growing holds its page to its end (Sect... |
 
 ### KnownRedsCheck.java ([map](map/KnownRedsCheck.md))
 
