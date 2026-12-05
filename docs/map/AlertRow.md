@@ -17,7 +17,7 @@
 
 **Uses:** [Icons](Icons.md) (35), [Palette](Palette.md) (33), [Kept](Kept.md) (30), [Alerts](Alerts.md) (18), [Pieces](Pieces.md) (3), [UserInterface](UserInterface.md) (2), [Frame](Frame.md) (2), [CityCalendar](CityCalendar.md) (2)
 
-**Used by (5):** [AlertsScreen](AlertsScreen.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [MapCards](MapCards.md), [UserInterface](UserInterface.md)
+**Used by (6):** [AlertsScreen](AlertsScreen.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [MapCards](MapCards.md), [PageDock](PageDock.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

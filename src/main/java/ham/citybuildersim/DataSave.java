@@ -1976,6 +1976,15 @@ public class DataSave implements Cloneable {
     public double[] getForeignStanding()           { return foreignStanding; }
 
     /**
+     * The floor under the vault (UX22): {months, share, bought this month, bought since the city began}
+     * (VaultFloor.toSaveArray()). A save from before it has no key: the order off.
+     */
+    private double[] vaultFloor;
+
+    public void setVaultFloor(double[] state) { this.vaultFloor = state; }
+    public double[] getVaultFloor()           { return vaultFloor; }
+
+    /**
      * Hot money: how much is here, and how long the city has left to sweat.
      *
      * The stock is the obvious half. The panic clock is the half that would be

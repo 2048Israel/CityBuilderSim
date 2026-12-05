@@ -155,14 +155,13 @@ final class SectorPanel {
         return grid;
     }
 
-    /** Under the pages: the door to its buildings on Build, and on a page with a statement the Summary and Statement switch (the blurb is under the name now). */
+    /** Under the pages: the door to its buildings on Build, and on a page with a statement the switch, Picture | Statement on The books and Summary | Statement on Investors (the blurb is under the name now). */
     private HBox tools(Sector x) {
         HBox row = Kept.row(Palette.GAP);
         String cat = BuildCard.categoryOf(s.ui.game, x);
         if (cat != null) row.getChildren().add(Kept.scope("build door", () -> Pieces.door("Build · " + cat, Palette.BUILDING, () -> s.ui.buildScreen.openCategory(cat))));
         row.getChildren().add(SectorScreen.spring());
-        // UX22: viewSwitch(StatementView.PICTURE, ...): on The books the switch reads Picture | Statement once UX22 merges (today Summary | Statement).
-        if (!SectorScreen.SECTOR_HOME.equals(s.sectorPage)) row.getChildren().add(Kept.scope("view", () -> StatementView.viewSwitch(s.statementView, s::pickView)));
+        if (!SectorScreen.SECTOR_HOME.equals(s.sectorPage)) row.getChildren().add(Kept.scope("view", () -> StatementView.viewSwitch(s.viewFirst(), s.statementView, s::pickView)));
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }

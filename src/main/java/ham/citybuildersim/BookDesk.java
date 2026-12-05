@@ -181,4 +181,14 @@ public final class BookDesk {
 
     /** ...and its worth. */
     public double worthOf(String kind) { return worthByKind[DebtManager.bookKind(kind)]; }
+
+    /**
+     * What the cash pays (UX22, mockup 4's new chip): the share of a line's close, at the holders' asks (`close`, the reverse auction
+     * quoted on what can be offered: Game.quoteBuybackAtRest()), that this much treasury cash covers today, 0 to 1; 0 for a close that takes
+     * nothing, or a treasury with nothing in it. The ticket prints it and divides nothing itself.
+     */
+    public static double cashCovers(double cash, Buyback.Result close) {
+        if (close == null || !(close.paid() > 0) || !(cash > 0)) return 0;
+        return Math.min(1, cash / close.paid());
+    }
 }

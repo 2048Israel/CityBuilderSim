@@ -1253,9 +1253,9 @@ final class SectorScreen {
                 return;
             }
             // The pages, and at the strip's right end the switch (0.7.74, board SectorFrame).
-            // UX22: viewSwitch(StatementView.PICTURE, ...): on The books the switch reads Picture | Statement once UX22 merges (today Summary | Statement); Investors keeps Summary | Statement.
+            // The books' switch reads Picture | Statement (UX22's words), Investors' Summary | Statement (viewFirst()).
             HBox strip = Kept.scope("strip", () -> StatementView.stripWithSwitch(
-                    chipStrip(SECTOR_PAGES, PAGE_ICONS, sectorPage, Palette.SIZE_LABEL, this::open),
+                    chipStrip(SECTOR_PAGES, PAGE_ICONS, sectorPage, Palette.SIZE_LABEL, this::open), viewFirst(),
                     SECTOR_HOME.equals(sectorPage) ? null : statementView, this::pickView));
 
             VBox frame = Kept.column(Palette.GAP, Kept.scope("head", () -> sectorHead(sector)),
@@ -3592,6 +3592,11 @@ final class SectorScreen {
 
     /** Whether the pages draw the formal statement rather than the summary (D1): kept while the game runs, never saved; the Bank tab's two statements read it too. */
     boolean statementView = false;
+
+    /** The switch's first word on the page open: Picture on The books (UX21: its other view is the Sankey and the sheet, UX22's word for the bank's Its books), Summary on Investors. */
+    String viewFirst() {
+        return BOOKS.equals(sectorPage) ? StatementView.PICTURE : StatementView.SUMMARY;
+    }
 
     /** The Statement view's change and common-size columns, each on or off from its toolbar, on every statement at once. */
     boolean showChange = true, showShare = true;

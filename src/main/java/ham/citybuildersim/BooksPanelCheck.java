@@ -49,8 +49,9 @@ import java.util.regex.Pattern;
  *      every shown row of profit or loss, financial position, cash flows and changes in equity is on The books' Statement
  *      view under its label with this month's and last month's figure; the sheet balances; a chip lands on each statement.
  *   7. THE PICTURE (UX21): the page's Sankey is SectorStatements.sankey(), its revenue, cost and profit nodes the income
- *      statement's rows where the flow foots (SankeyCheck section 6 holds the footing on played months); every band's door
- *      opens the Statement view at its statement; the sheet card and the cash card say the model's figures.
+ *      statement's rows where the flow foots (SankeyCheck section 8 holds the footing on played months); every band's door
+ *      opens the Statement view at its statement; the sheet card and the cash card say the model's figures; its switch reads
+ *      Picture | Statement (UX22's words, as the bank's Its books) and Investors' Summary | Statement, in the panel and wide.
  *   8. A DRAW LEAVES THE PAGE: Revenue's assessed claims are in a fold a player opens, and no line of the developer's.
  *   9. IT FITS: in the panel nothing past the page or its card, no words cut, no words over words, on every page of the
  *      two tabs and Sectors' The economy (wide too), every business's, its statements' and Freight's divisions', folded and with every fold open.
@@ -1586,8 +1587,8 @@ public class BooksPanelCheck {
     static void thePicture(String city) throws Exception {
         if (!runs(7)) return;
         out.println("--- 7. the Picture: the Sankey's revenue, costs and profit are the statement's rows, every band's door opens its statement, the two cards' figures the model's, " + city + " ---");
-        String nodes = "", doors = "", cards = "", fits = "";
-        int pages = 0, bands = 0, footed = 0;
+        String nodes = "", doors = "", cards = "", fits = "", switches = "";
+        int pages = 0, bands = 0, footed = 0, switched = 0;
         for (boolean wide : new boolean[] {false, true}) {
             for (Sector s : g.getSectors().all()) {
                 SectorBooks.SectorMonth now = g.getSectorBooks().get(s), then = g.getSectorBooks().previous(s);
@@ -1651,6 +1652,19 @@ public class BooksPanelCheck {
                         Double.isFinite(days) ? String.format("%,.0f days", days) : "—", BooksBench.money(now.cash()) }) {
                     if (!cash.contains(w)) cards += " " + s.key() + " cash lacks " + w;
                 }
+                // ...the switch says the Picture's word (UX22's, as the bank's Its books), and Investors' its Summary, in both views, on one business a form.
+                if (switched < (wide ? 2 : 1)) {
+                    switched++;
+                    for (boolean statement : new boolean[] {false, true}) {
+                        for (String p : List.of("The books", "Investors")) {
+                            b.sector(s.key(), p, statement);
+                            if (wide) b.wide();
+                            String want = p.equals("The books") ? BooksBench.PICTURE : BooksBench.SUMMARY, said = b.switchFirst();
+                            if (!want.equals(said)) switches += " " + s.key() + (wide ? " wide " : " ") + p + (statement ? " statement" : "") + " says " + said;
+                        }
+                    }
+                    b.sector(s.key(), "The books", false);
+                }
                 if (wide) b.panel();
             }
         }
@@ -1659,6 +1673,7 @@ public class BooksPanelCheck {
         check(city + ": every band's door opens the Statement view and lands on its statement", doors.isEmpty(), doors);
         check(city + ": the sheet card and the cash card say the model's figures", cards.isEmpty(), cards);
         check(city + ": the Picture has no words over others, none cut and none past a card, in the panel and wide", fits.isEmpty(), fits);
+        check(city + ": The books' switch reads " + BooksBench.PICTURE + " | Statement and Investors' " + BooksBench.SUMMARY + " | Statement, in the panel and wide, in both views (" + switched + " businesses)", switched == 2 && switches.isEmpty(), switches);
     }
 
     /* ============================== 6. it fits ============================== */

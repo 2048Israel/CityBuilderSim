@@ -492,6 +492,18 @@ public final class BooksBench {
     /** Whether the pages draw the Statement view. */
     public boolean statementOn() throws Exception { return FollowBench.fx(() -> ui.sectorScreen.statementView); }
 
+    /** The switch's first word on The books (UX22's) and on Investors. */
+    public static final String PICTURE = StatementView.PICTURE, SUMMARY = StatementView.SUMMARY;
+
+    /** The view switch's first segment as drawn, Picture or Summary (each one found, a comma between), "" when the page draws no switch. */
+    public String switchFirst() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> found = new ArrayList<>();
+            every(sheet(), n -> { if (n instanceof javafx.scene.control.Button b && (PICTURE.equals(b.getText()) || SUMMARY.equals(b.getText()))) found.add(b.getText()); });
+            return String.join(",", found);
+        });
+    }
+
     /** The Sankey the Picture draws, or null when it draws none. */
     public ham.citybuildersim.Sankey sankey() throws Exception {
         return FollowBench.fx(() -> {

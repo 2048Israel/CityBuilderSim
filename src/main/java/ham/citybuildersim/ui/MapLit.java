@@ -150,6 +150,7 @@ final class MapLit {
     /** Lights a set, or none (null): true when what is lit moved. A set of the same kinds keeps what was read of the map. */
     boolean set(MapBuildings.Lit next) {
         boolean[] was = types;
+        String toneWas = lit == null ? null : lit.tone();
         lit = next;
         types = next == null ? new boolean[0] : next.types();
         citys = new boolean[types.length];
@@ -162,7 +163,8 @@ final class MapLit {
                 if (t.isPlatformWell()) well = t.getId();
             }
         }
-        if (java.util.Arrays.equals(was, types)) return false;
+        // The same kinds in another tone are drawn again (UX22), though what was read of the map stands.
+        if (java.util.Arrays.equals(was, types)) return !java.util.Objects.equals(toneWas, next == null ? null : next.tone());
         forget();
         return true;
     }
@@ -225,7 +227,7 @@ final class MapLit {
             if (first > last) continue;
             double[] box = f.onScreen(first * World.DISTRICT, y, (last + 1) * World.DISTRICT, y + World.DISTRICT);
             if (box == null) continue;
-            gc.setFill(Color.web(r.citys() ? Palette.BUILDING : Palette.BUSINESS, DISTRICT_ALPHA));
+            gc.setFill(tint(r.citys()).deriveColor(0, 1, 1, DISTRICT_ALPHA));
             gc.fillRect(box[0], box[1], box[2] - box[0], box[3] - box[1]);
             districtsTinted += (int) (last - first + 1);
         }
@@ -372,7 +374,7 @@ final class MapLit {
             long x = (e.getKey() >> 32) * World.TILE, y = e.getKey().intValue() * (long) World.TILE;
             double[] box = f.onScreen(x, y, x + World.TILE, y + World.TILE);
             if (box == null) continue;
-            gc.setFill(Color.web(e.getValue() ? Palette.BUILDING : Palette.BUSINESS, TILE_ALPHA));
+            gc.setFill(tint(e.getValue()).deriveColor(0, 1, 1, TILE_ALPHA));
             gc.fillRect(box[0], box[1], box[2] - box[0], box[3] - box[1]);
             tilesTinted++;
         }
@@ -380,7 +382,12 @@ final class MapLit {
 
     private static long key(long tx, long ty) { return (tx << 32) | (ty & 0xffffffffL); }
 
-    private Color colour(CityMap.Standing s) { return Color.web(citys[s.type()] ? Palette.BUILDING : Palette.BUSINESS); }
+    private Color colour(CityMap.Standing s) { return tint(citys[s.type()]); }
+
+    /** The colour a lit building, tile or district is drawn in: the set's own tone when the page gave it one (UX22), else the city's or the businesses'. */
+    private Color tint(boolean citys) {
+        return Color.web(lit != null && lit.tone() != null ? lit.tone() : citys ? Palette.BUILDING : Palette.BUSINESS);
+    }
 
     /** A building's box on the screen, LEAST_PX across at least, or null when none of it is in view. */
     static double[] screenBox(MapFrame f, CityMap.Standing s) {
