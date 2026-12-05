@@ -136,6 +136,7 @@ stuff".
 | NZF1 | Real Estate's Investors statement printed "$0.00000000000000048", cut short, once (BooksPanelCheck section 6 run alone): a near-zero figure formatted in full. Find the line and its formatter, and print it as $0 | docs/queue/UX20-notes.md, "★ Findings and calls" |
 | BSK1 | A share of a basket under one prints with its leading zero cut, and nothing at all as "got .00 of a basket" (`PolicyScreen.basketShare`): the young town's orphans alarm reads "2 orphans, fed .00 of a basket". Say "no basket" for nothing and keep the zero (or say it in words) for a share. | docs/queue/UX20-notes.md, "★ Findings and calls" |
 | GSS1 | Government > Spending, scrolled to the middle, moves 3 px when a month turns (KeptCheck H-K2: month 5898 on UX22's path, 194.0 -> 197.0 px); find what above the place grows and hold the scroll, as Kept's rule says | docs/queue/UX22-notes.md (UX22's finding) |
+| NRD1 | The nightly's two new reds on 0.9.279 (2026-12-05): PrizeCheck throws "Invalid housing quantity" (game code), and LongPlaytest's layout watch sees 952 boxes of district (-4,3) move at m2001 to m2002, the bank's leverage at its lowest (0.42%); bisect the six merges since 0.9.273 and mend the cause | docs/queue/NRD1.md |
 
 ### UI
 
