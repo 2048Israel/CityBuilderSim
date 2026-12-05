@@ -51,8 +51,8 @@ import java.nio.file.StandardCopyOption;
  *      seed 0: 890 of 2,161 months there from m240); this proxy guard rejects contradictory labour evidence (it is not HLW's estimator). On bare managers:
  *      readLabour() sets the trend on its first reading and the gap against the trend as it stood; a miss the gap contradicts
  *      past LABOUR_GAP_BAND (a cost push with slack, a shortfall with a tight market) learns nothing, to the bit, and relaxes
- *      NEUTRAL_RELAX of the way to NEUTRAL_RATE; a miss the gap agrees with, or inside its band, learns NEUTRAL_LEARNING of it as
- *      before; and no windup holds the ceiling: a cost push leaves it on its first month and closes on the prior as
+ *      NEUTRAL_RELAX of the way to NEUTRAL_RATE; only a miss the gap corroborates past the band learns NEUTRAL_LEARNING of it;
+ *      a zero or in-band reading holds; and no windup holds the ceiling: a cost push leaves it on its first month and closes on the prior as
  *      (1 - NEUTRAL_RELAX) to the n, and one agreeing month under target moves it at once. Each rule's assertion was shown red
  *      by a mutation of DebtManager (the batch's notes).
  *
@@ -564,8 +564,33 @@ public class NeutralRateCheck {
                 bits(cold.getNeutralEstimate(), DebtManager.NEUTRAL_RATE + DebtManager.NEUTRAL_LEARNING * under));
         DebtManager quiet = gated(DebtManager.NEUTRAL_RATE, INSIDE);
         quiet.ruleMonth(OVER, 0);
-        check("a gap inside its band neither confirms nor contradicts: the miss learns as before (the bare economy's case, sections 2 and 3)",
-                bits(quiet.getNeutralEstimate(), DebtManager.NEUTRAL_RATE + DebtManager.NEUTRAL_LEARNING * miss));
+        check("no corroboration: 6.25% unemployment against a 6% trend is inside the band; 3% inflation must not lift the 3% neutral",
+                bits(quiet.getLabourGap(), NATURAL - INSIDE) && quiet.getLabourGap() < 0
+                        && Math.abs(quiet.getLabourGap()) < DebtManager.LABOUR_GAP_BAND
+                        && bits(quiet.getNeutralEstimate(), DebtManager.NEUTRAL_RATE),
+                String.format("gap %.6f, neutral %.12f", quiet.getLabourGap(), quiet.getNeutralEstimate()));
+        DebtManager unconfirmed = gated(high, INSIDE);
+        unconfirmed.ruleMonth(OVER, 0);
+        check("...and without corroboration an estimate above the prior holds too: no learning and no relaxation",
+                bits(unconfirmed.getNeutralEstimate(), high));
+        DebtManager zero = gated(high, NATURAL);
+        zero.ruleMonth(OVER, 0);
+        check("a zero labour gap holds the estimate, even with inflation over target",
+                bits(zero.getLabourGap(), 0) && bits(zero.getNeutralEstimate(), high));
+        DebtManager smallTight = gated(high, NATURAL - DebtManager.LABOUR_GAP_BAND / 2);
+        smallTight.ruleMonth(UNDER, 0);
+        check("an in-band tight gap cannot corroborate a shortfall either; the estimate holds",
+                smallTight.getLabourGap() > 0 && smallTight.getLabourGap() < DebtManager.LABOUR_GAP_BAND
+                        && bits(smallTight.getNeutralEstimate(), high));
+        DebtManager weakHot = gated(high, NATURAL - DebtManager.LABOUR_GAP_BAND / 2);
+        weakHot.ruleMonth(OVER, 0);
+        DebtManager weakCold = gated(high, INSIDE);
+        weakCold.ruleMonth(UNDER, 0);
+        check("matching signs inside the band still supply too little evidence, in either direction",
+                bits(weakHot.getNeutralEstimate(), high) && bits(weakCold.getNeutralEstimate(), high));
+        check("the band's exact edges are not past it: neither direction corroborates",
+                !DebtManager.labourCorroborates(miss, DebtManager.LABOUR_GAP_BAND)
+                        && !DebtManager.labourCorroborates(under, -DebtManager.LABOUR_GAP_BAND));
 
         double ceiling = TARGET + DebtManager.NEUTRAL_REAL_CEILING;
         DebtManager wound = gated(ceiling, SLACK);

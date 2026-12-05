@@ -449,18 +449,19 @@ public class DebtManager {
        rule reads unemployment against its own trend (readLabour(), every
        month), a one-sided smoother of NAIRU_SMOOTHING. It is a proxy for
        labour slack, not an identified NAIRU; structural unemployment changes
-       can move it too. A miss the labour gap
-       contradicts past LABOUR_GAP_BAND (over target with slack: a cost push;
+       can move it too. Learning requires the miss and labour gap to agree
+       past LABOUR_GAP_BAND: inflation over target with a tight market, or
+       under target with slack. A miss the labour gap
+       contradicts past the band (over target with slack: a cost push;
        under it with a tight market) teaches nothing about the neutral, and
        the estimate relaxes NEUTRAL_RELAX of its distance to its prior,
        NEUTRAL_RATE. Stationary natural-rate models are an alternative to
        HLW's random walk (Curdia, Ferrero, Ng and Tambalotti 2015, eqs. 4-5),
        but this prior, speed and contradiction-only pull are design estimates,
-       not parameters or a sign rule from that paper. A miss the gap agrees with learns as before,
-       and so does one the gap neither confirms nor contradicts (inside its
-       band): at a steady state with the neutral wrong the economy sits at its
-       natural rate with inflation steadily off target, the case the estimate
-       was built for. The trend is saved; a save from before reads its first
+       not parameters or a sign rule from that paper. Without corroboration
+       (a zero or in-band gap) the estimate holds: the absence of evidence
+       does not teach it, or erase what it learned when slack has closed.
+       The trend is saved; a save from before reads its first
        month's unemployment as the trend, a gap of nothing. */
 
     /** The share of the month's answered miss the rule's neutral moves by (ASH2-N): 1/120, a time constant of five years at phi 1.5 and 0.23 points a year at main's 2.3-point miss, about the FOMC's longer-run dot's 1.75 points from 2012 to 2019 (est.). */
@@ -475,7 +476,7 @@ public class DebtManager {
     /** How fast the labour gate's unemployment trend proxy follows the rate: 1/120 of the gap a month, a ten-year one-sided smoother (est., not an identified NAIRU). */
     public static final double NAIRU_SMOOTHING = 1.0 / 120;
 
-    /** How far unemployment must stand from its trend before the labour market says anything about the neutral (the labour gate): half a point, either side (est.). */
+    /** The labour gap must pass this half-point threshold in the inflation miss's direction to corroborate learning; within it or at its edge the estimate holds (est.). */
     public static final double LABOUR_GAP_BAND = .005;
 
     /** The share of its distance to NEUTRAL_RATE the estimate closes in a month the labour gap contradicts the miss (the labour gate): 1/120, the pace it learns at (est.). */
@@ -511,6 +512,11 @@ public class DebtManager {
     /** Whether the labour gap contradicts the miss past LABOUR_GAP_BAND (the labour gate): over target with slack, under it with a tight market. Pure. */
     public static boolean labourContradicts(double miss, double gap) {
         return miss > 0 && gap < -LABOUR_GAP_BAND || miss < 0 && gap > LABOUR_GAP_BAND;
+    }
+
+    /** Whether labour corroborates the miss past LABOUR_GAP_BAND: over target with a tight market, under target with slack. Pure. */
+    public static boolean labourCorroborates(double miss, double gap) {
+        return miss > 0 && gap > LABOUR_GAP_BAND || miss < 0 && gap < -LABOUR_GAP_BAND;
     }
 
     /** The rule's neutral nominal rate at the default target (ASH2-N): the city's estimate, NEUTRAL_RATE until the rule's months move it. */
@@ -551,6 +557,7 @@ public class DebtManager {
         double miss = answeredMiss(inflation, inflationTarget, strictness);
         if (!Double.isFinite(miss)) return neutralEstimate;
         if (labourContradicts(miss, labourGap)) return neutralEstimate + NEUTRAL_RELAX * (NEUTRAL_RATE - neutralEstimate);   // the labour gate: a miss the market contradicts is not the neutral's; the prior pulls
+        if (!labourCorroborates(miss, labourGap)) return neutralEstimate;   // no evidence is not agreement: hold a zero or in-band reading
         return boundNeutral(neutralEstimate + NEUTRAL_LEARNING * miss);
     }
 

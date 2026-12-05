@@ -5,7 +5,29 @@ section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
 Finishing builder: Codex (GPT-6.1-Sol), bus CBAC1cx, taking over 9351a2d7e on 2026-12-05.
 
-## Resumed by Codex (CBAC1cx, 12-05)
+## REV-CBAC1d P1: agreement, not the absence of contradiction (12-05)
+
+The review at 180e6e1dc correctly rejected the in-band exception: with 3% inflation, a 6% unemployment trend and 6.25%
+unemployment, the -0.25-point gap still raised the 3% estimate to 3.00833%. Section 5 even asserted that exception. The older
+reading below is historical and superseded by this mend; the 73 in-band ceiling observations were material.
+
+`DebtManager.labourCorroborates(miss, gap)` now requires matching signs **past** `LABOUR_GAP_BAND`, whose one sentence states
+that threshold (the same estimated half point; neither edge qualifies). `revisedNeutral` retains prior relaxation for a material
+contradiction, learns only on corroboration, and otherwise holds. ★ A zero/in-band gap supplies no new evidence: hold rather
+than erasing a learned estimate merely because slack has closed. This changes only neutral learning; no save, money,
+conservation, timing, dial-setting or amortised-cost mechanism changes, so the starter explicitly exempts the long reruns.
+
+Section 5 now causes the reviewer's exact no-corroboration case and asserts no rise, plus holding above the prior, a zero gap,
+the symmetric in-band case, and exact threshold edges. Its old learn-inside-band assertion is replaced by that law. Bare
+fixtures require an evidence review too: a helper is checking their missing labour inputs before any restatement.
+
+The reviewer's reality correction also supersedes any implication below that 3.5% real itself proves an implausible estimate:
+HLW Table 3 reports 1990 real r* of **3.5% for the US and 3.2% for Canada**; the Bank of Canada's 2025 assessment is
+**2.25-3.25% nominal**. Different dates/definitions matter. Tight labour alone does not identify an equilibrium rate.
+
+The amended checks, mutation and AUTO2 seed-0 probe are pending in this checkpoint; the provisional marker remains.
+
+## Resumed by Codex (CBAC1cx, 12-05, before REV-CBAC1d)
 
 The labour-gated tree's first NeutralRateCheck and CurrencyCheck passed on the gate box. The new save fixture also covers a
 save with `policyNeutral` still present but `policyUnemploymentTrend` absent: the neutral survives to the bit, the missing trend
@@ -310,6 +332,6 @@ share is the ensemble's to show (AUTO2's "share of months at 0%" and A3).
   balance sheet shows the paper at face and the premium not yet amortised beside it; its income statement has a line for the month's
   amortisation; a sale or a call books its gain against what it carried the paper at.
 - (ASH2-N) The rate rule's neutral rate is the city's own estimate, bounded and revised slowly as core inflation misses the
-  target while the rule holds the dial. A miss contradicted by unemployment relative to its slow trend does not teach the
-  estimate; instead it moves slowly toward its opening prior. A gap inside the band still learns. This is a simple labour
+  target while the rule holds the dial, only with corroborating unemployment evidence past the labour gap's band. A material
+  contradiction moves the estimate slowly toward its opening prior; a zero or in-band gap holds it. This is a simple labour
   evidence guard, not a full statistical estimate of the natural rate; the estimate freezes at the dial's stops.
