@@ -328,4 +328,16 @@ decisions, checks, records and commits.
   needed. Big city, geometry, negative fixtures, P1 and both P3 lines stay green. The script used the laptop
   while UX26 held the box. Kept in `target/ux25-p2-short-harness.log`.
 
-All four mutations are restored, with `git diff --exit-code -- SectorView.java` clean. Final positive checks follow.
+All four mutations are restored, with the source diff for `SectorView.java` clean.
+
+### Final positive checks and handoff
+
+- Restored `SectorPictureCheck` on the gate box: **210 assertions, zero failures, 153.9 s**, exit 0. The young
+  town still exercises 22 money views / 5 shortfalls / 4 negative-part views; the big city 7 / 0 / 3. Log:
+  `target/ux25-final-SectorPictureCheck-harness.log`.
+- The new report lines in `SectorPictureCheck.java`: P1 feeds 647 and products 653; P3 visible kinds 663 and
+  store gap 689; P2 observed balance/coverage 1038 and geometry 1042.
+- Latest main comparison: origin/main is still 86e6984b5, the branch's merge-base; no new source merge is due.
+- `sh tools/pick.sh origin/main HEAD`: **ALL 306 harnesses** (AllChecks changed); review line: **not needed —
+  no money, saves or threading in the diff**. The explicitly requested REV-UX25 delta review is still owed.
+  No `--pick` run, dry run, or ensemble has been started.
