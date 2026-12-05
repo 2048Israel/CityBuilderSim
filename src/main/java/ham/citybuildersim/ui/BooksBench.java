@@ -440,6 +440,73 @@ public final class BooksBench {
     /** The statement a door landed The books at (null when none did). */
     public String booksAt() throws Exception { return FollowBench.fx(() -> ui.sectorScreen.booksAt); }
 
+    /* ----- The books (UX21, S5b): the Statement view's rows, the Picture's Sankey and its doors ----- */
+
+    /** A figure as a statement prints it, in its unit. */
+    public static String figureOf(double thousands, ham.citybuildersim.Formats.Unit unit) { return StatementView.figure(thousands, unit); }
+
+    /** Whether a statement leaves a row off, for printing as nothing in every column it has. */
+    public static boolean leftOff(ham.citybuildersim.SectorStatements.Row r, ham.citybuildersim.SectorStatements.Table t) {
+        return StatementView.nil(r, t, new StatementView.Columns(true, true, true, "x"), ham.citybuildersim.SectorStatements.unit(t));
+    }
+
+    /** A share as a ratio chip writes it (the Picture's return on equity). */
+    public static String pctWords(double share) { return SectorScreen.pctWords(share); }
+
+    /** The words of every table row on the page that has this label, each as the parts drawn in it in order: its note number, its label, its figures. */
+    public List<List<String>> rowsSaying(String label) throws Exception {
+        return FollowBench.fx(() -> {
+            List<List<String>> out = new ArrayList<>();
+            for (Text t : texts(sheet())) {
+                if (!label.equals(t.getText())) continue;
+                Node row = t;
+                while (row.getParent() != null && !(row.getParent() instanceof javafx.scene.layout.VBox)) row = row.getParent();
+                List<String> parts = new ArrayList<>();
+                for (Text x : texts(row)) parts.add(x.getText());
+                out.add(parts);
+            }
+            return out;
+        });
+    }
+
+    /** What the scroll of The books last landed on (a door's, a link's or a chip's), or null. */
+    public String booksLanded() throws Exception { return FollowBench.fx(() -> ui.sectorScreen.booksLanded); }
+
+    /** Whether the pages draw the Statement view. */
+    public boolean statementOn() throws Exception { return FollowBench.fx(() -> ui.sectorScreen.statementView); }
+
+    /** The Sankey the Picture draws, or null when it draws none. */
+    public ham.citybuildersim.Sankey sankey() throws Exception {
+        return FollowBench.fx(() -> {
+            ham.citybuildersim.Sankey[] found = new ham.citybuildersim.Sankey[1];
+            every(sheet(), n -> { if (found[0] == null && n instanceof SankeyPane p) found[0] = p.sankey(); });
+            return found[0];
+        });
+    }
+
+    /** A band's door opened, as the Sankey's pane hands it to the screen. */
+    public void door(String door) throws Exception { act(() -> { ui.sectorScreen.booksLanded = null; ui.sectorScreen.openBookDoor(door); }); }
+
+    /** The Statement view's chips, as their words say them. */
+    public static List<String> statementChips() { return List.of(SectorScreen.STATEMENT_CHIPS); }
+
+    /** A chip of the Statement view fired, by its words: the scroll goes to its statement. False when the page has no such chip. */
+    public boolean chip(String words) throws Exception {
+        boolean any = FollowBench.fx(() -> {
+            javafx.scene.control.Button[] hand = new javafx.scene.control.Button[1];
+            ui.sectorScreen.booksLanded = null;
+            every(sheet(), n -> { if (hand[0] == null && n instanceof javafx.scene.control.Button b && words.equals(b.getText())) hand[0] = b; });
+            if (hand[0] == null) return false;
+            hand[0].fire();
+            return true;
+        });
+        settle();
+        return any;
+    }
+
+    /** What each chip lands on, in the chips' order. */
+    public static List<String> chipTargets() { return List.of(SectorScreen.CHIP_TARGETS); }
+
     /** The words of a business's frame figures as the screen says them: KEPT's note, MARGIN's figure and note, CASH's note, OWES' figure and note. */
     public static String keptNote(ham.citybuildersim.SectorBooks.SectorMonth now, ham.citybuildersim.SectorBooks.SectorMonth then) { return SectorScreen.keptNote(now, then); }
     public static String marginWords(double share) { return SectorScreen.marginWords(share); }

@@ -559,7 +559,7 @@ public final class SectorStatements {
             Sankey.Icon icon = o.work() ? Sankey.Icon.WORK : Sankey.Icon.GOOD;
             String note = SectorFlow.outNote(o, flow.counted());
             Sankey.Node sold = new Sankey.Node("sold:" + id, o.name(), 0, tone, icon, DOOR_INCOME + REVENUE, false, note);
-            Sankey.Node back = new Sankey.Node("sold-back:" + id, o.name() + ", paid back", 2, tone, icon, DOOR_INCOME + REVENUE, false, note);
+            Sankey.Node back = new Sankey.Node("sold-back:" + id, sankeyLabel(o.name()) + " back", 2, tone, icon, DOOR_INCOME + REVENUE, false, note);
             sale(b, sold, back, o.moneyHome(), Sankey.Kind.FLOW);
             sale(b, sold, back, o.moneyAbroad(), Sankey.Kind.ABROAD);
         }
@@ -584,12 +584,12 @@ public final class SectorStatements {
             String tone = who == null ? "BUSINESS_DARK" : who.tone();
             if (r.now() > 0) {
                 // A cost that came out as money back: a source on the left, as an output paid back is.
-                b.node("cost-back:" + id, r.label() + ", paid back", 0, tone, Sankey.Icon.COIN, DOOR_INCOME + id, false, null);
+                b.node("cost-back:" + id, sankeyLabel(r.label()) + " back", 0, tone, Sankey.Icon.COIN, DOOR_INCOME + id, false, null);
                 b.flow("cost-back:" + id, BOOKS_REVENUE, r.now());
                 continue;
             }
             double cost = -r.now();
-            b.node(BOOKS_COST + id, r.label(), 2, tone, Sankey.Icon.COIN, DOOR_INCOME + id, false, null);
+            b.node(BOOKS_COST + id, sankeyLabel(r.label()), 2, tone, Sankey.Icon.COIN, DOOR_INCOME + id, false, null);
             b.flow(BOOKS_REVENUE, BOOKS_COST + id, cost);
             if (who != null) {
                 payTo(b, BOOKS_COST + id, who, cost, Sankey.Kind.FLOW, DOOR_INCOME + biggest(inc, who), feeders(inc, who));
@@ -640,6 +640,17 @@ public final class SectorStatements {
         } else {
             b.node(back).link(BOOKS_REVENUE, back.key(), -money, kind);
         }
+    }
+
+    /** The most characters a node's label of the books' Sankey is given: the picture's labels stand in the gap beside a node, in the panel's width too, and are cut past it. */
+    static final int SANKEY_LABEL = 22;
+
+    /** A statement row's label as the books' Sankey says it: what stands before its first comma ("Borrowing costs, over each debt's life" is "Borrowing costs"), cut at a word at SANKEY_LABEL. */
+    static String sankeyLabel(String label) {
+        String s = label.contains(",") ? label.substring(0, label.indexOf(',')) : label;
+        if (s.length() <= SANKEY_LABEL) return s;
+        int at = s.lastIndexOf(' ', SANKEY_LABEL);
+        return at > 0 ? s.substring(0, at) : s.substring(0, SANKEY_LABEL);
     }
 
     /** A cost's money to one who got it: the node of the payee (once) and the band, from the cost's node. Nothing for a zero. */
@@ -1133,6 +1144,22 @@ public final class SectorStatements {
         if (then.isEmpty()) return Double.NaN;
         double average = (now.equity() + then.equity()) / 2;
         return average > 0 ? now.netIncome() * 12 / average : Double.NaN;
+    }
+
+    /** Debt to equity: its loans and bonds over its owners' equity; NaN when its equity is nothing or less (UX21: the books' Picture and its ratios read it). */
+    public static double debtToEquity(SectorBooks.SectorMonth m) {
+        return m.equity() > 0 ? m.bondsPayable() / m.equity() : Double.NaN;
+    }
+
+    /** What it paid its owners in the month: its dividend and the shares it bought back, the cash flows' two lines for them (a positive sum). */
+    public static double paidToOwners(SectorBooks.SectorMonth m) {
+        return m.dividendsPaid() + m.sharesBoughtBack();
+    }
+
+    /** The share of its free cash flow it paid its owners (a fraction, 0.64 for 64%); NaN when its free cash flow is not above nothing or it paid them nothing. */
+    public static double ownersShareOfFree(SectorBooks.SectorMonth m) {
+        double free = freeCashOf(m), paid = paidToOwners(m);
+        return free > 0 && paid > 0 ? paid / free : Double.NaN;
     }
 
     /** Cash on hand in days of what trading costs it: its cash over a thirtieth of the month's operating costs, interest and tax. */

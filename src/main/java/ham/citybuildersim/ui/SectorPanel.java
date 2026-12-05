@@ -160,6 +160,7 @@ final class SectorPanel {
         String cat = BuildCard.categoryOf(s.ui.game, x);
         if (cat != null) row.getChildren().add(Kept.scope("build door", () -> Pieces.door("Build · " + cat, Palette.BUILDING, () -> s.ui.buildScreen.openCategory(cat))));
         row.getChildren().add(SectorScreen.spring());
+        // UX22: viewSwitch(StatementView.PICTURE, ...): on The books the switch reads Picture | Statement once UX22 merges (today Summary | Statement).
         if (!SectorScreen.SECTOR_HOME.equals(s.sectorPage)) row.getChildren().add(Kept.scope("view", () -> StatementView.viewSwitch(s.statementView, s::pickView)));
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
@@ -167,7 +168,7 @@ final class SectorPanel {
 
 
     /* =====================================================================
-       THE BALANCE SHEET: what it owns against what it owes and its owners' part
+       WHAT A BUSINESS OWNS (the books' Picture draws the sheet itself: SectorScreen.ownsCard)
        ===================================================================== */
 
     /** One line of a side: its name and its figure. */
@@ -181,94 +182,5 @@ final class SectorPanel {
         out.removeIf(l -> !Money.something(l.amount()));
         out.sort((a, b) -> Double.compare(b.amount(), a.amount()));
         return out;
-    }
-
-    /** The sheet in two columns, one figure a line, and what moved on last month under it: the statement that fits the panel. */
-    VBox sheet(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean known) {
-        List<Line> owes = new ArrayList<>(List.of(new Line("Loans and bonds", now.bondsPayable())));
-        if (Money.something(now.tradePayables())) owes.add(new Line("Owed to its suppliers", now.tradePayables()));
-        VBox left = Kept.scope("owns", () -> side("WHAT IT OWNS", owns(now), "Owns", now.totalAssets()));
-        VBox right = Kept.scope("owes", () -> {
-            VBox c = side("WHAT IT OWES, AND ITS OWNERS' PART", owes, "Owes", now.totalLiabilities());
-            c.getChildren().addAll(Kept.scope("equity", () -> line("Owners' equity", SectorScreen.m(now.equity()), now.equity() < 0 ? Palette.BAD : Palette.TEXT_HEAD, false)),
-                    Kept.scope("share", () -> line("owners' share", now.totalAssets() > 0 ? String.format("%.1f%%", now.equity() / now.totalAssets() * 100) : "—",
-                            Palette.TEXT_MUTED, false)),
-                    Kept.scope("both", () -> line("Owes and equity", SectorScreen.m(now.totalLiabilities() + now.equity()), Palette.TEXT_HEAD, true)));
-            return c;
-        });
-        javafx.scene.layout.GridPane two = Pieces.equalColumns(2, Palette.GAP_SECTION);
-        two.add(left, 0, 0);
-        two.add(right, 1, 0);
-        VBox card = SectorScreen.card(two);
-        if (!known) return card;
-        javafx.scene.layout.FlowPane moved = Kept.scope("moved", () -> SectorScreen.flowOf(10, PanelPieces.note("against last month", Palette.TEXT_MUTED),
-                move("owns", now.totalAssets() - then.totalAssets(), true), move("cash", now.cash() - then.cash(), true),
-                move("owes", now.totalLiabilities() - then.totalLiabilities(), false), move("equity", now.equity() - then.equity(), true)));
-        Kept.tip(moved, "Last month: owned " + SectorScreen.m(then.totalAssets()) + ", owed " + SectorScreen.m(then.totalLiabilities())
-                + ", equity " + SectorScreen.m(then.equity()) + ", cash " + SectorScreen.m(then.cash()), 300);
-        card.getChildren().add(moved);
-        return card;
-    }
-
-    private static Label move(String what, double by, boolean goodUp) {
-        boolean none = Math.abs(toDollars(by)) < .5;
-        return PanelPieces.note(what + " " + (none ? "no change" : (by > 0 ? "+" : "−") + SectorScreen.m(Math.abs(by))),
-                none ? Palette.TEXT_MUTED : by > 0 == goodUp ? Palette.GOOD : Palette.BAD);
-    }
-
-    private static VBox side(String heading, List<Line> lines, String total, double sum) {
-        Label h = Kept.label(heading);
-        h.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
-        h.setWrapText(true);
-        VBox c = Kept.column(5, h);
-        for (Line l : lines) c.getChildren().add(Kept.scope(l.name(), () -> line(l.name(), SectorScreen.m(l.amount()),
-                l.amount() < 0 ? Palette.BAD : Money.something(l.amount()) ? Palette.TEXT_HEAD : Palette.TEXT_SPENT, false)));
-        c.getChildren().add(Kept.scope("total", () -> line(total, SectorScreen.m(sum), Palette.TEXT_HEAD, true)));
-        return c;
-    }
-
-    private static HBox line(String name, String figure, String tone, boolean total) {
-        Label n = Kept.label(name);
-        n.setStyle(total ? Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD) : Palette.words(Palette.SIZE_BODY, Palette.TEXT_BODY));
-        n.setWrapText(true);
-        n.setMinWidth(0);
-        Label f = Kept.label(figure);
-        f.setMinWidth(Region.USE_PREF_SIZE);
-        f.setStyle(total ? Palette.figure(Palette.SIZE_BODY + 1, tone) : Palette.figureRegular(Palette.SIZE_BODY, tone));
-        HBox row = Kept.row(Palette.GAP, n, SectorScreen.spring(), f);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.setStyle("-fx-padding: " + (total ? "4 0 0 0" : "0") + "; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: " + (total ? 1 : 0) + " 0 0 0;");
-        return row;
-    }
-
-    /** A step's bar from the middle of its track: to the right for a rise, to the left for a fall, its length its share of the largest step's. */
-    static final class MoveBar extends javafx.scene.layout.Pane {
-        private final Region track = new Region(), fill = new Region(), axis = new Region();
-        private double share = Double.NaN;
-
-        MoveBar() {
-            getChildren().addAll(track, fill, axis);
-            track.setStyle("-fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 3;");
-            axis.setStyle("-fx-background-color: " + Palette.TEXT_MUTED + ";");
-            setMinWidth(60);
-            // ...its own width, and not where layout put its parts: a row sharing out the room by that moved a pixel at the next redraw.
-            setPrefWidth(60);
-            setMinHeight(10);
-            setPrefHeight(10);
-        }
-
-        void set(double share, String colour) {
-            fill.setStyle("-fx-background-color: " + colour + "; -fx-background-radius: 2;");
-            if (share == this.share) return;
-            this.share = share;
-            requestLayout();
-        }
-
-        @Override protected void layoutChildren() {
-            double w = getWidth(), h = getHeight(), half = w / 2, long_ = Math.max(1, Math.abs(share) * half);
-            track.resizeRelocate(0, 0, w, h);
-            fill.resizeRelocate(share >= 0 ? half : half - long_, 0, long_, h);
-            axis.resizeRelocate(Math.floor(half), -1, 1, h + 2);
-        }
     }
 }

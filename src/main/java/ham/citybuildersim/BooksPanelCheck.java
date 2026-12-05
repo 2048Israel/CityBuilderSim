@@ -43,11 +43,17 @@ import java.util.regex.Pattern;
  *      Investors (S5c): the word at its head with its Construction door, a row for each building with its gate in both forms, four figures
  *      for shareholders the record's (SectorBooks.shareFigures()), the share as a ladder of five marks the register's and the exchange's,
  *      who holds it as a key that comes to the whole, and Order book opening the rows and the history in place.
- *   6. IT FITS: in the panel nothing past the page or its card, no words cut, no words over words, on every page of the
- *      two tabs, every business's, its statements' and Freight's divisions', folded and with every fold open.
- *   7. ...and WIDE, where the audit found them: Investors with a piece to fit (the pill was over VALUE ADDED), and Cash &
- *      debt's gauge (its labels met).
+ *   6. THE STATEMENT VIEW CARRIES EVERY LINE (UX21): for every business with a plant, on both towns, in the panel and wide,
+ *      every shown row of profit or loss, financial position, cash flows and changes in equity is on The books' Statement
+ *      view under its label with this month's and last month's figure; the sheet balances; a chip lands on each statement.
+ *   7. THE PICTURE (UX21): the page's Sankey is SectorStatements.sankey(), its revenue, cost and profit nodes the income
+ *      statement's rows where the flow foots (SankeyCheck section 6 holds the footing on played months); every band's door
+ *      opens the Statement view at its statement; the sheet card and the cash card say the model's figures.
  *   8. A DRAW LEAVES THE PAGE: Revenue's assessed claims are in a fold a player opens, and no line of the developer's.
+ *   9. IT FITS: in the panel nothing past the page or its card, no words cut, no words over words, on every page of the
+ *      two tabs, every business's, its statements' and Freight's divisions', folded and with every fold open.
+ *  10. ...and WIDE, where the audit found them: Investors with a piece to fit (the pill was over VALUE ADDED), and The
+ *      books' Picture.
  *
  * {@code -Dpanel.only=1,4} runs the named sections alone.
  */
@@ -98,12 +104,14 @@ public class BooksPanelCheck {
         try {
             town();
             theList();
+            books("the young town");
             stocked();
             theHeadlines();
             theTone();
             gdp();
             oneBusiness();
             investors();
+            books("the stocked town");
             itFits();
             wide();
             aDraw();
@@ -842,7 +850,7 @@ public class BooksPanelCheck {
         out.println("--- 5. one business: three pages by their tabs, today's five names as doors, the status line on Investors alone, the four figures the model's ---");
         List<String> tabs = BooksBench.sectorPageNames();
         check("a business has three pages: The month, The books and Investors", tabs.equals(List.of("The month", "The books", "Investors")), tabs.toString());
-        check("...and The books draws the three statements, today's names for them", BooksBench.sectorStatements().equals(List.of("Income", "Balance sheet", "Cash & debt")),
+        check("...and The books has the three old names for doors to their statement", BooksBench.sectorStatements().equals(List.of("Income", "Balance sheet", "Cash & debt")),
                 BooksBench.sectorStatements().toString());
         String opens = "", mapped = "", banners = "", doors = "", pills = "", owns = "", figures = "", heads = "", month = "", books = "", views = "";
         int pages = 0, seen = 0;
@@ -887,7 +895,7 @@ public class BooksPanelCheck {
         check("the head says who it is: its name, its family, \"as on Build\" under a swatch, and the Build door", heads.isEmpty(), heads);
         check("the four figures are KEPT, MARGIN, CASH and OWES, in the model's words, and RUNNING AT is not among them", figures.isEmpty(), figures);
         check("The month has the six gates as tiles, the binding one marked, a row for each building it owns, in order", month.isEmpty(), month);
-        check("The books draws the three statements, the one a door landed at first", books.isEmpty(), books);
+        check("The books draws its Picture - the money, what it owns, the cash - and a door lands the scroll on its card", books.isEmpty(), books);
         // ...in the Statement view too, wide and beside the map; and of a business with nothing recorded, which says one line and no card.
         for (Sector s : g.getSectors().all()) {
             for (String p : List.of("Income", "Investors")) {
@@ -1243,21 +1251,176 @@ public class BooksPanelCheck {
         return bad.isEmpty() ? "" : " " + s.key() + ":" + bad;
     }
 
-    /** What is wrong with The books on the page on show: the three statements' parts in their order, the one a door landed at first. */
+
+    /** What is wrong with The books on the page on show, in the Picture: its three cards in their order, and the scroll landed where the door said. */
     static String booksOf(Sector s, String landed) throws Exception {
-        List<String> order = new ArrayList<>(BooksBench.sectorStatements());
-        if (landed != null) { order.remove(landed); order.add(0, landed); }
-        List<String> want = new ArrayList<>();
-        for (String o : order) want.add("sector.books." + o);
+        List<String> want = List.of("sector.books.picture", "sector.books.money", "sector.books.owns", "sector.books.cash");
         List<String> have = idsOf("sector.books.");
-        return have.equals(want) ? "" : " " + s.key() + " " + landed + ": " + have + " for " + want;
+        String at = b.booksLanded();
+        boolean placed = landed == null || landed.equals(at);
+        return have.equals(want) && placed ? "" : " " + s.key() + " " + landed + ": " + have + " for " + want + ", scroll at " + at;
+    }
+
+    /* ============================== 6. the Statement view carries every line ============================== */
+
+    /** Sections 6 and 7 on one city: the Statement view's lines (6), then the Picture (7). */
+    static void books(String city) throws Exception {
+        statements(city);
+        thePicture(city);
+    }
+
+    /** Whether a row's parts, as drawn, say its label, then this month's figure and then last month's. */
+    static boolean says(List<String> parts, String label, String now, String then) {
+        int at = parts.indexOf(label);
+        if (at < 0) return false;
+        List<String> rest = parts.subList(at + 1, parts.size());
+        int n = rest.indexOf(now);
+        return n >= 0 && (then == null || rest.subList(n + 1, rest.size()).contains(then));
+    }
+
+    /** What is missing on the page from the four statements of a business: every row that is shown() and not left off, under its label with the figures StatementView writes. */
+    static String linesOf(Sector s, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, int[] count) throws Exception {
+        SectorBooks books = g.getSectorBooks();
+        SectorStatements.Table income = SectorStatements.income(s.statementFormat(), now, then, books.debt(s.key()));
+        SectorStatements.Table sheet = SectorStatements.sheet(now, then, books.debt(s.key()), books.debtBefore(s.key()));
+        SectorStatements.Table cash = SectorStatements.cashFlow(now, then), equity = SectorStatements.equity(now, then);
+        String bad = "";
+        for (SectorStatements.Table t : equity == null ? List.of(income, sheet, cash) : List.of(income, sheet, cash, equity)) {
+            Formats.Unit unit = SectorStatements.unit(t);
+            for (SectorStatements.Row r : t.rows()) {
+                if (!r.shown() || BooksBench.leftOff(r, t)) continue;
+                count[0]++;
+                List<List<String>> on = b.rowsSaying(r.label());
+                String nowFigure = BooksBench.figureOf(r.now(), unit);
+                String thenFigure = t == equity ? null : BooksBench.figureOf(t.thenKnown() ? r.then() : Double.NaN, unit);
+                boolean found = false;
+                for (List<String> parts : on) found |= r.kind() == SectorStatements.Kind.HEAD || says(parts, r.label(), nowFigure, thenFigure);
+                if (!found) bad += " " + s.key() + " " + t.title() + " / " + r.label() + " " + nowFigure + " " + thenFigure + " in " + on;
+            }
+        }
+        // ...and the sheet balances on its face: assets are liabilities and equity, as the model's own check says.
+        double assets = sheet.now(SectorStatements.TOTAL_ASSETS), claims = sheet.now(SectorStatements.TOTAL_CLAIMS);
+        if (Math.abs(assets - claims) > SAME * Math.max(1, Math.abs(assets))) bad += " " + s.key() + " the sheet: assets " + assets + " against " + claims;
+        return bad;
+    }
+
+    static void statements(String city) throws Exception {
+        if (!runs(6)) return;
+        out.println("--- 6. the Statement view carries every line of the four statements, " + city + ", in the panel and wide ---");
+        String bad = "", fits = "", chips = "";
+        int[] count = {0};
+        int pages = 0;
+        for (boolean wide : new boolean[] {false, true}) {
+            for (Sector s : g.getSectors().all()) {
+                SectorBooks.SectorMonth now = g.getSectorBooks().get(s), then = g.getSectorBooks().previous(s);
+                if (now.isEmpty() || SectorFlow.plant(s).none()) continue;
+                b.sector(s.key(), "The books", true);
+                if (wide) b.wide();
+                pages++;
+                fits += (wide ? over(s.key() + " statement folded") : faultsOf(s.key() + " statement folded"));
+                // ...the cash flows and the changes in equity open in place (a fold each), and every note too.
+                int folds = b.openFolds(FOLDS);
+                bad += linesOf(s, now, then, count);
+                fits += (wide ? over(s.key() + " statement open " + folds) : faultsOf(s.key() + " statement open " + folds));
+                List<String> chipWords = BooksBench.statementChips();
+                for (int c = 0; c < chipWords.size(); c++) if (!b.chip(chipWords.get(c)) || !BooksBench.chipTargets().get(c).equals(b.booksLanded())) chips += " " + s.key() + " " + chipWords.get(c) + " " + b.booksLanded();
+                if (wide) b.panel();
+            }
+        }
+        check("fixture: businesses with a plant and a month on their books, in two forms, and rows on their statements (" + pages + " pages, " + count[0] + " rows)", pages > 0 && count[0] > 0);
+        check(city + ": every shown row of profit or loss, financial position, cash flows and changes in equity is on its page under its label with this month's and last month's figure, and the sheet balances",
+                bad.isEmpty(), bad);
+        check(city + ": a chip to each of the four statements and the notes, each landing the scroll on its own", chips.isEmpty(), chips);
+        check(city + ": the Statement view fits, folded and open: nothing past its page, cut or over another", fits.isEmpty(), fits);
+    }
+
+    /* ============================== 7. the Picture ============================== */
+
+    static boolean near(double a, double b, double of) { return Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(of)) + ham.citybuildersim.Sankey.Unit.MONEY.tolerance; }
+
+    static void thePicture(String city) throws Exception {
+        if (!runs(7)) return;
+        out.println("--- 7. the Picture: the Sankey's revenue, costs and profit are the statement's rows, every band's door opens its statement, the two cards' figures the model's, " + city + " ---");
+        String nodes = "", doors = "", cards = "", fits = "";
+        int pages = 0, bands = 0, footed = 0;
+        for (boolean wide : new boolean[] {false, true}) {
+            for (Sector s : g.getSectors().all()) {
+                SectorBooks.SectorMonth now = g.getSectorBooks().get(s), then = g.getSectorBooks().previous(s);
+                if (now.isEmpty() || SectorFlow.plant(s).none()) continue;
+                SectorBooks books = g.getSectorBooks();
+                SectorStatements.Table inc = SectorStatements.income(s.statementFormat(), now, then, books.debt(s.key()));
+                b.sector(s.key(), "The books", false);
+                if (wide) b.wide();
+                pages++;
+                fits += wide ? over(s.key() + " Picture") : faultsOf(s.key() + " Picture");
+                ham.citybuildersim.Sankey k = b.sankey();
+                if (!wide) {
+                    // ...the Sankey's nodes are the statement's rows (the revenue a refund and the coupon abroad are sources too).
+                    SectorFlow.Flow flow = SectorFlow.of(g, s);
+                    ham.citybuildersim.Sankey model = SectorStatements.sankey(s.statementFormat(), now, then, books.debt(s.key()), flow);
+                    // ...where the flow's sales foot to the statement's revenue line (SankeyCheck's premise): the nodes then are the rows.
+                    boolean foots = Math.abs(flow.revenueMoney() - inc.now(SectorStatements.REVENUE)) <= ham.citybuildersim.Sankey.Unit.MONEY.tolerance;
+                    if (foots) footed++;
+                    if (k == null || !model.nodes().equals(k.nodes())) nodes += " " + s.key() + " the page's Sankey is not the model's";
+                    // ...what the bands into the revenue node come to (a loss's closing band is not one) is the revenue line, the rows that are money in (a refunded sales tax, the coupon abroad, a cost paid back) and a sale paid back, which is out.
+                    double expected = inc.now(SectorStatements.REVENUE) + Math.max(0, inc.now(SectorStatements.SALES_TAX)) + Math.max(0, inc.now(SectorStatements.FOREIGN_INCOME));
+                    for (String id : List.of(SectorStatements.INPUTS, SectorStatements.PAYROLL, SectorStatements.ELECTRICITY, SectorStatements.WATER, SectorStatements.MAINTENANCE,
+                            SectorStatements.PROPERTY_TAX, SectorStatements.INTEREST, SectorStatements.BORROWING_COSTS, SectorStatements.TAX)) {
+                        SectorStatements.Row r = inc.row(id);
+                        if (r != null && r.shown() && Double.isFinite(r.now()) && r.now() > 0) expected += r.now();
+                    }
+                    double soldBack = 0;
+                    for (ham.citybuildersim.Sankey.Link l : model.links()) if (l.from().equals(SectorStatements.BOOKS_REVENUE) && l.to().startsWith("sold-back:")) soldBack += l.amount();
+                    double into = -soldBack;
+                    for (ham.citybuildersim.Sankey.Link l : model.links()) if (l.to().equals(SectorStatements.BOOKS_REVENUE) && l.kind() != ham.citybuildersim.Sankey.Kind.CLOSING) into += l.amount();
+                    if (foots && model.node(SectorStatements.BOOKS_REVENUE) != null && !near(into, expected, expected)) nodes += " " + s.key() + " revenue " + into + " for the rows " + expected;
+                    for (String id : List.of(SectorStatements.SALES_TAX, SectorStatements.INPUTS, SectorStatements.PAYROLL, SectorStatements.ELECTRICITY, SectorStatements.WATER,
+                            SectorStatements.MAINTENANCE, SectorStatements.PROPERTY_TAX, SectorStatements.INTEREST, SectorStatements.BORROWING_COSTS, SectorStatements.TAX)) {
+                        ham.citybuildersim.Sankey.Node n = model.node(SectorStatements.BOOKS_COST + id);
+                        SectorStatements.Row r = inc.row(id);
+                        if (foots && n != null && r != null && r.now() < 0 && !near(model.value(n.key()), -r.now(), r.now())) nodes += " " + s.key() + " " + id + " " + model.value(n.key()) + " for " + r.now();
+                    }
+                    double profit = inc.now(SectorStatements.PROFIT);
+                    String key = profit >= 0 ? SectorStatements.BOOKS_PROFIT : SectorStatements.BOOKS_LOSS;
+                    if (foots && model.node(key) != null && !near(model.value(key), Math.abs(profit), profit)) nodes += " " + s.key() + " profit " + model.value(key) + " for " + profit;
+                    // ...every band's door opens the Statement view at its statement.
+                    java.util.Set<String> seen = new java.util.LinkedHashSet<>();
+                    if (k != null) for (ham.citybuildersim.Sankey.Node n : k.nodes()) if (n.door() != null) seen.add(n.door());
+                    for (String door : seen) {
+                        bands++;
+                        boolean cash = door.startsWith(SectorStatements.DOOR_CASH);
+                        b.door(door);
+                        if (!b.statementOn() || !(cash ? "Cash & debt" : "Income").equals(b.booksLanded())) doors += " " + s.key() + " " + door + " " + b.statementOn() + " " + b.booksLanded();
+                        b.sector(s.key(), "The books", false);
+                    }
+                }
+                // ...the two cards say the model's figures.
+                String owns = String.valueOf(b.at("sector.books.owns")), cash = String.valueOf(b.at("sector.books.cash"));
+                double roe = SectorStatements.returnOnEquity(now, then), dte = SectorStatements.debtToEquity(now);
+                SectorStatements.Table flows = SectorStatements.cashFlow(now, then);
+                double days = SectorStatements.daysOfCash(now);
+                String[] wants = { Double.isFinite(roe) ? BooksBench.pctWords(roe) : "—", Double.isFinite(dte) ? String.format("%.2f", dte) : "—" };
+                for (String w : wants) if (!owns.contains(w)) cards += " " + s.key() + " owns lacks " + w;
+                if (!owns.contains(BooksBench.money(now.totalAssets()))) cards += " " + s.key() + " owns lacks " + BooksBench.money(now.totalAssets());
+                for (String w : new String[] { BooksBench.money(flows.now(SectorStatements.FREE_CASH)), BooksBench.money(SectorStatements.paidToOwners(now)),
+                        Double.isFinite(days) ? String.format("%,.0f days", days) : "—", BooksBench.money(now.cash()) }) {
+                    if (!cash.contains(w)) cards += " " + s.key() + " cash lacks " + w;
+                }
+                if (wide) b.panel();
+            }
+        }
+        check("fixture: businesses with a plant and a month on their books, bands with a door, and businesses whose flow foots to the revenue line (" + pages + " pages, " + bands + " doors, " + footed + " footing)", pages > 0 && bands > 0 && footed > 0);
+        check(city + ": the Picture's Sankey is the model's, its revenue, costs and profit nodes the statement's rows", nodes.isEmpty(), nodes);
+        check(city + ": every band's door opens the Statement view and lands on its statement", doors.isEmpty(), doors);
+        check(city + ": the sheet card and the cash card say the model's figures", cards.isEmpty(), cards);
+        check(city + ": the Picture has no words over others, none cut and none past a card, in the panel and wide", fits.isEmpty(), fits);
     }
 
     /* ============================== 6. it fits ============================== */
 
     static void itFits() throws Exception {
-        if (!runs(6)) return;
-        out.println("--- 6. in the panel nothing past its page or its card, nothing cut, nothing over another, folded and open ---");
+        if (!runs(9)) return;
+        out.println("--- 9. in the panel nothing past its page or its card, nothing cut, nothing over another, folded and open ---");
         for (String p : GOV_PAGES) {
             b.government(p);
             fits("Government's " + p);
@@ -1277,7 +1440,7 @@ public class BooksPanelCheck {
         for (Sector s : g.getSectors().all()) {
             String bad = "";
             int pages = 0, folds = 0;
-            for (String p : PAGES) {
+            for (String p : List.of("Operations", "The books", "Investors")) {
                 for (boolean statement : new boolean[] {false, true}) {
                     if (statement && "Operations".equals(p)) continue;
                     b.sector(s.key(), p, statement);
@@ -1318,8 +1481,8 @@ public class BooksPanelCheck {
     /* ============================== 7. wide ============================== */
 
     static void wide() throws Exception {
-        if (!runs(7)) return;
-        out.println("--- 7. wide: Investors with a piece to fit, and Cash & debt's gauge, have no words over others ---");
+        if (!runs(10)) return;
+        out.println("--- 10. wide: Investors with a piece to fit, and The books' Picture, have no words over others ---");
         int pills = 0, unfit = 0;
         String bad = "";
         for (Sector s : g.getSectors().all()) {
@@ -1342,9 +1505,9 @@ public class BooksPanelCheck {
                 if (drawn) pills++;
             }
             bad += over(s.key() + " Investors");
-            b.sector(s.key(), "Cash & debt", false);
+            b.sector(s.key(), "The books", false);
             b.wide();
-            bad += over(s.key() + " Cash & debt");
+            bad += over(s.key() + " The books");
         }
         check("fixture: pages with a piece to fit and its pill drawn (" + pills + " of " + unfit + " businesses with a piece unfitted)", pills >= 2, String.valueOf(pills));
         check("no words over others, none cut and none past a card, on either page of any business, wide", bad.isEmpty(), bad);
