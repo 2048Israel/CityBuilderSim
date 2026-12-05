@@ -25,7 +25,7 @@ import java.util.Map;
  * more would fail, the products it made and who took them, the power its
  * works made, drew and sold, and Forestry's forest: where it settles and the
  * line its planting starts at. The figures, their words and their colours,
- * for each of the nine industries.
+ * for each of the ten industries.
  *
  * WHY. The materials chains (batches I1 to I10) gave the city nine
  * industries - Iron Mining, Iron & Steel, Coal Mining, Quarrying, Cement &
@@ -36,7 +36,7 @@ import java.util.Map;
  * coke an oven hands its own furnace, not the old steel a yard buys, not why
  * a works stands idle or why no second one is built, not the power a pulp
  * mill sells, not where the forest settles. The refinery has had a picture
- * since 0.7.95 (RefineryView, O11); this is the same for the nine, its
+ * since 0.7.95 (RefineryView, O11); this is the same for the ten, its
  * figures held by a harness (IndustryViewCheck) rather than worked out in
  * the screen. Since 0.7.143 (batch I12) IndustryPicture lays them out and
  * ui/SectorScreen's OPERATIONS paints that, a roof per industry.
@@ -68,27 +68,42 @@ public final class IndustryView {
        THE FIGURES
        ===================================================================== */
 
-    /** The nine industries the view draws, in Sectors.KEYS' order. */
+    /** The ten industries the view draws, in Sectors.KEYS' order: the nine materials industries, and Gold Mining on the end (UX25). */
     public static final List<String> INDUSTRIES = List.of(Sectors.HEAVY_INDUSTRY, Sectors.MINING, Sectors.COAL_MINING,
             Sectors.QUARRYING, Sectors.CEMENT_CONCRETE, Sectors.COPPER_MINING, Sectors.COPPER_REFINING, Sectors.FORESTRY,
-            Sectors.WOOD_PRODUCTS);
+            Sectors.WOOD_PRODUCTS, Sectors.GOLD_MINING);
 
-    /** Whether a sector is one of the nine. */
+    /** Whether a sector is one of the ten. */
     public static boolean covers(Sector s) {
         return s != null && INDUSTRIES.contains(s.key());
     }
 
-    /** The roof an industry's works are drawn under (the spec's 2.13: furnace, mill, kiln, pit) - and ★ the crews' camp, Forestry's: a forest has no pit. */
-    public enum Roof { PIT, CAMP, FURNACE, KILN, MILL }
+    /**
+     * The roof a sector's works are drawn under (the spec's 2.13: furnace, mill, kiln, pit) - and ★ the crews' camp,
+     * Forestry's: a forest has no pit. UX25 gave every other sector one as well (SectorView): a shop's awning, a
+     * kitchen's hood, an office's parapet, a building site's crane, a depot's shed.
+     */
+    public enum Roof { PIT, CAMP, FURNACE, KILN, MILL, SHOP, KITCHEN, OFFICE, SITE, DEPOT }
 
-    /** An industry's roof: the four that dig a pit's, Forestry's camp, the smelters' furnace, the kilns', the mills'. */
+    /**
+     * A sector's roof, every sector of Sectors.KEYS (UX25): the mines, Oil and Gold Mining dig a pit's; Forestry and
+     * Agriculture have the crews' camp; the smelters have a furnace; the kilns a kiln; the mills, the plants and
+     * Wood Products a mill; Retail and Luxury Retail a shop; Restaurants a kitchen; Real Estate and Business Services an
+     * office; Construction a site; Freight a depot.
+     */
     public static Roof roofOf(Sector s) {
         if (s == null) return null;
         return switch (s.key()) {
-            case Sectors.FORESTRY -> Roof.CAMP;
+            case Sectors.FORESTRY, Sectors.AGRICULTURE -> Roof.CAMP;
             case Sectors.HEAVY_INDUSTRY, Sectors.COPPER_REFINING -> Roof.FURNACE;
             case Sectors.CEMENT_CONCRETE -> Roof.KILN;
-            case Sectors.WOOD_PRODUCTS -> Roof.MILL;
+            case Sectors.WOOD_PRODUCTS, Sectors.MANUFACTURING, Sectors.AUTOMOTIVE, Sectors.FOOD_PROCESSING, Sectors.INDUSTRY,
+                    Sectors.MATERIALS -> Roof.MILL;
+            case Sectors.RESTAURANTS -> Roof.KITCHEN;
+            case Sectors.RETAIL, Sectors.LUXURY_RETAIL -> Roof.SHOP;
+            case Sectors.REAL_ESTATE, Sectors.BUSINESS_SERVICES -> Roof.OFFICE;
+            case Sectors.CONSTRUCTION -> Roof.SITE;
+            case Sectors.FREIGHT -> Roof.DEPOT;
             default -> Roof.PIT;
         };
     }
@@ -106,7 +121,9 @@ public final class IndustryView {
         /** Carried into another of its goods: the limestone no buyer took, into Quarrying's aggregate (Quarrying, THE CARRY). */
         CARRIED,
         /** Landed from the world, or shipped to it. */
-        WORLD
+        WORLD,
+        /** Taken out of its own store this month: a feed the month's recipe used past what it bought (SectorView, UX25). */
+        STORE
     }
 
     /**
@@ -391,7 +408,7 @@ public final class IndustryView {
         }
     }
 
-    /** The month of `sector` in `game` (pure); null for a sector that is not one of the nine. */
+    /** The month of `sector` in `game` (pure); null for a sector that is not one of the ten. */
     public static View of(Game game, Sector sector) {
         if (game == null || !covers(sector)) return null;
         BuildingManager b = game.getBuildingManager();
@@ -500,7 +517,7 @@ public final class IndustryView {
                 Collections.unmodifiableList(units), Collections.unmodifiableList(products), power, lorries);
     }
 
-    /** All nine, in INDUSTRIES' order (pure). */
+    /** All ten, in INDUSTRIES' order (pure). */
     public static List<View> all(Game game) {
         List<View> out = new ArrayList<>();
         if (game == null || game.getSectors() == null) return out;
@@ -632,6 +649,8 @@ public final class IndustryView {
     public static final String OLD_METAL = "#9a8f7e";
     /** A part from or to the world: imported, drawn hatched (the spec's 2.13), or shipped. */
     public static final String WORLD = RefineryView.HOT;
+    /** A part taken out of the sector's own store: the warehouse's frame (RefineryView.FRAME, the tank's and the warehouse block's), not hatched. */
+    public static final String STORE = RefineryView.FRAME;
 
     /** A good's colour: each chain's in its own family - iron's rust and greys, coal's blacks, stone's sands, copper's coppers and the acid's yellow, wood's browns and the paper's white; the oil products the refinery's. */
     public static String colour(Good g) {
@@ -663,6 +682,7 @@ public final class IndustryView {
             case PULP -> "#e8dcc0";
             case PAPER -> "#f5f1e6";
             case WOOD_PELLETS -> "#9c7a4a";
+            case GOLD -> "#d9af37";
             default -> RefineryView.colour(g);
         };
     }
@@ -676,6 +696,7 @@ public final class IndustryView {
             case OLD_METAL -> OLD_METAL;
             case CARRIED -> colour(Good.AGGREGATE);
             case WORLD -> WORLD;
+            case STORE -> STORE;
         };
     }
 
@@ -718,9 +739,10 @@ public final class IndustryView {
         return String.format("%,.0f %s", units, unitOf(g));
     }
 
-    /** A good's unit, short: "t", "m³", "L". */
+    /** A good's unit, short: "t", "m³", "L", gold's "oz". */
     public static String unitOf(Good g) {
         if (Double.isFinite(g.litresPerTonne())) return "L";
+        if ("troy ounce".equals(g.unit())) return "oz";
         return "cubic metre".equals(g.unit()) ? "m³" : "t";
     }
 
@@ -768,6 +790,7 @@ public final class IndustryView {
             case OLD_METAL -> "the city's old metal";
             case CARRIED -> "carried into aggregate";
             case WORLD -> product ? "shipped" : "imported";
+            case STORE -> "its own store";
             case HOME -> partyWords(p.party(), game);
         };
     }
