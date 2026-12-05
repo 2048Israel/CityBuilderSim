@@ -30,6 +30,22 @@ Section 5 separately causes labour-only, annual-inflation-only, opposing signals
 and the reviewer's exact 6.25%/6%/3% case. Section 6 keeps the independent counterexample: annual inflation on target and fixed
 zero labour gap teach nothing through 600 months of either upward or downward core miss. No old economic assertion is removed.
 
+Reality, checked with the read-only helper and primary sources: the [Fed's monetary-policy principles](https://www.federalreserve.gov/monetarypolicy/principles-for-the-conduct-of-monetary-policy.htm)
+call for a real policy response to persistent inflation deviations; that is a **policy-rate** principle, not automatic reclassification
+as neutral. [Brainard (2018), Estimating the Neutral Rate](https://www.federalreserve.gov/newsevents/speech/brainard20180912a.htm)
+describes inference from observed rates, inflation, unemployment and GDP, with uncertainty and different short/long-run objects.
+[FRBSF Economic Letter 2025-10](https://www.frbsf.org/research-and-insights/publications/economic-letter/2025/04/underlying-trends-in-us-neutral-interest-rate/)
+explains how an extended real-rate gap can contribute to missing the inflation goal. The reverse implication is not generally valid:
+supply shocks, expectations and policy lags can also move inflation. Twelve-month overlap establishes a measurement horizon,
+not proof of a persistent cause. The game's stationary, interior, shock-free toy permits the inference algebraically; a played city
+need not satisfy those assumptions. No cited source prescribes this exact OR/veto algorithm, either band or the learning gain.
+
+The reviewer's historical comparison is corrected: [HLW (2017), Table 3, p. S66](https://bpb-us-e1.wpmucdn.com/sites.harvard.edu/dist/1/541/files/2023/11/Holston_Laubach_Williams_2017.pdf#page=8)
+reports 1990 **real** r* at 3.5% US / 3.2% Canada. The [BoC's 2025 assessment, Tables 1-2](https://www.bankofcanada.ca/2025/06/staff-analytical-note-2025-16/)
+is 2.25-3.25% **nominal**, built from several structural/market models. Neutral is latent and defined after cyclical shocks dissipate,
+with inflation on target and output at potential. Neither tight labour alone nor one high realized real rate establishes equilibrium r*.
+The helper's source report is bus `20261205-165817-221-CBAC1-fixture-42b9`; no JVM, edits or saves were used for that review.
+
 Validation, branch mutations and the seed-0 probe on merged main **0.9.284 / 102e9d5de** are pending. If any of the eight original
 assertions still fails, the starter explicitly requires its figures and a stop; do not tune the fixture to get a pass.
 

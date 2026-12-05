@@ -7,8 +7,8 @@ longer a gain or loss the month it buys: at main's m64 a premium of $1.357488k w
 premium or discount earned off over the paper's life by the interest method, to the first call on a callable line. A sale or a
 call books its gain against what it carried, and at maturity it carries par. Its sheet shows the unamortised premium beside face,
 and its income statement the month's amortisation. The rate rule's neutral real rate is now the city's own estimate (ASH2-N).
-While the rule holds the dial, the estimate learns from its core miss only when unemployment corroborates it past the labour
-gap's band; a contradiction relaxes it toward its opening prior, and zero/in-band evidence holds it. It freezes at the dial's
-stops and stays between 0% and 4% real.
+While the rule holds the dial, labour or year-over-year inflation must corroborate its core miss past the signal's band, and
+neither may oppose it. Disagreement or two neutral signals hold the estimate; so do the dial's stops. It stays between 0% and
+4% real.
 The estimate and labour trend are saved; an old save carries its paper at face, opens a missing neutral at the old 1% real,
 and starts a missing trend on its first labour reading. Fixtures prove the accounting, learning, no windup and save behaviour.

@@ -19,8 +19,8 @@ import java.nio.file.StandardCopyOption;
  * down to 2.98%, so A1 passed at 2.91% and hid it. Main 0.9.255's baseline still has A1 at 2.68%. No central bank holds its
  * neutral fixed: the FOMC revises its longer-run rate at every Summary of Economic Projections and the New York Fed
  * re-estimates Holston, Laubach and Williams' r* each quarter. Now each month the rule holds the dial on inflation alone, its
- * neutral moves DebtManager.NEUTRAL_LEARNING of the miss it answered, after the dial is set; it holds still where the rule is
- * at a stop of the dial; it is bounded, real, between NEUTRAL_REAL_FLOOR and NEUTRAL_REAL_CEILING; and it is saved.
+ * neutral moves DebtManager.NEUTRAL_LEARNING of the miss it answered, after the dial is set, with corroborating labour or
+ * annual inflation evidence and neither signal opposing it; it holds still at a stop, is bounded real and is saved.
  *
  * WHAT THIS HAS TO PROVE, in the order of the sections; every fixture causes its condition and asserts against the model's own
  * constants:
@@ -47,14 +47,12 @@ import java.nio.file.StandardCopyOption;
  *      the same to the bit; a save from before ASH2-N (no key) opens at NEUTRAL_RATE, loaded cold and loaded into a game whose
  *      estimate stood elsewhere. Every month played holds the money audit. The labour gate's trend crosses to the bit too, and
  *      a save from before it reads its first month's unemployment as the trend.
- *   5. THE LABOUR GATE (REV-CBAC1 P2-2). Learning on the miss alone wound the played city's estimate onto its ceiling (AUTO2
- *      seed 0: 890 of 2,161 months there from m240); this proxy guard rejects contradictory labour evidence (it is not HLW's estimator). On bare managers:
- *      readLabour() sets the trend on its first reading and the gap against the trend as it stood; a miss the gap contradicts
- *      past LABOUR_GAP_BAND (a cost push with slack, a shortfall with a tight market) learns nothing, to the bit, and relaxes
- *      NEUTRAL_RELAX of the way to NEUTRAL_RATE; only a miss the gap corroborates past the band learns NEUTRAL_LEARNING of it;
- *      a zero or in-band reading holds; and no windup holds the ceiling: a cost push leaves it on its first month and closes on the prior as
- *      (1 - NEUTRAL_RELAX) to the n, and one agreeing month under target moves it at once. Each rule's assertion was shown red
- *      by a mutation of DebtManager (the batch's notes).
+ *   5. THE EVIDENCE GATE (REV-CBAC1d). The trend reads unemployment before updating; labour or the separate year-over-year
+ *      headline can corroborate the core miss past its band, and neither may oppose it. Fixtures isolate each leg, each veto,
+ *      neutral bands/edges, and the reviewer's exact unemployment 6.25% / trend 6% / inflation 3% disagreement. Disagreement
+ *      holds without prior relaxation, including at the ceiling; corroborated downward evidence leaves the ceiling at once.
+ *   6. INDEPENDENT COUNTEREXAMPLE. Annual headline on target and independently fixed zero labour gap cannot teach the neutral,
+ *      despite 600 months of an upward core miss, then 600 downward. Core alone is insufficient.
  *
  * Every city lives in GameFiles.scratch(); none touches a save slot 1-9 (the one save is slot 10 of a scratch folder).
  */
@@ -375,7 +373,7 @@ public class NeutralRateCheck {
         Run own = economy(Bank.OWN, TRUE_REAL), fixed = economy(Bank.FIXED, TRUE_REAL);
         out.printf("   combined evidence (own): %d corroborating, %d labour contradictions, %d unconfirmed; %d estimate moves%n",
                 own.corroborating, own.contradicting, own.unconfirmed, own.learning);
-        check("fixture: the independent labour state supplies corroboration and the estimate moves", own.corroborating > 0 && own.learning > 0);
+        check("fixture: the independent labour and annual-price signals supply corroboration and the estimate moves", own.corroborating > 0 && own.learning > 0);
         out.printf("   the economy's neutral %.2f%% real; the rule's fixed one %.2f%%%n", TRUE_REAL * 100, (DebtManager.NEUTRAL_RATE - TARGET) * 100);
         out.printf("   on its own estimate: the last decade's core %.4f%%, the estimate %.4f%% (real %.4f%%), the dial %.4f%%%n",
                 own.tailMean(own.core) * 100, own.tailMean(own.estimate) * 100, (own.tailMean(own.estimate) - TARGET) * 100, own.tailMean(own.dial) * 100);
