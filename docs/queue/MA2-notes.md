@@ -22,8 +22,8 @@ short look gave SHIP on 5b80cef22 (12-05 11:26), no P1 or P2: PrizeCheck
 were generated indexes only, resolved by regeneration. REV-MA2's
 SHIP on 5b80cef22 stands; the reviewed model code is unchanged. Fast and
 the eleven named checks have finished. MonetaryCheck's town-21 `(c)` is
-awaiting the orchestrator's classification of the reproduced floor/window
-edge; the approved whole-prefix probe is complete. The scoped price-level
+classified under RTS1 by the orchestrator after the reproduced floor/window
+probe. The scoped price-level
 diagnostic is now running to classify the played-twin onset.
 Do not request the 80 until those are settled. The 80 waits for the
 orchestrator's go after UX25's gate. Its comparison is now
@@ -221,6 +221,19 @@ Evidence root: `C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude
 the diagnostic overlays, commands/scripts and each PID/handle/memory/exit.
 MA2-trace is finished; MA2-plt1 now owns the single lane and its separate
 checkout, with memory 57% at dispatch. The 80 still waits for both findings.
+
+★ 10. **Keep the level effect and record the window failure under RTS1.**
+The orchestrator ruled at 18:40 (20261205-184007-436-orchestrator-dbb8):
+the basket is cheaper at both endpoints, the shrinking discount produces
+the contrary growth reading, and import invoices contribute essentially
+zero. The ship file now names the exact town-21 `(c)` label under RTS1,
+dated 12-05 with the paired figures, discounts, contribution terms and
+evidence. No assertion, bound, stance or model price rule is changed.
+**For RTS1: the window misses a level effect that arrives before month 49.**
+The orchestrator will copy that sentence into RTS1's row at its next records
+push. It also authorized the same treatment under PLT1 if the scoped
+diagnostic proves that class; if the cause is MA2's own, mend it. PriceLevel
+is now the only unresolved named-check result before `MA2 80?`.
 
 **Earlier handoff (12-04 07:55, after the laptop's restart).**
 - Main 0.9.274 (MED2) is merged (671cae5c2). MonetaryCheck,
