@@ -127,6 +127,21 @@ every month (0 FAIL), and each has LongPlaytest's one finding, CL7's industry
 distance at m2400 (48.36 km against 43.36 on main, 45.83 against 42.10 here).
 Kept in `target/dk1/trace-main/`, `trace-branch/`; `target/dk1/tracecmp.py`.
 
+**The 80: PASS** (12-05, on the orchestrator's go, after HF1 yielded the box).
+`tools/ensemble/ensemble.sh DK1` on the gate box, commit f9dc3060b (DK1 on
+58fc408b7, 0.9.280 with GCL1), 8 at once, 80 of 80 runs in 28.3 min, scored
+here against `docs/ensemble/0.9.276.md` (the newest; every merge since
+0.9.276 has a byte-identical trace). Hard criteria 10/10: M1 0 months and F1
+0/16 in all five policies. 22/25 criteria (one VACUOUS, ZERO_HOT H2; one
+RETIRED, ZERO_HOT H1). The three information FAILs, AUTO2 A2 (18 months against the
+baseline's 19) and A3 (deflation spell 0 against 1) and SHOCK K2 (3.08%
+against 3.05%), fail in the baseline alike; the one changed verdict is HIGH R2,
+FAIL to PASS (unemployment over the twin .62 points against .40). The people
+are level, nothing to read as a lag: AUTO2's final population median 5,244,328
+against 5,207,562 (1.007x), T1 16/16 at m758 as the baseline, ZERO_SLACK
+1.04x, SHOCK .99x, ZERO_HOT and HIGH equal. Its `baseline.md` is
+`docs/ensemble/DK1.md`, the version as `{next}`.
+
 **The pick and DenominationCheck, on the laptop** (the box was gating MSB1,
 LQ2 and UX14; `./batch-check.sh --pick DenominationCheck` on the final model,
 before the merges of MSB1 and UX14, neither of which touches the model):
