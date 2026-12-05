@@ -53,6 +53,8 @@ import java.nio.file.StandardCopyOption;
  *      holds without prior relaxation, including at the ceiling; corroborated downward evidence leaves the ceiling at once.
  *   6. INDEPENDENT COUNTEREXAMPLE. Annual headline on target and independently fixed zero labour gap cannot teach the neutral,
  *      despite 600 months of an upward core miss, then 600 downward. Core alone is insufficient.
+ *   7. STOCK TRAP: separately, both the 180e gate and this one remain in the zero-bound trap with the added endogenous labour stock.
+ *      This preserves a policy-tools finding without changing the original floor experiment.
  *
  * Every city lives in GameFiles.scratch(); none touches a save slot 1-9 (the one save is slot 10 of a scratch folder).
  */
@@ -139,7 +141,13 @@ public class NeutralRateCheck {
         }
     }
 
-    enum Bank { OWN, FIXED, LEARNS_AT_THE_FLOOR }
+    enum Bank { OWN, FIXED, LEARNS_AT_THE_FLOOR, LEGACY_LABOUR }
+
+    /** Historical 180e6e1dc labour band, solely for the matched-stock diagnostic replay: half a percentage point. */
+    static final double LEGACY_LABOUR_BAND = .005;
+
+    /** Historical 180e6e1dc prior relaxation, solely for that replay: one 120th of the distance each contradicting month. */
+    static final double LEGACY_RELAX = 1.0 / 120;
 
     /**
      * The bare economy, run on a bare manager's rule: each month the rule's month on this month's core sets the dial, and next
@@ -148,6 +156,11 @@ public class NeutralRateCheck {
      * it still at a stop, the move it would have made there (the proof can fail).
      */
     static Run economy(Bank bank, double trueReal, double fallenReal, int fallAt, int fallMonths) {
+        return economy(bank, trueReal, fallenReal, fallAt, fallMonths, false);
+    }
+
+    /** The original experiment has no labour stock; the separate trap finding explicitly adds the same stock to both gates. */
+    static Run economy(Bank bank, double trueReal, double fallenReal, int fallAt, int fallMonths, boolean stock) {
         DebtManager dm = new DebtManager();
         dm.setInflationTarget(TARGET);
         dm.setPolicyRate(DebtManager.NEUTRAL_RATE);
@@ -156,7 +169,7 @@ public class NeutralRateCheck {
         double core = TARGET, unemployment = NATURAL;
         for (int m = 0; m < MONTHS; m++) {
             if (bank == Bank.FIXED) dm.setNeutralEstimate(DebtManager.NEUTRAL_RATE);
-            dm.readLabour(unemployment);   // lagged real-rate evidence; the native trend runs uninterrupted
+            if (stock) dm.readLabour(unemployment);   // original experiments never read labour; only the separate stock finding does
             double before = dm.getNeutralEstimate(), rule = dm.ruleRate(core);
             boolean stop = !(rule > DebtManager.MIN_POLICY_RATE && rule < DebtManager.MAX_POLICY_RATE);
             double miss = DebtManager.answeredMiss(core, TARGET, STANDARD);
@@ -166,6 +179,14 @@ public class NeutralRateCheck {
             else if (DebtManager.labourContradicts(miss, dm.getLabourGap())) r.contradicting++;
             else r.unconfirmed++;
             double dial = dm.ruleMonth(core, 0);
+            if (bank == Bank.LEGACY_LABOUR) {
+                // Verbatim decision law at 180e6e1dc, observed in the archived old-manager trace; the dial used the pre-month estimate.
+                boolean contradicts = miss > 0 && dm.getLabourGap() < -LEGACY_LABOUR_BAND
+                        || miss < 0 && dm.getLabourGap() > LEGACY_LABOUR_BAND;
+                double next = stop ? before : contradicts ? before + LEGACY_RELAX * (DebtManager.NEUTRAL_RATE - before)
+                        : DebtManager.boundNeutral(before + DebtManager.NEUTRAL_LEARNING * miss);
+                dm.setNeutralEstimate(next);
+            }
             if (bank == Bank.FIXED) dm.setNeutralEstimate(DebtManager.NEUTRAL_RATE);
             if (stop && !bits(dm.getNeutralEstimate(), before)) r.frozenMoved++;
             if (stop && corroborates && bank == Bank.LEARNS_AT_THE_FLOOR) {
@@ -182,7 +203,7 @@ public class NeutralRateCheck {
             double real = m >= fallAt && m < fallAt + fallMonths ? fallenReal : trueReal;
             double realGap = real - (dial - core);
             core += KAPPA * realGap;   // the original accelerationist curve, unchanged
-            unemployment = Math.max(0, Math.min(1, unemployment - LABOUR_RESPONSE * realGap + LABOUR_RETURN * (NATURAL - unemployment)));
+            if (stock) unemployment = Math.max(0, Math.min(1, unemployment - LABOUR_RESPONSE * realGap + LABOUR_RETURN * (NATURAL - unemployment)));
         }
         return r;
     }
@@ -226,7 +247,7 @@ public class NeutralRateCheck {
         theSave();
         theLabourGate();
         theIndependentCounterexample();
-        thePersistentOverride();
+        theStockTrap();
 
         out.printf("%n%d assertions, run in %.1f s%n", asserted, (System.nanoTime() - started) / 1e9);
         out.println(fails == 0 ? "\nAll NeutralRateCheck assertions passed." : "\n" + fails + " FAILED");
@@ -374,7 +395,7 @@ public class NeutralRateCheck {
         Run own = economy(Bank.OWN, TRUE_REAL), fixed = economy(Bank.FIXED, TRUE_REAL);
         out.printf("   combined evidence (own): %d corroborating, %d labour contradictions, %d unconfirmed; %d estimate moves%n",
                 own.corroborating, own.contradicting, own.unconfirmed, own.learning);
-        check("fixture: the independent labour and annual-price signals supply corroboration and the estimate moves", own.corroborating > 0 && own.learning > 0);
+        check("fixture: the original one-price economy supplies annual corroboration and the estimate moves", own.corroborating > 0 && own.learning > 0);
         out.printf("   the economy's neutral %.2f%% real; the rule's fixed one %.2f%%%n", TRUE_REAL * 100, (DebtManager.NEUTRAL_RATE - TARGET) * 100);
         out.printf("   on its own estimate: the last decade's core %.4f%%, the estimate %.4f%% (real %.4f%%), the dial %.4f%%%n",
                 own.tailMean(own.core) * 100, own.tailMean(own.estimate) * 100, (own.tailMean(own.estimate) - TARGET) * 100, own.tailMean(own.dial) * 100);
@@ -469,8 +490,6 @@ public class NeutralRateCheck {
         check("fixture: the town's rule holds the dial and its estimate has moved off NEUTRAL_RATE",
                 dm.ruleHoldsTheDial() && !bits(dm.getNeutralEstimate(), DebtManager.NEUTRAL_RATE),
                 String.format("month %d, the estimate %.8f", town.getMonth(), dm.getNeutralEstimate()));
-        // Distinctive controlled persistence state tests serialization; the native learning premise above remains unchanged.
-        dm.setNeutralInflationRun(-7);
         double saved = dm.getNeutralEstimate(), savedTrend = dm.getUnemploymentTrend();
         quietly(() -> town.saveGame(SLOT, "the rule's own neutral"));
 
@@ -479,14 +498,12 @@ public class NeutralRateCheck {
         check("saved and loaded fresh, the estimate is the saved one to the bit", bits(twin.getDebtManager().getNeutralEstimate(), saved));
         check("...and so is the labour gate's trend, a number once the town has played", Double.isFinite(savedTrend)
                 && bits(twin.getDebtManager().getUnemploymentTrend(), savedTrend), String.format("%.12g against %.12g", twin.getDebtManager().getUnemploymentTrend(), savedTrend));
-        check("the signed inflation-persistence state crosses to the bit", twin.getDebtManager().getNeutralInflationRun() == -7);
         play(town);
         play(twin);
         DebtManager td = twin.getDebtManager();
         check("...and the month after, the two cities' estimates, trends, dials and shadows are the same to the bit",
                 bits(td.getNeutralEstimate(), dm.getNeutralEstimate()) && bits(td.getUnemploymentTrend(), dm.getUnemploymentTrend())
-                        && bits(td.getPolicyRate(), dm.getPolicyRate()) && bits(td.getRuleShadow(), dm.getRuleShadow())
-                        && td.getNeutralInflationRun() == dm.getNeutralInflationRun(),
+                        && bits(td.getPolicyRate(), dm.getPolicyRate()) && bits(td.getRuleShadow(), dm.getRuleShadow()),
                 String.format("estimate %.12f against %.12f", td.getNeutralEstimate(), dm.getNeutralEstimate()));
 
         GameFiles old = GameFiles.scratch("neutralratecheck-before");
@@ -498,19 +515,6 @@ public class NeutralRateCheck {
         JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
         check("fixture: the save carries the estimate", json.has("policyNeutral") && bits(json.get("policyNeutral").getAsDouble(), saved));
         check("fixture: ...and the labour gate's trend", json.has("policyUnemploymentTrend") && bits(json.get("policyUnemploymentTrend").getAsDouble(), savedTrend));
-        check("fixture: the save carries nonzero inflation persistence", json.has("policyNeutralInflationRun")
-                && json.get("policyNeutralInflationRun").getAsInt() == -7);
-        json.remove("policyNeutralInflationRun");
-        Files.writeString(file, json.toString());
-        Game beforePersistence = new Game(old);
-        quietly(() -> beforePersistence.loadGameSave(SLOT));
-        check("an old save without the inflation spell starts at zero and keeps neutral and trend", beforePersistence.getLoadFailure() == null
-                && beforePersistence.getDebtManager().getNeutralInflationRun() == 0
-                && bits(beforePersistence.getDebtManager().getNeutralEstimate(), saved)
-                && bits(beforePersistence.getDebtManager().getUnemploymentTrend(), savedTrend));
-        beforePersistence.getDebtManager().setNeutralInflationRun(DebtManager.NEUTRAL_OVERRIDE_MONTHS);
-        quietly(() -> beforePersistence.loadGameSave(SLOT));
-        check("...and the missing spell clears a warm game's previous persistence", beforePersistence.getDebtManager().getNeutralInflationRun() == 0);
         json.remove("policyUnemploymentTrend");
         Files.writeString(file, json.toString());
         Game beforeGate = new Game(old);
@@ -652,54 +656,27 @@ public class NeutralRateCheck {
         }
         check("...and a downward core miss alone teaches nothing either", bits(d.getNeutralEstimate(), high));
     }
-    static void thePersistentOverride() {
-        out.println("\n--- 7. a large annual miss for a full year overrides lagged labour, preserving the reviewer's case ---");
-        double high = TARGET + .03, largeUp = TARGET + DebtManager.NEUTRAL_OVERRIDE_GAP + .01,
-                largeDown = TARGET - DebtManager.NEUTRAL_OVERRIDE_GAP - .01;
-        DebtManager up = gated(high, SLACK), down = gated(high, TIGHT);
-        for (int month = 1; month < DebtManager.NEUTRAL_OVERRIDE_MONTHS; month++) {
-            up.ruleMonth(OVER, 0, largeUp);
-            down.ruleMonth(UNDER, 0, largeDown);
-        }
-        check("eleven large opposing annual readings still hold, in both directions", bits(up.getNeutralEstimate(), high)
-                && bits(down.getNeutralEstimate(), high) && up.getNeutralInflationRun() == DebtManager.NEUTRAL_OVERRIDE_MONTHS - 1
-                && down.getNeutralInflationRun() == 1 - DebtManager.NEUTRAL_OVERRIDE_MONTHS);
-        double expectedUp = high + DebtManager.NEUTRAL_LEARNING * DebtManager.answeredMiss(OVER, TARGET, STANDARD),
-                expectedDown = high + DebtManager.NEUTRAL_LEARNING * DebtManager.answeredMiss(UNDER, TARGET, STANDARD);
-        check("reading the twelfth-month revision is pure and already predicts the override", bits(up.revisedNeutral(OVER, largeUp), expectedUp)
-                && bits(up.revisedNeutral(OVER, largeUp), expectedUp) && up.getNeutralInflationRun() == DebtManager.NEUTRAL_OVERRIDE_MONTHS - 1);
-        up.ruleMonth(OVER, 0, largeUp);
-        down.ruleMonth(UNDER, 0, largeDown);
-        check("on the full year large upward inflation overrides opposing labour", bits(up.getNeutralEstimate(), expectedUp));
-        check("...and large downward inflation overrides opposing labour symmetrically", bits(down.getNeutralEstimate(), expectedDown));
-        DebtManager reviewer = gated(DebtManager.NEUTRAL_RATE, .0625);
-        for (int month = 0; month < 2 * DebtManager.NEUTRAL_OVERRIDE_MONTHS; month++) reviewer.ruleMonth(.03, 0, .03);
-        check("the reviewer's one-point annual miss never qualifies for the large override, even after two years",
-                bits(reviewer.getNeutralEstimate(), DebtManager.NEUTRAL_RATE) && reviewer.getNeutralInflationRun() == 0);
-        DebtManager edge = gated(high, SLACK);
-        for (int month = 0; month < 2 * DebtManager.NEUTRAL_OVERRIDE_MONTHS; month++)
-            edge.ruleMonth(OVER, 0, TARGET + DebtManager.NEUTRAL_OVERRIDE_GAP);
-        check("the exact large-band edge is neutral for persistence, even after two years", edge.getNeutralInflationRun() == 0
-                && bits(edge.getNeutralEstimate(), high));
-        up.ruleMonth(OVER, 0, OVER);
-        check("one reading inside the large band breaks the spell and restores the labour veto", up.getNeutralInflationRun() == 0
-                && bits(up.getNeutralEstimate(), expectedUp));
-        up.setNeutralInflationRun(DebtManager.NEUTRAL_OVERRIDE_MONTHS);
-        up.ruleMonth(UNDER, 0, largeDown);
-        check("a direction reversal starts a new downward year", up.getNeutralInflationRun() == -1);
-        up.setNeutralInflationRun(DebtManager.NEUTRAL_OVERRIDE_MONTHS);
-        up.ruleMonth(OVER, .01, largeUp);
-        check("a currency mix breaks consecutiveness", up.getNeutralInflationRun() == 0);
-        up.setNeutralInflationRun(DebtManager.NEUTRAL_OVERRIDE_MONTHS);
-        up.followDial();
-        check("a non-rule month breaks consecutiveness", up.getNeutralInflationRun() == 0);
-        up.setNeutralInflationRun(DebtManager.NEUTRAL_OVERRIDE_MONTHS);
-        up.setInflationTarget(TARGET + .005);
-        check("a changed target requires a new year of evidence", up.getNeutralInflationRun() == 0);
-        down.setNeutralInflationRun(-DebtManager.NEUTRAL_OVERRIDE_MONTHS);
-        double held = down.getNeutralEstimate();
-        down.ruleMonth(-1, 0, largeDown);
-        check("even the persistent override preserves the original freeze at the policy stop", bits(down.getNeutralEstimate(), held));
+    static void theStockTrap() {
+        out.println("\n--- 7. separate finding: an endogenous labour stock puts both old and new gates into a zero-bound trap ---");
+        Run old = economy(Bank.LEGACY_LABOUR, TRUE_REAL, FALLEN_REAL, FALL_AT, FALL_MONTHS, true);
+        Run own = economy(Bank.OWN, TRUE_REAL, FALLEN_REAL, FALL_AT, FALL_MONTHS, true);
+        Run learns = economy(Bank.LEARNS_AT_THE_FLOOR, TRUE_REAL, FALLEN_REAL, FALL_AT, FALL_MONTHS, true);
+        check("matched-stock replay of 180e6e1dc stays at the floor: 547 months", old.floorMonths == 547,
+                old.floorMonths + " floor months");
+        check("...and the corroborating 53af gate stays there too: 546 months", own.floorMonths == 546,
+                own.floorMonths + " floor months");
+        check("both remain at the raw stop in the last month, with inflation still falling below the zero-dial recovery boundary",
+                old.atStop[MONTHS - 1] && own.atStop[MONTHS - 1] && old.core[MONTHS - 1] < -TRUE_REAL
+                        && own.core[MONTHS - 1] < -TRUE_REAL && old.core[MONTHS - 1] < old.core[MONTHS - 2]
+                        && own.core[MONTHS - 1] < own.core[MONTHS - 2]);
+        check("the current gate still freezes at every stop", own.frozenMoved == 0);
+        check("even the counterfactual that learns at stops has the identical core and dial path",
+                java.util.Arrays.equals(own.core, learns.core) && java.util.Arrays.equals(own.dial, learns.dial)
+                        && learns.floorMonths == own.floorMonths);
+        check("...despite taking its estimate to the lower bound", bits(learns.estimate[MONTHS - 1],
+                TARGET + DebtManager.NEUTRAL_REAL_FLOOR) && own.estimate[MONTHS - 1] > learns.estimate[MONTHS - 1]);
+        out.printf("   zero-bound trap: old %d floor months, current %d, learning at stops %d; this is a policy-tools finding%n",
+                old.floorMonths, own.floorMonths, learns.floorMonths);
     }
 
 }

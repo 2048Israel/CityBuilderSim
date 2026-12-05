@@ -116,7 +116,6 @@ public class DebtManager {
     public boolean isAutopilot()              { return autopilot; }
     public void setAutopilot(boolean on) {
         if (on != autopilot) {
-            neutralInflationRun = 0;
             decided(DecisionLog.CENTRAL_BANK, on ? "Central bank rate handed to the rule"
                                                  : "Central bank rate taken back by hand");
         }
@@ -217,7 +216,6 @@ public class DebtManager {
      * and a band's mix after a currency aim adds today's term to a shadow that carries none of the old one.
      */
     public void followDial(double term) {
-        neutralInflationRun = 0;
         ruleShadow = baseRate - term;
     }
 
@@ -250,10 +248,7 @@ public class DebtManager {
     public double ruleMonth(double inflation, double extra, double yearInflation) {
         ruleShadow = nextShadow(inflation);
         setPolicyRate(onTheGrid(ruleShadow + extra));
-        if (extra == 0) {
-            neutralEstimate = revisedNeutral(inflation, yearInflation);
-            neutralInflationRun = nextNeutralInflationRun(yearInflation);
-        } else neutralInflationRun = 0;   // a mix's month is not the rule's alone
+        if (extra == 0) neutralEstimate = revisedNeutral(inflation, yearInflation);   // a mix's month is not the rule's alone
         return baseRate;
     }
 
@@ -465,11 +460,7 @@ public class DebtManager {
        second, persistent-price signal, against the player's target. Either
        signal past its band can corroborate the core miss; neither may
        oppose it. Disagreement holds the estimate, as does no signal from
-       either series. A large annual miss sustained for NEUTRAL_OVERRIDE_MONTHS
-       rule months overrides opposing labour: a lagged employment stock can
-       otherwise veto the price evidence through a whole cycle. The opening
-       prior still supplies no pull; stops still freeze the estimate. This is
-       a two-signal heuristic, not HLW identification:
+       either series. This is a two-signal heuristic, not HLW identification:
        a lasting supply shock can affect both, and tight labour alone does
        not establish an equilibrium rate. No pull toward the opening prior
        remains. Bands and learning speed are design estimates.
@@ -493,31 +484,6 @@ public class DebtManager {
 
     /** The persistent inflation signal begins past 0.05 percentage points of year-over-year headline minus target, half a tenth-point reporting step; its edge is neutral (est.). */
     public static final double NEUTRAL_INFLATION_BAND = .0005;
-
-    /** A year-over-year miss must exceed one percentage point to override opposing labour after a full year, retaining material deviations while the reviewer's exact one-point miss stays at the neutral edge (est.). */
-    public static final double NEUTRAL_OVERRIDE_GAP = .01;
-
-    /** The large annual miss must persist in one direction through twelve consecutive rule months before it overrides labour (est.). */
-    public static final int NEUTRAL_OVERRIDE_MONTHS = 12;
-
-    /** Signed consecutive rule months of a large annual inflation miss, capped at the required year; saved, zero before this gate. */
-    private int neutralInflationRun;
-
-    public int getNeutralInflationRun() { return neutralInflationRun; }
-
-    /** Restores the gate's persistence, bounded to one year; missing old-save state opens at zero. */
-    public void setNeutralInflationRun(int months) {
-        neutralInflationRun = Math.max(-NEUTRAL_OVERRIDE_MONTHS, Math.min(NEUTRAL_OVERRIDE_MONTHS, months));
-    }
-
-    /** This month's persistence reading, without advancing the clock; a reversal or a month inside the large band breaks the spell. */
-    private int nextNeutralInflationRun(double yearInflation) {
-        if (yearInflation > inflationTarget + NEUTRAL_OVERRIDE_GAP)
-            return Math.min(NEUTRAL_OVERRIDE_MONTHS, Math.max(0, neutralInflationRun) + 1);
-        if (yearInflation < inflationTarget - NEUTRAL_OVERRIDE_GAP)
-            return Math.max(-NEUTRAL_OVERRIDE_MONTHS, Math.min(0, neutralInflationRun) - 1);
-        return 0;
-    }
 
     /** The labour gate's unemployment trend proxy: not a number until the first month's reading sets it. */
     private double unemploymentTrend = Double.NaN;
@@ -592,15 +558,12 @@ public class DebtManager {
         return revisedNeutral(inflation, inflation);
     }
 
-    /** Either signal corroborates and neither opposes, except a full year of large inflation misses overrides lagging labour; both neutral holds. Pure. */
+    /** Whether either signal corroborates the miss and neither opposes it; zero/in-band evidence from both holds. Pure. */
     public boolean neutralEvidence(double miss, double yearInflation) {
         boolean priceUp = yearInflation > inflationTarget + NEUTRAL_INFLATION_BAND,
                 priceDown = yearInflation < inflationTarget - NEUTRAL_INFLATION_BAND;
-        int run = nextNeutralInflationRun(yearInflation);
-        if (miss > 0) return (labourGap > LABOUR_GAP_BAND || priceUp) && !priceDown
-                && (labourGap >= -LABOUR_GAP_BAND || run == NEUTRAL_OVERRIDE_MONTHS);
-        if (miss < 0) return (labourGap < -LABOUR_GAP_BAND || priceDown) && !priceUp
-                && (labourGap <= LABOUR_GAP_BAND || run == -NEUTRAL_OVERRIDE_MONTHS);
+        if (miss > 0) return (labourGap > LABOUR_GAP_BAND || priceUp) && !(labourGap < -LABOUR_GAP_BAND || priceDown);
+        if (miss < 0) return (labourGap < -LABOUR_GAP_BAND || priceDown) && !(labourGap > LABOUR_GAP_BAND || priceUp);
         return false;
     }
 
@@ -645,7 +608,6 @@ public class DebtManager {
         if (Double.isNaN(target)) return;
         double was = inflationTarget;
         inflationTarget = Math.max(MIN_INFLATION_TARGET, Math.min(MAX_INFLATION_TARGET, target));
-        if (was != inflationTarget) neutralInflationRun = 0;
         if (DecisionLog.moved(was, inflationTarget)) {
             decided(DecisionLog.CENTRAL_BANK, "Inflation target to " + DecisionLog.pct(inflationTarget));
         }

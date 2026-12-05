@@ -5,6 +5,27 @@ section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
 Finishing builder: Codex (GPT-6.1-Sol), bus CBAC1cx, taking over 9351a2d7e on 2026-12-05.
 
+## Final scope decision: original experiments, separate stock finding (12-05, 19:15)
+
+The starter's go at 19:04 (bus `20261205-190411-779-orchestrator-a3e9`) resolves the scope: the labour stock was my addition,
+so removing it from the original bare/floor experiments weakens nothing. Restore those exact inputs and keep their assertions,
+horizons and tolerances. Keep the matched-stock path as a separate section, asserting the finding rather than applying the
+original no-stock recovery law to it. The stock path's zero-bound trap is a policy-tools question outside this batch.
+
+DebtManager, DataSave, Game and RateRuleCheck are back to the **53afbb719 gate**: labour or existing annual inflation can
+corroborate, neither may oppose; disagreement HOLD, including the reviewer's exact case. The twelve-month override, its signed
+counter, save key and replay state are removed. There is no new save field beyond the already-tested neutral and labour trend.
+The original one-price experiment never reads labour; its annual price supplies the evidence. Section 7 separately runs the
+fixed endogenous stock against both 180e6e1dc's decision law and the current gate: **547 / 546** floor months. The historical
+replay changes only the estimate after the same month's dial, using the exact archived old band/relaxation. Its trace already
+matches the compiled vintage; the harness pins both counts and the persistent trap, and verifies even learning at stops
+leaves the current stock core/dial path identical. This preserves the finding instead of hiding it.
+
+All eight original assertions and the disagreement/reviewer checks remain. The new stock section asserts the zero-bound trap,
+not recovery: once core is below the unstable zero-dial threshold, no change to the neutral can make the nominal rate negative.
+The prior overrides and failed trials below are historical, superseded by this explicit scope decision. Rerun NeutralRateCheck,
+RateRuleCheck and full SaveFileCheck, branch mutations, seed-0 probe and fast checks before sending mends for delta review.
+
 ## Sustained-deviation threshold: observed m84 reset; second variant remains red (12-05, 18:56)
 
 The delegated 5a1b23ebb trace matches every row of both compiled candidate runs to the bit, including the actual private

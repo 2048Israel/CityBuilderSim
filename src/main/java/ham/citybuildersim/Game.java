@@ -19143,7 +19143,6 @@ public class Game {
         dataSave.setPolicyAutopilot(debtManager.isAutopilot());   // the rule's hand on the dial (from R1d to OP1 a 1900 city's rule could be saved still waiting for its bank)
         dataSave.setPolicyRuleShadow(debtManager.heldRuleShadow());   // ...and where the rule has the rate, its shadow (ASH2; none while it does not hold the dial)
         dataSave.setPolicyNeutral(debtManager.getNeutralEstimate());   // ...and the rule's neutral, the city's estimate (ASH2-N)
-        dataSave.setPolicyNeutralInflationRun(debtManager.getNeutralInflationRun());
         dataSave.setPolicyUnemploymentTrend(debtManager.getUnemploymentTrend());   // ...and the natural unemployment its labour gate reads (REV-CBAC1 P2-2)
         // ...and what the autopilot aims at and the spread the dial stands at under a peg (XR2).
         dataSave.setPolicyAim(debtManager.getAim().name());
@@ -23299,7 +23298,6 @@ public class Game {
             // ...and how strictly (0.7.52): an older save has no key and reads
             // Standard - the rule it was played under.
             debtManager.setStrictness(loaded.getPolicyStrictness());
-            debtManager.setNeutralInflationRun(loaded.getPolicyNeutralInflationRun() != null ? loaded.getPolicyNeutralInflationRun() : 0);
             // ...and the anchor (0.7.42), after the index and the target it
             // reads. An older save has no key and is seeded: credibility at
             // Expectations.KSEED, the year's inflation smoothed, and the level
