@@ -1,4 +1,4 @@
-# CapitalFlows.java - 911 lines · 58 methods · 20 constants · model
+# CapitalFlows.java - 923 lines · 58 methods · 20 constants · model
 
 `ham/citybuildersim/CapitalFlows.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -46,11 +46,11 @@
 | 341 | WHAT THE MONEY WOULD DO AT A DIFFERENT PRICE. |
 | 388 | · · is anybody panicking |
 | 447 | · · what it is worth |
-| 464 | · · and it moves |
-| 521 | · reading |
-| 523 | · * |
-| 660 | THE RISK-OFF UNWINDS THEM (XR4, 2026-10-31; spec-exchange-rates 3.8) |
-| 753 | · carrying |
+| 476 | · · and it moves |
+| 533 | · reading |
+| 535 | · * |
+| 672 | THE RISK-OFF UNWINDS THEM (XR4, 2026-10-31; spec-exchange-rates 3.8) |
+| 765 | · carrying |
 
 ## Constants
 
@@ -70,12 +70,12 @@
 | 323 | `CapitalFlows.CARRY_MAX_SHARE` | `.90` | ...and never quite all of it, because a bank at its limit lends to nobody. |
 | 326 | `CapitalFlows.CARRY_BORROW_SPEED` | `.06` | How fast the book fills, and empties. |
 | 327 | `CapitalFlows.CARRY_REPAY_SPEED` | `.20` |  |
-| 685 | `CapitalFlows.RISK_OFF_HOT_UNWIND` | `.05` | The share of the hot money's stock that runs home in a month of a risk-off of size one, scaled by the risk-off's level as it fades: a size-one risk-off takes about a fifth of the stock over the year after it, a size-1... |
-| 688 | `CapitalFlows.RISK_OFF_CARRY_UNWIND` | `.50` | The share of the carry book repaid in a month of a risk-off of size one, scaled by the level (est.: the yen carry of July 2024, at a risk-off smaller than one, was mostly gone in six weeks). |
-| 695 | `CapitalFlows.RISK_OFF_FELT` | `.05` | The risk-off level under which money no longer runs home, nor is a month of one counted (getRiskOffMonths()) or logged (est.: WorldMoneys.riskOff() fades by half in three months and never reaches 0, so a size-one risk... |
-| 756 | `CapitalFlows.PEAK_STOCK_SLOT` | `24` | Saved slot of the most that was ever here (FB3, FW6-C). |
-| 758 | `CapitalFlows.PEAK_SPREAD_SLOT` | `25` | Saved slot of the widest the gap ever got (FB3, FW6-C). |
-| 760 | `CapitalFlows.SAVE_SLOTS` | `PEAK_SPREAD_SLOT + 1` | Exact length of toSaveArray(), through the peaks. |
+| 697 | `CapitalFlows.RISK_OFF_HOT_UNWIND` | `.05` | The share of the hot money's stock that runs home in a month of a risk-off of size one, scaled by the risk-off's level as it fades: a size-one risk-off takes about a fifth of the stock over the year after it, a size-1... |
+| 700 | `CapitalFlows.RISK_OFF_CARRY_UNWIND` | `.50` | The share of the carry book repaid in a month of a risk-off of size one, scaled by the level (est.: the yen carry of July 2024, at a risk-off smaller than one, was mostly gone in six weeks). |
+| 707 | `CapitalFlows.RISK_OFF_FELT` | `.05` | The risk-off level under which money no longer runs home, nor is a month of one counted (getRiskOffMonths()) or logged (est.: WorldMoneys.riskOff() fades by half in three months and never reaches 0, so a size-one risk... |
+| 768 | `CapitalFlows.PEAK_STOCK_SLOT` | `24` | Saved slot of the most that was ever here (FB3, FW6-C). |
+| 770 | `CapitalFlows.PEAK_SPREAD_SLOT` | `25` | Saved slot of the widest the gap ever got (FB3, FW6-C). |
+| 772 | `CapitalFlows.SAVE_SLOTS` | `PEAK_SPREAD_SLOT + 1` | Exact length of toSaveArray(), through the peaks. |
 
 ## Fields (state)
 
@@ -102,20 +102,20 @@
 | 335 | `private double peakCarryStock, peakCarrySpread` |  |
 | 336 | `private double peakStock, peakSpread` |  |
 | 337 | `private int stopsSuffered` |  |
-| 646 | `private double doubt` | The month's break chance as the last reprice left it (ForeignAccounts.getDoubtShare()), the share of the stock that takes itself home on doubt this month. |
-| 648 | `private double doubtDeparted, doubtDepartedLifetime` | What left on doubt this month (inside getDeparted()) and since founding (XR2). |
-| 698 | `private double riskOff` | The month's risk-off level, as Game handed it. |
-| 700 | `private double riskOffDeparted, riskOffDepartedLifetime` | What ran home in a risk-off this month (inside getDeparted()) and since founding; the carry's repaid on it (inside getCarryRepaid()) and since founding; the months a risk-off unwound anything. |
-| 701 | `private double carryRiskRepaid, carryRiskRepaidLifetime` |  |
-| 702 | `private int riskOffMonths` |  |
-| 704 | `private boolean riskOffCounted` | Whether this month's unwinding has been counted in riskOffMonths already (the carry's month and the hot money's are both in it). |
-| 747 | `private int lastMonth` | Told the month, so isStopped() can be asked outside takeMonth(). |
+| 658 | `private double doubt` | The month's break chance as the last reprice left it (ForeignAccounts.getDoubtShare()), the share of the stock that takes itself home on doubt this month. |
+| 660 | `private double doubtDeparted, doubtDepartedLifetime` | What left on doubt this month (inside getDeparted()) and since founding (XR2). |
+| 710 | `private double riskOff` | The month's risk-off level, as Game handed it. |
+| 712 | `private double riskOffDeparted, riskOffDepartedLifetime` | What ran home in a risk-off this month (inside getDeparted()) and since founding; the carry's repaid on it (inside getCarryRepaid()) and since founding; the months a risk-off unwound anything. |
+| 713 | `private double carryRiskRepaid, carryRiskRepaidLifetime` |  |
+| 714 | `private int riskOffMonths` |  |
+| 716 | `private boolean riskOffCounted` | Whether this month's unwinding has been counted in riskOffMonths already (the carry's month and the hot money's are both in it). |
+| 759 | `private int lastMonth` | Told the month, so isStopped() can be asked outside takeMonth(). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 33 | 879 | **type** `public class CapitalFlows` | Hot money: what comes in chasing a spread, and what happens when it leaves. |
+| 33 | 891 | **type** `public class CapitalFlows` | Hot money: what comes in chasing a spread, and what happens when it leaves. |
 
 ### HOW MUCH WANTS TO COME (lines 35-135)
 
@@ -144,74 +144,74 @@
 
 ### the month (lines 339-340)
 
-### WHAT THE MONEY WOULD DO AT A DIFFERENT PRICE. (lines 341-520)
+### WHAT THE MONEY WOULD DO AT A DIFFERENT PRICE. (lines 341-532)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 361 | 6 | `public double stockAt(double depositRate, double cityRate, double worldRate, double countryPremium, double monthlyGdp)` |  |
-| 380 | 140 | `public void takeMonth(double depositRate, double cityRate, double worldRate, double countryPremium, double monthlyGdp, double r...` |  |
+| 380 | 152 | `public void takeMonth(double depositRate, double cityRate, double worldRate, double countryPremium, double monthlyGdp, double r...` |  |
 
-### reading (lines 521-522)
+### reading (lines 533-534)
 
-### * (lines 523-659)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 542 | 64 | `public double carryTakeMonth(double lendingRate, double worldRate, double countryPremium, double headroom)` |  |
-| 608 | 5 | `public double carryInterestOn(double lendingRate)` | What the book earns the bank this month, at the rate they borrowed at. |
-| 614 | 1 | `public double getCarryStock()` |  |
-| 615 | 1 | `public double getCarryTarget()` |  |
-| 616 | 1 | `public double getCarrySpread()` |  |
-| 617 | 1 | `public double getCarryBorrowed()` |  |
-| 618 | 1 | `public double getCarryRepaid()` |  |
-| 619 | 1 | `public double getLifetimeCarryBorrowed()` |  |
-| 620 | 1 | `public double getLifetimeCarryRepaid()` |  |
-| 621 | 1 | `public double getLifetimeCarryInterest()` |  |
-| 622 | 1 | `public double getPeakCarryStock()` |  |
-| 623 | 1 | `public double getPeakCarrySpread()` |  |
-| 626 | 6 | `public double carryTargetAt(double lendingRate, double worldRate, double countryPremium, double headroom)` | What the trade would want at a given spread, for a screen or a forecast. |
-| 634 | 1 | `public double getStock()` | Foreign money currently funding the city, in local money. |
-| 637 | 1 | `public double getTarget()` | What would be here if it had all arrived. |
-| 640 | 1 | `public double getSpread()` | The excess return that is pulling it, net of what the risk costs. |
-| 642 | 1 | `public double getArrived()` |  |
-| 643 | 1 | `public double getDeparted()` |  |
-| 651 | 3 | `public void setDoubt(double share)` | Told the month's doubt before takeMonth(): a share of the stock, 0 to 1. |
-| 656 | 1 | `public double getDoubtDeparted()` | What left on doubt this month, inside getDeparted(). |
-| 658 | 1 | `public double getDoubtDepartedLifetime()` | ...and since founding. |
-
-### THE RISK-OFF UNWINDS THEM (XR4, 2026-10-31; spec-exchange-rates 3.8) (lines 660-752)
+### * (lines 535-671)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 707 | 4 | `public void setRiskOff(double level)` | Told the month's risk-off level (WorldMoneys.riskOff()) before the carry's month and the hot money's; a negative or non-finite level reads 0. |
-| 712 | 5 | `private void countTheRiskOffMonth()` |  |
-| 719 | 1 | `public double getRiskOffDeparted()` | What ran home in a risk-off this month, inside getDeparted(). |
-| 721 | 1 | `public double getRiskOffDepartedLifetime()` | ...and since founding. |
-| 723 | 1 | `public double getCarryRiskRepaid()` | What of the carry was repaid in a risk-off this month, inside getCarryRepaid(). |
-| 725 | 1 | `public double getCarryRiskRepaidLifetime()` | ...and since founding. |
-| 727 | 1 | `public int getRiskOffMonths()` | The months, since founding, in which a risk-off of at least RISK_OFF_FELT unwound any of the hot money or the carry (a month that unwound both counts once; setRiskOff() starts each month). |
-| 730 | 1 | `public double netFlow()` | The month's flow, positive when money is coming in. |
-| 733 | 1 | `public double getDepositShare()` | Share of the pull that is the bank's deposit rate rather than the city's paper. |
-| 735 | 1 | `public boolean isStopped()` |  |
-| 736 | 1 | `public String getStopReason()` |  |
-| 737 | 1 | `public int getStopsSuffered()` |  |
-| 740 | 1 | `public double getPeakStock()` | The most that was ever here, and the widest the gap ever got. |
-| 741 | 1 | `public double getPeakSpread()` |  |
-| 743 | 1 | `public double getLifetimeArrived()` |  |
-| 744 | 1 | `public double getLifetimeDeparted()` |  |
-| 748 | 1 | `public void setMonth(int month)` |  |
-| 751 | 1 | `public int stopMonthsLeft()` | Months of the stop still to run, or 0. |
+| 554 | 64 | `public double carryTakeMonth(double lendingRate, double worldRate, double countryPremium, double headroom)` |  |
+| 620 | 5 | `public double carryInterestOn(double lendingRate)` | What the book earns the bank this month, at the rate they borrowed at. |
+| 626 | 1 | `public double getCarryStock()` |  |
+| 627 | 1 | `public double getCarryTarget()` |  |
+| 628 | 1 | `public double getCarrySpread()` |  |
+| 629 | 1 | `public double getCarryBorrowed()` |  |
+| 630 | 1 | `public double getCarryRepaid()` |  |
+| 631 | 1 | `public double getLifetimeCarryBorrowed()` |  |
+| 632 | 1 | `public double getLifetimeCarryRepaid()` |  |
+| 633 | 1 | `public double getLifetimeCarryInterest()` |  |
+| 634 | 1 | `public double getPeakCarryStock()` |  |
+| 635 | 1 | `public double getPeakCarrySpread()` |  |
+| 638 | 6 | `public double carryTargetAt(double lendingRate, double worldRate, double countryPremium, double headroom)` | What the trade would want at a given spread, for a screen or a forecast. |
+| 646 | 1 | `public double getStock()` | Foreign money currently funding the city, in local money. |
+| 649 | 1 | `public double getTarget()` | What would be here if it had all arrived. |
+| 652 | 1 | `public double getSpread()` | The excess return that is pulling it, net of what the risk costs. |
+| 654 | 1 | `public double getArrived()` |  |
+| 655 | 1 | `public double getDeparted()` |  |
+| 663 | 3 | `public void setDoubt(double share)` | Told the month's doubt before takeMonth(): a share of the stock, 0 to 1. |
+| 668 | 1 | `public double getDoubtDeparted()` | What left on doubt this month, inside getDeparted(). |
+| 670 | 1 | `public double getDoubtDepartedLifetime()` | ...and since founding. |
 
-### carrying (lines 753-911)
+### THE RISK-OFF UNWINDS THEM (XR4, 2026-10-31; spec-exchange-rates 3.8) (lines 672-764)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 762 | 19 | `public double[] toSaveArray()` |  |
-| 782 | 42 | `public void restore(double[] saved)` |  |
-| 829 | 3 | `public void setStockForTest(double stock)` | A harness's stock, set by the field's name (HZ1): SaveFileCheck held it at half its target through raw slots of toSaveArray(), which a reordering of that array would have moved to another field without a word. |
-| 837 | 6 | `public void placeArrivalForTest(double amount)` | ...and a month's arrival placed, by name (HZ1): the stock, the arrivals since founding and the month's, each grown by it, as takeMonth() leaves them when that much came in. |
-| 845 | 5 | `public void startStopForTest(String reason)` | A harness's stop, by name (FB3, FW6-C): starts a break as takeMonth() does when a new one begins, with the reason given, for PANIC_MONTHS from the month last told. |
-| 856 | 3 | `public void restoreStopReason(String reason)` | The words the stop gave, put back on load (FW6, 2026-10-25): a String, so it cannot ride in the array above, and a city saved during a stop showed a blank reason on the Trade screen's card for the rest of it (PANIC_MO... |
-| 860 | 19 | `public void reset()` |  |
-| 881 | 29 | `public void redenominate(double scale)` | Hot money, in the new unit. |
+| 719 | 4 | `public void setRiskOff(double level)` | Told the month's risk-off level (WorldMoneys.riskOff()) before the carry's month and the hot money's; a negative or non-finite level reads 0. |
+| 724 | 5 | `private void countTheRiskOffMonth()` |  |
+| 731 | 1 | `public double getRiskOffDeparted()` | What ran home in a risk-off this month, inside getDeparted(). |
+| 733 | 1 | `public double getRiskOffDepartedLifetime()` | ...and since founding. |
+| 735 | 1 | `public double getCarryRiskRepaid()` | What of the carry was repaid in a risk-off this month, inside getCarryRepaid(). |
+| 737 | 1 | `public double getCarryRiskRepaidLifetime()` | ...and since founding. |
+| 739 | 1 | `public int getRiskOffMonths()` | The months, since founding, in which a risk-off of at least RISK_OFF_FELT unwound any of the hot money or the carry (a month that unwound both counts once; setRiskOff() starts each month). |
+| 742 | 1 | `public double netFlow()` | The month's flow, positive when money is coming in. |
+| 745 | 1 | `public double getDepositShare()` | Share of the pull that is the bank's deposit rate rather than the city's paper. |
+| 747 | 1 | `public boolean isStopped()` |  |
+| 748 | 1 | `public String getStopReason()` |  |
+| 749 | 1 | `public int getStopsSuffered()` |  |
+| 752 | 1 | `public double getPeakStock()` | The most that was ever here, and the widest the gap ever got. |
+| 753 | 1 | `public double getPeakSpread()` |  |
+| 755 | 1 | `public double getLifetimeArrived()` |  |
+| 756 | 1 | `public double getLifetimeDeparted()` |  |
+| 760 | 1 | `public void setMonth(int month)` |  |
+| 763 | 1 | `public int stopMonthsLeft()` | Months of the stop still to run, or 0. |
+
+### carrying (lines 765-923)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 774 | 19 | `public double[] toSaveArray()` |  |
+| 794 | 42 | `public void restore(double[] saved)` |  |
+| 841 | 3 | `public void setStockForTest(double stock)` | A harness's stock, set by the field's name (HZ1): SaveFileCheck held it at half its target through raw slots of toSaveArray(), which a reordering of that array would have moved to another field without a word. |
+| 849 | 6 | `public void placeArrivalForTest(double amount)` | ...and a month's arrival placed, by name (HZ1): the stock, the arrivals since founding and the month's, each grown by it, as takeMonth() leaves them when that much came in. |
+| 857 | 5 | `public void startStopForTest(String reason)` | A harness's stop, by name (FB3, FW6-C): starts a break as takeMonth() does when a new one begins, with the reason given, for PANIC_MONTHS from the month last told. |
+| 868 | 3 | `public void restoreStopReason(String reason)` | The words the stop gave, put back on load (FW6, 2026-10-25): a String, so it cannot ride in the array above, and a city saved during a stop showed a blank reason on the Trade screen's card for the rest of it (PANIC_MO... |
+| 872 | 19 | `public void reset()` |  |
+| 893 | 29 | `public void redenominate(double scale)` | Hot money, in the new unit. |
 
