@@ -1738,7 +1738,17 @@ public class PolicyPagesCheck {
     /** Who pays in the panel docks beside it; the × and Wide. */
     static void whoPaysDocked(String city) throws Exception {
         for (double[] w : WINDOWS) {
+            int namesRead = 0;
             b.frame.size(w[0], w[1]);
+            for (String tax : List.of("Profit", "Sales", "Wage", "Property")) {
+                b.open("Taxes", tax);
+                List<PolicyBench.PayerNameRoom> names = b.payerNameRooms();
+                namesRead += names.size();
+                List<PolicyBench.PayerNameRoom> broken = names.stream().filter(name -> name.room() + .01 < name.wordWidth()).toList();
+                check(city + " at " + (int) w[0] + ", Who pays " + tax + ": every visible payer and refund name keeps each word whole (" + names.size() + " read)",
+                        broken.isEmpty(), broken.toString());
+            }
+            check("fixture: " + city + " at " + (int) w[0] + " has visible payer names to judge (" + namesRead + " read)", namesRead > 0);
             b.open("Taxes", "Sales");
             List<String> f = b.faults();
             check(city + " at " + (int) w[0] + ", Who pays docked beside the panel: nothing of the page or the dock past its side, cut short or over other words",

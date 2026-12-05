@@ -441,6 +441,42 @@ public final class PolicyBench {
     /** One of Who pays' rows as the page draws it: its icon's path, its name, what it is taxed on, its figure, its chip, and whether its own rate is open under it. */
     public record RowView(String icon, String name, String base, String figure, String chip, boolean open) { }
 
+    /** A payer's allocated text room against its longest unbroken word, measured in its actual font. */
+    public record PayerNameRoom(String name, double room, double wordWidth) { }
+
+    /** Every payer name in the dock, including the refund rows: no word may be forced to break into fragments. */
+    public List<PayerNameRoom> payerNameRooms() throws Exception {
+        return FollowBench.fx(() -> {
+            List<javafx.scene.control.Label> names = new ArrayList<>();
+            PageDock dock = frame.ui.frame.dock;
+            if (!dock.showing()) return List.of();
+            FrameBench.walk(dock.box, n -> {
+                if (n instanceof javafx.scene.control.Label label && PagePictures.shown(label)
+                        && label.getProperties().get("policy.payer.name") instanceof String) names.add(label);
+            });
+            // The pre-mend layout has no semantic tag: its existing payer rows identify the same name label for the red control.
+            if (names.isEmpty()) FrameBench.walk(dock.box, n -> {
+                if (!(n instanceof HBox row) || row.getMinHeight() != 40 || !PagePictures.shown(row)) return;
+                javafx.scene.control.Label[] first = {null};
+                FrameBench.walk(row, child -> {
+                    if (first[0] == null && child instanceof javafx.scene.control.Label label && PagePictures.shown(label)) first[0] = label;
+                });
+                if (first[0] != null) names.add(first[0]);
+            });
+            List<PayerNameRoom> out = new ArrayList<>();
+            for (javafx.scene.control.Label label : names) {
+                double longest = 0;
+                for (String word : label.getText().split("\\s+")) {
+                    javafx.scene.text.Text text = new javafx.scene.text.Text(word);
+                    text.setFont(label.getFont());
+                    longest = Math.max(longest, text.getLayoutBounds().getWidth());
+                }
+                out.add(new PayerNameRoom(label.getText(), Math.max(0, label.getWidth() - label.getInsets().getLeft() - label.getInsets().getRight()), longest));
+            }
+            return out;
+        });
+    }
+
     /** The dial of this key on the page (null when it is not drawn). */
     public LeverView lever(String key) throws Exception {
         return FollowBench.fx(() -> {
@@ -494,6 +530,18 @@ public final class PolicyBench {
                     if (icon[0] == null && m instanceof javafx.scene.shape.SVGPath path) icon[0] = path.getContent();
                 });
                 if (said.size() < 4) return;
+                Labeled[] fields = new Labeled[3];
+                FrameBench.walk(row, child -> {
+                    if (!(child instanceof Labeled label)) return;
+                    if (label.getProperties().get("policy.payer.name") instanceof String) fields[0] = label;
+                    if (Boolean.TRUE.equals(label.getProperties().get("policy.payer.amount"))) fields[1] = label;
+                    if (Boolean.TRUE.equals(label.getProperties().get("policy.payer.rate"))) fields[2] = label;
+                });
+                if (fields[0] != null && fields[1] != null && fields[2] != null) {
+                    List<String> named = labelsOf(fields[0].getParent());
+                    out.add(new RowView(icon[0], fields[0].getText(), named.size() > 1 ? named.get(1) : "", fields[1].getText(), fields[2].getText(), said.contains("▾")));
+                    return;
+                }
                 boolean open = said.size() > 4 && "▾".equals(said.get(4));
                 out.add(new RowView(icon[0], said.get(0), said.get(1), said.get(2), said.get(3), open));
             });

@@ -2996,9 +2996,6 @@ final class PolicyScreen {
     /** The ground of a docked page's cards (PanelPieces.dockCard's look): a page's loose heads and lines stand inside it, not at the dock's edge over the map. */
     private static final String DOCK_GROUND = "-fx-padding: 12; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: " + Palette.EDGE + ";";
 
-    /** How wide a payer's name stands in Who pays' rows docked beside the panel (the panel's is 150): the row is the dock's width, and the bar gives way to the rate chip. */
-    static final double PAYER_NAME_DOCKED = 88;
-
     /** Whether a card of the dock is being drawn: the widgets a page lays for the panel's width are laid for the dock's. */
     private boolean docking;
 
@@ -3152,8 +3149,9 @@ final class PolicyScreen {
         // Kept (KP6): a payer is a scope of its own, keyed by its key, so a row that moves up or down the ranking takes its nodes with it.
         Kept.scope(open, () -> {
             boolean shown = p.lever() != null && openLines.contains(open);
-            list.getChildren().add(payerRow(p, scale, refund, shown, p.lever() == null ? null
-                    : () -> { if (!openLines.remove(open)) openLines.add(open); showPolicyMenu(); }));
+            list.getChildren().add(Kept.scope(docking ? "docked-row" : "wide-row", () ->
+                    payerRow(p, scale, refund, shown, p.lever() == null ? null
+                            : () -> { if (!openLines.remove(open)) openLines.add(open); showPolicyMenu(); })));
             if (shown) list.getChildren().add(offsetCard(p, which));
         });
     }
@@ -3167,14 +3165,19 @@ final class PolicyScreen {
         String tone = refund ? Palette.BAD : Palette.MONEY;
         HBox lead = Kept.row(8, iconSquare(p.svg(), tone, 24, 13));
         Label name = words(p.name(), Palette.SIZE_BODY, p.paid() == 0 ? Palette.TEXT_MUTED : Palette.TEXT_BODY);
+        name.getProperties().put("policy.payer.name", p.name());
+        name.setMinWidth(docking ? Region.USE_PREF_SIZE : 0);
         String under = p.base() + (Math.abs(p.offset()) > 1e-12 ? " · " + p.offsetWords().apply(p.offset()) : "");
         VBox named = Kept.column(0, name, words(under, Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         named.setMinWidth(0);
-        // Docked beside the panel (slice 18) the row is the dock's width, so the name's room is less and the bar may give way to the rate chip.
-        named.setPrefWidth(docking ? PAYER_NAME_DOCKED : 150);
-        named.setMaxWidth(docking ? PAYER_NAME_DOCKED : 170);
+        // The dock gives the name and rate a line of their own; the common-scale bar and amount stand below.
+        named.setPrefWidth(docking ? Region.USE_COMPUTED_SIZE : 150);
+        named.setMaxWidth(docking ? Double.MAX_VALUE : 170);
+        HBox.setHgrow(named, docking ? Priority.ALWAYS : Priority.NEVER);
         lead.getChildren().add(named);
         lead.setAlignment(Pos.CENTER_LEFT);
+        lead.setMinWidth(0);
+        HBox.setHgrow(lead, docking ? Priority.ALWAYS : Priority.NEVER);
 
         double size = Math.abs(p.paid());
         VBox bars = Kept.column(0, segmentBar(List.of(Segment.of(scale > 0 && size / scale >= MIN_BAR_SHARE ? size : 0, tone)), scale > 0 ? scale : 1,
@@ -3183,7 +3186,9 @@ final class PolicyScreen {
         bars.setMinWidth(docking ? 0 : 40);
         HBox.setHgrow(bars, Priority.ALWAYS);
 
-        VBox paid = Kept.column(0, figure(money(p.paid()), Palette.SIZE_LABEL + 1, refund ? Palette.BAD : Palette.TEXT_HEAD));
+        Label amount = figure(money(p.paid()), Palette.SIZE_LABEL + 1, refund ? Palette.BAD : Palette.TEXT_HEAD);
+        amount.getProperties().put("policy.payer.amount", true);
+        VBox paid = Kept.column(0, amount);
         paid.setAlignment(Pos.CENTER_RIGHT);
         paid.setMinWidth(Region.USE_PREF_SIZE);
 
@@ -3192,15 +3197,27 @@ final class PolicyScreen {
                 : chip(rateMoved ? p.rate().apply(p.rateNow()) + " → " + p.rate().apply(p.rateThen()) : p.rate().apply(p.rateNow()),
                         rateMoved ? Palette.ACCENT : Palette.TEXT_LABEL);
         rateChip.setMinWidth(Region.USE_PREF_SIZE);
+        rateChip.getProperties().put("policy.payer.rate", true);
 
-        HBox row = Kept.row(8, lead, bars, paid, rateChip);
+        HBox row = Kept.row(docking ? 0 : 8);
+        HBox head = docking ? Kept.scope("name-rate", () -> Kept.row(8, lead, rateChip)) : row;
+        if (!docking) Kept.set(row.getChildren(), List.of(lead, bars, paid, rateChip));
+        head.setAlignment(Pos.CENTER_LEFT);
         if (toggle != null) {
-            row.getChildren().add(Kept.scope("caret", () -> {
+            head.getChildren().add(Kept.scope("caret", () -> {
                 Label caret = Kept.label(shown ? "▾" : "▸");
                 caret.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.ACCENT));
                 caret.setMinWidth(Region.USE_PREF_SIZE);
                 return caret;
             }));
+        }
+        if (docking) {
+            HBox values = Kept.scope("bar-amount", () -> Kept.row(8, bars, paid));
+            values.setAlignment(Pos.CENTER_LEFT);
+            VBox lines = Kept.column(4, head, values);
+            lines.setMinWidth(0);
+            HBox.setHgrow(lines, Priority.ALWAYS);
+            row.getChildren().add(lines);
         }
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMinHeight(40);

@@ -156,6 +156,15 @@ box run is the red evidence (`%TEMP%/ux23cx-checks/target/named-kept`).
 
 ## The calls (★ a design choice)
 
+- ★ Who pays' dock keeps each payer's name and rate together on its first
+  line, the common-scale bar and amount on the next. The first true panel
+  pictures exposed names squeezed below the old 88 px preference into word
+  fragments (Construction, Industry, Agriculture). The dock and wide rows
+  have separate Kept scopes. PolicyBench reads the name, amount and rate by
+  semantic tags, retaining every figure assertion, and the new geometry
+  guard measures each name's longest word in its actual font at both window
+  widths, all four taxes and refunds. Its old-layout red and mended green
+  await machine admission; no renderer or fit assertion is removed.
 - ★ The picture walk starts Construction, Policy and Rankings in their panel
   forms and takes Policy's and Rankings' Wide forms separately. The first
   complete walk showed Construction's explicit Wide shot carrying into all
