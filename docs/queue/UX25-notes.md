@@ -438,3 +438,18 @@ Stale **0 firm findings**; `target/ux25-hf1-final-fast.txt`. Pick against main `
 review line **not needed - no money, saves or threading in the diff**. The orchestrator nevertheless
 requires REV-UX25d's short delta look at these restated harness lines; the provisional marker remains.
 No replacement dry run is started before that look and a new box slot.
+
+The clean final **KeptCheck on the box passes**, **7,893 assertion OK lines**, no FAIL markers, **ALL OK**,
+exit **0**, **503.9 s** (box returned in 520 s). Monocle starts and no display check skips. Section 47 on
+HF1's city weighs all **six pictured landlord kinds** once on **one forecast**, and Investors' **fourteen**
+once on **one**. The folded/opened list weighs **zero** and builds **zero forecasts**; statement gates use
+one forecast and Build's fourteen homes each weigh once on one forecast, including open controls.
+Full returned log: `target/ux25-hf1-kept-clean-harness.log`; wrapper:
+`target/ux25-hf1-kept-clean.txt`; timing: `target/ux25-hf1-kept-clean-times.tsv`. Maps regenerated and
+Stale **0 firm findings**. The partial/cancelled attempts above are not used as passing proof.
+
+Final fetch still has main **102e9d5de**. Both required named harnesses are now green on that merged source;
+the separate restored `--fast` is green too. `tools/known-reds.sh UX25 docs/queue/UX25-ship.md` exits **0**;
+all edited files remain LF. The production SectorView diff is clean from the previously reviewed code.
+Push these mends with the provisional marker for REV-UX25d's short look; the failed first dry run is not
+named in a gate-run ship comment and no replacement dry run has been started.
