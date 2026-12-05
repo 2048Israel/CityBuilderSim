@@ -1,7 +1,7 @@
 # UX26 — The chain's Picture
 
 Base: batch/UX25 at 1d26b8d20; main comparison 86e6984b5 (0.9.283).
-The explicit UX25 dependency exception applies: do not merge main until UX25 ships.
+Initial dependency exception: wait for UX25 before main. The later orchestrator main-move instruction is recorded below and was followed at the clean checkpoint.
 
 ## Findings and decisions
 
@@ -154,3 +154,15 @@ remain available.
   still arrive on its ship. Its API is unchanged; the additive Structure banner stays.
 - HF1 changes the simulation. The old main trace is historical evidence only;
   final equality will use a fresh before baseline on this model, on both sides.
+
+## Integration checkpoint, d695ae9b2
+
+The main merge is complete; this is still **building**, not mends or ready.
+UX25 is now running its full dry run on the box. Its reviewed SectorView changes
+are not shipped on main yet. The named mutation check compiled successfully (83 s)
+but reached no assertion: it waited at "the gate box has dry-run UX25". Canceled
+only its captured process tree, PID 27436 (children 37660 and 26216), then restored
+the getter byte-for-byte. No mutation is committed, and no mutation result is claimed.
+The helper prepares new baseline scripts only and starts no JVM during this wait.
+The remaining work listed above still applies, now using 102e9d5de/HF1 as the
+simulation baseline and incorporating UX25's mends once it ships.
