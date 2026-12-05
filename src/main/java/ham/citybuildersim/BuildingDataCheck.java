@@ -996,11 +996,36 @@ public class BuildingDataCheck {
 
         /* ---------- what each looks like ---------- */
         look(data);
+        sectorIcons();
 
         System.out.println(fails == 0
                 ? "\nbuildings.json matches the built-in definitions exactly."
                 : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /** Every sector its own icon on the Sectors list (UX21): a new sector without a line in Icons.ofSector falls to the generic one and is red here, and so is one that wears another sector's. */
+    static void sectorIcons() {
+        System.out.println("\n--- every sector its own icon (UX21) ---");
+        Sectors sectors = new Sectors(new BuildingManager(), new Markets());
+        Map<String, List<String>> byPath = new LinkedHashMap<>();
+        List<String> bare = new ArrayList<>();
+        for (String key : Sectors.KEYS) {
+            String icon = Icons.ofSector(sectors.byKey(key));
+            if (icon == null || icon.isBlank() || icon.equals(Icons.SECTOR)) bare.add(key);
+            byPath.computeIfAbsent(String.valueOf(icon), k -> new ArrayList<>()).add(key);
+        }
+        List<String> clashes = new ArrayList<>();
+        for (List<String> keys : byPath.values()) {
+            if (keys.size() < 2) continue;
+            for (int i = 0; i < keys.size(); i++) {
+                for (int j = i + 1; j < keys.size(); j++) clashes.add(keys.get(i) + " & " + keys.get(j));
+            }
+        }
+        if (!bare.isEmpty()) System.out.println("  on the generic Icons.SECTOR: " + bare);
+        if (!clashes.isEmpty()) System.out.println("  one path: " + clashes);
+        assertTrue("none of the " + Sectors.KEYS.length + " sectors wears the generic icon" + (bare.isEmpty() ? "" : ": " + bare), bare.isEmpty());
+        assertTrue("no two sectors wear one path" + (clashes.isEmpty() ? "" : ": " + clashes), clashes.isEmpty());
     }
 
     /* =====================================================================

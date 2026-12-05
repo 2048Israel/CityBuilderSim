@@ -71,9 +71,67 @@ final class ZoningScreen {
     private final PolicyScreen policy;
     private final UserInterface ui;
 
+    /**
+     * The screen these pages are drawn on (UX21 S7a): which page is open, how a door opens another, how the page is drawn again and which
+     * of its lines are unfolded. Policy's is today's calls, word for word; the Land office's (LandScreen) is the same four on its own tab.
+     * Only the way about is the host's: what is staged is the city's one proposal, in `policy`, whichever screen shows it.
+     */
+    interface Host {
+        /** The page open: THE_GROUND, THE_FOREST or a zone's. */
+        String page();
+
+        /** Opens a page, at its top, a proposal about another page dropped. */
+        void open(String page);
+
+        /** Draws the page open again. */
+        void redraw();
+
+        /** The lines unfolded on it. */
+        Set<String> openLines();
+    }
+
+    /** The screen's host: Policy's Zoning area, or the Land office's second tab. */
+    private final Host host;
+
+    /** Whether Policy is the host: a dial's move draws Policy's page by Policy's own proposal. */
+    private final boolean onPolicy;
+
+    /** Policy › Zoning's, as it has always been. */
     ZoningScreen(PolicyScreen policy, UserInterface ui) {
         this.policy = policy;
         this.ui = ui;
+        this.onPolicy = true;
+        this.host = new Host() {
+            @Override public String page() { return policy.policyPage; }
+            @Override public void open(String page) { policy.open(PolicyScreen.ZONING, page); }
+            @Override public void redraw() { policy.showPolicyMenu(); }
+            @Override public Set<String> openLines() { return policy.openLines; }
+        };
+    }
+
+    /** The same pages on another host: the Land office's Zoning tab (LandScreen). */
+    ZoningScreen(PolicyScreen policy, UserInterface ui, Host host) {
+        this.policy = policy;
+        this.ui = ui;
+        this.onPolicy = false;
+        this.host = host;
+    }
+
+    /**
+     * A dial's ladder, wired to the one proposal (PolicyScreen.ladderOf()). Under Policy that is its own, a move drawing Policy again; under another
+     * host a move stages the same and draws that host's page, not Policy's.
+     */
+    private Ladder ladderOf(Lever lever) {
+        Ladder ladder = policy.ladderOf(lever);
+        return onPolicy ? ladder : ladder.stages(v -> propose(lever, v));
+    }
+
+    /** PolicyScreen.propose() with the host's redraw: the move snapped and bounded, staged - or unstaged when it is back at what the city has. */
+    private void propose(Lever lever, double value) {
+        double v = PolicyScreen.bounded(snapped(value, lever.min(), lever.step()), lever);
+        if (moved(v, lever.current(), lever.step()) || policy.changesAtCurrent(lever)) policy.stage(lever.key(), v);
+        else policy.unstage(lever.key());
+        host.redraw();
     }
 
     /* =====================================================================
@@ -119,7 +177,7 @@ final class ZoningScreen {
     List<String> tabPages() {
         List<String> out = new ArrayList<>(List.of(PAGES));
         for (Zoning.Zone z : ui.game.getZoning().zones()) out.add(zonePage(z.sector()));
-        if (sectorOf(policy.policyPage) != null && !out.contains(policy.policyPage)) out.add(policy.policyPage);
+        if (sectorOf(host.page()) != null && !out.contains(host.page())) out.add(host.page());
         return out;
     }
 
@@ -138,24 +196,24 @@ final class ZoningScreen {
             String s = sectorOf(pages.get(i));
             names[i] = tabName(pages.get(i));
             icons[i] = s == null ? PAGE_ICONS[i] : Icons.ofSector(ui.game.getSectors().byKey(s));
-            if (pages.get(i).equals(policy.policyPage)) current = names[i];
+            if (pages.get(i).equals(host.page())) current = names[i];
         }
         return chipStrip(names, icons, current, Palette.SIZE_LABEL, name -> {
-            for (String p : pages) if (tabName(p).equals(name)) policy.open(PolicyScreen.ZONING, p);
+            for (String p : pages) if (tabName(p).equals(name)) host.open(p);
         });
     }
 
     /** The page open, drawn into `page`. */
     void page(VBox page) {
-        String sector = sectorOf(policy.policyPage);
+        String sector = sectorOf(host.page());
         if (sector != null) zonePage(page, sector);
-        else if (THE_FOREST.equals(policy.policyPage)) forestPage(page);
+        else if (THE_FOREST.equals(host.page())) forestPage(page);
         else groundPage(page);
     }
 
     /** The breadcrumb on a zone's page: "Policy › Zoning › Agriculture", "Zoning" a way back to the ground. */
     HBox head(HBox head) {
-        String sector = sectorOf(policy.policyPage);
+        String sector = sectorOf(host.page());
         if (sector == null || head.getChildren().isEmpty() || !(head.getChildren().get(0) instanceof HBox titled)) return head;
         if (titled.getChildren().size() < 3 || !(titled.getChildren().get(2) instanceof Label where)) return head;
         // Kept (KP6, KP2b): the way back is a label of its own, made with its hand in a scope of its own, and it takes the place of the plain one
@@ -166,7 +224,7 @@ final class ZoningScreen {
             w.setMinWidth(Region.USE_PREF_SIZE);
             return w;
         });
-        Kept.give(back.onMouseClickedProperty(), e -> policy.open(PolicyScreen.ZONING, THE_GROUND));
+        Kept.give(back.onMouseClickedProperty(), e -> host.open(THE_GROUND));
         titled.getChildren().set(2, back);
         titled.getChildren().addAll(3, Kept.scope("zone", () -> {
             Label sep = Kept.label("›");
@@ -216,14 +274,27 @@ final class ZoningScreen {
     /** The strip: the four as limit cells, each a door. */
     HBox vitals() {
         List<Cell> four = vitalCells();
-        Runnable ground = () -> policy.open(PolicyScreen.ZONING, THE_GROUND);
-        Runnable[] go = {ground, ground, ground, () -> policy.open(PolicyScreen.ZONING, THE_FOREST)};
+        Runnable ground = () -> host.open(THE_GROUND);
+        Runnable[] go = {ground, ground, ground, () -> host.open(THE_FOREST)};
         VBox[] cells = new VBox[four.size()];
         for (int i = 0; i < cells.length; i++) {
             Cell c = four.get(i);
             cells[i] = limitCell(c.label(), c.value(), c.note(), c.tone(), c.where(), go[i]);
         }
         return vitalsBar(cells);
+    }
+
+    /** The four as the panel draws them (PanelPieces.figures): the same words as the strip's cells, each a door as its cell is. */
+    List<PanelPieces.Figure> figures() {
+        List<Cell> four = vitalCells();
+        Runnable ground = () -> host.open(THE_GROUND);
+        Runnable[] go = {ground, ground, ground, () -> host.open(THE_FOREST)};
+        List<PanelPieces.Figure> out = new ArrayList<>();
+        for (int i = 0; i < four.size(); i++) {
+            Cell c = four.get(i);
+            out.add(PanelPieces.Figure.of(c.label(), c.value(), c.tone(), c.note()).to(c.where(), go[i]));
+        }
+        return out;
     }
 
     /* =====================================================================
@@ -297,10 +368,10 @@ final class ZoningScreen {
             if (p.kind() == ZoningView.Kind.HELD) d = d.leftOver();
             if (p.sector() != null) {
                 String sector = p.sector();
-                d = d.go(() -> policy.open(PolicyScreen.ZONING, zonePage(sector)));
+                d = d.go(() -> host.open(zonePage(sector)));
             }
             if (p.kind() == ZoningView.Kind.OPEN || p.kind() == ZoningView.Kind.WORKING || p.kind() == ZoningView.Kind.PROTECTED) {
-                d = d.go(() -> policy.open(PolicyScreen.ZONING, THE_FOREST));
+                d = d.go(() -> host.open(THE_FOREST));
             }
             drawn.add(d);
         }
@@ -329,52 +400,100 @@ final class ZoningScreen {
             + "share - at least the protected - is never built on; the rest is open: any business may build on it, which "
             + "clears it. With the law at none, the default, all of it is open.";
 
+    /**
+     * THE GROUND (UX21 S7a, study UX19 set B, mockup 14): the city's ground as one bar and a lane for what the zones hold; the zones as a strip
+     * of chips, each a door to its zone's page; "Zone ground for an industry" as a choice; the forest law's two dials and what they would do on
+     * the one card (the same dials as the forest law's page, staged by the same keys); the crew rule in a line; and a link to the farmland's
+     * relief, which stays with Policy › Taxes. Policy and the Land office both draw it.
+     */
     void groundPage(VBox page) {
-        Game g = ui.game;
-        LandManager land = g.getLandManager();
-        List<ZoningView.Part> parts = ZoningView.ground(g);
-
-        page.getChildren().add(sectionHead("THE CITY'S GROUND", GROUND_INFO,
-                PolicyScreen.quiet(LandManager.km2Words(land.getLinkedOwnedSqFt()) + " dry")));
-        // Kept (KP6): what comes and goes (the closer bar, the picker, the zones' list or its note) is a scope each, and a zone a row keyed by its sector.
-        page.getChildren().add(Kept.scope("bars", () -> {
-            VBox bars = PolicyScreen.card(groundBar(parts, 18));
-            if (g.getZoning().hasZones()) {
-                bars.getChildren().addAll(Kept.scope("closer", () -> List.<Node>of(
-                        PolicyScreen.muted("Closer: the zones, and the bare ground free for anyone"),
-                        groundBar(ZoningView.closer(g), 12))));
-            }
-            return bars;
-        }));
-
-        List<ZoningView.Row> rows = ZoningView.zones(g);
-        page.getChildren().add(sectionHead("THE ZONES", ZONES_INFO, Kept.scope("zone", () -> {
-            Pieces.ActionButton zone = actionButton(Icons.ZONING, Palette.MONEY, ACTION_INLINE,
-                    new Press(Look.GO, "Zone ground for an industry", null), () -> {
-                        if (!policy.openLines.remove(PICK)) policy.openLines.add(PICK);
-                        policy.showPolicyMenu();
-                    });
-            zone.setMinWidth(250);
-            zone.setMaxWidth(Region.USE_PREF_SIZE);
-            return zone;
-        })));
-        if (policy.openLines.contains(PICK)) page.getChildren().add(Kept.scope("picker", this::picker));
-        if (rows.isEmpty()) {
-            page.getChildren().add(Kept.scope("none", () -> PolicyScreen.muted("No zone yet: every square metre the city has not built on is free "
-                    + "for anyone, at the going price.")));
-        } else {
-            page.getChildren().add(Kept.scope("list", () -> {
-                VBox list = PolicyScreen.card();
-                list.setSpacing(2);
-                for (ZoningView.Row r : rows) list.getChildren().add(Kept.scope("zone:" + r.sector(), () -> zoneRow(r)));
-                return list;
-            }));
+        // Kept (KP6): what comes and goes (the zones' strip or its note, the picker, the law's note, the crew rule) is a scope each.
+        page.getChildren().add(Kept.scope("bars", this::groundCard));
+        page.getChildren().add(Kept.scope("zones", this::zonesCard));
+        page.getChildren().add(Kept.scope("zone", this::choiceCard));
+        if (host.openLines().contains(PICK)) page.getChildren().add(Kept.scope("picker", this::picker));
+        page.getChildren().add(Kept.scope("law", this::lawDialsCard));
+        if (!(ZoningView.forest(ui.game, ui.game.getZoning()).forestSqFt() > 0)) {
+            page.getChildren().add(Kept.scope("noForest", () -> PolicyScreen.muted("The city owns no forest: a law keeps nothing until it buys forest ground.")));
         }
+        crewRule(page);
+        page.getChildren().add(Kept.scope("farmland", this::farmlandLine));
+    }
 
-        page.getChildren().add(sectionHead("THE FOREST LAW", LAW_INFO,
-                doorPill("The forest law", Icons.TREES, Palette.ACCENT, () -> policy.open(PolicyScreen.ZONING, THE_FOREST))));
-        page.getChildren().add(Kept.scope("law", () -> lawCard(ZoningView.forest(g, g.getZoning()), g.getZoning(),
-                () -> policy.open(PolicyScreen.ZONING, THE_FOREST))));
+    /** THE CITY'S GROUND: the whole bar, and under it the lane of what the zones hold (the closer bar), or that no zone holds any. */
+    private VBox groundCard() {
+        Game g = ui.game;
+        VBox card = PolicyScreen.card(PolicyScreen.cardHead(Icons.ZONING, FREE_COLOUR, "THE CITY'S GROUND", GROUND_INFO,
+                PolicyScreen.quiet(LandManager.km2Words(g.getLandManager().getLinkedOwnedSqFt()) + " dry")),
+                PolicyScreen.muted("the ground: built on, held for a sector, free"), groundBar(ZoningView.ground(g), 18));
+        if (g.getZoning().hasZones()) {
+            card.getChildren().addAll(Kept.scope("closer", () -> List.<Node>of(
+                    PolicyScreen.muted("held for a sector, and the bare ground free for anyone, closer"), groundBar(ZoningView.closer(g), 12))));
+        } else {
+            card.getChildren().add(Kept.scope("noZone", () -> PolicyScreen.muted("held for a sector: no zone")));
+        }
+        return card;
+    }
+
+    /** THE ZONES: a chip a zone - its sector's icon, its name and its share of the dry ground - each a door to the zone's page; or that there is none. */
+    private VBox zonesCard() {
+        List<ZoningView.Row> rows = ZoningView.zones(ui.game);
+        VBox card = PolicyScreen.card(PolicyScreen.cardHead(Icons.ZONING, Palette.BUSINESS, "THE ZONES", ZONES_INFO,
+                PolicyScreen.quiet(rows.isEmpty() ? "none yet" : rows.size() + (rows.size() == 1 ? " zone" : " zones"))));
+        if (rows.isEmpty()) {
+            card.getChildren().add(Kept.scope("none", () -> PolicyScreen.muted("No zone yet: every square metre the city has not built on is free "
+                    + "for anyone, at the going price.")));
+            return card;
+        }
+        String[] names = new String[rows.size()], icons = new String[rows.size()];
+        List<String> shortOnes = new ArrayList<>();
+        for (int i = 0; i < names.length; i++) {
+            ZoningView.Row r = rows.get(i);
+            names[i] = nameOf(r.sector()) + " · " + pct2(r.share());
+            icons[i] = Icons.ofSector(ui.game.getSectors().byKey(r.sector()));
+            if (r.isShort()) shortOnes.add(nameOf(r.sector()));
+        }
+        card.getChildren().add(Kept.scope("strip", () -> chipStrip(names, icons, "", Palette.SIZE_LABEL, name -> {
+            for (int i = 0; i < names.length; i++) if (names[i].equals(name)) host.open(zonePage(rows.get(i).sector()));
+        })));
+        if (!shortOnes.isEmpty()) {
+            card.getChildren().add(Kept.scope("short", () -> PolicyScreen.words("Holding less than they want: " + String.join(", ", shortOnes)
+                    + ".", Palette.SIZE_LABEL + 1, Palette.WARN)));
+        }
+        return card;
+    }
+
+    /** "Zone ground for an industry" as a choice: what a zone does, and the one press that unfolds the industries with no zone, a chip each. */
+    private VBox choiceCard() {
+        VBox said = Kept.column(2, PolicyScreen.words("Zone ground for an industry", Palette.SIZE_BODY + 1, Palette.TEXT_HEAD),
+                PolicyScreen.words("Hold free ground for one sector: no one else builds on it, at a price given up and a tax relief to it.",
+                        Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+        said.setMinWidth(0);
+        HBox.setHgrow(said, Priority.ALWAYS);
+        Pieces.ActionButton zone = Kept.scope("go", () -> {
+            Pieces.ActionButton go = actionButton(Icons.ZONING, Palette.MONEY, ACTION_INLINE,
+                    new Press(Look.GO, "Zone ground ›", null), () -> {
+                        if (!host.openLines().remove(PICK)) host.openLines().add(PICK);
+                        host.redraw();
+                    });
+            go.setMinWidth(Region.USE_PREF_SIZE);
+            go.setMaxWidth(Region.USE_PREF_SIZE);
+            return go;
+        });
+        HBox row = Kept.row(10, iconSquare(Icons.ZONING, Palette.MONEY, 34, 18), said, zone);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return PolicyScreen.card(row);
+    }
+
+    /** The farmland's relief in a line, and the door to where it is set (Policy › Taxes › Property): the one dial stays there. */
+    private HBox farmlandLine() {
+        Label words = PolicyScreen.words("Farmland's tax relief stays with the taxes: " + PolicyScreen.pct0(policy.policy().getFarmlandRelief())
+                + " relieved", Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL);
+        words.setMinWidth(0);
+        HBox.setHgrow(words, Priority.ALWAYS);
+        HBox row = Kept.row(8, words, stepChip("Policy › Taxes › Property ›", () -> policy.open(PolicyScreen.TAXES, "Property"), true));
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
     }
 
     /** The open line of the sector picker. */
@@ -388,8 +507,8 @@ final class ZoningScreen {
             chips.getChildren().add(Kept.scope("pick:" + key, () -> {
                 // Kept (KP2b): the icon is handed over where the chip is made - Kept.label(text) clears one, and set after it is a second write.
                 Label chip = stepChip(nameOf(key), () -> {
-                    policy.openLines.remove(PICK);
-                    policy.open(PolicyScreen.ZONING, zonePage(key));
+                    host.openLines().remove(PICK);
+                    host.open(zonePage(key));
                 }, false, false, icon(Icons.ofSector(ui.game.getSectors().byKey(key)), Palette.TEXT_LABEL, 13));
                 chip.setGraphicTextGap(6);
                 return chip;
@@ -473,7 +592,7 @@ final class ZoningScreen {
         row.setStyle(row.isHover() ? lit : rest);
         Kept.give(row.onMouseEnteredProperty(), e -> row.setStyle(lit));
         Kept.give(row.onMouseExitedProperty(), e -> row.setStyle(rest));
-        Kept.give(row.onMouseClickedProperty(), e -> policy.open(PolicyScreen.ZONING, zonePage(r.sector())));
+        Kept.give(row.onMouseClickedProperty(), e -> host.open(zonePage(r.sector())));
         return row;
     }
 
@@ -704,15 +823,15 @@ final class ZoningScreen {
             chips.add(Kept.scope("staged:" + item.key(), () -> stagedChip(item.words(), () -> {
                 policy.unstage(item.key());
                 if (item.key().endsWith(":unit")) policy.unstage(item.key().substring(0, item.key().length() - 5) + ":size");
-                policy.showPolicyMenu();
+                host.redraw();
             })));
         }
         if (chips.isEmpty()) return null;
         int count = chips.size();
         Pieces.ActionButton apply = actionButton(Icons.TICK, Palette.MONEY, ACTION_INLINE,
-                new Press(Look.GO, applyWords(count), null), () -> { policy.applyStaged(); policy.showPolicyMenu(); });
+                new Press(Look.GO, applyWords(count), null), () -> { policy.applyStaged(); host.redraw(); });
         Pieces.ActionButton discard = actionButton(Icons.CLOSE, Palette.TEXT_LABEL, ACTION_INLINE,
-                new Press(Look.CHOOSE, "Leave it as it is", null), () -> { policy.dropProposal(); policy.showPolicyMenu(); });
+                new Press(Look.CHOOSE, "Leave it as it is", null), () -> { policy.dropProposal(); host.redraw(); });
         return stagedTray(chips, budget(null, 0), apply, discard, TRAY_INFO);
     }
 
@@ -789,7 +908,7 @@ final class ZoningScreen {
         Label words = PolicyScreen.words(says, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL);
         HBox.setHgrow(words, Priority.ALWAYS);
         HBox row = Kept.row(8, words, stepChip(on ? "Lift the reserve" : "Make it a farmland reserve",
-                () -> { g.setFarmlandReserve(!on); policy.showPolicyMenu(); }, false), infoButton(RESERVE_INFO, true));
+                () -> { g.setFarmlandReserve(!on); host.redraw(); }, false), infoButton(RESERVE_INFO, true));
         row.setAlignment(Pos.CENTER_LEFT);
         return PolicyScreen.card(row);
     }
@@ -806,7 +925,7 @@ final class ZoningScreen {
                 for (String k : List.of(sizeKey(s), unitKey(s), priceKey(s))) policy.unstage(k);
                 policy.stage(offKey(s), 1);
             }
-            policy.showPolicyMenu();
+            host.redraw();
         }, true);
     }
 
@@ -823,7 +942,7 @@ final class ZoningScreen {
         policy.policyLevers.put(unit.key(), unit);
         Lever lever = new Lever(sizeKey(s), possessive(name) + " zone" + (share ? ", of the dry ground" : ""), current, 0, top, step,
                 read, v -> applyZone(s));
-        Ladder ladder = policy.ladderOf(lever);
+        Ladder ladder = ladderOf(lever);
         HBox units = Kept.row(6, unitChip(s, "A share of the dry ground", Zoning.Size.SHARE, kind),
                 unitChip(s, "km²", Zoning.Size.KM2, kind));
         ZoningView.Page now = ZoningView.page(ui.game, ui.game.getZoning(), s);
@@ -850,7 +969,7 @@ final class ZoningScreen {
                 double size = Math.max(0, snapped(convert(policy.staged(sizeKey(s), 0), kind, to), 0, step));
                 if (moved(size, sizeAs(s, to), step)) policy.stage(sizeKey(s), size); else policy.unstage(sizeKey(s));
             }
-            policy.showPolicyMenu();
+            host.redraw();
         }, to != kind, to == kind);
         return c;
     }
@@ -880,7 +999,7 @@ final class ZoningScreen {
         double current = priceNow(s);
         Lever lever = new Lever(priceKey(s), possessive(name) + " zone, of the going price", current, 0, Zoning.MAX_PRICE_SHARE,
                 PRICE_STEP, PolicyScreen::pct0, v -> applyZone(s));
-        Ladder ladder = policy.ladderOf(lever);
+        Ladder ladder = ladderOf(lever);
         double going = ui.game.getLandManager().getPricePerSqFt();
         String status = "The going business price is " + groundPrice(going) + " a m².";
         ZoningView.Page now = ZoningView.page(ui.game, ui.game.getZoning(), s);
@@ -910,9 +1029,16 @@ final class ZoningScreen {
     /** One dial of a card of several: its words, its key, its ladder (unbuilt) and where its thumb sits. */
     record Dial(Node words, String key, Ladder ladder, double at) { }
 
-    /** A dial card of several dials (ITS TAXES, the forest law): their words and ladders down the left, what they would do at the right, following whichever thumb moves. */
+    /** A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. */
+    static final double PANEL_LADDER = PanelPieces.CARD_WIDE - 26;
+
+    /**
+     * A dial card of several dials (ITS TAXES, the forest law): their words and ladders down the left, what they would do at the right,
+     * following whichever thumb moves. In the panel (`narrow`, UX21: the Land office draws Zoning there, where Policy never did) what they
+     * would do goes under the dials, and each ladder is PANEL_LADDER across: side by side the two need 800 px, and the figures ran past the side.
+     */
     static VBox multiDialCard(String svg, String title, String info, String status, List<Dial> dials,
-                              BiFunction<String, Double, List<Effect>> effectsAt, String caveat, String caveatWhole) {
+                              BiFunction<String, Double, List<Effect>> effectsAt, String caveat, String caveatWhole, boolean narrow) {
         // Kept (KP2b): the title strong where it is made - not made as words and set strong after.
         Node square = iconSquare(svg, Palette.MONEY, 28, 15);
         Label name = Kept.label(title);
@@ -938,15 +1064,15 @@ final class ZoningScreen {
         double heldAt = 0;
         for (Dial d : dials) {
             left.getChildren().add(d.words());
-            left.getChildren().add(Kept.scope("dial:" + d.key(), () -> d.ladder().wide(520).onTrack(v -> fill.apply(d.key(), v)).build()));
+            left.getChildren().add(Kept.scope("dial:" + d.key(), () -> d.ladder().wide(narrow ? PANEL_LADDER : 520).onTrack(v -> fill.apply(d.key(), v)).build()));
             if (Math.abs(d.ladder().shown() - d.at()) > 1e-12) {
                 held = d.key();
                 heldAt = d.ladder().shown();
             }
         }
         fill.apply(held, heldAt);
-        left.setPrefWidth(520);
-        left.setMaxWidth(520);
+        left.setPrefWidth(narrow ? Region.USE_COMPUTED_SIZE : 520);
+        left.setMaxWidth(narrow ? Double.MAX_VALUE : 520);
         left.setMinWidth(0);
         Label what = Kept.label("WHAT IT WOULD DO");
         what.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
@@ -955,10 +1081,12 @@ final class ZoningScreen {
             right.getChildren().add(Kept.scope("caveat", () -> infoLine(caveat, caveatWhole != null ? caveatWhole : caveat, true,
                     Palette.SIZE_LABEL, Palette.TEXT_MUTED, EFFECTS)));
         }
-        right.setMinWidth(260);
+        right.setMinWidth(narrow ? 0 : 260);
         HBox.setHgrow(right, Priority.ALWAYS);
         right.setMaxWidth(Double.MAX_VALUE);
-        VBox card = Kept.column(10, Kept.row(24, left, right));
+        // Each form in a scope of its own (Kept: one shape a scope).
+        Node body = narrow ? Kept.scope("stacked", () -> Kept.column(12, left, right)) : Kept.scope("side", () -> Kept.row(24, left, right));
+        VBox card = Kept.column(10, body);
         card.setMaxWidth(Double.MAX_VALUE);
         card.setStyle("-fx-padding: 12; -fx-background-color: " + Palette.RAISED + ";"
                 + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";");
@@ -1007,7 +1135,7 @@ final class ZoningScreen {
                     property ? PolicyScreen.STEP_PROPERTY : PolicyScreen.STEP_INCOME, property ? propPts : Money::pts,
                     v -> ui.game.setZoneTax(s, t, v));
             // A zone's tax row is the sector's own offset, held by its tax's own lever.
-            Ladder ladder = policy.ladderOf(lever).stepReads(PolicyScreen::stepWord);
+            Ladder ladder = ladderOf(lever).stepReads(PolicyScreen::stepWord);
             dials.add(new Dial(PolicyScreen.words(taxWords(t, city[i], offset[i], ui.game.zoneTaxRate(s, t), then[i], paid[i]),
                     Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL), lever.key(), ladder, policy.staged(lever.key(), offset[i])));
         }
@@ -1026,7 +1154,7 @@ final class ZoningScreen {
             return out;
         };
         return multiDialCard(Icons.GOVERNMENT, "ITS TAXES", TAXES_INFO, sameDials(name), dials, effects,
-                PolicyScreen.CAVEAT_LINE, PolicyScreen.CAVEAT);
+                PolicyScreen.CAVEAT_LINE, PolicyScreen.CAVEAT, ui.narrowNow());
     }
 
     /** The study's line: "The same dials as Policy › Taxes: a move here moves it for every Agriculture building." */
@@ -1062,25 +1190,36 @@ final class ZoningScreen {
             page.getChildren().add(Kept.scope("noForest", () -> PolicyScreen.muted("The city owns no forest: a law keeps nothing until it buys forest ground.")));
         }
 
+        page.getChildren().add(Kept.scope("law", this::lawDialsCard));
+        crewRule(page);
+    }
+
+    /** THE FOREST LAW's card, on its page and on the ground's: the two dials, staged by their own keys, and what they would do in the long run. */
+    private VBox lawDialsCard() {
+        Zoning live = ui.game.getZoning();
+        ZoningView.Forest now = ZoningView.forest(ui.game, live);
         List<Dial> dials = new ArrayList<>();
         Lever prot = new Lever(PROTECTED_KEY, "Forest protected", live.protectedShare(), 0, 1, LAW_STEP, PolicyScreen::pct0,
                 v -> applyLaw());
         Lever kept = new Lever(KEPT_KEY, "Forest kept from building", live.keptShare(), 0, 1, LAW_STEP, PolicyScreen::pct0,
                 v -> applyLaw());
         dials.add(new Dial(PolicyScreen.words("PROTECTED: never cut, never built on", Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL),
-                prot.key(), policy.ladderOf(prot), policy.staged(prot.key(), prot.current())));
+                prot.key(), ladderOf(prot), policy.staged(prot.key(), prot.current())));
         dials.add(new Dial(PolicyScreen.words("KEPT FROM BUILDING: the protected, and the working forest - cut, never built on",
-                Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL), kept.key(), policy.ladderOf(kept), policy.staged(kept.key(), kept.current())));
+                Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL), kept.key(), ladderOf(kept), policy.staged(kept.key(), kept.current())));
         BiFunction<String, Double, List<Effect>> effects = (k, v) -> forestEffects(now, k, v == null ? 0 : v);
-        page.getChildren().add(Kept.scope("law", () -> multiDialCard(Icons.TREES, "THE FOREST LAW", FOREST_INFO,
+        return multiDialCard(Icons.TREES, "THE FOREST LAW", FOREST_INFO,
                 "The kept share is never under the protected: a law of more protected than kept keeps the protected.",
-                dials, effects, "In the long run, on the forest as it stands.", FOREST_INFO)));
-        // THE CREW RULE (E) (0.7.142, batch I13; board 3's last line): Forestry's rule on the forest it may cut now.
-        BuildCard.CrewRule rule = BuildCard.crewRule(g);
+                dials, effects, "In the long run, on the forest as it stands.", FOREST_INFO, ui.narrowNow());
+    }
+
+    /** THE CREW RULE (E) (0.7.142, batch I13; board 3's last line): Forestry's rule on the forest it may cut now, a card when there is one. */
+    private void crewRule(VBox page) {
+        BuildCard.CrewRule rule = BuildCard.crewRule(ui.game);
         if (rule != null) {
             page.getChildren().add(Kept.scope("crew", () -> PolicyScreen.card(PolicyScreen.words("THE CREW RULE (E) · at "
                     + ham.citybuildersim.sectors.Forestry.FOREST_CREW_MONTHS + " months", Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL),
-                    PolicyScreen.muted(crewRuleWords(rule, BuildCard.smallestCrew(g))))));
+                    PolicyScreen.muted(crewRuleWords(rule, BuildCard.smallestCrew(ui.game))))));
         }
     }
 
