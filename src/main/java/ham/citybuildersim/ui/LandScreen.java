@@ -3139,20 +3139,27 @@ final class LandScreen {
 
     /** What the city fell short with, as the red card says it: the paper issued, how many plots were bought of those asked, and that nothing more was spent. */
     private VBox fellShortCard(String paper, int bought, int asked) {
+        VBox card;
         // The overdraft is a word of its own, "the overdraft" (UX16): it brings no cash in, so what is said of it is not a loan's.
         if (GapFunding.name(GapFunding.Way.OVERDRAFT, 0).equals(paper)) {
-            return alert(bought == 0 ? "The overdraft would not carry it" : "The overdraft would not carry it all",
+            card = alert(bought == 0 ? "The overdraft would not carry it" : "The overdraft would not carry it all",
                     String.format("The plots were bought on the overdraft, which goes no further than its card showed and the central bank's room allows, and not all of them fitted. "
                                     + "%d of %d plot%s bought: the rest still cost more than the city could pay. "
                                     + "Nothing beyond the plots bought was spent.",
                             bought, asked, asked == 1 ? "" : "s"));
+        } else {
+            card = alert(paper == null ? "The land is not bought" : "The money is in, the land is not",
+                    String.format("%s%d of %d plot%s bought: the rest still cost more than the city "
+                                    + "held. Nothing beyond %s was spent.",
+                            paper == null ? "" : "The " + paper + " was issued. ",
+                            bought, asked, asked == 1 ? "" : "s",
+                            paper == null ? "the plots bought" : "the " + paper + " and the plots bought"));
         }
-        return alert(paper == null ? "The land is not bought" : "The money is in, the land is not",
-                String.format("%s%d of %d plot%s bought: the rest still cost more than the city "
-                                + "held. Nothing beyond %s was spent.",
-                        paper == null ? "" : "The " + paper + " was issued. ",
-                        bought, asked, asked == 1 ? "" : "s",
-                        paper == null ? "the plots bought" : "the " + paper + " and the plots bought"));
+        // This kept heading may have been a wrapped body label on the previous page.
+        Label heading = (Label) card.getChildren().get(0);
+        heading.setWrapText(false);
+        heading.setMaxWidth(Region.USE_COMPUTED_SIZE);
+        return card;
     }
 
     /* =====================================================================

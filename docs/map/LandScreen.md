@@ -1,4 +1,4 @@
-# LandScreen.java - 3,530 lines · 181 methods · 33 constants · interface
+# LandScreen.java - 3,537 lines · 181 methods · 33 constants · interface
 
 `ham/citybuildersim/ui/LandScreen.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -89,7 +89,7 @@
 | 2438 | · WHAT THE GROUND IS WORTH |
 | 2647 | · details |
 | 2657 | WHEN THE CITY IS SHORT (0.7.13), the land office's own page since 0.7.26 |
-| 3158 | THE CARD ON THE MAP (0.7.137, batch M6; docs/studies/spec-earth.md 3) |
+| 3165 | THE CARD ON THE MAP (0.7.137, batch M6; docs/studies/spec-earth.md 3) |
 
 ## Constants
 
@@ -126,8 +126,8 @@
 | 2321 | `LandScreen.HERO_GAP` | `16` | The gap between the map and the page. |
 | 2466 | `LandScreen.WORTH_CARD` | `"-fx-padding: 10 12 10 12; -fx-background-color: " + Palette.RAISED + ";" + "...` | A worth card's style, its edge's colour last. |
 | 2711 | `LandScreen.ABROAD_INFO` | `"Issued abroad; the dollars are in reserve, and the " + "vault pays for the l...` | The dollar offers' (i), the 0.7.13 note word for word. |
-| 3178 | `LandScreen.MAP_CARD_W` | `320` | The map's card, its width: 320 px, the pay toggle's wrap (payToggle()), so the toggle lies on one line in it. |
-| 3181 | `LandScreen.MAP_CARD_PAD` | `12` | The map's card's padding, a side: the hover card's 9 px, and 3 more for the buttons' edges. |
+| 3185 | `LandScreen.MAP_CARD_W` | `320` | The map's card, its width: 320 px, the pay toggle's wrap (payToggle()), so the toggle lies on one line in it. |
+| 3188 | `LandScreen.MAP_CARD_PAD` | `12` | The map's card's padding, a side: the hover card's 9 px, and 3 more for the buttons' edges. |
 
 ## Fields (state)
 
@@ -162,7 +162,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 81 | 3450 | **type** `final class LandScreen` | The land office: whether the city has room to grow, and which ground to buy - since 0.7.61 round the city's map (batch J4; the project's spec-land.md 2.8): a head with how the city pays; the HERO ROW, the map (MapView... |
+| 81 | 3457 | **type** `final class LandScreen` | The land office: whether the city has room to grow, and which ground to buy - since 0.7.61 round the city's map (batch J4; the project's spec-land.md 2.8): a head with how the city pays; the HERO ROW, the map (MapView... |
 | 86 | 1 | `LandScreen(UserInterface ui)` |  |
 
 ### THE LAND OFFICE (0.7.26) (lines 88-135)
@@ -406,7 +406,7 @@
 |---:|---:|---|---|
 | 2650 | 6 | `private Label detailsToggle()` | The fold's words, "details ▸" or "details ▾": a click opens and closes what is under it, in either form. |
 
-### WHEN THE CITY IS SHORT (0.7.13), the land office's own page since 0.7.26 (lines 2657-3157)
+### WHEN THE CITY IS SHORT (0.7.13), the land office's own page since 0.7.26 (lines 2657-3164)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -440,21 +440,21 @@
 | 3119 | 6 | `void stageFellShort(List<Integer> ids, String paper, int bought, int asked)` | What the door for a short buy states before the office is drawn: the red line said, on the plot's row for one plot (KeptBench draws the office from the same state). |
 | 3127 | 7 | `private void pointAt(List<Integer> ids)` | One plot's side and place picked, so that its row is on the page: its funding and what it fell short with are said there. |
 | 3136 | 3 | `private VBox fellShortCard(FellShort f)` | What the city fell short with, as the red card says it (fellShortCard(paper, bought, asked)): the line a plot's row, or THE BEST OFFERS, says. |
-| 3141 | 16 | `private VBox fellShortCard(String paper, int bought, int asked)` | What the city fell short with, as the red card says it: the paper issued, how many plots were bought of those asked, and that nothing more was spent. |
+| 3141 | 23 | `private VBox fellShortCard(String paper, int bought, int asked)` | What the city fell short with, as the red card says it: the paper issued, how many plots were bought of those asked, and that nothing more was spent. |
 
-### THE CARD ON THE MAP (0.7.137, batch M6; docs/studies/spec-earth.md 3) (lines 3158-3530)
+### THE CARD ON THE MAP (0.7.137, batch M6; docs/studies/spec-earth.md 3) (lines 3165-3537)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3200 | 4 | **type** `record MapCard(List<Integer> ids, LandParcel first, String title, TagWords tag, List<LandParcel> chips, Str...` | What the map's card says for some picks, worked out without a node: the picks still listed and the first of them, the title (the place, or "3 offers") and one offer's tag, the chips of several, the size, the ground's ... |
-| 3209 | 60 | `MapCard mapCard(List<Integer> picks, java.util.Map<Resource, long[]> fieldTypes)` | The card for these picks, or null with none of them listed: with the worker's complete field-type counts, which it must have (MWT2: MapView shows mapReadingNode() until they come); the rest reads the current city's re... |
-| 3271 | 7 | `static String sizeWords(LandMap.Card c)` | Several offers' size as one: "0.0864 km² · 0.0819 dry, 0.0045 fresh" - sizeWords()' ground, its parts in the whole's unit. |
-| 3280 | 5 | `void mapCardPress(MapCard m, MapView map)` | What the card's main button - and Enter - does: buy them, or short issue the bond and buy them, or with no loan on offer open the funding page. |
-| 3287 | 141 | `VBox mapCardNode(MapCard m, MapView map)` | The card as a node, its buttons the map's (MapView): the drawing of mapCard(). |
-| 3430 | 32 | `VBox mapReceiptNode(String title, List<int[]> places, MapView map)` | A purchase made from the map, its receipt by the ground (spec-earth 3.1, board 6): what was bought - its title and its places, side and place - drawn as the office's receipt, the city's size now and each place listing... |
-| 3464 | 7 | `VBox mapPricingNode(String title, MapView map)` | The picked-ground card while a worker measures it: the ordinary frame and close button, no purchase yet (WN5c). |
-| 3473 | 4 | `VBox mapReadingNode(MapView map)` | The offer's card while its fields are being read; no offer figures or action are shown half-read (MWT2). |
-| 3479 | 21 | `private VBox mapCardFrame(String title, MapView map)` | The card's frame: its width and padding, a title line with a close at its right. |
-| 3502 | 5 | `String mapHeadMoney()` | The money the map's head shows, as the pane covers the window's header (spec-earth 6.1): the cash, and paying from the vault its dollars first. |
-| 3509 | 21 | `javafx.scene.layout.FlowPane mapPayChips(MapView map)` | The pay toggle on the map, its head's and its card's: the office's chips, applied at once - the office drawn again under the map, which stays - and the map told; the caller sets where they wrap. |
+| 3207 | 4 | **type** `record MapCard(List<Integer> ids, LandParcel first, String title, TagWords tag, List<LandParcel> chips, Str...` | What the map's card says for some picks, worked out without a node: the picks still listed and the first of them, the title (the place, or "3 offers") and one offer's tag, the chips of several, the size, the ground's ... |
+| 3216 | 60 | `MapCard mapCard(List<Integer> picks, java.util.Map<Resource, long[]> fieldTypes)` | The card for these picks, or null with none of them listed: with the worker's complete field-type counts, which it must have (MWT2: MapView shows mapReadingNode() until they come); the rest reads the current city's re... |
+| 3278 | 7 | `static String sizeWords(LandMap.Card c)` | Several offers' size as one: "0.0864 km² · 0.0819 dry, 0.0045 fresh" - sizeWords()' ground, its parts in the whole's unit. |
+| 3287 | 5 | `void mapCardPress(MapCard m, MapView map)` | What the card's main button - and Enter - does: buy them, or short issue the bond and buy them, or with no loan on offer open the funding page. |
+| 3294 | 141 | `VBox mapCardNode(MapCard m, MapView map)` | The card as a node, its buttons the map's (MapView): the drawing of mapCard(). |
+| 3437 | 32 | `VBox mapReceiptNode(String title, List<int[]> places, MapView map)` | A purchase made from the map, its receipt by the ground (spec-earth 3.1, board 6): what was bought - its title and its places, side and place - drawn as the office's receipt, the city's size now and each place listing... |
+| 3471 | 7 | `VBox mapPricingNode(String title, MapView map)` | The picked-ground card while a worker measures it: the ordinary frame and close button, no purchase yet (WN5c). |
+| 3480 | 4 | `VBox mapReadingNode(MapView map)` | The offer's card while its fields are being read; no offer figures or action are shown half-read (MWT2). |
+| 3486 | 21 | `private VBox mapCardFrame(String title, MapView map)` | The card's frame: its width and padding, a title line with a close at its right. |
+| 3509 | 5 | `String mapHeadMoney()` | The money the map's head shows, as the pane covers the window's header (spec-earth 6.1): the cash, and paying from the vault its dollars first. |
+| 3516 | 21 | `javafx.scene.layout.FlowPane mapPayChips(MapView map)` | The pay toggle on the map, its head's and its card's: the office's chips, applied at once - the office drawn again under the map, which stays - and the map told; the caller sets where they wrap. |
 

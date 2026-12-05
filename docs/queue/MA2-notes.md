@@ -2,7 +2,8 @@
 
 Brief: `QUEUE.md` row MA2, `docs/studies/manufacturing-margin.md` 7.3 (MA1's
 star 4). Builder: one Opus session, 2026-12-02. The ensemble's baseline is
-`docs/ensemble/0.9.282.md` (DK1's, the orchestrator's 12-05 11:40 mail; before it 0.9.276,
+`docs/ensemble/0.9.284.md` (HF1's, the orchestrator's finishing brief to MA2cx;
+before it 0.9.282, 0.9.276,
 0.9.274, 0.9.267, then
 0.9.255, not 0.9.247). A stranger's review, REV-MA2, was ordered 12-03 on
 the ten MonetaryCheck rows, the restated fixtures and star call 5; the 80 runs
@@ -16,7 +17,15 @@ sentence, PHB1, MTW1, PLT1 standing, and KFS1's row dropped. REV-MA2's
 short look gave SHIP on 5b80cef22 (12-05 11:26), no P1 or P2: PrizeCheck
 12 restated honestly, its mutation bites, and PLT1's rows rightly out.
 
-**Where it stands (12-04 07:55, after the laptop's restart).**
+**Finishing handoff (12-05, MA2cx, Codex GPT-6.1-Sol).** Main through
+102e9d5de (0.9.284, HF1; UXM1 before it) is being merged. The conflicts
+are generated indexes only; regenerate them after compilation. REV-MA2's
+SHIP on 5b80cef22 stands. Rerun fast and the named checks before pushing
+and mailing `MA2 80? <commit>` with the pick. The 80 waits for the
+orchestrator's go after UX25's dry run and gate. Its comparison is now
+0.9.284: HF1's families effect belongs to the baseline, not to MA2.
+
+**Earlier handoff (12-04 07:55, after the laptop's restart).**
 - Main 0.9.274 (MED2) is merged (671cae5c2). MonetaryCheck,
   PriceLevelCheck, CentralBankPaceCheck, HomeMarketCheck and
   ExpectationsCheck ran on the box. MonetaryCheck shows only MTW1's
@@ -39,7 +48,7 @@ short look gave SHIP on 5b80cef22 (12-05 11:26), no P1 or P2: PrizeCheck
     chart's own-pane memory) came between the two runs.
 - Next: "MA2 80 ready" mailed. The 80 waits for the orchestrator's go
   (HF1, CBAC1, then MA2, each 80, dry run and gate on the main it
-  ships onto), against 0.9.282.md, main merged just before the go. On the go's merge, PriceLevelCheck and
+  ships onto), now against 0.9.284.md, main merged just before the go. On the go's merge, PriceLevelCheck and
   MonetaryCheck run again.
 - Main 0.9.275 (EDU3 with TG1) is merged (7ff1ba1d2). On the laptop,
   PriceLevelCheck and MonetaryCheck give exit 3: the town reads the same

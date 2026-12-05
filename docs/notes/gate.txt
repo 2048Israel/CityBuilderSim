@@ -1,8 +1,8 @@
-# gate of Merge batch/NRD1: the nightly's two new reds on 0.9.279 (2026-12-05): PrizeCheck throws "Invalid housing quantity" (game code), and LongPlaytest's layout watch sees 952 boxes of district (-4,3) move at m2001 to m2002, the bank's leverage at its lowest (0.42%); bisect the six merges since 0.9.273 and mend the cause, 0.9.281
+# gate of Merge batch/HF1: the families keep their out-of-work adults: a lost job leaves the household standing, and HouseholdMemoryCheck's re-forming pace holds only for real formation, 0.9.284
 # date: 2026-12-05
 # earth-2.bin: named
 # nightly: 2026-12-05 03:29 0.9.279 1612482c0 4,000 months: RED, exit 1 in 652 s: FAIL a building on the map moved 1 time(s), months 2002-2002; nightly tier RED, exit 4; merges since e6f327d91ba6930e9cdfce63a4d8caa1e14eda2d..1612482c07c6acac4e7b3acb3e22ee984ecaa9ae: 1612482c0 Merge batch/UX22: after UX24: Finances, the Bank, the central bank and Trade redrawn to UX19C's picks (Jerus, 12-02: "yes do the recommended"): the hub as the city's balance sheet, one page each for the position, the book, the fund, the bank's books and the vault and the $, the Bank's switch (the commercial bank, the central bank, the bond market moved from Finances), the dials as one home for the rate and the currency, the Statement view kept (Jerus: "still showing as an accounting statement"), the bank's sheet and Trade's goods by partner as Sankeys; two model changes, both built (the fund's What it earns, the floor under the vault), 0.9.279;d302dd174 Merge batch/UX20: after UX24, beside UX22: People, Household money (everyone's month as one matrix you can click, Jerus 12-02, and a household's month as a Sankey), Services and Government (the month as a Sankey) redone to UX19A's picks; Output moves to Sectors > The economy; read-only getters, and one model change: the household statement's fee parts (it charges home fuel and parking and prints neither, so it does not foot), 0.9.278;6f98e56b6 Merge batch/UXE1: no word at or past a drawn edge (Jerus, 12-03: "some words are right on the edge, and sometimes outside"): TimeChart's flag labels cut at the chart's right edge, on every chart, and the bank-failed toast over the bottom console, both found by UX22's pictures; each asserted inside its box. Claude, interface only, 0.9.277;593c814ee Merge batch/LE1: identify borrowers and connected groups before exposing a large-exposure limit, 0.9.276;ec8ff212c Merge batch/EDU3: attendance by year, the next step of EDU2: a basic stage teaches a share of its age, by the year's enrolment rate, as `ArrivalMix.tradeShareAt()` has the apprentices by year, so 1900's town has its high school and one in ten of its teens the diploma; today a high school or college a 1900 city builds teaches every teen it can seat, 0.9.275;e89cb7aed Merge batch/MED2: health: today's causes (MED1 ★1). Heart disease, stroke, cancer, diabetes and kidney failure as named shares of today's base by band, at Canada's 2024 rates, each with its history factor; the elders' fitted to the life tables of 1921, 1951 and 1981. Today's pneumonia, children's diarrhoea and TB named past 1980 (R6-G-K ★2). Booked, saved and on the Services table. An ensemble, 0.9.274; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 1 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-05-1612482c0-vBehJGqk
-# suite: 292 harnesses run in 3303s: 281 passed, 11 failed
+# suite: 294 harnesses run in 3191s: 284 passed, 10 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED
@@ -16,26 +16,32 @@ RoadCheck | exit 1
 RoadCheck | the move follows the card's paving or new-build action and records the actual count              FAIL
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
-AutoBuildCheck | exit 1
-AutoBuildCheck | fixture: ...and it placed orders in those months (0)                                                           FAIL
-AutoBuildCheck | 1 FAILED
 MonetaryCheck | exit 1
 MonetaryCheck | the original common headline basket at observed grocery floors retains at least the effect bound FAIL
-MonetaryCheck | 1 FAILED
-ScaleCheck | exit 1
-ScaleCheck | ...savings: the copy is K times the city's within 0.0160 in all 6 months (worst 2.22e-02) FAIL
-ScaleCheck | 1 FAILED
+MonetaryCheck | a higher rate causes fewer funded homes to start before the window FAIL
+MonetaryCheck | that higher-rate supply shortage raises the same class's rents later FAIL
+MonetaryCheck | that higher-rate supply shortage raises the same class's actual paid rent per door later FAIL
+MonetaryCheck | 4 FAILED
+DenominationCheck | exit 1
+DenominationCheck | a decade on, as many people live there, to the person          FAIL
+DenominationCheck | a decade on, output is the same                                FAIL  19.9500997963 != 18.7514422055  (0.0639 apart)
+DenominationCheck | a decade on, and so is its year's                              FAIL  272.7218980252 != 267.9578137636  (0.0178 apart)
+DenominationCheck | a decade on, rent is the same                                  FAIL  0.0003458045 != 0.0003361545  (0.0287 apart)
+DenominationCheck | a decade on, the price level is the same                       FAIL  2.5849132026 != 2.5132887091  (0.0285 apart)
+DenominationCheck | a decade on, the currency is the same                          FAIL  0.0140220775 != 0.0131685065  (0.0648 apart)
+DenominationCheck | a decade on, the treasury is the same                          FAIL  957.9101520806 != 947.5067076615  (0.0110 apart)
+DenominationCheck | a decade on, the shops' till is the same                       FAIL  0.0000000000 != -0.0007361071  (0.000290 apart)
+DenominationCheck | a decade on, the bank is the same                              FAIL  165.1271376300 != 157.7219802903  (0.0470 apart)
+DenominationCheck | 9 FAILED
+HealthCheck | exit 1
+HealthCheck | ...and the households who skipped a bill ate with it: over the last year the dear city is no hungrier than the free one by more than the price of care FAIL
+HealthCheck | 1 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
 RailDrawCheck | 1 FAILED
 PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | 1 FAILED
-OilCheck | exit 1
-OilCheck | a town with no station, its drivers' petrol all past the stations at the queue's price, is given one FAIL  8,315 L past them: "the city could staff 33% of a Filling Station now and 80% with a year's arrivals; it wants 80%"
-OilCheck | 1 FAILED
 GroundSkipCheck | exit 1
-GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 47 month(s) FAIL
+GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 48 month(s) FAIL
 GroundSkipCheck | 1 FAILED
-PrizeCheck | exit 1
-PrizeCheck | Exception in thread "main" java.lang.IllegalArgumentException: Invalid housing quantity

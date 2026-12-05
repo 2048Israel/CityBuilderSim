@@ -273,9 +273,14 @@ public class BuildCardCheck {
         theInterest(g);
         theMaterials(g, root);
         theBerthAndTheDepot(root, g);
-        theLender(g);
-        theHomesOnOneForecast(g);
-        theTiles(g);
+        // 14 to 16 read a town of their own (HF1, 2026-12-05): section 9 leaves three Houses in the shared town's
+        // pipeline, and a town that draws no newcomers has no tenant left for a fourth (theLender's premise line).
+        // 16 follows 15 on it as it followed 15 before: its site is told apart by the units left on the contracts,
+        // which the month 15 plays bills.
+        Game lenderTown = town(root, "lender");
+        theLender(lenderTown, g);
+        theHomesOnOneForecast(lenderTown);
+        theTiles(lenderTown);
 
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -2426,13 +2431,46 @@ public class BuildCardCheck {
         }
     }
 
-    static void theLender(Game g) {
+    /** Section 14 on g, a town of its own; shared is the town sections 1 to 13 read, whose House has no tenant after section 9. */
+    static void theLender(Game g, Game shared) {
         out.println("\n--- 14. the landlords' card: the mortgage lender's test, the last gate of a landlord's home (I13-L) ---");
         String re = Sectors.REAL_ESTATE;
         BuildingsTemplate house = template(g, "House");
         BusinessInvestment plans = g.getBusinessInvestment();
         EconomyManager economy = g.getEconomyManager();
         BusinessDebtManager credit = economy.getBusinessDebtManager();
+
+        // The premise of 14 and 15: a town with tenants for one more House (HF1's dry run, 2026-12-05). On HF1's path
+        // the shared town at month 26 draws no newcomers: Migration's target is 2,053, under its 2,103 people, with 73
+        // out of work and an asked burden of 0.407 (main's town had 57 out of work and 0.368, and its target was 237 over).
+        // So a new House lets only to the unhoused left over, and the three Houses section 9 places in its pipeline take
+        // them. It let for nothing, and nine lines here read a lender refusing a rent of $0. A real lender refuses a home
+        // in a town losing people too. These sections test the lender's sums on a home that lets, so they read a town of
+        // their own (main()), and this line says so when a town has no tenant for one.
+        {
+            double till = economy.getSectorCash(re), cost = g.doorPriceOf(house, 1);
+            economy.setSectorCash(re, 2 * Mortgage.ownFundsFor(cost));
+            double rent = g.lenderTest(re, house).rent();
+            economy.setSectorCash(re, till);
+            assertTrue(String.format("fixture: a town with tenants for one more House: one would let for %s a month (Migration's target %.0f,"
+                    + " its people %.0f; none of section 9's orders in its pipeline)", Formats.INSTANCE.amount(rent),
+                    g.getMigration().getLastTarget(), g.getCohorts().total()), rent > 0);
+        }
+        // ...and the real effect, where it falls (REV-HF1's P3, 2026-12-05): on the shared town after section 9 a House has
+        // no tenant, and the lender reads no rent and refuses it, with all but a hundredth of its cost in the landlords' till.
+        {
+            EconomyManager sharedEconomy = shared.getEconomyManager();
+            BuildingsTemplate sharedHouse = template(shared, "House");
+            double till = sharedEconomy.getSectorCash(re), cost = shared.doorPriceOf(sharedHouse, 1);
+            sharedEconomy.setSectorCash(re, .99 * cost);
+            Game.LenderTest none = shared.lenderTest(re, sharedHouse);
+            sharedEconomy.setSectorCash(re, till);
+            assertTrue(String.format("fixture: the shared town, section 9's three Houses in its pipeline, has no tenant for one more: one would let for %s"
+                    + " (Migration's target %.0f, its people %.0f)", Formats.INSTANCE.amount(none.rent()), shared.getMigration().getLastTarget(),
+                    shared.getCohorts().total()), !(none.rent() > 0));
+            assertTrue(String.format("A TOWN WITH NO TENANT FOR ONE MORE HOUSE: the lender reads no rent and refuses it, with 99%% of its cost in the till"
+                    + " (cover %.2f against %.2f)", none.coverage(), none.asks()), !none.outright() && !none.shortOfDown() && !none.passes());
+        }
 
         // The town as it stands: the gate is a landlord's home's alone, and in INTEREST's place.
         int homes = 0, gated = 0, others = 0, ungated = 0;
@@ -2843,7 +2881,7 @@ public class BuildCardCheck {
             });
             long ours = built.underConstructionByName("House") - before - theirs;
             BuildCard.OnSite both = BuildCard.onSite(g, house);
-            out.println("      Houses on site: " + before + " before, the landlords' " + theirs + ", the city's " + ours + "; read " + both);
+            out.println("      Houses on site: " + before + " before, the landlords' " + theirs + ", the city's " + ours + "; read " + none + " then " + both);
             assertTrue("fixture: the landlords ordered " + theirs + " Houses and the city " + ours + ", and " + stand + " stand", theirs > 0 && ours == 3 && stand > 0);
             assertTrue("A KIND BOTH HAVE ONE OF: the site is the city's " + both.citys() + " and the market's " + both.markets(),
                     both.citys() == none.citys() + ours && both.markets() == none.markets() + theirs);

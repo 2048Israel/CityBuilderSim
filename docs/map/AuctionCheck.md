@@ -1,4 +1,4 @@
-# AuctionCheck.java - 1,901 lines · 46 methods · 5 constants · harnesses
+# AuctionCheck.java - 1,932 lines · 47 methods · 6 constants · harnesses
 
 `ham/citybuildersim/AuctionCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      and the inbox name which. Filled, the same sale covers at the higher
 > ... (29 more lines in the source)
 
-**Uses:** [Auction](Auction.md) (135), [AutoBuilder](AutoBuilder.md) (53), [Game](Game.md) (50), [PriceLevel](PriceLevel.md) (32), [LongPlaytest](LongPlaytest.md) (26), [DebtQuote](DebtQuote.md) (23), [CapSetting](CapSetting.md) (13), [BuildAdvice](BuildAdvice.md) (12), [OutwardInvestment](OutwardInvestment.md) (11), [Debt](Debt.md) (11), [TimeSkipReport](TimeSkipReport.md) (10), [LongTermBond](LongTermBond.md) (8), [HouseholdBalance](HouseholdBalance.md) (7), [CapitalFlows](CapitalFlows.md) (7), [ChildcareCheck](ChildcareCheck.md) (6), [DebtManager](DebtManager.md) (5), [GameFiles](GameFiles.md) (5), [MediumTermBond](MediumTermBond.md) (5), [Notice](Notice.md) (5), [CityNeeds](CityNeeds.md) (5), [YieldCurve](YieldCurve.md) (4), [Founding](Founding.md) (4), [ShortTermTBill](ShortTermTBill.md) (4), [Rollover](Rollover.md) (4), [Bank](Bank.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [MoneyAudit](MoneyAudit.md) (3), [AuctionTally](AuctionTally.md) (3), [Household](Household.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2)... and 6 more
+**Uses:** [Auction](Auction.md) (135), [AutoBuilder](AutoBuilder.md) (53), [Game](Game.md) (51), [PriceLevel](PriceLevel.md) (32), [LongPlaytest](LongPlaytest.md) (26), [DebtQuote](DebtQuote.md) (23), [CapSetting](CapSetting.md) (13), [BuildAdvice](BuildAdvice.md) (12), [OutwardInvestment](OutwardInvestment.md) (11), [Debt](Debt.md) (11), [TimeSkipReport](TimeSkipReport.md) (10), [LongTermBond](LongTermBond.md) (8), [HouseholdBalance](HouseholdBalance.md) (7), [CapitalFlows](CapitalFlows.md) (7), [Bank](Bank.md) (6), [ChildcareCheck](ChildcareCheck.md) (6), [DebtManager](DebtManager.md) (5), [GameFiles](GameFiles.md) (5), [MediumTermBond](MediumTermBond.md) (5), [Notice](Notice.md) (5), [CityNeeds](CityNeeds.md) (5), [YieldCurve](YieldCurve.md) (4), [Founding](Founding.md) (4), [ShortTermTBill](ShortTermTBill.md) (4), [Rollover](Rollover.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [MoneyAudit](MoneyAudit.md) (3), [AuctionTally](AuctionTally.md) (3), [Household](Household.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2)... and 6 more
 
 **Used by (2):** [AskProceedsCheck](AskProceedsCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md)
 
@@ -80,12 +80,12 @@
 | 539 | 5. the coupon and the price |
 | 646 | 6. PRICED ON THE CURVE |
 | 729 | THE GAME'S OWN SALES (sections 7, 8 and 11): a city that sells its paper |
-| 818 | 7. the lineup in a city |
-| 961 | 8. the quote is the deal, and the settle pays the allotment |
-| 1073 | 11. the real run (D33) |
-| 1201 | SECTIONS 9 AND 10: THE SALES NOBODY PRESSES (CD2, slice 6; D28 to D30) |
-| 1292 | 9. the rollover's own cap, and a short sale paid in full |
-| 1466 | 10. automatic building: its own cap, and the ask a short sale keeps open |
+| 841 | 7. the lineup in a city |
+| 988 | 8. the quote is the deal, and the settle pays the allotment |
+| 1104 | 11. the real run (D33) |
+| 1232 | SECTIONS 9 AND 10: THE SALES NOBODY PRESSES (CD2, slice 6; D28 to D30) |
+| 1323 | 9. the rollover's own cap, and a short sale paid in full |
+| 1497 | 10. automatic building: its own cap, and the ask a short sale keeps open |
 
 ## Constants
 
@@ -96,6 +96,7 @@
 | 152 | `AuctionCheck.FACE` | `3e8` | D$300M of face, the table's issue. |
 | 738 | `AuctionCheck.QUIET` | `new PrintStream(java.io.OutputStream.nullOutputStream())` | A stream that prints nothing: System.out and LongPlaytest's out while a fixture city runs. |
 | 794 | `AuctionCheck.HANDED_SPARE` | `32 * 100 * PriceLevel.FACTOR` | The savings past their cushion sections 7 and 8 hand the lineup city's households at least (FS15): thirty-two of the smallest asks, about what the city played sixty months held on 0.9.166's path (3,178k at month 61). |
+| 821 | `AuctionCheck.ROOM_OF_SPARE` | `1` | The bank's room for the city's paper (face) sections 7 and 8 hand the lineup city at least, as a share of the households' savings past their cushion (HF1): all of it, twenty of section 7's sales (5% each) or five of s... |
 
 ## Fields (state)
 
@@ -110,14 +111,14 @@
 | 158 | `double bankRoom` | risk-weighted |
 | 159 | `double bankExtra` | risk-weighted |
 | 160 | `boolean panic` |  |
-| 1220 | `static PrintStream quiet` | The stream ChildcareCheck's town and the cities here are built behind. |
-| 1474 | `static double deposit` | The deposit rate of section 10's fixture, found by tuneDeposit(): low enough that at a cap of fair the buyers bid a real share of an issue. |
+| 1251 | `static PrintStream quiet` | The stream ChildcareCheck's town and the cities here are built behind. |
+| 1505 | `static double deposit` | The deposit rate of section 10's fixture, found by tuneDeposit(): low enough that at a cap of fair the buyers bid a real share of an issue. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 108 | 1794 | **type** `public class AuctionCheck` | The city's paper sold at auction: one clearing yield, and what it costs. |
+| 108 | 1825 | **type** `public class AuctionCheck` | The city's paper sold at auction: one clearing yield, and what it costs. |
 | 114 | 5 | `static void assertTrue(String label, boolean ok)` |  |
 | 121 | 6 | `static void close(String label, double actual, double expected, double tol)` | Equal within tol, or within tol of the expected figure's size, whichever is larger. |
 | 129 | 6 | `static void near(String label, double actual, double expected, double abs)` | Equal within an absolute tolerance, for prices per 100. |
@@ -172,7 +173,7 @@
 |---:|---:|---|---|
 | 656 | 72 | `static void section6()` |  |
 
-### THE GAME'S OWN SALES (sections 7, 8 and 11): a city that sells its paper (lines 729-817)
+### THE GAME'S OWN SALES (sections 7, 8 and 11): a city that sells its paper (lines 729-840)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -184,56 +185,57 @@
 | 768 | 18 | `static Game lineupCity()` | HoldersCheck's city: given the money and the ground, a bank and three hundred houses, sixty months played. |
 | 788 | 3 | `static long pieces(DebtManager ledger, Class<? extends Debt> kind)` | How many pieces of this class the city's debt book holds. |
 | 804 | 13 | `static void handSpare(Game g, double spare)` | The households' savings past their cushion, handed (FS15): every household of the market's cells given the same savings more until their spare for paper is at least `spare`. |
+| 831 | 9 | `static void handRoom(Game g, double room)` | The bank's room for the city's paper, handed (HF1): capital put in from abroad (Bank.injectCapital, as the world's shareholders would) until the auction reads at least `room` of face, where the played city left it less. |
 
-### 7. the lineup in a city (lines 818-960)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 819 | 25 | `static void section7(Game city)` |  |
-| 846 | 114 | `static void lineupInCity(Game city, double ask, int need2)` | The played lineup's dependent laws; the independent term refusal stays in section 7. |
-
-### 8. the quote is the deal, and the settle pays the allotment (lines 961-1072)
+### 7. the lineup in a city (lines 841-987)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 962 | 110 | `static void section8(Game city)` |  |
+| 842 | 29 | `static void section7(Game city)` |  |
+| 873 | 114 | `static void lineupInCity(Game city, double ask, int need2)` | The played lineup's dependent laws; the independent term refusal stays in section 7. |
 
-### 11. the real run (D33) (lines 1073-1200)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1075 | 22 | `static void historicalAuction()` | R1f: a young 1900 city need not borrow on its own; the player's actual bill sale causes an auction. |
-| 1098 | 102 | `static void section11()` |  |
-
-### SECTIONS 9 AND 10: THE SALES NOBODY PRESSES (CD2, slice 6; D28 to D30) (lines 1201-1291)
+### 8. the quote is the deal, and the settle pays the allotment (lines 988-1103)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1223 | 7 | `static String printed(Runnable r)` | What a piece of work printed: the log is where the rollover and the builder say what they did. |
-| 1232 | 10 | `static void roomTo(Game g, double faceRoom)` | Leaves the bank room for this much face of the city's paper and no more: its weighted book raised until the room the auction reads is that. |
-| 1254 | 11 | `static double drawTheCash(Game g)` | The treasury the month's bills leave a city whose asks had raised their money: drawn past what the central bank advances, as AskProceedsCheck.drawn() draws it, from the live figures. |
-| 1267 | 4 | `static Game reload(Game g)` | A city saved to its own scratch folder's slot 10 and loaded into another Game, as a player's reload. |
-| 1273 | 5 | `static Game load(Game g)` | ...the same save loaded again, into a city of its own. |
-| 1280 | 5 | `static int salesBy(Game g, String by)` | The sales automatic building and the rollover made in the month just run, by whom. |
-| 1286 | 5 | `static long siteCount(Game g)` |  |
+| 989 | 114 | `static void section8(Game city)` |  |
 
-### 9. the rollover's own cap, and a short sale paid in full (lines 1292-1465)
+### 11. the real run (D33) (lines 1104-1231)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1295 | 9 | `static Game rolloverTown(Path root, String label)` | A town with the rollover on, a 3-month note of D$20M on its books that falls due next month. |
-| 1306 | 1 | **type** `record Scene(Rollover.Issue issue, double askFace, double hhCapped, double hhFilled, double room, double cash)` | What the rollover is about to roll, and the room that makes it short at the default cap and covered at Fill it. |
-| 1313 | 12 | `static Scene scene(Game g, double cash)` | The rollover's one issue as the city stands with `cash` in the treasury and the deposit rate at 3% (so the households' appetite has a slope), with the bank's room ample, and the room that leaves the default cap short ... |
-| 1326 | 139 | `static void section9(Path root) throws Exception` |  |
+| 1106 | 22 | `static void historicalAuction()` | R1f: a young 1900 city need not borrow on its own; the player's actual bill sale causes an auction. |
+| 1129 | 102 | `static void section11()` |  |
 
-### 10. automatic building: its own cap, and the ask a short sale keeps open (lines 1466-1901)
+### SECTIONS 9 AND 10: THE SALES NOBODY PRESSES (CD2, slice 6; D28 to D30) (lines 1232-1322)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1469 | 3 | `static BuildAdvice.Measure streets()` | The measure Streets, whose card is a Paved Road: the first the pass walks to in the fixture's town. |
-| 1483 | 13 | `static double tuneDeposit(Game g, double gap, Cap cap)` | The deposit rate at which a bond for `gap` sold at the builder's cap of fair sells short, but a share of the issue that is over the smallest deal worth arranging (Game.isTinySale(): under it a short sale is no sale), ... |
-| 1502 | 4 | `static void useUpTheRoom(Game g)` | The room used up and the deposit rate tuneDeposit() found, so that at a cap of fair the buyers bid a real share of an issue and the bank bids D$100k of face: a bond for an order sells short, over the smallest deal wor... |
-| 1512 | 6 | `static String month(Game g, boolean ample)` | One month of the fixture's, run and printed: the room used up as above (unless `ample`), and the treasury's cash set to the reserve plus what the asks hold - the month's other bills are met from elsewhere, so what an ... |
-| 1520 | 5 | `static double placedIn(AutoBuilder ab, int month)` | What the builder's orders placed in a month cost, ground with them: the cash they took out of the treasury. |
-| 1526 | 375 | `static void section10(Path root) throws Exception` |  |
+| 1254 | 7 | `static String printed(Runnable r)` | What a piece of work printed: the log is where the rollover and the builder say what they did. |
+| 1263 | 10 | `static void roomTo(Game g, double faceRoom)` | Leaves the bank room for this much face of the city's paper and no more: its weighted book raised until the room the auction reads is that. |
+| 1285 | 11 | `static double drawTheCash(Game g)` | The treasury the month's bills leave a city whose asks had raised their money: drawn past what the central bank advances, as AskProceedsCheck.drawn() draws it, from the live figures. |
+| 1298 | 4 | `static Game reload(Game g)` | A city saved to its own scratch folder's slot 10 and loaded into another Game, as a player's reload. |
+| 1304 | 5 | `static Game load(Game g)` | ...the same save loaded again, into a city of its own. |
+| 1311 | 5 | `static int salesBy(Game g, String by)` | The sales automatic building and the rollover made in the month just run, by whom. |
+| 1317 | 5 | `static long siteCount(Game g)` |  |
+
+### 9. the rollover's own cap, and a short sale paid in full (lines 1323-1496)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1326 | 9 | `static Game rolloverTown(Path root, String label)` | A town with the rollover on, a 3-month note of D$20M on its books that falls due next month. |
+| 1337 | 1 | **type** `record Scene(Rollover.Issue issue, double askFace, double hhCapped, double hhFilled, double room, double cash)` | What the rollover is about to roll, and the room that makes it short at the default cap and covered at Fill it. |
+| 1344 | 12 | `static Scene scene(Game g, double cash)` | The rollover's one issue as the city stands with `cash` in the treasury and the deposit rate at 3% (so the households' appetite has a slope), with the bank's room ample, and the room that leaves the default cap short ... |
+| 1357 | 139 | `static void section9(Path root) throws Exception` |  |
+
+### 10. automatic building: its own cap, and the ask a short sale keeps open (lines 1497-1932)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1500 | 3 | `static BuildAdvice.Measure streets()` | The measure Streets, whose card is a Paved Road: the first the pass walks to in the fixture's town. |
+| 1514 | 13 | `static double tuneDeposit(Game g, double gap, Cap cap)` | The deposit rate at which a bond for `gap` sold at the builder's cap of fair sells short, but a share of the issue that is over the smallest deal worth arranging (Game.isTinySale(): under it a short sale is no sale), ... |
+| 1533 | 4 | `static void useUpTheRoom(Game g)` | The room used up and the deposit rate tuneDeposit() found, so that at a cap of fair the buyers bid a real share of an issue and the bank bids D$100k of face: a bond for an order sells short, over the smallest deal wor... |
+| 1543 | 6 | `static String month(Game g, boolean ample)` | One month of the fixture's, run and printed: the room used up as above (unless `ample`), and the treasury's cash set to the reserve plus what the asks hold - the month's other bills are met from elsewhere, so what an ... |
+| 1551 | 5 | `static double placedIn(AutoBuilder ab, int month)` | What the builder's orders placed in a month cost, ground with them: the cash they took out of the treasury. |
+| 1557 | 375 | `static void section10(Path root) throws Exception` |  |
 
