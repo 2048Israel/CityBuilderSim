@@ -261,6 +261,7 @@ public class FundCheck {
         theStaleMark();
         theTransfer();
         theWithdrawal();
+        whatItEarns();
         theIdleCash();
         theIdleCashAfterToRaise();
         theRealRun();
@@ -1269,6 +1270,76 @@ public class FundCheck {
     /** What the rule has on a company's book or sold off it since `before` shares: the step's sale, filled or resting. */
     static double soldOrAsked(Game g, int c, double before) {
         return before - g.getEquity().getCityMarketShares(c) + g.getExchange().bookOf(c).resting(Exchange.FUND, OrderBook.Side.SELL);
+    }
+
+    /**
+     * WHAT IT EARNS (UX22, docs/queue/UX22.md, "Two model changes"): the fund's second withdrawal rule pays the treasury the month's dividends
+     * and coupons, so it never draws down. The fixture pays in what the rule can place, at the default, and plays until a month's income came in
+     * (the companies' and the bank's dividends, the bonds' coupons: the town's own); then the rule is What it earns. Each month after, the
+     * transfer is the month before's dividends plus coupons to the bit, paid whole from the cash kept back from the rule's bids
+     * (TreasuryFund.cashForTheRule()), nothing sold to pay; and the fund keeps this month's income for the next. A twin at the share of worth
+     * pays its share, which is not the income - so the rule is what moved the transfer.
+     */
+    static void whatItEarns() {
+        out.println("\n--- the fund's withdrawal rule, What it earns (UX22) ---");
+        check("a new fund pays a share of its worth", new TreasuryFund().getWithdrawalRule() == TreasuryFund.WithdrawalRule.SHARE_OF_WORTH
+                && !new TreasuryFund().paysWhatItEarns());
+        Game earns = copy(), twin = copy();
+        for (Game x : java.util.List.of(earns, twin)) {
+            double payIn = placeablePayIn(x, 1_000_000 * PriceLevel.FACTOR);
+            x.setCashForTest(x.getCash() + payIn);
+            x.fundPayIn(payIn);
+        }
+        // Played at the default until a month's income came in, the twin beside it month for month.
+        int played = 0;
+        while (played < 12 && !(earns.getFund().getMonthDividends() + earns.getFund().getMonthCoupons() > 0)) {
+            play(earns);
+            play(twin);
+            played++;
+        }
+        double income = earns.getFund().getMonthDividends() + earns.getFund().getMonthCoupons();
+        out.printf("   after %d months: dividends $%,.2fk, coupons $%,.2fk, worth $%,.2fk, cash $%,.2fk%n", played,
+                earns.getFund().getMonthDividends(), earns.getFund().getMonthCoupons(), earns.fundValue(), earns.getFund().getCash());
+        check("fixture: the fund holds the town's paper and a month's income came in", income > 0 && earns.fundSharesValue() + earns.fundBondsValue() > 0);
+        earns.setFundWithdrawalRule(TreasuryFund.WithdrawalRule.WHAT_IT_EARNS);
+        check("the rule is set, and recorded as the player's", earns.getFundWithdrawalRule() == TreasuryFund.WithdrawalRule.WHAT_IT_EARNS
+                && earns.getFund().paysWhatItEarns() && !earns.getFund().sellsToPay());
+        close("between months what it owes is the month's income", earns.fundTransferDue(), income, 0);
+        boolean exact = true, whole = true, unsold = true, kept = true, audited = true;
+        double paidSum = 0, earnedSum = 0;
+        boolean twinShares = true;
+        for (int m = 0; m < 3; m++) {
+            double owed = earns.getFund().getMonthDividends() + earns.getFund().getMonthCoupons();
+            double twinIncome = twin.getFund().getMonthDividends() + twin.getFund().getMonthCoupons();
+            audited &= play(earns);
+            play(twin);
+            twinShares &= twin.getFund().getTransferDue() > 0 && twin.getFund().getTransferDue() != twinIncome;
+            TreasuryFund f = earns.getFund();
+            out.printf("   month %d: owed $%,.4fk, due $%,.4fk, paid $%,.4fk, the budget's line $%,.4fk; this month's income $%,.4fk, cash $%,.4fk%n",
+                    m + 1, owed, f.getTransferDue(), f.getTransferPaid(), earns.getEconomyManager().getNationalAccounts().getFundTransfer(),
+                    f.getMonthDividends() + f.getMonthCoupons(), f.getCash());
+            exact &= f.getTransferDue() == owed && f.getTransferPaid() == owed
+                    && earns.getEconomyManager().getNationalAccounts().getFundTransfer() == owed && f.getTransferFromIdle() == 0;
+            whole &= f.getTransferShort() == 0;
+            unsold &= f.getToRaise() == 0 && f.getTransferPaidLate() == 0;
+            // ...and this month's income is held for the next month's transfer: the rule bid none of it.
+            kept &= f.getCash() + 1e-9 >= f.getMonthDividends() + f.getMonthCoupons() && f.cashForTheRule()
+                    == Math.max(0, Math.max(0, f.getCash()) - f.handReserve() - f.earnedOwed());
+            paidSum += f.getTransferPaid();
+            earnedSum += owed;
+        }
+        check("each month the treasury receives exactly the month before's dividends plus coupons", exact);
+        check("...paid whole, from the cash kept back", whole);
+        check("...and nothing is sold to pay it", unsold);
+        check("this month's income is kept from the rule's bids for the next transfer", kept);
+        check("so what it paid is what it earned, and its worth does not fall by the withdrawal", paidSum == earnedSum && paidSum > 0);
+        check("every month's audit closed", audited);
+        check("its twin at the share of worth pays a share of its worth, not its income", twinShares);
+        // Back to the share of worth: the dial's steps were kept.
+        earns.setFundWithdrawalRule(TreasuryFund.WithdrawalRule.SHARE_OF_WORTH);
+        check("back to the share of worth, the dial's steps as they were", !earns.getFund().paysWhatItEarns()
+                && earns.getFund().getWithdrawalSteps() == TreasuryFund.DEFAULT_WITHDRAWAL_STEPS
+                && earns.getFund().earnedOwed() == 0 && earns.fundTransferDue() == earns.getFund().dueOn(earns.fundValue(), earns.fundIdleCash()));
     }
 
     static void theWithdrawal() {

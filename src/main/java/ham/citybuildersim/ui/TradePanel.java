@@ -1,7 +1,5 @@
 package ham.citybuildersim.ui;
 
-import java.util.ArrayList;
-import java.util.List;
 import javafx.geometry.Pos;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
@@ -10,12 +8,13 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /**
- * Trade &amp; the world in the panel (UX12): its six pages in the panel's 560 px. What stays at the top is the tab's five figures in one
- * strip of cells, each a door, and its six chips in one row; under them is TradeScreen's own page ({@link TradeScreen#sections}), drawn
- * narrow. The long tables - the goods, the partners, a nation's - are the wide page's, one door away.
+ * Trade &amp; the world in the panel (UX12): its four pages (UX22; six until then) in the panel's 560 px. Nothing stays at the top: each page
+ * opens with its own verdict and four figures, and the Overview's four doors take the place of the tab strip (the path line over the panel
+ * is the way back); under them is TradeScreen's own page ({@link TradeScreen#sections}), drawn narrow. The long tables - the goods, the
+ * partners, a nation's, the month's statement - are the wide page's, one door away.
  *
  * <p>WHY. The tab was one of the wide pages over the map (Frame), and Jerus asked for the window's other pages in the panel, with
- * the map beside them (UX1's mockup 5). Nothing here reads the model: a figure is the cell the wide page's strip shows.
+ * the map beside them (UX1's mockup 5). Nothing here reads the model: a page's figures are the cells TradeScreen draws.
  */
 final class TradePanel {
 
@@ -33,21 +32,7 @@ final class TradePanel {
         });
         ScrollPane body = PanelPieces.body(trade.ui, column);
         trade.body = body;
-        VBox head = Kept.scope("head", () -> PanelPieces.head(Kept.scope("figures", () -> PanelPieces.figures(figures())),
-                Kept.scope("strip", () -> Pieces.chipStrip(TradeScreen.PAGES, null, trade.tradePage, Palette.SIZE_LABEL, trade::open))));
-        trade.ui.setPage(Kept.scope("panel", () -> PanelPieces.page(head, body)));
-    }
-
-    /** The tab's five, the wide strip's own cells with their figure and note as the panel says them; the currency's says how far it is from parity. */
-    List<PanelPieces.Figure> figures() {
-        List<TradeScreen.Cell> cells = trade.kpiCells();
-        Runnable[] go = trade.kpiDoors();
-        List<PanelPieces.Figure> out = new ArrayList<>();
-        for (int i = 0; i < cells.size(); i++) {
-            TradeScreen.Cell c = cells.get(i);
-            out.add(PanelPieces.Figure.of(c.label(), c.figure(), c.tone(), c.brief()).to(c.value() + "\n" + c.note() + "\n" + c.where(), go[i]));
-        }
-        return out;
+        trade.ui.setPage(Kept.scope("panel", () -> PanelPieces.page(body)));
     }
 
     /** The page's (i) and the wide head's door to its lines over the years, at its foot. */

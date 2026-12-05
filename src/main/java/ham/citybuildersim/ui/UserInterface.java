@@ -775,7 +775,9 @@ public class UserInterface extends Application {
         // below go over all of it, as they went over the page.
         this.frame = new Frame(this, menuScroller);
         this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.alerts.row, frame.needs.box,
-                frame.borrowDock, frame.console.box, frame.ticket.box);
+                frame.borrowDock, frame.dock.scroller, frame.console.box, frame.ticket.box);
+        // The docked cards scroll where the window leaves them less room than they need (PageDock): it is told the stage it stands in.
+        frame.dock.standOn(stagePane);
 
         /*
          * THE PANEL, over the stage (0.7.24): the construction panel at the
@@ -5885,7 +5887,7 @@ public class UserInterface extends Application {
                                financesScreen.financePage = FinancesScreen.FINANCE_HOME;   break;
             case "bank":       bankScreen.bankArea    = null;
                                bankScreen.bankPage    = BankScreen.BANK_HOME;
-                               bankScreen.side        = null;     // the rail's bank icon lands on the choice of the two banks (CBK1)
+                               bankScreen.side        = BankScreen.COMMERCIAL;     // the rail's bank icon lands on the commercial bank (UX22; on a choice of the two banks, CBK1, until then)
                                bankScreen.central.page = CentralBankScreen.OVERVIEW;      break;
             case "trade":      tradeScreen.tradeArea   = null;
                                tradeScreen.tradePage   = TradeScreen.TRADE_HOME;     break;

@@ -24,7 +24,7 @@
 
 **Uses:** [Sankey](Sankey.md) (18), [Sectors](Sectors.md) (4), [ForeignAccounts](ForeignAccounts.md) (1), [Formats](Formats.md) (1)
 
-**Used by (3):** [MoneyBench](MoneyBench.md), [SankeyCheck](SankeyCheck.md), [TradeScreen](TradeScreen.md)
+**Used by (4):** [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [SankeyCheck](SankeyCheck.md), [TradeScreen](TradeScreen.md)
 
 ## Constants
 
