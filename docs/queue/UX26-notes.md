@@ -166,3 +166,10 @@ the getter byte-for-byte. No mutation is committed, and no mutation result is cl
 The helper prepares new baseline scripts only and starts no JVM during this wait.
 The remaining work listed above still applies, now using 102e9d5de/HF1 as the
 simulation baseline and incorporating UX25's mends once it ships.
+- Evidence helper finished without starting a JVM or harness. Prepared and syntax-
+  checked target-only scripts at `../cl-UX26-baseline/target/UX26-HF1-before/`:
+  `commands.txt` gives the sequential launch commands. They retain exact main
+  102e9d5de, guard memory/PIDs, capture both fixtures through PagePictures and log
+  the missing Picture contract as red, then collect all eight official trace CSVs.
+  Runtime use is still owed. The existing all-OK check log is historical, not a
+  mutation result. Both worktrees are clean; all builder/helper jobs have ended.
