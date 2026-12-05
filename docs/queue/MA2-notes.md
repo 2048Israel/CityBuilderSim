@@ -56,6 +56,9 @@ sentence, PHB1, MTW1, PLT1 standing, and KFS1's row dropped.
 - Main 0.9.277 (UXE1, the interface only) is merged (05d87510f). MA2
   lengthens one help paragraph on the Policy screen (the stance's
   sentence), so UXE1's new DrawnEdgeCheck ran on the laptop: all OK.
+- Main 0.9.278 (UX20, the interface only, its trace identical) is merged
+  (3f9195fb9). It moves parts of PolicyScreen; MA2's sentence merged
+  clean beside them, and DrawnEdgeCheck is all OK again.
 
 ## The question: why the prototype lets fabricated steel go
 
