@@ -57,6 +57,40 @@ now has MED2's play-on (FRW1_DUST_MONTHS=12), confirmed by the helper, but
 this merged tree's SaveFileCheck has not run. Retire that row after green.
 No 80 request or readiness claim has been made.
 
+At 17:20 the orchestrator overrode the admission block by mail
+20261205-171957-197-orchestrator-f5a7: UX25 runs on the box; the laptop
+process is only its ssh wrapper. Run the seven remaining short named
+checks directly on the laptop while the box is occupied, one JVM at a
+time, checking Win32_OperatingSystem committed memory before each start
+and waiting above 80%; timing, pictures and the 80 stay on the box. Return
+to check-box when the box is free. Resumed with the suite's 2 GB heap,
+64 MB start, ExitOnOutOfMemoryError and JDK 21's GCLocker retry flags;
+both data files are explicit, JavaFX is headless. The current runner
+records each JVM's Windows PID and exit in `target/ma2cx-local.progress`;
+each harness's output is `target/checks/<Name>.txt`. The 80 remains gated
+on the orchestrator's go after UX25's gate.
+
+At 17:32 MA2-checks read the completed outputs: SaveFileCheck ends
+`All checks passed` (including its child), 2,227 OK lines across the
+combined output; HomeMarketCheck has 1,603 checks, 0 failed. Neither has
+an assertion red, exception or OOM. The obsolete FRW1/HF1 and HMD1
+known-reds rows are retired; HMD1's queued follow-up remains because a
+different played path passing does not mend the closing-dust mechanism.
+The direct launcher's ExitCode field was lost after WaitForExit/Refresh:
+these two verdicts come from the complete assertion summaries, not from
+the blank exit fields. A separate process-handle monitor now captures
+subsequent exits in `target/ma2cx-exits.progress`. The helper is checking
+the provenance of a data-file warning in SaveFileCheck's child output.
+
+At 17:34 MA2-checks reported a new MonetaryCheck red while the harness
+continued: `the original common headline basket at observed grocery floors
+retains at least the effect bound`. This is not the recorded MTW1 timing
+line. The helper is tracing HF1's mend, the current metrics and the prior
+MA2 review, with reality checked before any proposed change to a law.
+No threshold, fixture, model or check has been changed; the 80 request
+waits for the reading. The publication paragraph no longer claims all
+MonetaryCheck rate laws pass while this result is unresolved.
+
 **Earlier handoff (12-04 07:55, after the laptop's restart).**
 - Main 0.9.274 (MED2) is merged (671cae5c2). MonetaryCheck,
   PriceLevelCheck, CentralBankPaceCheck, HomeMarketCheck and
