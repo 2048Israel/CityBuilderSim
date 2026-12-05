@@ -735,6 +735,11 @@ of them named in my named runs (pick.sh did not reach NewGameCheck or MoneyWords
   UX22's room method and test hook stay as taken (its caller list corrected: the entry's six and its longest two), so
   UX22 takes these same lines. No figure of the model changes (a harness hook and a harness's order).
 
+**Dry run 2** (a1ad97569 on main 6f98e56b6, run /home/jerus/cbs/runs/cbs-gate-UX20-C3yP2yon): green, gate exit 0. The
+suite in 3,135 s, exit 3: known reds only (AutoBuildCheck, GroundSkipCheck, HousingDoorCheck, MonetaryCheck, OilCheck,
+OrderDoorCheck, PlanCheck, PowerPlanCheck, RailDrawCheck, RoadCheck, ScaleCheck, main's by docs/notes/gate.txt); "the tree
+is as it was".
+
 ## The trace
 
 The default `LongPlaytest`, traced (`-Dplaytest.trace`, both data files named, `-Xmx4g`, one JVM at a time, on the

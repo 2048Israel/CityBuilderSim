@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX20-C3yP2yon -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — UX20, People, Household money, Services and Government redone — 2026-12-04, ready, see docs/queue/UX20-notes.md
