@@ -4637,6 +4637,14 @@ final class SectorScreen {
             for (int i = 0; i < LANES.length; i++) {
                 Region tick = new Region();
                 Label label = new Label();
+                // As in Kept's labels, an absent mark's empty skin text holds no old bounds.
+                label.getChildrenUnmodifiable().addListener((javafx.collections.ListChangeListener<Node>) change -> {
+                    while (change.next()) for (Node child : change.getAddedSubList()) {
+                        if (child instanceof javafx.scene.text.Text && child != label.getGraphic() && !child.visibleProperty().isBound()) {
+                            child.visibleProperty().bind(label.textProperty().isNotEmpty());
+                        }
+                    }
+                });
                 label.setMinWidth(Region.USE_PREF_SIZE);
                 ticks.add(tick);
                 labels.add(label);

@@ -566,3 +566,24 @@ for the people run the other way: 0.66 to 0.93 of the base's on 0.9.282 and 0.68
    those children in the orphan section.
 6. The People screen's households line and RealEstate's count read the counted households; the matrix's own total and
    average size stay the matrix's. Rec: as built (the brief named those figures).
+
+## HF1cx: finishing dry run 3's three kept reds (2026-12-05)
+
+- Took over at `8f78cdb18`, with main `86e6984b5` (0.9.283) already merged. A read-only Codex helper,
+  `HF1-kept-trace`, traced each cause in its own detached worktree and reported complete by bus at 14:14.
+- Retail and Freight's Investors pages keep `ShareLadder` through `shareCard`'s `Kept.of`. An absent bid, ask or
+  last mark clears and hides its label. The previous HF1 mend already zeroed the label's Region bounds, but its
+  raw `new Label()` bypassed `Kept.newLabel`'s empty-text skin guard: the old skin Text still held 13 px of height.
+  `ui/SectorScreen.ShareLadder` now installs that same text-visibility binding locally, once at construction; words
+  returning make the skin visible again. The geometry reset stays as it was. This is UX25's shared file: the mend is
+  confined to the share ladder's constructor, away from its operationsPage, sectorCard, SectorPane and flowCard work.
+- The Land office panel's `bestOffers` short-buy scope calls `fellShortCard`, which draws `Pieces.alert`. Its kept
+  heading can previously have been an alert's body, retaining wrap=true and maxWidth=530. `ui/LandScreen.fellShortCard`
+  now explicitly sets the heading's wrap=false and computed max width on every branch (cash, paper, overdraft),
+  matching a fresh heading. ★ Keep this reset local to the Land office; no shared Pieces or Frame method changes.
+- No changes to `ui/Kept.java`, harnesses, fixture premises, conservation, saves or threading. Only the two `ui/`
+  files above changed since takeover: the model trace is unchanged, so the 80's PASS at `479f18b84` against
+  `docs/ensemble/0.9.282.md` and REV-HF1's SHIP stand; no new ensemble or review is owed for these local screen mends.
+- Next verification: KeptCheck by name on the gate box only, then `./batch-check.sh --fast`. The full batch's pick
+  remains ALL (305 harnesses, Game has 261 readers); do not run --pick. Keep the provisional marker until the
+  orchestrator's go and a green dry run. No new manual work.
