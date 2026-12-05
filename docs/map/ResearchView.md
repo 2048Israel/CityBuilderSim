@@ -1,6 +1,6 @@
 # ResearchView.java - 1,168 lines · 94 methods · 11 constants · model
 
-`ham/citybuildersim/ResearchView.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ResearchView.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > What the research screens draw (R5): every discovery on a timeline by field (found here, or from abroad on history's date), the equipment each
 > sector's stacks carry with the verdict on it, the recipes in use, how a building became known to the city (the NEW mark and "where it came from"
@@ -24,7 +24,7 @@
 
 **Uses:** [Research](Research.md) (43), [Game](Game.md) (24), [ResearchCatalog](ResearchCatalog.md) (16), [BuildingsTemplate](BuildingsTemplate.md) (16), [ResearchPreview](ResearchPreview.md) (12), [EducationType](EducationType.md) (11), [Pieces](Pieces.md) (11), [LicenceFees](LicenceFees.md) (8), [BuildingsStacks](BuildingsStacks.md) (6), [CityCalendar](CityCalendar.md) (5), [Recipe](Recipe.md) (5), [Equipment](Equipment.md) (4), [Dials](Dials.md) (4), [DecisionLog](DecisionLog.md) (3), [JobType](JobType.md) (3), [EquipmentFit](EquipmentFit.md) (2), [BuildingManager](BuildingManager.md) (2), [PolicyDates](PolicyDates.md) (1)
 
-**Used by (19):** [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [FB13Check](FB13Check.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HistorySave](HistorySave.md), [HistoryScreen](HistoryScreen.md), [Inbox](Inbox.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [MapHooksCheck](MapHooksCheck.md), [ResearchCheck](ResearchCheck.md), [ResearchPreviewCheck](ResearchPreviewCheck.md), [ResearchScreen](ResearchScreen.md), [ResearchViewCheck](ResearchViewCheck.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [TimeChart](TimeChart.md)
+**Used by (18):** [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [FB13Check](FB13Check.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HistorySave](HistorySave.md), [HistoryScreen](HistoryScreen.md), [Inbox](Inbox.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [MapHooksCheck](MapHooksCheck.md), [ResearchCheck](ResearchCheck.md), [ResearchPreviewCheck](ResearchPreviewCheck.md), [ResearchScreen](ResearchScreen.md), [ResearchViewCheck](ResearchViewCheck.md), [SectorScreen](SectorScreen.md), [TimeChart](TimeChart.md)
 
 ## Sections
 

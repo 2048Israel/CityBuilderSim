@@ -1,6 +1,6 @@
 # Parking.java - 1,037 lines · 77 methods · 3 constants · model
 
-`ham/citybuildersim/Parking.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Parking.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > Aggregate shared parking pools, rights and leases over the housing stock. One pool per housing recipe (template id):
 > its supply S (standing structures x recipe.sharedParking), the included rights I (standing structures x the sum over
