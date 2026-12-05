@@ -187,6 +187,9 @@ the geometry control. No picture set has been published as the final record.
   later pages, so it missed the new panels and their docks. PagePictures now
   names those two forms explicitly; the branch's `branch3-*` sets are
   superseded by `branch4-*`. Main's `main3-*` before sets remain at 86e6984b5.
+  The final walk also names Promises' The money explicitly, in the panel and
+  Wide, and resets By whom for the other promise shots so the flow does not
+  silently replace the list. The final branch sets are `branch5-*`.
 - What a payslip loses is `TaxPolicy.payslipShare(null)` (the wage tax and the three premiums, 0.7.36): already one
   getter, so none added; the mail chip's count is `Inbox.unreadLetters()` (UX3): already there.
 - ★ PromisesFlow's Students promise is the schools' staff and buildings plus the students' grants (PolicyPreview.Promises

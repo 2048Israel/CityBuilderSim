@@ -206,9 +206,20 @@ public final class PagePictures {
         policyAreas.addAll(List.of(PolicyScreen.OLD_DOORS));
         for (String a : policyAreas) {
             for (String p : policyPages(a)) {
-                out.add(new Page("policy-" + slug(a) + "-" + slug(p), () -> { ui.pressRail("policy"); ui.policyScreen.open(a, p); ui.frame.widen(false); }));
+                out.add(new Page("policy-" + slug(a) + "-" + slug(p), () -> {
+                    ui.pressRail("policy");
+                    if (PolicyScreen.PROMISES.equals(a)) ui.policyScreen.promisesView = PolicyScreen.BY_WHOM;
+                    ui.policyScreen.open(a, p);
+                    ui.frame.widen(false);
+                }));
             }
         }
+        out.add(new Page("policy-promises-money", () -> {
+            ui.pressRail("policy");
+            ui.policyScreen.open(PolicyScreen.PROMISES, PolicyScreen.PROMISES_HOME);
+            ui.policyScreen.chooseView(PolicyScreen.THE_MONEY);
+            ui.frame.widen(false);
+        }));
         out.add(new Page("history", () -> ui.pressRail("reports")));
         out.add(new Page("rankings", () -> { ui.pressRail("rankings"); ui.frame.widen(false); }));
         // (UX11) What opens under Finances' areas: a line of the book, closing one, a security of the fund. (UX22) A line's page and Close it now are one ticket on the book now: the first is the book with the longest line's ticket open, the second the same ticket with half its face asked (the names stay, so a picture is the same picture before and after).
