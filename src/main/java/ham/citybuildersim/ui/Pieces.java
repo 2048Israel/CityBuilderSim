@@ -6594,7 +6594,7 @@ public final class Pieces {
        THE PIECES CITY HISTORY ADDED (0.7.37)
 
        The last of the rail's screens redrawn in Build's style (the project's
-       spec-history-0736.md, section 6) needed two. A CHART CARD'S HEAD: a
+       spec-history-0736.md, section 6) needed two. A CHART CARD'S HEAD (gone in UX23 with its callers): a
        line's name, its figure now and how far it moved over the chart's
        window, with whatever controls the card carries at the right - City
        History's two pinned charts, and the Bank's history cards and the
@@ -6603,78 +6603,6 @@ public final class Pieces {
        high, a hollow tick where it started and a dot where it ended - the
        reading cards under History's big chart.
        ===================================================================== */
-
-    /**
-     * A chart card's head (0.7.37): its parts, so a month landing can count the figure up and a click can
-     * open the line. Kept (KP1): a box that stages its children like Kept's own, its three labels the ones
-     * chartCardHead() hands it at each draw.
-     */
-    public static final class CardHead extends HBox implements Kept.Staging {
-        /** The line's name, its figure now, and its move over the window. */
-        public Label name, figure, change;
-        private javafx.collections.ObservableList<javafx.scene.Node> stage;
-
-        CardHead() {
-            super(8);
-        }
-
-        @Override public javafx.collections.ObservableList<javafx.scene.Node> getChildren() {
-            return stage != null ? stage : super.getChildren();
-        }
-
-        @Override public void stage() {
-            stage = javafx.collections.FXCollections.observableArrayList();
-        }
-
-        @Override public void commit() {
-            javafx.collections.ObservableList<javafx.scene.Node> want = stage;
-            stage = null;
-            if (want != null) Kept.set(super.getChildren(), want);
-        }
-    }
-
-    /**
-     * A chart card's head (0.7.37): `name` in the label grey, `figure` in
-     * Plex Mono 17, `change` beside it in the body's ink - never a verdict's
-     * colour: a line rising is not good news by rising - then a gap and
-     * whatever `right` holds. A click on the name runs `open` (null: the
-     * name is only words). The name wraps rather than end in "...".
-     */
-    public static CardHead chartCardHead(String name, String figure, String change, Runnable open,
-                                         javafx.scene.Node... right) {
-        Label n = Kept.label(name);
-        n.setWrapText(true);
-        n.setMinWidth(60);
-        String rest = Palette.words(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL);
-        n.setStyle(rest);
-        if (open != null) {
-            // Kept (KP2): the look the pointer calls for is chosen from isHover() where it is set.
-            String hand = rest + " -fx-cursor: hand;";
-            String over = hand + " -fx-underline: true;";
-            n.setStyle(n.isHover() ? over : hand);
-            Kept.give(n.onMouseEnteredProperty(), e -> n.setStyle(over));
-            Kept.give(n.onMouseExitedProperty(), e -> n.setStyle(hand));
-            Kept.give(n.onMouseClickedProperty(), e -> open.run());
-        }
-        Label f = Kept.label(figure);
-        f.setStyle(Palette.figure(Palette.SIZE_LEAD, Palette.TEXT_HEAD));
-        f.setMinWidth(Region.USE_PREF_SIZE);
-        Label c = Kept.label(change == null ? "" : change);
-        c.setStyle(Palette.figure(Palette.SIZE_LABEL + 1, Palette.TEXT_BODY));
-        c.setMinWidth(Region.USE_PREF_SIZE);
-        CardHead head = Kept.of(CardHead.class, CardHead::new);
-        head.setSpacing(8);
-        head.name = n;
-        head.figure = f;
-        head.change = c;
-        Region gap = Kept.region();
-        HBox.setHgrow(gap, Priority.ALWAYS);
-        head.getChildren().addAll(n, f, c, gap);
-        for (javafx.scene.Node r : right) if (r != null) head.getChildren().add(r);
-        head.setAlignment(Pos.CENTER_LEFT);
-        head.setMinHeight(28);
-        return head;
-    }
 
     /**
      * A range bar (0.7.37): where a line ended in its own range over a
@@ -6776,7 +6704,7 @@ public final class Pieces {
        for a gain and red for a loss, with a sign and an arrow always (but
        on a figure that rounds to no money at all), and the body's ink
        under BRIDGE_NOTHING; never on a price, a price's move, a yield or a
-       chart line (chartCardHead()'s rule). And MONEY AT A UNIT'S EDGE:
+       chart line (the chart card's rule). And MONEY AT A UNIT'S EDGE:
        Money wrote 999,600 as "$1000k" and 999.96 million as "$1000.0M", and
        tidyMoney() said them in the next unit's words, for these two; since
        0.7.40 Money.tightMoney() does that itself for every screen, and

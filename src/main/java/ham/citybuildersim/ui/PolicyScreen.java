@@ -1827,9 +1827,9 @@ final class PolicyScreen {
        moved here and are not copied: the central bank's holdings rules are on Bank > Central bank > The dials (CentralDials).
        ===================================================================== */
 
-    /** The bank rules drawn on a track, in the order the page shows them: the bank's own, then the window's (the page's two groups). */
+    /** The bank rules drawn on a track, in the order the page shows them: the bank's own (LE1's large-exposure limit among them: the most one borrower group may owe against the bank's capital), then the window's (the page's two groups). Every BankRules.Dial is in one of these three lists: PolicyPagesCheck counts a slider for each. */
     static final BankRules.Dial[] ON_THE_BANK = {BankRules.Dial.CAPITAL_MINIMUM, BankRules.Dial.COUNTERCYCLICAL, BankRules.Dial.LEVERAGE_MINIMUM,
-            BankRules.Dial.RESERVE_REQUIREMENT};
+            BankRules.Dial.RESERVE_REQUIREMENT, BankRules.Dial.LARGE_EXPOSURE};
     static final BankRules.Dial[] THE_WINDOW = {BankRules.Dial.WINDOW_SPREAD, BankRules.Dial.WINDOW_LIMIT};
     /** ...and the rules that bear on borrowers, which are BankRules' too: the mortgage's debt to income and loan to cost, and business credit. */
     static final BankRules.Dial[] ON_BORROWERS = {BankRules.Dial.MORTGAGE_DTI, BankRules.Dial.MORTGAGE_LTC, BankRules.Dial.BUSINESS_LTA};

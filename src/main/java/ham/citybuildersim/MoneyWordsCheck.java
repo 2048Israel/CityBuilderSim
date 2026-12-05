@@ -174,7 +174,7 @@ public class MoneyWordsCheck {
         out.add(new Named("People", () -> { bench.drawKept(); return bench.pageTop(); }));
         out.add(new Named("City History", () -> { bench.drawHistoryKept(); return bench.pageTop(); }));
         out.add(new Named("the header and the rail", () -> { bench.drawChromeKept(); return bench.chromeTops(); }));
-        out.add(new Named("the city, construction and inbox panels", () -> { bench.drawPanelsKept(); return bench.panelTops(); }));
+        out.add(new Named("the city and construction panels", () -> { bench.drawPanelsKept(); return bench.panelTops(); }));
         for (String p : new String[]{"Roads", "Transit", "Freight", "Ports"}) {
             out.add(page(bench, "Infrastructure, " + p, bench.infrastructure(), () -> bench.infraOpen(p, "All")));
         }

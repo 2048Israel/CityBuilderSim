@@ -1019,31 +1019,6 @@ final class AlertsScreen {
         ui.landScreen.showLandMenu();
     }
 
-    /** One story in a list - the dropped-down inbox's, which KeptBench still draws (UX23): the alert, and its lines, the newest last. */
-    static VBox storyRow(Inbox.AlertStory s, Runnable go) {
-        Label title = words(s.title(), Palette.strong(12, s.isSettled() ? Palette.TEXT_LABEL : Palette.TEXT_HEAD));
-        Label lines = words(storyWords(s), Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        VBox row = Kept.column(2, title, lines);
-        row.setStyle("-fx-padding: 6 8 6 10; -fx-border-color: " + (s.isSettled() ? Palette.EDGE : Palette.WARN)
-                + "; -fx-border-width: 0 0 0 2; -fx-cursor: hand;");
-        Kept.give(row.onMouseClickedProperty(), e -> go.run());
-        return row;
-    }
-
-    /** "opened Mar 1907 · dismissed May 1907 · settled Jan 1908", the first and the last five of a long one. */
-    static String storyWords(Inbox.AlertStory s) {
-        StringBuilder out = new StringBuilder();
-        for (int i = 0; i < s.size(); i++) {
-            if (s.size() > 6 && i > 0 && i < s.size() - 5) {
-                if (i == 1) out.append(" · …");
-                continue;
-            }
-            if (i > 0) out.append(" · ");
-            out.append(s.said(i)).append(' ').append(CityCalendar.format(s.month(i)));
-        }
-        return out.toString();
-    }
-
     /* ----- pieces ----- */
 
     private static VBox card() {

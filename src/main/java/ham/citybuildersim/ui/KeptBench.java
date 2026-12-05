@@ -3180,8 +3180,8 @@ public final class KeptBench {
 
     /**
      * The first node of a kind on the page, or null: "rowGoes" (City History's row that moves the chart), "door"
-     * (Pieces.door: words and a "›"), "limitCell" (a vitals cell that is a door), "chartCardHead" (a chart card's name,
-     * a click on it opens the chart), "landRow" (an offer's row), "oreCard" (the land office's ore card), "doorCard"
+     * (Pieces.door: words and a "›"), "limitCell" (a vitals cell that is a door),
+     * "landRow" (an offer's row), "oreCard" (the land office's ore card), "doorCard"
      * (Services' card made a door), and since KP3 Build's "jobTile" (the wide Overview's tile for a city category) and "marketTile" (its row's tile for a market
      * category), since UX7 its "buildTile" (a building's tile), "buildRow" (its row in the catalogue), "buildCategory" (a category's button) and "buildFamily" (a family's header), and since KP4 the
      * Sectors list's "sectorCard" (a business's card), since KP5 the money screens' "bankCard", "rungName", "financeCard", "bookRow" and "sheetRow" (UX11: a table's row that opens),
@@ -3196,7 +3196,6 @@ public final class KeptBench {
                 case "rowGoes" -> n instanceof Pane && style.contains("-fx-padding: 4 6 4 6; -fx-background-radius: 6");
                 case "door" -> n instanceof Label l && l.getText() != null && l.getText().endsWith(" ›") && style.contains("-fx-cursor: hand");
                 case "limitCell" -> n instanceof VBox && n.getOnMouseClicked() != null && style.contains("-fx-padding: 0 14 0 14");
-                case "chartCardHead" -> n instanceof Label && n.getParent() instanceof Pieces.CardHead h && h.name == n;
                 case "landRow" -> n instanceof Pane && style.contains("-fx-padding: 0 6 0 6; -fx-background-radius: 4");
                 case "oreCard" -> n instanceof Pane && Kept.tipOf(n) != null && Kept.tipOf(n).getText().startsWith("Mines are built under Build");
                 case "doorCard" -> n instanceof VBox && n.getOnMouseClicked() != null && style.contains("-fx-background-radius: 8")
@@ -4961,12 +4960,21 @@ public final class KeptBench {
      * nothing folded open and nothing staged. Zoning's pages are drawn from the same pool.
      */
     public Page policy(String name, String area, String page) {
+        return policy(name, area, page, new String[0]);
+    }
+
+    /** The line Taxes keeps open once its income rates are a dial each, not the one (PolicyScreen.UNLINKED): policy(...)'s `open`. */
+    public static final String TAXES_UNLINKED = PolicyScreen.UNLINKED;
+
+    /** ...with the lines `open` opened after it (a fold, or Taxes' "taxes:unlinked", which draws a dial each for the three income rates). */
+    public Page policy(String name, String area, String page, String[] open) {
         PolicyScreen s = ui.policyScreen;
         return new Page(name, "showPolicyMenu", () -> s.pool, pool -> timed(pool, s::drawPage), () -> {
             s.forget();
             s.openLines.clear();
             s.dropProposal();
             policyOpen(area, page);
+            for (String line : open) s.openLines.add(line);
         });
     }
 
@@ -4980,6 +4988,11 @@ public final class KeptBench {
             for (String page : PolicyScreen.pagesOf(area)) out.add(new String[]{area, page});
         }
         return out;
+    }
+
+    /** The area and page an old door's names stand for now (PolicyScreen.homeOf): Research's Funding is Research's one page. */
+    public static String[] policyHomeOf(String area, String page) {
+        return PolicyScreen.homeOf(area, page);
     }
 
     /** The page of the zone of a sector, as the area's tabs name it. */
@@ -5060,6 +5073,24 @@ public final class KeptBench {
         List<javafx.scene.control.Slider> out = new ArrayList<>();
         each(column, n -> {
             if (n instanceof javafx.scene.control.Slider s) out.add(s);
+        });
+        return out;
+    }
+
+    /** The slider of a research lever's line (a field's grant or prize, by the key it is staged under: researchGrantKey, researchPrizeKey), or null where the page draws none. */
+    public javafx.scene.control.Slider researchSlider(String leverKey) {
+        javafx.scene.control.Slider[] found = {null};
+        each(column, n -> {
+            if (found[0] == null && leverKey.equals(n.getProperties().get(ResearchScreen.LEVER_OF))) found[0] = find(n, javafx.scene.control.Slider.class, s -> true);
+        });
+        return found[0];
+    }
+
+    /** The research lever lines the page draws (a field's grant and prize), by the key each is staged under, in the order drawn: a field has them only where a problem is in reach or one is set. */
+    public List<String> researchLeverLines() {
+        List<String> out = new ArrayList<>();
+        each(column, n -> {
+            if (n.getProperties().get(ResearchScreen.LEVER_OF) instanceof String key) out.add(key);
         });
         return out;
     }
@@ -5146,6 +5177,26 @@ public final class KeptBench {
     /** What a kind of school's card says of the research posts it carries (ResearchScreen.postsWords()), or null for none. */
     public static String researchPostsWords(List<ham.citybuildersim.ResearchView.SchoolPosts> posts) {
         return ResearchScreen.postsWords(posts);
+    }
+
+    /** What a field's head says of its finds under its schools (ResearchScreen.findsWords()): "2 found here, 8 from abroad". */
+    public static String researchFindsWords(ham.citybuildersim.ResearchView.FieldReach r) {
+        return ResearchScreen.findsWords(r);
+    }
+
+    /** Whether the page draws a field's prize and grant lines (ResearchScreen.drawsLevers()): a problem in reach, or a lever set. */
+    public static boolean researchDrawsLevers(ham.citybuildersim.ResearchView.FieldReach r, ham.citybuildersim.ResearchView.Funding fu) {
+        return ResearchScreen.drawsLevers(r, fu);
+    }
+
+    /** The line under a field's grant dial where a school hosts the field (ResearchScreen.grantSub()). */
+    public static String researchGrantSub(ham.citybuildersim.ResearchView.Funding fu) {
+        return ResearchScreen.grantSub(fu);
+    }
+
+    /** The line under a field's prize dial where no lab's threshold is marked on it (ResearchScreen.prizeSub()). */
+    public static String researchPrizeSub(ham.citybuildersim.ResearchView.Funding fu, boolean researching) {
+        return ResearchScreen.prizeSub(fu, researching);
     }
 
     /** The sentence a Funding card ends in for this read of the field (ResearchScreen.sayWords()). */

@@ -270,7 +270,10 @@ final class ResearchScreen {
         HBox.setHgrow(gap, Priority.ALWAYS);
         HBox head = Kept.row(10, Kept.scope("icon", () -> iconSquare(fieldIcon(f), fieldColour(f), 30, 15)),
                 Kept.column(1, name, PolicyScreen.muted(r.schoolsWords() + " · " + findsWords(r))), gap,
-                Kept.scope("reach", () -> r.inReach() > 0 ? chip(r.inReach() + " in reach", Palette.WARN) : PolicyScreen.muted("none in reach")));
+                // Two scopes, one a state: the chip and the muted words are two kinds of label (the words wrap, the chip's does not), and a label one state
+                // kept would bring its wrap into the other's when a month moves a field's problems from none to some (KeptCheck 95: "1 in reach" wrapped).
+                r.inReach() > 0 ? Kept.scope("reach", () -> chip(r.inReach() + " in reach", Palette.WARN))
+                        : Kept.scope("none in reach", () -> PolicyScreen.muted("none in reach")));
         head.setAlignment(Pos.CENTER_LEFT);
         VBox card = Kept.column(8, head);
         card.setMaxWidth(Double.MAX_VALUE);

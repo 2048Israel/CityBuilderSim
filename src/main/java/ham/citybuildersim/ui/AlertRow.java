@@ -192,6 +192,14 @@ final class AlertRow {
     /** Whether a mark's card is open: Esc is the frame's then, and puts it away first (Frame.escape()). */
     boolean cardOpen() { return opened != null; }
 
+    /** A bench's press on the first red mark: its card opens where none is open (a second press would put it away); false where no red mark is drawn. */
+    boolean openFirstCardForCheck() {
+        if (opened != null) return true;
+        if (reds.isEmpty() || row.getChildren().isEmpty()) return false;
+        toggle(reds.get(0).kind(), row.getChildren().get(0));
+        return opened != null;
+    }
+
     /** Whether the marks are drawn compact now (the figure alone), for a check. */
     boolean compact() { return compact; }
 
