@@ -494,8 +494,8 @@ public class DebtManager {
     /** The persistent inflation signal begins past 0.05 percentage points of year-over-year headline minus target, half a tenth-point reporting step; its edge is neutral (est.). */
     public static final double NEUTRAL_INFLATION_BAND = .0005;
 
-    /** A year-over-year miss must exceed two percentage points to override opposing labour after a full year, a material departure from the 2% target rather than the reviewer's one-point miss (est.). */
-    public static final double NEUTRAL_OVERRIDE_GAP = .02;
+    /** A year-over-year miss must exceed one percentage point to override opposing labour after a full year, retaining material deviations while the reviewer's exact one-point miss stays at the neutral edge (est.). */
+    public static final double NEUTRAL_OVERRIDE_GAP = .01;
 
     /** The large annual miss must persist in one direction through twelve consecutive rule months before it overrides labour (est.). */
     public static final int NEUTRAL_OVERRIDE_MONTHS = 12;

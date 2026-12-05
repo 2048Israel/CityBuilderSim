@@ -470,7 +470,7 @@ public class NeutralRateCheck {
                 dm.ruleHoldsTheDial() && !bits(dm.getNeutralEstimate(), DebtManager.NEUTRAL_RATE),
                 String.format("month %d, the estimate %.8f", town.getMonth(), dm.getNeutralEstimate()));
         // Distinctive controlled persistence state tests serialization; the native learning premise above remains unchanged.
-        dm.setNeutralInflationRun(7);
+        dm.setNeutralInflationRun(-7);
         double saved = dm.getNeutralEstimate(), savedTrend = dm.getUnemploymentTrend();
         quietly(() -> town.saveGame(SLOT, "the rule's own neutral"));
 
@@ -479,7 +479,7 @@ public class NeutralRateCheck {
         check("saved and loaded fresh, the estimate is the saved one to the bit", bits(twin.getDebtManager().getNeutralEstimate(), saved));
         check("...and so is the labour gate's trend, a number once the town has played", Double.isFinite(savedTrend)
                 && bits(twin.getDebtManager().getUnemploymentTrend(), savedTrend), String.format("%.12g against %.12g", twin.getDebtManager().getUnemploymentTrend(), savedTrend));
-        check("the signed inflation-persistence state crosses to the bit", twin.getDebtManager().getNeutralInflationRun() == 7);
+        check("the signed inflation-persistence state crosses to the bit", twin.getDebtManager().getNeutralInflationRun() == -7);
         play(town);
         play(twin);
         DebtManager td = twin.getDebtManager();
@@ -499,7 +499,7 @@ public class NeutralRateCheck {
         check("fixture: the save carries the estimate", json.has("policyNeutral") && bits(json.get("policyNeutral").getAsDouble(), saved));
         check("fixture: ...and the labour gate's trend", json.has("policyUnemploymentTrend") && bits(json.get("policyUnemploymentTrend").getAsDouble(), savedTrend));
         check("fixture: the save carries nonzero inflation persistence", json.has("policyNeutralInflationRun")
-                && json.get("policyNeutralInflationRun").getAsInt() == 7);
+                && json.get("policyNeutralInflationRun").getAsInt() == -7);
         json.remove("policyNeutralInflationRun");
         Files.writeString(file, json.toString());
         Game beforePersistence = new Game(old);

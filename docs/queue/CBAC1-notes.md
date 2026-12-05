@@ -5,6 +5,29 @@ section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
 Finishing builder: Codex (GPT-6.1-Sol), bus CBAC1cx, taking over 9351a2d7e on 2026-12-05.
 
+## Sustained-deviation threshold: address the observed m84 reset (12-05, 18:50, validation pending)
+
+The delegated 5a1b23ebb trace matches every row of both compiled candidate runs to the bit, including the actual private
+counter projection versus the stored next count. The 2-point exception **does** repair the first m72 veto: after 53 strong
+annual readings (m31-83), it overrides opposing labour m72-83. At **m84**, however, the run resets 12 to 0 solely because the
+annual miss is **1.996997 points**, only **0.003003 points** below the cutoff. The labour gap is still **-0.779284 points**.
+That is also the first estimate divergence from the recovering ORIGINAL-input current-gate control: candidate holds while
+that control learns UP. Further vetoes m84-126 (annual deviations 1.997 to .021 points) and m181-193 (-.154 to -.005 points)
+are all before the shock. At the shock, both legs already allow DOWN; its large-negative counter matures only at m621,
+after the raw stop begins m614. Releasing that stop would break an original assertion, and it is unchanged.
+
+★ Use a **strictly greater than 1 percentage point** annual miss for the same full **12 consecutive rule months**. This keeps
+a material long-lived deviation (including the observed near-two-point miss) observable after the first correction; the
+reviewer's exact one-point miss is at the neutral edge and still never overrides, even after two years. The choice addresses
+the measured loss of evidence at m84, not a changed fixture or a fitted tolerance. The known sustained 1.733-point bias that
+prompted the two-signal decision also lies above this cutoff. Both values remain explicit design estimates, not an empirical
+neutral estimator. No further parameters change. The saved-state fixture now uses **-7**, so the signed counter's negative
+side must survive serialization too. Its independent native-learning premise is unchanged.
+
+This variant is fixed before its rerun. NeutralRateCheck, then RateRuleCheck and full SaveFileCheck are queued sequentially;
+all eight original assertions remain the gate to further validation. Delegate report `20261205-184713-566-CBAC1-fixture-fd4d`;
+normal admission, javac PID38624 OS/counter67.07/64.33%, java PID29744 65.17/65.99%, both exit0 and ended, with no model edits.
+
 ## The comparative trace and persistent-inflation exception (12-05, 18:34, validation pending)
 
 The starter's 18:08 instruction asks for the old path and first divergence, rather than stopping at the spiral's equation.
