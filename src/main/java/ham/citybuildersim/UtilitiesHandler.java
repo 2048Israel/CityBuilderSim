@@ -621,6 +621,16 @@ public class UtilitiesHandler {
 
     public double getWaterPowerPaid() { return waterPowerPaid; }
 
+    /**
+     * What power nets from outside the city (UX20, REV-UX20): its books' net income, which carries the water works'
+     * payment to it (getElectricityIncome()), less that payment, made inside the city and counted nowhere in the
+     * treasury. Reads; changes nothing. Services' Utilities pages lead each book with it.
+     */
+    public double getPowerNetOutside() { return getElectricityIncome() - waterPowerPaid; }
+
+    /** ...and what water nets from outside: its books' net income (less the same payment) with the payment put back; the two together are getServiceNetIncome()'s pair, the transfer in neither. */
+    public double getWaterNetOutside() { return getWaterIncome() + waterPowerPaid; }
+
 
     public void setPowerObservationSources(IntSupplier month, DoubleSupplier firm) {
         observationMonth = month;

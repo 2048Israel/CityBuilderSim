@@ -13,6 +13,7 @@ import java.util.Arrays;
  * 3. The last twelve months, including folded history. 4. Existing policy
  * previews and buyback quotes, without changing cash, dials or debt.
  * 5. A save restores the same reading before another month passes.
+ * 6. (UX20) The month without what is not tax: the taxes less all that was paid out, on the young town, the city of millions and a deficit.
  */
 public final class GovernmentViewCheck {
     static int fails;
@@ -236,8 +237,71 @@ public final class GovernmentViewCheck {
         near("the loaded city has the same net wealth", after.netWealth(), before.netWealth());
         near("the loaded history has the same annual revenue", after.annualRevenue(), before.annualRevenue());
         check("the loaded city starts in the same band", after.band() == before.band());
+        withoutNonTax();
         System.out.println(fails == 0 ? "All checks passed." : fails + " FAILED");
         if (fails != 0) System.exit(1);
+    }
+
+    /**
+     * UX20 (docs/queue/UX20.md 7, mockup 9): the month's result without the lines that are not tax - the overview says the surplus leans on
+     * them, and the figure is the model's: what the taxes BudgetLines names took in less all that was paid out, so neither the lines that
+     * came in with no tax on them nor the gains no cash paid. Held on the playtest's young town month by month, on its city of millions
+     * (as SankeyCheck's section 3 makes it) and on a month the city runs a deficit, each against BudgetLines' own sums and the balance.
+     */
+    static void withoutNonTax() {
+        System.out.println("--- 6. the month without what is not tax: the taxes less all that was paid out, on both cities and in a deficit ---");
+        GameFiles files = GameFiles.scratch("governmentviewcheck-nontax");
+        Game city = quietly(() -> LongPlaytest.probeTodayCity(files, null));
+        for (int i = 0; i < 3; i++) {
+            quiet(() -> LongPlaytest.probePlay(city, city.getMonth() + 1));
+            taxLess("the young town, month " + city.getMonth(), city, false);
+        }
+        quiet(() -> {
+            BuildingManager bm = city.getBuildingManager();
+            for (BuildingsStacks stack : java.util.List.copyOf(bm.getStacksView())) bm.addStack(stack.getBuilding(), stack.getQuantity() * (MoneyPagesCheck.TIMES - 1), true);
+            LongPlaytest.probePlay(city, city.getMonth() + 1);
+        });
+        taxLess("the city of millions, month " + city.getMonth(), city, false);
+        // A deficit, made as BooksPanelCheck's section 3 makes it: the city stops taxing and two months go by.
+        quiet(() -> {
+            TaxPolicy tax = city.getEconomyManager().getTaxPolicy();
+            tax.setProfitTaxRate(0);
+            tax.setSalesTaxRate(0);
+            tax.setWageTaxRate(0);
+            tax.setIncomeTaxRate(0);
+            tax.setPropertyTaxRate(0);
+            for (int i = 0; i < 2; i++) city.toggleNextMonth();
+        });
+        taxLess("a month with a deficit, month " + city.getMonth(), city, true);
+    }
+
+    /** One month's withoutNonTax() against the accounts: BudgetLines' taxes less the spending, and the balance less the lines that are not tax and the gains. */
+    static void taxLess(String when, Game g, boolean deficit) {
+        NationalAccounts na = g.getEconomyManager().getNationalAccounts();
+        double without = GovernmentView.of(g).withoutNonTax(), taxes = BudgetLines.taxes(na), notTax = BudgetLines.notTaxes(na), gains = 0;
+        for (BudgetLines.Line l : BudgetLines.gains(na)) gains += l.amount();
+        double balance = na.getBalance();
+        within(when + ": withoutNonTax() is the taxes BudgetLines names less everything paid out", without, taxes - na.getTotalExpenses());
+        within(when + ": ...the taxes and the lines that are not tax are what came in", taxes + notTax, na.getTotalRevenue());
+        within(when + ": ...and it differs from the balance by the lines that are not tax and the gains no cash paid", balance - without, notTax + gains);
+        check(when + ": ...which are something here, so it is not the balance (" + without + " for " + balance + ", " + notTax + " not tax)",
+                notTax > 0 && Math.abs(balance - without) > 1e-6);
+        if (deficit) check(when + ": ...and in a month of no tax it is below nothing, as is the balance", without < 0 && balance < 0);
+    }
+
+    /** Two sums of a budget's doubles are the same to a millionth of a thousand (revenue is in the thousands: under a cent). */
+    static void within(String label, double a, double b) {
+        check(label, Double.isFinite(a) && Double.isFinite(b) && Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)));
+    }
+
+    static <T> T quietly(java.util.concurrent.Callable<T> body) {
+        PrintStream out = System.out;
+        try (PrintStream sink = new PrintStream(OutputStream.nullOutputStream())) {
+            System.setOut(sink);
+            return body.call();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        } finally { System.setOut(out); }
     }
 
     /** GV1-R: the buyback quote is kept while nothing it was struck on has changed, and quoted afresh when any of it has. */

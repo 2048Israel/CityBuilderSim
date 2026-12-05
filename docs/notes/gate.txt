@@ -1,8 +1,8 @@
-# gate of Merge batch/UXE1: no word at or past a drawn edge (Jerus, 12-03: "some words are right on the edge, and sometimes outside"): TimeChart's flag labels cut at the chart's right edge, on every chart, and the bank-failed toast over the bottom console, both found by UX22's pictures; each asserted inside its box. Claude, interface only, 0.9.277
-# date: 2026-12-04
+# gate of Merge batch/UX20: after UX24, beside UX22: People, Household money (everyone's month as one matrix you can click, Jerus 12-02, and a household's month as a Sankey), Services and Government (the month as a Sankey) redone to UX19A's picks; Output moves to Sectors > The economy; read-only getters, and one model change: the household statement's fee parts (it charges home fuel and parking and prints neither, so it does not foot), 0.9.278
+# date: 2026-12-05
 # earth-2.bin: named
 # nightly: 2026-12-04 03:08 0.9.273 e6f327d91 4,000 months: RED, exit 1 in 551 s: FAIL a building on the map moved 1 time(s), months 1002-1002; nightly tier OK; observations: 5 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 0 SLOWER, 3 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-12-04-e6f327d91-j5KUvMgz
-# suite: 288 harnesses run in 2768s: 277 passed, 11 failed
+# suite: 292 harnesses run in 3112s: 281 passed, 11 failed
 PowerPlanCheck | exit 1
 PowerPlanCheck | 9 whole-order delivery obligation: 6 Diesel Station is quoted 73.0 months against the prior mill 40.0; all ordered capacity must meet that deadline FAIL
 PowerPlanCheck | 1 FAILED

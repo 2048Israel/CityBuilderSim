@@ -18,6 +18,17 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.278 — UX20, People, Household money, Services and Government redone — 2026-12-04, ready, see docs/queue/UX20-notes.md
+People, Household money, Services and Government are redrawn to the UX19A mockups. People has one head, its alarms with
+doors, and six groups. Household money is everyone's month as one matrix of shapes and pay tiers, by what is left over or
+by months of cover; a click opens a household's month as a Sankey (`HouseholdFlow`), and the statement now prints its fee
+parts, home fuel and parking, so it foots. Health, Education (Overview, Schools, After school; the ladder moves here from
+Policy › Wages), Utilities (the water works' power one internal line) and Safety (the forecast of one more station,
+`Crime.oneMoreStation`) are new pages. Government's month is a Sankey (`GovernmentFlow`, `BudgetLines`). Each tax shows its
+rate, and Spending's lines and the debt are a statement. Output moves to Sectors › The economy, its first tab. The playtest
+trace is byte-identical to main's, so no ensemble. BooksPanelCheck, PanelPagesCheck 5-9, 11 and 12, KeptCheck, SankeyCheck,
+HouseholdCheck, CrimeCheck and GovernmentViewCheck cover the new pages, and every new check is shown red by mutation.
+
 ### 0.9.277 — UXE1, no word at or past a drawn edge — 2026-12-04, ready, see docs/queue/UXE1-notes.md
 Jerus, 12-03: "some words are right on the edge, and sometimes outside". Every chart's decision flags now place their words
 whole inside the plot: to the flag's right where they fit, turned to its left near the right edge with the pennant, else the

@@ -5051,6 +5051,9 @@ public class Game {
         return home + abroad;
     }
 
+    /** capitaliseBank() for a harness (KeptCheck's panel paper, UX22, REV-UX22 3): the bank's new shares offered as the model offers them, the households first and the world for the rest. */
+    double capitaliseBankForTest(double wanted) { return capitaliseBank(wanted); }
+
     /**
      * What the bank's profit is taxed at: a Commercial Bank is a commercial
      * building, so retail's rate. One place, because the tax charged at the

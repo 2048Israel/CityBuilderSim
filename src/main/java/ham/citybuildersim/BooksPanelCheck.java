@@ -28,13 +28,15 @@ import java.util.regex.Pattern;
  *      why, each an icon that opens its books; what a plant runs at in the size a player reads;
  *      and KEPT the sum of every business's.
  *   2. THE GOVERNMENT'S HEADLINES ARE THEIR ROWS': Revenue's and Spending's headline, the total under their rows, the
- *      ring's centre and the Overview's bar are getTotalRevenue() and getTotalExpenses() and the rows' sum, and a
+ *      Overview's head and its flow card's are getTotalRevenue() and getTotalExpenses() and the rows' sum, and a
  *      headline's share of GDP is its rows' shares summed; the balance is revenue less spending and the gains the books carry, each on a line; EARNED
  *      and its steps are the balance and the balance and its steps are BANKED; TAX TAKE is the last twelve months' on
- *      every page that says it; OWED is the debt card's; the output's four parts are GDP.
+ *      every page that says it; OWED is the debt card's; and (UX20) the new pages say the model's: the flow's head and its closing band, the walk's three, each tax's
+ *      rate and the non-taxes apart, Spending's lines, the debt's statement, and Sectors' The economy, whose four tiles are GDP's four parts,
+ *      whose imports are the accounts' and whose alarms stand by their conditions.
  *   3. A DEFICIT IS NEVER GREEN, nor a month's surplus in a year that was a deficit: every balance and level NEEDS YOU
  *      has, and a city that stops taxing.
- *   4. GDP FROM ANYWHERE: the top strip's GDP opens Government's Output, whose figure it is.
+ *   4. GDP FROM ANYWHERE: the top strip's GDP, Government's AGAINST THE ECONOMY and Finances' debt against output open Sectors' The economy.
  *   5. ONE BUSINESS (UX21): three pages by their tabs, The month, The books and Investors; today's five page names stay doors (Operations
  *      lands on The month, Income, Balance sheet and Cash & debt on The books at their statement); the investors' status line is on
  *      Investors alone; the head says its family, the group "as on Build" and the Build door; four figures - KEPT, MARGIN, CASH in days,
@@ -51,7 +53,7 @@ import java.util.regex.Pattern;
  *      opens the Statement view at its statement; the sheet card and the cash card say the model's figures.
  *   8. A DRAW LEAVES THE PAGE: Revenue's assessed claims are in a fold a player opens, and no line of the developer's.
  *   9. IT FITS: in the panel nothing past the page or its card, no words cut, no words over words, on every page of the
- *      two tabs, every business's, its statements' and Freight's divisions', folded and with every fold open.
+ *      two tabs and Sectors' The economy (wide too), every business's, its statements' and Freight's divisions', folded and with every fold open.
  *  10. ...and WIDE, where the audit found them: Investors with a piece to fit (the pill was over VALUE ADDED), and The
  *      books' Picture.
  *
@@ -89,7 +91,7 @@ public class BooksPanelCheck {
     /** How many folds of a page are opened, which is more than any page has. */
     static final int FOLDS = 40;
 
-    static final List<String> GOV_PAGES = List.of("Overview", "Revenue", "Spending", "Output");
+    static final List<String> GOV_PAGES = List.of("Overview", "Revenue", "Spending");
     static final List<String> PAGES = List.of("Operations", "Income", "Balance sheet", "Cash & debt", "Investors");
 
     static Game g;
@@ -376,14 +378,15 @@ public class BooksPanelCheck {
         b.sectorsOrder(SectorsView.Order.FAMILY);
     }
 
-    /** The three tabs: the economy a door to Government's Output, the chain a page of its own, the list back. */
+    /** The three tabs: The economy its page (UX20), the chain a page of its own, the list back; each with the three tabs over it. */
     static void tabs() throws Exception {
         List<String> tabs = BooksBench.sectorTabs();
         check("the three tabs are chips at the head of the list", b.words().containsAll(tabs), b.words().toString());
         check("The chain opens its page, the three tabs still over it", b.press(tabs.get(2)) && tabs.get(2).equals(b.sectorsTab()) && b.words().contains("THE CHAIN, FROM THE GROUND TO THE SHOPS")
                 && b.words().containsAll(tabs) && b.all("sectors.row.").isEmpty(), b.sectorsTab());
         check("...and The list is back under its tab", b.press(tabs.get(1)) && tabs.get(1).equals(b.sectorsTab()) && !b.all("sectors.row.").isEmpty(), b.sectorsTab());
-        check("The economy is a door to Government's Output", b.press(tabs.get(0)) && b.showing().equals("showGovernmentMenu|Output"), b.showing());
+        check("The economy opens its page, the three tabs over it, and The list is back under its tab", b.press(tabs.get(0)) && b.showing().equals("showSectorMenu|" + tabs.get(0))
+                && tabs.get(0).equals(b.sectorsTab()) && b.words().containsAll(tabs) && b.press(tabs.get(1)) && tabs.get(1).equals(b.sectorsTab()) && !b.all("sectors.row.").isEmpty(), b.showing());
     }
 
     /* ------------------------------ the chain, under its tab ------------------------------ */
@@ -628,7 +631,7 @@ public class BooksPanelCheck {
 
     static void theHeadlines() throws Exception {
         if (!runs(2)) return;
-        out.println("--- 2. the government's headlines are their rows': revenue, spending, the balance, the walk, the tax take, the debt, the output ---");
+        out.println("--- 2. the government's headlines are their rows': revenue, spending, the balance, the walk, the tax take, the debt, the economy ---");
         check("fixture: a year of the city's own to compare with, taxes taken in, money paid out and paper owed on",
                 b.year()[0] > 0 && na().getTotalRevenue() > 0 && na().getTotalExpenses() > 0 && g.getDebtManager().getAllPrincipal() > 0,
                 b.year()[0] + " a year, " + na().getTotalRevenue() + " in, " + na().getTotalExpenses() + " out, " + g.getDebtManager().getAllPrincipal() + " owed");
@@ -661,14 +664,18 @@ public class BooksPanelCheck {
                 g.getIncome() + " + " + steps[0] + " for " + balance);
         check("the balance and its steps come to BANKED", Math.abs(balance + steps[1] - g.getTreasuryChange()) <= SAME * Math.max(1, Math.abs(g.getTreasuryClosing())),
                 balance + " + " + steps[1] + " for " + g.getTreasuryChange());
-        check("...the gain on its own paper a step of it", after("Gain (loss) on its own paper come to it").equals(BooksBench.signed(-CUSTODY)),
+        String bridge = "the bridge, line by line";
+        boolean fold = b.press(bridge);
+        check("...the gain on its own paper a step of it, in the bridge's fold", fold && after("Gain (loss) on its own paper come to it").equals(BooksBench.signed(-CUSTODY)),
                 after("Gain (loss) on its own paper come to it"));
+        b.press(bridge);
         String treasury = "the treasury's month, line by line", line = "Gain (loss) on its own paper come to it unclaimed (no cash)";
         boolean opened = b.press(treasury);
         check("...and a line of the treasury's month", opened && after(line).equals(BooksBench.signed(-CUSTODY)), after(line));
         b.press(treasury);
         check("EARNED is the header's figure, BANKED the cash's", after("EARNED").equals(BooksBench.signed(g.getIncome()))
                 && after("BANKED").equals(BooksBench.signed(g.getTreasuryChange())), after("EARNED") + ", " + after("BANKED"));
+        overviewSays(revenue, spending, balance);
 
         // Spending has the gains under its total, and its year leaves them out as the month does: a year's balance has them in it.
         b.government("Spending");
@@ -708,32 +715,259 @@ public class BooksPanelCheck {
         double principal = g.getDebtManager().getAllPrincipal();
         check("THE DEBT on Spending is OWED", debt != null && (BooksBench.nothing(principal) ? debt.contains("The city owes nothing.") : debt.contains(owed)), debt);
 
-        b.government("Output");
+        revenueRows();
+        spendingRows();
+        debtSays();
+        theEconomy();
+    }
+
+    /* ----- UX20: what Government's new pages and Sectors' The economy say, against the model ----- */
+
+    /** A tax's rate as a row writes it: two decimals and a per cent, and nothing else in the cell. */
+    static final Pattern RATE = Pattern.compile("[0-9]+\\.[0-9]{2}%");
+
+    /**
+     * The Overview's month, with the gains the books carry in it: BudgetLines' lines come to what the head and the flow card say, the flow
+     * closes on the balance and the gains join it, and the walk's three tiles are the model's own figures.
+     */
+    static void overviewSays(double revenue, double spending, double balance) throws Exception {
+        double in = 0, out = 0;
+        for (BudgetLines.Line l : BudgetLines.revenue(na())) in += l.amount();
+        for (BudgetLines.Line l : BudgetLines.spending(na())) out += l.amount();
+        check("the head's taken in and paid out are BudgetLines' lines summed, the accounts' totals, and the head says them",
+                Math.abs(in - revenue) <= SAME * Math.max(1, Math.abs(revenue)) && Math.abs(out - spending) <= SAME * Math.max(1, Math.abs(spending))
+                        && b.words().contains(BooksBench.money(in) + " taken in") && b.words().contains(BooksBench.money(out) + " paid out"),
+                in + " in for " + revenue + ", " + out + " out for " + spending);
+        String head = BooksBench.money(in) + " in, " + BooksBench.money(out) + " out";
+        check("the flow card's head is the same two figures", b.words().contains(head), head);
+        double kept = revenue - spending;
+        List<BudgetLines.Line> gains = BudgetLines.gains(na());
+        boolean alone = kept >= 0;
+        for (BudgetLines.Line l : gains) alone &= l.amount() >= 0;
+        check("fixture: a month that kept money, with gains the balance carries and no cash paid", alone && gains.stream().anyMatch(l -> l.amount() > 0), kept + " kept, " + gains);
+        String closing = balance >= 0 ? "Surplus" : "Deficit";
+        check("the flow closes on the balance: " + closing + " and its figure", nextTo(closing, BooksBench.money(Math.abs(balance))), closing + " for " + BooksBench.money(Math.abs(balance)));
+        check("...the gains join it, each by its name and figure", nextTo("Exchange gain", BooksBench.money(GAIN)) && nextTo("Own paper gain", BooksBench.money(CUSTODY)),
+                said("Exchange gain") + ", " + said("Own paper gain"));
+        // The walk's line, EARNED, the budget and BANKED: each the model's own figure.
+        String earned = String.valueOf(b.at("gov.anchor.EARNED")), budget = String.valueOf(b.at("gov.anchor." + (balance >= 0 ? "SURPLUS" : "DEFICIT"))),
+                banked = String.valueOf(b.at("gov.anchor.BANKED"));
+        check("the walk's EARNED is the header's income", List.of(earned.split(" \\| ")).contains(BooksBench.signed(g.getIncome())), earned);
+        check("...its budget tile is the balance", List.of(budget.split(" \\| ")).contains(BooksBench.signed(balance)), budget);
+        check("...and BANKED is what the treasury grew by, from what it opened with to what it closed with", g.hasTreasuryMonth()
+                && List.of(banked.split(" \\| ")).contains(BooksBench.signed(g.getTreasuryChange()))
+                && banked.contains(BooksBench.money(g.getTreasuryOpening()) + " → " + BooksBench.money(g.getTreasuryClosing())), banked);
+    }
+
+    /** Revenue: the taxes first, each with its rate (TaxPolicy's getters), and what is not a tax apart under its own head. */
+    static void revenueRows() throws Exception {
+        b.government("Revenue");
+        TaxPolicy p = g.getEconomyManager().getTaxPolicy();
+        Map<String, Double> rates = Map.of("Business tax", p.getProfitTaxRate(), "Sales tax", p.getSalesTaxRate(), "Wage tax", p.getWageTaxRate(),
+                "Property tax", p.getPropertyTaxRate(), "Pension contributions", p.getContributionRate(), "EI premiums", p.getEiPremiumRate(),
+                "Health premiums", p.getHealthPremiumRate());
+        List<String> drawn = new ArrayList<>();
+        for (String row : b.all("gov.row.")) drawn.add(row.substring("gov.row.".length(), row.indexOf(" | ")));
+        String wrong = "", mixed = "";
+        int rated = 0, apart = 0;
+        boolean sawRest = false;
+        for (String name : drawn) {
+            boolean tax = BudgetLines.TAXES.contains(name);
+            if (tax && sawRest) mixed += " " + name + " (a tax) after a line that is not one";
+            sawRest |= !tax;
+            apart += tax ? 0 : 1;
+            List<String> cells = List.of(String.valueOf(b.at("gov.row." + name)).split(" \\| "));
+            boolean hasRate = cells.stream().anyMatch(w -> RATE.matcher(w).matches());
+            if (tax && rates.containsKey(name)) {
+                rated++;
+                String want = String.format("%.2f%%", rates.get(name) * 100);
+                if (!cells.contains(want)) wrong += " " + name + " should say " + want + ": " + cells;
+            }
+            if (!tax && hasRate) wrong += " " + name + " is not a tax and has a rate: " + cells;
+        }
+        check("fixture: taxes with a rate to read and lines that are not taxes, both with something in them (" + rated + " rated, " + apart + " apart)", rated >= 2 && apart >= 2, drawn.toString());
+        check("every tax with a dial has its rate in its row, as TaxPolicy has it, and no line that is not a tax has one", wrong.isEmpty(), wrong);
+        check("the taxes stand first and what is not a tax apart, after them", mixed.isEmpty(), mixed + " in " + drawn);
+        double taxes = BudgetLines.taxes(na()), rest = BudgetLines.notTaxes(na());
+        check("the taxes and what is not a tax are what was taken in", Math.abs(taxes + rest - na().getTotalRevenue()) <= SAME * Math.max(1, Math.abs(na().getTotalRevenue())),
+                taxes + " + " + rest + " for " + na().getTotalRevenue());
+        check("the taxes' head says what the taxes took in", nextTo("TAXES, EACH WITH ITS RATE", BooksBench.money(taxes)), BooksBench.money(taxes));
+        String restHead = BooksBench.money(rest) + " · what comes in without a dial here";
+        check("...and what is not a tax has a head of its own with its figure", b.words().contains(restHead) && b.words().contains("NOT TAXES"), restHead);
+    }
+
+    /** Spending: BudgetLines' lines a row each with its figure, those with nothing in them one line, and Infrastructure's cost as a line. */
+    static void spendingRows() throws Exception {
+        b.government("Spending");
+        List<BudgetLines.Line> lines = BudgetLines.spending(na());
+        Map<String, Double> shown = b.lines("Spending");
+        boolean same = new ArrayList<>(shown.keySet()).equals(BudgetLines.SPENDING) && new ArrayList<>(shown.values()).equals(BudgetLines.spendingAmounts(na()));
+        check("Spending's lines are BudgetLines' (its names and its figures, in its order)", same, shown.toString());
+        String wrong = "";
+        List<String> none = new ArrayList<>();
+        for (BudgetLines.Line l : lines) {
+            if (BooksBench.nothing(l.amount())) { none.add(l.name()); continue; }
+            String row = b.at("gov.row." + l.name());
+            if (row == null || !List.of(row.split(" \\| ")).contains(BooksBench.money(l.amount()))) wrong += " " + l.name() + " for " + BooksBench.money(l.amount()) + ": " + row;
+        }
+        check("every line of BudgetLines with something in it is a row with its figure (" + (lines.size() - none.size()) + ")", wrong.isEmpty() && lines.size() > none.size(), wrong);
+        String nothing = "nothing this month: " + String.join(" · ", none);
+        check("...and those with nothing in them are one line that names them (" + none.size() + ")", none.isEmpty() ? said("nothing this month").startsWith("no ") : b.words().contains(nothing), said("nothing this month"));
+        String infra = "Roads, transit and ports together, Infrastructure's own cost: " + BooksBench.signed(g.getEconomyManager().getInfrastructureNet()) + " a month";
+        check("Infrastructure's cost is a line, EconomyManager's own figure", b.words().contains(infra), infra);
+    }
+
+    /** THE DEBT as a statement: what is owed, and the month's cost in lines that come to the budget's interest line. */
+    static void debtSays() throws Exception {
+        b.government("Spending");
+        NationalAccounts a = na();
+        List<String> cells = List.of(String.valueOf(b.at("gov.debt")).split(" \\| "));
+        check("THE DEBT says what is owed, the face of all of it", figureAfter(cells, "Owed, the face of all of it").equals(BooksBench.money(g.getDebtManager().getAllPrincipal())), cells.toString());
+        check("...its cost's first line is the coupons paid in cash", figureAfter(cells, "Coupons paid in cash").equals(BooksBench.money(a.getInterestPaidInCash())), cells.toString());
+        double notCash = a.getInterestNotCash();
+        String wearing = notCash > 0 ? "The discount wearing off, no cash" : "The premium wearing off, no cash";
+        check("...the discount or premium wearing off is a line only when it is something, with its figure",
+                BooksBench.nothing(notCash) ? !cells.contains(wearing) : figureAfter(cells, wearing).equals(BooksBench.money(notCash)), cells.toString());
+        check("...and its last line is the budget's interest on the city's paper", figureAfter(cells, "Interest on the city's paper").equals(BooksBench.money(a.getInterestExpense())), cells.toString());
+        check("...which the cash coupons and the wearing off come to", Math.abs(a.getInterestPaidInCash() + notCash - a.getInterestExpense()) <= SAME * Math.max(1, Math.abs(a.getInterestExpense())),
+                a.getInterestPaidInCash() + " + " + notCash + " for " + a.getInterestExpense());
+    }
+
+    /** The words after one entry of a node's cells, or a note of what is missing. */
+    static String figureAfter(List<String> cells, String caption) {
+        int at = cells.indexOf(caption);
+        return at < 0 || at + 1 >= cells.size() ? "no " + caption : cells.get(at + 1);
+    }
+
+    /** The private figures of the accounts that make GDP and its imports, by their field's names. */
+    static final String[] GDP_FIELDS = {"consumptionGoods", "consumptionHousing", "investmentConstruction", "investmentInventories", "investmentValuables",
+            "government", "exports", "importsFood", "importsMaterials", "importsRawMaterial", "gdp"};
+
+    /** A figure of the accounts put as a case needs it, and the figure that stood there. */
+    static double account(String field, double value) throws Exception {
+        java.lang.reflect.Field f = NationalAccounts.class.getDeclaredField(field);
+        f.setAccessible(true);
+        double was = f.getDouble(na());
+        FollowBench.fx(() -> { f.setDouble(na(), value); return null; });
+        return was;
+    }
+
+    /**
+     * Sectors' The economy: its four tiles are the accounts' four parts and their parts are theirs, the four come to GDP, the month's bar and
+     * the imports are the accounts' too, and the two alarms stand by their conditions: construction put up is half the month's output or
+     * more (EconomyPage.CONSTRUCTION_HEAVY), and net exports are below nothing.
+     */
+    static void theEconomy() throws Exception {
+        b.economy();
         NationalAccounts a = na();
         double[] parts = {a.getConsumption(), a.getInvestment(), a.getGovernment(), a.getNetExports()};
-        String[] names = {"CONSUMPTION", "INVESTMENT", "GOVERNMENT", "NET EXPORTS"};
+        String[] names = {"Consumption", "Investment", "Government", "Net exports"};
+        String tileText = String.valueOf(b.at("sectors.economy.tiles"));
+        List<String> tiles = List.of(tileText.split(" \\| "));
         double sum = 0;
         for (int i = 0; i < parts.length; i++) {
             sum += parts[i];
-            String card = b.at("gov.part." + names[i]), figure = i == 3 ? BooksBench.signed(parts[i]) : BooksBench.money(parts[i]);
-            check("the output's " + names[i] + " is the accounts'", card != null && card.contains(figure), card + " for " + figure);
+            int at = tiles.indexOf(names[i]);
+            String figure = i == 3 ? BooksBench.signed(parts[i]) : BooksBench.money(parts[i]);
+            check("The economy's " + names[i] + " tile is the accounts'", at >= 0 && at + 1 < tiles.size() && tiles.get(at + 1).equals(figure), tiles + " for " + figure);
         }
         check("the four parts are GDP", Math.abs(sum - a.getGdp()) <= SAME * Math.max(1, Math.abs(a.getGdp())), sum + " for " + a.getGdp());
-        check("the page's figure is GDP", String.valueOf(b.at("gov.gdp")).contains("GDP this month | " + BooksBench.money(a.getGdp())), b.at("gov.gdp"));
-        String[] called = {"Consumption", "Investment", "Government", "Net exports"};
-        String bar = String.valueOf(b.at("gov.bar"));
+        check("...and each tile's own parts are the accounts': the shops and rent, construction and stock, exports and imports",
+                tileText.contains("the shops " + BooksBench.money(a.getConsumptionGoods()) + ", rent " + BooksBench.money(a.getConsumptionHousing()))
+                        && tileText.contains("construction " + BooksBench.money(a.getInvestmentConstruction()) + ", stock " + BooksBench.signed(a.getInvestmentInventories()))
+                        && tileText.contains("exports " + BooksBench.money(a.getExports()) + ", imports " + BooksBench.money(a.getTotalImports())), tileText);
+        String figures = String.valueOf(b.at("sectors.economy.figures")), year = String.valueOf(b.at("sectors.economy.year"));
+        check("the page's figure is GDP: this month's, in the year's line and the figures", figures.contains("THIS MONTH | " + BooksBench.money(a.getGdp()))
+                && year.contains(BooksBench.money(a.getGdp()) + " this month"), figures + " / " + year);
+        check("...and the year it makes is a year of output", year.contains(BooksBench.money(b.year()[0]) + " | a year"), year + " for " + BooksBench.money(b.year()[0]));
+        String[] called = {"consumption", "investment", "government", "net exports"};
+        String bar = String.valueOf(b.at("sectors.economy.bar"));
         double less = 0;
         boolean all = true;
         for (int i = 0; i < parts.length; i++) {
             less -= Math.min(0, parts[i]);
-            all &= bar.contains(called[i] + " " + BooksBench.signed(parts[i]));
+            all &= bar.contains(called[i] + " " + BooksBench.money(parts[i]));
         }
         check("the bar's key has the four parts", all, bar);
-        check(less > 0 ? "what is past the bar's mark is the parts below nothing" : "no part is below nothing, and the bar has no mark",
-                bar.contains("GDP " + BooksBench.money(a.getGdp()) + " ends at the mark: " + BooksBench.money(less) + " past it") == less > 0, bar);
+        boolean below = less > 0;
+        check(below ? "what is past the bar's mark is the parts below nothing" : "no part is below nothing, and the bar has no mark",
+                bar.contains("the tick: GDP, " + BooksBench.money(a.getGdp())) == below
+                        && bar.contains("The bar runs " + BooksBench.money(less) + " past the " + BooksBench.money(a.getGdp())) == below, bar);
+        // The imports, by who buys them: the accounts' three lines, the biggest first, and what they come to in the head.
+        String importText = String.valueOf(b.at("sectors.economy.imports"));
+        List<String> rows = List.of(importText.split(" \\| "));
+        String[] buyers = {"The builders' materials", "Everyone else", "The shops' food"};
+        double[] bought = {a.getImportsMaterials(), a.getImportsRawMaterial(), a.getImportsFood()};
+        String wrong = "";
+        for (int i = 0; i < buyers.length; i++) {
+            int at = rows.indexOf(buyers[i]);
+            String want = BooksBench.nothing(bought[i]) ? "nothing this month" : BooksBench.money(bought[i]);
+            if (at < 0 || at + 1 >= rows.size() || !rows.get(at + 1).equals(want)) wrong += " " + buyers[i] + " for " + want + ": " + rows;
+        }
+        check("who buys abroad: the builders' materials, everyone else's and the shops' food are the accounts' three imports", wrong.isEmpty(), wrong);
+        check("...the biggest first", inOrder(buyers, bought, rows), rows.toString());
+        check("...and the head says what the three come to", b.words().contains(BooksBench.money(a.getTotalImports()) + " of imports"), BooksBench.money(a.getTotalImports()));
+        alarms();
     }
 
-    /** One of the two lists: its headline, its rows, its total, the Overview's ring and bar. */
+    /** Whether the buyers stand in the rows from the biggest figure down (a tie in either order). */
+    static boolean inOrder(String[] buyers, double[] bought, List<String> rows) {
+        double last = Double.POSITIVE_INFINITY;
+        List<Integer> order = new ArrayList<>(List.of(0, 1, 2));
+        order.sort((x, y) -> rows.indexOf(buyers[x]) - rows.indexOf(buyers[y]));
+        for (int i : order) {
+            if (bought[i] > last + SAME) return false;
+            last = bought[i];
+        }
+        return true;
+    }
+
+    /** Four months of output made to order, each a way the two alarms are on or off; the accounts' own month put back after. */
+    static void alarms() throws Exception {
+        NationalAccounts a = na();
+        double[] was = new double[GDP_FIELDS.length];
+        for (int i = 0; i < GDP_FIELDS.length; i++) was[i] = readField(GDP_FIELDS[i]);
+        // {construction, exports, imports}: the town not mostly building and selling as much as it buys, exactly on the line, a hair under it,
+        // building and trading at a surplus, short of sales abroad with little built, and both together. The rest of GDP is fixed: 80 spent, 20 government.
+        double line = BooksBench.CONSTRUCTION_HEAVY / (1 - BooksBench.CONSTRUCTION_HEAVY) * (80 + 20 + 10);
+        double[][] cases = {{10, 50, 40}, {200, 50, 40}, {line, 50, 40}, {line - .01, 50, 40}, {10, 40, 70}, {10, 40, 40}, {200, 40, 70}};
+        boolean[] seen = new boolean[4];
+        String wrong = "";
+        try {
+            for (double[] c : cases) {
+                double exports = c[1], imports = c[2];
+                double[] set = {60, 20, c[0], 0, 0, 20, exports, imports / 4, imports / 2, imports / 4};
+                for (int i = 0; i < set.length; i++) account(GDP_FIELDS[i], set[i]);
+                double gdp = 60 + 20 + c[0] + 20 + (exports - imports);
+                account("gdp", gdp);
+                b.redraw();
+                boolean building = a.getGdp() > 0 && a.getInvestmentConstruction() >= BooksBench.CONSTRUCTION_HEAVY * a.getGdp(), short_ = a.getNetExports() < 0;
+                seen[(building ? 2 : 0) + (short_ ? 1 : 0)] = true;
+                String text = String.valueOf(b.at("sectors.economy.alarms")), at = " (construction " + c[0] + " of " + gdp + ", net exports " + (exports - imports) + ")";
+                if (text.contains("is construction put up") != building) wrong += " the building alarm is " + !building + at;
+                else if (building && !text.contains(BooksBench.money(c[0]) + " | of this month's " + BooksBench.money(gdp) + " is construction put up")) wrong += " building's words" + at;
+                if (text.contains("net exports: it buys more abroad than it sells") != short_) wrong += " the trade alarm is " + !short_ + at;
+                else if (short_ && !(text.contains(BooksBench.money(a.getNetExports()) + " | net exports: it buys more abroad than it sells")
+                        && text.contains("the builders bought " + BooksBench.money(a.getImportsMaterials()) + " of materials abroad")
+                        && text.contains("the shops " + BooksBench.money(a.getImportsFood()) + " of food"))) wrong += " trade's words" + at;
+                if (text.contains("Nothing out of line") != (!building && !short_)) wrong += " the all-well line is " + (building || short_) + at;
+            }
+        } finally {
+            for (int i = 0; i < GDP_FIELDS.length; i++) account(GDP_FIELDS[i], was[i]);
+            b.redraw();
+        }
+        check("fixture: months with each of the four ways the two alarms can stand (neither, trade, building, both)", seen[0] && seen[1] && seen[2] && seen[3], java.util.Arrays.toString(seen));
+        check("the alarms stand by their conditions: construction at half the month's output or more, and net exports below nothing, each with its words, and neither is one line saying so", wrong.isEmpty(), wrong);
+    }
+
+    /** One of the accounts' private figures. */
+    static double readField(String field) throws Exception {
+        java.lang.reflect.Field f = NationalAccounts.class.getDeclaredField(field);
+        f.setAccessible(true);
+        return f.getDouble(na());
+    }
+
+    /** One of the two lists: its headline, its rows, its total, the Overview's head and the flow card's. */
     static void listed(String page, double total, String verb) throws Exception {
         b.government(page);
         Map<String, Double> lines = b.lines(page);
@@ -761,10 +995,11 @@ public class BooksPanelCheck {
         double head = shareIn(lead);
         check(page + ": the headline's share of GDP is its rows' shares summed", Math.abs(head - shares) <= HEADLINE_OFF + rows * ROW_OFF, head + "% for " + shares + "%");
         b.government("Overview");
-        String ring = String.valueOf(b.at("gov.ring." + page));
-        check(page + ": the Overview's ring says so", ring.contains(verb) && ring.contains(BooksBench.money(total)), ring);
-        String bar = "Revenue".equals(page) ? "Taken in" : "Paid out";
-        check(page + ": and its bar", nextTo(bar, BooksBench.money(total)), bar + " for " + BooksBench.money(total));
+        String key = BooksBench.money(total) + " " + verb;
+        check(page + ": the Overview's head says so", b.words().contains(key), key);
+        String flow = BooksBench.money(na().getTotalRevenue()) + " in, " + BooksBench.money(na().getTotalExpenses()) + " out";
+        String mine = "Revenue".equals(page) ? BooksBench.money(total) + " in, " : ", " + BooksBench.money(total) + " out";
+        check(page + ": and its flow card's head", b.words().contains(flow) && flow.contains(mine), mine + " in " + flow);
     }
 
     /** Whether words stand on the page with a figure within the next two after them. */
@@ -827,16 +1062,26 @@ public class BooksPanelCheck {
 
     static void gdp() throws Exception {
         if (!runs(4)) return;
-        out.println("--- 4. the top strip's GDP opens Government's Output ---");
+        out.println("--- 4. the top strip's GDP opens Sectors' The economy, and so do Government's and Finances' doors to it ---");
         b.sectors();
         b.tile("GDP");
-        check("a click on the top strip's GDP opens Government's Output", "showGovernmentMenu|Output".equals(b.showing()), b.showing());
+        check("a click on the top strip's GDP opens Sectors' The economy", "showSectorMenu|The economy".equals(b.showing()), b.showing());
         check("...beside the map", b.inPanel());
-        check("...which says the month's GDP", String.valueOf(b.at("gov.gdp")).contains(BooksBench.money(na().getGdp())), b.at("gov.gdp"));
+        String figures = String.valueOf(b.at("sectors.economy.figures")), year = String.valueOf(b.at("sectors.economy.year"));
+        check("...which says the month's GDP", figures.contains("THIS MONTH | " + BooksBench.money(na().getGdp()))
+                && year.contains(BooksBench.money(na().getGdp()) + " this month"), figures + " / " + year);
         b.sectors();
         b.government("Overview");
         b.tile("GDP");
-        check("...and from Government's own Overview", "showGovernmentMenu|Output".equals(b.showing()), b.showing());
+        check("...and from Government's own Overview", "showSectorMenu|The economy".equals(b.showing()), b.showing());
+        b.government("Overview");
+        boolean door = b.press("The economy");
+        check("...and Government's AGAINST THE ECONOMY has its door to it", door && "showSectorMenu|The economy".equals(b.showing()), door + " " + b.showing());
+        b.finances("The position", "Your rate");
+        b.wide();
+        door = b.press("The economy");
+        check("...and so has Finances' debt against a year of output, wide", door && "showSectorMenu|The economy".equals(b.showing()), door + " " + b.showing());
+        b.panel();
     }
 
     /* ============================== 5. one business ============================== */
@@ -1421,12 +1666,21 @@ public class BooksPanelCheck {
     static void itFits() throws Exception {
         if (!runs(9)) return;
         out.println("--- 9. in the panel nothing past its page or its card, nothing cut, nothing over another, folded and open ---");
+        check("the pages walked are the tab's own three (Output left for Sectors' The economy)", GOV_PAGES.equals(BooksBench.govPages()), BooksBench.govPages().toString());
         for (String p : GOV_PAGES) {
             b.government(p);
             fits("Government's " + p);
             int folds = b.openFolds(FOLDS);
             if (folds > 0) fits("Government's " + p + " with its " + folds + " folds open");
         }
+        b.economy();
+        fits("Sectors' The economy");
+        int econ = b.openFolds(FOLDS);
+        if (econ > 0) fits("Sectors' The economy with its " + econ + " folds open");
+        b.wide();
+        String wideBad = over("Sectors' The economy");
+        check("Sectors' The economy fits wide: no words over others, none cut, none past a card", wideBad.isEmpty(), wideBad);
+        b.panel();
         b.sectors();
         fits("the list");
         for (SectorsView.Order o : SectorsView.Order.values()) {

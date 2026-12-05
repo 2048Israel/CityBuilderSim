@@ -63,6 +63,8 @@ final class SectorScreen {
 
     /** Another city opened (UserInterface.leaveTheLastCity()): no Fit was refused in it, no month of it has been drawn, and the Operations Sankey at fit (UX24). */
     void leaveCity() {
+        // (UX20) ...and the tab lands on its list again, not on The economy.
+        economy = false;
         fitRefusedKey = fitRefused = null;
         fitRefusedMonth = -1;
         topPage = TOP_PAGES[1];
@@ -123,6 +125,12 @@ final class SectorScreen {
 
     /** The three pages, in the strip's order: The month, The books (its Picture and its Statement) and Investors. */
     static final String[] SECTOR_PAGES = {"The month", "The books", "Investors"};
+
+    /** Whether the row is on The economy (no business open; UX20); false is the list or the chain, as `topPage` says, which the tab lands on as before. */
+    boolean economy = false;
+
+    /** The page The economy is drawn by (UX20). */
+    private final EconomyPage economyPage = new EconomyPage(this);
 
     /** The books' page and the investors', by the names the strip and the doors use. */
     static final String BOOKS = SECTOR_PAGES[1], INVESTORS = SECTOR_PAGES[2];
@@ -189,6 +197,7 @@ final class SectorScreen {
     /** Open one business's books from somewhere else in the game. */
     void openSectorBooks(Sector sector, String page) {
         openSector = sector;
+        economy = false;
         land(page);
         ui.innerScrollAt.remove("showSectorMenu:body");
         showSectorMenu();
@@ -204,8 +213,37 @@ final class SectorScreen {
     /** Back to the list, at its top. */
     void backToList() {
         openSector = null;
+        economy = false;
         ui.innerScrollAt.remove("showSectorMenu:body");
         showSectorMenu();
+    }
+
+    /** The row's first chip: what the city makes and who buys it, at its top (UX20: it was Government's Output page). */
+    void openEconomy() {
+        openSector = null;
+        economy = true;
+        ui.innerScrollAt.remove("showSectorMenu:body");
+        showSectorMenu();
+    }
+
+    /** A chip of the row pressed: The economy (UX20), or the list or the chain at its top (UX21). */
+    void openTop(String chip) {
+        if (TOP_PAGES[0].equals(chip)) {
+            openEconomy();
+            return;
+        }
+        topPage = chip;
+        backToList();
+    }
+
+    /** Which of the three tabs is on show: The economy where it is open, else the list or the chain (`topPage`). */
+    String topOpen() {
+        return economy ? TOP_PAGES[0] : topPage;
+    }
+
+    /** The row of chips, the open one in the accent: at the head of The economy, the list and the chain, wide and in the panel. */
+    javafx.scene.layout.FlowPane topStrip() {
+        return Pieces.chipStrip(TOP_PAGES, TOP_ICONS, topOpen(), Palette.SIZE_LABEL, this::openTop);
     }
 
     /** The tab lands here: what every business in the city earned. */
@@ -225,6 +263,12 @@ final class SectorScreen {
             drawSectorScreen();
             return;
         }
+        // UX20: The economy is a scope of its own in each form, so neither it nor the list hands the other a node.
+        if (economy) {
+            if (ui.narrowNow()) Kept.scope("panel/economy", () -> economyPage.panel());
+            else Kept.scope("economy", () -> economyPage.wide());
+            return;
+        }
         // Kept (KP4): the list is a scope of its own, so nothing of it is handed to a business's page; in the panel (UX10) another.
         if (chainOpen()) {
             if (ui.narrowNow()) Kept.scope("panel/chain", () -> panel.chain());
@@ -240,7 +284,7 @@ final class SectorScreen {
     }
 
     /** The fixed frame over a scrolling page, at the page's width: the shape every redrawn tab has (Infrastructure's, 0.7.29). */
-    private void frameOver(VBox frame, VBox page, double chrome) {
+    void frameOver(VBox frame, VBox page, double chrome) {
         frame.setMaxWidth(PAGE_WIDE);
         frame.setFillWidth(true);
         frame.setPadding(Pieces.FRAME_ROOM);
@@ -296,7 +340,7 @@ final class SectorScreen {
     static final String NOTHING_YET_SECTOR = "This city has not closed a month since it was loaded, so there is no "
             + "statement to draw. Press the arrow once.";
 
-    /** Sectors' three tabs, the chips at the head of both forms: the economy (a door to Government's Output until it is a page here), the list, the chain. */
+    /** Sectors' three tabs, the chips at the head of every form: The economy (UX20's page, Government's Output moved here), the list, the chain. */
     static final String[] TOP_PAGES = {"The economy", "The list", "The chain"};
 
     /** Each tab's icon on its chip: the report's line, the sectors' mark, a link. */
@@ -323,30 +367,9 @@ final class SectorScreen {
     /** A way out of a line the list says once: the words on its button and where it goes. */
     private record Door(String words, Runnable go) { }
 
-    /** The three tabs as chips: the one open is picked; The economy is a door to Government's Output, and so never the one open. */
-    HBox topChips() {
-        HBox row = Kept.row(6);
-        for (int i = 0; i < TOP_PAGES.length; i++) {
-            String name = TOP_PAGES[i], svg = TOP_ICONS[i];
-            int at = i;
-            boolean on = at > 0 && name.equals(topPage);
-            row.getChildren().add(Kept.scope(name, () -> stepChip(name, () -> {
-                if (at == 0) {
-                    ui.governmentScreen.open("Output", null);
-                    return;
-                }
-                topPage = name;
-                ui.innerScrollAt.remove("showSectorMenu:body");
-                showSectorMenu();
-            }, false, on, icon(svg, on ? Palette.ACCENT : Palette.TEXT_LABEL, 13), Palette.SIZE_LABEL)));
-        }
-        row.setAlignment(Pos.CENTER_LEFT);
-        return row;
-    }
-
-    /** Whether the chain is the tab on show (the economy is a door and the list is the rest). */
+    /** Whether the chain is the tab on show (The economy is `economy`'s, and the list is the rest). */
     boolean chainOpen() {
-        return TOP_PAGES[2].equals(topPage);
+        return !economy && TOP_PAGES[2].equals(topPage);
     }
 
     void listScreen() {
@@ -359,7 +382,7 @@ final class SectorScreen {
         VBox page = widePage();
         page.getChildren().add(Kept.scope("body", this::listBody));
         HBox head = Kept.scope("head", () -> pageHead("Sector economy", Palette.BUSINESS, null, null, LIST_INFO));
-        VBox frame = Kept.column(Palette.GAP, head, Kept.scope("chips", this::topChips),
+        VBox frame = Kept.column(Palette.GAP, head, Kept.scope("strip", this::topStrip),
                 Kept.scope("vitals", () -> listVitals(books, order, animate)));
         frameOver(frame, page, LIST_CHROME);
     }
@@ -373,7 +396,7 @@ final class SectorScreen {
         VBox page = widePage();
         page.getChildren().add(Kept.scope("body", this::chainBody));
         HBox head = Kept.scope("head", () -> pageHead("Sector economy", Palette.BUSINESS));
-        VBox frame = Kept.column(Palette.GAP, head, Kept.scope("chips", this::topChips),
+        VBox frame = Kept.column(Palette.GAP, head, Kept.scope("strip", this::topStrip),
                 Kept.scope("vitals", () -> chainVitals(books, order, animate)));
         frameOver(frame, page, CHAIN_CHROME);
     }

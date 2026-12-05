@@ -1,6 +1,6 @@
 # SchoolingLadder.java - 173 lines · 15 methods · 2 constants · model
 
-`ham/citybuildersim/SchoolingLadder.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SchoolingLadder.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > What each qualification pays after its course's cost, as a level monthly wage.
 > 
@@ -19,7 +19,7 @@
 
 **Uses:** [EducationType](EducationType.md) (31), [JobType](JobType.md) (9), [WageBand](WageBand.md) (7), [AdultStage](AdultStage.md) (5), [PopulationManager](PopulationManager.md) (4), [LabourMarket](LabourMarket.md) (3), [Education](Education.md) (2), [TaxPolicy](TaxPolicy.md) (1)
 
-**Used by (7):** [BuildAdviceCheck](BuildAdviceCheck.md), [Education](Education.md), [EducationCheck](EducationCheck.md), [PolicyScreen](PolicyScreen.md), [SchoolingLadderCheck](SchoolingLadderCheck.md), [SchoolingPageCheck](SchoolingPageCheck.md), [SchoolingProbe](SchoolingProbe.md)
+**Used by (8):** [BuildAdviceCheck](BuildAdviceCheck.md), [Education](Education.md), [EducationCheck](EducationCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [SchoolingLadderCheck](SchoolingLadderCheck.md), [SchoolingPageCheck](SchoolingPageCheck.md), [SchoolingProbe](SchoolingProbe.md), [ServicesScreen](ServicesScreen.md)
 
 ## Enum constants
 

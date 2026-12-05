@@ -1,6 +1,6 @@
 # TradeCostCheck.java - 634 lines · 6 methods · 1 constants · harnesses
 
-`ham/citybuildersim/TradeCostCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/TradeCostCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The wedge between what the world charges and what it pays, and what it is
 > made of.

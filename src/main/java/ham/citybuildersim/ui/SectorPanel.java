@@ -52,7 +52,8 @@ final class SectorPanel {
         });
         ScrollPane body = PanelPieces.body(s.ui, column);
         s.body = body;
-        VBox head = Kept.scope("head", () -> PanelPieces.head(Kept.scope("chips", s::topChips),
+        // The tabs first, as on The economy (UX20's EconomyPage.panel()) and the chain.
+        VBox head = Kept.scope("head", () -> PanelPieces.head(Kept.scope("strip", s::topStrip),
                 Kept.scope("figures", () -> listFigures(books, order)), Kept.scope("tools", this::listTools)));
         s.ui.setPage(Kept.scope("panel", () -> PanelPieces.page(head, body)));
     }
@@ -68,7 +69,7 @@ final class SectorPanel {
         });
         ScrollPane body = PanelPieces.body(s.ui, column);
         s.body = body;
-        VBox head = Kept.scope("head", () -> PanelPieces.head(Kept.scope("chips", s::topChips),
+        VBox head = Kept.scope("head", () -> PanelPieces.head(Kept.scope("strip", s::topStrip),
                 Kept.scope("figures", () -> chainFigures(books, order))));
         s.ui.setPage(Kept.scope("panel", () -> PanelPieces.page(head, body)));
     }

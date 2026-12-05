@@ -1,6 +1,6 @@
 # RetiredHousehold.java - 78 lines · 11 methods · 0 constants · model
 
-`ham/citybuildersim/RetiredHousehold.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/RetiredHousehold.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > A household with nobody of working age in it: a senior or an elder, alone or
 > as a couple, at the pay tier its people retired from.
@@ -36,7 +36,7 @@
 
 **Uses:** [PayTier](PayTier.md) (5), [FamilyStructure](FamilyStructure.md) (2), [AgeBand](AgeBand.md) (2), [Household](Household.md) (1)
 
-**Used by (7):** [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [PeopleScreen](PeopleScreen.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (8):** [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Fields (state)
 
