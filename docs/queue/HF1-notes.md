@@ -251,6 +251,15 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
     a month (Migration's target 2053, its people 2103; none of section 9's orders in its pipeline)". Mutation (14 to 16
     back on the shared town): it reads $0 and FAILs, with 19 FAILED in all; mended, all pass. The tiles' line
     "Houses on site" now prints the reading before the orders beside the one after.
+  - **REV-HF1's P3, taken (12-05):** the real effect is asserted where it falls. `theLender` takes the shared town
+    too, and after the premise it says, on the shared town after section 9:
+    - "fixture: the shared town, section 9's three Houses in its pipeline, has no tenant for one more: one would let
+      for $0 (Migration's target 2053, its people 2103)"
+    - "A TOWN WITH NO TENANT FOR ONE MORE HOUSE: the lender reads no rent and refuses it, with 99% of its cost in the
+      till (cover -20.69 against 1.20)"
+
+    Mutation (the town of its own handed in as the shared one): both FAIL, at $55.70 and cover 48.31. The first line is
+    HF1's path: on main's tree the shared town still lets that House for $0.051 after section 9, so it would read a rent.
   - **Variants tried and dropped:** opening more posts in the shared town (four bakeries in month 18, target 225 over),
     or playing 36 months (309 over), keeps the House letting, but each breaks other sections (7 and 5 FAILs by
     section 13). 900 or 1,000 Houses leave the margin at +39 or +47, and the House still lets for nothing after

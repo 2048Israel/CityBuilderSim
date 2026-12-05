@@ -4276,60 +4276,60 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L2367 with the fleet raised past the margin and no depot standing, every truck is on the street
   - L2368 ...and the line says Freight would build one exactly when the order's own test does, and here that test says yes
   - L2373 with four trucks and no depot: four over the room, and short of the margin Freight would not build one yet
-- **L2435 14. the landlords' card: the mortgage lender's test, the last gate of a landlord's home (I13-L)**
-  - L2477 ...so a Bakery's door to the lender's test is closed
-  - L2492 fixture: the landlords' owners are not asked for the down payment, and a House costs more than its down payment
-  - L2503 fixture: from a till of twice its down payment a House needs a lender, which reads a rent too small for the payment
-  - L2508 THE LENDER REFUSES IT ON ITS RENT: the card's first gate is the lender's, the last, and the INTEREST gate is none
-  - L2511 ...with the cover the rent gives the payment and the cover the lender asks, the test itself beside them
-  - L2516 ...in the lender's words, with what it lends, the payment and the cover against what it asks
-  - L2523 THE ORDER AGREES: with the card's funds and rent the landlords' order is declined in the same cover, in the lender's line: \"
-  - L2526 ...and no House is ordered
-  - L2532 fixture: a till of half the down payment leaves the landlord short of the down payment, and the lender reads no cover
-  - L2535 SHORT OF THE DOWN PAYMENT IT FAILS THE CARD FOR THAT: the lender's gate with the funds and the down payment
-  - L2540 ...in the lender's words: what it wants of its own and what it would put in
-  - L2545 ...and the order holds for it, in the same line: \"
-  - L2561 A HOUSE THE LENDER WOULD WRITE PASSES THE CARD: no first gate, the lender's mark a tick
-  - L2574 ...so the card fails it at the lender's gate, the cover now the rate's
-  - L2578 ...and the order is declined in the cover the card read, at the dearer rate: \"
-  - L2589 at today's rate again the card passes it, and the order builds one House on an insured mortgage: \"
-  - L2660 fixture:
-  - L2662 ...and the homes weighed together say the bare figures before it and after it
-- **L2666 15. one housing forecast a reading: the homes weighed together, to the bit what each says alone (KT3)**
-  - L2685 fixture: the typed market has cleared,
-  - L2687 THE LANDLORDS'
-  - L2693 ...one home weighed, one at every gate and its lender's test one each (
-  - L2698 a page of homes' cards is handed one (
-  - L2705 ...on which each home's card says what it says weighed together, and builds none of its own (
-  - L2715 no other sector's building reads a forecast (
-  - L2736 fixture:
-  - L2737 the lender of an order reads the rent at each size it is shown, to the bit the bare reading's
-  - L2747 an order of one House that the lender passes is bought on one forecast (
-- **L2799 16. the page's tiles: every kind once, by family and group, the city's told from the market's, and no loser starred (UX7)**
-  - L2842 EVERY KIND OF EVERY PAGE IS ONE TILE (
-  - L2843 ...each in its group by BuildCard's heading, or its ring, and in its family by BuildingLook's
-  - L2844 Industry's
-  - L2846 a tile's counts are the manager's, the city's or the market's by the kind's one owner, and what is on site
-  - L2847 ...and a folded family's are the sum of its tiles'
-  - L2869 fixture: the landlords ordered
-  - L2870 A KIND BOTH HAVE ONE OF: the site is the city's
-  - L2874 ...its tile's standing are all the market's, and it is among the city's own for its order
-  - L2879 ...and a school's site is the city's whole (
-  - L2881 a fold's site is told apart as its tiles' are
-  - L2922 a tile's warning is its investors' estimate at nothing or less (
-  - L2923 A KIND ITS OWNER BUYS FOR ANOTHER REASON HAS NEITHER MARK: the
-  - L2925 fixture: in
-  - L2926 NO LOSER IS STARRED, and each of the
-  - L2933 fixture: a group of three or more, each at its own price
-  - L2945 the star goes from
-  - L2966 A SHORTFALL OF LESS THAN HALF A UNIT OR A TWENTIETH OF A PERCENT IS NONE: 99.9999 made of 100 used, and none of three tenths of one
-  - L2969 ...99 of 100 is, none of one, and 999 million of a billion
-  - L2970 a group's supply line is its note's two figures (
-  - L3040 fixture:
-  - L3042 EACH FILTER SHOWS EXACTLY ITS OWN, and says how many: needed by the ring, the good or the doors, staffed by its posts, the city's own
-  - L3043 each sort orders the tiles in their groups, and the shortfall and what stands the groups in their families
-  - L3044 ...losing none, and the families in their own order
-  - L3045 the words looked for narrow a page to the kinds whose names hold them
+- **L2436 14. the landlords' card: the mortgage lender's test, the last gate of a landlord's home (I13-L)**
+  - L2493 ...so a Bakery's door to the lender's test is closed
+  - L2508 fixture: the landlords' owners are not asked for the down payment, and a House costs more than its down payment
+  - L2519 fixture: from a till of twice its down payment a House needs a lender, which reads a rent too small for the payment
+  - L2524 THE LENDER REFUSES IT ON ITS RENT: the card's first gate is the lender's, the last, and the INTEREST gate is none
+  - L2527 ...with the cover the rent gives the payment and the cover the lender asks, the test itself beside them
+  - L2532 ...in the lender's words, with what it lends, the payment and the cover against what it asks
+  - L2539 THE ORDER AGREES: with the card's funds and rent the landlords' order is declined in the same cover, in the lender's line: \"
+  - L2542 ...and no House is ordered
+  - L2548 fixture: a till of half the down payment leaves the landlord short of the down payment, and the lender reads no cover
+  - L2551 SHORT OF THE DOWN PAYMENT IT FAILS THE CARD FOR THAT: the lender's gate with the funds and the down payment
+  - L2556 ...in the lender's words: what it wants of its own and what it would put in
+  - L2561 ...and the order holds for it, in the same line: \"
+  - L2577 A HOUSE THE LENDER WOULD WRITE PASSES THE CARD: no first gate, the lender's mark a tick
+  - L2590 ...so the card fails it at the lender's gate, the cover now the rate's
+  - L2594 ...and the order is declined in the cover the card read, at the dearer rate: \"
+  - L2605 at today's rate again the card passes it, and the order builds one House on an insured mortgage: \"
+  - L2676 fixture:
+  - L2678 ...and the homes weighed together say the bare figures before it and after it
+- **L2682 15. one housing forecast a reading: the homes weighed together, to the bit what each says alone (KT3)**
+  - L2701 fixture: the typed market has cleared,
+  - L2703 THE LANDLORDS'
+  - L2709 ...one home weighed, one at every gate and its lender's test one each (
+  - L2714 a page of homes' cards is handed one (
+  - L2721 ...on which each home's card says what it says weighed together, and builds none of its own (
+  - L2731 no other sector's building reads a forecast (
+  - L2752 fixture:
+  - L2753 the lender of an order reads the rent at each size it is shown, to the bit the bare reading's
+  - L2763 an order of one House that the lender passes is bought on one forecast (
+- **L2815 16. the page's tiles: every kind once, by family and group, the city's told from the market's, and no loser starred (UX7)**
+  - L2858 EVERY KIND OF EVERY PAGE IS ONE TILE (
+  - L2859 ...each in its group by BuildCard's heading, or its ring, and in its family by BuildingLook's
+  - L2860 Industry's
+  - L2862 a tile's counts are the manager's, the city's or the market's by the kind's one owner, and what is on site
+  - L2863 ...and a folded family's are the sum of its tiles'
+  - L2885 fixture: the landlords ordered
+  - L2886 A KIND BOTH HAVE ONE OF: the site is the city's
+  - L2890 ...its tile's standing are all the market's, and it is among the city's own for its order
+  - L2895 ...and a school's site is the city's whole (
+  - L2897 a fold's site is told apart as its tiles' are
+  - L2938 a tile's warning is its investors' estimate at nothing or less (
+  - L2939 A KIND ITS OWNER BUYS FOR ANOTHER REASON HAS NEITHER MARK: the
+  - L2941 fixture: in
+  - L2942 NO LOSER IS STARRED, and each of the
+  - L2949 fixture: a group of three or more, each at its own price
+  - L2961 the star goes from
+  - L2982 A SHORTFALL OF LESS THAN HALF A UNIT OR A TWENTIETH OF A PERCENT IS NONE: 99.9999 made of 100 used, and none of three tenths of one
+  - L2985 ...99 of 100 is, none of one, and 999 million of a billion
+  - L2986 a group's supply line is its note's two figures (
+  - L3056 fixture:
+  - L3058 EACH FILTER SHOWS EXACTLY ITS OWN, and says how many: needed by the ring, the good or the doors, staffed by its posts, the city's own
+  - L3059 each sort orders the tiles in their groups, and the shortfall and what stands the groups in their families
+  - L3060 ...losing none, and the families in their own order
+  - L3061 the words looked for narrow a page to the kinds whose names hold them
 
 ## BuildMenuCheck.java - 0 labelled assertions
 
