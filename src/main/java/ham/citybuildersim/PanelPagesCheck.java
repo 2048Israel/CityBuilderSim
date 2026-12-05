@@ -137,6 +137,9 @@ public class PanelPagesCheck {
     /** Two layout positions or sizes are the same to this (px): a layout's rounding. */
     static final double PX = 1.5;
 
+    /** A door stands on a drawn alarm's row when it is within this of the alarm's line down the page (px): an alarm row's height. */
+    static final double ALARM_ROW = 40;
+
     /** The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. */
     static final double[][] WINDOWS = {{1920, 1080}, {1536, 864}};
 
@@ -3214,7 +3217,19 @@ public class PanelPagesCheck {
         for (String name : PanelBench.everyShapeName()) if (PanelBench.tileLines(name) > 2) tall.append(name).append(": ").append(PanelBench.tileLines(name)).append("; ");
         check(form + ": every shape's name fits two lines at the narrowest tile", tall.length() == 0, tall.toString());
         List<Double> doors = b.downPageAll("Household money"), card = b.downPageAll("HOUSEHOLDS");
-        check(form + ": no door to Household money inside the households card (the page's head has its own)", !card.isEmpty() && doors.stream().allMatch(y -> y < card.get(0)), doors + " " + card);
+        /*
+         * ...BELOW IT, ONLY AN ALARM'S, ON ITS ROW (HF1, 2026-12-05). The alarms under the head cards carry their own doors (the
+         * group's check below says so), and this one read every door under the card's top as inside the card: true while no
+         * alarm the page drew opened Household money. On HF1's path 4.7% of the town go short of food (17.8% of the ten
+         * provinces' households were food-insecure in 2022: PROOF, from Statistics Canada's Canadian Income Survey), and that
+         * alarm's door to Household money stands on its row.
+         */
+        List<PanelBench.AlarmFacts> drawn = b.alarms();
+        List<Double> alarmRows = new ArrayList<>();
+        for (PanelBench.AlarmFacts a : drawn.subList(0, Math.min(3, drawn.size()))) if ("Household money".equals(doorWords(a.door()))) alarmRows.add(b.downPage(a.line()));
+        boolean onAlarms = doors.stream().allMatch(y -> !card.isEmpty() && (y < card.get(0) || alarmRows.stream().anyMatch(r -> r >= 0 && Math.abs(r - y) <= ALARM_ROW)));
+        check(form + ": no door to Household money inside the households card (the page's head has its own; below it, only a drawn alarm's, on its row)",
+                !card.isEmpty() && onAlarms, doors + " " + card + " alarms' rows " + alarmRows);
         double homesAt = b.downPage("HOMES AND HOUSEHOLDS"), workAt = b.downPageAll("WORK").get(0);
         check(form + ": ...nor inside the group HOMES AND HOUSEHOLDS (the head and the alarms hold the page's doors to it)", homesAt >= 0 && b.downPageAll("Household money").stream().noneMatch(y -> y > homesAt && y < workAt),
                 b.downPageAll("Household money") + " " + homesAt + " " + workAt);
@@ -3267,8 +3282,19 @@ public class PanelPagesCheck {
         List<PanelBench.HouseholdShape> shapes = new ArrayList<>(b.homesShapes());
         check("fixture: the town has households of several shapes", shapes.size() >= 3, shapes.toString());
         shapes.sort((x, y) -> Double.compare(Double.parseDouble(y.count().replace(",", "")), Double.parseDouble(x.count().replace(",", ""))));
+        // ...the sixth place by the page's figure, either of a tie (HF1, 2026-12-05: "+ baby, child 8" and "elder alone 8"; the page
+        // ranks by the model's count, this list only by the rounded figure it shows): every shape over the sixth's figure is a
+        // chip, and the chips at it make six.
         StringBuilder missing = new StringBuilder();
-        for (int i = 0; i < Math.min(6, shapes.size()); i++) if (!b.says(shapes.get(i).name() + " " + shapes.get(i).count())) missing.append(shapes.get(i)).append("; ");
+        double sixth = shapes.size() > 6 ? Double.parseDouble(shapes.get(5).count().replace(",", "")) : -1;
+        int chips = 0;
+        for (PanelBench.HouseholdShape s : shapes) {
+            double n = Double.parseDouble(s.count().replace(",", ""));
+            boolean said = b.says(s.name() + " " + s.count());
+            if (n > sixth && !said) missing.append(s).append("; ");
+            if (n >= sixth && said) chips++;
+        }
+        if (chips < Math.min(6, shapes.size())) missing.append("only ").append(chips).append(" chips at or over the sixth's ").append(sixth).append("; ");
         check(form + ": the six largest household shapes are chips with their whole short name and count" + (shapes.size() > 6 ? ", and \"+" + (shapes.size() - 6) + " more\"" : ""),
                 missing.length() == 0 && (shapes.size() <= 6 || b.says("+" + (shapes.size() - 6) + " more")), missing + " " + words);
         String sentence = PanelBench.people(families.totalHouseholds()) + " households: " + PanelBench.people(families.retiredHouseholds()) + " retired, "

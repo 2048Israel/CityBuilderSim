@@ -252,14 +252,15 @@ public class EducationCheck {
 
     /**
      * Students put into a course and into the town's books (FS16): finishing()'s cohort, and then the population manager told who is out of
-     * the supply (Education.getStudying()) and the families who the students are (setSeekers()), as the month before would have left them.
+     * the supply (Education.getStudying()) and the families who the students are (setSeekers(), told the housed out of work as the month
+     * tells it, since HF1 keeps only the alone of them), as the month before would have left them.
      * True if the cohort now holds the students.
      */
     static boolean seeded(Game g, EducationType type, double students, int monthsLeft) {
         Education ed = g.getEducation();
         boolean held = finishing(ed, type, students, monthsLeft);
         g.getPopulationManager().setStudying(ed.getStudying());
-        g.getFamilies().setSeekers(g.getFamilies().getSeekers(FamilyModel.Seeker.UNEMPLOYED), g.getPopulationManager().getStudyingTotal());
+        g.getFamilies().setSeekers(g.getUnemployment().getHoused(), g.getPopulationManager().getStudyingTotal());
         return held;
     }
 
@@ -1548,6 +1549,8 @@ public class EducationCheck {
         assertTrue("...which is the treasury's, to the penny", lender.getStudentLoanInterest() == interestPaid
                 && lender.getEconomyManager().getStudentLoanInterest() == interestPaid);
         assertTrue("...as its own revenue line on the national accounts", ln.getStudentLoanInterest() == interestPaid);
+        System.out.printf("   the month's capital gains tax $%,.6fk, dividend tax $%,.6fk, unclaimed receipts $%,.6fk%n",
+                ln.getCapitalGainsTax(), ln.getDividendTax(), ln.getUnclaimedReceipts());
         assertTrue("...counted in the revenue total",
                 Math.abs(ln.getTotalRevenue() - (ln.getTaxBusiness() + ln.getTaxIndustrial() + ln.getTaxSales()
                         + ln.getTaxWage() + ln.getUtilityIncome() + ln.getLandSales() + ln.getPropertyTax()
@@ -1564,7 +1567,10 @@ public class EducationCheck {
                         // TreasuryFund.TRANSFER_RATE of all it is worth, $1,862k in the month read here, which the total counts (a revenue
                         // line since 0.7.14) and this sum did not. The difference was that line to 13 digits and nothing else.
                         + ln.getFundTransfer() + ln.getMortgagePremiums() + ln.getTransitFares() + ln.getReserveCrudeSold()
-                        + ln.getFuelDuty() + ln.getPortDues())) < 1e-9);
+                        + ln.getFuelDuty() + ln.getPortDues()
+                        // HF1: ...and the last three of getTotalRevenue()'s lines, the same mend again: on HF1's path the month read
+                        // here has a capital gains tax (about $44, printed above), which main's month happened to have none of.
+                        + ln.getCapitalGainsTax() + ln.getDividendTax() + ln.getUnclaimedReceipts())) < 1e-9);
         assertTrue("...while the journal's line is principal, net of what was lent",
                 lender.getStudentLoansRepaid() == lb.totalStudentRepaid()
                         && journalLine(lender, "Lent to students, net of repayments")

@@ -57,6 +57,8 @@ import java.util.regex.Pattern;
  *      two tabs and Sectors' The economy (wide too), every business's, its statements' and Freight's divisions', folded and with every fold open.
  *  10. ...and WIDE, where the audit found them: Investors with a piece to fit (the pill was over VALUE ADDED), and The
  *      books' Picture.
+ *  11. THE LADDER REDRAWN IS THE LADDER BUILT NEW (HF1): a share's ladder redrawn the month a mark went off the book holds
+ *      no bounds of the month before in its hidden tick, label or band (KeptCheck read the Investors pages apart by them).
  *
  * {@code -Dpanel.only=1,4} runs the named sections alone.
  */
@@ -105,6 +107,7 @@ public class BooksPanelCheck {
             System.exit(0);
         }
         try {
+            ladderRedrawn();
             town();
             theList();
             books("the young town");
@@ -136,6 +139,18 @@ public class BooksPanelCheck {
     static boolean runs(int section) {
         String only = System.getProperty("panel.only", "");
         return only.isBlank() || List.of(only.split(",")).contains(String.valueOf(section));
+    }
+
+    /** 11: the ladder redrawn with marks gone off the book against the ladder drawn new with those marks; no city needed. */
+    static void ladderRedrawn() throws Exception {
+        if (!runs(11)) return;
+        out.println("--- 11. the ladder redrawn the month a mark went off the book is the ladder built new: a hidden tick, label or band holds no bounds ---");
+        List<String> bid = BooksBench.ladderRedrawnAgainstNew("bid");
+        check("the bid gone off the book: the ladder redrawn is the ladder built new, part for part, shown or hidden, at the same bounds", bid.isEmpty(), bid.toString());
+        List<String> two = BooksBench.ladderRedrawnAgainstNew("ask", "last");
+        check("...and with the ask and the last gone off it", two.isEmpty(), two.toString());
+        List<String> none = BooksBench.ladderRedrawnAgainstNew();
+        check("...and with every mark still on the book (the bench's own control)", none.isEmpty(), none.toString());
     }
 
     /** Run with the game's narration discarded. */

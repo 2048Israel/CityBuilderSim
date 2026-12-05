@@ -130,6 +130,9 @@ public class FrameCheck {
     /** How much taller a month makes the page in section 13's fixture (px): a card's worth. */
     static final double GROW_PX = 60;
 
+    /** How much taller a month makes the page at its foot in section 13 (px): more than a month of HF1's city took from People (68 px, so the page at its foot shrank under GROW_PX's 60). */
+    static final double FOOT_GROW_PX = 4 * GROW_PX;
+
     /** How much taller a month makes the path line over the page in section 13's fixture (px), so its window that much shorter: a line of a head. */
     static final double HEAD_PX = 30;
 
@@ -783,14 +786,16 @@ public class FrameCheck {
                 moved != null && later != null && near(moved[0], SCROLLED / 2, SCROLL_PX) && near(later[0], moved[0], STILL_PX));
         b.scrollTo(Double.MAX_VALUE);
         double[] foot0 = b.scroll();
-        quietly(() -> b.monthGrowing(GROW_PX));
+        quietly(() -> b.monthGrowing(FOOT_GROW_PX));
         double[] foot1 = b.scroll();
+        check("fixture: the month made the page at its foot taller, by FOOT_GROW_PX against what the city's own month changed (its run " + run(foot0) + ", then " + run(foot1) + ")",
+                foot0 != null && foot1 != null && foot1[1] > foot0[1] + STILL_PX);
         check("a page at its foot stays at its foot as a month grows it (" + px(foot0) + " of " + run(foot0) + ", then " + px(foot1) + " of " + run(foot1) + ")",
                 foot0 != null && foot1 != null && near(foot0[0], foot0[1], STILL_PX) && foot1[1] > foot0[1] + STILL_PX && near(foot1[0], foot1[1], STILL_PX));
         quietly(() -> b.monthGrowing(0));
         b.scrollTo(Double.MAX_VALUE);
         double[] lateFoot0 = b.scroll();
-        quietly(() -> b.monthGrowingLate(GROW_PX));
+        quietly(() -> b.monthGrowingLate(FOOT_GROW_PX));
         double[] lateFoot1 = b.scroll();
         check("...and when the month grows it a frame after its draw (" + px(lateFoot0) + " of " + run(lateFoot0) + ", then " + px(lateFoot1) + " of " + run(lateFoot1) + ")",
                 lateFoot0 != null && lateFoot1 != null && near(lateFoot0[0], lateFoot0[1], STILL_PX) && lateFoot1[1] > lateFoot0[1] + STILL_PX

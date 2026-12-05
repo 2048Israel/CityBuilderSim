@@ -4637,6 +4637,14 @@ final class SectorScreen {
             for (int i = 0; i < LANES.length; i++) {
                 Region tick = new Region();
                 Label label = new Label();
+                // As in Kept's labels, an absent mark's empty skin text holds no old bounds.
+                label.getChildrenUnmodifiable().addListener((javafx.collections.ListChangeListener<Node>) change -> {
+                    while (change.next()) for (Node child : change.getAddedSubList()) {
+                        if (child instanceof javafx.scene.text.Text && child != label.getGraphic() && !child.visibleProperty().isBound()) {
+                            child.visibleProperty().bind(label.textProperty().isNotEmpty());
+                        }
+                    }
+                });
                 label.setMinWidth(Region.USE_PREF_SIZE);
                 ticks.add(tick);
                 labels.add(label);
@@ -4685,14 +4693,20 @@ final class SectorScreen {
         @Override protected void layoutChildren() {
             double w = getWidth(), bandTop = LANE + (ZONE - BAND) / 2;
             track.resizeRelocate(0, bandTop + BAND / 2 - 1, w, 2);
+            // HF1: a hidden band, tick or label holds no bounds, as one never drawn: the ladder redrawn the month a mark
+            // went off the book is the ladder built new (KeptCheck's signature reads a hidden node's bounds too).
             if (band.isVisible()) {
                 double from = x(marks.get(0).at(), w), to = x(marks.get(1).at(), w);
                 band.resizeRelocate(Math.min(from, to), bandTop, Math.max(3, Math.abs(to - from)), BAND);
-            }
+            } else band.resizeRelocate(0, 0, 0, 0);
             double[] laneY = { 0, LANE + ZONE, 2 * LANE + ZONE };
             List<List<double[]>> placed = List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
             for (int i = 0; i < marks.size(); i++) {
-                if (!Double.isFinite(marks.get(i).at())) continue;
+                if (!Double.isFinite(marks.get(i).at())) {
+                    ticks.get(i).resizeRelocate(0, 0, 0, 0);
+                    labels.get(i).resizeRelocate(0, 0, 0, 0);
+                    continue;
+                }
                 double at = x(marks.get(i).at(), w);
                 ticks.get(i).resizeRelocate(Math.max(0, Math.min(w - 2, at - 1)), LANE, 2, ZONE);
                 Label label = labels.get(i);

@@ -56,14 +56,8 @@ public class DeathRecordCheck {
         return s == null || s.isEmpty() ? Double.NaN : s.get(s.size() - 1).doubleValue();
     }
 
-    /** Every household out of work has a year of what an unskilled one at work takes home saved, so it pays its rent whatever happens to its claim (HO1). */
-    static void keepHoused(Game g) {
-        double year = 12 * g.getHouseholdBalance().cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED).disposable();
-        for (UnemployedHousehold.Status of : UnemployedHousehold.Status.values()) {
-            Household c = g.getHouseholdBalance().unemployed(of);
-            if (c.households() > 0 && c.savings() < year) g.getHouseholdBalance().receiveCash(c.key(), (year - c.savings()) * c.households());
-        }
-    }
+    /** The out of work, housed and not. Main read them as the adults at home, outside the families; since HF1 the housed are at a family's table, so a wave is the pool's. */
+    static double outOfWork(Game g) { return g.getUnemployment().getPool(); }
 
     /** LD3 measures the twins in the same month, across the whole two-year layoff window. */
     static void layoffsBesideTwin(java.nio.file.Path root) {
@@ -73,24 +67,25 @@ public class DeathRecordCheck {
         Game closed = town(root, "layoff-data", "layoff-no-legacy", 60);
         Game open = town(root, "layoff-open-data", "layoff-open-no-legacy", 60);
         double orphansBefore = closed.getFamilies().getOrphansTotal();
-        double atHomeBefore = closed.getFamilies().getAtHomeAdults();
+        double atHomeBefore = outOfWork(closed);
         /*
          * CU2: THE WAVE AGAINST THE TWIN, as the orphans are. The out of work at home is read over the open twin's in the same month, not over
          * the closed town's own count at the closing: on the chained world prices this town stands 351 out of work at month 60, and the twin's
          * count moves as far as the closed one's in the months after (420 against 221 in the first, 143 against 209 in the second), so the
          * town's own count at the closing says nothing of what the closing did. The twin is the same city to the month with the mill standing.
          *
-         * HO1: A LAYOFF AND NO EVICTION. Those whose EI has run out and who cannot pay their rent lose their homes, and a quarter of them leave the
-         * city without the children (Unemployment.takeEvicted(), PopulationCohorts.leave(): adults only): whatever the family match does, that
-         * makes orphans, in the month it happens. HO1's towns stand in a slump at month 60 (313 out of work, nobody hired for a year), and both
-         * evicted 174 at month 72, the closed town 60 of its own laid off at month 76 (11.6 orphans and 9 over the twin). So both towns' out of
-         * work have a year's pay by them, and the fixture asserts that nobody was evicted in either.
+         * DRC1 (2026-12-02): THE BROKE TAKE THEIR CHILDREN. Those whose EI has run out and who cannot pay their rent lose their homes, and a
+         * quarter of them leave the city; HO1's towns evicted 174 at month 72 and the adults went alone (10.7 orphans at once), so HO1 gave both
+         * towns' out of work a year's pay and asserted nobody was evicted. Since DRC1 the leavers take their household's children with them
+         * (Unemployment.takeEvicted() into PopulationCohorts.leave(), FamilyModel.childrenOfAlone()), so the fixture gives the year's pay up
+         * and reads both towns as they stand, evictions and all; section 3b causes the evictions and holds the leavers to their children.
          *
          * HO1: ONE ORPHAN WHILE THE WAVE LASTS. The closing's wave is over in the month, after its widest, the closed town has no more out of work
          * than its twin: from there the pair differ by what each town hires (the slump ended in both in month 19, and the closed town went on
          * taking its people back, 222 out of work to 128 in the last five months, as the twin laid off, 236 to 300), and their orphans by the
          * residue the builder leaves of the month's newcomers (1.6 against .1; OX2's notes read the same steady 1.84 at start 72 with nobody out
-         * of work at all, and call it the builder's; two is the most it may be here, ORB1's to bring down). A child's parents finding work orphans nobody, and none is lost there: in every month of
+         * of work at all, and call it the builder's; ORB1, 2026-12-02, places the pool's children while its adults last, so one orphan holds
+         * after the wave as in it). A child's parents finding work orphans nobody, and none is lost there: in every month of
          * the two years, in both towns, each child back is placed with the adults who came back, and each who arrived with theirs, to 1e-9.
          * Section 4 holds the year after a wave to one orphan, where nothing but the wave can part the twins.
          */
@@ -103,13 +98,11 @@ public class DeathRecordCheck {
             BuildingsTemplate mill = closed.getBuildingManager().getTemplateByName("Industrial Bakery");
             closed.getBuildingManager().retire(mill, closed.getBuildingManager().getQuantity(mill.getId()));
             for (int m = 0; m < 24; m++) {
-                keepHoused(closed);
-                keepHoused(open);
                 closed.simulateMonths(1);
                 open.simulateMonths(1);
                 evicted[0] += closed.getUnemployment().getNewlyUnhoused() + open.getUnemployment().getNewlyUnhoused();
                 FamilyModel families = closed.getFamilies();
-                excessOut[m] = families.getAtHomeAdults() - open.getFamilies().getAtHomeAdults();
+                excessOut[m] = outOfWork(closed) - outOfWork(open);
                 excessOrphans[m] = families.getOrphansTotal() - open.getFamilies().getOrphansTotal();
                 for (FamilyModel f : new FamilyModel[] { families, open.getFamilies() }) {
                     came[0] += f.getLastBackChildren();
@@ -118,7 +111,7 @@ public class DeathRecordCheck {
                     unplaced[1] = Math.max(unplaced[1], Math.abs(f.getLastArrivedChildren() - f.getLastArrivedChildrenHome()));
                 }
                 trace.append(String.format(" %.1f/%.1f(%.0f/%.0f)", families.getOrphansTotal(), open.getFamilies().getOrphansTotal(),
-                        families.getAtHomeAdults(), open.getFamilies().getAtHomeAdults()));
+                        outOfWork(closed), outOfWork(open)));
                 FamilyModel twin = open.getFamilies();
                 if (families.getLastBackChildren() > 0 || twin.getLastBackChildren() > 0)
                     trace.append(String.format("[%.2f/%.2f; %.2f/%.2f]", families.getLastBackChildren(), families.getLastBackChildrenHome(),
@@ -126,7 +119,7 @@ public class DeathRecordCheck {
                 double excess = excessOut[m];
                 if (excess > peakExcess[0]) {
                     peakExcess[0] = excess;
-                    peakAtHome[0] = families.getAtHomeAdults();
+                    peakAtHome[0] = outOfWork(closed);
                     childrenAtPeak[0] = families.getOutsideDependantsTotal();
                     oldRuleOrphans[0] = excess * families.dependantsPerOutsideHousehold();
                 }
@@ -138,20 +131,129 @@ public class DeathRecordCheck {
         while (over < 24 && excessOut[over] > 0) over++;
         double afterIt = 0;
         for (int m = 0; m < 24; m++) if (m <= over) mostAdded[0] = Math.max(mostAdded[0], excessOrphans[m]); else afterIt = Math.max(afterIt, excessOrphans[m]);
-        System.out.printf("   out of work at home %.0f at the closing, %.0f at the widest over the twin (%.0f more than it), children with them %.3f, old rule %.3f against %.3f orphans;"
-                        + " the wave widest in month %d and over in month %d; greatest same-month excess %.3f in it, %.3f after it; %.1f children back, %.1f arrived%n",
-                atHomeBefore, peakAtHome[0], peakExcess[0], childrenAtPeak[0], oldRuleOrphans[0], orphansBefore, widest + 1, over + 1, mostAdded[0], afterIt, came[0], came[1]);
+        System.out.printf("   out of work %.0f at the closing, %.0f at the widest over the twin (%.0f more than it), children with them %.3f, old rule %.3f against %.3f orphans;"
+                        + " the wave widest in month %d and over %s; greatest same-month excess %.3f in it, %.3f after it; %.1f children back, %.1f arrived; %.1f evicted%n",
+                atHomeBefore, peakAtHome[0], peakExcess[0], childrenAtPeak[0], oldRuleOrphans[0], orphansBefore, widest + 1,
+                over < 24 ? "in month " + (over + 1) : "in none of the 24 months", mostAdded[0], afterIt, came[0], came[1], evicted[0]);
         System.out.println(trace);
-        assertTrue("fixture: the paired city's closing put adults out of work: more at home than its twin in the same month", peakExcess[0] > 0);
+        assertTrue("fixture: the paired city's closing put adults out of work: more out of work than its twin in the same month", peakExcess[0] > 0);
         assertTrue("...and the old rule would have at least doubled its orphans", oldRuleOrphans[0] > orphansBefore);
-        assertTrue("...and nobody was evicted in either town (" + evicted[0] + ")", evicted[0] == 0);
-        assertTrue("the children went with the laid-off parents", childrenAtPeak[0] > 0);
-        assertTrue("fixture: the wave is over within the two years: after its widest, a month with no more out of work than its twin has", over < 24);
+        assertTrue("the children of the out of work outside the families went with them", childrenAtPeak[0] > 0);
+        /*
+         * HF1 (REV-HF1 P1, 2026-12-03): THE WAVE NEED NOT END IN TWO YEARS. Once the out of work at a family's table bid for a home on their
+         * EI and not on a wage nobody paid them, a layoff lowers what the town's families can pay, and the trace moved: at month 60 this town
+         * stands 130 out of work (362 on the old bid), its widest is 330 over the twin in month 7, and the closed town then carries a few
+         * more than its twin to the end of the two years (152 against 146), its mill gone for good. A fixture asked for a month after the
+         * widest with no more out of work than the twin, so that the months after the wave were read. A region that loses jobs for good
+         * comes back to its unemployment over years, not months (Blanchard and Katz, "Regional Evolutions", Brookings Papers 1992:1), so
+         * the wave's end is printed and not asked for; the bound is the same in it and after it, so every month of the two years is held
+         * to one orphan whichever side of the wave's end it falls.
+         */
+        System.out.println(over < 24 ? "   the wave is over in month " + (over + 1)
+                : "   the wave is not over within the two years: every month of them is in it");
         assertTrue("the layoff adds at most one orphan against its twin in every month of its wave, the one it is over in with them", mostAdded[0] <= 1);
-        assertTrue("...and the builder's residue parts the twins by no more than two after it (" + String.format("%.3f", afterIt) + " here)", afterIt <= 2);
-        assertTrue("fixture: children came back with their adults, and others arrived with theirs", came[0] > 0 && came[1] > 0);
+        assertTrue("...and after it, when it ends within the two years, the pair is held to one orphan in every month, the builder leaving no"
+                + " newcomer's child over (ORB1; " + String.format("%.3f", afterIt) + " here)", afterIt <= 1);
+        // Since HF1 the housed out of work never leave the table, so in this pair nobody need come back to it: OX1's law for those who do is
+        // section 4's, on its bare model, which causes the wave.
+        assertTrue("fixture: children arrived with their adults", came[1] > 0);
         check("in every month of the two years, in both towns, each child back is placed with the adults who came back", unplaced[0], 0, 1e-9);
         check("...and each child who arrived with the adults who came", unplaced[1], 0, 1e-9);
+    }
+
+    /*
+     * 3b. THE BROKE TAKE THEIR CHILDREN (DRC1, 2026-12-02). Unemployment.takeEvicted() moved the quarter of the evicted who leave the city
+     * into PopulationCohorts.leave() as adults alone, so an eviction made orphans whatever the family match did: HO1's town evicted 174 at
+     * month 72 and made 10.7 orphans at once. Since DRC1 the leavers take the children of the households they were (FamilyModel
+     * .childrenOfAlone(): only the out of work who live alone can be evicted, HF1). The fixture causes the evictions: the founding town at
+     * month 24, when people in it are past EI, its households past EI left nothing saved before each of six months, against its twin,
+     * which keeps its own and evicts as it does. The law: in every month the children who left are the children of the leavers'
+     * households, band by band, to 1e-9; the adults who left are the evicted who left; and the town carries no more orphans than its twin
+     * by more than the pair's one (section 3).
+     */
+    static void brokeTakeTheirChildren(java.nio.file.Path root) {
+        System.out.println("\n--- 3b. the broke leave the city with their children (DRC1) ---");
+        Game broke = town(root, "broke-data", "broke-no-legacy", 24);
+        Game twin = town(root, "broke-twin-data", "broke-twin-no-legacy", 24);
+        AgeBand[] kids = { AgeBand.BABY, AgeBand.CHILD, AgeBand.TEEN };
+        double left = 0, twinLeft = 0, childrenLeft = 0, worstChildren = 0, worstAdults = 0, worstOrphans = 0;
+        StringBuilder trace = new StringBuilder("   by month, adults who left broke (the twin's) / the children with them / orphans, the town and its twin:");
+        for (int m = 0; m < 6; m++) {
+            FamilyModel f = broke.getFamilies();
+            double alone = f.getAloneOutOfWork();
+            double[] theirs = new double[AgeBand.values().length];
+            for (AgeBand b : kids) theirs[b.ordinal()] = f.getAloneDependants(b);
+            broke.getHouseholdBalance().unemployed(UnemployedHousehold.Status.OFF_EI).savings = 0;
+            quietly(() -> { broke.simulateMonths(1); twin.simulateMonths(1); });
+            double gone = broke.getUnemployment().getLeftWhenBroke(), share = alone > 0 ? Math.min(1, gone / alone) : 0, with = 0;
+            for (AgeBand b : kids) {
+                worstChildren = Math.max(worstChildren, Math.abs(broke.getCohorts().getLeft(b) - theirs[b.ordinal()] * share));
+                with += broke.getCohorts().getLeft(b);
+            }
+            worstAdults = Math.max(worstAdults, Math.abs(broke.getCohorts().getLeft(AgeBand.ADULT) - gone));
+            worstOrphans = Math.max(worstOrphans, broke.getFamilies().getOrphansTotal() - twin.getFamilies().getOrphansTotal());
+            left += gone;
+            twinLeft += twin.getUnemployment().getLeftWhenBroke();
+            childrenLeft += with;
+            trace.append(String.format(" %.2f (%.2f) / %.3f / %.3f, %.3f;", gone, twin.getUnemployment().getLeftWhenBroke(), with,
+                    broke.getFamilies().getOrphansTotal(), twin.getFamilies().getOrphansTotal()));
+        }
+        System.out.println(trace);
+        assertTrue("fixture: with nothing saved, households past EI lost their homes and left the city ("
+                + String.format("%.2f adults; the twin's %.2f", left, twinLeft) + ")", left > 0);
+        assertTrue("...and some of them had children", childrenLeft > 0);
+        check("in every month the children who left are the children of the leavers' households, band by band", worstChildren, 0, 1e-9);
+        check("...and the adults who left are the evicted who left", worstAdults, 0, 1e-9);
+        assertTrue("the evictions orphan nobody: no more orphans than the twin by more than the pair's one, in every month ("
+                + String.format("%.3f", worstOrphans) + " at most)", worstOrphans <= 1);
+    }
+
+    /*
+     * 3c. THE NEWCOMERS' CHILDREN ARE PLACED WHILE THEIR ADULTS LAST (ORB1, 2026-12-02). With the memory on, the builder kept last month's
+     * households and built the rest out of the people left over, each shape taking half of what it could, and what it left of their
+     * children stood in the orphans: section 3's pair parted by 1.6 after the wave, and OX2 read a steady 1.84 with nobody out of work, a
+     * town that hires carrying more of them than its twin for the months it does. Since ORB1 the people left over place their children
+     * first, in whole households of the month's own shapes while their adults last (FamilyModel.placePool()). A bare model with the
+     * memory on, as Game has it, so nothing but the newcomers can part the twins: a town of adults that families arrive in, a fiftieth
+     * of a city of 800 babies, 900 children, 650 teens and 6,000 adults a month and the jobs with them, against its twin, which none
+     * arrive in. On main the newcomers left 6.0 orphans in the first month and 11.4 by the 23rd, the twin none. The law: in every month
+     * every child left over is placed, to 1e-9, and the town carries no orphan its twin does not.
+     */
+    static void childrenLeftOverPlaced() {
+        System.out.println("\n--- 3c. the newcomers' children are placed while their adults last (ORB1) ---");
+        double[] jobs = new double[PayTier.values().length];
+        jobs[PayTier.UNSKILLED.ordinal()] = 600;
+        jobs[PayTier.SKILLED.ordinal()] = 300;
+        jobs[PayTier.values().length - 1] = 100;
+        double adults = 6000, seniors = 1700, share = .02;
+        PopulationCohorts still = new PopulationCohorts();
+        still.restore(new double[] {0, 0, 0, adults, seniors, 0, 0, 0});
+        FamilyModel grows = new FamilyModel(), stays = new FamilyModel();
+        grows.rememberHouseholds(true);
+        stays.rememberHouseholds(true);
+        double worstUnplaced = 0, mostOver = 0, leftOver = 0, arrived = 0;
+        StringBuilder trace = new StringBuilder("   orphans by month, the town families arrive in / its twin [children left over, placed]:");
+        for (int m = 0; m < 24; m++) {
+            double f = share * m;
+            PopulationCohorts grown = new PopulationCohorts();
+            grown.restore(new double[] {800 * f, 900 * f, 650 * f, adults * (1 + f), seniors, 0, 0, 0});
+            double[] hired = jobs.clone();
+            for (int t = 0; t < hired.length; t++) hired[t] *= 1 + f;
+            grows.rebuild(grown, hired);
+            stays.rebuild(still, jobs);
+            arrived = (800 + 900 + 650) * f;
+            if (m == 0) continue;
+            worstUnplaced = Math.max(worstUnplaced, Math.abs(grows.getLastPoolChildren() - grows.getLastPoolChildrenHome()));
+            mostOver = Math.max(mostOver, grows.getOrphansTotal() - stays.getOrphansTotal());
+            leftOver += grows.getLastPoolChildren();
+            if (m % 4 == 1) trace.append(String.format(" %d: %.3f/%.3f[%.1f, %.1f]", m, grows.getOrphansTotal(), stays.getOrphansTotal(),
+                    grows.getLastPoolChildren(), grows.getLastPoolChildrenHome()));
+        }
+        System.out.println(trace);
+        assertTrue("fixture: " + String.format("%,.0f", arrived) + " children arrived, and the builder had children left over to place every month",
+                arrived > 0 && leftOver > 0);
+        check("in every month every child left over is placed while the adults last", worstUnplaced, 0, 1e-9);
+        check("...and the town families arrive in carries no orphan its twin does not", Math.max(0, mostOver), 0, 1e-9);
     }
 
     /*
@@ -285,6 +387,12 @@ public class DeathRecordCheck {
         return city;
     }
 
+    /** How far the households of adults alone kept from every adult the families left them, up to what they need, the adults who took in the children left over aside (ORB1). */
+    static double aloneKeptShort(FamilyModel f) {
+        return Math.abs(f.getLastAloneAdultsKept() + f.getLastAloneAdultsTakingIn()
+                - Math.min(f.getLastAloneAdultsNeeded(), f.getLastAloneAdultsLeft()));
+    }
+
     /**
      * Every person of the pyramid's working and younger bands is somewhere: in a household of the families, in the orphan section, with an
      * adult outside the families, or (an adult) outside them or unhoused. Returns the largest gap over the bands, which is zero.
@@ -365,8 +473,7 @@ public class DeathRecordCheck {
         laidOff.rebuild(arrive, jobs, 0, outOfWork);
         alone.rebuild(stay, jobs, 0, outOfWork);
         double excess = laidOff.getOrphansTotal() - alone.getOrphansTotal();
-        double aloneShort = Math.max(Math.abs(laidOff.getLastAloneAdultsKept() - Math.min(laidOff.getLastAloneAdultsNeeded(), laidOff.getLastAloneAdultsLeft())),
-                Math.abs(alone.getLastAloneAdultsKept() - Math.min(alone.getLastAloneAdultsNeeded(), alone.getLastAloneAdultsLeft())));
+        double aloneShort = Math.max(aloneKeptShort(laidOff), aloneKeptShort(alone));
         double adultsOver = Math.max(laidOff.getUnhousedAdults(), alone.getUnhousedAdults());
         System.out.printf("   a layoff of %.0f with %.2f children arriving: %.2f of them placed with their adults; the households of adults alone kept"
                         + " %.2f adults of the %.2f the families left them (%.2f needed); adults left over %.6f; orphans %.2f against %.2f, the same"
@@ -378,12 +485,19 @@ public class DeathRecordCheck {
         assertTrue("...and the households of adults alone were among those short", laidOff.getLastAloneAdultsLeft() < laidOff.getLastAloneAdultsNeeded());
         check("the month a layoff lands, every child who arrived is placed with the adults who came", laidOff.getLastArrivedChildrenHome(),
                 laidOff.getLastArrivedChildren(), 1e-9);
-        check("...the households of adults alone keep every adult the families left them, up to what they need", aloneShort, 0, 1e-9);
+        check("...the households of adults alone keep every adult the families left them, up to what they need, but those who take in a child left over",
+                aloneShort, 0, 1e-9);
         check("...so no adult is left over in either month while a child waits: each is in a household or outside the families", adultsOver, 0, 1e-6);
-        assertTrue("pinned, unexplained: the children waiting when the adults ran out are more with the arrivals, fewer than the children who came",
-                excess > 0 && excess < laidOff.getLastArrivedChildren());
+        // ORB1: the +1.14 pinned here as unexplained (excess > 0, under the children who came) was the pool's children with no adult left
+        // them; since ORB1 they are placed while the adults last, and take in an adult of a household alone when none is left.
+        check("...and no child waits in either month (ORB1; the +1.14 OX2 pinned, unexplained)",
+                Math.max(laidOff.getOrphansTotal(), alone.getOrphansTotal()) + Math.abs(excess), 0, 1e-9);
         check("...and every person is still somewhere, band by band", Math.max(peopleGap(laidOff, arrive), peopleGap(alone, stay)), 0, 1e-6);
     }
+
+    /** The share of the played city's adults who leave it at once so that it has orphans for the record (HF1), and the months it is read after. */
+    static final double ADULTS_GONE = .9;
+    static final int ORPHAN_MONTHS = 3;
 
     /** The seeded towns section 5b reads the orphan section in, and its seed. */
     static final int RESIDUE_TOWNS = 60;
@@ -405,21 +519,27 @@ public class DeathRecordCheck {
             PopulationCohorts city = new PopulationCohorts();
             city.restore(new double[] { 800 * (1 + random.nextDouble()), 900 * (1 + random.nextDouble()), 650 * (1 + random.nextDouble()),
                     6000 * (1 + random.nextDouble()), 1700 * (1 + random.nextDouble()), 0, 0, 0 });
-            FamilyModel f = settled(city, jobs, 0);
+            FamilyModel f = settled(city, jobs, 0), bare = new FamilyModel();
             for (int m = 0; m < 24; m++) {
                 city.migrate((.02 - .03 * random.nextDouble()) * city.total());
-                f.rebuild(city, jobs, 0, random.nextDouble() * 300);
+                double out = random.nextDouble() * 300;
+                f.rebuild(city, jobs, 0, out);
+                // ...and the same town in a bare model beside it, whose fresh build leaves children over (ORB1: the memory's builder
+                // places them while the adults last, so since ORB1 the bands it leaves children of are the bare build's).
+                bare.rebuild(city, jobs, 0, out);
                 months++;
-                for (AgeBand band : new AgeBand[] { AgeBand.BABY, AgeBand.CHILD, AgeBand.TEEN }) {
-                    double o = f.getOrphans(band);
-                    if (o == 0) whole++;
-                    else if (o <= 1e-9) dust++;
-                    else { kept++; smallest = Math.min(smallest, o); }
+                for (FamilyModel model : new FamilyModel[] { f, bare }) {
+                    for (AgeBand band : new AgeBand[] { AgeBand.BABY, AgeBand.CHILD, AgeBand.TEEN }) {
+                        double o = model.getOrphans(band);
+                        if (o == 0) whole++;
+                        else if (o <= 1e-9) dust++;
+                        else { kept++; smallest = Math.min(smallest, o); }
+                    }
+                    gap = Math.max(gap, peopleGap(model, city));
                 }
-                gap = Math.max(gap, peopleGap(f, city));
             }
         }
-        System.out.printf("   %d towns, %d months: %d bands placed whole, %d with orphans (the fewest %.2g), %d of rounding%n",
+        System.out.printf("   %d towns, %d months, each with its bare model: %d bands placed whole, %d with orphans (the fewest %.2g), %d of rounding%n",
                 RESIDUE_TOWNS, months, whole, kept, smallest, dust);
         assertTrue("fixture: bands the builder placed whole, and bands it left children of", whole > 0 && kept > 0);
         check("no band holds an orphan under a billionth of a child", dust, 0, 0);
@@ -445,7 +565,9 @@ public class DeathRecordCheck {
         double familyAdults = adults - closed.getOutsideAdults();
         double familyChildren = city.get(AgeBand.BABY) + city.get(AgeBand.CHILD) + city.get(AgeBand.TEEN) - closed.getOutsideDependantsTotal();
         double before = open.getOrphansTotal(), most = -Double.MAX_VALUE, gap = 0;
-        double adultsFell = 0, childrenFell = 0;
+        double adultsFell = 0, childrenFell = 0, letGo = 0;
+        double[] takeIn = new double[3];
+        int takeInMonths = 0;
         StringBuilder trace = new StringBuilder("   orphans by month, the laid-off model / its twin:");
         for (int m = 0; m < 6; m++) {
             closed.rebuild(city, jobs, 0, outOfWork, owners);
@@ -458,6 +580,10 @@ public class DeathRecordCheck {
             most = Math.max(most, closed.getOrphansTotal() - open.getOrphansTotal());
             gap = Math.max(gap, Math.max(peopleGap(closed, city), peopleGap(open, city)));
             trace.append(String.format(" %.2f/%.2f", closed.getOrphansTotal(), open.getOrphansTotal()));
+            for (FamilyModel f : new FamilyModel[] { closed, open }) {
+                for (int i = 0; i < 3; i++) takeIn[i] = Math.max(takeIn[i], takeInGaps(f)[i]);
+                if (f.getLastAloneLetGo() > 0) { takeInMonths++; letGo += f.getLastAloneLetGo(); }
+            }
         }
         System.out.printf("   owner adults %.0f of %.0f; the layoff took %.1f%% of the families' adults and %.1f%% of their children; orphans %.2f before, over the twin %.3f at most%n",
                 owners, adults, 100 * adultsFell, 100 * childrenFell, before, most);
@@ -466,6 +592,32 @@ public class DeathRecordCheck {
         assertTrue("...so the layoff took the families' adults faster than their children", adultsFell > childrenFell);
         assertTrue("the layoff adds at most one orphan against its twin in any month of it", most <= 1);
         check("...and every person is still somewhere", gap, 0, 1e-6);
+        // REV-HF1 P2: the households of adults alone let go to take in the children left over, read off the households built.
+        System.out.printf("   households of adults alone let go to take in a child left over: %.2f in %d model-months; gaps %.2e, %.2e, %.2e%n",
+                letGo, takeInMonths, takeIn[0], takeIn[1], takeIn[2]);
+        assertTrue("fixture: the layoff's children left over took adults from households of adults alone", takeInMonths > 0 && letGo > 0);
+        takeInLaws(takeIn);
+    }
+
+    /*
+     * THE TAKE-IN'S LAW (REV-HF1 P2, 2026-12-03). ORB1's take-in lets households of adults alone go so that the children left over have
+     * adults, and the checks read it by its own sums (getLastAloneLetGo(), getLastAloneAdultsTakingIn()), so a take-in that let more go
+     * than the children need passed them all. The law those sums stand for, read off the households the model built around each take-in
+     * (FamilyModel's ledger): the households of adults alone fell by those let go; the adults of the households with children rose by the
+     * adults let go and the pool's own it used; and no adult let go is left for the builder. So every adult let go is placed with a child
+     * the month it is let go. The gaps, the worst over the months read.
+     */
+    static double[] takeInGaps(FamilyModel f) {
+        return new double[] {
+                Math.abs(f.getLastTakeInAloneFell() - f.getLastAloneLetGo()),
+                Math.abs(f.getLastTakeInWithChildrenRose() - f.getLastAloneAdultsTakingIn() - f.getLastTakeInPoolUsed()),
+                f.getLastTakeInLeftToBuild() };
+    }
+
+    static void takeInLaws(double[] worst) {
+        check("the households of adults alone fell by those let go to take in a child left over", worst[0], 0, 1e-9);
+        check("...the adults of the households with children rose by their adults and the pool's they were placed with", worst[1], 0, 1e-9);
+        check("...and no adult let go is left over for the builder: every one is placed with a child that month", worst[2], 0, 1e-9);
     }
 
     /*
@@ -485,7 +637,9 @@ public class DeathRecordCheck {
         Game base = town(root, "later-data", "later-no-legacy", LATER_STARTS[0]);
         boolean everyClosingLaidOff = true, everyStartArrivals = true;
         double worstHome = 0, worstAlone = 0, worstGap = 0, widest = 0;
+        double[] takeIn = new double[3];
         int months = 0, arrivalMonths = 0, shortMonths = 0;
+        int[] takeInMonths = { 0 };
         for (int start : LATER_STARTS) {
             quietly(() -> base.simulateMonths(start - base.getMonth()));
             Game closed = copyOf(base, root, "later-closed-" + start), open = copyOf(base, root, "later-open-" + start);
@@ -497,14 +651,16 @@ public class DeathRecordCheck {
                 for (int m = 0; m < 24; m++) {
                     closed.simulateMonths(1);
                     open.simulateMonths(1);
-                    most[0] = Math.max(most[0], closed.getFamilies().getAtHomeAdults() - open.getFamilies().getAtHomeAdults());
+                    most[0] = Math.max(most[0], outOfWork(closed) - outOfWork(open));
                     for (int t = 0; t < 2; t++) {
                         Game g = t == 0 ? closed : open;
                         FamilyModel f = g.getFamilies();
                         sums[t] += f.getOrphansTotal();
                         worst[0] = Math.max(worst[0], Math.abs(f.getLastArrivedChildren() - f.getLastArrivedChildrenHome()));
-                        worst[1] = Math.max(worst[1], Math.abs(f.getLastAloneAdultsKept() - Math.min(f.getLastAloneAdultsNeeded(), f.getLastAloneAdultsLeft())));
+                        worst[1] = Math.max(worst[1], aloneKeptShort(f));
                         worst[2] = Math.max(worst[2], peopleGap(f, g.getCohorts()));
+                        for (int i = 0; i < 3; i++) takeIn[i] = Math.max(takeIn[i], takeInGaps(f)[i]);
+                        if (f.getLastAloneLetGo() > 0) takeInMonths[0]++;
                         seen[0]++;
                         if (f.getLastArrivedChildren() > 0) seen[1]++;
                         if (f.getLastAloneAdultsLeft() < f.getLastAloneAdultsNeeded()) seen[2]++;
@@ -525,14 +681,20 @@ public class DeathRecordCheck {
             if (most[0] <= 0) everyClosingLaidOff = false;
             if (seen[1] == 0) everyStartArrivals = false;
         }
-        System.out.printf("   the means stand %.3f apart at most, printed and not asserted; %d town-months, %d with children arriving, %d short of adults alone%n",
-                widest, months, arrivalMonths, shortMonths);
+        System.out.printf("   the means stand %.3f apart at most, printed and not asserted; %d town-months, %d with children arriving, %d short of adults alone,"
+                        + " %d with households of adults alone let go to take in a child; the take-in's gaps %.2e, %.2e, %.2e%n",
+                widest, months, arrivalMonths, shortMonths, takeInMonths[0], takeIn[0], takeIn[1], takeIn[2]);
         assertTrue("fixture: every closing put adults out of work: more at home than the twin in some month", everyClosingLaidOff);
         assertTrue("fixture: children arrived, at every start", everyStartArrivals);
-        assertTrue("fixture: the households of adults alone were short of adults in some months of the starts together", shortMonths > 0);
+        // HF1: on main the closings left the households of adults alone short in some months (the out of work left their families), and a
+        // fixture line asked for one. Since HF1 a lost job leaves the household standing, so the played towns are not short of them (the
+        // count is printed above); the law below still holds every month, and section 5 causes the shortage it is about, in a bare model.
         check("from every later start, every month, each child who arrived is placed with the adults who came", worstHome, 0, 1e-9);
-        check("...the households of adults alone keep every adult the families left them, up to what they need", worstAlone, 0, 1e-9);
+        check("...the households of adults alone keep every adult the families left them, up to what they need, but those who take in a child left over",
+                worstAlone, 0, 1e-9);
         check("...and every person is somewhere, band by band", worstGap, 0, 1e-6);
+        // ...and the take-in's law in every month of them (REV-HF1 P2), in the months a played town lets anyone go (counted above).
+        takeInLaws(takeIn);
     }
 
     /** The city to the month in its own folders: g saved into LATER_SLOT, its saves copied, and loaded from the copy. */
@@ -657,7 +819,7 @@ public class DeathRecordCheck {
         for (int i = Math.max(0, orphanHistory.length - 12); i < orphanHistory.length; i++) {
             if (!Double.isNaN(orphanHistory[i])) orphansLately = Math.max(orphansLately, orphanHistory[i]);
         }
-        double atHomeBefore = g.getFamilies().getAtHomeAdults();
+        double atHomeBefore = outOfWork(g);
         double[] peakOutOfWork = { atHomeBefore };
         /*
          * THE CHILDREN WITH THE OUT OF WORK, READ AT THE MONTH THEIR NUMBER PEAKS (GW1, 2026-11-10). The staffing gate counts the workers a
@@ -688,21 +850,21 @@ public class DeathRecordCheck {
                  * because the city shrank instead. The claim is about the
                  * months in between and has to be measured there.
                  */
-                if (g.getFamilies().getAtHomeAdults() > peakOutOfWork[0]) {
-                    peakOutOfWork[0] = g.getFamilies().getAtHomeAdults();
+                if (outOfWork(g) > peakOutOfWork[0]) {
+                    peakOutOfWork[0] = outOfWork(g);
                     rateAtPeak[0] = g.getFamilies().dependantsPerOutsideHousehold();
                     childrenAtPeak[0] = g.getFamilies().getOutsideDependantsTotal();
                 }
                 peakOrphans[0] = Math.max(peakOrphans[0], g.getFamilies().getOrphansTotal());
                 closedTrace[m] = g.getFamilies().getOrphansTotal();
-                closedAtHome[m] = g.getFamilies().getAtHomeAdults();
+                closedAtHome[m] = outOfWork(g);
             }
         });
         System.out.printf("   orphans %,.2f before the mill closed, %,.2f after; %,.2f of them died in two years%n",
                 orphansBefore, g.getFamilies().getOrphansTotal(), orphanDeathsEver[0]);
         System.out.printf("   out of work but at home %,.2f before, peak %,.2f over the two years,"
                 + " %,.2f after; their children %,.2f%n",
-                atHomeBefore, peakOutOfWork[0], g.getFamilies().getAtHomeAdults(),
+                atHomeBefore, peakOutOfWork[0], outOfWork(g),
                 g.getFamilies().getOutsideDependantsTotal());
         System.out.printf("   orphans peaked at %,.2f against %,.2f before, and %,.2f at most in the year before%n",
                 peakOrphans[0], orphansBefore, orphansLately);
@@ -749,7 +911,23 @@ public class DeathRecordCheck {
         System.out.printf("   at the peak of the out of work the children with them were %,.2f, %,.4f to an adult%n", childrenAtPeak[0], rateAtPeak[0]);
         assertTrue("...because the children went with their parents",
                 childrenAtPeak[0] > 0);
-        assertTrue("fixture: the city still has orphans for the record to count",
+        /*
+         * THE RECORD'S ORPHANS, CAUSED (HF1, 2026-12-02). Until HF1 the played city kept orphans of its own for the record to count, the
+         * layoff's and the newcomers' children left over; since HF1 and ORB1 it keeps none (0.00 from the closing to the end, above). So
+         * the fixture causes them: nine in ten of the city's adults leave it at once (PopulationCohorts.leave()), the families cannot hold
+         * the children who stay, and the months after bury some of them.
+         */
+        double orphansOfItsOwn = g.getFamilies().getOrphansTotal();
+        quietly(() -> {
+            g.getCohorts().leave(AgeBand.ADULT, ADULTS_GONE * g.getCohorts().get(AgeBand.ADULT));
+            for (int m = 0; m < ORPHAN_MONTHS; m++) {
+                g.simulateMonths(1);
+                orphanDeathsEver[0] += g.getLastOrphanDeaths();
+            }
+        });
+        System.out.printf("   orphans %,.2f of the city's own at the end of the two years; %,.2f after %.0f%% of the adults left, %,.2f of them died%n",
+                orphansOfItsOwn, g.getFamilies().getOrphansTotal(), 100 * ADULTS_GONE, orphanDeathsEver[0]);
+        assertTrue("fixture: the adults gone, the city has orphans for the record to count",
                 g.getFamilies().getOrphansTotal() > 0);
         assertTrue("...and some of them died", orphanDeathsEver[0] > 0);
         check("the graph holds this month's orphans who died", last(h, "deathsOrphans"),
@@ -761,6 +939,8 @@ public class DeathRecordCheck {
                 orphanTotal[orphanTotal.length - 1] >= Math.round(orphanDeathsEver[0] * 100) / 100.0 - .1);
 
         layoffsBesideTwin(root);
+        brokeTakeTheirChildren(root);
+        childrenLeftOverPlaced();
         waveEndsAtOnce();
         nobodyComesHome();
         arrivalsComeAsFamilies();
