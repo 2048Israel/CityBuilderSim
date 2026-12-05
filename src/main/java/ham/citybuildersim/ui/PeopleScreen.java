@@ -2434,7 +2434,7 @@ final class PeopleScreen {
                         people(families.getLastNew()))
                 : "The households were built this month from scratch: there is no last month to keep them from.";
         HBox totals = infoLine(String.format("%s households · average %.2f people · %s adults unplaced",
-                        people(families.totalHouseholds()), families.averageHouseholdSize(),
+                        people(families.countedHouseholds()), families.averageHouseholdSize(),
                         people(families.getUnhousedAdults())),
                 kept, false, Palette.SIZE_LABEL, Palette.TEXT_LABEL, narrow ? PanelPieces.CARD_WIDE : 600);
         // The matrix is a table of many columns: Wide's, behind "details"; the panel says so in a line (UX9).
@@ -6135,7 +6135,7 @@ final class PeopleScreen {
 
         // The month opens as a flow, its picture (UX20, mockup 13); "The statement" is its lines, one click away.
         if (statementView) {
-            statementLines(panel, hh, shape, tier, s);
+            statementLines(panel, hh, families, shape, tier, s);
         } else {
             Sankey flow = HouseholdFlow.of(hh, families, shape, tier);
             panel.getChildren().add(Kept.scope("flow", () -> booksFlow(flow, cellKey, tier)));
@@ -6186,7 +6186,7 @@ final class PeopleScreen {
      * The open household's statement, line by line (UX20: "The statement", the books' other half): what comes in, what comes off it, the
      * take-home, what the month costs - the rent, the basket and the fees by their seven parts - and what is left, the bar under them.
      */
-    private void statementLines(VBox panel, HouseholdAccounts hh, FamilyStructure shape, PayTier tier, HouseholdAccounts.Statement s) {
+    private void statementLines(VBox panel, HouseholdAccounts hh, FamilyModel families, FamilyStructure shape, PayTier tier, HouseholdAccounts.Statement s) {
         int tierIndex = tier.ordinal();
         double left = toDollars(s.left());
 
@@ -6199,8 +6199,11 @@ final class PeopleScreen {
          */
         double income = toDollars(s.income());
         double pensioners = RetiredHousehold.pensionersIn(shape);
-        double pension = pensioners * toDollars(hh.getPensionPerSenior());
-        double wages = income - pension;
+        // ...in three since HF1: an out-of-work adult at the table brings EI, not a wage (HouseholdAccounts.incomePartsFor()).
+        HouseholdAccounts.IncomeParts in = hh.incomePartsFor(families, shape, tier);
+        double pension = toDollars(in.pension());
+        double benefit = toDollars(in.benefit());
+        double wages = toDollars(in.wages());
 
         panel.getChildren().add(panelBlockHead("What comes in"));
         if (shape.earners() > 0) {
@@ -6208,6 +6211,9 @@ final class PeopleScreen {
                     shape.earners() == 1 ? "One wage"
                             : shape.earners() + " wages, at " + hh.getRowLabel(tierIndex).toLowerCase(),
                     tightMoney(wages)));
+        }
+        if (benefit > .005) {
+            panel.getChildren().add(statementLine("EI, an adult at the table out of work", tightMoney(benefit), Palette.ACCENT));
         }
         if (pension > .005) {
             panel.getChildren().add(statementLine(

@@ -1,4 +1,4 @@
-# HoldersCheck.java - 3,168 lines · 70 methods · 9 constants · harnesses
+# HoldersCheck.java - 3,176 lines · 70 methods · 9 constants · harnesses
 
 `ham/citybuildersim/HoldersCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -66,7 +66,7 @@
 
 **Uses:** [Debt](Debt.md) (159), [MoneyAudit](MoneyAudit.md) (70), [Game](Game.md) (67), [Sectors](Sectors.md) (43), [PriceLevel](PriceLevel.md) (35), [Bank](Bank.md) (32), [DebtManager](DebtManager.md) (31), [CapitalFlows](CapitalFlows.md) (22), [LongTermBond](LongTermBond.md) (18), [ShortSellingCheck](ShortSellingCheck.md) (15), [HouseholdBalance](HouseholdBalance.md) (14), [GameFiles](GameFiles.md) (14), [OutwardInvestment](OutwardInvestment.md) (11), [Household](Household.md) (9), [CentralBank](CentralBank.md) (7), [Auction](Auction.md) (7), [Founding](Founding.md) (6), [BusinessDebtManager](BusinessDebtManager.md) (6), [DebtQuote](DebtQuote.md) (5), [Buyback](Buyback.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (2), [WorkingHousehold](WorkingHousehold.md) (2), [EconomyManager](EconomyManager.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [BusinessDebt](BusinessDebt.md) (2), [BuildingManager](BuildingManager.md) (1), [FamilyStructure](FamilyStructure.md) (1), [PayTier](PayTier.md) (1), [SectorBooks](SectorBooks.md) (1), [BondMarket](BondMarket.md) (1)
 
-**Used by (2):** [BondPremiumCheck](BondPremiumCheck.md), [CentralBankCostCheck](CentralBankCostCheck.md)
+**Used by (3):** [BondPremiumCheck](BondPremiumCheck.md), [CentralBankCostCheck](CentralBankCostCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Sections
 
@@ -85,9 +85,9 @@
 | 1444 | 11. the world (CD2, slice 5, D7; star 2) |
 | 1880 | 12. the pooled discount re-struck (BK1) |
 | 2235 | 13. the discount released at an issue or a trade (BD1) |
-| 2620 | 14. the rounding floor on a holder's face (RT1) |
-| 2835 | 15. each holder's discount is its own (BK2) |
-| 3033 | 16. what each sector owes (AP2) |
+| 2628 | 14. the rounding floor on a holder's face (RT1) |
+| 2843 | 15. each holder's discount is its own (BK2) |
+| 3041 | 16. what each sector owes (AP2) |
 
 ## Constants
 
@@ -100,8 +100,8 @@
 | 1905 | `HoldersCheck.BILL_FLOORS_CARRIED` | `2` | How many times the least discount a bill can carry the bank is made to carry on 13c's first sale, so the bill it sells back is not bigger than what the bank carries (the accretion of the month in between takes a part ... |
 | 2096 | `HoldersCheck.CITY_FIGURES` | `{ "net income", "tax", "dividends", "gains on paper", "the treasury's cash", ...` |  |
 | 2265 | `HoldersCheck.PREMIUM_RISE` | `.04` | 13a's rise in the policy rate for the line's first sale, taken back off for its reopening. |
-| 3036 | `HoldersCheck.MONTHS_FIRST` | `24, MONTHS_MOST = 120` | The months the section 16 city runs before the bank's book is looked at, and the most it may run on for the condition (two sectors in debt). |
-| 3039 | `HoldersCheck.MONTHS_LOOKED` | `12` | The months after, one at a time, in each of which the figures are read again: a year, the book changing under them. |
+| 3044 | `HoldersCheck.MONTHS_FIRST` | `24, MONTHS_MOST = 120` | The months the section 16 city runs before the bank's book is looked at, and the most it may run on for the condition (two sectors in debt). |
+| 3047 | `HoldersCheck.MONTHS_LOOKED` | `12` | The months after, one at a time, in each of which the figures are read again: a year, the book changing under them. |
 
 ## Fields (state)
 
@@ -116,7 +116,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 157 | 3012 | **type** `public class HoldersCheck` | Proves who holds the city's own paper (0.7.1): that the households buy it at the settle, are paid on it, sell it back, and are paid when it is bought back - every crossing declared, and every holding exactly where the... |
+| 157 | 3020 | **type** `public class HoldersCheck` | Proves who holds the city's own paper (0.7.1): that the households buy it at the settle, are paid on it, sell it back, and are paid when it is bought back - every crossing declared, and every holding exactly where the... |
 | 163 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 168 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 174 | 4 | `static boolean fixture(String label, boolean ok)` | A fixture's assertion that says whether it held, so a section stops on a fixture that failed (counted) instead of reading past it. |
@@ -186,7 +186,7 @@
 | 2106 | 6 | `static String firstDifference(double[] city, double[] twin)` | The first figure of the two that is not the same, bit for bit, as a sentence; empty when every one is. |
 | 2113 | 121 | `static void theReopening() throws Exception` |  |
 
-### 13. the discount released at an issue or a trade (BD1) (lines 2235-2619)
+### 13. the discount released at an issue or a trade (BD1) (lines 2235-2627)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -199,39 +199,39 @@
 | 2268 | 3 | `static Premium reopenAtAPremium(Game city, Debt line)` | The reopening of 13a, done the same way to the city and to its twin: the policy rate taken back down by PREMIUM_RISE (to its floor, at most) and the same line sold again between the presses, at a premium. |
 | 2273 | 17 | `static Premium reopenAtAPremium(Game city, Debt line, int years, boolean callable)` | BPM1: ...the line of this many years, callable if it is (reopeningFixture()'s seven-argument form). |
 | 2291 | 8 | `static void theDiscountReleased() throws Exception` |  |
-| 2301 | 88 | `static void thePremium() throws Exception` | 13a: the same line reopened at a premium between the presses: the premium is the unsettled sale's until the settle, which takes it off the bank's own discount on the line (BK2). |
-| 2396 | 46 | `static void thePremiumPastOwnDiscount() throws Exception` | BK2b: the bank's premium exceeds its own discount. |
-| 2444 | 93 | `static void theDeskOnAnUnsettledLine() throws Exception` | 13b: the desk buying the households' paper of a line with a sale unsettled is handed the households' own discount per face, which is what the book moves by (BK2). |
-| 2539 | 2 | **type** `record UnsettledBuyback(boolean fresh, double face, double discount, double book, double carried, double ta...` | What 13c's round trip did: whether the piece was new and all unsettled, its face and discount, the bank's book and carried discount going into the buyback, what the buyback took and the bank's share of it, and whether... |
-| 2543 | 4 | `static double billDiscount(Game city, double cash)` | BA1: the discount a year's bill raising this cash would carry, as the quote has it: its face less the cash it brings, the fixed fee of the issue in it. |
-| 2549 | 23 | `static UnsettledBuyback sellAndBuyBackBeforeTheSettle(Game city)` | 13c's round trip, done the same way to the city and to its twin: a year's bill of a fifth of the bank's book sold between the presses and bought straight back whole, before its settle. |
-| 2578 | 41 | `static void theBuybackBeforeTheSettle() throws Exception` | 13c: a fresh piece closed before its settle cancels its unpaid sale at the original proceeds (BS1). |
+| 2301 | 96 | `static void thePremium() throws Exception` | 13a: the same line reopened at a premium between the presses: the premium is the unsettled sale's until the settle, which takes it off the bank's own discount on the line (BK2). |
+| 2404 | 46 | `static void thePremiumPastOwnDiscount() throws Exception` | BK2b: the bank's premium exceeds its own discount. |
+| 2452 | 93 | `static void theDeskOnAnUnsettledLine() throws Exception` | 13b: the desk buying the households' paper of a line with a sale unsettled is handed the households' own discount per face, which is what the book moves by (BK2). |
+| 2547 | 2 | **type** `record UnsettledBuyback(boolean fresh, double face, double discount, double book, double carried, double ta...` | What 13c's round trip did: whether the piece was new and all unsettled, its face and discount, the bank's book and carried discount going into the buyback, what the buyback took and the bank's share of it, and whether... |
+| 2551 | 4 | `static double billDiscount(Game city, double cash)` | BA1: the discount a year's bill raising this cash would carry, as the quote has it: its face less the cash it brings, the fixed fee of the issue in it. |
+| 2557 | 23 | `static UnsettledBuyback sellAndBuyBackBeforeTheSettle(Game city)` | 13c's round trip, done the same way to the city and to its twin: a year's bill of a fifth of the bank's book sold between the presses and bought straight back whole, before its settle. |
+| 2586 | 41 | `static void theBuybackBeforeTheSettle() throws Exception` | 13c: a fresh piece closed before its settle cancels its unpaid sale at the original proceeds (BS1). |
 
-### 14. the rounding floor on a holder's face (RT1) (lines 2620-2834)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2623 | 1 | `static LongTermBond loosePiece()` | A piece of term paper by itself, sold to nobody: 1,000 of face, all of it the bank's, for the moves below to take from and give back to. |
-| 2625 | 61 | `static void theHoldingFloor()` |  |
-| 2688 | 35 | `static void theBuybackDiscountFloor(double scale)` | BK2b: every seller hands over all its discount when an ulp-short partial buyback snaps its kept face to none. |
-| 2725 | 63 | `static void theHolderLedgers(double scale)` | Full pro-rata takes that leave positive rounding on main, with partial takes as a control (RT1b). |
-| 2790 | 44 | `static void theFirmDeskSplit(double scale, double share)` | Run the actual desk through its wired recall, and compare two independently kept books, never a residual sum (RT1b). |
-
-### 15. each holder's discount is its own (BK2) (lines 2835-3032)
+### 14. the rounding floor on a holder's face (RT1) (lines 2628-2842)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2838 | 5 | `static double[] owned(Debt line)` | The five owners' unaccreted discount on a line, in Debt.Holder's order. |
-| 2844 | 5 | `static double sum(double[] a)` |  |
-| 2855 | 10 | `static LongTermBond ownedPiece()` | A loose piece of 1,000 sold for 900 and settled by hand, every holder at a price of its own: the households took 300 for 285 (their own discount 15), the businesses 100 for 96 (4), the world 50 for 47 (3), the bank is... |
-| 2866 | 166 | `static void theEachHoldersOwn() throws Exception` |  |
+| 2631 | 1 | `static LongTermBond loosePiece()` | A piece of term paper by itself, sold to nobody: 1,000 of face, all of it the bank's, for the moves below to take from and give back to. |
+| 2633 | 61 | `static void theHoldingFloor()` |  |
+| 2696 | 35 | `static void theBuybackDiscountFloor(double scale)` | BK2b: every seller hands over all its discount when an ulp-short partial buyback snaps its kept face to none. |
+| 2733 | 63 | `static void theHolderLedgers(double scale)` | Full pro-rata takes that leave positive rounding on main, with partial takes as a control (RT1b). |
+| 2798 | 44 | `static void theFirmDeskSplit(double scale, double share)` | Run the actual desk through its wired recall, and compare two independently kept books, never a residual sum (RT1b). |
 
-### 16. what each sector owes (AP2) (lines 3033-3168)
+### 15. each holder's discount is its own (BK2) (lines 2843-3040)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3042 | 5 | `static int sectorsLent(BusinessDebtManager bank)` | How many sectors the bank's book holds a loan of. |
-| 3049 | 6 | `static int mostLoansOfASector(BusinessDebtManager bank)` | The most loans the bank's book holds of any one sector: more than one, and the sum's order is a thing to keep. |
-| 3056 | 97 | `static void theBook()` |  |
-| 3155 | 13 | `static int sectorsApart(BusinessDebtManager bank, String[] first)` | How many sectors' getPrincipalsByKey() figures are not getPrincipal() to the bit; `first` takes a line on the first that is not. |
+| 2846 | 5 | `static double[] owned(Debt line)` | The five owners' unaccreted discount on a line, in Debt.Holder's order. |
+| 2852 | 5 | `static double sum(double[] a)` |  |
+| 2863 | 10 | `static LongTermBond ownedPiece()` | A loose piece of 1,000 sold for 900 and settled by hand, every holder at a price of its own: the households took 300 for 285 (their own discount 15), the businesses 100 for 96 (4), the world 50 for 47 (3), the bank is... |
+| 2874 | 166 | `static void theEachHoldersOwn() throws Exception` |  |
+
+### 16. what each sector owes (AP2) (lines 3041-3176)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3050 | 5 | `static int sectorsLent(BusinessDebtManager bank)` | How many sectors the bank's book holds a loan of. |
+| 3057 | 6 | `static int mostLoansOfASector(BusinessDebtManager bank)` | The most loans the bank's book holds of any one sector: more than one, and the sum's order is a thing to keep. |
+| 3064 | 97 | `static void theBook()` |  |
+| 3163 | 13 | `static int sectorsApart(BusinessDebtManager bank, String[] first)` | How many sectors' getPrincipalsByKey() figures are not getPrincipal() to the bit; `first` takes a line on the first that is not. |
 

@@ -77,6 +77,25 @@ public class SectorsViewCheck {
             } finally {
                 System.setOut(real);
             }
+            /*
+             * THE JUMP'S MONTHS LEAVE A CITY OF NUMBERS (HF1, 2026-12-05). On HF1's path the families' tier fit (FamilyModel
+             * .fitTiers()) drove fifteen family cells to 5.9e-315 households in the month the rents ran 227 times the income;
+             * their savings and debt, divided by that, went NaN, then the care they paid, the deaths, and every cohort: this city
+             * read NaN people and staffed none of its posts. Under FamilyModel.FIT_ZERO of its stage a fitted cell holds none.
+             */
+            double people = g.getCohorts().total();
+            java.util.List<String> residue = new java.util.ArrayList<>();
+            for (FamilyStructure shape : FamilyStructure.values()) {
+                for (PayTier tier : PayTier.values()) {
+                    double n = g.getFamilies().get(shape, tier);
+                    if (!(n >= 0) || n > 0 && n < 1e-100) residue.add(shape + ":" + tier + " " + n);
+                }
+            }
+            check("the city of millions: its people are a number a month after the jump (" + Math.round(people) + ")", Double.isFinite(people) && people > 0, null);
+            check("the city of millions: no family cell holds a residue of households, a count under 1e-100 that is not none", residue.isEmpty(), residue);
+            MoneyAudit.Result audit = g.getLastMoneyAudit();
+            check("the city of millions: ...and its money audit closed on the month", audit != null
+                    && Math.abs(audit.residual) <= MoneyAudit.tolerance(audit.moved()), audit == null ? null : audit.residual);
             sections(new City("the city of millions", g, SectorsView.rows(g)));
             held(g, real);
             moves(g, real);

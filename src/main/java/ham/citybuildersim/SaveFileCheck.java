@@ -1277,6 +1277,9 @@ public class SaveFileCheck {
         indebted.buildStack(template(indebted, "House"), 80, false);
         indebted.buildStack(template(indebted, "Convenience Store"), 3, false);
         indebted.simulateMonths(5);
+        // The households' purse set by hand before the issue (HF1, 2026-12-02; HoldersCheck's way): on HF1's path the families' cells sat
+        // at their cushions at the settle (0.79 against 0.80 saved, main's 0.79 against 0.78), so their allotment bought nothing.
+        HoldersCheck.setSpare(indebted.getHouseholdBalance());
         indebted.handleLongBondLogic(200000 * PriceLevel.FACTOR, 20, 100 * PriceLevel.FACTOR);
         indebted.simulateMonths(6);
 
@@ -4167,12 +4170,18 @@ public class SaveFileCheck {
 
         // ...and a plot bought between two presses (LPM1), with cash and out of the vault: the month to come books it, in the government's land line and the two of the balance of payments.
         handCity(root, "plot", plain, g -> plot(g, 1), 0);
+        // The one site is the orders' own (HF1, 2026-12-02): it was the landlords' Duplex, still building at month 7 on main's path and
+        // finished by then on HF1's. So nobody but the orders builds for the six months (the holds are not saved: released before the
+        // save, so the live city and its twin agree), and a House is ordered at month 7.
         handCity(root, "plots-later", plain, g -> {
             order(g, "House", 30, true);
+            for (String s : Sectors.KEYS) g.getBusinessInvestment().holdSector(s);
             for (int m = 1; m <= 6; m++) g.toggleNextMonth();
+            for (String s : Sectors.KEYS) g.getBusinessInvestment().releaseSector(s);
             g.setCashForTest(Founding.WEALTHY_CASH);
             plot(g, 2);
-        }, 1);   // the landlords' own duplexes
+            order(g, "House", 1, false);
+        }, 1);
         handCity(root, "plot-vault", plain, g -> { g.setLandPaidFromVault(true); plot(g, 1); }, 0);
         handCity(root, "plot-reformed", plain, g -> { plot(g, 1); reformed(g); }, 0);
         anOldSaveBoughtNone(root);
@@ -4205,7 +4214,9 @@ public class SaveFileCheck {
             order(g, "Bakery", 3, true);
             order(g, "Coal Power Plant", 2, true);
             order(g, "Water Treatment Plant", 1, true);
-            g.simulateMonths(12);
+            g.simulateMonths(11);
+            if (!played.isUnfitted()) handCars(g);   // its drivers (handCars(), HF1)
+            g.simulateMonths(1);
             return g;
         });
         assertTrue("fixture (" + kind + "): the other city's " + (played.isUnfitted() ? "homes burnt fuel" : "drivers burnt fuel and its bank carries the world's lending") + ", the loaded one's neither",
@@ -4250,6 +4261,20 @@ public class SaveFileCheck {
         bits("...and reads as none bought", old.getLandManager().getLandPurchasesThisMonth(), 0);
         bits("...nor any dollar of it", old.getForeignAccounts().getLandUsdPending(), 0);
         bits("...the plot its own", old.getLandManager().getOwnedSqFt(), live.getLandManager().getOwnedSqFt());
+    }
+
+    /*
+     * The played town's drivers, handed their cars (HF1, 2026-12-02). The town of 300 Houses bought no car in its first year on HF1's
+     * path: a cell wants a whole car a month or none (HouseholdBalance's want, floored), and at CAR_ADOPTION a cell under fifty
+     * households never wants one; main's town bought its first at month 8 only because a layoff pooled 94 households in the one
+     * out-of-work cell, whose cushion read nothing, and HF1 keeps the out of work at their families' tables. So the town's working
+     * cells are handed the cars whole, as Forms1900Check hands its town (FC2): half a car a grown-up, one at most. The drivers are then
+     * the town's commuters with a car, whatever the cell sizes its path brought.
+     */
+    static void handCars(Game g) {
+        for (Household c : g.getHouseholdBalance().cells()) {
+            if (!c.isEmpty() && c.row() < Household.RETIRED_ROW) c.cars = 0.5 * Math.min(1, c.grownUps());
+        }
     }
 
     static void groundForAPlant(Game g) {

@@ -2369,10 +2369,18 @@ public class HoldersCheck {
                 now.residual(), bankFaceTaken, bankPaid, bankPremium, bankOwn, shortfall, monthRestruck, moved.residual(),
                 moved.scale(), bank.equitySplitResidual(), twinMoved.residual(), twinBank.equitySplitResidual());
         assertTrue("fixture: the bank paid more than the face it took at the settle: a premium", bankPremium > 0);
-        close("the bank's premium came off its own discount on the line, floored at nothing",
-                settle.discountOf(Debt.Holder.BANK), Math.max(0, bankOwn - bankPremium), 1e-9 * Math.max(1, Math.abs(bankOwn)));
-        close("...so the settle re-strikes nothing but the shortfall of that discount under the premium (nothing, where it covers it)",
-                monthRestruck, -shortfall, afterTol);
+        /*
+         * BPM1's rule, whichever side of its own discount the premium lands (HF1, 2026-12-05). These two lines were BK2's: the
+         * premium floored at nothing and the shortfall re-struck. BPM1 made the bank's discount signed (Debt.setDiscount(): a
+         * premium carried and amortised, the OCC's Bank Accounting Advisory Series, 1A question 16) and restated 13a extra, the
+         * premium past the bank's own discount, but not these, which held only while the played reopening's premium stayed inside
+         * it. On HF1's path it passed it by $0.064k, and the model did as 13a extra says (the carried premium, nothing re-struck).
+         */
+        out.printf("   the premium %s the bank's own discount on the line%n", shortfall > 0 ? "passed" : "stayed inside");
+        close("the bank's premium came off its own discount on the line, signed: below nothing by any premium past it, carried (BPM1)",
+                settle.discountOf(Debt.Holder.BANK), bankOwn - bankPremium, 1e-9 * Math.max(1, Math.abs(bankOwn)));
+        close("...so the settle re-strikes nothing: what the bank paid over the face is its cost, not its loss (BPM1)",
+                monthRestruck, 0, afterTol);
         close("the month's movement leaves nothing unexplained", moved.residual(), 0, afterTol);
         close("...and its equity's two parts and the preferred add up to its equity", bank.equitySplitResidual(), 0, afterSplitTol);
         assertTrue("...the audit closed on the month", Math.abs(settled.residual) <= MoneyAudit.tolerance(settled.moved()));

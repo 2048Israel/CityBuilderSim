@@ -949,7 +949,8 @@ public class HistorySave {
         /* ------------------------- housing ------------------------- */
         rentPrice.add(roundSig(game.getSectors().realEstate().getRentPrice()));
         homes.add(game.getBuildingManager().getTotalHomes());
-        households.add(round2(game.getFamilies().totalHouseholds()));
+        // The alone out of work keep their door, so a layoff takes no household from the series (HF1).
+        households.add(round2(game.getFamilies().countedHouseholds()));
 
         /* --------------------- school and care --------------------- */
         students.add(round2(sum(schools.getStudying())));
