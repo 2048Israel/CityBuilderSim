@@ -12,7 +12,9 @@ the trace of fabricated steel into the village's inflation and the mend of
 the rate's transmission (the stance, ★ 6-9) are this batch's, and so are
 the review's two P2s (HomeMarketCheck 26's eviction, Reality's berth).
 REV-MA2 gave the stance SHIP on 12-04, with five P2s, all done: the dial's
-sentence, PHB1, MTW1, PLT1 standing, and KFS1's row dropped.
+sentence, PHB1, MTW1, PLT1 standing, and KFS1's row dropped. REV-MA2's
+short look gave SHIP on 5b80cef22 (12-05 11:26), no P1 or P2: PrizeCheck
+12 restated honestly, its mutation bites, and PLT1's rows rightly out.
 
 **Where it stands (12-04 07:55, after the laptop's restart).**
 - Main 0.9.274 (MED2) is merged (671cae5c2). MonetaryCheck,
