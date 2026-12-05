@@ -1,4 +1,4 @@
-# MonetaryCheck.java - 1,921 lines · 50 methods · 15 constants · harnesses
+# MonetaryCheck.java - 1,934 lines · 50 methods · 15 constants · harnesses
 
 `ham/citybuildersim/MonetaryCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -54,7 +54,7 @@
 >      builders' crews and the month's delay, in each year and over the
 >      three, asserted hard, not waited for.)
 
-**Uses:** [PriceIndex](PriceIndex.md) (97), [Game](Game.md) (26), [DebtManager](DebtManager.md) (24), [Retail](Retail.md) (18), [ForeignAccounts](ForeignAccounts.md) (18), [LongPlaytest](LongPlaytest.md) (12), [CityCalendar](CityCalendar.md) (11), [Founding](Founding.md) (8), [GameFiles](GameFiles.md) (7), [WorldEconomy](WorldEconomy.md) (6), [PriceLevel](PriceLevel.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (3), [HousingInventory](HousingInventory.md) (2), [Investor](Investor.md) (1), [HousingForms](HousingForms.md) (1), [Good](Good.md) (1), [Sector](Sector.md) (1), [GoodsMarket](GoodsMarket.md) (1), [BuildingManager](BuildingManager.md) (1), [TempDirs](TempDirs.md) (1), [CpiCoverageFinding](CpiCoverageFinding.md) (1), [HousingMarket](HousingMarket.md) (1), [HousingChoice](HousingChoice.md) (1), [Sectors](Sectors.md) (1), [WorldMarket](WorldMarket.md) (1), [Bank](Bank.md) (1)
+**Uses:** [PriceIndex](PriceIndex.md) (97), [Game](Game.md) (26), [DebtManager](DebtManager.md) (24), [ForeignAccounts](ForeignAccounts.md) (18), [Retail](Retail.md) (17), [LongPlaytest](LongPlaytest.md) (12), [CityCalendar](CityCalendar.md) (11), [Founding](Founding.md) (8), [GameFiles](GameFiles.md) (7), [WorldEconomy](WorldEconomy.md) (6), [PriceLevel](PriceLevel.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (3), [HousingInventory](HousingInventory.md) (2), [Investor](Investor.md) (1), [HousingForms](HousingForms.md) (1), [Good](Good.md) (1), [Sector](Sector.md) (1), [GoodsMarket](GoodsMarket.md) (1), [BuildingManager](BuildingManager.md) (1), [TempDirs](TempDirs.md) (1), [CpiCoverageFinding](CpiCoverageFinding.md) (1), [HousingMarket](HousingMarket.md) (1), [HousingChoice](HousingChoice.md) (1), [Sectors](Sectors.md) (1), [WorldMarket](WorldMarket.md) (1), [Bank](Bank.md) (1)
 
 **Used by (3):** [CurveCheck](CurveCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [HouseholdCheck](HouseholdCheck.md)
 
@@ -62,35 +62,35 @@
 
 | line | section |
 |---:|---|
-| 286 | · 1. the basket |
-| 310 | · · the high and low water marks |
-| 362 | · · nine components, the year's weights, chained (0.7.43) |
-| 518 | · 2. prices ration |
-| 559 | · 3. the world is a real place |
-| 592 | · 4. and the rate does something |
-| 720 | · 5. in a city, and across a reload |
-| 847 | 6. INFLATION FALLS WITH THE RATE (asserted since 0.7.3; measured |
-| 1651 | ANNUAL TIMING: MEASURED SUPPLY AND PRICES (LQ2) |
+| 299 | · 1. the basket |
+| 323 | · · the high and low water marks |
+| 375 | · · nine components, the year's weights, chained (0.7.43) |
+| 531 | · 2. prices ration |
+| 572 | · 3. the world is a real place |
+| 605 | · 4. and the rate does something |
+| 733 | · 5. in a city, and across a reload |
+| 860 | 6. INFLATION FALLS WITH THE RATE (asserted since 0.7.3; measured |
+| 1664 | ANNUAL TIMING: MEASURED SUPPLY AND PRICES (LQ2) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
 | 64 | `MonetaryCheck.POLICY_SEEDS` | `java.util.stream.LongStream.range(16, 32).toArray()` | Independent validation paths; timing limits were calibrated on the default town and paths 0-15. |
-| 970 | `MonetaryCheck.HELD_RATES` | `{.03,.10,.20,.40 }` | The policy rates the one founding is held at, from month 25: the three of the baseline, and since 0.7.2 a fourth at 40% - past the old stop of the dial (25% until 0.7.2), the uncapped case. |
-| 973 | `MonetaryCheck.MEASURED_MONTHS` | `84` | The month each run ends at, and its window with it: the December of the seventh year, the month before the next January's solve of the world's prices (asserted against the calendar). |
-| 976 | `MonetaryCheck.WINDOW_YEARS` | `3` | The January-to-December windows: three, each eleven index intervals annualized, keeping the original measurement dates. |
-| 984 | `MonetaryCheck.HELD_FROM` | `LongPlaytest.HELD_AFTER + 1` | The month the dial is held from: the one after LongPlaytest.HELD_AFTER, the months the held runs start after. |
-| 999 | `MonetaryCheck.ORDERING_RESOLUTION` | `.0065` | The original 0.65-point ordering resolution. |
-| 1005 | `MonetaryCheck.SHELF_SETTLING` | `.02` | How far over its floor a shelf with no shortage in its window may close, still settling: 1.25% read (town 21 at 3%, whose January solve of month 61 moved its invoices), the least of a shortage's 12.6% (town 27 at 10%). |
-| 1008 | `MonetaryCheck.TIMING_LIMIT` | `.0075` | Frozen before validation: twice 0.356534 points on default/path 0-15, rounded up to a quarter point. |
-| 1010 | `MonetaryCheck.ANNUAL_TIMING_LIMIT` | `.02` | Frozen before validation: twice the 0.961207-point pooled annual response, rounded up to a quarter point. |
-| 1013 | `MonetaryCheck.TRANSMISSION_FLOOR` | `.01` | Minimum annual effect: a point on pooled headline CPI (with the groceries at the shelf's floor since ASH3) and on the original common basket at grocery floors; a flat channel fails. |
-| 1016 | `MonetaryCheck.NON_SHELTER_AGREEING` | `14` | Of the sixteen declared towns, the fewest whose common-basket non-shelter effect is positive with the groceries at the shelf's floor (Call B, 2026-11-25; at the floor since ASH3); each whose observed effect is not nam... |
-| 1887 | `MonetaryCheck.WORLD_LEVEL_SET` | `1.5` | The world's price level section 5's fixture sets (WorldEconomy.shockLevel()): half again the founding's 1.0, far past the one point its premise asks. |
-| 1890 | `MonetaryCheck.PINNED_RATE` | `1.0` | The rate section 5's fixture pins the currency at (ForeignAccounts.pinRate()): one D$ to the US$, a long way from either bound. |
-| 1893 | `MonetaryCheck.FIXTURE_SHELF_RISE` | `.01` | What the fixture's shelf rises a month, a fraction: a point, so the index it strikes is not 1.000 and its year of readings reads a rate. |
-| 1896 | `MonetaryCheck.FIXTURE_RENT_RISE` | `.005` | ...and what its rent rises a month: half of that, so the two components part. |
+| 983 | `MonetaryCheck.HELD_RATES` | `{.03,.10,.20,.40 }` | The policy rates the one founding is held at, from month 25: the three of the baseline, and since 0.7.2 a fourth at 40% - past the old stop of the dial (25% until 0.7.2), the uncapped case. |
+| 986 | `MonetaryCheck.MEASURED_MONTHS` | `84` | The month each run ends at, and its window with it: the December of the seventh year, the month before the next January's solve of the world's prices (asserted against the calendar). |
+| 989 | `MonetaryCheck.WINDOW_YEARS` | `3` | The January-to-December windows: three, each eleven index intervals annualized, keeping the original measurement dates. |
+| 997 | `MonetaryCheck.HELD_FROM` | `LongPlaytest.HELD_AFTER + 1` | The month the dial is held from: the one after LongPlaytest.HELD_AFTER, the months the held runs start after. |
+| 1012 | `MonetaryCheck.ORDERING_RESOLUTION` | `.0065` | The original 0.65-point ordering resolution. |
+| 1018 | `MonetaryCheck.SHELF_SETTLING` | `.02` | How far over its floor a shelf with no shortage in its window may close, still settling: 1.25% read (town 21 at 3%, whose January solve of month 61 moved its invoices), the least of a shortage's 12.6% (town 27 at 10%). |
+| 1021 | `MonetaryCheck.TIMING_LIMIT` | `.0075` | Frozen before validation: twice 0.356534 points on default/path 0-15, rounded up to a quarter point. |
+| 1023 | `MonetaryCheck.ANNUAL_TIMING_LIMIT` | `.02` | Frozen before validation: twice the 0.961207-point pooled annual response, rounded up to a quarter point. |
+| 1026 | `MonetaryCheck.TRANSMISSION_FLOOR` | `.01` | Minimum annual effect: a point on pooled headline CPI (with the groceries at the shelf's floor since ASH3) and on the original common basket at grocery floors; a flat channel fails. |
+| 1029 | `MonetaryCheck.NON_SHELTER_AGREEING` | `14` | Of the sixteen declared towns, the fewest whose common-basket non-shelter effect is positive with the groceries at the shelf's floor (Call B, 2026-11-25; at the floor since ASH3); each whose observed effect is not nam... |
+| 1900 | `MonetaryCheck.WORLD_LEVEL_SET` | `1.5` | The world's price level section 5's fixture sets (WorldEconomy.shockLevel()): half again the founding's 1.0, far past the one point its premise asks. |
+| 1903 | `MonetaryCheck.PINNED_RATE` | `1.0` | The rate section 5's fixture pins the currency at (ForeignAccounts.pinRate()): one D$ to the US$, a long way from either bound. |
+| 1906 | `MonetaryCheck.FIXTURE_SHELF_RISE` | `.01` | What the fixture's shelf rises a month, a fraction: a point, so the index it strikes is not 1.000 and its year of readings reads a rate. |
+| 1909 | `MonetaryCheck.FIXTURE_RENT_RISE` | `.005` | ...and what its rent rises a month: half of that, so the two components part. |
 
 ## Fields (state)
 
@@ -102,21 +102,21 @@
 | 72 | `private int laterSamples` |  |
 | 73 | `private double laterPaidRent` |  |
 | 74 | `private int laterStockMonths, laterTradeMonths` |  |
-| 257 | `static int fails` |  |
-| 258 | `static PrintStream out` |  |
-| 259 | `static PrintStream quiet` |  |
-| 1140 | `static double fewestCrews` | The fewest of its posts the builders offered in any held month of the runs since the last reset (0.7.17). |
-| 1153 | `static boolean solvesOnTheCalendar` | Whether, in every month of every run's window so far (heldRun()), the world market had solved in that month's own calendar year: its yearly repricings fall on each January of the window, the same months in every run, ... |
-| 1156 | `static boolean basedBeforeWindow` | Whether the basket was based before the window opened in every run so far (heldRun()): an index not yet based reads 0% over it. |
-| 1159 | `static boolean shelfRestruck` | Whether, in every run so far (heldRun()), the shelf's floor struck again on its own basket and invoices (ShelfBasket.floorOn()) was the shops' own, to the bit, at the window's open and its close. |
-| 1162 | `static double heldAt` | The rate every run's D$ is pinned at (heldRun()): the founding's in the month the dial is first held, NaN until the first run sets it. |
-| 1165 | `static boolean currencyHeld` | Whether every run's D$ stood at heldAt, pinned, in every month from the hold to the window's close (heldRun()). |
+| 270 | `static int fails` |  |
+| 271 | `static PrintStream out` |  |
+| 272 | `static PrintStream quiet` |  |
+| 1153 | `static double fewestCrews` | The fewest of its posts the builders offered in any held month of the runs since the last reset (0.7.17). |
+| 1166 | `static boolean solvesOnTheCalendar` | Whether, in every month of every run's window so far (heldRun()), the world market had solved in that month's own calendar year: its yearly repricings fall on each January of the window, the same months in every run, ... |
+| 1169 | `static boolean basedBeforeWindow` | Whether the basket was based before the window opened in every run so far (heldRun()): an index not yet based reads 0% over it. |
+| 1172 | `static boolean shelfRestruck` | Whether, in every run so far (heldRun()), the shelf's floor struck again on its own basket and invoices (ShelfBasket.floorOn()) was the shops' own, to the bit, at the window's open and its close. |
+| 1175 | `static double heldAt` | The rate every run's D$ is pinned at (heldRun()): the founding's in the month the dial is first held, NaN until the first run sets it. |
+| 1178 | `static boolean currencyHeld` | Whether every run's D$ stood at heldAt, pinned, in every month from the hold to the window's close (heldRun()). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 61 | 1861 | **type** `public class MonetaryCheck` | Money: what a basket costs, what the world charges, and what the rate does. |
+| 61 | 1874 | **type** `public class MonetaryCheck` | Money: what a basket costs, what the world charges, and what the rate does. |
 | 66 | 1 | **type** `private record HousingStart(int month, long doors)` |  |
 | 67 | 1 | **type** `private record PaidSupply(double rentPerDoor, int stockMonths, int tradeMonths)` |  |
 | 69 | 42 | **type** `private static final class HousingTown extends Game` | Harness-only observation at acceptance; no model flow or saved order state is reconstructed. |
@@ -156,40 +156,40 @@
 | 232 | 3 | `double inflationAtFloor(double[] quantities, boolean withoutRent)` _(in MonetaryCheck.PriceWindow)_ | Observed price decomposition, on the same quantities; this does not re-play a city at a different price. |
 | 235 | 7 | `private double inflationAtFloors(double[] quantities, boolean withoutRent, double atFrom, double atTo)` _(in MonetaryCheck.PriceWindow)_ |  |
 | 243 | 8 | **type** `private record PolicyComparison(long seed, double[] inflation, double[][] years, double[] late, double[][] ...` |  |
-| 253 | 3 | `static boolean shortOfGroceries(ham.citybuildersim.sectors.Retail shops)` | A grocery shortage this month: the shelf's target at the shortage mark-up's cap, or the sale clearing past it (Retail.clearsPastTheCap()). |
-| 261 | 4 | `static void assertTrue(String label, boolean ok)` |  |
-| 266 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
-| 276 | 570 | `public static void main(String[] args) throws Exception` |  |
+| 266 | 3 | `static boolean shortOfGroceries(ham.citybuildersim.sectors.Retail shops)` | A grocery shortage this month: the sale clearing over the shelf's floor, so that its target stands more than SHELF_SETTLING over it (Retail.getScarcityMultiple(), the target over the floor), or clearing past the cap (... |
+| 274 | 4 | `static void assertTrue(String label, boolean ok)` |  |
+| 279 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
+| 289 | 570 | `public static void main(String[] args) throws Exception` |  |
 
-### 6. INFLATION FALLS WITH THE RATE (asserted since 0.7.3; measured (lines 847-1650)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 979 | 3 | `static int windowMonths()` | The months a window is, from its first January to its last December: the years before the last whole, and the eleven of the last after its January's own solve, from the model's calendar (CityCalendar.monthOfYear(MEASU... |
-| 1019 | 3 | `static void step(Game g, double heldRate)` | One month, as the playtest steps it: a broke city steps rather than skips. |
-| 1024 | 7 | `static void step(Game g, double heldRate, int heldFrom)` | ...holding the dial from a month of the caller's: the paired timing run holds it a month late. |
-| 1033 | 3 | `static Game founding(Path root, String label)` | The playtest's default founding, to the month before the dial is held. |
-| 1044 | 3 | `static Game founding(Path root, String label, boolean onLiterals)` | ...on the goods' literals where asked (Game.playOnLiterals()); no section here asks since WN3-R. |
-| 1052 | 3 | `static Game founding(Path root, String label, boolean onLiterals, String...held)` | ...with the sectors named held out of the investor's building (BusinessInvestment.holdSector()), as the harnesses that read a steady bank hold the one whose plant on a bank loan the bank cannot carry (WN3 held Cement ... |
-| 1060 | 78 | `static Game founding(Path root, String label, boolean onLiterals, boolean causesHeldOff, String...held)` | ...with the causes of 1900 held off from the first month where asked (R0b call 7): only heldRun() asks, the three harnesses that borrow this founding (CurveCheck, ExpectationsCheck, HouseholdCheck) keep the deaths of ... |
-| 1143 | 8 | `static double[] fingerprint(Game g)` | What the founding looks like the month before the dial moves - equal across the runs, or they are not one founding. |
-| 1168 | 10 | `static void reportHeldRent(Game g, String label)` | Read the rent counter-channel without changing any paid lease, quote, policy input or assertion. |
-| 1187 | 3 | `static double heldRun(Path root, String label, double rate, int heldFrom, double[] print, Game[] city, double[] years)` | One run of the founding at a held rate: the dial held from heldFrom, the D$ pinned (ForeignAccounts.pinRate()) at the founding's rate in its own last month, HELD_FROM, on time and late alike, and inflation over the wi... |
-| 1191 | 105 | `private static double heldRun(Path root, String label, double rate, int heldFrom, double[] print, Game[] city, double[] years, ...` |  |
-| 1298 | 6 | `static double median(double[] values)` | The median of the towns' effects, the mean of the middle two for an even count. |
-| 1305 | 211 | `static void inflationFallsWithTheRate(Path root)` |  |
-| 1517 | 133 | `private static PolicyComparison policyComparison(Path root, long seed)` |  |
-
-### ANNUAL TIMING: MEASURED SUPPLY AND PRICES (LQ2) (lines 1651-1921)
+### 6. INFLATION FALLS WITH THE RATE (asserted since 0.7.3; measured (lines 860-1663)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1654 | 7 | `private static double annualCost(BasketPrices basket, double[] quantities, double groceries)` | Prices the same native quantities, changing only the grocery price; fee prices and quantities remain their observed own-arm values. |
-| 1667 | 22 | `private static PremiumRemoval verifiedPremium(AnnualTiming timing, BasketPrices endpoint, double floor, GrocerySale paid)` | A preceding actual handover shortage must have posted an above-floor price, paid through every intervening native sale. |
-| 1690 | 33 | `private static AnnualMeasure annualMeasure(AnnualTiming timing, double originalAnnual)` |  |
-| 1724 | 7 | `private static String annualPremiumEvidence(long seed, String side, PremiumRemoval removal)` |  |
-| 1747 | 79 | `private static void annualTimingLaw(java.util.List<PolicyComparison> comparisons)` | WHY (LQ2): a timing change can move a loss-making shop's ordinary retirement across a later road/staff bottleneck. |
-| 1834 | 51 | `private static void originalHeadlineLaw(double[] inflation, PriceWindow[] prices, double[] quantities)` | ★ CBK3: investment contraction can reduce supply as well as demand (BoE 2024 transmission account, ECB Lane 2023). |
-| 1904 | 10 | `static PriceIndex basedBasket(int shoppingMonths)` | FS10: a price index put through the model's own door, PriceIndex.takeMonth(): a shelf and a rent, each month with spending on both in it (the households' 40 on food and 60 on rent, the weights the basket is struck on)... |
-| 1915 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
+| 992 | 3 | `static int windowMonths()` | The months a window is, from its first January to its last December: the years before the last whole, and the eleven of the last after its January's own solve, from the model's calendar (CityCalendar.monthOfYear(MEASU... |
+| 1032 | 3 | `static void step(Game g, double heldRate)` | One month, as the playtest steps it: a broke city steps rather than skips. |
+| 1037 | 7 | `static void step(Game g, double heldRate, int heldFrom)` | ...holding the dial from a month of the caller's: the paired timing run holds it a month late. |
+| 1046 | 3 | `static Game founding(Path root, String label)` | The playtest's default founding, to the month before the dial is held. |
+| 1057 | 3 | `static Game founding(Path root, String label, boolean onLiterals)` | ...on the goods' literals where asked (Game.playOnLiterals()); no section here asks since WN3-R. |
+| 1065 | 3 | `static Game founding(Path root, String label, boolean onLiterals, String...held)` | ...with the sectors named held out of the investor's building (BusinessInvestment.holdSector()), as the harnesses that read a steady bank hold the one whose plant on a bank loan the bank cannot carry (WN3 held Cement ... |
+| 1073 | 78 | `static Game founding(Path root, String label, boolean onLiterals, boolean causesHeldOff, String...held)` | ...with the causes of 1900 held off from the first month where asked (R0b call 7): only heldRun() asks, the three harnesses that borrow this founding (CurveCheck, ExpectationsCheck, HouseholdCheck) keep the deaths of ... |
+| 1156 | 8 | `static double[] fingerprint(Game g)` | What the founding looks like the month before the dial moves - equal across the runs, or they are not one founding. |
+| 1181 | 10 | `static void reportHeldRent(Game g, String label)` | Read the rent counter-channel without changing any paid lease, quote, policy input or assertion. |
+| 1200 | 3 | `static double heldRun(Path root, String label, double rate, int heldFrom, double[] print, Game[] city, double[] years)` | One run of the founding at a held rate: the dial held from heldFrom, the D$ pinned (ForeignAccounts.pinRate()) at the founding's rate in its own last month, HELD_FROM, on time and late alike, and inflation over the wi... |
+| 1204 | 105 | `private static double heldRun(Path root, String label, double rate, int heldFrom, double[] print, Game[] city, double[] years, ...` |  |
+| 1311 | 6 | `static double median(double[] values)` | The median of the towns' effects, the mean of the middle two for an even count. |
+| 1318 | 211 | `static void inflationFallsWithTheRate(Path root)` |  |
+| 1530 | 133 | `private static PolicyComparison policyComparison(Path root, long seed)` |  |
+
+### ANNUAL TIMING: MEASURED SUPPLY AND PRICES (LQ2) (lines 1664-1934)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1667 | 7 | `private static double annualCost(BasketPrices basket, double[] quantities, double groceries)` | Prices the same native quantities, changing only the grocery price; fee prices and quantities remain their observed own-arm values. |
+| 1680 | 22 | `private static PremiumRemoval verifiedPremium(AnnualTiming timing, BasketPrices endpoint, double floor, GrocerySale paid)` | A preceding actual handover shortage must have posted an above-floor price, paid through every intervening native sale. |
+| 1703 | 33 | `private static AnnualMeasure annualMeasure(AnnualTiming timing, double originalAnnual)` |  |
+| 1737 | 7 | `private static String annualPremiumEvidence(long seed, String side, PremiumRemoval removal)` |  |
+| 1760 | 79 | `private static void annualTimingLaw(java.util.List<PolicyComparison> comparisons)` | WHY (LQ2): a timing change can move a loss-making shop's ordinary retirement across a later road/staff bottleneck. |
+| 1847 | 51 | `private static void originalHeadlineLaw(double[] inflation, PriceWindow[] prices, double[] quantities)` | ★ CBK3: investment contraction can reduce supply as well as demand (BoE 2024 transmission account, ECB Lane 2023). |
+| 1917 | 10 | `static PriceIndex basedBasket(int shoppingMonths)` | FS10: a price index put through the model's own door, PriceIndex.takeMonth(): a shelf and a rent, each month with spending on both in it (the households' 40 on food and 60 on rent, the weights the basket is struck on)... |
+| 1928 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
 
