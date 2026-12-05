@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX21-CC0V9GxU -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — UX21, Sectors, Infrastructure, the Land office and Zoning redone — 2026-12-04, ready, see docs/queue/UX21-notes.md
 To UX19B's picks. Sectors opens on three tabs: The economy (UX20's page), The list
