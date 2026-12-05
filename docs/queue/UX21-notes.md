@@ -20,11 +20,78 @@ UX22 changes StatementView, Icons, Pieces, KeptCheck, SankeyCheck: merge each as
 
 ## What was found
 
+- Eight sectors wore the bare `Icons.SECTOR` (Coal Mining, Quarrying, Cement & Concrete, Copper Mining, Copper Refining,
+  Forestry, Wood Products, Gold Mining): 28 look-alike pairs. BuildingDataCheck's new section is red on main, green here.
+- Figures the old screens worked out for themselves are now the model's: the list row's move (`SectorsView.Row.move`,
+  `moved`, `moveTone`), the share's figures (`SectorBooks.shareFigures`, `Equity.boughtBackShare`), the sheet's and the
+  cash's ratios (`SectorStatements.debtToEquity`, `paidToOwners`, `ownersShareOfFree`), Transit's binding ceiling and
+  rider share (`InfrastructureManager.getTransitBinding`, `getRiderShare`).
+- After an overdraft buy of every plot, the funding never folded: the bought plots price at 0 and `landNeedsFunding` stays
+  true (FundingPageCheck, S7c). The office now folds it once every plot is bought.
+- The office asked `MapView.rowTypes` with two keys a draw, so the map never settled (MapWaitCheck 9, S7d): one key a draw.
+- KeptCheck found three Kept faults in this batch's own pages, all mended (S8a): a cursor set outside `Kept.give`, a
+  `setPrefSize` on each draw, and the list's folds weighing 91 buildings a draw.
+- No business pays rent, so the books' Sankey has no landlords node. Interest is a cost inside PROFIT, drawn to "its
+  lenders". The console has no traffic lens for Roads' toggle to open.
+
 ## What was built
+
+One line a slice under Progress (S1 to S8b, each its own commit). The model: `SectorsView` and `ChainView` (new),
+`SectorStatements.sankey` and its four helpers, `SectorBooks.ShareFigures`, `Equity.boughtBackShare`,
+`Freight.firstStationGap`, `FreightView`'s first station and three shares, `InfrastructureManager`'s two getters, and
+`Icons` (every sector its own). The screens: `SectorScreen` and `SectorPanel` (Sectors' three tabs, a sector's three
+pages), `InfrastructureScreen` (four modes), `LandScreen` (two tabs) and `ZoningScreen` (a host seam: Policy's host is
+today's calls exactly, the office's host stages on Policy's one proposal). `BuildScreen` and `UserInterface` have their
+doors repointed.
+
+Shared pieces: `Pieces`, `Kept`, `Frame` and `UiSteadyCheck` are untouched. `KeptBench` gains members beside the old ones
+(`landZoning*`, `sectors*`, `wordsUnder`). KeptCheck gains sections 108 to 113, and its zoning, infrastructure-fold, 48,
+49, 51 and kp2bSets sections are repointed to the pages that replaced them. `BooksBench`, `PanelBench`, `FundingBench` and
+`MapWaitBench` are repointed, with no member left dead.
+
+Not built (queued as UXM1, because MapView and the console were not this batch's files):
+- the list's row under the pointer lighting its plants on the map;
+- a sector's buildings lit on the map from The month;
+- the traffic lens toggle on Roads;
+- mockup 6's call-outs at the town's edge.
+
+Also not built, and not in the brief: mockup 9's queue pips under the investors' word.
 
 ## Checks
 
+- SectorsViewCheck 74/0, with section 8 holding the month cache. ChainViewCheck all OK.
+- BooksPanelCheck: sections 1 and 5-7 rewritten; the old fit sections are now 9 and 10.
+- SankeyCheck: section 6, 113/0.
+- PanelPagesCheck: sections 9, 10 and 13 rewritten. The moved doors are asserted at Books → Roads, Freight's row, and the
+  land funding and short-buy doors.
+- ZoningViewCheck: section 11 new; words open the Land office.
+- BuildingDataCheck: the icon section. MapCheck: 14 and 14b unchanged and green.
+- FreightViewCheck, FundingPageCheck, GapFundingCheck and MapWaitCheck green.
+- KeptCheck ALL OK (box) after S8b. UiSteadyCheck and NewGameCheck OK after S5b. DrawnEdgeCheck OK after UXE1's merge.
+- The 13 named harnesses: suite OK on the laptop, exit 0. `--fast`: exit 0, 0 firm Stale.
+- The playtest's trace is byte-identical to main's (Progress, the trace line), so no ensemble is owed.
+- `tools/pick.sh`: ALL (AllChecks changed). Review needed, money: `ui/FundingBench.java`. Review needed, threading:
+  `synchronized` in `SectorsView.bestOfMonth`, plus `Platform.runLater` in `ui/SectorScreen.java` and
+  `ui/UserInterface.java`.
+
 ## Calls taken
+
+Every ★ in Progress. Each is listed here once:
+- The economy chip is a door to Government › Output until UX20 lands.
+- The gate doors:
+  - staff → People;
+  - power and water → Build › Utilities;
+  - roads → Infrastructure › Roads;
+  - health → Build › Healthcare;
+  - freight → Infrastructure › Freight.
+- Luxury shops and restaurants stand with the shops and services. Oil and Refining stand at the ground and in the works.
+- CHAIN_VIEWS is By stage alone until UX26 adds the Picture. A break's figure is what is paid abroad.
+- Landlords draw no gates card. Investors' Construction door opens Build's construction page.
+- The list's folds weigh each bare sector's best building once a month (`SectorsView.bestOfMonth`).
+- Investors keeps its Summary | Statement switch for the investor report.
+- The books' cash bridge grows on a fresh month, as the income waterfall did.
+- The Land office's Zoning stages on Policy's one proposal. The forest law's two dials sit on the ground page.
+- No traffic lens toggle on Roads.
 
 ## For the manual
 
