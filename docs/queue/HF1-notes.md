@@ -264,6 +264,68 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
     or playing 36 months (309 over), keeps the House letting, but each breaks other sections (7 and 5 FAILs by
     section 13). 900 or 1,000 Houses leave the margin at +39 or +47, and the House still lets for nothing after
     section 9.
+- **Dry run 2's ten (12-05, 1dc6147bd, 48 NEW lines).** Each cause, and what was done:
+  - **SankeyCheck** (a model fault, mended): `HouseholdFlow.of` drew a wage for every earner and the pension as the
+    rest, so a family with an adult out of work at its table drew a negative pension (the young town, month 35,
+    COUPLE at UNSKILLED, -8.06e-4). It draws the statement's three parts now, `HouseholdAccounts.incomePartsFor()`:
+    the earners' wages, the table's EI, the pensions (d199a558a). OutsideCheck 7 asserts it cell by cell.
+  - **HoldersCheck 13a** (stale since BPM1): its two settle lines were BK2's, held only while the played reopening's
+    premium stayed inside the bank's own discount; HF1's path passed it by $0.064k, and the model did what 13a's
+    extra line (BPM1) asserts. Restated to BPM1's rule (a54bd7070).
+  - **EssentialWorksCheck** (the fixture): with eight depots the plant waited 217 months on main and 245 on HF1 (the
+    builders fill 39.9% of their posts against 42.5%), past its 240-month life. Twelve depots, the premise its own
+    line (73f38abee).
+  - **SectorsViewCheck** (a model fault, mended): the city of millions' jump month left the established families'
+    tier fit unable to meet both margins, and its 500 passes drove fifteen cells to 5.9e-315 households; their savings
+    divided by that went NaN, and so did the city's people a month on. A cell under `FamilyModel.FIT_ZERO` (1e-200) of
+    its stage holds none (914870601). It moves a run only where a cell falls under 1e-200 of its stage, which is a
+    run on its way to NaN; the 80's runs read no NaN (M1 and F1 0 in every policy).
+  - **PanelPagesCheck, the people page** (HF1's path, restated): it draws the "going short of food" alarm (4.7% of
+    households), and that alarm's door is the Household money pill, drawn on the alarm's row; the check held every
+    such door at the section's head. Restated: a door to Household money stands on its row or on a drawn alarm's
+    (`ALARM_ROW`, 40 px), and the sixth chip's tie is said by count (1c0f2a948). Reality: 17.8% of the ten provinces'
+    households were food-insecure in 2022 (PROOF, from Statistics Canada's Canadian Income Survey).
+  - **KeptCheck, the Investors pages** (a screen fault, mended): a share's ladder redrawn the month a mark went off the
+    book kept the hidden tick, label and band at their old bounds, where one built new holds none, so the kept page
+    and the page built new read different signatures (dry runs 1 and 2 alike). `ShareLadder.layoutChildren` lays a
+    hidden part at nothing (08e93ad87); BooksPanelCheck 11 asserts the ladder redrawn against the ladder built new.
+  - **KeptCheck, two premises** (HF1's city, restated; 4b09c601d): Search's final partial page may take a bond
+    number's first digits, so the queries are the issuers and "#1" to "#99"; and section 92 waits out a market too thin
+    for the least issue (`Game.minimumIssueSize()`) as it waits out a panic (HF1's city at month 5540 bid 7.7e14
+    against a 1.29e15 least issue, and sold all six 95 months on). KeptCheck's city is box-tuned (the laptop runs it to
+    other months), so the dry run is the first to read these two.
+  - **FrameCheck 13** (HF1's city, restated): a month of HF1's city took 68 px from People, more than GROW_PX's 60, so
+    the page at its foot shrank under the check. The foot's growth is `FOOT_GROW_PX` (4 × GROW_PX), the month's own
+    change its premise line (06d2b213d).
+  - **AuctionCheck 7 and 8** (HF1's city, restated): its share book fell 1,940 in months 57 to 60 and took the bank's
+    equity (170 on a weighted book of 12,135; main's 1,113 on 6,412), so the bank had no room for the city's paper
+    (D20: its room is its capital) and the lineup sales came up short. A bank whose capital a crash has taken sits the
+    auction out, as a real one would. The sections hand it room from abroad (`handRoom`, `Bank.injectCapital`) for all
+    of the households' spare (`ROOM_OF_SPARE`), between months; main's city had 37,504 of its own, so there it hands
+    nothing (cd0423057). The premise is its own line in each section.
+  - **CausesOfDeathCheck 15, the 1951 elders** (HF1's default city, restated): the city stands at 6,500 people in 1951
+    against main's 2,400, its senior care covering 8% of its 475 seniors (6% to 9% by month) against main's 24% to 41%
+    of 174. By Jerus's ELDER_SWING (1.8 unserved, 1 at half) an elder's own rate is 1.62 to 1.68 times the half-served
+    base against main's 1.11 to 1.36, so the elders stand at +28.3% over the table where main's stood at -9%. The band
+    MED2 set by the default city's care is 40% for 1951 (1921's is 60%, 1981's 100%), and each table year's row prints
+    the year's mean senior care (5702e5bd0).
+  - **MonetaryCheck, the original town's supply channel** (not mended; asked of the orchestrator, 12-05): "a higher
+    rate causes fewer funded homes to start before the window" and "...raises the same class's rents later" read 15/57
+    homes and 0.051/0.037 at 3%/10% on the box (main's 81/45). On the laptop the check's own comparison
+    (`policyComparison`, probed) reads 36/36 on HF1 and 59/59 on main: main's own town is red on the first line here.
+    HF1's town builds Houses (H120) where main's builds Duplexes (D90), its down payment the limit to month 31
+    ("its own funds put the 15% down on 5") and its land from month 32 at every rate ("Real Estate=Holding: no land -
+    needs 743 m², 52.9 m² free"), so the rate never reaches its starts. Over the original and the sixteen declared
+    towns (laptop): HF1's starts 604/612/642/655 at 3/10/20/40%, fewer at 10% in 0 of 17, the later C01 rent higher at
+    10% in 16 of 17 and the paid rent in 16; main's 988/992/952/936, fewer at 10% in 1 of 17, rent 13, paid 15. So the
+    starts law does not hold between 3% and 10% in main's towns either, and in HF1's land-bound towns a higher rate,
+    which holds back the shops' building (a Convenience Store "would not cover its interest"), leaves the houses more
+    land. This is RTS1's question (its row: one town's reading held on main, the towns contradict it). Reality: where
+    land binds, supply answers prices little (Saiz 2010, "The Geographic Determinants of Housing Supply", QJE 125(3)).
+  - **MonetaryCheck (c) and (d), town 21 at 40%** (not mended; asked): on the box the town's shelf closes 10.9% over its
+    floor with no shortage at the cap in its window, and its non-shelter effect is -3.09 points with no shortage to name.
+    The laptop runs the declared towns on other paths and does not show it (its town 21 is short at 10% to 40% and
+    0.8% over at 3%), so the cause needs the box.
 
 ## Reality
 - Statistics Canada, 2021 Census, The Daily 2022-07-13: 26,675 foster children aged 0 to 14 (of nearly 6 million,
@@ -284,6 +346,10 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
 - The orphans are children no household was built for. A real city has next to none of those; its children in care
   (0.45%) are another thing, which the model does not keep. HF1's towns hold 0 to 0.35 (of about 900 children); main's
   0.2 to 2.9, and +10.7 at an eviction (HO1).
+- PROOF (University of Toronto), from Statistics Canada's Canadian Income Survey: 17.8% of the ten provinces'
+  households were food-insecure in 2022. HF1's path draws the "going short of food" alarm at 4.7% (PanelPagesCheck).
+- Saiz (2010), "The Geographic Determinants of Housing Supply", Quarterly Journal of Economics 125(3): where land
+  binds, housing supply answers prices little. HF1's original town is land-bound from month 32 (MonetaryCheck).
 
 ## For the manual (not this batch's to edit)
 - A lost job no longer splits a household: the adult stays at the family's table, on its ledger with the benefit;
@@ -339,12 +405,16 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
   SankeyCheck (Household money drew a negative pension for a family with an adult out of work at its table:
   HouseholdAccounts.incomePartsFor(), d199a558a); HoldersCheck 13a (BK2's floor, stale since BPM1, a54bd7070);
   EssentialWorksCheck (the fixture's depots, 73f38abee); SectorsViewCheck (the city of millions went NaN: the tier
-  fit's 5.9e-315 cells, FamilyModel.FIT_ZERO, 914870601). Left: MonetaryCheck, AuctionCheck, CausesOfDeathCheck,
-  KeptCheck, PanelPagesCheck, FrameCheck.
-- NEXT: mail "mends at <commit>", then REV-HF1's look, then the dry run again on the main it ships onto (merge first
-  if main moved). Then the gate-run line, the marker dropped last, and "HF1 ready at".
-  The ready mail says that main's DeathRecordCheck known-red rows (gate.txt's wave line, known-reds' FS11) go stale
-  when HF1 ships, since HF1 restates that fixture.
+  fit's 5.9e-315 cells, FamilyModel.FIT_ZERO, 914870601).
+- 12-05 10:35: the other six read and answered ("The checks restated", dry run 2's): PanelPagesCheck, KeptCheck's
+  ladder (a screen fault, mended) and two premises, FrameCheck, AuctionCheck and CausesOfDeathCheck restated, each
+  green on the laptop but KeptCheck, whose city is box-tuned. MonetaryCheck is not mended: its original
+  town's supply lines are RTS1's question on HF1's land-bound towns (asked: known reds under RTS1), and (c) and (d)'s
+  town 21 needs the box (asked). Main has not moved (58fc408b7).
+- NEXT: the orchestrator's answer on MonetaryCheck and REV-HF1's delta look, then dry run 3 on the main it ships onto
+  (merge first if main moved), unnamed.txt read in full. Then the gate-run line, the marker dropped last, and "HF1
+  ready at". The ready mail says that main's DeathRecordCheck known-red rows (gate.txt's wave line, known-reds' FS11)
+  go stale when HF1 ships, since HF1 restates that fixture, and gives the NRD1 PrizeCheck note.
 
 ## Checks
 
@@ -365,6 +435,21 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
   to the builder), green after it; m6b, `wanted` doubled and the hand-back taken out: the same two reds.
 - m7, the young's `offerChildren` returning at once: HouseholdMemoryCheck 3 three reds (the replica 29.68, the
   short-of-young fixture and its law 36.36).
+- Dry run 2's (12-05):
+  - m8, `HouseholdFlow.of`'s old lines (a wage for every earner, the pension the rest): OutsideCheck 7, 48 refused,
+    0.898 and 0.797 off.
+  - m9, the bank's discount floored as before BPM1: HoldersCheck 13a re-strikes -0.063989.
+  - m10, EssentialWorksCheck's eight depots: the plant waits 245 months of its 240.
+  - m11, FIT_ZERO 0: SectorsViewCheck five reds (the people and the audit NaN).
+  - m12, PanelPagesCheck with no alarm's row allowed: the people page's door at 344.8 px reads red ("alarms' rows []").
+  - m13, ShareLadder unmended: BooksPanelCheck 11 two reds (part 1, the band at 32.1,19.0 306.1x10.0 kept, none new).
+  - m14, `handRoom` taken out: AuctionCheck 7's premise reads the bank's room 0 against the households' 5,828 (the
+    probe at month 61: equity 170.2 on a weighted book of 12,134.9); handed, it reads 5,828 against 5,828. Dry run 2's two reds are
+    the same city without it.
+  - m15, the elders' base 15% higher (`AgeBand.ELDER` .1277 × 1.15): CausesOfDeathCheck five reds, 1951's elders at
+    +55.6% of the restated 40% and 1921's at +65.8% of 60%.
+  - Not shown by mutation: KeptCheck's two premises and FrameCheck's FOOT_GROW_PX. Their cities run on the box to
+    months the laptop's do not reach (KeptCheck 1740 against 1729), so dry run 3 reads them first.
 
 ### The rows this settles
 - **DRC1** and **ORB1** are settled here, in full: their QUEUE.md rows are this batch's to delete (ship.sh takes out
