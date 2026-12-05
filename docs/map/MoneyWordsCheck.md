@@ -1,6 +1,6 @@
-# MoneyWordsCheck.java - 682 lines · 25 methods · 6 constants · harnesses
+# MoneyWordsCheck.java - 697 lines · 25 methods · 6 constants · harnesses
 
-`ham/citybuildersim/MoneyWordsCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MoneyWordsCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). Not part of the game.
 > 
@@ -28,15 +28,15 @@
 > The city is the playtest's village founded by hand with the money (LongPlaytest.founding() and its first builds) and played
 > MONTHS months, no more: the pages need figures, not a history.
 
-**Uses:** [KeptBench](KeptBench.md) (20), [Currency](Currency.md) (19), [PayTier](PayTier.md) (17), [LongPlaytest](LongPlaytest.md) (14), [Game](Game.md) (12), [FamilyStructure](FamilyStructure.md) (11), [DebtStatistics](DebtStatistics.md) (9), [Household](Household.md) (7), [AdultStage](AdultStage.md) (6), [Money](Money.md) (5), [ExchangeCheck](ExchangeCheck.md) (5), [Exchange](Exchange.md) (4), [OrderBook](OrderBook.md) (4), [GameFiles](GameFiles.md) (2), [BuildCard](BuildCard.md) (2), [Good](Good.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [FamilyModel](FamilyModel.md) (2), [Equity](Equity.md) (2), [FundLedgerCheck](FundLedgerCheck.md) (2), [Founding](Founding.md) (1), [Sectors](Sectors.md) (1), [Sector](Sector.md) (1), [ForeignAccounts](ForeignAccounts.md) (1), [KeptCheck](KeptCheck.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [LandParcel](LandParcel.md) (1), [BuildScreen](BuildScreen.md) (1), [HouseholdMemoryCheck](HouseholdMemoryCheck.md) (1), [WorkingHousehold](WorkingHousehold.md) (1)... and 4 more
+**Uses:** [KeptBench](KeptBench.md) (20), [Currency](Currency.md) (19), [PayTier](PayTier.md) (19), [LongPlaytest](LongPlaytest.md) (14), [Game](Game.md) (12), [FamilyStructure](FamilyStructure.md) (11), [DebtStatistics](DebtStatistics.md) (9), [Household](Household.md) (8), [AdultStage](AdultStage.md) (6), [Money](Money.md) (5), [ExchangeCheck](ExchangeCheck.md) (5), [Exchange](Exchange.md) (4), [OrderBook](OrderBook.md) (4), [GameFiles](GameFiles.md) (2), [BuildCard](BuildCard.md) (2), [Good](Good.md) (2), [HouseholdBalance](HouseholdBalance.md) (2), [FamilyModel](FamilyModel.md) (2), [Equity](Equity.md) (2), [FundLedgerCheck](FundLedgerCheck.md) (2), [Founding](Founding.md) (1), [Sectors](Sectors.md) (1), [Sector](Sector.md) (1), [ForeignAccounts](ForeignAccounts.md) (1), [KeptCheck](KeptCheck.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1), [LandParcel](LandParcel.md) (1), [BuildScreen](BuildScreen.md) (1), [HouseholdMemoryCheck](HouseholdMemoryCheck.md) (1), [WorkingHousehold](WorkingHousehold.md) (1)... and 4 more
 
 ## Sections
 
 | line | section |
 |---:|---|
 | 121 | · reading the words |
-| 302 | · · 1 |
-| 315 | · · 2 |
+| 306 | · · 1 |
+| 319 | · · 2 |
 
 ## Constants
 
@@ -47,7 +47,7 @@
 | 79 | `MoneyWordsCheck.PRINTED` | `60` | The most offending strings section 2 prints, each as a FAIL line; the rest are only counted. |
 | 82 | `MoneyWordsCheck.AROUND` | `70` | How much of an offending string is printed round the "$": a window, so a long paragraph still says where. |
 | 84 | `MoneyWordsCheck.QUIET` | `new PrintStream(OutputStream.nullOutputStream())` |  |
-| 344 | `MoneyWordsCheck.MEETS` | `{ "Trade, ", "the land office", "Build, ", "Finances, ", "Policy, Money", "th...` | The pages on which a foreign sign may stand, by how their names start: what the city sells and buys abroad and for how much, the rate, the reserves, what it owes abroad, the ground bought with it (Build's "Buy the bes... |
+| 348 | `MoneyWordsCheck.MEETS` | `{ "Trade, ", "the land office", "Build, ", "Finances, ", "Policy, Money", "th...` | The pages on which a foreign sign may stand, by how their names start: what the city sells and buys abroad and for how much, the rate, the reserves, what it owes abroad, the ground bought with it (Build's "Buy the bes... |
 
 ## Fields (state)
 
@@ -59,14 +59,14 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 60 | 623 | **type** `public class MoneyWordsCheck` | The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). |
+| 60 | 638 | **type** `public class MoneyWordsCheck` | The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). |
 | 64 | 1 | `static void check(String label, boolean ok)` |  |
 | 66 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 86 | 5 | `static<T> T fx(Callable<T> c) throws Exception` |  |
 | 93 | 1 | `static Currency krona()` | The Krona: the money of section 2's city, written "2.6M kr". |
 | 96 | 24 | `static Game city(String label, Currency money)` | The playtest's village founded with `money` (the founding's own when null), its first builds and months played, the game's narration off. |
 
-### reading the words (lines 121-682)
+### reading the words (lines 121-697)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -74,21 +74,21 @@
 | 154 | 3 | `private static void add(Set<String> out, String s)` |  |
 | 159 | 1 | **type** `record Named(String name, Callable<List<Node>> draw)` | A page: the name the lines call it, and how it is drawn - the nodes it left on the bench. |
 | 162 | 8 | `static Named page(KeptBench bench, String name, KeptBench.Page p, Runnable after)` | One of KeptBench's pages, on the page it opens on and drawn from nothing kept: what `after` sets, then the nodes. |
-| 172 | 45 | `static List<Named> pages(Game g, KeptBench bench)` | Every page KeptBench can draw, for the city it is built on. |
-| 219 | 21 | `static Map<String, Set<String>> read(Game g, String label) throws Exception` | What a city's pages say, page by page: each page once, the strings in the order they were read; a page that cannot be drawn is told on its own line. |
-| 242 | 5 | `static Set<String> distinct(Map<String, Set<String>> said)` | The distinct strings of every page. |
-| 249 | 6 | `static List<String> foreignMarks()` | The foreign moneys' marks that hold a "$": the one a vault's figures are written with, and ForeignAccounts' others. |
-| 257 | 11 | `static int stray(String s, List<String> marks)` | Where in the string a "$" is that is not inside a foreign mark, or -1. |
-| 270 | 4 | `static String showing(String s, int at)` | A string for a line: where the stray sign is, a window of it, its newlines shown. |
-| 275 | 16 | `public static void main(String[] args) throws Exception` |  |
-| 292 | 46 | `static void run() throws Exception` |  |
-| 347 | 43 | `static void oneWay(Game dollars, Map<String, Set<String>> dollarPages, Game krona, Map<String, Set<String>> kronaPages)` | 5. |
-| 395 | 14 | `static void rounded(String whose, Map<String, Set<String>> pages)` | REV-UX8: each entry of a table in one unit is rounded by itself, so its sum's last digit may be off by it, as in any published statement: a page with such a head ("$ millions") says "rounded" beside one. |
-| 411 | 24 | `static Set<String> pricesOfOne(Game g)` | What one of a thing costs in this city, as a page writes it: a building all in and its sticker, a plot on offer and a km² of its dry ground, a road paved, a unit of each good. |
-| 437 | 12 | `static void none(String label, Map<String, Set<String>> pages, java.util.regex.Pattern p)` | Whether no string of any page holds the pattern; the first few that do are printed. |
-| 455 | 15 | `static void buildersShortTyped() throws Exception` | REV-FC2b: the builders' tooltip (BuildScreen.buildersShortInfo(), the build card's line and the Construction page's gauge) names the city's money as an argument of its format. |
-| 472 | 189 | `static void householdMoney() throws Exception` | HS3: initial census/stocks, then native estates, fills and dividends; no displayed result is assigned. |
-| 662 | 5 | `static Set<String> pageWords(KeptBench bench)` |  |
-| 669 | 4 | `static void under(Node n, Set<Node> out)` | A node and everything under it. |
-| 674 | 8 | `static boolean lineShows(KeptBench bench, String label, String amount)` |  |
+| 172 | 49 | `static List<Named> pages(Game g, KeptBench bench)` | Every page KeptBench can draw, for the city it is built on. |
+| 223 | 21 | `static Map<String, Set<String>> read(Game g, String label) throws Exception` | What a city's pages say, page by page: each page once, the strings in the order they were read; a page that cannot be drawn is told on its own line. |
+| 246 | 5 | `static Set<String> distinct(Map<String, Set<String>> said)` | The distinct strings of every page. |
+| 253 | 6 | `static List<String> foreignMarks()` | The foreign moneys' marks that hold a "$": the one a vault's figures are written with, and ForeignAccounts' others. |
+| 261 | 11 | `static int stray(String s, List<String> marks)` | Where in the string a "$" is that is not inside a foreign mark, or -1. |
+| 274 | 4 | `static String showing(String s, int at)` | A string for a line: where the stray sign is, a window of it, its newlines shown. |
+| 279 | 16 | `public static void main(String[] args) throws Exception` |  |
+| 296 | 46 | `static void run() throws Exception` |  |
+| 351 | 43 | `static void oneWay(Game dollars, Map<String, Set<String>> dollarPages, Game krona, Map<String, Set<String>> kronaPages)` | 5. |
+| 399 | 14 | `static void rounded(String whose, Map<String, Set<String>> pages)` | REV-UX8: each entry of a table in one unit is rounded by itself, so its sum's last digit may be off by it, as in any published statement: a page with such a head ("$ millions") says "rounded" beside one. |
+| 415 | 24 | `static Set<String> pricesOfOne(Game g)` | What one of a thing costs in this city, as a page writes it: a building all in and its sticker, a plot on offer and a km² of its dry ground, a road paved, a unit of each good. |
+| 441 | 12 | `static void none(String label, Map<String, Set<String>> pages, java.util.regex.Pattern p)` | Whether no string of any page holds the pattern; the first few that do are printed. |
+| 459 | 15 | `static void buildersShortTyped() throws Exception` | REV-FC2b: the builders' tooltip (BuildScreen.buildersShortInfo(), the build card's line and the Construction page's gauge) names the city's money as an argument of its format. |
+| 476 | 200 | `static void householdMoney() throws Exception` | HS3: initial census/stocks, then native estates, fills and dividends; no displayed result is assigned. |
+| 677 | 5 | `static Set<String> pageWords(KeptBench bench)` |  |
+| 684 | 4 | `static void under(Node n, Set<Node> out)` | A node and everything under it. |
+| 689 | 8 | `static boolean lineShows(KeptBench bench, String label, String amount)` |  |
 

@@ -1,6 +1,6 @@
 # UnemployedHousehold.java - 88 lines · 14 methods · 0 constants · model
 
-`ham/citybuildersim/UnemployedHousehold.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/UnemployedHousehold.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > Adults who are out of work, as one ledger per situation.
 > 
@@ -31,7 +31,7 @@
 
 **Uses:** [PayTier](PayTier.md) (2), [Household](Household.md) (1)
 
-**Used by (14):** [DeathRecordCheck](DeathRecordCheck.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [LongPlaytest](LongPlaytest.md), [Offending](Offending.md), [OutsideCheck](OutsideCheck.md), [PeopleScreen](PeopleScreen.md)
+**Used by (15):** [DeathRecordCheck](DeathRecordCheck.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HealthCheck](HealthCheck.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [LongPlaytest](LongPlaytest.md), [Offending](Offending.md), [OutsideCheck](OutsideCheck.md), [PeopleScreen](PeopleScreen.md)
 
 ## Enum constants
 

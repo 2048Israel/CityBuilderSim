@@ -1,6 +1,6 @@
 # YearBook.java - 1,744 lines · 87 methods · 18 constants · model
 
-`ham/citybuildersim/YearBook.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/YearBook.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The run, one line a year - for READING rather than for drawing.
 > 
@@ -51,7 +51,7 @@
 
 **Uses:** [HistorySave](HistorySave.md) (51), [DecisionLog](DecisionLog.md) (9), [Currency](Currency.md) (5), [CityCalendar](CityCalendar.md) (5), [PriceIndex](PriceIndex.md) (2), [ResearchCatalog](ResearchCatalog.md) (2), [Expectations](Expectations.md) (2), [WorldMoneys](WorldMoneys.md) (2), [GameVersion](GameVersion.md) (2), [Formats](Formats.md) (2), [Nations](Nations.md) (1), [Health](Health.md) (1)
 
-**Used by (26):** [Alerts](Alerts.md), [BankScreen](BankScreen.md), [CapitalGainsCheck](CapitalGainsCheck.md), [ChartCheck](ChartCheck.md), [ChartModel](ChartModel.md), [CityMeasures](CityMeasures.md), [ClockCheck](ClockCheck.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [HistoryCheck](HistoryCheck.md), [HistorySave](HistorySave.md), [HistoryScreen](HistoryScreen.md), [InterestAbroadCheck](InterestAbroadCheck.md), [KeptBench](KeptBench.md), [OilView](OilView.md), [PolicyScreen](PolicyScreen.md), [PowerViewCheck](PowerViewCheck.md), [RankingsCheck](RankingsCheck.md), [ReadPathCheck](ReadPathCheck.md), [ResearchViewCheck](ResearchViewCheck.md), [ScaleCheck](ScaleCheck.md), [TimeChart](TimeChart.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [WorldMoneysCheck](WorldMoneysCheck.md), [YearBookCheck](YearBookCheck.md)
+**Used by (27):** [Alerts](Alerts.md), [BankScreen](BankScreen.md), [CapitalGainsCheck](CapitalGainsCheck.md), [ChartCheck](ChartCheck.md), [ChartModel](ChartModel.md), [CityMeasures](CityMeasures.md), [ClockCheck](ClockCheck.md), [EconomyPage](EconomyPage.md), [EdgeBench](EdgeBench.md), [Game](Game.md), [HistoryCheck](HistoryCheck.md), [HistorySave](HistorySave.md), [HistoryScreen](HistoryScreen.md), [InterestAbroadCheck](InterestAbroadCheck.md), [KeptBench](KeptBench.md), [OilView](OilView.md), [PolicyScreen](PolicyScreen.md), [PowerViewCheck](PowerViewCheck.md), [RankingsCheck](RankingsCheck.md), [ReadPathCheck](ReadPathCheck.md), [ResearchViewCheck](ResearchViewCheck.md), [ScaleCheck](ScaleCheck.md), [TimeChart](TimeChart.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [WorldMoneysCheck](WorldMoneysCheck.md), [YearBookCheck](YearBookCheck.md)
 
 ## Sections
 

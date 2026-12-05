@@ -230,6 +230,29 @@ public final class ChartBench {
     }
 
     /**
+     * KFS1: a keyed chart handed two of a screen's lines, the second moving `first` as far as the first; then a chart
+     * made new for the same key (the page built new, the screen come back to) handed them with the second moving `then`
+     * as far; then a chart of a key never laid, handed the same. Returns the panes each drew.
+     */
+    public static int[] screenShareMadeNew(double first, double then) throws Exception {
+        return fx(() -> {
+            int n = 120;
+            String key = "chartbench:made-new:" + System.nanoTime();
+            String[] keys = {key, key, key + ":never laid"};
+            double[] shares = {first, then, then};
+            int[] out = new int[keys.length];
+            for (int i = 0; i < keys.length; i++) {
+                TimeChart c = new TimeChart(keys[i], null, true);
+                c.setData(months(n), List.of(screens("a", 0, ramp(n, 100, 90)), screens("b", 0, ramp(n, 100, 90 * shares[i]))),
+                        SCREEN_MONEY, null, false, false, null, List.of(), List.of(), List.of(), "");
+                c.window().setExact(1, n);
+                out[i] = drawnOf(c).panes();
+            }
+            return out;
+        });
+    }
+
+    /**
      * A small chart 110 pixels tall handed eight per cents, each moving a quarter as far as the one before: eight
      * panes. Returns {how many panes, whether the last ends inside the plot}.
      */

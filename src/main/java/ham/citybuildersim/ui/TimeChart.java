@@ -93,6 +93,18 @@ final class TimeChart extends VBox {
     /** A flag closer than this many pixels to the first of the group before it is drawn in that group, as one flag with the count. */
     static final double FLAG_GAP = 16;
 
+    /**
+     * No word a chart draws on its plot - a flag's, a mark's, a band's name - stands nearer than this to the plot's left or right
+     * edge (UXE1; Jerus, 2026-12-03: "some words are right on the edge, and sometimes outside, which is unprofessional").
+     */
+    static final double EDGE_PAD = 4;
+
+    /** A flag's words stand this far clear of the next flag, or of the next flag's words turned to its left (UXE1). */
+    static final double FLAG_WORDS_GAP = 8;
+
+    /** A flag's pennant is this wide, and its words stand this far from its stem, on the big chart's lane (a small chart's at its own height). */
+    static final double PENNANT = 10, WORDS_OFF = 13;
+
     /** How strongly a recession is shaded: enough to see, not enough to read as a colour. */
     static final double RECESSION_SHADE = .10;
 
@@ -271,6 +283,25 @@ final class TimeChart extends VBox {
     /** What the model did on its own that a line answers to (0.7.45: the basket's links), drawn over the plot on the big chart. */
     private List<ChartModel.Mark> marks = List.of();
     private String emptySays = "";
+
+    /**
+     * A word the last frame drew on the plot or its lanes (UXE1): what it belongs to ("flag", "mark", "band"), the words drawn
+     * ("" for a flag drawn bare) and the whole they say, the x of its flag's stem, mark or band, and its box on the canvas (a bare
+     * flag's: at its stem, its whole words' width, no height).
+     */
+    record Drawn(String what, String text, String whole, double at, double x, double y, double w, double h) { }
+    /**
+     * The last frame's words, cleared at each paint: what DrawnEdgeCheck reads (ui.EdgeBench), never what the chart draws from. Kept
+     * as drawn, at the baseline in the font, and measured only when read (drawnWords()): a frame pays nothing for the check.
+     */
+    private final List<Said> drawn = new ArrayList<>();
+    /** A word as a frame drew it: at its baseline y, in its font; a bare flag's in none, its box its whole words' width `w` there. */
+    private record Said(String what, String text, String whole, double at, double x, double y, double w, Font f) { }
+    /** The months of the flags whose pennant the last frame turned to the left (drawFlags()): the hover reaches their tips (itemAt()). */
+    private final java.util.Set<Integer> turnedFlags = new java.util.HashSet<>();
+    /** The mark's word's width in the font it was last measured in: the word never changes, so it is measured once per font. */
+    private Font markFont;
+    private double markWidth;
 
     /* ------------------------- how it is laid (UX23-C) ------------------------- */
 
@@ -1554,13 +1585,15 @@ final class TimeChart extends VBox {
         String[] units = new String[on.size()];
         double[] moved = new double[on.size()];
         boolean[] apart = new boolean[on.size()];
+        // The lines the rule last put in a pane of their own, kept in the key's setup (KFS1, ChartModel.Setup.apart()): a chart made new lays as the one left.
+        java.util.Set<String> remembered = setup.apart(main);
         ChartModel.Place[] places = new ChartModel.Place[on.size()];
         for (int j = 0; j < on.size(); j++) {
             int k = on.get(j);
             Line l = lines.get(k);
             units[j] = unitOf(k);
             moved[j] = mv[k];
-            apart[j] = apartKeys.contains(l.key());
+            apart[j] = remembered.contains(l.key());
             ChartModel.Place p = setup.place(l.key());
             if (p == ChartModel.Place.AUTO && screensOwn(l)) {
                 int s = l.side() == 1 ? 1 : 0;
@@ -1584,16 +1617,14 @@ final class TimeChart extends VBox {
         boolean changed = !java.util.Arrays.equals(now, lays) || !java.util.Arrays.equals(rebased, rebasedLast);
         lays = now;
         moves = mv;
-        apartKeys = nowApart;
+        remembered.clear();
+        remembered.addAll(nowApart);
         rebasedLast = rebased;
         return changed;
     }
 
     /** A screen's own line, which the rule lays against the side it was handed: not one of City History's or the picker's, and not while the index rebases every line. */
     private boolean screensOwn(Line l) { return !l.ruled() && !setup.index(); }
-
-    /** The lines the rule last put in a pane of their own, by key: each rejoins an axis only at OWN_PANE_REJOIN (ChartModel.shares()). */
-    private java.util.Set<String> apartKeys = new java.util.HashSet<>();
 
     /** Which lines the index rebased when last laid: a line whose base falls to zero or below as the window moves has its chip say so. */
     private boolean[] rebasedLast = new boolean[0];
@@ -1805,6 +1836,7 @@ final class TimeChart extends VBox {
     private void paint() {
         if (!(width > 0)) return;
         paints++;
+        drawn.clear();
         // Laid again for the window as it stands, but not under a drag in hand (the panes stay put while it moves).
         if (lays == null || !dragging) {
             if (layFrame()) chipsAgain();
@@ -1898,9 +1930,11 @@ final class TimeChart extends VBox {
             g.setLineDashes((double[]) null);
             String name = b.name();
             double w = textWidth(name, g.getFont());
-            if (start + 4 > lastLabelEnd && start + 4 + w <= plotRight + AXIS_W - 4) {
+            // Whole and inside the plot, or not at all (UXE1: it ran to the axis's gutter, and past the canvas with no axis there).
+            if (start + 4 > lastLabelEnd && start + 4 + w <= plotRight - EDGE_PAD) {
                 g.setFill(Color.web(lit ? Palette.TEXT : Palette.TEXT_2));
                 g.fillText(name, start + 4, top - 6);
+                drawn("band", name, start, start + 4, top - 6, g.getFont());
                 lastLabelEnd = start + 4 + w + 10;
             }
         }
@@ -1924,9 +1958,56 @@ final class TimeChart extends VBox {
             g.strokeLine(x, top, x, bottom);
             g.setLineDashes((double[]) null);
             g.setFill(Color.web(near ? Palette.TEXT_2 : Palette.TEXT_MUTED));
-            g.fillText("basket", x + 4, top + 12);
+            // Its word to the line's right, or turned to its left where the plot's edge is nearer than the word (UXE1: "ba").
+            String word = "basket";
+            if (!g.getFont().equals(markFont)) {
+                markFont = g.getFont();
+                markWidth = textWidth(word, markFont);
+            }
+            double w = markWidth;
+            double wx = x + 4 + w <= plotRight - EDGE_PAD ? x + 4 : x - 4 - w;
+            if (wx < plotLeft + EDGE_PAD) continue;
+            g.fillText(word, wx, top + 12);
+            drawn("mark", word, x, wx, top + 12, g.getFont());
         }
     }
+
+    /** A word this frame drew at baseline (x, y), left-aligned, in `f`, for drawnWords(). */
+    private void drawn(String what, String word, double at, double x, double y, Font f) {
+        drawn.add(new Said(what, word, word, at, x, y, 0, f));
+    }
+
+    /** The words the last frame drew on the plot and its lanes, each its box measured now (UXE1; DrawnEdgeCheck through ui.EdgeBench). */
+    List<Drawn> drawnWords() {
+        List<Drawn> out = new ArrayList<>(drawn.size());
+        for (Said s : drawn) {
+            if (s.f() == null) {
+                out.add(new Drawn(s.what(), s.text(), s.whole(), s.at(), s.x(), s.y(), s.w(), 0));
+                continue;
+            }
+            MEASURE.setFont(s.f());
+            MEASURE.setText(s.text());
+            javafx.geometry.Bounds b = MEASURE.getLayoutBounds();
+            out.add(new Drawn(s.what(), s.text(), s.whole(), s.at(), s.x(), s.y() + b.getMinY(), b.getWidth(), b.getHeight()));
+        }
+        return List.copyOf(out);
+    }
+
+    /** Whether the last frame turned the pennant of the flag at `month` to the left (UXE1; DrawnEdgeCheck through ui.EdgeBench). */
+    boolean flagTurned(int month) { return turnedFlags.contains(month); }
+
+    /** What the pointer at the tip of the pennant of the flag at `month` finds, as the hover does: that cluster's month, else -1. */
+    int foundAtPennantTip(int month) {
+        double r = flagRow() / FLAG_ROW, x = Math.floor(xOf(month)) + .5;
+        double tip = turnedFlags.contains(month) ? x - PENNANT * r : x + PENNANT * r;
+        return itemAt(tip, flagsTop() + 3 + 4 * r) instanceof ChartModel.Cluster c ? c.month() : -1;
+    }
+
+    /** The last frame's plot, its left and right edges, the canvas it is drawn on, and its flag lane's scale: {left, right, canvas width, canvas height, r}. */
+    double[] plotEdges() { return new double[] {plotLeft, plotRight, plot.getWidth(), plot.getHeight(), flagRow() / FLAG_ROW}; }
+
+    /** The chart's key (TimeChart.kept()'s): which chart a reading is of. */
+    String chartKey() { return key; }
 
     /** The mark within MARK_REACH of the pointer, or null. */
     private ChartModel.Mark markAt(double x) {
@@ -2265,17 +2346,31 @@ final class TimeChart extends VBox {
     private void drawFlags(GraphicsContext g) {
         double y0 = flagsTop();
         // A small chart's lane is the big chart's drawing at its own height: r is 1 on the big one (0.7.38).
-        double r = flagRow() / FLAG_ROW, type = main ? 10 : 9;
-        g.setFont(Palette.Fonts.sansFont(type));
+        double r = flagRow() / FLAG_ROW, type = main ? 10 : 9, base = y0 + 3 + 8 * r;
+        Font sans = Palette.Fonts.sansFont(type), mono = Palette.Fonts.monoFont(type);
+        g.setFont(sans);
         g.setFill(Color.web(Palette.TEXT_3));
         g.setTextAlign(TextAlignment.RIGHT);
         g.fillText("you", plotLeft - 8, y0 + 15 * r);
         g.setTextAlign(TextAlignment.LEFT);
         List<ChartModel.Cluster> cs = clusters();
         Object lit = pinned != null ? pinned : hovered();
+        // Each flag's words, whole: a group's count, or one decision's own words (UXE1: placed by placeFlagWords(), never cut).
+        double[] xs = new double[cs.size()], ws = new double[cs.size()];
+        String[] says = new String[cs.size()];
         for (int k = 0; k < cs.size(); k++) {
             ChartModel.Cluster c = cs.get(k);
-            double x = Math.floor(xOf(c.month())) + .5;
+            xs[k] = Math.floor(xOf(c.month())) + .5;
+            String words = c.count() > 1 ? String.valueOf(c.count()) : c.flags().get(0).entries().get(0).label();
+            says[k] = words == null ? "" : words;
+            ws[k] = says[k].isEmpty() ? 0 : textWidth(says[k], c.count() > 1 ? mono : sans);
+        }
+        FlagPlace[] at = placeFlagWords(xs, ws, plotLeft, plotRight, r);
+        turnedFlags.clear();
+        for (int k = 0; k < cs.size(); k++) {
+            ChartModel.Cluster c = cs.get(k);
+            double x = xs[k];
+            if (at[k].mirrored()) turnedFlags.add(c.month());
             String kind = c.flags().get(0).entries().get(0).kind();
             Color ink = Color.web(flagColour(kind));
             boolean on = lit instanceof ChartModel.Cluster lc && lc.month() == c.month();
@@ -2290,24 +2385,53 @@ final class TimeChart extends VBox {
             g.setFill(ink);
             g.setLineWidth(1.5);
             g.strokeLine(x, y0 + 3, x, y0 + flagRow() - 3);
-            g.fillPolygon(new double[] {x, x + 10 * r, x}, new double[] {y0 + 3, y0 + 3 + 4 * r, y0 + 3 + 8 * r}, 3);
-            double textX = x + 13 * r;
-            double nextX = k + 1 < cs.size() ? xOf(cs.get(k + 1).month()) : plotRight + AXIS_W;
-            g.setFont(Palette.Fonts.sansFont(type));
-            if (c.count() > 1) {
-                String n = String.valueOf(c.count());
-                g.setFill(ink);
-                g.setFont(Palette.Fonts.monoFont(type));
-                g.fillText(n, textX, y0 + 3 + 8 * r);
-                textX += textWidth(n, g.getFont()) + 6;
+            // The pennant points to its words: left where they are turned, and where a bare flag stands at the plot's right edge.
+            double tip = at[k].mirrored() ? x - PENNANT * r : x + PENNANT * r;
+            g.fillPolygon(new double[] {x, tip, x}, new double[] {y0 + 3, y0 + 3 + 4 * r, y0 + 3 + 8 * r}, 3);
+            if (!at[k].drawn()) {
+                drawn.add(new Said("flag", "", says[k], x, x, base, ws[k], null));   // bare: its whole words' width, none drawn
+                continue;
+            }
+            Font f = c.count() > 1 ? mono : sans;
+            g.setFont(f);
+            g.setFill(c.count() > 1 ? ink : ink.deriveColor(0, 1, 1, on ? 1 : .85));
+            g.fillText(says[k], at[k].x(), base);
+            drawn("flag", says[k], x, at[k].x(), base, f);
+        }
+    }
+
+    /** Where a flag's words stand (UXE1): whether they are drawn, whether turned to the flag's left (its pennant with them), and their left edge. */
+    record FlagPlace(boolean drawn, boolean mirrored, double x) { }
+
+    /**
+     * Each flag's words placed whole inside the plot (UXE1), for flags at xs, left to right, whose words are ws wide (0 for none),
+     * on a lane drawn at r of the big chart's height. To the flag's right, as they read, where they end EDGE_PAD inside the plot's
+     * right edge and FLAG_WORDS_GAP clear of the next flag and its words; else turned to its left, the pennant with them, where
+     * they clear the pennant of the flag before (and the plot's left edge for the first); else not drawn, the flag bare and its
+     * card saying them: never cut (Jerus, 2026-12-03: "some words are right on the edge, and sometimes outside"). Laid from the
+     * right, so the latest decision has its room first, and words turned left take it from the flag before, whose own then fit
+     * what is left or go. A bare flag at the plot's right edge turns its pennant in, so nothing of a flag stands past the plot.
+     */
+    static FlagPlace[] placeFlagWords(double[] xs, double[] ws, double left, double right, double r) {
+        FlagPlace[] out = new FlagPlace[xs.length];
+        double limit = right - EDGE_PAD;
+        for (int k = xs.length - 1; k >= 0; k--) {
+            double x = xs[k], w = ws[k];
+            double after = x + WORDS_OFF * r, before = x - WORDS_OFF * r;
+            double floor = k > 0 ? xs[k - 1] + PENNANT * r + FLAG_WORDS_GAP : left + EDGE_PAD;
+            if (w > 0 && after + w <= limit) {
+                out[k] = new FlagPlace(true, false, after);
+                limit = x - FLAG_WORDS_GAP;
+            } else if (w > 0 && before - w >= floor) {
+                out[k] = new FlagPlace(true, true, before - w);
+                limit = before - w - FLAG_WORDS_GAP;
             } else {
-                String label = fit(c.flags().get(0).entries().get(0).label(), nextX - textX - 8, g.getFont());
-                if (!label.isEmpty()) {
-                    g.setFill(ink.deriveColor(0, 1, 1, on ? 1 : .85));
-                    g.fillText(label, textX, y0 + 3 + 8 * r);
-                }
+                boolean in = x + PENNANT * r > right;
+                out[k] = new FlagPlace(false, in, x);
+                limit = (in ? x - PENNANT * r : x) - FLAG_WORDS_GAP;
             }
         }
+        return out;
     }
 
     /** The month under the pointer through every pane, and a dot where each line crosses it, in its own pane. */
@@ -2470,10 +2594,12 @@ final class TimeChart extends VBox {
         double f0 = flagsTop();
         if (y >= f0 && y <= f0 + flagRow()) {
             ChartModel.Cluster best = null;
-            double bestD = FLAG_GAP;
+            double bestD = FLAG_GAP, r = flagRow() / FLAG_ROW;
             for (ChartModel.Cluster c : clusters()) {
                 double d = x - xOf(c.month());
-                if (d >= -6 && d < bestD) { best = c; bestD = d; }
+                // A pennant turned to the left reaches as far that way as its tip, and a little past it (UXE1).
+                double from = turnedFlags.contains(c.month()) ? -(PENNANT * r) - 2 : -6;
+                if (d >= from && d < bestD) { best = c; bestD = d; }
             }
             return best;
         }

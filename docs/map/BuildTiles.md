@@ -1,6 +1,6 @@
 # BuildTiles.java - 306 lines · 35 methods · 2 constants · interface
 
-`ham/citybuildersim/ui/BuildTiles.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BuildTiles.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > What a Build page lays out, worked out without drawing it: the category's families, their groups and a tile a building, each tile
 > with the city's count told from the market's, its marks, and which filter it passes; and the filters and the sorts (UX7).
@@ -27,7 +27,7 @@
 
 **Uses:** [BuildCard](BuildCard.md) (31), [BuildAdvice](BuildAdvice.md) (6), [BuildingLook](BuildingLook.md) (5), [CityNeeds](CityNeeds.md) (3), [JobType](JobType.md) (2), [Game](Game.md) (2), [HousingMarket](HousingMarket.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (1)
 
-**Used by (7):** [BottomConsole](BottomConsole.md), [BuildCardCheck](BuildCardCheck.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [KeptBench](KeptBench.md), [StepsCheck](StepsCheck.md)
+**Used by (8):** [BottomConsole](BottomConsole.md), [BuildCardCheck](BuildCardCheck.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [EdgeBench](EdgeBench.md), [KeptBench](KeptBench.md), [StepsCheck](StepsCheck.md)
 
 ## Enum constants
 

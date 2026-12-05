@@ -109,6 +109,11 @@ final class TradeScreen {
         partners.leaveCity();
         vault.leaveCity();
         riverCamera.fit();
+        partnerCamera.fit();
+        // The floor's staged order (UX22) was read off the last city's: the card is shut and its choices are the defaults until the new city's order is staged.
+        floorOpen = false;
+        floorMonths = 0;
+        floorShare = VaultFloor.DEFAULT_SHARE;
     }
 
     /* =====================================================================
@@ -126,15 +131,45 @@ final class TradeScreen {
        and the pages keep their quiet gauges.
        ===================================================================== */
 
-    /** The six pages, in the strip's order (Partners since WN6). */
-    static final String OVERVIEW = "Overview", MONTH = "The month", GOODS = "What we trade", PARTNERS = "Partners",
-            CURRENCY = "The currency", RESERVES = "The reserves";
+    /** The four pages (UX22; six until then): the Overview, What we trade, Partners (since WN6) and The vault and the $, which The currency and The reserves became. */
+    static final String OVERVIEW = "Overview", GOODS = "What we trade", PARTNERS = "Partners", VAULT = "The vault and the $";
 
-    /** ...as the strip lists them. */
-    static final String[] PAGES = {OVERVIEW, MONTH, GOODS, PARTNERS, CURRENCY, RESERVES};
+    /** The three pages that stopped being pages (UX22): The month is the Overview's card, The currency and The reserves the vault's. A door by an old name lands where its figure is now (pageOf, partOf). */
+    static final String MONTH = "The month", CURRENCY = "The currency", RESERVES = "The reserves";
 
-    /** ...and each one's icon: the tiles, the coin, the lorry, the flag, the two arrows, the safe. */
-    static final String[] PAGE_ICONS = {Icons.OVERVIEW, Icons.COIN, Icons.LORRY, Icons.FLAG, Icons.EXCHANGE, Icons.SAFE};
+    /** The pages as the strip lists them. */
+    static final String[] PAGES = {OVERVIEW, GOODS, PARTNERS, VAULT};
+
+    /**
+     * A page's name as the strip, the head and the crumbs write it: the vault's names the city's own money (Money.ours(), "The vault
+     * and the kr" where the money is the Krona), the rest as they are. WHY (UX22's dry run, MoneyWordsCheck 2): VAULT is the page's
+     * key as well, and as words it wrote "$" in every city.
+     */
+    static String pageWords(String page) { return VAULT.equals(page) ? "The vault and the " + Money.ours() : page; }
+
+    /** ...and back: the page a strip's words name (the words themselves where none does). */
+    static String pageOfWords(String words) {
+        for (String p : PAGES) if (pageWords(p).equals(words)) return p;
+        return words;
+    }
+
+    /** The money's cell's head, on the Overview and the vault page: "THE $", "THE kr" (pageWords()' WHY). */
+    static String moneyHead() { return "THE " + Money.ours(); }
+
+    /** ...and each one's icon: the tiles, the lorry, the flag, the vault. */
+    static final String[] PAGE_ICONS = {Icons.OVERVIEW, Icons.LORRY, Icons.FLAG, Icons.VAULT};
+
+    /** The page an old name (The month, The currency, The reserves) is on now; any other name is its own page. */
+    static String pageOf(String name) {
+        if (MONTH.equals(name)) return OVERVIEW;
+        if (CURRENCY.equals(name) || RESERVES.equals(name)) return VAULT;
+        return name;
+    }
+
+    /** The card of that page an old name's figure is on (a door that names only the old page lands on it); null for a name that is no old page's. */
+    static String partOf(String name) {
+        return MONTH.equals(name) ? MONTH_CARD : CURRENCY.equals(name) ? RATE_CARD : null;
+    }
 
     /** The page the tab opens on, and the one the rail's trade icon resets to. */
     static final String TRADE_HOME = OVERVIEW;
@@ -209,7 +244,8 @@ final class TradeScreen {
 
     /** The scroll targets a door can land on. */
     static final String EXCHANGE_CARD = "#exchange", HOLDINGS = "#holdings", FORCES = "#forces", DEBT = "#debt",
-            LEAVE = "#leave", COVER = "#cover", GOODS_CARD = "#goods", EIGHT_CARD = "#eight";
+            LEAVE = "#leave", COVER = "#cover", GOODS_CARD = "#goods", EIGHT_CARD = "#eight", MONTH_CARD = "#month", RATE_CARD = "#rate",
+            STATEMENT_CARD = "#statement";
 
     /* ------------------------ one way to write each number ------------------------ */
 
@@ -270,6 +306,8 @@ final class TradeScreen {
      * THE CURRENCY row calls open(), since 0.7.35).
      */
     void showForeignMenu() {
+        // A door that named an old page by its area (Finances': "The currency", "The reserves") lands on the card its figure is on now (UX22).
+        if (tradeArea != null && scrollTarget == null) scrollTarget = partOf(tradeArea);
         // Kept (KP6): the page is drawn over last time's nodes when the same screen is redrawn; the rail's own tab arrives afresh.
         ui.keepMenu("showForeignMenu", () -> showForeignMenu(), pool, this::drawPage);
 
@@ -304,10 +342,13 @@ final class TradeScreen {
             tradePage = tradeArea;
             tradeArea = null;
         }
+        tradePage = pageOf(tradePage);
         boolean known = false;
         for (String p : PAGES) known |= p.equals(tradePage);
         if (!known) tradePage = TRADE_HOME;
         targets.clear();
+        // UX22: a page docks its cards through its own draw (the Overview its partners, the vault the floor); every other page has none.
+        if (ui.frame != null) ui.frame.dock.hide();
 
         // The figures count up and the bars grow on the first draw of a month and no other, and only at a clock speed
         // a figure can follow (UserInterface.countsUp(), KP1's rule): at 50x a month lands every 100 ms.
@@ -332,9 +373,9 @@ final class TradeScreen {
                 return p;
             });
             FlowPane strip = Kept.scope("strip",
-                    () -> chipStrip(PAGES, PAGE_ICONS, tradePage, Palette.SIZE_LABEL, this::open));
-            VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::head), strip,
-                    Kept.scope("five", () -> kpiStrip(fresh)));
+                    () -> chipStrip(java.util.Arrays.stream(PAGES).map(TradeScreen::pageWords).toArray(String[]::new), PAGE_ICONS,
+                            pageWords(tradePage), Palette.SIZE_LABEL, w -> open(pageOfWords(w))));
+            VBox frame = Kept.column(Palette.GAP, Kept.scope("head", this::head), strip);
             frameOver(frame, page);
         });
     }
@@ -342,11 +383,9 @@ final class TradeScreen {
     /** The page open, in the panel's column or the wide page's. */
     void sections(VBox p, boolean fresh) {
         switch (tradePage) {
-            case MONTH    -> monthPage(p);
             case GOODS    -> goodsPage(p, fresh);
             case PARTNERS -> partners.page(p);
-            case CURRENCY -> currencyPage(p);
-            case RESERVES -> reservesPage(p);
+            case VAULT    -> vaultPage(p);
             default       -> overviewPage(p, fresh);
         }
     }
@@ -366,10 +405,10 @@ final class TradeScreen {
     /** ...scrolled to a card on it (the doors land where the figure is taken apart). */
     void open(String page, String target) {
         tradeArea = null;
-        tradePage = page;
-        scrollTarget = target;
+        tradePage = pageOf(page);
+        scrollTarget = target != null ? target : partOf(page);
         ui.innerScrollAt.remove("showForeignMenu:body");
-        if (target == null) toTop();
+        if (scrollTarget == null) toTop();
         showForeignMenu();
     }
 
@@ -389,7 +428,7 @@ final class TradeScreen {
     void openExchange(boolean buying) {
         if (buying != tradeBuying) { tradeExchange = 0; tradeMoney = null; }
         tradeBuying = buying;
-        open(RESERVES, EXCHANGE_CARD);
+        open(VAULT, EXCHANGE_CARD);
     }
 
     /** The fixed frame over a scrolling page, at the page's width, the page as tall as what is left under the frame as laid out (BankScreen's). */
@@ -437,26 +476,20 @@ final class TradeScreen {
 
     /** The tab's (i): the landing's lead (the spec's L2), and what the Overview shows. */
     static final String LEAD_INFO = "What the city sells, what it buys, and what it owes in somebody else's money. "
-            + "The Overview shows what it traded this month, good by good, beside what a US dollar costs, and the three "
-            + "readings that decide whether a shock is survivable. The five pages behind it take each one apart.";
+            + "The Overview leads with the three readings that decide whether a shock is survivable, then what it traded this "
+            + "month: the month across the edge, what each holds of the other and the goods, bought and sold. The three "
+            + "pages behind it - what we trade, the partners, the vault and the currency - take each one apart.";
 
     /** Each page's (i), in PAGES' order after the Overview: what it holds (the landing's row blurbs until 0.7.35). */
     static final String[] PAGE_INFO = {
-        "Every dollar that crossed the city's edge this month, and which way: a walk from what it sold abroad to the "
-                + "month's balance, through the two accounts - or the same month as a river. Under it, what the city "
-                + "holds abroad and what the world holds here. The statement is under \"details\".",
         "What the city sells abroad and what it buys, good by good or business by business, from the businesses' own "
                 + "books; the last ten years, the record since founding, and what the world pays and charges.",
         "Which nations the city trades with, the month or the year so far, each with its money and its haul; and, for a "
                 + "good, where the next unit goes and what it nets there, the good's band this month and what moves it. A "
                 + "nation opens on a page of its own.",
-        "What a US dollar costs, and what put it there: the rate against parity and against the fair level, its "
-                + "history with the city's decisions on it, what moved it this month force by force - parity's trend, the "
-                + "real rate, the balance, the vault's cover, interventions and the market - and the steps from parity to "
-                + "the rate. Then what the rate is doing to the dollar debt and the vault.",
-        "What the vault holds in each of the eight moneys and in gold, whose it is and how long it would last; the money that "
-                + "can leave on no notice; what else moved the vault; and the exchange - cash into the vault, or the "
-                + "vault into cash.",
+        "What the vault holds and how long it would last, with a floor under it; what a US dollar costs, against parity "
+                + "and the fair level, and what moved it this month force by force; whose the vault is, the money that "
+                + "can leave on no notice, and the exchange - cash into the vault, or the vault into cash.",
     };
 
     /** A page's (i) by its name. */
@@ -473,15 +506,14 @@ final class TradeScreen {
     HBox head() {
         HBox years = doorPill("Over the years", Icons.REPORTS, Palette.ACCENT, this::overTheYears);
         if (OVERVIEW.equals(tradePage)) return pageHead("Trade & the world", Palette.BUSINESS, null, null, LEAD_INFO, years);
-        return pageHead("Trade", Palette.BUSINESS, this::openOverview, tradePage, pageInfo(tradePage), years);
+        return pageHead("Trade", Palette.BUSINESS, this::openOverview, pageWords(tradePage), pageInfo(tradePage), years);
     }
 
     /** City History, on the open page's own lines. */
     void overTheYears() {
         switch (tradePage) {
-            case CURRENCY -> ui.historyScreen.openOn("fxRate", "fxParity");
-            case RESERVES -> ui.historyScreen.openOn("reservesUsd", "foreignDebtUsd");
-            case MONTH    -> ui.historyScreen.openOn("currentAccount", "tradeBalance");
+            case VAULT    -> ui.historyScreen.openOn("reservesUsd", "foreignDebtUsd");
+            case OVERVIEW -> ui.historyScreen.openOn("currentAccount", "tradeBalance");
             default       -> ui.historyScreen.openOn("exportsAbroad", "importsAbroad");
         }
     }
@@ -503,12 +535,9 @@ final class TradeScreen {
     static final String NOT_COUNTED_NOTE = "since the city was founded, or loaded from a save before 0.7.46: a month on, it is";
 
     /**
-     * THE FIVE (pure: the probe reads them as the strip shows them). SOLD
-     * and BOUGHT and THE MONTH are plain - "surplus" and "deficit" in
-     * words, never a verdict's colour (the spec's D10, B7); THE CURRENCY
-     * takes the parity level (D8); IN THE VAULT the cover's (red under
-     * THIN_COVER, amber under COMFORTABLE_COVER: B10's green over a red
-     * alert gone).
+     * THE FOUR of the Overview (UX22; the five that stood over every page until then; pure: the probe reads them as the page shows
+     * them). SOLD and BOUGHT and THE MONTH are plain - "surplus" and "deficit" in words, never a verdict's colour (the spec's D10,
+     * B7); THE $ takes the parity level (D8).
      */
     List<Cell> kpiCells() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
@@ -534,46 +563,84 @@ final class TradeScreen {
                         Palette.TEXT_HEAD, "The month: every dollar that crossed the edge").narrow(signedD(fx.balance()), fx.balance() >= 0 ? "surplus" : "deficit")
                 : new Cell("THE MONTH", NOT_COUNTED, NOT_COUNTED_NOTE, Palette.TEXT_SPENT,
                         "The month: every dollar that crossed the edge").narrow("–", NOT_COUNTED));
-        out.add(new Cell("THE CURRENCY", perUsd(fx.getRate()), parityWords(fx),
-                fx.isPinned() ? Palette.TEXT_HEAD : parityTone(ForeignAccounts.parityLevel(fx.deviationFromParity())),
-                "The currency: the rate, its chart and the forces on it").narrow(Money.write(fxRate(fx.getRate())), parityWords(fx)));
-        boolean buying = fx.monthlyImports() > 0;
-        out.add(new Cell("IN THE VAULT", usd(fx.getReservesUsd()), d(fx.getReserves()) + " · "
-                + (buying ? coverMonths(fx.importCover()) + " of imports" : "nothing bought abroad yet"),
-                buying ? coverTone(ForeignAccounts.coverLevel(fx.importCover())) : Palette.TEXT_HEAD,
-                "The reserves: whose it is and how long it would last").narrow(usd(fx.getReservesUsd()),
-                        buying ? coverMonths(fx.importCover()) + " of imports" : "nothing bought abroad"));
+        out.add(dollarCell());
         return out;
     }
 
-    /** Where each of the five goes. */
-    Runnable[] kpiDoors() {
-        return new Runnable[] {() -> open(GOODS), () -> open(GOODS), () -> open(MONTH), () -> open(CURRENCY), () -> open(RESERVES)};
+    /** THE $ (UX22; THE CURRENCY until then): the rate, and how far it is from parity in the parity rule's colour (D8). */
+    private Cell dollarCell() {
+        ForeignAccounts fx = ui.game.getForeignAccounts();
+        return new Cell(moneyHead(), perUsd(fx.getRate()), parityWords(fx),
+                fx.isPinned() ? Palette.TEXT_HEAD : parityTone(ForeignAccounts.parityLevel(fx.deviationFromParity())),
+                "The " + Money.ours() + ": the rate, its chart and the forces on it").narrow(Money.write(fxRate(fx.getRate())), parityWords(fx));
     }
 
-    /** The strip: the five as limit cells, each a door; SOLD and BOUGHT count up from last month's when a month lands (the spec's section 5). */
-    HBox kpiStrip(boolean fresh) {
-        List<Cell> five = kpiCells();
-        Runnable[] go = kpiDoors();
-        VBox[] cells = new VBox[five.size()];
+    /**
+     * THE FOUR of the vault page (UX22; pure): what it holds, in the cover's colour (red under THIN_COVER, amber under COMFORTABLE_COVER:
+     * B10's green over a red alert gone), what it must pay for, the $, and the money that can leave.
+     */
+    List<Cell> vaultCells() {
+        ForeignAccounts fx = ui.game.getForeignAccounts();
+        CapitalFlows hot = ui.game.getCapitalFlows();
+        boolean buying = fx.monthlyImports() > 0;
+        String held = d(fx.getReserves()) + (vault.applies() ? "" : " · all US dollars");
+        List<Cell> out = new ArrayList<>();
+        out.add(new Cell("THE VAULT", usd(fx.getReservesUsd()), held + (buying ? " · " + coverMonths(fx.importCover()) + " of imports" : ""),
+                buying ? coverTone(ForeignAccounts.coverLevel(fx.importCover())) : Palette.TEXT_HEAD,
+                "The vault: whose it is and how long it would last").narrow(usd(fx.getReservesUsd()), buying ? coverMonths(fx.importCover()) + " of imports" : held));
+        out.add(new Cell("IMPORTS", d(fx.monthlyImports()), "a month on average", Palette.TEXT_HEAD, "What the vault must pay for, a month of imports")
+                .narrow(d(fx.monthlyImports()), "a month"));
+        out.add(dollarCell());
+        out.add(new Cell("CAN LEAVE", d(hot.getStock()), "parked in the bank", Palette.TEXT_HEAD, "The money that can leave on no notice")
+                .narrow(d(hot.getStock()), "parked in the bank"));
+        return out;
+    }
+
+    /** Where each of the Overview's four goes. */
+    Runnable[] kpiDoors() {
+        return new Runnable[] {() -> open(GOODS), () -> open(GOODS), () -> open(OVERVIEW, MONTH_CARD), () -> open(VAULT, RATE_CARD)};
+    }
+
+    /** ...and each of the vault's. */
+    Runnable[] vaultDoors() {
+        return new Runnable[] {() -> open(VAULT, COVER), () -> open(VAULT, COVER), () -> open(VAULT, RATE_CARD), () -> open(VAULT, LEAVE)};
+    }
+
+    /**
+     * A page's four figures (UX22): in the panel PanelPieces' cells, each a door; wide the limit cells of the old strip, each a door too.
+     * THE $ (`dollar`: which of the four) carries the rate's move on last month where there is one; SOLD and BOUGHT count up from
+     * last month's when a month lands (the spec's section 5) where `counted` says the page is the Overview's.
+     */
+    Node figuresFour(List<Cell> four, Runnable[] go, int dollar, boolean counted, boolean fresh) {
+        if (ui.narrowNow()) {
+            List<PanelPieces.Figure> out = new ArrayList<>();
+            for (int i = 0; i < four.size(); i++) {
+                Cell c = four.get(i);
+                out.add(PanelPieces.Figure.of(c.label(), c.figure(), c.tone(), c.brief()).to(c.value() + "\n" + c.note() + "\n" + c.where(), go[i]));
+            }
+            return PanelPieces.figures(out);
+        }
+        VBox[] cells = new VBox[four.size()];
         for (int i = 0; i < cells.length; i++) {
-            Cell c = five.get(i);
+            Cell c = four.get(i);
             cells[i] = limitCell(c.label(), c.value(), c.note(), c.tone(), c.where(), go[i]);
         }
         ForeignAccounts fx = ui.game.getForeignAccounts();
         String moved = rateMove();
         if (moved != null) {
             // Kept (KP6): drawn only sometimes, so a scope of its own: it shifts no label after it.
-            cells[3].getChildren().add(Kept.scope("moved", () -> {
+            cells[dollar].getChildren().add(Kept.scope("moved", () -> {
                 Label l = Kept.label(moved);
                 l.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
                 return l;
             }));
         }
-        HistorySave h = ui.game.getHistorySave();
-        boolean counts = fresh && fx.isMonthCounted();
-        countFrom(cells[0], h, "exportsAbroad", fx.getExports(), counts);
-        countFrom(cells[1], h, "importsAbroad", fx.tradeImports(), counts);
+        if (counted) {
+            HistorySave h = ui.game.getHistorySave();
+            boolean counts = fresh && fx.isMonthCounted();
+            countFrom(cells[0], h, "exportsAbroad", fx.getExports(), counts);
+            countFrom(cells[1], h, "importsAbroad", fx.tradeImports(), counts);
+        }
         return vitalsBar(cells);
     }
 
@@ -785,6 +852,16 @@ final class TradeScreen {
         return Kept.scope(key, () -> details(key, caption, openLines, this::showForeignMenu, inside));
     }
 
+    /**
+     * A card placed by itself in the page's column: its own height again. row() stretches each of its cards to the tallest, and a
+     * kept card that stood in a row (the Overview's month card with the river off) keeps that stretch when the river puts it in a
+     * column of its own, where a page built new has none (UX22).
+     */
+    static <R extends Region> R alone(R card) {
+        if (card.getMaxHeight() != Region.USE_COMPUTED_SIZE) card.setMaxHeight(Region.USE_COMPUTED_SIZE);
+        return card;
+    }
+
     /** Cards side by side in equal columns, each as tall as the tallest. */
     static GridPane row(Node... cards) {
         GridPane g = equalColumns(cards.length, TILE_GAP);
@@ -829,49 +906,191 @@ final class TradeScreen {
     }
 
     /* =====================================================================
-       THE OVERVIEW (0.7.35; the landing's four rows until then)
+       THE OVERVIEW (0.7.35; the landing's four rows until then; redrawn in UX22, mockup 14 of study UX19C)
 
-       How does the city stand against the world this month? WHAT WE TRADE
-       as mirrored bars, a row a good - what it bought to the left of the
-       axis and what it sold to the right, on one scale, the top eight -
-       beside THE CURRENCY: what a US dollar costs, against parity, on a
-       chart of its last ten years. Under them the three readings that decide
-       whether a shock is survivable, as gauge cards: import cover, what
-       backs the money that can leave, how far the rate has run from parity.
+       How does the city stand against the world this month? First the
+       verdict: the three gauges a shock is judged on - import cover, what
+       backs the money that can leave, how far the rate has run from parity -
+       in a row, the card red when two are. Then four figures (sold, bought,
+       the month, the $); the month across the edge, the current account as
+       steps on its own scale and the capital that paid for it as a line, with
+       what each holds of the other beside it; what we trade as bars, bought
+       left and sold right on one scale; and four doors for the pages behind
+       it (six tabs until UX22). The partners are docked beside the panel, a
+       flag each and where the next kilo of a good would go; wide they are a
+       card of the page's own column.
+
+       WHY. The three gauges were the Overview's last section, under a
+       currency card and the goods: the one reading a player needs before a
+       shock came last. The month, the currency and the reserves were three
+       tabs of their own for figures that are read together.
        ===================================================================== */
+
+    /** The Overview's partners, docked beside the panel (PageDock). */
+    static final String OVERVIEW_DOCK = "trade-overview";
 
     void overviewPage(VBox page, boolean fresh) {
         boolean narrow = ui.narrowNow();
         // Kept (KP6): each section a scope of its own, so what one draws only sometimes shifts no node of another.
+        page.getChildren().add(Kept.scope("verdict", () -> verdictCard(false)));
+        page.getChildren().add(Kept.scope("figures", () -> figuresFour(kpiCells(), kpiDoors(), 3, true, fresh)));
+        VBox month = Kept.scope("month", this::monthHero);
+        targets.put(MONTH_CARD, month);
+        VBox holdings = Kept.scope("holdings", this::holdingsCard);
+        targets.put(HOLDINGS, holdings);
         VBox trade = Kept.scope("trade", () -> tradeCard(OVERVIEW_GOODS, fresh, false));
-        VBox money = Kept.scope("currency", this::currencyCard);
+        boolean dock = partners.dockShows();
         if (narrow) {
-            page.getChildren().add(PanelPieces.cards(true, 1, List.of(trade, money)));
+            page.getChildren().add(PanelPieces.cards(true, 1, List.of(month, holdings, trade)));
         } else {
-            money.setMinWidth(400);
-            money.setPrefWidth(458);
-            money.setMaxWidth(458);
-            HBox.setHgrow(trade, Priority.ALWAYS);
-            HBox hero = Kept.row(TILE_GAP, trade, money);
-            hero.setAlignment(Pos.TOP_LEFT);
-            page.getChildren().add(hero);
+            // Wide the partners are a card of this column, where the panel docks them (PageDock: "wide, a page draws the same cards in its own column").
+            VBox who = dock ? Kept.scope("partners", () -> partners.dockCard(false)) : null;
+            // The river is as wide as the page asks: its card has a row to itself, the rest follow.
+            if (showRiver) {
+                page.getChildren().add(alone(month));
+                page.getChildren().add(row(holdings, trade));
+                if (who != null) page.getChildren().add(alone(who));
+            } else {
+                page.getChildren().add(row(month, holdings));
+                page.getChildren().add(who == null ? alone(trade) : row(trade, who));
+            }
         }
-        // ...and under it who the month's trade was with, the top five nations as doors to their pages (WN6); nothing where there is no partner.
-        Node strip = Kept.scope("partners", partners::strip);
-        if (strip != null) page.getChildren().add(strip);
-        // UX12: in the panel the sentence "the same three every month" is the head's (i), and the three are rows, a line each.
-        page.getChildren().add(Kept.scope("gauges head", () -> sectionHead("WHAT DECIDES WHETHER A SHOCK IS SURVIVABLE",
-                narrow ? GAUGES_INFO + " The same three every month." : GAUGES_INFO, narrow ? null : quiet("the same three every month"))));
-        VBox cover = Kept.scope("cover", this::coverGauge), backing = Kept.scope("backing", this::backingGauge),
-                parity = Kept.scope("parity", this::parityGauge);
-        page.getChildren().add(narrow ? PanelPieces.cards(true, 1, List.of(cover, backing, parity)) : row(cover, backing, parity));
+        page.getChildren().add(Kept.scope("doors", this::doorsRow));
+        if (narrow) {
+            // The partners docked beside the panel (UX22); the statement is the wide page's, a line and a door here.
+            if (ui.frame != null) {
+                if (dock) ui.frame.dock.show(OVERVIEW_DOCK, List.of(() -> partners.dockCard(true)));
+                else ui.frame.dock.hide();
+            }
+            page.getChildren().add(Kept.scope("ledger", () -> openWide("The balance of payments, as the statement it was.", "month:ledger")));
+        } else {
+            VBox statement = fold("month:ledger", "the balance of payments, as the statement it was", () -> ledger());
+            targets.put(STATEMENT_CARD, statement);
+            page.getChildren().add(statement);
+        }
+    }
+
+    /** The statement of the month, on the wide page with its fold open (the door "The month"): the panel's press widens the page first. */
+    void openStatement() {
+        openLines.add("month:ledger");
+        if (ui.narrowNow() && ui.frame != null) ui.frame.widen(true);
+        open(OVERVIEW, STATEMENT_CARD);
+    }
+
+    /** What the verdict says, worked out without drawing it (pure: the probe reads it): its headline, its colour (null: none), its tag, and how many of the three gauges are red. */
+    record Verdict(String head, String tone, String tag, int red) { }
+
+    /**
+     * THE VERDICT (pure): the three gauges a shock is judged on, each at the colour it already had - red under THIN_COVER, red under
+     * PANIC_BACKING, red past PARITY_FAR - and the card red when two are. A gauge that does not apply (nothing bought, nothing parked,
+     * a rate held fixed) is not counted. On the vault page (`vault`) the headline is the cover's, where there are imports to cover.
+     */
+    Verdict verdict(boolean vault) {
+        ForeignAccounts fx = ui.game.getForeignAccounts();
+        Gauge cover = cover(), backing = backing(), parity = parity();
+        int red = 0, amber = 0;
+        for (Gauge g : List.of(cover, backing, parity)) {
+            if (g.muted()) continue;
+            if (Palette.BAD.equals(g.chipTone())) red++;
+            else if (Palette.WARN.equals(g.chipTone())) amber++;
+        }
+        String head;
+        if (vault && fx.monthlyImports() > 0) head = "The vault would pay for " + coverMonths(fx.importCover()) + " of imports";
+        else if (red >= 2) head = fx.getReserves() > 0 ? "A shock would find the city thinly covered" : "A shock would find nothing behind the city";
+        else if (red == 1) head = !cover.muted() && Palette.BAD.equals(cover.chipTone()) ? "The vault would pay for " + coverMonths(fx.importCover()) + " of imports"
+                : !backing.muted() && Palette.BAD.equals(backing.chipTone()) ? "The money that can leave is barely backed by the vault"
+                : "The rate has run very far from parity";
+        else if (amber > 0) head = "A shock would be felt: a reading is thin";
+        else head = "The city could take a shock";
+        String tone = red >= 2 ? Palette.BAD : red == 1 || amber > 0 ? Palette.WARN : null;
+        String tag = red > 0 ? red + " of 3 red" : amber > 0 ? amber + " of 3 thin" : "none red";
+        return new Verdict(head, tone, tag, red);
+    }
+
+    /** THE VERDICT: the headline and its tag over the three gauges in a row, each a door to the card that takes it apart. */
+    private VBox verdictCard(boolean vault) {
+        Verdict v = verdict(vault);
+        String ink = v.tone() == null ? Palette.TEXT_HEAD : v.tone();
+        Label title = wordsIn(v.head(), Palette.strong(Palette.SIZE_HEADING, ink));
+        HBox.setHgrow(title, Priority.ALWAYS);
+        title.setMaxWidth(Double.MAX_VALUE);
+        HBox top = Kept.row(Palette.GAP, title, Kept.scope("tag", () -> chip(v.tag(), v.tone() == null ? Palette.TEXT_LABEL : v.tone())),
+                Kept.scope("info", () -> infoButton(GAUGES_INFO, true)));
+        top.setAlignment(Pos.CENTER_LEFT);
+        double thin = ForeignAccounts.THIN_COVER / COVER_SCALE, comfortable = ForeignAccounts.COMFORTABLE_COVER / COVER_SCALE;
+        double w = ForeignAccounts.PARITY_WATCH / PARITY_SCALE, f = ForeignAccounts.PARITY_FAR / PARITY_SCALE;
+        Gauge cover = cover(), backing = backing(), parity = parity();
+        GridPane trio = equalColumns(3, Palette.GAP);
+        trio.add(Kept.scope("cover", () -> gaugeColumn("IMPORT COVER", cover, new double[] {thin, comfortable, 1},
+                new String[] {Palette.BAD, Palette.WARN, Palette.GOOD},
+                String.format("lines at %.0f and %.0f months", ForeignAccounts.THIN_COVER, ForeignAccounts.COMFORTABLE_COVER), COVER_INFO, () -> open(VAULT, COVER))), 0, 0);
+        trio.add(Kept.scope("backing", () -> gaugeColumn("BACKING FOR THE MONEY THAT CAN LEAVE", backing, new double[] {CapitalFlows.PANIC_BACKING / 2, .5, 1},
+                new String[] {Palette.BAD, Palette.WARN, Palette.GOOD},
+                String.format("a run likely under %.0f%%", CapitalFlows.PANIC_BACKING * 100), BACKING_INFO, () -> open(VAULT, LEAVE))), 1, 0);
+        trio.add(Kept.scope("parity", () -> gaugeColumn("FROM PARITY", parity, new double[] {w, f, 1},
+                new String[] {Palette.TEXT_SPENT, Palette.WARN, Palette.BAD},
+                String.format("lines at %.0f%% and %.0f%%", ForeignAccounts.PARITY_WATCH * 100, ForeignAccounts.PARITY_FAR * 100), PARITY_INFO, () -> open(VAULT, RATE_CARD))), 2, 0);
+        VBox c = Kept.column(10, top, trio);
+        c.setMaxWidth(Double.MAX_VALUE);
+        c.setStyle(BankScreen.actionStyle(v.tone() == null ? Palette.MONEY : v.tone()));
+        return c;
+    }
+
+    /** One gauge of the verdict: its name, its reading in its colour, its band with the city's mark on it, and its verdict word with the lines the band stands on. */
+    private VBox gaugeColumn(String name, Gauge g, double[] edges, String[] tones, String lines, String info, Runnable go) {
+        String ink = g.muted() ? Palette.TEXT_SPENT : g.chipTone() == null || Palette.TEXT_MUTED.equals(g.chipTone()) ? Palette.TEXT_HEAD : g.chipTone();
+        Label k = wordsIn(name, Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
+        Label v = wordsIn(g.reading(), BuildScreen.figureAt(Palette.SIZE_HEADING + 2, ink));
+        Node bar = bandTrack(g.at(), edges, tones, null, 0, 8, g.muted());
+        Label foot = wordsIn((g.chip() == null ? "" : g.chip() + " · ") + lines, Palette.words(Palette.SIZE_CAPTION, g.chipTone() == null ? Palette.TEXT_LABEL : g.chipTone()));
+        VBox col = Kept.column(4, k, v, bar, foot);
+        col.setMinWidth(0);
+        col.setMaxWidth(Double.MAX_VALUE);
+        Kept.tip(col, info, 300);
+        Kept.give(col.cursorProperty(), javafx.scene.Cursor.HAND);
+        Kept.give(col.onMouseClickedProperty(), e -> go.run());
+        return col;
+    }
+
+    /** The four doors that replace the six tabs: the month's statement, what we trade, the partners, the vault and the $, each with its headline and a line of what is behind it. */
+    private Node doorsRow() {
+        ForeignAccounts fx = ui.game.getForeignAccounts();
+        int goods = goodRows(ui.game.getTradeByGood()).size();
+        PartnersView.Table table = PartnersView.table(ui.game, PartnersView.Span.MONTH);
+        int nations = table == null ? 0 : table.rows().size();
+        boolean buying = fx.monthlyImports() > 0;
+        GridPane grid = equalColumns(4, Palette.GAP);
+        grid.add(Kept.scope("month", () -> doorTile(Icons.REPORTS, "The month", fx.isMonthCounted() ? signedD(fx.balance()) : "–", Palette.TEXT_HEAD,
+                "the statement, and what each holds", this::openStatement)), 0, 0);
+        grid.add(Kept.scope("goods", () -> doorTile(Icons.LORRY, GOODS, goods + (goods == 1 ? " good" : " goods"), Palette.TEXT_HEAD,
+                "each good, who sold, who bought", () -> open(GOODS))), 1, 0);
+        grid.add(Kept.scope("partners", () -> doorTile(Icons.FLAG, PARTNERS, nations + (nations == 1 ? " nation" : " nations"), Palette.TEXT_HEAD,
+                "where the next kilo goes", () -> open(PARTNERS))), 2, 0);
+        grid.add(Kept.scope("vault", () -> doorTile(Icons.VAULT, "The vault", usd(fx.getReservesUsd()),
+                buying ? coverTone(ForeignAccounts.coverLevel(fx.importCover())) : Palette.TEXT_HEAD, "and the " + Money.ours() + ": " + parityWords(fx), () -> open(VAULT))), 3, 0);
+        return grid;
+    }
+
+    /** One door: its icon and name, its headline, and a line of what is behind it; each wraps, none is cut. */
+    private VBox doorTile(String svg, String name, String headline, String tone, String line, Runnable go) {
+        Label nm = wordsIn(name, Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
+        HBox top = Kept.row(6, icon(svg, Palette.MONEY, 14), nm);
+        top.setAlignment(Pos.TOP_LEFT);
+        Label fig = wordsIn(headline, BuildScreen.figureAt(Palette.SIZE_SECTION, tone));
+        Label note = wordsIn(line, Palette.words(Palette.SIZE_CAPTION + 1, Palette.TEXT_LABEL));
+        VBox c = doorCard(go, top, fig, note);
+        c.setSpacing(3);
+        c.setMinWidth(0);
+        GridPane.setFillHeight(c, true);
+        c.setMaxHeight(Double.MAX_VALUE);
+        return c;
     }
 
     /** The section's (i): the banner's reason (the spec's L8). */
     static final String GAUGES_INFO = "Always here, deliberately understated, and the same three every month - so a "
             + "player learns what to watch before the shock rather than reading about it afterwards in a red box. Each is "
             + "a band rather than a number, because \"4.2 months of cover\" means nothing on its own and \"just inside the "
-            + "line\" means something to anybody.";
+            + "line\" means something to anybody. The card is red when two are.";
 
     /* ------------------------------ what we trade, as bars ------------------------------ */
 
@@ -1137,73 +1356,6 @@ final class TradeScreen {
     static final String FREIGHT_AFTER_LOAD = "Not counted yet: the railway's freight on each good is struck when the month "
             + "turns, so these prices may step a month on.";
 
-    /* ------------------------------ the currency, as a card ------------------------------ */
-
-    /**
-     * THE CURRENCY, as a card: what a US dollar costs at 28 px with its unit,
-     * one of ours in theirs and parity, the distance from parity as a chip
-     * in its level, the rate's last ten years on a small chart with parity
-     * beside it, and its move over the year in words - no verdict colour. A
-     * door to The currency.
-     */
-    VBox currencyCard() {
-        if (ui.narrowNow()) return currencyRows();
-        ForeignAccounts fx = ui.game.getForeignAccounts();
-        HistorySave h = ui.game.getHistorySave();
-        Label rate = figure(Money.write(fxRate(fx.getRate())), 28, Palette.TEXT_HEAD);
-        Label per = words("per " + Currency.FOREIGN_SYMBOL, 13, Palette.TEXT_LABEL);
-        HBox big = Kept.row(6, rate, per);
-        big.setAlignment(Pos.BASELINE_LEFT);
-        VBox c = doorCard(() -> open(CURRENCY), cardHead(Icons.EXCHANGE, Palette.MONEY, "THE CURRENCY", RATE_INFO, null), big,
-                muted(oneOfOurs() + " · parity " + Money.write(fxRate(fx.getParity()))));
-        addRegimeLine(c);
-        int level = fx.isPinned() ? 0 : ForeignAccounts.parityLevel(fx.deviationFromParity());
-        c.getChildren().add(chips(chip(parityWords(fx), level == 0 ? Palette.TEXT_MUTED : parityTone(level))));
-        if (h.months() >= 2) {
-            c.getChildren().add(Kept.scope("chart", () -> rateChart(h, null, false, 426, 140)));
-        }
-        double year = h.changeOver("fxRate", 12);
-        c.getChildren().add(Kept.scope("year", () -> muted(Double.isFinite(year)
-                ? (Math.abs(year) < .0005 ? "no move in a year" : share1(Math.abs(year)) + (year > 0 ? " weaker" : " stronger") + " than a year ago")
-                : "not a year recorded yet")));
-        return c;
-    }
-
-    /** THE CURRENCY in the panel (UX12): the rate and its distance from parity on a line, the one note with its door to Policy, the chart at the card's width. */
-    private VBox currencyRows() {
-        ForeignAccounts fx = ui.game.getForeignAccounts();
-        HistorySave h = ui.game.getHistorySave();
-        Label rate = figure(Money.write(fxRate(fx.getRate())), 22, Palette.TEXT_HEAD);
-        Label per = words("per " + Currency.FOREIGN_SYMBOL, 12, Palette.TEXT_LABEL);
-        int level = fx.isPinned() ? 0 : ForeignAccounts.parityLevel(fx.deviationFromParity());
-        Region gap = Kept.region();
-        HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox big = Kept.row(6, rate, per, gap, chip(parityWords(fx), level == 0 ? Palette.TEXT_MUTED : parityTone(level)));
-        big.setAlignment(Pos.CENTER_LEFT);
-        String regime = regimeLine();
-        String said = oneOfOurs() + " · parity " + Money.write(fxRate(fx.getParity())) + (regime == null ? "" : " · " + regime);
-        // The one note, and where there is a regime its door to Policy at the right of it.
-        Node note = Kept.<Node>scope(regime == null ? "note" : "note + door", () -> {
-            Label l = muted(said);
-            if (regime == null) return l;
-            l.setMaxWidth(Double.MAX_VALUE);
-            HBox.setHgrow(l, Priority.ALWAYS);
-            HBox both = Kept.row(Palette.GAP, l, doorPill("Policy › The currency", Icons.POLICY, Palette.MONEY,
-                    () -> ui.policyScreen.open(PolicyScreen.MONEY, PolicyScreen.CURRENCY_PAGE)));
-            both.setAlignment(Pos.CENTER_LEFT);
-            return both;
-        });
-        VBox c = doorCard(() -> open(CURRENCY), cardHead(Icons.EXCHANGE, Palette.MONEY, "THE CURRENCY", RATE_INFO, null), big, note);
-        if (h.months() >= 2) {
-            c.getChildren().add(Kept.scope("chart", () -> rateChart(h, null, false, PanelPieces.CARD_WIDE, 130)));
-        }
-        double year = h.changeOver("fxRate", 12);
-        c.getChildren().add(Kept.scope("year", () -> muted(Double.isFinite(year)
-                ? (Math.abs(year) < .0005 ? "no move in a year" : share1(Math.abs(year)) + (year > 0 ? " weaker" : " stronger") + " than a year ago")
-                : "not a year recorded yet")));
-        return c;
-    }
-
     /**
      * How the D$ is held, in one muted line, when it is not Lean (XR2; pure):
      * "Held at a peg of D$1.300", "In a band of D$1.261-D$1.339", "Floating
@@ -1223,16 +1375,6 @@ final class TradeScreen {
             case GOLD -> "On gold at " + Money.write(fxRate(fx.getMintPrice())) + " an ounce, held at the gold points of " + Money.write(fxRate(fx.goldStrongEdge()))
                     + "-" + Money.write(fxRate(fx.goldWeakEdge()));
         };
-    }
-
-    /** The regime's line and its door to Policy › Money › The currency, on a card of the rate; nothing under Lean. */
-    void addRegimeLine(VBox card) {
-        String regime = regimeLine();
-        if (regime == null) return;
-        // Kept (KP6): drawn only sometimes, so a scope of its own each: they shift no node after them.
-        card.getChildren().add(Kept.scope("regime", () -> muted(regime)));
-        card.getChildren().add(Kept.scope("regime door", () -> doorPill("Policy › The currency", Icons.POLICY, Palette.MONEY,
-                () -> ui.policyScreen.open(PolicyScreen.MONEY, PolicyScreen.CURRENCY_PAGE))));
     }
 
     /** THE CURRENCY's (i): the unit, and parity (the spec's Q1, Q3). */
@@ -1371,65 +1513,6 @@ final class TradeScreen {
     /** The parity gauge's scale either side: half as far again as PARITY_FAR, so the red band shows. */
     static final double PARITY_SCALE = ForeignAccounts.PARITY_FAR * 1.5;
 
-    /** UX12: a gauge in the panel is a card of two lines - its name, its figure and its verdict, then its band - and its sentence is behind the (i). */
-    private VBox gaugeCard(String svg, String colour, String title, String info, String reading, String readingTone, String chip,
-                           String chipTone, double at, double[] edges, String[] tones, List<Tick> ticks, String foot, boolean muted, Runnable go) {
-        if (!ui.narrowNow()) {
-            return Pieces.gaugeCard(svg, colour, title, info, reading, readingTone, chip, chipTone, at, edges, tones, ticks, foot, muted, go);
-        }
-        Label t = Kept.label(title);
-        t.setWrapText(true);
-        t.setMinWidth(0);
-        t.setMaxWidth(Double.MAX_VALUE);
-        t.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
-        HBox.setHgrow(t, Priority.ALWAYS);
-        Label big = figure(reading, Palette.SIZE_LEAD, readingTone == null ? Palette.TEXT_HEAD : readingTone);
-        HBox line = Kept.row(Palette.GAP, iconSquare(svg, colour, 28, 15), t, big);
-        if (chip != null) line.getChildren().add(Kept.scope("chip", () -> chip(chip, chipTone == null ? Palette.TEXT_MUTED : chipTone)));
-        line.getChildren().add(infoButton(foot == null ? info : foot + "\n\n" + info, true));
-        line.setAlignment(Pos.CENTER_LEFT);
-        VBox card = card(line, bandTrack(at, edges, tones, ticks, 0, 12, muted));
-        if (go != null) {
-            Kept.give(card.cursorProperty(), javafx.scene.Cursor.HAND);
-            Kept.give(card.onMouseClickedProperty(), e -> go.run());
-        } else {
-            Kept.give(card.cursorProperty(), null);
-            Kept.give(card.onMouseClickedProperty(), null);
-        }
-        return card;
-    }
-
-    VBox coverGauge() {
-        Gauge g = cover();
-        return gaugeCard(Icons.SAFE, Palette.MONEY, "IMPORT COVER", COVER_INFO, g.reading(), g.muted() ? Palette.TEXT_SPENT : null,
-                g.chip(), g.chipTone(), g.at(),
-                new double[] {ForeignAccounts.THIN_COVER / COVER_SCALE, ForeignAccounts.COMFORTABLE_COVER / COVER_SCALE, 1},
-                new String[] {Palette.BAD, Palette.WARN, Palette.GOOD}, null,
-                String.format("crisis pricing under %.0f · comfortable over %.0f months",
-                        ForeignAccounts.THIN_COVER, ForeignAccounts.COMFORTABLE_COVER),
-                g.muted(), () -> open(RESERVES, COVER));
-    }
-
-    VBox backingGauge() {
-        Gauge g = backing();
-        return gaugeCard(Icons.BANKNOTE, Palette.MONEY, "BACKING FOR THE MONEY THAT CAN LEAVE", BACKING_INFO, g.reading(),
-                g.muted() ? Palette.TEXT_SPENT : null, g.chip(), g.chipTone(), g.at(),
-                new double[] {CapitalFlows.PANIC_BACKING / 2, .5, 1},
-                new String[] {Palette.BAD, Palette.WARN, Palette.GOOD}, null,
-                String.format("a run becomes likely under %.0f%%", CapitalFlows.PANIC_BACKING * 100),
-                g.muted(), () -> open(RESERVES, LEAVE));
-    }
-
-    VBox parityGauge() {
-        Gauge g = parity();
-        return gaugeCard(Icons.EXCHANGE, Palette.MONEY, "HOW FAR THE RATE HAS RUN FROM PARITY", PARITY_INFO, g.reading(),
-                g.muted() ? Palette.TEXT_SPENT : null, g.chip(), g.chipTone(), g.at(),
-                new double[] {ForeignAccounts.PARITY_WATCH / PARITY_SCALE, ForeignAccounts.PARITY_FAR / PARITY_SCALE, 1},
-                new String[] {Palette.TEXT_SPENT, Palette.WARN, Palette.BAD}, null,
-                "the rate follows parity's trend; the rest is the fundamentals and a swing",
-                g.muted(), () -> open(CURRENCY));
-    }
-
     /** The gauges' (i)s: what each one measures (the cover sentence, the spec's C1; the others the landing's notes). */
     static final String COVER_INFO = String.format("Import cover is the oldest test there is: if every dollar of "
             + "earnings stopped tomorrow, how long could the city go on buying? %.0f months is the comfortable line in "
@@ -1460,18 +1543,6 @@ final class TradeScreen {
        what the city holds abroad and what the world holds here - the
        stocks the flows add up to. The statement is under "details".
        ===================================================================== */
-
-    void monthPage(VBox page) {
-        // Kept (KP6): each section a scope of its own.
-        page.getChildren().add(Kept.scope("hero", this::monthHero));
-        VBox holdings = Kept.scope("holdings", this::holdingsCard);
-        targets.put(HOLDINGS, holdings);
-        page.getChildren().add(holdings);
-        // UX12: the statement is the wide page's; the panel has the line and the door.
-        if (ui.narrowNow()) page.getChildren().add(Kept.scope("ledger", () -> openWide("The balance of payments, as the statement it was.", "month:ledger")));
-        else page.getChildren().add(fold("month:ledger", "the balance of payments, as the statement it was",
-                () -> ledger()));
-    }
 
     /** The walk worked out without drawing it (pure: the probe reads it): its steps, and the steps at nothing named in a line. */
     record Walk(List<Step> steps, List<String> nothing) { }
@@ -1580,27 +1651,14 @@ final class TradeScreen {
                     if (showRiver) riverCamera.fit();
                     showForeignMenu();
                 }));
-        toggle.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
-        HBox right = Kept.row(Palette.GAP);
-        right.setAlignment(Pos.CENTER_RIGHT);
-        VBox c;
-        if (narrow) {
-            // UX12: the title is alone on its line; under it the two chips, then the toggle.
-            c = card(cardHead(Icons.COIN, Palette.MONEY, "THE MONTH ACROSS THE EDGE", MONTH_INFO, null));
-            if (fx.isMonthCounted()) {
-                c.getChildren().add(Kept.scope("accounts", () -> chips(
-                        chipInfo("current account " + signedD(fx.currentAccount()), Palette.TEXT_LABEL, CURRENT_INFO),
-                        chipInfo("financial account " + signedD(fx.financialAccount()), Palette.TEXT_LABEL, FINANCIAL_INFO))));
-                c.getChildren().add(toggle);
-            }
-        } else {
-            if (fx.isMonthCounted()) {
-                right.getChildren().addAll(
-                        chipInfo("current account " + signedD(fx.currentAccount()), Palette.TEXT_LABEL, CURRENT_INFO),
-                        chipInfo("financial account " + signedD(fx.financialAccount()), Palette.TEXT_LABEL, FINANCIAL_INFO));
-            }
-            right.getChildren().add(toggle);
-            c = card(cardHead(Icons.COIN, Palette.MONEY, "THE MONTH ACROSS THE EDGE", MONTH_INFO, right));
+        toggle.setAlignment(Pos.CENTER_LEFT);
+        // UX12: the title is alone on its line; under it the two chips, then the toggle. UX22: so in the wide page too, where the card is half of a row.
+        VBox c = card(cardHead(Icons.COIN, Palette.MONEY, "THE MONTH ACROSS THE EDGE", MONTH_INFO, null));
+        if (fx.isMonthCounted()) {
+            c.getChildren().add(Kept.scope("accounts", () -> chips(
+                    chipInfo("current account " + signedD(fx.currentAccount()), Palette.TEXT_LABEL, CURRENT_INFO),
+                    chipInfo("financial account " + signedD(fx.financialAccount()), Palette.TEXT_LABEL, FINANCIAL_INFO))));
+            c.getChildren().add(toggle);
         }
         if (!fx.isMonthCounted()) {
             c.getChildren().add(Kept.scope("not counted", () -> said("Not counted yet: the balance of payments is struck when a month ends, and none "
@@ -1617,10 +1675,11 @@ final class TradeScreen {
             c.getChildren().add(Kept.scope("river", () -> river(r, narrow)));
         } else {
             Walk w = monthWalk();
-            c.getChildren().add(Kept.scope("steps", () -> waterfall(w.steps(), this::signedD, 0, 250)));
+            c.getChildren().add(Kept.scope("steps", () -> monthSteps(fx)));
             if (!w.nothing().isEmpty()) {
                 c.getChildren().add(Kept.scope("nothing", () -> muted("nothing this month: " + String.join(" · ", w.nothing()))));
             }
+            c.getChildren().add(Kept.scope("capital", () -> capitalLine(fx)));
         }
         double balance = fx.balance();
         c.getChildren().add(Kept.scope("balance", () -> said(balance >= 0
@@ -1639,6 +1698,49 @@ final class TradeScreen {
         }
         if (!hand.isEmpty()) c.getChildren().add(Kept.scope("hand", () -> chips(hand.toArray(new Node[0]))));
         return c;
+    }
+
+    /**
+     * THE MONTH, as steps (UX22, mockup 14): the current account on one scale from the axis - sold abroad up, bought abroad down, the
+     * income from abroad, then the current account itself, a column from the axis in the spent grey - every figure the model's own,
+     * as monthWalk() has them. A step under NOTHING is named in the line of nothing under it, not drawn. The figure's column is as
+     * wide as its widest figure: a month at the world's scale is written in full and never cut.
+     */
+    private Node monthSteps(ForeignAccounts fx) {
+        double sold = fx.getExports(), bought = fx.tradeImports(), income = -fx.getForeignInterest(), current = fx.currentAccount();
+        double afterSold = sold, afterBought = fx.tradeBalance();
+        double lo = Math.min(0, Math.min(afterSold, Math.min(afterBought, current))), hi = Math.max(0, Math.max(afterSold, Math.max(afterBought, current)));
+        double zero = -lo, span = hi - lo > 0 ? hi - lo : 1;
+        List<Pieces.ScaleRow> rows = new ArrayList<>();
+        int widest = 0;
+        double[][] steps = {{0, afterSold, sold}, {afterSold, afterBought, -bought}, {afterBought, current, income}};
+        String[] names = {"sold abroad", "bought abroad", incomeName(income)};
+        String[] colours = {Palette.BUSINESS, Palette.BUSINESS_DARK, income >= 0 ? Palette.MONEY : Palette.MONEY_DARK};
+        for (int i = 0; i < steps.length; i++) {
+            if (!(Math.abs(steps[i][2]) >= NOTHING)) continue;
+            String shown = signedD(steps[i][2]);
+            widest = Math.max(widest, shown.length());
+            rows.add(Pieces.ScaleRow.of(names[i], shown, List.of(Pieces.Run.of(zero + Math.min(steps[i][0], steps[i][1]), Math.abs(steps[i][1] - steps[i][0]), colours[i])
+                    .tip(names[i] + "\n" + signedFull(steps[i][2])))));
+        }
+        String total = signedD(current);
+        widest = Math.max(widest, total.length());
+        rows.add(Pieces.ScaleRow.of("current account", total, List.of(Pieces.Run.of(zero + Math.min(0, current), Math.abs(current), Palette.TEXT_SPENT)
+                .tip("The current account\n" + signedFull(current) + "\n" + CURRENT_INFO))).strong());
+        double names_ = ui.narrowNow() ? 118 : 190;
+        return scaleRows(rows, span, List.of(new Pieces.Rule(zero, Palette.TEXT_MUTED, false, null, null, null)), names_, widest * 8 + 14, 12);
+    }
+
+    /** The capital that paid for the current account, in a line: what came in, what went out, and the month's balance at the right. */
+    private Node capitalLine(ForeignAccounts fx) {
+        Label said = wordsIn("Capital: in " + signedD(fx.getFinancialIn()) + ", out " + signedD(-fx.getFinancialOut()), Palette.words(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
+        said.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(said, Priority.ALWAYS);
+        Label month = figure("the month " + signedD(fx.balance()), Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
+        HBox row = Kept.row(Palette.GAP, said, month);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-padding: 6 0 0 0; -fx-border-color: " + Palette.EDGE + "; -fx-border-width: 1 0 0 0;");
+        return row;
     }
 
     /** The hero's (i). */
@@ -1950,6 +2052,15 @@ final class TradeScreen {
        ===================================================================== */
 
     void goodsPage(VBox page, boolean fresh) {
+        // UX22 (mockup 19): the goods by partner lead, the month's river beside them in the wide page and under them in the panel.
+        VBox byPartner = Kept.scope("by partner", this::byPartnerCard), across = Kept.scope("month across", this::monthAcrossCard);
+        if (ui.narrowNow()) {
+            page.getChildren().add(PanelPieces.cards(true, 1, List.of(byPartner, across)));
+        } else {
+            HBox beside = Kept.row(TILE_GAP, byPartner, across);
+            beside.setAlignment(Pos.TOP_LEFT);
+            page.getChildren().add(beside);
+        }
         // Kept (KP6): each section a scope of its own.
         VBox hero = Kept.scope("hero", () -> goodsHero(fresh));
         targets.put(GOODS_CARD, hero);
@@ -2023,6 +2134,167 @@ final class TradeScreen {
     private String goodsHint() {
         return byBusiness ? "a row a business: tap one for its books"
                 : "a row a good, largest side first: tap one for who sold it, who bought it and what the world pays";
+    }
+
+    /* ----- the goods by partner, and the month beside them (UX22, mockup 19) ----- */
+
+    /**
+     * The goods-by-partner Sankey draws the month rather than the year while this key is in openLines (the fold keys' own home, so a redraw on the
+     * clock and the page's leaving and coming back keep it); the year is the default, as the mockup has it.
+     */
+    static final String GOODS_MONTH = "goods:month";
+
+    /** The goods-by-partner Sankey's width in the wide page (mockup 19's 742 px), and its least height: five columns of labels need room. */
+    static final double PARTNERS_WIDE = 742, PARTNERS_TALL = 470;
+
+    /** What a card spends around the drawing it holds: its padding (12 a side) and its edge, so the river beside the goods takes what is left of the page. */
+    static final double CARD_AROUND = 26;
+
+    /** The column heads over the partners' Sankey in the panel, where its five columns stand about 50 px apart and TradeFlow.HEADS run over each other. */
+    static final List<String> PANEL_HEADS = List.of("FROM", "BOUGHT", "CITY", "SOLD", "TO");
+
+    /** What a name's label gives up out of the room its column leaves it: the halo's padding and the pane's own margin, so the name is one line and the figure under it is not cut. */
+    static final double LABEL_SLACK = 12;
+
+    /** Where the goods-by-partner Sankey is looked at from (the view's, kept while the game runs, never saved): back to fit when the span changes. */
+    final SankeyPane.Camera partnerCamera = new SankeyPane.Camera();
+
+    /** THE GOODS ACROSS THE EDGE, BY PARTNER: PartnerTrade's year (or its month) as TradeFlow's Sankey, nations to goods to the city and back out, a nation a door to Partners. */
+    VBox byPartnerCard() {
+        boolean narrow = ui.narrowNow();
+        boolean month = openLines.contains(GOODS_MONTH);
+        PartnerTrade.Snapshot snap = ui.game.getPartnerTrade();
+        PartnersView.Table sums = snap == null ? null : PartnersView.table(ui.game, month ? PartnersView.Span.MONTH : PartnersView.Span.YEAR);
+        FlowPane pick = Kept.scope("span", () -> chipStrip(new String[] {"Month", "This year"}, month ? "Month" : "This year", Palette.SIZE_LABEL, name -> {
+            if ("Month".equals(name)) openLines.add(GOODS_MONTH); else openLines.remove(GOODS_MONTH);
+            partnerCamera.fit();
+            showForeignMenu();
+        }));
+        pick.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
+        pick.setPrefWrapLength(180);
+        Label when = quiet((month ? "the month last counted" : "this year, " + (sums == null ? "so far" : sums.year() + " so far")) + " · to scale");
+        // UX12: in the panel the title has its line and the chip is under it.
+        HBox right = narrow ? Kept.row(Palette.GAP, pick, when) : Kept.row(Palette.GAP, when, pick);
+        right.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
+        VBox c = narrow ? card(cardHead(Icons.GLOBE, Palette.BUSINESS, "GOODS ACROSS THE EDGE, BY PARTNER", BY_PARTNER_INFO, null), right)
+                : card(cardHead(Icons.GLOBE, Palette.BUSINESS, "GOODS ACROSS THE EDGE, BY PARTNER", BY_PARTNER_INFO, right));
+        Sankey flow = sums == null ? null : month ? TradeFlow.byPartnerMonth(snap) : TradeFlow.byPartner(snap);
+        if (flow == null || flow.empty()) {
+            String none = sums == null ? "The world market is not built yet, so there are no partners to name."
+                    : month ? "Nothing crossed the city's edge to a nation in the month last counted." : "Nothing has crossed the city's edge to a nation yet this year.";
+            c.getChildren().add(Kept.scope("nothing", () -> said(none, null)));
+            return c;
+        }
+        double width = narrow ? SankeyPane.PANEL : PARTNERS_WIDE;
+        Sankey drawn = shortened(flow, width);
+        // Kept: the year's drawing and the month's are scopes of their own, so the chip never hands one's node to the other.
+        c.getChildren().add(Kept.scope(month ? "month's sankey" : "year's sankey", () -> SankeyPane.of(drawn, width, PARTNERS_TALL, this::partnerDoor,
+                partnerCamera.on(month ? "month" : "year"))));
+        ForeignAccounts fx = ui.game.getForeignAccounts();
+        String foot = byPartnerFoot(sums, month, fx);
+        c.getChildren().add(Kept.scope(month ? "month's foot" : "year's foot", () -> muted(foot)));
+        c.setMinWidth(narrow ? 0 : width + CARD_AROUND);
+        c.setMaxWidth(narrow ? Double.MAX_VALUE : width + CARD_AROUND);
+        return c;
+    }
+
+    /** The card's (i): what the Sankey shows and where the year's cells come from. */
+    static final String BY_PARTNER_INFO = "What the city bought abroad and sold abroad, good by good and nation by nation. The goods flow left to right: "
+            + "from the nations it bought from, as the goods it bought, into the city, out as the goods it sold, to the nations it sold to. "
+            + "Every ribbon is one good with one nation, as the trade tally keeps them; the city foots with one closing band, sold past "
+            + "what it bought or bought past what it sold. The six largest goods bought and the four largest sold are named, the rest are "
+            + "one node a side. Services bought have no good, so no partner, and are not here. A nation is a door to Partners.";
+
+    /**
+     * The line under the drawing. The year: how many nations and how much. The month: the partners' month is held to its own sums, not to the
+     * balance of payments' - the two do not foot yet (TradeFlow's javadoc, THE MONTH) - so it says both, and where the goods to the edge are.
+     */
+    private String byPartnerFoot(PartnersView.Table sums, boolean month, ForeignAccounts fx) {
+        PartnersView.Totals t = sums.totals();
+        String nationsIn = t.nationsBoughtFrom() + (t.nationsBoughtFrom() == 1 ? " nation" : " nations");
+        String nationsOut = t.nationsSoldTo() + (t.nationsSoldTo() == 1 ? " nation" : " nations");
+        if (!month) {
+            return "Bought " + d(t.bought()) + " from " + nationsIn + ", sold " + d(t.sold()) + " to " + nationsOut + " this year so far, good by good and "
+                    + "nation by nation. Services bought have no good, so no partner, and are not here.";
+        }
+        return "By partner the month comes to " + d(t.sold()) + " sold and " + d(t.bought()) + " bought (to " + nationsOut + ", from " + nationsIn
+                + "), each trade at the price it was struck at. The balance of payments counts " + d(fx.getExports()) + " sold and " + d(fx.tradeImports())
+                + " bought, services among it. The two do not foot yet, so each is drawn to its own sums; the goods to the edge, off the businesses' own books, "
+                + "are the bars below.";
+    }
+
+    /** A node of the goods-by-partner Sankey tapped: a nation opens Partners. */
+    private void partnerDoor(String door) {
+        if (TradeFlow.PARTNERS_DOOR.equals(door)) open(PARTNERS);
+    }
+
+    /**
+     * The partners' Sankey with each name held to the room its label has: SankeyPane's label box is a name over a figure and two lines tall, so a
+     * name that wraps cuts the figure under it. A long name is cut with an ellipsis at the room it has, the two closing bands get short names, and
+     * the full name goes first in the node's tip (BankScreen.shortened does so for the sheet). In the panel the column heads are one word each. Only labels and heads change, never a key, a band or a figure.
+     */
+    static Sankey shortened(Sankey flow, double width) {
+        Sankey.Style st = flow.style().sizedAs(width >= SankeyPane.WIDE ? Sankey.Style.WIDE : Sankey.Style.PANEL);
+        Map<String, String> brief = Map.of(TradeFlow.SOLD_PAST, "Sold past bought", TradeFlow.BOUGHT_PAST, "Bought past sold");
+        javafx.scene.text.Font font = Palette.Fonts.sansFont(Palette.SIZE_CAPTION);
+        int last = flow.columns() - 1;
+        List<Sankey.Node> nodes = new ArrayList<>();
+        boolean narrow = width < PARTNERS_WIDE;
+        boolean changed = narrow;
+        for (Sankey.Node n : flow.nodes()) {
+            double room = (n.column() == 0 || n.column() == last ? st.side() : st.labelWidth()) - LABEL_SLACK;
+            String name = brief.getOrDefault(n.key(), n.label());
+            if (TimeChart.textWidth(name, font) > room) {
+                String cut = TimeChart.fit(name, room, font);
+                if (!cut.isEmpty()) name = cut;
+            }
+            if (name.equals(n.label())) {
+                nodes.add(n);
+                continue;
+            }
+            changed = true;
+            nodes.add(new Sankey.Node(n.key(), name, n.column(), n.tone(), n.icon(), n.door(), n.closing(), n.note() == null ? n.label() : n.label() + ": " + n.note()));
+        }
+        return changed ? new Sankey(flow.unit(), nodes, flow.links(), flow.refused(), narrow ? flow.style().withHeads(PANEL_HEADS) : flow.style()) : flow;
+    }
+
+    /** THE MONTH ACROSS THE EDGE beside the goods: UX24's river as the Overview draws it, at the width the page leaves it wide. */
+    VBox monthAcrossCard() {
+        boolean narrow = ui.narrowNow();
+        ForeignAccounts fx = ui.game.getForeignAccounts();
+        String as = CityCalendar.format(ui.game.getMonth());
+        VBox c = card(cardHead(Icons.COIN, Palette.MONEY, "THE MONTH ACROSS THE EDGE", MONTH_INFO, narrow ? null : quiet(as)));
+        if (narrow) c.getChildren().add(Kept.scope("month", () -> muted(as)));
+        if (!fx.isMonthCounted()) {
+            c.getChildren().add(Kept.scope("not counted", () -> said("Not counted yet: the balance of payments is struck when a month ends, and none "
+                    + "has ended since the city was founded or loaded from a save before 0.7.46.", NOT_SAVED_INFO)));
+            return c;
+        }
+        Sankey r = TradeRiver.of(fx, ui.game.getTradeByGood());
+        if (r.empty()) {
+            c.getChildren().add(Kept.scope("nothing crossed", () -> said("Nothing crossed the city's edge this month.", NOTHING_CROSSED)));
+            return c;
+        }
+        // The page's own river in the panel; wide, the same river at the width the goods leave it.
+        double wide = SankeyPane.WIDE - (PARTNERS_WIDE + CARD_AROUND) - TILE_GAP - CARD_AROUND;
+        c.getChildren().add(Kept.scope("river", () -> narrow ? river(r, true) : riverBeside(r, wide)));
+        String own = "sold " + d(fx.getExports()) + " · bought " + d(fx.tradeImports()) + " · the month " + signedD(fx.balance()) + ": the balance of payments' own figures.";
+        c.getChildren().add(Kept.scope("figures", () -> muted(own)));
+        if (!narrow) {
+            c.setMinWidth(wide + CARD_AROUND);
+            c.setMaxWidth(wide + CARD_AROUND);
+        }
+        return c;
+    }
+
+    /** The river at a width of its own (river() draws the panel's or Wide's): the same Sankey, camera and door. */
+    private VBox riverBeside(Sankey r, double w) {
+        SankeyPane pane = SankeyPane.of(r, w, SankeyPane.TALL, door -> {
+            if (TradeRiver.GOODS_DOOR.equals(door)) open(GOODS);
+        }, riverCamera.on("river"));
+        VBox box = Kept.column(4, pane, noteLine("Band width is money; the two sides balance.", RIVER_INFO, w));
+        box.setMaxWidth(w);
+        return box;
     }
 
     /** THE LAST TEN YEARS: History's exports and imports abroad on one small chart, and the last twelve months in figures. */
@@ -2496,6 +2768,266 @@ final class TradeScreen {
     }
 
     /* =====================================================================
+       THE VAULT AND THE $ (UX22, mockup 15 of study UX19C; The currency and The reserves until then)
+
+       What does the city hold against a shock, and what is its money doing? Under the same three gauges as the Overview (here the
+       cover's headline): four figures - what the vault holds, what it must pay for, the $, what can leave; HOW LONG IT WOULD LAST on
+       the model's 3- and 6-month lines, with the exchange's own steps to each and Buy reserves beside them, and a chip that opens
+       a FLOOR UNDER THE VAULT; THE RATE against parity and against the fair level on one two-sided scale with the model's 25% and
+       50% lines, and how it is set as a line with a door to the central bank's dials; the ten years of the rate, parity and the fair
+       level; WHOSE IT IS and what the vault is in. Under them, as the two pages had them: the money that can leave, what else moved
+       the vault, the exchange, the forces on the rate and the steps from parity to it, the dollar debt.
+
+       THE FLOOR is the new choice (docs/queue/UX22.md, "Two model changes"; VaultFloor's javadoc has the rule): a standing order to
+       keep N months of imports, spending at most a share of the treasury's cash a month. Docked beside the panel while the page is
+       in it, a card of the page's own column wide. Its choices are staged here and kept by a press: nothing is set until then.
+       ===================================================================== */
+
+    /** The floor's dock (PageDock): the order's choices beside the panel while the vault page is in it. */
+    static final String FLOOR_DOCK = "trade-vault";
+
+    /** The floor card is open (the chip in the cover's card opens it), and the order as it is staged: the months and the share chosen, not yet kept. */
+    boolean floorOpen = false;
+    int floorMonths = 0;
+    double floorShare = VaultFloor.DEFAULT_SHARE;
+
+    void vaultPage(VBox page) {
+        boolean narrow = ui.narrowNow();
+        ForeignAccounts fx = ui.game.getForeignAccounts();
+        HistorySave h = ui.game.getHistorySave();
+        // Kept (KP6): each part a scope of its own, keyed by what it draws, so what one makes only sometimes shifts no node of another.
+        page.getChildren().add(Kept.scope("verdict", () -> verdictCard(true)));
+        page.getChildren().add(Kept.scope("figures", () -> figuresFour(vaultCells(), vaultDoors(), 2, false, false)));
+        VBox cover = Kept.scope("cover", this::coverCard);
+        targets.put(COVER, cover);
+        VBox rate = Kept.scope("rate", this::rateCard);
+        targets.put(RATE_CARD, rate);
+        Node years = h.months() >= 2 ? Kept.scope("over time", () -> overTime(h, fx)) : null;
+        if (narrow) {
+            if (ui.frame != null) {
+                if (floorOpen) ui.frame.dock.show(FLOOR_DOCK, List.of(() -> floorCard(true)));
+                else ui.frame.dock.hide();
+            }
+            page.getChildren().add(cover);
+            page.getChildren().add(rate);
+            if (years != null) page.getChildren().add(years);
+        } else {
+            // Wide the floor is a card of this column, beside the cover, where the panel docks it.
+            page.getChildren().add(floorOpen ? row(cover, Kept.scope("floor", () -> floorCard(false))) : cover);
+            rate.setMinWidth(360);
+            rate.setPrefWidth(400);
+            rate.setMaxWidth(400);
+            HBox hero = Kept.row(TILE_GAP, rate);
+            hero.setAlignment(Pos.TOP_LEFT);
+            if (years != null) hero.getChildren().add(years);
+            page.getChildren().add(hero);
+        }
+        VBox whose = Kept.scope("whose", this::whoseCard);
+        VBox eight = Kept.scope("eight", vault::eightCard);
+        if (eight != null) {
+            targets.put(EIGHT_CARD, eight);
+            page.getChildren().add(eight);
+        }
+        VBox leave = Kept.scope("leave", this::leaveCard);
+        targets.put(LEAVE, leave);
+        if (narrow) page.getChildren().addAll(whose, leave, Kept.scope("moved", this::movedCard));
+        else {
+            page.getChildren().add(row(whose, leave));
+            page.getChildren().add(Kept.scope("moved", this::movedCard));
+        }
+        VBox exchange = Kept.scope("exchange", this::exchangeCard);
+        targets.put(EXCHANGE_CARD, exchange);
+        page.getChildren().add(exchange);
+        if (narrow) page.getChildren().add(Kept.scope("claims", () -> openWide("The two claims on the vault, side by side.", "reserves:claims")));
+        else page.getChildren().add(fold("reserves:claims", "the two claims on the vault, side by side", this::claimsGrid));
+        // What moved the rate and the steps from parity to it, then what the rate is doing to the dollar debt and the vault: the currency page's tail.
+        VBox forces = Kept.scope("forces", this::forcesCard);
+        targets.put(FORCES, forces);
+        page.getChildren().add(forces);
+        page.getChildren().add(Kept.scope("fundamentals", this::fundamentalsCard));
+        page.getChildren().add(Kept.scope("doing head", () -> sectionHead("WHAT THE RATE IS DOING TO THE CITY", null, null)));
+        VBox debt = Kept.scope("debt", this::dollarDebtCard);
+        targets.put(DEBT, debt);
+        VBox held = Kept.scope("vault", this::vaultCard);
+        page.getChildren().add(narrow ? PanelPieces.cards(true, 1, List.of(debt, held)) : row(debt, held));
+        if (narrow) page.getChildren().add(Kept.scope("rule wide", () -> openWide("The rule the rate follows.", "currency:rule")));
+        else page.getChildren().add(fold("currency:rule", "the rule the rate follows", () -> words(RULE, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
+    }
+
+    /**
+     * HOW LONG IT WOULD LAST (UX22, mockup 15): the cover on a band with the model's lines at THIN_COVER and COMFORTABLE_COVER months (the
+     * floor's own 3 and 6, VaultFloor.MONTHS_CHOICES), what the vault is against a month of imports, the exchange's own steps to each line
+     * (D12: ForeignAccounts.toCover) - each opening the exchange at that sum - Buy reserves, and the chip that opens the floor.
+     */
+    VBox coverCard() {
+        ForeignAccounts fx = ui.game.getForeignAccounts();
+        VBox c = card(cardHead(Icons.SAFE, Palette.MONEY, "HOW LONG IT WOULD LAST", COVER_INFO, null));
+        boolean imports = fx.monthlyImports() > 0;
+        if (!imports) {
+            c.getChildren().add(Kept.scope("nothing bought", () -> line("Nothing is bought abroad yet, so there is nothing to cover.", null)));
+        } else {
+            double months = fx.importCover();
+            c.getChildren().add(Kept.scope("against", () -> muted(usd(fx.getReservesUsd()) + " against " + d(fx.monthlyImports()) + " a month of imports")));
+            c.getChildren().add(Kept.scope("track", () -> bandTrack(Math.min(1, months / COVER_SCALE),
+                    new double[] {ForeignAccounts.THIN_COVER / COVER_SCALE, ForeignAccounts.COMFORTABLE_COVER / COVER_SCALE, 1},
+                    new String[] {Palette.BAD, Palette.WARN, Palette.GOOD},
+                    List.of(new Tick(ForeignAccounts.THIN_COVER / COVER_SCALE, Palette.TEXT_LABEL, 1, String.format("%.0f months", ForeignAccounts.THIN_COVER), null),
+                            new Tick(ForeignAccounts.COMFORTABLE_COVER / COVER_SCALE, Palette.TEXT_LABEL, 1, String.format("%.0f months", ForeignAccounts.COMFORTABLE_COVER), null)),
+                    0, 12, false)));
+        }
+        double toThin = fx.toCover(ForeignAccounts.THIN_COVER), toComfortable = fx.toCover(ForeignAccounts.COMFORTABLE_COVER);
+        List<Node> row = new ArrayList<>();
+        if (imports && toThin > 0) row.add(Kept.scope("to thin", () -> stepDoor(ForeignAccounts.THIN_COVER, toThin)));
+        if (imports && toComfortable > 0) row.add(Kept.scope("to comfortable", () -> stepDoor(ForeignAccounts.COMFORTABLE_COVER, toComfortable)));
+        row.add(Kept.scope("buy", () -> doorPill("Buy reserves", Icons.EXCHANGE, Palette.MONEY, () -> openExchange(true))));
+        row.add(Kept.scope("floor", this::floorChip));
+        FlowPane flow = Kept.flow(Palette.GAP, Palette.GAP);
+        flow.setAlignment(Pos.CENTER_LEFT);
+        Kept.set(flow.getChildren(), row);
+        c.getChildren().add(flow);
+        c.getChildren().add(Kept.scope("cash", () -> muted("Bought with the treasury's cash, " + d(ui.game.getCash()) + "; a step opens the exchange at that sum.")));
+        return c;
+    }
+
+    /** One of the exchange's steps: "to 3 months +$76.0B", a door that opens the exchange buying that sum. */
+    private Node stepDoor(double months, double local) {
+        Label step = Kept.label(String.format("to %.0f months  %s", months, signedD(local)));
+        step.setStyle(Palette.words(Palette.SIZE_LABEL + 1, Palette.TEXT) + " -fx-padding: 5 10 5 10; -fx-background-radius: 6; -fx-border-radius: 6;"
+                + " -fx-border-color: " + Palette.EDGE + "; -fx-background-color: " + Palette.CONTROL + "; -fx-cursor: hand;");
+        step.setMinWidth(Region.USE_PREF_SIZE);
+        Kept.give(step.onMouseClickedProperty(), e -> askAt(local));
+        return step;
+    }
+
+    /** A step's press: the exchange, buying, at that sum (the exchange holds it to the cash there is). */
+    private void askAt(double local) {
+        tradeBuying = true;
+        tradeMoney = null;
+        tradeExchange = local;
+        open(VAULT, EXCHANGE_CARD);
+    }
+
+    /** The chip that opens the floor: "Keep a floor", and what the order says now - off, or its months. */
+    private HBox floorChip() {
+        VaultFloor order = ui.game.getVaultFloor();
+        Label words = Kept.label("Keep a floor");
+        words.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, floorOpen ? Palette.ACCENT : Palette.TEXT_LABEL));
+        words.setMinWidth(Region.USE_PREF_SIZE);
+        Label state = Kept.label(order.isOn() ? order.getMonths() + " months" : "off");
+        state.setStyle(Palette.words(Palette.SIZE_CAPTION, order.isOn() ? Palette.GOOD : Palette.TEXT_MUTED));
+        state.setMinWidth(Region.USE_PREF_SIZE);
+        HBox chip = Kept.row(6, icon(Icons.LAYERS, floorOpen ? Palette.ACCENT : Palette.TEXT_LABEL, 13), words, state);
+        chip.setAlignment(Pos.CENTER_LEFT);
+        chip.setMinHeight(DOOR_TALL);
+        chip.setMinWidth(Region.USE_PREF_SIZE);
+        chip.setMaxWidth(Region.USE_PREF_SIZE);
+        chip.setStyle("-fx-padding: 0 12 0 10; -fx-background-radius: 15; -fx-border-radius: 15; -fx-cursor: hand; -fx-border-color: "
+                + (floorOpen ? Palette.ACCENT : Palette.EDGE) + ";");
+        Kept.give(chip.onMouseClickedProperty(), e -> {
+            floorOpen = !floorOpen;
+            if (floorOpen) stageTheOrder();
+            showForeignMenu();
+        });
+        return chip;
+    }
+
+    /** The order as it stands, staged: what the floor card opens on. */
+    private void stageTheOrder() {
+        VaultFloor order = ui.game.getVaultFloor();
+        floorMonths = order.getMonths();
+        floorShare = order.getShare();
+    }
+
+    /** What a months choice says: "off", "3 months". */
+    static String monthsWords(int months) { return months <= 0 ? "off" : months + " months"; }
+
+    /** A share of the cash a month as it is written: "0.5%", "1%". */
+    static String shareWords(double share) {
+        double pct = share * 100;
+        return pct == Math.rint(pct) ? String.format("%.0f%%", pct) : String.format("%.1f%%", pct);
+    }
+
+    /**
+     * A FLOOR UNDER THE VAULT (UX22, mockup 15): the standing order's choices - off, 3 or 6 months of imports (VaultFloor.MONTHS_CHOICES),
+     * and at most 0.5%, 1% or 2% of the treasury's cash a month (SHARE_CHOICES) - what it would buy this month (Game.vaultFloorWouldBuy():
+     * the rule on today's figures, or on the staged choice, VaultFloor.buy()), where it buys into, the order as it stands and what it has
+     * bought this month and since the city began. "Keep the floor" sets it (Game.setVaultFloor); "Cancel" shuts the card. Docked beside
+     * the panel (`docked`) or a card of the wide page's own column.
+     */
+    private VBox floorCard(boolean docked) {
+        Game g = ui.game;
+        ForeignAccounts fx = g.getForeignAccounts();
+        VaultFloor order = g.getVaultFloor();
+        boolean staged = floorMonths != order.getMonths() || (floorMonths > 0 && floorShare != order.getShare());
+        double buys = staged ? VaultFloor.buy(floorMonths, floorShare, fx.monthlyImports(), fx.getReserves(), g.getCash()) : g.vaultFloorWouldBuy();
+        String[] months = new String[VaultFloor.MONTHS_CHOICES.length];
+        for (int i = 0; i < months.length; i++) months[i] = monthsWords(VaultFloor.MONTHS_CHOICES[i]);
+        String[] shares = new String[VaultFloor.SHARE_CHOICES.length];
+        String lit = null;
+        for (int i = 0; i < shares.length; i++) {
+            shares[i] = shareWords(VaultFloor.SHARE_CHOICES[i]) + " · " + d(VaultFloor.SHARE_CHOICES[i] * g.getCash());
+            if (VaultFloor.SHARE_CHOICES[i] == VaultFloor.nearestShare(floorShare)) lit = shares[i];
+        }
+        final String litShare = lit;
+        FlowPane keep = Kept.scope("months", () -> chipStrip(months, monthsWords(floorMonths), Palette.SIZE_LABEL, pick -> {
+            for (int m : VaultFloor.MONTHS_CHOICES) if (monthsWords(m).equals(pick)) floorMonths = m;
+            showForeignMenu();
+        }));
+        FlowPane most = Kept.scope("shares", () -> chipStrip(shares, litShare, Palette.SIZE_LABEL, pick -> {
+            for (int i = 0; i < shares.length; i++) if (shares[i].equals(pick)) floorShare = VaultFloor.SHARE_CHOICES[i];
+            showForeignMenu();
+        }));
+        keep.setAlignment(Pos.CENTER_LEFT);
+        most.setAlignment(Pos.CENTER_LEFT);
+        HBox buttons = Kept.row(Palette.GAP,
+                Kept.scope("keep", () -> actionButton(Icons.LAYERS, Palette.MONEY, ACTION_INLINE,
+                        new Press(staged ? Look.GO : Look.HELD, "Keep the floor", null), () -> {
+                            g.setVaultFloor(floorMonths, floorShare);
+                            stageTheOrder();
+                            showForeignMenu();
+                        })),
+                Kept.scope("cancel", () -> actionButton(Icons.CLOSE, Palette.MONEY, ACTION_INLINE, new Press(Look.CHOOSE, "Cancel", null), () -> {
+                    floorOpen = false;
+                    stageTheOrder();
+                    showForeignMenu();
+                })));
+        String stands = order.isOn() ? order.getMonths() + " months, at most " + shareWords(order.getShare()) + " of the cash a month" : "off";
+        return PanelPieces.dockCard(Icons.LAYERS, Palette.MONEY, "A FLOOR UNDER THE VAULT", Kept.scope("info", () -> infoButton(FLOOR_INFO, true)), docked,
+                Kept.scope("lead", () -> words("Each month the treasury buys reserves up to the floor, as Buy reserves does by hand, and stops there.", Palette.SIZE_LABEL, Palette.TEXT_LABEL)),
+                Kept.scope("keep head", () -> words("KEEP AT LEAST", Palette.SIZE_CAPTION, Palette.TEXT_LABEL)), keep,
+                Kept.scope("spend head", () -> words("SPEND AT MOST, A MONTH, of the treasury's cash", Palette.SIZE_CAPTION, Palette.TEXT_LABEL)), most,
+                Kept.scope("buys", () -> cardLine("This month it would buy", d(buys), buys > 0 ? Palette.GOOD : null)),
+                Kept.scope("into", () -> cardLine("It buys into", fx.getReserveMix().words, null)),
+                Kept.scope("stands", () -> cardLine("The order stands", stands, null)),
+                Kept.scope("bought month", () -> cardLine("Bought this month", d(order.getBoughtThisMonth()), null)),
+                Kept.scope("bought life", () -> cardLine("Bought since the city began", d(order.getBoughtLife()), null)),
+                buttons,
+                Kept.scope("foot", () -> muted("A standing order, saved and run each month after the edge is settled; the treasury pays on its reserve purchases.")));
+    }
+
+    /** THE FLOOR's (i): what the order is and what stops it. */
+    static final String FLOOR_INFO = String.format("A standing order to keep %d or %d months of imports in the vault: each month, after the "
+            + "edge is settled, the treasury buys what the vault lacks of that many months - through the same path as Buy reserves - and no more "
+            + "than a share of its cash (%s, %s or %s). A vault at the floor buys nothing, a treasury with no cash buys nothing, and with the order off "
+            + "nothing is bought but by hand.", VaultFloor.MONTHS_CHOICES[1], VaultFloor.MONTHS_CHOICES[2],
+            shareWords(VaultFloor.SHARE_CHOICES[0]), shareWords(VaultFloor.SHARE_CHOICES[1]), shareWords(VaultFloor.SHARE_CHOICES[2]));
+
+    /** HOW IT IS SET (UX22): the regime in a line, and a door to the central bank's dials, where the currency's rule is set. */
+    private HBox howItIsSet() {
+        String regime = regimeLine();
+        Label l = muted(regime == null ? ui.game.getForeignAccounts().getRegime().words : regime);
+        l.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(l, Priority.ALWAYS);
+        HBox row = Kept.row(Palette.GAP, l, doorPill("how it is set: The dials", Icons.POLICY, Palette.MONEY,
+                () -> ui.bankScreen.openCentral(CentralBankScreen.DIALS, CentralDials.CURRENCY)));
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /* =====================================================================
+       UX22: The currency is no page: its cards are the vault page's, drawn by vaultPage() under the cover and beside the ten years, and
+       the rate card carries the line to the central bank's dials. What follows is how they were written.
+
        THE CURRENCY (0.7.35; "The rate" and "What is moving it, next month"
        until then; redrawn for the float, XR1, 2026-10-21; board 1 of the
        exchange-rate study)
@@ -2529,41 +3061,6 @@ final class TradeScreen {
        not here: D$ per 2015 US$ and the real effective rate wait for WN6,
        and today's rule's path on the chart went with the rule.
        ===================================================================== */
-
-    void currencyPage(VBox page) {
-        boolean narrow = ui.narrowNow();
-        ForeignAccounts fx = ui.game.getForeignAccounts();
-        HistorySave h = ui.game.getHistorySave();
-        // Kept (KP6): each section a scope of its own.
-        VBox rate = Kept.scope("rate", this::rateCard);
-        if (narrow) {
-            // UX12: in the panel THE RATE has the page's width and the rate over time is a card of its own under it.
-            page.getChildren().add(rate);
-            if (h.months() >= 2) page.getChildren().add(Kept.scope("over time", () -> overTime(h, fx)));
-        } else {
-            rate.setMinWidth(360);
-            rate.setPrefWidth(400);
-            rate.setMaxWidth(400);
-            HBox hero = Kept.row(TILE_GAP, rate);
-            hero.setAlignment(Pos.TOP_LEFT);
-            if (h.months() >= 2) {
-                hero.getChildren().add(Kept.scope("over time", () -> overTime(h, fx)));
-            }
-            page.getChildren().add(hero);
-        }
-        VBox forces = Kept.scope("forces", this::forcesCard);
-        targets.put(FORCES, forces);
-        page.getChildren().add(forces);
-        page.getChildren().add(Kept.scope("fundamentals", this::fundamentalsCard));
-        page.getChildren().add(Kept.scope("doing head", () -> sectionHead("WHAT THE RATE IS DOING TO THE CITY", null, null)));
-        VBox debt = Kept.scope("debt", this::dollarDebtCard);
-        targets.put(DEBT, debt);
-        VBox held = Kept.scope("vault", this::vaultCard);
-        page.getChildren().add(narrow ? PanelPieces.cards(true, 1, List.of(debt, held)) : row(debt, held));
-        if (narrow) page.getChildren().add(Kept.scope("rule wide", () -> openWide("The rule the rate follows.", "currency:rule")));
-        else page.getChildren().add(fold("currency:rule", "the rule the rate follows",
-                () -> words(RULE, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
-    }
 
     /** The rate over time, beside THE RATE: the big chart on the tab's own window, with the notes on what History recorded since which build. */
     private VBox overTime(HistorySave h, ForeignAccounts fx) {
@@ -2651,11 +3148,9 @@ final class TradeScreen {
                         : farFrom(gap, "the rate") + ", closing " + String.format("1/%.0f", 1 / EconomyManager.PASS_THROUGH) + " of the gap a month"));
             });
         }
-        if (narrow) addRegimeRow(c);
-        else {
-            addRegimeLine(c);
-            c.getChildren().add(Kept.scope("rising", () -> muted("A rising figure is a cheaper " + sym() + ": " + Currency.FOREIGN_SYMBOL + "1 costs more of it.")));
-        }
+        // UX22: how it is set, as a line with a door to the central bank's dials (the Policy door it had under a regime is that door now).
+        c.getChildren().add(Kept.scope("how set", this::howItIsSet));
+        if (!narrow) c.getChildren().add(Kept.scope("rising", () -> muted("A rising figure is a cheaper " + sym() + ": " + Currency.FOREIGN_SYMBOL + "1 costs more of it.")));
         // D29 (WN6): the other US dollar, the real 2015 one the nations' output is counted in, and the D$'s real effective rate against the partners'.
         double real = ui.game.dollarsPer2015Usd(), effective = ui.game.realEffectiveRate();
         if (Double.isFinite(real)) {
@@ -2691,7 +3186,7 @@ final class TradeScreen {
         Kept.scope("against fair", () -> {
             if (narrow) c.getChildren().add(gaugeLine("Against the fair level", FAIR_INFO, chip(farFrom(off, "the fair level"), Palette.TEXT_MUTED)));
             else c.getChildren().add(cardLine("Against the fair level", "", null, FAIR_INFO));
-            c.getChildren().add(bandTrack(gaugeAt(off), new double[] {1}, new String[] {Palette.TEXT_SPENT},
+            c.getChildren().add(bandTrack(gaugeAt(off), edges, new String[] {Palette.TEXT_SPENT, Palette.TEXT_SPENT, Palette.TEXT_SPENT, Palette.TEXT_SPENT, Palette.TEXT_SPENT},
                     List.of(new Tick(.5, Palette.TEXT_LABEL, 1, narrow ? "the fair level " + Money.write(fxRate(fx.getFairLevel())) : "fair level",
                             "the fair level " + perUsd(fx.getFairLevel()))),
                     0, 12, false));
@@ -2709,21 +3204,6 @@ final class TradeScreen {
         HBox row = Kept.row(Palette.GAP, what, infoButton(info, true), verdict);
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
-    }
-
-    /** The regime's line with its door to Policy at its right, in the panel (UX12); nothing under Lean. */
-    private void addRegimeRow(VBox card) {
-        String regime = regimeLine();
-        if (regime == null) return;
-        card.getChildren().add(Kept.scope("regime row", () -> {
-            Label l = muted(regime);
-            l.setMaxWidth(Double.MAX_VALUE);
-            HBox.setHgrow(l, Priority.ALWAYS);
-            HBox both = Kept.row(Palette.GAP, l, doorPill("Policy › The currency", Icons.POLICY, Palette.MONEY,
-                    () -> ui.policyScreen.open(PolicyScreen.MONEY, PolicyScreen.CURRENCY_PAGE)));
-            both.setAlignment(Pos.CENTER_LEFT);
-            return both;
-        }));
     }
 
     /** Where a deviation sits on the two gauges, 0 to 1 across: the centre at nothing, PARITY_SCALE either side at the ends. */
@@ -3498,6 +3978,9 @@ final class TradeScreen {
             + "what a reserve is for. The currency rising makes them fetch less; nothing was spent and nothing left the vault.";
 
     /* =====================================================================
+       UX22: The reserves is no page either: whoseCard, leaveCard, movedCard and the exchange are the vault page's (vaultPage()), and the
+       cover card (the cover and the floor's chip) is written above, with the floor.
+
        THE RESERVES (0.7.35; "What is yours", "Cover" and "Exchange" until then)
 
        What does the treasury hold, whose is it, and how long would it last?
@@ -3510,51 +3993,6 @@ final class TradeScreen {
        into the vault, or the vault into cash, with what it would do to the
        cover before the button is pressed.
        ===================================================================== */
-
-    void reservesPage(VBox page) {
-        if (ui.narrowNow()) {
-            reservesRows(page);
-            return;
-        }
-        // Kept (KP6): each card a scope of its own.
-        // The vault in eight (WN6, board 3): first, where it holds or can hold more than the dollar.
-        VBox eight = Kept.scope("eight", vault::eightCard);
-        if (eight != null) {
-            targets.put(EIGHT_CARD, eight);
-            page.getChildren().add(eight);
-        }
-        VBox cover = Kept.scope("cover", this::coverCard);
-        targets.put(COVER, cover);
-        page.getChildren().add(row(Kept.scope("whose", this::whoseCard), cover));
-        VBox leave = Kept.scope("leave", this::leaveCard);
-        targets.put(LEAVE, leave);
-        page.getChildren().add(row(leave, Kept.scope("moved", this::movedCard)));
-        VBox exchange = Kept.scope("exchange", this::exchangeCard);
-        targets.put(EXCHANGE_CARD, exchange);
-        page.getChildren().add(exchange);
-        page.getChildren().add(fold("reserves:claims", "the two claims on the vault, side by side", this::claimsGrid));
-    }
-
-    /** THE RESERVES in the panel (UX12): one column, the two claims side by side being the wide page's; every door's target is kept. */
-    private void reservesRows(VBox page) {
-        VBox cover = Kept.scope("cover", this::coverCard);
-        targets.put(COVER, cover);
-        page.getChildren().add(cover);
-        page.getChildren().add(Kept.scope("whose", this::whoseCard));
-        VBox eight = Kept.scope("eight", vault::eightCard);
-        if (eight != null) {
-            targets.put(EIGHT_CARD, eight);
-            page.getChildren().add(eight);
-        }
-        VBox leave = Kept.scope("leave", this::leaveCard);
-        targets.put(LEAVE, leave);
-        page.getChildren().add(leave);
-        page.getChildren().add(Kept.scope("moved", this::movedCard));
-        VBox exchange = Kept.scope("exchange", this::exchangeCard);
-        targets.put(EXCHANGE_CARD, exchange);
-        page.getChildren().add(exchange);
-        page.getChildren().add(Kept.scope("claims", () -> openWide("The two claims on the vault, side by side.", "reserves:claims")));
-    }
 
     /**
      * WHOSE IT IS: the claim bar - the dollar paper in the money blue's dark
@@ -3593,6 +4031,10 @@ final class TradeScreen {
         if (fx.getRepudiated() > 0) {
             c.getChildren().add(Kept.scope("row:repudiated", () -> cardLine("walked away from, since founding", d(fx.getRepudiated()), Palette.BAD)));
         }
+        // UX22: what the vault is in, in a line of its own (VaultTable has each money where it holds more than the dollar).
+        if (gross > 0) c.getChildren().add(Kept.scope("in", () -> muted(vault.applies()
+                ? "The vault is kept in more than the dollar: the table of the eight moneys has each."
+                : "The vault, " + d(gross) + ", is all US dollars: none of the other seven moneys, nor gold.")));
         double elsewhere = ui.game.getHeldAbroadPrivately();
         if (elsewhere > 0) {
             c.getChildren().add(Kept.scope("elsewhere", () -> doorPill(d(elsewhere) + " more is held abroad by the firms and households",
@@ -3632,42 +4074,6 @@ final class TradeScreen {
                         wholesale > 0 ? swatch(Palette.RAMP_REST, "bank wholesale") : null,
                         own > 0 ? swatch(Palette.MONEY, "the city's own") : null));
         return box;
-    }
-
-    /**
-     * HOW LONG IT WOULD LAST: the cover gauge on 0 to 12 months with ticks at
-     * THIN_COVER and COMFORTABLE_COVER, its reading at 28 px, the vault
-     * against a month of imports, and what THIN_COVER months would need
-     * (D12) when it is short.
-     */
-    VBox coverCard() {
-        ForeignAccounts fx = ui.game.getForeignAccounts();
-        VBox c = card(cardHead(Icons.SAFE, Palette.MONEY, "HOW LONG IT WOULD LAST", COVER_INFO, null));
-        if (!(fx.monthlyImports() > 0)) {
-            c.getChildren().add(Kept.scope("nothing bought", () -> line("Nothing is bought abroad yet, so there is nothing to cover.", null)));
-            return c;
-        }
-        double months = fx.importCover();
-        int level = ForeignAccounts.coverLevel(months);
-        c.getChildren().add(Kept.scope("reading", () -> figure(coverMonths(months), 28, coverTone(level))));
-        c.getChildren().add(Kept.scope("track", () -> bandTrack(Math.min(1, months / COVER_SCALE),
-                new double[] {ForeignAccounts.THIN_COVER / COVER_SCALE, ForeignAccounts.COMFORTABLE_COVER / COVER_SCALE, 1},
-                new String[] {Palette.BAD, Palette.WARN, Palette.GOOD},
-                List.of(new Tick(ForeignAccounts.THIN_COVER / COVER_SCALE, Palette.TEXT_LABEL, 1,
-                                String.format("%.0f", ForeignAccounts.THIN_COVER), null),
-                        new Tick(ForeignAccounts.COMFORTABLE_COVER / COVER_SCALE, Palette.TEXT_LABEL, 1,
-                                String.format("%.0f months", ForeignAccounts.COMFORTABLE_COVER), null)),
-                0, 12, false)));
-        c.getChildren().add(Kept.scope("against", () -> line(usd(fx.getReservesUsd()) + " against " + d(fx.monthlyImports())
-                + " a month of imports", null)));
-        double toThin = fx.toCover(ForeignAccounts.THIN_COVER);
-        if (toThin > 0) {
-            c.getChildren().add(Kept.scope("would need", () -> line(String.format("%.0f months would need %s more", ForeignAccounts.THIN_COVER, d(toThin))
-                    + " · " + String.format("%.0f months %s", ForeignAccounts.COMFORTABLE_COVER,
-                    d(fx.toCover(ForeignAccounts.COMFORTABLE_COVER))), null)));
-            c.getChildren().add(Kept.scope("buy", () -> doorPill("Buy reserves", Icons.EXCHANGE, Palette.MONEY, () -> openExchange(true))));
-        }
-        return c;
     }
 
     /** THE MONEY THAT CAN LEAVE (the spec's C2): what is parked here, what pulls it, and what it has done before. */

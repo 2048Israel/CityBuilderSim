@@ -1,6 +1,6 @@
-# WaterStaffCheck.java - 552 lines · 29 methods · 12 constants · harnesses
+# WaterStaffCheck.java - 563 lines · 29 methods · 13 constants · harnesses
 
-`ham/citybuildersim/WaterStaffCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/WaterStaffCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > A town short of water is sold its works for the staff it can get, and the builder's line says why nothing more is ordered: the
 > works on site and when they open, the posts nobody is there to fill, the fresh water spent, or no order due yet - each once, and
@@ -50,6 +50,7 @@
 | 70 | `WaterStaffCheck.WAITED` | `12` | The fewest months the town has to wait on its works for the finding to be caused. |
 | 73 | `WaterStaffCheck.WIRES_MONTHS` | `16` | The most months the wires' town is played for: past the months its plants' orders step the wires already on site. |
 | 76 | `WaterStaffCheck.SHARE_FILLED` | `.5` | The share of the posts below a college graduate's that the short town's people can fill. |
+| 450 | `WaterStaffCheck.MIXED_SITE_PASSES` | `6` | The most funded passes section 8's town plays before its broke one, to have ordered all it would (MED2: three on its path). |
 
 ## Fields (state)
 
@@ -61,7 +62,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 39 | 514 | **type** `public final class WaterStaffCheck` | A town short of water is sold its works for the staff it can get, and the builder's line says why nothing more is ordered: the works on site and when they open, the posts nobody is there to fill, the fresh water spent... |
+| 39 | 525 | **type** `public final class WaterStaffCheck` | A town short of water is sold its works for the staff it can get, and the builder's line says why nothing more is ordered: the works on site and when they open, the posts nobody is there to fill, the fresh water spent... |
 | 43 | 4 | `static void check(String words, boolean condition)` |  |
 | 48 | 3 | `static boolean near(double a, double b)` |  |
 | 79 | 19 | `static Game town(Path root, String name)` | WorksFinanceCheck's town on its founding wells alone: no treatment plant, MILLS Pulp Mills, its streets ahead of their load, DEPOTS depots; its builder on, its treasury full and no debt to be had. |
@@ -88,7 +89,7 @@
 | 377 | 21 | `static void cannotPay(Path root)` |  |
 | 399 | 30 | `static void notLabour(Path root)` |  |
 | 430 | 18 | `static void gridOnce()` |  |
-| 450 | 40 | `static void mixedSite(Path root)` | EssentialWorksCheck.highways()'s town: through traffic far past its highways, a Paved Road on site, the cash to buy the highway. |
-| 491 | 15 | `public static void main(String[] args) throws Exception` |  |
-| 508 | 43 | `static void reviewPendingWarrant(Path root)` | REV-SW3: a first works on site keeps the promised shortage through a shrinking observation. |
+| 453 | 48 | `static void mixedSite(Path root)` | EssentialWorksCheck.highways()'s town: through traffic far past its highways, a Paved Road on site, the cash to buy the highway. |
+| 502 | 15 | `public static void main(String[] args) throws Exception` |  |
+| 519 | 43 | `static void reviewPendingWarrant(Path root)` | REV-SW3: a first works on site keeps the promised shortage through a shrinking observation. |
 

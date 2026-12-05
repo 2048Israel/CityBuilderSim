@@ -1,6 +1,6 @@
-# ZoningViewCheck.java - 744 lines · 26 methods · 3 constants · harnesses
+# ZoningViewCheck.java - 820 lines · 29 methods · 3 constants · harnesses
 
-`ham/citybuildersim/ZoningViewCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ZoningViewCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > Policy › Zoning's figures (0.7.109, batch Z2): ZoningView, and the words
 > zoning puts on the screens it does not own - NEEDS YOU's GROUND row, the
@@ -60,121 +60,131 @@
 >      comes off; the map's legend and the screen give a zone the same
 >      colour; and no sector's colour is within ZONE_GROUND_APART of the
 >      ground the screen draws its zones against.
-> 
-> Every fixture causes its condition.
+>  11. ZONING MOVED IN (UX21 S7a): the build screen's zoned door opens the Land
+>      office's Zoning tab at the zone's page - the ground for more than one zone -
+> ... (3 more lines in the source)
 
-**Uses:** [ZoningView](ZoningView.md) (126), [Sectors](Sectors.md) (107), [Zoning](Zoning.md) (35), [LandManager](LandManager.md) (33), [BuildCard](BuildCard.md) (22), [Game](Game.md) (19), [LandMap](LandMap.md) (14), [CityNeeds](CityNeeds.md) (9), [DecisionLog](DecisionLog.md) (7), [UserInterface](UserInterface.md) (6), [LongPlaytest](LongPlaytest.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [PolicyPreview](PolicyPreview.md) (4), [GameFiles](GameFiles.md) (1), [Founding](Founding.md) (1), [PriceLevel](PriceLevel.md) (1), [TempDirs](TempDirs.md) (1), [EconomyManager](EconomyManager.md) (1), [TaxPolicy](TaxPolicy.md) (1), [BuildingManager](BuildingManager.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [Resource](Resource.md) (1), [BusinessInvestment](BusinessInvestment.md) (1)
+**Uses:** [ZoningView](ZoningView.md) (126), [Sectors](Sectors.md) (114), [Zoning](Zoning.md) (37), [LandManager](LandManager.md) (33), [BuildCard](BuildCard.md) (22), [Game](Game.md) (20), [LandMap](LandMap.md) (14), [CityNeeds](CityNeeds.md) (9), [UserInterface](UserInterface.md) (8), [DecisionLog](DecisionLog.md) (7), [LongPlaytest](LongPlaytest.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [PolicyPreview](PolicyPreview.md) (4), [GameFiles](GameFiles.md) (1), [Founding](Founding.md) (1), [PriceLevel](PriceLevel.md) (1), [TempDirs](TempDirs.md) (1), [EconomyManager](EconomyManager.md) (1), [TaxPolicy](TaxPolicy.md) (1), [BuildingManager](BuildingManager.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [Resource](Resource.md) (1), [BusinessInvestment](BusinessInvestment.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 154 | 1. NOTHING SET |
-| 191 | 2. THE HUB'S FIGURES |
-| 219 | 3. THE GROUND BAR |
-| 273 | 4. THE ROWS |
-| 318 | 5. A SECTOR'S PAGE |
-| 383 | 6. THE FOREST LAW |
-| 415 | 7. THE DECISION KIND |
-| 442 | 8. THE WORDS ELSEWHERE |
-| 496 | 9. WHAT IS BITING |
-| 628 | 10. ONE PALETTE FOR ZONES |
+| 158 | 1. NOTHING SET |
+| 195 | 2. THE HUB'S FIGURES |
+| 223 | 3. THE GROUND BAR |
+| 277 | 4. THE ROWS |
+| 322 | 5. A SECTOR'S PAGE |
+| 387 | 6. THE FOREST LAW |
+| 419 | 7. THE DECISION KIND |
+| 446 | 8. THE WORDS ELSEWHERE |
+| 500 | 9. WHAT IS BITING |
+| 632 | 10. ONE PALETTE FOR ZONES |
+| 749 | 11. ZONING IN THE LAND OFFICE |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 83 | `ZoningViewCheck.CENT` | `1e-5` | Money is in thousands, so this is a cent. |
-| 99 | `ZoningViewCheck.ORDERS` | `{ { "House", "580" }, { "Convenience Store", "12" }, { "Diner", "2" }, { "Con...` | ZoningCheck's orders: a small city with homes, shops, diners and works. |
-| 105 | `ZoningViewCheck.CITY_KM2` | `80` | The ground the city is drawn to round the default world's founding site: ZoningCheck's land office's 80 km², forest and bare ground both. |
+| 86 | `ZoningViewCheck.CENT` | `1e-5` | Money is in thousands, so this is a cent. |
+| 102 | `ZoningViewCheck.ORDERS` | `{ { "House", "580" }, { "Convenience Store", "12" }, { "Diner", "2" }, { "Con...` | ZoningCheck's orders: a small city with homes, shops, diners and works. |
+| 108 | `ZoningViewCheck.CITY_KM2` | `80` | The ground the city is drawn to round the default world's founding site: ZoningCheck's land office's 80 km², forest and bare ground both. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 73 | `static int fails` |  |
-| 74 | `static PrintStream out` |  |
-| 75 | `static PrintStream quiet` |  |
+| 76 | `static int fails` |  |
+| 77 | `static PrintStream out` |  |
+| 78 | `static PrintStream quiet` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 71 | 674 | **type** `public class ZoningViewCheck` | Policy › Zoning's figures (0.7.109, batch Z2): ZoningView, and the words zoning puts on the screens it does not own - NEEDS YOU's GROUND row, the build card's land gate, an order's quote - held to the model's own reads. |
-| 77 | 4 | `static void assertTrue(String label, boolean ok)` |  |
-| 85 | 1 | `static boolean near(double a, double b)` |  |
-| 88 | 1 | `static boolean same(double a, double b)` | ...and two ground figures the same to a part in a billion of the larger, or of the dry ground they are cut from: one rounding, not a square foot. |
-| 90 | 1 | `static boolean same(double a, double b, double whole)` |  |
-| 92 | 5 | `static void quietly(Runnable r)` |  |
-| 108 | 18 | `static Game city(Path root, String name, int months)` | A played city, ZoningCheck's: the orders put up finished out of a Wealthy treasury, its ground drawn to CITY_KM2, then `months` played. |
-| 127 | 26 | `public static void main(String[] args) throws Exception` |  |
+| 74 | 747 | **type** `public class ZoningViewCheck` | Policy › Zoning's figures (0.7.109, batch Z2): ZoningView, and the words zoning puts on the screens it does not own - NEEDS YOU's GROUND row, the build card's land gate, an order's quote - held to the model's own reads. |
+| 80 | 4 | `static void assertTrue(String label, boolean ok)` |  |
+| 88 | 1 | `static boolean near(double a, double b)` |  |
+| 91 | 1 | `static boolean same(double a, double b)` | ...and two ground figures the same to a part in a billion of the larger, or of the dry ground they are cut from: one rounding, not a square foot. |
+| 93 | 1 | `static boolean same(double a, double b, double whole)` |  |
+| 95 | 5 | `static void quietly(Runnable r)` |  |
+| 111 | 18 | `static Game city(Path root, String name, int months)` | A played city, ZoningCheck's: the orders put up finished out of a Wealthy treasury, its ground drawn to CITY_KM2, then `months` played. |
+| 130 | 27 | `public static void main(String[] args) throws Exception` |  |
 
-### 1. NOTHING SET (lines 154-190)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 156 | 20 | `static void nothingSet(Game g)` |  |
-| 178 | 12 | `static void zoned(Game g)` | Two zones - Mining's a share at 40% of the going price, Restaurants' in km² for nothing, a Diner built in it - and a law. |
-
-### 2. THE HUB'S FIGURES (lines 191-218)
+### 1. NOTHING SET (lines 158-194)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 193 | 25 | `static void theHubsFigures(Game g)` |  |
+| 160 | 20 | `static void nothingSet(Game g)` |  |
+| 182 | 12 | `static void zoned(Game g)` | Two zones - Mining's a share at 40% of the going price, Restaurants' in km² for nothing, a Diner built in it - and a law. |
 
-### 3. THE GROUND BAR (lines 219-272)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 221 | 51 | `static void theGroundBar(Game g)` |  |
-
-### 4. THE ROWS (lines 273-317)
+### 2. THE HUB'S FIGURES (lines 195-222)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 275 | 42 | `static void theRows(Game g)` |  |
+| 197 | 25 | `static void theHubsFigures(Game g)` |  |
 
-### 5. A SECTOR'S PAGE (lines 318-382)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 320 | 6 | `static boolean samePage(ZoningView.Page a, ZoningView.Page b)` |  |
-| 327 | 55 | `static void aSectorsPage(Game g)` |  |
-
-### 6. THE FOREST LAW (lines 383-414)
+### 3. THE GROUND BAR (lines 223-276)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 385 | 29 | `static void theForestLaw(Game g)` |  |
+| 225 | 51 | `static void theGroundBar(Game g)` |  |
 
-### 7. THE DECISION KIND (lines 415-441)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 418 | 6 | `static boolean records(Game g, String kind, Runnable hand)` | The hand, then exactly one new entry of this kind. |
-| 425 | 16 | `static void theDecisionKind(Game g)` |  |
-
-### 8. THE WORDS ELSEWHERE (lines 442-495)
+### 4. THE ROWS (lines 277-321)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 444 | 51 | `static void theWordsElsewhere(Game g)` |  |
+| 279 | 42 | `static void theRows(Game g)` |  |
 
-### 9. WHAT IS BITING (lines 496-627)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 503 | 24 | `static List<String[]> hubFlags(Game g)` | The Policy hub's WHAT IS BITING flags as the hub lists them - area, heading, body, page, door - from its own policyFlags() on an interface bound to the city (no window: BuildMenuCheck's binding), by reflection, becaus... |
-| 529 | 5 | `static List<String[]> zoningFlags(Game g)` | ...the ones in Zoning's area. |
-| 535 | 92 | `static void whatIsBiting(Game g)` |  |
-
-### 10. ONE PALETTE FOR ZONES (lines 628-744)
+### 5. A SECTOR'S PAGE (lines 322-386)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 631 | 13 | `static Object zoningScreen(Game g)` | Policy > Zoning's screen on the interface bound to the city (no window), by reflection, as hubFlags reads the hub's. |
-| 646 | 9 | `static String screenColour(Object zoningScreen, String sector)` | The colour the screen paints a sector's zone in ("#rrggbb"): the screen's own zoneColour. |
-| 657 | 9 | `static String screenConstant(Object zoningScreen, String name)` | One of the screen's static colour constants ("#rrggbb"): the ground it draws its zones against. |
-| 668 | 1 | `static int argb(String hex)` | "#rrggbb" as the opaque ARGB int the map keeps its colours in. |
-| 670 | 74 | `static void onePalette(Game g)` |  |
+| 324 | 6 | `static boolean samePage(ZoningView.Page a, ZoningView.Page b)` |  |
+| 331 | 55 | `static void aSectorsPage(Game g)` |  |
+
+### 6. THE FOREST LAW (lines 387-418)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 389 | 29 | `static void theForestLaw(Game g)` |  |
+
+### 7. THE DECISION KIND (lines 419-445)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 422 | 6 | `static boolean records(Game g, String kind, Runnable hand)` | The hand, then exactly one new entry of this kind. |
+| 429 | 16 | `static void theDecisionKind(Game g)` |  |
+
+### 8. THE WORDS ELSEWHERE (lines 446-499)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 448 | 51 | `static void theWordsElsewhere(Game g)` |  |
+
+### 9. WHAT IS BITING (lines 500-631)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 507 | 24 | `static List<String[]> hubFlags(Game g)` | The Policy hub's WHAT IS BITING flags as the hub lists them - area, heading, body, page, door - from its own policyFlags() on an interface bound to the city (no window: BuildMenuCheck's binding), by reflection, becaus... |
+| 533 | 5 | `static List<String[]> zoningFlags(Game g)` | ...the ones in Zoning's area. |
+| 539 | 92 | `static void whatIsBiting(Game g)` |  |
+
+### 10. ONE PALETTE FOR ZONES (lines 632-748)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 635 | 13 | `static Object zoningScreen(Game g)` | Policy > Zoning's screen on the interface bound to the city (no window), by reflection, as hubFlags reads the hub's. |
+| 650 | 9 | `static String screenColour(Object zoningScreen, String sector)` | The colour the screen paints a sector's zone in ("#rrggbb"): the screen's own zoneColour. |
+| 661 | 9 | `static String screenConstant(Object zoningScreen, String name)` | One of the screen's static colour constants ("#rrggbb"): the ground it draws its zones against. |
+| 672 | 1 | `static int argb(String hex)` | "#rrggbb" as the opaque ARGB int the map keeps its colours in. |
+| 674 | 74 | `static void onePalette(Game g)` |  |
+
+### 11. ZONING IN THE LAND OFFICE (lines 749-820)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 752 | 9 | `static Object screenField(Object owner, String name)` | A field of a screen, by reflection (the interface's screens are its own). |
+| 763 | 11 | `static Object screenCall(Object owner, String name, String...args)` | A method of a screen taking Strings, by reflection. |
+| 775 | 45 | `static void inTheLandOffice(Game g)` |  |
 

@@ -1,6 +1,6 @@
 # BorrowScreen.java - 1,509 lines · 113 methods · 9 constants · interface
 
-`ham/citybuildersim/ui/BorrowScreen.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/BorrowScreen.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The borrow screen (UX15): an amount, a term, a kind and one button, with the quote and what it does to the city beside them.
 > 
@@ -18,7 +18,7 @@
 
 **Uses:** [Palette](Palette.md) (210), [Kept](Kept.md) (184), [Borrowing](Borrowing.md) (122), [FinancesScreen](FinancesScreen.md) (89), [Money](Money.md) (21), [Icons](Icons.md) (15), [BuildScreen](BuildScreen.md) (12), [DebtQuote](DebtQuote.md) (10), [Auction](Auction.md) (9), [UserInterface](UserInterface.md) (6), [Currency](Currency.md) (5), [DebtManager](DebtManager.md) (5), [CityCalendar](CityCalendar.md) (5), [ForeignAccounts](ForeignAccounts.md) (5), [Game](Game.md) (3), [CallTree](CallTree.md) (3), [MagnitudeSteps](MagnitudeSteps.md) (2), [Pieces](Pieces.md) (1), [Debt](Debt.md) (1), [Ladder](Ladder.md) (1), [Formats](Formats.md) (1)
 
-**Used by (4):** [BorrowBench](BorrowBench.md), [BorrowTicket](BorrowTicket.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md)
+**Used by (6):** [BorrowBench](BorrowBench.md), [BorrowTicket](BorrowTicket.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [PageDock](PageDock.md), [PanelPieces](PanelPieces.md)
 
 ## Sections
 

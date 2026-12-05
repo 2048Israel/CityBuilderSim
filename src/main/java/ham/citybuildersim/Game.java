@@ -391,6 +391,8 @@ public class Game {
         alerts = new Alerts();
         // ...and automatic building, off at its defaults (0.7.73).
         autoBuilder = new AutoBuilder();
+        // ...and the floor under the vault, off (UX22).
+        vaultFloor = new VaultFloor();
         sectorBooks = new SectorBooks();
         /*
          * ...AND THE HEALTH SERVICE AND THE SICK RATE (2026-09-19). Neither was
@@ -581,10 +583,16 @@ public class Game {
         labourMarket = new LabourMarket();
         education = new Education();
         education.setStudyFinance(economyManager.getTaxPolicy(), debtManager::getPolicyRate, cohorts);
+        // ...and who goes to school by year (EDU3): a city founded the 1900 way sends the year's share of each basic stage's age, as its young
+        // learn the year's trade (ArrivalMix.tradeShareAt(), the apprentices); every other city sends every child, to the bit what it did.
+        education.setAttendance(type -> foundedUnfitted() ? SchoolAttendance.at(type, getMonth()) : 1);
         skipReport = new TimeSkipReport();
         households = new HouseholdAccounts();
         bank.reset();
         economyManager.getBusinessDebtManager().setRules(bank.rules());
+        // ...and its borrowers (LE1): the ledger reads each industry's exposure across the bank's instruments, and the lenders ask it first.
+        bank.largeExposures().setExposure(this::bankExposureOf);
+        economyManager.getBusinessDebtManager().setLargeExposures(bank.largeExposures());
         // The D$'s market swing is a path of the city's own: one world seed, one path
         // (XR1; the nations study's D9). A load puts the save's seed back over this.
         foreign.setMarketSeed(marketSeedFor(founding.getWorldSeed()));
@@ -5045,6 +5053,9 @@ public class Game {
         return home + abroad;
     }
 
+    /** capitaliseBank() for a harness (KeptCheck's panel paper, UX22, REV-UX22 3): the bank's new shares offered as the model offers them, the households first and the world for the rest. */
+    double capitaliseBankForTest(double wanted) { return capitaliseBank(wanted); }
+
     /**
      * What the bank's profit is taxed at: a Commercial Bank is a commercial
      * building, so retail's rate. One place, because the tax charged at the
@@ -5465,6 +5476,17 @@ public class Game {
         }
         bank.setBondBook(cost, weighted, face);
         bank.setConcentration(bankExposures());
+    }
+
+    /**
+     * What the bank is owed by an industry's firms across its instruments (LE1;
+     * the concentration below reads the same two parts): its uninsured loans -
+     * term, interim and any uninsured mortgage - and the industry's bonds it
+     * holds, at cost. An insured mortgage is the treasury's guarantee, an
+     * exposure to the sovereign (Basel LEX30.14), and not the industry's.
+     */
+    double bankExposureOf(String sector) {
+        return Math.max(0, economyManager.getBusinessDebtManager().getUninsuredPrincipal(sector)) + bondMarket.bankCost(sector);
     }
 
     /** Every sector's exposure as the bank's concentration reads it. */
@@ -5963,6 +5985,19 @@ public class Game {
         }
     }
 
+    /** The fund's withdrawal rule (UX22): the share of its worth (the dial above) or what it earns. */
+    public TreasuryFund.WithdrawalRule getFundWithdrawalRule() { return fund.getWithdrawalRule(); }
+    /** ...set by the player (Finances > The city's fund, its docked rules), and recorded. */
+    public void setFundWithdrawalRule(TreasuryFund.WithdrawalRule rule) {
+        TreasuryFund.WithdrawalRule was = fund.getWithdrawalRule();
+        fund.setWithdrawalRule(rule);
+        if (was != fund.getWithdrawalRule()) {
+            decisions.record(DecisionLog.FUND, fund.paysWhatItEarns()
+                    ? "Fund pays the treasury what it earns: its dividends and coupons"
+                    : "Fund pays the treasury a share of its worth, " + DecisionLog.pct2(fund.getWithdrawal()) + " a month");
+        }
+    }
+
     /** The treasury's setting for a failed bank. */
     public TreasuryFund.RescueMode getRescueMode()          { return fund.getRescueMode(); }
     public void setRescueMode(TreasuryFund.RescueMode mode) {
@@ -6322,16 +6357,29 @@ public class Game {
      * one-argument purchase does. The logs name the money.
      */
     public double buyForeignCurrency(double amount, String code) {
-        double spend = Math.max(0, Math.min(amount, cash));
+        double spend = payForReserves(amount, code);
         if (spend <= 0) return 0;
-        treasuryPays(TreasuryLine.RESERVE_PURCHASES, spend);
-        treasuryJournal.record("Bought reserves", -spend);
-        foreign.buyReserves(spend, code);
         int k = ForeignAccounts.moneyIndex(code);
         String what = k < 0 ? null : ForeignAccounts.MONEY_PLURAL[k];
         decisions.record(DecisionLog.CURRENCY, what != null ? "Bought " + what + " for " + decisions.amount(spend)
                 : "Bought reserves for " + decisions.amount(spend) + foreign.getReserveMix().inWords);
         GameLog.note(String.format("The city bought %s of %s.", cityK("%,.0fk", spend), what != null ? what : "foreign currency"));
+        return spend;
+    }
+
+    /**
+     * The purchase itself, without the player's logs: the treasury pays what it can (its reserve purchases), the journal
+     * records it, and the vault takes it by the mix or into the named money. The exchange's Buy writes its decision on top
+     * (buyForeignCurrency()); the floor under the vault's standing order does not (buyToTheFloor(), REV-UX22 5).
+     *
+     * @return what was bought, which is nothing the treasury cannot pay for
+     */
+    private double payForReserves(double amount, String code) {
+        double spend = Math.max(0, Math.min(amount, cash));
+        if (spend <= 0) return 0;
+        treasuryPays(TreasuryLine.RESERVE_PURCHASES, spend);
+        treasuryJournal.record("Bought reserves", -spend);
+        foreign.buyReserves(spend, code);
         return spend;
     }
 
@@ -7519,7 +7567,8 @@ public class Game {
         boolean[] door = { false, false };   // the lender said no; the build borrowed
         Investor asking = lenderWatched(payer, door);
         boolean capitalBefore = credit.wasRefusedForCapital(decision.sector),
-                projectCapitalBefore = credit.wasProjectRefusedForCapital(decision.sector);
+                projectCapitalBefore = credit.wasProjectRefusedForCapital(decision.sector),
+                limitBefore = credit.wasProjectRefusedForLimit(decision.sector);
         long tried = quantity;
         // ...each count asked every gate once more just before it is bought, so no trim can skip one (passesItsGates()).
         boolean unchecked = !passesItsGates(decision, cash, perUnitProfit, quantity);
@@ -7544,6 +7593,7 @@ public class Game {
         }
         if (built && quantity < tried) {
             credit.takeBackCapitalRefusal(decision.sector, capitalBefore, true, projectCapitalBefore);
+            credit.takeBackLimitRefusal(decision.sector, limitBefore);
             trimmed = projectDoorTrimmed(doorNo, decision.quantity, door[1]);
         }
         if (built) {
@@ -7599,6 +7649,11 @@ public class Game {
                     : String.format("Holding: the bank is rebuilding its capital and lets a borrower's"
                             + " debt grow %.2f%% this month - %s would need more credit than that",
                             credit.getCapitalGrowth() * 100, decision.template.getName()));
+        } else if (BusinessDebtManager.MORTGAGE_LARGE_EXPOSURE.equals(no)) {
+            // THE LARGE-EXPOSURE LIMIT SAID NO (REV-LE1): even one building's loan is more than the industry's firms
+            // have room for under it. Not the land's, so not filed as land (it fell to the land's line before).
+            lastInvestment.put(slot, String.format("Holding: the bank is at its large-exposure limit for the industry's"
+                    + " largest firms - %s would need more credit than they have room for", decision.template.getName()));
         } else {
             // The plan cleared every test and the build still did not happen,
             // which now has exactly one cause: the land went between planning
@@ -8459,19 +8514,24 @@ public class Game {
         if (credit.isBorrowingBlocked(sector)) return BusinessDebtManager.MORTGAGE_BANNED;
         if (credit.wasRefusedAtDefaultPoint(sector)) return BusinessDebtManager.MORTGAGE_PAST_DEFAULT_POINT;
         if (credit.wasProjectRefusedForCapital(sector)) return BusinessDebtManager.MORTGAGE_CAPITAL;
+        if (credit.wasProjectRefusedForLimit(sector)) return BusinessDebtManager.MORTGAGE_LARGE_EXPOSURE;
         return BusinessDebtManager.MORTGAGE_PAST_DEFAULT_POINT;   // the line the loan would cross
     }
 
-    /** Whether the lender's no lets half the order be asked again (REV-FB15): a ban, as a banned sector builds what its till buys, and the bank's capital rule; never the default point or a shut bank. */
+    /** Whether the lender's no lets half the order be asked again (REV-FB15): a ban, as a banned sector builds what its till buys, the bank's capital rule, and the large-exposure limit, which a smaller loan the firms have room for passes (REV-LE1); never the default point or a shut bank. */
     private static boolean halfMayPass(String refusal) {
-        return BusinessDebtManager.MORTGAGE_BANNED.equals(refusal) || BusinessDebtManager.MORTGAGE_CAPITAL.equals(refusal);
+        return BusinessDebtManager.MORTGAGE_BANNED.equals(refusal) || BusinessDebtManager.MORTGAGE_CAPITAL.equals(refusal)
+                || BusinessDebtManager.MORTGAGE_LARGE_EXPOSURE.equals(refusal);
     }
 
-    /** The advisor's words for a project's order the door cut down (HN1-B): for the bank's capital, on a smaller loan or bought outright, or for a ban, bought outright. */
+    /** The advisor's words for a project's order the door cut down (HN1-B): for the bank's capital or its large-exposure limit (REV-LE1), on a smaller loan or bought outright, or for a ban, bought outright. */
     private static String projectDoorTrimmed(String refusal, long asked, boolean borrowed) {
-        if (borrowed) return String.format(" (trimmed from %,d - the bank is short of capital for more)", asked);
+        boolean limit = BusinessDebtManager.MORTGAGE_LARGE_EXPOSURE.equals(refusal);
+        if (borrowed) return String.format(" (trimmed from %,d - %s)", asked,
+                limit ? "the bank is at its large-exposure limit for more" : "the bank is short of capital for more");
         return String.format(" (trimmed from %,d - %s, so what its own funds buy outright)", asked,
-                BusinessDebtManager.MORTGAGE_BANNED.equals(refusal) ? "it may not borrow" : "the bank is short of capital for a loan");
+                BusinessDebtManager.MORTGAGE_BANNED.equals(refusal) ? "it may not borrow"
+                        : limit ? "the bank is at its large-exposure limit for a loan" : "the bank is short of capital for a loan");
     }
 
     /**
@@ -14848,6 +14908,8 @@ public class Game {
         // ...and the dollars the vault took at the strong edge of a band or a
         // peg at the last reprice are paid for here, by their payer (XR2).
         settleTheEdge();
+        // ...and the floor under the vault (UX22), a standing order off by default: after the edge's dollars, so it buys only what they left short.
+        buyToTheFloor();
         // ...and the D$ the gold the mint paid out at the last reprice took back are retired, M0 down with the gold (FB14).
         centralBank.settleGoldRedeemed();
 
@@ -16826,6 +16888,21 @@ public class Game {
         double[] careFactors = mortalityFactors;
         mortalityFactors = Unemployment.blendMortality(mortalityFactors,
                 Healthcare.mortalityFactors(0, 0, 0), inBand, unhousedByBand, orphansByBand);
+        /*
+         * ...AND TODAY'S CAUSES' HISTORY (MED2). Heart disease, stroke, cancer,
+         * diabetes and kidney failure are shares of the base, each moved by its
+         * history factor (CausesOfDeath.baseFactor(): exactly 1 from 2024 on and
+         * for babies and children). One factor on the blended array is the same
+         * as one on each of the three Healthcare.mortalityFactors() calls here:
+         * blendMortality() and attributeDeaths() are of degree one in the care
+         * and the no-care factors together, so the orphans' and the unhoused's
+         * shares of the dead below are unchanged. Held off with the causes.
+         */
+        for (AgeBand b : AgeBand.values()) {
+            if (causesOfDeath.isHeldOff()) break;
+            double today = CausesOfDeath.baseFactor(b, month, medicalRows);
+            if (today != 1) mortalityFactors[b.ordinal()] *= today;
+        }
 
         /*
          * ...AND THE PEOPLE WHO STAYED SICK (2026-09-11). Whoever has been sick
@@ -16879,7 +16956,9 @@ public class Game {
         }
         cohorts.advanceMonth(mortalityFactors, illness, violence, causeTotals,
                 Healthcare.birthFactor(childcareCoverage));
-        causesOfDeath.book(month, causeRates, cohorts.getCauseDeaths());
+        // MED2: the base's dead named too, by the shares the factor was struck at.
+        causesOfDeath.book(month, causeRates, cohorts.getCauseDeaths(),
+                CausesOfDeath.baseDeaths(cohorts), mortalityFactors, medicalRows);
         sickness.setLastDeaths(cohorts.getIllnessDeaths());
         // Who among them were orphans, and who had no home - for the running
         // totals on the graphs. See Unemployment.attributeDeaths(). The killed
@@ -17371,9 +17450,10 @@ public class Game {
      * head. A cell outside the families is its adult, and the children who
      * came with an out-of-work parent or a student are apportioned across
      * the three child bands the way the family model counted them; an
-     * orphan household is one child of its band, and pays nothing.
+     * orphan household is one child of its band, and pays nothing. Package-private (MED2): HealthCheck weighs who
+     * was turned away by the same heads.
      */
-    private double careHeads(Household c, CareType care) {
+    double careHeads(Household c, CareType care) {
         if (c.shape() != null) {
             double places = 0;
             for (AgeBand band : AgeBand.values()) {
@@ -17812,6 +17892,52 @@ public class Game {
      */
     private TreasuryFund fund = new TreasuryFund();
     public TreasuryFund getFund() { return fund; }
+
+    /* ===== THE FLOOR UNDER THE VAULT (UX22, docs/queue/UX22.md; mockup 15) =====
+       A standing order to keep N months of imports in reserves (VaultFloor): each month, beside step 57, after
+       settleTheEdge(), the treasury buys what the vault lacks of the floor, held to a share of its cash, through
+       payForReserves() - the money path of the exchange's Buy, on TreasuryLine.RESERVE_PURCHASES, the journal and the audit's
+       "- treasury BoughtReserves", without Buy's decision line (REV-UX22 5). Off by default and in an older save, when the
+       step does nothing. */
+
+    private VaultFloor vaultFloor = new VaultFloor();
+    /** The floor's order and its figures. */
+    public VaultFloor getVaultFloor() { return vaultFloor; }
+
+    /** What the floor's order would buy this month on today's figures (the dock's "this month it would buy"): VaultFloor.buy() on the order, the trailing imports, the vault at today's rate and the treasury's cash - the step's own rule. */
+    public double vaultFloorWouldBuy() {
+        return VaultFloor.buy(vaultFloor.getMonths(), vaultFloor.getShare(), foreign.monthlyImports(), foreign.getReserves(), cash);
+    }
+
+    /** ...set by the player (Trade > The vault and the $, the floor's dock): months off, 3 or 6, a share of the cash a month; recorded. */
+    public void setVaultFloor(int months, double share) {
+        int was = vaultFloor.getMonths();
+        double wasShare = vaultFloor.getShare();
+        vaultFloor.set(months, share);
+        if (was != vaultFloor.getMonths() || (vaultFloor.isOn() && wasShare != vaultFloor.getShare())) {
+            decisions.record(DecisionLog.CURRENCY, vaultFloor.isOn()
+                    ? "A floor under the vault: " + vaultFloor.getMonths() + " months of imports, at most "
+                            + DecisionLog.pct2(vaultFloor.getShare()) + " of the cash a month"
+                    : "The floor under the vault taken off");
+        }
+    }
+
+    /**
+     * The step: what the floor lacks, bought through the exchange's own purchase (payForReserves(), the money path of Buy);
+     * nothing with the order off. Package-private for VaultMoneysCheck, which strikes it on a known city between months.
+     * WHY (REV-UX22 5): through buyForeignCurrency() each month's buy wrote "Bought reserves for..." into the player's decision
+     * log, which a standing order should not fill: the order is the decision, recorded once when it is set (setVaultFloor()),
+     * and its month's purchase is one line of the game's log.
+     */
+    void buyToTheFloor() {
+        vaultFloor.startMonth();
+        if (!vaultFloor.isOn()) return;
+        double want = vaultFloorWouldBuy();
+        if (want <= 0) return;
+        double bought = payForReserves(want, null);
+        vaultFloor.noteBought(bought);
+        if (bought > 0) GameLog.note(String.format("The floor under the vault bought %s of foreign currency.", cityK("%,.0fk", bought)));
+    }
 
     /** The readings the bond market is attached to, for a harness (CurveCheck, CD1). */
     BondMarket.Readings bondReadings() { return bondReadings; }
@@ -18897,6 +19023,7 @@ public class Game {
         dataSave.setBankCash(bank.getCash());
         dataSave.setBankFunding(bank.fundingToSave());
         dataSave.setBankRules(bank.rules().toSave());
+        dataSave.setLargeExposures(bank.largeExposures().toSave());
         dataSave.setCreditRules(bank.credit().toSave());
         // ...and its desk's inventory as it carries it, at the last step's mark (FL1): the quote can have moved since.
         dataSave.setBankSecurities(bank.getSecurities());
@@ -18944,6 +19071,7 @@ public class Game {
         dataSave.setTreasuryArrears(arrears.keySet().toArray(new String[0]),
                 arrears.values().stream().mapToDouble(Double::doubleValue).toArray());
         dataSave.setForeignStanding(debtManager.foreignStandingToSave());
+        dataSave.setVaultFloor(vaultFloor.toSaveArray());
         dataSave.setCapitalFlows(hotMoney.toSaveArray());
         dataSave.setCapitalFlowsStopReason(hotMoney.getStopReason());   // ...and the stop's words, which the array cannot hold (FW6)
         dataSave.setOutwardInvestment(outward.toSaveArray());
@@ -21544,7 +21672,9 @@ public class Game {
         String key = arrearsKey(TreasuryLine.STUDENT_GRANTS, null);
         double owed = arrears.getOrDefault(key, 0.0);
         double backPay = 0;
-        if (owed > 0) {
+        // TG2 (EDU3, 2026-12-02): the back pay waits for a student the census counts, as the bill does since TG1 (TaxPolicy.grantBill()):
+        // paid to the students' row with nobody in it, HouseholdBalance booked it as UnsettledIncome. The arrears stay owed meanwhile.
+        if (owed > 0 && families.getSeekers(FamilyModel.Seeker.STUDENT) > 0) {
             backPay = treasuryPays(TreasuryLine.STUDENT_GRANTS, Math.min(owed, Math.max(0, cash)));
             if (owed - backPay <= 1e-9) arrears.remove(key);
             else arrears.put(key, owed - backPay);
@@ -21668,6 +21798,21 @@ public class Game {
         priceTheDebtMarket();
         debtManager.updateInterest();
         return BookDesk.of(debtManager);
+    }
+
+    /**
+     * The city's balance sheet (UX22, Finances' hub): the treasury and the fund against the book as carried, on the desk as bookDesk() strikes it.
+     * The market is struck before the fund is read, since the fund holds the city's paper at the strike: read the other way round, the first
+     * reading of a month said the fund at last month's strike and every reading after at this month's (KeptCheck 59 and 60 found it).
+     */
+    public CityBalance cityBalance() {
+        BookDesk desk = bookDesk();
+        return CityBalance.of(cash, fundValue(), desk);
+    }
+
+    /** What the cash pays of closing one line now at the holders' asks (UX22, the book's ticket): BookDesk.cashCovers() on the whole offerable face, quoted at rest. */
+    public double bookCashCovers(Debt debt) {
+        return BookDesk.cashCovers(cash, quoteBuybackAtRest(debt, buybackOfferable(debt), Double.NaN));
     }
 
     /** ...and one line of it, for a line's page (CD6): the market struck once, as bookDesk() strikes it, and the line read (BookDesk.line()). */
@@ -22922,6 +23067,7 @@ public class Game {
             bank.setProfitLastMonth(loaded.getBankProfitLastMonth());
             bank.setDepositRate(loaded.getBankDepositRate());
             bank.rules().restore(loaded.getBankRules());
+            bank.largeExposures().restore(loaded.getLargeExposures());
             // HO4: a save from before the lending rules has none, and reads every rule at its default (CreditRules.restore()).
             bank.credit().restore(loaded.getCreditRules());
             bank.restoreFunding(loaded.getBankFunding());
@@ -23022,6 +23168,7 @@ public class Game {
             debtManager.setExchangeRate(foreign.getRate());
             debtManager.setTrade(foreign.monthlyExports(), foreign.importCover());
             debtManager.restoreForeignStanding(loaded.getForeignStanding());
+            vaultFloor.restore(loaded.getVaultFloor());   // UX22: an older save has none, the order off
             priceIndex.restore(loaded.getPriceIndex());
             world.restore(loaded.getWorldEconomy());
             /*
@@ -24481,6 +24628,17 @@ public class Game {
     }
 
     /**
+     * The reform's preview (UX22, the dials' reform row): what a figure in the city's money would read after reformCurrency(factor),
+     * struck as the reform strikes it (times 1 / factor), so the dials do not divide; the figure itself for a factor that is not a
+     * positive number. A ratio, a rate or a foreign price is not this figure's: the reform leaves them.
+     */
+    public static double afterReform(double figure, double factor) {
+        if (!Double.isFinite(factor) || !(factor > 0)) return figure;
+        double scale = 1.0 / factor;
+        return figure * scale;
+    }
+
+    /**
      * Lops zeros off the currency: one new dollar for `factor` old ones.
      *
      * A CHANGE OF UNITS AND NOTHING ELSE. Every nominal quantity in the city -
@@ -24594,6 +24752,8 @@ public class Game {
         bondMarket.redenominate(scale);
         // ...and the city's fund (0.7.14): its cash, its record and its orders.
         fund.redenominate(scale);
+        // ...and what the floor under the vault bought, this month and since the city began (UX22, REV-UX22 1).
+        vaultFloor.redenominate(scale);
         // ...and the strategic reserve's book and its month's trades (0.7.85).
         reserve.redenominate(scale);
         oldMetal.scale(scale);

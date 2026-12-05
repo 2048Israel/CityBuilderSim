@@ -1,6 +1,6 @@
-# CreditCrunchCheck.java - 995 lines · 26 methods · 19 constants · harnesses
+# CreditCrunchCheck.java - 1,075 lines · 30 methods · 20 constants · harnesses
 
-`ham/citybuildersim/CreditCrunchCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CreditCrunchCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > A credit crunch and the city's homes (MC1, 2026-11-20): a bank whose
 > leverage ratio binds, standing in its band between its leverage minimum and
@@ -64,7 +64,7 @@
 >      WATCH is one the bank was short for the landlords' order, and once the
 > ... (15 more lines in the source)
 
-**Uses:** [Game](Game.md) (31), [LongPlaytest](LongPlaytest.md) (30), [Bank](Bank.md) (22), [BusinessDebtManager](BusinessDebtManager.md) (21), [Mortgage](Mortgage.md) (20), [Equity](Equity.md) (16), [BuildingsTemplate](BuildingsTemplate.md) (13), [MoneyAudit](MoneyAudit.md) (7), [FamilyModel](FamilyModel.md) (5), [BusinessInvestment](BusinessInvestment.md) (3), [DebtManager](DebtManager.md) (3), [LandParcel](LandParcel.md) (2), [GameFiles](GameFiles.md) (2), [EconomyManager](EconomyManager.md) (2), [TreasuryFund](TreasuryFund.md) (2), [Sectors](Sectors.md) (1), [BuildingManager](BuildingManager.md) (1), [HousingMarket](HousingMarket.md) (1), [Household](Household.md) (1), [Exchange](Exchange.md) (1), [Investor](Investor.md) (1), [Founding](Founding.md) (1)
+**Uses:** [Game](Game.md) (38), [LongPlaytest](LongPlaytest.md) (35), [Bank](Bank.md) (22), [BusinessDebtManager](BusinessDebtManager.md) (22), [Mortgage](Mortgage.md) (20), [Equity](Equity.md) (16), [BuildingsTemplate](BuildingsTemplate.md) (15), [MoneyAudit](MoneyAudit.md) (7), [FamilyModel](FamilyModel.md) (5), [GameFiles](GameFiles.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [DebtManager](DebtManager.md) (3), [LandParcel](LandParcel.md) (2), [EconomyManager](EconomyManager.md) (2), [TreasuryFund](TreasuryFund.md) (2), [Sectors](Sectors.md) (1), [BuildingManager](BuildingManager.md) (1), [HousingMarket](HousingMarket.md) (1), [Household](Household.md) (1), [Exchange](Exchange.md) (1), [Investor](Investor.md) (1), [Founding](Founding.md) (1)
 
 ## Sections
 
@@ -72,8 +72,8 @@
 |---:|---|
 | 108 | 1. THE DOOR'S CAPITAL TEST, ASKED FIRST - a desk and a bank by hand |
 | 233 | 2-3. A PLAYED CITY, ITS BANK HELD IN ITS BAND |
-| 602 | 4. AN ORDER THE OWNERS' ISSUE FALLS SHORT OF - caused at TO |
-| 905 | THE FOUNDING AND THE RHYTHM - the ensemble's foundAndPlay(), as |
+| 608 | 4. AN ORDER THE OWNERS' ISSUE FALLS SHORT OF - caused at TO |
+| 985 | THE FOUNDING AND THE RHYTHM - the ensemble's foundAndPlay(), as |
 
 ## Constants
 
@@ -91,13 +91,14 @@
 | 318 | `CreditCrunchCheck.GROUND_BLOCKS` | `CreditCrunchCheck.ORDER` | ★ The ground stood before each crunch month, in blocks of Low-Rise Apartments: section 4's order, so the landlords never wait on land. |
 | 367 | `CreditCrunchCheck.WATCH` | `1` | The households placed nowhere that LongPlaytest's watch flags past (its audit's "households with no home"): one, the rounding. |
 | 428 | `CreditCrunchCheck.TENANT_MONTHS` | `2 * HousingMarket.SAVINGS_MONTHS` | ★ The most months' take-home the tenants are given for the landlords to be asked for homes the lender passes: HousingMarket funds a year's housing out of savings. |
-| 607 | `CreditCrunchCheck.ORDER` | `6` | ★ The order caused (REV-FB15): main's seed 13 asked for up to six blocks while its bank was short (m190-194). |
-| 609 | `CreditCrunchCheck.TILL` | `1.5` | ★ The till the order meets, in the door's price of one block: one block outright, whatever the issue brings. |
-| 611 | `CreditCrunchCheck.MAX_PLOTS` | `60` | The plots the fixture may buy for the order's ground. |
-| 622 | `CreditCrunchCheck.ORDER_RATE` | `.08` | ★ The insured mortgage rate the order is read at (R1g): a calm market's, so the lender's test passes more of the order than the till buys outright and what trims it is the bank's capital. |
-| 624 | `CreditCrunchCheck.RATE_STEP` | `.01` | The step the insured rate is lowered by from ORDER_RATE until the lender passes more than the till buys outright (ASH3). |
-| 626 | `CreditCrunchCheck.RATE_FLOOR` | `.02` | The lowest insured rate section 4 holds the order at (ASH3): 2%, about the lowest US insured mortgage rate of 2020-21. |
-| 628 | `CreditCrunchCheck.BANK_OFFERS` | `24` | The most bank offers the owners make before the landlords ask (ASH3), each with their whole offering budget: each leaves about three quarters of it, so 24 bring a budget down by a thousand times. |
+| 613 | `CreditCrunchCheck.ORDER` | `6` | ★ The order caused (REV-FB15): main's seed 13 asked for up to six blocks while its bank was short (m190-194). |
+| 615 | `CreditCrunchCheck.TILL` | `1.5` | ★ The till the order meets, in the door's price of one block: one block outright, whatever the issue brings. |
+| 617 | `CreditCrunchCheck.MAX_PLOTS` | `60` | The plots the fixture may buy for the order's ground. |
+| 628 | `CreditCrunchCheck.ORDER_RATE` | `.08` | ★ The insured mortgage rate the order is read at (R1g): a calm market's, so the lender's test passes more of the order than the till buys outright and what trims it is the bank's capital. |
+| 630 | `CreditCrunchCheck.RATE_STEP` | `.01` | The step the insured rate is lowered by from ORDER_RATE until the lender passes more than the till buys outright (ASH3). |
+| 632 | `CreditCrunchCheck.RATE_FLOOR` | `.02` | The lowest insured rate section 4 holds the order at (ASH3): 2%, about the lowest US insured mortgage rate of 2020-21. |
+| 634 | `CreditCrunchCheck.BANK_OFFERS` | `24` | The most bank offers the owners make before the landlords ask (ASH3), each with their whole offering budget: each leaves about three quarters of it, so 24 bring a budget down by a thousand times. |
+| 651 | `CreditCrunchCheck.TWIN_SLOT` | `1` | The scratch slot of the twin's save. |
 
 ## Fields (state)
 
@@ -117,13 +118,14 @@
 | 320 | `static int groundMonths, groundPlots` | The crunch months that began with ground for GROUND_BLOCKS blocks, and the plots bought for it. |
 | 430 | `static int tenantMonths` | The months' take-home given so far; whether a qualified order has met the bank's want of capital, in the month and yet. |
 | 431 | `static boolean qualifiedThisMonth, qualifiedYet` |  |
-| 911 | `static boolean stuck` |  |
+| 649 | `static GameFiles crunchFiles` | The played crunch's scratch files, where section 4 saves the city its twin is loaded from (MED2). |
+| 991 | `static boolean stuck` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 87 | 909 | **type** `public final class CreditCrunchCheck` | A credit crunch and the city's homes (MC1, 2026-11-20): a bank whose leverage ratio binds, standing in its band between its leverage minimum and its target, the landlords' insured mortgages refused at its door for its... |
+| 87 | 989 | **type** `public final class CreditCrunchCheck` | A credit crunch and the city's homes (MC1, 2026-11-20): a bank whose leverage ratio binds, standing in its band between its leverage minimum and its target, the landlords' insured mortgages refused at its door for its... |
 | 94 | 4 | `static void check(String label, boolean ok)` |  |
 | 99 | 8 | `public static void main(String[] args) throws Exception` |  |
 
@@ -137,7 +139,7 @@
 | 150 | 4 | `static boolean door(BusinessDebtManager desk, double principal)` | The door's answer on a mortgage of this principal, on a building costing plenty more. |
 | 155 | 77 | `static void theTestAskedFirst()` |  |
 
-### 2-3. A PLAYED CITY, ITS BANK HELD IN ITS BAND (lines 233-601)
+### 2-3. A PLAYED CITY, ITS BANK HELD IN ITS BAND (lines 233-607)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -149,26 +151,30 @@
 | 360 | 5 | `static double seekersUnhoused(FamilyModel fm)` | The seekers' households (FamilyModel.Seeker) past their own ceiling, two to a door up to half the group: no door. |
 | 370 | 4 | `static double room(Game g)` | The households the placement could still take against the homes standing. |
 | 376 | 50 | `static void cutToTheValve(Game g)` | The landlords' homes retired, larger mixes before single doors, while MARGIN households of room remain. |
-| 441 | 6 | `static void fundTheTenants(Game g)` | The order caused: until the landlords have asked for homes the lender's own test passes and the bank has no capital to lend on, every household is given a month's take-home before each crunch month, TENANT_MONTHS time... |
-| 448 | 153 | `static void thePlayedCrunch() throws Exception` |  |
+| 441 | 5 | `static void fundTheTenants(Game g)` | The order caused: until the landlords have asked for homes the lender's own test passes and the bank has no capital to lend on, every household is given a month's take-home before each crunch month, TENANT_MONTHS time... |
+| 448 | 4 | `static void giveTakeHome(Game g)` | Every household given a month's take-home: how fundTheTenants() and section 4's order (MED2) fund the tenants. |
+| 453 | 154 | `static void thePlayedCrunch() throws Exception` |  |
 
-### 4. AN ORDER THE OWNERS' ISSUE FALLS SHORT OF - caused at TO (lines 602-904)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 631 | 1 | `static double held(EconomyManager em)` | The till and the dollars abroad of the landlords, what the order's own funds are read from (section 4). |
-| 634 | 8 | `static long lenderPasses(Game g, BuildingsTemplate block, double cash) throws Exception` | How many of ORDER the lender's own test passes now, read and not asked: Game.lenderReads(), as consider() reads it, at this cash. |
-| 659 | 157 | `static void theShortIssue(Game g) throws Exception` | Since FB15 the played crunch asks for one block at a time while the bank is short, and an order of one has no half to trim to: the door's trim for the capital where the owners' issue fell short (MC1, HN1) would be wat... |
-| 818 | 53 | `static void ownersBuyBankCapital(Game g) throws Exception` | Owners commit one native offering budget to bank shares before the landlords ask; cash, shares and basis all settle. |
-| 873 | 8 | `static double bookOfferPrice(Game g) throws Exception` | The bank's offer price off its book, as Equity.offer() prices a listing with no market price: Equity.priceOf() on the bank's equity, at the world's base rate (Game.capitaliseBank()). |
-| 883 | 12 | `static void strikeTheRule(Game g) throws Exception` | The desks' capital rule struck from the bank as it stands, by the calls Game.startOfMonthUpdate() makes (strikeBankBonds() is its own). |
-| 897 | 3 | `static double door(Game g, BuildingsTemplate t, long n)` | What buildFor() charges for n: the builders' quote and the ground at its zone's price (Game.doorPriceOf() since FB15). |
-| 901 | 3 | `static boolean ground(Game g, BuildingsTemplate t, long n)` |  |
-
-### THE FOUNDING AND THE RHYTHM - the ensemble's foundAndPlay(), as (lines 905-995)
+### 4. AN ORDER THE OWNERS' ISSUE FALLS SHORT OF - caused at TO (lines 608-984)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 913 | 12 | `static void run(Game g, int months, Runnable after, Runnable before)` |  |
-| 926 | 69 | `static void foundAndPlay(Game g, Runnable after, Runnable before)` |  |
+| 637 | 10 | `static long passesAtTheFloor(Game g, BuildingsTemplate block) throws Exception` | How many of ORDER the lender's own test passes at RATE_FLOOR on a till of TILL blocks, the insured rate put back after (MED2). |
+| 657 | 18 | `static long passesOnATwin(Game g, BuildingsTemplate block) throws Exception` | What passesAtTheFloor() reads on a twin of the city (MED2): saved, loaded, its vacant doors retired, its yard emptied and its land refreshed as section 4 does before the order, so the city itself is left as it was. |
+| 677 | 13 | `static long retireVacant(Game g)` | Every home the landlords may retire, retired, its ground released: the doors it removed (section 4's replacement demand). |
+| 692 | 1 | `static double held(EconomyManager em)` | The till and the dollars abroad of the landlords, what the order's own funds are read from (section 4). |
+| 695 | 8 | `static long lenderPasses(Game g, BuildingsTemplate block, double cash) throws Exception` | How many of ORDER the lender's own test passes now, read and not asked: Game.lenderReads(), as consider() reads it, at this cash. |
+| 720 | 176 | `static void theShortIssue(Game g) throws Exception` | Since FB15 the played crunch asks for one block at a time while the bank is short, and an order of one has no half to trim to: the door's trim for the capital where the owners' issue fell short (MC1, HN1) would be wat... |
+| 898 | 53 | `static void ownersBuyBankCapital(Game g) throws Exception` | Owners commit one native offering budget to bank shares before the landlords ask; cash, shares and basis all settle. |
+| 953 | 8 | `static double bookOfferPrice(Game g) throws Exception` | The bank's offer price off its book, as Equity.offer() prices a listing with no market price: Equity.priceOf() on the bank's equity, at the world's base rate (Game.capitaliseBank()). |
+| 963 | 12 | `static void strikeTheRule(Game g) throws Exception` | The desks' capital rule struck from the bank as it stands, by the calls Game.startOfMonthUpdate() makes (strikeBankBonds() is its own). |
+| 977 | 3 | `static double door(Game g, BuildingsTemplate t, long n)` | What buildFor() charges for n: the builders' quote and the ground at its zone's price (Game.doorPriceOf() since FB15). |
+| 981 | 3 | `static boolean ground(Game g, BuildingsTemplate t, long n)` |  |
+
+### THE FOUNDING AND THE RHYTHM - the ensemble's foundAndPlay(), as (lines 985-1075)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 993 | 12 | `static void run(Game g, int months, Runnable after, Runnable before)` |  |
+| 1006 | 69 | `static void foundAndPlay(Game g, Runnable after, Runnable before)` |  |
 

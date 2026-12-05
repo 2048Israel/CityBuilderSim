@@ -12,6 +12,8 @@ public final class BankRules {
     public static final double RESERVE_DEFAULT = 0;
     /** No additional debt-to-annual-income limit in the existing mortgage product. */
     public static final double MORTGAGE_DTI_DEFAULT = 0;
+    /** No large-exposure limit in the existing rule (Bank, NO LARGE-EXPOSURE LIMIT, AND THAT IS DECIDED); Basel's 25% is its reference (LE1). */
+    public static final double LARGE_EXPOSURE_DEFAULT = 0;
 
     /** Saved order: append new rules, never reorder existing ones. All rates are fractions. */
     public enum Dial {
@@ -32,7 +34,9 @@ public final class BankRules {
         MORTGAGE_DTI("Mortgage debt / annual income", MORTGAGE_DTI_DEFAULT, 0, 20, .5,
                 "Off at zero; otherwise new mortgage principal divided by the property's annual net rent. The payment coverage test still applies."),
         BUSINESS_LTA("Business credit / assets", BusinessDebtManager.MAX_LOAN_TO_ASSETS, .25, .95, .05,
-                "Working-capital ceiling against current assets. Projects also count their new plant; existing debt-service and default safeguards remain.");
+                "Working-capital ceiling against current assets. Projects also count their new plant; existing debt-service and default safeguards remain."),
+        LARGE_EXPOSURE("Large-exposure limit", LARGE_EXPOSURE_DEFAULT, 0, 1, .05,
+                "Off at zero; otherwise the most one firm or connected group may owe the bank, as a share of its Tier 1 capital (Basel's 25%). The city and insured mortgages are exempt.");
 
         public final String label, explanation;
         public final double initial, min, max, step;
@@ -54,7 +58,7 @@ public final class BankRules {
             decisions.record(DecisionLog.CENTRAL_BANK, dial.label + " to " + reading(dial, get(dial)));
     }
     public static String reading(Dial dial, double value) {
-        if (dial == Dial.MORTGAGE_DTI && value == 0) return "Off";
+        if ((dial == Dial.MORTGAGE_DTI || dial == Dial.LARGE_EXPOSURE) && value == 0) return "Off";
         if (dial == Dial.MORTGAGE_DTI) return String.format(java.util.Locale.ROOT, "%.1f times annual net income", value);
         return String.format(java.util.Locale.ROOT, "%.2f%%", value * 100);
     }

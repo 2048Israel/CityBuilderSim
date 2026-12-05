@@ -358,6 +358,17 @@ adds its line here, not in `CLAUDE.md`.
                                    income and capital in on the left, bought abroad, income and capital out
                                    on the right, THE MONTH between and the deficit or surplus its closing
                                    band; pure, every figure ForeignAccounts' own
+        HouseholdFlow.java         a household's month as a Sankey (UX20, mockup 11): pay, pensions and
+                                   transfers in; taxes, rent, the basket, the fee parts, fuel, fares and
+                                   parking out; what is left over, or the short the savings or a loan
+                                   cover, its closing band - for a shape and band, or a pay tier's row;
+                                   pure, People > Household money draws it, SankeyCheck holds it
+        GovernmentFlow.java, BudgetLines.java
+                                   Government's month as a Sankey (UX20, mockup 14): each tax and income
+                                   in, each line of spending out, the surplus or the deficit its closing
+                                   band, the gains no cash paid beside it; BudgetLines is the one list of
+                                   Revenue's and Spending's lines both the flow and the pages read; pure,
+                                   SankeyCheck and BooksPanelCheck hold them
         FreightView.java, TradeBand.java
                                    the freight screens' figures (0.8.11, batch FR4; spec-freight 6): the
                                    Freight sector's divisions as its page's strip (All, Haulage, Rail,
@@ -432,6 +443,13 @@ adds its line here, not in `CLAUDE.md`.
                                    school built beside them, what they teach and charge, the faculty's
                                    posts, the save and an older one, and the first university not listed
                                    for them
+        SchoolAttendance.java      who goes to school by year (EDU3, 2026-12-02; docs/queue/EDU3-notes.md):
+                                   the share of a basic stage's age who would take a seat, in a city
+                                   founded the 1900 way, from NCES's Digest (tables 201.20 and 201.10), the
+                                   year's ratio over today's held at one; Education strikes its seats on it
+        SchoolAttendanceCheck.java the two series against their tables, today's city's schools to the bit,
+                                   1900's high school teaching a tenth of its teens, those taught and not
+                                   conserving by age, the advice's need, and the share through a save
         Equipment.java             a piece of equipment a template carries (R1, 2026-11-05; research-design
                                    2.1-2.2): its id, since (a year, or a catalogue code: since R2 known
                                    from its entry's month in research.json),
@@ -1062,6 +1080,9 @@ adds its line here, not in `CLAUDE.md`.
                                    drawer, through Kept, with its camera - fit, zoom, pan, an overview, a
                                    double-click to focus - and the one ribbon painter the refinery and the
                                    industries paint with too; Trade's river and every Operations card), and
+                                   EconomyPage.java (UX20: Sectors' first tab, The economy - Government's
+                                   Output moved, mockup 12: the year's output, the month as one bar, the
+                                   imports by who buys them, the rolling-year chart), and
                                    FundScreen.java (the city's fund as a
                                    brokerage, 0.7.39: Finances dispatches its area to it), and MapView.java
                                    (the city map on a canvas, 0.7.61: small in the land office, over the
@@ -1367,7 +1388,24 @@ audits 24 default Random cities for 120 months apiece.
 
 `MoneyDatesCheck.java` (R0f; OP1): founded cities cross Canada's two gold episodes with Money the player's from the first month, a player who leaves gold staying off it, and the Bank of Canada's date passing as data; exhausted reserves remain off gold after JSON and the next month.
 
-`BankRules.java` (CBK3) owns the nine saved banking settings used by the bank,
+`LargeExposures.java` (LE1) is the commercial bank's borrowers and connected
+groups: each industry's debt to the bank owed by its four largest firms, sized
+by the Census's CR4 split by Zipf's law, and the rest of its firms, with four
+vertical groups one company controls; `grant()` is asked before a loan, an
+interim loan or the bank's bond bid, `book()` told as it enters the book, against
+`BankRules.Dial.LARGE_EXPOSURE` (off; Basel's 25% of Tier 1 its reference).
+`LargeExposureCheck.java` causes repeated tickets, a linked pair, every
+instrument and the sovereign's exemption, each door's refusal, the save and the
+audited months with the limit binding.
+
+`WholesaleFundingCheck.java` (BFW1 and BWP1) causes the bank's own wholesale
+spread widening as its capital thins, the twelve-month ladder's locked rate
+through opening, roll, new money and repayment, a market closed to an insolvent
+bank and one in resolution with the window asked for the rest, the gross pool
+conserved through each, the past-due increment on overdue window principal, the
+saves, and 120 audited months of a city carrying foreign wholesale.
+
+`BankRules.java` (CBK3) owns the saved banking settings used by the bank,
 business lender and mortgage order tests. `ui/BankRulesPane.java` draws that
 same model through Kept and Ladder on Policy and the central bank page.
 `BankRulesCheck.java` causes collateral and stable-funding limits, tighter

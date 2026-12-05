@@ -1,6 +1,6 @@
-# BorrowScreenCheck.java - 711 lines · 27 methods · 4 constants · harnesses
+# BorrowScreenCheck.java - 714 lines · 27 methods · 4 constants · harnesses
 
-`ham/citybuildersim/BorrowScreenCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BorrowScreenCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the
 > game's own window (ui/BorrowScreen, ui/BorrowTicket).
@@ -47,7 +47,7 @@
 >  10. THE PRESS AT SPEED. The window's own clock at 10x, 20x and 50x, the mouse down on Borrow and up again: no month lands between them,
 >      a press books nothing only where today's quote is past the tolerance of the one drawn, and most book.
 
-**Uses:** [Borrowing](Borrowing.md) (63), [BorrowBench](BorrowBench.md) (49), [BorrowCheck](BorrowCheck.md) (35), [DebtQuote](DebtQuote.md) (13), [FollowBench](FollowBench.md) (7), [Auction](Auction.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [FrameBench](FrameBench.md) (1), [Game](Game.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [Debt](Debt.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [Founding](Founding.md) (1)
+**Uses:** [Borrowing](Borrowing.md) (63), [BorrowBench](BorrowBench.md) (49), [BorrowCheck](BorrowCheck.md) (35), [DebtQuote](DebtQuote.md) (13), [FollowBench](FollowBench.md) (7), [Auction](Auction.md) (3), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [FrameBench](FrameBench.md) (1), [Game](Game.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [Debt](Debt.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [Founding](Founding.md) (1), [EdgeBench](EdgeBench.md) (1)
 
 ## Sections
 
@@ -81,7 +81,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 62 | 650 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
+| 62 | 653 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
 | 70 | 4 | `static void check(String label, boolean ok)` |  |
 | 75 | 4 | `static void check(String label, boolean ok, String said)` |  |
 | 80 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -123,7 +123,7 @@
 |---:|---:|---|---|
 | 339 | 33 | `static void atSpeed(On on, double speed, int book) throws Exception` | Presses at a speed: at least `book` of them must book, and one that does not must have been past the tolerance, as BorrowCheck works it out. |
 
-### what stands where (lines 373-711)
+### what stands where (lines 373-714)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -131,5 +131,5 @@
 | 379 | 3 | `static boolean apart(double[] a, double[] c)` |  |
 | 383 | 1 | `static String box(double[] d)` |  |
 | 385 | 33 | `static void stands(String at) throws Exception` |  |
-| 420 | 291 | `static void run() throws Exception` | Every check, in the order the header lists them. |
+| 420 | 294 | `static void run() throws Exception` | Every check, in the order the header lists them. |
 

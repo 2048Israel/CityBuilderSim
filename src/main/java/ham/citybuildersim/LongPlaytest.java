@@ -1385,7 +1385,7 @@ public class LongPlaytest {
     static final double OWN_BOUND_UNFIRED = 1e-7;
     /** Unfunded: a mean monthly share of 6.18e-3 of what moved in the gate's run of the 1900 city (2,400 months on 0.9.239's code on the gate box, 5.24e-3 on the laptop, 4.49e-3 on 0.9.235's; 4.07e-3 in the nightly's 4,000 on 0.9.235's); three times the larger rounded up is 2e-2, so the bound that stood is kept. */
     static final double OWN_BOUND_UNFUNDED = 9e-3;
-    /** UnsettledIncome: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: a mean monthly share of 3.6e-17 of what moved in the gate's run of the 1900 city (2,400 months; 3.4e-17 in the nightly's 4,000). */
+    /** UnsettledIncome: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: a mean monthly share of 3.6e-17 of what moved in the gate's run of the 1900 city (2,400 months; 3.4e-17 in the nightly's 4,000). On EDU3's course before TG2 the laptop's 2,400 fired once, 8.13e-8 (m414, 0.35: a tier's wages paid on the live fill to a row the last census left empty); since TG2 those wages go to the rows the census counts (HouseholdAccounts.strayWages()) and it fired in none, 3.9e-17. */
     static final double OWN_BOUND_UNSETTLED_INCOME = OWN_BOUND_UNFIRED;
     /** UnsettledRent: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: nought of what moved in the gate's run of the 1900 city (2,400 months) and in the nightly's 4,000. */
     static final double OWN_BOUND_UNSETTLED_RENT = OWN_BOUND_UNFIRED;
@@ -1944,6 +1944,9 @@ public class LongPlaytest {
         if (p.getPopulation() < 0) {
             flag(month, "negative population", "" + p.getPopulation());
         }
+        // MED2: the base's dead are the named causes' and the rest's, band by band, to the person, in every month played
+        String unconserved = CausesOfDeathCheck.unconserved(g);
+        if (unconserved != null) flag(month, "the base's dead not all booked to the named causes and the rest (MED2)", unconserved);
 
         /*
          * MONEY IS CONSERVED. Every dollar that left a pool this month arrived
@@ -7932,7 +7935,8 @@ public class LongPlaytest {
                     illTotal, allDeaths, allDeaths > 0 ? illTotal / allDeaths * 100 : 0,
                     illnessDeathsByBand[0], illnessDeathsByBand[1], illnessDeathsByBand[2],
                     illnessDeathsByBand[3], illnessDeathsByBand[4]);
-            // R0b: how often the causes of 1900 fired over the run, each cause's dead from the causes' own book
+            // R0b: how often the causes of 1900 fired over the run, each cause's dead from the causes' own book;
+            // since MED2 the book holds today's causes too, named shares of the base, so the line is the named causes'
             double causesTotal = 0;
             StringBuilder causeLine = new StringBuilder();
             for (CausesOfDeath.Cause cause : CausesOfDeath.Cause.values()) {
@@ -7941,7 +7945,7 @@ public class LongPlaytest {
                 causeLine.append(causeLine.length() == 0 ? "" : ", ").append(cause.label())
                         .append(String.format(" %,.0f", dead));
             }
-            out.printf("  died of the causes of 1900 over the run: %s (%.1f%% of deaths)%n",
+            out.printf("  died of the named causes over the run: %s (%.1f%% of deaths)%n",
                     causeLine, allDeaths > 0 ? causesTotal / allDeaths * 100 : 0);
             out.printf("  everyone who died over the run: babies %,.0f  children %,.0f  teens %,.0f  adults %,.0f"
                     + "  seniors %,.0f  - of whom orphans %,.0f and with no home %,.0f%n",
@@ -10003,12 +10007,17 @@ public class LongPlaytest {
              * the student body's tuition once education has enrolled the month's intake, after the census rebuilt the
              * families, so in the month of the new college's first intake the students' row is paid with no student
              * household yet counted (m137 here, the whole row's 0.48). Section 13's count of the own lines reads it.
+             * Since TG1 (2026-12-02) the grant pays that pool nothing with no student counted (TaxPolicy.grantBill(), as
+             * SURPLUS_SHARE's), and EducationCheck 13b causes the month. The grant stays, so this city's first intake is
+             * still that month: section 13 reads the line not firing in it, where on 0.9.256 it fired there.
              */
             g.getEconomyManager().getTaxPolicy().setGrant(TaxPolicy.GrantBasis.TUITION_SHARE, INDUSTRIAL_TUITION_GRANT);
 
             worst = play("with mines, mills, a cemetery, a college and a bus, 240 months", g, 240, verbose);
             // ...the longest this file plays: the households' books over it are section 13's.
             HouseholdsRun industrialRun = lastRun;
+            // TG1: the students the census counts at the end and the month's grant, so section 13 reads a city whose college took its intake under the grant.
+            double industrialStudents = g.getFamilies().getSeekers(FamilyModel.Seeker.STUDENT), industrialGrant = g.getEconomyManager().getStudentGrants();
             assertTrue("an industrial city conserves money to within 0.01% of what moved",
                     worst.relative() < 1e-4);
             assertTrue("...and it really did carry passengers, so the fare was really charged",
@@ -10601,9 +10610,18 @@ public class LongPlaytest {
             System.out.println("   the households' own lines fired:" + counts);
             System.out.printf("   a bankrupt's savings repaid the bank in %d of %d months, %,.2f in all (BankCheck causes one)%n",
                     industrialRun.seizedMonths, industrialRun.months, industrialRun.seized);
-            assertTrue("the books closed WITH their own lines, not for want of them: bills went unfunded and income went unsettled in this run",
-                    industrialRun.fired.getOrDefault("+ households Unfunded", 0) > 0
-                            && industrialRun.fired.getOrDefault("- households UnsettledIncome", 0) > 0);
+            assertTrue("the books closed WITH their own lines, not for want of them: bills went unfunded in this run",
+                    industrialRun.fired.getOrDefault("+ households Unfunded", 0) > 0);
+            // TG1 (2026-12-02): income went unsettled here in one month on 0.9.256, m137, the college's first intake paid its tuition grant with no
+            // student yet counted (the row's 0.48). Its other doors, shut by TG2 (EDU3, 2026-12-02): a tier's wages paid on the live fill to a row
+            // the last census left empty, which the 1900 city above met once on EDU3's course before it (m414, PROFESSIONAL, 0.35), go to the rows
+            // the census counts (HouseholdAccounts.strayWages(), EducationCheck 13c; construction overtime enters the tiers' wages, so it too);
+            // the grant's back pay of arrears waits for a student (Game.payStudentGrants(), 13d). This city meets none.
+            System.out.printf("   the college's students at the end %.1f, the month's tuition grant %,.2f%n", industrialStudents, industrialGrant);
+            assertTrue("fixture: the city's college took students under the tuition grant, and the grant was paid them",
+                    industrialStudents > 0 && industrialGrant > 0);
+            assertTrue("...and income went unsettled in none of its months, the first intake's included (TG1: m137 on 0.9.256, 0.48)",
+                    industrialRun.fired.getOrDefault("- households UnsettledIncome", 0) == 0);
 
             /* ==================== 14. a cent that vanishes from a household is seen ==================== */
             System.out.println("--- and a cent that vanishes from a household is seen (HL1's premise) ---");

@@ -132,6 +132,17 @@ Each fleet's month as an index on the twelve's mean, and a solar farm's yield by
 | US EIA, Electric Power Monthly, table 6.07.B (2025: wind, solar PV and conventional hydro by month) | public domain | https://www.eia.gov/about/copyrights_reuse.php | yes | Source: U.S. Energy Information Administration, with the publication date |
 | PVGIS 5.3 (European Commission, JRC), PVcalc on ERA5: a 1 kWp system's months, fixed and tracked, at the bands' places | CC BY 4.0, by the Commission's legal notice the PVGIS pages link ("reuse is allowed, provided appropriate credit is given and changes are indicated") | https://commission.europa.eu/legal-notice_en | yes | "PVGIS (c) European Communities, 2001-2025", and the change (the bands averaged and normalised): in `tools/world/ATTRIBUTION.txt` |
 
+### Today's causes of death: `CausesOfDeath` (in the code; MED2, 2026-12-02)
+
+Heart disease, stroke, cancer, diabetes, kidney failure and today's pneumonia, TB and children's diarrhoea as named shares of each band's deaths at Canada's 2024 rates, each with a history factor; the elders' share of heart disease's and stroke's fall fitted to three life tables. The figures and their keys are `docs/studies/health.md` §3 and its sheets (HD, CA, DK, PO); the fit is `docs/queue/MED2-notes.md`. Read on 2026-12-02.
+
+| source | licence | read at | commercial | attribution it asks |
+|---|---|---|---|---|
+| Statistics Canada, tables 13-10-0394-01, 13-10-0392-01, 13-10-0933-01 and 13-10-0800-01 (2000-2024 rates by cause and age) | Statistics Canada Open Licence | https://www.statcan.gc.ca/en/terms-conditions/open-licence | yes | "Adapted from Statistics Canada", the product and date, the no-endorsement notice: in tools/world/ATTRIBUTION.txt |
+| Statistics Canada, "Changes in causes of death, 1950 to 2012" (11-630-X) | Statistics Canada Open Licence | as above | yes | as above |
+| D. Nagnur, Longevity and Historical Life Tables 1921-1981 (Abridged), Statistics Canada 89-506, 1986, Appendix D (the fit's target, not shipped as a series but as the harness's figures) | Statistics Canada Open Licence: a Statistics Canada publication on publications.gc.ca, the reference-year rule CRL2 applied to the same site's Statistics Canada PDFs (section 7) | https://publications.gc.ca/collections/collection_2016/statcan/CS89-506-1986.pdf | yes | as above |
+| NCHS, Mortality Trends 1900-2018 (data.cdc.gov 6rkc-nb2q) and HIST290 (1900-39) | US public domain, a US government work | https://www.usa.gov/government-works | yes | none required, credited in tools/world/ATTRIBUTION.txt |
+
 ### Not data, but shipped
 
 | what | licence | commercial | what it asks |
@@ -265,6 +276,7 @@ historical pipeline actually shipped.
 | Dominion Bureau of Statistics, Bakeries 1964; Canada Year Book 1918 and 1975; 1941/1951 censuses, consumption.json | Statistics Canada Open Licence and reference-year FAQ above | yes for their government statistical tables, with adapted-source notice. These supporting sources were also found by CRL2's source audit, beyond CRL1's shorter list. |
 | Canadian Department of Labour, Cost of Living 1915, vol. II | Government work first published 1915; [Copyright Act section 12](https://laws-lois.justice.gc.ca/eng/acts/C-42/section-12.html): "a period of fifty years following the end of that calendar year" | the Crown copyright term ended in 1965; factual historical household-budget evidence, no report wording copied. No broader licence for the digitizing website is inferred. |
 | US Census, Historical Statistics of the United States to 1970, S108-119; USDA Bureau of Agricultural Economics, 1947 household-fuel evidence | US government works; [Census citation policy](https://www.census.gov/about/policies/citation.html) | public domain; credited by publisher and publication. The game uses the evidence for estimates, without reproducing a report or source table. |
+| NCES (U.S. Department of Education, National Center for Education Statistics), Digest of Education Statistics 2022, tables 201.20 (grades 9-12 against the population 14-17, 1889-90 to fall 2021) and 201.10 (public enrolment as a percent of 5- to 17-year-olds, 1869-70 to 2019-20), read 2026-12-02: `SchoolAttendance` and Education's FOUNDING_HIGH, FOUNDING_HIGH_1900 and FOUNDING_ELEMENTARY_1900 (EDU2, EDU3) | a US government work, public domain under 17 U.S.C. 105 | yes; credited by publisher, publication and table, as the class's javadoc does |
 
 The facts ruling for OSFI and CIHI follows the existing rule in this note and the single-figure
 precedent in section 6. It does not turn their restrictive terms into commercial licences. An expansion

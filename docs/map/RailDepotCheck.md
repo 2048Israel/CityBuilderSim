@@ -1,6 +1,6 @@
 # RailDepotCheck.java - 734 lines · 16 methods · 1 constants · harnesses
 
-`ham/citybuildersim/RailDepotCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/RailDepotCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The railway's stations: the Rail Depot, and the rules that put a station
 > first and track only where it is needed (FR7, 2026-10-18; docs/queue/FR7.md
@@ -61,7 +61,7 @@
 
 **Uses:** [BusinessInvestment](BusinessInvestment.md) (47), [Freight](Freight.md) (43), [Traffic](Traffic.md) (12), [BuildingsTemplate](BuildingsTemplate.md) (12), [HaulageCheck](HaulageCheck.md) (5), [BuildingManager](BuildingManager.md) (2), [Mining](Mining.md) (2), [Good](Good.md) (2), [JobType](JobType.md) (2), [PriceLevel](PriceLevel.md) (1), [EconomyManager](EconomyManager.md) (1), [Sector](Sector.md) (1), [Markets](Markets.md) (1), [Sectors](Sectors.md) (1), [BuildingType](BuildingType.md) (1), [Game](Game.md) (1), [GameFiles](GameFiles.md) (1), [GoodsMarket](GoodsMarket.md) (1), [SubstationCheck](SubstationCheck.md) (1)
 
-**Used by (1):** [HomeRailCheck](HomeRailCheck.md)
+**Used by (2):** [FreightViewCheck](FreightViewCheck.md), [HomeRailCheck](HomeRailCheck.md)
 
 ## Sections
 

@@ -426,28 +426,60 @@ public final class Icons {
     public static final String EXCHANGE = "M8 3L4 7l4 4 M4 7h16 M16 21l4-4-4-4 M20 17H4";
 
     /**
-     * The icon of a good (0.7.35, the Trade tab's rows): its family's -
-     * FOOD for the fourteen foods and the restaurants' meals, ORE for iron
-     * ore, INDUSTRY for steel, fabricated steel and machinery, VEHICLES for
-     * cars and vans, RAIL for rolling stock, CRANE for building materials
-     * and building work,
-     * LUXURY for luxury goods, OFFICES for the three kinds of office work,
-     * HOMES for housing and SHOPS for what the shops sell on.
+     * The icon of a good (0.7.35, the Trade tab's rows): its own where the set
+     * has one, and its family's otherwise.
+     *
+     * UX22 (docs/queue/UX22.md, "Icons"; mockups 14 and 19): it drew FOOD for
+     * every good it did not name, thermal coal and pulpwood among them. Now
+     * each good takes the set's icon of its kind - BRICKS for building
+     * materials, CROISSANT for bread and bakery goods, TRACTOR for crops and
+     * grains, BOTTLE for drinks, INGOT for steel, GIRDER for fabricated steel,
+     * GEAR for machinery, VAN for vans and trucks, HAM for meat, APPLE for
+     * fruit, LEAF for vegetables, COW for dairy and eggs, FUEL_PUMP for petrol
+     * and diesel, OIL_CAN for lubricants, HEAP for coal, LOGS for pulpwood,
+     * WOOD_PELLETS for the mills' residues and pellets, PAPER for pulp and
+     * paper - and the rest their chain's: ORE for what is dug, STONE for the
+     * quarries', INGOT for the metals, LOGS for the wood, DROP for the oils,
+     * FOOD for the other foods and meals, OFFICES for the three kinds of
+     * office work, HOMES for housing and SHOPS for what the shops sell on.
      */
     public static String ofGood(ham.citybuildersim.Good good) {
         if (good == null) return TRADE;
         switch (good) {
-            case IRON:                        return ORE;
+            case CROPS: case GRAINS:          return TRACTOR;
+            case BREAD: case BAKERY:          return CROISSANT;
+            case DAIRY_EGGS:                  return COW;
+            case VEGETABLES:                  return LEAF;
+            case FRUIT:                       return APPLE;
+            case MEAT: case PROCESSED_MEAT:   return HAM;
+            case DRINKS:                      return BOTTLE;
+            case IRON: case PELLETS: case COPPER_CONC: return ORE;
             // ...the oil and what it is refined into (0.7.62), a drop of each -
-            // the liquids since 0.7.76; bitumen is the road it binds and coke a lump.
-            case CRUDE: case LPG: case NAPHTHA: case PETROL: case JET: case DIESEL:
-            case LUBRICANTS: case FUEL_OIL:   return DROP;
+            // the liquids since 0.7.76; bitumen is the road it binds and coke a lump;
+            // petrol and diesel the pump's, lubricants the can's (UX22).
+            case PETROL: case DIESEL:         return FUEL_PUMP;
+            case LUBRICANTS:                  return OIL_CAN;
+            case CRUDE: case LPG: case NAPHTHA: case JET:
+            case FUEL_OIL:                    return DROP;
             case BITUMEN:                     return ROADS;
             case COKE:                        return ORE;
-            case STEEL: case FABRICATED_STEEL: case MACHINERY: return INDUSTRY;
-            case CARS: case VANS: case TRUCKS: return VEHICLES;
+            case THERMAL_COAL: case COKING_COAL: case MET_COKE: return HEAP;
+            case STEEL: case PIG_IRON: case SCRAP:
+            case ANODE: case COPPER: case COPPER_SCRAP: case COPPER_ROD: return INGOT;
+            case FABRICATED_STEEL:            return GIRDER;
+            case MACHINERY:                   return GEAR;
+            case WIRE_CABLE:                  return CABLE;
+            case ACID:                        return FLASK;
+            case LIMESTONE: case LIME: case AGGREGATE: case DIMENSION_STONE: return STONE;
+            case CEMENT: case MATERIALS:      return BRICKS;
+            case SAWLOGS: case PULPWOOD: case LUMBER: case PANELS: return LOGS;
+            case RESIDUES: case WOOD_PELLETS: return WOOD_PELLETS;
+            case PULP: case PAPER:            return PAPER;
+            case GOLD:                        return GOLD_BARS;
+            case CARS:                        return VEHICLES;
+            case VANS: case TRUCKS:           return VAN;
             case ROLLING_STOCK:               return RAIL;
-            case MATERIALS: case BUILDING_WORK: return CRANE;
+            case BUILDING_WORK:               return CRANE;
             case LUXURIES:                    return LUXURY;
             case LUXURY_TRADE: case GROCERIES: return SHOPS;
             case HOUSING:                     return HOMES;
@@ -466,20 +498,83 @@ public final class Icons {
             case ham.citybuildersim.Sectors.CONSTRUCTION:      return CRANE;
             case ham.citybuildersim.Sectors.HEAVY_INDUSTRY:    return INGOT;
             case ham.citybuildersim.Sectors.MINING:            return PICK;
-            case ham.citybuildersim.Sectors.MATERIALS:         return BUILD;
+            case ham.citybuildersim.Sectors.MATERIALS:         return BRICKS;
             case ham.citybuildersim.Sectors.BUSINESS_SERVICES: return OFFICES;
             case ham.citybuildersim.Sectors.MANUFACTURING:     return GEAR;
             case ham.citybuildersim.Sectors.AGRICULTURE:       return FARMS;
             case ham.citybuildersim.Sectors.FOOD_PROCESSING:   return CAN;
-            case ham.citybuildersim.Sectors.FREIGHT:           return RAIL;
+            case ham.citybuildersim.Sectors.FREIGHT:           return LORRY;
             case ham.citybuildersim.Sectors.AUTOMOTIVE:        return VEHICLES;
             case ham.citybuildersim.Sectors.LUXURY_RETAIL:     return LUXURY;
             case ham.citybuildersim.Sectors.RESTAURANTS:       return FOOD;
-            // ...the wells, a drop of oil, and the refinery, a plant (0.7.62).
-            case ham.citybuildersim.Sectors.OIL:               return DROP;
+            // ...the wells, a derrick (a drop of oil before UX21), and the refinery, a plant (0.7.62).
+            case ham.citybuildersim.Sectors.OIL:               return WELL;
             case ham.citybuildersim.Sectors.REFINING:          return INDUSTRY;
+            // UX21: each its own buildings' icon on Build (BuildingLook), so no two sectors read alike at 14 px
+            case ham.citybuildersim.Sectors.COAL_MINING:       return MINE_CART;
+            case ham.citybuildersim.Sectors.QUARRYING:         return STONE;
+            case ham.citybuildersim.Sectors.CEMENT_CONCRETE:   return ROTARY_KILN;
+            case ham.citybuildersim.Sectors.COPPER_MINING:     return HEADFRAME;
+            case ham.citybuildersim.Sectors.COPPER_REFINING:   return LADLE;
+            case ham.citybuildersim.Sectors.FORESTRY:          return TREES;
+            case ham.citybuildersim.Sectors.WOOD_PRODUCTS:     return LOGS;
+            case ham.citybuildersim.Sectors.GOLD_MINING:       return GOLD_PAN;
             default:                                           return SECTOR;
         }
+    }
+
+    /**
+     * The icon of a household's shape (UX20, Jerus 12-02: a shape carries its pictogram): the single adult one person, a couple two,
+     * the families with children the child, the baby, the teen's backpack or the crowd, the flatshare two houses, the seniors their cane
+     * and the elders their chair. A switch with no default: a shape added to FamilyStructure fails to compile here until it has its own.
+     */
+    public static String ofShape(ham.citybuildersim.FamilyStructure shape) {
+        return switch (shape) {
+            case SINGLE_ADULT -> PERSON;
+            case COUPLE -> Icons.COUPLE;
+            case SINGLE_PARENT, COUPLE_CHILD, COUPLE_TWO_CHILDREN -> CHILD;
+            case COUPLE_BABY, COUPLE_BABY_CHILD -> BIRTH;
+            case COUPLE_TEEN, COUPLE_CHILD_TEEN -> BACKPACK;
+            case LARGE_FAMILY -> POPULATION;
+            case SHARED_ADULTS -> HOUSE_TWO;
+            case SENIOR_ALONE, SENIOR_COUPLE -> CANE;
+            case ELDER_ALONE, ELDER_COUPLE -> WHEELCHAIR;
+        };
+    }
+
+    /**
+     * The icon of a pay tier (UX20): the spanner for the unskilled, the gear for the skilled, the books for the college's, the briefcase
+     * for the professional, the files for the senior professional, the tower for the elite. A switch with no default, as ofShape()'s.
+     */
+    public static String ofTier(ham.citybuildersim.PayTier tier) {
+        return switch (tier) {
+            case UNSKILLED -> WRENCH;
+            case SKILLED -> GEAR;
+            case COLLEGE -> BOOKS;
+            case PROFESSIONAL -> BRIEFCASE;
+            case SENIOR_PROFESSIONAL -> FILES;
+            case ELITE -> GEM_TOWER;
+        };
+    }
+
+    /**
+     * The icon of a school or a qualification (UX20, mockup 6): the apple for the elementary, the backpack for the middle school,
+     * the schoolhouse for the high school's diploma, the spanner for no diploma (the unskilled tier's), the books for the college and
+     * the university, the stethoscope for medicine, the scales for law, the briefcase for business and the atom for the institute of
+     * technology. A switch with no default: a kind added to EducationType fails to compile here until it has its own.
+     */
+    public static String ofSchool(ham.citybuildersim.EducationType type) {
+        return switch (type) {
+            case NONE -> WRENCH;
+            case ELEMENTARY -> APPLE;
+            case MIDDLE -> BACKPACK;
+            case HIGH -> SCHOOLHOUSE;
+            case COLLEGE, UNIVERSITY -> BOOKS;
+            case MEDICAL -> STETHOSCOPE;
+            case LAW -> SCALES;
+            case BUSINESS -> BRIEFCASE;
+            case ENGINEERING -> ATOM;
+        };
     }
 
     /** The icon of a Build category, by its name (BuildAdvice's). */
@@ -816,6 +911,9 @@ public final class Icons {
     /** Three bars. */
     public static final String GOLD_BARS = "M2 20l2-6h5l2 6z M13 20l2-6h5l2 6z M7.5 10l2-6h5l2 6z";
 
+    /** A prospector's pan with two nuggets (UX21): Gold Mining's own, apart from Iron & Steel's ingot. */
+    public static final String GOLD_PAN = "M2 12h20 M4 12a8 6 0 0 0 16 0 M8 12l1.5-3h3l1 3 M13.5 12l1-2h2l1 2";
+
     /** A furnace under its three electrodes, the melt in it. */
     public static final String ARC_FURNACE = "M3 10h18v5a6 6 0 0 1 -6 6H9a6 6 0 0 1 -6-6z M8 10V3 M12 10V3 M16 10V3 M7.5 15c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0";
 
@@ -1083,6 +1181,67 @@ public final class Icons {
 
     /** A fold open (Lucide "chevron-up"). */
     public static final String UP = "m18 15-6-6-6 6";
+
+    /* ----- UX22's icons (docs/studies/ux19/c/README.md, "The new icons"): Lucide's outlines, 1.84.0, but CEILING,
+       ARROW_IN and ARROW_OUT, drawn here; each marks one thing on Finances, the Bank, the central bank and Trade ----- */
+
+    /** A row's chevron, pointing on (Lucide "chevron-right"); the education ladder's steps (UX20). */
+    public static final String RIGHT = "m9 18 6-6-6-6";
+
+    /** The panel's back (Lucide "chevron-left"). */
+    public static final String BACKC = "m15 18-6-6 6-6";
+
+    /** A date: what falls due, a year ago (Lucide "calendar"). */
+    public static final String CALENDAR = "M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z";
+
+    /** The rollover (Lucide "refresh-cw"). */
+    public static final String ROLL = "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16 M8 16H3v5";
+
+    /** A rescue: the bank's, the fund's (Lucide "life-buoy"). */
+    public static final String LIFEBUOY = "M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M4.93 4.93l4.24 4.24 M14.83 14.83l4.24 4.24 M14.83 9.17l4.24-4.24 M4.93 19.07l4.24-4.24";
+
+    /** A ceiling or a cap: an arrow up to a line (drawn here). */
+    public static final String CEILING = "M3 4h18 M12 20V9 M8 13l4-4 4 4";
+
+    /** The currency, the world (Lucide "globe"). */
+    public static final String GLOBE = "M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20 M2 12h20";
+
+    /** The bond market (Lucide "candlestick-chart"). */
+    public static final String CANDLES = "M9 5v4 M9 15v4 M7 9h4v6H7z M17 3v3 M17 12v6 M15 6h4v6h-4z";
+
+    /** Owners, shares of a whole, the Picture view (Lucide "pie-chart"). */
+    public static final String PIE = "M21 12A9 9 0 1 1 12 3v9z M15 2.5A9 9 0 0 1 21.5 9H15z";
+
+    /** A search box (Lucide "search"). */
+    public static final String SEARCH = "M3 11a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M21 21l-4.3-4.3";
+
+    /** Money into the city: an arrow down onto a line (drawn here). */
+    public static final String ARROW_IN = "M12 3v12 M7 10l5 5 5-5 M5 21h14";
+
+    /** ...and out of it: an arrow up off a line (drawn here). */
+    public static final String ARROW_OUT = "M12 21V9 M7 14l5-5 5 5 M5 3h14";
+
+    /** Inflation (Lucide "thermometer"). */
+    public static final String THERMO = "M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z";
+
+    /** Trust (Lucide "handshake"). */
+    public static final String HANDSHAKE = "M11 17l2 2a1 1 0 1 0 3-3 M14 14l2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4 M21 3l1 11h-2 M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3 M3 4h8";
+
+    /** The vault of reserves (Lucide "vault"). */
+    public static final String VAULT = "M3 3h18v18H3z M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M12 12h.01 M7 21v1 M17 21v1";
+
+    /** The policy rate's dial (Lucide "percent"). */
+    public static final String PERCENT = "M19 5 5 19 M6.5 4a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5 M17.5 15a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5";
+
+    /** A map tint (Lucide "map"). */
+    public static final String MAPTINT = "M14.1 6.3 9.9 4.2a2 2 0 0 0-1.8 0L3.6 6.4A1 1 0 0 0 3 7.3v12.1a1 1 0 0 0 1.4.9l3.7-1.9a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.5-2.2a1 1 0 0 0 .6-.9V5.3a1 1 0 0 0-1.4-.9l-3.7 1.9a2 2 0 0 1-1.8 0z M9 4v15 M15 6v15";
+
+    /** One person (Lucide "user"): the single adult (UX20; Icons.ofShape). */
+    public static final String PERSON = "M19 21v-2a4 4 0 0 0 -4-4H9a4 4 0 0 0 -4 4v2 M12 3 a4 4 0 1 0 0 8 a4 4 0 1 0 0-8";
+
+    /** Two people (Lucide "users"): the couple (UX20; Icons.ofShape). */
+    public static final String COUPLE = "M16 21v-2a4 4 0 0 0 -4-4H6a4 4 0 0 0 -4 4v2 M9 3 a4 4 0 1 0 0 8 a4 4 0 1 0 0-8"
+            + " M22 21v-2a4 4 0 0 0 -3-3.87 M16 3.13a4 4 0 0 1 0 7.75";
 
     /**
      * An outline made smaller and moved on its grid, as path data: every coordinate times `scale`, then moved by (dx, dy) - the

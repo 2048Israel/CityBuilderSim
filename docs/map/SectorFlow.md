@@ -1,6 +1,6 @@
 # SectorFlow.java - 373 lines · 22 methods · 6 constants · model
 
-`ham/citybuildersim/SectorFlow.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SectorFlow.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > One business's month as a flow (0.7.30): what went in, what its plant made
 > of it and what held the plant back, and what came out - each good's units
@@ -33,7 +33,7 @@
 
 **Uses:** [Sankey](Sankey.md) (33), [Good](Good.md) (10), [Sector](Sector.md) (8), [Formats](Formats.md) (6), [BuildCard](BuildCard.md) (4), [GoodsMarket](GoodsMarket.md) (2), [Game](Game.md) (1), [Statement](Statement.md) (1), [Markets](Markets.md) (1), [Construction](Construction.md) (1), [RealEstate](RealEstate.md) (1)
 
-**Used by (8):** [IndustryViewCheck](IndustryViewCheck.md), [KeptCheck](KeptCheck.md), [ReadPathCheck](ReadPathCheck.md), [SankeyCheck](SankeyCheck.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md)
+**Used by (16):** [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [ChainView](ChainView.md), [ChainViewCheck](ChainViewCheck.md), [IndustryViewCheck](IndustryViewCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptCheck](KeptCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [ReadPathCheck](ReadPathCheck.md), [SankeyCheck](SankeyCheck.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorScreen](SectorScreen.md), [SectorStatements](SectorStatements.md), [SectorsView](SectorsView.md), [SectorsViewCheck](SectorsViewCheck.md)
 
 ## Sections
 

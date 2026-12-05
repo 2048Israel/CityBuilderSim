@@ -150,6 +150,11 @@ final class MapCards {
         return true;
     }
 
+    /** (UXM1) The page's set read again where the frame stands, with nothing else redrawn: a row under the pointer lights the map, or leaves it. */
+    void relight() {
+        place(ui.frame.modeName());
+    }
+
     /** The set lit by hand put out. */
     void putOut() {
         held = null;
@@ -192,6 +197,9 @@ final class MapCards {
         if (g == null) return null;
         switch (ui.replayTabOf(ui.currentScreen)) {
             case "sector": {
+                // (UXM1) The row under the pointer first: the list's lights its sector's plants, The month's its kind alone.
+                MapBuildings.Lit under = ui.sectorScreen.underPointer();
+                if (under != null) return under;
                 Sector s = ui.sectorScreen.openSector;
                 return s == null ? null : MapBuildings.works(g, s);
             }
@@ -216,6 +224,9 @@ final class MapCards {
                 if (on.isEmpty()) return null;
                 return MapBuildings.of(g, "order|" + on, on.size() == 1 ? on.get(0) : "The kinds ordered", t -> on.contains(t.getName()));
             }
+            case "bank":
+                // (UX22) Lending's map by credit stage, while its switch is on and the page is in the panel.
+                return ui.bankScreen.litSet();
             default:
                 return null;
         }
@@ -485,6 +496,7 @@ final class MapCards {
             kids.add(Kept.scope("more", () -> muted("and " + Money.people(more) + " of " + kinds + (kinds == 1 ? " more kind" : " more kinds"))));
         }
         if (rows.isEmpty()) kids.add(Kept.scope("none", () -> muted("None stands yet")));
+        if (set.tone() != null) kids.addAll(toneLines(set));
         long onSite = set.onSite();
         if (onSite > 0) kids.add(Kept.scope("site", () -> {
             Label l = muted(Money.people(onSite) + " on site");
@@ -497,6 +509,24 @@ final class MapCards {
             return Pieces.door("Back to " + (backWords == null ? "the page" : backWords), Palette.TEXT_LABEL, go);
         }));
         return kids;
+    }
+
+    /** The key of a set lit in a tone of the page's (UX22): the lines the page says (BankScreen.creditLegend()), the first in the tone, which sectors are lit and that the rest are not. */
+    private List<Node> toneLines(MapBuildings.Lit set) {
+        // (UXM1) The bank's map by credit stage says its stages; a row under the pointer that lights in a tone says its own lines.
+        List<String> said = BankScreen.CREDIT_STAGE.equals(set.key()) ? ui.bankScreen.creditLegend() : ui.sectorScreen.underWords();
+        List<Node> out = new ArrayList<>();
+        for (int i = 0; i < said.size(); i++) {
+            String words = said.get(i);
+            boolean lit = i == 0;
+            out.add(Kept.scope("tone" + i, () -> {
+                Label l = muted(words);
+                if (lit) l.setStyle(Palette.words(Palette.SIZE_LABEL, set.tone()));
+                l.setWrapText(true);
+                return l;
+            }));
+        }
+        return out;
     }
 
     /** A kind's row: its owner's colour, its name and how many stand. */

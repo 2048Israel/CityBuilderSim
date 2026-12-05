@@ -408,6 +408,23 @@ public class Crime {
     /** ...and with no police at all, for how much the police are taking off. */
     public double crimesWithoutPolice() { return crimesAt(0); }
 
+    /** What one more station would buy: the coverage and the month's crimes now, and with its officers on the beat (UX20). */
+    public record Forecast(double coverageNow, double coverageWith, double crimesNow, double crimesWith) { }
+
+    /**
+     * One more station's forecast (UX20, docs/queue/UX20.md 7): this month's
+     * coverage and crimes, and both again with {@code stationOfficers} more
+     * staffed officers, at this month's reasons (crimesAt()). Null for a city
+     * nobody lives in, where coverage means nothing. WHY: Services worked it
+     * out in the screen (ServicesScreen.forecastWords()), and Safety's Build
+     * card wants the same figure; one getter, so the two cannot disagree.
+     */
+    public Forecast oneMoreStation(double stationOfficers) {
+        if (!(population > 0)) return null;
+        double more = coverageOf(officers + stationOfficers, population);
+        return new Forecast(coverage, more, crimes, crimesAt(more));
+    }
+
     public double getViolent()         { return violent; }
     public double getProperty()        { return crimes - violent; }
     public double getKilled()          { return killed; }

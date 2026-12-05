@@ -1,6 +1,6 @@
-# ChartModel.java - 1,093 lines · 81 methods · 14 constants · model
+# ChartModel.java - 1,111 lines · 82 methods · 14 constants · model
 
-`ham/citybuildersim/ChartModel.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ChartModel.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > What a time chart shows, as numbers: the window of months it looks at and
 > how a drag, a wheel, a range button and the overview move it; the ticks on
@@ -30,7 +30,7 @@
 
 **Uses:** [DecisionLog](DecisionLog.md) (20), [CityCalendar](CityCalendar.md) (13), [PriceIndex](PriceIndex.md) (9), [YearBook](YearBook.md) (6), [HistorySave](HistorySave.md) (4)
 
-**Used by (21):** [BankCheck](BankCheck.md), [BankScreen](BankScreen.md), [ChartBench](ChartBench.md), [ChartCheck](ChartCheck.md), [ChartFitBench](ChartFitBench.md), [FinancesScreen](FinancesScreen.md), [ForeignDebtCheck](ForeignDebtCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [HistoryCheck](HistoryCheck.md), [HistoryScreen](HistoryScreen.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [KeptTimingCheck](KeptTimingCheck.md), [OilView](OilView.md), [Pieces](Pieces.md), [ReadPathCheck](ReadPathCheck.md), [ResearchViewCheck](ResearchViewCheck.md), [TimeChart](TimeChart.md), [TradeScreen](TradeScreen.md), [VaultTable](VaultTable.md)
+**Used by (22):** [BankCheck](BankCheck.md), [BankScreen](BankScreen.md), [ChartBench](ChartBench.md), [ChartCheck](ChartCheck.md), [ChartFitBench](ChartFitBench.md), [EdgeBench](EdgeBench.md), [FinancesScreen](FinancesScreen.md), [ForeignDebtCheck](ForeignDebtCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [HistoryCheck](HistoryCheck.md), [HistoryScreen](HistoryScreen.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [KeptTimingCheck](KeptTimingCheck.md), [OilView](OilView.md), [Pieces](Pieces.md), [ReadPathCheck](ReadPathCheck.md), [ResearchViewCheck](ResearchViewCheck.md), [TimeChart](TimeChart.md), [TradeScreen](TradeScreen.md), [VaultTable](VaultTable.md)
 
 ## Sections
 
@@ -74,7 +74,7 @@
 | 70 | `ChartModel.AXIS_PAD` | `.06` | Headroom a value axis leaves above and below what is drawn, as a share of the range: a line at its extreme is not drawn along the frame. |
 | 73 | `ChartModel.OWN_PANE_SHARE` | `1.0 / 3` | The own-pane rule's third (UX23-C): two lines of one unit share an axis only while the one that moves less in the window moves at least this share as far as the other; under it, it gets a pane of its own, so it is not... |
 | 76 | `ChartModel.OWN_PANE_REJOIN` | `0.4` | The share a line already in a pane of its own must move again, as far as the line it left, before it rejoins that axis (UX23-C's review, P3): above OWN_PANE_SHARE, so a line near the third does not flip panes as month... |
-| 1072 | `ChartModel.SESSION` | `new java.util.concurrent.ConcurrentHashMap<>()` | Every chart's setup this session, by its key. |
+| 1085 | `ChartModel.SESSION` | `new java.util.concurrent.ConcurrentHashMap<>()` | Every chart's setup this session, by its key. |
 
 ## Fields (state)
 
@@ -98,12 +98,13 @@
 | 1036 | `private final Map<String, Boolean> groupsOpen` |  |
 | 1037 | `private boolean index, pickerOpen` |  |
 | 1038 | `private String filter` |  |
+| 1078 | `private final java.util.Set<String> apart` | KFS1: the own-pane rule's memory, here and not on the chart's node. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 1057 | **type** `public final class ChartModel` | What a time chart shows, as numbers: the window of months it looks at and how a drag, a wheel, a range button and the overview move it; the ticks on its two axes; and the bands, the episodes and the decisions it lays ... |
+| 37 | 1075 | **type** `public final class ChartModel` | What a time chart shows, as numbers: the window of months it looks at and how a drag, a wheel, a range button and the overview move it; the ticks on its two axes; and the bands, the episodes and the decisions it lays ... |
 
 ### THE WINDOW (lines 78-248)
 
@@ -225,11 +226,11 @@
 | 1008 | 5 | `private static int firstOf(Group g)` | A group's first line, in the order the lines were handed. |
 | 1015 | 5 | `public static int paneCount(Lay[] lays)` | How many panes a lay draws: one more than the highest pane any line is in (0 with no lines). |
 
-### kept for the session, never in the save (lines 1021-1093)
+### kept for the session, never in the save (lines 1021-1111)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1031 | 39 | **type** `public static final class Setup` | What the player has made of one chart, kept for the session by the chart's key and never written to the save (no format bump; DataSave reads nothing here): its window; the lines added from the picker, in the order add... |
+| 1031 | 52 | **type** `public static final class Setup` | What the player has made of one chart, kept for the session by the chart's key and never written to the save (no format bump; DataSave reads nothing here): its window; the lines added from the picker, in the order add... |
 | 1041 | 4 | `public Setup(ChartModel window, java.util.Set<String> hidden)` _(in ChartModel.Setup)_ | A setup over this window and this set of hidden lines - a screen's own, which it keeps itself. |
 | 1046 | 1 | `public ChartModel window()` _(in ChartModel.Setup)_ |  |
 | 1048 | 1 | `public java.util.Set<String> hidden()` _(in ChartModel.Setup)_ | The legend's hidden lines, by key: still drawn on the legend, not in the plot. |
@@ -245,8 +246,9 @@
 | 1065 | 1 | `public void filter(String text)` _(in ChartModel.Setup)_ |  |
 | 1067 | 1 | `public boolean groupOpen(String group, boolean otherwise)` _(in ChartModel.Setup)_ | Whether a group of the picker is open; `otherwise` for one the player has not touched. |
 | 1068 | 1 | `public void openGroup(String group, boolean open)` _(in ChartModel.Setup)_ |  |
-| 1075 | 3 | `public static Setup setup(String key)` | The setup of the chart with this key: made once, with a window and a hidden set of its own, then the same for the session. |
-| 1080 | 1 | `public static boolean hasSetup(String key)` | Whether a chart with this key has a setup yet this session (ChartCheck: nothing made by merely looking). |
-| 1087 | 3 | `public static void windowsBackOnRange()` | Another city opened (HistoryScreen.leaveCity()): every chart's window back on its range, as City History's own is - a window typed for one city's years means nothing in another's. |
-| 1092 | 1 | `public ChartModel()` | A fresh window: no data yet; the first setData() opens it on DEFAULT_RANGE. |
+| 1081 | 1 | `public java.util.Set<String> apart(boolean main)` _(in ChartModel.Setup)_ | The lines the own-pane rule last put in a pane of their own on this key's small chart, or (`main`) its big one (City History's, a full-size twin), by key. |
+| 1088 | 3 | `public static Setup setup(String key)` | The setup of the chart with this key: made once, with a window and a hidden set of its own, then the same for the session. |
+| 1093 | 1 | `public static boolean hasSetup(String key)` | Whether a chart with this key has a setup yet this session (ChartCheck: nothing made by merely looking). |
+| 1101 | 7 | `public static void windowsBackOnRange()` | Another city opened (HistoryScreen.leaveCity()): every chart's window back on its range, as City History's own is - a window typed for one city's years means nothing in another's. |
+| 1110 | 1 | `public ChartModel()` | A fresh window: no data yet; the first setData() opens it on DEFAULT_RANGE. |
 

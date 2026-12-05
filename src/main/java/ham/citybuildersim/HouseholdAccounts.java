@@ -554,6 +554,8 @@ public class HouseholdAccounts {
     /** RES4: the row's total parking bill in a live city (the bays its households lease); a bare accounts fixture pays none. */
     private java.util.function.IntToDoubleFunction typedParking = r -> 0;
     public void setTypedParking(java.util.function.IntToDoubleFunction parking) { typedParking=parking; }
+    /** ...and what the row's households paid for their bays this month (UX20: a tier's flow), nothing where none is leased or it is not a number. */
+    public double getRowParking(int row) { double p = typedParking.applyAsDouble(row); return p > 0 ? p : 0; }
     private final double[] rowShopping  = new double[ROWS];
     private final double[] rowPeople    = new double[ROWS];
     private final double[] rowHouseholds = new double[ROWS];
@@ -840,6 +842,7 @@ public class HouseholdAccounts {
             for (int r = 0; r < ROWS; r++) rowHomeFuel[r] = homeFuel * rowDoors[r] / doors;
         }
 
+        strayWages();
         /*
          * Contributions follow WAGES, not people - it is a slice off a payslip,
          * so a tier that earns nothing contributes nothing. The pension goes
@@ -861,6 +864,34 @@ public class HouseholdAccounts {
         rowPensions[RETIRED] = pensions;
         rowBenefits[UNEMPLOYED] = eiBenefits;
         rowBenefits[STUDENTS] = studentGrants;
+    }
+
+    /**
+     * WAGES GO TO A ROW THE CENSUS COUNTS (TG2, EDU3, 2026-12-02; REV-EDU3). A tier's wages are struck on the live fill and its row's households
+     * on the census before it, and graduates re-clear the labour market after the census, so a post can be filled in a tier the census left
+     * with no household: its wages were handed to a row with no cell to take them, and HouseholdBalance booked them as UnsettledIncome
+     * (LongPlaytest's 1900 city on EDU3's course, m414: one UNIV_SCIENCE post, the PROFESSIONAL row's 0.35). The worker is a household the
+     * census counted in another row, so the tier's wages and their tax go to the tiers that hold households, by their people, as tuition
+     * goes by headcount with no student row; the payslip's slices (contributions and premiums) follow the wages after this. Nothing moves
+     * while every tier paid holds a household, so a month without the lag is the arithmetic it always was, to the bit.
+     */
+    private void strayWages() {
+        int tiers = Math.min(PayTier.values().length, ROWS);
+        double wages = 0, tax = 0, people = 0;
+        for (int r = 0; r < tiers; r++) {
+            if (rowHouseholds[r] > 0) people += rowPeople[r];
+            else { wages += rowWages[r]; tax += rowTax[r]; }
+        }
+        if ((wages == 0 && tax == 0) || !(people > 0)) return;
+        for (int r = 0; r < tiers; r++) {
+            if (rowHouseholds[r] > 0) {
+                rowWages[r] += wages * rowPeople[r] / people;
+                rowTax[r] += tax * rowPeople[r] / people;
+            } else {
+                rowWages[r] = 0;
+                rowTax[r] = 0;
+            }
+        }
     }
 
     /* =====================================================================
@@ -1096,6 +1127,49 @@ public class HouseholdAccounts {
         Statement s = statementFor(families, shape, tier);
         double homes = families == null || !stage.forms(shape) ? 0 : families.get(shape, tier, stage);
         return new Statement(homes, s.people(), s.income(), s.tax(), s.rent(), s.fees(), s.shopping(), s.left());
+    }
+
+    /**
+     * The statement a cell of Household money's matrix reads (UX20, REV-UX20): a working shape's at its tier
+     * (statementFor()), a retired shape's at the retired slot, PayTier.values()[0], where the families keep the
+     * shape's whole census (HS1), whichever tier its people retired from: one pension a head, the month rowLeft()
+     * and the page's left over have read since HS1. Reads; changes nothing. WHY: monthsOfCover() divided by the
+     * former tier's statement, which charges that working tier's fares, fuel to work, interest and bank fee a
+     * household, while the left over printed the slot's, so one retired cell could read "+$x" in one view and
+     * short in the other.
+     */
+    public Statement cellStatement(FamilyModel families, FamilyStructure shape, PayTier tier) {
+        return statementFor(families, shape, shape.isRetired() ? PayTier.values()[0] : tier);
+    }
+
+    /**
+     * What one household's fees are made of (UX20, docs/queue/UX20.md 7): the seven parts statementFor() adds
+     * into {@link Statement#fees()}, each from the same per-unit rate it charges. All in the game's thousands.
+     *
+     * <p>WHY. The opened statement printed five of them (care and school, the fares, the fuel to work, the interest,
+     * the bank's fee) and statementFor() charges seven: the homes' lamp oil and coal (R0c) and the bays the
+     * households lease (RES4) were in the fees and on no line, so the big city's unskilled single adult's lines left
+     * $142.4k over a printed $139k (UX19A's CHECK). The screen worked the five out itself; it reads the seven here.
+     */
+    public record FeeParts(double careAndSchool, double fares, double fuel, double interest, double bankFees,
+                           double homeFuel, double parking) {
+        /** The parts together: statementFor()'s fees, within the rounding of adding them in another order. */
+        public double total() { return careAndSchool + fares + fuel + interest + bankFees + homeFuel + parking; }
+    }
+
+    /**
+     * One household's fees by part, for a shape at a tier: statementFor()'s divisions, the same rates and the same
+     * conditions (the homes' fuel only when its row paid any, the bays only when they cost anything), nothing new
+     * allocated. Changes nothing: statementFor() is as it was, and this reads what it reads.
+     */
+    public FeeParts feePartsFor(FamilyStructure shape, PayTier tier) {
+        double people = shape.size();
+        int t = tier.ordinal();
+        double homes = rowHouseholds[t];
+        double homeFuel = rowHomeFuel[t] > 0 ? rowHomeFuelPerDoor(t) : 0;
+        double parking = rowHouseholds[t] > 0 ? typedParking.applyAsDouble(t) / rowHouseholds[t] : 0;
+        return new FeeParts(people * careAndSchoolPerHead(), people * rowFaresPerHead(t), people * rowFuelPerHead(t),
+                homes > 0 ? rowInterest[t] / homes : 0, homes > 0 ? rowAccountFees[t] / homes : 0, homeFuel, parking > 0 ? parking : 0);
     }
 
     public double getRowWages(int row)      { return rowWages[row]; }
@@ -1365,6 +1439,21 @@ public class HouseholdAccounts {
 
     public double getRowSaving(int row) {
         return getRowDisposable(row) + rowFoodAssistance[row] - getRowSpending(row);
+    }
+
+    /**
+     * What a tier row has left after every charge a household's statement makes (statementFor()'s fees, UX20):
+     * getRowSaving() less the fuel to work, the fares, the homes' fuel and the parking bays, which getRowSpending()
+     * was written before. Household money's "every household" row and the tier's flow (HouseholdFlow.ofTier) read
+     * it; the month does not (Game.burialShare() reads getRowSaving()). Reads; changes nothing.
+     */
+    public double getRowLeftOver(int row) {
+        return getRowSaving(row) - rowFuel[row] - rowFares[row] - rowHomeFuel[row] - getRowParking(row);
+    }
+
+    /** One household's share of getRowLeftOver(): the row's left over over its households, 0 for a row with none (UX20: the "every household" row's cell). Reads; changes nothing. */
+    public double getRowLeftOverPerHousehold(int row) {
+        return rowHouseholds[row] > 0 ? getRowLeftOver(row) / rowHouseholds[row] : 0;
     }
 
     /** Saving as a share of take-home. Zero income has no rate, only a deficit. */

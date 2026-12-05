@@ -125,6 +125,12 @@ public final class PagePictures {
         // (UX16) ...and the same page for plots the town is short for, the bond's dropdown unfolded on the bond at 10 years and the bill moved to 12 months.
         out.add(new Page("land-funding-term", () -> landFunding(ui, g, 12, 10, GapFunding.Way.BOND)));
         out.add(new Page("land-short", () -> { ui.pressRail("land"); ui.landScreen.showFellShort("bond", 2, 5); }));
+        // (UX21) The office's Zoning tab (Policy › Zoning's pages, moved): the ground, and the first zone's own page where the city has one.
+        out.add(new Page("land-zoning", () -> { ui.pressRail("land"); ui.landScreen.openZoning(null); }));
+        if (!g.getZoning().zones().isEmpty()) {
+            String zone = ZoningScreen.zonePage(g.getZoning().zones().get(0).sector());
+            out.add(new Page("land-zoning-zone", () -> { ui.pressRail("land"); ui.landScreen.openZoning(zone); }));
+        }
         out.add(new Page("people", () -> ui.pressRail("population")));
         out.add(new Page("people-household", () -> { ui.pressRail("population"); ui.peopleScreen.showHouseholdMenu(); }));
         for (String[] sp : KeptBench.servicesPages()) {
@@ -135,6 +141,10 @@ public final class PagePictures {
             out.add(new Page("infrastructure-" + slug(p), () -> { ui.pressRail("infrastructure"); ui.infrastructureScreen.open(p); }));
         }
         out.add(new Page("sectors", () -> ui.pressRail("sector")));
+        // (UX20) Sectors' first chip, what the city makes: it was Government's Output page.
+        out.add(new Page("sectors-economy", () -> { ui.pressRail("sector"); ui.sectorScreen.openEconomy(); }));
+        // (UX21) ...and its third, the chain.
+        out.add(new Page("sectors-chain", () -> { ui.pressRail("sector"); ui.sectorScreen.openTop(SectorScreen.TOP_PAGES[2]); }));
         Sector books = booksSector(g);
         if (books != null) {
             for (String p : SectorScreen.SECTOR_PAGES) {
@@ -169,6 +179,15 @@ public final class PagePictures {
         for (String p : CentralBankScreen.PAGES) {
             out.add(new Page("bank-central-" + slug(p), () -> { ui.pressRail("bank"); ui.bankScreen.openCentral(p); }));
         }
+        // (UX22) The bond market, the Bank's third place (it stood in Finances): every issue, and the largest bond's book picked (docked in the panel, in the page's own column wide).
+        out.add(new Page("bank-bonds", () -> { ui.pressRail("bank"); ui.bankScreen.openBonds(); }));
+        out.add(new Page("bank-bonds-a-bond", () -> {
+            ui.pressRail("bank");
+            ham.citybuildersim.CorporateBond most = null;
+            for (ham.citybuildersim.CorporateBond c : g.getBondMarket().getBonds()) if (most == null || c.face() > most.face()) most = c;
+            if (most != null) ui.financesScreen.openBondBook(most.id());
+            else ui.bankScreen.openBonds();
+        }));
         for (String p : TradeScreen.PAGES) {
             // (UX24) -Dpictures.river=true draws The month as the river rather than the steps; without it the walk is as it was.
             out.add(new Page("trade-" + slug(p), () -> {
@@ -185,9 +204,14 @@ public final class PagePictures {
         }
         out.add(new Page("history", () -> ui.pressRail("reports")));
         out.add(new Page("rankings", () -> ui.pressRail("rankings")));
-        // (UX11) What opens under Finances' areas: a line of the book, closing one, a security of the fund.
+        // (UX11) What opens under Finances' areas: a line of the book, closing one, a security of the fund. (UX22) A line's page and Close it now are one ticket on the book now: the first is the book with the longest line's ticket open, the second the same ticket with half its face asked (the names stay, so a picture is the same picture before and after).
         out.add(new Page("finances-line", () -> { ui.pressRail("finances"); if (!g.getDebtManager().getDebt().isEmpty()) ui.financesScreen.openLine(longest(g)); }));
-        out.add(new Page("finances-close", () -> { ui.pressRail("finances"); if (!g.getDebtManager().getDebt().isEmpty()) ui.financesScreen.openClose(longest(g)); }));
+        out.add(new Page("finances-close", () -> {
+            ui.pressRail("finances");
+            if (g.getDebtManager().getDebt().isEmpty()) return;
+            ui.financesScreen.openClose(longest(g));
+            ui.financesScreen.askHalf(longest(g));
+        }));
         out.add(new Page("finances-security", () -> {
             ui.pressRail("finances");
             ui.financesScreen.open(FundScreen.AREA, "Portfolio", null);
@@ -229,6 +253,10 @@ public final class PagePictures {
             ui.policyScreen.stage(PolicyScreen.subsidyKey(g.getSectors().all().get(0)), 1);
             ui.redraw();
         }));
+        // (UXM1) The map's half of UX21: the traffic lens from Roads, and the list's row under the pointer lighting its plants; after the
+        // opening policies, so that no other page's number moves.
+        out.add(new Page("map-traffic", () -> MapBench.pictureTraffic(ui, g)));
+        out.add(new Page("map-list-hover", () -> MapBench.pictureListHover(ui, g)));
         for (int i = 0; i < out.size(); i++) {
             Page p = out.get(i);
             out.set(i, new Page(String.format("%03d-%s", i, p.name()), p.open()));

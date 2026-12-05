@@ -454,6 +454,262 @@ public final class SectorStatements {
     }
 
     /* =====================================================================
+       THE MONTH'S MONEY AS A SANKEY (UX21; study UX19 B, mockup 16)
+
+       The books' Picture draws a business's month as four columns on UX24's
+       drawer: what it sold (SectorFlow's Out rows by good, abroad and at
+       home, and a refunded sales tax), the revenue, its costs (a node for
+       each income statement line that takes money from it) and its profit,
+       and who got each dollar. Every figure is a row of the income statement
+       or of the cash flow statement, or a row of the flow where the statement
+       opens into one; the only figures made here are differences, and each
+       is a CLOSING band worked out in Sankey.Builder.close(): the profit
+       (the revenue less the costs), the loss in its stead, what it kept (the
+       profit less what it paid its owners) and what it drew from its cash
+       (what it paid its owners past the profit). The profit is the
+       statement's PROFIT line, the trading result; what lies outside it
+       (sankeyFoot(), the lines of "Outside the trading result") is not drawn
+       and the screen says it in a line under the picture.
+       ===================================================================== */
+
+    /** The heads over the books' Sankey's four columns. */
+    public static final List<String> BOOKS_HEADS = List.of("What it sold", "Its revenue", "Its costs", "Who got it");
+
+    /** What a node's door starts with when it opens a row of the income statement, the row's id after it: the screen opens its Statement view at that row. */
+    public static final String DOOR_INCOME = "income:";
+
+    /** What a node's door starts with when it opens a row of the cash flow statement, the row's id after it. */
+    public static final String DOOR_CASH = "cash:";
+
+    /** The books' Sankey's nodes that are no row's, by key: the revenue, the profit and the loss in its stead, what went to its owners, what it kept and what it drew from its cash. */
+    public static final String BOOKS_REVENUE = "books:revenue", BOOKS_PROFIT = "books:profit", BOOKS_LOSS = "books:loss",
+            BOOKS_OWNERS = "books:owners", BOOKS_KEPT = "books:kept", BOOKS_DRAWN = "books:drawn";
+
+    /** The books' Sankey's node of one cost row, by key: this, then the row's id. */
+    public static final String BOOKS_COST = "cost:";
+
+    /** The books' Sankey's last column, by key: those who got the dollars (the cost of sales split abroad and the town's sellers, its workers, the city, the town's builders, its lenders). */
+    public static final String WHO_ABROAD = "who:abroad", WHO_SELLERS = "who:sellers", WHO_WORKERS = "who:workers",
+            WHO_CITY = "who:city", WHO_BUILDERS = "who:builders", WHO_LENDERS = "who:lenders";
+
+    /**
+     * The income statement's lines the Sankey draws a cost node for, in the statement's order: the sales tax first (a cost when
+     * remitted; refunded it is a source on the left), then every line from the cost of sales to the business tax. There is no
+     * rent line: a business here buys its premises (the investing section's "Its own premises") and pays none.
+     */
+    static final String[] BOOKS_COST_ROWS = { SALES_TAX, INPUTS, PAYROLL, ELECTRICITY, WATER, MAINTENANCE, PROPERTY_TAX,
+            INTEREST, BORROWING_COSTS, TAX };
+
+    /** A column-3 node: who a cost went to. */
+    private record Payee(String key, String label, String tone, Sankey.Icon icon) { }
+
+    private static final Payee PAY_ABROAD = new Payee(WHO_ABROAD, "Abroad", "BUSINESS_DARK", Sankey.Icon.GLOBE),
+            SELLERS = new Payee(WHO_SELLERS, "The town's sellers", "BUSINESS", Sankey.Icon.PLANT),
+            WORKERS = new Payee(WHO_WORKERS, "Its workers", "PEOPLE", Sankey.Icon.HOUSEHOLDS),
+            CITY = new Payee(WHO_CITY, "The city", "MONEY", Sankey.Icon.CITY),
+            BUILDERS = new Payee(WHO_BUILDERS, "The town's builders", "BUSINESS", Sankey.Icon.PLANT),
+            LENDERS = new Payee(WHO_LENDERS, "Its lenders", "MONEY_LIGHT", Sankey.Icon.BANK);
+
+    /** Who a cost row's money went to; the cost of sales has two (the flow's In rows split it), so it has none here. */
+    private static Payee payee(String rowId) {
+        switch (rowId) {
+            case PAYROLL:      return WORKERS;
+            case MAINTENANCE:  return BUILDERS;
+            case INTEREST:
+            case BORROWING_COSTS: return LENDERS;
+            case INPUTS:       return null;
+            // The sales and profit taxes, the property tax, and the water and power its utilities bill: the city's.
+            default:           return CITY;
+        }
+    }
+
+    /**
+     * One business's month as a Sankey (UX21): what it sold, the revenue, its costs and its profit, and who got it. Pure: the
+     * statements' rows and the flow's, and the differences as CLOSING bands.
+     *
+     * <ul>
+     * <li>Column 0, what it sold: each of the flow's Out rows by good (work billed by its name), its moneyHome a FLOW band and
+     *     its moneyAbroad an ABROAD band into the revenue; the sales tax where it was refunded, and the coupon on its dollars
+     *     abroad (the profit's finance income, an ABROAD band); a cost row that came out positive (money paid back) is a source
+     *     too, and a sale that came out negative is a band out of the revenue to a node of its own in the costs' column.
+     * <li>Column 1, the revenue: the statement's revenue line, its door; with the refund, the finance income and any paid-back
+     *     figure above, what the bands into it come to. A loss is a CLOSING band into it from a "loss" node in column 0.
+     * <li>Column 2, its costs: a node for each cost row shown and not nothing, by its own label and door; and the profit, a
+     *     CLOSING node, the revenue less those costs (the statement's PROFIT line).
+     * <li>Column 3, who got it: the cost of sales split by the flow's In rows (moneyAbroad to "Abroad" as an ABROAD band, moneyHome
+     *     to the town's sellers), the wages to its workers, the taxes and the water and power to the city, the repairs to the
+     *     town's builders, the finance costs to its lenders; from the profit what it paid its owners (the cash flow's DIVIDENDS
+     *     and BOUGHT_BACK) and what it kept, a CLOSING band; where it paid out more than the profit (or made none), the rest is a
+     *     CLOSING band into its owners from a node "drawn from its cash" and nothing is kept.
+     * </ul>
+     */
+    public static Sankey sankey(Format f, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, SectorBooks.Debt debt,
+                                SectorFlow.Flow flow) {
+        Table inc = income(f, now, then, debt);
+        Table cash = cashFlow(now, then);
+        double tol = Sankey.Unit.MONEY.tolerance;
+        Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).style(Sankey.Style.PANEL.withHeads(BOOKS_HEADS));
+        b.node(BOOKS_REVENUE, f.revenue, 1, "BUSINESS_DARK", Sankey.Icon.COIN, DOOR_INCOME + REVENUE, false,
+                "what its sales came to, as the income statement's first line says it");
+
+        // ...what it sold, by good or work, abroad and at home.
+        for (SectorFlow.Out o : flow.outputs()) {
+            String id = o.work() ? o.name() : o.good().name();
+            String tone = o.work() ? "MONEY" : "BUSINESS";
+            Sankey.Icon icon = o.work() ? Sankey.Icon.WORK : Sankey.Icon.GOOD;
+            String note = SectorFlow.outNote(o, flow.counted());
+            Sankey.Node sold = new Sankey.Node("sold:" + id, o.name(), 0, tone, icon, DOOR_INCOME + REVENUE, false, note);
+            Sankey.Node back = new Sankey.Node("sold-back:" + id, sankeyLabel(o.name()) + " back", 2, tone, icon, DOOR_INCOME + REVENUE, false, note);
+            sale(b, sold, back, o.moneyHome(), Sankey.Kind.FLOW);
+            sale(b, sold, back, o.moneyAbroad(), Sankey.Kind.ABROAD);
+        }
+        // ...a refunded sales tax, and the coupon on its dollars abroad: rows of the statement that add to what it took in.
+        double refund = inc.now(SALES_TAX);
+        if (refund > 0) {
+            b.node("src:" + SALES_TAX, inc.row(SALES_TAX).label(), 0, "MONEY", Sankey.Icon.COIN, DOOR_INCOME + SALES_TAX, false,
+                    "what the city paid back of the sales tax it was owed");
+            b.flow("src:" + SALES_TAX, BOOKS_REVENUE, refund);
+        }
+        Row abroadRow = inc.row(FOREIGN_INCOME);
+        Sankey.Node finance = new Sankey.Node("src:" + FOREIGN_INCOME, abroadRow != null ? abroadRow.label() : "Interest abroad", 0, "BUSINESS_DARK", Sankey.Icon.GLOBE,
+                DOOR_INCOME + FOREIGN_INCOME, false, "what the world paid on its dollars abroad, kept there");
+        double abroadIncome = inc.now(FOREIGN_INCOME);
+        if (abroadIncome > 0) b.node(finance).abroad(finance.key(), BOOKS_REVENUE, abroadIncome);
+
+        // ...its costs, a node each, and who got them.
+        for (String id : BOOKS_COST_ROWS) {
+            Row r = inc.row(id);
+            if (r == null || !r.shown() || !Double.isFinite(r.now()) || r.now() == 0 || (id.equals(SALES_TAX) && r.now() > 0)) continue;
+            Payee who = payee(id);
+            String tone = who == null ? "BUSINESS_DARK" : who.tone();
+            if (r.now() > 0) {
+                // A cost that came out as money back: a source on the left, as an output paid back is.
+                b.node("cost-back:" + id, sankeyLabel(r.label()) + " back", 0, tone, Sankey.Icon.COIN, DOOR_INCOME + id, false, null);
+                b.flow("cost-back:" + id, BOOKS_REVENUE, r.now());
+                continue;
+            }
+            double cost = -r.now();
+            b.node(BOOKS_COST + id, sankeyLabel(r.label()), 2, tone, Sankey.Icon.COIN, DOOR_INCOME + id, false, null);
+            b.flow(BOOKS_REVENUE, BOOKS_COST + id, cost);
+            if (who != null) {
+                payTo(b, BOOKS_COST + id, who, cost, Sankey.Kind.FLOW, DOOR_INCOME + biggest(inc, who), feeders(inc, who));
+            } else {
+                double home = 0, abroad = 0;
+                for (SectorFlow.In i : flow.inputs()) {
+                    home += i.moneyHome();
+                    abroad += i.moneyAbroad();
+                }
+                payTo(b, BOOKS_COST + id, PAY_ABROAD, abroad, Sankey.Kind.ABROAD, DOOR_INCOME + id, mostly(flow.inputs(), true));
+                payTo(b, BOOKS_COST + id, SELLERS, home, Sankey.Kind.FLOW, DOOR_INCOME + id, mostly(flow.inputs(), false));
+            }
+        }
+
+        // ...and its profit, the revenue less the costs; a loss comes into the revenue from the left instead.
+        Sankey.Node loss = new Sankey.Node(BOOKS_LOSS, "Loss", 0, "TEXT_SPENT", Sankey.Icon.NONE, DOOR_INCOME + PROFIT, true,
+                "what its costs came to past what it took in, paid from its cash");
+        Sankey.Node profit = new Sankey.Node(BOOKS_PROFIT, "Profit", 2, "MONEY_DARK", Sankey.Icon.COIN,
+                DOOR_INCOME + PROFIT, true, "what it took in past its costs");
+        double gap = b.close(BOOKS_REVENUE, loss, profit);
+        double made = gap < -tol ? -gap : 0;
+
+        // ...and what it did with the profit: its owners first (the cash flow's two lines), what it kept the rest.
+        double div = cash.now(DIVIDENDS), bought = cash.now(BOUGHT_BACK);
+        double paid = -((Double.isFinite(div) ? div : 0) + (Double.isFinite(bought) ? bought : 0));
+        String ownersDoor = DOOR_CASH + (Math.abs(Double.isFinite(div) ? div : 0) >= Math.abs(Double.isFinite(bought) ? bought : 0) ? DIVIDENDS : BOUGHT_BACK);
+        Formats fm = Formats.INSTANCE;
+        String ownersNote = "paid to its shareholders " + fm.amount(Double.isFinite(div) ? -div : 0) + " · its own shares bought back "
+                + fm.amount(Double.isFinite(bought) ? -bought : 0);
+        Sankey.Node owners = new Sankey.Node(BOOKS_OWNERS, "Its owners", 3, "PEOPLE_DARK", Sankey.Icon.HOUSEHOLDS, ownersDoor, false, ownersNote);
+        Sankey.Node kept = new Sankey.Node(BOOKS_KEPT, "What it kept", 3, "TEXT_SPENT", Sankey.Icon.NONE, DOOR_INCOME + PROFIT, true,
+                "the profit past what it paid its owners, kept in the business");
+        Sankey.Node drawn = new Sankey.Node(BOOKS_DRAWN, "Drawn from its cash", 2, "TEXT_SPENT", Sankey.Icon.NONE, DOOR_CASH + NET_CHANGE, true,
+                "what it paid its owners past its profit, taken from the cash it had");
+        double toOwners = Math.min(made, Math.max(paid, 0));
+        if (toOwners > 0) b.node(owners).flow(BOOKS_PROFIT, BOOKS_OWNERS, toOwners);
+        if (made > 0) b.close(BOOKS_PROFIT, drawn, kept);
+        double over = Math.max(paid, 0) - toOwners;
+        if (over > tol) b.node(drawn).node(owners).closing(BOOKS_DRAWN, BOOKS_OWNERS, over);
+        return b.build();
+    }
+
+    /** One sale put where its sign sends it: into the revenue from its node, or (paid back) out of the revenue to its own node in the costs' column. NaN is linked and refused, listed by the Sankey. */
+    private static void sale(Sankey.Builder b, Sankey.Node sold, Sankey.Node back, double money, Sankey.Kind kind) {
+        if (money == 0) return;
+        if (Double.isNaN(money) || money > 0) {
+            b.node(sold).link(sold.key(), BOOKS_REVENUE, money, kind);
+        } else {
+            b.node(back).link(BOOKS_REVENUE, back.key(), -money, kind);
+        }
+    }
+
+    /** The most characters a node's label of the books' Sankey is given: the picture's labels stand in the gap beside a node, in the panel's width too, and are cut past it. */
+    static final int SANKEY_LABEL = 22;
+
+    /** A statement row's label as the books' Sankey says it: what stands before its first comma ("Borrowing costs, over each debt's life" is "Borrowing costs"), cut at a word at SANKEY_LABEL. */
+    static String sankeyLabel(String label) {
+        String s = label.contains(",") ? label.substring(0, label.indexOf(',')) : label;
+        if (s.length() <= SANKEY_LABEL) return s;
+        int at = s.lastIndexOf(' ', SANKEY_LABEL);
+        return at > 0 ? s.substring(0, at) : s.substring(0, SANKEY_LABEL);
+    }
+
+    /** A cost's money to one who got it: the node of the payee (once) and the band, from the cost's node. Nothing for a zero. */
+    private static void payTo(Sankey.Builder b, String from, Payee who, double money, Sankey.Kind kind, String door, String note) {
+        if (money == 0) return;
+        b.node(who.key(), who.label(), 3, who.tone(), who.icon(), door, false, note);
+        b.link(from, who.key(), money, kind);
+    }
+
+    /** The cost rows that went to this payee, as the statement shows them: shown, and a cost. */
+    private static List<Row> toPayee(Table inc, Payee who) {
+        List<Row> rows = new ArrayList<>();
+        for (String id : BOOKS_COST_ROWS) {
+            Row r = inc.row(id);
+            if (r != null && payee(id) == who && r.shown() && Double.isFinite(r.now()) && r.now() < 0) rows.add(r);
+        }
+        return rows;
+    }
+
+    /** The id of the biggest cost row that went to this payee: the row its node opens. */
+    private static String biggest(Table inc, Payee who) {
+        Row top = null;
+        for (Row r : toPayee(inc, who)) if (top == null || r.now() < top.now()) top = r;
+        return top == null ? REVENUE : top.id();
+    }
+
+    /** What a payee got, by the statement's rows, when it was paid from more than one: "Property tax $1.41k · Business tax $6.51k"; null when from one. */
+    private static String feeders(Table inc, Payee who) {
+        List<Row> rows = toPayee(inc, who);
+        if (rows.size() < 2) return null;
+        StringBuilder s = new StringBuilder();
+        for (Row r : rows) s.append(s.length() == 0 ? "" : " · ").append(r.label()).append(' ').append(Formats.INSTANCE.amount(-r.now()));
+        return s.toString();
+    }
+
+    /** What the inputs were mostly: the three that cost most, abroad or in the town, by name; null with none. */
+    private static String mostly(List<SectorFlow.In> inputs, boolean abroad) {
+        List<SectorFlow.In> top = new ArrayList<>();
+        for (SectorFlow.In i : inputs) if ((abroad ? i.moneyAbroad() : i.moneyHome()) > 0) top.add(i);
+        top.sort((a, c) -> Double.compare(abroad ? c.moneyAbroad() : c.moneyHome(), abroad ? a.moneyAbroad() : a.moneyHome()));
+        if (top.isEmpty()) return null;
+        StringBuilder s = new StringBuilder("mostly ");
+        for (int k = 0; k < Math.min(3, top.size()); k++) s.append(k == 0 ? "" : ", ").append(top.get(k).name());
+        return s.toString();
+    }
+
+    /**
+     * What lies outside the trading result: the lines of "Outside the trading result" together (the subsidy and the arrears, the
+     * interest on its bank balance and the coupons, the overdraft forgiven, the loans and bonds written off, the theft, and its
+     * borrowing's up-front costs where not yet expensed), the difference between the statement's bottom line, result(), and its
+     * PROFIT, which the books' Sankey draws as its profit. Not drawn: the screen says it under the picture (outsideTotal() of the
+     * month, to the bit of the sum). 0 when the statement has none.
+     */
+    public static double sankeyFoot(Table income) {
+        double bottom = result(income), profit = income.now(PROFIT);
+        return Double.isNaN(bottom) || Double.isNaN(profit) ? 0 : bottom - profit;
+    }
+
+    /* =====================================================================
        THE BALANCE SHEET (spec 4.2): STATEMENT OF FINANCIAL POSITION
 
        Current assets (cash, stock at today's price, what its buyers owe it)
@@ -890,6 +1146,22 @@ public final class SectorStatements {
         return average > 0 ? now.netIncome() * 12 / average : Double.NaN;
     }
 
+    /** Debt to equity: its loans and bonds over its owners' equity; NaN when its equity is nothing or less (UX21: the books' Picture and its ratios read it). */
+    public static double debtToEquity(SectorBooks.SectorMonth m) {
+        return m.equity() > 0 ? m.bondsPayable() / m.equity() : Double.NaN;
+    }
+
+    /** What it paid its owners in the month: its dividend and the shares it bought back, the cash flows' two lines for them (a positive sum). */
+    public static double paidToOwners(SectorBooks.SectorMonth m) {
+        return m.dividendsPaid() + m.sharesBoughtBack();
+    }
+
+    /** The share of its free cash flow it paid its owners (a fraction, 0.64 for 64%); NaN when its free cash flow is not above nothing or it paid them nothing. */
+    public static double ownersShareOfFree(SectorBooks.SectorMonth m) {
+        double free = freeCashOf(m), paid = paidToOwners(m);
+        return free > 0 && paid > 0 ? paid / free : Double.NaN;
+    }
+
     /** Cash on hand in days of what trading costs it: its cash over a thirtieth of the month's operating costs, interest and tax. */
     public static double daysOfCash(SectorBooks.SectorMonth m) {
         double spend = m.operatingCost() + m.propertyTax() + m.interest() + m.tax() + Math.max(0, m.salesTaxPaid());
@@ -966,7 +1238,7 @@ public final class SectorStatements {
                 -then.applyAsDouble(Bank.Line.SAVERS), 0);
         b.line(bankId(Bank.Line.WINDOW), "Borrowed overnight at the window", -now.applyAsDouble(Bank.Line.WINDOW),
                 -then.applyAsDouble(Bank.Line.WINDOW), 0);
-        b.line(bankId(Bank.Line.WHOLESALE_ABROAD), "Wholesale borrowing abroad", -now.applyAsDouble(Bank.Line.WHOLESALE_ABROAD),
+        b.line(bankId(Bank.Line.WHOLESALE_ABROAD), "Term wholesale borrowing abroad", -now.applyAsDouble(Bank.Line.WHOLESALE_ABROAD),
                 -then.applyAsDouble(Bank.Line.WHOLESALE_ABROAD), 0);
         b.groupTotal(B_EXPENSE, "Interest expense");
         b.subtotal(B_NII, "NET INTEREST INCOME");
@@ -1044,7 +1316,7 @@ public final class SectorStatements {
         sheetLine(b, "Net funding outside settled wholesale", Bank.Sheet.DEPOSIT_FUNDING, now, then);
         sheetLine(b, "Borrowed overnight at the window", Bank.Sheet.WINDOW, now, then);
         sheetLine(b, "Window interest accrued, still to pay", Bank.Sheet.WINDOW_INTEREST_DUE, now, then);
-        sheetLine(b, "Wholesale borrowing abroad", Bank.Sheet.WHOLESALE_ABROAD, now, then);
+        sheetLine(b, "Term wholesale borrowing abroad", Bank.Sheet.WHOLESALE_ABROAD, now, then);   // BFW1: a twelve-month ladder, a twelfth repriced a month
         sheetLine(b, "Deposits from abroad", Bank.Sheet.FOREIGN_DEPOSITS, now, then);
         sheetLine(b, "Shares the desk has sold short", Bank.Sheet.DESK_SHORT, now, then);
         sheetLine(b, "The discount on the city's paper, unearned", Bank.Sheet.UNEARNED_DISCOUNT, now, then);

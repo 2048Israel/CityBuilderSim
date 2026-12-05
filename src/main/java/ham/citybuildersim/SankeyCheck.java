@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.ui.BooksBench;
 import ham.citybuildersim.ui.SankeyPane;
 
 import java.io.OutputStream;
@@ -27,10 +28,18 @@ import java.util.Locale;
  *      drawn at MIN_PX and counted by hairline(); the labels of a column stand apart and inside the height.
  *
  *   3. EVERY WIDTH SUMS TO THE FIGURES IT SPLITS, within a cent, on the playtest's young town month by month, on its city
- *      of millions, and on a month with a deficit: the river's sold abroad is getExports(), bought abroad tradeImports(), its
+ *      of millions, and on a month with a deficit and one with a surplus, each caused by the policy rate under the world's and
+ *      over it (KFS1): the river's sold abroad is getExports(), bought abroad tradeImports(), its
  *      closing band |balance()|, and THE MONTH foots; every sector's Operations has its inputs sum to inputsMoney(), its
  *      outputs to revenueMoney(), each band its row's moneyHome or moneyAbroad, and the plant foots; refused() and foot()
- *      are empty for every Sankey drawn, at the panel's width and Wide's.
+ *      are empty for every Sankey drawn, at the panel's width and Wide's. And (UX20) Household money's flows, on the same two cities: each
+ *      shape x tier cell's HouseholdFlow.of ends in statementFor()'s left over (a short month as its closing band in), its fees node
+ *      is the statement's fees and its seven parts feePartsFor()'s fields, and each tier row's HouseholdFlow.ofTier ends in the
+ *      row's rows' left over with its fees the row's parts, every one of them footed, to scale and in Palette tones. And (UX20) the
+ *      government's month, GovernmentFlow.of(the accounts), on the same two cities and on a month the city runs a deficit: refused() and foot()
+ *      empty, every band the BudgetLines figure of its line (a line below nothing on the other side of what was taken in), the result the
+ *      accounts' getBalance() within a cent (a surplus closes as SURPLUS, a deficit as DEFICIT) and every line's door a page of Government's
+ *      tab and a line of BudgetLines.
  *
  *   4. THE PANE IS KEPT: across the clock's redraw the same SankeyPane is handed back, it paints nothing on a month its
  *      Sankey did not move, the page equals one built new, and the river's and the Operations page's scroll does not move.
@@ -78,6 +87,9 @@ public class SankeyCheck {
                 if (down != null) out.println("sections 4 and 5 skipped: the JavaFX toolkit cannot start here (" + down + "); the pane needs it to be laid out");
                 else SankeyPaneSections.run();
             }
+            if (runs(6)) bankSheet();
+            if (runs(7)) tradeByPartner();
+            if (runs(8)) books();
         } catch (Throwable t) {
             t.printStackTrace(out);
             fails++;
@@ -274,7 +286,7 @@ public class SankeyCheck {
     static Game city;
 
     static void cities() throws Exception {
-        out.println("--- 3. every width sums to the figures it splits, on both cities and on a month with a deficit ---");
+        out.println("--- 3. every width sums to the figures it splits, on both cities and on months with a deficit and a surplus ---");
         GameFiles files = GameFiles.scratch("sankeycheck");
         PrintStream real = System.out;
         System.setOut(QUIET);
@@ -286,9 +298,25 @@ public class SankeyCheck {
         }
         city = g;
         Tally young = new Tally();
-        int deficits = 0, surpluses = 0;
+        int deficits = 0, surpluses = 0, surplusesOver = 0, deficitsUnder = 0;
         int start = g.getMonth();
+        /*
+         * KFS1: each sign caused, through the policy rate a player sets. The town's own months were all deficits on HCT1's
+         * city (6 and 0), the surplus left to chance. The first half the city pays over the world by CapitalFlows.MAX_SPREAD:
+         * hot money arrives (LongPlaytest's "a city paying over the world"), a surplus. The second the rate falls to its
+         * floor, under the world's: that money leaves, and savers send theirs abroad, a deficit. The rate goes back after.
+         */
+        DebtManager dm = g.getDebtManager();
+        CapitalFlows flows = g.getCapitalFlows();
+        double rateBefore = dm.getPolicyRate(), arrivedBefore = flows.getLifetimeArrived(), departedBefore = Double.NaN;
+        dm.setPolicyRate(Math.min(DebtManager.MAX_POLICY_RATE, dm.worldRate() + dm.countryPremium() + CapitalFlows.MAX_SPREAD));
+        boolean under = false;
         while (g.getMonth() < start + MONTHS) {
+            if (!under && g.getMonth() >= start + MONTHS / 2) {
+                under = true;
+                departedBefore = flows.getLifetimeDeparted();
+                dm.setPolicyRate(DebtManager.MIN_POLICY_RATE);
+            }
             System.setOut(QUIET);
             try {
                 LongPlaytest.probePlay(g, g.getMonth() + 1);
@@ -298,15 +326,25 @@ public class SankeyCheck {
             double balance = g.getForeignAccounts().balance();
             if (balance < -CENT) deficits++;
             if (balance > CENT) surpluses++;
+            if (balance > CENT && !under) surplusesOver++;
+            if (balance < -CENT && under) deficitsUnder++;
             river(g, young);
             operations(g, young);
+            households(g, young);
+            government(g, young);
         }
+        double arrived = flows.getLifetimeArrived() - arrivedBefore, departed = flows.getLifetimeDeparted() - departedBefore;
+        dm.setPolicyRate(rateBefore);
         out.printf("the playtest's young town, months %d to %d: %d months with a deficit, %d with a surplus, %d Sankeys%n",
                 start + 1, g.getMonth(), deficits, surpluses, young.sankeys);
         young.report("the young town, every month");
 
         check("the young town ran months with a deficit and months with a surplus, each its side's closing band (" + deficits + " and "
                 + surpluses + ")", deficits > 0 && surpluses > 0);
+        check(String.format("...the surplus caused: paying over the world drew hot money in ($%,.0fk) and a month closed in surplus (%d)",
+                arrived * 1000, surplusesOver), arrived > 0 && surplusesOver > 0);
+        check(String.format("...the deficit caused: the rate at its floor, that money left ($%,.0fk) and a month closed in deficit (%d)",
+                departed * 1000, deficitsUnder), departed > 0 && deficitsUnder > 0);
 
         // The city of millions (MoneyPagesCheck's): every stack MoneyPagesCheck.TIMES as many, and a month.
         System.setOut(QUIET);
@@ -320,15 +358,109 @@ public class SankeyCheck {
         Tally big = new Tally();
         river(g, big);
         operations(g, big);
+        households(g, big);
+        government(g, big);
         out.printf("the city of millions at month %d: %,d people, %d Sankeys%n", g.getMonth(), (long) g.getCohorts().total(), big.sankeys);
         big.report("the city of millions");
+
+        // A month the government runs a deficit (UX20), made as BooksPanelCheck's section 3 makes it: the city stops taxing and two months go by.
+        // Last, so no other law above reads a city that has stopped taxing; the deficit closes as DEFICIT and the gains stand with the lines.
+        Tally broke = new Tally();
+        System.setOut(QUIET);
+        try {
+            TaxPolicy tax = g.getEconomyManager().getTaxPolicy();
+            tax.setProfitTaxRate(0);
+            tax.setSalesTaxRate(0);
+            tax.setWageTaxRate(0);
+            tax.setIncomeTaxRate(0);
+            tax.setPropertyTaxRate(0);
+            for (int i = 0; i < 2; i++) g.toggleNextMonth();
+        } finally {
+            System.setOut(real);
+        }
+        double balance = g.getEconomyManager().getNationalAccounts().getBalance();
+        check("fixture: the city that stopped taxing runs a deficit the flow can close (" + balance + ")", balance < -CENT, balance);
+        government(g, broke);
+        check("a month with a deficit: the government's flow is laid out to scale at the panel's width and Wide's, every tone a Palette colour",
+                broke.layout.isEmpty() && broke.tones.isEmpty(), broke.layout + " " + broke.tones);
+        broke.reportGovernment("a month with a deficit");
+    }
+
+    /**
+     * The government's month on this month (UX20, docs/queue/UX20.md "The guard"): GovernmentFlow.of(accounts), held to BudgetLines' figures
+     * and to NationalAccounts.getBalance(). The laws common() keeps are kept for it. A band is the figure of its line: a revenue line above
+     * nothing runs in, below nothing it is paid back out of what was taken in; a spending line above nothing runs out, below nothing it
+     * comes in; a gain no cash paid joins the surplus (or, when the month did not keep money, the lines) on the side its sign sends it.
+     */
+    static void government(Game g, Tally t) {
+        NationalAccounts na = g.getEconomyManager().getNationalAccounts();
+        Sankey s = GovernmentFlow.of(na);
+        String m = "month " + g.getMonth() + " government";
+        common(s, m, t);
+        t.govMonths++;
+        if (!s.refused().isEmpty()) t.note(t.govFoot, m + ": refused " + s.refused());
+        if (!s.foot().isEmpty()) t.note(t.govFoot, m + ": foot " + s.foot());
+        for (BudgetLines.Line l : BudgetLines.revenue(na)) {
+            t.govBands++;
+            double in = s.out(GovernmentFlow.IN + l.name()), back = s.in(GovernmentFlow.OUT + l.name());
+            if (Math.abs(in - Math.max(0, l.amount())) > CENT || Math.abs(back - Math.max(0, -l.amount())) > CENT)
+                t.note(t.govBands2, m + ": " + l.name() + " " + l.amount() + " is " + in + " in, " + back + " back");
+        }
+        for (BudgetLines.Line l : BudgetLines.spending(na)) {
+            t.govBands++;
+            double out = s.in(GovernmentFlow.OUT + l.name()), back = s.out(GovernmentFlow.IN + l.name());
+            if (Math.abs(out - Math.max(0, l.amount())) > CENT || Math.abs(back - Math.max(0, -l.amount())) > CENT)
+                t.note(t.govBands2, m + ": " + l.name() + " " + l.amount() + " is " + out + " out, " + back + " back");
+        }
+        for (BudgetLines.Line l : BudgetLines.gains(na)) {
+            t.govBands++;
+            double in = s.out(GovernmentFlow.GAIN + l.name()), out = s.in(GovernmentFlow.GAIN + l.name());
+            if (Math.abs(in - Math.max(0, l.amount())) > CENT || Math.abs(out - Math.max(0, -l.amount())) > CENT)
+                t.note(t.govBands2, m + ": " + l.name() + " " + l.amount() + " is " + in + " in, " + out + " out");
+        }
+        double balance = na.getBalance(), result = GovernmentFlow.result(s);
+        if (Math.abs(result - balance) > CENT) t.note(t.govResult, m + ": the flow comes to " + result + ", the balance is " + balance);
+        boolean surplus = s.node(GovernmentFlow.SURPLUS) != null, deficit = s.node(GovernmentFlow.DEFICIT) != null;
+        if (balance > CENT) {
+            t.govSurplus++;
+            if (!surplus || deficit) t.note(t.govClosing, m + ": balance " + balance + " but the closing band is " + (deficit ? "DEFICIT" : "missing"));
+        } else if (balance < -CENT) {
+            t.govDeficit++;
+            if (!deficit || surplus) t.note(t.govClosing, m + ": balance " + balance + " but the closing band is " + (surplus ? "SURPLUS" : "missing"));
+        } else if (surplus && deficit) {
+            t.note(t.govClosing, m + ": balance " + balance + " closes on both sides");
+        }
+        for (Sankey.Node n : s.nodes()) {
+            String key = n.key(), door = n.door();
+            boolean revenueLine = key.startsWith(GovernmentFlow.IN) || key.startsWith(GovernmentFlow.OUT);
+            if (!revenueLine) {
+                if (door != null) t.note(t.govDoors, m + ": " + key + " has a door " + door);
+                continue;
+            }
+            if (door == null) { t.note(t.govDoors, m + ": " + key + " has no door"); continue; }
+            String page = GovernmentFlow.pageOf(door), line = GovernmentFlow.lineOf(door);
+            boolean ok = BooksBench.govPages().contains(page) && line != null
+                    && (GovernmentFlow.REVENUE_DOOR.equals(page) ? BudgetLines.REVENUE : BudgetLines.SPENDING).contains(line)
+                    && line.equals(key.substring(key.indexOf(':') + 1));
+            if (!ok) t.note(t.govDoors, m + ": " + key + " opens " + door);
+        }
     }
 
     /** What section 3 found on one city, law by law. */
     static final class Tally {
-        int months, sankeys, sectors;
+        int months, sankeys, sectors, cells, tiers, shorts, lefts, govMonths, govBands, govSurplus, govDeficit;
+        final List<String> govFoot = new ArrayList<>(), govBands2 = new ArrayList<>(), govResult = new ArrayList<>(), govClosing = new ArrayList<>(), govDoors = new ArrayList<>();
+        final List<String> householdLeft = new ArrayList<>(), householdFees = new ArrayList<>(), tierLeft = new ArrayList<>(), tierFees = new ArrayList<>();
         final List<String> refused = new ArrayList<>(), foot = new ArrayList<>(), river = new ArrayList<>(), inputs = new ArrayList<>(),
                 outputs = new ArrayList<>(), rows = new ArrayList<>(), closing = new ArrayList<>(), layout = new ArrayList<>(), tones = new ArrayList<>();
+
+        /** The laws a Sankey that is not the river keeps (UX22's sheet and trade by partner): the river's own are not theirs. */
+        void reportLaws(String where) {
+            check(where + ": refused() is empty for every Sankey drawn (" + sankeys + ")", refused.isEmpty(), refused);
+            check(where + ": foot() is empty for every Sankey drawn: every node foots within a cent", foot.isEmpty(), foot);
+            check(where + ": every Sankey laid out to scale at the panel's width and Wide's", layout.isEmpty(), layout);
+            check(where + ": every tone is a Palette colour", tones.isEmpty(), tones);
+        }
 
         void report(String where) {
             check(where + ": refused() is empty for every Sankey drawn (" + sankeys + ")", refused.isEmpty(), refused);
@@ -341,6 +473,26 @@ public class SankeyCheck {
             check(where + ": ...and its closing band is revenueMoney() less inputsMoney(), on the side its sign sends it", closing.isEmpty(), closing);
             check(where + ": every Sankey laid out to scale at the panel's width and Wide's", layout.isEmpty(), layout);
             check(where + ": every tone is a Palette colour", tones.isEmpty(), tones);
+            check(where + ": Household money's flows were drawn for the cells and the tier rows the city has (" + cells + " cells, " + tiers
+                    + " tier rows; " + lefts + " ended the month with a left over, " + shorts + " short)", cells > 0 && tiers > 0 && lefts > 0);
+            check(where + ": every household's flow ends in the statement's left over (HouseholdAccounts.statementFor().left()), a short month as its closing band in",
+                    householdLeft.isEmpty(), householdLeft);
+            check(where + ": ...its fees node is the statement's fees(), its seven parts (HouseholdFlow.FEE_PARTS) feePartsFor()'s fields and come to it",
+                    householdFees.isEmpty(), householdFees);
+            check(where + ": every tier's flow ends in the row's disposable and food vouchers less its spending, and the fuel, fares, home fuel and bays "
+                    + "getRowSpending() leaves out, and so does getRowLeftOver()", tierLeft.isEmpty(), tierLeft);
+            check(where + ": ...its fees node is the row's seven parts together, each part the row's getter(s)", tierFees.isEmpty(), tierFees);
+            reportGovernment(where);
+        }
+
+        /** The government's month's laws on what section 3 found (UX20): footed, every band a BudgetLines figure, the balance, the closing band, the doors. */
+        void reportGovernment(String where) {
+            check(where + ": the government's flow has refused() and foot() empty in every month drawn (" + govMonths + ")", govMonths > 0 && govFoot.isEmpty(), govFoot);
+            check(where + ": ...every band is its BudgetLines line's figure, a line below nothing on the other side (" + govBands + " lines)", govBands > 0 && govBands2.isEmpty(), govBands2);
+            check(where + ": ...and it comes to NationalAccounts.getBalance() within a cent (GovernmentFlow.result)", govResult.isEmpty(), govResult);
+            check(where + ": ...closing as SURPLUS in a month the balance is above nothing and as DEFICIT below it (" + govSurplus + " surpluses, " + govDeficit + " deficits)",
+                    govSurplus + govDeficit > 0 && govClosing.isEmpty(), govClosing);
+            check(where + ": ...every line's door is a page of Government's tab (GOV_PAGES) and the line's own name in BudgetLines, and no other node has one", govDoors.isEmpty(), govDoors);
         }
 
         void note(List<String> list, String what) {
@@ -367,6 +519,70 @@ public class SankeyCheck {
         if (Math.abs(close - Math.abs(balance)) > CENT) t.note(t.river, m + ": closing " + close + " vs |balance| " + Math.abs(balance));
         if (balance < -CENT && s.out(TradeRiver.DEFICIT) <= 0) t.note(t.river, m + ": a deficit not on the in side");
         if (balance > CENT && s.in(TradeRiver.SURPLUS) <= 0) t.note(t.river, m + ": a surplus not on the out side");
+    }
+
+    /**
+     * Household money's flows on this month (UX20, docs/queue/UX20.md "The guard"): HouseholdFlow.of for every shape x tier cell with
+     * households, HouseholdFlow.ofTier for every tier row with households, each held to the model's own figures. The laws common() keeps
+     * (refused() and foot() empty, to scale at both widths, every tone a Palette colour) are kept for each.
+     *
+     * <p>A tier's left over is NOT getRowSaving(): that is getRowDisposable() plus the food vouchers less getRowSpending(), and
+     * getRowSpending() is the rent, the basket, healthcare, tuition, interest and the account fees: it leaves out the fuel to work, the
+     * fares, the homes' fuel and the bays, which the flow's fees node (and statementFor()'s fees) carries. So the flow foots to
+     * getRowSaving() less those four rows, which is HouseholdAccounts.getRowLeftOver() (UX20), the matrix's "every household" row; this
+     * says so rather than loosening the cent, and holds the getter to the same arithmetic.
+     */
+    static void households(Game g, Tally t) {
+        HouseholdAccounts hh = g.getHouseholds();
+        FamilyModel families = g.getFamilies();
+        for (FamilyStructure shape : FamilyStructure.values()) {
+            for (PayTier tier : PayTier.values()) {
+                HouseholdAccounts.Statement s = hh.statementFor(families, shape, tier);
+                if (s.households() < .5) continue;
+                t.cells++;
+                String m = "month " + g.getMonth() + " " + shape.name() + " at " + tier.name();
+                Sankey f = HouseholdFlow.of(hh, families, shape, tier);
+                common(f, m + " household", t);
+                double left = HouseholdFlow.left(f);
+                if (f.node(HouseholdFlow.SHORT) != null) t.shorts++;
+                if (f.node(HouseholdFlow.LEFT) != null) t.lefts++;
+                if (Math.abs(left - s.left()) > CENT) t.note(t.householdLeft, m + ": flow " + left + " vs left() " + s.left());
+                if ((s.left() < -CENT) != (f.node(HouseholdFlow.SHORT) != null && f.node(HouseholdFlow.LEFT) == null))
+                    t.note(t.householdLeft, m + ": left() " + s.left() + " but the closing band is " + (f.node(HouseholdFlow.SHORT) != null ? "short" : "left over"));
+                HouseholdAccounts.FeeParts p = hh.feePartsFor(shape, tier);
+                double[] parts = { p.fuel(), p.fares(), p.careAndSchool(), p.bankFees(), p.interest(), p.homeFuel(), p.parking() };
+                double drawn = 0;
+                for (int i = 0; i < parts.length; i++) {
+                    String key = HouseholdFlow.FEE_PARTS.get(i);
+                    drawn += f.in(key);
+                    if (Math.abs(f.in(key) - parts[i]) > CENT) t.note(t.householdFees, m + ": part " + key + " " + f.in(key) + " vs " + parts[i]);
+                }
+                if (Math.abs(f.in(HouseholdFlow.FEES) - s.fees()) > CENT) t.note(t.householdFees, m + ": fees node in " + f.in(HouseholdFlow.FEES) + " vs fees() " + s.fees());
+                if (Math.abs(f.out(HouseholdFlow.FEES) - s.fees()) > CENT) t.note(t.householdFees, m + ": fees node out " + f.out(HouseholdFlow.FEES) + " vs fees() " + s.fees());
+                if (Math.abs(drawn - s.fees()) > CENT) t.note(t.householdFees, m + ": parts " + drawn + " vs fees() " + s.fees());
+            }
+        }
+        for (int row = 0; row < PayTier.values().length; row++) {
+            if (hh.getRowHouseholds(row) < .5) continue;
+            t.tiers++;
+            String m = "month " + g.getMonth() + " tier " + hh.getRowLabel(row);
+            Sankey f = HouseholdFlow.ofTier(hh, row);
+            common(f, m + " tier", t);
+            double want = hh.getRowDisposable(row) + hh.getRowFoodAssistance(row) - hh.getRowSpending(row)
+                    - hh.getRowFuel(row) - hh.getRowFares(row) - hh.getRowHomeFuel(row) - hh.getRowParking(row);
+            if (Math.abs(HouseholdFlow.left(f) - want) > CENT) t.note(t.tierLeft, m + ": flow " + HouseholdFlow.left(f) + " vs rows " + want);
+            if (Math.abs(hh.getRowLeftOver(row) - want) > CENT) t.note(t.tierLeft, m + ": getRowLeftOver() " + hh.getRowLeftOver(row) + " vs rows " + want);
+            double[] parts = { hh.getRowFuel(row), hh.getRowFares(row), hh.getRowHealthcare(row) + hh.getRowTuition(row), hh.getRowAccountFees(row),
+                    hh.getRowInterest(row), hh.getRowHomeFuel(row), hh.getRowParking(row) };
+            double drawn = 0;
+            for (int i = 0; i < parts.length; i++) {
+                String key = HouseholdFlow.FEE_PARTS.get(i);
+                drawn += f.in(key);
+                if (Math.abs(f.in(key) - parts[i]) > CENT) t.note(t.tierFees, m + ": part " + key + " " + f.in(key) + " vs " + parts[i]);
+            }
+            if (Math.abs(f.in(HouseholdFlow.FEES) - drawn) > CENT || Math.abs(f.out(HouseholdFlow.FEES) - drawn) > CENT)
+                t.note(t.tierFees, m + ": fees node " + f.in(HouseholdFlow.FEES) + " in, " + f.out(HouseholdFlow.FEES) + " out vs parts " + drawn);
+        }
     }
 
     /** Every sector's Operations on this month. */
@@ -404,6 +620,189 @@ public class SankeyCheck {
         }
     }
 
+    /* =====================================================================
+       6 AND 7 (UX22): THE BANK'S SHEET AND TRADE BY PARTNER
+       ===================================================================== */
+
+    /** The months sections 6 and 7 hold their laws on: the playtest's young town, as section 3 founds it, played this many months (each a sheet and a year to date). */
+    static final int MONTHS_67 = 18;
+
+    /** The city sections 6 and 7 read, month by month: section 3's young town founded again, so either runs alone (-Dsankey.only=6). */
+    static List<Game> months67() throws Exception {
+        PrintStream real = System.out;
+        System.setOut(QUIET);
+        Game g;
+        try {
+            g = LongPlaytest.probeTodayCity(GameFiles.scratch("sankeycheck-67"), null);
+        } finally {
+            System.setOut(real);
+        }
+        played67 = g;
+        return List.of(g);
+    }
+
+    static Game played67;
+
+    /** Whether section 6 played the city its months: section 7 then plays a few more, not all of them again. */
+    static boolean sheetRan;
+
+    /** Plays the sections' city a month, quietly. */
+    static void play67(Game g) {
+        PrintStream real = System.out;
+        System.setOut(QUIET);
+        try {
+            LongPlaytest.probePlay(g, g.getMonth() + 1);
+        } finally {
+            System.setOut(real);
+        }
+    }
+
+    static void bankSheet() throws Exception {
+        out.println("--- 6. the bank's sheet (UX22, mockup 18): each band its row's figure by id, the bank its TOTAL ASSETS, the loans their gross, every node footed ---");
+        Game g = played67 != null ? played67 : months67().get(0);
+        Tally t = new Tally();
+        List<String> rows = new ArrayList<>(), bank = new ArrayList<>(), loans = new ArrayList<>();
+        int months = 0, flipped = 0, withYearAgo = 0;
+        for (int m = 0; m < MONTHS_67; m++) {
+            play67(g);
+            SectorStatements.Table sheet = SectorStatements.bankSheet(g.getBank());
+            for (boolean then : new boolean[] { false, true }) {
+                if (then && !sheet.thenKnown()) continue;
+                if (then) withYearAgo++;
+                Sankey s = then ? BankSheetFlow.yearAgo(sheet) : BankSheetFlow.of(sheet);
+                String what = "month " + g.getMonth() + (then ? " a year ago" : "");
+                common(s, what + " sheet", t);
+                months++;
+                double below = sheetBands(s, sheet, then, what, rows);
+                if (below > 0) flipped++;
+                double assets = fig(sheet.row(SectorStatements.BS_ASSETS), then);
+                if (Math.abs(s.in(BankSheetFlow.BANK) - (assets + below)) > CENT)
+                    note(bank, what + ": the bank " + s.in(BankSheetFlow.BANK) + " vs TOTAL ASSETS " + assets + " + below nothing " + below);
+                double gross = fig(sheet.row(SectorStatements.BS_GROSS), then), negLoans = 0;
+                for (Sankey.Link l : s.links()) if (l.to().equals(BankSheetFlow.LOANS) && !l.from().equals(BankSheetFlow.BANK)
+                        && !l.from().equals(BankSheetFlow.ALLOWANCE)) negLoans += l.amount();
+                if (Math.abs(s.value(BankSheetFlow.LOANS) - (gross + negLoans)) > CENT)
+                    note(loans, what + ": the loans " + s.value(BankSheetFlow.LOANS) + " vs gross " + gross);
+            }
+        }
+        sheetRan = true;
+        out.printf("the young town, %d sheets (%d of them a year ago), %d with a line below nothing%n", months, withYearAgo, flipped);
+        check("fixture: the months drew sheets this month and a year ago", months > MONTHS_67 && withYearAgo > 0);
+        t.reportLaws("the bank's sheet");
+        check("every band is its row's figure, by the row's id: each line, the allowance's closing band, TOTAL EQUITY", rows.isEmpty(), rows);
+        check("the bank's node is TOTAL ASSETS (and what a line below nothing drew on the other side)", bank.isEmpty(), bank);
+        check("the loans' node is their gross", loans.isEmpty(), loans);
+    }
+
+    /** A row's figure, this month's or a year ago's. */
+    static double fig(SectorStatements.Row r, boolean then) {
+        return r == null ? Double.NaN : then ? r.then() : r.now();
+    }
+
+    static void note(List<String> list, String what) {
+        if (list.size() < 6) list.add(what);
+    }
+
+    /**
+     * Section 6's band law, restated from the statement: every line of the sheet's assets, loans and liabilities that is not nothing is one band
+     * touching the node named by its id, carrying |its figure|; the allowance a closing band into the loans; TOTAL EQUITY one band into the bank
+     * (or out of it, a hole). Returns what lines below nothing added to the bank's in-side: the assets below nothing and the liabilities' and
+     * equity's that go out, which are drawn on the other side (TOTAL ASSETS + this is the bank's node).
+     */
+    static double sheetBands(Sankey s, SectorStatements.Table sheet, boolean then, String what, List<String> faults) {
+        String section = "";
+        boolean inLoans = false;
+        double below = 0;
+        for (SectorStatements.Row r : sheet.rows()) {
+            String id = r.id();
+            if (id.equals(SectorStatements.BS_ASSETS_HEAD)) section = "assets";
+            if (id.equals(SectorStatements.BS_LOANS_HEAD)) inLoans = true;
+            if (id.equals(SectorStatements.BS_GROSS)) inLoans = false;
+            if (id.equals(SectorStatements.BS_LIABILITIES_HEAD)) section = "liabilities";
+            if (id.equals(SectorStatements.BS_EQUITY_HEAD)) section = "equity";
+            if (id.equals(SectorStatements.BS_MEMO_HEAD)) section = "memo";
+            double v = fig(r, then);
+            boolean equity = id.equals(SectorStatements.BS_EQUITY);
+            if (!equity && (r.kind() != SectorStatements.Kind.LINE || section.equals("equity") || section.equals("memo") || section.isEmpty())) continue;
+            if (!Double.isFinite(v) || v == 0) {
+                for (Sankey.Link l : s.links()) if (l.from().equals(id) || l.to().equals(id)) note(faults, what + ": " + id + " at nothing has a band");
+                continue;
+            }
+            double drawn = 0;
+            String key = equity && v < 0 ? BankSheetFlow.EQUITY_HOLE : id;
+            for (Sankey.Link l : s.links()) if (l.from().equals(key) || l.to().equals(key)) drawn += l.amount();
+            boolean allowance = id.equals(BankSheetFlow.ALLOWANCE);
+            if (allowance && s.sum(Sankey.Kind.CLOSING) < Math.abs(v) - CENT) note(faults, what + ": the allowance is not a closing band");
+            if (Math.abs(drawn - Math.abs(v)) > CENT) note(faults, what + ": " + id + " drawn " + drawn + " vs its row " + v);
+            if (v < 0 && !allowance && !inLoans) below += Math.abs(v);
+        }
+        return below;
+    }
+
+    static void tradeByPartner() throws Exception {
+        out.println("--- 7. trade by partner (UX22, mockup 19): every ribbon a cell, each nation its year's value, the city footed by its closing band ---");
+        Game g = played67 != null ? played67 : months67().get(0);
+        Tally t = new Tally();
+        List<String> cells = new ArrayList<>(), nations = new ArrayList<>(), city = new ArrayList<>(), month = new ArrayList<>();
+        int years = 0, monthsDrawn = 0, namedRest = 0;
+        for (int m = 0; m < (sheetRan ? 3 : MONTHS_67); m++) {
+            play67(g);
+            PartnerTrade.Snapshot snap = g.getPartnerTrade();
+            if (snap == null) continue;
+            for (boolean isMonth : new boolean[] { false, true }) {
+                List<PartnerTrade.Cell> cs = isMonth ? snap.monthCells() : snap.yearCells();
+                if (cs.isEmpty()) continue;
+                Sankey s = isMonth ? TradeFlow.byPartnerMonth(snap) : TradeFlow.byPartner(snap);
+                String what = "month " + g.getMonth() + (isMonth ? " the month" : " the year");
+                common(s, what + " by partner", t);
+                if (isMonth) monthsDrawn++; else years++;
+                List<Good> namedIn = TradeFlow.named(cs, false), namedOut = TradeFlow.named(cs, true);
+                if (s.node(TradeFlow.REST_IN) != null || s.node(TradeFlow.REST_OUT) != null) namedRest++;
+                double[][] rest = new double[2][snap.nations() + 1];
+                double sold = 0, bought = 0;
+                for (PartnerTrade.Cell c : cs) {
+                    sold += Math.max(0, c.valueOut());
+                    bought += Math.max(0, c.valueIn());
+                    if (c.valueIn() > 0) {
+                        if (namedIn.contains(c.good())) ribbon(s, TradeFlow.from(c.nation()), TradeFlow.in(c.good()), c.valueIn(), what, cells);
+                        else rest[0][c.nation()] += c.valueIn();
+                    }
+                    if (c.valueOut() > 0) {
+                        if (namedOut.contains(c.good())) ribbon(s, TradeFlow.out(c.good()), TradeFlow.to(c.nation()), c.valueOut(), what, cells);
+                        else rest[1][c.nation()] += c.valueOut();
+                    }
+                }
+                for (int n = 1; n <= snap.nations(); n++) {
+                    if (rest[0][n] > 0) ribbon(s, TradeFlow.from(n), TradeFlow.REST_IN, rest[0][n], what + " (the rest)", cells);
+                    if (rest[1][n] > 0) ribbon(s, TradeFlow.REST_OUT, TradeFlow.to(n), rest[1][n], what + " (the rest)", cells);
+                    double imp = isMonth ? snap.importValue()[n - 1] : snap.yearImportValue()[n - 1];
+                    double exp = isMonth ? snap.exportValue()[n - 1] : snap.yearExportValue()[n - 1];
+                    if (Math.abs(s.out(TradeFlow.from(n)) - imp) > CENT) note(nations, what + ": nation " + n + " bought from " + s.out(TradeFlow.from(n)) + " vs " + imp);
+                    if (Math.abs(s.in(TradeFlow.to(n)) - exp) > CENT) note(nations, what + ": nation " + n + " sold to " + s.in(TradeFlow.to(n)) + " vs " + exp);
+                }
+                double closing = s.sum(Sankey.Kind.CLOSING);
+                if (Math.abs(closing - Math.abs(sold - bought)) > CENT || Math.abs(s.in(TradeFlow.CITY) - s.out(TradeFlow.CITY)) > CENT
+                        || Math.abs(s.in(TradeFlow.CITY) - Math.max(sold, bought)) > CENT)
+                    note(isMonth ? month : city, what + ": the city in " + s.in(TradeFlow.CITY) + ", out " + s.out(TradeFlow.CITY) + ", closing " + closing
+                            + " vs sold " + sold + " and bought " + bought);
+            }
+        }
+        out.printf("%d years to date and %d months drawn by partner; %d with goods beyond the named%n", years, monthsDrawn, namedRest);
+        check("fixture: the town traded with partners: years to date and months were drawn, some with goods beyond the named", years > 0 && monthsDrawn > 0 && namedRest > 0);
+        t.reportLaws("trade by partner");
+        check("every ribbon is a cell of PartnerTrade's (a named good's alone, the rest's summed by nation)", cells.isEmpty(), cells);
+        check("each nation's node is its yearImportValue or yearExportValue (the month's: its month's value)", nations.isEmpty(), nations);
+        check("the city foots with its closing band, sold past bought or bought past sold", city.isEmpty(), city);
+        check("...and so does the month's, off PartnerTrade.monthCells()", month.isEmpty(), month);
+    }
+
+    /** One ribbon's law: the band between these two nodes carries this much. */
+    static void ribbon(Sankey s, String from, String to, double amount, String what, List<String> faults) {
+        double drawn = 0;
+        for (Sankey.Link l : s.links()) if (l.from().equals(from) && l.to().equals(to)) drawn += l.amount();
+        if (Math.abs(drawn - amount) > CENT) note(faults, what + ": " + from + " -> " + to + " drawn " + drawn + " vs " + amount);
+    }
+
     /** One row's band: the links of this kind between the plant and the row's node (or its "back" node) carry |money|. */
     static void band(Sankey s, String key, String back, Sankey.Kind kind, double money, String what, Tally t) {
         double drawn = 0;
@@ -428,5 +827,200 @@ public class SankeyCheck {
             if (!f.isEmpty()) t.note(t.layout, what + " at " + w + ": " + f.get(0));
         }
         for (Sankey.Node n : s.nodes()) if (!SankeyPane.isTone(n.tone())) t.note(t.tones, what + ": " + n.key() + " " + n.tone());
+    }
+
+    /* =====================================================================
+       6. THE BOOKS' MONEY (UX21)
+
+       SectorStatements.sankey(): a business's month as four columns, every
+       figure a row of its statements or of its flow (the differences, its
+       profit, its loss, what it kept and what it drew from its cash, the
+       Sankey's CLOSING bands). Held on every sector with a plant standing,
+       each month the young town plays and the city of millions: nothing
+       refused, every node footed, the revenue the statement's revenue line
+       (with the refunded sales tax, the coupon on its dollars abroad and a
+       cost paid back, which are bands into it and named), each cost its
+       row, the profit the PROFIT line (the trading result: the lines outside
+       it are sankeyFoot(), which is outsideTotal()), its owners the cash
+       flow's two lines, and the layout to scale. A loss and a month that
+       paid its owners past the profit must each occur: both sides of each
+       closing.
+       ===================================================================== */
+
+    /** What section 6 found on one city, law by law. */
+    static final class BooksTally {
+        final Tally base = new Tally();
+        /** Which sectors were seen, and which cost rows came out as money paid back (a positive row), by id. */
+        final java.util.Set<String> sectors = new java.util.TreeSet<>();
+        final java.util.Map<String, Integer> backRows = new java.util.TreeMap<>();
+        int withPlant, seen, profits, losses, kept, drawn, overWithProfit, owners, refunds, finance, paidBack, outside, plain;
+        final List<String> revenue = new ArrayList<>(), costs = new ArrayList<>(), split = new ArrayList<>(), profit = new ArrayList<>(),
+                paid = new ArrayList<>(), closing = new ArrayList<>(), foot = new ArrayList<>(), flow = new ArrayList<>();
+
+        void add(BooksTally o) {
+            withPlant += o.withPlant; seen += o.seen; profits += o.profits; losses += o.losses; kept += o.kept; drawn += o.drawn; overWithProfit += o.overWithProfit;
+            owners += o.owners; refunds += o.refunds; finance += o.finance; paidBack += o.paidBack; outside += o.outside; plain += o.plain;
+        }
+
+        void report(String where) {
+            check(where + ": refused() is empty for every books' Sankey (" + seen + " sector-months)", base.refused.isEmpty(), base.refused);
+            check(where + ": foot() is empty: every node's ins and outs foot within a cent", base.foot.isEmpty(), base.foot);
+            check(where + ": every node's box is as tall as its bands' thicknesses, to a px, at the panel's width and Wide's", base.layout.isEmpty(), base.layout);
+            check(where + ": every tone is a Palette colour", base.tones.isEmpty(), base.tones);
+            check(where + ": every sector with a plant standing had its month's books, and so a Sankey (" + withPlant + " of them, " + seen + " drawn)", withPlant == seen);
+            check(where + ": the Out rows foot to the statement's revenue line, the In rows to its cost of sales line", flow.isEmpty(), flow);
+            check(where + ": the revenue node is the revenue line (and the refunded sales tax, the coupon abroad and a cost paid back, bands into it)",
+                    revenue.isEmpty(), revenue);
+            check(where + ": each cost node is its row of the income statement", costs.isEmpty(), costs);
+            check(where + ": the cost of sales is split by the flow's In rows: abroad and the town's sellers sum to the row", split.isEmpty(), split);
+            check(where + ": the profit node is the PROFIT line (a loss is the loss node's band, its figure); outside it lies sankeyFoot(), outsideTotal()",
+                    profit.isEmpty() && foot.isEmpty(), profit.isEmpty() ? foot : profit);
+            check(where + ": its owners are the cash flow's DIVIDENDS and BOUGHT_BACK", paid.isEmpty(), paid);
+            check(where + ": what it kept is the profit less what it paid its owners, and where it paid more, drawn from its cash is the rest", closing.isEmpty(), closing);
+        }
+    }
+
+    /** The books' Sankey of every sector with a plant on this month, held to the statements. */
+    static void booksOf(Game g, BooksTally t) {
+        SectorBooks books = g.getSectorBooks();
+        for (Sector sec : g.getSectors().all()) {
+            SectorBooks.SectorMonth now = books.get(sec), then = books.previous(sec);
+            if (sec.buildingsStanding() > 0) t.withPlant++;
+            if (now.isEmpty() || sec.buildingsStanding() <= 0) continue;
+            SectorFlow.Flow flow = SectorFlow.of(g, sec);
+            SectorStatements.Format fmt = sec.statementFormat();
+            SectorBooks.Debt debt = books.debt(sec.key());
+            Sankey s = SectorStatements.sankey(fmt, now, then, debt, flow);
+            SectorStatements.Table inc = SectorStatements.income(fmt, now, then, debt), cash = SectorStatements.cashFlow(now, then);
+            String m = "month " + g.getMonth() + " " + sec.key();
+            t.seen++;
+            t.sectors.add(sec.key());
+            common(s, m, t.base);
+
+            // The flow's rows are the statement's lines.
+            double revenueRow = inc.now(SectorStatements.REVENUE), inputsRow = -inc.now(SectorStatements.INPUTS);
+            if (Math.abs(flow.revenueMoney() - revenueRow) > CENT) t.base.note(t.flow, m + ": Out rows " + flow.revenueMoney() + " vs revenue " + revenueRow);
+            if (Math.abs(flow.inputsMoney() - inputsRow) > CENT) t.base.note(t.flow, m + ": In rows " + flow.inputsMoney() + " vs cost of sales " + inputsRow);
+
+            // The revenue: the revenue line, and the rows of the statement that are money in (a refunded sales tax, the coupon abroad, a cost paid back) and a sale paid back, which is out.
+            double negSales = 0, extras = 0;
+            for (SectorFlow.Out o : flow.outputs()) {
+                double back = -Math.min(0, o.moneyHome()) - Math.min(0, o.moneyAbroad());
+                negSales += back;
+                if (back > 0) t.backRows.merge("sale " + sec.key() + " / " + o.name(), 1, Integer::sum);
+            }
+            for (String id : SectorStatements.BOOKS_COST_ROWS) {
+                double v = inc.now(id);
+                if (v > 0) {
+                    extras += v;
+                    t.backRows.merge(id, 1, Integer::sum);
+                }
+            }
+            double finance = inc.now(SectorStatements.FOREIGN_INCOME);
+            if (finance > 0) extras += finance;
+            double into = 0;
+            for (Sankey.Link l : s.links()) if (l.to().equals(SectorStatements.BOOKS_REVENUE) && l.kind() != Sankey.Kind.CLOSING) into += l.amount();
+            double want = revenueRow + negSales + extras;
+            if (Math.abs(into - want) > CENT) t.base.note(t.revenue, m + ": into the revenue " + into + " vs revenue line " + revenueRow + " + extras " + extras + " + paid back " + negSales);
+            if (inc.now(SectorStatements.SALES_TAX) > 0) t.refunds++;
+            if (finance > 0) t.finance++;
+            if (negSales > CENT || extras - Math.max(0, inc.now(SectorStatements.SALES_TAX)) - Math.max(0, finance) > CENT) t.paidBack++;
+            if (extras == 0 && negSales == 0) t.plain++;
+
+            // Each cost its row.
+            for (String id : SectorStatements.BOOKS_COST_ROWS) {
+                SectorStatements.Row r = inc.row(id);
+                double cost = r != null && r.shown() && r.now() < 0 ? -r.now() : 0;
+                double drawn = s.in(SectorStatements.BOOKS_COST + id);
+                if (Math.abs(drawn - cost) > CENT) t.base.note(t.costs, m + " " + id + ": node " + drawn + " vs row " + cost);
+            }
+            double sellers = s.in(SectorStatements.WHO_ABROAD) + s.in(SectorStatements.WHO_SELLERS);
+            if (Math.abs(sellers - Math.max(0, inputsRow)) > CENT) t.base.note(t.split, m + ": abroad and sellers " + sellers + " vs cost of sales " + inputsRow);
+            double abroadIn = 0, homeIn = 0;
+            for (SectorFlow.In i : flow.inputs()) {
+                abroadIn += i.moneyAbroad();
+                homeIn += i.moneyHome();
+            }
+            if (Math.abs(s.in(SectorStatements.WHO_ABROAD) - Math.max(0, abroadIn)) > CENT || Math.abs(s.in(SectorStatements.WHO_SELLERS) - Math.max(0, homeIn)) > CENT) {
+                t.base.note(t.split, m + ": abroad " + s.in(SectorStatements.WHO_ABROAD) + " vs " + abroadIn + ", sellers " + s.in(SectorStatements.WHO_SELLERS) + " vs " + homeIn);
+            }
+
+            // The profit, the trading result; the loss in its stead; what lies outside it.
+            double result = inc.now(SectorStatements.PROFIT);
+            double made = Math.max(0, result), lost = Math.max(0, -result);
+            if (Math.abs(s.in(SectorStatements.BOOKS_PROFIT) - made) > CENT) t.base.note(t.profit, m + ": profit node " + s.in(SectorStatements.BOOKS_PROFIT) + " vs PROFIT " + result);
+            if (Math.abs(s.out(SectorStatements.BOOKS_LOSS) - lost) > CENT) t.base.note(t.profit, m + ": loss node " + s.out(SectorStatements.BOOKS_LOSS) + " vs PROFIT " + result);
+            double outside = SectorStatements.sankeyFoot(inc);
+            if (Math.abs(outside - SectorStatements.outsideTotal(now)) > CENT) t.base.note(t.foot, m + ": sankeyFoot " + outside + " vs outsideTotal " + SectorStatements.outsideTotal(now));
+            if (Math.abs(outside) > CENT) t.outside++;
+
+            // Its owners, and what is left of the profit or taken from the cash.
+            double paid = -(cash.now(SectorStatements.DIVIDENDS) + cash.now(SectorStatements.BOUGHT_BACK));
+            if (Math.abs(s.in(SectorStatements.BOOKS_OWNERS) - Math.max(0, paid)) > CENT) t.base.note(t.paid, m + ": owners " + s.in(SectorStatements.BOOKS_OWNERS) + " vs " + paid);
+            double keptWant = Math.max(0, made - Math.max(0, paid)), drawnWant = Math.max(0, Math.max(0, paid) - made);
+            if (Math.abs(s.in(SectorStatements.BOOKS_KEPT) - keptWant) > CENT) t.base.note(t.closing, m + ": kept " + s.in(SectorStatements.BOOKS_KEPT) + " vs " + keptWant);
+            if (Math.abs(s.out(SectorStatements.BOOKS_DRAWN) - drawnWant) > CENT) t.base.note(t.closing, m + ": drawn " + s.out(SectorStatements.BOOKS_DRAWN) + " vs " + drawnWant);
+            if (made > CENT) t.profits++;
+            if (lost > CENT) t.losses++;
+            if (keptWant > CENT) t.kept++;
+            if (drawnWant > CENT) t.drawn++;
+            if (drawnWant > CENT && made > CENT) t.overWithProfit++;
+            if (paid > CENT) t.owners++;
+        }
+    }
+
+    static void booksCounts(String where, BooksTally t) {
+        out.printf("%s: %d sector-months with a plant, %d of them with books and a Sankey, %d with a profit and %d with a loss, %d that kept something and %d that drew from their cash (%d of them with a profit made), %d paying owners;"
+                        + " %d with a sales tax refunded, %d with a coupon abroad, %d with a cost paid back, %d with lines outside the trading result, %d plain (revenue line only into the revenue)%n",
+                where, t.withPlant, t.seen, t.profits, t.losses, t.kept, t.drawn, t.overWithProfit, t.owners, t.refunds, t.finance, t.paidBack, t.outside, t.plain);
+        out.println("    sectors seen: " + t.sectors + "; statement rows that came out as money in (a refund or a cost paid back), by months: " + t.backRows);
+    }
+
+    static void books() throws Exception {
+        out.println("--- 8. the books' money (UX21): every sector with a plant, on both cities ---");
+        GameFiles files = GameFiles.scratch("sankeybooks");
+        PrintStream real = System.out;
+        System.setOut(QUIET);
+        Game g;
+        try {
+            g = LongPlaytest.probeTodayCity(files, null);
+        } finally {
+            System.setOut(real);
+        }
+        BooksTally young = new BooksTally();
+        int start = g.getMonth();
+        while (g.getMonth() < start + MONTHS) {
+            System.setOut(QUIET);
+            try {
+                LongPlaytest.probePlay(g, g.getMonth() + 1);
+            } finally {
+                System.setOut(real);
+            }
+            booksOf(g, young);
+        }
+        booksCounts("the young town, months " + (start + 1) + " to " + g.getMonth(), young);
+        young.report("the young town, every month");
+
+        // The city of millions, as section 3 makes it.
+        System.setOut(QUIET);
+        try {
+            BuildingManager bm = g.getBuildingManager();
+            for (BuildingsStacks stack : List.copyOf(bm.getStacksView())) bm.addStack(stack.getBuilding(), stack.getQuantity() * (MoneyPagesCheck.TIMES - 1), true);
+            LongPlaytest.probePlay(g, g.getMonth() + 1);
+        } finally {
+            System.setOut(real);
+        }
+        BooksTally big = new BooksTally();
+        booksOf(g, big);
+        booksCounts("the city of millions at month " + g.getMonth(), big);
+        big.report("the city of millions");
+
+        BooksTally all = new BooksTally();
+        all.add(young);
+        all.add(big);
+        check("over the run, both sides of the profit's closing occur: a month with a profit (" + all.profits + ") and a loss (" + all.losses + ")",
+                all.profits > 0 && all.losses > 0);
+        check("...and of what it kept: a month that kept some of its profit (" + all.kept + ") and one that paid its owners past it, drawn from its cash (" + all.drawn + ")",
+                all.kept > 0 && all.drawn > 0);
     }
 }

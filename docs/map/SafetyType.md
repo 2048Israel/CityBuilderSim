@@ -1,6 +1,6 @@
 # SafetyType.java - 72 lines · 4 methods · 0 constants · model
 
-`ham/citybuildersim/SafetyType.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/SafetyType.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > What a safety building does: police, or prison cells.
 > 
@@ -25,7 +25,7 @@
 
 **Uses:** [Healthcare](Healthcare.md) (1), [Crime](Crime.md) (1)
 
-**Used by (15):** [AutoBuilder](AutoBuilder.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildScreen](BuildScreen.md), [BuildingCatalog](BuildingCatalog.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [BuildingsTemplate](BuildingsTemplate.md), [CityNeeds](CityNeeds.md), [ConstructionScreen](ConstructionScreen.md), [CrimeCheck](CrimeCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [Game](Game.md), [PanelPagesCheck](PanelPagesCheck.md), [ServicesScreen](ServicesScreen.md)
+**Used by (16):** [AutoBuilder](AutoBuilder.md), [BuildAdvice](BuildAdvice.md), [BuildAdviceCheck](BuildAdviceCheck.md), [BuildScreen](BuildScreen.md), [BuildingCatalog](BuildingCatalog.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [BuildingsTemplate](BuildingsTemplate.md), [CityNeeds](CityNeeds.md), [ConstructionScreen](ConstructionScreen.md), [CrimeCheck](CrimeCheck.md), [DrawnEdgeCheck](DrawnEdgeCheck.md), [EssentialWorksCheck](EssentialWorksCheck.md), [Game](Game.md), [PanelPagesCheck](PanelPagesCheck.md), [ServicesScreen](ServicesScreen.md)
 
 ## Enum constants
 

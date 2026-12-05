@@ -1,6 +1,6 @@
-# BankRules.java - 73 lines · 10 methods · 3 constants · model
+# BankRules.java - 77 lines · 10 methods · 4 constants · model
 
-`ham/citybuildersim/BankRules.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BankRules.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The city's saved banking rules, shared by lenders and both policy pages.
 > WHY (CBK3): the bank's prudential constants were invisible to the player;
@@ -8,21 +8,22 @@
 
 **Uses:** [Bank](Bank.md) (3), [DecisionLog](DecisionLog.md) (3), [CentralBank](CentralBank.md) (1), [Mortgage](Mortgage.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1)
 
-**Used by (12):** [Bank](Bank.md), [BankRulesCheck](BankRulesCheck.md), [BankRulesPane](BankRulesPane.md), [BusinessDebtManager](BusinessDebtManager.md), [CentralDials](CentralDials.md), [Game](Game.md), [GoldStandardCheck](GoldStandardCheck.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [MoneyPagesCheck](MoneyPagesCheck.md), [Mortgage](Mortgage.md), [MortgageCheck](MortgageCheck.md)
+**Used by (14):** [Bank](Bank.md), [BankRulesCheck](BankRulesCheck.md), [BankRulesPane](BankRulesPane.md), [BusinessDebtManager](BusinessDebtManager.md), [CentralDials](CentralDials.md), [Game](Game.md), [GoldStandardCheck](GoldStandardCheck.md), [KeptCheck](KeptCheck.md), [LargeExposureCheck](LargeExposureCheck.md), [LongPlaytest](LongPlaytest.md), [MoneyPagesCheck](MoneyPagesCheck.md), [Mortgage](Mortgage.md), [MortgageCheck](MortgageCheck.md), [WholesaleFundingCheck](WholesaleFundingCheck.md)
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 18 | `BankRules.Dial.WINDOW_SPREAD` |  |
-| 20 | `BankRules.Dial.WINDOW_LIMIT` |  |
-| 22 | `BankRules.Dial.CAPITAL_MINIMUM` |  |
-| 24 | `BankRules.Dial.COUNTERCYCLICAL` |  |
-| 26 | `BankRules.Dial.LEVERAGE_MINIMUM` |  |
-| 28 | `BankRules.Dial.RESERVE_REQUIREMENT` |  |
-| 30 | `BankRules.Dial.MORTGAGE_LTC` |  |
-| 32 | `BankRules.Dial.MORTGAGE_DTI` |  |
-| 34 | `BankRules.Dial.BUSINESS_LTA` |  |
+| 20 | `BankRules.Dial.WINDOW_SPREAD` |  |
+| 22 | `BankRules.Dial.WINDOW_LIMIT` |  |
+| 24 | `BankRules.Dial.CAPITAL_MINIMUM` |  |
+| 26 | `BankRules.Dial.COUNTERCYCLICAL` |  |
+| 28 | `BankRules.Dial.LEVERAGE_MINIMUM` |  |
+| 30 | `BankRules.Dial.RESERVE_REQUIREMENT` |  |
+| 32 | `BankRules.Dial.MORTGAGE_LTC` |  |
+| 34 | `BankRules.Dial.MORTGAGE_DTI` |  |
+| 36 | `BankRules.Dial.BUSINESS_LTA` |  |
+| 38 | `BankRules.Dial.LARGE_EXPOSURE` |  |
 
 ## Constants
 
@@ -31,30 +32,31 @@
 | 10 | `BankRules.COUNTERCYCLICAL_DEFAULT` | `0` | No discretionary countercyclical buffer in the existing rule. |
 | 12 | `BankRules.RESERVE_DEFAULT` | `0` | No reserve requirement, matching the Fed since March 2020. |
 | 14 | `BankRules.MORTGAGE_DTI_DEFAULT` | `0` | No additional debt-to-annual-income limit in the existing mortgage product. |
+| 16 | `BankRules.LARGE_EXPOSURE_DEFAULT` | `0` | No large-exposure limit in the existing rule (Bank, NO LARGE-EXPOSURE LIMIT, AND THAT IS DECIDED); Basel's 25% is its reference (LE1). |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 37 | `public final String label, explanation` |  |
-| 38 | `public final double initial, min, max, step` |  |
-| 45 | `private final double[] values` |  |
-| 46 | `private transient DecisionLog decisions` |  |
+| 41 | `public final String label, explanation` |  |
+| 42 | `public final double initial, min, max, step` |  |
+| 49 | `private final double[] values` |  |
+| 50 | `private transient DecisionLog decisions` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 8 | 66 | **type** `public final class BankRules` | The city's saved banking rules, shared by lenders and both policy pages. |
-| 17 | 27 | **type** `public enum Dial` | Saved order: append new rules, never reorder existing ones. |
-| 39 | 4 | `Dial(String label, double initial, double min, double max, double step, String explanation)` _(in BankRules.Dial)_ |  |
-| 47 | 1 | `public BankRules()` |  |
-| 48 | 1 | `public void recordTo(DecisionLog log)` |  |
-| 49 | 1 | `public double get(Dial dial)` |  |
-| 50 | 6 | `public void set(Dial dial, double value)` |  |
-| 56 | 5 | `public static String reading(Dial dial, double value)` |  |
-| 62 | 3 | `private static double bounded(Dial dial, double value)` |  |
-| 65 | 1 | `public void reset()` |  |
-| 66 | 1 | `public double[] toSave()` |  |
-| 67 | 5 | `public void restore(double[] saved)` |  |
+| 8 | 70 | **type** `public final class BankRules` | The city's saved banking rules, shared by lenders and both policy pages. |
+| 19 | 29 | **type** `public enum Dial` | Saved order: append new rules, never reorder existing ones. |
+| 43 | 4 | `Dial(String label, double initial, double min, double max, double step, String explanation)` _(in BankRules.Dial)_ |  |
+| 51 | 1 | `public BankRules()` |  |
+| 52 | 1 | `public void recordTo(DecisionLog log)` |  |
+| 53 | 1 | `public double get(Dial dial)` |  |
+| 54 | 6 | `public void set(Dial dial, double value)` |  |
+| 60 | 5 | `public static String reading(Dial dial, double value)` |  |
+| 66 | 3 | `private static double bounded(Dial dial, double value)` |  |
+| 69 | 1 | `public void reset()` |  |
+| 70 | 1 | `public double[] toSave()` |  |
+| 71 | 5 | `public void restore(double[] saved)` |  |
 

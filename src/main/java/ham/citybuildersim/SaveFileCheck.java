@@ -2475,8 +2475,16 @@ public class SaveFileCheck {
             same("...the dead of " + cause.label() + " last month", bookBack.getLastDeaths(cause), bookKept.getLastDeaths(cause));
             same("...and in the last twelve months", bookBack.getYearDeaths(cause), bookKept.getYearDeaths(cause));
             same("...and since the city began", bookBack.getTotalDeaths(cause), bookKept.getTotalDeaths(cause));
+            // MED2: the base's dead it named, band by band, and the fourth risk's excess
+            same("...of whom the fourth risk's excess", bookBack.getLastExcessDeaths(cause), bookKept.getLastExcessDeaths(cause));
+            for (AgeBand b : AgeBand.values()) same("...and the " + b.getLabel().toLowerCase() + " of the base it named", bookBack.getLastNamed(cause, b), bookKept.getLastNamed(cause, b));
+        }
+        for (AgeBand b : AgeBand.values()) {
+            same("the " + b.getLabel().toLowerCase() + " of the base dead of the rest (MED2)", bookBack.getLastRest(b), bookKept.getLastRest(b));
+            same("...and the base itself", bookBack.getLastBase(b), bookKept.getLastBase(b));
         }
         assertTrue("fixture: the causes' book holds the month's dead", bookKept.getLastDeaths() > 0);
+        assertTrue("fixture: ...and named some of the base's (MED2)", bookKept.getLastNamed(CausesOfDeath.Cause.HEART, AgeBand.ADULT) > 0);
         same("...the people sick of TB", bookBack.getTbSick(), bookKept.getTbSick());
         same("the people off sick with the influenza", back.getHealth().getInfluenzaRate(), full.getHealth().getInfluenzaRate());
         double causes = died.getLastDeathsOfAge() + died.getLastKilled() + died.getLastAgedOut()
@@ -3305,6 +3313,43 @@ public class SaveFileCheck {
                         && beforeTheDial.getFundWithdrawal() == TreasuryFund.TRANSFER_RATE / TreasuryFund.YEAR_MONTHS
                         && beforeTheDial.getFund().getToRaise() == 0 && beforeTheDial.getFund().getTransferPaidLate() == 0
                         && beforeTheDial.getFund().getTransferDue() == drawing.getFund().getTransferDue());
+        /*
+         * THE FUND'S RULE AND THE FLOOR UNDER THE VAULT (UX22): the withdrawal's rule by name in the fund, and the floor's order and what it
+         * bought, {months, share, this month, since the city began}, at the top. A save from before them (format 68 had neither key) reads
+         * the share of worth and the order off: what the city did before - so no format bump (the old-saves rule).
+         */
+        drawing.setFundWithdrawalRule(TreasuryFund.WithdrawalRule.WHAT_IT_EARNS);
+        drawing.setVaultFloor(VaultFloor.MONTHS_CHOICES[2], VaultFloor.SHARE_CHOICES[2]);
+        // ...and two purchases noted, this month's and an earlier one, so both of the order's figures are something to cross
+        // (the rule that buys is VaultMoneysCheck 13's; this town may import nothing yet, and a floor buys nothing then).
+        drawing.getVaultFloor().noteBought(1_234.5);
+        drawing.getVaultFloor().startMonth();
+        drawing.getVaultFloor().noteBought(678.25);
+        assertTrue("fixture: the fund pays what it earns, and the floor stands at six months, bought this month and before",
+                drawing.getFund().paysWhatItEarns() && drawing.getVaultFloor().getMonths() == VaultFloor.MONTHS_CHOICES[2]
+                        && drawing.getVaultFloor().getBoughtThisMonth() == 678.25 && drawing.getVaultFloor().getBoughtLife() == 1_234.5 + 678.25);
+        assertTrue("saved with both", drawing.saveGame(9, "earns and a floor").ok);
+        Game earned = new Game(drawing.getGameFiles());
+        earned.loadGameSave(9);
+        assertTrue("the fund's rule crosses a save", earned.getFundWithdrawalRule() == TreasuryFund.WithdrawalRule.WHAT_IT_EARNS
+                && earned.getFund().getWithdrawalSteps() == drawing.getFund().getWithdrawalSteps());
+        assertTrue("...and the floor's order and what it bought", earned.getVaultFloor().getMonths() == drawing.getVaultFloor().getMonths()
+                && earned.getVaultFloor().getShare() == drawing.getVaultFloor().getShare()
+                && earned.getVaultFloor().getBoughtThisMonth() == drawing.getVaultFloor().getBoughtThisMonth()
+                && earned.getVaultFloor().getBoughtLife() == drawing.getVaultFloor().getBoughtLife());
+        com.google.gson.JsonObject unruled = com.google.gson.JsonParser
+                .parseString(Files.readString(drawing.getGameFiles().saveFile(9))).getAsJsonObject();
+        assertTrue("fixture: the save carries the rule in the fund and the floor at the top",
+                unruled.getAsJsonObject("fund").has("withdrawalRule") && unruled.has("vaultFloor"));
+        unruled.getAsJsonObject("fund").remove("withdrawalRule");
+        unruled.remove("vaultFloor");
+        Files.writeString(drawing.getGameFiles().saveFile(9), new com.google.gson.Gson().toJson(unruled));
+        Game beforeTheRule = new Game(drawing.getGameFiles());
+        beforeTheRule.loadGameSave(9);
+        assertTrue("...a save from before them reads the share of worth and the order off, nothing bought",
+                beforeTheRule.getFundWithdrawalRule() == TreasuryFund.WithdrawalRule.SHARE_OF_WORTH
+                        && !beforeTheRule.getVaultFloor().isOn() && beforeTheRule.getVaultFloor().getShare() == VaultFloor.DEFAULT_SHARE
+                        && beforeTheRule.getVaultFloor().getBoughtThisMonth() == 0 && beforeTheRule.getVaultFloor().getBoughtLife() == 0);
 
         /*
          * THE CITY'S OWN RATE AS THE MONTH LAST STRUCK IT (0.7.14). The debt
@@ -5409,6 +5454,9 @@ public class SaveFileCheck {
                 old.getLoadFailure() == null && old.getMonth() == live.getMonth() && old.getHouseholdBalance().getLastParkingBilled() == 0);
     }
 
+    /** The most months FRW1's village plays on past its four billings for one whose rent halves carry subtraction dust (MED2: m23 carried none on its path). */
+    static final int FRW1_DUST_MONTHS = 12;
+
     /**
      * FRW1: the independently accumulated rent weights need not subtract exactly.
      * Since RES3, a native played city uses the typed match, and both loaders
@@ -5439,6 +5487,12 @@ public class SaveFileCheck {
         FamilyModel families = live.getFamilies();
         // The probe village ends at m19; four fixed native billings cause the observed m23 one-ulp carry.
         quietly(() -> live.simulateMonths(4));
+        // THE DUST IS PLAYED FOR, NOT ASSUMED AT A MONTH (MED2, 2026-12-04): which billing carries the last bit is the path's. On MED2's
+        // m23 the halves subtracted exactly (969.50696873990550 - 47.583310718874124 = 921.92365802103130, the family half to the bit),
+        // where main's m23 and MED2's own m21 before it each carried an ulp. So the village plays on, a month at a time, until one does.
+        for (int more = 0; more < FRW1_DUST_MONTHS
+                && Double.compare(families.rentWeight() - families.studioRentWeight(), families.familyRentWeight()) == 0; more++)
+            quietly(() -> live.simulateMonths(1));
         double total = families.rentWeight(), studio = families.studioRentWeight(), family = families.familyRentWeight();
         System.out.printf("   FRW1 m%d: total %.17g [%016x], studio %.17g [%016x], family %.17g [%016x], total-studio %.17g [%016x]%n",
                 live.getMonth(), total, Double.doubleToRawLongBits(total), studio, Double.doubleToRawLongBits(studio),
@@ -5965,6 +6019,9 @@ public class SaveFileCheck {
             if (market == null || record == null || snap == null) return;
             assertTrue("fixture: the city traded with the world's nations this month or this year (so the round trip has something to carry): " + snap.monthTotal(),
                     snap.monthTotal() > 0 || !snap.yearCells().isEmpty() || !record.history().get(0).cells().isEmpty());
+            // UX22 (REV-UX22 2): the month's (good, nation) cells are the record's third saved list, This month's rows on Trade's Partners.
+            assertTrue("fixture: the month's cells by good and nation are on file, so the round trip carries them (" + snap.monthCells().size() + ")",
+                    !snap.monthCells().isEmpty());
             // FS17: ...and the trade it carries is the one the order caused: the materials bought past the yard, by nation, in the year that turned.
             boolean materialsFromTheWorld = false;
             for (PartnerTrade.Cell cell : record.history().get(0).cells()) materialsFromTheWorld |= cell.good() == Good.MATERIALS && cell.unitsIn() > 0;
@@ -6138,9 +6195,10 @@ public class SaveFileCheck {
             assertEquals("...the trade by partner, the month and the year to date, as it was", gson.toJson(backRecord.toState()), gson.toJson(record.toState()));
             assertEquals("...the finished years in the history", gson.toJson(backRecord.history()), gson.toJson(record.history()));
             PartnerTrade.Snapshot backSnap = loaded.getPartnerTrade();
-            assertTrue("...so the map's feed is last month's trade at once: its month, its lanes and its year to date",
+            assertTrue("...so the map's feed is last month's trade at once: its month, its lanes, its month's cells and its year to date",
                     backSnap != null && backSnap.month() == snap.month() && java.util.Arrays.equals(backSnap.exportsByNation(), snap.exportsByNation())
                             && java.util.Arrays.equals(backSnap.importsByNation(), snap.importsByNation()) && backSnap.yearCells().equals(snap.yearCells())
+                            && backSnap.monthCells().equals(snap.monthCells())
                             && Double.compare(backSnap.standInLat(), snap.standInLat()) == 0 && Double.compare(backSnap.standInLon(), snap.standInLon()) == 0
                             && java.util.Objects.equals(backSnap.nameOf(1), snap.nameOf(1)));
             boolean sameBand = true;

@@ -1,6 +1,6 @@
-# MapWaitBench.java - 709 lines · 96 methods · 1 constants · interface
+# MapWaitBench.java - 710 lines · 96 methods · 1 constants · interface
 
-`ham/citybuildersim/ui/MapWaitBench.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/MapWaitBench.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The game's window on a city, its map the main view, for MapWaitCheck (MWT1): zoomed a notch at a time, asked whether the screen's thread
 > answers, and what the map has asked for and drawn.
@@ -16,7 +16,7 @@
 
 | line | section |
 |---:|---|
-| 576 | · MWT2c2: the land office's rows through the real click and the real Buy |
+| 577 | · MWT2c2: the land office's rows through the real click and the real Buy |
 
 ## Constants
 
@@ -36,7 +36,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 27 | 683 | **type** `public final class MapWaitBench` | The game's window on a city, its map the main view, for MapWaitCheck (MWT1): zoomed a notch at a time, asked whether the screen's thread answers, and what the map has asked for and drawn. |
+| 27 | 684 | **type** `public final class MapWaitBench` | The game's window on a city, its map the main view, for MapWaitCheck (MWT1): zoomed a notch at a time, asked whether the screen's thread answers, and what the map has asked for and drawn. |
 | 37 | 1 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 | 40 | 22 | `public MapWaitBench(Game g) throws Exception` | The game's window on this city as it lands after a load: the map on the ground. |
 | 64 | 5 | `public static<T> T fx(Callable<T> c) throws Exception` | Runs on the screen's thread and waits for the answer, ANSWERS_S at most (a TimeoutException): what a map that waits fails. |
@@ -93,50 +93,50 @@
 | 444 | 4 | `public PurchaseState purchaseState() throws Exception` |  |
 | 449 | 7 | `public void enterOffer() throws Exception` | Enter through the same Scene filter as a real key, including its typing/card routing. |
 | 456 | 4 | `public boolean fundingOnly(int id) throws Exception` |  |
-| 460 | 4 | `public boolean fundingFor(List<Integer> ids) throws Exception` |  |
-| 464 | 1 | `public boolean offerVisible() throws Exception` |  |
-| 465 | 1 | `public List<double[]> rings() throws Exception` |  |
-| 466 | 1 | `public boolean readPending(String name) throws Exception` |  |
-| 468 | 9 | `public void hatch() throws Exception` |  |
-| 478 | 1 | `public List<long[]> hatchRuns() throws Exception` |  |
-| 480 | 10 | `public void hoverFarGlobe() throws Exception` |  |
-| 491 | 26 | `private static java.util.Map<String, Boolean> pinLifecycle() throws Exception` |  |
-| 518 | 5 | `private ReplayMode replayMode() throws Exception` |  |
-| 524 | 13 | `public void startReplay(ham.citybuildersim.Recording recording) throws Exception` |  |
-| 539 | 9 | `public boolean replayHatchMonth(int month) throws Exception` | One real replay step followed by the loader's own island readiness check, in the same FX turn. |
-| 549 | 1 | `public boolean replayQuick() throws Exception` |  |
-| 550 | 1 | `public void endReplayPin() throws Exception` |  |
-| 553 | 3 | `public boolean landOffice() throws Exception` | The real Expand action turns on the land office's cursor and picking path. |
-| 557 | 1 | `public boolean blockPickable(long block) throws Exception` |  |
-| 558 | 7 | `public boolean pickBlock(long block) throws Exception` |  |
-| 565 | 8 | `public boolean draftReady() throws Exception` |  |
-| 573 | 1 | `public List<Integer> offerIds() throws Exception` |  |
-| 574 | 1 | `public void redrawOffer() throws Exception` |  |
+| 460 | 5 | `public boolean fundingFor(List<Integer> ids) throws Exception` |  |
+| 465 | 1 | `public boolean offerVisible() throws Exception` |  |
+| 466 | 1 | `public List<double[]> rings() throws Exception` |  |
+| 467 | 1 | `public boolean readPending(String name) throws Exception` |  |
+| 469 | 9 | `public void hatch() throws Exception` |  |
+| 479 | 1 | `public List<long[]> hatchRuns() throws Exception` |  |
+| 481 | 10 | `public void hoverFarGlobe() throws Exception` |  |
+| 492 | 26 | `private static java.util.Map<String, Boolean> pinLifecycle() throws Exception` |  |
+| 519 | 5 | `private ReplayMode replayMode() throws Exception` |  |
+| 525 | 13 | `public void startReplay(ham.citybuildersim.Recording recording) throws Exception` |  |
+| 540 | 9 | `public boolean replayHatchMonth(int month) throws Exception` | One real replay step followed by the loader's own island readiness check, in the same FX turn. |
+| 550 | 1 | `public boolean replayQuick() throws Exception` |  |
+| 551 | 1 | `public void endReplayPin() throws Exception` |  |
+| 554 | 3 | `public boolean landOffice() throws Exception` | The real Expand action turns on the land office's cursor and picking path. |
+| 558 | 1 | `public boolean blockPickable(long block) throws Exception` |  |
+| 559 | 7 | `public boolean pickBlock(long block) throws Exception` |  |
+| 566 | 8 | `public boolean draftReady() throws Exception` |  |
+| 574 | 1 | `public List<Integer> offerIds() throws Exception` |  |
+| 575 | 1 | `public void redrawOffer() throws Exception` |  |
 
-### MWT2c2: the land office's rows through the real click and the real Buy (lines 576-709)
+### MWT2c2: the land office's rows through the real click and the real Buy (lines 577-710)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 579 | 1 | `public void coldRows() throws Exception` | The office's rows' answer forgotten as coldReads() forgets the other inputs' (kept apart, so the earlier windows' fixtures stay as they were). |
-| 582 | 1 | `public boolean rowsPending() throws Exception` | Whether the office's rows' read is still out. |
-| 584 | 5 | `private static javafx.scene.input.MouseEvent mouse(javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double...` |  |
-| 591 | 7 | `public double[] screenOf(long x, long y) throws Exception` | Where the middle of a plot is in the canvas's own pixels, and the canvas's room to click in: {x, y, width less what the sidebar and the panel cover, height}. |
-| 600 | 1 | `public int officePlace() throws Exception` | The place the office has picked on its side (-1 for none). |
-| 603 | 15 | `public void clickPlot(long x, long y) throws Exception` | A real primary press and release on the map canvas over a plot, fired at the canvas through the Scene, so the map's own mouse handlers take it as a click. |
-| 620 | 8 | `public boolean panelOffice() throws Exception` | The land office as the Land button opens it, beside the plain ground map, drawn twice (the first draw lays the sheet that the second draws in): whether it is the panel's. |
-| 630 | 1 | `public boolean narrow() throws Exception` | Whether the office is drawn in the panel now, and not in its wide form. |
-| 633 | 1 | `public int officeSide() throws Exception` | The side the office shows. |
-| 636 | 1 | `public String screen() throws Exception` | The screen the window shows. |
-| 639 | 3 | `private static void walk(javafx.scene.Node n, java.util.function.Consumer<javafx.scene.Node> each)` | Every node under `n` once - a scroll pane's content is its child through the skin too - each handed to `each`. |
-| 643 | 6 | `private static void walk(javafx.scene.Node n, java.util.function.Consumer<javafx.scene.Node> each, java.util.Set<javafx.scene.N...` |  |
-| 651 | 10 | `public List<String> tooltips() throws Exception` | Every tooltip's words anywhere in the window: what a player would read hovering each thing. |
-| 662 | 8 | `private List<javafx.scene.control.Button> buyPills(ham.citybuildersim.LandParcel p)` |  |
-| 672 | 1 | `public int buyPillCount(ham.citybuildersim.LandParcel p) throws Exception` | How many Buy pills the window draws for an offer. |
-| 675 | 8 | `public boolean pressBuy(ham.citybuildersim.LandParcel p) throws Exception` | The row Buy pill of an offer pressed: the button the office draws for it, fired as its press does. |
-| 685 | 1 | `public static boolean typed(ham.citybuildersim.LandParcel p, ham.citybuildersim.Resource r)` | Whether an offer holds sites of a resource that has types: the deposits whose tooltip says them. |
-| 691 | 3 | `public static String typedTip(ham.citybuildersim.LandParcel p, ham.citybuildersim.Resource r, long[] counts)` | What a typed deposit of an offer says on its row's tooltip (DepositWords.tip()) with its sites by type `counts`, or while they are still being read (null): "Iron ore: 56 sites, 38.4 Mt - 30 hematite, 26 magnetite" and... |
-| 696 | 1 | `public static boolean rowSays(String tooltip, String depositTip)` | Whether a tooltip is an offer's row's and says this deposit tip: the row's tip has each deposit's on a line of its own. |
-| 699 | 4 | `public static boolean rowSaysTypes(String tooltip, ham.citybuildersim.Resource r, String words)` | Whether a row's tooltip has the resource's line end in exactly these type words: "... |
-| 705 | 1 | `public static String typeWords(ham.citybuildersim.Resource r, long[] byType)` | A typed resource's sites by type in words (LandScreen.typeWords()). |
-| 708 | 1 | `public static String readingTypes()` | What a typed deposit's tooltip says in place of its types until they are read. |
+| 580 | 1 | `public void coldRows() throws Exception` | The office's rows' answer forgotten as coldReads() forgets the other inputs' (kept apart, so the earlier windows' fixtures stay as they were). |
+| 583 | 1 | `public boolean rowsPending() throws Exception` | Whether the office's rows' read is still out. |
+| 585 | 5 | `private static javafx.scene.input.MouseEvent mouse(javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double...` |  |
+| 592 | 7 | `public double[] screenOf(long x, long y) throws Exception` | Where the middle of a plot is in the canvas's own pixels, and the canvas's room to click in: {x, y, width less what the sidebar and the panel cover, height}. |
+| 601 | 1 | `public int officePlace() throws Exception` | The place the office has picked on its side (-1 for none). |
+| 604 | 15 | `public void clickPlot(long x, long y) throws Exception` | A real primary press and release on the map canvas over a plot, fired at the canvas through the Scene, so the map's own mouse handlers take it as a click. |
+| 621 | 8 | `public boolean panelOffice() throws Exception` | The land office as the Land button opens it, beside the plain ground map, drawn twice (the first draw lays the sheet that the second draws in): whether it is the panel's. |
+| 631 | 1 | `public boolean narrow() throws Exception` | Whether the office is drawn in the panel now, and not in its wide form. |
+| 634 | 1 | `public int officeSide() throws Exception` | The side the office shows. |
+| 637 | 1 | `public String screen() throws Exception` | The screen the window shows. |
+| 640 | 3 | `private static void walk(javafx.scene.Node n, java.util.function.Consumer<javafx.scene.Node> each)` | Every node under `n` once - a scroll pane's content is its child through the skin too - each handed to `each`. |
+| 644 | 6 | `private static void walk(javafx.scene.Node n, java.util.function.Consumer<javafx.scene.Node> each, java.util.Set<javafx.scene.N...` |  |
+| 652 | 10 | `public List<String> tooltips() throws Exception` | Every tooltip's words anywhere in the window: what a player would read hovering each thing. |
+| 663 | 8 | `private List<javafx.scene.control.Button> buyPills(ham.citybuildersim.LandParcel p)` |  |
+| 673 | 1 | `public int buyPillCount(ham.citybuildersim.LandParcel p) throws Exception` | How many Buy pills the window draws for an offer. |
+| 676 | 8 | `public boolean pressBuy(ham.citybuildersim.LandParcel p) throws Exception` | The row Buy pill of an offer pressed: the button the office draws for it, fired as its press does. |
+| 686 | 1 | `public static boolean typed(ham.citybuildersim.LandParcel p, ham.citybuildersim.Resource r)` | Whether an offer holds sites of a resource that has types: the deposits whose tooltip says them. |
+| 692 | 3 | `public static String typedTip(ham.citybuildersim.LandParcel p, ham.citybuildersim.Resource r, long[] counts)` | What a typed deposit of an offer says on its row's tooltip (DepositWords.tip()) with its sites by type `counts`, or while they are still being read (null): "Iron ore: 56 sites, 38.4 Mt - 30 hematite, 26 magnetite" and... |
+| 697 | 1 | `public static boolean rowSays(String tooltip, String depositTip)` | Whether a tooltip is an offer's row's and says this deposit tip: the row's tip has each deposit's on a line of its own. |
+| 700 | 4 | `public static boolean rowSaysTypes(String tooltip, ham.citybuildersim.Resource r, String words)` | Whether a row's tooltip has the resource's line end in exactly these type words: "... |
+| 706 | 1 | `public static String typeWords(ham.citybuildersim.Resource r, long[] byType)` | A typed resource's sites by type in words (LandScreen.typeWords()). |
+| 709 | 1 | `public static String readingTypes()` | What a typed deposit's tooltip says in place of its types until they are read. |
 

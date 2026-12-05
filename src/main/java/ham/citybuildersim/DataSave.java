@@ -1790,6 +1790,10 @@ public class DataSave implements Cloneable {
     private double[] bankRules;
     public void setBankRules(double[] state) { bankRules = state; }
     public double[] getBankRules() { return bankRules; }
+    /** The bank's borrowers' shares of each industry's book (LE1, LargeExposures): moved only by the limit, so a save without them reads the size shares. */
+    private java.util.Map<String, double[]> largeExposures;
+    public void setLargeExposures(java.util.Map<String, double[]> state) { largeExposures = state; }
+    public java.util.Map<String, double[]> getLargeExposures() { return largeExposures; }
     /** The lending rules for households (HO4, CreditRules.toSave()), by the dials' order; absent in a save from before them. */
     private double[] creditRules;
     public void setCreditRules(double[] state) { creditRules = state; }
@@ -1970,6 +1974,15 @@ public class DataSave implements Cloneable {
 
     public void setForeignStanding(double[] state) { this.foreignStanding = state; }
     public double[] getForeignStanding()           { return foreignStanding; }
+
+    /**
+     * The floor under the vault (UX22): {months, share, bought this month, bought since the city began}
+     * (VaultFloor.toSaveArray()). A save from before it has no key: the order off.
+     */
+    private double[] vaultFloor;
+
+    public void setVaultFloor(double[] state) { this.vaultFloor = state; }
+    public double[] getVaultFloor()           { return vaultFloor; }
 
     /**
      * Hot money: how much is here, and how long the city has left to sweat.
@@ -2860,6 +2873,9 @@ public class DataSave implements Cloneable {
      * month - what a city died of last month and over the year cannot be
      * reconstructed from the people who are alive now. Null in a save from
      * before, which CausesOfDeath takes as a city with nobody dead of them.
+     * Since MED2 the twelve causes, then last month's excess, the base's named
+     * dead by band, the rest and the base; a save with the seven alone is read
+     * as it was (CausesOfDeath.restore()).
      */
     private double[] causesOfDeath;
 

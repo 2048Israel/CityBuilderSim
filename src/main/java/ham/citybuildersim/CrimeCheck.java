@@ -129,6 +129,44 @@ public class CrimeCheck {
         check("coverage is officers over full coverage", Crime.coverageOf(90, 50_000), 90 / 180.0, 1e-12);
         check("an empty city is covered", Crime.coverageOf(0, 0), 1, 0);
 
+        /* ---- one more station: the forecast the Safety page used to work out in its own screen (UX20), now the model's ---- */
+        System.out.println("\n--- what one more station buys ---");
+        double stationOfficers = 300;   // officers a station adds on the beat
+        Crime withPolice = month(bust(adults), people, .5, 0);
+        Crime.Forecast more = withPolice.oneMoreStation(stationOfficers);
+        double moreCover = Crime.coverageOf(withPolice.getOfficers() + stationOfficers, withPolice.getPopulation());
+        assertTrue("a town with police has a forecast of one more station", more != null);
+        check("with police: the coverage now is the crime's own", more.coverageNow(), withPolice.getCoverage(), 0);
+        check("with police: the coverage with one more is the officers now and the station's, over full cover (Crime.coverageOf)",
+                more.coverageWith(), moreCover, 0);
+        check("with police: the crimes now are the crime's own", more.crimesNow(), withPolice.getCrimes(), 0);
+        check("with police: the crimes with one more are what this month's reasons make at that coverage (crimesAt)",
+                more.crimesWith(), withPolice.crimesAt(moreCover), 0);
+        assertTrue("with police below full cover: one more station raises the cover and takes crime off",
+                more.coverageWith() > more.coverageNow() && more.crimesWith() < more.crimesNow());
+
+        Crime noPolice = month(bust(adults), people, 0, 0);
+        Crime.Forecast none = noPolice.oneMoreStation(stationOfficers);
+        double noneCover = Crime.coverageOf(noPolice.getOfficers() + stationOfficers, noPolice.getPopulation());
+        assertTrue("a town with no police has a forecast too", none != null);
+        check("no police: the coverage now is 0", none.coverageNow(), 0, 0);
+        check("no police: the coverage with one more is the station's officers over full cover",
+                none.coverageWith(), noneCover, 0);
+        check("no police: the crimes now are the crime's own, the most there can be (crimesWithoutPolice)",
+                none.crimesNow(), noPolice.crimesWithoutPolice(), 1e-9);
+        check("no police: the crimes with one more are what the reasons make at that coverage (crimesAt)",
+                none.crimesWith(), noPolice.crimesAt(noneCover), 0);
+
+        Crime covered = month(bust(adults), people, 2, 0);
+        Crime.Forecast atFull = covered.oneMoreStation(stationOfficers);
+        check("past full cover: the coverage is 1 with or without the station", atFull.coverageWith(), atFull.coverageNow(), 0);
+        check("past full cover: another station takes nothing off", atFull.crimesWith(), atFull.crimesNow(), 1e-9);
+        check("a station of no officers changes nothing", withPolice.oneMoreStation(0).crimesWith(), withPolice.getCrimes(), 1e-9);
+        assertTrue("a city nobody lives in has no forecast (coverage means nothing there)", new Crime().oneMoreStation(stationOfficers) == null);
+        Crime emptied = new Crime();
+        emptied.advanceMonth(bust(adults), 0, 10, 0, 0, 3.46 * PriceLevel.FACTOR);
+        assertTrue("...nor one that was struck for no population", emptied.oneMoreStation(stationOfficers) == null);
+
         /* ============ 3. who is caught, and who is held ============ */
         System.out.println("\n--- who is caught, and who is held ---");
         check("nobody is caught with no police", month(bust(adults), people, 0, 1e9).getCaught(), 0, 0);

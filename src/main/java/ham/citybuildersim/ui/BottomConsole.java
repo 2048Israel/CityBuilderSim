@@ -60,6 +60,10 @@ final class BottomConsole {
     static final double CARD_HEIGHT = 474;
     /** A quick-build tile's square, and the width the tile takes with its name: one size for every tile (UX27). */
     static final double TILE = 32, TILE_WIDTH = 70;
+    /** More ›'s tile, narrower than a pick's: its name is one short word. */
+    static final double MORE_WIDTH = TILE_WIDTH - 16;
+    /** The divider between the advice and YOUR LAST: a hairline with this much room either side, so the row gives it 1 + 2 x this. */
+    static final double DIVIDER_SIDE = 8;
     /** A tile's name: two lines of 9.5 px, whole (twoLines drops a generic last word before it would cut one). */
     static final double NAME_TALL = 23;
     /** Every console button is this tall, and its icon this size: one size, one shape, one icon style (UX27). */
@@ -109,9 +113,9 @@ final class BottomConsole {
     /** The border along the crowned edge, a faint band inside it, and the shell's own shape that keeps the band inside (UX27). */
     private final SVGPath edge = new SVGPath(), rim = new SVGPath(), rimClip = new SVGPath();
     private final Region seam = new Region();
-    final HBox wings = new HBox(SEAM * 2);
+    final HBox wings = inShell(SEAM * 2);
     /** Folded, the two wings' icons either side of the knob; a click on either unfolds the console, as the knob's does. */
-    final HBox foldIcons = new HBox(KNOB + 20);
+    final HBox foldIcons = inShell(KNOB + 20);
     final StackPane knob = new StackPane();
     final VBox card = new VBox(8), body = new VBox(8);
     final ScrollPane scroll = new ScrollPane(body);
@@ -126,6 +130,11 @@ final class BottomConsole {
     private double adviceInvoice;
     private boolean buildsRead;
     private final Map<String, BuildTiles.Page> tiles = new HashMap<>();
+    /** DrawnEdgeCheck's fixture (UXE1, quickAs()): these kinds as the advice's picks and as YOUR LAST, in place of the city's (null: its own). */
+    private List<BuildingsTemplate> adviceAs;
+    private List<BuildingsTemplate> lastAs;
+    /** What quick build's wing showed at its last draw: the advice's tiles and YOUR LAST's (quickShown(), for DrawnEdgeCheck). */
+    private int shownAdvice, shownLast;
 
     BottomConsole(UserInterface ui, Frame frame) {
         this.ui = ui;
@@ -197,7 +206,30 @@ final class BottomConsole {
         if (!on) surface = null;
         if (on) draw();
         frame.ticket.standOver(on ? (folded ? FOLD_TALL : CROWN + KNOB / 2) : 0);
+        if (!on) frame.ticket.consoleUnderToasts(0);
         box.requestLayout();
+        // (UXM1) The map's free part for the traffic lens's key and The chain's call-outs: past the panel, over the console; and
+        // the call-outs on while The chain is the page beside the map.
+        MapView map = ui.landScreen == null ? null : ui.landScreen.mapView();
+        if (map != null) map.lensRoom(inPanel ? Frame.PANEL_WIDTH : 0, on ? (folded ? FOLD_TALL : CROWN + KNOB / 2) : 0,
+                inPanel && ui.sectorScreen != null && ui.sectorScreen.chainOnShow());
+    }
+
+    /**
+     * A box the shell holds unmanaged, placed by lay(), whose request for layout asks the console's box as well (UXE1). WHY: an
+     * unmanaged node's request climbs only while the parents above it are clean, and a window's resize leaves the stage's pane
+     * asking for a pass no pulse reaches (JavaFX forces that request on it when its own children move, in its parent's pass; a
+     * managed node's request climbs on regardless). So the wings stood unlaid after a resize, their words 0 x 0 and their icons
+     * in the wing's corner, until something managed asked (DrawnEdgeCheck section 5). The box is managed: its request reaches the
+     * window, and its pass lays the shell out.
+     */
+    private HBox inShell(double spacing) {
+        return new HBox(spacing) {
+            @Override public void requestLayout() {
+                super.requestLayout();
+                if (box != null) box.requestLayout();
+            }
+        };
     }
 
     private void lay() {
@@ -227,14 +259,20 @@ final class BottomConsole {
         available = Math.max(0, (width - INSET * 2 - SEAM * 2) / 2);
         wings.resizeRelocate(INSET, WING_TOP, Math.max(0, width - INSET * 2), WING_TALL);
         if (Math.abs(lastWidth - width) > .5) { lastWidth = width; draw(); }
+        // The toasts' corner, at the stage's bottom right (UserInterface): they stand over the shell, and over an open card, that reaches it (UXE1).
+        double corner = box.getWidth() - UserInterface.TOAST_RIGHT - UserInterface.TOAST_WIDTH;
+        double under = x + width > corner ? tall : 0;
         if (surface != null) {
             double cw = Math.min(560, Math.max(220, free));
             double ch = Math.min(CARD_HEIGHT, Math.min(card.prefHeight(cw), Math.max(100, y - KNOB / 2 - ABOVE - 68)));
             boolean byZoom = surface.equals("lenses") || surface.equals("quick");
             double cx = byZoom ? box.getWidth() - Frame.GUTTER - construction - SIDE - cw
                     : surface.endsWith("left") ? x : Math.min(x + width - cw, box.getWidth() - Frame.GUTTER - SIDE - cw);
-            card.resizeRelocate(Math.max(left + SIDE, cx), Math.max(60, y - KNOB / 2 - ABOVE - ch), cw, ch);
+            double cardX = Math.max(left + SIDE, cx), cardY = Math.max(60, y - KNOB / 2 - ABOVE - ch);
+            card.resizeRelocate(cardX, cardY, cw, ch);
+            if (cardX + cw > corner) under = Math.max(under, box.getHeight() - cardY);
         }
+        frame.ticket.consoleUnderToasts(under);
     }
 
     /** The band's outline (UX14's mock-01): straight sides, round shoulders END tall, and a shallow arc up to the crown. */
@@ -419,15 +457,38 @@ final class BottomConsole {
         if (buildsRead) return;
         buildsRead = true;
         needs = CityNeeds.measure(g, SummaryScreen.WORDS);
-        advice = BuildAdvice.builds(BuildAdvice.suggest(g, needs));
+        advice = adviceAs != null ? List.of() : BuildAdvice.builds(BuildAdvice.suggest(g, needs));
         // What placing the advice's picks shown charges, as Build's Overview reads it (BuildScreen.adviceTotal).
         List<BuildAdvice.Suggestion> shown = advice.subList(0, Math.min(3, advice.size()));
-        adviceInvoice = shown.isEmpty() ? 0 : g.buildRunInvoice(BuildAdvice.run(shown));
+        adviceInvoice = adviceAs != null ? invoiceOf(adviceAs.subList(0, Math.min(3, adviceAs.size()))) : shown.isEmpty() ? 0 : g.buildRunInvoice(BuildAdvice.run(shown));
         tiles.clear();
     }
 
-    /** One pick of quick build: its template, its count (the advice's, or what is on site) and what the count means. */
-    private record Pick(BuildingsTemplate template, long count, String why, boolean last) { }
+    /**
+     * One pick of quick build: its template, its count (the advice's, or what is on site), what the count means, and where one of
+     * YOUR LAST comes from ("ordered", "on site", "built most"; null for the advice's).
+     */
+    private record Pick(BuildingsTemplate template, long count, String why, String from) {
+        boolean last() { return from != null; }
+    }
+
+    /** DrawnEdgeCheck's fixture (UXE1): `advice` as the advice's picks, one each, and `last` as YOUR LAST (null: the city's own), drawn again. */
+    void quickAs(List<BuildingsTemplate> advice, List<BuildingsTemplate> last) {
+        adviceAs = advice;
+        lastAs = last;
+        draw();
+    }
+
+    /** What quick build's wing showed at its last draw: {the advice's tiles, YOUR LAST's tiles}. */
+    int[] quickShown() { return new int[] {shownAdvice, shownLast}; }
+
+    /** What placing one of each of these kinds charges as one run (Game.buildRunInvoice()): the fixture's advice priced as the city's is. */
+    private double invoiceOf(List<BuildingsTemplate> kinds) {
+        if (kinds.isEmpty()) return 0;
+        LinkedHashMap<BuildingsTemplate, Long> run = new LinkedHashMap<>();
+        for (BuildingsTemplate t : kinds) run.merge(t, 1L, Long::sum);
+        return ui.game.buildRunInvoice(run);
+    }
 
     /**
      * Quick build (UX14's mock-01): THE ADVICE's picks, a divider and YOUR LAST, then More: the player's last orders this
@@ -440,27 +501,30 @@ final class BottomConsole {
         HBox row = Kept.row(0);
         row.setAlignment(Pos.TOP_LEFT);
         double room = inWing ? available : Math.min(536, Math.max(0, box.getWidth() - Frame.GUTTER - SIDE * 2));
-        int limit = Math.max(1, (int) ((room - TILE_WIDTH - 17) / TILE_WIDTH));
+        // A first count by the tiles alone (the row fits its words to its room below).
+        int limit = Math.max(1, (int) ((room - TILE_WIDTH - (1 + 2 * DIVIDER_SIDE)) / TILE_WIDTH));
         LinkedHashMap<String, Pick> picked = new LinkedHashMap<>();
         for (BuildAdvice.Suggestion s : advice) if (picked.size() < Math.min(3, limit)) picked.put(s.template().getName(),
-                new Pick(s.template(), s.count(), "The advice: " + s.count() + " × " + s.template().getName() + " · " + Money.money(s.price()) + " all in", false));
-        int advised = picked.size();
-        String lastWords = "on site";
-        // The session already keeps the last player orders. Before there are any, show the city's own sites, then what it has built most.
-        for (BuildScreen.Receipt r : ui.buildScreen.receipts) if (picked.size() < limit && !picked.containsKey(r.name())) {
-            BuildingsTemplate t = g.getBuildingManager().getTemplateByName(r.name());
-            if (t != null) picked.put(r.name(), new Pick(t, r.quantity(), "Your last order: " + r.quantity() + " × " + r.name(), true));
-            lastWords = "ordered";
+                new Pick(s.template(), s.count(), "The advice: " + s.count() + " × " + s.template().getName() + " · " + Money.money(s.price()) + " all in", null));
+        if (adviceAs != null) for (BuildingsTemplate t : adviceAs) if (picked.size() < Math.min(3, limit) && !picked.containsKey(t.getName()))
+            picked.put(t.getName(), new Pick(t, 1, "The advice: 1 × " + t.getName(), null));
+        if (lastAs != null) {
+            for (BuildingsTemplate t : lastAs) if (picked.size() < limit && !picked.containsKey(t.getName()))
+                picked.put(t.getName(), new Pick(t, 1, "Your last order: 1 × " + t.getName(), "ordered"));
         }
-        if (ui.buildScreen.receipts.isEmpty()) {
+        // The session already keeps the last player orders. Before there are any, show the city's own sites, then what it has built most.
+        else for (BuildScreen.Receipt r : ui.buildScreen.receipts) if (picked.size() < limit && !picked.containsKey(r.name())) {
+            BuildingsTemplate t = g.getBuildingManager().getTemplateByName(r.name());
+            if (t != null) picked.put(r.name(), new Pick(t, r.quantity(), "Your last order: " + r.quantity() + " × " + r.name(), "ordered"));
+        }
+        if (lastAs == null && ui.buildScreen.receipts.isEmpty()) {
             for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
                 if (picked.size() >= limit) break;
                 long site = BuildCard.onSite(g, t).citys();
-                if (site > 0 && !picked.containsKey(t.getName())) picked.put(t.getName(), new Pick(t, site, "Your orders on site: " + site + " × " + t.getName(), true));
+                if (site > 0 && !picked.containsKey(t.getName())) picked.put(t.getName(), new Pick(t, site, "Your orders on site: " + site + " × " + t.getName(), "on site"));
             }
             // The young town has few sites: what is left of the wing shows the kinds the city has built most.
             if (picked.size() < limit) {
-                int sites = picked.size();
                 // One walk over the stacks (BuildingManager.countByName's sum, by name), then the templates' order breaks ties.
                 Map<String, Long> standing = new HashMap<>();
                 for (BuildingsStacks stack : g.getBuildingManager().getStacksView()) standing.merge(stack.getBuilding().getName(), stack.getQuantity(), Long::sum);
@@ -471,32 +535,46 @@ final class BottomConsole {
                 }
                 built.entrySet().stream().sorted(Map.Entry.comparingByValue(Comparator.reverseOrder())).forEach(e -> {
                     if (picked.size() < limit && !picked.containsKey(e.getKey().getName()))
-                        picked.put(e.getKey().getName(), new Pick(e.getKey(), 0, "The city's own: " + e.getValue() + " standing", true));
+                        picked.put(e.getKey().getName(), new Pick(e.getKey(), 0, "The city's own: " + e.getValue() + " standing", "built most"));
                 });
-                if (picked.size() > sites) lastWords = sites == advised ? "built most" : "on site, built most";
             }
         }
-        List<Node> adviceTiles = new ArrayList<>(), lastTiles = new ArrayList<>();
+        List<Pick> advised = new ArrayList<>(), last = new ArrayList<>();
+        Map<Pick, BuildTiles.Tile> tileOf = new HashMap<>();
         for (Pick p : picked.values()) {
             BuildAdvice.Category c = BuildAdvice.categoryOf(p.template());
             BuildTiles.Page page = tiles.computeIfAbsent(c.name(), ignored -> BuildTiles.of(g, c, needs));
             BuildTiles.Tile tile = page.tile(p.template().getName());
             if (tile == null) continue;
-            BuildingsTemplate t = p.template();
-            (p.last() ? lastTiles : adviceTiles).add(Kept.scope(t.getName(), () -> tile(tile, p, () -> ui.buildScreen.placeRun(Map.of(t, 1L),
-                    new BuildScreen.RunFrom(BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class), false), ui::redraw))));
+            tileOf.put(p, tile);
+            (p.last() ? last : advised).add(p);
         }
         // The chooser stands at the wing's inner end: over More on the left, before the first group on the right.
-        Node lead = inWing && !left ? Kept.scope("choose", () -> chooser(false)) : null;
+        boolean leads = inWing && !left;
         double from = inWing && left ? HEAD_EASE : (TILE_WIDTH - TILE) / 2;   // the left wing's outer end is under the shoulder
-        if (!adviceTiles.isEmpty()) {
-            String all = adviceTiles.size() == 3 ? "all three" : adviceTiles.size() == 2 ? "both" : "it";
-            row.getChildren().add(Kept.scope("advice", () -> group(lead, from, "THE ADVICE", "· " + all + " ≈ " + Money.money(adviceInvoice), Palette.BUILDING_LIGHT, adviceTiles)));
-        } else row.getChildren().add(Kept.scope("advice", () -> group(lead, from, "THE ADVICE", "· nothing to suggest", Palette.BUILDING_LIGHT, List.of())));
+        // The row fitted to its room (UXE1; Jerus's 1928 city: the advice empty and three of YOUR LAST put More and its chooser over
+        // the money wing's figures). A group is as wide as the wider of its caption and its tiles. The advice first, as it is
+        // picked first: as many of its tiles as fit, with its words where they fit too; then YOUR LAST in what is left, a tile
+        // before its words.
+        int a = advised.size(), l = last.size();
+        double[] invoices = new double[a + 1];
+        Arrays.fill(invoices, Double.NaN);
+        while (a > 0 && quickWidth(leads, from, adviceWords(advised, a, invoices), a, null, 0) > room
+                && quickWidth(leads, from, null, a, null, 0) > room) a--;
+        String said = adviceWords(advised, a, invoices);
+        if (quickWidth(leads, from, said, a, null, 0) > room) said = null;
+        while (l > 0 && quickWidth(leads, from, said, a, lastWords(last, l), l) > room && quickWidth(leads, from, said, a, null, l) > room) l--;
+        String lastSaid = l > 0 && quickWidth(leads, from, said, a, lastWords(last, l), l) <= room ? lastWords(last, l) : null;
+        if (inWing) { shownAdvice = a; shownLast = l; }
+        List<Node> adviceTiles = new ArrayList<>(), lastTiles = new ArrayList<>();
+        for (Pick p : advised.subList(0, a)) adviceTiles.add(quickTile(p, tileOf.get(p)));
+        for (Pick p : last.subList(0, l)) lastTiles.add(quickTile(p, tileOf.get(p)));
+        Node lead = leads ? Kept.scope("choose", () -> chooser(false)) : null;
+        String adviceSub = said;
+        row.getChildren().add(Kept.scope("advice", () -> group(lead, from, ADVICE_HEAD, adviceSub, Palette.BUILDING_LIGHT, adviceTiles)));
         if (!lastTiles.isEmpty()) {
             row.getChildren().add(Kept.scope("divider", BottomConsole::divider));
-            String sub = "· " + lastWords;
-            row.getChildren().add(Kept.scope("last", () -> group(null, (TILE_WIDTH - TILE) / 2, "YOUR LAST", sub, Palette.TEXT_LABEL, lastTiles)));
+            row.getChildren().add(Kept.scope("last", () -> group(null, (TILE_WIDTH - TILE) / 2, LAST_HEAD, lastSaid, Palette.TEXT_LABEL, lastTiles)));
         }
         Region push = Kept.region(); HBox.setHgrow(push, Priority.ALWAYS);
         row.getChildren().add(push);
@@ -514,20 +592,114 @@ final class BottomConsole {
         return row;
     }
 
+    /** The two groups' captions. */
+    static final String ADVICE_HEAD = "THE ADVICE", LAST_HEAD = "YOUR LAST";
+
+    /** A pick's tile, kept by its name: a click orders one, the map choosing its site. */
+    private Node quickTile(Pick p, BuildTiles.Tile tile) {
+        BuildingsTemplate t = p.template();
+        return Kept.scope(t.getName(), () -> tile(tile, p, () -> ui.buildScreen.placeRun(Map.of(t, 1L),
+                new BuildScreen.RunFrom(BuildAdvice.OVERVIEW, EnumSet.noneOf(BuildingType.class), false), ui::redraw)));
+    }
+
+    /**
+     * The advice's words for its first `a` picks: "· all three ≈ $3.4M", priced as placing those shown (the first three's invoice
+     * is readBuilds()'s; fewer are priced here, once each in `invoices`, NaN until then); "· nothing to suggest" where it has none,
+     * and null where it has picks but the row shows none of them.
+     */
+    private String adviceWords(List<Pick> advised, int a, double[] invoices) {
+        if (a == 0) return advised.isEmpty() ? "· nothing to suggest" : null;
+        if (a == Math.min(3, adviceAs != null ? adviceAs.size() : advice.size())) invoices[a] = adviceInvoice;
+        else if (Double.isNaN(invoices[a])) {
+            LinkedHashMap<BuildingsTemplate, Long> run = new LinkedHashMap<>();
+            for (Pick p : advised.subList(0, a)) run.merge(p.template(), p.count(), Long::sum);
+            invoices[a] = ui.game.buildRunInvoice(run);
+        }
+        return "· " + (a == 3 ? "all three" : a == 2 ? "both" : "it") + " ≈ " + Money.money(invoices[a]);
+    }
+
+    /** YOUR LAST's words for its first `l` picks: where they come from, in order ("· ordered", "· on site, built most"). */
+    private static String lastWords(List<Pick> last, int l) {
+        LinkedHashSet<String> from = new LinkedHashSet<>();
+        for (Pick p : last.subList(0, l)) from.add(p.from());
+        return "· " + String.join(", ", from);
+    }
+
+    /** The quick row's width as quick() lays it: the advice's group, the divider and YOUR LAST's group where it has tiles, and More. */
+    private static double quickWidth(boolean leads, double from, String adviceSub, int advised, String lastSub, int last) {
+        double w = groupWidth(leads, from, ADVICE_HEAD, adviceSub, advised);
+        if (last > 0) w += 1 + 2 * DIVIDER_SIDE + groupWidth(false, (TILE_WIDTH - TILE) / 2, LAST_HEAD, lastSub, last);
+        return w + MORE_WIDTH;
+    }
+
+    /**
+     * A group's width as group() lays it: the widest of its tiles, its caption line, which stands `from` in, after the chooser
+     * and its 4 px margin where it leads, with 4 px between its pieces: the caption (9 px semibold) and its words (9.5 px), and,
+     * with no tiles, its words' lines under the caption (underCaption()).
+     */
+    static double groupWidth(boolean leads, double from, String name, String sub, int tiles) {
+        double lead = from + (leads ? CHOOSER + 4 + 4 : 0);
+        double head = lead + captionWidth(name) + (sub == null || tiles == 0 ? 0 : 4 + wordsWidth(sub));
+        double under = sub == null || tiles > 0 ? 0 : lead + linesWidth(underCaption(sub, captionWidth(name)));
+        return Math.max(Math.max(head, under), tiles * TILE_WIDTH);
+    }
+
+    /** A caption's width as caption() draws it (9 px semibold). */
+    static double captionWidth(String name) { return Math.ceil(TimeChart.textWidth(name, Palette.Fonts.sansStrongFont(9))); }
+
+    /** Words' width as a group's words draw them (9.5 px). */
+    static double wordsWidth(String words) { return Math.ceil(TimeChart.textWidth(words, Palette.Fonts.sansFont(9.5))); }
+
+    /** The widest of these lines (9.5 px). */
+    static double linesWidth(String lines) {
+        double w = 0;
+        for (String line : lines.split("\n")) w = Math.max(w, wordsWidth(line));
+        return w;
+    }
+
+    /** A group's words where it has no tiles, without their "· ", broken into lines no wider than this (a word wider stands alone). */
+    static String underCaption(String sub, double width) {
+        String words = sub.startsWith("· ") ? sub.substring(2) : sub;
+        StringBuilder out = new StringBuilder();
+        String line = "";
+        for (String word : words.split(" ")) {
+            String tried = line.isEmpty() ? word : line + " " + word;
+            if (!line.isEmpty() && wordsWidth(tried) > width) {
+                out.append(out.isEmpty() ? "" : "\n").append(line);
+                line = word;
+            } else {
+                line = tried;
+            }
+        }
+        return out.append(out.isEmpty() ? "" : "\n").append(line).toString();
+    }
+
     /**
      * A group of tiles under its caption: "THE ADVICE · all three ≈ $3.4T", the caption from in from the group's start (over its
-     * first square's edge, or HEAD_EASE under the left wing's shoulder), and on the right wing the chooser before it (lead, or null).
+     * first square's edge, or HEAD_EASE under the left wing's shoulder), and on the right wing the chooser before it (lead, or null);
+     * its words (sub) left off where null. A group with no tiles says its words under its caption, where its tiles would stand,
+     * broken into lines as wide as the caption (UXE1: on one line "THE ADVICE · nothing to suggest" took the room of two of YOUR LAST's).
      */
     private static VBox group(Node lead, double from, String name, String sub, String tone, List<Node> members) {
-        HBox head = Kept.row(4, caption(name, tone), words(sub, 9.5, Palette.TEXT_MUTED));
+        boolean under = members.isEmpty() && sub != null;
+        HBox head = sub == null || under ? Kept.row(4, caption(name, tone)) : Kept.row(4, caption(name, tone), words(sub, 9.5, Palette.TEXT_MUTED));
         if (lead != null) { head.getChildren().addFirst(lead); HBox.setMargin(lead, new javafx.geometry.Insets(0, 4, 0, 0)); }
         head.setAlignment(Pos.CENTER_LEFT);
         head.setMinHeight(CAPTION_TALL);
         head.setMaxHeight(CAPTION_TALL);
         Pieces.vMargin(head, new javafx.geometry.Insets(0, 0, 0, from));
-        HBox row = Kept.row(0);
-        row.getChildren().setAll(members);
-        VBox g = Kept.column(2, head, row);
+        Node body;
+        if (under) {
+            // Its lines broken here, not by a width set on the label: a kept label keeps a width into its next draw's role (UXE1).
+            Label said = words(underCaption(sub, captionWidth(name)), 9.5, Palette.TEXT_MUTED);
+            Pieces.vMargin(said, new javafx.geometry.Insets(0, 0, 0, from + (lead != null ? CHOOSER + 4 + 4 : 0)));
+            body = said;
+        } else {
+            HBox row = Kept.row(0);
+            row.getChildren().setAll(members);
+            body = row;
+        }
+        VBox g = Kept.column(2, head, body);
         g.setMinWidth(Region.USE_PREF_SIZE);
         return g;
     }
@@ -538,7 +710,7 @@ final class BottomConsole {
         line.setPrefWidth(1);
         line.setMaxWidth(1);
         line.setStyle("-fx-background-color: " + Palette.EDGE + ";");
-        HBox.setMargin(line, new javafx.geometry.Insets(8, 8, 6, 8));
+        HBox.setMargin(line, new javafx.geometry.Insets(8, DIVIDER_SIDE, 6, DIVIDER_SIDE));
         return line;
     }
 
@@ -603,7 +775,7 @@ final class BottomConsole {
         name.setMaxHeight(NAME_TALL);
         VBox tile = Kept.column(2, square, name);
         tile.setAlignment(Pos.TOP_CENTER);
-        tile.setMinWidth(TILE_WIDTH - 16); tile.setPrefWidth(TILE_WIDTH - 16); tile.setMaxWidth(TILE_WIDTH - 16);
+        tile.setMinWidth(MORE_WIDTH); tile.setPrefWidth(MORE_WIDTH); tile.setMaxWidth(MORE_WIDTH);
         tile.setAccessibleText("More: open Build");
         dressTile(tile, square, name);
         if (Kept.isNew(tile)) {
@@ -836,9 +1008,34 @@ final class BottomConsole {
         }
     }
 
+    /** Whether the map's traffic lens is on (MapLenses). */
+    boolean trafficOn() {
+        MapView map = ui.landScreen == null ? null : ui.landScreen.mapView();
+        return map != null && map.lenses().traffic();
+    }
+
+    /** The map's traffic lens put on or out: the console's Traffic and None, and Roads' "Traffic on the map"; the page redrawn where it moved, so Roads' switch says so. */
+    void traffic(boolean on) {
+        MapView map = ui.landScreen == null ? null : ui.landScreen.mapView();
+        if (map == null || map.lenses().traffic() == on) return;
+        map.traffic(on);
+        ui.redraw();
+    }
+
     private FlowPane lensButtons(boolean all) {
         FlowPane list = Kept.flow(6, 6);
-        list.getChildren().add(Kept.scope("None", () -> button(Icons.CLOSE, "None", null, Look.PLAIN, "Put out the map's lit set", frame.cards::putOut)));
+        list.getChildren().add(Kept.scope("None", () -> button(Icons.CLOSE, "None", null, Look.PLAIN, "Put out the map's lit set and the traffic lens", () -> {
+            frame.cards.putOut();
+            traffic(false);
+        })));
+        // (UXM1) The traffic lens, in the card of all the lenses (the wing keeps its five, in its one height): every street tinted by the
+        // streets' one flow, the key at the map's foot; pressed again, put out.
+        if (all) list.getChildren().add(Kept.scope("Traffic", () -> button(Icons.ROADS, "Traffic", null, Look.PLAIN,
+                "Tint the streets by their flow on the map; pressed again, put it out", () -> {
+            boolean on = !trafficOn();
+            if (on) frame.showGround();
+            traffic(on);
+        })));
         for (String name : List.of("Power and wires", "Water", "Freight")) list.getChildren().add(Kept.scope(name, () -> button(
                 name.equals("Water") ? Icons.DROP : name.equals("Freight") ? Icons.LORRY : Icons.UTILITIES, name, null, Look.PLAIN,
                 "Light its buildings on the map", () -> {

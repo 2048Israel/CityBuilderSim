@@ -65,6 +65,9 @@ import java.util.Locale;
  *      comes off; the map's legend and the screen give a zone the same
  *      colour; and no sector's colour is within ZONE_GROUND_APART of the
  *      ground the screen draws its zones against.
+ *  11. ZONING MOVED IN (UX21 S7a): the build screen's zoned door opens the Land
+ *      office's Zoning tab at the zone's page - the ground for more than one zone -
+ *      under "Land office ›", and a new city leaves the office on Buy ground.
  *
  * Every fixture causes its condition.
  */
@@ -146,6 +149,7 @@ public class ZoningViewCheck {
         theWordsElsewhere(g);
         whatIsBiting(g);
         onePalette(g);
+        inTheLandOffice(g);
 
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -740,5 +744,77 @@ public class ZoningViewCheck {
         }
         assertTrue("every sector's colour is at least " + LandMap.ZONE_GROUND_APART + " apart from each of Zoning's five ground colours (the least: "
                 + String.format("%.1f", least) + ", " + leastWords + ")", least >= LandMap.ZONE_GROUND_APART);
+    }
+
+    /* ============================ 11. ZONING IN THE LAND OFFICE ============================ */
+
+    /** A field of a screen, by reflection (the interface's screens are its own). */
+    static Object screenField(Object owner, String name) {
+        try {
+            java.lang.reflect.Field f = owner.getClass().getDeclaredField(name);
+            f.setAccessible(true);
+            return f.get(owner);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("the field " + name + " could not be read: " + e, e);
+        }
+    }
+
+    /** A method of a screen taking Strings, by reflection. */
+    static Object screenCall(Object owner, String name, String... args) {
+        try {
+            Class<?>[] types = new Class<?>[args.length];
+            java.util.Arrays.fill(types, String.class);
+            java.lang.reflect.Method m = owner.getClass().getDeclaredMethod(name, types);
+            m.setAccessible(true);
+            return m.invoke(owner, (Object[]) args);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("the method " + name + " could not be called: " + e, e);
+        }
+    }
+
+    static void inTheLandOffice(Game g) {
+        out.println("\n--- 11. zoning moved in (UX21 S7a): BuildScreen's zoned door opens the Land office's Zoning tab, at the zone's page, under \"Land office ›\" ---");
+        assertTrue("fixture: no zone stands", !g.getZoning().hasZones());
+        ham.citybuildersim.ui.UserInterface ui = new ham.citybuildersim.ui.UserInterface(g);
+        Object land = screenField(ui, "landScreen"), build = screenField(ui, "buildScreen");
+        assertTrue("a city's office opens on Buy ground: the Zoning tab is not the one open",
+                Boolean.FALSE.equals(screenField(land, "zoningTab")) && screenField(land, "zoningPage") == null);
+
+        // One zone: the door names its own page, the tab lands there and its head reads Land office › Zoning › the sector.
+        quietly(() -> g.setZone(Sectors.MINING, Zoning.Size.SHARE, .02, .4));
+        String name = g.getSectors().byKey(Sectors.MINING).label();
+        Object door = screenCall(build, "zonedAt");
+        assertTrue("with one zone the build screen's zoned door opens at that zone's page (\"zone:" + Sectors.MINING + "\"), was " + door,
+                ("zone:" + Sectors.MINING).equals(door));
+        screenCall(land, "zoningAt", (String) door);
+        assertTrue("the door lands on the Land office's Zoning tab, on the zone's page",
+                Boolean.TRUE.equals(screenField(land, "zoningTab")) && door.equals(screenField(land, "zoningPage")));
+        assertTrue("its head reads \"Land office › Zoning › " + name + "\", the way Policy's read \"Policy › Zoning › " + name + "\"",
+                List.of("Land office", "Zoning", name).equals(screenCall(land, "zoningPath")));
+
+        // Two zones: the door opens the ground, and the head is Land office › Zoning alone.
+        quietly(() -> g.setZone(Sectors.FORESTRY, Zoning.Size.SHARE, .02, .4));
+        Object ground = screenCall(build, "zonedAt");
+        assertTrue("with two zones the zoned door opens Zoning's ground (\"The ground\"), was " + ground, "The ground".equals(ground));
+        screenCall(land, "zoningAt", (String) ground);
+        assertTrue("...the tab on its ground: no zone's page, the head \"Land office › Zoning\"",
+                screenField(land, "zoningPage") == null && List.of("Land office", "Zoning").equals(screenCall(land, "zoningPath")));
+
+        // A page that is no zone's of this city's sectors is the ground, and the forest law's page is on the ground here.
+        screenCall(land, "zoningAt", "zone:No such sector");
+        assertTrue("a zone of a sector the city does not have is the ground", screenField(land, "zoningPage") == null);
+        screenCall(land, "zoningAt", (String) "The forest law");
+        assertTrue("the forest law's page is on the ground: the law's dials are on it", screenField(land, "zoningPage") == null);
+
+        // A new city or a load leaves the office on Buy ground, as the rest of its state.
+        screenCall(land, "zoningAt", (String) door);
+        screenCall(land, "forget");
+        assertTrue("another city's office opens on Buy ground again, Zoning's page forgotten",
+                Boolean.FALSE.equals(screenField(land, "zoningTab")) && screenField(land, "zoningPage") == null);
+        quietly(() -> {
+            g.removeZone(Sectors.MINING);
+            g.removeZone(Sectors.FORESTRY);
+        });
+        assertTrue("every zone off again", !g.getZoning().hasZones());
     }
 }

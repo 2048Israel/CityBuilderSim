@@ -71,6 +71,16 @@ public final class BooksBench {
         act(() -> { ui.pressRail("sector"); ui.sectorScreen.backToList(); });
     }
 
+    /** Sectors' first chip, The economy, as the chip opens it (UX20: it was Government's Output page). */
+    public void economy() throws Exception {
+        act(() -> { ui.pressRail("sector"); ui.sectorScreen.openEconomy(); });
+    }
+
+    /** A Finances page, as its chip opens it (UX20: it has the debt-against-output door to The economy). */
+    public void finances(String area, String page) throws Exception {
+        act(() -> { ui.pressRail("finances"); ui.financesScreen.open(area, page, null); });
+    }
+
     /** One business's page, as a click on its row and a chip would open it, in a view. */
     public void sector(String key, String page, boolean statement) throws Exception {
         act(() -> {
@@ -80,9 +90,9 @@ public final class BooksBench {
         });
     }
 
-    /** The Sectors list's "with nothing built" line opened or folded. */
-    public void sectorsMore(boolean more) throws Exception {
-        act(() -> { ui.sectorScreen.sectorsExpanded = more; ui.redraw(); });
+    /** The Sectors list sorted so: what a click on one of its three sort chips does. */
+    public void sectorsOrder(ham.citybuildersim.SectorsView.Order order) throws Exception {
+        act(() -> { ui.sectorScreen.listOrder = order; ui.redraw(); });
     }
 
     /** Freight's Operations page on one of its divisions, by the words on its chip. */
@@ -115,9 +125,10 @@ public final class BooksBench {
     /** Whether the page on show is drawn in the panel. */
     public boolean inPanel() throws Exception { return FollowBench.fx(() -> ui.narrowNow()); }
 
-    /** The screen on show, and the page of it: "showGovernmentMenu|Output". */
+    /** The screen on show, and the page of it: "showGovernmentMenu|Revenue", "showSectorMenu|The economy" (a business's: its page's name). */
     public String showing() throws Exception {
         return FollowBench.fx(() -> ui.currentScreen + "|" + ("showGovernmentMenu".equals(ui.currentScreen) ? ui.governmentScreen.govPage
+                : "showSectorMenu".equals(ui.currentScreen) && ui.sectorScreen.openSector == null && ui.sectorScreen.economy ? SectorScreen.TOP_PAGES[0]
                 : "showSectorMenu".equals(ui.currentScreen) && ui.sectorScreen.openSector != null ? ui.sectorScreen.sectorPage : ""));
     }
 
@@ -287,12 +298,47 @@ public final class BooksBench {
     /** An amount too small for a line of its own. */
     public static boolean nothing(double v) { return Money.nothing(v); }
 
+    /** Government's tab's pages, in the strip's order (UX20: Output left for Sectors' The economy). */
+    public static List<String> govPages() { return List.of(GovernmentScreen.GOV_PAGES); }
+
+    /** The share of a month's output that is construction put up, from which The economy says the town is mostly building. */
+    public static final double CONSTRUCTION_HEAVY = EconomyPage.CONSTRUCTION_HEAVY;
+
     /** Money as the Government page writes it, and with its sign. */
     public static String money(double v) { return GovernmentScreen.m(v); }
     public static String signed(double v) { return GovernmentScreen.s(v); }
 
     /** ...and as the Sectors page writes it. */
     public static String sectorMoney(double v) { return SectorScreen.m(v); }
+
+    /** A building's second line on Investors: what it adds and what its investors reckon, as the page says it. */
+    public String addsWords(ham.citybuildersim.BuildingsTemplate t, ham.citybuildersim.BuildCard.Investors inv) throws Exception {
+        return FollowBench.fx(() -> ui.sectorScreen.addsWords(t, inv));
+    }
+
+    /** The words of a building's first failed gate, as Build says them and Investors' row repeats them. */
+    public String gateWords(ham.citybuildersim.BuildCard.Gate gate) throws Exception {
+        return FollowBench.fx(() -> ui.buildScreen.gateWords(gate));
+    }
+
+    /** A share's figure in words by its kind ("$", "x", "%", "n", "M"), as the investor report and the page's four figures say it. */
+    public static String shareWords(double v, String kind) { return SectorScreen.shareWords(v, kind); }
+
+    /** A share's price as the ladder and the report write it. */
+    public static String unitPrice(double thousands) { return Money.unitPrice(thousands); }
+
+    /** The words under the ladder: what the share returns, yields and had bought back. */
+    public static String returnsWords(double expectedReturn, double yield, double boughtBack) { return SectorScreen.returnsWords(expectedReturn, yield, boughtBack); }
+
+    /** The ladder's marks as the screen drew them (name and price, NaN where the book has none), in the order it draws them; empty with none on the page. */
+    public List<String> ladderMarks() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            Node n = find(sheet(), "sector.ladder");
+            if (n instanceof SectorScreen.ShareLadder l) for (SectorScreen.ShareLadder.Mark m : l.marks()) out.add(m.name() + "=" + m.at());
+            return out;
+        });
+    }
 
     /** Revenue's lines or Spending's as the page lists them, whole: a name and what it came to. */
     public java.util.Map<String, Double> lines(String page) {
@@ -367,20 +413,156 @@ public final class BooksBench {
         return out;
     }
 
-    /** The businesses with a row of their own (losing first), and those folded: their keys. */
-    public List<List<String>> ranked() {
-        SectorPanel.Ranked r = SectorPanel.Ranked.of(g.getSectorBooks(), ui.sectorScreen.marketOrder());
-        List<List<String>> out = new ArrayList<>();
-        for (List<ham.citybuildersim.Sector> l : List.of(r.losing(), r.rest(), r.nothing())) {
-            List<String> keys = new ArrayList<>();
-            for (ham.citybuildersim.Sector s : l) keys.add(s.key());
-            out.add(keys);
-        }
-        return out;
+    /** The ids (starting so) of the nodes shown under the one with an id, in the order drawn: the icons in a fold, say. */
+    public List<String> idsIn(String id, String prefix) throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            Node at = find(sheet(), id);
+            if (at != null) every(at, n -> { if (n.getId() != null && n.getId().startsWith(prefix)) out.add(n.getId()); });
+            return out;
+        });
     }
 
-    /** What the list's fold line says of so many. */
-    public static String nothingWords(int count, double kept) { return SectorPanel.nothingWords(count, kept); }
+
+    /** The tab of Sectors on show, as the chips leave it: "The economy" (UX20), "The list" or "The chain". */
+    public String sectorsTab() throws Exception { return FollowBench.fx(() -> ui.sectorScreen.topOpen()); }
+
+    /** Sectors' three tabs and the list's three sorts, as their chips say them. */
+    public static List<String> sectorTabs() { return List.of(SectorScreen.TOP_PAGES); }
+
+    public static List<String> sectorSorts() { return List.of(SectorScreen.ORDER_WORDS); }
+
+    /** The tone of a figure that is nothing (a side of the chain that is $0), as the screens write it. */
+    public static final String SPENT = Palette.TEXT_SPENT;
+
+    /** How many bars of segments (Pieces.segmentBar) stand under the node with an id: a side of the chain with something has one, and one with nothing has none. */
+    public int barsIn(String id) throws Exception {
+        return FollowBench.fx(() -> {
+            int[] n = new int[1];
+            Node at = find(sheet(), id);
+            if (at != null) every(at, c -> { if (c instanceof Pieces.SegmentBar) n[0]++; });
+            return n[0];
+        });
+    }
+
+    /** The chain's views as their chips say them: the switch is drawn only with two or more of them. */
+    public static List<String> chainViews() { return List.of(SectorScreen.CHAIN_VIEWS); }
+
+    /** A business's three pages as the strip says them: The month, The books, Investors (UX21). */
+    public static List<String> sectorPageNames() { return List.of(SectorScreen.SECTOR_PAGES); }
+
+    /** The books' three statements in the order The books draws them, which today's page names "Income", "Balance sheet" and "Cash & debt" are doors to. */
+    public static List<String> sectorStatements() { return List.of(SectorScreen.STATEMENTS); }
+
+    /** The statement a door landed The books at (null when none did). */
+    public String booksAt() throws Exception { return FollowBench.fx(() -> ui.sectorScreen.booksAt); }
+
+    /* ----- The books (UX21, S5b): the Statement view's rows, the Picture's Sankey and its doors ----- */
+
+    /** A figure as a statement prints it, in its unit. */
+    public static String figureOf(double thousands, ham.citybuildersim.Formats.Unit unit) { return StatementView.figure(thousands, unit); }
+
+    /** Whether a statement leaves a row off, for printing as nothing in every column it has. */
+    public static boolean leftOff(ham.citybuildersim.SectorStatements.Row r, ham.citybuildersim.SectorStatements.Table t) {
+        return StatementView.nil(r, t, new StatementView.Columns(true, true, true, "x"), ham.citybuildersim.SectorStatements.unit(t));
+    }
+
+    /** A share as a ratio chip writes it (the Picture's return on equity). */
+    public static String pctWords(double share) { return SectorScreen.pctWords(share); }
+
+    /** The words of every table row on the page that has this label, each as the parts drawn in it in order: its note number, its label, its figures. */
+    public List<List<String>> rowsSaying(String label) throws Exception {
+        return FollowBench.fx(() -> {
+            List<List<String>> out = new ArrayList<>();
+            for (Text t : texts(sheet())) {
+                if (!label.equals(t.getText())) continue;
+                Node row = t;
+                while (row.getParent() != null && !(row.getParent() instanceof javafx.scene.layout.VBox)) row = row.getParent();
+                List<String> parts = new ArrayList<>();
+                for (Text x : texts(row)) parts.add(x.getText());
+                out.add(parts);
+            }
+            return out;
+        });
+    }
+
+    /** What the scroll of The books last landed on (a door's, a link's or a chip's), or null. */
+    public String booksLanded() throws Exception { return FollowBench.fx(() -> ui.sectorScreen.booksLanded); }
+
+    /** Whether the pages draw the Statement view. */
+    public boolean statementOn() throws Exception { return FollowBench.fx(() -> ui.sectorScreen.statementView); }
+
+    /** The switch's first word on The books (UX22's) and on Investors. */
+    public static final String PICTURE = StatementView.PICTURE, SUMMARY = StatementView.SUMMARY;
+
+    /** The view switch's first segment as drawn, Picture or Summary (each one found, a comma between), "" when the page draws no switch. */
+    public String switchFirst() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> found = new ArrayList<>();
+            every(sheet(), n -> { if (n instanceof javafx.scene.control.Button b && (PICTURE.equals(b.getText()) || SUMMARY.equals(b.getText()))) found.add(b.getText()); });
+            return String.join(",", found);
+        });
+    }
+
+    /** The Sankey the Picture draws, or null when it draws none. */
+    public ham.citybuildersim.Sankey sankey() throws Exception {
+        return FollowBench.fx(() -> {
+            ham.citybuildersim.Sankey[] found = new ham.citybuildersim.Sankey[1];
+            every(sheet(), n -> { if (found[0] == null && n instanceof SankeyPane p) found[0] = p.sankey(); });
+            return found[0];
+        });
+    }
+
+    /** A band's door opened, as the Sankey's pane hands it to the screen. */
+    public void door(String door) throws Exception { act(() -> { ui.sectorScreen.booksLanded = null; ui.sectorScreen.openBookDoor(door); }); }
+
+    /** The Statement view's chips, as their words say them. */
+    public static List<String> statementChips() { return List.of(SectorScreen.STATEMENT_CHIPS); }
+
+    /** A chip of the Statement view fired, by its words: the scroll goes to its statement. False when the page has no such chip. */
+    public boolean chip(String words) throws Exception {
+        boolean any = FollowBench.fx(() -> {
+            javafx.scene.control.Button[] hand = new javafx.scene.control.Button[1];
+            ui.sectorScreen.booksLanded = null;
+            every(sheet(), n -> { if (hand[0] == null && n instanceof javafx.scene.control.Button b && words.equals(b.getText())) hand[0] = b; });
+            if (hand[0] == null) return false;
+            hand[0].fire();
+            return true;
+        });
+        settle();
+        return any;
+    }
+
+    /** What each chip lands on, in the chips' order. */
+    public static List<String> chipTargets() { return List.of(SectorScreen.CHIP_TARGETS); }
+
+    /** The words of a business's frame figures as the screen says them: KEPT's note, MARGIN's figure and note, CASH's note, OWES' figure and note. */
+    public static String keptNote(ham.citybuildersim.SectorBooks.SectorMonth now, ham.citybuildersim.SectorBooks.SectorMonth then) { return SectorScreen.keptNote(now, then); }
+    public static String marginWords(double share) { return SectorScreen.marginWords(share); }
+    public static String marginNote() { return SectorScreen.MARGIN_NOTE; }
+    public static String cashNote(ham.citybuildersim.SectorBooks.SectorMonth now) { return SectorScreen.cashNote(now); }
+    public static String owesFigure(ham.citybuildersim.SectorBooks.SectorMonth now) { return SectorScreen.owesFigure(now); }
+    public static String owesNote(boolean blocked, int blockedMonths, double rate) { return SectorScreen.owesWords(blocked, blockedMonths, rate); }
+
+    /** The line under WHAT HOLDS THE PLANT's tiles for a business: which gate binds and what it costs the plant, or that none does. */
+    public static String holdsWords(ham.citybuildersim.Sector s) { return SectorScreen.holdsWords(ham.citybuildersim.SectorFlow.plant(s)); }
+
+    /** What ITS BUILDINGS' row says of how many stand and are on site. */
+    public static String buildingCount(long standing, long onSite) { return SectorScreen.buildingCount(standing, onSite); }
+
+    /** A building's value added a month as its row says it, or null where the row says none. */
+    public String valueAddedWords(ham.citybuildersim.BuildingsTemplate t) throws Exception {
+        double va = FollowBench.fx(() -> ui.sectorScreen.valueAddedOf(t));
+        return Double.isFinite(va) ? "value added " + SectorScreen.m(va) + "/mo" : null;
+    }
+
+    /** The business whose books are open (its key), or null on the list. */
+    public String sectorOpen() throws Exception {
+        return FollowBench.fx(() -> ui.sectorScreen.openSector == null ? null : ui.sectorScreen.openSector.key());
+    }
+
+    /** The page Infrastructure is on: where the Freight row's door goes. */
+    public String infrastructurePage() throws Exception { return FollowBench.fx(() -> ui.infrastructureScreen.infraPage); }
 
     /** How many pills on the page hold a dash and nothing else. */
     public int emptyPills() throws Exception {

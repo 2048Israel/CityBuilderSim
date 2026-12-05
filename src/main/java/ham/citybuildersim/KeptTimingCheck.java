@@ -38,9 +38,9 @@ import static ham.citybuildersim.KeptCheck.month;
  *      construction page with KeptCheck.SITE_ROWS sites held on, within KEPT_CONSTRUCTION_MS;
  *  52. on the Sectors list within KEPT_SECTORS_MS and on the three business pages that weigh most within KEPT_SECTOR_MS, the plants
  *      held and a works standing (KeptCheck.ensureWorks());
- *  68. at MONEY_MONTH: on the heaviest page of the Bank (wide, and in the panel) and of Finances, on Borrow with an ask, and on the fund's Search and Activity
- *      (the fund filled as KeptCheck's section 61 fills it) within KEPT_BANK_MS, KEPT_FINANCES_MS and KEPT_FUND_MS; and the fund's
- *      heaviest page is one of the two costed;
+ *  68. at MONEY_MONTH: on the heaviest page of the Bank (wide, and in the panel) and of Finances, on Borrow with an ask, and on every page
+ *      of the fund (the fund filled as KeptCheck's section 61 fills it) within KEPT_BANK_MS, KEPT_FINANCES_MS and KEPT_FUND_MS, so its
+ *      heaviest page is costed: one page since UX22, its Search and Activity parts on it (it was Search and Activity of four; NRD1);
  *  81. at SCREENS_MONTH: on Government's Overview within KEPT_GOVERNMENT_MS, on Trade's Overview and its heaviest page, wide and in the
  *      panel, within KEPT_TRADE_MS, and on Policy's hub and its dial-heavy pages within KEPT_POLICY_MS;
  *  90. on Household money (as it opens and with a cell's books open) within KEPT_HOUSEHOLD_MS and on the Rankings tab (as it opens
@@ -212,22 +212,32 @@ public final class KeptTimingCheck {
             System.out.println("skipped: the JavaFX toolkit cannot start here (" + down + "); the page needs it to be laid out");
             System.exit(0);
         }
-        Game g = KeptCheck.playedCity(GameFiles.scratch("kepttimingcheck"));
-        KeptBench bench = fx(() -> new KeptBench(g));
-        System.out.printf("a city played to month %d: %,d people%n", g.getMonth(), g.getPopulationManager().getPopulation());
+        // A section that throws ends the run as a red, the toolkit with it (NRD1): uncaught, the toolkit's thread held the JVM until
+        // the nightly's hard run timed out at 1,740 s, so a one-line red cost the night its later sections.
+        try {
+            Game g = KeptCheck.playedCity(GameFiles.scratch("kepttimingcheck"));
+            KeptBench bench = fx(() -> new KeptBench(g));
+            System.out.printf("a city played to month %d: %,d people%n", g.getMonth(), g.getPopulationManager().getPopulation());
 
-        peopleCost(g, bench);
-        chromeCost(g, bench);
-        wholeChromeCost(g, bench);
-        historyCost(g, bench);
-        kp2Cost(g, bench);
-        kp3Cost(g, bench);
-        sectorsCost(g, bench);
-        playTo(g, MONEY_MONTH);
-        moneyCost(g, bench);
-        playTo(g, SCREENS_MONTH);
-        kp6Cost(g, bench);
-        kp7Cost(g, bench);
+            peopleCost(g, bench);
+            chromeCost(g, bench);
+            wholeChromeCost(g, bench);
+            historyCost(g, bench);
+            kp2Cost(g, bench);
+            kp3Cost(g, bench);
+            sectorsCost(g, bench);
+            playTo(g, MONEY_MONTH);
+            moneyCost(g, bench);
+            playTo(g, SCREENS_MONTH);
+            kp6Cost(g, bench);
+            kp7Cost(g, bench);
+        } catch (Throwable t) {
+            System.out.flush();
+            System.err.print("Exception in thread \"main\" ");
+            t.printStackTrace();
+            javafx.application.Platform.exit();
+            System.exit(1);
+        }
 
         System.out.println("\n" + (fails == 0 ? "ALL OK" : fails + " FAILED"));
         javafx.application.Platform.exit();
@@ -523,8 +533,8 @@ public final class KeptTimingCheck {
     }
 
     /**
-     * Section 68: what the kept month costs on the heaviest page of the Bank, of Finances and of the fund (and the fund's Activity and
-     * Search), the clock paused so that every month counts up, as KeptCheck's 55 to 67 draw them; the fund filled as section 61 fills it
+     * Section 68: what the kept month costs on the heaviest page of the Bank, of Finances and of the fund (every page of the fund: one
+     * since UX22, with its Activity and Search on it), the clock paused so that every month counts up, as KeptCheck's 55 to 67 draw them; the fund filled as section 61 fills it
      * when it holds nothing.
      */
     static void moneyCost(Game g, KeptBench bench) throws Exception {
@@ -553,14 +563,19 @@ public final class KeptTimingCheck {
         List<KeptBench.Page> bankPages = new ArrayList<>();
         bankPages.add(bankOverview);
         for (String p : KeptBench.bankPages()) bankPages.add(fx(() -> bench.bank("the Bank's " + p + " page", "pages", p, false)));
-        bankPages.add(fx(() -> bench.bank("the Bank's Profit page as a statement", "pages", "Profit", true)));
-        bankPages.add(fx(() -> bench.bank("the Bank's Balance sheet as a statement", "pages", "Balance sheet", true)));
+        bankPages.add(fx(() -> bench.bank("the Bank's Its books page as a statement", "pages", "Its books", true)));
+        // UX22: the bond market and the central bank's Its books (Money is its third part) moved here from Finances, their cost counted with the Bank's.
+        bankPages.add(fx(() -> bench.central("the Bank's bond market", null)));
+        bankPages.add(fx(() -> bench.central("the central bank's Its books page", "Its books")));
         pageCost(g, bench, heaviest(bench, "the Bank", bankPages), 68, KEPT_BANK_MS, "KEPT_BANK_MS");
         // ...and in the panel (UX12), where each page has a form of its own.
         fx(() -> { bench.narrow(true); return null; });
         try {
             List<KeptBench.Page> panel = new ArrayList<>(List.of(fx(() -> bench.bank("the Bank's Overview in the panel", null, null, false))));
             for (String p : KeptBench.bankPages()) panel.add(fx(() -> bench.bank("the Bank's " + p + " page in the panel", "pages", p, false)));
+            // UX22: the bond market and the central bank's Its books (Money is its third part) moved here from Finances, their cost counted with the Bank's.
+            panel.add(fx(() -> bench.central("the Bank's bond market in the panel", null)));
+            panel.add(fx(() -> bench.central("the central bank's Its books page in the panel", "Its books")));
             pageCost(g, bench, heaviest(bench, "the Bank in the panel", panel), 68, KEPT_BANK_MS, "KEPT_BANK_MS");
         } finally {
             fx(() -> { bench.narrow(false); return null; });
@@ -572,7 +587,6 @@ public final class KeptTimingCheck {
         for (String area : KeptBench.financeAreas()) {
             if (area.equals("The city's fund")) continue;
             for (String p : KeptBench.financePages(area)) {
-                if (p.equals("A bond's book")) continue;
                 financePages.add(fx(() -> bench.finances(area + ", " + p, area, p)));
             }
         }
@@ -599,10 +613,11 @@ public final class KeptTimingCheck {
             return null;
         });
         KeptBench.Page heavy = heaviest(bench, "the fund", fundPages);
-        for (KeptBench.Page p : List.of(fundPages.get(1), fundPages.get(2))) {
-            pageCost(g, bench, p, 68, KEPT_FUND_MS, "KEPT_FUND_MS", FUND_SAMPLES);
-        }
-        check("the fund's heaviest page is Search or Activity, the two costed (" + heavy.name() + ")", heavy == fundPages.get(1) || heavy == fundPages.get(2));
+        // Every page the fund has: since UX22 it is one page with Search and Activity on it, the two this costed of four until then
+        // (fundPages.get(1) and get(2) threw on the one page, NRD1), so the heaviest is costed whatever the fund's pages become.
+        for (KeptBench.Page p : fundPages) pageCost(g, bench, p, 68, KEPT_FUND_MS, "KEPT_FUND_MS", FUND_SAMPLES);
+        check("every page of the fund is costed, its heaviest among them (" + fundPages.size() + " page(s), the heaviest " + heavy.name() + ")",
+                !fundPages.isEmpty() && fundPages.contains(heavy));
         fx(() -> {
             bench.fundOnShow(false);
             return null;

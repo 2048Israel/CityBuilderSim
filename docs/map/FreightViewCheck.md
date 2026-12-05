@@ -1,6 +1,6 @@
-# FreightViewCheck.java - 765 lines · 27 methods · 2 constants · harnesses
+# FreightViewCheck.java - 816 lines · 28 methods · 2 constants · harnesses
 
-`ham/citybuildersim/FreightViewCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FreightViewCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > FreightView, the model behind the Freight screens, held to the study's
 > board 2 (docs/studies/spec-freight-and-infrastructure.md 6): the city's
@@ -52,7 +52,7 @@
 > nothing in it; where the code and the brief disagree it says FAIL and the
 > line says where. Every fixture is a city of its own in GameFiles.scratch().
 
-**Uses:** [Game](Game.md) (22), [Haulage](Haulage.md) (21), [Ports](Ports.md) (20), [FreightView](FreightView.md) (19), [Freight](Freight.md) (16), [PortDivision](PortDivision.md) (8), [Sector](Sector.md) (7), [Shipper](Shipper.md) (5), [HaulageCheck](HaulageCheck.md) (4), [InfrastructureManager](InfrastructureManager.md) (4), [GameFiles](GameFiles.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [HomeRailCheck](HomeRailCheck.md) (2), [BuildingManager](BuildingManager.md) (2), [SectorState](SectorState.md) (2), [Sectors](Sectors.md) (2), [Good](Good.md) (2), [Founding](Founding.md) (1), [BoatSchedule](BoatSchedule.md) (1), [Traffic](Traffic.md) (1), [Trade](Trade.md) (1), [HeavyIndustry](HeavyIndustry.md) (1)
+**Uses:** [Game](Game.md) (22), [FreightView](FreightView.md) (21), [Freight](Freight.md) (21), [Haulage](Haulage.md) (21), [Ports](Ports.md) (20), [RailDepotCheck](RailDepotCheck.md) (10), [PortDivision](PortDivision.md) (8), [Sector](Sector.md) (7), [Shipper](Shipper.md) (5), [HaulageCheck](HaulageCheck.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (4), [InfrastructureManager](InfrastructureManager.md) (4), [GameFiles](GameFiles.md) (3), [HomeRailCheck](HomeRailCheck.md) (2), [BuildingManager](BuildingManager.md) (2), [SectorState](SectorState.md) (2), [Sectors](Sectors.md) (2), [Good](Good.md) (2), [Formats](Formats.md) (2), [BusinessInvestment](BusinessInvestment.md) (2), [Founding](Founding.md) (1), [BoatSchedule](BoatSchedule.md) (1), [Traffic](Traffic.md) (1), [Trade](Trade.md) (1), [HeavyIndustry](HeavyIndustry.md) (1)
 
 ## Sections
 
@@ -66,6 +66,7 @@
 | 392 | 5. PORTS |
 | 481 | 6. THE SHIPPERS |
 | 518 | 7. THE WORKS' STRIP |
+| 746 | 8. THE FIRST STATION (UX21) |
 
 ## Constants
 
@@ -84,7 +85,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 80 | 686 | **type** `public class FreightViewCheck` | FreightView, the model behind the Freight screens, held to the study's board 2 (docs/studies/spec-freight-and-infrastructure.md 6): the city's freight this month in legs, and the Haulage, Rail and Ports pages with eac... |
+| 80 | 737 | **type** `public class FreightViewCheck` | FreightView, the model behind the Freight screens, held to the study's board 2 (docs/studies/spec-freight-and-infrastructure.md 6): the city's freight this month in legs, and the Haulage, Rail and Ports pages with eac... |
 | 84 | 5 | `static void quietly(Runnable r)` |  |
 | 90 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 95 | 4 | `static void report(String label, boolean ok, String detail)` |  |
@@ -140,7 +141,7 @@
 |---:|---:|---|---|
 | 485 | 32 | `static void shippers(Game g, View v)` |  |
 
-### 7. THE WORKS' STRIP (lines 518-765)
+### 7. THE WORKS' STRIP (lines 518-745)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -151,5 +152,11 @@
 | 708 | 13 | `static void stripSaved(Game g)` | The strip is saved: reset, restored from the sector's state, the same lines come back. |
 | 723 | 11 | `static void stripNone()` | A city that never hauled: every strip is zero and finite. |
 | 735 | 10 | `static void strip(Game g)` |  |
-| 746 | 19 | `public static void main(String[] args) throws Exception` |  |
+
+### 8. THE FIRST STATION (UX21) (lines 746-816)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 751 | 44 | `static void firstStation()` | The investors' word, "no station yet", from the plan of a town with freight and no station: the getter's figures are the ones it says. |
+| 796 | 20 | `public static void main(String[] args) throws Exception` |  |
 

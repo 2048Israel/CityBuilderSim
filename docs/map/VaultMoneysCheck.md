@@ -1,6 +1,6 @@
-# VaultMoneysCheck.java - 1,083 lines · 26 methods · 8 constants · harnesses
+# VaultMoneysCheck.java - 1,202 lines · 27 methods · 8 constants · harnesses
 
-`ham/citybuildersim/VaultMoneysCheck.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/VaultMoneysCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The vault in eight moneys (batch WN4, slice C; spec-nations 5.2-5.4): ForeignAccounts keeps a balance in each of the eight vault
 > moneys, takes a dollar in by the reserve mix and gives one up from the largest holding, revalues across the moneys when the
@@ -52,24 +52,24 @@
 > balance, so a deficit month sold and a surplus month bought and a peg moved to 1.6 on balanced trade dealt nothing; now the hold
 > deals the lift the peg and the shadow ask, so the fixtures move the peg to cause the sale or the purchase they stand on.
 
-**Uses:** [ForeignAccounts](ForeignAccounts.md) (123), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (15), [WorldMoneys](WorldMoneys.md) (12), [WorldData](WorldData.md) (11), [WorldMoneysCheck](WorldMoneysCheck.md) (7), [Game](Game.md) (5), [GoldPrice](GoldPrice.md) (4), [Nations](Nations.md) (2), [CurrencyCheck](CurrencyCheck.md) (1), [PartnerTrade](PartnerTrade.md) (1)
+**Uses:** [ForeignAccounts](ForeignAccounts.md) (126), [VaultFloor](VaultFloor.md) (16), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (15), [WorldMoneysCheck](WorldMoneysCheck.md) (15), [WorldData](WorldData.md) (14), [WorldMoneys](WorldMoneys.md) (12), [Game](Game.md) (10), [GoldPrice](GoldPrice.md) (4), [Nations](Nations.md) (2), [MoneyAudit](MoneyAudit.md) (2), [CurrencyCheck](CurrencyCheck.md) (1), [Denomination](Denomination.md) (1), [PartnerTrade](PartnerTrade.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 169 | 1. ALL US$ IS THE OLD VAULT |
-| 276 | 2. A BUY GOES IN BY THE MIX |
-| 402 | 3. A SALE COMES FROM THE LARGEST |
-| 504 | 4. THE CROSS REVALUATION |
-| 578 | 5. MATCH_TRADE'S MAPPING - on the full file |
-| 635 | 6. THE SAVE |
-| 742 | 7. IN A CITY |
-| 805 | 8. GOLD, THE NINTH |
-| 878 | 9. GOLD EARNS NOTHING |
-| 912 | 10. GOLD IS REVALUED |
-| 966 | 11. THE SAVE, WITH GOLD |
-| 1042 | 12. GOLD IN A CITY |
+| 170 | 1. ALL US$ IS THE OLD VAULT |
+| 277 | 2. A BUY GOES IN BY THE MIX |
+| 403 | 3. A SALE COMES FROM THE LARGEST |
+| 505 | 4. THE CROSS REVALUATION |
+| 579 | 5. MATCH_TRADE'S MAPPING - on the full file |
+| 636 | 6. THE SAVE |
+| 743 | 7. IN A CITY |
+| 924 | 8. GOLD, THE NINTH |
+| 997 | 9. GOLD EARNS NOTHING |
+| 1031 | 10. GOLD IS REVALUED |
+| 1085 | 11. THE SAVE, WITH GOLD |
+| 1161 | 12. GOLD IN A CITY |
 
 ## Constants
 
@@ -94,7 +94,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 58 | 1026 | **type** `public class VaultMoneysCheck` | The vault in eight moneys (batch WN4, slice C; spec-nations 5.2-5.4): ForeignAccounts keeps a balance in each of the eight vault moneys, takes a dollar in by the reserve mix and gives one up from the largest holding, ... |
+| 58 | 1145 | **type** `public class VaultMoneysCheck` | The vault in eight moneys (batch WN4, slice C; spec-nations 5.2-5.4): ForeignAccounts keeps a balance in each of the eight vault moneys, takes a dollar in by the reserve mix and gives one up from the largest holding, ... |
 | 82 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 88 | 5 | `static void same(String label, double actual, double expected)` | Equal to the bit (and so a -0.0 is not a 0.0). |
 | 95 | 5 | `static void near(String label, double actual, double expected, double tol)` | Equal within a share of the expected (or an absolute 1e-12 about zero). |
@@ -106,79 +106,80 @@
 | 131 | 6 | `static ForeignAccounts ratedWithGold()` | An empty vault, a D$ a US$, handed the eight's rates and gold at the 1900 price. |
 | 139 | 3 | `static ForeignAccounts peg()` | A settled currency on a peg at its own rate, no vault, no seed (so no doubt can break it): the fixture a month's deficit sells from and a month's surplus buys into. |
 | 144 | 5 | `static void pegMonth(ForeignAccounts fx, double exportShare)` | One month of the peg fixture's trade at this share of its imports, repriced; the deficit or surplus dealt is the vault's. |
-| 150 | 18 | `public static void main(String[] args) throws Exception` |  |
+| 150 | 19 | `public static void main(String[] args) throws Exception` |  |
 
-### 1. ALL US$ IS THE OLD VAULT (lines 169-275)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 173 | 102 | `static void allUsdIsTheOldVault()` |  |
-
-### 2. A BUY GOES IN BY THE MIX (lines 276-401)
+### 1. ALL US$ IS THE OLD VAULT (lines 170-276)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 280 | 6 | `static ForeignAccounts rated()` |  |
-| 287 | 114 | `static void aBuyGoesInByTheMix()` |  |
+| 174 | 102 | `static void allUsdIsTheOldVault()` |  |
 
-### 3. A SALE COMES FROM THE LARGEST (lines 402-503)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 407 | 7 | `static ForeignAccounts three()` | A vault of 50,000, 30,000 and 20,000 US$ worth in euros, pounds and Canadian dollars, bought at a rate of 1 so local money and US$ are one number. |
-| 415 | 88 | `static void aSaleComesFromTheLargest()` |  |
-
-### 4. THE CROSS REVALUATION (lines 504-577)
+### 2. A BUY GOES IN BY THE MIX (lines 277-402)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 508 | 69 | `static void theCrossRevaluation()` |  |
+| 281 | 6 | `static ForeignAccounts rated()` |  |
+| 288 | 114 | `static void aBuyGoesInByTheMix()` |  |
 
-### 5. MATCH_TRADE'S MAPPING - on the full file (lines 578-634)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 582 | 52 | `static void theMapping() throws Exception` |  |
-
-### 6. THE SAVE (lines 635-741)
+### 3. A SALE COMES FROM THE LARGEST (lines 403-504)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 639 | 102 | `static void theSave()` |  |
+| 408 | 7 | `static ForeignAccounts three()` | A vault of 50,000, 30,000 and 20,000 US$ worth in euros, pounds and Canadian dollars, bought at a rate of 1 so local money and US$ are one number. |
+| 416 | 88 | `static void aSaleComesFromTheLargest()` |  |
 
-### 7. IN A CITY (lines 742-804)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 746 | 58 | `static void inACity()` |  |
-
-### 8. GOLD, THE NINTH (lines 805-877)
+### 4. THE CROSS REVALUATION (lines 505-578)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 809 | 68 | `static void goldTheNinth()` |  |
+| 509 | 69 | `static void theCrossRevaluation()` |  |
 
-### 9. GOLD EARNS NOTHING (lines 878-911)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 882 | 29 | `static void goldEarnsNothing()` |  |
-
-### 10. GOLD IS REVALUED (lines 912-965)
+### 5. MATCH_TRADE'S MAPPING - on the full file (lines 579-635)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 916 | 49 | `static void goldIsRevalued()` |  |
+| 583 | 52 | `static void theMapping() throws Exception` |  |
 
-### 11. THE SAVE, WITH GOLD (lines 966-1041)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 970 | 71 | `static void theSaveWithGold()` |  |
-
-### 12. GOLD IN A CITY (lines 1042-1083)
+### 6. THE SAVE (lines 636-742)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1046 | 37 | `static void goldInACity()` |  |
+| 640 | 102 | `static void theSave()` |  |
+
+### 7. IN A CITY (lines 743-923)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 754 | 110 | `static void theFloor()` | 13. |
+| 865 | 58 | `static void inACity()` |  |
+
+### 8. GOLD, THE NINTH (lines 924-996)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 928 | 68 | `static void goldTheNinth()` |  |
+
+### 9. GOLD EARNS NOTHING (lines 997-1030)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1001 | 29 | `static void goldEarnsNothing()` |  |
+
+### 10. GOLD IS REVALUED (lines 1031-1084)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1035 | 49 | `static void goldIsRevalued()` |  |
+
+### 11. THE SAVE, WITH GOLD (lines 1085-1160)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1089 | 71 | `static void theSaveWithGold()` |  |
+
+### 12. GOLD IN A CITY (lines 1161-1202)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1165 | 37 | `static void goldInACity()` |  |
 

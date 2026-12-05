@@ -18,6 +18,128 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.283 — UXM1, the map's half of UX21: plants lit, the traffic lens, the chain's call-outs — 2026-12-05, ready, see docs/queue/UXM1-notes.md
+In the panel, the Sectors list's row under the pointer lights its sector's plants on the map beside it, red where the
+sector is losing, the map's key saying the loss a month; a sector's The month lights its works as before, and the row of
+ITS BUILDINGS under the pointer its own kind alone. A traffic lens tints every street by the streets' one flow (the
+model keeps the city's, not a street's: red congested, amber busy, green clear; far out, where a district's plan is
+let go, the paved streets its far picture draws), its key the flow and its thresholds:
+Traffic in the console's card of the lenses, or Roads' "Traffic on the map"; None puts it out. The chain in the panel
+has call-outs at the town's edge: what the businesses buy abroad, and where the chain breaks, coming in at its west, and
+what they sell abroad going out under it. Interface only (ui/MapLenses new), the trace unchanged; MapHooksCheck 18-21 and 13's last line.
+
+### 0.9.282 — DK1, the share desk's room when its book is full — 2026-12-03, ready, see docs/queue/DK1-notes.md
+The share desk takes no lot from a limit's leftover that is only rounding. RS1 resolved its room under the caps at the cap's own size, but a cap on the bank's equity carries the rounding of the assets and liabilities equity is the difference of: on HN1's path a full desk's rooms ran to 158 steps of the cap, and DenominationCheck's twins took different dust lots from month 176. Each of the desk's rooms - under its caps, its bank's capital to spare, and its excess over the caps - is now resolved at the size of the bank's balance sheet (Exchange; Bank untouched). On main the capital carry's one-step residue bought 4.7e-8 shares of Real Estate in month 1912 of the default playtest and set its closing price; no longer. ExchangeCheck DK1-1 to DK1-3 cause each, red on main; DenominationCheck's decade on HN1's path holds to 1e-13, from eight lines red. No save format change.
+
+### 0.9.281 — NRD1, the nightly's two new reds on 0.9.279 — 2026-12-05, ready, see docs/queue/NRD1-notes.md
+
+A month whose figures are not finite no longer poisons the city's hot money. When the city's rate or GDP came out as
+NaN for one month, the hot-money stock took the NaN and kept it, and saved it. It reached the bank's foreign deposits
+and equity, and since LE1 (whose wholesale spread reads that equity) the household rate too. So PrizeCheck's blocked
+month (cash set NaN by the check's own hand) threw "Invalid housing quantity" the month after, bisected to LE1. Now
+such a month moves no hot money: the stock stands and last month's spread holds (CapitalFlowCheck section 10, red by
+mutation). KeptTimingCheck costs every page of the fund, one since UX22, and fails at once on an exception: section 68's
+two-page index had thrown and hung the night's hard timing to its 1,740 s timeout. The layout watch's m2002 move
+is BMV1's class, red on 0.9.273 too; its case and a lead are in BMV1's brief.
+
+### GCL1 — the display harnesses' spurious GCLocker out-of-memory — 2026-12-05, ready, see docs/queue/GCL1-notes.md
+Three dry runs (AP12, UX22, UX21) were lost to `Retried waiting for GCLocker too often` and an OutOfMemoryError in
+MoneyPagesCheck or MapHooksCheck, each green alone. JDK 21's G1 gives an allocation up after three waits on another
+thread's JNI critical region (`GCLockerRetryAllocationCount`, 2, a diagnostic flag); on Monocle the software renderer holds
+one for every Pisces draw, and the collections it puts off fill the heap late in a run. AllChecks now starts every harness
+JVM on JDK 21 with `-XX:+UnlockDiagnosticVMOptions -XX:GCLockerRetryAllocationCount=100` (`AllChecks.GCLOCKER_RETRIES`;
+JDK 22's region pinning, JEP 423, needs none, and the guard drops it). A probe at the suite's three at once gave up 24
+times in three JVM-minutes at 2 (51 on the box), once at 5, never at 10 or 100, for the same work; fewer at once did not
+help, and 32 MB regions cost 18% of it. KnownRedsCheck 9: a real leak beside four threads in critical regions still ends
+red within 30 s. `docs/gatebox.md` names the options. Untagged: the game does not change.
+
+### 0.9.280 — UX21, Sectors, Infrastructure, the Land office and Zoning redone — 2026-12-04, ready, see docs/queue/UX21-notes.md
+To UX19B's picks. Sectors opens on three tabs: The economy (UX20's page), The list
+(every sector from `SectorsView`, sorted by what it kept, lost or runs, each with its icon, its month's move and the gate that
+holds its plant, the bare sectors folded by why) and The chain, new (what is bought and sold abroad, the chains by stage, where
+each breaks). A sector has three pages. The month: what holds the plant as six tiles, the binding one lit with its door, and
+its buildings. The books, its switch Picture | Statement: the Picture, its money as a Sankey whose every band opens the Statement at its row, with the sheet
+card and the cash bridge; and the Statement, profit or loss, financial position, cash flows and changes in equity on one
+page. Investors: the word with Construction's door, the shareholders' four figures, the share as a ladder. The old Income,
+Balance sheet and Cash & debt pages go; a door by their names lands on their statement. Infrastructure has four modes (Roads,
+Transit, Freight with the carrier moved in, Ports); the Land office two tabs, Buy ground as one page (buying from the map
+kept) and Zoning. No two sectors share a look-alike icon. Interface only: the playtest's trace is byte-identical to main's.
+
+### 0.9.279 — UX22, Finances, the Bank, the central bank and Trade redrawn — 2026-12-04, ready, see docs/queue/UX22-notes.md
+The money screens drawn to UX19C's starred mockups. Finances: the city's fund is one page, and it
+can pay out What it earns instead of a share of its worth (saved; an old save reads the old rule).
+The Bank: one switch between the commercial bank and the central bank; the bond market moves in;
+Lending tints the map by its loans' tone; Its books reads as Picture | Statement for both banks.
+The central bank: inflation against its target is the Overview's verdict, with six cells of what
+it sets and Money docked; The dials are one home for the rate, the market's path, the currency's
+five ways and reform with a preview of what a figure would read. Trade: the three gauges a shock
+is judged on lead its overview; The vault and the $ is one page, with a floor under the vault
+(keep 3 or 6 months of imports, saved, off by default); What we trade draws the goods by partner
+as Sankeys; Partners fits a figure of any width. The default trace is byte-identical (LongPlaytest
+2,405 months), so no ensemble and no format bump.
+
+### 0.9.278 — UX20, People, Household money, Services and Government redone — 2026-12-04, ready, see docs/queue/UX20-notes.md
+People, Household money, Services and Government are redrawn to the UX19A mockups. People has one head, its alarms with
+doors, and six groups. Household money is everyone's month as one matrix of shapes and pay tiers, by what is left over or
+by months of cover; a click opens a household's month as a Sankey (`HouseholdFlow`), and the statement now prints its fee
+parts, home fuel and parking, so it foots. Health, Education (Overview, Schools, After school; the ladder moves here from
+Policy › Wages), Utilities (the water works' power one internal line) and Safety (the forecast of one more station,
+`Crime.oneMoreStation`) are new pages. Government's month is a Sankey (`GovernmentFlow`, `BudgetLines`). Each tax shows its
+rate, and Spending's lines and the debt are a statement. Output moves to Sectors › The economy, its first tab. The playtest
+trace is byte-identical to main's, so no ensemble. BooksPanelCheck, PanelPagesCheck 5-9, 11 and 12, KeptCheck, SankeyCheck,
+HouseholdCheck, CrimeCheck and GovernmentViewCheck cover the new pages, and every new check is shown red by mutation.
+
+### 0.9.277 — UXE1, no word at or past a drawn edge — 2026-12-04, ready, see docs/queue/UXE1-notes.md
+Jerus, 12-03: "some words are right on the edge, and sometimes outside". Every chart's decision flags now place their words
+whole inside the plot: to the flag's right where they fit, turned to its left near the right edge with the pennant, else the
+flag stands bare and its card says them; never cut (UX22's pictures: "Bough...", "Bought $3.22B..."). The basket's mark word
+and a recession's name likewise. The toasts stand above the bottom console wherever it reaches their corner, and above its open
+card (the bank-failed toast lay over the console's figures). Quick build's row in the console fits its wing: the advice's tiles,
+then YOUR LAST's, as many as the wing holds, an empty group's words under its caption (Jerus's 1928 city: More and its chooser
+stood over the money wing's "MONEY AND DEBT" and its figures), and its wings are laid out again after the window is resized
+(on 0.9.274 a shrunk window left them blank, icons piled in a corner, while nothing else changed). DrawnEdgeCheck asserts all
+of it at 1920 x 1080 and 1536 x 864, the console's wings at 1920 x 1200 and 1536 x 960 too, in the young town and a city of
+millions and on a chart drawn by hand, each assertion shown red by mutation. Interface only.
+
+### 0.9.276 — LE1, the commercial bank's three: connected groups before the large-exposure limit, its own wholesale credit risk, overdue window principal (with BFW1 and BWP1) — 2026-12-02, ready, see docs/queue/LE1-notes.md
+The bank now knows its borrowers. Each industry's debt is owed by its four largest firms, sized from the Census's CR4 by Zipf's law, and by the rest. Four companies that control two industries' leaders count as one counterparty, and so do the four food manufacturers that Industry and Food Processing both read from NAICS 311 (`LargeExposures`). A new saved dial, `BankRules.Dial.LARGE_EXPOSURE` (off; Basel's 25% of Tier 1 its reference; the city's paper and insured mortgages exempt), resizes or refuses the shortfall loan, the project, the interim loan and the bond desk's take before anybody spends. One firm at its limit leaves its industry's other firms their room; an order of buildings the limit refuses is halved to what fits; a bank with no branches is outside the limit; and the bond desk bids an issuer's bonds together and asks the room again at the fill (REV-LE1). Foreign wholesale money is a twelve-month ladder with a locked rate, a twelfth rolled each month (BFW1). It is priced at the sovereign's quote plus the bank's own spread, 1.05 points a point of capital under target (IMF WP/17/116). It is closed to an insolvent bank or one in resolution: the stock is held and never grows, and the window is asked for the rest against its collateral. Window principal past its due tranche pays OC10 4.2's 500bp increment, once (BWP1). New harnesses: `LargeExposureCheck` and `WholesaleFundingCheck`; four bank harnesses restated to the new law. The fix that a loaded city's bank weighs the city's paper as the running city left it (`Bank.HeldBooks` carries `cityWeighted`) is LE1's, but it reached main first with LQ2 at 0.9.266.
+
+### 0.9.275 — EDU3, attendance by year, and TG1's guard on the students' grant — 2026-12-02, ready, see docs/queue/EDU3-notes.md
+A school in a city founded the 1900 way teaches the share of its age who went that year (`SchoolAttendance`, NCES's Digest of
+Education Statistics 2022, tables 201.20 and 201.10, the year's ratio over today's): in 1900 three children in four at the
+common school and one teen in ten at the high school, every one by 1991 and 2020. So 1900's town founds with its high school
+(`Education.FOUNDING_HIGH_1900` .102) and seats its common school for the .758 who would go, its diplomas count off the
+apprentices' quota, and the build advice sizes a school for who would go; a city founded today's way is unchanged to the bit
+(SchoolAttendanceCheck). TG1 and TG2: no money is handed to a households' row with nobody in it. A grant on TUITION_SHARE pays
+nothing with no student counted (LongPlaytest's industrial city, m137, 0.48), its back pay waits for a student, and wages on a
+post filled after the census go to the tiers the census counts (the 1900 city, m414, 0.35; EducationCheck 13b and 13c).
+The ensemble: a 1900 founding grows more slowly from about 1922 to 1960, while the town graduates at its year's rate and the
+works staff to today's bands (on 0.9.274, 32 seeds against main: 1.77x at m402, 2.07x at m480, 2.04x at m600, 1.7x to m1200), level by m2400.
+
+### 0.9.274 — MED2, health: today's causes — 2026-12-02, ready, see docs/queue/MED2-notes.md
+Heart disease, stroke, cancer, diabetes and kidney failure are named shares of each age band's deaths of age, at Canada's
+2024 rates. Pneumonia, TB and children's diarrhoea are named at today's level past 1980. Each cause carries its history,
+so the adults' deaths of age run at 2.3 times today's in 1951 and the seniors' at 2.1, and every band's at today's from 2024.
+Babies' and children's causes are names only. The elders' heart disease and stroke are fitted to Statistics Canada's 1921,
+1951 and 1981 life tables; each fit is the floor, today's level, held to 2024. On 0.9.267 the elders stand +41%, -10% and
++36% over the three tables. Against a control with today's history off on the same main, MED2 moves the 1981 elders by
++42 points on 0.9.258 (from -3.1%) and by -28 on 0.9.267 (from +63.9%). Between those mains the control moved 67 points and
+MED2 2, so that error is the default city's elder care, not pneumonia (at today's level by 1980) and not MED2's own base
+factor of 1.10; queued (LTC1). In every month the named causes and the rest sum to the base by band (CausesOfDeathCheck,
+and the playtest's audit). The Services table lists the five with their 1900 rates; its notes follow the model: the TB
+sick while TB's 1900 excess kills, and from 1980 the diseases of 1900 down to today's level. An old save keeps its seven
+causes.
+
+### 0.9.273 — KFS1, Kept and Sankey premises a moved city leaves uncaused — 2026-12-03, ready, see docs/queue/KFS1-notes.md
+A chart keeps the lines it put in panes of their own in its session setup, by key, beside its window and the player's
+places, so a page built new, a screen come back to or the chart opened full size lays its panes as the chart the player
+left: on HCT1's city the debt and forces cards' doors drew a line "own" kept and "left" built new. Another city opened
+clears that memory. KeptCheck's bond book measures its closed size in the month its levels open (it had 344 lines the
+month before, 317 open); SankeyCheck causes both balance signs through the policy rate, over the world's (hot money in,
+a surplus) and at its floor (it leaves, a deficit). The four KFS1 known reds are retired. Harnesses and the chart only;
+the playtest's trace is unchanged. Found in passing and queued as FDR1: a loan taken abroad between presses never
+reaches the month's financial account.
+
 ### 0.9.272 — PFR1, the power plants' fuel pays its freight, and the order floors count power (with PWF1) — 2026-12-03, ready, see docs/queue/PFR1-notes.md
 The plants' coal and oil reached them through `Markets.draw()` with no buyer's row, so no haul was billed or carried
 for them: in month 9 of a city burning its own mine's coal, 4,106 t moved free. They are now a shipper (`Shipper`,

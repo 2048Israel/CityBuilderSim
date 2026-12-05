@@ -1,6 +1,6 @@
 # GapFunding.java - 117 lines · 12 methods · 2 constants · model
 
-`ham/citybuildersim/GapFunding.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GapFunding.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > How the gap past the cash is paid on the page every "on credit" button opens (UX16): on the overdraft, by a bill or a bond for the gap
 > at the term the card's dropdown names, each quoted with its rate and what it costs a month by the model's own doors, and booked by them.
@@ -14,7 +14,7 @@
 
 **Uses:** [Game](Game.md) (8), [Auction](Auction.md) (5), [Borrowing](Borrowing.md) (5), [DebtQuote](DebtQuote.md) (3), [CentralBank](CentralBank.md) (2)
 
-**Used by (6):** [BuildScreen](BuildScreen.md), [FundingBench](FundingBench.md), [FundingPageCheck](FundingPageCheck.md), [GapFundingCheck](GapFundingCheck.md), [LandScreen](LandScreen.md), [PagePictures](PagePictures.md)
+**Used by (7):** [BuildScreen](BuildScreen.md), [FundingBench](FundingBench.md), [FundingPageCheck](FundingPageCheck.md), [GapFundingCheck](GapFundingCheck.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [PagePictures](PagePictures.md)
 
 ## Enum constants
 

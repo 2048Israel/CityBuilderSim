@@ -1,6 +1,6 @@
 # CreditRules.java - 121 lines · 19 methods · 0 constants · model
 
-`ham/citybuildersim/CreditRules.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CreditRules.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The city's saved rules for lending to households (HO4): the card's rate cap
 > and its minimum payment, and the home loan's stress test, GDS and TDS,

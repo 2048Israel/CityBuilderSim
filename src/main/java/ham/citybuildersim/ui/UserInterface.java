@@ -775,7 +775,9 @@ public class UserInterface extends Application {
         // below go over all of it, as they went over the page.
         this.frame = new Frame(this, menuScroller);
         this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.alerts.row, frame.needs.box,
-                frame.borrowDock, frame.console.box, frame.ticket.box);
+                frame.borrowDock, frame.dock.scroller, frame.console.box, frame.ticket.box);
+        // The docked cards scroll where the window leaves them less room than they need (PageDock): it is told the stage it stands in.
+        frame.dock.standOn(stagePane);
 
         /*
          * THE PANEL, over the stage (0.7.24): the construction panel at the
@@ -808,7 +810,7 @@ public class UserInterface extends Application {
         this.toastStack.setPickOnBounds(false);
         StackPane.setAlignment(toastStack, Pos.BOTTOM_RIGHT);
         // Left of the map's zoom since UX2, which stands in the gutter at the stage's bottom right (Frame).
-        StackPane.setMargin(toastStack, new javafx.geometry.Insets(0, Frame.GUTTER + 8, 16, 0));
+        StackPane.setMargin(toastStack, new javafx.geometry.Insets(0, TOAST_RIGHT, TOAST_FOOT, 0));
         this.stagePane.getChildren().add(toastStack);
         // The card under a mark the pointer is on (UX3), over all of it.
         this.stagePane.getChildren().add(frame.alerts.tip);
@@ -2286,7 +2288,7 @@ public class UserInterface extends Application {
                 gdpLine, gdpTone,
                 String.format("What the city made in a year: the last twelve months of output%s.%n"
                         + "Under it, real growth: the last twelve months against the twelve before,"
-                        + " with prices taken out%s.%nClick for what it is made of: Government's Output page.%s",
+                        + " with prices taken out%s.%nClick for what it is made of: Sectors' economy page.%s",
                         recorded > 0 && recorded < 12
                                 ? ", scaled up from the " + recorded + " month" + (recorded == 1 ? "" : "s")
                                   + " recorded so far, since the city has not lived a year"
@@ -2592,14 +2594,14 @@ public class UserInterface extends Application {
         });
     }
 
-    /** What a tile's click opens: GDP its own page, Government's Output - which has its "Over the years" door to the line (UX10; GDP had no way in but that tab's fourth chip) - and the others their line in City History. */
+    /** What a tile's click opens: GDP its own page, Sectors' The economy (UX20; it was Government's Output) - which has its door to the line in City History - and the others their line in City History. */
     private void openHeadline(Headline t) {
         if (!GDP.equals(t.label())) {
             openHistory(t.keys());
             return;
         }
         railJump = true;            // clearMenu: arriving, not redrawing - the page opens at its top
-        governmentScreen.open("Output", null);
+        sectorScreen.openEconomy();
     }
 
     /** The tile of the city's output. */
@@ -3924,6 +3926,7 @@ public class UserInterface extends Application {
         buildScreen.leaveCity();
         constructionScreen.leaveCity();
         sectorScreen.leaveCity();
+        governmentScreen.leaveCity();
         bankScreen.leaveCity();
         financesScreen.leaveCity();
         tradeScreen.leaveCity();
@@ -5046,17 +5049,22 @@ public class UserInterface extends Application {
         financesScreen.open("Borrow", "At home", null);
     }
 
-    /** The toasts stand over what lies at the stage's foot, `tall` pixels of it: the borrow ticket while it is out; nothing for none. */
+    /**
+     * The toasts stand over what lies at the stage's foot, `tall` pixels of it: the borrow ticket while it is out, the bottom console
+     * where it reaches their corner (UXE1); nothing for none.
+     */
     void toastsOver(double tall) {
         if (toastStack == null) return;
-        javafx.geometry.Insets m = new javafx.geometry.Insets(0, Frame.GUTTER + 8, 16 + tall, 0);
-        if (!m.equals(StackPane.getMargin(toastStack))) StackPane.setMargin(toastStack, m);
+        // A lift, not a margin (UXE1): set from inside a layout pass (BottomConsole.lay()), a margin's request for the stage's layout
+        // stopped at its parent, laying out too, and the toasts stood where they were until something else asked (UiSteadyCheck's
+        // 005-build-overview); asked again after the pass, the stage laid out all it holds once more, an open console card with it
+        // (ConsoleBench's bill card). A translation is drawn in the same pulse and lays nothing out.
+        if (toastStack.getTranslateY() != -tall) toastStack.setTranslateY(-tall);
     }
 
-    /** How far over the stage's foot the toasts stand lifted (BorrowBench). */
+    /** How far over the stage's foot the toasts stand lifted (BorrowBench, ToastRoom). */
     double toastsLifted() {
-        javafx.geometry.Insets m = toastStack == null ? null : StackPane.getMargin(toastStack);
-        return m == null ? 0 : m.getBottom() - 16;
+        return toastStack == null ? 0 : -toastStack.getTranslateY();
     }
 
     /** The construction panel and its tab, shown as the player left them - and none of it on the menus - and the frame. */
@@ -5874,12 +5882,15 @@ public class UserInterface extends Application {
             // came back to Residential every time. The rail still lands at the top.
             case "build":      break;
             case "sector":     sectorScreen.openSector  = null;
-                               sectorScreen.sectorPage  = SectorScreen.SECTOR_HOME;    break;
+                               sectorScreen.sectorPage  = SectorScreen.SECTOR_HOME;
+                               sectorScreen.topPage     = SectorScreen.TOP_PAGES[1];  // the rail lands on The list, the chain behind its tab (UX21)
+                               sectorScreen.economy     = false;                       // ...not on The economy (UX20's field: the tab lands on the list)
+                               break;
             case "finances":   financesScreen.financeArea = null;
                                financesScreen.financePage = FinancesScreen.FINANCE_HOME;   break;
             case "bank":       bankScreen.bankArea    = null;
                                bankScreen.bankPage    = BankScreen.BANK_HOME;
-                               bankScreen.side        = null;     // the rail's bank icon lands on the choice of the two banks (CBK1)
+                               bankScreen.side        = BankScreen.COMMERCIAL;     // the rail's bank icon lands on the commercial bank (UX22; on a choice of the two banks, CBK1, until then)
                                bankScreen.central.page = CentralBankScreen.OVERVIEW;      break;
             case "trade":      tradeScreen.tradeArea   = null;
                                tradeScreen.tradePage   = TradeScreen.TRADE_HOME;     break;
@@ -5887,7 +5898,9 @@ public class UserInterface extends Application {
                                policyScreen.policyPage  = PolicyScreen.POLICY_HOME;    break;
             case "services":   servicesScreen.serviceArea = ServicesScreen.SERVICE_AREA_HOME;
                                servicesScreen.servicePage = ServicesScreen.SERVICE_HOME;   break;
-            default: break;     // land, population, government, reports hold none
+            case "land":       landScreen.zoningTab     = false;                       // the rail lands on Buy ground, Zoning behind its tab (UX21)
+                               landScreen.zoningPage    = null;                        break;
+            default: break;     // population, government, reports hold none
         }
     }
 
@@ -6469,6 +6482,9 @@ public class UserInterface extends Application {
 
     /** How wide a toast's text wraps. */
     static final double TOAST_WIDTH = 340;
+
+    /** The toasts' corner: this far in from the stage's right edge, left of the map's zoom in the gutter (UX2), and this far up from its foot. */
+    static final double TOAST_RIGHT = Frame.GUTTER + 8, TOAST_FOOT = 16;
 
     /** How long "Dismissed" stays, with its Undo, in seconds. */
     static final double DISMISSED_SECONDS = 6;

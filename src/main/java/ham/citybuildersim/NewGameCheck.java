@@ -1729,12 +1729,15 @@ public class NewGameCheck {
                 "CentralBankScreen.page", "BuildScreen.pageTitle", "ConstructionScreen.tab", "FinancesScreen.financeArea", "FinancesScreen.financePage",
                 "GovernmentScreen.govPage", "InfrastructureScreen.infraPage", "PolicyScreen.policyArea", "PolicyScreen.policyPage", "SectorScreen.sectorPage",
                 "ServicesScreen.serviceArea", "ServicesScreen.servicePage", "TradeScreen.tradeArea", "TradeScreen.tradePage", "SummaryScreen.needsView");
-        windows("what a view shows, folds or sorts by, as the player set it", "BankScreen.profitYear", "FinancesScreen.borrowMore", "FundScreen.activityMonths", "FundScreen.filter", "FundScreen.group",
+        // UX22: the jump chip last landed on in the Bank's and the central bank's books and in the central bank's dials, and the order Lending's rows are in, are the player's own choices of a view.
+        windows("what a view shows, folds or sorts by, as the player set it", "BankScreen.booksPart", "BankScreen.lendingBy", "BankScreen.profitYear", "CentralBankScreen.booksPart", "CentralDials.lit",
+                "FinancesScreen.borrowMore", "FundScreen.activityMonths", "FundScreen.filter", "FundScreen.group",
                 "FundScreen.query", "FundScreen.resultsFilter", "FundScreen.resultsQuery", "FundScreen.searchRows", "HistoryScreen.gdpLayers", "HistoryScreen.historyFilter",
                 "HistoryScreen.historyLog", "HistoryScreen.historySeeded", "InfrastructureScreen.freightDivision", "LandScreen.detailsOpen", "HouseholdDebtPanel.adult",
                 "HouseholdDebtPanel.annual", "HouseholdDebtPanel.stage", "HouseholdDebtPanel.tier", "PeopleScreen.householdPerFamily", "PeopleScreen.yearView",
-                "PolicyScreen.schoolingStage", "RankingsScreen.aroundYou", "RankingsScreen.atAge", "RankingsScreen.browseAll", "RankingsScreen.drawer",
-                "RankingsScreen.filter", "RankingsScreen.measure", "SectorScreen.freightDivision", "SectorScreen.sectorsExpanded", "SectorScreen.showChange",
+                "PeopleScreen.coverView", "PeopleScreen.statementView",
+                "ServicesScreen.schoolingStage", "RankingsScreen.aroundYou", "RankingsScreen.atAge", "RankingsScreen.browseAll", "RankingsScreen.drawer",
+                "RankingsScreen.filter", "RankingsScreen.measure", "SectorScreen.freightDivision", "SectorScreen.showChange",
                 "SectorScreen.showShare", "SectorScreen.statementView", "TradeScreen.byBusiness", "PartnersPage.good", "PartnersPage.span", "TradeScreen.showRiver");
         windows("the window itself: its speed, its boxes, its frame and the pointer", "UserInterface.speedIndex", "UserInterface.inboxOpen", "UserInterface.chartFullOwner",
                 "UserInterface.chartFullTop", "UserInterface.cinematic", "UserInterface.cinematicKeepsChrome", "UserInterface.cityOpen", "UserInterface.clockHeld", "UserInterface.correcting",
@@ -1756,7 +1759,7 @@ public class NewGameCheck {
     static final Map<String, String> SHOWN = new LinkedHashMap<>();
     static void shown(String kind, String... names) { for (String n : names) SHOWN.put(n, kind); }
     static {
-        shown("the window itself, its layers and how it is laid, set at each place or redraw", "Frame.mode", "Frame.cinematic", "BorrowTicket.onMap", "BorrowTicket.over", "AlertRow.small", "MapCards.left", "MapView.besideRight",
+        shown("the window itself, its layers and how it is laid, set at each place or redraw", "Frame.mode", "Frame.cinematic", "BorrowTicket.onMap", "BorrowTicket.over", "BorrowTicket.underToasts", "AlertRow.small", "MapCards.left", "MapView.besideRight",
                 "MapView.cinematic", "MapView.covered", "MapView.groundWatched", "MapView.landTools", "MapView.legendOut", "MapView.paddedStyle", "MapView.plainStyle", "MapView.running");
         shown("put back, to what the check sets it to", "MapView.bigOpen", "Near.have");
         shown("the pointer, the press and the keys held", "MapView.boxX", "MapView.boxY", "MapView.boxing", "MapView.camNanos", "MapView.hitTol", "MapView.hitX", "MapView.hitY",

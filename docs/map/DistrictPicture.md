@@ -1,6 +1,6 @@
 # DistrictPicture.java - 309 lines · 17 methods · 15 constants · model
 
-`ham/citybuildersim/DistrictPicture.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/DistrictPicture.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > A district's picture for the far views: 32 x 32 pixels, a pixel for 8 x 8 plots (240 m), each the colour of one of its 64 plots - the plot a fixed hash picks from them ranked by class - drawn from the district's own plan as the painter reads it, so a far view shows where things stand, each kind in proportion to the ground it stands on, the same from month to month.
 > 
@@ -43,7 +43,7 @@
 
 **Uses:** [BuildingVisual](BuildingVisual.md) (34), [World](World.md) (11), [DistrictPlan](DistrictPlan.md) (9), [TileRaster](TileRaster.md) (4), [CityMap](CityMap.md) (1)
 
-**Used by (3):** [CityMap](CityMap.md), [MapCheck](MapCheck.md), [MapTiles](MapTiles.md)
+**Used by (6):** [CityMap](CityMap.md), [MapBench](MapBench.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MapLenses](MapLenses.md), [MapTiles](MapTiles.md)
 
 ## Sections
 

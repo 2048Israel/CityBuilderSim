@@ -2243,6 +2243,8 @@ public class HomeMarketCheck {
     static final double BANK_SAVINGS = 100_000_000;
     /** The month's loan, the owners' payment on principal and in interest, a loss, and the families' allowance the cards' loss draws on. */
     static final double HOME_LEND = 250_000, HOME_PRINCIPAL = 120_000, HOME_INTEREST = 7_000, HOME_LOSS = 40_000, CARD_ALLOWANCE = 100_000;
+    /** The bank's month lines appended after HO1's four: BWP1's window past-due increment. */
+    static final int LINES_AFTER_HOME = 1;
 
     /** Game.refreshBank()'s strike on a bank: its books, the families' weighed as it weighs them, and the home mortgages inside them. */
     static void strike(Bank bank, double sector, double cards, double insured, double uninsured, double savings) {
@@ -2496,16 +2498,18 @@ public class HomeMarketCheck {
         month.takeHomeMortgage(HOME_PRINCIPAL, HOME_INTEREST);
         month.writeOffHomeMortgages(HOME_LOSS);
         double[] lines = month.monthLinesToSave();
-        int n = lines.length;
-        check("the month's lines carry the four on their end, in the order lent, repaid, interest, written off",
-                lines[n - 4] == HOME_LEND && lines[n - 3] == HOME_PRINCIPAL && lines[n - 2] == HOME_INTEREST && lines[n - 1] == HOME_LOSS);
+        // The vector is append-only: HO1's four were its end until BWP1 appended the window's past-due increment after them.
+        int n = lines.length - LINES_AFTER_HOME;
+        check("the month's lines carry the four after the earlier lines, in the order lent, repaid, interest, written off, with only BWP1's increment after them",
+                lines[n - 4] == HOME_LEND && lines[n - 3] == HOME_PRINCIPAL && lines[n - 2] == HOME_INTEREST && lines[n - 1] == HOME_LOSS
+                        && lines[n] == month.getWindowPastDueCost());
         Bank reloaded = new Bank();
         reloaded.restoreMonthLines(lines);
         check("...and a reloaded bank reads them back", reloaded.getHomeLent() == HOME_LEND && reloaded.getHomeRepaid() == HOME_PRINCIPAL
                 && reloaded.getHomeInterest() == HOME_INTEREST && reloaded.getHomeWrittenOff() == HOME_LOSS);
         Bank older = new Bank();
         older.restoreMonthLines(java.util.Arrays.copyOf(lines, n - 4));
-        check("...an older save's lines, without them, read none", older.getHomeLent() == 0 && older.getHomeRepaid() == 0
+        check("...an older save's lines, without them (nor BWP1's after them), read none", older.getHomeLent() == 0 && older.getHomeRepaid() == 0
                 && older.getHomeInterest() == 0 && older.getHomeWrittenOff() == 0 && older.getWriteOffs() == month.getWriteOffs());
         Bank scaled = midBank();
         scaled.lendHomeMortgage(HOME_LEND, true);
@@ -5123,11 +5127,21 @@ public class HomeMarketCheck {
     static String richCell;
     static double cheapestQuote;
 
+    /**
+     * The blocks of Low-Rise Apartments sections 28 and 29 stand at the village's founding beyond its three, so a class has whole homes
+     * vacant to sell (MED2, 2026-12-04: on its path the village let every class to within a fraction of a home, Real Estate's vacancies
+     * 0.17 in the one freehold class at month 25 and 0.29, 0.25 and 0.43 in the common ones at month 31; with one more block, 28.6 and 17.1).
+     */
+    static final int VACANT_BLOCKS = 1;
+
     /** The live village at the start of sections 27 and 28: the quotes lifted so Real Estate lists, one rich working cell, and nobody buying yet. */
-    static Game ownerVillage(String label) {
+    static Game ownerVillage(String label) { return ownerVillage(label, 0); }
+
+    /** ...with `moreBlocks` more blocks of Low-Rise Apartments standing at its founding. */
+    static Game ownerVillage(String label, int moreBlocks) {
         Game g = ParkingCheck.city(label);
         // homes standing at once beyond the households, so a home a tenant leaves stays vacant to be let (a full village re-lets it the same month to the unplaced)
-        ParkingCheck.build(g, "C08", 3, true);
+        ParkingCheck.build(g, "C08", 3 + moreBlocks, true);
         ParkingCheck.build(g, "C07", 4, true);
         g.getCohorts().migrate(450);
         HomeMarket hm = marketOf(g);
@@ -5299,13 +5313,15 @@ public class HomeMarketCheck {
 
     static void saveAndLoadLive() {
         section("28. save and load, live: the same city reloaded plays the next month identically");
-        Game g = ownerVillage("ho1-live-save");
+        Game g = ownerVillage("ho1-live-save", VACANT_BLOCKS);
         marketOf(g).setHouseholdBuying(true);
         for (int m = 0; m < 10; m++) ParkingCheck.play(g, 0);
         HomeMarket hm = marketOf(g);
-        // the fixture CAUSES a seller cohort and a common account to save: an estate's home of a common recipe
+        // the fixture CAUSES a seller cohort and a common account to save: an estate's home of a common recipe, made from a vacant
+        // home the village stood at its founding (VACANT_BLOCKS)
         HousingInventory.Stock common = pickClass(g, true, 1, -1);
         check("fixture: a common class has a vacant home to make an estate's", common != null);
+        if (common == null) return;
         double price = classCapital(g, common.key());
         giveTitles(g, common.key(), 1);
         hm.takeIn(g, List.of(new HomeFlow(richCell, new HomeKey(common.key().recipe(), common.key().dwelling(), false), totalPosition(1, price, .5 * price, .05, .5 * price, 0, .2 * price, .1 * price))), HomeMarket.Kind.ESTATE);
@@ -5357,7 +5373,7 @@ public class HomeMarketCheck {
      * others do not; rich cells to buy them, and the bank with room.
      */
     static Game costCity(String label) {
-        Game g = ownerVillage(label);
+        Game g = ownerVillage(label, VACANT_BLOCKS);
         HomeMarket hm = marketOf(g);
         hm.setHouseholdBuying(true);
         for (int m = 0; m < 4; m++) ParkingCheck.play(g, 0);

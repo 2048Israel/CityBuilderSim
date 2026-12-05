@@ -1,6 +1,6 @@
-# BookDesk.java - 184 lines · 20 methods · 0 constants · model
+# BookDesk.java - 194 lines · 21 methods · 0 constants · model
 
-`ham/citybuildersim/BookDesk.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BookDesk.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The debt book as a desk: every figure the book page and a line's page draw (CD6,
 > spec-city-debt.md section 7, boards 1 and 2), a pure model of what the screen shows,
@@ -17,9 +17,9 @@
 > last struck, so the screen strikes it ONCE for the whole desk (Game.bookDesk()), not
 > once a line, and the month's recorder (DebtManager.recordTheBook()) never does.
 
-**Uses:** [DebtManager](DebtManager.md) (10), [Debt](Debt.md) (3), [InflationLinkedBond](InflationLinkedBond.md) (2), [LongTermBond](LongTermBond.md) (1), [MediumTermBond](MediumTermBond.md) (1), [FloatingRateNote](FloatingRateNote.md) (1)
+**Uses:** [DebtManager](DebtManager.md) (10), [Debt](Debt.md) (3), [InflationLinkedBond](InflationLinkedBond.md) (2), [LongTermBond](LongTermBond.md) (1), [MediumTermBond](MediumTermBond.md) (1), [FloatingRateNote](FloatingRateNote.md) (1), [Buyback](Buyback.md) (1)
 
-**Used by (10):** [BottomConsole](BottomConsole.md), [ConsoleBench](ConsoleBench.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DeskCheck](DeskCheck.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md), [ReadPathCheck](ReadPathCheck.md)
+**Used by (11):** [BottomConsole](BottomConsole.md), [CityBalance](CityBalance.md), [ConsoleBench](ConsoleBench.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DeskCheck](DeskCheck.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesPanelCheck](FinancesPanelCheck.md), [FinancesScreen](FinancesScreen.md), [Game](Game.md), [ReadPathCheck](ReadPathCheck.md)
 
 ## Fields (state)
 
@@ -36,7 +36,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25 | 160 | **type** `public final class BookDesk` | The debt book as a desk: every figure the book page and a line's page draw (CD6, spec-city-debt.md section 7, boards 1 and 2), a pure model of what the screen shows, so the screen computes nothing. |
+| 25 | 170 | **type** `public final class BookDesk` | The debt book as a desk: every figure the book page and a line's page draw (CD6, spec-city-debt.md section 7, boards 1 and 2), a pure model of what the screen shows, so the screen computes nothing. |
 | 46 | 31 | **type** `public record Line(Debt debt, double face, double coupon, double couponRate, double bookedRate, double pric...` | One line of the desk: a piece of paper and the figures the screen prints, in local money. |
 | 52 | 3 | `public double carriedPer100()` _(in BookDesk.Line)_ | What it is carried at for each 100 of what is still owed on it (CD6): the carrying value over the face, times 100; 0 for a line that owes nothing. |
 | 62 | 3 | `public double ifClosedNowShare()` _(in BookDesk.Line)_ | What closing the line now would book as a share of what the books carry it at (CD6, Jerus 2026-10-23): the gain {@link #ifClosedNow()} over the carrying value, a fraction (0.338 is a gain of 33.8 per cent of what is c... |
@@ -58,4 +58,5 @@
 | 177 | 1 | `public double faceOf(String kind)` | The face of one kind of paper (a DebtManager.BOOK_KINDS entry): the bars by kind. |
 | 180 | 1 | `public double carriedOf(String kind)` | ...its carrying value. |
 | 183 | 1 | `public double worthOf(String kind)` | ...and its worth. |
+| 190 | 4 | `public static double cashCovers(double cash, Buyback.Result close)` | What the cash pays (UX22, mockup 4's new chip): the share of a line's close, at the holders' asks (`close`, the reverse auction quoted on what can be offered: Game.quoteBuybackAtRest()), that this much treasury cash c... |
 

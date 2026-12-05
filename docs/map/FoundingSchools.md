@@ -1,6 +1,6 @@
 # FoundingSchools.java - 64 lines · 4 methods · 1 constants · model
 
-`ham/citybuildersim/FoundingSchools.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/FoundingSchools.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The schools and the faculty a city is founded with (EDU2): which set of them, by the way it was founded.
 > 
@@ -23,7 +23,7 @@
 
 **Uses:** [EducationType](EducationType.md) (4), [Education](Education.md) (2), [Founding](Founding.md) (1), [JobType](JobType.md) (1)
 
-**Used by (15):** [AshbourneCheck](AshbourneCheck.md), [BuildingManager](BuildingManager.md), [ChildcareCheck](ChildcareCheck.md), [DataSave](DataSave.md), [DeathCareFirstCheck](DeathCareFirstCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [Education](Education.md), [EducationCheck](EducationCheck.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [Game](Game.md), [HousingCheck](HousingCheck.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [PanelPagesCheck](PanelPagesCheck.md), [Village1900Check](Village1900Check.md)
+**Used by (16):** [AshbourneCheck](AshbourneCheck.md), [BuildingManager](BuildingManager.md), [ChildcareCheck](ChildcareCheck.md), [DataSave](DataSave.md), [DeathCareFirstCheck](DeathCareFirstCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [Education](Education.md), [EducationCheck](EducationCheck.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [Game](Game.md), [HousingCheck](HousingCheck.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [PanelPagesCheck](PanelPagesCheck.md), [SchoolAttendanceCheck](SchoolAttendanceCheck.md), [Village1900Check](Village1900Check.md)
 
 ## Enum constants
 
