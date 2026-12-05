@@ -68,6 +68,11 @@ public final class PolicyBench {
         });
     }
 
+    /** Where Services stands, its area and page ("Education/After school"), whatever screen is on show: where a door out of Policy went. */
+    public String servicesAt() throws Exception {
+        return FollowBench.fx(() -> frame.ui.servicesScreen.serviceArea + "/" + frame.ui.servicesScreen.servicePage);
+    }
+
     /** Every word on the page, in order. */
     public List<String> words() throws Exception { return money.words(); }
 

@@ -344,7 +344,10 @@ public class PolicyPagesCheck {
                 String[] home = PolicyBench.homeOf(area, page);
                 boolean moved = area.equals(MOVED_FROM[0]) && page.equals(MOVED_FROM[1]);
                 String[] tax = "Taxes".equals(area) ? TAX_HOMES.get(page) : null;
-                String expected = moved ? MOVED_TO[0] + "/" + MOVED_TO[1] : tax != null ? "Taxes/" + tax[0] : "Research".equals(area) ? "Research/Research" : area + "/" + page;
+                // The ladder's old name lands on the floor: UX20 moved its page to Services > Education > After school, and the floor's line is the door there.
+                boolean ladder = "Wages".equals(area) && "The ladder".equals(page);
+                String expected = moved ? MOVED_TO[0] + "/" + MOVED_TO[1] : tax != null ? "Taxes/" + tax[0] : "Research".equals(area) ? "Research/Research"
+                        : ladder ? "Wages/The floor" : area + "/" + page;
                 b.openHub();
                 String landed = land(() -> b.open(area, page));
                 List<String> words;
@@ -1074,7 +1077,9 @@ public class PolicyPagesCheck {
                 words.toString());
         check(city + ": AGAINST THE AVERAGE WAGE, the nations, is under it, at " + Formats.INSTANCE.pct(pay.floorOverAverage()), words.contains("AGAINST THE AVERAGE WAGE · " + Formats.INSTANCE.pct(pay.floorOverAverage())));
         check(city + ": the tie is three choices, one in force", words.contains("TIE IT TO") && words.stream().filter("in force"::equals).count() == 1, words.toString());
-        check(city + ": the ladder is a line with a door to its old page", words.contains("The ladder ›") && "Wages/The ladder".equals(land(() -> b.press("The ladder ›"))), b.at());
+        String went = land(() -> b.press("The ladder ›"));
+        check(city + ": the ladder is a line with a door to its page, Services > Education > After school (UX20)", words.contains("The ladder ›")
+                && "(showServicesStatsMenu)".equals(went) && "Education/After school".equals(b.servicesAt()), went + " " + b.servicesAt());
         b.open("Wages", "The floor");
     }
 
