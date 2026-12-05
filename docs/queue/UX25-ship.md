@@ -8,5 +8,5 @@ and what it holds under its roof (a shop, a kitchen, an office, a site, a depot)
 with the water a bottling plant adds and the oil a well no longer gives; the rest in money, the value they add split into
 the income statement's own rows. It zooms and pans like the Sankeys, and a click on a seller or a buyer opens it. Gold
 Mining joins the materials industries' pictures, the tenth. The money Sankey on The month is gone: the picture took its
-place. SectorPictureCheck holds every figure to the model's, every works and good footing, on a young town and the
-playtest's city.
+place. SectorPictureCheck holds each seller's and buyer's money to its origin, every works and good footing, even
+in months with costs above sales or returned payments, on a young town and the playtest's city.
