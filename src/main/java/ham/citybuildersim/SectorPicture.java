@@ -1440,7 +1440,9 @@ public final class SectorPicture {
             if (!top.isEmpty()) {
                 List<String> names = new ArrayList<>();
                 names.add(nodeName(null, v, "source:" + top.get(0).getKey()));
-                rows.add(new Row("from the city: " + names.get(0) + (top.size() > 1 ? " +" + (top.size() - 1) : ""), measure(v, home) + " · " + IndustryView.money(homeMoney), false));
+                // A name on its own line, a figure beside a short one: the panel's two cells across hold a line of about forty letters (UX25, BooksPanelCheck).
+                rows.add(new Row("from the city", measure(v, home) + " · " + IndustryView.money(homeMoney), false));
+                rows.add(new Row("most from", names.get(0) + (top.size() > 1 ? " +" + (top.size() - 1) : ""), false));
             }
             if (abroad > 0) rows.add(new Row("landed", measure(v, abroad) + " · " + IndustryView.money(abroadMoney), false));
             if (store > 0) rows.add(new Row("from the store", measure(v, store), false));
@@ -1473,10 +1475,10 @@ public final class SectorPicture {
             List<Row> rows = new ArrayList<>();
             List<Map.Entry<String, double[]>> top = new ArrayList<>(buyers.entrySet());
             top.sort((a, b) -> Double.compare(b.getValue()[0], a.getValue()[0]));
-            for (int i = 0; i < Math.min(2, top.size()); i++) {
-                rows.add(new Row("to " + nodeName(null, v, "taker:" + top.get(i).getKey()), measure(v, top.get(i).getValue()[0]) + " · "
-                        + IndustryView.money(top.get(i).getValue()[1]), false));
-            }
+            double cityMoney = 0;
+            for (double[] a : buyers.values()) cityMoney += a[1];
+            if (sold - shipped > 0) rows.add(new Row("to the city", measure(v, sold - shipped) + " · " + IndustryView.money(cityMoney), false));
+            if (!top.isEmpty()) rows.add(new Row("most to", nodeName(null, v, "taker:" + top.get(0).getKey()) + (top.size() > 1 ? " +" + (top.size() - 1) : ""), false));
             if (shipped > 0) rows.add(new Row("shipped", measure(v, shipped) + " · " + IndustryView.money(shippedMoney), false));
             if (goods && fromStore > 0) rows.add(new Row("from the store", measure(v, fromStore), false));
             String c = IndustryView.HOME;
