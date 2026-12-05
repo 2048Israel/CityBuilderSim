@@ -1,6 +1,6 @@
 # CreditRulesPane.java - 64 lines · 3 methods · 0 constants · interface
 
-`ham/citybuildersim/ui/CreditRulesPane.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/CreditRulesPane.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > The city's rules for lending to households on Policy's Bank rules page,
 > beside the banking rules and the holdings': the card's rate cap and its

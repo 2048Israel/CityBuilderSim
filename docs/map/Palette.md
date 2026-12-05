@@ -1,6 +1,6 @@
-# Palette.java - 783 lines · 27 methods · 83 constants · interface
+# Palette.java - 790 lines · 27 methods · 84 constants · interface
 
-`ham/citybuildersim/ui/Palette.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Palette.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > Every colour, size and spacing this game is allowed to use, in one place.
 > 
@@ -44,7 +44,7 @@
 > their names, so every screen that read them took the new values without
 > an edit; the window's own literals moved here the same day.
 
-**Used by (82):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [BankPanel](BankPanel.md), [BankRulesPane](BankRulesPane.md), [BankScreen](BankScreen.md), [BooksBench](BooksBench.md), [BorrowScreen](BorrowScreen.md), [BorrowTicket](BorrowTicket.md), [BottomConsole](BottomConsole.md), [Branding](Branding.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingLook](BuildingLook.md), [CapChips](CapChips.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [ChartBench](ChartBench.md), [ChartFitBench](ChartFitBench.md), [ConstructionScreen](ConstructionScreen.md), [CreditRulesPane](CreditRulesPane.md), [Danger](Danger.md), [EarthData](EarthData.md), [EdgeBench](EdgeBench.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FoundingScreen](FoundingScreen.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [FundScreen](FundScreen.md), [GhostLayer](GhostLayer.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HistoryScreen](HistoryScreen.md), [HoldingsRulesPane](HoldingsRulesPane.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [InfrastructureScreen](InfrastructureScreen.md), [IslandChip](IslandChip.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [Ladder](Ladder.md), [LandScreen](LandScreen.md), [Levers](Levers.md), [MapCards](MapCards.md), [MapLit](MapLit.md), [MapView](MapView.md), [MoneyBench](MoneyBench.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [OpeningPolicies](OpeningPolicies.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PanelPieces](PanelPieces.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyScreen](PolicyScreen.md), [RankingsScreen](RankingsScreen.md), [ReplayGraphLayer](ReplayGraphLayer.md), [ReplayMode](ReplayMode.md), [ResearchScreen](ResearchScreen.md), [SankeyPane](SankeyPane.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [Settings](Settings.md), [SheetTable](SheetTable.md), [SignFont](SignFont.md), [Statement](Statement.md), [StatementView](StatementView.md), [SummaryScreen](SummaryScreen.md), [TimeChart](TimeChart.md), [TradePanel](TradePanel.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [WalkRows](WalkRows.md), [ZoningScreen](ZoningScreen.md)
+**Used by (83):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [BankPanel](BankPanel.md), [BankRulesPane](BankRulesPane.md), [BankScreen](BankScreen.md), [BooksBench](BooksBench.md), [BorrowScreen](BorrowScreen.md), [BorrowTicket](BorrowTicket.md), [BottomConsole](BottomConsole.md), [Branding](Branding.md), [BuildCatalogue](BuildCatalogue.md), [BuildPanel](BuildPanel.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingLook](BuildingLook.md), [CapChips](CapChips.md), [CentralBankScreen](CentralBankScreen.md), [CentralDials](CentralDials.md), [ChartBench](ChartBench.md), [ChartFitBench](ChartFitBench.md), [ConstructionScreen](ConstructionScreen.md), [CreditRulesPane](CreditRulesPane.md), [Danger](Danger.md), [EarthData](EarthData.md), [EconomyPage](EconomyPage.md), [EdgeBench](EdgeBench.md), [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesBench](FinancesBench.md), [FinancesPanel](FinancesPanel.md), [FinancesScreen](FinancesScreen.md), [FoundingScreen](FoundingScreen.md), [Frame](Frame.md), [FrameBench](FrameBench.md), [FundScreen](FundScreen.md), [GhostLayer](GhostLayer.md), [GovernmentPanel](GovernmentPanel.md), [GovernmentScreen](GovernmentScreen.md), [HistoryScreen](HistoryScreen.md), [HoldingsRulesPane](HoldingsRulesPane.md), [HouseholdDebtPanel](HouseholdDebtPanel.md), [InfrastructureScreen](InfrastructureScreen.md), [IslandChip](IslandChip.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [Ladder](Ladder.md), [LandScreen](LandScreen.md), [Levers](Levers.md), [MapCards](MapCards.md), [MapLit](MapLit.md), [MapView](MapView.md), [MoneyBench](MoneyBench.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [OpeningPolicies](OpeningPolicies.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PanelPieces](PanelPieces.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyScreen](PolicyScreen.md), [RankingsScreen](RankingsScreen.md), [ReplayGraphLayer](ReplayGraphLayer.md), [ReplayMode](ReplayMode.md), [ResearchScreen](ResearchScreen.md), [SankeyPane](SankeyPane.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md), [ServicesScreen](ServicesScreen.md), [Settings](Settings.md), [SheetTable](SheetTable.md), [SignFont](SignFont.md), [Statement](Statement.md), [StatementView](StatementView.md), [SummaryScreen](SummaryScreen.md), [TimeChart](TimeChart.md), [TradePanel](TradePanel.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [WalkRows](WalkRows.md), [ZoningScreen](ZoningScreen.md)
 
 ## Sections
 
@@ -57,14 +57,14 @@
 | 179 | WHAT CAN BE PRESSED |
 | 203 | THE FOUR AREAS (0.7.21) |
 | 262 | THE CHART'S LINES (0.7.23) |
-| 337 | THE BUILDINGS' COLOURS (UX6, 2026-11-30) |
-| 379 | THE CHART RAMPS |
-| 455 | TYPE |
-| 503 | SPACE |
-| 520 | THE FIXED WIDTHS |
-| 545 | THE THREE THINGS A SCREEN IS BUILT FROM |
-| 595 | THE FACES (0.7.21) |
-| 754 | · on a canvas (0.7.23): a Font, not CSS, for the charts |
+| 344 | THE BUILDINGS' COLOURS (UX6, 2026-11-30) |
+| 386 | THE CHART RAMPS |
+| 462 | TYPE |
+| 510 | SPACE |
+| 527 | THE FIXED WIDTHS |
+| 552 | THE THREE THINGS A SCREEN IS BUILT FROM |
+| 602 | THE FACES (0.7.21) |
+| 761 | · on a canvas (0.7.23): a Font, not CSS, for the charts |
 
 ## Constants
 
@@ -116,57 +116,58 @@
 | 285 | `Palette.MONEY_LIGHT` | `"#a9d1ff", MONEY_DARK = "#2f80d9"` | The money blue, a step lighter and a step darker: the money area's second and third lines. |
 | 288 | `Palette.PEOPLE_LIGHT` | `"#93e2da", PEOPLE_DARK = "#1c968b"` | The people teal, lighter and darker. |
 | 291 | `Palette.BUSINESS_LIGHT` | `"#d3c5fd", BUSINESS_DARK = "#8669e8"` | The business violet, lighter and darker. |
-| 294 | `Palette.BUILDING_LIGHT` | `"#f9bcd7", BUILDING_DARK = "#cf5590"` | The building pink, lighter and darker. |
-| 297 | `Palette.LINE_COLOURS` | `13` | How many lines one chart can draw before a colour repeats: the five CATEGORIES and two steps of each of the four areas. |
-| 359 | `Palette.FOOD_STEPS` | `{ "#978640", "#aa9853", "#bdaa65", "#d0be78", "#e4d18a" }` | What people eat, the mills' and the food processors': straw, darkest first. |
-| 362 | `Palette.METAL_STEPS` | `{ "#6e88ac", "#809abf", "#92add2", "#a5c0e6", "#b8d3fa" }` | Iron, copper and gold, from the mine to the mill: steel, darkest first. |
-| 365 | `Palette.MAKING_STEPS` | `{ "#bb714a", "#ce835b", "#e3956d", "#f7a880", "#ffc1a2" }` | Fabrication and machinery: copper, darkest first. |
-| 368 | `Palette.MATERIAL_STEPS` | `{ "#68945c", "#7aa76d", "#8cba7f", "#9ecd92", "#b1e1a4" }` | What the city is built from, stone to the builders: green, darkest first. |
-| 371 | `Palette.ENERGY_STEPS` | `{ "#2c94b0", "#43a6c3", "#58bad6", "#6ccdea", "#80e1fe" }` | Coal and oil, from the mine and the well to the tank: petrol, darkest first. |
-| 374 | `Palette.PEOPLE_STEPS` | `{ PEOPLE_DARK, "#26ada0", PEOPLE, "#69d3c8", PEOPLE_LIGHT }` | The city's own buildings: the people area's teal between its chart steps, darkest first. |
-| 377 | `Palette.BUSINESS_STEPS` | `{ BUSINESS_DARK, "#967af1", BUSINESS, "#bda9fc", BUSINESS_LIGHT }` | The market's other buildings: the business area's violet between its chart steps, darkest first. |
-| 410 | `Palette.REVENUE_RAMP` | `{ "#afd5fe", "#8dbef1", "#6aa6e4", "#468fd6", "#1577c8" }` | Money coming in. |
-| 415 | `Palette.SPENDING_RAMP` | `{ "#efca9f", "#deaf78", "#cd954f", "#bc7a19", "#aa6000" }` | Money going out. |
-| 434 | `Palette.LADDER` | `{ REVENUE_RAMP [ 0 ], REVENUE_RAMP [ 2 ], REVENUE_RAMP [ 4 ] }` | The three instruments on the maturity ladder, short to long. |
-| 445 | `Palette.GDP_LAYERS` | `{ REVENUE_RAMP [ 0 ], REVENUE_RAMP [ 2 ], REVENUE_RAMP [ 4 ] }` | GDP's three stacked layers on the Reports page (0.7.6) - consumption, investment, government, bottom to top - on the same three validated steps as the maturity ladder, and for the same reason: they are parts of one wh... |
-| 450 | `Palette.RAMP_REST` | `"#5c6b75"` | Everything too small to have its own step. |
-| 453 | `Palette.RING` | `26` | How thick a donut's ring is drawn, and how wide the hole is. |
-| 483 | `Palette.SIZE_TITLE` | `20` | A screen's title. |
-| 486 | `Palette.SIZE_LEAD` | `17` | A figure that is the point of its panel. |
-| 489 | `Palette.SIZE_SECTION` | `14` | A section heading inside a screen. |
-| 492 | `Palette.SIZE_HEADING` | `12` | A panel's own heading. |
-| 495 | `Palette.SIZE_BODY` | `11` | Body text, and the figure in a row. |
-| 498 | `Palette.SIZE_LABEL` | `10` | The label in a row, and a button in a dense list. |
-| 501 | `Palette.SIZE_CAPTION` | `9` | A caption under something, and a unit after something. |
-| 509 | `Palette.GAP_TIGHT` | `4` |  |
-| 510 | `Palette.GAP` | `8` |  |
-| 511 | `Palette.GAP_LOOSE` | `12` |  |
-| 512 | `Palette.GAP_SECTION` | `20` |  |
-| 515 | `Palette.RADIUS` | `4` | Corner of a block, a chip, a control. |
-| 518 | `Palette.RADIUS_TIGHT` | `3` | Corner of something small - a row, a badge. |
-| 528 | `Palette.RAIL` | `76` | The navigation rail, at the window's left edge: an icon over its name (0.7.21). |
-| 531 | `Palette.HEADER` | `52` | The strip across the top (UX2; the 84 px header until then): the clock, the six figures, the "Needs you" chip, building, the rating, the inbox and Menu in one band. |
-| 534 | `Palette.CITY_PANEL` | `290` | The city panel, not counting the rail: the drawer over the stage's left since 0.7.24. |
-| 537 | `Palette.BUILD_PANEL` | `280` | The construction panel down the right: over the stage while open, a tab while folded, since 0.7.24. |
-| 540 | `Palette.BUILD_ROW` | `400` | A building row, so the price column lines up down the list. |
-| 543 | `Palette.INBOX` | `470` | The inbox, sized to the 62-character lines the notices are written at. |
-| 649 | `Palette.Fonts.FOLDER` | `"/fonts/"` | Where the files sit on the classpath. |
-| 652 | `Palette.Fonts.SYSTEM_FACE` | `"System"` | The platform's own face, for words when Plex Sans did not load. |
-| 655 | `Palette.Fonts.FIGURE_FACE` | `"Courier New"` | The face figures used before 0.7.21, and use again when Plex Mono did not load. |
+| 298 | `Palette.MONEY_OUT` | `"#f0883e", MONEY_OUT_LIGHT = "#f6b27a", MONEY_OUT_DARK = "#c9703a"` | The spending orange, and a step lighter and darker (UX20): money paid out where money taken in is the money blue (Jerus's pick of UX19A mockup 9: "money in blue, money out amber, everywhere"), on Government's flow, it... |
+| 301 | `Palette.BUILDING_LIGHT` | `"#f9bcd7", BUILDING_DARK = "#cf5590"` | The building pink, lighter and darker. |
+| 304 | `Palette.LINE_COLOURS` | `13` | How many lines one chart can draw before a colour repeats: the five CATEGORIES and two steps of each of the four areas. |
+| 366 | `Palette.FOOD_STEPS` | `{ "#978640", "#aa9853", "#bdaa65", "#d0be78", "#e4d18a" }` | What people eat, the mills' and the food processors': straw, darkest first. |
+| 369 | `Palette.METAL_STEPS` | `{ "#6e88ac", "#809abf", "#92add2", "#a5c0e6", "#b8d3fa" }` | Iron, copper and gold, from the mine to the mill: steel, darkest first. |
+| 372 | `Palette.MAKING_STEPS` | `{ "#bb714a", "#ce835b", "#e3956d", "#f7a880", "#ffc1a2" }` | Fabrication and machinery: copper, darkest first. |
+| 375 | `Palette.MATERIAL_STEPS` | `{ "#68945c", "#7aa76d", "#8cba7f", "#9ecd92", "#b1e1a4" }` | What the city is built from, stone to the builders: green, darkest first. |
+| 378 | `Palette.ENERGY_STEPS` | `{ "#2c94b0", "#43a6c3", "#58bad6", "#6ccdea", "#80e1fe" }` | Coal and oil, from the mine and the well to the tank: petrol, darkest first. |
+| 381 | `Palette.PEOPLE_STEPS` | `{ PEOPLE_DARK, "#26ada0", PEOPLE, "#69d3c8", PEOPLE_LIGHT }` | The city's own buildings: the people area's teal between its chart steps, darkest first. |
+| 384 | `Palette.BUSINESS_STEPS` | `{ BUSINESS_DARK, "#967af1", BUSINESS, "#bda9fc", BUSINESS_LIGHT }` | The market's other buildings: the business area's violet between its chart steps, darkest first. |
+| 417 | `Palette.REVENUE_RAMP` | `{ "#afd5fe", "#8dbef1", "#6aa6e4", "#468fd6", "#1577c8" }` | Money coming in. |
+| 422 | `Palette.SPENDING_RAMP` | `{ "#efca9f", "#deaf78", "#cd954f", "#bc7a19", "#aa6000" }` | Money going out. |
+| 441 | `Palette.LADDER` | `{ REVENUE_RAMP [ 0 ], REVENUE_RAMP [ 2 ], REVENUE_RAMP [ 4 ] }` | The three instruments on the maturity ladder, short to long. |
+| 452 | `Palette.GDP_LAYERS` | `{ REVENUE_RAMP [ 0 ], REVENUE_RAMP [ 2 ], REVENUE_RAMP [ 4 ] }` | GDP's three stacked layers on the Reports page (0.7.6) - consumption, investment, government, bottom to top - on the same three validated steps as the maturity ladder, and for the same reason: they are parts of one wh... |
+| 457 | `Palette.RAMP_REST` | `"#5c6b75"` | Everything too small to have its own step. |
+| 460 | `Palette.RING` | `26` | How thick a donut's ring is drawn, and how wide the hole is. |
+| 490 | `Palette.SIZE_TITLE` | `20` | A screen's title. |
+| 493 | `Palette.SIZE_LEAD` | `17` | A figure that is the point of its panel. |
+| 496 | `Palette.SIZE_SECTION` | `14` | A section heading inside a screen. |
+| 499 | `Palette.SIZE_HEADING` | `12` | A panel's own heading. |
+| 502 | `Palette.SIZE_BODY` | `11` | Body text, and the figure in a row. |
+| 505 | `Palette.SIZE_LABEL` | `10` | The label in a row, and a button in a dense list. |
+| 508 | `Palette.SIZE_CAPTION` | `9` | A caption under something, and a unit after something. |
+| 516 | `Palette.GAP_TIGHT` | `4` |  |
+| 517 | `Palette.GAP` | `8` |  |
+| 518 | `Palette.GAP_LOOSE` | `12` |  |
+| 519 | `Palette.GAP_SECTION` | `20` |  |
+| 522 | `Palette.RADIUS` | `4` | Corner of a block, a chip, a control. |
+| 525 | `Palette.RADIUS_TIGHT` | `3` | Corner of something small - a row, a badge. |
+| 535 | `Palette.RAIL` | `76` | The navigation rail, at the window's left edge: an icon over its name (0.7.21). |
+| 538 | `Palette.HEADER` | `52` | The strip across the top (UX2; the 84 px header until then): the clock, the six figures, the "Needs you" chip, building, the rating, the inbox and Menu in one band. |
+| 541 | `Palette.CITY_PANEL` | `290` | The city panel, not counting the rail: the drawer over the stage's left since 0.7.24. |
+| 544 | `Palette.BUILD_PANEL` | `280` | The construction panel down the right: over the stage while open, a tab while folded, since 0.7.24. |
+| 547 | `Palette.BUILD_ROW` | `400` | A building row, so the price column lines up down the list. |
+| 550 | `Palette.INBOX` | `470` | The inbox, sized to the 62-character lines the notices are written at. |
+| 656 | `Palette.Fonts.FOLDER` | `"/fonts/"` | Where the files sit on the classpath. |
+| 659 | `Palette.Fonts.SYSTEM_FACE` | `"System"` | The platform's own face, for words when Plex Sans did not load. |
+| 662 | `Palette.Fonts.FIGURE_FACE` | `"Courier New"` | The face figures used before 0.7.21, and use again when Plex Mono did not load. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 657 | `private static String sans` |  |
-| 658 | `private static String mono` |  |
-| 659 | `private static boolean tried` |  |
+| 664 | `private static String sans` |  |
+| 665 | `private static String mono` |  |
+| 666 | `private static boolean tried` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 48 | 736 | **type** `public final class Palette` | Every colour, size and spacing this game is allowed to use, in one place. |
+| 48 | 743 | **type** `public final class Palette` | Every colour, size and spacing this game is allowed to use, in one place. |
 | 50 | 1 | `private Palette()` |  |
 
 ### THE GROUNDS (lines 52-81)
@@ -181,58 +182,58 @@
 
 ### THE FOUR AREAS (0.7.21) (lines 203-261)
 
-### THE CHART'S LINES (0.7.23) (lines 262-336)
+### THE CHART'S LINES (0.7.23) (lines 262-343)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 300 | 7 | `static String[] stepsOf(String area)` | An area's two further steps, lighter first; none for a colour that is not an area's. |
-| 314 | 22 | `public static String[] lineColours(java.util.List<String> areas)` | Each line's colour, given each line's area in the order they are drawn: the area's own for the first of an area, then the CATEGORIES nobody on the chart has, then the area's lighter and darker steps, then any of the t... |
+| 307 | 7 | `static String[] stepsOf(String area)` | An area's two further steps, lighter first; none for a colour that is not an area's. |
+| 321 | 22 | `public static String[] lineColours(java.util.List<String> areas)` | Each line's colour, given each line's area in the order they are drawn: the area's own for the first of an area, then the CATEGORIES nobody on the chart has, then the area's lighter and darker steps, then any of the t... |
 
-### THE BUILDINGS' COLOURS (UX6, 2026-11-30) (lines 337-378)
+### THE BUILDINGS' COLOURS (UX6, 2026-11-30) (lines 344-385)
 
-### THE CHART RAMPS (lines 379-454)
+### THE CHART RAMPS (lines 386-461)
 
-### TYPE (lines 455-502)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 473 | 1 | `public static String mono()` | Figures. |
-
-### SPACE (lines 503-519)
-
-### THE FIXED WIDTHS (lines 520-544)
-
-### THE THREE THINGS A SCREEN IS BUILT FROM (lines 545-594)
+### TYPE (lines 462-509)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 554 | 3 | `public static String fill(String colour)` | "-fx-text-fill: X;" |
-| 563 | 4 | `public static String figure(int size, String colour)` | A figure: monospaced, at a size, in a colour - semibold since 0.7.21, as the mockups set their figures (Courier's was bold, and Plex Mono's bold is heavier than the figure needs). |
-| 569 | 4 | `public static String figureRegular(int size, String colour)` | A figure at the regular weight: a table's cells, where a column of semibold is a wall. |
-| 575 | 3 | `public static String strong(int size, String colour)` | Words at the semibold weight: a title, a tile's label (0.7.21). |
-| 580 | 3 | `public static String words(int size, String colour)` | A word: the words' face, at a size, in a colour - Plex Sans from the stylesheet's root since 0.7.21, the platform's if it did not load. |
-| 585 | 3 | `public static String block(String ground)` | A block of content raised off its ground. |
-| 590 | 4 | `public static String block(String ground, String edge)` | A block with an edge, for when it has to be told from its neighbour. |
+| 480 | 1 | `public static String mono()` | Figures. |
 
-### THE FACES (0.7.21) (lines 595-783)
+### SPACE (lines 510-526)
+
+### THE FIXED WIDTHS (lines 527-551)
+
+### THE THREE THINGS A SCREEN IS BUILT FROM (lines 552-601)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 644 | 139 | **type** `public static final class Fonts` | The game's two typefaces, IBM Plex Sans for words and IBM Plex Mono for every figure, loaded from the jar once at start-up. |
-| 646 | 1 | `private Fonts()` _(in Palette.Fonts)_ |  |
-| 667 | 30 | `static synchronized void load()` _(in Palette.Fonts)_ | Loads the eight files and records the family JavaFX reports for each. |
-| 699 | 17 | `private static String family(String file, StringBuilder said)` _(in Palette.Fonts)_ | One file: the family JavaFX reports for it, or null - and why, in the log line. |
-| 718 | 1 | `static boolean loaded()` _(in Palette.Fonts)_ | Whether Plex Sans loaded; the words are the platform's face if not. |
-| 721 | 1 | `static String sans()` _(in Palette.Fonts)_ | The family for words, quoted for CSS: "'IBM Plex Sans'", or the platform's. |
-| 724 | 1 | `static String mono()` _(in Palette.Fonts)_ | The family for figures, quoted for CSS: "'IBM Plex Mono'", or Courier New. |
-| 727 | 5 | `static String sansSemiBold()` _(in Palette.Fonts)_ | CSS for words at the semibold weight: the SmBld family at the normal weight, or bold of the words' face. |
-| 734 | 4 | `static String sansMedium()` _(in Palette.Fonts)_ | CSS for words at the medium weight, or the regular face. |
-| 740 | 5 | `static String monoSemiBold()` _(in Palette.Fonts)_ | CSS for figures at the semibold weight: the SmBld family at the normal weight, or bold of the figures' face. |
-| 747 | 4 | `static String monoMedium()` _(in Palette.Fonts)_ | CSS for figures at the medium weight, or the regular face. |
-| 752 | 1 | `private static String quoted(String family)` _(in Palette.Fonts)_ |  |
-| 757 | 3 | `static javafx.scene.text.Font sansFont(double size)` _(in Palette.Fonts)_ | Words at this size, for a canvas: Plex Sans or the platform's. |
-| 762 | 4 | `static javafx.scene.text.Font sansStrongFont(double size)` _(in Palette.Fonts)_ | Words at the semibold weight, for a canvas: the SmBld family, or bold of the words' face. |
-| 768 | 3 | `static javafx.scene.text.Font monoFont(double size)` _(in Palette.Fonts)_ | Figures at this size, for a canvas: Plex Mono or Courier New. |
-| 773 | 3 | `static javafx.scene.text.Font sansMediumFont(double size)` _(in Palette.Fonts)_ | Words at the medium weight, for a drawing (0.7.95, the refinery's pictogram): the Medium family, or the words' face. |
-| 778 | 4 | `static javafx.scene.text.Font monoStrongFont(double size)` _(in Palette.Fonts)_ | Figures at the semibold weight, for a drawing (0.7.95): the SmBld family, or bold of the figures' face. |
+| 561 | 3 | `public static String fill(String colour)` | "-fx-text-fill: X;" |
+| 570 | 4 | `public static String figure(int size, String colour)` | A figure: monospaced, at a size, in a colour - semibold since 0.7.21, as the mockups set their figures (Courier's was bold, and Plex Mono's bold is heavier than the figure needs). |
+| 576 | 4 | `public static String figureRegular(int size, String colour)` | A figure at the regular weight: a table's cells, where a column of semibold is a wall. |
+| 582 | 3 | `public static String strong(int size, String colour)` | Words at the semibold weight: a title, a tile's label (0.7.21). |
+| 587 | 3 | `public static String words(int size, String colour)` | A word: the words' face, at a size, in a colour - Plex Sans from the stylesheet's root since 0.7.21, the platform's if it did not load. |
+| 592 | 3 | `public static String block(String ground)` | A block of content raised off its ground. |
+| 597 | 4 | `public static String block(String ground, String edge)` | A block with an edge, for when it has to be told from its neighbour. |
+
+### THE FACES (0.7.21) (lines 602-790)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 651 | 139 | **type** `public static final class Fonts` | The game's two typefaces, IBM Plex Sans for words and IBM Plex Mono for every figure, loaded from the jar once at start-up. |
+| 653 | 1 | `private Fonts()` _(in Palette.Fonts)_ |  |
+| 674 | 30 | `static synchronized void load()` _(in Palette.Fonts)_ | Loads the eight files and records the family JavaFX reports for each. |
+| 706 | 17 | `private static String family(String file, StringBuilder said)` _(in Palette.Fonts)_ | One file: the family JavaFX reports for it, or null - and why, in the log line. |
+| 725 | 1 | `static boolean loaded()` _(in Palette.Fonts)_ | Whether Plex Sans loaded; the words are the platform's face if not. |
+| 728 | 1 | `static String sans()` _(in Palette.Fonts)_ | The family for words, quoted for CSS: "'IBM Plex Sans'", or the platform's. |
+| 731 | 1 | `static String mono()` _(in Palette.Fonts)_ | The family for figures, quoted for CSS: "'IBM Plex Mono'", or Courier New. |
+| 734 | 5 | `static String sansSemiBold()` _(in Palette.Fonts)_ | CSS for words at the semibold weight: the SmBld family at the normal weight, or bold of the words' face. |
+| 741 | 4 | `static String sansMedium()` _(in Palette.Fonts)_ | CSS for words at the medium weight, or the regular face. |
+| 747 | 5 | `static String monoSemiBold()` _(in Palette.Fonts)_ | CSS for figures at the semibold weight: the SmBld family at the normal weight, or bold of the figures' face. |
+| 754 | 4 | `static String monoMedium()` _(in Palette.Fonts)_ | CSS for figures at the medium weight, or the regular face. |
+| 759 | 1 | `private static String quoted(String family)` _(in Palette.Fonts)_ |  |
+| 764 | 3 | `static javafx.scene.text.Font sansFont(double size)` _(in Palette.Fonts)_ | Words at this size, for a canvas: Plex Sans or the platform's. |
+| 769 | 4 | `static javafx.scene.text.Font sansStrongFont(double size)` _(in Palette.Fonts)_ | Words at the semibold weight, for a canvas: the SmBld family, or bold of the words' face. |
+| 775 | 3 | `static javafx.scene.text.Font monoFont(double size)` _(in Palette.Fonts)_ | Figures at this size, for a canvas: Plex Mono or Courier New. |
+| 780 | 3 | `static javafx.scene.text.Font sansMediumFont(double size)` _(in Palette.Fonts)_ | Words at the medium weight, for a drawing (0.7.95, the refinery's pictogram): the Medium family, or the words' face. |
+| 785 | 4 | `static javafx.scene.text.Font monoStrongFont(double size)` _(in Palette.Fonts)_ | Figures at the semibold weight, for a drawing (0.7.95): the SmBld family, or bold of the figures' face. |
 

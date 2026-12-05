@@ -1883,15 +1883,18 @@ public class KeptCheck {
         pageReshapedCaused(g, bench, page, 23, choices);
     }
 
-    /** The folds each sub-page of Services has, by "system/page" (a page not named has none; the books pages are drawn whole since UX9). */
+    /**
+     * The folds each page of Services has, by "system/page" (a page not named has none; the books sheets are drawn whole), as UX20 left them:
+     * Health's pages each the statement and the fee fold, the schools' ladder as a table and After school's courses, Power's and Water's statements
+     * and the dispatch, Safety's reasons, police and prisons on its one page. Some stand in Wide only: the panel draws the line that stands for them.
+     */
     static final String[][] SERVICES_FOLDS = {
-            {"Health/Overview", "health:sick"}, {"Health/General care", "health:general"},
-            {"Health/Childcare", "health:CHILDCARE"}, {"Health/Senior care", "health:SENIOR"},
-            {"Health/Death care", "health:death"},
-            {"Education/Basic ladder", "education:ladder"}, {"Education/College", "education:COLLEGE"},
-            {"Education/University", "education:UNIVERSITY"}, {"Education/Professions", "education:professions"},
-            {"Utilities/Overview", "utilities:power", "utilities:water"},
-            {"Safety/Overview", "safety:causes"}, {"Safety/Police", "safety:police"}, {"Safety/Prisons", "safety:prisons"}};
+            {"Health/Overview", "health:sick"}, {"Health/General care", "health:general", "health:fee:general"},
+            {"Health/Childcare", "health:CHILDCARE", "health:fee:CHILDCARE"}, {"Health/Senior care", "health:SENIOR", "health:fee:SENIOR"},
+            {"Health/Death care", "health:death", "health:fee:death"},
+            {"Education/Schools", "education:ladder"}, {"Education/After school", "education:courses"},
+            {"Utilities/Power", "utilities:power", "utilities:dispatch"}, {"Utilities/Water", "utilities:water"},
+            {"Safety/Overview", "safety:causes", "safety:police", "safety:prisons"}};
 
     /** Sections 25 to 28: Services kept, every system's every sub-page and every fold on it. */
     static void services(Game g, KeptBench bench) throws Exception {
@@ -1995,6 +1998,747 @@ public class KeptCheck {
         } finally {
             fx(() -> { bench.narrow(false); return null; });
         }
+    }
+
+    /* ============ UX20 (H-A2): People's and Household money's new pages, kept across a month ============ */
+
+    /** Months each UX20 sequence below is held through: enough for a figure to move and for a page to be handed back more than once. */
+    static final int UX20_MONTHS = 4;
+
+    /**
+     * UX20's guard (docs/queue/UX20.md, "The guard"): what the redone People and Household money pages hand back across a month, in the panel and
+     * Wide, each as an object that is the same before and after (a kept node is one object): People's head card, its alarm rows and its six
+     * groups; Household money's matrix cells and their figures, the Left over | Months of cover switch where it was put; and an open household's
+     * or tier's books - the card, the flow's SankeyPane and its camera, the switch of the two halves, and the statement half's lines. And
+     * (H-K1) Services' four systems: the tabs' worst figures, every page of Health, Education, Utilities and Safety with its folds as they were put,
+     * After school's switch of the adult stage, and each system's books sheet in Wide: ux20Services, run last (ux20ServicesKept).
+     */
+    static void ux20Kept(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n=== UX20 (H-A2): People's head, alarms and groups and Household money's matrix, switches and open books, kept across a month ===");
+        fx(() -> {
+            bench.clock(false, null);
+            bench.speed(0);
+            return null;
+        });
+        for (boolean panel : new boolean[]{true, false}) {
+            String form = panel ? "in the panel" : "wide";
+            fx(() -> {
+                bench.narrow(panel);
+                return null;
+            });
+            try {
+                ux20People(g, bench, form);
+                ux20Matrix(g, bench, form);
+                ux20Books(g, bench, form);
+            } finally {
+                fx(() -> {
+                    bench.narrow(false);
+                    return null;
+                });
+            }
+        }
+    }
+
+    /** UX20's guard for Services' four systems in the panel and in Wide (ux20Services), run after every other section: it plays about two hundred months. */
+    static void ux20ServicesKept(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n=== UX20 (H-K1): Services' tabs, every page of its four systems and their books sheets, kept across a month ===");
+        fx(() -> {
+            bench.clock(false, null);
+            bench.speed(0);
+            return null;
+        });
+        for (boolean panel : new boolean[]{true, false}) {
+            fx(() -> {
+                bench.narrow(panel);
+                return null;
+            });
+            try {
+                ux20Services(g, bench, panel ? "in the panel" : "wide", panel);
+            } finally {
+                fx(() -> {
+                    bench.narrow(false);
+                    return null;
+                });
+            }
+        }
+    }
+
+    /**
+     * UX20's guard for Government's three pages and Sectors' The economy in the panel and in Wide (ux20Government, H-K2, docs/queue/UX20.md "The guard"), run
+     * beside H-K1's ux20ServicesKept and before it: each page held across months with its folds and lines shut and then open, the month's flow of the Overview as the
+     * same SankeyPane at the camera it was put, and The economy's rolling year as the same chart in Wide.
+     */
+    static void ux20GovernmentKept(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n=== UX20 (H-K2): Government's three pages and Sectors' The economy, kept across a month ===");
+        fx(() -> {
+            bench.clock(false, null);
+            bench.speed(0);
+            return null;
+        });
+        for (boolean panel : new boolean[]{true, false}) {
+            fx(() -> {
+                bench.narrow(panel);
+                return null;
+            });
+            try {
+                ux20Government(g, bench, panel ? "in the panel" : "wide", panel);
+            } finally {
+                fx(() -> {
+                    bench.narrow(false);
+                    return null;
+                });
+            }
+        }
+    }
+
+    /** Government's three pages and Sectors' The economy in one form: each held across a month (ux20Held), the Overview's flow (ux20Flow), the rolling year (ux20Chart). */
+    static void ux20Government(Game g, KeptBench bench, String form, boolean panel) throws Exception {
+        System.out.println("\n--- UX20: Government and The economy " + form + ": every page, the month's flow and the rolling year across a month ---");
+        int[] scrolls = {0};
+        check("Government has its three pages, Overview, Revenue and Spending (" + KeptBench.governmentPages() + ")",
+                KeptBench.governmentPages().equals(List.of("Overview", "Revenue", "Spending")));
+        for (String p : KeptBench.governmentPages()) {
+            KeptBench.Page page = fx(() -> bench.government("Government " + form + ", " + p, p));
+            ux20Held(g, bench, page, "Government " + form + ", " + p, (b, open) -> {
+                for (String f : KeptBench.governmentAllFolds()) b.governmentFold(f, open);
+                for (String line : KeptBench.governmentLines(p)) b.governmentLine(p, line, open);
+            }, scrolls);
+            if (p.equals(KeptBench.governmentPages().get(0))) ux20Flow(g, bench, page, "Government " + form + ", " + p);
+        }
+        KeptBench.Page economy = fx(() -> bench.economy("Sectors' The economy " + form));
+        ux20Held(g, bench, economy, "Sectors, The economy " + form, null, scrolls);
+        ux20Chart(g, bench, economy, "Sectors, The economy " + form, panel);
+        check("Government and The economy " + form + ": some page was long enough to scroll, and its scroll was held (" + scrolls[0] + " pages)", scrolls[0] > 0);
+        fx(() -> {
+            bench.home(economy);
+            return null;
+        });
+    }
+
+    /**
+     * One page held across a month, as ux20ServicesPage holds a page of Services (the page read by KeptBench.shownParts() and shownScroller()): its folds and
+     * lines shut and, where `folds` puts them (true for open, false for shut), open; its parts the same nodes, its scroller and place, its fold toggles
+     * the same nodes and as they were put, and the page equal to one built new.
+     */
+    static void ux20Held(Game g, KeptBench bench, KeptBench.Page page, String name, java.util.function.BiConsumer<KeptBench, Boolean> folds, int[] scrolls) throws Exception {
+        for (boolean opened : folds == null ? new boolean[]{false} : new boolean[]{false, true}) {
+            String label = name + (opened ? ", every fold and line open" : "");
+            boolean[] scrollable = fx(() -> {
+                bench.home(page);
+                if (folds != null) folds.accept(bench, opened);
+                bench.drawKept(page);
+                bench.passes();
+                javafx.scene.control.ScrollPane sc = bench.shownScroller();
+                boolean long_ = sc != null && sc.getContent() != null && sc.getContent().getBoundsInLocal().getHeight() > sc.getViewportBounds().getHeight() + 20;
+                if (sc != null) {
+                    sc.setVvalue(long_ ? .5 : 0);
+                    bench.passes();
+                }
+                return new boolean[]{long_};
+            });
+            Map<String, javafx.scene.Node> first = fx(bench::shownParts);
+            int toggles0 = fx(() -> bench.foldToggles().size());
+            int had = 0, same = 0, held = 0, togglesSame = 0, openKept = 0;
+            List<String> remade = new ArrayList<>(), differ = new ArrayList<>(), moves = new ArrayList<>();
+            for (int m = 1; m <= UX20_MONTHS; m++) {
+                Object[] r = fx(() -> {
+                    javafx.scene.control.ScrollPane before = bench.shownScroller();
+                    javafx.scene.Node content = before == null ? null : before.getContent();
+                    double v = offset(before);
+                    Map<String, javafx.scene.Node> was = bench.shownParts();
+                    List<javafx.scene.control.Labeled> toggleWas = bench.foldToggles();
+                    month(g);
+                    bench.drawKept(page);
+                    bench.passes();
+                    javafx.scene.control.ScrollPane now = bench.shownScroller();
+                    int h = 0, s = 0;
+                    List<String> made = new ArrayList<>();
+                    for (Map.Entry<String, javafx.scene.Node> e : bench.shownParts().entrySet()) {
+                        javafx.scene.Node w = was.get(e.getKey());
+                        if (w == null) continue;
+                        h++;
+                        if (w == e.getValue()) s++;
+                        else made.add(e.getKey());
+                    }
+                    List<javafx.scene.control.Labeled> toggles = bench.foldToggles();
+                    boolean same_ = toggles.size() == toggleWas.size();
+                    for (int i = 0; same_ && i < toggles.size(); i++) same_ = toggles.get(i) == toggleWas.get(i);
+                    long open = toggles.stream().filter(KeptBench::foldOpen).count();
+                    String lost = before == null || now == null ? "no scroller" : now != before ? "the scroller was replaced" : now.getContent() != content ? "its content was replaced"
+                            : Math.abs(offset(now) - v) >= 1.5 && !(v > farthest(now) && Math.abs(offset(now) - farthest(now)) < 1.5)
+                            ? String.format("the place moved from %.1f px to %.1f px", v, offset(now)) : null;
+                    return new Object[]{h, s, made, lost == null, same_, open == (opened ? toggles.size() : 0), againstNewHeld(bench, page, false), lost};
+                });
+                had += (int) r[0];
+                same += (int) r[1];
+                @SuppressWarnings("unchecked") List<String> made = (List<String>) r[2];
+                if (remade.size() < 6) remade.addAll(made);
+                if ((boolean) r[3]) held++;
+                else if (moves.size() < 3) moves.add("month " + g.getMonth() + ": " + r[7]);
+                if ((boolean) r[4]) togglesSame++;
+                if ((boolean) r[5]) openKept++;
+                if (r[6] != null) differ.add("month " + g.getMonth() + ": " + r[6]);
+            }
+            System.out.printf("  %s over %d months: %d of %d parts the same node, scroll held %d, toggles (%d) the same %d, folds as put %d%n",
+                    label, UX20_MONTHS, same, had, held, toggles0, togglesSame, openKept);
+            List<String> names = new ArrayList<>(first.keySet());
+            check(label + ": the page has its parts (" + first.size() + ", the first " + names.subList(0, Math.min(5, names.size())) + ")", first.size() >= 2);
+            check(label + ": ...each part on the page both months is the same node after every month (" + same + " of " + had + (remade.isEmpty() ? "" : "; made new " + remade) + ")",
+                    had > 0 && same == had && had * 2 >= UX20_MONTHS * first.size());
+            check(label + ": ...its scroller and content are the same and the scroll is where it was put after every month (" + held + " of " + UX20_MONTHS
+                    + (scrollable[0] ? ", scrolled to the middle" : ", the page fits the window") + (moves.isEmpty() ? "" : "; " + moves) + ")", held == UX20_MONTHS);
+            if (scrollable[0] && held == UX20_MONTHS) scrolls[0]++;
+            if (folds != null || toggles0 > 0) {
+                check(label + ": ...its " + toggles0 + " fold toggles are the same nodes after every month (" + togglesSame + " of " + UX20_MONTHS + ") and stay "
+                        + (opened ? "open" : "shut") + " (" + openKept + " of " + UX20_MONTHS + ")", togglesSame == UX20_MONTHS && openKept == UX20_MONTHS);
+            }
+            check(label + ": ...and the page equals a page built new at each month (" + differ.size() + " differ" + (differ.isEmpty() ? "" : ": " + differ.get(0)) + ")", differ.isEmpty());
+        }
+    }
+
+    /**
+     * The Overview's month as a flow (GovernmentScreen.flowCard), in either form: its card and SankeyPane the same nodes after every month, the zoom and pan put by
+     * hand held by a redraw and by every month, and the page equal to one built new.
+     */
+    static void ux20Flow(Game g, KeptBench bench, KeptBench.Page page, String name) throws Exception {
+        Object[] flow = fx(() -> {
+            bench.governmentFlowFit();
+            bench.home(page);
+            bench.drawKept(page);
+            bench.passes();
+            bench.settle();
+            List<Pane> panes = bench.sankeyPanes();
+            if (panes.isEmpty()) return new Object[]{false};
+            ham.citybuildersim.ui.SankeyPane pane = (ham.citybuildersim.ui.SankeyPane) panes.get(0);
+            pane.zoomAt(pane.viewWidth() * .3, pane.viewHeight() * .5, 2.5);
+            pane.camera().set(pane.camera().zoom(), pane.camera().x() + 37, pane.camera().y() + 21);
+            double zoomSet = pane.camera().zoom();
+            bench.drawKept(page);
+            bench.passes();
+            // (a draw clamps the pan to the layout, so the camera is read as put after the first redraw; the zoom is held by that redraw as it is)
+            boolean redrawHeld = pane.camera().zoom() == zoomSet && zoomSet > 1;
+            String put = pane.camera().toString();
+            int paneSame = 0, panesOne = 0, zoomStays = 0, cameraStays = 0;
+            String d = null;
+            for (int m = 1; m <= UX20_MONTHS; m++) {
+                month(g);
+                bench.drawKept(page);
+                bench.passes();
+                List<Pane> now = bench.sankeyPanes();
+                if (now.size() == 1) panesOne++;
+                if (!now.isEmpty() && now.get(0) == pane) paneSame++;
+                if (pane.camera().zoom() == zoomSet) zoomStays++;
+                if (pane.camera().toString().equals(put)) cameraStays++;
+                String x = againstNewHeld(bench, page, false);
+                if (x != null && d == null) d = "month " + g.getMonth() + ": " + x;
+            }
+            return new Object[]{true, redrawHeld, put, paneSame, panesOne, zoomStays, cameraStays, d, zoomSet};
+        });
+        fx(() -> {
+            bench.governmentFlowFit();
+            return null;
+        });
+        check(name + ": the month's flow is a SankeyPane on the page", (boolean) flow[0]);
+        if (!(boolean) flow[0]) return;
+        System.out.printf("  %s: camera put at %s (zoom %.2f)%n", name, flow[2], (double) flow[8]);
+        check(name + ": ...the flow's SankeyPane is the same pane after every month, the only one on the page (" + flow[3] + " and " + flow[4] + " of " + UX20_MONTHS + ")",
+                (int) flow[3] == UX20_MONTHS && (int) flow[4] == UX20_MONTHS);
+        check(name + ": ...the zoom put by hand is held by a redraw and by every month, the camera not reset (" + flow[1] + "; zoom " + flow[5] + ", camera " + flow[6] + " of " + UX20_MONTHS + ")",
+                (boolean) flow[1] && (int) flow[5] == UX20_MONTHS && (int) flow[6] == UX20_MONTHS);
+        check(name + ": ...and the page with the flow zoomed equals a page built new at each month", flow[7] == null, String.valueOf(flow[7]));
+    }
+
+    /** The rolling year of The economy: wide, the one TimeChart the page holds is the same chart after every month; in the panel the page holds none (a line and a door in its place). */
+    static void ux20Chart(Game g, KeptBench bench, KeptBench.Page page, String name, boolean panel) throws Exception {
+        arrive(bench, page);
+        List<javafx.scene.Node> first = fx(bench::shownCharts);
+        if (panel) {
+            check(name + ": the panel draws no chart, the rolling year is a line with its doors (" + first.size() + " charts)", first.isEmpty());
+            return;
+        }
+        check(name + ": the page holds one chart, the rolling year (" + first.size() + ")", first.size() == 1);
+        if (first.size() != 1) return;
+        int same = 0, parentSame = 0, wide = 0;
+        for (int m = 1; m <= UX20_MONTHS; m++) {
+            boolean[] r = fx(() -> {
+                javafx.scene.Parent parent = first.get(0).getParent();
+                month(g);
+                bench.drawKept(page);
+                bench.passes();
+                List<javafx.scene.Node> now = bench.shownCharts();
+                return new boolean[]{now.size() == 1 && now.get(0) == first.get(0), first.get(0).getParent() == parent && parent != null,
+                        first.get(0).getBoundsInLocal().getWidth() > 400};
+            });
+            if (r[0]) same++;
+            if (r[1]) parentSame++;
+            if (r[2]) wide++;
+        }
+        check(name + ": ...the chart is the same TimeChart after every month (" + same + " of " + UX20_MONTHS + "), in the same card (" + parentSame + "), as wide as it was drawn (" + wide + ")",
+                same == UX20_MONTHS && parentSame == UX20_MONTHS && wide == UX20_MONTHS);
+    }
+
+    /**
+     * UX20's guard for Services' four systems (H-K1, docs/queue/UX20.md "The guard"), in the panel and in Wide: the strip's four tabs, every page
+     * of Health (five), Education (three), Utilities (three) and Safety (one) with its folds shut and then open, After school's switch of the
+     * adult stage, and in Wide each system's books sheet ("The books, wide"), each held across a month: the same nodes, the figures the new month's,
+     * the scroll where it was put, the folds as they were left, and the page equal to one built new.
+     */
+    static void ux20Services(Game g, KeptBench bench, String form, boolean panel) throws Exception {
+        System.out.println("\n--- UX20: Services " + form + ": the system tabs, every page of the four systems and their books sheets across a month ---");
+        KeptBench.Page services = fx(bench::services);
+        try {
+            ux20Tabs(g, bench, services, form);
+            int[] scrolls = {0};
+            List<String> areas = new ArrayList<>();
+            for (String[] pageOf : KeptBench.servicesPages()) {
+                ux20ServicesPage(g, bench, services, form, pageOf[0], pageOf[1], scrolls);
+                if (!areas.contains(pageOf[0])) areas.add(pageOf[0]);
+            }
+            // A books sheet opens wide, by "The books, wide": the panel's door widens the frame, so the sheets are Wide's.
+            if (!panel) for (String area : areas) ux20ServicesPage(g, bench, services, form, area, KeptBench.servicesBooks(), scrolls);
+            ux20AfterSchool(g, bench, services, form);
+            check("Services " + form + ": some page was long enough to scroll, and its scroll was held across the months (" + scrolls[0] + " pages)", scrolls[0] > 0);
+        } finally {
+            fx(() -> {
+                bench.home(services);
+                bench.afterSchoolStage(AdultStage.YOUNG);
+                return null;
+            });
+        }
+    }
+
+    /** The four system tabs: each one's chip, name, worst figure and dot the same node after a month, the figure the new month's words and the dot its verdict. */
+    static void ux20Tabs(Game g, KeptBench bench, KeptBench.Page services, String form) throws Exception {
+        arrive(bench, services);
+        List<KeptBench.Tab> first = fx(bench::servicesTabs);
+        check("Services " + form + ": the tabs strip has its four systems, each with its name, its worst figure and its dot (" + first.stream().map(t -> t.area() + " \"" + t.figure().getText() + "\"").toList() + ")",
+                first.size() == 4 && first.stream().allMatch(t -> !t.figure().getText().isBlank() && t.dotShowsLevel()));
+        int had = 0, chips = 0, names = 0, figures = 0, dots = 0, words = 0, levels = 0, moved = 0;
+        List<String> said = new ArrayList<>(), differ = new ArrayList<>();
+        for (int m = 1; m <= UX20_MONTHS; m++) {
+            Object[] r = fx(() -> {
+                List<KeptBench.Tab> was = bench.servicesTabs();
+                // A kept label is one object before and after, so what it said before the month is read now.
+                Map<String, String> said_ = new java.util.HashMap<>();
+                for (KeptBench.Tab t : was) said_.put(t.area(), t.figure().getText());
+                month(g);
+                bench.drawKept(services);
+                bench.passes();
+                int[] c = new int[8];
+                List<String> wrong = new ArrayList<>();
+                for (KeptBench.Tab t : bench.servicesTabs()) {
+                    KeptBench.Tab w = was.stream().filter(x -> x.area().equals(t.area())).findFirst().orElse(null);
+                    if (w == null) continue;
+                    c[0]++;
+                    if (w.chip() == t.chip()) c[1]++;
+                    if (w.name() == t.name()) c[2]++;
+                    if (w.figure() == t.figure()) c[3]++;
+                    if (w.dot() == t.dot()) c[4]++;
+                    if (t.figure().getText().equals(t.words())) c[5]++;
+                    else wrong.add(t.area() + " \"" + t.figure().getText() + "\" for \"" + t.words() + "\"");
+                    if (t.dotShowsLevel()) c[6]++;
+                    if (!said_.get(t.area()).equals(t.figure().getText())) c[7]++;
+                }
+                return new Object[]{c, wrong, againstNewHeld(bench, services, false)};
+            });
+            int[] c = (int[]) r[0];
+            had += c[0];
+            chips += c[1];
+            names += c[2];
+            figures += c[3];
+            dots += c[4];
+            words += c[5];
+            levels += c[6];
+            moved += c[7];
+            @SuppressWarnings("unchecked") List<String> wrong = (List<String>) r[1];
+            said.addAll(wrong);
+            if (r[2] != null) differ.add("month " + g.getMonth() + ": " + r[2]);
+        }
+        System.out.printf("  Services %s over %d months: %d of %d tab draws kept the chip, %d the name, %d the figure, %d the dot; %d figures the model's words, %d moved%n",
+                form, UX20_MONTHS, chips, had, names, figures, dots, words, moved);
+        check("Services " + form + ": each tab's chip, name, worst figure and dot are the same nodes after every month (chips " + chips + ", names " + names
+                + ", figures " + figures + ", dots " + dots + " of " + had + ")", had == UX20_MONTHS * 4 && chips == had && names == had && figures == had && dots == had);
+        check("Services " + form + ": ...each figure says the new month's worst (" + words + " of " + had + " the model's words" + (said.isEmpty() ? "" : "; " + said) + "), its dot that row's verdict ("
+                + levels + " of " + had + "), and some figure moved over the months (" + moved + ")", words == had && levels == had && moved > 0);
+        check("Services " + form + ": ...and the tabs' page equals a page built new at each month (" + differ.size() + " differ)", differ.isEmpty());
+    }
+
+    /**
+     * One page of a system, held across a month with its folds shut and (where it has folds) open: its parts the same nodes, its scroller and place,
+     * its fold toggles, and the page equal to one built new.
+     */
+    static void ux20ServicesPage(Game g, KeptBench bench, KeptBench.Page services, String form, String area, String page, int[] scrolls) throws Exception {
+        List<String> folds = new ArrayList<>();
+        for (String[] row : SERVICES_FOLDS) if (row[0].equals(area + "/" + page)) folds.addAll(List.of(row).subList(1, row.length));
+        for (boolean opened : folds.isEmpty() ? new boolean[]{false} : new boolean[]{false, true}) {
+            String label = "Services " + form + ", " + area + ", " + page + (opened ? ", its folds open" : "");
+            boolean[] scrollable = fx(() -> {
+                bench.home(services);
+                bench.servicesOpen(area, page);
+                for (String f : folds) bench.servicesFold(f, opened);
+                bench.drawKept(services);
+                bench.passes();
+                javafx.scene.control.ScrollPane sc = bench.servicesScroller();
+                boolean long_ = sc != null && sc.getContent() != null && sc.getContent().getBoundsInLocal().getHeight() > sc.getViewportBounds().getHeight() + 20;
+                if (sc != null) {
+                    sc.setVvalue(long_ ? .5 : 0);
+                    bench.passes();
+                }
+                return new boolean[]{long_};
+            });
+            Map<String, javafx.scene.Node> first = fx(bench::servicesParts);
+            int toggles0 = fx(() -> bench.foldToggles().size());
+            int had = 0, same = 0, held = 0, togglesSame = 0, openKept = 0;
+            List<String> remade = new ArrayList<>(), differ = new ArrayList<>(), moves = new ArrayList<>();
+            for (int m = 1; m <= UX20_MONTHS; m++) {
+                Object[] r = fx(() -> {
+                    javafx.scene.control.ScrollPane before = bench.servicesScroller();
+                    javafx.scene.Node content = before == null ? null : before.getContent();
+                    double v = offset(before);
+                    Map<String, javafx.scene.Node> was = bench.servicesParts();
+                    List<javafx.scene.control.Labeled> toggleWas = bench.foldToggles();
+                    month(g);
+                    bench.drawKept(services);
+                    bench.passes();
+                    javafx.scene.control.ScrollPane now = bench.servicesScroller();
+                    int h = 0, s = 0;
+                    List<String> made = new ArrayList<>();
+                    for (Map.Entry<String, javafx.scene.Node> e : bench.servicesParts().entrySet()) {
+                        javafx.scene.Node w = was.get(e.getKey());
+                        if (w == null) continue;
+                        h++;
+                        if (w == e.getValue()) s++;
+                        else made.add(e.getKey());
+                    }
+                    List<javafx.scene.control.Labeled> toggles = bench.foldToggles();
+                    boolean same_ = toggles.size() == toggleWas.size();
+                    for (int i = 0; same_ && i < toggles.size(); i++) same_ = toggles.get(i) == toggleWas.get(i);
+                    long open = toggles.stream().filter(KeptBench::foldOpen).count();
+                    String lost = before == null || now == null ? "no scroller" : now != before ? "the scroller was replaced" : now.getContent() != content ? "its content was replaced"
+                            : Math.abs(offset(now) - v) >= 1.5 && !(v > farthest(now) && Math.abs(offset(now) - farthest(now)) < 1.5)
+                            ? String.format("the place moved from %.1f px to %.1f px", v, offset(now)) : null;
+                    return new Object[]{h, s, made, lost == null, same_, open == (opened ? toggles.size() : 0), againstNewHeld(bench, services, false), lost};
+                });
+                had += (int) r[0];
+                same += (int) r[1];
+                @SuppressWarnings("unchecked") List<String> made = (List<String>) r[2];
+                if (remade.size() < 6) remade.addAll(made);
+                if ((boolean) r[3]) held++;
+                else if (moves.size() < 3) moves.add("month " + g.getMonth() + ": " + r[7]);
+                if ((boolean) r[4]) togglesSame++;
+                if ((boolean) r[5]) openKept++;
+                if (r[6] != null) differ.add("month " + g.getMonth() + ": " + r[6]);
+            }
+            System.out.printf("  %s over %d months: %d of %d parts the same node, scroll held %d, toggles (%d) the same %d, folds as put %d%n",
+                    label, UX20_MONTHS, same, had, held, toggles0, togglesSame, openKept);
+            List<String> names = new ArrayList<>(first.keySet());
+            check(label + ": the page has its parts (" + first.size() + ", the first " + names.subList(0, Math.min(5, names.size())) + ")", first.size() >= 2);
+            check(label + ": ...each part on the page both months is the same node after every month (" + same + " of " + had + (remade.isEmpty() ? "" : "; made new " + remade) + ")",
+                    had > 0 && same == had && had * 2 >= UX20_MONTHS * first.size());
+            check(label + ": ...its scroller and content are the same and the scroll is where it was put after every month (" + held + " of " + UX20_MONTHS
+                    + (scrollable[0] ? ", scrolled to the middle" : ", the page fits the window") + (moves.isEmpty() ? "" : "; " + moves) + ")", held == UX20_MONTHS);
+            if (scrollable[0] && held == UX20_MONTHS) scrolls[0]++;
+            if (!folds.isEmpty() || toggles0 > 0) {
+                check(label + ": ...its " + toggles0 + " fold toggles are the same nodes after every month (" + togglesSame + " of " + UX20_MONTHS + ") and stay "
+                        + (opened ? "open" : "shut") + " (" + openKept + " of " + UX20_MONTHS + ")" + (folds.isEmpty() ? "" : "; Wide has them, the panel may draw a line for them"),
+                        togglesSame == UX20_MONTHS && openKept == UX20_MONTHS && (folds.isEmpty() || toggles0 > 0 || form.contains("panel")));
+            }
+            check(label + ": ...and the page equals a page built new at each month (" + differ.size() + " differ" + (differ.isEmpty() ? "" : ": " + differ.get(0)) + ")", differ.isEmpty());
+        }
+    }
+
+    /** How far a scroller is scrolled, in pixels: its place by the room it has to move in (a place kept when the page grows is the same pixels, not the same share). */
+    static double offset(javafx.scene.control.ScrollPane sc) {
+        return sc == null ? Double.NaN : sc.getVvalue() * farthest(sc);
+    }
+
+    /** The farthest a scroller can be scrolled, in pixels. */
+    static double farthest(javafx.scene.control.ScrollPane sc) {
+        return sc == null || sc.getContent() == null ? 0 : Math.max(0, sc.getContent().getBoundsInLocal().getHeight() - sc.getViewportBounds().getHeight());
+    }
+
+    /** After school's switch of the adult's working life: each stage put, lit, held across a month with its two chips the same buttons, the page equal to one built new. */
+    static void ux20AfterSchool(Game g, KeptBench bench, KeptBench.Page services, String form) throws Exception {
+        for (AdultStage stage : AdultStage.values()) {
+            String label = "Services " + form + ", Education, After school on " + stage.getLabel();
+            fx(() -> {
+                bench.home(services);
+                bench.servicesOpen("Education", "After school");
+                bench.afterSchoolStage(stage);
+                bench.drawKept(services);
+                bench.passes();
+                return null;
+            });
+            List<javafx.scene.control.Button> chips = fx(bench::afterSchoolSwitch);
+            check(label + ": the switch has its two chips and lights " + stage.getLabel() + " (lit: " + KeptBench.lit(chips) + ")",
+                    chips.size() == 2 && !chips.contains(null) && stage.getLabel().equals(KeptBench.lit(chips)));
+            int lit = 0, buttons = 0, field = 0;
+            List<String> differ = new ArrayList<>();
+            for (int m = 1; m <= UX20_MONTHS; m++) {
+                Object[] r = fx(() -> {
+                    List<javafx.scene.control.Button> was = bench.afterSchoolSwitch();
+                    month(g);
+                    bench.drawKept(services);
+                    bench.passes();
+                    List<javafx.scene.control.Button> now = bench.afterSchoolSwitch();
+                    return new Object[]{stage.getLabel().equals(KeptBench.lit(now)), was.size() == 2 && now.size() == 2 && was.get(0) == now.get(0) && was.get(1) == now.get(1),
+                            bench.afterSchoolStage() == stage, againstNewHeld(bench, services, false)};
+                });
+                if ((boolean) r[0]) lit++;
+                if ((boolean) r[1]) buttons++;
+                if ((boolean) r[2]) field++;
+                if (r[3] != null) differ.add("month " + g.getMonth() + ": " + r[3]);
+            }
+            check(label + ": ...it stays on " + stage.getLabel() + " across every month's redraw (lit " + lit + " of " + UX20_MONTHS + ", the screen's stage " + field + "), its two chips the same buttons ("
+                    + buttons + " of " + UX20_MONTHS + ")", lit == UX20_MONTHS && field == UX20_MONTHS && buttons == UX20_MONTHS);
+            check(label + ": ...and the page drawn on that stage equals a page built new at each month (" + differ.size() + " differ" + (differ.isEmpty() ? "" : ": " + differ.get(0)) + ")", differ.isEmpty());
+        }
+    }
+
+    /** People: the head card, each alarm row and the six groups are the same nodes after a month's redraw. */
+    static void ux20People(Game g, KeptBench bench, String form) throws Exception {
+        System.out.println("\n--- UX20: People " + form + ": the head, the alarms and the six groups across a month ---");
+        KeptBench.Page people = fx(() -> bench.people("People " + form));
+        arrive(bench, people);
+        Map<String, javafx.scene.Node> first = fx(bench::peopleParts);
+        long groups = first.keySet().stream().filter(KeptBench.PEOPLE_GROUPS::contains).count();
+        check("People " + form + ": the page has its head card, an alarm row (or the all-well line) and its six groups (" + first.keySet() + ")",
+                first.containsKey("head") && first.keySet().stream().anyMatch(k -> k.startsWith("alarm:")) && groups == KeptBench.PEOPLE_GROUPS.size());
+        int head = 0, groupsHad = 0, groupsSame = 0, alarmsHad = 0, alarmsSame = 0;
+        for (int m = 1; m <= UX20_MONTHS; m++) {
+            int[] r = fx(() -> {
+                Map<String, javafx.scene.Node> before = bench.peopleParts();
+                month(g);
+                bench.drawKept(people);
+                bench.passes();
+                Map<String, javafx.scene.Node> after = bench.peopleParts();
+                int[] out = new int[5];
+                out[0] = before.get("head") != null && before.get("head") == after.get("head") ? 1 : 0;
+                for (Map.Entry<String, javafx.scene.Node> e : after.entrySet()) {
+                    javafx.scene.Node was = before.get(e.getKey());
+                    if (was == null) continue;
+                    boolean group = KeptBench.PEOPLE_GROUPS.contains(e.getKey());
+                    if (group) out[1]++;
+                    else if (e.getKey().startsWith("alarm:")) out[3]++;
+                    else continue;
+                    if (was == e.getValue()) {
+                        if (group) out[2]++;
+                        else out[4]++;
+                    }
+                }
+                return out;
+            });
+            head += r[0];
+            groupsHad += r[1];
+            groupsSame += r[2];
+            alarmsHad += r[3];
+            alarmsSame += r[4];
+        }
+        System.out.printf("  People %s over %d months: the head %d times the same node; %d of %d group draws and %d of %d alarm-row draws the same node%n",
+                form, UX20_MONTHS, head, groupsSame, groupsHad, alarmsSame, alarmsHad);
+        check("People " + form + ": the head card is the same node after every month's redraw (" + head + " of " + UX20_MONTHS + ")", head == UX20_MONTHS);
+        check("People " + form + ": ...each of the six groups is the same node after every month (" + groupsSame + " of " + groupsHad + ")",
+                groupsHad == UX20_MONTHS * KeptBench.PEOPLE_GROUPS.size() && groupsSame == groupsHad);
+        check("People " + form + ": ...each alarm row of a kind on the page both months is the same node (" + alarmsSame + " of " + alarmsHad
+                + "; at least one such)", alarmsHad > 0 && alarmsSame == alarmsHad);
+    }
+
+    /** Household money's matrix: its cells the same nodes after a month with the new month's figures, and its switch where it was put. */
+    static void ux20Matrix(Game g, KeptBench bench, String form) throws Exception {
+        System.out.println("\n--- UX20: Household money " + form + ": the matrix and its switch across a month ---");
+        KeptBench.Page money = fx(() -> bench.householdMoney("Household money " + form));
+        arrive(bench, money);
+        List<KeptBench.GridCell> grid = fx(bench::householdMatrix);
+        long figures = grid.stream().filter(c -> c.row() > 0 && c.column() > 0 && !c.words().isEmpty()).count();
+        check("Household money " + form + ": the matrix is on the page, with cells that say something (" + grid.size() + " children of its grid, "
+                + figures + " figures)", grid.size() > 6 && figures > 0);
+        int had = 0, same = 0, moved = 0;
+        List<String> differ = new ArrayList<>(), remade = new ArrayList<>();
+        for (int m = 1; m <= UX20_MONTHS; m++) {
+            Object[] r = fx(() -> {
+                List<String> made = new ArrayList<>();
+                Map<String, KeptBench.GridCell> was = KeptBench.householdMatrixByName(bench.householdMatrix());
+                month(g);
+                bench.drawKept(money);
+                bench.passes();
+                int h = 0, s = 0, mv = 0;
+                for (Map.Entry<String, KeptBench.GridCell> e : KeptBench.householdMatrixByName(bench.householdMatrix()).entrySet()) {
+                    KeptBench.GridCell c = e.getValue(), w = was.get(e.getKey());
+                    if (w == null) continue;
+                    h++;
+                    if (w.node() == c.node()) s++;
+                    else if (made.size() < 6) made.add(e.getKey() + " \"" + w.words() + "\" -> \"" + c.words() + "\"");
+                    if (!w.words().equals(c.words())) mv++;
+                }
+                return new Object[]{h, s, mv, againstNewHeld(bench, money, false), made};
+            });
+            had += (int) r[0];
+            same += (int) r[1];
+            moved += (int) r[2];
+            if (r[3] != null) differ.add("month " + g.getMonth() + ": " + r[3]);
+            @SuppressWarnings("unchecked") List<String> made = (List<String>) r[4];
+            if (remade.size() < 6) remade.addAll(made);
+        }
+        System.out.printf("  Household money %s over %d months: %d of %d matrix children the same node, %d figures moved%n", form, UX20_MONTHS, same, had, moved);
+        check("Household money " + form + ": every child of the matrix's grid (a row found by its name and its band, not its place) is the same node after each month (" + same + " of " + had + ")", had > 0 && same == had,
+                String.join(" | ", remade));
+        check("...and the figures are the new month's: some moved over the months (" + moved + "), and each month's page equals a page built new ("
+                + differ.size() + " differ)", moved > 0 && differ.isEmpty(), String.join(" | ", differ));
+
+        // The switch, put on Months of cover and put back: it stays where it was put across a month, its chips the same buttons.
+        for (String view : new String[]{KeptBench.coverViewName(), KeptBench.leftViewName()}) {
+            Object[] r = fx(() -> {
+                bench.householdView(view);
+                bench.drawKept(money);
+                bench.passes();
+                List<javafx.scene.control.Button> chips = bench.householdSwitch();
+                boolean placed = view.equals(KeptBench.lit(chips)) && bench.householdCoverView() == view.equals(KeptBench.coverViewName());
+                int stayed = 0, sameChips = 0;
+                String d = null;
+                for (int m = 1; m <= UX20_MONTHS; m++) {
+                    month(g);
+                    bench.drawKept(money);
+                    bench.passes();
+                    List<javafx.scene.control.Button> now = bench.householdSwitch();
+                    if (view.equals(KeptBench.lit(now)) && bench.householdCoverView() == view.equals(KeptBench.coverViewName())) stayed++;
+                    if (now.size() == chips.size() && now.get(0) == chips.get(0) && now.get(1) == chips.get(1)) sameChips++;
+                    String x = againstNewHeld(bench, money, false);
+                    if (x != null && d == null) d = "month " + g.getMonth() + ": " + x;
+                }
+                return new Object[]{placed, stayed, sameChips, d};
+            });
+            check("Household money " + form + ": the switch put on " + view + " lights it, and the screen holds it", (boolean) r[0]);
+            check("...it stays on " + view + " across every month's redraw (" + r[1] + " of " + UX20_MONTHS + "), its two chips the same buttons (" + r[2] + " of "
+                    + UX20_MONTHS + ")", (int) r[1] == UX20_MONTHS && (int) r[2] == UX20_MONTHS);
+            check("...and the matrix drawn in that view equals a page built new at each month", r[3] == null, String.valueOf(r[3]));
+        }
+    }
+
+    /** An open household's books and a tier's: the card, the flow's SankeyPane and its camera, the switch of the halves and the statement's lines, kept across a month. */
+    static void ux20Books(Game g, KeptBench bench, String form) throws Exception {
+        System.out.println("\n--- UX20: Household money " + form + ": an open household's books and a tier's across a month ---");
+        KeptBench.Page money = fx(() -> bench.householdMoney("Household money " + form));
+        arrive(bench, money);
+        List<String> cells = fx(bench::householdCells);
+        String cell = cells.stream().filter(c -> !c.startsWith("OUT:")).findFirst().orElse(null);
+        String tier = fx(() -> bench.householdTiers().stream().filter(k -> {
+            int row = Integer.parseInt(k.substring(k.indexOf(':') + 1));
+            return !HouseholdFlow.ofTier(g.getHouseholds(), row).empty();
+        }).findFirst().orElse(null));
+        check("fixture: Household money " + form + " has a family cell and a tier with a month to open the books of (" + cell + ", " + tier + ")",
+                cell != null && tier != null);
+        if (cell == null || tier == null) return;
+        ux20Book(g, bench, money, form, "the cell " + cell, cell);
+        ux20Book(g, bench, money, form, "the tier " + tier, tier);
+        fx(() -> {
+            bench.home(money);
+            return null;
+        });
+    }
+
+    /** One open books (a cell's or a tier's, by its key) across months: its flow half, then its statement half, then back to the flow. */
+    static void ux20Book(Game g, KeptBench bench, KeptBench.Page money, String form, String what, String key) throws Exception {
+        String name = "Household money " + form + ", " + what + "'s books";
+        // THE FLOW HALF: the card, the pane and the camera put by hand, held across months.
+        Object[] flow = fx(() -> {
+            bench.home(money);
+            bench.householdCell(key);
+            bench.drawKept(money);
+            bench.passes();
+            bench.settle();
+            javafx.scene.layout.VBox card = bench.householdBooks();
+            List<Pane> panes = bench.sankeyPanes();
+            if (card == null || panes.isEmpty()) return new Object[]{card != null, !panes.isEmpty()};
+            ham.citybuildersim.ui.SankeyPane pane = (ham.citybuildersim.ui.SankeyPane) panes.get(0);
+            List<javafx.scene.control.Button> halves = bench.booksSwitch();
+            boolean onFlow = KeptBench.flowHalf().equals(KeptBench.lit(halves)) && !bench.householdStatementHalf();
+            pane.zoomAt(pane.viewWidth() * .3, pane.viewHeight() * .5, 2.5);
+            pane.camera().set(pane.camera().zoom(), pane.camera().x() + 37, pane.camera().y() + 21);
+            double zoomSet = pane.camera().zoom();
+            bench.drawKept(money);
+            bench.passes();
+            // (a draw clamps the pan to the layout, so the camera is read as put after the first redraw; the zoom is held by that redraw as it is)
+            boolean redrawHeld = pane.camera().zoom() == zoomSet && zoomSet > 1;
+            String put = pane.camera().toString();
+            int cardSame = 0, paneSame = 0, switchSame = 0, litStays = 0, cameraStays = 0;
+            String d = null;
+            for (int m = 1; m <= UX20_MONTHS; m++) {
+                month(g);
+                bench.drawKept(money);
+                bench.passes();
+                if (bench.householdBooks() == card) cardSame++;
+                List<Pane> now = bench.sankeyPanes();
+                if (!now.isEmpty() && now.get(0) == pane) paneSame++;
+                List<javafx.scene.control.Button> hs = bench.booksSwitch();
+                if (hs.size() == halves.size() && hs.get(0) == halves.get(0) && hs.get(1) == halves.get(1)) switchSame++;
+                if (KeptBench.flowHalf().equals(KeptBench.lit(hs)) && !bench.householdStatementHalf()) litStays++;
+                if (pane.camera().toString().equals(put)) cameraStays++;
+                String x = againstNewHeld(bench, money, false);
+                if (x != null && d == null) d = "month " + g.getMonth() + ": " + x;
+            }
+            return new Object[]{true, true, onFlow, put, cardSame, paneSame, switchSame, litStays, cameraStays, d, pane.camera().toString(), redrawHeld};
+        });
+        check(name + ": open on the flow half, the card and a SankeyPane are on the page (card " + flow[0] + ", pane " + flow[1] + ")",
+                (boolean) flow[0] && (boolean) flow[1]);
+        if (!(boolean) flow[0] || !(boolean) flow[1]) return;
+        check(name + ": ...the switch lights The flow and the screen holds it", (boolean) flow[2]);
+        System.out.printf("  %s: camera put at %s; after %d months %s%n", name, flow[3], UX20_MONTHS, flow[10]);
+        check(name + ": the card is the same node after every month's redraw (" + flow[4] + " of " + UX20_MONTHS + ")", (int) flow[4] == UX20_MONTHS);
+        check("...the flow's SankeyPane is the same pane (" + flow[5] + " of " + UX20_MONTHS + ")", (int) flow[5] == UX20_MONTHS);
+        check("...the switch of the halves keeps its two buttons and The flow stays lit (" + flow[6] + " and " + flow[7] + " of " + UX20_MONTHS + ")",
+                (int) flow[6] == UX20_MONTHS && (int) flow[7] == UX20_MONTHS);
+        check("...the zoom put by hand is held by a redraw, and the camera is not reset by any month (" + flow[11] + "; " + flow[8] + " of " + UX20_MONTHS + ")",
+                (boolean) flow[11] && (int) flow[8] == UX20_MONTHS);
+        check("...and the page equals a page built new at each month", flow[9] == null, String.valueOf(flow[9]));
+
+        // THE STATEMENT HALF: pressed, kept across months, the pane gone while it shows, the camera back as it was on the flow.
+        Object[] statement = fx(() -> {
+            bench.householdBooksHalf(KeptBench.statementHalf());
+            bench.drawKept(money);
+            bench.passes();
+            bench.settle();
+            javafx.scene.layout.VBox card = bench.householdBooks();
+            boolean lit = KeptBench.statementHalf().equals(KeptBench.lit(bench.booksSwitch())) && bench.householdStatementHalf();
+            boolean noFlow = bench.sankeyPanes().isEmpty();
+            int lines = KeptBench.nodesUnder(card).size();
+            int cardSame = 0, litStays = 0;
+            long had = 0, kept = 0;
+            String d = null;
+            for (int m = 1; m <= UX20_MONTHS; m++) {
+                java.util.Set<javafx.scene.Node> before = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+                before.addAll(KeptBench.nodesUnder(card));
+                month(g);
+                bench.drawKept(money);
+                bench.passes();
+                if (bench.householdBooks() == card) cardSame++;
+                if (KeptBench.statementHalf().equals(KeptBench.lit(bench.booksSwitch())) && bench.householdStatementHalf() && bench.sankeyPanes().isEmpty()) litStays++;
+                for (javafx.scene.Node n : KeptBench.nodesUnder(bench.householdBooks())) if (before.contains(n)) kept++;
+                had += before.size();
+                String x = againstNewHeld(bench, money, false);
+                if (x != null && d == null) d = "month " + g.getMonth() + ": " + x;
+            }
+            return new Object[]{card != null, lit, noFlow, lines, cardSame, litStays, kept, had, d};
+        });
+        check(name + ": pressing The statement lights it, draws the lines (" + statement[3] + " nodes) and takes the flow's pane off the page",
+                (boolean) statement[0] && (boolean) statement[1] && (boolean) statement[2] && (int) statement[3] > 3);
+        check("...the switch stays on The statement across every month, the card the same node (" + statement[5] + " and " + statement[4] + " of " + UX20_MONTHS + ")",
+                (int) statement[5] == UX20_MONTHS && (int) statement[4] == UX20_MONTHS);
+        check("...each month keeps nine in ten of the statement's nodes, or more (" + statement[6] + " of " + statement[7] + ")",
+                (long) statement[6] * 10 >= (long) statement[7] * 9 && (long) statement[7] > 0);
+        check("...and the statement equals a page built new at each month", statement[8] == null, String.valueOf(statement[8]));
+
+        // BACK TO THE FLOW: the pane is drawn again, at the camera the screen held.
+        Object[] back = fx(() -> {
+            bench.householdBooksHalf(KeptBench.flowHalf());
+            bench.drawKept(money);
+            bench.passes();
+            bench.settle();
+            List<Pane> panes = bench.sankeyPanes();
+            String at = panes.isEmpty() ? null : ((ham.citybuildersim.ui.SankeyPane) panes.get(0)).camera().toString();
+            return new Object[]{KeptBench.flowHalf().equals(KeptBench.lit(bench.booksSwitch())), at};
+        });
+        check(name + ": back on The flow, the flow is drawn again and the camera is as it was put, not reset (" + back[1] + ")",
+                (boolean) back[0] && flow[3].equals(back[1]));
     }
 
     /* ============ FB12: the landmass table reached and kept (KP2b-N) ============ */
@@ -3535,6 +4279,10 @@ public class KeptCheck {
         pageKeptCaused(g, bench, list, 47);
         sectorsWeigh(g, bench, list, ops);
         pageKeptCaused(g, bench, plainOps, 47);
+        // UX20 (H-K2): The economy, the tab's new first page (it was Government's Output), wide, kept as the list and a business's page are. It is not in
+        // `shown`: pageShows' last fixture (one figure made wrong, and the picture must show it) leaves its pixels as they were (target/ux20/H-K2-moved.md).
+        KeptBench.Page economy = fx(() -> bench.economy("Sectors' The economy page"));
+        pageKeptCaused(g, bench, economy, 47);
 
         List<KeptBench.Page> shown = new ArrayList<>(List.of(list, plainOps));
         shown.add(fx(() -> bench.sectors(possessive(plainName) + " Income page", plain, "Income", false)));
@@ -4985,6 +5733,19 @@ public class KeptCheck {
      * price first, since the funding page would raise it on the paper this bank cannot yet bid for, and so ends with the cash
      * it had, which sellPaper()'s asks are sized by.
      *
+     * <p>UX22: and where the preferred leaves it short, or none is on offer, the bank sells new shares for what the room
+     * still lacks, through the model's own offer (Game.capitaliseBank(): Equity.offer, the households first out of their
+     * savings and the world for the rest, then Bank.injectCapital(home, abroad), so the shares are issued and the balance of
+     * payments reads the world's part), as a bank under its floor is made to raise capital (in 2008 Barclays sold its new
+     * shares to Qatar's and Abu Dhabi's funds). WHY: UX22 made
+     * the central bank's Income, Balance sheet and Money one page, Inflation &amp; trust a card and Trade's six pages four, so
+     * the sections that walk the Bank's and Trade's pages play a month a page fewer, and the panel is entered at another
+     * month: at 5711 on the laptop on 0.9.272 where main's was 6129, the bank stood on 1.3% of its weighted book, 0 of room
+     * at the 4% floor (before MED2's preferred). Where the floor or the preferred leaves room, nothing is sold. Every caller
+     * takes this one route: sections 60 (LE1's), 71, the panel's entry (its six and its longest Term and Linked), and the line choices (REV-LE1: whichever landed second
+     * moved both). The preferred's price is given on a cash of no less than nothing (UX22's dry run on 0.9.275: an overdrawn
+     * treasury given only cash + size was refused), the cash put back after, and both printed.
+     *
      * @param sales how many sales follow at sellPaper()'s ask, which the bank's room must cover on its own
      * @return the capital minimum it eased from, for a section that others follow to put back (section 71, MED2)
      */
@@ -5005,16 +5766,38 @@ public class KeptCheck {
                 boolean pending = g.isPreferredOfferPending();
                 double size = g.preferredOfferSize(), cash = g.getCash();
                 boolean bought = false;
+                double room = Double.NaN;
                 if (pending && size > 0) {
-                    g.setCashForTest(cash + size);
+                    // UX22 (its dry run on 0.9.275): the price on top of no less than nothing; cash + size left a treasury
+                    // that was overdrawn short of it, and the purchase was refused. Put back after, as the cash was.
+                    g.setCashForTest(Math.max(0, cash) + size);
+                    room = g.discretionaryRoom();
                     bought = g.acceptPreferredOffer();
-                    if (!bought) g.setCashForTest(cash);
+                    g.setCashForTest(cash);
                 }
                 after = g.auctionBidders().bankRoomFace();
                 preferred = ", the floor leaving it none, its preferred " + (bought ? "bought" : pending ? "refused" : "not on offer");
                 System.out.println("  " + at + ": the bank under even the floor; its offer " + (pending ? "waits" : "does not wait") + ", "
-                        + size + " of preferred" + (bought ? " bought: equity " + bank.equity() + ", the room " + after
-                        + ", the treasury's cash " + g.getCash() + " as before " + cash : ""));
+                        + size + " of preferred" + (bought ? " bought: equity " + bank.equity() + ", the room " + after : "")
+                        + "; the treasury's cash " + cash + ", its room to pay " + room + " with the price given it");
+            }
+            // UX22: what the room still lacks, new shares offered through the model's own path (Game.capitaliseBank(), REV-UX22 3).
+            // The room is (equity / minimum - weighted book) / RISK_CITY less the bank's pending bids: the equity that covers the
+            // need, read again after each offer, since the pending bids are not the fixture's to read. An offer that raises
+            // nothing ends it: the world would not fund this bank, and the check says so.
+            double sold = 0;
+            for (int i = 0; i < 3 && after < need && !bank.isInsolvent(); i++) {
+                double lacks = after > 0
+                        ? bank.capitalMinimum() * Bank.RISK_CITY * (need - after)
+                        : bank.capitalMinimum() * (bank.getWeightedBook() + Bank.RISK_CITY * need) - bank.equity();
+                double raised = g.capitaliseBankForTest(Math.max(0, lacks) * 1.01 + 1);
+                if (!(raised > 0)) break;
+                sold += raised;
+                after = g.auctionBidders().bankRoomFace();
+            }
+            if (sold > 0) {
+                System.out.println("  " + at + ": " + sold + " of new shares sold (Equity.offer: the households first, the world for the rest): equity "
+                        + bank.equity() + ", the room " + after);
             }
             check("fixture: the capital minimum eased to its floor through the bank rules pane's setter, the bank's room covers the "
                     + sales + " sales " + at + preferred, rules.get(dial) == dial.min && after >= need);
@@ -5038,13 +5821,19 @@ public class KeptCheck {
         try {
             System.out.println("  panel entry: native PAPER and longest noncallable Term/Linked seeds at month " + g.getMonth());
             roomForThePanelsPaper(g, "at the panel's entry", PAPER.length + 2);
-            sellPaper(g, bench);
             int termYears = java.util.Arrays.stream(LongTermBond.MATURITIES).max().orElseThrow();
             int linkedYears = java.util.Arrays.stream(InflationLinkedBond.MATURITIES).max().orElseThrow();
+            // The longest Term and Linked are sold at the entry, in the month its room was read for (PAPER.length + 2 sales),
+            // before sellPaper()'s settle plays one. UX22's second dry run on 0.9.277 and UX20's first: a month on, the room read
+            // nothing and both were refused (UX20's city at month 6062: the bank's equity 3.08e16, 7.34e17 at the entry, under
+            // the floor even with its preferred bought and new shares offered).
             Debt panelTerm = sellPiece(g, bench, new String[] {"Term", Integer.toString(termYears), ""},
                     fx(() -> g.minimumIssueSize() * 3));
             Debt panelLinked = sellPiece(g, bench, new String[] {"Linked", Integer.toString(linkedYears), ""},
                     fx(() -> g.minimumIssueSize() * 3));
+            check("fixture: the panel's longest native noncallable Term " + termYears + " and Linked " + linkedYears
+                    + " are sold at the entry, inside the room it read for them, neither refused", panelTerm != null && panelLinked != null);
+            sellPaper(g, bench);
             fx(() -> {
                 month(g);
                 double termHeld = panelTerm == null ? 0 : java.util.Arrays.stream(Debt.Holder.values()).mapToDouble(panelTerm::heldBy).sum();
@@ -7599,8 +8388,7 @@ public class KeptCheck {
         for (String p : KeptBench.governmentPages()) {
             c.add(choice(p + " page", b -> { b.governmentOpen(p); return null; }));
             for (String f : KeptBench.governmentFolds()) {
-                boolean here = (f.equals("output") && p.equals("Output")) || (f.equals("treasury") && p.equals("Overview"))
-                        || (debt && f.equals("debt") && p.equals("Spending"));
+                boolean here = (f.equals("treasury") && p.equals("Overview")) || (debt && f.equals("debt") && p.equals("Spending"));
                 c.add(new Choice(p + ": fold " + f + " opened", b -> { b.governmentFold(f, true); return null; }, here));
                 c.add(choice(p + ": fold " + f + " closed", b -> { b.governmentFold(f, false); return null; }));
             }
@@ -7979,6 +8767,7 @@ public class KeptCheck {
             List<KeptBench.Page> pages = new ArrayList<>(List.of(list));
             for (String p : KeptBench.sectorPages()) pages.add(fx(() -> bench.sectors(possessive(called(g, plain)) + " " + p + " page in the panel", plain, p, false)));
             pages.add(fx(() -> bench.sectors(possessive(called(g, plain)) + " Income page as a statement in the panel", plain, "Income", true)));
+            pages.add(fx(() -> bench.economy("Sectors' The economy page in the panel")));
             for (String p : KeptBench.governmentPages()) pages.add(fx(() -> bench.government("the Government " + p + " page in the panel", p)));
             for (KeptBench.Page p : pages) pageKeptCaused(g, bench, p, 49);
 
@@ -8113,11 +8902,13 @@ public class KeptCheck {
             bench.home(tab);
             bench.drawKept(tab);
             bench.passes();
-            return new int[]{linesSaying(bench, "CENTRAL BANK"), linesSaying(bench, "OWED AND UNPAID"), linesSaying(bench, "DEFICIT")};
+            // UX20 (H-K2): the redone Overview says both in one line, "Central bank · owes $X of a $Y ceiling (N months of revenue) · $Z owed and unpaid"
+            // (GovernmentScreen.centralLine(), drawn where showsCentralBank()); the cards of that name are gone (target/ux20/H-K2-moved.md).
+            return new int[]{linesSaying(bench, "Central bank · owes"), linesSaying(bench, "owed and unpaid"), linesSaying(bench, "DEFICIT")};
         });
-        System.out.printf("  the Overview in a deficit: CENTRAL BANK lines %d, OWED AND UNPAID lines %d, DEFICIT lines %d, arrears owed: %s%n",
+        System.out.printf("  the Overview in a deficit: central bank lines %d, owed and unpaid lines %d, DEFICIT lines %d, arrears owed: %s%n",
                 marks[0], marks[1], marks[2], fx(g::hasArrears));
-        check("the central bank's printing and the arrears owed cause the cards they are meant to (CENTRAL BANK lines " + marks[0] + ", OWED AND UNPAID lines " + marks[1] + ")",
+        check("the central bank's printing and the arrears owed cause the line they are meant to (central bank lines " + marks[0] + ", owed and unpaid lines " + marks[1] + ")",
                 marks[0] > 0 && marks[1] > 0);
         // (The sign of the budget turns where the treasury's income stops: in the city KeptCheck has played to by now the central bank's remittance and the
         // fund's marks leave a surplus all the same, and the DEFICIT card is not reached by this fixture there; it is, in a city of 600 months.)
@@ -9467,7 +10258,13 @@ public class KeptCheck {
         KeptBench.Page profit = fx(() -> bench.policy("Policy, Taxes' Profit page", "Taxes", "Profit"));
         KeptBench.Page schools = fx(() -> bench.policy("Policy, Promises' Schools page", "Promises", "Schools"));
         KeptBench.Page ground = fx(() -> bench.policy("Policy, Zoning's ground", "Zoning", "The ground"));
-        hoverKP6(g, bench, found, "the Government Overview", govOverview, none, "door", "limitCell", "ringKeyRow", "bridgeRow");
+        // UX20 (H-K2): the two rings and their key rows (ringKeyRow) went with the flow; the bridge's rows are inside its fold now ("the bridge, line by line"), opened for this look.
+        Hand bridgeOpen = b -> {
+            b.governmentFold("bridge lines", true);
+            return null;
+        };
+        hoverKP6(g, bench, found, "the Government Overview", govOverview, none, "door", "limitCell");
+        hoverKP6(g, bench, found, "the Government Overview", govOverview, bridgeOpen, "bridgeRow");
         hoverKP6(g, bench, found, "the Government Revenue page", govRevenue, none, "rankRow");
         hoverKP6(g, bench, found, "the Trade Overview", tradeOverview, none, "doorCard", "mirrorGround", "limitCell");
         hoverKP6(g, bench, found, "the Trade tab's " + trade.get(2) + " page", tradeGoods, none, "mirrorGround");
@@ -9481,7 +10278,7 @@ public class KeptCheck {
         }
         check("fixture: a zone stands, for the ground's rows (" + fx(bench::policyZoned) + ")", !fx(bench::policyZoned).isEmpty());
         hoverKP6(g, bench, found, "Policy's Zoning › The ground page", ground, none, "policyRow");
-        for (String where : List.of("the Government Overview|door", "the Government Overview|limitCell", "the Government Overview|ringKeyRow", "the Government Overview|bridgeRow",
+        for (String where : List.of("the Government Overview|door", "the Government Overview|limitCell", "the Government Overview|bridgeRow",
                 "the Government Revenue page|rankRow", "the Trade Overview|doorCard", "the Trade Overview|mirrorGround", "the Trade Overview|limitCell",
                 "the Policy hub|doorCard", "Policy's Taxes › Profit page|policyRow", "Policy's Promises › Schools page|policyRow",
                 "Policy's Zoning › The ground page|policyRow")) {
@@ -10153,17 +10950,10 @@ public class KeptCheck {
         // The schools.
         KeptBench.Page edu = fx(bench::services);
         Hand open = b -> { b.servicesOpen("Education", "Overview"); return null; };
-        List<ResearchView.SchoolRow> schools = fx(() -> ResearchView.schoolRows(town));
-        List<String> eduSig = shownWith(bench, edu, open);
-        boolean lines = true;
-        // The cards are the standing schools': the founding faculty (EDU2, kind NONE) have no building and no card.
-        List<ResearchView.SchoolRow> built = schools.stream().filter(s -> s.kind() != EducationType.NONE).toList();
-        for (ResearchView.SchoolRow s : built) lines &= has(eduSig, label("Research posts · " + KeptBench.researchPostsWords(s.posts())));
-        long shown = eduSig.stream().filter(l -> l.contains("\"Research posts · ")).count();
-        check("each kind of school that hosts research and stands has its research posts line - the University, the Institute of technology and the Medical school - saying the field, the posts filled and the room (" + shown + " lines)",
-                lines && shown == built.size() && built.size() == 3 && schools.size() == 4);
-        check("...and no other card has one (the Business and Law schools, not built; the ladder's stages and the college host none)", shown == 3);
-        nothingSet(bench, edu, "Services, Education in the town (the schools' research posts)", open);
+        // RETIRED (UX20 H-K1): "each kind of school that hosts research has its research posts line" and "no other card has one" read Education's old
+        // cards, which said "Research posts · ..." under each school; the redone Education (Overview, Schools, After school) names no research posts
+        // (its posts are the ladder's and People > Work's, its schools' figure is openings for graduates). Listed in target/ux20/H-K1-moved.md.
+        nothingSet(bench, edu, "Services, Education in the town (the Overview)", open);
         monthsAgainstNew(town, bench, edu, "Services, Education in the town", R5_MONTHS, open);
 
         // Government: the Research line.
@@ -10556,15 +11346,15 @@ public class KeptCheck {
         String first = cells.get(0);
         List<Choice> reshape = new ArrayList<>();
         for (String v : KeptBench.householdViews()) reshape.add(choice("the view " + v, b -> { b.householdView(v); return null; }));
-        reshape.add(choice("the view One household again", b -> { b.householdView("One household"); return null; }));
+        reshape.add(choice("the view Left over again", b -> { b.householdView(KeptBench.leftViewName()); return null; }));
         for (String key : cells) reshape.add(choice("the cell " + key + " opened", b -> { b.householdCell(key); return null; }));
         reshape.add(choice("no cell open", b -> { b.householdCell(""); return null; }));
         reshape.add(new Choice("the city's month as a statement opened", b -> { b.householdStatement(true); return null; }, true));
         reshape.add(choice("...and closed", b -> { b.householdStatement(false); return null; }));
-        reshape.add(choice("the view All of them with the first cell open", b -> { b.householdView("All of them"); b.householdCell(first); return null; }));
+        reshape.add(choice("the view Months of cover with the first cell open", b -> { b.householdView(KeptBench.coverViewName()); b.householdCell(first); return null; }));
         reshape.add(choice("the books stacked under the grid (the page 1000 wide)", b -> { b.householdColumnWidth(1000); return null; }));
         reshape.add(choice("...a cell of another shape opened under it", b -> { b.householdCell(cells.get(cells.size() / 2)); return null; }));
-        reshape.add(choice("...and the books beside the grid again (the page full width)", b -> { b.householdColumnWidth(0); b.householdView("One household"); return null; }));
+        reshape.add(choice("...and the books beside the grid again (the page full width)", b -> { b.householdColumnWidth(0); b.householdView(KeptBench.leftViewName()); return null; }));
         reshape.add(choice("shown through showHousehold(), the cell open", b -> { b.householdCell(first); b.forgetHousehold(); b.showHousehold(); return null; }));
         reshape.add(choice("...closed again", b -> { b.householdCell(""); return null; }));
         pageReshapedCaused(g, bench, page, 84, reshape);
@@ -10764,8 +11554,9 @@ public class KeptCheck {
         System.out.println("\n--- 89: the hover is kept (Household money, the Rankings tab) ---");
         java.util.Map<String, Boolean> found = new java.util.LinkedHashMap<>();
         Hand none = b -> null;
-        KeptBench.Page money = fx(bench::householdMoney);
-        hoverKP6(g, bench, found, "Household money", money, none, "limitCell", "door");
+        // UX20 (H-A2): Household money's head is the head card now (its companions are figures, not doors), so the page has no vitals cell that is a
+        // door and no node with a hover look in its head: its limitCell and door hover lines are retired (target/ux20/H-A2-moved.md). What the page
+        // draws for the pointer is a tooltip on its cells and tier heads, and those are kept by the tooltips' half of this section (kp7Tips).
         KeptBench.Page rankings = fx(bench::rankings);
         String line = fx(() -> {
             bench.home(rankings);
@@ -10781,7 +11572,6 @@ public class KeptCheck {
             return bench.hoverRankingsRows(() -> bench.drawKept(rankings));
         });
         hoverLine(found, "the Rankings tab", "table row", rows);
-        check("Household money: a limitCell was found on the page of this city, to put the pointer on", found.getOrDefault("Household money|limitCell", false));
         check("the Rankings tab: a measure line was found on the page of this city, to put the pointer on", found.getOrDefault("measure line", false));
         check("the Rankings tab: a table row was found on the page of this city, to put the pointer on", found.getOrDefault("table row", false));
     }
@@ -10796,7 +11586,7 @@ public class KeptCheck {
         List<Where> where = new ArrayList<>(List.of(
                 new Where("Household money", "Household money", money),
                 new Where("Household money", "Household money with the cell " + cell + " open", fx(() -> bench.withHome(money, "with a cell open", () -> bench.householdCell(cell)))),
-                new Where("Household money", "Household money, all of them", fx(() -> bench.withHome(money, "all of them", () -> bench.householdView("All of them"))))));
+                new Where("Household money", "Household money, months of cover", fx(() -> bench.withHome(money, "months of cover", () -> bench.householdView(KeptBench.coverViewName()))))));
         KeptBench.Page rankings = fx(bench::rankings);
         where.add(new Where("the Rankings tab", "the Rankings tab", rankings));
         where.add(new Where("the Rankings tab", "the Rankings tab with the city's drawer open", fx(() -> bench.withHome(rankings, "with a drawer open", () -> bench.rankingsDrawer(city)))));
@@ -11179,8 +11969,8 @@ public class KeptCheck {
         }
         nothingSet(bench, money, "Household money, the city's month as a statement", b -> { b.householdStatement(true); return null; });
         if (!cells.isEmpty()) {
-            nothingSet(bench, money, "Household money, the view All of them with the first cell open",
-                    b -> { b.householdView("All of them"); b.householdCell(cells.get(0)); return null; });
+            nothingSet(bench, money, "Household money, the view Months of cover with the first cell open",
+                    b -> { b.householdView(KeptBench.coverViewName()); b.householdCell(cells.get(0)); return null; });
             nothingSet(bench, money, "Household money, the books stacked under the grid (the page 1000 wide)",
                     b -> { b.householdCell(cells.get(cells.size() / 2)); b.householdColumnWidth(1000); return null; });
         }
@@ -12265,11 +13055,11 @@ public class KeptCheck {
 
         System.out.println("\n--- 4: what reshapes the page ---");
         String[][] changes = {
-                {"the households' matrix opened", "matrix", "open"},
-                {"the skill ladder's table opened", "ladder", "open"},
+                {"the homes fold (every shape by pay tier, where the households' matrix was) opened", "today-homes", "open"},
+                {"the work fold (the skill ladder's table, the professions and the posts) opened", "today-work", "open"},
                 {"the month card's year view on", "year", "on"},
-                {"the households' matrix closed", "matrix", "close"},
-                {"the skill ladder's table closed", "ladder", "close"},
+                {"the homes fold closed", "today-homes", "close"},
+                {"the work fold closed", "today-work", "close"},
                 {"the month card's year view off", "year", "off"},
         };
         for (String[] c : changes) {
@@ -12318,6 +13108,7 @@ public class KeptCheck {
         screensKP6(g, bench);
         booksInThePanel(g, bench);
         cityInThePanel(g, bench);
+        ux20Kept(g, bench);
         moneyInThePanel(g, bench);
         screensKP7(g, bench);
         researchFound(g, bench);
@@ -12332,6 +13123,9 @@ public class KeptCheck {
         kp2cMends(g, bench);
         fb2Repairs(g, bench);
         financesInThePanel(g, bench);
+        ux20GovernmentKept(g, bench);
+        // Last: it plays the most months of any section here, and what it leaves the city is for nobody after it to read.
+        ux20ServicesKept(g, bench);
 
         System.out.println("\nKRT1, held still: " + heldReadings + " differences only of place or size did not repeat with the model and the clock held still (each printed above, none failed)");
         System.out.println("KBP1, held still: " + blocks + " month's redraws made a block; " + blocksRepeated + " repeated drawn again with the clock held (each failed above), "

@@ -1,6 +1,6 @@
 # ChartModel.java - 1,111 lines · 82 methods · 14 constants · model
 
-`ham/citybuildersim/ChartModel.java` - generated 2026-12-04 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ChartModel.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
 > What a time chart shows, as numbers: the window of months it looks at and
 > how a drag, a wheel, a range button and the overview move it; the ticks on

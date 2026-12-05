@@ -1224,6 +1224,41 @@ public class HouseholdBalance {
     }
 
     /**
+     * Months of cover (UX20, docs/queue/UX20.md 7): what a matrix cell's households have put by, per household
+     * across stagesOf(), over the month's shortfall its statement shows (HouseholdAccounts.cellStatement()'s left
+     * over, below nothing: a retired cell's is the slot's, the statement its left over prints, REV-UX20). Infinity for a cell that is never short (left over at or above nothing), NaN for a
+     * cell nobody lives in, 0 for one short with nothing put by. Reads; changes nothing. WHY: Household money's
+     * "months of cover" view of the matrix wants how long a short cell can carry on, and a screen that divided
+     * savings by the shortfall itself would be the arithmetic the page is not allowed to keep.
+     */
+    public double monthsOfCover(FamilyModel families, HouseholdAccounts accounts, FamilyStructure shape, PayTier tier) {
+        return cover(stagesOf(shape, tier), accounts.cellStatement(families, shape, tier).left());
+    }
+
+    /**
+     * Months of cover for one adult stage's cell of a shape at a tier (cell(shape, tier, stage)), the matrix's band
+     * row: that stage's savings over the same statement's shortfall, cellStatement()'s (the stage changes how many
+     * there are and what they have put by, not the month's money). NaN where the stage forms no such shape or nobody lives in it.
+     */
+    public double monthsOfCover(FamilyModel families, HouseholdAccounts accounts, FamilyStructure shape, PayTier tier, AdultStage stage) {
+        Household c = cell(shape, tier, stage);
+        if (c == null) return Double.NaN;
+        return cover(java.util.List.of(c), accounts.cellStatement(families, shape, tier).left());
+    }
+
+    /** Months of cover of these cells at this left over: their savings a household over the shortfall; NaN with no household, infinite where never short. */
+    private static double cover(java.util.List<Household> cells, double left) {
+        double homes = 0, putBy = 0;
+        for (Household c : cells) {
+            homes += c.households();
+            putBy += c.households() * c.savings();
+        }
+        if (!(homes > 0)) return Double.NaN;
+        if (left >= 0) return Double.POSITIVE_INFINITY;
+        return Math.max(0, putBy / homes) / -left;
+    }
+
+    /**
      * A retired shape's cells, one for each tier its people retired from, in
      * tier order (HS1: there was one cell a shape, cell(shape), until the
      * retired kept their former tier). A row of the screens is their sum.

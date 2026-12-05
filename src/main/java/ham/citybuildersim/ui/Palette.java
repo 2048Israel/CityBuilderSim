@@ -290,6 +290,13 @@ public final class Palette {
     /** The business violet, lighter and darker. */
     public static final String BUSINESS_LIGHT = "#d3c5fd", BUSINESS_DARK = "#8669e8";
 
+    /**
+     * The spending orange, and a step lighter and darker (UX20): money paid out where money taken in is the money blue
+     * (Jerus's pick of UX19A mockup 9: "money in blue, money out amber, everywhere"), on Government's flow, its
+     * Spending rows and the household's. Not WARN's amber, which is a verdict: this is a kind of money, as the blue is.
+     */
+    public static final String MONEY_OUT = "#f0883e", MONEY_OUT_LIGHT = "#f6b27a", MONEY_OUT_DARK = "#c9703a";
+
     /** The building pink, lighter and darker. */
     public static final String BUILDING_LIGHT = "#f9bcd7", BUILDING_DARK = "#cf5590";
 

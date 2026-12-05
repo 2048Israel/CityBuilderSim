@@ -157,8 +157,8 @@ final class PeopleScreen {
     /** Which "details" are open, by name; kept while the game runs, as the page's place is. */
     final java.util.Set<String> detailsOpen = new java.util.HashSet<>();
 
-    /** The cards the vitals' doors scroll to, as last drawn. */
-    private Region monthCard, homesCard, workCard;
+    /** The groups the page's doors scroll to, as last drawn (UX20, REV-UX20): on the page in both forms, where a card behind Wide's "details" is not while its fold is shut. */
+    Region monthAt, homesAt, workAt;
 
     /** The People page's kept nodes (Kept; study UP4): the page is drawn over them on each redraw. */
     final Kept.Pool pool = new Kept.Pool();
@@ -182,6 +182,8 @@ final class PeopleScreen {
         openCell = "";
         shownCell = "";
         revealOpened = false;
+        // ...and the books' flow is looked at whole again, as Sectors' and Trade's are (NewGameCheck 19).
+        booksCamera.fit();
     }
 
     void showPopulationInfoMenu() {
@@ -227,35 +229,18 @@ final class PeopleScreen {
     /** The page drawn in the panel: PanelPieces' head over its body. `landed`: a month landed while the page was watched. */
     private void drawPanelPage(boolean landed) {
         VBox column = PanelPieces.column();
-        javafx.scene.layout.GridPane figures = Kept.scope("figures", this::panelFigures);
-        column.getChildren().add(figures);
-        column.getChildren().add(Kept.scope("pyramid", this::pyramidCard));
+        // UX20: one head, the worst three alarms, six groups, and the care as one line (mockup 1 of UX19A).
+        VBox head = Kept.scope("head card", this::headCard);
+        column.getChildren().add(head);
+        column.getChildren().addAll(Kept.scope("alarms", this::alarmRows));
         Pieces.Waterfall[] grow = new Pieces.Waterfall[1];
-        VBox month = Kept.scope("month", () -> monthCard(grow));
-        monthCard = month;
-        column.getChildren().add(month);
-
-        column.getChildren().add(Kept.scope("why head", () -> PanelPieces.heading("WHY PEOPLE COME", WHY_INFO, "how big a city this good draws")));
-        column.getChildren().add(Kept.scope("bridge", this::bridgePanel));
-        List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
-        column.getChildren().add(Kept.scope("care head", () -> PanelPieces.heading("CARE", null, ui.servicesScreen.careScarceWords())));
-        for (CareType care : new CareType[] {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
-            column.getChildren().add(Kept.scope(care, () -> ui.servicesScreen.careRow(ui.servicesScreen.careWords(care, all))));
-        }
-        column.getChildren().add(Kept.scope("death", () -> ui.servicesScreen.careRow(ui.servicesScreen.deathWords(all))));
-        column.getChildren().addAll(Kept.scope("care alerts", this::careAlerts));
-
-        column.getChildren().add(Kept.scope("homes head", () -> PanelPieces.heading("HOMES AND HOUSEHOLDS", null, "who has a door, and who lives behind it")));
-        VBox homes = Kept.scope("homes", this::homesCard);
-        homesCard = homes;
-        column.getChildren().add(homes);
-        column.getChildren().add(Kept.scope("households", this::householdsCard));
-        column.getChildren().add(Kept.scope("outside head", () -> PanelPieces.heading("OUTSIDE THE FAMILIES", OUTSIDE_INFO, "nobody's household, and no wage")));
-        column.getChildren().addAll(Kept.scope("outside", this::outsideRow));
-        VBox work = Kept.scope("work", this::workCard);
-        workCard = work;
-        column.getChildren().add(Kept.scope("work head", () -> PanelPieces.heading("WORK", null, "is there work, and who can do it")));
-        column.getChildren().add(work);
+        column.getChildren().add(Kept.scope("who", this::whoGroup));
+        column.getChildren().add(monthAt = Kept.scope("month", this::monthGroup));
+        column.getChildren().add(Kept.scope("why", this::whyGroup));
+        column.getChildren().add(homesAt = Kept.scope("homes", this::homesGroup));
+        column.getChildren().add(workAt = Kept.scope("work", this::workGroup));
+        column.getChildren().add(Kept.scope("outside", this::outsideGroup));
+        column.getChildren().add(Kept.scope("care", this::careLine));
 
         javafx.scene.layout.FlowPane tabs = Kept.scope("pages", () -> PanelPieces.tabs(PANEL_PAGES, PANEL_PAGES[0], name -> {
             if (name.equals(PANEL_PAGES[1])) showHouseholdMenu();
@@ -263,7 +248,7 @@ final class PeopleScreen {
         javafx.scene.control.ScrollPane scroller = PanelPieces.body(ui, column);
         panelBody = scroller;
         ui.setPage(PanelPieces.page(PanelPieces.head(tabs), scroller));
-        settle(landed, figures, grow);
+        settle(landed, head, grow);
     }
 
     /** The page's two moving parts as the month turns: the headcount counts and the bars grow on a month that landed, and a count still running is stopped otherwise. */
@@ -287,59 +272,40 @@ final class PeopleScreen {
         page.getChildren().add(Kept.scope("head", () -> pageHead("People", Palette.PEOPLE, null, null, STILL_FAKED,
                 pageChips(true))));
 
-        VBox vitals = Kept.scope("vitals", this::vitals);
-        page.getChildren().add(vitals);
-
-        javafx.scene.layout.GridPane rowA = equalColumns(2, TILE_GAP);
+        // UX20: the same head, alarms and six groups as the panel, the groups two across, each with the page's old card behind "details".
+        VBox head = Kept.scope("head card", this::headCard);
+        page.getChildren().add(head);
+        page.getChildren().addAll(Kept.scope("alarms", this::alarmRows));
         Pieces.Waterfall[] grow = new Pieces.Waterfall[1];
-        rowA.add(Kept.scope("pyramid", this::pyramidCard), 0, 0);
-        VBox month = Kept.scope("month", () -> monthCard(grow));
-        rowA.add(month, 1, 0);
-        monthCard = month;
-        page.getChildren().add(rowA);
-
-        // UX9: the care is Services' own four cards (one drawing of a served ring, with its words and its one build button).
-        List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
-        javafx.scene.layout.GridPane care = equalColumns(4, TILE_GAP);
-        int at = 0;
-        for (CareType kind : new CareType[] {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
-            care.add(Kept.scope(kind, () -> ui.servicesScreen.careCard(ui.servicesScreen.careWords(kind, all))), at++, 0);
-        }
-        care.add(Kept.scope("death", () -> ui.servicesScreen.careCard(ui.servicesScreen.deathWords(all))), at, 0);
-        page.getChildren().addAll(
-                Kept.scope("why head", () -> sectionHead("WHY PEOPLE COME", WHY_INFO, hint("how big a city this good draws"))),
-                Kept.scope("bridge", this::bridgeCard),
-                Kept.scope("care head", () -> sectionHead("CARE", ui.servicesScreen.careScarceNote())),
-                care);
-        page.getChildren().addAll(Kept.scope("care alerts", this::careAlerts));
-
-        javafx.scene.layout.GridPane rowD = Kept.grid();
-        rowD.setHgap(TILE_GAP);
-        rowD.setMaxWidth(Double.MAX_VALUE);
-        javafx.scene.layout.ColumnConstraints left = new javafx.scene.layout.ColumnConstraints();
-        left.setPercentWidth(33);
-        left.setFillWidth(true);
-        javafx.scene.layout.ColumnConstraints right = new javafx.scene.layout.ColumnConstraints();
-        right.setPercentWidth(67);
-        right.setFillWidth(true);
-        Kept.columns(rowD).addAll(left, right);
-        VBox homes = Kept.scope("homes", this::homesCard);
-        homesCard = homes;
-        rowD.add(homes, 0, 0);
-        rowD.add(Kept.scope("households", this::householdsCard), 1, 0);
-        page.getChildren().addAll(Kept.scope("homes head",
-                () -> sectionHead("HOMES AND HOUSEHOLDS", hint("who has a door, and who lives behind it"))), rowD);
-
-        page.getChildren().add(Kept.scope("outside head", () -> sectionHead("OUTSIDE THE FAMILIES", OUTSIDE_INFO,
-                hint("nobody's household, and no wage"))));
-        page.getChildren().addAll(Kept.scope("outside", this::outsideRow));
-
-        VBox work = Kept.scope("work", this::workCard);
-        workCard = work;
-        page.getChildren().addAll(Kept.scope("work head", () -> sectionHead("WORK", hint("is there work, and who can do it"))), work);
+        VBox left = Kept.column(Palette.GAP);
+        left.getChildren().addAll(
+                Kept.scope("who", this::whoGroup),
+                today("who", "the pyramid against a settled city's", this::pyramidCard),
+                monthAt = Kept.scope("month", this::monthGroup),
+                today("month", "the month as a waterfall, and who came and who left", () -> monthCard(grow)),
+                Kept.scope("why", this::whyGroup),
+                today("why", "the draw as a bridge of boxes", this::bridgeCard));
+        VBox right = Kept.column(Palette.GAP);
+        right.getChildren().addAll(
+                homesAt = Kept.scope("homes", this::homesGroup),
+                today("homes", "the homes' gauge, the households' treemap and every shape by pay tier", () ->
+                        Kept.column(Palette.GAP, Kept.scope("homes card", this::homesCard), Kept.scope("households", this::householdsCard))),
+                workAt = Kept.scope("work", this::workGroup),
+                today("work", "the skill ladder, the licensed professions and every post in the city", () -> Kept.scope("work card", this::workCard)),
+                Kept.scope("outside", this::outsideGroup),
+                today("outside", "the five tiles with their histories, the pool's month and the table by age",
+                        () -> Kept.column(Palette.GAP, Kept.scope("outside row", this::outsideRow).toArray(new javafx.scene.Node[0]))));
+        javafx.scene.layout.GridPane columns = equalColumns(2, Palette.GAP);
+        columns.add(left, 0, 0);
+        columns.add(right, 1, 0);
+        javafx.scene.layout.GridPane.setValignment(left, javafx.geometry.VPos.TOP);
+        javafx.scene.layout.GridPane.setValignment(right, javafx.geometry.VPos.TOP);
+        page.getChildren().add(columns);
+        page.getChildren().add(Kept.scope("care", this::careLine));
+        page.getChildren().add(today("vitals", "the seven figures the page's head had", this::vitals));
 
         ui.setPage(page);
-        settle(landed, vitals, grow);
+        settle(landed, head, grow);
     }
 
     /** How long the headcount counts and the month's bars grow when a month lands (Jerus's "fun": the number moves). */
@@ -374,6 +340,599 @@ final class PeopleScreen {
             + "· Arrivals copy the city's age mix, so a growing city imports its own dependency "
             + "ratio. Real migrants skew young.\n"
             + "· No multi-generational households, and couples share one tier.";
+
+    /* =====================================================================
+       THE PAGE AS SIX GROUPS (UX20, UX19A's mockup 1)
+
+       One head (who lives here, the month's move, the draw, four companions), the town's worst three alarms each with the door
+       that mends it, then six groups each with its icon - who lives here, this month, why they come, homes and households,
+       work, outside the families - and one line for the care, which is Services' Health's. The panel draws them one under
+       another; Wide draws the same groups two across, with the page's old cards behind "details" so that nothing the page
+       said is lost. What the page says is worked out here without a node (head(), alarms() and the word methods below), from
+       the model's getters; the drawing lays it out.
+       ===================================================================== */
+
+    /** The page's head (UX20): the headcount, the month's move with who came and who left, the sentence of the draw, and four companions as {label, figure, note}. */
+    record Head(String count, String move, String draw, List<String[]> companions) { }
+
+    Head head() {
+        PopulationCohorts cohorts = ui.game.getCohorts();
+        FamilyModel families = ui.game.getFamilies();
+        Month m = month(false);
+        double net = m.net();
+        String move = (net >= .5 ? "▲ " : net <= -.5 ? "▼ " : "") + flowText(Math.abs(net)) + " this month · "
+                + flowText(m.in()) + " came, " + flowText(m.out()) + " left";
+        Bridge b = bridge();
+        double gap = b.living() - b.draws();
+        String draw = !drawStruck() ? "The month's draw has not been struck yet."
+                : gap >= .5 ? "The city draws " + people(b.draws()) + ": " + people(gap) + " more live here than it draws."
+                : gap <= -.5 ? "The city draws " + people(b.draws()) + ": room for " + people(-gap) + " more."
+                : "The city draws " + people(b.draws()) + ", as many as live here.";
+        double total = cohorts.total();
+        // No model total counts the people outside the families: the adults outside, the children who live with them and the orphans are three getters, summed.
+        double outside = families.getOutsideAdults() + families.getOutsideDependantsTotal() + families.getOrphansTotal();
+        List<String[]> companions = List.of(
+                new String[] {"Working age", people(cohorts.workingAge()), total > 0 ? String.format("%.0f%%", cohorts.workingAge() / total * 100) : ""},
+                new String[] {"Households", people(families.totalHouseholds()), String.format("%.2f a home", families.averageHouseholdSize())},
+                new String[] {"Each 100 working", String.format("carry %.0f", cohorts.dependencyRatio()), ""},
+                new String[] {"Live outside a family", people(outside), ""});
+        return new Head(formatter.format(ui.game.getPopulationManager().getPopulation()), move, draw, companions);
+    }
+
+    /**
+     * One of the town's alarms (UX20): what it is (the kind keeps its nodes), its level (2 red, 1 amber), its icon and tone,
+     * the figure, its words, what lies behind it, and the door that mends it ("schools", "build", "death", "health", "books",
+     * or "who:" and an outside tile's name).
+     */
+    record Alarm(String kind, int level, String icon, String tone, String figure, String line, String why, String door) { }
+
+    /**
+     * The alarms the model's figures raise, the worst first: red before amber, and within a level in the order of harm -
+     * the dead unburied, an outbreak, the idle, the unhoused, the hungry, the doubled-up homes, the orphans, a full burial
+     * ground, death care filling, the sick. The page draws the first three; none is "Nothing needs you here".
+     */
+    List<Alarm> alarms() {
+        List<Alarm> out = new ArrayList<>();
+        PopulationManager pm = ui.game.getPopulationManager();
+        FamilyModel families = ui.game.getFamilies();
+        Healthcare service = ui.game.getHealthcare();
+        Health health = ui.game.getHealth();
+        if (service.isOverwhelmed()) {
+            out.add(new Alarm("unburied", 2, Icons.DEATH, Palette.BAD, people(service.getUnburied()), "lying unburied",
+                    String.format("adding %.0f points to the sick rate: build a cemetery or a crematorium", health.getUnburiedRate() * 100), "death"));
+        }
+        if (health.isOutbreak()) {
+            out.add(new Alarm("outbreak", 2, Icons.HEALTH, Palette.BAD, "Outbreak", String.format("month %d, %.1f%% off sick",
+                    Math.max(1, ui.game.getMonth() - health.getOutbreakStarted() + 1), health.getSickRate() * 100),
+                    "Services › Health says what drives it", "health"));
+        }
+        double jobless = pm.getUnemploymentRate();
+        int idle = CityNeeds.joblessLevel(jobless);
+        long unfilled = 0;
+        for (long v : pm.getJobVacancy()) unfilled += v;
+        if (idle > 0) {
+            String tone = BuildScreen.verdict(idle);
+            if (jobless >= OUT_OF_WORK_SHORT) {
+                out.add(new Alarm("idle", idle, Icons.BRIEFCASE, tone, String.format("%.1f%%", jobless * 100),
+                        "out of work: " + people(pm.getUnemployed()) + " with nothing to do", idleWhy(unfilled), "schools"));
+            } else {
+                out.add(new Alarm("idle", idle, Icons.BRIEFCASE, tone, people(unfilled), "posts stand empty: nobody is spare to take them",
+                        idleWhy(unfilled), "schools"));
+            }
+        }
+        double[] noDoor = unhousedByBand();
+        double unhoused = 0;
+        for (double v : noDoor) unhoused += v;
+        if (unhoused >= .5) {
+            out.add(new Alarm("nohome", 2, Icons.HOMES, Palette.BAD, people(unhoused), "with no home", byBand(noDoor), "who:No home"));
+        }
+        HouseholdBalance bal = ui.game.getHouseholdBalance();
+        String hungry = goingShortToneOf(bal);
+        if (bal.isHungerMeasured() && bal.getHungryPeople() >= .5 && (Palette.BAD.equals(hungry) || Palette.WARN.equals(hungry))) {
+            out.add(new Alarm("hunger", Palette.BAD.equals(hungry) ? 2 : 1, Icons.FOOD, hungry, String.format("%.1f%%", bal.getHungerRate() * 100),
+                    "going short of food", goingShortNote(), "books"));
+        }
+        Homes h = homes();
+        if (h.doubled() >= .5 || h.isShort()) {
+            String tone = h.housed() ? Palette.WARN : h.tone();
+            String why = (h.spare() < .5 ? "no spare home stands" : people(h.spare()) + " spare homes stand")
+                    + (h.onSite() < .5 ? " and none is on site" : " and " + people(h.onSite()) + " are on site");
+            out.add(new Alarm("homes", Palette.BAD.equals(tone) ? 2 : 1, Icons.HOMES, tone,
+                    h.isShort() ? people(-h.spare()) : people(h.doubled()),
+                    h.isShort() ? "households short of a door" : (isOne(h.doubled()) ? "household" : "households") + " doubled up, two to a home", why, "build"));
+        }
+        double orphans = families.getOrphansTotal();
+        if (orphans >= .5) {
+            ShortRow fed = orphansRow();
+            double[] orphanBands = new double[AgeBand.values().length];
+            for (AgeBand band : AgeBand.values()) orphanBands[band.ordinal()] = families.getOrphans(band);
+            out.add(new Alarm("orphans", 1, Icons.CHILD, Palette.WARN, people(orphans),
+                    (isOne(orphans) ? "orphan, " : "orphans, ") + (fed == null ? "no basket counted yet" : fed.gotWords().replaceFirst("^got ", "fed ")),
+                    andList(byBand(orphanBands)) + ", in nobody's household", "who:Orphans"));
+        }
+        if (!service.isOverwhelmed() && ui.servicesScreen.groundFull()) {
+            String tone = ui.servicesScreen.groundFullTone();
+            out.add(new Alarm("ground", Palette.BAD.equals(tone) ? 2 : 1, Icons.DEATH, tone, "Full", "every burial plot is taken: the ground is full",
+                    "the land never comes back: whoever dies now is cremated, or left where they fell, until there is a crematorium or another cemetery", "death"));
+        }
+        if (ui.servicesScreen.deathCareFilling()) {
+            boolean crematoria = service.getCremationUtilisation() >= Healthcare.STRAINED;
+            double plots = ui.game.getBuildingManager().getCareCapacity(CareType.BURIAL);
+            out.add(new Alarm("filling", 1, Icons.DEATH, Palette.WARN,
+                    crematoria ? String.format("%.0f%%", service.getCremationUtilisation() * 100) : String.format("%,.0f", service.monthsOfPlotsLeft(plots)),
+                    crematoria ? "of what the crematoria can handle is used" : "months of burial plots left at this rate",
+                    "a cemetery is a stock, not a rate: it is fine until the month it is full", "death"));
+        }
+        double sick = health.getSickRate();
+        String sickTone = sickTone(sick);
+        if (Palette.BAD.equals(sickTone) || Palette.WARN.equals(sickTone)) {
+            out.add(new Alarm("sick", Palette.BAD.equals(sickTone) ? 2 : 1, Icons.HEALTH, sickTone, String.format("%.1f%%", sick * 100),
+                    "off sick: " + people(pm.getWorkforce() * sick) + " of the workforce", "Services › Health says what drives it", "health"));
+        }
+        out.sort((x, y) -> Integer.compare(y.level(), x.level()));
+        return out;
+    }
+
+    /** What lies behind the idle (the alarm's, the mock's): who queues for the posts that ask no diploma, and the posts that stand empty and what they want. */
+    String idleWhy(long unfilled) {
+        Rung none = null;
+        for (Rung r : ladder()) if (r.band() == WageBand.NONE) none = r;
+        String queue = none == null ? "" : people(none.queue()) + " queue for " + people(none.open()) + " posts that ask no diploma";
+        String empty = unfilled <= 0 ? "" : people(unfilled) + " posts stand empty" + (wantedBands().isEmpty() ? "" : ", wanting " + wantsWords());
+        return queue.isEmpty() ? empty : empty.isEmpty() ? queue : queue + "; " + empty;
+    }
+
+    /** The bands above no diploma whose open posts outnumber everyone queueing for them: the posts that stand empty for want of the diploma, college or university. */
+    List<String> wantedBands() {
+        List<String> out = new ArrayList<>();
+        for (Rung r : ladder()) if (r.band() != WageBand.NONE && r.open() > r.queue() + .5) out.add(r.band().label().toLowerCase());
+        return out;
+    }
+
+    /** "a diploma or college": the bands wantedBands() names, as the posts want them. */
+    String wantsWords() {
+        List<String> wants = wantedBands();
+        if (wants.size() > 2) return (wants.contains("diploma") ? "a diploma" : wants.get(0)) + " or more";
+        return (wants.contains("diploma") ? "a " : "") + String.join(" or ", wants);
+    }
+
+    /** "2 babies · 2 teens" as a sentence's list: "2 babies and 2 teens". */
+    static String andList(String dotted) {
+        String[] parts = dotted.split(" · ");
+        if (parts.length < 2) return dotted;
+        return String.join(", ", java.util.Arrays.copyOf(parts, parts.length - 1)) + " and " + parts[parts.length - 1];
+    }
+
+    /** A cause of death or of leaving, short enough for a tile's note: the parts of its words that say who. */
+    static String shortCause(String name) {
+        return name.replace(" they did not get over", "").replace(", childbirth and the like", "").replace("aged out at 120", "aged out");
+    }
+
+    /** The three largest causes a month's slices name, of those of anybody, as a tile's note (the tip has them all); `none` where there are none. */
+    static String causes(List<Slice> parts, String none) {
+        List<Slice> by = new ArrayList<>(parts);
+        by.sort((a, b) -> Double.compare(b.amount(), a.amount()));
+        List<String> names = new ArrayList<>();
+        for (Slice s : by) if (s.amount() >= .5 && names.size() < 3) names.add(shortCause(s.name()));
+        return names.isEmpty() ? none : String.join("; ", names);
+    }
+
+    /** What hovering a month's tile says: each part with its figure, one under another. */
+    static String partsTip(String head, List<Slice> parts) {
+        StringBuilder s = new StringBuilder(head);
+        for (Slice p : parts) if (p.amount() >= .5) s.append('\n').append(flowText(p.amount())).append(' ').append(p.name());
+        return s.toString();
+    }
+
+    /** A band's icon on the pyramid's rows (UX20). */
+    static String bandIcon(AgeBand b) {
+        return switch (b) {
+            case BABY -> Icons.BIRTH;
+            case CHILD -> Icons.CHILD;
+            case TEEN -> Icons.BACKPACK;
+            case ADULT -> Icons.BRIEFCASE;
+            case SENIOR -> Icons.CANE;
+            default -> Icons.WHEELCHAIR;
+        };
+    }
+
+    /** A household shape's icon on the households' chips (UX20), from who is in it: a baby, a child, the retired, one adult, or a home of grown people. */
+    static String shapeIcon(Piece p) {
+        int[] in = p.members();
+        if (in[AgeBand.BABY.ordinal()] > 0) return Icons.BIRTH;
+        if (in[AgeBand.CHILD.ordinal()] + in[AgeBand.TEEN.ordinal()] > 0) return Icons.CHILD;
+        if (in[AgeBand.ADULT.ordinal()] == 0) return Icons.CANE;
+        return in[AgeBand.ADULT.ordinal()] == 1 ? Icons.POPULATION : Icons.HOMES;
+    }
+
+    /** The households bar's three teals, taken in turn so neighbours differ. */
+    private static final String[] SHADES = {Palette.PEOPLE_DARK, Palette.PEOPLE, Palette.PEOPLE_LIGHT};
+
+    /** How many shapes of household the households' chips name before "+n more". */
+    private static final int SHAPES_NAMED = 6;
+
+    /** The fold of Wide's households card that "every shape, wide" opens. */
+    private static final String HOMES_FOLD = "today-homes";
+
+    /** The key in the head's properties that marks the headcount's label, for the count-up. */
+    private static final String HEAD_COUNT = "people.head.count";
+
+    /* ------------------------------ the page's drawing ------------------------------ */
+
+    /** The head (UX20): LIVING HERE's count and the month's move over the draw's sentence, and the four companions beside them. */
+    VBox headCard() {
+        Head h = head();
+        Label caption = Kept.label("LIVING HERE");
+        caption.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+        // Whole at any count: a short headcount (670) would otherwise leave the column narrower than the caption, and cut it.
+        caption.setMinWidth(Region.USE_PREF_SIZE);
+        Label count = figure(h.count(), 28, Palette.TEXT_HEAD);
+        Label move = words(h.move(), Palette.SIZE_BODY, Palette.TEXT_LABEL);
+        // The caption over the count are one column of two labels (KeptBench.livingHere() reads the count as the second); the move stands beside them.
+        VBox big = Kept.column(0, caption, count);
+        HBox line = Kept.row(10, big, move);
+        line.setAlignment(Pos.BOTTOM_LEFT);
+        VBox left = Kept.column(4, line, words(h.draw(), Palette.SIZE_BODY, Palette.TEXT_LABEL));
+        left.setMinWidth(0);
+        HBox.setHgrow(left, Priority.ALWAYS);
+        int across = narrow() ? 2 : 4;
+        javafx.scene.layout.GridPane companions = equalColumns(across, 14);
+        companions.setMinWidth(Region.USE_PREF_SIZE);
+        companions.setPrefWidth(narrow() ? 230 : 560);
+        companions.setMaxWidth(narrow() ? 230 : 560);
+        for (int i = 0; i < h.companions().size(); i++) {
+            String[] c = h.companions().get(i);
+            companions.add(Kept.scope(c[0], () -> companion(c)), i % across, i / across);
+        }
+        HBox top = Kept.row(16, left, companions);
+        top.setAlignment(Pos.TOP_LEFT);
+        VBox c = card(6);
+        c.getChildren().add(top);
+        // The count-up finds the headcount by this mark (headcount()).
+        c.getProperties().put(HEAD_COUNT, count);
+        return c;
+    }
+
+    /** One of the head's companions: its small caps name, its figure and its note. */
+    private VBox companion(String[] c) {
+        Label name = Kept.label(c[0].toUpperCase());
+        name.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        name.setWrapText(true);
+        name.setMinWidth(0);
+        name.setMinHeight(Region.USE_PREF_SIZE);
+        VBox box = Kept.column(1, name, figure(c[1], Palette.SIZE_SECTION, Palette.TEXT_HEAD));
+        if (!c[2].isEmpty()) box.getChildren().add(Kept.scope("note", () -> PanelPieces.note(c[2], Palette.TEXT_MUTED)));
+        box.setMinWidth(0);
+        return box;
+    }
+
+    /** The town's worst three alarms, each a row with the way to mend it, or the one line when nothing is wrong. */
+    List<javafx.scene.Node> alarmRows() {
+        List<Alarm> all = alarms();
+        List<javafx.scene.Node> out = new ArrayList<>();
+        if (all.isEmpty()) {
+            out.add(Kept.scope("well", () -> PanelPieces.allWell("Nothing needs you here")));
+            return out;
+        }
+        for (int i = 0; i < Math.min(3, all.size()); i++) {
+            Alarm a = all.get(i);
+            out.add(Kept.scope(a.kind(), () -> PanelPieces.alarm(a.icon(), a.tone(), a.figure(), a.line(), a.why(), alarmDoor(a))));
+        }
+        return out;
+    }
+
+    /** The way out of an alarm: a door to the page that mends it, or the page's one build button, which is the homes' as it stands today. */
+    private javafx.scene.Node alarmDoor(Alarm a) {
+        if (a.door().equals("build")) return PanelPieces.buildFor(() -> ui.buildScreen.openCategory(BuildAdvice.HOMES));
+        if (a.door().startsWith("who:")) {
+            String who = a.door().substring(4);
+            return Pieces.doorPill("Who they are", Icons.POPULATION, Palette.ACCENT, () -> openOutside(who));
+        }
+        // A door that names a page carries that page's icon (Jerus, 12-02: a pictogram wherever a page is named).
+        return switch (a.door()) {
+            case "schools" -> Pieces.doorPill("Schools", Icons.SCHOOLHOUSE, Palette.ACCENT, () -> ui.servicesScreen.open("Education", ServicesScreen.SCHOOLS));
+            case "death" -> Pieces.doorPill("Death care", Icons.DEATH, Palette.ACCENT, () -> ui.servicesScreen.open("Health", "Death care"));
+            case "health" -> Pieces.doorPill("Services › Health", Icons.HEALTH, Palette.ACCENT, () -> ui.servicesScreen.open("Health", ServicesScreen.OVERVIEW));
+            default -> Pieces.doorPill("Household money", Icons.COIN, Palette.ACCENT, this::showHouseholdMenu);
+        };
+    }
+
+    /** A group (UX20): its head with its icon, then what it holds, on one card. */
+    private VBox group(String icon, String title, String hint, javafx.scene.Node right, javafx.scene.Node... body) {
+        VBox c = card(8);
+        c.getChildren().add(PanelPieces.groupHead(icon, Palette.PEOPLE, title, hint, right));
+        for (javafx.scene.Node n : body) if (n != null) c.getChildren().add(n);
+        return c;
+    }
+
+    /** WHO LIVES HERE: the six bands as rows, each with its icon, a bar against the adults, the count and the share. */
+    VBox whoGroup() {
+        PopulationCohorts cohorts = ui.game.getCohorts();
+        double adults = cohorts.share(AgeBand.ADULT);
+        VBox rows = Kept.column(6);
+        for (AgeBand b : AgeBand.values()) rows.getChildren().add(Kept.scope(b, () -> bandRow(b, cohorts, adults)));
+        return group(Icons.POPULATION, "Who lives here", "by age · the bar against the adults", null, rows);
+    }
+
+    private HBox bandRow(AgeBand b, PopulationCohorts cohorts, double adults) {
+        Label name = words(b.getLabel(), Palette.SIZE_BODY, Palette.TEXT_BODY);
+        name.setWrapText(false);
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        Label age = words(ages(b), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
+        age.setWrapText(false);
+        age.setMinWidth(Region.USE_PREF_SIZE);
+        HBox who = Kept.row(6, name, age);
+        who.setAlignment(Pos.BASELINE_LEFT);
+        who.setMinWidth(130);
+        who.setPrefWidth(130);
+        SegmentBar bar = segmentBar(List.of(Segment.of(cohorts.share(b), bandColour(b))), adults > 0 ? adults : 1, null, 0, 10);
+        bar.setMinWidth(40);
+        HBox.setHgrow(bar, Priority.ALWAYS);
+        Label count = figure(people(cohorts.get(b)), Palette.SIZE_BODY, Palette.TEXT_HEAD);
+        count.setMinWidth(58);
+        count.setAlignment(Pos.CENTER_RIGHT);
+        Label share = figure(String.format("%.1f%%", cohorts.share(b) * 100), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
+        share.setMinWidth(48);
+        share.setAlignment(Pos.CENTER_RIGHT);
+        HBox row = Kept.row(8, Pieces.icon(bandIcon(b), bandColour(b), 15), who, bar, count, share);
+        row.setAlignment(Pos.CENTER_LEFT);
+        Kept.tip(row, String.format("%s, %s: %s people, %.1f%% of the city%nA settled city: %.1f%%%n%.0f%% of them off sick",
+                b.getLabel(), ages(b), people(cohorts.get(b)), cohorts.share(b) * 100, PopulationCohorts.equilibriumShare(b) * 100,
+                ui.game.getSickness().share(b) * 100), 250);
+        return row;
+    }
+
+    /** THIS MONTH (or the last twelve): born, died, moved in, moved out and the net as five tiles, with why in chips; the month and year switch is the head's. */
+    VBox monthGroup() {
+        Month m = month(yearView);
+        javafx.scene.layout.FlowPane toggle = chipStrip(new String[] {"month", "year"}, yearView ? "year" : "month",
+                Palette.SIZE_CAPTION, name -> {
+                    yearView = "year".equals(name);
+                    ui.redraw();
+                });
+        toggle.setAlignment(Pos.CENTER_RIGHT);
+        toggle.setPrefWrapLength(160);
+        toggle.setMinWidth(Region.USE_PREF_SIZE);
+        VBox c = card(8);
+        c.getChildren().add(PanelPieces.groupHead(Icons.ARRIVE, Palette.PEOPLE, yearView ? "The last twelve months" : "This month", null, toggle));
+        if (!m.available()) {
+            c.getChildren().add(Kept.scope("unavailable", () -> words("Not a year of history yet: the year shows once the city has lived thirteen "
+                    + "months.", Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+            return c;
+        }
+        c.getChildren().add(Kept.scope("tiles", () -> PanelPieces.tiles(monthTiles(m))));
+        List<String[]> events = new ArrayList<>(yearView ? List.<String[]>of() : monthEvents());
+        if (!yearView && m.in() < .5 && drawStruck()) {
+            Bridge b = bridge();
+            events.add(new String[] {"nobody moved in: " + (b.living() >= b.draws() ? "the draw is full" : "arrivals are " + b.word()), Palette.TEXT_LABEL});
+        }
+        if (!events.isEmpty()) {
+            c.getChildren().add(Kept.scope("events", () -> {
+                javafx.scene.layout.FlowPane chips = Kept.flow(Palette.GAP_TIGHT, Palette.GAP_TIGHT);
+                for (String[] ev : events) chips.getChildren().add(Kept.scope(ev[0].replaceAll("[0-9.,]+", "#"), () -> chip(ev[0], ev[1], Palette.SIZE_LABEL)));
+                return chips;
+            }));
+        }
+        return c;
+    }
+
+    /** The month's five tiles: the figures are the month's (month(year)), the notes say what made them up, and a click on who came or left opens who they were. */
+    List<PanelPieces.Tile> monthTiles(Month m) {
+        boolean crime = !yearView && ui.game.getMigration().getLastCrimeDepartures() >= .5;
+        boolean broke = !yearView && ui.game.getMigration().getLastBankruptcyDepartures() >= .5;
+        PanelPieces.Tile born = PanelPieces.Tile.of(Icons.BIRTH, "Born", signedPeople(m.born()), Palette.TEXT_HEAD, yearView ? "in the year" : "babies");
+        PanelPieces.Tile died = PanelPieces.Tile.of(Icons.DEATH, "Died", signedPeople(-m.died()), Palette.TEXT_HEAD,
+                yearView ? "in the year" : causes(m.deaths(), "nobody"));
+        PanelPieces.Tile in = PanelPieces.Tile.of(Icons.ARRIVE, "Moved in", signedPeople(m.in()), Palette.TEXT_HEAD,
+                m.in() < .5 ? "nobody came" : yearView ? "in the year" : "came to live here");
+        PanelPieces.Tile out = PanelPieces.Tile.of(Icons.LEAVE, "Moved out", signedPeople(-m.out()), crime ? Palette.BAD : broke ? Palette.WARN : Palette.TEXT_HEAD,
+                m.out() < .5 ? "nobody left" : yearView ? "in the year" : causes(m.leavers(), "left"));
+        PanelPieces.Tile net = PanelPieces.Tile.of(Icons.POPULATION, "Net", signedPeople(m.net()), Palette.TEXT_HEAD,
+                (Double.isFinite(m.start()) ? people(m.start()) : "—") + " → " + people(m.end()));
+        if (!yearView) {
+            died = died.to(partsTip("Died, by cause:", m.deaths()), null);
+            in = in.to("Moved in: " + flowText(m.in()) + "\nClick for who they were.", this::arrivalsPopover);
+            out = out.to(partsTip("Moved out, by why:", m.leavers()) + "\nClick for who they were.", this::departuresPopover);
+        }
+        return List.of(born, died, in, out, net);
+    }
+
+    /** WHY THEY COME: work, room and the draw as three rows, the bars on one scale against the town's head count, then the verdict and how much of the draw finds a home. */
+    VBox whyGroup() {
+        if (!drawStruck()) return group(Icons.MAGNET, "Why they come", "how big a town this good draws", null,
+                Kept.scope("not struck", () -> words("The month's draw has not been struck yet: nothing has been drawn.", Palette.SIZE_BODY, Palette.TEXT_MUTED)));
+        Bridge b = bridge();
+        double scale = Math.max(b.living(), Math.max(b.draws(), Math.max(b.jobDraw(), b.homeDraw())));
+        VBox rows = Kept.column(8,
+                Kept.scope("work", () -> whyRow(Icons.BRIEFCASE, "Work", "jobs " + people(b.jobs()) + " × " + String.format("%.2f", b.perJob()) + " people · ¾",
+                        b.jobDraw(), scale, Palette.PEOPLE, null, people(b.jobDraw()), "rent and crime " + times(b.jobsPull()))),
+                Kept.scope("room", () -> whyRow(Icons.HOMES, "Room", "room for " + people(b.homesFor()) + " · ¼",
+                        b.homeDraw(), scale, Palette.PEOPLE_LIGHT, null, people(b.homeDraw()),
+                        "senior care " + times(b.senior()) + " · rent " + times(b.rent()) + " · crime " + times(b.crime()))),
+                Kept.scope("draw", () -> whyRow(Icons.MAGNET, "The draw", "against " + people(b.living()) + " living here",
+                        b.draws(), scale, Palette.PEOPLE_DARK, new Tick(b.living(), Palette.TEXT_HEAD, 2, null, people(b.living()) + " living here"),
+                        people(b.draws()), b.living() > b.draws() ? people(b.living() - b.draws()) + " short of the town" : roomWords(b.draws(), b.living()))));
+        return group(Icons.MAGNET, "Why they come", "how big a town this good draws", null, rows, housingRow(b),
+                whyBox(b, narrow() ? PanelPieces.CARD_WIDE - 110 : 520));
+    }
+
+    /** One row of the draw: its icon, name and what it is made of, a bar on the draw's scale, and the figure with the pulls that scale it. */
+    private HBox whyRow(String icon, String name, String sub, double amount, double scale, String colour, Tick tick, String figure, String note) {
+        Label n = words(name, Palette.SIZE_BODY, Palette.TEXT_HEAD);
+        Label s = words(sub, Palette.SIZE_LABEL, Palette.TEXT_MUTED);
+        VBox said = Kept.column(1, n, s);
+        said.setMinWidth(0);
+        said.setPrefWidth(150);
+        said.setMaxWidth(150);
+        SegmentBar bar = segmentBar(List.of(Segment.of(amount, colour)), scale > 0 ? scale : 1, tick == null ? null : List.of(tick), 0, 10);
+        bar.setMinWidth(40);
+        HBox.setHgrow(bar, Priority.ALWAYS);
+        VBox figures = Kept.column(1, figure(figure, Palette.SIZE_SECTION, Palette.TEXT_HEAD), PanelPieces.note(note, Palette.TEXT_MUTED));
+        figures.setAlignment(Pos.CENTER_RIGHT);
+        figures.setMinWidth(130);
+        figures.setPrefWidth(130);
+        figures.setMaxWidth(130);
+        HBox row = Kept.row(8, Pieces.icon(icon, Palette.PEOPLE, 15), said, bar, figures);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /** HOMES AND HOUSEHOLDS: four tiles, the households as one bar by shape with the largest named, and "light the homes on the map". */
+    VBox homesGroup() {
+        Homes h = homes();
+        FamilyModel families = ui.game.getFamilies();
+        boolean pinched = h.spare() < .5 && (h.doubled() >= .5 || h.shares() >= .5 || h.isShort());
+        List<PanelPieces.Tile> tiles = List.of(
+                PanelPieces.Tile.of(Icons.HOMES, "Homes", people(h.built()), Palette.TEXT_HEAD, h.spare() < .5 ? "all lived in" : people(h.spare()) + " empty").to(h.whole(), null),
+                PanelPieces.Tile.of(Icons.HOUSE_TWO, "Doubled up", people(h.doubled()), h.doubled() >= .5 ? Palette.WARN : Palette.TEXT_HEAD,
+                        h.doubled() >= .5 ? "two to a home" : "nobody"),
+                PanelPieces.Tile.of(Icons.PLUS, "Spare", people(Math.max(0, h.spare())), pinched ? Palette.WARN : Palette.TEXT_HEAD,
+                        h.spare() >= .5 ? "to move to" : "none to move to"),
+                PanelPieces.Tile.of(Icons.CRANE, "On site", people(h.onSite()), Palette.TEXT_HEAD, h.onSite() >= .5 ? "homes building" : "nothing building"));
+        HBox light = iconDoor(Icons.PIN, "light the homes on the map", this::lightHomes);
+        light.setAlignment(Pos.CENTER_RIGHT);
+
+        List<List<Piece>> strips = mosaic();
+        List<Piece> shapes = new ArrayList<>(strips.get(0));
+        shapes.addAll(strips.get(1));
+        shapes.sort((a, b) -> Double.compare(b.count(), a.count()));
+        double total = families.totalHouseholds(), retired = families.retiredHouseholds();
+        Label said = words(people(total) + " households: " + people(retired) + " retired, " + people(total - retired) + " families", Palette.SIZE_BODY, Palette.TEXT_LABEL);
+        HBox.setHgrow(said, Priority.ALWAYS);
+        HBox sayLine = Kept.row(8, said);
+        sayLine.setAlignment(Pos.CENTER_LEFT);
+        if (narrow()) sayLine.getChildren().add(Pieces.door("every shape, wide", Palette.ACCENT, () -> {
+            detailsOpen.add(HOMES_FOLD);
+            if (ui.frame != null) ui.frame.widen(true);
+        }));
+        List<Segment> parts = new ArrayList<>();
+        for (int i = 0; i < shapes.size(); i++) {
+            Piece p = shapes.get(i);
+            parts.add(new Segment(p.count(), SHADES[i % SHADES.length], false, null, null, p.full() + ": " + people(p.count()), null));
+        }
+        javafx.scene.layout.FlowPane chips = Kept.flow(Palette.GAP_TIGHT, Palette.GAP_TIGHT);
+        for (int i = 0; i < Math.min(SHAPES_NAMED, shapes.size()); i++) {
+            Piece p = shapes.get(i);
+            chips.getChildren().add(Kept.scope(p.name(), () -> PanelPieces.iconChip(p.name() + " " + people(p.count()), Palette.TEXT_LABEL, shapeIcon(p))));
+        }
+        if (shapes.size() > SHAPES_NAMED) {
+            chips.getChildren().add(Kept.scope("more", () -> chip("+" + (shapes.size() - SHAPES_NAMED) + " more", Palette.TEXT_MUTED, Palette.SIZE_LABEL)));
+        }
+        VBox sub = Kept.column(6, sayLine);
+        if (!parts.isEmpty()) sub.getChildren().add(segmentBar(parts, 0, null, 0, 14));
+        sub.getChildren().add(chips);
+        sub.setStyle("-fx-padding: 9 11 9 11; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: " + Palette.EDGE + ";");
+        return group(Icons.HOMES, "Homes and households", null, light, Kept.scope("tiles", () -> PanelPieces.tiles(tiles)), sub);
+    }
+
+    /** A door with the icon of what it opens before it (UX20: a pictogram wherever a page or a lens is named), at the label's size. */
+    private static HBox iconDoor(String icon, String words, Runnable go) {
+        HBox door = Kept.row(4, Pieces.icon(icon, Palette.ACCENT, 12), Pieces.door(words, Palette.ACCENT, go));
+        door.setAlignment(Pos.CENTER_LEFT);
+        return door;
+    }
+
+    /** "Light the homes on the map": the map's lit set is every building the homes' count counts (those with a housing recipe), and its legend leads back to this page. */
+    private void lightHomes() {
+        ui.frame.cards.light(() -> MapBuildings.of(ui.game, "people-homes", "Homes", t -> t.getHousingRecipe() != null),
+                "People", this::showPopulationInfoMenu);
+    }
+
+    /** WORK: five tiles, the ladder by diploma with its posts open, queue, chance and pay, the licensed professions' posts as chips, and the minimum wage. */
+    VBox workGroup() {
+        PopulationManager pm = ui.game.getPopulationManager();
+        LabourMarket market = ui.game.getLabourMarket();
+        long unfilled = 0;
+        for (long v : pm.getJobVacancy()) unfilled += v;
+        double jobless = pm.getUnemploymentRate();
+        int idle = CityNeeds.joblessLevel(jobless);
+        // The model has no getter for the workers beyond the posts: the one difference of two getters, the workforce less the posts.
+        long surplus = pm.getWorkforce() - pm.getTotalJobs();
+        List<PanelPieces.Tile> tiles = List.of(
+                PanelPieces.Tile.of(Icons.STAFF, "Workers", people(pm.getWorkforce()), Palette.TEXT_HEAD, null),
+                PanelPieces.Tile.of(Icons.BRIEFCASE, "Posts", people(pm.getTotalJobs()), Palette.TEXT_HEAD, null),
+                PanelPieces.Tile.of(Icons.TICK, "In a job", people(pm.getJobsFilled()), Palette.TEXT_HEAD, null),
+                PanelPieces.Tile.of(Icons.ALERT, "Unfilled", people(unfilled), unfilled > 0 ? Palette.WARN : Palette.TEXT_HEAD,
+                        unfilled <= 0 ? "none stand empty" : wantedBands().isEmpty() ? "stand empty" : "want " + wantsWords()),
+                PanelPieces.Tile.of(Icons.POPULATION, "Looking", people(pm.getUnemployed()), idle > 0 && jobless >= OUT_OF_WORK_SHORT ? BuildScreen.verdict(idle) : Palette.TEXT_HEAD,
+                        surplus > 0 ? people(surplus) + " too many" : null));
+
+        List<Rung> rungs = ladder();
+        double scale = 0;
+        for (Rung r : rungs) scale = Math.max(scale, Math.max(r.open(), r.queue()));
+        double ladderScale = scale;
+        String pulled = pulledWords();
+        VBox ladder = Kept.column(6);
+        for (Rung r : rungs) ladder.getChildren().add(Kept.scope(r.band(), () -> rungLines(r, ladderScale, pulled)));
+        javafx.scene.layout.FlowPane key = Kept.flow(Palette.GAP_LOOSE, Palette.GAP_TIGHT);
+        key.getChildren().addAll(ladderKey());
+
+        javafx.scene.layout.FlowPane professions = Kept.scope("professions", () -> {
+            javafx.scene.layout.FlowPane f = Kept.flow(Palette.GAP_TIGHT, Palette.GAP_TIGHT);
+            for (EducationType type : EducationType.values()) {
+                if (!type.isProfessional()) continue;
+                JobType job = type.licenses();
+                long posts = pm.getJobs()[job.ordinal()];
+                double held = pm.getLicensed(job);
+                if (posts <= 0 && held < .5) continue;
+                f.getChildren().add(Kept.scope(type, () -> chip(String.format("%s %s of %s · %s",
+                        ui.buildScreen.jobPlural(job), people(held), people(posts), times(market.licencePremium(job))),
+                        held < posts ? Palette.BAD : Palette.TEXT_LABEL, Palette.SIZE_LABEL)));
+            }
+            return f;
+        });
+        VBox licensed = Kept.scope("licensed", () -> Kept.column(Palette.GAP_TIGHT,
+                words("Licensed: filled of posts, and what a licence pays", Palette.SIZE_LABEL, Palette.TEXT_LABEL), professions));
+        Label wage = words(String.format("Minimum wage %s a month; unskilled work goes for %s at the going rate.%s",
+                cash(market.cashMinimumWage()), cash(market.cashGoingRate()), wantedNote(ui.game.getWantedPosts())), Palette.SIZE_BODY, Palette.TEXT_MUTED);
+        return group(Icons.BRIEFCASE, "Work", "is there work, and who can do it", null, Kept.scope("tiles", () -> PanelPieces.tiles(tiles)), ladder, key,
+                professions.getChildren().isEmpty() ? null : licensed, wage);
+    }
+
+    /** OUTSIDE THE FAMILIES: five tiles, a click on one opens who they are, and the EI line with the way to its dial. */
+    VBox outsideGroup() {
+        double jobless = ui.game.getPopulationManager().getUnemploymentRate();
+        int idle = CityNeeds.joblessLevel(jobless);
+        List<PanelPieces.Tile> tiles = new ArrayList<>();
+        for (Tile t : outsideTiles()) {
+            String tone = t.name().equals("Out of work") ? (idle > 0 && jobless >= OUT_OF_WORK_SHORT ? BuildScreen.verdict(idle) : t.tone())
+                    : t.name().equals("Orphans") && Palette.BAD.equals(t.tone()) ? Palette.WARN : t.tone();
+            tiles.add(PanelPieces.Tile.of(t.icon(), t.name(), people(t.count()), tone, t.split()).to(outsideTip(t), n -> openOutside(t.name())));
+        }
+        Pool p = pool();
+        String says = "EI paid " + money(p.paid()) + " this month" + (p.perClaimant() > 0 ? ", " + moneyFull(p.perClaimant()) + " a claimant" : "")
+                + "; the premiums, " + String.format("%.2f%%", p.premiumRate() * 100) + " of wages. " + p.cover();
+        Label eiWords = words(says, Palette.SIZE_BODY, Palette.TEXT_LABEL);
+        HBox.setHgrow(eiWords, Priority.ALWAYS);
+        HBox ei = Kept.row(8, Pieces.icon(Icons.COIN, Palette.TEXT_LABEL, 15), eiWords,
+                iconDoor(Icons.POLICY, "the EI dial", () -> ui.governmentScreen.openPolicy("Promises", "Out of work")));
+        ei.setAlignment(Pos.CENTER_LEFT);
+        ei.setStyle("-fx-padding: 8 10 8 10; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 6; -fx-border-radius: 6; -fx-border-color: " + Palette.EDGE + ";");
+        return group(Icons.FLAG, "Outside the families", "nobody's household, and no wage", null, Kept.scope("tiles", () -> PanelPieces.tiles(tiles)), ei);
+    }
+
+    /** The care as one line (UX20): the four rings' figures as Services says them, and the door to Services › Health, where the four cards are. */
+    HBox careLine() {
+        List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
+        String says = "general " + ui.servicesScreen.careWords(CareType.GENERAL, all).ring() + " · childcare " + ui.servicesScreen.careWords(CareType.CHILDCARE, all).ring()
+                + " · senior " + ui.servicesScreen.careWords(CareType.SENIOR, all).ring() + " · death " + ui.servicesScreen.deathWords(all).ring();
+        Label name = Kept.label("Care");
+        name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        Label words = words(says, Palette.SIZE_BODY, Palette.TEXT_LABEL);
+        HBox.setHgrow(words, Priority.ALWAYS);
+        HBox row = Kept.row(8, Pieces.icon(Icons.HEALTH, Palette.PEOPLE, 15), name, words,
+                Pieces.door("Services › Health", Palette.ACCENT, () -> ui.servicesScreen.open("Health", ServicesScreen.OVERVIEW)));
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-padding: 8 12 8 12; " + Palette.block(Palette.RAISED, Palette.EDGE));
+        return row;
+    }
+
+    /** A fold of Wide's holding one of the page's old cards, made only while it is open: nothing the page said before is lost. */
+    private VBox today(String name, String caption, java.util.function.Supplier<javafx.scene.Node> card) {
+        String key = "today-" + name;
+        return Kept.scope(key, () -> details(key, caption, detailsOpen.contains(key) ? card.get() : null));
+    }
 
     /* =====================================================================
        THE WORDS. Everything the page says, worked out without a node, each
@@ -840,7 +1399,7 @@ final class PeopleScreen {
                 orphans >= .5 ? Palette.BAD : Palette.TEXT_HEAD, "orphans", "Their books: Household money"));
         out.add(new Tile("In prison", Icons.SAFETY, crime.prisoners(),
                 crime.getNotHeld() >= .5 ? people(crime.getNotHeld()) + " caught, not held" : "a cell for everyone caught",
-                Palette.TEXT_HEAD, "prisoners", "Services › Safety › Prisons"));
+                Palette.TEXT_HEAD, "prisoners", "Services › Safety"));
         return out;
     }
 
@@ -1044,9 +1603,12 @@ final class PeopleScreen {
         return box;
     }
 
-    /** The page brought to a card: the scroller it is in (the panel's body, or the menu's) set so the card sits near the top. */
+    /** The scroller the page is in: the panel's body, or the menu's. */
+    javafx.scene.control.ScrollPane scroller() { return narrow() && panelBody != null ? panelBody : ui.menuScroller; }
+
+    /** The page brought to a card: its scroller() set so the card sits near the top. */
     void scrollTo(javafx.scene.Node target) {
-        javafx.scene.control.ScrollPane scroller = narrow() && panelBody != null ? panelBody : ui.menuScroller;
+        javafx.scene.control.ScrollPane scroller = scroller();
         if (scroller == null || target == null || target.getScene() == null) return;
         javafx.scene.Node content = scroller.getContent();
         if (content == null) return;
@@ -1090,26 +1652,14 @@ final class PeopleScreen {
     /** Where each of peopleCells()' doors goes, in their order. */
     private Runnable[] vitalDoors() {
         return new Runnable[] {
-            () -> scrollTo(monthCard),
-            () -> scrollTo(workCard),
-            () -> scrollTo(homesCard),
+            () -> scrollTo(monthAt),
+            () -> scrollTo(workAt),
+            () -> scrollTo(homesAt),
             () -> toServices("Health", "General care"),
             this::showHouseholdMenu,
             () -> openOutside("Orphans"),
             () -> openOutside("No home"),
         };
-    }
-
-    /** The seven cells as the panel's figures: two rows of four and three (PanelPieces.figures), the same words and doors. */
-    javafx.scene.layout.GridPane panelFigures() {
-        Cell[] cells = peopleCells();
-        Runnable[] doors = vitalDoors();
-        List<PanelPieces.Figure> figures = new ArrayList<>();
-        for (int i = 0; i < cells.length; i++) {
-            Cell c = cells[i];
-            figures.add(PanelPieces.Figure.of(c.label(), c.value(), c.tone(), c.note()).to(c.where(), doors[i]));
-        }
-        return PanelPieces.figures(figures);
     }
 
     /**
@@ -1133,8 +1683,10 @@ final class PeopleScreen {
                 new javafx.animation.KeyValue(n, to, javafx.animation.Interpolator.EASE_OUT))));
     }
 
-    /** LIVING HERE's figure in the vitals as drawn (the wide bar's, or the panel's figures), or null. */
+    /** LIVING HERE's figure in the head as drawn (UX20), or in the vitals (the wide bar's, or the panel's figures), or null. */
     static Label headcount(javafx.scene.Node vitals) {
+        // UX20: the page's head marks its headcount (headCard()).
+        if (vitals != null && vitals.getProperties().get(HEAD_COUNT) instanceof Label marked) return marked;
         javafx.scene.Node first = null;
         if (vitals instanceof javafx.scene.layout.GridPane figures) {
             first = figures.getChildren().isEmpty() ? null : figures.getChildren().get(0);
@@ -1619,7 +2171,7 @@ final class PeopleScreen {
         pulls.setMaxWidth(Region.USE_PREF_SIZE);
         boxes.getChildren().addAll(
                 bridgeBox("jobs " + people(b.jobs()) + " × " + String.format("%.2f", b.perJob()) + " people · ¾",
-                        people(b.jobDraw()), null, Palette.TEXT_HEAD, () -> scrollTo(workCard), jobsTip(b)),
+                        people(b.jobDraw()), null, Palette.TEXT_HEAD, () -> scrollTo(workAt), jobsTip(b)),
                 op("×"),
                 jobsPull,
                 op("+"),
@@ -1647,101 +2199,6 @@ final class PeopleScreen {
         VBox c = card(0);
         c.getChildren().add(body);
         return c;
-    }
-
-    /**
-     * WHY PEOPLE COME in the panel (UX9): the formula as plain lines, one under another - the jobs' draw, the pull of the rent and the crime,
-     * the homes' draw, its three pulls, and the city this good draws - then what is living here against it, the housing ring and the
-     * verdict. Every figure the wide card's boxes and chips hold, with the same tips; a click on the jobs or the homes goes where it does there.
-     */
-    VBox bridgePanel() {
-        if (!drawStruck()) return bridgeNotStruck();
-        Bridge b = bridge();
-        VBox c = card(6);
-        VBox formula = Kept.column(4);
-        formula.getChildren().addAll(
-                Kept.scope("jobs", () -> door(PanelPieces.line("jobs " + people(b.jobs()) + " × " + String.format("%.2f", b.perJob())
-                        + " people each × ¾", people(b.jobDraw()), null, false), jobsTip(b), () -> scrollTo(workCard))),
-                Kept.scope("jobs pull", () -> door(PanelPieces.line("rent and crime", times(b.jobsPull()), null, false), JOBS_PULL_TIP, null)),
-                Kept.scope("room", () -> door(PanelPieces.line("room for " + people(b.homesFor()) + " people × ¼", people(b.homeDraw()), null, false),
-                        ROOM_TIP, () -> ui.buildScreen.openCategory(BuildAdvice.HOMES))),
-                Kept.scope("senior", () -> door(PanelPieces.line("senior care", times(b.senior()), null, false), SENIOR_TIP + " " + pullsTip(b), null)),
-                Kept.scope("rent", () -> door(PanelPieces.line("rent", times(b.rent()), null, false), pullsTip(b), null)),
-                Kept.scope("crime", () -> door(PanelPieces.line("crime", times(b.crime()), null, false), pullsTip(b), null)),
-                Kept.scope("draws", () -> door(PanelPieces.line("= a city this good draws", people(b.draws()), Palette.TEXT_HEAD, true), drawsTip(), null)));
-        c.getChildren().addAll(formula,
-                bulletBar(b.living(), b.draws(), Palette.PEOPLE, PanelPieces.CARD_WIDE,
-                        people(b.living()) + " living here against the draw · " + roomWords(b.draws(), b.living())),
-                housingRow(b),
-                whyBox(b, PanelPieces.CARD_WIDE - 110));
-        return c;
-    }
-
-    /** A line of the panel's formula with its tip, and where a click goes when it goes anywhere. */
-    private static HBox door(HBox line, String tip, Runnable go) {
-        Kept.tip(line, tip, 250);
-        if (go != null) {
-            Kept.give(line.cursorProperty(), javafx.scene.Cursor.HAND);
-            Kept.give(line.onMouseClickedProperty(), e -> go.run());
-        }
-        return line;
-    }
-
-    /* ---------------------------------- care ---------------------------------- */
-    /** Under the rings, only when they fire: death care's two alerts, and the unburied. */
-    List<javafx.scene.Node> careAlerts() {
-        List<javafx.scene.Node> out = new ArrayList<>();
-        Healthcare service = ui.game.getHealthcare();
-        Health health = ui.game.getHealth();
-        BuildingManager bm = ui.game.getBuildingManager();
-        double plots = bm.getCareCapacity(CareType.BURIAL);
-        double plotsLeft = Healthcare.plotsRemaining(plots, service.getPlotsUsed());
-        double monthsLeft = service.monthsOfPlotsLeft(plots);
-        // Kept: each alert a scope of its own, since they come and go.
-        // The outbreak, which the General care ring's card carried before Services' own cards drew the rings (UX9).
-        if (health.isOutbreak()) {
-            out.add(Kept.scope("outbreak", () -> chip(String.format("Outbreak, month %d",
-                    Math.max(1, ui.game.getMonth() - health.getOutbreakStarted() + 1)), Palette.BAD)));
-        }
-        if (service.isOverwhelmed()) {
-            out.add(Kept.scope("overwhelmed", () -> alert("Nowhere to bury them", String.format(
-                    "%s people are lying unburied. It is adding %.0f points to the sick rate "
-                    + "above, and it does not go away on its own. %s",
-                    people(service.getUnburied()),
-                    health.getUnburiedRate() * 100,
-                    plotsLeft <= 0 && plots > 0
-                            ? "Every plot in the city is full. Build another cemetery, or a "
-                              + "crematorium, which needs almost no land."
-                            : "Build a cemetery or a crematorium. A cemetery is cheap and "
-                              + "vast; a crematorium is the opposite."))));
-        } else if (ui.servicesScreen.groundFull()) {
-            // A full ground is a warning on its own, as the death care ring says and Services' page notices (UX9).
-            out.add(Kept.scope("ground full", () -> alert("Every burial plot is taken: the ground is full",
-                    "The land never comes back and a cemetery cannot be un-filled. Whoever dies now is cremated, or is left "
-                    + "where they fell until there is a crematorium or another cemetery.", ui.servicesScreen.groundFullTone())));
-        }
-        if (ui.servicesScreen.deathCareFilling()) {
-            out.add(Kept.scope("strained", () -> alert("Death care is filling up",
-                    (service.getCremationUtilisation() >= Healthcare.STRAINED
-                        ? String.format("The crematoria are at %.0f%% of what they can handle. ",
-                                service.getCremationUtilisation() * 100)
-                        : String.format("The ground runs out in about %,.0f months at this "
-                                + "rate. ", monthsLeft))
-                    + "A cemetery is a stock, not a rate: it is fine until the month it is "
-                    + "full, and then people start piling up immediately. Plots are consumed "
-                    + "permanently — the land never comes back.")));
-        }
-        /*
-         * The unburied get their own line rather than a place in a ring,
-         * because they are the one thing here that is an emergency rather than
-         * a level - and because a player seeing the sick rate climb with full
-         * hospital coverage has no other way to find out why.
-         */
-        if (service.getUnburied() > 0 && !service.isOverwhelmed()) {
-            out.add(Kept.scope("unburied", () -> sentence(String.format("%s lying unburied, adding %.1f points to the sick rate.",
-                    people(service.getUnburied()), health.getUnburiedRate() * 100), Palette.BAD_TEXT)));
-        }
-        return out;
     }
 
     /* ---------------------------------- homes ---------------------------------- */
@@ -2507,7 +2964,7 @@ final class PeopleScreen {
         HouseholdBalance bal = ui.game.getHouseholdBalance();
         switch (name) {
             case "Students":  toServices("Education", null); return;
-            case "In prison": toServices("Safety", "Prisons"); return;
+            case "In prison": toServices("Safety", ServicesScreen.OVERVIEW); return;
             case "Orphans": {
                 Household most = null;
                 for (AgeBand b : AgeBand.values()) {
@@ -3297,6 +3754,16 @@ final class PeopleScreen {
        household with savings would like to spend. The city's month is a
        waterfall, with the bank's account fees a step of their own (the
        statement left them out and did not foot).
+
+       THE MATRIX IS THE PAGE (UX20, mockup 11), in the panel as in Wide: two
+       bands of shapes (young adults, established), the retired under it by the
+       tier they retired from, those outside the families a tile each, every
+       cell on one scale from deep red to deep green (matrixWash, the one
+       function) and a switch over it, Left over | Months of cover
+       (HouseholdBalance.monthsOfCover). The panel's one-line-per-tier rows,
+       the retired's twenty list rows, the "who they are" fold and the
+       one-household-or-all strip went into it; the head keeps the share going
+       short, the verdict's sentence and four companions.
        ===================================================================== */
 
     /** Which cell is open: "tier:shape", with ":YOUNG" for that stage, or "OUT:" and a ledger's key. Empty for none. */
@@ -3423,13 +3890,6 @@ final class PeopleScreen {
         String word = shortKinds > 0 ? "short" : !hungry.isEmpty() ? "hungry"
                 : !savings.isEmpty() ? "on savings" : "covered";
         return new Verdict(tone, word, words, whole, kinds, shortKinds, savings, hungry);
-    }
-
-    /** "out of work, EI run out": a label in a sentence, its first letter only lowered - and not an acronym's. */
-    static String lowerFirst(String s) {
-        if (s == null || s.isEmpty()) return "";
-        if (s.length() > 1 && Character.isUpperCase(s.charAt(1))) return s;
-        return Character.toLowerCase(s.charAt(0)) + s.substring(1);
     }
 
     /**
@@ -3621,7 +4081,28 @@ final class PeopleScreen {
     /** The key whose books this draw shows: the cell open, or with none open the most common household's (never kept in openCell). */
     private String shownCell = "";
 
-    /** The page in Wide: the head with its chips, the five vitals, the verdict, the grid beside the books of a household, then the lower half. */
+    /** The key a tier's books open under, with the tier's row after it ("tier:0"): a column head's click, where a cell's key is "row:SHAPE" (UX20). */
+    static final String TIER_KEY = "tier:";
+
+    /** The two halves of an open household's books, as the switch names them (UX20, mockup 13). */
+    static final String FLOW_HALF = "The flow", STATEMENT_HALF = "The statement";
+
+    /**
+     * Which half of the books shows: false the month as a flow, which opens first, true its statement. Kept across a month and from one
+     * cell to the next, as yearView is the month's and the year's: a field of the screen, so the clock's redraw draws what was chosen.
+     */
+    boolean statementView = false;
+
+    /** Where the books' flow is looked at from: the clock's redraw never moves it, and a household another opened starts at fit (Camera.on). */
+    final SankeyPane.Camera booksCamera = new SankeyPane.Camera();
+
+    /** The room the books' two-way switch takes before its chips wrap (the flow's and the statement's, and the gap between): the rest of the line is its caption's. */
+    private static final double BOOKS_SWITCH = 180;
+
+    /** The doors of the books' flow, as HouseholdFlow names them: the tax's and the rent's. */
+    private static final String TAX_DOOR = HouseholdFlow.TAX_DOOR, HOMES_DOOR = HouseholdFlow.HOMES_DOOR;
+
+    /** The page in Wide: the head with its chips and the money head, the matrix beside the books of a household, then the lower half. */
     private void drawWideHousehold() {
         HouseholdAccounts hh = ui.game.getHouseholds();
         HouseholdBalance bal = ui.game.getHouseholdBalance();
@@ -3634,19 +4115,11 @@ final class PeopleScreen {
         VBox page = widePage();
         page.getChildren().add(Kept.scope("head", () -> pageHead("People", Palette.PEOPLE, this::showPopulationInfoMenu,
                 "Household money", IN_DOLLARS, pageChips(false))));
-        page.getChildren().add(Kept.scope("vitals", this::moneyVitals));
-        page.getChildren().add(Kept.scope("verdict", this::verdictRow));
-        Verdict said = verdict();
-        if (!said.hungry().isEmpty() || !said.onSavings().isEmpty()) page.getChildren().add(Kept.scope("who", () -> kindsFold(said)));
+        page.getChildren().add(Kept.scope("head card", this::moneyHead));
 
-        Consumption.YearPoint basket = ui.game.basketYear();
-        if (basket != null) {
-            page.getChildren().add(Kept.scope("year basket", () -> sentence(yearBasket(basket), Palette.TEXT_MUTED)));
-        }
-
-        // The grid is a scope, and the open cell's books a scope keyed by the cell: another cell opened is drawn from
+        // The matrix is a scope, and the open cell's books a scope keyed by the cell: another cell opened is drawn from
         // nodes of its own, not over the last one's (the quiet books are the key "").
-        VBox grid = Kept.scope("grid", () -> affordabilityGrid(hh, bal, families));
+        VBox grid = Kept.scope("grid", () -> householdMatrix(hh, bal, families));
         VBox[] opened = new VBox[1];
         javafx.scene.Node panel = Kept.scope("books:" + shownCell + (byDefault ? ":common" : ""), () -> {
             opened[0] = statementOf(shownCell, hh, bal, families);
@@ -3666,6 +4139,10 @@ final class PeopleScreen {
             revealOpened = false;
         }
 
+        Consumption.YearPoint basket = ui.game.basketYear();
+        if (basket != null) {
+            page.getChildren().add(Kept.scope("year basket", () -> sentence(yearBasket(basket), Palette.TEXT_MUTED)));
+        }
         page.getChildren().addAll(
                 Kept.scope("short head", () -> sectionHead("WHO GOES SHORT, AND WHY",
                         hint("the two hungers, and every kind of household's baskets"))),
@@ -3695,178 +4172,96 @@ final class PeopleScreen {
         return c;
     }
 
-    /** The five money vitals as a bar, centred. */
-    private VBox moneyVitals() {
-        Cell[] cells = moneyCells();
-        VBox[] drawn = new VBox[cells.length];
-        for (int i = 0; i < cells.length; i++) {
-            Cell c = cells[i];
-            Runnable door = moneyDoor(c);
-            drawn[i] = door == null ? limitCell(c.label(), c.value(), c.note(), c.tone())
-                    : limitCell(c.label(), c.value(), c.note(), c.tone(), c.where(), door);
-            if (door == null && c.where() != null) Kept.tip(drawn[i], c.where(), 250);
-        }
-        VBox vitals = Kept.column(0, vitalsBar(drawn));
-        vitals.setAlignment(Pos.CENTER);
-        return vitals;
-    }
-
-    /** The five money vitals as the panel's figures, in one row (PanelPieces.figures): the same words and the same door. */
-    private javafx.scene.layout.GridPane moneyFigures() {
-        List<PanelPieces.Figure> figures = new ArrayList<>();
-        for (Cell c : moneyCells()) figures.add(PanelPieces.Figure.of(c.label(), c.value(), c.tone(), c.note()).to(c.where(), moneyDoor(c)));
-        return PanelPieces.figures(figures);
-    }
-
     /** How wide the verdict's sentence runs in Wide before it wraps. */
     private static final double VERDICT_WIDE = 900;
 
-    /** The verdict over the grid, its chip and its one sentence, and the two chips that say one household or all of them. */
-    private HBox verdictRow() {
-        Verdict v = verdict();
-        HBox verdictLine = Kept.scope("line", () -> {
-            HBox line = Kept.row(Palette.GAP, chip(v.word(), v.tone(), Palette.SIZE_LABEL),
-                    infoLine(v.words(), v.whole(), false, Palette.SIZE_BODY, Palette.TEXT_BODY, VERDICT_WIDE));
-            line.setAlignment(Pos.CENTER_LEFT);
-            return line;
-        });
-        HBox.setHgrow(verdictLine, Priority.ALWAYS);
-        javafx.scene.layout.FlowPane views = Kept.scope("views", () -> viewsStrip(Pos.CENTER_RIGHT, 240));
-        HBox row = Kept.row(Palette.GAP_LOOSE, verdictLine, views);
-        row.setAlignment(Pos.CENTER_LEFT);
-        return row;
-    }
+    /** The indexes in moneyCells() of the four the head keeps and the hero it leads with (mockup 11's head has these, and not the income per resident). */
+    private static final int KEEP_AT = 0, RENT_AT = 1, SHORT_AT = 2, WITHOUT_AT = 4;
 
-    /** "One household" and "All of them": what a cell of the grid counts, in both forms. */
-    private javafx.scene.layout.FlowPane viewsStrip(Pos at, double wrap) {
-        javafx.scene.layout.FlowPane strip = chipStrip(new String[] {"One household", "All of them"},
-                householdPerFamily ? "One household" : "All of them", Palette.SIZE_LABEL, name -> {
-                    householdPerFamily = "One household".equals(name);
-                    showHouseholdMenu();
-                });
-        strip.setAlignment(at);
-        strip.setPrefWrapLength(wrap);
-        strip.setMinWidth(Region.USE_PREF_SIZE);
-        return strip;
-    }
+    /** What the retired companion's tooltip says: the pension is the model's (HouseholdAccounts.getPensionPerSenior()), the retired's cells are under the matrix. */
+    private static final String RETIRED_PAY = "What the pension pays one retired person in a month. Every retired household is a cell of the matrix, by the tier it retired from.";
 
     /**
-     * The kinds that go hungry or live on savings, by name with their people, in a fold of Wide under the verdict (UX9: the verdict says
-     * how many in one sentence, and these are who): two or three kinds across, at the label's size. Null when there are none.
+     * The page's head (UX20, mockup 11): the share going short as the hero with its note, the verdict's one sentence under it, and beside
+     * the hero four companions - the kinds in the red, the retired's pension, what they keep, what rent takes - each the model's own
+     * figure (moneyCells(); HouseholdAccounts.getPensionPerSenior()). The form of People's head (headCard()), in both forms of the page.
      */
-    private VBox kindsFold(Verdict v) {
-        if (v.hungry().isEmpty() && v.onSavings().isEmpty()) return null;
-        VBox list = detailsOpen.contains("who") ? Kept.scope("who they are", () -> kindsList(v)) : null;
-        return details("who", "who they are", list);
+    VBox moneyHead() {
+        HouseholdAccounts hh = ui.game.getHouseholds();
+        Cell[] cells = moneyCells();
+        Cell hero = cells[SHORT_AT];
+        double pension = toDollars(hh.getPensionPerSenior());
+        List<Cell> beside = List.of(cells[WITHOUT_AT],
+                new Cell("THE RETIRED", tightMoney(pension), "a pension a head", pension > 0 ? Palette.TEXT_HEAD : Palette.BAD, RETIRED_PAY),
+                cells[KEEP_AT], cells[RENT_AT]);
+
+        Label caption = Kept.label(hero.label());
+        caption.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+        caption.setMinWidth(Region.USE_PREF_SIZE);
+        Label share = figure(hero.value(), 28, hero.tone());
+        Label move = words(hero.note(), Palette.SIZE_BODY, Palette.TEXT_LABEL);
+        VBox big = Kept.column(0, caption, share);
+        Runnable door = moneyDoor(hero);
+        big.setStyle(door != null ? "-fx-cursor: hand;" : "-fx-cursor: default;");
+        if (door != null) Kept.give(big.onMouseClickedProperty(), e -> door.run());
+        if (hero.where() != null) Kept.tip(big, hero.where(), 250);
+        HBox line = Kept.row(10, big, move);
+        line.setAlignment(Pos.BOTTOM_LEFT);
+        VBox left = Kept.column(0, line);
+        left.setMinWidth(0);
+        HBox.setHgrow(left, Priority.ALWAYS);
+
+        int across = narrow() ? 2 : 4;
+        javafx.scene.layout.GridPane companions = equalColumns(across, 14);
+        companions.setMinWidth(Region.USE_PREF_SIZE);
+        companions.setPrefWidth(narrow() ? 230 : 560);
+        companions.setMaxWidth(narrow() ? 230 : 560);
+        for (int i = 0; i < beside.size(); i++) {
+            Cell c = beside.get(i);
+            companions.add(Kept.scope(c.label(), () -> moneyCompanion(c)), i % across, i / across);
+        }
+        HBox top = Kept.row(16, left, companions);
+        top.setAlignment(Pos.TOP_LEFT);
+
+        Verdict v = verdict();
+        HBox said = Kept.scope("said", () -> {
+            HBox sentence = infoLine(v.words(), v.whole(), false, Palette.SIZE_BODY, Palette.TEXT_BODY, narrow() ? PanelPieces.WIDE - 44 : VERDICT_WIDE);
+            sentence.setAlignment(Pos.TOP_LEFT);
+            return sentence;
+        });
+        VBox c = card(8);
+        c.getChildren().addAll(top, said);
+        return c;
     }
 
-    private VBox kindsList(Verdict v) {
-        VBox box = Kept.column(8);
-        if (!v.hungry().isEmpty()) box.getChildren().add(Kept.scope("hungry", () -> kindsGroup("Going hungry", Palette.BAD_SOFT, v.hungry())));
-        if (!v.onSavings().isEmpty()) box.getChildren().add(Kept.scope("savings", () -> kindsGroup("Living on their savings", Palette.WARN, v.onSavings())));
+    /** One of the head's companions: its small caps name, its figure in its own tone and its note; the cell's words in its tooltip. */
+    private VBox moneyCompanion(Cell c) {
+        Label name = Kept.label(c.label());
+        name.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        name.setWrapText(true);
+        name.setMinWidth(0);
+        name.setMinHeight(Region.USE_PREF_SIZE);
+        VBox box = Kept.column(1, name, figure(c.value(), Palette.SIZE_SECTION, c.tone()));
+        if (!c.note().isEmpty()) box.getChildren().add(Kept.scope("note", () -> PanelPieces.note(c.note(), Palette.TEXT_MUTED)));
+        if (c.where() != null) Kept.tip(box, c.where(), 250);
+        box.setMinWidth(0);
         return box;
     }
-
-    /** One group of kinds under its head, in three columns. */
-    private VBox kindsGroup(String head, String tone, List<Kind> kinds) {
-        Label title = words(head + " · " + kinds.size() + (kinds.size() == 1 ? " kind" : " kinds"), Palette.SIZE_LABEL, tone);
-        javafx.scene.layout.GridPane across = equalColumns(KINDS_ACROSS, 16);
-        for (int i = 0; i < kinds.size(); i++) {
-            Kind k = kinds.get(i);
-            across.add(Kept.scope(k.key(), () -> words(k.words(), Palette.SIZE_LABEL, Palette.TEXT_BODY)), i % KINDS_ACROSS, i / KINDS_ACROSS);
-        }
-        return Kept.column(4, title, across);
-    }
-
-    /** How many kinds stand across in the fold of who goes hungry. */
-    private static final int KINDS_ACROSS = 3;
 
     /* ---------------------------------------------------------------------
        THE PANEL'S FORM OF THE PAGE (UX9, 2026-12-01)
 
        Beside the map the page is the two tabs over a body that scrolls: the
-       five figures, the verdict in one sentence, the open household's books,
-       then the grid as rows - a row to a pay tier with earners, the retired
-       and the outside a row each, the table itself behind one Open wide - and
-       the lower half as it stands.
+       head, the open household's books, then the matrix itself (UX20,
+       householdMatrix(): the same one as Wide's, its name column and its
+       figures shortened to fit six tiers at 560 px) - and the lower half as
+       it stands.
        --------------------------------------------------------------------- */
 
-    /** One pay tier with earners as the panel's row: its wage, how many of its kinds end the month short, and what its households keep. */
-    record TierLine(int tier, String name, double wage, int kinds, int shortKinds, double homes, double keeps, boolean goingShort) {
-        /** "8 of 16 kinds short". */
-        String kindsWords() { return kinds == 0 ? "no working household" : shortKinds + " of " + kinds + (kinds == 1 ? " kind short" : " kinds short"); }
-    }
-
-    /** Every pay tier with earners, as the grid's columns have them: the model's figures of the tier, one line each. */
-    List<TierLine> tierLines(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families) {
-        List<TierLine> out = new ArrayList<>();
-        for (int t : earningTiers(hh, families)) {
-            int kinds = 0, shortKinds = 0;
-            for (AdultStage stage : AdultStage.values()) for (FamilyStructure shape : FamilyStructure.values()) {
-                if (shape.isRetired()) continue;
-                HouseholdAccounts.Statement s = hh.statementFor(families, shape, PayTier.values()[t], stage);
-                if (s.households() < .5) continue;
-                kinds++;
-                if (s.left() < 0) shortKinds++;
-            }
-            double homes = hh.getRowHouseholds(t);
-            double per = householdPerFamily && homes >= .5 ? homes : 1;
-            out.add(new TierLine(t, hh.getRowLabel(t), hh.wagePerEarner(families, PayTier.values()[t]), kinds, shortKinds, homes,
-                    toDollars(hh.getRowSaving(t)) / per, bal.isGoingShort(t)));
-        }
-        return out;
-    }
-
-    /** What the tier row's figure is: one household's or the whole tier's. */
-    private String keepsWords() { return householdPerFamily ? "a household keeps" : "the tier keeps"; }
-
-    /** ...and the section's hint over them, in the view it is in. */
-    private String tierHint() { return householdPerFamily ? "what a household keeps in a month" : "what each tier keeps in a month"; }
-
-    /** One pay tier as a row: "Unskilled · $23 a wage" and its kinds short at the left, what every household of the tier keeps at the right. */
-    private HBox tierRow(TierLine t) {
-        Label name = Kept.label(t.name() + " · " + tightMoney(toDollars(t.wage())) + " a wage");
-        name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
-        name.setWrapText(true);
-        name.setMinWidth(0);
-        Label kinds = Kept.label(t.kindsWords());
-        kinds.setStyle(Palette.words(Palette.SIZE_LABEL, t.kinds() == 0 ? Palette.TEXT_MUTED : t.shortKinds() > 0 ? Palette.BAD_SOFT : Palette.GOOD));
-        VBox left = Kept.column(2, name, kinds);
-        left.setMinWidth(0);
-        HBox.setHgrow(left, Priority.ALWAYS);
-
-        boolean any = t.homes() >= .5;
-        Label keeps = Kept.label(any ? tightMoney(t.keeps()) : "—");
-        keeps.setStyle(Palette.figure(Palette.SIZE_HEADING, !any ? Palette.TEXT_LABEL : t.keeps() < 0 ? Palette.BAD : Palette.GOOD));
-        keeps.setMinWidth(Region.USE_PREF_SIZE);
-        Label what = Kept.label(keepsWords());
-        what.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        what.setMinWidth(Region.USE_PREF_SIZE);
-        VBox right = Kept.column(2, keeps, what);
-        right.setAlignment(Pos.CENTER_RIGHT);
-        right.setStyle(t.goingShort() ? "-fx-border-color: " + Palette.ALERT_EDGE + "; -fx-border-width: 0 0 2 0;" : "-fx-padding: 0;");
-
-        HBox row = Kept.row(10, left, right);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.setMaxWidth(Double.MAX_VALUE);
-        row.setStyle("-fx-padding: 6 10 6 10; -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 8;"
-                + " -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";");
-        Kept.tip(row, t.name() + ": every household of the tier" + (t.goingShort() ? ", buying less food than it wants" : "")
-                + "\n" + t.kindsWords() + " of the month, after the shopping they did", 300);
-        return row;
-    }
-
-    /** What the panel says where the grid's table stands: one Open wide. */
-    static final String GRID_WIDE = "Every kind of household by pay tier is a table";
-
-    /** The whole line a row of the panel's grid says of the tiers that earn nothing: "No elite earns here". */
-    private HBox gridWide() {
-        return PanelPieces.openWide(ui, GRID_WIDE, "what each kind keeps in a month, by shape, adult stage and pay tier");
-    }
-
     /**
-     * The page in the panel: the five figures, the verdict, the open household's books, then the tiers, the retired, the outside and the
-     * lower half stacked (the next slice's cards, each behind Open wide where it will not fit).
+     * The page in the panel (UX20): the head, the open household's books (or one line saying where they will stand), the matrix as the body -
+     * the families in their two bands, the retired, those outside the families - the year's basket, and the lower half stacked as it was
+     * (each card behind Open wide where it will not fit).
      */
     private void drawPanelHousehold() {
         HouseholdAccounts hh = ui.game.getHouseholds();
@@ -3876,12 +4271,9 @@ final class PeopleScreen {
         shownCell = openCell;
 
         VBox column = PanelPieces.column();
-        column.getChildren().add(Kept.scope("figures", this::moneyFigures));
-        column.getChildren().add(Kept.scope("verdict", this::panelVerdict));
-        Consumption.YearPoint basket = ui.game.basketYear();
-        if (basket != null) column.getChildren().add(Kept.scope("year basket", () -> PanelPieces.sentence(yearBasket(basket), Palette.TEXT_MUTED)));
+        column.getChildren().add(Kept.scope("head card", this::moneyHead));
 
-        // The open household's books stand under the verdict, brought into view by the click that opened them; with none open one line says where they will be.
+        // The open household's books stand under the head, brought into view by the click that opened them; with none open one line says where they will be.
         VBox[] opened = new VBox[1];
         if (!openCell.isEmpty()) {
             javafx.scene.Node card = Kept.scope("books:" + openCell, () -> panelBooks(hh, bal, families, opened));
@@ -3891,22 +4283,9 @@ final class PeopleScreen {
             column.getChildren().add(Kept.scope("quiet books", () -> PanelPieces.note("Click a household below to open its books here", Palette.TEXT_MUTED)));
         }
 
-        column.getChildren().add(Kept.scope("tiers head", () -> PanelPieces.heading("BY PAY TIER", IN_DOLLARS, tierHint())));
-        for (TierLine t : tierLines(hh, bal, families)) column.getChildren().add(Kept.scope("tier:" + t.tier(), () -> tierRow(t)));
-        String missing = noEarnersWords(hh, earningTiers(hh, families));
-        if (missing != null) column.getChildren().add(Kept.scope("no earners", () -> PanelPieces.note(missing, Palette.TEXT_MUTED)));
-        column.getChildren().add(Kept.scope("grid wide", this::gridWide));
-
-        String section = "";
-        for (Other o : others(hh, bal, families)) {
-            if (!o.section().equals(section)) {
-                section = o.section();
-                boolean retired = "retired".equals(section);
-                column.getChildren().add(Kept.scope("head:" + section, () -> PanelPieces.heading(retired ? "THE RETIRED" : "OUTSIDE THE FAMILIES",
-                        BELOW_THE_RULE, o.caption().substring(o.caption().indexOf("·") + 2))));
-            }
-            column.getChildren().add(Kept.scope(o.own().key(), () -> otherPanelRow(o)));
-        }
+        column.getChildren().add(Kept.scope("grid", () -> householdMatrix(hh, bal, families)));
+        Consumption.YearPoint basket = ui.game.basketYear();
+        if (basket != null) column.getChildren().add(Kept.scope("year basket", () -> PanelPieces.sentence(yearBasket(basket), Palette.TEXT_MUTED)));
 
         // The lower half (UX9, slice C2b): who goes short and why, the city's month, what they have put by, and the debt - each as rows or figures;
         // what is a chart or a table of many columns is a line and Open wide.
@@ -4021,22 +4400,6 @@ final class PeopleScreen {
         c.getChildren().add(debtPanel.draw(ui.game, this::showHouseholdMenu, false, true));
         return c;
     }
-
-    /** The verdict in the panel: the chip and its one sentence, and under them the strip that says one household or all of them. */
-    private VBox panelVerdict() {
-        Verdict v = verdict();
-        HBox line = Kept.scope("line", () -> {
-            HBox row = Kept.row(Palette.GAP, chip(v.word(), v.tone(), Palette.SIZE_LABEL),
-                    infoLine(v.words(), v.whole(), false, Palette.SIZE_BODY, Palette.TEXT_BODY, PanelPieces.WIDE - VERDICT_CHIP));
-            row.setAlignment(Pos.TOP_LEFT);
-            return row;
-        });
-        javafx.scene.layout.FlowPane views = Kept.scope("views", () -> viewsStrip(Pos.CENTER_LEFT, PanelPieces.WIDE));
-        return Kept.column(8, line, views);
-    }
-
-    /** The room the verdict's chip takes in the panel ("on savings", the longest word, and its gap). */
-    private static final double VERDICT_CHIP = 96;
 
     /** The open household's books as a card in the panel: its statement under a close link. */
     private javafx.scene.Node panelBooks(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, VBox[] opened) {
@@ -4537,25 +4900,8 @@ final class PeopleScreen {
     static final double TIER_COL = 96;
     static final double SHAPE_COL = 244;
 
-    /**
-     * The key a matrix grid keeps its columns under - the household's name, then the tiers with earners - made once for each count in the
-     * grid's life (KP2b) and added to it at each draw as one list. One list per grid, not one for every grid: a constraint holds each grid it
-     * is added to, so a shared one would hold every grid ever made.
-     */
+    /** The key a matrix grid keeps its columns under, then the count of tiers and the form: one list for each, made once in the grid's life (KP2b). */
     private static final String MATRIX_COLUMNS = "people.matrixColumns";
-
-    private static List<javafx.scene.layout.ColumnConstraints> matrixColumns(int tiers) {
-        List<javafx.scene.layout.ColumnConstraints> columns = new ArrayList<>();
-        javafx.scene.layout.ColumnConstraints nameCol = new javafx.scene.layout.ColumnConstraints(SHAPE_COL);
-        nameCol.setHalignment(javafx.geometry.HPos.LEFT);
-        columns.add(nameCol);
-        for (int t = 0; t < tiers; t++) {
-            javafx.scene.layout.ColumnConstraints spec = new javafx.scene.layout.ColumnConstraints(TIER_COL);
-            spec.setHalignment(javafx.geometry.HPos.RIGHT);
-            columns.add(spec);
-        }
-        return List.copyOf(columns);
-    }
 
     /** The pay tiers drawn as columns, by index: those with earners in some family, or with households; every tier when none has (a column of dashes is worse than none). */
     List<Integer> earningTiers(HouseholdAccounts hh, FamilyModel families) {
@@ -4577,189 +4923,501 @@ final class PeopleScreen {
         return "No " + list + " earns here";
     }
 
-    /** The tiers drawn as columns in this draw of the grid, by index, set by affordabilityGrid() and read by the rows it draws under. */
-    private List<Integer> shownTiers = List.of(0, 1, 2, 3, 4, 5);
     /**
-     * Household shape down the side, pay tier across the top, and in every cell
-     * what that household has left at the end of the month.
+     * How wide the matrix's name column is: in Wide an icon and a shape's whole name; in the panel an icon and its short name
+     * (shortShape), so that six tiers keep their columns at the panel's 560 px.
      */
-    VBox affordabilityGrid(HouseholdAccounts hh, HouseholdBalance bal,
-                                   FamilyModel families) {
+    static final double MATRIX_NAME_WIDE = 190, MATRIX_NAME_PANEL = 104;
 
-        // Kept (KP7): the grid hands back its column constraints on being handed back (Kept.Grid.stage clears them), and takes them again here,
-        // so they are set every draw - as the grid's one list of columns, made once (KP2b), not seven made again and added one by one. Each row is a
-        // scope keyed by what it is (a family shape, the tier row, a ledger's key, a section's caption) and each cell inside it keyed by its
-        // tier, so a row that comes or goes hands nobody's cell to a neighbour.
+    /**
+     * The least a tier's column is in the panel (a cell's widest word, "never short", and its room), and what a character of a tier's head takes
+     * at the label's size: a head's longest word, whole, sets its column, the six of them together leaving the names theirs at 560 px.
+     */
+    private static final double PANEL_TIER_LEAST = 62, HEAD_CHAR = 6;
+
+    /** The gap between the matrix's columns, and the height of a cell (px). */
+    private static final double MATRIX_GAP = 2, MATRIX_ROW = 18;
+
+    /** The room the matrix's two-way switch takes before its chips wrap: the rest of the line is its heading's. */
+    private static final double MATRIX_SWITCH = 240;
+
+    /** The matrix's two views, as the switch names them: the month left over, and the months a shortfall is carried by what a household has put by. */
+    static final String LEFT_VIEW = "Left over", COVER_VIEW = "Months of cover";
+
+    /** What a cell says of a household that is never short: its month leaves it nothing below nothing, so there is no end to its cover. */
+    static final String NEVER_SHORT = "never short";
+
+    /**
+     * Which view the matrix shows (UX20): left over, or months of cover. Kept across a month and from one visit to the next, a field of
+     * the screen as statementView is: the clock's redraw draws what was chosen, and the switch's chips are made once.
+     */
+    boolean coverView = false;
+
+    /** How much of what a household takes in, kept or lacking, the left-over scale's deepest green or red stands for: a month short by half its pay is as red as it goes. */
+    static final double LEFT_DEEPEST = .5;
+
+    /** How many months of cover the cover scale takes for a household that is carried a full year; never short is above it. */
+    static final double COVER_YEAR = 12;
+
+    /** Where on the cover scale a year of cover stands (0 months is -1, never short +1): below never short, so that a cell short for a year and one never short differ. */
+    static final double COVER_YEAR_SHADE = .6;
+
+    /** How much of the verdict's colour the scale lets through over the ground at its faintest and at its deepest (an opacity). */
+    static final double WASH_FAINTEST = .2, WASH_DEEPEST = .58;
+
+    /** The scale's places the legend draws, from the deepest red to the deepest green. */
+    private static final double[] LEGEND_AT = {-1, -.5, .25, .6, 1};
+
+    /**
+     * The left-over scale: where a month that leaves `left` a household taking in `base` (both dollars) stands, -1 the deepest red, +1
+     * the deepest green, exactly 0 for a month that leaves exactly nothing. The share of what it takes in, so that a city of $23 wages and
+     * one of $621k wages read alike; a household taking in nothing is measured against a dollar.
+     */
+    static double leftOverShade(double left, double base) {
+        if (Math.abs(left) < .005) return 0;
+        return Math.max(-1, Math.min(1, left / Math.max(Math.abs(base), 1) / LEFT_DEEPEST));
+    }
+
+    /** The cover scale: where `months` of cover stands, 0 months the deepest red, a year of it COVER_YEAR_SHADE, never short (infinity) +1. */
+    static double coverShade(double months) {
+        if (Double.isInfinite(months)) return 1;
+        return -1 + (1 + COVER_YEAR_SHADE) * Math.min(1, Math.max(0, months) / COVER_YEAR);
+    }
+
+    /**
+     * The one function for the matrix's colour: the wash behind a cell at a place on either scale - the verdict's red (Palette.BAD) below
+     * nothing and its green (Palette.GOOD) above, the deeper the further from the middle; nothing at all at the middle is a faint grey.
+     */
+    static String matrixWash(double at) {
+        if (at == 0) return "rgba(255,255,255,0.05)";
+        javafx.scene.paint.Color verdict = javafx.scene.paint.Color.web(at < 0 ? Palette.BAD : Palette.GOOD);
+        double opacity = WASH_FAINTEST + (WASH_DEEPEST - WASH_FAINTEST) * Math.min(1, Math.abs(at));
+        return String.format(java.util.Locale.ROOT, "rgba(%d,%d,%d,%.2f)", Math.round(verdict.getRed() * 255),
+                Math.round(verdict.getGreen() * 255), Math.round(verdict.getBlue() * 255), opacity);
+    }
+
+    /**
+     * A cell's months of cover in words: "never short", "0.4 mo" to a decimal under ten months, "12 mo" from ten, "3 mo" where the
+     * decimal is a nought; null for NaN, a cell nobody lives in, which is blank.
+     */
+    static String coverWords(double months) {
+        if (Double.isNaN(months)) return null;
+        if (Double.isInfinite(months)) return NEVER_SHORT;
+        if (months >= 1000) return ">999 mo";
+        if (months >= 10) return Math.round(months) + " mo";
+        String one = String.format(java.util.Locale.ROOT, "%.1f", months);
+        if (months > 0 && one.equals("0.0")) return "<0.1 mo";
+        return (one.endsWith(".0") ? one.substring(0, one.length() - 2) : one) + " mo";
+    }
+
+    /** The matrix's columns: the household's name, then the tiers shown, each at its width (made once for each set of widths in a grid's life, KP2b). */
+    private static List<javafx.scene.layout.ColumnConstraints> matrixColumns(double name, double[] tiers) {
+        List<javafx.scene.layout.ColumnConstraints> columns = new ArrayList<>();
+        javafx.scene.layout.ColumnConstraints nameCol = new javafx.scene.layout.ColumnConstraints(name);
+        nameCol.setHalignment(javafx.geometry.HPos.LEFT);
+        columns.add(nameCol);
+        for (double tier : tiers) {
+            javafx.scene.layout.ColumnConstraints spec = new javafx.scene.layout.ColumnConstraints(tier);
+            spec.setHalignment(javafx.geometry.HPos.RIGHT);
+            columns.add(spec);
+        }
+        return List.copyOf(columns);
+    }
+
+    /** The pay tiers drawn as columns, by index: those with earners or households, and any a retired household retired from (no household is left without its cell). */
+    private List<Integer> matrixTiers(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families) {
+        List<Integer> out = new ArrayList<>(earningTiers(hh, families));
+        for (int t = 0; t < HouseholdAccounts.RETIRED; t++) {
+            if (out.contains(t)) continue;
+            for (FamilyStructure shape : FamilyStructure.values()) {
+                if (!shape.isRetired()) continue;
+                Household c = bal.cell(shape, PayTier.values()[t]);
+                if (c != null && c.households() >= .5) {
+                    out.add(t);
+                    break;
+                }
+            }
+        }
+        java.util.Collections.sort(out);
+        return out;
+    }
+
+    /** The matrix's heading (i): what a cell is, and what the two views say. */
+    private static final String MATRIX_INFO = "Every cell is one kind of household - a family shape at a pay tier, in a stage of adult life - and what its month "
+            + "leaves it after the tax, the rent, the fees and the shopping: red where it ends short, green where something is left, deeper the more of its pay. "
+            + "Months of cover says how long what it has put by carries that shortfall. A click on a cell opens that household's books.";
+
+    /**
+     * Everyone's month (UX20, mockup 11): the page's body in both forms. Every family shape down the side in two bands, young adults and
+     * established; the pay tiers across, each head its icon, its name and its wage; each cell the month's left over (or its months of
+     * cover) on the one scale, blank where nobody lives; an "every household" row that foots the columns. Under it the retired by the tier
+     * they retired from, then the people outside the families, a tile each. A click on a cell opens that household's books, a click on a
+     * head the tier's.
+     */
+    VBox householdMatrix(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families) {
+        boolean narrow = narrow();
+        List<Integer> tiers = matrixTiers(hh, bal, families);
+        double nameWidth = narrow ? MATRIX_NAME_PANEL : MATRIX_NAME_WIDE;
+        // Wide: a tier is TIER_COL across. The panel: each tier's column is its head's longest word, whole, and what room is left is shared out (to TIER_COL at most).
+        double[] tierWidths = new double[tiers.size()];
+        double used = nameWidth + MATRIX_GAP * tiers.size();
+        for (int i = 0; i < tierWidths.length; i++) {
+            int longest = 0;
+            for (String word : hh.getRowLabel(tiers.get(i)).split(" ")) longest = Math.max(longest, word.length());
+            tierWidths[i] = narrow ? Math.max(PANEL_TIER_LEAST, Math.ceil(longest * HEAD_CHAR) + 6) : TIER_COL;
+            used += tierWidths[i];
+        }
+        if (narrow) {
+            double extra = Math.max(0, PanelPieces.WIDE - used) / tierWidths.length;
+            for (int i = 0; i < tierWidths.length; i++) tierWidths[i] = Math.min(TIER_COL, Math.floor(tierWidths[i] + extra));
+        }
+        double width = nameWidth + MATRIX_GAP * tiers.size();
+        for (double w : tierWidths) width += w;
+        int span = tiers.size() + 1;
+
+        // Kept (KP7): the grid hands back its column constraints on being handed back, and takes them again here as the one list made once for
+        // this count and form. Each row is a scope keyed by what it is, each cell inside it keyed by its tier.
         javafx.scene.layout.GridPane grid = Kept.grid();
-        grid.setHgap(3);
-        grid.setVgap(3);
-
-        // A tier nobody earns in has no column (UX9): the tiers with earners are the columns, and the ones left out are named once, under the head.
-        List<Integer> tiers = earningTiers(hh, families);
-        shownTiers = tiers;
+        grid.setHgap(MATRIX_GAP);
+        grid.setVgap(MATRIX_GAP);
         @SuppressWarnings("unchecked")
         List<javafx.scene.layout.ColumnConstraints> columns = (List<javafx.scene.layout.ColumnConstraints>) grid.getProperties()
-                .computeIfAbsent(MATRIX_COLUMNS + tiers.size(), k -> matrixColumns(tiers.size()));
+                .computeIfAbsent(MATRIX_COLUMNS + (narrow ? "p" : "w") + java.util.Arrays.toString(tierWidths), k -> matrixColumns(nameWidth, tierWidths));
         Kept.columns(grid).addAll(columns);
 
         Kept.scope("head", () -> {
-            grid.add(gridCell("household", Palette.TEXT_LABEL, Palette.SIZE_LABEL, false), 0, 0);
             for (int c = 0; c < tiers.size(); c++) {
                 final int tier = tiers.get(c);
-                grid.add(Kept.scope(tier, () -> tierHead(hh, families, tier)), c + 1, 0);
+                grid.add(Kept.scope(tier, () -> tierHead(hh, families, tier, narrow)), c + 1, 0);
             }
         });
 
         int line = 1;
-        String missing = noEarnersWords(hh, tiers);
-        if (missing != null) {
-            Kept.scope("no earners", () -> {
-                Label none = Kept.label(missing);
-                none.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED) + " -fx-padding: 2 0 2 0;");
-                grid.add(none, 0, 1);
-                javafx.scene.layout.GridPane.setColumnSpan(none, tiers.size() + 1);
-            });
-            line++;
-        }
         for (AdultStage stage : AdultStage.values()) {
             boolean stageHeaded = false;
             for (FamilyStructure shape : FamilyStructure.values()) {
                 if (shape.isRetired() || !stage.forms(shape)) continue;
-
                 // A shape nobody of this stage lives in is not a row worth a line.
                 boolean lived = false;
                 for (int t = 0; t < HouseholdAccounts.RETIRED; t++) {
-                    if (hh.statementFor(families, shape, PayTier.values()[t], stage).households() >= .5) {
-                        lived = true;
-                    }
+                    if (hh.statementFor(families, shape, PayTier.values()[t], stage).households() >= .5) lived = true;
                 }
                 if (!lived) continue;
                 if (!stageHeaded) {
-                    line = gridSectionRow(grid, "stage:" + stage, stage.getLabel() + " · " + stage.getAges(), line);
+                    line = bandRow(grid, "stage:" + stage, stage.getLabel(), stage.getAges(), STAGE_INFO, span, line);
                     stageHeaded = true;
                 }
-
                 final int at = line;
                 Kept.scope("shape:" + shape.name() + ":" + stage, () -> {
-                    grid.add(gridCell(shape.getLabel(), Palette.TEXT_BODY,
-                            Palette.SIZE_LABEL, false), 0, at);
-
+                    grid.add(shapeName(shape, narrow), 0, at);
                     for (int c = 0; c < tiers.size(); c++) {
                         final int tier = tiers.get(c);
-                        grid.add(Kept.scope(tier, () -> cashCell(hh, families, shape, PayTier.values()[tier], tier, stage)),
-                                c + 1, at);
+                        grid.add(Kept.scope(tier, () -> familyCell(hh, bal, families, shape, tier, stage)), c + 1, at);
                     }
                 });
                 line++;
             }
         }
 
-        /* THE TIER ITSELF, on the bottom line - the average of the column above
-         * it, which is the household nobody actually lives in and the figure the
-         * old screen led with. Kept, and kept last. */
-        final int tierLine = line;
-        Kept.scope("tier", () -> {
-            grid.add(gridCell("every household of that tier", Palette.TEXT_LABEL,
-                    Palette.SIZE_LABEL, false), 0, tierLine);
+        // EVERY HOUSEHOLD, on the line under the bands: the average of the column above it, the household nobody lives in and the figure the
+        // old page led with, ringed under where the tier is going short.
+        final int footAt = line;
+        Kept.scope("foot", () -> {
+            grid.add(matrixName(Icons.POPULATION, "every household", Palette.TEXT_HEAD, null), 0, footAt);
             for (int c = 0; c < tiers.size(); c++) {
                 final int tier = tiers.get(c);
-                grid.add(Kept.scope(tier, () -> tierCell(hh, bal, tier)), c + 1, tierLine);
+                grid.add(Kept.scope(tier, () -> footCell(hh, bal, families, tier)), c + 1, footAt);
             }
         });
         line++;
 
-        /*
-         * ...AND EVERYBODY WHO HAS NO PAY TIER, IN THE SAME GRID.
-         *
-         * Jerus: "the others should be in the matrix in some way, not on their
-         * own thing in the bottom." They were two more tables underneath this
-         * one, each with its own columns in its own widths, so the retired and
-         * the out of work read as a different kind of citizen from a couple
-         * with a child - which they are not. What they have not got is a PAY
-         * TIER, and a pay tier is the only thing the six columns above say.
-         *
-         * So the row keeps the shape column and gives up the tier columns: one
-         * wide cell across all six, tinted and clickable on exactly cashCell's
-         * rule, carrying how many of them there are and what a month leaves
-         * one of them.
-         */
-        line = otherRows(grid, hh, bal, families, line);
+        // THE RETIRED, by the tier they retired from: the same columns, the same scale.
+        boolean retiredHeaded = false;
+        for (FamilyStructure shape : FamilyStructure.values()) {
+            if (!shape.isRetired()) continue;
+            boolean lived = false;
+            for (int t : tiers) {
+                Household c = bal.cell(shape, PayTier.values()[t]);
+                if (c != null && c.households() >= .5) lived = true;
+            }
+            if (!lived) continue;
+            if (!retiredHeaded) {
+                line = bandRow(grid, "retired", "The retired", "by the tier they retired from · a pension of "
+                        + tightMoney(toDollars(hh.getPensionPerSenior())) + " a head", BELOW_THE_RULE, span, line);
+                retiredHeaded = true;
+            }
+            final int at = line;
+            Kept.scope("retired:" + shape.name(), () -> {
+                grid.add(shapeName(shape, narrow), 0, at);
+                for (int c = 0; c < tiers.size(); c++) {
+                    final int tier = tiers.get(c);
+                    grid.add(Kept.scope(tier, () -> retiredCell(hh, bal, families, shape, tier)), c + 1, at);
+                }
+            });
+            line++;
+        }
 
-        VBox box = Kept.column(0, grid);
+        VBox box = Kept.column(MATRIX_GAP + 4);
+        box.getChildren().add(Kept.scope("matrix head", this::matrixHead));
+        box.getChildren().add(Kept.scope("legend", this::matrixLegend));
+        String missing = noEarnersWords(hh, tiers);
+        if (missing != null) box.getChildren().add(Kept.scope("no earners", () -> PanelPieces.note(missing, Palette.TEXT_MUTED)));
+        box.getChildren().add(grid);
+
+        // OUTSIDE THE FAMILIES: no tier and no wage, so no columns - a tile each, in a row (or rows) of their own.
+        List<Other> outside = new ArrayList<>();
+        for (Other o : others(hh, bal, families)) if ("outside".equals(o.section())) outside.add(o);
+        if (!outside.isEmpty()) {
+            box.getChildren().add(Kept.scope("outside head", () -> bandHead("Outside the families",
+                    "no tier, no wage" + (coverView ? " · their month left over, in both views" : ""), BELOW_THE_RULE)));
+            box.getChildren().add(Kept.scope("outside", () -> outsideTiles(outside)));
+        }
+        box.getChildren().add(Kept.scope("click", () -> words("A click on a cell opens that household's books. Every cell is one kind of household, nothing folded away.",
+                Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+        Pieces.prefSize(box, width, Region.USE_COMPUTED_SIZE);
+        box.setMaxWidth(width);
         box.setStyle("-fx-padding: 2 0 8 0;");
         return box;
     }
 
-    /** A tier's head over its column: its name, and under it what one earner of the tier was paid. */
-    private VBox tierHead(HouseholdAccounts hh, FamilyModel families, int t) {
-        Label head = gridCell(hh.getRowLabel(t), Palette.TEXT_LABEL,
-                Palette.SIZE_LABEL, true);
-        head.setWrapText(true);
-        /*
-         * A WRAPPED LABEL ALIGNS ITS BOX, NOT ITS LINES. gridCell sets
-         * CENTER_RIGHT, which puts the label at the right of its column;
-         * the text inside it still ran left, so "Senior professional"
-         * broke over two lines flush against the column's LEFT edge and
-         * read as though it had collided with "Professional" next door.
-         */
-        head.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
-        /*
-         * ...AND UNDER IT, WHAT ONE EARNER OF THE TIER WAS PAID (0.7.27):
-         * the wage the column's households live on, the same figure
-         * statementFor() divides each cell's wages from.
-         */
-        double paid = hh.wagePerEarner(families, PayTier.values()[t]);
-        Label wage = gridCell(paid > 0 ? tightMoney(toDollars(paid)) + " a wage" : "no earners",
-                Palette.TEXT_MUTED, Palette.SIZE_LABEL, true);
-        VBox heads = Kept.column(0, head, wage);
-        heads.setAlignment(Pos.BOTTOM_RIGHT);
-        return heads;
+    /** What an adult stage's band says (i): each keeps its own households and books. */
+    private static final String STAGE_INFO = "Each adult stage keeps its own households and books. The columns are their pay tiers; click a cell for that stage's month and wealth.";
+
+    /** The matrix's heading with the two-way switch at its right: Left over, Months of cover. */
+    private HBox matrixHead() {
+        javafx.scene.layout.FlowPane view = chipStrip(new String[] {LEFT_VIEW, COVER_VIEW}, coverView ? COVER_VIEW : LEFT_VIEW,
+                Palette.SIZE_LABEL, name -> {
+                    coverView = COVER_VIEW.equals(name);
+                    showHouseholdMenu();
+                });
+        view.setAlignment(Pos.CENTER_RIGHT);
+        view.setPrefWrapLength(MATRIX_SWITCH);
+        view.setMinWidth(Region.USE_PREF_SIZE);
+        return sectionHead("EVERYONE'S MONTH", MATRIX_INFO, view);
     }
 
-    /** "Every household of that tier", one tier's cell: the average of the column above it, ringed when the tier is going short. */
-    private Label tierCell(HouseholdAccounts hh, HouseholdBalance bal, int t) {
-        double homes = hh.getRowHouseholds(t);
-        double per = householdPerFamily && homes >= .5 ? homes : 1;
-        double left = toDollars(hh.getRowSaving(t)) / per;
-        return moneyCell(homes < .5 ? "—" : tightMoney(left),
-                homes < .5 ? Palette.TEXT_LABEL
-                        : left < 0 ? Palette.BAD : Palette.GOOD,
-                " -fx-padding: 4 4 4 4;"
-                + (bal.isGoingShort(t) ? " -fx-border-color: " + Palette.ALERT_EDGE
-                        + "; -fx-border-width: 0 0 2 0;" : ""));
+    /** The scale's key under the heading: its two ends in words and its steps in colour, from the one function. */
+    private HBox matrixLegend() {
+        HBox legend = Kept.row(3);
+        legend.setAlignment(Pos.CENTER_LEFT);
+        Label low = hint(coverView ? "0 months" : "short");
+        low.setMinWidth(Region.USE_PREF_SIZE);
+        legend.getChildren().add(low);
+        for (double at : LEGEND_AT) {
+            Region swatch = Kept.region();
+            swatch.setMinWidth(22);
+            swatch.setMinHeight(10);
+            Pieces.prefSize(swatch, 22, 10);
+            swatch.setStyle("-fx-background-color: " + matrixWash(at) + "; -fx-background-radius: 2;");
+            legend.getChildren().add(swatch);
+        }
+        Label high = hint(coverView ? NEVER_SHORT : "left over");
+        high.setMinWidth(Region.USE_PREF_SIZE);
+        legend.getChildren().add(high);
+        Label what = hint(coverView ? "how long what a household has put by carries its shortfall" : "one household's month, deeper the more of its pay");
+        what.setWrapText(true);
+        what.setMinWidth(0);
+        HBox.setHgrow(what, Priority.ALWAYS);
+        legend.getChildren().add(what);
+        return legend;
+    }
+
+    /** A band's head: its name in small capitals, what it holds in quiet words, and the (i) that says who is in it. */
+    private HBox bandHead(String caption, String note, String info) {
+        Label head = Kept.label(caption.toUpperCase());
+        head.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+        head.setMinWidth(Region.USE_PREF_SIZE);
+        Label said = Kept.label(note);
+        said.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        said.setWrapText(true);
+        said.setMinWidth(0);
+        HBox.setHgrow(said, Priority.ALWAYS);
+        HBox row = Kept.row(Palette.GAP_TIGHT, head, said, infoButton(info, false));
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setMaxWidth(Double.MAX_VALUE);
+        row.setStyle("-fx-padding: 8 0 2 0; -fx-border-color: " + Palette.EDGE + " transparent transparent transparent; -fx-border-width: 1 0 0 0;");
+        return row;
+    }
+
+    /** A band's head as a line of the grid, across every column; the next line's number. */
+    private int bandRow(javafx.scene.layout.GridPane grid, String key, String caption, String note, String info, int span, int line) {
+        Kept.scope(key, () -> {
+            HBox row = bandHead(caption, note, info);
+            grid.add(row, 0, line);
+            javafx.scene.layout.GridPane.setColumnSpan(row, span);
+        });
+        return line + 1;
+    }
+
+    /** A row's name: its icon and its words, whole (the column is made to take them). */
+    private HBox matrixName(String icon, String text, String tone, String tip) {
+        Label name = Kept.label(text);
+        name.setStyle(Palette.words(Palette.SIZE_LABEL, tone));
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        HBox row = Kept.row(4, Pieces.icon(icon, Palette.TEXT_LABEL, 12), name);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setMinHeight(MATRIX_ROW);
+        if (tip != null) Kept.tip(row, tip, 300);
+        return row;
+    }
+
+    /** A family shape's row name: its icon (Icons.ofShape) and its name, whole in Wide and short in the panel (shortShape), the whole one in its tooltip. */
+    private HBox shapeName(FamilyStructure shape, boolean narrow) {
+        return matrixName(Icons.ofShape(shape), narrow ? shortShape(shape) : shape.getLabel(), Palette.TEXT_BODY, shape.getLabel());
     }
 
     /**
-     * A figure's cell in the grid (gridCell's, right-aligned) with a style of its own after the figure's: set whole, once,
-     * since a kept cell is never built on the style it was handed back with (KP7).
+     * One cell of the matrix: its words on the wash of its place on the scale, clickable to its books where it has a key and ringed when
+     * those are the books on show; blank, with no wash and no click, where `text` is null (no household of that kind lives here). A
+     * figure is in the figures' face, a word ("never short") in the words'; `more` is the cell's own style after the rest.
      */
-    private static Label moneyCell(String text, String tone, String more) {
-        Label cell = Kept.label(text);
+    private Label matrixCell(String text, double at, String key, String tip, boolean word, String more) {
+        Label cell = Kept.label(text == null ? "" : text);
         cell.setMaxWidth(Double.MAX_VALUE);
         cell.setAlignment(Pos.CENTER_RIGHT);
-        cell.setStyle(Palette.figureRegular(Palette.SIZE_LABEL, tone) + more);
+        cell.setMinHeight(MATRIX_ROW);
+        if (text == null) {
+            cell.setStyle("-fx-padding: 2 3 2 3;" + more);
+            return cell;
+        }
+        String tone = at == 0 ? Palette.TEXT_MUTED : Palette.TEXT_HEAD;
+        cell.setStyle((word ? Palette.words(Palette.SIZE_LABEL, tone) : Palette.figureRegular(Palette.SIZE_LABEL, tone))
+                + " -fx-padding: 2 3 2 3; -fx-background-radius: " + Palette.RADIUS_TIGHT + ";"
+                + " -fx-background-color: " + matrixWash(at) + ";"
+                + (key != null ? " -fx-cursor: hand;" : "")
+                + (key != null && key.equals(shownCell) ? " -fx-border-color: " + Palette.ACCENT + "; -fx-border-radius: " + Palette.RADIUS_TIGHT + ";" : "")
+                + more);
+        if (tip != null) Kept.tip(cell, tip, 300);
+        if (key != null) Kept.give(cell.onMouseClickedProperty(), e -> toggleCell(key));
         return cell;
     }
 
-    /** A rule and a caption across the matrix, with the (i) that says who is below it: a different kind of household. */
-    int gridSectionRow(javafx.scene.layout.GridPane grid, String key, String caption, int line) {
-        // A row of its own (Kept, KP7), keyed by which section it heads: its caption's words change with the pension.
-        Kept.scope(key, () -> {
-            Label head = Kept.label(caption);
-            head.setWrapText(true);
-            head.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
-            HBox row = Kept.row(Palette.GAP_TIGHT, head, infoButton(key.startsWith("stage:")
-                    ? "Each adult stage keeps its own households and books. The columns are their pay tiers; click a cell for that stage's month and wealth."
-                    : BELOW_THE_RULE, false));
-            row.setAlignment(Pos.CENTER_LEFT);
-            row.setMaxWidth(Double.MAX_VALUE);
-            row.setStyle("-fx-padding: 14 0 3 0;"
-                    + " -fx-border-color: " + Palette.EDGE + " transparent transparent transparent;"
-                    + " -fx-border-width: 1 0 0 0;");
-            grid.add(row, 0, line);
-            javafx.scene.layout.GridPane.setColumnSpan(row, shownTiers.size() + 1);
-        });
-        return line + 1;
+    /** A family cell: what one household of that shape, tier and stage has left (or its months of cover); blank where none lives there. */
+    private Label familyCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, FamilyStructure shape, int tierIndex, AdultStage stage) {
+        PayTier tier = PayTier.values()[tierIndex];
+        HouseholdAccounts.Statement s = hh.statementFor(families, shape, tier, stage);
+        if (s.households() < .5) return matrixCell(null, 0, null, null, false, "");
+        String tip = shape.getLabel() + ", " + hh.getRowLabel(tierIndex) + ", " + stage.getLabel() + " " + stage.getAges()
+                + "\n" + formatter.format(Math.round(s.households())) + " of them\nclick for the month";
+        String key = tierIndex + ":" + shape.name() + stage.keySuffix();
+        if (coverView) {
+            double months = bal.monthsOfCover(families, hh, shape, tier, stage);
+            String words = coverWords(months);
+            return matrixCell(words, coverShade(months), key, tip, NEVER_SHORT.equals(words), "");
+        }
+        double left = toDollars(s.left());
+        return matrixCell(tightMoney(left), leftOverShade(left, toDollars(s.income())), key, tip, false, "");
+    }
+
+    /** A retired cell: what the pension leaves one household that retired from this tier (or its months of cover); blank where none did. */
+    private Label retiredCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, FamilyStructure shape, int tierIndex) {
+        PayTier tier = PayTier.values()[tierIndex];
+        Household own = bal.cell(shape, tier);
+        if (own == null || own.households() < .5) return matrixCell(null, 0, null, null, false, "");
+        // One statement for both views (REV-UX20): monthsOfCover() divides by the same cellStatement() this prints.
+        HouseholdAccounts.Statement s = hh.cellStatement(families, shape, tier);
+        String key = "OUT:" + own.key();
+        String tip = otherTip(own);
+        if (coverView) {
+            double months = bal.monthsOfCover(families, hh, shape, tier);
+            String words = coverWords(months);
+            return matrixCell(words, coverShade(months), key, tip, NEVER_SHORT.equals(words), "");
+        }
+        double left = toDollars(s.left());
+        return matrixCell(tightMoney(left), leftOverShade(left, toDollars(s.income())), key, tip, false, "");
+    }
+
+    /**
+     * The foot of a tier's column, "every household of that tier": one household of it, the model's rows (HouseholdAccounts.getRowLeftOverPerHousehold,
+     * the tier's flow's left over a household, against what its wages were), ringed under where the tier is going short. The cover view has no cell for
+     * "every household" (its stages and its shapes are not one cell), so it says nothing there.
+     */
+    private Label footCell(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families, int tierIndex) {
+        double homes = hh.getRowHouseholds(tierIndex);
+        // A tier nobody earns in (its column is there for the retired) has no household to foot: blank, as its head says "no earners", never "$0".
+        if (coverView || homes < .5 || hh.wagePerEarner(families, PayTier.values()[tierIndex]) <= 0) return matrixCell(null, 0, null, null, false, "");
+        double left = toDollars(hh.getRowLeftOverPerHousehold(tierIndex));
+        return matrixCell(tightMoney(left), leftOverShade(left, toDollars(hh.getRowWages(tierIndex)) / homes), null,
+                hh.getRowLabel(tierIndex) + ": every household of the tier",
+                false, bal.isGoingShort(tierIndex) ? " -fx-border-color: " + Palette.ALERT_EDGE + "; -fx-border-width: 0 0 2 0;" : "");
+    }
+
+    /**
+     * A tier's head over its column: its icon (Icons.ofTier), its name, and under it what one earner of the tier was paid. A click on it
+     * opens the tier's books (UX20), the head's underline the cell's ring; a tier nobody lives in opens nothing.
+     */
+    private VBox tierHead(HouseholdAccounts hh, FamilyModel families, int t, boolean narrow) {
+        Label head = gridCell(hh.getRowLabel(t), Palette.TEXT_LABEL, Palette.SIZE_LABEL, true);
+        head.setWrapText(true);
+        // A wrapped label aligns its box, not its lines: the text inside runs right with it.
+        head.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
+        double paid = hh.wagePerEarner(families, PayTier.values()[t]);
+        Label wage = gridCell(paid > 0 ? tightMoney(toDollars(paid)) + (narrow ? "" : " a wage") : "no earners",
+                Palette.TEXT_MUTED, Palette.SIZE_LABEL, true);
+        VBox heads = Kept.column(0, Pieces.icon(Icons.ofTier(PayTier.values()[t]), Palette.TEXT_LABEL, 14), head, wage);
+        heads.setAlignment(Pos.BOTTOM_RIGHT);
+        String key = TIER_KEY + t;
+        boolean opens = hh.getRowHouseholds(t) >= .5;
+        heads.setStyle("-fx-cursor: " + (opens ? "hand" : "default") + "; -fx-border-width: 0 0 2 0; -fx-border-color: "
+                + (opens && key.equals(shownCell) ? Palette.ACCENT : "transparent") + ";");
+        if (opens) {
+            Kept.tip(heads, hh.getRowLabel(t) + ": every household of the tier\nclick for the month", 300);
+            Kept.give(heads.onMouseClickedProperty(), e -> toggleCell(key));
+        }
+        return heads;
+    }
+
+    /** The people outside the families as tiles, a few across: each its icon and name, how many of them, and the month one of them is left. */
+    private javafx.scene.Node outsideTiles(List<Other> outside) {
+        int across = narrow() ? 3 : 5;
+        javafx.scene.layout.GridPane tiles = equalColumns(across, 6);
+        for (int i = 0; i < outside.size(); i++) {
+            Other o = outside.get(i);
+            tiles.add(Kept.scope("OUT:" + o.own().key(), () -> outsideTile(o)), i % across, i / across);
+        }
+        return tiles;
+    }
+
+    /** One outside tile: tinted by the same scale, against a full basket as the verdict measures them, and opening what its old row opened. */
+    private VBox outsideTile(Other o) {
+        Household own = o.own();
+        double shown = o.perHousehold();
+        double base = Math.max(toDollars(own.subsistence()), Math.max(toDollars(own.disposable()), 1));
+        double at = leftOverShade(shown, base);
+        String key = "OUT:" + own.key();
+        // Every word of a tile is the ink the scale's wash is read in (a verdict's colour on a verdict's wash would not read); a tile that is cut off or hungry is the wash's red.
+        String ink = at == 0 ? Palette.TEXT_BODY : Palette.TEXT_HEAD;
+
+        Label name = Kept.label(o.label(), Pieces.icon(outsideIcon(own), ink, 12));
+        name.setStyle(Palette.words(Palette.SIZE_LABEL, ink));
+        name.setWrapText(true);
+        name.setMinWidth(0);
+        name.setMaxWidth(Double.MAX_VALUE);
+        Label many = Kept.label(ofThem(own.households()));
+        many.setStyle(Palette.words(Palette.SIZE_LABEL, ink));
+        many.setMinWidth(Region.USE_PREF_SIZE);
+        Label figure = Kept.label(tightMoney(shown));
+        figure.setStyle(Palette.figure(Palette.SIZE_LABEL, ink));
+        figure.setMinWidth(Region.USE_PREF_SIZE);
+
+        VBox tile = Kept.column(2, name, many, figure);
+        tile.setMaxWidth(Double.MAX_VALUE);
+        tile.setMinWidth(0);
+        tile.setStyle("-fx-padding: 5 7 5 7; -fx-cursor: hand; -fx-background-radius: " + Palette.RADIUS_TIGHT + ";"
+                + " -fx-background-color: " + matrixWash(at) + ";"
+                + (key.equals(shownCell) ? " -fx-border-color: " + Palette.ACCENT + "; -fx-border-radius: " + Palette.RADIUS_TIGHT + ";" : ""));
+        Kept.tip(tile, otherTip(own), 300);
+        Kept.give(tile.onMouseClickedProperty(), e -> toggleCell(key));
+        return tile;
+    }
+
+    /** The icon of a household outside the families: the out of work the worker's, the students the school's, the orphans the child's, the prison the guard's, the owners the banknote. */
+    private static String outsideIcon(Household own) {
+        if (own instanceof UnemployedHousehold) return Icons.STAFF;
+        if (own instanceof StudentHousehold) return Icons.EDUCATION;
+        if (own instanceof OrphanHousehold) return Icons.CHILD;
+        if (own instanceof PrisonerHousehold) return Icons.SAFETY;
+        return Icons.BANKNOTE;
     }
 
     /** The section captions' (i): who is below the rule, and what their one cell says. */
@@ -4840,70 +5498,6 @@ final class PeopleScreen {
         return out;
     }
 
-    /** The rows below the rule as rows of the grid, each section under its caption. */
-    int otherRows(javafx.scene.layout.GridPane grid, HouseholdAccounts hh,
-                          HouseholdBalance bal, FamilyModel families, int line) {
-        String section = "";
-        for (Other o : others(hh, bal, families)) {
-            if (!o.section().equals(section)) {
-                line = gridSectionRow(grid, o.section(), o.caption(), line);
-                section = o.section();
-            }
-            line = otherRow(grid, o.label(), o.own(), o.perHousehold(), o.own().households(), line);
-        }
-        return line;
-    }
-
-    /** One matrix row for a household with no tier: a name, then one wide cell. */
-    int otherRow(javafx.scene.layout.GridPane grid, String label, Household own,
-                         double perHousehold, double homes, int line) {
-
-        boolean trouble = own.isCutOff() || hungry(own);
-        // A row of its own (Kept, KP7), keyed by the ledger it shows - its key is the one the grid opens it under -
-        // so a household that comes or goes hands its name and its wide cell to nobody else.
-        Kept.scope("OUT:" + own.key(), () -> {
-            grid.add(gridCell(label, trouble ? Palette.BAD_SOFT : Palette.TEXT_BODY,
-                    Palette.SIZE_LABEL, false), 0, line);
-
-            javafx.scene.Node cell = wideCell(own, perHousehold, homes);
-            grid.add(cell, 1, line);
-            javafx.scene.layout.GridPane.setColumnSpan(cell, shownTiers.size());
-        });
-        return line + 1;
-    }
-
-    /** How a row below the rule reads: what a month leaves one household or all of them, its tone, and the wash behind it. */
-    private record Tint(double shown, String tone, String wash) { }
-
-    /**
-     * A ZERO IS NOT A SURPLUS. The prison feeds its own, so its basket is zero
-     * and its month nets to exactly nothing; painting that the same green as a
-     * couple banking $7,000 was the old grid's worst line. Nothing-to-say gets
-     * a grey wash and a grey figure.
-     *
-     * AND SHORT IS TWO THINGS (0.7.27): a month that leaves less than a
-     * basket and a household that still bought one - out of savings, shares
-     * or a loan - is amber, living on savings; red only when they could not
-     * buy the basket at all (hungry()). The verdict over the grid says the
-     * same of each row (verdict(), rowLeft()). The retired's figure is their
-     * statement's, as the grid always drew it, not one against a basket; the
-     * colours read it the same way.
-     */
-    private Tint tint(Household own, double perHousehold, double homes) {
-        double shown = perHousehold * (householdPerFamily ? 1 : Math.max(1, homes));
-        double base = Math.max(toDollars(own.subsistence()),
-                Math.max(toDollars(own.disposable()), 1));
-        double severity = Math.min(1, Math.abs(perHousehold) / base);
-
-        boolean quiet = Math.abs(shown) < .005;
-        boolean amber = shown < 0 && !hungry(own);
-        String tone = quiet ? Palette.TEXT_MUTED : shown >= 0 ? Palette.GOOD : amber ? Palette.WARN : Palette.BAD;
-        String wash = quiet ? "rgba(255,255,255,0.04)"
-                : "rgba(" + (shown >= 0 ? "95,214,138," : amber ? "227,179,65," : "255,107,107,")
-                        + String.format("%.2f", .08 + severity * .30) + ")";
-        return new Tint(shown, tone, wash);
-    }
-
     /** What hovering a row below the rule says. */
     private String otherTip(Household own) {
         return own.label()
@@ -4923,122 +5517,6 @@ final class PeopleScreen {
 
     /** What "N of them" says of a row's households. */
     private static String ofThem(double homes) { return shortNumber(homes) + " of them"; }
-
-    /**
-     * cashCell's cell, one row wide: the same tint, the same ring, the same
-     * click - with the headcount inside it, because the tier columns it
-     * spans have nothing of their own to say about this household.
-     */
-    javafx.scene.Node wideCell(Household own, double perHousehold, double homes) {
-
-        Tint tint = tint(own, perHousehold, homes);
-        String key = "OUT:" + own.key();
-        boolean shown = key.equals(shownCell);
-
-        Label many = Kept.label(ofThem(homes));
-        many.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-
-        Region gap = Kept.region();
-        HBox.setHgrow(gap, Priority.ALWAYS);
-
-        Label figure = Kept.label(tightMoney(tint.shown()));
-        figure.setStyle(Palette.figure(Palette.SIZE_LABEL, tint.tone()));
-
-        HBox box = Kept.row(8, many, gap, figure);
-        box.setAlignment(Pos.CENTER_LEFT);
-        box.setMaxWidth(Double.MAX_VALUE);
-        box.setStyle("-fx-padding: 4 6 4 6; -fx-cursor: hand;"
-                + " -fx-background-radius: " + Palette.RADIUS_TIGHT + ";"
-                + " -fx-background-color: " + tint.wash() + ";"
-                + (shown ? " -fx-border-color: " + Palette.ACCENT
-                        + "; -fx-border-radius: " + Palette.RADIUS_TIGHT + ";" : ""));
-
-        Kept.tip(box, otherTip(own), 300);
-
-        Kept.give(box.onMouseClickedProperty(), e -> toggleCell(key));
-        return box;
-    }
-
-    /**
-     * A row below the rule in the panel (UX9): the name, how many of them, and what a month leaves one of them, tinted and clicked
-     * as the grid's wide cell is, a line each.
-     */
-    HBox otherPanelRow(Other o) {
-        Household own = o.own();
-        Tint tint = tint(own, o.perHousehold(), own.households());
-        String key = "OUT:" + own.key();
-        boolean trouble = own.isCutOff() || hungry(own);
-
-        Label name = Kept.label(o.label());
-        name.setStyle(Palette.words(Palette.SIZE_BODY, trouble ? Palette.BAD_SOFT : Palette.TEXT_BODY));
-        name.setWrapText(true);
-        name.setMinWidth(0);
-        name.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(name, Priority.ALWAYS);
-        Label many = Kept.label(ofThem(own.households()));
-        many.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        many.setMinWidth(Region.USE_PREF_SIZE);
-        Label figure = Kept.label(tightMoney(tint.shown()));
-        figure.setStyle(Palette.figure(Palette.SIZE_BODY, tint.tone()));
-        figure.setMinWidth(Region.USE_PREF_SIZE);
-
-        HBox row = Kept.row(8, name, many, figure);
-        row.setAlignment(Pos.CENTER_LEFT);
-        row.setMaxWidth(Double.MAX_VALUE);
-        row.setStyle("-fx-padding: 4 8 4 8; -fx-cursor: hand;"
-                + " -fx-background-radius: " + Palette.RADIUS_TIGHT + ";"
-                + " -fx-background-color: " + tint.wash() + ";"
-                + (key.equals(shownCell) ? " -fx-border-color: " + Palette.ACCENT
-                        + "; -fx-border-radius: " + Palette.RADIUS_TIGHT + ";" : ""));
-        Kept.tip(row, otherTip(own), 300);
-        Kept.give(row.onMouseClickedProperty(), e -> toggleCell(key));
-        return row;
-    }
-
-    /**
-     * One cell: what this household has left, and how badly.
-     *
-     * TINTED BY SEVERITY rather than just coloured by sign. A household $12
-     * short and a household $1,300 short are both in the red and only one of
-     * them is a crisis; a wash whose strength follows the shortfall against the
-     * income says which without another column of figures.
-     */
-    Label cashCell(HouseholdAccounts hh, FamilyModel families,
-                           FamilyStructure shape, PayTier tier, int tierIndex, AdultStage stage) {
-
-        HouseholdAccounts.Statement s = hh.statementFor(families, shape, tier, stage);
-
-        if (s.households() < .5) {
-            return moneyCell("—", Palette.TEXT_LABEL, " -fx-padding: 4 4 4 4;");
-        }
-
-        // statementFor gives ONE household of this shape and tier; multiplied up
-        // when the player asked for the whole city rather than one family.
-        double left = toDollars(s.left()) * (householdPerFamily ? 1 : s.households());
-        double severity = s.income() > 0
-                ? Math.min(1, Math.abs(s.left()) / Math.abs(s.income())) : 0;
-        double alpha = .08 + severity * .30;
-
-        String key = tierIndex + ":" + shape.name() + stage.keySuffix();
-        boolean shown = key.equals(shownCell);
-
-        Label cell = moneyCell(tightMoney(left),
-                s.left() < 0 ? Palette.BAD : Palette.GOOD,
-                " -fx-padding: 4 4 4 4; -fx-cursor: hand;"
-                + " -fx-background-radius: " + Palette.RADIUS_TIGHT + ";"
-                + " -fx-background-color: rgba("
-                + (s.left() < 0 ? "255,107,107," : "95,214,138,")
-                + String.format("%.2f", alpha) + ");"
-                + (shown ? " -fx-border-color: " + Palette.ACCENT
-                        + "; -fx-border-radius: " + Palette.RADIUS_TIGHT + ";" : ""));
-
-        Kept.tip(cell, shape.getLabel() + ", " + hh.getRowLabel(tierIndex) + ", " + stage.getLabel() + " " + stage.getAges()
-                + "\n" + formatter.format(Math.round(s.households())) + " of them"
-                + "\nclick for the month", 300);
-
-        Kept.give(cell.onMouseClickedProperty(), e -> toggleCell(key));
-        return cell;
-    }
 
     /**
      * What a full basket would have been, what they planned to spend, and
@@ -5131,7 +5609,15 @@ final class PeopleScreen {
      */
     private Label note(String text) {
         return Kept.scope("note", () -> {
-            if (!narrow()) return statementNote(text);
+            if (!narrow()) {
+                // UX20 P1: Wide's note keeps Statement's width but is label size (10 px, the books' floor outside the flow), not Statement's 9 px
+                // caption; its style set once, to what it stays, so a kept redraw sets none (KeptCheck).
+                Label wide = Kept.label(text);
+                wide.setWrapText(true);
+                wide.setMaxWidth(Statement.STATEMENT - 16);
+                wide.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED) + " -fx-padding: 0 0 6 14;");
+                return wide;
+            }
             // In the panel (UX9) the note is body size and wraps at the books' width: Statement's is a caption, and 3 lines of one is a paragraph.
             Label l = Kept.label(text);
             l.setWrapText(true);
@@ -5562,6 +6048,10 @@ final class PeopleScreen {
 
     /** Whether the cell under `cellKey` has households now, so books to show: statementOf() draws them where this says so. */
     private static boolean stands(String cellKey, HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families) {
+        if (cellKey.startsWith(TIER_KEY)) {
+            int row = tierRowOf(cellKey);
+            return row >= 0 && hh.getRowHouseholds(row) >= .5;
+        }
         if (cellKey.startsWith("OUT:")) {
             if (bal == null) return false;
             for (Household c : bal.cells()) if (c.key().equals(cellKey.substring(4))) return c.households() >= .5;
@@ -5610,6 +6100,9 @@ final class PeopleScreen {
          */
         if (cellKey.startsWith("OUT:")) return outsideStatement(bal, cellKey);
 
+        // ...and a tier's head opens the tier's own books (UX20): every household of it, from the accounts' rows.
+        if (cellKey.startsWith(TIER_KEY)) return tierBooks(cellKey, hh);
+
         FamilyCell at = FamilyCell.of(cellKey);
         if (at == null || families == null) return null;
         int tierIndex = at.row();
@@ -5626,12 +6119,76 @@ final class PeopleScreen {
         panel.setStyle("-fx-padding: 10 14 12 14;"
                 + Palette.block(Palette.PANEL, Palette.ACCENT));
 
+        // The shape's pictogram and the tier's go with the name (UX20: a household shape and a pay tier carry theirs).
         Label who = Kept.label(shape.getLabel() + "  ·  " + hh.getRowLabel(tierIndex)
-                + "  ·  " + stage.getLabel() + ", " + stage.getAges());
+                + "  ·  " + stage.getLabel() + ", " + stage.getAges(),
+                Kept.row(4, Pieces.icon(Icons.ofShape(shape), Palette.ACCENT, 16), Pieces.icon(Icons.ofTier(tier), Palette.ACCENT, 16)));
         who.setStyle(Palette.words(Palette.SIZE_HEADING, Palette.ACCENT)
                 + " -fx-font-weight: bold;");
         panel.getChildren().add(who);
         panel.getChildren().add(panelWho(bal, own));
+        panel.getChildren().add(Kept.scope("half", this::booksSwitch));
+
+        double income = toDollars(s.income());
+        double taxAll = toDollars(s.tax());
+        double feesAll = toDollars(s.fees());
+
+        // The month opens as a flow, its picture (UX20, mockup 13); "The statement" is its lines, one click away.
+        if (statementView) {
+            statementLines(panel, hh, shape, tier, s);
+        } else {
+            Sankey flow = HouseholdFlow.of(hh, families, shape, tier);
+            panel.getChildren().add(Kept.scope("flow", () -> booksFlow(flow, cellKey, tier)));
+        }
+
+        /*
+         * ...AND THE HOUSEHOLD'S OWN BOOKS, which are its own since 2026-09-10.
+         * Everything above is a flow the accounts derive; everything below is
+         * the cell's own ledger, written by the month as it happened.
+         */
+        if (own.households() >= .5) {
+            /*
+             * AND WHERE THE TWO DISAGREE, SAY SO. The month above is DERIVED -
+             * a wage per earner off the tier's totals, a rent per door, a
+             * basket per head. The ledger below was WRITTEN, by the month, as
+             * it happened. On most cells the two land within a rounding of each
+             * other and on some they do not, and a panel that quietly showed a
+             * derived month above a written position would be inventing a
+             * household that is the top half of one and the bottom half of
+             * another.
+             *
+             * The house rule, from the reporting audit: a breakdown that
+             * silently absorbs its own gap is worse than no breakdown.
+             */
+            double ledgerTakeHome = toDollars(own.disposable());
+            double gap = ledgerTakeHome - (income - taxAll);
+            if (Math.abs(gap) > Math.max(1, Math.abs(income - taxAll) * .01)) {
+                panel.getChildren().add(note(String.format(
+                        "The books below are this household's own and they open on %s of "
+                        + "take-home, not the %s above - %s apart. The month above is derived "
+                        + "from the tier's totals; the ledger was written as the month happened.",
+                        tightMoney(ledgerTakeHome),
+                        tightMoney(income - taxAll),
+                        tightMoney(Math.abs(gap)))));
+            }
+            panel.getChildren().add(Kept.scope("basket", () -> basketBlock(own)));
+            Kept.scope("position", () -> positionBlock(panel, bal, own));
+            Kept.scope("ratio", () -> ratioBlock(panel, own, income, taxAll, "Rent takes",
+                    toDollars(s.rent()), feesAll, toDollars(s.shopping()), left));
+        }
+
+        VBox holder = Kept.column(0, panel);
+        holder.setStyle("-fx-padding: 4 0 10 0;");
+        return holder;
+    }
+
+    /**
+     * The open household's statement, line by line (UX20: "The statement", the books' other half): what comes in, what comes off it, the
+     * take-home, what the month costs - the rent, the basket and the fees by their seven parts - and what is left, the bar under them.
+     */
+    private void statementLines(VBox panel, HouseholdAccounts hh, FamilyStructure shape, PayTier tier, HouseholdAccounts.Statement s) {
+        int tierIndex = tier.ordinal();
+        double left = toDollars(s.left());
 
         /*
          * WHAT COMES IN, SPLIT IN TWO. statementFor() adds a wage per earner to
@@ -5698,32 +6255,41 @@ final class PeopleScreen {
          * on the rows that ride and the fuel on the rows that drive, so a
          * cell's are its row's per head (HouseholdAccounts.rowFaresPerHead(),
          * rowFuelPerHead()), as statementFor() charges them.
+         *
+         * ...AND SEVEN PARTS, NOT FIVE (UX20). statementFor() charges, inside the
+         * fees, the homes' lamp oil and coal (R0c) and the bays the household
+         * leases (RES4) as well, and the page printed neither, so its lines left
+         * $142.4k where it said $139k (the big city's unskilled single adult,
+         * UX19A's CHECK). Every part is HouseholdAccounts.feePartsFor()'s, from
+         * the same per-unit rates, in HouseholdFlow.FEE_PARTS' order; none is
+         * worked out here, and a part of nothing is no line.
          */
-        double feesAll = toDollars(s.fees());
-        double care = toDollars(hh.careAndSchoolPerHead()) * s.people();
-        double fares = toDollars(hh.rowFaresPerHead(tierIndex)) * s.people();
-        double fuel = toDollars(hh.rowFuelPerHead(tierIndex)) * s.people();
-        double interest = toDollars(hh.interestPerHousehold(tier));
-        double bankFees = toDollars(hh.accountFeePerHousehold(tier));
+        HouseholdAccounts.FeeParts fee = hh.feePartsFor(shape, tier);
 
         panel.getChildren().add(panelBlockHead("What the month costs"));
         panel.getChildren().add(statementLine("Rent", costMoney(toDollars(s.rent()))));
-        panel.getChildren().add(statementLine("Healthcare and school fees", costMoney(care)));
-        if (fares > .005) {
-            panel.getChildren().add(statementLine("Transit fares", costMoney(fares)));
-        }
-        if (fuel > .005) {
-            panel.getChildren().add(statementLine("Fuel for the drive to work", costMoney(fuel)));
-        }
-        if (interest > .005) {
-            panel.getChildren().add(statementLine("Interest on what they owe",
-                    costMoney(interest), Palette.WARN));
-        }
-        if (bankFees > .005) {
-            panel.getChildren().add(statementLine("Bank fees", costMoney(bankFees)));
-        }
         panel.getChildren().add(statementLine("The shopping basket",
                 costMoney(toDollars(s.shopping()))));
+        if (fee.fuel() > .005) {
+            panel.getChildren().add(statementLine("Fuel for the drive to work", costMoney(toDollars(fee.fuel()))));
+        }
+        if (fee.fares() > .005) {
+            panel.getChildren().add(statementLine("Transit fares", costMoney(toDollars(fee.fares()))));
+        }
+        panel.getChildren().add(statementLine("Healthcare and school fees", costMoney(toDollars(fee.careAndSchool()))));
+        if (fee.bankFees() > .005) {
+            panel.getChildren().add(statementLine("Bank fees", costMoney(toDollars(fee.bankFees()))));
+        }
+        if (fee.interest() > .005) {
+            panel.getChildren().add(statementLine("Interest on what they owe",
+                    costMoney(toDollars(fee.interest())), Palette.WARN));
+        }
+        if (fee.homeFuel() > .005) {
+            panel.getChildren().add(statementLine("Lamp oil and coal for the home", costMoney(toDollars(fee.homeFuel()))));
+        }
+        if (fee.parking() > .005) {
+            panel.getChildren().add(statementLine("Parking bays they lease", costMoney(toDollars(fee.parking()))));
+        }
         panel.getChildren().add(statementTotal(left < 0 ? "Short by" : "Left over",
                 tightMoney(left), left < 0 ? Palette.BAD : Palette.GOOD));
 
@@ -5732,46 +6298,169 @@ final class PeopleScreen {
         vMargin(bar, BAR_ROOM);
         panel.getChildren().add(bar);
         panel.getChildren().add(Kept.scope("key", this::flowKey));
+    }
 
-        /*
-         * ...AND THE HOUSEHOLD'S OWN BOOKS, which are its own since 2026-09-10.
-         * Everything above is a flow the accounts derive; everything below is
-         * the cell's own ledger, written by the month as it happened.
-         */
-        if (own.households() >= .5) {
-            /*
-             * AND WHERE THE TWO DISAGREE, SAY SO. The month above is DERIVED -
-             * a wage per earner off the tier's totals, a rent per door, a
-             * basket per head. The ledger below was WRITTEN, by the month, as
-             * it happened. On most cells the two land within a rounding of each
-             * other and on some they do not, and a panel that quietly showed a
-             * derived month above a written position would be inventing a
-             * household that is the top half of one and the bottom half of
-             * another.
-             *
-             * The house rule, from the reporting audit: a breakdown that
-             * silently absorbs its own gap is worse than no breakdown.
-             */
-            double ledgerTakeHome = toDollars(own.disposable());
-            double gap = ledgerTakeHome - (income - taxAll);
-            if (Math.abs(gap) > Math.max(1, Math.abs(income - taxAll) * .01)) {
-                panel.getChildren().add(note(String.format(
-                        "The books below are this household's own and they open on %s of "
-                        + "take-home, not the %s above - %s apart. The month above is derived "
-                        + "from the tier's totals; the ledger was written as the month happened.",
-                        tightMoney(ledgerTakeHome),
-                        tightMoney(income - taxAll),
-                        tightMoney(Math.abs(gap)))));
+    /** The switch of the books' two halves, and what each says of itself on its right (UX20, mockup 13). */
+    private HBox booksSwitch() {
+        javafx.scene.layout.FlowPane toggle = chipStrip(new String[] {FLOW_HALF, STATEMENT_HALF}, statementView ? STATEMENT_HALF : FLOW_HALF,
+                Palette.SIZE_LABEL, name -> {
+                    statementView = STATEMENT_HALF.equals(name);
+                    showHouseholdMenu();
+                });
+        toggle.setAlignment(Pos.CENTER_LEFT);
+        toggle.setPrefWrapLength(BOOKS_SWITCH);
+        toggle.setMinWidth(Region.USE_PREF_SIZE);
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        Label says = Kept.label(statementView ? "the month, line by line" : "every width is its figure");
+        says.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+        HBox row = Kept.row(8, toggle, gap, says);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-padding: 4 0 6 0;");
+        return row;
+    }
+
+    /**
+     * A household's month, or a tier's, as the books draw it: its flow at the books' width, every label with its pictogram, the tax's door to
+     * Government and the rent's to the homes. `key` is the camera's subject, so the clock's redraw never moves the view and another household
+     * starts at fit. A household with nothing in or out says so, no drawing.
+     */
+    private javafx.scene.Node booksFlow(Sankey flow, String key, PayTier tier) {
+        if (flow.empty()) return PanelPieces.note("Nothing came in or went out of it this month", Palette.TEXT_MUTED);
+        return SankeyPane.of(flow, booksBar(), SankeyPane.TALL, this::flowDoor,
+                booksCamera.on(key), n -> flowIcon(n.key(), tier));
+    }
+
+    /** Where a node's door of the books' flow goes: the tax to Government's overview, the rent to the homes on People. */
+    private void flowDoor(String door) {
+        if (TAX_DOOR.equals(door)) ui.governmentScreen.open(GovernmentScreen.GOV_PAGES[0], null);
+        else if (HOMES_DOOR.equals(door)) openHomes();
+    }
+
+    /** People's homes group, scrolled to once the page is laid out: in the panel and in Wide, its "details" open or shut (REV-UX20: the card behind the fold is not there while it is shut). */
+    void openHomes() {
+        showPopulationInfoMenu();
+        javafx.application.Platform.runLater(() -> {
+            javafx.scene.control.ScrollPane scroller = scroller();
+            if (scroller != null) {
+                scroller.applyCss();
+                scroller.layout();
             }
-            panel.getChildren().add(Kept.scope("basket", () -> basketBlock(own)));
-            Kept.scope("position", () -> positionBlock(panel, bal, own));
-            Kept.scope("ratio", () -> ratioBlock(panel, own, income, taxAll, "Rent takes",
-                    toDollars(s.rent()), feesAll, toDollars(s.shopping()), left));
+            scrollTo(homesAt);
+        });
+    }
+
+    /**
+     * The pictogram a node of a household's flow wears (HouseholdFlow's keys): the pay the pay tier's, the tax Government's, the rent the
+     * homes', the basket the shops', the fees each part's own; null for a key it does not know.
+     */
+    static String flowIcon(String key, PayTier tier) {
+        return switch (key) {
+            case HouseholdFlow.WAGES -> Icons.ofTier(tier);
+            case HouseholdFlow.PENSION -> Icons.CANE;
+            case HouseholdFlow.BENEFITS, HouseholdFlow.FEES -> Icons.COIN;
+            case HouseholdFlow.FOOD_AID -> Icons.FOOD;
+            case HouseholdFlow.TAX -> Icons.GOVERNMENT;
+            case HouseholdFlow.TAKE_HOME -> Icons.BANKNOTE;
+            case HouseholdFlow.RENT -> Icons.HOMES;
+            case HouseholdFlow.SHOP -> Icons.BASKET;
+            case HouseholdFlow.FUEL -> Icons.FUEL_PUMP;
+            case HouseholdFlow.FARES -> Icons.BUS;
+            case HouseholdFlow.CARE -> Icons.HEALTH;
+            case HouseholdFlow.BANK -> Icons.BANK;
+            case HouseholdFlow.INTEREST -> Icons.BOND;
+            case HouseholdFlow.HOME_FUEL -> Icons.FLAME;
+            case HouseholdFlow.PARKING -> Icons.VEHICLES;
+            case HouseholdFlow.LEFT -> Icons.SAFE;
+            default -> null;
+        };
+    }
+
+    /** The row a tier's key names ("tier:2" is 2), or -1 for a key that names none. */
+    static int tierRowOf(String cellKey) {
+        if (!cellKey.startsWith(TIER_KEY)) return -1;
+        try {
+            int row = Integer.parseInt(cellKey.substring(TIER_KEY.length()));
+            return row < 0 || row >= HouseholdAccounts.RETIRED ? -1 : row;
+        } catch (NumberFormatException bad) {
+            return -1;
         }
+    }
+
+    /**
+     * A pay tier's books, opened by its column head (UX20): its month as a flow, every household of the tier, from the accounts' rows, and
+     * the statement of the same rows one click away. Null where the tier has no households.
+     */
+    private VBox tierBooks(String cellKey, HouseholdAccounts hh) {
+        int row = tierRowOf(cellKey);
+        if (row < 0 || hh.getRowHouseholds(row) < .5) return null;
+        PayTier tier = PayTier.values()[row];
+
+        VBox panel = Kept.column(0);
+        panel.setMaxWidth(booksWidth());
+        panel.setStyle("-fx-padding: 10 14 12 14;" + Palette.block(Palette.PANEL, Palette.ACCENT));
+        Label who = Kept.label(hh.getRowLabel(row) + "  ·  every household of the tier", Pieces.icon(Icons.ofTier(tier), Palette.ACCENT, 16));
+        who.setStyle(Palette.words(Palette.SIZE_HEADING, Palette.ACCENT) + " -fx-font-weight: bold;");
+        panel.getChildren().add(who);
+        panel.getChildren().add(Kept.scope("who", () -> {
+            Label many = Kept.label(people(hh.getRowHouseholds(row)) + " households, " + people(hh.getRowPeople(row)) + " people");
+            many.setWrapText(true);
+            many.setMaxWidth(booksWidth() - 28);
+            many.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED) + " -fx-padding: 0 0 6 0;");
+            return many;
+        }));
+        panel.getChildren().add(Kept.scope("half", this::booksSwitch));
+
+        Sankey flow = HouseholdFlow.ofTier(hh, row);
+        if (statementView) tierStatement(panel, hh, row, flow);
+        else panel.getChildren().add(Kept.scope("flow", () -> booksFlow(flow, cellKey, tier)));
 
         VBox holder = Kept.column(0, panel);
         holder.setStyle("-fx-padding: 4 0 10 0;");
         return holder;
+    }
+
+    /**
+     * A tier's statement, line by line, from the accounts' rows (getRowWages() and the rest, the ones HouseholdFlow.ofTier() reads): what
+     * comes in, what comes off it, the take-home, what the month costs - the rent, the basket, the fees by their seven parts - and what is
+     * left. The take-home, the care and school fees and the left over are the flow's own figures (the model has no row getter for them), so
+     * the lines foot where the flow does; a line of nothing is no line.
+     */
+    private void tierStatement(VBox panel, HouseholdAccounts hh, int row, Sankey flow) {
+        panel.getChildren().add(panelBlockHead("What comes in"));
+        panel.getChildren().add(statementLine("Wages, at " + hh.getRowLabel(row).toLowerCase(), tightMoney(toDollars(hh.getRowWages(row)))));
+        tierLine(panel, "Pensions", hh.getRowPensions(row), false, Palette.ACCENT);
+        tierLine(panel, "EI and grants", hh.getRowBenefits(row), false, Palette.ACCENT);
+        tierLine(panel, "Food vouchers", hh.getRowFoodAssistance(row), false, Palette.ACCENT);
+        tierLine(panel, "Wage tax", hh.getRowTax(row), true, Palette.WARN);
+        tierLine(panel, "Pension contributions", hh.getRowContributions(row), true, Palette.WARN);
+        tierLine(panel, "EI premiums", hh.getRowEiPremiums(row), true, Palette.WARN);
+        tierLine(panel, "Health premiums", hh.getRowHealthPremiums(row), true, Palette.WARN);
+        // The accounts have the row's take-home before the food vouchers (getRowDisposable()) and the vouchers (getRowFoodAssistance()), and no
+        // total of the two: their sum is the flow's take-home band, which the flow node cannot give (a short month's closing band joins it).
+        panel.getChildren().add(statementTotal("Take-home",
+                tightMoney(toDollars(hh.getRowDisposable(row) + hh.getRowFoodAssistance(row))), null));
+
+        panel.getChildren().add(panelBlockHead("What the month costs"));
+        panel.getChildren().add(statementLine("Rent", costMoney(toDollars(hh.getRowRent(row)))));
+        panel.getChildren().add(statementLine("The shopping basket", costMoney(toDollars(hh.getRowShopping(row)))));
+        tierLine(panel, "Fuel for the drive to work", hh.getRowFuel(row), true, null);
+        tierLine(panel, "Transit fares", hh.getRowFares(row), true, null);
+        tierLine(panel, "Healthcare and school fees", flow.value(HouseholdFlow.CARE), true, null);
+        tierLine(panel, "Bank fees", hh.getRowAccountFees(row), true, null);
+        tierLine(panel, "Interest on what they owe", hh.getRowInterest(row), true, Palette.WARN);
+        tierLine(panel, "Lamp oil and coal for the homes", hh.getRowHomeFuel(row), true, null);
+        tierLine(panel, "Parking bays they lease", hh.getRowParking(row), true, null);
+        double left = toDollars(HouseholdFlow.left(flow));
+        panel.getChildren().add(statementTotal(left < 0 ? "Short by" : "Left over",
+                tightMoney(left), left < 0 ? Palette.BAD : Palette.GOOD));
+    }
+
+    /** One line of a tier's statement, in the game's thousands made dollars: a cost printed negative, and none where it is nothing. */
+    private void tierLine(VBox panel, String label, double thousands, boolean cost, String tone) {
+        double dollars = toDollars(thousands);
+        if (Math.abs(dollars) < .005) return;
+        panel.getChildren().add(statementLine(label, cost ? costMoney(dollars) : tightMoney(dollars), tone));
     }
 
     /* =====================================================================
