@@ -181,6 +181,11 @@ Calls marked ★ are the builder's, taken where the brief left it open or where 
     The month) shows the same band within SHADE_LEVELS. Not mended here: `AllChecks.command` is everyone's, and a
     `-Dprism.cacheshapes=false` for the laptop's display harnesses is the orchestrator's call (it may clear 83 too;
     not tried).
+- **KeptCheck on the box**: started there at 13:03 under a reservation, and stopped two minutes later when HF1's dry run
+  came; the box's verdict comes with this batch's own dry run (the pick is ALL).
+- **Main since**: UXM1 shipped 0.9.283 at 13:02. A trial merge (in a spare worktree, aborted) meets one hunk in
+  `SectorScreen`'s reset: this branch's `pictureCamera.fit()` where main has `flowCamera.fit()` and UXM1's three `under*`
+  lines; the merge keeps `pictureCamera.fit()` and UXM1's lines, the rest is generated docs. Merged at SHIP, before the dry run.
 - **`./batch-check.sh --fast`**: compile OK, the maps regenerated, Stale 0 firm findings. **The pick**: ALL (AllChecks
   changed), so the dry run owes the go.
 
