@@ -4403,8 +4403,9 @@ public class KeptCheck {
     }
 
     /**
-     * Section 47: a draw weighs only the buildings it shows weighed (KT2): the list none, opened to its second row or not, and a
-     * landlord's Operations page none, where its Investors page weighs each of the landlords' buildings once. WHY: a card shows its
+     * Section 47: a draw weighs only the buildings it shows weighed (KT2): the list none, opened to its second row or not, a
+     * landlord's The month each kind its picture draws (UX25: the picture says what one more would face; before it, none), and its
+     * Investors page each of the landlords' buildings once. WHY: a card shows its
      * sector's word, and the one record held the word with every building weighed; since RES3 weighing a home is the housing forecast.
      * And the homes a draw weighs it weighs on one housing forecast (KT3): the Investors page, its statement's every gate, and the
      * Build tab's Homes tiles, each weighed once, one's card open at the foot or not. WHY: each weighing built up to three of its own, and a
@@ -4434,10 +4435,18 @@ public class KeptCheck {
         Weighed operations = weighedBy(bench, let, null), investors = weighedBy(bench, invest, null), everyGate = weighedBy(bench, gates, null);
         int homes = fx(() -> BuildCard.sectorBuildings(g, g.getSectors().realEstate()).size());
         check("a draw of the list weighs no building, folded (" + folded + ") or opened (" + opened + ")", folded.weighings() == 0 && opened.weighings() == 0);
-        check("...nor does the landlords' Operations page (" + operations + "), where their Investors page weighs each of theirs once ("
-                + investors + " of " + homes + ")", operations.weighings() == 0 && homes > 0 && investors.weighings() == homes);
-        check("a draw of the list or the landlords' Operations page builds no housing forecast, their Investors page one, and its statement's every gate one ("
-                + everyGate + ")", folded.forecasts() == 0 && opened.forecasts() == 0 && operations.forecasts() == 0 && homes > 1
+        // UX25: the landlords' The month opens on their picture, and the picture says what one more of each kind it draws would face
+        // (SectorView.Works.oneMore, BuildCard.investors()): it weighs each of those kinds once, on one housing forecast (KT3).
+        int pictured = fx(() -> {
+            int n = 0;
+            for (SectorView.Works w : SectorView.of(g, g.getSectors().realEstate()).works()) if (w.template() != null) n++;
+            return n;
+        });
+        check("...and the landlords' The month weighs each kind its picture draws once (UX25: " + operations + " of " + pictured
+                + "), where their Investors page weighs each of theirs once (" + investors + " of " + homes + ")",
+                pictured > 0 && operations.weighings() == pictured && homes > 0 && investors.weighings() == homes);
+        check("a draw of the list builds no housing forecast, the landlords' The month one (UX25: " + operations + "), their Investors page one, and its statement's every gate one ("
+                + everyGate + ")", folded.forecasts() == 0 && opened.forecasts() == 0 && operations.forecasts() == 1 && homes > 1
                 && investors.forecasts() == 1 && everyGate.forecasts() == 1);
         Weighed plainCards = weighedBy(bench, cards, null), pinnedCards = weighedBy(bench, pinned, null);
         check("the Build tab's " + homeCards.size() + " homes are each weighed once a draw, on one housing forecast (" + plainCards

@@ -463,16 +463,23 @@ public final class SectorView {
         long[] building = b.getUnderConstructionById();
         List<BuildingsTemplate> templates = b.getTemplatesBySector(key);
         List<Works> works = new ArrayList<>();
+        // The landlords' homes are weighed on one housing forecast a draw (KT3, BuildCard.homes()), built at the first kind weighed.
+        HousingMarket.Forecast homes = null;
+        boolean forecast = false;
         for (BuildingsTemplate t : templates) {
             long n = b.getQuantity(t.getId());
             long coming = t.getId() < building.length ? building[t.getId()] : 0;
             boolean recipe = !t.goodsUsed().isEmpty() || !t.goodsMade().isEmpty();
             if (n <= 0 && coming <= 0 && !(goods && recipe)) continue;
+            if (!forecast) {
+                homes = BuildCard.homes(game, sector);
+                forecast = true;
+            }
             Map<Good, Double> uses = new EnumMap<>(Good.class), makes = new EnumMap<>(Good.class);
             for (Map.Entry<Good, Double> e : t.goodsUsed().entrySet()) uses.put(e.getKey(), e.getValue() * n * run);
             for (Map.Entry<Good, Double> e : t.goodsMade().entrySet()) makes.put(e.getKey(), e.getValue() * n * run);
             works.add(new Works(t, n, coming, run, Collections.unmodifiableMap(uses), Collections.unmodifiableMap(makes),
-                    BuildCard.investors(game, t), binds));
+                    BuildCard.investors(game, t, homes), binds));
         }
         // ...a sector with flows and no template at all (Business Services) is one block.
         if (works.isEmpty() && !goods && templates.isEmpty() && (!flow.inputs().isEmpty() || !flow.outputs().isEmpty())) {
