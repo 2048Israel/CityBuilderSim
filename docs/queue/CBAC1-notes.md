@@ -44,6 +44,17 @@ each); PID and exit records: `target/cbac1/long-pids.txt`, `long-verdicts.txt`. 
 never entered the harnesses; the next launch was stopped within a minute to match the heap limit too. Neither is counted as
 validation. The final two long runs are in progress; this is the starter's dispatch override, not a general process change.
 
+**LongPlaytest complete:** direct exit **1**, **1,852 seconds**, ending m2405 with **2,404 audited months**. The read-only helper
+found exactly one failure: `industry stands farther out than the homes, once, m2400`, the **already registered CL7** label in
+main's `docs/notes/known-reds.txt` (industry 44.20 km / 9,860 boxes; homes 41.90 km / 184,123 boxes; outer kinds 55.10 km /
+8,537 boxes). It is the inherited early-home-cell/later-works map class, not a new red; BMV1 did not fire. The raw exit remains
+recorded as 1; the known-red classification is stated separately because these were direct JVMs, per the dispatch instruction.
+No money, pooled/household conservation, M0, issuance, remittance/profit or holder-book findings in any audited month. The
+central bank's face pair and `paperDiscount`/`centralBankUnearnedDiscount` pair are clean every month. All **81** HA1 money
+fixtures pass, including amortisation, domestic transfers, transit save/reload and carrier/orphan detection. Six map reloads
+are identical; zero unexplained moves among 4,933,017 boxes / 48 month pairs; both trade windows clean. No check or tolerance
+changed to accept CL7. The helper's report is bus `20261205-155817-713-CBAC1-long-284e`; its session ended, without edits or JVMs.
+
 ### Reading the gated probe against the real law (the delta review's evidence)
 
 The read-only helper independently counted the saved AUTO2 seed 0 CSV (the 9351a2d7e model; subsequent changes are harnesses,
