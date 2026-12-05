@@ -447,7 +447,19 @@ public class CapitalFlows {
         /* --------------------------- what it is worth --------------------------- */
 
         double best = Math.max(depositRate, cityRate);
-        spread = Math.max(0, Math.min(MAX_SPREAD, best - worldRate - countryPremium));
+        /*
+         * A MONTH THAT IS NOT A FIGURE MOVES NO HOT MONEY (NRD1). A month whose
+         * treasury books do not come to a finite figure moves no cash, and its
+         * city rate is not a number; a carry trade cannot price it, so the money
+         * neither comes nor goes and the stock is what it was. It was a sticky
+         * NaN before - Math.max(0, NaN) is NaN - saved, on the bank's foreign
+         * deposits and its equity for good, and from LE1 in every household's
+         * rate through the bank's own wholesale spread, until a housing budget
+         * threw. Last month's spread stands for the month's offer.
+         */
+        double offered = Math.max(0, Math.min(MAX_SPREAD, best - worldRate - countryPremium));
+        boolean priced = Double.isFinite(offered) && Double.isFinite(monthlyGdp);
+        if (priced) spread = offered;
 
         /*
          * WHICH OFFER IS PULLING. Reported rather than acted on - see the class
@@ -459,7 +471,7 @@ public class CapitalFlows {
         double bEdge = Math.max(0, cityRate - worldRate);
         depositShare = (dEdge + bEdge) > 0 ? dEdge / (dEdge + bEdge) : .5;
 
-        target = panicking ? 0 : spread * APPETITE * Math.max(0, monthlyGdp) * 12;
+        target = panicking ? 0 : priced ? spread * APPETITE * Math.max(0, monthlyGdp) * 12 : stock;
 
         /* ------------------------------ and it moves ------------------------------ */
 

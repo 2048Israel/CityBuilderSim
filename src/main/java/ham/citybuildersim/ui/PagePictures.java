@@ -258,6 +258,10 @@ public final class PagePictures {
             ui.policyScreen.stage(PolicyScreen.subsidyKey(g.getSectors().all().get(0)), 1);
             ui.redraw();
         }));
+        // (UXM1) The map's half of UX21: the traffic lens from Roads, and the list's row under the pointer lighting its plants; after the
+        // opening policies, so that no other page's number moves.
+        out.add(new Page("map-traffic", () -> MapBench.pictureTraffic(ui, g)));
+        out.add(new Page("map-list-hover", () -> MapBench.pictureListHover(ui, g)));
         for (int i = 0; i < out.size(); i++) {
             Page p = out.get(i);
             out.set(i, new Page(String.format("%03d-%s", i, p.name()), p.open()));

@@ -66,7 +66,7 @@ of what a screen draws) and read-only getters; no save change.
   dials on the office's Zoning tab through landZoningDial); PolicyPagesCheck 1086 OK, ZoningViewCheck, PanelPagesCheck
   green.
 - Slice 17 (8df7f0b29): the map card and the lit card (mockups 15, 16), the dim (MapLit.DIM_ALPHA, in MapLit, not
-  MapView: UXM1's), CHECK 3's row on Pull down; MapHooksCheck section 18 (36 OK; 247 OK in all), ConstructionPageCheck
+  MapView: UXM1's), CHECK 3's row on Pull down; MapHooksCheck section 18, 22 since UXM1 merged (36 OK; 247 OK in all), ConstructionPageCheck
   156 OK, FrameCheck and NewGameCheck green. Its one red, MapHooksCheck 10, was slice 13's: AlertRow.compact unnamed
   in NewGameCheck.SHOWN (named now, with the window's fields set at each redraw).
 - Next: slice 18 (Who pays, a promise's page and Pull down docked by PageDock, target/ux23-slice18.md); then the

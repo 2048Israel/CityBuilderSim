@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**305 harness files, 37,921 labelled assertions.** AllChecks runs 305 of them.
+**305 harness files, 37,992 labelled assertions.** AllChecks runs 305 of them.
 
 ## Which harnesses read which class
 
@@ -127,7 +127,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Deposit](map/Deposit.md) | BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ForestryCheck, GoldMiningCheck, GroundInputCheck, HistoricalRecipeCheck, IndustryViewCheck, LandCheck, LandmassCheck, LicenceFeesCheck, MapCheck, MapWaitCheck, MaterialsCheck, MiningCheck, OilCheck, PowerDrawCheck, QuarryingCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, SaveFileCheck, SulphideLeachCheck, WellCheck, WorldCheck |
 | [DepositMarks](map/DepositMarks.md) | MapCheck, MapHooksCheck, MapWaitCheck |
 | [Dials](map/Dials.md) | ResearchPreviewCheck |
-| [DistrictPicture](map/DistrictPicture.md) | MapCheck |
+| [DistrictPicture](map/DistrictPicture.md) | MapCheck, MapHooksCheck |
 | [DistrictPlan](map/DistrictPlan.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, JunctionCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, PlanCheck, RailDrawCheck, RunWorksCheck, SlopeCheck, TruckRouteCheck |
 | [EarthData](map/EarthData.md) | BridgeCheck, EarthCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, GatewayCheck, GlobeCheck, HydroCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MapWaitCheck, NewGameCheck, PartnerCallsCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, SlopeCheck, WorldDataCheck |
 | [EarthMemory](map/EarthMemory.md) | MapWaitCheck |
@@ -190,7 +190,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Gateways](map/Gateways.md) | GatewayCheck |
 | [Geology](map/Geology.md) | CoalMiningCheck, EarthDepositsCheck, EarthTerrainCheck, GoldMiningCheck, MapWaitCheck |
 | [GhostLayer](map/GhostLayer.md) | **none** |
-| [GlobeFrame](map/GlobeFrame.md) | EarthTerrainCheck, GlobeCheck, MapCheck, MapWaitCheck |
+| [GlobeFrame](map/GlobeFrame.md) | EarthTerrainCheck, GlobeCheck, MapCheck, MapHooksCheck, MapWaitCheck |
 | [GlobePicture](map/GlobePicture.md) | EarthTerrainCheck, GlobeCheck, MapCheck, MapWaitCheck |
 | [GoldMining](map/GoldMining.md) | BuildingDataCheck, GoldMiningCheck, GroundInputCheck |
 | [GoldPrice](map/GoldPrice.md) | GoldMiningCheck, GoldPriceCheck, GoldStandardCheck, PegAnchorCheck, TradeCostCheck, VaultMoneysCheck |
@@ -282,6 +282,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [MapBuildings](map/MapBuildings.md) | BuildCardCheck, MapHooksCheck, MoneyPagesCheck, PanelPagesCheck |
 | [MapCards](map/MapCards.md) | **none** |
 | [MapFrame](map/MapFrame.md) | EarthTerrainCheck, GlobeCheck, JunctionCheck, LandNationsCheck, MapCheck, MapHooksCheck, MapWaitCheck, PartnerCallsCheck, PortCheck, RailDrawCheck, ReplayCheck, TruckRouteCheck |
+| [MapLenses](map/MapLenses.md) | **none** |
 | [MapLit](map/MapLit.md) | **none** |
 | [MapRead](map/MapRead.md) | **none** |
 | [MapSiteHistory](map/MapSiteHistory.md) | MapCheck |
@@ -410,7 +411,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SectorState](map/SectorState.md) | BooksCheck, FreightViewCheck, GoldMiningCheck, HistoricalLicenceCheck, HomeRailCheck, HousingCheck, LicenceFeesCheck, ManufacturingCheck, PortCheck, RailCheck, SectorStatementCheck, TradeBandCheck, TruckRouteCheck, VanCheck |
 | [SectorStatements](map/SectorStatements.md) | BankRulesCheck, BooksPanelCheck, CapitalFlowCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, HomeMarketCheck, KeptCheck, LandClassCheck, MoneyPagesCheck, ReloadCheck, SankeyCheck, SectorStatementCheck |
 | [Sectors](map/Sectors.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BooksCheck, BooksPanelCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChainViewCheck, ChartCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurveCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, EducationCheck, EquityCheck, ExchangeCheck, FarmlandReserveCheck, FinancesPanelCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignCrewsCheck, ForestryCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HeldQuotesCheck, HistoricalRecipeCheck, HoldersCheck, HomeMarketCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LargeExposureCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MapHooksCheck, MarketCheck, MaterialsCheck, MiningCheck, MonetaryCheck, MoneyPagesCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OilViewCheck, OpeningPoliciesCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PanelPagesCheck, ParkingCheck, PartnersCheck, PlantFreightCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerDrawCheck, PowerPlantsCheck, PowerPriceCheck, PrizeCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, SectorsViewCheck, ShortSellingCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WaterFirstCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
-| [SectorsView](map/SectorsView.md) | BooksPanelCheck, ChainViewCheck, PanelPagesCheck, SectorsViewCheck |
+| [SectorsView](map/SectorsView.md) | BooksPanelCheck, ChainViewCheck, MapHooksCheck, PanelPagesCheck, SectorsViewCheck |
 | [ServicesManager](map/ServicesManager.md) | AshbourneCheck, BuildAdviceCheck, NewGameCheck, PanelPagesCheck, ReadPathCheck, WaterCheck, WaterFirstCheck, WaterStaffCheck |
 | [ServicesScreen](map/ServicesScreen.md) | **none** |
 | [Settings](map/Settings.md) | RankingsCheck |
@@ -5415,7 +5416,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L866 ...and callable under the same rule
   - L868 fixture: the callable lines were among the pieces
 
-## CapitalFlowCheck.java - 98 labelled assertions
+## CapitalFlowCheck.java - 109 labelled assertions
 
 > Hot money: does it come for the right reason, and does it leave for one?
 > 
@@ -5431,113 +5432,127 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      and produced 110 sudden stops in 333 years, each of them a city fleeing
 > ...
 
-- **L80 1. it comes for the spread**
-  - L85 a city paying the world rate attracts nothing
-  - L100 ...nor does one whose whole spread is its own risk premium
-  - L108 a real spread pulls money in
-  - L109 ...and it settles near what the spread justifies
-  - L111 ...on the spread NET of the premium
-- **L113 2. and it leaves when it closes**
-  - L119 a closing spread takes the money with it
-  - L120 ...without anybody panicking
-- **L122 3. fragility is not a crisis**
-  - L137 a city with no reserves still attracts money
-  - L138 ...and is not in crisis for it
-  - L147 a shock on top of fragility is a run
-  - L148 ...and the money starts leaving at once
-  - L149 ...and is told why in words, both halves
-- **L153 4. reserves are the defence**
-  - L165 the same shock on a backed position is not a run
-  - L166 ...and the money stays
-  - L186 the defence works exactly where the constant says it does
-  - L196 a default runs the money however deep the reserves
-- **L199 5. painful, never fatal**
-  - L215 the money does not vanish in a single month
-  - L216 ...but it is gone within a couple of years
-  - L222 a city that survives a stop can be lent to again
-  - L224 ...and is not still marked as stopped
-- **L226 6. it reaches the bank**
-  - L238 hot money is funding the branch network could not gather
-  - L240 ...so it lifts what the bank can lend
-  - L242 ...and the bank knows how much of its funding can walk
-  - L263 money arriving does not make the bank richer
-  - L268 ...and money leaving does not make it poorer either
-  - L284 a position CAN get big enough to be fragile
-- **L287 7. in a real city, and across a reload**
-  - L365 fixture: every order of the build list was taken, the power plant among them
-  - L367 fixture: the dial puts the city's own rate over the world's and its risk, so a carry is offered
-  - L381 hot money actually arrives in a real city that offers a carry
-  - L383 ...every month's by the rule: ARRIVAL_SPEED of the gap up to the target
-  - L384 ...in real money, not a rounding error
-  - L386 ...and never more than the target the rule gives it
-  - L388 ...and the books balance every month it does
-  - L403 the position reloads
-  - L404 ...and the record of what has moved
-  - L406 ...and the bank is funded by it on the first tick, not the second
-  - L419 the fixture is genuinely mid-stop
-  - L424 a city loaded mid-stop is still in it
-  - L425 ...with the same months left to run
-- **L428 8. and the city's own money goes the other way**
-  - L451 fixture: the borrower really owes something
-  - L460 idle money goes abroad for the world's rate
-  - L461 ...most of it, at this spread
-  - L463 ...and not all of it - working capital stays
-  - L469 takeMonth() alone earns no coupon: the wealth is what it began with
-  - L470 ...the dollars held are what was sent, none rolled in
-  - L472 ...and it struck no coupon
-  - L473 ...so the till is touched by the move and by nothing else
-  - L475 a sector with a loan keeps its money home
-  - L482 it comes home when the bank pays better
-  - L483 ...to nothing, in the end
-  - L501 fixture: the surplus alone would strengthen the currency
-  - L503 a surplus sent abroad pushes the currency nowhere
-  - L523 a live city sends money abroad on its own
-  - L524 ...and every month of it is conserved
-- **L526 9. the coupon abroad is profit, kept abroad (HD1, HD2)**
-  - L631 fixture: the builders still owe the bank in both twins, so neither sends dollars abroad
-  - L639 fixture: the two cities are the same city before the dollars
-  - L646 fixture: a sector really holds dollars abroad and its twin holds none
-  - L662 the coupon is the dollars held x the world's rate / 12, at the month's rate
-  - L664 fixture: the till covered the month's dividend, so no dollars were called home
-  - L669 fixture: both twins bought back the same shares, so none were called home for it
-  - L672 ...and the dollars held grew by it: what was held, the coupon and what the month moved
-  - L677 the statement carries it as a line of its own
-  - L678 ...the twin's carries none
-  - L679 ...inside the profit: before tax is operating + interest abroad - the costs below it
-  - L683 ...not in the operating line: the twins' operating income is the same
-  - L685 ...nor in what it sold: the twins' revenue is the same
-  - L686 the coupon twins use the same profit-tax rate
-  - L688 fixture: the twin is in profit, so the profit tax has something to take
-  - L690 profit before tax differs by the coupon
-  - L692 ...the profit tax by the coupon x the tax rate
-  - L694 ...the profit it kept by the coupon x (1 - the tax rate)
-  - L696 ...and its books read the same coupon
-  - L712 the till moved only by the tax: the coupon x the tax rate less, none of it received
-  - L717 ...and its cash flow still closes: nothing unaccounted for
-  - L722 ...with the coupon a line of its own in the cash flows, taken out again: minus the coupon
-  - L724 ...the twin's has none there
-  - L725 ...and the line shows for the one and not the other
-  - L734 the balance of payments: the income received differs by the coupon
-  - L736 ...and the capital sent out less brought home by the coupon and what the month moved
-  - L739 ...what the rest of the city sent abroad parts the twins by an echo, under a thousandth of the coupon
-  - L743 the dividend it will be struck on is larger by PAYOUT x the coupon x (1 - the tax rate)
-  - L750 the register reads the business without the coupon: the twin's net income
-  - L752 ...the coupon after its tax is left to what its money earns: the coupon x (1 - the tax rate)
-  - L754 ...and the register's earnings are the twin's, the same twelve months
-  - L769 the dividend paid the next month is larger
-  - L770 ...by PAYOUT x the coupon x (1 - the tax rate)
-  - L776 fixture: the rate moved between the two struck months
-  - L777 ...by the step that was set
-  - L778 fixture: the till covered that month's dividend too, so no dollars were called home
-  - L780 what it holds abroad, revalued, is the dollars held x the rate's move
-  - L782 ...and the month's coupon is struck on the dollars it began with, at the new rate
-  - L784 ...the revaluation is not in the profit: it differs from its twin's by the coupon alone
-  - L800 fixture: the twin is in profit in the second month too, so no loss of its own shields the coupon from the profit tax
-  - L805 the profit tax the second coupon paid is the coupon x the tax rate, less what the twin's loss shields of it
-  - L807 over both months the till moved only by the tax on both coupons and the extra dividend
-  - L819 the statement's coupon survives a save
-  - L821 ...and a load puts it back
-  - L835 every month of it is conserved: the money audit closes
+- **L89 1. it comes for the spread**
+  - L94 a city paying the world rate attracts nothing
+  - L109 ...nor does one whose whole spread is its own risk premium
+  - L117 a real spread pulls money in
+  - L118 ...and it settles near what the spread justifies
+  - L120 ...on the spread NET of the premium
+- **L122 2. and it leaves when it closes**
+  - L128 a closing spread takes the money with it
+  - L129 ...without anybody panicking
+- **L131 3. fragility is not a crisis**
+  - L146 a city with no reserves still attracts money
+  - L147 ...and is not in crisis for it
+  - L156 a shock on top of fragility is a run
+  - L157 ...and the money starts leaving at once
+  - L158 ...and is told why in words, both halves
+- **L162 4. reserves are the defence**
+  - L174 the same shock on a backed position is not a run
+  - L175 ...and the money stays
+  - L195 the defence works exactly where the constant says it does
+  - L205 a default runs the money however deep the reserves
+- **L208 5. painful, never fatal**
+  - L224 the money does not vanish in a single month
+  - L225 ...but it is gone within a couple of years
+  - L231 a city that survives a stop can be lent to again
+  - L233 ...and is not still marked as stopped
+- **L235 6. it reaches the bank**
+  - L247 hot money is funding the branch network could not gather
+  - L249 ...so it lifts what the bank can lend
+  - L251 ...and the bank knows how much of its funding can walk
+  - L272 money arriving does not make the bank richer
+  - L277 ...and money leaving does not make it poorer either
+  - L293 a position CAN get big enough to be fragile
+- **L296 7. in a real city, and across a reload**
+  - L374 fixture: every order of the build list was taken, the power plant among them
+  - L376 fixture: the dial puts the city's own rate over the world's and its risk, so a carry is offered
+  - L390 hot money actually arrives in a real city that offers a carry
+  - L392 ...every month's by the rule: ARRIVAL_SPEED of the gap up to the target
+  - L393 ...in real money, not a rounding error
+  - L395 ...and never more than the target the rule gives it
+  - L397 ...and the books balance every month it does
+  - L412 the position reloads
+  - L413 ...and the record of what has moved
+  - L415 ...and the bank is funded by it on the first tick, not the second
+  - L428 the fixture is genuinely mid-stop
+  - L433 a city loaded mid-stop is still in it
+  - L434 ...with the same months left to run
+- **L437 8. and the city's own money goes the other way**
+  - L460 fixture: the borrower really owes something
+  - L469 idle money goes abroad for the world's rate
+  - L470 ...most of it, at this spread
+  - L472 ...and not all of it - working capital stays
+  - L478 takeMonth() alone earns no coupon: the wealth is what it began with
+  - L479 ...the dollars held are what was sent, none rolled in
+  - L481 ...and it struck no coupon
+  - L482 ...so the till is touched by the move and by nothing else
+  - L484 a sector with a loan keeps its money home
+  - L491 it comes home when the bank pays better
+  - L492 ...to nothing, in the end
+  - L510 fixture: the surplus alone would strengthen the currency
+  - L512 a surplus sent abroad pushes the currency nowhere
+  - L532 a live city sends money abroad on its own
+  - L533 ...and every month of it is conserved
+- **L535 9. the coupon abroad is profit, kept abroad (HD1, HD2)**
+  - L640 fixture: the builders still owe the bank in both twins, so neither sends dollars abroad
+  - L648 fixture: the two cities are the same city before the dollars
+  - L655 fixture: a sector really holds dollars abroad and its twin holds none
+  - L671 the coupon is the dollars held x the world's rate / 12, at the month's rate
+  - L673 fixture: the till covered the month's dividend, so no dollars were called home
+  - L678 fixture: both twins bought back the same shares, so none were called home for it
+  - L681 ...and the dollars held grew by it: what was held, the coupon and what the month moved
+  - L686 the statement carries it as a line of its own
+  - L687 ...the twin's carries none
+  - L688 ...inside the profit: before tax is operating + interest abroad - the costs below it
+  - L692 ...not in the operating line: the twins' operating income is the same
+  - L694 ...nor in what it sold: the twins' revenue is the same
+  - L695 the coupon twins use the same profit-tax rate
+  - L697 fixture: the twin is in profit, so the profit tax has something to take
+  - L699 profit before tax differs by the coupon
+  - L701 ...the profit tax by the coupon x the tax rate
+  - L703 ...the profit it kept by the coupon x (1 - the tax rate)
+  - L705 ...and its books read the same coupon
+  - L721 the till moved only by the tax: the coupon x the tax rate less, none of it received
+  - L726 ...and its cash flow still closes: nothing unaccounted for
+  - L731 ...with the coupon a line of its own in the cash flows, taken out again: minus the coupon
+  - L733 ...the twin's has none there
+  - L734 ...and the line shows for the one and not the other
+  - L743 the balance of payments: the income received differs by the coupon
+  - L745 ...and the capital sent out less brought home by the coupon and what the month moved
+  - L748 ...what the rest of the city sent abroad parts the twins by an echo, under a thousandth of the coupon
+  - L752 the dividend it will be struck on is larger by PAYOUT x the coupon x (1 - the tax rate)
+  - L759 the register reads the business without the coupon: the twin's net income
+  - L761 ...the coupon after its tax is left to what its money earns: the coupon x (1 - the tax rate)
+  - L763 ...and the register's earnings are the twin's, the same twelve months
+  - L778 the dividend paid the next month is larger
+  - L779 ...by PAYOUT x the coupon x (1 - the tax rate)
+  - L785 fixture: the rate moved between the two struck months
+  - L786 ...by the step that was set
+  - L787 fixture: the till covered that month's dividend too, so no dollars were called home
+  - L789 what it holds abroad, revalued, is the dollars held x the rate's move
+  - L791 ...and the month's coupon is struck on the dollars it began with, at the new rate
+  - L793 ...the revaluation is not in the profit: it differs from its twin's by the coupon alone
+  - L809 fixture: the twin is in profit in the second month too, so no loss of its own shields the coupon from the profit tax
+  - L814 the profit tax the second coupon paid is the coupon x the tax rate, less what the twin's loss shields of it
+  - L816 over both months the till moved only by the tax on both coupons and the extra dividend
+  - L828 the statement's coupon survives a save
+  - L830 ...and a load puts it back
+  - L844 every month of it is conserved: the money audit closes
+- **L846 10. a month that is not a figure moves nothing (NRD1)**
+- **L860 a month that is not a figure moves no hot money, and the stock stays a figure**
+  - L865 fixture: sixty months at a carry built a stock
+  - L868 a month whose city rate is not a number leaves the stock
+  - L869 ...nothing came or went, the spread last month's
+  - L872 ...as does one whose GDP is not a number
+  - L875 the next month moves it as if the two had not been
+- **L877 a city whose treasury's cash was not a number for a month plays the next with its bank in figures**
+  - L882 fixture: the bank has branches and a weighted book, so its own wholesale spread reads its equity (
+  - L888 fixture: the month played (
+  - L889 its hot money, the bank's foreign deposits and equity are figures
+  - L894 with the cash back the next month plays: nothing threw (
+  - L895 ...its city rate, the stock and the bank's equity are figures
+  - L898 ...and so is the household rate, which the bank's own spread (LE1) reads its equity into (
 
 ## CapitalGainsCheck.java - 270 labelled assertions
 
@@ -12590,7 +12605,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1589 the first-work warrant does not borrow the advice's extra horizon
   - L1591 ...or the player's slack
 
-## ExchangeCheck.java - 291 labelled assertions
+## ExchangeCheck.java - 312 labelled assertions
 
 > Verifies the exchange on the order book (0.7.12 round 2): what the desk
 > posts and what it is not obliged to take, who trades with whom and at what
@@ -12659,264 +12674,288 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L607 RS1-3 bank fixture: spare is below money resolution but buys more than quantity dust
   - L612 RS1-3 bank fixture: a real sale has set the last price
   - L615 RS1-3 bank: dust spare capital cannot replace a real last price
-- **L621 the anchored floor cannot attract orders for a worthless company**
-  - L634 fixture: a mature company has owners, zero earnings and a presentation floor above nominal money
-  - L638 fixture: a live desk sees no book value, spare money or earnings in the company
-  - L640 the worthless company attracts no buy or sell orders, trades or desk capacity
-  - L643 a household's real waterfall sale raises nothing from the worthless holding
-  - L645 the household keeps every worthless share
-  - L664 fixture: the fund's real market lot was settled from the world
-  - L665 the fund's opening budget is conserved as its cash plus the actual payment abroad
-  - L668 fixture: its fully invested fund pays nothing and must sell for its withdrawal
-  - L675 fixture: the fund still holds its lot and owes a withdrawal when genuine mature value falls to the raised floor
-  - L679 the withdrawal cannot produce a FUND ask from a worthless market lot
-  - L681 even an arriving world buyer cannot fill that fund withdrawal
-  - L683 the worthless fund lot raises no cash
-  - L684 the world pays no proceeds for that worthless fund lot
-  - L685 the refused withdrawal keeps its entire unpaid amount
-  - L686 the refused withdrawal keeps the fund's entire real market lot
-  - L690 actual positive earnings restore the desk's bid and capacity above the floor
-  - L693 fixture: the resting and live desk capacity cover the recovery sale's gross dollar
-  - L699 the recovered holding really raises net cash and withholds its capital-gains tax
-  - L701 the recovery sale's net cash plus actual tax equals the gross dollar requested
-  - L703 recovery trades real shares from the household into the desk
-- **L719 1. the price is the quote**
-  - L730 a bank with capital posts on the book
-  - L731 fair value is the register's reckoning: book over shares
-  - L732 ...and before any trade the price is it
-  - L733 the desk bids half a spread under fair value
-  - L734 ...for the tightest of its limits: its capital (marked at the price it pays), its caps, the float
-  - L736 ...and asks nothing: it holds nothing
-  - L741 a household short of money sells into the desk's bid for what it is short
-  - L742 ...at the bid: the shares it gave up
-  - L743 THE LAST TRADE IS THE DESK'S BID, which the household sold into
-  - L744 ...the book's own last price
-  - L745 ...only the bid rests, so the price is the last trade held inside it: the more of the two
-  - L748 ...with fair value beside it, unmoved
-  - L749 the desk carries its inventory at the lower of the two
-  - L750 ...and holds what it bought
-  - L751 the register still agrees with the households
-  - L754 a month on, with nothing traded, the last trade is still the desk's bid it was
-  - L755 ...the desk asks half a spread over fair value
-  - L756 ...so a bid and an ask rest and the price is the middle of them
-  - L758 ...which is not the last trade: the desk's quotes are a half spread either side of fair value
-  - L759 ...for exactly what it holds
-- **L761 2. nobody is obliged**
-  - L771 a bank with no capital posts nothing
-  - L782 a household short of money with nobody bidding sells nothing
-  - L783 ...keeps its shares
-  - L784 ...its ask waits on the book
-  - L785 ...and it borrows what it was short
-  - L786 the price did not move: nothing traded
-  - L790 the step withdraws it and counts the seller who waited (what rests now is the step's own)
-  - L800 fixture: a small bank's desk bids for the tightest of its limits
-  - L803 fixture: ...which is less than a hundred households short of $90k each offer
-  - L807 the desk takes what its limits allow and not a share more
-  - L808 ...the household raising what it paid
-  - L809 ...and the rest of its offer waits on the book, unfilled: AN UNFILLED SALE RESTS
-- **L812 2b. the desk's caps (round 3)**
-  - L824 fixture: its capital would carry more than a quarter of its equity in the company
-  - L826 the desk bids for POSITION_LIMIT of the bank's equity in one company, at fair value
-  - L828 ...counted as the cap that bound
-  - L831 a household offering $5,000k sells only what the cap leaves
-  - L832 ...the desk holding a quarter of the equity it posted on, at fair value, no more
-  - L834 ...and the rest of the sale rests on the book
-  - L849 stable cash limits the actual posted desk bid
-  - L851 the stable cash limit is counted only at the real posting
-  - L856 previewing capacity does not add a bound event
-  - L859 a new month resets the last count and carries its lifetime count
-  - L863 a new city clears both stable cash counts
-  - L881 fixture: what the book has left is under the single-name cap
-  - L882 with $4,000k of Industry held, the desk bids for Retail only what BOOK_LIMIT leaves
-  - L884 ...counted as the cap that bound
-  - L885 ...its Industry bid none: it is at the single-name cap there
-- **L888 2c. what is over the caps, offered at fair value**
-  - L904 fixture: the desk holds more than POSITION_LIMIT of the bank's equity in one company, under BOOK_LIMIT in all
-  - L913 a desk over its position cap offers exactly the excess, at fair value
-  - L914 ...counted as the month's excess
-  - L915 ...and the rest of what it holds at fair value plus half the spread
-  - L916 nothing is asked under fair value
-  - L917 with no bid to meet it, the excess rests, on offer at fair value
-  - L918 ...and nothing of it sold
-  - L936 fixture: the company's month of buybacks is less than the desk's excess
-  - L937 the excess sells when a bid meets it: the company's buyback took it
-  - L938 ...at fair value, not under it
-  - L939 ...out of the desk's holding
-  - L940 ...into the bank's cash
-  - L941 ...and the rest of the excess still rests at fair value
-  - L952 a desk under both caps offers no excess
-  - L953 ...and asks what it holds at fair value plus half the spread
-  - L974 fixture: the book is over BOOK_LIMIT, and only Retail over POSITION_LIMIT
-  - L976 the book's excess is spread pro rata by value at fair value: Industry its sixth
-  - L978 ...Materials the same
-  - L979 a holding over both caps offers the larger of its two excesses, not the two added
-- **L982 3. the leavers**
-  - L994 fixture: twenty households leave with two thousand shares
-  - L996 ...held abroad from the moment they go
-  - L1001 the leavers sell into the desk's bid, and the cash leaves with them
-  - L1003 ...out of the bank's cash
-  - L1004 ...onto the desk
-  - L1005 ...and nothing is held abroad any more
-  - L1006 the register still agrees with the households
-  - L1015 with nobody bidding, an emigrant's shares rest unfilled on the book
-  - L1017 ...nobody paid them
-  - L1020 the next step withdraws their ask and counts it waited
-  - L1022 ...and their shares stay abroad with them
-- **L1024 4. the world**
-  - L1030 fixture: the company is wholly foreign-owned
-  - L1038 fixture: the yield at the desk's bid is under the world's hurdle
-  - L1040 the world sells a share of its holding in proportion to the shortfall
-  - L1042 ...to the desk
-  - L1043 ...at the desk's bid, the resting price
-  - L1059 fixture: fair value is the earnings (here the dividend) capitalised at the hurdle
-  - L1062 the world bids for a share of the float in proportion to the excess yield
-  - L1064 ...resting at the market, the last trade - not at its reservation
-  - L1069 a household short of money sells into the world's bid
-  - L1070 ...declared abroad, at the world's price
-  - L1071 ...raising what it was short and banking the rest
-  - L1072 ...the shares abroad again
-  - L1078 a company with no record is not traded by the world: not sold
-  - L1079 ...and not bid for
-- **L1081 5. the household cells**
-  - L1105 fixture: Industry returns more at the desk's ask than Retail, both over the best alternative plus the premium and the band
-  - L1107 the cell takes everything asked of the best yield first
-  - L1108 ...then the next best with the rest
-  - L1109 ...its month's money, out of its own savings
-  - L1110 ...into shares of both
-  - L1111 ...the register agreeing on each
-  - L1112 the desk sold nothing it did not have
-  - L1131 with nothing asked, what the cell has rests as a bid on the best return
-  - L1133 ...AT THE MARKET, its last trade - not at the price that returns the floor
-  - L1136 ...which is higher: the reservation is the lesser of the price that returns the floor and the desk's ask
-  - L1142 with the deposit rate above every yield, nobody buys
-  - L1143 ...and nobody's savings moved
-  - L1162 fixture: both are priced to the required return
-  - L1163 fixture: ...on different share counts
-  - L1165 tied names: the bid rests on the deepest
-  - L1173 earnings moved by one ulp do not move where the money goes
-- **L1176 6. cell to cell**
-  - L1200 fixture: the rich cell's bid rests on the book; the short cell has nothing to bid with
-  - L1202 fixture: ...at the market, fair value
-  - L1216 the short cell sold into the rich cell's bid
-  - L1217 ...the rich cell holds what it sold
-  - L1218 ...at the rich cell's resting price, the last trade
-  - L1219 ...sized at its own ask, the price its borrowing rate puts on the dividend
-  - L1221 ...the cash between them the transfer counted
-  - L1222 ...the short cell raising what it was short
-  - L1223 ...and borrowing nothing
-  - L1224 no pool line moved: nothing sold to or bought from the households by anybody else
-  - L1227 the register still agrees with the cells
-- **L1229 6b. the cells rebalance by the bond rule (round 3)**
-  - L1243 fixture: the cell under its cushion holds more than its shortfall in shares
-  - L1249 the cell under its cushion offers HOME_SPEED of the shortfall, at the market
-  - L1251 ...the cell past its cushion takes all of it
-  - L1252 ...cell to cell, the transfer counted
-  - L1253 ...at the market: the price is where it was
-  - L1254 ...the seller's savings up by what it was paid
-  - L1255 ...and the buyer bids for the rest of OUT_SPEED of its excess
-  - L1258 no pool line moved
-- **L1261 7. the buyback, and the money that stays**
-  - L1267 fixture: the company is in a normal year
-  - L1282 it retires a month of the pace, in shares, at the desk's ask
-  - L1284 ...paid from its till
-  - L1285 ...to the desk, which was asking
-  - L1286 ...into the bank's cash
-  - L1287 ...and the shares are gone
-  - L1288 ...and nothing of its bid is left to rest: it spent the month's money
-  - L1299 fixture: six months of its costs with the payments are more than its till, without them far less
-  - L1303 a company whose loan payments take its cushion past its till buys nothing back
-  - L1305 ...bids for nothing either
-  - L1306 ...and its till is untouched
-  - L1325 fixture: the only ask rests past fair value plus the tolerance
-  - L1329 so the money stays in the till
-  - L1330 ...and the bid rests at its limit, fair value plus the tolerance
-  - L1332 ...for what the month's money buys there
-  - L1334 ...no holder is paid a dividend for it
-  - L1335 ...not one share retired
-  - L1354 the waterfall credits its actual tax receiver by name
-  - L1363 fixture: nobody offers the company's shares at all
-  - L1365 with nobody offering its shares, the money stays in the till
-  - L1366 ...and the bid rests at its limit
-  - L1367 ...for what the month's money buys there
-  - L1369 ...not one share retired yet
-  - L1372 fixture: the requested net cash exceeds the entire resting gross bid
-  - L1373 fixture: the seller holds enough shares to exhaust the resting bid
-  - L1374 the waiting bid has not yet generated any tax receipt
-  - L1377 fixture: a household short of money sells in the waterfall and the bid meets it
-  - L1378 the filled waterfall really withholds positive capital-gains tax
-  - L1379 the single resting bid assesses and transfers its tax once
-  - L1380 the actual named receipt matches the native tax cash flow
-  - L1381 net seller cash plus the actual tax receipt exhausts the gross bid
-  - L1382 a household short of money sells into the resting bid, at the bid's price
-  - L1384 ...paid from the company's till
-  - L1385 ...the shares retired
-  - L1386 ...counted as a buyback from the households
-  - L1387 ...and the rest of the bid still rests
-  - L1397 a company in a bad year buys nothing back
-  - L1398 ...and bids for nothing
-  - L1407 a company at its target buys nothing back
-- **L1409 7b. the fund past its cap (RB1)**
-  - L1434 fixture: the fund holds 15% of the company, over the limit, so it has an excess to offer
-  - L1439 fixture: the buyback fired, and its money buys at least what the fund asks, at fair value
-  - L1441 the fund sold the tenth of its excess over the limit that month, in shares
-  - L1443 ...at fair value: what it was paid
-  - L1444 ...ahead of the desk's ask: the desk was paid for the rest of the buyback's money alone
-  - L1446 ...the desk's ask still rests above fair value, by half a spread
-  - L1447 ...and the fund's share of the company is lower than the 15% it started at
-  - L1472 fixture: the fund starts at exactly the limit
-  - L1493 fixture: the buyback fired in every month of the run
-  - L1494 fixture: a month's buyback retires less than the tenth the fund offers, or there is no fixed point
-  - L1496 the buybacks lifted the fund's share past the limit
-  - L1497 ...and never past L x s / (s - b), b the fastest month's buyback of the shares in issue
-- **L1501 8. the split**
-  - L1517 a share past the wage dial splits by the derived power of ten
-  - L1518 ...the register's count by the factor
-  - L1519 ...every household's count by the factor
-  - L1520 ...the last trade by its inverse: the price
-  - L1521 ...fair value with it
-  - L1522 ...and what the households hold is worth what it was
-  - L1523 the desk's resting bid moves too: its price by the inverse
-  - L1524 ...its quantity by the factor: still the ten shares' worth it was
-  - L1525 the split factor remembers it
-  - L1526 ...so the price per FOUNDING share is what it was: the history has no cliff
-  - L1538 a share below the wage dial consolidates by the derived power of ten
-  - L1539 ...the register shrinks by that factor
-  - L1540 ...the price rises by its inverse
-  - L1541 ...the households still agreeing with the register
-- **L1546 9. the save**
-  - L1552 it restores
-  - L1553 ...the last trade, so the price
-  - L1554 ...fair value
-  - L1555 ...the desk's resting ask
-  - L1557 ...and its bid
-  - L1561 ...and the split factor
-  - L1562 ...closed until the bank says otherwise
-  - L1564 ...open once a bank with capital is put back
-  - L1566 ...and not for a bank without
-  - L1573 the dealer's save, four a company, still restores
-  - L1574 ...its last quote the book's last price, so where the market opens
-  - L1575 ...fair value and the split factor as they were
-  - L1576 ...and the demand it carried is no order
-  - L1579 the exchange's first-night save, three a company, still restores
-  - L1580 ...with one share then being one share now
-  - L1581 an array of the wrong length is refused whole
-- **L1583 10. a live city**
-  - L1661 ...and every month of it is conserved
-  - L1662 MoneyAudit closes in every month with a split
-  - L1663 the dearest and cheapest live quotes stay inside the wage band every month
-  - L1677 ...and the audit closed through every month it did
-  - L1678 ...with the bank carrying the desk at the exchange's mark all along
-  - L1679 ...and every price read, on a book that has traded, is its quote: the middle, or the last trade held inside the side that stands (
-  - L1687 ...the register and the cells agreeing on every company
-  - L1688 ...and the desk never short of anything
-  - L1690 the city saves
-  - L1695 ...and loads
-  - L1717 every quote, last trade and fair value comes back
-  - L1718 ...every book with the orders resting on it
-  - L1719 ...and the desk's inventory
-  - L1720 a save across the played splits keeps the factors and founding-share charts
-  - L1721 ...and the register, fund and households keep the same split holdings
-  - L1722 ...at the same mark
+- **L628 DK1-1. a desk whose bank's capital a fill spent to the last digit takes no dust lot**
+  - L649 DK1-1 fixture: the bank's spare capital is a residue below the sums' resolution
+  - L651 DK1-1 fixture: ...which its capital rule alone would carry as more than a dust lot
+  - L653 DK1-1 fixture: ...and stable cash, the float and both caps would carry more
+  - L659 DK1-1: a residue of the bank's capital buys nothing and sets no last price
+  - L660 DK1-1: ...and the desk holds none of the company
+  - L661 DK1-1: ...and the bank's room to buy it reads as none
+  - L664 DK1-1 control: capital truly to spare buys the cheap lot
+  - L665 DK1-1 control: ...at the price the seller asked
+- **L668 DK1-2. a book at its caps to the last digit has no excess to sell**
+  - L692 DK1-2 fixture: the book is over its cap by a residue below the sums' resolution
+  - L694 DK1-2 fixture: ...whose pro-rata part is more than a dust lot
+  - L697 DK1-2: a residue over the caps is no excess in the first company
+  - L698 DK1-2: ...nor in the second
+  - L702 DK1-2 control: a real holding over the caps is excess to sell
+- **L714 DK1-3. a leveraged bank's full desk: a residue past the cap's own steps, inside its balance sheet's, buys nothing**
+  - L746 DK1-3 fixture: the balance sheet is four times the cap and more
+  - L747 DK1-3 fixture: the room is past the resolution at the cap's own size
+  - L749 DK1-3 fixture: ...inside the resolution at its balance sheet's
+  - L751 DK1-3 fixture: ...and more than a dust lot of the company it would buy
+  - L753 DK1-3 fixture: ...the book's cap the limit that binds: stable cash and capital would carry more
+  - L758 DK1-3: the residue of a leveraged bank's equity buys nothing and sets no last price
+  - L761 DK1-3 control: room truly left buys the cheap lot
+  - L762 DK1-3 control: ...at the price the seller asked
+- **L768 the anchored floor cannot attract orders for a worthless company**
+  - L781 fixture: a mature company has owners, zero earnings and a presentation floor above nominal money
+  - L785 fixture: a live desk sees no book value, spare money or earnings in the company
+  - L787 the worthless company attracts no buy or sell orders, trades or desk capacity
+  - L790 a household's real waterfall sale raises nothing from the worthless holding
+  - L792 the household keeps every worthless share
+  - L811 fixture: the fund's real market lot was settled from the world
+  - L812 the fund's opening budget is conserved as its cash plus the actual payment abroad
+  - L815 fixture: its fully invested fund pays nothing and must sell for its withdrawal
+  - L822 fixture: the fund still holds its lot and owes a withdrawal when genuine mature value falls to the raised floor
+  - L826 the withdrawal cannot produce a FUND ask from a worthless market lot
+  - L828 even an arriving world buyer cannot fill that fund withdrawal
+  - L830 the worthless fund lot raises no cash
+  - L831 the world pays no proceeds for that worthless fund lot
+  - L832 the refused withdrawal keeps its entire unpaid amount
+  - L833 the refused withdrawal keeps the fund's entire real market lot
+  - L837 actual positive earnings restore the desk's bid and capacity above the floor
+  - L840 fixture: the resting and live desk capacity cover the recovery sale's gross dollar
+  - L846 the recovered holding really raises net cash and withholds its capital-gains tax
+  - L848 the recovery sale's net cash plus actual tax equals the gross dollar requested
+  - L850 recovery trades real shares from the household into the desk
+- **L867 1. the price is the quote**
+  - L878 a bank with capital posts on the book
+  - L879 fair value is the register's reckoning: book over shares
+  - L880 ...and before any trade the price is it
+  - L881 the desk bids half a spread under fair value
+  - L882 ...for the tightest of its limits: its capital (marked at the price it pays), its caps, the float
+  - L884 ...and asks nothing: it holds nothing
+  - L889 a household short of money sells into the desk's bid for what it is short
+  - L890 ...at the bid: the shares it gave up
+  - L891 THE LAST TRADE IS THE DESK'S BID, which the household sold into
+  - L892 ...the book's own last price
+  - L893 ...only the bid rests, so the price is the last trade held inside it: the more of the two
+  - L896 ...with fair value beside it, unmoved
+  - L897 the desk carries its inventory at the lower of the two
+  - L898 ...and holds what it bought
+  - L899 the register still agrees with the households
+  - L902 a month on, with nothing traded, the last trade is still the desk's bid it was
+  - L903 ...the desk asks half a spread over fair value
+  - L904 ...so a bid and an ask rest and the price is the middle of them
+  - L906 ...which is not the last trade: the desk's quotes are a half spread either side of fair value
+  - L907 ...for exactly what it holds
+- **L909 2. nobody is obliged**
+  - L919 a bank with no capital posts nothing
+  - L930 a household short of money with nobody bidding sells nothing
+  - L931 ...keeps its shares
+  - L932 ...its ask waits on the book
+  - L933 ...and it borrows what it was short
+  - L934 the price did not move: nothing traded
+  - L938 the step withdraws it and counts the seller who waited (what rests now is the step's own)
+  - L948 fixture: a small bank's desk bids for the tightest of its limits
+  - L951 fixture: ...which is less than a hundred households short of $90k each offer
+  - L955 the desk takes what its limits allow and not a share more
+  - L956 ...the household raising what it paid
+  - L957 ...and the rest of its offer waits on the book, unfilled: AN UNFILLED SALE RESTS
+- **L960 2b. the desk's caps (round 3)**
+  - L972 fixture: its capital would carry more than a quarter of its equity in the company
+  - L974 the desk bids for POSITION_LIMIT of the bank's equity in one company, at fair value
+  - L976 ...counted as the cap that bound
+  - L979 a household offering $5,000k sells only what the cap leaves
+  - L980 ...the desk holding a quarter of the equity it posted on, at fair value, no more
+  - L982 ...and the rest of the sale rests on the book
+  - L997 stable cash limits the actual posted desk bid
+  - L999 the stable cash limit is counted only at the real posting
+  - L1004 previewing capacity does not add a bound event
+  - L1007 a new month resets the last count and carries its lifetime count
+  - L1011 a new city clears both stable cash counts
+  - L1029 fixture: what the book has left is under the single-name cap
+  - L1030 with $4,000k of Industry held, the desk bids for Retail only what BOOK_LIMIT leaves
+  - L1032 ...counted as the cap that bound
+  - L1033 ...its Industry bid none: it is at the single-name cap there
+- **L1036 2c. what is over the caps, offered at fair value**
+  - L1052 fixture: the desk holds more than POSITION_LIMIT of the bank's equity in one company, under BOOK_LIMIT in all
+  - L1061 a desk over its position cap offers exactly the excess, at fair value
+  - L1062 ...counted as the month's excess
+  - L1063 ...and the rest of what it holds at fair value plus half the spread
+  - L1064 nothing is asked under fair value
+  - L1065 with no bid to meet it, the excess rests, on offer at fair value
+  - L1066 ...and nothing of it sold
+  - L1084 fixture: the company's month of buybacks is less than the desk's excess
+  - L1085 the excess sells when a bid meets it: the company's buyback took it
+  - L1086 ...at fair value, not under it
+  - L1087 ...out of the desk's holding
+  - L1088 ...into the bank's cash
+  - L1089 ...and the rest of the excess still rests at fair value
+  - L1100 a desk under both caps offers no excess
+  - L1101 ...and asks what it holds at fair value plus half the spread
+  - L1122 fixture: the book is over BOOK_LIMIT, and only Retail over POSITION_LIMIT
+  - L1124 the book's excess is spread pro rata by value at fair value: Industry its sixth
+  - L1126 ...Materials the same
+  - L1127 a holding over both caps offers the larger of its two excesses, not the two added
+- **L1130 3. the leavers**
+  - L1142 fixture: twenty households leave with two thousand shares
+  - L1144 ...held abroad from the moment they go
+  - L1149 the leavers sell into the desk's bid, and the cash leaves with them
+  - L1151 ...out of the bank's cash
+  - L1152 ...onto the desk
+  - L1153 ...and nothing is held abroad any more
+  - L1154 the register still agrees with the households
+  - L1163 with nobody bidding, an emigrant's shares rest unfilled on the book
+  - L1165 ...nobody paid them
+  - L1168 the next step withdraws their ask and counts it waited
+  - L1170 ...and their shares stay abroad with them
+- **L1172 4. the world**
+  - L1178 fixture: the company is wholly foreign-owned
+  - L1186 fixture: the yield at the desk's bid is under the world's hurdle
+  - L1188 the world sells a share of its holding in proportion to the shortfall
+  - L1190 ...to the desk
+  - L1191 ...at the desk's bid, the resting price
+  - L1207 fixture: fair value is the earnings (here the dividend) capitalised at the hurdle
+  - L1210 the world bids for a share of the float in proportion to the excess yield
+  - L1212 ...resting at the market, the last trade - not at its reservation
+  - L1217 a household short of money sells into the world's bid
+  - L1218 ...declared abroad, at the world's price
+  - L1219 ...raising what it was short and banking the rest
+  - L1220 ...the shares abroad again
+  - L1226 a company with no record is not traded by the world: not sold
+  - L1227 ...and not bid for
+- **L1229 5. the household cells**
+  - L1253 fixture: Industry returns more at the desk's ask than Retail, both over the best alternative plus the premium and the band
+  - L1255 the cell takes everything asked of the best yield first
+  - L1256 ...then the next best with the rest
+  - L1257 ...its month's money, out of its own savings
+  - L1258 ...into shares of both
+  - L1259 ...the register agreeing on each
+  - L1260 the desk sold nothing it did not have
+  - L1279 with nothing asked, what the cell has rests as a bid on the best return
+  - L1281 ...AT THE MARKET, its last trade - not at the price that returns the floor
+  - L1284 ...which is higher: the reservation is the lesser of the price that returns the floor and the desk's ask
+  - L1290 with the deposit rate above every yield, nobody buys
+  - L1291 ...and nobody's savings moved
+  - L1310 fixture: both are priced to the required return
+  - L1311 fixture: ...on different share counts
+  - L1313 tied names: the bid rests on the deepest
+  - L1321 earnings moved by one ulp do not move where the money goes
+- **L1324 6. cell to cell**
+  - L1348 fixture: the rich cell's bid rests on the book; the short cell has nothing to bid with
+  - L1350 fixture: ...at the market, fair value
+  - L1364 the short cell sold into the rich cell's bid
+  - L1365 ...the rich cell holds what it sold
+  - L1366 ...at the rich cell's resting price, the last trade
+  - L1367 ...sized at its own ask, the price its borrowing rate puts on the dividend
+  - L1369 ...the cash between them the transfer counted
+  - L1370 ...the short cell raising what it was short
+  - L1371 ...and borrowing nothing
+  - L1372 no pool line moved: nothing sold to or bought from the households by anybody else
+  - L1375 the register still agrees with the cells
+- **L1377 6b. the cells rebalance by the bond rule (round 3)**
+  - L1391 fixture: the cell under its cushion holds more than its shortfall in shares
+  - L1397 the cell under its cushion offers HOME_SPEED of the shortfall, at the market
+  - L1399 ...the cell past its cushion takes all of it
+  - L1400 ...cell to cell, the transfer counted
+  - L1401 ...at the market: the price is where it was
+  - L1402 ...the seller's savings up by what it was paid
+  - L1403 ...and the buyer bids for the rest of OUT_SPEED of its excess
+  - L1406 no pool line moved
+- **L1409 7. the buyback, and the money that stays**
+  - L1415 fixture: the company is in a normal year
+  - L1430 it retires a month of the pace, in shares, at the desk's ask
+  - L1432 ...paid from its till
+  - L1433 ...to the desk, which was asking
+  - L1434 ...into the bank's cash
+  - L1435 ...and the shares are gone
+  - L1436 ...and nothing of its bid is left to rest: it spent the month's money
+  - L1447 fixture: six months of its costs with the payments are more than its till, without them far less
+  - L1451 a company whose loan payments take its cushion past its till buys nothing back
+  - L1453 ...bids for nothing either
+  - L1454 ...and its till is untouched
+  - L1473 fixture: the only ask rests past fair value plus the tolerance
+  - L1477 so the money stays in the till
+  - L1478 ...and the bid rests at its limit, fair value plus the tolerance
+  - L1480 ...for what the month's money buys there
+  - L1482 ...no holder is paid a dividend for it
+  - L1483 ...not one share retired
+  - L1502 the waterfall credits its actual tax receiver by name
+  - L1511 fixture: nobody offers the company's shares at all
+  - L1513 with nobody offering its shares, the money stays in the till
+  - L1514 ...and the bid rests at its limit
+  - L1515 ...for what the month's money buys there
+  - L1517 ...not one share retired yet
+  - L1520 fixture: the requested net cash exceeds the entire resting gross bid
+  - L1521 fixture: the seller holds enough shares to exhaust the resting bid
+  - L1522 the waiting bid has not yet generated any tax receipt
+  - L1525 fixture: a household short of money sells in the waterfall and the bid meets it
+  - L1526 the filled waterfall really withholds positive capital-gains tax
+  - L1527 the single resting bid assesses and transfers its tax once
+  - L1528 the actual named receipt matches the native tax cash flow
+  - L1529 net seller cash plus the actual tax receipt exhausts the gross bid
+  - L1530 a household short of money sells into the resting bid, at the bid's price
+  - L1532 ...paid from the company's till
+  - L1533 ...the shares retired
+  - L1534 ...counted as a buyback from the households
+  - L1535 ...and the rest of the bid still rests
+  - L1545 a company in a bad year buys nothing back
+  - L1546 ...and bids for nothing
+  - L1555 a company at its target buys nothing back
+- **L1557 7b. the fund past its cap (RB1)**
+  - L1582 fixture: the fund holds 15% of the company, over the limit, so it has an excess to offer
+  - L1587 fixture: the buyback fired, and its money buys at least what the fund asks, at fair value
+  - L1589 the fund sold the tenth of its excess over the limit that month, in shares
+  - L1591 ...at fair value: what it was paid
+  - L1592 ...ahead of the desk's ask: the desk was paid for the rest of the buyback's money alone
+  - L1594 ...the desk's ask still rests above fair value, by half a spread
+  - L1595 ...and the fund's share of the company is lower than the 15% it started at
+  - L1620 fixture: the fund starts at exactly the limit
+  - L1641 fixture: the buyback fired in every month of the run
+  - L1642 fixture: a month's buyback retires less than the tenth the fund offers, or there is no fixed point
+  - L1644 the buybacks lifted the fund's share past the limit
+  - L1645 ...and never past L x s / (s - b), b the fastest month's buyback of the shares in issue
+- **L1649 8. the split**
+  - L1665 a share past the wage dial splits by the derived power of ten
+  - L1666 ...the register's count by the factor
+  - L1667 ...every household's count by the factor
+  - L1668 ...the last trade by its inverse: the price
+  - L1669 ...fair value with it
+  - L1670 ...and what the households hold is worth what it was
+  - L1671 the desk's resting bid moves too: its price by the inverse
+  - L1672 ...its quantity by the factor: still the ten shares' worth it was
+  - L1673 the split factor remembers it
+  - L1674 ...so the price per FOUNDING share is what it was: the history has no cliff
+  - L1686 a share below the wage dial consolidates by the derived power of ten
+  - L1687 ...the register shrinks by that factor
+  - L1688 ...the price rises by its inverse
+  - L1689 ...the households still agreeing with the register
+- **L1694 9. the save**
+  - L1700 it restores
+  - L1701 ...the last trade, so the price
+  - L1702 ...fair value
+  - L1703 ...the desk's resting ask
+  - L1705 ...and its bid
+  - L1709 ...and the split factor
+  - L1710 ...closed until the bank says otherwise
+  - L1712 ...open once a bank with capital is put back
+  - L1714 ...and not for a bank without
+  - L1721 the dealer's save, four a company, still restores
+  - L1722 ...its last quote the book's last price, so where the market opens
+  - L1723 ...fair value and the split factor as they were
+  - L1724 ...and the demand it carried is no order
+  - L1727 the exchange's first-night save, three a company, still restores
+  - L1728 ...with one share then being one share now
+  - L1729 an array of the wrong length is refused whole
+- **L1731 10. a live city**
+  - L1809 ...and every month of it is conserved
+  - L1810 MoneyAudit closes in every month with a split
+  - L1811 the dearest and cheapest live quotes stay inside the wage band every month
+  - L1825 ...and the audit closed through every month it did
+  - L1826 ...with the bank carrying the desk at the exchange's mark all along
+  - L1827 ...and every price read, on a book that has traded, is its quote: the middle, or the last trade held inside the side that stands (
+  - L1835 ...the register and the cells agreeing on every company
+  - L1836 ...and the desk never short of anything
+  - L1838 the city saves
+  - L1843 ...and loads
+  - L1865 every quote, last trade and fair value comes back
+  - L1866 ...every book with the orders resting on it
+  - L1867 ...and the desk's inventory
+  - L1868 a save across the played splits keeps the factors and founding-share charts
+  - L1869 ...and the register, fund and households keep the same split holdings
+  - L1870 ...at the same mark
 
 ## ExchangeRateCheck.java - 216 labelled assertions
 
@@ -26047,15 +26086,15 @@ _(this harness does not label its checks through a helper - it prints its findin
 > ...
 
 - **L208 KeptTimingCheck: what the kept pages cost, each against the same month built new (KeptCheck's timed sections, FS4)**
-- **L316 5: what the kept month costs**
-- **L337 10: what the kept chrome costs**
-- **L362 13: what the whole chrome costs, kept**
-- **L394 20: what the kept City History month costs**
-  - L432 the city has
-  - L443 a city category has tiles to order from (
-  - L468 the city has a plain business with a plant standing (
-  - L469 ...and a materials industry with works standing (
-  - L609 the fund's heaviest page is Search or Activity, the two costed (
+- **L326 5: what the kept month costs**
+- **L347 10: what the kept chrome costs**
+- **L372 13: what the whole chrome costs, kept**
+- **L404 20: what the kept City History month costs**
+  - L442 the city has
+  - L453 a city category has tiles to order from (
+  - L478 the city has a plain business with a plant standing (
+  - L479 ...and a materials industry with works standing (
+  - L619 every page of the fund is costed, its heaviest among them (
 
 ## KnownRedsCheck.java - 73 labelled assertions
 
@@ -29601,7 +29640,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L17119 ...two of one month, one sent on: the oldest one counted drawn (0), the oldest two hold it (1); both sent on, the oldest is (1)
   - L17122 ...and none sent on, or a count fallen to none, is no term (0)
 
-## MapHooksCheck.java - 161 labelled assertions
+## MapHooksCheck.java - 200 labelled assertions
 
 > The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page
 > that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT STANDS WHERE, ui/MapLit,
@@ -29617,184 +29656,227 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   1. WHOSE. Every kind of the catalog is the city's, a sector's or the bank's, by the model's own ownership: a school and a
 > ...
 
-- **L239 10. another city: nothing of the last one's is open or lit**
-  - L240 fixture: a set is lit
-  - L242 another city forgets the card and the set
-  - L249 ...and every figure, flag and word of the frame, the alerts' row, the needs, the card, the lit set and the map (
-  - L250 ...and every one so named is there to be
-- **L297 1. whose a building is, by the model's own ownership**
-  - L304 a
-  - L318 every kind of the catalog by its template's owner (
-- **L323 2. the card's figures are the model's getters'**
-  - L352 what each of
-  - L353 ...and is BuildCard's of one that stands
-  - L354 its posts are the template's, and no more are filled
-  - L355 how many stand and are on site are the building manager's
-  - L356 its cost is BuildCard's running cost of one that stands (
-  - L370 a sector's kinds' filled posts add up to its workers (
-  - L383 a Research Lab's card says the research posts it holds (
-  - L384 no kind's card says it exports nothing
-  - L415 ...their kinds' cards' posts add up to the posts the books offer, job type by job type
-  - L416 ...their staff to the sector's workers
-  - L417 ...and their pay to its payroll
-- **L425 3. what stands where is what the map paints, plot for plot**
-  - L459 fixture: every plan of the coast is drawn
-  - L490 fixture: buildings in plans, yards, works on the shore and sites (
-  - L491 every plot painted with a building lies in a box of its kind
-  - L492 every box of a kind holds a plot painted with it
-  - L493 the kinds with a box are the kinds painted
-  - L509 asked for one kind at a time no other comes, and they add up to them all (
-  - L517 the building of a kind at a plot of its box is found (
-  - L519 ...and none of a kind where none stands
-- **L546 4. a click on each kind of building opens its card, its owner and its figures told right**
-  - L584 every kind the city's map draws is drawn where the map says one stands (
-  - L585 a click on each opens its own card (
-  - L587 ...its icon, its name, its owner, its figure, its staff and its cost a month the model's getters', as the window formats them
-  - L588 ...beside the building and inside the view
-  - L589 ...and the building outlined
-- **L608 5. the card closes, and a month keeps it**
-  - L609 fixture: a school's card is open, the city's
-  - L610 another building's click opens its own in its place: an investor's works
-  - L613 Esc closes it, and opens no menu
-  - L618 a click on no building closes it
-  - L622 its × closes it
-  - L624 fixture: open again
-  - L629 a month keeps it on the same building, the view where it was, its figures the new month's
-  - L636 the card follows its building as the map moves
-  - L638 ...is out of sight with it off the view
-  - L640 ...and back with it
-  - L643 the land office's tools put it away
-  - L646 fixture: open again, on the plain ground
-  - L652 pulled down, its card closes with it
-  - L654 fixture: a works' card is open
-  - L657 its link opens its sector's books, and the card closes (
-  - L660 fixture: a clinic's card is open
-  - L663 a city's building's link opens the system it is of (
-  - L668 every kind's card has a link
-  - L679 at
-- **L716 6. a set asked lit is lit and nothing else**
-  - L725 Manufacturing's works are its own kinds and no other's,
-  - L726 fixture: one of them in view
-  - L754 ...the canvas lit differs from it unlit inside their outlines alone (
-  - L758 ...and put out, it is the picture before
-  - L761 fixture: a building stands in the plan of a district that counts none of its kind, carried there or packed
-  - L766 ...and is lit with its kind all the same (
-  - L780 far out the districts that hold any are tinted and no other (
-  - L785 the legend says what is lit: the set, its kinds and how many of each
-  - L787 ...in at most
-  - L789 Esc puts a set lit by hand out, and opens no menu
-  - L791 one kind lights that kind alone, the city's
-- **L798 7. a page lights its buildings**
-  - L807 a business's books, wide: nothing is lit under them, and the path line has \"On the map\"
-  - L810 pressed, the map comes forward where it was, the business's works lit
-  - L813 a month keeps them lit, the legend and the view
-  - L818 the legend's link leads back to the books, and the set is put out
-  - L823 the same books in the panel: their works are lit beside them while they are up
-  - L825 ...the legend clear of the panel, and no \"On the map\" is needed
-  - L827 ...Wide pressed, nothing is lit under them, and there is \"On the map\"
-  - L830 ...and folded back, they are lit again
-  - L834 ...a click on one opens its card beside the panel
-  - L836 ...Esc closes the card first, the page still up
-  - L838 ...and the page put away, nothing is lit
-  - L842 a system's page lights the system's kinds, all the city's
-  - L845 ...in the panel they are lit beside it, and no \"On the map\" is needed
-  - L848 ...and wide nothing is lit under it
-  - L850 ...on the map, lit with a way back
-  - L852 ...its legend's × puts it out, the map still forward
-  - L856 Ports lights the sea terminals
-  - L858 Roads lights nothing, and has no \"On the map\": its streets are no buildings
-  - L860 a page about no building lights nothing
-  - L863 Build with nothing on its order lights nothing
-  - L866 a kind on Build's order lights the city's of that kind
-  - L869 ...and the market's beside it, told apart
-- **L899 14. nothing is placed on the map: the card's one Build, the bare ground orders nothing, and a click on an offer opens its card**
-  - L906 fixture: Build's page is in the panel with the school's card at its foot, its order not held
-  - L908 THE CARD HAS ONE WAY TO ORDER: its Build says the order in the page's own words (\"
-  - L910 ...and no button on the page places on the map
-  - L916 A CLICK ON THE BARE GROUND BESIDE THE PAGE ORDERS NOTHING and opens no card, the page still up
-  - L927 fixture: an offer of dry ground is listed, with free ground to click
-  - L929 fixture: the land office's tools are on the map
-  - L933 fixture: the offer's plot is on the canvas
-  - L939 A CLICK ON AN OFFER OPENS ITS CARD, for that offer alone (
-  - L941 ...with its Buy, or, short of cash, the ways to pay it
-- **L949 8. a need lights the kinds that answer it**
-  - L967 every need of the city's that a building answers lights its measure's kinds (
-  - L973 fixture: the schools' need is measured
-  - L975 the schools' need lights the schools on the ground
-  - L977 ...and tints no district for it
-  - L980 the homes' need lights the landlords'
-  - L981 none, and nothing lit, for no need
-- **L985 9. the map's key folds to its button by the zoom**
-  - L987 folded to begin with
-  - L989 the button opens it
-  - L991 its own head folds it to the button again
-  - L995 ...which opens it, and folds it
-- **L1021 11. a grown city's lit frames and pointer cost what is in view**
-  - L1033 fixture: every plan of a city of
-  - L1062 fixture: more than the most outlined are in view (
-  - L1063 past the most outlined their tiles are tinted, each that holds any (
-  - L1065 ...each box of the tiles in view looked at, twice at most: lit, and whose
-  - L1069 the same frame drawn again looks at no box, makes no building and indexes nothing
-  - L1073 the view panned a tile looks at the new column's boxes alone
-  - L1084 near, every one in view is outlined and no other (
-  - L1089 ...and drawn again none is made or looked at
-  - L1101 fixture: one building more is in one district's counts
-  - L1106 fixture: its plan is drawn again
-  - L1116 a building more elsewhere: the frame looks at no box it had read, and the yards and the shore's works are indexed again once
-  - L1136 the pointer on a building looks at its own tile's boxes alone (
-  - L1200 fixture: a coast of
-  - L1224 fixture: a view with a work on the shore
-  - L1266 fixture:
-  - L1268 fixture:
-  - L1273 one more than the most outlined: the tiles that hold any are tinted (
-  - L1275 ...each box of the tiles in view looked at, twice at most: lit, and whose (
-  - L1279 ...and drawn again it looks at no box, makes none and indexes nothing
-  - L1285 ...and panned a tile it looks at the new column's boxes, lit and whose, and makes none
-  - L1290 at the most outlined each in view is outlined once and no other (
-  - L1295 ...and drawn again none is made or looked at
-  - L1305 with the sites' lists let go, those held stand and nothing is indexed
-  - L1324 the pointer on one of them looks at its own tile's boxes alone (
-  - L1357 fixture: works on several sites stand, with sites in districts that count none of them (
-  - L1358 far out every district with a site of theirs is tinted
-- **L1365 12. a sitting on the plain ground replays to the buildings that were clicked**
-  - L1383 fixture: two buildings of two kinds to click, neither in the other's view
-  - L1432 fixture: the wheel, the drag and the key held moved the view, and a building was clicked after each gesture (
-  - L1444 fixture: a sitting of
-  - L1471 the plain ground's view is logged before the press made in it, to the last digit, and no land office's is
-  - L1475 ...the gestures' too
-  - L1476 ...and the cards as they opened
-  - L1483 followed, the same five cards open in their turn, and a month loaded closes none
-  - L1486 ...and each is the building under the recorded click in the copy's own view
-  - L1489 after the wheel, the drag and the key each click is in the view it was made in, to the last digit
-  - L1491 ...and the sitting ends in the view its last gesture left, whatever the replay had still to ease
-  - L1497 ...and no view on the way is one the sitting did not have (
-  - L1504 with no card logged the clicks after the gestures open their buildings in the copy
-  - L1510 fixture: stopped mid-month where a click has opened a card the log has not
-  - L1511 a Follow joined again mid-month has the log's card, whatever the clicks it caught up on opened
-  - L1519 ...which a log without the views and the cards does not (what they are kept for)
-- **L1551 13. the globe hides the card, and the plane shows it again**
-  - L1564 fixture: a house's card is open over the city on Earth, the clock stopped
-  - L1569 on the globe, which draws no building, the card is not shown, and not closed
-  - L1572 ...and back on the plane it is, with its building
-- **L1614 15. a neighbouring district's site on a tile partly in view is counted and tints it**
-  - L1631 the coast's sites stand once each on their boxes (MSB1):
-  - L1683 fixture: sites that reach over a district's edge toward a view with it on its
-  - L1684 the
-  - L1685 ...at the most, those in view are outlined and no other
-  - L1686 ...and so once the view has the site in it
-- **L1696 16. what stands on the sea is lit, and indexed once a change of it**
-  - L1707 fixture: the catalog's platform and platform well, and a map of a coast
-  - L1758 ...drawn again nothing is made or indexed
-  - L1763 ...one more than the most outlined: the tiles that hold any are tinted (
-  - L1782 the oil at sea handed over changed: the next frame has the well sunk and not the platform gone, indexed once
-  - L1788 ...and the same handed over again indexes nothing
-  - L1794 a set with no platform and no well lights nothing on the sea
-- **L1800 17. a sitting on the ground of a city on Earth is followed in its own views**
-  - L1847 fixture: a sitting near and far out on a city on Earth, each gesture moving the globe's view (
-  - L1864 the view each gesture left is in the log as the plain ground's and the globe's (
-  - L1874 followed, no view of the ground is one the sitting did not have (
-  - L1885 ...each gesture's view comes in its turn
-  - L1887 ...and the sitting ends in the view its last gesture left
+- **L267 10. another city: nothing of the last one's is open or lit**
+  - L268 fixture: a set is lit
+  - L270 another city forgets the card and the set
+  - L277 ...and every figure, flag and word of the frame, the alerts' row, the needs, the card, the lit set and the map (
+  - L278 ...and every one so named is there to be
+- **L325 1. whose a building is, by the model's own ownership**
+  - L332 a
+  - L346 every kind of the catalog by its template's owner (
+- **L351 2. the card's figures are the model's getters'**
+  - L380 what each of
+  - L381 ...and is BuildCard's of one that stands
+  - L382 its posts are the template's, and no more are filled
+  - L383 how many stand and are on site are the building manager's
+  - L384 its cost is BuildCard's running cost of one that stands (
+  - L398 a sector's kinds' filled posts add up to its workers (
+  - L411 a Research Lab's card says the research posts it holds (
+  - L412 no kind's card says it exports nothing
+  - L443 ...their kinds' cards' posts add up to the posts the books offer, job type by job type
+  - L444 ...their staff to the sector's workers
+  - L445 ...and their pay to its payroll
+- **L453 3. what stands where is what the map paints, plot for plot**
+  - L487 fixture: every plan of the coast is drawn
+  - L518 fixture: buildings in plans, yards, works on the shore and sites (
+  - L519 every plot painted with a building lies in a box of its kind
+  - L520 every box of a kind holds a plot painted with it
+  - L521 the kinds with a box are the kinds painted
+  - L537 asked for one kind at a time no other comes, and they add up to them all (
+  - L545 the building of a kind at a plot of its box is found (
+  - L547 ...and none of a kind where none stands
+- **L574 4. a click on each kind of building opens its card, its owner and its figures told right**
+  - L612 every kind the city's map draws is drawn where the map says one stands (
+  - L613 a click on each opens its own card (
+  - L615 ...its icon, its name, its owner, its figure, its staff and its cost a month the model's getters', as the window formats them
+  - L616 ...beside the building and inside the view
+  - L617 ...and the building outlined
+- **L636 5. the card closes, and a month keeps it**
+  - L637 fixture: a school's card is open, the city's
+  - L638 another building's click opens its own in its place: an investor's works
+  - L641 Esc closes it, and opens no menu
+  - L646 a click on no building closes it
+  - L650 its × closes it
+  - L652 fixture: open again
+  - L657 a month keeps it on the same building, the view where it was, its figures the new month's
+  - L664 the card follows its building as the map moves
+  - L666 ...is out of sight with it off the view
+  - L668 ...and back with it
+  - L671 the land office's tools put it away
+  - L674 fixture: open again, on the plain ground
+  - L680 pulled down, its card closes with it
+  - L682 fixture: a works' card is open
+  - L685 its link opens its sector's books, and the card closes (
+  - L688 fixture: a clinic's card is open
+  - L691 a city's building's link opens the system it is of (
+  - L696 every kind's card has a link
+  - L707 at
+- **L744 6. a set asked lit is lit and nothing else**
+  - L753 Manufacturing's works are its own kinds and no other's,
+  - L754 fixture: one of them in view
+  - L782 ...the canvas lit differs from it unlit inside their outlines alone (
+  - L786 ...and put out, it is the picture before
+  - L789 fixture: a building stands in the plan of a district that counts none of its kind, carried there or packed
+  - L794 ...and is lit with its kind all the same (
+  - L808 far out the districts that hold any are tinted and no other (
+  - L813 the legend says what is lit: the set, its kinds and how many of each
+  - L815 ...in at most
+  - L817 Esc puts a set lit by hand out, and opens no menu
+  - L819 one kind lights that kind alone, the city's
+- **L826 7. a page lights its buildings**
+  - L835 a business's books, wide: nothing is lit under them, and the path line has \"On the map\"
+  - L838 pressed, the map comes forward where it was, the business's works lit
+  - L841 a month keeps them lit, the legend and the view
+  - L846 the legend's link leads back to the books, and the set is put out
+  - L851 the same books in the panel: their works are lit beside them while they are up
+  - L853 ...the legend clear of the panel, and no \"On the map\" is needed
+  - L855 ...Wide pressed, nothing is lit under them, and there is \"On the map\"
+  - L858 ...and folded back, they are lit again
+  - L862 ...a click on one opens its card beside the panel
+  - L864 ...Esc closes the card first, the page still up
+  - L866 ...and the page put away, nothing is lit
+  - L870 a system's page lights the system's kinds, all the city's
+  - L873 ...in the panel they are lit beside it, and no \"On the map\" is needed
+  - L876 ...and wide nothing is lit under it
+  - L878 ...on the map, lit with a way back
+  - L880 ...its legend's × puts it out, the map still forward
+  - L884 Ports lights the sea terminals
+  - L886 Roads lights nothing, and has no \"On the map\": its streets are no buildings
+  - L888 a page about no building lights nothing
+  - L891 Build with nothing on its order lights nothing
+  - L894 a kind on Build's order lights the city's of that kind
+  - L897 ...and the market's beside it, told apart
+- **L927 14. nothing is placed on the map: the card's one Build, the bare ground orders nothing, and a click on an offer opens its card**
+  - L934 fixture: Build's page is in the panel with the school's card at its foot, its order not held
+  - L936 THE CARD HAS ONE WAY TO ORDER: its Build says the order in the page's own words (\"
+  - L938 ...and no button on the page places on the map
+  - L944 A CLICK ON THE BARE GROUND BESIDE THE PAGE ORDERS NOTHING and opens no card, the page still up
+  - L955 fixture: an offer of dry ground is listed, with free ground to click
+  - L957 fixture: the land office's tools are on the map
+  - L961 fixture: the offer's plot is on the canvas
+  - L967 A CLICK ON AN OFFER OPENS ITS CARD, for that offer alone (
+  - L969 ...with its Buy, or, short of cash, the ways to pay it
+- **L978 18. the list's row under the pointer lights its sector's plants on the map beside the panel, red where it is losing**
+  - L985 fixture: the list in the panel, lighting nothing of its own, with a losing sector and one that is not
+  - L992 the row under the pointer (
+  - L994 ...the legend beside the panel, and no loss said
+  - L1000 ...and the pointer moving on the row draws the map no frame (
+  - L1005 straight onto a losing sector's row (
+  - L1007 ...the legend says what it loses a month, SectorsView's (
+  - L1011 the pointer onto the map: the list's own again, nothing lit, nothing said of a loss
+  - L1017 laid wide, the row under the pointer lights nothing under the page
+- **L1034 19. a sector's The month lights its works beside the panel, and the building row under the pointer its own kind alone**
+  - L1039 The month in the panel lights the sector's works beside it
+  - L1045 fixture: ITS BUILDINGS has two rows of kinds that stand
+  - L1048 the row under the pointer (
+  - L1052 ...the next row's its own (
+  - L1054 ...and the pointer onto the map lights the works again
+- **L1060 20. the traffic lens tints every street by the streets' one flow, its key the model's words: from the console and from Roads**
+  - L1063 fixture: the lens is off, and no street is tinted
+  - L1068 the console's Traffic puts it on, on the ground
+  - L1069 ...the districts in view tinted, in the colour of the model's word for the flow (
+  - L1071 ...its key the model's: the flow and its word, the grain, the thresholds
+  - L1073 ...inside the map's free part, over the console
+  - L1074 ...and the canvas is not the one without it
+  - L1078 Traffic again puts it out: no street tinted, no key, the picture the one before
+  - L1084 Roads' \"Traffic on the map\" puts it on beside the panel, and says so
+  - L1086 ...its key clear of the panel
+  - L1090 ...a month keeps it, its colour and key the new month's getters
+  - L1094 ...pressed again, out, and it says so
+  - L1098 the console's None puts it out too, and Roads says so
+  - L1105 far out, the districts' streets still tinted (level
+  - L1113 ...and seen:
+  - L1125 far out, a district whose plan is let go is tinted from its far picture: its paved blocks,
+  - L1132 another city puts it out
+- **L1137 21. The chain beside the map has its call-outs at the town's edge: what comes in and what goes out, ChainView's**
+  - L1142 fixture: The chain in the panel, the town on the map
+  - L1143 what comes in: all the businesses buy abroad, and where the chain breaks, ChainView's
+  - L1144 what goes out: all they sell abroad, by the sectors that sell most, ChainView's
+  - L1146 ...both inside the map's free part, clear of the panel and the console, and of each other
+  - L1151 a month: the new month's
+  - L1154 the list beside the map has none
+  - L1158 The chain laid wide has none on the map under it
+  - L1161 ...folded back, they are there again
+  - L1164 the page put away, none
+- **L1180 8. a need lights the kinds that answer it**
+  - L1198 every need of the city's that a building answers lights its measure's kinds (
+  - L1204 fixture: the schools' need is measured
+  - L1206 the schools' need lights the schools on the ground
+  - L1208 ...and tints no district for it
+  - L1211 the homes' need lights the landlords'
+  - L1212 none, and nothing lit, for no need
+- **L1216 9. the map's key folds to its button by the zoom**
+  - L1218 folded to begin with
+  - L1220 the button opens it
+  - L1222 its own head folds it to the button again
+  - L1226 ...which opens it, and folds it
+- **L1252 11. a grown city's lit frames and pointer cost what is in view**
+  - L1264 fixture: every plan of a city of
+  - L1293 fixture: more than the most outlined are in view (
+  - L1294 past the most outlined their tiles are tinted, each that holds any (
+  - L1296 ...each box of the tiles in view looked at, twice at most: lit, and whose
+  - L1300 the same frame drawn again looks at no box, makes no building and indexes nothing
+  - L1304 the view panned a tile looks at the new column's boxes alone
+  - L1315 near, every one in view is outlined and no other (
+  - L1320 ...and drawn again none is made or looked at
+  - L1332 fixture: one building more is in one district's counts
+  - L1337 fixture: its plan is drawn again
+  - L1347 a building more elsewhere: the frame looks at no box it had read, and the yards and the shore's works are indexed again once
+  - L1367 the pointer on a building looks at its own tile's boxes alone (
+  - L1431 fixture: a coast of
+  - L1455 fixture: a view with a work on the shore
+  - L1497 fixture:
+  - L1499 fixture:
+  - L1504 one more than the most outlined: the tiles that hold any are tinted (
+  - L1506 ...each box of the tiles in view looked at, twice at most: lit, and whose (
+  - L1510 ...and drawn again it looks at no box, makes none and indexes nothing
+  - L1516 ...and panned a tile it looks at the new column's boxes, lit and whose, and makes none
+  - L1521 at the most outlined each in view is outlined once and no other (
+  - L1526 ...and drawn again none is made or looked at
+  - L1536 with the sites' lists let go, those held stand and nothing is indexed
+  - L1555 the pointer on one of them looks at its own tile's boxes alone (
+  - L1588 fixture: works on several sites stand, with sites in districts that count none of them (
+  - L1589 far out every district with a site of theirs is tinted
+- **L1596 12. a sitting on the plain ground replays to the buildings that were clicked**
+  - L1614 fixture: two buildings of two kinds to click, neither in the other's view
+  - L1663 fixture: the wheel, the drag and the key held moved the view, and a building was clicked after each gesture (
+  - L1675 fixture: a sitting of
+  - L1702 the plain ground's view is logged before the press made in it, to the last digit, and no land office's is
+  - L1706 ...the gestures' too
+  - L1707 ...and the cards as they opened
+  - L1714 followed, the same five cards open in their turn, and a month loaded closes none
+  - L1717 ...and each is the building under the recorded click in the copy's own view
+  - L1720 after the wheel, the drag and the key each click is in the view it was made in, to the last digit
+  - L1722 ...and the sitting ends in the view its last gesture left, whatever the replay had still to ease
+  - L1728 ...and no view on the way is one the sitting did not have (
+  - L1735 with no card logged the clicks after the gestures open their buildings in the copy
+  - L1741 fixture: stopped mid-month where a click has opened a card the log has not
+  - L1742 a Follow joined again mid-month has the log's card, whatever the clicks it caught up on opened
+  - L1750 ...which a log without the views and the cards does not (what they are kept for)
+- **L1782 13. the globe hides the card, and the plane shows it again**
+  - L1795 fixture: a house's card is open over the city on Earth, the clock stopped
+  - L1800 on the globe, which draws no building, the card is not shown, and not closed
+  - L1803 ...and back on the plane it is, with its building
+  - L1814 a notch inside the handoff, the globe's picture laid over the plane at
+- **L1860 15. a neighbouring district's site on a tile partly in view is counted and tints it**
+  - L1877 the coast's sites stand once each on their boxes (MSB1):
+  - L1929 fixture: sites that reach over a district's edge toward a view with it on its
+  - L1930 the
+  - L1931 ...at the most, those in view are outlined and no other
+  - L1932 ...and so once the view has the site in it
+- **L1942 16. what stands on the sea is lit, and indexed once a change of it**
+  - L1953 fixture: the catalog's platform and platform well, and a map of a coast
+  - L2004 ...drawn again nothing is made or indexed
+  - L2009 ...one more than the most outlined: the tiles that hold any are tinted (
+  - L2028 the oil at sea handed over changed: the next frame has the well sunk and not the platform gone, indexed once
+  - L2034 ...and the same handed over again indexes nothing
+  - L2040 a set with no platform and no well lights nothing on the sea
+- **L2046 17. a sitting on the ground of a city on Earth is followed in its own views**
+  - L2093 fixture: a sitting near and far out on a city on Earth, each gesture moving the globe's view (
+  - L2110 the view each gesture left is in the log as the plain ground's and the globe's (
+  - L2120 followed, no view of the ground is one the sitting did not have (
+  - L2131 ...each gesture's view comes in its turn
+  - L2133 ...and the sitting ends in the view its last gesture left
 
 ## MapWaitCheck.java - 273 labelled assertions
 
