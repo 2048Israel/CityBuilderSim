@@ -99,8 +99,136 @@ public final class PolicyBench {
         return FollowBench.fx(() -> frame.ui.servicesScreen.serviceArea + "/" + frame.ui.servicesScreen.servicePage);
     }
 
-    /** Every word on the page, in order. */
-    public List<String> words() throws Exception { return money.words(); }
+    /** Every word on the page, in order: the panel's, then the cards docked beside it while a page is docked (UX23, slice 18: Who pays, a promise's page). */
+    public List<String> words() throws Exception {
+        List<String> out = new ArrayList<>(money.words());
+        out.addAll(money.dockedWords());
+        return out;
+    }
+
+    /** Every word in the panel alone: the page under the dock. */
+    public List<String> sheetWords() throws Exception { return money.words(); }
+
+    /** Every word of the docked cards, in order; none with nothing docked. */
+    public List<String> dockedWords() throws Exception { return money.dockedWords(); }
+
+    /** The page whose cards are docked beside the panel (the dock's own key), or null with none. */
+    public String docked() throws Exception { return money.docked(); }
+
+    /** The dock's page keys: Who pays', and a promise's by its page name. */
+    public static final String WHO_DOCK = PolicyScreen.WHO_DOCK, PROMISE_DOCK = PolicyScreen.PROMISE_DOCK;
+
+    /** The dock's head, its first words ("Taxes › Who pays"); "" with none docked. */
+    public String dockHead() throws Exception {
+        return FollowBench.fx(() -> {
+            String[] at = {""};
+            if (frame.ui.frame.dock.showing()) FrameBench.walk(frame.ui.frame.dock.box, n -> { if (at[0].isEmpty() && n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) at[0] = l.getText(); });
+            return at[0];
+        });
+    }
+
+    /** The dock's × pressed, as a hand presses it; false with none docked. */
+    public boolean closeDock() throws Exception {
+        boolean[] done = {false};
+        act(() -> {
+            if (!frame.ui.frame.dock.showing()) return;
+            FrameBench.walk(frame.ui.frame.dock.box, n -> {
+                if (!done[0] && n instanceof Labeled l && "×".equals(l.getText()) && l.getOnMouseClicked() != null) {
+                    done[0] = true;
+                    FrameBench.click(l);
+                }
+            });
+        });
+        return done[0];
+    }
+
+    /** The keys of the list's rows marked open (the promise whose page is docked), top to bottom. */
+    public List<String> whomOpen() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (n.getProperties().get(PolicyScreen.WHOM_OF) instanceof String key && Boolean.TRUE.equals(n.getProperties().get(PolicyScreen.WHOM_OPEN)) && PagePictures.shown(n)) out.add(key);
+            });
+            return out;
+        });
+    }
+
+    /** Where the dock is scrolled to: {px from the top, its run, its window}; null with none docked. */
+    public double[] dockScroll() throws Exception {
+        return FollowBench.fx(() -> {
+            PageDock dock = frame.ui.frame.dock;
+            if (!dock.showing()) return null;
+            double run = Math.max(0, dock.box.getHeight() - dock.scroller.getViewportBounds().getHeight());
+            return new double[] {dock.scroller.getVvalue() * run, run, dock.scroller.getViewportBounds().getHeight()};
+        });
+    }
+
+    /** The dock scrolled to a pixel (as the wheel does: its value is a fraction of the run), and laid out. */
+    public void dockScrollTo(double px) throws Exception {
+        act(() -> {
+            PageDock dock = frame.ui.frame.dock;
+            double run = Math.max(1, dock.box.getHeight() - dock.scroller.getViewportBounds().getHeight());
+            dock.scroller.setVvalue(Math.max(0, Math.min(1, px / run)));
+        });
+    }
+
+    /** How many nodes are the ones they had across a month played and drawn: {the panel's, those kept, the dock's, those kept}. */
+    public int[] monthKeeps() throws Exception {
+        java.util.Set<Node> before = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        act(() -> walkPage(before::add));
+        act(() -> {
+            g.toggleNextMonth();
+            frame.ui.redraw();
+        });
+        int[] out = {0, 0, 0, 0};
+        act(() -> {
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                out[0]++;
+                if (before.contains(n)) out[1]++;
+            });
+            if (frame.ui.frame.dock.showing()) FrameBench.walk(frame.ui.frame.dock.box, n -> {
+                out[2]++;
+                if (before.contains(n)) out[3]++;
+            });
+        });
+        return out;
+    }
+
+    /** A label of the docked cards with exactly these words pressed as a hand presses it (the nearest node at or above it with a click of its own); false with none. */
+    private boolean pressDockedExact(String words) throws Exception {
+        boolean[] done = {false};
+        act(() -> {
+            if (!frame.ui.frame.dock.showing()) return;
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.frame.dock.box, n -> { if (at[0] == null && n instanceof Labeled l && words.equals(l.getText()) && PagePictures.shown(n)) at[0] = l; });
+            Node n = at[0];
+            while (n != null && n.getOnMouseClicked() == null) n = n.getParent();
+            if (n == null) return;
+            FrameBench.click(n);
+            done[0] = true;
+        });
+        return done[0];
+    }
+
+    /** A chip of a strip docked beside the panel (Who pays' switch of the four taxes) pressed as its button is; false with none of those words. */
+    private boolean dockChip(String words) throws Exception {
+        boolean[] done = {false};
+        act(() -> {
+            if (!frame.ui.frame.dock.showing()) return;
+            FrameBench.walk(frame.ui.frame.dock.box, n -> {
+                if (done[0] || !(n instanceof javafx.scene.control.Button k) || !(n.getParent() instanceof javafx.scene.layout.FlowPane) || !words.equals(k.getText())) return;
+                done[0] = true;
+                k.fire();
+            });
+        });
+        return done[0];
+    }
+
+    /** The page's nodes as the player sees it: the panel's sheet, then the cards docked beside it while a page is docked. */
+    private void walkPage(java.util.function.Consumer<Node> each) {
+        FrameBench.walk(frame.ui.frame.sheet, each);
+        if (frame.ui.frame.dock.showing()) FrameBench.walk(frame.ui.frame.dock.box, each);
+    }
 
     /** What is wrong with the page in the width it has: what stands past its side, words cut short, words over words (MoneyBench's own measure). */
     public List<String> faults() throws Exception { return money.faults(); }
@@ -193,10 +321,17 @@ public final class PolicyBench {
     }
 
     /** A decision of the hub's latest, or any other words that are a door, pressed: the nearest node at or above the words with a click of its own. */
-    public void press(String words) throws Exception { frame.pageButton(words); }
+    public void press(String words) throws Exception {
+        boolean[] onSheet = {false};
+        FollowBench.fx(() -> {
+            FrameBench.walk(frame.ui.frame.sheet, n -> { if (n instanceof Labeled l && words.equals(l.getText()) && PagePictures.shown(n)) onSheet[0] = true; });
+            return null;
+        });
+        if (onSheet[0] || !pressDockedExact(words)) frame.pageButton(words);
+    }
 
     /** A chip of a strip (Who pays' switch of the four taxes) pressed as its button is: it hears the action, not a click on the node, so press() does not find it. False with none of those words. */
-    public boolean pressChip(String words) throws Exception { return money.pageChip(words); }
+    public boolean pressChip(String words) throws Exception { return money.pageChip(words) || dockChip(words); }
 
     private Node tileNode(String area) {
         PolicyScreen.Tile want = null;
@@ -350,7 +485,7 @@ public final class PolicyBench {
     public List<RowView> payerRows() throws Exception {
         return FollowBench.fx(() -> {
             List<RowView> out = new ArrayList<>();
-            FrameBench.walk(frame.ui.frame.sheet, n -> {
+            walkPage(n -> {
                 // The path line is 40 high too (Frame.PATH_HEIGHT) and says four words and more: it is not a payer.
                 if (!(n instanceof HBox row) || row == frame.ui.frame.pathLine || row.getMinHeight() != 40 || !PagePictures.shown(row)) return;
                 List<String> said = labelsOf(row);
@@ -370,7 +505,7 @@ public final class PolicyBench {
     public String iconBeside(String words) throws Exception {
         return FollowBench.fx(() -> {
             String[] at = {null};
-            FrameBench.walk(frame.ui.frame.sheet, n -> {
+            walkPage(n -> {
                 if (at[0] != null || !(n instanceof Labeled l) || !words.equals(l.getText()) || !PagePictures.shown(n)) return;
                 Node up = l;
                 for (int i = 0; i < 4 && up != null && at[0] == null; i++, up = up.getParent()) {
@@ -410,7 +545,7 @@ public final class PolicyBench {
     public List<LineView> lines() throws Exception {
         return FollowBench.fx(() -> {
             List<LineView> out = new ArrayList<>();
-            FrameBench.walk(frame.ui.frame.sheet, n -> {
+            walkPage(n -> {
                 if (!(n instanceof PolicyScreen.Line l) || !PagePictures.shown(n)) return;
                 List<MarkView> marks = new ArrayList<>();
                 for (int i = 0; i < l.marks().size(); i++) marks.add(new MarkView(l.marks().get(i).at(), l.marks().get(i).colour(), l.marks().get(i).name(), l.tickX(i)));
@@ -433,7 +568,7 @@ public final class PolicyBench {
     public List<SliderView> sliders() throws Exception {
         return FollowBench.fx(() -> {
             List<SliderView> out = new ArrayList<>();
-            FrameBench.walk(frame.ui.frame.sheet, n -> {
+            walkPage(n -> {
                 if (!(n instanceof javafx.scene.control.Slider s) || !PagePictures.shown(n)) return;
                 Object reading = s.getProperties().get("kept.reading");
                 out.add(new SliderView(s.getMin(), s.getMax(), s.getBlockIncrement(), s.getValue(), reading instanceof javafx.scene.control.Label l ? l.getText() : ""));
@@ -627,7 +762,7 @@ public final class PolicyBench {
     public List<String> wrappedWords() throws Exception {
         return FollowBench.fx(() -> {
             List<String> out = new ArrayList<>();
-            FrameBench.walk(frame.ui.frame.sheet, n -> {
+            walkPage(n -> {
                 if (!(n instanceof javafx.scene.control.Label l) || !l.isWrapText() || l.getText() == null || l.getText().isBlank() || !PagePictures.shown(n)) return;
                 javafx.scene.text.Text one = new javafx.scene.text.Text("Ag");
                 one.setFont(l.getFont());

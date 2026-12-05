@@ -59,6 +59,11 @@ import java.util.concurrent.Callable;
  *
  *   7. KEPT. A month played keeps the list's rows as the same nodes and the page's scroll, and Pull down's find box keeps its node and what was typed.
  *
+ *   8. DOCKED BESIDE THE PANEL (UX23, slice 18; mockup 10). In the panel the list stays the page and Pull down docks beside it: its head "Construction ›
+ *      Pull down" and a ×, the pick-it-on-the-map line, the find box and the kinds; a pick puts the staging card in the dock in the list's place and Discard
+ *      brings the kinds back; the path line's button reads "× Pull down" while it is docked and puts it away; laid wide Pull down is the page as it was and
+ *      nothing docks; the map card's Pull down (pullDownOn) lands docked with the kind picked.
+ *
  * {@code -Dconstruction.only=1,3} runs the named sections alone.
  */
 public class ConstructionPageCheck {
@@ -155,6 +160,7 @@ public class ConstructionPageCheck {
         if (runs(5)) whose(city);
         if (runs(6)) pullDown(city);
         if (runs(7)) kept(city);
+        if (runs(8)) docked(city);
     }
 
     /** The playtest's young town, this many months on, in a window of its own. */
@@ -404,9 +410,23 @@ public class ConstructionPageCheck {
                 if (byField) b.leftOn(old); else b.openTab(old);
                 List<String> crumbs = b.crumbs(), page = b.words();
                 boolean onList = page.contains("THE QUEUE"), onPull = b.find() != null && page.stream().anyMatch(w -> w.startsWith("Pick it on the map, or find it here"));
-                check(city + ": the old tab " + old + " " + (byField ? "left in the field" : "by showTab") + " lands on " + home + ", the path line " + (pulls ? "Build > Construction > Pull down" : "Build > Construction"),
-                        home.equals(b.tab()) && crumbs.equals(pulls ? List.of("Build", "Construction", "Pull down") : List.of("Build", "Construction")) && (pulls ? onPull && !onList : onList && !onPull),
-                        b.tab() + " " + crumbs + " list " + onList + " pull " + onPull);
+                boolean docked = ConstructionBench.PULL_DOCK.equals(b.docked()), dockSays = b.dockedWords().stream().anyMatch(w -> w.startsWith("Pick it on the map, or find it here"));
+                if (pulls) {
+                    // It held: Pull down is the page, the list gone from it. It holds in the panel: the list is the page under Pull down, which is docked beside it.
+                    check(city + ": the old tab " + old + " " + (byField ? "left in the field" : "by showTab") + " lands on " + home + " in the panel, the path line Build > Construction > Pull down, Pull down docked beside the list",
+                            home.equals(b.tab()) && crumbs.equals(List.of("Build", "Construction", "Pull down")) && onList && !onPull && docked && dockSays && b.find() != null,
+                            b.tab() + " " + crumbs + " list " + onList + " docked " + b.docked() + " " + dockSays);
+                    b.wide();
+                    List<String> wide = b.words();
+                    check(city + ": ...and laid wide it is the page as it was: Pull down alone, the list gone, nothing docked",
+                            "wide".equals(b.mode()) && b.crumbs().equals(List.of("Build", "Construction", "Pull down")) && b.find() != null && wide.stream().anyMatch(w -> w.startsWith("Pick it on the map, or find it here"))
+                                    && !wide.contains("THE QUEUE") && b.docked() == null && b.dockedWords().isEmpty(), b.mode() + " " + b.crumbs() + " " + b.docked());
+                    b.fold();
+                } else {
+                    check(city + ": the old tab " + old + " " + (byField ? "left in the field" : "by showTab") + " lands on " + home + ", the path line Build > Construction",
+                            home.equals(b.tab()) && crumbs.equals(List.of("Build", "Construction")) && onList && !onPull && b.docked() == null,
+                            b.tab() + " " + crumbs + " list " + onList + " pull " + onPull);
+                }
             }
         }
         check(city + ": homeOf says it: Timeline is the list, Demolish is Pull down, and the new names are themselves",
@@ -417,8 +437,15 @@ public class ConstructionPageCheck {
         // The head's Pull down, the crumb back, and Wide.
         open();
         b.pathButton("Pull down");
-        check(city + ": the head's Pull down opens Construction > Pull down", ConstructionBench.pullDown().equals(b.tab()) && b.crumbs().equals(List.of("Build", "Construction", "Pull down"))
-                && !b.buttons().contains("Pull down"), b.tab() + " " + b.crumbs());
+        // It held: the head's Pull down opens Construction > Pull down as the page. It holds: it docks Pull down beside the list, and the path line's button reads "× Pull down".
+        check(city + ": the head's Pull down opens Construction > Pull down, docked beside the list, and its button now reads \"" + ConstructionBench.away() + "\"",
+                ConstructionBench.pullDown().equals(b.tab()) && b.crumbs().equals(List.of("Build", "Construction", "Pull down")) && ConstructionBench.PULL_DOCK.equals(b.docked())
+                        && !b.buttons().contains("Pull down") && b.pathWords().contains(ConstructionBench.away()) && b.words().contains("THE QUEUE"), b.tab() + " " + b.crumbs() + " " + b.docked() + " " + b.pathWords());
+        b.pathButton(ConstructionBench.away());
+        check(city + ": the path line's \"" + ConstructionBench.away() + "\" puts it away: the list alone, nothing docked, the head's Pull down back",
+                ConstructionBench.list().equals(b.tab()) && b.docked() == null && b.dockedWords().isEmpty() && b.pathWords().contains("Pull down") && !b.pathWords().contains(ConstructionBench.away()),
+                b.tab() + " " + b.docked() + " " + b.pathWords());
+        b.pathButton("Pull down");
         b.crumb("Construction");
         check(city + ": the Construction crumb comes back to the list", ConstructionBench.list().equals(b.tab()) && b.words().contains("THE QUEUE"), b.tab());
         b.pathButton("Pull down");
@@ -846,8 +873,9 @@ public class ConstructionPageCheck {
             return g.standingToDemolish(yard);
         });
         b.openTab("Pull down");
-        check(city + ": the page says to pick it on the map or find it here, and has the find box", b.words().stream().anyMatch(w -> w.equals("Pick it on the map, or find it here")) && b.find() != null
-                && b.find().getPromptText().startsWith("Find a building"), b.words().toString());
+        // It held: the page says it. It holds: Pull down's dock says it (the page in the panel is the list), and the find box is the dock's.
+        check(city + ": Pull down's dock says to pick it on the map or find it here, and has the find box", b.dockedWords().stream().anyMatch(w -> w.equals("Pick it on the map, or find it here")) && b.find() != null
+                && b.find().getPromptText().startsWith("Find a building"), b.dockedWords().toString());
 
         // The model's lists: the city's own and the buy-outs, by count.
         List<String[]> mine = new ArrayList<>(), theirs = new ArrayList<>();
@@ -933,8 +961,8 @@ public class ConstructionPageCheck {
             if (name == null) continue;
             boolean buyOut = name.equals(buy) && !name.equals(own);
             boolean picked = b.pickRow(name, false);
-            List<String> card = b.words();
-            check(city + ": picking " + name + " opens its staging card with what it would do, its cost and its buttons",
+            List<String> card = b.dockedWords();
+            check(city + ": picking " + name + " opens its staging card, in the dock, with what it would do, its cost and its buttons",
                     picked && name.equals(b.picked()) && card.contains((buyOut ? "Buy out and demolish " : "Demolish ") + name) && card.contains("WHAT IT WOULD DO")
                             && card.contains("Cost to clear the site") && card.contains("Takes") && (buyOut ? card.contains("The owner is paid") : !card.contains("The owner is paid"))
                             && b.buttons().contains("Discard") && b.buttons().stream().anyMatch(s -> s.startsWith(buyOut ? "Buy out and demolish " : "Demolish ")),
@@ -943,6 +971,61 @@ public class ConstructionPageCheck {
             check(city + ": Discard puts the list back: nothing picked, the find box and the kinds on the page", back && b.picked() == null && b.find() != null && b.picker().size() > 2, String.valueOf(b.picked()));
         }
         out.printf("  section 6 in %s: %d red%n", city, fails - was);
+    }
+
+    /* ===== 8. Pull down docked beside the panel (UX23, slice 18) ===== */
+
+    static void docked(String city) throws Exception {
+        int was = fails;
+        section(8, "Pull down docked beside the panel", city);
+        b.fresh();
+        b.size(1920, 1080);
+        b.open();
+        check(city + ": the list on its own docks nothing", b.docked() == null && b.dockedWords().isEmpty() && b.words().contains("THE QUEUE"), String.valueOf(b.docked()));
+        b.openTab("Pull down");
+        List<String> dock = b.dockedWords();
+        check(city + ": Pull down in the panel docks beside the list under its head \"Construction › Pull down\", the list of sites still the page, the path line's button reading \"" + ConstructionBench.away() + "\"",
+                "panel".equals(b.mode()) && ConstructionBench.PULL_DOCK.equals(b.docked()) && "Construction › Pull down".equals(b.dockHead()) && b.words().contains("THE QUEUE")
+                        && b.pathWords().contains(ConstructionBench.away()), b.mode() + " " + b.docked() + " " + b.dockHead() + " " + b.pathWords());
+        check(city + ": ...the dock holds the pick-it-on-the-map line, the find box and the kinds (THE CITY'S OWN), and the page under it none of them",
+                dock.contains("Pick it on the map, or find it here") && b.find() != null && dock.stream().anyMatch(w -> w.startsWith("THE CITY'S OWN · ") && w.contains("KIND")) && b.picker().size() > 2
+                        && b.words().stream().noneMatch(w -> (w.startsWith("THE CITY'S OWN · ") && w.contains("KIND")) || w.startsWith("Pick it on the map")), dock.toString());
+        String own = pickable(false);
+        if (own != null) {
+            boolean picked = b.pickRow(own, false);
+            List<String> card = b.dockedWords();
+            check(city + ": a pick (" + own + ") puts its staging card in the dock in the kinds' place: Demolish and Discard in the dock, the kinds gone from it, the list of sites still the page",
+                    picked && ConstructionBench.STAGED_DOCK.equals(b.docked()) && own.equals(b.picked()) && card.contains("Demolish " + own) && card.contains("WHAT IT WOULD DO")
+                            && b.buttons().contains("Discard") && card.stream().noneMatch(w -> w.startsWith("THE CITY'S OWN · ") && w.contains("KIND")) && b.words().contains("THE QUEUE") && "Construction › Pull down".equals(b.dockHead()),
+                    b.docked() + " " + b.picked() + " " + card.subList(0, Math.min(8, card.size())));
+            boolean back = b.pressButton("Discard");
+            check(city + ": Discard brings the kinds back in the dock: nothing picked, the picker's page, the find box and the kinds, no staging card",
+                    back && b.picked() == null && ConstructionBench.PULL_DOCK.equals(b.docked()) && b.find() != null && b.picker().size() > 2 && b.dockedWords().stream().noneMatch(w -> w.equals("WHAT IT WOULD DO")),
+                    b.docked() + " " + b.picked());
+        }
+        boolean closed = b.closeDock();
+        check(city + ": the dock's × puts Pull down away: the list alone, nothing docked, the head's Pull down back on the path line",
+                closed && ConstructionBench.list().equals(b.tab()) && b.docked() == null && b.dockedWords().isEmpty() && b.pathWords().contains("Pull down") && b.words().contains("THE QUEUE"),
+                closed + " " + b.tab() + " " + b.docked());
+        b.openTab("Pull down");
+        b.wide();
+        List<String> wide = b.words();
+        check(city + ": laid wide Pull down is the page as it was: nothing docked, its line, find box and kinds on the page, the list of sites gone from it",
+                "wide".equals(b.mode()) && b.docked() == null && b.dockedWords().isEmpty() && b.find() != null && wide.contains("Pick it on the map, or find it here") && !wide.contains("THE QUEUE") && b.picker().size() > 2,
+                b.mode() + " " + b.docked());
+        b.fold();
+        check(city + ": ...and folded back to the panel it docks again", "panel".equals(b.mode()) && ConstructionBench.PULL_DOCK.equals(b.docked()) && b.words().contains("THE QUEUE"), b.mode() + " " + b.docked());
+        if (own != null) {
+            b.fresh();
+            b.size(1920, 1080);
+            b.open();
+            b.pullDownOn(own);
+            List<String> card = b.dockedWords();
+            check(city + ": the map card's Pull down (pullDownOn " + own + ") lands docked with the kind picked and staged, nothing pulled down",
+                    ConstructionBench.pullDown().equals(b.tab()) && ConstructionBench.STAGED_DOCK.equals(b.docked()) && own.equals(b.picked()) && card.contains("Demolish " + own) && b.words().contains("THE QUEUE")
+                            && b.pathWords().contains(ConstructionBench.away()), b.tab() + " " + b.docked() + " " + b.picked());
+        }
+        out.printf("  section 8 in %s: %d red%n", city, fails - was);
     }
 
     /* ===== 7. kept ===== */

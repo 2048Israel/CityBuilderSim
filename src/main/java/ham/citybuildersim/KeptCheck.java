@@ -1,10 +1,12 @@
 package ham.citybuildersim;
 
 import ham.citybuildersim.ui.AlertsBench;
+import ham.citybuildersim.ui.ConstructionBench;
 import ham.citybuildersim.ui.FollowBench;
 import ham.citybuildersim.ui.KeptBench;
 import ham.citybuildersim.ui.Money;
 import ham.citybuildersim.ui.Palette;
+import ham.citybuildersim.ui.PolicyBench;
 import javafx.animation.Animation;
 import javafx.application.Platform;
 import javafx.scene.layout.Pane;
@@ -93,6 +95,8 @@ import java.util.concurrent.TimeUnit;
  *      and Government's recurring lines retained after one-off lines fill a parked scope.
  * 104-106. Bank's choice and the central bank's pages: kept pages, equality, pictures and reshaping (CBK1), wide and in the panel.
  * 107. Build's pages wide and their filters, sorts and folds, after every other page (UX7).
+ * 114. UX23's docked pages (slice 18): Who pays, a promise's page, Pull down's picker with its find box and its staging card, each docked beside the panel, drawn, a month played and drawn
+ *      again: the same nodes (none new) and the dock's scroll at its pixel (PageDock).
  * 108-112. UX21's redrawn pages (S8a): Sectors' three tabs and the list's orders, a sector's The month and Investors (the share's ladder and its Order book fold) wide and in the panel,
  *      Infrastructure's four modes, the land office's Buy ground with a row's funding unfolded, and its Zoning tab with the picker open.
  *
@@ -13295,6 +13299,84 @@ public class KeptCheck {
         return held;
     }
 
+    /** A scroll put to a pixel. */
+    interface Put { void to(double px) throws Exception; }
+
+    /**
+     * Section 114 (UX23, slice 18): the pages docked beside the panel, each drawn in the panel (a window short enough that its cards are taller than the room beside the
+     * panel, so the dock scrolls), a month played and drawn again: every node of the dock is one it had (none new), and the dock's scroll is at its pixel. Who pays and a
+     * promise's page (Policy's), Pull down's picker with a word typed in its find box (kept as the same box with the same word) and its staging card (Construction's).
+     */
+    static void dockedKept() throws Exception {
+        System.out.println("\n--- 114: the docked pages (UX23, slice 18): Who pays, a promise's page, Pull down's picker and its staging card each kept across a month, the dock's scroll at its pixel ---");
+        GameFiles files = GameFiles.scratch("keptcheck-docks");
+        Game town = fx(() -> LongPlaytest.probeTodayCity(files, null));
+        fx(() -> {
+            LongPlaytest.probePlay(town, 14);
+            return null;
+        });
+        PolicyBench p = new PolicyBench(town);
+        try {
+            p.frame.size(1280, 560);
+            p.open("Taxes", "Sales");
+            dockHeld("Who pays", PolicyBench.WHO_DOCK, p::docked, p::dockScroll, p::dockScrollTo, p::monthKeeps);
+            for (String page : List.of("Schools", "Pensions")) {
+                p.open("Promises", page);
+                dockHeld("Promises > " + page, PolicyBench.PROMISE_DOCK + page, p::docked, p::dockScroll, p::dockScrollTo, p::monthKeeps);
+            }
+        } finally {
+            p.frame.shut();
+        }
+        ConstructionBench c = new ConstructionBench(town);
+        try {
+            c.size(1280, 560);
+            String own = fx(() -> {
+                for (BuildingsTemplate t : town.getBuildingManager().getTemplates()) {
+                    if (t != null && town.demolishable(t) > 0 && town.isCitysToDemolish(t)) return t.getName();
+                }
+                return null;
+            });
+            check("fixture: the city has a kind of its own to pull down (" + own + ")", own != null);
+            c.fresh();
+            c.size(1280, 560);
+            c.open();
+            c.openTab("Pull down");
+            String word = own == null ? "road" : own.substring(0, Math.min(3, own.length())).toLowerCase();
+            c.type(word);
+            javafx.scene.control.TextField box = c.find();
+            dockHeld("Pull down's picker", ConstructionBench.PULL_DOCK, c::docked, c::dockScroll, c::dockScrollTo, c::monthKeeps);
+            check("...and the find box is the same box with what was typed in it (" + word + ")", box != null && box == c.find() && word.equals(c.found()), String.valueOf(c.found()));
+            if (own != null) {
+                c.type("");
+                c.pick(own, false, 1);
+                dockHeld("Pull down's staging card (" + own + ")", ConstructionBench.STAGED_DOCK, c::docked, c::dockScroll, c::dockScrollTo, c::monthKeeps);
+                check("...and the staging card's pick stands through the month", own.equals(c.picked()) && ConstructionBench.STAGED_DOCK.equals(c.docked()), String.valueOf(c.picked()));
+            }
+        } finally {
+            c.frame.shut();
+        }
+    }
+
+    /** One docked page: docked under its key, kept across a month as the same nodes, its scroll (where it has a run) at its pixel. */
+    static void dockHeld(String what, String key, Callable<String> docked, Callable<double[]> scroll, Put put, Callable<int[]> keeps) throws Exception {
+        String at = docked.call();
+        check(what + " docks beside the panel under its own key (" + key + ")", key.equals(at), String.valueOf(at));
+        double[] run = scroll.call();
+        if (run != null && run[1] > 0) put.to(Math.min(run[1] / 2, 300));
+        double[] stood = scroll.call();
+        int[] kept = quietly(keeps);
+        check("...a month played keeps every node of the dock as the one it had (" + kept[3] + " of " + kept[2] + "; the page under it " + kept[1] + " of " + kept[0] + ")",
+                kept[2] > 0 && kept[3] == kept[2], kept[3] + " of " + kept[2]);
+        double[] after = scroll.call();
+        if (run != null && run[1] > 0) {
+            check("...and the dock's scroll is at its pixel (" + String.format("%.0f", stood[0]) + " before, " + (after == null ? "none" : String.format("%.0f of a run of %.0f", after[0], after[1])) + " after)",
+                    stood != null && after != null && Math.abs(after[0] - Math.max(0, Math.min(stood[0], after[1]))) <= 2, stood == null || after == null ? "none" : stood[0] + " then " + after[0]);
+        } else {
+            System.out.println("  " + what + ": the cards fit the room beside the panel at this window, so the dock has no scroll to hold");
+        }
+        check("...and it is still docked under its key", key.equals(docked.call()), String.valueOf(docked.call()));
+    }
+
     /** Sections 108 to 112 (UX21 S8a) and 113 (S8b). */
     static void ux21Pages(Game g, KeptBench bench) throws Exception {
         System.out.println("\n=== The pages UX21 redrew: Sectors' tabs, a sector's pages, Infrastructure's modes, the land office's tabs, a sector's The books (108 to 113) ===");
@@ -13971,6 +14053,7 @@ public class KeptCheck {
         financesInThePanel(g, bench);
         alertsKept();
         ux21Pages(g, bench);
+        dockedKept();
         ux20GovernmentKept(g, bench);
         // Last: it plays the most months of any section here, and what it leaves the city is for nobody after it to read.
         ux20ServicesKept(g, bench);

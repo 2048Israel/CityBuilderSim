@@ -359,7 +359,7 @@ public final class ConstructionBench {
     public List<String[]> picker() throws Exception {
         return FollowBench.fx(() -> {
             List<String[]> out = new ArrayList<>();
-            FrameBench.walk(frame.ui.frame.sheet, n -> {
+            walkPage(n -> {
                 if (!PagePictures.shown(n)) return;
                 Object head = n.getProperties().get(ConstructionScreen.HEAD), row = n.getProperties().get(ConstructionScreen.ROW);
                 if (head != null && n instanceof Labeled l) out.add(new String[] {"head", String.valueOf(head), l.getText()});
@@ -376,7 +376,7 @@ public final class ConstructionBench {
     public String heldLine(String name) throws Exception {
         return FollowBench.fx(() -> {
             String[] said = {null};
-            FrameBench.walk(frame.ui.frame.sheet, n -> {
+            walkPage(n -> {
                 if (said[0] != null || !("building:" + name).equals(n.getProperties().get(ConstructionScreen.ROW)) || !PagePictures.shown(n)) return;
                 FrameBench.walk(n, k -> { if (said[0] == null && PagePictures.shown(k) && k.getProperties().containsKey(ConstructionScreen.HELD) && k instanceof Labeled l) said[0] = l.getText(); });
             });
@@ -389,7 +389,7 @@ public final class ConstructionBench {
         boolean[] done = {false};
         frame.act(() -> {
             Node[] hit = {null};
-            FrameBench.walk(frame.ui.frame.sheet, n -> {
+            walkPage(n -> {
                 if (hit[0] == null && (shell ? "shell:" : "building:").concat(name).equals(n.getProperties().get(ConstructionScreen.ROW)) && PagePictures.shown(n)) hit[0] = n;
             });
             if (hit[0] != null) {
@@ -407,7 +407,7 @@ public final class ConstructionBench {
     public TextField find() throws Exception {
         return FollowBench.fx(() -> {
             TextField[] at = {null};
-            FrameBench.walk(frame.ui.frame.sheet, n -> { if (at[0] == null && n instanceof TextField f && PagePictures.shown(n)) at[0] = f; });
+            walkPage(n -> { if (at[0] == null && n instanceof TextField f && PagePictures.shown(n)) at[0] = f; });
             return at[0];
         });
     }
@@ -417,7 +417,7 @@ public final class ConstructionBench {
         boolean[] done = {false};
         frame.act(() -> {
             TextField[] hit = {null};
-            FrameBench.walk(frame.ui.frame.sheet, n -> { if (hit[0] == null && n instanceof TextField f && PagePictures.shown(n)) hit[0] = f; });
+            walkPage(n -> { if (hit[0] == null && n instanceof TextField f && PagePictures.shown(n)) hit[0] = f; });
             if (hit[0] != null) {
                 hit[0].setText(text);
                 done[0] = true;
@@ -430,7 +430,7 @@ public final class ConstructionBench {
     public String found() throws Exception {
         return FollowBench.fx(() -> {
             String[] out = {null};
-            FrameBench.walk(frame.ui.frame.sheet, n -> { if (out[0] == null && n instanceof TextField f && PagePictures.shown(n)) out[0] = f.getText(); });
+            walkPage(n -> { if (out[0] == null && n instanceof TextField f && PagePictures.shown(n)) out[0] = f.getText(); });
             return out[0];
         });
     }
@@ -440,7 +440,7 @@ public final class ConstructionBench {
         boolean[] done = {false};
         frame.act(() -> {
             Button[] hit = {null};
-            FrameBench.walk(frame.ui.frame.sheet, n -> { if (hit[0] == null && n instanceof Button b && PagePictures.shown(n) && words.equals(b.getText())) hit[0] = b; });
+            walkPage(n -> { if (hit[0] == null && n instanceof Button b && PagePictures.shown(n) && words.equals(b.getText())) hit[0] = b; });
             if (hit[0] != null) {
                 done[0] = true;
                 hit[0].fire();
@@ -453,8 +453,99 @@ public final class ConstructionBench {
     public List<String> buttons() throws Exception {
         return FollowBench.fx(() -> {
             List<String> out = new ArrayList<>();
-            FrameBench.walk(frame.ui.frame.sheet, n -> { if (n instanceof Button b && PagePictures.shown(n) && b.getText() != null) out.add(b.getText()); });
+            walkPage(n -> { if (n instanceof Button b && PagePictures.shown(n) && b.getText() != null) out.add(b.getText()); });
             return out;
+        });
+    }
+
+    /** The page's nodes as the player sees it: the panel's sheet and, while Pull down is docked beside it (UX23, slice 18), the dock's cards. */
+    private void walkPage(java.util.function.Consumer<Node> each) {
+        FrameBench.walk(frame.ui.frame.sheet, each);
+        if (frame.ui.frame.dock.showing()) FrameBench.walk(frame.ui.frame.dock.box, each);
+    }
+
+    /** The page whose cards are docked beside the panel (the dock's own key), or null with none. */
+    public String docked() throws Exception { return money.docked(); }
+
+    /** The dock's page keys: Pull down's picker, and its staging card. */
+    public static final String PULL_DOCK = ConstructionScreen.PULL_DOCK, STAGED_DOCK = ConstructionScreen.STAGED_DOCK;
+
+    /** What the path line's button reads while Pull down is docked, and puts it away. */
+    public static String away() { return ConstructionScreen.AWAY; }
+
+    /** Every word of the docked cards, in order; none with nothing docked. */
+    public List<String> dockedWords() throws Exception { return money.dockedWords(); }
+
+    /** The dock's head, its first words ("Construction › Pull down"); "" with none docked. */
+    public String dockHead() throws Exception {
+        return FollowBench.fx(() -> {
+            String[] at = {""};
+            if (frame.ui.frame.dock.showing()) FrameBench.walk(frame.ui.frame.dock.box, n -> { if (at[0].isEmpty() && n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) at[0] = l.getText(); });
+            return at[0];
+        });
+    }
+
+    /** The dock's × pressed, as a hand presses it; false with none docked. */
+    public boolean closeDock() throws Exception {
+        boolean[] done = {false};
+        frame.act(() -> {
+            if (!frame.ui.frame.dock.showing()) return;
+            FrameBench.walk(frame.ui.frame.dock.box, n -> {
+                if (!done[0] && n instanceof Labeled l && "×".equals(l.getText()) && l.getOnMouseClicked() != null) {
+                    done[0] = true;
+                    FrameBench.click(l);
+                }
+            });
+        });
+        return done[0];
+    }
+
+    /** Where the dock is scrolled to: {px from the top, its run, its window}; null with none docked. */
+    public double[] dockScroll() throws Exception {
+        return FollowBench.fx(() -> {
+            PageDock dock = frame.ui.frame.dock;
+            if (!dock.showing()) return null;
+            double run = Math.max(0, dock.box.getHeight() - dock.scroller.getViewportBounds().getHeight());
+            return new double[] {dock.scroller.getVvalue() * run, run, dock.scroller.getViewportBounds().getHeight()};
+        });
+    }
+
+    /** The dock scrolled to a pixel (as the wheel does: its value is a fraction of the run), and laid out. */
+    public void dockScrollTo(double px) throws Exception {
+        frame.act(() -> {
+            PageDock dock = frame.ui.frame.dock;
+            double run = Math.max(1, dock.box.getHeight() - dock.scroller.getViewportBounds().getHeight());
+            dock.scroller.setVvalue(Math.max(0, Math.min(1, px / run)));
+        });
+    }
+
+    /** How many nodes are the ones they had across a month played and drawn: {the panel's, those kept, the dock's, those kept}. */
+    public int[] monthKeeps() throws Exception {
+        java.util.Set<Node> before = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        frame.act(() -> walkPage(before::add));
+        frame.act(() -> {
+            frame.ui.game.toggleNextMonth();
+            frame.ui.redraw();
+        });
+        int[] out = {0, 0, 0, 0};
+        frame.act(() -> {
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                out[0]++;
+                if (before.contains(n)) out[1]++;
+            });
+            if (frame.ui.frame.dock.showing()) FrameBench.walk(frame.ui.frame.dock.box, n -> {
+                out[2]++;
+                if (before.contains(n)) out[3]++;
+            });
+        });
+        return out;
+    }
+
+    /** The map card's Pull down for a kind, as the card presses it (ConstructionScreen.pullDownOn): the kind picked and staged, nothing pulled down. */
+    public void pullDownOn(String kind) throws Exception {
+        frame.change(() -> {
+            frame.ui.frame.file();
+            frame.ui.constructionScreen.pullDownOn(frame.ui.game.getBuildingManager().getTemplateByName(kind));
         });
     }
 

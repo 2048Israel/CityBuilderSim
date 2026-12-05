@@ -332,8 +332,16 @@ final class PolicyScreen {
             // ...the page itself in a scope of its own, so what its sections make shifts none of the frame's nodes.
             VBox page = Kept.scope("page", () -> {
                 VBox p = widePage();
+                // UX23, slice 18: Who pays and a promise's page dock beside the panel while it is the panel; any other page docks nothing, and leaves none docked.
+                String beside = dockedPage();
+                if (beside == null && ui.frame != null) ui.frame.dock.hide();
                 if (policyArea == null) {
                     hubPage(p);
+                } else if (beside != null) {
+                    // The page under the dock is the area's own: Taxes' page, or the list by whom with the promise's row open.
+                    if (PROMISES.equals(policyArea)) promisesPage(p);
+                    else taxesPage(p);
+                    dockPage(beside);
                 } else {
                     switch (policyArea) {
                         case WAGES -> wagesPage(p);
@@ -1097,6 +1105,12 @@ final class PolicyScreen {
     static String cardStyle(String edge) {
         return "-fx-padding: 12; -fx-background-color: " + Palette.RAISED + ";"
                 + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + edge + ";";
+    }
+
+    /** The ground of the card whose page is open beside the panel (slice 18): the pinned ground, in the accent's heavier edge. */
+    static String openCardStyle() {
+        return "-fx-padding: 12; -fx-background-color: " + Palette.PINNED + ";"
+                + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.ACCENT + "; -fx-border-width: 2;";
     }
 
     /**
@@ -2301,7 +2315,10 @@ final class PolicyScreen {
     static final String[] WHO_ICONS = {Icons.ofTax("profit"), Icons.ofTax("sales"), Icons.ofTax("wage"), Icons.ofTax("property")};
 
     /** A dial card laid for the room the page has: in the panel the effects stack under the dial, in the wide sheet they stand beside it. */
-    VBox dialIn(DialCard card) { return ui.narrowNow() ? dialCard(card, PANEL_DIAL, true) : dialCard(card, 520, false); }
+    VBox dialIn(DialCard card) { return ui.narrowNow() ? dialCard(card, docking ? DOCK_DIAL : PANEL_DIAL, true) : dialCard(card, 520, false); }
+
+    /** The width a promise page's dial is laid for: the panel's, or the dock's while a docked card is drawn (slice 18). */
+    double dialPx(double panel) { return docking ? DOCK_DIAL : panel; }
 
     /** Words that are a door: the accent colour, never cut, the hand under the pointer. */
     static Label link(String words, Runnable go) {
@@ -2965,6 +2982,85 @@ final class PolicyScreen {
     /** The page: Who pays, in the panel. One method returns its Node, so a dock beside the panel can take it as it is. */
     void whoPaysPage(VBox page) { page.getChildren().add(Kept.scope("who", this::whoPays)); }
 
+    /* ------------------------ DOCKED BESIDE THE PANEL (UX23, slice 18; mockups 3 and 6) ------------------------ */
+
+    /**
+     * The dock's page keys (PageDock.show: the Kept scopes of its cards are keyed by it): Who pays', and a promise's by its name. Another page
+     * docked starts at the dock's top; the same one drawn again keeps its scroll.
+     */
+    static final String WHO_DOCK = "policy-who-pays", PROMISE_DOCK = "policy-promise-";
+
+    /** The dock's usable width for a dial: the dock less a card's padding and the room beside it (PANEL_DIAL's is the panel's). */
+    static final double DOCK_DIAL = PageDock.WIDTH - 72;
+
+    /** The ground of a docked page's cards (PanelPieces.dockCard's look): a page's loose heads and lines stand inside it, not at the dock's edge over the map. */
+    private static final String DOCK_GROUND = "-fx-padding: 12; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: " + Palette.EDGE + ";";
+
+    /** How wide a payer's name stands in Who pays' rows docked beside the panel (the panel's is 150): the row is the dock's width, and the bar gives way to the rate chip. */
+    static final double PAYER_NAME_DOCKED = 88;
+
+    /** Whether a card of the dock is being drawn: the widgets a page lays for the panel's width are laid for the dock's. */
+    private boolean docking;
+
+    /** Whether a page of Promises is one of the six sub-pages of its list (the list itself is not). */
+    static boolean isPromisePage(String page) {
+        return page != null && !PROMISES_HOME.equals(page) && java.util.Arrays.asList(POLICY_PROMISE_PAGES).contains(page);
+    }
+
+    /**
+     * The page that docks beside the panel now, or null: Who pays (Taxes' own page stands under it), or one of Promises' six pages (the list by
+     * whom stands under it), while the panel is the form drawn. Laid wide, they are pages as they were, and nothing docks.
+     */
+    String dockedPage() {
+        if (ui.frame == null || !ui.narrowNow()) return null;
+        if (TAXES.equals(policyArea) && WHO_PAYS_PAGE.equals(policyPage)) return WHO_PAYS_PAGE;
+        if (PROMISES.equals(policyArea) && isPromisePage(policyPage)) return policyPage;
+        return null;
+    }
+
+    /** What a card of the dock is drawn by: its widgets laid for the dock's width. */
+    private <T> T inDock(java.util.function.Supplier<T> draw) {
+        boolean was = docking;
+        docking = true;
+        try {
+            return draw.get();
+        } finally {
+            docking = was;
+        }
+    }
+
+    /**
+     * Docks the page: a head with its path and a × that puts it away, and under it the page's cards, each drawn through Kept in the dock's
+     * scope for it (PageDock). Who pays docks its switch, figures and list as the wide page draws them; a promise's page starts from the
+     * outcome - how they are doing, the row's own figure and level - and then its cards as the wide page draws them.
+     */
+    void dockPage(String page) {
+        boolean who = WHO_PAYS_PAGE.equals(page);
+        String area = who ? TAXES : PROMISES;
+        List<java.util.function.Supplier<Node>> cards = new ArrayList<>();
+        cards.add(() -> PanelPieces.dockHead(area + " › " + page, "Put it away: " + area + " alone", () -> open(area, null)));
+        if (who) {
+            cards.add(() -> inDock(this::whoPays));
+        } else {
+            Whom row = whom().stream().filter(w -> page.equals(w.page())).findFirst().orElse(null);
+            if (row != null) cards.add(() -> outcomeCard(row));
+            cards.add(() -> inDock(() -> {
+                VBox cardsOf = Kept.column(Palette.GAP);
+                switch (page) {
+                    case "Schools"     -> schoolsPage(cardsOf);
+                    case "Subsidies"   -> subsidyPage(cardsOf);
+                    case "Out of work" -> outOfWorkPage(cardsOf);
+                    case "Food"        -> foodPage(cardsOf);
+                    case "Health"      -> healthPage(cardsOf);
+                    default            -> pensionPage(cardsOf);
+                }
+                cardsOf.setStyle(DOCK_GROUND);
+                return cardsOf;
+            }));
+        }
+        ui.frame.dock.show(who ? WHO_DOCK : PROMISE_DOCK + page, cards);
+    }
+
     /** Who pays, for the tax the door named: a switch of the four, what was paid, refunded and the net, the payers by what they pay, and the refunds apart. */
     VBox whoPays() {
         TaxPolicy live = policy();
@@ -3019,6 +3115,8 @@ final class PolicyScreen {
             }));
         }
         box.getChildren().add(Kept.scope("foot", () -> muted("A row opens its own rate: a " + ("Wage".equals(tax) ? "band" : "sector") + " set apart keeps it when the dial moves.")));
+        // Docked (slice 18) the page's cards stand on a ground of the dock's look, as dockCard's do.
+        if (docking) box.setStyle(DOCK_GROUND);
         return box;
     }
 
@@ -3072,8 +3170,9 @@ final class PolicyScreen {
         String under = p.base() + (Math.abs(p.offset()) > 1e-12 ? " · " + p.offsetWords().apply(p.offset()) : "");
         VBox named = Kept.column(0, name, words(under, Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         named.setMinWidth(0);
-        named.setPrefWidth(150);
-        named.setMaxWidth(170);
+        // Docked beside the panel (slice 18) the row is the dock's width, so the name's room is less and the bar may give way to the rate chip.
+        named.setPrefWidth(docking ? PAYER_NAME_DOCKED : 150);
+        named.setMaxWidth(docking ? PAYER_NAME_DOCKED : 170);
         lead.getChildren().add(named);
         lead.setAlignment(Pos.CENTER_LEFT);
 
@@ -3081,7 +3180,7 @@ final class PolicyScreen {
         VBox bars = Kept.column(0, segmentBar(List.of(Segment.of(scale > 0 && size / scale >= MIN_BAR_SHARE ? size : 0, tone)), scale > 0 ? scale : 1,
                 List.of(), 0, 8));
         bars.setAlignment(Pos.CENTER_LEFT);
-        bars.setMinWidth(40);
+        bars.setMinWidth(docking ? 0 : 40);
         HBox.setHgrow(bars, Priority.ALWAYS);
 
         VBox paid = Kept.column(0, figure(money(p.paid()), Palette.SIZE_LABEL + 1, refund ? Palette.BAD : Palette.TEXT_HEAD));
@@ -3124,6 +3223,9 @@ final class PolicyScreen {
     /** The room round a card opened in place under its row (a payer's move, a kind of school's price): one object (KP2b), set where it is not that already (Pieces.vMargin), since setMargin asks the box for a layout whatever it is given. */
     private static final javafx.geometry.Insets OPENED_CARD_ROOM = new javafx.geometry.Insets(2, 0, 8, 34);
 
+    /** ...docked beside the panel (slice 18) it has no indent: the dock is no wider than the panel's card, and the dial is laid for the room inside the list's card. */
+    private static final javafx.geometry.Insets OPENED_CARD_ROOM_DOCKED = new javafx.geometry.Insets(2, 0, 8, 0);
+
     /** A payer's own move, opened in place: its offset's dial, and that payer's tax and THE BUDGET before and after. */
     VBox offsetCard(Payer p, String which) {
         Lever lever = p.lever();
@@ -3133,7 +3235,7 @@ final class PolicyScreen {
                 OFFSET_INFO, null, "Taxed at " + p.rate().apply(p.rateNow()) + " now.", null, ladder,
                 staged(lever.key(), lever.current()), effects, CAVEAT_LINE,
                 ("Sales".equals(which) ? SALES_SCALED + " " : "") + CAVEAT, null));
-        Pieces.vMargin(c, OPENED_CARD_ROOM);
+        Pieces.vMargin(c, docking ? OPENED_CARD_ROOM_DOCKED : OPENED_CARD_ROOM);
         return c;
     }
 
@@ -5640,6 +5742,9 @@ final class PolicyScreen {
     /** The key in a row's properties for the promise it is, in PromisesFlow's words (the bench reads the order drawn). */
     static final String WHOM_OF = "policy.whom";
 
+    /** ...and on the row whose page is open beside the panel (slice 18), true. */
+    static final String WHOM_OPEN = "policy.whom.open";
+
     /**
      * One row of the list by whom, worked out without drawing it (pure: the probe reads it as the page shows it): the promise's key and
      * the sub-page it opens, its icon, the LEVEL of the alarm it is coloured by (2 red, 1 amber, 0 none), how they are doing - a figure,
@@ -5793,13 +5898,18 @@ final class PolicyScreen {
     VBox promisesWhom() {
         VBox box = Kept.column(Palette.GAP);
         box.getChildren().add(Kept.scope("head", () -> sectionHead("WHO THE CITY LOOKS AFTER", null, quiet("worst first · a row opens its page"))));
-        for (Whom w : whom()) box.getChildren().add(Kept.scope("row:" + w.key(), () -> whomRow(w)));
+        // The row whose page is docked beside the panel is marked open (slice 18); it is a scope of its own, since its style is not the others'.
+        String docked = dockedPage();
+        for (Whom w : whom()) {
+            boolean open = w.page().equals(docked);
+            box.getChildren().add(Kept.scope("row:" + w.key() + (open ? ":open" : ""), () -> whomRow(w, open)));
+        }
         return box;
     }
 
-    /** One row: its icon in the level's colour, how they are doing, what it cost last month, and under them the dials that keep the promise; a card that is a door to the sub-page. */
-    VBox whomRow(Whom w) {
-        String tone = whomTone(w.level()), figureTone = w.level() >= 2 ? Palette.BAD : w.level() == 1 ? Palette.WARN : Palette.TEXT_HEAD;
+    /** How they are doing: the figure and its words in the level's colour, and the line under them (the row's, and the docked page's outcome card, by the same getter's figures). */
+    VBox howTheyAre(Whom w) {
+        String figureTone = w.level() >= 2 ? Palette.BAD : w.level() == 1 ? Palette.WARN : Palette.TEXT_HEAD;
         Label figure = figure(w.figure(), Palette.SIZE_LEAD, figureTone);
         Label says = words(w.says(), Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD);
         HBox said = Kept.row(6, figure, says);
@@ -5809,6 +5919,23 @@ final class PolicyScreen {
         if (!w.line().isEmpty()) how.getChildren().add(Kept.scope("line", () -> muted(w.line())));
         HBox.setHgrow(how, Priority.ALWAYS);
         how.setMinWidth(0);
+        return how;
+    }
+
+    /** A promise's page docked starts from the outcome (mockup 6): its row's icon and how they are doing, in the level's own edge. */
+    VBox outcomeCard(Whom w) {
+        String tone = whomTone(w.level());
+        HBox top = Kept.row(10, Kept.scope("icon", () -> iconSquare(w.icon(), tone, 34, 18)), howTheyAre(w));
+        top.setAlignment(Pos.TOP_LEFT);
+        VBox c = cardBody(Kept.scope("outcome head", () -> sectionHead("HOW THEY ARE DOING", null)), top);
+        c.setStyle(cardStyle(w.level() == 0 ? Palette.EDGE : tone));
+        return c;
+    }
+
+    /** One row: its icon in the level's colour, how they are doing, what it cost last month, and under them the dials that keep the promise; a card that is a door to the sub-page, marked while its page is open beside the panel. */
+    VBox whomRow(Whom w, boolean open) {
+        String tone = whomTone(w.level());
+        VBox how = howTheyAre(w);
         Label cost = figure(money(w.cost()), Palette.SIZE_LEAD, Palette.TEXT_HEAD);
         Label books = words("last month's books", Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
         books.setMinWidth(Region.USE_PREF_SIZE);
@@ -5829,8 +5956,9 @@ final class PolicyScreen {
             VBox under = Kept.column(0, dials);
             under.setStyle("-fx-padding: 0 0 0 44;");
             return under;
-        })), cardStyle(w.level() == 0 ? Palette.EDGE : tone), () -> open(PROMISES, w.page()));
+        })), open ? openCardStyle() : cardStyle(w.level() == 0 ? Palette.EDGE : tone), () -> open(PROMISES, w.page()));
         row.getProperties().put(WHOM_OF, w.key());
+        if (open) row.getProperties().put(WHOM_OPEN, Boolean.TRUE);
         return row;
     }
 
@@ -6087,7 +6215,7 @@ final class PolicyScreen {
                 + "payroll as the wage tax and the two premiums.", pct2(contribution) + " of every wage",
                 "Off every wage in the city, before the worker sees it.", null, ladder, want, effects,
                 payrollBasis(em, "last month's"), (em.getWageBill() > 0 ? "Against last month's payroll, which is the base it is charged on. " : NO_PAYROLL + " ") + CAVEAT,
-                applyFoot("contrib", "Set contributions to " + pct2(want), () -> policy.setContributionRate(want))), 380, true);
+                applyFoot("contrib", "Set contributions to " + pct2(want), () -> policy.setContributionRate(want))), dialPx(380), true);
     }
 
     /** The contribution's effects at any value of its thumb (pure: the probe reads them). */
@@ -6129,7 +6257,7 @@ final class PolicyScreen {
                 pct0(replacement) + " of the founding unskilled wage",
                 "Of the founding unskilled wage, paid flat to every senior in the city.", null, ladder, want, effects,
                 seniorsBasis(em), seniorsBasis(em) + " " + CAVEAT,
-                applyFoot("pension", "Set the pension to " + pct0(want), () -> policy.setPensionReplacement(want))), 380, true);
+                applyFoot("pension", "Set the pension to " + pct0(want), () -> policy.setPensionReplacement(want))), dialPx(380), true);
     }
 
     /** The pension's effects at any value of its thumb (pure: the probe reads them). */
@@ -6296,7 +6424,7 @@ final class PolicyScreen {
                 pct0(share) + " of an eligible household's baskets", status, null, ladder, want, effects,
                 "Against the last sale: a voucher bids, so who gets the baskets moves too.",
                 "Against the last sale: a voucher bids, so who gets the baskets moves too. " + CAVEAT,
-                applyFoot("foodAssistance", "Set food assistance to " + pct0(want), () -> policy.setFoodAssistance(want))), 380, true);
+                applyFoot("foodAssistance", "Set food assistance to " + pct0(want), () -> policy.setFoodAssistance(want))), dialPx(380), true);
     }
 
     /** The food assistance dial's effects at any value of its thumb (pure: the probe reads them). */
@@ -6371,7 +6499,7 @@ final class PolicyScreen {
                 "Off every wage in the city, beside the pension contribution.", pct2(premium) + " of every wage",
                 "Off every wage in the city, beside the pension contribution.", null, ladder, want, effects,
                 payrollBasis(em, "last month's"), payrollBasis(em, "last month's") + " " + CAVEAT,
-                applyFoot("eiPremium", "Set the EI premium to " + pct2(want), () -> policy.setEiPremiumRate(want))), 380, true);
+                applyFoot("eiPremium", "Set the EI premium to " + pct2(want), () -> policy.setEiPremiumRate(want))), dialPx(380), true);
     }
 
     /** The EI premium's effects at any value of its thumb (pure: the probe reads them). */
@@ -6398,7 +6526,7 @@ final class PolicyScreen {
                 + "rate - which is what the treasury pays at the top of next month.",
                 pct0(benefit) + " of the wage they lost, for twelve months", status, null, ladder, want, effects,
                 now, now + " " + EI_NOW_INFO + " " + CAVEAT,
-                applyFoot("eiBenefit", "Set EI to " + pct0(want), () -> policy.setEiBenefitRate(want))), 380, true);
+                applyFoot("eiBenefit", "Set EI to " + pct0(want), () -> policy.setEiBenefitRate(want))), dialPx(380), true);
     }
 
     /** What the EI dial's figure is, and the cover's is not (UX23, Checks to settle 6): the claimants as they stand times today's cheque, where the cover and the Promises list print last month's books. */
@@ -6521,7 +6649,7 @@ final class PolicyScreen {
                 muted("what the clinics' staff and buildings cost this month"),
                 sliceBar(parts), key,
                 cardLine("The treasury's share", cost(treasury), null),
-                noteLine(coverWords(), whole, ui.narrowNow() ? 470 : 1100))));
+                noteLine(coverWords(), whole, ui.narrowNow() ? (docking ? DOCK_DIAL : 470) : 1100))));
         page.getChildren().add(side(Kept.scope("fee", () -> feeCard(care, policy)),
                 Kept.scope("premium", () -> healthPremiumCard(em, care, policy))));
     }
@@ -6569,7 +6697,7 @@ final class PolicyScreen {
                 + struckWords("fee"),
                 times(scale) + " the founding fee", status, null, ladder, want, effects,
                 "Who it turns away is not projected.", caveat + " " + CAVEAT,
-                applyFoot("healthFee", "Set the fee to " + times(want), () -> policy.setHealthFeeScale(want))), 380, true);
+                applyFoot("healthFee", "Set the fee to " + times(want), () -> policy.setHealthFeeScale(want))), dialPx(380), true);
     }
 
     /** The care fee's effects at any value of its thumb (pure: the probe reads them). */
@@ -6608,7 +6736,7 @@ final class PolicyScreen {
                         ? String.format("Against this month's payroll. The whole cost is %.2f%% of it.", gross / wages * 100)
                         : payrollBasis(em, "this month's")) + " " + CAVEAT,
                 applyFoot("healthPremium", "Set the health premium to " + pct2(want), () -> policy.setHealthPremiumRate(want))),
-                380, true);
+                dialPx(380), true);
     }
 
     /** The health premium's effects at any value of its thumb (pure: the probe reads them). */
@@ -6945,7 +7073,7 @@ final class PolicyScreen {
                 null, c.standing() ? "Its own price, against the founding table." : "No school of this kind stands; every school at once still sets its price.",
                 List.of(figures), ladder, stagedScaleOf(policy, c.kind()), effects, CAVEAT_LINE, SCHOOL_CAVEAT + " " + CAVEAT, null),
                 440, false);
-        Pieces.vMargin(card, OPENED_CARD_ROOM);
+        Pieces.vMargin(card, docking ? OPENED_CARD_ROOM_DOCKED : OPENED_CARD_ROOM);
         return card;
     }
 
@@ -6973,7 +7101,7 @@ final class PolicyScreen {
         DoubleFunction<List<Effect>> effects = shareEffects(policy);
         return dialCard(new DialCard(Icons.EDUCATION, Palette.MONEY, "WHO PAYS FOR SCHOOL", SHARE_INFO,
                 pct0(schools.getTuitionSubsidy()) + " the city's share", "of every course fee", null, ladder,
-                stagedShare(), effects, CAVEAT_LINE, SCHOOL_CAVEAT + " " + CAVEAT, null), 360, true);
+                stagedShare(), effects, CAVEAT_LINE, SCHOOL_CAVEAT + " " + CAVEAT, null), dialPx(360), true);
     }
 
     /** The city's share's effects at any value of its thumb (pure: the probe reads them). */
@@ -7018,7 +7146,7 @@ final class PolicyScreen {
         DoubleFunction<List<Effect>> effects = everySchoolEffects(policy);
         return dialCard(new DialCard(Icons.EDUCATION, Palette.MONEY, "WHAT A PLACE IS PRICED AT", PRICE_INFO + struckWords("price"),
                 split ? "a price per school" : scaleWords(policy.getTuitionScale()), "Every school at once.", null, ladder,
-                staged(EVERY_SCHOOL, lever.current()), effects, CAVEAT_LINE, SCHOOL_CAVEAT + " " + CAVEAT, null), 360, true);
+                staged(EVERY_SCHOOL, lever.current()), effects, CAVEAT_LINE, SCHOOL_CAVEAT + " " + CAVEAT, null), dialPx(360), true);
     }
 
     /** Every school's price's effects at any value of its thumb (pure: the probe reads them). */
@@ -7093,7 +7221,7 @@ final class PolicyScreen {
         double amountMax = policy.maxGrantAmount(wantBasis);
         double amountStep = wantBasis == TaxPolicy.GrantBasis.FIXED ? Math.max(1e-9, amountMax / 100) : .01;
         Lever amountLever = new Lever("grantAmount", "...at", amountNow, 0, amountMax, amountStep,
-                v -> amountWords(wantBasis, v, ui.game.getExpectations().getExpectedLevel()), v -> policy.setGrant(wantBasis, v));
+                v -> docking && wantBasis == TaxPolicy.GrantBasis.FIXED ? unitPrice(v * ui.game.getExpectations().getExpectedLevel()) : amountWords(wantBasis, v, ui.game.getExpectations().getExpectedLevel()), v -> policy.setGrant(wantBasis, v));
         Ladder ladder = ladderOf(amountLever);
         double each = ui.game.grantPerStudentUnder(basis, amount);
         DoubleFunction<List<Effect>> effects = grantEffects(policy);
@@ -7104,7 +7232,7 @@ final class PolicyScreen {
         return dialCard(new DialCard(Icons.EDUCATION, Palette.MONEY, "WHAT A STUDENT IS GRANTED", grantInfo(policy),
                 null, grantWords(basis, amount, ui.game.getExpectations().getExpectedLevel()), List.of(pick), ladder,
                 staged("grantAmount", amountNow), effects,
-                firstWords(caveat), caveat + " " + CAVEAT, null), 380, true);
+                firstWords(caveat), caveat + " " + CAVEAT, null), dialPx(380), true);
     }
 
     /** The grant's amount's effects at any value of its thumb (pure: the probe reads them). */
@@ -7148,7 +7276,7 @@ final class PolicyScreen {
         DoubleFunction<List<Effect>> effects = loanEffects(policy);
         return dialCard(new DialCard(Icons.BANKNOTE, Palette.MONEY, "WHAT THE LOAN COSTS THEM AFTERWARDS", LOAN_INFO,
                 pct2(rate) + " a year", "on a graduate's balance while they repay it", lines, ladder,
-                staged("loanRate", rate), effects, firstWords(LOAN_CAVEAT), LOAN_CAVEAT + " " + CAVEAT, null), 380, true);
+                staged("loanRate", rate), effects, firstWords(LOAN_CAVEAT), LOAN_CAVEAT + " " + CAVEAT, null), dialPx(380), true);
     }
 
     /** The loan rate's effects at any value of its thumb (pure: the probe reads them). */

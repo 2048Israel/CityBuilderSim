@@ -102,6 +102,13 @@ import java.util.Set;
  *      field no school hosts (ResearchView.Funding.roomPosts() the test) and open for one a school hosts; the timeline's lanes are exactly the
  *      fields with finds - CAUSED: a find in a field that had none.
  *
+ *   9. DOCKED BESIDE THE PANEL (UX23, slice 18; mockups 3 and 6). Who pays, and each of Promises' six pages, opened in the panel, dock beside it: the
+ *      dock showing under its own page key with its head ("Taxes › Who pays", "Promises › Pensions") and a ×, the path line still naming the page (Back closes it), Taxes' page
+ *      or the list by whom (the promise's row marked open, and no other) standing under it in the panel, and the dock's page the same cards the wide page
+ *      draws - Who pays' switch, figures and list; a promise's page starting from the outcome (the row's figure and words, by the same getter) and then
+ *      its own cards. The × puts it away (the area alone, nothing docked). Laid wide (Wide pressed) the sub-page is the page as it was, nothing docked,
+ *      under the path Policy > area > page. Every docked page is swept at both windows (MoneyBench's measure sweeps the dock while it shows).
+ *
  * {@code -Dpolicy.only=1,3} runs the named sections alone.
  */
 public class PolicyPagesCheck {
@@ -236,6 +243,10 @@ public class PolicyPagesCheck {
         if (runs(8)) {
             young();
             research();
+        }
+        if (runs(9)) {
+            young();
+            docked();
         }
         if (b != null) {
             b.frame.shut();
@@ -1558,7 +1569,8 @@ public class PolicyPagesCheck {
         EconomyManager em = g.getEconomyManager();
         double rate = policy().getEiBenefitRate();
         b.open("Promises", "Out of work");
-        List<String> words = b.words();
+        // It held: the page's words. It holds: the page's words are the dock's (the list by whom under it has a "last month's books" of its own, on each row).
+        List<String> words = b.dockedWords();
         out.printf("    EI: now %s claimants at %s = %s a month; last month's books: %s paid%n", Money.people(u.onEi()), Money.moneyFull(u.benefitPerClaimantAt(rate)),
                 Money.money(u.benefitsAt(rate)), Money.money(em.getEiBenefits()));
         check("fixture: the young town has claimants (" + Money.people(u.onEi()) + "), so the dial has a \"now\" to say",
@@ -1703,6 +1715,106 @@ public class PolicyPagesCheck {
         });
         b.open("Promises", "Promises");
         b.pressChip("By whom");
+    }
+
+    /* ===== 9. Who pays and a promise's page, docked beside the panel (UX23, slice 18) ===== */
+
+    static void docked() throws Exception {
+        int was = asserted;
+        section(9, "Who pays and a promise's page dock beside the panel");
+        dockedPages(YOUNG);
+        grow();
+        dockedPages(MILLIONS);
+        out.printf("  section 9: %d assertions%n", asserted - was);
+    }
+
+    static void dockedPages(String city) throws Exception {
+        whoPaysDocked(city);
+        for (String[] sub : SUB_PAGES) promiseDocked(city, sub);
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+        b.open("Taxes", null);
+    }
+
+    /** Who pays in the panel docks beside it; the × and Wide. */
+    static void whoPaysDocked(String city) throws Exception {
+        for (double[] w : WINDOWS) {
+            b.frame.size(w[0], w[1]);
+            b.open("Taxes", "Sales");
+            List<String> f = b.faults();
+            check(city + " at " + (int) w[0] + ", Who pays docked beside the panel: nothing of the page or the dock past its side, cut short or over other words",
+                    PolicyBench.WHO_DOCK.equals(b.docked()) && "panel".equals(b.frame.mode()) && f.isEmpty(), b.docked() + " " + f.size() + ": " + f.subList(0, Math.min(SHOWN, f.size())));
+        }
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+        b.open("Taxes", "Sales");
+        List<String> crumbs = b.frame.crumbs();
+        check(city + ": Who pays opened in the panel docks beside it under its head \"Taxes › Who pays\", the path line Policy > Taxes > Who pays",
+                PolicyBench.WHO_DOCK.equals(b.docked()) && "Taxes › Who pays".equals(b.dockHead()) && "Taxes/Who pays".equals(b.at()) && crumbs.equals(List.of("Policy", "Taxes", "Who pays")),
+                b.docked() + " " + b.dockHead() + " " + b.at() + " " + crumbs);
+        List<String> page = b.sheetWords(), dock = b.dockedWords();
+        check(city + ": ...Taxes' own page stands under it in the panel (THE TAKE, THE BUDGET, OFF A PAYSLIP), and the dock holds Who pays' switch, its figures and its list (PAID, REFUNDED, NET, the line a row opens its own rate)",
+                page.containsAll(List.of("THE TAKE", "THE BUDGET", "OFF A PAYSLIP")) && dock.containsAll(List.of("Profit", "Sales", "Wage", "Property", "PAID", "REFUNDED", "NET"))
+                        && dock.stream().anyMatch(w -> w.startsWith("A row opens its own rate")) && page.stream().noneMatch(w -> w.startsWith("A row opens its own rate")), page.size() + " on the page, " + dock.size() + " docked");
+        boolean wage = b.pressChip("Wage");
+        check(city + ": ...its switch changes the tax in the dock and the dock stays", wage && "Wage".equals(b.whoTax()) && PolicyBench.WHO_DOCK.equals(b.docked()) && "Taxes/Who pays".equals(b.at()), wage + " " + b.whoTax() + " " + b.docked());
+        boolean closed = b.closeDock();
+        check(city + ": ...the × puts it away: Taxes alone, nothing docked and no docked word left", closed && "Taxes/Taxes".equals(b.at()) && b.docked() == null && b.dockedWords().isEmpty() && b.frame.crumbs().equals(List.of("Policy", "Taxes")),
+                closed + " " + b.at() + " " + b.docked());
+        b.open("Taxes", "Sales");
+        b.frame.pathButton("Wide");
+        words(city + ": laid wide (Wide pressed) Who pays is the sub-page as it was: nothing docked, its figures and list on the page, the path Policy > Taxes > Who pays", "wide", "Taxes/Who pays", List.of("Policy", "Taxes", "Who pays"),
+                List.of("PAID", "REFUNDED", "NET"));
+        b.frame.pathButton("Back to the panel");
+        check(city + ": ...and folded back to the panel it docks again", "panel".equals(b.frame.mode()) && PolicyBench.WHO_DOCK.equals(b.docked()) && "Taxes › Who pays".equals(b.dockHead()), b.frame.mode() + " " + b.docked());
+        b.open("Taxes", null);
+        check(city + ": ...and another page of Policy docks nothing and leaves none docked", b.docked() == null && b.dockedWords().isEmpty(), String.valueOf(b.docked()));
+    }
+
+    /** A page laid wide: no dock, the path as given, and the words on the page. */
+    static void words(String label, String mode, String at, List<String> path, List<String> wanted) throws Exception {
+        List<String> page = b.words(), crumbs = b.frame.crumbs();
+        check(label, mode.equals(b.frame.mode()) && b.docked() == null && b.dockedWords().isEmpty() && at.equals(b.at()) && crumbs.equals(path) && page.containsAll(wanted),
+                b.frame.mode() + " " + b.docked() + " " + b.at() + " " + crumbs);
+    }
+
+    /** One promise's page in the panel: docked beside the list by whom with its row open, from the outcome; the ×; Wide. */
+    static void promiseDocked(String city, String[] sub) throws Exception {
+        String page = sub[0], head = "Promises › " + page;
+        PolicyBench.WhomView row = b.whom().stream().filter(w -> page.equals(w.page())).findFirst().orElse(null);
+        for (double[] w : WINDOWS) {
+            b.frame.size(w[0], w[1]);
+            b.open("Promises", "Promises");
+            b.pressChip("By whom");
+            b.open("Promises", page);
+            List<String> f = b.faults();
+            check(city + " at " + (int) w[0] + ", " + head + " docked beside the list: nothing of the list or the dock past its side, cut short or over other words",
+                    (PolicyBench.PROMISE_DOCK + page).equals(b.docked()) && "panel".equals(b.frame.mode()) && f.isEmpty(), b.docked() + " " + f.size() + ": " + f.subList(0, Math.min(SHOWN, f.size())));
+        }
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+        b.open("Promises", "Promises");
+        b.pressChip("By whom");
+        b.open("Promises", page);
+        List<String> crumbs = b.frame.crumbs(), list = b.sheetWords(), dock = b.dockedWords();
+        check(city + ", " + head + ": opened in the panel it docks beside the list under its head \"" + head + "\", the path line Policy > Promises > " + page,
+                row != null && (PolicyBench.PROMISE_DOCK + page).equals(b.docked()) && head.equals(b.dockHead()) && ("Promises/" + page).equals(b.at()) && crumbs.equals(List.of("Policy", "Promises", page)),
+                b.docked() + " " + b.dockHead() + " " + b.at() + " " + crumbs);
+        if (row == null) return;
+        check(city + ", " + head + ": ...the list by whom stands under it in the panel with this row marked open and no other (" + row.key() + ")",
+                list.contains("WHO THE CITY LOOKS AFTER") && b.whomDrawn().size() == 6 && b.whomOpen().equals(List.of(row.key())), b.whomOpen() + " of " + b.whomDrawn());
+        boolean line = !row.line().isEmpty();
+        check(city + ", " + head + ": ...the dock starts from the outcome: how they are doing, the row's own figure \"" + row.figure() + "\" and words (PolicyBench.whom(), by the same getter)" + (line ? " and line" : ""),
+                dock.size() > 5 && dock.get(0).equals(head) && "×".equals(dock.get(1)) && "HOW THEY ARE DOING".equals(dock.get(2)) && dock.get(3).equals(row.figure()) && dock.get(4).equals(row.says())
+                        && (!line || dock.get(5).equals(row.line())), dock.subList(0, Math.min(7, dock.size())).toString());
+        check(city + ", " + head + ": ...then the page's own cards (" + sub[1] + ", " + sub[2] + ") in their order, the dock's and not the panel's",
+                dock.indexOf(sub[1]) > 4 && dock.indexOf(sub[2]) > dock.indexOf(sub[1]) && !list.contains(sub[1]) && !list.contains(sub[2]), dock.indexOf(sub[1]) + " " + dock.indexOf(sub[2]));
+        boolean closed = b.closeDock();
+        check(city + ", " + head + ": the × puts it away: the list alone (Promises), nothing docked and no row open",
+                closed && "Promises/Promises".equals(b.at()) && b.docked() == null && b.dockedWords().isEmpty() && b.whomOpen().isEmpty(), closed + " " + b.at() + " " + b.docked());
+        b.open("Promises", page);
+        b.frame.pathButton("Wide");
+        words(city + ", " + head + ": laid wide (Wide pressed) the page is today's sub-page: nothing docked, its cards on the page, the path Policy > Promises > " + page,
+                "wide", "Promises/" + page, List.of("Policy", "Promises", page), List.of(sub[1], sub[2]));
+        b.frame.pathButton("Back to the panel");
+        check(city + ", " + head + ": ...and folded back to the panel it docks again", "panel".equals(b.frame.mode()) && (PolicyBench.PROMISE_DOCK + page).equals(b.docked()), b.frame.mode() + " " + b.docked());
     }
 
     /* ===== 8. Research ===== */

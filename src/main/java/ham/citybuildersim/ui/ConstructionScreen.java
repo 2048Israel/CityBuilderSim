@@ -64,6 +64,12 @@ final class ConstructionScreen {
     /** The page's two levels (UX23): the list of sites, which is the page, and Pull down; the old tab names are homeOf()'s. */
     static final String LIST = "Sites", PULL_DOWN = "Pull down";
 
+    /** What the path line's button reads while Pull down is docked beside the panel (UX23, slice 18): it puts it away. */
+    static final String AWAY = "× Pull down";
+
+    /** The dock's page keys (PageDock.show; the Kept scopes of its cards are keyed by it): Pull down's picker, and its staging card, each its own, since two states never share a scope (KeptCheck 42). */
+    static final String PULL_DOCK = "construction-pull-down", STAGED_DOCK = "construction-pull-down-staged";
+
     /** Where a name of the page's old tabs lands (UX23): Demolish on Pull down, and Timeline, Sites and any other on the list. */
     static String homeOf(String tab) {
         return "Demolish".equals(tab) || PULL_DOWN.equals(tab) ? PULL_DOWN : LIST;
@@ -159,10 +165,15 @@ final class ConstructionScreen {
                 page.maxWidthProperty().bind(ui.menuScroller.widthProperty().subtract(24));
                 page.prefWidthProperty().bind(ui.menuScroller.widthProperty().subtract(24));
             }
-            page.getChildren().addAll(Kept.scope(tab, () -> {
-                if (PULL_DOWN.equals(tab)) return List.<Node>of(Kept.scope("pull down", this::pullDown));
+            // In the panel (slice 18) the list stays and Pull down docks beside it; wide, Pull down is the page. The panel's list is the list's scope
+            // whichever level is on, so what is drawn under the dock is the same nodes with or without it.
+            boolean beside = docked();
+            page.getChildren().addAll(Kept.scope(beside ? LIST : tab, () -> {
+                if (PULL_DOWN.equals(tab) && !beside) return List.<Node>of(Kept.scope("pull down", this::pullDown));
                 return List.<Node>of(Kept.scope("builders", this::builders), Kept.scope("queue", this::queue), Kept.scope("sites", this::sites));
             }));
+            if (beside) dockPullDown();
+            else if (ui.frame != null) ui.frame.dock.hide();
             ui.setPage(page);
         });
     }
@@ -1069,14 +1080,43 @@ final class ConstructionScreen {
     /** The picker's list of rows as the last draw made it, which the find box refills in place as it is typed in. */
     private VBox pickerList;
 
-    private VBox pullDown() {
+    /** Whether Pull down is docked beside the panel (UX23, slice 18): its level is on and the panel is the form drawn; wide it is the page. */
+    boolean docked() { return PULL_DOWN.equals(homeOf(tab)) && ui.frame != null && ui.narrowNow(); }
+
+    /** Whether a card of the dock is being drawn: what the page lays for the page's width is laid for the dock's. */
+    private boolean docking;
+
+    /**
+     * Pull down docked: its head with the way it was reached ("Construction › Pull down") and a ×, and under it what the page is - the picker
+     * (the line, the find box, the kinds) or, once a kind is picked, its staging card in the list's place; Discard brings the list back. Each
+     * state is its own page of the dock, so the staging card and the picker never share a scope.
+     */
+    private void dockPullDown() {
+        settlePick();
+        List<java.util.function.Supplier<Node>> cards = List.of(
+                () -> PanelPieces.dockHead("Construction › " + PULL_DOWN, "Put it away: the list of sites alone", () -> showTab(LIST)),
+                () -> {
+                    docking = true;
+                    try {
+                        return pullDown();
+                    } finally {
+                        docking = false;
+                    }
+                });
+        ui.frame.dock.show(pick == null ? PULL_DOCK : STAGED_DOCK, cards);
+    }
+
+    /** A pick that has gone (the building came down, the shell was restarted) is let go. */
+    private void settlePick() {
         Game g = ui.game;
         BuildingManager bm = g.getBuildingManager();
-
-        // A pick that has gone (the building came down, the shell was restarted) is let go.
         BuildingsTemplate t = pick == null ? null : bm.getTemplateByName(pick);
         ConstructionControl.Shell shell = pickShell && t != null ? bm.getControl().shellOf(t.getId()) : null;
         if (t == null || (pickShell && shell == null) || (!pickShell && g.demolishable(t) <= 0)) pick = null;
+    }
+
+    private VBox pullDown() {
+        settlePick();
         // Picked, the staging card is the page: with its money, Demolish and Discard, which puts the list back. A scope of its
         // own, so the page's column is never the picker's list kept from the last draw, with the list's card style on it
         // (KeptCheck 42).
@@ -1104,6 +1144,8 @@ final class ConstructionScreen {
         VBox page = Kept.column(Palette.GAP,
                 Kept.scope("pick line", () -> PanelPieces.sentence("Pick it on the map, or find it here", Palette.TEXT_LABEL)),
                 Kept.scope("rules", this::rulesLine), find, list);
+        // Docked, the picker is a card of the dock's own look over the map, as the dock's head is; wide it is the page's own column.
+        if (docking) page.setStyle("-fx-padding: 12; -fx-background-radius: 12; -fx-border-radius: 12;" + Palette.block(Palette.PANEL, Palette.EDGE));
         return page;
     }
 
@@ -1352,7 +1394,7 @@ final class ConstructionScreen {
                 + "replacement would take at today's queue, nothing for a loss. No owner here lives in what it "
                 + "owns, so the 5% residential allowance of s. 18 does not apply. The owner keeps its loans, "
                 + "bonds and mortgages - they are the business's, not the building's - and the cash.",
-                true, Palette.SIZE_CAPTION, Palette.TEXT_MUTED, 520);
+                true, Palette.SIZE_CAPTION, Palette.TEXT_MUTED, docking ? PageDock.WIDTH - 40 : 520);
     }
 
     private static String placesWord(BuildingsTemplate t) {

@@ -441,6 +441,33 @@ final class PanelPieces {
     }
 
     /**
+     * A docked page's head (UX23, slice 18; mockups 3, 6 and 10): the way it was reached ("Taxes › Who pays") and a × that puts it away,
+     * on a card of the dock's own look. Built inside the caller's Kept scope; `away` runs on the ×.
+     */
+    static HBox dockHead(String path, String tip, Runnable away) {
+        Label words = Kept.label(path);
+        words.setMinWidth(Region.USE_PREF_SIZE);
+        words.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD));
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        Label cross = Kept.label("×");
+        cross.setStyle(Palette.words(Palette.SIZE_SECTION, Palette.TEXT_MUTED) + " -fx-cursor: hand; -fx-padding: 0 2 0 8;");
+        cross.setMinWidth(Region.USE_PREF_SIZE);
+        Kept.give(cross.onMouseClickedProperty(), e -> {
+            e.consume();
+            away.run();
+        });
+        Kept.tip(cross, tip, 400);
+        HBox head = Kept.row(8, words, gap, cross);
+        head.setAlignment(Pos.CENTER_LEFT);
+        head.setMinHeight(38);
+        head.setMaxWidth(Double.MAX_VALUE);
+        head.setStyle("-fx-padding: 0 14 0 14; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: "
+                + Palette.EDGE + "; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.55), 18, 0, 0, 4);");
+        return head;
+    }
+
+    /**
      * dockCard() with a title that wraps (UX22, slice 13), for a card named by what it is about: a bond is named by its issuer's name and
      * number, which is wider than the dock's head in the longer sectors. The title keeps the capitals' look and gives up its room
      * to the icon and what is at the right, and the head grows a line instead of the card growing past its dock.

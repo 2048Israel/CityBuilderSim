@@ -733,7 +733,11 @@ final class Frame {
         });
         kids.add(gap);
         // (UX23) Construction's head: Pull down, the list of what may come down, beside Wide; on its own page it is the crumb.
-        if (ConstructionScreen.SCREEN.equals(screen) && !ConstructionScreen.PULL_DOWN.equals(ConstructionScreen.homeOf(ui.constructionScreen.tab))) {
+        if (ConstructionScreen.SCREEN.equals(screen) && ui.constructionScreen.docked()) {
+            // ...docked beside the panel (slice 18) it reads "× Pull down", and puts it away: the list stands alone.
+            kids.add(Kept.scope("pulldown-away", () -> button(Icons.HAMMER, ConstructionScreen.AWAY, "Put Pull down away: the list of sites alone",
+                    () -> ui.constructionScreen.showTab(ConstructionScreen.LIST))));
+        } else if (ConstructionScreen.SCREEN.equals(screen) && !ConstructionScreen.PULL_DOWN.equals(ConstructionScreen.homeOf(ui.constructionScreen.tab))) {
             kids.add(Kept.scope("pulldown", () -> button(Icons.HAMMER, ConstructionScreen.PULL_DOWN, "The buildings that may come down, by kind",
                     () -> ui.constructionScreen.showTab(ConstructionScreen.PULL_DOWN))));
         }
