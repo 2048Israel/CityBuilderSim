@@ -539,14 +539,17 @@ final class BankScreen {
     }
 
     /**
-     * The shorter names the flow gives the lines whose names run past the two lines a node's label holds (SankeyPane's label box is 28 px
-     * tall, and a third line is cut short): "Net funding outside settled wholesale" is "Net funding" beside its band. Only the label changes,
-     * never a key, a band or a figure; the full name is the first line of the band's tip.
+     * The shorter names the flow gives the lines whose names run past the one line a node's label holds over its figure (SankeyPane's
+     * label box is 28 px tall, and a second line is cut short): "Net funding outside settled wholesale" is "Net funding" beside its band.
+     * Only the label changes, never a key, a band or a figure; the full name is the first line of the band's tip. A sheet line added
+     * later needs its own: LE1's "Term wholesale borrowing abroad" (BFW1), 138 px at the caption's size, came to a 128 px label and
+     * was cut short on every city that borrowed abroad (MoneyPagesCheck section 2, UX22's second dry run on 0.9.277).
      */
     private static final java.util.Map<String, String> SHEET_SHORT = java.util.Map.of(
             SectorStatements.sheetId(Bank.Sheet.DEPOSIT_FUNDING), "Net funding",
             SectorStatements.sheetId(Bank.Sheet.WINDOW), "Window borrowing",
             SectorStatements.sheetId(Bank.Sheet.WINDOW_INTEREST_DUE), "Window interest due",
+            SectorStatements.sheetId(Bank.Sheet.WHOLESALE_ABROAD), "Wholesale abroad",
             SectorStatements.sheetId(Bank.Sheet.MORTGAGES), "Landlords' mortgages",
             SectorStatements.sheetId(Bank.Sheet.DESK), "The desk's shares",
             SectorStatements.sheetId(Bank.Sheet.BONDS), "Businesses' bonds",

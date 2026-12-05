@@ -69,6 +69,19 @@ Order: the model, the save, then the screens (contract 4).
      (another window holding the focus), green on the box's dry run and here after.
    - Merged 0.9.277 (UXE1, e8a0c7381): DrawnEdgeCheck and MapHooksCheck all OK on the box (target/ux22/bc-277.txt);
      CLAUDE.md's interface count 104 to 105 (this batch's PageDock beside UXE1's EdgeBench; Stale's firm finding).
+8. The second dry run at d58dfdad8 (box run cbs-gate-UX22-ApkglL85, 19:00) red on three NEW, two this batch's to mend:
+   - KeptCheck, 5 lines: the panel's longest Term 50 and Linked 30 refused at month 5709 (the bank's room 0), where
+     the entry's call had read 6.1e18 at the floor a month before, at 5708; the six PAPER sales and their settle came
+     between. Mended: the helper is called again right before the two ("before the panel's longest Term and Linked",
+     2 sales), so every sale the panel makes is preceded by its own reading of the room.
+   - MoneyPagesCheck 2, 8 lines: LE1's new sheet line "Term wholesale borrowing abroad" (BFW1) cut short beside its
+     band in the sheet's Sankey ("Term wholesale borrowing ..."), on every city that borrowed abroad, the panel and
+     wide. The tag's box is SankeyPane's 28 px (labelTall()), one line of name over its figure; the name is 138 px at
+     the caption's size and its tag 128 px (a print of the label's parents, on the laptop). Mended where UX22 already
+     shortens such names: `BankScreen.SHEET_SHORT` gives it "Wholesale abroad", the full name in the band's tip.
+     The red reproduced on the laptop at d58dfdad8 (the same 8 lines), section 2 all OK after (target/ux22/mp2-after.log).
+   - MapHooksCheck: JDK 21's spurious GCLocker OOM; the same tree alone on the box all 213 OK (bc-277.txt). The
+     orchestrator: no known-reds row, the next dry run takes it, mailed if it recurs.
 
 ## Calls (★ a design choice)
 
