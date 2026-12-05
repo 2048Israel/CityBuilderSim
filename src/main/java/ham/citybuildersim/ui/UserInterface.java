@@ -192,8 +192,6 @@ public class UserInterface extends Application {
     private StackPane stagePane;
     /** The frame (UX2): the map as the stage's ground, the page over it in the panel or the wide sheet, the path line, the zoom (Frame). */
     Frame frame;
-    /** The inbox's list, dropped down at the stage's top right while it is open (its envelope is the header's since 0.7.21). */
-    VBox inboxCorner;
     /** The toasts, stacked at the stage's bottom right (0.7.20); see TOASTS. */
     VBox toastStack;
     /** What gives the toasts' corner up on the page while one shows (TS1); see ToastRoom. */
@@ -419,10 +417,9 @@ public class UserInterface extends Application {
     Kept.Pool headerPool = new Kept.Pool();
     Kept.Pool inboxPool = new Kept.Pool();
     Kept.Pool railPool = new Kept.Pool();
-    /** The city panel's nodes (SummaryScreen.refreshCityPanel(); KeptBench's since UX3), the construction panel's, and the inbox's list's. */
+    /** The city panel's nodes (SummaryScreen.refreshCityPanel(); KeptBench's since UX3) and the construction panel's. */
     Kept.Pool cityPool = new Kept.Pool();
     Kept.Pool sitesPool = new Kept.Pool();
-    Kept.Pool listPool = new Kept.Pool();
     /** The construction tab's parts (constructionTab), kept since UP7: placeFrame() draws them at every redraw. */
     Kept.Pool tabPool = new Kept.Pool();
 
@@ -433,7 +430,6 @@ public class UserInterface extends Application {
         railPool.forget();
         cityPool.forget();
         sitesPool.forget();
-        listPool.forget();
         tabPool.forget();
     }
 
@@ -780,7 +776,7 @@ public class UserInterface extends Application {
         /*
          * THE PANEL, over the stage (0.7.24): the construction panel at the
          * right, opened by its tab. It takes the stage's height and no more
-         * width than its own; under the inbox's list and the toasts. (The City
+         * width than its own; under the toasts. (The City
          * overview's drawer stood at the left until UX3.)
          */
         StackPane.setAlignment(constructionPanel, Pos.TOP_RIGHT);
@@ -788,16 +784,6 @@ public class UserInterface extends Application {
         showIf(constructionPanel, false);
         this.stagePane.getChildren().add(constructionPanel);
         this.constructionTab = constructionTabBox();
-
-        /*
-         * The inbox's list FLOATS too, and it earns it: it is shut almost
-         * always, it is opened deliberately (the envelope in the header), and
-         * while it is open covering the top corner of the screen is the point.
-         */
-        this.inboxCorner = inboxCornerBox();
-        StackPane.setAlignment(inboxCorner, Pos.TOP_RIGHT);
-        StackPane.setMargin(inboxCorner, new javafx.geometry.Insets(6, 14, 0, 0));
-        this.stagePane.getChildren().add(inboxCorner);
 
         // The toasts, at the stage's bottom right, clear of the strips and the
         // inbox (0.7.20) - the corner the clock sat over until 0.7.21. Not
@@ -1019,19 +1005,6 @@ public class UserInterface extends Application {
                     return;
                 }
                 if (!typing && e.getCode() == javafx.scene.input.KeyCode.P) leaveChartFullScreen(false);
-            }
-
-            /*
-             * ESC PUTS AWAY THE INBOX'S LIST (0.7.24; the drawer too until
-             * UX3), before it is the frame's or the menu: it is over the page,
-             * and Esc is how anything over the page goes away. The list stayed
-             * down through the main menu until this, a fix.
-             */
-            if (e.getCode() == javafx.scene.input.KeyCode.ESCAPE && inboxOpen && !isGameMenu(currentScreen)) {
-                inboxOpen = false;
-                refreshInbox();
-                e.consume();
-                return;
             }
 
             /*
@@ -1313,14 +1286,6 @@ public class UserInterface extends Application {
         if (!sameScreen) innerScrollAt.clear();
         // An (i)'s popover belongs to the page it was opened on (0.7.21).
         if (!sameScreen) Pieces.closePopover();
-        /*
-         * ...AND SO DOES THE INBOX'S LIST (0.7.24, a fix). It stayed down
-         * across screens and through the main menu - seen in the 0.7.23
-         * walkthrough - because nothing but the envelope ever put it away. A
-         * real screen change puts it away now, as the main menu (a screen
-         * change too) and Esc do.
-         */
-        if (!sameScreen) inboxOpen = false;
         currentScreen = screen;
         if (!sameScreen) landScreen.officeLeft();
 
@@ -2086,13 +2051,6 @@ public class UserInterface extends Application {
         box.setStyle(
                 "-fx-padding: 4 10 12 12; -fx-background-color: " + Palette.PANEL + ";");
         VBox.setVgrow(box, Priority.ALWAYS);
-        return box;
-    }
-
-    /** The box the inbox's list is dropped into, empty: start() puts it at the stage's top right. */
-    static VBox inboxCornerBox() {
-        VBox box = new VBox(0);
-        box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         return box;
     }
 
@@ -4483,7 +4441,7 @@ public class UserInterface extends Application {
        The four banners moved further than that. They are Notices now - raised
        by the city once a month whether or not anybody is looking, kept after
        they are read, and kept greyed for two years after they are fixed. See
-       Inbox, and inboxCorner() below for what draws them.
+       Inbox, and the Letters tab of Alerts for what draws them.
 
        So there is no screen left to return to, and nothing calls this. A new
        or loaded city opens on Buildings, because it is the one screen where a
@@ -6063,31 +6021,19 @@ public class UserInterface extends Application {
           dismissed, so "what was that warning three months ago" had no answer.
        ===================================================================== */
 
-    /** See refreshInbox: sized to the notice bodies, not to the corner. */
+    /** See noticeRow: sized to the notice bodies, which are hand-wrapped at about 62 characters. */
     static final double INBOX_WIDTH = 530;
 
-    /** Whether the list is dropped down. Not saved: it is about this window. */
-    boolean inboxOpen = false;
-
-    /** Which notice's body is unfolded, by key. Empty for none. */
+    /** Which letter's body is unfolded on Alerts' Letters tab, by key. Empty for none. */
     String inboxExpanded = "";
 
     /**
-     * The envelope, the toasts and the list under the envelope when it is open. The list is drawn kept
-     * (UP2, listPool): each notice a scope keyed by its key, the unfolded one's body in a scope of its
-     * own. Closed, it draws nothing, and its nodes are let go.
+     * The envelope and the toasts. The list that dropped down under the envelope went with UX23: the letters are Alerts' Letters tab,
+     * drawn there by noticeRow().
      */
     void refreshInbox() {
 
         refreshInboxButton();
-        refreshInboxList();
-    }
-
-    /** ...the part of it under the envelope: the toasts and the list. */
-    void refreshInboxList() {
-        if (inboxCorner == null) return;
-        showIf(inboxCorner, !isGameMenu(currentScreen) && inboxOpen);
-        inboxCorner.setAlignment(Pos.TOP_RIGHT);
 
         /* ----------------- what an urgent notice gets -----------------
          *
@@ -6096,87 +6042,6 @@ public class UserInterface extends Application {
          * TOASTS.
          */
         refreshToasts();
-
-        if (listPool.holds()) dropFocusIn(inboxCorner);
-        Kept.draw(listPool, this::drawInboxList);
-    }
-
-    private void drawInboxList() {
-        if (!inboxOpen) {
-            inboxCorner.getChildren().clear();
-            return;
-        }
-
-        /* --------------------------- the list --------------------------- */
-        VBox list = Kept.column(3);
-        list.setStyle("-fx-background-color: " + Palette.FIELD + "; -fx-background-radius: 4;"
-                + " -fx-border-color: " + Palette.EDGE + "; -fx-border-radius: 4;"
-                + " -fx-padding: 8 8 8 8;");
-        /*
-         * WIDE ENOUGH FOR THE MESSAGE, which is the only constraint that
-         * matters here. The notice bodies are hand-wrapped at about 62
-         * characters - they were written for a banner - so the box has to be
-         * whatever 62 characters of the body face come to, plus the padding and
-         * the coloured rule down the left. At 360 the lines came out as
-         * "infants die at 1.2x the..." which is a warning with its argument cut
-         * off.
-         *
-         * Jerus, 2026-09-09: "the inbox, i think the letters should be a tad
-         * bigger." So the face went from 10px to 11.5px Courier - about 6.9px a
-         * character against 6 - and 62 characters went from ~375px to ~430px.
-         * The width is that plus the chrome, which is why it moved with the
-         * type rather than staying where it was: leaving it at 470 would have
-         * traded a readable warning for a clipped one.
-         */
-        list.setPrefWidth(INBOX_WIDTH);
-        list.setMaxWidth(INBOX_WIDTH);
-
-        Label heading = Kept.label("INBOX");
-        heading.setStyle("-fx-font-size: 11px; -fx-font-weight: bold;"
-                + " -fx-text-fill: " + Palette.TEXT_MUTED + "; -fx-padding: 0 0 4 2;");
-        list.getChildren().add(heading);
-
-        List<Notice> letters = game.getInbox().lettersNewestFirst();
-        List<Inbox.AlertStory> stories = game.getInbox().storiesNewestFirst();
-        if (letters.isEmpty()) {
-            list.getChildren().add(Kept.scope("none", () -> {
-                Label none = Kept.label(stories.isEmpty() ? "Nothing has gone wrong yet." : "No letters.");
-                none.setStyle("-fx-font-size: 12px; -fx-text-fill: " + Palette.TEXT_FAINT + "; -fx-padding: 2 0 2 2;");
-                return none;
-            }));
-        }
-
-        for (Notice notice : letters) {
-            list.getChildren().add(Kept.scope("notice:" + notice.getKey(), () -> noticeRow(notice)));
-        }
-
-        /*
-         * ...AND THE ALERTS' HISTORY (UX3). A condition the game warns of is a
-         * mark of the alert row and no line of this list: what the inbox keeps
-         * of it is its story - opened, dismissed, back a step worse, settled -
-         * so "what was that mark three months ago" has the answer a notice had.
-         */
-        if (!stories.isEmpty()) {
-            list.getChildren().add(Kept.scope("stories", () -> {
-                Label head = Kept.label("ALERTS");
-                head.setStyle("-fx-font-size: 11px; -fx-font-weight: bold;"
-                        + " -fx-text-fill: " + Palette.TEXT_MUTED + "; -fx-padding: 8 0 4 2;");
-                return head;
-            }));
-            for (int i = 0; i < Math.min(AlertsScreen.STORIES, stories.size()); i++) {
-                Inbox.AlertStory story = stories.get(i);
-                list.getChildren().add(Kept.scope("story:" + story.kind() + "@" + story.month(0),
-                        () -> AlertsScreen.storyRow(story, () -> openStory(story))));
-            }
-        }
-
-        javafx.scene.control.ScrollPane scroller = Kept.of(javafx.scene.control.ScrollPane.class,
-                javafx.scene.control.ScrollPane::new);
-        if (scroller.getContent() != list) scroller.setContent(list);
-        scroller.setFitToWidth(true);
-        scroller.setMaxHeight(460);
-        scroller.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
-        Kept.set(inboxCorner.getChildren(), List.of(scroller));
     }
 
     /* ------------------------- the envelope -------------------------
@@ -6184,8 +6049,7 @@ public class UserInterface extends Application {
      * AT REST IT IS AN ENVELOPE WITH A COUNT (rule 1 above), at the header's
      * right since 0.7.21: the mockups' button, the unread count as a badge on
      * its corner - red while something urgent is unread, grey otherwise. A
-     * click opens Alerts on its Letters tab (UX23); the list that used to drop down under it is that tab's, drawn by noticeRow() there,
-     * and what is left of the corner's list is KeptBench's third panel, which no click of a player's opens.
+     * click opens Alerts on its Letters tab (UX23); the list that used to drop down under it is that tab's, drawn by noticeRow() there.
      */
     void refreshInboxButton() {
         if (inboxHolder == null || game.getInbox() == null) return;
@@ -6330,13 +6194,6 @@ public class UserInterface extends Application {
         return row;
     }
 
-    /** An alert's story pressed in the list: the alert's own page, the list put away. */
-    private void openStory(Inbox.AlertStory story) {
-        inboxOpen = false;
-        for (Alerts.Kind k : Alerts.Kind.values()) if (k.name().equals(story.kind())) alertsScreen.open(k);
-        refreshInbox();
-    }
-
     String dealLabel(String key) {
         // The ground no port links (ET5): one notice for each landmass, "island:" and its id, so no exact key names it.
         if (LandmassView.noticeId(key) >= 0) {
@@ -6369,7 +6226,6 @@ public class UserInterface extends Application {
      * what resolves the notice next month.
      */
     void deal(Notice notice) {
-        inboxOpen = false;
         // The ground no port links (ET5): the port card, with that landmass chosen for the terminal's next order - or, where the
         // city owns no shore on it and a terminal cannot stand there yet, the Land office, where the sea in front of it is bought.
         int island = LandmassView.noticeId(notice.getKey());
@@ -7172,11 +7028,12 @@ public class UserInterface extends Application {
 
     /**
      * Whether Esc would open the game menu now (TR2: Follow drops it then). The key handler gives Esc to the quit dialog, the full
-     * chart, then the inbox's list; the expanded map's card also takes the first Esc, and this cannot see the card,
-     * so with the map up it says yes: a dropped Esc that only closed a card costs the ghost one key.
+     * chart, then the frame (a mark's card, the wide sheet, the panel, the borrow ticket: Frame.escapeTakes()); the expanded map's
+     * card also takes the first Esc, and this cannot see that card, so with the map up it says yes: a dropped Esc that only closed
+     * a card costs the ghost one key.
      */
     boolean escapeOpensMenu() {
-        return quitDialog == null && chartFull == null && !(inboxOpen && !isGameMenu(currentScreen))
+        return quitDialog == null && chartFull == null
                 && (frame == null || !frame.escapeTakes());      // (UX2) the frame's Esc comes first
     }
 
@@ -7462,7 +7319,7 @@ public class UserInterface extends Application {
             if (!cinematicKeepsChrome) {       // the kept form took nothing off
                 root.setTop(header);
                 root.setLeft(tabRail);
-                stagePane.getChildren().addAll(constructionPanel, inboxCorner, toastStack, frame.alerts.tip);
+                stagePane.getChildren().addAll(constructionPanel, toastStack, frame.alerts.tip);
                 liftChartPane(false);
             }
             Kept.give(scene.cursorProperty(), null);
@@ -7477,7 +7334,7 @@ public class UserInterface extends Application {
             if (!keepChrome) {
                 root.setTop(null);
                 root.setLeft(null);
-                stagePane.getChildren().removeAll(constructionPanel, inboxCorner, toastStack, frame.alerts.tip);
+                stagePane.getChildren().removeAll(constructionPanel, toastStack, frame.alerts.tip);
             }
             Kept.give(scene.cursorProperty(), javafx.scene.Cursor.NONE);
             if (!keepChrome) liftChartPane(true);

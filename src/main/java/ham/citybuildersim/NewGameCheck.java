@@ -1730,13 +1730,13 @@ public class NewGameCheck {
                 "GovernmentScreen.govPage", "InfrastructureScreen.infraPage", "PolicyScreen.policyArea", "PolicyScreen.policyPage", "PolicyScreen.whoTax", "SectorScreen.sectorPage",
                 "ServicesScreen.serviceArea", "ServicesScreen.servicePage", "TradeScreen.tradeArea", "TradeScreen.tradePage", "SummaryScreen.needsView");
         windows("what a view shows, folds or sorts by, as the player set it", "BankScreen.profitYear", "FinancesScreen.borrowMore", "FundScreen.activityMonths", "FundScreen.filter", "FundScreen.group",
-                "FundScreen.query", "FundScreen.resultsFilter", "FundScreen.resultsQuery", "FundScreen.searchRows", "HistoryScreen.gdpLayers", "HistoryScreen.historyFilter",
+                "FundScreen.query", "FundScreen.resultsFilter", "FundScreen.resultsQuery", "FundScreen.searchRows", "HistoryScreen.gdpLayers",
                 "HistoryScreen.historyLog", "HistoryScreen.historySeeded", "InfrastructureScreen.freightDivision", "LandScreen.detailsOpen", "HouseholdDebtPanel.adult",
                 "HouseholdDebtPanel.annual", "HouseholdDebtPanel.stage", "HouseholdDebtPanel.tier", "PeopleScreen.householdPerFamily", "PeopleScreen.yearView",
                 "PolicyScreen.schoolingStage", "PolicyScreen.promisesView", "AlertsScreen.order", "RankingsScreen.aroundYou", "RankingsScreen.atAge", "RankingsScreen.browseAll", "RankingsScreen.drawer",
                 "RankingsScreen.filter", "RankingsScreen.measure", "SectorScreen.freightDivision", "SectorScreen.sectorsExpanded", "SectorScreen.showChange",
                 "SectorScreen.showShare", "SectorScreen.statementView", "TradeScreen.byBusiness", "PartnersPage.good", "PartnersPage.span", "TradeScreen.showRiver");
-        windows("the window itself: its speed, its boxes, its frame and the pointer", "UserInterface.speedIndex", "UserInterface.inboxOpen", "UserInterface.chartFullOwner",
+        windows("the window itself: its speed, its boxes, its frame and the pointer", "UserInterface.speedIndex", "UserInterface.chartFullOwner",
                 "UserInterface.chartFullTop", "UserInterface.cinematic", "UserInterface.cinematicKeepsChrome", "UserInterface.cityOpen", "UserInterface.clockHeld", "UserInterface.correcting",
                 "UserInterface.lastFrame", "UserInterface.lastWheelNanos", "UserInterface.letGo", "UserInterface.pageScrollAt", "UserInterface.pressHeld",
                 "UserInterface.railJump", "UserInterface.rebuiltInPlace", "UserInterface.redrawPending", "UserInterface.settlingScroll", "UserInterface.speedWidth",

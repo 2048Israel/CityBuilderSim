@@ -141,19 +141,6 @@ final class HistoryScreen implements TimeChart.Source {
     boolean gdpLayers = false;
 
     /**
-     * What was typed in the page's own picker's filter box. The page has none since UX23: the chart's own picker keeps its filter
-     * (ChartModel.Setup, kept for the session). The field stays because NewGameCheck 19 names it (HistoryScreen.historyFilter) and
-     * this slice may not edit that file; nothing reads it.
-     */
-    String historyFilter = "";
-
-    /**
-     * Which of the page's own picker's groups the player opened or closed, by name. The page has none since UX23 (the chart's picker
-     * keeps its groups in ChartModel.Setup); KeptBench still writes it, so it stays, read by nothing.
-     */
-    final java.util.Map<String, Boolean> groupOpen = new java.util.HashMap<>();
-
-    /**
      * The folds this page keeps open - the hard times by kind, and every
      * good's price - by name (0.7.37). Screen state like the picker's groups:
      * kept while the game runs, never saved.
@@ -1521,7 +1508,7 @@ final class HistoryScreen implements TimeChart.Source {
     }
 
     /* =====================================================================
-       THE PINS (0.7.5)
+       THE PINS (0.7.5; gone with UX23's page: mockup 8 draws the lines on the big chart alone)
 
        Jerus: "there are two graphs always displayed on the graph rail, the
        real gdp yearly figure, and the other is the population" - and then
@@ -1531,23 +1518,8 @@ final class HistoryScreen implements TimeChart.Source {
        pinned in, and the older of the two pins is the one that goes, so
        there are always two. Which two is a preference (GamePrefs), not a
        fact about this city, so it follows the player from city to city and
-       never reaches a save.
+       never reaches a save. What is left of the pins is `known()`: the lines this page draws.
        ===================================================================== */
-
-    /**
-     * The line on a small chart. A pin naming a line this page does not draw
-     * - a series renamed or dropped since the preference was written - falls
-     * back to that side's default, and the right never repeats the left.
-     */
-    String pinned(boolean left) {
-        String key = left ? ui.prefs.getPinnedLeft() : ui.prefs.getPinnedRight();
-        if (!known(key)) key = left ? GamePrefs.DEFAULT_PINNED_LEFT : GamePrefs.DEFAULT_PINNED_RIGHT;
-        if (!left && key.equals(pinned(true))) {
-            key = key.equals(GamePrefs.DEFAULT_PINNED_RIGHT)
-                    ? GamePrefs.DEFAULT_PINNED_LEFT : GamePrefs.DEFAULT_PINNED_RIGHT;
-        }
-        return key;
-    }
 
     /** Whether this page draws a line by that name. */
     static boolean known(String key) {
@@ -1561,13 +1533,11 @@ final class HistoryScreen implements TimeChart.Source {
      * arrival first), the Infrastructure tab's "The road over the years ›",
      * the Government tab's "Over the years ›" (the revenue and the surplus;
      * real GDP from its output card), Finances' and the Bank's, Policy's
-     * "History" and Trade's - and a pin's name on this page. The big chart's
+     * "History" and Trade's. The big chart's
      * picks become those lines - the first visit's preset spent, every line
      * shown, the last ten years in view; a key History does not know is left
-     * out, and with none it knows the picks stay as they were; and NOT
-     * pinned, because pin() writes the preferences file, and a door should
-     * not change what the player pinned. From another tab the page opens at
-     * its top; from this one, at the chart.
+     * out, and with none it knows the picks stay as they were. From another
+     * tab the page opens at its top; from this one, at the chart.
      */
     void openOn(String... keys) {
         historySeeded = true;
@@ -1585,35 +1555,6 @@ final class HistoryScreen implements TimeChart.Source {
     }
 
     /**
-     * Pins a line. THE OLDER PIN GOES, and the right is always the newer: the
-     * right-hand line moves over to the left, the left-hand one is dropped,
-     * and the new one takes the right. Saved at once, the way fullScreen is.
-     */
-    void pin(String key) {
-        String left = pinned(true), right = pinned(false);
-        if (key.equals(left) || key.equals(right)) return;
-        ui.prefs.setPinnedLeft(right);
-        ui.prefs.setPinnedRight(key);
-        ui.prefs.save(ui.game.getGameFiles());
-    }
-
-    /** What unpinning a side would put back: its default, or the other default if that one is showing beside it. */
-    String unpinned(boolean left) {
-        String back = left ? GamePrefs.DEFAULT_PINNED_LEFT : GamePrefs.DEFAULT_PINNED_RIGHT;
-        if (back.equals(pinned(!left))) {
-            back = left ? GamePrefs.DEFAULT_PINNED_RIGHT : GamePrefs.DEFAULT_PINNED_LEFT;
-        }
-        return back;
-    }
-
-    void unpin(boolean left) {
-        String back = unpinned(left);
-        if (left) ui.prefs.setPinnedLeft(back);
-        else ui.prefs.setPinnedRight(back);
-        ui.prefs.save(ui.game.getGameFiles());
-    }
-
-    /**
      * The big chart's canvas: the page, less the topics' column and the gap beside it (UX23), its padding and edge (TimeChart's 30)
      * and SLACK, in whole pixels (0.7.40); never under MIN_CHART, so a narrow stage is cut at its edge, not squeezed to nothing.
      */
@@ -1624,27 +1565,9 @@ final class HistoryScreen implements TimeChart.Source {
     /** The narrowest the big chart's canvas is laid, beside the topics. */
     static final double MIN_CHART = 240;
 
-    /** The charts the page holds, for KeptBench: the big chart (the two small pinned ones went with UX23's page; the array stays for the bench's walk). */
+    /** The charts the page holds, for KeptBench: the big chart alone (the two small pinned ones went with UX23's page; the array is the bench's way to it). */
     TimeChart[] charts() {
         return new TimeChart[] {bigChart};
-    }
-
-    /**
-     * One pin's head, as words (0.7.37): its line, its figure in the window's last month, and how far it moved over the window. Pure.
-     * The page draws no pin since UX23 (mockup 8 has none: the lines are on the big chart); the preference, this head and pin()/unpin()
-     * stay for KeptBench and GamePrefs, which this slice may not touch.
-     */
-    record PinHead(String key, String label, String figure, String move, String moveTip, double last, boolean recorded) { }
-
-    PinHead pinHead(HistorySave h, boolean left) {
-        String key = pinned(left);
-        Trace t = traceFor(key);
-        Span s = span(historyValues(h, key), shownIndices(h));
-        boolean recorded = !Double.isNaN(s.last());
-        return new PinHead(key, t.label(), recorded ? shown(t.unit(), s.last()) : "not recorded",
-                recorded ? moveWords(t.unit(), s.first(), s.last()) : "",
-                recorded ? "Over the chart's view: " + shown(t.unit(), s.first()) + " → " + shown(t.unit(), s.last()) : null,
-                s.last(), recorded);
     }
 
     /* =====================================================================
@@ -2505,8 +2428,8 @@ final class HistoryScreen implements TimeChart.Source {
     }
 
     /**
-     * One line's card: its swatch, name and axis, "pin" or "pinned" (and
-     * "layers" for real GDP alone); its figure and its move; its range bar;
+     * One line's card: its swatch, name and axis (and "layers" for real
+     * GDP alone); its figure and its move; its range bar;
      * the caption. A line switched off in the chart's legend is still read
      * here, at half strength. A month landing counts the figure on from the
      * last one and slides the dot (§5 of the spec).
@@ -2542,7 +2465,6 @@ final class HistoryScreen implements TimeChart.Source {
         if (LAYERED.equals(key) && historyPicked.size() == 1) {
             top.getChildren().add(Kept.scope("layers", () -> layersChip("reading")));
         }
-        // (UX23: the page has no small pinned chart to put a line on, so no "pin" here.)
 
         Label latest = Kept.label(r.latest());
         latest.setStyle(Palette.figure(Palette.SIZE_TITLE, r.never() ? Palette.TEXT_SPENT : Palette.TEXT_HEAD));

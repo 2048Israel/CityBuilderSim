@@ -103,7 +103,7 @@ public final class PagePictures {
         // (UX23) the inbox is the Alerts page's Letters tab and its History: pictured where they are.
         out.add(new Page("city-inbox", () -> { ui.frame.showGround(); ui.alertsScreen.openLetters(); }));
         out.add(new Page("city-alerts-history", () -> { ui.frame.showGround(); ui.alertsScreen.openTab(AlertsScreen.HISTORY); }));
-        out.add(new Page("map", () -> { ui.inboxOpen = false; ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); }));
+        out.add(new Page("map", () -> { ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); }));
 
         // -Dpictures.pick=NAME (UX18): the category of that kind opened with its tile picked, its card at the foot (BuildScreen.openOnBuilding()); unset, no tile is picked.
         String pick = System.getProperty("pictures.pick", "");
@@ -222,10 +222,9 @@ public final class PagePictures {
         out.add(new Page("console-gauges", () -> console(ui, null, GamePrefs.ConsoleWing.GAUGES, GamePrefs.ConsoleWing.LENSES)));
         out.add(new Page("console-swapped", () -> console(ui, null, GamePrefs.ConsoleWing.DEBT, GamePrefs.ConsoleWing.QUICK_BUILD)));
         // The opening policies (FO2), a founding's popup: last, so that no other page's number moves with them.
-        for (String p : OpeningPolicies.PAGES) {
-            out.add(new Page("opening-" + slug(p), () -> { ui.replayCinematic(false); ui.openingPolicies.show(); ui.openingPolicies.open(p); }));
-        }
+        out.add(new Page("opening-the-page", () -> { ui.replayCinematic(false); ui.openingPolicies.show(); }));
         out.add(new Page("opening-staged", () -> {
+            ui.replayCinematic(false);
             ui.openingPolicies.show();
             ui.policyScreen.stage("contrib", SocialSecurity.DEFAULT_CONTRIBUTION_RATE);
             ui.policyScreen.stage("pension", SocialSecurity.DEFAULT_PENSION_REPLACEMENT);

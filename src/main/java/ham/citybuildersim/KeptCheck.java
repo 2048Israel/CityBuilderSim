@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.ui.AlertsBench;
 import ham.citybuildersim.ui.FollowBench;
 import ham.citybuildersim.ui.KeptBench;
 import ham.citybuildersim.ui.Money;
@@ -494,11 +495,10 @@ public class KeptCheck {
     }
 
     /**
-     * Sections 11 to 13: the city panel, the construction panel and the inbox's list kept (UP2, slice
-     * 2b), each on a scene of its own, beside the header and the rail of 6 to 10.
+     * Sections 11 to 13: the city panel and the construction panel kept (UP2, slice 2b), each on a scene of its own, beside the
+     * header and the rail of 6 to 10. The inbox's list, a third panel, went with UX23: no click drops it down (the Letters are a tab of Alerts).
      */
     static void panels(Game g, KeptBench bench) throws Exception {
-        Notice[] notice = new Notice[2];
         // Buildings to put on site, by the model's own call: three templates that take construction points.
         List<BuildingsTemplate> picks = new ArrayList<>();
         BuildingManager buildings = g.getBuildingManager();
@@ -509,16 +509,13 @@ public class KeptCheck {
         // The model's own calls cause what the played city may not have: a building opened and one demolished in the stretch.
         System.out.println("\n--- 11: the panels are kept ---");
         int sitesNow = g.getBuildingManager().getUnderConstruction();
-        Notice panelsNotice = new Notice("keptcheck-p", "Kept check panels", List.of("a line", "another line"), g.getMonth());
         fx(() -> {
             g.getBuildLog().record("Kept Works", 2, g.getMonth());
             g.getDemolitionLog().record("Kept Mill", 3, "Industry", g.getMonth(), 12_000);
             buildings.addStack(picks.get(0), 20_000, false);
             buildings.addStack(picks.get(1), 20_000, false);
-            g.getInbox().all().add(panelsNotice);
             bench.cityMode(true, false);
             bench.sectionsAll(true);
-            bench.inboxList(true, "keptcheck-p");
             return null;
         });
         int[] first = fx(() -> {
@@ -526,11 +523,11 @@ public class KeptCheck {
             bench.panelPasses();
             return bench.panelCounts();
         });
-        int firstMade = first[0] + first[2] + first[4];
-        System.out.printf("  the first draw made %d nodes through Kept (the city panel's %d, the construction panel's %d, the inbox list's %d);"
-                + " %d building(s) under construction%n", firstMade, first[0], first[2], first[4], sitesNow);
+        int firstMade = first[0] + first[2];
+        System.out.printf("  the first draw made %d nodes through Kept (the city panel's %d, the construction panel's %d);"
+                + " %d building(s) under construction%n", firstMade, first[0], first[2], sitesNow);
         int sameTops = 0, quiet = 0, madeMost = 0, withSites = 0;
-        Redraws panelMonths = new Redraws(first[0] + first[1] + first[2] + first[3] + first[4] + first[5]);
+        Redraws panelMonths = new Redraws(first[0] + first[1] + first[2] + first[3]);
         long back = 0, madeAll = 0;
         for (int m = 1; m <= MONTHS; m++) {
             final int at = m;
@@ -545,7 +542,7 @@ public class KeptCheck {
                 bench.drawPanelsKept();
                 bench.panelPasses();
                 int[] c = bench.panelCounts();
-                return new Object[]{before.equals(bench.panelTops()), c[0] + c[2] + c[4], c[1] + c[3] + c[5],
+                return new Object[]{before.equals(bench.panelTops()), c[0] + c[2], c[1] + c[3],
                         g.getBuildingManager().getUnderConstruction() > 0};
             });
             if ((boolean) r[0]) sameTops++;
@@ -558,35 +555,32 @@ public class KeptCheck {
         }
         System.out.printf("  %d months: %d nodes handed back a month on average; months that made no node: %d; the most made in one: %d,"
                 + " %d in all; months with a building under construction: %d%n", MONTHS, back / MONTHS, quiet, madeMost, madeAll, withSites);
-        check("each month's redraw keeps the nodes the three panels drew (the same top nodes, " + sameTops + " of " + MONTHS + ")",
+        check("each month's redraw keeps the nodes the two panels drew (the same top nodes, " + sameTops + " of " + MONTHS + ")",
                 sameTops == MONTHS);
         System.out.println("  " + panelMonths.quietLine());
         check("each month hands back nine in ten of the nodes it draws again, or more (" + panelMonths.counts() + ")", panelMonths.holds(HANDED_BACK));
-        // FS4: a log gains a row when a building opens and the inbox one when a notice is raised. Each caused here with no month landing,
-        // by the model's own calls: the redraw shows the row, its words on the panels that were not there before, and hands back nine in
-        // ten of what it draws again (the read of a played stretch's openings, "few" against the first draw, went with it). Shown, not
+        // FS4: a log gains a row when a building opens (the inbox's, a notice raised, was the third panel's, which UX23 took away). Caused here
+        // with no month landing, by the model's own call: the redraw shows the row, its words on the panels that were not there before, and hands
+        // back nine in ten of what it draws again (the read of a played stretch's openings, "few" against the first draw, went with it). Shown, not
         // made: a build log at its forty rows drops its oldest as it gains one, and its kept scopes hand every node back, rightly.
-        Notice raised = new Notice("keptcheck-p-row", "Kept check panels row", List.of("a row"), g.getMonth());
-        String[][] rows = {{"a building's opening recorded in the build log", "log", "Kept Row Works"}, {"a notice raised", "notice", raised.getTitle()}};
+        String[][] rows = {{"a building's opening recorded in the build log", "log", "Kept Row Works"}};
         for (String[] row : rows) {
             int[] c = fx(() -> {
                 int[] was = bench.panelCounts();
-                int before = was[0] + was[1] + was[2] + was[3] + was[4] + was[5];
+                int before = was[0] + was[1] + was[2] + was[3];
                 boolean there = bench.panelSignature().stream().anyMatch(line -> line.contains(row[2]));
-                if (row[1].equals("log")) g.getBuildLog().record(row[2], 1, g.getMonth());
-                else g.getInbox().all().add(raised);
+                g.getBuildLog().record(row[2], 1, g.getMonth());
                 bench.drawPanelsKept();
                 bench.panelPasses();
                 int[] now = bench.panelCounts();
                 boolean shown = bench.panelSignature().stream().anyMatch(line -> line.contains(row[2]));
-                return new int[]{before, now[0] + now[2] + now[4], now[1] + now[3] + now[5], !there && shown ? 1 : 0};
+                return new int[]{before, now[0] + now[2], now[1] + now[3], !there && shown ? 1 : 0};
             });
             Redraws one = new Redraws(c[0]);
             one.add(c[1], c[2]);
             check(row[0] + ": the redraw shows its row (\"" + row[2] + "\", " + c[1] + " made) and hands back nine in ten of the nodes it draws again ("
                     + one.counts() + ")", c[3] == 1 && one.holds(HANDED_BACK));
         }
-        fx(() -> g.getInbox().all().remove(raised));
 
         System.out.println("\n--- 12: the kept panels against panels built new, in every state ---");
         List<Integer> shotAt = List.of(2, 9, MONTHS);
@@ -596,19 +590,6 @@ public class KeptCheck {
             final int at = m;
             Object[] r = fx(() -> {
                 panelStates(bench, at);
-                // The inbox: dropped down and put away, a notice raised, unfolded, read and taken away.
-                switch (at % 6) {
-                    case 1 -> notice[0] = add(g, "keptcheck-a", "Kept check A");
-                    case 2 -> notice[1] = add(g, "keptcheck-b", "Kept check B");
-                    case 3 -> g.getInbox().markRead(notice[0], g.getMonth());
-                    case 4 -> g.getInbox().markRead(notice[1], g.getMonth());
-                    case 5 -> {
-                        g.getInbox().all().remove(notice[0]);
-                        g.getInbox().all().remove(notice[1]);
-                    }
-                    default -> { }
-                }
-                bench.inboxList(at % 3 != 1, at % 6 == 2 || at % 6 == 3 ? "keptcheck-a" : at % 6 == 4 ? "keptcheck-b" : "");
                 // A building put on site in the stretch, and the logs: a demolition and a building opened now and then.
                 if (at == 8) buildings.addStack(picks.get(2), 20_000, false);
                 if (at % 7 == 3) g.getDemolitionLog().record("Kept Mill " + at, 1 + at % 3, at % 2 == 0 ? "City order" : "Industry", g.getMonth(), at % 2 == 0 ? 0 : 7_500);
@@ -630,7 +611,7 @@ public class KeptCheck {
             }
             if (r[1] != null) {
                 int[][] k = (int[][]) r[1], f = (int[][]) r[2];
-                for (int i = 0; i < 3; i++) {
+                for (int i = 0; i < 2; i++) {
                     if (java.util.Arrays.equals(k[i], f[i])) shotsSame++;
                     if (alike(k[i], f[i])) shotsAlike++;
                     else System.out.println("  panel " + i + " pixels differ at month " + g.getMonth() + ": " + pixelDifference(k[i], f[i]));
@@ -642,19 +623,15 @@ public class KeptCheck {
                 }
             }
         }
-        g.getInbox().all().remove(notice[0]);
-        g.getInbox().all().remove(notice[1]);
-        g.getInbox().all().remove(panelsNotice);
         if (firstDiffer != null) System.out.println("  first difference: " + firstDiffer);
         check("the kept panels' signatures equal the new panels' at every month, through every state (" + differ + " differ)", differ == 0);
-        System.out.printf("  %d of %d pictures the very same pixels%n", shotsSame, shotAt.size() * 3);
+        System.out.printf("  %d of %d pictures the very same pixels%n", shotsSame, shotAt.size() * 2);
         check("the kept panels are the same pictures as the new ones at " + shotAt.size() + " months, to SHADE_LEVELS ("
-                + shotsAlike + " of " + shotAt.size() * 3 + ")", shotsAlike == shotAt.size() * 3);
+                + shotsAlike + " of " + shotAt.size() * 2 + ")", shotsAlike == shotAt.size() * 2);
 
         Object[] spoilt = fx(() -> {
             bench.cityMode(true, false);
             bench.sectionsAll(true);
-            bench.inboxList(false, "");
             bench.drawPanelsKept();
             bench.panelPasses();
             String was = bench.spoilPanel();
@@ -713,20 +690,6 @@ public class KeptCheck {
         check("a summary row drawn again under the pointer keeps its hover look, and loses it when the pointer goes",
                 !looks[0].isEmpty() && !looks[0].equals(looks[1]) && looks[2].equals(looks[1]) && looks[3].equals(looks[0]));
 
-        Object[] hand = fx(() -> {
-            // An unsettled notice, unfolded: it has the button that deals with it.
-            Notice open = add(g, "keptcheck-f", "Kept check focus");
-            bench.inboxList(true, "keptcheck-f");
-            bench.drawPanelsKept();
-            bench.panelPasses();
-            boolean had = bench.focusInboxButton();
-            bench.drawPanelsKept();
-            boolean still = bench.inboxHasFocus();
-            g.getInbox().all().remove(open);
-            return new Object[]{had, still};
-        });
-        if (!(boolean) hand[0]) System.out.println("  the inbox list has no action button to take the focus here: the focus check is skipped");
-        else check("an inbox button that had the focus loses it at the next kept draw, as the rebuild took it", !(boolean) hand[1]);
     }
 
     /** A hand on City History's choices: what it does to the bench, and why it cannot be shown (null when it can). */
@@ -785,7 +748,7 @@ public class KeptCheck {
         List<javafx.scene.Node> legend = fx(bench::historyLegend), ranges = fx(bench::historyRanges);
         System.out.printf("  the first draw made %d nodes through Kept; the page holds %d charts, a legend of %d chips and %d range buttons%n",
                 firstMade, charts.size(), legend.size(), ranges.size());
-        check("the page holds the big chart and the two pins' (" + charts.size() + " charts)", charts.size() == 3);
+        check("the page holds the big chart alone, no pinned pair (" + charts.size() + " chart)", charts.size() == 1);
         int watched = fx(bench::watchGraphics);
         int sameTop = 0, quiet = 0, madeMost = 0, chartsKept = 0, chipsKept = 0, graphicMoves = 0;
         Redraws historyMonths = new Redraws(firstMade);
@@ -821,7 +784,7 @@ public class KeptCheck {
         check("each month's redraw keeps the page it drew (the same top nodes, " + sameTop + " of " + MONTHS + ")", sameTop == MONTHS);
         System.out.println("  " + historyMonths.quietLine());
         check("each month hands back nine in ten of the nodes it draws again, or more (" + historyMonths.counts() + ")", historyMonths.holds(HANDED_BACK));
-        check("the big chart and both pins' stay in the scene, in the same box, after every redraw (" + chartsKept + " of " + MONTHS + ")",
+        check("the big chart stays in the scene, in the same box, after every redraw (" + chartsKept + " of " + MONTHS + ")",
                 chartsKept == MONTHS);
         check("the legend's chips and the range buttons are the same nodes after every redraw (" + chipsKept + " of " + MONTHS + ")",
                 chipsKept == MONTHS);
@@ -1004,10 +967,13 @@ public class KeptCheck {
                 new Choice("a line unpicked", b -> { b.historyPick(TICKED, false); return null; }),
                 new Choice("a preset (the budget)", b -> { b.historyPreset(3); return null; }),
                 new Choice("another preset (the people)", b -> { b.historyPreset(2); return null; }),
+                // The picker is the big chart's own (UX23-C): opened under its toolbar, its groups and its search are part of the chart's kept head.
+                new Choice("the big chart's picker opened", b -> { b.historyPicker(true, null); return null; }),
                 new Choice("a picker group closed", b -> { b.historyGroup(peopleGroup, false); return null; }),
                 new Choice("a picker group opened", b -> { b.historyGroup(peopleGroup, true); return null; }),
-                new Choice("a word typed in the filter", b -> b.historyType("rate") ? null : "the page has no filter box"),
-                new Choice("the filter cleared", b -> b.historyType("") ? null : "the page has no filter box"),
+                new Choice("a word typed in the picker's search", b -> { b.historyPicker(true, "rate"); return null; }),
+                new Choice("the picker's search cleared", b -> { b.historyPicker(true, ""); return null; }),
+                new Choice("the big chart's picker closed", b -> { b.historyPicker(false, null); return null; }),
                 new Choice("the hard times' fold opened", b -> { b.historyFold("hard times", true); return null; }),
                 new Choice("the hard times' fold closed", b -> { b.historyFold("hard times", false); return null; }),
                 new Choice("the goods' fold opened", b -> { b.historyFold("goods", true); return null; }),
@@ -1043,8 +1009,9 @@ public class KeptCheck {
                     b.historyWindow(bounds[0] + 50, bounds[0] + 150);
                     return null;
                 }),
-                new Choice("a line pinned", b -> { b.historyPin(TICKED); return null; }),
-                new Choice("a pin taken off", b -> { b.historyUnpin(false); return null; }),
+                // The page has no pin since UX23: a line taken off the chart now is "clear all", which leaves the chart with nothing picked.
+                new Choice("every line taken off the chart (clear all)", b -> { b.historyPickOnly(); return null; }),
+                new Choice("a preset picked after it", b -> { b.historyPreset(0); return null; }),
                 new Choice("the chart's full screen on", b -> { b.historyFull(true); return null; }),
                 new Choice("the chart's full screen off", b -> { b.historyFull(false); return null; }),
                 new Choice("the year book's card shown", b -> { b.historyBook("The year book was written (KeptCheck's card)."); return null; }),
@@ -1185,7 +1152,7 @@ public class KeptCheck {
         System.out.println("\n--- 19: the count-up only at 1x-10x ---");
         double[] ladder = KeptBench.speedLadder();
         double top = KeptBench.countUpTop();
-        StringBuilder wrongPeople = new StringBuilder(), wrongPin = new StringBuilder();
+        StringBuilder wrongPeople = new StringBuilder(), wrongReading = new StringBuilder();
         int countingRungs = 0;
         for (double speed : ladder) if (speed <= top) countingRungs++;
         System.out.printf("  the ladder has %d rungs, %d of them at or under COUNT_UP_TOP (%.0fx)%n", ladder.length, countingRungs, top);
@@ -1223,11 +1190,14 @@ public class KeptCheck {
         check("a month landing on People starts the headcount's count-up exactly at the rungs countsUp() allows, and when paused ("
                 + (ladder.length + 1) + " clocks)", wrongPeople.length() == 0);
 
-        // City History: the left pin's figure, pinned to the headcount - a line that moves most months, whose last month the redraw takes up.
+        // City History: the figure of the population's card ("WHAT EACH LINE DID"; the page has no pin since UX23) - a line that moves most
+        // months, whose last month the redraw counts on to (HistoryScreen.readingCard, through SectorScreen.countUp). The chart's window is
+        // on its range, so the card's last month is the newest.
         fx(() -> {
             bench.clock(true, null);
             bench.speed(0);
-            bench.historyPinLeft("population");
+            bench.historyPickOnly("population");
+            bench.historyRange(ham.citybuildersim.ChartModel.DEFAULT_RANGE);
             bench.forgetHistory();
             bench.showHistory();
             return null;
@@ -1241,19 +1211,19 @@ public class KeptCheck {
                 bench.speed(at);
                 bench.showHistory();
                 bench.finishPageAnimations();
-                Animation before = bench.pinCount();
+                Animation before = bench.readingCount();
                 if (!landUntil(g, bench::headcountMoved)) return "no month in twelve moved the headcount";
                 bench.showHistory();
-                Animation after = bench.pinCount();
+                Animation after = bench.readingCount();
                 boolean started = after != null && after != before;
                 return started == expect ? null : (started ? "counted" : "did not count") + " at " + ladder[at] + "x"
                         + (paused ? " paused" : "") + ", where it " + (expect ? "should" : "should not");
             });
-            if (result != null) wrongPin.append(wrongPin.length() == 0 ? "" : "; ").append(result);
+            if (result != null) wrongReading.append(wrongReading.length() == 0 ? "" : "; ").append(result);
         }
-        if (wrongPin.length() > 0) System.out.println("  City History: " + wrongPin);
-        check("a month landing on City History starts the pin's count-up exactly at the rungs countsUp() allows, and when paused ("
-                + (ladder.length + 1) + " clocks)", wrongPin.length() == 0);
+        if (wrongReading.length() > 0) System.out.println("  City History: " + wrongReading);
+        check("a month landing on City History starts the line card's count-up exactly at the rungs countsUp() allows, and when paused ("
+                + (ladder.length + 1) + " clocks)", wrongReading.length() == 0);
 
         // A count-up still running when the clock has been sped past the top: the next month sets the figure at once and stops it.
         String stopped = fx(() -> {
@@ -1265,14 +1235,14 @@ public class KeptCheck {
             bench.finishPageAnimations();
             if (!landUntil(g, bench::headcountMoved)) return "no month in twelve moved the headcount";
             bench.showHistory();
-            Animation running = bench.pinCount();
+            Animation running = bench.readingCount();
             if (running == null || running.getStatus() == Animation.Status.STOPPED) return "no count-up was running to stop";
             bench.speed(ladder.length - 1);
             if (!landUntil(g, bench::headcountMoved)) return "no month in twelve moved the headcount";
             bench.showHistory();
-            String[] figures = bench.pinFigures();
+            String[] figures = bench.readingFigures("population");
             boolean left = running.getStatus() == Animation.Status.STOPPED && java.util.Objects.equals(figures[0], figures[1]);
-            return left ? null : "the pin's count-up is " + running.getStatus() + " and the figure reads " + figures[0] + ", not " + figures[1];
+            return left ? null : "the line card's count-up is " + running.getStatus() + " and the figure reads " + figures[0] + ", not " + figures[1];
         });
         if (stopped != null) System.out.println("  " + stopped);
         check("a count-up running when a month lands past COUNT_UP_TOP is stopped, and the figure is the month's", stopped == null);
@@ -2254,15 +2224,17 @@ public class KeptCheck {
             check("the fare is unstaged at the end of the section", Double.isNaN((double) fare[3]));
         }
 
-        // The filter box: City History's, through its real show method and the focus it takes back.
+        // The box the player types in on City History: the big chart's picker's search (UX23-C; the page's own filter box went), through the
+        // real show method and the focus it takes back. The picker is opened first, as "+ a series" opens it.
         String how = fx(() -> {
             bench.historyPreset(0);
+            bench.historyPicker(true, null);
             bench.showHistory();
             bench.passes();
             return bench.historyFilterFocus("rate");
         });
-        System.out.println("  the filter box took the focus by: " + how);
-        check("City History's filter box takes the focus (" + how + ")", how.equals("requestFocus") || how.equals("setFocused by reflection"));
+        System.out.println("  the picker's search took the focus by: " + how);
+        check("City History's picker search takes the focus (" + how + ")", how.equals("requestFocus") || how.equals("setFocused by reflection"));
         Object[] box = fx(() -> {
             Object[] was = bench.historyFilterState();
             month(g);
@@ -2272,7 +2244,7 @@ public class KeptCheck {
             return new Object[]{was, now};
         });
         Object[] was = (Object[]) box[0], now = (Object[]) box[1];
-        check("a month landing keeps the filter box (the same node)", was != null && now != null && was[0] == now[0]);
+        check("a month landing keeps the picker's search (the same node)", was != null && now != null && was[0] == now[0]);
         check("...its text (\"" + (now == null ? null : now[1]) + "\")", now != null && "rate".equals(now[1]));
         check("...its caret (" + (was == null ? null : was[2]) + " before, " + (now == null ? null : now[2]) + " after)",
                 now != null && was != null && was[2].equals(now[2]));
@@ -2289,6 +2261,13 @@ public class KeptCheck {
         });
         check("Kept.text leaves a field with the focus as the player typed it (\"" + set[0] + "\")", "rate".equals(set[0]));
         check("...and sets a field that has none (\"" + set[1] + "\")", "zzz".equals(set[1]));
+        // Put the page back as it was: the picker closed, nothing searched.
+        fx(() -> {
+            bench.historyPicker(false, "");
+            bench.showHistory();
+            bench.passes();
+            return null;
+        });
     }
 
     /** Section 35: the hover kept. A node under a still pointer stays the same node in the look its own mouse-entered gives it, and in the rest look once the pointer is off. */
@@ -2298,16 +2277,15 @@ public class KeptCheck {
         // The premise caused: a decision recorded and its month played, so the hard times' right column has a row that moves the chart.
         g.getDecisions().record(DecisionLog.TAX, "Kept check: a decision in view, to put the pointer on");
         month(g);
-        // City History: a row that moves the chart (the hard times open), and a chart card's head (a line pinned).
+        // City History: a row that moves the chart (the hard times open). The chart card's head went with the pin (UX23: no page draws one).
         fx(() -> {
             bench.historyPreset(0);
             bench.historyFold("hard times", true);
-            bench.historyPinLeft(TICKED);
             bench.drawHistoryKept();
             bench.passes();
             return null;
         });
-        for (String kind : List.of("rowGoes", "chartCardHead", "door")) {
+        for (String kind : List.of("rowGoes", "door")) {
             String d = fx(() -> bench.hoverKept(kind, bench::drawHistoryKept));
             hoverLine(found, "City History", kind, d);
         }
@@ -2355,7 +2333,7 @@ public class KeptCheck {
             String d = fx(() -> bench.hoverKept(kind, () -> bench.drawKept(land)));
             hoverLine(found, "the land office", kind, d);
         }
-        for (String kind : List.of("rowGoes", "door", "limitCell", "chartCardHead", "landRow", "oreCard", "doorCard")) {
+        for (String kind : List.of("rowGoes", "door", "limitCell", "landRow", "oreCard", "doorCard")) {
             check("a " + kind + " was found on a page of this city, to put the pointer on", found.getOrDefault(kind, false));
         }
     }
@@ -5019,6 +4997,121 @@ public class KeptCheck {
             check("fixture: the capital minimum eased to its floor through the bank rules pane's setter, the bank's room covers the "
                     + sales + " sales " + at + preferred, rules.get(dial) == dial.min && after >= need);
             return was;
+        });
+    }
+
+    /**
+     * Section 108: Alerts is kept (UX23). The page on its Open tab and on Letters, in a window short enough that each runs past it: a month
+     * played keeps every row that still stands as the same node, and the scroll where it was put (the shape of ConstructionPageCheck's
+     * section 7). The city is the probe town of 14 months with alerts caused on it (AlertsCheck's), its own, so the long city's sections stay as they were.
+     */
+    static void alertsKept() throws Exception {
+        System.out.println("\n--- 108: Alerts is kept (UX23): the Open tab and Letters, a month played keeps the rows' nodes and the scroll ---");
+        GameFiles files = GameFiles.scratch("keptcheck-alerts");
+        Game town = fx(() -> LongPlaytest.probeTodayCity(files, null));
+        fx(() -> {
+            LongPlaytest.probePlay(town, 14);
+            return null;
+        });
+        AlertsBench a = new AlertsBench(town);
+        try {
+            a.size(1280, 560);
+            // Enough alerts to fill the page: caused, a month to record them, and caused again, since the month puts right what it can.
+            causeAlerts(a, town);
+            quietly(() -> {
+                a.month();
+                return null;
+            });
+            causeAlerts(a, town);
+
+            // The Open tab.
+            a.open(AlertsBench.OPEN);
+            List<Alerts.Alert> rows = town.getAlerts().view(town).row();
+            check("the Open tab has alerts to show (" + rows.size() + ")", rows.size() >= 3);
+            List<Object> nodes = new ArrayList<>();
+            for (Alerts.Alert row : rows) nodes.add(a.nodeOf(AlertsCheck.titleOf(row)));
+            check("...and every one has a box on the page", nodes.stream().noneMatch(java.util.Objects::isNull));
+            double[] at = a.scroll();
+            check("...and the page runs past the window it is in (" + (at == null ? "no scroller" : String.format("%.0f px of run", at[1])) + ")", at != null && at[1] > 0);
+            double put = at == null ? 0 : Math.min(at[1] / 2, 400);
+            a.scrollTo(put);
+            double[] stood = a.scroll();
+            int[] keeps = quietly(a::monthKeeps);
+            List<Alerts.Alert> then = town.getAlerts().view(town).row();
+            int stayed = 0, same = 0;
+            for (int i = 0; i < rows.size(); i++) {
+                Alerts.Kind kind = rows.get(i).kind();
+                if (then.stream().noneMatch(x -> x.kind() == kind)) continue;
+                Alerts.Alert now = then.stream().filter(x -> x.kind() == kind).findFirst().orElseThrow();
+                stayed++;
+                if (nodes.get(i) != null && nodes.get(i) == a.nodeOf(AlertsCheck.titleOf(now))) same++;
+            }
+            check("a month played keeps each Open row that still stands as the same node (" + same + " of the " + stayed + " that stand; " + keeps[1] + " of "
+                    + keeps[0] + " nodes of the page)", stayed > 0 && same == stayed);
+            double[] after = a.scroll();
+            check("...and the Open tab's scroll where it was put (" + (stood == null ? "none" : String.format("%.0f", stood[0])) + " px before, "
+                    + (after == null ? "none" : String.format("%.0f", after[0])) + " after)",
+                    stood != null && after != null && after[1] >= stood[0] && Math.abs(after[0] - stood[0]) <= 2);
+
+            // Letters: more letters than the window holds, each unread, so each row's title is "[!]  " and its words.
+            final int letters = 30;
+            a.frame.change(() -> {
+                for (int i = 0; i < letters; i++) {
+                    town.getInbox().all().add(new Notice("keptcheck-108-" + i, "Kept check letter " + i, List.of("Line one of letter " + i + ".", "", "Line three."), town.getMonth()));
+                }
+            });
+            a.open(AlertsBench.LETTERS);
+            check("the Letters tab is open", AlertsBench.LETTERS.equals(a.tab()));
+            List<String> keys = new ArrayList<>();
+            List<Object> letterNodes = new ArrayList<>();
+            for (int i = 0; i < letters; i++) {
+                keys.add("[!]  Kept check letter " + i);
+                letterNodes.add(a.nodeOf(keys.get(i)));
+            }
+            long drawn = letterNodes.stream().filter(java.util.Objects::nonNull).count();
+            check("...and each letter raised is on the page (" + drawn + " of " + letters + ")", drawn == letters);
+            double[] lAt = a.scroll();
+            check("...and the page runs past the window (" + (lAt == null ? "no scroller" : String.format("%.0f px of run", lAt[1])) + ")", lAt != null && lAt[1] > 0);
+            a.scrollTo(lAt == null ? 0 : Math.min(lAt[1] / 2, 400));
+            double[] lStood = a.scroll();
+            int lettersBefore = town.getInbox().lettersNewestFirst().size();
+            int[] lKeeps = quietly(a::monthKeeps);
+            int lettersAfter = town.getInbox().lettersNewestFirst().size();
+            int lStayed = 0, lSame = 0;
+            for (int i = 0; i < letters; i++) {
+                Object now = a.nodeOf(keys.get(i));
+                if (now == null) continue;
+                lStayed++;
+                if (letterNodes.get(i) == now) lSame++;
+            }
+            check("a month played keeps each letter that stands as the same node (" + lSame + " of the " + lStayed + " that stand; " + lKeeps[1] + " of "
+                    + lKeeps[0] + " nodes of the page)", lStayed > 0 && lSame == lStayed);
+            double[] lAfter = a.scroll();
+            if (lettersAfter == lettersBefore) {
+                check("...and the Letters' scroll where it was put (" + (lStood == null ? "none" : String.format("%.0f", lStood[0])) + " px before, "
+                        + (lAfter == null ? "none" : String.format("%.0f", lAfter[0])) + " after)",
+                        lStood != null && lAfter != null && lAfter[1] >= lStood[0] && Math.abs(lAfter[0] - lStood[0]) <= 2);
+            } else {
+                System.out.println("  the month raised " + (lettersAfter - lettersBefore) + " letter(s) at the top of the list: the page grew, so its scroll is not held against the top here");
+            }
+            check("...and the page is still the Letters tab", AlertsBench.LETTERS.equals(a.tab()));
+        } finally {
+            a.frame.shut();
+        }
+    }
+
+    /** The kinds the page is checked on, caused where they do not hold (AlertsCheck's causeMore on this city). */
+    private static void causeAlerts(AlertsBench a, Game town) throws Exception {
+        a.frame.change(() -> {
+            for (Alerts.Kind k : List.of(Alerts.Kind.POWER, Alerts.Kind.WATER, Alerts.Kind.DEAD, Alerts.Kind.CELLS, Alerts.Kind.DOLLAR_DEBT,
+                    Alerts.Kind.TREASURY, Alerts.Kind.IMPORT_COVER, Alerts.Kind.STREETS, Alerts.Kind.HOMES)) {
+                if (town.getAlerts().view(town).of(k) != null) continue;
+                try {
+                    AlertsCheck.cause(town, k);
+                } catch (RuntimeException e) {
+                    // not this city's
+                }
+            }
         });
     }
 
@@ -10954,13 +11047,6 @@ public class KeptCheck {
         }
     }
 
-    /** A notice raised now, unread, in the inbox. */
-    private static Notice add(Game g, String key, String title) {
-        Notice n = new Notice(key, title, List.of("first line of " + key, "", "third line"), g.getMonth());
-        g.getInbox().all().add(n);
-        return n;
-    }
-
     /* =====================================================================
        THE KEPT SCREENS' COST SWEEP (KP2b), section 92: a style, a text, a graphic, a padding or a width set again on a node a draw hands
        back is a change CSS and layout are asked to look at every draw, and every month, for nothing
@@ -12332,6 +12418,7 @@ public class KeptCheck {
         kp2cMends(g, bench);
         fb2Repairs(g, bench);
         financesInThePanel(g, bench);
+        alertsKept();
 
         System.out.println("\nKRT1, held still: " + heldReadings + " differences only of place or size did not repeat with the model and the clock held still (each printed above, none failed)");
         System.out.println("KBP1, held still: " + blocks + " month's redraws made a block; " + blocksRepeated + " repeated drawn again with the clock held (each failed above), "

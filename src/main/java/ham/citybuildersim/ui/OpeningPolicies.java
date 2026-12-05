@@ -60,9 +60,6 @@ final class OpeningPolicies {
     /** This screen's name for keepMenu(), the key filter and isGameMenu(). */
     static final String SCREEN = "showOpeningPolicies";
 
-    /** The one page's name, for the picture sweep that once walked four tabs (PagePictures). */
-    static final String[] PAGES = {"The page"};
-
     /** The panel's width: the three figures of its head across, and a row's who beside its two dials. */
     static final double PANEL = 1320;
 
@@ -147,11 +144,6 @@ final class OpeningPolicies {
         UserInterface.hideTooltips();
         ui.openCity();
         pool.forget();
-    }
-
-    /** The picture sweep's page: the page has no tabs, so there is nothing to open (PagePictures). */
-    void open(String page) {
-        ui.redraw();
     }
 
     /* ----- the keys ----- */

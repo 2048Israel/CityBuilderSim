@@ -357,14 +357,13 @@ public final class KeptTimingCheck {
         timed(cost[0], KEPT_CHROME_MS, "the kept chrome's month is within KEPT_CHROME_MS (" + KEPT_CHROME_MS + " ms)");
     }
 
-    /** Section 13: what the whole chrome costs kept, the header, the rail and the three panels, the city panel on its dashboard with its economy section open. */
+    /** Section 13: what the whole chrome costs kept, the header, the rail and the two panels (the inbox's list, a third, went with UX23), the city panel on its dashboard with its economy section open. */
     static void wholeChromeCost(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 13: what the whole chrome costs, kept ---");
         fx(() -> {
             bench.cityMode(true, false);
             bench.sectionsAll(false);
             bench.section("econ", true);
-            bench.inboxList(true, "");
             bench.clock(true, null);
             bench.speed(3);
             bench.screen(KeptCheck.CHROME_SCREENS[0]);
