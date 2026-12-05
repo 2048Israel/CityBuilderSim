@@ -48,7 +48,7 @@ import java.nio.file.StandardCopyOption;
  *      estimate stood elsewhere. Every month played holds the money audit. The labour gate's trend crosses to the bit too, and
  *      a save from before it reads its first month's unemployment as the trend.
  *   5. THE LABOUR GATE (REV-CBAC1 P2-2). Learning on the miss alone wound the played city's estimate onto its ceiling (AUTO2
- *      seed 0: 890 of 2,161 months there from m240); HLW keep a miss the labour market contradicts out of r*. On bare managers:
+ *      seed 0: 890 of 2,161 months there from m240); this proxy guard rejects contradictory labour evidence (it is not HLW's estimator). On bare managers:
  *      readLabour() sets the trend on its first reading and the gap against the trend as it stood; a miss the gap contradicts
  *      past LABOUR_GAP_BAND (a cost push with slack, a shortfall with a tight market) learns nothing, to the bit, and relaxes
  *      NEUTRAL_RELAX of the way to NEUTRAL_RATE; a miss the gap agrees with, or inside its band, learns NEUTRAL_LEARNING of it as

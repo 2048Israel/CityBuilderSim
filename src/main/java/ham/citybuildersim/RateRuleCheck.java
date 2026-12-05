@@ -912,6 +912,7 @@ public class RateRuleCheck {
             DebtManager d = town.getDebtManager();
             double dial0 = d.getPolicyRate(), shadow0 = d.getRuleShadow(), inflation = px.ruleInflation(), target = d.getInflationTarget();
             double neutral0 = d.getNeutralEstimate();   // ASH2-N: the snapshot carries the town's own neutral
+            double trend0 = d.getUnemploymentTrend(), unemployment0 = town.getPopulationManager().getUnemploymentRate();
             DebtManager.Strictness strictness = d.getStrictness();
             play(town, townAudit);
             d = town.getDebtManager();
@@ -922,9 +923,12 @@ public class RateRuleCheck {
             bare.setInflationTarget(target);
             bare.setStrictness(strictness);
             bare.setNeutralEstimate(neutral0);
+            bare.setUnemploymentTrend(trend0);
+            bare.readLabour(unemployment0);   // the same pre-month labour evidence Game gives its rule, before learning
             bare.ruleMonth(inflation, 0);
             boolean same = bits(bare.getPolicyRate(), d.getPolicyRate()) && bits(bare.getRuleShadow(), d.getRuleShadow())
-                    && bits(bare.getNeutralEstimate(), d.getNeutralEstimate());
+                    && bits(bare.getNeutralEstimate(), d.getNeutralEstimate())
+                    && bits(bare.getUnemploymentTrend(), d.getUnemploymentTrend()) && bits(bare.getLabourGap(), d.getLabourGap());
             if (!same) {
                 differ++;
                 if (first == null) first = String.format("month %d: the town's dial %.8f shadow %.8f neutral %.10f, the bare rule's dial %.8f shadow %.8f neutral %.10f", town.getMonth(), d.getPolicyRate(), d.getRuleShadow(),
@@ -946,7 +950,7 @@ public class RateRuleCheck {
             out.printf("   m%d: core %.3f%%, headline %.3f%%, dial %.4f%%, shadow %.4f%%%n", town.getMonth(), px.coreInflation() * 100, px.inflation() * 100,
                     d.getPolicyRate() * 100, d.getRuleShadow() * 100);
         }
-        check("the town's dial, shadow and neutral after each of " + RULED_MONTHS + " months are a bare DebtManager's ruleMonth(that month's snapshot) to the bit, every month", differ == 0, first);
+        check("the town's dial, shadow, neutral, labour trend and gap after each of " + RULED_MONTHS + " months are a bare DebtManager's ruleMonth(that month's snapshot) to the bit, every month", differ == 0, first);
         check("...and the town's dial moved no more than the bound in any of them", overBound == 0, overBound + " months over");
         check("fixture: the rule was exercised: the dial moved in more than one month, and the shadow stood apart from it in most", dialMoves > 1 && shadowApart > RULED_MONTHS / 2,
                 String.format("the dial moved in %d months, the shadow apart in %d of %d", dialMoves, shadowApart, RULED_MONTHS));

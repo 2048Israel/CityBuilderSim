@@ -19,8 +19,45 @@ the saved trend and the following month's bitwise equality. All four runs exited
 not a case-insensitive grep, which also matches labels saying "the proof can fail". The original unmutated section 5 passed.
 
 RateRuleCheck found a new snapshot-replay mismatch at m67: dial and shadow agree, the town's neutral .0306093066 against the bare
-manager's .0307640802. A read-only helper is tracing it before any restatement. SaveFileCheck's first borrowed-fixture attempt
-exposed uninitialized harness streams and was corrected; its rerun and the remaining named checks are in progress.
+manager's .0307640802. The helper traced it to omitted evidence: Game reads the pre-month unemployment against its trend before
+ruleMonth, but the bare replay had a zero gap. The replay now captures that same pre-month trend and unemployment, reads them
+before ruleMonth, and additionally requires the resulting trend and gap to match to the bit. The original dial, shadow, neutral,
+path and conservation assertions remain. Omitting the labour snapshot is the red fixture above. SaveFileCheck's first borrowed
+fixture exposed uninitialized harness streams and was corrected; its rerun and the remaining named checks are in progress.
+
+### Reading the gated probe against the real law (the delta review's evidence)
+
+The read-only helper independently counted the saved AUTO2 seed 0 CSV: m240-2400, 2,161 observations, median neutral **5.535%
+nominal / 3.535% real**, ceiling **195 (9.02%)**, floor **0**, longest ceiling spell **39 months**. Of the ceiling months, **122**
+have tight labour, **73** are inside the band, **none** have slack labour. The headline's A1 is **2.66%**, its mean outside the
+zero-rate floor **2.76%**, with **no** zero-rate months. This is one seed's evidence, not the 80's verdict.
+
+| months | mean neutral, real | ceiling months | mean headline yoy | reading |
+|---|---:|---:|---:|---|
+| 240-719 | 3.21% | 82/480 | 4.34% | tight gap in 386 months; demand pressure or a structural founding decline in unemployment |
+| 720-1199 | 3.61% | 29/480 | 2.56% | tight gap in 290 months; still not a stationary-equilibrium estimate |
+| 1200-1679 | 3.59% | 51/480 | 1.48% | 44 ceiling months inside the band; headline alone cannot identify the core miss |
+| 1680-2159 | 2.59% | 0/480 | 3.64% | slack gap in 353 months; the estimate unwinds, counterevidence to a stuck ceiling |
+| 2160-2400 | 3.74% | 33/241 | 0.83% | 25 ceiling months inside the band; the CSV lacks core, so causation remains unproved |
+
+★ Keep the present calibration for the delta review. A different city's equilibrium can exceed advanced-economy r*, and a high
+observed real policy rate is not an independent equilibrium estimate. The gate removes contradictory evidence at the ceiling;
+the explicit no-windup fixture proves immediate release, and era four shows release in feedback. The higher median and the
+third/fifth eras remain limitations, not grounds to pick a stronger pull from an offline replay without policy/economy feedback.
+No additional model tuning is justified by this one seed. The existing 19-month spell above 10% inflation is recorded, not hidden.
+
+The literature's scope is narrower than the paused handoff's attribution; the code comments are corrected accordingly:
+[HLW 2017, eqs. 4-9](https://www.frbsf.org/wp-content/uploads/sites/4/wp2016-11.pdf) identifies low-frequency r* jointly through
+an IS/output-gap equation and a Phillips curve with transitory shocks; its trend-growth and other r* components are random walks.
+It does **not** prescribe the game's inflation-miss/labour-sign rule. The unemployment EMA is a trend proxy, not an identified
+NAIRU, and structural unemployment can mimic demand pressure. The band still learns: this rejects contradictory evidence,
+rather than requiring positive evidence of agreement in every month.
+[Curdia, Ferrero, Ng and Tambalotti 2015, eqs. 4-5](https://www.frbsf.org/wp-content/uploads/sites/4/CFNT_2015_USTrackRe_WP.pdf)
+provides an alternative stationary efficient-rate model with persistent productivity/taste shocks; it supports stationarity as
+a modelling choice, **not** the game's 1% real prior, monthly 1/120 speed or contradiction-only shrinkage.
+[Barsky, Justiniano and Melosi 2014](https://www.aeaweb.org/articles?id=10.1257/aer.104.5.37) studies a volatile flexible-price/wage
+natural rate excluding markup shocks, a different object from HLW's slow intercept. These are motivations, not a claim that this
+simple guard reproduces either estimator. The calibration, the band and the prior are explicitly design estimates.
 
 ## Paused (14:05 12-05, the budget stop; Codex carries it from here)
 
@@ -227,5 +264,7 @@ share is the ensemble's to show (AUTO2's "share of months at 0%" and A3).
   month it buys, but a premium earned off over the paper's life by the interest method; a discount is earned the same way. Its
   balance sheet shows the paper at face and the premium not yet amortised beside it; its income statement has a line for the month's
   amortisation; a sale or a call books its gain against what it carried the paper at.
-- (ASH2-N) The rate rule's neutral rate is the city's own estimate, revised slowly as inflation runs over or under the target under
-  the rule, and bounded.
+- (ASH2-N) The rate rule's neutral rate is the city's own estimate, bounded and revised slowly as core inflation misses the
+  target while the rule holds the dial. A miss contradicted by unemployment relative to its slow trend does not teach the
+  estimate; instead it moves slowly toward its opening prior. A gap inside the band still learns. This is a simple labour
+  evidence guard, not a full statistical estimate of the natural rate; the estimate freezes at the dial's stops.

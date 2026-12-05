@@ -443,21 +443,20 @@ public class DebtManager {
        sat there 890 of 2,161 months from m240, and never fell below 5.6% even
        in a stretch at 1.71% a year, since a miss the rate barely moves (a
        cost push, the founding's boom) moved it as surely as a wrong neutral.
-       Holston, Laubach and Williams (2017) read r* off the IS curve and keep
-       such misses out of it through the Phillips curve: inflation over target
-       says the neutral is too low only when the economy is running hot. So
-       the rule reads the labour market too (readLabour(), every month):
-       unemployment against its own trend, the city's natural rate, a
-       one-sided smoother of NAIRU_SMOOTHING (a time-varying NAIRU, as
-       Staiger, Stock and Watson 1997 have it). A miss the labour gap
+       Holston, Laubach and Williams (2017) jointly identify r* through an IS
+       curve and a Phillips curve with separate transitory shocks. This is a
+       simpler guard inspired by that separation, not their estimator: the
+       rule reads unemployment against its own trend (readLabour(), every
+       month), a one-sided smoother of NAIRU_SMOOTHING. It is a proxy for
+       labour slack, not an identified NAIRU; structural unemployment changes
+       can move it too. A miss the labour gap
        contradicts past LABOUR_GAP_BAND (over target with slack: a cost push;
        under it with a tight market) teaches nothing about the neutral, and
        the estimate relaxes NEUTRAL_RELAX of its distance to its prior,
-       NEUTRAL_RATE, as a stationary natural rate does where the evidence is
-       silent (the natural rate of Barsky, Justiniano and Melosi 2014 and of
-       Curdia, Ferrero, Ng and Tambalotti 2015 reverts to its steady state;
-       HLW's random walk would hold still, and held still the played city
-       stayed on its ceiling). A miss the gap agrees with learns as before,
+       NEUTRAL_RATE. Stationary natural-rate models are an alternative to
+       HLW's random walk (Curdia, Ferrero, Ng and Tambalotti 2015, eqs. 4-5),
+       but this prior, speed and contradiction-only pull are design estimates,
+       not parameters or a sign rule from that paper. A miss the gap agrees with learns as before,
        and so does one the gap neither confirms nor contradicts (inside its
        band): at a steady state with the neutral wrong the economy sits at its
        natural rate with inflation steadily off target, the case the estimate
@@ -473,7 +472,7 @@ public class DebtManager {
     /** The highest neutral real rate the city's estimate takes (ASH2-N): 4%, twice Taylor's 1993 2% and twice the replays' 2.1%, a bound on the estimate rather than a figure from the world (est.). */
     public static final double NEUTRAL_REAL_CEILING = .04;
 
-    /** How fast the city's natural unemployment, the trend of the rate, follows it (the labour gate): 1/120 of the gap a month, a ten-year one-sided smoother, as slow as the time-varying NAIRU's drift over decades (Staiger, Stock and Watson 1997, est.). */
+    /** How fast the labour gate's unemployment trend proxy follows the rate: 1/120 of the gap a month, a ten-year one-sided smoother (est., not an identified NAIRU). */
     public static final double NAIRU_SMOOTHING = 1.0 / 120;
 
     /** How far unemployment must stand from its trend before the labour market says anything about the neutral (the labour gate): half a point, either side (est.). */
@@ -482,7 +481,7 @@ public class DebtManager {
     /** The share of its distance to NEUTRAL_RATE the estimate closes in a month the labour gap contradicts the miss (the labour gate): 1/120, the pace it learns at (est.). */
     public static final double NEUTRAL_RELAX = 1.0 / 120;
 
-    /** The city's natural unemployment, the trend of the rate (the labour gate): not a number until the first month's reading sets it. */
+    /** The labour gate's unemployment trend proxy: not a number until the first month's reading sets it. */
     private double unemploymentTrend = Double.NaN;
 
     /** The labour gap the month's rule reads: the trend before the month less the month's unemployment, above nothing when the market runs tight. */
@@ -500,7 +499,7 @@ public class DebtManager {
         unemploymentTrend += NAIRU_SMOOTHING * (unemployment - unemploymentTrend);
     }
 
-    /** The city's natural unemployment, the trend the labour gate reads the gap against; not a number before the first reading. Pure. */
+    /** The unemployment trend the labour gate reads the gap against; not a number before the first reading. Pure. */
     public double getUnemploymentTrend() { return unemploymentTrend; }
 
     /** Sets the trend, from a save or a fixture; one that is not a number (a save from before) waits for the first reading. */
