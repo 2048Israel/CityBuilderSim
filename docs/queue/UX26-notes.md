@@ -142,3 +142,15 @@ existing camera zooms, pans and fits; works bars and stocks remain available und
 the pointer. After a load the structure remains and trades appear after one month.
 The camera and Only abroad are session state, never saved. By stage and the breaks
 remain available.
+
+## Main integration, 5 December
+
+- Resumed on orchestrator mail 20261205-163849-236: merge main at the next clean
+  point. Merged 102e9d5de (HF1, 0.9.284) now, following that newer instruction.
+  The single source conflict kept UX25's picture camera reset and UXM1's row-pointer
+  cleanup together; generated maps were regenerated, not hand-merged. --fast7 green.
+- The integration helper found no lost UI hunks. UX25 is at 994c22910 preparing its
+  dry run; its reviewed standing/site-only works and goods-feed city-money mends
+  still arrive on its ship. Its API is unchanged; the additive Structure banner stays.
+- HF1 changes the simulation. The old main trace is historical evidence only;
+  final equality will use a fresh before baseline on this model, on both sides.

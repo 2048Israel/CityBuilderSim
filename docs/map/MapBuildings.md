@@ -21,7 +21,7 @@
 
 **Uses:** [BuildingsTemplate](BuildingsTemplate.md) (12), [Game](Game.md) (11), [BuildAdvice](BuildAdvice.md) (4), [BuildCard](BuildCard.md) (3), [Sector](Sector.md) (3), [BuildingManager](BuildingManager.md) (3), [BuildingsStacks](BuildingsStacks.md) (2), [JobType](JobType.md) (2), [Substations](Substations.md) (2), [Sectors](Sectors.md) (2), [BuildingVisual](BuildingVisual.md) (1), [CityNeeds](CityNeeds.md) (1)
 
-**Used by (13):** [BankScreen](BankScreen.md), [BottomConsole](BottomConsole.md), [BuildCardCheck](BuildCardCheck.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [MapLit](MapLit.md), [MapView](MapView.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md)
+**Used by (14):** [BankScreen](BankScreen.md), [BottomConsole](BottomConsole.md), [BuildCardCheck](BuildCardCheck.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [MapLit](MapLit.md), [MapView](MapView.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [PanelBench](PanelBench.md), [PanelPagesCheck](PanelPagesCheck.md), [PeopleScreen](PeopleScreen.md), [SectorScreen](SectorScreen.md)
 
 ## Sections
 

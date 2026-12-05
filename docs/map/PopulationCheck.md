@@ -1,4 +1,4 @@
-# PopulationCheck.java - 1,741 lines · 14 methods · 3 constants · harnesses
+# PopulationCheck.java - 1,746 lines · 14 methods · 3 constants · harnesses
 
 `ham/citybuildersim/PopulationCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -22,7 +22,7 @@
 >     that nobody is homeless is kept by arithmetic rather than by hope
 >   - nobody leaves until a pay tier has been dying for a solid year
 
-**Uses:** [Migration](Migration.md) (114), [AgeBand](AgeBand.md) (84), [PayTier](PayTier.md) (39), [PopulationCohorts](PopulationCohorts.md) (32), [FamilyModel](FamilyModel.md) (32), [PopulationManager](PopulationManager.md) (10), [Sickness](Sickness.md) (9), [LabourMarket](LabourMarket.md) (8), [Game](Game.md) (8), [JobType](JobType.md) (7), [FamilyStructure](FamilyStructure.md) (6), [WageBand](WageBand.md) (5), [GameFiles](GameFiles.md) (5), [BuildingManager](BuildingManager.md) (4), [RealEstate](RealEstate.md) (3), [Healthcare](Healthcare.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [DataSave](DataSave.md) (2), [TempDirs](TempDirs.md) (1), [Sectors](Sectors.md) (1), [EconomyManager](EconomyManager.md) (1), [HousingMarket](HousingMarket.md) (1)
+**Uses:** [Migration](Migration.md) (114), [AgeBand](AgeBand.md) (84), [PayTier](PayTier.md) (39), [FamilyModel](FamilyModel.md) (33), [PopulationCohorts](PopulationCohorts.md) (32), [PopulationManager](PopulationManager.md) (10), [Sickness](Sickness.md) (9), [LabourMarket](LabourMarket.md) (8), [Game](Game.md) (8), [JobType](JobType.md) (7), [FamilyStructure](FamilyStructure.md) (6), [WageBand](WageBand.md) (5), [GameFiles](GameFiles.md) (5), [BuildingManager](BuildingManager.md) (4), [RealEstate](RealEstate.md) (3), [Healthcare](Healthcare.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [DataSave](DataSave.md) (2), [TempDirs](TempDirs.md) (1), [Sectors](Sectors.md) (1), [EconomyManager](EconomyManager.md) (1), [HousingMarket](HousingMarket.md) (1)
 
 ## Sections
 
@@ -41,7 +41,7 @@
 | 1451 | THE PYRAMID IS SAVED BY NAME, NOT BY POSITION |
 | 1586 | THE FAMILIES AND THE RING OF THE LONG SICK, SAME PROPERTY |
 | 1619 | · · families |
-| 1670 | · · the ring |
+| 1675 | · · the ring |
 
 ## Constants
 
@@ -63,7 +63,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 29 | 1713 | **type** `public class PopulationCheck` | The demographics: do they hold together, and do they move the city the way they were told to? |
+| 29 | 1718 | **type** `public class PopulationCheck` | The demographics: do they hold together, and do they move the city the way they were told to? |
 | 49 | 6 | `static void check(String label, double actual, double expected, double tol)` |  |
 | 61 | 8 | `static double arrivalsFrom(Migration mig, PopulationCohorts people, FamilyModel households, int totalJobs, long[] census)` | One month's arrivals into a city of these people and households against this door census, with this many posts pulling - the census handed to migration the way Game hands it (Migration.setDoors()). |
 | 74 | 9 | `static PopulationManager cityOutOfWork(long adults, double share)` | A population manager whose labour force is this many adults and whose posts are all unskilled ones, as many as leave this share of them out of work (to a person): so its getUnemploymentRate() is the share asked for, a... |
@@ -79,13 +79,13 @@
 |---:|---:|---|---|
 | 1468 | 117 | `static void theBandsAreSavedByName()` |  |
 
-### THE FAMILIES AND THE RING OF THE LONG SICK, SAME PROPERTY (lines 1586-1741)
+### THE FAMILIES AND THE RING OF THE LONG SICK, SAME PROPERTY (lines 1586-1746)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1609 | 93 | `static void theOtherTwoBandArraysSurviveItToo()` |  |
-| 1704 | 4 | `static int orphanBlockEnd(int bands, int shapes)` | Where FamilyModel's orphan block ends, counting from the front of its array. |
-| 1710 | 7 | `static double[] spliceOneSlot(double[] source, int at, double value)` | The same array with one extra slot pushed in at `at`, everything behind it moved along. |
-| 1718 | 15 | `static void sameArray(String label, double[] got, double[] wanted)` |  |
-| 1734 | 7 | `static void cleanUp(Path root)` |  |
+| 1609 | 98 | `static void theOtherTwoBandArraysSurviveItToo()` |  |
+| 1709 | 4 | `static int orphanBlockEnd(int bands, int shapes)` | Where FamilyModel's orphan block ends, counting from the front of its array. |
+| 1715 | 7 | `static double[] spliceOneSlot(double[] source, int at, double value)` | The same array with one extra slot pushed in at `at`, everything behind it moved along. |
+| 1723 | 15 | `static void sameArray(String label, double[] got, double[] wanted)` |  |
+| 1739 | 7 | `static void cleanUp(Path root)` |  |
 

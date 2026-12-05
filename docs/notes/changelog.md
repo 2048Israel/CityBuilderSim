@@ -18,6 +18,31 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.284 — HF1, the families keep their own: a lost job, an eviction, the newcomers — 2026-12-02, ready, see docs/queue/HF1-notes.md
+A lost job no longer splits a household (Jerus's Ashbourne finding 16): the housed out of work are built into the families with everyone else, and only those who live alone are a household of the out
+of work's own, keeping their door; the record is struck before that split, so a layoff moves no household. An out-of-work adult at a family's table is no earner at its tier: the tier's EI at the
+tables goes on its row and to its households by their out of work, the rest by their earners, and a family bids for a home on its earners' wages and that benefit, not on a wage for every grown-up. The
+households the city counts (the history, RealEstate's count, the People line, the HOMES need) are the families' and the alone's. The broke who leave the city take their households' children (DRC1),
+and the children left over are placed with their adults while they last, in a month short of adults taking one from a household of adults alone (ORB1). On AshbourneCheck 4's 16% layoff the households
+move -0.13% where main's moved -7.96% and the doors sought +4.07%; the played town's orphans stand at 0 to 0.35 where main's rose by 10.7 at an eviction. Across the 80 HF1's cities hold fewer people:
+their medians stand at 0.66 to 0.93 of the base's by policy on 0.9.282 (twins on the same seeds, about the draw). One town runs the other way: the 1900 default city stands at 2.7 times main's by 1951
+(6,456 people against 2,357), and it is that town's path. Its first bakery comes three months sooner and larger, the landlords build homes for the posts, and main's run out of land for eighteen
+months. It is not that fewer of the broke leave: HF1's city loses more of them. Settles DRC1 and ORB1. FamilyModel's save gains a tail, no format bump. The Investors' share ladder clears hidden text
+and the Land office resets its short-buy heading on kept redraws.
+
+### 0.9.283 — UXM1, the map's half of UX21: plants lit, the traffic lens, the chain's call-outs — 2026-12-05, ready, see docs/queue/UXM1-notes.md
+In the panel, the Sectors list's row under the pointer lights its sector's plants on the map beside it, red where the
+sector is losing, the map's key saying the loss a month; a sector's The month lights its works as before, and the row of
+ITS BUILDINGS under the pointer its own kind alone. A traffic lens tints every street by the streets' one flow (the
+model keeps the city's, not a street's: red congested, amber busy, green clear; far out, where a district's plan is
+let go, the paved streets its far picture draws), its key the flow and its thresholds:
+Traffic in the console's card of the lenses, or Roads' "Traffic on the map"; None puts it out. The chain in the panel
+has call-outs at the town's edge: what the businesses buy abroad, and where the chain breaks, coming in at its west, and
+what they sell abroad going out under it. Interface only (ui/MapLenses new), the trace unchanged; MapHooksCheck 18-21 and 13's last line.
+
+### 0.9.282 — DK1, the share desk's room when its book is full — 2026-12-03, ready, see docs/queue/DK1-notes.md
+The share desk takes no lot from a limit's leftover that is only rounding. RS1 resolved its room under the caps at the cap's own size, but a cap on the bank's equity carries the rounding of the assets and liabilities equity is the difference of: on HN1's path a full desk's rooms ran to 158 steps of the cap, and DenominationCheck's twins took different dust lots from month 176. Each of the desk's rooms - under its caps, its bank's capital to spare, and its excess over the caps - is now resolved at the size of the bank's balance sheet (Exchange; Bank untouched). On main the capital carry's one-step residue bought 4.7e-8 shares of Real Estate in month 1912 of the default playtest and set its closing price; no longer. ExchangeCheck DK1-1 to DK1-3 cause each, red on main; DenominationCheck's decade on HN1's path holds to 1e-13, from eight lines red. No save format change.
+
 ### 0.9.281 — NRD1, the nightly's two new reds on 0.9.279 — 2026-12-05, ready, see docs/queue/NRD1-notes.md
 
 A month whose figures are not finite no longer poisons the city's hot money. When the city's rate or GDP came out as

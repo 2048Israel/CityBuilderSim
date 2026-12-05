@@ -72,7 +72,8 @@ import java.util.Set;
  *      eases in, each click is in the view it was made in, to the last digit, and opens its building with no card logged;
  *      a Follow joined again mid-month has the log's card.
  *
- *  13. THE GLOBE HIDES THE CARD, whose building it does not draw, and the plane shows it again (REV-UX5).
+ *  13. THE GLOBE HIDES THE CARD, whose building it does not draw, and the plane shows it again (REV-UX5); and (UXM1) a notch
+ *      inside the handoff, where the globe's picture is laid over the plane, the traffic lens's streets are laid after it, over it.
  *
  *  14. NOTHING IS PLACED ON THE MAP, AND LAND IS STILL BOUGHT FROM IT (UX18; UX7's placing, which this section proved until then,
  *      is gone: Jerus, 2026-12-02, "get rid of it and remove the option to place it on the map"). Build's card has one way to order,
@@ -89,6 +90,23 @@ import java.util.Set;
  *
  *  17. THE GLOBE'S VIEW IS HELD TOO (EDL1): a sitting on the ground of a city on Earth, near and far out, followed, has the log's
  *      views and no other through the wheel, a drag and a key held, and ends in its last.
+ *
+ *  18. THE LIST'S ROW UNDER THE POINTER LIGHTS ITS PLANTS (UXM1, mockup 1): in the panel, the row the scene has under the pointer
+ *      lights MapBuildings.works() of its sector, red with SectorsView's loss in the legend where it is losing; straight onto the
+ *      next row, the next one's; onto the map, nothing; moving on the row draws the map no frame; laid wide, nothing.
+ *
+ *  19. THE MONTH LIGHTS ITS BUILDINGS (UXM1, mockup 4): a sector's The month in the panel lights its works beside it (as main did,
+ *      the books' first page), and ITS BUILDINGS' row under the pointer its own kind alone, MapBuildings.kind().
+ *
+ *  20. THE TRAFFIC LENS (UXM1, mockup 5): the console's Traffic and Roads' "Traffic on the map" tint every street in view, near and
+ *      far, in the colour of the model's word for the streets' one flow (the model keeps the city's, not a street's), with a key of
+ *      its getters' words inside the map's free part; a month keeps it; Traffic again, the switch again, None and another city put
+ *      it out, and the picture is the one before; far out, a district whose plan is let go is tinted from its far picture's paved
+ *      streets.
+ *
+ *  21. THE CHAIN'S CALL-OUTS (UXM1, mockup 6): The chain in the panel has what comes in and what goes out at the town's edge,
+ *      ChainView's lines, inside the map's free part and clear of each other; the new month's a month on; none beside the list,
+ *      wide, or with the page put away.
  */
 public class MapHooksCheck {
 
@@ -143,6 +161,12 @@ public class MapHooksCheck {
 
     /** The place on Earth section 13's city is founded at. */
     static final String EARTH_SPOT = "Medellin";
+
+    /** How far inside the handoff section 13 looks at the traffic lens, in notches of the wheel: 0.1, where the globe's picture is laid over the plane at 90% (GlobeFrame.crossfade()). */
+    static final double SWAP_DEPTH = 0.1;
+
+    /** Where section 20's far picture has its paved band across (its band down at half of it) and its highway's, in plots: 96 and 200, on whole pixels of DistrictPicture.PLOTS_A_PIXEL. */
+    static final int PAVED_AT = 96, HIGHWAY_AT = 200;
 
     /** Frames drawn with nothing moved, the most months waited for a map whose plots have moved, and the houses opened in each for one whose tile has. */
     static final int STILL_FRAMES = 5, MONTHS_MOVED = 3, MONTHS_BUILT = 6, HOMES_BUILT = 40;
@@ -234,6 +258,10 @@ public class MapHooksCheck {
         pages(g, b);
         needs(g, b);
         key(b);
+        listRows(g, b);
+        monthRows(g, b);
+        trafficLens(g, b);
+        callouts(g, b);
         // Last: another city forgets what was open.
         quiet(() -> { b.light(MapBuildings.works(g, g.getSectors().byKey(Sectors.MANUFACTURING))); return null; });
         out.println("--- 10. another city: nothing of the last one's is open or lit ---");
@@ -943,6 +971,209 @@ public class MapHooksCheck {
         b.leaveLandTools();
     }
 
+    /* ----- 18 to 21: a row under the pointer, the traffic lens and The chain's call-outs (UXM1) ----- */
+
+
+    static void listRows(Game g, MapBench b) throws Exception {
+        out.println("--- 18. the list's row under the pointer lights its sector's plants on the map beside the panel, red where it is losing ---");
+        b.frame.open("ground", null, null);
+        b.openSectorsTop("The list");
+        MapBuildings.Lit page = b.lit();
+        List<SectorsView.Row> shown = SectorsView.rows(g).stream().filter(r -> r.standing() > 0 || r.onSite() > 0).toList();
+        SectorsView.Row losing = shown.stream().filter(r -> SectorsView.LOSING.equals(r.news()) && MapBuildings.works(g, r.sector()) != null).findFirst().orElse(null);
+        SectorsView.Row keeping = shown.stream().filter(r -> !SectorsView.LOSING.equals(r.news()) && MapBuildings.works(g, r.sector()) != null).findFirst().orElse(null);
+        check("fixture: the list in the panel, lighting nothing of its own, with a losing sector and one that is not", "panel".equals(b.frame.mode()) && page == null
+                && losing != null && keeping != null, b.frame.mode() + " " + page + " " + (losing == null ? "none losing" : losing.sector().key()) + " " + (keeping == null ? "none keeping" : keeping.sector().key()));
+        if (losing == null || keeping == null) return;
+
+        MapBench.Row over = rowOf(b, "sectors.row." + keeping.sector().key(), keeping.sector().label());
+        boolean hovered = over != null && b.pointAt(over);
+        MapBuildings.Lit lit = b.lit();
+        check("the row under the pointer (" + keeping.sector().label() + ") lights its works, MapBuildings.works(), in their owners' colours", hovered
+                && MapBuildings.works(g, keeping.sector()).equals(lit), hovered + " " + (lit == null ? "none" : lit.key() + " " + lit.tone()));
+        check("...the legend beside the panel, and no loss said", b.legendBox() != null && b.legendBox()[0] >= MapBench.panelWidth()
+                && b.legendWords().stream().noneMatch(w -> w.startsWith("losing ")), String.valueOf(b.legendWords()));
+        boolean idle = b.frame.mapIdle(IDLE_MS);
+        long f0 = b.frame.mapFrames();
+        for (int i = 1; i <= 6; i++) b.pointer(over.x() + 3 * i, over.y());
+        long f1 = b.frame.mapFrames();
+        check("...and the pointer moving on the row draws the map no frame (" + f0 + ", then " + f1 + ")", idle && f1 == f0 && keeping.sector().label().equals(b.lit() == null ? null : b.lit().title()));
+
+        MapBench.Row red = rowOf(b, "sectors.row." + losing.sector().key(), losing.sector().label());
+        hovered = red != null && b.pointAt(red);
+        lit = b.lit();
+        check("straight onto a losing sector's row (" + losing.sector().label() + "): its works lit red", hovered && MapBuildings.works(g, losing.sector()).toned(MapBench.bad()).equals(lit),
+                hovered + " " + (lit == null ? "none" : lit.key() + " " + lit.tone()));
+        check("...the legend says what it loses a month, SectorsView's (" + MapBench.losingWords(losing.kept()) + ")", b.legendWords().contains(MapBench.losingWords(losing.kept()))
+                && b.underWords().equals(List.of(MapBench.losingWords(losing.kept()))), String.valueOf(b.legendWords()));
+
+        b.pointerOnMap();
+        check("the pointer onto the map: the list's own again, nothing lit, nothing said of a loss", b.lit() == null && b.legendBox() == null && b.underWords().isEmpty(),
+                b.lit() == null ? "" : b.lit().key());
+
+        b.frame.pathButton("Wide");
+        MapBench.Row wide = rowOf(b, "sectors.row." + keeping.sector().key(), keeping.sector().label());
+        hovered = wide != null && b.pointAt(wide);
+        check("laid wide, the row under the pointer lights nothing under the page", "wide".equals(b.frame.mode()) && hovered && b.lit() == null, b.frame.mode() + " " + hovered);
+        b.pointer(2, 2);
+        b.frame.key(KeyCode.ESCAPE);
+        b.frame.open("ground", null, null);
+    }
+
+    /** A row on show with this id and these words, scrolled into the page's view; null where there is none. */
+    static MapBench.Row rowOf(MapBench b, String id, String word) throws Exception {
+        try {
+            b.reveal(id, word);
+        } catch (IllegalArgumentException none) {
+            return null;
+        }
+        return b.rows(id).stream().filter(r -> r.id().equals(id) && r.words().contains(word)).findFirst().orElse(null);
+    }
+
+    static void monthRows(Game g, MapBench b) throws Exception {
+        out.println("--- 19. a sector's The month lights its works beside the panel, and the building row under the pointer its own kind alone ---");
+        Sector works = g.getSectors().byKey(Sectors.MANUFACTURING);
+        b.frame.open("ground", null, null);
+        b.openBooks(works);
+        // As on main (section 7's books in the panel): The month is the books' first page, and its works are lit beside it.
+        check("The month in the panel lights the sector's works beside it", "panel".equals(b.frame.mode()) && MapBuildings.works(g, works).equals(b.lit()),
+                b.frame.mode() + " " + (b.lit() == null ? "none" : b.lit().key()));
+        List<BuildingsTemplate> kinds = MapBuildings.works(g, works).kinds().stream().map(MapBuildings.Kind::template)
+                .filter(t -> g.getBuildingManager().getQuantity(t.getId()) > 0).toList();
+        MapBench.Row first = kinds.isEmpty() ? null : rowOf(b, "sector.building", kinds.get(0).getName());
+        // (each row found just before the pointer goes to it: revealing one scrolls the page under the other)
+        check("fixture: ITS BUILDINGS has two rows of kinds that stand", kinds.size() >= 2 && first != null, kinds.stream().map(BuildingsTemplate::getName).toList().toString());
+        if (kinds.size() < 2 || first == null) return;
+        boolean hovered = b.pointAt(first);
+        check("the row under the pointer (" + kinds.get(0).getName() + ") lights its kind alone, MapBuildings.kind()", hovered && MapBuildings.kind(g, kinds.get(0)).equals(b.lit()),
+                hovered + " " + (b.lit() == null ? "none" : b.lit().key()));
+        MapBench.Row second = rowOf(b, "sector.building", kinds.get(1).getName());
+        hovered = second != null && b.pointAt(second);
+        check("...the next row's its own (" + kinds.get(1).getName() + ")", hovered && MapBuildings.kind(g, kinds.get(1)).equals(b.lit()), hovered + " " + (b.lit() == null ? "none" : b.lit().key()));
+        b.pointerOnMap();
+        check("...and the pointer onto the map lights the works again", MapBuildings.works(g, works).equals(b.lit()), b.lit() == null ? "none" : b.lit().key());
+        b.frame.close();
+        b.frame.open("ground", null, null);
+    }
+
+    static void trafficLens(Game g, MapBench b) throws Exception {
+        out.println("--- 20. the traffic lens tints every street by the streets' one flow, its key the model's words: from the console and from Roads ---");
+        b.frame.open("ground", null, null);
+        b.drawn();
+        check("fixture: the lens is off, and no street is tinted", !b.trafficOn() && b.streetsTinted() == 0 && b.trafficKey().isEmpty() && b.trafficKeyBox() == null);
+        int[][] plain = b.picture();
+
+        b.consoleLens("Traffic");
+        b.drawn();
+        check("the console's Traffic puts it on, on the ground", b.trafficOn() && "ground".equals(b.frame.mode()), b.frame.mode());
+        check("...the districts in view tinted, in the colour of the model's word for the flow (" + MapBench.trafficToneOf(g) + ")", b.streetsTinted() > 0
+                && MapBench.trafficToneOf(g).equals(b.streetsTone()), b.streetsTinted() + " " + b.streetsTone());
+        check("...its key the model's: the flow and its word, the grain, the thresholds", b.trafficKey().equals(MapBench.trafficKeyOf(g)) && b.trafficKey().contains(MapBench.keyGrain()),
+                String.valueOf(b.trafficKey()));
+        check("...inside the map's free part, over the console", within(b.trafficKeyBox(), b.freeMap()), java.util.Arrays.toString(b.trafficKeyBox()) + " in " + java.util.Arrays.toString(b.freeMap()));
+        check("...and the canvas is not the one without it", !java.util.Arrays.equals(plain[1], b.picture()[1]));
+
+        b.consoleLens("Traffic");
+        b.drawn();
+        check("Traffic again puts it out: no street tinted, no key, the picture the one before", !b.trafficOn() && b.streetsTinted() == 0 && b.trafficKeyBox() == null
+                && java.util.Arrays.equals(plain[1], b.picture()[1]));
+
+        b.openInfrastructure("Roads");
+        boolean on = b.roadsTraffic();
+        b.drawn();
+        check("Roads' \"Traffic on the map\" puts it on beside the panel, and says so", "panel".equals(b.frame.mode()) && on && b.trafficOn() && b.streetsTinted() > 0,
+                b.frame.mode() + " " + on + " " + b.streetsTinted());
+        check("...its key clear of the panel", b.trafficKeyBox() != null && b.trafficKeyBox()[0] >= MapBench.panelWidth() && within(b.trafficKeyBox(), b.freeMap()),
+                java.util.Arrays.toString(b.trafficKeyBox()));
+        quiet(() -> { b.frame.month(); return null; });
+        b.drawn();
+        check("...a month keeps it, its colour and key the new month's getters", b.trafficOn() && MapBench.trafficToneOf(g).equals(b.streetsTone())
+                && b.trafficKey().equals(MapBench.trafficKeyOf(g)), String.valueOf(b.trafficKey()));
+        on = b.roadsTraffic();
+        b.drawn();
+        check("...pressed again, out, and it says so", !on && !b.trafficOn() && b.streetsTinted() == 0);
+        b.roadsTraffic();
+        b.consoleLens("None");
+        b.drawn();
+        check("the console's None puts it out too, and Roads says so", !b.trafficOn() && !b.roadsTrafficShowsOn() && b.streetsTinted() == 0);
+
+        b.roadsTraffic();
+        b.frame.close();
+        double[] view = b.view();
+        b.lookAt(view[0], view[1], 0.5);
+        b.drawn();
+        check("far out, the districts' streets still tinted (level " + b.level() + ")", b.trafficOn() && b.streetsTinted() > 0, String.valueOf(b.streetsTinted()));
+        int[][] far = b.stillPicture();
+        double[] farKey = b.trafficKeyBox();
+        String farTone = b.streetsTone();
+        b.traffic(false);
+        b.drawn();
+        int[][] bare = b.stillPicture();
+        int seen = far == null || bare == null || farTone == null ? -1 : MapBench.toned(far, bare, farTone, farKey);
+        check("...and seen: " + seen + " pixels laid in its tone, a third of the way or more, against the same view without it, its key left out", seen > 0);
+        // Where a district's plan is let go (a map keeps CityMap.PLANS_KEPT, fewer than the far view's pictures) the lens reads its far
+        // picture: a district's picture of a paved band across and one down, and a highway's band, has the paved blocks tinted and no other.
+        byte[] plots = new byte[World.DISTRICT * World.DISTRICT];
+        for (int i = 0; i < DistrictPicture.PLOTS_A_PIXEL; i++) for (int k = 0; k < World.DISTRICT; k++) plots[(HIGHWAY_AT + i) * World.DISTRICT + k] = DistrictPicture.HIGHWAY;
+        for (int i = 0; i < DistrictPicture.PLOTS_A_PIXEL; i++) for (int k = 0; k < World.DISTRICT; k++) {
+            plots[(PAVED_AT + i) * World.DISTRICT + k] = DistrictPicture.PAVED;
+            plots[k * World.DISTRICT + PAVED_AT / 2 + i] = DistrictPicture.PAVED;      // across the highway's band too: paved there
+        }
+        DistrictPicture pic = DistrictPicture.of(plots, 1, 1, 0, 0);
+        int coarse = 4 * DistrictPicture.PLOTS_A_PIXEL, across = DistrictPicture.SIDE, down = DistrictPicture.SIDE / 4;
+        int fine = MapBench.pictureStreets(pic, DistrictPicture.PLOTS_A_PIXEL), wide = MapBench.pictureStreets(pic, coarse);
+        check("far out, a district whose plan is let go is tinted from its far picture: its paved blocks, " + fine + " at 8 plots a pixel and "
+                + wide + " at 32, and not its highway's", fine == 2 * across - 1 && wide == 2 * down - 1, (2 * across - 1) + " and " + (2 * down - 1) + " wanted");
+        b.traffic(true);
+        b.drawn();
+        b.lookAt(view[0], view[1], view[2]);
+        b.frame.anotherCity();
+        b.drawn();
+        check("another city puts it out", !b.trafficOn() && b.streetsTinted() == 0 && b.trafficKeyBox() == null);
+        b.frame.open("ground", null, null);
+    }
+
+    static void callouts(Game g, MapBench b) throws Exception {
+        out.println("--- 21. The chain beside the map has its call-outs at the town's edge: what comes in and what goes out, ChainView's ---");
+        b.frame.open("ground", null, null);
+        b.openSectorsTop("The chain");
+        b.drawn();
+        List<List<String>> said = MapBench.calloutsOf(g);
+        check("fixture: The chain in the panel, the town on the map", "panel".equals(b.frame.mode()) && b.townBox() != null, b.frame.mode());
+        check("what comes in: all the businesses buy abroad, and where the chain breaks, ChainView's", b.calloutIn().equals(said.get(0)), b.calloutIn() + " against " + said.get(0));
+        check("what goes out: all they sell abroad, by the sectors that sell most, ChainView's", b.calloutOut().equals(said.get(1)), b.calloutOut() + " against " + said.get(1));
+        double[] free = b.freeMap(), in = b.calloutInBox(), outs = b.calloutOutBox();
+        check("...both inside the map's free part, clear of the panel and the console, and of each other", within(in, free) && within(outs, free) && !meet(in, outs),
+                java.util.Arrays.toString(in) + " " + java.util.Arrays.toString(outs) + " in " + java.util.Arrays.toString(free));
+        quiet(() -> { b.frame.month(); return null; });
+        b.drawn();
+        said = MapBench.calloutsOf(g);
+        check("a month: the new month's", b.calloutIn().equals(said.get(0)) && b.calloutOut().equals(said.get(1)));
+        b.openSectorsTop("The list");
+        b.drawn();
+        check("the list beside the map has none", b.calloutIn().isEmpty() && b.calloutInBox() == null && b.calloutOutBox() == null);
+        b.openSectorsTop("The chain");
+        b.frame.pathButton("Wide");
+        b.drawn();
+        check("The chain laid wide has none on the map under it", "wide".equals(b.frame.mode()) && b.calloutInBox() == null);
+        b.frame.key(KeyCode.ESCAPE);
+        b.drawn();
+        check("...folded back, they are there again", "panel".equals(b.frame.mode()) && b.calloutInBox() != null);
+        b.frame.close();
+        b.drawn();
+        check("the page put away, none", b.calloutInBox() == null && b.calloutOutBox() == null);
+    }
+
+    /** Whether a box {x, y, w, h} lies inside {left, top, right, bottom}. */
+    static boolean within(double[] box, double[] room) {
+        return box != null && box[0] >= room[0] && box[1] >= room[1] && box[0] + box[2] <= room[2] && box[1] + box[3] <= room[3];
+    }
+
+    /** Whether two boxes {x, y, w, h} overlap. */
+    static boolean meet(double[] a, double[] c) {
+        return a[0] < c[0] + c[2] && c[0] < a[0] + a[2] && a[1] < c[1] + c[3] && c[1] < a[1] + a[3];
+    }
+
     /* ----- 8 and 9 ----- */
 
     static void needs(Game g, MapBench b) throws Exception {
@@ -1570,6 +1801,21 @@ public class MapHooksCheck {
         if (view != null) b.lookAt(view[0], view[1], view[2]);
         b.frame.mapIdle(IDLE_MS);
         check("...and back on the plane it is, with its building", b.cardBox() != null && at != null && b.boxOf(at) != null && inside(b.cardBox(), b.frame.groundBox()));
+        // (UXM1) A notch inside the handoff the globe's picture is laid over the plane (MapView's swap): the lens's streets go over it.
+        // This town is a street pixel or two at that scale, too few to read by their pixels: the frame's own order is read, and
+        // section 20 sees the streets far out by their pixels.
+        if (view != null) {
+            b.traffic(true);
+            b.lookAt(view[0], view[1], Math.pow(GlobeFrame.ZOOM_STEP, SWAP_DEPTH) / GlobeFrame.HANDOFF_PLOTS);
+            b.stillPicture();
+            double[] near = b.view();
+            double laid = near == null ? 0 : GlobeFrame.crossfade(World.PLOT_M / 1000 / near[2]);
+            int tinted = b.streetsTinted();
+            check("a notch inside the handoff, the globe's picture laid over the plane at " + Math.round(laid * 100) + "%: the traffic lens's streets ("
+                    + tinted + " districts) are laid after it, over it", laid > 0 && tinted > 0 && b.streetsOverSwap());
+            b.traffic(false);
+            b.drawn();
+        }
         b.frame.shut();
     }
 

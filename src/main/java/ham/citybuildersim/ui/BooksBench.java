@@ -340,6 +340,50 @@ public final class BooksBench {
         });
     }
 
+    /**
+     * A share's ladder drawn with all five marks on the book and then redrawn with the marks named gone off it (NaN),
+     * against a ladder drawn new with those marks (HF1): each part that differs, by its place, its shown or hidden and
+     * its bounds, as KeptCheck's signature reads them; empty when the redraw is the ladder built new.
+     */
+    public static List<String> ladderRedrawnAgainstNew(String... off) throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> gone = List.of(off);
+            String[] names = { "bid", "ask", "quote", "last", "fair value" };
+            double[] at = { 98, 102, 100, 99, 105 };
+            List<SectorScreen.ShareLadder.Mark> all = new ArrayList<>(), now = new ArrayList<>();
+            for (int i = 0; i < names.length; i++) {
+                all.add(new SectorScreen.ShareLadder.Mark(names[i], at[i], Palette.MONEY));
+                now.add(new SectorScreen.ShareLadder.Mark(names[i], gone.contains(names[i]) ? Double.NaN : at[i], Palette.MONEY));
+            }
+            SectorScreen.ShareLadder kept = new SectorScreen.ShareLadder(), fresh = new SectorScreen.ShareLadder();
+            new Scene(new javafx.scene.Group(kept));
+            new Scene(new javafx.scene.Group(fresh));
+            kept.set(all);
+            laidOut(kept);
+            kept.set(now);
+            laidOut(kept);
+            fresh.set(now);
+            laidOut(fresh);
+            List<String> differ = new ArrayList<>();
+            for (int i = 0; i < kept.getChildren().size(); i++) {
+                String k = partOf(kept.getChildren().get(i)), f = partOf(fresh.getChildren().get(i));
+                if (!k.equals(f)) differ.add("part " + i + ": redrawn " + k + ", new " + f);
+            }
+            return differ;
+        });
+    }
+
+    private static void laidOut(Region ladder) {
+        ladder.applyCss();
+        ladder.resize(600, ladder.prefHeight(-1));
+        ladder.layout();
+    }
+
+    private static String partOf(Node n) {
+        Bounds b = n.getLayoutBounds();
+        return String.format("%s at %.1f,%.1f %.1fx%.1f", n.isVisible() ? "shown" : "hidden", n.getLayoutX(), n.getLayoutY(), b.getWidth(), b.getHeight());
+    }
+
     /** Revenue's lines or Spending's as the page lists them, whole: a name and what it came to. */
     public java.util.Map<String, Double> lines(String page) {
         var na = g.getEconomyManager().getNationalAccounts();
