@@ -904,7 +904,7 @@ public final class CityNeeds {
     private static Need homes(Game game, Words w, SitePace pace) {
         // Who lives past the census line, overcrowded, wants a home as much as who has none (RES3c, 2026-11-25, call A).
         double unplaced = game.getFamilies().getStillUnplaced(), wanting = game.getHouseholdsWantingAHome();
-        double households = Math.max(wanting, game.getFamilies().totalHouseholds());
+        double households = Math.max(wanting, game.getFamilies().countedHouseholds());
         List<Need> one = new ArrayList<>(1);
         over(one, "HOMES", unplaced >= .5 ? w.people(unplaced) + " with nowhere to live"
                         : wanting >= .5 ? w.people(wanting) + " overcrowded" : "everybody housed",

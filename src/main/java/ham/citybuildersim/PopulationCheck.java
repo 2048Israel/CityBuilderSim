@@ -1650,12 +1650,17 @@ public class PopulationCheck {
          * one and was refused - correctly, and it is a better test for having
          * had to learn it. The tail is spliced from the BACK first so the
          * orphan block's offset is still the one measured on the original.
+         *
+         * THREE SINCE HF1 (2026-12-02): the out of work's own households'
+         * children, by band, are the save's last block (FamilyModel
+         * .aloneSlots()), so a band added is a slot at the very end too.
          */
         String[] withExtra = java.util.Arrays.copyOf(names, bands + 1);
         withExtra[bands] = "A_BAND_FROM_THE_FUTURE";
-        // The kin block's band slot is before the young's two matrices since HS2 (FamilyModel.stageSlots()).
-        double[] widened = spliceOneSlot(savedFamilies,
-                savedFamilies.length - FamilyModel.stageSlots(shapes.length), 8_888);
+        // The alone's band slot is the save's last (HF1); the kin block's is before the young's two matrices since HS2 (FamilyModel.stageSlots()).
+        double[] widened = spliceOneSlot(savedFamilies, savedFamilies.length, 6_666);
+        widened = spliceOneSlot(widened,
+                savedFamilies.length - FamilyModel.aloneSlots(bands) - FamilyModel.stageSlots(shapes.length), 8_888);
         widened = spliceOneSlot(widened, orphanBlockEnd(bands, shapes.length), 7_777);
 
         FamilyModel wider = new FamilyModel();

@@ -728,8 +728,8 @@ public class OutsideCheck {
             HouseholdAccounts books = g.getHouseholds();
             check("the closing month pays the EI of the pool it opened with",
                     e.getEiBenefits(), beforeClosing, 1e-9);
-            check("...and the out of work are credited that figure, the same month",
-                    books.getRowBenefits(HouseholdAccounts.UNEMPLOYED), e.getEiBenefits(), 1e-9);
+            check("...and the out of work are credited that figure, the same month (on their own row and at their families' tables)",
+                    outOfWorkCredited(books), e.getEiBenefits(), 1e-9);
             double struck = u.getBenefitsPaid();
             assertTrue("fixture: the closing moved the bill, so a month's lag would show",
                     struck > beforeClosing + 1e-6);
@@ -739,7 +739,78 @@ public class OutsideCheck {
             check("the month after pays the bill the closing struck",
                     e.getEiBenefits(), struck, 1e-9);
             check("...and the out of work are credited it in the month it is paid",
-                    books.getRowBenefits(HouseholdAccounts.UNEMPLOYED), struck, 1e-9);
+                    outOfWorkCredited(books), struck, 1e-9);
+            /*
+             * THE FAMILIES BID FOR A HOME ON WHAT THEY ARE PAID (HF1, REV-HF1 P1). Since HF1 the out of work at a family's table are in
+             * its working cell, and the housing clearing priced every grown-up of a working cell at a full net wage (Game
+             * .clearTypedHousing()'s currentIncome): the families bid on a wage nobody was paid, and a layoff did not lower what they
+             * could pay for a home. In the month after the closing, every working cell with grown-ups at its table out of work is
+             * priced at its earners' net wages and their EI: the tier's net wage, as the clearing has always averaged it over the
+             * tier's jobs, on the cell's earners, and on each of those at the table the EI the tier's row is paid by the out of work
+             * at its tables (HouseholdAccounts' rows).
+             */
+            double[] net = new double[PayTier.values().length];
+            int[] kinds = new int[net.length];
+            double[] wageOf = people.getWagesPerType();
+            for (JobType job : JobType.values()) {
+                int tier = PayTier.of(job).ordinal();
+                net[tier] += wageOf[job.ordinal()] * Math.max(0, 1 - e.getTaxPolicy().payslipShare(WageBand.of(job)));
+                kinds[tier]++;
+            }
+            for (int t = 0; t < net.length; t++) if (kinds[t] > 0) net[t] /= kinds[t];
+            double worstBid = 0, cellsAtTable = 0, wageBid = 0, paidBid = 0;
+            for (Household c : g.getHouseholdBalance().cells()) {
+                if (!(c instanceof WorkingHousehold) || c.shape() == null) continue;
+                double share = f.outOfWorkAtTable(c.shape()), struckBid = g.getStruckHousingIncome(c.key());
+                if (share <= 0 || !Double.isFinite(struckBid)) continue;
+                int t = c.tier().ordinal();
+                double at = books.getOutOfWorkAtTable(c.tier()), each = at > 0 ? books.getRowBenefits(t) / at : 0;
+                double expected = net[t] * c.earningWeight() * (1 - share) + c.grownUps() * share * each;
+                worstBid = Math.max(worstBid, Math.abs(struckBid - expected) / Math.max(1, expected));
+                cellsAtTable++;
+                wageBid += c.households() * net[t] * c.earningWeight();
+                paidBid += c.households() * struckBid;
+            }
+            System.out.printf("   %,.0f working cells with the out of work at their tables (%.2f%% of their grown-ups): their households bid on %,.2f"
+                    + " a month in all, not the %,.2f of a full wage for every grown-up%n", cellsAtTable, 100 * f.outOfWorkAtTableShare(), paidBid, wageBid);
+            double tablesPaid = 0;
+            for (PayTier t : PayTier.values()) tablesPaid += books.getRowBenefits(t.ordinal());
+            assertTrue("fixture: after the closing some of the out of work are at a family's table, and the tables are paid EI",
+                    cellsAtTable > 0 && f.getOutOfWorkAtTable() > 0 && tablesPaid > 0);
+            assertTrue("...so the families at those tables bid less than a full wage for every grown-up", paidBid < wageBid);
+            check("a working cell bids for a home on its earners' net wages and its table's EI, not a wage for every grown-up (relative, the worst cell)",
+                    worstBid, 0, 1e-9);
+            /*
+             * ...AND HOUSEHOLD MONEY DRAWS WHAT THEY ARE PAID (HF1, 2026-12-05). HouseholdFlow.of drew a household's wages as a wage
+             * for every earner and its pension band as the income less that, so a family with an adult out of work at its table drew
+             * a negative pension, refused, and a flow that missed its left over (SankeyCheck, HF1's second dry run: COUPLE at
+             * UNSKILLED, -8.06e-4). The flow and the statement's lines read statementFor()'s own three (incomePartsFor()).
+             */
+            double worstFlow = 0, worstLeft = 0, eiDrawn = 0, cellsWithEi = 0, worstSum = 0;
+            int refused = 0;
+            for (FamilyStructure shape : FamilyStructure.values()) {
+                for (PayTier tier : PayTier.values()) {
+                    if (shape.isRetired() || f.get(shape, tier) <= 0 || f.outOfWorkAtTable(shape) <= 0) continue;
+                    HouseholdAccounts.Statement s = books.statementFor(f, shape, tier);
+                    HouseholdAccounts.IncomeParts in = books.incomePartsFor(f, shape, tier);
+                    if (in.benefit() <= 0) continue;
+                    cellsWithEi++;
+                    Sankey flow = HouseholdFlow.of(books, f, shape, tier);
+                    refused += flow.refused().size() + flow.foot().size();
+                    worstFlow = Math.max(worstFlow, Math.max(Math.abs(flow.out(HouseholdFlow.BENEFITS) - in.benefit()),
+                            Math.max(Math.abs(flow.out(HouseholdFlow.WAGES) - in.wages()), Math.abs(flow.out(HouseholdFlow.PENSION) - in.pension()))));
+                    worstLeft = Math.max(worstLeft, Math.abs(HouseholdFlow.left(flow) - s.left()));
+                    worstSum = Math.max(worstSum, Math.abs(in.total() - s.income()));
+                    eiDrawn += f.get(shape, tier) * flow.out(HouseholdFlow.BENEFITS);
+                }
+            }
+            System.out.printf("   %,.0f shape-and-tier cells with EI at their tables; their flows draw %,.4f of it a month in all%n", cellsWithEi, eiDrawn);
+            assertTrue("fixture: some families with an adult out of work at their table are paid EI in their statement", cellsWithEi > 0);
+            check("a family's statement takes in its earners' wages, its table's EI and its pensions, no more (the worst cell)", worstSum, 0, 0);
+            assertTrue("Household money's flow of each refuses no band and foots at every node (" + refused + " refused or not footing)", refused == 0);
+            check("...draws its wages, its table's EI and its pensions as the statement's three, each a band of its own (the worst cell)",
+                    worstFlow, 0, 1e-9);
+            check("...and ends in the statement's left over (the worst cell)", worstLeft, 0, 1e-5);
             MoneyAudit.Result r = g.getLastMoneyAudit();
             assertTrue("and both months pass the money audit",
                     closed.relative() < 1e-6 && r.relative() < 1e-6);
@@ -897,5 +968,15 @@ public class OutsideCheck {
         System.out.println();
         System.out.println(fails == 0 ? "The people outside the families are on the books." : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /**
+     * What the out of work were credited in the month: the out-of-work row's EI, and since HF1 the EI of those at a family's table, on
+     * their family's tier row (HouseholdAccounts: every tier row's benefit is that EI and nothing else).
+     */
+    static double outOfWorkCredited(HouseholdAccounts books) {
+        double credited = books.getRowBenefits(HouseholdAccounts.UNEMPLOYED);
+        for (PayTier tier : PayTier.values()) credited += books.getRowBenefits(tier.ordinal());
+        return credited;
     }
 }

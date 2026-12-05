@@ -815,12 +815,39 @@ public class AuctionCheck {
         }
     }
 
+    /** The bank's room for the city's paper (face) sections 7 and 8 hand the lineup city at least, as a share of the
+     *  households' savings past their cushion (HF1): all of it, twenty of section 7's sales (5% each) or five of section 8's
+     *  (20%). Main's city had 37,504 of its own at month 61 against their 5,100 or so, so there it hands nothing. */
+    static final double ROOM_OF_SPARE = 1;
+
+    /**
+     * The bank's room for the city's paper, handed (HF1): capital put in from abroad (Bank.injectCapital, as the world's
+     * shareholders would) until the auction reads at least `room` of face, where the played city left it less. Its room is
+     * its capital (D20, Game.biddersNow()), and a bank whose capital a crash has taken sits the auction out, as it should.
+     * HF1's lineup city came to month 61 with its own share book marked down by 1,940 in four months, its equity 170 on a
+     * weighted book of 12,135 (main's: 1,113 on 6,412): no room, and the households alone took a third of the ten-year
+     * sale. Between months, so the next month's audit opens on it (Game reads its pools at the month's start).
+     */
+    static void handRoom(Game g, double room) {
+        Bank bank = g.getBank();
+        for (int round = 0; round < 4 && !bank.isInResolution() && g.auctionBidders().bankRoomFace() < room; round++) {
+            double capital = Math.max(0, bank.equity() / bank.capitalMinimum() - bank.getWeightedBook()) / Bank.RISK_CITY;
+            double pending = Math.max(0, capital - g.auctionBidders().bankRoomFace());   // what this month's sales already hold
+            double need = bank.capitalMinimum() * (bank.getWeightedBook() + (room + pending) * Bank.RISK_CITY) - bank.equity();
+            bank.injectCapital(Math.max(0, need) * (1 + 1e-6) + 1e-6);
+        }
+    }
+
     /* ============== 7. the lineup in a city ============== */
     static void section7(Game city) {
         out.println("--- 7. the lineup in a city: a line opens, reopens while it is the benchmark, and is not reopened past that ---");
         DebtManager ledger = city.getDebtManager();
         handSpare(city, HANDED_SPARE);
         double spare = city.getHouseholdBalance().spareForPaper();
+        handRoom(city, ROOM_OF_SPARE * spare);
+        assertTrue("fixture: the bank has room for ROOM_OF_SPARE of the households' spare in the city's paper, or more ("
+                + Math.round(city.auctionBidders().bankRoomFace()) + " against " + Math.round(spare) + ")",
+                city.auctionBidders().bankRoomFace() >= ROOM_OF_SPARE * spare);
         double ask = Math.max(100 * PriceLevel.FACTOR, spare * .05);
         out.printf("   m%d: households hold $%,.0fk past their cushion; each sale below asks $%,.0fk of face%n",
                 city.getMonth(), spare, ask);
@@ -975,6 +1002,10 @@ public class AuctionCheck {
         play(city);                                    // section 7's last sales settle here, not in the month under test
         handSpare(city, HANDED_SPARE);                 // FS15: section 7's sales took what was handed there
         double spare = hb.spareForPaper();
+        handRoom(city, ROOM_OF_SPARE * spare);         // HF1: and the bank its room, which a crash in its share book can take
+        assertTrue("fixture: the bank has room for ROOM_OF_SPARE of the households' spare in the city's paper, or more ("
+                + Math.round(city.auctionBidders().bankRoomFace()) + " against " + Math.round(spare) + ")",
+                city.auctionBidders().bankRoomFace() >= ROOM_OF_SPARE * spare);
         double askFace = Math.max(100 * PriceLevel.FACTOR, spare * .2);
         assertTrue("fixture: households with savings past the cushion", spare > 0);
 

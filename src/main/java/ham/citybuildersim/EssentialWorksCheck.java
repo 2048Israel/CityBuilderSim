@@ -265,9 +265,19 @@ public final class EssentialWorksCheck {
         out.println("--- prevented losses use the service the economy actually loses ---");
         Game g = town(root, "prevented-loss");
         g.setCashForTest(1e14);
-        quietly(() -> g.buildStack(g.getBuildingManager().getTemplateByName("Construction Depot"), 8, true));
+        /*
+         * THE CREWS BUILD THE PLANT WITHIN ITS LIFE (HF1, 2026-12-05), the fixture's own depots: a prevented loss is counted
+         * from the month the plant would stand, so one quoted past its life prevents none. With eight depots the plant's
+         * 87,000 points waited 217 months on main and 245 on HF1, where the town's builders fill 39.9% of their posts against
+         * main's 42.5% (the crews' output at every post 355 against 401; capacity, roads, health and repairs the same): a
+         * path's labour, and 10% of margin. Twelve wait 167 months on HF1 and 150 on main.
+         */
+        quietly(() -> g.buildStack(g.getBuildingManager().getTemplateByName("Construction Depot"), 12, true));
         BuildAdvice.Measure power = BuildAdvice.Measure.of(BuildAdvice.Kind.POWER);
         BuildingsTemplate coal = g.getBuildingManager().getTemplateByName("Coal Power Plant");
+        double wait = g.quoteBuild(coal, 1).months;
+        check("fixture: the town's crews would build a coal plant within its life (" + Math.round(wait) + " months of "
+                + BuildAdvice.LIFE_MONTHS + ")", wait < BuildAdvice.LIFE_MONTHS);
         UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
         u.setWattsConsumption(u.getProduction() * 2);
         for (Sector sector : g.getSectors().all()) sector.setEnergyRatio(.5);

@@ -3,7 +3,8 @@ package ham.citybuildersim;
 import java.util.List;
 
 /**
- * A household's month as a Sankey (UX20, docs/queue/UX20.md 8, study UX19A mockup 13): the wages, and a pension
+ * A household's month as a Sankey (UX20, docs/queue/UX20.md 8, study UX19A mockup 13): the wages, the EI of an adult out
+ * of work at its table (HF1) and a pension
  * where the household has one, into the tax and the take-home; the take-home into the rent, the shopping basket,
  * the fuel, fares and fees, and the month's left over, a closing band; the fees into their seven parts
  * (HouseholdAccounts.feePartsFor()), so no band is a remainder. And a tier's month, every household of it, from the
@@ -41,15 +42,19 @@ public final class HouseholdFlow {
     public static Sankey of(HouseholdAccounts hh, FamilyModel families, FamilyStructure shape, PayTier tier) {
         HouseholdAccounts.Statement s = hh.statementFor(families, shape, tier);
         HouseholdAccounts.FeeParts f = hh.feePartsFor(shape, tier);
-        double wages = shape.earners() * hh.wagePerEarner(families, tier);
+        // The income by kind, statementFor()'s own three (HF1): the wages its earners at work bring, the EI of an
+        // out-of-work adult at its table, the pensions; never the income less a wage for every grown-up.
+        HouseholdAccounts.IncomeParts in = hh.incomePartsFor(families, shape, tier);
         Sankey.Builder b = Sankey.builder(Sankey.Unit.MONEY).style(Sankey.Style.PANEL.withHeads(HEADS));
         b.node(TAKE_HOME, "Take-home", 1, "TEXT_LABEL", Sankey.Icon.HOUSEHOLDS, null, false, "what is left of the pay after the tax");
         b.node(WAGES, shape.earners() == 1 ? "One wage" : shape.earners() + " wages", 0, "MONEY", Sankey.Icon.WORK, null, false, tier.getLabel());
         b.node(PENSION, "Pension", 0, "MONEY_LIGHT", Sankey.Icon.COIN, null, false, null);
+        b.node(BENEFITS, "EI", 0, "MONEY_LIGHT", Sankey.Icon.COIN, null, false, "an adult at the table out of work");
         b.node(TAX, "Tax and contributions", 1, "MONEY_DARK", Sankey.Icon.GOVERNMENT, TAX_DOOR, false, "to the city");
         b.flow(WAGES, TAX, s.tax());
-        b.flow(WAGES, TAKE_HOME, wages - s.tax());
-        b.flow(PENSION, TAKE_HOME, s.income() - wages);
+        b.flow(WAGES, TAKE_HOME, in.wages() - s.tax());
+        b.flow(PENSION, TAKE_HOME, in.pension());
+        b.flow(BENEFITS, TAKE_HOME, in.benefit());
         spend(b, s.rent(), s.shopping(), s.fees());
         b.close(TAKE_HOME,
                 new Sankey.Node(SHORT, SHORT_WORDS, 0, "TEXT_SPENT", Sankey.Icon.NONE, null, true, "the month cost more than came in"),
