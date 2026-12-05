@@ -752,6 +752,20 @@ public final class MapBench {
     public List<String> trafficKey() throws Exception { return fx(() -> map().lenses().keyLines()); }
     public double[] trafficKeyBox() throws Exception { return fx(() -> map().lenses().keyBox()); }
 
+    /** How far apart two pixels' channels must be, at the most apart, for the eye to see another colour: 80 of 255. */
+    public static final int SEEN = 80;
+
+    /** The pixels of two pictures of one size (picture()) whose channels lie `least` or more apart, at the most apart. */
+    public static int differing(int[][] a, int[][] b, int least) {
+        int n = 0;
+        for (int i = 0; i < Math.min(a[1].length, b[1].length); i++) {
+            int p = a[1][i], q = b[1][i], most = 0;
+            for (int shift = 0; shift <= 16; shift += 8) most = Math.max(most, Math.abs((p >> shift & 0xff) - (q >> shift & 0xff)));
+            if (most >= least) n++;
+        }
+        return n;
+    }
+
     /** What the traffic lens says of a city, from its getters alone: the key's lines, and the streets' colour. */
     public static List<String> trafficKeyOf(Game g) { return MapLenses.keyLinesOf(g.getInfrastructureManager()); }
     public static String trafficToneOf(Game g) { return MapLenses.toneOf(g.getInfrastructureManager()); }

@@ -1095,6 +1095,13 @@ public class MapHooksCheck {
         b.lookAt(view[0], view[1], 0.5);
         b.drawn();
         check("far out, the districts' streets still tinted (level " + b.level() + ")", b.trafficOn() && b.streetsTinted() > 0, String.valueOf(b.streetsTinted()));
+        int[][] far = b.picture();
+        b.consoleLens("None");
+        b.drawn();
+        int seen = MapBench.differing(far, b.picture(), MapBench.SEEN);
+        check("...and seen: " + seen + " pixels plainly another colour than the same view without it", seen > 0);
+        b.consoleLens("Traffic");
+        b.drawn();
         b.lookAt(view[0], view[1], view[2]);
         b.frame.anotherCity();
         b.drawn();

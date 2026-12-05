@@ -34,9 +34,9 @@ import javafx.scene.text.Text;
  * so: a street-by-street picture, as mockup 5 drew it, would be a figure the model does not have.
  *
  * <p>CHEAP. A district's streets are read once a plan of it (CityMap.Drawn's street codes, of a district already planned:
- * nothing is planned here) into a picture of its plots in the lens's colour, a few a frame, and kept while the plan and the
- * colour stand; a frame draws one picture a district in view. The call-outs' figures are ChainView's, read once a month.
- * Nothing here is drawn per pointer move: the lens and the call-outs change with a month, a page or the view. All of it is
+ * nothing is planned here) into a picture in the lens's colour, its plots pooled farther out so that a street keeps a pixel,
+ * a few a frame, and kept while the plan, the colour and the pooling stand; a frame draws one picture a district in view.
+ * The call-outs' figures are ChainView's, read once a month. Nothing here is drawn per pointer move: the lens and the call-outs change with a month, a page or the view. All of it is
  * the FX thread's, as the map is.
  */
 final class MapLenses {
@@ -47,8 +47,12 @@ final class MapLenses {
     /** The streets' tint over the painted ground: 0.62, so the street under it still reads. */
     static final double STREET_ALPHA = 0.62;
 
-    /** From how many pixels a plot is drawn at the street pictures are drawn plot by plot, unsmoothed: 2. */
-    static final double SHARP_FROM_PX = 2;
+    /**
+     * The fewest screen pixels a street picture's pixel is drawn at: 1. Farther out, plots are pooled in blocks of 2, 4, 8...
+     * a pixel the street's where any plot of its block is one, and drawn unsmoothed: a one-plot street smoothed under a pixel
+     * faded into the ground (the big city's whole view, 12-05).
+     */
+    static final double LEAST_PX = 1;
 
     /** How far a box keeps from the free map's edges, and from what it points at; how long an arrow is; a box's padding. */
     static final double MARGIN = 12, ARROW = 34, PAD = 10;
@@ -62,12 +66,15 @@ final class MapLenses {
     /** The call-outs' heads. */
     static final String IN_HEAD = "In from abroad", OUT_HEAD = "Out to the world";
 
+    /** What follows a call-out's figure, in the words' face: a mono " a month" spreads out. */
+    static final String A_MONTH = " a month";
+
     /* ----- the state: the FX thread's ----- */
 
     private boolean traffic;
 
-    /** A district's streets as a picture, for the plan it was read from, in the colour it was made in; null for a plan with no street. */
-    private record Streets(CityMap.Drawn plan, WritableImage picture, int argb) { }
+    /** A district's streets as a picture, for the plan it was read from, in the colour and the pooling it was made in; null for a plan with no street. */
+    private record Streets(CityMap.Drawn plan, WritableImage picture, int argb, int pool) { }
 
     private final Map<CityMap.District, Streets> streets = new HashMap<>();
 
@@ -183,14 +190,21 @@ final class MapLenses {
         return kind == DistrictPlan.GRAVEL || kind == DistrictPlan.PAVED || kind == DistrictPlan.SEAM || kind == DistrictPlan.UNDER;
     }
 
-    /** A plan's streets as a picture of its plots, in one colour; null with none. */
-    static WritableImage picture(CityMap.Drawn plan, int argb) {
-        int n = CityMap.DISTRICT;
+    /** The plots a street picture's pixel pools at a scale (px a plot): 1 near, then 2, 4, 8... so that a pixel is drawn at LEAST_PX or more. */
+    static int poolFor(double scale) {
+        int pool = 1;
+        while (pool < CityMap.DISTRICT && scale * pool < LEAST_PX) pool *= 2;
+        return pool;
+    }
+
+    /** A plan's streets as a picture, a pixel a block of `pool` plots square, the street's where any plot of the block is one, in one colour; null with none. */
+    static WritableImage picture(CityMap.Drawn plan, int argb, int pool) {
+        int n = CityMap.DISTRICT / pool;
         int[] px = new int[n * n];
         boolean any = false;
-        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+        for (int y = 0; y < CityMap.DISTRICT; y++) for (int x = 0; x < CityMap.DISTRICT; x++) {
             if (!tinted(plan.codeAt(x, y))) continue;
-            px[y * n + x] = argb;
+            px[y / pool * n + x / pool] = argb;
             any = true;
         }
         if (!any) return null;
@@ -218,9 +232,9 @@ final class MapLenses {
         tone = toneOf(game.getInfrastructureManager());
         int colour = argb(Color.web(tone));
         double x0 = f.plotX(0), y0 = f.plotY(0), x1 = f.plotX(f.width()), y1 = f.plotY(f.height());
-        boolean sharp = f.scale() >= SHARP_FROM_PX;
+        int pool = poolFor(f.scale());
         boolean smoothWas = gc.isImageSmoothing();
-        gc.setImageSmoothing(!sharp);
+        gc.setImageSmoothing(false);
         gc.setGlobalAlpha(STREET_ALPHA);
         int made = 0;
         for (CityMap.District d : map.districts()) {
@@ -230,14 +244,16 @@ final class MapLenses {
             if (!map.planned(d)) continue;
             CityMap.Drawn plan = map.drawn(d);
             Streets s = streets.get(d);
-            if (s == null || s.plan() != plan || s.argb() != colour) {
+            if (s == null || s.plan() != plan || s.argb() != colour || s.pool() != pool) {
                 if (made >= MADE_A_FRAME) {
                     owed = true;
-                    continue;
+                    // Across a zoom's step, the picture of the last pooling stands in until its own is made.
+                    if (s == null || s.plan() != plan || s.argb() != colour) continue;
+                } else {
+                    s = new Streets(plan, picture(plan, colour, pool), colour, pool);
+                    streets.put(d, s);
+                    made++;
                 }
-                s = new Streets(plan, picture(plan, colour), colour);
-                streets.put(d, s);
-                made++;
             }
             if (s.picture() == null) continue;
             double[] box = f.onScreen(from[0], from[1], from[0] + CityMap.DISTRICT, from[1] + CityMap.DISTRICT);
@@ -293,7 +309,7 @@ final class MapLenses {
     record Callout(String head, String figure, List<String[]> rows, String foot) {
         List<String> words() {
             List<String> out = new ArrayList<>();
-            out.add(head + " " + figure);
+            out.add(head + " " + figure + A_MONTH);
             for (String[] r : rows) out.add(r[0] + " " + r[1]);
             if (foot != null) out.add(foot);
             return out;
@@ -307,7 +323,7 @@ final class MapLenses {
         for (int i = 0; i < Math.min(CALLOUT_LINES, breaks.size()); i++) rows.add(new String[] { breaks.get(i).name(), SectorScreen.m(breaks.get(i).abroad()) });
         int more = breaks.size() - rows.size();
         String foot = breaks.isEmpty() ? "nothing a sector here makes" : more > 0 ? "and " + more + " more a sector here would make" : "goods a sector here would make";
-        return new Callout(IN_HEAD, SectorScreen.m(c.bought().abroad()) + " a month", rows, foot);
+        return new Callout(IN_HEAD, SectorScreen.m(c.bought().abroad()), rows, foot);
     }
 
     /** What goes out: all the businesses sell abroad, by the sectors that sell the most of it. */
@@ -319,7 +335,7 @@ final class MapLenses {
         for (int i = 0; i < Math.min(CALLOUT_LINES, selling.size()); i++) rows.add(new String[] { selling.get(i).sector().label(), SectorScreen.m(selling.get(i).sold().abroad()) });
         int more = selling.size() - rows.size();
         String foot = selling.isEmpty() ? "nothing is sold abroad" : more > 0 ? "and " + more + " more sectors" : null;
-        return new Callout(OUT_HEAD, SectorScreen.m(c.sold().abroad()) + " a month", rows, foot);
+        return new Callout(OUT_HEAD, SectorScreen.m(c.sold().abroad()), rows, foot);
     }
 
     /** The two call-outs at the city's edge: what comes in on its west, with an arrow in, and what goes out under it, with an arrow out. */
@@ -371,7 +387,7 @@ final class MapLenses {
 
     private static double[] sizeOf(Callout c) {
         Font head = Palette.Fonts.sansStrongFont(Palette.SIZE_BODY), body = Palette.Fonts.sansFont(Palette.SIZE_LABEL), figure = Palette.Fonts.monoFont(Palette.SIZE_LABEL);
-        double w = widthOf(c.head(), head) + 16 + widthOf(c.figure(), Palette.Fonts.monoStrongFont(Palette.SIZE_BODY));
+        double w = widthOf(c.head(), head) + 16 + widthOf(c.figure(), Palette.Fonts.monoStrongFont(Palette.SIZE_BODY)) + widthOf(A_MONTH, body);
         for (String[] r : c.rows()) w = Math.max(w, widthOf(r[0], body) + 16 + widthOf(r[1], figure));
         if (c.foot() != null) w = Math.max(w, widthOf(c.foot(), body));
         int lines = 1 + c.rows().size() + (c.foot() == null ? 0 : 1);
@@ -384,9 +400,13 @@ final class MapLenses {
         gc.setFont(Palette.Fonts.sansStrongFont(Palette.SIZE_BODY));
         gc.setFill(Color.web(Palette.TEXT));
         gc.fillText(c.head(), x + PAD, ty);
-        Font fig = Palette.Fonts.monoStrongFont(Palette.SIZE_BODY);
+        Font fig = Palette.Fonts.monoStrongFont(Palette.SIZE_BODY), per = Palette.Fonts.sansFont(Palette.SIZE_LABEL);
+        double perW = widthOf(A_MONTH, per);
         gc.setFont(fig);
-        gc.fillText(c.figure(), right - widthOf(c.figure(), fig), ty);
+        gc.fillText(c.figure(), right - perW - widthOf(c.figure(), fig), ty);
+        gc.setFont(per);
+        gc.setFill(Color.web(Palette.TEXT_MUTED));
+        gc.fillText(A_MONTH, right - perW, ty);
         ty += Palette.SIZE_BODY + 8 - 7;
         Font body = Palette.Fonts.sansFont(Palette.SIZE_LABEL), mono = Palette.Fonts.monoFont(Palette.SIZE_LABEL);
         for (String[] r : c.rows()) {
