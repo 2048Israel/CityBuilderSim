@@ -334,6 +334,13 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
   (0f29f5404). The dry run (/home/jerus/cbs/runs/cbs-gate-HF1-fRCOo0Ov) was RED on one NEW harness, BuildCardCheck,
   sections 14 and 15. The cause and the restated fixture are under "The checks restated"; it is green on the laptop.
   The orchestrator owes a short REV-HF1 delta look before the next dry run, which follows GCL1's gate.
+- 12-05 08:10: dry run 2 (1dc6147bd, main 58fc408b7 merged; /home/jerus/cbs/runs/cbs-gate-HF1-ArFPWefg) RED on ten
+  NEW harnesses, 48 lines (unnamed.txt in full; the stop message shows ten). Mended so far, each red by mutation:
+  SankeyCheck (Household money drew a negative pension for a family with an adult out of work at its table:
+  HouseholdAccounts.incomePartsFor(), d199a558a); HoldersCheck 13a (BK2's floor, stale since BPM1, a54bd7070);
+  EssentialWorksCheck (the fixture's depots, 73f38abee); SectorsViewCheck (the city of millions went NaN: the tier
+  fit's 5.9e-315 cells, FamilyModel.FIT_ZERO, 914870601). Left: MonetaryCheck, AuctionCheck, CausesOfDeathCheck,
+  KeptCheck, PanelPagesCheck, FrameCheck.
 - NEXT: mail "mends at <commit>", then REV-HF1's look, then the dry run again on the main it ships onto (merge first
   if main moved). Then the gate-run line, the marker dropped last, and "HF1 ready at".
   The ready mail says that main's DeathRecordCheck known-red rows (gate.txt's wave line, known-reds' FS11) go stale
