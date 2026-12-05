@@ -1014,10 +1014,12 @@ final class BottomConsole {
         return map != null && map.lenses().traffic();
     }
 
-    /** The map's traffic lens put on or out: the console's Traffic and None, and Roads' "Traffic on the map". */
+    /** The map's traffic lens put on or out: the console's Traffic and None, and Roads' "Traffic on the map"; the page redrawn where it moved, so Roads' switch says so. */
     void traffic(boolean on) {
         MapView map = ui.landScreen == null ? null : ui.landScreen.mapView();
-        if (map != null) map.traffic(on);
+        if (map == null || map.lenses().traffic() == on) return;
+        map.traffic(on);
+        ui.redraw();
     }
 
     private FlowPane lensButtons(boolean all) {

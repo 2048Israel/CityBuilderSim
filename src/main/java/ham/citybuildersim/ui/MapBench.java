@@ -712,13 +712,13 @@ public final class MapBench {
         });
     }
 
-    /** The pointer put on a row: whether the scene has the row under it (isHover()). */
+    /** The pointer put on a row: whether the scene has that row, its words the same, under it (isHover()). */
     public boolean pointAt(Row r) throws Exception {
         pointer(r.x(), r.y());
         return fx(() -> {
             boolean[] on = new boolean[1];
             walk(ui.frame.ground.getScene().getRoot(), n -> {
-                if (r.id().equals(n.getId()) && PagePictures.shown(n) && n.localToScene(n.getLayoutBounds()).contains(r.x(), r.y())) on[0] |= n.isHover();
+                if (r.id().equals(n.getId()) && PagePictures.shown(n) && n.localToScene(n.getLayoutBounds()).contains(r.x(), r.y()) && words(n).equals(r.words())) on[0] |= n.isHover();
             });
             return on[0];
         });
@@ -866,6 +866,71 @@ public final class MapBench {
         ui.frame.narrow.add(ui.currentScreen);
         ui.redraw();
         whenPlanned(g, PLAN_TRIES, () -> onWorks(ui, g, s));
+    }
+
+    /** (UXM1) Roads in the panel with "Traffic on the map" pressed: every street beside it tinted by the streets' flow, the key at the map's foot. */
+    static void pictureTraffic(UserInterface ui, Game g) {
+        leaveOpening(ui);
+        clear(ui);
+        ui.pressRail("infrastructure");
+        ui.infrastructureScreen.open("Roads");
+        ui.frame.console.traffic(true);
+    }
+
+    /**
+     * (UXM1) The list in the panel with the pointer on a row: its sector's plants lit on the map beside it, red where it is losing
+     * (mockup 1). The first losing sector's row the map draws works of, else the books' sector's; the pointer moved through the
+     * scene's own mouse handling once the page is laid out, all in the page's turn, so a redraw finds it as it was.
+     */
+    static void pictureListHover(UserInterface ui, Game g) {
+        leaveOpening(ui);
+        clear(ui);
+        ui.frame.console.traffic(false);
+        ui.pressRail("sector");
+        ui.sectorScreen.openTop(SectorScreen.TOP_PAGES[1]);
+        javafx.scene.Scene scene = ui.frame.ground.getScene();
+        if (scene == null) return;
+        scene.getRoot().applyCss();
+        scene.getRoot().layout();
+        Sector pick = null;
+        for (ham.citybuildersim.SectorsView.Row r : ham.citybuildersim.SectorsView.rows(g)) {
+            if ((r.standing() > 0 || r.onSite() > 0) && ham.citybuildersim.SectorsView.LOSING.equals(r.news()) && MapBuildings.works(g, r.sector()) != null) {
+                pick = r.sector();
+                break;
+            }
+        }
+        if (pick == null) pick = books(g);
+        if (pick == null) return;
+        String id = "sectors.row." + pick.key();
+        Node[] row = new Node[1];
+        walk(scene.getRoot(), n -> { if (row[0] == null && id.equals(n.getId()) && PagePictures.shown(n)) row[0] = n; });
+        if (row[0] == null) return;
+        for (Node p = row[0].getParent(); p != null; p = p.getParent()) if (p instanceof javafx.scene.control.ScrollPane sp && sp.getContent() != null) {
+            Node content = sp.getContent();
+            double y = content.sceneToLocal(row[0].localToScene(row[0].getLayoutBounds())).getCenterY();
+            double ch = content.getLayoutBounds().getHeight(), vh = sp.getViewportBounds().getHeight();
+            if (ch > vh) sp.setVvalue(sp.getVmin() + (sp.getVmax() - sp.getVmin()) * Math.max(0, Math.min(1, (y - vh / 2) / (ch - vh))));
+            break;
+        }
+        scene.getRoot().layout();
+        javafx.geometry.Bounds b = row[0].localToScene(row[0].getLayoutBounds());
+        double x = b.getMinX() + Math.min(40, b.getWidth() / 2), y = b.getCenterY();
+        MouseEvent e = new MouseEvent(MouseEvent.MOUSE_MOVED, x, y, x, y, MouseButton.NONE, 0, false, false, false, false, false, false, false, false, false, true, null);
+        try {
+            Class.forName("com.sun.javafx.scene.SceneHelper").getMethod("processMouseEvent", javafx.scene.Scene.class, MouseEvent.class).invoke(null, scene, e);
+        } catch (ReflectiveOperationException x2) {
+            throw new IllegalStateException(x2);
+        }
+    }
+
+    /** The opening policies' popup, the walk's page before these, let go as Skip leaves it, no proposal dropped. */
+    private static void leaveOpening(UserInterface ui) {
+        if (!ui.openingPolicies.isUp()) return;
+        try {
+            PagePictures.call(ui, "openCity");
+        } catch (Exception x) {
+            throw new IllegalStateException(x);
+        }
     }
 
     /** How many times a picture looks whether the map's plans are drawn, PLAN_LOOK_MS apart, before it goes without. */

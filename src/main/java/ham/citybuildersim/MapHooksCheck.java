@@ -1033,13 +1033,13 @@ public class MapHooksCheck {
         List<BuildingsTemplate> kinds = MapBuildings.works(g, works).kinds().stream().map(MapBuildings.Kind::template)
                 .filter(t -> g.getBuildingManager().getQuantity(t.getId()) > 0).toList();
         MapBench.Row first = kinds.isEmpty() ? null : rowOf(b, "sector.building", kinds.get(0).getName());
-        MapBench.Row second = kinds.size() < 2 ? null : rowOf(b, "sector.building", kinds.get(1).getName());
-        check("fixture: ITS BUILDINGS has two rows of kinds that stand", first != null && second != null, kinds.stream().map(BuildingsTemplate::getName).toList().toString());
-        if (first == null || second == null) return;
+        // (each row found just before the pointer goes to it: revealing one scrolls the page under the other)
+        check("fixture: ITS BUILDINGS has two rows of kinds that stand", kinds.size() >= 2 && first != null, kinds.stream().map(BuildingsTemplate::getName).toList().toString());
+        if (kinds.size() < 2 || first == null) return;
         boolean hovered = b.pointAt(first);
         check("the row under the pointer (" + kinds.get(0).getName() + ") lights its kind alone, MapBuildings.kind()", hovered && MapBuildings.kind(g, kinds.get(0)).equals(b.lit()),
                 hovered + " " + (b.lit() == null ? "none" : b.lit().key()));
-        second = rowOf(b, "sector.building", kinds.get(1).getName());
+        MapBench.Row second = rowOf(b, "sector.building", kinds.get(1).getName());
         hovered = second != null && b.pointAt(second);
         check("...the next row's its own (" + kinds.get(1).getName() + ")", hovered && MapBuildings.kind(g, kinds.get(1)).equals(b.lit()), hovered + " " + (b.lit() == null ? "none" : b.lit().key()));
         b.pointerOnMap();

@@ -655,7 +655,6 @@ final class InfrastructureScreen {
             e.consume();
             if (ui.frame == null) return;
             ui.frame.console.traffic(!ui.frame.console.trafficOn());
-            ui.redraw();
         });
         Kept.tip(l, "Tints every street on the map by the streets' flow: red congested, amber busy, green clear. The model keeps one flow "
                 + "for the city's streets, so every street is one colour. The console's Traffic lens is the same.", 300);
