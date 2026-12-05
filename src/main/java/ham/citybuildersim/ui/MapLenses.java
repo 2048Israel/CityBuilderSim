@@ -259,6 +259,7 @@ final class MapLenses {
         keyBox = inBox = outBox = townBox = null;
         double right = f.width(), bottom = f.height() - foot;
         if (traffic && game != null) key(gc, keyLinesOf(game.getInfrastructureManager()), right, bottom);
+        if (chain != null && game != null && (game != chainGame || game.getMonth() != chainMonth)) chain(game, true);     // a month on: the new month's
         if (chain != null) callouts(gc, f, edge, right, bottom);
     }
 

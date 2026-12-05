@@ -77,6 +77,9 @@ final class SectorScreen {
         booksCamera.fit();
         drawnAt.clear();
         flowCamera.fit();
+        underRow = null;        // (UXM1) no row of the last city's is under the pointer
+        underLit = null;
+        underWords = List.of();
     }
 
     /* =====================================================================
@@ -222,9 +225,6 @@ final class SectorScreen {
     void openEconomy() {
         openSector = null;
         economy = true;
-        underRow = null;        // (UXM1) no row of the last city's is under the pointer
-        underLit = null;
-        underWords = List.of();
         ui.innerScrollAt.remove("showSectorMenu:body");
         showSectorMenu();
     }

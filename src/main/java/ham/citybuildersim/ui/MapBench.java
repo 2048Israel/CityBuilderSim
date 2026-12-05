@@ -653,6 +653,177 @@ public final class MapBench {
     /** The most buildings outlined one by one in a view. */
     public static int mostBoxes() { return MapLit.MOST_BOXES; }
 
+    /* ----- UXM1: a row under the pointer, the traffic lens and The chain's call-outs ----- */
+
+    /** A row on show: its id, its words, and a point on it in the window, left of its middle. */
+    public record Row(String id, List<String> words, double x, double y) { }
+
+    /** The shown rows whose id starts with this, top first, those whose point lies inside the window and every scroller they are in: those the pointer can reach. */
+    public List<Row> rows(String idStarts) throws Exception {
+        return fx(() -> {
+            List<Row> out = new ArrayList<>();
+            walk(ui.frame.ground.getScene().getRoot(), n -> {
+                if (n.getId() == null || !n.getId().startsWith(idStarts) || !PagePictures.shown(n)) return;
+                javafx.geometry.Bounds b = n.localToScene(n.getLayoutBounds());
+                double x = b.getMinX() + Math.min(40, b.getWidth() / 2), y = b.getCenterY();
+                if (reachable(n, x, y)) out.add(new Row(n.getId(), words(n), x, y));
+            });
+            out.sort(java.util.Comparator.comparingDouble(Row::y));
+            return out;
+        });
+    }
+
+    private boolean reachable(Node n, double x, double y) {
+        javafx.scene.Scene s = n.getScene();
+        if (x < 0 || y < 0 || x >= s.getWidth() || y >= s.getHeight()) return false;
+        for (Node p = n.getParent(); p != null; p = p.getParent()) {
+            if (p instanceof javafx.scene.control.ScrollPane && !p.localToScene(p.getLayoutBounds()).contains(x, y)) return false;
+        }
+        return true;
+    }
+
+    /** The page scrolled so the first shown row whose id starts with this and whose words hold these stands in the middle of its scroller, where it can. */
+    public void reveal(String idStarts, String word) throws Exception {
+        act(() -> {
+            Node[] found = new Node[1];
+            walk(ui.frame.ground.getScene().getRoot(), n -> {
+                if (found[0] == null && n.getId() != null && n.getId().startsWith(idStarts) && PagePictures.shown(n) && words(n).contains(word)) found[0] = n;
+            });
+            if (found[0] == null) throw new IllegalArgumentException("no row " + idStarts + " says " + word);
+            for (Node p = found[0].getParent(); p != null; p = p.getParent()) if (p instanceof javafx.scene.control.ScrollPane sp && sp.getContent() != null) {
+                Node content = sp.getContent();
+                double y = content.sceneToLocal(found[0].localToScene(found[0].getLayoutBounds())).getCenterY();
+                double ch = content.getLayoutBounds().getHeight(), vh = sp.getViewportBounds().getHeight();
+                if (ch > vh) sp.setVvalue(sp.getVmin() + (sp.getVmax() - sp.getVmin()) * Math.max(0, Math.min(1, (y - vh / 2) / (ch - vh))));
+                return;
+            }
+        });
+    }
+
+    /** The pointer moved to a point in the window as the toolkit moves it, through the scene's own mouse handling: what is under it hovered, entered and left. */
+    public void pointer(double sx, double sy) throws Exception {
+        act(() -> {
+            MouseEvent e = new MouseEvent(MouseEvent.MOUSE_MOVED, sx, sy, sx, sy, MouseButton.NONE, 0, false, false, false, false, false, false, false, false, false, true, null);
+            try {
+                Class.forName("com.sun.javafx.scene.SceneHelper").getMethod("processMouseEvent", javafx.scene.Scene.class, MouseEvent.class).invoke(null, ui.frame.ground.getScene(), e);
+            } catch (ReflectiveOperationException x) {
+                throw new IllegalStateException(x);
+            }
+        });
+    }
+
+    /** The pointer put on a row: whether the scene has the row under it (isHover()). */
+    public boolean pointAt(Row r) throws Exception {
+        pointer(r.x(), r.y());
+        return fx(() -> {
+            boolean[] on = new boolean[1];
+            walk(ui.frame.ground.getScene().getRoot(), n -> {
+                if (r.id().equals(n.getId()) && PagePictures.shown(n) && n.localToScene(n.getLayoutBounds()).contains(r.x(), r.y())) on[0] |= n.isHover();
+            });
+            return on[0];
+        });
+    }
+
+    /** The pointer moved off every page onto the map, at a point on the canvas past the panel. */
+    public void pointerOnMap() throws Exception {
+        double[] at = fx(() -> {
+            Canvas c = canvas();
+            javafx.geometry.Point2D p = c.localToScene(Math.min(c.getWidth() - 20, Frame.PANEL_WIDTH + 200), Math.min(c.getHeight() / 2, 300));
+            return new double[] { p.getX(), p.getY() };
+        });
+        pointer(at[0], at[1]);
+    }
+
+    /** The Sectors tab at one of its three tops: "The economy", "The list" or "The chain". */
+    public void openSectorsTop(String chip) throws Exception { act(() -> { ui.frame.file(); ui.sectorScreen.openTop(chip); }); }
+
+    /** The legend's lines under a set the row under the pointer lights in a tone ("losing $12.2k a month"). */
+    public List<String> underWords() throws Exception { return fx(() -> ui.sectorScreen.underWords()); }
+
+    /** The legend's tone line for a sector losing so much a month (thousands), in the page's own words. */
+    public static String losingWords(double keptThousands) { return "losing " + SectorScreen.m(Math.abs(keptThousands)) + " a month"; }
+
+    public static String bad() { return Palette.BAD; }
+
+    /** The traffic lens: whether it is on, and what the last frame drew of it: the districts whose streets it tinted, their colour, the key's lines and box {x, y, w, h}. */
+    public boolean trafficOn() throws Exception { return fx(() -> map().lenses().traffic()); }
+    public int streetsTinted() throws Exception { return fx(() -> map().lenses().districtsTinted()); }
+    public String streetsTone() throws Exception { return fx(() -> map().lenses().tone()); }
+    public List<String> trafficKey() throws Exception { return fx(() -> map().lenses().keyLines()); }
+    public double[] trafficKeyBox() throws Exception { return fx(() -> map().lenses().keyBox()); }
+
+    /** What the traffic lens says of a city, from its getters alone: the key's lines, and the streets' colour. */
+    public static List<String> trafficKeyOf(Game g) { return MapLenses.keyLinesOf(g.getInfrastructureManager()); }
+    public static String trafficToneOf(Game g) { return MapLenses.toneOf(g.getInfrastructureManager()); }
+    public static String keyGrain() { return MapLenses.KEY_GRAIN; }
+
+    /** The map's pump waited for until the last frame owes no street picture (the lens makes MADE_A_FRAME a frame and asks another). */
+    public void drawn() throws Exception {
+        for (int i = 0; i < 200; i++) {
+            settle();
+            if (!fx(() -> map().lenses().owed())) return;
+        }
+    }
+
+    /** The console's card of all the lenses opened, its button with these words pressed ("Traffic", "None"), and the card shut. */
+    public void consoleLens(String words) throws Exception {
+        act(() -> ui.frame.console.open("lenses"));
+        act(() -> {
+            Node[] found = new Node[1];
+            walk(ui.frame.console.card, n -> {
+                if (found[0] == null && n instanceof Label l && words.equals(l.getText())) {
+                    for (Node p = n; p != null && found[0] == null; p = p.getParent()) if (p.getOnMouseClicked() != null) found[0] = p;
+                }
+            });
+            if (found[0] == null) throw new IllegalArgumentException("the lenses' card has no " + words);
+            found[0].getOnMouseClicked().handle(mouse(MouseEvent.MOUSE_CLICKED, 1, 1, false));
+        });
+        act(() -> ui.frame.console.open(null));
+    }
+
+    /** Roads' "Traffic on the map" pressed, and whether it then shows on (in the accent). */
+    public boolean roadsTraffic() throws Exception {
+        act(() -> roadsSwitch().getOnMouseClicked().handle(mouse(MouseEvent.MOUSE_CLICKED, 1, 1, false)));
+        return roadsTrafficShowsOn();
+    }
+
+    /** Whether Roads' switch is on show and in the accent. */
+    public boolean roadsTrafficShowsOn() throws Exception {
+        return fx(() -> {
+            Node n = roadsSwitch();
+            return n != null && n.getStyle() != null && n.getStyle().contains(Palette.ACCENT);
+        });
+    }
+
+    private Node roadsSwitch() {
+        Node[] found = new Node[1];
+        walk(ui.frame.ground.getScene().getRoot(), n -> { if (found[0] == null && "roads.traffic".equals(n.getId()) && PagePictures.shown(n)) found[0] = n; });
+        return found[0];
+    }
+
+    /** The chain's call-outs the last frame drew: in, out ({head and figure, rows, foot}), their boxes {x, y, w, h}, and the town's {left, top, right, bottom}. */
+    public List<String> calloutIn() throws Exception { return fx(() -> map().lenses().inLines()); }
+    public List<String> calloutOut() throws Exception { return fx(() -> map().lenses().outLines()); }
+    public double[] calloutInBox() throws Exception { return fx(() -> map().lenses().inBox()); }
+    public double[] calloutOutBox() throws Exception { return fx(() -> map().lenses().outBox()); }
+    public double[] townBox() throws Exception { return fx(() -> map().lenses().townBox()); }
+
+    /** What the call-outs say of a city, from ChainView alone: in, then out. */
+    public static List<List<String>> calloutsOf(Game g) {
+        ham.citybuildersim.ChainView.Chain c = ham.citybuildersim.ChainView.of(g);
+        return List.of(MapLenses.inOf(c).words(), MapLenses.outOf(c).words());
+    }
+
+    /** The map's free part, on the canvas: {past the panel, the legend's top, the canvas's right, the console's top}. */
+    public double[] freeMap() throws Exception {
+        return fx(() -> {
+            Canvas c = canvas();
+            Node shell = ui.frame.console.shell;
+            double consoleTop = PagePictures.shown(shell) ? c.sceneToLocal(shell.localToScene(shell.getBoundsInLocal())).getMinY() : c.getHeight();
+            return new double[] { ui.frame.inPanel() ? Frame.PANEL_WIDTH : 0, MapCards.TOP, c.getWidth(), Math.min(c.getHeight(), consoleTop) };
+        });
+    }
+
     /* ----- the pictures (PagePictures) ----- */
 
     /** The ground with a card open: the first elementary school the map draws, else its first building of the city's, else any. */

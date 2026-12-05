@@ -212,7 +212,7 @@ final class BottomConsole {
         // the call-outs on while The chain is the page beside the map.
         MapView map = ui.landScreen == null ? null : ui.landScreen.mapView();
         if (map != null) map.lensRoom(inPanel ? Frame.PANEL_WIDTH : 0, on ? (folded ? FOLD_TALL : CROWN + KNOB / 2) : 0,
-                on && inPanel && ui.sectorScreen != null && ui.sectorScreen.chainOnShow());
+                inPanel && ui.sectorScreen != null && ui.sectorScreen.chainOnShow());
     }
 
     /**
@@ -1026,8 +1026,9 @@ final class BottomConsole {
             frame.cards.putOut();
             traffic(false);
         })));
-        // (UXM1) The traffic lens: every street tinted by the streets' one flow, the key at the map's foot; pressed again, put out.
-        list.getChildren().add(Kept.scope("Traffic", () -> button(Icons.ROADS, "Traffic", null, Look.PLAIN,
+        // (UXM1) The traffic lens, in the card of all the lenses (the wing keeps its five, in its one height): every street tinted by the
+        // streets' one flow, the key at the map's foot; pressed again, put out.
+        if (all) list.getChildren().add(Kept.scope("Traffic", () -> button(Icons.ROADS, "Traffic", null, Look.PLAIN,
                 "Tint the streets by their flow on the map; pressed again, put it out", () -> {
             boolean on = !trafficOn();
             if (on) frame.showGround();
