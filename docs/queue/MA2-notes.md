@@ -21,9 +21,10 @@ short look gave SHIP on 5b80cef22 (12-05 11:26), no P1 or P2: PrizeCheck
 102e9d5de (0.9.284, HF1; UXM1 before it) is merged in eab77d947. The conflicts
 were generated indexes only, resolved by regeneration. REV-MA2's
 SHIP on 5b80cef22 stands; the reviewed model code is unchanged. Fast and
-the eleven named checks have finished. MonetaryCheck's town-21 `(c)` and
-PriceLevelCheck's played-twin onset remain open; the approved whole-prefix
-monetary probe is next, followed by the scoped price-level diagnostic.
+the eleven named checks have finished. MonetaryCheck's town-21 `(c)` is
+awaiting the orchestrator's classification of the reproduced floor/window
+edge; the approved whole-prefix probe is complete. The scoped price-level
+diagnostic is now running to classify the played-twin onset.
 Do not request the 80 until those are settled. The 80 waits for the
 orchestrator's go after UX25's gate. Its comparison is now
 0.9.284: HF1's families effect belongs to the baseline, not to MA2.
@@ -171,6 +172,55 @@ monitor have completed; the output helper has finished, with no JVMs or
 edits of its own. The completion marker is not an all-green verdict.
 All source, seeds, bounds and conservation/save assertions remain as
 reviewed. The provisional marker stays; no 80 request has been sent.
+
+**Controlled town-21 result (MA2-trace, 18:37).** Main 102e9d5de and MA2
+0d3e86b5c (the same production source as f5121634d) were reproduced with
+the whole MonetaryCheck prefix. MA2's complete printed town-21 section
+matches the original laptop run after removing diagnostic TRACE lines.
+Both trees are clean, all diagnostic JVMs ended; compiles and Where passed,
+main reproduced its four RTS1 reds and MA2 its same three reds. Every
+OS/counter admission was under 60%, suite heap/flags and real data named.
+
+| Common grocery-floor basket | Main low 3% | Main high 40% | MA2 low 3% | MA2 high 40% |
+|---|---:|---:|---:|---:|
+| Annualized inflation, months 49-84 | 5.246824503035% | 5.130351481609% | 5.072738362658% | 5.146456632358% |
+| Effect, low minus high (points) | +.116473021426 | | -.073718269699 | |
+
+MA2's high-rate basket is already 1.2040753% cheaper at 49 and still
+1.0017721% cheaper at 84. The shrinking initial discount makes its growth
+comparison contrary. The captured common totals are low F/T
+.30676640376174974/.35439461155441265 and high
+.3030727051948196/.35084438533674284. Two-factor symmetric Shapley assigns
+-.436554020483 points to the start and +.362835750783 to the end.
+
+The exact proportional endpoint-change allocation, including each arm's
+full `(T/F)^(12/35)` annualization, is invoices -.416239176941 points,
+services +.342520907242, opening-max residual 0, summing to -.073718269699.
+Dairy (-.162185208362) and meat (-.213768072433) dominate the invoices.
+At 49 dairy is all-local and high-rate invoice cheaper
+(7.659899368e-5 vs 7.991531636e-5); meat's high-rate local share is 66.7275%
+against 54.1036%. By 84 the dairy local shares are 56.3009/57.7233% and
+meat 21.9883/22.4900%. These are captured purchases, not flows inferred
+from closing stocks. No PHB1 attribution is made for this result.
+
+Main's month-49 common floor binds on opening constants at both rates;
+MA2's binds on invoice sums. Both bind on invoices at 84. Five-group
+full-max/full-annualization Shapley gives MA2's import-invoice effect only
++.000001766657 points; local invoices/mix and max interactions carry the
+adverse terms, while expected/service cooling works. The food pricing,
+retail and MonetaryCheck formulas are unchanged from main; no food is
+directly held by MA2. No concrete MA2 price-rule defect is established.
+
+The helper recommends RTS1's floor/window/upstream-mix classification.
+The cause was mailed to the orchestrator in five lines at 18:39
+(20261205-183936-241-MA2-97fc), with figures and evidence, awaiting its
+ruling as instructed. `(c)`, bounds, stance and exemptions remain untouched.
+Evidence root: `C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/ma2cx-trace/target/ma2-trace-v1/`:
+`report.txt`, `analysis.json`, endpoint CSVs, `base-effect.txt`, `shapley.txt`,
+`reproduction-status.txt`, source checks and `final-hashes.json`. It retains
+the diagnostic overlays, commands/scripts and each PID/handle/memory/exit.
+MA2-trace is finished; MA2-plt1 now owns the single lane and its separate
+checkout, with memory 57% at dispatch. The 80 still waits for both findings.
 
 **Earlier handoff (12-04 07:55, after the laptop's restart).**
 - Main 0.9.274 (MED2) is merged (671cae5c2). MonetaryCheck,
