@@ -150,6 +150,11 @@ final class MapCards {
         return true;
     }
 
+    /** (UXM1) The page's set read again where the frame stands, with nothing else redrawn: a row under the pointer lights the map, or leaves it. */
+    void relight() {
+        place(ui.frame.modeName());
+    }
+
     /** The set lit by hand put out. */
     void putOut() {
         held = null;
@@ -192,6 +197,9 @@ final class MapCards {
         if (g == null) return null;
         switch (ui.replayTabOf(ui.currentScreen)) {
             case "sector": {
+                // (UXM1) The row under the pointer first: the list's lights its sector's plants, The month's its kind alone.
+                MapBuildings.Lit under = ui.sectorScreen.underPointer();
+                if (under != null) return under;
                 Sector s = ui.sectorScreen.openSector;
                 return s == null ? null : MapBuildings.works(g, s);
             }
@@ -505,7 +513,8 @@ final class MapCards {
 
     /** The key of a set lit in a tone of the page's (UX22): the lines the page says (BankScreen.creditLegend()), the first in the tone, which sectors are lit and that the rest are not. */
     private List<Node> toneLines(MapBuildings.Lit set) {
-        List<String> said = ui.bankScreen.creditLegend();
+        // (UXM1) The bank's map by credit stage says its stages; a row under the pointer that lights in a tone says its own lines.
+        List<String> said = BankScreen.CREDIT_STAGE.equals(set.key()) ? ui.bankScreen.creditLegend() : ui.sectorScreen.underWords();
         List<Node> out = new ArrayList<>();
         for (int i = 0; i < said.size(); i++) {
             String words = said.get(i);
