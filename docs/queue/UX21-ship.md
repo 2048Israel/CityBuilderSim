@@ -13,3 +13,5 @@ Transit, Freight with the carrier moved in, Ports); the Land office two tabs, Bu
 kept) and Zoning. No two sectors share a look-alike icon. Interface only: the playtest's trace is byte-identical to main's.
 ## queued
 | UXM1 | The map's half of UX21 (MapView and the console were not its files): the Sectors list's row under the pointer and a sector's The month light its plants on the map; a traffic lens on the console, Roads' toggle opening it (no lens draws traffic today); The chain's breaks as call-outs at the town's edge (mockup 6); each with a check | docs/queue/UX21-notes.md, "Not built" |
+## known-reds
+PrizeCheck | Exception in thread "main" java.lang.IllegalArgumentException: Invalid housing quantity | NRD1 | 2026-12-05 | game code throws in Game.clearTypedHousing -> HousingChoice.quantity, on main since one of the six merges after 0.9.273; NRD1 bisects
