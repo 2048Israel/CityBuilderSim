@@ -1756,8 +1756,7 @@ public final class Freight extends Sector {
          * track that is short, but only while a bulk works stands that has no
          * siding yet.
          */
-        double inPlay = buildings.totalBySector(sector, t -> t.isStation() ? 1 : 0)
-                + buildings.underConstructionBySector(sector, t -> t.isStation() ? 1 : 0);
+        double inPlay = stationsInPlay();
         boolean haveStation = inPlay > 0;
         double spurs = buildings.totalBySector(sector, t -> t.isSiding() ? 1 : 0)
                 + buildings.underConstructionBySector(sector, t -> t.isSiding() ? 1 : 0);
@@ -1840,12 +1839,13 @@ public final class Freight extends Sector {
             }
             // ...the reasons it ordered nothing, the clearest first (FR7): no yard, then no works without a siding, then too little freight.
             // Worded in the words BuildCard.wordKind() reads an advisor's word by ("not enough for a first", "already"): ENOUGH, not OTHER.
-            if (!haveStation && firstStation != null && eligible == 0) {
+            FirstStation first = firstStationGap();
+            if (first != null && eligible == 0) {
                 return BusinessInvestment.Decision.no(sector, String.format(
                         "no station yet: the first order is a %s, and %s tonnes a month of freight is not enough for a first (it wants %s to be worth laying)",
-                        firstStation.getName(),
-                        Formats.INSTANCE.count(Math.max(0, gap.station())),
-                        Formats.INSTANCE.count(firstStation.getStationTonnes() * MIN_LINE_UTILISATION)));
+                        first.station().getName(),
+                        Formats.INSTANCE.count(first.carry()),
+                        Formats.INSTANCE.count(first.wants())));
             }
             if (spurWithoutWorks && eligible == 0) {
                 return BusinessInvestment.Decision.no(sector, works == 0
@@ -1954,6 +1954,34 @@ public final class Freight extends Sector {
             if (t.isStation() && (first == null || t.getStationTonnes() < first.getStationTonnes())) first = t;
         }
         return first;
+    }
+
+    /** The stations the railway has, standing or on site: what plan() asks whether it has a station by. */
+    private double stationsInPlay() {
+        return buildings.totalBySector(key(), t -> t.isStation() ? 1 : 0)
+                + buildings.underConstructionBySector(key(), t -> t.isStation() ? 1 : 0);
+    }
+
+    /**
+     * The railway's first station, as the decision names it while it has none (UX21; FR7): the station it would order first, the
+     * tonnes a month of freight the stations leave short, and the tonnes it wants for that first one to be worth laying.
+     *
+     * @param station the smallest station of its catalogue, firstStation()
+     * @param carry   the tonnes a month the stations leave uncarried: shortfalls().station(), not below nothing
+     * @param wants   the tonnes it wants: that station's tonnes times MIN_LINE_UTILISATION
+     */
+    public record FirstStation(BuildingsTemplate station, double carry, double wants) { }
+
+    /**
+     * The first station's figures, from the state the month leaves standing (shortfalls(), the stations on the ground and on site, the
+     * catalogue); null when a station stands or is on site, or when the catalogue has none to build. plan() words its "no station yet"
+     * from this, so the two cannot drift.
+     */
+    public FirstStation firstStationGap() {
+        if (buildings == null || stationsInPlay() > 0) return null;
+        BuildingsTemplate first = firstStation();
+        if (first == null) return null;
+        return new FirstStation(first, Math.max(0, shortfalls().station()), first.getStationTonnes() * MIN_LINE_UTILISATION);
     }
 
     /**

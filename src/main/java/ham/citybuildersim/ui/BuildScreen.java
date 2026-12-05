@@ -583,6 +583,12 @@ public final class BuildScreen {
         return "zoned for " + who + " " + LandManager.areaWords(ui.game.getLandManager().heldByZones()) + " ›";
     }
 
+    /** Where the zoned line's door opens the Land office's Zoning (UX21 S7a): the zone's own page for one zone, the ground for more. */
+    String zonedAt() {
+        List<Zoning.Zone> zones = ui.game.getZoning().zones();
+        return zones.size() == 1 ? ZoningScreen.zonePage(zones.get(0).sector()) : ZoningScreen.THE_GROUND;
+    }
+
     /** The shortcut's words: "Buy the best: North 3 · 0.0288 km² · US$12.1M ›" - the offer's place (0.7.69, spec-grid 2.5), its size and its listed price. */
     static String bestLandWords(LandParcel p) {
         return "Buy the best: " + p.where() + " · " + LandMap.area(p.getKm2()) + " · " + usdPrice(p.getPriceUsd()) + " ›";
@@ -4033,10 +4039,9 @@ public final class BuildScreen {
             limits.getChildren().add(Kept.scope("zoned", () -> {
                 Label door = Kept.label(zoned);
                 door.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.ACCENT) + " -fx-cursor: hand;");
-                List<Zoning.Zone> zones = ui.game.getZoning().zones();
-                String at = zones.size() == 1 ? ZoningScreen.zonePage(zones.get(0).sector()) : ZoningScreen.THE_GROUND;
-                Kept.give(door.onMouseClickedProperty(), e -> ui.policyScreen.open(PolicyScreen.ZONING, at));
-                Kept.tip(door, "Ground the zones hold for their sectors: no other business may take it.\nClick for Policy › Zoning.", 250);
+                String at = zonedAt();
+                Kept.give(door.onMouseClickedProperty(), e -> ui.landScreen.openZoning(at));
+                Kept.tip(door, "Ground the zones hold for their sectors: no other business may take it.\nClick for Land office › Zoning.", 250);
                 return door;
             }));
         }

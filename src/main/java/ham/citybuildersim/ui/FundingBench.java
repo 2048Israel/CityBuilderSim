@@ -173,6 +173,9 @@ public final class FundingBench {
     /** Which paper card's dropdown is unfolded on the land page; null for neither. */
     public GapFunding.Way landOpen() throws Exception { return fx(() -> ui.landScreen.landTermOpen); }
 
+    /** The plots whose funding is unfolded on the land office's page (LandScreen.fundingIds); null when none is. */
+    public List<Integer> landFunding() throws Exception { return fx(() -> ui.landScreen.fundingIds); }
+
     /* ----- what is on show ----- */
 
     /** The words on the sheet, in order. */
@@ -186,9 +189,25 @@ public final class FundingBench {
         });
     }
 
+    /**
+     * Where the funding's buttons stand: on Build's page the whole sheet, on the land office's the funding block unfolded in the plot's row (UX21 S7b: the office
+     * carries the Buy buttons of its rows too, which the funding page did not), found as the parent of the Cancel that folds it.
+     */
+    private Node fundingRoot() {
+        if (!"showLandMenu".equals(ui.currentScreen)) return ui.frame.sheet;
+        Node[] at = {null};
+        FrameBench.walk(ui.frame.sheet, k -> {
+            if (at[0] != null || !(k instanceof Button b) || !"Cancel".equals(b.getText()) || !PagePictures.shown(k) || b.getParent() == null) return;
+            boolean[] ways = {false};
+            FrameBench.walk(b.getParent(), n -> { if (n instanceof Labeled l && l.getText() != null && l.getText().startsWith("WAYS TO PAY")) ways[0] = true; });
+            if (ways[0]) at[0] = b.getParent();
+        });
+        return at[0] == null ? ui.frame.sheet : at[0];
+    }
+
     private List<Pieces.ActionButton> actionButtons() {
         List<Pieces.ActionButton> out = new ArrayList<>();
-        FrameBench.walk(ui.frame.sheet, k -> { if (k instanceof Pieces.ActionButton a && PagePictures.shown(k)) out.add(a); });
+        FrameBench.walk(fundingRoot(), k -> { if (k instanceof Pieces.ActionButton a && PagePictures.shown(k)) out.add(a); });
         return out;
     }
 
