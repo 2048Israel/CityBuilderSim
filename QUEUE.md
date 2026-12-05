@@ -137,6 +137,7 @@ stuff".
 | BSK1 | A share of a basket under one prints with its leading zero cut, and nothing at all as "got .00 of a basket" (`PolicyScreen.basketShare`): the young town's orphans alarm reads "2 orphans, fed .00 of a basket". Say "no basket" for nothing and keep the zero (or say it in words) for a share. | docs/queue/UX20-notes.md, "★ Findings and calls" |
 | GSS1 | Government > Spending, scrolled to the middle, moves 3 px when a month turns (KeptCheck H-K2: month 5898 on UX22's path, 194.0 -> 197.0 px); find what above the place grows and hold the scroll, as Kept's rule says | docs/queue/UX22-notes.md (UX22's finding) |
 | NRD1 | The nightly's two new reds on 0.9.279 (2026-12-05): PrizeCheck throws "Invalid housing quantity" (game code), and LongPlaytest's layout watch sees 952 boxes of district (-4,3) move at m2001 to m2002, the bank's leverage at its lowest (0.42%); bisect the six merges since 0.9.273 and mend the cause | docs/queue/NRD1.md |
+| GCL1 | The display harnesses' spurious GCLocker OutOfMemoryError in the suite (MoneyPagesCheck 12-02, MapHooksCheck 12-04 and 12-05, each green alone, each a lost dry run): JDK 21's G1 gives up a humongous allocation while Monocle holds a JNI critical region; mend it in the runner, by measurement, with a real OOM still red | docs/queue/GCL1.md |
 
 ### UI
 
