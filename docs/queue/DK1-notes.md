@@ -156,7 +156,9 @@ the class DK1 resolves closed HN1's path, not main's (logs
 `./batch-check.sh --fast` on the merged tree (MSB1, UX14): green; the maps
 regenerated for Exchange, ExchangeCheck and their uses.
 `sh tools/pick.sh origin/main HEAD`: 23 harnesses, not ALL; review "not
-needed" by its floor, a stranger's asked for by the orchestrator.
+needed" by its floor, the orchestrator accepting no review (12-03). Since
+0.9.280 (UX21's panels) it is 24: BooksPanelCheck reads `Exchange` now, and
+it is green on the merged tree (the laptop, 12-05).
 
 ## 4. The calls
 
@@ -216,4 +218,4 @@ DK1's, and not a defect without a minimum lot, which is a design question.
   fast check on 0.9.273. Waiting for "DK1 80 go" (fifth in the 80s' order); on
   it, merge origin/main, then the 80 against the newest baseline on the box.
   Then, on the go, the marker dropped and "DK1 ready". No dry run: the pick is
-  23, not ALL.
+  24 since 0.9.280, not ALL.
