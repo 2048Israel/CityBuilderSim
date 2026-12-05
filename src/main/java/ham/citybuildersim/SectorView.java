@@ -277,7 +277,7 @@ public final class SectorView {
             return form == Form.MONEY ? pr.moneyOf(p) : drawn(pr.good(), p.units());
         }
 
-        /** A kind's share of the sector's money: in proportion to its products' value at the run (its makes at the month's money a unit), by standing where nothing it makes was sold; the shares sum to 1. */
+        /** A kind's share of the sector's money: each good's money shared among the kinds that make it by their makes at the run, by standing where nothing it makes was sold; the shares sum to 1. */
         public double share(Works w) {
             double[] s = shares(works, products);
             for (int i = 0; i < s.length; i++) if (works.get(i) == w) return s[i];
@@ -754,22 +754,22 @@ public final class SectorView {
     }
 
     /**
-     * Each kind's share of the sector's money: its products' value at the run, which is its makes at the month's money a unit, so a
-     * kind that makes what sold gets what it made; by standing where nothing it makes was sold; they sum to 1 (every kind equal if
-     * none stands).
+     * Each kind's share of the sector's money: each good's money shared among the kinds that make it by their makes at the run, so a
+     * kind gets what it made of what sold; by standing where nothing it makes was sold; they sum to 1 (every kind equal if none
+     * stands). It reads no taker's units: after a load those are the books' money (no month has run), and a share by them would
+     * weigh a kind by its units and not their value (SectorPictureCheck section 7).
      */
     private static double[] shares(List<Works> works, List<Product> products) {
         double[] s = new double[works.size()];
         if (s.length == 0) return s;
+        Map<Good, Double> made = new EnumMap<>(Good.class);
+        for (Works w : works) for (Map.Entry<Good, Double> e : w.makes().entrySet()) made.merge(e.getKey(), e.getValue(), Double::sum);
         double total = 0;
         for (int i = 0; i < s.length; i++) {
             for (Map.Entry<Good, Double> e : works.get(i).makes().entrySet()) {
-                for (Product p : products) {
-                    if (p.good() != e.getKey()) continue;
-                    double units = 0;
-                    for (Part t : p.takers()) if (t.origin() != Origin.CAPTIVE) units += t.units();
-                    if (units > 0) s[i] += e.getValue() * p.money() / units;
-                }
+                double all = made.getOrDefault(e.getKey(), 0.0);
+                if (!(all > 0)) continue;
+                for (Product p : products) if (p.good() == e.getKey()) s[i] += p.money() * e.getValue() / all;
             }
             total += s[i];
         }
