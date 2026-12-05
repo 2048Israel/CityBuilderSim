@@ -5,19 +5,58 @@ section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
 Finishing builder: Codex (GPT-6.1-Sol), bus CBAC1cx, taking over 9351a2d7e on 2026-12-05.
 
+## The floor trace: the boundary is outside the evidence gate (12-05, 18:04)
+
+The starter's 17:34 instruction (bus `20261205-173415-475-orchestrator-e446`) resumed work to diagnose the floor, explicitly
+keeping the two failed assertions and all eight original requirements. A gate-only mend was authorized; a cause outside that
+gate must be reported in five lines and work must wait. No production code or fixture has changed since 53afbb719.
+
+The delegate's [complete monthly trace](CBAC1-floor-trace/README.md) records both existing 1,200-month experiments from m0
+through m1199, with labour readings/trend/gap/sign, annual inflation/core/sign, the actual evidence verdict, raw rate advice,
+stop flag, shadow/dial and estimate before/after. Its isolated driver compares every row's core/dial/estimate/stop to the
+actual compiled fixture: **zero bit mismatches in either run**, and matching tail means/floor counts. Source and both CSVs
+are committed with the evidence, so the observation can be reproduced on the exact model.
+
+| month(s) | evidence and response |
+|---|---|
+| 600 | shock starts after the rule's reading; core 1.97835%, dial 4.5% |
+| 601-675 | labour and annual inflation corroborate **DOWN** continuously |
+| 613 | last OWN update: core -0.64729%, raw rule 0.30236%, dial 2.75%; neutral 4.27329% to 4.25123% |
+| 614 | raw rule -0.04354% triggers the existing stop guard; dial still 2.5%, labour gap -2.60361 points, gate still DOWN |
+| 618 | true neutral returns to 2.4% real; core -1.74376%, dial 2%, real-rate gap -1.34376 points |
+| 648 | core -2.40612% passes below the fixture's -2.4% unstable zero-dial threshold; dial still 0.25% |
+| 654 | first actual zero dial, core -2.47408%; the spiral is already established |
+| 676-706 | later evidence veto, entirely within the permanent raw-stop spell |
+| 708 | counterfactual floor learner reaches its 2% nominal lower bound; its core/dial/stop path is still identical to OWN |
+
+**Cause:** `revisedNeutral` checks the raw rule's interior **before** the evidence gate. Every m614-1199 therefore freezes
+OWN's 4.25123% estimate despite corroborating downward evidence at onset. The smoothed shadow takes another 40 months to put
+the actual dial at zero. There, the unchanged fixture has `core_next = core + .04 * (.024 + core)`; below `-.024`, core falls
+farther. Even the existing counterfactual that learns at stops cannot alter this path: both banks have exactly the same core,
+dial and raw-stop flag in all 1,200 months and 546 actual floor months. An inflation override of disagreeing labour does not
+address the decisive months: those already pass the evidence gate. The stop/shadow/dial/floor dynamics lie beyond the authorized
+evidence-gate mend. The original freeze/recovery/duration assertions and their fixture remain intact.
+
+The delegate's report is bus `20261205-180332-021-CBAC1-fixture-5a2d`; it finished without a model edit or a Game/save start.
+Normal local admission passed (the box was free of gates), with successful javac PID **28208** at OS/counter **56.07/56.38%**,
+then java PID **25956** at **55.97/55.91%**. An initial javac PID 26288 rejected `-J` in its argument file and exited before
+compilation; the corrected launcher supplies it directly. All owned JVMs and the helper have ended. Only these diagnostic JVMs
+ran; no additional named check, mutation, seed probe, ensemble or dry run ran. The provisional marker remains pending the
+starter's decision, with this cause reported in five lines as directed.
+
 ## REV-CBAC1d: the two-signal mend (12-05, supersedes the first agreement-only attempt)
 
 The orchestrator's premise decision at 16:45 (bus `20261205-164421-145-orchestrator-8095`) rejects splitting away the eight
 convergence/native-learning assertions. They remain unchanged. Labour-only learning missed an enduring level error: the toy
 settled 0.875 points below its true neutral while inflation stayed 1.733 points above target, with no labour corroboration.
 
-? Either labour **or the existing year-over-year headline** can now corroborate the direction of the core miss, and neither may
+★ Either labour **or the existing year-over-year headline** can now corroborate the direction of the core miss, and neither may
 oppose it. The opposite signal vetoes learning; disagreement and two neutral signals **hold**, without a pull toward the prior.
 This is the starter's decision. Core still sets the same month's dial; learning still follows it and only changes the next
 month's neutral. Game passes the existing annual headline separately, and RateRuleCheck replays that same pre-month snapshot.
 No new state/save field is needed. The existing native moved-neutral save assertion and all old-save/money checks stay.
 
-? `LABOUR_GAP_BAND` is now **0.2 percentage points** (estimated): the reviewer's explicit -0.25-point gap must count as an
+★ `LABOUR_GAP_BAND` is now **0.2 percentage points** (estimated): the reviewer's explicit -0.25-point gap must count as an
 opposing signal. `NEUTRAL_INFLATION_BAND` is **0.05 percentage points** of year-over-year headline minus target (estimated,
 half a tenth-point reporting step). Both thresholds were chosen and recorded before running this model; exact edges are neutral.
 The headline's annual window is the requested persistence, not an extra monthly accumulator or new saved history. These are
