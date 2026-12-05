@@ -145,9 +145,15 @@ directions above stand as written. Hard criteria 10/10, 23 of 25 counted; its ba
   is within 1.5x and says nothing alone, and the five are twins on the same seeds: one draw, not five. Main's own
   baselines part by as much from one ship to the next: SHOCK 96,871 to 68,704 (0.9.274 to 0.9.275, 1.41x), HIGH
   42,230 to 28,693 (1.47x), SHOCK 263,777 to 126,544 (0.9.245 to 0.9.247, 2.08x). No control is run (that is past
-  2x). If the lag is real, HF1's path to it is the bid: a family bids on its earners' wages and the benefit, not on a
-  wage for every grown-up, so rents come lower, and so does the building they pay for. Sixteen seeds against sixteen
-  cannot tell that from the draw (they see about 1.5x at month 720).
+  2x). Sixteen seeds against sixteen cannot tell a real lag from the draw (they see about 1.5x at month 720). If the lag
+  is real, the likelier path is the one the dry run's BuildCardCheck red showed on one town (12-05, "The checks
+  restated"), not the bid I first guessed:
+  - HF1's town ends its second year with more out of work at the families' tables and more working households asking
+    family doors, so the asked burden (`HousingMarket.askedBurden`) is 0.408 against 0.368, on the same take-home pay.
+  - Migration's affordability pull, which cuts the jobs' draw and the homes', falls to 0.737 against 0.839.
+  - So its target falls under the people where main's stood 237 over, and fewer come.
+
+  That is one town; the 80's CSVs do not keep the asked burden, so it is not shown there.
 - **Rent: not read.** The score has no rent row.
 - **Unemployment: HIGH's R2 rose rather than fell**, +0.54 points over the twin against the base's +0.40 (now PASS,
   at least +0.50). The slumps' other windows are not scored.
@@ -226,6 +232,29 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
   households' purse by hand before the issue (`HoldersCheck.setSpare`): on HF1's path the cells sat at their cushions
   at the settle. plots-later holds every sector for its six months and orders a House at month 7, so the one site is
   the orders' own. It was the landlords' Duplex, finished by month 7 on HF1's path.
+- **BuildCardCheck (the dry run of 12-05, red only here, nine lines in sections 14 and 15).**
+  - **What failed:** a House let for $0 in the check's town, so its lender read a rent of nothing. Probed at m26
+    against main's classes (`target/mut/probe-src`, BccProbe and BccSeq), HF1's town has 73 out of work against
+    57, and 578 working households in the clearing's demand against 538. The asked burden is 0.408 against 0.368,
+    with take-home pay the same (75.3 against 75.1). Migration's affordability pull falls to 0.737 against 0.839, and
+    its target (2,053) falls under the 2,103 people; main's stood 237 over. So the forecast sees no newcomers.
+    A new House lets only to the unhoused left over, and the three Houses section 9 places in its pipeline
+    (`buildStack(house, 3, false)`) take them: after section 9, HF1's House reads a rent of $0, and main's $0.051.
+    It is not P3's `workers`, since posts less workers stay 388.6.
+  - **Reality:** a lender refuses a home in a town losing people, so the sums are right; the sections' premise is
+    not. The orchestrator agreed (12-05 07:17).
+  - **Before:** sections 14 to 16 read the shared town after sections 1 to 13.
+  - **After:** they read a town of their own, `town(root, "lender")`, built as the shared one is, with 16 after 15
+    as before. 16's site is told apart by the units left on the contracts (`BuildCard.onSite`), which the month 15
+    plays bills, so 16 on the shared town alone read citys 10 and markets 6 where 12 and 4 were due.
+  - **The premise line, at the head of 14:** "fixture: a town with tenants for one more House: one would let for $55.70
+    a month (Migration's target 2053, its people 2103; none of section 9's orders in its pipeline)". Mutation (14 to 16
+    back on the shared town): it reads $0 and FAILs, with 19 FAILED in all; mended, all pass. The tiles' line
+    "Houses on site" now prints the reading before the orders beside the one after.
+  - **Variants tried and dropped:** opening more posts in the shared town (four bakeries in month 18, target 225 over),
+    or playing 36 months (309 over), keeps the House letting, but each breaks other sections (7 and 5 FAILs by
+    section 13). 900 or 1,000 Houses leave the margin at +39 or +47, and the House still lets for nothing after
+    section 9.
 
 ## Reality
 - Statistics Canada, 2021 Census, The Daily 2022-07-13: 26,675 foster children aged 0 to 14 (of nearly 6 million,
@@ -292,8 +321,12 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
   changes for the working cells. Main throws without HF1, so the cause is in its six merges since 0.9.273 and is
   NRD1's, but NRD1's bisect should know that HF1 touches the same line. PrizeCheck is nightly-only, so the gate does
   not read it.
-- NEXT: on "HF1 DRY GO" (after UX21, the orchestrator 01:15), the ALL dry run, which is the pick, on the main it ships
-  onto (merge again first if main moved). Then the gate-run line, the marker dropped last, and "HF1 ready at".
+- 12-05 06:17: "HF1 DRY GO". Main 0.9.280 (UX21, interface only; the PrizeCheck row known under NRD1) was merged
+  (0f29f5404). The dry run (/home/jerus/cbs/runs/cbs-gate-HF1-fRCOo0Ov) was RED on one NEW harness, BuildCardCheck,
+  sections 14 and 15. The cause and the restated fixture are under "The checks restated"; it is green on the laptop.
+  The orchestrator owes a short REV-HF1 delta look before the next dry run, which follows GCL1's gate.
+- NEXT: mail "mends at <commit>", then REV-HF1's look, then the dry run again on the main it ships onto (merge first
+  if main moved). Then the gate-run line, the marker dropped last, and "HF1 ready at".
   The ready mail says that main's DeathRecordCheck known-red rows (gate.txt's wave line, known-reds' FS11) go stale
   when HF1 ships, since HF1 restates that fixture.
 
