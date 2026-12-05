@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**305 harness files, 37,921 labelled assertions.** AllChecks runs 305 of them.
+**305 harness files, 37,932 labelled assertions.** AllChecks runs 305 of them.
 
 ## Which harnesses read which class
 
@@ -5415,7 +5415,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L866 ...and callable under the same rule
   - L868 fixture: the callable lines were among the pieces
 
-## CapitalFlowCheck.java - 98 labelled assertions
+## CapitalFlowCheck.java - 109 labelled assertions
 
 > Hot money: does it come for the right reason, and does it leave for one?
 > 
@@ -5431,113 +5431,127 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      and produced 110 sudden stops in 333 years, each of them a city fleeing
 > ...
 
-- **L80 1. it comes for the spread**
-  - L85 a city paying the world rate attracts nothing
-  - L100 ...nor does one whose whole spread is its own risk premium
-  - L108 a real spread pulls money in
-  - L109 ...and it settles near what the spread justifies
-  - L111 ...on the spread NET of the premium
-- **L113 2. and it leaves when it closes**
-  - L119 a closing spread takes the money with it
-  - L120 ...without anybody panicking
-- **L122 3. fragility is not a crisis**
-  - L137 a city with no reserves still attracts money
-  - L138 ...and is not in crisis for it
-  - L147 a shock on top of fragility is a run
-  - L148 ...and the money starts leaving at once
-  - L149 ...and is told why in words, both halves
-- **L153 4. reserves are the defence**
-  - L165 the same shock on a backed position is not a run
-  - L166 ...and the money stays
-  - L186 the defence works exactly where the constant says it does
-  - L196 a default runs the money however deep the reserves
-- **L199 5. painful, never fatal**
-  - L215 the money does not vanish in a single month
-  - L216 ...but it is gone within a couple of years
-  - L222 a city that survives a stop can be lent to again
-  - L224 ...and is not still marked as stopped
-- **L226 6. it reaches the bank**
-  - L238 hot money is funding the branch network could not gather
-  - L240 ...so it lifts what the bank can lend
-  - L242 ...and the bank knows how much of its funding can walk
-  - L263 money arriving does not make the bank richer
-  - L268 ...and money leaving does not make it poorer either
-  - L284 a position CAN get big enough to be fragile
-- **L287 7. in a real city, and across a reload**
-  - L365 fixture: every order of the build list was taken, the power plant among them
-  - L367 fixture: the dial puts the city's own rate over the world's and its risk, so a carry is offered
-  - L381 hot money actually arrives in a real city that offers a carry
-  - L383 ...every month's by the rule: ARRIVAL_SPEED of the gap up to the target
-  - L384 ...in real money, not a rounding error
-  - L386 ...and never more than the target the rule gives it
-  - L388 ...and the books balance every month it does
-  - L403 the position reloads
-  - L404 ...and the record of what has moved
-  - L406 ...and the bank is funded by it on the first tick, not the second
-  - L419 the fixture is genuinely mid-stop
-  - L424 a city loaded mid-stop is still in it
-  - L425 ...with the same months left to run
-- **L428 8. and the city's own money goes the other way**
-  - L451 fixture: the borrower really owes something
-  - L460 idle money goes abroad for the world's rate
-  - L461 ...most of it, at this spread
-  - L463 ...and not all of it - working capital stays
-  - L469 takeMonth() alone earns no coupon: the wealth is what it began with
-  - L470 ...the dollars held are what was sent, none rolled in
-  - L472 ...and it struck no coupon
-  - L473 ...so the till is touched by the move and by nothing else
-  - L475 a sector with a loan keeps its money home
-  - L482 it comes home when the bank pays better
-  - L483 ...to nothing, in the end
-  - L501 fixture: the surplus alone would strengthen the currency
-  - L503 a surplus sent abroad pushes the currency nowhere
-  - L523 a live city sends money abroad on its own
-  - L524 ...and every month of it is conserved
-- **L526 9. the coupon abroad is profit, kept abroad (HD1, HD2)**
-  - L631 fixture: the builders still owe the bank in both twins, so neither sends dollars abroad
-  - L639 fixture: the two cities are the same city before the dollars
-  - L646 fixture: a sector really holds dollars abroad and its twin holds none
-  - L662 the coupon is the dollars held x the world's rate / 12, at the month's rate
-  - L664 fixture: the till covered the month's dividend, so no dollars were called home
-  - L669 fixture: both twins bought back the same shares, so none were called home for it
-  - L672 ...and the dollars held grew by it: what was held, the coupon and what the month moved
-  - L677 the statement carries it as a line of its own
-  - L678 ...the twin's carries none
-  - L679 ...inside the profit: before tax is operating + interest abroad - the costs below it
-  - L683 ...not in the operating line: the twins' operating income is the same
-  - L685 ...nor in what it sold: the twins' revenue is the same
-  - L686 the coupon twins use the same profit-tax rate
-  - L688 fixture: the twin is in profit, so the profit tax has something to take
-  - L690 profit before tax differs by the coupon
-  - L692 ...the profit tax by the coupon x the tax rate
-  - L694 ...the profit it kept by the coupon x (1 - the tax rate)
-  - L696 ...and its books read the same coupon
-  - L712 the till moved only by the tax: the coupon x the tax rate less, none of it received
-  - L717 ...and its cash flow still closes: nothing unaccounted for
-  - L722 ...with the coupon a line of its own in the cash flows, taken out again: minus the coupon
-  - L724 ...the twin's has none there
-  - L725 ...and the line shows for the one and not the other
-  - L734 the balance of payments: the income received differs by the coupon
-  - L736 ...and the capital sent out less brought home by the coupon and what the month moved
-  - L739 ...what the rest of the city sent abroad parts the twins by an echo, under a thousandth of the coupon
-  - L743 the dividend it will be struck on is larger by PAYOUT x the coupon x (1 - the tax rate)
-  - L750 the register reads the business without the coupon: the twin's net income
-  - L752 ...the coupon after its tax is left to what its money earns: the coupon x (1 - the tax rate)
-  - L754 ...and the register's earnings are the twin's, the same twelve months
-  - L769 the dividend paid the next month is larger
-  - L770 ...by PAYOUT x the coupon x (1 - the tax rate)
-  - L776 fixture: the rate moved between the two struck months
-  - L777 ...by the step that was set
-  - L778 fixture: the till covered that month's dividend too, so no dollars were called home
-  - L780 what it holds abroad, revalued, is the dollars held x the rate's move
-  - L782 ...and the month's coupon is struck on the dollars it began with, at the new rate
-  - L784 ...the revaluation is not in the profit: it differs from its twin's by the coupon alone
-  - L800 fixture: the twin is in profit in the second month too, so no loss of its own shields the coupon from the profit tax
-  - L805 the profit tax the second coupon paid is the coupon x the tax rate, less what the twin's loss shields of it
-  - L807 over both months the till moved only by the tax on both coupons and the extra dividend
-  - L819 the statement's coupon survives a save
-  - L821 ...and a load puts it back
-  - L835 every month of it is conserved: the money audit closes
+- **L89 1. it comes for the spread**
+  - L94 a city paying the world rate attracts nothing
+  - L109 ...nor does one whose whole spread is its own risk premium
+  - L117 a real spread pulls money in
+  - L118 ...and it settles near what the spread justifies
+  - L120 ...on the spread NET of the premium
+- **L122 2. and it leaves when it closes**
+  - L128 a closing spread takes the money with it
+  - L129 ...without anybody panicking
+- **L131 3. fragility is not a crisis**
+  - L146 a city with no reserves still attracts money
+  - L147 ...and is not in crisis for it
+  - L156 a shock on top of fragility is a run
+  - L157 ...and the money starts leaving at once
+  - L158 ...and is told why in words, both halves
+- **L162 4. reserves are the defence**
+  - L174 the same shock on a backed position is not a run
+  - L175 ...and the money stays
+  - L195 the defence works exactly where the constant says it does
+  - L205 a default runs the money however deep the reserves
+- **L208 5. painful, never fatal**
+  - L224 the money does not vanish in a single month
+  - L225 ...but it is gone within a couple of years
+  - L231 a city that survives a stop can be lent to again
+  - L233 ...and is not still marked as stopped
+- **L235 6. it reaches the bank**
+  - L247 hot money is funding the branch network could not gather
+  - L249 ...so it lifts what the bank can lend
+  - L251 ...and the bank knows how much of its funding can walk
+  - L272 money arriving does not make the bank richer
+  - L277 ...and money leaving does not make it poorer either
+  - L293 a position CAN get big enough to be fragile
+- **L296 7. in a real city, and across a reload**
+  - L374 fixture: every order of the build list was taken, the power plant among them
+  - L376 fixture: the dial puts the city's own rate over the world's and its risk, so a carry is offered
+  - L390 hot money actually arrives in a real city that offers a carry
+  - L392 ...every month's by the rule: ARRIVAL_SPEED of the gap up to the target
+  - L393 ...in real money, not a rounding error
+  - L395 ...and never more than the target the rule gives it
+  - L397 ...and the books balance every month it does
+  - L412 the position reloads
+  - L413 ...and the record of what has moved
+  - L415 ...and the bank is funded by it on the first tick, not the second
+  - L428 the fixture is genuinely mid-stop
+  - L433 a city loaded mid-stop is still in it
+  - L434 ...with the same months left to run
+- **L437 8. and the city's own money goes the other way**
+  - L460 fixture: the borrower really owes something
+  - L469 idle money goes abroad for the world's rate
+  - L470 ...most of it, at this spread
+  - L472 ...and not all of it - working capital stays
+  - L478 takeMonth() alone earns no coupon: the wealth is what it began with
+  - L479 ...the dollars held are what was sent, none rolled in
+  - L481 ...and it struck no coupon
+  - L482 ...so the till is touched by the move and by nothing else
+  - L484 a sector with a loan keeps its money home
+  - L491 it comes home when the bank pays better
+  - L492 ...to nothing, in the end
+  - L510 fixture: the surplus alone would strengthen the currency
+  - L512 a surplus sent abroad pushes the currency nowhere
+  - L532 a live city sends money abroad on its own
+  - L533 ...and every month of it is conserved
+- **L535 9. the coupon abroad is profit, kept abroad (HD1, HD2)**
+  - L640 fixture: the builders still owe the bank in both twins, so neither sends dollars abroad
+  - L648 fixture: the two cities are the same city before the dollars
+  - L655 fixture: a sector really holds dollars abroad and its twin holds none
+  - L671 the coupon is the dollars held x the world's rate / 12, at the month's rate
+  - L673 fixture: the till covered the month's dividend, so no dollars were called home
+  - L678 fixture: both twins bought back the same shares, so none were called home for it
+  - L681 ...and the dollars held grew by it: what was held, the coupon and what the month moved
+  - L686 the statement carries it as a line of its own
+  - L687 ...the twin's carries none
+  - L688 ...inside the profit: before tax is operating + interest abroad - the costs below it
+  - L692 ...not in the operating line: the twins' operating income is the same
+  - L694 ...nor in what it sold: the twins' revenue is the same
+  - L695 the coupon twins use the same profit-tax rate
+  - L697 fixture: the twin is in profit, so the profit tax has something to take
+  - L699 profit before tax differs by the coupon
+  - L701 ...the profit tax by the coupon x the tax rate
+  - L703 ...the profit it kept by the coupon x (1 - the tax rate)
+  - L705 ...and its books read the same coupon
+  - L721 the till moved only by the tax: the coupon x the tax rate less, none of it received
+  - L726 ...and its cash flow still closes: nothing unaccounted for
+  - L731 ...with the coupon a line of its own in the cash flows, taken out again: minus the coupon
+  - L733 ...the twin's has none there
+  - L734 ...and the line shows for the one and not the other
+  - L743 the balance of payments: the income received differs by the coupon
+  - L745 ...and the capital sent out less brought home by the coupon and what the month moved
+  - L748 ...what the rest of the city sent abroad parts the twins by an echo, under a thousandth of the coupon
+  - L752 the dividend it will be struck on is larger by PAYOUT x the coupon x (1 - the tax rate)
+  - L759 the register reads the business without the coupon: the twin's net income
+  - L761 ...the coupon after its tax is left to what its money earns: the coupon x (1 - the tax rate)
+  - L763 ...and the register's earnings are the twin's, the same twelve months
+  - L778 the dividend paid the next month is larger
+  - L779 ...by PAYOUT x the coupon x (1 - the tax rate)
+  - L785 fixture: the rate moved between the two struck months
+  - L786 ...by the step that was set
+  - L787 fixture: the till covered that month's dividend too, so no dollars were called home
+  - L789 what it holds abroad, revalued, is the dollars held x the rate's move
+  - L791 ...and the month's coupon is struck on the dollars it began with, at the new rate
+  - L793 ...the revaluation is not in the profit: it differs from its twin's by the coupon alone
+  - L809 fixture: the twin is in profit in the second month too, so no loss of its own shields the coupon from the profit tax
+  - L814 the profit tax the second coupon paid is the coupon x the tax rate, less what the twin's loss shields of it
+  - L816 over both months the till moved only by the tax on both coupons and the extra dividend
+  - L828 the statement's coupon survives a save
+  - L830 ...and a load puts it back
+  - L844 every month of it is conserved: the money audit closes
+- **L846 10. a month that is not a figure moves nothing (NRD1)**
+- **L860 a month that is not a figure moves no hot money, and the stock stays a figure**
+  - L865 fixture: sixty months at a carry built a stock
+  - L868 a month whose city rate is not a number leaves the stock
+  - L869 ...nothing came or went, the spread last month's
+  - L872 ...as does one whose GDP is not a number
+  - L875 the next month moves it as if the two had not been
+- **L877 a city whose treasury's cash was not a number for a month plays the next with its bank in figures**
+  - L882 fixture: the bank has branches and a weighted book, so its own wholesale spread reads its equity (
+  - L888 fixture: the month played (
+  - L889 its hot money, the bank's foreign deposits and equity are figures
+  - L894 with the cash back the next month plays: nothing threw (
+  - L895 ...its city rate, the stock and the bank's equity are figures
+  - L898 ...and so is the household rate, which the bank's own spread (LE1) reads its equity into (
 
 ## CapitalGainsCheck.java - 270 labelled assertions
 
@@ -26047,15 +26061,15 @@ _(this harness does not label its checks through a helper - it prints its findin
 > ...
 
 - **L208 KeptTimingCheck: what the kept pages cost, each against the same month built new (KeptCheck's timed sections, FS4)**
-- **L316 5: what the kept month costs**
-- **L337 10: what the kept chrome costs**
-- **L362 13: what the whole chrome costs, kept**
-- **L394 20: what the kept City History month costs**
-  - L432 the city has
-  - L443 a city category has tiles to order from (
-  - L468 the city has a plain business with a plant standing (
-  - L469 ...and a materials industry with works standing (
-  - L609 the fund's heaviest page is Search or Activity, the two costed (
+- **L326 5: what the kept month costs**
+- **L347 10: what the kept chrome costs**
+- **L372 13: what the whole chrome costs, kept**
+- **L404 20: what the kept City History month costs**
+  - L442 the city has
+  - L453 a city category has tiles to order from (
+  - L478 the city has a plain business with a plant standing (
+  - L479 ...and a materials industry with works standing (
+  - L619 every page of the fund is costed, its heaviest among them (
 
 ## KnownRedsCheck.java - 73 labelled assertions
 
