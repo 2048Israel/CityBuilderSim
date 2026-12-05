@@ -4544,6 +4544,47 @@ public final class KeptBench {
         ui.sectorScreen.showShare = share;
     }
 
+    /* ----- UX21 S8b: a business's The books ----- */
+
+    /** A business's statement of cash flows unfolded from its bottom lines, or folded to them, as a click on its toggle would (the key SectorScreen.foldKey makes). */
+    public void sectorsCashFold(String key, boolean open) {
+        fold(ui.sectorScreen.detailsOpen, key + ":" + SectorScreen.CASH + ":fold", open);
+    }
+
+    /** A business's page opened by a name of today's five through the screen's real door (openSectorBooks): "Cash & debt" lands The books at its statement and its scroll lands there once the page is laid out. */
+    public void sectorsDoor(String key, String name) {
+        ensureWindow();
+        ui.sectorScreen.openSectorBooks(ui.game.getSectors().byKey(key), name);
+    }
+
+    /** The statement a door landed The books at (null before one did), and the part of the page its scroll landed on (null before one has). */
+    public String sectorsBooksAt() {
+        return ui.sectorScreen.booksAt;
+    }
+
+    public String sectorsBooksLanded() {
+        return ui.sectorScreen.booksLanded;
+    }
+
+    /** The open business's page scroller (null with none drawn). */
+    public ScrollPane sectorsScroller() {
+        return ui.sectorScreen.body;
+    }
+
+    /** The node on the page with this id (a card of The books: "sector.books.cashflows"), or null. */
+    public Node sectorsBooksNode(String id) {
+        return find(column, Node.class, n -> id.equals(n.getId()));
+    }
+
+    /** Every word under a node, in the order it is laid out (a card's labels). */
+    public static List<String> wordsUnder(Node root) {
+        List<String> out = new ArrayList<>();
+        each(root, n -> {
+            if (n instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) out.add(l.getText());
+        });
+        return out;
+    }
+
     /** The Sectors tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). */
     public void showSectors() {
         ensureWindow();

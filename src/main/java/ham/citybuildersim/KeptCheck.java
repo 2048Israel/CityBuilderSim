@@ -3542,7 +3542,7 @@ public class KeptCheck {
             }
         }
         final String plainName = called(g, plain), worksName = called(g, works), shopsName = called(g, Sectors.RETAIL);
-        final String ops = KeptBench.sectorPages().get(0);
+        final String ops = KeptBench.sectorPages().get(0), books = KeptBench.sectorPages().get(1);
         // The clock paused: a month stepped by hand counts up at any speed, so the pages are drawn with their animations running
         // (and finished where the signature is read), the harder case for a page kept.
         fx(() -> {
@@ -3558,9 +3558,11 @@ public class KeptCheck {
         pageKeptCaused(g, bench, plainOps, 47);
 
         List<KeptBench.Page> shown = new ArrayList<>(List.of(list, plainOps));
-        shown.add(fx(() -> bench.sectors(possessive(plainName) + " Income page", plain, "Income", false)));
-        shown.add(fx(() -> bench.sectors(possessive(plainName) + " Income page as a statement", plain, "Income", true)));
-        shown.add(fx(() -> bench.sectors(possessive(plainName) + " Balance sheet as a statement", plain, "Balance sheet", true)));
+        // UX21 S5b: the Income, Balance sheet and Cash & debt pages went into The books: its Picture, its Statement view, and the Statement view with its cash flows unfolded.
+        shown.add(fx(() -> bench.sectors(possessive(plainName) + " The books page, the Picture", plain, books, false)));
+        shown.add(fx(() -> bench.sectors(possessive(plainName) + " The books page, the Statement view", plain, books, true)));
+        shown.add(fx(() -> bench.withHome(bench.sectors(possessive(plainName) + " The books page, the Statement view", plain, books, true),
+                possessive(plainName) + " The books page, the Statement view with its cash flows unfolded", () -> bench.sectorsCashFold(plain, true))));
         for (KeptBench.Page p : shown) {
             arrive(bench, p);
             pageShows(g, bench, p, 48);
@@ -3604,12 +3606,12 @@ public class KeptCheck {
         folds.add(choice(possessive(shopsName) + " Investors page", on(Sectors.RETAIL, "Investors", false)));
         folds.add(new Choice("the order book opened behind ITS SHARE (the Investors page: its ladder stays, the book unfolds under it)", b -> { b.sectorsOpen(Sectors.RETAIL, "Investors", false); b.sectorsShareBook(Sectors.RETAIL, true); return null; }, true));
         folds.add(choice("...and closed", b -> { b.sectorsShareBook(Sectors.RETAIL, false); return null; }));
-        folds.add(choice(possessive(plainName) + " Income page as a statement", on(plain, "Income", true)));
+        folds.add(choice(possessive(plainName) + " The books page as the Statement view", on(plain, books, true)));
         folds.add(new Choice("a note with lines this month opened on it", b -> {
             b.sectorsNote(plain, "income", note[0], true);
             return null;
         }, true, false, b -> {
-            b.sectorsOpen(plain, "Income", true);
+            b.sectorsOpen(plain, books, true);
             note[0] = b.sectorsNoteOf(plain);
             System.out.println("  the income note that opens on lines now: " + note[0] + " at m" + g.getMonth());
             if (note[0] == 0) return "the income statement has no expandable note this month";
@@ -3617,9 +3619,9 @@ public class KeptCheck {
             return null;
         }));
         folds.add(choice("...and closed", b -> { b.sectorsNote(plain, "income", note[0], false); return null; }));
-        folds.add(new Choice("every note opened", b -> { b.sectorsOpen(plain, "Income", true); b.sectorsNotes(plain, true); return null; }, true));
+        folds.add(new Choice("every note opened", b -> { b.sectorsOpen(plain, books, true); b.sectorsNotes(plain, true); return null; }, true));
         folds.add(choice("...and every note closed", b -> { b.sectorsNotes(plain, false); return null; }));
-        folds.add(choice("the change column off", b -> { b.sectorsOpen(plain, "Income", true); b.sectorsColumns(false, true); return null; }));
+        folds.add(choice("the change column off", b -> { b.sectorsOpen(plain, books, true); b.sectorsColumns(false, true); return null; }));
         folds.add(choice("...the common-size column off too", b -> { b.sectorsColumns(false, false); return null; }));
         folds.add(choice("...the change column on again", b -> { b.sectorsColumns(true, false); return null; }));
         folds.add(choice("...and both on", b -> { b.sectorsColumns(true, true); return null; }));
@@ -4036,7 +4038,7 @@ public class KeptCheck {
         int countingRungs = 0;
         for (double speed : ladder) if (speed <= top) countingRungs++;
         System.out.printf("  the ladder has %d rungs, %d of them at or under COUNT_UP_TOP (%.0fx)%n", ladder.length, countingRungs, top);
-        String[][] views = {{null, "Operations", "the list's KEPT strip and its rows'"}, {plain, "Income", "a business's KEPT and the Income page's waterfall"},
+        String[][] views = {{null, "Operations", "the list's KEPT strip and its rows'"}, {plain, KeptBench.sectorPages().get(1), "a business's KEPT and The books Picture's cash waterfall (UX21 S5b: the Income page's waterfall went into it)"},
                 {plain, "Operations", "a business's KEPT and the Operations page's ring"}};
         String mover = fx(() -> listMover(g));
         for (String[] view : views) {
@@ -8001,7 +8003,7 @@ public class KeptCheck {
             KeptBench.Page list = fx(bench::sectors);
             List<KeptBench.Page> pages = new ArrayList<>(List.of(list));
             for (String p : KeptBench.sectorPages()) pages.add(fx(() -> bench.sectors(possessive(called(g, plain)) + " " + p + " page in the panel", plain, p, false)));
-            pages.add(fx(() -> bench.sectors(possessive(called(g, plain)) + " Income page as a statement in the panel", plain, "Income", true)));
+            pages.add(fx(() -> bench.sectors(possessive(called(g, plain)) + " The books page as the Statement view in the panel", plain, KeptBench.sectorPages().get(1), true)));
             for (String p : KeptBench.governmentPages()) pages.add(fx(() -> bench.government("the Government " + p + " page in the panel", p)));
             for (KeptBench.Page p : pages) pageKeptCaused(g, bench, p, 49);
 
@@ -11117,13 +11119,15 @@ public class KeptCheck {
                     nothingSet(bench, fx(() -> bench.sectors("the page", key, page, false)), possessive(called(g, key)) + " " + page + " page");
                 }
             }
-            for (String page : new String[]{"Income", "Balance sheet", "Cash & debt"}) {
-                nothingSet(bench, fx(() -> bench.sectors("the page", plain, page, true)), possessive(called(g, plain)) + " " + page + " page as a statement");
-            }
+            // UX21 S5b: the three statements are one page now, The books: its Statement view, with its cash flows unfolded as well.
+            final String books = KeptBench.sectorPages().get(1);
+            nothingSet(bench, fx(() -> bench.sectors("the page", plain, books, true)), possessive(called(g, plain)) + " The books page as the Statement view");
+            nothingSet(bench, fx(() -> bench.sectors("the page", plain, books, true)), possessive(called(g, plain)) + " The books page as the Statement view with its cash flows unfolded",
+                    b -> { b.sectorsCashFold(plain, true); return null; });
             int note = fx(() -> bench.sectorsNoteOf(plain));
             check("the first note on " + possessive(called(g, plain)) + " income statement opens on lines this month (the fixture's premise)", note > 0);
-            nothingSet(bench, fx(() -> bench.sectors("the page", plain, "Income", true)),
-                    possessive(called(g, plain)) + " income statement with note " + note + " open",
+            nothingSet(bench, fx(() -> bench.sectors("the page", plain, books, true)),
+                    possessive(called(g, plain)) + " The books page as the Statement view with the income statement's note " + note + " open",
                     b -> { b.sectorsNote(plain, "income", note, true); return null; });
             nothingSet(bench, fx(() -> bench.sectors("the page", plain, ops, false)), possessive(called(g, plain)) + " Operations page with every line open",
                     b -> { b.sectorsFold("every", plain, true); return null; });
@@ -12215,9 +12219,9 @@ public class KeptCheck {
         return held;
     }
 
-    /** Sections 108 to 112 (UX21 S8a). */
+    /** Sections 108 to 112 (UX21 S8a) and 113 (S8b). */
     static void ux21Pages(Game g, KeptBench bench) throws Exception {
-        System.out.println("\n=== The pages UX21 redrew: Sectors' tabs, a sector's pages, Infrastructure's modes, the land office's tabs (108 to 112) ===");
+        System.out.println("\n=== The pages UX21 redrew: Sectors' tabs, a sector's pages, Infrastructure's modes, the land office's tabs, a sector's The books (108 to 113) ===");
         fx(() -> {
             bench.clock(false, null);
             bench.speed(0);
@@ -12228,6 +12232,7 @@ public class KeptCheck {
         try {
             sectorTabs(g, bench);
             sectorPagesOfOne(g, bench);
+            sectorBooksKept(g, bench);
             infrastructureModes(g, bench);
             landTabs(g, bench);
         } finally {
@@ -12347,6 +12352,272 @@ public class KeptCheck {
             bench.narrow(false);
             return null;
         });
+    }
+
+    /** The months section 113 steps a page that has to stay the same node through: three, the brief's least. */
+    static final int BOOKS_MONTHS = 3;
+
+    /** The Sankey SectorStatements draws for a business's month: what the Picture's pane has to be set to. */
+    static Sankey booksSankey(Game g, String key) {
+        Sector sector = g.getSectors().byKey(key);
+        SectorBooks books = g.getSectorBooks();
+        return SectorStatements.sankey(sector.statementFormat(), books.get(sector), books.previous(sector), books.debt(key), SectorFlow.of(g, sector));
+    }
+
+    /**
+     * Section 113 (UX21 S8b): a business's The books, its Picture and its Statement view, wide and in the panel. Each page is kept across the
+     * months and equals a page built new (wide, to the pixel as well); the Picture's Sankey is the same pane set to each month's Sankey; the
+     * Statement view with its cash flows unfolded stays unfolded on the same cards at the month's figures; the switch's pick, an open statement
+     * and an open note are kept; and a door by an old name ("Cash & debt") lands on its statement, the scroll the player moved on to held.
+     */
+    static void sectorBooksKept(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n=== 113: a sector's The books: the Picture and the Statement view each kept across a month, the switch's pick and an open statement kept (UX21 S8b) ===");
+        final String key = fx(() -> sectorKinds(g)).plain();
+        check("fixture: the city has a plain business with a plant standing (" + key + ")", key != null);
+        if (key == null) return;
+        final String name = possessive(called(g, key)), books = KeptBench.sectorPages().get(1);
+        try {
+            for (boolean panel : new boolean[]{false, true}) {
+                final String form = panel ? " in the panel" : ", wide";
+                fx(() -> {
+                    bench.narrow(panel);
+                    return null;
+                });
+                KeptBench.Page picture = fx(() -> bench.sectors(name + " The books, the Picture" + form, key, books, false));
+                KeptBench.Page folded = fx(() -> bench.sectors(name + " The books, the Statement view" + form, key, books, true));
+                KeptBench.Page unfolded = fx(() -> bench.withHome(folded, name + " The books, the Statement view with its cash flows unfolded" + form,
+                        () -> bench.sectorsCashFold(key, true)));
+                for (KeptBench.Page p : List.of(picture, folded, unfolded)) pageKeptCaused(g, bench, p, 113);
+                if (!panel) {
+                    for (KeptBench.Page p : List.of(picture, unfolded)) {
+                        arrive(bench, p);
+                        pageShows(g, bench, p, 113);
+                    }
+                }
+                booksPicture(g, bench, key, picture);
+                booksStatement(g, bench, key, unfolded);
+                booksScrollHeld(g, bench, picture);
+                booksScrollHeld(g, bench, unfolded);
+                booksDoors(g, bench, key, name + " The month page" + form);
+                booksPicks(g, bench, key, name, form, panel);
+            }
+        } finally {
+            fx(() -> {
+                bench.narrow(false);
+                return null;
+            });
+        }
+    }
+
+    /** Section 113, the Picture: its Sankey is one pane through the months, set to each month's Sankey and painted again where that moved. */
+    static void booksPicture(Game g, KeptBench bench, String key, KeptBench.Page picture) throws Exception {
+        Object[] r = fx(() -> {
+            bench.home(picture);
+            bench.drawKept(picture);
+            bench.passes();
+            List<Pane> first = bench.sankeyPanes();
+            if (first.size() != 1 || !(first.get(0) instanceof ham.citybuildersim.ui.SankeyPane pane)) return new Object[]{first.size(), 0, 0, 0, 0};
+            Sankey seen = booksSankey(g, key);
+            Object painted = KeptBench.painted(pane);
+            int same = 0, set = 0, moved = 0, repainted = 0;
+            for (int m = 1; m <= BOOKS_MONTHS; m++) {
+                month(g);
+                bench.drawKept(picture);
+                bench.passes();
+                List<Pane> now = bench.sankeyPanes();
+                if (now.size() == 1 && now.get(0) == pane) same++;
+                Sankey model = booksSankey(g, key);
+                if (pane.sankey().nodes().equals(model.nodes()) && pane.sankey().links().equals(model.links())) set++;
+                Object paintedNow = KeptBench.painted(pane);
+                if (!model.nodes().equals(seen.nodes()) || !model.links().equals(seen.links())) {
+                    moved++;
+                    if (paintedNow != painted) repainted++;
+                }
+                seen = model;
+                painted = paintedNow;
+            }
+            return new Object[]{first.size(), same, set, moved, repainted};
+        });
+        System.out.println("  " + picture.name() + ": " + r[0] + " Sankey pane; over " + BOOKS_MONTHS + " months the same node " + r[1] + ", set to the month's " + r[2]
+                + ", the Sankey moved " + r[3] + ", painted again " + r[4]);
+        check(picture.name() + ": the Picture has one Sankey pane to keep (" + r[0] + ")", (int) r[0] == 1);
+        check("...it is the same node at each of " + BOOKS_MONTHS + " months (" + r[1] + ")", (int) r[1] == BOOKS_MONTHS);
+        check("...its Sankey is the month's, nodes and links, at each of them (" + r[2] + ")", (int) r[2] == BOOKS_MONTHS);
+        check("fixture: the money's Sankey moved in the months watched (" + r[3] + "), so a pane left as it was would be seen", (int) r[3] > 0);
+        check("...and the pane was painted again at each month it moved (" + r[4] + " of " + r[3] + ")", r[4].equals(r[3]));
+    }
+
+    /**
+     * Section 113, the Statement view with its cash flows unfolded: through the months the cards are the same nodes, the cash flows still unfold
+     * to every line of the model's statement, and each line's figure is the month's.
+     */
+    static void booksStatement(Game g, KeptBench bench, String key, KeptBench.Page unfolded) throws Exception {
+        final String[] ids = {"sector.books.profit", "sector.books.position", "sector.books.cashflows"};
+        Object[] r = fx(() -> {
+            bench.home(unfolded);
+            bench.drawKept(unfolded);
+            bench.passes();
+            javafx.scene.Node[] cards = new javafx.scene.Node[ids.length];
+            for (int i = 0; i < ids.length; i++) cards[i] = bench.sectorsBooksNode(ids[i]);
+            int same = 0, unfoldedLines = 0, figuresRight = 0, lines = 0, differ = 0;
+            String missing = null;
+            for (int m = 1; m <= BOOKS_MONTHS; m++) {
+                month(g);
+                bench.drawKept(unfolded);
+                bench.passes();
+                boolean all = true;
+                for (int i = 0; i < ids.length; i++) all &= cards[i] != null && bench.sectorsBooksNode(ids[i]) == cards[i];
+                if (all) same++;
+                SectorBooks books = g.getSectorBooks();
+                SectorStatements.Table full = SectorStatements.cashFlow(books.get(key), books.previous(key));
+                ham.citybuildersim.Formats.Unit unit = SectorStatements.unit(full);
+                List<String> words = cards[2] == null ? List.of() : KeptBench.wordsUnder(bench.sectorsBooksNode(ids[2]));
+                boolean everyLine = true, everyFigure = true;
+                for (SectorStatements.Row row : full.rows()) {
+                    if (row.kind() != SectorStatements.Kind.LINE || !row.shown() || ham.citybuildersim.ui.BooksBench.leftOff(row, full)) continue;
+                    lines++;
+                    boolean line = words.stream().anyMatch(w -> w.contains(row.label()));
+                    boolean figure = words.contains(ham.citybuildersim.ui.BooksBench.figureOf(row.now(), unit));
+                    everyLine &= line;
+                    everyFigure &= figure;
+                    if ((!line || !figure) && missing == null) missing = "month " + g.getMonth() + ", \"" + row.label() + "\" " + (line ? "" : "line missing ")
+                            + (figure ? "" : "figure \"" + ham.citybuildersim.ui.BooksBench.figureOf(row.now(), unit) + "\" missing");
+                }
+                if (everyLine) unfoldedLines++;
+                if (everyFigure) figuresRight++;
+                if (againstNew(bench, unfolded) != null) differ++;
+            }
+            return new Object[]{same, unfoldedLines, figuresRight, lines, differ, missing};
+        });
+        System.out.println("  " + unfolded.name() + ": over " + BOOKS_MONTHS + " months the same cards " + r[0] + ", unfolded " + r[1] + ", the month's figures " + r[2]
+                + " (" + r[3] + " lines read), against a page built new differing " + r[4] + (r[5] == null ? "" : "; first missing: " + r[5]));
+        check(unfolded.name() + ": the profit, position and cash flows cards are the same nodes at each of " + BOOKS_MONTHS + " months (" + r[0] + ")", (int) r[0] == BOOKS_MONTHS);
+        check("fixture: the unfolded cash flows have lines of their own to read (" + r[3] + ")", (int) r[3] > 0);
+        check("...every line of the model's cash flows is on the card at each month, so it is still unfolded (" + r[1] + ")", (int) r[1] == BOOKS_MONTHS);
+        check("...each line's figure is the month's, as the statement prints it (" + r[2] + ")", (int) r[2] == BOOKS_MONTHS);
+        check("...and each month's page equals a page built new (" + r[4] + " differ)", (int) r[4] == 0);
+    }
+
+    /** Section 113: a page shown through the real show method with the player scrolled down it keeps the scroller, and the scroll, when a month lands. */
+    static void booksScrollHeld(Game g, KeptBench bench, KeptBench.Page page) throws Exception {
+        Object[] r = fx(() -> {
+            bench.home(page);
+            bench.showSectors();
+            bench.passes();
+            bench.settle();
+            javafx.scene.control.ScrollPane sp = bench.sectorsScroller();
+            if (sp == null || sp.getContent() == null) return null;
+            double room = sp.getContent().getLayoutBounds().getHeight() - sp.getViewportBounds().getHeight();
+            sp.setVvalue(.6);
+            bench.passes();
+            double put = sp.getVvalue();
+            month(g);
+            bench.showSectors();
+            bench.passes();
+            return new Object[]{room, put, bench.sectorsScroller() == sp, sp.getVvalue()};
+        });
+        if (r == null) {
+            check(page.name() + " has a scroller", false);
+            return;
+        }
+        System.out.printf("  %s: %.0f px to scroll; scrolled to %.4f; a month later the same scroller %s, at %.4f%n", page.name(), r[0], r[1], r[2], r[3]);
+        check(page.name() + " is longer than its window (" + String.format(java.util.Locale.ROOT, "%.0f", (double) r[0]) + " px to scroll) and took the player's scroll", (double) r[0] > 0 && (double) r[1] > 0);
+        check("...a month landing leaves the kept scroller where the player left it (the same scroller, not at the top)", (boolean) r[2] && (double) r[3] > 0);
+    }
+
+    /**
+     * Section 113, the doors by an old name ("Income", "Balance sheet", "Cash & debt"): each lands The books at its statement in the Statement view, its
+     * scroll goes there, and the player scrolled away from it stays away across the next month (the month's redraw does not land again).
+     */
+    static void booksDoors(Game g, KeptBench bench, String key, String from) throws Exception {
+        final String ops = KeptBench.sectorPages().get(0), books = KeptBench.sectorPages().get(1);
+        List<String> doors = ham.citybuildersim.ui.BooksBench.sectorStatements();
+        check("fixture: the old names are three doors (" + doors + ")", doors.size() == 3);
+        for (String door : doors) {
+            KeptBench.Page start = fx(() -> bench.sectors(from, key, ops, true));
+            fx(() -> {
+                bench.home(start);
+                bench.showSectors();
+                bench.passes();
+                bench.sectorsDoor(key, door);
+                bench.passes();
+                bench.settle();
+                return null;
+            });
+            // The landing's scroll is posted to the toolkit and runs after the call that asked.
+            Object[] r = fx(() -> {
+                bench.passes();
+                bench.settle();
+                javafx.scene.control.ScrollPane sp = bench.sectorsScroller();
+                if (sp == null || sp.getContent() == null) return null;
+                double room = sp.getContent().getLayoutBounds().getHeight() - sp.getViewportBounds().getHeight();
+                boolean onIt = bench.sectorsBooksAt() != null && bench.sectorsBooksAt().equals(door) && door.equals(bench.sectorsBooksLanded());
+                double landed = sp.getVvalue();
+                // The player scrolls on, to a place well away from where the door landed.
+                sp.setVvalue(landed < .5 ? .9 : .1);
+                bench.passes();
+                double put = sp.getVvalue();
+                month(g);
+                bench.showSectors();
+                bench.passes();
+                bench.settle();
+                double later = sp.getVvalue();
+                boolean statement = bench.sectorsBooksNode("sector.books.cashflows") != null;
+                return new Object[]{room, onIt, landed, put, bench.sectorsScroller() == sp, later, statement};
+            });
+            if (r == null) {
+                check("the door \"" + door + "\" lands on a page with a scroller", false);
+                continue;
+            }
+            System.out.printf("  the door \"%s\" from %s: landed at %.4f of %.0f px, the player moved on to %.4f, a month later %.4f (same scroller %s)%n",
+                    door, from, r[2], r[0], r[3], r[5], r[4]);
+            check("the door \"" + door + "\" lands The books in its Statement view at that statement (" + books + ", booksAt and the landing say " + door + ")",
+                    (boolean) r[1] && (boolean) r[6]);
+            if (door.equals(doors.get(2))) {
+                check("fixture: the page is longer than its window (" + String.format(java.util.Locale.ROOT, "%.0f", (double) r[0]) + " px) and the cash flows are down it, "
+                        + "so the landing moved the scroll (" + r[2] + ")", (double) r[0] > 0 && (double) r[2] > 0);
+            }
+            check("...and the next month's redraw leaves the scroller where the player put it, not landing again (put " + r[3] + ", then " + r[5] + ")",
+                    (boolean) r[4] && Math.abs((double) r[5] - (double) r[3]) < Math.abs((double) r[5] - (double) r[2]));
+        }
+    }
+
+    /**
+     * Section 113, the switch's pick and what stays open behind it: the Picture and the Statement view picked in turn, the cash flows unfolded and
+     * folded, a note and every note opened and closed, an open statement carried through the switch and back, and, in the panel, the wide page and back.
+     */
+    static void booksPicks(Game g, KeptBench bench, String key, String name, String form, boolean panel) throws Exception {
+        final String books = KeptBench.sectorPages().get(1), ops = KeptBench.sectorPages().get(0);
+        KeptBench.Page tab = fx(() -> bench.sectors(name + " Sectors tab, a business" + form, key, ops, false));
+        int[] note = {0};
+        List<Choice> picks = new ArrayList<>();
+        picks.add(choice(name + " The books, the Picture", on(key, books, false)));
+        picks.add(choice("...the switch picked: the Statement view", on(key, books, true)));
+        picks.add(new Choice("the cash flows unfolded", b -> { b.sectorsOpen(key, books, true); b.sectorsCashFold(key, true); return null; }, true));
+        picks.add(choice("...and folded to their bottom lines", b -> { b.sectorsCashFold(key, false); return null; }));
+        picks.add(new Choice("a note with lines this month opened on the income statement", b -> {
+            b.sectorsNote(key, "income", note[0], true);
+            return null;
+        }, true, false, b -> {
+            b.sectorsOpen(key, books, true);
+            note[0] = b.sectorsNoteOf(key);
+            if (note[0] == 0) return "the income statement has no expandable note this month";
+            b.sectorsNote(key, "income", note[0], false);
+            return null;
+        }));
+        picks.add(choice("...the switch picked back to the Picture, the note still open behind it", on(key, books, false)));
+        picks.add(choice("...and the Statement view again, the note kept open", on(key, books, true)));
+        picks.add(choice("...and the note closed", b -> { b.sectorsNote(key, "income", note[0], false); return null; }));
+        picks.add(new Choice("every note opened", b -> { b.sectorsOpen(key, books, true); b.sectorsNotes(key, true); return null; }, true));
+        picks.add(choice("...and every note closed", b -> { b.sectorsNotes(key, false); return null; }));
+        picks.add(choice("the Picture with the cash flows unfolded behind it", b -> { b.sectorsCashFold(key, true); b.sectorsOpen(key, books, false); return null; }));
+        picks.add(choice("...the Statement view again, its cash flows still unfolded", on(key, books, true)));
+        picks.add(choice("...and folded again", b -> { b.sectorsCashFold(key, false); return null; }));
+        if (panel) {
+            picks.add(choice("the Statement view wide", b -> { b.narrow(false); return null; }));
+            picks.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+        }
+        pageReshapedCaused(g, bench, tab, 113, picks);
     }
 
     /** Section 110: Infrastructure's four modes (Roads, Transit, Freight, Ports), each kept and as the page built new, wide and in the panel, and the strip between them. */

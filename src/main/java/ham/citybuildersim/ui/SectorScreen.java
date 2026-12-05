@@ -1315,7 +1315,7 @@ final class SectorScreen {
     void booksPage(VBox p, Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean animate) {
         booksNodes.clear();
         p.getChildren().add(statementView ? Kept.scope("books:statement", () -> statementPage(sector, now, then))
-                : Kept.scope("books:picture", () -> picturePage(sector, now, then)));
+                : Kept.scope("books:picture", () -> picturePage(sector, now, then, animate)));
     }
 
     private <N extends Node> N booksNode(String target, N n) {
@@ -1324,13 +1324,13 @@ final class SectorScreen {
     }
 
     /** The Picture: the money as a Sankey, what it owns against whose it is, and where its cash went. */
-    private VBox picturePage(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
+    private VBox picturePage(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean animate) {
         VBox page = Kept.column(StatementView.narrow() ? PanelPieces.GAP : Palette.GAP_LOOSE);
         page.setFillWidth(true);
         page.setId("sector.books.picture");
         page.getChildren().add(booksNode(STATEMENTS[0], Kept.scope("money", () -> moneyCard(sector, now, then))));
         page.getChildren().add(booksNode(STATEMENTS[1], Kept.scope("owns", () -> ownsCard(sector, now, then))));
-        page.getChildren().add(booksNode(STATEMENTS[2], Kept.scope("cash", () -> cashBridgeCard(sector, now, then))));
+        page.getChildren().add(booksNode(STATEMENTS[2], Kept.scope("cash", () -> cashBridgeCard(sector, now, then, animate))));
         return page;
     }
 
@@ -1439,12 +1439,16 @@ final class SectorScreen {
     }
 
     /** CASH: WHERE IT WENT: the month's cash as a bridge in the cash flows' three sections, and free cash flow, what its owners took of it, and its cash in days. */
-    private VBox cashBridgeCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
+    private VBox cashBridgeCard(Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, boolean animate) {
         SectorStatements.Table cash = SectorStatements.cashFlow(now, then);
         List<Step> steps = cashSteps(cash);
         Node bridge = Kept.scope(steps.isEmpty() ? "nothing" : "steps", () -> {
             if (steps.isEmpty()) return caption("Nothing moved its cash this month.", Palette.TEXT_MUTED);
             Waterfall fall = waterfall(steps, SectorScreen::m, 0, 170);
+            // ...and a draw that does not animate (the clock past UserInterface.COUNT_UP_TOP, or a redraw in the same month) stops the
+            // growth still running from the last draw and stands the bars at this month's figures: the law the income waterfall kept.
+            if (animate) fall.animate(500);
+            else fall.stand();
             HBox.setHgrow(fall, Priority.ALWAYS);
             HBox row = Kept.row(16, endFigure("AT THE START", m(now.openingCash()), Palette.TEXT_HEAD), fall,
                     endFigure("AT THE END", m(now.cash()), now.cash() < 0 ? Palette.BAD : Palette.TEXT_HEAD));
