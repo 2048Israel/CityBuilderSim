@@ -5882,7 +5882,10 @@ public class UserInterface extends Application {
             // came back to Residential every time. The rail still lands at the top.
             case "build":      break;
             case "sector":     sectorScreen.openSector  = null;
-                               sectorScreen.sectorPage  = SectorScreen.SECTOR_HOME;    break;
+                               sectorScreen.sectorPage  = SectorScreen.SECTOR_HOME;
+                               sectorScreen.topPage     = SectorScreen.TOP_PAGES[1];  // the rail lands on The list, the chain behind its tab (UX21)
+                               sectorScreen.economy     = false;                       // ...not on The economy (UX20's field: the tab lands on the list)
+                               break;
             case "finances":   financesScreen.financeArea = null;
                                financesScreen.financePage = FinancesScreen.FINANCE_HOME;   break;
             case "bank":       bankScreen.bankArea    = null;
@@ -5895,7 +5898,9 @@ public class UserInterface extends Application {
                                policyScreen.policyPage  = PolicyScreen.POLICY_HOME;    break;
             case "services":   servicesScreen.serviceArea = ServicesScreen.SERVICE_AREA_HOME;
                                servicesScreen.servicePage = ServicesScreen.SERVICE_HOME;   break;
-            default: break;     // land, population, government, reports hold none
+            case "land":       landScreen.zoningTab     = false;                       // the rail lands on Buy ground, Zoning behind its tab (UX21)
+                               landScreen.zoningPage    = null;                        break;
+            default: break;     // population, government, reports hold none
         }
     }
 

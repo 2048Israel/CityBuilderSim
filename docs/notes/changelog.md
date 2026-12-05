@@ -18,6 +18,18 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.280 — UX21, Sectors, Infrastructure, the Land office and Zoning redone — 2026-12-04, ready, see docs/queue/UX21-notes.md
+To UX19B's picks. Sectors opens on three tabs: The economy (UX20's page), The list
+(every sector from `SectorsView`, sorted by what it kept, lost or runs, each with its icon, its month's move and the gate that
+holds its plant, the bare sectors folded by why) and The chain, new (what is bought and sold abroad, the chains by stage, where
+each breaks). A sector has three pages. The month: what holds the plant as six tiles, the binding one lit with its door, and
+its buildings. The books, its switch Picture | Statement: the Picture, its money as a Sankey whose every band opens the Statement at its row, with the sheet
+card and the cash bridge; and the Statement, profit or loss, financial position, cash flows and changes in equity on one
+page. Investors: the word with Construction's door, the shareholders' four figures, the share as a ladder. The old Income,
+Balance sheet and Cash & debt pages go; a door by their names lands on their statement. Infrastructure has four modes (Roads,
+Transit, Freight with the carrier moved in, Ports); the Land office two tabs, Buy ground as one page (buying from the map
+kept) and Zoning. No two sectors share a look-alike icon. Interface only: the playtest's trace is byte-identical to main's.
+
 ### 0.9.279 — UX22, Finances, the Bank, the central bank and Trade redrawn — 2026-12-04, ready, see docs/queue/UX22-notes.md
 The money screens drawn to UX19C's starred mockups. Finances: the city's fund is one page, and it
 can pay out What it earns instead of a share of its worth (saved; an old save reads the old rule).

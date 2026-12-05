@@ -1,4 +1,4 @@
-# SectorStatements.java - 1,095 lines · 67 methods · 21 constants · model
+# SectorStatements.java - 1,367 lines · 80 methods · 30 constants · model
 
 `ham/citybuildersim/SectorStatements.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -32,9 +32,9 @@
 > Pure: it reads SectorBooks (and the bank, and since 0.7.75 the register
 > for note 10) and changes nothing; nothing in the model reads it.
 
-**Uses:** [Bank](Bank.md) (106), [SectorBooks](SectorBooks.md) (35), [Debt](Debt.md) (10), [BusinessDebtManager](BusinessDebtManager.md) (8), [Equity](Equity.md) (3), [Formats](Formats.md) (2), [LandManager](LandManager.md) (2)
+**Uses:** [Bank](Bank.md) (106), [Sankey](Sankey.md) (53), [SectorBooks](SectorBooks.md) (41), [Debt](Debt.md) (11), [BusinessDebtManager](BusinessDebtManager.md) (8), [SectorFlow](SectorFlow.md) (7), [Formats](Formats.md) (5), [Equity](Equity.md) (3), [LandManager](LandManager.md) (2)
 
-**Used by (29):** [BankRulesCheck](BankRulesCheck.md), [BankScreen](BankScreen.md), [BankSheetFlow](BankSheetFlow.md), [BusinessServices](BusinessServices.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralBankStatementCheck](CentralBankStatementCheck.md), [CentralBankStatements](CentralBankStatements.md), [Construction](Construction.md), [Freight](Freight.md), [HomeMarketCheck](HomeMarketCheck.md), [KeptBench](KeptBench.md), [LandClassCheck](LandClassCheck.md), [LandClassRenders](LandClassRenders.md), [LandClassView](LandClassView.md), [LuxuryRetail](LuxuryRetail.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [RealEstate](RealEstate.md), [ReloadCheck](ReloadCheck.md), [Restaurants](Restaurants.md), [Retail](Retail.md), [SankeyCheck](SankeyCheck.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [StatementView](StatementView.md)
+**Used by (32):** [BankRulesCheck](BankRulesCheck.md), [BankScreen](BankScreen.md), [BankSheetFlow](BankSheetFlow.md), [BooksBench](BooksBench.md), [BooksPanelCheck](BooksPanelCheck.md), [BusinessServices](BusinessServices.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [CentralBankScreen](CentralBankScreen.md), [CentralBankStatementCheck](CentralBankStatementCheck.md), [CentralBankStatements](CentralBankStatements.md), [Construction](Construction.md), [Freight](Freight.md), [HomeMarketCheck](HomeMarketCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LandClassCheck](LandClassCheck.md), [LandClassRenders](LandClassRenders.md), [LandClassView](LandClassView.md), [LuxuryRetail](LuxuryRetail.md), [MoneyBench](MoneyBench.md), [MoneyPagesCheck](MoneyPagesCheck.md), [RealEstate](RealEstate.md), [ReloadCheck](ReloadCheck.md), [Restaurants](Restaurants.md), [Retail](Retail.md), [SankeyCheck](SankeyCheck.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [StatementView](StatementView.md)
 
 ## Sections
 
@@ -43,12 +43,13 @@
 | 44 | THE FORMATS (spec 4.6) |
 | 82 | A STATEMENT AS ROWS |
 | 313 | THE INCOME STATEMENT (spec 4.1): STATEMENT OF PROFIT OR LOSS |
-| 456 | THE BALANCE SHEET (spec 4.2): STATEMENT OF FINANCIAL POSITION |
-| 548 | THE CASH FLOWS (spec 4.3): INDIRECT, IN THREE SECTIONS |
-| 645 | THE STATEMENT OF CHANGES IN EQUITY (spec 4.2), IN COLUMNS (0.7.75) |
-| 798 | THE DEBT SCHEDULE (spec 4.3; 0.7.75, R7): BY KIND, FROM SHEET TO SHEET |
-| 853 | THE RATIOS (spec 4.1-4.3), each NaN where it means nothing |
-| 905 | THE BANK (spec 4.5): ITS OWN FORMAT, ON ITS OWN TAB (D9) |
+| 456 | THE MONTH'S MONEY AS A SANKEY (UX21; study UX19 B, mockup 16) |
+| 712 | THE BALANCE SHEET (spec 4.2): STATEMENT OF FINANCIAL POSITION |
+| 804 | THE CASH FLOWS (spec 4.3): INDIRECT, IN THREE SECTIONS |
+| 901 | THE STATEMENT OF CHANGES IN EQUITY (spec 4.2), IN COLUMNS (0.7.75) |
+| 1054 | THE DEBT SCHEDULE (spec 4.3; 0.7.75, R7): BY KIND, FROM SHEET TO SHEET |
+| 1109 | THE RATIOS (spec 4.1-4.3), each NaN where it means nothing |
+| 1177 | THE BANK (spec 4.5): ITS OWN FORMAT, ON ITS OWN TAB (D9) |
 
 ## Enum constants
 
@@ -77,20 +78,29 @@
 | 348 | `SectorStatements.OUTSIDE_NOTE` | `6` | The outside-the-trading-result note. |
 | 384 | `SectorStatements.OUTSIDE_IDS` | `{ SUBSIDY, ARREARS, DEPOSIT_INTEREST, COUPONS, FORGIVEN, WRITTEN_OFF, BONDS_W...` | The outside lines' row ids, in outside()'s order. |
 | 388 | `SectorStatements.OUTSIDE_LABELS` | `{ "Subsidy from the city", "Arrears the city paid", "Interest on its bank bal...` | ...and their labels, in the same order. |
-| 472 | `SectorStatements.ASSETS_HEAD` | `"assetsHead", CURRENT_HEAD = "currentHead", CASH = "cash", STOCK = "stock", R...` | The balance sheet's row ids, which the screens and SectorStatementCheck look a row up by. |
-| 484 | `SectorStatements.STOCK_NOTE` | `7, BUILDINGS_NOTE = 8, ABROAD_NOTE = 9, CAPITAL_NOTE = 10, LAND_NOTE = 11` | The stock's note, the buildings' and what it holds abroad - and since 0.7.75 its share capital's (R3), and since ET3 its land's, by the ground it stands on. |
-| 562 | `SectorStatements.OPERATING_HEAD` | `"operatingHead", NET_INCOME = "netIncome", PAID_EARLIER = "paidEarlier", CASH...` | The cash flow statement's row ids, which the screens and SectorStatementCheck look a row up by. |
-| 667 | `SectorStatements.EQ_START` | `"eq.start", EQ_PROFIT = "eq.profit", EQ_OUTSIDE = "eq.outside", EQ_FOUNDED = ...` | The statement of changes in equity's row ids, which the screens and SectorStatementCheck look a row up by. |
-| 673 | `SectorStatements.CAPITAL` | `0, KEPT = 1` | The equity statement's two columns, each row's parts: share capital, and what it kept and revalued. |
-| 676 | `SectorStatements.REVALUED_IDS` | `{ EQ_STOCK, EQ_LAND, EQ_BUILDINGS, EQ_ABROAD }` | R6's four parts, ids: what the prices did to what it began the month with. |
-| 749 | `SectorStatements.LAND_CLASSES` | `3` | The classes of ground the books value land on (ET3): flat, foothill, and the steep and very steep ground only works stand on. |
-| 752 | `SectorStatements.LAND_IDS` | `{ "land.flat", "land.foothill", "land.steep" }` | Note 11's rows, by class: ids and labels. |
-| 753 | `SectorStatements.LAND_LABELS` | `{ "Flat", "Foothill", "Steep(its mines)" }` |  |
-| 756 | `SectorStatements.LAND_AREA` | `0, LAND_PRICE = 1` | In a land note's row, `parts` holds {square kilometres, the price a square metre}; `now` is its value, and the rows add to the sheet's land. |
-| 920 | `SectorStatements.B_INCOME_HEAD` | `"b.incomeHead", B_OTHER_INTEREST = "b.otherInterest", B_INTEREST = "b.interes...` | The bank's statement of profit or loss's row ids, which the screens and SectorStatementCheck look a row up by. |
-| 928 | `SectorStatements.BANK_INTEREST` | `{ { "From the businesses", Bank.Line.FROM_BUSINESSES }, { "On the businesses'...` | The interest income lines: {label, line}. |
-| 938 | `SectorStatements.BANK_FEES` | `{ { "On the families' accounts", Bank.Line.ACCOUNT_FEES }, { "On the business...` | ...and the fees. |
-| 1005 | `SectorStatements.BS_ASSETS_HEAD` | `"bs.assetsHead", BS_LOANS_HEAD = "bs.loansHead", BS_GROSS = "bs.gross", BS_NE...` | The bank's balance sheet's row ids, which the screens and SectorStatementCheck look a row up by. |
+| 476 | `SectorStatements.BOOKS_HEADS` | `List.of("What it sold", "Its revenue", "Its costs", "Who got it")` | The heads over the books' Sankey's four columns. |
+| 479 | `SectorStatements.DOOR_INCOME` | `"income:"` | What a node's door starts with when it opens a row of the income statement, the row's id after it: the screen opens its Statement view at that row. |
+| 482 | `SectorStatements.DOOR_CASH` | `"cash:"` | What a node's door starts with when it opens a row of the cash flow statement, the row's id after it. |
+| 485 | `SectorStatements.BOOKS_REVENUE` | `"books:revenue", BOOKS_PROFIT = "books:profit", BOOKS_LOSS = "books:loss", BO...` | The books' Sankey's nodes that are no row's, by key: the revenue, the profit and the loss in its stead, what went to its owners, what it kept and what it drew from its cash. |
+| 489 | `SectorStatements.BOOKS_COST` | `"cost:"` | The books' Sankey's node of one cost row, by key: this, then the row's id. |
+| 492 | `SectorStatements.WHO_ABROAD` | `"who:abroad", WHO_SELLERS = "who:sellers", WHO_WORKERS = "who:workers", WHO_C...` | The books' Sankey's last column, by key: those who got the dollars (the cost of sales split abroad and the town's sellers, its workers, the city, the town's builders, its lenders). |
+| 500 | `SectorStatements.BOOKS_COST_ROWS` | `{ SALES_TAX, INPUTS, PAYROLL, ELECTRICITY, WATER, MAINTENANCE, PROPERTY_TAX, ...` | The income statement's lines the Sankey draws a cost node for, in the statement's order: the sales tax first (a cost when remitted; refunded it is a source on the left), then every line from the cost of sales to the b... |
+| 506 | `SectorStatements.PAY_ABROAD` | `new Payee(WHO_ABROAD, "Abroad", "BUSINESS_DARK", Sankey.Icon.GLOBE), SELLERS ...` |  |
+| 646 | `SectorStatements.SANKEY_LABEL` | `22` | The most characters a node's label of the books' Sankey is given: the picture's labels stand in the gap beside a node, in the panel's width too, and are cut past it. |
+| 728 | `SectorStatements.ASSETS_HEAD` | `"assetsHead", CURRENT_HEAD = "currentHead", CASH = "cash", STOCK = "stock", R...` | The balance sheet's row ids, which the screens and SectorStatementCheck look a row up by. |
+| 740 | `SectorStatements.STOCK_NOTE` | `7, BUILDINGS_NOTE = 8, ABROAD_NOTE = 9, CAPITAL_NOTE = 10, LAND_NOTE = 11` | The stock's note, the buildings' and what it holds abroad - and since 0.7.75 its share capital's (R3), and since ET3 its land's, by the ground it stands on. |
+| 818 | `SectorStatements.OPERATING_HEAD` | `"operatingHead", NET_INCOME = "netIncome", PAID_EARLIER = "paidEarlier", CASH...` | The cash flow statement's row ids, which the screens and SectorStatementCheck look a row up by. |
+| 923 | `SectorStatements.EQ_START` | `"eq.start", EQ_PROFIT = "eq.profit", EQ_OUTSIDE = "eq.outside", EQ_FOUNDED = ...` | The statement of changes in equity's row ids, which the screens and SectorStatementCheck look a row up by. |
+| 929 | `SectorStatements.CAPITAL` | `0, KEPT = 1` | The equity statement's two columns, each row's parts: share capital, and what it kept and revalued. |
+| 932 | `SectorStatements.REVALUED_IDS` | `{ EQ_STOCK, EQ_LAND, EQ_BUILDINGS, EQ_ABROAD }` | R6's four parts, ids: what the prices did to what it began the month with. |
+| 1005 | `SectorStatements.LAND_CLASSES` | `3` | The classes of ground the books value land on (ET3): flat, foothill, and the steep and very steep ground only works stand on. |
+| 1008 | `SectorStatements.LAND_IDS` | `{ "land.flat", "land.foothill", "land.steep" }` | Note 11's rows, by class: ids and labels. |
+| 1009 | `SectorStatements.LAND_LABELS` | `{ "Flat", "Foothill", "Steep(its mines)" }` |  |
+| 1012 | `SectorStatements.LAND_AREA` | `0, LAND_PRICE = 1` | In a land note's row, `parts` holds {square kilometres, the price a square metre}; `now` is its value, and the rows add to the sheet's land. |
+| 1192 | `SectorStatements.B_INCOME_HEAD` | `"b.incomeHead", B_OTHER_INTEREST = "b.otherInterest", B_INTEREST = "b.interes...` | The bank's statement of profit or loss's row ids, which the screens and SectorStatementCheck look a row up by. |
+| 1200 | `SectorStatements.BANK_INTEREST` | `{ { "From the businesses", Bank.Line.FROM_BUSINESSES }, { "On the businesses'...` | The interest income lines: {label, line}. |
+| 1210 | `SectorStatements.BANK_FEES` | `{ { "On the families' accounts", Bank.Line.ACCOUNT_FEES }, { "On the business...` | ...and the fees. |
+| 1277 | `SectorStatements.BS_ASSETS_HEAD` | `"bs.assetsHead", BS_LOANS_HEAD = "bs.loansHead", BS_GROSS = "bs.gross", BS_NE...` | The bank's balance sheet's row ids, which the screens and SectorStatementCheck look a row up by. |
 
 ## Fields (state)
 
@@ -111,7 +121,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 40 | 1056 | **type** `public final class SectorStatements` | A business's month as formal statements (0.7.74): the income statement classified down through gross and operating profit, the balance sheet in current and long-lived parts, the cash flow in three sections, the statem... |
+| 40 | 1328 | **type** `public final class SectorStatements` | A business's month as formal statements (0.7.74): the income statement classified down through gross and operating profit, the balance sheet in current and long-lived parts, the cash flow in three sections, the statem... |
 | 42 | 1 | `private SectorStatements()` |  |
 
 ### THE FORMATS (spec 4.6) (lines 44-81)
@@ -171,63 +181,82 @@
 | 402 | 47 | `public static Table income(Format f, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, SectorBooks.Debt debt)` | One business's income statement, this month against last, its finance costs' note from R1 when counted. |
 | 451 | 4 | `public static double result(Table income)` | The income statement's bottom line as the trading result: the result with the outside lines, or the profit when there are none. |
 
-### THE BALANCE SHEET (spec 4.2): STATEMENT OF FINANCIAL POSITION (lines 456-547)
+### THE MONTH'S MONEY AS A SANKEY (UX21; study UX19 B, mockup 16) (lines 456-711)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 487 | 1 | `public static String laterId(int kind)` | A kind of debt's line on the sheet, due later: "later.0" for bank loans, in Debt.KINDS' order. |
-| 490 | 57 | `public static Table sheet(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, SectorBooks.Debt debt, SectorBooks.Debt de...` | One business's balance sheet, as at the month's close against last month's, its debt by when it falls due from R2 when counted. |
+| 504 | 1 | **type** `private record Payee(String key, String label, String tone, Sankey.Icon icon)` | A column-3 node: who a cost went to. |
+| 514 | 11 | `private static Payee payee(String rowId)` | Who a cost row's money went to; the cost of sales has two (the flow's In rows split it), so it has none here. |
+| 546 | 88 | `public static Sankey sankey(Format f, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, SectorBooks.Debt debt, SectorF...` | One business's month as a Sankey (UX21): what it sold, the revenue, its costs and its profit, and who got it. |
+| 636 | 8 | `private static void sale(Sankey.Builder b, Sankey.Node sold, Sankey.Node back, double money, Sankey.Kind kind)` | One sale put where its sign sends it: into the revenue from its node, or (paid back) out of the revenue to its own node in the costs' column. |
+| 649 | 6 | `static String sankeyLabel(String label)` | A statement row's label as the books' Sankey says it: what stands before its first comma ("Borrowing costs, over each debt's life" is "Borrowing costs"), cut at a word at SANKEY_LABEL. |
+| 657 | 5 | `private static void payTo(Sankey.Builder b, String from, Payee who, double money, Sankey.Kind kind, String door, String note)` | A cost's money to one who got it: the node of the payee (once) and the band, from the cost's node. |
+| 664 | 8 | `private static List<Row> toPayee(Table inc, Payee who)` | The cost rows that went to this payee, as the statement shows them: shown, and a cost. |
+| 674 | 5 | `private static String biggest(Table inc, Payee who)` | The id of the biggest cost row that went to this payee: the row its node opens. |
+| 681 | 7 | `private static String feeders(Table inc, Payee who)` | What a payee got, by the statement's rows, when it was paid from more than one: "Property tax $1.41k · Business tax $6.51k"; null when from one. |
+| 690 | 9 | `private static String mostly(List<SectorFlow.In> inputs, boolean abroad)` | What the inputs were mostly: the three that cost most, abroad or in the town, by name; null with none. |
+| 707 | 4 | `public static double sankeyFoot(Table income)` | What lies outside the trading result: the lines of "Outside the trading result" together (the subsidy and the arrears, the interest on its bank balance and the coupons, the overdraft forgiven, the loans and bonds writ... |
 
-### THE CASH FLOWS (spec 4.3): INDIRECT, IN THREE SECTIONS (lines 548-644)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 577 | 61 | `public static Table cashFlow(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | One business's cash flows, this month against last. |
-| 640 | 4 | `public static double freeCashOf(SectorBooks.SectorMonth m)` | Free cash flow: the operating section less what its premises and scrapped plant took (the investing section's buildings). |
-
-### THE STATEMENT OF CHANGES IN EQUITY (spec 4.2), IN COLUMNS (0.7.75) (lines 645-797)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 679 | 3 | `public static double stockRevalued(SectorBooks.SectorMonth now)` | Last month's stock at this month's prices, less at last month's - NaN when last month's stock was not in memory (a load). |
-| 689 | 7 | `public static double landRevalued(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | Last month's land at this month's price a square foot, less at last month's - NaN when either month's price was not read. |
-| 698 | 3 | `public static boolean landByClass(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | Whether the land's revaluation is read by class of ground: both months carry it and either has any land on foothill or steep ground (ET3). |
-| 703 | 4 | `public static double buildingsRevalued(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | ...the materials in last month's buildings at this month's price a unit, less at last month's. |
-| 709 | 3 | `public static double abroadRevalued(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | ...and what it holds abroad, less what it sent there and the interest it earned and kept there (a line of its profit, HD2): the rate it is valued at. |
-| 714 | 23 | `public static Table equity(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | The month's statement of changes in equity, in columns; null when last month's sheet is not on file. |
-| 739 | 8 | `public static double revaluedTotal(Table equity)` | What the equity statement says the prices did, together (R6's four parts, those counted): the summary's bridge. |
-| 764 | 12 | `public static List<Row> landNote(SectorBooks.SectorMonth now)` | Note 11 (ET3, spec-earth2-terrain 5.3), its land by the ground it stands on: one row for each class that holds any of it, as the sheet valued the month - its square kilometres, its price a square metre (LandManager.pe... |
-| 784 | 13 | `public static List<Row> capitalNote(Equity register, String company)` | Note 10, its share capital's parts as the register keeps them (R3): the book its founders' shares were issued against, what it raised at home and abroad, and what its buybacks paid. |
-
-### THE DEBT SCHEDULE (spec 4.3; 0.7.75, R7): BY KIND, FROM SHEET TO SHEET (lines 798-852)
+### THE BALANCE SHEET (spec 4.2): STATEMENT OF FINANCIAL POSITION (lines 712-803)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 820 | 10 | **type** `public record Schedule(double[] start, double[] borrowed, double[] repaid, double[] writtenOff, double[] en...` | One sector's debt schedule: each in DEBT_KINDS' order. |
-| 824 | 5 | `public static double total(double[] a)` _(in SectorStatements.Schedule)_ | A column's total. |
-| 831 | 21 | `public static Schedule schedule(SectorBooks.Debt now, SectorBooks.Debt before)` |  |
+| 743 | 1 | `public static String laterId(int kind)` | A kind of debt's line on the sheet, due later: "later.0" for bank loans, in Debt.KINDS' order. |
+| 746 | 57 | `public static Table sheet(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, SectorBooks.Debt debt, SectorBooks.Debt de...` | One business's balance sheet, as at the month's close against last month's, its debt by when it falls due from R2 when counted. |
 
-### THE RATIOS (spec 4.1-4.3), each NaN where it means nothing (lines 853-904)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 858 | 3 | `public static double of(double part, double base)` | A share of a base, NaN on no base. |
-| 863 | 4 | `public static double interestCover(Table income)` | Interest cover on the statement's operating profit (D10, F6): how many times its trading profit, after property and sales tax, covers its finance costs. |
-| 869 | 4 | `public static double effectiveTax(Table income)` | Business tax over profit before tax: NaN on a loss, where the rate means nothing. |
-| 875 | 4 | `public static double currentRatio(Table sheet)` | Current assets over what falls due within a year; NaN while R2 is not counted or nothing falls due. |
-| 881 | 4 | `public static double quickRatio(Table sheet)` | ...without the stock: what it could pay at once. |
-| 887 | 5 | `public static double returnOnEquity(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | Return on equity a year: twelve months at this month's profit, over the average of the two months' equity. |
-| 894 | 4 | `public static double daysOfCash(SectorBooks.SectorMonth m)` | Cash on hand in days of what trading costs it: its cash over a thirtieth of the month's operating costs, interest and tax. |
-| 900 | 4 | `public static double debtYears(Table cash, SectorBooks.SectorMonth m)` | Debt over a year of trading cash: what it owes over twelve months of the operating section, NaN when that is nothing or less. |
-
-### THE BANK (spec 4.5): ITS OWN FORMAT, ON ITS OWN TAB (D9) (lines 905-1095)
+### THE CASH FLOWS (spec 4.3): INDIRECT, IN THREE SECTIONS (lines 804-900)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 945 | 1 | `public static String bankId(Bank.Line line)` | A bank line's id on the statement. |
-| 948 | 55 | `public static Table bankIncome(Bank bank)` | The bank's income statement, this month against last. |
-| 1013 | 1 | `public static String sheetId(Bank.Sheet line)` | A sheet line's id on the statement. |
-| 1016 | 67 | `public static Table bankSheet(Bank bank)` | The bank's balance sheet, this month against a year ago - the bank keeps a year of sheets, not last month's. |
-| 1084 | 5 | `private static void sheetLine(Builder b, String label, Bank.Sheet line, java.util.function.ToDoubleFunction<Bank.Sheet> now, ja...` |  |
-| 1091 | 4 | `public static double bankGrossLoans(Bank bank)` | The bank's loans and advances, gross: what its provisions and allowance are read against. |
+| 833 | 61 | `public static Table cashFlow(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | One business's cash flows, this month against last. |
+| 896 | 4 | `public static double freeCashOf(SectorBooks.SectorMonth m)` | Free cash flow: the operating section less what its premises and scrapped plant took (the investing section's buildings). |
+
+### THE STATEMENT OF CHANGES IN EQUITY (spec 4.2), IN COLUMNS (0.7.75) (lines 901-1053)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 935 | 3 | `public static double stockRevalued(SectorBooks.SectorMonth now)` | Last month's stock at this month's prices, less at last month's - NaN when last month's stock was not in memory (a load). |
+| 945 | 7 | `public static double landRevalued(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | Last month's land at this month's price a square foot, less at last month's - NaN when either month's price was not read. |
+| 954 | 3 | `public static boolean landByClass(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | Whether the land's revaluation is read by class of ground: both months carry it and either has any land on foothill or steep ground (ET3). |
+| 959 | 4 | `public static double buildingsRevalued(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | ...the materials in last month's buildings at this month's price a unit, less at last month's. |
+| 965 | 3 | `public static double abroadRevalued(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | ...and what it holds abroad, less what it sent there and the interest it earned and kept there (a line of its profit, HD2): the rate it is valued at. |
+| 970 | 23 | `public static Table equity(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | The month's statement of changes in equity, in columns; null when last month's sheet is not on file. |
+| 995 | 8 | `public static double revaluedTotal(Table equity)` | What the equity statement says the prices did, together (R6's four parts, those counted): the summary's bridge. |
+| 1020 | 12 | `public static List<Row> landNote(SectorBooks.SectorMonth now)` | Note 11 (ET3, spec-earth2-terrain 5.3), its land by the ground it stands on: one row for each class that holds any of it, as the sheet valued the month - its square kilometres, its price a square metre (LandManager.pe... |
+| 1040 | 13 | `public static List<Row> capitalNote(Equity register, String company)` | Note 10, its share capital's parts as the register keeps them (R3): the book its founders' shares were issued against, what it raised at home and abroad, and what its buybacks paid. |
+
+### THE DEBT SCHEDULE (spec 4.3; 0.7.75, R7): BY KIND, FROM SHEET TO SHEET (lines 1054-1108)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1076 | 10 | **type** `public record Schedule(double[] start, double[] borrowed, double[] repaid, double[] writtenOff, double[] en...` | One sector's debt schedule: each in DEBT_KINDS' order. |
+| 1080 | 5 | `public static double total(double[] a)` _(in SectorStatements.Schedule)_ | A column's total. |
+| 1087 | 21 | `public static Schedule schedule(SectorBooks.Debt now, SectorBooks.Debt before)` |  |
+
+### THE RATIOS (spec 4.1-4.3), each NaN where it means nothing (lines 1109-1176)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1114 | 3 | `public static double of(double part, double base)` | A share of a base, NaN on no base. |
+| 1119 | 4 | `public static double interestCover(Table income)` | Interest cover on the statement's operating profit (D10, F6): how many times its trading profit, after property and sales tax, covers its finance costs. |
+| 1125 | 4 | `public static double effectiveTax(Table income)` | Business tax over profit before tax: NaN on a loss, where the rate means nothing. |
+| 1131 | 4 | `public static double currentRatio(Table sheet)` | Current assets over what falls due within a year; NaN while R2 is not counted or nothing falls due. |
+| 1137 | 4 | `public static double quickRatio(Table sheet)` | ...without the stock: what it could pay at once. |
+| 1143 | 5 | `public static double returnOnEquity(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | Return on equity a year: twelve months at this month's profit, over the average of the two months' equity. |
+| 1150 | 3 | `public static double debtToEquity(SectorBooks.SectorMonth m)` | Debt to equity: its loans and bonds over its owners' equity; NaN when its equity is nothing or less (UX21: the books' Picture and its ratios read it). |
+| 1155 | 3 | `public static double paidToOwners(SectorBooks.SectorMonth m)` | What it paid its owners in the month: its dividend and the shares it bought back, the cash flows' two lines for them (a positive sum). |
+| 1160 | 4 | `public static double ownersShareOfFree(SectorBooks.SectorMonth m)` | The share of its free cash flow it paid its owners (a fraction, 0.64 for 64%); NaN when its free cash flow is not above nothing or it paid them nothing. |
+| 1166 | 4 | `public static double daysOfCash(SectorBooks.SectorMonth m)` | Cash on hand in days of what trading costs it: its cash over a thirtieth of the month's operating costs, interest and tax. |
+| 1172 | 4 | `public static double debtYears(Table cash, SectorBooks.SectorMonth m)` | Debt over a year of trading cash: what it owes over twelve months of the operating section, NaN when that is nothing or less. |
+
+### THE BANK (spec 4.5): ITS OWN FORMAT, ON ITS OWN TAB (D9) (lines 1177-1367)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1217 | 1 | `public static String bankId(Bank.Line line)` | A bank line's id on the statement. |
+| 1220 | 55 | `public static Table bankIncome(Bank bank)` | The bank's income statement, this month against last. |
+| 1285 | 1 | `public static String sheetId(Bank.Sheet line)` | A sheet line's id on the statement. |
+| 1288 | 67 | `public static Table bankSheet(Bank bank)` | The bank's balance sheet, this month against a year ago - the bank keeps a year of sheets, not last month's. |
+| 1356 | 5 | `private static void sheetLine(Builder b, String label, Bank.Sheet line, java.util.function.ToDoubleFunction<Bank.Sheet> now, ja...` |  |
+| 1363 | 4 | `public static double bankGrossLoans(Bank bank)` | The bank's loans and advances, gross: what its provisions and allowance are read against. |
 

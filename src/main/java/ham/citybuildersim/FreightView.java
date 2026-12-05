@@ -234,6 +234,9 @@ public final class FreightView {
 
         /** The tonnes a month on site, all kinds. */
         public double onSite() { return kinds.stream().mapToDouble(Berth::onSite).sum(); }
+
+        /** The berths' use (UX21): the month's sea tonnes over the tonnes a month the berths handle; 0 with no berth, as Berth.use(). */
+        public double use() { return capacity > 0 ? tonnes / capacity : 0; }
     }
 
     /** A shipper billed in the month: what each division charged it (Haulage's, the railway's, the quay's handling) and the sum; `sector` is its sector's key, or PLANTS for the power plants' fuel. */
@@ -313,6 +316,15 @@ public final class FreightView {
                 fin(fr.getQuayShare()), fr.hasPortYard(), fin(fr.getHomeBill()), fin(fr.getTightness()),
                 fin(fr.lorryRatePerTonne()), known, known ? fr.getAllowedRevenue() : 0, known ? fr.getRunningCost() : 0,
                 fin(fr.getHaulageBilled()), fin(fr.getFuelBill()), quote);
+    }
+
+    /**
+     * The railway's first station while it has none (UX21), for the screens: the station it would order first, the tonnes a month
+     * the stations leave uncarried and the tonnes it wants for it to be worth laying; null with a station standing or on site, or
+     * none in its catalogue. The very figures the investors' word "no station yet" says (Freight.firstStationGap()).
+     */
+    public static Freight.FirstStation firstStation(Freight fr) {
+        return fr.firstStationGap();
     }
 
     static PortsPage portsPage(Game game, Freight fr, Ports ports, BuildingManager buildings) {
@@ -520,6 +532,34 @@ public final class FreightView {
             if (m != null && (fin(m.getImported()) > 0 || fin(m.getExported()) > 0)) out.add(g);
         }
         return out;
+    }
+
+    /**
+     * The goods whose cost of moving the Freight page weighs (UX21): those the city can both buy and sell, move in its era (inPlay()) and
+     * that have an import price - the goods of its table, in the goods' order.
+     */
+    public static List<Good> movable(Game game) {
+        List<Good> out = new ArrayList<>();
+        java.util.Set<Good> inPlay = inPlay(game);
+        for (Good g : Good.values()) {
+            if (!g.traded() || !g.exportable() || !g.importable() || !inPlay.contains(g)) continue;
+            GoodsMarket m = game.getMarkets().get(g);
+            if (m != null && m.importPrice() > 0) out.add(g);
+        }
+        return out;
+    }
+
+    /** What moving a good adds to its price (UX21): the gap between what it comes in for and what it goes out for, delivered, as a share of its import price; 0 with no import price. */
+    public static double movingShare(GoodsMarket m) {
+        double imp = m.importPrice();
+        return imp > 0 ? (m.netImportPrice() - m.netExportPrice()) / imp : 0;
+    }
+
+    /** The most moving adds to any good's price (UX21): the dearest of movable(), by movingShare(); 0 with no good to weigh. The Freight page's lead says "adds up to" this. */
+    public static double dearestShare(Game game) {
+        double dearest = 0;
+        for (Good g : movable(game)) dearest = Math.max(dearest, movingShare(game.getMarkets().get(g)));
+        return dearest;
     }
 
     /** A finite figure: NaN and infinity read 0, so no page ever draws or divides by one. */

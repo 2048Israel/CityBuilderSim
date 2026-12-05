@@ -1548,9 +1548,9 @@ public class PanelPagesCheck {
         b.frame.key(KeyCode.ESCAPE);
     }
 
-    /* ===== 9. Infrastructure > Roads, Transit, Books ===== */
+    /* ===== 9. Infrastructure > Roads, Transit: the four modes (UX21; the five tiles and the Books are gone) ===== */
 
-    static final String I_ROADS = "infrastructure-roads", I_TRANSIT = "infrastructure-transit", I_BOOKS = "infrastructure-books";
+    static final String I_ROADS = "infrastructure-roads", I_TRANSIT = "infrastructure-transit";
 
     /** A share as the pages write it: a whole per cent. */
     static String percent(double share) { return Formats.INSTANCE.percentage(share, "%.0f%%"); }
@@ -1577,8 +1577,17 @@ public class PanelPagesCheck {
     /** The page on show says this line exactly once (the words of a line that wraps are one label). */
     static boolean once(String part) throws Exception { return saying(part) == 1; }
 
+    /** The tone the road's verdict is drawn in, from the model's own verdict on what the road serves. */
+    static String roadTone() {
+        CityNeeds.Served v = CityNeeds.verdict(CityNeeds.Kind.ROADS, CareType.NONE, g.getInfrastructureManager().getServed());
+        return v.level() >= 2 ? Palette.BAD : v.level() == 1 ? Palette.WARN : v.level() == 0 ? Palette.GOOD : Palette.ACCENT;
+    }
+
+    /** The sentence the Roads alarm says of the flow, from the model's own: every shop, plant and site works at its share of its output. */
+    static String roadAlarm(double flow) { return "Every shop, plant and site works at " + percent(flow) + " of its output"; }
+
     static void infrastructure() throws Exception {
-        out.println("--- 9. Infrastructure > Roads, Transit, Books ---");
+        out.println("--- 9. Infrastructure > Roads, Transit: the four modes ---");
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         InfrastructureManager roads = g.getInfrastructureManager();
         EconomyManager econ = g.getEconomyManager();
@@ -1586,33 +1595,64 @@ public class PanelPagesCheck {
         BuildingManager bm = g.getBuildingManager();
         String minus = "−";
 
-        // ROADS: the consequence is the first row's, in the road's tone, in both forms.
+        // THE FRAME: four modes, each a chip with its one figure; the five tiles and the Books gone.
         double flow = roads.getThroughputRatio();
         check("fixture: the road holds traffic back (flow " + percent(flow) + ")", flow < 1, String.valueOf(flow));
-        String every = "every business at " + percent(flow), served = CityNeeds.servedPct(roads.getServed());
+        String served = CityNeeds.servedPct(roads.getServed()), every = roadAlarm(flow), tone = roadTone();
         b.open(I_ROADS);
-        check("roads: FLOW's figure is the model's throughput (" + percent(flow) + ") and its note says " + every + ", in the figures row",
-                b.figureWords().contains(percent(flow)) && b.figureWords().contains(every), b.figureWords().toString());
-        check("...in the tone of the road's verdict, which SERVED's figure has", b.figureStyle(percent(flow)) != null
-                && java.util.Objects.equals(b.figureStyle(percent(flow)), b.figureStyle(served)), b.figureStyle(percent(flow)) + " / " + b.figureStyle(served));
-        check("...and no small grey line under the headline says it again", !b.says("of its output") && saying(every) == 1);
+        check("frame: the walk has four pages, Roads, Transit, Freight and Ports, and no Books", b.pages("infrastructure").equals(List.of(I_ROADS, I_TRANSIT, I_FREIGHT, I_PORTS)),
+                String.valueOf(b.pages("infrastructure")));
+        check("...the five tiles are gone: no figures row and none of their labels", b.figureWords().isEmpty()
+                && b.words().stream().noneMatch(w -> List.of("SERVED", "FLOW", "ON TRANSIT", "CARS", "BY RAIL").contains(w)), b.words().toString());
+        check("...the Roads chip carries the flow " + percent(flow) + " in the road's verdict tone, and \"flow · " + served + " " + CityNeeds.SERVED + "\"",
+                b.says("flow · " + served + " " + CityNeeds.SERVED) && b.styleOf(percent(flow)) != null && b.styleOf(percent(flow)).contains(tone), b.styleOf(percent(flow)) + " / " + tone);
+        check("fixture: no transit stands, none rides and none is on site", roads.getTransitCapacity() <= 0 && roads.getTransitRiders() <= 0
+                && BuildAdvice.onSite(g, BuildAdvice.Measure.of(BuildAdvice.Kind.TRANSIT)).isEmpty());
+        check("...the Transit chip says none, muted, and that nobody rides", b.says("nobody rides") && b.styleOf("none") != null && b.styleOf("none").contains(Palette.TEXT_MUTED), b.styleOf("none"));
+        FreightView.View freightView = FreightView.of(g);
+        double moved = freightView.legs().longHaul();
+        check("...the Freight chip says the tonnes a month moved (" + String.format("%,.0f t", moved) + ")", moved > 0 ? b.says(String.format("%,.0f t", moved)) : b.says("no tonne crossed"));
+        check("...the Ports chip says its berths' use or none (" + freightView.ports().berths() + " berths)", freightView.ports().berths() > 0
+                ? b.says(percent(freightView.ports().use()) ) : b.says("no sea terminal"));
+
+        // ROADS: the alarm first, in both forms.
+        InfrastructureManager.RoadBreakdown walk = roads.roadBreakdown();
+        check("roads: the alarm says \"" + every + "\" once, with the trips against the room",
+                once(every) && b.says("The city makes " + PanelBench.people(walk.rawTotal()) + " trips a month; " + PanelBench.people(walk.effective())
+                        + " are left for the road, which carries " + PanelBench.people(roads.getFreeFlowLoad()) + " before it slows."), b.words().toString());
+        check("...it is above the curve, the bar and the three ways", b.downPage(every) >= 0 && b.downPage(every) < b.downPage("THE ROAD")
+                && b.downPage("THE ROAD") < b.downPage("WHAT IS ON IT") && b.downPage("WHAT IS ON IT") < b.downPage("THREE WAYS TO LIFT THE " + percent(flow)));
         CityNeeds.Need streets = null;
         for (CityNeeds.Need n : needs()) if (n.kind() == CityNeeds.Kind.ROADS && n.verdictLevel() > 0) streets = n;
         check("the streets short are an alert: Alerts raises STREETS while NEEDS YOU lists them short (" + (streets != null) + ")", alertHolds(Alerts.Kind.STREETS) == (streets != null));
-        check("roads: the three streams are rows with their ring, and the trips with nothing in them are ONE line naming them, no empty track",
-                saying("gets through") == 3 && b.words().stream().filter(w -> w.contains("no transit yet") && w.contains("nobody owns a car yet")
-                        && w.contains("no rail or highways yet")).count() == 1 && !b.says(minus + " on transit") && !b.says("+ the cars"), b.words().toString());
+        check("roads: the trips with nothing in them are ONE line naming them, no empty track", b.words().stream().filter(w -> w.contains("no transit yet") && w.contains("nobody owns a car yet")
+                && w.contains("no rail or highways yet")).count() == 1 && !b.says(minus + " on transit") && !b.says("+ the cars"), b.words().toString());
+        check("...what is on the road is one bar: \"On the road\", each stream with its trips", b.says("On the road")
+                && b.words().stream().filter(w -> w.startsWith("commuters ")).count() == 1, b.words().toString());
+        ham.citybuildersim.sectors.Freight rail = g.getSectors().freight();
+        ham.citybuildersim.sectors.Freight.FirstStation first = FreightView.firstStation(rail);
+        check("...the three ways: more road, a tram line and the railway, each with its words", b.says("More road") && b.says("A tram line") && b.says("A railway for the bulk"), b.words().toString());
+        check("...two Build buttons, one for the streets and one for the line", b.buildButtons().equals(List.of(PanelBench.buildFor(), PanelBench.buildFor())), b.buildButtons().toString());
+        check("...the railway says " + (first != null ? "why not yet: the freight is " + String.format("%,.0f t", first.carry()) + " from a first station, it wants " + String.format("%,.0f t", first.wants())
+                        : "what it carries") + ", the model's own",
+                first != null ? b.says(String.format("the freight is %,.0f t a month from a first station (it wants %,.0f t)", first.carry(), first.wants()))
+                        : b.says(String.format("carries %,.0f t a month", freightView.rail().carried())), b.words().toString());
+        double upkeep = econ.getRoadUpkeep();
+        check("...the cost line is ONE line: " + (upkeep > 0 ? "the roads' upkeep " + Money.signedTight(upkeep, true) + " a month" : "nothing kept up"),
+                once("What the roads cost the city") && (upkeep > 0 ? b.says(PanelBench.roadsUpkeep()) && b.words().contains(Money.signedTight(upkeep, true)) : b.says("nothing is kept up")), b.words().toString());
         b.wide();
-        check("roads wide: FLOW says it once, no line under the headline", saying(every) == 1 && !b.says("of its output"), b.words().toString());
-        check("...one strip of figures: CARS once, none of the second strip", b.words().stream().filter(w -> w.startsWith("CARS")).count() == 1
-                && !b.says("CARS PER HOUSEHOLD") && !b.says("ROOM BEFORE IT SLOWS") && !b.says("BUILT FOR LORRIES") && b.says("room before it slows"));
+        check("roads wide: the same alarm once, the trips against the room, no tile", once(every) && b.says("The city makes ") && b.figureWords().isEmpty()
+                && b.words().stream().noneMatch(w -> List.of("SERVED", "FLOW", "CARS").contains(w)), b.words().toString());
         check("...the trips with nothing are one line, not empty tracks", b.words().stream().filter(w -> w.contains("no transit yet") && w.contains("nobody owns a car yet")
                 && w.contains("no rail or highways yet")).count() == 1 && !b.says(minus + " on transit") && !b.says("+ the cars"), b.words().toString());
-        check("roads wide: the one build button says \"" + PanelBench.buildFor() + "\" and the history link is a door", b.buildButtons().equals(List.of(PanelBench.buildFor()))
-                && b.says("The road over the years"), b.buildButtons().toString());
+        check("roads wide: the head's Build for it and the two choices' say \"" + PanelBench.buildFor() + "\", and the history link is a door",
+                b.buildButtons().equals(List.of(PanelBench.buildFor(), PanelBench.buildFor(), PanelBench.buildFor())) && b.says("The road over the years"), b.buildButtons().toString());
+        check("...the old statement is a fold at the foot, and the cost line is there once", b.says("details") && once("What the roads cost the city"), b.words().toString());
         b.frame.key(KeyCode.ESCAPE);
+        check("the Spending door is the cost line's: it opens Government's Spending", spendingDoor(), String.valueOf(b.frame.crumbs()));
 
         // A highway: the curve and SERVED are the streets', FLOW is every trip's average, and the page says so where the two figures differ.
+        b.open(I_ROADS);
         double hw = roads.getHighwayCapacity(), km2 = roads.getBuiltUpKm2(), gate = roads.getGateLoad();
         check("no highway: the page does not speak of two flows", hw <= 0 && !b.says("the curve is the streets'"), String.valueOf(hw));
         FollowBench.fx(() -> {
@@ -1625,9 +1665,9 @@ public class PanelPagesCheck {
         check("fixture: with a highway the streets' flow (" + onStreets + ") and every trip's (" + percent(all) + ") read differently", !onStreets.equals(percent(all)), all + " / " + roads.getServed());
         for (int form = 0; form < 2; form++) {
             if (form == 1) b.wide();
-            check((form == 0 ? "roads" : "roads wide") + ", a highway: the page says once which flow the curve is (" + onStreets + ") and which FLOW is (" + percent(all) + ")",
-                    saying("the curve is the streets', " + onStreets + " there") == 1 && saying(percent(all) + " over every trip") == 1
-                    && (form == 0 ? b.figureWords() : b.words()).contains("every business at " + percent(all)), b.words().stream().filter(w -> w.contains("flow") || w.contains("curve")).toList().toString());
+            check((form == 0 ? "roads" : "roads wide") + ", a highway: the page says once which flow the curve is (" + onStreets + ") and which the alarm's is (" + percent(all) + ")",
+                    saying("the curve is the streets', " + onStreets + " there") == 1 && saying(percent(all) + " over every trip") == 1 && b.says(roadAlarm(all)),
+                    b.words().stream().filter(w -> w.contains("flow") || w.contains("curve")).toList().toString());
         }
         b.frame.key(KeyCode.ESCAPE);
         FollowBench.fx(() -> {
@@ -1646,31 +1686,29 @@ public class PanelPagesCheck {
         check("roads: the works on site are written at the body's size (" + Palette.SIZE_BODY + " px)", b.typeSize("the hollow dot is where they leave it") >= Palette.SIZE_BODY,
                 String.valueOf(b.typeSize("the hollow dot is where they leave it")));
 
-        // TRANSIT with nothing built: one line and Build for it; no dial, no zeros.
+        // TRANSIT with nothing built: one line and Build for it, under the chips; no dial, no zeros.
         BuildingsTemplate bus = bm.getTemplateByName("Bus Network");
-        check("fixture: no transit stands and none is on site", roads.getTransitCapacity() <= 0 && BuildAdvice.onSite(g, BuildAdvice.Measure.of(BuildAdvice.Kind.TRANSIT)).isEmpty());
         b.open(I_TRANSIT);
         check("transit: no line stands is exactly ONE line, and the one build button", once(PanelBench.noTransit()) && b.buildButtons().equals(List.of(PanelBench.buildFor())), b.words().toString());
-        check("...no fare dial, no \"what it would do\" of zeros, no ladder, no net of $0", b.sliders() == 0 && !b.says("WHAT IT WOULD DO") && !b.says("THE FARE")
-                && !b.says(PanelBench.netLabel()) && !b.says("Riders"), b.words().toString());
+        check("...under the chips: the Transit chip says nobody rides above it", b.downPage("nobody rides") >= 0 && b.downPage("nobody rides") < b.downPage(PanelBench.noTransit()));
+        check("...no fare dial, no \"what it would do\" of zeros, no ladder, no net of $0, no ceilings", b.sliders() == 0 && !b.says("WHAT IT WOULD DO") && !b.says("THE FARE")
+                && !b.says(PanelBench.netLabel()) && !b.says("Riders") && !b.says("THREE CEILINGS"), b.words().toString());
         b.wide();
         check("transit wide: the same one line, no dial, no zeros", once(PanelBench.noTransit()) && b.sliders() == 0 && !b.says("WHAT IT WOULD DO") && !b.says("details"), b.words().toString());
         b.frame.key(KeyCode.ESCAPE);
+        b.open(I_ROADS);
+        b.frame.pageButton("Transit");
+        check("the Transit chip is a door: it opens the page", once(PanelBench.noTransit()) && !b.says("WHAT IS ON IT"), b.words().toString());
+        check("open(\"Books\") lands on Roads: Books is not a page any more", "Roads".equals(b.openInfrastructure("Books")) && once("WHAT IS ON IT"), b.words().toString());
+        check("...and Transit is a page of the four", "Transit".equals(b.openInfrastructure("Transit")));
 
-        // ...and Books with nothing built is one line; with a street, no line and no port, one line each, nothing of zeros.
-        b.open(I_BOOKS);
-        boolean kept = econ.getRoadUpkeep() > 0;
-        check("books: " + (kept ? "a road is kept, so no line says none is" : "nothing built is one line and no chart"), kept ? !b.says("No road is kept") && b.says(PanelBench.roadsUpkeep())
-                : once("No road is kept") && b.pictures() == 0, b.words().toString());
+        // Roads with a road kept: the upkeep is the model's, in the cost line only (Services' books never say it).
         stand(street, 1);
-        b.open(I_BOOKS);
-        double upkeep = econ.getRoadUpkeep();
+        b.open(I_ROADS);
+        upkeep = econ.getRoadUpkeep();
         check("fixture: the roads cost an upkeep (" + upkeep + ")", upkeep > 0);
-        check("books: a town with a road kept never says none is", !b.says("No road is kept") && !b.says("No road or line is built"), b.words().toString());
-        check("books: the roads' upkeep line is the model's (" + Money.signedTight(upkeep, true) + ") and the chart is above it", b.says(PanelBench.roadsUpkeep())
-                && b.words().contains(Money.signedTight(upkeep, true)) && b.pictures() > 0 && !b.says("details"), b.words().toString());
-        check("...no transit line and no port are one line each, not lines of zeros", once(PanelBench.noTransit()) && once("No port stands; nothing is spent.")
-                && !b.says("Drivers and crews") && !b.says("ALL TOGETHER"), b.words().toString());
+        check("roads: the cost line says the upkeep " + Money.signedTight(upkeep, true) + " a month, once, and not that nothing is kept up", once("What the roads cost the city")
+                && b.says(PanelBench.roadsUpkeep()) && b.words().contains(Money.signedTight(upkeep, true)) && !b.says("nothing is kept up"), b.words().toString());
 
         // A line on site: the fare is there to set before anybody rides.
         order(bus, 1);
@@ -1683,15 +1721,30 @@ public class PanelPagesCheck {
         b.frame.redraw();
         check("fixture: transit stands (" + Math.round(roads.getTransitCapacity()) + " seats)", roads.getTransitCapacity() > 0);
 
-        // TRANSIT built: the fare in today's money and in per cent, one label for the net, the statement at the card's right.
+        // TRANSIT built: the binding ceiling on top, the commute as one bar with its why, the three ceilings, the fare, the cost line.
         b.open(I_TRANSIT);
-        double net = econ.getTransitNet();
+        double net = econ.getTransitNet(), bill = econ.getTransitBill(), fares = econ.getTransitFares();
         String netFigure = Money.signedTight(Math.abs(net), net > 0);
+        double lowest = roads.getTransitCeiling();
+        walk = roads.roadBreakdown();
+        check("transit: the ceiling that binds is on top, at the riders it holds them to (" + PanelBench.people(lowest) + "), with Build on the transit ring",
+                b.says(" the riders at " + PanelBench.people(lowest)) && b.downPage(" the riders at ") < b.downPage("THREE CEILINGS") && b.buildButtons().contains(PanelBench.buildFor()), b.words().toString());
+        check("...the commute is one bar with each reason's figure the model's: ride " + PanelBench.people(roads.getCaptiveRiders()) + ", bus " + PanelBench.people(roads.getChoiceRiders())
+                        + ", walk " + PanelBench.people(roads.getWalking()) + ", drive " + PanelBench.people(roads.getDrivers()), b.pictures() >= 1
+                        && b.says("no car of their own, in reach of a line") && b.says("with a car, chose the bus") && b.says("no car, no line near them or no seat: walk") && b.says("with a car, chose the car: drive")
+                        && b.words().contains(PanelBench.people(roads.getCaptiveRiders())) && b.words().contains(PanelBench.people(roads.getChoiceRiders()))
+                        && b.words().contains(PanelBench.people(roads.getWalking())) && b.words().contains(PanelBench.people(roads.getDrivers())), b.words().toString());
+        check("...driving, the riders would add " + Money.shortNumber(walk.ridersAsDrivers()) + " trips to the road", b.says("driving, the " + PanelBench.people(roads.getTransitRiders()) + " riders would add "
+                + Money.shortNumber(walk.ridersAsDrivers()) + " trips to a road already serving " + CityNeeds.servedPct(roads.getServed())), b.words().toString());
+        check("...the three ceilings are lines with the lowest lit once, " + PanelBench.people(roads.getTransitCapacity()) + " the stock, " + PanelBench.people(roads.getTransitRoadCeiling()) + " the road, "
+                        + PanelBench.people(roads.getTransitShareCeiling()) + " the share", saying("· lowest") == 1 && saying("Lifting it") + saying("Nothing built lifts it") == 3
+                        && b.words().contains(PanelBench.people(roads.getTransitCapacity())) && b.words().contains(PanelBench.people(roads.getTransitRoadCeiling()))
+                        && b.words().contains(PanelBench.people(roads.getTransitShareCeiling())), b.words().toString());
         check("transit: the fare's dial is there once there is something to ride", b.sliders() >= 1 && b.says("THE FARE") && b.says("WHAT IT WOULD DO"));
-        check("...the net has ONE label (\"" + PanelBench.netLabel() + "\") with the sign in the figure " + netFigure, saying(PanelBench.netLabel()) >= 1
-                && !b.says("Net cost to the city") && !b.says("Net profit to the city") && b.words().contains(netFigure), b.words().toString());
-        double fromRight = b.fromRight(netFigure);
-        check("...the statement's figures stand at the card's right (" + Math.round(fromRight) + " px from the sheet's side), not 560 px from their labels", fromRight >= 0 && fromRight < 90);
+        check("...the cost line is ONE line: the bill " + Money.money(bill) + " less its fares " + Money.money(fares) + ", the net " + netFigure + " under \"" + PanelBench.netLabel() + "\"",
+                once("What transit costs the city") && b.says("the bill " + Money.money(bill) + " a month, less its fares " + Money.money(fares)) && saying(PanelBench.netLabel()) == 1
+                        && b.words().contains(netFigure) && !b.says("Net cost to the city") && !b.says("Net profit to the city") && b.downPage("What transit costs the city") > b.downPage("THE FARE"), b.words().toString());
+        check("...no fare multiplier or old books' lines: no \"Drivers and crews\", no \"ALL TOGETHER\"", !b.says("Drivers and crews") && !b.says("ALL TOGETHER"), b.words().toString());
         double fuel = roads.getFuelPerJourney();
         check("...the ride is written in today's money (" + Money.unitPrice(policy.chargedFare()) + ") and against a drive's fuel in per cent", b.words().contains(Money.unitPrice(policy.chargedFare()) + " a ride")
                 && (fuel <= 0 || b.says("a ride costs " + percent(policy.chargedFare() / fuel) + " of a drive's fuel")), b.words().toString());
@@ -1700,35 +1753,27 @@ public class PanelPagesCheck {
         b.frame.redraw();
         check("...whatever the price level has drifted to (x30698), no multiplier is drawn", !rawMultiplier() && b.words().contains(Money.unitPrice(policy.chargedFare()) + " a ride"), b.words().toString());
         b.wide();
-        check("transit wide: the same - one label for the net, no multiplier, the fare's dial", !rawMultiplier() && !b.says("Net cost to the city") && !b.says("Net profit to the city")
-                && b.words().contains(netFigure) && b.sliders() >= 1 && !b.buildButtons().isEmpty() && b.buildButtons().stream().allMatch(PanelBench.buildFor()::equals), b.buildButtons().toString());
+        check("transit wide: the same page - the binding ceiling, the commute, the ceilings with their lifts, the fare's dial, one cost line, no multiplier", !rawMultiplier()
+                && b.says(" the riders at " + PanelBench.people(lowest)) && b.says("no car, no line near them or no seat: walk") && saying("· lowest") == 1 && b.sliders() >= 1
+                && once("What transit costs the city") && b.words().contains(netFigure) && !b.says("details") && !b.buildButtons().isEmpty() && b.buildButtons().stream().allMatch(PanelBench.buildFor()::equals), b.buildButtons().toString());
         b.frame.key(KeyCode.ESCAPE);
         FollowBench.fx(() -> { policy.setExpectedLevel(was); return null; });
         b.frame.redraw();
 
-        // BOOKS with a line and a port: the transit's costs and fares, the ports' dues and upkeep, and the sum, every line on the page.
+        // PORTS with a terminal standing: the chip's figure is the berths' use, the cost line the dues less the upkeep.
         BuildingsTemplate terminal = bm.getTemplateByName("Bulk Terminal");
         stand(terminal, 1);
         month();
         b.frame.redraw();
-        double fares = econ.getTransitFares(), bill = econ.getTransitBill(), dues = econ.getPortDues(), portUp = econ.getPortUpkeep(), roadUp = econ.getRoadUpkeep();
-        check("fixture: a terminal stands and costs an upkeep (" + portUp + "), and the transit bill is " + bill, portUp > 0 && bill > 0);
-        double sum = econ.getInfrastructureNet();
-        check("the model's sum is its parts: fares + dues - roads - transit - ports", Math.abs(sum - (fares + dues - roadUp - bill - portUp)) < 1e-6, sum + "");
-        for (boolean wide : new boolean[] {false, true}) {
-            String form = wide ? "books wide" : "books";
-            b.open(I_BOOKS);
-            if (wide) b.wide();
-            check(form + ": the roads' upkeep, " + Money.signedTight(roadUp, true) + ", and the chart", b.says(PanelBench.roadsUpkeep()) && b.words().contains(Money.signedTight(roadUp, true)) && b.pictures() > 0, b.words().toString());
-            check(form + ": transit's costs and fares, with the sign in the net (" + Money.signedTight(fares, false) + " fares)", b.says("Drivers and crews") && once(PanelBench.linesRepairs())
-                    && b.says("Services bought for the lines and terminals") == econ.getTransitUpkeep() > 0
-                    && b.words().contains(Money.signedTight(fares, false)) && b.words().contains(Money.signedTight(econ.getTransitWages(), true)) && !b.says(PanelBench.noTransit()), b.words().toString());
-            check(form + ": the ports' dues and upkeep (" + Money.signedTight(portUp, true) + ")", b.says("Dues paid to the city") && b.says("Ports' upkeep") && b.words().contains(Money.signedTight(portUp, true))
-                    && b.words().contains(Money.signedTight(dues, false)) && !b.says("No port stands"), b.words().toString());
-            check(form + ": the sum of the three, " + Money.signedTight(Math.abs(sum), sum < 0), b.says("ALL TOGETHER") && b.words().contains(Money.signedTight(Math.abs(sum), sum < 0))
-                    && !b.says("details") && !b.says("Net cost to the city"), b.words().toString());
-            if (wide) b.frame.key(KeyCode.ESCAPE);
-        }
+        double dues = econ.getPortDues(), portUp = econ.getPortUpkeep(), roadUp = econ.getRoadUpkeep(), sum = econ.getInfrastructureNet();
+        check("fixture: a terminal stands and costs an upkeep (" + portUp + "), and the transit bill is " + econ.getTransitBill(), portUp > 0 && econ.getTransitBill() > 0);
+        check("the model's sum is its parts: fares + dues - roads - transit - ports", Math.abs(sum - (econ.getTransitFares() + dues - roadUp - econ.getTransitBill() - portUp)) < 1e-6, sum + "");
+        FreightView.PortsPage ports = FreightView.of(g).ports();
+        b.open(I_PORTS);
+        double portNet = dues - portUp;
+        check("ports: the chip says the berths' use " + percent(ports.use()) + " and the page's cost line is ONE line, the dues " + Money.money(dues) + " less the upkeep " + Money.money(portUp)
+                        + ", net " + Money.signedTight(Math.abs(portNet), portNet < 0), ports.berths() > 0 && b.words().contains(percent(ports.use())) && once("What the ports cost the city")
+                        && b.says("dues " + Money.money(dues) + " paid to the city, less the ports' upkeep " + Money.money(portUp)) && b.words().contains(Money.signedTight(Math.abs(portNet), portNet < 0)), b.words().toString());
 
         // Services' books no longer say the roads' upkeep.
         for (String[] sheet : new String[][] {{U_BOOKS, U_OVERVIEW}, {"services-health-books", OVERVIEW}}) {
@@ -1743,7 +1788,14 @@ public class PanelPagesCheck {
         }
     }
 
-    /* ===== 10. Infrastructure > Freight, Ports (slice B2) ===== */
+    /** The cost line's door pressed on the Roads page on show: Government's Spending opened. */
+    static boolean spendingDoor() throws Exception {
+        b.open(I_ROADS);
+        b.frame.pageButton("Spending ›");
+        return b.frame.crumbs().contains("Spending");
+    }
+
+    /* ===== 10. Infrastructure > Freight, Ports (slice B2; UX21 S6b: one Freight page and the Ports) ===== */
 
     static final String I_FREIGHT = "infrastructure-freight", I_PORTS = "infrastructure-ports";
 
@@ -1771,66 +1823,139 @@ public class PanelPagesCheck {
         });
     }
 
+    /** The kinds of berth the city knows a template of (the kinds ROOM FOR MORE offers a choice for), in the page's order, each with the first template of it. */
+    static java.util.Map<Ports.Cargo, BuildingsTemplate> berthTemplates() {
+        java.util.Map<Ports.Cargo, BuildingsTemplate> out = new java.util.LinkedHashMap<>();
+        for (Ports.Cargo kind : List.of(Ports.Cargo.GENERAL, Ports.Cargo.DRY_BULK, Ports.Cargo.CONTAINER, Ports.Cargo.LIQUID)) {
+            for (BuildingsTemplate t : BuildAdvice.templatesOf(BuildAdvice.category(BuildAdvice.ROADS), g.getBuildingManager())) {
+                if (t.isPort() && t.berthCargo() == kind) { out.putIfAbsent(kind, t); }
+            }
+        }
+        return out;
+    }
+
+    /** The Ports page's words on a berth: the ring's calls line, the tiles' and choices' figures, each the model's (FreightView.PortsPage, Ports). */
+    static void portsWords(String form, FreightView.PortsPage p, boolean wide) throws Exception {
+        List<String> words = b.words();
+        int calls = p.calls();
+        check(form + ": the ring says the calls, " + calls, b.says(calls <= 0 ? "no ship called in the month" : String.format("%,d %s called", calls, calls == 1 ? "ship" : "ships")), words.toString());
+        int n = berthTemplates().size();
+        long builds = b.buildButtons().stream().filter(PanelBench.buildFor()::equals).count();
+        check(form + ": ROOM FOR MORE is a choice for each kind the city knows a berth of (" + n + "), each with its Build; the wide head has one more",
+                builds == n + (wide ? 1 : 0) && (n == 0 || b.says("ROOM FOR MORE")), builds + " / " + b.buildButtons());
+    }
+
     static void freightAndPorts() throws Exception {
-        out.println("--- 10. Infrastructure > Freight, Ports ---");
+        out.println("--- 10. Infrastructure > Freight, Ports: the one Freight page and the Ports ---");
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         BuildingManager bm = g.getBuildingManager();
+        EconomyManager econ = g.getEconomyManager();
+        ham.citybuildersim.sectors.Freight rail = g.getSectors().freight();
 
-        // FREIGHT, All: a table of the goods the city can move in its era, its heading clear above the first row.
+        // FREIGHT: the goods the city can move in its era; the model's dearest is the market's own, whoever draws it.
         java.util.Set<Good> inPlay = FreightView.inPlay(g);
-        List<Good> listed = new ArrayList<>(), left = new ArrayList<>();
-        for (Good good : Good.values()) {
-            if (!good.traded() || !good.exportable() || !good.importable()) continue;
-            (inPlay.contains(good) ? listed : left).add(good);
-        }
-        check("fixture: the town has goods it can move (" + listed.size() + ") and goods the model leaves out of its era (" + left.size() + ")", !listed.isEmpty() && !left.isEmpty(),
-                left.toString());
+        List<Good> listed = FreightView.movable(g), left = new ArrayList<>();
+        for (Good good : Good.values()) if (good.traded() && good.exportable() && good.importable() && !inPlay.contains(good)) left.add(good);
+        check("fixture: the town has goods it can move (" + listed.size() + ") and goods the model leaves out of its era (" + left.size() + ")", !listed.isEmpty() && !left.isEmpty(), left.toString());
         long bulk = listed.stream().filter(x -> x.traffic() == Traffic.BULK).count(), goods = listed.size() - bulk;
+        double dearest = FreightView.dearestShare(g), want = 0, maxBulk = 0;
+        for (Good good : listed) {
+            GoodsMarket m = g.getMarkets().get(good);
+            double share = (m.netImportPrice() - m.netExportPrice()) / m.importPrice();
+            want = Math.max(want, share);
+            if (good.traffic() == Traffic.BULK) maxBulk = Math.max(maxBulk, share);
+        }
+        check("fixture: the model's dearest good to move adds " + percent(dearest) + ", the market's own delivered gap over its import price", dearest > 0 && Math.abs(dearest - want) < 1e-12, dearest + " / " + want);
+        FreightView.View view = FreightView.of(g);
+        double truck = rail.getTruckBill(), home = rail.getHaulageBilled(), abroad = rail.getPaidAbroad(), kept = rail.getKept(), longHaul = view.legs().longHaul();
+        SectorsView.Row freightRow = null;
+        for (SectorsView.Row r : SectorsView.rows(g)) if (r.sector() == rail) freightRow = r;
+        double keptMonth = freightRow.kept();
+        String carrierKept = Money.signedTight(Math.abs(keptMonth), keptMonth < 0), word = BuildCard.sectorInvestors(g, rail).word();
+        FreightView.HaulagePage haul = view.haulage();
+        check("fixture: no depot stands (" + haul.depots() + ") and no track is laid (" + rail.trackTonnes() + ")", haul.depots() <= 0 && rail.trackTonnes() <= 0);
+        ham.citybuildersim.sectors.Freight.FirstStation first = FreightView.firstStation(rail);
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? "freight wide" : "freight";
             b.open(I_FREIGHT);
             if (wide) b.wide();
             List<String> words = b.words();
+            // The lead: what moving adds to the dearest good, with the tonnes that crossed.
+            check(form + ": the lead says moving adds up to " + percent(dearest) + " to what a good costs, once", once("Moving it adds up to " + percent(dearest) + " to what a good costs"), words.toString());
+            check(form + ": ...and the tonnes that crossed: " + String.format("%,.0f t", longHaul), longHaul > 0 ? b.says(String.format("%,.0f t a month cross the edge", longHaul)) : b.says("No tonne crossed the edge last month."));
+            // The month's bill, as one bar: paid abroad, kept, billed at home.
+            if (truck > 0 && Double.isFinite(abroad) && Double.isFinite(kept)) {
+                check(form + ": the bill is its three parts, each the model's: paid abroad " + Money.money(abroad) + ", kept " + Money.money(kept) + ", billed at home " + Money.money(home),
+                        once("THE MONTH'S BILL") && b.says(Money.money(truck) + " if all by lorry") && words.contains("paid abroad " + Money.money(abroad)) && words.contains("kept " + Money.money(kept))
+                                && words.contains("billed at home " + Money.money(home)) && b.pictures() >= 1, words.toString());
+            } else {
+                check(form + ": the bill says nothing crossed, or what a save before the split cannot split", truck <= 0 ? b.says("Nothing crossed the boundary last month.") : b.says("paid abroad or kept"), words.toString());
+            }
+            // The dearest goods, bulk first: the first rows in the panel, every good wide, the heading above them.
             long shownBulk = listed.stream().filter(x -> x.traffic() == Traffic.BULK && words.contains(x.label())).count();
             long shownGoods = listed.stream().filter(x -> x.traffic() != Traffic.BULK && words.contains(x.label())).count();
-            check(form + ": the table lists " + (wide ? "every good the city can move (" + listed.size() + ")" : "the first rows of each group, " + Math.min(4, bulk) + " + " + Math.min(4, goods)),
-                    wide ? shownBulk == bulk && shownGoods == goods : shownBulk == Math.min(4, bulk) && shownGoods == Math.min(4, goods), shownBulk + " bulk, " + shownGoods + " goods of " + bulk + " + " + goods);
+            check(form + ": the dearest goods list " + (wide ? "every good the city can move (" + listed.size() + ")" : "the first rows of each group, " + Math.min(5, bulk) + " + " + Math.min(3, goods)),
+                    wide ? shownBulk == bulk && shownGoods == goods : shownBulk == Math.min(5, bulk) && shownGoods == Math.min(3, goods), shownBulk + " bulk, " + shownGoods + " goods of " + bulk + " + " + goods);
             check(form + ": no good the model leaves out of the era is listed", left.stream().noneMatch(x -> words.contains(x.label())), words.toString());
-            double head = b.downPage(PanelBench.bandHead()), first = b.downPage("Bulk goods"), last = b.downPage("Goods ·");
-            check(form + ": the heading stands above the first row (" + Math.round(head) + " px over the group line at " + Math.round(first) + ")", head >= 0 && first > head && last > first);
-            check(form + ": the division strip is " + PanelBench.divisions() + " with the Ports said once, as the tab", PanelBench.divisions().equals(List.of("All", "Haulage", "Rail"))
-                    && b.says("DIVISION") && java.util.Collections.frequency(words, "Ports") == 1, words.toString());
+            String bulkHead = "BULK · RAIL COULD TAKE IT · " + bulk + (bulk == 1 ? " GOOD" : " GOODS");
+            int at = words.indexOf(bulkHead);
+            Good firstBulk = null;
+            if (at >= 0 && at + 1 < words.size()) for (Good good : listed) if (good.label().equals(words.get(at + 1))) firstBulk = good;
+            check(form + ": the bulk goods come first, the group says " + bulk + ", and the first row is a dearest one (" + percent(maxBulk) + ")",
+                    bulk == 0 || (firstBulk != null && Math.abs((g.getMarkets().get(firstBulk).netImportPrice() - g.getMarkets().get(firstBulk).netExportPrice()) / g.getMarkets().get(firstBulk).importPrice() - maxBulk) < 1e-12), words.toString());
+            check(form + ": the goods' group says " + goods, goods == 0 || b.says("GOODS · " + goods), words.toString());
+            double head = b.downPage(PanelBench.bandHead()), billAt = b.downPage("THE MONTH'S BILL"), carrierAt = b.downPage("Freight · the city's carrier");
+            check(form + ": the heading stands once between the bill and the carrier (" + Math.round(billAt) + " < " + Math.round(head) + " < " + Math.round(carrierAt) + ")",
+                    once(PanelBench.bandHead()) && billAt >= 0 && head > billAt && carrierAt > head && b.downPage("BULK ·") > head);
+            check(form + ": \"" + listed.size() + " goods in all\" is said once, and the panel with rows left has \"" + PanelBench.openWide() + "\" for the rest",
+                    once(listed.size() + " goods in all") && (wide || listed.size() <= 8 || b.says(PanelBench.openWide())) && (!wide || !b.says(PanelBench.openWide())), words.toString());
+            check(form + ": the division strip is gone: no \"DIVISION\", no Haulage or Rail chip, and the Ports said once, as the tab", !b.says("DIVISION") && PanelBench.divisions().equals(List.of("All", "Haulage", "Rail"))
+                    && java.util.Collections.frequency(words, "Ports") == 1 && java.util.Collections.frequency(words, "Haulage") == 0, words.toString());
+            // The Freight sector as the city's carrier: its kept, what it took, its dues, what holds it, its investors' word.
+            check(form + ": the carrier card says what Freight kept (" + carrierKept + "), took (" + Money.money(g.getSectorBooks().get(rail).revenue()) + ") and pays the city in port dues (" + Money.money(econ.getPortDues()) + ")",
+                    once("Freight · the city's carrier") && words.contains(carrierKept) && b.says("kept, a month") && b.says("took, a month") && words.contains(Money.money(g.getSectorBooks().get(rail).revenue()))
+                            && b.says("pays the city in port dues") && words.contains(Money.money(econ.getPortDues())), words.toString());
+            check(form + ": ...what holds its plant, worded as the throttles: " + (freightRow.gate() >= 0 ? SectorFlow.THROTTLES[freightRow.gate()] + " " + percent(freightRow.gateRatio()) : "nothing"),
+                    freightRow.standing() <= 0 ? b.says("nothing of its own stands yet")
+                            : b.says(Money.people(freightRow.workers()) + " workers · running at " + percent(freightRow.runsAt())) && (freightRow.gate() < 0 ? !b.says("held by") : b.says("held by " + SectorFlow.THROTTLES[freightRow.gate()] + " " + percent(freightRow.gateRatio()))),
+                    words.toString());
+            check(form + ": ...its investors' word, the model's: " + (word.isEmpty() ? "none" : "\"" + word + "\""), word.isEmpty() || words.contains(word), words.toString());
+            check(form + ": ...and three ways into its pages", words.contains("The month ›") && words.contains("The books ›") && words.contains("Investors ›"), words.toString());
+            // The trucks and the railway: a door each; with nothing built, the one line.
+            boolean noTrucks = haul.depots() <= 0 && haul.trucks() <= 0 && haul.legTonnes() <= 0;
+            String trucksSays = String.format("%,.0f trucks, room for %,.0f · carried %,.0f t of the city leg's %,.0f t", haul.trucks(), haul.depotRoom(), haul.carried(), haul.legTonnes())
+                    + (haul.depots() <= 0 ? " · " + PanelBench.noDepot() : "");
+            check(form + ": the trucks' line says " + (noTrucks ? "no depot and no truck" : trucksSays) + ", the model's, with a door to Haulage",
+                    once("The city's trucks") && (noTrucks ? b.says("no truck is owned") : b.says(trucksSays)) && words.contains("Haulage ›"), words.toString());
+            String railSays = first != null ? String.format("the freight is %,.0f t a month from a first station (it wants %,.0f t)", first.carry(), first.wants()) : PanelBench.noTrack();
+            check(form + ": the railway says " + (first != null ? "the freight is " + String.format("%,.0f t", first.carry()) + " a month from a first station, it wants " + String.format("%,.0f t", first.wants()) : "no line is laid") + ", with a door to Rail",
+                    once("A railway for the bulk") && b.says(railSays) && words.contains("Rail ›"), words.toString());
+            check(form + ": no cost line: Freight is a business, not the city's spending", !b.says("cost the city") && !b.says("Spending"), words.toString());
             held(form);
             build(form);
             if (wide) b.frame.key(KeyCode.ESCAPE);
         }
 
-        // ...and the Ports page has no division strip.
-        b.open(I_PORTS);
-        check("ports: no division strip", !b.says("DIVISION"), b.words().toString());
-
-        // HAULAGE and RAIL with nothing built: one line and the one build button, no chart of zeros.
-        FreightView.HaulagePage haul = FreightView.of(g).haulage();
-        check("fixture: no depot stands (" + haul.depots() + "; " + Math.round(haul.legTonnes()) + " t of city leg is why Haulage is a page and not one line)", haul.depots() <= 0);
-        ham.citybuildersim.sectors.Freight rail = g.getSectors().freight();
-        check("fixture: no track laid (" + rail.trackTonnes() + ")", rail.trackTonnes() <= 0);
-        for (String division : List.of("Haulage", "Rail")) {
-            boolean haulage = "Haulage".equals(division);
-            String line = haulage ? PanelBench.noDepot() : PanelBench.noTrack();
-            for (boolean wide : new boolean[] {false, true}) {
-                String form = division + (wide ? " wide" : "");
-                b.openDivision(division);
-                if (wide) b.wide();
-                check(form + ": no " + (haulage ? "depot" : "track") + " is exactly ONE line and the one build button, no bar of zeros",
-                        once(line) && (haulage ? !b.says("room for 0 trucks") : b.pictures() == 0 || rail.getTruckBill() > 0)
-                                && !b.buildButtons().isEmpty() && b.buildButtons().stream().allMatch(PanelBench.buildFor()::equals) && (wide || b.buildButtons().size() == 1),
-                        b.words().toString() + b.buildButtons());
-                held(form);
-                if (wide) b.frame.key(KeyCode.ESCAPE);
-            }
+        // The doors: the carrier's three go to the Freight sector's pages, the trucks' and the railway's to its divisions.
+        for (String door : List.of("The month ›", "The books ›", "Investors ›", "Haulage ›", "Rail ›")) {
+            b.open(I_FREIGHT);
+            b.frame.pageButton(door);
+            List<String> crumbs = b.frame.crumbs();
+            out.println("    door " + door + " opens " + crumbs);
+            check("the door \"" + door + "\" opens the Freight sector: " + crumbs, crumbs.stream().anyMatch(c -> c.contains("Freight")) && crumbs.stream().noneMatch(c -> c.equals("Infrastructure")), crumbs.toString());
         }
 
-        // UX17: HAULAGE short is the Freight circle's verdict, amber at least; the chip and the share were amber beside a red circle.
+        // The division doors: whatever a caller asks for, the one Freight page; the Ports their own.
+        for (String division : List.of("All", "Haulage", "Rail")) {
+            b.openDivision(division);
+            check("openDivision(" + division + ") lands on the one Freight page: the lead, the bill and the dearest, no strip", b.says("to what a good costs") || b.says("No good has a cost of moving it"), b.words().toString());
+            check("...with the carrier's card, the trucks and the railway on it", once("Freight · the city's carrier") && once("The city's trucks") && once("A railway for the bulk") && !b.says("DIVISION"), b.words().toString());
+        }
+        check("open(\"The railway\") is the Freight page", "Freight".equals(b.openInfrastructure("The railway")) && once("A railway for the bulk"), b.words().toString());
+        b.openDivision("Ports");
+        check("openDivision(Ports) lands on the Ports page", once(PanelBench.noTerminal()), b.words().toString());
+
+        // UX17: the trucks short are the Freight circle's verdict, amber at least; the share and the count were amber beside a red circle.
         ham.citybuildersim.sectors.Haulage haulier = rail.haulage();
         double[] was = {haulField("need", Double.NaN), haulField("share", Double.NaN), haulField("horseShare", Double.NaN)};
         haulField("need", Math.max(was[0], 50_000));
@@ -1841,11 +1966,11 @@ public class PanelPagesCheck {
             b.frame.redraw();
             CityNeeds.Need carried = CityNeeds.freight(g);
             freightLevels.add(carried.verdictLevel());
-            b.openDivision("Haulage");
+            b.open(I_FREIGHT);
             FreightView.HaulagePage page = FreightView.of(g).haulage();
             String reach = "its trucks reach " + percent(page.share()) + " of the city leg", shortBy = String.format("%,.1f trucks short", page.shortBy());
             check("fixture: the trucks reach " + percent(share) + " of the city leg, " + shortBy, Math.abs(haulier.getShare() - share) < 1e-9 && page.shortBy() > 0);
-            check("haulage at " + percent(share) + ": the share and the trucks short are the Freight circle's colour (level " + carried.verdictLevel() + ")",
+            check("freight at " + percent(share) + ": the share and the trucks short are the Freight circle's colour (level " + carried.verdictLevel() + ")",
                     String.valueOf(b.styleOf(reach)).contains(toneOf(carried.verdictLevel())) && String.valueOf(b.styleOf(shortBy)).contains(toneOf(carried.verdictLevel())),
                     b.styleOf(reach) + " / " + b.styleOf(shortBy));
         }
@@ -1855,19 +1980,28 @@ public class PanelPagesCheck {
         haulField("horseShare", was[2]);
         b.frame.redraw();
 
-        // PORTS with no terminal: one line, no berth rows, no table, the build button.
+        // A depot stands: the trucks' line says the fleet, its room and what it carried, as FreightView.HaulagePage has them.
+        BuildingsTemplate depot = bm.getTemplateByName("Truck Depot");
+        stand(depot, 1);
+        b.open(I_FREIGHT);
+        FreightView.HaulagePage h = FreightView.of(g).haulage();
+        check("fixture: a Truck Depot stands (" + h.depots() + ")", h.depots() > 0);
+        check("freight with a depot: the trucks' line says " + String.format("%,.0f trucks, room for %,.0f · carried %,.0f t of the city leg's %,.0f t", h.trucks(), h.depotRoom(), h.carried(), h.legTonnes()),
+                b.says(String.format("%,.0f trucks, room for %,.0f · carried %,.0f t of the city leg's %,.0f t", h.trucks(), h.depotRoom(), h.carried(), h.legTonnes())) && !b.says("no truck is owned"), b.words().toString());
+
+        // PORTS with no terminal: one line, no berth rows, no ring, no flow, the build button.
         check("fixture: no sea terminal stands", FreightView.of(g).ports().berths() <= 0);
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? "ports wide" : "ports";
             b.open(I_PORTS);
             if (wide) b.wide();
-            check(form + ": no terminal is exactly ONE line and the one build button, no bars, no berth rows, no table", once(PanelBench.noTerminal()) && b.pictures() == 0
-                    && !b.says("no berth") && !b.says("Handling and dues") && !b.says("BERTHS") && !b.buildButtons().isEmpty()
+            check(form + ": no terminal is exactly ONE line and the one build button, no bars, no ring, no flow, no tiles", once(PanelBench.noTerminal()) && b.pictures() == 0
+                    && !b.says("THE MONEY AS IT FLOWS") && !b.says("ITS BERTHS") && !b.says("ROOM FOR MORE") && !b.buildButtons().isEmpty()
                     && b.buildButtons().stream().allMatch(PanelBench.buildFor()::equals) && (wide || b.buildButtons().size() == 1), b.words().toString() + b.buildButtons());
             if (wide) b.frame.key(KeyCode.ESCAPE);
         }
 
-        // A first terminal on site: its kind is listed with no berth and what is on site, nothing billed is drawn; and a month's tonnes with no berth (the last one gone) have the page.
+        // A first terminal on site: its kind is a tile with what is on site, nothing billed is drawn; and a month's tonnes with no berth (the last one gone) have the page.
         BuildingsTemplate quay = bm.getTemplateByName("Bulk Terminal");
         FollowBench.fx(() -> { bm.addStack(quay, 1, false); return null; });
         b.frame.redraw();
@@ -1877,10 +2011,12 @@ public class PanelPagesCheck {
             String form = "ports with a first terminal on site" + (wide ? " wide" : "");
             b.open(I_PORTS);
             if (wide) b.wide();
-            String on = String.format("no berth · %,.0f t more on site", site.onSite());
-            check(form + ": the kind says \"" + on + "\", the page's line says it too, and no line says every tonne goes by lorry", saying(on) == 1
-                    && b.says(String.format("%,.0f t a month on site", site.onSite())) && !b.says(PanelBench.noTerminal()), b.words().toString());
-            check(form + ": no table of what was never billed", !b.says("Handling and dues") && !b.says("The ships that called"), b.words().toString());
+            check(form + ": the ring says no berth stands and " + String.format("%,.0f t a month on site", site.onSite()) + ", and the kind's tile says " + String.format("%,.0f t on site", site.onSite()),
+                    b.says("No berth stands") && saying(String.format("No sea terminal stands yet · %,.0f t a month on site", site.onSite())) == 1
+                            && saying(String.format("%,.0f t on site", site.onSite())) == 1 && !b.says(PanelBench.noTerminal()), b.words().toString());
+            check(form + ": the four kinds are tiles, none lit, and no kind is full", b.says("General cargo") && b.says("Dry bulk") && b.says("Containers") && b.says("Liquid bulk")
+                    && !b.words().contains(PanelBench.fullWord()), b.words().toString());
+            portsWords(form, site, wide);
             held(form);
             build(form);
             if (wide) b.frame.key(KeyCode.ESCAPE);
@@ -1893,7 +2029,7 @@ public class PanelPagesCheck {
             String form = "ports with the last month's tonnes and no berth" + (wide ? " wide" : "");
             b.open(I_PORTS);
             if (wide) b.wide();
-            check(form + ": the kind's row and the table say the 5,000 t", b.words().contains(gone.label()) && saying("5,000 t handled") == 1 && b.says("Handling and dues") && !b.says(PanelBench.noTerminal()), b.words().toString());
+            check(form + ": the ring says the 5,000 t, and the page is not the no-terminal line", saying("5,000 t were handled in the month") == 1 && b.words().contains(gone.label()) && !b.says(PanelBench.noTerminal()), b.words().toString());
             held(form);
             if (wide) b.frame.key(KeyCode.ESCAPE);
         }
@@ -1911,29 +2047,53 @@ public class PanelPagesCheck {
             berthTonnes(served, room * (full ? 1.004 : 0.4));
             FreightView.PortsPage p = FreightView.of(g).ports();
             FreightView.Berth berth = p.of(served);
+            double dues = econ.getPortDues(), upkeep = econ.getPortUpkeep(), net = dues - upkeep;
             check("fixture: the " + served.label() + " berths are " + (full ? "over their room (" + Math.round(berth.tonnes()) + " t of " + Math.round(berth.capacity()) + ")" : "at 40% of it"), berth.full() == full);
             for (boolean wide : new boolean[] {false, true}) {
                 String form = (full ? "ports full" : "ports with room") + (wide ? " wide" : "");
                 b.open(I_PORTS);
                 if (wide) b.wide();
                 List<String> words = b.words();
-                String name = b.styleOf(served.label()), word = b.styleOf(PanelBench.fullWord());
-                check(form + ": the kind's name is " + (full ? "in the warning's tone and says \"" + PanelBench.fullWord() + "\"" : "calm and no berth says full"),
-                        full ? name != null && name.contains(Palette.WARN) && word != null && word.contains(Palette.WARN) && b.says("berths full")
-                                : name != null && !name.contains(Palette.WARN) && !words.contains(PanelBench.fullWord()) && !b.says("berths full"), name + " / " + word);
+                String name = b.styleOf(served.label()), word2 = b.styleOf(PanelBench.fullWord());
+                check(form + ": the kind's tile is " + (full ? "in the warning's tone and says \"" + PanelBench.fullWord() + "\"" : "calm and no berth says full"),
+                        full ? name != null && name.contains(Palette.WARN) && word2 != null && word2.contains(Palette.WARN) && b.says("berths full")
+                                : name != null && !name.contains(Palette.WARN) && !words.contains(PanelBench.fullWord()) && !b.says("berths full"), name + " / " + word2);
+                check(form + ": the tile says its berths and use, " + String.format("%,d · %s", berth.berths(), percent(berth.use())) + ", and the ring the berths' use " + percent(p.use()),
+                        words.contains(String.format("%,d · %s", berth.berths(), percent(berth.use()))) && java.util.Collections.frequency(words, percent(p.use())) >= 2, words.toString());
                 String tonnes = String.format("%,.0f t", berth.tonnes());
-                check(form + ": the tonnes, " + tonnes + ", are said in the bar's words and the table", words.stream().filter(w -> w.contains(tonnes)).count() >= 2, words.toString());
-                boolean others = false;
-                for (FreightView.Berth other : p.kinds()) if (!other.listed() && words.contains(other.kind().label())) others = true;
-                check(form + ": a kind with no berth and no tonne is not listed", !others && !b.says("no berth"), words.toString());
-                check(form + ": handling billed and dues to the city are two figures with a label each", words.contains(wide ? "handling billed" : "HANDLING BILLED")
-                        && words.contains(wide ? "dues to the city" : "DUES TO THE CITY")
-                        && words.stream().noneMatch(w -> w.toLowerCase().contains("handling billed") && w.toLowerCase().contains("dues to the city")), words.toString());
+                check(form + ": the ring says the tonnes, " + tonnes + ", against the room, " + String.format("%,.0f t", p.capacity()),
+                        saying(tonnes + " put across it this month, of the " + String.format("%,.0f t", p.capacity()) + " a month it has room for") == 1, words.toString());
+                // The money as it flows: three cells, each the model's, and the doors.
+                check(form + ": the money flows from the shippers' handling " + Money.money(p.handlingBilled()) + " to the dues " + Money.money(dues) + " to what the city keeps " + Money.signedTight(Math.abs(net), net < 0),
+                        once("THE MONEY AS IT FLOWS") && words.contains("the shippers pay Freight") && words.contains(Money.money(p.handlingBilled())) && words.contains("for handling")
+                                && words.contains("Freight pays the city") && words.contains(Money.money(dues)) && words.contains(String.format("in dues, at %.2f×", p.dial()))
+                                && words.contains("the city keeps") && words.contains(Money.signedTight(Math.abs(net), net < 0)) && words.contains("after " + Money.money(upkeep) + " upkeep")
+                                && words.stream().noneMatch(w -> w.contains("for handling") && w.contains("in dues")), words.toString());
+                check(form + ": ...with a door to Policy's port dues and to Freight's books", words.contains("Port dues ›") && words.contains("Freight's books ›"), words.toString());
+                // ROOM FOR MORE: a choice for the kind the city has, with the room one more adds, from the template's own tonnes.
+                BuildingsTemplate t = berthTemplates().get(served);
+                if (t != null) {
+                    check(form + ": ...a choice for another " + served.label() + " berth, " + String.format("%,.0f t a month", Ports.berthMonth(t)) + " more room",
+                            b.says("Another ") && b.says(String.format("%,.0f t a month more room", Ports.berthMonth(t))) && (full ? b.says("berths are full: ships wait") : b.says("not yet full")), words.toString());
+                }
+                portsWords(form, p, wide);
+                check(form + ": the cost line is ONE line: the dues " + Money.money(dues) + " less the upkeep " + Money.money(upkeep), once("What the ports cost the city")
+                        && b.says("dues " + Money.money(dues) + " paid to the city, less the ports' upkeep " + Money.money(upkeep)), words.toString());
                 held(form);
                 build(form);
                 if (wide) b.frame.key(KeyCode.ESCAPE);
             }
         }
+        // The doors of the flow: Policy's port dues, and Freight's books.
+        berthTonnes(served, room * .4);
+        for (String door : List.of("Port dues ›", "Freight's books ›")) {
+            b.open(I_PORTS);
+            b.frame.pageButton(door);
+            List<String> crumbs = b.frame.crumbs();
+            out.println("    door " + door + " opens " + crumbs);
+            check("the door \"" + door + "\" leaves Infrastructure: " + crumbs, crumbs.stream().noneMatch(c -> c.equals("Infrastructure")) && !crumbs.isEmpty(), crumbs.toString());
+        }
+        berthTonnes(served, 0);
     }
 
     /* ===== 11. People ===== */
@@ -3164,8 +3324,11 @@ public class PanelPagesCheck {
         List<String> figures = b.figureWords();
         String size = PanelBench.km2(g.getCityLand().totalKm2(CityLand.TOTAL)), free = LandManager.areaWords(land.getAvailableSqFt());
         String listed = String.valueOf(offers().size()), treasury = Money.money(g.getCash());
-        check("land: the figures row holds the city's size (" + size + "), the ground free (" + free + "), the offers (" + listed + ") and the treasury (" + treasury + ")",
-                figures.contains(size) && figures.contains(free) && figures.contains(listed) && figures.contains("TREASURY") && figures.contains(treasury), figures.toString());
+        // UX21 S7b (mockup 13): the ground free first, with the houses it has room for; then the city, the cheapest dry ground (of the offers listed) and what pays.
+        check("land: the figures row holds the ground free first (" + free + ", with the room it has), the city's size (" + size + "), the cheapest and the treasury (" + treasury + ")",
+                figures.contains(size) && figures.contains(free) && figures.contains("THE CHEAPEST") && figures.contains("TREASURY") && figures.contains(treasury)
+                        && figures.indexOf("GROUND FREE") == 0 && figures.indexOf("CITY") > 0 && figures.stream().anyMatch(w -> w.startsWith("room for ") && w.contains(" house")), figures.toString());
+        check("land: the cheapest says how many plots are offered (" + listed + ")", figures.stream().anyMatch(w -> w.contains("of " + listed + " plot")), figures.toString());
 
         // Every side is a tab and its offers are reachable: each price that is not a mostly sea offer's is on its row; a side with no dry ground says so; no dash.
         List<String> labels = b.sideLabels();
@@ -3240,6 +3403,36 @@ public class PanelPagesCheck {
         check("land: the shares in words of a row add to 100%", off.length() == 0, off.toString());
         held("land (the best offers, the ground, what it is worth)");
 
+        // UX21 S7b (mockup 13): the line on top, the best buy as the first card, the ground the best offers add as a bar inside them, the side's plots cheapest first with the best green.
+        if (nobodyWaits) {
+            check("land: nobody waits, and the line on top says it with what the best offers add to the room (the head's, above the pay toggle)",
+                    said.stream().anyMatch(w -> w.startsWith("No sector waits on ground.")) && b.downPage("No sector waits on ground.") < b.downPage("From the vault"), said.toString());
+        }
+        LandParcel top = g.landShelf().get(0);
+        String topWhere = "Plot " + LandMap.placeLabel(top) + ", the " + CityLand.sideName(top.getSide()).toLowerCase(java.util.Locale.ROOT);
+        double cardAt = b.downPage(topWhere);
+        check("land: the best buy is a card of its own, \"" + topWhere + "\", tagged BEST VALUE, with its price " + b.priceWords(top) + ", above THE BEST OFFERS",
+                cardAt >= 0 && cardAt < b.downPage("THE BEST OFFERS") && said.contains("BEST VALUE") && said.contains(b.priceWords(top)), said.toString());
+        double barAt = b.downPage(ground[0]);
+        check("land: the ground the best offers add is their bar, inside them: the ground's words come after THE BEST OFFERS and before the sides", barAt > b.downPage("THE BEST OFFERS") && barAt < b.downPage("BY SIDE"),
+                barAt + " " + b.downPage("THE BEST OFFERS") + " " + b.downPage("BY SIDE"));
+        b.pressRow(labels.get(top.getSide()));
+        List<LandParcel> cheapestFirst = market.offersOn(top.getSide()).stream().filter(p -> !p.isMostlySea()).sorted(java.util.Comparator.comparingDouble(LandParcel::getPriceUsd)).toList();
+        double lastAt = -1;
+        String lastPrice = null;
+        boolean ordered = true;
+        for (LandParcel p : cheapestFirst) {
+            // Plots at one price (the same words) stand side by side in either order; the others each below the one before.
+            String words = b.priceWords(p);
+            double at = java.util.Collections.max(b.downPageAll(words));
+            ordered &= words.equals(lastPrice) || at > lastAt;
+            lastAt = Math.max(at, lastAt);
+            lastPrice = words;
+        }
+        check("land " + CityLand.sideName(top.getSide()) + ": its plots' rows are cheapest first (by price)", ordered && !cheapestFirst.isEmpty(), cheapestFirst.toString());
+        String topNumber = String.valueOf(LandParcel.number(top.getSide(), top.getPlace()));
+        check("land: the best plot's row is green (its number), as its card is", b.stylesOf(topNumber).stream().anyMatch(st -> st.contains(Palette.GOOD)), b.stylesOf(topNumber).toString());
+
         // A click on an offer on the map picks it in the panel; the city's own ground picks none.
         int[] target = null;
         for (int s = 0; s < CityLand.SIDES && target == null; s++) {
@@ -3300,24 +3493,50 @@ public class PanelPagesCheck {
             b.frame.change(() -> g.setLandPaidFromVault(false));
         }
 
-        // D2: the funding page in the panel (Fund it ›, "Buy the best N on credit") - the map stays on the ground, the gap and every loan's name are on it, nothing is cut.
+        // UX21 S7b: the funding is no page of its own - it unfolds where the plots are: the best five's under THE BEST OFFERS, one plot's in its own row (the model's calls, as the funding page had them).
         List<Integer> five = b.funding(5);
         check("fixture: the best five need funding", g.landNeedsFunding(five), String.valueOf(g.getCash()));
         if (g.landNeedsFunding(five)) {
             List<String> facts = b.fundingFacts(five), fw = b.words();
-            check("land funding: the page is drawn in the panel, the map on the ground", "showLandFunding".equals(b.frame.screen()) && "panel".equals(b.frame.mode())
+            check("land funding: the door opens the office itself, drawn in the panel, the map on the ground", "showLandMenu".equals(b.frame.screen()) && "panel".equals(b.frame.mode())
                     && b.frame.grounded() && !b.frame.canvasInHero(), b.frame.screen() + " " + b.frame.mode());
             check("land funding: it says the gap, " + facts.get(0), fw.contains("short by " + facts.get(0)) && fw.contains("short " + facts.get(0)), fw.toString());
             StringBuilder missing = new StringBuilder();
             for (String name : facts.subList(1, facts.size())) if (!fw.contains(name)) missing.append(name).append("; ");
             check("land funding: every offer's name is on it (" + (facts.size() - 1) + "): " + facts.subList(1, facts.size()), facts.size() > 1 && missing.length() == 0, missing + fw.toString());
-            check("land funding: no title head in the panel (the path line has the page's name and the way back) and Cancel", !fw.contains("Funding") && fw.contains("Cancel")
-                    && b.frame.pathWords().contains("Funding"), b.frame.pathWords() + " " + fw);
+            check("land funding: no page of its own (no Funding in the path line), and Cancel is on it, under THE BEST OFFERS and over the sides", !b.frame.pathWords().contains("Funding") && fw.contains("Cancel")
+                    && b.downPage("Cancel") > b.downPage("THE BEST OFFERS") && b.downPage("Cancel") < b.downPage("BY SIDE"), b.frame.pathWords() + " " + b.downPage("Cancel"));
+            check("land funding: the office says it is unfolded and the best offers keep their stepper and button", b.landSays()[1] && fw.contains(b.best()[4]), java.util.Arrays.toString(b.landSays()));
             held("land funding");
             b.chip("Cancel");
-            check("land funding: Cancel goes back to the office in the panel, the map on the ground", "showLandMenu".equals(b.frame.screen()) && "panel".equals(b.frame.mode())
-                    && b.frame.grounded() && !b.frame.canvasInHero(), b.frame.screen() + " " + b.frame.mode());
+            check("land funding: Cancel folds it, the office stays in the panel, the map on the ground", "showLandMenu".equals(b.frame.screen()) && "panel".equals(b.frame.mode())
+                    && b.frame.grounded() && !b.frame.canvasInHero() && !b.says("Cancel") && !b.landSays()[1], b.frame.screen() + " " + b.frame.mode());
         }
+        List<Integer> onlyOne = b.funding(1);
+        check("fixture: the best plot needs funding", g.landNeedsFunding(onlyOne), String.valueOf(g.getCash()));
+        if (g.landNeedsFunding(onlyOne)) {
+            LandParcel plot = market.find(onlyOne.get(0));
+            String plotNumber = String.valueOf(LandParcel.number(plot.getSide(), plot.getPlace()));
+            List<String> facts = b.fundingFacts(onlyOne), fw = b.words();
+            check("land funding: one plot's funding is in its own row - its side and place picked, the gap " + facts.get(0) + " under its number " + plotNumber,
+                    b.picked()[0] == plot.getSide() && b.picked()[1] == plot.getPlace() && fw.contains("short by " + facts.get(0))
+                            && b.downPage("Cancel") > java.util.Collections.min(b.downPageAll(plotNumber)) && b.downPage("Cancel") > b.downPage("BY SIDE"), b.picked()[0] + "," + b.picked()[1] + " " + b.downPage("Cancel"));
+            for (String name : facts.subList(1, facts.size())) check("land funding: the row's offer " + name + " is there", fw.contains(name));
+            b.chip("Cancel");
+            check("land funding: Cancel folds the row's funding", !b.says("Cancel") && !b.landSays()[1]);
+        }
+
+        // UX21 S7b: a buy that fell short is the page's red line (it was the Not bought page): the door shows the office with it, it stays through a draw, and the next buy or the month lets it go.
+        b.landShort("20-year bond", 2, 5);
+        List<String> shortWords = b.words();
+        check("land short: the old door shows the office with the red line - the same words, 2 of 5 plots bought - and no page of its own", "showLandMenu".equals(b.frame.screen())
+                && shortWords.contains("THE MONEY IS IN, THE LAND IS NOT") && shortWords.stream().anyMatch(w -> w.contains("2 of 5 plots bought") && w.contains("The 20-year bond was issued"))
+                && !shortWords.contains("Back to the land office") && b.landSays()[0], shortWords.toString());
+        check("land short: it is under THE BEST OFFERS, over the sides", b.downPage("THE MONEY IS IN, THE LAND IS NOT") > b.downPage("THE BEST OFFERS") && b.downPage("THE MONEY IS IN, THE LAND IS NOT") < b.downPage("BY SIDE"));
+        b.frame.redraw();
+        check("land short: a draw again keeps it", b.says("THE MONEY IS IN, THE LAND IS NOT"));
+        b.landSettled();
+        check("land short: let go, it is gone", !b.says("THE MONEY IS IN, THE LAND IS NOT") && !b.landSays()[0]);
 
         // Wide is today's page: the hero map in it; Esc folds it back.
         b.wide();
@@ -3334,6 +3553,15 @@ public class PanelPagesCheck {
                 && !b.frame.landTools() && b.frame.grounded() && !b.frame.canvasInHero(), b.frame.screen() + " " + b.frame.mode());
         b.frame.rail("population");
         check("land: the next page has the map on the ground", b.frame.grounded() && b.frame.canvasOnGround() != null && !b.frame.canvasInHero(), b.frame.mode());
+
+        // The office's two tabs (S7a): Zoning by its own door - the ground's page, and a zone's - each with the strip of the two tabs; Buy ground is the page above, drawn again.
+        b.landZoning(null);
+        check("land zoning: the tab opens in the office, the strip of the two tabs over it", "showLandMenu".equals(b.frame.screen()) && "panel".equals(b.frame.mode())
+                && b.says("Buy ground") && b.says("Zoning") && !b.says("THE BEST OFFERS"), b.frame.screen() + " " + b.words());
+        b.landZoning("zone:Agriculture");
+        check("land zoning: a zone's page is the same tab with its way back (‹ Zoning), the strip still over it", b.says("‹ Zoning") && b.says("Buy ground"), b.words().toString());
+        b.chip("Buy ground");
+        check("land zoning: Buy ground draws the page again, its best offers and its sides", "showLandMenu".equals(b.frame.screen()) && b.says("THE BEST OFFERS") && b.says("BY SIDE") && b.says("Zoning"), b.words().toString());
 
         // No ground free: the alarm is the first sentence, the figure is bad, and who waits is named when the model has any.
         land.allocate(land.getAvailableSqFt());

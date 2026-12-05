@@ -559,6 +559,39 @@ public final class SectorBooks {
         }
     }
 
+    /**
+     * A share's figures as the investor report and the Investors page say them, worked out from one month of the books and the share
+     * as that month closed (UX21 S5c; the Sectors screen worked them out itself until then). Every money component is in the model's
+     * thousands of dollars a share, as the books keep money; a ratio that means nothing (a loss to divide by, no book, no price) is NaN.
+     *
+     * @param shares          the company's shares in all (Shares.shares()), always above 0 here
+     * @param earnings        earnings a share for the month: the month's net income over the shares
+     * @param dividend        the dividend a share for the month: the month's dividend (Shares.dividend()) over the shares
+     * @param payout          the share of the month's profit paid out: dividends paid over net income; NaN unless the month's net income is above 0
+     * @param book            the book a share: the month's equity over the shares
+     * @param price           the last trade, or fair value before one: Shares.price()
+     * @param fair            the register's fair value: Shares.fair()
+     * @param priceToEarnings the price over a year of earnings at this month's (earnings times 12); NaN unless earnings are above 0
+     * @param priceToBook     the price over the book a share; NaN unless the book is above 0
+     * @param yield           a year's dividend (Shares.dividendYear()) over the price; NaN unless the price is above 0
+     * @param marketValue     the shares outstanding (Shares.outstanding(), those outside the bank's desk) at the price
+     */
+    public record ShareFigures(double shares, double earnings, double dividend, double payout, double book, double price, double fair,
+                               double priceToEarnings, double priceToBook, double yield, double marketValue) { }
+
+    /**
+     * One share's figures for one month, or null where it has none to give: no shares counted (a load from before FW6, a company that
+     * is not listed), no month recorded, or no shares in it.
+     */
+    public static ShareFigures shareFigures(Shares s, SectorMonth m) {
+        if (s == null || m.isEmpty() || !(s.shares() > 0)) return null;
+        double eps = m.netIncome() / s.shares(), dps = s.dividend() / s.shares(), book = m.equity() / s.shares();
+        return new ShareFigures(s.shares(), eps, dps, m.netIncome() > 0 ? m.dividendsPaid() / m.netIncome() : Double.NaN,
+                book, s.price(), s.fair(), eps > 0 ? s.price() / (eps * 12) : Double.NaN,
+                book > 0 ? s.price() / book : Double.NaN, s.price() > 0 ? s.dividendYear() / s.price() : Double.NaN,
+                s.outstanding() * s.price());
+    }
+
     /* ===================================================================
        THE TWO MONTHS
        =================================================================== */

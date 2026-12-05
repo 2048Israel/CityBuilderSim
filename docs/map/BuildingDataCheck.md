@@ -1,4 +1,4 @@
-# BuildingDataCheck.java - 1,305 lines · 14 methods · 5 constants · harnesses
+# BuildingDataCheck.java - 1,330 lines · 15 methods · 5 constants · harnesses
 
 `ham/citybuildersim/BuildingDataCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -15,7 +15,7 @@
 > the file is a building a screen draws, so its icon and its colour are read
 > here, beside its numbers.
 
-**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (68), [Good](Good.md) (23), [BuildingType](BuildingType.md) (18), [HeavyIndustry](HeavyIndustry.md) (18), [BuildingLook](BuildingLook.md) (16), [Resource](Resource.md) (14), [CopperMining](CopperMining.md) (14), [JobType](JobType.md) (11), [BuildCard](BuildCard.md) (11), [Sectors](Sectors.md) (10), [Mining](Mining.md) (10), [CoalMining](CoalMining.md) (10), [Substations](Substations.md) (8), [BuildAdvice](BuildAdvice.md) (8), [PriceLevel](PriceLevel.md) (7), [Refining](Refining.md) (7), [Game](Game.md) (7), [WoodProducts](WoodProducts.md) (7), [BuildingManager](BuildingManager.md) (6), [Quarrying](Quarrying.md) (6), [Forestry](Forestry.md) (6), [CementConcrete](CementConcrete.md) (6), [Manufacturing](Manufacturing.md) (5), [Palette](Palette.md) (5), [Icons](Icons.md) (4), [BuildingCatalog](BuildingCatalog.md) (3), [EducationType](EducationType.md) (3), [SafetyType](SafetyType.md) (3), [GoldMining](GoldMining.md) (3), [CopperRefining](CopperRefining.md) (3)... and 11 more
+**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (68), [Good](Good.md) (23), [BuildingType](BuildingType.md) (18), [HeavyIndustry](HeavyIndustry.md) (18), [BuildingLook](BuildingLook.md) (16), [Sectors](Sectors.md) (14), [Resource](Resource.md) (14), [CopperMining](CopperMining.md) (14), [JobType](JobType.md) (11), [BuildCard](BuildCard.md) (11), [Mining](Mining.md) (10), [CoalMining](CoalMining.md) (10), [Substations](Substations.md) (8), [BuildAdvice](BuildAdvice.md) (8), [PriceLevel](PriceLevel.md) (7), [BuildingManager](BuildingManager.md) (7), [Refining](Refining.md) (7), [Game](Game.md) (7), [WoodProducts](WoodProducts.md) (7), [Quarrying](Quarrying.md) (6), [Forestry](Forestry.md) (6), [CementConcrete](CementConcrete.md) (6), [Icons](Icons.md) (6), [Manufacturing](Manufacturing.md) (5), [Palette](Palette.md) (5), [BuildingCatalog](BuildingCatalog.md) (3), [EducationType](EducationType.md) (3), [SafetyType](SafetyType.md) (3), [GoldMining](GoldMining.md) (3), [CopperRefining](CopperRefining.md) (3)... and 12 more
 
 ## Sections
 
@@ -41,17 +41,17 @@
 | 972 | · · ids are unique, which the saves depend on |
 | 985 | · · the manager actually uses the file |
 | 997 | · · what each looks like |
-| 1006 | THE ICON AND THE COLOUR (UX6, 2026-11-30) |
+| 1031 | THE ICON AND THE COLOUR (UX6, 2026-11-30) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 1017 | `BuildingDataCheck.LEGIBLE` | `4` | How light a colour is against a ground, at the least, to be a line or an icon's stroke (WCAG's ratio; the chart lines' rule). |
-| 1020 | `BuildingDataCheck.FAMILIES_APART` | `6` | How far apart two families' own colours stand, in hundredths of OKLab: told apart side by side, with their groups' names beside them. |
-| 1023 | `BuildingDataCheck.FROM_A_VERDICT` | `5` | How far from a verdict every building's colour stands, in hundredths of OKLab. |
-| 1026 | `BuildingDataCheck.STEP` | `4.5` | How much lighter each step of a family is than the one before, in hundredths of OKLab's lightness. |
-| 1029 | `BuildingDataCheck.TELL_APART` | `12` | How many pixels of ink two kinds' icons differ by at 20 px, of the hundred or so each draws. |
+| 1042 | `BuildingDataCheck.LEGIBLE` | `4` | How light a colour is against a ground, at the least, to be a line or an icon's stroke (WCAG's ratio; the chart lines' rule). |
+| 1045 | `BuildingDataCheck.FAMILIES_APART` | `6` | How far apart two families' own colours stand, in hundredths of OKLab: told apart side by side, with their groups' names beside them. |
+| 1048 | `BuildingDataCheck.FROM_A_VERDICT` | `5` | How far from a verdict every building's colour stands, in hundredths of OKLab. |
+| 1051 | `BuildingDataCheck.STEP` | `4.5` | How much lighter each step of a family is than the one before, in hundredths of OKLab's lightness. |
+| 1054 | `BuildingDataCheck.TELL_APART` | `12` | How many pixels of ink two kinds' icons differ by at 20 px, of the hundred or so each draws. |
 
 ## Fields (state)
 
@@ -63,24 +63,25 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 30 | 1276 | **type** `public class BuildingDataCheck` | The migration's safety net: buildings.json must produce exactly the templates the hardcoded definitions did. |
+| 30 | 1301 | **type** `public class BuildingDataCheck` | The migration's safety net: buildings.json must produce exactly the templates the hardcoded definitions did. |
 | 34 | 7 | `static void check(String label, double actual, double expected)` |  |
 | 43 | 4 | `static BuildingsTemplate byId(List<BuildingsTemplate> data, int id)` | The building with this id in a list of templates, or null. |
 | 48 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 54 | 3 | `static boolean near(double a, double b)` | Two money figures built differently (a sum of a price and a price times units, against the study's product) are the same to a billionth: floating point only. |
 | 59 | 3 | `static double todays(double atFounding)` | A building's cash in the thousands of today's prices, as the data file writes it: the pinned figures below are the study's (EP1: priced at the founding's level, times PriceLevel.FACTOR). |
-| 63 | 942 | `public static void main(String[] args)` |  |
+| 63 | 943 | `public static void main(String[] args)` |  |
+| 1008 | 22 | `static void sectorIcons()` | Every sector its own icon on the Sectors list (UX21): a new sector without a line in Icons.ofSector falls to the generic one and is red here, and so is one that wears another sector's. |
 
-### THE ICON AND THE COLOUR (UX6, 2026-11-30) (lines 1006-1305)
+### THE ICON AND THE COLOUR (UX6, 2026-11-30) (lines 1031-1330)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1031 | 186 | `static void look(List<BuildingsTemplate> data)` |  |
-| 1219 | 23 | `static List<double[]> strokes(String path)` | An SVG path's strokes as JavaFX reads them, each a straight piece from (x, y) to (x, y), its curves flattened to a hundredth of the grid; null for one SVGPath cannot read. |
-| 1244 | 10 | `static double[] box(List<double[]> strokes)` | The box an outline's strokes lie in: its left, top, right and bottom. |
-| 1256 | 16 | `static float[] ink(List<double[]> strokes)` | The ink of an outline at 20 px, two units wide with round ends as Pieces.icon strokes it: each pixel's part covered, at nine points a pixel. |
-| 1274 | 8 | `static double[] light(String colour)` | A colour's red, green and blue, as light and not as the byte. |
-| 1284 | 5 | `static double contrast(String a, String b)` | WCAG's contrast of two colours, from 1 to 21. |
-| 1291 | 8 | `static double[] oklab(String colour)` | A colour in OKLab: its lightness from 0 to 1, and its two axes of hue. |
-| 1301 | 4 | `static double apart(String a, String b)` | How far apart two colours look, in hundredths of OKLab. |
+| 1056 | 186 | `static void look(List<BuildingsTemplate> data)` |  |
+| 1244 | 23 | `static List<double[]> strokes(String path)` | An SVG path's strokes as JavaFX reads them, each a straight piece from (x, y) to (x, y), its curves flattened to a hundredth of the grid; null for one SVGPath cannot read. |
+| 1269 | 10 | `static double[] box(List<double[]> strokes)` | The box an outline's strokes lie in: its left, top, right and bottom. |
+| 1281 | 16 | `static float[] ink(List<double[]> strokes)` | The ink of an outline at 20 px, two units wide with round ends as Pieces.icon strokes it: each pixel's part covered, at nine points a pixel. |
+| 1299 | 8 | `static double[] light(String colour)` | A colour's red, green and blue, as light and not as the byte. |
+| 1309 | 5 | `static double contrast(String a, String b)` | WCAG's contrast of two colours, from 1 to 21. |
+| 1316 | 8 | `static double[] oklab(String colour)` | A colour in OKLab: its lightness from 0 to 1, and its two axes of hue. |
+| 1326 | 4 | `static double apart(String a, String b)` | How far apart two colours look, in hundredths of OKLab. |
 
