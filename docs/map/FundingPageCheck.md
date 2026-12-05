@@ -1,4 +1,4 @@
-# FundingPageCheck.java - 744 lines · 68 methods · 7 constants · harnesses
+# FundingPageCheck.java - 749 lines · 70 methods · 7 constants · harnesses
 
 `ham/citybuildersim/FundingPageCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -39,14 +39,14 @@
 | line | section |
 |---:|---|
 | 133 | · the fixtures: a town and its window, a page opened on a short order |
-| 297 | · what the harness reads of a card |
-| 333 | · 1. the press opens today's page |
-| 367 | · 2. the dropdown |
-| 455 | · 3. each card's button books what its card shows |
-| 492 | · 4. the overdraft |
-| 567 | · 5. only what the cash covers |
-| 683 | · 6. more ways to borrow |
-| 712 | · 7. the months after close in the money audit |
+| 302 | · what the harness reads of a card |
+| 338 | · 1. the press opens today's page |
+| 372 | · 2. the dropdown |
+| 460 | · 3. each card's button books what its card shows |
+| 497 | · 4. the overdraft |
+| 572 | · 5. only what the cash covers |
+| 688 | · 6. more ways to borrow |
+| 717 | · 7. the months after close in the money audit |
 
 ## Constants
 
@@ -57,8 +57,8 @@
 | 61 | `FundingPageCheck.BOND_TERM` | `10` | Jerus's terms off the default, for the books: a bond of 10 years and a bill of 12 months (each is one the dropdown offers, and neither is today's). |
 | 62 | `FundingPageCheck.BILL_TERM` | `12` |  |
 | 65 | `FundingPageCheck.MONTHS` | `2` | The months played after each press, for section 7. |
-| 715 | `FundingPageCheck.audited` | `new LinkedHashMap<>()` | What each press was followed by: the months played after it, and whether each closed in the audit. |
-| 718 | `FundingPageCheck.BOND` | `"the bond's button", BILL = "the bill's button", OVERDRAFT = "the overdraft's...` | The press kinds sections 3 to 5 follow with months, in the words they are filed under. |
+| 720 | `FundingPageCheck.audited` | `new LinkedHashMap<>()` | What each press was followed by: the months played after it, and whether each closed in the audit. |
+| 723 | `FundingPageCheck.BOND` | `"the bond's button", BILL = "the bill's button", OVERDRAFT = "the overdraft's...` | The press kinds sections 3 to 5 follow with months, in the words they are filed under. |
 
 ## Fields (state)
 
@@ -72,16 +72,16 @@
 | 154 | `final Game g` |  |
 | 155 | `final FundingBench b` |  |
 | 157 | `final String name, screen` | What the page is called in a line, and the screen it is on. |
-| 197 | `final BuildingsTemplate house` |  |
-| 198 | `final LinkedHashMap<BuildingsTemplate, Long> run` |  |
-| 199 | `boolean cards` |  |
-| 233 | `final List<Integer> ids` |  |
+| 200 | `final BuildingsTemplate house` |  |
+| 201 | `final LinkedHashMap<BuildingsTemplate, Long> run` |  |
+| 202 | `boolean cards` |  |
+| 236 | `final List<Integer> ids` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 47 | 698 | **type** `public final class FundingPageCheck` | The two funding pages are wired to the model behind them: Build's page and the land office's, in the game's own window (ui/BuildScreen, ui/LandScreen; ui/FundingBench). |
+| 47 | 703 | **type** `public final class FundingPageCheck` | The two funding pages are wired to the model behind them: Build's page and the land office's, in the game's own window (ui/BuildScreen, ui/LandScreen; ui/FundingBench). |
 | 67 | 5 | `static void check(String label, boolean ok)` |  |
 | 73 | 6 | `static void cent(String label, double actual, double expected)` |  |
 | 80 | 6 | `static void bit(String label, double actual, double expected)` |  |
@@ -90,7 +90,7 @@
 | 90 | 32 | `public static void main(String[] args)` |  |
 | 123 | 9 | `static void section(String n, Work<Void> work)` |  |
 
-### the fixtures: a town and its window, a page opened on a short order (lines 133-296)
+### the fixtures: a town and its window, a page opened on a short order (lines 133-301)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -98,7 +98,7 @@
 | 137 | 1 | `GapFundingCheck.Books books()` _(in FundingPageCheck.Win)_ |  |
 | 140 | 4 | `static Win open(String label) throws Exception` |  |
 | 146 | 4 | `static long built(Game g, BuildingsTemplate t)` | Finished and building, of this building: what a placed order adds to. |
-| 152 | 42 | **type** `abstract static class Page` | One funding page, as the harness meets it: how a press opens it, what its screen computes, and what the model says of the same order. |
+| 152 | 45 | **type** `abstract static class Page` | One funding page, as the harness meets it: how a press opens it, what its screen computes, and what the model says of the same order. |
 | 159 | 7 | `Page(Win w, String name, String screen)` _(in FundingPageCheck.Page)_ |  |
 | 168 | 1 | `abstract void opens() throws Exception` _(in FundingPageCheck.Page)_ | A new press on the order: the page opens, the order is not placed. |
 | 170 | 1 | `abstract List<FundingBench.Card> cards() throws Exception` _(in FundingPageCheck.Page)_ | The paper cards the screen computes now, the bond's first. |
@@ -112,93 +112,95 @@
 | 186 | 1 | `abstract long total()` _(in FundingPageCheck.Page)_ | How much was asked. |
 | 188 | 1 | `abstract DebtQuote old(Way way) throws Exception` _(in FundingPageCheck.Page)_ | The old page's quote for this paper, at today's term. |
 | 190 | 1 | `abstract boolean refusesAnother() throws Exception` _(in FundingPageCheck.Page)_ | Whether another short order is refused, nothing booked. |
-| 192 | 1 | `void close() throws Exception` _(in FundingPageCheck.Page)_ |  |
-| 196 | 34 | **type** `static final class BuildPage extends Page` | Build's page: a run of ORDER houses placed as the card's Build places it. |
-| 201 | 5 | `BuildPage(Win w, BuildingsTemplate house, LinkedHashMap<BuildingsTemplate, Long> run)` _(in FundingPageCheck.BuildPage)_ |  |
-| 207 | 3 | `void opens() throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
-| 210 | 1 | `List<FundingBench.Card> cards() throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
-| 211 | 1 | `double gap()` _(in FundingPageCheck.BuildPage)_ |  |
-| 212 | 1 | `double invoice()` _(in FundingPageCheck.BuildPage)_ |  |
-| 213 | 1 | `Auction.Cap cap() throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
-| 214 | 1 | `int[] terms() throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
-| 215 | 1 | `Way unfolded() throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
-| 216 | 1 | `GapFunding.Quote overdraft() throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
-| 217 | 1 | `long placed()` _(in FundingPageCheck.BuildPage)_ |  |
-| 218 | 1 | `long total()` _(in FundingPageCheck.BuildPage)_ |  |
-| 219 | 5 | `DebtQuote old(Way way) throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
-| 224 | 5 | `boolean refusesAnother() throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
-| 232 | 29 | **type** `static final class LandPage extends Page` | The land office's page: five plots bought as the map's card's Buy buys them. |
-| 235 | 4 | `LandPage(Win w, List<Integer> ids)` _(in FundingPageCheck.LandPage)_ |  |
-| 240 | 1 | `void opens() throws Exception` _(in FundingPageCheck.LandPage)_ |  |
-| 241 | 1 | `List<FundingBench.Card> cards() throws Exception` _(in FundingPageCheck.LandPage)_ |  |
-| 242 | 1 | `double gap()` _(in FundingPageCheck.LandPage)_ |  |
-| 243 | 1 | `double invoice()` _(in FundingPageCheck.LandPage)_ |  |
-| 244 | 1 | `Auction.Cap cap()` _(in FundingPageCheck.LandPage)_ |  |
-| 245 | 1 | `int[] terms() throws Exception` _(in FundingPageCheck.LandPage)_ |  |
-| 246 | 1 | `Way unfolded() throws Exception` _(in FundingPageCheck.LandPage)_ |  |
-| 247 | 1 | `GapFunding.Quote overdraft() throws Exception` _(in FundingPageCheck.LandPage)_ |  |
-| 248 | 1 | `long placed()` _(in FundingPageCheck.LandPage)_ |  |
-| 249 | 1 | `long total()` _(in FundingPageCheck.LandPage)_ |  |
-| 250 | 5 | `DebtQuote old(Way way)` _(in FundingPageCheck.LandPage)_ |  |
-| 255 | 5 | `boolean refusesAnother() throws Exception` _(in FundingPageCheck.LandPage)_ |  |
-| 263 | 3 | `static boolean bought(Game g, int id)` | True when this plot is no longer on the shelf: it was bought. |
-| 268 | 13 | `static Page page(boolean land, String label, double share) throws Exception` | A page on a short order, its window open: the cash covers this share of the order's invoice. |
-| 283 | 1 | **type** `interface PageWork` | The work taking a page, and handing nothing back. |
-| 283 | 1 | `void run(Page p) throws Exception` _(in FundingPageCheck.PageWork)_ |  |
-| 286 | 10 | `static void bothPages(String label, double share, PageWork work) throws Exception` | Both pages, one after the other, each closed when its work is done. |
+| 193 | 1 | `boolean onPage() throws Exception` _(in FundingPageCheck.Page)_ | Whether the page's funding is on show: Build's page is a screen of its own. |
+| 195 | 1 | `void close() throws Exception` _(in FundingPageCheck.Page)_ |  |
+| 199 | 34 | **type** `static final class BuildPage extends Page` | Build's page: a run of ORDER houses placed as the card's Build places it. |
+| 204 | 5 | `BuildPage(Win w, BuildingsTemplate house, LinkedHashMap<BuildingsTemplate, Long> run)` _(in FundingPageCheck.BuildPage)_ |  |
+| 210 | 3 | `void opens() throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
+| 213 | 1 | `List<FundingBench.Card> cards() throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
+| 214 | 1 | `double gap()` _(in FundingPageCheck.BuildPage)_ |  |
+| 215 | 1 | `double invoice()` _(in FundingPageCheck.BuildPage)_ |  |
+| 216 | 1 | `Auction.Cap cap() throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
+| 217 | 1 | `int[] terms() throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
+| 218 | 1 | `Way unfolded() throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
+| 219 | 1 | `GapFunding.Quote overdraft() throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
+| 220 | 1 | `long placed()` _(in FundingPageCheck.BuildPage)_ |  |
+| 221 | 1 | `long total()` _(in FundingPageCheck.BuildPage)_ |  |
+| 222 | 5 | `DebtQuote old(Way way) throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
+| 227 | 5 | `boolean refusesAnother() throws Exception` _(in FundingPageCheck.BuildPage)_ |  |
+| 235 | 31 | **type** `static final class LandPage extends Page` | The land office's page: five plots bought as the map's card's Buy buys them. |
+| 238 | 4 | `LandPage(Win w, List<Integer> ids)` _(in FundingPageCheck.LandPage)_ |  |
+| 244 | 1 | `boolean onPage() throws Exception` _(in FundingPageCheck.LandPage)_ | The funding unfolds in the land office (UX21 S7b: it was a screen of its own): the office on show with these plots' funding open on it. |
+| 245 | 1 | `void opens() throws Exception` _(in FundingPageCheck.LandPage)_ |  |
+| 246 | 1 | `List<FundingBench.Card> cards() throws Exception` _(in FundingPageCheck.LandPage)_ |  |
+| 247 | 1 | `double gap()` _(in FundingPageCheck.LandPage)_ |  |
+| 248 | 1 | `double invoice()` _(in FundingPageCheck.LandPage)_ |  |
+| 249 | 1 | `Auction.Cap cap()` _(in FundingPageCheck.LandPage)_ |  |
+| 250 | 1 | `int[] terms() throws Exception` _(in FundingPageCheck.LandPage)_ |  |
+| 251 | 1 | `Way unfolded() throws Exception` _(in FundingPageCheck.LandPage)_ |  |
+| 252 | 1 | `GapFunding.Quote overdraft() throws Exception` _(in FundingPageCheck.LandPage)_ |  |
+| 253 | 1 | `long placed()` _(in FundingPageCheck.LandPage)_ |  |
+| 254 | 1 | `long total()` _(in FundingPageCheck.LandPage)_ |  |
+| 255 | 5 | `DebtQuote old(Way way)` _(in FundingPageCheck.LandPage)_ |  |
+| 260 | 5 | `boolean refusesAnother() throws Exception` _(in FundingPageCheck.LandPage)_ |  |
+| 268 | 3 | `static boolean bought(Game g, int id)` | True when this plot is no longer on the shelf: it was bought. |
+| 273 | 13 | `static Page page(boolean land, String label, double share) throws Exception` | A page on a short order, its window open: the cash covers this share of the order's invoice. |
+| 288 | 1 | **type** `interface PageWork` | The work taking a page, and handing nothing back. |
+| 288 | 1 | `void run(Page p) throws Exception` _(in FundingPageCheck.PageWork)_ |  |
+| 291 | 10 | `static void bothPages(String label, double share, PageWork work) throws Exception` | Both pages, one after the other, each closed when its work is done. |
 
-### what the harness reads of a card (lines 297-332)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 299 | 4 | `static FundingBench.Card cardOf(List<FundingBench.Card> cards, Way way)` |  |
-| 304 | 3 | `static Press pressOf(Way way)` |  |
-| 309 | 3 | `static String chip(Way way, int term)` | What a card's dropdown chip says: the term picked and a folded arrow. |
-| 314 | 4 | `static boolean shows(List<String> says, FundingBench.Card c)` | The card as the page draws it: its name, rate line, ending, and the face and the cash it brings, each on the sheet. |
-| 320 | 8 | `static boolean line(List<String> says, String...parts)` | Whether one line on the sheet carries every one of these figures. |
-| 329 | 3 | `static int slot(Way way)` |  |
-
-### 1. the press opens today's page (lines 333-366)
+### what the harness reads of a card (lines 302-337)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 335 | 31 | `static Void today() throws Exception` |  |
+| 304 | 4 | `static FundingBench.Card cardOf(List<FundingBench.Card> cards, Way way)` |  |
+| 309 | 3 | `static Press pressOf(Way way)` |  |
+| 314 | 3 | `static String chip(Way way, int term)` | What a card's dropdown chip says: the term picked and a folded arrow. |
+| 319 | 4 | `static boolean shows(List<String> says, FundingBench.Card c)` | The card as the page draws it: its name, rate line, ending, and the face and the cash it brings, each on the sheet. |
+| 325 | 8 | `static boolean line(List<String> says, String...parts)` | Whether one line on the sheet carries every one of these figures. |
+| 334 | 3 | `static int slot(Way way)` |  |
 
-### 2. the dropdown (lines 367-454)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 369 | 85 | `static Void dropdown() throws Exception` |  |
-
-### 3. each card's button books what its card shows (lines 455-491)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 457 | 34 | `static Void eachBooks() throws Exception` |  |
-
-### 4. the overdraft (lines 492-566)
+### 1. the press opens today's page (lines 338-371)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 495 | 5 | `static void roomFor(Page p, double adds) throws Exception` | The central bank's ceiling set so that its room holds the order twice over: months of the trailing revenue, as GapFundingCheck sets it. |
-| 501 | 65 | `static Void overdraft() throws Exception` |  |
+| 340 | 31 | `static Void today() throws Exception` |  |
 
-### 5. only what the cash covers (lines 567-682)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 569 | 113 | `static Void cashCovers() throws Exception` |  |
-
-### 6. more ways to borrow (lines 683-711)
+### 2. the dropdown (lines 372-459)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 685 | 26 | `static Void more() throws Exception` |  |
+| 374 | 85 | `static Void dropdown() throws Exception` |  |
 
-### 7. the months after close in the money audit (lines 712-744)
+### 3. each card's button books what its card shows (lines 460-496)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 721 | 6 | `static void played(Page p, String kind) throws Exception` | Months played on the town after a press of this kind, each audited, filed for section 7. |
-| 728 | 16 | `static Void audit()` |  |
+| 462 | 34 | `static Void eachBooks() throws Exception` |  |
+
+### 4. the overdraft (lines 497-571)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 500 | 5 | `static void roomFor(Page p, double adds) throws Exception` | The central bank's ceiling set so that its room holds the order twice over: months of the trailing revenue, as GapFundingCheck sets it. |
+| 506 | 65 | `static Void overdraft() throws Exception` |  |
+
+### 5. only what the cash covers (lines 572-687)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 574 | 113 | `static Void cashCovers() throws Exception` |  |
+
+### 6. more ways to borrow (lines 688-716)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 690 | 26 | `static Void more() throws Exception` |  |
+
+### 7. the months after close in the money audit (lines 717-749)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 726 | 6 | `static void played(Page p, String kind) throws Exception` | Months played on the town after a press of this kind, each audited, filed for section 7. |
+| 733 | 16 | `static Void audit()` |  |
 

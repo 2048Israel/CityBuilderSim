@@ -204,6 +204,10 @@ public class MoneyWordsCheck {
         for (String key : keys) {
             for (String p : KeptBench.sectorPages()) {
                 out.add(page(bench, "Sectors, " + key + ", " + p, bench.sectors("Sectors, " + key + ", " + p, key, p, false), null));
+                // UX21: the old Income, Balance sheet and Cash & debt tables are The books' Statement now, behind its switch, as the Bank's are.
+                if (p.equals("The books")) {
+                    out.add(page(bench, "Sectors, " + key + ", " + p + " as a statement", bench.sectors("Sectors, " + key + ", " + p + " as a statement", key, p, true), null));
+                }
             }
         }
         for (String p : KeptBench.tradePages()) out.add(page(bench, "Trade, " + p, bench.trade("Trade, " + p, p), null));

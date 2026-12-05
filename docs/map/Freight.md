@@ -1,4 +1,4 @@
-# Freight.java - 2,266 lines · 116 methods · 13 constants · sectors
+# Freight.java - 2,294 lines · 118 methods · 13 constants · sectors
 
 `ham/citybuildersim/sectors/Freight.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > =======================================================================
 > ... (58 more lines in the source)
 
-**Uses:** [Good](Good.md) (37), [Traffic](Traffic.md) (35), [Ports](Ports.md) (31), [BuildingsTemplate](BuildingsTemplate.md) (29), [BusinessInvestment](BusinessInvestment.md) (15), [JobType](JobType.md) (12), [Formats](Formats.md) (8), [Haulage](Haulage.md) (7), [Shipper](Shipper.md) (7), [PortDivision](PortDivision.md) (6), [Markets](Markets.md) (6), [Sector](Sector.md) (5), [Sectors](Sectors.md) (5), [RecipeChanges](RecipeChanges.md) (5), [Game](Game.md) (5), [InfrastructureManager](InfrastructureManager.md) (4), [BuildingManager](BuildingManager.md) (3), [UtilitiesHandler](UtilitiesHandler.md) (3), [LicenceFees](LicenceFees.md) (2), [GoodsMarket](GoodsMarket.md) (2), [SectorStatements](SectorStatements.md) (2), [PriceLevel](PriceLevel.md) (1), [BuildingType](BuildingType.md) (1), [ServicesManager](ServicesManager.md) (1), [NewUnit](NewUnit.md) (1)
+**Uses:** [Good](Good.md) (37), [Traffic](Traffic.md) (35), [Ports](Ports.md) (31), [BuildingsTemplate](BuildingsTemplate.md) (31), [BusinessInvestment](BusinessInvestment.md) (15), [JobType](JobType.md) (12), [Formats](Formats.md) (8), [Haulage](Haulage.md) (7), [Shipper](Shipper.md) (7), [PortDivision](PortDivision.md) (6), [Markets](Markets.md) (6), [Sector](Sector.md) (5), [Sectors](Sectors.md) (5), [RecipeChanges](RecipeChanges.md) (5), [Game](Game.md) (5), [InfrastructureManager](InfrastructureManager.md) (4), [BuildingManager](BuildingManager.md) (3), [UtilitiesHandler](UtilitiesHandler.md) (3), [LicenceFees](LicenceFees.md) (2), [GoodsMarket](GoodsMarket.md) (2), [SectorStatements](SectorStatements.md) (2), [PriceLevel](PriceLevel.md) (1), [BuildingType](BuildingType.md) (1), [ServicesManager](ServicesManager.md) (1), [NewUnit](NewUnit.md) (1)
 
 **Used by (49):** [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BuildingVisual](BuildingVisual.md), [DriverlessTruckCheck](DriverlessTruckCheck.md), [EconomyManager](EconomyManager.md), [EquipmentCheck](EquipmentCheck.md), [FittingCheck](FittingCheck.md), [Forms1900Check](Forms1900Check.md), [FreightView](FreightView.md), [FreightViewCheck](FreightViewCheck.md), [FuelSplit](FuelSplit.md), [Game](Game.md), [GdpCheck](GdpCheck.md), [Haulage](Haulage.md), [HaulageCheck](HaulageCheck.md), [HealthCheck](HealthCheck.md), [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HomeRailCheck](HomeRailCheck.md), [InfrastructureScreen](InfrastructureScreen.md), [LandlordPortCheck](LandlordPortCheck.md), [LongPlaytest](LongPlaytest.md), [MapCheck](MapCheck.md), [OilCheck](OilCheck.md), [PanelPagesCheck](PanelPagesCheck.md), [PlantFreightCheck](PlantFreightCheck.md), [PolicyPreview](PolicyPreview.md), [PortCheck](PortCheck.md), [PortDivision](PortDivision.md), [Ports](Ports.md), [RailCheck](RailCheck.md), [RailDepotCheck](RailDepotCheck.md), [RecipeChanges](RecipeChanges.md), [RefineryCheck](RefineryCheck.md), [RefineryView](RefineryView.md), [RefineryViewCheck](RefineryViewCheck.md), [SaveFileCheck](SaveFileCheck.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [Sectors](Sectors.md), [SpreadPlanner](SpreadPlanner.md), [TradeBand](TradeBand.md), [TradeBandCheck](TradeBandCheck.md), [TrainSchedule](TrainSchedule.md), [TruckRouteCheck](TruckRouteCheck.md), [TruckSchedule](TruckSchedule.md), [WorldData](WorldData.md), [WorldDataCheck](WorldDataCheck.md), [WorldMarket](WorldMarket.md)
 
@@ -79,9 +79,9 @@
 | 1363 | · the Ports division's seam (FR3) |
 | 1471 | · what it is doing, for everyone else |
 | 1627 | PLANNING - the freight nobody is carrying |
-| 1975 | · the books |
-| 2010 | · the screen |
-| 2106 | · save/load |
+| 2003 | · the books |
+| 2038 | · the screen |
+| 2134 | · save/load |
 
 ## Constants
 
@@ -136,7 +136,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 146 | 2121 | **type** `public final class Freight extends Sector` | The Freight sector: the city's carrier, in the railway's slot (FR2, 2026-10-18; docs/studies/spec-freight-and-infrastructure.md 3.1, D1). |
+| 146 | 2149 | **type** `public final class Freight extends Sector` | The Freight sector: the city's carrier, in the railway's slot (FR2, 2026-10-18; docs/studies/spec-freight-and-infrastructure.md 3.1, D1). |
 | 461 | 20 | `public Freight()` |  |
 
 ### THE MONTH (lines 482-929)
@@ -267,7 +267,7 @@
 | 1610 | 13 | `public void reapplyBand(ham.citybuildersim.Ports ports)` | ...with the city's ports' shares in force (0.7.86): step 5's lines, as haul() leaves them. |
 | 1625 | 1 | `public double lorryRatePerTonne()` | What a tonne of the city's own freight costs by lorry, this month - of the freight the railway was offered, the berths that go before it having taken theirs (0.7.86). |
 
-### PLANNING - the freight nobody is carrying (lines 1627-1974)
+### PLANNING - the freight nobody is carrying (lines 1627-2002)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -278,30 +278,33 @@
 | 1894 | 16 | `public long limitSpareRetirement(BuildingsTemplate t, long quantity, double keepAtLeast)` | A track sale must leave the operating minimum above the planner's headroom too (RT2). |
 | 1934 | 10 | `public boolean mayRetire(BuildingsTemplate t)` | A Truck Depot is never retired by the railway's measure (FR2): the retirement rule weighs track against the tonnes offered it, and a depot has no track to weigh. |
 | 1950 | 8 | `public BuildingsTemplate firstStation()` | The smallest station of this sector's catalogue by the tonnes it sorts: the one plan() orders first, before any track; null with no catalogue or no station in it. |
-| 1968 | 6 | `public boolean wouldOrderAgain(BuildingsTemplate station)` | Whether selling this station would leave the stations short by the first station's rung (FD1): the shortfall the stations leave, with this one's tonnes added back, is at least the tonnes plan() orders a first station ... |
+| 1960 | 4 | `private double stationsInPlay()` | The stations the railway has, standing or on site: what plan() asks whether it has a station by. |
+| 1973 | 1 | **type** `public record FirstStation(BuildingsTemplate station, double carry, double wants)` | The railway's first station, as the decision names it while it has none (UX21; FR7): the station it would order first, the tonnes a month of freight the stations leave short, and the tonnes it wants for that first one... |
+| 1980 | 6 | `public FirstStation firstStationGap()` | The first station's figures, from the state the month leaves standing (shortfalls(), the stations on the ground and on site, the catalogue); null when a station stands or is on site, or when the catalogue has none to ... |
+| 1996 | 6 | `public boolean wouldOrderAgain(BuildingsTemplate station)` | Whether selling this station would leave the stations short by the first station's rung (FD1): the shortfall the stations leave, with this one's tonnes added back, is at least the tonnes plan() orders a first station ... |
 
-### the books (lines 1975-2009)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1983 | 19 | `protected Map<String, Double> nameOtherRevenue()` | ITS WHOLE REVENUE HAS A NAME, because none of it is the sale of a good. |
-| 2005 | 1 | `public ham.citybuildersim.SectorStatements.Format statementFormat()` | Its formal statements' format (0.7.74, spec-sector-statements 4.6): a carrier, read by its revenue a worker. |
-| 2008 | 1 | `public String inputLabel()` |  |
-
-### the screen (lines 2010-2105)
+### the books (lines 2003-2037)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2013 | 1 | `public boolean hasPlantBlock()` |  |
-| 2016 | 89 | `public List<Sector.Line> ownLines(Game game)` |  |
+| 2011 | 19 | `protected Map<String, Double> nameOtherRevenue()` | ITS WHOLE REVENUE HAS A NAME, because none of it is the sale of a good. |
+| 2033 | 1 | `public ham.citybuildersim.SectorStatements.Format statementFormat()` | Its formal statements' format (0.7.74, spec-sector-statements 4.6): a carrier, read by its revenue a worker. |
+| 2036 | 1 | `public String inputLabel()` |  |
 
-### save/load (lines 2106-2266)
+### the screen (lines 2038-2133)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2109 | 47 | `protected void saveExtras(Map<String, Double> extras)` |  |
-| 2158 | 49 | `protected void restoreExtras(Map<String, Double> extras)` |  |
-| 2209 | 4 | `public void forgetRailService()` | No month has been hauled: no fleet frozen for an invoice (a founding's, HBS1). |
-| 2215 | 24 | `protected void resetExtras()` |  |
-| 2249 | 17 | `protected void redenominateExtras(double scale)` | THE QUOTE IS NOT MONEY AND DOES NOT MOVE, which is the whole reason it was written as a share of the lorry rate. |
+| 2041 | 1 | `public boolean hasPlantBlock()` |  |
+| 2044 | 89 | `public List<Sector.Line> ownLines(Game game)` |  |
+
+### save/load (lines 2134-2294)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2137 | 47 | `protected void saveExtras(Map<String, Double> extras)` |  |
+| 2186 | 49 | `protected void restoreExtras(Map<String, Double> extras)` |  |
+| 2237 | 4 | `public void forgetRailService()` | No month has been hauled: no fleet frozen for an invoice (a founding's, HBS1). |
+| 2243 | 24 | `protected void resetExtras()` |  |
+| 2277 | 17 | `protected void redenominateExtras(double scale)` | THE QUOTE IS NOT MONEY AND DOES NOT MOVE, which is the whole reason it was written as a share of the lorry rate. |
 
