@@ -355,7 +355,13 @@ for the people run the other way, 0.68 to 0.93 of the base's ("What it read", ab
     0.01033 by the close. A clearing price over the floor is demand past what the shops hold at it, a shortage at any
     mark-up. `shortOfGroceries` now counts a month whose target stands more than SHELF_SETTLING over the floor ((d)'s
     own margin), the line it replaces beside it. Town 21 names months 82 to 84 and is positive at the floor (+0.1165
-    points); (d) reads none unshort. Only (c) and (d) read the measure, and it only adds months, so no other line moves.
+    points); (d) reads none unshort. The measure only adds months. Three lines read it: (c), (d), and the original
+    town's `carried` (the line "the original smaller headline response is carried by measured physical shortages"),
+    which asks that every short month at 40% be a month of physical shortage. That one could fail on a wider measure,
+    but it does not: the original town's physical months are 72 to 84, and the line is green on the laptop's whole run.
+    Because one short month at a bar of 2% could stand for any closing mark-up, (d) has a second line (REV-HF1 P3): a
+    shelf may close over its floor by at most its window's highest target plus SHELF_SETTLING. Town 21's 1.109 stands
+    against 1.42.
 
 ## Reality
 - Statistics Canada, 2021 Census, The Daily 2022-07-13: 26,675 foster children aged 0 to 14 (of nearly 6 million,
@@ -491,6 +497,7 @@ for the people run the other way, 0.68 to 0.93 of the base's ("What it read", ab
     the laptop's whole run reads the same town, -3.0935 points).
   - m17, the shelf drifting 1% a month over its target when nothing is short (`Retail.repriceShelf`): MonetaryCheck
     (d) red, 63 of 64 town-rates closing over their floor and 45 of them with nothing short.
+- m18, the shelf overshooting 3% a month while its target stands over its floor (`Retail.repriceShelf`): MonetaryCheck    (d)'s second line red (REV-HF1 P3), 15 town-rates closing at 1.64 to 1.68 of their floor against a highest    target of 1.5, while the first line, a short month in each, reads none unshort.
   - Not shown by mutation: KeptCheck's two premises and FrameCheck's FOOT_GROW_PX. Their cities run on the box to
     months the laptop's do not reach (KeptCheck 1740 against 1729), so dry run 3 reads them first.
 

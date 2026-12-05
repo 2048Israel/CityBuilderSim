@@ -199,12 +199,13 @@ public class MonetaryCheck {
     /**
      * One run's window: its two baskets, its mean spending plan, the window's mean expected inflation (Expectations.getExpectedInflation(),
      * what the shelf's floor and the fees are struck at), the shelf's floor at either end (Retail.getFloorPrice()), and the months the
-     * groceries ran short (shortOfGroceries()) in the held months before the window and in the window itself.
+     * groceries ran short (shortOfGroceries()) in the held months before the window and in the window itself, and the highest the shelf's
+     * target stood over its floor in the window (Retail.getScarcityMultiple(), 1 with nothing short).
      */
     private record PriceWindow(BasketPrices from, BasketPrices to, double spendFactor, double expectedInflation,
                                double floorFrom, double floorTo, java.util.List<Integer> shortBefore, java.util.List<Integer> shortWithin,
                                java.util.List<GrocerySale> sales, ShelfBasket shelfFrom, ShelfBasket shelfTo,
-                               java.util.List<AnnualTiming> annual) {
+                               java.util.List<AnnualTiming> annual, double highestTarget) {
         PriceWindow { annual = java.util.List.copyOf(annual); }
         double nonShelterInflation(double[] quantities) {
             return Math.pow(to.cost(quantities, true) / from.cost(quantities, true), 12.0 / windowMonths()) - 1;
@@ -247,7 +248,7 @@ public class MonetaryCheck {
                                     java.util.List<Integer> lowShortBefore, java.util.List<Integer> highShortWithin,
                                     double[] shelfOverFloor, java.util.List<java.util.List<Integer>> shortByRate,
                                     java.util.List<java.util.List<AnnualTiming>> annualObservations,
-                                    java.util.List<java.util.List<AnnualTiming>> lateObservations) { }
+                                    java.util.List<java.util.List<AnnualTiming>> lateObservations, double[] highestTarget) { }
 
     /**
      * A grocery shortage this month: the sale clearing over the shelf's floor, so that its target stands more than SHELF_SETTLING
@@ -1216,6 +1217,7 @@ public class MonetaryCheck {
             WorldMarket market = g.getWorldMarket();
             var shops = g.getSectors().retail();
             java.util.List<Integer> shortBefore = new java.util.ArrayList<>(), shortWithin = new java.util.ArrayList<>();
+            double highestTarget = 1;
             java.util.List<GrocerySale> sales = new java.util.ArrayList<>();
             java.util.List<GrocerySale> annualSales = new java.util.ArrayList<>();
             annualSales.add(GrocerySale.read(g));
@@ -1263,6 +1265,7 @@ public class MonetaryCheck {
                 spendSamples++;
                 expected += g.getExpectations().getExpectedInflation();
                 if (shortOfGroceries(shops)) shortWithin.add(g.getMonth());
+                highestTarget = Math.max(highestTarget, shops.getScarcityMultiple());
                 GrocerySale sale = GrocerySale.read(g);
                 sales.add(sale);
                 annualSales.add(sale);
@@ -1293,7 +1296,7 @@ public class MonetaryCheck {
             shelfRestruck &= shelfTo.floorOn(shelfTo.kg()) == shops.getFloorPrice();
             if (observation != null) observation[0] = new PriceWindow(basketFrom, basketTo, spendFactor / spendSamples,
                     expected / windowMonths(), floorFrom, shops.getFloorPrice(), java.util.List.copyOf(shortBefore), java.util.List.copyOf(shortWithin),
-                    java.util.List.copyOf(sales), shelfFrom, shelfTo, annual);
+                    java.util.List.copyOf(sales), shelfFrom, shelfTo, annual, highestTarget);
             out.printf("   held-rate rent trace %s: dial %.0f%% from m%d, family rent per capacity %.12g -> %.12g, CPI %.12g -> %.12g%n",
                     label, rate * 100, heldFrom, rentFrom, g.getSectors().realEstate().getRentPrice(), indexFrom, g.getPriceIndex().getIndex());
             out.printf("   held-rate components %s: annual growth %s, closing weights %s (groceries, rent, meals, luxury, services)%n",
@@ -1464,17 +1467,30 @@ public class MonetaryCheck {
         }
         if (agreeing == comparisons.size()) out.println("   (c) no contrary town: every declared town's non-shelter effect is positive");
         // (d) The floor leaves out of the curve a mark-up a shortage made, and every rate's run's: a shelf closing over its floor with none to show for it is not one the floor may take out (REV-EDU2).
-        java.util.List<String> unshort = new java.util.ArrayList<>();
+        java.util.List<String> unshort = new java.util.ArrayList<>(), overTarget = new java.util.ArrayList<>();
         int marked = 0;
         for (var c : comparisons)
             for (int r = 0; r < n; r++)
                 if (c.shelfOverFloor()[r] > SHELF_SETTLING) {
                     marked++;
                     if (c.shortByRate().get(r).isEmpty()) unshort.add(String.format("town %d at %.0f%% (%+.4f over its floor)", c.seed(), HELD_RATES[r] * 100, c.shelfOverFloor()[r]));
+                    if (1 + c.shelfOverFloor()[r] > c.highestTarget()[r] + SHELF_SETTLING)
+                        overTarget.add(String.format("town %d at %.0f%% (%.4f of its floor, its highest target %.4f)", c.seed(), HELD_RATES[r] * 100,
+                                1 + c.shelfOverFloor()[r], c.highestTarget()[r]));
                 }
         out.printf("   %d of %d towns' rates close with the shelf over its floor by more than %.0f%%, with no shortage in the window: %s%n",
                 marked, comparisons.size() * n, SHELF_SETTLING * 100, unshort.isEmpty() ? "none" : String.join(", ", unshort));
+        out.printf("   ...and over the window's highest target by more than %.0f%%: %s%n", SHELF_SETTLING * 100,
+                overTarget.isEmpty() ? "none" : String.join(", ", overTarget));
         assertTrue("(d) wherever a rate's shelf closes over its floor the groceries ran short in its window", marked > 0 && unshort.isEmpty());
+        /*
+         * (d)'s MARK-UP IS THE SHORTAGE'S (REV-HF1, 2026-12-05). Since HF1 a month is short below the cap, at a bar of
+         * SHELF_SETTLING, so one short month could stand for any closing mark-up. The shelf moves toward its target
+         * (Retail.repriceShelf()), so a shortage's mark-up is at most the highest the target stood in the window: a shelf
+         * closing over that, by more than a settling shelf's margin, is marked up by something other than its shortage.
+         */
+        assertTrue("(d) ...and no shelf closes over its floor by more than its window's highest target and SHELF_SETTLING",
+                marked > 0 && overTarget.isEmpty());
         /*
          * THE CURVE AT THE SHELF'S FLOOR (EDU2, 2026-12-01). Beside it, the line it replaces:
          *
@@ -1658,7 +1674,8 @@ public class MonetaryCheck {
                 atOwnFloor, headlineAtFloor, prices[0].shortBefore(), prices[n - 1].shortWithin(),
                 java.util.Arrays.stream(prices).mapToDouble(PriceWindow::shelfOverFloor).toArray(),
                 java.util.Arrays.stream(prices).map(PriceWindow::shortWithin).toList(),
-                java.util.Arrays.stream(prices).map(PriceWindow::annual).toList(), java.util.List.copyOf(lateObservations));
+                java.util.Arrays.stream(prices).map(PriceWindow::annual).toList(), java.util.List.copyOf(lateObservations),
+                java.util.Arrays.stream(prices).mapToDouble(PriceWindow::highestTarget).toArray());
     }
 
     /* ==================== ANNUAL TIMING: MEASURED SUPPLY AND PRICES (LQ2) ==================== */
