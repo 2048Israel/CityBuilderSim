@@ -5882,6 +5882,7 @@ public class UserInterface extends Application {
             case "sector":     sectorScreen.openSector  = null;
                                sectorScreen.sectorPage  = SectorScreen.SECTOR_HOME;
                                sectorScreen.topPage     = SectorScreen.TOP_PAGES[1];  // the rail lands on The list, the chain behind its tab (UX21)
+                               sectorScreen.economy     = false;                       // ...not on The economy (UX20's field: the tab lands on the list)
                                break;
             case "finances":   financesScreen.financeArea = null;
                                financesScreen.financePage = FinancesScreen.FINANCE_HOME;   break;
