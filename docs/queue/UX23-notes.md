@@ -6,6 +6,39 @@ of what a screen draws) and read-only getters; no save change.
 
 ## Where it stands (kept current; a resumed session reads this first)
 
+### Paused, 2026-12-05 13:50 (Claude's budget stop): where the next builder starts
+
+- Code: every slice of the brief is done (1 to 19; the list below). No slice is left and nothing is half-written:
+  the branch's tip compiles, `--fast` green, 0 firm Stale findings. Main 0.9.283 (UXM1) is merged (29cfad20c).
+- Checks on this tree, after the mends (90a1f6d91, its NewGameCheck commit, 85896373c): MapCheck and NewGameCheck
+  green on the merged tree. Green before the merge, on the mends' tree: MapHooksCheck (its one red, NewGameCheck's
+  list, mended after), OpeningPoliciesCheck, PanelPagesCheck, MoneyPagesCheck, PromisesFlowCheck, DrawnEdgeCheck.
+  Slice 19 ran KeptCheck 102's drag and all of 114 green in a driver, and ConstructionPageCheck green.
+- NOT YET RUN on the merged tree, and the next step: `./batch-check.sh KeptCheck MapHooksCheck ConstructionPageCheck
+  PrizeCheck UiSteadyCheck FrameCheck PolicyPagesCheck OpeningPoliciesCheck` (the run was stopped at KeptCheck's
+  section 49), then `--timing` (no budget raised). KeptCheck's expected laptop reds: 71's two paper fixtures and 83's
+  Household money pixels are main's (UXM1's and NRD1's control). Its 63 (the fund's rule fixture, new
+  [S:Agriculture]), 70 (Government Overview, SHADE_LEVELS) and three UX20 page lines (Government wide Revenue's
+  scroll 49.0 to 50.6 px; Services Health General care, one Row made new; Utilities Power's scroll 6.0 to 4.2 px)
+  are not judged: run main as the control (`--here KeptCheck` in a spare worktree at the same time) or on the box.
+  PrizeCheck must be green (NRD1 retired its known-reds row).
+- The trace: proved byte-identical on main 58fc408b7 against 43a88cebb (The trace, below). Re-proving on the merged
+  tree was under way and stopped: main 86e6984b5's trace files are in %TEMP%/ux23-trace/main2-*.csv (its run said
+  "All checks passed" and exited 1 on "FAIL industry stands farther out than the homes, months 2400-2400", which
+  is main's own); the branch's run (branch2) was stopped: rerun it and compare the eight files by md5. Not to be
+  trusted: %TEMP%/ux23-trace/branch2-* (cut short).
+- Pictures: none whole on the merged tree (main2-young was stopped at 2 pictures; main2-big, branch2-young and
+  branch2-big never began): take all four sets,
+  on main after the last merge (the before on the spare worktree cl-UX23-main, at 86e6984b5 and compiled) and on the
+  branch. Then the pairs into docs/queue/UX23/ and a Pictures section here. The older sets (main-*, branch-*, on
+  58fc408b7) predate UXM1's map: not for the record.
+- Then: the ship file's paragraph (docs/queue/UX23-ship.md, provisional; its ANC1 row stays), known-reds rows only for
+  reds traced to main with a queued fix id, the maps regenerated and committed, push, mail "UX23 mends at <commit>"
+  with the review line (money: ui/BankRulesPane.java; threading: ui/UserInterface.java) and the pick (ALL), then the
+  end sequence of the brief (the dry run asked for: the pick is ALL).
+- Decisions taken are under The calls; none is open with Jerus. The spare worktree cl-UX23-main is to be removed at
+  the end.
+
 - Slice 1 (d5ca3802e): PromisesFlow + PromisesFlowCheck (44 OK on five fixtures), SalesTaxLedger.totalRefunded /
   totalPaidIn, DecisionLog.latest(n), Icons.ofTax, research.json's E-fertiliser line without "Q11".
 - Slice 2 (83ccca95e): the hub (needs(), tiles(), the latest three decisions; HistoryScreen.openAtMonth), five areas, homeOf. Slice 3
@@ -57,8 +90,8 @@ of what a screen draws) and read-only getters; no save change.
   open The dials directly. Slice 16 (001ff576f): ratePage and reformPage gone with every member only they used; the
   harnesses restated to The dials (KeptCheck's dials through holdDialOn, KeptTimingCheck's Policy page the currency
   page under the same budget, PolicyPagesCheck's names landing at their rows). PolicyPagesCheck's four known reds were
-  Money > The policy rate's words over words: they went with the page. KeptCheck 102's drag on The dials was red from
-  a staged set Policy's bench page drops at its open (The dials share Policy's staged set): dropped before its draw.
+  Money > The policy rate's words over words: they went with the page. KeptCheck 102's drag on The dials: the staged set
+  dropped before its draw (The dials share Policy's), and slice 19 found the rest (below).
 - Merged main at 0.9.280 (UX21; d3931c34e). 6d5ed01f9: Zoning leaves Policy for the Land office: open(ZONING, page)
   opens ui.landScreen.openZoning(page) (the ground, the forest law on it, a zone's page), and so do the hub's zoning
   need (its words name the Land office) and MOVED_ZONING; Policy's draw has no Zoning branch; OLD_DOORS is Money's
@@ -69,8 +102,32 @@ of what a screen draws) and read-only getters; no save change.
   MapView: UXM1's), CHECK 3's row on Pull down; MapHooksCheck section 18, 22 since UXM1 merged (36 OK; 247 OK in all), ConstructionPageCheck
   156 OK, FrameCheck and NewGameCheck green. Its one red, MapHooksCheck 10, was slice 13's: AlertRow.compact unnamed
   in NewGameCheck.SHOWN (named now, with the window's fields set at each redraw).
-- Next: slice 18 (Who pays, a promise's page and Pull down docked by PageDock, target/ux23-slice18.md); then the
-  whole run (KeptCheck, UiSteadyCheck, the pick's), the trace, the pictures, the ship file.
+- Slice 18 (1c2ec548d): Who pays, a promise's page and Pull down dock beside the panel (PageDock); PolicyPagesCheck 9,
+  ConstructionPageCheck 8, KeptCheck 114. Merged main 0.9.280 with GCL1 (43a88cebb); the trace proved there (below).
+- The named run (laptop; the box gating UXM1): UiSteadyCheck, FrameCheck, ZoningViewCheck, MapCheck, RankingsCheck,
+  AlertsCheck, HistoryCheck, InboxCheck, ChartCheck, ReplayCheck, MoneyWordsCheck, StepsCheck, NeedsBarCheck,
+  PolicyPagesCheck, FinancesPanelCheck, PanelPagesCheck, MoneyPagesCheck, DrawnEdgeCheck, PromisesFlowCheck green.
+  Its reds of this batch, each mended (90a1f6d91, the NewGameCheck commit after it, 85896373c):
+  - KeptCheck 78, the zone's two dials on the Land office: the Page's home forgets the office, which leaves the Zoning
+    tab (LandScreen.forget), so the show drew Buy ground with no dial. KeptBench.landZoningHeld's home reopens the page.
+  - OpeningPoliciesCheck "no card WHAT WORKERS PAY IN": a promise's page docks beside the panel since slice 18 and
+    OpeningBench looked in the sheet alone; it looks in the dock too.
+  - NewGameCheck 19: PolicyScreen.docking and ConstructionScreen.docking, true only inside a dock card's draw, named
+    with the fields said and spent within one draw (first put in SHOWN, the map's list, which MapHooksCheck 10 refused).
+  - The lit card cut two words in the young town ("the rest of the map d…", "Constructi…"): its line wraps under the
+    title and the page's door keeps its width; MapHooksCheck 22 asserts every word on the three cards whole.
+  - Slice 19: KeptCheck 102's drag shows the Bank tab through its real show (a release redraws the screen registered
+    last, Build in the full run, so the next kept draw forgot the pool and the thumb read was the retired node's; a
+    player's release is on the Bank tab). KeptCheck 114: the young town has nothing of the city's own to pull down,
+    so the fixture stands ConstructionPageCheck's yards (a buy-out); and a real Kept fault, Pull down's find box
+    refilled the picker outside a draw (its heading and "none standing" lines made outside the pool, 8 of 32 new after
+    a month): the box's listener draws the page. The page under the staging card, 182 of 218 across the month, is
+    content: the month finished the depot's site row and began a Boutique's.
+  KeptCheck's other reds on the laptop: 71's two paper fixtures and 83's Household money pixels are main's on the
+  laptop (UXM1's and NRD1's control); 63's fund fixture, 70's Government Overview pixels and three UX20 pages'
+  scroll and node lines were judged on the rerun (The checks, below).
+- Merged main 0.9.283 (UXM1, with NRD1 and DK1; 29cfad20c): MapHooksCheck's two section 18s, UXM1's 18 to 21 kept and
+  this batch's renumbered 22; CLAUDE.md's interface 111 files.
 
 ## The calls (★ a design choice)
 
