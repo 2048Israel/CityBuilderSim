@@ -1677,7 +1677,20 @@ public class FamilyModel implements HouseholdBalance.Census {
             }
             if (worst <= 1e-9 * Math.max(1, total)) break;
         }
+        // ...and a cell the fit drove to nothing holds none (HF1, 2026-12-05): FIT_ZERO's residue, not a household.
+        for (FamilyStructure shape : shapes) {
+            double[] cells = households[shape.ordinal()];
+            for (int t = 0; t < tiers; t++) if (cells[t] > 0 && cells[t] < total * FIT_ZERO) cells[t] = 0;
+        }
     }
+
+    /**
+     * A cell fitTiers() leaves under this share of its stage's households holds none: where the jobs' mix and the shapes'
+     * totals cannot both be met with it, the fit's limit is zero, and 500 passes leave a residue that divides every
+     * per-household stock the cell carries into infinity (the city of millions on HF1's path, 2026-12-05: 33,517 couples
+     * with a teen at the skilled tier fitted to 5.9e-315, their savings and debt NaN, and the city's people NaN a month on).
+     */
+    static final double FIT_ZERO = 1e-200;
 
     /* =====================================================================
        WHEN THERE ARE NOT ENOUGH HOMES
