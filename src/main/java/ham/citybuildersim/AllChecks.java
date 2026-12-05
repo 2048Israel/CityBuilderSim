@@ -73,6 +73,9 @@ public class AllChecks {
     /** The heap a harness JVM starts with, its -Xms (SP1): the JVM's default is a 64th of the RAM, 508 MB committed at once whether used or not (measured 2026-10-27: BooksCheck 616 MB of commit by default, 167 MB with 64). */
     static final int HEAP_START_MB = 64;
 
+    /** How often a harness's allocation waits out other threads' JNI critical regions before G1 calls the heap full (GCL1): at JDK 21's 2 a probe under the suite's load gave up 24 times in three JVM-minutes, at 5 once, at 10 and past it never; a real leak still ends red. */
+    static final int GCLOCKER_RETRIES = 100;
+
     /** A harness gets four times KeptCheck's usual 435 seconds before its process tree is ended (GF1, CD9's hung FX thread). */
     static final int HARNESS_SECONDS = 4 * 435;
 
@@ -576,6 +579,8 @@ public class AllChecks {
     static List<String> command(String java, String classpath, String name, boolean logged) {
         // WHY (KTO1): KeptTimingCheck's FX thread outlived its OutOfMemoryError and held the gate box HARNESS_SECONDS a run.
         List<String> c = new ArrayList<>(List.of(java, "-Xmx" + HEAP_MB + "m", "-Xms" + HEAP_START_MB + "m", "-XX:+ExitOnOutOfMemoryError"));
+        // WHY (GCL1): JDK 21's G1 gave a display harness's 8 MB buffer up after three waits on the renderer's JNI critical regions, no leak: three lost dry runs. JDK 22's region pinning (JEP 423) ends the waits.
+        if (Runtime.version().feature() < 22) c.addAll(List.of("-XX:+UnlockDiagnosticVMOptions", "-XX:GCLockerRetryAllocationCount=" + GCLOCKER_RETRIES));
         // WHY (FS5): soft-only renderer images otherwise survive by heap headroom and wall time, including orphan locked pool entries.
         if (name.equals("KeptCheck")) c.add("-XX:SoftRefLRUPolicyMSPerMB=0");
         Observation.forwardTo(c);
