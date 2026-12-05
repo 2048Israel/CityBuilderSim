@@ -62,7 +62,7 @@ Also not built, and not in the brief: mockup 9's queue pips under the investors'
 - SectorsViewCheck all OK: section 8 holds the month cache, and section 9 (REV-UX21) holds it through a rezone and a buy
   within the month. ChainViewCheck all OK.
 - BooksPanelCheck: sections 1 and 5-7 rewritten; the old fit sections are now 9 and 10.
-- SankeyCheck: section 6, 113/0.
+- SankeyCheck: section 8 (6 until UX22 merged), 113/0.
 - PanelPagesCheck: sections 9, 10 and 13 rewritten. The moved doors are asserted at Books → Roads, Freight's row, and the
   land funding and short-buy doors.
 - ZoningViewCheck: section 11 new; words open the Land office.
@@ -242,9 +242,10 @@ Not this batch's to edit (the manual changes at a milestone or at Jerus's word);
   NewGameCheck.
   - Sectors' row is three tabs: The economy is UX20's `EconomyPage` behind its `economy` flag, and the list and the chain
     are UX21's, behind `topPage`.
-  - Every form draws one chip strip, UX20's `topStrip()` (the house's `Pieces.chipStrip`), widened to three. My
-    `topChips()` is gone. `openTop` takes the list and the chain. `topOpen()` names the tab on show, and BooksBench's
-    `sectorsTab` reads it.
+  - Every form draws one strip, UX20's `topStrip()`, widened to three. My `topChips()` is gone. `openTop` takes the
+    list and the chain. `topOpen()` names the tab on show, and BooksBench's `sectorsTab` reads it. 7e0b7cff1: its chips
+    are step chips, The economy's too. `Pieces.chipStrip`'s Buttons answer `onAction` alone, and `BooksBench.press()`
+    clicks through `onMouseClicked`: the first run had 13 reds in BooksPanelCheck, the chain's tab unpressable.
   - In the panel the tabs sit at the head, above the figures, as on The economy.
   - BooksPanelCheck section 1: The economy's tab opens its page, with the three tabs over it, and The list comes back. The
     header's item 4 is UX20's, and fit section 9 covers The economy.
@@ -253,3 +254,12 @@ Not this batch's to edit (the manual changes at a milestone or at Jerus's word);
   - NewGameCheck takes UX20's fields, less `sectorsExpanded`.
   - d2467f262: the Sectors rail lands on The list, even when The economy was left open (UX20's flag reset beside
     `topPage`).
+  - The rerun (--here, 7e0b7cff1): BooksPanelCheck, NewGameCheck, PanelPagesCheck and UiSteadyCheck all OK. KeptCheck
+    has 9 reds, none on a UX21 page. One is section 83, Household money (UX20's): kept against new, pixels differ at x
+    982-1023 at 2 of 3 months, the signature equal. Eight are fixtures from UX20's first dry-run mends: the panel's
+    longest Term and Linked sold at the entry, months 6058 and 6140. The laptop's city runs to other months than the box's.
+    The box decides it.
+- 3f8aac0cd merged main 0.9.279 (UX22). One conflict: SankeyCheck, where both added a section 6. UX22's bank sheet and
+  trade by partner keep 6 and 7, and the books' money is 8. The books' switch reads Picture | Statement
+  (`SectorScreen.viewFirst()`, UX22's `viewSwitch(PICTURE, ...)`). Investors keeps Summary | Statement, wide and in the
+  panel. BooksPanelCheck section 7 asserts both words in both views.
