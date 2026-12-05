@@ -1744,7 +1744,8 @@ public class NewGameCheck {
                 "UserInterface.lastFrame", "UserInterface.lastWheelNanos", "UserInterface.letGo", "UserInterface.pageScrollAt", "UserInterface.pressHeld",
                 "UserInterface.railJump", "UserInterface.rebuiltInPlace", "UserInterface.redrawPending", "UserInterface.settlingScroll", "UserInterface.speedWidth",
                 "UserInterface.tearingDown", "HistoryScreen.chartFull", "HistoryScreen.pageWidth", "PeopleScreen.booksHooked", "RankingsScreen.pageWidth");
-        windows("said and spent within one draw", "BankScreen.scrollTarget", "BuildScreen.barFills", "BuildScreen.landOn", "BuildScreen.orderMarket",
+        // UX23: whether a card of the page docked beside the panel is being drawn, true only inside that card's draw.
+        windows("said and spent within one draw", "BankScreen.scrollTarget", "BuildScreen.barFills", "BuildScreen.landOn", "BuildScreen.orderMarket", "ConstructionScreen.docking", "PolicyScreen.docking",
                 "GovernmentScreen.scrollTarget", "HistoryScreen.scrollTarget", "InfrastructureScreen.toTop", "ServicesScreen.atTop", "TradeScreen.scrollTarget");
         windows("the clock's pace, struck a frame at a time", "ClockPace.afterRedraw", "ClockPace.dropped", "ClockPace.redrawBegan", "ClockPace.redrawCost", "ClockPace.redrawGap",
                 "ClockPace.redrawing", "ClockPace.secondsPerMonth", "ClockPace.sinceRedraw");
@@ -1759,7 +1760,7 @@ public class NewGameCheck {
     static final Map<String, String> SHOWN = new LinkedHashMap<>();
     static void shown(String kind, String... names) { for (String n : names) SHOWN.put(n, kind); }
     static {
-        shown("the window itself, its layers and how it is laid, set at each place or redraw", "Frame.mode", "Frame.cinematic", "BorrowTicket.onMap", "BorrowTicket.over", "BorrowTicket.underToasts", "AlertRow.small", "AlertRow.compact", "PolicyScreen.docking", "ConstructionScreen.docking", "MapCards.left", "MapView.besideRight",
+        shown("the window itself, its layers and how it is laid, set at each place or redraw", "Frame.mode", "Frame.cinematic", "BorrowTicket.onMap", "BorrowTicket.over", "BorrowTicket.underToasts", "AlertRow.small", "AlertRow.compact", "MapCards.left", "MapView.besideRight",
                 "MapView.cinematic", "MapView.covered", "MapView.groundWatched", "MapView.landTools", "MapView.legendOut", "MapView.paddedStyle", "MapView.plainStyle", "MapView.running");
         shown("put back, to what the check sets it to", "MapView.bigOpen", "Near.have");
         shown("the pointer, the press and the keys held", "MapView.boxX", "MapView.boxY", "MapView.boxing", "MapView.camNanos", "MapView.hitTol", "MapView.hitX", "MapView.hitY",
