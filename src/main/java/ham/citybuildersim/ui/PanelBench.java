@@ -481,9 +481,6 @@ public final class PanelBench {
     /** The screen's own words: Infrastructure's books with nothing in them, a transit line with none standing, a net's label. */
     public static String roadsUpkeep() { return InfrastructureScreen.ROADS_UPKEEP; }
 
-    public static String linesRepairs() { return InfrastructureScreen.LINES_REPAIRS; }
-
-    public static String infraBooksNothing() { return InfrastructureScreen.BOOKS_NOTHING; }
     public static String noTransit() { return InfrastructureScreen.NO_TRANSIT; }
     public static String netLabel() { return InfrastructureScreen.NET_TO_THE_CITY; }
 
@@ -496,6 +493,12 @@ public final class PanelBench {
             });
             return style[0];
         });
+    }
+
+    /** Infrastructure opened by the screen's own door (open(page)) on a page by name, whatever the name (UX21: "Books" is no page now and lands on the first), and the page it shows. */
+    public String openInfrastructure(String page) throws Exception {
+        frame.act(() -> { frame.ui.frame.showGround(); frame.ui.pressRail("infrastructure"); frame.ui.infrastructureScreen.open(page); });
+        return frame.read(() -> frame.ui.infrastructureScreen.infraPage);
     }
 
     /** Infrastructure's Freight page opened on one of its divisions, as the strip's chip opens it (UX9). */
@@ -1274,6 +1277,11 @@ public final class PanelBench {
     /** Whether the Ore card has nothing to say (no ore, no oil owned): the panel gives it one line. */
     public boolean oreEmpty() throws Exception { return frame.read(() -> frame.ui.landScreen.oreEmpty()); }
 
+    /** The Land office's Zoning tab opened by the screen's own door (openZoning(page): null the ground, "zone:Agriculture" a zone's page), as the build screen's zoned line opens it. */
+    public void landZoning(String page) throws Exception {
+        frame.act(() -> frame.ui.landScreen.openZoning(page));
+    }
+
     /** The funding page for the best `n` opened (the office itself where the city can pay them); the plots' ids. */
     public List<Integer> funding(int n) throws Exception {
         List<Integer> ids = frame.read(() -> frame.ui.game.nextLandParcels(n));
@@ -1328,6 +1336,25 @@ public final class PanelBench {
 
     /** The words of the one pill when the money is short. */
     public static String fundIt() { return LandScreen.FUND_IT; }
+
+    /** A buy that fell short, said by the door the "Not bought" page had (UX21 S7b: it shows the office, with the red line, on the ground). */
+    public void landShort(String paper, int bought, int asked) throws Exception {
+        frame.act(() -> { frame.ui.frame.showGround(); frame.ui.landScreen.showFellShort(paper, bought, asked); });
+    }
+
+    /** What the office still says of a short buy, and whether it says a funding is unfolded: {a short buy, a funding}. */
+    public boolean[] landSays() throws Exception {
+        return frame.read(() -> new boolean[] { frame.ui.landScreen.fellShort != null, frame.ui.landScreen.fundingIds != null });
+    }
+
+    /** The office let go of the short buy and the funding it was saying (the next buy or the month's turn does it), and drawn again. */
+    public void landSettled() throws Exception {
+        frame.act(() -> {
+            frame.ui.landScreen.fellShort = null;
+            frame.ui.landScreen.fundingIds = null;
+            frame.ui.landScreen.showLandMenu();
+        });
+    }
 
     /**
      * A click on the free ground of an offer, on the map beside the panel (MapView.clickOnPlot()): of the plots in its box the first whose

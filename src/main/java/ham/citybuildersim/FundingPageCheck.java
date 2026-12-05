@@ -189,6 +189,9 @@ public final class FundingPageCheck {
         /** Whether another short order is refused, nothing booked. */
         abstract boolean refusesAnother() throws Exception;
 
+        /** Whether the page's funding is on show: Build's page is a screen of its own. */
+        boolean onPage() throws Exception { return b.screen().equals(screen); }
+
         void close() throws Exception { b.shut(); }
     }
 
@@ -233,10 +236,12 @@ public final class FundingPageCheck {
         final List<Integer> ids;
 
         LandPage(Win w, List<Integer> ids) {
-            super(w, "the land office's page", "showLandFunding");
+            super(w, "the land office's page", "showLandMenu");
             this.ids = ids;
         }
 
+        /** The funding unfolds in the land office (UX21 S7b: it was a screen of its own): the office on show with these plots' funding open on it. */
+        @Override boolean onPage() throws Exception { return b.screen().equals(screen) && ids.equals(b.landFunding()); }
         @Override void opens() throws Exception { b.openLand(ids); }
         @Override List<FundingBench.Card> cards() throws Exception { return b.landCards(ids); }
         @Override double gap() { return g.landCashGap(ids); }
@@ -340,7 +345,7 @@ public final class FundingPageCheck {
             long was = p.placed();
             p.opens();
             check(on + "fixture: the order is short of the cash, by a gap the model sums", p.gap() > 0 && p.g.getCash() < p.invoice());
-            check(on + "the press opens the funding page, and places nothing", p.b.screen().equals(p.screen) && p.placed() == was);
+            check(on + "the press opens the funding page, and places nothing", p.onPage() && p.placed() == was);
             check(on + "...and books nothing: the cash, the paper, the coupon, the debt and the month are as they were", p.w.books().same(before));
             if (p instanceof BuildPage) {
                 check(on + "fixture: the cap is automatic building's, the page's own until its chips move it", p.cap().equals(p.g.getAutoBuilder().getCap()));
@@ -416,7 +421,7 @@ public final class FundingPageCheck {
             List<FundingBench.Card> again = p.cards();
             List<String> says = p.b.says();
             check(on + "drawn again, the page still holds the terms picked (" + bond + " years, " + bill + " months)", p.terms()[slot(Way.BOND)] == bond
-                    && p.terms()[slot(Way.BILL)] == bill && p.b.screen().equals(p.screen));
+                    && p.terms()[slot(Way.BILL)] == bill && p.onPage());
             check(on + "...its cards are at them, quoted as the model quotes them", cardOf(again, Way.BOND).term() == bond && cardOf(again, Way.BILL).term() == bill
                     && Borrowing.same(cardOf(again, Way.BOND).quote(), GapFunding.paper(p.g, Way.BOND, p.gap(), bond, p.cap()).paper())
                     && Borrowing.same(cardOf(again, Way.BILL).quote(), GapFunding.paper(p.g, Way.BILL, p.gap(), bill, p.cap()).paper()));
@@ -479,7 +484,7 @@ public final class FundingPageCheck {
                     cent(on + "the cash is up by the card's cash, less the order paid", after.cash() - before.cash(), q.cashReceived() - invoice);
                     cent(on + "the coupon a month is up by the card's monthly interest", after.coupon() - before.coupon(), q.monthlyInterest());
                     cent(on + "the city's debt is up by the card's face", after.debt() - before.debt(), q.faceValue());
-                    check(on + "the order is placed: all " + p.total() + ", and the funding page is left", p.placed() - was == p.total() && !p.b.screen().equals(p.screen));
+                    check(on + "the order is placed: all " + p.total() + ", and the funding page is left", p.placed() - was == p.total() && !p.onPage());
                     played(p, way == Way.BOND ? BOND : BILL);
                 } finally {
                     p.close();
@@ -528,7 +533,7 @@ public final class FundingPageCheck {
             cent(on + "the city's debt is up by that, to the cent", after.debt() - before.debt(), s.gap());
             check(on + "no paper was issued for it: the principal and the coupon are as they were",
                     Double.compare(after.principal(), before.principal()) == 0 && Double.compare(after.coupon(), before.coupon()) == 0);
-            check(on + "the order is placed: all " + p.total() + ", and the funding page is left", p.placed() - was == p.total() && !p.b.screen().equals(p.screen));
+            check(on + "the order is placed: all " + p.total() + ", and the funding page is left", p.placed() - was == p.total() && !p.onPage());
             check(on + "once placed, nothing else goes under: another short order is refused, nothing booked", p.refusesAnother());
             played(p, OVERDRAFT);
         });
@@ -550,7 +555,7 @@ public final class FundingPageCheck {
             GapFundingCheck.Books before = p.w.books();
             long was = p.placed();
             p.b.press(Press.OVERDRAFT);
-            check(on + "pressed, nothing is placed, nothing moves, and the funding page stays", p.placed() == was && p.w.books().same(before) && p.b.screen().equals(p.screen));
+            check(on + "pressed, nothing is placed, nothing moves, and the funding page stays", p.placed() == was && p.w.books().same(before) && p.onPage());
 
             p.b.change(() -> cb.setAdvancesCeilingMonths(0));
             GapFunding.Quote none = p.overdraft();
@@ -559,7 +564,7 @@ public final class FundingPageCheck {
             FundingBench.Look held = p.b.buttons().get(Press.OVERDRAFT.ordinal());
             check(on + "its button is held", held.held());
             p.b.press(Press.OVERDRAFT);
-            check(on + "...and pressed, nothing is placed, nothing moves", p.placed() == was && p.w.books().same(before) && p.b.screen().equals(p.screen));
+            check(on + "...and pressed, nothing is placed, nothing moves", p.placed() == was && p.w.books().same(before) && p.onPage());
         });
         return null;
     }
