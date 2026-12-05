@@ -179,6 +179,25 @@ order. Everything else is checks. So I expect what the first one read, on DK1's 
   they say nothing.
 - HIGH's R2 at or over the base's points over its twin, as before (+0.54 against +0.40).
 
+### What it read: PASS against docs/ensemble/0.9.282.md (12-05, on the box at fb6d93891, main 0.9.282 merged)
+Hard criteria 10/10, 22 of 25 counted, 80 of 80 runs in 27.5 minutes. Its baseline replaces the first one as
+`docs/ensemble/HF1.md`.
+- **M1 and F1: 0 and 0 in every policy**, as expected.
+- **The people: below the base's medians, as expected.** T2 stands at 0.93 of the base's in AUTO2 (4,884,910 against
+  5,244,328), 0.79 in ZERO_SLACK, 0.93 in ZERO_HOT, 0.66 in SHOCK (51,169 against 77,594, so its info T2 reads red
+  at 75%) and 0.84 in HIGH. T1 is 16/16 at m794 against m758.
+- **SHOCK is 1.52x, just past "Reading a lag"'s 1.5x.** The README asks that the history of mains' baselines be read
+  first. Main's SHOCK moved 1.41x from 0.9.274 to 0.9.275 and 2.08x from 0.9.245 to 0.9.247. HF1's first 80 read
+  1.48x on the same seeds. The shock itself costs HF1's cities no more than main's: SHOCK's final people over its AUTO2
+  twin's, the same month, are 103.66%. So it is the twin's level, the slower early growth T1 shows. It is not past
+  2x, so no control is owed.
+- **HIGH's R2 missed its expectation:** +0.43 points over the twin against the base's +0.62, so the info criterion
+  reads red at +0.50. On 0.9.276 it read +0.54 against +0.40. Both trees move it by about 0.2 from one main to the
+  next.
+- **Changed verdicts otherwise:** AUTO2's A3 and SHOCK's K2 read FAIL on the base and PASS here. SHOCK's inflation
+  over its twin in m720-840 is 0.00% against 0.25%. The bank failures are 22 against 32 in SHOCK and 21 against 33
+  in HIGH.
+
 ## On main, and here
 
 | check | main | HF1 |
@@ -222,7 +241,7 @@ and the homes, from the city's third year:
 - Arrivals follow the draw: 4,443 posts and 9,010 places in 1950 against 1,742 and 3,316.
 
 So it is one town's path, a three-month lead compounded through the land. It is not a law of HF1's: the 80's medians
-for the people run the other way, 0.68 to 0.93 of the base's ("What it read", above).
+for the people run the other way: 0.66 to 0.93 of the base's on 0.9.282 and 0.68 to 0.93 on 0.9.276 ("What it read", above).
 
 ## The checks restated, each to what the model now does
 - **DeathRecordCheck.** The record's orphans are caused: nine in ten of the played town's adults leave at once

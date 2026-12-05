@@ -12,7 +12,7 @@ children left over are placed with their adults while they last, in a month shor
 household of adults alone (ORB1). On AshbourneCheck 4's 16% layoff the
 households move -0.13% where main's moved -7.96% and the doors sought +4.07%; the played town's orphans stand at 0 to
 0.35 where main's rose by 10.7 at an eviction. Across the 80 HF1's cities hold fewer people: their medians stand at
-0.68 to 0.93 of the base's by policy (twins on the same seeds, within the draw). One town runs the other way: the 1900
+0.66 to 0.93 of the base's by policy on 0.9.282 (twins on the same seeds, about the draw). One town runs the other way: the 1900
 default city stands at 2.7 times main's by 1951 (6,456 people against 2,357), and it is that town's path. Its first
 bakery comes three months sooner and larger, the landlords build homes for the posts, and main's run out of land for
 eighteen months. It is not that fewer of the broke leave: HF1's city loses more of them. Settles DRC1 and ORB1.
