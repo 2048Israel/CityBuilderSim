@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-DK1-4tS5GpNd -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — DK1, the share desk's room when its book is full — 2026-12-03, ready, see docs/queue/DK1-notes.md

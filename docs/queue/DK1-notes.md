@@ -173,7 +173,17 @@ regenerated for Exchange, ExchangeCheck and their uses.
 `sh tools/pick.sh origin/main HEAD`: 23 harnesses, not ALL; review "not
 needed" by its floor, the orchestrator accepting no review (12-03). Since
 0.9.280 (UX21's panels) it is 24: BooksPanelCheck reads `Exchange` now, and
-it is green on the merged tree (the laptop, 12-05).
+it is green on the merged tree (the laptop, 12-05). With the 80's baseline
+committed it is 25: EnsembleCheck reads `docs/ensemble/`, green.
+
+**The dry run** (12-05, on the orchestrator's go, the pick not ALL):
+`sh tools/gate.sh DK1 --dry-run` on 5677affbf (main e379d7ed8, 0.9.281,
+merged) on the gate box, run `/home/jerus/cbs/runs/cbs-gate-DK1-4tS5GpNd`:
+**exit 0**, the whole suite in 3,042 s, **known red only**, 11 harnesses
+(AutoBuildCheck, GroundSkipCheck, HousingDoorCheck, MonetaryCheck, OilCheck,
+OrderDoorCheck, PlanCheck, PowerPlanCheck, RailDrawCheck, RoadCheck,
+ScaleCheck), `unnamed.txt` empty, Stale 0 firm, three timing lines soft
+(SaveSlotCheck 1, MapCheck 2), the tree as it was.
 
 ## 4. The calls
 
@@ -232,5 +242,8 @@ DK1's, and not a defect without a minimum lot, which is a design question.
   pushed; merged up to 0.9.273 (KFS1), ExchangeCheck green on 0.9.272 and the
   fast check on 0.9.273. Waiting for "DK1 80 go" (fifth in the 80s' order); on
   it, merge origin/main, then the 80 against the newest baseline on the box.
-  Then, on the go, the marker dropped and "DK1 ready". No dry run: the pick is
-  24 since 0.9.280, not ALL.
+  Then, on the go, the marker dropped and "DK1 ready" (no dry run planned:
+  the pick was not ALL).
+- After it: the 80 PASS on the box (12-05), merged up to 0.9.281 (NRD1),
+  and the dry run on the orchestrator's go, green (section 3); then the
+  marker dropped and "DK1 ready".
