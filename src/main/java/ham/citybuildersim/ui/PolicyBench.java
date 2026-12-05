@@ -68,6 +68,18 @@ public final class PolicyBench {
         });
     }
 
+    /** Whether an old door's names are set on The dials now (UX22: Money's policy rate, its reform, and Money with no page): open() lands there, on no Policy page. */
+    public static boolean onTheDials(String area, String page) { return PolicyScreen.onTheDials(area, page); }
+
+    /** ...and the row of The dials such a name lands on (MoneyBench.RATE or MoneyBench.REFORM). */
+    public static String dialsRow(String page) { return PolicyScreen.dialsRow(page); }
+
+    /** Where the Bank tab stands ("central/The dials"), whatever screen is on show: where a door out of Policy to the central bank went. */
+    public String bankAt() throws Exception { return money.bankAt(); }
+
+    /** Whether the top of a dial's card on The dials stands in the window of the page's scroller: where a door that names the dial lands. */
+    public boolean dialInView(String key) throws Exception { return money.dialInView(key); }
+
     /** Where Services stands, its area and page ("Education/After school"), whatever screen is on show: where a door out of Policy went. */
     public String servicesAt() throws Exception {
         return FollowBench.fx(() -> frame.ui.servicesScreen.serviceArea + "/" + frame.ui.servicesScreen.servicePage);

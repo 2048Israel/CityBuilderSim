@@ -5,9 +5,6 @@ import ham.citybuildersim.ui.Levers.DialCard;
 import ham.citybuildersim.ui.Pieces.Effect;
 import ham.citybuildersim.ui.Pieces.Look;
 import ham.citybuildersim.ui.Pieces.Press;
-import ham.citybuildersim.ui.Pieces.Rule;
-import ham.citybuildersim.ui.Pieces.Run;
-import ham.citybuildersim.ui.Pieces.ScaleRow;
 import ham.citybuildersim.ui.Pieces.Segment;
 import ham.citybuildersim.ui.Pieces.Slice;
 import ham.citybuildersim.ui.Pieces.Step;
@@ -3909,7 +3906,7 @@ final class PolicyScreen {
     }
 
     /* =====================================================================
-       MONEY - the policy rate
+       MONEY - the policy rate (its words and ladders; The dials draw it)
 
        THE DIAL IS THE PLAYER'S. The rule sits beside it saying what it would
        do and why, because a central bank is the most jargon-dense thing in
@@ -3921,33 +3918,14 @@ final class PolicyScreen {
        the player can also hand the dial to the rule - the autopilot - and take
        it back.
 
-       Where is the dial against the rule and inflation, and what does a move
-       do to every rate in the city? THE RATE LINE (0.7.36): one scale with
-       every rate on it as a named rule - inflation and the target, the dial,
-       the rule, what savers are paid, what the city borrows at, prime and the
-       world's - and a staged dial's rates as ghosts; under it what the city
-       pays over the world, plain and real. Then three cards: THE DIAL, THE
-       RULE, THE CENTRAL BANK. Then the prices.
-
-       WILL PEOPLE BELIEVE IT (0.7.45; the UI spec's D5): since 0.7.42 what
-       people expect prices to do is what the wages and every money constant
-       follow, and how far they trust the bank decides what they expect. So
-       the page asks that before it asks where the rate is: the rate line,
-       then THE ANCHOR - expected inflation, the bank's credibility, how it
-       moved and whether the rate leans against the miss - beside THE
-       CURRENCY'S DRIFT, the credible part of expected inflation the currency
-       slides at; then the three cards; then the prices, with the basket the
-       index is struck on.
+       The page that drew them left with UX22: the policy rate, its rule, the
+       target, how strict, the holdings and the advances are Bank > Central bank
+       > The dials (CentralDials), and open(MONEY, "The policy rate") lands on
+       it. What stays here is what The dials, the central bank's pages and the
+       checks borrow: the ladders' steps and the words, the rate's (i), the
+       rate line's marks, the effects of a staged move.
        ===================================================================== */
 
-    /** The policy rates the dial's chips stage, in percent (0.7.2): the everyday range finely, the spiral's coarsely. */
-    static final int[] DIAL_STEPS = { 0, 1, 2, 3, 5, 8, 10, 15, 20, 30, 50, 75, 100 };
-
-    /** The advances ceiling's settings, in months of revenue (0.7.2), up to CentralBank.MAX_ADVANCES_CEILING. */
-    static final int[] CEILING_STEPS = { 3, 6, 12, 24, 36 };
-
-    /** The inflation targets the chips set at once, in percent (0.7.4): the everyday range, the ladder beside them reaching the rest. */
-    static final int[] TARGET_STEPS = { 0, 1, 2, 3, 4, 5 };
 
     /** One step of the target's ladder (0.7.4): half a point. */
     static final double TARGET_STEP = .005;
@@ -3981,12 +3959,6 @@ final class PolicyScreen {
                 + "Finances tab takes that apart.", pct2(market.floorRate()), 2 * DebtManager.maxSpreadPerMeasure() * 100);
     }
 
-    /** P28. */
-    static final String OVER_INFO = "Hot money follows this difference in, and leaves the day it closes. "
-            + "It is also what the bank prices every loan up from, so the whole city's credit moves with it. "
-            + "Against what the city actually pays (2026-09-12), not against the dial: hot money reads the city's "
-            + "rate and the bank's deposit rate.";
-
     /** P28's second half: the real differential - against the inflation people expect since 0.7.42 (the UI spec's B9). */
     static final String REAL_INFO = "The currency follows this one: a dial under the inflation people expect is a "
             + "real rate the world is paid to leave, and it pushes the currency down however high "
@@ -3999,77 +3971,6 @@ final class PolicyScreen {
             + "charge the saver; it is the real rate the currency and the households answer to. Struck against what "
             + "people expect, not last year's prices, as every real rate here is.";
 
-    void ratePage(VBox page) {
-        DebtManager market = ui.game.getDebtManager();
-        PriceIndex px = ui.game.getPriceIndex();
-        double rate = market.getPolicyRate();
-        double want = staged("policy", rate);
-        boolean moved = isStaged("policy");
-
-        page.getChildren().add(sectionHead("THE RATE LINE", rateInfo(), quiet(moved
-                ? "the ghosts: at the staged dial, from next month" : "every rate in the city on one scale")));
-        page.getChildren().add(card(Kept.scope("line", () -> rateLine(rate, want, moved)), row(
-                Kept.scope("over", () -> rateCell("OVER THE WORLD", points(market.overTheWorld()), moved
-                        ? "→ " + points(market.overTheWorldAt(want)) + " at the staged dial" : "the city's rate less " + (hasUsRate() ? "the US's " : "the world's ") + pct2(market.worldRate()), OVER_INFO)),
-                Kept.scope("real", () -> rateCell("REAL, AGAINST THE WORLD", points(ui.game.realRateDifferential()),
-                        "the dial less expected inflation, against " + (hasUsRate() ? "the US's rate less the US's inflation" : "the world's"), REAL_INFO)),
-                Kept.scope("realDial", () -> rateCell("REAL, THE DIAL", points(ui.game.realPolicyRate()),
-                        "the dial less the " + pct2(ui.game.getExpectedInflation()) + " people expect", REAL_DIAL_INFO)))));
-
-        // Will people believe it (0.7.45): the anchor, and the level the real rate holds the currency at (XR1).
-        // Kept (KP6): every card is a scope of its own; the dial's is keyed by the regime, since a peg draws another card.
-        page.getChildren().add(split(Kept.scope("anchor", this::anchorCard), Kept.scope("gap", this::gapCard), 2.0 / 3));
-
-        boolean peg = market.isTied();   // a peg, or the gold unless the rule aims at inflation (GD3)
-        VBox dial = Kept.scope(peg ? "tiedDial" : "dial", () -> theDialCard(market, px, rate, want));
-        VBox rule = Kept.scope("rule", () -> ruleCard(market, px));
-        VBox bank = Kept.column(TILE_GAP, Kept.scope("holdings", () -> holdingsCard(market)), Kept.scope("ceiling", () -> ceilingCard()));
-        page.getChildren().add(row(dial, rule, bank));
-
-        page.getChildren().add(Kept.scope("prices", () -> pricesCard(px)));
-        page.getChildren().add(fold("rate:history", "the price level and the policy rate, since founding", this::priceRateChart));
-    }
-
-    /**
-     * Behind the PRICES strip's "details" (the spec's R4): City History's
-     * price level (the index, left axis) and policy rate (percent, right
-     * axis) on one small chart - no legend, so the key under it names them.
-     * The rate reads to two places, as the dial does (History's percent has one,
-     * which reads a 0.13% dial as 0.1%).
-     */
-    Node priceRateChart() {
-        HistorySave h = ui.game.getHistorySave();
-        if (h.months() < 2) return Kept.scope("short", () -> quiet("A line needs two months; come back next month."));
-        // Kept (KP6): the chart is made once in its scope, told its data and its size at every draw.
-        TimeChart chart = TimeChart.kept("policy:priceRate", ui.historyScreen, null, null, false);
-        chart.setData(h.getMonth(), List.of(
-                        new TimeChart.Line("priceIndex", "price level", Palette.MONEY_LIGHT, 0, h.aligned("priceIndex"),
-                                v -> HistoryScreen.plotScale("index", v), v -> ui.historyScreen.fmtUnit("index", v), ""),
-                        new TimeChart.Line("policyRate", "the policy rate", Palette.MONEY, 1, h.aligned("policyRate"),
-                                v -> HistoryScreen.plotScale("percent", v), Money::pct2, ""),
-                        // ...and what people expected (0.7.45), dashed: where the rate was aimed against.
-                        new TimeChart.Line("expectedInflation", "expected inflation", Palette.TEXT_2, 1,
-                                h.aligned("expectedInflation"), v -> HistoryScreen.plotScale("percent", v), Money::pct2, "")
-                                .asDashed()),
-                HistoryScreen.axisFor("index"), HistoryScreen.axisFor("percent"), false, false, null, List.of(),
-                List.of(), List.of(), "no months recorded yet");
-        chart.setSize(1100, 180);
-        FlowPane key = flowOf(14, 4, keySwatch(Palette.MONEY_LIGHT, "the price level, founding = 1 (left)"),
-                keySwatch(Palette.MONEY, "the policy rate (right)"),
-                keySwatch(Palette.TEXT_2, "expected inflation, dashed (right; recorded since 0.7.42)"));
-        return Kept.column(4, chart, key);
-    }
-
-    /** A cell under the rate line: its label, its figure, a line, and the paragraph behind an (i). */
-    static VBox rateCell(String label, String value, String line, String info) {
-        Label l = Kept.label(label);
-        l.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
-        HBox head = Kept.row(Palette.GAP_TIGHT, l, infoButton(info, true));
-        head.setAlignment(Pos.CENTER_LEFT);
-        VBox c = Kept.column(2, head, figure(value, Palette.SIZE_HEADING + 2, Palette.TEXT_HEAD), muted(line));
-        c.setStyle("-fx-padding: 8 10 8 10; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 6;");
-        return c;
-    }
 
     /** One rate on the line, worked out without drawing it: where, its name and colour, dashed or not, and its tooltip. */
     record RateMark(double at, String name, String colour, boolean dashed, String tip) { }
@@ -4131,26 +4032,6 @@ final class PolicyScreen {
         return out;
     }
 
-    /** THE RATE LINE: the dial as a bar, every other rate a named rule across it, on 0 to a quarter past the highest (never under 3%). */
-    Node rateLine(double rate, double want, boolean moved) {
-        List<RateMark> marks = rateMarks(rate, want, moved);
-        double top = 0;
-        for (RateMark m : marks) top = Math.max(top, m.at());
-        double scale = Math.max(.03, top * 1.25);
-        List<Rule> rules = new ArrayList<>();
-        for (RateMark m : marks) rules.add(new Rule(m.at(), m.colour(), m.dashed(), m.name(), m.tip(), null));
-        List<Run> runs = new ArrayList<>();
-        runs.add(Run.of(0, rate, Palette.MONEY).tip("The policy rate " + pct2(rate)));
-        if (moved) runs.add(Run.of(0, want, Palette.ACCENT).outlined().tip("Staged " + pct2(want)));
-        List<ScaleRow> rows = List.of(ScaleRow.of("the dial", moved ? pct2(rate) + " → " + pct2(want) : pct2(rate), runs));
-        VBox line = Kept.column(4, scaleRows(rows, scale, rules, 90, 140, 14));
-        if (ui.game.getPriceIndex().hasRate() && ui.game.getPriceIndex().inflation() < 0) {
-            line.getChildren().add(Kept.scope("falling", () -> muted("Prices are falling, " + signedPct1(ui.game.getPriceIndex().inflation())
-                    + " a year: under the line's nothing, so not drawn on it.")));
-        }
-        return line;
-    }
-
     /** P32. */
     static final String HAND_INFO = "Jerus's autopilot: the rule can hold the dial. Every month, before anything is "
             + "priced, the central bank sets the dial where the rule says. Setting a rate yourself takes it back, as "
@@ -4175,74 +4056,6 @@ final class PolicyScreen {
                 signedPct1(ui.game.realDepositRate()));
     }
 
-    /**
-     * THE DIAL (R5, R7): the ladder with the rule's rate marked on it, the
-     * thirteen chips and "do what the rule says", whose hand it is in; what
-     * a move does to the city's rate, the savers', prime and what households
-     * spend - the savers' as the bank would choose them at the dial
-     * (Bank.depositRateAt(), M7: the old page set a share of the dial
-     * against the rate the bank had chosen, B12); and its own Apply, which
-     * takes the dial from the rule (DebtManager.takeTheDial()).
-     */
-    VBox theDialCard(DebtManager market, PriceIndex px, double rate, double want) {
-        if (market.isTied()) return tiedDialCard(market, rate);
-        Bank bank = ui.game.getBank();
-        Ladder ladder = ownLadder("policy", rate, DebtManager.MIN_POLICY_RATE, DebtManager.MAX_POLICY_RATE, .0005, Money::pct2);
-        double advised = px.hasRate() ? market.advisedPolicyRate(px.ruleInflation()) : Double.NaN;
-        if (Double.isFinite(advised)) ladder.marks(new double[] {advised}, new String[] {"rule"});
-        FlowPane steps = Kept.flow(6, 6);
-        for (int pct : DIAL_STEPS) {
-            final double at = pct / 100.0;
-            steps.getChildren().add(Kept.scope("step:" + pct, () -> stepChip(pct + "%", () -> {
-                if (moved(at, rate, .0005)) stage("policy", at); else unstage("policy");
-                showPolicyMenu();
-            }, Math.abs(want - at) > 1e-9)));
-        }
-        if (Double.isFinite(advised) && Math.abs(advised - rate) > 1e-9) {
-            steps.getChildren().add(Kept.scope("rule", () -> stepChip("do what the rule says", () -> { stage("policy", advised); showPolicyMenu(); }, true)));
-        }
-        boolean ruleHasIt = market.isAutopilot();
-        HBox hand = Kept.row(8, words(ruleHasIt ? "In the rule's hand: it sets " + pct2(Double.isFinite(advised) ? advised : rate)
-                        + " every month." : "In your hand." + (Double.isFinite(advised) ? " The rule would set " + pct2(advised) + "." : ""),
-                Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL),
-                stepChip(ruleHasIt ? "take the dial back" : "hand the dial to the rule",
-                        () -> { market.setAutopilot(!ruleHasIt); showPolicyMenu(); }, false), infoButton(HAND_INFO, true));
-        hand.setAlignment(Pos.CENTER_LEFT);
-        DoubleFunction<List<Effect>> effects = dialEffects(rate);
-        return dialCard(new DialCard(Icons.BANK, Palette.MONEY, "THE DIAL", rateInfo(), pct2(rate),
-                "The one number under every other rate in the city.", List.of(steps, hand), ladder, want, effects,
-                "It reprices no bond already sold.", REPRICE_INFO,
-                applyFoot("policy", "Set the policy rate to " + pct2(want), () -> market.takeTheDial(want))), 360, true);
-    }
-
-    /**
-     * THE DIAL under a peg (XR2, star 5): tied to the anchor's rate (the US's for a peg to the US$; WN4b), so it offers
-     * no chips and no Apply - the dial as the US's rate plus the spread in one
-     * line, a door to where the spread is set (Policy › Money › The currency),
-     * and the autopilot's toggle, which still decides whether the rule sets the
-     * spread.
-     */
-    VBox tiedDialCard(DebtManager market, double rate) {
-        ForeignAccounts fx = ui.game.getForeignAccounts();
-        double tied = tiedNow(market, fx);
-        boolean gold = fx.getRegime() == ForeignAccounts.Regime.GOLD;
-        boolean ruleSetsSpread = market.isAutopilot() && market.getAim() != DebtManager.Aim.INFLATION;
-        double spread = ruleSetsSpread ? tied - market.tieRate() : market.getPegSpread();
-        boolean ruleHasIt = market.isAutopilot();
-        HBox hand = Kept.row(8, words(ruleHasIt
-                        ? "In the rule's hand: aiming at " + market.getAim().words.toLowerCase() + "."
-                        : "In your hand: the spread is yours.", Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL),
-                stepChip(ruleHasIt ? "take the dial back" : "hand the dial to the rule",
-                        () -> { market.setAutopilot(!ruleHasIt); showPolicyMenu(); }, false), infoButton(HAND_INFO, true));
-        hand.setAlignment(Pos.CENTER_LEFT);
-        return card(cardHead(Icons.BANK, Palette.MONEY, "THE DIAL", rateInfo(), quiet("tied to " + tieOwner(fx) + " rate")),
-                figure(pct2(rate), Palette.SIZE_LEAD, Palette.TEXT_HEAD),
-                line("Tied to " + tieOwner(fx) + " rate under " + (gold ? "gold" : "the peg") + ": " + tiedWords(tied, spread, " plus ", " less ")
-                        + (gold && ruleSetsSpread && market.getAim() == DebtManager.Aim.GOLD ? ". The rule sets the spread from the gold cover."
-                                : ". Set the spread on Policy › Money › The currency."), null),
-                doorPill("The currency · Policy", Icons.EXCHANGE, Palette.MONEY, () -> open(MONEY, CURRENCY_PAGE)),
-                hand);
-    }
 
     /** The policy rate's effects at any value of its thumb (pure: the probe reads them). */
     DoubleFunction<List<Effect>> dialEffects(double rate) {
@@ -4259,105 +4072,6 @@ final class PolicyScreen {
                         PolicyPreview.spendFactorAt(ui.game, v), PolicyScreen::spendPct).info(spendInfo()));
     }
 
-    /**
-     * THE RULE (R6): what it aims at - the target, set at once by its chips
-     * and its ladder (0.7.4: it moves no price this month, only what the rule
-     * says) - and what it says at two targets, and inflation against the
-     * target as a bar in its band; and since 0.7.52 how strictly it holds the
-     * target, a ladder of five steps under the target's (strictPart()).
-     */
-    VBox ruleCard(DebtManager market, PriceIndex px) {
-        return ruleCard(market, px, this::showPolicyMenu);
-    }
-
-    /**
-     * ...with what a dial's setting does once it has applied (CBK1, 2026-11-26): the central bank's Policy page in the Bank tab draws this
-     * card too, and a dial set there redraws that page and not this one. The card stages nothing - it sets at once - so `again` is all it needs.
-     */
-    VBox ruleCard(DebtManager market, PriceIndex px, Runnable again) {
-        double target = market.getInflationTarget();
-        double inflation = px.inflation();
-        String[] targets = new String[TARGET_STEPS.length];
-        for (int i = 0; i < TARGET_STEPS.length; i++) targets[i] = TARGET_STEPS[i] + "%";
-        Node chips = chipStrip(targets, DebtManager.targetWords(target), Palette.SIZE_CAPTION, picked -> {
-            market.setInflationTarget(Integer.parseInt(picked.replace("%", "")) / 100.0);
-            again.run();
-        });
-        // Kept (KP6): a dial built outside a dial card is a scope of its own, keyed by its lever, so its slider is its own.
-        VBox ladder = Kept.scope("target", () -> Ladder.of(DebtManager.MIN_INFLATION_TARGET, DebtManager.MAX_INFLATION_TARGET, TARGET_STEP,
-                        DebtManager::targetWords)
-                .current(target)
-                .appliesAtOnce(v -> { market.setInflationTarget(halfPoint(v)); again.run(); })
-                .wide(360).build());
-        // Struck from the rule at both targets - DebtManager.ruleRate(inflation, target) - on this month's
-        // inflation once there is a year of it, and on 5% as the example until there is.
-        double core = px.ruleInflation();   // what the rule reads, less food, energy and the city's fees (ASH2)
-        double example = px.hasRate() ? core : .05;
-        double otherTarget = target > 1e-9 ? 0 : DebtManager.DEFAULT_INFLATION_TARGET;
-        String reason = px.hasRate() ? market.adviceReason(core)
-                : "There is not yet a year of prices to measure inflation against. The rule has nothing to say until there is.";
-        // A point of target moves the rule's rate by 1 - TAYLOR_WEIGHT at any inflation since 0.7.42
-        // (DebtManager.ruleRate(): the target lifts the neutral rate a point, and the gap it fights
-        // TAYLOR_WEIGHT times over falls a point) - the UI spec's B8: it said TAYLOR_WEIGHT. Since 0.7.52
-        // the weight is the strictness's, and a loose step's band moves with the target too - and since
-        // 0.7.81 under the target a loose step is Standard's rule, so there it moves as Standard's does. At a
-        // target nearer MIN_INFLATION_TARGET than a strict step's slack, the step's aim is held there, so a
-        // point of target moves it less than a point (aimHeld): the sentence says from which target up it holds.
-        DebtManager.Strictness how = market.getStrictness();
-        double perPoint = 1 - how.weight;
-        boolean aimHeld = how.slack < 0 && target + how.slack < DebtManager.MIN_INFLATION_TARGET;
-        String whole = reason + " " + String.format(
-                "%s At %s with inflation at %.1f%% it sets %.1f%%; at %s "
-                + "it would set %.1f%%. A point more of target sets the rule's rate %s %s at any "
-                + "inflation%s: it lifts the neutral rate a point, and the gap the rule fights %s times over falls "
-                + "a point. On target it sets %s.",
-                how.aim(target) < target ? "The rule aims prices under here." : "The rule aims prices here.",
-                DebtManager.targetWords(target), example * 100, market.ruleRate(example) * 100,
-                DebtManager.targetWords(otherTarget), market.ruleRate(example, otherTarget) * 100,
-                pointsOf(Math.abs(perPoint)), perPoint < 0 ? "lower" : "higher",
-                how.band() > 0 ? " past its band (inside it, a point higher; under the target "
-                        + pointsOf(DebtManager.TAYLOR_WEIGHT - 1) + " lower, as Standard)"
-                        : aimHeld ? " from a " + DebtManager.targetWords(DebtManager.MIN_INFLATION_TARGET - how.slack)
-                                + " target up (under it, its aim is held at "
-                                + DebtManager.targetWords(DebtManager.MIN_INFLATION_TARGET) + ")" : "",
-                plain(how.weight),
-                how == DebtManager.Strictness.STANDARD ? "the neutral rate, " + pct2(market.neutralRate())
-                        : pct2(market.ruleRate(target)) + ", the neutral rate being " + pct2(market.neutralRate()));
-        VBox c = card(cardHead(Icons.POLICY, Palette.MONEY, "THE RULE", whole, null),
-                figure(DebtManager.targetWords(target) + " a year", Palette.SIZE_LEAD, Palette.TEXT_HEAD),
-                muted(how.aim(target) < target ? "the inflation target it aims under · set at once"
-                        : "the inflation target it aims at · set at once"),
-                line(firstWords(reason), reason));
-        c.getChildren().add(cardLine("On target it sets", pct2(market.ruleRate(target)), null));
-        if (px.hasRate()) {
-            c.getChildren().addAll(Kept.scope("inflation", () -> {
-                List<Node> lines = new ArrayList<>();
-                double advised = market.advisedPolicyRate(core), ruleSays = market.ruleRate(core);
-                lines.add(cardLine("What the rule would set", pct2(ruleSays), null));
-                if (Math.abs(ruleSays - advised) > 1e-9) {
-                    lines.add(Kept.scope("stops", () -> cardLine(ruleSays > advised ? "...but the dial stops at" : "...but the dial cannot go below",
-                            pct2(advised), null)));
-                }
-                lines.add(cardLine("Inflation, year on year", signedPct1(inflation), null));
-                lines.add(cardLine("...less food, energy and fees, what the rule reads", signedPct1(core), null));
-                // The band reads what trust is judged on (0.7.45; the UI spec's D4): the year's rate smoothed,
-                // a TOLERANCE either side of the target.
-                Expectations e = ui.game.getExpectations();
-                double smoothed = e.getSmoothedInflation();
-                lines.add(cardLine("...smoothed over a year", signedPct1(smoothed), null));
-                lines.add(bandBar(smoothed, target - Expectations.TOLERANCE, target, target + Expectations.TOLERANCE,
-                        offTarget(e, target) ? Palette.WARN : Palette.MONEY, 0, 10, true,
-                        "Inflation smoothed over a year, " + signedPct1(smoothed) + ", against the target "
-                        + DebtManager.targetWords(target) + " and the point either side of it that trust counts as on target"));
-                return lines;
-            }));
-        }
-        c.getChildren().add(muted(String.format("at %s it sets %s · at %s %s", DebtManager.targetWords(target),
-                pct2(market.ruleRate(example)), DebtManager.targetWords(otherTarget), pct2(market.ruleRate(example, otherTarget)))
-                + (px.hasRate() ? "" : " (on 5% inflation, as an example)")));
-        c.getChildren().addAll(chips, ladder, strictPart(market, again));
-        return c;
-    }
 
     /** A weight or a move in points as it is: "1.5", "1.375", "2" - one place would read 1.375 as 1.4. */
     static String plain(double v) { return java.math.BigDecimal.valueOf(v).stripTrailingZeros().toPlainString(); }
@@ -4390,35 +4104,6 @@ final class PolicyScreen {
     /** The step under a ladder's thumb. */
     static DebtManager.Strictness strictAt(double v) { return DebtManager.Strictness.at((int) Math.round(v)); }
 
-    /**
-     * HOW STRICT (0.7.52): Jerus's dial beside the target, its five steps on
-     * a Ladder set at once like the target's, and under it what the bank
-     * would aim at and what the rule would set at the step under the thumb
-     * (PolicyPreview.ruleAt()), following it as it is dragged.
-     */
-    VBox strictPart(DebtManager market) {
-        return strictPart(market, this::showPolicyMenu);
-    }
-
-    /** ...with what the dial does once it has applied (CBK1): ruleCard()'s `again`. */
-    VBox strictPart(DebtManager market, Runnable again) {
-        DebtManager.Strictness now = market.getStrictness();
-        // The line under the dial says what the step under the thumb would do (KP2b): the thumb the dial shows - the held one when a month lands
-        // under the player's hand, as a dial card's effects are drawn at Ladder.shown() - not the city's setting. So the dial is built first and
-        // the line made after it; the drag reaches the line through this cell.
-        Label[] says = new Label[1];
-        Ladder dial = Ladder.of(0, DebtManager.Strictness.values().length - 1, 1, v -> strictAt(v).words)
-                .current(now.ordinal())
-                .stepReads(v -> "one setting")
-                .onTrack(v -> says[0].setText(strictWords(PolicyPreview.ruleAt(ui.game, strictAt(v)))))
-                .appliesAtOnce(v -> { market.setStrictness(strictAt(v)); again.run(); })
-                .wide(360);
-        VBox ladder = Kept.scope("strictness", () -> dial.build());
-        says[0] = words(strictWords(PolicyPreview.ruleAt(ui.game, strictAt(dial.shown()))), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL);
-        HBox head = Kept.row(Palette.GAP_TIGHT, muted("how strictly it holds it · set at once"), infoButton(strictInfo(), true));
-        head.setAlignment(Pos.CENTER_LEFT);
-        return Kept.column(4, head, ladder, says[0]);
-    }
 
     /** P35, both layers. */
     String holdingsInfo() {
@@ -4463,7 +4148,7 @@ final class PolicyScreen {
         return holdingsCard(market, this::showPolicyMenu);
     }
 
-    /** ...with what a dial's setting does once it has applied (CBK1): the card sets at once, as ruleCard()'s does, so the Bank tab's central bank page draws it too. */
+    /** ...with what a dial's setting does once it has applied (CBK1): the card sets at once, as the rule's card on The dials does, so the Bank tab's central bank page draws it too. */
     VBox holdingsCard(DebtManager market, Runnable again) {
         CentralBank cb = ui.game.getCentralBank();
         int settings = (int) Math.round(CentralBank.MAX_QE_SHARE * 10) + 1;
@@ -4534,30 +4219,6 @@ final class PolicyScreen {
             + "keeps the lights on longer and prints more doing it; the most is %.0f "
             + "months.", CentralBank.MAX_ADVANCES_CEILING);
 
-    /** THE CENTRAL BANK's ceiling (R9): how far it will advance the treasury, set at once; the ceiling in money at another setting (M10); what is owed, red only when it binds (ceilingBound(): a verdict). */
-    VBox ceilingCard() {
-        return ceilingCard(this::showPolicyMenu);
-    }
-
-    /** ...with what a dial's setting does once it has applied (CBK1): the card sets at once, as ruleCard()'s does, so the Bank tab's central bank page draws it too. */
-    VBox ceilingCard(Runnable again) {
-        CentralBank cb = ui.game.getCentralBank();
-        String[] months = new String[CEILING_STEPS.length];
-        for (int i = 0; i < CEILING_STEPS.length; i++) months[i] = CEILING_STEPS[i] + " months";
-        Node chips = chipStrip(months, Math.round(cb.getAdvancesCeilingMonths()) + " months", Palette.SIZE_CAPTION, picked -> {
-            cb.setAdvancesCeilingMonths(Integer.parseInt(picked.replace(" months", "")));
-            again.run();
-        });
-        Ladder ladder = Ladder.of(0, CentralBank.MAX_ADVANCES_CEILING, CEILING_STEP, PolicyScreen::monthsWords)
-                .current(cb.getAdvancesCeilingMonths())
-                .appliesAtOnce(v -> { cb.setAdvancesCeilingMonths(v); again.run(); });
-        DoubleFunction<List<Effect>> effects = ceilingEffects();
-        HBox owed = cardLine("The treasury owes it", money(cb.getAdvancesToTreasury()),
-                cb.ceilingBound() ? Palette.BAD : Palette.TEXT_HEAD);
-        return dialCard(new DialCard(Icons.BANKNOTE, Palette.MONEY, "THE CENTRAL BANK: HOW FAR IT ADVANCES THE TREASURY",
-                CEILING_INFO, monthsWords(cb.getAdvancesCeilingMonths()) + " of revenue = " + money(cb.ceiling()),
-                "set at once", List.of(owed, chips), ladder, cb.getAdvancesCeilingMonths(), effects, null, null, null), 360, true);
-    }
 
     /** The ceiling's effects at any value of its thumb (pure: the probe reads them). */
     DoubleFunction<List<Effect>> ceilingEffects() {
@@ -4570,9 +4231,8 @@ final class PolicyScreen {
        The UI spec's 2.2 item 2. Expectations, read: what people expect,
        how far they trust the bank and how that moved this month, whether the
        rate leans against a miss, and the level every money constant is
-       struck at; and (the drift of 0.7.45 until XR1) the level the real rate
-       holds the currency at. Every figure a getter; the words pure, for the
-       probe. */
+       struck at. Every figure a getter; the words pure, for the probe. The
+       central bank's page (CentralBankScreen) draws them. */
 
     /** True when what trust is judged on - inflation smoothed over a year - is off the target by more than Expectations.TOLERANCE: the rate line's inflation tick and the rule's band go amber (the UI spec's D4). */
     static boolean offTarget(Expectations e, double target) { return Math.abs(e.missFrom(target)) > Expectations.TOLERANCE; }
@@ -4588,17 +4248,6 @@ final class PolicyScreen {
             + "is measured against what holding the target takes - the Standard rule's advice, however strict the "
             + "bank - so a looser bank loses trust as far as it falls short.";
 
-    /** The struck level's (i). */
-    static final String STRUCK_INFO = "Fees, build costs and upkeep, land, the shelf's floor, the pension's wage base, "
-            + "the fare and the grants follow what people expect prices to be, not what they were. Each is its "
-            + "founding figure times this level, struck at the top of every month.";
-
-    /** THE CURRENCY'S LEVEL's (i). */
-    static final String GAP_INFO = "A real rate over the world's brings money here and holds the currency dearer than "
-            + "parity's trend; a real rate under the world's holds it cheaper, as far as markets believe the gap "
-            + "will last - never past about a third either way. The level builds over a year or two and fades as the "
-            + "gap closes. The rate is that level, the balance, the vault's cover and the market's own swing "
-            + "together: Trade › The currency shows each month's part of it.";
 
     /** The anchor's words, worked out without drawing them (pure: the probe reads them). */
     record AnchorWords(String figure, double trust, String trustWords, String move, String moveTone, String lean,
@@ -4672,183 +4321,6 @@ final class PolicyScreen {
 
     /** A yearly rate to two places with a true minus: "2.15%", "−0.40%". */
     static String rate2(double rate) { return String.format("%.2f%%", unsigned0(rate * 100, 2)).replace('-', '−'); }
-
-    /**
-     * THE ANCHOR (the UI spec's 2.2 item 2): what people expect; how far they
-     * trust the bank, as a gauge from nothing to all with the least and the
-     * most it can be; how trust moved this month and whether the rate leans
-     * against the miss; what trust is judged on; and the level every money
-     * constant is struck at. No verdict colour but the move, which is NEEDS
-     * YOU's PRICES row.
-     */
-    VBox anchorCard() {
-        AnchorWords w = anchorWords();
-        List<Tick> ticks = List.of(
-                new Tick(Expectations.KMIN, Palette.TEXT_MUTED, 2, trust(Expectations.KMIN) + " the least", null),
-                new Tick(Expectations.KMAX, Palette.TEXT_MUTED, 2, trust(Expectations.KMAX) + " the most", null));
-        SegmentBar gauge = segmentBar(List.of(new Segment(w.trust(), Palette.MONEY, false, null, null,
-                "How far people trust the bank: " + trust(w.trust()), null)), 1, ticks, 0, 10);
-        Label trustLabel = figure(w.trustWords(), Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
-        return card(cardHead(Icons.POLICY, Palette.MONEY, "THE ANCHOR", ANCHOR_INFO, null),
-                figure(w.figure(), Palette.SIZE_LEAD, Palette.TEXT_HEAD),
-                muted("the inflation people expect a year - wages and every money constant move on it"),
-                trustLabel, gauge,
-                chips(chip(w.move(), w.moveTone()), chip(w.lean(), Palette.TEXT_LABEL)),
-                line(w.judged(), null),
-                noteLine(w.struck(), w.struck() + ". " + STRUCK_INFO, 560));
-    }
-
-    /** The currency's level words, worked out without drawing them (pure: the probe reads them). */
-    record GapWords(String figure, String line, String parity) { }
-
-    GapWords gapWords() {
-        Game g = ui.game;
-        ForeignAccounts fx = g.getForeignAccounts();
-        double gap = fx.getRealRateDifferential();
-        String parityLine = String.format("it is %s (rent held to a third)", parityWords(fx.deviationFromParity()));
-        if (fx.isPinned()) return new GapWords("Pinned: no gap", "the rate is held where it was pinned", parityLine);
-        // gapLevelFor() is a log of the rate: below zero is a dearer D$, above a cheaper one.
-        double level = Math.expm1(ForeignAccounts.gapLevelFor(gap));
-        String figure = Math.abs(level) < 5e-4 ? "no gap"
-                : String.format("holds it %.1f%% %s", Math.abs(level) * 100, level < 0 ? "dearer" : "cheaper");
-        String line = String.format("the real rate is %s against the world's", points(gap));
-        return new GapWords(figure, line, parityLine);
-    }
-
-    /** Where the currency stands against parity, in words: "25.9% weaker than parity", "25.2% stronger", "at parity". */
-    static String parityWords(double deviation) {
-        if (Math.abs(deviation) < .0005) return "at parity";
-        return String.format("%.1f%% %s than parity", Math.abs(deviation) * 100, deviation > 0 ? "weaker" : "stronger");
-    }
-
-    /** THE CURRENCY'S LEVEL (XR1; the UI spec's 2.2 item 2 as the drift): where the real rate holds the D$ against parity's trend, the gap that does it, and where the rate stands against parity. */
-    VBox gapCard() {
-        GapWords w = gapWords();
-        return card(cardHead(Icons.EXCHANGE, Palette.MONEY, "THE CURRENCY'S LEVEL", GAP_INFO, null),
-                figure(w.figure(), Palette.SIZE_LEAD, Palette.TEXT_HEAD),
-                line(w.line(), null),
-                line(w.parity(), null),
-                doorPill("The currency · Trade", Icons.EXCHANGE, Palette.MONEY, () -> ui.tradeScreen.open(TradeScreen.CURRENCY)));
-    }
-
-    /* ----------------------------- THE BASKET (0.7.45) ----------------------------- */
-
-    /** The basket's colours in PriceIndex order: groceries through services, then new cars, petrol, lamp oil and home coal. */
-    static final String[] BASKET_RAMP = {
-        Palette.MONEY_DARK, Palette.MONEY, Palette.MONEY_LIGHT, Palette.RAMP_REST, Palette.TEXT_SPENT,
-        Palette.BUSINESS_DARK, Palette.BUSINESS_LIGHT, Palette.BUILDING_DARK, Palette.BUILDING_LIGHT
-    };
-
-    /** One part of the basket: its name, its weight, its colour and what its key says. */
-    record BasketPart(String name, double weight, String colour, String words) { }
-
-    /**
-     * The basket in force, part by part (pure: the probe reads them): each
-     * component's weight (PriceIndex.getWeight()) and its own inflation over
-     * the year off History's line for it (YearBook.componentInflation()) -
-     * or, with less than a year of the line, its change since the line began.
-     */
-    List<BasketPart> basketParts() {
-        PriceIndex px = ui.game.getPriceIndex();
-        HistorySave h = ui.game.getHistorySave();
-        List<BasketPart> out = new ArrayList<>();
-        for (int k = 0; k < PriceIndex.COMPONENTS; k++) {
-            String name = PriceIndex.COMPONENT_NAMES[k];
-            double w = px.getWeight(k);
-            String share = Math.round(w * 100) + "%" + (k == PriceIndex.LUXURY && px.isLuxuryCapped()
-                    ? ", capped at " + pct0(PriceIndex.LUXURY_WEIGHT_CAP) : "");
-            double year = YearBook.componentInflation(h, k);
-            String move;
-            if (Double.isFinite(year)) {
-                move = signedPct1(year) + " over the year";
-            } else {
-                int recorded = h.monthsRecorded(HistorySave.indexKey(k));
-                double since = recorded >= 2 ? h.changeOver(HistorySave.indexKey(k), recorded - 1) : Double.NaN;
-                List<Integer> months = h.getMonth();
-                move = Double.isFinite(since) && !months.isEmpty()
-                        ? signedPct1(since) + String.format(" since m%,d", months.get(months.size() - recorded))
-                        : "recorded from this build on";
-            }
-            out.add(new BasketPart(name, w, BASKET_RAMP[k], name + " " + share + " · " + move));
-        }
-        return out;
-    }
-
-    /** What the PRICES card says of the basket in force: when it was struck, or that it is still to be. */
-    String basketWords() {
-        PriceIndex px = ui.game.getPriceIndex();
-        if (!px.isBased()) return "no basket yet: it is fixed after " + PriceIndex.SETTLING_MONTHS + " months of real shopping";
-        if (px.isLinkPending()) return "basket linked next month: the current basket opens where this save's left off";
-        return String.format("a basket of m%,d", px.getLinkedMonth());
-    }
-
-    /** P30. */
-    static final String SWING_INFO = "Prices here have more than doubled and come back at some point. "
-            + "Wages, rents and every debt in the city were struck against "
-            + "those levels as they passed, and the people who lived through "
-            + "it did not get that back. Today's number does not show it.";
-    /** P31, once the money has been reformed. */
-    static final String REFORMED_INFO = "The index is measured against the city's first basket in founding money, "
-            + "chained through every basket struck since, and stays comparable across reforms precisely because a "
-            + "reform divides every base too.";
-
-    /**
-     * THE PRICES (R4): the index since founding; where it has been - the
-     * dearest and the cheapest, on a bar, today marked (Jerus, 2026-09-14:
-     * "something as well that stores the highest price index and lowest") -
-     * once the two marks have parted; the world's; the money's name.
-     */
-    VBox pricesCard(PriceIndex px) {
-        WorldEconomy world = ui.game.getWorldEconomy();
-        Denomination unit = ui.game.getDenomination();
-        String info = "Today's level is one sample of a path that moves: cities that finish near founding prices "
-                + "can have been to three times them and back, and those are not the same place to live. "
-                + (px.swing() >= 2 ? SWING_INFO + " " : "") + (unit.getReforms() > 0 ? REFORMED_INFO : "");
-        VBox c = card(cardHead(Icons.COIN, Palette.MONEY, "PRICES", info,
-                figure(String.format("%.3f", px.getIndex()) + "× founding", Palette.SIZE_HEADING + 2, Palette.TEXT_HEAD)),
-                muted(basketWords()));
-        if (px.swing() > 1.005) {
-            List<Tick> ticks = List.of(
-                    new Tick(px.getTrough(), Palette.TEXT_MUTED, 2, String.format("cheapest %.3f, m%,d", px.getTrough(), px.getTroughMonth()), null),
-                    new Tick(px.getIndex(), Palette.MONEY, 3, null, "today " + String.format("%.3f", px.getIndex())),
-                    new Tick(px.getPeak(), Palette.TEXT_MUTED, 2, String.format("dearest %.3f, m%,d", px.getPeak(), px.getPeakMonth()), null));
-            c.getChildren().addAll(Kept.scope("swing", () -> List.<Node>of(
-                    segmentBar(List.of(Segment.of(px.getIndex(), Palette.MONEY_LIGHT)), px.getPeak() * 1.1, ticks, 0, 8),
-                    muted(String.format("swung %.2fx between its cheapest and its dearest", px.swing())))));
-        } else {
-            c.getChildren().add(Kept.scope("noRange", () -> muted("The dearest and the cheapest it has been are still today's: no range yet.")));
-        }
-        /*
-         * THE BASKET (0.7.45): the weights it is struck on, one bar, each part
-         * keyed with its own inflation over the year - so a player sees which
-         * price is moving the index, and that a link re-weighs it.
-         */
-        if (px.isBased() && !px.isLinkPending()) {
-            c.getChildren().addAll(Kept.scope("basket", () -> {
-                List<BasketPart> parts = basketParts();
-                List<Segment> segs = new ArrayList<>();
-                FlowPane key = Kept.flow(14, 4);
-                for (BasketPart p : parts) {
-                    if (!(p.weight() > 0)) continue;
-                    segs.add(new Segment(p.weight(), p.colour(), false, null, null, p.words(), null));
-                    key.getChildren().add(Kept.scope("part:" + p.name(), () -> keySwatch(p.colour(), p.words())));
-                }
-                return List.<Node>of(words("THE BASKET", Palette.SIZE_LABEL, Palette.TEXT_LABEL),
-                        segmentBar(segs, 1, List.of(), 0, 12), key);
-            }));
-        }
-        List<Node> lines = new ArrayList<>();
-        // ...the US's where the dollar's prices follow its path (WN4, D29), the world's on the walk.
-        if (world != null) lines.add(Kept.scope("world", () -> cardLine(world.isOnUsPath() ? "The US's, likewise" : "The world's, likewise",
-                String.format("%.3f", world.getPriceLevel()), null)));
-        if (unit.getReforms() > 0) {
-            lines.addAll(Kept.scope("reformed", () -> List.<Node>of(
-                    cardLine("The money is the", unit.name(ui.game.getCurrency()), null),
-                    cardLine("...one of which is", String.format("%,.0f founding", unit.getUnit()), null))));
-        }
-        c.getChildren().addAll(lines);
-        return c;
-    }
 
     /* =====================================================================
        MONEY - the currency (XR2, 2026-10-22)
@@ -6127,95 +5599,6 @@ final class PolicyScreen {
                 + "only thing in this game that is purely a change of units.";
     }
 
-    /**
-     * THE CURRENCY REFORM, which is a change of units and says so.
-     *
-     * Jerus: "perhaps even so often the player presses a button and everything
-     * gets divided by 10, or 100, or whatever, so that bread doesnt show as
-     * 300M and we start getting binary rounding issues all over the place."
-     *
-     * The screen's whole job is to make clear that nothing is being taken away.
-     * A player who has just watched their treasury go from $84 billion to $840
-     * million needs to see, in the same instant, that the loaf went from $3.00
-     * to $0.03 and that they can still buy exactly as many loaves. So the
-     * preview shows a before-and-after of things they know the price of,
-     * and the wording is about ZEROS rather than about value.
-     */
-    void reformPage(VBox page) {
-        Denomination unit = ui.game.getDenomination();
-        double index = ui.game.getPriceIndex().getIndex();
-        VBox head = card(cardHead(Icons.BANKNOTE, Palette.MONEY, "LOPPING THE ZEROS OFF", reformInfo(), null),
-                line(firstWords(reformInfo()), reformInfo()),
-                figure(String.format("%s of %s", Formats.times(index), Formats.times(Denomination.UNLOCK_AT)), Palette.SIZE_LEAD, Palette.TEXT_HEAD),
-                bulletBar(index, Denomination.UNLOCK_AT, Palette.MONEY, 0, "prices since founding, against where a reform unlocks"));
-        page.getChildren().add(head);
-        if (!ui.game.canReformCurrency()) {
-            String notYet = String.format("The numbers are not hard to read yet. At %.0f times "
-                    + "founding prices this becomes available, and until then a reform "
-                    + "would be a change of units nobody asked for.", Denomination.UNLOCK_AT);
-            head.getChildren().add(Kept.scope("notYet", () -> noteLine("Not yet: " + firstWords(notYet), notYet, 1100)));
-            return;
-        }
-
-        double factor = staged("reform", 0);
-        FlowPane pick = Kept.flow(6, 6);
-        for (double f : Denomination.FACTORS) {
-            boolean can = unit.canLop(f);
-            final double chosen = f;
-            pick.getChildren().add(Kept.scope("factor:" + f, () -> stepChip(String.format("%,.0f to 1", chosen),
-                    () -> { if (can) { stage("reform", chosen); showPolicyMenu(); } },
-                    !can || factor != chosen)));
-        }
-        page.getChildren().add(sectionHead("HOW MANY OLD FOR ONE NEW", foreignInfo(), quiet(factor > 0
-                ? "one new one for " + String.format("%,.0f", factor) + " of today's" : "pick one; nothing happens until you do")));
-        page.getChildren().add(pick);
-        if (factor <= 0) {
-            page.getChildren().add(Kept.scope("pickOne", () -> muted("Pick how many of today's " + ui.game.getCurrency().plural() + " one new one should "
-                    + "be worth. Nothing happens until you do.")));
-            return;
-        }
-        ham.citybuildersim.sectors.Retail shops = ui.game.getSectors().retail();
-        ham.citybuildersim.sectors.RealEstate landlords = ui.game.getSectors().realEstate();
-        LabourMarket labour = ui.game.getLabourMarket();
-        ForeignAccounts fx = ui.game.getForeignAccounts();
-        page.getChildren().add(row(
-                Kept.scope("shelf", () -> priceTag("A unit on the shelf", unitPrice(shops.getStoreSellPrice()), unitPrice(shops.getStoreSellPrice() / factor))),
-                Kept.scope("rent", () -> priceTag("Rent, per person housed", unitPrice(landlords.getRentPrice()), unitPrice(landlords.getRentPrice() / factor))),
-                Kept.scope("wage", () -> priceTag("The minimum wage", unitPrice(labour.cashMinimumWage()), unitPrice(labour.cashMinimumWage() / factor))),
-                Kept.scope("cash", () -> priceTag("The city's cash", money(ui.game.getCash()), money(ui.game.getCash() / factor))),
-                // A RATE, NOT A SUM: local money per US dollar, so it is divided, never multiplied into dollars.
-                Kept.scope("dollar", () -> priceTag("US$1 costs", fxRate(fx.getRate()), fxRate(fx.getRate() / factor))),
-                Kept.scope("one", () -> priceTag("One new one is", "1 of today's", String.format("%,.0f of today's", factor)))));
-        String now = unit.name(ui.game.getCurrency()), then = afterName(unit, factor, ui.game.getCurrency());
-        page.getChildren().add(Kept.scope("foot", () -> {
-            Pieces.ActionButton go = actionButton(Icons.BANKNOTE, Palette.MONEY, ACTION_TALL,
-                    new Press(Look.GO, "Issue the new " + ui.game.getCurrency().name(),
-                            "the " + now + " becomes the " + then + ": one for " + String.format("%,.0f", factor)),
-                    () -> {
-                        if (ui.game.reformCurrency(factor)) {
-                            GameLog.note(String.format("Currency reform: one new %s for %,.0f old ones.",
-                                    ui.game.getCurrency().name(), factor));
-                        }
-                        dropProposal();
-                        ui.redraw();
-                    });
-            go.setMaxWidth(420);
-            Pieces.ActionButton no = actionButton(Icons.CLOSE, Palette.TEXT_LABEL, ACTION_INLINE,
-                    new Press(Look.CHOOSE, "Leave it as it is", null), () -> { dropProposal(); ui.redraw(); });
-            no.setMaxWidth(200);
-            HBox foot = Kept.row(10, go, no);
-            foot.setAlignment(Pos.CENTER_LEFT);
-            return foot;
-        }));
-    }
-
-    /** P40. */
-    String foreignInfo() {
-        return "Everything foreign stays where it is. A debt owed in US dollars is still "
-                + "owed in US dollars, and food bought abroad still costs abroad what it "
-                + "always did - what changes is the number of " + ui.game.getCurrency().plural()
-                + " it takes to buy one.";
-    }
 
     /** One price tag: what it is, today, and after the reform in the accent. */
     static VBox priceTag(String what, String before, String after) {

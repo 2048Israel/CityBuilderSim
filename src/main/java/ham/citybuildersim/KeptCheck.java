@@ -9519,6 +9519,9 @@ public class KeptCheck {
         };
     }
 
+    /** The central bank's The dials page (UX22): where the policy rate, the target, how strictly and the currency's reform are set. */
+    static final String DIALS = KeptBench.CENTRAL_DIALS;
+
     /** A choice that opens a page of Policy. */
     static Choice policyPage(String area, String page) {
         return choice(area + " › " + page, policyOn(area, page));
@@ -9565,7 +9568,7 @@ public class KeptCheck {
         final String agri = KeptBench.policyZonePage(Sectors.AGRICULTURE);
         List<KeptBench.Page> pages = new ArrayList<>(List.of(hub));
         pages.add(fx(() -> bench.policy("Policy, Taxes' Profit page", "Taxes", "Profit")));
-        pages.add(fx(() -> bench.policy("Policy, Money's policy rate page", "Money", "The policy rate")));
+        pages.add(fx(() -> bench.policy("Policy, Money's currency page", "Money", "The currency")));
         pages.add(fx(() -> bench.policy("Policy, Promises' Schools page", "Promises", "Schools")));
         pages.add(fx(() -> bench.policy("Policy, Promises' Food page", "Promises", "Food")));
         pages.add(fx(() -> bench.policy("Policy, Zoning's ground", "Zoning", ground)));
@@ -9604,7 +9607,9 @@ public class KeptCheck {
         zones.add(drop("...dropped"));
         pageReshapedCaused(g, bench, hub, 77, zones);
 
-        // Folds and lines: a payer's own move on Who pays, the zero payers, the rate's history, a course's own price, the food rows. (UX23: each tax's
+        // Folds and lines: a payer's own move on Who pays, the zero payers, a course's own price, the food rows. (UX22: the rate page's history fold,
+        // "the price level and the policy rate, since founding", went with the page, and The dials draw no fold: no page of Policy has it to hold on.
+        // UX23: each tax's
         // table fold went with Taxes' seven pages, slice 4, and the floor's table with Wages' slice 5: Who pays has the payers' rows and the folded
         // zero payers, the floor's page no fold, so "the table fold opened adds to the page" (each tax) and "the floor's table opened/closed" have
         // no page to hold on.)
@@ -9629,9 +9634,7 @@ public class KeptCheck {
             folds.add(policyAllClosed(which + ": all closed"));
         }
         folds.add(policyPage("Wages", "The floor"));
-        folds.add(policyPage("Money", "The policy rate"));
-        folds.add(policyFold("the rate page's history fold opened", "rate:history", true, true));
-        folds.add(policyFold("...closed", "rate:history", false, false));
+        folds.add(policyPage("Money", "The currency"));
         folds.add(policyPage("Promises", "Schools"));
         for (EducationType kind : EducationType.values()) {
             if (kind != EducationType.NONE) folds.add(policyFold("a course's own price opened: " + kind.name(), "course:" + kind.name(), true, false));
@@ -9668,7 +9671,7 @@ public class KeptCheck {
         staged.add(policyPage("Wages", "The floor"));
         staged.add(stage("the floor staged", "floor", 3000));
         staged.add(drop("...dropped"));
-        staged.add(policyPage("Money", "The policy rate"));
+        staged.add(policyPage("Money", "The currency"));
         staged.add(stage("the policy rate staged", "policy", .07));
         staged.add(drop("...dropped"));
         for (String[] pk : new String[][] {{"Pensions", "contrib", "pension"}, {"Out of work", "eiPremium", "eiBenefit"}, {"Food", "foodAssistance", "foodAssistance"},
@@ -9687,7 +9690,9 @@ public class KeptCheck {
         staged.add(choice("...dropped", b -> { b.policyDrop(); b.policyLine("course:UNIVERSITY", false); return null; }));
         pageReshapedCaused(g, bench, hub, 77, staged);
 
-        // The currency page and the reform page under every regime the city can reach (the regime put back after).
+        // The currency page, and the tray with the reform staged, under every regime the city can reach (the regime put back after). (UX22: the rate's
+        // page and the reform's are The dials' now, drawn under every regime by section 104's pages and held by 78's dials; Policy's frame keeps the
+        // staged reform in its tray, on the currency page.)
         ForeignAccounts.Regime regimeWas = g.getForeignAccounts().getRegime();
         for (ForeignAccounts.Regime regime : ForeignAccounts.Regime.values()) {
             fx(() -> {
@@ -9707,8 +9712,7 @@ public class KeptCheck {
             money.add(choice("...the payer and the aim staged", b -> { b.policyStage("xr:payer", 1); b.policyStage("xr:aim", 1); return null; }));
             money.add(stage("...the spread staged", "xr:spread", .01));
             money.add(drop("...dropped"));
-            money.add(policyPage("Money", "The policy rate"));
-            money.add(policyPage("Money", "Currency reform"));
+            money.add(policyPage("Money", "The currency"));
             money.add(stage("the reform's factor staged", "reform", 10));
             money.add(drop("...dropped"));
             pageReshapedCaused(g, bench, hub, 77, money);
@@ -9848,10 +9852,31 @@ public class KeptCheck {
                          java.util.function.DoubleFunction<String> says) throws Exception {
         System.out.println("\n--- 78: the controls: " + what + " ---");
         KeptBench.Page p = fx(() -> bench.policy(what, area, page, open));
+        holdDialOn(g, bench, what, p, bench::showPolicy, true, pick, key, trayShows, cardEffects, atOnce, says);
+    }
+
+    /**
+     * Section 78's dial on The dials (UX22: the policy rate and the target's ladder moved there from Policy's Money page), held as holdDial holds
+     * one: the same press, drag, month, release and drop, on the Bank tab drawn through its own show method. The Bank tab draws no Policy tray
+     * (a staged rate shows on The dials' own foot), so the two checks of the tray are Policy's alone.
+     */
+    static void dialsDial(Game g, KeptBench bench, String what,
+                          java.util.function.Function<List<javafx.scene.control.Slider>, javafx.scene.control.Slider> pick,
+                          String key, boolean cardEffects, AtOnce atOnce, java.util.function.DoubleFunction<String> says) throws Exception {
+        System.out.println("\n--- 78: the controls: " + what + " ---");
+        KeptBench.Page p = fx(() -> bench.central(what, DIALS));
+        holdDialOn(g, bench, what, p, bench::showBank, false, pick, key, false, cardEffects, atOnce, says);
+    }
+
+    /** holdDial's body on a page and the show method that draws it (`trayed`: the page is Policy's, with the tray under its vitals). */
+    private static void holdDialOn(Game g, KeptBench bench, String what, KeptBench.Page p, Runnable show, boolean trayed,
+                                   java.util.function.Function<List<javafx.scene.control.Slider>, javafx.scene.control.Slider> pick,
+                                   String key, boolean trayShows, boolean cardEffects, AtOnce atOnce,
+                                   java.util.function.DoubleFunction<String> says) throws Exception {
         Held h = fx(() -> {
             Held r = new Held();
             bench.home(p);
-            bench.showPolicy();
+            show.run();
             bench.passes();
             javafx.scene.control.Slider bar = pick.apply(bench.policySliders());
             if (bar == null) {
@@ -9880,7 +9905,7 @@ public class KeptCheck {
             };
             reading.textProperty().addListener(hearText);
             reading.styleProperty().addListener(hearStyle);
-            bench.showPolicy();
+            show.run();
             bench.passes();
             r.sameReading = KeptBench.readingOf(pick.apply(bench.policySliders())) == reading;
             // The counter is not deaf: a text set by hand is heard.
@@ -9890,7 +9915,7 @@ public class KeptCheck {
             r.control = heard[0] - r.heardText;
             reading.textProperty().removeListener(hearText);
             reading.styleProperty().removeListener(hearStyle);
-            bench.showPolicy();
+            show.run();
             bench.passes();
             // (a) pressed, dragged two steps, a month lands.
             KeptBench.press(bar);
@@ -9905,7 +9930,7 @@ public class KeptCheck {
             // is held until a month lands in which the thumb's rate takes a dollar more or less than the city's.)
             do {
                 month(g);
-                bench.showPolicy();
+                show.run();
                 bench.passes();
                 if (!"base:profit".equals(key)) break;
                 TaxPolicy live = g.getEconomyManager().getTaxPolicy(), at = live.copy();
@@ -9935,7 +9960,7 @@ public class KeptCheck {
             // (c) the staged change dropped (or the model put back): the page equal again.
             if (atOnce == null) bench.policyDrop();
             else atOnce.putBack().run();
-            bench.showPolicy();
+            show.run();
             bench.passes();
             r.dropped = againstNewHeld(bench, p, false);
             r.trayGone = bench.policyTray() == null;
@@ -9978,11 +10003,11 @@ public class KeptCheck {
         } else {
             check("...the change is applied at once, the model at the thumb (" + h.cityAfter + ")", Math.abs(h.cityAfter - h.thumb) < 1e-6);
         }
-        check(trayShows ? "...the tray shows it" : "...(this dial keeps its own Apply, or applies at once: no tray)", h.tray == trayShows);
+        if (trayed) check(trayShows ? "...the tray shows it" : "...(this dial keeps its own Apply, or applies at once: no tray)", h.tray == trayShows);
         check("...and the page is the same slider, kept, equal to a page built new", h.same && h.differs == null);
         if (h.differs != null) System.out.println("  " + h.differs);
-        check(atOnce == null ? "the staged change dropped: the tray is gone and the page equal to a page built new"
-                : "the model put back (" + h.cityBack + "): the page equal to a page built new", h.trayGone && h.dropped == null
+        check(atOnce == null ? (trayed ? "the staged change dropped: the tray is gone and the page equal to a page built new" : "the staged change dropped: the page equal to a page built new")
+                : "the model put back (" + h.cityBack + "): the page equal to a page built new", (!trayed || h.trayGone) && h.dropped == null
                 && (atOnce == null || Math.abs(h.cityBack - h.cityAt) < 1e-9));
         if (h.dropped != null) System.out.println("  " + h.dropped);
     }
@@ -10087,25 +10112,62 @@ public class KeptCheck {
         }
     }
 
-    /** Section 78: the controls on Policy - a tax page's rate dial, the policy rate's, a zone's ground dial, and a card coming in front of a held dial. */
+    /**
+     * Section 78's HOW STRICT (KP2b): a slider on the policy rate page until UX22, and on The dials a choice of five chips, which cannot be held. What a
+     * held thumb proved of it is proved of a press now: the chip applies at once (and stages nothing), the line under the dial says what the rule would
+     * set at that step, the page kept equals a page built new, and the model put back, equal again.
+     */
+    static void strictChips(Game g, KeptBench bench, int was) throws Exception {
+        System.out.println("\n--- 78: the controls: HOW STRICT's chips, on The dials ---");
+        KeptBench.Page p = fx(() -> bench.central("HOW STRICT on The dials", DIALS));
+        for (DebtManager.Strictness to : DebtManager.Strictness.values()) {
+            if (to.ordinal() == was) continue;
+            Object[] r = fx(() -> {
+                g.getDebtManager().setStrictness(DebtManager.Strictness.at((int) was));
+                bench.home(p);
+                bench.showBank();
+                bench.passes();
+                boolean pressed = bench.pressChip(to.words);
+                bench.showBank();
+                bench.passes();
+                boolean applied = g.getDebtManager().getStrictness() == to;
+                boolean staged = bench.policyStaged().containsKey("strict");
+                boolean says = bench.pageSays(KeptBench.strictLine(g, to.ordinal()));
+                String differs = againstNewHeld(bench, p, false);
+                g.getDebtManager().setStrictness(DebtManager.Strictness.at((int) was));
+                bench.showBank();
+                bench.passes();
+                String back = againstNewHeld(bench, p, false);
+                return new Object[]{pressed, applied, staged, says, differs, back};
+            });
+            check("HOW STRICT: the chip \"" + to.words + "\" is on The dials to press", (boolean) r[0]);
+            check("...it applies at once (" + to + ")", (boolean) r[1]);
+            check("...and stages nothing", !(boolean) r[2]);
+            check("...the line under the dial says what the rule would set at that step", (boolean) r[3]);
+            check("...and the page is equal to a page built new", r[4] == null);
+            if (r[4] != null) System.out.println("  " + r[4]);
+            check("...the model put back: the page equal to a page built new", r[5] == null);
+            if (r[5] != null) System.out.println("  " + r[5]);
+        }
+    }
+
+    /** Section 78: the controls on Policy - a tax page's rate dial, a zone's ground dial, and a card coming in front of a held dial - and the central bank's dials, the policy rate's, the target's and HOW STRICT's (The dials since UX22). */
     static void kp6Controls(Game g, KeptBench bench) throws Exception {
         // UX23: a tax has no page of its own rate any more (Who pays on a tax has the payers' dials; the rates are Taxes' one page's THE RATES): the
         // three income rates as one dial, and, unlinked, a dial each (profit's is the one that waits for a month in which its rate takes a dollar more or less).
         policyDial(g, bench, "the Taxes page's together dial (the three income rates)", "Taxes", "Everything", "income", true);
         holdDial(g, bench, "the Taxes page's profit dial, the three unlinked", "Taxes", "Everything", new String[] {KeptBench.TAXES_UNLINKED},
                 all -> all.isEmpty() ? null : all.get(0), "base:profit", true, true, null, null);
-        policyDial(g, bench, "the policy rate's dial", "Money", "The policy rate", "policy", false);
-        // KP2b: the dials that apply at once, on the policy rate page after its own (the target's ladder, then HOW STRICT's, whose line under it says what
-        // the rule would set at the step under the thumb), held and released into the model, which is put back after.
+        // UX22: the policy rate's dial, the target's ladder and HOW STRICT are on Bank > Central bank > The dials, the policy rate's the first slider of the
+        // page (staged on release, as it was on the policy rate page) and the target's the second.
+        dialsDial(g, bench, "the policy rate's dial, on The dials", all -> all.isEmpty() ? null : all.get(0), "policy", true, null, null);
+        // KP2b: the dial that applies at once, on The dials after the policy rate's (the target's ladder), held and released into the model, which is put
+        // back after.
         double[] was = fx(() -> new double[]{g.getDebtManager().getInflationTarget(), g.getDebtManager().getStrictness().ordinal()});
-        int strictTop = DebtManager.Strictness.values().length - 1;
-        holdDial(g, bench, "the policy rate page's target ladder", "Money", "The policy rate",
-                sliderAt(1, DebtManager.MIN_INFLATION_TARGET, DebtManager.MAX_INFLATION_TARGET), null, false, false,
+        dialsDial(g, bench, "The dials' target ladder",
+                sliderAt(1, DebtManager.MIN_INFLATION_TARGET, DebtManager.MAX_INFLATION_TARGET), null, false,
                 new AtOnce(() -> g.getDebtManager().getInflationTarget(), () -> g.getDebtManager().setInflationTarget(was[0])), null);
-        holdDial(g, bench, "HOW STRICT on the policy rate page", "Money", "The policy rate", sliderAt(2, 0, strictTop), null, false, false,
-                new AtOnce(() -> (double) g.getDebtManager().getStrictness().ordinal(),
-                        () -> g.getDebtManager().setStrictness(DebtManager.Strictness.at((int) was[1]))),
-                v -> KeptBench.strictLine(g, v));
+        strictChips(g, bench, (int) was[1]);
         policyDial(g, bench, "a zone's ground dial", "Zoning", KeptBench.policyZonePage(Sectors.AGRICULTURE), "zone:" + Sectors.AGRICULTURE + ":size", true);
         // KP2b: a card of several dials, a dial that is not its first - ITS TAXES, whose second dial is the sales tax's (open from the founding
         // since OP1), on the first sector whose card says something would move when it is dragged (a sector that pays no sales tax in this city
@@ -10380,7 +10442,7 @@ public class KeptCheck {
                     () -> bench.governmentOpen(p), bench::showGovernment));
         }
         quiet.add(new Quiet("the Policy hub", fx(bench::policy), () -> bench.policyOpen(null, null), bench::showPolicy));
-        for (String[] ap : new String[][] {{"Taxes", "Profit"}, {"Money", "The policy rate"}, {"Zoning", "The ground"}}) {
+        for (String[] ap : new String[][] {{"Taxes", "Profit"}, {"Money", "The currency"}, {"Zoning", "The ground"}}) {
             quiet.add(new Quiet("the Policy " + ap[0] + " › " + ap[1] + " page", fx(() -> bench.policy("the Policy " + ap[0] + " › " + ap[1] + " page", ap[0], ap[1])),
                     () -> bench.policyOpen(ap[0], ap[1]), bench::showPolicy));
         }
@@ -10485,7 +10547,7 @@ public class KeptCheck {
         where.add(new Where("Trade", "the Trade tab's " + trade.get(2) + " page", fx(() -> bench.trade("the Partners table of the year", trade.get(2))),
                 b -> { b.tradeSpan(true); return null; }));
         where.add(new Where("Policy", "the Policy hub", fx(bench::policy), b -> null));
-        for (String[] ap : new String[][] {{"Taxes", "Profit"}, {"Money", "The policy rate"}, {"Promises", "Schools"}, {"Zoning", "The ground"}}) {
+        for (String[] ap : new String[][] {{"Taxes", "Profit"}, {"Money", "The currency"}, {"Promises", "Schools"}, {"Zoning", "The ground"}}) {
             where.add(new Where("Policy", "Policy's " + ap[0] + " › " + ap[1] + " page", fx(() -> bench.policy("Policy's " + ap[0] + " › " + ap[1] + " page", ap[0], ap[1])), b -> null));
         }
         java.util.Map<String, int[]> perScreen = new java.util.LinkedHashMap<>();
@@ -11795,16 +11857,16 @@ public class KeptCheck {
         double value, want, back, city;
     }
 
-    /** Section 91 (KP2b/KP2c): disabled policy-rate dial releases at scene (pressed/dragged), clears held/valueChanging, follows a new staged value and returns when dropped. */
+    /** Section 91 (KP2b/KP2c): disabled policy-rate dial (on The dials since UX22) releases at scene (pressed/dragged), clears held/valueChanging, follows a new staged value and returns when dropped. */
     static void greyedWhileHeld(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 91: a slider greyed while held lets go ---");
-        KeptBench.Page p = fx(() -> bench.policy("Policy, Money's policy rate page", "Money", "The policy rate"));
+        KeptBench.Page p = fx(() -> bench.central("The dials' policy rate", DIALS));
         for (boolean dragged : new boolean[]{false, true}) {
             String how = dragged ? "pressed and dragged a step" : "pressed";
             Greyed r = fx(() -> {
                 Greyed x = new Greyed();
                 bench.home(p);
-                bench.showPolicy();
+                bench.showBank();
                 bench.passes();
                 javafx.scene.control.Slider bar = bench.policySliders().isEmpty() ? null : bench.policySliders().get(0);
                 if (bar == null) {
@@ -11829,7 +11891,7 @@ public class KeptCheck {
                 bar.setDisable(false);
                 // The city's value (what the page is asked to show) elsewhere: a draw puts the thumb on it.
                 bench.policyStage("policy", x.want);
-                bench.showPolicy();
+                bench.showBank();
                 bench.passes();
                 x.sameBar = bench.policySliders().get(0) == bar;
                 x.value = bar.getValue();
@@ -11837,7 +11899,7 @@ public class KeptCheck {
                 x.heldAfter = KeptBench.held(bar);
                 x.differs = againstNew(bench, p);
                 bench.policyDrop();
-                bench.showPolicy();
+                bench.showBank();
                 bench.passes();
                 x.back = bar.getValue();
                 x.dropped = againstNew(bench, p);
@@ -12982,8 +13044,10 @@ public class KeptCheck {
         check("the sweep counts an equal raw Region.setPrefSize (" + layouts[1] + ")", layouts[1] > 0);
         check("the sweep counts an equal raw HBox.setMargin (" + layouts[2] + ")", layouts[2] > 0);
         boolean[] drag = fx(() -> {
-            KeptBench.Page p = bench.policy("the policy rate", "Money", "The policy rate");
+            KeptBench.Page p = bench.central("the policy rate", DIALS);
             bench.home(p);
+            // Nothing staged, as Policy's page opened (KeptBench.policyOpen drops the staged set): The dials share Policy's, and keep what was staged.
+            bench.policyDrop();
             bench.drawKept(p);
             bench.passes();
             javafx.scene.control.Slider bar = bench.policySliders().get(0);

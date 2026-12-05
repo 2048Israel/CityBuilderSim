@@ -40,8 +40,10 @@ import java.util.Set;
  *   1. EVERY DOOR. Each of the five areas opens by its hub tile (pressed as a hand presses it) and by open(area, null), on its first
  *      page, with the path line Policy > the area (> the page) and its first crumb a way back to the hub; the hub's "Moved:" links
  *      open the old doors; every one of the (area, page) names Policy had before UX23 (TODAYS, the old doors' list) opened by
- *      open(area, page) lands on homeOf's area and page and draws: all where they were but Money's Bank rules, which land on Credit,
- *      and Money's three other pages and Zoning's two still draw by their old doors.
+ *      open(area, page) lands on homeOf's area and page and draws: all where they were but Money's Bank rules, which land on Credit, and
+ *      Money's policy rate, its reform and Money with no page, which land on Bank > Central bank > The dials at the rate's and the reform's
+ *      row (UX22: the Bank tab shown, its central page The dials, the row's card in the page's window); Money's currency page and
+ *      Zoning's two still draw by their old doors.
  *
  *   2. IT FITS. Every Policy page (the hub, each area's pages, each old door's) at 1920 x 1080 and at the laptop's 1536 x 864, in the
  *      young town and in the city of millions (MoneyPagesCheck's, once): nothing stands past the page's side, no label is cut short
@@ -331,7 +333,8 @@ public class PolicyPagesCheck {
 
         b.openHub();
         String rate = land(() -> b.press("The dials ›"));
-        check("the hub's \"Moved:\" link to the dials opens Money's first page by its old door", ("Money/" + TODAYS.get(2)[1]).equals(rate), rate);
+        check("the hub's \"Moved:\" link to the dials opens The dials at the policy rate's row (the Bank tab, not a Policy page)",
+                "(showBankMenu)".equals(rate) && MoneyBench.DIALS.equals(b.bankAt()) && b.dialInView(MoneyBench.RATE), rate + " " + b.bankAt());
         b.openHub();
         String zoning = land(() -> b.press("Zoning ›"));
         check("...and its link to zoning opens Zoning's first page by its old door", ("Zoning/" + TODAYS.get(4)[1]).equals(zoning), zoning);
@@ -346,7 +349,10 @@ public class PolicyPagesCheck {
                 String[] tax = "Taxes".equals(area) ? TAX_HOMES.get(page) : null;
                 // The ladder's old name lands on the floor: UX20 moved its page to Services > Education > After school, and the floor's line is the door there.
                 boolean ladder = "Wages".equals(area) && "The ladder".equals(page);
-                String expected = moved ? MOVED_TO[0] + "/" + MOVED_TO[1] : tax != null ? "Taxes/" + tax[0] : "Research".equals(area) ? "Research/Research"
+                // Money's policy rate and its reform are The dials' since UX22: their names open the Bank tab on the central bank's dials, at the row.
+                boolean dials = PolicyBench.onTheDials(area, page);
+                String dialsRow = PolicyBench.dialsRow(page);
+                String expected = dials ? "(showBankMenu)" : moved ? MOVED_TO[0] + "/" + MOVED_TO[1] : tax != null ? "Taxes/" + tax[0] : "Research".equals(area) ? "Research/Research"
                         : ladder ? "Wages/The floor" : area + "/" + page;
                 b.openHub();
                 String landed = land(() -> b.open(area, page));
@@ -358,14 +364,20 @@ public class PolicyPagesCheck {
                 }
                 doors++;
                 if (OLD_DOORS.contains(area) && !moved) old++;
-                check(area + " > " + page + ": opens on " + expected + " (homeOf says " + home[0] + "/" + home[1] + ") and draws",
-                        landed.equals(expected) && expected.equals(home[0] + "/" + home[1]) && words.size() > 5, landed + ", " + words.size() + " words");
+                if (dials) {
+                    check(area + " > " + page + ": opens The dials at the " + ("Currency reform".equals(page) ? "reform's" : "policy rate's") + " row, in the Bank tab, and draws",
+                            landed.equals(expected) && MoneyBench.DIALS.equals(b.bankAt()) && b.dialInView(dialsRow) && dialsRow.equals("Currency reform".equals(page) ? MoneyBench.REFORM : MoneyBench.RATE)
+                                    && words.size() > 5, landed + " " + b.bankAt() + ", " + words.size() + " words");
+                } else {
+                    check(area + " > " + page + ": opens on " + expected + " (homeOf says " + home[0] + "/" + home[1] + ") and draws",
+                            landed.equals(expected) && expected.equals(home[0] + "/" + home[1]) && words.size() > 5, landed + ", " + words.size() + " words");
+                }
                 if (tax != null && tax[1] != null) {
                     check(area + " > " + page + ": Who pays opens on " + tax[1], tax[1].equals(b.whoTax()) && tax[1].equals(home.length > 2 ? home[2] : null), b.whoTax());
                 }
             }
         }
-        check("fixture: every name of today's doors was tried (" + doors + ") and Money's three other pages and Zoning's two are among them (" + old + ")",
+        check("fixture: every name of today's doors was tried (" + doors + ") and Money's three other names (two of them The dials') and Zoning's two are among them (" + old + ")",
                 doors == 24 && old == 5, doors + " doors, " + old + " old");
         out.printf("  section 1: %d assertions%n", asserted - was);
     }
@@ -399,10 +411,10 @@ public class PolicyPagesCheck {
         for (String[] row : TODAYS) {
             for (int i = 1; i < row.length; i++) {
                 String[] home = PolicyBench.homeOf(row[0], row[i]);
-                everyOld &= known.contains(home[0] + "/" + home[1]);
+                everyOld &= PolicyBench.onTheDials(row[0], row[i]) || known.contains(home[0] + "/" + home[1]);
             }
         }
-        check("fixture: " + pages.size() + " pages (the hub and each page of the five areas and the old doors), and every old name lands on one of them", everyOld);
+        check("fixture: " + pages.size() + " pages (the hub and each page of the five areas and the old doors), and every old name lands on one of them or on The dials", everyOld);
         passOver("the young town", pages);
         b.openHub();
         check("what the fit is worth: the hub's words held to a letter's width are seen as cut", b.faultsNarrowed().stream().anyMatch(f -> f.startsWith("cut")));
@@ -969,10 +981,15 @@ public class PolicyPagesCheck {
         out.printf("  section 5: %d assertions%n", asserted - was);
     }
 
-    /** The ladder left Wages for Services > Education > After school (UX20), Money's Bank rules are Credit's, and Money's other pages are old doors still. */
+    /**
+     * The ladder left Wages for Services > Education > After school (UX20), Money's Bank rules are Credit's, Money's policy rate and reform are
+     * The dials' (UX22), and Money's currency page is an old door still. (The four reds this check carried on Money > The policy rate - its words
+     * over words at the two windows in both cities - were that page's: it is no page of Policy's, so it is not in pages() to be measured here, and
+     * the same measure on The dials is MoneyPagesCheck's.)
+     */
     static void oldDoors() throws Exception {
-        check("the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The policy rate and Zoning's; Wages > The floor, the ladder's old name (UX20 moved it to Education), Credit, Taxes and Money > Bank rules are not",
-                !PolicyBench.oldDoorPage("Wages", "The ladder") && PolicyBench.oldDoorPage("Money", "The policy rate") && PolicyBench.oldDoorPage("Zoning", "The ground")
+        check("the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The currency and Zoning's; Wages > The floor, the ladder's old name (UX20 moved it to Education), Credit, Taxes and Money > Bank rules are not",
+                !PolicyBench.oldDoorPage("Wages", "The ladder") && PolicyBench.oldDoorPage("Money", "The currency") && PolicyBench.oldDoorPage("Zoning", "The ground")
                         && !PolicyBench.oldDoorPage("Wages", "The floor") && !PolicyBench.oldDoorPage("Credit", "Bank rules") && !PolicyBench.oldDoorPage("Taxes", null)
                         && !PolicyBench.oldDoorPage("Money", "Bank rules"));
         b.open("Wages", "The ladder");
@@ -980,6 +997,19 @@ public class PolicyPagesCheck {
                 && b.words().stream().anyMatch(w -> w.contains("After school")), b.at());
         b.open("Money", "Bank rules");
         check("open(Money, Bank rules) lands on Credit's page", "Credit/Bank rules".equals(b.at()), b.at());
+        check("the names set on The dials are Money's policy rate, its reform and Money with no page; its currency page and Bank rules are Policy's",
+                PolicyBench.onTheDials("Money", "The policy rate") && PolicyBench.onTheDials("Money", "Currency reform") && PolicyBench.onTheDials("Money", null)
+                        && !PolicyBench.onTheDials("Money", "The currency") && !PolicyBench.onTheDials("Money", "Bank rules") && !PolicyBench.onTheDials("Zoning", null)
+                        && !PolicyBench.onTheDials("Taxes", null));
+        for (String[] door : new String[][] {{"The policy rate", MoneyBench.RATE}, {"Currency reform", MoneyBench.REFORM}, {null, MoneyBench.RATE}}) {
+            b.openHub();
+            String landed = land(() -> b.open("Money", door[0]));
+            check("open(Money, " + door[0] + ") lands on Bank > Central bank > The dials at " + door[1] + ": the Bank tab on show, its central page The dials, the row's card in the window",
+                    "(showBankMenu)".equals(landed) && MoneyBench.DIALS.equals(b.bankAt()) && b.dialInView(door[1]), landed + " " + b.bankAt());
+        }
+        b.openHub();
+        String currency = land(() -> b.open("Money", "The currency"));
+        check("open(Money, The currency) lands on Policy's Money > The currency", "Money/The currency".equals(currency), currency);
     }
 
     /** One slider of the page with these ends and this step, its reading and value. */

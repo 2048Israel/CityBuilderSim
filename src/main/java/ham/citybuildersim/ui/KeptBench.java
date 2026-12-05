@@ -3503,6 +3503,9 @@ public final class KeptBench {
         return List.of(CentralBankScreen.PAGES);
     }
 
+    /** The central bank's The dials page (UX22): the policy rate, the target, how strictly, the holdings, the advances, the currency and its reform - central(name, CENTRAL_DIALS) draws it. */
+    public static final String CENTRAL_DIALS = CentralBankScreen.DIALS;
+
     /** A fold ("details"), a statement line or a borrower's sectors opened or closed, by its key, as a click on it would. */
     public void bankLine(String key, boolean open) {
         fold(ui.bankScreen.openLines, key, open);
