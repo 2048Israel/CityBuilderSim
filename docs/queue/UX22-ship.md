@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX22-u8H04Qth -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — UX22, Finances, the Bank, the central bank and Trade redrawn — 2026-12-04, ready, see docs/queue/UX22-notes.md

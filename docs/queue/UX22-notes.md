@@ -102,6 +102,10 @@ Order: the model, the save, then the screens (contract 4).
      and the scroll is not held against it. Main's city misses it because it plays a month for each page UX22 merged
      away (the sections that walk the Bank's and Trade's pages), so it enters the panel some 350 months later (6061 on
      UX20's tree) and H-K2's four months never meet 5898's figures.
+9. The third dry run at 804c24572 (main d302dd174, box run /home/jerus/cbs/runs/cbs-gate-UX22-u8H04Qth, 00:21 to
+   01:13): gate exit 0, known red only. KeptCheck's one red is GSS1's line (month 5898, 194.0 to 197.0 px, as on the
+   box before it); the panel's Term and Linked, MoneyPagesCheck and MapHooksCheck all OK. The gate-run line is the
+   ship file's first.
 
 ## Calls (★ a design choice)
 
