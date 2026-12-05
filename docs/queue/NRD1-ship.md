@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — NRD1, the nightly's two new reds on 0.9.279 — 2026-12-05, ready, see docs/queue/NRD1-notes.md
 
