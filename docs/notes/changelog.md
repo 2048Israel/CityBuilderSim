@@ -18,6 +18,9 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.282 — DK1, the share desk's room when its book is full — 2026-12-03, ready, see docs/queue/DK1-notes.md
+The share desk takes no lot from a limit's leftover that is only rounding. RS1 resolved its room under the caps at the cap's own size, but a cap on the bank's equity carries the rounding of the assets and liabilities equity is the difference of: on HN1's path a full desk's rooms ran to 158 steps of the cap, and DenominationCheck's twins took different dust lots from month 176. Each of the desk's rooms - under its caps, its bank's capital to spare, and its excess over the caps - is now resolved at the size of the bank's balance sheet (Exchange; Bank untouched). On main the capital carry's one-step residue bought 4.7e-8 shares of Real Estate in month 1912 of the default playtest and set its closing price; no longer. ExchangeCheck DK1-1 to DK1-3 cause each, red on main; DenominationCheck's decade on HN1's path holds to 1e-13, from eight lines red. No save format change.
+
 ### 0.9.281 — NRD1, the nightly's two new reds on 0.9.279 — 2026-12-05, ready, see docs/queue/NRD1-notes.md
 
 A month whose figures are not finite no longer poisons the city's hot money. When the city's rate or GDP came out as
