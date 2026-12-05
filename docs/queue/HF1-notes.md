@@ -286,6 +286,12 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
 - 12-05 00:10: main 0.9.278 (UX20, interface only, trace identical) was merged with --fast green (0a69976d4).
 - 12-05 01:30: main 0.9.279 (UX22, interface only; its vault floor is a keyed DataSave field, no clash with the
   FamilyModel tail) was merged, and SaveFileCheck is green on it (8115fa27e).
+- 12-05 05:25: main's new nightly red (NRD1, queued; PrizeCheck's "Invalid housing quantity" on 0.9.279) is on HF1 too,
+  on the laptop at 8115fa27e. It throws in section nineteen (`playHanded`), from `Game.clearTypedHousing` building a
+  `HousingChoice.Demand` (the guard on `count-sharing` or `budget`). That budget is struck from the income HF1's bid
+  changes for the working cells. Main throws without HF1, so the cause is in its six merges since 0.9.273 and is
+  NRD1's, but NRD1's bisect should know that HF1 touches the same line. PrizeCheck is nightly-only, so the gate does
+  not read it.
 - NEXT: on "HF1 DRY GO" (after UX21, the orchestrator 01:15), the ALL dry run, which is the pick, on the main it ships
   onto (merge again first if main moved). Then the gate-run line, the marker dropped last, and "HF1 ready at".
   The ready mail says that main's DeathRecordCheck known-red rows (gate.txt's wave line, known-reds' FS11) go stale
