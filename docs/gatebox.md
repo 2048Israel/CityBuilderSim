@@ -22,6 +22,11 @@ asked for it on record (2026-11-20: "if other sessions ask its there").
   JavaFX's Monocle (pom.xml, headless, in software), which needs Pango's text layout:
   `sudo apt install libpangoft2-1.0-0`. Without it every display harness fails, and
   the run says so in one line. See `docs/queue/GB5-notes.md`.
+- **A harness's JVM (GCL1):** on JDK 21 AllChecks adds `-XX:+UnlockDiagnosticVMOptions
+  -XX:GCLockerRetryAllocationCount=100` (diagnostic, the unlock first). G1's default 2 called
+  the heap full while Pisces held JNI critical regions on Monocle ("Retried waiting for
+  GCLocker too often": three lost dry runs); JDK 22's G1 pins regions instead (JEP 423).
+  See `docs/queue/GCL1-notes.md`.
 
 ## The soak: 7 hours, every test passed
 
