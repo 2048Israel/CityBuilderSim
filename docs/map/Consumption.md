@@ -66,7 +66,7 @@
 
 **Uses:** [ArrivalMix](ArrivalMix.md) (4), [PriceLevel](PriceLevel.md) (2), [FamilyStructure](FamilyStructure.md) (1)
 
-**Used by (9):** [BasketYearCheck](BasketYearCheck.md), [CityBasket](CityBasket.md), [ConsumptionCheck](ConsumptionCheck.md), [ForeignCheck](ForeignCheck.md), [Game](Game.md), [Motoring](Motoring.md), [PeopleScreen](PeopleScreen.md), [PriceLevelCheck](PriceLevelCheck.md), [ShadowBasket](ShadowBasket.md)
+**Used by (10):** [BasketYearCheck](BasketYearCheck.md), [CityBasket](CityBasket.md), [ConsumptionCheck](ConsumptionCheck.md), [ForeignCheck](ForeignCheck.md), [Game](Game.md), [Motoring](Motoring.md), [PeopleScreen](PeopleScreen.md), [PriceLevelCheck](PriceLevelCheck.md), [SectorView](SectorView.md), [ShadowBasket](ShadowBasket.md)
 
 ## Sections
 

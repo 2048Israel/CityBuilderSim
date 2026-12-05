@@ -66,7 +66,7 @@
 
 **Uses:** [Good](Good.md) (18), [BusinessInvestment](BusinessInvestment.md) (7), [Game](Game.md) (6), [JobType](JobType.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (4), [Formats](Formats.md) (2), [SectorStatements](SectorStatements.md) (2), [Sector](Sector.md) (1), [BuildingType](BuildingType.md) (1)
 
-**Used by (10):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [BusinessServicesCheck](BusinessServicesCheck.md), [CardCheck](CardCheck.md), [DistressBleedCheck](DistressBleedCheck.md), [EconomyManager](EconomyManager.md), [Game](Game.md), [GdpCheck](GdpCheck.md), [LongPlaytest](LongPlaytest.md), [PrizeCheck](PrizeCheck.md), [Sectors](Sectors.md)
+**Used by (11):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [BusinessServicesCheck](BusinessServicesCheck.md), [CardCheck](CardCheck.md), [DistressBleedCheck](DistressBleedCheck.md), [EconomyManager](EconomyManager.md), [Game](Game.md), [GdpCheck](GdpCheck.md), [LongPlaytest](LongPlaytest.md), [PrizeCheck](PrizeCheck.md), [SectorPictureCheck](SectorPictureCheck.md), [Sectors](Sectors.md)
 
 ## Sections
 

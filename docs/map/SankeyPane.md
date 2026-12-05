@@ -26,7 +26,7 @@
 
 **Uses:** [Sankey](Sankey.md) (48), [Kept](Kept.md) (32), [Palette](Palette.md) (30), [Formats](Formats.md) (2), [SectorScreen](SectorScreen.md) (2), [PanelPieces](PanelPieces.md) (1), [Pieces](Pieces.md) (1), [Money](Money.md) (1)
 
-**Used by (12):** [BankScreen](BankScreen.md), [BooksBench](BooksBench.md), [GovernmentScreen](GovernmentScreen.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [MoneyBench](MoneyBench.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [SankeyCheck](SankeyCheck.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorScreen](SectorScreen.md), [TradeScreen](TradeScreen.md)
+**Used by (13):** [BankScreen](BankScreen.md), [BooksBench](BooksBench.md), [GovernmentScreen](GovernmentScreen.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [MoneyBench](MoneyBench.md), [PanelBench](PanelBench.md), [PeopleScreen](PeopleScreen.md), [SankeyCheck](SankeyCheck.md), [SankeyPaneSections](SankeyPaneSections.md), [SectorPictureCheck](SectorPictureCheck.md), [SectorScreen](SectorScreen.md), [TradeScreen](TradeScreen.md)
 
 ## Sections
 
@@ -112,7 +112,7 @@
 | line | len | member | says |
 |---:|---:|---|---|
 | 186 | 67 | `SankeyPane()` |  |
-| 255 | 7 | `private static Label control(String words)` | A camera control: a word in a chip. |
+| 255 | 7 | `static Label control(String words)` | A camera control: a word in a chip. |
 | 268 | 3 | `public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open)` | The pane for this Sankey in a page's draw: the one the page made last time, told its Sankey, or a new one. |
 | 273 | 8 | `public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera)` | ...at the screen's camera, which a page built new shares, and the clock's redraw never moves. |
 | 288 | 4 | `public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, java.util.function.Function<Sankey.No...` | ...and with a picture beside each node's name (UX20, Jerus 12-02: a flow's labels carry their pictograms): {@code icon} gives the Icons path a node wears, or null for none, drawn at the label's size in the label's col... |
