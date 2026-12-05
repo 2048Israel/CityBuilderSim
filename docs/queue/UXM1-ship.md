@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — UXM1, the map's half of UX21: plants lit, the traffic lens, the chain's call-outs — 2026-12-05, ready, see docs/queue/UXM1-notes.md
 In the panel, the Sectors list's row under the pointer lights its sector's plants on the map beside it, red where the
