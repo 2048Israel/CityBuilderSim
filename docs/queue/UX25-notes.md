@@ -414,3 +414,14 @@ big HOME / Bread fixtures both pass. Observed money reads: young **22 views / 4 
 views**, big **7 / 0 / 2**. Final lines: bill equality **960**, additional-picture coverage **962**, selected-origin
 negative fixture **1052**. Log: `target/ux25-hf1-final-sector-harness.log`; wrapper:
 `target/ux25-hf1-final-sector.txt` (box returned in 199 s, maps regenerated, Stale **0 firm findings**).
+
+The first final KeptCheck call was routed to the laptop because the derived timing cache held **1.2 s** for
+KeptCheck, below check-box's five-second trip threshold. Stopped only its captured process tree, PID **26588**,
+then invalidated only that stale timing entry (backup `target/ux25-check-times-before.tsv`). The restarted
+call explicitly says **UX25's check runs on gatebox**; no harness, routing script or check law was changed.
+
+Final `./batch-check.sh --fast` on the unchanged restored code: compile OK (**4 s**), maps regenerated,
+Stale **0 firm findings**; `target/ux25-hf1-final-fast.txt`. Pick against main `102e9d5de`: **ALL 306**,
+review line **not needed - no money, saves or threading in the diff**. The orchestrator nevertheless
+requires REV-UX25d's short delta look at these restated harness lines; the provisional marker remains.
+No replacement dry run is started before that look and a new box slot.
