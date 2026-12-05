@@ -1051,6 +1051,12 @@ public class Equity {
     }
 
     public double getBoughtBackThisMonth(int company) { return listings[company].boughtBackThisMonth; }
+
+    /** The share of the company bought back and retired this month: the shares retired over those standing now and those retired; 0 with none retired (UX21, the share's page). */
+    public double boughtBackShare(int company) {
+        double retired = listings[company].boughtBackThisMonth, shares = listings[company].shares;
+        return retired > 0 && shares + retired > 0 ? retired / (shares + retired) : 0;
+    }
     public double getLifetimeBoughtBack(int company)  { return listings[company].lifetimeBoughtBack; }
 
     /* ---- its paid-in capital (0.7.75, the sector statements' R3) ---- */

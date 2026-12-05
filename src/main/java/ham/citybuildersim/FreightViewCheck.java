@@ -743,6 +743,56 @@ public class FreightViewCheck {
         stripSaved(g);
     }
 
+    /* ================================================================
+       8. THE FIRST STATION (UX21)
+       ================================================================ */
+
+    /** The investors' word, "no station yet", from the plan of a town with freight and no station: the getter's figures are the ones it says. */
+    static void firstStation() {
+        System.out.println("\n--- 8. the railway's first station: the getter's figures are the investors' word's (UX21) ---");
+        RailDepotCheck.Fx cat = new RailDepotCheck.Fx();
+        BuildingsTemplate depot = cat.t("Rail Depot"), spur = cat.t("Rail Spur");
+        double wants = depot.getStationTonnes() * Freight.MIN_LINE_UTILISATION;
+        Formats f = Formats.INSTANCE;
+
+        // Three towns with freight and no station, short of a first by different amounts: none laid, a spur standing (its tonnes are carried), and little freight.
+        RailDepotCheck.Fx[] towns = {
+                new RailDepotCheck.Fx().works(3).offer(wants - 1, 0),
+                new RailDepotCheck.Fx().works(3).stand("Rail Spur", 1).offer(wants + spur.getRailCapacity() - 1, 0),
+                new RailDepotCheck.Fx().works(3).offer(wants / 2, 0) };
+        String[] names = { "just short of the first's threshold", "a spur standing and the same short", "half the threshold" };
+        for (int k = 0; k < towns.length; k++) {
+            Freight fr = towns[k].fr;
+            Freight.FirstStation fs = fr.firstStationGap();
+            BusinessInvestment.Decision d = towns[k].plan();
+            String word = d.reason == null ? "" : d.reason;
+            report(names[k] + ": the getter is the smallest station, the shortfall the stations leave and the tonnes it wants for a first",
+                    fs != null && fs.station() == towns[k].t("Rail Depot") && same(fs.carry(), Math.max(0, fr.shortfalls().station()))
+                            && same(fs.wants(), wants) && Double.isFinite(fs.carry()) && fs.carry() < fs.wants(),
+                    fs == null ? "null" : String.format("%s, carries %,.1f, wants %,.1f", fs.station().getName(), fs.carry(), fs.wants()));
+            report("...and the investors' word says those figures: " + word,
+                    !d.build && fs != null && word.startsWith("no station yet: the first order is a " + fs.station().getName() + ", and ")
+                            && word.contains(", and " + f.count(fs.carry()) + " tonnes a month of freight is not enough for a first")
+                            && word.endsWith("(it wants " + f.count(fs.wants()) + " to be worth laying)"), "");
+            report("...and FreightView hands the screens the same record", fs != null && fs.equals(FreightView.firstStation(fr)), "");
+        }
+
+        // The same town at its threshold: the word is gone, and the getter reads what the order was for.
+        RailDepotCheck.Fx enough = new RailDepotCheck.Fx().works(3).offer(wants + 1, 0);
+        Freight.FirstStation fs = enough.fr.firstStationGap();
+        BusinessInvestment.Decision d = enough.plan();
+        report("a town with a first's worth of freight: the order is the station, and the getter's carry reaches what it wants",
+                d.build && d.template == enough.t("Rail Depot") && fs != null && fs.station() == d.template && fs.carry() >= fs.wants() && !d.reason.contains("no station yet"),
+                fs == null ? "null" : String.format("carries %,.1f of %,.1f", fs.carry(), fs.wants()));
+
+        // A station standing, or on site: no first station to name.
+        RailDepotCheck.Fx stands = new RailDepotCheck.Fx().works(3).stand("Rail Depot", 1).offer(wants - 1, 0);
+        assertTrue("a station standing: the getter is null, and so is the screens'", stands.fr.firstStationGap() == null
+                && FreightView.firstStation(stands.fr) == null);
+        assertTrue("...and the word is not said", stands.plan().reason == null || !stands.plan().reason.contains("no station yet"));
+        assertTrue("a railway with no catalogue has no first station to name", new Freight().firstStationGap() == null);
+    }
+
     public static void main(String[] args) throws Exception {
         noFreight();
         Game g = full("freightview-full");
@@ -754,6 +804,7 @@ public class FreightViewCheck {
         ports(g, v);
         shippers(g, v);
         strip(g);
+        firstStation();
         System.out.println();
         if (fails == 0) {
             System.out.println("FreightViewCheck: the Freight screens' figures - the legs, Haulage, Rail, Ports and the shippers are the model's own, and a city with no freight shows zeros: all passed");

@@ -92,6 +92,8 @@ import java.util.concurrent.TimeUnit;
  *      and Government's recurring lines retained after one-off lines fill a parked scope.
  * 104-106. Bank's choice and the central bank's pages: kept pages, equality, pictures and reshaping (CBK1), wide and in the panel.
  * 107. Build's pages wide and their filters, sorts and folds, after every other page (UX7).
+ * 108-112. UX21's redrawn pages (S8a): Sectors' three tabs and the list's orders, a sector's The month and Investors (the share's ladder and its Order book fold) wide and in the panel,
+ *      Infrastructure's four modes, the land office's Buy ground with a row's funding unfolded, and its Zoning tab with the picker open.
  *
  * WHY (FS5): the old header repeated several hundred lines of these methods' premises and labels;
  * this section map keeps the assertions discoverable while paying for the new checks machinery.
@@ -1865,22 +1867,36 @@ public class KeptCheck {
         KeptBench.Page page = fx(bench::infrastructure);
         pageKeptCaused(g, bench, page, 21);
         pageShows(g, bench, page, 22);
+        // UX21 S3: the Books page and the transit, freight and railway folds went (each mode says its own cost at its foot); the roads' fold is the one left.
         List<Choice> choices = List.of(
                 new Choice("the roads' fold opened", b -> { b.infraFold("roads", true); return null; }, true),
                 new Choice("the roads' fold closed", b -> { b.infraFold("roads", false); return null; }),
-                choice("the Transit page", b -> { b.infraOpen("Transit", "All"); return null; }),
-                new Choice("the transit fold opened", b -> { b.infraFold("transit", true); return null; }, true),
-                new Choice("the transit fold closed", b -> { b.infraFold("transit", false); return null; }),
-                choice("the Freight page", b -> { b.infraOpen("Freight", "All"); return null; }),
-                new Choice("the freight fold opened", b -> { b.infraFold("freight", true); return null; }, true),
-                new Choice("the freight fold closed", b -> { b.infraFold("freight", false); return null; }),
-                choice("Freight on its Haulage division", b -> { b.infraOpen("Freight", "Haulage"); return null; }),
-                choice("Freight on its Rail division", b -> { b.infraOpen("Freight", "Rail"); return null; }),
-                new Choice("the railway fold opened", b -> { b.infraFold("railway", true); return null; }, true),
-                new Choice("the railway fold closed", b -> { b.infraFold("railway", false); return null; }),
-                choice("the Ports page", b -> { b.infraOpen("Ports", "All"); return null; }),
-                choice("the Roads page again", b -> { b.infraOpen("Roads", "All"); return null; }));
+                choice("the Transit mode", b -> { b.infraOpen("Transit", "All"); return null; }),
+                choice("the Freight mode", b -> { b.infraOpen("Freight", "All"); return null; }),
+                choice("Freight asked on its Haulage division (one page, whatever is asked)", b -> { b.infraOpen("Freight", "Haulage"); return null; }),
+                choice("Freight asked on its Rail division (one page, whatever is asked)", b -> { b.infraOpen("Freight", "Rail"); return null; }),
+                choice("the Ports mode", b -> { b.infraOpen("Ports", "All"); return null; }),
+                choice("the Roads mode again", b -> { b.infraOpen("Roads", "All"); return null; }));
         pageReshapedCaused(g, bench, page, 23, choices);
+        handOn(g, UX21_INFRA_HAND_ON, "Infrastructure");
+    }
+
+    /**
+     * The months UX21's pages hand the city on short of the pages they redrew: Infrastructure's four modes play 6 fewer than its five pages
+     * did (the Books page's PICTURE_MONTHS), and Sectors' three pages of a business 19 fewer than its five. WHY: the sections after them are
+     * tuned on the gate box to the months the city reaches there, and UX21's first box run on 0.9.279 reached the Government tab 25 months
+     * early (2822 for 2847), where the bank's room stayed nothing through its preferred and its new shares and section 71's paper went red.
+     * handOn() plays them at the end of each, so every later section reads the city it was tuned on. The same in the panel's Sectors
+     * sections: two business pages fewer at MONTHS (25) each, and 28 fewer from the list's reshape choices, 78 in all, where the second
+     * box run found section 92's paper gone at month 5466.
+     */
+    static final int UX21_INFRA_HAND_ON = 6, UX21_SECTORS_HAND_ON = 19, UX21_PANEL_HAND_ON = 78;
+
+    /** The months a redrawn block hands the city on short, played (quietly, as every section plays one) so the next block starts where it was tuned. */
+    static void handOn(Game g, int months, String block) throws Exception {
+        int from = g.getMonth();
+        for (int i = 0; i < months; i++) fx(() -> { month(g); return null; });
+        System.out.println("  " + block + " hands the city on at month " + g.getMonth() + " (" + (g.getMonth() - from) + " months played to where its old pages left it)");
     }
 
     /**
@@ -2761,28 +2777,27 @@ public class KeptCheck {
         return out;
     }
 
-    /** The actual page's landmass grid, identified by the model's own column heads. */
-    static javafx.scene.layout.GridPane landmassGrid(KeptBench bench) {
-        for (javafx.scene.Node node : bench.nodesOnPage()) if (node instanceof javafx.scene.layout.GridPane grid
-                && landmassWords(grid).containsAll(java.util.Arrays.stream(LandmassView.HEADS).map(s -> s.toUpperCase(java.util.Locale.ROOT)).toList())) return grid;
+    /**
+     * The actual page's landmasses box (UX21 S7b: the table became a card a landmass, its heading over them), identified by the model's own title:
+     * the column whose first node says LandmassView.TABLE_TITLE and whose next is a card, not the heading's note.
+     */
+    static javafx.scene.layout.VBox landmassGrid(KeptBench bench) {
+        for (javafx.scene.Node node : bench.nodesOnPage()) if (node instanceof javafx.scene.layout.VBox box && box.getChildren().size() > 1
+                && box.getChildren().get(1) instanceof javafx.scene.layout.VBox && landmassWords(box.getChildren().get(0)).contains(LandmassView.TABLE_TITLE)) return box;
         return null;
     }
 
-    /** The table's actual cells against the model's rows; an absent table cannot pass. */
-    static boolean landmassCells(javafx.scene.layout.GridPane grid, LandManager land) {
-        if (grid == null) return false;
-        List<LandmassView.Line> rows = LandmassView.rows(land);
+    /** The box's actual cards against the model's rows (a card each, in the rows' order: name, "N dry", Free, Ports, Linked); an absent box cannot pass. */
+    static boolean landmassCells(javafx.scene.layout.VBox box, Game game) {
+        if (box == null) return false;
+        List<LandmassView.Line> rows = LandmassView.rows(game.getLandManager(), id -> BuildAdvice.islandLink(game, id));
+        if (box.getChildren().size() != rows.size() + 1) return false;
         for (int i = 0; i < rows.size(); i++) {
             LandmassView.Line line = rows.get(i);
-            String[] want = { line.name(), line.dry(), line.free(), line.ports(), line.linked() };
-            for (int col = 0; col < LandmassView.HEADS.length; col++) {
-                final int c = col, row = 2 * i + 2;
-                javafx.scene.Node cell = grid.getChildren().stream().filter(n -> java.util.Objects.equals(javafx.scene.layout.GridPane.getColumnIndex(n), c)
-                        && java.util.Objects.equals(javafx.scene.layout.GridPane.getRowIndex(n), row)).findFirst().orElse(null);
-                if (cell == null || !landmassWords(cell).equals(List.of(want[col]))) return false;
-            }
+            List<String> words = landmassWords(box.getChildren().get(i + 1));
+            if (!words.equals(List.of(line.name(), line.dry() + " dry", "Free", line.free(), "Ports", line.ports(), "Linked", line.linked()))) return false;
         }
-        return grid.getChildren().size() == LandmassView.HEADS.length * (rows.size() + 1) + rows.size();
+        return true;
     }
 
     /** An Earth scratch city causes the missing table: owning a second landmass, then more of that same island. */
@@ -2805,20 +2820,20 @@ public class KeptCheck {
                 KeptBench.Page page = bench.land();
                 bench.drawKept(page);
                 bench.settle();
-                check("before the island purchase the model has one row and the page has no landmass grid", city.books().single() && city.books().rows().size() == 1 && landmassGrid(bench) == null);
+                check("before the island purchase the model has one row and the page has no landmasses box", city.books().single() && city.books().rows().size() == 1 && landmassGrid(bench) == null);
                 city.buy(square);
                 List<Landmasses.Row> rows = city.books().rows();
                 check("the purchase causes two Landmasses.rows(), home first and the measured island second", !city.books().single() && rows.size() == 2 && rows.get(0).home()
                         && rows.get(1).id() == square.id() && rows.get(1).dryPlots() == square.onId() && !rows.get(1).linked());
                 bench.drawKept(page);
                 bench.settle();
-                javafx.scene.layout.GridPane table = landmassGrid(bench);
-                check("the owned island causes the actual land-office grid with every cell from LandmassView", landmassCells(table, city.lm));
+                javafx.scene.layout.VBox table = landmassGrid(bench);
+                check("the owned island causes the land office's landmasses box, a card a landmass with every word from LandmassView", landmassCells(table, city.g));
                 List<javafx.scene.Node> cells = landmassNodes(table);
                 bench.drawKept(page);
                 bench.settle();
-                check("an unchanged redraw keeps the same landmass grid and every row cell", table != null && landmassGrid(bench) == table && cells.equals(landmassNodes(table)));
-                check("the unchanged kept table still shows all model values", landmassCells(landmassGrid(bench), city.lm));
+                check("an unchanged redraw keeps the same landmasses box and every card's nodes", table != null && landmassGrid(bench) == table && cells.equals(landmassNodes(table)));
+                check("the unchanged kept box still shows all model values", landmassCells(landmassGrid(bench), city.g));
                 // A second measured purchase changes this row's dry-owned figure without adding another row.
                 LandmassCheck.Square more = LandmassCheck.squareWith(world, square.id(), tip[0], tip[1], 40,
                         s -> s.pure() && s.onId() >= 2000 && !city.lm.getCityLand().ownsPlot(s.x0(), s.y0()));
@@ -2828,14 +2843,14 @@ public class KeptCheck {
                 month(city.g);
                 bench.drawKept(page);
                 bench.settle();
-                javafx.scene.layout.GridPane after = landmassGrid(bench);
-                check("a month and more island ground keep the grid and every existing row cell", table != null && after == table && cells.equals(landmassNodes(after)));
-                check("the changed table updates its values from the model", landmassCells(after, city.lm) && !oldWords.equals(after == null ? List.of() : landmassWords(after)));
+                javafx.scene.layout.VBox after = landmassGrid(bench);
+                check("a month and more island ground keep the box and every existing card's nodes", table != null && after == table && cells.equals(landmassNodes(after)));
+                check("the changed box updates its values from the model", landmassCells(after, city.g) && !oldWords.equals(after == null ? List.of() : landmassWords(after)));
                 List<String> kept = after == null ? List.of() : landmassWords(after);
                 bench.showFresh(page);
-                check("the kept landmass table says exactly what a freshly built table says", !kept.isEmpty() && kept.equals(landmassWords(landmassGrid(bench))));
+                check("the kept landmasses box says exactly what a freshly built one says", !kept.isEmpty() && kept.equals(landmassWords(landmassGrid(bench))));
                 bench.restoreKeptPage();
-                check("restoring the kept page restores that same grid and its row cells", table != null && landmassGrid(bench) == table && cells.equals(landmassNodes(table)));
+                check("restoring the kept page restores that same box and its cards' nodes", table != null && landmassGrid(bench) == table && cells.equals(landmassNodes(table)));
                 return null;
             });
         } finally {
@@ -3051,7 +3066,8 @@ public class KeptCheck {
             bench.passes();
             return null;
         });
-        for (String kind : List.of("rowGoes", "chartCardHead", "door")) {
+        // UX21 S3: Infrastructure's vitals strip went (each mode says its figures in its own cards), so the vitals cell that is a door is City History's.
+        for (String kind : List.of("rowGoes", "chartCardHead", "door", "limitCell")) {
             String d = fx(() -> bench.hoverKept(kind, bench::drawHistoryKept));
             hoverLine(found, "City History", kind, d);
         }
@@ -3067,7 +3083,7 @@ public class KeptCheck {
             bench.passes();
             return null;
         });
-        for (String kind : List.of("limitCell", "door")) {
+        for (String kind : List.of("door")) {
             String d = fx(() -> bench.hoverKept(kind, () -> bench.drawKept(infra)));
             hoverLine(found, "Infrastructure", kind, d);
         }
@@ -3095,11 +3111,35 @@ public class KeptCheck {
             bench.passes();
             return null;
         });
-        for (String kind : List.of("landRow", "oreCard")) {
+        // UX21 S7b: the Ore card is drawn where ore or oil is owned (else one line), and an offer's row is a card of its own ("landOffer"). The premise caused:
+        // a city owning no ore is given iron sites for the pointer's two draws, and put back as it was.
+        LandManager lm = g.getLandManager();
+        int ironSites = lm.getSites(Resource.IRON);
+        double ironLeft = lm.getRemaining(Resource.IRON);
+        boolean noOre = fx(bench::landOreEmpty);
+        if (noOre) {
+            fx(() -> {
+                lm.restoreIron(ironSites + 3, ironLeft + 45e6);
+                bench.drawKept(land);
+                bench.passes();
+                return null;
+            });
+            System.out.println("  the city owned no ore: three iron sites given it for the land office's hover (put back after)");
+        }
+        for (String kind : List.of("landOffer", "oreCard")) {
             String d = fx(() -> bench.hoverKept(kind, () -> bench.drawKept(land)));
             hoverLine(found, "the land office", kind, d);
         }
-        for (String kind : List.of("rowGoes", "door", "limitCell", "chartCardHead", "landRow", "oreCard", "doorCard")) {
+        if (noOre) {
+            fx(() -> {
+                lm.restoreIron(ironSites, ironLeft);
+                bench.drawKept(land);
+                bench.passes();
+                return null;
+            });
+            check("the iron sites the hover was given are put back (" + ironSites + " owned again)", lm.getSites(Resource.IRON) == ironSites && bench.landOreEmpty() == noOre);
+        }
+        for (String kind : List.of("rowGoes", "door", "limitCell", "chartCardHead", "landOffer", "oreCard", "doorCard")) {
             check("a " + kind + " was found on a page of this city, to put the pointer on", found.getOrDefault(kind, false));
         }
     }
@@ -4265,7 +4305,7 @@ public class KeptCheck {
             }
         }
         final String plainName = called(g, plain), worksName = called(g, works), shopsName = called(g, Sectors.RETAIL);
-        final String ops = KeptBench.sectorPages().get(0);
+        final String ops = KeptBench.sectorPages().get(0), books = KeptBench.sectorPages().get(1);
         // The clock paused: a month stepped by hand counts up at any speed, so the pages are drawn with their animations running
         // (and finished where the signature is read), the harder case for a page kept.
         fx(() -> {
@@ -4285,9 +4325,11 @@ public class KeptCheck {
         pageKeptCaused(g, bench, economy, 47);
 
         List<KeptBench.Page> shown = new ArrayList<>(List.of(list, plainOps));
-        shown.add(fx(() -> bench.sectors(possessive(plainName) + " Income page", plain, "Income", false)));
-        shown.add(fx(() -> bench.sectors(possessive(plainName) + " Income page as a statement", plain, "Income", true)));
-        shown.add(fx(() -> bench.sectors(possessive(plainName) + " Balance sheet as a statement", plain, "Balance sheet", true)));
+        // UX21 S5b: the Income, Balance sheet and Cash & debt pages went into The books: its Picture, its Statement view, and the Statement view with its cash flows unfolded.
+        shown.add(fx(() -> bench.sectors(possessive(plainName) + " The books page, the Picture", plain, books, false)));
+        shown.add(fx(() -> bench.sectors(possessive(plainName) + " The books page, the Statement view", plain, books, true)));
+        shown.add(fx(() -> bench.withHome(bench.sectors(possessive(plainName) + " The books page, the Statement view", plain, books, true),
+                possessive(plainName) + " The books page, the Statement view with its cash flows unfolded", () -> bench.sectorsCashFold(plain, true))));
         for (KeptBench.Page p : shown) {
             arrive(bench, p);
             pageShows(g, bench, p, 48);
@@ -4296,8 +4338,8 @@ public class KeptCheck {
         // 49: what reshapes the Sectors tab.
         KeptBench.Page tab = fx(() -> bench.sectors("the Sectors tab", plain, ops, false));
         pageReshapedCaused(g, bench, list, 49, List.of(
-                new Choice("Show more (every card open to its second row)", b -> { b.sectorsOpen(null, ops, false); b.sectorsMore(true); return null; }, true),
-                choice("Show less", b -> { b.sectorsMore(false); return null; })));
+                choice("the list sorted by what the businesses kept (the KEPT order, the old Show more; the list no longer has a second row to open)", b -> { b.sectorsOpen(null, ops, false); b.sectorsMore(true); return null; }),
+                choice("the list by family again (the old Show less)", b -> { b.sectorsMore(false); return null; })));
         List<Choice> every = new ArrayList<>();
         for (String key : Sectors.KEYS) every.add(choice(called(g, key) + " on its Operations page", on(key, ops, false)));
         pageReshapedCaused(g, bench, tab, 49, every);
@@ -4329,14 +4371,14 @@ public class KeptCheck {
         folds.add(new Choice("the foods fold opened on it (the goods one row folds)", b -> { b.sectorsOpen(Sectors.RETAIL, ops, false); b.sectorsFold("foods", Sectors.RETAIL, true); return null; }, true));
         folds.add(choice("...and closed", b -> { b.sectorsFold("foods", Sectors.RETAIL, false); return null; }));
         folds.add(choice(possessive(shopsName) + " Investors page", on(Sectors.RETAIL, "Investors", false)));
-        folds.add(new Choice("the order book opened on its owners' card (the Investors page)", b -> { b.sectorsOpen(Sectors.RETAIL, "Investors", false); b.sectorsFold("book", Sectors.RETAIL, true); return null; }, true));
-        folds.add(choice("...and closed", b -> { b.sectorsFold("book", Sectors.RETAIL, false); return null; }));
-        folds.add(choice(possessive(plainName) + " Income page as a statement", on(plain, "Income", true)));
+        folds.add(new Choice("the order book opened behind ITS SHARE (the Investors page: its ladder stays, the book unfolds under it)", b -> { b.sectorsOpen(Sectors.RETAIL, "Investors", false); b.sectorsShareBook(Sectors.RETAIL, true); return null; }, true));
+        folds.add(choice("...and closed", b -> { b.sectorsShareBook(Sectors.RETAIL, false); return null; }));
+        folds.add(choice(possessive(plainName) + " The books page as the Statement view", on(plain, books, true)));
         folds.add(new Choice("a note with lines this month opened on it", b -> {
             b.sectorsNote(plain, "income", note[0], true);
             return null;
         }, true, false, b -> {
-            b.sectorsOpen(plain, "Income", true);
+            b.sectorsOpen(plain, books, true);
             note[0] = b.sectorsNoteOf(plain);
             System.out.println("  the income note that opens on lines now: " + note[0] + " at m" + g.getMonth());
             if (note[0] == 0) return "the income statement has no expandable note this month";
@@ -4344,9 +4386,9 @@ public class KeptCheck {
             return null;
         }));
         folds.add(choice("...and closed", b -> { b.sectorsNote(plain, "income", note[0], false); return null; }));
-        folds.add(new Choice("every note opened", b -> { b.sectorsOpen(plain, "Income", true); b.sectorsNotes(plain, true); return null; }, true));
+        folds.add(new Choice("every note opened", b -> { b.sectorsOpen(plain, books, true); b.sectorsNotes(plain, true); return null; }, true));
         folds.add(choice("...and every note closed", b -> { b.sectorsNotes(plain, false); return null; }));
-        folds.add(choice("the change column off", b -> { b.sectorsOpen(plain, "Income", true); b.sectorsColumns(false, true); return null; }));
+        folds.add(choice("the change column off", b -> { b.sectorsOpen(plain, books, true); b.sectorsColumns(false, true); return null; }));
         folds.add(choice("...the common-size column off too", b -> { b.sectorsColumns(false, false); return null; }));
         folds.add(choice("...the change column on again", b -> { b.sectorsColumns(true, false); return null; }));
         folds.add(choice("...and both on", b -> { b.sectorsColumns(true, true); return null; }));
@@ -4357,6 +4399,7 @@ public class KeptCheck {
         for (String key : heldHere) g.getBusinessInvestment().releaseSector(key);
         sectorsControls();
         sectorsHover(g, bench, plain);
+        handOn(g, UX21_SECTORS_HAND_ON, "Sectors");
     }
 
     /**
@@ -4722,7 +4765,9 @@ public class KeptCheck {
                 bad.append("a figure reads \"").append(figure.getText()).append("\" at once, not this month's; ");
             }
         }
-        if (key == null) {
+        // UX21 S4a: the list's rows hold no counting figure (its cards, with the net income they counted, are gone): the KEPT cell is the one count-up left on it,
+        // so a card is asked to count only where the page has a card (countingFigures finds none on the rows).
+        if (key == null && figures.size() > 1) {
             if (expect && cardsStarted == 0) bad.append("no card counted; ");
             if (!expect && cardsStarted > 0) bad.append(cardsStarted).append(" cards counted; ");
             if (cardsWrong > 0) bad.append(cardsWrong).append(" cards counted a figure that did not move; ");
@@ -4761,7 +4806,7 @@ public class KeptCheck {
         int countingRungs = 0;
         for (double speed : ladder) if (speed <= top) countingRungs++;
         System.out.printf("  the ladder has %d rungs, %d of them at or under COUNT_UP_TOP (%.0fx)%n", ladder.length, countingRungs, top);
-        String[][] views = {{null, "Operations", "the list's KEPT and its cards'"}, {plain, "Income", "a business's KEPT and the Income page's waterfall"},
+        String[][] views = {{null, "Operations", "the list's KEPT strip and its rows'"}, {plain, KeptBench.sectorPages().get(1), "a business's KEPT and The books Picture's cash waterfall (UX21 S5b: the Income page's waterfall went into it)"},
                 {plain, "Operations", "a business's KEPT and the Operations page's ring"}};
         String mover = fx(() -> listMover(g));
         for (String[] view : views) {
@@ -8831,17 +8876,17 @@ public class KeptCheck {
             KeptBench.Page list = fx(bench::sectors);
             List<KeptBench.Page> pages = new ArrayList<>(List.of(list));
             for (String p : KeptBench.sectorPages()) pages.add(fx(() -> bench.sectors(possessive(called(g, plain)) + " " + p + " page in the panel", plain, p, false)));
-            pages.add(fx(() -> bench.sectors(possessive(called(g, plain)) + " Income page as a statement in the panel", plain, "Income", true)));
+            pages.add(fx(() -> bench.sectors(possessive(called(g, plain)) + " The books page as the Statement view in the panel", plain, KeptBench.sectorPages().get(1), true)));
             pages.add(fx(() -> bench.economy("Sectors' The economy page in the panel")));
             for (String p : KeptBench.governmentPages()) pages.add(fx(() -> bench.government("the Government " + p + " page in the panel", p)));
             for (KeptBench.Page p : pages) pageKeptCaused(g, bench, p, 49);
 
-            // The list's two folds (its second rows, the businesses with nothing built), and every business from it and back.
+            // The list in its three orders (UX21 S4a: the second rows and the open line for the businesses with nothing built are gone), and every business from it and back.
             List<Choice> lists = new ArrayList<>();
-            lists.add(new Choice("Show more", b -> { b.sectorsOpen(null, ops, false); b.sectorsMore(true); return null; }, true));
-            lists.add(choice("Show less", b -> { b.sectorsMore(false); return null; }));
-            lists.add(choice("the businesses with nothing built opened", b -> { b.sectorsNothing(true); return null; }));
-            lists.add(choice("...and folded", b -> { b.sectorsNothing(false); return null; }));
+            lists.add(choice("the list sorted by what the businesses kept (the KEPT order, the old Show more)", b -> { b.sectorsOpen(null, ops, false); b.sectorsMore(true); return null; }));
+            lists.add(choice("the list by family again (the old Show less)", b -> { b.sectorsMore(false); return null; }));
+            lists.add(choice("the list sorted by what the businesses run at (the RUNS order, the old open line for the businesses with nothing built)", b -> { b.sectorsNothing(true); return null; }));
+            lists.add(choice("...and by family again", b -> { b.sectorsNothing(false); return null; }));
             for (String key : new String[]{plain, Sectors.RETAIL, Sectors.REAL_ESTATE, works, Sectors.FREIGHT, Sectors.OIL, Sectors.REFINING}) {
                 for (String page : KeptBench.sectorPages()) {
                     lists.add(choice(called(g, key) + ", " + page, on(key, page, false)));
@@ -8855,6 +8900,7 @@ public class KeptCheck {
             lists.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
             lists.add(choice("the list again", b -> { b.sectorsOpen(null, ops, false); return null; }));
             pageReshapedCaused(g, bench, list, 49, lists);
+            handOn(g, UX21_PANEL_HAND_ON, "Sectors in the panel");
 
             KeptBench.Page tab = fx(bench::government);
             List<Choice> acts = new ArrayList<>(governmentChoices(false));
@@ -9445,6 +9491,16 @@ public class KeptCheck {
         return new Choice(name, b -> { b.policyLine(key, open); return null; }, adds);
     }
 
+    /** A choice that puts the Land office's Zoning tab on a page (null: the ground; a zone's, "zone:Agriculture"), as its door would (UX21 S8a). */
+    static Choice landZoningPage(String name, String page) {
+        return choice("the land office's Zoning, " + name, b -> { b.landZoningOpen(page); return null; });
+    }
+
+    /** A line of the Land office's Zoning tab (its sector picker) unfolded or folded, as a choice (UX21 S8a; `adds` for a line that has to add to its page). */
+    static Choice landZoningFold(String name, String key, boolean open, boolean adds) {
+        return new Choice("the land office's Zoning, " + name, b -> { b.landZoningLine(key, open); return null; }, adds);
+    }
+
     /** Every fold and line of Policy closed. */
     static Choice policyAllClosed(String name) {
         return choice(name, b -> {
@@ -9474,8 +9530,9 @@ public class KeptCheck {
         pages.add(fx(() -> bench.policy("Policy, Money's policy rate page", "Money", "The policy rate")));
         pages.add(fx(() -> bench.policy("Policy, Promises' Schools page", "Promises", "Schools")));
         pages.add(fx(() -> bench.policy("Policy, Promises' Food page", "Promises", "Food")));
-        pages.add(fx(() -> bench.policy("Policy, Zoning's ground", "Zoning", ground)));
-        if (zoned) pages.add(fx(() -> bench.policy("Policy, a zone's page", "Zoning", agri)));
+        // UX21 S7a: Zoning moved from Policy into the Land office's second tab; its pages are drawn there, on the same proposal.
+        pages.add(fx(() -> bench.landZoning("the land office's Zoning, the ground", null)));
+        if (zoned) pages.add(fx(() -> bench.landZoning("the land office's Zoning, a zone's page", agri)));
         for (KeptBench.Page p : pages) pageKeptCaused(g, bench, p, 75);
         for (KeptBench.Page p : pages) {
             arrive(bench, p);
@@ -9489,14 +9546,16 @@ public class KeptCheck {
         every.add(choice("the hub again", policyOn(null, null)));
         pageReshapedCaused(g, bench, hub, 77, every);
 
-        // A zone's page for every sector, zoned or not; the ground with zones, its picker; a zone staged and dropped; the forest law.
+        // A zone's page for every sector, zoned or not; the ground with zones, its picker; a zone staged and dropped; the forest law. UX21 S7a: all on the
+        // Land office's Zoning tab (the forest law is on its ground page there), its sector picker the tab's own line, the proposal still Policy's.
+        KeptBench.Page zoningTab = fx(bench::landZoningTab);
         List<Choice> zones = new ArrayList<>();
-        for (String s : KeptBench.policySectors()) zones.add(policyPage("Zoning", KeptBench.policyZonePage(s)));
-        zones.add(policyPage("Zoning", ground));
-        zones.add(policyFold("the ground, the picker open", "zoning:pick", true, false));
-        zones.add(policyFold("the ground, the picker closed", "zoning:pick", false, false));
+        for (String s : KeptBench.policySectors()) zones.add(landZoningPage("a zone's page, " + s, KeptBench.policyZonePage(s)));
+        zones.add(landZoningPage("the ground", null));
+        zones.add(landZoningFold("the ground, the picker open", "zoning:pick", true, false));
+        zones.add(landZoningFold("the ground, the picker closed", "zoning:pick", false, false));
         if (zoned) {
-            zones.add(policyPage("Zoning", agri));
+            zones.add(landZoningPage("a zone's page, " + Sectors.AGRICULTURE, agri));
             zones.add(stage("a zone's size staged", "zone:" + Sectors.AGRICULTURE + ":size", .08));
             zones.add(stage("...its price staged", "zone:" + Sectors.AGRICULTURE + ":price", .5));
             zones.add(stage("...its unit in km2", "zone:" + Sectors.AGRICULTURE + ":unit", 1));
@@ -9504,11 +9563,11 @@ public class KeptCheck {
             zones.add(stage("...the zone taken off (staged)", "zone:" + Sectors.AGRICULTURE + ":off", 1));
             zones.add(drop("...everything dropped"));
         }
-        zones.add(policyPage("Zoning", "The forest law"));
+        zones.add(landZoningPage("the ground, where the forest law is", null));
         zones.add(stage("the forest law's protected share staged", "forest:protected", .2));
         zones.add(stage("...the kept share staged", "forest:kept", .4));
         zones.add(drop("...dropped"));
-        pageReshapedCaused(g, bench, hub, 77, zones);
+        pageReshapedCaused(g, bench, zoningTab, 77, zones);
 
         // Folds and lines: each tax's table, a payer's own move, the zero payers, the floor's table, the rate's history, a course's own price, the food rows.
         List<Choice> folds = new ArrayList<>();
@@ -10271,10 +10330,13 @@ public class KeptCheck {
                     () -> bench.governmentOpen(p), bench::showGovernment));
         }
         quiet.add(new Quiet("the Policy hub", fx(bench::policy), () -> bench.policyOpen(null, null), bench::showPolicy));
-        for (String[] ap : new String[][] {{"Taxes", "Profit"}, {"Money", "The policy rate"}, {"Zoning", "The ground"}}) {
+        for (String[] ap : new String[][] {{"Taxes", "Profit"}, {"Money", "The policy rate"}}) {
             quiet.add(new Quiet("the Policy " + ap[0] + " › " + ap[1] + " page", fx(() -> bench.policy("the Policy " + ap[0] + " › " + ap[1] + " page", ap[0], ap[1])),
                     () -> bench.policyOpen(ap[0], ap[1]), bench::showPolicy));
         }
+        // UX21 S7a: Zoning is the Land office's second tab; its ground page as the tab draws it.
+        quiet.add(new Quiet("the land office's Zoning › The ground page", fx(() -> bench.landZoning("the land office's Zoning › The ground page", null)),
+                () -> bench.landZoningOpen(null), bench::showLand));
         for (Quiet q : quiet) {
             StringBuilder wrong = new StringBuilder();
             fx(() -> {
@@ -10330,7 +10392,7 @@ public class KeptCheck {
         KeptBench.Page hub = fx(bench::policy);
         KeptBench.Page profit = fx(() -> bench.policy("Policy, Taxes' Profit page", "Taxes", "Profit"));
         KeptBench.Page schools = fx(() -> bench.policy("Policy, Promises' Schools page", "Promises", "Schools"));
-        KeptBench.Page ground = fx(() -> bench.policy("Policy, Zoning's ground", "Zoning", "The ground"));
+        KeptBench.Page ground = fx(() -> bench.landZoning("the land office's Zoning, the ground", null));
         // UX20 (H-K2): the two rings and their key rows (ringKeyRow) went with the flow; the bridge's rows are inside its fold now ("the bridge, line by line"), opened for this look.
         Hand bridgeOpen = b -> {
             b.governmentFold("bridge lines", true);
@@ -10350,11 +10412,13 @@ public class KeptCheck {
             System.out.println("  no zone stood in this city: one made through the model for the ground's rows (" + made + ")");
         }
         check("fixture: a zone stands, for the ground's rows (" + fx(bench::policyZoned) + ")", !fx(bench::policyZoned).isEmpty());
-        hoverKP6(g, bench, found, "Policy's Zoning › The ground page", ground, none, "policyRow");
+        // UX21 S8a2: the ground's zones are chips now (a Button's look is the stylesheet's, no handler to keep), so what the page has under a pointer is the four
+        // vitals, each a door (limitCell); the zone rows (policyRow) went with the page they were on.
+        hoverKP6(g, bench, found, "the land office's Zoning › The ground page", ground, none, "limitCell");
         for (String where : List.of("the Government Overview|door", "the Government Overview|limitCell", "the Government Overview|bridgeRow",
                 "the Government Revenue page|rankRow", "the Trade Overview|doorCard", "the Trade Overview|mirrorGround", "the Trade Overview|limitCell",
                 "the Policy hub|doorCard", "Policy's Taxes › Profit page|policyRow", "Policy's Promises › Schools page|policyRow",
-                "Policy's Zoning › The ground page|policyRow")) {
+                "the land office's Zoning › The ground page|limitCell")) {
             check(where.replace("|", ": a ") + " was found on the page of this city, to put the pointer on", found.getOrDefault(where, false));
         }
     }
@@ -10376,9 +10440,10 @@ public class KeptCheck {
         where.add(new Where("Trade", "the Trade tab's " + trade.get(2) + " page", fx(() -> bench.trade("the Partners table of the year", trade.get(2))),
                 b -> { b.tradeSpan(true); return null; }));
         where.add(new Where("Policy", "the Policy hub", fx(bench::policy), b -> null));
-        for (String[] ap : new String[][] {{"Taxes", "Profit"}, {"Money", "The policy rate"}, {"Promises", "Schools"}, {"Zoning", "The ground"}}) {
+        for (String[] ap : new String[][] {{"Taxes", "Profit"}, {"Money", "The policy rate"}, {"Promises", "Schools"}}) {
             where.add(new Where("Policy", "Policy's " + ap[0] + " › " + ap[1] + " page", fx(() -> bench.policy("Policy's " + ap[0] + " › " + ap[1] + " page", ap[0], ap[1])), b -> null));
         }
+        where.add(new Where("The land office", "the land office's Zoning › The ground page", fx(() -> bench.landZoning("the land office's Zoning › The ground page", null)), b -> null));
         java.util.Map<String, int[]> perScreen = new java.util.LinkedHashMap<>();
         for (Where w : where) {
             int[] c = fx(() -> {
@@ -11876,6 +11941,30 @@ public class KeptCheck {
         return pieces;
     }
 
+    /** The months section 92 waits, at most, for a market that will take a piece: a world panic's length (PANIC_MONTHS) and half a year. */
+    static final int PAPER_WAIT_MONTHS = CapitalFlows.PANIC_MONTHS + 6;
+
+    /**
+     * Section 92's premise with the wait a city would make: piecesOnTheBooks, and while the books stay empty because the world is in a
+     * panic, a month played and the sale asked again, at most PAPER_WAIT_MONTHS. WHY: UX21's redrawn blocks hand on a city at main's
+     * months but not with main's books (their choices are not the old pages'), and at month 5543 the world was panicking: no bid from
+     * abroad, the bank's room nothing, 3.4e13 bid for a 3.1e14 minimum, where main's city sold at 5546. A refusal outside a panic, or past
+     * the wait, still leaves the premise hard red.
+     */
+    static List<Debt> piecesOnTheBooksAfterAPanic(Game g, KeptBench bench) throws Exception {
+        int from = g.getMonth();
+        List<Debt> pieces = piecesOnTheBooks(g, bench);
+        for (int i = 0; i < PAPER_WAIT_MONTHS && pieces.isEmpty() && fx(() -> g.auctionBidders().worldPanicking()); i++) {
+            fx(() -> { month(g); return null; });
+            pieces = piecesOnTheBooks(g, bench);
+        }
+        if (g.getMonth() > from + 1) {
+            System.out.println("  the books' piece came at month " + g.getMonth() + ", " + (g.getMonth() - from) + " months after " + from
+                    + " (the world in a panic until then)");
+        }
+        return pieces;
+    }
+
     /**
      * Section 92 lets one tab's pages go before it opens the next (KP2b): the tab forgotten, as another city opened leaves it, and the
      * pages built new released (KeptBench.release). The harness JVM's heap is nearly full by section 92 (about 1.95 GB of 2 at its start).
@@ -11938,13 +12027,15 @@ public class KeptCheck {
                     nothingSet(bench, fx(() -> bench.sectors("the page", key, page, false)), possessive(called(g, key)) + " " + page + " page");
                 }
             }
-            for (String page : new String[]{"Income", "Balance sheet", "Cash & debt"}) {
-                nothingSet(bench, fx(() -> bench.sectors("the page", plain, page, true)), possessive(called(g, plain)) + " " + page + " page as a statement");
-            }
+            // UX21 S5b: the three statements are one page now, The books: its Statement view, with its cash flows unfolded as well.
+            final String books = KeptBench.sectorPages().get(1);
+            nothingSet(bench, fx(() -> bench.sectors("the page", plain, books, true)), possessive(called(g, plain)) + " The books page as the Statement view");
+            nothingSet(bench, fx(() -> bench.sectors("the page", plain, books, true)), possessive(called(g, plain)) + " The books page as the Statement view with its cash flows unfolded",
+                    b -> { b.sectorsCashFold(plain, true); return null; });
             int note = fx(() -> bench.sectorsNoteOf(plain));
             check("the first note on " + possessive(called(g, plain)) + " income statement opens on lines this month (the fixture's premise)", note > 0);
-            nothingSet(bench, fx(() -> bench.sectors("the page", plain, "Income", true)),
-                    possessive(called(g, plain)) + " income statement with note " + note + " open",
+            nothingSet(bench, fx(() -> bench.sectors("the page", plain, books, true)),
+                    possessive(called(g, plain)) + " The books page as the Statement view with the income statement's note " + note + " open",
                     b -> { b.sectorsNote(plain, "income", note, true); return null; });
             nothingSet(bench, fx(() -> bench.sectors("the page", plain, ops, false)), possessive(called(g, plain)) + " Operations page with every line open",
                     b -> { b.sectorsFold("every", plain, true); return null; });
@@ -11976,7 +12067,7 @@ public class KeptCheck {
         for (String[] ap : KeptBench.policyPages()) {
             nothingSet(bench, fx(() -> bench.policy("the page", ap[0], ap[1])), "Policy, " + ap[0] + ", " + ap[1]);
         }
-        nothingSet(bench, fx(() -> bench.policy("the page", "Zoning", KeptBench.policyZonePage(Sectors.RETAIL))), "Policy, Zoning, the shops' zone");
+        nothingSet(bench, fx(() -> bench.landZoning("the page", KeptBench.policyZonePage(Sectors.RETAIL))), "the land office's Zoning, the shops' zone");
         letGo(bench, KeptBench::forgetPolicy);
         fx(() -> ensureTransit(g));
         nothingSet(bench, fx(bench::infrastructure), "Infrastructure, Roads");
@@ -11987,7 +12078,7 @@ public class KeptCheck {
             nothingSet(bench, fx(bench::services), "Services, " + ap[0] + ", " + ap[1], b -> { b.servicesOpen(ap[0], ap[1]); return null; });
         }
         // Pages with something picked or opened: a line of paper and Close it now, a security, a nation, the land office with its details.
-        List<Debt> pieces = piecesOnTheBooks(g, bench);
+        List<Debt> pieces = piecesOnTheBooksAfterAPanic(g, bench);
         check("the city's books hold a piece of paper (the fixture's premise for a line's page and Close it now: " + pieces.size() + ")", !pieces.isEmpty());
         if (!pieces.isEmpty()) {
             Debt first = pieces.get(0);
@@ -13019,6 +13110,520 @@ public class KeptCheck {
         return g;
     }
 
+    /* =====================================================================
+       UX21 S8a, sections 108 to 112: the pages the batch redrew, kept - Sectors' three tabs, a sector's The month and Investors (wide and in the
+       panel), Infrastructure's four modes and the land office's two tabs - each drawn month after month against a page built new, then reshaped
+       ===================================================================== */
+
+    /** The sectors' plants held (BusinessInvestment.holdSector) so that no industry arrives mid-section; the keys held, to release. */
+    static List<String> holdPlants(Game g) {
+        List<String> held = new ArrayList<>();
+        for (Sector sector : g.getSectors().all()) {
+            if (!g.getBusinessInvestment().isHeld(sector.key())) {
+                g.getBusinessInvestment().holdSector(sector.key());
+                held.add(sector.key());
+            }
+        }
+        return held;
+    }
+
+    /** Sections 108 to 112 (UX21 S8a) and 113 (S8b). */
+    static void ux21Pages(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n=== The pages UX21 redrew: Sectors' tabs, a sector's pages, Infrastructure's modes, the land office's tabs, a sector's The books (108 to 113) ===");
+        fx(() -> {
+            bench.clock(false, null);
+            bench.speed(0);
+            bench.narrow(false);
+            return null;
+        });
+        List<String> held = holdPlants(g);
+        try {
+            sectorTabs(g, bench);
+            sectorPagesOfOne(g, bench);
+            sectorBooksKept(g, bench);
+            infrastructureModes(g, bench);
+            landTabs(g, bench);
+        } finally {
+            for (String key : held) g.getBusinessInvestment().releaseSector(key);
+            fx(() -> {
+                bench.narrow(false);
+                return null;
+            });
+        }
+    }
+
+    /** Section 108: Sectors' three tabs - The economy (a door), The list in each of its three orders, The chain on By stage - kept, and what moves between them. */
+    static void sectorTabs(Game g, KeptBench bench) throws Exception {
+        List<String> tops = KeptBench.sectorsTops(), orders = KeptBench.sectorsOrders(), views = KeptBench.sectorsChainViews();
+        check("fixture: Sectors has three tabs, the list three orders and the chain a view (" + tops + ", " + orders + ", " + views + ")",
+                tops.size() == 3 && orders.size() == 3 && !views.isEmpty());
+        KeptBench.Page base = fx(bench::sectors);
+        List<KeptBench.Page> pages = new ArrayList<>();
+        pages.add(fx(() -> bench.withHome(base, "Sectors, " + tops.get(0), () -> bench.sectorsTop(tops.get(0)))));
+        for (String order : orders) {
+            pages.add(fx(() -> bench.withHome(base, "Sectors, " + tops.get(1) + ", " + order.toLowerCase(java.util.Locale.ROOT), () -> {
+                bench.sectorsTop(tops.get(1));
+                bench.sectorsOrder(order);
+            })));
+        }
+        pages.add(fx(() -> bench.withHome(base, "Sectors, " + tops.get(2) + ", " + views.get(0).toLowerCase(java.util.Locale.ROOT), () -> {
+            bench.sectorsTop(tops.get(2));
+            bench.sectorsChainView(views.get(0));
+        })));
+        for (KeptBench.Page p : pages) pageKeptCaused(g, bench, p, 108);
+        for (KeptBench.Page p : List.of(pages.get(0), pages.get(2), pages.get(4))) {
+            arrive(bench, p);
+            pageShows(g, bench, p, 108);
+        }
+        SectorKinds kinds = fx(() -> sectorKinds(g));
+        List<Choice> moves = new ArrayList<>();
+        for (String top : tops) moves.add(choice("the tab " + top, b -> { b.sectorsTop(top); return null; }));
+        moves.add(choice("the tab " + tops.get(1) + " again", b -> { b.sectorsTop(tops.get(1)); return null; }));
+        for (String order : orders) moves.add(choice("the list " + order.toLowerCase(java.util.Locale.ROOT), b -> { b.sectorsTop(tops.get(1)); b.sectorsOrder(order); return null; }));
+        for (String view : views) moves.add(choice("the chain " + view.toLowerCase(java.util.Locale.ROOT), b -> { b.sectorsTop(tops.get(2)); b.sectorsChainView(view); return null; }));
+        if (kinds.plain() != null) {
+            moves.add(choice("a business opened from the list (" + called(g, kinds.plain()) + ", The month)", on(kinds.plain(), KeptBench.sectorPages().get(0), false)));
+            moves.add(choice("...and the list again", b -> { b.sectorsTop(tops.get(1)); return null; }));
+        }
+        for (boolean panel : new boolean[]{false, true}) {
+            fx(() -> {
+                bench.narrow(panel);
+                return null;
+            });
+            List<Choice> form = new ArrayList<>(moves);
+            form.add(0, choice(panel ? "Sectors in the panel" : "Sectors wide", b -> null));
+            pageReshapedCaused(g, bench, base, 108, form);
+        }
+        fx(() -> {
+            bench.narrow(false);
+            return null;
+        });
+    }
+
+    /** Section 109: one business's The month and Investors, wide and in the panel - the share's ladder and its Order book fold kept across a month - and the three pages between each other. */
+    static void sectorPagesOfOne(Game g, KeptBench bench) throws Exception {
+        final String key = Sectors.RETAIL, name = possessive(called(g, key));
+        for (boolean panel : new boolean[]{false, true}) {
+            final String form = panel ? " in the panel" : ", wide";
+            fx(() -> {
+                bench.narrow(panel);
+                return null;
+            });
+            KeptBench.Page month = fx(() -> bench.sectors(name + " The month page" + form, key, KeptBench.sectorPages().get(0), false));
+            KeptBench.Page investors = fx(() -> bench.sectors(name + " Investors page" + form, key, "Investors", false));
+            pageKeptCaused(g, bench, month, 109);
+            pageKeptCaused(g, bench, investors, 109);
+            if (!panel) {
+                for (KeptBench.Page p : List.of(month, investors)) {
+                    arrive(bench, p);
+                    pageShows(g, bench, p, 109);
+                }
+            }
+            String shown = String.join("\n", fx(() -> {
+                bench.home(investors);
+                bench.drawKept(investors);
+                bench.passes();
+                return bench.signature();
+            }));
+            check("ITS SHARE is on " + investors.name() + ", once, with its Order book fold shut (the book's rows are not on the page)",
+                    occurrences(shown, "\"ITS SHARE\"") == 1 && occurrences(shown, "Order book") >= 1);
+            List<Choice> hands = new ArrayList<>();
+            hands.add(choice(name + " The month page", on(key, KeptBench.sectorPages().get(0), false)));
+            hands.add(choice(name + " The books page", on(key, "The books", false)));
+            hands.add(choice(name + " Investors page", on(key, "Investors", false)));
+            hands.add(new Choice("the Order book unfolded behind ITS SHARE (the ladder stays above it)", b -> { b.sectorsOpen(key, "Investors", false); b.sectorsShareBook(key, true); return null; }, true));
+            hands.add(choice("...and folded again", b -> { b.sectorsShareBook(key, false); return null; }));
+            hands.add(choice(name + " Investors page as the statement of its owners", on(key, "Investors", true)));
+            hands.add(choice(name + " The month page again", on(key, KeptBench.sectorPages().get(0), false)));
+            pageReshapedCaused(g, bench, investors, 109, hands);
+            // The fold kept across a month: opened, then the month, and the page is the one built new with the book on it.
+            Object[] kept = fx(() -> {
+                bench.home(investors);
+                bench.sectorsShareBook(key, true);
+                bench.drawKept(investors);
+                bench.passes();
+                java.util.Set<javafx.scene.Node> before = bench.nodesOnPage();
+                month(g);
+                bench.drawKept(investors);
+                bench.passes();
+                java.util.Set<javafx.scene.Node> after = bench.nodesOnPage();
+                int stay = 0;
+                for (javafx.scene.Node n : before) if (after.contains(n)) stay++;
+                String d = againstNew(bench, investors);
+                bench.sectorsShareBook(key, false);
+                return new Object[]{d, stay, before.size()};
+            });
+            check(name + " Investors page" + form + " with its Order book unfolded keeps its page across a month (" + kept[1] + " of " + kept[2] + " nodes stay) and equals a page built new",
+                    kept[0] == null && (int) kept[1] * 10 >= (int) kept[2] * 9);
+        }
+        fx(() -> {
+            bench.narrow(false);
+            return null;
+        });
+    }
+
+    /** The months section 113 steps a page that has to stay the same node through: three, the brief's least. */
+    static final int BOOKS_MONTHS = 3;
+
+    /** The Sankey SectorStatements draws for a business's month: what the Picture's pane has to be set to. */
+    static Sankey booksSankey(Game g, String key) {
+        Sector sector = g.getSectors().byKey(key);
+        SectorBooks books = g.getSectorBooks();
+        return SectorStatements.sankey(sector.statementFormat(), books.get(sector), books.previous(sector), books.debt(key), SectorFlow.of(g, sector));
+    }
+
+    /**
+     * Section 113 (UX21 S8b): a business's The books, its Picture and its Statement view, wide and in the panel. Each page is kept across the
+     * months and equals a page built new (wide, to the pixel as well); the Picture's Sankey is the same pane set to each month's Sankey; the
+     * Statement view with its cash flows unfolded stays unfolded on the same cards at the month's figures; the switch's pick, an open statement
+     * and an open note are kept; and a door by an old name ("Cash & debt") lands on its statement, the scroll the player moved on to held.
+     */
+    static void sectorBooksKept(Game g, KeptBench bench) throws Exception {
+        System.out.println("\n=== 113: a sector's The books: the Picture and the Statement view each kept across a month, the switch's pick and an open statement kept (UX21 S8b) ===");
+        final String key = fx(() -> sectorKinds(g)).plain();
+        check("fixture: the city has a plain business with a plant standing (" + key + ")", key != null);
+        if (key == null) return;
+        final String name = possessive(called(g, key)), books = KeptBench.sectorPages().get(1);
+        try {
+            for (boolean panel : new boolean[]{false, true}) {
+                final String form = panel ? " in the panel" : ", wide";
+                fx(() -> {
+                    bench.narrow(panel);
+                    return null;
+                });
+                KeptBench.Page picture = fx(() -> bench.sectors(name + " The books, the Picture" + form, key, books, false));
+                KeptBench.Page folded = fx(() -> bench.sectors(name + " The books, the Statement view" + form, key, books, true));
+                KeptBench.Page unfolded = fx(() -> bench.withHome(folded, name + " The books, the Statement view with its cash flows unfolded" + form,
+                        () -> bench.sectorsCashFold(key, true)));
+                for (KeptBench.Page p : List.of(picture, folded, unfolded)) pageKeptCaused(g, bench, p, 113);
+                if (!panel) {
+                    for (KeptBench.Page p : List.of(picture, unfolded)) {
+                        arrive(bench, p);
+                        pageShows(g, bench, p, 113);
+                    }
+                }
+                booksPicture(g, bench, key, picture);
+                booksStatement(g, bench, key, unfolded);
+                booksScrollHeld(g, bench, picture);
+                booksScrollHeld(g, bench, unfolded);
+                booksDoors(g, bench, key, name + " The month page" + form);
+                booksPicks(g, bench, key, name, form, panel);
+            }
+        } finally {
+            fx(() -> {
+                bench.narrow(false);
+                return null;
+            });
+        }
+    }
+
+    /** Section 113, the Picture: its Sankey is one pane through the months, set to each month's Sankey and painted again where that moved. */
+    static void booksPicture(Game g, KeptBench bench, String key, KeptBench.Page picture) throws Exception {
+        Object[] r = fx(() -> {
+            bench.home(picture);
+            bench.drawKept(picture);
+            bench.passes();
+            List<Pane> first = bench.sankeyPanes();
+            if (first.size() != 1 || !(first.get(0) instanceof ham.citybuildersim.ui.SankeyPane pane)) return new Object[]{first.size(), 0, 0, 0, 0};
+            Sankey seen = booksSankey(g, key);
+            Object painted = KeptBench.painted(pane);
+            int same = 0, set = 0, moved = 0, repainted = 0;
+            for (int m = 1; m <= BOOKS_MONTHS; m++) {
+                month(g);
+                bench.drawKept(picture);
+                bench.passes();
+                List<Pane> now = bench.sankeyPanes();
+                if (now.size() == 1 && now.get(0) == pane) same++;
+                Sankey model = booksSankey(g, key);
+                if (pane.sankey().nodes().equals(model.nodes()) && pane.sankey().links().equals(model.links())) set++;
+                Object paintedNow = KeptBench.painted(pane);
+                if (!model.nodes().equals(seen.nodes()) || !model.links().equals(seen.links())) {
+                    moved++;
+                    if (paintedNow != painted) repainted++;
+                }
+                seen = model;
+                painted = paintedNow;
+            }
+            return new Object[]{first.size(), same, set, moved, repainted};
+        });
+        System.out.println("  " + picture.name() + ": " + r[0] + " Sankey pane; over " + BOOKS_MONTHS + " months the same node " + r[1] + ", set to the month's " + r[2]
+                + ", the Sankey moved " + r[3] + ", painted again " + r[4]);
+        check(picture.name() + ": the Picture has one Sankey pane to keep (" + r[0] + ")", (int) r[0] == 1);
+        check("...it is the same node at each of " + BOOKS_MONTHS + " months (" + r[1] + ")", (int) r[1] == BOOKS_MONTHS);
+        check("...its Sankey is the month's, nodes and links, at each of them (" + r[2] + ")", (int) r[2] == BOOKS_MONTHS);
+        check("fixture: the money's Sankey moved in the months watched (" + r[3] + "), so a pane left as it was would be seen", (int) r[3] > 0);
+        check("...and the pane was painted again at each month it moved (" + r[4] + " of " + r[3] + ")", r[4].equals(r[3]));
+    }
+
+    /**
+     * Section 113, the Statement view with its cash flows unfolded: through the months the cards are the same nodes, the cash flows still unfold
+     * to every line of the model's statement, and each line's figure is the month's.
+     */
+    static void booksStatement(Game g, KeptBench bench, String key, KeptBench.Page unfolded) throws Exception {
+        final String[] ids = {"sector.books.profit", "sector.books.position", "sector.books.cashflows"};
+        Object[] r = fx(() -> {
+            bench.home(unfolded);
+            bench.drawKept(unfolded);
+            bench.passes();
+            javafx.scene.Node[] cards = new javafx.scene.Node[ids.length];
+            for (int i = 0; i < ids.length; i++) cards[i] = bench.sectorsBooksNode(ids[i]);
+            int same = 0, unfoldedLines = 0, figuresRight = 0, lines = 0, differ = 0;
+            String missing = null;
+            for (int m = 1; m <= BOOKS_MONTHS; m++) {
+                month(g);
+                bench.drawKept(unfolded);
+                bench.passes();
+                boolean all = true;
+                for (int i = 0; i < ids.length; i++) all &= cards[i] != null && bench.sectorsBooksNode(ids[i]) == cards[i];
+                if (all) same++;
+                SectorBooks books = g.getSectorBooks();
+                SectorStatements.Table full = SectorStatements.cashFlow(books.get(key), books.previous(key));
+                ham.citybuildersim.Formats.Unit unit = SectorStatements.unit(full);
+                List<String> words = cards[2] == null ? List.of() : KeptBench.wordsUnder(bench.sectorsBooksNode(ids[2]));
+                boolean everyLine = true, everyFigure = true;
+                for (SectorStatements.Row row : full.rows()) {
+                    if (row.kind() != SectorStatements.Kind.LINE || !row.shown() || ham.citybuildersim.ui.BooksBench.leftOff(row, full)) continue;
+                    lines++;
+                    boolean line = words.stream().anyMatch(w -> w.contains(row.label()));
+                    boolean figure = words.contains(ham.citybuildersim.ui.BooksBench.figureOf(row.now(), unit));
+                    everyLine &= line;
+                    everyFigure &= figure;
+                    if ((!line || !figure) && missing == null) missing = "month " + g.getMonth() + ", \"" + row.label() + "\" " + (line ? "" : "line missing ")
+                            + (figure ? "" : "figure \"" + ham.citybuildersim.ui.BooksBench.figureOf(row.now(), unit) + "\" missing");
+                }
+                if (everyLine) unfoldedLines++;
+                if (everyFigure) figuresRight++;
+                if (againstNew(bench, unfolded) != null) differ++;
+            }
+            return new Object[]{same, unfoldedLines, figuresRight, lines, differ, missing};
+        });
+        System.out.println("  " + unfolded.name() + ": over " + BOOKS_MONTHS + " months the same cards " + r[0] + ", unfolded " + r[1] + ", the month's figures " + r[2]
+                + " (" + r[3] + " lines read), against a page built new differing " + r[4] + (r[5] == null ? "" : "; first missing: " + r[5]));
+        check(unfolded.name() + ": the profit, position and cash flows cards are the same nodes at each of " + BOOKS_MONTHS + " months (" + r[0] + ")", (int) r[0] == BOOKS_MONTHS);
+        check("fixture: the unfolded cash flows have lines of their own to read (" + r[3] + ")", (int) r[3] > 0);
+        check("...every line of the model's cash flows is on the card at each month, so it is still unfolded (" + r[1] + ")", (int) r[1] == BOOKS_MONTHS);
+        check("...each line's figure is the month's, as the statement prints it (" + r[2] + ")", (int) r[2] == BOOKS_MONTHS);
+        check("...and each month's page equals a page built new (" + r[4] + " differ)", (int) r[4] == 0);
+    }
+
+    /** Section 113: a page shown through the real show method with the player scrolled down it keeps the scroller, and the scroll, when a month lands. */
+    static void booksScrollHeld(Game g, KeptBench bench, KeptBench.Page page) throws Exception {
+        Object[] r = fx(() -> {
+            bench.home(page);
+            bench.showSectors();
+            bench.passes();
+            bench.settle();
+            javafx.scene.control.ScrollPane sp = bench.sectorsScroller();
+            if (sp == null || sp.getContent() == null) return null;
+            double room = sp.getContent().getLayoutBounds().getHeight() - sp.getViewportBounds().getHeight();
+            sp.setVvalue(.6);
+            bench.passes();
+            double put = sp.getVvalue();
+            month(g);
+            bench.showSectors();
+            bench.passes();
+            return new Object[]{room, put, bench.sectorsScroller() == sp, sp.getVvalue()};
+        });
+        if (r == null) {
+            check(page.name() + " has a scroller", false);
+            return;
+        }
+        System.out.printf("  %s: %.0f px to scroll; scrolled to %.4f; a month later the same scroller %s, at %.4f%n", page.name(), r[0], r[1], r[2], r[3]);
+        check(page.name() + " is longer than its window (" + String.format(java.util.Locale.ROOT, "%.0f", (double) r[0]) + " px to scroll) and took the player's scroll", (double) r[0] > 0 && (double) r[1] > 0);
+        check("...a month landing leaves the kept scroller where the player left it (the same scroller, not at the top)", (boolean) r[2] && (double) r[3] > 0);
+    }
+
+    /**
+     * Section 113, the doors by an old name ("Income", "Balance sheet", "Cash & debt"): each lands The books at its statement in the Statement view, its
+     * scroll goes there, and the player scrolled away from it stays away across the next month (the month's redraw does not land again).
+     */
+    static void booksDoors(Game g, KeptBench bench, String key, String from) throws Exception {
+        final String ops = KeptBench.sectorPages().get(0), books = KeptBench.sectorPages().get(1);
+        List<String> doors = ham.citybuildersim.ui.BooksBench.sectorStatements();
+        check("fixture: the old names are three doors (" + doors + ")", doors.size() == 3);
+        for (String door : doors) {
+            KeptBench.Page start = fx(() -> bench.sectors(from, key, ops, true));
+            fx(() -> {
+                bench.home(start);
+                bench.showSectors();
+                bench.passes();
+                bench.sectorsDoor(key, door);
+                bench.passes();
+                bench.settle();
+                return null;
+            });
+            // The landing's scroll is posted to the toolkit and runs after the call that asked.
+            Object[] r = fx(() -> {
+                bench.passes();
+                bench.settle();
+                javafx.scene.control.ScrollPane sp = bench.sectorsScroller();
+                if (sp == null || sp.getContent() == null) return null;
+                double room = sp.getContent().getLayoutBounds().getHeight() - sp.getViewportBounds().getHeight();
+                boolean onIt = bench.sectorsBooksAt() != null && bench.sectorsBooksAt().equals(door) && door.equals(bench.sectorsBooksLanded());
+                double landed = sp.getVvalue();
+                // The player scrolls on, to a place well away from where the door landed.
+                sp.setVvalue(landed < .5 ? .9 : .1);
+                bench.passes();
+                double put = sp.getVvalue();
+                month(g);
+                bench.showSectors();
+                bench.passes();
+                bench.settle();
+                double later = sp.getVvalue();
+                boolean statement = bench.sectorsBooksNode("sector.books.cashflows") != null;
+                return new Object[]{room, onIt, landed, put, bench.sectorsScroller() == sp, later, statement};
+            });
+            if (r == null) {
+                check("the door \"" + door + "\" lands on a page with a scroller", false);
+                continue;
+            }
+            System.out.printf("  the door \"%s\" from %s: landed at %.4f of %.0f px, the player moved on to %.4f, a month later %.4f (same scroller %s)%n",
+                    door, from, r[2], r[0], r[3], r[5], r[4]);
+            check("the door \"" + door + "\" lands The books in its Statement view at that statement (" + books + ", booksAt and the landing say " + door + ")",
+                    (boolean) r[1] && (boolean) r[6]);
+            if (door.equals(doors.get(2))) {
+                check("fixture: the page is longer than its window (" + String.format(java.util.Locale.ROOT, "%.0f", (double) r[0]) + " px) and the cash flows are down it, "
+                        + "so the landing moved the scroll (" + r[2] + ")", (double) r[0] > 0 && (double) r[2] > 0);
+            }
+            check("...and the next month's redraw leaves the scroller where the player put it, not landing again (put " + r[3] + ", then " + r[5] + ")",
+                    (boolean) r[4] && Math.abs((double) r[5] - (double) r[3]) < Math.abs((double) r[5] - (double) r[2]));
+        }
+    }
+
+    /**
+     * Section 113, the switch's pick and what stays open behind it: the Picture and the Statement view picked in turn, the cash flows unfolded and
+     * folded, a note and every note opened and closed, an open statement carried through the switch and back, and, in the panel, the wide page and back.
+     */
+    static void booksPicks(Game g, KeptBench bench, String key, String name, String form, boolean panel) throws Exception {
+        final String books = KeptBench.sectorPages().get(1), ops = KeptBench.sectorPages().get(0);
+        KeptBench.Page tab = fx(() -> bench.sectors(name + " Sectors tab, a business" + form, key, ops, false));
+        int[] note = {0};
+        List<Choice> picks = new ArrayList<>();
+        picks.add(choice(name + " The books, the Picture", on(key, books, false)));
+        picks.add(choice("...the switch picked: the Statement view", on(key, books, true)));
+        picks.add(new Choice("the cash flows unfolded", b -> { b.sectorsOpen(key, books, true); b.sectorsCashFold(key, true); return null; }, true));
+        picks.add(choice("...and folded to their bottom lines", b -> { b.sectorsCashFold(key, false); return null; }));
+        picks.add(new Choice("a note with lines this month opened on the income statement", b -> {
+            b.sectorsNote(key, "income", note[0], true);
+            return null;
+        }, true, false, b -> {
+            b.sectorsOpen(key, books, true);
+            note[0] = b.sectorsNoteOf(key);
+            if (note[0] == 0) return "the income statement has no expandable note this month";
+            b.sectorsNote(key, "income", note[0], false);
+            return null;
+        }));
+        picks.add(choice("...the switch picked back to the Picture, the note still open behind it", on(key, books, false)));
+        picks.add(choice("...and the Statement view again, the note kept open", on(key, books, true)));
+        picks.add(choice("...and the note closed", b -> { b.sectorsNote(key, "income", note[0], false); return null; }));
+        picks.add(new Choice("every note opened", b -> { b.sectorsOpen(key, books, true); b.sectorsNotes(key, true); return null; }, true));
+        picks.add(choice("...and every note closed", b -> { b.sectorsNotes(key, false); return null; }));
+        picks.add(choice("the Picture with the cash flows unfolded behind it", b -> { b.sectorsCashFold(key, true); b.sectorsOpen(key, books, false); return null; }));
+        picks.add(choice("...the Statement view again, its cash flows still unfolded", on(key, books, true)));
+        picks.add(choice("...and folded again", b -> { b.sectorsCashFold(key, false); return null; }));
+        if (panel) {
+            picks.add(choice("the Statement view wide", b -> { b.narrow(false); return null; }));
+            picks.add(choice("...and back in the panel", b -> { b.narrow(true); return null; }));
+        }
+        pageReshapedCaused(g, bench, tab, 113, picks);
+    }
+
+    /** Section 110: Infrastructure's four modes (Roads, Transit, Freight, Ports), each kept and as the page built new, wide and in the panel, and the strip between them. */
+    static void infrastructureModes(Game g, KeptBench bench) throws Exception {
+        List<String> modes = KeptBench.infraPages();
+        check("fixture: Infrastructure has four modes and no Books (" + modes + ")", modes.size() == 4 && !modes.contains("Books"));
+        fx(() -> ensureTransit(g));
+        List<KeptBench.Page> pages = new ArrayList<>();
+        for (String mode : modes) pages.add(fx(() -> bench.infrastructureAt(mode)));
+        for (boolean panel : new boolean[]{false, true}) {
+            fx(() -> {
+                bench.narrow(panel);
+                return null;
+            });
+            for (KeptBench.Page p : pages) pageKeptCaused(g, bench, p, 110);
+            if (!panel) {
+                for (KeptBench.Page p : pages) {
+                    arrive(bench, p);
+                    pageShows(g, bench, p, 110);
+                }
+            }
+            List<Choice> strip = new ArrayList<>();
+            for (String mode : modes) strip.add(choice("the " + mode + " mode" + (panel ? ", in the panel" : ", wide"), b -> { b.infraOpen(mode, "All"); return null; }));
+            for (String mode : modes) strip.add(choice("...and the " + mode + " mode again", b -> { b.infraOpen(mode, "All"); return null; }));
+            pageReshapedCaused(g, bench, pages.get(0), 110, strip);
+        }
+        fx(() -> {
+            bench.narrow(false);
+            return null;
+        });
+    }
+
+    /** Sections 111 and 112: the land office's two tabs - Buy ground with a row's funding unfolded, and Zoning's ground with its picker open - kept, wide and in the panel. */
+    static void landTabs(Game g, KeptBench bench) throws Exception {
+        // 111: Buy ground with the best plot's funding unfolded in its row (the city short of it, as section 33 leaves it).
+        int bought = fx(() -> quietly(() -> bench.landBuyUntilShort(80)));
+        List<Integer> ids = fx(bench::landFundingIds);
+        System.out.println("  " + (bought >= 0 ? bought + " offers bought through the model until the city fell short of the best one" : "the city was short of the best one already"));
+        check("fixture: the city cannot pay for the best plot, so its funding unfolds in its row (" + (ids == null ? "none" : ids.size() + " plot") + ")", ids != null && ids.size() == 1);
+        KeptBench.Page buy = fx(bench::land);
+        for (boolean panel : new boolean[]{false, true}) {
+            final String form = panel ? " in the panel" : ", wide";
+            fx(() -> {
+                bench.narrow(panel);
+                return null;
+            });
+            pageKeptCaused(g, bench, buy, 111);
+            if (ids == null || ids.size() != 1) continue;
+            KeptBench.Page funding = fx(() -> bench.withHome(bench.landFunding(ids), "Buy ground with a row's funding unfolded" + form, () -> { }));
+            pageKeptCaused(g, bench, funding, 111);
+            if (!panel) {
+                arrive(bench, funding);
+                pageShows(g, bench, funding, 111);
+            }
+            List<Choice> terms = new ArrayList<>();
+            terms.add(choice("the row's funding as stated" + form, b -> null));
+            terms.add(choice("its bond's term chooser opened", b -> { b.landTermOpen("bond"); return null; }));
+            terms.add(choice("its note's term chooser opened", b -> { b.landTermOpen("bill"); return null; }));
+            terms.add(choice("...and the term chooser shut", b -> { b.landTermOpen(null); return null; }));
+            pageReshapedCaused(g, bench, funding, 111, terms);
+        }
+        // 112: the Zoning tab, on the ground with its sector picker open, a zone's page and back - and between the tabs.
+        boolean zoned = fx(() -> bench.policyZone(Sectors.AGRICULTURE, .05) & bench.policyZone(Sectors.RETAIL, .02));
+        check("fixture: zones stand, so the ground's page has zones to list (" + zoned + ")", zoned);
+        KeptBench.Page tab = fx(bench::landZoningTab);
+        KeptBench.Page picker = fx(() -> bench.withHome(tab, "the land office's Zoning ground with its picker open", () -> bench.landZoningLine("zoning:pick", true)));
+        final String agri = KeptBench.policyZonePage(Sectors.AGRICULTURE);
+        for (boolean panel : new boolean[]{false, true}) {
+            final String form = panel ? " in the panel" : ", wide";
+            fx(() -> {
+                bench.narrow(panel);
+                return null;
+            });
+            pageKeptCaused(g, bench, picker, 112);
+            pageKeptCaused(g, bench, tab, 112);
+            if (!panel) {
+                arrive(bench, picker);
+                pageShows(g, bench, picker, 112);
+            }
+            List<Choice> ways = new ArrayList<>();
+            ways.add(choice("the Zoning tab's ground" + form, b -> { b.landZoningOpen(null); return null; }));
+            ways.add(landZoningFold("the picker opened" + form, "zoning:pick", true, true));
+            ways.add(landZoningPage("a zone's page, " + Sectors.AGRICULTURE, agri));
+            ways.add(landZoningFold("...the picker shut", "zoning:pick", false, false));
+            ways.add(stage("a zone's size staged", "zone:" + Sectors.AGRICULTURE + ":size", .08));
+            ways.add(drop("...dropped"));
+            ways.add(landZoningPage("the ground again", null));
+            ways.add(choice("the Buy ground tab", b -> { b.landBuyTab(); return null; }));
+            ways.add(choice("the Zoning tab again", b -> { b.landZoningOpen(null); return null; }));
+            pageReshapedCaused(g, bench, tab, 112, ways);
+        }
+        fx(() -> {
+            bench.narrow(false);
+            bench.home(bench.land());
+            return null;
+        });
+    }
+
     /** Every section, in order, on the played city. */
     static void mainSections(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 1 and 2: the kept page, month after month, against a page built new ---");
@@ -13196,6 +13801,7 @@ public class KeptCheck {
         kp2cMends(g, bench);
         fb2Repairs(g, bench);
         financesInThePanel(g, bench);
+        ux21Pages(g, bench);
         ux20GovernmentKept(g, bench);
         // Last: it plays the most months of any section here, and what it leaves the city is for nobody after it to read.
         ux20ServicesKept(g, bench);
