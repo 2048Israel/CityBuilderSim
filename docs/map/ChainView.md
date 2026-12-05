@@ -15,7 +15,7 @@
 
 **Uses:** [Sector](Sector.md) (13), [Good](Good.md) (8), [BuildAdvice](BuildAdvice.md) (7), [BuildCard](BuildCard.md) (6), [SectorsView](SectorsView.md) (6), [Game](Game.md) (5), [SectorFlow](SectorFlow.md) (4), [ExtractionSector](ExtractionSector.md) (1), [Oil](Oil.md) (1), [ProcessingSector](ProcessingSector.md) (1), [Refining](Refining.md) (1), [BuildingsTemplate](BuildingsTemplate.md) (1)
 
-**Used by (4):** [BooksPanelCheck](BooksPanelCheck.md), [ChainViewCheck](ChainViewCheck.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md)
+**Used by (6):** [BooksPanelCheck](BooksPanelCheck.md), [ChainViewCheck](ChainViewCheck.md), [MapBench](MapBench.md), [MapLenses](MapLenses.md), [SectorPanel](SectorPanel.md), [SectorScreen](SectorScreen.md)
 
 ## Enum constants
 
