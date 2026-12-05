@@ -23,10 +23,11 @@ were generated indexes only, resolved by regeneration. REV-MA2's
 SHIP on 5b80cef22 stands; the reviewed model code is unchanged. Fast and
 the eleven named checks have finished. MonetaryCheck's town-21 `(c)` is
 classified under RTS1 by the orchestrator after the reproduced floor/window
-probe. Eight scoped price-level captures reproduce a transient VANS
-demand/import gap, without the old PLT1 next-month fork; demand-origin
-and existing-audit capture is now running before classification.
-Do not request the 80 until those are settled. The 80 waits for the
+probe. The transient VANS demand/import onset is classified under PLT1
+after the scoped origin, band-branch and existing-audit capture: smooth
+credit feedback, no effective MA2 band discontinuity, all audits clean.
+The named-check findings are settled without changing source or checks.
+The 80 waits for the
 orchestrator's go after UX25's gate. Its comparison is now
 0.9.284: HF1's families effect belongs to the baseline, not to MA2.
 
@@ -271,6 +272,81 @@ including `compare.stdout.txt`, `first-across.tsv`,
 handle/exit logs and completed snapshots. No tracked/production file,
 fixture, bound, conservation or save assertion was changed. Main is still
 102e9d5de (fetch at 18:50); baseline remains 0.9.284. The 80 is unstarted.
+
+The orchestrator's 18:54 steer (20261205-185423-484-orchestrator-b76e)
+sets the deciding diagnostic: find the first month/member where the
+correctly normalized van values part by more than 1e-12 relative, and
+what MA2 did there. A nudge flipping a band/anchor branch, clamp or max/min
+with a value discontinuity is MA2's to mend smoothly. Smooth growth through
+feedback makes the month-71 tolerance PLT1's question, supported by the
+growth figures. This was relayed to MA2-vans before its origin/audit
+instrumentation; no classification or exception has yet been made.
+
+**PriceLevel origin/band result (MA2-vans, 19:14).** The helper's final
+capture uses the same two 72-month children and actual level products:
+today-n1 = 1.000000000001, factor-n3 = .025883463842981003. All six
+instrumented child outputs match the retained originals byte for byte
+(948 F/S rows, 947 series, samples 0-72); all child exits are 0.
+The first van member beyond 1e-12 relative is demand at month 66:
+.047752924784099315 / .047752924784409297, gap 6.4913554252168535e-12.
+Imports first cross at 67, gap 3.4660978166571168e-12. Demand's relative
+gaps at 60/64/65/66/67/68/69/70/71/72 are 2.5044e-14 / 3.3375e-13 /
+0 / 6.4914e-12 / 3.4661e-12 / 0 / 0 / 0 / 1.1183e-9 / 0.
+Nominal van rows, divided by their own level, remain within 2.084e-15;
+real quantities are never divided by the level.
+
+The month-71 quantity difference, 2.0072990492003839e-10 vans, is solely
+Retail's bid (.12390127012449811 / .12390126992376821). Its need and
+need/8 delivery cap agree; its shares are .27749444596752093 /
+.27749444551795788. At the actual origin,
+`BusinessDebtManager.workingCapitalLine` has normalized assets
+17013.770715155690 / 17013.770715224437 and owed
+14792.445320120207 / 14792.445320451790. Their subtraction
+max(0, .9*assets - owed) leaves 519.94832351991340 /
+519.94832325020275, above the reserve on both. At month 66 the analogous
+cancellation leaves 13.345002450492 / 13.345002450805. The already-rounded
+state grows through this credit/budget feedback. At month 71
+`Sector.openPurchases` takes the same (budget-limit)/order branch on both;
+these methods match main 102e9d5de. The origin capture records every
+purchase subtraction before/after, rather than inferring flows from stocks.
+At 66 the subsequent cap makes both actual purchases zero; at 72 the
+full-share cap makes their quantities identical. The month-71 gap is
+7,232,057 ULP, not a single-ULP subtraction described as noise.
+
+Across 21,165 aligned world events per child, including prep-0 sentinels,
+there are no effective MA2 anchor/band branch or clamp changes. Thirty
+residual-sign differences stay inside ANCHOR_TOL=1e-10, with the same
+iteration counts. Van hold-move delta is <=3.519e-15; normalized band gap
+<=6.2331e-16 and target gap <=2.2119e-16. Min/max choices meet continuously.
+There are no world/anchor calls during prep 0. Thus the requested first
+parting and the branch trace establish smooth feedback, not a band value
+discontinuity or denomination error. No main counterfactual onset is claimed.
+
+The actual existing `LongPlaytest.audit` ran and completed 72 times in
+each child: zero findings, flags or failure counters. Maximum normalized
+pool residual is 3.7835e-10 (relative <=1.5538e-14), household 8.8619e-11
+(relative <=4.8057e-15), all below the original CENT/relative checks.
+No replacement conservation law was used. All 24 guarded helper JVMs
+ended exit 0; max OS/counter committed memory 53.572% / 53.545%.
+
+★ 11. **Record the transient smooth-feedback onset under PLT1.** This is
+the continuous-feedback side of the orchestrator's 18:54 ruling, with
+first-member, growth, branch and audit evidence. The old rate-85/86 proof
+is not reused. PLT1 must cover this working-capital/comparator class as
+well; it must distinguish accumulated normalized-state feedback from a
+unit or value discontinuity. The exact current assertion is now one
+known-red row under PLT1, dated 12-05. No source, fixture, tolerance,
+conservation, money or save assertion is changed. The named results are
+settled; request the 80 on the box against 0.9.284, retaining the marker.
+
+Evidence: `C:/Users/Jerus/Documents/NetBeansProjects/CityBuilderSim/.claude/worktrees/ma2cx-plt1/target/plt1-demand-v1/`,
+final `pass3/{world-comparison,origin-summary,audit-summary,demand-trajectory}.json`,
+per-child `events.tsv` and `audits.txt`, `trace-schema.txt`, source/replacement
+hashes, commands/PIDs/handles/exits and `final-verification.json`. The
+original eight-child `target/plt1/` evidence is unchanged. The helper's
+source snapshot matches the builder; 3,308 model files were independently
+hash-verified. No helper or owned JVM remains running. Main is still
+102e9d5de after the 19:11 fetch; the baseline remains 0.9.284.
 
 **Earlier handoff (12-04 07:55, after the laptop's restart).**
 - Main 0.9.274 (MED2) is merged (671cae5c2). MonetaryCheck,
