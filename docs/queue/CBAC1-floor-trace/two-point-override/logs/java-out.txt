@@ -1,0 +1,7 @@
+Fixture constants: KAPPA=0.04 LABOUR_RESPONSE=0.05 LABOUR_RETURN=0.041666666666666664 labourBand=0.002 priceBand=5.0E-4 overrideGap=0.02 overrideMonths=12 learning=0.008333333333333333
+OWN bits_mismatches=0 floor=546 reference_floor=546 stops=586 firstStop=614 firstFloor=654 lastStop=1199 lastMove=613 learning=499 evidence=1085 contradictions=56 unconfirmed=59
+OWN core_tail=-1933874.4197837412 reference_core_tail=-1933874.4197837412 estimate_tail=0.042648794227751814 reference_estimate_tail=0.042648794227751814 final_estimate=0.042648794227751856 final_core=-9006965.4196239430 csv=C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\cl-CBAC1-fixture\target\floor-override\csv\OWN.csv
+OWN counter_projection_mismatches=0 opposing_labour_overridden_months=12 override_estimate_moves=12
+LEARNS_AT_THE_FLOOR bits_mismatches=0 floor=546 reference_floor=546 stops=586 firstStop=614 firstFloor=654 lastStop=1199 lastMove=673 learning=559 evidence=1085 contradictions=56 unconfirmed=59
+LEARNS_AT_THE_FLOOR core_tail=-1933874.4197837412 reference_core_tail=-1933874.4197837412 estimate_tail=0.020000000000000014 reference_estimate_tail=0.020000000000000014 final_estimate=0.020000000000000000 final_core=-9006965.4196239430 csv=C:\Users\Jerus\Documents\NetBeansProjects\CityBuilderSim\.claude\worktrees\cl-CBAC1-fixture\target\floor-override\csv\LEARNS_AT_THE_FLOOR.csv
+LEARNS_AT_THE_FLOOR counter_projection_mismatches=0 opposing_labour_overridden_months=12 override_estimate_moves=12

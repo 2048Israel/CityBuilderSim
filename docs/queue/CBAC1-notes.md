@@ -5,7 +5,7 @@ section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
 Finishing builder: Codex (GPT-6.1-Sol), bus CBAC1cx, taking over 9351a2d7e on 2026-12-05.
 
-## Sustained-deviation threshold: address the observed m84 reset (12-05, 18:50, validation pending)
+## Sustained-deviation threshold: observed m84 reset; second variant remains red (12-05, 18:56)
 
 The delegated 5a1b23ebb trace matches every row of both compiled candidate runs to the bit, including the actual private
 counter projection versus the stored next count. The 2-point exception **does** repair the first m72 veto: after 53 strong
@@ -24,8 +24,20 @@ prompted the two-signal decision also lies above this cutoff. Both values remain
 neutral estimator. No further parameters change. The saved-state fixture now uses **-7**, so the signed counter's negative
 side must survive serialization too. Its independent native-learning premise is unchanged.
 
-This variant is fixed before its rerun. NeutralRateCheck, then RateRuleCheck and full SaveFileCheck are queued sequentially;
-all eight original assertions remain the gate to further validation. Delegate report `20261205-184713-566-CBAC1-fixture-fd4d`;
+This variant was fixed before its rerun. **NeutralRateCheck: 85 assertions / exactly 2 failures**, the same original floor
+recovery/duration lines. Last stop **m1199**, core tail **-173,699,126.6305%**, neutral **4.3343%**, floor **545 versus 545**.
+All new reviewer/override/reset/duration/purity and negative-counter save/old-save assertions pass. The unchanged eight
+original requirements have not all passed. Runner **28264** exits **4** and ends before RateRuleCheck/full SaveFileCheck;
+launch OS/counter **53.35/53.20%**, compile **78 seconds**, local admission **53%**, harness **12.0 seconds**, maps regenerated,
+**0 firm stale findings** (240 soft). No mutation, probe, ensemble or dry run was started. The full failed check and the
+[bit-exact two-point trace](CBAC1-floor-trace/two-point-override/README.md) are kept with the comparative evidence.
+
+The causal boundary is now specific: the added unemployment stock makes even the old manager's common experiment fail;
+the current manager on original inputs recovers without forbidden learning. The old/current common first divergence m72
+and the original/common old divergence m78 are documented above and in the trace. The authorized one-year exception reaches
+the first veto but neither tested material threshold restores recovery. A further change would require a decision about
+those added inputs or a broader evidence/episode law; no arbitrary calibration search or fixture change follows this result.
+The starter's gate-only instruction remains binding. Report these facts in five lines and wait; the provisional marker stays. Delegate report `20261205-184713-566-CBAC1-fixture-fd4d`;
 normal admission, javac PID38624 OS/counter67.07/64.33%, java PID29744 65.17/65.99%, both exit0 and ended, with no model edits.
 
 ## The comparative trace and persistent-inflation exception (12-05, 18:34, validation pending)
@@ -523,5 +535,6 @@ share is the ensemble's to show (AUTO2's "share of months at 0%" and A3).
   amortisation; a sale or a call books its gain against what it carried the paper at.
 - (ASH2-N) The rate rule's neutral rate is the city's own estimate, bounded and revised slowly as core inflation misses the
   target while the rule holds the dial. Labour or year-over-year inflation must corroborate the direction past its band;
-  neither may oppose it. Disagreement or two neutral signals hold the estimate, as do the dial's stops. This two-signal guard
-  is a game heuristic, not a full statistical estimate of the natural rate. The estimate and unemployment trend are saved.
+  neither may oppose it, except a miss greater than one point sustained for twelve rule months overrides labour. Other
+  disagreement or two neutral signals hold the estimate, as do the dial's stops. This is a game heuristic. The estimate,
+  unemployment trend and signed inflation spell are saved; missing spell state in an old save starts at zero.

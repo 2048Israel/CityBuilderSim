@@ -1,0 +1,17 @@
+candidate_vs53_common first raw_gate_verdict at m72: candidate=learn-up,baseline=hold
+candidate_vs53_common first estimate_after at m72: candidate=0.04154815616514642,baseline=0.041339412979307454
+candidate_vs53_common first dial at m83: candidate=0.0775,baseline=0.075
+candidate_vs53_common first core at m84: candidate=0.03996996859013995,baseline=0.040069968590139955
+candidate_vs53_common raw_rule_stop identical all1200
+candidate_vs53_original_input first raw_gate_verdict at m84: candidate=hold,baseline=learn-up
+candidate_vs53_original_input first estimate_after at m84: candidate=0.04363124345627916,baseline=0.04379765986119699
+candidate_vs53_original_input first dial at m96: candidate=0.07,baseline=0.0725
+candidate_vs53_original_input first core at m97: candidate=0.032961770543152316,baseline=0.03286177054315231
+candidate_vs53_original_input first raw_rule_stop at m779: candidate=true,baseline=false
+First core below negative true real .024 after recovery at m633: core=-0.024132117362951417,dial=0.005
+Only weak reset observed: m84,positive counter12->0; price gap .019969968590139952,margin -.000030031409860048486 (0.0030031409860048486 percentage points below2pp). It follows53 consecutive large-positive readings m31..83; maturity first m42; actual opposing-labour overrides only m72..83 (12 moves).
+Remaining opposing-labour veto spans: m84..126 (43 months,annual miss +.019969968590139952 to+.000211802855271087); m181..193 (13 months,annual miss -.00153547546293918 to-.0000542168127150196). Counter0 throughout both spans; no second reset before600.
+Negative large miss first m610,counter -1; last OWN move613 has projected -4; raw stop begins614 with projected -5; projected -12 first621. Ordinary same-sign evidence already permits DOWN throughout601..614,so no labour override is required in that shock window.
+Candidate reaches original-input53af recovering path until first estimate/evidence divergence84 (still-positive price corroboration against zero labour gap in original inputs); candidate loses exception on threshold reset and resumes veto while original inputs continue learning. This is an observed causal divergence,not a claim that an untested threshold/method change would recover.
+Parent HEAD advanced to957a5caa,but DebtManager/NeutralRateCheck source Git blobs match5a1b23ebb exactly. Parent class SHA256s before/after match. Baseline CSV copies are archived53af snapshots; no old loader was pointed at changed parent classes.
+Both candidate traces validate every core/dial/estimate/stop flag against compiled candidate NeutralRateCheck.economy:0 mismatches; all actual counter_after values equal observed actual private nextNeutralInflationRun projections:0 mismatches.
