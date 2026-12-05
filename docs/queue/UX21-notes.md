@@ -322,3 +322,9 @@ Not this batch's to edit (the manual changes at a milestone or at Jerus's word);
   - PrizeCheck, main's: "IllegalArgumentException: Invalid housing quantity" (HousingChoice.quantity from
     Game.clearTypedHousing in advanceDemographics), red on tonight's nightly of 0.9.279 (1612482c0) on the same line.
     UX21 changes no housing code. A known-reds row in the ship file names NRD1, its fix, queued and building.
+- The second dry run at 32b2fc950 (box, /home/jerus/cbs/runs/cbs-gate-UX21-FVueDLW5): exit 1 on one NEW red, MapHooksCheck
+  "Terminating due to java.lang.OutOfMemoryError: Java heap space" in section 16, after "[175.284s] QuantumRenderer-0:
+  Retried waiting for GCLocker too often allocating 1036802 words": JDK 21's spurious GCLocker OOM. Nothing the map draws
+  changed between the dry runs (only MoneyWordsCheck's walk, 4 lines); the first passed it (all OK, 17 sections), and
+  alone on the box at 32b2fc950 it passed again in 226 s. MoneyWordsCheck green in the suite; PrizeCheck passed by its
+  known-reds row; every other red in gate.txt.
