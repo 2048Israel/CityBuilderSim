@@ -186,3 +186,37 @@ of what a screen draws) and read-only getters; no save change.
 - CHECK 3: Pull down's row says "17 of 18 can go: the last one builds" (or the port's linking words) from read-only
   Game.standingToDemolish and demolishHeldBack, the reason demolishable() already keeps. ConstructionPageCheck's young
   town stood five depots, so nothing was held back there: its fixture scraps all but four yards' worth to cause it.
+
+## For the manual
+
+Not this batch's to edit (the manual changes at a milestone or at Jerus's word); what its pages now say:
+- **Policy** opens beside the map, in the panel: on top what needs a decision (each crisis Policy can answer, red or
+  amber, with the door that answers it), the five areas as tiles, and the latest three decisions. Laid wide by Wide.
+- **Taxes** is one page: the take, the budget and what a payslip loses on top; a refund as the alarm; the three income
+  rates one dial (unlink it to set each); property apart; fuel duty, port dues and capital gains as rows that open
+  their pages. **Who pays** docks beside the panel: one list by a switch for profit, sales, wage and property, the
+  payers sorted, the refunds apart in red; paid, refunded and net reconcile.
+- **Wages** is the floor: who it reaches first, the floor a knob on the line of the wages that judge it, what it pays
+  for, the nations below. The ladder of courses is Education's, After school.
+- **Credit** (new): where the bank stands and the rule that binds it; each bank rule on a track with the law's knob,
+  the bank today ticked and its own target grey; the borrowers' rules beside them.
+- **Promises** is one list by whom (the hungry, seniors, the out of work, sectors, the sick, students), worst first:
+  how they are doing, the dial that keeps the promise, its cost; a row docks its page beside the panel, how they are
+  doing first. Its switch, By whom · The money, shows the promises' money as a flow from where it comes from.
+- **Research** is one page. **The policy rate, the currency's ways and the reform** are the central bank's (Bank ›
+  The dials); the peg, band or par and the deal are still Policy › Money › The currency. **Zoning and the forest law**
+  are the Land office's.
+- **History** is one chart with its picker, the topics grouped down the side. **Rankings** is a panel: the rank card,
+  the place above with what it takes to pass it, the place below, the six measures as tiles.
+- **The city**: each alert mark carries its figure, reds in the needs' order; the ambers one chip. **Alerts**: the
+  counts and the oldest on top, the rows grouped, the order a choice; Letters and History tabs; the mail chip opens
+  Letters.
+- **Construction**: the builders on top, the queue its own gauge with the two points where a point's price rises and
+  the foreign crews come; Sites and Timeline one list, the city's own first in the order they are served. **Pull
+  down** docks beside the panel: the kinds by count ("17 of 18 can go: the last one builds" where the model keeps one),
+  a pick staged until Demolish.
+- **The map card**: what the building does in one figure, its staff, its cost, the need it serves; its page, Light it
+  and, for the city's own, Pull down. An investors' building: how its sector runs and what cuts it most, what the sector
+  kept, its account and what it owes; its sector's page, Its statement, Light all. **Lit**, the rest of the map dims and
+  the lit card lists each kind with its share; a kind's box lights it alone.
+- **The opening** is one page under what the city starts paying, one preview of everything staged.
