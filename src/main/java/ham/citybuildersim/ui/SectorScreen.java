@@ -6848,6 +6848,20 @@ final class SectorScreen {
             zoomIn.setDisable(z >= SankeyPane.MOST_ZOOM);
             if (scaleOut != null && painted != null) scaleOut.setText(SectorPicture.scaleWords(painted));
         }
+
+        /** What the pane holds now, for the bench (KeptBench.partsOf): the picture's shapes, then the camera's row. */
+        java.util.List<javafx.scene.Node> parts() {
+            java.util.List<javafx.scene.Node> out = new java.util.ArrayList<>(canvas.getChildren());
+            out.addAll(foot.getChildren());
+            return out;
+        }
+
+        /** The view's size, px: the window the camera looks through. */
+        double viewWidth() { return getWidth(); }
+        double viewHeight() { return tall; }
+
+        /** The wheel's turn at a point, for the bench: zoomed by `factor` about (px, py). */
+        void wheel(double px, double py, double factor) { zoomAt(px, py, factor); }
     }
 
     /* ----------------- OPERATIONS· THE OIL INDUSTRY (0.7.96) -----------------
