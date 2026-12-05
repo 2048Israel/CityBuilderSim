@@ -44,6 +44,19 @@ The orchestrator was mailed this resource block at 16:56. The publication
 paragraph now includes the already-reviewed stance and its saved slot,
 correcting its pre-MTR1 claim that nothing is saved.
 
+At 17:00 the resource block still holds (UX25 dry run, no box checks).
+The waiting launcher was stopped, with no harness active: its recorded
+Bash PID 418101 / Windows PID 35244, and its own timeout's verified process
+group 419514 (the waiting SaveFileCheck descendants 419515 and 419582).
+All are confirmed gone; the helper had already finished. Nothing failed.
+Resume the named checks at SaveFileCheck, then HomeMarketCheck,
+MonetaryCheck, PriceLevelCheck, CentralBankPaceCheck, PrizeCheck and
+DrawnEdgeCheck after the slot is released. Keep the provisional marker.
+SaveFileCheck's old FRW1/HF1 exemption is not yet retired: the merged fixture
+now has MED2's play-on (FRW1_DUST_MONTHS=12), confirmed by the helper, but
+this merged tree's SaveFileCheck has not run. Retire that row after green.
+No 80 request or readiness claim has been made.
+
 **Earlier handoff (12-04 07:55, after the laptop's restart).**
 - Main 0.9.274 (MED2) is merged (671cae5c2). MonetaryCheck,
   PriceLevelCheck, CentralBankPaceCheck, HomeMarketCheck and
