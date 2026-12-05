@@ -38,14 +38,23 @@ of what a screen draws) and read-only getters; no save change.
   HoldingsRulesPane.build: Credit's tracks and CentralDials draw those rules).
   The session restarted at about 18:30 with the slice's two hung AlertsCheck JVMs from 17:05 and 17:27 still up:
   ended by their own pids. Merged main at 0.9.277 (UXE1; 92a6d5e39: AllChecks' lists and CLAUDE.md's ui count, 108).
-- Left for the end: KeptBench/KeptCheck still open the old tax, research and promise page names, and KeptCheck stops
-  at History's gone filter box (11 NEW reds and an NPE, so its construction part is unverified); PagePictures still
-  loops OpeningPolicies.PAGES (kept as {"The page"} with a no-op open);
-- Next: the KeptCheck slice (KeptBench and KeptCheck to every redrawn page: History's picker and pins now the
-  chart's, Policy's old page names, Construction, Alerts' inbox list to Letters; then the dead members go), UiSteadyCheck;
-  the map card (after UX22 lands: it changes MapCards, MapLit, UserInterface, Pieces,
-  KeptCheck, and brings PageDock and CentralDials; then Money's three pages leave for CentralDials, Who pays,
-  Promises' pages and Construction's Pull down dock by PageDock).
+- Slice 14 (b8c9c8c9b): KeptCheck runs to its end on the redrawn pages: History one chart (14), its reshapings through the
+  chart's picker (17), the line card's count-up (19), the picker's search the typed box (34, 35), the panels two (11,
+  12), new section 108 (Alerts is kept); the pins, groupOpen, historyFilter, the inbox's dropped list and
+  OpeningPolicies.PAGES gone with every caller. 2692dcd84: three of its reds were the pages': Pull down's staged page and
+  the picker shared one Kept scope (42), Credit's rule lane wrote an equal new Insets every draw (92).
+- Slice 15 (0c62a1b6c): Policy's and Research's KeptCheck sections on today's pages (77, 78, 95, 99-101); Research's
+  in-reach chip and its muted words two scopes (a kept label carried its wrap, 95); FollowBench's Esc on a mark's card;
+  Credit draws LE1's large-exposure limit, which no list of Credit's had (PolicyPagesCheck: 16 sliders of 17); Pieces'
+  CardHead and chartCardHead and AlertsScreen.storyRow gone. KeptCheck 6,863 OK, 8 FAIL on the laptop: six HT1-H
+  paper fixtures (the panel's Term and Linked, at month 6230 there; OK at 6492 in slice 14's run, Finances' paper,
+  nothing of UX23's), 108's scroll and 101's payroll row, both restated since; ReplayCheck 273 OK, MoneyWordsCheck 59,
+  AlertsCheck green; PolicyPagesCheck's only reds Money > The policy rate's (main's page, leaving with UX22).
+- Merged main at 0.9.278 (UX20; dbf7670ca): the ladder is Education's After school now, so Wages is the floor alone.
+- Next: the run after the merge (KeptCheck, PolicyPagesCheck, PanelPagesCheck, NewGameCheck, UiSteadyCheck); then
+  the map card after UX22 lands (it changes MapCards, MapLit, UserInterface, Pieces, KeptCheck, and brings PageDock and
+  CentralDials; then Money's three pages leave for CentralDials, and Who pays, Promises' pages and Construction's Pull
+  down dock by PageDock); UX21's Zoning and Statement doors; the trace, the pictures, the ship file.
 
 ## The calls (★ a design choice)
 
@@ -123,3 +132,23 @@ of what a screen draws) and read-only getters; no save change.
 - `BankRulesPane.build` and `HoldingsRulesPane.build` (Policy › Credit's and Money's old pages of rules as cards)
   were left with no caller by slices 5 and 12: removed; each class keeps the one member still read (the Ladder knob,
   the financing line).
+- KeptCheck restated, not loosened, where its page went: History holds one chart (the two small pins went with mockup
+  8), its typed box is the chart picker's search, and its count-up is the open line card's figure (the pins' was);
+  the panels are two (the dropped inbox list no click opens since slice 12); section 108 (new) holds Alerts' Open tab
+  and Letters across a month, the Open tab's scroll at its place or at the page's end where the month shortened it.
+  The floor's payroll row's (i) is a popover, in no signature: 101 holds the row's figure, the payroll with the
+  research posts in it, against the care and schools' alone.
+- Two KeptCheck reds were the pages' own Kept faults, the same shape: two states of a page drawing in one scope, so a
+  node one kept carried its style into the other (Pull down's staged card took the picker list's card style; Research's
+  in-reach chip lent its no-wrap to the muted words). Each state has its own scope now.
+- ★ Credit draws LE1's large-exposure limit among the rules ON THE BANK: it caps what one borrower group may owe
+  against the bank's own capital (Basel's large exposures), a rule on the bank's book, not on a borrower's terms. Every
+  BankRules.Dial is in one of Credit's three lists, and PolicyPagesCheck counts a slider for each.
+- FollowBench's "Esc with the inbox's list down" is "Esc with a mark's card open" (kept, reaches the game's handler,
+  the card put away, the screen unchanged); `AlertRow.openFirstCardForCheck` is a bench's press, and the replay city
+  is given the power alert where it has no red.
+- PagePictures keeps "opening-the-page" (the opening unstaged) by name, so the pictures after it do not renumber.
+- Left: `GamePrefs.DEFAULT_PINNED_*` and `getPinnedRight`, the pins' preference keys, read by nothing now; kept: the
+  preferences file's keys are GamePrefs', not an interface batch's to retire.
+- ★ After UX20 the ladder's old door (Policy > Wages > The ladder) lands on the floor, whose line "What every course
+  pays against its cost, the ladder, is Education's, After school" is the door to Services > Education > After school.
