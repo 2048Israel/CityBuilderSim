@@ -2446,11 +2446,12 @@ public class PanelPagesCheck {
         b.openCell(key);
         boolean rentShown = b.pressFlowNode(HouseholdFlow.RENT);
         double[] at = b.homesInView();
+        String title = b.homesTitle();
         boolean lands = at != null && (Math.abs(at[0] - 12) <= 2 || at[2] >= .999 && at[0] >= 0 && at[0] < at[1]);
-        check(form + ": the flow's rent door (" + HouseholdFlow.HOMES_DOOR + ") opens People with its homes group at the top of the page"
+        check(form + ": the flow's rent door (" + HouseholdFlow.HOMES_DOOR + ") opens People with its homes group, the one headed \"Homes and households\", at the top of the page"
                         + (wide ? ", the homes' details shut" : ""),
-                rentShown && "showPopulationInfoMenu".equals(b.frame.screen()) && lands,
-                "pressed " + rentShown + " on " + b.frame.screen() + " at " + java.util.Arrays.toString(at));
+                rentShown && "showPopulationInfoMenu".equals(b.frame.screen()) && lands && "Homes and households".equalsIgnoreCase(title),
+                "pressed " + rentShown + " on " + b.frame.screen() + " at " + java.util.Arrays.toString(at) + " headed " + title);
 
         if (wide && homesFold) b.foldPeople("today-homes", true);
         b.open("people-household");

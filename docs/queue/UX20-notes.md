@@ -162,6 +162,25 @@ UX21 receives The economy as Sectors' first tab (`SectorScreen.TOP_PAGES`); UX23
   the wrong place moved the city's path in the trial above). The month should end priced, and a page only read.
 - CHECK, for a later batch, not ours: BooksPanelCheck's section 6 run alone once showed Real Estate's Investors statement
   "$0.00000000000000048" cut short (a near-zero figure formatted in full). Not seen in the full run.
+- Main's, queued as BSK1: the young town's orphans alarm reads "2 orphans, fed .00 of a basket" (the pictures below).
+  `PolicyScreen.basketShare(0)` prints "got .00 of a basket" (`%.2f` with its leading zero cut), the words main's ORPHANS
+  vital already used; nothing at all should read as "no basket", and a share under one as "a third of a basket" or ".33".
+
+## Pictures
+
+By `ui.PagePictures playtest 115 0` (the young town, month 120, 1 December 1909) and `playtest 2400 1` (the big city,
+month 2,406, 1 June 2100), pages people, services, government and sectors-economy, on main 0.9.277 (6f98e56b6, a spare
+worktree, its own PagePictures) and on the branch at 7815f369a (0.9.277 merged): the same two cities, figure for figure.
+The whole walk is target/ux20/pp (48 pages before, 36 after: Services' books and its old sub-pages and Government's
+Output are gone, The economy is new). Four pairs are kept in docs/queue/UX20/:
+- `people-young-before.png` / `people-young-after.png`: People in the panel. One head (1,421 living here, 772 of working
+  age, 541 households), three alarms with their doors (going short of food, doubled up, orphans), then the groups.
+- `household-money-wide-young-before.png` / `-after.png`: Household money, Wide. The matrix by left over, three tier
+  columns with "No professional, senior professional or elite earns here", the retired by the tier they left (one
+  pension month each, -$26 and -$37 in every column), and the most common household's month as its flow.
+- `government-wide-big-before.png` / `-after.png`: Government's Overview, Wide: the budget's month, the wealth gauge and
+  its three ways back, the lines that are not tax, then from earned to banked and the month as a flow.
+- `output-wide-big-before.png` / `economy-wide-big-after.png`: Government › Output, before; Sectors › The economy, after.
 
 ## Retired and moved assertions
 
@@ -661,6 +680,10 @@ Mutations (target/ux20/M/mut-*.txt, one run, all six at once; the mended tree's 
 | the tax door opens Revenue | "the flow's tax door (Taxes) opens Government on its Overview", panel and Wide |
 | `getPowerNetOutside` adds the payment | PanelPagesCheck 7b "UtilitiesHandler.getPowerNetOutside() is the power's net less the payment..." (and the screen's three lines) |
 | `getRowLeftOverPerHousehold` the saving over the households | HouseholdCheck "one household's left over is the row's over its households" and "...a row with no household has none, not NaN" |
+
+The delta look's nit (SHIP at 7815f369a, 19:23): `homesInView()` measures `homesAt` itself, so a wrong group behind both
+the door and the field would pass. The rent door's line now also asserts the group's head, `PanelBench.homesTitle()`
+(the first words under `homesAt`), is "Homes and households"; green on the narrowed run (target/ux20/M/nit-green-ppc.txt).
 
 The played city's foot check stayed green under the last: its cells print the saving and the left over a household
 alike (the four that part them, fuel, fares, home fuel and bays, are none there or round away in the cell's figure; not

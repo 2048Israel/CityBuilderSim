@@ -1642,6 +1642,19 @@ public final class PanelBench {
         });
     }
 
+    /** The first words the group homesInView() measures says, its head's title (REV-UX20's delta look: the field is the homes group, not another); null when it is not on show. */
+    public String homesTitle() throws Exception {
+        return frame.read(() -> {
+            Node homes = frame.ui.peopleScreen.homesAt;
+            if (homes == null || homes.getScene() == null) return null;
+            String[] first = {null};
+            FrameBench.walk(homes, n -> {
+                if (first[0] == null && n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) first[0] = l.getText();
+            });
+            return first[0];
+        });
+    }
+
     /** Whether the page on show carries a Sankey drawing. */
     public boolean hasFlow() throws Exception {
         return frame.read(() -> {
