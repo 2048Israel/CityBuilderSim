@@ -446,8 +446,8 @@ for the people run the other way, 0.68 to 0.93 of the base's ("What it read", ab
   elders band is 25% under and 40% over (P2, a7d0a2dda). MonetaryCheck's original-town lines are two known-red rows
   under RTS1 in the ship file, carrying HF1's land-bound path for RTS1. Town 21's cause was found on the box (a shortage
   under the cap from month 82), and (c) and (d) count it (38a674c49). The 2.7x city is named above. Main 0.9.281 (NRD1)
-  is not yet merged.
-- NEXT: REV-HF1's last look, then merge main and run --fast, then dry run 3 on the main it ships onto, unnamed.txt
+  was merged with --fast green (fd66e36dc, maps b089530c5).
+- NEXT: REV-HF1's last look (sent 11:25), then dry run 3 after DK1's gate on its SHIP, unnamed.txt
   read in full. Then the gate-run line, the marker dropped last, and "HF1
   ready at". The ready mail says that main's DeathRecordCheck known-red rows (gate.txt's wave line, known-reds' FS11)
   go stale when HF1 ships, since HF1 restates that fixture, and gives the NRD1 PrizeCheck note.
