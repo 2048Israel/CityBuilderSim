@@ -79,3 +79,5 @@ box's at m1102 by a last digit (`Physical relief 97182.4` against `97182.3`), so
 There, `-Dplaytest.months=2013` puts a window right after m2000, as the 4,000-month run has, in about half its time:
 from a checkout on a branch of its own, `bash tools/check-box.sh LongPlaytest` with `-Dplaytest.months=2013` in
 JDK_JAVA_OPTIONS (it runs on the box or answers 9, never on the laptop), after `tools/check-box.sh --reserve <label>`.
+Not yet run: NRD1 left the box to the day's gates, so whether the 2,013-month run shows the same m2002 move is BMV1's
+first thing to see.
