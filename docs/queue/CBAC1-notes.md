@@ -46,8 +46,40 @@ is 2.25-3.25% **nominal**, built from several structural/market models. Neutral 
 with inflation on target and output at potential. Neither tight labour alone nor one high realized real rate establishes equilibrium r*.
 The helper's source report is bus `20261205-165817-221-CBAC1-fixture-42b9`; no JVM, edits or saves were used for that review.
 
-Validation, branch mutations and the seed-0 probe on merged main **0.9.284 / 102e9d5de** are pending. If any of the eight original
-assertions still fails, the starter explicitly requires its figures and a stop; do not tune the fixture to get a pass.
+**Validation stops on the original floor assertions, per the starter's explicit instruction.** The final `--fast` on this
+model exits **0**: compile 80 seconds, maps regenerated, 0 firm stale findings (240 soft). The original named runner was
+waiting for admission, not executing tests: UX25's dry run occupied the box and its live local `gate.sh` timeout argv also
+blocked local fallback. The helper confirmed a live admission predicate, not a stale lock. That queued runner was stopped by
+its captured parent PID **32452**, including only its own children.
+
+The orchestrator's explicit **17:20 dispatch override** (bus `20261205-171957-095-orchestrator-71b4`) authorizes these three
+short checks, mutations and seed-0 probe directly on the laptop while `--status` confirms a gate/dry run on the box; timing,
+pictures and the 80 stay on the box. Guard every JVM below **80%**, reading both Win32_OperatingSystem virtual memory and
+Get-Counter's committed percentage; return to normal admission when the box is free. Fresh fast launch PID **2716**, committed
+43.91% / Win32 virtual 43.87%; NeutralRateCheck PID **37056**, 47.11% / 47.14%, one JVM at a time, 64 MB initial / 2048 MB maximum,
+fatal real OOM, diagnostic unlock/GCLocker retry 100, soft timing. The owned runner PID **27028** and these children have ended.
+
+NeutralRateCheck exits **1**, **69 assertions / exactly 2 failures**, and stops the sequential runner. The original floor assertions are red: recovery has not
+occurred at **m1199**, the last decade's core is **-30,528,059.7412%**, estimate **4.2512%**; the rule spends **546 months** at
+the floor in both the guarded and counterfactual floor-learning runs, so the required strict reduction fails. The fixture's
+stop count is **586 months**. Those exact original assertions, horizons and tolerances remain unchanged; no calibration or
+fixture adjustment follows the result. The read-only collation (bus `20261205-173039-132-CBAC1-fixture-56e7`) confirms
+these are the only failures; the copied direct log is byte-identical to the original.
+
+The other original convergence assertions pass: the OWN last-decade core is **1.982456%**, neutral **4.401366% nominal /
+2.401366% real** versus the true **4.4% / 2.4%**, dial **4.3833%**. FIXED remains at the old 1% real neutral and core **4.750118%**
+versus its 4.8% closed form. At true 5% real, the estimate reaches its exact **6% nominal ceiling** and core **4.082825%**.
+The native save premise now succeeds by **m62**, neutral **3.009721%**. The trend **0.00117175289613** crosses exactly; next-month
+neutral/trend/dial/shadow bits and every missing-key/warm-load/default assertion pass. All **4** additional played-month money
+audits pass. The combined-evidence run counts **223** corroborating months, **86** labour contradictions, **891** unconfirmed,
+and **223** estimate moves. These successes do not waive the two original floor findings.
+
+Logs: `target/checks/NeutralRateCheck.txt`, copied to `target/cbac1/two-signal/NeutralRateCheck-direct.txt`; PID/verdict records
+in `target/cbac1/two-signal/direct-pids.txt` and `direct-verdicts.txt`; final fast log `target/cbac1/final-fast.txt`.
+**RateRuleCheck, SaveFileCheck, mutations and the seed-0 probe have not run on this two-signal mend.** The 80 and ALL dry run
+also remain unrun. The starter's instruction is to mail the failed figures and stop here; the provisional marker stays.
+Merged main for this attempt is **0.9.284 / 102e9d5de**.
+
 
 ## REV-CBAC1d P1: agreement, not the absence of contradiction (12-05)
 

@@ -1,4 +1,5 @@
 <!-- readiness: provisional -->
+<!-- validation: blocked on original NeutralRateCheck floor assertions; see CBAC1-notes.md -->
 ## changelog
 ### {next} — CBAC1, the central bank's paper at amortised cost, and the rule's own neutral rate (with ASH2-N) — 2026-12-05, ready, see docs/queue/CBAC1-notes.md
 
@@ -11,4 +12,4 @@ While the rule holds the dial, labour or year-over-year inflation must corrobora
 neither may oppose it. Disagreement or two neutral signals hold the estimate; so do the dial's stops. It stays between 0% and
 4% real.
 The estimate and labour trend are saved; an old save carries its paper at face, opens a missing neutral at the old 1% real,
-and starts a missing trend on its first labour reading. Fixtures prove the accounting, learning, no windup and save behaviour.
+and starts a missing trend on its first labour reading. Fixtures exercise the accounting, learning, no windup and save behaviour.

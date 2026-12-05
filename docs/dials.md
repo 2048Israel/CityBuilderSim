@@ -10310,25 +10310,25 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 88 | `NeutralRateCheck.STANDARD` | `DebtManager.Strictness.STANDARD` |  |
-| 91 | `NeutralRateCheck.TARGET` | `DebtManager.DEFAULT_INFLATION_TARGET` | The target the bare managers hold: the default, so the estimate's nominal is its real rate plus it. |
-| 94 | `NeutralRateCheck.PHI_LESS_ONE` | `DebtManager.TAYLOR_WEIGHT - 1` | The rule's slope at Standard, over one: what a fixed neutral's error is divided by to make its steady miss. |
-| 99 | `NeutralRateCheck.TRUE_REAL` | `.024` | Fixture: the bare economy's own neutral real rate: 2.4%, between the replays' 2.1% (on the headline) and 2.7% (on expected inflation). |
-| 102 | `NeutralRateCheck.KAPPA` | `.04` | Fixture: how far inflation moves in a month for each point the real rate stands under the economy's neutral (a year's inflation, so a twentieth of a point a month at a point under: an accelerationi... |
-| 105 | `NeutralRateCheck.LABOUR_RESPONSE` | `.05` | Bare economy's lagged unemployment response: a one-point real-rate shortfall lowers unemployment .05 points per month (fixture estimate, fixed before checking outcomes). |
-| 108 | `NeutralRateCheck.LABOUR_RETURN` | `1.0 / 24` | Bare economy's unemployment returns 1/24 of its distance to NATURAL monthly, independently of the inflation target or learning gate (fixture estimate). |
-| 111 | `NeutralRateCheck.MONTHS` | `1200, TAIL = 120` | Fixture: the months each bare economy runs, and the last stretch of them its settling is read on: a hundred years, the last ten. |
-| 114 | `NeutralRateCheck.SETTLED` | `.001` | How near the target the settled core's mean comes on the city's estimate, and the estimate to the economy's neutral: a tenth of a point. |
-| 117 | `NeutralRateCheck.FIXED_NEAR` | `DebtManager.RULE_STEP / PHI_LESS_ONE / 3` | How near the fixed neutral's settled core comes to its closed form, the target plus the error over (phi - 1): the dial's grid, RULE_STEP, over (phi - 1) would be the most a whole step's rounding co... |
-| 120 | `NeutralRateCheck.PAST_CEILING` | `DebtManager.NEUTRAL_REAL_CEILING +.01` | Fixture: an economy whose own neutral real rate is past the estimate's ceiling by a point. |
-| 123 | `NeutralRateCheck.SETTLED_AGAIN` | `.005` | How near the target the core's last decade comes back after the floor: half a point, the dial's whole steps holding a slow cycle there that the steady run of section 2 does not have. |
-| 126 | `NeutralRateCheck.FALLEN_REAL` | `-.02` | Fixture: the fall in the economy's neutral that sends the settled rule to the floor, and the months it lasts (from FALL_AT). |
-| 127 | `NeutralRateCheck.FALL_AT` | `600, FALL_MONTHS = 18` |  |
-| 197 | `NeutralRateCheck.SLOT` | `10` | The scratch slot the save is in: the assistant's slot in a scratch folder, never the player's 1-9. |
-| 200 | `NeutralRateCheck.MOST_MONTHS` | `60` | The most months the town is played for a condition: a year of prices, the estimate moved. |
-| 203 | `NeutralRateCheck.ELSEWHERE` | `DebtManager.DEFAULT_INFLATION_TARGET + DebtManager.NEUTRAL_REAL_CEILING` | Fixture: the estimate a game holds before an old save is loaded into it: the ceiling's, far from NEUTRAL_RATE. |
-| 536 | `NeutralRateCheck.NATURAL` | `.06, OVER = TARGET +.01, UNDER = TARGET -.01` | Fixture: the natural unemployment the bare managers' trend is set at, and a core a point over the target (a miss Standard answers whole). |
-| 539 | `NeutralRateCheck.SLACK` | `NATURAL + 2 * DebtManager.LABOUR_GAP_BAND, TIGHT = NATURAL - 2 * DebtManager.LABOUR_GAP...` | Fixture: unemployment twice the gate's band from the trend, slack and tight, and half the band, inside it. |
+| 86 | `NeutralRateCheck.STANDARD` | `DebtManager.Strictness.STANDARD` |  |
+| 89 | `NeutralRateCheck.TARGET` | `DebtManager.DEFAULT_INFLATION_TARGET` | The target the bare managers hold: the default, so the estimate's nominal is its real rate plus it. |
+| 92 | `NeutralRateCheck.PHI_LESS_ONE` | `DebtManager.TAYLOR_WEIGHT - 1` | The rule's slope at Standard, over one: what a fixed neutral's error is divided by to make its steady miss. |
+| 97 | `NeutralRateCheck.TRUE_REAL` | `.024` | Fixture: the bare economy's own neutral real rate: 2.4%, between the replays' 2.1% (on the headline) and 2.7% (on expected inflation). |
+| 100 | `NeutralRateCheck.KAPPA` | `.04` | Fixture: how far inflation moves in a month for each point the real rate stands under the economy's neutral (a year's inflation, so a twentieth of a point a month at a point under: an accelerationi... |
+| 103 | `NeutralRateCheck.LABOUR_RESPONSE` | `.05` | Bare economy's lagged unemployment response: a one-point real-rate shortfall lowers unemployment .05 points per month (fixture estimate, fixed before checking outcomes). |
+| 106 | `NeutralRateCheck.LABOUR_RETURN` | `1.0 / 24` | Bare economy's unemployment returns 1/24 of its distance to NATURAL monthly, independently of the inflation target or learning gate (fixture estimate). |
+| 109 | `NeutralRateCheck.MONTHS` | `1200, TAIL = 120` | Fixture: the months each bare economy runs, and the last stretch of them its settling is read on: a hundred years, the last ten. |
+| 112 | `NeutralRateCheck.SETTLED` | `.001` | How near the target the settled core's mean comes on the city's estimate, and the estimate to the economy's neutral: a tenth of a point. |
+| 115 | `NeutralRateCheck.FIXED_NEAR` | `DebtManager.RULE_STEP / PHI_LESS_ONE / 3` | How near the fixed neutral's settled core comes to its closed form, the target plus the error over (phi - 1): the dial's grid, RULE_STEP, over (phi - 1) would be the most a whole step's rounding co... |
+| 118 | `NeutralRateCheck.PAST_CEILING` | `DebtManager.NEUTRAL_REAL_CEILING +.01` | Fixture: an economy whose own neutral real rate is past the estimate's ceiling by a point. |
+| 121 | `NeutralRateCheck.SETTLED_AGAIN` | `.005` | How near the target the core's last decade comes back after the floor: half a point, the dial's whole steps holding a slow cycle there that the steady run of section 2 does not have. |
+| 124 | `NeutralRateCheck.FALLEN_REAL` | `-.02` | Fixture: the fall in the economy's neutral that sends the settled rule to the floor, and the months it lasts (from FALL_AT). |
+| 125 | `NeutralRateCheck.FALL_AT` | `600, FALL_MONTHS = 18` |  |
+| 195 | `NeutralRateCheck.SLOT` | `10` | The scratch slot the save is in: the assistant's slot in a scratch folder, never the player's 1-9. |
+| 198 | `NeutralRateCheck.MOST_MONTHS` | `60` | The most months the town is played for a condition: a year of prices, the estimate moved. |
+| 201 | `NeutralRateCheck.ELSEWHERE` | `DebtManager.DEFAULT_INFLATION_TARGET + DebtManager.NEUTRAL_REAL_CEILING` | Fixture: the estimate a game holds before an old save is loaded into it: the ceiling's, far from NEUTRAL_RATE. |
+| 534 | `NeutralRateCheck.NATURAL` | `.06, OVER = TARGET +.01, UNDER = TARGET -.01` | Fixture: the natural unemployment the bare managers' trend is set at, and a core a point over the target (a miss Standard answers whole). |
+| 537 | `NeutralRateCheck.SLACK` | `NATURAL + 2 * DebtManager.LABOUR_GAP_BAND, TIGHT = NATURAL - 2 * DebtManager.LABOUR_GAP...` | Fixture: unemployment twice the gate's band from the trend, slack and tight, and half the band, inside it. |
 
 ### NewGameCheck.java ([map](map/NewGameCheck.md))
 
