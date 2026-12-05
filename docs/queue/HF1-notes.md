@@ -497,7 +497,9 @@ for the people run the other way, 0.68 to 0.93 of the base's ("What it read", ab
     the laptop's whole run reads the same town, -3.0935 points).
   - m17, the shelf drifting 1% a month over its target when nothing is short (`Retail.repriceShelf`): MonetaryCheck
     (d) red, 63 of 64 town-rates closing over their floor and 45 of them with nothing short.
-- m18, the shelf overshooting 3% a month while its target stands over its floor (`Retail.repriceShelf`): MonetaryCheck    (d)'s second line red (REV-HF1 P3), 15 town-rates closing at 1.64 to 1.68 of their floor against a highest    target of 1.5, while the first line, a short month in each, reads none unshort.
+  - m18, the shelf overshooting 3% a month while its target stands over its floor (`Retail.repriceShelf`): MonetaryCheck
+    (d)'s second line red (REV-HF1 P3), 15 town-rates closing at 1.57 to 1.69 of their floor against a highest
+    target of 1.5, while the first line, a short month in each, reads none unshort.
   - Not shown by mutation: KeptCheck's two premises and FrameCheck's FOOT_GROW_PX. Their cities run on the box to
     months the laptop's do not reach (KeptCheck 1740 against 1729), so dry run 3 reads them first.
 
