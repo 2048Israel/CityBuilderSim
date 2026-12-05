@@ -238,3 +238,18 @@ Not this batch's to edit (the manual changes at a milestone or at Jerus's word);
   3. P3. `ChainView`'s breaks and `bareReasons` read `bestOfMonth`, so the clock's redraws of The chain weigh nothing.
   4. P3. Transit's chip reads `getRiderShare()`.
   5. P3. PanelPagesCheck's Ports fixture asks for a transit bill above 0 again.
+- f526dd595 merged main 0.9.278 (UX20). Five files conflicted: SectorScreen, SectorPanel, BooksPanelCheck, KeptCheck and
+  NewGameCheck.
+  - Sectors' row is three tabs: The economy is UX20's `EconomyPage` behind its `economy` flag, and the list and the chain
+    are UX21's, behind `topPage`.
+  - Every form draws one chip strip, UX20's `topStrip()` (the house's `Pieces.chipStrip`), widened to three. My
+    `topChips()` is gone. `openTop` takes the list and the chain. `topOpen()` names the tab on show, and BooksBench's
+    `sectorsTab` reads it.
+  - In the panel the tabs sit at the head, above the figures, as on The economy.
+  - BooksPanelCheck section 1: The economy's tab opens its page, with the three tabs over it, and The list comes back. The
+    header's item 4 is UX20's, and fit section 9 covers The economy.
+  - KeptCheck runs `ux21Pages` straight after `financesInThePanel`, as it was validated, then UX20's Government section,
+    then its Services section, last as UX20 asks.
+  - NewGameCheck takes UX20's fields, less `sectorsExpanded`.
+  - d2467f262: the Sectors rail lands on The list, even when The economy was left open (UX20's flag reset beside
+    `topPage`).
