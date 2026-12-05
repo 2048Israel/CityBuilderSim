@@ -1,4 +1,4 @@
-# PolicyPagesCheck.java - 2,053 lines · 78 methods · 24 constants · harnesses
+# PolicyPagesCheck.java - 2,063 lines · 78 methods · 24 constants · harnesses
 
 `ham/citybuildersim/PolicyPagesCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      level and the order move - each row its words, the dial that keeps the promise with its value and its cost, which is PromisesFlow's
 > ... (24 more lines in the source)
 
-**Uses:** [Money](Money.md) (133), [PolicyBench](PolicyBench.md) (102), [PromisesFlow](PromisesFlow.md) (50), [ResearchView](ResearchView.md) (28), [CityNeeds](CityNeeds.md) (25), [BankRules](BankRules.md) (24), [TaxPolicy](TaxPolicy.md) (20), [MoneyBench](MoneyBench.md) (18), [ResearchCatalog](ResearchCatalog.md) (17), [Icons](Icons.md) (16), [Sector](Sector.md) (13), [FloorView](FloorView.md) (13), [DecisionLog](DecisionLog.md) (12), [Formats](Formats.md) (8), [Sectors](Sectors.md) (6), [Pieces](Pieces.md) (6), [CreditRules](CreditRules.md) (6), [GamePrefs](GamePrefs.md) (4), [RendererBench](RendererBench.md) (3), [LongPlaytest](LongPlaytest.md) (3), [BuildingManager](BuildingManager.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [MoneyPagesCheck](MoneyPagesCheck.md) (3), [PolicyPreview](PolicyPreview.md) (3), [LabourMarket](LabourMarket.md) (3), [SalesTaxLedger](SalesTaxLedger.md) (3), [ResearchViewCheck](ResearchViewCheck.md) (3), [Research](Research.md) (3), [GameFiles](GameFiles.md) (2), [FollowBench](FollowBench.md) (2)... and 13 more
+**Uses:** [Money](Money.md) (133), [PolicyBench](PolicyBench.md) (104), [PromisesFlow](PromisesFlow.md) (50), [ResearchView](ResearchView.md) (28), [CityNeeds](CityNeeds.md) (25), [BankRules](BankRules.md) (24), [TaxPolicy](TaxPolicy.md) (20), [MoneyBench](MoneyBench.md) (18), [ResearchCatalog](ResearchCatalog.md) (17), [Icons](Icons.md) (16), [Sector](Sector.md) (13), [FloorView](FloorView.md) (13), [DecisionLog](DecisionLog.md) (12), [Formats](Formats.md) (8), [Sectors](Sectors.md) (6), [Pieces](Pieces.md) (6), [CreditRules](CreditRules.md) (6), [GamePrefs](GamePrefs.md) (4), [RendererBench](RendererBench.md) (3), [LongPlaytest](LongPlaytest.md) (3), [BuildingManager](BuildingManager.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [MoneyPagesCheck](MoneyPagesCheck.md) (3), [PolicyPreview](PolicyPreview.md) (3), [LabourMarket](LabourMarket.md) (3), [SalesTaxLedger](SalesTaxLedger.md) (3), [ResearchViewCheck](ResearchViewCheck.md) (3), [Research](Research.md) (3), [GameFiles](GameFiles.md) (2), [FollowBench](FollowBench.md) (2)... and 13 more
 
 ## Sections
 
@@ -78,7 +78,7 @@
 | 1159 | 6. Credit |
 | 1363 | 7. Promises |
 | 1720 | 9. Who pays and a promise's page, docked beside the panel (UX23, slice 18) |
-| 1820 | 8. Research |
+| 1830 | 8. Research |
 
 ## Constants
 
@@ -102,12 +102,12 @@
 | 1366 | `PolicyPagesCheck.SUB_PAGES` | `{ { "Pensions", "THE PENSION COVER", "WHAT WORKERS PAY IN" }, { "Out of work"...` | Promises' six sub-pages by the names today's pages have, each with the heading of its outcome card and of the first card after it: the outcome comes first. |
 | 1375 | `PolicyPagesCheck.ROW_ICONS` | `Map.of(PromisesFlow.HUNGRY, Icons.FOOD, PromisesFlow.SENIORS, Icons.CANE, Pro...` | The icon each promise's row wears. |
 | 1380 | `PolicyPagesCheck.CODE` | `java.util.regex.Pattern.compile("\\(\\p{Upper}\\)\|\\bQ\\d+\\b")` | What a code looks like in player text: a letter in brackets, or a question number. |
-| 1823 | `PolicyPagesCheck.FIELD_ICONS` | `Map.of(ResearchCatalog.Field.ENGINEERING, Icons.GEAR, ResearchCatalog.Field.M...` | The icon each field wears on its card: the icons that exist (none is new). |
-| 1827 | `PolicyPagesCheck.ANY_CODE` | `java.util.regex.Pattern.compile("\\b[A-Z]{1,2}\\d{1,3}\\b\|\\(\\p{Upper}\\)")` | What a study's code looks like anywhere in the page's words: letters and a number ("M4", "PE12", "Q16") or a letter in brackets. |
-| 1830 | `PolicyPagesCheck.CODE_NOTE` | `java.util.regex.Pattern.compile("\\s*\\([^()]*\\b[A-Z]{1,2}\\d+\\b[^()]*\\)")` | A parenthesis of research.json's notes that names a study's code: the words the page shows have it left out. |
-| 1833 | `PolicyPagesCheck.SHUT_WHY` | `"until a school hosts the field"` | What a shut grant says under its dial, in the brief's words. |
-| 1836 | `PolicyPagesCheck.MEDICINE_FIND` | `"PM2"` | The month's find the lane is caused by: insulin, a medicine entry that history dates in 1922 (the young town has no medicine find). |
-| 1839 | `PolicyPagesCheck.YOUNG` | `"the young town", MILLIONS = "a city of millions", T1900 = "the town founded ...` | The town of one name for each city the page is drawn in: the young town is founded the default way, the 1900 town the way research is for. |
+| 1833 | `PolicyPagesCheck.FIELD_ICONS` | `Map.of(ResearchCatalog.Field.ENGINEERING, Icons.GEAR, ResearchCatalog.Field.M...` | The icon each field wears on its card: the icons that exist (none is new). |
+| 1837 | `PolicyPagesCheck.ANY_CODE` | `java.util.regex.Pattern.compile("\\b[A-Z]{1,2}\\d{1,3}\\b\|\\(\\p{Upper}\\)")` | What a study's code looks like anywhere in the page's words: letters and a number ("M4", "PE12", "Q16") or a letter in brackets. |
+| 1840 | `PolicyPagesCheck.CODE_NOTE` | `java.util.regex.Pattern.compile("\\s*\\([^()]*\\b[A-Z]{1,2}\\d+\\b[^()]*\\)")` | A parenthesis of research.json's notes that names a study's code: the words the page shows have it left out. |
+| 1843 | `PolicyPagesCheck.SHUT_WHY` | `"until a school hosts the field"` | What a shut grant says under its dial, in the brief's words. |
+| 1846 | `PolicyPagesCheck.MEDICINE_FIND` | `"PM2"` | The month's find the lane is caused by: insulin, a medicine entry that history dates in 1922 (the young town has no medicine find). |
+| 1849 | `PolicyPagesCheck.YOUNG` | `"the young town", MILLIONS = "a city of millions", T1900 = "the town founded ...` | The town of one name for each city the page is drawn in: the young town is founded the default way, the 1900 town the way research is for. |
 
 ## Fields (state)
 
@@ -124,7 +124,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 114 | 1940 | **type** `public class PolicyPagesCheck` | The Policy tab holds in the window: every door lands where the thing is, every page fits, and the hub says what the model holds and no other (ui/PolicyScreen, ui/PolicyBench). |
+| 114 | 1950 | **type** `public class PolicyPagesCheck` | The Policy tab holds in the window: every door lands where the thing is, every page fits, and the hub says what the model holds and no other (ui/PolicyScreen, ui/PolicyBench). |
 | 120 | 1 | `static void check(String label, boolean ok)` |  |
 | 122 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 188 | 20 | `public static void main(String[] args) throws Exception` |  |
@@ -227,26 +227,26 @@
 | 1644 | 44 | `static void hungerMovesTheOrder() throws Exception` | CAUSED: price the town out of a basket and the hungry row is red and first; feed it and its level and place move with the alarm. |
 | 1690 | 29 | `static void premiumsRaised() throws Exception` | CAUSED: raise the pension contribution and the health premium to their tops and a month on the premiums are a node of the flow (the health premium pays care) and no longer a zero; what they raised past what their prom... |
 
-### 9. Who pays and a promise's page, docked beside the panel (UX23, slice 18) (lines 1720-1819)
+### 9. Who pays and a promise's page, docked beside the panel (UX23, slice 18) (lines 1720-1829)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1722 | 8 | `static void docked() throws Exception` |  |
 | 1731 | 6 | `static void dockedPages(String city) throws Exception` |  |
-| 1739 | 32 | `static void whoPaysDocked(String city) throws Exception` | Who pays in the panel docks beside it; the × and Wide. |
-| 1773 | 5 | `static void words(String label, String mode, String at, List<String> path, List<String> wanted) throws Exception` | A page laid wide: no dock, the path as given, and the words on the page. |
-| 1780 | 39 | `static void promiseDocked(String city, String[] sub) throws Exception` | One promise's page in the panel: docked beside the list by whom with its row open, from the outcome; the ×; Wide. |
+| 1739 | 42 | `static void whoPaysDocked(String city) throws Exception` | Who pays in the panel docks beside it; the × and Wide. |
+| 1783 | 5 | `static void words(String label, String mode, String at, List<String> path, List<String> wanted) throws Exception` | A page laid wide: no dock, the path as given, and the words on the page. |
+| 1790 | 39 | `static void promiseDocked(String city, String[] sub) throws Exception` | One promise's page in the panel: docked beside the list by whom with its row open, from the outcome; the ×; Wide. |
 
-### 8. Research (lines 1820-2053)
+### 8. Research (lines 1830-2063)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1841 | 21 | `static void research() throws Exception` |  |
-| 1864 | 13 | `static void foundResearch() throws Exception` | The town the page is about when research has something to find: ResearchViewCheck's 1900 town, in a window of its own (the next section founds the young town again). |
-| 1879 | 4 | `static void fitsResearch(String city) throws Exception` | The page in the panel at both windows: nothing past its side, cut short or over other words. |
-| 1885 | 10 | `static void oldNames(String city) throws Exception` | Each old name of the area's pages lands on the one page, Policy > Research. |
-| 1897 | 3 | `static PolicyBench.FieldCard cardOf(String field) throws Exception` | The card of a field on the page on show, or null where it is not drawn. |
-| 1902 | 3 | `static String touchesShown(Entry e)` | What a field's problem touches as the page words it: research.json's text with a study's code left out. |
-| 1907 | 96 | `static void researchPage(String city) throws Exception` | The page as drawn against the model, the city as it stands: the alarm, the ways in, each field's problems and levers, the lanes. |
-| 2009 | 44 | `static void researchCaused() throws Exception` | CAUSED, both sides, on the town founded the 1900 way (its founding faculty host engineering and medicine, no school hosts business or law): a grant set in a field no school hosts is drawn shut with its why, and a scho... |
+| 1851 | 21 | `static void research() throws Exception` |  |
+| 1874 | 13 | `static void foundResearch() throws Exception` | The town the page is about when research has something to find: ResearchViewCheck's 1900 town, in a window of its own (the next section founds the young town again). |
+| 1889 | 4 | `static void fitsResearch(String city) throws Exception` | The page in the panel at both windows: nothing past its side, cut short or over other words. |
+| 1895 | 10 | `static void oldNames(String city) throws Exception` | Each old name of the area's pages lands on the one page, Policy > Research. |
+| 1907 | 3 | `static PolicyBench.FieldCard cardOf(String field) throws Exception` | The card of a field on the page on show, or null where it is not drawn. |
+| 1912 | 3 | `static String touchesShown(Entry e)` | What a field's problem touches as the page words it: research.json's text with a study's code left out. |
+| 1917 | 96 | `static void researchPage(String city) throws Exception` | The page as drawn against the model, the city as it stands: the alarm, the ways in, each field's problems and levers, the lanes. |
+| 2019 | 44 | `static void researchCaused() throws Exception` | CAUSED, both sides, on the town founded the 1900 way (its founding faculty host engineering and medicine, no school hosts business or law): a grant set in a field no school hosts is drawn shut with its why, and a scho... |
 

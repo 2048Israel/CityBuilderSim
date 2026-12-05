@@ -31,6 +31,22 @@ the construction drawer closed, as the existing fixtures do. The renderer,
 collection, kept-node and scroll assertions are unchanged; the unmodified
 box run is the red evidence (`%TEMP%/ux23cx-checks/target/named-kept`).
 
+Checkpoint after the picture review: 1c901a170 includes the docked payer
+layout and its word-width guard; `--fast` is green (83 seconds compile,
+0 firm Stale findings). The preferences mend was proved on the box by
+PolicyPagesCheck 8 (262 assertions) and then the whole harness (1,212), both
+green with all retired windows released and 0 Prism faults. The final code
+still awaits the old-layout geometry red control, final Policy/Kept/steadiness
+and frame checks, fund-63 diagnostics, and hard timing: machine admission
+withholds them while HF1's dry run runs. Main's Kept control was wholly green.
+
+All four first picture walks completed without a failed page. Main's before
+sets `main3-young` (45 + 1 whole PNG, month 120) and `main3-big` (45 + 2,
+month 2406) are retained. Branch sets 3 and 4 are superseded: the first missed
+panels; the second exposed the payer-name defect mended in 1c901a170. Final
+`branch5-*` walks are prepared, not yet started; they wait for admission and
+the geometry control. No picture set has been published as the final record.
+
 ### Paused, 2026-12-05 13:50 (Claude's budget stop): where the next builder starts
 
 - Code: every slice of the brief is done (1 to 19; the list below). No slice is left and nothing is half-written:

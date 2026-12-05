@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**308 harness files, 38,253 labelled assertions.** AllChecks runs 308 of them.
+**308 harness files, 38,254 labelled assertions.** AllChecks runs 308 of them.
 
 ## Which harnesses read which class
 
@@ -35726,7 +35726,7 @@ _(no printed sections or labelled assertions found)_
   - L433 ...nor in the month after
   - L434 the find is told as a find, once, and no lever's opening is told
 
-## PolicyPagesCheck.java - 67 labelled assertions
+## PolicyPagesCheck.java - 68 labelled assertions
 
 > The Policy tab holds in the window: every door lands where the thing is, every page fits, and the hub says what the model holds and
 > no other (ui/PolicyScreen, ui/PolicyBench).
@@ -35797,18 +35797,19 @@ _(no printed sections or labelled assertions found)_
   - L1706 fixture: the premiums were at $0 and named a zero (
   - L1708 the premiums are a node of the drawn flow now, and no zero names them
   - L1710 the head's raised() is
-  - L1844 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
-  - L1846 fixture: the young town is founded the default way: every discovery known, none in reach
-  - L1855 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
-  - L2013 fixture: the 1900 town has nobody at research (
-  - L2014 the alarm is up on the 1900 town, and the hub's row with it
-  - L2020 CAUSED: a business grant is set where no school hosts the field (room
-  - L2029 CAUSED: a Business School stands (room for
-  - L2040 fixture: somebody is at work on a problem now (
-  - L2043 fixture: no find in medicine yet, so no lane for it
-  - L2045 fixture: the find stands (
-  - L2048 the medicine lane is drawn now
-  - L2051 ...and gone with it
+  - L1751 fixture:
+  - L1854 Research is ONE page, Policy > Research: the three tabs are gone from the area's pages
+  - L1856 fixture: the young town is founded the default way: every discovery known, none in reach
+  - L1865 fixture: the 1900 town is founded the 1900 way, so problems are in reach (
+  - L2023 fixture: the 1900 town has nobody at research (
+  - L2024 the alarm is up on the 1900 town, and the hub's row with it
+  - L2030 CAUSED: a business grant is set where no school hosts the field (room
+  - L2039 CAUSED: a Business School stands (room for
+  - L2050 fixture: somebody is at work on a problem now (
+  - L2053 fixture: no find in medicine yet, so no lane for it
+  - L2055 fixture: the find stands (
+  - L2058 the medicine lane is drawn now
+  - L2061 ...and gone with it
 
 ## PolicyPreviewCheck.java - 196 labelled assertions
 
