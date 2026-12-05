@@ -102,3 +102,45 @@ Calls marked ★ are the builder's, taken where the brief left it open or where 
   statement reads it). SankeyCheck lost the lines that read `SectorFlow.sankey`; its pane sections 4-5
   (`SankeyPaneSections`) moved from a sector's Operations Sankey to its The books Picture Sankey, the busiest
   by that Sankey's links, every assertion kept. Shared: `SankeyPane.control` private to package-private.
+- **D, the check** (b70985f82, two slices): `SectorPictureCheck`, sections 1-8 as the brief's guard, on the young town
+  given every sector (`probeTodayCity`, three months, then by fiat two each of the first three kinds of the eight sectors the
+  town lacks, two coal plants, two water works, eight oil sites, a hand to staff them and wires to the load, three months:
+  all fourteen covered sectors run, 2-8% rates) and the big city (`probeCity`, `probePlay(2400)`, one month more). Its line
+  in `AllChecks.HARNESSES` after IndustryViewCheck, and in `DISPLAY` (section 8 opens the bench). Calls the slices made,
+  reviewed and kept:
+  - section 3: where the trade record holds more home units than `In.fromCity` the parts follow the record (B2's
+    Construction finding): the assertion is home parts = the larger of the two, each such feed counted and named. The
+    households' parts of a good with no market (the basket's remainder) are not on the record and are held to at most
+    the row's home sales less the record's;
+  - section 7, restated from the brief: "the twin's home parts carry no party" holds for every good; a row with no good
+    takes its party from its own name (Freight's bills, the households, the city), so after a load it keeps it, and the
+    check holds those to the original's;
+  - section 5 lays out at 1,200 (IndustryViewCheck's frame for 1,389 x 868), Wide's 1,180 and 2,400 (the pane at 200%);
+    the pane on the bench is 1,376 wide at 1,389, and section 8 holds what it paints at that width and at 250%.
+- **A fault section 7 found, mended in the model of this batch** ★: `SectorView.shares()` weighed each kind by its makes
+  at the money per unit its takers took; after a load the takers' units are the books' money (no month has run), so the
+  money form split Business Services' kinds by units made (.417, .417, .167) and not by value (.276, .431, .293). Each
+  good's money is now shared among the kinds that make it by what they make (no taker's units read), the same before and
+  after a load.
+- **KeptBench** (834324185), beside UX24's hands, nothing shared changed: `sectorPanes()`, `sectorCamera()`,
+  `sectorPainted(pane)`, `sectorView(pane)`, `sectorWheel(pane, x, y, f)`; `painted()` and `partsOf()` each gained one
+  `instanceof SectorScreen.SectorPane` line, as UX24 added SankeyPane's. SectorPane gained `parts()`, `viewWidth()`,
+  `viewHeight()` and `wheel()` for them.
+
+## Shared pieces touched, and the hook point for UXM1
+
+- **The hook:** `SectorScreen.monthPage` has one line more, first: `if (SectorView.covers(sector))
+  page.getChildren().add(Kept.scope("picture", () -> sectorCard(...)))`. The page's other children are where UX21 left
+  them; UXM1's lighting of a sector's plants can sit beside it or on `SectorPane`'s click (`opener`) without touching it.
+- `SankeyPane.control` widened from private to package-private (SectorPane's -, + and Fit are the same controls).
+- `SectorScreen.shapes`, `ribbon` and `box` gained overloads taking ribbon tips and a click per box; the old signatures
+  call them, unchanged in what they draw. `industryStrip` draws through a new `cellStrip`, the same nodes.
+- `KeptBench`, above. Nothing in `ui/Pieces`, `Kept`, `KeptCheck` or `UiSteadyCheck` changed.
+
+## Checks restated (a stranger's review is owed at "mends at")
+
+- `IndustryViewCheck` section 1: nine industries to ten (Gold Mining), its roof PIT; a gold town added so a fixture draws
+  it. Green before and after (88 OK lines, then 100).
+- `SankeyCheck`: the lines that read `SectorFlow.sankey` (`operations()`, `band()`, four report checks) went with it;
+  sections 4-5 (`SankeyPaneSections`) moved from a sector's Operations Sankey to its The books Picture Sankey (the busiest
+  by links), every assertion kept.
