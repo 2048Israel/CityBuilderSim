@@ -126,6 +126,16 @@ Calls marked ★ are the builder's, taken where the brief left it open or where 
   `sectorPainted(pane)`, `sectorView(pane)`, `sectorWheel(pane, x, y, f)`; `painted()` and `partsOf()` each gained one
   `instanceof SectorScreen.SectorPane` line, as UX24 added SankeyPane's. SectorPane gained `parts()`, `viewWidth()`,
   `viewHeight()` and `wheel()` for them.
+- **E, two mends the named checks found** (c8aca0ebb, 2f42ea8dc):
+  - BooksPanelCheck, in the panel: Automotive's feeds cell ran 3 px past its card. The panel's strip is two cells across
+    (`stripAcross`, shared, unchanged), a line about forty letters, and "from the city: <seller> +n" with "15.5 t · $1,265"
+    beside it was longer. The strip's feeds and sales now name their biggest party on a line of its own ("most from",
+    "most to", the rest as "+n"), and the tonnes and money sit beside short labels ("from the city", "to the city"), the
+    industries' strip's habit. The sales cell names its biggest buyer and the city's total, where it named two buyers.
+  - KeptCheck section 47: the landlords' The month now weighs each kind its picture draws (the strip's "one more" line,
+    `BuildCard.investors`), and it built a housing forecast for each (8 on 8). `SectorView.of` now builds one forecast a
+    draw (`BuildCard.homes(game, sector)`, KT3's rule, null for every sector but the landlords) at the first kind weighed,
+    and the check is restated (below).
 
 ## Shared pieces touched, and the hook point for UXM1
 
@@ -135,7 +145,8 @@ Calls marked ★ are the builder's, taken where the brief left it open or where 
 - `SankeyPane.control` widened from private to package-private (SectorPane's -, + and Fit are the same controls).
 - `SectorScreen.shapes`, `ribbon` and `box` gained overloads taking ribbon tips and a click per box; the old signatures
   call them, unchanged in what they draw. `industryStrip` draws through a new `cellStrip`, the same nodes.
-- `KeptBench`, above. Nothing in `ui/Pieces`, `Kept`, `KeptCheck` or `UiSteadyCheck` changed.
+- `KeptBench`, above. `KeptCheck`: section 47's javadoc and its two checks on the landlords' page (below), no helper or
+  shared method changed. Nothing in `ui/Pieces`, `Kept` or `UiSteadyCheck` changed.
 
 ## Checks restated (a stranger's review is owed at "mends at")
 
@@ -144,6 +155,27 @@ Calls marked ★ are the builder's, taken where the brief left it open or where 
 - `SankeyCheck`: the lines that read `SectorFlow.sankey` (`operations()`, `band()`, four report checks) went with it;
   sections 4-5 (`SankeyPaneSections`) moved from a sector's Operations Sankey to its The books Picture Sankey (the busiest
   by links), every assertion kept.
+- `KeptCheck` section 47 (KT2, KT3): "nor does the landlords' Operations page" weigh a building, and it builds no housing
+  forecast. The landlords' The month now opens on their picture, whose strip says what one more of each kind would face,
+  as the Investors page does: the page weighs each kind its picture draws once (the count from `SectorView.of`'s works
+  with a template) on one forecast. The list's draws, folded or opened, still weigh none and build none; the Investors
+  page and the statement's every gate are as they were.
+
+## The pictures (before and after, on one main)
+
+`ui.PagePictures` at 1,920 x 1,080, `-Dprism.order=sw`, 2026-12-05, the before on main e379d7ed8 (0.9.281, a spare
+worktree), the after on this branch at a57a91e8f (that main merged); the PNGs in `target/pictures/{before,after}-{young,big}/`
+of the worktree (not committed: a non-.md file on main refuses the kept dry runs).
+
+- **The cities:** the young town, `playtest 102` (the playtest's city grown to month 107); the big city, the playtest's
+  2,405-month city saved to a scratch slot 8 (`target/ux25-bigsave`) and played one month (2,406).
+- **The sectors:** Industry (FoodIndustry, a goods maker: bakeries and food mills, drawn in tonnes), Retail (a money
+  sector) and Restaurants (money, a kitchen under its roof). Food Processing stands nowhere at month 107; Restaurants
+  stands nowhere in the big city.
+- **The pages:** `051-...-the-month.png` in the panel, `140-...-the-month-wide.png` in Wide (and `-whole` where the page
+  scrolls). Before: The month opened on "What goes in, what comes out" with the money Sankey at its head, the plants' ring
+  under it. After: the picture first and its strip (Wide), or the strip and its door to Wide (panel); then "What goes in,
+  what comes out" with no Sankey. In the panel the strip's feeds read "from the city 18.6 t · $291", "most from Agriculture".
 
 ## For the manual (not this batch's to publish)
 
@@ -169,5 +201,6 @@ Calls marked ★ are the builder's, taken where the brief left it open or where 
 - **Byte-identical.** `LongPlaytest` (2,405 months) with `-Dplaytest.trace`, `--here` on the laptop, on main 58fc408b7
   (0.9.280, a spare worktree) and on this branch at 04cdc938e (main merged), 2026-12-05: all eight files the same byte
   for byte (`cmp`: bank, bonds, build, house, labour, month, pop 2,405 lines each, borrow 32; bank's md5 eb2c75586d95...),
-  both runs green. So no ensemble is owed. Since the proof the batch touched `SectorView` (a pure view no month reads)
-  and `KeptCheck`: the trace stands.
+  both runs green. So no ensemble is owed. Since the proof the batch touched `SectorView` (a pure view no month reads),
+  `SectorPicture.strip` (words on a screen) and `KeptCheck`, and merged main at e379d7ed8 (NRD1, 0.9.281, whose own
+  notes prove its trace byte-identical to 58fc408b7's): the trace stands.
