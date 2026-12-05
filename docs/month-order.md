@@ -197,7 +197,7 @@ Generated 2026-12-05 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 135. **L15339** `tradeShares();` → [Game.tradeShares](map/Game.md) (L5251)
 136. **L15349** `settleThePreferred();` → [Game.settleThePreferred](map/Game.md) (L5857)  
    _...and the city's preferred (0.7.14): every block at its third anniversary repaid whole at par with its unpaid dividends, from the bank's capital over its target and the rest by an offering of new ..._
-137. **L15359** `bondMarket.takeMonth(month, exchange.cityMarketValue(equity));` → [BondMarket.takeMonth](map/BondMarket.md) (L1312), [Exchange.cityMarketValue](map/Exchange.md) (L1975)  
+137. **L15359** `bondMarket.takeMonth(month, exchange.cityMarketValue(equity));` → [BondMarket.takeMonth](map/BondMarket.md) (L1312), [Exchange.cityMarketValue](map/Exchange.md) (L2021)  
    _...AND THE BONDS TRADE (0.7.12): the month's coupons paid to their holders, last month's orders withdrawn, every bond valued and every participant's orders posted again - after the shares, and befo..._
 138. **L15360** `strikeBankBonds();` → [Game.strikeBankBonds](map/Game.md) (L5469)
 139. **L15365** `outward.setPaperBook(debtManager.firmBookRatio(), debtManager.firmBookYield());` → [OutwardInvestment.setPaperBook](map/OutwardInvestment.md) (L455), [DebtManager.firmBookRatio](map/DebtManager.md) (L3283), [DebtManager.firmBookYield](map/DebtManager.md) (L3289)  
