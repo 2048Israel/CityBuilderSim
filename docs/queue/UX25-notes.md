@@ -370,6 +370,10 @@ the box at `/home/jerus/cbs/runs/cbs-gate-UX25-WT2PlXFE`, copied home at
 `C:/Users/Jerus/AppData/Local/Temp/cbs-gate-UX25-WT2PlXFE`. The full `unnamed.txt` is 24 lines: four actual
 SectorPictureCheck assertions, its exit/tally, and passing section summaries. There is no exception. The other
 ten red harnesses are inherited named classes; no exemption was added for UX25's four failures.
+The retained suite judges those ten `known red only` against main's record: DenominationCheck / HCT2,
+GroundSkipCheck / LP-G2, HealthCheck and HousingDoorCheck / FS11, MonetaryCheck / RTS1 (all four exact
+labels), OrderDoorCheck / HT1-H3, PlanCheck / PW2-B, PowerPlanCheck / SW6, RailDrawCheck / PW2-T,
+and RoadCheck / FS12. A read-only helper matched each owner to `102e9d5de`'s known-reds record.
 
 Three failures were the big city's Haulage, Rail freight and Port handling reverse pairing: Freight billed
 Forestry, whose picture is IndustryView's, outside the harness's SectorView-only buyer map. The fourth was the
@@ -394,3 +398,9 @@ SectorPictureCheck and KeptCheck, mutations, and REV-UX25d's short look before a
   Port handling **5,372.19886**, each against Freight's `none`. Every other line passes, including the young
   WORLD fixture (Retail / Diesel) and the big city's retained HOME fixture (Retail / Bread). Log:
   `target/ux25-hf1-freight-mutation-harness.log`. The Forestry mutation is restored.
+- Returned-payment mutation: clamp `SectorView.View.feedDrawn`'s MONEY result at zero. The box reports
+  **exactly two failures**, the selected payment lines: young town **returned foreign / Retail / Diesel**,
+  big city **returned home / Retail / Bread**. All other lines pass, including both total-input laws and
+  all three freight pairings. This proves the WORLD fallback causes the young town's returned payment
+  and retains the HOME path in the big city. Log: `target/ux25-hf1-negative-mutation-harness.log`.
+  The clamp is restored; `SectorView.java` has no diff from the reviewed production code.
