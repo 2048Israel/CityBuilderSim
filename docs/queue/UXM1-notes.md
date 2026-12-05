@@ -135,6 +135,13 @@ on the first losing sector with works, or the largest).
 - `list-big-before.png` / `list-hover-big-after.png`: The list; after, the pointer on Retail, losing $10.7B a month: its
   districts red on the map (far out, the districts that hold its works tinted, as a page's lit set is there), the
   legend's line the loss.
+- `list-young-before.png` / `list-hover-young-after.png`: The list in the young town, which has no losing sector (0 of 25),
+  so the pointer is on the largest with works, Construction: its Construction Depots and Builders' Yard lit on the map,
+  the map's card naming them, 5 and 1, one more on site.
+- `chain-big-before.png` / `chain-big-after.png`: The chain in the big city; after, "In from abroad $246B a month" at
+  the town's west (steel, building materials, thermal coal and 14 more a sector here would make) and "Out to the world
+  $605B a month" under it (Manufacturing, Automotive, Industry). Its districts are still drawing (hatched) when the
+  picture is taken, as on the before.
 - `chain-young-before.png` / `chain-young-after.png`: The chain; after, "In from abroad $33.7k a month" at the town's
   west (crops, fruit, drinks, and 11 more a sector here would make) and "Out to the world $44.3k a month" under it
   (Industry), the figures the page's BOUGHT ABROAD and SOLD ABROAD.
