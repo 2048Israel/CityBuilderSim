@@ -2,7 +2,7 @@
 
 Generated 2026-12-05 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**307 harness files, 38,137 labelled assertions.** AllChecks runs 307 of them.
+**307 harness files, 38,143 labelled assertions.** AllChecks runs 307 of them.
 
 ## Which harnesses read which class
 
@@ -32388,7 +32388,7 @@ _(no printed sections or labelled assertions found)_
   - L773 an unchanged redraw on
   - L775 a month on
 
-## NeutralRateCheck.java - 63 labelled assertions
+## NeutralRateCheck.java - 69 labelled assertions
 
 > The rate rule's neutral is the city's own estimate, revised as the evidence moves, and bounded (ASH2-N).
 > 
@@ -32404,74 +32404,80 @@ _(no printed sections or labelled assertions found)_
 > at a stop of the dial; it is bounded, real, between NEUTRAL_REAL_FLOOR and NEUTRAL_REAL_CEILING; and it is saved.
 > ...
 
-- **L225 1. the estimate alone: it opens at the fixed neutral, moves by the miss the rule answers, holds at the stops, and is bounded**
-  - L227 a new manager's estimate is NEUTRAL_RATE to the bit, its real rate the neutral less the default target
-  - L247 at NEUTRAL_RATE the rule, its advice and the neutral are the fixed rule's to the bit, every strictness and target (
-  - L253 a month three points over the target would lift the estimate NEUTRAL_LEARNING of the three points
-  - L254 ...and one a point under would lower it NEUTRAL_LEARNING of the point
-  - L256 ...and on target it holds
-  - L261 fixture: a loose bank has a band over its aim
-  - L262 inside a loose bank's band it holds (the rule answers nothing there)
-  - L263 ...past it, it moves by the miss past the band
-  - L264 ...and under its aim by Standard's whole gap, as its rule is Standard's there
-  - L268 fixture: at this inflation the rule says under the floor
-  - L270 at the floor's advice it holds, to the bit: the miss there is the floor's
-  - L272 ...and at the cap's
-  - L273 ...and at an inflation that is not a number
-  - L281 the rule's month sets the dial ruledDial() read before it, to the bit: the month's own neutral sets the month's dial
-  - L283 ...and moves the estimate after it, as revisedNeutral() said
-  - L284 ...and the rule, its advice and the neutral read the moved estimate
-  - L290 a mix's month (a currency's term in the dial) leaves it
-  - L293 ...and the hand's months, which never run the rule's month, leave it
-  - L310 a lasting miss over the target stops it at the ceiling exactly, and never past (
-  - L312 ...and one under it at the floor exactly (
-  - L317 an estimate set to not a number (a save from before) is NEUTRAL_RATE
-  - L319 ...and one set past the bounds is held inside them
-  - L329 fixture: struck, the rule holding the dial
-  - L335 the estimate moved, nothing else: the market's expected path moves (its cache keys on the estimate)
-  - L337 ...and put back, the path is the first one to the bit
-- **L345 2. a bare economy whose neutral is over the rule's: on the city's estimate the core settles on target; on the fixed neutral over it**
-  - L352 on the city's estimate the core's last decade settles on the target
-  - L353 ...and the estimate on the economy's own neutral
-  - L354 ...inside its bounds every month
-  - L356 on the fixed neutral the core settles over the target by the neutral's error over (phi - 1)
-  - L357 ...more than a point over: the proof can fail
-  - L359 ...and the fixed run's estimate never moved off NEUTRAL_RATE
-  - L363 an economy whose neutral is past the ceiling stops the estimate at the ceiling exactly
-  - L365 ...and the core settles over the target by what the bound leaves, over (phi - 1)
-- **L374 3. the floor: the estimate holds still while the rule is at it, and the rule leaves it sooner than a bank that learned there**
-  - L387 fixture: the fall sends the rule to the floor
-  - L388 through every month the rule is at the floor the estimate holds still, to the bit
-  - L389 ...the rule leaves the floor, and the economy comes back to its target
-  - L392 ...and it spends fewer months at the floor than a bank that learned there too: the proof can fail
-- **L418 4. the save: the estimate crosses to the bit and plays on as the city it was saved from; a save from before opens at NEUTRAL_RATE**
-  - L439 fixture: the town's rule holds the dial and its estimate has moved off NEUTRAL_RATE
-  - L447 saved and loaded fresh, the estimate is the saved one to the bit
-  - L448 ...and so is the labour gate's trend, a number once the town has played
-  - L453 ...and the month after, the two cities' estimates, trends, dials and shadows are the same to the bit
-  - L465 fixture: the save carries the estimate
-  - L466 fixture: ...and the labour gate's trend
-  - L471 a save with its neutral but no labour trend keeps that neutral to the bit and waits for its first labour reading
-  - L476 ...and loading it over a played trend clears that trend too
-  - L480 ...and the first labour reading opens the trend without inventing a gap
-  - L486 a save from before ASH2-N (no key) opens the estimate at NEUTRAL_RATE, its trend waiting for a reading
-  - L492 ...and so it does loaded into a game whose estimate stood elsewhere
-  - L494 ...and its first month runs the rule from there, the month's unemployment its trend's first reading
-  - L497 every month played held the money audit (
-- **L528 5. the labour gate: a miss the labour market contradicts learns nothing and the prior pulls; agreement learns; no windup holds the ceiling**
-  - L530 a new manager's trend waits for a reading, its gap nothing
-  - L532 the first reading is the trend, a gap of nothing
-  - L534 the next is read against the trend as it stood, then the trend closes NAIRU_SMOOTHING of its distance
-  - L538 a reading that is not a number changes nothing
-  - L543 a cost push (over target, the market slack past the band) learns nothing: at the prior the estimate holds to the bit
-  - L548 ...and above the prior it does not rise: it closes NEUTRAL_RELAX of its distance to NEUTRAL_RATE, to the bit
-  - L553 a shortfall with the market tight learns nothing either: it relaxes the same way
-  - L558 agreement learns: over target with the market tight lifts it NEUTRAL_LEARNING of the miss, to the bit
-  - L563 ...and under target with the market slack lowers it the same way
-  - L567 a gap inside its band neither confirms nor contradicts: the miss learns as before (the bare economy's case, sections 2 and 3)
-  - L573 no windup holds the ceiling: a cost push takes the estimate off it on its first month
-  - L580 ...and after
-  - L584 ...and one month under target with the market slack moves it off at once, NEUTRAL_LEARNING of the miss: the ceiling holds nothing back
+- **L240 1. the estimate alone: it opens at the fixed neutral, moves by the miss the rule answers, holds at the stops, and is bounded**
+  - L242 a new manager's estimate is NEUTRAL_RATE to the bit, its real rate the neutral less the default target
+  - L262 at NEUTRAL_RATE the rule, its advice and the neutral are the fixed rule's to the bit, every strictness and target (
+  - L268 a month three points over the target would lift the estimate NEUTRAL_LEARNING of the three points
+  - L271 ...and one a point under would lower it NEUTRAL_LEARNING of the point
+  - L273 ...and on target it holds
+  - L278 fixture: a loose bank has a band over its aim
+  - L279 inside a loose bank's band it holds (the rule answers nothing there)
+  - L280 ...past it, it moves by the miss past the band
+  - L283 ...and under its aim by Standard's whole gap, as its rule is Standard's there
+  - L287 fixture: at this inflation the rule says under the floor
+  - L289 at the floor's advice it holds, to the bit: the miss there is the floor's
+  - L293 ...and at the cap's
+  - L294 ...and at an inflation that is not a number
+  - L302 the rule's month sets the dial ruledDial() read before it, to the bit: the month's own neutral sets the month's dial
+  - L304 ...and moves the estimate after it, as revisedNeutral() said
+  - L305 ...and the rule, its advice and the neutral read the moved estimate
+  - L311 a mix's month (a currency's term in the dial) leaves it
+  - L314 ...and the hand's months, which never run the rule's month, leave it
+  - L336 a lasting miss over the target stops it at the ceiling exactly, and never past (
+  - L338 ...and one under it at the floor exactly (
+  - L343 an estimate set to not a number (a save from before) is NEUTRAL_RATE
+  - L345 ...and one set past the bounds is held inside them
+  - L355 fixture: struck, the rule holding the dial
+  - L361 the estimate moved, nothing else: the market's expected path moves (its cache keys on the estimate)
+  - L363 ...and put back, the path is the first one to the bit
+- **L371 2. a bare economy whose neutral is over the rule's: on the city's estimate the core settles on target; on the fixed neutral over it**
+  - L376 fixture: the independent labour state supplies corroboration and the estimate moves
+  - L381 on the city's estimate the core's last decade settles on the target
+  - L382 ...and the estimate on the economy's own neutral
+  - L383 ...inside its bounds every month
+  - L385 on the fixed neutral the core settles over the target by the neutral's error over (phi - 1)
+  - L386 ...more than a point over: the proof can fail
+  - L388 ...and the fixed run's estimate never moved off NEUTRAL_RATE
+  - L392 an economy whose neutral is past the ceiling stops the estimate at the ceiling exactly
+  - L394 ...and the core settles over the target by what the bound leaves, over (phi - 1)
+- **L403 3. the floor: the estimate holds still while the rule is at it, and the rule leaves it sooner than a bank that learned there**
+  - L416 fixture: the fall sends the rule to the floor
+  - L417 through every month the rule is at the floor the estimate holds still, to the bit
+  - L418 ...the rule leaves the floor, and the economy comes back to its target
+  - L421 ...and it spends fewer months at the floor than a bank that learned there too: the proof can fail
+- **L447 4. the save: the estimate crosses to the bit and plays on as the city it was saved from; a save from before opens at NEUTRAL_RATE**
+  - L468 fixture: the town's rule holds the dial and its estimate has moved off NEUTRAL_RATE
+  - L476 saved and loaded fresh, the estimate is the saved one to the bit
+  - L477 ...and so is the labour gate's trend, a number once the town has played
+  - L482 ...and the month after, the two cities' estimates, trends, dials and shadows are the same to the bit
+  - L494 fixture: the save carries the estimate
+  - L495 fixture: ...and the labour gate's trend
+  - L500 a save with its neutral but no labour trend keeps that neutral to the bit and waits for its first labour reading
+  - L505 ...and loading it over a played trend clears that trend too
+  - L509 ...and the first labour reading opens the trend without inventing a gap
+  - L515 a save from before ASH2-N (no key) opens the estimate at NEUTRAL_RATE, its trend waiting for a reading
+  - L521 ...and so it does loaded into a game whose estimate stood elsewhere
+  - L523 ...and its first month runs the rule from there, the month's unemployment its trend's first reading
+  - L526 every month played held the money audit (
+- **L557 5. the labour gate: a miss the labour market contradicts learns nothing and the prior pulls; agreement learns; no windup holds the ceiling**
+  - L559 a new manager's trend waits for a reading, its gap nothing
+  - L561 the first reading is the trend, a gap of nothing
+  - L563 the next is read against the trend as it stood, then the trend closes NAIRU_SMOOTHING of its distance
+  - L567 a reading that is not a number changes nothing
+  - L572 a cost push (over target, the market slack past the band) learns nothing: at the prior the estimate holds to the bit
+  - L577 ...and above the prior it does not rise: it closes NEUTRAL_RELAX of its distance to NEUTRAL_RATE, to the bit
+  - L582 a shortfall with the market tight learns nothing either: it relaxes the same way
+  - L587 agreement learns: over target with the market tight lifts it NEUTRAL_LEARNING of the miss, to the bit
+  - L592 ...and under target with the market slack lowers it the same way
+  - L596 no corroboration: 6.25% unemployment against a 6% trend is inside the band; 3% inflation must not lift the 3% neutral
+  - L603 ...and without corroboration an estimate above the prior holds too: no learning and no relaxation
+  - L607 a zero labour gap holds the estimate, even with inflation over target
+  - L611 an in-band tight gap cannot corroborate a shortfall either; the estimate holds
+  - L618 matching signs inside the band still supply too little evidence, in either direction
+  - L620 the band's exact edges are not past it: neither direction corroborates
+  - L627 no windup holds the ceiling: a cost push takes the estimate off it on its first month
+  - L634 ...and after
+  - L638 ...and one month under target with the market slack moves it off at once, NEUTRAL_LEARNING of the miss: the ceiling holds nothing back
 
 ## NewGameCheck.java - 184 labelled assertions
 

@@ -25,7 +25,24 @@ The reviewer's reality correction also supersedes any implication below that 3.5
 HLW Table 3 reports 1990 real r* of **3.5% for the US and 3.2% for Canada**; the Bank of Canada's 2025 assessment is
 **2.25-3.25% nominal**. Different dates/definitions matter. Tight labour alone does not identify an equilibrium rate.
 
-The amended checks, mutation and AUTO2 seed-0 probe are pending in this checkpoint; the provisional marker remains.
+The first full rerun preserves **eight red assertions** (log `target/cbac1/agreement/NeutralRateCheck.txt`, exit 4). The bare
+manager fixtures now supply explicit corroboration; controls have the otherwise-required evidence, and their old assertions
+pass. The toy economy has a candidate independent unemployment stock driven by its real-rate gap (response .05/month,
+return 1/24 toward NATURAL, fixed before seeing outcomes), with the original core curve, horizons, bounds and tolerances
+unchanged. It settles at core **3.73324%**, estimate **3.52480%** versus **2% / 4.4%**, fails the ceiling convergence claims and
+does not reach the floor in the old fall experiment. The native save town's moved-estimate premise also fails at m121,
+estimate still **3%**. Those failures are retained, not accepted or hidden. The agreement-only section itself passes.
+
+The helper identified the incompatibility: the accelerationist curve links the *change* in inflation to the real-rate gap;
+steady off-target inflation can coexist with a zero labour gap, which supplies no corroboration. No fixture parameters or
+tolerances were tuned. A premise decision is with the orchestrator (bus `20261205-164144-983-CBAC1-738d`): recommendation is to
+separate a conditional, explicitly corroborated control experiment from that independent-labour counterexample, and separate
+distinctive-state save coverage from a claimed native learning event. No economic, save or conservation assertion is removed
+without settling that decision. The source's candidate unemployment extension is not yet accepted validation.
+
+The first amended probe, `cbac1-agree1` on dec3b3bff/0.9.283, was stopped by its captured PID 33232 when the starter reported
+HF1's main 0.9.284; no final result is claimed. Merge that main, then restart the requested seed on its final model. The
+mutation and final reruns are pending; the provisional marker remains.
 
 ## Resumed by Codex (CBAC1cx, 12-05, before REV-CBAC1d)
 

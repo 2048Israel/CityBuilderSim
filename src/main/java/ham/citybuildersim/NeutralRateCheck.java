@@ -101,6 +101,12 @@ public class NeutralRateCheck {
     /** Fixture: how far inflation moves in a month for each point the real rate stands under the economy's neutral (a year's inflation, so a twentieth of a point a month at a point under: an accelerationist curve the smoothed rule holds steady). */
     static final double KAPPA = .04;
 
+    /** Bare economy's lagged unemployment response: a one-point real-rate shortfall lowers unemployment .05 points per month (fixture estimate, fixed before checking outcomes). */
+    static final double LABOUR_RESPONSE = .05;
+
+    /** Bare economy's unemployment returns 1/24 of its distance to NATURAL monthly, independently of the inflation target or learning gate (fixture estimate). */
+    static final double LABOUR_RETURN = 1.0 / 24;
+
     /** Fixture: the months each bare economy runs, and the last stretch of them its settling is read on: a hundred years, the last ten. */
     static final int MONTHS = 1200, TAIL = 120;
 
@@ -126,6 +132,7 @@ public class NeutralRateCheck {
         final boolean[] atStop = new boolean[MONTHS];
         double minEstimate = Double.POSITIVE_INFINITY, maxEstimate = Double.NEGATIVE_INFINITY;
         int floorMonths, frozenMoved;
+        int corroborating, contradicting, unconfirmed, learning;
 
         double tailMean(double[] a) {
             double sum = 0;
@@ -148,18 +155,24 @@ public class NeutralRateCheck {
         dm.setPolicyRate(DebtManager.NEUTRAL_RATE);
         dm.setAutopilot(true);
         Run r = new Run();
-        double core = TARGET;
+        double core = TARGET, unemployment = NATURAL;
         for (int m = 0; m < MONTHS; m++) {
             if (bank == Bank.FIXED) dm.setNeutralEstimate(DebtManager.NEUTRAL_RATE);
+            dm.readLabour(unemployment);   // lagged real-rate evidence; the native trend runs uninterrupted
             double before = dm.getNeutralEstimate(), rule = dm.ruleRate(core);
             boolean stop = !(rule > DebtManager.MIN_POLICY_RATE && rule < DebtManager.MAX_POLICY_RATE);
+            double miss = DebtManager.answeredMiss(core, TARGET, STANDARD);
+            boolean corroborates = DebtManager.labourCorroborates(miss, dm.getLabourGap());
+            if (corroborates) r.corroborating++;
+            else if (DebtManager.labourContradicts(miss, dm.getLabourGap())) r.contradicting++;
+            else r.unconfirmed++;
             double dial = dm.ruleMonth(core, 0);
             if (bank == Bank.FIXED) dm.setNeutralEstimate(DebtManager.NEUTRAL_RATE);
             if (stop && !bits(dm.getNeutralEstimate(), before)) r.frozenMoved++;
-            if (stop && bank == Bank.LEARNS_AT_THE_FLOOR) {
-                double miss = DebtManager.answeredMiss(core, TARGET, STANDARD);
+            if (stop && corroborates && bank == Bank.LEARNS_AT_THE_FLOOR) {
                 dm.setNeutralEstimate(before + DebtManager.NEUTRAL_LEARNING * miss);
             }
+            if (!bits(dm.getNeutralEstimate(), before)) r.learning++;
             r.core[m] = core;
             r.dial[m] = dial;
             r.estimate[m] = dm.getNeutralEstimate();
@@ -168,7 +181,9 @@ public class NeutralRateCheck {
             r.minEstimate = Math.min(r.minEstimate, r.estimate[m]);
             r.maxEstimate = Math.max(r.maxEstimate, r.estimate[m]);
             double real = m >= fallAt && m < fallAt + fallMonths ? fallenReal : trueReal;
-            core += KAPPA * (real - (dial - core));
+            double realGap = real - (dial - core);
+            core += KAPPA * realGap;   // the original accelerationist curve, unchanged
+            unemployment = Math.max(0, Math.min(1, unemployment - LABOUR_RESPONSE * realGap + LABOUR_RETURN * (NATURAL - unemployment)));
         }
         return r;
     }
@@ -247,20 +262,24 @@ public class NeutralRateCheck {
         check("at NEUTRAL_RATE the rule, its advice and the neutral are the fixed rule's to the bit, every strictness and target (" + cases + " cases)",
                 differ == 0, differ + " differ");
 
-        DebtManager over = new DebtManager();
+        DebtManager over = gated(DebtManager.NEUTRAL_RATE, TIGHT);
         double hot = TARGET + .03;
         double expected = DebtManager.NEUTRAL_RATE + DebtManager.NEUTRAL_LEARNING * .03;
         near("a month three points over the target would lift the estimate NEUTRAL_LEARNING of the three points", over.revisedNeutral(hot), expected, 1e-15);
+        over.setUnemploymentTrend(NATURAL);
+        over.readLabour(SLACK);
         near("...and one a point under would lower it NEUTRAL_LEARNING of the point", over.revisedNeutral(TARGET - .01),
                 DebtManager.NEUTRAL_RATE - DebtManager.NEUTRAL_LEARNING * .01, 1e-15);
         check("...and on target it holds", bits(over.revisedNeutral(TARGET), DebtManager.NEUTRAL_RATE));
 
-        DebtManager loose = new DebtManager();
+        DebtManager loose = gated(DebtManager.NEUTRAL_RATE, TIGHT);
         loose.setStrictness(DebtManager.Strictness.LOOSE);
         double band = DebtManager.Strictness.LOOSE.band();
         check("fixture: a loose bank has a band over its aim", band > 0, String.format("band %.4f", band));
         check("inside a loose bank's band it holds (the rule answers nothing there)", bits(loose.revisedNeutral(TARGET + band / 2), DebtManager.NEUTRAL_RATE));
         near("...past it, it moves by the miss past the band", loose.revisedNeutral(TARGET + band + .01), DebtManager.NEUTRAL_RATE + DebtManager.NEUTRAL_LEARNING * .01, 1e-15);
+        loose.setUnemploymentTrend(NATURAL);
+        loose.readLabour(SLACK);
         near("...and under its aim by Standard's whole gap, as its rule is Standard's there", loose.revisedNeutral(TARGET - .01),
                 DebtManager.NEUTRAL_RATE - DebtManager.NEUTRAL_LEARNING * .01, 1e-15);
 
@@ -268,11 +287,13 @@ public class NeutralRateCheck {
         check("fixture: at this inflation the rule says under the floor", over.ruleRate(atFloor) < DebtManager.MIN_POLICY_RATE,
                 String.format("%.4f", over.ruleRate(atFloor)));
         check("at the floor's advice it holds, to the bit: the miss there is the floor's", bits(over.revisedNeutral(atFloor), DebtManager.NEUTRAL_RATE));
+        over.setUnemploymentTrend(NATURAL);
+        over.readLabour(TIGHT);
         double atCap = TARGET + (DebtManager.MAX_POLICY_RATE - DebtManager.NEUTRAL_RATE) / DebtManager.TAYLOR_WEIGHT + .01;
         check("...and at the cap's", over.ruleRate(atCap) > DebtManager.MAX_POLICY_RATE && bits(over.revisedNeutral(atCap), DebtManager.NEUTRAL_RATE));
         check("...and at an inflation that is not a number", bits(over.revisedNeutral(Double.NaN), DebtManager.NEUTRAL_RATE));
 
-        DebtManager month = new DebtManager();
+        DebtManager month = gated(DebtManager.NEUTRAL_RATE, TIGHT);
         month.setInflationTarget(TARGET);
         month.setPolicyRate(DebtManager.NEUTRAL_RATE);
         month.setAutopilot(true);
@@ -292,7 +313,7 @@ public class NeutralRateCheck {
         month.takeTheDial(.05);
         check("...and the hand's months, which never run the rule's month, leave it", bits(month.getNeutralEstimate(), held));
 
-        DebtManager up = new DebtManager(), down = new DebtManager();
+        DebtManager up = gated(DebtManager.NEUTRAL_RATE, TIGHT), down = gated(DebtManager.NEUTRAL_RATE, SLACK);
         up.setPolicyRate(DebtManager.NEUTRAL_RATE);
         down.setPolicyRate(DebtManager.NEUTRAL_RATE);
         up.setAutopilot(true);
@@ -300,6 +321,11 @@ public class NeutralRateCheck {
         int upMonths = 0, downMonths = 0;
         double wentOver = 0, wentUnder = 1;
         for (int k = 0; k < 6000; k++) {
+            // Controlled manager inputs: a known, fixed benchmark and sustained corroboration, unlike the economy's evolving trend.
+            up.setUnemploymentTrend(NATURAL);
+            up.readLabour(TIGHT);
+            down.setUnemploymentTrend(NATURAL);
+            down.readLabour(SLACK);
             up.ruleMonth(TARGET + .2, 0);
             down.ruleMonth(TARGET - .01, 0);   // a point under: the rule stays over the floor even at the estimate's floor
             wentOver = Math.max(wentOver, up.getNeutralEstimate());
@@ -345,6 +371,9 @@ public class NeutralRateCheck {
         out.println("\n--- 2. a bare economy whose neutral is over the rule's: on the city's estimate the core settles on target; on the fixed neutral over it ---");
         double trueNominal = TARGET + TRUE_REAL;
         Run own = economy(Bank.OWN, TRUE_REAL), fixed = economy(Bank.FIXED, TRUE_REAL);
+        out.printf("   labour evidence (own): %d corroborating, %d contradicting, %d unconfirmed; %d estimate moves%n",
+                own.corroborating, own.contradicting, own.unconfirmed, own.learning);
+        check("fixture: the independent labour state supplies corroboration and the estimate moves", own.corroborating > 0 && own.learning > 0);
         out.printf("   the economy's neutral %.2f%% real; the rule's fixed one %.2f%%%n", TRUE_REAL * 100, (DebtManager.NEUTRAL_RATE - TARGET) * 100);
         out.printf("   on its own estimate: the last decade's core %.4f%%, the estimate %.4f%% (real %.4f%%), the dial %.4f%%%n",
                 own.tailMean(own.core) * 100, own.tailMean(own.estimate) * 100, (own.tailMean(own.estimate) - TARGET) * 100, own.tailMean(own.dial) * 100);
