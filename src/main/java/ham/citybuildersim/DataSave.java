@@ -2372,6 +2372,13 @@ public class DataSave implements Cloneable {
      */
     private Double policyUnemploymentTrend;
 
+    /** The neutral gate's signed large-inflation spell; null before the persistence gate, which reads zero. */
+    private Integer policyNeutralInflationRun;
+
+    public void setPolicyNeutralInflationRun(int months) { policyNeutralInflationRun = months; }
+    public Integer getPolicyNeutralInflationRun() { return policyNeutralInflationRun; }
+
+
     public void setPolicyUnemploymentTrend(double trend) { this.policyUnemploymentTrend = Double.isFinite(trend) ? trend : null; }
     public Double getPolicyUnemploymentTrend()           { return policyUnemploymentTrend; }
 

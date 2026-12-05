@@ -226,6 +226,7 @@ public class NeutralRateCheck {
         theSave();
         theLabourGate();
         theIndependentCounterexample();
+        thePersistentOverride();
 
         out.printf("%n%d assertions, run in %.1f s%n", asserted, (System.nanoTime() - started) / 1e9);
         out.println(fails == 0 ? "\nAll NeutralRateCheck assertions passed." : "\n" + fails + " FAILED");
@@ -468,6 +469,8 @@ public class NeutralRateCheck {
         check("fixture: the town's rule holds the dial and its estimate has moved off NEUTRAL_RATE",
                 dm.ruleHoldsTheDial() && !bits(dm.getNeutralEstimate(), DebtManager.NEUTRAL_RATE),
                 String.format("month %d, the estimate %.8f", town.getMonth(), dm.getNeutralEstimate()));
+        // Distinctive controlled persistence state tests serialization; the native learning premise above remains unchanged.
+        dm.setNeutralInflationRun(7);
         double saved = dm.getNeutralEstimate(), savedTrend = dm.getUnemploymentTrend();
         quietly(() -> town.saveGame(SLOT, "the rule's own neutral"));
 
@@ -476,12 +479,14 @@ public class NeutralRateCheck {
         check("saved and loaded fresh, the estimate is the saved one to the bit", bits(twin.getDebtManager().getNeutralEstimate(), saved));
         check("...and so is the labour gate's trend, a number once the town has played", Double.isFinite(savedTrend)
                 && bits(twin.getDebtManager().getUnemploymentTrend(), savedTrend), String.format("%.12g against %.12g", twin.getDebtManager().getUnemploymentTrend(), savedTrend));
+        check("the signed inflation-persistence state crosses to the bit", twin.getDebtManager().getNeutralInflationRun() == 7);
         play(town);
         play(twin);
         DebtManager td = twin.getDebtManager();
         check("...and the month after, the two cities' estimates, trends, dials and shadows are the same to the bit",
                 bits(td.getNeutralEstimate(), dm.getNeutralEstimate()) && bits(td.getUnemploymentTrend(), dm.getUnemploymentTrend())
-                        && bits(td.getPolicyRate(), dm.getPolicyRate()) && bits(td.getRuleShadow(), dm.getRuleShadow()),
+                        && bits(td.getPolicyRate(), dm.getPolicyRate()) && bits(td.getRuleShadow(), dm.getRuleShadow())
+                        && td.getNeutralInflationRun() == dm.getNeutralInflationRun(),
                 String.format("estimate %.12f against %.12f", td.getNeutralEstimate(), dm.getNeutralEstimate()));
 
         GameFiles old = GameFiles.scratch("neutralratecheck-before");
@@ -493,6 +498,19 @@ public class NeutralRateCheck {
         JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
         check("fixture: the save carries the estimate", json.has("policyNeutral") && bits(json.get("policyNeutral").getAsDouble(), saved));
         check("fixture: ...and the labour gate's trend", json.has("policyUnemploymentTrend") && bits(json.get("policyUnemploymentTrend").getAsDouble(), savedTrend));
+        check("fixture: the save carries nonzero inflation persistence", json.has("policyNeutralInflationRun")
+                && json.get("policyNeutralInflationRun").getAsInt() == 7);
+        json.remove("policyNeutralInflationRun");
+        Files.writeString(file, json.toString());
+        Game beforePersistence = new Game(old);
+        quietly(() -> beforePersistence.loadGameSave(SLOT));
+        check("an old save without the inflation spell starts at zero and keeps neutral and trend", beforePersistence.getLoadFailure() == null
+                && beforePersistence.getDebtManager().getNeutralInflationRun() == 0
+                && bits(beforePersistence.getDebtManager().getNeutralEstimate(), saved)
+                && bits(beforePersistence.getDebtManager().getUnemploymentTrend(), savedTrend));
+        beforePersistence.getDebtManager().setNeutralInflationRun(DebtManager.NEUTRAL_OVERRIDE_MONTHS);
+        quietly(() -> beforePersistence.loadGameSave(SLOT));
+        check("...and the missing spell clears a warm game's previous persistence", beforePersistence.getDebtManager().getNeutralInflationRun() == 0);
         json.remove("policyUnemploymentTrend");
         Files.writeString(file, json.toString());
         Game beforeGate = new Game(old);
@@ -634,4 +652,54 @@ public class NeutralRateCheck {
         }
         check("...and a downward core miss alone teaches nothing either", bits(d.getNeutralEstimate(), high));
     }
+    static void thePersistentOverride() {
+        out.println("\n--- 7. a large annual miss for a full year overrides lagged labour, preserving the reviewer's case ---");
+        double high = TARGET + .03, largeUp = TARGET + DebtManager.NEUTRAL_OVERRIDE_GAP + .01,
+                largeDown = TARGET - DebtManager.NEUTRAL_OVERRIDE_GAP - .01;
+        DebtManager up = gated(high, SLACK), down = gated(high, TIGHT);
+        for (int month = 1; month < DebtManager.NEUTRAL_OVERRIDE_MONTHS; month++) {
+            up.ruleMonth(OVER, 0, largeUp);
+            down.ruleMonth(UNDER, 0, largeDown);
+        }
+        check("eleven large opposing annual readings still hold, in both directions", bits(up.getNeutralEstimate(), high)
+                && bits(down.getNeutralEstimate(), high) && up.getNeutralInflationRun() == DebtManager.NEUTRAL_OVERRIDE_MONTHS - 1
+                && down.getNeutralInflationRun() == 1 - DebtManager.NEUTRAL_OVERRIDE_MONTHS);
+        double expectedUp = high + DebtManager.NEUTRAL_LEARNING * DebtManager.answeredMiss(OVER, TARGET, STANDARD),
+                expectedDown = high + DebtManager.NEUTRAL_LEARNING * DebtManager.answeredMiss(UNDER, TARGET, STANDARD);
+        check("reading the twelfth-month revision is pure and already predicts the override", bits(up.revisedNeutral(OVER, largeUp), expectedUp)
+                && bits(up.revisedNeutral(OVER, largeUp), expectedUp) && up.getNeutralInflationRun() == DebtManager.NEUTRAL_OVERRIDE_MONTHS - 1);
+        up.ruleMonth(OVER, 0, largeUp);
+        down.ruleMonth(UNDER, 0, largeDown);
+        check("on the full year large upward inflation overrides opposing labour", bits(up.getNeutralEstimate(), expectedUp));
+        check("...and large downward inflation overrides opposing labour symmetrically", bits(down.getNeutralEstimate(), expectedDown));
+        DebtManager reviewer = gated(DebtManager.NEUTRAL_RATE, .0625);
+        for (int month = 0; month < 2 * DebtManager.NEUTRAL_OVERRIDE_MONTHS; month++) reviewer.ruleMonth(.03, 0, .03);
+        check("the reviewer's one-point annual miss never qualifies for the large override, even after two years",
+                bits(reviewer.getNeutralEstimate(), DebtManager.NEUTRAL_RATE) && reviewer.getNeutralInflationRun() == 0);
+        DebtManager edge = gated(high, SLACK);
+        for (int month = 0; month < 2 * DebtManager.NEUTRAL_OVERRIDE_MONTHS; month++)
+            edge.ruleMonth(OVER, 0, TARGET + DebtManager.NEUTRAL_OVERRIDE_GAP);
+        check("the exact large-band edge is neutral for persistence, even after two years", edge.getNeutralInflationRun() == 0
+                && bits(edge.getNeutralEstimate(), high));
+        up.ruleMonth(OVER, 0, OVER);
+        check("one reading inside the large band breaks the spell and restores the labour veto", up.getNeutralInflationRun() == 0
+                && bits(up.getNeutralEstimate(), expectedUp));
+        up.setNeutralInflationRun(DebtManager.NEUTRAL_OVERRIDE_MONTHS);
+        up.ruleMonth(UNDER, 0, largeDown);
+        check("a direction reversal starts a new downward year", up.getNeutralInflationRun() == -1);
+        up.setNeutralInflationRun(DebtManager.NEUTRAL_OVERRIDE_MONTHS);
+        up.ruleMonth(OVER, .01, largeUp);
+        check("a currency mix breaks consecutiveness", up.getNeutralInflationRun() == 0);
+        up.setNeutralInflationRun(DebtManager.NEUTRAL_OVERRIDE_MONTHS);
+        up.followDial();
+        check("a non-rule month breaks consecutiveness", up.getNeutralInflationRun() == 0);
+        up.setNeutralInflationRun(DebtManager.NEUTRAL_OVERRIDE_MONTHS);
+        up.setInflationTarget(TARGET + .005);
+        check("a changed target requires a new year of evidence", up.getNeutralInflationRun() == 0);
+        down.setNeutralInflationRun(-DebtManager.NEUTRAL_OVERRIDE_MONTHS);
+        double held = down.getNeutralEstimate();
+        down.ruleMonth(-1, 0, largeDown);
+        check("even the persistent override preserves the original freeze at the policy stop", bits(down.getNeutralEstimate(), held));
+    }
+
 }

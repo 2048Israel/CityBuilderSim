@@ -5,6 +5,37 @@ section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
 Finishing builder: Codex (GPT-6.1-Sol), bus CBAC1cx, taking over 9351a2d7e on 2026-12-05.
 
+## The comparative trace and persistent-inflation exception (12-05, 18:34, validation pending)
+
+The starter's 18:08 instruction asks for the old path and first divergence, rather than stopping at the spiral's equation.
+The delegated comparison corrects the earlier scope inference. The same current labour stock with **old** DebtManager also
+fails (547 floor months versus current 546). Original 180e6e1dc never read labour or evolved that stock: it recovers with
+83 versus 97 floor months. With the **current** actual manager on those original inputs, it still recovers, **131 versus 146**;
+selectively holding old updates the current gate forbids matches that current path in every one of 1,200 rows. Thus forbidden
+learning is **not necessary** for original recovery. Main 102e9d5de has no NeutralRateCheck, so no main experiment was invented.
+
+On the common labour inputs, first gate/estimate divergence is **m72**: annual/core 4.504918%, labour gap **-0.222147 points**;
+old's 0.5-point band learns UP (4.133941% to 4.154816%), current's 0.2-point band holds. First dial divergence is m83, core m84.
+The lagged stock vetoes a large annual miss; both later permit DOWN at shock onset. The isolated original-input control first
+parts at m120, a tiny **0.007734-point** price miss with zero labour gap: holding it changes phase but still recovers. Original
+current reaches zero with core **-2.387957%**, above the unstable -2.4% threshold; the common stock run lands below it.
+
+★ Implement the starter's authorized exception for lagging labour: an annual headline miss **strictly greater than 2 percentage
+points** in one direction for **12 consecutive rule months** overrides opposing labour. The reviewer's 3% versus 2% case remains
+below that large threshold, even indefinitely. Both dials are estimates, chosen before this variant's results, not HLW parameters.
+The override still requires the annual signal to agree with the core miss and preserves the original raw-stop freeze, slope,
+learning gain, bounds, shadow/grid, fixture stock, horizons and all eight assertions. A weak month or reversal breaks the spell;
+a mix/non-rule month or changed target clears it. Pure revision reads predict the next count without advancing it.
+
+This is learning-gate state only. One bounded signed counter is saved; an old save missing it opens at zero (the pre-override
+rule), including warm loads. PriceIndex retains 13 index points for one annual rate, not a year of annual readings, so that
+series cannot prove twelve consecutive annual misses. The existing native learning assertion remains; a separately labelled
+controlled nonzero counter solely proves serialization. RateRuleCheck snapshots/replays this extra evidence state.
+New section 7 causes both directions, the 11/12 boundary, purity, the reviewer after two years, exact large-band edge, broken
+spells/reversals/modes/target and the existing freeze. No original assertion is restated. Named validation is starting; this
+variant is not yet green. The delegate's comparison/isolation reports are `20261205-182200-464-CBAC1-fixture-14cd` and
+`20261205-183058-773-CBAC1-fixture-0e9d`; their evidence will be kept with the existing trace artifacts.
+
 ## The floor trace: the boundary is outside the evidence gate (12-05, 18:04)
 
 The starter's 17:34 instruction (bus `20261205-173415-475-orchestrator-e446`) resumed work to diagnose the floor, explicitly
