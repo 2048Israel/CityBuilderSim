@@ -11941,6 +11941,30 @@ public class KeptCheck {
         return pieces;
     }
 
+    /** The months section 92 waits, at most, for a market that will take a piece: a world panic's length (PANIC_MONTHS) and half a year. */
+    static final int PAPER_WAIT_MONTHS = CapitalFlows.PANIC_MONTHS + 6;
+
+    /**
+     * Section 92's premise with the wait a city would make: piecesOnTheBooks, and while the books stay empty because the world is in a
+     * panic, a month played and the sale asked again, at most PAPER_WAIT_MONTHS. WHY: UX21's redrawn blocks hand on a city at main's
+     * months but not with main's books (their choices are not the old pages'), and at month 5543 the world was panicking: no bid from
+     * abroad, the bank's room nothing, 3.4e13 bid for a 3.1e14 minimum, where main's city sold at 5546. A refusal outside a panic, or past
+     * the wait, still leaves the premise hard red.
+     */
+    static List<Debt> piecesOnTheBooksAfterAPanic(Game g, KeptBench bench) throws Exception {
+        int from = g.getMonth();
+        List<Debt> pieces = piecesOnTheBooks(g, bench);
+        for (int i = 0; i < PAPER_WAIT_MONTHS && pieces.isEmpty() && fx(() -> g.auctionBidders().worldPanicking()); i++) {
+            fx(() -> { month(g); return null; });
+            pieces = piecesOnTheBooks(g, bench);
+        }
+        if (g.getMonth() > from + 1) {
+            System.out.println("  the books' piece came at month " + g.getMonth() + ", " + (g.getMonth() - from) + " months after " + from
+                    + " (the world in a panic until then)");
+        }
+        return pieces;
+    }
+
     /**
      * Section 92 lets one tab's pages go before it opens the next (KP2b): the tab forgotten, as another city opened leaves it, and the
      * pages built new released (KeptBench.release). The harness JVM's heap is nearly full by section 92 (about 1.95 GB of 2 at its start).
@@ -12054,7 +12078,7 @@ public class KeptCheck {
             nothingSet(bench, fx(bench::services), "Services, " + ap[0] + ", " + ap[1], b -> { b.servicesOpen(ap[0], ap[1]); return null; });
         }
         // Pages with something picked or opened: a line of paper and Close it now, a security, a nation, the land office with its details.
-        List<Debt> pieces = piecesOnTheBooks(g, bench);
+        List<Debt> pieces = piecesOnTheBooksAfterAPanic(g, bench);
         check("the city's books hold a piece of paper (the fixture's premise for a line's page and Close it now: " + pieces.size() + ")", !pieces.isEmpty());
         if (!pieces.isEmpty()) {
             Debt first = pieces.get(0);

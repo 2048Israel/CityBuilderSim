@@ -298,4 +298,10 @@ Not this batch's to edit (the manual changes at a milestone or at Jerus's word);
     (with those) found Infrastructure handing on at 944 and Sectors at 1762, main's months, and one red left: section 92's
     paper at month 5466 ("the city's books hold a piece of paper ... 0"). The panel's Sectors block ran 78 short (4071 to
     4423, main 4071 to 4501: 50 of it two business pages fewer at MONTHS 25, 28 the list's fewer reshape choices);
-    `UX21_PANEL_HAND_ON` plays them after its list section.
+    `UX21_PANEL_HAND_ON` plays them after its list section. The third run (f50795bbb) reached every block at main's month
+    to 4601 (one short after the land office's single fell-short section, three by 5373), and section 92 still went red at
+    5543: the same months, not the same city (cash 4.0e14 to main's 3.7e15; the blocks' choices are not the old pages'),
+    and the world in a panic there: no bid from abroad, the bank's room nothing, 3.4e13 bid for a 3.1e14 minimum. A city
+    waits out a panic: `piecesOnTheBooksAfterAPanic` (beside `piecesOnTheBooks`) plays a month and asks again while the
+    books are empty and the world panicking, at most `PAPER_WAIT_MONTHS` (PANIC_MONTHS and six). A refusal outside a panic,
+    or past the wait, is still hard red.
