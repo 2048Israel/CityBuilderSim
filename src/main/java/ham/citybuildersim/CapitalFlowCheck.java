@@ -33,6 +33,15 @@ import java.nio.file.Path;
  *      and the dividend and receives none of it - while the rate moving the
  *      dollars is a revaluation, no income.
  *
+ *   6. Does a month that is not a figure move nothing (NRD1, 2026-12-05)? A
+ *      month whose city rate or GDP is not a number holds the stock where it
+ *      was, a figure, and the next month moves as if it had not been; a city
+ *      whose treasury's cash was not a number for a month plays the next with
+ *      its bank's deposits, equity and household rate figures. PrizeCheck's
+ *      nightly section 19 found it: the stock kept the NaN for good, and from
+ *      LE1 the bank's own wholesale spread carried it into a housing budget,
+ *      which threw. Section 10.
+ *
  * FIXTURES (FS9). Sections 1-6 run on bare CapitalFlows (and a bare Bank in 6) with the spread, the premium and the reserves handed to the rule. Section 7
  * is a built city played AUDITED_MONTHS with an audit each (the identity: the money balances every month): its carry is caused by
  * the dial (setPolicyRate(.06) over the floor DebtManager.floorRate(), asserted over the world's rate and the country premium
@@ -834,8 +843,60 @@ public class CapitalFlowCheck {
         out.printf("   a year on: US$%,.0fk abroad, worst residual %.2e%n", held.getUsd(earner), couponResidual);
         assertTrue("every month of it is conserved: the money audit closes", couponResidual < 1e-9);
 
+        /* ======== 10. a month that is not a figure moves nothing (NRD1) ======== */
+        notAFigure();
+
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /**
+     * Section 10 (NRD1): a month that is not a figure moves no hot money. The bare part hands the rule a city rate, then a GDP, that is
+     * not a number; the city's part causes it as PrizeCheck's section 19 does, the treasury's cash set to NaN for a month (the month's cash
+     * update is blocked, and the city's rate is NaN), then put back. Shown red by mutation: without the hold in takeMonth the stock is NaN
+     * for good, the bank's equity with it, and the next month throws in the housing market.
+     */
+    static void notAFigure() {
+        out.println("\n--- a month that is not a figure moves no hot money, and the stock stays a figure ---");
+        double carry = DebtManager.WORLD_BASE_RATE + .03;   // three points over the world, one of them the premium: money comes
+        CapitalFlows held = new CapitalFlows(), skipped = new CapitalFlows();
+        for (int m = 1; m <= 60; m++) { calm(held, carry, 1e9, m); calm(skipped, carry, 1e9, m); }
+        double before = held.getStock(), spreadBefore = held.getSpread();
+        assertTrue("fixture: sixty months at a carry built a stock", before > 0 && Double.isFinite(before));
+        held.setMonth(61);
+        held.takeMonth(.02, Double.NaN, DebtManager.WORLD_BASE_RATE, .01, 10_000, 1e9, 0, false, false, 61);
+        close("a month whose city rate is not a number leaves the stock", held.getStock(), before, 0);
+        assertTrue("...nothing came or went, the spread last month's", held.getArrived() == 0 && held.getDeparted() == 0 && held.getSpread() == spreadBefore);
+        held.setMonth(62);
+        held.takeMonth(.02, carry, DebtManager.WORLD_BASE_RATE, .01, Double.NaN, 1e9, 0, false, false, 62);
+        close("...as does one whose GDP is not a number", held.getStock(), before, 0);
+        calm(held, carry, 1e9, 63);
+        calm(skipped, carry, 1e9, 63);
+        close("the next month moves it as if the two had not been", held.getStock(), skipped.getStock(), 1e-9 * Math.max(1, skipped.getStock()));
+
+        out.println("\n--- a city whose treasury's cash was not a number for a month plays the next with its bank in figures ---");
+        Game g = couponCity("hot-money-not-a-figure");
+        CapitalFlows hot = g.getCapitalFlows();
+        Bank bank = g.getBank();
+        double cash = g.getCash();
+        assertTrue("fixture: the bank has branches and a weighted book, so its own wholesale spread reads its equity (" + bank.getBranches()
+                + " / " + bank.getWeightedBook() + " / " + bank.capitalTarget() + ")", bank.getBranches() > 0 && bank.getWeightedBook() > 0 && bank.capitalTarget() > 0);
+        g.setCashForTest(Double.NaN);
+        String thrown = null;
+        System.setOut(quiet);
+        try { g.simulateMonths(1); } catch (RuntimeException e) { thrown = String.valueOf(e); } finally { System.setOut(out); }
+        assertTrue("fixture: the month played (" + thrown + ") and its city rate is not a number", thrown == null && Double.isNaN(g.getDebtManager().getRate()));
+        assertTrue("its hot money, the bank's foreign deposits and equity are figures", Double.isFinite(hot.getStock())
+                && Double.isFinite(bank.getForeignDeposits()) && Double.isFinite(bank.equity()));
+        g.setCashForTest(cash);
+        System.setOut(quiet);
+        try { g.simulateMonths(1); } catch (RuntimeException e) { thrown = String.valueOf(e); } finally { System.setOut(out); }
+        assertTrue("with the cash back the next month plays: nothing threw (" + thrown + ")", thrown == null);
+        assertTrue("...its city rate, the stock and the bank's equity are figures", Double.isFinite(g.getDebtManager().getRate())
+                && Double.isFinite(hot.getStock()) && Double.isFinite(bank.equity()));
+        double householdRate = bank.householdRate(g.getDebtManager().getPolicyRate());
+        assertTrue("...and so is the household rate, which the bank's own spread (LE1) reads its equity into (" + householdRate + ")",
+                Double.isFinite(householdRate));
     }
 
     /** A plain founding city two years on: its builders have earned, so a sector is in profit and the profit tax has something to take (HD1). */
