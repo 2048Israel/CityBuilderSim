@@ -232,3 +232,46 @@ of the worktree (not committed: a non-.md file on main refuses the kept dry runs
   both runs green. So no ensemble is owed. Since the proof the batch touched `SectorView` (a pure view no month reads),
   `SectorPicture.strip` (words on a screen) and `KeptCheck`, and merged main at e379d7ed8 (NRD1, 0.9.281, whose own
   notes prove its trace byte-identical to 58fc408b7's): the trace stands.
+
+## Paused (2026-12-05, 14:00, the budget stop: Codex finishes UX25 from here)
+
+REV-UX25 on 1d26b8d20 said not SHIP until P1 is mended, and asked for all four mended, each with its check line and a
+mutation shown red, then "mends at <commit>" for a short delta look, then the dry run.
+
+- **0.9.283 (UXM1) is merged**: 8f1d3056f, the one hunk in `SectorScreen`'s reset kept as `pictureCamera.fit()` with
+  UXM1's three `under*` lines (`opensLighting()`, `underPointer()` untouched); the maps after it in bdb739e77. On the
+  merged tree, laptop: `--fast` compile OK, Stale 0 firm; MapHooksCheck all OK, UiSteadyCheck all OK.
+- **P1 (SectorPictureCheck s3, money by origin): not done.** Where: the feed loop's money check at about line 537 and the
+  product loop's at about 565; the label at about 605 says "(moneyHome and moneyAbroad)" but holds only their sum. To do:
+  for each feed, the sum of `f.moneyOf(p)` over HOME parts is `in.moneyHome()` and over WORLD parts `in.moneyAbroad()`,
+  within `SectorView.CENT`; the same for each product's takers against `o.moneyHome()` and `o.moneyAbroad()`; two new
+  `report` lines, the old label reworded to "their sum". Mutation: in `SectorView.partMoney` (about line 755) move a
+  dollar between the parts, e.g. the WORLD part returns `abroad + 1` and the HOME parts share `home - 1`: every sum holds,
+  the new lines go red.
+- **P2 (the shortfall view): not done.** No fixture causes a money view with a shortfall (an ADDED band out,
+  `SectorView` about line 565, drawn to SHORT at `SectorPicture` 379-383) or a negative part (`feedDrawn`/`takerDrawn` < 0,
+  `SectorPicture` 344), and no line counts one. The plan: a `readMonth(city, g)` called after each of the young town's
+  AFTER months in `young()` (and once on the big city's last month in `big()`), which for each drawn money view of
+  `SectorView.all(g)` counts the shortfall views and the negative-part views, and holds s2's money arm (each works'
+  `worksIn` and ADDED in = `worksOut` and ADDED out), s6's sums (parts against `SectorFlow.of(g, s).inputsMoney()` and
+  `revenueMoney()`, the added rows against revenue less inputs) and `foot()` empty; section 6 reports them per city. If the
+  young town's months draw no shortfall (new shops stocking up in the first AFTER month likely do), cause one. Mutation:
+  `SectorView` about line 565, `a >= 0` to `true` (a shortfall drawn on the in side): red only once a shortfall view is read.
+- **P3 (`SectorView` :473, a draw weighs kinds it never draws): code mended in a8f2486b8, compiled, not yet run.** The
+  goods form no longer lists a recipe kind with nothing standing or on site; the `@param works` javadoc says so. Its line
+  is owed: in s3, for each view, `BuildCard.weighings` before and after a fresh `SectorView.of(g, s)` differ by the number
+  of its works with a template, and every such works is `built()`. Mutation: put back `&& !(goods && recipe)` (the
+  `recipe` boolean on the template's goods used or made): a goods maker with an unbuilt kind weighs more than it lists.
+- **P3 (`SectorView` :640, the store gap): code mended in a8f2486b8, compiled, not yet run.** `goodFeed` counts the city's
+  units as `city = max(fromCity, the named sellers' units)` for `bought` and the fleet, as its HOME parts follow the record.
+  Its line is owed, with a fixture: in s3, on a drawn goods view, pick a feed whose named HOME sellers hold more than 2 x
+  `SectorView.UNIT`, set its `Sector.Input.boughtLocal` to half the named by fiat, read `SectorView.of(g, s)`, put
+  `boughtLocal` back in a finally; the line holds that view's `foot()` empty and its home parts the record's. Mutation:
+  `bought = captive + home + landed` again: the good's units in exceed its units out by the gap, `foot()` red.
+- **KeptCheck 48 and 83, 60's two:** the laptop's (the D3D shape cache, proved; see The checks). The box's verdict comes
+  with the dry run.
+
+**The next step:** write P1's two lines, P2's reader, and P3's and P4's lines and fixture in `SectorPictureCheck`; run
+it (`./batch-check.sh SectorPictureCheck`, then each mutation in turn, reverted after), KeptCheck 47 still green (P3
+narrows what a goods maker's The month weighs; 47 counts only the landlords), then `--fast`; push; mail the orchestrator
+"UX25 mends at <commit>" with each finding's line and mutation. After REV-UX25's delta look: "UX25 dry run?".
