@@ -32,9 +32,13 @@ rule), including warm loads. PriceIndex retains 13 index points for one annual r
 series cannot prove twelve consecutive annual misses. The existing native learning assertion remains; a separately labelled
 controlled nonzero counter solely proves serialization. RateRuleCheck snapshots/replays this extra evidence state.
 New section 7 causes both directions, the 11/12 boundary, purity, the reviewer after two years, exact large-band edge, broken
-spells/reversals/modes/target and the existing freeze. No original assertion is restated. Named validation is starting; this
-variant is not yet green. The delegate's comparison/isolation reports are `20261205-182200-464-CBAC1-fixture-14cd` and
-`20261205-183058-773-CBAC1-fixture-0e9d`; their evidence will be kept with the existing trace artifacts.
+spells/reversals/modes/target and the existing freeze. No original assertion is restated. The first variant is now tested: **NeutralRateCheck 85 assertions, exactly 2 failures**,
+again the two original floor lines (last stop m1199, core tail **-193,387,441.9784%**, neutral **4.2649%**, floor **546 versus 546**).
+All new persistence/duration/edge/reset/reviewer and native save/old-save assertions pass. The named runner **21016** exits **4**
+and stops before RateRuleCheck, full SaveFileCheck, mutations or probe. Compile **72 seconds**, maps regenerated, **0 firm stale**
+(240 soft); admission placed the 12.8-second check locally at **61%** committed after the launch's OS/counter **59.54/59.33%**.
+The 2-point exception has not restored recovery; the delegate is tracing its decisions before any further gate change. The delegate's comparison/isolation reports are `20261205-182200-464-CBAC1-fixture-14cd` and
+`20261205-183058-773-CBAC1-fixture-0e9d`; their full evidence is kept in [the comparative trace](CBAC1-floor-trace/comparison/README.md).
 
 ## The floor trace: the boundary is outside the evidence gate (12-05, 18:04)
 

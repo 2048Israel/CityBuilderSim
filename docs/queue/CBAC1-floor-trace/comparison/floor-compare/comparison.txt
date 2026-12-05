@@ -1,0 +1,20 @@
+COMMON_OLD_vs_CURRENT first estimate_after month=72 first_run=0.04154815616514642 second_run=0.041339412979307454
+COMMON_OLD_vs_CURRENT first dial month=83 first_run=0.0775 second_run=0.075
+COMMON_OLD_vs_CURRENT first core month=84 first_run=0.03996996859013995 second_run=0.040069968590139955
+COMMON_OLD_vs_CURRENT raw_rule_stop identical all 1200 months
+ORIGINAL_OLD_vs_CURRENT first estimate_after month=72 first_run=0.04154815616514642 second_run=0.041339412979307454
+ORIGINAL_OLD_vs_CURRENT first dial month=83 first_run=0.0775 second_run=0.075
+ORIGINAL_OLD_vs_CURRENT first core month=84 first_run=0.03996996859013995 second_run=0.040069968590139955
+ORIGINAL_OLD_vs_CURRENT first raw_rule_stop month=614 first_run=false second_run=true
+ORIGINAL_OLD_vs_COMMON_OLD first estimate_after month=78 first_run=0.042737354256027205 second_run=0.042442734961008845
+ORIGINAL_OLD_vs_COMMON_OLD first dial month=84 first_run=0.0775 second_run=0.075
+ORIGINAL_OLD_vs_COMMON_OLD first core month=85 first_run=0.03942876733374555 second_run=0.03952876733374555
+ORIGINAL_OLD_vs_COMMON_OLD first raw_rule_stop month=614 first_run=false second_run=true
+HOLD-only-current-forbidden vs current estimate_after: mismatches=0
+HOLD-only-current-forbidden vs current dial: mismatches=0
+HOLD-only-current-forbidden vs current core: mismatches=0
+HOLD-only-current-forbidden vs current raw_rule_stop: mismatches=0
+Important: logs/java-out.txt final_core is the post-loop core at m1200, not the final CSV reading m1199; tail figures use the correct m1080..1199 readings.
+Original old traces compare every row to compiled verbatim old NeutralRateCheck.economy, 0 bit mismatches. COMMON old has no compatible compiled fixture because current economy calls neutralEvidence absent from old manager; no shim was added.
+The sole added diagnostic counterfactual holds any old estimate move when actual current neutralEvidence returns false on that same trajectory (current gate loaded separately, stock evolution unchanged). It holds 377 events, reproducing current OWN bit for bit. It does not isolate separate veto/band/prior-relax subsets.
+Original no-labour fixture never has a labour disagreement. It has 202 nonzero estimate moves that current gate would hold due to in-band annual/core and absent labour corroboration. Their necessity for original recovery was not independently tested. Common old has 163 forbidden moves (69 up,34 down,60 prior relaxation), all before m600, yet fails recovery.
