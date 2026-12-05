@@ -138,3 +138,15 @@ Not this batch's to edit (the manual changes at a milestone or at Jerus's word);
   said, InfrastructureManager's two getters, SectorsView, ChainView, SectorStatements.sankey, SectorBooks.ShareFigures,
   Equity.boughtBackShare): no 80 is owed.
 - 8958b6b1f merged main 0.9.277 (UXE1, clean); DrawnEdgeCheck OK on the branch (the laptop).
+- S5b 2b55852e9 (cut at its turn limit; its checks had run green: BooksPanelCheck, SankeyCheck, UiSteadyCheck and
+  NewGameCheck on the box): The books - the Picture (SectorStatements.sankey on SankeyPane, each band's door to the
+  Statement view at its row; the sheet card and the cash card, their ratios now SectorStatements.debtToEquity,
+  paidToOwners, ownersShareOfFree) and the Statement view (four statements, a chip each, cash flows and changes in equity
+  folded to their bottom lines). The old Income, Balance sheet and Cash & debt pages are deleted. ★ Investors keeps its
+  Summary | Statement switch for the investor report. The switch reads Summary | Statement until UX22 merges
+  (StatementView.viewSwitch(PICTURE, ...)): one comment marks the spot. BooksPanelCheck 6 and 7 new; the old fit
+  sections renumbered 9 and 10. Section 7 compares the revenue node with the row only where the flow foots (6 of 12 on
+  its unplayed stocked town); SankeyCheck section 6 holds the footing on every played sector-month (47 of 47).
+- S8b cab9ca844: KeptCheck section 113 (The books kept across months, an unfolded statement, the doors and the scroll);
+  48, 49, 51 and kp2bSets repointed to The books. Section 51 was red (the income waterfall that grew went with S5b): ★
+  the Picture's cash bridge grows on a fresh month at counting speeds as the income waterfall did. KeptCheck ALL OK (box).
