@@ -220,3 +220,14 @@ Not this batch's to edit (the manual changes at a milestone or at Jerus's word);
   kept, its account and what it owes; its sector's page, Its statement, Light all. **Lit**, the rest of the map dims and
   the lit card lists each kind with its share; a kind's box lights it alone.
 - **The opening** is one page under what the city starts paying, one preview of everything staged.
+
+## The trace
+
+The playtest's trace, unchanged: LongPlaytest (2,400 months, -Dplaytest.trace, on the laptop) on main 58fc408b7
+(0.9.280 with GCL1, from a spare worktree, cl-UX23-main) and on this branch at 43a88cebb (that main merged, slice 18
+the last of the model-touching code; run from a copy of its classes): all eight files byte-identical by md5 - bank,
+bonds, build, house, labour, month, pop (2,405 lines each) and borrow (32); both runs exit 0, all checks passed. The
+model code this batch touches only reads (PromisesFlow, PolicyPreview's two sums, Rankings.gap and neighbours,
+BuildingsStacks.payers, Alerts.Reading's headline, BuildingManager.monthsQueued, SalesTaxLedger's two totals,
+DecisionLog.latest, MapBuildings.served and Lit's share and only, Game.standingToDemolish and demolishHeldBack) and
+Forestry's one sentence: no 80 is owed. NRD1 (0.9.281, merged after) kept its own trace byte-identical.
