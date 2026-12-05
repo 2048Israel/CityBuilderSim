@@ -1823,7 +1823,7 @@ public class AlertsCheck {
                 report("the marks fit the room at " + where + ": " + reds.size() + " marks and the chip end at " + (int) right + ", the needs bar starts at " + (needs == null ? -1 : (int) needs[0]),
                         fits && inside && !cuts && (needs == null || right <= needs[0] + .5), "");
                 report("...the marks are " + (compact ? "the figure alone, as narrow as it, the gaps down to the marks' own" : "whole") + (grownCity(label) ? "" : ", and the young town's four stay whole"), alone && (grownCity(label) || !compact), "");
-                report("...no mark cut, no words over words, the chip's names given way first (" + (bench.chipDrawn() == null ? "no chip" : bench.chipDrawn().ellipsis() ? "cut" : "whole") + ")", words && !cuts, "");
+                report("...no mark cut, no words over words, the chip's names given way first, whole names only (" + (bench.chipDrawn() == null ? "no chip" : !bench.chipDrawn().whole() ? "cut: " + bench.chipDrawn().shown() : bench.chipDrawn().ellipsis() ? "given way: " + bench.chipDrawn().shown() : "whole") + ")", words && !cuts && (bench.chipDrawn() == null || bench.chipDrawn().whole()), "");
             }
         }
         bench.size(1920, 1080);

@@ -113,16 +113,20 @@ final class PolicyScreen {
     }
 
     /* =====================================================================
-       POLICY (0.7.36): THE FRAME
+       POLICY (0.7.36; redrawn by UX23): THE FRAME
 
-       The head ("Policy", or the breadcrumb "Policy › Taxes", "Policy" a
-       way back to the hub) with the areas as chips at its right (six since R5, Research's; five since
-       0.7.109, Zoning's); the area's pages as tabs under it; the four
-       figures across every page - TAX A MONTH, THE FLOOR, THE POLICY RATE,
-       PROMISES, and on Zoning's pages zoning's own four (ZoningScreen) and on Research's Overview and Funding its own (ResearchScreen.vitals()) -
-       each a door; the page, which alone scrolls (BankScreen's frame,
+       The head ("Policy" on the hub, or the breadcrumb "Policy › Taxes",
+       "Policy" a way back to the hub) with the five areas as chips at its
+       right (AREAS); the page, which alone scrolls (BankScreen's frame,
        0.7.33); and on the pages whose dials batch, the staged tray at the
-       foot of the stage.
+       foot of the stage. Since UX23 the hub and the five areas open in the
+       panel (Frame.policyPanel), each area one page whose rows open its
+       sub-pages (Policy › Taxes › Who pays), with no tabs and no strip. The
+       old doors' pages keep the old frame, wide (oldDoorPage): their tabs,
+       the four figures across them (vitalCells: TAX A MONTH, THE FLOOR, THE
+       POLICY RATE, PROMISES, or Zoning's own four, ZoningScreen), each a
+       door - Money until UX22's dials, Zoning until UX21's Land office, and
+       Wages' ladder until UX20's Education.
        ===================================================================== */
 
     /**

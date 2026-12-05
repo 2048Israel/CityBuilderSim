@@ -1727,13 +1727,13 @@ public class NewGameCheck {
     static {
         windows("the page a tab was left on, as the rail returns to it", "UserInterface.currentScreen", "BankScreen.bankArea", "BankScreen.bankPage", "BankScreen.side",
                 "CentralBankScreen.page", "BuildScreen.pageTitle", "ConstructionScreen.tab", "FinancesScreen.financeArea", "FinancesScreen.financePage",
-                "GovernmentScreen.govPage", "InfrastructureScreen.infraPage", "PolicyScreen.policyArea", "PolicyScreen.policyPage", "SectorScreen.sectorPage",
+                "GovernmentScreen.govPage", "InfrastructureScreen.infraPage", "PolicyScreen.policyArea", "PolicyScreen.policyPage", "PolicyScreen.whoTax", "SectorScreen.sectorPage",
                 "ServicesScreen.serviceArea", "ServicesScreen.servicePage", "TradeScreen.tradeArea", "TradeScreen.tradePage", "SummaryScreen.needsView");
         windows("what a view shows, folds or sorts by, as the player set it", "BankScreen.profitYear", "FinancesScreen.borrowMore", "FundScreen.activityMonths", "FundScreen.filter", "FundScreen.group",
                 "FundScreen.query", "FundScreen.resultsFilter", "FundScreen.resultsQuery", "FundScreen.searchRows", "HistoryScreen.gdpLayers", "HistoryScreen.historyFilter",
                 "HistoryScreen.historyLog", "HistoryScreen.historySeeded", "InfrastructureScreen.freightDivision", "LandScreen.detailsOpen", "HouseholdDebtPanel.adult",
                 "HouseholdDebtPanel.annual", "HouseholdDebtPanel.stage", "HouseholdDebtPanel.tier", "PeopleScreen.householdPerFamily", "PeopleScreen.yearView",
-                "PolicyScreen.schoolingStage", "RankingsScreen.aroundYou", "RankingsScreen.atAge", "RankingsScreen.browseAll", "RankingsScreen.drawer",
+                "PolicyScreen.schoolingStage", "PolicyScreen.promisesView", "AlertsScreen.order", "RankingsScreen.aroundYou", "RankingsScreen.atAge", "RankingsScreen.browseAll", "RankingsScreen.drawer",
                 "RankingsScreen.filter", "RankingsScreen.measure", "SectorScreen.freightDivision", "SectorScreen.sectorsExpanded", "SectorScreen.showChange",
                 "SectorScreen.showShare", "SectorScreen.statementView", "TradeScreen.byBusiness", "PartnersPage.good", "PartnersPage.span", "TradeScreen.showRiver");
         windows("the window itself: its speed, its boxes, its frame and the pointer", "UserInterface.speedIndex", "UserInterface.inboxOpen", "UserInterface.chartFullOwner",

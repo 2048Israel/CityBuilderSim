@@ -254,16 +254,22 @@ public final class AlertsBench {
         });
     }
 
-    /** The chip's names label as drawn: its text, its box, and whether the room cut it short (an ellipsis); null with no chip. */
-    public record Chip(String names, double[] box, boolean ellipsis) { }
+    /** The ambers' chip as drawn: every name it was given, its box, whether its names gave way, the words it shows, and whether those are whole names (a first few of them, then "and N more", or none). */
+    public record Chip(String names, double[] box, boolean ellipsis, String shown, boolean whole) { }
 
+    /** The ambers' chip as drawn, read off its names label (AlertRow.Names); null with no chip. */
     public Chip chipDrawn() throws Exception {
         return frame.read(() -> {
             if (frame.ui.frame.alerts.ambers().isEmpty() || frame.ui.frame.alerts.row.getChildren().isEmpty()) return null;
             Node chip = frame.ui.frame.alerts.row.getChildren().get(frame.ui.frame.alerts.row.getChildren().size() - 1);
-            Labeled[] last = {null};
-            FrameBench.walk(chip, k -> { if (k instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) last[0] = l; });
-            return new Chip(last[0].getText(), FrameBench.box(chip), last[0].getWidth() < last[0].prefWidth(-1) - .5);
+            AlertRow.Names[] list = {null};
+            FrameBench.walk(chip, k -> { if (k instanceof AlertRow.Names n) list[0] = n; });
+            if (list[0] == null) return new Chip("", FrameBench.box(chip), false, "", true);
+            List<String> all = list[0].all();
+            String full = String.join(", ", all), shown = list[0].getText() == null ? "" : list[0].getText();
+            boolean whole = shown.equals(full) || shown.isEmpty();
+            for (int k = 1; k < all.size() && !whole; k++) whole = shown.equals(String.join(", ", all.subList(0, k)) + " and " + (all.size() - k) + " more");
+            return new Chip(full, FrameBench.box(chip), !shown.equals(full), shown, whole);
         });
     }
 

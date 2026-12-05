@@ -8,13 +8,13 @@ import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
-import javafx.scene.control.OverrunStyle;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,8 +35,8 @@ import java.util.Objects;
  * <p>HOW. {@link Frame} lays it with the rest of the frame at every draw: on the map and beside the panel it stands under
  * the strip, {@link #MARK} px tall; over the wide sheet, which has no room beside it, it stands at the right of the path
  * line with {@link #WIDE_MARK} px ones (the figure beside the icon, the chip without its names), so it is on every page of the city and
- * covers none. Where the row is wider than the room between its left and the needs bar, the chip's names give way (an ellipsis) and no
- * mark does. The marks are drawn kept, a scope a kind: a month that changes no alert changes no node of it.
+ * covers none. Where the row is wider than the room between its left and the needs bar, the chip's names give way, a whole name at a
+ * time with "and N more" for the rest (no word is cut: DrawnEdgeCheck), and no mark does. The marks are drawn kept, a scope a kind: a month that changes no alert changes no node of it.
  *
  * <p>The card is the click's: a press on a mark opens it under the mark, a second press, Esc or a press anywhere else puts it away. A
  * plain tooltip with the alert's title stands where the hover card did.
@@ -216,7 +216,7 @@ final class AlertRow {
         return need > room;
     }
 
-    /** The room between the row's left and the needs bar: past it the chip's names are cut, and no mark is. Nothing beside the wide sheet, where the chip has no names. */
+    /** The room between the row's left and the needs bar: past it the chip's names give way, whole names at a time, and no mark does. Nothing beside the wide sheet, where the chip has no names. */
     private void fit() {
         double room = small || margin == null || !(tip.getParent() instanceof Region stage) || stage.getWidth() <= 0 ? Region.USE_PREF_SIZE
                 : Math.max(0, stage.getWidth() - margin.getLeft() - NeedsBar.OFF - NeedsBar.WIDTH - GAP);
@@ -327,9 +327,10 @@ final class AlertRow {
         head.setAlignment(Pos.BASELINE_LEFT);
         Node text = head;
         if (!small) {
-            Label list = Kept.label(String.join(", ", names()));
+            // whole names only, as many as the chip's width takes, the rest "and N more" (UXE1's DrawnEdgeCheck: no word cut at an edge).
+            Names list = Kept.of(Names.class, Names::new);
             list.setStyle(Palette.words(10, Palette.TEXT_MUTED));
-            list.setTextOverrun(OverrunStyle.ELLIPSIS);
+            list.set(names());
             Kept.give(list.minWidthProperty(), 0.0);
             VBox stacked = Kept.column(1, head, list);
             stacked.setAlignment(Pos.CENTER_LEFT);
@@ -378,6 +379,55 @@ final class AlertRow {
         StackPane.setAlignment(l, Pos.TOP_RIGHT);
         StackPane.setMargin(l, new Insets(-6, -6, 0, 0));
         return l;
+    }
+
+    /**
+     * The ambers' names under the chip's count: as many whole names as its width takes, and "and N more" for the rest, or none where not even
+     * one fits (the count above says how many). Its preferred width is every name's, so the row gives it the room it has; the text it
+     * shows is set at layout, from the width it was given.
+     */
+    static final class Names extends Label {
+        private List<String> all = List.of();
+
+        /** The names to show, in the row's order. */
+        void set(List<String> names) {
+            if (names.equals(all)) return;
+            all = List.copyOf(names);
+            setText(String.join(", ", all));
+            requestLayout();
+        }
+
+        /** The names it was given, every one, in the row's order (what it says when the width takes them all). */
+        List<String> all() { return all; }
+
+        /** The words for a width: the first names that fit whole, then "and N more" for the rest ("+N" is the fold UX23 took away). */
+        String fitting(double width) {
+            String whole = String.join(", ", all);
+            if (wide(whole) <= width) return whole;
+            for (int k = all.size() - 1; k >= 1; k--) {
+                String s = String.join(", ", all.subList(0, k)) + " and " + (all.size() - k) + " more";
+                if (wide(s) <= width) return s;
+            }
+            return "";
+        }
+
+        private double wide(String s) {
+            Text t = new Text(s);
+            t.setFont(getFont());
+            return Math.ceil(t.getLayoutBounds().getWidth()) + 1 + snappedLeftInset() + snappedRightInset();
+        }
+
+        @Override
+        protected double computePrefWidth(double height) {
+            return wide(String.join(", ", all));
+        }
+
+        @Override
+        protected void layoutChildren() {
+            String s = fitting(getWidth());
+            if (!s.equals(getText())) setText(s);
+            super.layoutChildren();
+        }
     }
 
     /* ----- the ambers' short names ----- */

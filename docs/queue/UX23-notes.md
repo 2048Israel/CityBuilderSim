@@ -31,12 +31,16 @@ of what a screen draws) and read-only getters; no save change.
   list stays in the code (KeptBench's third panel and FollowBench use it; no click opens it) until the KeptCheck slice.
 - Slice 13 (1556cff8f): the city: the marks, the ambers' chip, a mark's card in place, the strip's words and feet, the
   Building chip's queue; CHECK 5. AlertsCheck 511 OK, FrameCheck 174, NeedsBarCheck 189, ConstructionPageCheck 153.
+  The merge's run (the laptop; UX22's dry run had the box) found two NEW reds: NewGameCheck 19 (three new view
+  fields neither reset nor named) and DrawnEdgeCheck (the ambers' chip cut "childcare, people, ..."). Both mended: the
+  fields named in NewGameCheck.WINDOWS, the chip's names whole (AlertRow.Names). With them went PolicyScreen's frame
+  banner (now the hub, the areas and the old doors) and the orphaned page builders (BankRulesPane.build,
+  HoldingsRulesPane.build: Credit's tracks and CentralDials draw those rules).
   The session restarted at about 18:30 with the slice's two hung AlertsCheck JVMs from 17:05 and 17:27 still up:
   ended by their own pids. Merged main at 0.9.277 (UXE1; 92a6d5e39: AllChecks' lists and CLAUDE.md's ui count, 108).
 - Left for the end: KeptBench/KeptCheck still open the old tax, research and promise page names, and KeptCheck stops
   at History's gone filter box (11 NEW reds and an NPE, so its construction part is unverified); PagePictures still
-  loops OpeningPolicies.PAGES (kept as {"The page"} with a no-op open); PolicyScreen's frame banner (~line 120)
-  still describes the old tabs and strip.
+  loops OpeningPolicies.PAGES (kept as {"The page"} with a no-op open);
 - Next: the KeptCheck slice (KeptBench and KeptCheck to every redrawn page: History's picker and pins now the
   chart's, Policy's old page names, Construction, Alerts' inbox list to Letters; then the dead members go), UiSteadyCheck;
   the map card (after UX22 lands: it changes MapCards, MapLit, UserInterface, Pieces,
@@ -110,3 +114,12 @@ of what a screen draws) and read-only getters; no save change.
   ("· 99 mo") so the strip's right end does not move with a digit.
 - ★ The strip's foot under a figure an open alert is about is 2 px always taken (clear where none is), so the strip's
   height never moves; the treasury's state word is the first alert about it, red before amber.
+- NewGameCheck 19: `PolicyScreen.whoTax` (the tax Who pays shows) is named with the pages a tab was left on;
+  `PolicyScreen.promisesView` (by whom or the money) and `AlertsScreen.order` (by page, by age, worst first) with what
+  a view shows: each is the player's choice of view, kept for the session as its neighbours are, none a city's.
+- ★ The ambers' chip gives way a whole name at a time, the rest "and N more" ("childcare, people and 2 more"), never
+  a cut word (UXE1's DrawnEdgeCheck) and never "+N" (AlertsCheck: nothing on the row says one); short of room for
+  even one name, the names go and the count stays. `AlertRow.Names` measures each try with the label's own font.
+- `BankRulesPane.build` and `HoldingsRulesPane.build` (Policy › Credit's and Money's old pages of rules as cards)
+  were left with no caller by slices 5 and 12: removed; each class keeps the one member still read (the Ladder knob,
+  the financing line).
