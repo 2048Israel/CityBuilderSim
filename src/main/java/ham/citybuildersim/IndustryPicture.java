@@ -1311,8 +1311,9 @@ public final class IndustryPicture {
         return "";
     }
 
-    /** A quantity in a picture's unit, short: "1,234 t", "830k m³". */
+    /** A quantity in a picture's unit, short: "1,234 t", "830k m³"; in the money pictures' "$" (SectorPicture) the money, "$303", "$1.24M". */
     public static String figureOf(String unit, double q) {
+        if ("$".equals(unit)) return IndustryView.money(q);
         return Double.isFinite(q) ? RefineryView.compact(q) + " " + unit : "—";
     }
 
