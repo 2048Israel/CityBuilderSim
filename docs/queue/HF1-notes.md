@@ -198,6 +198,22 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
 - EducationCheck's `seeded()` re-told the families the out of work from `getSeekers(UNEMPLOYED)`, which since HF1 is
   already the alone of them: it now tells them `Unemployment.getHoused()`, as the month does (`Game.java:16969`).
 
+## The 1900 city at 2.7 times main's by 1951 (REV-HF1, 12-05)
+CausesOfDeathCheck's default city stands at 6,456 people at month 624 against main's 2,357 (the laptop, main at
+e6b876934, `LongPlaytest.probeCity` with the month's flows summed by year). It is not that fewer leave broke: HF1's
+city loses more of them, 130 a year by 1950 against 40 (2.1% of its people against 1.7%). It is the draw, the posts
+and the homes, from the city's third year:
+- HF1's first bakery is an Industrial Bakery at month 28 (65 posts), main's a Bakery at month 31 (54), on forecasts
+  of 545 and 534 kg a month. The builders' 270 posts come at month 30 rather than 36.
+- The landlords plan homes for 2.25 people a post, on site and coming (`RealEstate`, `latentDemand`), so HF1's need
+  reads 668 to 1,219 places at months 33 to 35 against main's -80 to 471. Main's landlords hold at month 32 ("housing
+  ahead of jobs"), and from month 42 to 60 on "no land - needs 743 m², 239 m² free" for a Compact house, with its
+  people flat at 934. HF1's build Terraces and a Mixed walk-up: 1,916 places at month 48 against 1,280.
+- Arrivals follow the draw: 4,443 posts and 9,010 places in 1950 against 1,742 and 3,316.
+
+So it is one town's path, a three-month lead compounded through the land. It is not a law of HF1's: the 80's medians
+for the people run the other way, 0.68 to 0.93 of the base's ("What it read", above).
+
 ## The checks restated, each to what the model now does
 - **DeathRecordCheck.** The record's orphans are caused: nine in ten of the played town's adults leave at once
   (`ADULTS_GONE`), and the families cannot hold the children. Until HF1 the town kept orphans of its own; now it keeps
@@ -279,7 +295,11 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
     tier fit unable to meet both margins, and its 500 passes drove fifteen cells to 5.9e-315 households; their savings
     divided by that went NaN, and so did the city's people a month on. A cell under `FamilyModel.FIT_ZERO` (1e-200) of
     its stage holds none (914870601). It moves a run only where a cell falls under 1e-200 of its stage, which is a
-    run on its way to NaN; the 80's runs read no NaN (M1 and F1 0 in every policy).
+    run on its way to NaN. The trace's proof (the orchestrator's and REV-HF1's P1, 12-05): FIT_ZERO is the only
+    change to the month since 1dc6147bd, where the 80 was read (d199a558a's `incomeParts` adds wage, pension and
+    benefit in the order main did), so a counter of its zeroings settles it. A side `FamilyModel` printing each one
+    read 0 over LongPlaytest's 2,405 months (all its checks passed) and 15 over SectorsViewCheck's city of millions,
+    the control. It never fires on the trace's path, so the trace is byte-identical by construction and the 80 stands.
   - **PanelPagesCheck, the people page** (HF1's path, restated): it draws the "going short of food" alarm (4.7% of
     households), and that alarm's door is the Household money pill, drawn on the alarm's row; the check held every
     such door at the section's head. Restated: a door to Household money stands on its row or on a drawn alarm's
@@ -307,12 +327,16 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
     against main's 2,400, its senior care covering 8% of its 475 seniors (6% to 9% by month) against main's 24% to 41%
     of 174. By Jerus's ELDER_SWING (1.8 unserved, 1 at half) an elder's own rate is 1.62 to 1.68 times the half-served
     base against main's 1.11 to 1.36, so the elders stand at +28.3% over the table where main's stood at -9%. The band
-    MED2 set by the default city's care is 40% for 1951 (1921's is 60%, 1981's 100%), and each table year's row prints
-    the year's mean senior care (5702e5bd0).
-  - **MonetaryCheck, the original town's supply channel** (not mended; asked of the orchestrator, 12-05): "a higher
+    MED2 set by the default city's care opens over the table alone: 40% over (`ELDERS_1951_ABOVE`) and 25% under as
+    before, so a fault that lowers their deaths still reads red (REV-HF1 P2; 5702e5bd0 opened both sides). Each table
+    year's row prints the year's mean senior care.
+  - **MonetaryCheck, the original town's supply channel** (known reds under RTS1, the ship file's two rows, agreed by
+    the orchestrator and REV-HF1, 12-05): "a higher
     rate causes fewer funded homes to start before the window" and "...raises the same class's rents later" read 15/57
-    homes and 0.051/0.037 at 3%/10% on the box (main's 81/45). On the laptop the check's own comparison
-    (`policyComparison`, probed) reads 36/36 on HF1 and 59/59 on main: main's own town is red on the first line here.
+    homes and 0.051/0.037 at 3%/10% on the box (main's 81/45), and the laptop's whole check in order reads the same.
+    The probe of the check's own comparison alone (`policyComparison`, without the sections before it) reads 36/36 on
+    HF1 and 59/59 on main, on the box and the laptop alike: the probe's towns are not the check's, whose earlier
+    sections leave static state; the platforms agree.
     HF1's town builds Houses (H120) where main's builds Duplexes (D90), its down payment the limit to month 31
     ("its own funds put the 15% down on 5") and its land from month 32 at every rate ("Real Estate=Holding: no land -
     needs 743 m², 52.9 m² free"), so the rate never reaches its starts. Over the original and the sixteen declared
@@ -322,10 +346,16 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
     which holds back the shops' building (a Convenience Store "would not cover its interest"), leaves the houses more
     land. This is RTS1's question (its row: one town's reading held on main, the towns contradict it). Reality: where
     land binds, supply answers prices little (Saiz 2010, "The Geographic Determinants of Housing Supply", QJE 125(3)).
-  - **MonetaryCheck (c) and (d), town 21 at 40%** (not mended; asked): on the box the town's shelf closes 10.9% over its
-    floor with no shortage at the cap in its window, and its non-shelter effect is -3.09 points with no shortage to name.
-    The laptop runs the declared towns on other paths and does not show it (its town 21 is short at 10% to 40% and
-    0.8% over at 3%), so the cause needs the box.
+  - **MonetaryCheck (c) and (d), town 21 at 40%** (HF1's path, restated): the town's shelf closes 10.9% over its floor
+    and its non-shelter effect is -3.09 points, and neither line found a shortage: the check counted a month short only
+    with the shelf's target at CLEARING_CAP (1.5 times the floor) or the sale past it. The box probe (12-05, the whole
+    check in order with the shelf traced; the laptop's whole run reads the same) found one under the cap: the shelf
+    stands at its floor to month 81 (the clearing price 0.000186 against a floor of 0.00931), then the sale clears at
+    0.0127 to 0.0132 in months 82 to 84, 1.37 to 1.42 times the floor against a cap of 0.01394, and the shelf moves to
+    0.01033 by the close. A clearing price over the floor is demand past what the shops hold at it, a shortage at any
+    mark-up. `shortOfGroceries` now counts a month whose target stands more than SHELF_SETTLING over the floor ((d)'s
+    own margin), the line it replaces beside it. Town 21 names months 82 to 84 and is positive at the floor (+0.1165
+    points); (d) reads none unshort. Only (c) and (d) read the measure, and it only adds months, so no other line moves.
 
 ## Reality
 - Statistics Canada, 2021 Census, The Daily 2022-07-13: 26,675 foster children aged 0 to 14 (of nearly 6 million,
@@ -411,8 +441,14 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
   green on the laptop but KeptCheck, whose city is box-tuned. MonetaryCheck is not mended: its original
   town's supply lines are RTS1's question on HF1's land-bound towns (asked: known reds under RTS1), and (c) and (d)'s
   town 21 needs the box (asked). Main has not moved (58fc408b7).
-- NEXT: the orchestrator's answer on MonetaryCheck and REV-HF1's delta look, then dry run 3 on the main it ships onto
-  (merge first if main moved), unnamed.txt read in full. Then the gate-run line, the marker dropped last, and "HF1
+- 12-05 11:50: the orchestrator's answers and REV-HF1's (HOLD only on FIT_ZERO's proof) met. FIT_ZERO's counter read
+  0 over LongPlaytest's 2,405 months and 15 on the control, so the trace and the 80 stand. CausesOfDeathCheck's 1951
+  elders band is 25% under and 40% over (P2, a7d0a2dda). MonetaryCheck's original-town lines are two known-red rows
+  under RTS1 in the ship file, carrying HF1's land-bound path for RTS1. Town 21's cause was found on the box (a shortage
+  under the cap from month 82), and (c) and (d) count it (38a674c49). The 2.7x city is named above. Main 0.9.281 (NRD1)
+  is not yet merged.
+- NEXT: REV-HF1's last look, then merge main and run --fast, then dry run 3 on the main it ships onto, unnamed.txt
+  read in full. Then the gate-run line, the marker dropped last, and "HF1
   ready at". The ready mail says that main's DeathRecordCheck known-red rows (gate.txt's wave line, known-reds' FS11)
   go stale when HF1 ships, since HF1 restates that fixture, and gives the NRD1 PrizeCheck note.
 
@@ -447,7 +483,14 @@ work, 892 children, 0 orphans. The doors the at-table out of work no longer seek
     probe at month 61: equity 170.2 on a weighted book of 12,134.9); handed, it reads 5,828 against 5,828. Dry run 2's two reds are
     the same city without it.
   - m15, the elders' base 15% higher (`AgeBand.ELDER` .1277 × 1.15): CausesOfDeathCheck five reds, 1951's elders at
-    +55.6% of the restated 40% and 1921's at +65.8% of 60%.
+    +55.6% against the restated 40% over and 1921's at +65.8% of 60%. Lower (REV-HF1 P2): at 0.48 of the base 1951's
+    elders read -28.8%, red against 25% under where 5702e5bd0's symmetric 40% read it green; at 0.47, -42.6%; at
+    0.45, -42.3%; at 0.35, -54.2%; at 0.5, -21.7% and green. The city moves with the base, so its 1951 reading is not
+    monotone in it.
+  - m16, `shortOfGroceries` at the cap alone, as before: MonetaryCheck (c) and (d) red on town 21 at 40% (dry run 2;
+    the laptop's whole run reads the same town, -3.0935 points).
+  - m17, the shelf drifting 1% a month over its target when nothing is short (`Retail.repriceShelf`): MonetaryCheck
+    (d) red, 63 of 64 town-rates closing over their floor and 45 of them with nothing short.
   - Not shown by mutation: KeptCheck's two premises and FrameCheck's FOOT_GROW_PX. Their cities run on the box to
     months the laptop's do not reach (KeptCheck 1740 against 1729), so dry run 3 reads them first.
 
