@@ -162,8 +162,11 @@ and UX22's pages, still unmeasured on the box).
   `!`, retired at NRD1's gate.
 
 **No 80.** The mend acts only in a month whose offered spread or GDP is not finite; in a finite month `priced` is true
-and the stock moves by the same expression as before. The default trace cannot move, and the 2,400-month playtest
-in the pick is green. KeptTimingCheck's changes are a harness's.
+and the stock moves by the same expression as before. KeptTimingCheck's changes are a harness's. **The trace,
+unchanged:** LongPlaytest (2,400 months, `-Dplaytest.trace`, the laptop, the two at once) on main `58fc408b7` (0.9.280
+with GCL1, a scratch worktree) and on this branch at `1af327f0d` (that main merged): all eight files byte-identical,
+bank, bonds, build, house, labour, month and pop at 2,405 lines each and borrow at 32. Both exit 0, "All checks
+passed"; the two reports differ only in wall-clock seconds and the journal's clock. Files in `target/trace/`.
 
 **Review.** The pick's line says "not needed" (CapitalFlows is not on its money list), but the brief owes a stranger's
 review: CapitalFlows is the city's hot money, which reaches the bank's sheet, and a check is restated (KeptTimingCheck
