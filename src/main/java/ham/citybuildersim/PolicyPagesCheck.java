@@ -31,7 +31,7 @@ import java.util.Set;
  *
  * WHY (UX23, 2026-12-04). Policy's hub was four area cards and a list of flags, and Money and Zoning were two of six areas. UX23 draws it
  * again - what needs a decision, five areas as tiles, the latest three decisions - and moves what has moved (Money's Bank rules are
- * Credit's; the rest of Money and Zoning stay by their old doors until the batches that draw them elsewhere land). A door that lands on
+ * Credit's; the rest of Money stays by its old door until the batch that draws it elsewhere lands, and Zoning is the Land office's since UX21). A door that lands on
  * the wrong page, a page wider than its sheet, a row whose figure is not the model's, a badge that counts the wrong needs: none of
  * them throws, and nothing else looks at them. Later slices of the batch redraw one Policy page each, and each adds a section here.
  *
@@ -42,8 +42,9 @@ import java.util.Set;
  *      open the old doors; every one of the (area, page) names Policy had before UX23 (TODAYS, the old doors' list) opened by
  *      open(area, page) lands on homeOf's area and page and draws: all where they were but Money's Bank rules, which land on Credit, and
  *      Money's policy rate, its reform and Money with no page, which land on Bank > Central bank > The dials at the rate's and the reform's
- *      row (UX22: the Bank tab shown, its central page The dials, the row's card in the page's window); Money's currency page and
- *      Zoning's two still draw by their old doors.
+ *      row (UX22: the Bank tab shown, its central page The dials, the row's card in the page's window), and Zoning's two (the ground, the
+ *      forest law) and the hub's "Zoning ›" link land on the Land office's Zoning tab, on its ground (UX21: PolicyBench.landAt, the office on show,
+ *      no Policy page drawn); only Money's currency page still draws by its old door.
  *
  *   2. IT FITS. Every Policy page (the hub, each area's pages, each old door's) at 1920 x 1080 and at the laptop's 1536 x 864, in the
  *      young town and in the city of millions (MoneyPagesCheck's, once): nothing stands past the page's side, no label is cut short
@@ -136,8 +137,11 @@ public class PolicyPagesCheck {
      */
     static final Set<String> NOT_YET_REDRAWN = Set.of();
 
-    /** The areas that have no tile and are reachable only by their old doors until the batches that draw them elsewhere land. */
-    static final List<String> OLD_DOORS = List.of("Money", "Zoning");
+    /** The areas that have no tile and are reachable only by their old doors until the batches that draw them elsewhere land: Money's (Zoning left for the Land office with UX21). */
+    static final List<String> OLD_DOORS = List.of("Money");
+
+    /** Where Zoning's two old names, the ground's and the forest law's, land since UX21, as PolicyBench.landAt() says: the Land office's Zoning tab on its ground (the forest law is on that page there). */
+    static final String ZONING_AT = "Zoning/The ground";
 
     /** TODAY's doors: every (area, page) name Policy had before UX23 (pagesOf on main), a row an area, its name first - the old doors' list, kept as it was. */
     static final List<String[]> TODAYS = List.of(
@@ -306,7 +310,7 @@ public class PolicyPagesCheck {
     static void doors() throws Exception {
         int was = asserted;
         section(1, "every door");
-        check("the areas are " + FIVE + ", and Money and Zoning are the old doors with no tile",
+        check("the areas are " + FIVE + ", and Money is the one old door with no tile (Zoning is the Land office's)",
                 PolicyBench.areas().equals(FIVE) && PolicyBench.oldDoors().equals(OLD_DOORS), PolicyBench.areas() + " " + PolicyBench.oldDoors());
         b.openHub();
         check("the hub is on show", "hub".equals(b.at()), b.at());
@@ -336,10 +340,15 @@ public class PolicyPagesCheck {
         check("the hub's \"Moved:\" link to the dials opens The dials at the policy rate's row (the Bank tab, not a Policy page)",
                 "(showBankMenu)".equals(rate) && MoneyBench.DIALS.equals(b.bankAt()) && b.dialInView(MoneyBench.RATE), rate + " " + b.bankAt());
         b.openHub();
+        // The office stands on Buy ground before the link (nothing in this JVM has opened it yet), so the link is what moves it to the Zoning tab.
+        String officeBefore = b.landAt();
         String zoning = land(() -> b.press("Zoning ›"));
-        check("...and its link to zoning opens Zoning's first page by its old door", ("Zoning/" + TODAYS.get(4)[1]).equals(zoning), zoning);
+        check("...and its link to zoning opens the Land office's Zoning on its ground (UX21), no Policy page: the office on show, its tab Zoning",
+                "Buy ground".equals(officeBefore) && "(showLandMenu)".equals(zoning) && ZONING_AT.equals(b.landAt()), officeBefore + " -> " + zoning + " " + b.landAt());
+        check("...and the Land office's Zoning draws (its page has words)", b.words().size() > 5, b.words().size() + " words");
+        check("...and the office's strip puts it back on Buy ground", b.pressChip("Buy ground") && "Buy ground".equals(b.landAt()), b.landAt());
 
-        int doors = 0, old = 0;
+        int doors = 0, old = 0, zoned = 0;
         for (String[] row : TODAYS) {
             String area = row[0];
             for (int i = 1; i < row.length; i++) {
@@ -352,9 +361,12 @@ public class PolicyPagesCheck {
                 // Money's policy rate and its reform are The dials' since UX22: their names open the Bank tab on the central bank's dials, at the row.
                 boolean dials = PolicyBench.onTheDials(area, page);
                 String dialsRow = PolicyBench.dialsRow(page);
-                String expected = dials ? "(showBankMenu)" : moved ? MOVED_TO[0] + "/" + MOVED_TO[1] : tax != null ? "Taxes/" + tax[0] : "Research".equals(area) ? "Research/Research"
+                // Zoning's two names are the Land office's since UX21: they open its Zoning tab (on its ground), not a Policy page.
+                boolean ground = PolicyBench.onTheLand(area);
+                String expected = dials ? "(showBankMenu)" : ground ? "(showLandMenu)" : moved ? MOVED_TO[0] + "/" + MOVED_TO[1] : tax != null ? "Taxes/" + tax[0] : "Research".equals(area) ? "Research/Research"
                         : ladder ? "Wages/The floor" : area + "/" + page;
                 b.openHub();
+                String officeThen = b.landAt();
                 String landed = land(() -> b.open(area, page));
                 List<String> words;
                 try {
@@ -364,7 +376,14 @@ public class PolicyPagesCheck {
                 }
                 doors++;
                 if (OLD_DOORS.contains(area) && !moved) old++;
-                if (dials) {
+                if (ground) zoned++;
+                if (ground) {
+                    // The office stood on Buy ground before the door (the last Zoning door's strip press put it back), so the door is what moved it.
+                    check(area + " > " + page + ": opens the Land office's Zoning on its ground (" + ZONING_AT + "), no Policy page, and draws",
+                            "Buy ground".equals(officeThen) && landed.equals(expected) && ZONING_AT.equals(b.landAt()) && !PolicyBench.oldDoorPage(area, page) && words.size() > 5,
+                            officeThen + " -> " + landed + " " + b.landAt() + ", " + words.size() + " words");
+                    check(area + " > " + page + ": ...and the office's strip puts it back on Buy ground", b.pressChip("Buy ground") && "Buy ground".equals(b.landAt()), b.landAt());
+                } else if (dials) {
                     check(area + " > " + page + ": opens The dials at the " + ("Currency reform".equals(page) ? "reform's" : "policy rate's") + " row, in the Bank tab, and draws",
                             landed.equals(expected) && MoneyBench.DIALS.equals(b.bankAt()) && b.dialInView(dialsRow) && dialsRow.equals("Currency reform".equals(page) ? MoneyBench.REFORM : MoneyBench.RATE)
                                     && words.size() > 5, landed + " " + b.bankAt() + ", " + words.size() + " words");
@@ -377,8 +396,8 @@ public class PolicyPagesCheck {
                 }
             }
         }
-        check("fixture: every name of today's doors was tried (" + doors + ") and Money's three other names (two of them The dials') and Zoning's two are among them (" + old + ")",
-                doors == 24 && old == 5, doors + " doors, " + old + " old");
+        check("fixture: every name of today's doors was tried (" + doors + "), Money's three other names (two of them The dials') are the old doors (" + old + ") and Zoning's two are the Land office's (" + zoned + ")",
+                doors == 24 && old == 3 && zoned == 2, doors + " doors, " + old + " old, " + zoned + " zoning");
         out.printf("  section 1: %d assertions%n", asserted - was);
     }
 
@@ -411,10 +430,10 @@ public class PolicyPagesCheck {
         for (String[] row : TODAYS) {
             for (int i = 1; i < row.length; i++) {
                 String[] home = PolicyBench.homeOf(row[0], row[i]);
-                everyOld &= PolicyBench.onTheDials(row[0], row[i]) || known.contains(home[0] + "/" + home[1]);
+                everyOld &= PolicyBench.onTheDials(row[0], row[i]) || PolicyBench.onTheLand(row[0]) || known.contains(home[0] + "/" + home[1]);
             }
         }
-        check("fixture: " + pages.size() + " pages (the hub and each page of the five areas and the old doors), and every old name lands on one of them or on The dials", everyOld);
+        check("fixture: " + pages.size() + " pages (the hub and each page of the five areas and the old doors), and every old name lands on one of them, on The dials or on the Land office's Zoning", everyOld);
         passOver("the young town", pages);
         b.openHub();
         check("what the fit is worth: the hub's words held to a letter's width are seen as cut", b.faultsNarrowed().stream().anyMatch(f -> f.startsWith("cut")));
@@ -988,8 +1007,9 @@ public class PolicyPagesCheck {
      * the same measure on The dials is MoneyPagesCheck's.)
      */
     static void oldDoors() throws Exception {
-        check("the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The currency and Zoning's; Wages > The floor, the ladder's old name (UX20 moved it to Education), Credit, Taxes and Money > Bank rules are not",
-                !PolicyBench.oldDoorPage("Wages", "The ladder") && PolicyBench.oldDoorPage("Money", "The currency") && PolicyBench.oldDoorPage("Zoning", "The ground")
+        check("the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The currency alone (Zoning left for the Land office with UX21: no old door of Policy's draws it, by either of its names); Wages > The floor, the ladder's old name (UX20 moved it to Education), Credit, Taxes and Money > Bank rules are not",
+                !PolicyBench.oldDoorPage("Wages", "The ladder") && PolicyBench.oldDoorPage("Money", "The currency")
+                        && !PolicyBench.oldDoorPage("Zoning", "The ground") && !PolicyBench.oldDoorPage("Zoning", "The forest law") && !PolicyBench.oldDoorPage("Zoning", null)
                         && !PolicyBench.oldDoorPage("Wages", "The floor") && !PolicyBench.oldDoorPage("Credit", "Bank rules") && !PolicyBench.oldDoorPage("Taxes", null)
                         && !PolicyBench.oldDoorPage("Money", "Bank rules"));
         b.open("Wages", "The ladder");
@@ -1010,6 +1030,18 @@ public class PolicyPagesCheck {
         b.openHub();
         String currency = land(() -> b.open("Money", "The currency"));
         check("open(Money, The currency) lands on Policy's Money > The currency", "Money/The currency".equals(currency), currency);
+        // Zoning is the Land office's since UX21: open(Zoning, page) opens the office's Zoning tab at the page the name says - a zone's ("zone:<sector>"), or the
+        // ground, which has the forest law on it there (so the forest law's name and a sector the city does not have land on the ground). Each door starts from the
+        // office on Buy ground (the strip's press at the end of the last one), so it is the door that moves it.
+        for (String[] door : new String[][] {{"zone:" + Sectors.AGRICULTURE, "Zoning/zone:" + Sectors.AGRICULTURE}, {"The forest law", ZONING_AT},
+                {"zone:No such sector", ZONING_AT}, {null, ZONING_AT}}) {
+            b.openHub();
+            String before = b.landAt();
+            String landed = land(() -> b.open("Zoning", door[0]));
+            check("open(Zoning, " + door[0] + ") lands on the Land office's " + door[1] + ", from Buy ground: the office on show, no Policy page, and it draws",
+                    "Buy ground".equals(before) && "(showLandMenu)".equals(landed) && door[1].equals(b.landAt()) && b.words().size() > 5, before + " -> " + landed + " " + b.landAt());
+            check("...and the office's strip puts it back on Buy ground", b.pressChip("Buy ground") && "Buy ground".equals(b.landAt()), b.landAt());
+        }
     }
 
     /** One slider of the page with these ends and this step, its reading and value. */

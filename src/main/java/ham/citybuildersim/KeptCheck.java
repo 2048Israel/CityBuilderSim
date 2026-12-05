@@ -9880,8 +9880,11 @@ public class KeptCheck {
     static String taxDialMoving(KeptBench bench, int index) throws Exception {
         return fx(() -> {
             for (String sector : KeptBench.policySectors()) {
-                bench.home(bench.policy("a probe of " + sector + "'s ITS TAXES", "Zoning", KeptBench.policyZonePage(sector)));
-                bench.showPolicy();
+                // UX21: a zone's page is the Land office's Zoning tab. landZoning's home leaves the tab where it is, so the tab is put on the zone's page by hand
+                // (landZoningOpen: the page the door opens, a proposal about another page dropped) and the office shown through its own show method.
+                bench.home(bench.landZoning("a probe of " + sector + "'s ITS TAXES", KeptBench.policyZonePage(sector)));
+                bench.landZoningOpen(KeptBench.policyZonePage(sector));
+                bench.showLand();
                 bench.passes();
                 javafx.scene.control.Slider bar = offsetDial(index).apply(bench.policySliders());
                 if (bar == null || bar.isDisabled()) continue;
@@ -9938,7 +9941,26 @@ public class KeptCheck {
         holdDialOn(g, bench, what, p, bench::showBank, false, pick, key, false, cardEffects, atOnce, says);
     }
 
-    /** holdDial's body on a page and the show method that draws it (`trayed`: the page is Policy's, with the tray under its vitals). */
+    /**
+     * Section 78's dial on the land office's Zoning tab (UX21: a zone's page moved there from Policy), held as holdDial holds one on the office drawn through
+     * its own show method (bench.showLand). The tab is put on the zone's page by hand first, its picker folded: landZoning's home leaves the tab where it is
+     * (the page is set by its draw, which againstNewHeld builds the page new by). The tray is as the office really draws it: ZoningScreen.tray under the page
+     * in the one proposal that is Policy's, the third top node of the wide form (LandScreen.zoningFrame hands ui.setPage the frame, the scroller and the tray;
+     * the tray is absent with nothing staged), which is where holdDialOn reads it as it read Policy's. So `trayed` is true and a released dial shows it.
+     */
+    static void landZoningDial(Game g, KeptBench bench, String what, String page,
+                               java.util.function.Function<List<javafx.scene.control.Slider>, javafx.scene.control.Slider> pick, String key) throws Exception {
+        System.out.println("\n--- 78: the controls: " + what + " ---");
+        KeptBench.Page p = fx(() -> bench.landZoning(what, page));
+        fx(() -> {
+            bench.landZoningOpen(page);
+            bench.landZoningLine("zoning:pick", false);
+            return null;
+        });
+        holdDialOn(g, bench, what, p, bench::showLand, true, pick, key, true, true, null, null);
+    }
+
+    /** holdDial's body on a page and the show method that draws it (`trayed`: the page is Policy's or the land office's, with the tray under the page). */
     private static void holdDialOn(Game g, KeptBench bench, String what, KeptBench.Page p, Runnable show, boolean trayed,
                                    java.util.function.Function<List<javafx.scene.control.Slider>, javafx.scene.control.Slider> pick,
                                    String key, boolean trayShows, boolean cardEffects, AtOnce atOnce,
@@ -10221,7 +10243,7 @@ public class KeptCheck {
         }
     }
 
-    /** Section 78: the controls on Policy - a tax page's rate dial, a zone's ground dial, and a card coming in front of a held dial - and the central bank's dials, the policy rate's, the target's and HOW STRICT's (The dials since UX22). */
+    /** Section 78: the controls on Policy - a tax page's rate dial, a zone's ground dial (on the land office's Zoning since UX21), and a card coming in front of a held dial - and the central bank's dials, the policy rate's, the target's and HOW STRICT's (The dials since UX22). */
     static void kp6Controls(Game g, KeptBench bench) throws Exception {
         // UX23: a tax has no page of its own rate any more (Who pays on a tax has the payers' dials; the rates are Taxes' one page's THE RATES): the
         // three income rates as one dial, and, unlinked, a dial each (profit's is the one that waits for a month in which its rate takes a dollar more or less).
@@ -10238,7 +10260,9 @@ public class KeptCheck {
                 sliderAt(1, DebtManager.MIN_INFLATION_TARGET, DebtManager.MAX_INFLATION_TARGET), null, false,
                 new AtOnce(() -> g.getDebtManager().getInflationTarget(), () -> g.getDebtManager().setInflationTarget(was[0])), null);
         strictChips(g, bench, (int) was[1]);
-        policyDial(g, bench, "a zone's ground dial", "Zoning", KeptBench.policyZonePage(Sectors.AGRICULTURE), "zone:" + Sectors.AGRICULTURE + ":size", true);
+        // UX21: a zone's page is the land office's Zoning tab now, its dials held there (landZoningDial).
+        landZoningDial(g, bench, "a zone's ground dial, on the land office's Zoning", KeptBench.policyZonePage(Sectors.AGRICULTURE), all -> all.isEmpty() ? null : all.get(0),
+                "zone:" + Sectors.AGRICULTURE + ":size");
         // KP2b: a card of several dials, a dial that is not its first - ITS TAXES, whose second dial is the sales tax's (open from the founding
         // since OP1), on the first sector whose card says something would move when it is dragged (a sector that pays no sales tax in this city
         // moves nothing, and a held dial with nothing to show proves nothing about the card).
@@ -10246,8 +10270,8 @@ public class KeptCheck {
         String sector = taxDialMoving(bench, tax.ordinal());
         check("a sector's ITS TAXES card has a " + tax.name().toLowerCase() + " dial that moves what it would do (" + sector + ")", sector != null);
         if (sector != null) {
-            holdDial(g, bench, "a zone's ITS TAXES (" + sector + "), its second dial (sales)", "Zoning",
-                    KeptBench.policyZonePage(sector), offsetDial(tax.ordinal()), KeptBench.policyZoneTaxKey(tax, sector), true, true, null, null);
+            landZoningDial(g, bench, "a zone's ITS TAXES (" + sector + "), its second dial (sales), on the land office's Zoning",
+                    KeptBench.policyZonePage(sector), offsetDial(tax.ordinal()), KeptBench.policyZoneTaxKey(tax, sector));
         }
         policyDialsKeep(g, bench);
     }

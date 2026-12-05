@@ -5347,7 +5347,7 @@ public final class KeptBench {
         });
     }
 
-    /** Every fixed page of the five areas as {area, page}, in the tabs' order, then those of the old doors (Money's three and Zoning's two; its zones' pages are policyZone()'s). */
+    /** Every fixed page of the five areas as {area, page}, in the tabs' order, then those of the old doors (Money's one: Zoning left for the land office with UX21, see landZoning()). */
     public static List<String[]> policyPages() {
         List<String[]> out = new ArrayList<>();
         for (String area : PolicyScreen.AREAS) {

@@ -77,6 +77,20 @@ public final class PolicyBench {
     /** Where the Bank tab stands ("central/The dials"), whatever screen is on show: where a door out of Policy to the central bank went. */
     public String bankAt() throws Exception { return money.bankAt(); }
 
+    /**
+     * Where the Land office stands, whatever screen is on show (UX21 moved Zoning there from Policy): "Buy ground", or "Zoning/The ground" and
+     * "Zoning/zone:Agriculture" on its Zoning tab (the forest law is on the ground's page there). Where a door out of Policy to the ground went.
+     */
+    public String landAt() throws Exception {
+        return FollowBench.fx(() -> {
+            LandScreen s = frame.ui.landScreen;
+            return !s.zoningTab ? "Buy ground" : "Zoning/" + (s.zoningPage == null ? ZoningScreen.THE_GROUND : s.zoningPage);
+        });
+    }
+
+    /** Whether an old door's area is Zoning, which is the Land office's now (UX21): open() lands there, on no Policy page. */
+    public static boolean onTheLand(String area) { return PolicyScreen.ZONING.equals(area); }
+
     /** Whether the top of a dial's card on The dials stands in the window of the page's scroller: where a door that names the dial lands. */
     public boolean dialInView(String key) throws Exception { return money.dialInView(key); }
 
