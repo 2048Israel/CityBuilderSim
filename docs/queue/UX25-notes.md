@@ -350,3 +350,15 @@ All four mutations are restored, with the source diff for `SectorView.java` clea
   No `--pick` run, dry run, or ensemble has been started.
 - The trace proof above stands: these mends change the pure view and its guard only. The provisional marker
   remains for REV-UX25's delta look; the ALL dry run still waits for SHIP and the orchestrator's slot.
+
+### Delta review and HF1 merge before the dry run
+
+REV-UX25d said **SHIP on 5e3e65e05**: all four mends hold, UXM1's hooks survive, and nothing was weakened
+(orchestrator's 20261205-154105 mail). The orchestrator's 20261205-163848 mail reported HF1 shipped as 0.9.284,
+main 102e9d5de, and authorized this dry run next on the box.
+
+Merged that main before the dry run. Only generated indexes conflicted; `--fast` regenerated them, compile OK
+(83 s), Stale **0 firm findings**. A read-only helper checked the automatically merged shared sources:
+`pictureCamera.fit()`, UXM1's reset/lighting hooks and the picture-first month remain; HF1's ladder skin/bounds
+changes and its KeptCheck search/wait changes arrive together. UX25's section 47 assertions are retained.
+No additional model or save change was made. The dry run's exact pair and retained directory are recorded below.

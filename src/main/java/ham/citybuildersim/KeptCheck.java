@@ -7007,13 +7007,17 @@ public class KeptCheck {
             // A query naming one issuer causes several pages without drawing the entire old city's market: the issuer with the fewest
             // matches that still fill a page and leave a partial one (R1g: the first such was taken until R1g, whose today's city put an
             // issuer first with pages enough that pressing through them, a page built new beside each, took the heap past HEAP_MB).
-            String issuer = FundView.search(g, "", "Bonds").stream().map(FundView.Hit::issuer).distinct()
+            // HF1: or a bond number's first digits ("#1", the search's own "#id" prefix), where no issuer has more than a page of
+            // bonds that are not a whole number of pages (HF1's city on both its dry runs).
+            List<String> queries = new ArrayList<>(FundView.search(g, "", "Bonds").stream().map(FundView.Hit::issuer).distinct().toList());
+            for (int digits = 1; digits < 100; digits++) queries.add("#" + digits);
+            String issuer = queries.stream()
                     .map(name -> java.util.Map.entry(name, FundView.search(g, name, "Bonds").size()))
                     .filter(e -> e.getValue() > rows && e.getValue() % rows != 0)
                     .min(java.util.Map.Entry.comparingByValue()).map(java.util.Map.Entry::getKey).orElse(null);
-            if (issuer == null) return "no issuer causes both a full page and a final partial page";
+            if (issuer == null) return "no issuer nor bond number causes both a full page and a final partial page";
             int matches = FundView.search(g, issuer, "Bonds").size();
-            System.out.printf("  the issuer searched: %s, %d matches (%d pages of %d)%n", issuer, matches, (matches + rows - 1) / rows, rows);
+            System.out.printf("  the issuer or bond number searched: %s, %d matches (%d pages of %d)%n", issuer, matches, (matches + rows - 1) / rows, rows);
             b.fundSearchBox().setText(issuer);
             String more;
             int presses = 0;
@@ -11959,19 +11963,34 @@ public class KeptCheck {
      * months but not with main's books (their choices are not the old pages'), and at month 5543 the world was panicking: no bid from
      * abroad, the bank's room nothing, 3.4e13 bid for a 3.1e14 minimum, where main's city sold at 5546. A refusal outside a panic, or past
      * the wait, still leaves the premise hard red.
+     *
+     * <p>HF1: and while the market is too thin to take the least issue the city may sell, a Term 10 of minimumIssueSize() at Fill it
+     * selling less than that, as a panic is waited out. HF1's city at month 5540, on both its dry runs, owed nothing and no panic was
+     * on: the world already held its target stock, the bank had no room, and households and firms bid 7.7e14 for a 1.29e15 minimum;
+     * 95 months on the same city sold all six of PAPER's pieces. A refusal with the market deep enough still leaves the premise red.
      */
     static List<Debt> piecesOnTheBooksAfterAPanic(Game g, KeptBench bench) throws Exception {
         int from = g.getMonth();
         List<Debt> pieces = piecesOnTheBooks(g, bench);
-        for (int i = 0; i < PAPER_WAIT_MONTHS && pieces.isEmpty() && fx(() -> g.auctionBidders().worldPanicking()); i++) {
+        for (int i = 0; i < PAPER_WAIT_MONTHS && pieces.isEmpty() && fx(() -> g.auctionBidders().worldPanicking() || tooThin(g)); i++) {
             fx(() -> { month(g); return null; });
             pieces = piecesOnTheBooks(g, bench);
         }
         if (g.getMonth() > from + 1) {
             System.out.println("  the books' piece came at month " + g.getMonth() + ", " + (g.getMonth() - from) + " months after " + from
-                    + " (the world in a panic until then)");
+                    + " (the world in a panic, or the market too thin for the least issue, until then)");
         }
         return pieces;
+    }
+
+    /** The market takes less than the least issue the city may sell: a Term 10 of minimumIssueSize() at Fill it sells under it (HF1). */
+    static boolean tooThin(Game g) {
+        double least = g.minimumIssueSize();
+        DebtQuote quote = Borrowing.quote(g, new Borrowing.Ask("Term", null, 10, least, Auction.Cap.FILL, false, false));
+        Auction.Result auction = quote == null ? null : quote.auction();
+        boolean thin = auction != null && auction.sold() < least;
+        if (thin) System.out.println("  month " + g.getMonth() + ": the market takes " + auction.sold() + " of the least issue, " + least);
+        return thin;
     }
 
     /**

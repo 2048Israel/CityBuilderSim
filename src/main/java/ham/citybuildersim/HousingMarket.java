@@ -162,18 +162,23 @@ public final class HousingMarket {
         var people=game.getPopulationManager();double[] jobs=new double[PayTier.values().length];
         var posts=people.getJobs();var fill=people.getJobFillRate();
         for(JobType job:JobType.values())jobs[PayTier.of(job).ordinal()]+=posts[job.ordinal()]*fill[job.ordinal()];
-        preview.rebuild(game.getCohorts(),jobs,game.getCrime().prisoners(),people.getUnemployed()+people.getStudyingTotal(),current.getOwnerAdults());
+        // HF1, as Game's month: the housed out of work in the families, those alone taken out after; the unhoused outside.
+        double housed=Math.max(0,Math.min(people.getUnemployed(),game.getUnemployment().getHoused()));
+        preview.rebuild(game.getCohorts(),jobs,game.getCrime().prisoners(),people.getUnemployed()-housed+people.getStudyingTotal(),current.getOwnerAdults(),housed);
         preview.setSeekers(game.getUnemployment().getHoused(),people.getStudyingTotal());
         double beforeFamily=0,beforeAdult=0,afterFamily=0,afterAdult=0;
         for(FamilyStructure shape:FamilyStructure.values()){
             double old=0;for(PayTier tier:PayTier.values())old+=current.getFormed(shape,tier);
-            double n=preview.totalOf(shape);
+            // The record against the record (HF1): the alone out of work's households are in both, struck before the split.
+            double n=0;for(PayTier tier:PayTier.values())n+=preview.getFormed(shape,tier);
             if(!shape.isRetired()&&shape.dependants()>0){beforeFamily+=old;afterFamily+=n;}else{beforeAdult+=old;afterAdult+=n;}
         }
-        double previousSeekers=current.getSeekers(FamilyModel.Seeker.UNEMPLOYED)+current.getSeekers(FamilyModel.Seeker.STUDENT);
-        if(current.dependantsPerOutsideHousehold()>0)beforeFamily+=previousSeekers;else beforeAdult+=previousSeekers;
-        double seekers=preview.getSeekers(FamilyModel.Seeker.UNEMPLOYED)+preview.getSeekers(FamilyModel.Seeker.STUDENT);
-        if(preview.dependantsPerOutsideHousehold()>0)afterFamily+=seekers;else afterAdult+=seekers;
+        // ...and the seekers outside the record, the students (and the out of work, a caller's before HF1), a family where they carry children.
+        for(FamilyModel m:new FamilyModel[]{current,preview}){
+            double outside=Math.max(0,m.getSeekers(FamilyModel.Seeker.UNEMPLOYED)-m.getAloneOutOfWork())+m.getSeekers(FamilyModel.Seeker.STUDENT);
+            double fam=m.dependantsPerAtHomeHousehold()>0?outside:0,alone=outside-fam;
+            if(m==current){beforeFamily+=fam;beforeAdult+=alone;}else{afterFamily+=fam;afterAdult+=alone;}
+        }
         formingFamilies=Math.max(0,afterFamily-beforeFamily);formingAdults=Math.max(0,afterAdult-beforeAdult);
     }
     /** Read-only migration bound: actual remaining door/guest capacity, with the raw incoming household mix. */
@@ -948,6 +953,11 @@ public final class HousingMarket {
         var bm=game.getBuildingManager();var tax=game.getEconomyManager().getTaxPolicy();
         double[] wages=game.getPopulationManager().getWagesPerType();
         Map<String,Double> formed=new LinkedHashMap<>();double heads=0,workers=0;
+        // HF1 (REV-HF1 P3): a working cell's grown-ups are its earners and, since HF1, the out of work at its table (the housed
+        // out of work are built into the families), so `workers` counts them too and the posts left for newcomers (jobs less
+        // workers, below) are fewer by them: the town's own out of work take a post before a newcomer comes for it. Those who
+        // live alone are counted too: getFormed is the record struck before takeOutAlone() (FamilyModel.rebuild), so their
+        // households are in it as formed. Main counted none of the out of work.
         for(Household c:game.getHouseholdBalance().cells())if(c instanceof WorkingHousehold w){
             double n=game.getFamilies().getFormed(w.shape(),w.tier(),w.stage());
             formed.put(c.key(),n);heads+=n*c.size();workers+=n*c.earningWeight();
