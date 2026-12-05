@@ -50,7 +50,7 @@ import static ham.citybuildersim.ui.Pieces.*;
  * out of the vault. Since 0.7.13 an offer's price is in the money the toggle
  * pays in, its button stays live and, short, opens the funding page sized to
  * the gap (showLandFunding()), and a control buys the best N at once
- * (nextPlots()); since 0.7.61 its size is in square kilometres, and since
+ * (next(), on the best buy's card since UX21); since 0.7.61 its size is in square kilometres, and since
  * 0.7.64 the ground free and the bar's figures too - under a hundredth of a
  * square kilometre in square metres since 0.7.68, ground prices a square
  * metre (LandManager.areaWords(), perM2()).
