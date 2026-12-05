@@ -628,6 +628,7 @@ final class InfrastructureScreen {
         page.getChildren().add(Kept.scope("cost", () -> upkeep > 0
                 ? costLine("What the roads cost the city", ROADS_UPKEEP + "; nothing comes back", "a month", signedTight(upkeep, true), Palette.TEXT_HEAD)
                 : costLine("What the roads cost the city", ROADS_NO_UPKEEP, "a month", "none", Palette.TEXT_MUTED)));
+        page.getChildren().add(Kept.scope("traffic", this::trafficSwitch));
         if (narrow()) {
             page.getChildren().add(Kept.scope("statement", () -> PanelPieces.openWide(ui,
                     "The network, the streams and the cars, line by line", null)));
@@ -635,6 +636,30 @@ final class InfrastructureScreen {
             page.getChildren().add(Kept.scope("details", () -> details("roads", "the network, the streams and the cars, line by line",
                     detailsOpen, ui::redraw, () -> roadsStatement(roads, walk))));
         }
+    }
+
+    /** (UXM1) The chip's words: what Roads' switch opens, the console's traffic lens (MapLenses). */
+    static final String TRAFFIC_ON_MAP = "Traffic on the map";
+
+    /**
+     * "Traffic on the map" (UXM1, mockup 5): the switch of the console's traffic lens, the accent's while it is on; pressed it is
+     * on or off and the page drawn again. In the panel the streets are tinted beside it; wide, once the map comes forward.
+     */
+    private Label trafficSwitch() {
+        boolean on = ui.frame != null && ui.frame.console.trafficOn();
+        String tone = on ? Palette.ACCENT : Palette.TEXT_LABEL;
+        Label l = Pieces.chip(TRAFFIC_ON_MAP, tone, Pieces.icon(Icons.MAPTINT, tone, 12));
+        l.setId("roads.traffic");
+        Kept.give(l.cursorProperty(), javafx.scene.Cursor.HAND);
+        Kept.give(l.onMouseClickedProperty(), e -> {
+            e.consume();
+            if (ui.frame == null) return;
+            ui.frame.console.traffic(!ui.frame.console.trafficOn());
+            ui.redraw();
+        });
+        Kept.tip(l, "Tints every street on the map by the streets' flow: red congested, amber busy, green clear. The model keeps one flow "
+                + "for the city's streets, so every street is one colour. The console's Traffic lens is the same.", 300);
+        return l;
     }
 
     /** The alarm: what the flow does to the city, the trips against the room, and the flow on last month. */

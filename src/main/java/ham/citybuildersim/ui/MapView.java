@@ -740,6 +740,7 @@ final class MapView {
         reset();
         resetGlobe();
         side = place = litSide = litPlace = overSide = overPlace = -1;
+        lenses.forget();        // (UXM1) the traffic lens and the call-outs are the last city's
         fittedFor = Long.MIN_VALUE;
         // The island hatch is keyed on the books' version, which restarts at every load (ET5): another city's key can equal this one's.
         // ...and so are the globe's numbers, the picked ground's shapes and the box's preview on the land's, which the same ground founded again reads (NGR1).
@@ -1332,9 +1333,12 @@ final class MapView {
         aimLabel(f);
         if (tiles != null) {
             int level = f.level();
-            if (level == MapFrame.FAR) drawNodes(gc, f);
-            else {
+            if (level == MapFrame.FAR) {
+                drawNodes(gc, f);
+                lensStreets(gc, f);
+            } else {
                 drawTiles(gc, f, level);
+                lensStreets(gc, f);     // (UXM1) the traffic lens's streets, over the ground and under what moves on it
                 harbourYards(gc, f);
                 harbourQuay(gc, f);
                 boats(gc, f, level);
@@ -1357,6 +1361,7 @@ final class MapView {
         worldLines(gc, f);
         overlays(gc, f);
         if (expanded && !landTools) lit.draw(gc, f, shownMap);      // (UX5) what a page lit, over the map's own picture
+        if (expanded && !landTools) lenses.over(gc, f, ui.game, edge);      // (UXM1) the traffic lens's key and The chain's call-outs
         tradeArrows(gc);
         drawRings(gc);
         partnerLabel(gc, f);
@@ -1420,6 +1425,31 @@ final class MapView {
 
     /** What is lit and what the last frame drew of it (MapCards, the checks). */
     MapLit lit() { return lit; }
+
+    /* ----- UXM1: the traffic lens and The chain's call-outs (MapLenses), beside what a page lights ----- */
+
+    private final MapLenses lenses = new MapLenses();
+
+    /** The traffic lens and the call-outs, and what the last frame drew of them (the console, Roads, the checks). */
+    MapLenses lenses() { return lenses; }
+
+    /** The traffic lens on or off (the console's Traffic, Roads' "Traffic on the map"). */
+    void traffic(boolean on) {
+        if (lenses.traffic(on)) requestDraw();
+    }
+
+    /** The free part of the map at the frame's place (BottomConsole.place()): past the panel, over the console; and The chain's call-outs, on while The chain is the page beside the map. */
+    void lensRoom(double left, double foot, boolean chainBeside) {
+        boolean moved = lenses.room(left, foot);
+        if (lenses.chain(ui.game, chainBeside) || moved && (lenses.traffic() || chainBeside)) requestDraw();
+    }
+
+    /** The traffic lens's streets in the frame's scale, with another frame asked while pictures of them are owed. */
+    private void lensStreets(GraphicsContext gc, MapFrame f) {
+        if (!expanded || landTools) return;
+        lenses.streets(gc, f, shownMap, ui.game);
+        if (lenses.owed()) requestDraw();
+    }
 
     /** The view's frame where the plane is drawn - where a building has a place on the screen - or null on the globe and behind a loading move's words. */
     MapFrame planeFrame() { return onGlobe() || loading() ? null : frame(); }

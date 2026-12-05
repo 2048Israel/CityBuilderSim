@@ -208,6 +208,11 @@ final class BottomConsole {
         frame.ticket.standOver(on ? (folded ? FOLD_TALL : CROWN + KNOB / 2) : 0);
         if (!on) frame.ticket.consoleUnderToasts(0);
         box.requestLayout();
+        // (UXM1) The map's free part for the traffic lens's key and The chain's call-outs: past the panel, over the console; and
+        // the call-outs on while The chain is the page beside the map.
+        MapView map = ui.landScreen == null ? null : ui.landScreen.mapView();
+        if (map != null) map.lensRoom(inPanel ? Frame.PANEL_WIDTH : 0, on ? (folded ? FOLD_TALL : CROWN + KNOB / 2) : 0,
+                on && inPanel && ui.sectorScreen != null && ui.sectorScreen.chainOnShow());
     }
 
     /**
@@ -1003,9 +1008,31 @@ final class BottomConsole {
         }
     }
 
+    /** Whether the map's traffic lens is on (MapLenses). */
+    boolean trafficOn() {
+        MapView map = ui.landScreen == null ? null : ui.landScreen.mapView();
+        return map != null && map.lenses().traffic();
+    }
+
+    /** The map's traffic lens put on or out: the console's Traffic and None, and Roads' "Traffic on the map". */
+    void traffic(boolean on) {
+        MapView map = ui.landScreen == null ? null : ui.landScreen.mapView();
+        if (map != null) map.traffic(on);
+    }
+
     private FlowPane lensButtons(boolean all) {
         FlowPane list = Kept.flow(6, 6);
-        list.getChildren().add(Kept.scope("None", () -> button(Icons.CLOSE, "None", null, Look.PLAIN, "Put out the map's lit set", frame.cards::putOut)));
+        list.getChildren().add(Kept.scope("None", () -> button(Icons.CLOSE, "None", null, Look.PLAIN, "Put out the map's lit set and the traffic lens", () -> {
+            frame.cards.putOut();
+            traffic(false);
+        })));
+        // (UXM1) The traffic lens: every street tinted by the streets' one flow, the key at the map's foot; pressed again, put out.
+        list.getChildren().add(Kept.scope("Traffic", () -> button(Icons.ROADS, "Traffic", null, Look.PLAIN,
+                "Tint the streets by their flow on the map; pressed again, put it out", () -> {
+            boolean on = !trafficOn();
+            if (on) frame.showGround();
+            traffic(on);
+        })));
         for (String name : List.of("Power and wires", "Water", "Freight")) list.getChildren().add(Kept.scope(name, () -> button(
                 name.equals("Water") ? Icons.DROP : name.equals("Freight") ? Icons.LORRY : Icons.UTILITIES, name, null, Look.PLAIN,
                 "Light its buildings on the map", () -> {
