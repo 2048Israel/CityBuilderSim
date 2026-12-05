@@ -94,7 +94,14 @@ Order: the model, the save, then the screens (contract 4).
      "Government in the panel, Spending: ...the scroll is where it was put" (month 5898: 194.0 px to 197.0 px). UX20's
      page meets month 5898 on this tree's path; UX22 changes nothing it draws (GovernmentScreen, SankeyPane, Kept
      untouched; PanelPieces and Pieces additions only; PageDock shows only for the screen that docked it), and
-     Government is not this batch's. Asked the orchestrator for its queued fix id or its judgment.
+     Government is not this batch's. The orchestrator gave it GSS1 (the ship file's ## queued and ## known-reds rows).
+     The finding, for GSS1: KeptCheck's H-K2 opens Government in the panel right after the Finances panel section,
+     so on this tree at months about 5895 to 5898 (the panel entered at 5708). The Spending page, scrolled to the
+     middle (194.0 px), stands at 197.0 px after the month to 5898, 3 of its 4 months held; the same page with every
+     fold open held all 4, and Overview and Revenue held theirs. Something above the place grows 3 px at that month
+     and the scroll is not held against it. Main's city misses it because it plays a month for each page UX22 merged
+     away (the sections that walk the Bank's and Trade's pages), so it enters the panel some 350 months later (6061 on
+     UX20's tree) and H-K2's four months never meet 5898's figures.
 
 ## Calls (★ a design choice)
 

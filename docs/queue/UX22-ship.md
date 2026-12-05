@@ -12,3 +12,7 @@ is judged on lead its overview; The vault and the $ is one page, with a floor un
 (keep 3 or 6 months of imports, saved, off by default); What we trade draws the goods by partner
 as Sankeys; Partners fits a figure of any width. The default trace is byte-identical (LongPlaytest
 2,405 months), so no ensemble and no format bump.
+## queued
+| GSS1 | Government > Spending, scrolled to the middle, moves 3 px when a month turns (KeptCheck H-K2: month 5898 on UX22's path, 194.0 -> 197.0 px); find what above the place grows and hold the scroll, as Kept's rule says | docs/queue/UX22-notes.md (UX22's finding) |
+## known-reds
+KeptCheck | Government in the panel, Spending: ...its scroller and content are the same and the scroll is where it was put after every month | GSS1 | 2026-12-05 | UX20's Spending page, scrolled to the middle, meets month 5898 on UX22's path and its place moves 194.0 to 197.0 px; UX22 changes nothing the page draws (docs/queue/UX22-notes.md, item 8)
