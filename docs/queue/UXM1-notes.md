@@ -86,7 +86,7 @@ The box held HF1's and GCL1's dry runs, NRD1's gate, DK1's dry run and HF1's ens
 laptop, one at a time (timing soft there); the hard timing is the gate's.
 
 - The pick (`sh tools/pick.sh origin/main HEAD`): KnownRedsCheck (the ship file) MapCheck MapHooksCheck NewGameCheck
-  TimingCheck, 5 of 305, all green on the merged tree (KnownRedsCheck run last, alone); review not
+  TimingCheck, 5 of 305, all green (MapCheck and NewGameCheck merged with 0.9.280, the rest with 0.9.281); review not
   needed (no money, saves or threading in the diff).
 - MapCheck (BridgeMapCheck with it), MapWaitCheck, NewGameCheck, PanelPagesCheck, DrawnEdgeCheck, MapHooksCheck: all OK.
 - UiSteadyCheck: all OK, 191 pages (the two new pictures among them): none moves, rebuilds, grows or loses its place.
