@@ -67,7 +67,7 @@ import java.util.TreeMap;
  *      the staff of one, in a 1900 village, a default one and one with no hands.
  *  12. INVESTORS BUILD A LAB. At the prize that just makes the model want one a lab is on site within a month, the owners' raise recorded, at most the
  *      order's own quote (Game.getLabQuote(), RT2-P), and no loan;
- *      a hair under, none; a default-way village with the same prize, none; at most one a field a month, with two wanted.
+ *      a hair under, none; a default-way village at a prize its model wants one at (the larger of the two villages' least, MA2), none; at most one a field a month, with two wanted.
  *  13. LABS AT WORK. The month's lab researchers are the labs' posts' filled researchers at the month's fill, and their work lands on the target.
  *  14. THE PURSE PAID. In the month of a find the treasury's prizes line pays exactly the labs' share, Business Services' books receive the same
  *      figure and close, the audit closes, the national accounts carry it with the subsidies, the schools' share is in the pot and the inbox's notice
@@ -1346,7 +1346,7 @@ public class PrizeCheck {
 
     /**
      * The same, on today's wage ladder or on the founding's (R0d ★7). Today's, the 1900 way's villages too, for the investors' order: it needs owners
-     * with the savings to put up a lab at its cost, and a default-way twin that wants one at the same prize, and on 1901's wages a village has neither
+     * with the savings to put up a lab at its cost, and a default-way twin that wants one at a prize (section 12 gives it the larger of the two least), and on 1901's wages a village has neither
      * (R1d judges that). The founding's for a village that is saved and loaded: a load lays the founding's ladder, before anything a harness can say.
      */
     static Game labCity(String label, boolean the1900Way, Field f, int labs, boolean todaysLadder) {
@@ -1567,16 +1567,25 @@ public class PrizeCheck {
             check("...and it wants one at that prize and none a hair under it", atPrize && hairUnder);
             ra.setPrize(F, prize);
             rb.setPrize(F, Math.nextDown(prize));
-            rc.setPrize(F, prize);
-            check("fixture: the default-way village's model would want a lab at the same prize (its research is empty: it has not run)", rc.labsWanted(F, m, c.getPopulationManager().getWagesPerType().clone()) >= 1);
+            // MA2: the default-way village is another city at its own wages, and at the 1900 village's least prize its model wants a lab only
+            // while its posts cost no more than the 1900 village's (main 0.9.281: 0.409 against 0.457 a post; on MA2's path the 1900 village
+            // expects less inflation and pays 0.374 against 0.417). The premise is caused, not found: the larger of the two villages' least
+            // prizes, at which both models want one, so the default-way village orders none for its founding alone
+            double[] wc = c.getPopulationManager().getWagesPerType().clone();
+            double prizeC = Math.max(prize, justWantsALab(c, F));
+            rc.setPrize(F, prizeC);
+            check("fixture: the default-way village's model would want a lab at the larger of the two villages' least prizes (" + prizeC + ", the 1900 village's "
+                    + prize + "; its research is empty: it has not run)", rc.labsWanted(F, m, wc) >= 1);
             Entry target = ra.labTarget(F, m, w);
             double cost = a.getBusinessInvestment().getCostOf(lab, 1), stake = ra.labStake(F, m, w);
+            double costC = c.getBusinessInvestment().getCostOf(lab, 1), stakeC = rc.labStake(F, m, wc);
             check("fixture: the lab has a target, a cost and a stake above nothing", target != null && cost > 0 && stake > 0);
 
             // BF1: a prize does not give its owners cash. Supply the liquidity
-            // this ordering fixture requires, equally in all three villages.
+            // this ordering fixture requires, in all three villages: the default-way
+            // village's at its own lab's cost and stake where those are the larger.
             for (Game village : new Game[] { a, b, c }) {
-                double supplied = 2 * (cost + stake) / HouseholdBalance.SHARE_OF_EXCESS;
+                double supplied = 2 * (village == c ? Math.max(cost, costC) + Math.max(stake, stakeC) : cost + stake) / HouseholdBalance.SHARE_OF_EXCESS;
                 check("fixture: eligible owners receive the lab's liquidity buffer", creditOwners(village, supplied) == supplied);
             }
 
@@ -1601,7 +1610,7 @@ public class PrizeCheck {
             near("...and no loan: Business Services borrowed this month what its twin did", a.getEconomyManager().getBusinessDebtManager().getLentThisMonth(BS), b.getEconomyManager().getBusinessDebtManager().getLentThisMonth(BS),
                     1e-9 * Math.max(1, b.getEconomyManager().getBusinessDebtManager().getLentThisMonth(BS)));
             check("with the prize a hair under, none is ordered: nothing on site, and nothing said", labsInAll(b) == 0 && b.getLastInvestment(Game.LABS_SLOT).isEmpty(), labsOf(b) + " | " + b.getLastInvestment(Game.LABS_SLOT));
-            check("a village founded the default way with the same prize orders none and says nothing", labsInAll(c) == 0 && c.getLastInvestment(Game.LABS_SLOT).isEmpty(), labsOf(c));
+            check("a village founded the default way, at a prize its model wants a lab at, orders none and says nothing", labsInAll(c) == 0 && c.getLastInvestment(Game.LABS_SLOT).isEmpty(), labsOf(c));
             check("...and the lab is in no other field, and no other village ordered one", labsInAll(a) == 1 && a.labsOnSite(Field.MEDICINE) + a.labsOnSite(Field.BUSINESS) + a.labsOnSite(Field.LAW) == 0);
 
         }

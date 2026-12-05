@@ -37328,102 +37328,102 @@ _(no printed sections or labelled assertions found)_
 - **L1549 12. investors build a lab while the purse pays for it: owners first, never a loan, one a field a month, only in a city founded the 1900 way**
   - L1555 fixture: three villages at month
   - L1567 ...and it wants one at that prize and none a hair under it
-  - L1571 fixture: the default-way village's model would want a lab at the same prize (its research is empty: it has not run)
-  - L1574 fixture: the lab has a target, a cost and a stake above nothing
-  - L1580 fixture: eligible owners receive the lab's liquidity buffer
-  - L1586 fixture: the handed village can staff its Engineering lab
-  - L1591 within a month of play a lab is ordered: one is on site, none standing yet, and the month's word under
-  - L1596 fixture: the order's quote is the model's own, reckoned in the month played (
-  - L1599 ...the owners put up money for it: Business Services raised more than its twin that built no lab, and no more than the lab's cost and its stake (
-  - L1601 ...and no loan: Business Services borrowed this month what its twin did
-  - L1603 with the prize a hair under, none is ordered: nothing on site, and nothing said
-  - L1604 a village founded the default way with the same prize orders none and says nothing
-  - L1605 ...and the lab is in no other field, and no other village ordered one
-  - L1618 fixture: a prize that covers every problem the world leaves a team time for makes the model want
-  - L1622 fixture: the village, handed its heads, can staff a medical lab
-  - L1629 fixture: eligible owners receive the liquidity buffer of the
-  - L1633 ...yet the investors order one that month, never two: at most one lab a field a month
-  - L1637 ...and the next month one more only if the model still wants more than the one it has (wanted
-- **L1643 13. a lab at work: its researchers are the posts' filled ones, and go for the problem the purse pays for**
-  - L1654 fixture: two labs stand, and the buildings' jobs grew by two labs' (Research.labJobs() twice), which the city's jobs count
-  - L1656 fixture: a prize covers a problem the world leaves time for
-  - L1661 fixture: the labs have a target on the chase list
-  - L1665 the month's lab researchers are the filled researchers of the labs' posts at the month's fill, two labs' hundred posts each (
-  - L1666 ...and there are some: the posts are filled
-  - L1669 their work lands on the target: the lab share on it is above nothing
-  - L1670 ...and every lab researcher is on a problem or idle: the shares and the idle make the researchers (
-  - L1671 ...the labs' part of the target's pile is above nothing and within the pile
-  - L1672 a field with no lab has no lab researchers
-- **L1710 14. the purse is paid: the labs' share to Business Services' till through the treasury's prizes line, the schools' to the pot, told in th...**
-  - L1714 fixture: the lab has a target on the chase list after its first month at work
-  - L1717 fixture: the lab's month found
-  - L1719 the purse is the prize, split by the work piled
-  - L1720 the treasury's prizes line paid exactly the labs' share (
-  - L1721 ...none of it refused past the ceiling: no arrears
-  - L1723 Business Services' cash flow statement received the same figure from the city (its cash rose by what the treasury paid)
-  - L1724 ...and the statement explains the sector's till to the cent: nothing unexplained
-  - L1726 the month's money audit closes with the transfer in it
-  - L1727 the national accounts carry it where the business subsidies are (a transfer to a firm, not government consumption): the month's subsidies paid
-  - L1728 the schools' share is in the field's pot
-  - L1731 the inbox's \"found\" notice carries the sentence:
-  - L1732 the sentence names the prize and both parts, and a part of nothing would be left out
-  - L1735 the treasury's prizes line is discretionary like the subsidies: not a promise, not a purchase, owed as arrears when refused, labelled for the prizes, and the...
-  - L1739 a month with no find pays no prize: the month's prize paid is zero again
-  - L1744 fixture: the lab has a target on the chase list after its first month at work, at the largest prize
-  - L1748 a purse past the treasury's room is paid what the treasury may spend and the rest is owed, as arrears on the prizes' line (
-  - L1751 ...and the sector's books still close on what it was paid, and the audit with them
-- **L1758 15. a lab with nothing to chase idles for LAB_IDLE_MONTHS months and is then sold back, as any building is**
-  - L1764 fixture: a lab stands in a village with no prize, nothing to chase and no count yet
-  - L1770 not one month before: through the first
-  - L1773 the next month it is sold back: no lab stands, the count starts again, the sale is in the demolition log under Business Services
-  - L1777 ...and no other lab is ordered or sold in the months after: with no prize nobody wants one
-  - L1785 a lab of a sector a harness holds is not sold, though its idle months pass the threshold (
-- **L1792 16. the save: prizes, pots, the labs' piles, the shares, the idle counts and the month's prize paid come back, and a loaded city plays on...**
-  - L1803 fixture: a city with a prize, two labs, a find and its purse paid, work piled by the labs, last month's shares and a lab too many
-  - L1807 the city is saved
-  - L1809 ...with the new keys under its research
-  - L1813 loaded without a failure
-  - L1814 the prizes, the pots, the labs' piles, the city's shares and the idle counts come back equal
-  - L1818 ...and the month's prize paid
-  - L1819 ...the labs stand as they did and the jobs are the same
-  - L1838 two years on, month by month, the saved city and the loaded one have the same finds (in order,
-  - L1844 ...and at the end the same pots, piles and labs' piles
-  - L1850 fixture: a city founded the default way that has played two months holds no research at all
-  - L1852 a prize alone makes it hold some
-  - L1855 ...so the save has the research key, with the prize under its field
-  - L1858 ...and a load puts it back: the prize is 12.5 in law and nothing in the other fields
-- **L1865 17. a city founded the default way orders nothing, pays nothing and has no lab, whatever the prizes; a reform of the money scales prizes,...**
-  - L1871 fixture: a village founded the default way at month
-  - L1878 six months on nothing is ordered, said, paid or owed, and nothing is found, piled or potted: no lab, no prize paid, no purse
-  - L1885 fixture: the lab has a target on the chase list after its first month at work
-  - L1889 fixture: a prize, a pot, a prize paid this month and a find
-  - L1893 fixture: the reform went through and moved the money: the treasury's cash is
-  - L1894 the prize is scaled as the cash is
-  - L1895 ...the pot too
-  - L1896 ...and the month's prize paid
-  - L1897 the work piled, the finds and the other fields' prizes are not money and are as they were
-- **L1913 18. the month's researchers, idle researchers, open problems, lab researchers and idle lab researchers are saved: a load reads them as th...**
-  - L1923 fixture: a city with a grant, a prize and two labs, three months on: every field has researchers, engineering has problems open, lab researchers and some of ...
-  - L1925 ...and medicine has a problem open and nobody idle: the counts differ field by field
-  - L1929 the city is saved
-  - L1932 ...with the five counts under its research
-  - L1935 loaded without a failure
-  - L1936 the loaded city reads the same five counts in every field as the one saved did, before it plays a month:
-  - L1947 a save without the five reads them empty, with the rest of the research as it was
-- **L1954 19. a month whose books do not come to a finite figure moves no cash, and the labs' share of a find in it is owed to Business Services an...**
-  - L1957 fixture: the lab has a target on the chase list after its first month at work
-  - L1961 fixture: the month of the find, with the treasury's cash not a number, found
-  - L1963 the month's cash update was blocked: nothing was paid to the labs, the prize paid is 0 and Business Services' statement received nothing from the city
-  - L1966 ...but the labs' share is owed: arrears on the prizes' line, to Business Services, of exactly the purse's labs' part (
-  - L1967 ...Business Services is owed it, whatever else the blocked month refused it
-  - L1968 ...and it is among the month's refusals, as any refused line is
-  - L1969 the schools' share is in the pot all the same: the find was made
-  - L1974 with cash back the next month pays it down: nothing is owed on the prizes' line, and Business Services' till received the labs' share from the city as arrear...
-  - L1978 ...and the prize paid that month stays 0: it came as arrears, not as a prize
-- **L1984 20. the stake the investors put up for a lab: in a village whose prize draws a lab the Exchange's buyback spends none of it before the find**
-  - L2018 the Exchange's buyback spent nothing of it in any of the
-  - L2019 ...because it never qualified to bid: a record that is bad (
-  - L2021 ...and its till (at most
+  - L1577 fixture: the default-way village's model would want a lab at the larger of the two villages' least prizes (
+  - L1582 fixture: the lab has a target, a cost and a stake above nothing
+  - L1589 fixture: eligible owners receive the lab's liquidity buffer
+  - L1595 fixture: the handed village can staff its Engineering lab
+  - L1600 within a month of play a lab is ordered: one is on site, none standing yet, and the month's word under
+  - L1605 fixture: the order's quote is the model's own, reckoned in the month played (
+  - L1608 ...the owners put up money for it: Business Services raised more than its twin that built no lab, and no more than the lab's cost and its stake (
+  - L1610 ...and no loan: Business Services borrowed this month what its twin did
+  - L1612 with the prize a hair under, none is ordered: nothing on site, and nothing said
+  - L1613 a village founded the default way, at a prize its model wants a lab at, orders none and says nothing
+  - L1614 ...and the lab is in no other field, and no other village ordered one
+  - L1627 fixture: a prize that covers every problem the world leaves a team time for makes the model want
+  - L1631 fixture: the village, handed its heads, can staff a medical lab
+  - L1638 fixture: eligible owners receive the liquidity buffer of the
+  - L1642 ...yet the investors order one that month, never two: at most one lab a field a month
+  - L1646 ...and the next month one more only if the model still wants more than the one it has (wanted
+- **L1652 13. a lab at work: its researchers are the posts' filled ones, and go for the problem the purse pays for**
+  - L1663 fixture: two labs stand, and the buildings' jobs grew by two labs' (Research.labJobs() twice), which the city's jobs count
+  - L1665 fixture: a prize covers a problem the world leaves time for
+  - L1670 fixture: the labs have a target on the chase list
+  - L1674 the month's lab researchers are the filled researchers of the labs' posts at the month's fill, two labs' hundred posts each (
+  - L1675 ...and there are some: the posts are filled
+  - L1678 their work lands on the target: the lab share on it is above nothing
+  - L1679 ...and every lab researcher is on a problem or idle: the shares and the idle make the researchers (
+  - L1680 ...the labs' part of the target's pile is above nothing and within the pile
+  - L1681 a field with no lab has no lab researchers
+- **L1719 14. the purse is paid: the labs' share to Business Services' till through the treasury's prizes line, the schools' to the pot, told in th...**
+  - L1723 fixture: the lab has a target on the chase list after its first month at work
+  - L1726 fixture: the lab's month found
+  - L1728 the purse is the prize, split by the work piled
+  - L1729 the treasury's prizes line paid exactly the labs' share (
+  - L1730 ...none of it refused past the ceiling: no arrears
+  - L1732 Business Services' cash flow statement received the same figure from the city (its cash rose by what the treasury paid)
+  - L1733 ...and the statement explains the sector's till to the cent: nothing unexplained
+  - L1735 the month's money audit closes with the transfer in it
+  - L1736 the national accounts carry it where the business subsidies are (a transfer to a firm, not government consumption): the month's subsidies paid
+  - L1737 the schools' share is in the field's pot
+  - L1740 the inbox's \"found\" notice carries the sentence:
+  - L1741 the sentence names the prize and both parts, and a part of nothing would be left out
+  - L1744 the treasury's prizes line is discretionary like the subsidies: not a promise, not a purchase, owed as arrears when refused, labelled for the prizes, and the...
+  - L1748 a month with no find pays no prize: the month's prize paid is zero again
+  - L1753 fixture: the lab has a target on the chase list after its first month at work, at the largest prize
+  - L1757 a purse past the treasury's room is paid what the treasury may spend and the rest is owed, as arrears on the prizes' line (
+  - L1760 ...and the sector's books still close on what it was paid, and the audit with them
+- **L1767 15. a lab with nothing to chase idles for LAB_IDLE_MONTHS months and is then sold back, as any building is**
+  - L1773 fixture: a lab stands in a village with no prize, nothing to chase and no count yet
+  - L1779 not one month before: through the first
+  - L1782 the next month it is sold back: no lab stands, the count starts again, the sale is in the demolition log under Business Services
+  - L1786 ...and no other lab is ordered or sold in the months after: with no prize nobody wants one
+  - L1794 a lab of a sector a harness holds is not sold, though its idle months pass the threshold (
+- **L1801 16. the save: prizes, pots, the labs' piles, the shares, the idle counts and the month's prize paid come back, and a loaded city plays on...**
+  - L1812 fixture: a city with a prize, two labs, a find and its purse paid, work piled by the labs, last month's shares and a lab too many
+  - L1816 the city is saved
+  - L1818 ...with the new keys under its research
+  - L1822 loaded without a failure
+  - L1823 the prizes, the pots, the labs' piles, the city's shares and the idle counts come back equal
+  - L1827 ...and the month's prize paid
+  - L1828 ...the labs stand as they did and the jobs are the same
+  - L1847 two years on, month by month, the saved city and the loaded one have the same finds (in order,
+  - L1853 ...and at the end the same pots, piles and labs' piles
+  - L1859 fixture: a city founded the default way that has played two months holds no research at all
+  - L1861 a prize alone makes it hold some
+  - L1864 ...so the save has the research key, with the prize under its field
+  - L1867 ...and a load puts it back: the prize is 12.5 in law and nothing in the other fields
+- **L1874 17. a city founded the default way orders nothing, pays nothing and has no lab, whatever the prizes; a reform of the money scales prizes,...**
+  - L1880 fixture: a village founded the default way at month
+  - L1887 six months on nothing is ordered, said, paid or owed, and nothing is found, piled or potted: no lab, no prize paid, no purse
+  - L1894 fixture: the lab has a target on the chase list after its first month at work
+  - L1898 fixture: a prize, a pot, a prize paid this month and a find
+  - L1902 fixture: the reform went through and moved the money: the treasury's cash is
+  - L1903 the prize is scaled as the cash is
+  - L1904 ...the pot too
+  - L1905 ...and the month's prize paid
+  - L1906 the work piled, the finds and the other fields' prizes are not money and are as they were
+- **L1922 18. the month's researchers, idle researchers, open problems, lab researchers and idle lab researchers are saved: a load reads them as th...**
+  - L1932 fixture: a city with a grant, a prize and two labs, three months on: every field has researchers, engineering has problems open, lab researchers and some of ...
+  - L1934 ...and medicine has a problem open and nobody idle: the counts differ field by field
+  - L1938 the city is saved
+  - L1941 ...with the five counts under its research
+  - L1944 loaded without a failure
+  - L1945 the loaded city reads the same five counts in every field as the one saved did, before it plays a month:
+  - L1956 a save without the five reads them empty, with the rest of the research as it was
+- **L1963 19. a month whose books do not come to a finite figure moves no cash, and the labs' share of a find in it is owed to Business Services an...**
+  - L1966 fixture: the lab has a target on the chase list after its first month at work
+  - L1970 fixture: the month of the find, with the treasury's cash not a number, found
+  - L1972 the month's cash update was blocked: nothing was paid to the labs, the prize paid is 0 and Business Services' statement received nothing from the city
+  - L1975 ...but the labs' share is owed: arrears on the prizes' line, to Business Services, of exactly the purse's labs' part (
+  - L1976 ...Business Services is owed it, whatever else the blocked month refused it
+  - L1977 ...and it is among the month's refusals, as any refused line is
+  - L1978 the schools' share is in the pot all the same: the find was made
+  - L1983 with cash back the next month pays it down: nothing is owed on the prizes' line, and Business Services' till received the labs' share from the city as arrear...
+  - L1987 ...and the prize paid that month stays 0: it came as arrears, not as a prize
+- **L1993 20. the stake the investors put up for a lab: in a village whose prize draws a lab the Exchange's buyback spends none of it before the find**
+  - L2027 the Exchange's buyback spent nothing of it in any of the
+  - L2028 ...because it never qualified to bid: a record that is bad (
+  - L2030 ...and its till (at most
 
 ## PublicLicenceCheck.java - 68 labelled assertions
 
