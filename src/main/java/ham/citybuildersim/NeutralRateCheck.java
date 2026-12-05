@@ -162,7 +162,8 @@ public class NeutralRateCheck {
             double before = dm.getNeutralEstimate(), rule = dm.ruleRate(core);
             boolean stop = !(rule > DebtManager.MIN_POLICY_RATE && rule < DebtManager.MAX_POLICY_RATE);
             double miss = DebtManager.answeredMiss(core, TARGET, STANDARD);
-            boolean corroborates = DebtManager.labourCorroborates(miss, dm.getLabourGap());
+            // This one-price economy's annual inflation is also its core; the native town supplies its separate headline series.
+            boolean corroborates = dm.neutralEvidence(miss, core);
             if (corroborates) r.corroborating++;
             else if (DebtManager.labourContradicts(miss, dm.getLabourGap())) r.contradicting++;
             else r.unconfirmed++;
@@ -226,6 +227,7 @@ public class NeutralRateCheck {
         theFloor();
         theSave();
         theLabourGate();
+        theIndependentCounterexample();
 
         out.printf("%n%d assertions, run in %.1f s%n", asserted, (System.nanoTime() - started) / 1e9);
         out.println(fails == 0 ? "\nAll NeutralRateCheck assertions passed." : "\n" + fails + " FAILED");
@@ -371,7 +373,7 @@ public class NeutralRateCheck {
         out.println("\n--- 2. a bare economy whose neutral is over the rule's: on the city's estimate the core settles on target; on the fixed neutral over it ---");
         double trueNominal = TARGET + TRUE_REAL;
         Run own = economy(Bank.OWN, TRUE_REAL), fixed = economy(Bank.FIXED, TRUE_REAL);
-        out.printf("   labour evidence (own): %d corroborating, %d contradicting, %d unconfirmed; %d estimate moves%n",
+        out.printf("   combined evidence (own): %d corroborating, %d labour contradictions, %d unconfirmed; %d estimate moves%n",
                 own.corroborating, own.contradicting, own.unconfirmed, own.learning);
         check("fixture: the independent labour state supplies corroboration and the estimate moves", own.corroborating > 0 && own.learning > 0);
         out.printf("   the economy's neutral %.2f%% real; the rule's fixed one %.2f%%%n", TRUE_REAL * 100, (DebtManager.NEUTRAL_RATE - TARGET) * 100);
@@ -537,10 +539,6 @@ public class NeutralRateCheck {
     static final double SLACK = NATURAL + 2 * DebtManager.LABOUR_GAP_BAND, TIGHT = NATURAL - 2 * DebtManager.LABOUR_GAP_BAND,
             INSIDE = NATURAL + DebtManager.LABOUR_GAP_BAND / 2;
 
-    /** Fixture: the months of cost push the manager at its ceiling takes, and how near the closed form they land: a rule's month to the bit, compounded. */
-    static final int PUSH_MONTHS = 120;
-    static final double CLOSED_NEAR = 1e-12;
-
     /** A bare manager on the rule at this estimate, its trend set at NATURAL, the month's labour read at this unemployment. */
     static DebtManager gated(double estimate, double unemployment) {
         DebtManager d = new DebtManager();
@@ -554,7 +552,7 @@ public class NeutralRateCheck {
     }
 
     static void theLabourGate() {
-        out.println("\n--- 5. the labour gate: a miss the labour market contradicts learns nothing and the prior pulls; agreement learns; no windup holds the ceiling ---");
+        out.println("\n--- 5. either labour or persistent annual inflation corroborates; neither may oppose; disagreement and both neutral hold ---");
         DebtManager r = new DebtManager();
         check("a new manager's trend waits for a reading, its gap nothing", Double.isNaN(r.getUnemploymentTrend()) && bits(r.getLabourGap(), 0));
         r.readLabour(NATURAL);
@@ -566,76 +564,76 @@ public class NeutralRateCheck {
         r.readLabour(Double.NaN);
         check("a reading that is not a number changes nothing", bits(r.getUnemploymentTrend(), trend) && bits(r.getLabourGap(), gap));
 
-        double miss = DebtManager.answeredMiss(OVER, TARGET, STANDARD);
-        DebtManager prior = gated(DebtManager.NEUTRAL_RATE, SLACK);
-        prior.ruleMonth(OVER, 0);
-        check("a cost push (over target, the market slack past the band) learns nothing: at the prior the estimate holds to the bit",
-                bits(prior.getNeutralEstimate(), DebtManager.NEUTRAL_RATE), String.format("%.12f", prior.getNeutralEstimate()));
+        double miss = DebtManager.answeredMiss(OVER, TARGET, STANDARD), under = DebtManager.answeredMiss(UNDER, TARGET, STANDARD);
         double high = TARGET + .03;
-        DebtManager above = gated(high, SLACK);
-        above.ruleMonth(OVER, 0);
-        check("...and above the prior it does not rise: it closes NEUTRAL_RELAX of its distance to NEUTRAL_RATE, to the bit",
-                bits(above.getNeutralEstimate(), high + DebtManager.NEUTRAL_RELAX * (DebtManager.NEUTRAL_RATE - high)),
-                String.format("%.12f, the miss alone would have set %.12f", above.getNeutralEstimate(), high + DebtManager.NEUTRAL_LEARNING * miss));
-        DebtManager shortfall = gated(high, TIGHT);
-        shortfall.ruleMonth(UNDER, 0);
-        check("a shortfall with the market tight learns nothing either: it relaxes the same way",
-                bits(shortfall.getNeutralEstimate(), high + DebtManager.NEUTRAL_RELAX * (DebtManager.NEUTRAL_RATE - high)));
+        DebtManager hot = gated(high, TIGHT), cold = gated(high, SLACK);
+        hot.ruleMonth(OVER, 0, TARGET);
+        cold.ruleMonth(UNDER, 0, TARGET);
+        check("labour alone corroborates an upward core miss when annual inflation is on target",
+                bits(hot.getNeutralEstimate(), high + DebtManager.NEUTRAL_LEARNING * miss));
+        check("...and slack alone corroborates a downward miss", bits(cold.getNeutralEstimate(), high + DebtManager.NEUTRAL_LEARNING * under));
 
-        DebtManager hot = gated(DebtManager.NEUTRAL_RATE, TIGHT);
-        hot.ruleMonth(OVER, 0);
-        check("agreement learns: over target with the market tight lifts it NEUTRAL_LEARNING of the miss, to the bit",
-                bits(hot.getNeutralEstimate(), DebtManager.NEUTRAL_RATE + DebtManager.NEUTRAL_LEARNING * miss));
-        double under = DebtManager.answeredMiss(UNDER, TARGET, STANDARD);
-        DebtManager cold = gated(DebtManager.NEUTRAL_RATE, SLACK);
-        cold.ruleMonth(UNDER, 0);
-        check("...and under target with the market slack lowers it the same way",
-                bits(cold.getNeutralEstimate(), DebtManager.NEUTRAL_RATE + DebtManager.NEUTRAL_LEARNING * under));
-        DebtManager quiet = gated(DebtManager.NEUTRAL_RATE, INSIDE);
-        quiet.ruleMonth(OVER, 0);
-        check("no corroboration: 6.25% unemployment against a 6% trend is inside the band; 3% inflation must not lift the 3% neutral",
-                bits(quiet.getLabourGap(), NATURAL - INSIDE) && quiet.getLabourGap() < 0
-                        && Math.abs(quiet.getLabourGap()) < DebtManager.LABOUR_GAP_BAND
-                        && bits(quiet.getNeutralEstimate(), DebtManager.NEUTRAL_RATE),
-                String.format("gap %.6f, neutral %.12f", quiet.getLabourGap(), quiet.getNeutralEstimate()));
-        DebtManager unconfirmed = gated(high, INSIDE);
-        unconfirmed.ruleMonth(OVER, 0);
-        check("...and without corroboration an estimate above the prior holds too: no learning and no relaxation",
-                bits(unconfirmed.getNeutralEstimate(), high));
-        DebtManager zero = gated(high, NATURAL);
-        zero.ruleMonth(OVER, 0);
-        check("a zero labour gap holds the estimate, even with inflation over target",
-                bits(zero.getLabourGap(), 0) && bits(zero.getNeutralEstimate(), high));
-        DebtManager smallTight = gated(high, NATURAL - DebtManager.LABOUR_GAP_BAND / 2);
-        smallTight.ruleMonth(UNDER, 0);
-        check("an in-band tight gap cannot corroborate a shortfall either; the estimate holds",
-                smallTight.getLabourGap() > 0 && smallTight.getLabourGap() < DebtManager.LABOUR_GAP_BAND
-                        && bits(smallTight.getNeutralEstimate(), high));
-        DebtManager weakHot = gated(high, NATURAL - DebtManager.LABOUR_GAP_BAND / 2);
-        weakHot.ruleMonth(OVER, 0);
-        DebtManager weakCold = gated(high, INSIDE);
-        weakCold.ruleMonth(UNDER, 0);
-        check("matching signs inside the band still supply too little evidence, in either direction",
+        DebtManager priceHot = gated(high, NATURAL), priceCold = gated(high, NATURAL);
+        priceHot.ruleMonth(OVER, 0, OVER);
+        priceCold.ruleMonth(UNDER, 0, UNDER);
+        check("persistent inflation alone corroborates upward learning with a zero labour gap",
+                bits(priceHot.getLabourGap(), 0) && bits(priceHot.getNeutralEstimate(), high + DebtManager.NEUTRAL_LEARNING * miss));
+        check("...and persistent inflation below target alone corroborates downward learning",
+                bits(priceCold.getLabourGap(), 0) && bits(priceCold.getNeutralEstimate(), high + DebtManager.NEUTRAL_LEARNING * under));
+
+        DebtManager reviewer = gated(DebtManager.NEUTRAL_RATE, .0625);
+        reviewer.ruleMonth(.03, 0, .03);
+        check("reviewer's disagreement: 6.25% unemployment against a 6% trend and 3% inflation must not lift the 3% neutral",
+                bits(reviewer.getLabourGap(), NATURAL - .0625) && reviewer.getLabourGap() < -DebtManager.LABOUR_GAP_BAND
+                        && bits(reviewer.getNeutralEstimate(), DebtManager.NEUTRAL_RATE),
+                String.format("gap %.6f, neutral %.12f", reviewer.getLabourGap(), reviewer.getNeutralEstimate()));
+        DebtManager costPush = gated(high, SLACK), shortfall = gated(high, TIGHT);
+        costPush.ruleMonth(OVER, 0, OVER);
+        shortfall.ruleMonth(UNDER, 0, UNDER);
+        check("opposing labour and inflation hold above the prior, in either direction: no learning or prior relaxation",
+                bits(costPush.getNeutralEstimate(), high) && bits(shortfall.getNeutralEstimate(), high));
+        DebtManager priceVetoUp = gated(high, TIGHT), priceVetoDown = gated(high, SLACK);
+        priceVetoUp.ruleMonth(OVER, 0, UNDER);
+        priceVetoDown.ruleMonth(UNDER, 0, OVER);
+        check("opposing annual inflation vetoes otherwise corroborating labour, in either direction",
+                bits(priceVetoUp.getNeutralEstimate(), high) && bits(priceVetoDown.getNeutralEstimate(), high));
+
+        DebtManager weakHot = gated(high, NATURAL - DebtManager.LABOUR_GAP_BAND / 2), weakCold = gated(high, INSIDE);
+        weakHot.ruleMonth(OVER, 0, TARGET + DebtManager.NEUTRAL_INFLATION_BAND / 2);
+        weakCold.ruleMonth(UNDER, 0, TARGET - DebtManager.NEUTRAL_INFLATION_BAND / 2);
+        check("both signals inside their bands hold even when their signs match the core miss",
                 bits(weakHot.getNeutralEstimate(), high) && bits(weakCold.getNeutralEstimate(), high));
-        check("the band's exact edges are not past it: neither direction corroborates",
+        DebtManager edge = gated(high, NATURAL);
+        check("annual inflation at either exact edge is neutral with a zero labour gap",
+                !edge.neutralEvidence(miss, TARGET + DebtManager.NEUTRAL_INFLATION_BAND)
+                        && !edge.neutralEvidence(under, TARGET - DebtManager.NEUTRAL_INFLATION_BAND));
+        check("labour at either exact edge cannot corroborate",
                 !DebtManager.labourCorroborates(miss, DebtManager.LABOUR_GAP_BAND)
                         && !DebtManager.labourCorroborates(under, -DebtManager.LABOUR_GAP_BAND));
 
         double ceiling = TARGET + DebtManager.NEUTRAL_REAL_CEILING;
         DebtManager wound = gated(ceiling, SLACK);
-        wound.ruleMonth(OVER, 0);
-        check("no windup holds the ceiling: a cost push takes the estimate off it on its first month",
-                wound.getNeutralEstimate() < ceiling, String.format("%.12f against the ceiling %.12f", wound.getNeutralEstimate(), ceiling));
-        for (int m = 1; m < PUSH_MONTHS; m++) {
-            wound.setUnemploymentTrend(NATURAL);
-            wound.readLabour(SLACK);
-            wound.ruleMonth(OVER, 0);
+        wound.ruleMonth(OVER, 0, OVER);
+        check("at the estimate's ceiling, disagreeing evidence holds it exactly", bits(wound.getNeutralEstimate(), ceiling));
+        wound.ruleMonth(UNDER, 0, UNDER);
+        check("...then corroborated downward evidence leaves the ceiling at once, with no windup",
+                bits(wound.getNeutralEstimate(), ceiling + DebtManager.NEUTRAL_LEARNING * under));
+    }
+
+    static void theIndependentCounterexample() {
+        out.println("\n--- 6. independent labour and annual prices: a core miss alone cannot teach the neutral ---");
+        double high = TARGET + .03;
+        DebtManager d = gated(high, NATURAL);
+        for (int month = 0; month < 600; month++) {
+            d.readLabour(NATURAL);   // independently fixed unemployment, not inferred from the core's miss
+            d.ruleMonth(OVER, 0, TARGET);   // independent annual headline on target despite a core miss
         }
-        near("...and after " + PUSH_MONTHS + " months of it stands where the prior's pull compounds to, (1 - NEUTRAL_RELAX) to the n of the way",
-                wound.getNeutralEstimate(), DebtManager.NEUTRAL_RATE + (ceiling - DebtManager.NEUTRAL_RATE) * Math.pow(1 - DebtManager.NEUTRAL_RELAX, PUSH_MONTHS), CLOSED_NEAR);
-        DebtManager top = gated(ceiling, SLACK);
-        top.ruleMonth(UNDER, 0);
-        check("...and one month under target with the market slack moves it off at once, NEUTRAL_LEARNING of the miss: the ceiling holds nothing back",
-                bits(top.getNeutralEstimate(), ceiling + DebtManager.NEUTRAL_LEARNING * under));
+        check("600 months of on-target annual inflation and zero labour gap teach nothing despite an upward core miss",
+                bits(d.getLabourGap(), 0) && bits(d.getNeutralEstimate(), high));
+        for (int month = 0; month < 600; month++) {
+            d.readLabour(NATURAL);
+            d.ruleMonth(UNDER, 0, TARGET);
+        }
+        check("...and a downward core miss alone teaches nothing either", bits(d.getNeutralEstimate(), high));
     }
 }

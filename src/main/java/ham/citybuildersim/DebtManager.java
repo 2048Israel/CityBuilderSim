@@ -239,10 +239,16 @@ public class DebtManager {
      * after the first month a hand-over from a dial off the grid. Returns the
      * dial it set.
      */
+    // A one-price fixture uses the same annual inflation for its core and headline; Game supplies both explicitly.
     public double ruleMonth(double inflation, double extra) {
+        return ruleMonth(inflation, extra, inflation);
+    }
+
+    /** The native month: core sets the dial, while the existing year-over-year headline corroborates neutral learning. */
+    public double ruleMonth(double inflation, double extra, double yearInflation) {
         ruleShadow = nextShadow(inflation);
         setPolicyRate(onTheGrid(ruleShadow + extra));
-        if (extra == 0) reviseNeutral(inflation);   // ASH2-N: the month's miss revises next month's neutral; a mix's month is not the rule's alone
+        if (extra == 0) neutralEstimate = revisedNeutral(inflation, yearInflation);   // a mix's month is not the rule's alone
         return baseRate;
     }
 
@@ -449,18 +455,15 @@ public class DebtManager {
        rule reads unemployment against its own trend (readLabour(), every
        month), a one-sided smoother of NAIRU_SMOOTHING. It is a proxy for
        labour slack, not an identified NAIRU; structural unemployment changes
-       can move it too. Learning requires the miss and labour gap to agree
-       past LABOUR_GAP_BAND: inflation over target with a tight market, or
-       under target with slack. A miss the labour gap
-       contradicts past the band (over target with slack: a cost push;
-       under it with a tight market) teaches nothing about the neutral, and
-       the estimate relaxes NEUTRAL_RELAX of its distance to its prior,
-       NEUTRAL_RATE. Stationary natural-rate models are an alternative to
-       HLW's random walk (Curdia, Ferrero, Ng and Tambalotti 2015, eqs. 4-5),
-       but this prior, speed and contradiction-only pull are design estimates,
-       not parameters or a sign rule from that paper. Without corroboration
-       (a zero or in-band gap) the estimate holds: the absence of evidence
-       does not teach it, or erase what it learned when slack has closed.
+       can move it too. Labour alone misses a steady inflation error after
+       slack has closed. The existing year-over-year headline supplies a
+       second, persistent-price signal, against the player's target. Either
+       signal past its band can corroborate the core miss; neither may
+       oppose it. Disagreement holds the estimate, as does no signal from
+       either series. This is a two-signal heuristic, not HLW identification:
+       a lasting supply shock can affect both, and tight labour alone does
+       not establish an equilibrium rate. No pull toward the opening prior
+       remains. Bands and learning speed are design estimates.
        The trend is saved; a save from before reads its first
        month's unemployment as the trend, a gap of nothing. */
 
@@ -476,11 +479,11 @@ public class DebtManager {
     /** How fast the labour gate's unemployment trend proxy follows the rate: 1/120 of the gap a month, a ten-year one-sided smoother (est., not an identified NAIRU). */
     public static final double NAIRU_SMOOTHING = 1.0 / 120;
 
-    /** The labour gap must pass this half-point threshold in the inflation miss's direction to corroborate learning; within it or at its edge the estimate holds (est.). */
-    public static final double LABOUR_GAP_BAND = .005;
+    /** The labour signal begins past 0.2 percentage points of trend minus unemployment, so a quarter-point opposing gap vetoes learning; its edge is neutral (est.). */
+    public static final double LABOUR_GAP_BAND = .002;
 
-    /** The share of its distance to NEUTRAL_RATE the estimate closes in a month the labour gap contradicts the miss (the labour gate): 1/120, the pace it learns at (est.). */
-    public static final double NEUTRAL_RELAX = 1.0 / 120;
+    /** The persistent inflation signal begins past 0.05 percentage points of year-over-year headline minus target, half a tenth-point reporting step; its edge is neutral (est.). */
+    public static final double NEUTRAL_INFLATION_BAND = .0005;
 
     /** The labour gate's unemployment trend proxy: not a number until the first month's reading sets it. */
     private double unemploymentTrend = Double.NaN;
@@ -550,19 +553,29 @@ public class DebtManager {
         return Math.abs(gap) <= band ? 0 : gap - Math.copySign(band, gap);
     }
 
-    /** What the rule's month does to the estimate (ASH2-N): what reviseNeutral() would set at this inflation and the month's labour gap, read without setting it. Pure. */
+    /** A one-price fixture's revision: its annual inflation is its core; native months supply the separate annual headline. Pure. */
     public double revisedNeutral(double inflation) {
+        return revisedNeutral(inflation, inflation);
+    }
+
+    /** Whether either signal corroborates the miss and neither opposes it; zero/in-band evidence from both holds. Pure. */
+    public boolean neutralEvidence(double miss, double yearInflation) {
+        boolean priceUp = yearInflation > inflationTarget + NEUTRAL_INFLATION_BAND,
+                priceDown = yearInflation < inflationTarget - NEUTRAL_INFLATION_BAND;
+        if (miss > 0) return (labourGap > LABOUR_GAP_BAND || priceUp) && !(labourGap < -LABOUR_GAP_BAND || priceDown);
+        if (miss < 0) return (labourGap < -LABOUR_GAP_BAND || priceDown) && !(labourGap > LABOUR_GAP_BAND || priceUp);
+        return false;
+    }
+
+    /** The core miss revises the estimate only with corroborating labour or annual inflation evidence, and no opposing signal. Pure. */
+    public double revisedNeutral(double inflation, double yearInflation) {
         double rule = ruleRate(inflation);
         if (!(rule > MIN_POLICY_RATE && rule < MAX_POLICY_RATE)) return neutralEstimate;   // at a stop the miss is the dial's, not the neutral's
         double miss = answeredMiss(inflation, inflationTarget, strictness);
         if (!Double.isFinite(miss)) return neutralEstimate;
-        if (labourContradicts(miss, labourGap)) return neutralEstimate + NEUTRAL_RELAX * (NEUTRAL_RATE - neutralEstimate);   // the labour gate: a miss the market contradicts is not the neutral's; the prior pulls
-        if (!labourCorroborates(miss, labourGap)) return neutralEstimate;   // no evidence is not agreement: hold a zero or in-band reading
+        if (!neutralEvidence(miss, yearInflation)) return neutralEstimate;
         return boundNeutral(neutralEstimate + NEUTRAL_LEARNING * miss);
     }
-
-    /** The rule's month revises the estimate by its miss (ASH2-N; ruleMonth(), after the dial is set). */
-    private void reviseNeutral(double inflation) { neutralEstimate = revisedNeutral(inflation); }
 
     /** Where the inflation target opens, and what a save from before the dial reads: two per cent, the constant it was until 0.7.4. */
     public static final double DEFAULT_INFLATION_TARGET = .02;

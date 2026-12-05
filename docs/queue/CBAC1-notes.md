@@ -5,6 +5,34 @@ section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
 Finishing builder: Codex (GPT-6.1-Sol), bus CBAC1cx, taking over 9351a2d7e on 2026-12-05.
 
+## REV-CBAC1d: the two-signal mend (12-05, supersedes the first agreement-only attempt)
+
+The orchestrator's premise decision at 16:45 (bus `20261205-164421-145-orchestrator-8095`) rejects splitting away the eight
+convergence/native-learning assertions. They remain unchanged. Labour-only learning missed an enduring level error: the toy
+settled 0.875 points below its true neutral while inflation stayed 1.733 points above target, with no labour corroboration.
+
+? Either labour **or the existing year-over-year headline** can now corroborate the direction of the core miss, and neither may
+oppose it. The opposite signal vetoes learning; disagreement and two neutral signals **hold**, without a pull toward the prior.
+This is the starter's decision. Core still sets the same month's dial; learning still follows it and only changes the next
+month's neutral. Game passes the existing annual headline separately, and RateRuleCheck replays that same pre-month snapshot.
+No new state/save field is needed. The existing native moved-neutral save assertion and all old-save/money checks stay.
+
+? `LABOUR_GAP_BAND` is now **0.2 percentage points** (estimated): the reviewer's explicit -0.25-point gap must count as an
+opposing signal. `NEUTRAL_INFLATION_BAND` is **0.05 percentage points** of year-over-year headline minus target (estimated,
+half a tenth-point reporting step). Both thresholds were chosen and recorded before running this model; exact edges are neutral.
+The headline's annual window is the requested persistence, not an extra monthly accumulator or new saved history. These are
+transparent game estimates, not HLW/BoC calibrations. Tight labour alone does not identify equilibrium r*.
+
+The independent unemployment extension (.05 response and 1/24 return, original core curve/horizons/tolerances) remains fixed.
+Its annual price is its single core variable; the native town uses the separate headline series. The counterfactual floor
+learner bypasses only the stop, retaining **the same combined evidence gate**, so its original comparison remains meaningful.
+Section 5 separately causes labour-only, annual-inflation-only, opposing signals in both directions, both in-band, exact edges,
+and the reviewer's exact 6.25%/6%/3% case. Section 6 keeps the independent counterexample: annual inflation on target and fixed
+zero labour gap teach nothing through 600 months of either upward or downward core miss. No old economic assertion is removed.
+
+Validation, branch mutations and the seed-0 probe on merged main **0.9.284 / 102e9d5de** are pending. If any of the eight original
+assertions still fails, the starter explicitly requires its figures and a stop; do not tune the fixture to get a pass.
+
 ## REV-CBAC1d P1: agreement, not the absence of contradiction (12-05)
 
 The review at 180e6e1dc correctly rejected the in-band exception: with 3% inflation, a 6% unemployment trend and 6.25%
@@ -349,6 +377,6 @@ share is the ensemble's to show (AUTO2's "share of months at 0%" and A3).
   balance sheet shows the paper at face and the premium not yet amortised beside it; its income statement has a line for the month's
   amortisation; a sale or a call books its gain against what it carried the paper at.
 - (ASH2-N) The rate rule's neutral rate is the city's own estimate, bounded and revised slowly as core inflation misses the
-  target while the rule holds the dial, only with corroborating unemployment evidence past the labour gap's band. A material
-  contradiction moves the estimate slowly toward its opening prior; a zero or in-band gap holds it. This is a simple labour
-  evidence guard, not a full statistical estimate of the natural rate; the estimate freezes at the dial's stops.
+  target while the rule holds the dial. Labour or year-over-year inflation must corroborate the direction past its band;
+  neither may oppose it. Disagreement or two neutral signals hold the estimate, as do the dial's stops. This two-signal guard
+  is a game heuristic, not a full statistical estimate of the natural rate. The estimate and unemployment trend are saved.

@@ -912,6 +912,7 @@ public class RateRuleCheck {
             DebtManager d = town.getDebtManager();
             double dial0 = d.getPolicyRate(), shadow0 = d.getRuleShadow(), inflation = px.ruleInflation(), target = d.getInflationTarget();
             double neutral0 = d.getNeutralEstimate();   // ASH2-N: the snapshot carries the town's own neutral
+            double yearInflation = px.inflation();
             double trend0 = d.getUnemploymentTrend(), unemployment0 = town.getPopulationManager().getUnemploymentRate();
             DebtManager.Strictness strictness = d.getStrictness();
             play(town, townAudit);
@@ -925,7 +926,7 @@ public class RateRuleCheck {
             bare.setNeutralEstimate(neutral0);
             bare.setUnemploymentTrend(trend0);
             bare.readLabour(unemployment0);   // the same pre-month labour evidence Game gives its rule, before learning
-            bare.ruleMonth(inflation, 0);
+            bare.ruleMonth(inflation, 0, yearInflation);
             boolean same = bits(bare.getPolicyRate(), d.getPolicyRate()) && bits(bare.getRuleShadow(), d.getRuleShadow())
                     && bits(bare.getNeutralEstimate(), d.getNeutralEstimate())
                     && bits(bare.getUnemploymentTrend(), d.getUnemploymentTrend()) && bits(bare.getLabourGap(), d.getLabourGap());

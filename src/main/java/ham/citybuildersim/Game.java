@@ -14968,7 +14968,7 @@ public class Game {
         } else if (debtManager.isAutopilot() && theRuleCanHoldTheDial()) {
             debtManager.ruleMonth(priceIndex.ruleInflation(),
                     fxRegime == ForeignAccounts.Regime.BAND && debtManager.getAim() == DebtManager.Aim.MIX
-                            ? DebtManager.CURRENCY_WEIGHT * foreign.currencyGap() : 0);
+                            ? DebtManager.CURRENCY_WEIGHT * foreign.currencyGap() : 0, priceIndex.inflation());
         } else {
             debtManager.followDial();
         }
