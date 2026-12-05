@@ -1029,9 +1029,16 @@ final class ZoningScreen {
     /** One dial of a card of several: its words, its key, its ladder (unbuilt) and where its thumb sits. */
     record Dial(Node words, String key, Ladder ladder, double at) { }
 
-    /** A dial card of several dials (ITS TAXES, the forest law): their words and ladders down the left, what they would do at the right, following whichever thumb moves. */
+    /** A dial's ladder on a card in the panel (UX21): the panel card's width less its padding and edge, where the wide card's 520 runs past it. */
+    static final double PANEL_LADDER = PanelPieces.CARD_WIDE - 26;
+
+    /**
+     * A dial card of several dials (ITS TAXES, the forest law): their words and ladders down the left, what they would do at the right,
+     * following whichever thumb moves. In the panel (`narrow`, UX21: the Land office draws Zoning there, where Policy never did) what they
+     * would do goes under the dials, and each ladder is PANEL_LADDER across: side by side the two need 800 px, and the figures ran past the side.
+     */
     static VBox multiDialCard(String svg, String title, String info, String status, List<Dial> dials,
-                              BiFunction<String, Double, List<Effect>> effectsAt, String caveat, String caveatWhole) {
+                              BiFunction<String, Double, List<Effect>> effectsAt, String caveat, String caveatWhole, boolean narrow) {
         // Kept (KP2b): the title strong where it is made - not made as words and set strong after.
         Node square = iconSquare(svg, Palette.MONEY, 28, 15);
         Label name = Kept.label(title);
@@ -1057,15 +1064,15 @@ final class ZoningScreen {
         double heldAt = 0;
         for (Dial d : dials) {
             left.getChildren().add(d.words());
-            left.getChildren().add(Kept.scope("dial:" + d.key(), () -> d.ladder().wide(520).onTrack(v -> fill.apply(d.key(), v)).build()));
+            left.getChildren().add(Kept.scope("dial:" + d.key(), () -> d.ladder().wide(narrow ? PANEL_LADDER : 520).onTrack(v -> fill.apply(d.key(), v)).build()));
             if (Math.abs(d.ladder().shown() - d.at()) > 1e-12) {
                 held = d.key();
                 heldAt = d.ladder().shown();
             }
         }
         fill.apply(held, heldAt);
-        left.setPrefWidth(520);
-        left.setMaxWidth(520);
+        left.setPrefWidth(narrow ? Region.USE_COMPUTED_SIZE : 520);
+        left.setMaxWidth(narrow ? Double.MAX_VALUE : 520);
         left.setMinWidth(0);
         Label what = Kept.label("WHAT IT WOULD DO");
         what.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
@@ -1074,10 +1081,12 @@ final class ZoningScreen {
             right.getChildren().add(Kept.scope("caveat", () -> infoLine(caveat, caveatWhole != null ? caveatWhole : caveat, true,
                     Palette.SIZE_LABEL, Palette.TEXT_MUTED, EFFECTS)));
         }
-        right.setMinWidth(260);
+        right.setMinWidth(narrow ? 0 : 260);
         HBox.setHgrow(right, Priority.ALWAYS);
         right.setMaxWidth(Double.MAX_VALUE);
-        VBox card = Kept.column(10, Kept.row(24, left, right));
+        // Each form in a scope of its own (Kept: one shape a scope).
+        Node body = narrow ? Kept.scope("stacked", () -> Kept.column(12, left, right)) : Kept.scope("side", () -> Kept.row(24, left, right));
+        VBox card = Kept.column(10, body);
         card.setMaxWidth(Double.MAX_VALUE);
         card.setStyle("-fx-padding: 12; -fx-background-color: " + Palette.RAISED + ";"
                 + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";");
@@ -1145,7 +1154,7 @@ final class ZoningScreen {
             return out;
         };
         return multiDialCard(Icons.GOVERNMENT, "ITS TAXES", TAXES_INFO, sameDials(name), dials, effects,
-                PolicyScreen.CAVEAT_LINE, PolicyScreen.CAVEAT);
+                PolicyScreen.CAVEAT_LINE, PolicyScreen.CAVEAT, ui.narrowNow());
     }
 
     /** The study's line: "The same dials as Policy › Taxes: a move here moves it for every Agriculture building." */
@@ -1201,7 +1210,7 @@ final class ZoningScreen {
         BiFunction<String, Double, List<Effect>> effects = (k, v) -> forestEffects(now, k, v == null ? 0 : v);
         return multiDialCard(Icons.TREES, "THE FOREST LAW", FOREST_INFO,
                 "The kept share is never under the protected: a law of more protected than kept keeps the protected.",
-                dials, effects, "In the long run, on the forest as it stands.", FOREST_INFO);
+                dials, effects, "In the long run, on the forest as it stands.", FOREST_INFO, ui.narrowNow());
     }
 
     /** THE CREW RULE (E) (0.7.142, batch I13; board 3's last line): Forestry's rule on the forest it may cut now, a card when there is one. */

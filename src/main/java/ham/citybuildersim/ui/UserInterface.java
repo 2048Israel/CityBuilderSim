@@ -5898,7 +5898,9 @@ public class UserInterface extends Application {
                                policyScreen.policyPage  = PolicyScreen.POLICY_HOME;    break;
             case "services":   servicesScreen.serviceArea = ServicesScreen.SERVICE_AREA_HOME;
                                servicesScreen.servicePage = ServicesScreen.SERVICE_HOME;   break;
-            default: break;     // land, population, government, reports hold none
+            case "land":       landScreen.zoningTab     = false;                       // the rail lands on Buy ground, Zoning behind its tab (UX21)
+                               landScreen.zoningPage    = null;                        break;
+            default: break;     // population, government, reports hold none
         }
     }
 

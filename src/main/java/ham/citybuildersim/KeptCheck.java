@@ -1878,6 +1878,23 @@ public class KeptCheck {
                 choice("the Ports mode", b -> { b.infraOpen("Ports", "All"); return null; }),
                 choice("the Roads mode again", b -> { b.infraOpen("Roads", "All"); return null; }));
         pageReshapedCaused(g, bench, page, 23, choices);
+        handOn(g, UX21_INFRA_HAND_ON, "Infrastructure");
+    }
+
+    /**
+     * The months UX21's pages hand the city on short of the pages they redrew: Infrastructure's four modes play 6 fewer than its five pages
+     * did (the Books page's PICTURE_MONTHS), and Sectors' three pages of a business 19 fewer than its five. WHY: the sections after them are
+     * tuned on the gate box to the months the city reaches there, and UX21's first box run on 0.9.279 reached the Government tab 25 months
+     * early (2822 for 2847), where the bank's room stayed nothing through its preferred and its new shares and section 71's paper went red.
+     * handOn() plays them at the end of each, so every later section reads the city it was tuned on.
+     */
+    static final int UX21_INFRA_HAND_ON = 6, UX21_SECTORS_HAND_ON = 19;
+
+    /** The months a redrawn block hands the city on short, played (quietly, as every section plays one) so the next block starts where it was tuned. */
+    static void handOn(Game g, int months, String block) throws Exception {
+        int from = g.getMonth();
+        for (int i = 0; i < months; i++) fx(() -> { month(g); return null; });
+        System.out.println("  " + block + " hands the city on at month " + g.getMonth() + " (" + (g.getMonth() - from) + " months played to where its old pages left it)");
     }
 
     /**
@@ -4380,6 +4397,7 @@ public class KeptCheck {
         for (String key : heldHere) g.getBusinessInvestment().releaseSector(key);
         sectorsControls();
         sectorsHover(g, bench, plain);
+        handOn(g, UX21_SECTORS_HAND_ON, "Sectors");
     }
 
     /**

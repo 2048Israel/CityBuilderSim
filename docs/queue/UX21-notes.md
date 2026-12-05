@@ -263,3 +263,18 @@ Not this batch's to edit (the manual changes at a milestone or at Jerus's word);
   trade by partner keep 6 and 7, and the books' money is 8. The books' switch reads Picture | Statement
   (`SectorScreen.viewFirst()`, UX22's `viewSwitch(PICTURE, ...)`). Investors keeps Summary | Statement, wide and in the
   panel. BooksPanelCheck section 7 asserts both words in both views.
+- The named reruns on the box (c4def25a0, the walk with The chain and the office's Zoning) and the pictures found three:
+  - c2166ece2: S4a wrote SectorsView's minus, the range's en dash, the empty range's em dash and the throttles' middle dot as
+    UTF-8 read back through Latin-1. The list's RUNNING AT read "82â□□90%". SectorsViewCheck section 7 reads the words' shapes
+    and `readsWhole` (no C1 control, no Â or â); every check before compared the words with themselves. The branch's diff
+    has no other such pair.
+  - PanelPagesCheck, 11 reds: the forest law in the panel, "0 m³" past the side. Policy never drew Zoning in the panel; the
+    Land office does. `ZoningScreen.multiDialCard` (the forest law, a zone's ITS TAXES) stacks WHAT IT WOULD DO under the
+    dials in the panel, each ladder `PANEL_LADDER` across, each form in its own Kept scope. The other land pages' reds were
+    the walk's: pressing the land rail kept the Zoning tab. `resetSection("land")` now lands on Buy ground and forgets the
+    zone page, as the Sectors rail lands on The list (the rail's rule: "forget where you were inside it").
+  - KeptCheck, 2 reds (section 71's paper, the bank under even the floor at month 2822). Main's gate (UX22's, on the box)
+    passed them at 2847. Every block from Bank (KP5) to the UX10 panel ran 25 months early: Infrastructure's run 6 (the
+    Books page's PICTURE_MONTHS) and Sectors' 19, mine both. `KeptCheck.handOn` plays `UX21_INFRA_HAND_ON` and
+    `UX21_SECTORS_HAND_ON` at the end of each, so the later blocks read the city they were tuned on. The panel block runs 78
+    short too (50 of it two business pages fewer), and nothing after it went red on the box: left as it is.
