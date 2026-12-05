@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-GCL1-fLzIzCas -->
-<!-- readiness: provisional -->
 ## changelog
 ### GCL1 — the display harnesses' spurious GCLocker out-of-memory — 2026-12-05, ready, see docs/queue/GCL1-notes.md
 Three dry runs (AP12, UX22, UX21) were lost to `Retried waiting for GCLocker too often` and an OutOfMemoryError in
