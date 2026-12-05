@@ -372,6 +372,18 @@ public final class ConstructionBench {
         });
     }
 
+    /** The line a Pull down row of a standing kind says about the ones kept back ("17 of 18 can go: the last one builds"), or null where it says none. */
+    public String heldLine(String name) throws Exception {
+        return FollowBench.fx(() -> {
+            String[] said = {null};
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (said[0] != null || !("building:" + name).equals(n.getProperties().get(ConstructionScreen.ROW)) || !PagePictures.shown(n)) return;
+                FrameBench.walk(n, k -> { if (said[0] == null && PagePictures.shown(k) && k.getProperties().containsKey(ConstructionScreen.HELD) && k instanceof Labeled l) said[0] = l.getText(); });
+            });
+            return said[0];
+        });
+    }
+
     /** A row of Pull down's list picked as a click on it picks it (a shell's with shell); false with none. */
     public boolean pickRow(String name, boolean shell) throws Exception {
         boolean[] done = {false};

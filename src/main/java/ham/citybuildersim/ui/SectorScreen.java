@@ -203,6 +203,16 @@ final class SectorScreen {
         showSectorMenu();
     }
 
+    /** One business's income statement in the Statement view, in one draw (UX23: the map card's "Its statement"): its books at Income with the Statement view on. */
+    void openSectorStatement(Sector sector) {
+        openSector = sector;
+        economy = false;
+        land(STATEMENTS[0]);
+        statementView = true;
+        ui.innerScrollAt.remove("showSectorMenu:body");
+        showSectorMenu();
+    }
+
     /** One of the open business's pages, at its top; one of today's five names lands where land() says. */
     void open(String page) {
         land(page);

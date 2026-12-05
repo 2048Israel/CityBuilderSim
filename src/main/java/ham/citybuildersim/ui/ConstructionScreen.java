@@ -72,7 +72,7 @@ final class ConstructionScreen {
     /** What the page's nodes carry for a bench to read them by (Node.getProperties()): a row's site and its group, a group's head, a payer's tag, a finish bar's months, a mark's months. */
     static final String ROW = "construction.row", GROUP = "construction.group", HEAD = "construction.head", TAG = "construction.tag",
             FINISH = "construction.finish", AXIS = "construction.axis", MARK = "construction.mark", MARK_MONTHS = "construction.mark.months",
-            BAR = "construction.bar", NAME = "construction.name";
+            BAR = "construction.bar", NAME = "construction.name", HELD = "construction.held";
 
     private final UserInterface ui;
 
@@ -101,6 +101,15 @@ final class ConstructionScreen {
         focus = key;
         tab = LIST;
         draw();
+    }
+
+    /** Pull down with a kind picked and staged, nothing pulled down (UX23: the map card's Pull down): the staging card asks Demolish before anything is. */
+    void pullDownOn(BuildingsTemplate t) {
+        pick = t.getName();
+        pickShell = false;
+        count = 1;
+        filter = "";
+        showTab(PULL_DOWN);
     }
 
     void showTab(String which) {
@@ -1155,10 +1164,21 @@ final class ConstructionScreen {
             Label label = Kept.label(name);
             label.setWrapText(false);
             label.setStyle(Palette.words(Palette.SIZE_BODY, on ? Palette.TEXT_HEAD : Palette.TEXT_LABEL));
+            VBox said = Kept.column(1, label);
+            // UX23 (CHECK 3): fewer than stand can go where the model keeps some back (the builders' last depot, the port that links an island), and the row says why.
+            String why = shell || t == null ? null : ui.game.demolishHeldBack(t);
+            if (why != null) {
+                said.getChildren().add(Kept.scope("held", () -> {
+                    Label held = caption(String.format("%,d of %,d can go: %s", n, ui.game.standingToDemolish(t), why));
+                    held.setWrapText(false);
+                    held.getProperties().put(HELD, why);
+                    return held;
+                }));
+            }
             Region gap = Kept.region();
             HBox.setHgrow(gap, Priority.ALWAYS);
             Label howMany = figureLabel(String.format("%,d", n), Palette.TEXT_MUTED);
-            HBox row = Kept.row(8, icon, label, gap, howMany);
+            HBox row = Kept.row(8, icon, said, gap, howMany);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setStyle("-fx-padding: 6 8 6 8; -fx-cursor: hand; -fx-background-radius: " + Palette.RADIUS + ";"
                     + (on ? " -fx-background-color: " + Palette.PINNED + "; -fx-border-color: " + Palette.BUILDING

@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Callable;
 
@@ -121,6 +122,9 @@ public class ConstructionPageCheck {
         out.println(fails == 0 ? "ConstructionPageCheck: all OK (" + asserted + " assertions)" : "ConstructionPageCheck: " + fails + " FAILED (of " + asserted + " assertions)");
         System.exit(fails == 0 ? 0 : 1);
     }
+
+    /** The builders' yards section 6 stands in the young town, so that the last is the one Pull down keeps (PT1-M4). */
+    static final int YARDS = 4;
 
     static boolean runs(int section) {
         String only = System.getProperty("construction.only", "");
@@ -830,8 +834,18 @@ public class ConstructionPageCheck {
         int was = fails;
         section(6, "Pull down", city);
         open();
-        b.openTab("Pull down");
         BuildingManager bm = bm();
+        // UX23 (CHECK 3): the young town stands builders' yards and no other depot, so the last of them is kept (PT1-M4) and Pull down's row says so: its depots are scrapped, as the
+        // model's own checks scrap buildings (BuildingsStacks.removeQuantity()), and yards stood to YARDS.
+        BuildingsTemplate yard = bm.getTemplateByName("Builders' Yard"), depot = bm.getTemplateByName("Construction Depot");
+        long stood = FollowBench.fx(() -> {
+            if (city.contains("young")) {
+                bm.getStack(depot).removeQuantity(bm.getQuantity(depot.getId()));
+                if (g.standingToDemolish(yard) < YARDS) bm.addStack(yard, YARDS - g.standingToDemolish(yard), true);
+            }
+            return g.standingToDemolish(yard);
+        });
+        b.openTab("Pull down");
         check(city + ": the page says to pick it on the map or find it here, and has the find box", b.words().stream().anyMatch(w -> w.equals("Pick it on the map, or find it here")) && b.find() != null
                 && b.find().getPromptText().startsWith("Find a building"), b.words().toString());
 
@@ -867,6 +881,40 @@ public class ConstructionPageCheck {
         check(city + ": BUSINESSES' AND LANDLORDS' lists the " + theirs.size() + " kinds bought out first (isBuyOutable()), by count", pageTheirs.equals(wantTheirs)
                 && "BUSINESSES' AND LANDLORDS' · BOUGHT OUT FIRST".equals(theirHead), pageTheirs + " vs " + wantTheirs + " " + theirHead);
         check(city + ": fixture: the city has kinds of both to pull down and to buy out", !mine.isEmpty() && !theirs.isEmpty(), mine.size() + " " + theirs.size());
+
+        // UX23 (CHECK 3): fewer can go than stand where the model keeps some back (the builders' last depot, the port that links an island), and the row says why in the
+        // model's words, while a row with none kept back says nothing.
+        List<String[]> heldBack = new ArrayList<>();
+        int[] keptBack = { 0, 0 };
+        FollowBench.fx(() -> {
+            List<String[]> both = new ArrayList<>(mine);
+            both.addAll(theirs);
+            for (String[] s : both) {
+                BuildingsTemplate t = bm.getTemplateByName(s[0]);
+                String why = g.demolishHeldBack(t);
+                if (why != null) {
+                    keptBack[0]++;
+                    // The builders' last depot keeps one back: one fewer can go than stand.
+                    if (Game.LAST_DEPOT_WORDS.equals(why) && g.demolishable(t) != g.standingToDemolish(t) - 1) keptBack[1]++;
+                }
+                heldBack.add(new String[] {s[0], why == null ? null : String.format("%,d of %,d can go: %s", g.demolishable(t), g.standingToDemolish(t), why)});
+            }
+            return null;
+        });
+        int sayingWrong = 0;
+        StringBuilder wrongRows = new StringBuilder();
+        for (String[] row : heldBack) {
+            String said = b.heldLine(row[0]);
+            if (!java.util.Objects.equals(said, row[1])) {
+                sayingWrong++;
+                wrongRows.append(" [").append(row[0]).append(": ").append(said).append(" for ").append(row[1]).append(']');
+            }
+        }
+        check(city + ": a row says why fewer can go than stand, as the model does, and one with none kept back says nothing (" + keptBack[0] + " kept back of " + heldBack.size() + ")",
+                sayingWrong == 0 && keptBack[1] == 0, sayingWrong + " wrong" + wrongRows);
+        check(city + ": fixture: the young town's builders' last depot is kept back, so its yards say \"N of M can go: " + Game.LAST_DEPOT_WORDS + "\"",
+                !city.contains("young") || Objects.equals(String.format("%,d of %,d can go: %s", stood - 1, stood, Game.LAST_DEPOT_WORDS), b.heldLine("Builders' Yard")), keptBack[0] + " kept back, said " + b.heldLine("Builders' Yard") + ", " + stood + " yards and "
+                        + FollowBench.fx(() -> bm.getQuantity(bm.getTemplateByName("Construction Depot").getId())) + " depots stand");
 
         // The find box narrows both lists.
         String word = mine.isEmpty() ? "road" : mine.get(0)[0].substring(0, Math.min(4, mine.get(0)[0].length())).toLowerCase();
