@@ -498,18 +498,27 @@ public final class Icons {
             case ham.citybuildersim.Sectors.CONSTRUCTION:      return CRANE;
             case ham.citybuildersim.Sectors.HEAVY_INDUSTRY:    return INGOT;
             case ham.citybuildersim.Sectors.MINING:            return PICK;
-            case ham.citybuildersim.Sectors.MATERIALS:         return BUILD;
+            case ham.citybuildersim.Sectors.MATERIALS:         return BRICKS;
             case ham.citybuildersim.Sectors.BUSINESS_SERVICES: return OFFICES;
             case ham.citybuildersim.Sectors.MANUFACTURING:     return GEAR;
             case ham.citybuildersim.Sectors.AGRICULTURE:       return FARMS;
             case ham.citybuildersim.Sectors.FOOD_PROCESSING:   return CAN;
-            case ham.citybuildersim.Sectors.FREIGHT:           return RAIL;
+            case ham.citybuildersim.Sectors.FREIGHT:           return LORRY;
             case ham.citybuildersim.Sectors.AUTOMOTIVE:        return VEHICLES;
             case ham.citybuildersim.Sectors.LUXURY_RETAIL:     return LUXURY;
             case ham.citybuildersim.Sectors.RESTAURANTS:       return FOOD;
-            // ...the wells, a drop of oil, and the refinery, a plant (0.7.62).
-            case ham.citybuildersim.Sectors.OIL:               return DROP;
+            // ...the wells, a derrick (a drop of oil before UX21), and the refinery, a plant (0.7.62).
+            case ham.citybuildersim.Sectors.OIL:               return WELL;
             case ham.citybuildersim.Sectors.REFINING:          return INDUSTRY;
+            // UX21: each its own buildings' icon on Build (BuildingLook), so no two sectors read alike at 14 px
+            case ham.citybuildersim.Sectors.COAL_MINING:       return MINE_CART;
+            case ham.citybuildersim.Sectors.QUARRYING:         return STONE;
+            case ham.citybuildersim.Sectors.CEMENT_CONCRETE:   return ROTARY_KILN;
+            case ham.citybuildersim.Sectors.COPPER_MINING:     return HEADFRAME;
+            case ham.citybuildersim.Sectors.COPPER_REFINING:   return LADLE;
+            case ham.citybuildersim.Sectors.FORESTRY:          return TREES;
+            case ham.citybuildersim.Sectors.WOOD_PRODUCTS:     return LOGS;
+            case ham.citybuildersim.Sectors.GOLD_MINING:       return GOLD_PAN;
             default:                                           return SECTOR;
         }
     }
@@ -921,6 +930,9 @@ public final class Icons {
 
     /** Three bars. */
     public static final String GOLD_BARS = "M2 20l2-6h5l2 6z M13 20l2-6h5l2 6z M7.5 10l2-6h5l2 6z";
+
+    /** A prospector's pan with two nuggets (UX21): Gold Mining's own, apart from Iron & Steel's ingot. */
+    public static final String GOLD_PAN = "M2 12h20 M4 12a8 6 0 0 0 16 0 M8 12l1.5-3h3l1 3 M13.5 12l1-2h2l1 2";
 
     /** A furnace under its three electrodes, the melt in it. */
     public static final String ARC_FURNACE = "M3 10h18v5a6 6 0 0 1 -6 6H9a6 6 0 0 1 -6-6z M8 10V3 M12 10V3 M16 10V3 M7.5 15c1.5-1.2 3-1.2 4.5 0s3 1.2 4.5 0";

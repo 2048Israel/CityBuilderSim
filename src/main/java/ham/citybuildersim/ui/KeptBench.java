@@ -1153,6 +1153,20 @@ public final class KeptBench {
         });
     }
 
+    /** Infrastructure's tab opened on one of its four modes (UX21 S8a): as infrastructure(), but its home is `mode` ("Roads", "Transit", "Freight" or "Ports"). */
+    public Page infrastructureAt(String mode) {
+        InfrastructureScreen s = ui.infrastructureScreen;
+        return new Page("Infrastructure's " + mode + " mode", "showInfrastructureMenu", () -> s.pool, pool -> {
+            List<ham.citybuildersim.CityNeeds.Need> all = ham.citybuildersim.CityNeeds.measure(ui.game, SummaryScreen.WORDS);
+            return timed(pool, () -> s.drawPage(all));
+        }, () -> {
+            s.infraPage = mode;
+            s.freightDivision = "All";
+            s.detailsOpen.clear();
+            s.forget();
+        });
+    }
+
     /** Services' tab: the sub-page `serviceArea` and `servicePage` name, over its fold state. */
     public Page services() {
         ServicesScreen s = ui.servicesScreen;
@@ -1185,22 +1199,115 @@ public final class KeptBench {
         });
     }
 
-    /** The land office's funding page for these plots (Game.landNeedsFunding() holds for them). */
+    /**
+     * The land office's Zoning tab at a page (UX21 S7a): null for the ground, or a zone's ("zone:Agriculture"). The proposal is Policy's, as
+     * on the screen; the page is drawn as the tab draws it, in the form the interface is in.
+     */
+    public Page landZoning(String page) {
+        LandScreen s = ui.landScreen;
+        return new Page("the land office's zoning", "showLandMenu", () -> s.pool, pool -> {
+            // What showLandMenu() works out before its draw.
+            s.ensureMap();
+            s.noteShelf();
+            s.chooseSide();
+            LandScreen.Next next = s.next();
+            s.zoningAt(page);
+            return timed(pool, () -> s.drawOffice(next));
+        }, () -> {
+            s.forget();
+            s.nextCount = 5;
+            s.detailsOpen = false;
+        });
+    }
+
+    /** The land office with these plots' funding unfolded, as showLandFunding() states it (Game.landNeedsFunding() holds for them): in their row for one plot, under THE BEST OFFERS for several. */
     public Page landFunding(List<Integer> ids) {
         LandScreen s = ui.landScreen;
-        return new Page("the funding page", "showLandFunding", () -> s.pool, pool -> {
+        return new Page("the land office with its funding unfolded", "showLandMenu", () -> s.pool, pool -> {
+            // What showLandFunding() and showLandMenu() work out before the draw.
             s.ensureMap();
-            return timed(pool, () -> s.drawFunding(ids));
+            s.stageFunding(ids);
+            s.noteShelf();
+            s.chooseSide();
+            LandScreen.Next next = s.next();
+            return timed(pool, () -> s.drawOffice(next));
         }, s::forget);
     }
 
-    /** The page for when the city fell short: `bought` of `asked` plots, the loan `paper` taken (null: the vault's dollars). */
+    /** The land office with a buy that fell short said, as showFellShort() states it: `bought` of `asked` plots, the loan `paper` taken (null: the vault's dollars), as the red line under THE BEST OFFERS. */
     public Page landFellShort(String paper, int bought, int asked) {
         LandScreen s = ui.landScreen;
-        return new Page(paper == null ? "the fell-short page (the vault's dollars)" : "the fell-short page (a " + paper + ")", "showLandFellShort", () -> s.pool, pool -> {
+        return new Page(paper == null ? "the land office with a short buy said (the vault's dollars)" : "the land office with a short buy said (a " + paper + ")", "showLandMenu", () -> s.pool, pool -> {
+            // What showFellShort() and showLandMenu() work out before the draw.
             s.ensureMap();
-            return timed(pool, () -> s.drawFellShort(paper, bought, asked));
+            s.stageFellShort(List.of(), paper, bought, asked);
+            s.noteShelf();
+            s.chooseSide();
+            LandScreen.Next next = s.next();
+            return timed(pool, () -> s.drawOffice(next));
         }, s::forget);
+    }
+
+    /** landZoning(page) under a name of the harness's own (UX21 S8a): the ground and a zone's page are two pages of the one tab, and the harness's lines say which. */
+    public Page landZoning(String name, String page) {
+        LandScreen s = ui.landScreen;
+        return new Page(name, "showLandMenu", () -> s.pool, pool -> {
+            // What showLandMenu() works out before its draw.
+            s.ensureMap();
+            s.noteShelf();
+            s.chooseSide();
+            LandScreen.Next next = s.next();
+            s.zoningAt(page);
+            return timed(pool, () -> s.drawOffice(next));
+        }, () -> {
+            s.forget();
+            s.nextCount = 5;
+            s.detailsOpen = false;
+        });
+    }
+
+    /**
+     * The land office's Zoning tab on whatever page it stands at (UX21 S8a): landZoning(page) draws the page it was made for, so a choice cannot
+     * move it; this one's draw leaves the page to the hands (landZoningOpen, landZoningLine, the policy proposal), so a reshaping section walks
+     * the ground, a zone's page and its picker through one Page. It opens on the ground with nothing unfolded and nothing staged.
+     */
+    public Page landZoningTab() {
+        LandScreen s = ui.landScreen;
+        return new Page("the land office's Zoning tab", "showLandMenu", () -> s.pool, pool -> {
+            // What showLandMenu() works out before its draw.
+            s.ensureMap();
+            s.noteShelf();
+            s.chooseSide();
+            LandScreen.Next next = s.next();
+            return timed(pool, () -> s.drawOffice(next));
+        }, () -> {
+            s.forget();
+            s.nextCount = 5;
+            s.detailsOpen = false;
+            s.zoningAt(null);
+            ui.policyScreen.dropProposal();
+        });
+    }
+
+    /** The Zoning tab put on a page, as its door would (null: the ground; a zone's, "zone:Agriculture"), a proposal about another page dropped; the next draw shows it. */
+    public void landZoningOpen(String page) {
+        ui.landScreen.zoningAt(page);
+        ui.policyScreen.dropProposal();
+    }
+
+    /** The office on its Buy ground tab again, as the tab chip would leave it (the Zoning tab's page and lines stay as they are); the next draw shows it. */
+    public void landBuyTab() {
+        ui.landScreen.zoningTab = false;
+    }
+
+    /** A line of the Zoning tab (its sector picker, "zoning:pick") unfolded or folded, as a click on it would. */
+    public void landZoningLine(String key, boolean open) {
+        fold(ui.landScreen.zoningLines, key, open);
+    }
+
+    /** The funding dropdown of one way ("bond" or "bill") unfolded on the office's funding, or none (null): the term a row's card is quoting. */
+    public void landTermOpen(String way) {
+        ui.landScreen.landTermOpen = way == null ? null : ham.citybuildersim.GapFunding.Way.valueOf(way.toUpperCase(java.util.Locale.ROOT));
     }
 
     /** A page drawn kept from its screen's own pool (an arrival from another screen forgets it first, as keepMenu does): the draw's own milliseconds. */
@@ -2247,6 +2354,11 @@ public final class KeptBench {
     public boolean landReceipt() {
         String r = ui.game.getLastLandReceipt();
         return r != null && !r.isEmpty();
+    }
+
+    /** Whether the city owns no ore and no oil: the office draws one line, "Ore and oil: none owned", where it would draw the Ore card (UX9). */
+    public boolean landOreEmpty() {
+        return ui.landScreen.oreEmpty();
     }
 
     /** Whether the city owns ground on a second landmass, so that the office lists its ground by landmass (a table kept since KP4: SectorScreen.oilTable, whose rows are scopes). */
@@ -3310,6 +3422,9 @@ public final class KeptBench {
                 case "limitCell" -> n instanceof VBox && n.getOnMouseClicked() != null && style.contains("-fx-padding: 0 14 0 14");
                 case "landRow" -> n instanceof Pane && style.contains("-fx-padding: 0 6 0 6; -fx-background-radius: 4");
                 case "oreCard" -> n instanceof Pane && Kept.tipOf(n) != null && Kept.tipOf(n).getText().startsWith("Mines are built under Build");
+                // UX21 S8a: the Buy ground tab's offer row (UX21 S7b drew it as a card of its own, "landRow"'s style gone).
+                case "landOffer" -> n instanceof HBox && n.getOnMouseClicked() != null
+                        && style.contains("-fx-padding: 8 10 8 10; -fx-background-radius: 8") && style.contains("-fx-cursor: hand");
                 case "doorCard" -> n instanceof VBox && n.getOnMouseClicked() != null && style.contains("-fx-background-radius: 8")
                         && style.contains("-fx-cursor: hand");
                 case "jobTile" -> n instanceof VBox && n.getOnMouseClicked() != null && style.contains("-fx-border-width: 3 1 1 1");
@@ -3319,7 +3434,7 @@ public final class KeptBench {
                 case "buildCategory" -> n.getProperties().containsKey(BuildPanel.CATEGORY);
                 case "buildFamily" -> n.getProperties().containsKey(BuildPanel.FAMILY);
                 case "sectorCard" -> n instanceof VBox && n.getOnMouseClicked() != null
-                        && style.contains("-fx-padding: 12; -fx-cursor: hand; -fx-background-color: " + Palette.RAISED);
+                        && n.getId() != null && n.getId().startsWith("sectors.row.");
                 // KP5: the Bank's door cards (BankScreen.doorCard), a rung's name on the rate ladder (a door with " ›", in a row of the ladder),
                 // Finances' area cards and the hub's rows of the book, and since UX11 a row of a wide table that opens (the bond market's issues, the fund's holdings).
                 case "bankCard" -> n instanceof VBox && n.getOnMouseClicked() != null
@@ -4346,7 +4461,8 @@ public final class KeptBench {
         SectorScreen s = ui.sectorScreen;
         return new Page(name, "showSectorMenu", () -> s.pool, pool -> timed(pool, s::drawPage), () -> {
             s.forget();
-            s.sectorsExpanded = false;
+            s.listOrder = ham.citybuildersim.SectorsView.Order.FAMILY;
+            s.topPage = SectorScreen.TOP_PAGES[1];
             s.detailsOpen.clear();
             for (ham.citybuildersim.Sector each : ui.game.getSectors().all()) s.linesOpen(each).clear();
             s.showChange = true;
@@ -4376,15 +4492,50 @@ public final class KeptBench {
         s.statementView = statement;
     }
 
-    /** The list's cards open to their second row (Show more) or folded to the first (Show less). */
+    /** The list sorted by what the businesses kept (the old Show more: UX21 took the card's second row away) or by family (Show less). */
     public void sectorsMore(boolean more) {
-        ui.sectorScreen.sectorsExpanded = more;
+        ui.sectorScreen.listOrder = more ? ham.citybuildersim.SectorsView.Order.KEPT : ham.citybuildersim.SectorsView.Order.FAMILY;
     }
 
-    /** The panel's list with its line for the businesses with nothing built open or folded (UX10). */
+    /** The list sorted by what the businesses run at (the old open line for the businesses with nothing built: UX21 folds them by why) or by family. */
     public void sectorsNothing(boolean open) {
-        if (open) ui.sectorScreen.detailsOpen.add(SectorPanel.NOTHING);
-        else ui.sectorScreen.detailsOpen.remove(SectorPanel.NOTHING);
+        ui.sectorScreen.listOrder = open ? ham.citybuildersim.SectorsView.Order.RUNS : ham.citybuildersim.SectorsView.Order.FAMILY;
+    }
+
+    /** The Sectors tab's three top pages by the words on their tabs (UX21 S8a): The economy, The list, The chain. */
+    public static List<String> sectorsTops() {
+        return List.of(SectorScreen.TOP_PAGES);
+    }
+
+    /** The list's three orders by the words on their chips (UX21 S8a): By family, By what it kept, By what it runs at. */
+    public static List<String> sectorsOrders() {
+        return List.of(SectorScreen.ORDER_WORDS);
+    }
+
+    /** The chain's views by the words on their chips (UX21 S8a). */
+    public static List<String> sectorsChainViews() {
+        return List.of(SectorScreen.CHAIN_VIEWS);
+    }
+
+    /** The order book behind the Investors page's ITS SHARE card (UX21 S5c: "Order book ▸") of a business unfolded or folded, as a click on its switch would; a business with no shares has none. */
+    public void sectorsShareBook(String key, boolean open) {
+        fold(ui.sectorScreen.detailsOpen, "share:" + ham.citybuildersim.Equity.indexOf(key), open);
+    }
+
+    /** The screen on a top page (by its tab's words), no business open, as a tab would put it; the next draw shows it. */
+    public void sectorsTop(String top) {
+        ui.sectorScreen.openSector = null;
+        ui.sectorScreen.topPage = top;
+    }
+
+    /** The list in one of its orders (by the words on its chip: sectorsOrders()), as the chip would sort it. */
+    public void sectorsOrder(String word) {
+        ui.sectorScreen.listOrder = ham.citybuildersim.SectorsView.Order.values()[Math.max(0, sectorsOrders().indexOf(word))];
+    }
+
+    /** The chain on one of its views (by the words on its chip: sectorsChainViews()). */
+    public void sectorsChainView(String view) {
+        ui.sectorScreen.chainView = view;
     }
 
     /** Freight's Operations page on one of its divisions, by the words on its chip. */
@@ -4447,6 +4598,47 @@ public final class KeptBench {
     public void sectorsColumns(boolean change, boolean share) {
         ui.sectorScreen.showChange = change;
         ui.sectorScreen.showShare = share;
+    }
+
+    /* ----- UX21 S8b: a business's The books ----- */
+
+    /** A business's statement of cash flows unfolded from its bottom lines, or folded to them, as a click on its toggle would (the key SectorScreen.foldKey makes). */
+    public void sectorsCashFold(String key, boolean open) {
+        fold(ui.sectorScreen.detailsOpen, key + ":" + SectorScreen.CASH + ":fold", open);
+    }
+
+    /** A business's page opened by a name of today's five through the screen's real door (openSectorBooks): "Cash & debt" lands The books at its statement and its scroll lands there once the page is laid out. */
+    public void sectorsDoor(String key, String name) {
+        ensureWindow();
+        ui.sectorScreen.openSectorBooks(ui.game.getSectors().byKey(key), name);
+    }
+
+    /** The statement a door landed The books at (null before one did), and the part of the page its scroll landed on (null before one has). */
+    public String sectorsBooksAt() {
+        return ui.sectorScreen.booksAt;
+    }
+
+    public String sectorsBooksLanded() {
+        return ui.sectorScreen.booksLanded;
+    }
+
+    /** The open business's page scroller (null with none drawn). */
+    public ScrollPane sectorsScroller() {
+        return ui.sectorScreen.body;
+    }
+
+    /** The node on the page with this id (a card of The books: "sector.books.cashflows"), or null. */
+    public Node sectorsBooksNode(String id) {
+        return find(column, Node.class, n -> id.equals(n.getId()));
+    }
+
+    /** Every word under a node, in the order it is laid out (a card's labels). */
+    public static List<String> wordsUnder(Node root) {
+        List<String> out = new ArrayList<>();
+        each(root, n -> {
+            if (n instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) out.add(l.getText());
+        });
+        return out;
     }
 
     /** The Sectors tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). */
@@ -4570,7 +4762,7 @@ public final class KeptBench {
     public String[][] sectorsWords(String key) {
         ham.citybuildersim.SectorBooks books = ui.game.getSectorBooks();
         List<ham.citybuildersim.Sector> order = ui.sectorScreen.marketOrder();
-        SectorScreen.ListFigures l = SectorScreen.listFigures(books, order);
+        ham.citybuildersim.SectorsView.Figures l = ham.citybuildersim.SectorsView.figures(books, order);
         List<String[]> out = new ArrayList<>();
         out.add(new String[]{SectorScreen.m(l.before()) + "/mo", SectorScreen.m(l.kept()) + "/mo"});
         if (key == null) {

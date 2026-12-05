@@ -458,7 +458,8 @@ public final class MapWaitBench {
             LandScreen.MapCard card = ui.landScreen.mapCard(List.of(id), java.util.Map.of()); return card != null && card.funding() && card.loans().isEmpty(); });
     }
     public boolean fundingFor(List<Integer> ids) throws Exception {
-        return fx(() -> "showLandFunding".equals(ui.currentScreen) && (Boolean) get(map(), "backFromFunding")
+        // The funding unfolds in the Land office (UX21 S7b): the office's screen, with the plots' funding open on it.
+        return fx(() -> "showLandMenu".equals(ui.currentScreen) && ids.equals(ui.landScreen.fundingIds) && (Boolean) get(map(), "backFromFunding")
                 && get(map(), "bought") != null && ids.equals(get(get(map(), "bought"), "ids")));
     }
     public boolean offerVisible() throws Exception { return fx(() -> ((javafx.scene.Node) get(map(), "buyBox")).isVisible()); }

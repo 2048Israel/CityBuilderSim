@@ -128,6 +128,12 @@ public final class PagePictures {
         // (UX16) ...and the same page for plots the town is short for, the bond's dropdown unfolded on the bond at 10 years and the bill moved to 12 months.
         out.add(new Page("land-funding-term", () -> landFunding(ui, g, 12, 10, GapFunding.Way.BOND)));
         out.add(new Page("land-short", () -> { ui.pressRail("land"); ui.landScreen.showFellShort("bond", 2, 5); }));
+        // (UX21) The office's Zoning tab (Policy › Zoning's pages, moved): the ground, and the first zone's own page where the city has one.
+        out.add(new Page("land-zoning", () -> { ui.pressRail("land"); ui.landScreen.openZoning(null); }));
+        if (!g.getZoning().zones().isEmpty()) {
+            String zone = ZoningScreen.zonePage(g.getZoning().zones().get(0).sector());
+            out.add(new Page("land-zoning-zone", () -> { ui.pressRail("land"); ui.landScreen.openZoning(zone); }));
+        }
         out.add(new Page("people", () -> ui.pressRail("population")));
         out.add(new Page("people-household", () -> { ui.pressRail("population"); ui.peopleScreen.showHouseholdMenu(); }));
         for (String[] sp : KeptBench.servicesPages()) {
@@ -140,6 +146,8 @@ public final class PagePictures {
         out.add(new Page("sectors", () -> ui.pressRail("sector")));
         // (UX20) Sectors' first chip, what the city makes: it was Government's Output page.
         out.add(new Page("sectors-economy", () -> { ui.pressRail("sector"); ui.sectorScreen.openEconomy(); }));
+        // (UX21) ...and its third, the chain.
+        out.add(new Page("sectors-chain", () -> { ui.pressRail("sector"); ui.sectorScreen.openTop(SectorScreen.TOP_PAGES[2]); }));
         Sector books = booksSector(g);
         if (books != null) {
             for (String p : SectorScreen.SECTOR_PAGES) {

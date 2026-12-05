@@ -1,4 +1,4 @@
-# BooksBench.java - 510 lines · 54 methods · 6 constants · interface
+# BooksBench.java - 675 lines · 90 methods · 8 constants · interface
 
 `ham/citybuildersim/ui/BooksBench.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -13,9 +13,9 @@
 > 
 > <p>The window is SteadyBench's: the game's own, at 1920x1080, transparent and off the screen.
 
-**Uses:** [FollowBench](FollowBench.md) (16), [GovernmentScreen](GovernmentScreen.md) (14), [PagePictures](PagePictures.md) (7), [SectorPanel](SectorPanel.md) (5), [FrameBench](FrameBench.md) (4), [Palette](Palette.md) (4), [Sector](Sector.md) (4), [Pieces](Pieces.md) (3), [Game](Game.md) (2), [UserInterface](UserInterface.md) (2), [FreightView](FreightView.md) (2), [SectorScreen](SectorScreen.md) (2), [Money](Money.md) (2), [CityNeeds](CityNeeds.md) (2), [EconomyPage](EconomyPage.md) (1)
+**Uses:** [FollowBench](FollowBench.md) (32), [SectorScreen](SectorScreen.md) (23), [GovernmentScreen](GovernmentScreen.md) (14), [PagePictures](PagePictures.md) (7), [Palette](Palette.md) (5), [StatementView](StatementView.md) (5), [FrameBench](FrameBench.md) (4), [Pieces](Pieces.md) (4), [SectorBooks](SectorBooks.md) (4), [Money](Money.md) (3), [Sector](Sector.md) (3), [SectorStatements](SectorStatements.md) (3), [Sankey](Sankey.md) (3), [Game](Game.md) (2), [UserInterface](UserInterface.md) (2), [FreightView](FreightView.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [BuildCard](BuildCard.md) (2), [CityNeeds](CityNeeds.md) (2), [SectorPanel](SectorPanel.md) (2), [SectorsView](SectorsView.md) (1), [EconomyPage](EconomyPage.md) (1), [Formats](Formats.md) (1), [SankeyPane](SankeyPane.md) (1), [SectorFlow](SectorFlow.md) (1)
 
-**Used by (2):** [BooksPanelCheck](BooksPanelCheck.md), [SankeyCheck](SankeyCheck.md)
+**Used by (3):** [BooksPanelCheck](BooksPanelCheck.md), [KeptCheck](KeptCheck.md), [SankeyCheck](SankeyCheck.md)
 
 ## Sections
 
@@ -23,7 +23,8 @@
 |---:|---|
 | 155 | · what is on the page |
 | 287 | · what the screens draw from, for a check to add up |
-| 434 | · the walk |
+| 460 | · The books (UX21, S5b): the Statement view's rows, the Picture's Sankey and its doors |
+| 599 | · the walk |
 
 ## Constants
 
@@ -35,6 +36,8 @@
 | 293 | `BooksBench.READING` | `Palette.SIZE_BODY` | The smallest size words a player reads are drawn in. |
 | 296 | `BooksBench.NOTHING` | `Money.NOTHING` | The least an amount with a line of its own is. |
 | 305 | `BooksBench.CONSTRUCTION_HEAVY` | `EconomyPage.CONSTRUCTION_HEAVY` | The share of a month's output that is construction put up, from which The economy says the town is mostly building. |
+| 436 | `BooksBench.SPENT` | `Palette.TEXT_SPENT` | The tone of a figure that is nothing (a side of the chain that is $0), as the screens write it. |
+| 496 | `BooksBench.PICTURE` | `StatementView.PICTURE, SUMMARY = StatementView.SUMMARY` | The switch's first word on The books (UX22's) and on Investors. |
 
 ## Fields (state)
 
@@ -48,14 +51,14 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 30 | 481 | **type** `public final class BooksBench` | The real window with a page in its panel, measured for BooksPanelCheck (UX10): what of the page lies past the panel, what words are cut short, and what words lie over others. |
+| 30 | 646 | **type** `public final class BooksBench` | The real window with a page in its panel, measured for BooksPanelCheck (UX10): what of the page lies past the panel, what words are cut short, and what words lie over others. |
 | 43 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 | 48 | 20 | `public BooksBench(Game g) throws Exception` | The game's window on this city, as it lands after a load. |
 | 70 | 3 | `public void sectors() throws Exception` | The Sectors list, opened as its rail button opens it. |
 | 75 | 3 | `public void economy() throws Exception` | Sectors' first chip, The economy, as the chip opens it (UX20: it was Government's Output page). |
 | 80 | 3 | `public void finances(String area, String page) throws Exception` | A Finances page, as its chip opens it (UX20: it has the debt-against-output door to The economy). |
 | 85 | 7 | `public void sector(String key, String page, boolean statement) throws Exception` | One business's page, as a click on its row and a chip would open it, in a view. |
-| 94 | 3 | `public void sectorsMore(boolean more) throws Exception` | The Sectors list's "with nothing built" line opened or folded. |
+| 94 | 3 | `public void sectorsOrder(ham.citybuildersim.SectorsView.Order order) throws Exception` | The Sectors list sorted so: what a click on one of its three sort chips does. |
 | 99 | 8 | `public void division(String label) throws Exception` | Freight's Operations page on one of its divisions, by the words on its chip. |
 | 109 | 3 | `public void government(String page) throws Exception` | A Government page, as its chip opens it. |
 | 114 | 1 | `public void wide() throws Exception` | The page on show opened wide: the path line's Wide. |
@@ -80,7 +83,7 @@
 | 226 | 10 | `public void tile(String label) throws Exception` | The top strip's tile under a label ("GDP") clicked: the node over its words that takes the click. |
 | 238 | 48 | `public List<String> faults() throws Exception` | What is wrong with the page in the width it has: every node past the page's edge or its card's, every text cut short, every two texts one over the other. |
 
-### what the screens draw from, for a check to add up (lines 287-433)
+### what the screens draw from, for a check to add up (lines 287-459)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -89,33 +92,74 @@
 | 308 | 1 | `public static String money(double v)` | Money as the Government page writes it, and with its sign. |
 | 309 | 1 | `public static String signed(double v)` |  |
 | 312 | 1 | `public static String sectorMoney(double v)` | ...and as the Sectors page writes it. |
-| 315 | 9 | `public java.util.Map<String, Double> lines(String page)` | Revenue's lines or Spending's as the page lists them, whole: a name and what it came to. |
-| 326 | 6 | `public double[] steps()` | What the walk's steps come to: from EARNED to the balance, and from the balance to BANKED. |
-| 334 | 5 | `public double[] year()` | A year's output as the pages compare with it, and the last twelve months' revenue over it (0 to 1), or the month's at a year's rate before there are twelve. |
-| 341 | 6 | `public static boolean balanceGreen(double month, double year, int level)` | Whether the balance is written in green: a month's, the last twelve months' (not a number where there are not twelve), and NEEDS YOU's level for the budget. |
-| 349 | 5 | `public double owned(ham.citybuildersim.Sector s)` | What a business owns as its balance sheet lists it, summed. |
-| 356 | 6 | `public double[] twelve()` | The last twelve months' revenue and balance, as History has them: what Spending's year is made of, before the gains the balance carries. |
-| 364 | 15 | `public boolean press(String part) throws Exception` | The first words on the page that have these in them pressed, at the node under them that takes a press; false with none. |
-| 381 | 5 | `public List<String> marketOrder()` | The order Build lays its market out in, which the list keeps its businesses in. |
-| 388 | 10 | `public List<List<String>> ranked()` | The businesses with a row of their own (losing first), and those folded: their keys. |
-| 400 | 1 | `public static String nothingWords(int count, double kept)` | What the list's fold line says of so many. |
-| 403 | 9 | `public int emptyPills() throws Exception` | How many pills on the page hold a dash and nothing else. |
-| 414 | 10 | `public List<String> doorsSaying(String word) throws Exception` | Every node on the page that takes a click and whose words say so, outside the row of pages at its top. |
-| 426 | 7 | `public double sizeOf(String words) throws Exception` | The largest type the words reading so on the page are in, or 0 when none read so (a line may be one run of several). |
+| 315 | 3 | `public String addsWords(ham.citybuildersim.BuildingsTemplate t, ham.citybuildersim.BuildCard.Investors inv) throws Exception` | A building's second line on Investors: what it adds and what its investors reckon, as the page says it. |
+| 320 | 3 | `public String gateWords(ham.citybuildersim.BuildCard.Gate gate) throws Exception` | The words of a building's first failed gate, as Build says them and Investors' row repeats them. |
+| 325 | 1 | `public static String shareWords(double v, String kind)` | A share's figure in words by its kind ("$", "x", "%", "n", "M"), as the investor report and the page's four figures say it. |
+| 328 | 1 | `public static String unitPrice(double thousands)` | A share's price as the ladder and the report write it. |
+| 331 | 1 | `public static String returnsWords(double expectedReturn, double yield, double boughtBack)` | The words under the ladder: what the share returns, yields and had bought back. |
+| 334 | 8 | `public List<String> ladderMarks() throws Exception` | The ladder's marks as the screen drew them (name and price, NaN where the book has none), in the order it draws them; empty with none on the page. |
+| 344 | 9 | `public java.util.Map<String, Double> lines(String page)` | Revenue's lines or Spending's as the page lists them, whole: a name and what it came to. |
+| 355 | 6 | `public double[] steps()` | What the walk's steps come to: from EARNED to the balance, and from the balance to BANKED. |
+| 363 | 5 | `public double[] year()` | A year's output as the pages compare with it, and the last twelve months' revenue over it (0 to 1), or the month's at a year's rate before there are twelve. |
+| 370 | 6 | `public static boolean balanceGreen(double month, double year, int level)` | Whether the balance is written in green: a month's, the last twelve months' (not a number where there are not twelve), and NEEDS YOU's level for the budget. |
+| 378 | 5 | `public double owned(ham.citybuildersim.Sector s)` | What a business owns as its balance sheet lists it, summed. |
+| 385 | 6 | `public double[] twelve()` | The last twelve months' revenue and balance, as History has them: what Spending's year is made of, before the gains the balance carries. |
+| 393 | 15 | `public boolean press(String part) throws Exception` | The first words on the page that have these in them pressed, at the node under them that takes a press; false with none. |
+| 410 | 5 | `public List<String> marketOrder()` | The order Build lays its market out in, which the list keeps its businesses in. |
+| 417 | 8 | `public List<String> idsIn(String id, String prefix) throws Exception` | The ids (starting so) of the nodes shown under the one with an id, in the order drawn: the icons in a fold, say. |
+| 428 | 1 | `public String sectorsTab() throws Exception` | The tab of Sectors on show, as the chips leave it: "The economy" (UX20), "The list" or "The chain". |
+| 431 | 1 | `public static List<String> sectorTabs()` | Sectors' three tabs and the list's three sorts, as their chips say them. |
+| 433 | 1 | `public static List<String> sectorSorts()` |  |
+| 439 | 8 | `public int barsIn(String id) throws Exception` | How many bars of segments (Pieces.segmentBar) stand under the node with an id: a side of the chain with something has one, and one with nothing has none. |
+| 449 | 1 | `public static List<String> chainViews()` | The chain's views as their chips say them: the switch is drawn only with two or more of them. |
+| 452 | 1 | `public static List<String> sectorPageNames()` | A business's three pages as the strip says them: The month, The books, Investors (UX21). |
+| 455 | 1 | `public static List<String> sectorStatements()` | The books' three statements in the order The books draws them, which today's page names "Income", "Balance sheet" and "Cash & debt" are doors to. |
+| 458 | 1 | `public String booksAt() throws Exception` | The statement a door landed The books at (null when none did). |
 
-### the walk (lines 434-510)
+### The books (UX21, S5b): the Statement view's rows, the Picture's Sankey and its doors (lines 460-598)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 437 | 5 | `private Node sheet()` | The page with its frame over it: the column the page's scroller stands in, under the sheet, so the head, the figures and the chips over it are read with it. |
-| 443 | 5 | `private static Node find(Node n, String id)` |  |
-| 450 | 6 | `private static void every(Node n, java.util.function.Consumer<Node> see)` | Every node shown under one, itself first. |
-| 457 | 5 | `private static List<Text> texts(Node n)` |  |
-| 463 | 5 | `private static String said(Node n)` |  |
-| 469 | 1 | `private static String flat(String s)` |  |
-| 472 | 6 | `private static boolean drawn(Node n)` | Whether a node puts ink on the screen: words, a shape with a paint, a canvas, or a region with a ground or an edge. |
-| 479 | 7 | `private static boolean ground(Region r)` |  |
-| 488 | 7 | `private static Region cardOf(Node n, Node root)` | The nearest card a node stands in: a region with a ground or an edge of its own, big enough to be one. |
-| 497 | 7 | `private static boolean clipped(Node n)` | Whether something over a node clips it (a chart's window). |
-| 505 | 5 | `private static String name(Node n)` |  |
+| 463 | 1 | `public static String figureOf(double thousands, ham.citybuildersim.Formats.Unit unit)` | A figure as a statement prints it, in its unit. |
+| 466 | 3 | `public static boolean leftOff(ham.citybuildersim.SectorStatements.Row r, ham.citybuildersim.SectorStatements.Table t)` | Whether a statement leaves a row off, for printing as nothing in every column it has. |
+| 471 | 1 | `public static String pctWords(double share)` | A share as a ratio chip writes it (the Picture's return on equity). |
+| 474 | 14 | `public List<List<String>> rowsSaying(String label) throws Exception` | The words of every table row on the page that has this label, each as the parts drawn in it in order: its note number, its label, its figures. |
+| 490 | 1 | `public String booksLanded() throws Exception` | What the scroll of The books last landed on (a door's, a link's or a chip's), or null. |
+| 493 | 1 | `public boolean statementOn() throws Exception` | Whether the pages draw the Statement view. |
+| 499 | 7 | `public String switchFirst() throws Exception` | The view switch's first segment as drawn, Picture or Summary (each one found, a comma between), "" when the page draws no switch. |
+| 508 | 7 | `public ham.citybuildersim.Sankey sankey() throws Exception` | The Sankey the Picture draws, or null when it draws none. |
+| 517 | 1 | `public void door(String door) throws Exception` | A band's door opened, as the Sankey's pane hands it to the screen. |
+| 520 | 1 | `public static List<String> statementChips()` | The Statement view's chips, as their words say them. |
+| 523 | 12 | `public boolean chip(String words) throws Exception` | A chip of the Statement view fired, by its words: the scroll goes to its statement. |
+| 537 | 1 | `public static List<String> chipTargets()` | What each chip lands on, in the chips' order. |
+| 540 | 1 | `public static String keptNote(ham.citybuildersim.SectorBooks.SectorMonth now, ham.citybuildersim.SectorBooks.SectorMonth then)` | The words of a business's frame figures as the screen says them: KEPT's note, MARGIN's figure and note, CASH's note, OWES' figure and note. |
+| 541 | 1 | `public static String marginWords(double share)` |  |
+| 542 | 1 | `public static String marginNote()` |  |
+| 543 | 1 | `public static String cashNote(ham.citybuildersim.SectorBooks.SectorMonth now)` |  |
+| 544 | 1 | `public static String owesFigure(ham.citybuildersim.SectorBooks.SectorMonth now)` |  |
+| 545 | 1 | `public static String owesNote(boolean blocked, int blockedMonths, double rate)` |  |
+| 548 | 1 | `public static String holdsWords(ham.citybuildersim.Sector s)` | The line under WHAT HOLDS THE PLANT's tiles for a business: which gate binds and what it costs the plant, or that none does. |
+| 551 | 1 | `public static String buildingCount(long standing, long onSite)` | What ITS BUILDINGS' row says of how many stand and are on site. |
+| 554 | 4 | `public String valueAddedWords(ham.citybuildersim.BuildingsTemplate t) throws Exception` | A building's value added a month as its row says it, or null where the row says none. |
+| 560 | 3 | `public String sectorOpen() throws Exception` | The business whose books are open (its key), or null on the list. |
+| 565 | 1 | `public String infrastructurePage() throws Exception` | The page Infrastructure is on: where the Freight row's door goes. |
+| 568 | 9 | `public int emptyPills() throws Exception` | How many pills on the page hold a dash and nothing else. |
+| 579 | 10 | `public List<String> doorsSaying(String word) throws Exception` | Every node on the page that takes a click and whose words say so, outside the row of pages at its top. |
+| 591 | 7 | `public double sizeOf(String words) throws Exception` | The largest type the words reading so on the page are in, or 0 when none read so (a line may be one run of several). |
+
+### the walk (lines 599-675)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 602 | 5 | `private Node sheet()` | The page with its frame over it: the column the page's scroller stands in, under the sheet, so the head, the figures and the chips over it are read with it. |
+| 608 | 5 | `private static Node find(Node n, String id)` |  |
+| 615 | 6 | `private static void every(Node n, java.util.function.Consumer<Node> see)` | Every node shown under one, itself first. |
+| 622 | 5 | `private static List<Text> texts(Node n)` |  |
+| 628 | 5 | `private static String said(Node n)` |  |
+| 634 | 1 | `private static String flat(String s)` |  |
+| 637 | 6 | `private static boolean drawn(Node n)` | Whether a node puts ink on the screen: words, a shape with a paint, a canvas, or a region with a ground or an edge. |
+| 644 | 7 | `private static boolean ground(Region r)` |  |
+| 653 | 7 | `private static Region cardOf(Node n, Node root)` | The nearest card a node stands in: a region with a ground or an edge of its own, big enough to be one. |
+| 662 | 7 | `private static boolean clipped(Node n)` | Whether something over a node clips it (a chart's window). |
+| 670 | 5 | `private static String name(Node n)` |  |
 
