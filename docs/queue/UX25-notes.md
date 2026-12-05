@@ -73,3 +73,32 @@ Calls marked ★ are the builder's, taken where the brief left it open or where 
   IndustryViewCheck 10's rule); the money form draws the books' money, saved, with one null HOME part and
   the WORLD part, and says in one line that who sold and who bought shows once a month has run.
 - `foot()` and `booksGap()` as the brief has them; the gap is money, the books' sales less the record's.
+
+## What was built (slices, each reviewed and committed by the builder)
+
+- **A, the model** (9044096ca): `SectorView` (861 lines) to the design above; `IndustryView.INDUSTRIES` gains Gold
+  Mining (the tenth; `IndustryViewCheck` section 1 restated from nine to ten, a gold town from
+  `GoldMiningCheck.town` added so a fixture draws it), `Origin.STORE`, the five roofs and `roofOf` for every
+  sector, `IndustryPicture.roof()`'s five outlines. Gold's colour `#d9af37` and its unit "oz" in
+  `IndustryView.unitOf`. IndustryViewCheck all OK before and after (88 OK lines, then 100).
+- **B, the layout** (e42bc11cf): `SectorPicture` (about 1,550 lines): sources by seller, works filled to their run
+  (amber where a gate binds), the tank under its roof, the takers; ribbon tips; the strip; the words;
+  `scaleWords` of its own to three figures (IndustryPicture's reads "0 t" on a small city), and
+  `IndustryPicture.figureOf` writes money for the unit "$". A probe laid out all 14 at 1,389 and 2,400 wide on the
+  young town given every sector: every ribbon on two places' edges, every place's ribbons stacking to its
+  height, nothing off the frame.
+- **B2, a trace** ★: Restaurants at month 102 drew its home foods as "No seller recorded". Not a fault: the money
+  is the month the books closed on, the units and the trades the month the plants just ran (SectorFlow's two
+  months), and that month its larders were above target (`Sector` pantry ask, `max(0, target - pantry)`), so it
+  bought none. The foot says so in one line ("...paid for in the month the books closed on; the month just run
+  bought none, so no seller is on its record"). Also found: Construction's materials in the record exceed its
+  `fromCity` (82-88 against 216-219), because the buyer's row is cleared at the strike and draws made before it
+  are put back for sellers only (`Markets`, "SELLER SIDE ONLY, and on purpose"): the record's parts stand.
+- **C, the screen** (9eb1bf339): `SectorScreen.monthPage` puts `Kept.scope("picture", ...)` first for every
+  covered sector (one line, so UXM1's hook has the page as UX21 left it); `sectorCard`, `SectorPane` on
+  `pictureCamera` (UX24's `SankeyPane.Camera`, no camera of its own; wheel, drag, - / + / Fit), `sectorStrip`
+  through a `cellStrip` the industries' strip now shares (same nodes), ribbon tips, a click on a seller or taker
+  opens it. `flowCard`'s Sankey and `SectorFlow.sankey` with its helpers removed (`outNote` kept: the books'
+  statement reads it). SankeyCheck lost the lines that read `SectorFlow.sankey`; its pane sections 4-5
+  (`SankeyPaneSections`) moved from a sector's Operations Sankey to its The books Picture Sankey, the busiest
+  by that Sankey's links, every assertion kept. Shared: `SankeyPane.control` private to package-private.
