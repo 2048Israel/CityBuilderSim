@@ -552,7 +552,14 @@ public class MoneyWordsCheck {
         bench.passes();
         Set<String> words = pageWords(bench);
         for (AdultStage stage : AdultStage.values()) {
-            check("the page names " + stage.getLabel(), words.contains(stage.getLabel() + " · " + stage.getAges()));
+            // UX20: a stage heads its band of the matrix, its name in capitals and its ages beside it in one row (was "Young adults · 18-34").
+            boolean headed = false;
+            for (Node n : bench.nodesOnPage()) if (n instanceof javafx.scene.layout.HBox row) {
+                List<String> said = new ArrayList<>();
+                for (Node c : row.getChildren()) if (c instanceof Labeled l) said.add(l.getText());
+                if (said.contains(stage.getLabel().toUpperCase()) && said.contains(stage.getAges())) headed = true;
+            }
+            check("the page names " + stage.getLabel() + ", its band headed " + stage.getLabel().toUpperCase() + " beside " + stage.getAges(), headed);
             String key = PayTier.ELITE.ordinal() + ":" + FamilyStructure.SINGLE_ADULT + stage.keySuffix();
             check("the stage has its own clickable cell: " + key, bench.householdCells().contains(key));
             bench.householdCell(key);
@@ -564,7 +571,11 @@ public class MoneyWordsCheck {
             check("the stage's open ledger shows its own savings", lineShows(bench, "Put by",
                     ham.citybuildersim.ui.Money.tightMoney(bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.ELITE, stage).savings() * 1000)));
         }
-        check("both former tiers are named on the page", words.contains(college.label()) && words.contains(elite.label()));
+        // UX20: a former tier is the column its retired cell sits in, each cell named by its own household's label (RetiredHousehold.label,
+        // "..., formerly College") at the head of its tip; the row is the shape's, not one a former tier as before.
+        java.util.function.Predicate<Household> namedCell = h -> words.stream().anyMatch(w -> w.startsWith(h.label() + "\n"));
+        check("both former tiers are named on the page, each its own retired cell", namedCell.test(college) && namedCell.test(elite)
+                && words.contains(g.getHouseholds().getRowLabel(PayTier.COLLEGE.ordinal())) && words.contains(g.getHouseholds().getRowLabel(PayTier.ELITE.ordinal())));
         check("the owner family has its own line", words.contains(bal.owners().label()) && bench.householdCells().contains("OUT:" + bal.owners().key()));
         bench.householdCell(widestTier.ordinal() + ":" + widestShape.name());
         bench.householdColumnWidth(1000);

@@ -138,6 +138,8 @@ public final class PagePictures {
             out.add(new Page("infrastructure-" + slug(p), () -> { ui.pressRail("infrastructure"); ui.infrastructureScreen.open(p); }));
         }
         out.add(new Page("sectors", () -> ui.pressRail("sector")));
+        // (UX20) Sectors' first chip, what the city makes: it was Government's Output page.
+        out.add(new Page("sectors-economy", () -> { ui.pressRail("sector"); ui.sectorScreen.openEconomy(); }));
         Sector books = booksSector(g);
         if (books != null) {
             for (String p : SectorScreen.SECTOR_PAGES) {

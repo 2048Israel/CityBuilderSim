@@ -426,7 +426,7 @@ public class PolicyPagesCheck {
                 if (page[0] == null) b.openHub();
                 else b.open(page[0], page[1]);
                 String at = page[0] == null ? "hub" : page[0] + "/" + page[1];
-                boolean held = page[0] != null && (NOT_YET_REDRAWN.contains(page[0]) || "Wages".equals(page[0]) && "The ladder".equals(page[1])) && !"wide".equals(b.frame.mode());
+                boolean held = page[0] != null && NOT_YET_REDRAWN.contains(page[0]) && !"wide".equals(b.frame.mode());
                 if (held) b.frame.pathButton("Wide");
                 String mode = b.frame.mode();
                 List<String> f = b.faults();
@@ -966,14 +966,15 @@ public class PolicyPagesCheck {
         out.printf("  section 5: %d assertions%n", asserted - was);
     }
 
-    /** The ladder leaves Wages' page and is an old door's, Money's Bank rules are Credit's, and Money's other pages are old doors still. */
+    /** The ladder left Wages for Services > Education > After school (UX20), Money's Bank rules are Credit's, and Money's other pages are old doors still. */
     static void oldDoors() throws Exception {
-        check("the ladder is an old-door page (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage): Wages > The ladder, Money > The policy rate and Zoning's pages are; Wages > The floor, Credit, Taxes and Money > Bank rules are not",
-                PolicyBench.oldDoorPage("Wages", "The ladder") && PolicyBench.oldDoorPage("Money", "The policy rate") && PolicyBench.oldDoorPage("Zoning", "The ground")
+        check("the old-door pages (drawn wide, Frame.policyPanel asks PolicyScreen.oldDoorPage) are Money > The policy rate and Zoning's; Wages > The floor, the ladder's old name (UX20 moved it to Education), Credit, Taxes and Money > Bank rules are not",
+                !PolicyBench.oldDoorPage("Wages", "The ladder") && PolicyBench.oldDoorPage("Money", "The policy rate") && PolicyBench.oldDoorPage("Zoning", "The ground")
                         && !PolicyBench.oldDoorPage("Wages", "The floor") && !PolicyBench.oldDoorPage("Credit", "Bank rules") && !PolicyBench.oldDoorPage("Taxes", null)
                         && !PolicyBench.oldDoorPage("Money", "Bank rules"));
         b.open("Wages", "The ladder");
-        check("open(Wages, The ladder) lands on the ladder, reached by no tab of the floor's page", "Wages/The ladder".equals(b.at()) && !b.words().isEmpty(), b.at());
+        check("open(Wages, The ladder) lands on the floor, whose line sends the ladder to Education's After school (UX20)", "Wages/The floor".equals(b.at())
+                && b.words().stream().anyMatch(w -> w.contains("After school")), b.at());
         b.open("Money", "Bank rules");
         check("open(Money, Bank rules) lands on Credit's page", "Credit/Bank rules".equals(b.at()), b.at());
     }

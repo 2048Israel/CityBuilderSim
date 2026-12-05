@@ -170,6 +170,8 @@ final class PolicyScreen {
         if (PROMISES.equals(area) && page != null && !java.util.Arrays.asList(POLICY_PROMISE_PAGES).contains(page)) return new String[] {PROMISES, PROMISES_HOME};
         // Research's three pages (Overview, Funding, Found) are its one page now (UX23), whatever a door names: it lands there, at its top.
         if (RESEARCH.equals(area) && page != null && !ResearchScreen.HOME.equals(page)) return new String[] {RESEARCH, ResearchScreen.HOME};
+        // The ladder's old name (UX20 moved its page to Services > Education > After school) lands on the floor, whose line is the door there.
+        if (WAGES.equals(area) && page != null && !FLOOR_PAGE.equals(page)) return new String[] {WAGES, FLOOR_PAGE};
         return new String[] {area, page};
     }
 
@@ -185,29 +187,23 @@ final class PolicyScreen {
      * way back. The old pages' names, Everything, Profit, Sales, Wage, Property, Fuel and Port dues, land by homeOf().
      */
     static final String[] POLICY_TAX_PAGES = {POLICY_HOME, "Who pays", "Fuel duty", "Port dues", "Capital gains"};
-    /**
-     * Wages' two pages (UX23): the floor, redrawn for the panel, and the qualification ladder, which sets nothing but says whether a course is
-     * worth taking and goes to Education (UX20): until it lands the ladder is an OLD-DOOR PAGE, drawn wide as it was and reached only by
-     * open(WAGES, LADDER_PAGE) - the floor's page offers it in a line.
-     */
-    static final String FLOOR_PAGE = "The floor", LADDER_PAGE = "The ladder";
+    /** Wages' page (UX23): the floor, redrawn for the panel. The qualification ladder, which sets nothing, went to Services > Education > After school (UX20). */
+    static final String FLOOR_PAGE = "The floor";
 
-    /** Whether the page open is drawn in the panel (UX23): Taxes, Wages' floor, Credit and Promises are; Money, Zoning and the ladder are old doors, and Research waits for its slice. */
+    /** Whether the page open is drawn in the panel (UX23): Taxes, Wages, Credit, Promises and Research are; Money's and Zoning's pages are old doors. */
     boolean redrawn() {
-        return TAXES.equals(policyArea) || CREDIT.equals(policyArea) || PROMISES.equals(policyArea) || RESEARCH.equals(policyArea) || WAGES.equals(policyArea) && !oldDoorPage();
+        return TAXES.equals(policyArea) || CREDIT.equals(policyArea) || PROMISES.equals(policyArea) || RESEARCH.equals(policyArea) || WAGES.equals(policyArea);
     }
 
-    /** Whether the page open is an old door's (UX23), drawn in the wide sheet: Money's and Zoning's pages and Wages' ladder. Frame.policyPanel() asks it. */
+    /** Whether the page open is an old door's (UX23), drawn in the wide sheet: Money's and Zoning's pages. Frame.policyPanel() asks it. */
     boolean oldDoorPage() { return oldDoorPage(policyArea, policyPage); }
 
     /** ...and any area and page, by the name they are reached by (homeOf's answer). */
     static boolean oldDoorPage(String area, String page) {
-        String[] home = homeOf(area, page);
-        return java.util.Arrays.asList(OLD_DOORS).contains(home[0]) || WAGES.equals(home[0]) && LADDER_PAGE.equals(home[1]);
+        return java.util.Arrays.asList(OLD_DOORS).contains(homeOf(area, page)[0]);
     }
 
-    static final String[] POLICY_WAGE_PAGES    = {"The floor", "The ladder"};
-    private AdultStage schoolingStage = AdultStage.YOUNG;
+    static final String[] POLICY_WAGE_PAGES    = {FLOOR_PAGE};
     /** Money's middle page (XR2): how the D$ is held - its regime, the peg or the band, who pays at the strong edge, what the dial aims at. */
     static final String CURRENCY_PAGE = "The currency";
     static final String[] POLICY_MONEY_PAGES   = {"The policy rate", CURRENCY_PAGE, "Currency reform"};
@@ -220,8 +216,8 @@ final class PolicyScreen {
 
     /** Each page's icon on its tab, in the pages' order (the crane for the port dues, FR4). */
     static final String[] TAX_ICONS = {Icons.COIN, Icons.POPULATION, Icons.ofTax("fuel"), Icons.ofTax("port"), Icons.ofTax("gains")};
-    /** ...Wages' floor and qualification ladder. */
-    static final String[] WAGE_ICONS = {Icons.STAFF, Icons.EDUCATION};
+    /** ...Wages' floor (the qualification ladder moved to Services > Education > After school, UX20). */
+    static final String[] WAGE_ICONS = {Icons.STAFF};
     /** ...Money's: the bank for the policy rate, the two arrows for the currency (XR2), the banknote for the currency reform. */
     static final String[] MONEY_ICONS = {Icons.BANK, Icons.EXCHANGE, Icons.BANKNOTE};
     /** ...Credit's one page: the bank. */
@@ -327,10 +323,7 @@ final class PolicyScreen {
                     hubPage(p);
                 } else {
                     switch (policyArea) {
-                        case WAGES -> {
-                            if (LADDER_PAGE.equals(policyPage)) schoolingPage(p);
-                            else wagesPage(p);
-                        }
+                        case WAGES -> wagesPage(p);
                         case MONEY -> {
                             if ("Currency reform".equals(policyPage)) reformPage(p);
                             else if (CURRENCY_PAGE.equals(policyPage)) currencyPage(p);
@@ -3579,8 +3572,8 @@ final class PolicyScreen {
         page.getChildren().add(Kept.scope("average", () -> averageGaugeCard(view, moved)));
         page.getChildren().add(Kept.scope("tie", () -> tieCard(market, view)));
         HBox ladder = Kept.row(8, Kept.scope("icon", () -> iconSquare(Icons.EDUCATION, Palette.TEXT_MUTED, 20, 11)),
-                words("What every course pays against its cost, the ladder, goes to Education.", Palette.SIZE_LABEL, Palette.TEXT_MUTED),
-                Kept.scope("door", () -> link("The ladder ›", () -> open(WAGES, LADDER_PAGE))));
+                words("What every course pays against its cost, the ladder, is Education's, After school.", Palette.SIZE_LABEL, Palette.TEXT_MUTED),
+                Kept.scope("door", () -> link("The ladder ›", () -> ui.servicesScreen.open("Education", ServicesScreen.AFTER_SCHOOL))));
         ladder.setAlignment(Pos.CENTER_LEFT);
         page.getChildren().add(ladder);
     }
@@ -3849,73 +3842,6 @@ final class PolicyScreen {
         VBox bar = Kept.column(6, go, no);
         bar.setStyle("-fx-padding: 6 0 2 0;");
         return bar;
-    }
-
-    /* ===================================================================
-       WAGES - the qualification ladder (WG3, including WS2)
-       =================================================================== */
-
-    /** The translated zero and common scale let a negative after-cost value extend left without changing Pieces. */
-    record SchoolingBars(double zero, double scale, List<ScaleRow> rows) { }
-
-    /** Pure drawing inputs, shared with SchoolingProbe: no course arithmetic belongs in a screen. */
-    static SchoolingBars schoolingBars(SchoolingLadder.View view, PopulationManager people) {
-        double least = 0, most = 0;
-        for (SchoolingLadder.Row row : view.rows()) {
-            least = Math.min(least, row.afterCost());
-            most = Math.max(most, Math.max(row.paid(), Math.max(row.afterCost(), row.target())));
-        }
-        double zero = -least;
-        List<ScaleRow> bars = new ArrayList<>();
-        for (SchoolingLadder.Row row : view.rows()) {
-            long posts = SchoolingLadder.posts(row, people);
-            SchoolingLadder.Verdict verdict = view.verdict(row.qualification(), posts);
-            String tone = posts <= 0 ? Palette.CONTROL_EDGE : Palette.MONEY;
-            String afterTone = row.afterCost() < 0 ? Palette.WARN : Palette.GOOD;
-            List<Run> runs = List.of(
-                    Run.of(zero, row.paid(), tone).tip("Paid now: " + moneyFull(row.paid()) + " a month"),
-                    Run.of(zero + Math.min(0, row.afterCost()), Math.abs(row.afterCost()), afterTone).outlined()
-                            .tip("After cost: " + moneyFull(row.afterCost()) + " a level month"));
-            List<Tick> walk = Math.abs(row.target() - row.paid()) > WALK_SHOWN * row.paid()
-                    ? List.of(new Tick(zero + row.target(), Palette.TEXT_MUTED, 1, null,
-                            "Where this job's wage is walking: " + moneyFull(row.target()) + "; no policy change staged"))
-                    : List.of();
-            bars.add(ScaleRow.of(row.label(), moneyFull(row.paid()) + " / " + moneyFull(row.afterCost()), runs)
-                    .marks(walk));
-            String cost = row.months() == 0 ? "no course" : row.months() + " months · family fees " + money(row.fees())
-                    + " · wages forgone " + money(row.forgone());
-            bars.add(ScaleRow.caption(people(posts) + " posts · "
-                    + people(SchoolingLadder.holders(row, people)) + " holders · "
-                    + cost + " · " + verdict.words(), null));
-        }
-        return new SchoolingBars(zero, Math.max(most - least, 1e-6) * 1.05, List.copyOf(bars));
-    }
-
-    void schoolingPage(VBox page) {
-        Education schools = ui.game.getEducation();
-        // The same call enrolment reads (REV-WG3), so the page and the intake cannot drift apart.
-        SchoolingLadder.View view = schools.schoolingLadder(ui.game.getLabourMarket(), schoolingStage);
-        String[] stages = java.util.Arrays.stream(AdultStage.values()).map(AdultStage::getLabel).toArray(String[]::new);
-        page.getChildren().add(chipStrip(stages, schoolingStage.getLabel(), Palette.SIZE_LABEL, picked -> {
-            for (AdultStage stage : AdultStage.values()) if (stage.getLabel().equals(picked)) schoolingStage = stage;
-            showPolicyMenu();
-        }));
-        page.getChildren().add(sectionHead("THE QUALIFICATION LADDER",
-                "Pay after cost is a whole path: every fee along it after subsidy, and nothing earned while it studies, valued at the dearer of the loan rate, "
-                        + "the policy rate and a three percent annual floor (an estimate of a family's price of waiting). The wages forgone are what the step below earns meanwhile, "
-                        + "so they are already in the gap between two bars, not taken off again. A licence follows the university years; each row's details show its own course's bill. "
-                        + "A diploma's fees precede adult work; high-school enrollment keeps its coverage and affordability rule. Wages and fees stay at today's level, not a forecast.",
-                quiet(view.workingMonths() + " expected working months left · money at " + FORMAT.pct(view.annualRate()) + " a year")));
-        page.getChildren().add(muted("Solid: paid now. Outline: pay after cost. Faint tick: the wage's own walk. Figures: paid / after cost, a month."));
-        SchoolingBars bars = schoolingBars(view, ui.game.getPopulationManager());
-        page.getChildren().add(card(scaleRows(bars.rows(), bars.scale(), List.of(new Rule(bars.zero(), Palette.TEXT_MUTED,
-                false, "zero", "Negative after-cost pay extends to the left of zero.", null)), 200, 230, 12)));
-        page.getChildren().add(noteLine("Both adult stages may study; the shorter working life changes what a course is worth.",
-                "Enrollment applies the same return curve to each stage's after-cost gain, then weights those decisions by the city's current adult-stage shares. "
-                        + "Qualification pools are split pro rata, as in the households model; no adult stage means no applicants. "
-                        + "Holder counts are the band's labour supply, or the recorded holders of a professional licence. "
-                        + "The bars compare the selected stage's expected work left, not everybody's actual age. "
-                        + "Steps can invert. A far-above verdict means the gain reaches full willingness on the model's curve; seats or affordability can still stop people.", 1100));
     }
 
     /** THE MINIMUM WAGE on its dial card: read in today's money, set in founding money (D6); the tie and who is paid it under the reading, the preview of the floor's own move beside the dial. */

@@ -2256,7 +2256,7 @@ public class UserInterface extends Application {
                 gdpLine, gdpTone,
                 String.format("What the city made in a year: the last twelve months of output%s.%n"
                         + "Under it, real growth: the last twelve months against the twelve before,"
-                        + " with prices taken out%s.%nClick for what it is made of: Government's Output page.%s",
+                        + " with prices taken out%s.%nClick for what it is made of: Sectors' economy page.%s",
                         recorded > 0 && recorded < 12
                                 ? ", scaled up from the " + recorded + " month" + (recorded == 1 ? "" : "s")
                                   + " recorded so far, since the city has not lived a year"
@@ -2582,14 +2582,14 @@ public class UserInterface extends Application {
         });
     }
 
-    /** What a tile's click opens: GDP its own page, Government's Output - which has its "Over the years" door to the line (UX10; GDP had no way in but that tab's fourth chip) - and the others their line in City History. */
+    /** What a tile's click opens: GDP its own page, Sectors' The economy (UX20; it was Government's Output) - which has its door to the line in City History - and the others their line in City History. */
     private void openHeadline(Headline t) {
         if (!GDP.equals(t.label())) {
             openHistory(t.keys());
             return;
         }
         railJump = true;            // clearMenu: arriving, not redrawing - the page opens at its top
-        governmentScreen.open("Output", null);
+        sectorScreen.openEconomy();
     }
 
     /** The tile of the city's output. */
@@ -3923,6 +3923,7 @@ public class UserInterface extends Application {
         buildScreen.leaveCity();
         constructionScreen.leaveCity();
         sectorScreen.leaveCity();
+        governmentScreen.leaveCity();
         bankScreen.leaveCity();
         financesScreen.leaveCity();
         tradeScreen.leaveCity();

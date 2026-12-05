@@ -5,6 +5,7 @@ import ham.citybuildersim.Sankey;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
@@ -93,6 +94,9 @@ public final class SankeyPane extends Pane {
     /** A tooltip's wait, JavaFX's own default (what Tooltip.install gave the river's bars). */
     static final double TIP_MILLIS = 1000;
 
+    /** A node's picture beside its name, px: the label's own size (Palette.SIZE_CAPTION) and the stroke's room round it. */
+    static final double TAG_ICON = Palette.SIZE_CAPTION + 3;
+
     /* ================================================================
        THE CAMERA
        ================================================================ */
@@ -151,10 +155,16 @@ public final class SankeyPane extends Pane {
     private double width = PANEL, height = TALL, least = TALL;
     private Consumer<String> open;
     private Camera camera = new Camera();
+    /** What picture each node wears beside its name (a Pieces.icon path), or null for none: set by of(), never compared as a function (see paintedIcons). */
+    private java.util.function.Function<Sankey.Node, String> icon;
+    /** The pictures painted last, by node key: a repaint is due where they differ, so a new function that answers the same is no repaint. */
+    private Map<String, String> paintedIcons = Map.of();
 
     /** What was painted last: the Sankey and its layout at the camera's zoom (a bench reads them: no repaint is the same record). */
     Sankey paintedSankey;
     Sankey.Layout painted;
+    /** ...and the size it was laid out at, camera's zoom included. */
+    private double paintedW = -1, paintedH = -1;
     /** The layout at fit, for the overview. */
     private Sankey.Layout fitted;
 
@@ -256,13 +266,36 @@ public final class SankeyPane extends Pane {
      * where its labels need it ({@link Sankey#tallFor}); {@code open} opens a node's door. Its own camera, at fit.
      */
     public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open) {
-        return of(s, width, height, open, null);
+        return of(s, width, height, open, (Camera) null);
     }
 
     /** ...at the screen's camera, which a page built new shares, and the clock's redraw never moves. */
     public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera) {
         SankeyPane p = Kept.of(SankeyPane.class, SankeyPane::new);
         p.open = open;
+        p.icon = null;
+        if (camera != null) p.camera = camera;
+        p.set(s, width, height);
+        return p;
+    }
+
+    /**
+     * ...and with a picture beside each node's name (UX20, Jerus 12-02: a flow's labels carry their pictograms): {@code icon} gives
+     * the Icons path a node wears, or null for none, drawn at the label's size in the label's colour. A pane made by this and a
+     * pane made by either overload above are drawn alike but for the pictures; null for {@code icon} is the overload above, its
+     * camera the pane's own at fit.
+     */
+    public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open,
+                                java.util.function.Function<Sankey.Node, String> icon) {
+        return of(s, width, height, open, null, icon);
+    }
+
+    /** ...at the screen's camera, with the pictures. */
+    public static SankeyPane of(Sankey s, double width, double height, Consumer<String> open, Camera camera,
+                                java.util.function.Function<Sankey.Node, String> icon) {
+        SankeyPane p = Kept.of(SankeyPane.class, SankeyPane::new);
+        p.open = open;
+        p.icon = icon;
         if (camera != null) p.camera = camera;
         p.set(s, width, height);
         return p;
@@ -385,11 +418,17 @@ public final class SankeyPane extends Pane {
     /** The Sankey laid out at the camera's zoom, painted where it moved, then placed under the view. */
     private void paint() {
         if (sankey == null) return;
-        Sankey.Layout L = sankey.layout(width * camera.zoom, height * camera.zoom);
-        if (!(L.equals(painted) && sankey.equals(paintedSankey))) {
+        // UX20 (REV-UX20, timing): the same Sankey at the same size is the same layout, so a redraw that changed nothing lays nothing out.
+        double laidW = width * camera.zoom, laidH = height * camera.zoom;
+        Sankey.Layout L = painted != null && laidW == paintedW && laidH == paintedH && sankey.equals(paintedSankey) ? painted : sankey.layout(laidW, laidH);
+        Map<String, String> icons = iconsOf();
+        if (!(L.equals(painted) && sankey.equals(paintedSankey) && icons.equals(paintedIcons))) {
             Sankey.Layout atFit = camera.zoom == 1 ? L : sankey.layout(width, height);
             painted = L;
+            paintedW = laidW;
+            paintedH = laidH;
             paintedSankey = sankey;
+            paintedIcons = icons;
             fitted = atFit;
             List<Node> shown = new ArrayList<>(), words = new ArrayList<>(), small = new ArrayList<>();
             // A node under the pointer keeps its light across a repaint (a pointer that has not moved sends no mouse-entered).
@@ -486,13 +525,30 @@ public final class SankeyPane extends Pane {
         return r;
     }
 
+    /** The picture each node wears now, by key: none where there is no function, or where it answers null. */
+    private Map<String, String> iconsOf() {
+        if (icon == null || sankey == null) return Map.of();
+        Map<String, String> out = new HashMap<>();
+        for (Sankey.Node n : sankey.nodes()) {
+            String path = icon.apply(n);
+            if (path != null) out.put(n.key(), path);
+        }
+        return out;
+    }
+
     /** A node's words: its name over its figure, beside the first and last columns and over the middle ones on a halo. */
     private VBox tag(Sankey.Tag t) {
         Sankey.Node n = sankey.node(t.key());
-        Label name = Kept.label(n.label());
+        boolean left = t.side() == Sankey.Side.LEFT, centre = t.side() == Sankey.Side.CENTER;
+        String mark = paintedIcons.get(n.key());
+        Label name = mark == null ? Kept.label(n.label()) : Kept.label(n.label(), Pieces.icon(mark, Palette.TEXT_BODY, TAG_ICON));
+        if (mark != null) {
+            // The picture on the side the box is: before the words of a label on the right, after those of one on the left.
+            Kept.give(name.contentDisplayProperty(), left ? ContentDisplay.RIGHT : ContentDisplay.LEFT);
+            Kept.give(name.graphicTextGapProperty(), 3.0);
+        }
         name.setWrapText(true);
         name.setMaxWidth(t.width());
-        boolean left = t.side() == Sankey.Side.LEFT, centre = t.side() == Sankey.Side.CENTER;
         name.setAlignment(left ? Pos.CENTER_RIGHT : centre ? Pos.CENTER : Pos.CENTER_LEFT);
         String halo = t.halo() ? " -fx-background-color: " + Palette.PINNED + "e0; -fx-background-radius: 3; -fx-padding: 0 3 0 3;" : "";
         name.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_BODY) + (left ? " -fx-text-alignment: right;" : centre ? " -fx-text-alignment: center;" : "") + halo);

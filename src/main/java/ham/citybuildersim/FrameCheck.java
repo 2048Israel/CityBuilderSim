@@ -34,7 +34,8 @@ import java.util.List;
  *   4. THE MAP KEEPS ITS PLACE AND ZOOM across a page opened and closed, and across a month.
  *
  *   5. THE PATH LINE. Finances > The position > Debt service is three crumbs; the middle crumb lands on its level with
- *      the scroll the page had there; Back steps up a level, and at the top closes onto the map.
+ *      the scroll the page had there; Back steps up a level, and at the top closes onto the map. Sectors > The economy
+ *      (UX20) is two crumbs, reached by Government's door; its last crumb is no link, and Back and the Sectors crumb land on the list.
  *
  *   6. ESC. A wide page with no narrow form folds onto the map; on the map Esc is the menu's; the land office's map
  *      head (Expand) goes back to the office, whose hero takes the canvas, and the next page puts it back on the ground.
@@ -270,6 +271,42 @@ public class FrameCheck {
         }
     }
 
+    /**
+     * UX20 (H-K2): Sectors' The economy on the path line. Frame.path() gives it "Sectors" (key "sector", the list's hand) and "The economy" (key "sector|economy",
+     * no hand: the page's own last level), reached here by the door the Government Overview has, "The economy", as a player's click reaches it.
+     */
+    static void economyPath(FrameBench b) throws Exception {
+        b.open("ground", null, null);
+        b.rail("government");
+        b.open("government", null, FrameBench.governmentPages().get(0));
+        check("fixture: Government's Overview is on show, with its door \"The economy\" (" + b.screen() + ")",
+                "showGovernmentMenu".equals(b.screen()) && b.pageWords().contains("The economy ›"));
+        b.pageButton("The economy ›");
+        check("Government's door \"The economy\" lands on Sectors > The economy: two crumbs " + b.crumbs() + " (" + b.screen() + ")",
+                b.crumbs().equals(List.of("Sectors", "The economy")) && "showSectorMenu".equals(b.screen()));
+        check("...each drawn on the path line, with Back and close " + b.pathWords(),
+                b.pathWords().containsAll(List.of("Sectors", "The economy")) && b.pathWords().get(0).equals("·"));
+        // FrameBench.click() refuses a node with nothing to click on: the last crumb has no door, so the click is refused and the page is as it was.
+        boolean refused = false;
+        try {
+            b.crumb("The economy");
+        } catch (Exception e) {
+            refused = true;
+        }
+        check("the last crumb is no door: a click on \"The economy\" has nothing to click on and leaves the page as it was (refused " + refused + ", " + b.crumbs() + ", " + b.screen() + ")",
+                refused && b.crumbs().equals(List.of("Sectors", "The economy")) && "showSectorMenu".equals(b.screen()));
+        b.pathButton(null);
+        check("Back from The economy steps up to the Sectors list, not off the tab " + b.crumbs() + " (" + b.screen() + ")",
+                b.crumbs().equals(List.of("Sectors")) && "showSectorMenu".equals(b.screen()));
+        b.open("government", null, FrameBench.governmentPages().get(0));
+        b.pageButton("The economy ›");
+        check("...and the door again lands on The economy, not on the list the tab was left on " + b.crumbs(), b.crumbs().equals(List.of("Sectors", "The economy")));
+        b.crumb("Sectors");
+        check("the Sectors crumb lands on the list, The economy left " + b.crumbs() + " (" + b.screen() + ")",
+                b.crumbs().equals(List.of("Sectors")) && "showSectorMenu".equals(b.screen()));
+        b.open("ground", null, null);
+    }
+
     static void run() throws Exception {
         GameFiles files = GameFiles.scratch("framecheck");
         GamePrefs prefs = GamePrefs.load(files);
@@ -391,6 +428,7 @@ public class FrameCheck {
         check("Back steps up a level " + b.crumbs(), b.crumbs().equals(List.of("Finances")) && "showFinanceMenu".equals(b.screen()));
         b.pathButton(null);
         check("...and at the top closes onto the map (" + b.screen() + ")", FrameBench.ground().equals(b.screen()));
+        economyPath(b);
 
         // The scroll under a crumb, on the first level with a page below it that scrolls at this window: its rail key; the
         // bench's opener, area and page for the level (no opener: the rail's own landing); the same for the page below it; and
@@ -726,13 +764,15 @@ public class FrameCheck {
                 + " of the clock's months, the window " + (int) HEAD_PX + " px shorter (" + view(lost0) + " px high, then " + view(lost1) + ")", dropped);
         check("a press whose release is lost does not stop the month keeping the place (" + px(lost0) + ", then " + px(lost1) + ")",
                 dropped && near(lost1[0], lost0[0], STILL_PX));
-        b.scrollTo(SCROLLED + SCROLLED / 2);
+        // UX20: People (mockup 1) is a page about 680 px shorter, its run 311 px at this window, so the player's own place is
+        // half the kept one (120 px, not 360 px past its foot): a place of theirs, not the foot the foot rule carries along.
+        b.scrollTo(SCROLLED / 2);
         double[] moved = b.scroll();
         quietly(() -> b.month());
         quietly(() -> b.month());
         double[] later = b.scroll();
         check("a scroll the player makes between months is theirs: " + px(moved) + ", " + px(later) + " two months on",
-                moved != null && later != null && near(moved[0], SCROLLED + SCROLLED / 2, SCROLL_PX) && near(later[0], moved[0], STILL_PX));
+                moved != null && later != null && near(moved[0], SCROLLED / 2, SCROLL_PX) && near(later[0], moved[0], STILL_PX));
         b.scrollTo(Double.MAX_VALUE);
         double[] foot0 = b.scroll();
         quietly(() -> b.monthGrowing(GROW_PX));
