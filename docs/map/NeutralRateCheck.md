@@ -1,4 +1,4 @@
-# NeutralRateCheck.java - 558 lines · 16 methods · 19 constants · harnesses
+# NeutralRateCheck.java - 587 lines · 17 methods · 19 constants · harnesses
 
 `ham/citybuildersim/NeutralRateCheck.java` - generated 2026-12-05 by CodeMap; line numbers are as of that run.
 
@@ -41,7 +41,7 @@
 >      estimate stood elsewhere. Every month played holds the money audit. The labour gate's trend crosses to the bit too, and
 >      a save from before it reads its first month's unemployment as the trend.
 >   5. THE LABOUR GATE (REV-CBAC1 P2-2). Learning on the miss alone wound the played city's estimate onto its ceiling (AUTO2
->      seed 0: 890 of 2,161 months there from m240); HLW keep a miss the labour market contradicts out of r*. On bare managers:
+>      seed 0: 890 of 2,161 months there from m240); this proxy guard rejects contradictory labour evidence (it is not HLW's estimator). On bare managers:
 >      readLabour() sets the trend on its first reading and the gap against the trend as it stood; a miss the gap contradicts
 >      past LABOUR_GAP_BAND (a cost push with slack, a shortfall with a tight market) learns nothing, to the bit, and relaxes
 >      NEUTRAL_RELAX of the way to NEUTRAL_RATE; a miss the gap agrees with, or inside its band, learns NEUTRAL_LEARNING of it as
@@ -51,7 +51,9 @@
 > 
 > Every city lives in GameFiles.scratch(); none touches a save slot 1-9 (the one save is slot 10 of a scratch folder).
 
-**Uses:** [DebtManager](DebtManager.md) (142), [Bank](Bank.md) (11), [Game](Game.md) (9), [ForeignAccounts](ForeignAccounts.md) (5), [GameFiles](GameFiles.md) (4), [MoneyAudit](MoneyAudit.md) (3), [CentralBankCheck](CentralBankCheck.md) (1), [PriceIndex](PriceIndex.md) (1)
+**Uses:** [DebtManager](DebtManager.md) (142), [Bank](Bank.md) (11), [Game](Game.md) (11), [ForeignAccounts](ForeignAccounts.md) (5), [GameFiles](GameFiles.md) (4), [MoneyAudit](MoneyAudit.md) (3), [CentralBankCheck](CentralBankCheck.md) (1), [PriceIndex](PriceIndex.md) (1)
+
+**Used by (1):** [SaveFileCheck](SaveFileCheck.md)
 
 ## Sections
 
@@ -63,7 +65,7 @@
 | 340 | 2. THE BARE ECONOMY |
 | 369 | 3. THE FLOOR |
 | 396 | 4. THE SAVE |
-| 471 | 5. THE LABOUR GATE |
+| 500 | 5. THE LABOUR GATE |
 
 ## Enum constants
 
@@ -92,10 +94,10 @@
 | 181 | `NeutralRateCheck.SLOT` | `10` | The scratch slot the save is in: the assistant's slot in a scratch folder, never the player's 1-9. |
 | 184 | `NeutralRateCheck.MOST_MONTHS` | `60` | The most months the town is played for a condition: a year of prices, the estimate moved. |
 | 187 | `NeutralRateCheck.ELSEWHERE` | `DebtManager.DEFAULT_INFLATION_TARGET + DebtManager.NEUTRAL_REAL_CEILING` | Fixture: the estimate a game holds before an old save is loaded into it: the ceiling's, far from NEUTRAL_RATE. |
-| 476 | `NeutralRateCheck.NATURAL` | `.06, OVER = TARGET +.01, UNDER = TARGET -.01` | Fixture: the natural unemployment the bare managers' trend is set at, and a core a point over the target (a miss Standard answers whole). |
-| 479 | `NeutralRateCheck.SLACK` | `NATURAL + 2 * DebtManager.LABOUR_GAP_BAND, TIGHT = NATURAL - 2 * DebtManager....` | Fixture: unemployment twice the gate's band from the trend, slack and tight, and half the band, inside it. |
-| 483 | `NeutralRateCheck.PUSH_MONTHS` | `120` | Fixture: the months of cost push the manager at its ceiling takes, and how near the closed form they land: a rule's month to the bit, compounded. |
-| 484 | `NeutralRateCheck.CLOSED_NEAR` | `1e-12` |  |
+| 505 | `NeutralRateCheck.NATURAL` | `.06, OVER = TARGET +.01, UNDER = TARGET -.01` | Fixture: the natural unemployment the bare managers' trend is set at, and a core a point over the target (a miss Standard answers whole). |
+| 508 | `NeutralRateCheck.SLACK` | `NATURAL + 2 * DebtManager.LABOUR_GAP_BAND, TIGHT = NATURAL - 2 * DebtManager....` | Fixture: unemployment twice the gate's band from the trend, slack and tight, and half the band, inside it. |
+| 512 | `NeutralRateCheck.PUSH_MONTHS` | `120` | Fixture: the months of cost push the manager at its ceiling takes, and how near the closed form they land: a rule's month to the bit, compounded. |
+| 513 | `NeutralRateCheck.CLOSED_NEAR` | `1e-12` |  |
 
 ## Fields (state)
 
@@ -116,7 +118,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 61 | 498 | **type** `public class NeutralRateCheck` | The rate rule's neutral is the city's own estimate, revised as the evidence moves, and bounded (ASH2-N). |
+| 61 | 527 | **type** `public class NeutralRateCheck` | The rate rule's neutral is the city's own estimate, revised as the evidence moves, and bounded (ASH2-N). |
 | 67 | 1 | `static void check(String label, boolean ok)` |  |
 | 69 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 76 | 3 | `static void near(String label, double actual, double expected, double tol)` | A figure against the harness's own, to an absolute tolerance. |
@@ -158,16 +160,17 @@
 |---:|---:|---|---|
 | 373 | 22 | `static void theFloor()` |  |
 
-### 4. THE SAVE (lines 396-470)
+### 4. THE SAVE (lines 396-499)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 402 | 68 | `static void theSave() throws Exception` |  |
+| 403 | 13 | `static boolean savedTrendChecks() throws Exception` | SaveFileCheck borrows the native save fixture, including the labour trend and missing-key loads. |
+| 417 | 82 | `static void theSave() throws Exception` |  |
 
-### 5. THE LABOUR GATE (lines 471-558)
+### 5. THE LABOUR GATE (lines 500-587)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 487 | 10 | `static DebtManager gated(double estimate, double unemployment)` | A bare manager on the rule at this estimate, its trend set at NATURAL, the month's labour read at this unemployment. |
-| 498 | 60 | `static void theLabourGate()` |  |
+| 516 | 10 | `static DebtManager gated(double estimate, double unemployment)` | A bare manager on the rule at this estimate, its trend set at NATURAL, the month's labour read at this unemployment. |
+| 527 | 60 | `static void theLabourGate()` |  |
 

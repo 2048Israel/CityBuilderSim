@@ -3,6 +3,8 @@
 Builder: Claude (Opus), headless, batch/CBAC1 cut from origin/main 2323f9252 (0.9.256). Briefs: `docs/queue/BPM1-notes.md` (call 4,
 section 2) and `docs/queue/ASH2-N.md`. ★ marks a design call.
 
+Finishing builder: Codex (GPT-6.1-Sol), bus CBAC1cx, taking over 9351a2d7e on 2026-12-05.
+
 ## Resumed by Codex (CBAC1cx, 12-05)
 
 The labour-gated tree's first NeutralRateCheck and CurrencyCheck passed on the gate box. The new save fixture also covers a
@@ -42,7 +44,10 @@ AllChecks' 64 MB initial / 2048 MB maximum heap, fatal real OOM, diagnostic unlo
 two-hour timeout per owned process. Logs: `target/checks/CBAC1-CentralBankCheck.txt` and `CBAC1-LongPlaytest.txt` (stderr beside
 each); PID and exit records: `target/cbac1/long-pids.txt`, `long-verdicts.txt`. An initial launch lacked the diagnostic unlock and
 never entered the harnesses; the next launch was stopped within a minute to match the heap limit too. Neither is counted as
-validation. The final two long runs are in progress; this is the starter's dispatch override, not a general process change.
+validation. This is the starter's dispatch override, not a general process change.
+
+**CentralBankCheck complete:** direct exit **0**, **3,014 seconds** (50.2 minutes), final `All checks passed.` The accounting,
+remittance, held-pair, rule/strictness and save assertions all pass. The direct runner and both JVMs have ended; no helper remains.
 
 **LongPlaytest complete:** direct exit **1**, **1,852 seconds**, ending m2405 with **2,404 audited months**. The read-only helper
 found exactly one failure: `industry stands farther out than the homes, once, m2400`, the **already registered CL7** label in
@@ -54,6 +59,15 @@ central bank's face pair and `paperDiscount`/`centralBankUnearnedDiscount` pair 
 fixtures pass, including amortisation, domestic transfers, transit save/reload and carrier/orphan detection. Six map reloads
 are identical; zero unexplained moves among 4,933,017 boxes / 48 month pairs; both trade windows clean. No check or tolerance
 changed to accept CL7. The helper's report is bus `20261205-155817-713-CBAC1-long-284e`; its session ended, without edits or JVMs.
+
+The full named-check verdict is therefore green apart from main's existing **HL2 (ScaleCheck)** and **CL7 (LongPlaytest)**
+classes, with no new reds. Neither needs a new queued row or a changed check. `origin/main` was fetched again at 16:12 and is
+still `86e6984b5` (0.9.283), already contained in this branch. Final **`--fast` exit 0**, after the long JVMs ended: compile 3 seconds,
+maps regenerated, **0 firm stale findings** (240 soft); started at **44.22%** committed, PID 30308. The final pick is **ALL, 307
+harnesses**; review needed for money (`CentralBank`, `CentralBankStatements`, `Debt`, `DebtManager`, `ui/CentralBankScreen`) and
+saves (`DataSave`, with Game's save/load paths). No full `--pick` suite was run: ALL awaits the authorized dry run. The ship file
+passes `tools/known-reds.sh`. The provisional marker stays for REV-CBAC1's delta review; the 80 and any ALL dry run have not run in this turn and follow
+the starter's review/dispatch order. The ensemble must use the newest baseline and the main it will ship onto.
 
 ### Reading the gated probe against the real law (the delta review's evidence)
 
