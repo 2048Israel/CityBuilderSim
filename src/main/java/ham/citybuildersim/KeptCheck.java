@@ -5049,9 +5049,10 @@ public class KeptCheck {
             check("a month played keeps each Open row that still stands as the same node (" + same + " of the " + stayed + " that stand; " + keeps[1] + " of "
                     + keeps[0] + " nodes of the page)", stayed > 0 && same == stayed);
             double[] after = a.scroll();
-            check("...and the Open tab's scroll where it was put (" + (stood == null ? "none" : String.format("%.0f", stood[0])) + " px before, "
-                    + (after == null ? "none" : String.format("%.0f", after[0])) + " after)",
-                    stood != null && after != null && after[1] >= stood[0] && Math.abs(after[0] - stood[0]) <= 2);
+            // The month put right most of what was caused, so the page may be shorter than where it was put: then its end is where it stays.
+            check("...and the Open tab's scroll where it was put, or the page's end where the month shortened it (" + (stood == null ? "none" : String.format("%.0f", stood[0]))
+                    + " px before, " + (after == null ? "none" : String.format("%.0f of %.0f", after[0], after[1])) + " after)",
+                    stood != null && after != null && Math.abs(after[0] - Math.min(stood[0], after[1])) <= 2);
 
             // Letters: more letters than the window holds, each unread, so each row's title is "[!]  " and its words.
             final int letters = 30;

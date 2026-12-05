@@ -1068,8 +1068,10 @@ final class ConstructionScreen {
         BuildingsTemplate t = pick == null ? null : bm.getTemplateByName(pick);
         ConstructionControl.Shell shell = pickShell && t != null ? bm.getControl().shellOf(t.getId()) : null;
         if (t == null || (pickShell && shell == null) || (!pickShell && g.demolishable(t) <= 0)) pick = null;
-        // Picked, the staging card is the page: with its money, Demolish and Discard, which puts the list back.
-        if (pick != null) return Kept.column(Palette.GAP, Kept.scope("staging", this::stagingCard));
+        // Picked, the staging card is the page: with its money, Demolish and Discard, which puts the list back. A scope of its
+        // own, so the page's column is never the picker's list kept from the last draw, with the list's card style on it
+        // (KeptCheck 42).
+        if (pick != null) return Kept.scope("staged", () -> Kept.column(Palette.GAP, Kept.scope("staging", this::stagingCard)));
 
         // ---- the picker ----
         // Kept (KP3): the box is the one the last draw made, its text set only where it differs and never while it has the

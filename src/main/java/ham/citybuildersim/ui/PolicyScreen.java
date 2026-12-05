@@ -1927,7 +1927,8 @@ final class PolicyScreen {
             line.getProperties().put("rule", d.name());
             line.set(d.min, d.max, List.of(), marks, Double.NaN, "", binds, slider);
             HBox lane = Kept.row(0, line);
-            lane.setPadding(new javafx.geometry.Insets(0, 0, 0, Ladder.BUTTON + Ladder.GAP));
+            javafx.geometry.Insets under = new javafx.geometry.Insets(0, 0, 0, Ladder.BUTTON + Ladder.GAP);
+            if (!under.equals(lane.getPadding())) lane.setPadding(under);   // only where it differs: a second draw sets nothing (KeptCheck 92)
             rows.add(lane);
         }
         VBox c = cardBody(rows.toArray(new Node[0]));
